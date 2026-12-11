@@ -101,8 +101,24 @@
       "217",
       "218",
       "219",
+      "251",
+      "252",
+      "253",
+      "254",
+      "255",
+      "351",
+      "352",
+      "353",
+      "354",
+      "355",
       "356",
+      "357",
+      "358",
+      "359",
+      "360",
       "361",
+      "363",
+      "366",
       "370",
       "371",
       "372",
@@ -116,13 +132,13 @@
       "390",
       "391"
     ],
-    "rules": 2454,
-    "chapters": 114,
-    "statute_citations": 699,
-    "statute_resolved": 678,
-    "tac_citations": 482,
-    "tac_resolved": 433,
-    "tac_elsewhere": 41
+    "rules": 3518,
+    "chapters": 130,
+    "statute_citations": 978,
+    "statute_resolved": 946,
+    "tac_citations": 1106,
+    "tac_resolved": 976,
+    "tac_elsewhere": 97
   },
   "citation_faults": [
     {
@@ -259,6 +275,197 @@
       "rule": "1 TAC \u00a7163.227",
       "code": "CP",
       "target": "171.007"
+    },
+    {
+      "kind": "statute",
+      "rule": "1 TAC \u00a7351.817",
+      "code": "GV",
+      "target": "531.012"
+    },
+    {
+      "kind": "statute",
+      "rule": "1 TAC \u00a7351.833",
+      "code": "GV",
+      "target": "531.012"
+    },
+    {
+      "kind": "statute",
+      "rule": "1 TAC \u00a7351.837",
+      "code": "GV",
+      "target": "531.012"
+    },
+    {
+      "kind": "statute",
+      "rule": "1 TAC \u00a7351.839",
+      "code": "GV",
+      "target": "531.012"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7352.3",
+      "target": "1 TAC \u00a7371.1003"
+    },
+    {
+      "kind": "statute",
+      "rule": "1 TAC \u00a7354.1006",
+      "code": "GV",
+      "target": "531.02119"
+    },
+    {
+      "kind": "statute",
+      "rule": "1 TAC \u00a7354.1033",
+      "code": "CP",
+      "target": "135"
+    },
+    {
+      "kind": "statute",
+      "rule": "1 TAC \u00a7354.1351",
+      "code": "HR",
+      "target": "32.041"
+    },
+    {
+      "kind": "statute",
+      "rule": "1 TAC \u00a7354.1430",
+      "code": "GV",
+      "target": "531.001"
+    },
+    {
+      "kind": "statute",
+      "rule": "1 TAC \u00a7354.1434",
+      "code": "GV",
+      "target": "531.02164"
+    },
+    {
+      "kind": "statute",
+      "rule": "1 TAC \u00a7354.1832",
+      "code": "GV",
+      "target": "533.071"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7355.311",
+      "target": "1 TAC \u00a7355.308"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7355.316",
+      "target": "1 TAC \u00a7355.308"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7355.507",
+      "target": "1 TAC \u00a7355.307"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7355.746",
+      "target": "1 TAC \u00a7355.11"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7355.781",
+      "target": "1 TAC \u00a7355.11"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7355.8422",
+      "target": "1 TAC \u00a7355.11"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.503",
+      "target": "1 TAC \u00a779.1704"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.531",
+      "target": "1 TAC \u00a779.2001"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.532",
+      "target": "1 TAC \u00a779.1906"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.535",
+      "target": "1 TAC \u00a779.1901"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.536",
+      "target": "1 TAC \u00a779.1918"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.539",
+      "target": "1 TAC \u00a779.1917"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.562",
+      "target": "1 TAC \u00a779.1917"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.562",
+      "target": "1 TAC \u00a779.2001"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.585",
+      "target": "1 TAC \u00a779.2303"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.585",
+      "target": "1 TAC \u00a779.2112"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.588",
+      "target": "1 TAC \u00a779.2105"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.589",
+      "target": "1 TAC \u00a779.2105"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.589",
+      "target": "1 TAC \u00a779.2402"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.591",
+      "target": "1 TAC \u00a779.2112"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.594",
+      "target": "1 TAC \u00a779.2105"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.594",
+      "target": "1 TAC \u00a779.2402"
+    },
+    {
+      "kind": "statute",
+      "rule": "1 TAC \u00a7357.602",
+      "code": "PE",
+      "target": "31.032"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.644",
+      "target": "1 TAC \u00a779.2402"
+    },
+    {
+      "kind": "tac",
+      "rule": "1 TAC \u00a7357.647",
+      "target": "1 TAC \u00a779.2406"
     },
     {
       "kind": "statute",

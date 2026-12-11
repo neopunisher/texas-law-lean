@@ -88,6 +88,9 @@ P_SOURCE = re.compile(
 )
 
 
+P_CREDIT = re.compile(r"Acts \d{4}, \d+(?:st|nd|rd|th) Leg\.")
+
+
 def paragraphs(span: str):
     """Split a section's HTML into body paragraphs [(indent in ex, inner html)]
     and source-note paragraphs [inner html].
@@ -105,7 +108,11 @@ def paragraphs(span: str):
         if not plain:
             continue
         m = P_INDENT.search(attrs)
-        if m:
+        if notes and P_CREDIT.match(plain):
+            # After "Amended by:" / "Added by:" the site lists each later Act
+            # as its own indented paragraph. Those are source note, not text.
+            notes.append(inner)
+        elif m:
             body.append((int(m.group(1)), inner))
         elif P_SOURCE.search(plain[:200]) and not plain.startswith("("):
             notes.append(inner)

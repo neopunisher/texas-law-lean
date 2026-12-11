@@ -737,7 +737,7 @@ class Block:
     def json(self):
         decls = []
         for i, d in enumerate(self.decls):
-            dd = {k: v for k, v in d.items() if v not in (None, "", []) and k not in ("ns", "full")}
+            dd = {k: v for k, v in d.items() if v not in (None, "", []) and k != "ns"}
             dd["links"] = sorted([list(t) for t in self.links.get(i, ())])
             decls.append(dd)
         decls.sort(key=lambda d: d["start"])

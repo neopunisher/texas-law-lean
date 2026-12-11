@@ -9,3 +9,4 @@ __pycache__/
 /video/noise/*.mp4
 /video/noise/thumb-*.png
 /tools/workbench/.venv/
+/data/derived/rdf/

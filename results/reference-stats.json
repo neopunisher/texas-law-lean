@@ -1,9 +1,9 @@
 {
-  "run_date": "2026-12-10",
+  "run_date": "2026-12-11",
   "sections": 123382,
   "citations_in_words": {
-    "chapter_citations": 31383,
-    "chapter_citations_tagged": 29976,
+    "chapter_citations": 31381,
+    "chapter_citations_tagged": 29974,
     "chapter_citations_untagged": 1407,
     "link_points_at_a_different_code_than_the_words": 6,
     "section_citations": 85856,
@@ -43,11 +43,11 @@
     "links_to_another_code": 49206
   },
   "amendments": {
-    "sections_with_no_Act_in_their_source_note": 862,
-    "sections_last_amended_2025": 3765,
-    "sections_last_amended_2015_or_later": 26753,
-    "sections_last_amended_before_2000": 41550,
-    "distinct_bills_cited": 6746,
-    "amendments_effective_after_run_date": 426
+    "sections_with_no_Act_in_their_source_note": 552,
+    "sections_last_amended_2025": 6815,
+    "sections_last_amended_2015_or_later": 41363,
+    "sections_last_amended_before_2000": 30971,
+    "distinct_bills_cited": 13030,
+    "amendments_effective_after_run_date": 501
   }
 }

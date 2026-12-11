@@ -1,9 +1,9 @@
 {
   "sections": 123382,
-  "distinct_wordings": 106779,
-  "distinct_templates": 101927,
-  "sections_in_a_repeated_template": 25377,
-  "repeated_templates": 3922,
+  "distinct_wordings": 106485,
+  "distinct_templates": 101704,
+  "sections_in_a_repeated_template": 25701,
+  "repeated_templates": 4023,
   "by_kind": {
     "other": 47058,
     "prohibition": 11791,

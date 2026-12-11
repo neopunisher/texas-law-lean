@@ -1,0 +1,99 @@
+@prefix txlo:    <https://neopunisher.github.io/texas-law-lean/ns#> .
+@prefix eli:     <http://data.europa.eu/eli/ontology#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Vocabulary for the Texas-law-in-Lean graph (tools/rdf.py writes the data).
+#
+# Two kinds of thing are described:
+#   provisions  - a code, title, chapter, subchapter, section or lettered paragraph
+#                 of the official text, aligned with ELI (eli:LegalResource...)
+#   Lean decls  - a def/theorem/structure/... in TxLaw/**.lean
+#
+# How they are tied together:
+#   owl:sameAs      ONLY between two identifiers of one provision: this graph's
+#                   IRI and the Legislature's own URLs for the same section.
+#                   That is identity, and sameAs is exactly right for it.
+#   txlo:formalizes from a Lean declaration to the provision it writes out.
+#                   It is NOT sameAs: one declaration often formalizes several
+#                   paragraphs, and one paragraph is often formalized by several
+#                   declarations, so sameAs (symmetric and transitive) would make
+#                   a reasoner merge distinct paragraphs into one individual.
+
+<https://neopunisher.github.io/texas-law-lean/ns>
+    a owl:Ontology ;
+    rdfs:label "Texas law in Lean" ;
+    rdfs:comment "Texas statutes as published by the Legislature, and the Lean 4 declarations that formalize them." ;
+    owl:imports <http://data.europa.eu/eli/ontology> ;
+    dcterms:license <https://opensource.org/licenses/MIT> .
+
+# ---------------------------------------------------------------- provisions
+
+txlo:Code        a owl:Class ; rdfs:subClassOf eli:LegalResource ;
+    rdfs:label "code" ; rdfs:comment "A Texas code, the Constitution, or Vernon's Civil Statutes." .
+txlo:Division    a owl:Class ; rdfs:subClassOf eli:LegalResourceSubdivision ;
+    rdfs:label "division" ; rdfs:comment "A title, subtitle, chapter, subchapter, part or article heading above sections." .
+txlo:Title       a owl:Class ; rdfs:subClassOf txlo:Division ; rdfs:label "title" .
+txlo:Subtitle    a owl:Class ; rdfs:subClassOf txlo:Division ; rdfs:label "subtitle" .
+txlo:Chapter     a owl:Class ; rdfs:subClassOf txlo:Division ; rdfs:label "chapter" .
+txlo:Subchapter  a owl:Class ; rdfs:subClassOf txlo:Division ; rdfs:label "subchapter" .
+txlo:Part        a owl:Class ; rdfs:subClassOf txlo:Division ; rdfs:label "part" .
+txlo:Section     a owl:Class ; rdfs:subClassOf eli:LegalResourceSubdivision ;
+    rdfs:label "section" ; rdfs:comment "A section or article: the unit the Legislature numbers and amends." .
+txlo:Subdivision a owl:Class ; rdfs:subClassOf eli:LegalResourceSubdivision ;
+    rdfs:label "subdivision" ; rdfs:comment "A lettered or numbered paragraph inside a section, e.g. § 31.03(e)(1)." .
+
+txlo:citation a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "citation" ; rdfs:comment "How the provision is cited, e.g. \"Penal Code § 31.03\"." .
+txlo:path a owl:DatatypeProperty ; rdfs:domain txlo:Subdivision ; rdfs:range xsd:string ;
+    rdfs:label "path" ; rdfs:comment "The subdivision's place in its section, e.g. \"(e)(1)\"." .
+txlo:content a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "content" ; rdfs:comment "The provision's words as published." .
+txlo:sourceCredit a owl:DatatypeProperty ; rdfs:domain txlo:Section ; rdfs:range xsd:string ;
+    rdfs:label "source credit" ; rdfs:comment "The source note: the Acts that enacted and amended the section." .
+txlo:actsInSourceNote a owl:DatatypeProperty ; rdfs:domain txlo:Section ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "acts in source note" ; rdfs:comment "How many Acts the source note lists, enactment included." .
+txlo:lastActYear a owl:DatatypeProperty ; rdfs:domain txlo:Section ; rdfs:range xsd:gYear ;
+    rdfs:label "year of latest Act" .
+txlo:status a owl:DatatypeProperty ; rdfs:domain txlo:Section ; rdfs:range xsd:string ;
+    rdfs:label "status" ;
+    rdfs:comment "in_force, repealed, expired, or not_yet_in_force (a version whose stated effective date is after the snapshot)." .
+txlo:versionNote a owl:DatatypeProperty ; rdfs:domain txlo:Section ; rdfs:range xsd:string ;
+    rdfs:label "version note" ; rdfs:comment "\"Text of section as amended by ...\" and the like, printed above the section." .
+txlo:currentThrough a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "current through" ; rdfs:comment "The legislative session the published text is current through." .
+txlo:retrieved a owl:DatatypeProperty ; rdfs:range xsd:date ;
+    rdfs:label "retrieved" ; rdfs:comment "The day the text was downloaded." .
+txlo:sourceUrl a owl:ObjectProperty ;
+    rdfs:label "source URL" ; rdfs:comment "The Legislature's page for the provision." .
+txlo:sourceFile a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "source file" ; rdfs:comment "The chapter file the text was read from." .
+
+# ---------------------------------------------------------------- Lean
+
+txlo:LeanFile a owl:Class ;
+    rdfs:label "Lean file" ; rdfs:comment "A .lean file in TxLaw/: a rules block, a norms shard, or generated data." .
+txlo:LeanDeclaration a owl:Class ;
+    rdfs:label "Lean declaration" ; rdfs:comment "A top-level def, theorem, structure, inductive, abbrev, instance, example or norm." .
+txlo:LeanTheorem a owl:Class ; rdfs:subClassOf txlo:LeanDeclaration ;
+    rdfs:label "Lean theorem" ; rdfs:comment "Checked by the Lean kernel when the project builds." .
+
+txlo:leanName a owl:DatatypeProperty ; rdfs:domain txlo:LeanDeclaration ; rdfs:range xsd:string ;
+    rdfs:label "Lean name" ; rdfs:comment "Fully qualified, e.g. TxLaw.Rules.Theft.e1." .
+txlo:declarationKind a owl:DatatypeProperty ; rdfs:domain txlo:LeanDeclaration ; rdfs:range xsd:string ;
+    rdfs:label "declaration kind" .
+txlo:inFile a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain txlo:LeanDeclaration ; rdfs:range txlo:LeanFile ;
+    rdfs:label "in file" .
+txlo:startLine a owl:DatatypeProperty ; rdfs:range xsd:positiveInteger ; rdfs:label "start line" .
+txlo:endLine   a owl:DatatypeProperty ; rdfs:range xsd:positiveInteger ; rdfs:label "end line" .
+
+txlo:formalizes a owl:ObjectProperty ;
+    rdfs:domain txlo:LeanDeclaration ;
+    rdfs:range eli:LegalResourceSubdivision ;
+    owl:inverseOf txlo:formalizedBy ;
+    rdfs:label "formalizes" ;
+    rdfs:comment "The declaration writes out (part of) what this provision says. Many-to-many; not identity." .
+txlo:formalizedBy a owl:ObjectProperty ;
+    rdfs:label "formalized by" .

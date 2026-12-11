@@ -164,7 +164,9 @@ STATUTE_BEFORE = re.compile(
     r"(?:Sections?|§§?|Chapters?)\s+" + NUM + r"(?:\([^)]{1,8}\))*,?\s+(?:of the\s+)?(?:Texas\s+)?(" + CODE_NAMES + ")")
 # "Texas Government Code 772", "Government Code, §411.087", "Occupations Code, Chapter 1701"
 STATUTE_AFTER = re.compile(
-    r"(?:Texas\s+)?(" + CODE_NAMES + r"),?\s+(?:(?:Sections?|§§?|Chapters?)\s*)?" + NUM + r"(?![\d.])")
+    r"(?:Texas\s+)?(" + CODE_NAMES + r"),?\s+(?:(?:Sections?|§§?|Chapters?)\s*)?" + NUM + r"(?![\d.])"
+    # not "..., Section 670 of the Texas Probate Code": that number belongs to the code after it
+    r"(?!(?:\([^)]{1,8}\))*,?\s+of\s+(?:the\s+)?(?:Texas\s+)?[A-Z])")
 # "§3.9406(b) of this chapter", "§5.4 of this title"; other titles are cited "1 TAC §3.1"
 TAC_LOCAL = re.compile(r"§\s*(\d+[A-Z]?\.\d+[A-Za-z]?)(?:\([^)]{1,8}\))*\s+of\s+this\s+(chapter|title)")
 TAC_FULL = re.compile(r"(\d{1,2})\s+TAC\s+§\s*(\d+[A-Z]?\.\d+[A-Za-z]?)")
@@ -203,6 +205,34 @@ def trash(src, raw):
         n += 1
     shutil.move(str(src), str(target))
     return None
+
+
+def checklist(raw, report):
+    """Mark index/chapters.csv with what is on disk and write index/to-request.txt.
+
+    index/chapters.csv is every chapter of every title, read from the TAC viewer's part
+    pages (title, part, agency, chapter). to-request.txt lists the chapters not yet on
+    disk, one per line, for whoever submits the document requests.
+    """
+    index = raw / "index" / "chapters.csv"
+    if not index.exists():
+        return
+    have = {(t, c) for t, v in report.items() if t != "citation_faults" for c in v["chapters_on_disk"]}
+    rows = list(csv.DictReader(open(index)))
+    for r in rows:
+        r["on_disk"] = "yes" if (r["title"], r["chapter"]) in have else "no"
+    with open(index, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    todo = [r for r in rows if r["on_disk"] == "no"]
+    with open(raw / "index" / "to-request.txt", "w") as f:
+        f.write(f"# {len(todo)} of {len(rows)} TAC chapters still to request (effective date: today, file type TXT)\n")
+        for r in todo:
+            f.write(f"Title {r['title']} / Part {r['part']} ({r['agency']}) / Chapter {r['chapter']}\n")
+    extra = sorted(have - {(r["title"], r["chapter"]) for r in rows})
+    print(f"{len(rows) - len(todo)} of {len(rows)} chapters on disk; {len(todo)} listed in data/raw/tac/index/to-request.txt"
+          + (f"; on disk but not in the index: {extra}" if extra else ""))
 
 
 def main(root, args):
@@ -308,6 +338,7 @@ def main(root, args):
     report["citation_faults"] = faults
     (root / "results").mkdir(exist_ok=True)
     (root / "results" / "tac.json").write_text(json.dumps(report, indent=2) + "\n")
+    checklist(raw, report)
     print(json.dumps({k: v for k, v in report.items() if k != "citation_faults"}, indent=2))
     print(len(faults), "citations that name no statute section or chapter, or no TAC rule in a chapter on disk")
 

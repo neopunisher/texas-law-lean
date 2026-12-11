@@ -3333,7 +3333,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - 25 references to a subsection the cited section does not have: `results/internal-ref-faults.csv`
 - 21 links that name a code but no section: `results/link-defects.csv`
 - 19 chapter files sharing a number with another: `results/chapters-sharing-a-number.csv`
-- 426 amendments not yet in effect (most on 2027-04-01): `results/future-effective.csv`
+- 501 amendments not yet in effect (most on 2027-04-01): `results/future-effective.csv`
 - 243 section labels that occur twice in one code: the text says which version each is 123, no note in the text 68, in another chapter of the same number 52. `results/duplicate-sections.csv`
 - Conflicts the kernel proved inside single sections (two grades for one theft, increases that may or may not stack, gaps between "less than" and "more than"): search the blocks for theorems named `*_differ`, `*_gap`, `*_two_grades`, or see the tables in the README.
 
@@ -3407,5 +3407,5 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 - Extend the case-law search past the top 15 candidates per question, and to the questions added since (Houston).
 - Court rules: fix the splitter for the sets in § 2; formalize deadlines in TRCP and TRAP the way the statute blocks do.
 - Session laws: parse the enrolled bills into dated section texts, so dated rules can be checked against the bill rather than written by hand.
-- Keep `tools/check_rules.py` green: 235 of 284 rules files pass now.
+- Keep `tools/check_rules.py` green: 284 of 284 rules files pass now.
 

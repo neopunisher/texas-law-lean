@@ -841,6 +841,39 @@ flagged for a decision, not formalized.
 The page has to be served: a browser will not let a page opened from disk
 read its data files.
 
+## Linked data: the text, its metadata and its Lean as RDF
+
+`tools/rdf.py` writes the corpus and the viewer's Lean-to-text links as an
+RDF graph, with an OWL vocabulary in `ontology/txlaw.ttl` aligned with ELI
+(`eli:LegalResource`, `eli:is_part_of`).
+
+- **Every section** (`data/derived/rdf/<CODE>.ttl`): its citation, heading,
+  place under title / subtitle / chapter / subchapter, source credit, how many
+  Acts that credit lists and the year of the latest, status (`in_force`,
+  `repealed`, `expired`, or `not_yet_in_force` for a version whose stated
+  effective date is after the snapshot), the version note above it, the
+  session the text is current through and the Legislature's URL.
+- **Every Lean declaration** in a rules block or norms shard
+  (`data/derived/rdf/lean.ttl`): fully qualified name, kind, file and lines,
+  and `txlo:formalizes` to each section or lettered paragraph it is linked to,
+  with that paragraph's words.
+
+`owl:sameAs` ties only identifiers of the same section together: this graph's
+IRI and the Legislature's two URLs for it (`Docs/PE/htm/PE.31.htm#31.03` and
+`GetStatute.aspx?Code=PE&Value=31.03`). A section label printed twice in one
+code gets no `sameAs`, because those URLs cannot tell the printings apart.
+Lean is tied to text with `txlo:formalizes` instead of `sameAs`: the links are
+many-to-many, and `sameAs` is symmetric and transitive. Over the Penal Code
+alone, reading them as `sameAs` would merge 2,656 different paragraphs into
+one individual.
+
+```sh
+python3 -I tools/rdf.py .                                # about 4 s, 156 MB, not committed
+python3 -I tools/rdf.py . resolve "Penal Code § 31.03"   # one section as JSON, with its Lean
+```
+
+The links are the viewer's, so they are found, not proved (see above).
+
 ## Stubs: what the law names but this project does not define
 
 `TxLaw/Entities.lean` declares the outside things Texas law leans on (the
