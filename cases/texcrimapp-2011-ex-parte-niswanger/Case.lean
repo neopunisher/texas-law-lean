@@ -12,8 +12,8 @@ open PE.RepeatFelonyOffenders
 show): the same calendar day 400 years on, so differences between days are exact. -/
 def old (y m d : Nat) : Nat := (date (y + 400) m d).n
 
-#date "the offense was committed (per the police report)" (date 2008 8 29)
-
+def committed : Day := date 2008 8 29
+#date "the offense was committed (per the police report)" committed
 /-- Priors, footnote 5: credit card abuse and two forgeries (convicted August 1987),
 then forgeries convicted July 1989, October 1992, February 1993. Offense days are
 not in the opinion; the 1989 forgery is taken as committed after the August 1987
@@ -29,9 +29,14 @@ def trial : Facts := { grade := .third, priors := [p1987, p1989, p1992, p1993] }
 #rules trial
 
 #claim "On conviction he would be punished by 25 years to life under § 12.42(d)" :
-  punishment trial = .lifeOrTerm 25
+  punishmentOn committed trial = some (.lifeOrTerm 25)
 
 #claim "The minimum sentence on conviction would be 25 years" :
-  floor trial = .years 25
+  floorOn committed trial = some (.years 25)
+
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by §§ 12.35, 12.42, 12.425 as in force from 1 September 2007 (version v2007)" :
+  PE.RepeatFelonyOffenders.versionOn committed = some .v2007
 
 end Cases.ExParteNiswanger

@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 38: railroads
@@ -83,7 +84,7 @@ and the parsed code does not list. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch38Railroads
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Chapter 38 cites no state statute; its penalties are municipal ordinance
 penalties, enforced under Local Government Code § 54.001. -/
@@ -105,11 +106,11 @@ def houstonCites : List String :=
 /-- A day, counted from day 0, a Sunday. -/
 abbrev DayNum := Nat
 
-/-- Seconds since midnight. -/
-def hms (h m s : Nat) : Nat := h * 3600 + m * 60 + s
+-- Seconds since midnight: Common's `hms`.
 
-def isSaturday (d : DayNum) : Bool := d % 7 == 6
-def isSunday (d : DayNum) : Bool := d % 7 == 0
+-- Unlike Common.isSunday (a `Day`, Monday weekday 0), these take a `DayNum` whose day 0 is a Sunday.
+def isSaturdayNum (d : DayNum) : Bool := d % 7 == 6
+def isSundayNum (d : DayNum) : Bool := d % 7 == 0
 
 /-- A public street where it crosses a track. -/
 structure Street where
@@ -192,24 +193,24 @@ def boardDecides (votesFor : Nat) : Bool := boardSize < 2 * votesFor
 /-- § 38-5: the mayor may sign a crossing license on the railroad's "usual and
 customary forms", "where the consideration to be paid by the city does not
 exceed $10.00 in any one year", with no "special or extraordinary obligations". -/
-def mayorMaySign (customaryForm : Bool) (yearlyConsideration : Nat) (extraordinary : Bool) :
+def mayorMaySign (customaryForm : Bool) (yearlyConsideration : Cents) (extraordinary : Bool) :
     Bool :=
-  customaryForm && yearlyConsideration ≤ 10 && !extraordinary
+  customaryForm && yearlyConsideration ≤ dollars 10 && !extraordinary
 
 /-! ### § 38-6: the franchise -/
 
 /-- § 38-6(e): per track a year, "the fixed fee of $100.00, plus the charge of
 $75.00 for the first 125 feet (or fraction thereof), and an additional $25.00
 for each additional 100 feet (or fraction thereof)" of right-of-way occupied. -/
-def annualFeePerTrack (feet : Nat) : Nat :=
-  100 + (if feet = 0 then 0 else 75 + 25 * ((feet - 125 + 99) / 100))
+def annualFeePerTrack (feet : Nat) : Cents :=
+  dollars 100 + (if feet = 0 then 0 else dollars 75 + dollars 25 * ((feet - 125 + 99) / 100))
 
 /-- § 38-6(e), for a single track: the first year's payment is "the greater of: (1) A proportioned
 amount ... according to the time remaining from the effective date ... until
 the next succeeding first day of January; or (2) $1,000.00". Days remaining of
-365, rounded down. -/
-def firstYearPayment (feet daysRemaining : Nat) : Nat :=
-  max (annualFeePerTrack feet * daysRemaining / 365) 1_000
+365, rounded down to a whole dollar. -/
+def firstYearPayment (feet daysRemaining : Nat) : Cents :=
+  max (annualFeePerTrack feet * daysRemaining / 365 / 100 * 100) (dollars 1_000)
 
 /-- § 38-6(e): "The first such payment shall be made within 30 days after the
 effective date of the granting ordinance". -/
@@ -248,8 +249,8 @@ def councilTerminationEffective (received : DayNum) : DayNum := received + 60
 section 1-6" ($500.00 at most) and "each day such violation is continued shall
 constitute a separate offense"; the company owes "a civil penalty of $50.00 per
 day". -/
-def officerMaxFine (daysLate : Nat) : Nat := 500 * daysLate
-def companyCivilPenalty (daysLate : Nat) : Nat := 50 * daysLate
+-- The officer's maximum is Common's `generalMaxFine daysLate`.
+def companyCivilPenalty (daysLate : Nat) : Cents := perDay (dollars 50) daysLate
 
 /-! ### § 38-8: grade separation -/
 
@@ -277,7 +278,7 @@ def obstructionOffense (willful : Bool) (standingSeconds : Nat) : Bool :=
   willful && 300 < standingSeconds
 
 /-- § 38-9: "fined not less than $50.00 nor more than $500.00". -/
-def obstructionFineOk (fine : Nat) : Bool := 50 ≤ fine && fine ≤ 500
+def obstructionFineOk (fine : Cents) : Bool := dollars 50 ≤ fine && fine ≤ dollars 500
 
 /-- § 38-10(a): a written report of every obstruction "within one week thereafter". -/
 def crewReportDeadline (obstructed : DayNum) : DayNum := obstructed + 7
@@ -290,7 +291,7 @@ def mayDemandReport (s : Street) (isSwitchTrain : Bool) (blockedSeconds : Nat) :
 
 /-- City hall is open on a weekday that is not a holiday. -/
 def cityHallOpen (holiday : DayNum → Bool) (d : DayNum) : Bool :=
-  !isSaturday d && !isSunday d && !holiday d
+  !isSaturdayNum d && !isSundayNum d && !holiday d
 
 /-- The first day from `d` on which city hall is open (searching two weeks). -/
 def nextOpen (holiday : DayNum → Bool) (d : DayNum) : DayNum := go d 14
@@ -305,8 +306,8 @@ following Monday by 5:00 p.m.", and if it is "a legal holiday ... the next day
 thereafter when the city hall shall be open". -/
 def switchReportDue (holiday : DayNum → Bool) (served : DayNum) : DayNum :=
   let f := served + 1
-  if isSaturday f then f + 2
-  else if isSunday f then f + 1
+  if isSaturdayNum f then f + 2
+  else if isSundayNum f then f + 1
   else if holiday f then nextOpen holiday (f + 1)
   else f
 
@@ -320,10 +321,10 @@ def serviceDeadline (passed : DayNum) : DayNum := passed + 10
 failure", and "each and every ten (10) days after the expiration of the time so
 fixed ... shall constitute a separate and distinct offense". Counting completed
 ten-day periods after the deadline, on top of the first failure. -/
-def gatePenaltyCompleted (daysLate : Nat) : Nat := 100 * (1 + daysLate / 10)
+def gatePenaltyCompleted (daysLate : Nat) : Cents := dollars 100 * (1 + daysLate / 10)
 
 /-- The same, counting each ten-day period begun. -/
-def gatePenaltyBegun (daysLate : Nat) : Nat := 100 * (1 + (daysLate + 9) / 10)
+def gatePenaltyBegun (daysLate : Nat) : Cents := dollars 100 * (1 + (daysLate + 9) / 10)
 
 /-- § 38-12: the gate is closed from `closeAt` to `openAt`; the train approaches
 at `approach` and has passed at `passed` (seconds). The gate must be closed
@@ -334,7 +335,7 @@ def gateLawful (closeAt openAt approach passed : Nat) : Bool :=
 
 /-- § 38-12: "a criminal penalty of not less than fifty dollars ($50.00) nor
 more than five hundred dollars ($500.00)". -/
-def gateFineOk (fine : Nat) : Bool := 50 ≤ fine && fine ≤ 500
+def gateFineOk (fine : Cents) : Bool := dollars 50 ≤ fine && fine ≤ dollars 500
 
 /-- § 38-13: flagmen "by day and night" at crossings the council designates,
 "except at crossings where the railroad company maintains electric warning
@@ -364,7 +365,7 @@ def lightRequired (designated14 safetyDeviceOrWatchman streetLightsOn need15 : B
   lightRequired14 designated14 safetyDeviceOrWatchman streetLightsOn || need15
 
 /-- § 38-15(b): the city may pay "up to one-half of the cost of electrical power". -/
-def cityShareOk (cityShare powerCost : Nat) : Bool := 2 * cityShare ≤ powerCost
+def cityShareOk (cityShare powerCost : Cents) : Bool := 2 * cityShare ≤ powerCost
 
 /-! ### §§ 38-18 to 38-20: train speeds at crossings -/
 
@@ -429,8 +430,8 @@ hours of 7:00 a.m. to 9:00 a.m. and between the hours of 4:00 p.m. to 6:00 p.m."
 needs a permit, "Except on Saturdays, Sundays or official city holidays".
 **A choice:** both ends included. -/
 def switchingPermitNeeded (holiday : DayNum → Bool) (d : DayNum) (s : Nat) : Bool :=
-  !isSaturday d && !isSunday d && !holiday d &&
-  ((hms 7 0 0 ≤ s && s ≤ hms 9 0 0) || (hms 16 0 0 ≤ s && s ≤ hms 18 0 0))
+  !isSaturdayNum d && !isSundayNum d && !holiday d &&
+  (inWindow (hms 7 0 0) (hms 9 0 0) s || inWindow (hms 16 0 0) (hms 18 0 0) s)
 
 def sanJacintoOffense (holiday : DayNum → Bool) (d : DayNum) (s : Nat) (permit : Bool) : Bool :=
   switchingPermitNeeded holiday d s && !permit
@@ -448,8 +449,8 @@ def ridingOffense (inMotion payingPassenger employee official : Bool) : Bool :=
 
 /-- § 1-6(a): where no specific penalty is given, "a fine of not exceeding
 $500.00", each day a separate offense (§§ 38-10, 38-13, 38-14(e), 38-18 to
-38-23). -/
-def generalPenaltyMax : Nat := 500
+38-23): Common's `generalFineCap` and `generalMaxFine`. -/
+example : generalFineCap = dollars 500 := rfl
 
 /-! ## 3. Statements and proofs -/
 
@@ -484,26 +485,29 @@ example : categoryII ⟨false, 9_999⟩ = true ∧ categoryI ⟨false, 10_000⟩
 example : boardDecides 2 = true ∧ boardDecides 1 = false := by decide
 
 /-- § 38-5: an $11 yearly fee is beyond the mayor's authority. -/
-example : mayorMaySign true 10 false = true ∧ mayorMaySign true 11 false = false := by decide
+example : mayorMaySign true (dollars 10) false = true ∧
+    mayorMaySign true (dollars 11) false = false := by decide
 
 /-- § 38-6(e) worked: 125 feet costs $175; 126 feet $200; 225 feet $200; 226 feet $225. -/
-example : annualFeePerTrack 125 = 175 ∧ annualFeePerTrack 126 = 200 ∧
-    annualFeePerTrack 225 = 200 ∧ annualFeePerTrack 226 = 225 := by decide
+example : annualFeePerTrack 125 = dollars 175 ∧ annualFeePerTrack 126 = dollars 200 ∧
+    annualFeePerTrack 225 = dollars 200 ∧ annualFeePerTrack 226 = dollars 225 := by decide
 
 /-- A full year's fee stays under $1,000.00 up to 3,325 feet. -/
 theorem full_year_under_floor (feet : Nat) (h : feet ≤ 3_325) :
-    annualFeePerTrack feet < 1_000 := by
-  unfold annualFeePerTrack; split <;> omega
+    annualFeePerTrack feet < dollars 1_000 := by
+  show (100 * 100 + (if feet = 0 then 0 else 75 * 100 + 25 * 100 * ((feet - 125 + 99) / 100)) : Nat)
+    < 1_000 * 100
+  split <;> omega
 
 /-- So for any such track, the first part year costs more than a full later year,
 however few days are left in it. -/
 theorem first_year_exceeds_full_year (feet days : Nat) (h : feet ≤ 3_325) :
     annualFeePerTrack feet < firstYearPayment feet days := by
-  have := full_year_under_floor feet h
-  unfold firstYearPayment; omega
+  exact Nat.lt_of_lt_of_le (full_year_under_floor feet h) (Nat.le_max_right _ _)
 
 /-- A 3,426-foot track is the first whose full year passes $1,000. -/
-example : annualFeePerTrack 3_425 = 1_000 ∧ annualFeePerTrack 3_426 = 1_025 := by decide
+example : annualFeePerTrack 3_425 = dollars 1_000 ∧ annualFeePerTrack 3_426 = dollars 1_025 := by
+  decide
 
 /-- If the granting ordinance takes effect on passage, the first payment falls
 due (day 30) before the franchise can take effect (day 31). -/
@@ -512,7 +516,7 @@ theorem payment_before_franchise (d : Nat) :
   show d + 30 < d + 31; omega
 
 /-- § 38-7(f): ten days late, the officer faces up to $5,000 and the company $500. -/
-example : officerMaxFine 10 = 5_000 ∧ companyCivilPenalty 10 = 500 := by decide
+example : generalMaxFine 10 = dollars 5_000 ∧ companyCivilPenalty 10 = dollars 500 := by decide
 
 /-- § 38-9 and § 38-12 share the $50–$500 range and the five-minute mark. -/
 example : obstructionOffense true 300 = false ∧ obstructionOffense true 301 = true ∧
@@ -535,13 +539,15 @@ theorem friday_before_monday_holiday :
 /-- § 38-11(c): fifteen days late is $200 counting completed periods, $300
 counting periods begun. -/
 theorem ten_day_periods_can_differ :
-    gatePenaltyCompleted 15 = 200 ∧ gatePenaltyBegun 15 = 300 := by decide
+    gatePenaltyCompleted 15 = dollars 200 ∧ gatePenaltyBegun 15 = dollars 300 := by decide
 
 /-- The two counts never differ by more than one penalty. -/
 theorem gate_counts_close (n : Nat) :
     gatePenaltyCompleted n ≤ gatePenaltyBegun n ∧
-    gatePenaltyBegun n ≤ gatePenaltyCompleted n + 100 := by
-  unfold gatePenaltyCompleted gatePenaltyBegun; omega
+    gatePenaltyBegun n ≤ gatePenaltyCompleted n + dollars 100 := by
+  show 100 * 100 * (1 + n / 10) ≤ 100 * 100 * (1 + (n + 9) / 10) ∧
+    100 * 100 * (1 + (n + 9) / 10) ≤ 100 * 100 * (1 + n / 10) + 100 * 100
+  omega
 
 /-- § 38-12: a train that takes more than five minutes to pass leaves no lawful
 way to work the gate. -/

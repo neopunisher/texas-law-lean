@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article XIII: convenience stores
@@ -24,7 +25,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28ConvenienceStores
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections § 28-402(f) says registration satisfies. -/
 def cites : List (Code × String) := [(.LG, "250.003"), (.LG, "250.004")]
@@ -96,8 +97,8 @@ def violations (s : Store) : List String :=
   (if 6_000 ≤ s.milliFootcandles && s.lightsSunsetToSunrise then [] else ["28-411"])
 
 /-- § 28-410: "punishable as provided in section 1-6", a fine up to $500 per
-violation, each day separate. -/
-def maxFine (s : Store) (days : Nat) : Nat := 500 * (violations s).length * days
+violation (`Common.generalFineCap`), each day separate. In cents. -/
+def maxFine (s : Store) (days : Nat) : Cents := perDay (generalFineCap * (violations s).length) days
 
 /-- § 28-402(d): a new store registers "not later than the thirtieth day". -/
 def newStoreTimely (days : Nat) : Bool := days ≤ 30
@@ -135,6 +136,6 @@ example : isConvenienceStore true 9_999 = true ∧ isConvenienceStore true 10_00
 
 /-- One camera and 29 days of video: one violation, $500 a day. -/
 example : violations { good with colorCameras := 1, daysOfVideoKept := 29 } = ["28-409"] ∧
-    maxFine { good with colorCameras := 1 } 3 = 1_500 := by decide
+    maxFine { good with colorCameras := 1 } 3 = dollars 1_500 := by decide
 
 end TxLaw.Rules.Houston.Ch28ConvenienceStores

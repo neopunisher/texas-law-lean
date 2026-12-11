@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 10, Articles X–XIV: cleanup, nuisances, rats, junked vehicles, graffiti
@@ -75,7 +76,7 @@ which follow Article IX's. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch10Nuisances
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections: Local Government Code § 54.001 (fine caps), Health and
 Safety Code §§ 342.006, 342.008 (weed notice and abatement), Transportation Code
@@ -123,12 +124,13 @@ def cleanupOffenseDays (daysSinceDemolition : Nat) (c : Cleanup) : Nat :=
 def noticeDeadlinePassed (daysSinceService : Nat) (c : Cleanup) : Bool :=
   decide (30 < daysSinceService) && !c.done
 
-/-- § 10-444: "not less than $250.00, nor more than $2,000.00", each day separate. -/
-def cleanupFine (days : Nat) : Nat × Nat := (250 * days, 2_000 * days)
+/-- § 10-444: "not less than $250.00, nor more than $2,000.00", each day separate.
+Cents. -/
+def cleanupFine (days : Nat) : Cents × Cents := (perDay (dollars 250) days, perDay (dollars 2_000) days)
 
 /-- § 10-441 runs from demolition, not notice: an owner never noticed is already
 liable for 15 days' fines on day 45. -/
-example : cleanupOffenseDays 45 ⟨false, true, true, true, true⟩ = 15 ∧ cleanupFine 15 = (3_750, 30_000) := by
+example : cleanupOffenseDays 45 ⟨false, true, true, true, true⟩ = 15 ∧ cleanupFine 15 = (dollars 3_750, dollars 30_000) := by
   decide
 
 /-- § 10-442: every city employee reports, in writing, a lot believed not cleaned. -/
@@ -200,30 +202,34 @@ def naturalAreaDefense (permit noHazard : Bool) (unmowedFromRoad unmowedFromSide
 "specifically authorized or permitted by law". -/
 def bodilyFluidsOffense (present authorized : Bool) : Bool := present && !authorized
 
-/-- § 10-451(d): the fine range for the `n`th violation (1, 2, 3, ...), in dollars.
+/-- § 10-451(d): the fine range for the `n`th violation (1, 2, 3, ...), in cents.
 `item12`: the separate scale for (b)(12), whose third tier runs to "the maximum
 amount allowed by law", here $2,000 (Local Government Code § 54.001(b)(1)). -/
-def nuisanceFine (item12 : Bool) (n : Nat) : Nat × Nat :=
+def nuisanceFine (item12 : Bool) (n : Nat) : Cents × Cents :=
   if item12 then
-    if n ≤ 1 then (200, 1_000) else if n = 2 then (400, 1_500) else (600, 2_000)
+    if n ≤ 1 then (dollars 200, dollars 1_000) else if n = 2 then (dollars 400, dollars 1_500)
+    else (dollars 600, dollars 2_000)
   else
-    if n ≤ 1 then (50, 1_000) else if n = 2 then (100, 1_500) else (200, 2_000)
+    if n ≤ 1 then (dollars 50, dollars 1_000) else if n = 2 then (dollars 100, dollars 1_500)
+    else (dollars 200, dollars 2_000)
 
 /-- A violation continuing `d` days, read as successive violations (each day a
 "violation"): day `k` is the `k`th. The sum of minimum fines. -/
-def minTotalSuccessive (d : Nat) : Nat := ((List.range d).map fun k => (nuisanceFine false (k + 1)).1).sum
+def minTotalSuccessive (d : Nat) : Cents := ((List.range d).map fun k => (nuisanceFine false (k + 1)).1).sum
 
 /-- Read as the person's first violation throughout, every day at the first tier. -/
-def minTotalFirst (d : Nat) : Nat := d * (nuisanceFine false 1).1
+def minTotalFirst (d : Nat) : Cents := perDay (nuisanceFine false 1).1 d
 
 theorem escalation_two_readings :
-    minTotalSuccessive 3 = 350 ∧ minTotalFirst 3 = 150 ∧ (nuisanceFine false 3).1 = 200 := by decide
+    minTotalSuccessive 3 = dollars 350 ∧ minTotalFirst 3 = dollars 150 ∧
+    (nuisanceFine false 3).1 = dollars 200 := by decide
 
 /-- Every tier's ceiling is within § 54.001(b)(1)'s $2,000. -/
-theorem tiers_within_state_cap (b : Bool) (n : Nat) : (nuisanceFine b n).2 ≤ 2_000 := by
+theorem tiers_within_state_cap (b : Bool) (n : Nat) :
+    (nuisanceFine b n).2 ≤ stateCap .publicHealthSanitation := by
   unfold nuisanceFine
   cases b <;> simp only [Bool.false_eq_true, ↓reduceIte] <;>
-    (by_cases h1 : n ≤ 1 <;> by_cases h2 : n = 2 <;> simp [h1, h2])
+    (by_cases h1 : n ≤ 1 <;> by_cases h2 : n = 2 <;> simp [h1, h2] <;> decide)
 
 /-- § 10-452: written notice before abatement, except for § 10-453(e) weeds and brush. -/
 def noticeRequiredBeforeAbatement (weedsOver48 : Bool) : Bool := !weedsOver48
@@ -299,8 +305,9 @@ def lumberOffense (elevatedInches daysStored : Nat) : Bool :=
 def feedOffense (commercial inMetalBin : Bool) : Bool := !commercial && !inMetalBin
 
 /-- § 10-486: "$100.00 nor more than $2,000.00"; for § 10-482, "$100.00 nor more
-than $4,000.00". Dollars. -/
-def ratFine (is10_482 : Bool) : Nat × Nat := if is10_482 then (100, 4_000) else (100, 2_000)
+than $4,000.00". Cents. -/
+def ratFine (is10_482 : Bool) : Cents × Cents :=
+  if is10_482 then (dollars 100, dollars 4_000) else (dollars 100, dollars 2_000)
 
 /-- What § 10-482 covers. -/
 inductive DumpKind where
@@ -310,19 +317,20 @@ inductive DumpKind where
   | accumulation
   deriving DecidableEq, Repr
 
-/-- Local Government Code § 54.001(b): $4,000 for "the dumping of refuse", $2,000
-for public health and sanitation otherwise. -/
-def stateCap : DumpKind → Nat
-  | .dumping => 4_000
-  | .accumulation => 2_000
+/-- Local Government Code § 54.001(b), read by the conduct: "the dumping of
+refuse" ($4,000), or public health and sanitation otherwise ($2,000). -/
+def DumpKind.subject : DumpKind → PenaltySubject
+  | .dumping => .dumpingRefuse
+  | .accumulation => .publicHealthSanitation
 
 /-- A $3,000 fine for an accumulation is within § 10-486 but over the state cap,
 on the reading that § 54.001(b) classifies by the conduct (an accumulation is not
 "dumping"); on the reading that it classifies by the ordinance (§ 10-482 "governs
 the dumping of refuse"), the $4,000 cap applies to all of § 10-482. -/
 theorem accumulation_over_state_cap :
-    (ratFine true).2 = 4_000 ∧ 3_000 ≤ (ratFine true).2 ∧ stateCap .accumulation < 3_000 ∧
-    (ratFine true).2 ≤ stateCap .dumping := by decide
+    (ratFine true).2 = dollars 4_000 ∧ dollars 3_000 ≤ (ratFine true).2 ∧
+    stateCap DumpKind.accumulation.subject < dollars 3_000 ∧
+    (ratFine true).2 ≤ stateCap DumpKind.dumping.subject := by decide
 
 /-- § 10-498(b): the order gives "in no event less than 15 days"; § 10-500(a): the
 council hearing "at any time after the expiration of 15 days after the mailing";
@@ -414,11 +422,11 @@ def isJunked (selfPropelled wrecked : Bool) (onPublic : Bool) (hoursInoperable :
   (wrecked || (if onPublic then decide (72 < hoursInoperable) else decide (30 * 24 < hoursInoperable)))
 
 /-- § 10-533: the offense carries "a fine not to exceed $200" (§ 683.073(b)). -/
-def junkedMaxFine : Nat := 200
+def junkedMaxFine : Cents := dollars 200
 
 /-- § 10-361(d) (Article IX) bars open storage of "any inoperable motor vehicle",
 fined by § 10-324 at $200–$2,000 a day. -/
-def openStorageFine : Nat × Nat := (200, 2_000)
+def openStorageFine : Cents × Cents := (dollars 200, dollars 2_000)
 
 /-- On day 10 the unplated car on a private lot is not yet junked but is already
 open storage; after 30 days it is both, and the open-storage floor equals the
@@ -561,11 +569,12 @@ def furnishingOffense (buyerAge : Nat) (isParent : Bool) : Bool := isMinor buyer
 def employerLiable (employeeViolated requiresTraining attended encouraged : Bool) : Bool :=
   employeeViolated && !(requiresTraining && attended && !encouraged)
 
-/-- § 10-550.1: the sign states violators "can be fined up to $500.00", and Article
-XIV names no penalty, so § 1-6(a)'s $500 ceiling is the one the sign states. -/
-def articleXIVMaxFine : Nat := 500
+/-- § 10-550.1: the sign states violators "can be fined up to $500.00". Cents. -/
+def signStatedFine : Cents := dollars 500
 
-theorem sign_matches_general_penalty : articleXIVMaxFine = 500 := rfl
+/-- Article XIV names no penalty, so § 1-6(a)'s $500 ceiling (`generalFineCap`)
+is the one the sign states. -/
+theorem sign_matches_general_penalty : signStatedFine = generalFineCap := rfl
 
 /-! ### Questions for case law -/
 

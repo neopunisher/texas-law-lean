@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 33, Articles V–VI: trees, shrubs and screening fences
@@ -83,7 +84,7 @@ inches") and is an input. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch33Trees
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Property Code chapter 82 (condominiums, in § 33-101 "multifamily
 residential"), § 82.003; Local Government Code § 54.001 (enforcement, the $500
@@ -182,11 +183,11 @@ theorem triangle_rules_agree (shrubHeight canopyBottom treeTop : Nat)
 "computed to the nearest cent"; `a`, `b` the CPI-U index for the third month
 before payment and for January 2002 (any common scale). The adjusted cost.
 **A choice:** half a cent rounds up. -/
-def costAdjusted (cost a b : Nat) : Nat := cost + (2 * cost * (a - b) + b) / (2 * b)
+def costAdjusted (cost : Cents) (a b : Nat) : Cents := cost + (2 * cost * (a - b) + b) / (2 * b)
 
 /-- $500.00 (§ 33-123(a)(2)) with the index at 177.1 for January 2002 and 320.0
 now: $903.44. -/
-example : costAdjusted 50000 3200 1771 = 90344 := by decide
+example : costAdjusted (dollars 500) 3200 1771 = 90344 := by decide
 
 /-- Protected trees, § 33-101. -/
 inductive Protected where
@@ -250,7 +251,7 @@ theorem petition_vacuous_along_homes : petitionValid ⟨5280, 0, 0, 0, 0⟩ = tr
 
 /-- § 33-104(f): a hearing "within 90 days following the date of its filing";
 a disapproved corridor not again "for a period of three years". -/
-def hearingTimely (filedDay hearingDay : Nat) : Bool := hearingDay ≤ filedDay + 90
+def hearingTimely (filedDay hearingDay : Nat) : Bool := withinDaysStrict ⟨filedDay⟩ ⟨hearingDay⟩ 90
 
 /-- § 33-104(b): a single-family property in a green corridor "shall not be
 subject to any requirement created by the green corridor designation". -/
@@ -326,14 +327,14 @@ shall be subject to a cost adjustment"; § 33-122(c)(2) places the adjustment in
 item b. (corridor trees); § 33-160(a)(2) states none. `adj` the adjusted
 amount of `fee`. The same scheduled amount is used for all three to show the
 effect of the adjustment alone; the schedule may set them apart. -/
-def parkwayFeePerInch (s : FeeSection) (fee adj : Nat) : Nat :=
+def parkwayFeePerInch (s : FeeSection) (fee adj : Cents) : Cents :=
   match s with
   | .sec33_105 => adj
   | .sec33_122 => fee
   | .sec33_160 => fee
 
 theorem parkway_fee_three_sections :
-    let fee := 10000
+    let fee := dollars 100
     let adj := costAdjusted fee 3200 1771
     parkwayFeePerInch .sec33_105 fee adj = 18069 ∧ parkwayFeePerInch .sec33_122 fee adj = 10000 ∧
     parkwayFeePerInch .sec33_160 fee adj = 10000 := by decide
@@ -350,11 +351,11 @@ def offense107 (inDripline idmComplied emergencyUtility : Bool) : Bool :=
 
 /-- § 33-109: "a fine of up to $500.00" under § 1-6, each day a separate
 offense. § 33-158: "each tree that is unlawfully removed shall constitute a
-separate offense". Dollars. -/
-def maxFine109 (days : Nat) : Nat := 500 * days
-def maxFine158 (trees : Nat) : Nat := 500 * trees
+separate offense". Cents. § 33-109 is Common's `generalMaxFine`. -/
+def maxFine158 (trees : Nat) : Cents := generalFineCap * trees
 
-example : maxFine158 3 = 1500 := rfl
+example : generalMaxFine 2 = dollars 1_000 := rfl
+example : maxFine158 3 = dollars 1_500 := rfl
 
 /-! ## § 33-110: new single-family houses -/
 
@@ -437,7 +438,7 @@ example : division2Applies ⟨false, 1001, false, none, false, false⟩ = true :
 
 /-- § 33-122(f): "the protected tree may not be removed until the twentieth day
 following the date of filing of the landscape plan". -/
-def mayRemoveUnderPlan (filedDay day : Nat) : Bool := filedDay + 20 ≤ day
+def mayRemoveUnderPlan (filedDay day : Nat) : Bool := daysBefore 20 ⟨filedDay⟩ ⟨day⟩
 
 /-- § 33-122(d): no replacement for trees that "must reasonably be removed" for
 utilities, drives, streets, sidewalks, visibility, emergency utility repairs,
@@ -490,7 +491,7 @@ example : planOk ⟨10, [4], [2], 3, 1, 3, 30, 0⟩ = true := by decide
 
 /-- § 33-123(a)(2): the fund's planting cost, "$500.00 per fifteen-gallon
 container-grown tree", cost-adjusted from January 2002. -/
-def fundCostPerTree (a b : Nat) : Nat := costAdjusted 50000 a b
+def fundCostPerTree (a b : Nat) : Cents := costAdjusted (dollars 500) a b
 
 /-! ## § 33-124: artificial lots -/
 
@@ -626,18 +627,20 @@ def gradeRadius (driplineFt : Nat) : Nat := max 6 driplineFt
 /-- § 33-132(b): a conditional certificate "for six months" on documented
 assurance; § 33-133(a): otherwise "a bond ... in the sum of one and one-quarter
 times the proposed cost". Cents. -/
-def bondOk (bond cost : Nat) : Bool := decide (5 * cost ≤ 4 * bond)
+def bondOk (bond cost : Cents) : Bool := decide (5 * cost ≤ 4 * bond)
 
 example : bondOk 125000 100000 = true ∧ bondOk 124999 100000 = false := by decide
 
 /-- § 33-138(a): vegetation must "appear healthy for a minimum of two years from
 the issuance of the final certificate of occupancy". Days. -/
-def upkeepDuty (finalCO day : Nat) : Bool := day ≤ finalCO + 730
+-- unlike Common.plusYears, two years is a flat 730 days.
+def upkeepDuty (finalCO day : Nat) : Bool := withinDaysStrict ⟨finalCO⟩ ⟨day⟩ 730
 
 /-- § 33-131(c)(1): defense if the tree "died more than two years after the
 issuance of the certificate of occupancy", read as the first (possibly
 conditional) certificate. -/
-def deathDefense (firstCO deathDay : Nat) : Bool := firstCO + 730 < deathDay
+-- unlike Common.plusYears, two years is a flat 730 days.
+def deathDefense (firstCO deathDay : Nat) : Bool := !withinDaysStrict ⟨firstCO⟩ ⟨deathDay⟩ 730
 
 /-- A conditional certificate on day 0, the final on day 180, a tree dead on day
 800: the defense is open, the duty still runs. -/
@@ -657,7 +660,7 @@ theorem april_first_always_sooner (n : Nat) (h : n < 365) : nextApril1 n ≤ n +
 
 /-- § 33-135(b): the application goes to the traffic engineer "Within seven
 days of the date the application is accepted". -/
-def forwardedTimely (acceptedDay forwardedDay : Nat) : Bool := forwardedDay ≤ acceptedDay + 7
+def forwardedTimely (acceptedDay forwardedDay : Nat) : Bool := withinDaysStrict ⟨acceptedDay⟩ ⟨forwardedDay⟩ 7
 
 /-- § 33-136: "by majority vote of those members present and voting, when ...
 the first four ... conditions exist, and if applicable, the fifth". -/
@@ -666,7 +669,7 @@ def varianceGranted (yes voting : Nat) (c1 c2 c3 c4 : Bool) (historic c5 : Bool)
 
 /-- § 33-139(c): notice of the waiver decision "No later than the thirtieth
 calendar day following the filing"; (b): granted when all four findings hold. -/
-def waiverDecisionTimely (filedDay noticeDay : Nat) : Bool := noticeDay ≤ filedDay + 30
+def waiverDecisionTimely (filedDay noticeDay : Nat) : Bool := withinDaysStrict ⟨filedDay⟩ ⟨noticeDay⟩ 30
 def waiverGranted (damage notContrary notDetrimental noViolation : Bool) : Bool :=
   damage && notContrary && notDetrimental && noViolation
 

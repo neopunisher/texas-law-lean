@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 30: noise and sound levels
@@ -58,7 +59,7 @@ Health and Safety Code § 437.029. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Noise
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state section § 30-2(c) defers to. -/
 def cites : List (Code × String) := [(.HS, "437.029")]
@@ -73,27 +74,15 @@ def houstonCites : List String := ["30-1", "30-2", "30-5", "30-8", "30-9", "30-1
 
 /-! ## 1. Types -/
 
-/-- Seconds since midnight: `hms 22 0 30` is 10:00:30 p.m. -/
-def hms (h m s : Nat) : Nat := h * 3600 + m * 60 + s
-
-/-- Seconds in a day. -/
-def daySeconds : Nat := 86400
-
-inductive Weekday where
-  | sunday | monday | tuesday | wednesday | thursday | friday | saturday
-  deriving DecidableEq, Repr
-
-def Weekday.prev : Weekday → Weekday
-  | .sunday => .saturday | .monday => .sunday | .tuesday => .monday
-  | .wednesday => .tuesday | .thursday => .wednesday | .friday => .thursday
-  | .saturday => .friday
+/-! Seconds since midnight are Common's `hms` (`hms 22 0 30` is 10:00:30
+p.m.); seconds in a day, Common's `secondsPerDay`. -/
 
 /-- Friday and Saturday, the two later nights of §§ 30-8(b) and 30-9(a)(3)–(4). -/
 def Weekday.late : Weekday → Bool
   | .friday | .saturday => true
   | _ => false
 
-/-- A moment: a weekday and a second of that day (below `daySeconds`). -/
+/-- A moment: a weekday and a second of that day (below `secondsPerDay`). -/
 structure Moment where
   day : Weekday
   sec : Nat
@@ -108,14 +97,23 @@ inductive Receiver where
 
 /-- § 30-1 "Daytime hours means the hours between 8 a.m. on one day and
 10 p.m. the same day." **A choice:** "between" includes both ends. -/
-def Daytime (s : Nat) : Prop := hms 8 0 0 ≤ s ∧ s ≤ hms 22 0 0
+def Daytime (s : Nat) : Prop := inWindow (hms 8 0 0) (hms 22 0 0) s = true
 
 /-- § 30-1 "Nighttime hours means the hours between 10:01 p.m. on one day and
 7:59 a.m. the following day." Same choice. -/
-def Nighttime (s : Nat) : Prop := hms 22 1 0 ≤ s ∨ s ≤ hms 7 59 0
+def Nighttime (s : Nat) : Prop := inWindow (hms 22 1 0) (hms 7 59 0) s = true
 
-instance (s : Nat) : Decidable (Daytime s) := inferInstanceAs (Decidable (_ ∧ _))
-instance (s : Nat) : Decidable (Nighttime s) := inferInstanceAs (Decidable (_ ∨ _))
+instance (s : Nat) : Decidable (Daytime s) := inferInstanceAs (Decidable (_ = true))
+instance (s : Nat) : Decidable (Nighttime s) := inferInstanceAs (Decidable (_ = true))
+
+theorem daytime_iff (s : Nat) : Daytime s ↔ hms 8 0 0 ≤ s ∧ s ≤ hms 22 0 0 := by
+  simp [Daytime, inWindow, hms]
+
+/-- Nighttime wraps midnight. -/
+theorem nighttime_iff (s : Nat) : Nighttime s ↔ hms 22 1 0 ≤ s ∨ s ≤ hms 7 59 0 := by
+  simp only [Nighttime, inWindow, hms]
+  simp only [Bool.or_eq_true, Nat.reduceMul, Nat.reduceAdd, Nat.reduceLeDiff, ite_false]
+  exact ⟨fun h => h.imp of_decide_eq_true of_decide_eq_true, fun h => h.imp decide_eq_true decide_eq_true⟩
 
 /-- § 30-5(a): the most dB(A) a sound may reach at the receiving property line.
 `none`: the section states no level. -/
@@ -152,7 +150,7 @@ inductive Source where
 def defense (src : Source) (r : Receiver) (s level : Nat) : Bool :=
   match src with
   | .construction | .yardTool =>                         -- (5), (7)
-    decide (hms 7 0 0 ≤ s ∧ s ≤ hms 20 0 0) && level ≤ 85
+    inWindow (hms 7 0 0) (hms 20 0 0) s && level ≤ 85
   | .airConditioner =>                                   -- (9)
     match r with
     | .residential => level ≤ 65
@@ -168,7 +166,7 @@ def offense (src : Source) (r : Receiver) (s level : Nat) : Bool :=
 /-! ### Commercial establishments within 300 feet of a residence: §§ 30-8(b), 30-9(a)(4) -/
 
 /-- § 30-8(b): the hour after which a permit is needed. -/
-def lateStart (d : Weekday) : Nat := if d.late then hms 23 0 0 else hms 22 0 0
+def lateStart (d : Weekday) : Nat := if Weekday.late d then hms 23 0 0 else hms 22 0 0
 
 /-- § 30-8(b), read as the rest of the same calendar day: a permit is needed
 "after 10 p.m." (11 p.m.) until midnight. **A choice:** "after" excludes 10 p.m. itself. -/
@@ -196,14 +194,14 @@ b. 10 p.m. (11 p.m.) to 2 a.m. "the following calendar day" at the § 30-5
 the 2 a.m. to 8 a.m. ban. -/
 def permitWindows (r : Receiver) (t : Moment) : List Allowed :=
   let s := t.sec
-  (if hms 8 0 0 ≤ s ∧ s ≤ lateStart t.day then [.upTo 75] else []) ++
+  (if inWindow (hms 8 0 0) (lateStart t.day) s then [.upTo 75] else []) ++
   (if lateStart t.day ≤ s then [.section30_5 (limit r s)] else []) ++
   (if s ≤ hms 2 0 0 then [.section30_5 (limit r s)] else []) ++
-  (if hms 2 0 0 ≤ s ∧ s ≤ hms 8 0 0 then [.notBeyondProperty] else [])
+  (if inWindow (hms 2 0 0) (hms 8 0 0) s then [.notBeyondProperty] else [])
 
 /-- § 30-9(a)(4): the stated length of each window, in hours. -/
 def statedHours (d : Weekday) : Nat × Nat :=
-  if d.late then (15, 3) else (14, 4)
+  if Weekday.late d then (15, 3) else (14, 4)
 
 /-! ### § 30-17: each hour or portion thereof -/
 
@@ -215,33 +213,33 @@ def offensesClock (a b : Nat) : Nat := (b - 1) / 3600 - a / 3600 + 1
 def offensesElapsed (a b : Nat) : Nat := (b - a + 3599) / 3600
 
 /-- § 30-17(a): "a fine not to exceed $2,000.00", for each offense. -/
-def maxFineDollars (offenses : Nat) : Nat := 2_000 * offenses
+def maxFine (offenses : Nat) : Cents := dollars 2_000 * offenses
 
 /-! ## 3. Statements and proofs -/
 
 /-- Day and night never overlap. -/
 theorem day_night_disjoint (s : Nat) : ¬ (Daytime s ∧ Nighttime s) := by
-  simp only [Daytime, Nighttime, hms]; omega
+  simp only [daytime_iff, nighttime_iff, hms]; omega
 
 /-- On whole minutes, every minute of the day is day or night. -/
-theorem whole_minutes_are_day_or_night (m : Nat) (h : m < 1440) :
+theorem whole_minutes_are_day_or_night (m : Nat) (h : m < minutesPerDay) :
     Daytime (60 * m) ∨ Nighttime (60 * m) := by
-  simp only [Daytime, Nighttime, hms]; omega
+  simp only [daytime_iff, nighttime_iff, hms, minutesPerDay] at *; omega
 
 /-- Exactly these seconds are neither: 10:00:01–10:00:59 p.m. and
 7:59:01–7:59:59 a.m., 118 seconds a day. -/
-theorem neither_day_nor_night (s : Nat) (h : s < daySeconds) :
+theorem neither_day_nor_night (s : Nat) (h : s < secondsPerDay) :
     (¬ Daytime s ∧ ¬ Nighttime s) ↔
       (hms 22 0 1 ≤ s ∧ s ≤ hms 22 0 59) ∨ (hms 7 59 1 ≤ s ∧ s ≤ hms 7 59 59) := by
-  simp only [Daytime, Nighttime, hms, daySeconds] at *; omega
+  simp only [daytime_iff, nighttime_iff, hms, secondsPerDay] at *; omega
 
 /-- In those seconds § 30-5 states no limit for a residential receiver, so no
 level, however high, exceeds it. -/
 theorem residential_limit_lapses (s : Nat)
     (h : (hms 22 0 1 ≤ s ∧ s ≤ hms 22 0 59) ∨ (hms 7 59 1 ≤ s ∧ s ≤ hms 7 59 59)) :
     limit .residential s = none ∧ ∀ level, exceeds .residential s level = false := by
-  have hd : ¬ Daytime s := by simp only [Daytime, hms] at *; omega
-  have hn : ¬ Nighttime s := by simp only [Nighttime, hms] at *; omega
+  have hd : ¬ Daytime s := by simp only [daytime_iff, hms] at *; omega
+  have hn : ¬ Nighttime s := by simp only [nighttime_iff, hms] at *; omega
   have hl : limit .residential s = none := by simp [limit, hd, hn]
   exact ⟨hl, fun level => by simp [exceeds, hl]⟩
 
@@ -271,7 +269,7 @@ theorem ten_pm_two_limits :
 hours, 10 p.m. to 2 a.m. is 4; on Friday and Saturday, 15 and 3. -/
 theorem stated_hours_match (d : Weekday) :
     (statedHours d).1 * 3600 = lateStart d - hms 8 0 0 ∧
-    (statedHours d).2 * 3600 = daySeconds - lateStart d + hms 2 0 0 := by
+    (statedHours d).2 * 3600 = secondsPerDay - lateStart d + hms 2 0 0 := by
   cases d <;> decide
 
 /-- Read as the calendar day, § 30-8(b) needs no permit at 3 a.m. Saturday,
@@ -312,7 +310,7 @@ elapsed time; a highest fine of $4,000 or $2,000. -/
 theorem hour_or_portion_can_differ :
     offensesClock (hms 21 50 0) (hms 22 10 0) = 2 ∧
     offensesElapsed (hms 21 50 0) (hms 22 10 0) = 1 ∧
-    maxFineDollars 2 = 4_000 ∧ maxFineDollars 1 = 2_000 := by decide
+    maxFine 2 = dollars 4_000 ∧ maxFine 1 = dollars 2_000 := by decide
 
 /-- Construction at 7:30 a.m. is nighttime, where a home's limit is 58 dB(A),
 yet § 30-16(5) is a defense up to 85. -/

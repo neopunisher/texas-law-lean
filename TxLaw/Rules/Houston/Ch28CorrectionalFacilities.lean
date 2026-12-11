@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article IV: correctional and alternate housing facilities
@@ -37,7 +38,7 @@ report (§ 28-165). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28CorrectionalFacilities
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state cap on city fines and the general ordinance power. -/
 def cites : List (Code × String) := [(.LG, "54.001"), (.LG, "51.001")]
@@ -54,17 +55,17 @@ def houstonCites : List String :=
 
 /-! ## 1. Days -/
 
-/-- Day of the week, Monday `0` to Sunday `6` (as `Day.weekday` in Core). -/
-def isBusinessDay (dow : Nat) : Bool := dow % 7 < 5
+/-- A calendar day whose weekday is `dow` (Monday `0` to Sunday `6`, as
+`Day.weekday` in Core): `Day` 5 is a Monday. -/
+def dayWithWeekday (dow : Nat) : Day := ⟨dow + 5⟩
 
-/-- Business days among the `n` calendar days after a day whose weekday is `dow`. -/
-def businessDaysIn (dow n : Nat) : Nat :=
-  ((List.range n).filter fun i => isBusinessDay (dow + i + 1)).length
+example : (dayWithWeekday 0).weekday = 0 ∧ (dayWithWeekday 6).weekday = 6 := by decide
 
-/-- Calendar days needed to pass `k` business days after weekday `dow`
-(searching up to `k * 2 + 7`). -/
+/-- Calendar days needed to pass `k` business days (`Common.businessDaysBetween`,
+no holidays) after a day whose weekday is `dow` (searching up to `k * 2 + 7`). -/
 def calendarSpan (dow k : Nat) : Nat :=
-  ((List.range (k * 2 + 8)).find? fun n => k ≤ businessDaysIn dow n).getD 0
+  ((List.range (k * 2 + 8)).find? fun n =>
+    k ≤ businessDaysBetween noHolidays (dayWithWeekday dow) ((dayWithWeekday dow).plus n)).getD 0
 
 /-! ## 2. Definitions: § 28-151 -/
 
@@ -154,8 +155,7 @@ def safetyTrainingOk (hoursToExitTraining trainingsThisYear : Nat) : Bool :=
 
 /-- § 28-159(a): grounds to revoke. (4): "notice of more than five violations
 of this Code ... in a one-year period". **A choice:** a year is 365 days. -/
-def moreThanFiveInYear (days : List Nat) : Bool :=
-  days.any fun s => 5 < (days.filter fun d => s ≤ d && d < s + 365).length
+def moreThanFiveInYear (days : List Nat) : Bool := windowHas 6 365 days
 
 def revocable (falseInfo : Bool) (daysClosed : Nat) (beyondControl erroneous : Bool)
     (violationDays : List Nat) (noncompliant : Bool) : Bool :=
@@ -178,8 +178,8 @@ to the director only when received. -/
 def noticeToOperatorGivenDay (depositDay : Nat) : Nat := depositDay
 
 /-- § 28-163(a): "a fine of $500.00. Each day ... a separate offense." -/
-def fineDollars : Nat := 500
-def fineForDays (days : Nat) : Nat := fineDollars * days
+def fine28_163 : Cents := dollars 500
+def fineForDays (days : Nat) : Cents := perDay fine28_163 days
 
 /-! ## 6. Statements and proofs -/
 
@@ -228,10 +228,11 @@ example : isAlternateHousing 2 true false = false ∧ isAlternateHousing 3 true 
 example : bedOk 72 36 true = true ∧ bedOk 71 36 true = false := by decide
 
 /-- A month without a permit: $15,000. -/
-example : fineForDays 30 = 15_000 := by decide
+example : fineForDays 30 = dollars 15_000 := by decide
 
 /-- The fixed fine fits the Local Government Code § 54.001 ordinary cap of $500. -/
-theorem fine_within_state_cap : fineDollars ≤ 500 := by decide
+theorem fine_within_state_cap :
+    fine28_163 ≤ stateCap .ordinary ∧ withinStateCap .ordinary fine28_163 = true := by decide
 
 /-! ### Questions for case law -/
 

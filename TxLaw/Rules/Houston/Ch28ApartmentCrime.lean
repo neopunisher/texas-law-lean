@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article IX: excessive criminal activity at apartment communities
@@ -36,7 +37,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28ApartmentCrime
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections §§ 28-283(h) and 28-291(c) name, and the fine cap. -/
 def cites : List (Code × String) := [(.LG, "250.003"), (.LG, "250.004"), (.LG, "54.001")]
@@ -151,9 +152,9 @@ def ownerOffense (eligible : Bool) (c : OwnerConduct) : Bool :=
 
 /-- § 28-283(g), § 28-291(b): "not less than $500.00 nor more than $2,000.00.
 Each day of non-compliance shall constitute a separate violation." -/
-def fineLo : Nat := 500
-def fineHi : Nat := 2_000
-def maxFineForDays (days : Nat) : Nat := fineHi * days
+def fineLo : Cents := dollars 500
+def fineHi : Cents := dollars 2_000
+def maxFineForDays (days : Nat) : Cents := perDay fineHi days
 
 /-! ## 6. Statements and proofs -/
 
@@ -184,10 +185,13 @@ example : remedialEligible 120 100 80 100 = false ∧ remedialEligible 120 100 1
 
 /-- § 28-291: a $2,000 daily maximum fits Local Government Code § 54.001 only
 as a public health rule; as an ordinary rule the cap is $500. -/
-theorem apartment_fine_needs_category : fineHi > 500 ∧ fineLo = 500 := by decide
+theorem apartment_fine_needs_category :
+    fineHi > stateCap .ordinary ∧ fineLo = stateCap .ordinary ∧
+    withinStateCap .ordinary fineHi = false ∧
+    withinStateCap .publicHealthSanitation fineHi = true := by decide
 
 /-- Thirty days of an unimplemented measure: up to $60,000, at least $15,000. -/
-example : maxFineForDays 30 = 60_000 ∧ fineLo * 30 = 15_000 := by decide
+example : maxFineForDays 30 = dollars 60_000 ∧ perDay fineLo 30 = dollars 15_000 := by decide
 
 /-- § 28-284: the shortest lawful method change runs 30 days of notice and
 comment, then up to 30 more to decide. -/

@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 4: ambulances
@@ -69,7 +70,7 @@ the city fee schedule. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch04Ambulances
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Health and Safety Code ch. 773 (§ 4-5) and the state authority to enforce
 municipal ordinances (§ 4-17's misdemeanor). -/
@@ -162,11 +163,11 @@ def vehicleOk (svc : Service) (structuralDefect seriousImpairment ch773Ok stateL
 /-- § 4-6(b): "To the extent of any inconsistency between the minimum equipment
 requirements stated in Title 25 of the Texas Administrative Code and the
 department's medical equipment list, the more restrictive requirement shall
-govern." For one item, the quantity required is the larger of the two. -/
-def requiredQty (tac dept : Nat) : Nat := max tac dept
+govern." For one item, the quantity required is the larger of the two:
+`Common.controllingFloor`.
 
-/-- § 4-6(a)–(b): an ambulance carrying `onBoard` units meets both lists. -/
-def equipped (tac dept onBoard : Nat) : Bool := requiredQty tac dept ≤ onBoard
+§ 4-6(a)–(b): an ambulance carrying `onBoard` units meets both lists. -/
+def equipped (tac dept onBoard : Nat) : Bool := controllingFloor tac dept ≤ onBoard
 
 /-! ### §§ 4-7, 4-8: inspection and decals -/
 
@@ -340,16 +341,16 @@ def decalDaysLeft (permitDaysLeft : Nat) : Nat := permitDaysLeft
 
 /-- § 4-17: "a fine of not more than $2,000.00. Each violation shall constitute
 and be punishable as a separate offense." No minimum is stated. -/
-def maxFineDollars (violations : Nat) : Nat := 2_000 * violations
+def ch4FineCap : Cents := dollars 2_000
 
-/-- § 1-6(b): when the fine exceeds $500 and no culpable mental state is
-prescribed, the city must show the defendant "acted with knowledge". § 4-17's
-ceiling is above $500, so that rule reaches every Chapter 4 offense. -/
-def knowledgeRequired : Bool := 500 < 2_000
+/-- The highest total for `violations` separate offenses. -/
+def ch4MaxFine (violations : Nat) : Cents := perDay ch4FineCap violations
 
-/-- Local Government Code § 54.001(b): $2,000 for fire safety, zoning, or public
-health and sanitation; otherwise $500 (dumping of refuse, $4,000, aside). -/
-def stateCap (publicHealthOrFireSafety : Bool) : Nat := if publicHealthOrFireSafety then 2_000 else 500
+/- § 1-6(b): when the fine exceeds $500 and no culpable mental state is
+prescribed, the city must show the defendant "acted with knowledge"
+(`Common.knowledgeRequired`). § 4-17's ceiling is above $500, so that rule
+reaches every Chapter 4 offense. Local Government Code § 54.001(b)'s ceilings
+are `Common.stateCap`. -/
 
 /-! ## 3. Statements and proofs -/
 
@@ -382,7 +383,7 @@ theorem lone_crew_never_ok (e : Nat) (a : Bool) : crewOk 1 e a = false := by
 exactly when it meets both lists. -/
 theorem more_restrictive_is_both (tac dept n : Nat) :
     equipped tac dept n = true ↔ tac ≤ n ∧ dept ≤ n := by
-  simp [equipped, requiredQty, Nat.max_le]
+  simp [equipped, controllingFloor, Nat.max_le]
 
 /-- Under the narrow reading of § 4-9(a), a contract operator in its own
 ambulance is not exempt; under the broad reading it is. -/
@@ -449,11 +450,12 @@ example : insuranceOk 9 false = false ∧ insuranceOk 10 false = true := by deci
 
 /-- Three violations of Chapter 4: up to $6,000, each a separate offense; and
 § 1-6(b) makes knowledge an element. -/
-example : maxFineDollars 3 = 6_000 ∧ knowledgeRequired = true := by decide
+example : ch4MaxFine 3 = dollars 6_000 ∧ knowledgeRequired ch4FineCap false = true := by decide
 
 /-- § 4-17's $2,000 is within the state cap only on the public-health reading. -/
 theorem fine_needs_public_health_reading :
-    maxFineDollars 1 ≤ stateCap true ∧ stateCap false < maxFineDollars 1 := by decide
+    ch4MaxFine 1 ≤ stateCap .publicHealthSanitation ∧ stateCap .ordinary < ch4MaxFine 1 := by
+  decide
 
 /-- § 4-2: one meeting in a year falls short. -/
 example : committeeMeetsEnough 1 = false ∧ committeeMeetsEnough 2 = true := by decide

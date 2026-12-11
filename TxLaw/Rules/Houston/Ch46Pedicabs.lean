@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 46, Article III: pedicabs
@@ -40,7 +41,7 @@ aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch46Pedicabs
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 46-167(a) requires pedicabs to "comply with all traffic laws of the
 state"; Transportation Code § 551.101 gives a bicycle rider the rights and
@@ -72,7 +73,9 @@ def isBicycleOrTricycle (humanPowered : Bool) (wheels : List Nat) : Bool :=
 Seconds of the day; both ends included. -/
 def Daytime (sunrise sunset s : Nat) : Bool := sunrise ≤ s && s ≤ sunset
 
-/-- § 46-141 "Nighttime means the period between sunset and sunrise." -/
+/-- § 46-141 "Nighttime means the period between sunset and sunrise." The
+part of `inWindow sunset sunrise` that wraps past midnight, written out so that
+day and night still cover every second if a caller gives sunrise = sunset. -/
 def Nighttime (sunrise sunset s : Nat) : Bool := sunset ≤ s || s ≤ sunrise
 
 /-! ## 2. Permits and licenses (§§ 46-143, 46-151 to 46-157, 46-162) -/
@@ -230,9 +233,9 @@ def widthOk (inches : Nat) : Bool := inches ≤ 54
 /-! ## 6. Insurance (§ 46-176) -/
 
 /-- § 46-176(b): "not less than $1,000,000.00 12-month aggregate, and
-$1,000,000.00 per occurrence", in dollars, naming the city as additional insured. -/
-def insuranceOk (aggregate perOccurrence : Nat) (cityInsured : Bool) : Bool :=
-  1_000_000 ≤ aggregate && 1_000_000 ≤ perOccurrence && cityInsured
+$1,000,000.00 per occurrence", in cents, naming the city as additional insured. -/
+def insuranceOk (aggregate perOccurrence : Cents) (cityInsured : Bool) : Bool :=
+  dollars 1_000_000 ≤ aggregate && dollars 1_000_000 ≤ perOccurrence && cityInsured
 
 /-- § 46-176(c): suspended at lapse; terminated if no replacement "on or
 before the tenth business day". -/
@@ -249,6 +252,13 @@ theorem pedicab_day_night_cover (r t s : Nat) :
 theorem pedicab_overlap (r t s : Nat) (h : r < t) :
     (Daytime r t s = true ∧ Nighttime r t s = true) ↔ (s = r ∨ s = t) := by
   simp only [Daytime, Nighttime, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]; omega
+
+/-- Night is Common's wrapping window from sunset to sunrise, whenever sunrise
+comes first. -/
+theorem nighttime_is_inWindow (r t s : Nat) (h : r < t) :
+    Nighttime r t s = inWindow t r s := by
+  have : ¬ t ≤ r := by omega
+  simp [Nighttime, inWindow, this]
 
 /-- At sunset the nighttime 500 feet governs. -/
 theorem at_sunset_night_lamp_governs (r t : Nat) : frontLampNeeded r t t = 500 := by
@@ -309,7 +319,8 @@ example : isBicycleOrTricycle true [20, 12] = true ∧ isBicycleOrTricycle true 
   decide
 
 /-- § 46-176: $1,000,000 each way, city named. -/
-example : insuranceOk 1_000_000 1_000_000 true = true ∧ insuranceOk 999_999 1_000_000 true = false := by
+example : insuranceOk (dollars 1_000_000) (dollars 1_000_000) true = true ∧
+    insuranceOk (dollars 999_999) (dollars 1_000_000) true = false := by
   decide
 
 end TxLaw.Rules.Houston.Ch46Pedicabs

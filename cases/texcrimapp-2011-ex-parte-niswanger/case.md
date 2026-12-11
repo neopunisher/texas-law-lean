@@ -37,4 +37,4 @@ Claims: punishment 25–99 years or life (§ 12.42(d)); minimum 25 years.
 
 ## Analysis
 
-All claims are stale: the block has no dated rules and § 12.42 was amended after the governing date (in every case at least by Acts 2025, H.B. 1422 and S.B. 1610, eff. 1 September 2025). Both claims hold under today's text. Amendments since 2008 that touch the reasoning: Acts 2011, H.B. 3384 (moved former (a)(1)–(2) to § 12.425 and added (d)'s bar on § 12.35(a) state jail priors); neither changes (d) for these third-degree priors.
+The claims use the dated rules (`punishmentOn`), which read §§ 12.35, 12.42 and 12.425 as in force on the governing date (version `v2007`), so none is stale. Both claims hold. Amendments since 2008 that touch the reasoning: Acts 2011, H.B. 3384 (moved former (a)(1)–(2) to § 12.425 and added (d)'s bar on § 12.35(a) state jail priors); neither changes (d) for these third-degree priors.

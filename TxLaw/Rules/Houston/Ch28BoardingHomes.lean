@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article XIV: boarding homes
@@ -31,7 +32,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28BoardingHomes
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state definitions §§ 28-451 and 28-454 rely on. -/
 def cites : List (Code × String) :=
@@ -89,8 +90,8 @@ def complianceDeadline : Day := date 2019 10 1
 
 /-- § 28-461(a): a permit is required; § 28-457 the fine of "$500.00", each day separate. -/
 def operatingOffense (boardingHome permit : Bool) : Bool := boardingHome && !permit
-def fineDollars : Nat := 500
-def fineForDays (days : Nat) : Nat := fineDollars * days
+def fine28_457 : Cents := dollars 500
+def fineForDays (days : Nat) : Cents := perDay fine28_457 days
 
 /-- § 28-461(c): a new application "within ten business days" of an ownership
 change; (e) renewal "not more than 90 days prior to the expiration date". -/
@@ -138,8 +139,7 @@ def trainingOk (hoursToExitTraining perYear : Nat) : Bool := hoursToExitTraining
 /-! ## 4. Revocation and appeals: §§ 28-468 to 28-470 -/
 
 /-- § 28-468(b)(2): "more than five violations ... in a one-year period". -/
-def moreThanFiveInYear (days : List Nat) : Bool :=
-  days.any fun s => 5 < (days.filter fun d => s ≤ d && d < s + 365).length
+def moreThanFiveInYear (days : List Nat) : Bool := windowHas 6 365 days
 
 /-- § 28-470: appeal "within ten business days"; final "on the eleventh
 business day"; hearing "within 20 business days", "no longer than eight
@@ -187,7 +187,7 @@ example : review false true false true = .denyConviction ∧ review false false 
   decide
 
 /-- Ten days unpermitted: $5,000. -/
-example : fineForDays 10 = 5_000 := by decide
+example : fineForDays 10 = dollars 5_000 := by decide
 
 /-! ### Questions for case law -/
 

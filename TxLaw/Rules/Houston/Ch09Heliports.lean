@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 9, Article V: heliports and helistops
@@ -69,7 +70,7 @@ penalty, so § 1-6 applies. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch09Heliports
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Health and Safety Code § 241.003 ("general hospital", "special hospital",
 used in § 9-315's "hospital building"). -/
@@ -207,7 +208,7 @@ def licenseYears : Nat := 6
 license fee when the application for license is approved"; (f) no refunds. What
 the applicant pays beyond the deposit, and what is returned if denied. -/
 def balanceDue (licenseFee : Cents) (approved : Bool) : Cents × Cents :=
-  if approved then (licenseFee - 500_00, 0) else (0, 0)
+  if approved then (licenseFee - dollars 500, 0) else (0, 0)
 
 /-- § 9-328(b): renewal "at least 60 days prior to the expiration date". -/
 def renewalTimely (daysBeforeExpiry : Nat) : Bool := 60 ≤ daysBeforeExpiry
@@ -304,8 +305,9 @@ def existingWithinLimits (monthlyOps licensedOps : Nat) (noisierType : Bool) : B
 must apply "within 60 days of the effective date of annexation", and if it cannot
 comply "shall have six years to comply". The day by which it must comply under
 the six-year reading (365-day years, **A choice:**). -/
-def annexedApplyBy (annexation : Day) : Day := ⟨annexation.n + 60⟩
-def annexedSixYears (annexation : Day) : Day := ⟨annexation.n + 6 * 365⟩
+def annexedApplyBy (annexation : Day) : Day := periodEndStrict annexation 60
+-- unlike Common.plusYears, six 365-day years, not calendar years
+def annexedSixYears (annexation : Day) : Day := annexation.plus (6 * 365)
 
 /-! ## 3. Statements and proofs -/
 

@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 10, Article IV: Multi-Family Habitability Code
@@ -72,7 +73,7 @@ reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch10Habitability
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections the article cites: Local Government Code § 214.219 (its
 stated purpose), §§ 250.003, 250.004 (manager as agent; manager's defense),
@@ -243,34 +244,38 @@ def mayEnterUnit (writtenPermissionFromOccupant : Bool) : Bool := writtenPermiss
 /-! ## § 10-159 and § 10-173: two penalties -/
 
 /-- § 10-159: "a fine of not less than $500.00 nor more than $2,000.00", each
-violation and each day separate. Dollars. -/
-def fine159 : Nat × Nat := (500, 2_000)
+violation and each day separate. Cents. -/
+def fine159 : Cents × Cents := (dollars 500, dollars 2_000)
 
 /-- § 10-173(a): "a fine of not less than $250.00 nor more than $2,000.00". -/
-def fine173 : Nat × Nat := (250, 2_000)
+def fine173 : Cents × Cents := (dollars 250, dollars 2_000)
 
 /-- A fine is within a range. -/
-def within (r : Nat × Nat) (f : Nat) : Bool := decide (r.1 ≤ f) && decide (f ≤ r.2)
+def within (r : Cents × Cents) (f : Cents) : Bool := decide (r.1 ≤ f) && decide (f ≤ r.2)
 
 /-- The Division 2 (HRRB) floor is below the Division 1 (MFRB) floor: a $300 fine
 is within § 10-173's range and not § 10-159's. The two govern different
 divisions, so no single violation carries both; from $500 up they agree. -/
 theorem two_floors :
-    within fine173 300 = true ∧ within fine159 300 = false ∧
-    (∀ f, 500 ≤ f → f ≤ 2_000 → within fine159 f = true ∧ within fine173 f = true) := by
+    within fine173 (dollars 300) = true ∧ within fine159 (dollars 300) = false ∧
+    (∀ f : Cents, dollars 500 ≤ f → f ≤ dollars 2_000 →
+      within fine159 f = true ∧ within fine173 f = true) := by
   refine ⟨by decide, by decide, fun f h1 h2 => ?_⟩
-  have h3 : 250 ≤ f := by omega
+  have h3 : dollars 250 ≤ f := by
+    have : (500 * 100 : Nat) ≤ (f : Nat) := h1
+    show (250 * 100 : Nat) ≤ (f : Nat); omega
   exact ⟨by simp [within, fine159, h1, h2], by simp [within, fine173, h3, h2]⟩
 
 /-- Both ceilings exceed $500, so § 1-6(b) supplies a culpable mental state
 ("with knowledge"); neither section names one. -/
-theorem knowledge_required : 500 < fine159.2 ∧ 500 < fine173.2 := by decide
+theorem knowledge_required :
+    knowledgeRequired fine159.2 false = true ∧ knowledgeRequired fine173.2 false = true := by decide
 
 /-- "Each violation, and each day that a violation continues": the most for `v`
 violations each lasting `d` days. -/
-def maxTotal (r : Nat × Nat) (v d : Nat) : Nat := r.2 * v * d
+def maxTotal (r : Cents × Cents) (v d : Nat) : Cents := perDay r.2 d * v
 
-example : maxTotal fine159 2 10 = 40_000 := by decide
+example : maxTotal fine159 2 10 = dollars 40_000 := by decide
 
 /-- § 10-173(d): a cited manager "shall not be personally liable" if the manager
 "timely provides" the owner's name, current street address and telephone

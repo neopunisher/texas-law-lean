@@ -38,4 +38,4 @@ first-degree range under § 12.42(b) (court of appeals, reversed — should fail
 
 ## Analysis
 
-All claims are stale: the block has no dated rules and § 12.42 was amended after the governing date (in every case at least by Acts 2025, H.B. 1422 and S.B. 1610, eff. 1 September 2025). The CCA's claims hold and the court of appeals' (reversed) result fails, as expected. The governing text for an offense around 2008 had former § 12.42(a)(3) for third degree with a prior; H.B. 3384 (2011) renumbered it to (a) without changing it in substance.
+The claims use the dated rules (`punishmentOn`), which read §§ 12.35, 12.42 and 12.425 as in force on the governing date (version `v2007`), so none is stale. The CCA's claims hold and the court of appeals' (reversed) result fails, as expected. The governing text for an offense around 2008 had former § 12.42(a)(3) for third degree with a prior; H.B. 3384 (2011) renumbered it to (a) without changing it in substance.

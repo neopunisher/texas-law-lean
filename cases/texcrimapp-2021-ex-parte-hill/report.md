@@ -11,26 +11,38 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, fails under today's text: As sentenced in 2012: indecency punished in the first-degree range under § 12.42(b)  
-  `punishment indecencyAsSentenced = Punishment.forGrade Grade.first`
-  — the rules give `PE.RepeatFelonyOffenders.Punishment.life`, the claim says `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first)`
-  — amended since 2007-01-01 and not accounted for: 2007-09-01 H.B. 8: PE 12.35, PE 12.42; 2007-09-01 S.B. 75: PE 12.42; 2009-09-01 S.B. 1969: PE 12.42; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; and 8 more
+- ✓ proved: As sentenced in 2012: indecency punished in the first-degree range under § 12.42(b)  
+  `punishmentOn committedIndecency indecencyAsSentenced = some (Punishment.forGrade Grade.first)`
+  — dated rule: checked against the text in force on 2007-01-01; the 152 later amendments to its sections are accounted for
   — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
-- ◌ stale, holds under today's text: CCA: the actual criminal history (felony theft) supports the first-degree range for indecency  
-  `punishment indecencyNow = Punishment.forGrade Grade.first`
-  — amended since 2007-01-01 and not accounted for: 2007-09-01 H.B. 8: PE 12.35, PE 12.42; 2007-09-01 S.B. 75: PE 12.42; 2009-09-01 S.B. 1969: PE 12.42; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; and 8 more
+- ✓ proved: CCA: the actual criminal history (felony theft) supports the first-degree range for indecency  
+  `punishmentOn committedIndecency indecencyNow = some (Punishment.forGrade Grade.first)`
+  — dated rule: checked against the text in force on 2007-01-01; the 152 later amendments to its sections are accounted for
   — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
-- ◌ stale, holds under today's text: As sentenced in 2012: automatic life for sexual assault of a child under § 12.42(c)(2)  
-  `punishment assaultAsSentenced = Punishment.life`
-  — amended since 2008-01-01 and not accounted for: 2009-09-01 S.B. 1969: PE 12.42; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; 2011-09-01 S.B. 24: PE 12.42; 2013-09-01 H.B. 1302: PE 12.42; and 6 more
+- ✓ proved: The same indecency: first degree under (b) on 31 August 2007, life under (c)(2) from 1 September 2007 (H.B. 8)  
+  `punishmentOn (date 2007 8 31) indecencyAsSentenced = some (Punishment.forGrade Grade.first) ∧
+  punishmentOn (date 2007 9 1) indecencyAsSentenced = some Punishment.life`
+  — dated rule: checked against the text in force on 2007-01-01; the 152 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
+- ✓ proved: As sentenced in 2012: automatic life for sexual assault of a child under § 12.42(c)(2)  
+  `punishmentOn committedAssault assaultAsSentenced = some Punishment.life`
+  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
   — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
-- ◌ stale, holds under today's text: CCA: without the vacated enhancement the range is that of a second-degree felony  
-  `punishment assaultUnenhanced = Punishment.forGrade Grade.second`
-  — amended since 2008-01-01 and not accounted for: 2009-09-01 S.B. 1969: PE 12.42; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; 2011-09-01 S.B. 24: PE 12.42; 2013-09-01 H.B. 1302: PE 12.42; and 6 more
+- ✓ proved: CCA: without the vacated enhancement the range is that of a second-degree felony  
+  `punishmentOn committedAssault assaultUnenhanced = some (Punishment.forGrade Grade.second)`
+  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
   — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
-- ◌ stale, holds under today's text: CCA: the actual criminal history cannot support the automatic life sentence  
-  `punishment assaultNow ≠ Punishment.life`
-  — amended since 2008-01-01 and not accounted for: 2009-09-01 S.B. 1969: PE 12.42; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; 2011-09-01 S.B. 24: PE 12.42; 2013-09-01 H.B. 1302: PE 12.42; and 6 more
+- ✓ proved: CCA: the actual criminal history cannot support the automatic life sentence  
+  `punishmentOn committedAssault assaultNow ≠ some Punishment.life`
+  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+- ✓ proved: Governed by §§ 12.35, 12.42, 12.425 as in force from 1 September 1997 (version v1997)  
+  `versionOn committedIndecency = some Version.v1997`
+  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+- ✓ proved: Governed by §§ 12.35, 12.42, 12.425 as in force from 1 September 2007 (version v2007)  
+  `versionOn committedAssault = some Version.v2007`
+  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
   — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
@@ -55,8 +67,9 @@ Facts as formalized:
   c4shown := false,
   civillyCommitted := false,
   ownFloorYears := 0,
-  c2AListedSince := date 0 3 1,
-  c2BListedSince := date 0 3 1 }
+  c2AListedSince := date 2007 9 1,
+  c2BListedSince := date 0 3 1,
+  c4ListedSince := date 0 3 1 }
 ```
 
 | rule | result | what it is |
@@ -99,6 +112,12 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: (c)(2), as the special provision, is followed over § 12.35(a) (`punishment`).
 - § 12.42(d) and (e) reach "a felony offense other than a state jail felony punishable under Section 12.35(a)", which in words includes a capital felony. Do they displace § 12.31 for a capital felony on trial?  
   *Assumed:* No: a capital felony on trial is punished under § 12.31 (`punishment`).
+- Before S.B. 15 (1 January 1996), § 12.42(d) applied on "the trial of a felony offense". Did it reach a state jail felony punishable under § 12.35(a)?  
+  *Assumed:* No (`Dated.reachIn`): the same reach as the 1996 text, which says so.
+- In former § 12.42(a) (1996–2011), does "felony" in (a)(2) and (a)(3) include a state jail felony, which § 12.04 classifies as a felony and former (e) did not bar from (a)?  
+  *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
+- Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
+  *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 
@@ -124,8 +143,9 @@ Facts as formalized:
   c4shown := false,
   civillyCommitted := false,
   ownFloorYears := 0,
-  c2AListedSince := date 0 3 1,
-  c2BListedSince := date 0 3 1 }
+  c2AListedSince := date 2007 9 1,
+  c2BListedSince := date 0 3 1,
+  c4ListedSince := date 0 3 1 }
 ```
 
 | rule | result | what it is |
@@ -168,6 +188,12 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: (c)(2), as the special provision, is followed over § 12.35(a) (`punishment`).
 - § 12.42(d) and (e) reach "a felony offense other than a state jail felony punishable under Section 12.35(a)", which in words includes a capital felony. Do they displace § 12.31 for a capital felony on trial?  
   *Assumed:* No: a capital felony on trial is punished under § 12.31 (`punishment`).
+- Before S.B. 15 (1 January 1996), § 12.42(d) applied on "the trial of a felony offense". Did it reach a state jail felony punishable under § 12.35(a)?  
+  *Assumed:* No (`Dated.reachIn`): the same reach as the 1996 text, which says so.
+- In former § 12.42(a) (1996–2011), does "felony" in (a)(2) and (a)(3) include a state jail felony, which § 12.04 classifies as a felony and former (e) did not bar from (a)?  
+  *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
+- Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
+  *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 
@@ -193,8 +219,9 @@ Facts as formalized:
   c4shown := false,
   civillyCommitted := false,
   ownFloorYears := 0,
-  c2AListedSince := date 0 3 1,
-  c2BListedSince := date 0 3 1 }
+  c2AListedSince := date 1997 9 1,
+  c2BListedSince := date 0 3 1,
+  c4ListedSince := date 0 3 1 }
 ```
 
 | rule | result | what it is |
@@ -237,6 +264,12 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: (c)(2), as the special provision, is followed over § 12.35(a) (`punishment`).
 - § 12.42(d) and (e) reach "a felony offense other than a state jail felony punishable under Section 12.35(a)", which in words includes a capital felony. Do they displace § 12.31 for a capital felony on trial?  
   *Assumed:* No: a capital felony on trial is punished under § 12.31 (`punishment`).
+- Before S.B. 15 (1 January 1996), § 12.42(d) applied on "the trial of a felony offense". Did it reach a state jail felony punishable under § 12.35(a)?  
+  *Assumed:* No (`Dated.reachIn`): the same reach as the 1996 text, which says so.
+- In former § 12.42(a) (1996–2011), does "felony" in (a)(2) and (a)(3) include a state jail felony, which § 12.04 classifies as a felony and former (e) did not bar from (a)?  
+  *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
+- Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
+  *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 
@@ -262,8 +295,9 @@ Facts as formalized:
   c4shown := false,
   civillyCommitted := false,
   ownFloorYears := 0,
-  c2AListedSince := date 0 3 1,
-  c2BListedSince := date 0 3 1 }
+  c2AListedSince := date 1997 9 1,
+  c2BListedSince := date 0 3 1,
+  c4ListedSince := date 0 3 1 }
 ```
 
 | rule | result | what it is |
@@ -306,6 +340,12 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: (c)(2), as the special provision, is followed over § 12.35(a) (`punishment`).
 - § 12.42(d) and (e) reach "a felony offense other than a state jail felony punishable under Section 12.35(a)", which in words includes a capital felony. Do they displace § 12.31 for a capital felony on trial?  
   *Assumed:* No: a capital felony on trial is punished under § 12.31 (`punishment`).
+- Before S.B. 15 (1 January 1996), § 12.42(d) applied on "the trial of a felony offense". Did it reach a state jail felony punishable under § 12.35(a)?  
+  *Assumed:* No (`Dated.reachIn`): the same reach as the 1996 text, which says so.
+- In former § 12.42(a) (1996–2011), does "felony" in (a)(2) and (a)(3) include a state jail felony, which § 12.04 classifies as a felony and former (e) did not bar from (a)?  
+  *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
+- Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
+  *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 

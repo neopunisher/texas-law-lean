@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 10, Article VIII: buildings constituting fire hazards
@@ -50,7 +51,7 @@ legal advice.
 
 namespace TxLaw.Rules.Houston.Ch10FireHazards
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state authority for municipal ordinance enforcement and for regulating
 substandard buildings (Local Government Code §§ 54.001, 214.001). -/
@@ -206,13 +207,14 @@ exist after the expiration of the time limit". Days since notice, the marshal's
 limit in days. -/
 def offenses301 (daysSinceNotice limitDays : Nat) : Nat := daysSinceNotice - limitDays
 
-/-- § 10-301(b): "not less than $250.00 nor more than $2,000.00", per offense. -/
-def fineRange (offenses : Nat) : Nat × Nat := (250 * offenses, 2_000 * offenses)
+/-- § 10-301(b): "not less than $250.00 nor more than $2,000.00", per offense. Cents. -/
+def fineRange (offenses : Nat) : Cents × Cents :=
+  (perDay (dollars 250) offenses, perDay (dollars 2_000) offenses)
 
-example : offenses301 40 30 = 10 ∧ fineRange 10 = (2_500, 20_000) := by decide
+example : offenses301 40 30 = 10 ∧ fineRange 10 = (dollars 2_500, dollars 20_000) := by decide
 
 /-- § 1-6(b): a fine over $500 with no mental state named requires knowledge. -/
-theorem knowledge_required : 500 < (fineRange 1).2 := by decide
+theorem knowledge_required : knowledgeRequired (fineRange 1).2 false = true := by decide
 
 /-! ## § 10-302: rent and new tenants -/
 

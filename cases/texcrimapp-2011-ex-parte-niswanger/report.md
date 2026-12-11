@@ -10,13 +10,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, holds under today's text: On conviction he would be punished by 25 years to life under § 12.42(d)  
-  `punishment trial = Punishment.lifeOrTerm 25`
-  — amended since 2008-08-29 and not accounted for: 2009-09-01 S.B. 1969: PE 12.42; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; 2011-09-01 S.B. 24: PE 12.42; 2013-09-01 H.B. 1302: PE 12.42; and 6 more
+- ✓ proved: On conviction he would be punished by 25 years to life under § 12.42(d)  
+  `punishmentOn committed trial = some (Punishment.lifeOrTerm 25)`
+  — dated rule: checked against the text in force on 2008-08-29; the 136 later amendments to its sections are accounted for
   — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
-- ◌ stale, holds under today's text: The minimum sentence on conviction would be 25 years  
-  `floor trial = Term.years 25`
-  — amended since 2008-08-29 and not accounted for: 2009-09-01 S.B. 1969: PE 12.42; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; 2011-09-01 S.B. 24: PE 12.42; 2013-09-01 H.B. 1302: PE 12.42; and 6 more
+- ✓ proved: The minimum sentence on conviction would be 25 years  
+  `floorOn committed trial = some (Term.years 25)`
+  — dated rule: checked against the text in force on 2008-08-29; the 136 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+- ✓ proved: Governed by §§ 12.35, 12.42, 12.425 as in force from 1 September 2007 (version v2007)  
+  `versionOn committed = some Version.v2007`
+  — dated rule: checked against the text in force on 2008-08-29; the 136 later amendments to its sections are accounted for
   — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
@@ -66,7 +70,8 @@ Facts as formalized:
   civillyCommitted := false,
   ownFloorYears := 0,
   c2AListedSince := date 0 3 1,
-  c2BListedSince := date 0 3 1 }
+  c2BListedSince := date 0 3 1,
+  c4ListedSince := date 0 3 1 }
 ```
 
 | rule | result | what it is |
@@ -109,6 +114,12 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: (c)(2), as the special provision, is followed over § 12.35(a) (`punishment`).
 - § 12.42(d) and (e) reach "a felony offense other than a state jail felony punishable under Section 12.35(a)", which in words includes a capital felony. Do they displace § 12.31 for a capital felony on trial?  
   *Assumed:* No: a capital felony on trial is punished under § 12.31 (`punishment`).
+- Before S.B. 15 (1 January 1996), § 12.42(d) applied on "the trial of a felony offense". Did it reach a state jail felony punishable under § 12.35(a)?  
+  *Assumed:* No (`Dated.reachIn`): the same reach as the 1996 text, which says so.
+- In former § 12.42(a) (1996–2011), does "felony" in (a)(2) and (a)(3) include a state jail felony, which § 12.04 classifies as a felony and former (e) did not bar from (a)?  
+  *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
+- Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
+  *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 

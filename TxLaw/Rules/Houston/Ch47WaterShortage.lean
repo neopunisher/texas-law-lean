@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 47, Articles VII–VIII: water shortages; abandonment of city utility facilities
@@ -60,7 +61,7 @@ reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch47WaterShortage
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state section § 47-257 rests on: "in accordance with section 54.001 of
 the Texas Local Government Code". -/
@@ -159,9 +160,10 @@ def Wd.next : Wd → Wd
 
 /-- "Between 7:00 p.m. and 5:00 a.m. of the following day" on a listed day: the
 evening of that day from 19:00, or the next morning to 05:00. Minutes of the day. -/
-def inWindow (days : List Wd) (d : Wd) (minute : Nat) : Bool :=
-  (days.contains d && 19 * 60 ≤ minute) ||
-    (days.any (fun x => x.next == d) && minute ≤ 5 * 60)
+-- unlike Common.inWindow, tied to the listed days: the evening must fall on one, the morning after one.
+def wateringWindow (days : List Wd) (d : Wd) (minute : Nat) : Bool :=
+  (days.contains d && hm 19 0 ≤ minute) ||
+    (days.any (fun x => x.next == d) && minute ≤ hm 5 0)
 
 /-- § 47-251(d)(3), stage one (voluntary): "a. Sundays and Thursdays ... even-numbered
 ...; b. Saturdays and Wednesdays ... odd-numbered ...; c. Tuesdays and Fridays
@@ -198,7 +200,7 @@ runoff always. -/
 def stageTwoUnlawful (sch : StageTwoSchedule) (u : Use) : Bool :=
   u.runoff ||
     (!u.handWatering &&
-      !inWindow (match sch with | .twoDays => twoDays u.who | .oneDay => oneDay u.who) u.day u.minute)
+      !wateringWindow (match sch with | .twoDays => twoDays u.who | .oneDay => oneDay u.who) u.day u.minute)
 
 /-- § 47-253(d): "all outdoor use shall be unlawful except" for primary
 business products. -/
@@ -448,6 +450,11 @@ theorem stage_fines_rise :
     (penaltyFor .two).lo < (penaltyFor .three).lo ∧ (penaltyFor .three).lo < (penaltyFor .four).lo ∧
     (penaltyFor .two).hi = 2_000_00 ∧ (penaltyFor .four).hi = 2_000_00 ∧
     (penaltyFor .four).warningFirst = false := by decide
+
+/-- Every stage's ceiling is within Common's `stateCap` for public health and
+sanitation. -/
+example (s : Stage) : withinStateCap .publicHealthSanitation (penaltyFor s).hi = true := by
+  cases s <;> decide
 
 /-- Every stage's floor is at or below its ceiling. -/
 theorem fines_consistent (s : Stage) : (penaltyFor s).lo ≤ (penaltyFor s).hi := by

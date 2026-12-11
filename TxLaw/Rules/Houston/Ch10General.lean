@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 10, Articles I–II: permits, declarations, utility easements
@@ -59,7 +60,7 @@ not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch10General
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state authority for enforcing municipal ordinances (Local Government
 Code § 54.001), and the general-law power to adopt them (§ 51.001). -/
@@ -75,11 +76,10 @@ def houstonCites : List String :=
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
 
-/-! ## § 1-6: the general penalty these sections fall back on -/
+/-! ## § 1-6: the general penalty these sections fall back on
 
-/-- § 1-6(a): "a fine of not exceeding $500.00", in dollars, where no specific
-penalty is provided. -/
-def generalMaxFine : Nat := 500
+§ 1-6(a)'s "fine of not exceeding $500.00" is Common's `generalFineCap`; its
+per-day count, Common's `perDay`. -/
 
 /-! ## § 10-2: code compliance review -/
 
@@ -238,8 +238,8 @@ def fireLiableViolation (liable endangersNeighbors endangersOccupants : Bool) : 
 up to $2,500 or $5,000. -/
 theorem grace_vs_general_count :
     offensesAfterNotice 10 = 5 ∧ offensesGeneral 10 = 10 ∧
-    generalMaxFine * offensesAfterNotice 10 = 2_500 ∧
-    generalMaxFine * offensesGeneral 10 = 5_000 := by decide
+    perDay generalFineCap (offensesAfterNotice 10) = dollars 2_500 ∧
+    perDay generalFineCap (offensesGeneral 10) = dollars 5_000 := by decide
 
 /-- Within the five days no day is an offense under the specific rule. -/
 theorem no_offense_in_grace (d : Nat) (h : d ≤ 5) : offensesAfterNotice d = 0 := by

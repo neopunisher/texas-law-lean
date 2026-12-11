@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 40, Articles XIV–XVII: network facilities
@@ -66,7 +67,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch40TelecomAlleysObstructions
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 40-331 excludes services under Local Government Code chapter 283 and
 Utilities Code chapter 66; § 40-361 defines a utility by chapter 283; the
@@ -200,7 +201,7 @@ Minute of the day. **A choice:** both ends included. -/
 def sitBanned (a : Area) (minute : Nat) : Bool :=
   match a with
   | .allHours => true
-  | .daytimeOnly => 7 * 60 ≤ minute && minute ≤ 23 * 60
+  | .daytimeOnly => inWindow (hm 7 0) (hm 23 0) minute
   | .undesignated => false
 
 /-- § 40-352(c): the six affirmative defenses. -/
@@ -247,7 +248,7 @@ Weekday 0 = Monday. **A choice:** both ends included. -/
 def peakHours (majorStreetOrCBD : Bool) (weekday minute : Nat) (officeHoliday veteransDay : Bool) :
     Bool :=
   majorStreetOrCBD && weekday < 5 && (!officeHoliday || veteransDay) &&
-    ((6 * 60 ≤ minute && minute ≤ 9 * 60) || (16 * 60 ≤ minute && minute ≤ 19 * 60))
+    (inWindow (hm 6 0) (hm 9 0) minute || inWindow (hm 16 0) (hm 19 0) minute)
 
 /-- § 40-361 "General permit": obstructions "less than 24 hours", not "at the
 same location for more than seven consecutive days". -/
@@ -282,8 +283,8 @@ def inactivityViolation (inactiveDays : Nat) (excused : Bool) : Bool := 15 ≤ i
 def permitConditionsWaived (cityDepartment : Bool) : Bool := cityDepartment
 
 /-- § 40-367(a): "a fine of not less than $200.00 nor more than $500.00"; (b): each
-day of a continuing violation separate. Dollars. -/
-def obstructionFineRange (days : Nat) : Nat × Nat := (200 * days, 500 * days)
+day of a continuing violation separate. Cents. -/
+def obstructionFineRange (days : Nat) : Cents × Cents := (perDay (dollars 200) days, perDay (dollars 500) days)
 
 /-- § 40-371(1): weekly fees, "not ... prorated for obstructions lasting less than
 a full week", per lane, per hundred block "or portion thereof". -/
@@ -318,9 +319,10 @@ def obstructionPermitIssuable (complete avoidable inconvenienceOutweighs peak al
 
 /-- § 40-375(a): "$100,000.00 for property damage, per occurrence, ...
 $250,000.00, per person, and $500,000.00, per occurrence, for bodily injury";
-15 days' notice of cancellation. Dollars. -/
-def obstructionInsuranceOk (property perPerson perOccurrence noticeDays : Nat) : Bool :=
-  100_000 ≤ property && 250_000 ≤ perPerson && 500_000 ≤ perOccurrence && 15 ≤ noticeDays
+15 days' notice of cancellation. Cents. -/
+def obstructionInsuranceOk (property perPerson perOccurrence : Cents) (noticeDays : Nat) : Bool :=
+  dollars 100_000 ≤ property && dollars 250_000 ≤ perPerson && dollars 500_000 ≤ perOccurrence &&
+    15 ≤ noticeDays
 
 /-- § 40-375(b): lapsed cover voids the permit; "No work may be performed on any
 excavation" while proof is not on file. -/
@@ -380,7 +382,7 @@ example : alleyImprovable 12 false = false ∧ alleyImprovable 12 true = true �
     alleyImprovable 25 false = true ∧ alleyImprovable 9 true = false := by decide
 
 /-- § 40-352: lying down at 3 a.m. is lawful in a daytime-only area and not in the CBD. -/
-example : sitBanned .daytimeOnly (3 * 60) = false ∧ sitBanned .allHours (3 * 60) = true := by decide
+example : sitBanned .daytimeOnly (hm 3 0) = false ∧ sitBanned .allHours (hm 3 0) = true := by decide
 
 /-- § 40-352(c)–(d): waiting for a bus, or stopping promptly after the warning,
 defeats a conviction. -/
@@ -402,8 +404,8 @@ theorem age_18_readings : adultInclusive 18 = true ∧ adultStrict 18 = false :=
 
 /-- § 40-361: 8 a.m. Monday on a major thoroughfare is peak; on Veterans' Day too;
 on another city holiday not. -/
-example : peakHours true 0 (8 * 60) false false = true ∧ peakHours true 0 (8 * 60) true true = true ∧
-    peakHours true 0 (8 * 60) true false = false ∧ peakHours true 5 (8 * 60) false false = false := by
+example : peakHours true 0 (hm 8 0) false false = true ∧ peakHours true 0 (hm 8 0) true true = true ∧
+    peakHours true 0 (hm 8 0) true false = false ∧ peakHours true 5 (hm 8 0) false false = false := by
   decide
 
 /-- § 40-362(b)(16) cites § 40-376 for a definition of "emergency"; § 40-361 is
@@ -425,7 +427,7 @@ example : inactivityViolation 14 false = false ∧ inactivityViolation 15 false 
     inactivityViolation 30 true = false := by decide
 
 /-- § 40-367: a five-day obstruction: $1,000 to $2,500. -/
-example : obstructionFineRange 5 = (1_000, 2_500) := by decide
+example : obstructionFineRange 5 = (dollars 1_000, dollars 2_500) := by decide
 
 /-- § 40-371(1): an 8-day closure of one lane over a block and a half pays for two
 weeks and two blocks. -/

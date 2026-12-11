@@ -1,11 +1,14 @@
 {
  "summary": {
-  "questions": 1017,
-  "rulings": 22,
+  "questions": 1088,
+  "rulings": 24,
   "rulings_failing": 0,
-  "stubs_left": 994,
-  "highest_court": 9,
-  "definitions_changed": 3
+  "stubs_left": 1063,
+  "highest_court": 11,
+  "definitions_changed": 3,
+  "ag_opinions": 4,
+  "ag_opinions_failing": 0,
+  "ag_disagree": 0
  },
  "rulings": [
   {
@@ -19,6 +22,21 @@
    "court": "highest",
    "citation": "Earls v. State, 707 S.W.2d 82, 86-87 (Tex. Crim. App. 1986)",
    "changed": true,
+   "courtlistener_court": "texcrimapp",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "Therefore, we hold the Court of Appeals correctly held that the instant state jail felonies could not be enhanced under \u00a7 12.42(d).",
+   "question": "TxLaw.Rules.PE.RepeatFelonyOffenders.CaseLaw.dReach1994",
+   "opinion": 2459719,
+   "name": "TxLaw.Rules.PE.RepeatFelonyOffenders.CaseLaw.dReach1994_ruling",
+   "module": "TxLaw.Rules.PE.RepeatFelonyOffenders",
+   "holding": "Under the 1994 text a state jail felony could be enhanced under \u00a7 12.42 only when \u00a7 12.35(c) made it a third degree felony; an unaggravated state jail felony with two previous felonies was not within (d).",
+   "currency": "S.B. 15 (eff. 1 January 1996) wrote \"other than a state jail felony punishable under Section 12.35(a)\" into (d). The ruling decides only offenses committed from 1 September 1994 to 31 December 1995 (`v1994`, `v1995`).",
+   "court": "highest",
+   "citation": "State v. Mancuso, 919 S.W.2d 86, 89-90 (Tex. Crim. App. 1996)",
+   "changed": false,
    "courtlistener_court": "texcrimapp",
    "problems": "",
    "ok": true
@@ -140,6 +158,21 @@
    "citation": "Salahat v. Kincaid, 195 S.W.3d 342, 343-44 (Tex. App.\u2014Fort Worth 2006, no pet.)",
    "changed": false,
    "courtlistener_court": "texapp",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "We thus hold that, as used in subsection 12.42(a), the terms \"felony\" and \"state jail felony\" are mutually exclusive; a defendant charged under subsection 12.35(a) who has previously acquired only state-jail felony convictions, whether sequential or non-sequential, must be punished for a third-degree felony under subsection 12.42(a)(1), rather than a second-degree felony under subsection 12.42(a)(2).",
+   "question": "TxLaw.Rules.PE.RepeatFelonyOffenders.CaseLaw.felonyInFormerA",
+   "opinion": 1463831,
+   "name": "TxLaw.Rules.PE.RepeatFelonyOffenders.CaseLaw.felonyInFormerA_ruling",
+   "module": "TxLaw.Rules.PE.RepeatFelonyOffenders",
+   "holding": "In former \u00a7 12.42(a) a previous state jail felony is not \"a felony\": two state jail felonies, in sequence or not, make a \u00a7 12.35(a) state jail felony third degree under (a)(1), never second degree under (a)(2).",
+   "currency": "H.B. 3384 (eff. 1 September 2011) moved (a)(1)\u2013(2) to \u00a7 12.425(a)\u2013(b), which say \"felonies other than a state jail felony punishable under Section 12.35(a)\". The ruling decides offenses committed from 1 January 1996 to 31 August 2011 (`v1996`\u2013`v2007`).",
+   "court": "highest",
+   "citation": "Campbell v. State, 49 S.W.3d 874, 878 (Tex. Crim. App. 2001)",
+   "changed": false,
+   "courtlistener_court": "texcrimapp",
    "problems": "",
    "ok": true
   },

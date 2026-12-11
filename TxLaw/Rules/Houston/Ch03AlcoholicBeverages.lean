@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 3: alcoholic beverages
@@ -68,7 +69,7 @@ examination (§ 3-18). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch03AlcoholicBeverages
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Alcoholic Beverage Code §§ 109.33 and 109.59 (distance and its
 measurement, cited by § 3-2), 11.38 and 61.36 (the city's half-fee), Education
@@ -234,10 +235,10 @@ def zoneDesignable (distanceFt : Nat) (writtenRequest : Bool) : Bool :=
 /-- § 3-2(f): the downtown hotel test. -/
 structure Hotel where
   inCBD : Bool
-  costPerRoomDollars : Nat
+  costPerRoom : Cents
   rooms : Nat
   threeMealsToPublic : Bool
-  avgDailyRateDollars : Nat
+  avgDailyRate : Cents
   roomServiceHours : Nat
   /-- (3) in the same structure, integral; a bar run by the owner or operator -/
   sameStructureIntegral : Bool
@@ -250,12 +251,12 @@ of $100,000.00, or more"; "80 or more separately rentable guest sleeping
 accommodations"; three meals; "average daily room rental rate of $100.00 or
 more"; "15 hours or more of on premises room service". -/
 def hotelQualifies (h : Hotel) : Bool :=
-  h.inCBD && decide (100000 ≤ h.costPerRoomDollars) && decide (80 ≤ h.rooms) &&
-  h.threeMealsToPublic && decide (100 ≤ h.avgDailyRateDollars) &&
+  h.inCBD && decide (dollars 100_000 ≤ h.costPerRoom) && decide (80 ≤ h.rooms) &&
+  h.threeMealsToPublic && decide (dollars 100 ≤ h.avgDailyRate) &&
   decide (15 ≤ h.roomServiceHours) && h.sameStructureIntegral && h.concealed
 
-example : hotelQualifies ⟨true, 100000, 80, true, 100, 15, true, true⟩ = true := by decide
-example : hotelQualifies ⟨true, 100000, 79, true, 100, 15, true, true⟩ = false := by decide
+example : hotelQualifies ⟨true, dollars 100_000, 80, true, dollars 100, 15, true, true⟩ = true := by decide
+example : hotelQualifies ⟨true, dollars 100_000, 79, true, dollars 100, 15, true, true⟩ = false := by decide
 
 /-- § 3-2(h)(1): a mixed-use zone "shall be at least ten acres or ten city
 blocks in size". Square feet (an acre is 43,560). -/
@@ -443,31 +444,32 @@ def zoneContinues (sameOwnership licensed : Bool) : Bool := sameOwnership && lic
 /-- §§ 3-16, 3-17: "a city fee in an amount equal to one-half the
 corresponding state license [permit] fee". Cents. **A choice:** half of an odd
 number of cents rounds down. -/
-def cityFee (stateFee : Nat) : Nat := stateFee / 2
+def cityFee (stateFee : Cents) : Cents := stateFee / 2
 
 /-- § 3-17 with § 3-1: no city permit fee for a mixed beverage permit in its
 first three years, because it is not a "permit". -/
-def cityPermitFeeDue (p : TabcPermit) (stateFee : Nat) : Nat :=
+def cityPermitFeeDue (p : TabcPermit) (stateFee : Cents) : Cents :=
   if isPermit p then cityFee stateFee else 0
 
 example : cityPermitFeeDue (.mixedBeverage 35) 600000 = 0 := by decide
 example : cityPermitFeeDue (.mixedBeverage 36) 600000 = 300000 := by decide
 
 /-- The state cap (Alcoholic Beverage Code §§ 11.38, 61.36): a city fee "not to
-exceed one-half of the state fee". -/
-def withinStateCap (stateFee fee : Nat) : Bool := 2 * fee ≤ stateFee
+exceed one-half of the state fee". Not `Common.withinStateCap` (Local Government
+Code § 54.001(b)'s fine ceilings): this is the Alcoholic Beverage Code's fee cap. -/
+def withinHalfFeeCap (stateFee fee : Cents) : Bool := 2 * fee ≤ stateFee
 
 /-- § 1-13's CPI increase (a positive `bp` basis points), cents rounded down. -/
-def cpiAdjust (fee bp : Nat) : Nat := fee + fee * bp / 10000
+def cpiAdjust (fee : Cents) (bp : Nat) : Cents := fee + fee * bp / 10000
 
 /-- Raised 2% under § 1-13, the city's half fee on a $1,000 state fee would
 break the state cap; § 1-13(d)(1) excludes fees under "other limitations". -/
 theorem cpi_on_half_fee_would_breach_cap :
-    withinStateCap 100000 (cityFee 100000) = true ∧
-    withinStateCap 100000 (cpiAdjust (cityFee 100000) 200) = false := by decide
+    withinHalfFeeCap (dollars 1_000) (cityFee (dollars 1_000)) = true ∧
+    withinHalfFeeCap (dollars 1_000) (cpiAdjust (cityFee (dollars 1_000)) 200) = false := by decide
 
-theorem city_fee_within_cap (s : Nat) : withinStateCap s (cityFee s) = true := by
-  unfold withinStateCap cityFee; exact decide_eq_true (by omega)
+theorem city_fee_within_cap (s : Nat) : withinHalfFeeCap s (cityFee s) = true := by
+  unfold withinHalfFeeCap cityFee; exact decide_eq_true (show 2 * (s / 2) ≤ s by omega)
 
 /-! ## §§ 3-19 to 3-21: receipt, posting, payment before sale -/
 
@@ -486,27 +488,27 @@ structure Receipt where
 def receiptComplete (r : Receipt) : Bool :=
   r.name && r.address && r.description && r.number && r.dateIssued && r.amountPaid
 
-/-- § 3-21: "a fine of not less than $10.00 nor more than $200.00". Dollars. -/
-def nonpaymentFine : Nat × Nat := (10, 200)
+/-- § 3-21: "a fine of not less than $10.00 nor more than $200.00". -/
+def nonpaymentFine : Cents × Cents := (dollars 10, dollars 200)
 
 /-- § 3-21: selling "without first having paid any applicable city fees or
 without having submitted an administratively complete application". -/
 def nonpaymentOffense (sold paid completeApplication : Bool) : Bool :=
   sold && (!paid || !completeApplication)
 
-/-- § 3-20: "Failure ... to display his city fee receipt ... shall be
+/- § 3-20: "Failure ... to display his city fee receipt ... shall be
 unlawful", with no penalty stated; § 1-6(a): "a fine of not exceeding $500.00",
-"Each day ... a separate offense". Highest fines over `days` days. -/
-def displayMaxFine (days : Nat) : Nat := 500 * days
+"Each day ... a separate offense": `Common.generalMaxFine` over `days` days. -/
 
 /-- § 3-21 states no per-day count; § 1-6(a)'s "Each day" rule reaches it too. -/
-def nonpaymentMaxFine (days : Nat) : Nat := nonpaymentFine.2 * days
+def nonpaymentMaxFine (days : Nat) : Cents := perDay nonpaymentFine.2 days
 
 /-- On any day, failing to post a receipt can be fined more than selling
 without paying at all. -/
 theorem display_costs_more_than_nonpayment (days : Nat) (h : 0 < days) :
-    nonpaymentMaxFine days < displayMaxFine days := by
-  simp [nonpaymentMaxFine, displayMaxFine, nonpaymentFine]; omega
+    nonpaymentMaxFine days < generalMaxFine days := by
+  show 200 * 100 * days < 500 * 100 * days
+  omega
 
 /-! ## § 3-22: refunds -/
 
@@ -523,7 +525,7 @@ inductive RefundGround where
 /-- The facts of a refund request. Days of the fee's term. -/
 structure Refund where
   ground : RefundGround
-  fee : Nat
+  fee : Cents
   termDays : Nat
   /-- days the premises operated under the receipt -/
   operatedDays : Nat
@@ -531,7 +533,7 @@ structure Refund where
   stopDay : Nat
   /-- day of the term the receipt was surrendered -/
   surrenderDay : Nat
-  processingFee : Nat
+  processingFee : Cents
   deriving DecidableEq, Repr
 
 /-- § 3-22(a): "Except as provided in item (1) above, no refund shall ever be
@@ -539,15 +541,15 @@ allowable where a ... premises has been operated for any length of time". -/
 def refundAllowed (r : Refund) : Bool := r.ground == .localOption || r.operatedDays == 0
 
 /-- § 3-22(a)(1): "the proportionate amount ... covering the unexpired term". -/
-def proratedByStop (r : Refund) : Nat := r.fee * (r.termDays - r.stopDay) / r.termDays
+def proratedByStop (r : Refund) : Cents := r.fee * (r.termDays - r.stopDay) / r.termDays
 
 /-- § 3-22(b): "prorated on the basis of the date of surrender of the fee receipt". -/
-def proratedBySurrender (r : Refund) : Nat := r.fee * (r.termDays - r.surrenderDay) / r.termDays
+def proratedBySurrender (r : Refund) : Cents := r.fee * (r.termDays - r.surrenderDay) / r.termDays
 
 /-- § 3-22(c), (d): the processing fee, except for city error, which is
 "refunded in full"; "If the amount of the refund ... is less than the amount of
 the refund processing fee, then no refund shall be made." -/
-def netRefund (gross : Nat) (r : Refund) : Nat :=
+def netRefund (gross : Cents) (r : Refund) : Cents :=
   if r.ground == .cityError then r.fee
   else if gross < r.processingFee then 0 else gross - r.processingFee
 

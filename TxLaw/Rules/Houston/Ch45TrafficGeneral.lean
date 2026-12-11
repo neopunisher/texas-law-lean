@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 45, Articles I to V: traffic, general rules and speed
@@ -80,7 +81,7 @@ named park drives of § 45-93 beyond their limits. A reading aid, not legal advi
 
 namespace TxLaw.Rules.Houston.Ch45TrafficGeneral
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Articles I and II cite: § 45-2 borrows "animal",
 "livestock" and "off-highway vehicle"; § 45-44 borrows "commercial vehicle",
@@ -134,9 +135,9 @@ def isMinor (age : Nat) : Bool := age < 17
 /-- § 45-22(a): "a fine of not less than $1.00 nor more than $200.00" where no
 other penalty is provided; (b) "each day that the violation shall continue
 shall constitute a separate offense". -/
-def chapterFineOk (fine : Nat) : Bool := 1 ≤ fine && fine ≤ 200
+def chapterFineOk (fine : Cents) : Bool := dollars 1 ≤ fine && fine ≤ dollars 200
 
-def chapterMaxForDays (days : Nat) : Nat := 200 * days
+def chapterMaxForDays (days : Nat) : Cents := perDay (dollars 200) days
 
 /-! ### § 45-6: temporary regulations -/
 
@@ -169,7 +170,7 @@ def highwayOffense (u : User) (onServiceRoadway : Bool) : Bool :=
   u != .motorVehicle && !onServiceRoadway
 
 /-- § 45-13(e): "fined not less than $25.00 and not more than $200.00". -/
-def highwayFineOk (fine : Nat) : Bool := 25 ≤ fine && fine ≤ 200
+def highwayFineOk (fine : Cents) : Bool := dollars 25 ≤ fine && fine ≤ dollars 200
 
 /-! ### §§ 45-14 to 45-16 -/
 
@@ -219,7 +220,8 @@ def markerOffense (markerPlaced disobeyed : Bool) : Bool := markerPlaced && diso
 
 /-- § 45-37(a): a turn barred by a sign, during the hours the sign states. A sign
 with no hours bars the turn at all times. **A choice:** the hours include both
-ends. -/
+ends. Unlike `Common.inWindow`, hours whose end is before their start do not wrap past
+midnight. -/
 def turnBarred (signed : Bool) (hours : Option (Nat × Nat)) (minute : Nat) : Bool :=
   signed && (match hours with
     | none => true
@@ -313,7 +315,7 @@ def vruOffense (f : VruFacts) : Bool :=
     && !f.vruViolatingAnyLaw
 
 /-- § 45-44(e): "a fine not to exceed $500.00". -/
-def vruFineOk (fine : Nat) : Bool := fine ≤ 500
+def vruFineOk (fine : Cents) : Bool := fine ≤ dollars 500
 
 /-! ### §§ 45-56 to 45-58: hazardous materials -/
 
@@ -465,9 +467,12 @@ example : isBicycle true true 14 = true ∧ isBicycle true true 13 = false := by
 
 /-- § 45-13's range is inside § 45-22's: every lawful § 45-13 fine is a lawful
 chapter fine. -/
-theorem highway_fine_within_chapter_cap (f : Nat) (h : highwayFineOk f = true) :
+theorem highway_fine_within_chapter_cap (f : Cents) (h : highwayFineOk f = true) :
     chapterFineOk f = true := by
-  simp only [highwayFineOk, chapterFineOk, Bool.and_eq_true, decide_eq_true_eq] at *; omega
+  simp only [highwayFineOk, chapterFineOk, Bool.and_eq_true] at *
+  have h1 : (25 * 100 : Nat) ≤ f := of_decide_eq_true h.1
+  have h2 : (f : Nat) ≤ 200 * 100 := of_decide_eq_true h.2
+  exact ⟨decide_eq_true (show (1 * 100 : Nat) ≤ f by omega), decide_eq_true h2⟩
 
 /-- Ninety-one days is too long for a temporary regulation. -/
 example : temporaryRegulationValid 90 false false = true ∧
@@ -491,8 +496,8 @@ example : uTurnLawful false true false false = false ∧ uTurnLawful false true 
   by decide
 
 /-- A no-left sign for 7:00–9:00 a.m. (minutes 420–540): barred at 8, not at 10. -/
-example : turnBarred true (some (420, 540)) 480 = true ∧
-    turnBarred true (some (420, 540)) 600 = false := by decide
+example : turnBarred true (some (hm 7 0, hm 9 0)) (hm 8 0) = true ∧
+    turnBarred true (some (hm 7 0, hm 9 0)) (hm 10 0) = false := by decide
 
 /-- Turning left out of a driveway onto a two-way street outside a business
 district: lawful on the narrow reading, unlawful on the wide one. -/
@@ -611,7 +616,7 @@ example : urbanDistrict 99 1_320 = true ∧ urbanDistrict 100 1_320 = false ∧
 example : parkLimit .zooCircle true = some 20 ∧ parkLimit .zooCircle false = none := by decide
 
 /-- Ten days of a continuing § 45-21 spill: up to $2,000. -/
-example : chapterMaxForDays 10 = 2_000 := by decide
+example : chapterMaxForDays 10 = dollars 2_000 := by decide
 
 /-! ### Questions for case law -/
 

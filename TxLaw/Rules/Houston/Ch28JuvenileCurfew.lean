@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article V: juvenile curfew
@@ -34,7 +35,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28JuvenileCurfew
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state prohibition, and the Family Code chapter defense (10) cites. -/
 def cites : List (Code × String) := [(.LG, "370.008"), (.FA, "31.001")]
@@ -48,16 +49,6 @@ def houstonCites : List String := ["28-171", "28-172", "28-173", "28-175", "28-1
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
 
 /-! ## 1. Definitions: § 28-171 -/
-
-inductive Weekday where
-  | sunday | monday | tuesday | wednesday | thursday | friday | saturday
-  deriving DecidableEq, Repr
-
-/-- The day before. -/
-def Weekday.prev : Weekday → Weekday
-  | .sunday => .saturday | .monday => .sunday | .tuesday => .monday
-  | .wednesday => .tuesday | .thursday => .wednesday | .friday => .thursday
-  | .saturday => .friday
 
 /-- "Sunday, Monday, Tuesday, Wednesday or Thursday". -/
 def Weekday.schoolNight : Weekday → Bool
@@ -80,14 +71,14 @@ hours of 11:00 p.m. on any Sunday, Monday, Tuesday, Wednesday or Thursday and
 and 6:00 a.m. on any Saturday or Sunday". **A choice:** 11:00 p.m. and
 midnight included, 6:00 a.m. excluded. -/
 def nightCurfew (d : Weekday) (minute : Nat) : Bool :=
-  (d.schoolNight && 1380 ≤ minute) ||                      -- 11 p.m. to midnight
-  (d.prev.schoolNight && minute < 360) ||                   -- the following morning
-  ((d == .saturday || d == .sunday) && minute < 360)        -- weekend mornings
+  (Weekday.schoolNight d && hm 23 0 ≤ minute) ||                   -- 11 p.m. to midnight
+  (Weekday.schoolNight d.prev && minute < hm 6 0) ||                -- the following morning
+  ((d == .saturday || d == .sunday) && minute < hm 6 0)     -- weekend mornings
 
 /-- The daytime part, "between 9:00 a.m. and 2:30 p.m. on a Monday ...
 Friday", only when ordered, "not to exceed 180 consecutive days". -/
 def dayCurfew (d : Weekday) (minute : Nat) (ordered : Bool) : Bool :=
-  ordered && d.isWeekday && 540 ≤ minute && minute < 870
+  ordered && Weekday.isWeekday d && hm 9 0 ≤ minute && minute < hm 14 30
 
 def dayOrderOk (consecutiveDays : Nat) : Bool := consecutiveDays ≤ 180
 
@@ -121,7 +112,7 @@ def defense (f : Defenses) (minute : Nat) (daytime : Bool) : Bool :=
   f.emergencyErrand || f.schoolReligiousGovActivity || f.work || f.sidewalkInFrontOfHome ||
   f.parentErrand || f.inInterstateVehicle || f.constitutionalActivity || f.marriedOrEmancipated ||
   (daytime && f.noSchoolToday) ||                           -- (11)
-  (1380 ≤ minute && f.holidayTomorrow) ||                   -- (12) 11 p.m. to midnight
+  (hm 23 0 ≤ minute && f.holidayTomorrow) ||                -- (12) 11 p.m. to midnight
   f.supervisedRecreation
 
 /-- § 28-172(a): a minor knowingly in a public place during curfew hours,
@@ -145,7 +136,7 @@ def citationAllowed (homeless parentReached : Bool) : Bool := !homeless && !pare
 def dayNoticeOk (days : Nat) : Bool := 7 ≤ days
 
 /-- § 28-176(a): "a fine not to exceed $50.00". -/
-def maxFineDollars : Nat := 50
+def maxFine : Cents := dollars 50
 
 /-! ## 4. Statements and proofs -/
 
@@ -162,36 +153,37 @@ theorem curfew_preempted :
     offense 16 .monday 0 false true true none_ = true := by decide
 
 /-- From midnight to 6 a.m. every day of the week is under curfew. -/
-theorem every_early_morning_covered (d : Weekday) (m : Nat) (h : m < 360) : nightCurfew d m = true := by
+theorem every_early_morning_covered (d : Weekday) (m : Nat) (h : m < hm 6 0) : nightCurfew d m = true := by
   cases d <;> simp [nightCurfew, Weekday.schoolNight, Weekday.prev, h]
 
 /-- 11:30 p.m. Friday and Saturday is free; 11:30 p.m. Thursday is not. -/
 theorem friday_eleven_pm_free :
-    nightCurfew .friday 1410 = false ∧ nightCurfew .saturday 1410 = false ∧
-    nightCurfew .thursday 1410 = true := by decide
+    nightCurfew .friday (hm 23 30) = false ∧ nightCurfew .saturday (hm 23 30) = false ∧
+    nightCurfew .thursday (hm 23 30) = true := by decide
 
 /-- 6 a.m. to 11 p.m. has no night curfew on any day. -/
-theorem day_free (d : Weekday) (m : Nat) (h1 : 360 ≤ m) (h2 : m < 1380) : nightCurfew d m = false := by
-  have a : ¬ m < 360 := by omega
-  have b : ¬ 1380 ≤ m := by omega
+theorem day_free (d : Weekday) (m : Nat) (h1 : hm 6 0 ≤ m) (h2 : m < hm 23 0) :
+    nightCurfew d m = false := by
+  have a : ¬ m < hm 6 0 := by simp only [hm] at *; omega
+  have b : ¬ hm 23 0 ≤ m := by simp only [hm] at *; omega
   cases d <;> simp [nightCurfew, a, b]
 
 /-- A 17-year-old is neither: not under curfew, and not an adult companion. -/
 theorem seventeen_is_neither :
     isMinor 17 = false ∧ isAdult 17 = false ∧
-    offense 16 .monday 60 false true true { none_ with designatedCompanionAge := some 17 } = true ∧
-    offense 16 .monday 60 false true true { none_ with designatedCompanionAge := some 18 } = false ∧
-    offense 17 .monday 60 false true true none_ = false := by decide
+    offense 16 .monday (hm 1 0) false true true { none_ with designatedCompanionAge := some 17 } = true ∧
+    offense 16 .monday (hm 1 0) false true true { none_ with designatedCompanionAge := some 18 } = false ∧
+    offense 17 .monday (hm 1 0) false true true none_ = false := by decide
 
 /-- Defense (12) reaches only 11 p.m. to midnight: at 12:30 a.m. before a
 holiday the minor is not covered. -/
-example : offense 15 .sunday 1400 false true true { none_ with holidayTomorrow := true } = false ∧
-    offense 15 .monday 30 false true true { none_ with holidayTomorrow := true } = true := by decide
+example : offense 15 .sunday (hm 23 20) false true true { none_ with holidayTomorrow := true } = false ∧
+    offense 15 .monday (hm 0 30) false true true { none_ with holidayTomorrow := true } = true := by decide
 
 /-- The daytime curfew runs 9:00 a.m. to 2:30 p.m. when ordered. -/
-example : offense 15 .tuesday 600 true true true none_ = true ∧
-    offense 15 .tuesday 600 false true true none_ = false ∧
-    offense 15 .tuesday 870 true true true none_ = false := by decide
+example : offense 15 .tuesday (hm 10 0) true true true none_ = true ∧
+    offense 15 .tuesday (hm 10 0) false true true none_ = false ∧
+    offense 15 .tuesday (hm 14 30) true true true none_ = false := by decide
 
 /-- § 28-175: a parent who answers the phone means no citation. -/
 example : citationAllowed false true = false ∧ citationAllowed false false = true := by decide

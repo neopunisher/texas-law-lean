@@ -33,4 +33,4 @@ Claims: § 12.42(c)(2) life does not apply (CCA); automatic life (trial court, r
 
 ## Analysis
 
-All claims are stale: the block has no dated rules and § 12.42 was amended after the governing date (in every case at least by Acts 2025, H.B. 1422 and S.B. 1610, eff. 1 September 2025). The CCA's claim holds; the trial court's (reversed) life sentence fails, as expected, because (c)(2)(B) is not met. Amendments to (c)(2)'s lists since 2006 (e.g. 2007 S.B. 75/H.B. 8, 2011) do not touch § 22.011 or the substantially-similar clause.
+The claims use the dated rules (`punishmentOn`), which read §§ 12.35, 12.42 and 12.425 as in force on the governing date (version `v1997`), so none is stale. The CCA's claim holds; the trial court's (reversed) life sentence fails, as expected, because (c)(2)(B) is not met. Amendments to (c)(2)'s lists since 2006 (e.g. 2007 S.B. 75/H.B. 8, 2011) do not touch § 22.011 or the substantially-similar clause.

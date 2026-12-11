@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 40, Articles XI–XIII: sidewalk sales in the
@@ -63,7 +64,7 @@ not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch40VendingWellsRacing
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The articles cite no state section; the city enforces them under Local
 Government Code § 54.001, which also bounds § 40-282(d)'s fine. -/
@@ -80,9 +81,6 @@ def houstonCites : List String :=
 
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
-
-/-- Seconds since midnight. -/
-def hms (h m s : Nat) : Nat := h * 3600 + m * 60 + s
 
 /-! ## 1. Article XI: sidewalk sales in the theater/entertainment district -/
 
@@ -102,15 +100,17 @@ def vendingOffense (inDistrict onSidewalk permittee : Bool) : Bool :=
 def foodUnitQualifies (humanPowered onWheels : Bool) : Bool := humanPowered && onWheels
 
 /-- § 40-263(2): a daytime site "between 7:00 a.m. until 5:00 p.m."; a night
-site "between 5:01 p.m. until 6:59 a.m.". **A choice:** both ends included. -/
-def daySite (s : Nat) : Bool := hms 7 0 0 ≤ s && s ≤ hms 17 0 0
-def nightSite (s : Nat) : Bool := hms 17 1 0 ≤ s || s ≤ hms 6 59 0
+site "between 5:01 p.m. until 6:59 a.m.". **A choice:** both ends included.
+Seconds after midnight (`hms`); the night site wraps past midnight. -/
+def daySite (s : Nat) : Bool := inWindow (hms 7 0 0) (hms 17 0 0) s
+def nightSite (s : Nat) : Bool := inWindow (hms 17 1 0) (hms 6 59 0) s
 
 /-- § 40-263(5): "not less than $100,000.00 for death of or injury to one person
 and $300,000.00 for ... more than one person and $25,000.00 for property damage";
-ten days' notice of cancellation. Dollars. -/
-def vendorInsuranceOk (onePerson manyPersons property noticeDays : Nat) : Bool :=
-  100_000 ≤ onePerson && 300_000 ≤ manyPersons && 25_000 ≤ property && 10 ≤ noticeDays
+ten days' notice of cancellation. Cents. -/
+def vendorInsuranceOk (onePerson manyPersons property : Cents) (noticeDays : Nat) : Bool :=
+  dollars 100_000 ≤ onePerson && dollars 300_000 ≤ manyPersons && dollars 25_000 ≤ property &&
+    10 ≤ noticeDays
 
 /-- § 40-265(a): decision "Within ten days of receipt"; (c): appeal "within ten
 days after he is given notice"; (d): hearing "within ten days after receipt of
@@ -184,8 +184,8 @@ def cityMayRemoveWell (noncomplianceDay today : Nat) : Bool := noncomplianceDay 
 def newWellPermitBarred (unpaidPenalties : Bool) : Bool := unpaidPenalties
 
 /-- § 40-282(d): "not less than $250.00 nor more than $2,000.00 for each
-violation. Each day ... a separate offense." Dollars. -/
-def wellFineRange (days : Nat) : Nat × Nat := (250 * days, 2_000 * days)
+violation. Each day ... a separate offense." Cents. -/
+def wellFineRange (days : Nat) : Cents × Cents := (perDay (dollars 250) days, perDay (dollars 2_000) days)
 
 /-- § 40-283(b): not on a roadway or sidewalk unless no reasonable alternative,
 and then "entirely below the surface". -/
@@ -206,7 +206,7 @@ def mustHaveRemoved (noticeDay today : Nat) (emergency : Bool) : Bool :=
 (8:00 a.m. to 5:00 p.m., Monday through Friday, holidays excepted)". Weekday
 0 = Monday; minute of the day. -/
 def regularHours (weekday minute : Nat) (holiday : Bool) : Bool :=
-  weekday < 5 && !holiday && 8 * 60 ≤ minute && minute ≤ 17 * 60
+  weekday < 5 && !holiday && inWindow (hm 8 0) (hm 17 0) minute
 
 def sampleDemandValid (weekday noticeMinute openMinute : Nat) (holiday : Bool) : Bool :=
   regularHours weekday noticeMinute holiday && noticeMinute + 60 ≤ openMinute
@@ -218,10 +218,10 @@ def workNoticeOk (hoursBefore : Nat) : Bool := 48 ≤ hoursBefore
 following the revocation or expiration". -/
 def deemedAbandoned (endDay today : Nat) (removed : Bool) : Bool := !removed && endDay + 10 < today
 
-/-- § 40-293(a): liability insurance, dollars. -/
-def wellInsuranceOk (cglOccurrence cglAggregate professional auto : Nat) : Bool :=
-  500_000 ≤ cglOccurrence && 10_000_000 ≤ cglAggregate && 1_000_000 ≤ professional &&
-    1_000_000 ≤ auto
+/-- § 40-293(a): liability insurance, cents. -/
+def wellInsuranceOk (cglOccurrence cglAggregate professional auto : Cents) : Bool :=
+  dollars 500_000 ≤ cglOccurrence && dollars 10_000_000 ≤ cglAggregate &&
+    dollars 1_000_000 ≤ professional && dollars 1_000_000 ≤ auto
 
 /-- § 40-294(e): the application fee may be waived for the city, Harris County,
 the state, or for "substantial financial hardship"; "but not other costs". -/
@@ -276,7 +276,9 @@ def raceStructureCleared (buildingOfficial fireMarshal : Bool) : Bool := buildin
 /-- § 40-263(2): on whole minutes the day and night sites cover the clock. -/
 theorem vending_sites_cover_minutes (m : Nat) (h : m < 1440) :
     daySite (60 * m) = true ∨ nightSite (60 * m) = true := by
-  unfold daySite nightSite hms
+  unfold daySite nightSite inWindow hms
+  simp only [show 7 * 3600 + 0 * 60 + 0 ≤ 17 * 3600 + 0 * 60 + 0 from by decide,
+    show ¬ (17 * 3600 + 1 * 60 + 0 ≤ 6 * 3600 + 59 * 60 + 0) from by decide, ite_true, ite_false]
   rw [Bool.and_eq_true, Bool.or_eq_true]
   repeat rw [decide_eq_true_iff]
   omega
@@ -287,8 +289,8 @@ theorem vending_sites_gap :
     daySite (hms 6 59 30) = false ∧ nightSite (hms 6 59 30) = false := by decide
 
 /-- § 40-263(5): the per-person limit and the many-person limit. -/
-example : vendorInsuranceOk 100_000 300_000 25_000 10 = true ∧
-    vendorInsuranceOk 100_000 299_999 25_000 10 = false := by decide
+example : vendorInsuranceOk (dollars 100_000) (dollars 300_000) (dollars 25_000) 10 = true ∧
+    vendorInsuranceOk (dollars 100_000) (dollars 299_999) (dollars 25_000) 10 = false := by decide
 
 /-- § 40-265, § 40-273: a denial mailed day 0 is given day 0; received day 4,
 the applicant has days 4 to 10, six days, to ask for a hearing. -/
@@ -318,15 +320,16 @@ theorem separate_permit_per_facility (n : Nat) : permitsRequired n = n := rfl
 /-- § 40-282(d) against Local Government Code § 54.001(b): $2,000 exceeds the
 $500 general ceiling and equals the public-health ceiling. -/
 theorem wells_fine_needs_health_category :
-    500 < (wellFineRange 1).2 ∧ (wellFineRange 1).2 = 2_000 := by decide
+    stateCap .ordinary < (wellFineRange 1).2 ∧
+      (wellFineRange 1).2 = stateCap .publicHealthSanitation := by decide
 
 /-- Three days of an unpermitted well: $750 to $6,000. -/
-example : wellFineRange 3 = (750, 6_000) := by decide
+example : wellFineRange 3 = (dollars 750, dollars 6_000) := by decide
 
 /-- § 40-289(b): a notice at 4:30 p.m. Friday makes the well open at 5:30 p.m.;
 a notice on Saturday is not one in regular hours. -/
-example : sampleDemandValid 4 (16 * 60 + 30) (17 * 60 + 30) false = true ∧
-    sampleDemandValid 5 (10 * 60) (11 * 60) false = false := by decide
+example : sampleDemandValid 4 (hm 16 30) (hm 17 30) false = true ∧
+    sampleDemandValid 5 (hm 10 0) (hm 11 0) false = false := by decide
 
 /-- § 40-290(b) and § 40-282(c): both give ten days before the city removes. -/
 theorem removal_clocks_agree (d t : Nat) :

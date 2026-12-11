@@ -1,4 +1,5 @@
 import TxLaw.Rules.Core
+import TxLaw.Rules.Houston.Common
 import TxLaw.Houston.Gen
 
 /-!
@@ -59,7 +60,7 @@ not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch14SickAndMilitaryLeave
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state's paid military leave for public employees (the successor to the
 § 431.005 the ordinance names) and Chapter 143's sick leave rule for police and

@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 26, Article V: booting and towing delinquent vehicles
@@ -43,7 +44,7 @@ aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch26Delinquent
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Article V's state references: the abandoned-vehicle auction procedure that
 unredeemed towed vehicles follow (§ 26-265), and the justice-court tow hearing
@@ -73,13 +74,6 @@ structure Citation where
   held by the owner" -/
   currentOwner : Bool
   deriving DecidableEq, Repr
-
-inductive Weekday where
-  | sunday | monday | tuesday | wednesday | thursday | friday | saturday
-  deriving DecidableEq, Repr
-
-/-- Minutes since midnight. -/
-def hm (h m : Nat) : Nat := h * 60 + m
 
 /-! ## 2. The text -/
 
@@ -170,7 +164,7 @@ observed holidays excepted, and shall have an attendant on call who will come
 to the lot upon one hour's notice at all other times." The longest wait, in
 minutes, for a release. -/
 def lotWait (d : Weekday) (holiday : Bool) (m : Nat) : Nat :=
-  if d != .sunday && !holiday && hm 6 0 ≤ m && m ≤ hm 21 0 then 0 else 60
+  if d != .sunday && !holiday && inWindow (hm 6 0) (hm 21 0) m then 0 else 60
 
 /-- § 26-264(e): officers "on duty or on call, to remove boots ... Monday through
 Saturday, from 7:00 a.m. through 7:00 p.m. ... At other times, an officer shall
@@ -179,7 +173,7 @@ minutes, outside the staffed hours. **A choice:** inside the staffed hours the
 text sets no time; it is written as 0. Unlike (d), (e) makes no holiday
 exception, so the holiday flag does not matter. -/
 def bootWait (d : Weekday) (_holiday : Bool) (m : Nat) : Nat :=
-  if d != .sunday && hm 7 0 ≤ m && m ≤ hm 19 0 then 0 else 120
+  if d != .sunday && inWindow (hm 7 0) (hm 19 0) m then 0 else 120
 
 /-! ### §§ 26-265, 26-266: release, fees, hearing -/
 
@@ -211,7 +205,7 @@ def storageAfterRelease (hoursAfter : Nat) : Nat :=
 /-- § 26-266(b): hearings "at least between 9:00 a.m. and 6:00 p.m., on Mondays
 through Fridays, city observed holidays excepted". -/
 def hearingsHeld (d : Weekday) (holiday : Bool) (m : Nat) : Bool :=
-  d != .saturday && d != .sunday && !holiday && decide (hm 9 0 ≤ m ∧ m ≤ hm 18 0)
+  d != .saturday && d != .sunday && !holiday && inWindow (hm 9 0) (hm 18 0) m
 
 /-- § 26-266(e): "The adjudication hearing officer shall announce and record his
 decision within one hour following the conclusion of the hearing." -/
@@ -230,7 +224,8 @@ def offense26_267 (official : Bool) (tampers moves writtenDirection removesNotic
 
 /-- § 26-267(d): "a fine of not less than $200.00 nor more than $500.00, and each
 day that any violation continues shall constitute a separate offense". -/
-def fineRange26_267 (days : Nat) : Nat × Nat := (200 * days, 500 * days)
+def fineRange26_267 (days : Nat) : Cents × Cents :=
+  (perDay (dollars 200) days, perDay (dollars 500) days)
 
 /-- Where the notice on a booted vehicle is placed, and where § 26-267(c) says it
 is placed: (section, subsection path). -/
@@ -338,7 +333,7 @@ example : offense26_267 false false false false true true = false ∧
     offense26_267 false false true true false false = false := by decide
 
 /-- Three days of tampering: $600 to $1,500. -/
-example : fineRange26_267 3 = (600, 1500) := by decide
+example : fineRange26_267 3 = (dollars 600, dollars 1_500) := by decide
 
 /-- A vehicle towed 31 days ago and not redeemed may go to auction. -/
 example : disposable 30 = false ∧ disposable 31 = true := by decide

@@ -3,6 +3,7 @@
 
     python3 -I tools/check_rulings.py <project root> [--no-dump]
     python3 -I tools/check_rulings.py <project root> --quote OPINION_ID "words"   (one quote only)
+    python3 -I tools/check_rulings.py <project root> --quote-ag OPINION_ID "words"
 
 Runs `lake env lean tools/caselaw_dump.lean` (skip with --no-dump), which writes
 data/derived/caselaw/questions.json and rulings.json, then checks each ruling:
@@ -14,6 +15,10 @@ data/derived/caselaw/questions.json and rulings.json, then checks each ruling:
   - `court` matches the court CourtListener gives (`highest` for tex, texcrimapp,
     and the Commission of Appeals; `appeals` for the courts of appeals);
   - the question it answers has no `Settled` stub left.
+
+and each `AgOpinion` against data/raw/ag-opinions/candidates/opinions/<id>.txt
+(words present, at least 40 characters, the question exists; its stub stays),
+writing results/caselaw-ag-opinions.csv.
 
 Writes results/caselaw-rulings.csv and results/caselaw-rulings.json; exits 1 if
 any ruling fails.
@@ -82,7 +87,34 @@ def main(root, dump=True):
         bad += bool(problems)
         rows.append({**r, "courtlistener_court": court, "problems": "; ".join(problems),
                      "ok": not problems})
+    # Attorney General opinions: the words must be in the opinion; the stub stays.
+    agdir = root / "data/raw/ag-opinions/candidates/opinions"
+    qnames = {q["name"] for q in json.load(open(root / "data/derived/caselaw/questions.json"))}
+    ag_rows, ag_bad = [], 0
+    for r in d.get("agOpinions", []):
+        problems = []
+        path = agdir / f'{r["opinion"]}.txt'
+        if not path.exists():
+            problems.append("opinion not on disk")
+        elif not occurs(r["words"], path.read_text()):
+            problems.append("words not in the opinion")
+        if len(r["words"]) < 40:
+            problems.append("words shorter than 40 characters")
+        if r["question"] not in qnames:
+            problems.append("no such question")
+        ag_bad += bool(problems)
+        ag_rows.append({**r, "problems": "; ".join(problems), "ok": not problems})
+    bad += ag_bad
     res = root / "results"
+    with open(res / "caselaw-ag-opinions.csv", "w", newline="") as f:
+        cols = ["name", "question", "module", "citation", "opinion", "agrees", "ok", "problems",
+                "holding", "words", "currency"]
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(ag_rows)
+    for r in ag_rows:
+        if r["problems"]:
+            print(f'FAIL {r["name"]}: {r["problems"]}')
     with open(res / "caselaw-rulings.csv", "w", newline="") as f:
         cols = ["name", "question", "module", "citation", "opinion", "court", "courtlistener_court",
                 "changed", "ok", "problems", "holding", "words", "currency"]
@@ -92,7 +124,9 @@ def main(root, dump=True):
     summary = {"questions": len(json.load(open(root / "data/derived/caselaw/questions.json"))),
                "rulings": len(rows), "rulings_failing": bad, "stubs_left": len(d["stubs"]),
                "highest_court": sum(r["court"] == "highest" for r in rows),
-               "definitions_changed": sum(bool(r["changed"]) for r in rows)}
+               "definitions_changed": sum(bool(r["changed"]) for r in rows),
+               "ag_opinions": len(ag_rows), "ag_opinions_failing": ag_bad,
+               "ag_disagree": sum(not r["agrees"] for r in ag_rows)}
     (res / "caselaw-rulings.json").write_text(json.dumps({"summary": summary, "rulings": rows}, indent=1) + "\n")
     for r in rows:
         if r["problems"]:
@@ -103,8 +137,9 @@ def main(root, dump=True):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if len(a) == 4 and a[1] == "--quote":
-        path = pathlib.Path(a[0]) / "data/raw/caselaw/candidates/opinions" / f"{a[2]}.txt"
+    if len(a) == 4 and a[1] in ("--quote", "--quote-ag"):
+        sub = "data/raw/caselaw/candidates/opinions" if a[1] == "--quote" else "data/raw/ag-opinions/candidates/opinions"
+        path = pathlib.Path(a[0]) / sub / f"{a[2]}.txt"
         ok = path.exists() and occurs(a[3], path.read_text())
         print("found" if ok else ("opinion not on disk" if not path.exists() else "NOT FOUND"))
         sys.exit(0 if ok else 1)

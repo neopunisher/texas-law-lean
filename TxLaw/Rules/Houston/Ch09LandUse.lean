@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 9, Article VI: airport land use
@@ -67,7 +68,7 @@ legal advice.
 
 namespace TxLaw.Rules.Houston.Ch09LandUse
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Local Government Code ch. 241 (airport zoning), under which the article and
 its board are made, and Government Code ch. 791 (interlocal agreements, § 9-354). -/
@@ -354,8 +355,8 @@ def signOk (businessDaysBefore widthFt heightFt feetFromRow : Nat) : Bool :=
   10 < businessDaysBefore && ((4 ≤ widthFt && 8 ≤ heightFt) || (8 ≤ widthFt && 4 ≤ heightFt)) &&
     feetFromRow ≤ 15
 
-/-- § 9-356: "up to $500.00 for each day of violation". -/
-def maxFineDollars (days : Nat) : Nat := 500 * days
+/- § 9-356: "up to $500.00 for each day of violation". The same figure and
+per-day count as § 1-6(a): Common's `generalMaxFine`. -/
 
 /-! ## 3. Statements and proofs -/
 
@@ -447,7 +448,7 @@ example : mayBeginWork false true = false := by decide
 example : inEnvelope 7_920 0 = true ∧ inEnvelope 7_921 0 = false := by decide
 
 /-- Ten days of a violation: up to $5,000. -/
-example : maxFineDollars 10 = 5_000 := by decide
+example : generalMaxFine 10 = dollars 5_000 := by decide
 
 /-! ### Questions for case law -/
 

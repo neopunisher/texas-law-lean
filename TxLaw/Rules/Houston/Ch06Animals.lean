@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 6: animals and fowl
@@ -128,7 +129,7 @@ the printed text lost; hearings with no deadline; what counts as "humane",
 
 namespace TxLaw.Rules.Houston.Ch06Animals
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Chapter 6 cites and builds on. -/
 def cites : List (Code × String) :=
@@ -156,48 +157,26 @@ def houstonCites : List String :=
 
 /-! ## 1. Types and common rules -/
 
-/-- A fine range in dollars: lowest and highest. -/
-structure FineRange where
-  lo : Nat
-  hi : Nat
-  deriving DecidableEq, Repr
-
-/-- `n` separate offenses: each end multiplied. -/
-def FineRange.times (r : FineRange) (n : Nat) : FineRange := ⟨r.lo * n, r.hi * n⟩
-
 /-- § 6-1(c) "The violation of any provision of this chapter is hereby declared to
 be unlawful"; with no penalty of its own, § 1-6(a) applies: "a fine of not
 exceeding $500.00 ... Each day any violation ... shall continue shall constitute a
 separate offense." -/
-def generalPenalty : FineRange := ⟨0, 500⟩
+def generalPenalty : FineRange := ⟨0, generalFineCap⟩
 
 /-- § 1-6(b): where the fine can exceed $500 and the provision states no culpable
 mental state, the offender must have acted "with knowledge". `dispensed`: the
 provision itself says it applies "without regard to" a mental state, as § 6-3 does
-for running at large. -/
-def knowledgeRequired (maxFine : Nat) (mentalStateStated dispensed : Bool) : Bool :=
-  decide (500 < maxFine) && !mentalStateStated && !dispensed
+for running at large. `Common.knowledgeRequired` plus that dispensation. -/
+def knowledgeRequiredUnlessDispensed (maxFine : Cents) (mentalStateStated dispensed : Bool) : Bool :=
+  knowledgeRequired maxFine mentalStateStated && !dispensed
 
-/-- Business days, Monday to Friday. **A choice:** city holidays are not counted. -/
-def isBusinessDay (d : Day) : Bool := d.weekday < 5
-
-/-- The next business day strictly after `d`. -/
-def nextBusinessDay (d : Day) : Day :=
-  if isBusinessDay ⟨d.n + 1⟩ then ⟨d.n + 1⟩
-  else if isBusinessDay ⟨d.n + 2⟩ then ⟨d.n + 2⟩
-  else ⟨d.n + 3⟩
-
-/-- The `k`-th business day after `d`. -/
-def addBusinessDays (d : Day) : Nat → Day
-  | 0 => d
-  | k + 1 => addBusinessDays (nextBusinessDay d) k
-
-/-- `d` plus `k` calendar days. -/
-def addDays (d : Day) (k : Nat) : Day := ⟨d.n + k⟩
+/- Business days are Monday to Friday (`Common.isBusinessDay`). **A choice:** city
+holidays are not counted (`noHolidays`), so the `k`-th business day after `d` is
+`plusBusinessDays noHolidays d k`, and `d` plus `k` calendar days is `d.plus k`. -/
 
 /-- The tenth business day after Friday 11 December 2026 is Friday 25 December
 (holidays not counted). -/
-example : addBusinessDays (date 2026 12 11) 10 = date 2026 12 25 := by decide
+example : plusBusinessDays noHolidays (date 2026 12 11) 10 = date 2026 12 25 := by decide
 
 /-! ## 2. Article I: in general -/
 
@@ -264,11 +243,11 @@ theorem narrow_reading_consistent (o : Outing) (h : section6_4 atLargeNarrow o =
 
 /-- § 6-101(c)–(e): allowing a dangerous, aggressive or public nuisance dog to be
 at large, a fine for each day. -/
-def dangerousAtLargeFine : FineRange := ⟨500, 2_000⟩
+def dangerousAtLargeFine : FineRange := ⟨dollars 500, dollars 2_000⟩
 /-- § 6-101(d). -/
-def aggressiveAtLargeFine : FineRange := ⟨250, 1_000⟩
+def aggressiveAtLargeFine : FineRange := ⟨dollars 250, dollars 1_000⟩
 /-- § 6-101(e). -/
-def nuisanceAtLargeFine : FineRange := ⟨200, 1_000⟩
+def nuisanceAtLargeFine : FineRange := ⟨dollars 200, dollars 1_000⟩
 
 /-- Every range runs low to high, and the three are ordered by their floors. -/
 theorem at_large_fines_ordered :
@@ -278,13 +257,13 @@ theorem at_large_fines_ordered :
     aggressiveAtLargeFine.hi < dangerousAtLargeFine.hi := by decide
 
 /-- A dangerous dog at large for three days: $1,500 to $6,000. -/
-example : dangerousAtLargeFine.times 3 = ⟨1_500, 6_000⟩ := by decide
+example : dangerousAtLargeFine.times 3 = ⟨dollars 1_500, dollars 6_000⟩ := by decide
 
 /-- § 6-3 dispenses with a mental state for running at large, so § 1-6(b)'s
 knowledge requirement does not reach § 6-101(c) despite its $2,000 maximum; it does
 reach § 6-17(b)(6), which states none. -/
-example : knowledgeRequired 2_000 false true = false := by decide
-example : knowledgeRequired 2_000 false false = true := by decide
+example : knowledgeRequiredUnlessDispensed (dollars 2_000) false true = false := by decide
+example : knowledgeRequiredUnlessDispensed (dollars 2_000) false false = true := by decide
 
 /-! ### § 6-6: catching animals -/
 
@@ -515,7 +494,7 @@ examination". -/
 def vetReportOnTime (hoursAfterExam : Nat) : Bool := decide (hoursAfterExam ≤ 24)
 
 /-- § 6-17(b)(6): "fined not less than $100.00 nor more than $2,000.00". -/
-def quarantineFine : FineRange := ⟨100, 2_000⟩
+def quarantineFine : FineRange := ⟨dollars 100, dollars 2_000⟩
 
 /-- § 6-18.1: an animal quarantined at the BARC shelter "shall be sterilized"; one
 quarantined at home or at an approved private facility is exempt. § 6-18: a dog may not
@@ -546,7 +525,7 @@ separate offense." -/
 def feces (removed carriesMaterials premisesOwner : Bool) : Bool :=
   (!removed || !carriesMaterials) && !premisesOwner
 
-def fecesFine : FineRange := ⟨75, 500⟩
+def fecesFine : FineRange := ⟨dollars 75, dollars 500⟩
 
 /-- § 6-25: a person who has fed or cared for a domestic animal "for longer than three
 consecutive days", outside an approved community cat program, "shall be considered to
@@ -576,7 +555,7 @@ example : quorum 15 = 8 ∧ quorum 12 = 7 := by decide
 
 /-- § 6-29(c): "at least four times a year"; § 6-27(h): a $10,000 bond for each member. -/
 def foundationMeetingsOk (n : Nat) : Bool := decide (4 ≤ n)
-def boardBond (members : Nat) : Nat := 10_000 * members
+def boardBond (members : Nat) : Cents := dollars 10_000 * members
 
 /-! ## 3. Article II: fowl, rabbits and guinea pigs -/
 
@@ -781,10 +760,10 @@ def wildOffense (isWild : Bool) (d : WildDefense) : Bool := isWild && !d.applies
 
 /-- § 6-53: "not less than $500.00, nor more than $2,000.00. Each wild animal ... and
 each day ... shall constitute ... a separate offense." -/
-def wildFine (animals days : Nat) : FineRange := (⟨500, 2_000⟩ : FineRange).times (animals * days)
+def wildFine (animals days : Nat) : FineRange := (⟨dollars 500, dollars 2_000⟩ : FineRange).times (animals * days)
 
 /-- Two tigers for three days: $3,000 to $12,000. -/
-example : wildFine 2 3 = ⟨3_000, 12_000⟩ := by decide
+example : wildFine 2 3 = ⟨dollars 3_000, dollars 12_000⟩ := by decide
 
 /-- § 6-54(c): fee brackets "for five or fewer wild animals, for six to ten wild animals
 or for 11 or more". -/
@@ -801,8 +780,9 @@ example : bracket 5 = .upTo5 ∧ bracket 6 = .sixTo10 ∧ bracket 10 = .sixTo10 
 /-- § 6-54(b)–(c): a production permit "for a period of not more than 30 calendar days",
 applied for "at least 20 calendar days before the commencement", with insurance "not
 less than $100,000.00, per occurrence", and the (b)(1)–(4), (6) showings (judgments). -/
-def productionPermitOk (permitDays daysNotice insurance : Nat) (showings : Bool) : Bool :=
-  decide (permitDays ≤ 30) && decide (20 ≤ daysNotice) && decide (100_000 ≤ insurance) && showings
+def productionPermitOk (permitDays daysNotice : Nat) (insurance : Cents) (showings : Bool) : Bool :=
+  decide (permitDays ≤ 30) && decide (20 ≤ daysNotice) && decide (dollars 100_000 ≤ insurance) &&
+    showings
 
 /-- § 6-54(g): a federal exhibitor or chapter 2152 licensee only registers, "at least 20
 calendar days prior"; registering later costs a late fee. -/
@@ -1049,24 +1029,24 @@ def breederPermitDenied (complete restrains cares meets paid : Bool) : Bool :=
 
 /-- § 6-115: written notice of denial or revocation "not later than the tenth business
 day after his determination". -/
-def denialNoticeDue (determination : Day) : Day := addBusinessDays determination 10
+def denialNoticeDue (determination : Day) : Day := plusBusinessDays noHolidays determination 10
 
 /-- § 6-116: appeal "not more than ten calendar days after the first date of mailing". -/
-def breederAppealDue (mailed : Day) : Day := addDays mailed 10
+def breederAppealDue (mailed : Day) : Day := Day.plus mailed 10
 
 /-- Days left to appeal once the notice arrives, if the mail takes `transit` days. -/
 def appealDaysAfterReceipt (mailed : Day) (transit : Nat) : Nat :=
-  (breederAppealDue mailed).n - (addDays mailed transit).n
+  (breederAppealDue mailed).n - (Day.plus mailed transit).n
 
 /-- Finding: the appeal clock runs from mailing; certified mail that takes ten days or
 more leaves no day to appeal after receipt. -/
 theorem breeder_appeal_from_mailing (mailed : Day) (transit : Nat) (h : 10 ≤ transit) :
     appealDaysAfterReceipt mailed transit = 0 ∧ appealDaysAfterReceipt mailed 3 = 7 := by
-  simp only [appealDaysAfterReceipt, breederAppealDue, addDays]; omega
+  simp only [appealDaysAfterReceipt, breederAppealDue, Day.plus]; omega
 
 /-- § 6-117(a)(2): the hearing "not later than the tenth business day after the date the
 notice was sent", unless continued on the applicant's request. -/
-def breederHearingDue (noticeSent : Day) : Day := addBusinessDays noticeSent 10
+def breederHearingDue (noticeSent : Day) : Day := plusBusinessDays noHolidays noticeSent 10
 
 /-- § 6-118(a)–(b): selling or displaying a live animal on a roadside, right-of-way,
 commercial parking lot, flea market or like event, unless a licensed pet facility's
@@ -1098,7 +1078,7 @@ the sale". -/
 def recordsKept (daysKept : Nat) : Bool := decide (365 ≤ daysKept)
 
 /-- § 6-119: "A violation of this division shall constitute a Class C misdemeanor." -/
-def breederPenalty : FineRange := ⟨0, maxFine .classC⟩
+def breederPenalty : FineRange := ⟨0, dollars (maxFine .classC)⟩
 
 example : breederPenalty = generalPenalty := by decide
 
@@ -1141,9 +1121,9 @@ def mayDowngrade (warnedOccasions suspensions : Nat) (cruelty employsCruel : Boo
 /-- § 6-126 deadlines in days: hearing "not later than seven business days" after notice;
 animals removed "no later than ten calendar days" after the order; reinspection "no
 event later than three business days"; no new license "within one year" of revocation. -/
-def suspensionHearingDue (notice : Day) : Day := addBusinessDays notice 7
-def removalDue (order : Day) : Day := addDays order 10
-def reinspectionDue (request : Day) : Day := addBusinessDays request 3
+def suspensionHearingDue (notice : Day) : Day := plusBusinessDays noHolidays notice 7
+def removalDue (order : Day) : Day := Day.plus order 10
+def reinspectionDue (request : Day) : Day := plusBusinessDays noHolidays request 3
 def relicenseBarred (revoked today : Day) : Bool := decide (today.n < revoked.n + 365)
 
 /-- A third noise conviction in twelve months is a ground; two are not. -/
@@ -1229,9 +1209,9 @@ def mayApplyToAdopt (age : Nat) (crueltyConviction : Bool) : Bool :=
 /-- § 6-141(b) deadlines: appeal "not later than the fifth business day after" receipt;
 hearing "within ten business days" of the appeal's receipt; the order "in no event more
 than 30 calendar days" after the hearing. -/
-def adoptionAppealDue (received : Day) : Day := addBusinessDays received 5
-def adoptionHearingDue (appealReceived : Day) : Day := addBusinessDays appealReceived 10
-def adoptionOrderDue (hearing : Day) : Day := addDays hearing 30
+def adoptionAppealDue (received : Day) : Day := plusBusinessDays noHolidays received 5
+def adoptionHearingDue (appealReceived : Day) : Day := plusBusinessDays noHolidays appealReceived 10
+def adoptionOrderDue (hearing : Day) : Day := Day.plus hearing 30
 
 /-- An eighteen-year-old may apply; a seventeen-year-old may not (contrast § 6-58's
 "over 18"). -/
@@ -1269,7 +1249,7 @@ def aggressive (sbiToInvitee unprov injuresAnimals fearInsufficient blocksWay : 
 
 /-- § 6-153(e): the hearing "not later than the 10th day after the date on which the
 warrant is issued". -/
-def biteHearingDue (warrant : Day) : Day := addDays warrant 10
+def biteHearingDue (warrant : Day) : Day := Day.plus warrant 10
 
 /-- What the court found at a § 6-153 hearing. -/
 inductive BiteFinding where
@@ -1327,24 +1307,24 @@ example : biteException false true false false true 10 false false false = true 
 and tag it, muzzle and leash it ("no longer than six feet") outside a secure enclosure,
 sterilize it, and insure "at least $100,000.00". (b) or deliver the dog by the same day. -/
 def dangerousDogCompliant (chipped licensed muzzled : Bool) (leashIn : Nat)
-    (enclosed sterilized : Bool) (insurance : Nat) : Bool :=
+    (enclosed sterilized : Bool) (insurance : Cents) : Bool :=
   chipped && licensed && muzzled && decide (leashIn ≤ 72) && enclosed && sterilized &&
-  decide (100_000 ≤ insurance)
+  decide (dollars 100_000 ≤ insurance)
 
-def dangerousDogDeadline (learned : Day) : Day := addDays learned 30
+def dangerousDogDeadline (learned : Day) : Day := Day.plus learned 30
 
 /-- § 6-155(b): the hearing "within 10 calendar days after the date on which the dog was to
 be delivered ... or within ten calendar days after the date of the application, whichever
 is later". -/
 def complianceHearingDue (deliveryDue application : Day) : Day :=
-  addDays ⟨max deliveryDue.n application.n⟩ 10
+  Day.plus ⟨max deliveryDue.n application.n⟩ 10
 
 /-- § 6-155(d)(2)–(3): comply "within 11 calendar days after the date the court issues the
 order"; an owner not located "after the 15th calendar day" may lose the dog. (f) appeal
 "Not later than the 10th calendar day after the date the municipal court order is
 issued". -/
-def cureDue (order : Day) : Day := addDays order 11
-def dangerousAppealDue (order : Day) : Day := addDays order 10
+def cureDue (order : Day) : Day := Day.plus order 11
+def dangerousAppealDue (order : Day) : Day := Day.plus order 10
 
 /-- The subsections of § 6-155. -/
 inductive Sub6_155 where
@@ -1363,14 +1343,14 @@ theorem dangerous_dog_appeal_references :
 /-- § 6-158: appeal of a determination "not later than the 15th calendar day after the
 date the licensee or owner received notice"; Health and Safety Code § 822.0421(b) gives the
 same 15 days. -/
-def dangerousDeterminationAppealDue (notice : Day) : Day := addDays notice 15
+def dangerousDeterminationAppealDue (notice : Day) : Day := Day.plus notice 15
 
 /-- § 6-160: if the owner of a dangerous dog "is a minor, the parent or guardian ... shall
 be liable" for an unprovoked attack. -/
 def parentLiable (ownerAge : Nat) (unprov : Bool) : Bool := decide (ownerAge < 18) && unprov
 
 /-- § 6-161(a)–(b): "an offense ... each day or part of a day"; "a Class C misdemeanor". -/
-def articleVIFine (daysOrParts : Nat) : FineRange := (⟨0, maxFine .classC⟩ : FineRange).times daysOrParts
+def articleVIFine (daysOrParts : Nat) : FineRange := (⟨0, dollars (maxFine .classC)⟩ : FineRange).times daysOrParts
 
 /-- Finding: a dangerous dog at large for a day breaks § 6-101(c) ($500 to $2,000) and,
 since Health and Safety Code § 822.042(a)(2) requires restraint, § 6-161 (up to $500);
@@ -1379,7 +1359,7 @@ that constitutes an offense under ... other applicable state laws shall be punis
 as provided thereunder") and Health and Safety Code § 822.045 (Class C; Class B on a
 repeat) point to the state penalty, which would displace § 6-101(c)'s $500 floor. -/
 theorem dangerous_dog_at_large_two_penalties :
-    dangerousAtLargeFine = ⟨500, 2_000⟩ ∧ articleVIFine 1 = ⟨0, 500⟩ ∧
+    dangerousAtLargeFine = ⟨dollars 500, dollars 2_000⟩ ∧ articleVIFine 1 = ⟨0, dollars 500⟩ ∧
     dangerousAtLargeFine.lo = (articleVIFine 1).hi := by decide
 
 /-- § 6-165(a): by "the 30th calendar day", an aggressive dog is chipped, licensed and
@@ -1392,12 +1372,12 @@ def aggressiveDogCompliant (chipped licensed : Bool) (leashIn fenceIn : Nat) (st
 /-- §§ 6-166, 6-169: appeal "not later than five calendar days" after the order; hearing
 "within ten calendar days" of the appeal's receipt; the hearing officer's order "in no event
 more than five business days" after. -/
-def aggressiveAppealDue (order : Day) : Day := addDays order 5
-def aggressiveHearingDue (appeal : Day) : Day := addDays appeal 10
-def aggressiveOrderDue (hearing : Day) : Day := addBusinessDays hearing 5
+def aggressiveAppealDue (order : Day) : Day := Day.plus order 5
+def aggressiveHearingDue (appeal : Day) : Day := Day.plus appeal 10
+def aggressiveOrderDue (hearing : Day) : Day := plusBusinessDays noHolidays hearing 5
 
 /-- § 6-168: abate the nuisance "Not later than the 30th calendar day". -/
-def nuisanceAbateDue (learned : Day) : Day := addDays learned 30
+def nuisanceAbateDue (learned : Day) : Day := Day.plus learned 30
 
 /-- § 6-170(a): removal from the city after, within 12 months, one conviction under
 § 6-101(d) or (e), or two under §§ 6-165 or 6-168. -/

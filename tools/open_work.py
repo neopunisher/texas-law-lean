@@ -68,6 +68,7 @@ def main(root):
     dump = json.load(open(root / "data/derived/caselaw/rulings.json"))
     stubbed = {s["question"] for s in dump["stubs"]}
     rulings = json.load(open(res / "caselaw-rulings.json"))["rulings"]
+    ag = {r["question"]: r for r in dump.get("agOpinions", [])}
     search = {x["question"]: x for x in json.load(open(res / "caselaw-search.json"))["questions"]}
     cand_path = root / "data/raw/caselaw/candidates/candidates.json"
     with_cands = set()
@@ -199,6 +200,10 @@ def main(root):
             add(f"- **{q['name'].split('.CaseLaw.')[-1]}** ({secs}): {one_line(q['question'], 600)}\n"
                 f"  - Assumed: {one_line(q['assumed'], 400)}\n"
                 f"  - Search: {why}\n")
+            if q["name"] in ag:
+                a = ag[q["name"]]
+                add(f"  - Attorney General ({'agrees' if a['agrees'] else 'disagrees'}): "
+                    f"{a['citation']}: {one_line(a['holding'], 300)}\n")
         add("\n</details>\n\n")
     hb = collections.Counter(q["module"] for q in houston_open)
     add(f"Houston ordinance blocks: {len(houston_open)} open questions in {len(hb)} blocks "

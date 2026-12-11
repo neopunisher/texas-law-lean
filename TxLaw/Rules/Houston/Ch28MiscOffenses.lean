@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article I: miscellaneous offenses
@@ -63,7 +64,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28MiscOffenses
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state authority for the fines (§ 54.001), the Penal Code sections
 §§ 28-7, 28-41 and 28-45 borrow, and the annexation notice § 28-34(e) cites. -/
@@ -85,35 +86,18 @@ def houstonCites : List String :=
 
 /-! ## 1. Fines -/
 
-/-- A fine range in whole dollars, for one offense. -/
+/-- A fine range in cents, for one offense. -/
 structure Fine where
-  lo : Nat
-  hi : Nat
+  lo : Cents
+  hi : Cents
   deriving DecidableEq, Repr
 
 /-- § 1-6(a): "a fine of not exceeding $500.00" where no penalty is stated. -/
-def generalPenalty : Fine := ⟨0, 500⟩
+def generalPenalty : Fine := ⟨0, generalFineCap⟩
 
-/-- The kinds of rule Local Government Code § 54.001(b) distinguishes. -/
-inductive StateCategory where
-  | ordinary
-  /-- "fire safety, zoning, or public health and sanitation, other than the dumping of refuse" -/
-  | fireZoningHealth
-  /-- "the dumping of refuse" -/
-  | dumpingRefuse
-  deriving DecidableEq, Repr
-
-/-- § 54.001(b): the most a city fine may be, by category. -/
-def stateCap : StateCategory → Nat
-  | .ordinary => 500
-  | .fireZoningHealth => 2_000
-  | .dumpingRefuse => 4_000
-
-/-- A fine fits the state cap. -/
-def fitsCap (f : Fine) (c : StateCategory) : Bool := f.hi ≤ stateCap c
-
-/-- Total highest fine when each day is a separate offense. -/
-def perDayMax (f : Fine) (days : Nat) : Nat := f.hi * days
+/-- A fine fits the Local Government Code § 54.001(b) cap for a rule governing `c`
+(Common's `withinStateCap` on the top of the range). -/
+def fitsCap (f : Fine) (c : PenaltySubject) : Bool := withinStateCap c f.hi
 
 /-! ## 2. The text, section by section -/
 
@@ -121,7 +105,7 @@ def perDayMax (f : Fine) (days : Nat) : Nat := f.hi * days
 obstruct the free flow of water", "a fine of not more than $4,000.00".
 Whether a thing obstructs is a Bool input. -/
 def ditchOffense (deposited obstructsFlow : Bool) : Bool := deposited && obstructsFlow
-def ditchFine : Fine := ⟨0, 4_000⟩
+def ditchFine : Fine := ⟨0, dollars 4_000⟩
 
 /-- § 28-2: a hose or device "which could be used to siphon gasoline" in a
 public place. -/
@@ -226,7 +210,7 @@ def fenceStandardsMet (f : ElectricFence) : Bool :=
 5:00 p.m., except" on days the business is closed or with security on site.
 Minutes of the day; "between" includes both ends. -/
 def activationAllowed (minute : Nat) (closedDay securityOnSite : Bool) : Bool :=
-  !(480 ≤ minute && minute ≤ 1020) || closedDay || securityOnSite
+  !inWindow (hm 8 0) (hm 17 0) minute || closedDay || securityOnSite
 
 /-- § 28-10(b), (c): an offense unless the fence is at a public zoo. -/
 def electricFenceOffense (f : ElectricFence) (minute : Nat) (closedDay security : Bool) : Bool :=
@@ -252,7 +236,7 @@ def excavationOffense (e : Excavation) : Bool :=
 
 /-- § 28-12(b): "not less than $100.00 nor more than $2,000.00 for each
 violation, and each day shall constitute a separate offense". -/
-def excavationFine : Fine := ⟨100, 2_000⟩
+def excavationFine : Fine := ⟨dollars 100, dollars 2_000⟩
 
 /-- § 28-13: soliciting a patron to buy food or drink for staff; defenses for
 known relatives and prior friends; (e) not for TABC-licensed places. -/
@@ -268,7 +252,7 @@ def rentingForProstitution (knowingly tenantEngages : Bool) (days : Nat) (paid :
   knowingly && tenantEngages && !longRentalDefense days paid
 
 /-- § 28-14(b): "not less than $500.00 nor more than $2,000.00". -/
-def rentingFine : Fine := ⟨500, 2_000⟩
+def rentingFine : Fine := ⟨dollars 500, dollars 2_000⟩
 
 /-- §§ 28-15, 28-16: bringing persons together, or transporting a person,
 for "lewdness, assignation or prostitution" (§ 28-16 adds "any other unlawful
@@ -364,7 +348,7 @@ def presumedToKnow (p : AgeProof) : Bool :=
   | _ => true
 
 /-- § 28-22: "not less than $100.00 nor more than $2,000.00 for each offense". -/
-def glueFine : Fine := ⟨100, 2_000⟩
+def glueFine : Fine := ⟨dollars 100, dollars 2_000⟩
 
 /-- Subsections of § 28-21, as lettered. -/
 inductive Sub21 where
@@ -398,7 +382,7 @@ def nightTrespass (onAnothersPremises nighttime suspicious : Bool) : Bool :=
 def noticeRemoval (altersOrRemoves postedByCity : Bool) : Bool := altersOrRemoves && postedByCity
 
 /-- § 28-29: "make a charge for the use of a toilet" open to the public. -/
-def payToilet (chargeCents : Nat) (openToPublic : Bool) : Bool := openToPublic && 0 < chargeCents
+def payToilet (charge : Cents) (openToPublic : Bool) : Bool := openToPublic && 0 < charge
 
 /-- § 28-30: on a mass-transit vehicle, eating (driver of a vehicle not in
 motion excepted), littering, or audible electronics (driver's equipment excepted). -/
@@ -467,7 +451,7 @@ value "shall not be rebuilt". In dollars. -/
 def mayRebuild (damage marketValue : Nat) : Bool := !(marketValue < 2 * damage)
 
 /-- § 28-34(f)(4)d.: "a capital investment of at least $500,000.00". -/
-def investmentOk (bookValue : Nat) : Bool := 500_000 ≤ bookValue
+def investmentOk (bookValue : Cents) : Bool := dollars 500_000 ≤ bookValue
 
 /-- § 28-34(f)(2): newspaper notice and mailed notice "at least 15 days
 before" the meeting; the sign posted "at least 15 days prior". -/
@@ -492,7 +476,7 @@ def improvementBarCited : Sub34 := .c
 
 /-- § 28-37(d): "not less than $300.00 and not more than $500.00 for each
 violation. Each day ... a separate offense." Same for §§ 28-38(d), 28-39(d). -/
-def signFine : Fine := ⟨300, 500⟩
+def signFine : Fine := ⟨dollars 300, dollars 500⟩
 
 /-- § 28-37(a), (b): an outdoor device to attract attention to a commercial
 business, not permitted under the Sign Code. -/
@@ -517,7 +501,7 @@ def obscenePosting (obscene visibleWhereMinors : Bool) : Bool := obscene && visi
 def handbillOffense (consent : Bool) : Bool := !consent
 
 /-- § 28-43(a)(3): the warning's stated fine; § 28-43(b) the warning on each face. -/
-def warningStatesFine : Nat := 500
+def warningStatesFine : Cents := dollars 500
 
 def politicalWarningOffense (faces facesWithWarning : Nat) : Bool := facesWithWarning < faces
 
@@ -531,10 +515,11 @@ def drugSolicitation (solicits intentToAcquire corroborated lawfulTransaction of
 
 /-- § 28-44(f): "not less than one hundred dollars ($100.00) nor more than two
 thousand dollars ($2,000.00)". -/
-def drugSolicitationFine : Fine := ⟨100, 2_000⟩
+def drugSolicitationFine : Fine := ⟨dollars 100, dollars 2_000⟩
 
 /-- § 28-45(a): "Repeatedly shall mean on more than one occasion within a
 one-year period." Occasions as day numbers; **A choice:** a year is 365 days. -/
+-- unlike Common.plusYears, a year is a flat 365 days, not a calendar year.
 def repeatedly (days : List Nat) : Bool :=
   days.any fun a => days.any fun b => a < b && b - a ≤ 365
 
@@ -543,7 +528,7 @@ has harassed; peace-officer defense; "$100.00 nor more than $500.00". -/
 def harassment (knowingly : Bool) (occasions : List Nat) (officerInvestigating : Bool) : Bool :=
   knowingly && repeatedly occasions && !officerInvestigating
 
-def harassmentFine : Fine := ⟨100, 500⟩
+def harassmentFine : Fine := ⟨dollars 100, dollars 500⟩
 
 /-- § 28-46(b), (d): after a request to stop, a solicitor in a public place
 must stop "until there is a space of at least eight feet"; and no solicitation
@@ -572,7 +557,7 @@ def adultAccessOffense (age childAge : Nat) (culpable unsupervisedAccess range u
     !(range || unlawfulEntry || justified || precautions)
 
 /-- § 28-47(g): "not less than $200.00 nor more than $500.00 per violation". -/
-def firearmFine : Fine := ⟨200, 500⟩
+def firearmFine : Fine := ⟨dollars 200, dollars 500⟩
 
 /-- § 28-47(f): the items of its first list as printed, each with whether it
 ends in "or" (promising another item); the third does. -/
@@ -582,6 +567,7 @@ def firearmDefenseItems : List (String × Bool) :=
 
 /-- § 28-48(b): a "known prostitute" was convicted "within one year previous
 to the date of arrest". Day numbers; a year is 365 days. -/
+-- unlike Common.withinDaysStrict, also requires the conviction not after the arrest.
 def knownProstitute (convictionDay arrestDay : Nat) : Bool :=
   convictionDay ≤ arrestDay && arrestDay - convictionDay ≤ 365
 
@@ -592,7 +578,7 @@ def loiteringProstitution (intent offeredExplanation explanationTrueLawful : Boo
   intent && offeredExplanation && !explanationTrueLawful
 
 /-- § 28-48(d): "not less than $500.00 nor more than $2,000.00". -/
-def loiteringFine : Fine := ⟨500, 2_000⟩
+def loiteringFine : Fine := ⟨dollars 500, dollars 2_000⟩
 
 /-- § 28-49(a): a major event draws "75,000 or more persons" to "an area of one
 square mile or less". Area in acres (640 to the square mile). -/
@@ -625,7 +611,8 @@ theorem improvement_bar_is_in_d : improvementBarCited ≠ improvementBarAt := by
 
 /-- § 28-1's $4,000 maximum fits § 54.001 only as refuse dumping. -/
 theorem ditch_fine_over_cap :
-    fitsCap ditchFine .dumpingRefuse = true ∧ fitsCap ditchFine .fireZoningHealth = false ∧
+    fitsCap ditchFine .dumpingRefuse = true ∧ fitsCap ditchFine .fireSafety = false ∧
+    fitsCap ditchFine .zoning = false ∧ fitsCap ditchFine .publicHealthSanitation = false ∧
     fitsCap ditchFine .ordinary = false := by decide
 
 /-- §§ 28-14, 28-44, 28-48: a $2,000 maximum fits § 54.001 only in the
@@ -633,10 +620,11 @@ fire, zoning or health category, not as an ordinary rule. -/
 theorem prostitution_fine_needs_category :
     fitsCap rentingFine .ordinary = false ∧ fitsCap loiteringFine .ordinary = false ∧
     fitsCap drugSolicitationFine .ordinary = false ∧
-    fitsCap rentingFine .fireZoningHealth = true := by decide
+    fitsCap rentingFine .fireSafety = true ∧ fitsCap rentingFine .zoning = true ∧
+    fitsCap rentingFine .publicHealthSanitation = true := by decide
 
 /-- The $300–$500 sign fines and the general penalty fit every category. -/
-theorem sign_fines_fit (c : StateCategory) :
+theorem sign_fines_fit (c : PenaltySubject) :
     fitsCap signFine c = true ∧ fitsCap generalPenalty c = true := by cases c <;> decide
 
 /-- § 28-21: six chemicals of (B) are not on the (E) sign. -/
@@ -691,15 +679,15 @@ theorem electric_fence_heights :
 /-- § 28-10(a)(6): at noon on an open day without security, the fence may not
 be live; at 5:01 p.m. it may. -/
 theorem fence_hours :
-    activationAllowed 720 false false = false ∧ activationAllowed 1021 false false = true ∧
-    activationAllowed 720 true false = true := by decide
+    activationAllowed (hm 12 0) false false = false ∧ activationAllowed (hm 17 1) false false = true ∧
+    activationAllowed (hm 12 0) true false = true := by decide
 
 /-- § 28-12: a 72-inch fence enclosing an abandoned hole suffices; 71 does not. -/
 example : excavationOffense ⟨true, 72, true, false, false, false⟩ = false := by decide
 example : excavationOffense ⟨true, 71, true, false, false, false⟩ = true := by decide
 
 /-- § 28-12(b): ten days of an open excavation, at most $20,000. -/
-example : perDayMax excavationFine 10 = 20_000 := by decide
+example : perDay excavationFine.hi 10 = dollars 20_000 := by decide
 
 /-- § 28-14(c): 27 days is not enough for the defense; 28 is. -/
 theorem long_rental_boundary :
@@ -742,7 +730,7 @@ example : majorEvent 75_000 640 = true ∧ majorEvent 75_000 641 = false ∧
     majorEvent 74_999 1 = false := by decide
 
 /-- The sign fines, each day: a sign left up for a week can reach $3,500. -/
-example : perDayMax signFine 7 = 3_500 := by decide
+example : perDay signFine.hi 7 = dollars 3_500 := by decide
 
 /-- § 28-43's warning states $500, the maximum of §§ 28-38 and 28-39. -/
 theorem warning_matches_fine : warningStatesFine = signFine.hi := by decide

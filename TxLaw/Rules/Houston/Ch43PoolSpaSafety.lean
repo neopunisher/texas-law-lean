@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 43: pool and spa safety
@@ -71,7 +72,7 @@ Safety Code ch. 342. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch43PoolSpaSafety
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections chapter 43 cites. -/
 def cites : List (Code × String) :=
@@ -153,25 +154,19 @@ def drainCoverRequired (w : Water) : Bool := isPool w || isSpa w
 
 /-! ### § 43-4: penalties and records -/
 
-/-- § 43-4(d)–(e): fine range in dollars for one offense. "a fine of not less than
+/-- § 43-4(d)–(e): fine range in cents for one offense. "a fine of not less than
 $250.00 nor more than $2,000.00 for the first conviction. For any succeeding
 conviction ... not less than $500.00 nor more than $2,000.00"; (e) "the penalty for a
 violation of section 43-33(b) ... shall not exceed $1,000.00". -/
-def fineRange (priorConvictions : Nat) (is33b : Bool) : Nat × Nat :=
-  let lo := if priorConvictions = 0 then 250 else 500
-  let hi := if is33b then 1_000 else 2_000
+def fineRange (priorConvictions : Nat) (is33b : Bool) : Cents × Cents :=
+  let lo := if priorConvictions = 0 then dollars 250 else dollars 500
+  let hi := if is33b then dollars 1_000 else dollars 2_000
   (lo, hi)
 
 /-- § 43-4(d) "Each day that a violation continues shall constitute a separate
 offense": the most for a violation lasting `days` days. -/
-def maxTotal (days priorConvictions : Nat) (is33b : Bool) : Nat :=
-  days * (fineRange priorConvictions is33b).2
-
-/-- § 1-6(b): where the fine may exceed $500 and no culpable mental state is
-prescribed, knowledge must be shown. Chapter 43 prescribes none, except "knowingly"
-in § 43-35(e)(3), which asks the same. -/
-def knowledgeRequired (priorConvictions : Nat) (is33b : Bool) : Bool :=
-  500 < (fineRange priorConvictions is33b).2
+def maxTotal (days priorConvictions : Nat) (is33b : Bool) : Cents :=
+  perDay (fineRange priorConvictions is33b).2 days
 
 /-- § 43-4(b) "records ... shall be retained on site at a facility for not less than
 two years. However, to the extent that state or federal law requires a more lengthy
@@ -200,11 +195,10 @@ def residentialOk (r : ResidentialWater) : Bool :=
 
 /-! ### §§ 43-6(c), 43-8: the more restrictive requirement -/
 
-/-- § 43-6(c) "Any inconsistency ... shall be resolved in favor of the more restrictive
+/-! § 43-6(c) "Any inconsistency ... shall be resolved in favor of the more restrictive
 requirement"; § 43-8 "the most restrictive provision shall control". For a minimum
-(a height, a retention period) the larger; for a maximum (an opening) the smaller. -/
-def restrictiveMin (a b : Nat) : Nat := max a b
-def restrictiveMax (a b : Nat) : Nat := min a b
+(a height, a retention period) the larger, `controllingFloor`; for a maximum (an opening)
+the smaller, `controllingCeiling` (both from `Common`). -/
 
 /-! ### § 43-7: variances -/
 
@@ -243,19 +237,12 @@ def mayOperateNew (plansApproved passedInspection feesOwed : Bool) : Bool :=
 /-! ### § 43-31: permits -/
 
 /-- § 43-31(a) "valid for one year from the date of issuance". The anniversary of the
-issuance date. -/
-def expiry (issued : Day) : Day :=
-  let (y, m, d) := issued.ymd
-  date (y + 1) m d
+issuance date. Unlike `Common.plusYears`, 29 February rolls to 1 March, not 28 February. -/
+def expiry (issued : Day) : Day := anniversary issued 1
 
-/-- Monday `0` to Friday `4`. **A choice:** a business day is Monday to Friday;
-holidays are not modelled. -/
-def businessDay (d : Day) : Bool := d.weekday < 5
-
-/-- The first business day after `d`. -/
-def nextBusinessDay (d : Day) : Day :=
-  if businessDay ⟨d.n + 1⟩ then ⟨d.n + 1⟩
-  else if businessDay ⟨d.n + 2⟩ then ⟨d.n + 2⟩ else ⟨d.n + 3⟩
+/-- **A choice:** a business day is Monday to Friday; holidays are not modelled
+(`isBusinessDay noHolidays`). The first business day after `d`. -/
+def nextBusinessDay (d : Day) : Day := plusBusinessDays noHolidays d 1
 
 /-- § 43-31(a) the permit "shall be renewed on or before the date of its expiration". -/
 def renewedOnTime (exp received : Day) : Bool := received.n ≤ exp.n
@@ -271,7 +258,7 @@ def valid (issued t : Day) : Bool := issued.n ≤ t.n && t.n ≤ (expiry issued)
 /-- § 43-31(c) "within thirty days after the occurrence of an event that causes a change
 ... Failure to timely submit an application for an amendment shall cause the permit to
 become void." The last day to apply. -/
-def amendDeadline (event : Day) : Day := ⟨event.n + 30⟩
+def amendDeadline (event : Day) : Day := event.plus 30
 
 def voidForNoAmendment (event : Day) (applied : Option Day) : Bool :=
   match applied with
@@ -330,7 +317,7 @@ def enclosureOk (e : Enclosure) : Bool :=
 a notice ..., the health officer may enter the property and perform any work"; (c) at once
 when "immediate abatement ... is necessary" (a judgment). -/
 def mayEnterToAbate (served today : Day) (remedied immediateNeed : Bool) : Bool :=
-  immediateNeed || (!remedied && served.n + 10 < today.n)
+  immediateNeed || (!remedied && !withinDaysStrict served today 10)
 
 /-! ### § 43-35: closures -/
 
@@ -380,12 +367,12 @@ def dutiesOfPersonInCharge : Char → List String
 
 /-- § 43-35(g) "An operator may appeal a closure order within ten days after receipt of
 notice". The last day. -/
-def appealDeadline (received : Day) : Day := ⟨received.n + 10⟩
+def appealDeadline (received : Day) : Day := received.plus 10
 
 /-- § 43-35(h): notice of the hearing "within five days after receipt of the appeal"; "The
 hearing shall be held not later than ten days after receipt of the appeal." -/
-def hearingNoticeDeadline (appeal : Day) : Day := ⟨appeal.n + 5⟩
-def hearingDeadline (appeal : Day) : Day := ⟨appeal.n + 10⟩
+def hearingNoticeDeadline (appeal : Day) : Day := appeal.plus 5
+def hearingDeadline (appeal : Day) : Day := appeal.plus 10
 
 /-- § 43-35(h): a schedule meets the deadlines. -/
 def scheduleOk (appeal notice hearing : Day) : Bool :=
@@ -396,15 +383,10 @@ def scheduleOk (appeal notice hearing : Day) : Bool :=
 
 /-- § 43-36(b) "The hearing shall be held not later than ten days after the date the permit
 is suspended." -/
-def suspensionHearingDeadline (suspended : Day) : Day := ⟨suspended.n + 10⟩
-
-/-- `n` business days after `d`. -/
-def addBusinessDays (d : Day) : Nat → Day
-  | 0 => d
-  | k + 1 => nextBusinessDay (addBusinessDays d k)
+def suspensionHearingDeadline (suspended : Day) : Day := suspended.plus 10
 
 /-- § 43-36(f) "no later than three regular working days after the receipt of the request". -/
-def reinspectionDeadline (request : Day) : Day := addBusinessDays request 3
+def reinspectionDeadline (request : Day) : Day := plusBusinessDays noHolidays request 3
 
 /-! ### § 43-37: revocation -/
 
@@ -419,12 +401,12 @@ def revocationLengthOk (days : Nat) : Bool := days ≤ 180
 
 /-- § 43-37(b) "The hearing shall be held not later than ten days after the date the permit
 revocation notice is received." -/
-def revocationHearingDeadline (received : Day) : Day := ⟨received.n + 10⟩
+def revocationHearingDeadline (received : Day) : Day := received.plus 10
 
 /-- § 43-37(f) "No new permit application shall be considered ... until the expiration of
 the revocation period." -/
 def mayReapply (revokedOn : Day) (period : Nat) (today : Day) : Bool :=
-  revokedOn.n + period < today.n
+  !withinDaysStrict revokedOn today period
 
 /-! ### § 43-38: the swimming pool safety fund -/
 
@@ -439,7 +421,7 @@ def transferableDebtFromExpenditures (balance debt e1 e2 e3 : Nat) : Nat :=
   balance - ((e1 + e2 + e3) / 9 - debt)
 
 /-- § 43-38(b) "By 60 days following the end of each fiscal year". -/
-def transferDeadline (yearEnd : Day) : Day := ⟨yearEnd.n + 60⟩
+def transferDeadline (yearEnd : Day) : Day := yearEnd.plus 60
 
 /-! ## 3. Statements and proofs -/
 
@@ -482,10 +464,13 @@ theorem fine_range_consistent (k : Nat) (b : Bool) :
 example : (fineRange 0 true).2 * 2 = (fineRange 0 false).2 := rfl
 
 /-- Ten days of an unfenced pool after a prior conviction: up to $20,000. -/
-example : maxTotal 10 1 false = 20_000 := rfl
+example : maxTotal 10 1 false = dollars 20_000 := rfl
 
-/-- Every chapter 43 offense can be fined over $500, so § 1-6(b) asks for knowledge. -/
-theorem knowledge_always (k : Nat) (b : Bool) : knowledgeRequired k b = true := by
+/-- Every chapter 43 offense can be fined over $500, so § 1-6(b) asks for knowledge.
+Chapter 43 prescribes no culpable mental state, except "knowingly" in § 43-35(e)(3),
+which asks the same. -/
+theorem knowledge_always (k : Nat) (b : Bool) :
+    knowledgeRequired (fineRange k b).2 false = true := by
   cases b <;> rfl
 
 /-- Records: two years, or the longer state period. -/
@@ -495,8 +480,8 @@ example : retentionMonths 12 = 24 ∧ retentionMonths 36 = 36 := by decide
 example : residentialOk ⟨true, false, false, true, false⟩ = false := by decide
 
 /-- The more restrictive minimum is at least each one. -/
-theorem restrictive_min_ge (a b : Nat) : a ≤ restrictiveMin a b ∧ b ≤ restrictiveMin a b := by
-  unfold restrictiveMin; omega
+theorem restrictive_min_ge (a b : Nat) : a ≤ controllingFloor a b ∧ b ≤ controllingFloor a b :=
+  (controlling_is_stricter a b).2.2
 
 /-- One unmet condition defeats a variance. -/
 theorem variance_needs_all (a b c : Bool) : varianceMayBeGranted a b c false = false := by
@@ -524,11 +509,21 @@ theorem late_but_no_fee :
 example : lateFee (date 2026 3 13) (date 2026 3 17) = true := by decide
 
 /-- On time is never charged the fee. -/
-theorem next_business_day_later (d : Day) : d.n < (nextBusinessDay d).n := by
-  unfold nextBusinessDay
-  split
-  · simp
-  · split <;> simp
+theorem business_go_ge (h : Holidays) :
+    ∀ (fuel : Nat) (d : Day) (k : Nat), d.n ≤ (plusBusinessDays.go h d k fuel).n
+  | 0, d, k => by cases k <;> simp [plusBusinessDays.go]
+  | _ + 1, d, 0 => by simp [plusBusinessDays.go]
+  | fuel + 1, d, k + 1 => by
+    simp only [plusBusinessDays.go]
+    split <;> exact Nat.le_trans (Nat.le_succ d.n) (business_go_ge h fuel _ _)
+
+theorem business_go_gt (h : Holidays) (fuel : Nat) (d : Day) (k : Nat) :
+    d.n < (plusBusinessDays.go h d (k + 1) (fuel + 1)).n := by
+  simp only [plusBusinessDays.go]
+  split <;> exact Nat.lt_of_lt_of_le (Nat.lt_succ_self d.n) (business_go_ge h fuel _ _)
+
+theorem next_business_day_later (d : Day) : d.n < (nextBusinessDay d).n :=
+  business_go_gt noHolidays 37 d 0
 
 theorem on_time_no_fee (e r : Day) (h : renewedOnTime e r = true) : lateFee e r = false := by
   have := next_business_day_later e
@@ -582,7 +577,7 @@ theorem subsection_b_has_no_duty_for_person_in_charge :
 /-- The § 43-35(h) notice deadline falls before the hearing deadline. -/
 theorem notice_before_hearing (a : Day) :
     (hearingNoticeDeadline a).n < (hearingDeadline a).n := by
-  simp [hearingNoticeDeadline, hearingDeadline]
+  simp [hearingNoticeDeadline, hearingDeadline, Day.plus]
 
 /-- Nothing keeps notice and hearing from the same day. -/
 theorem no_minimum_notice :

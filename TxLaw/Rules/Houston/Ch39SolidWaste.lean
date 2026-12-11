@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 39: solid waste and litter control
@@ -8,7 +9,7 @@ Written from the printed code (Supplement No. 92; Chapter 39 as restated by
 Ord. No. 2026-0516, Exh. C, 6-10-2026), in three passes:
 
 1. **Types** – weekdays and seconds of the day, sizes in sixteenths of an
-   inch, weights in pounds, money in dollars or cents, calendar days.
+   inch, weights in pounds, money in cents, calendar days.
 2. **The text, section by section** – the § 39-1 definitions the rules use;
    the offenses of §§ 39-2, 39-3 and the penalties of §§ 39-4, 39-118, 39-155;
    the Clean City Commission's size and terms (§§ 39-32, 39-33, 39-37);
@@ -103,7 +104,7 @@ judgment standards, which are Bool inputs: "not unduly prohibitive",
 
 namespace TxLaw.Rules.Houston.Ch39SolidWaste
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- State law the chapter cites or rests on: the downtown management district
 (§ 39-1), the Litter Abatement Act (§ 39-95), industrial solid waste and
@@ -130,15 +131,8 @@ def houstonCites : List String :=
 
 /-! ## 1. Types -/
 
-/-- Seconds since midnight: `hms 18 0 0` is 6 p.m. -/
-def hms (h m s : Nat) : Nat := h * 3600 + m * 60 + s
-
-/-- Seconds in a day. -/
-def daySeconds : Nat := 86400
-
-inductive Weekday where
-  | sunday | monday | tuesday | wednesday | thursday | friday | saturday
-  deriving DecidableEq, Repr
+/-! Seconds since midnight are Common's `hms` (`hms 18 0 0` is 6 p.m.);
+seconds in a day, Common's `secondsPerDay`. -/
 
 /-- Days back from `d` to "the Friday next preceding" it (§ 39-77(d)).
 "Preceding" excludes the day itself, so from a Friday it is a week. -/
@@ -236,39 +230,42 @@ def unlawfulLitter (onPublicPlace conformsInAllRespects : Bool) : Bool :=
 
 /-- § 39-4(a): "upon first conviction by a fine of not less than $50.00 nor
 more than $2,000.00 and upon each subsequent conviction by a fine of not less
-than $250.00 nor more than $2,000.00". Dollars. -/
-def generalFineRange (priorConvictions : Nat) : Nat × Nat :=
-  if priorConvictions = 0 then (50, 2_000) else (250, 2_000)
+than $250.00 nor more than $2,000.00". -/
+def generalFineRange (priorConvictions : Nat) : Cents × Cents :=
+  if priorConvictions = 0 then (dollars 50, dollars 2_000) else (dollars 250, dollars 2_000)
 
 /-- § 39-4(a): "Each day that any violation continues shall be punishable as a
 separate offense." Highest total for a violation lasting `days` days. -/
-def generalMaxTotal (days : Nat) : Nat := 2_000 * days
+def generalMaxTotal (days : Nat) : Cents := perDay (dollars 2_000) days
 
 /-- § 39-118(b): franchise article, "not less than $150.00 nor more than
 $500.00 for each violation". -/
-def franchiseFineRange : Nat × Nat := (150, 500)
+def franchiseFineRange : Cents × Cents := (dollars 150, dollars 500)
 
 /-- § 39-155: tire article, "not less than $250.00 nor more than $2,000.00, and
 each day that any violation continues shall constitute a separate offense". -/
-def tireFineRange : Nat × Nat := (250, 2_000)
+def tireFineRange : Cents × Cents := (dollars 250, dollars 2_000)
 
-/-- Houston § 1-6(a): the general penalty where none is given, "not exceeding
-$500.00". -/
-def codeGeneralMax : Nat := 500
+/-! Houston § 1-6(a)'s general $500 penalty is Common's `generalFineCap`. -/
 
 /-- Local Government Code § 54.001(b): up to $2,000 for rules on fire safety,
-zoning, or public health and sanitation; otherwise $500. -/
-def stateCap (healthOrSanitation : Bool) : Nat := if healthOrSanitation then 2_000 else 500
+zoning, or public health and sanitation; otherwise $500.
+Differs from Common's `stateCap`: two tiers only, with no $4,000 dumping-of-refuse tier. -/
+def stateCapHealthOrOther (healthOrSanitation : Bool) : Cents :=
+  if healthOrSanitation then dollars 2_000 else dollars 500
 
-/-- § 39-5: "To the extent of inconsistency between the provisions of this
+/-!
+
+§ 39-5: "To the extent of inconsistency between the provisions of this
 chapter and any other ordinance of the city, the more restrictive shall apply."
-For two numeric ceilings, the lower. -/
-def moreRestrictiveCeiling (chapter39 other : Nat) : Nat := min chapter39 other
+For two numeric ceilings, the lower: Common's `controllingCeiling`, the § 1-2
+rule § 39-5 repeats. -/
 
 /-- Penal Code § 6.02(f): an ordinance may not dispense with a culpable mental
 state for an offense whose fine exceeds the § 12.23 maximum. -/
-def mayDispenseWithMentalState (maxFineDollars : Nat) : Bool :=
-  maxFineDollars ≤ maxFine .classC
+-- Not Common's `knowledgeRequired` (§ 1-6(b)): Penal Code § 6.02(f), `≤` the Class C cap, no mental-state input.
+def mayDispenseWithMentalState (maxFineAmount : Cents) : Bool :=
+  maxFineAmount ≤ dollars (maxFine .classC)
 
 /-! ### The Clean City Commission: §§ 39-32, 39-33, 39-37 -/
 
@@ -427,7 +424,7 @@ def extensionNoticeTimely (year : Nat) (received : Day) : Bool :=
 /-- § 39-65(e): materials for basic collection may go out no earlier than
 "6:00 p.m. of the day preceding" the collection day. Seconds before midnight
 starting the collection day that placement is allowed: 6 hours. -/
-def basicWindowSeconds : Nat := daySeconds - hms 18 0 0
+def basicWindowSeconds : Nat := secondsPerDay - hms 18 0 0
 
 /-- § 39-65(e): collection "shall commence at 7:00 a.m.". -/
 def collectionStarts : Nat := hms 7 0 0
@@ -435,7 +432,7 @@ def collectionStarts : Nat := hms 7 0 0
 /-- § 39-77(d): junk and tree waste no earlier than "6:00 p.m. of the Friday
 next preceding" the scheduled day. Seconds before midnight of the collection day. -/
 def junkWindowSeconds (d : Weekday) : Nat :=
-  (d.backToFriday - 1) * daySeconds + (daySeconds - hms 18 0 0)
+  (Weekday.backToFriday d - 1) * secondsPerDay + (secondsPerDay - hms 18 0 0)
 
 /-- § 39-65(e) applied to junk (junk is "basic garbage collection service" by
 § 39-1): placing `secondsBefore` seconds before the collection day's midnight
@@ -544,7 +541,7 @@ def ownerScheduleOk (daysBetween : Nat) (moreNeeded : Bool) : Bool :=
 /-! ### Downtown placement: § 39-99
 
 Time runs in seconds from midnight starting the day *before* the collection
-day, so the collection day is `[daySeconds, 2 * daySeconds)`. -/
+day, so the collection day is `[secondsPerDay, 2 * secondsPerDay)`. -/
 
 /-- A downtown collection: when the receptacle went out, was collected, and
 was taken back in. -/
@@ -556,16 +553,16 @@ structure CbdPickup where
 /-- § 39-99(3)–(4), the calendar-day reading. -/
 def cbdLawful (p : CbdPickup) : Bool :=
   -- the collection is on the collection day
-  daySeconds ≤ p.collected && p.collected < 2 * daySeconds &&
+  secondsPerDay ≤ p.collected && p.collected < 2 * secondsPerDay &&
   -- (3) "at all hours except between 7:00 a.m. and 2:00 p.m."
-  !(hms 7 0 0 < p.collected % daySeconds && p.collected % daySeconds < hms 14 0 0) &&
+  !(hms 7 0 0 < p.collected % secondsPerDay && p.collected % secondsPerDay < hms 14 0 0) &&
   -- (4)a. "not ... earlier than 2:00 p.m. on the day of collection"
-  daySeconds + hms 14 0 0 ≤ p.placed &&
+  secondsPerDay + hms 14 0 0 ≤ p.placed &&
   p.placed ≤ p.collected && p.collected ≤ p.removed &&
   -- (4)b. "for more than four hours"
   p.removed - p.placed ≤ hms 4 0 0 &&
   -- (4)b. removed "no later than 7:00 a.m." (the next morning)
-  p.removed ≤ 2 * daySeconds + hms 7 0 0
+  p.removed ≤ 2 * secondsPerDay + hms 7 0 0
 
 /-- § 39-99(1)b.: plastic bags of "a minimum film thickness of two mils";
 (2) cardboard "tied in bundles not exceeding four feet"; (4)c. "a five foot
@@ -755,8 +752,8 @@ theorem cbd_bearing_differs :
 /-- The first-conviction minimum is the lowest; a later conviction never has a
 lower floor, and both share the $2,000 ceiling. -/
 theorem general_fine_floors (n : Nat) :
-    (generalFineRange 0).1 ≤ (generalFineRange n).1 ∧ (generalFineRange n).2 = 2_000 := by
-  cases n <;> simp [generalFineRange]
+    (generalFineRange 0).1 ≤ (generalFineRange n).1 ∧ (generalFineRange n).2 = dollars 2_000 := by
+  cases n <;> simp [generalFineRange, dollars]
 
 /-- Every range in the chapter is a range: its floor is below its ceiling. -/
 theorem ranges_consistent (n : Nat) :
@@ -765,26 +762,27 @@ theorem ranges_consistent (n : Nat) :
   unfold generalFineRange; split <;> decide
 
 /-- A violation continuing three days: up to $6,000. -/
-example : generalMaxTotal 3 = 6_000 := by decide
+example : generalMaxTotal 3 = dollars 6_000 := by decide
 
 /-- The chapter's $2,000 ceilings fit Local Government Code § 54.001(b) only
 as public-health-and-sanitation rules; under the general $500 cap they would
 not, and they exceed Houston's own general penalty. The franchise fine fits
 either way. -/
 theorem chapter_fines_fit_health_cap :
-    (generalFineRange 0).2 ≤ stateCap true ∧ ¬ (generalFineRange 0).2 ≤ stateCap false ∧
-    tireFineRange.2 ≤ stateCap true ∧ codeGeneralMax < (generalFineRange 0).2 ∧
-    franchiseFineRange.2 ≤ stateCap false := by decide
+    (generalFineRange 0).2 ≤ stateCapHealthOrOther true ∧
+    ¬ (generalFineRange 0).2 ≤ stateCapHealthOrOther false ∧
+    tireFineRange.2 ≤ stateCapHealthOrOther true ∧ generalFineCap < (generalFineRange 0).2 ∧
+    franchiseFineRange.2 ≤ stateCapHealthOrOther false := by decide
 
 /-- § 39-77(f) dispenses with a culpable mental state, yet § 39-4 fines reach
 $2,000; Penal Code § 6.02(f) allows that only up to the Class C $500. -/
 theorem strict_liability_over_class_c :
     mayDispenseWithMentalState (generalFineRange 0).2 = false ∧
-    mayDispenseWithMentalState 500 = true := by decide
+    mayDispenseWithMentalState (dollars 500) = true := by decide
 
 /-- § 39-5 takes the lower of two ceilings, which is never above either. -/
 theorem more_restrictive_le (a b : Nat) :
-    moreRestrictiveCeiling a b ≤ a ∧ moreRestrictiveCeiling a b ≤ b :=
+    controllingCeiling a b ≤ a ∧ controllingCeiling a b ≤ b :=
   ⟨Nat.min_le_left a b, Nat.min_le_right a b⟩
 
 /-- § 39-2: the person who put the bag out commits no offense; a scavenger does. -/
@@ -953,24 +951,24 @@ example : letteringOk false 36 6 = true ∧ letteringOk true 36 6 = false := by 
 2 p.m., so the hours from midnight to 7 a.m. that § 39-99(3) opens are never
 usable. -/
 theorem cbd_collection_after_two (p : CbdPickup) (h : cbdLawful p = true) :
-    hms 14 0 0 ≤ p.collected % daySeconds := by
+    hms 14 0 0 ≤ p.collected % secondsPerDay := by
   simp only [cbdLawful, Bool.and_eq_true, decide_eq_true_eq] at h
-  simp only [hms, daySeconds] at *
+  simp only [hms, secondsPerDay] at *
   omega
 
 /-- The 7 a.m. removal limit is implied by the others: placement no earlier
 than 2 p.m. on the collection day and four hours out always end before 4 a.m.
 the next morning. -/
 theorem cbd_seven_am_redundant (p : CbdPickup)
-    (h1 : p.placed < 2 * daySeconds) (h2 : p.removed - p.placed ≤ hms 4 0 0) :
-    p.removed ≤ 2 * daySeconds + hms 7 0 0 := by
-  simp only [hms, daySeconds] at *; omega
+    (h1 : p.placed < 2 * secondsPerDay) (h2 : p.removed - p.placed ≤ hms 4 0 0) :
+    p.removed ≤ 2 * secondsPerDay + hms 7 0 0 := by
+  simp only [hms, secondsPerDay] at *; omega
 
 /-- A pickup out at 9 p.m. and collected at 10 p.m. is lawful; one meant for
 3 a.m. is not, under this reading. -/
-example : cbdLawful ⟨daySeconds + hms 21 0 0, daySeconds + hms 22 0 0, daySeconds + hms 22 5 0⟩ =
+example : cbdLawful ⟨secondsPerDay + hms 21 0 0, secondsPerDay + hms 22 0 0, secondsPerDay + hms 22 5 0⟩ =
     true := by decide
-example : cbdLawful ⟨daySeconds + hms 0 0 0, daySeconds + hms 3 0 0, daySeconds + hms 3 5 0⟩ =
+example : cbdLawful ⟨secondsPerDay + hms 0 0 0, secondsPerDay + hms 3 0 0, secondsPerDay + hms 3 5 0⟩ =
     false := by decide
 
 /-! ### Screening -/

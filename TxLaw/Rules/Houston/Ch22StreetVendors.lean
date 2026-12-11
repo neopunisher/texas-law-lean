@@ -1,4 +1,5 @@
 import TxLaw.Rules.Core
+import TxLaw.Rules.Houston.Common
 import TxLaw.Houston.Gen
 
 /-!
@@ -58,7 +59,7 @@ director's discretion to revoke (§ 22-24). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch22StreetVendors
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Chapter 22 cites no state statute; the state authority for enforcing a
 municipal ordinance by fine. -/
@@ -76,8 +77,7 @@ def houstonCites : List String :=
 
 /-! ## 1. Types and definitions (§ 22-1) -/
 
-/-- Seconds since midnight. -/
-def hms (h m s : Nat) : Nat := h * 3600 + m * 60 + s
+/-! Clock times are seconds since midnight (`Common.hms`). -/
 
 /-- The facts about a business that § 22-1 asks about. -/
 structure Business where
@@ -151,7 +151,7 @@ structure Sale where
 
 /-- § 22-18(b): a permit "shall limit the hours of operation from 8:00 a.m.
 until 8:00 p.m." **A choice:** both ends included. -/
-def inHours (s : Nat) : Bool := hms 8 0 0 ≤ s && s ≤ hms 20 0 0
+def inHours (s : Nat) : Bool := inWindow (hms 8 0 0) (hms 20 0 0) s
 
 /-- The violations a sale commits.
 § 22-14: no permit; on another's property without the owner's notarized
@@ -238,19 +238,20 @@ def articleSections : Nat → List Nat
 /-- § 22-91: "upon conviction of a violation of any provision of article I ...
 a fine of not less than $250.00 nor more than $500.00, and ... of article II ...
 not less than $50.00 nor more than $500.00". `none`: the article states no range. -/
-def fineRange : Nat → Option (Nat × Nat)
-  | 1 => some (250, 500)
-  | 2 => some (50, 500)
+def fineRange : Nat → Option (Cents × Cents)
+  | 1 => some (dollars 250, dollars 500)
+  | 2 => some (dollars 50, dollars 500)
   | _ => none
 
 /-- § 22-91: "Each violation shall constitute and be punishable as a separate
 offense." The range for a number of Article I violations. -/
-def fineRangeFor (violations : Nat) : Nat × Nat := (250 * violations, 500 * violations)
+def fineRangeFor (violations : Nat) : Cents × Cents := (dollars 250 * violations, dollars 500 * violations)
 
 /-! ## 3. Statements and proofs -/
 
 /-- Article II holds no section, so its $50 floor applies to nothing. -/
-theorem article_two_is_empty : articleSections 2 = [] ∧ fineRange 2 = some (50, 500) := by decide
+theorem article_two_is_empty : articleSections 2 = [] ∧ fineRange 2 = some (dollars 50, dollars 500) := by
+  decide
 
 /-- Every live section of Chapter 22 that states a duty is in Article I. -/
 theorem duties_are_article_one :
@@ -259,7 +260,7 @@ theorem duties_are_article_one :
 
 /-- The § 22-91 fines are at most $500, so § 1-6(b)'s knowledge rule (for fines
 above $500) does not reach them, and § 1-6(a)'s $500 default is not exceeded. -/
-theorem fines_within_general_penalty : (fineRange 1).map Prod.snd = some 500 := by decide
+theorem fines_within_general_penalty : (fineRange 1).map Prod.snd = some generalFineCap := by decide
 
 /-- Read literally, § 22-2(1) excuses every vendor who travels and sells. -/
 theorem traveler_defense_reads_broadly :
@@ -329,7 +330,7 @@ example : violations ⟨true, true, true, true, true, true, hms 12 0 0, true, tr
     [] := by decide
 
 /-- Three Article I violations: $750 to $1,500. -/
-example : fineRangeFor 3 = (750, 1_500) := by decide
+example : fineRangeFor 3 = (dollars 750, dollars 1_500) := by decide
 
 /-- An assistant may sell under the holder's permit; a stranger may not. -/
 example : authorizedSeller false true = true ∧ authorizedSeller false false = false := by decide

@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 30: the rest of the noise chapter
@@ -55,7 +56,7 @@ not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch30NoiseMore
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state section § 30-2(c) defers to, and the state authority for
 enforcing municipal ordinances. -/
@@ -72,18 +73,14 @@ def houstonCites : List String :=
 
 /-! ## 1. Types -/
 
-/-- Seconds since midnight. -/
-def hms (h m s : Nat) : Nat := h * 3600 + m * 60 + s
-
-/-- `k` days after `d`. -/
-def plusDays (d : Day) (k : Nat) : Day := ⟨d.n + k⟩
+/-! Seconds since midnight are Common's `hms`; `k` days after `d` is Common's `d.plus k`. -/
 
 /-- Same day next year. -/
-def yearAfter (d : Day) : Day := let (y, m, dd) := d.ymd; date (y + 1) m dd
+def yearAfter (d : Day) : Day := anniversary d 1
 
 /-- § 30-1 "Daytime hours means the hours between 8 a.m. on one day and
 10 p.m. the same day" (as in `Noise.Daytime`; both ends included). -/
-def daytime (s : Nat) : Bool := hms 8 0 0 ≤ s && s ≤ hms 22 0 0
+def daytime (s : Nat) : Bool := inWindow (hms 8 0 0) (hms 22 0 0) s
 
 /-! ## 2. The text -/
 
@@ -139,17 +136,17 @@ def vehicleSoundGuilty (disturbsPeace : Bool) (audibleAtFeet : Nat)
 
 /-- § 30-10(b)–(c): an appeal "not later than 15 days following the date of the
 director's decision" (on the first or the amended application). -/
-def appealTimely (decision filed : Day) : Bool := filed ≤ plusDays decision 15
+def appealTimely (decision filed : Day) : Bool := withinDaysStrict decision filed 15
 
 /-- § 30-10(d): the hearing officer "shall render a decision within 30 days from
 the date of the filing of the appeal". -/
-def appealDecisionDue (filed : Day) : Day := plusDays filed 30
+def appealDecisionDue (filed : Day) : Day := periodEndStrict filed 30
 
 /-- § 30-10(c): a curable defect may be cured by an amended application in
 lieu of appeal; the clock restarts with the decision on it. The last day to
 appeal, from the decision that ended the matter. -/
 def lastAppealDay (firstDecision : Day) (amendedDecision : Option Day) : Day :=
-  plusDays (amendedDecision.getD firstDecision) 15
+  periodEndStrict (amendedDecision.getD firstDecision) 15
 
 /-! ### Suspension and revocation: §§ 30-11, 30-12 -/
 
@@ -185,12 +182,12 @@ def mayOfferPlan : Permit → Bool
 
 /-- § 30-11(e): a plan "Not later than the tenth calendar day before a
 suspension or revocation hearing". -/
-def planTimely (submitted hearing : Day) : Bool := submitted.n + 10 ≤ hearing.n
+def planTimely (submitted hearing : Day) : Bool := daysBefore 10 submitted hearing
 
 /-- § 30-11(a): notice gives the "date, time and place of the hearing"; no time
 is set between notice and hearing. Is there any day, from notice on, on which a
 plan is still timely? -/
-def planPossible (noticeReceived hearing : Day) : Bool := noticeReceived.n + 10 ≤ hearing.n
+def planPossible (noticeReceived hearing : Day) : Bool := daysBefore 10 noticeReceived hearing
 
 /-- § 30-11(g): a curing plan replaces suspension or revocation with "a period
 of time not to exceed 90 days". -/
@@ -241,7 +238,7 @@ that no permit ... has been issued." -/
 def presumedUnpermitted (displayed : Bool) : Bool := !displayed
 
 /-- § 30-15: changes reported "within ten calendar days". -/
-def changeReportTimely (changed reported : Day) : Bool := reported ≤ plusDays changed 10
+def changeReportTimely (changed reported : Day) : Bool := withinDaysStrict changed reported 10
 
 /-! ## 3. Statements and proofs -/
 
@@ -292,7 +289,7 @@ on is timely. -/
 theorem no_timely_plan_after_late_notice (notice hearing submitted : Day)
     (h : planPossible notice hearing = false) (hs : notice.n ≤ submitted.n) :
     planTimely submitted hearing = false := by
-  simp [planPossible, planTimely] at *; omega
+  simp [planPossible, planTimely, daysBefore] at *; omega
 
 /-- An annual permit holder may offer a plan, but the text names the
 consequence of failing one only for commercial establishment permits. -/

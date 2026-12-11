@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 9, Articles I–III: airport operations
@@ -71,7 +72,7 @@ removal of disabled aircraft (§ 9-141). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch09AirportOperations
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Articles I–III cite: Penal Code § 49.01 ("intoxicated",
 § 9-1, § 9-93), § 30.05 (criminal trespass, § 9-4(a)(3)), § 2.03 (defenses,
@@ -103,11 +104,9 @@ def periods (amount size : Nat) : Nat := (amount + size - 1) / size
 
 /-! ## 2. The text -/
 
-/-! ### § 1-6: the general penalty where none is stated -/
+/-! ### § 1-6: the general penalty where none is stated
 
-/-- § 1-6(a): "a fine of not exceeding $500.00 ... Each day any violation ...
-shall continue shall constitute a separate offense." -/
-def generalMaxFine (days : Nat) : Nat := 500 * days
+§ 1-6(a)'s $500 fine, each day a separate offense, is Common's `generalMaxFine`. -/
 
 /-! ### Article I -/
 
@@ -136,18 +135,11 @@ def lostArticleViolation (found deposited : Bool) : Bool := found && !deposited
 $100.00 nor more than $4,000.00", unless the conduct is also a Litter Abatement
 Act violation, which is then "prosecuted under and punishable as provided under
 the Act". `none`: the Act's penalty governs instead. -/
-def litterFineRange (alsoLitterAct : Bool) : Option (Nat × Nat) :=
-  if alsoLitterAct then none else some (100, 4_000)
+def litterFineRange (alsoLitterAct : Bool) : Option (Cents × Cents) :=
+  if alsoLitterAct then none else some (dollars 100, dollars 4_000)
 
-/-- Local Government Code § 54.001(b): the most a city may fine: $500; $2,000
-for fire safety, zoning, or public health and sanitation other than dumping of
-refuse; $4,000 for "the dumping of refuse". -/
-inductive Subject where
-  | dumpingRefuse | healthOrSanitation | other
-  deriving DecidableEq, Repr
-
-def stateCap : Subject → Nat
-  | .dumpingRefuse => 4_000 | .healthOrSanitation => 2_000 | .other => 500
+/- Local Government Code § 54.001(b)'s caps on a city fine are Common's
+`PenaltySubject` and `stateCap`. -/
 
 /-! ### Article II, landside -/
 
@@ -258,7 +250,7 @@ def badgeOffense (a : Area) (possessed displayedProperly validHere : Bool)
   breach && !(passenger || escorted || crew)
 
 /-- § 9-91(d): "fined not less than $50.00 nor more than $500.00". -/
-def badgeFineRange : Nat × Nat := (50, 500)
+def badgeFineRange : Cents × Cents := (dollars 50, dollars 500)
 
 /-- § 9-112: "Upon lawful request, any person holding a security identification
 badge shall immediately surrender the badge". -/
@@ -365,17 +357,20 @@ def group (wingspan : Nat) : Nat :=
   if wingspan < 79 then 2 else if wingspan < 118 then 3 else if wingspan < 171 then 4
   else if wingspan < 214 then 5 else 6
 
-/-- § 9-142(a): the range per "24-hour period, or any part thereof", dollars. -/
-def parkingRange : Nat → Nat × Nat
-  | 2 => (70, 175) | 3 => (100, 200) | 4 => (150, 250) | 5 => (200, 350) | _ => (300, 500)
+/-- § 9-142(a): the range per "24-hour period, or any part thereof". -/
+def parkingRange : Nat → Cents × Cents
+  | 2 => (dollars 70, dollars 175) | 3 => (dollars 100, dollars 200)
+  | 4 => (dollars 150, dollars 250) | 5 => (dollars 200, dollars 350)
+  | _ => (dollars 300, dollars 500)
 
 /-- § 9-142(a): the highest charge for `minutes` parked. -/
-def maxAircraftParking (wingspan minutes : Nat) : Nat :=
+def maxAircraftParking (wingspan minutes : Nat) : Cents :=
   (parkingRange (group wingspan)).2 * periods minutes 1440
 
-/-- § 9-167(a): the range per cargo operation, dollars; Groups V and VI together. -/
-def cargoRange : Nat → Nat × Nat
-  | 2 => (125, 250) | 3 => (225, 350) | 4 => (325, 450) | _ => (450, 650)
+/-- § 9-167(a): the range per cargo operation; Groups V and VI together. -/
+def cargoRange : Nat → Cents × Cents
+  | 2 => (dollars 125, dollars 250) | 3 => (dollars 225, dollars 350)
+  | 4 => (dollars 325, dollars 450) | _ => (dollars 450, dollars 650)
 
 /-- § 9-167(a): "each three-hour cargo operation ... or any part thereof not
 involving livestock, or for each four-hour period or any part thereof ...
@@ -516,7 +511,7 @@ theorem parking_ranges_overlap :
     (parkingRange 3).1 < (parkingRange 2).2 ∧ (cargoRange 3).1 < (cargoRange 2).2 := by decide
 
 /-- A 25-hour stay is two parking periods: for a Group VI aircraft up to $1,000. -/
-example : maxAircraftParking 230 (25 * 60) = 1_000 := by decide
+example : maxAircraftParking 230 (25 * 60) = dollars 1_000 := by decide
 
 /-- A 3 h 10 min cargo operation is two periods without livestock and one with. -/
 example : cargoPeriods 190 false = 2 ∧ cargoPeriods 190 true = 1 := by decide
@@ -525,9 +520,13 @@ example : cargoPeriods 190 false = 2 ∧ cargoPeriods 190 true = 1 := by decide
 littering is "the dumping of refuse"; read as public health and sanitation it is
 twice the $2,000 cap, and otherwise eight times the $500 cap. -/
 theorem litter_fine_needs_dumping_reading :
-    (litterFineRange false).map Prod.snd = some 4_000 ∧
-    stateCap .dumpingRefuse = 4_000 ∧ stateCap .healthOrSanitation < 4_000 ∧
-    stateCap .other < 4_000 := by decide
+    (litterFineRange false).map Prod.snd = some (dollars 4_000) ∧
+    stateCap .dumpingRefuse = dollars 4_000 ∧ stateCap .publicHealthSanitation < dollars 4_000 ∧
+    stateCap .ordinary < dollars 4_000 := by decide
+
+/-- Above $500 with no mental state stated, § 1-6(b) makes knowledge an element
+of the § 9-9 offense. -/
+example : knowledgeRequired (dollars 4_000) false = true := by decide
 
 /-- Hourly parking may cost more over a full day than daily parking. -/
 theorem hourly_cap_above_daily : lotCap .daily < lotCap .hourly := by decide
@@ -569,7 +568,7 @@ example : fuelSystemFee 10_000 [1, 3, 2] [2, 1] = 50_000 := by decide
 
 /-- Without its own penalty, a three-day violation of § 9-94 carries up to
 $1,500 under § 1-6. -/
-example : generalMaxFine 3 = 1_500 := by decide
+example : generalMaxFine 3 = dollars 1_500 := by decide
 
 /-- An administrative fee of 25 percent on $1,000 of space: $1,250. -/
 example : spaceChargeMax 1_000_00 = 1_250_00 := by decide

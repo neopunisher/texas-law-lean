@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 11: burglar and fire alarms
@@ -85,7 +86,7 @@ legal advice.
 
 namespace TxLaw.Rules.Houston.Ch11Alarms
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state law Article III names: alarm companies' reports (Occupations Code
 § 1702.286), false reports (Penal Code § 42.06), and the use of alarm revenues
@@ -106,10 +107,9 @@ def houstonCites : List String :=
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
 
 /-- A year after a day, on the same day of the month. **A choice:** this is
-how a "12-month period" ends. -/
-def addYear (d : Day) : Day :=
-  let (y, m, dd) := d.ymd
-  date (y + 1) m dd
+how a "12-month period" ends. Not Common's `plusYears`: from February 29 this
+gives `date (y + 1) 2 29` (March 1), where `plusYears` gives February 28. -/
+def addYear (d : Day) : Day := anniversary d 1
 
 /-! ## 1. Article II, Division 1: fire alarm process -/
 
@@ -194,15 +194,15 @@ def firePermitSurvives (siteTransferred revoked : Bool) : Bool := !siteTransferr
 /-- § 11-19(a), (b): the fee, in cents, for the `n`th counted false fire alarm
 of a permit period, at $360 each beyond the allowance. Alarms in the first
 three months after a new system is first operated are not counted. -/
-def firePermittedFee (g : Group) (n : Nat) : Nat :=
+def firePermittedFee (g : Group) (n : Nat) : Cents :=
   if allowance g < n then 360_00 else 0
 
 /-- Total § 11-19(a) fees for `n` counted false fire alarms in a period. -/
-def firePermittedTotal (g : Group) (n : Nat) : Nat := 360_00 * (n - allowance g)
+def firePermittedTotal (g : Group) (n : Nat) : Cents := 360_00 * (n - allowance g)
 
 /-- § 11-19(c): without a valid permit, "a fee of $300.00 for each false fire
 alarm response". -/
-def fireUnpermittedFee : Nat := 300_00
+def fireUnpermittedFee : Cents := dollars 300
 
 /-- § 11-19(d): the false alarm notice is mailed "within 30 days from the date
 of the false fire alarm response"; fees are paid "within 30 days following the
@@ -224,12 +224,12 @@ def clockNotice11_19 : String := "false alarm confirmation notice"
 /-- § 11-19(f): "A collection fee shall be added ... if the false fire alarm
 response fee remains unpaid on the 61st day after it is due"; it is "30 percent
 of the false fire alarm response fee". -/
-def fireCollectionFee (fee daysPastDue : Nat) : Nat :=
+def fireCollectionFee (fee : Cents) (daysPastDue : Nat) : Cents :=
   if 61 ≤ daysPastDue then fee * 30 / 100 else 0
 
 /-- § 11-21(a): "a fine of not less than $250.00 nor more than $2,000.00" for
 each violation, in cents. -/
-def fireFineRange : Nat × Nat := (250_00, 2_000_00)
+def fireFineRange : Cents × Cents := (dollars 250, dollars 2_000)
 
 /-- § 11-22: revoked or refused renewal if fees are unpaid "within 30 days" of
 the notice (or "within 15 days" of a decision after appeal), or the holder
@@ -333,24 +333,24 @@ def falseTriggerOffense (intentional emergency testing authorizedTester precauti
 /-- § 11-68(a): for a burglar alarm, the penalty for the `n`th false alarm in the
 preceding 12 months: none for the first three, then "$50.00", "$50.00",
 "$75.00", "$75.00", "$100.00" and "Each additional ... $100.00". -/
-def burglarPenalty (n : Nat) : Nat :=
+def burglarPenalty (n : Nat) : Cents :=
   if n ≤ 3 then 0 else if n ≤ 5 then 50_00 else if n ≤ 7 then 75_00 else 100_00
 
 /-- § 11-68(b): residential panic or holdup alarm: none for the first, then
 "$140.09", "$280.20", "$420.29", "$560.39", and each additional $560.39. -/
-def residentialPanicPenalty (n : Nat) : Nat :=
+def residentialPanicPenalty (n : Nat) : Cents :=
   if n ≤ 1 then 0 else if n = 2 then 140_09 else if n = 3 then 280_20
   else if n = 4 then 420_29 else 560_39
 
 /-- § 11-68(c): non-residential panic or holdup alarm: none for the first, then
 "$280.20", "$560.39", "$700.50", and each additional $700.50. -/
-def businessPanicPenalty (n : Nat) : Nat :=
+def businessPanicPenalty (n : Nat) : Cents :=
   if n ≤ 1 then 0 else if n = 2 then 280_20 else if n = 3 then 560_39 else 700_50
 
 /-- § 11-68(d): for an alarm notification from a system without a valid permit,
 "regardless of whether the alarm is false": (1) $116.75, (2) $233.50, (3)
 $308.21, (4) $490.34. -/
-def unpermittedPenalty (k : Kind) (residential : Bool) : Nat :=
+def unpermittedPenalty (k : Kind) (residential : Bool) : Cents :=
   match k, residential with
   | .burglar, true => 116_75 | .burglar, false => 233_50
   | .panic, true => 308_21 | .panic, false => 490_34
@@ -366,7 +366,7 @@ inductive PenaltyKind where
 /-- § 11-68(l): "A collection fee of 30 percent of the false alarm penalty
 amount shall be added to each false alarm penalty ... if the false alarm
 penalty remains unpaid on the 61st day after it is due." -/
-def collectionFee (k : PenaltyKind) (amount daysPastDue : Nat) : Nat :=
+def collectionFee (k : PenaltyKind) (amount : Cents) (daysPastDue : Nat) : Cents :=
   if k = .falseAlarm ∧ 61 ≤ daysPastDue then amount * 30 / 100 else 0
 
 /-- § 11-68(e), (f), (k): notice mailed "within 30 days from the date of the
@@ -426,7 +426,7 @@ def burglarUnpaidRevoke (daysUnpaid : Nat) (appealed : Bool) : Bool :=
 
 /-- § 11-70.1(b): an owner who excludes the city "shall pay ... a penalty of
 $250.00 for each Houston police department response". -/
-def exclusionPenalty (responses : Nat) : Nat := 250_00 * responses
+def exclusionPenalty (responses : Nat) : Cents := dollars 250 * responses
 
 /-- § 11-71(a): appeal "not later than 30 days after the first date of mailing
 written notice of denial or revocation". -/
@@ -435,11 +435,7 @@ def burglarAppealTimely (days : Nat) : Bool := days ≤ 30
 /-- § 11-74(a): "Except where a fine is specifically stated", each violation is
 "a misdemeanor punishable ... by a fine of not less than $250.00 nor more than
 $500.00". -/
-def burglarFineRange : Nat × Nat := (250_00, 500_00)
-
-/-- § 1-6(b): a fine that can exceed $500 with no culpable mental state stated
-requires knowledge. -/
-def knowledgeRequired (maxFineCents : Nat) : Bool := 500_00 < maxFineCents
+def burglarFineRange : Cents × Cents := (dollars 250, dollars 500)
 
 /-! ## 4. Statements and proofs -/
 
@@ -470,6 +466,7 @@ theorem fire_total_is_sum (g : Group) (n : Nat) :
     rw [List.range_succ, List.map_append, List.sum_append, ← ih]
     simp only [firePermittedTotal, firePermittedFee, List.map_cons, List.map_nil, List.sum_cons,
       List.sum_nil]
+    unfold Cents at *
     split <;> omega
 
 /-- Without a permit a false fire alarm costs $300; with one, $360 past the
@@ -498,8 +495,10 @@ theorem fire_renewal_loses_overlap :
     (date 2026 3 1).n - (date 2026 2 14).n = 15 := by decide
 
 /-- The § 11-21 fines reach $2,000 with no mental state stated, so § 1-6(b)
-requires knowledge; the § 11-74 fines stop at $500 and do not. -/
-example : knowledgeRequired fireFineRange.2 = true ∧ knowledgeRequired burglarFineRange.2 = false := by
+requires knowledge (Common's `knowledgeRequired`, no mental state stated); the
+§ 11-74 fines stop at $500 and do not. -/
+example : knowledgeRequired fireFineRange.2 false = true ∧
+    knowledgeRequired burglarFineRange.2 false = false := by
   decide
 
 example : fireAppealTimely 15 = true ∧ fireAppealTimely 16 = false ∧
@@ -529,6 +528,7 @@ example : unpermittedPenalty .burglar true = 116_75 ∧ burglarPenalty 8 = 100_0
 /-- The burglar table never decreases. -/
 theorem burglar_penalty_monotone (m n : Nat) (h : m ≤ n) : burglarPenalty m ≤ burglarPenalty n := by
   unfold burglarPenalty
+  unfold Cents at *
   repeat' split
   all_goals omega
 
@@ -554,7 +554,7 @@ example : 2 * residentialPanicPenalty 2 = 280_18 ∧ residentialPanicPenalty 3 =
 /-- On the reading modelled, non-permitted penalties carry no collection fee;
 a false-alarm penalty of the same amount does. § 11-68(e) points the other way
 (`CaseLaw.unpermittedCollectionFee`). -/
-theorem no_collection_fee_on_unpermitted (amount d : Nat) :
+theorem no_collection_fee_on_unpermitted (amount : Cents) (d : Nat) :
     collectionFee .unpermitted amount d = 0 := by
   simp [collectionFee]
 

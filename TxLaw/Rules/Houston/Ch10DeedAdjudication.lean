@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 10, Articles XV–XX: deed restrictions, adopt-a-lot, off-premise signs, administrative adjudication, child-care homes, hoarding
@@ -68,7 +69,7 @@ services list (§ 10-602(d)) and contract (§ 10-605); the Sign Code's own tests
 
 namespace TxLaw.Rules.Houston.Ch10DeedAdjudication
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections: Local Government Code § 54.001 (fine caps), § 54.017 (the
 $1,000-a-day civil penalty), § 54.032 and § 214.001 (administrative adjudication),
@@ -144,11 +145,12 @@ theorem section_230_002_missing : lg230_002Exists = false ∧ cited10_556 = [(.L
 
 /-- § 10-552(a): after notice, an owner who "fails to comply with any recorded
 restriction" is liable to "civil penalties of not more than $1,000.00 per day";
-each day separate. Dollars for `days` days. Local Government Code § 54.017(b):
+each day separate. Cents for `days` days. Local Government Code § 54.017(b):
 "may not exceed $1,000 a day". -/
-def civilPenaltyMax (noticed : Bool) (days : Nat) : Nat := if noticed then 1_000 * days else 0
+def civilPenaltyMax (noticed : Bool) (days : Nat) : Cents :=
+  if noticed then perDay (dollars 1_000) days else 0
 
-theorem civil_penalty_within_state (d : Nat) : civilPenaltyMax true d ≤ 1_000 * d := by
+theorem civil_penalty_within_state (d : Nat) : civilPenaltyMax true d ≤ perDay (dollars 1_000) d := by
   simp [civilPenaltyMax]
 
 /-- § 10-552(b): unlawful to build or use property under a permit affidavit when the
@@ -196,12 +198,12 @@ def isSaleOrConveyance : Transfer → Bool
 
 /-- § 10-556(b), (c): each seller must give the notice, signed by all and recorded;
 failing that, "a fine of not more than $500.00", each seller and each sale
-separately. Dollars, maximum. -/
-def noticeFineMax (t : Transfer) (sellers : Nat) (noticeGivenSignedRecorded : Bool) : Nat :=
-  if isSaleOrConveyance t && !noticeGivenSignedRecorded then 500 * sellers else 0
+separately. Cents, maximum. -/
+def noticeFineMax (t : Transfer) (sellers : Nat) (noticeGivenSignedRecorded : Bool) : Cents :=
+  if isSaleOrConveyance t && !noticeGivenSignedRecorded then dollars 500 * sellers else 0
 
-example : noticeFineMax .ordinarySale 2 false = 1_000 := by decide
-example : noticeFineMax (.executory 6) 1 false = 0 ∧ noticeFineMax (.executory 7) 1 false = 500 := by
+example : noticeFineMax .ordinarySale 2 false = dollars 1_000 := by decide
+example : noticeFineMax (.executory 6) 1 false = 0 ∧ noticeFineMax (.executory 7) 1 false = dollars 500 := by
   decide
 
 /-! ## Article XVI: adopt-a-lot -/
@@ -378,20 +380,23 @@ inductive Subject where
   deriving DecidableEq, Repr
 
 /-- § 1-6(a): the criminal ceiling where no specific penalty is provided. -/
-def criminalDefaultMax (_s : Subject) : Nat := 500
+def criminalDefaultMax (_s : Subject) : Cents := generalFineCap
 
 /-- § 10-713(b): the administrative ceiling where no specific penalty is provided:
 $2,000 for "fire, safety, or public health and sanitation". **A choice:** other
 subjects take § 10-713(a)'s criminal figure. -/
-def adminDefaultMax : Subject → Nat
-  | .fireSafety | .publicHealth | .otherSafety => 2_000
+def adminDefaultMax : Subject → Cents
+  | .fireSafety | .publicHealth | .otherSafety => dollars 2_000
   | s => criminalDefaultMax s
 
-/-- Local Government Code § 54.001(b): $2,000 for "fire safety, zoning, or public
-health and sanitation"; $500 otherwise. -/
-def stateCap : Subject → Nat
-  | .fireSafety | .publicHealth | .zoning => 2_000
-  | _ => 500
+/-- The Local Government Code § 54.001(b) class of each subject, for Common's
+`stateCap` ($2,000 for "fire safety, zoning, or public health and sanitation";
+$500 otherwise). Safety other than fire safety is ordinary. -/
+def Subject.penaltySubject : Subject → PenaltySubject
+  | .fireSafety => .fireSafety
+  | .publicHealth => .publicHealthSanitation
+  | .zoning => .zoning
+  | .otherSafety | .other => .ordinary
 
 /-- For a fire-safety violation with no specific penalty, the administrative
 ceiling is four times the criminal one, though § 10-713(a) says they are the same. -/
@@ -399,12 +404,13 @@ theorem admin_exceeds_criminal :
     adminDefaultMax .fireSafety = 4 * criminalDefaultMax .fireSafety := by decide
 
 /-- For a general safety violation, § 10-713(b)'s $2,000 is over the state cap. -/
-theorem general_safety_over_state_cap : stateCap .otherSafety < adminDefaultMax .otherSafety := by decide
+theorem general_safety_over_state_cap :
+    stateCap Subject.otherSafety.penaltySubject < adminDefaultMax .otherSafety := by decide
 
 /-- Elsewhere the administrative ceiling is within the state cap. -/
 theorem admin_within_cap_elsewhere (s : Subject) (h : s ≠ .otherSafety) :
-    adminDefaultMax s ≤ stateCap s := by
-  cases s <;> simp_all [adminDefaultMax, stateCap, criminalDefaultMax]
+    adminDefaultMax s ≤ stateCap s.penaltySubject := by
+  cases s <;> first | (exact absurd rfl h) | decide
 
 /-! ## Article XIX: child-care homes -/
 
@@ -435,8 +441,8 @@ example : followUpDay none = 30 ∧ followUpDay (some 12) = 12 := by decide
 30-day remedy. -/
 def thirtyDayRemedyApplies (fireHazard : Bool) : Bool := !fireHazard
 
-/-- § 10-737: "not more than $2,000.00 for each day". Dollars. -/
-def childCareMax (days : Nat) : Nat := 2_000 * days
+/-- § 10-737: "not more than $2,000.00 for each day". Cents. -/
+def childCareMax (days : Nat) : Cents := perDay (dollars 2_000) days
 
 /-! ## Article XX: hoarding -/
 
@@ -465,7 +471,7 @@ example : hoardingOffense 17 true 4 false false true = false := by decide
 
 /-- § 10-754(a): "not less than $200.00 nor more than $500.00", each day separate;
 (b) a citation only after a written warning and a reasonable chance to cure. -/
-def hoardingFine (days : Nat) : Nat × Nat := (200 * days, 500 * days)
+def hoardingFine (days : Nat) : Cents × Cents := (perDay (dollars 200) days, perDay (dollars 500) days)
 
 def mayCiteHoarding (warned cureTimePassed stillViolating : Bool) : Bool :=
   warned && cureTimePassed && stillViolating
@@ -476,7 +482,7 @@ def hoardingEntryLawful (permission warrant hazardBelief : Bool) : Bool :=
   permission || warrant || hazardBelief
 
 /-- The hoarding fine stays within the $500 general cap of § 54.001(b). -/
-theorem hoarding_within_general_cap : (hoardingFine 1).2 ≤ 500 := by decide
+theorem hoarding_within_general_cap : withinStateCap .ordinary (hoardingFine 1).2 = true := by decide
 
 /-! ### Questions for case law -/
 

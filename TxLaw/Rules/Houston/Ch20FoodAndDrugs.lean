@@ -1,4 +1,5 @@
 import TxLaw.Rules.Core
+import TxLaw.Rules.Houston.Common
 import TxLaw.Houston.Gen
 
 /-!
@@ -8,7 +9,7 @@ Written from the printed code (Supplement No. 92; Chapter 20 as amended through
 Ord. No. 2025-743), in three passes:
 
 1. **Types** – temperatures in whole degrees Fahrenheit, times in minutes,
-   hours or days, money in whole dollars, a few records of facts.
+   hours or days, money in cents, a few records of facts.
 2. **The text, clause by clause** – Article I: the hold-and-hearing on
    condemned food (§ 20-2(5)) and the home-kitchen sale without a permit
    (§ 20-4); Article II: the penalty (§ 20-19), inspection frequency and
@@ -81,7 +82,7 @@ protection), which are inputs; inspection reports and service of notices
 
 namespace TxLaw.Rules.Houston.Ch20FoodAndDrugs
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 20-58 accepts food handler training "accredited by the State of Texas
 pursuant to subchapter D of chapter 438 of the Health and Safety Code" (§ 438.046
@@ -118,9 +119,9 @@ def homeSaleOk (tcs inFoodEstablishment labelComplete : Bool) : Bool :=
 /-! ## 2. Article II: food establishments -/
 
 /-- § 20-19(c): "a fine of not less than $50.00 nor more than $2,000.00. Each day
-a violation ... continues shall constitute a separate offense." Dollars over
+a violation ... continues shall constitute a separate offense." Lowest and highest over
 `days`. -/
-def fineRange20_19 (days : Nat) : Nat × Nat := (50 * days, 2_000 * days)
+def fineRange20_19 (days : Nat) : Cents × Cents := (perDay (dollars 50) days, perDay (dollars 2_000) days)
 
 /-- § 20-20(a): inspection "at least once every 12 months", "except that risk
 category 1 food establishments shall be inspected at least once every 24
@@ -132,12 +133,12 @@ def inspectionOverdue (riskCategory1 : Bool) (monthsSince : Nat) : Bool :=
 clears it; permits are not renewed while reinspection fees are owed. -/
 def mayResume (reinspectionCleared : Bool) : Bool := reinspectionCleared
 
-def mayRenewAfterReinspection (reinspectionFeesOwed : Nat) : Bool := reinspectionFeesOwed == 0
+def mayRenewAfterReinspection (reinspectionFeesOwed : Cents) : Bool := reinspectionFeesOwed == 0
 
 /-- § 20-25(e): "In the event that construction, remodeling, or alteration began
 prior to approval of plans and specifications, the fees ... shall be doubled";
-the technology fee is added either way. Dollars. -/
-def planReviewFee (scheduleFee techFee : Nat) (startedEarly : Bool) : Nat :=
+the technology fee is added either way. -/
+def planReviewFee (scheduleFee techFee : Cents) (startedEarly : Bool) : Cents :=
   (if startedEarly then 2 * scheduleFee else scheduleFee) + techFee
 
 /-- § 20-26: an establishment "registered under section 20-38(d)" must post the
@@ -383,7 +384,7 @@ def mayWork (disease boilOrWound respiratory : Bool) : Bool := !disease && !boil
 
 /-- § 20-219(d): "a fine of not less than $50.00 nor more than $2,000.00", with
 § 1-6(a)'s daily count. -/
-def fineRange20_219 (days : Nat) : Nat × Nat := (50 * days, 2_000 * days)
+def fineRange20_219 (days : Nat) : Cents × Cents := (perDay (dollars 50) days, perDay (dollars 2_000) days)
 
 /-! ## 5. Article V: charitable food services -/
 
@@ -397,8 +398,8 @@ control; § 20-254: not participating in the program is no violation. -/
 def charitableUnlawful (charitable : Bool) (served : Nat) (writtenConsent : Bool) : Bool :=
   foodServiceEvent charitable served && !writtenConsent
 
-/-- Article V states no penalty: § 1-6(a), up to $500 a day. -/
-def charitableMaxFinePerDay : Nat := 500
+/-! Article V states no penalty: § 1-6(a), up to $500 a day (`Common.generalFineCap`,
+`Common.generalMaxFine`). -/
 
 /-- § 20-254(2)b.: the charitable food service certification "shall be valid for a
 period of five years"; recognition is renewable annually. Years. -/
@@ -447,7 +448,7 @@ theorem section_20_216_machines_all_non_tcs (v : Vending) (hw : wellFormed v = t
 § 1-6; serving five is not a food service event. -/
 theorem charitable_penalty_general :
     charitableUnlawful true 6 false = true ∧ charitableUnlawful true 5 false = false ∧
-    charitableMaxFinePerDay = 500 := by decide
+    generalFineCap = dollars 500 := by decide
 
 /-- After the loading window (ten minutes and thirty of recovery), an out-of-range
 temperature is unlawful. -/
@@ -471,10 +472,11 @@ example : samplingTempOk true 44 = true ∧ safeTemp 44 = false := by decide
 example : suspensionHearingTimely 10 = true ∧ suspensionHearingTimely 11 = false := by decide
 
 /-- Three days of violations: a fine of $150 to $6,000. -/
-example : fineRange20_19 3 = (150, 6_000) := by decide
+example : fineRange20_19 3 = (dollars 150, dollars 6_000) := by decide
 
 /-- Beginning construction before plan approval doubles the plan review fee. -/
-example : planReviewFee 400 25 true = 825 ∧ planReviewFee 400 25 false = 425 := by decide
+example : planReviewFee (dollars 400) (dollars 25) true = dollars 825 ∧
+    planReviewFee (dollars 400) (dollars 25) false = dollars 425 := by decide
 
 /-- A risk category 1 establishment 18 months after inspection is not overdue;
 another is. -/

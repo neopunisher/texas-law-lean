@@ -531,6 +531,34 @@ def f2OnlyIfIsIff : OpenQuestion where
   assumed := "If and only if (`f2`), since the opening words of (f), 'except as provided by \
     Subdivision (2)', make (f)(2) the way back into 'new improvement'."
 
+def f2OnlyIfIsIff_ag : AgOpinion f2OnlyIfIsIff where
+  citation := "Tex. Att'y Gen. Op. No. GA-0805 (2010)"
+  opinion := 4128136
+  words := "When the structure is replaced, either the square footage is increased or the \
+    exterior of the replacement structure is of higher quality construction and composition \
+    than was the previous structure ... and then by the application of subdivision (f)(2), \
+    which requires that the replacement structure be treated as a \"new improvement.\""
+  holding := "Yes, 'only if' works as 'if' too: in the Attorney General's third Hurricane Ike \
+    scenario (a homestead rendered uninhabitable and rebuilt with more square footage or a \
+    better exterior), (f)(2) 'requires that the replacement structure be treated as a new \
+    improvement', so its market value is added under (a)(2)(C) on top of the (f)(1) value \
+    plus 10 percent. Meeting (f)(2)(A) or (B) is treated as enough, not merely necessary; \
+    without either (scenario 2) the replacement is not a new improvement. This is the \
+    reading assumed."
+  agrees := true
+  currency := "The opinion is also in the collection as opinion 3899019. It quotes § 23.23(f) \
+    as amended in 2009 (H.B. 1257, eff. June 19, 2009), and that text, including (f)(2)(A) \
+    and (B) and the opening 'except as provided by Subdivision (2)', is word for word the \
+    current text. H.B. 770 (eff. January 1, 2010) took effect before the opinion (September \
+    30, 2010). The amendments since (H.B. 585, eff. 2014; S.B. 812, eff. 2019; S.B. 8, eff. \
+    2022) did not change (f); the one that touches it is the addition of \
+    (g), which 'notwithstanding Subsection (f)(2)' takes a replacement structure out of \
+    'new improvement' to the extent a disaster recovery program made the larger footage or \
+    better exterior necessary. (g) is an exception layered on (f)(2) and presupposes that \
+    (f)(2) otherwise makes the structure a new improvement, so the opinion's reading still \
+    applies outside (g). No Texas court decision in the project's case collection construes \
+    § 23.23(f)."
+
 /-- `f2` and `program_required_footage_is_not_new`. -/
 def gExcusesOwnFeature : OpenQuestion where
   sections := [(.TX, "23.23")]

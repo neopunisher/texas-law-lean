@@ -1,4 +1,5 @@
 import TxLaw.Rules.Core
+import TxLaw.Rules.Houston.Common
 import TxLaw.Houston.Gen
 
 /-!
@@ -86,7 +87,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch19Floodplain
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state authority for municipal floodplain rules (Water Code § 16.315),
 for enforcing ordinances and their fine ceiling (Local Government Code
@@ -147,7 +148,7 @@ def mfpe (elev02 : Nat) : Nat := elev02 + 24
 
 /-- § 19-2 "Substantial damage means the damage ... for which the cost of repair
 ... would equal or exceed 50 percent of the market value of the structure." -/
-def substantialDamage (repairCost marketValue : Nat) : Bool := marketValue ≤ 2 * repairCost
+def substantialDamage (repairCost marketValue : Cents) : Bool := marketValue ≤ 2 * repairCost
 
 /-- § 19-2 "Substantial improvement means any repair, ... the cost of which
 equals or exceeds 50 percent of the market value ... This term shall include a
@@ -155,7 +156,7 @@ structure that has incurred substantial damage ... The term shall not include
 ... (1) [work] to correct existing violations ... the minimum necessary ...; or
 (2) Any alteration of a historic structure [that] will not preclude [its]
 continued designation". -/
-def substantialImprovement (cost marketValue : Nat) (alreadySubstDamaged codeCorrection
+def substantialImprovement (cost marketValue : Cents) (alreadySubstDamaged codeCorrection
     historicKept : Bool) : Bool :=
   (marketValue ≤ 2 * cost || alreadySubstDamaged) && !codeCorrection && !historicKept
 
@@ -211,17 +212,17 @@ def permitDefCoversRV (days : Nat) : Bool := decide (180 < days)
 
 /-! ### §§ 19-1(d), 19-4: the more restrictive elevation controls -/
 
-/-- § 19-4(b)(1) "the more restrictive base flood or 0.2 percent chance flood
+/-! § 19-4(b)(1) "the more restrictive base flood or 0.2 percent chance flood
 elevations ... shall be controlling, and in no instance may any determination
 ... based on the effective FIRM be reduced by study data"; § 19-1(d) "The
 provisions of this chapter shall take precedence over any less restrictive
-conflicting laws". -/
-def controlling (firm study : Nat) : Nat := max firm study
+conflicting laws". Elevations are floors, so the higher controls:
+`Common.controllingFloor`. -/
 
 /-- § 19-12(4): where a mapped boundary is in doubt, the maps "shall be liberally
 construed by the city engineer in favor of inclusion of the site in a Houston
 special flood hazard area". § 19-12(8): conflicting data are reconciled "to
-determine the more restrictive" elevation, as `controlling` does. -/
+determine the more restrictive" elevation, as `controllingFloor` does. -/
 def siteIncluded (mappedIn boundaryInDoubt : Bool) : Bool := mappedIn || boundaryInDoubt
 
 /-- § 19-4(b)(2): "the applicant shall provide two surveys" when alternative
@@ -578,13 +579,9 @@ def stopWorkHearingTimely (businessDaysAfterRequest : Nat) (extensionRequested :
 
 /-- § 19-92: "a fine of not less than $250.00 nor more than $2,000.00. Each day
 that any violation continues shall constitute a separate offense." Dollars,
-lowest and highest, over `days` days. -/
-def fineRange (days : Nat) : Nat × Nat := (250 * days, 2_000 * days)
-
-/-- § 1-6(b): a fine "exceeding $500.00" with no culpable mental state
-prescribed needs a showing that the person "acted with knowledge". -/
-def knowledgeRequired (maxFine : Nat) (mentalStateStated : Bool) : Bool :=
-  500 < maxFine && !mentalStateStated
+lowest and highest, over `days` days. § 1-6(b) (a fine "exceeding $500.00"
+with no culpable mental state needs knowledge) is `Common.knowledgeRequired`. -/
+def fineRange (days : Nat) : Cents × Cents := (perDay (dollars 250) days, perDay (dollars 2_000) days)
 
 /-! ## 3. Statements and proofs -/
 
@@ -724,7 +721,7 @@ theorem vent_A_le_B (g b : Nat) : ventTopLimitA g b ≤ ventTopLimitB g b := by
 example : siteIncluded false true = true := by decide
 
 /-- § 19-4(b)(1): the controlling elevation never falls below the FIRM's. -/
-theorem study_never_lowers (firm study : Nat) : firm ≤ controlling firm study :=
+theorem study_never_lowers (firm study : Nat) : firm ≤ controllingFloor firm study :=
   Nat.le_max_left _ _
 
 /-- § 19-16(b): every permit expires within five years, and within 18 months if
@@ -735,13 +732,13 @@ theorem expiry_bounds (c : Bool) (comp : Option Nat) :
 
 /-- Substantial damage at exactly half the market value counts ("equal or
 exceed"); one dollar less does not. -/
-example : substantialDamage 50_000 100_000 = true := by decide
-example : substantialDamage 49_999 100_000 = false := by decide
+example : substantialDamage (dollars 50_000) (dollars 100_000) = true := by decide
+example : substantialDamage (dollars 49_999) (dollars 100_000) = false := by decide
 
 /-- A structure already substantially damaged is a substantial improvement
 whatever the repair costs, unless an exclusion applies. -/
-example : substantialImprovement 1 100_000 true false false = true := by decide
-example : substantialImprovement 60_000 100_000 false false true = false := by decide
+example : substantialImprovement (dollars 1) (dollars 100_000) true false false = true := by decide
+example : substantialImprovement (dollars 60_000) (dollars 100_000) false false true = false := by decide
 
 /-- Breakaway walls: 10–20 psf by right; above 20 only with a P.E.'s
 certificate; below 10 never. -/
@@ -765,7 +762,8 @@ example : divisions .XUnshaded false = [] := by decide
 /-- § 19-92: thirty days of a continuing violation run from $7,500 to $60,000,
 and because the top fine is over $500 with no mental state named, § 1-6(b)
 asks for knowledge. -/
-theorem thirty_days_fine : fineRange 30 = (7_500, 60_000) ∧ knowledgeRequired 2_000 false = true := by
+theorem thirty_days_fine :
+    fineRange 30 = (dollars 7_500, dollars 60_000) ∧ knowledgeRequired (dollars 2_000) false = true := by
   decide
 
 /-- § 19-23(g): an appeal on day 10 after the order is timely; on day 11 it is not. -/

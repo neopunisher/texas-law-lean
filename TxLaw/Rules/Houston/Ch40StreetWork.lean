@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 40, Articles II–IV: private street work,
@@ -61,7 +62,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch40StreetWork
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The articles cite no state section; the city enforces them under Local
 Government Code § 54.001, and § 40-59(f)'s surety is licensed by the state's
@@ -81,8 +82,9 @@ def houstonCites : List String :=
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
 
-/-- § 1-6(a): at most $500 an offense where no other penalty is provided. -/
-def generalMaxFine (offenses : Nat) : Nat := 500 * offenses
+/-- § 1-6(a): at most $500 an offense where no other penalty is provided, each
+day a separate offense: `Common.generalMaxFine`, in cents. -/
+example : generalMaxFine 1 = dollars 500 := rfl
 
 /-! ## 1. Article II, Division 1: scope, exemptions, offenses -/
 
@@ -154,8 +156,8 @@ def bondRequired (inUsedStreet privateAlley : Bool) : Bool := inUsedStreet && !p
 def bondPenalSum (estimatedCost : Cents) : Cents := estimatedCost + estimatedCost / 10
 
 /-- § 40-59(e): the principal, "but not the surety", owes $150 a day of delay
-beyond the time allowed. Dollars. -/
-def delayCharge (daysLate : Nat) : Nat := 150 * daysLate
+beyond the time allowed. Cents. -/
+def delayCharge (daysLate : Nat) : Cents := perDay (dollars 150) daysLate
 
 /-- § 40-59(g): a surety not on the Treasury list files a state certificate
 "bearing date no more than ten days prior to the date of the bond". -/
@@ -298,9 +300,10 @@ the time fixed by the city council". -/
 def contractTimeOk (contractDays councilDays : Nat) : Bool := contractDays ≤ councilDays
 
 /-- § 40-95(a): a contractor's "yearly bond in the sum of $2,000.00", with "two or
-more sureties, or with a corporate surety"; (c): not for those exempt under § 40-88(e). -/
-def contractorBondOk (exempt : Bool) (amount individualSureties : Nat) (corporate : Bool) : Bool :=
-  exempt || (2_000 ≤ amount && (2 ≤ individualSureties || corporate))
+more sureties, or with a corporate surety"; (c): not for those exempt under § 40-88(e).
+`amount` in cents. -/
+def contractorBondOk (exempt : Bool) (amount : Cents) (individualSureties : Nat) (corporate : Bool) : Bool :=
+  exempt || (dollars 2_000 ≤ amount && (2 ≤ individualSureties || corporate))
 
 /-- § 40-97: the city may refuse to pave until the abutting owners lay curbs and sidewalks. -/
 def cityMayRefusePaving (curbsAndSidewalksLaid : Bool) : Bool := !curbsAndSidewalksLaid
@@ -390,7 +393,8 @@ def oilingPermitIssuable (usedLubeOil : Bool) (applications rate : Nat)
   oilingMethodOk usedLubeOil applications rate && !interferesWithCity && infoTruthful && bondOk
 
 /-- § 40-112: a $10,000 bond with one corporate surety. -/
-def oilingBondOk (amount : Nat) (corporateSurety : Bool) : Bool := 10_000 ≤ amount && corporateSurety
+def oilingBondOk (amount : Cents) (corporateSurety : Bool) : Bool :=
+  dollars 10_000 ≤ amount && corporateSurety
 
 /-- § 40-114: a permit expires "at the end of 90 days after the date of issuance".
 Day of the year the permit is in force, given the issue day. -/
@@ -403,7 +407,7 @@ def bondInForce (execDay day : Nat) : Bool := execDay ≤ day && day ≤ 365
 
 /-- § 40-115: "Each day in which this article is violated shall be considered a
 separate offense", punished under § 1-6. -/
-def oilingMaxFine (days : Nat) : Nat := generalMaxFine days
+def oilingMaxFine (days : Nat) : Cents := generalMaxFine days
 
 /-! ## 5. Statements and proofs -/
 
@@ -419,7 +423,7 @@ theorem only_wage_worker_escapes (r : Role) : roleGuilty r = false ↔ r = .wage
 
 /-- § 40-46(b): an order due day 10, work still undone on day 17: seven offenses,
 up to $3,500. -/
-example : offensesAfterDeadline 10 17 = 7 ∧ generalMaxFine 7 = 3_500 := by decide
+example : offensesAfterDeadline 10 17 = 7 ∧ generalMaxFine 7 = dollars 3_500 := by decide
 
 /-- § 40-44: remedial work after a stop order is no offense; other work is. -/
 example : stopOrderOffense true true false = false ∧ stopOrderOffense true false false = true := by decide
@@ -436,7 +440,7 @@ theorem bond_covers_cost (c : Nat) : c ≤ bondPenalSum c := by
   omega
 
 /-- § 40-59(e): 12 days late costs the principal $1,800. -/
-example : delayCharge 12 = 1_800 := by decide
+example : delayCharge 12 = dollars 1_800 := by decide
 
 /-- § 40-59(g): a certificate dated 10 days before the bond is good; 11 is stale. -/
 example : suretyCertificateOk false 100 110 = true ∧ suretyCertificateOk false 100 111 = false := by
@@ -484,7 +488,8 @@ example : permitDisplayOk 20 = true ∧ permitDisplayOk 21 = false := by decide
 example : materialOk false true .asphalt = false ∧ materialOk true false .asphalt = true := by decide
 
 /-- § 40-95: $2,000 with one personal surety is not enough; with a corporate one it is. -/
-example : contractorBondOk false 2_000 1 false = false ∧ contractorBondOk false 2_000 0 true = true := by
+example : contractorBondOk false (dollars 2_000) 1 false = false ∧
+    contractorBondOk false (dollars 2_000) 0 true = true := by
   decide
 
 /-- § 40-99(2): a homeowner exempt from the fee under § 40-88(e) needs no
@@ -535,7 +540,7 @@ theorem oiling_bond_covers_iff (d : Nat) (h : 1 ≤ d) :
     omega
 
 /-- § 40-115: five days of unpermitted oiling, up to $2,500. -/
-example : oilingMaxFine 5 = 2_500 := by decide
+example : oilingMaxFine 5 = dollars 2_500 := by decide
 
 set_option maxRecDepth 100000 in
 /-- § 40-55 is not in the parsed Code: the private street work permit offense is

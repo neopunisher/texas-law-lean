@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 12: convention and entertainment facilities
@@ -48,7 +49,7 @@ director's judgment, a Bool input. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch12ConventionFacilities
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Local Government Code § 54.001 (enforcement of municipal ordinances) and
 Government Code § 791.011 (interlocal contracts, the § 12-1 "interlocal
@@ -151,11 +152,11 @@ def increaseBp (cpiBp : Int) : Nat := (max 100 (min 300 cpiBp)).toNat
 theorem increase_between_one_and_three (c : Int) : 100 ≤ increaseBp c ∧ increaseBp c ≤ 300 := by
   simp only [increaseBp]; omega
 
-/-- The new fee, cents rounded down. **A choice:** rounding. -/
-def raise (fee : Nat) (cpiBp : Int) : Nat := fee + fee * increaseBp cpiBp / 10000
+/-- The new fee in `Cents`, rounded down. **A choice:** rounding. -/
+def raise (fee : Cents) (cpiBp : Int) : Cents := fee + fee * increaseBp cpiBp / 10000
 
 /-- § 1-13(a) for comparison: unchanged unless the CPI rose. -/
-def generalRaise (fee : Nat) (cpiBp : Int) : Nat :=
+def generalRaise (fee : Cents) (cpiBp : Int) : Cents :=
   if 0 < cpiBp then fee + fee * cpiBp.toNat / 10000 else fee
 
 theorem fees_rise_in_deflation :
@@ -165,31 +166,33 @@ theorem fees_rise_in_deflation :
 example : raise 1000000 700 = 1030000 := by decide
 
 /-- Fees after a run of years. -/
-def raiseYears (fee : Nat) : List Int → Nat
+def raiseYears (fee : Cents) : List Int → Cents
   | [] => fee
   | c :: cs => raiseYears (raise fee c) cs
 
 /-- The lowest and highest fee after `n` August increases. -/
-def lowest (fee n : Nat) : Nat := raiseYears fee (List.replicate n 0)
-def highest (fee n : Nat) : Nat := raiseYears fee (List.replicate n 1000)
+def lowest (fee : Cents) (n : Nat) : Cents := raiseYears fee (List.replicate n 0)
+def highest (fee : Cents) (n : Nat) : Cents := raiseYears fee (List.replicate n 1000)
 
-theorem raise_monotone (a b : Nat) (c : Int) (h : a ≤ b) : raise a c ≤ raise b c := by
+theorem raise_monotone (a b : Cents) (c : Int) (h : a ≤ b) : raise a c ≤ raise b c := by
   unfold raise
   have : a * increaseBp c / 10000 ≤ b * increaseBp c / 10000 :=
     Nat.div_le_div_right (Nat.mul_le_mul_right _ h)
+  unfold Cents at *
   omega
 
-theorem raise_ge_one_percent (fee : Nat) (c : Int) : fee + fee * 100 / 10000 ≤ raise fee c := by
+theorem raise_ge_one_percent (fee : Cents) (c : Int) : fee + fee * 100 / 10000 ≤ raise fee c := by
   unfold raise
   have h := (increase_between_one_and_three c).1
   have : fee * 100 / 10000 ≤ fee * increaseBp c / 10000 :=
     Nat.div_le_div_right (Nat.mul_le_mul_left _ h)
+  unfold Cents at *
   omega
 
 /-- Each license is "subject to the license fees that are in effect at the time
 of the execution". `cpis`: the CPI-U changes for the August 1 increases between
 the schedule's base and execution. -/
-def feeAtExecution (base : Nat) (cpis : List Int) : Nat := raiseYears base cpis
+def feeAtExecution (base : Cents) (cpis : List Int) : Cents := raiseYears base cpis
 
 /-- § 12-7(b): a $10,000.00 Cullen Theater fee as scheduled for agreements
 through July 31, 2009, after the seventeen August increases of 2009–2025: at

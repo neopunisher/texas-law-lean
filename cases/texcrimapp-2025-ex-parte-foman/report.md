@@ -10,14 +10,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, holds under today's text: CCA: there could be no punishment enhancement; state jail felony range (§ 12.35(a))  
-  `punishment foman = Punishment.forGrade Grade.stateJail`
-  — amended since 2022-01-01 and not accounted for: 2023-09-01 H.B. 4595: PE 12.35; 2025-09-01 H.B. 1422: PE 12.35, PE 12.42; 2025-09-01 S.B. 1610: PE 12.42
+- ✓ proved: CCA: there could be no punishment enhancement; state jail felony range (§ 12.35(a))  
+  `punishmentOn committed foman = some (Punishment.forGrade Grade.stateJail)`
+  — dated rule: checked against the text in force on 2022-01-01; the 29 later amendments to its sections are accounted for
   — other cited sections amended since: 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 3553: PE 20A.02; 2023-09-01 H.B. 3554: PE 20A.02; and 16 more
-- ◌ stale, fails under today's text: Sentence as imposed (set aside): two years in TDCJ, the third-degree punishment  
-  `punishment foman = Punishment.forGrade Grade.third`
-  — the rules give `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.stateJail)`, the claim says `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third)`
-  — amended since 2022-01-01 and not accounted for: 2023-09-01 H.B. 4595: PE 12.35; 2025-09-01 H.B. 1422: PE 12.35, PE 12.42; 2025-09-01 S.B. 1610: PE 12.42
+- ✓ rejected by the court; the rules agree: Sentence as imposed (set aside): two years in TDCJ, the third-degree punishment  
+  `punishmentOn committed foman = some (Punishment.forGrade Grade.third)`
+  — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.stateJail))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))`
+  — dated rule: checked against the text in force on 2022-01-01; the 29 later amendments to its sections are accounted for
+  — other cited sections amended since: 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 3553: PE 20A.02; 2023-09-01 H.B. 3554: PE 20A.02; and 16 more
+- ✓ proved: Governed by §§ 12.35, 12.42, 12.425 as in force from 1 December 2013 (version v2013b)  
+  `versionOn committed = some Version.v2013b`
+  — dated rule: checked against the text in force on 2022-01-01; the 29 later amendments to its sections are accounted for
   — other cited sections amended since: 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 3553: PE 20A.02; 2023-09-01 H.B. 3554: PE 20A.02; and 16 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
@@ -43,7 +47,8 @@ Facts as formalized:
   civillyCommitted := false,
   ownFloorYears := 0,
   c2AListedSince := date 0 3 1,
-  c2BListedSince := date 0 3 1 }
+  c2BListedSince := date 0 3 1,
+  c4ListedSince := date 0 3 1 }
 ```
 
 | rule | result | what it is |
@@ -86,6 +91,12 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: (c)(2), as the special provision, is followed over § 12.35(a) (`punishment`).
 - § 12.42(d) and (e) reach "a felony offense other than a state jail felony punishable under Section 12.35(a)", which in words includes a capital felony. Do they displace § 12.31 for a capital felony on trial?  
   *Assumed:* No: a capital felony on trial is punished under § 12.31 (`punishment`).
+- Before S.B. 15 (1 January 1996), § 12.42(d) applied on "the trial of a felony offense". Did it reach a state jail felony punishable under § 12.35(a)?  
+  *Assumed:* No (`Dated.reachIn`): the same reach as the 1996 text, which says so.
+- In former § 12.42(a) (1996–2011), does "felony" in (a)(2) and (a)(3) include a state jail felony, which § 12.04 classifies as a felony and former (e) did not bar from (a)?  
+  *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
+- Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
+  *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 

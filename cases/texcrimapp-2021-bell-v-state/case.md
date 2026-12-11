@@ -31,4 +31,4 @@ Claim: the priors support the § 12.42(d) range (life or 25–99).
 
 ## Analysis
 
-All claims are stale: the block has no dated rules and § 12.42 was amended after the governing date (in every case at least by Acts 2025, H.B. 1422 and S.B. 1610, eff. 1 September 2025). The claim holds under today's text; (d) is unchanged in substance since 2017 apart from the 2025 acts.
+The claims use the dated rules (`punishmentOn`), which read §§ 12.35, 12.42 and 12.425 as in force on the governing date (version `v2013b`), so none is stale. The claim holds; (d) is unchanged in substance from 2013 to 2025.

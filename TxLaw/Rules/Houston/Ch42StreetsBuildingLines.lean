@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 42, Article III, Divisions 1–3: streets, shared driveways and building lines
@@ -66,7 +67,7 @@ aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch42StreetsBuildingLines
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state authority chapter 42 relies on for plats (Local Government Code ch. 212) and
 § 42-100's tax increment reinvestment zones (Tax Code ch. 311). -/
@@ -342,7 +343,7 @@ def buildingOverDrivewayOk (setback length clearance : Nat) (sprinklered oneHour
 /-! ### §§ 42-150 to 42-165: building lines -/
 
 /-- The street or way a tract is beside. -/
-inductive Way where
+inductive FrontingWay where
   | majorThoroughfare (plannedROW : Nat)
   | collector
   | localStreet
@@ -383,7 +384,7 @@ structure Tract where
 
 /-- §§ 42-150 to 42-159, 42-164: the building line requirement in feet; `none` when the text sets
 none (central business district; non-garage structures along a narrow shared driveway). -/
-def buildingLine (w : Way) (t : Tract) : Option Nat :=
+def buildingLine (w : FrontingWay) (t : Tract) : Option Nat :=
   if t.inCBD then none else                                            -- 42-151(a)
   match w with
   | .primaryStreet => some 0                                             -- 42-164(b)
@@ -525,16 +526,6 @@ def blockEligible (blockfaces : Nat) (allLots contiguous : Bool) (sfLots counted
   1 ≤ blockfaces && blockfaces ≤ 2 && allLots && contiguous && 60 * countedLots ≤ 100 * sfLots &&
   1 ≤ lotsWithoutDeedLine
 
-/-- Insertion into a list kept in descending order. -/
-def insertDesc (x : Nat) : List Nat → List Nat
-  | [] => [x]
-  | y :: ys => if y ≤ x then x :: y :: ys else y :: insertDesc x ys
-
-/-- § 42-173(a)(1) "List all of the lots ... in descending order of building lines." -/
-def sortDesc : List Nat → List Nat
-  | [] => []
-  | x :: xs => insertDesc x (sortDesc xs)
-
 /-- § 42-173(a)(3)–(4): walk the list adding each line's share of the total "until the cumulative
 sum of the percentages reaches 70 percent or greater"; that lot's line is the requirement. -/
 def walk (total pct : Nat) : Nat → List Nat → Option Nat
@@ -562,10 +553,11 @@ def directToCouncil (signedArea totalArea : Nat) (protest criteria : Bool) : Boo
   51 * totalArea ≤ 100 * signedArea && !protest && criteria
 
 /-- § 42-174(a) mailed notice "not later than 15 days before the date of the public hearing". -/
-def hearingNoticeOk (mailed hearing : Day) : Bool := mailed.n + 15 ≤ hearing.n
+def hearingNoticeOk (mailed hearing : Day) : Bool := daysBefore 15 mailed hearing
 
 /-- § 42-177(a) a lot in a denied application "is ineligible for inclusion in a new application for a
-period of one year from the date of the final action"; (b) unless new information. Days. -/
+period of one year from the date of the final action"; (b) unless new information. Days. Unlike
+`Common.plusYears`, a 29 February denial rolls to 1 March, not 28 February. -/
 def mayIncludeAgain (denied today : Day) (newInfo : Bool) : Bool :=
   newInfo || (date ((denied.ymd).1 + 1) (denied.ymd).2.1 (denied.ymd).2.2).n ≤ today.n
 
@@ -711,7 +703,7 @@ example : buildingOverDrivewayOk 20 30 14 true true = true ∧
     buildingOverDrivewayOk 20 31 14 true true = false := by decide
 
 /-- No building line in the central business district, on any street. -/
-theorem cbd_none (w : Way) (t : Tract) (h : t.inCBD = true) : buildingLine w t = none := by
+theorem cbd_none (w : FrontingWay) (t : Tract) (h : t.inCBD = true) : buildingLine w t = none := by
   simp [buildingLine, h]
 
 /-- 25 feet on a major thoroughfare; 10 for a single-family lot backing onto it with the notations;

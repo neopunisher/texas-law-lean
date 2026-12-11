@@ -8,3 +8,4 @@ __pycache__/
 /video/noise/work/
 /video/noise/*.mp4
 /video/noise/thumb-*.png
+/tools/workbench/.venv/

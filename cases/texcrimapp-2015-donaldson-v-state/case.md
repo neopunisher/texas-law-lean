@@ -42,4 +42,4 @@ sequence (CCA's statement).
 
 ## Analysis
 
-All claims are stale: the block has no dated rules and § 12.42 was amended after the governing date (in every case at least by Acts 2025, H.B. 1422 and S.B. 1610, eff. 1 September 2025). The CCA's claims hold; the court of appeals' (reversed) result fails, as expected. If the offenses predate 1 September 2011, the governing text was former § 12.42(a)(2) (two felonies in sequence), moved to § 12.425(b) by H.B. 3384; the CCA applied § 12.425, and the result is the same either way.
+The claims use the dated rules (`punishmentOn`), which read §§ 12.35, 12.42 and 12.425 as in force on the governing date (version `v2007`), so none is stale. The CCA's claims hold; the court of appeals' (reversed) result fails, as expected. On the assumed 2010 date the dated rule reads former § 12.42(a)(2) (two felonies in sequence), which H.B. 3384 moved to § 12.425(b) in 2011; the CCA applied § 12.425, and the result is the same either way.

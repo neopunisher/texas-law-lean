@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 40, Articles VIII–X: bus shelters,
@@ -59,7 +60,7 @@ inputs. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch40PipelinesPaving
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 40-230 and § 40-234(f) reserve the city's charge under Tax Code § 182.025;
 § 40-229's fine is bounded by Local Government Code § 54.001. -/
@@ -105,8 +106,9 @@ def cityMayRemoveShelter (revokedDay today : Nat) (appealed : Bool) : Bool :=
   !appealed && revokedDay + 10 < today
 
 /-- § 40-200(f)(1): "not less than $300,000.00 per accident for property damage
-and $300,000.00 for public liability". Dollars. -/
-def shelterInsuranceOk (property liability : Nat) : Bool := 300_000 ≤ property && 300_000 ≤ liability
+and $300,000.00 for public liability". -/
+def shelterInsuranceOk (property liability : Cents) : Bool :=
+  dollars 300_000 ≤ property && dollars 300_000 ≤ liability
 
 /-- § 40-200(f)(2)–(3): "30 days' written notice" either way. -/
 def shelterNoticeRun (noticeDay today : Nat) : Bool := noticeDay + 30 ≤ today
@@ -143,13 +145,13 @@ structure Incident where
   release : Bool := false
   death : Bool := false
   seriousInjury : Bool := false
-  thirdPartyDamage : Nat := 0
+  thirdPartyDamage : Cents := 0
   reroutingOrEvacuation : Bool := false
   deriving Repr
 
 def isEmergency (i : Incident) : Bool :=
   i.fireOrExplosion || i.release || i.death || i.seriousInjury ||
-    5_000 < i.thirdPartyDamage || i.reroutingOrEvacuation
+    dollars 5_000 < i.thirdPartyDamage || i.reroutingOrEvacuation
 
 /-- § 40-228: "Each gathering system shall be treated as one pipeline". -/
 def pipelinesCounted (gatheringSystems otherLines : Nat) : Nat := gatheringSystems + otherLines
@@ -159,20 +161,12 @@ def pipelineLawful (permitOrdinance : Bool) : Bool := permitOrdinance
 
 /-- § 40-229(b): "a fine of not more than $1,000.00, which shall be assessed per
 day following any failure to comply within 15 business days after notice".
-Business days since notice; the fine counts the days after the 15th. Dollars. -/
-def pipelineMaxFine (businessDaysSinceNotice : Nat) (materialAndWillful : Bool) : Nat :=
-  if materialAndWillful then 1_000 * (businessDaysSinceNotice - 15) else 0
+Business days since notice; the fine counts the days after the 15th. -/
+def pipelineMaxFine (businessDaysSinceNotice : Nat) (materialAndWillful : Bool) : Cents :=
+  if materialAndWillful then perDay (dollars 1_000) (businessDaysSinceNotice - 15) else 0
 
-/-- Local Government Code § 54.001(b): the ceiling on a fine for an ordinance
-violation, by what the ordinance governs. -/
-inductive Governs where
-  | general | fireSafetyZoningHealth | dumping
-  deriving DecidableEq, Repr
-
-def stateCeiling : Governs → Nat
-  | .general => 500
-  | .fireSafetyZoningHealth => 2_000
-  | .dumping => 4_000
+/-! Local Government Code § 54.001(b), the ceiling on a fine for an ordinance
+violation by what the ordinance governs, is Common's `stateCap`. -/
 
 /-- § 40-230: a charge under Tax Code § 182.025 or other law, if assessed, is
 "in lieu of the charges set forth in section 40-234(f)". -/
@@ -221,27 +215,28 @@ percent or more at fault". -/
 def mustIndemnify (fromCityDirective : Bool) (cityFaultPct : Nat) : Bool :=
   !(fromCityDirective && 51 ≤ cityFaultPct)
 
-/-- § 40-234(p): minimum insurance, dollars. -/
+/-- § 40-234(p): minimum insurance. -/
 structure PipelineInsurance where
-  employerPerOccurrence : Nat
-  employerAggregate : Nat
-  cglPerOccurrence : Nat
-  cglAggregate : Nat
-  auto : Nat
+  employerPerOccurrence : Cents
+  employerAggregate : Cents
+  cglPerOccurrence : Cents
+  cglAggregate : Cents
+  auto : Cents
   deriving Repr
 
 def pipelineInsuranceOk (i : PipelineInsurance) : Bool :=
-  500_000 ≤ i.employerPerOccurrence && 1_000_000 ≤ i.employerAggregate &&
-    5_000_000 ≤ i.cglPerOccurrence && 10_000_000 ≤ i.cglAggregate && 2_000_000 ≤ i.auto
+  dollars 500_000 ≤ i.employerPerOccurrence && dollars 1_000_000 ≤ i.employerAggregate &&
+    dollars 5_000_000 ≤ i.cglPerOccurrence && dollars 10_000_000 ≤ i.cglAggregate &&
+    dollars 2_000_000 ≤ i.auto
 
 /-- § 40-234(p): "No deductible shall exceed ten percent of the minimum limits of
 liability or one percent of the consolidated net worth ..., whichever is greater." -/
-def deductibleOk (minimumLimit netWorth deductible : Nat) : Bool :=
+def deductibleOk (minimumLimit netWorth deductible : Cents) : Bool :=
   deductible ≤ max (minimumLimit / 10) (netWorth / 100)
 
 /-- § 40-234(p): self-insurance by "a net worth that exceeds ten times the
 aggregate minimum limits", or reserves equal to the minimum limits. -/
-def mayselfInsure (reserves netWorth aggregateMinimum : Nat) : Bool :=
+def mayselfInsure (reserves netWorth aggregateMinimum : Cents) : Bool :=
   aggregateMinimum ≤ reserves || 10 * aggregateMinimum < netWorth
 
 /-- § 40-234(p): the insurer's notice "not less than 30 days before" a change;
@@ -347,17 +342,18 @@ example : shelterPermitInForce 0 (3 * 365) (4 * 365) true = false ∧
     shelterPermitInForce 0 (3 * 365) (4 * 365) false = true := by decide
 
 /-- § 40-228: $5,000 of damage is not an emergency; $5,001 is. -/
-example : isEmergency { thirdPartyDamage := 5_000 } = false ∧
-    isEmergency { thirdPartyDamage := 5_001 } = true := by decide
+example : isEmergency { thirdPartyDamage := dollars 5_000 } = false ∧
+    isEmergency { thirdPartyDamage := dollars 5_001 } = true := by decide
 
 /-- § 40-229(b): within the 15 business days, no fine; 20 business days after
 notice, up to $5,000. -/
-example : pipelineMaxFine 15 true = 0 ∧ pipelineMaxFine 20 true = 5_000 := by decide
+example : pipelineMaxFine 15 true = 0 ∧ pipelineMaxFine 20 true = dollars 5_000 := by decide
 
 /-- § 40-229(b) against Local Government Code § 54.001(b): $1,000 is over the
 general ceiling and within the fire-safety-or-health ceiling. -/
 theorem pipeline_fine_needs_category :
-    stateCeiling .general < 1_000 ∧ 1_000 ≤ stateCeiling .fireSafetyZoningHealth := by decide
+    stateCap .ordinary < dollars 1_000 ∧ dollars 1_000 ≤ stateCap .fireSafety ∧
+    dollars 1_000 ≤ stateCap .publicHealthSanitation := by decide
 
 /-- § 40-230: a charge under other law replaces the § 40-234(f) fee, even when lower. -/
 example : pipelineCharge 1_000_00 (some 600_00) = 600_00 ∧ pipelineCharge 1_000_00 none = 1_000_00 := by
@@ -374,14 +370,14 @@ example : mustIndemnify true 50 = true ∧ mustIndemnify true 51 = false ∧
 
 /-- § 40-234(p): with $10 million minimum aggregate, a deductible of $1 million
 is allowed for any permittee; a $2 million deductible needs $200 million net worth. -/
-example : deductibleOk 10_000_000 0 1_000_000 = true ∧
-    deductibleOk 10_000_000 199_999_999 2_000_000 = false ∧
-    deductibleOk 10_000_000 200_000_000 2_000_000 = true := by decide
+example : deductibleOk (dollars 10_000_000) 0 (dollars 1_000_000) = true ∧
+    deductibleOk (dollars 10_000_000) (dollars 199_999_999) (dollars 2_000_000) = false ∧
+    deductibleOk (dollars 10_000_000) (dollars 200_000_000) (dollars 2_000_000) = true := by decide
 
 /-- § 40-234(p): net worth of exactly ten times the aggregate does not qualify;
 "exceeds" needs more. -/
-example : mayselfInsure 0 130_000_000 13_000_000 = false ∧
-    mayselfInsure 0 130_000_001 13_000_000 = true := by decide
+example : mayselfInsure 0 (dollars 130_000_000) (dollars 13_000_000) = false ∧
+    mayselfInsure 0 (dollars 130_000_001) (dollars 13_000_000) = true := by decide
 
 /-- § 40-234(q): a hazard finding cannot be cured; unpaid fees can, within 30 days. -/
 theorem hazard_not_curable : curable .hazard = false ∧ curable .unpaidFees = true ∧

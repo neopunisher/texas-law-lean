@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 47, Articles III–IV: sewer service charges; development and utility extensions
@@ -68,7 +69,7 @@ over permittee main (§ 47-167). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch47SewerCharges
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Articles III–IV name: Local Government Code chapter 252
 (competitive procurement), which § 47-164(3) requires for 70-percent
@@ -93,7 +94,7 @@ def houstonCites : List String :=
 /-- § 47-122(a)(2)b., (b)(1)b.: "the user's monthly water usage multiplied by
 the wastewater volume rate ... for each 1,000 gallon increment". Rate in cents
 per thousand, usage in thousands. -/
-def sewerCharge (basic rate thousands : Nat) : Nat := basic + rate * thousands
+def sewerCharge (basic rate : Cents) (thousands : Nat) : Cents := basic + rate * thousands
 
 /-- § 47-123(4)–(5): a commercial or industrial user without city water pays
 "the cost of a single commercial equivalent unless" it requires more under the
@@ -102,7 +103,7 @@ def equivalentsBilled (required : Nat) : Nat := max 1 required
 
 /-- § 47-125: "no reduced rates or free sanitary sewer service shall be
 furnished". The charge is never reduced below the rate. -/
-def chargedAtRate (rateCharge billed : Nat) : Bool := rateCharge ≤ billed
+def chargedAtRate (rateCharge billed : Cents) : Bool := rateCharge ≤ billed
 
 /-- § 47-126 (by § 47-68(c)): sewer-only service waits for the deposit. -/
 def sewerOnlyMayStart (depositRequired depositMade : Bool) : Bool := !depositRequired || depositMade
@@ -114,7 +115,8 @@ def sewerBasis (meteredGallons estimatedUnmetered : Nat) : Nat := meteredGallons
 /-- § 47-128: a private-supply meter must be accessible "during the hours from
 4:00 a.m. to 5:00 p.m., Monday through Saturday". Day 0 = Sunday; hour 0–23.
 **A choice:** 5:00 p.m. itself included. -/
-def meterAccessRequired (weekday hour : Nat) : Bool := weekday ≠ 0 && 4 ≤ hour && hour ≤ 17
+-- weekday numbered from Sunday = 0, unlike Core's Day.weekday (Monday = 0, Sunday = 6).
+def meterAccessRequired (weekday hour : Nat) : Bool := weekday ≠ 0 && inWindow 4 17 hour
 
 /-- § 47-129: a submeter credit program account. -/
 structure Submeter where
@@ -185,6 +187,7 @@ def monthsPerBill (waterCustomer : Bool) : Nat := if waterCustomer then 1 else 2
 /-- § 47-135(b): a pool-filling credit, applied for "within six months of the
 day the pool passes the city's final inspection", "proportional to the number
 of gallons required to fill the pool". **A choice:** six months is 182 days. -/
+-- unlike Common.plusMonths (§ 1-2 calendar months), a fixed 182-day count.
 def poolCredit (daysSinceInspection rate poolThousands : Nat) : Nat :=
   if daysSinceInspection ≤ 182 then rate * poolThousands else 0
 
@@ -200,11 +203,6 @@ def literalRestorePenalty : Nat → Cents
   | 0 | 1 => 0
   | 2 => 75_00
   | _ => 230_00
-
-/-- §§ 47-137, 47-138: "fined as provided in section 1-6": "a fine of not
-exceeding $500.00" for each day ("Each and every day that such violation
-continues shall constitute a separate offense"). -/
-def maxFineFor (days : Nat) : Cents := 500_00 * days
 
 /-- § 47-139(a): the "Lake Houston vicinity" is the lake and land "within 200
 feet of the lakeshore or within the watershed". -/
@@ -374,8 +372,11 @@ def applicationFeeRefunded (complete : Bool) (daysWithoutFunds : Nat) : Bool :=
   complete && 30 < daysWithoutFunds
 
 /-- § 47-164: the fee adjusts by the CPI change "rounded up to the next ten
-dollar increment". Fee and result in dollars, change in basis points. -/
-def adjustedFee (fee bp : Nat) : Nat := (fee * (10_000 + bp) / 10_000 + 9) / 10 * 10
+dollar increment". Fee and result in cents (the fee a whole number of dollars,
+as the schedule's are), change in basis points; the raised fee is taken in whole
+dollars, then rounded up to ten. -/
+def adjustedFee (fee : Cents) (bp : Nat) : Cents :=
+  dollars ((fee / 100 * (10_000 + bp) / 10_000 + 9) / 10 * 10)
 
 /-- § 47-164(9): "in the event a developer defaults ..., the developer shall be
 barred from any additional developer contract for a period of a year",
@@ -410,7 +411,7 @@ def reimbursementMonth (m : Nat) : Bool := m == 5 || m == 11
 
 /-- § 47-171: laying or connecting into main without permit or contract: "a fine
 not to exceed $500.00. Each day ... shall constitute a separate offense." -/
-def unpermittedConnectionMax (days : Nat) : Cents := 500_00 * days
+def unpermittedConnectionMax (days : Nat) : Cents := perDay (dollars 500) days
 
 /-! ## 3. Statements and proofs -/
 
@@ -472,8 +473,10 @@ penalty, a third $230, and none of them is the § 47-70(d) restoration fee. -/
 theorem restore_reference_mismatch :
     literalRestorePenalty 1 = 0 ∧ literalRestorePenalty 3 = 230_00 := by decide
 
-/-- §§ 47-137, 47-138: thirty days of discharging without paying: up to $15,000. -/
-example : maxFineFor 30 = 15_000_00 := by decide
+/-- §§ 47-137, 47-138: "fined as provided in section 1-6" (Common's
+`generalMaxFine`: "a fine of not exceeding $500.00" for each day). Thirty days
+of discharging without paying: up to $15,000. -/
+example : generalMaxFine 30 = 15_000_00 := by decide
 
 /-- § 47-133: vacancies change nothing; recorded removals do. -/
 example : unitsCharged 20 0 5 = 20 ∧ unitsCharged 20 2 5 = 18 := by decide
@@ -525,7 +528,7 @@ theorem default_bar_exception :
 
 /-- § 47-164: a $250 fee with a 3.1% CPI change becomes $260 (257.75, rounded
 up to the next ten). -/
-example : adjustedFee 250 310 = 260 := by decide
+example : adjustedFee (dollars 250) 310 = dollars 260 := by decide
 
 /-- § 47-168: at 15 years the pro-rata charge ends (and § 47-170 the
 reimbursement). -/

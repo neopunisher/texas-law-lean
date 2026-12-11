@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article XXII: BYOB establishments
@@ -34,7 +35,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28Byob
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- State law the article tracks. -/
 def cites : List (Code × String) := [(.AL, "105.06"), (.AL, "1.04"), (.OC, "2001.002")]
@@ -148,7 +149,7 @@ def cureTimely (days : Nat) : Bool := days ≤ 60
 except Sunday, or between 2:15 a.m. and noon on Sunday". Minutes after
 midnight. -/
 def byobBanned (sunday : Bool) (minute : Nat) : Bool :=
-  135 ≤ minute && minute ≤ (if sunday then 720 else 420)
+  inWindow (hm 2 15) (if sunday then hm 12 0 else hm 7 0) minute
 
 /-- Alcoholic Beverage Code § 105.06(c), extended hours: "on Sunday between
 2:15 a.m. and 12 noon and on any other day between 2:15 a.m. and 7 a.m." -/
@@ -157,8 +158,9 @@ def stateBanned (sunday : Bool) (minute : Nat) : Bool :=
 
 /-! ## 5. Fines: § 28-710 -/
 
-/-- § 28-710(a): § 1-6 ($500), each hour or part a separate offense. -/
-def maxFine (minutes : Nat) : Nat := 500 * ((minutes + 59) / 60)
+/-- § 28-710(a): § 1-6 ($500, `Common.generalFineCap`), each hour or part a
+separate offense. In cents. -/
+def maxFine (minutes : Nat) : Cents := generalFineCap * ((minutes + 59) / 60)
 
 /-! ## 6. Statements and proofs -/
 
@@ -170,7 +172,7 @@ theorem sale_breaks_and_revokes (c : Conduct) (h : c.alcoholSold = true) :
     conductOk c = false ∧ mustRevoke c.alcoholSold = true := by
   simp [conductOk, mustRevoke, h]
 
-theorem one_day_by_the_hour : maxFine 1440 = 12_000 ∧ maxFine 61 = 1_000 := by decide
+theorem one_day_by_the_hour : maxFine 1440 = dollars 12_000 ∧ maxFine 61 = dollars 1_000 := by decide
 
 theorem midnight_closer_outside (t a : Bool) (o : Nat) (e : List Excluded) :
     isByob t a o 0 e = false := by

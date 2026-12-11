@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article XII: massage establishments
@@ -32,7 +33,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28MassageEstablishments
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The Occupations Code sections the article cites. -/
 def cites : List (Code × String) :=
@@ -70,7 +71,7 @@ def isMassageEstablishment (offersMassage barberOrBeauty medical soloPractitione
 
 /-- § 28-365: not open "between the hours of 10:00 p.m. and 8:00 a.m." Minutes
 of the day; **A choice:** 10 p.m. closed, 8 a.m. open. -/
-def mayBeOpen (minute : Nat) : Bool := 480 ≤ minute && minute < 1320
+def mayBeOpen (minute : Nat) : Bool := hm 8 0 ≤ minute && minute < hm 22 0
 
 /-- The facts of one establishment. -/
 structure Establishment where
@@ -101,8 +102,8 @@ def violations (e : Establishment) : List String :=
 
 /-- § 28-371: "not less than $500.00, nor more than $2,000.00", each violation
 and each day separate. -/
-def fineHi : Nat := 2_000
-def maxFine (e : Establishment) (days : Nat) : Nat := fineHi * (violations e).length * days
+def fineHi : Cents := dollars 2_000
+def maxFine (e : Establishment) (days : Nat) : Cents := perDay (fineHi * (violations e).length) days
 
 /-- The agencies the article names. -/
 def agency361 : String := "Texas Department of State Health Services"
@@ -116,8 +117,9 @@ theorem three_agencies :
     agency361 ≠ agencyState ∧ agency366 ≠ agencyState ∧ agency361 ≠ agency366 := by decide
 
 theorem open_fourteen_hours (m : Nat) :
-    (mayBeOpen m = true ↔ 480 ≤ m ∧ m < 480 + 14 * 60) := by
-  simp [mayBeOpen]
+    (mayBeOpen m = true ↔ hm 8 0 ≤ m ∧ m < hm 8 0 + 14 * 60) := by
+  unfold mayBeOpen hm
+  simp only [Bool.and_eq_true, decide_eq_true_eq]
 
 theorem solo_practitioner_outside (b m : Bool) : isMassageEstablishment true b m true = false := by
   simp [isMassageEstablishment]
@@ -125,11 +127,11 @@ theorem solo_practitioner_outside (b m : Bool) : isMassageEstablishment true b m
 /-- A clean, licensed place open at 10:30 p.m. with a scabies-infected worker
 breaks two rules, and a day of it can reach $4,000. -/
 example :
-    let e : Establishment := ⟨true, true, false, true, some 1350, true, false, .scabies, true, .other⟩
-    violations e = ["28-365", "28-367"] ∧ maxFine e 1 = 4_000 := by decide
+    let e : Establishment := ⟨true, true, false, true, some (hm 22 30), true, false, .scabies, true, .other⟩
+    violations e = ["28-365", "28-367"] ∧ maxFine e 1 = dollars 4_000 := by decide
 
 /-- 7:59 a.m. is closed; 8:00 a.m. open; 9:59 p.m. open; 10:00 p.m. closed. -/
-example : mayBeOpen 479 = false ∧ mayBeOpen 480 = true ∧ mayBeOpen 1319 = true ∧
-    mayBeOpen 1320 = false := by decide
+example : mayBeOpen (hm 7 59) = false ∧ mayBeOpen (hm 8 0) = true ∧ mayBeOpen (hm 21 59) = true ∧
+    mayBeOpen (hm 22 0) = false := by decide
 
 end TxLaw.Rules.Houston.Ch28MassageEstablishments

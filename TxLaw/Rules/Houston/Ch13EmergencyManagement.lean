@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 13: emergency management
@@ -53,7 +54,7 @@ and its duties (§§ 13-2 to 13-4). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch13EmergencyManagement
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Government Code chapter 418, which § 13-7 names: § 418.108 (declaration
 of local disaster) and § 418.173 (penalty for violating an emergency
@@ -117,9 +118,8 @@ def unlawful : Act → Bool
   | .insignia a => !a
   | .siren w => !w
 
-/-- § 13-6(b): "punished as provided by section 1-6": up to $500, each day a
-separate offense. Dollars over `days`. -/
-def act13_6MaxFine (days : Nat) : Nat := 500 * days
+/- § 13-6(b): "punished as provided by section 1-6": up to $500, each day a
+separate offense: Common's `generalMaxFine`. -/
 
 /-- A siren sounded with only spoken permission is still unlawful. -/
 example : unlawful (.siren false) = true := rfl
@@ -157,8 +157,8 @@ theorem order_lapses_after_day_seven :
     inForce ⟨8, true, false, false, false⟩ = true := by decide
 
 /-- § 13-7(d): "fined not less than $200.00 nor more than $2,000.00. Each day a
-violation continues shall constitute a separate offense." -/
-def orderFineRange (days : Nat) : Nat × Nat := (200 * days, 2000 * days)
+violation continues shall constitute a separate offense." In cents over `days`. -/
+def orderFineRange (days : Nat) : Cents × Cents := (perDay (dollars 200) days, perDay (dollars 2_000) days)
 
 /-- Which penalty governs a violation of a § 13-7 order. -/
 inductive Governs where
@@ -187,46 +187,38 @@ theorem narrow_reading_keeps_fine : governsNarrow true true = .sec13_7 := rfl
 
 /-- The two readings give different highest fines for one day's violation. -/
 theorem readings_differ_in_fine :
-    (match governsLiteral true true with | .sec1_6 => act13_6MaxFine 1 | .sec13_7 => (orderFineRange 1).2)
-      = 500 ∧
-    (match governsNarrow true true with | .sec1_6 => act13_6MaxFine 1 | .sec13_7 => (orderFineRange 1).2)
-      = 2000 := by decide
+    (match governsLiteral true true with | .sec1_6 => generalMaxFine 1 | .sec13_7 => (orderFineRange 1).2)
+      = dollars 500 ∧
+    (match governsNarrow true true with | .sec1_6 => generalMaxFine 1 | .sec13_7 => (orderFineRange 1).2)
+      = dollars 2_000 := by decide
 
-/-- What an order governs, for Local Government Code § 54.001(b). -/
-inductive Subject where
-  | fireSafetyZoningOrPublicHealth | dumping | other
-  deriving DecidableEq, Repr
-
-/-- § 54.001(b): $500; $2,000 for fire safety, zoning, public health and
-sanitation; $4,000 for dumping refuse. -/
-def lgCap : Subject → Nat
-  | .fireSafetyZoningOrPublicHealth => 2000
-  | .dumping => 4000
-  | .other => 500
+/- What an order governs, and the Local Government Code § 54.001(b) caps
+($500; $2,000 for fire safety, zoning, public health and sanitation; $4,000 for
+dumping refuse): Common's `PenaltySubject` and `stateCap`. -/
 
 /-- § 418.173(b): a plan "may not prescribe a fine that exceeds $1,000" for
 failing to comply "with a rule, order, or ordinance adopted under the plan".
 Whether a § 13-7 order is one is left open. -/
-def planCap : Nat := 1000
+def planCap : Cents := dollars 1_000
 
 /-- If an order governs something other than fire safety, zoning or public
 health, § 13-7(d)'s top fine is above § 54.001's $500; it is above § 418.173's
 $1,000 if that section reaches § 13-7 orders. -/
 theorem fine_exceeds_state_caps :
-    lgCap .other < (orderFineRange 1).2 ∧ planCap < (orderFineRange 1).2 := by decide
+    stateCap .ordinary < (orderFineRange 1).2 ∧ planCap < (orderFineRange 1).2 := by decide
 
 /-- An order that governs public health is within § 54.001's cap even at the
 top of § 13-7(d)'s range. -/
 theorem public_health_order_within_cap :
-    (orderFineRange 1).2 ≤ lgCap .fireSafetyZoningOrPublicHealth := by decide
+    (orderFineRange 1).2 ≤ stateCap .publicHealthSanitation := by decide
 
 /-- The floor is within every cap. -/
-theorem floor_within_caps (s : Subject) : (orderFineRange 1).1 ≤ lgCap s ∧ (orderFineRange 1).1 ≤ planCap := by
+theorem floor_within_caps (s : PenaltySubject) : (orderFineRange 1).1 ≤ stateCap s ∧ (orderFineRange 1).1 ≤ planCap := by
   cases s <;> decide
 
 /-- § 1-6(b): a fine "exceeding $500.00" with no culpable mental state needs
 knowledge. § 13-7(d) states none. -/
-def knowingRequired : Bool := decide (500 < (orderFineRange 1).2)
+def knowingRequired : Bool := knowledgeRequired (orderFineRange 1).2 false
 
 example : knowingRequired = true := rfl
 

@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 47, Articles V–VI: industrial wastewater; sewer and drain contractors
@@ -77,7 +78,7 @@ show-cause and order procedures (§ 47-196(a)–(e)), indemnity and fees
 
 namespace TxLaw.Rules.Houston.Ch47IndustrialWastewater
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Article V names: the Act of God defense (Water Code
 § 7.251), the Public Information Act procedure for trade secrets (Government
@@ -180,6 +181,7 @@ def overLocalLimit (p : Pollutant) (oneMgdOrMore : Bool) (micrograms : Nat) : Bo
 /-- § 47-188(d)(2)b., e.: the oil-and-grease limit an existing permittee (one
 holding a permit on December 2, 2020) must meet, by days since that date:
 none stated before two years, 300 mg/L from two years, 200 from three years. -/
+-- unlike Common.plusYears (§ 1-2 calendar years), a year here is 365 days.
 def greaseLimitExisting (daysSince : Nat) : Option Nat :=
   if 3 * 365 ≤ daysSince then some 200
   else if 2 * 365 ≤ daysSince then some 300
@@ -187,7 +189,7 @@ def greaseLimitExisting (daysSince : Nat) : Option Nat :=
 
 /-- December 2, 2020, and the days since it. -/
 def scheduleStart : Day := date 2020 12 2
-def daysSinceStart (d : Day) : Nat := d.n - scheduleStart.n
+def daysSinceStart (d : Day) : Nat := daysBetween scheduleStart d
 
 /-- § 47-188(b)(8): a user with equivalent limits must give notice "within two
 business days" when production "will change by 20 percent or more from its
@@ -265,6 +267,7 @@ def hazardDetailsRequired (kgPerMonth : Nat) : Bool := 100 < kgPerMonth
 90 days after the effective date"; new ones "At least 90 days after
 commencement of their discharge". As printed, a deadline is a last day
 (`some d`) or none. -/
+-- unlike Common.plusYears, three years counted as 3 × 365 days.
 def dentalExistingDeadline : Option Nat := some (3 * 365 + 90)
 def dentalNewDeadlineAsPrinted : Option Nat := none
 /-- Read as the federal rule: "no later than 90 days after". -/
@@ -351,9 +354,6 @@ def falseStatement : Fine := ⟨500_00, 2_000_00, false⟩
 /-- § 47-197(c)(6): "In the event of a second conviction ... not more than
 $2,000 per violation". -/
 def secondConviction : Fine := ⟨0, 2_000_00, false⟩
-
-/-- LG § 54.001(b)(1): the ceiling for public health and sanitation. -/
-def stateHealthCap : Cents := 2_000_00
 
 /-- LG § 54.017(b): a civil penalty "may not exceed $5,000 a day for a violation
 of an ordinance relating to ... the discharge of a pollutant ... into a sewer
@@ -457,7 +457,7 @@ introducing a substance that causes injury or damage; the higher one is above
 the state public-health cap. -/
 theorem injury_two_ceilings :
     injuryCriminalB.hi = 4_000_00 ∧ injuryCriminalC.hi = 2_000_00 ∧
-    injuryCriminalB.hi ≠ injuryCriminalC.hi ∧ stateHealthCap < injuryCriminalB.hi := by decide
+    injuryCriminalB.hi ≠ injuryCriminalC.hi ∧ stateCap .publicHealthSanitation < injuryCriminalB.hi := by decide
 
 /-- The civil penalties of § 47-197(b)(1) and (c)(2) are within LG § 54.017(b)'s
 daily cap for sewer discharges. -/

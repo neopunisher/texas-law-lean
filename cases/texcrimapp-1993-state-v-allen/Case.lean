@@ -14,8 +14,8 @@ def old (y m d : Nat) : Nat := (date (y + 400) m d).n
 
 /- 1 February 1991. `date` counts from 2000 and shows any earlier day as
 1 January 2000 (no longer: `date` now reaches any year, and the checker lists every amendment since). -/
-#date "the offense was committed (1 February 1991)" (date 1991 2 1)
-
+def committed : Day := date 1991 2 1
+#date "the offense was committed (1 February 1991)" committed
 /-- Two non-theft prior felony convictions, found true; the opinion gives no
 dates. The trial court's finding of "habitual felon status" under § 12.42(d)
 is taken to include the sequence (second offense after the first became final). -/
@@ -32,5 +32,10 @@ def allen : Facts := { grade := .third, priors := [prior1, prior2] }
 
 #rejected "Trial court and court of appeals (reversed): Class A misdemeanor punishment (§ 12.44(a))" :
   punishment allen = .forGrade .classA
+
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "No modelled version of §§ 12.35, 12.42 reaches 1 February 1991 (the earliest is from 1 September 1994)" :
+  PE.RepeatFelonyOffenders.versionOn committed = none
 
 end Cases.StateVAllen

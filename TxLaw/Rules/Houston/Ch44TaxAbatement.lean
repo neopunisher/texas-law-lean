@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 44, Article IV: tax abatement
@@ -7,8 +8,8 @@ import TxLaw.Houston.Gen
 Written from the printed code (Supplement No. 92; Article IV as readopted by
 Ord. No. 2024-624), in three passes:
 
-1. **Types** – a project (kind, place, value added, jobs), money in whole
-   dollars, years and days, calendar days (`Day`).
+1. **Types** – a project (kind, place, value added, jobs), money in cents
+   (`Cents`), years and days, calendar days (`Day`).
 2. **The text, clause by clause** – the program requirements of § 44-120(c)
    (hiring, training, affordable units, the enhanced abatement), the
    definitions that carry numbers (§ 44-121: full-time equivalent, permanent
@@ -69,8 +70,8 @@ ceiling of §§ 44-125 and 44-127(f) (`terms_within_ten`); the LEED scale rises 
 the level (`leed_scale_monotone`).
 
 Choices, each marked "**A choice:**" where made: "not later than the seventh
-day before" counts the hearing day as day 0; percentages of whole dollars
-round down.
+day before" counts the hearing day as day 0; percentages of money
+round down to the cent.
 
 Not modelled: the policy statements of § 44-120(a), (b); the cost/benefit
 analysis (§ 44-124); the reinvestment zone criteria of § 44-122(d) (inputs);
@@ -80,7 +81,7 @@ aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch44TaxAbatement
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 44-129(b)(3) requires "a voluntary cleanup agreement under Section 361.606
 of the Texas Health & Safety Code"; § 44-129(e) runs from the certificate of
@@ -169,7 +170,7 @@ def applicationTimely (filedDay constructionDay announcedDay : Nat) : Bool :=
 
 /-- § 44-123(k): one fee for several kinds, "in the amount stated for the type
 of tax abatement with the highest application fee". -/
-def applicationFee : List Nat → Nat
+def applicationFee : List Cents → Cents
   | [] => 0
   | f :: fs => max f (applicationFee fs)
 
@@ -188,13 +189,13 @@ inductive Facility where
   | research | researchAndDevelopment | residential | retail | otherBasic
   deriving DecidableEq, Repr
 
-/-- A project, for § 44-127(g)–(k). Dollars. -/
+/-- A project, for § 44-127(g)–(k). Money in cents. -/
 structure Project where
-  valueAdded : Nat
+  valueAdded : Cents
   permanentJobs : Nat
   /-- jobs held by zone residents or the economically disadvantaged (h)(2) -/
   zoneResidentJobs : Nat
-  abatementTotal : Nat
+  abatementTotal : Cents
   deterioratedRedevelopment : Bool
   inEnterpriseZone : Bool
   inCompleteCommunity : Bool
@@ -209,22 +210,22 @@ redevelopment or $5,000,000 for other development"; (4) "at least 25 people" or
 "a maximum investment of $500,000.00 per job". -/
 def generalTest (p : Project) : Bool :=
   p.benefitAndNecessity &&
-  decide ((if p.deterioratedRedevelopment then 1_000_000 else 5_000_000) ≤ p.valueAdded) &&
-  (decide (25 ≤ p.permanentJobs) || decide (p.abatementTotal ≤ 500_000 * p.permanentJobs))
+  decide ((if p.deterioratedRedevelopment then dollars 1_000_000 else dollars 5_000_000) ≤ p.valueAdded) &&
+  (decide (25 ≤ p.permanentJobs) || decide (p.abatementTotal ≤ dollars 500_000 * p.permanentJobs))
 
 /-- § 44-127(h): enterprise zone: $500,000 value and five permanent jobs for zone
 residents or the economically disadvantaged. -/
 def enterpriseTest (p : Project) : Bool :=
-  p.benefitAndNecessity && decide (500_000 ≤ p.valueAdded ∧ 5 ≤ p.zoneResidentJobs)
+  p.benefitAndNecessity && decide (dollars 500_000 ≤ p.valueAdded ∧ 5 ≤ p.zoneResidentJobs)
 
 /-- § 44-127(i), (j): complete community or qualifying tract: $500,000
 (redevelopment) or $1,000,000, and five permanent jobs. -/
 def communityTest (p : Project) : Bool :=
-  decide ((if p.deterioratedRedevelopment then 500_000 else 1_000_000) ≤ p.valueAdded ∧
+  decide ((if p.deterioratedRedevelopment then dollars 500_000 else dollars 1_000_000) ≤ p.valueAdded ∧
     5 ≤ p.permanentJobs)
 
 /-- § 44-127(k): research and development: $1,000,000 and five jobs. -/
-def rdTest (p : Project) : Bool := decide (1_000_000 ≤ p.valueAdded ∧ 5 ≤ p.permanentJobs)
+def rdTest (p : Project) : Bool := decide (dollars 1_000_000 ≤ p.valueAdded ∧ 5 ≤ p.permanentJobs)
 
 /-- The special tests that apply to a project. -/
 def specialTests (p : Project) : List Bool :=
@@ -258,11 +259,11 @@ facility, the abated value is "the value of the new unit less the value of the
 old unit(s)". -/
 def termOk (years : Nat) (rd : Bool) : Bool := if rd then years ≤ 5 else years ≤ 10
 
-def modernizationBase (newUnit oldUnits : Nat) : Nat := newUnit - oldUnits
+def modernizationBase (newUnit oldUnits : Cents) : Cents := newUnit - oldUnits
 
 /-- § 44-127(l): taxable each year: ineligible property, the base year value, and
-the part of the new value not abated. Dollars, percent abated. -/
-def taxableValue (ineligible baseYear newValue pctAbated : Nat) : Nat :=
+the part of the new value not abated. Cents, percent abated. -/
+def taxableValue (ineligible baseYear newValue : Cents) (pctAbated : Nat) : Cents :=
   ineligible + baseYear + (newValue - newValue * pctAbated / 100)
 
 /-- § 44-128(9): contract and part-time employees may count on a full-time
@@ -303,20 +304,20 @@ inductive Leed where
 def leedPct : Leed → Nat
   | .silver => 5 | .gold => 10 | .platinum => 15
 
-def leedEligible (newCommercial registered notStarted : Bool) (projectCost : Nat) : Bool :=
-  newCommercial && registered && notStarted && decide (3_000_000 ≤ projectCost)
+def leedEligible (newCommercial registered notStarted : Bool) (projectCost : Cents) : Bool :=
+  newCommercial && registered && notStarted && decide (dollars 3_000_000 ≤ projectCost)
 
 /-- § 44-132(a)(3): total project cost "at least $735,000, with a minimum total
 green stormwater infrastructure cost of $35,000". -/
-def stormwaterEligible (projectCost gsiCost : Nat) (notStarted : Bool) : Bool :=
-  notStarted && decide (735_000 ≤ projectCost ∧ 35_000 ≤ gsiCost)
+def stormwaterEligible (projectCost gsiCost : Cents) (notStarted : Bool) : Bool :=
+  notStarted && decide (dollars 735_000 ≤ projectCost ∧ dollars 35_000 ≤ gsiCost)
 
 /-- § 44-132(b), reading 1: the cap applies to each year's abatement. Total over
 `years` years of a yearly increase. -/
-def stormwaterPerYear (increase gsiCost years : Nat) : Nat := years * min increase gsiCost
+def stormwaterPerYear (increase gsiCost : Cents) (years : Nat) : Cents := years * min increase gsiCost
 
 /-- Reading 2: the cap applies to the whole abatement. -/
-def stormwaterInAll (increase gsiCost years : Nat) : Nat := min (years * increase) gsiCost
+def stormwaterInAll (increase gsiCost : Cents) (years : Nat) : Cents := min (years * increase) gsiCost
 
 /-- § 44-133(e): "the amount of abatement shall not exceed 90% for properties
 located in a target area and shall not exceed 50% for properties not located in
@@ -325,8 +326,8 @@ def deterioratedMaxPct (targetArea : Bool) : Nat := if targetArea then 90 else 5
 
 /-- § 44-133(f)(2): the value must rise by "the lesser of $1,000,000.00 or 1.5 ×
 the value of the demolished improvements". -/
-def deterioratedValueTest (increase demolishedValue : Nat) : Bool :=
-  min (1_000_000) (3 * demolishedValue / 2) ≤ increase
+def deterioratedValueTest (increase demolishedValue : Cents) : Bool :=
+  min (dollars 1_000_000) (3 * demolishedValue / 2) ≤ increase
 
 /-- § 44-133(b)(5), reading 1: "eligible for economic development abatement"
 means an authorized facility type under § 44-127(a). A redevelopment is a
@@ -346,8 +347,8 @@ def remediesAvailable (incurable : Bool) (daysSinceNotice : Nat) (cured : Bool) 
 
 /-- § 44-135(d)(2): recaptured taxes are due "within 30 days after the city's
 written demand"; late taxes "bear interest at the rate of 12% annually". Simple
-interest, dollars, days late. -/
-def recaptureInterest (taxes daysLate : Nat) : Nat := taxes * 12 * daysLate / (100 * 365)
+interest, cents, days late. -/
+def recaptureInterest (taxes : Cents) (daysLate : Nat) : Cents := taxes * 12 * daysLate / (100 * 365)
 
 /-- § 44-136(b): inspections "only after the giving of 24 hours' notice". Hours. -/
 def inspectionOk (hoursNotice : Nat) : Bool := 24 ≤ hoursNotice
@@ -386,16 +387,16 @@ theorem abatement_cross_references_broken :
 enterprise zone, with $1,200,000 of value and six jobs, none held by zone
 residents: it fails if every test must be met, passes if any may be. -/
 theorem special_tests_overlap :
-    let p : Project := ⟨1_200_000, 6, 0, 3_000_000, false, true, true, true, false, true⟩
+    let p : Project := ⟨(dollars 1_200_000), 6, 0, (dollars 3_000_000), false, true, true, true, false, true⟩
     qualifiesAll p = false ∧ qualifiesAny p = true := by decide
 
 /-- With no special location, a $4,000,000 project fails the general test; $5,000,000 with 25 jobs passes. -/
-example : qualifiesAll ⟨4_000_000, 30, 0, 0, false, false, false, false, false, true⟩ = false ∧
-    qualifiesAll ⟨5_000_000, 25, 0, 0, false, false, false, false, false, true⟩ = true := by decide
+example : qualifiesAll ⟨(dollars 4_000_000), 30, 0, 0, false, false, false, false, false, true⟩ = false ∧
+    qualifiesAll ⟨(dollars 5_000_000), 25, 0, 0, false, false, false, false, false, true⟩ = true := by decide
 
 /-- The $500,000-per-job alternative: $5,000,000 abated over 10 jobs qualifies. -/
-example : generalTest ⟨6_000_000, 10, 0, 5_000_000, false, false, false, false, false, true⟩ = true ∧
-    generalTest ⟨6_000_000, 10, 0, 5_000_001, false, false, false, false, false, true⟩ = false := by
+example : generalTest ⟨(dollars 6_000_000), 10, 0, (dollars 5_000_000), false, false, false, false, false, true⟩ = true ∧
+    generalTest ⟨(dollars 6_000_000), 10, 0, (dollars 5_000_001), false, false, false, false, false, true⟩ = false := by
   decide
 
 /-- The two readings agree when at most one special test applies. -/
@@ -413,17 +414,18 @@ theorem redevelopment_excluded_by_type : excludedByType true = true := rfl
 /-- On the full-qualification reading, a $600,000 redevelopment is not eligible
 under § 44-127 (it needs $1,000,000), so § 44-133 is open to it. -/
 theorem redevelopment_ok_if_eligible_means_qualifies :
-    excludedIfQualifies ⟨600_000, 0, 0, 100_000, true, false, false, false, false, true⟩ = false := by
+    excludedIfQualifies ⟨(dollars 600_000), 0, 0, (dollars 100_000), true, false, false, false, false, true⟩ = false := by
   decide
 
 /-- Ten years of a $50,000 yearly increase on $35,000 of green infrastructure:
 $350,000 abated per year capped, $35,000 capped in all. -/
 theorem stormwater_cap_two_readings :
-    stormwaterPerYear 50_000 35_000 10 = 350_000 ∧ stormwaterInAll 50_000 35_000 10 = 35_000 := by
+    stormwaterPerYear (dollars 50_000) (dollars 35_000) 10 = dollars 350_000 ∧
+    stormwaterInAll (dollars 50_000) (dollars 35_000) 10 = dollars 35_000 := by
   decide
 
 /-- The in-all reading never abates more than the per-year one. -/
-theorem in_all_le_per_year (i g y : Nat) (hy : 1 ≤ y) :
+theorem in_all_le_per_year (i g : Cents) (y : Nat) (hy : 1 ≤ y) :
     stormwaterInAll i g y ≤ stormwaterPerYear i g y := by
   unfold stormwaterInAll stormwaterPerYear
   rcases Nat.le_total i g with h | h
@@ -448,17 +450,19 @@ theorem terms_within_ten :
     enhancedOk 10 90 = true ∧ enhancedOk 11 90 = false := by decide
 
 /-- A $2,999,999 LEED project is too small. -/
-example : leedEligible true true true 2_999_999 = false ∧ leedEligible true true true 3_000_000 = true := by
+example : leedEligible true true true (dollars 2_999_999) = false ∧
+    leedEligible true true true (dollars 3_000_000) = true := by
   decide
 
 /-- Green infrastructure of $34,999 is too little. -/
-example : stormwaterEligible 1_000_000 34_999 true = false ∧
-    stormwaterEligible 735_000 35_000 true = true := by decide
+example : stormwaterEligible (dollars 1_000_000) (dollars 34_999) true = false ∧
+    stormwaterEligible (dollars 735_000) (dollars 35_000) true = true := by decide
 
 /-- Demolished improvements worth $400,000: the new value must rise $600,000;
 worth $2,000,000: $1,000,000. -/
-example : deterioratedValueTest 600_000 400_000 = true ∧ deterioratedValueTest 599_999 400_000 = false ∧
-    deterioratedValueTest 1_000_000 2_000_000 = true := by decide
+example : deterioratedValueTest (dollars 600_000) (dollars 400_000) = true ∧
+    deterioratedValueTest (dollars 599_999) (dollars 400_000) = false ∧
+    deterioratedValueTest (dollars 1_000_000) (dollars 2_000_000) = true := by decide
 
 /-- Outside a target area, at most 50 percent. -/
 example : deterioratedMaxPct false = 50 ∧ deterioratedMaxPct true = 90 := by decide
@@ -475,7 +479,7 @@ example : remediesAvailable false 31 true = false ∧ remediesAvailable true 31 
     remediesAvailable true 30 false = false := by decide
 
 /-- $100,000 of recaptured taxes paid a year late: $12,000 interest. -/
-example : recaptureInterest 100_000 365 = 12_000 := by decide
+example : recaptureInterest (dollars 100_000) 365 = dollars 12_000 := by decide
 
 /-- 20 percent of 100 units is 20; 19 reserved is not enough. -/
 example : affordableOk 100 20 = true ∧ affordableOk 100 19 = false := by decide
@@ -491,7 +495,7 @@ example : zoneActive 2020 0 2024 = true ∧ zoneActive 2020 0 2025 = false ∧
 example : sevenDayNotice 6 = false ∧ sevenDayNotice 7 = true ∧ meetingNoticeOk 29 = false := by decide
 
 /-- Fees of $1,000, $2,500 and $1,500 for three kinds: one fee of $2,500. -/
-example : applicationFee [1_000, 2_500, 1_500] = 2_500 := by decide
+example : applicationFee [dollars 1_000, dollars 2_500, dollars 1_500] = dollars 2_500 := by decide
 
 /-- Applying after construction began, or after the announcement, is too late. -/
 example : applicationTimely 10 5 20 = false ∧ applicationTimely 10 15 10 = false ∧
@@ -499,7 +503,8 @@ example : applicationTimely 10 5 20 = false ∧ applicationTimely 10 15 10 = fal
 
 /-- Taxable value: $1,000,000 base, $4,000,000 new at 75 percent abated, $50,000
 ineligible: $2,050,000. -/
-example : taxableValue 50_000 1_000_000 4_000_000 75 = 2_050_000 := by decide
+example : taxableValue (dollars 50_000) (dollars 1_000_000) (dollars 4_000_000) 75 =
+    dollars 2_050_000 := by decide
 
 /-- No assignment while the assignee owes the city. -/
 example : assignmentOk true false true false true = false := by decide
@@ -522,7 +527,7 @@ example : inspectionOk 23 = false := by decide
 example : brownfieldFacility true true true = false := by decide
 
 /-- A modernization replacing a $3,000,000 unit with an $8,000,000 one abates on $5,000,000. -/
-example : modernizationBase 8_000_000 3_000_000 = 5_000_000 := by decide
+example : modernizationBase (dollars 8_000_000) (dollars 3_000_000) = dollars 5_000_000 := by decide
 
 /-- Council- or planning-commission-owned property is always excluded. -/
 example : ineligibleProperty false false true = true := by decide

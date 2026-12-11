@@ -33,7 +33,7 @@ Results checked:
 
 ## Analysis
 
-The claims are stale, not failing: `PE.DwiGrading` reads the 2025 text and has no dated rules, and § 49.09 (and for later dates § 49.04, S.B. 826 (2025)) was amended after the offense. The amendments listed (H.B. 2246 (2015), H.B. 2299 and H.B. 2908 / S.B. 1488 (2017), H.B. 3582 (2019), H.B. 1163 (2023), the 2025 acts adding the (b-2) subsections) concern other subsections (the (b-1)–(b-4) assault and manslaughter grades, deferred adjudication, interlock); the subsections used here kept their substance. The current text gives the court's result.
+**Dated rules (2026-12-11):** the claims now use `PE.DwiGrading`'s dated rules (`gradeOn`, version `v2011` on this date), so they are no longer stale, and they hold. What follows was written before the dated rules: § 49.09 (and for later dates § 49.04, S.B. 826 (2025)) was amended after the offense. The amendments listed (H.B. 2246 (2015), H.B. 2299 and H.B. 2908 / S.B. 1488 (2017), H.B. 3582 (2019), H.B. 1163 (2023), the 2025 acts adding the (b-2) subsections) concern other subsections (the (b-1)–(b-4) assault and manslaughter grades, deferred adjudication, interlock); the subsections used here kept their substance. The current text gives the court's result.
 
 ## Dated rules (2026-12-11)
 

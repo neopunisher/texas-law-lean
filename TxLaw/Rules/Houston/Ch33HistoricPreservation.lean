@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 33, Article VII: historic preservation
@@ -23,7 +24,7 @@ Ord. Nos. 2010-814 and 2015-967). Written out:
   demolition; 45 days to decide), demolition by neglect, two-year validity;
 * §§ 33-266 to 33-268, 33-275: design guidelines and the Old Sixth Ward.
 
-Days are numbered, day `0` a Sunday; money in dollars.
+Days are numbered, day `0` a Sunday; money in cents.
 
 What the text leaves open, each stated as a theorem:
 
@@ -63,7 +64,7 @@ reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch33HistoricPreservation
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Local Government Code § 315.006 (recovery of damages and restoration,
 cited by § 33-203(a)), § 211.003 (zoning regulations of historic places), and
@@ -86,6 +87,7 @@ def houstonCites : List String :=
 
 /-- § 33-201 "Working day means a day other than a Saturday, Sunday or official
 city holiday." Day `0` is a Sunday. -/
+-- unlike Common.isBusinessDay, on bare day numbers with day 0 a Sunday, not on `Day`.
 def workingDay (holiday : Nat → Bool) (d : Nat) : Bool := d % 7 != 0 && d % 7 != 6 && !holiday d
 
 /-- The day `n` working days after `d`. `fuel` bounds the search. -/
@@ -96,11 +98,12 @@ def addWorking (holiday : Nat → Bool) : Nat → Nat → Nat → Nat
     if workingDay holiday (d + 1) then addWorking holiday (d + 1) n f
     else addWorking holiday (d + 1) (n + 1) f
 
-def noHolidays : Nat → Bool := fun _ => false
+/-- No city holidays, on this file's day numbers (Common's `noHolidays` is on `Day`). -/
+def noCityHolidays : Nat → Bool := fun _ => false
 
 /-- Three working days from a Friday (day 5) end on Wednesday (day 10);
 § 33-222(a)'s ten from that Friday end two Fridays later (day 19). -/
-example : addWorking noHolidays 5 3 30 = 10 ∧ addWorking noHolidays 5 10 30 = 19 := by decide
+example : addWorking noCityHolidays 5 3 30 = 10 ∧ addWorking noCityHolidays 5 10 30 = 19 := by decide
 
 /-- § 33-201 "Place of worship": owned "by a nonprofit religious organization
 for a period of ten years prior to the later of October 13, 2010 or the date an
@@ -128,7 +131,7 @@ def inScope (s : Status) (interiorOnly changesExterior : Bool) : Bool :=
 
 /-- § 33-203(c): "a fine of not less than $50.00 nor more than $500.00 for each
 violation. Each day ... a separate offense." -/
-def fineRange (days : Nat) : Nat × Nat := (50 * days, 500 * days)
+def fineRange (days : Nat) : Cents × Cents := (perDay (dollars 50) days, perDay (dollars 500) days)
 
 /-- What may be built after an unlawful demolition, § 33-203(d). -/
 inductive AfterDemolition where
@@ -194,7 +197,7 @@ example : districtSupported 67 100 = true ∧ districtSupported 66 100 = false :
 /-- § 33-222.1(d)(1), (e): notice "Within 30 days after determining the
 application is initially complete"; response forms "not later than the
 thirtieth day after the date on the notice". -/
-def within30 (start day : Nat) : Bool := day ≤ start + 30
+def within30 (start day : Nat) : Bool := withinDaysStrict ⟨start⟩ ⟨day⟩ 30
 
 /-- § 33-222.1(g): property left out of a district "shall be ineligible for
 inclusion ... for a period of one year". Months. -/
@@ -254,18 +257,18 @@ example : ageOkDistrict 5 10 false = true ∧ ageOkDistrict 6 10 false = false :
 /-- § 33-225(a): "if the HAHC does not act ... within 60 days of the public
 hearing ..., the HAHC shall be deemed to have recommended the designation". -/
 def deemedRecommended (hearingDay today : Nat) (acted : Bool) : Bool :=
-  !acted && hearingDay + 60 < today
+  !acted && !withinDaysStrict ⟨hearingDay⟩ ⟨today⟩ 60
 
 /-- § 33-226(a), (c): notice "not less than 30 days before the date of the
 public hearing"; (b): a letter "no later than the fifth day before"; (c)(3):
 signs "in at least four locations". -/
-def noticeOk (noticeDay hearingDay : Nat) : Bool := noticeDay + 30 ≤ hearingDay
-def letterOk (letterDay hearingDay : Nat) : Bool := letterDay + 5 ≤ hearingDay
+def noticeOk (noticeDay hearingDay : Nat) : Bool := daysBefore 30 ⟨noticeDay⟩ ⟨hearingDay⟩
+def letterOk (letterDay hearingDay : Nat) : Bool := daysBefore 5 ⟨letterDay⟩ ⟨hearingDay⟩
 def districtSignsOk (signs : Nat) : Bool := decide (4 ≤ signs)
 
 /-- § 33-227(c): the director notifies the owner of a reclassification "not
 later than 15 days before the meeting". -/
-def reclassNoticeOk (noticeDay meetingDay : Nat) : Bool := noticeDay + 15 ≤ meetingDay
+def reclassNoticeOk (noticeDay meetingDay : Nat) : Bool := daysBefore 15 ⟨noticeDay⟩ ⟨meetingDay⟩
 
 /-- § 33-228(b): HAHC considers a certificate of non-designation "within 35
 days" of a complete application; if it "does not act ... within the later of
@@ -361,10 +364,10 @@ days before the date of the meeting"; (2): others "within three days of
 submission". -/
 def bigSignOk (wFt hFt fromStreet postedDay meetingDay : Nat) : Bool :=
   decide ((4 ≤ wFt ∧ 8 ≤ hFt) ∨ (8 ≤ wFt ∧ 4 ≤ hFt)) && decide (fromStreet ≤ 15) &&
-  decide (postedDay + 10 ≤ meetingDay)
+  daysBefore 10 ⟨postedDay⟩ ⟨meetingDay⟩
 
 def yardSignOk (fromStreet submittedDay postedDay : Nat) : Bool :=
-  decide (fromStreet ≤ 15) && decide (postedDay ≤ submittedDay + 3)
+  decide (fromStreet ≤ 15) && withinDaysStrict ⟨submittedDay⟩ ⟨postedDay⟩ 3
 
 /-- § 33-238.1(a): one sign facing each bordering street; beyond four, the
 director may approve an alternative. -/
@@ -383,8 +386,8 @@ def coaDeemedApproved (meetingsConsidered : Nat) (acted consented : Bool) : Bool
 /-- § 33-240(a)(3): "In the event of a conflict between the criteria in this
 division and the design guidelines, more restrictive criteria shall control";
 § 33-267(b)(3): guidelines "may be stricter ... and shall not be more
-lenient". For an upper limit, the lower controls. -/
-def controlling (article guidelines : Nat) : Nat := min article guidelines
+lenient". For an upper limit, the lower controls: Common's `controllingCeiling`. -/
+example : controllingCeiling 35 30 = 30 := rfl
 
 /-- § 33-241: all eleven criteria, "as applicable", each a finding (a Bool). -/
 def alterationCOA (criteria : List Bool) : Bool := criteria.all id
@@ -431,7 +434,7 @@ def signAdmin (sqFt : Nat) (noHarm : Bool) : Bool := decide (sqFt ≤ 25) && noH
 /-- § 33-241.1(e): if the director does not approve "within 15 business days",
 the application goes to the HAHC. -/
 def referredToHAHC (receivedDay today : Nat) (approved : Bool) : Bool :=
-  !approved && addWorking noHolidays receivedDay 15 60 < today
+  !approved && addWorking noCityHolidays receivedDay 15 60 < today
 
 /-- § 33-241.1(g), second sentence as printed: "Design guidelines for an
 individual historic district remove the administrative approval of additions
@@ -537,7 +540,7 @@ def repairToHAHC (holiday : Nat → Bool) (receivedDay today : Nat) (issued : Bo
   !issued && addWorking holiday receivedDay 3 30 < today
 
 /-- Received on a Friday: Wednesday is the last working day for the director. -/
-example : repairToHAHC noHolidays 5 10 false = false ∧ repairToHAHC noHolidays 5 11 false = true := by
+example : repairToHAHC noCityHolidays 5 10 false = false ∧ repairToHAHC noCityHolidays 5 11 false = true := by
   decide
 
 /-! ## § 33-253: appeals -/
@@ -546,8 +549,8 @@ example : repairToHAHC noHolidays 5 10 false = false ∧ repairToHAHC noHolidays
 HAHC renders its decision", or for demolition "not earlier than 90 days after
 the denial ... and not later than 120 days". -/
 def appealTimely (demolition : Bool) (decisionDay filedDay : Nat) : Bool :=
-  if demolition then decisionDay + 90 ≤ filedDay && filedDay ≤ decisionDay + 120
-  else filedDay ≤ decisionDay + 10
+  if demolition then decisionDay + 90 ≤ filedDay && withinDaysStrict ⟨decisionDay⟩ ⟨filedDay⟩ 120
+  else withinDaysStrict ⟨decisionDay⟩ ⟨filedDay⟩ 10
 
 example : appealTimely true 0 89 = false ∧ appealTimely true 0 90 = true ∧ appealTimely true 0 121 = false := by
   decide
@@ -555,8 +558,9 @@ example : appealTimely true 0 89 = false ∧ appealTimely true 0 90 = true ∧ a
 /-- § 33-253(c): "If the HPAB does not make a decision on the appeal within 45
 days ..., the decision of the HAHC ... shall be deemed affirmed"; (d): notice
 "no less than ten days before". -/
-def hpabDeemedAffirmed (filedDay today : Nat) (decided : Bool) : Bool := !decided && filedDay + 45 < today
-def hpabNoticeOk (noticeDay meetingDay : Nat) : Bool := noticeDay + 10 ≤ meetingDay
+def hpabDeemedAffirmed (filedDay today : Nat) (decided : Bool) : Bool :=
+  !decided && !withinDaysStrict ⟨filedDay⟩ ⟨today⟩ 45
+def hpabNoticeOk (noticeDay meetingDay : Nat) : Bool := daysBefore 10 ⟨noticeDay⟩ ⟨meetingDay⟩
 
 /-- § 33-253(a): the HPAB's five members; "Three members ... shall constitute a
 quorum". -/
@@ -577,7 +581,7 @@ def coaValid (monthsSinceEffective : Nat) : Bool := decide (monthsSinceEffective
 /-- § 33-266(b)(2), § 33-268(a): notice to owners "not less than 15 days
 before" each meeting or hearing; (a): guidelines prepared "within one year
 after the creation of an historic district" if applicants submit none. -/
-def guidelinesNoticeOk (noticeDay meetingDay : Nat) : Bool := noticeDay + 15 ≤ meetingDay
+def guidelinesNoticeOk (noticeDay meetingDay : Nat) : Bool := daysBefore 15 ⟨noticeDay⟩ ⟨meetingDay⟩
 
 /-- § 33-275: "The director shall not issue a 90-day waiver certificate for any
 property located within the OSWPHD." -/

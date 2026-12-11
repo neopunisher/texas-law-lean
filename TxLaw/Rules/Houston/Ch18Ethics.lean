@@ -1,4 +1,5 @@
 import TxLaw.Rules.Core
+import TxLaw.Rules.Houston.Common
 import TxLaw.Houston.Gen
 
 /-!
@@ -7,7 +8,7 @@ import TxLaw.Houston.Gen
 Written from the printed code (Supplement No. 92; Chapter 18 as amended through
 Ord. No. 2026-650), in three passes:
 
-1. **Types** – dollars, calendar days and weekdays, election years, the facts
+1. **Types** – money in cents, calendar days and weekdays, election years, the facts
    of a contribution, a lobbyist's spending, a filing.
 2. **The text, article by article** – Art. I: the § 18-2 definitions the rules
    use and the § 18-3 standards as a predicate; § 18-5. Art. II: the ethics
@@ -82,7 +83,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch18Ethics
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- State law the chapter cites: Penal Code § 36.10 (benefits), Election Code
 § 251.001 (definitions) and ch. 254 (reports), Government Code § 553.002
@@ -108,19 +109,15 @@ def houstonCites : List String :=
 
 /-! ## 1. Types -/
 
-/-- `k` days after `d`. -/
-def plusDays (d : Day) (k : Nat) : Day := ⟨d.n + k⟩
-
-/-- Saturday or Sunday (`Day.weekday`: Monday 0 to Sunday 6). -/
-def weekend (d : Day) : Bool := 5 ≤ d.weekday
+/-! Days after a day are `Day.plus`, weekends `isWeekend`, from `Common`. -/
 
 /-! ## 2. The text -/
 
 /-! ### Art. I: definitions and standards -/
 
 /-- § 18-2 "Contract means each contract having a value in excess of
-$50,000.00". Dollars. -/
-def isContract (value : Nat) : Bool := 50_000 < value
+$50,000.00". -/
+def isContract (value : Cents) : Bool := dollars 50_000 < value
 
 /-- § 18-2 "Donated means provided without charge ... or for compensation of
 $1.00 per year or less." Cents a year. -/
@@ -145,7 +142,7 @@ inductive AwardStart where
 /-- §§ 18-2, 18-36(c): both periods end "upon the 30th day after the award ...
 or a determination that the contract will not be awarded". Is day `t` inside
 the period that starts at `start`? -/
-def inAwardPeriod (start award t : Day) : Bool := start ≤ t && t ≤ plusDays award 30
+def inAwardPeriod (start award t : Day) : Bool := start ≤ t && t ≤ award.plus 30
 
 /-- § 18-3(a): the standards for every city official, as Bool facts. The
 judgments ("conflicts", "substantial interest") are inputs. -/
@@ -174,13 +171,13 @@ def violates18_3a (c : Conduct) : Bool :=
 contractor during a contract award period or any time when the city official
 knows the contractor is interested in any contract of any value." With
 "contract" as § 18-2 defines it. -/
-def contractorBenefitBarred (inPeriod knowsInterest : Bool) (contractValue : Nat) : Bool :=
+def contractorBenefitBarred (inPeriod knowsInterest : Bool) (contractValue : Cents) : Bool :=
   inPeriod || (knowsInterest && isContract contractValue)
 
 /-- § 18-3(a)(10) read with "of any value" taking the context exception of
 § 18-2 ("where the context clearly indicates a different meaning"): any
 contract, whatever its value. -/
-def contractorBenefitBarredAnyValue (inPeriod knowsInterest : Bool) (_contractValue : Nat) : Bool :=
+def contractorBenefitBarredAnyValue (inPeriod knowsInterest : Bool) (_contractValue : Cents) : Bool :=
   inPeriod || knowsInterest
 
 /-- § 18-3(c)(1): a salaried official may not represent a private interest
@@ -225,7 +222,7 @@ def ordinance87_59 : Day := date 1987 1 14
 
 /-- § 18-17(a): an advisory opinion "not later than the 60th day after the date
 the commission receives the written request". -/
-def opinionDue (received : Day) : Day := plusDays received 60
+def opinionDue (received : Day) : Day := received.plus 60
 
 /-! ### Art. III: financial disclosure -/
 
@@ -235,7 +232,7 @@ def annualStatementDue (year : Nat) : Day := date year 4 30
 
 /-- § 18-21(e): an appointee files "not later than 15 days following such
 appointment", for "the 12 months preceding". -/
-def appointeeDue (appointed : Day) : Day := plusDays appointed 15
+def appointeeDue (appointed : Day) : Day := appointed.plus 15
 
 /-- § 18-21(f): statements kept "not less than five years". -/
 def statementRetentionYears : Nat := 5
@@ -246,33 +243,34 @@ for a place on the ballot ...; or (2) the fifth day before the date of the
 election". § 18-21(c) points to "the filing date provided herein" but gives
 none. -/
 def candidateDue (ballotDeadline election : Day) : Day :=
-  let a := plusDays ballotDeadline 20
+  let a := ballotDeadline.plus 20
   let b : Day := ⟨election.n - 5⟩
   if a.n ≤ b.n then a else b
 
 /-- § 18-21(g): the dollar thresholds. -/
-def incomeThreshold : Nat := 250      -- (2), (4), (5), (6), (10) "in excess of $250.00"
-def liabilityThreshold : Nat := 1_000 -- (13) "in excess of $1,000.00"
+def incomeThreshold : Cents := dollars 250        -- (2), (4), (5), (6), (10) "in excess of $250.00"
+def liabilityThreshold : Cents := dollars 1_000   -- (13) "in excess of $1,000.00"
 def ownershipForClients : Nat := 20   -- (2) "at least a 20 percent interest"
 def clientShareReported : Nat := 10   -- (2) "at least ten percent of ... gross income"
 
 /-- § 18-21(g)(6): a gift "in excess of $250.00, or a series of gifts from the
 same source, the total value of which exceeds $250.00", unless from a relative
 within the second degree. -/
-def giftReported (gifts : List Nat) (relative : Bool) : Bool :=
+def giftReported (gifts : List Cents) (relative : Bool) : Bool :=
   !relative && incomeThreshold < gifts.foldl (· + ·) 0
 
-/-- § 18-21(h)(1): the amount categories. Dollars. -/
-def amountCategory (v : Nat) : Nat :=
-  if v < 1_000 then 1 else if v < 10_000 then 2 else if v < 50_000 then 3
-  else if v < 100_000 then 4 else if v < 500_000 then 5 else if v < 1_000_000 then 6 else 7
+/-- § 18-21(h)(1): the amount categories. Cents. -/
+def amountCategory (v : Cents) : Nat :=
+  if v < 1_000_00 then 1 else if v < 10_000_00 then 2 else if v < 50_000_00 then 3
+  else if v < 100_000_00 then 4 else if v < 500_000_00 then 5 else if v < 1_000_000_00 then 6 else 7
 
 /-- § 18-21(h)(1), each category's bounds as the text states them:
 `(lower, upper)`, `none` for no bound. -/
-def categoryBounds : Nat → Option Nat × Option Nat
-  | 1 => (none, some 1_000) | 2 => (some 1_000, some 10_000) | 3 => (some 10_000, some 50_000)
-  | 4 => (some 50_000, some 100_000) | 5 => (some 100_000, some 500_000)
-  | 6 => (some 500_000, some 1_000_000) | _ => (some 1_000_000, none)
+def categoryBounds : Nat → Option Cents × Option Cents
+  | 1 => (none, some 1_000_00) | 2 => (some 1_000_00, some 10_000_00)
+  | 3 => (some 10_000_00, some 50_000_00) | 4 => (some 50_000_00, some 100_000_00)
+  | 5 => (some 100_000_00, some 500_000_00) | 6 => (some 500_000_00, some 1_000_000_00)
+  | _ => (some 1_000_000_00, none)
 
 /-- § 18-21(h)(2): the interest-rate categories, in tenths of a percent.
 "Not more than five", "greater than five ... not more than ten", ..., "more
@@ -285,23 +283,24 @@ def rateCategory (tenths : Nat) : Nat :=
 holiday" moves "to 5:00 p.m. of the next day which is not". Up to a week ahead
 (enough for any weekend and holiday run). -/
 def filingDeadline (holidays : List Day) (d : Day) : Day :=
-  let ok (x : Day) : Bool := !weekend x && !holidays.contains x
-  match (List.range 8).find? (fun k => ok (plusDays d k)) with
-  | some k => plusDays d k
-  | none => plusDays d 8
+  let ok (x : Day) : Bool := !isWeekend x && !holidays.contains x
+  match (List.range 8).find? (fun k => ok (d.plus k)) with
+  | some k => d.plus k
+  | none => d.plus 8
 
 /-- Houston § 1-2, "Computation of time", for comparison: the last day moves
 only if "a Sunday or a legal holiday". It governs periods counted before a
-proceeding, not § 18-21's fixed dates. -/
+proceeding, not § 18-21's fixed dates. Unlike `Common.rollPastSunday`, holidays
+are a list and the search gives up after 8 days (rollPastSunday: 31). -/
 def codeDeadline (holidays : List Day) (d : Day) : Day :=
-  let ok (x : Day) : Bool := x.weekday != 6 && !holidays.contains x
-  match (List.range 8).find? (fun k => ok (plusDays d k)) with
-  | some k => plusDays d k
-  | none => plusDays d 8
+  let ok (x : Day) : Bool := !isSunday x && !holidays.contains x
+  match (List.range 8).find? (fun k => ok (d.plus k)) with
+  | some k => d.plus k
+  | none => d.plus 8
 
 /-- § 18-26: "not less than $100.00 nor more than $500.00 for each violation",
-each day separate. Dollars. -/
-def disclosureFineRange : Nat × Nat := (100, 500)
+each day separate. -/
+def disclosureFineRange : Cents × Cents := (dollars 100, dollars 500)
 
 /-! ### Art. IV: contributions -/
 
@@ -315,23 +314,23 @@ def cycleB (e : Nat) : Nat × Nat := (e + 3, e + 4)
 
 /-- § 18-38(a): "No person shall make contributions to any single candidate in
 excess of $5,000.00 per contribution cycle. No political committee ... in
-excess of $10,000.00". Dollars. -/
-def contributionCap (politicalCommittee : Bool) : Nat :=
-  if politicalCommittee then 10_000 else 5_000
+excess of $10,000.00". -/
+def contributionCap (politicalCommittee : Bool) : Cents :=
+  if politicalCommittee then dollars 10_000 else dollars 5_000
 
-def withinCap (politicalCommittee : Bool) (cycleTotal : Nat) : Bool :=
+def withinCap (politicalCommittee : Bool) (cycleTotal : Cents) : Bool :=
   cycleTotal ≤ contributionCap politicalCommittee
 
 /-- § 18-38(b): carried-over funds "not to exceed the maximum contribution that
 the candidate may accept from a single donor under subsection (a), regardless
 of category". **A choice:** both readings are given, the person cap and the
 larger cap. -/
-def carryOverPersonReading : Nat := contributionCap false
-def carryOverLargestReading : Nat := max (contributionCap false) (contributionCap true)
+def carryOverPersonReading : Cents := contributionCap false
+def carryOverLargestReading : Cents := max (contributionCap false) (contributionCap true)
 
 /-- § 18-38(b): in a run-off, the statement of intent "within three days after
 the run-off election is called". -/
-def runoffIntentDue (called : Day) : Day := plusDays called 3
+def runoffIntentDue (called : Day) : Day := called.plus 3
 
 /-- § 18-32: no delivery or acceptance in a city building; defenses: carrier
 delivery, or an authorized fundraiser under a written agreement. -/
@@ -345,34 +344,33 @@ def employeeSolicitationOffense (offDutyOrLeave : Bool) : Bool := !offDutyOrLeav
 /-- § 18-34: no contribution from an adverse litigant, or a holder of "ten
 percent or more" of one, if the suit "seeks recovery of an unspecified amount
 or of an amount in excess of $50,000.00"; not the litigant's attorneys. -/
-def litigantBarred (adverse : Bool) (ownershipPercent : Option Nat) (claim : Option Nat)
+def litigantBarred (adverse : Bool) (ownershipPercent : Option Nat) (claim : Option Cents)
     (attorney : Bool) : Bool :=
   adverse && !attorney &&
     (match ownershipPercent with | some p => 10 ≤ p | none => true) &&
-    (match claim with | some c => 50_000 < c | none => true)
+    (match claim with | some c => dollars 50_000 < c | none => true)
 
 /-- §§ 18-34, 18-36(a): an unknowingly accepted contribution goes back "within
 ten days after the candidate becomes aware". -/
-def returnDue (aware : Day) : Day := plusDays aware 10
+def returnDue (aware : Day) : Day := aware.plus 10
 
 /-- § 18-36(b): the list of awards posted "by the 14th day after a city council
 meeting". -/
-def awardListDue (meeting : Day) : Day := plusDays meeting 14
+def awardListDue (meeting : Day) : Day := meeting.plus 14
 
-/-- § 18-41, § 18-84(b), § 18-104(b): "punishable as provided in section 1-6",
-a fine "not exceeding $500.00". -/
-def section1_6Max : Nat := 500
+/-! § 18-41, § 18-84(b), § 18-104(b): "punishable as provided in section 1-6",
+a fine "not exceeding $500.00": `Common.generalFineCap`. -/
 
 /-! ### Art. V: lobbying -/
 
 /-- § 18-72(a)(1)–(2): spending or pay of "$200.00 or more in a calendar
-quarter, or $800.00 or more in a calendar year". Dollars for each quarter. -/
-def thresholdMet (q1 q2 q3 q4 : Nat) : Bool :=
-  200 ≤ q1 || 200 ≤ q2 || 200 ≤ q3 || 200 ≤ q4 || 800 ≤ q1 + q2 + q3 + q4
+quarter, or $800.00 or more in a calendar year". Cents for each quarter. -/
+def thresholdMet (q1 q2 q3 q4 : Cents) : Bool :=
+  200_00 ≤ q1 || 200_00 ≤ q2 || 200_00 ≤ q3 || 200_00 ≤ q4 || 800_00 ≤ q1 + q2 + q3 + q4
 
 /-- The quarterly test alone. -/
-def quarterlyMet (q1 q2 q3 q4 : Nat) : Bool :=
-  200 ≤ q1 || 200 ≤ q2 || 200 ≤ q3 || 200 ≤ q4
+def quarterlyMet (q1 q2 q3 q4 : Cents) : Bool :=
+  200_00 ≤ q1 || 200_00 ≤ q2 || 200_00 ≤ q3 || 200_00 ≤ q4
 
 /-- Why a person communicates. -/
 inductive Basis where
@@ -405,15 +403,9 @@ def registrationDefense (news hearingOnly urgingMembers payingRegistrant eventOn
 
 /-- § 18-74(a): register "not later than five working days after" the first
 communication; (c) "A registration expires one year from the date of its
-filing". Working days counted Monday to Friday, holidays ignored. -/
-def workingDaysAfter (d : Day) : Nat → Day
-  | 0 => d
-  | k + 1 =>
-    let next := workingDaysAfter d k
-    let n1 := plusDays next 1
-    if n1.weekday == 5 then plusDays next 3 else if n1.weekday == 6 then plusDays next 2 else n1
-
-def registrationDue (firstContact : Day) : Day := workingDaysAfter firstContact 5
+filing". Working days counted Monday to Friday, holidays ignored
+(`plusBusinessDays noHolidays`). -/
+def registrationDue (firstContact : Day) : Day := plusBusinessDays noHolidays firstContact 5
 
 /-- § 18-75(a): reports "between the first and tenth day of April, July,
 October and January". -/
@@ -428,8 +420,8 @@ inductive GiftTreatment where
   | itemized | aggregated | notReported
   deriving DecidableEq, Repr
 
-def giftTreatment (dollars : Nat) : GiftTreatment :=
-  if 250 ≤ dollars then .itemized else if 25 < dollars then .aggregated else .notReported
+def giftTreatment (amount : Cents) : GiftTreatment :=
+  if dollars 250 ≤ amount then .itemized else if dollars 25 < amount then .aggregated else .notReported
 
 /-- § 18-75(b): records kept "for six years"; (c) information to the registrant
 "at least five days before" the report is due; § 18-77(a): termination
@@ -470,21 +462,22 @@ def lobbyingOffense (violation intentionalOrKnowing : Bool) : Bool := violation 
 /-- § 18-85(c): if the person has not filed "before the twenty-first day after
 the date on which the notice was deposited in the mail", the city attorney
 "shall file a sworn complaint". § 18-86(c) repeats it with "21st". -/
-def complaintRequired85 (mailed filed : Day) : Bool := (plusDays mailed 21).n ≤ filed.n
-def complaintRequired86 (mailed filed : Day) : Bool := (plusDays mailed 21).n ≤ filed.n
+def complaintRequired85 (mailed filed : Day) : Bool := (mailed.plus 21).n ≤ filed.n
+def complaintRequired86 (mailed filed : Day) : Bool := (mailed.plus 21).n ≤ filed.n
 
 /-- § 18-88(a)–(b): for "the one year period following his departure date", no
 contract with the city, no "more than a 20 percent interest" in a city
 contractor, and no lobbying, except "primarily acting for his own benefit" or
 an uncompensated civic communication. (d) The departure date is the last day
-of leave if leave is taken. -/
+of leave if leave is taken. The year runs to the same date next year; unlike
+`Common.plusYears`, 29 February maps to 1 March, not 28 February. -/
 def departureDate (lastDayWorked : Day) (leaveEnds : Option Day) : Day :=
   match leaveEnds with | some l => l | none => lastDayWorked
 
 def formerOfficialBarred (departed t : Day) (interestPercent : Nat) (contractsDirectly : Bool) : Bool :=
   t ≤ yearsAfter departed && (contractsDirectly || 20 < interestPercent)
 where
-  yearsAfter (d : Day) : Day := let (y, m, dd) := d.ymd; date (y + 1) m dd
+  yearsAfter (d : Day) : Day := anniversary d 1
 
 /-- § 18-88(f): a contractor that hires, within a year of the contract, an
 employee with "substantial and personal involvement" may be barred "for a
@@ -507,17 +500,17 @@ def topic18_16 : Char → Topic16
 
 /-- § 18-103(b): occupation and employer for contributors whose contributions
 "in the aggregate exceed $500.00 in a reporting period". -/
-def occupationRequired (aggregate : Nat) : Bool := 500 < aggregate
+def occupationRequired (aggregate : Cents) : Bool := dollars 500 < aggregate
 
 /-- § 18-103(c)(1): paper filing allowed with an affidavit of no computer
 records and no more than $20,000 in contributions or expenditures a year. -/
-def paperAllowed (affidavit usesComputer : Bool) (contributions expenditures : Nat) : Bool :=
-  affidavit && !usesComputer && contributions ≤ 20_000 && expenditures ≤ 20_000
+def paperAllowed (affidavit usesComputer : Bool) (contributions expenditures : Cents) : Bool :=
+  affidavit && !usesComputer && contributions ≤ dollars 20_000 && expenditures ≤ dollars 20_000
 
 /-- § 18-105(a): the city secretary "shall, within two business days following
 the date of each report's receipt, instruct" the IT director to post it. The
 last day to instruct. -/
-def postingDue (received : Day) : Day := workingDaysAfter received 2
+def postingDue (received : Day) : Day := plusBusinessDays noHolidays received 2
 
 /-! ## 3. Statements and proofs -/
 
@@ -525,16 +518,17 @@ def postingDue (received : Day) : Day := workingDaysAfter received 2
 
 /-- Every "contract" is over $50,000, so "a contract of any value" adds nothing:
 a $10,000 agreement is never a contract. -/
-theorem any_value_is_over_fifty_thousand (v : Nat) (h : isContract v = true) : 50_000 < v := by
+theorem any_value_is_over_fifty_thousand (v : Cents) (h : isContract v = true) : dollars 50_000 < v := by
   simpa [isContract] using h
 
 /-- A benefit from a contractor known to want a $10,000 contract: allowed on the
 defined-term reading, barred on the any-value reading; the readings agree above
 $50,000. -/
 theorem any_value_readings_differ :
-    contractorBenefitBarred false true 10_000 = false ∧
-    contractorBenefitBarredAnyValue false true 10_000 = true ∧
-    contractorBenefitBarred false true 50_001 = contractorBenefitBarredAnyValue false true 50_001 := by
+    contractorBenefitBarred false true (dollars 10_000) = false ∧
+    contractorBenefitBarredAnyValue false true (dollars 10_000) = true ∧
+    contractorBenefitBarred false true (dollars 50_001) =
+      contractorBenefitBarredAnyValue false true (dollars 50_001) := by
   decide
 
 /-- § 18-2's award period starts at publication, § 18-36(c)'s at the agenda
@@ -581,22 +575,22 @@ example : opinionDue (date 2026 1 15) = date 2026 3 16 := by decide
 /-! ### Art. III -/
 
 /-- Is `v` within the bounds § 18-21(h)(1) states for category `c`? -/
-def inBounds (v c : Nat) : Bool :=
+def inBounds (v : Cents) (c : Nat) : Bool :=
   match categoryBounds c with
   | (lo, hi) => lo.all (· ≤ v) && hi.all (v < ·)
 
 /-- The amount categories cover every amount, and each amount lies within the
 bounds stated for its category. -/
-theorem categories_partition (v : Nat) :
+theorem categories_partition (v : Cents) :
     1 ≤ amountCategory v ∧ amountCategory v ≤ 7 ∧ inBounds v (amountCategory v) = true := by
   unfold amountCategory
   repeat' split
   all_goals simp [inBounds, categoryBounds]
-  all_goals omega
+  all_goals (simp only [Cents] at *; omega)
 
 /-- Boundaries: $999 is I, $1,000 is II, $999,999 is VI, $1,000,000 is VII. -/
-example : amountCategory 999 = 1 ∧ amountCategory 1_000 = 2 ∧ amountCategory 999_999 = 6 ∧
-    amountCategory 1_000_000 = 7 := by decide
+example : amountCategory (dollars 999) = 1 ∧ amountCategory (dollars 1_000) = 2 ∧
+    amountCategory (dollars 999_999) = 6 ∧ amountCategory (dollars 1_000_000) = 7 := by decide
 
 /-- Interest of exactly 5 % is category I; 5.1 % is II; exactly 20 % is IV;
 20.1 % is V. -/
@@ -604,8 +598,9 @@ example : rateCategory 50 = 1 ∧ rateCategory 51 = 2 ∧ rateCategory 200 = 4 �
   decide
 
 /-- Three $100 gifts from one source are reported; from a sibling, not. -/
-example : giftReported [100, 100, 100] false = true ∧ giftReported [100, 100, 100] true = false ∧
-    giftReported [250] false = false := by decide
+example : giftReported [dollars 100, dollars 100, dollars 100] false = true ∧
+    giftReported [dollars 100, dollars 100, dollars 100] true = false ∧
+    giftReported [dollars 250] false = false := by decide
 
 /-- April 30, 2028 is a Sunday: under § 18-23 the statement is due Monday,
 May 1. -/
@@ -628,7 +623,8 @@ theorem candidate_deadline_from_state :
 example : appointeeDue (date 2026 6 1) = date 2026 6 16 := by decide
 
 /-- The disclosure fine is within § 1-6's ceiling and Class C's. -/
-example : disclosureFineRange.2 ≤ section1_6Max ∧ section1_6Max = maxFine .classC := by decide
+example : disclosureFineRange.2 ≤ generalFineCap ∧ generalFineCap = dollars (maxFine .classC) := by
+  decide
 
 /-! ### Art. IV -/
 
@@ -638,17 +634,18 @@ theorem cycles_tile (e : Nat) :
   simp [cycleA, cycleB]
 
 /-- A committee may give $10,000; a person $5,000. -/
-example : withinCap false 5_000 = true ∧ withinCap false 5_001 = false ∧
-    withinCap true 10_000 = true := by decide
+example : withinCap false (dollars 5_000) = true ∧ withinCap false (dollars 5_001) = false ∧
+    withinCap true (dollars 10_000) = true := by decide
 
 /-- § 18-38(b)'s carry-over cap is $5,000 on one reading and $10,000 on the other. -/
-theorem carry_over_readings : carryOverPersonReading = 5_000 ∧ carryOverLargestReading = 10_000 := by
+theorem carry_over_readings :
+    carryOverPersonReading = dollars 5_000 ∧ carryOverLargestReading = dollars 10_000 := by
   decide
 
 /-- A litigant claiming exactly $50,000 may give; one claiming $50,001 or an
 unspecified amount may not; a 9 % owner may. -/
-example : litigantBarred true none (some 50_000) false = false ∧
-    litigantBarred true none (some 50_001) false = true ∧
+example : litigantBarred true none (some (dollars 50_000)) false = false ∧
+    litigantBarred true none (some (dollars 50_001)) false = true ∧
     litigantBarred true none none false = true ∧
     litigantBarred true (some 9) none false = false := by decide
 
@@ -659,11 +656,11 @@ example : cityBuildingOffense true true false = false := by decide
 
 /-- Four quarters each under $200 never reach $800: the annual test adds
 nothing to the quarterly one. -/
-theorem annual_threshold_redundant (q1 q2 q3 q4 : Nat) :
+theorem annual_threshold_redundant (q1 q2 q3 q4 : Cents) :
     thresholdMet q1 q2 q3 q4 = quarterlyMet q1 q2 q3 q4 := by
   simp only [thresholdMet, quarterlyMet]
-  by_cases h1 : 200 ≤ q1 <;> by_cases h2 : 200 ≤ q2 <;> by_cases h3 : 200 ≤ q3 <;>
-    by_cases h4 : 200 ≤ q4 <;> simp [h1, h2, h3, h4] <;> omega
+  by_cases h1 : 200_00 ≤ q1 <;> by_cases h2 : 200_00 ≤ q2 <;> by_cases h3 : 200_00 ≤ q3 <;>
+    by_cases h4 : 200_00 ≤ q4 <;> simp [h1, h2, h3, h4] <;> (simp only [Cents] at *; omega)
 
 /-- An in-house lawyer lobbying an agency for the employer must register; an
 outside lawyer paid to do the same act need not. -/
@@ -679,8 +676,8 @@ example : reportWindowOpen (date 2026 4 10) = true ∧ reportWindowOpen (date 20
   decide
 
 /-- A $250 gift is itemized, $26 aggregated, $25 not reported. -/
-example : giftTreatment 250 = .itemized ∧ giftTreatment 26 = .aggregated ∧
-    giftTreatment 25 = .notReported := by decide
+example : giftTreatment (dollars 250) = .itemized ∧ giftTreatment (dollars 26) = .aggregated ∧
+    giftTreatment (dollars 25) = .notReported := by decide
 
 /-- A bank loan from a lender in business two years is a defense; from one in
 business for exactly one year, not. -/
@@ -706,10 +703,12 @@ theorem notice_cross_reference_misdirected :
 /-! ### Art. VI -/
 
 /-- $500 in a period does not require the occupation; $501 does. -/
-example : occupationRequired 500 = false ∧ occupationRequired 501 = true := by decide
+example : occupationRequired (dollars 500) = false ∧ occupationRequired (dollars 501) = true := by
+  decide
 
 /-- A paper filer with $20,001 in contributions must file electronically. -/
-example : paperAllowed true false 20_001 0 = false ∧ paperAllowed true false 20_000 0 = true := by
+example : paperAllowed true false (dollars 20_001) 0 = false ∧
+    paperAllowed true false (dollars 20_000) 0 = true := by
   decide
 
 /-- A report received Thursday is sent for posting by the next Monday. -/

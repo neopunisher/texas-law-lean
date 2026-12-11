@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 2: administration (all but § 2-2)
@@ -92,7 +93,7 @@ schedule. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch02Administration
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- State sections the chapter cites or rests on. -/
 def cites : List (Code × String) :=
@@ -134,7 +135,7 @@ fee a nomination petition". Days are counted by § 1-2 ("Computation of time"):
 the filing day is not counted, election day is. `qualified` (all legally
 applicable qualifications) is a Bool input. -/
 def onBallot (qualified feePaid petition : Bool) (filed election : Day) : Bool :=
-  qualified && (feePaid || petition) && decide (filed.n + 45 ≤ election.n)
+  qualified && (feePaid || petition) && daysBefore 45 filed election
 
 /-- For an election on 2 November 2027 the last filing day is 18 September. -/
 example : onBallot true true false (date 2027 9 18) (date 2027 11 2) = true := by decide
@@ -327,13 +328,13 @@ def Title.all : List Title :=
    .asstTaxAssessor, .deputyController, .deputyAssessor, .clerkMunicipalCourts]
 
 /-- § 2-37(a): "Mayor $50,000.00 / City controller 50,000.00 / ... 25,000.00"
-for each other title. Dollars. -/
-def bondAmount : Title → Nat
-  | .mayor | .controller => 50_000
-  | _ => 25_000
+for each other title. -/
+def bondAmount : Title → Cents
+  | .mayor | .controller => dollars 50_000
+  | _ => dollars 25_000
 
 /-- The table totals $300,000. -/
-theorem bond_table_total : (Title.all.map bondAmount).sum = 300_000 := by decide
+theorem bond_table_total : (Title.all.map bondAmount).sum = dollars 300_000 := by decide
 
 /-- § 2-38: every bond indemnifies against dishonest acts; "In addition, the bonds
 covering the offices of mayor and city controller shall be conditioned for the
@@ -346,7 +347,7 @@ def faithfulPerformanceBond : Title → Bool
 or by the blanket crime policy"; § 2-39 the policy covers "all employees other
 than" those § 2-37 bonds. -/
 inductive Coverage where
-  | individual (dollars : Nat)
+  | individual (amount : Cents)
   | blanket
   deriving DecidableEq, Repr
 
@@ -364,8 +365,8 @@ lists "Deputy city controller (designated)" at $25,000, so the reference is
 exact: $25,000, while the controller's bond is $50,000 and, by § 2-38, also
 covers faithful performance. A worked check, not a gap. -/
 theorem acting_controller_bond :
-    coverage [.deputyController] = .individual 25_000 ∧
-    coverage [.controller] = .individual 50_000 ∧
+    coverage [.deputyController] = .individual (dollars 25_000) ∧
+    coverage [.controller] = .individual (dollars 50_000) ∧
     faithfulPerformanceBond .deputyController = false := by decide
 
 /-- § 2-40: who approves a bond's form: the council, by motion, for the mayor
@@ -490,10 +491,9 @@ theorem logo_offense_depends_on_reading (a : Approval) :
     sealOffense false .departmentLogo .other false a = false := by
   refine ⟨rfl, rfl, rfl⟩
 
-/-- § 1-6(a), for § 2-86 and the other offenses with no fine of their own: "a
+/- § 1-6(a), for § 2-86 and the other offenses with no fine of their own: "a
 fine of not exceeding $500.00"; "Each day any violation ... shall continue shall
-constitute a separate offense." Dollars. -/
-def generalPenaltyMax (days : Nat) : Nat := 500 * days
+constitute a separate offense." That is `Common.generalMaxFine`. -/
 
 /-! ### Copies: §§ 2-95, 2-98, 2-100, 2-101 -/
 
@@ -636,8 +636,7 @@ years from the date of issuance" (cancelled bonds and coupons, from
 cancellation), with the legal department's approval. **A choice:** the
 anniversary itself counts as lapsed. -/
 def mayDestroy (legalApproval : Bool) (issued today : Day) : Bool :=
-  let (y, m, d) := issued.ymd
-  legalApproval && decide (date (y + 15) m d ≤ today)
+  legalApproval && decide (anniversary issued 15 ≤ today)
 
 example : mayDestroy true (date 2010 6 1) (date 2025 6 1) = true := by decide
 example : mayDestroy true (date 2010 6 1) (date 2025 5 31) = false := by decide
@@ -701,21 +700,22 @@ inductive AppraisalRule where
 which the value of the fee estate is estimated to exceed $1,000,000.00", two
 appraisers; (d): "In any sale ... estimated to not exceed $1,000,000.00", at least
 one, and at or below $50,000 a qualified city employee may appraise. `none`: no
-rule stated. Dollars. -/
-def appraisalRule : Transaction → Nat → Option AppraisalRule
-  | .sale, v => if 1_000_000 < v then some .twoListed else some (.oneListed (decide (v ≤ 50_000)))
-  | .lease, v => if 1_000_000 < v then some .twoListed else none
+rule stated. -/
+def appraisalRule : Transaction → Cents → Option AppraisalRule
+  | .sale, v =>
+    if dollars 1_000_000 < v then some .twoListed else some (.oneListed (decide (v ≤ dollars 50_000)))
+  | .lease, v => if dollars 1_000_000 < v then some .twoListed else none
 
 /-- Leases of property worth $1,000,000 or less have no appraisal rule. Charter
 Art. VII, § 9 asks the council to set "the minimum monetary value ... at which
 the Council must appoint two qualified appraisers", so below it none is
 required: read as written, a small lease needs no appraisal. -/
-theorem small_lease_no_appraisal_rule (v : Nat) (h : v ≤ 1_000_000) :
+theorem small_lease_no_appraisal_rule (v : Cents) (h : v ≤ dollars 1_000_000) :
     appraisalRule .lease v = none := by
   simp [appraisalRule, Nat.not_lt.mpr h]
 
 /-- Every sale has one. -/
-theorem every_sale_has_rule (v : Nat) : (appraisalRule .sale v).isSome = true := by
+theorem every_sale_has_rule (v : Cents) : (appraisalRule .sale v).isSome = true := by
   simp only [appraisalRule]; split <;> rfl
 
 /-- § 2-241(a), (b): an appraiser may be removed from the list "for not less than
@@ -729,15 +729,16 @@ possession. -/
 def rightOfEntryOk (directorCertifiesEmergency : Bool) : Bool := directorCertifiesEmergency
 
 /-- Local Government Code § 252.021(a): competitive procedures for "an expenditure
-of more than $100,000". Dollars. -/
-def bidThreshold : Nat := 100_000
+of more than $100,000". -/
+def bidThreshold : Cents := dollars 100_000
 
 /-- § 2-263(a): the city attorney may settle a contract dispute without council
 approval when the city's payment is "less than or equal to" the amount the city
-may spend without competitive bids. Dollars. -/
-def attorneyMaySettle (payment : Nat) : Bool := payment ≤ bidThreshold
+may spend without competitive bids. -/
+def attorneyMaySettle (payment : Cents) : Bool := payment ≤ bidThreshold
 
-example : attorneyMaySettle 100_000 = true ∧ attorneyMaySettle 100_001 = false := by decide
+example : attorneyMaySettle (dollars 100_000) = true ∧ attorneyMaySettle (dollars 100_001) = false := by
+  decide
 
 /-- § 2-264(a): a lost, stolen or destroyed bond is replaced "upon receipt by the
 city of an indemnity satisfactory to the city together with an affidavit
@@ -843,20 +844,20 @@ def represented (c : ClaimFacts) : Bool :=
 
 /-- § 2-304(c): payments "shall not exceed $100,000.00 to any one person or
 $300,000.00 for any single occurrence of personal injury or death or $10,000.00 for
-a single occurrence of property damage". Dollars: (per person, per occurrence). -/
-def indemnityCaps (propertyOnly : Bool) : Nat × Nat :=
-  if propertyOnly then (10_000, 10_000) else (100_000, 300_000)
+a single occurrence of property damage". (per person, per occurrence). -/
+def indemnityCaps (propertyOnly : Bool) : Cents × Cents :=
+  if propertyOnly then (dollars 10_000, dollars 10_000) else (dollars 100_000, dollars 300_000)
 
 /-- § 2-304(d): where the Tort Claims Act limits the city's liability, all
 payments for one person's injury or death "shall not exceed $250,000.00" and for a
 single occurrence "$500,000.00". -/
-def ttcaCombinedCaps : Nat × Nat := (250_000, 500_000)
+def ttcaCombinedCaps : Cents × Cents := (dollars 250_000, dollars 500_000)
 
 /-- Civil Practice and Remedies Code § 101.023(c): a municipality's liability is
 "$250,000 for each person and $500,000 for each single occurrence for bodily
 injury or death and $100,000 for each single occurrence for injury to or
 destruction of property". -/
-def ttcaMunicipality : Nat × Nat × Nat := (250_000, 500_000, 100_000)
+def ttcaMunicipality : Cents × Cents × Cents := (dollars 250_000, dollars 500_000, dollars 100_000)
 
 /-- § 2-304(d) repeats the Act's municipal limits; (c)'s per-covered-person caps
 sit under them. -/
@@ -866,16 +867,18 @@ theorem indemnity_within_ttca :
     (indemnityCaps true).2 ≤ ttcaMunicipality.2.2 := by decide
 
 /-- § 2-304(a)–(c): what the city pays of a judgment against a represented person.
-(b) excludes exemplary damages and damages for official misconduct. Dollars. -/
-def cityPays (c : ClaimFacts) (compensatory _exemplary misconduct paidBefore : Nat)
-    (propertyOnly : Bool) : Nat :=
+(b) excludes exemplary damages and damages for official misconduct. -/
+def cityPays (c : ClaimFacts) (compensatory _exemplary misconduct paidBefore : Cents)
+    (propertyOnly : Bool) : Cents :=
   if represented c then min (compensatory - misconduct) ((indemnityCaps propertyOnly).1 - paidBefore)
   else 0
 
 /-- Exemplary damages are never paid. -/
 theorem exemplary_not_paid (c : ClaimFacts) (comp ex mis pb : Nat) (p : Bool) :
     cityPays c comp ex mis pb p ≤ comp := by
-  unfold cityPays; split <;> omega
+  unfold cityPays; split
+  · exact Nat.le_trans (Nat.min_le_left _ _) (Nat.sub_le _ _)
+  · exact Nat.zero_le _
 
 /-! ## 4. Boards and commissions: Art. XI -/
 
@@ -1061,7 +1064,7 @@ meetings ... during any 12-month period". Absence dates, earliest first. **A
 choice:** a period runs from a date to the day before its anniversary. -/
 def threeAbsencesIn12Months : List Day → Bool
   | a :: b :: c :: rest =>
-    (let (y, m, d) := a.ymd; decide (c < date (y + 1) m d) && decide (a ≤ b) && decide (b ≤ c)) ||
+    (decide (c < anniversary a 1) && decide (a ≤ b) && decide (b ≤ c)) ||
     threeAbsencesIn12Months (b :: c :: rest)
   | _ => false
 
@@ -1149,16 +1152,19 @@ def securityViolation (f : SecurityFacts) : Bool :=
 
 /-- § 2-419: "fined an amount not less than $100.00, nor more than $500.00. Each
 day that any such violation continues shall constitute and be punishable as a
-separate offense." Dollars, over `days` days. -/
-def securityFineRange (days : Nat) : Nat × Nat := (100 * days, 500 * days)
+separate offense." Over `days` days. -/
+def securityFineRange (days : Nat) : Cents × Cents := (perDay (dollars 100) days, perDay (dollars 500) days)
 
 /-- § 2-419's daily maximum is § 1-6's and Local Government Code § 54.001(b)'s
 $500. -/
 theorem security_fine_within_limits (days : Nat) :
-    (securityFineRange days).2 = generalPenaltyMax days ∧
+    (securityFineRange days).2 = generalMaxFine days ∧
     (securityFineRange days).1 ≤ (securityFineRange days).2 := by
   refine ⟨rfl, ?_⟩
-  simp only [securityFineRange]; omega
+  exact Nat.mul_le_mul_right days (by decide)
+
+/-- And the daily $500 is within Local Government Code § 54.001(b). -/
+example : withinStateCap .ordinary (dollars 500) = true := by decide
 
 /-- § 2-415(d), (e): a person who fails to comply with weapons regulations may be
 told to depart; one who "enters or remains on city premises after written notice

@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 29, Articles III–VII: parks, subdivisions, sales lots
@@ -78,7 +79,7 @@ follows § 29-125. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch29ParksAndSalesLots
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state authority for enforcing a municipal ordinance, and the
 Occupations Code chapter that replaced Article 5221f (manufactured housing
@@ -174,16 +175,16 @@ def licenseValidIn (licenseYear year : Nat) : Bool := licenseYear == year
 plus the annual calendar year license fee and the annual fees for each
 manufactured home lot ... The annual license and fees shall not be prorated."
 `f` is (original, annual, per lot), from the city fee schedule (§ 29-160). -/
-def originalFees (f : Nat × Nat × Nat) (lots : Nat) : Nat := f.1 + f.2.1 + f.2.2 * lots
+def originalFees (f : Cents × Cents × Cents) (lots : Nat) : Cents := f.1 + f.2.1 + f.2.2 * lots
 
 /-- § 29-78(b): renewal pays the license and the per-lot fees, not the original fee. -/
-def renewalFees (f : Nat × Nat × Nat) (lots : Nat) : Nat := f.2.1 + f.2.2 * lots
+def renewalFees (f : Cents × Cents × Cents) (lots : Nat) : Cents := f.2.1 + f.2.2 * lots
 
 /-- No proration: a license applied for in December costs what one applied
 for in January does, and lasts to December 31 only. -/
-theorem no_proration (f : Nat × Nat × Nat) (lots : Nat) :
+theorem no_proration (f : Cents × Cents × Cents) (lots : Nat) :
     originalFees f lots = renewalFees f lots + f.1 := by
-  simp only [originalFees, renewalFees]; omega
+  simp only [originalFees, renewalFees]; rw [Nat.add_assoc, Nat.add_comm]
 
 /-- § 29-77: notice "within 24 hours after having sold, transferred ... any
 interest in, or control of" the park; the transferee may operate "for a period
@@ -235,7 +236,7 @@ hearing" (§ 1-2: the mailing day not counted, the hearing day counted); the
 examiner may not be one "who participated in the active conduct of the
 investigation". -/
 def revocationHearingOk (mailedDay hearingDay : Nat) (examinerInvestigated : Bool) : Bool :=
-  mailedDay + 10 ≤ hearingDay && !examinerInvestigated
+  daysBefore 10 ⟨mailedDay⟩ ⟨hearingDay⟩ && !examinerInvestigated
 
 /-- § 29-82(d): after expiry or revocation the city gives occupants notice "to
 vacate the premises within a period of 30 days"; failing is a misdemeanor. -/
@@ -245,7 +246,7 @@ def occupantInViolation (daysSinceNotice : Nat) (stillThere : Bool) : Bool :=
 /-- § 29-126: the appeal "must be received ... by the city secretary within ten
 calendar days from the date of the license denial or revocation." -/
 def licenseAppealTimely (decisionDay receivedDay : Nat) : Bool :=
-  decisionDay ≤ receivedDay && receivedDay ≤ decisionDay + 10
+  decisionDay ≤ receivedDay && withinDaysStrict ⟨decisionDay⟩ ⟨receivedDay⟩ 10
 
 /-! ## Inspection and residents: §§ 29-84, 29-86 -/
 
@@ -253,6 +254,7 @@ def licenseAppealTimely (decisionDay receivedDay : Nat) : Bool :=
 through Saturdays", or at any time "in case of emergency where extreme hazards
 are known to exist". Weekday `0` is Monday; hour of day 0–23; minute 0–59.
 **A choice:** "between" includes both ends. -/
+-- unlike Common.inWindow on hm, takes hour and minute apart (minute 0–59 assumed, not checked).
 def entryAllowed (weekday hour minute : Nat) (emergency : Bool) : Bool :=
   emergency || (weekday < 6 && 8 ≤ hour && (hour < 17 || (hour = 17 && minute = 0)))
 
@@ -268,7 +270,7 @@ def residentRefusalOffense (reasonableTime repairsRequired refused : Bool) : Boo
 /-! ## Park standards: §§ 29-87 to 29-95 -/
 
 /-- Square feet in an acre. -/
-def acre : Nat := 43_560
+def acre : Nat := squareFeetPerAcre
 
 /-- § 29-87: a park may be located if "(1) The site is a contiguous development
 of land comprised of a minimum of two acres and not less than ten manufactured
@@ -329,7 +331,7 @@ example : recreationRequired (2 * acre) 10 true = 5_000 ∧ recreationRequired (
 without an exemption it never binds. -/
 theorem recreation_floor_below_eight_percent (area lots : Nat) (h : 2 * acre ≤ area) :
     5_000 < recreationRequired area lots false := by
-  simp only [recreationRequired, acre] at *; simp; omega
+  simp only [recreationRequired, acre, squareFeetPerAcre] at *; simp; omega
 
 /-- § 29-92(a): homes "at least 25 feet from any park property boundary line
 abutting upon a public street or highway and at least five feet from other park
@@ -816,9 +818,11 @@ def officeUnitsOk (officeUnits : Nat) : Bool := officeUnits ≤ 1
 /-- § 29-148(c): each authorization "shall expire one year from the date of
 issuance", renewable if applied for "prior to the expiration". Days. **A
 choice:** a year is 365 days (a leap year would add one). -/
+-- unlike Common.plusYears, a year is a flat 365 days.
 def authorizationValidOn (issuedDay day : Nat) : Bool := issuedDay ≤ day && day < issuedDay + 365
 
 /-- § 29-148(c): renewal applied for "prior to the expiration of the permit". -/
+-- unlike Common.plusYears, a year is a flat 365 days.
 def renewalTimely (issuedDay appliedDay : Nat) : Bool := appliedDay < issuedDay + 365
 
 /-- § 29-150: a home on a sales lot "not connected to any utilities other than

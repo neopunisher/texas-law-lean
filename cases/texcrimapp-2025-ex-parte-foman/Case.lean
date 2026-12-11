@@ -12,8 +12,8 @@ open PE.RepeatFelonyOffenders
 show): the same calendar day 400 years on, so differences between days are exact. -/
 def old (y m d : Nat) : Nat := (date (y + 400) m d).n
 
-#date "the offense was committed (not in the opinion; Harris County cause 1788156)" (date 2022 1 1)
-
+def committed : Day := date 2022 1 1
+#date "the offense was committed (not in the opinion; Harris County cause 1788156)" committed
 /-- Robbery: a second-degree felony, not listed in art. 42A.054(a), no deadly
 weapon finding. -/
 def robbery : Prior := { kind := .other, aggravated := false }
@@ -24,9 +24,14 @@ def foman : Facts := { grade := .stateJail, priors := [robbery] }
 #rules foman
 
 #claim "CCA: there could be no punishment enhancement; state jail felony range (§ 12.35(a))" :
-  punishment foman = .forGrade .stateJail
+  punishmentOn committed foman = some (.forGrade .stateJail)
 
-#claim "Sentence as imposed (set aside): two years in TDCJ, the third-degree punishment" :
-  punishment foman = .forGrade .third
+#rejected "Sentence as imposed (set aside): two years in TDCJ, the third-degree punishment" :
+  punishmentOn committed foman = some (.forGrade .third)
+
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by §§ 12.35, 12.42, 12.425 as in force from 1 December 2013 (version v2013b)" :
+  PE.RepeatFelonyOffenders.versionOn committed = some .v2013b
 
 end Cases.ExParteFoman

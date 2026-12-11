@@ -10,9 +10,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, holds under today's text: CCA: the prior convictions support the § 12.42(d) habitual range the 50-year sentence is within  
-  `punishment bell = Punishment.lifeOrTerm 25`
-  — amended since 2017-01-01 and not accounted for: 2023-09-01 H.B. 4595: PE 12.35; 2025-09-01 H.B. 1422: PE 12.35, PE 12.42; 2025-09-01 S.B. 1610: PE 12.42
+- ✓ proved: CCA: the prior convictions support the § 12.42(d) habitual range the 50-year sentence is within  
+  `punishmentOn committed bell = some (Punishment.lifeOrTerm 25)`
+  — dated rule: checked against the text in force on 2017-01-01; the 72 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 40 more
+- ✓ proved: Governed by §§ 12.35, 12.42, 12.425 as in force from 1 December 2013 (version v2013b)  
+  `versionOn committed = some Version.v2013b`
+  — dated rule: checked against the text in force on 2017-01-01; the 72 later amendments to its sections are accounted for
   — other cited sections amended since: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 40 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
@@ -46,7 +50,8 @@ Facts as formalized:
   civillyCommitted := false,
   ownFloorYears := 0,
   c2AListedSince := date 0 3 1,
-  c2BListedSince := date 0 3 1 }
+  c2BListedSince := date 0 3 1,
+  c4ListedSince := date 0 3 1 }
 ```
 
 | rule | result | what it is |
@@ -89,6 +94,12 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: (c)(2), as the special provision, is followed over § 12.35(a) (`punishment`).
 - § 12.42(d) and (e) reach "a felony offense other than a state jail felony punishable under Section 12.35(a)", which in words includes a capital felony. Do they displace § 12.31 for a capital felony on trial?  
   *Assumed:* No: a capital felony on trial is punished under § 12.31 (`punishment`).
+- Before S.B. 15 (1 January 1996), § 12.42(d) applied on "the trial of a felony offense". Did it reach a state jail felony punishable under § 12.35(a)?  
+  *Assumed:* No (`Dated.reachIn`): the same reach as the 1996 text, which says so.
+- In former § 12.42(a) (1996–2011), does "felony" in (a)(2) and (a)(3) include a state jail felony, which § 12.04 classifies as a felony and former (e) did not bar from (a)?  
+  *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
+- Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
+  *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 

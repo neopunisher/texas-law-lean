@@ -356,11 +356,11 @@
   "assumed": "No: § 43-5, the specific rule, controls (`permitRequired`)."},
  {"sections": [["LG", "54.001"]],
   "question":
-  "Houston Code §§ 38-18, 38-19, 38-19.1: may a first-class passenger train run onto a crossing at the § 38-19.1 speed where § 38-19 or § 38-18 sets a lower limit for any train, given § 1-2's rule that the greater restriction controls?",
+  "Houston Code §§ 38-18, 38-19, 38-19.1: may a first-class passenger train run onto a crossing at the § 38-19.1 speed where § 38-19 or § 38-18 sets a lower limit for any train, given that § 38-18 excepts only § 38-19?",
   "name": "TxLaw.Rules.Houston.Ch38Railroads.CaseLaw.passengerSpeed",
   "module": "TxLaw.Rules.Houston.Ch38Railroads",
   "assumed":
-  "Both readings are modelled (`passengerLimitStrict`, `passengerLimitSpecific`)."},
+  "Both readings are modelled (`passengerLimitStrict`, `passengerLimitSpecific`); the specific reading is likelier, since the strict one leaves § 38-19.1 idle."},
  {"sections": [["BO", "11.359"], ["BO", "11.358"], ["GV", "311.016"]],
   "question":
   "§ 11.359(b) applies if the person 'is notified under Section 11.358(a)'. Does a notice that meets § 11.358(a) but not (b) (for example a presentation date fewer than 120 days after mailing, (b)(3)) count?",
@@ -417,7 +417,7 @@
   "TxLaw.Rules.Houston.Ch09AirportOperations.CaseLaw.overlappingSpeedLimits",
   "module": "TxLaw.Rules.Houston.Ch09AirportOperations",
   "assumed":
-  "Both limits apply, so 15 governs in effect (`service_road_in_aoa_is_fifteen`)."},
+  "Not decided; the literal reading (15 governs, `service_road_in_aoa_is_fifteen`) and the specific-rule reading (25, `speedingSpecific`) are both modelled."},
  {"sections": [["NR", "40.251"]],
   "question":
   "In § 40.251(e), do 'concerning an actual or threatened unauthorized discharge of oil' and 'in response to the requirements of this chapter' qualify 'filing a claim' as well as 'reporting any information'?",
@@ -448,18 +448,18 @@
   "The tier is applied afresh to each two-quarter aggregate, as if it were a year's receipts (`Prepay.amount222` via `Sec222_003.tax`)."},
  {"sections": [["LG", "252.021"]],
   "question":
-  "Houston Code § 47-164(9): 'Except as provided in subsection (5) above' – does '(5)' refer to the extension grounds printed after the misplaced '(5)' inside item (4)b.?",
+  "Houston Code § 47-164(9): 'Except as provided in subsection (5) above' – does '(5)' mean the delegation paragraph after (4)d. (development assistance contracts with an original developer whose default was only a missed deadline), or the extension grounds printed after the displaced label '(5)' inside item (4)b.?",
   "name": "TxLaw.Rules.Houston.Ch47SewerCharges.CaseLaw.misplacedItemFive",
   "module": "TxLaw.Rules.Houston.Ch47SewerCharges",
   "assumed":
-  "Yes: illness, death or a recognised sales slowdown excuse the one-year bar."},
+  "The delegation paragraph: only a development assistance contract with an original developer whose default was solely a missed construction or sales deadline escapes the one-year bar."},
  {"sections": [["WA", "16.315"]],
   "question":
   "Houston Code § 19-43(d): does 'a development in a floodway' reach additions and replacements that § 19-43(c) also governs, or only development on vacant land, which its preamble names?",
   "name": "TxLaw.Rules.Houston.Ch19Floodplain.CaseLaw.floodwayDScope",
   "module": "TxLaw.Rules.Houston.Ch19Floodplain",
   "assumed":
-  "Both readings are shown (`floodway_c_and_d_collide`, `vacant_land_needs_less_height`); neither is taken as the law."},
+  "Both readings are shown (`floodway_c_and_d_collide`, `vacant_land_needs_less_height`); the § 1-2 greater-restriction rule points to (c) controlling additions (`floodwayAddition`)."},
  {"sections": [["AL", "106.06"], ["AL", "106.16"]],
   "question":
   "Is a person 'lawfully providing an alcoholic beverage to a minor under Section 106.16' (§ 106.06(b)(2)) only when the minor in fact only tastes it without swallowing (§ 106.16(a)(2)), or is the provision lawful if made for a tasting that meets § 106.16(b)(1)-(4) whatever the minor then does?",
@@ -502,6 +502,12 @@
   "name": "TxLaw.Rules.PE.DwiGrading.CaseLaw.b1OneOnDutyIsVictim",
   "module": "TxLaw.Rules.PE.DwiGrading",
   "assumed": "Yes: the victim must be on duty (`s4909b_1_1`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 31-11: is drilling unit S12-E10-10, omitted from the list (which names S12-E10-11 twice), part of the exempt Webster and Olcott Fields?",
+  "name": "TxLaw.Rules.Houston.Ch31OilGas.CaseLaw.webster10",
+  "module": "TxLaw.Rules.Houston.Ch31OilGas",
+  "assumed": "As printed it is not (`webster_s12e10_duplicate`)."},
  {"sections": [["TX", "321.101"], ["TX", "321.103"]],
   "question":
   "Is § 321.101(f)'s 'if as a result of the adoption or increase of the tax the combined rate ... would exceed two percent' tested on the rates as they would stand after the change, whatever they were before, and does (f) reach only adoptions and increases, leaving a reduction to § 321.103(a)-(b)?",
@@ -551,6 +557,13 @@
   "module": "TxLaw.Rules.SD.HospitalDistrictLimits",
   "assumed":
   "Yes: blank ballots are counted among the voters voting (`a301`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 26-492: how much parking does a second dwelling unit over 1,500 square feet need, and a courtyard-style unit over 1,800?",
+  "name": "TxLaw.Rules.Houston.Ch26OffStreet.CaseLaw.secondUnitAbove1500",
+  "module": "TxLaw.Rules.Houston.Ch26OffStreet",
+  "assumed":
+  "No row applies (`no_row_above_top`); § 26-493 or the general single-family row would fill the gap."},
  {"sections": [["BC", "17.47"], ["GV", "311.014"]],
   "question":
   "Is § 17.47(a)'s contact 'at least seven days prior to instituting such court action' counted by Gov't Code § 311.014(a), so that contact on one day allows suit seven days later, or must seven clear days pass between contact and suit?",
@@ -565,6 +578,14 @@
   "name": "TxLaw.Rules.Houston.Ch46Taxicabs.CaseLaw.thisOrdinance",
   "module": "TxLaw.Rules.Houston.Ch46Taxicabs",
   "assumed": "Left as a parameter (`transferable`)."},
+ {"sections": [["LG", "212.002"]],
+  "question":
+  "Houston Code §§ 42-252(f), 42-257(c)(1): may land under the one-acre (two-acre) minimum be dedicated when the requirement is at least one-half acre (one acre), so that § 42-252(f) does not apply?",
+  "name":
+  "TxLaw.Rules.Houston.Ch42ParksBufferPedestrian.CaseLaw.parkThresholds",
+  "module": "TxLaw.Rules.Houston.Ch42ParksBufferPedestrian",
+  "assumed":
+  "Not without the parks director's recommendation under § 42-257(c) (`thresholds_mismatch`)."},
  {"sections": [["PW", "31.110"], ["PW", "31.109"]],
   "question":
   "In § 31.110(a)(2), does 'or possesses a boater identification card' describe the supervisor (who is 18 and exempt or a card holder) or the operator (so that any card holder is exempt from § 31.109, including its photo identification requirement)?",
@@ -670,13 +691,19 @@
   "module": "TxLaw.Rules.Houston.Ch46General",
   "assumed":
   "Both readings are modelled (`compensationWhole`, `compensationExcess`); they agree on whether a trip is 'for hire'."},
+ {"sections": [["LG", "211.003"]],
+  "question":
+  "Houston Code § 33-445(b), (c)(2): is a short connector between primary streets that is over 50% heavy industrial a primary TOD street?",
+  "name": "TxLaw.Rules.Houston.Ch33PlansAndDistricts.CaseLaw.shortConnector",
+  "module": "TxLaw.Rules.Houston.Ch33PlansAndDistricts",
+  "assumed": "Both modelled (`todPrimary`)."},
  {"sections": [["TN", "681.011"]],
   "question":
-  "Houston Code § 45-111(b)(4): what does 'otherwise in compliance with applicable laws and regulations' exempt? If any person breaking no other law, the offense reaches only those already breaking another law.",
+  "Houston Code § 45-111(b)(4): what does 'otherwise in compliance with applicable laws and regulations' exempt? If any person breaking no other law, the offense reaches only those already breaking another law; if a person whom some other law permits to be there, nothing is swallowed.",
   "name": "TxLaw.Rules.Houston.Ch45ParkingTowing.CaseLaw.medianCompliance",
   "module": "TxLaw.Rules.Houston.Ch45ParkingTowing",
   "assumed":
-  "Modelled as written, a Bool input (`compliance_exception_swallows`)."},
+  "A Bool input; the narrow reading is taken as likelier (`compliance_exception_swallows` shows the broad one)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code §§ 6-34, 6-37, 6-38: may guineas and roosters be kept for public showing, § 6-34 applying 'notwithstanding anything in this article'?",
@@ -728,6 +755,13 @@
   "module": "TxLaw.Rules.SD.ManagementDistrictAssessments",
   "assumed":
   "Rounded up: the quorum is (c + 1) / 2 of the c counted directors (`quorumLG`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 34-3(b): is the lump-sum vacation payout the accumulated balance less hours taken in the year of separation, where the balance already nets out hours taken?",
+  "name": "TxLaw.Rules.Houston.Ch34PoliceFire.CaseLaw.vacationPayout",
+  "module": "TxLaw.Rules.Houston.Ch34PoliceFire",
+  "assumed":
+  "Both readings are modelled (`payoutHoursGross`, `payoutHoursNetThenDeduct`)."},
  {"sections": [["SD", "6915.105"]],
   "question":
   "From what day is the 40-year limit on a district water contract in § 6915.105 counted: the day it is signed or the day its term begins?",
@@ -779,6 +813,12 @@
   "TxLaw.Rules.LA.UnemploymentBenefitAmount.CaseLaw.wagesAreWageCredits",
   "module": "TxLaw.Rules.LA.UnemploymentBenefitAmount",
   "assumed": "The same figures (`BasePeriod`); § 207.004(b) is not modelled."},
+ {"sections": [["PR", "301.043"]],
+  "question":
+  "Houston Code § 17-23: what is 'housing for older persons', which the chapter does not define?",
+  "name": "TxLaw.Rules.Houston.Ch17FairHousing.CaseLaw.olderPersonsTest",
+  "module": "TxLaw.Rules.Houston.Ch17FairHousing",
+  "assumed": "The Property Code § 301.043 test (`olderPersonsHousing`)."},
  {"sections": [["UT", "15.023"]],
   "question":
   "Does the $5,000 limit for violations outside the highest class in § 15.023(d) also bind the $1,000,000 caps of (b-1) and (b-2), which are 'notwithstanding Subsection (b)' only, and is the $5,000 measured per violation (each day where the text makes each day a separate violation)?",
@@ -800,7 +840,14 @@
   "name": "TxLaw.Rules.Houston.Ch09LandUse.CaseLaw.discontinuance",
   "module": "TxLaw.Rules.Houston.Ch09LandUse",
   "assumed":
-  "Both rules are modelled (`presumedAbandoned`, `mayResume`); the conflict is stated in `discontinued_swallows_twelve_months`."},
+  "Both readings are modelled (`mayResume`, `mayResumeHarmonized`); the literal conflict is stated in `discontinued_swallows_twelve_months`."},
+ {"sections": [["LG", "252.0215"]],
+  "question":
+  "Houston Code §§ 15-82, 15-84(b)(8)d.(i): does an MWSBE that performs exactly half of its work, subcontracting the other half, perform a commercially useful function?",
+  "name": "TxLaw.Rules.Houston.Ch15BusinessPrograms.CaseLaw.exactlyHalf",
+  "module": "TxLaw.Rules.Houston.Ch15BusinessPrograms",
+  "assumed":
+  "No for counting toward a goal (§ 15-82, 'more than 50 percent'); yes for the subcontracting limit (§ 15-84)."},
  {"sections": [["PW", "31.110"], ["PW", "31.109"]],
   "question":
   "In § 31.110(a)(2), is a supervisor 'otherwise exempt from the requirements of Section 31.109' only when an exemption of § 31.110(a) applies to the supervisor, or also when § 31.109 never reached the supervisor (for example, born before September 1, 1993)?",
@@ -837,6 +884,27 @@
   "module": "TxLaw.Rules.CP.ProportionateResponsibility",
   "assumed":
   "Only the § 33.012 amount as a whole; the words widen the liability rather than add a second sum (`exposure`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code §§ 25-60(a), 25-63: does an applicant for a major street function have a right of appeal to city council, and does a minor-function applicant filing exactly 120 days out keep one?",
+  "name": "TxLaw.Rules.Houston.Ch25SpecialEvents.CaseLaw.majorFunctionAppeal",
+  "module": "TxLaw.Rules.Houston.Ch25SpecialEvents",
+  "assumed":
+  "Only a minor-function applicant filing more than 120 days out is shown to keep it (`minorKeepsCouncilAppeal`); the major-function question is left as an input (`appealPath`)."},
+ {"sections": [["PR", "301.041"]],
+  "question":
+  "Houston Code § 17-21(b): are 'no broker' and 'no unlawful advertisement' conditions of the single-house exemption, as in Property Code § 301.041, or only conditions of the 24-month limit?",
+  "name": "TxLaw.Rules.Houston.Ch17FairHousing.CaseLaw.twentyFourMonthReading",
+  "module": "TxLaw.Rules.Houston.Ch17FairHousing",
+  "assumed":
+  "Both readings are modelled (`exemptLiteral`, `exemptStateReading`)."},
+ {"sections": [["LG", "271.9051"]],
+  "question":
+  "Houston Code §§ 15-178, 15-188: when a local business and a veteran-owned business are both within the margin of a lowest bid that is neither, which preference governs, and does § 15-181 or § 15-191 decide it?",
+  "name": "TxLaw.Rules.Houston.Ch15BusinessPrograms.CaseLaw.preferenceOrder",
+  "module": "TxLaw.Rules.Houston.Ch15BusinessPrograms",
+  "assumed":
+  "Neither; the file shows only that both cannot be honoured (`preferences_conflict`)."},
  {"sections": [["UT", "15.023"]],
   "question":
   "Section 15.023(b-2) omits the sentence in (b) and (b-1) that each day a violation continues or occurs is a separate violation. Is each day of a continuing § 39.360 failure a separate violation for the $1 million cap?",
@@ -920,6 +988,14 @@
   "module": "TxLaw.Rules.AL.AlcoholExciseTaxes",
   "assumed":
   "The (c) rate alone (`Wine'.rate`), reading § 201.04 as one rate schedule."},
+ {"sections": [["LG", "211.007"]],
+  "question":
+  "Houston Code § 33-605: from what day do the 211 and 241 calendar days run for a conservation district, which has no application?",
+  "name":
+  "TxLaw.Rules.Houston.Ch33PlansAndDistricts.CaseLaw.conservationAnchor",
+  "module": "TxLaw.Rules.Houston.Ch33PlansAndDistricts",
+  "assumed":
+  "The day the notice is placed in the permitting system (`pauseEnds`)."},
  {"sections": [["TN", "545.4251"]],
   "question":
   "Does § 545.4251(d)(2) exempt an FCC licensee's use of a portable wireless communication device while the licensee is also operating another radio frequency device, or only the use of that other device?",
@@ -977,6 +1053,13 @@
   "module": "TxLaw.Rules.NR.OilGasProceedsTiming",
   "assumed":
   "Yes: (d) says it satisfies (c), so such a refusal is `.refusedOnlyC` and lets the payor withhold without interest (`e`)."},
+ {"sections": [["LG", "212.002"]],
+  "question":
+  "Houston Code § 42-654(a): does a part of 10,000 square feet of gross floor area require bicycle spaces?",
+  "name": "TxLaw.Rules.Houston.Ch42ParksBufferPedestrian.CaseLaw.bikeFraction",
+  "module": "TxLaw.Rules.Houston.Ch42ParksBufferPedestrian",
+  "assumed":
+  "Three readings are modelled (`bike_fraction_two_readings`, `bike_proportional_reading`); § 26-491(b), by analogy, favours the proportional one."},
  {"sections": [["OC", "2301.605"]],
   "question":
   "Does § 2301.605(b), extending \"a number of days ... described by Subsection (a)\", raise the 30-day bar of (a)(3) by the days repair services were unavailable, or instead leave those days out of the count of days out of service?",
@@ -1128,6 +1211,12 @@
   "module": "TxLaw.Rules.FI.UsuryCeilings",
   "assumed":
   "Limited first, then averaged, using the weekly ceilings for the contract's kind of credit (`averaged`), not `averagedThenLimited`."},
+ {"sections": [["OC", "1702.286"]],
+  "question":
+  "Houston Code § 11-19(d), (e): is the 'false alarm confirmation notice' the 'false alarm notice' of subsection (d)?",
+  "name": "TxLaw.Rules.Houston.Ch11Alarms.CaseLaw.confirmationNotice",
+  "module": "TxLaw.Rules.Houston.Ch11Alarms",
+  "assumed": "Yes; the clocks run from the mailing of the false alarm notice."},
  {"sections": [["LA", "62.201"]],
   "question":
   "Are 'the unpaid wages' of § 62.201 the shortfall below the minimum wage, or all wages left unpaid for the hours in question?",
@@ -1148,6 +1237,12 @@
   "module": "TxLaw.Rules.FI.ConsumerLoanRateBrackets",
   "assumed":
   "The term is a whole number of months and the maximum is rounded down to the cent (`Sec342_201.a`)."},
+ {"sections": [["TX", "11.13"]],
+  "question":
+  "Houston Code § 44-4(b): does the $5,000 floor of Tax Code § 11.13(n) apply to the city's 20 percent homestead exemption by way of 'administered in a manner consistent with' the Property Tax Code?",
+  "name": "TxLaw.Rules.Houston.Ch44Taxation.CaseLaw.homesteadFloor",
+  "module": "TxLaw.Rules.Houston.Ch44Taxation",
+  "assumed": "Yes (`homesteadExemptionDollars`)."},
  {"sections": [["PR", "92.103"], ["PR", "92.104"], ["PR", "92.109"]],
   "question":
   "For whether the landlord failed to refund under §§ 92.103(a) and 92.109(d), is the balance he owes the deposit less the deductions he claims, or less only the deductions § 92.104(a)-(b) allow?",
@@ -1191,6 +1286,12 @@
   "module": "TxLaw.Rules.SD.MudTaxesAndBonds",
   "assumed":
   "(b) governs: it is mandatory, (a) permissive, and Water Code § 54.505 confines the no-election route to bonds payable solely from revenues (`mayIssue`)."},
+ {"sections": [["LG", "211.007"]],
+  "question":
+  "Houston Code § 33-405: do the three ex officio members count among the 'committee members' whose majority is a quorum?",
+  "name": "TxLaw.Rules.Houston.Ch33PlansAndDistricts.CaseLaw.bicycleQuorum",
+  "module": "TxLaw.Rules.Houston.Ch33PlansAndDistricts",
+  "assumed": "Both modelled (`bikeQuorum`)."},
  {"sections": [["ED", "29.153"], ["ED", "29.1531"]],
   "question":
   "May a free § 29.153 prekindergarten class for children under four run on a full-day basis, given (c)'s 'may be operated on a half-day basis' and § 29.1531(a)(1)'s 'additional half-day' for those children on tuition or district funds?",
@@ -1250,11 +1351,17 @@
   "Both readings are modelled (`gatePenaltyCompleted`, `gatePenaltyBegun`)."},
  {"sections": [["LG", "54.001"]],
   "question":
-  "Houston Code § 1-6(a): when the state penalty for the same offense exceeds $500, does the proviso that no penalty be 'greater or less' than the state's raise the general penalty, or does the $500 cap control?",
+  "Houston Code § 1-6(a): when the state penalty for the same offense exceeds $500, is the proviso that no penalty be 'greater or less' than the state's a comparison of highest fines (which no fine within the $500 cap can meet) or a requirement that the city fine fall within the state's range?",
   "name": "TxLaw.Rules.Houston.Ch01GeneralProvisions.CaseLaw.provisoDirection",
   "module": "TxLaw.Rules.Houston.Ch01GeneralProvisions",
   "assumed":
-  "Both stated (`meetsGeneralPenalty`); no fine satisfies both where the state fine is higher (`general_penalty_proviso_conflict`)."},
+  "Both stated (`meetsGeneralPenalty`, `meetsGeneralPenaltyRange`); they part where the state fine is higher (`general_penalty_proviso_conflict`, `proviso_range_reading_no_conflict`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code §§ 47-657, 47-658: must the city accept a SWQ permit renewal filed one to four days before, or on, the expiration date?",
+  "name": "TxLaw.Rules.Houston.Ch47StormWater.CaseLaw.renewalWindow",
+  "module": "TxLaw.Rules.Houston.Ch47StormWater",
+  "assumed": "As printed, neither section covers it (`renewal_gap`)."},
  {"sections": [["GV", "552.221"]],
   "question":
   "In § 552.221(d), does \"within 10 business days after the date the information is requested\" mean the same as \"not later than the 10th business day after\", the words of § 552.221(f) and (g)?",
@@ -1291,12 +1398,6 @@
   "TxLaw.Rules.SD.CompetitiveBiddingThresholdTemplate.CaseLaw.ownForceSubjectMatter",
   "module": "TxLaw.Rules.SD.CompetitiveBiddingThresholdTemplate",
   "assumed": "The same contracts: `ownForce` tests `a375`."},
- {"sections": [["LG", "252.021"]],
-  "question":
-  "Houston Code § 2-241: what appraisal does a lease of city real estate whose fee value is $1,000,000 or less require?",
-  "name": "TxLaw.Rules.Houston.Ch02Administration.CaseLaw.smallLeaseAppraisal",
-  "module": "TxLaw.Rules.Houston.Ch02Administration",
-  "assumed": "None is stated (`small_lease_no_appraisal_rule`)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 47-49(3): is 'the first $25.00 and ten percent thereof' ten percent of the fee or of the $25.00, and is a negative balance refunded as zero?",
@@ -1355,6 +1456,13 @@
   "module": "TxLaw.Rules.PE.TheftOfServiceAndMisapplication",
   "assumed":
   "The showing defeats the (b)(4) and (b)(5) presumptions for rent-to-own property (`presumptionStands`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 39-61(a)(5): does the 50-pound combined-weight limit apply to the city's own 90-gallon automated service containers?",
+  "name": "TxLaw.Rules.Houston.Ch39SolidWaste.CaseLaw.fiftyPoundsAndCarts",
+  "module": "TxLaw.Rules.Houston.Ch39SolidWaste",
+  "assumed":
+  "As written, it applies to 'any garbage or rubbish container' (`full_cart_overweight`)."},
  {"sections": [["CN", "5.2"]],
   "question":
   "Under art. V § 2(b)(5), is 'the time required by Subdivision (4)' any ten qualifying years, so that ten unsanctioned qualifying years suffice, or every year counted toward § 2(b)(4)?",
@@ -1368,7 +1476,7 @@
   "name": "TxLaw.Rules.Houston.Ch26Valet.CaseLaw.zoneSize",
   "module": "TxLaw.Rules.Houston.Ch26Valet",
   "assumed":
-  "Both sections modelled (`sizeOk26_442`, `sizeOk26_444`); where they differ the question is open."},
+  "Both sections modelled (`sizeOk26_442`, `sizeOk26_444`); the likelier reading takes § 26-442's 'certain conditions' from § 26-444(b) (hotels only) and applies both caps, so a venue gets nine per blockface in all."},
  {"sections": [["LA", "207.002"]],
   "question":
   "§ 207.002(c)(1)-(2) speak of 1-49 and 50-99 cents. How is a computed maximum or minimum adjusted when its fraction of a dollar falls outside both limbs, e.g. $545.496 (between 49 and 50 cents)?",
@@ -1399,6 +1507,13 @@
   "module": "TxLaw.Rules.FA.SpousalMaintenance",
   "assumed":
   "Yes: `limit` gives `.whileEligible` for every such spouse and ignores (a)(1)."},
+ {"sections": [["TN", "552.0071"]],
+  "question":
+  "Houston Code § 36-75(c) lets a city employee solicit 'while standing in a roadway'; § 36-74(b)(3)-(4) require every class A solicitor to stay on a shoulder, curb or sidewalk and not enter the roadway, with no § 36-75 exception. Does (b) bind city employees?",
+  "name": "TxLaw.Rules.Houston.Ch36PublicCharities.CaseLaw.employeeInRoadway",
+  "module": "TxLaw.Rules.Houston.Ch36PublicCharities",
+  "assumed":
+  "Both readings are modelled (`roadsideUnlawful`, `roadsideUnlawfulEmployeeReading`)."},
  {"sections": [["ED", "25.112"]],
   "question":
   "Does a § 25.112(d) hardship exception cover the whole school year it is granted for, including days before the grant, or only from the grant on?",
@@ -1434,6 +1549,13 @@
   "module": "TxLaw.Rules.CR.ReleaseBecauseOfDelay",
   "assumed":
   "Yes: \"under this article\" attaches to \"previous release\" (`s2_4` requires `releaseWasUnderThisArticle`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 30-11(a), (e): how long before a suspension or revocation hearing must notice be given, when the permittee's right to offer a sound impact plan ends on the tenth calendar day before the hearing?",
+  "name": "TxLaw.Rules.Houston.Ch30NoiseMore.CaseLaw.noticeBeforeHearing",
+  "module": "TxLaw.Rules.Houston.Ch30NoiseMore",
+  "assumed":
+  "No period is modelled; `late_notice_forecloses_plan` shows the consequence."},
  {"sections":
   [["IN", "542.058"], ["IN", "542.057"], ["IN", "542.056"], ["GV", "311.026"]],
   "question":
@@ -1463,6 +1585,13 @@
   "module": "TxLaw.Rules.FI.ConsumerLoanRateBrackets",
   "assumed":
   "The part above the top bracket earns nothing under (a) or (e), and the loan is still within them (`Sec342_201.a`, `Sec342_201.e`)."},
+ {"sections": [["LG", "252.021"]],
+  "question":
+  "Houston Code §§ 15-1(c), 15-42, 15-52: is the 'threshold' ('the amount of expenditure that triggers a requirement for a competitive procurement') the $100,000 named in Local Government Code § 252.021(a), or the least amount over it?",
+  "name": "TxLaw.Rules.Houston.Ch15Contracts.CaseLaw.thresholdFigure",
+  "module": "TxLaw.Rules.Houston.Ch15Contracts",
+  "assumed":
+  "Both are modelled (`thresholdA`, `thresholdB`); `threshold_seam` shows that on the first, $100,000 exactly may not be bought informally though state law does not require bids."},
  {"sections": [["ES", "355.102"]],
   "question":
   "When a claim is described by more than one of § 355.102(b)-(h), such as the state's claim for Medicaid paid for the last illness (a claim 'for reimbursement of' last-illness expenses under (b) and for repayment of medical assistance under (h)), is the part within the $15,000 cap Class 1 or Class 7?",
@@ -1477,6 +1606,12 @@
   "module": "TxLaw.Rules.NR.TimberTheftGrading",
   "assumed":
   "No mental state is required: `S052.a2` tests only that the person caused another to harvest and that the owner did not permit it."},
+ {"sections": [["LG", "252.021"]],
+  "question":
+  "Houston Code § 15-1(c): who is a 'qualifying entity, as set forth in article VIII', when Article VIII defines no such entity?",
+  "name": "TxLaw.Rules.Houston.Ch15Contracts.CaseLaw.qualifyingEntity",
+  "module": "TxLaw.Rules.Houston.Ch15Contracts",
+  "assumed": "No one; only debts to the city count (`article8Creditor`)."},
  {"sections": [["CP", "52.006"]],
   "question":
   "Under § 52.006(d), is 'the amount allowed under this section' the (a)/(b) amount or the amount after a lowering under (c)?",
@@ -1489,7 +1624,7 @@
   "name": "TxLaw.Rules.Houston.Ch33PlanningCommission.CaseLaw.exOfficioCount",
   "module": "TxLaw.Rules.Houston.Ch33PlanningCommission",
   "assumed":
-  "Five, by § 33-14, the later amendment, which makes the 26 add up."},
+  "Five, by § 33-14, reading § 33-15(a)'s four as § 33-14's 'four additional' ex officio members beside the director, which makes the 26 add up (`four_additional_plus_director`)."},
  {"sections": [["LG", "143.046"]],
   "question":
   "Houston Code § 14-172(c): are the 'three days' within which an employee must return from leave calendar days or working days, as in § 14-155?",
@@ -1618,7 +1753,7 @@
   "name": "TxLaw.Rules.Houston.Ch04Ambulances.CaseLaw.permitTerm",
   "module": "TxLaw.Rules.Houston.Ch04Ambulances",
   "assumed":
-  "The specific § 4-3(d) controls: two years for the driver's permit, one year for the operator's permit (`driver_permit_terms_conflict`)."},
+  "The specific and later § 4-3(d) controls: two years for the driver's permit, one year for the operator's permit (`driver_permit_terms_conflict`); § 1-2's greater-restriction rule would favor one year."},
  {"sections":
   [["LG", "133.102"], ["LG", "134.101"], ["LG", "134.102"], ["LG", "134.103"]],
   "question":
@@ -1655,6 +1790,20 @@
   "module": "TxLaw.Rules.AL.AlcoholHoursOfSale",
   "assumed":
   "The on-premise permit takes a retail dealer's on-premise licence's hours and the off-premise permit a retail dealer's off-premise licence's, without late hours (`WineMalt.standIn`, `WineMalt.permitted`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 25-169(b): at exactly 72 and 12 hours before the start, which response duty applies?",
+  "name": "TxLaw.Rules.Houston.Ch25ParadesMusicEvents.CaseLaw.betweenEnds",
+  "module": "TxLaw.Rules.Houston.Ch25ParadesMusicEvents",
+  "assumed":
+  "Both readings are modelled (`dutiesBefore`, `dutiesBeforeExclusive`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 39-99(4)a.: is 'the day of collection' the calendar day, so that receptacles may not go out before 2 p.m. of the day the collection happens (making the midnight to 7 a.m. collection hours of (3) unusable), or the operating night that begins at 2 p.m.?",
+  "name": "TxLaw.Rules.Houston.Ch39SolidWaste.CaseLaw.cbdDayOfCollection",
+  "module": "TxLaw.Rules.Houston.Ch39SolidWaste",
+  "assumed":
+  "The calendar day (`cbdLawful`); `cbd_collection_after_two` shows the consequence."},
  {"sections": [["CP", "52.006"], ["CP", "52.007"], ["CP", "41.001"]],
   "question":
   "Chapter 52 does not define 'net worth' in § 52.006(b)(1) or § 52.007(a). Is it total assets minus total liabilities, as § 41.001(7-a) defines it for chapter 41, so that it can be negative?",
@@ -1880,6 +2029,13 @@
   "module": "TxLaw.Rules.TX.MotorVehicleSalesTax",
   "assumed":
   "Yes: the exemption reaches the surcharge, so such a transfer has surcharge base 0 (`surchargeBase`)."},
+ {"sections": [["TX", "312.204"]],
+  "question":
+  "Houston Code § 44-133(b)(5): is a facility 'eligible for economic development abatement pursuant to section 44-127' when it is of a listed type, or only when it meets all of § 44-127's qualifications?",
+  "name": "TxLaw.Rules.Houston.Ch44TaxAbatement.CaseLaw.redevelopmentExclusion",
+  "module": "TxLaw.Rules.Houston.Ch44TaxAbatement",
+  "assumed":
+  "Both readings are modelled (`excludedByType`, `excludedIfQualifies`)."},
  {"sections": [["LA", "51.013"]],
   "question":
   "In § 51.013(b)(1)-(2), does \"between the hours of ... and 5 a.m. on a day\" mean hours falling on that calendar day, or the night that begins on that day?",
@@ -1906,7 +2062,7 @@
   "name": "TxLaw.Rules.Houston.Ch33Trees.CaseLaw.caliperHeight",
   "module": "TxLaw.Rules.Houston.Ch33Trees",
   "assumed":
-  "Each rule is applied only where self-consistent; such a tree has no caliper (`caliper_can_be_undefined`)."},
+  "Each rule is applied only where self-consistent; such a tree has no caliper (`caliper_can_be_undefined`). The nursery cascade (`caliperCascade`) is the likely answer."},
  {"sections": [["TN", "683.001"]],
   "question":
   "Houston Code § 26-267(c): is removing the notice placed under § 26-264(b)(3) an offense, although § 26-267(c) names a nonexistent § 26-265(b)(3)?",
@@ -2048,7 +2204,8 @@
   "Houston Code §§ 9-402, 9-404(a)(1): may an existing public assembly or sensitive use in tier two build a new structure within its master plan, as tier one expressly allows?",
   "name": "TxLaw.Rules.Houston.Ch09LandUse.CaseLaw.masterPlanTierTwo",
   "module": "TxLaw.Rules.Houston.Ch09LandUse",
-  "assumed": "No, as written (`master_plan_only_in_tier_one`)."},
+  "assumed":
+  "Not as a master-plan structure (`master_plan_only_in_tier_one`), but likely yes as a new use in a 45 dBA structure under § 9-404(a)(1)a. (`master_plan_as_new_use`)."},
  {"sections": [["EL", "82.002"]],
   "question":
   "Under § 82.002(a)(1) and (b)(1), does a voter whose only likelihood of needing 'personal assistance' to appear at the polling place comes from lacking transportation (needing a ride) have a qualifying physical condition, or is that a 'lack of transportation' that is not sufficient cause? More generally, can (b)(1) or (b)(3) defeat a voter who otherwise has an (a)(1) condition?",
@@ -2138,6 +2295,13 @@
   "module": "TxLaw.Rules.AG.InspectionFeeLatePenalties",
   "assumed":
   "Notice is a condition of cancellation; the period still ends before the 61st day after the quarter (`s141_073_b`)."},
+ {"sections": [["TX", "156.001"]],
+  "question":
+  "Houston Code § 28-736(b) voids a certificate if the registrant 'conveys any ... leasehold interest' in the property. Does renting the short-term rental to a guest convey a leasehold interest, or is a guest stay a license outside the clause?",
+  "name": "TxLaw.Rules.Houston.Ch28ShortTermRentals.CaseLaw.leasehold",
+  "module": "TxLaw.Rules.Houston.Ch28ShortTermRentals",
+  "assumed":
+  "Modelled literally as an input (`voided`); the intended reading is likely a license."},
  {"sections": [["PR", "42.002"]],
   "question":
   "In § 42.002(a)(10)(A), does 'a saddle, blanket, and bridle for each' mean one set for each horse, mule or donkey kept, or one for each of the two allowed whether or not kept?",
@@ -2235,6 +2399,13 @@
   "module": "TxLaw.Rules.UT.GasUtilityTaxPenalties",
   "assumed":
   "The broad reading: any failure to report on time together with any failure to pay on time (`s122_203`); the narrow reading is kept only for comparison (`s122_203narrow`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 29-116(b): above 100 dependent spaces, is 'one additional drinking fountain for each 50 spaces' counted on all spaces or on spaces over 100, and do partial blocks of 20, 30, 50 or 100 spaces count?",
+  "name": "TxLaw.Rules.Houston.Ch29ParksAndSalesLots.CaseLaw.fountainsEach50",
+  "module": "TxLaw.Rules.Houston.Ch29ParksAndSalesLots",
+  "assumed":
+  "Spaces over 100, whole blocks only (`above100`); the total-spaces reading is also modelled (`fountainsTotalReading`), and the two differ (`fountains_readings_differ`)."},
  {"sections": [["PR", "92.0081"]],
   "question":
   "Is a key delivered more than two hours after the tenant's call to the (c)(1) number a violation of § 92.0081(f), earning the additional penalty of (i), or only a failure of the (c)(1) notice?",
@@ -2345,6 +2516,13 @@
   "module": "TxLaw.Rules.PE.DwiGrading",
   "assumed":
   "Another conviction entered from the prior's judgment up to ten years after the latest date (`barred2001`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 5-124: does 'no shot larger than No. 7 1/2' mean pellet size or the shot number, and does the tethered-gun exception lift the distance from houses?",
+  "name": "TxLaw.Rules.Houston.Ch05Amusements.CaseLaw.shotSize",
+  "module": "TxLaw.Rules.Houston.Ch05Amusements",
+  "assumed":
+  "Pellet size (`shotOkBySize`); the house distance stays (`distanceOkHouseStays`), with `distanceOkAllLifted` modelled beside it."},
  {"sections": [["PR", "92.109"], ["PR", "92.104"]],
   "question":
   "After a § 92.109(b)(1) forfeiture of 'the right to withhold any portion of the security deposit', is every deduction the landlord keeps, including lawful ones under § 92.104(a), part of 'the portion of the deposit wrongfully withheld' trebled under (a)?",
@@ -2489,6 +2667,12 @@
   "module": "TxLaw.Rules.NR.OilGasProceedsTiming",
   "assumed":
   "The later of the 120-day deadline and the month's own deadline (`deadline`), not the month's own deadline alone (`deadlineEachMonth`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code §§ 39-65(e), 39-77(d): junk collection is 'basic garbage collection service' by § 39-1; does § 39-77(d)'s Friday window or § 39-65(e)'s evening-before window govern junk placed at the curb?",
+  "name": "TxLaw.Rules.Houston.Ch39SolidWaste.CaseLaw.junkWindowControls",
+  "module": "TxLaw.Rules.Houston.Ch39SolidWaste",
+  "assumed": "§ 39-77(d), as the specific rule; both are modelled."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 10-91: does a license issued on December 31 expire that midnight, or at the end of the next year ('the following December thirty-first')?",
@@ -2652,10 +2836,11 @@
   "'Between' includes both ends (`shiftsOf`), so such a shift is in two shifts; the exclusive reading (`shiftsOfExclusive`) puts it in none."},
  {"sections": [["TN", "681.011"]],
   "question":
-  "Houston Code § 45-206(a): with no § 8-193 in the code, what caps the city compound's storage, preservation and notice fees?",
+  "Houston Code § 45-206(a): with no § 8-193 in the code, is the cap on the city compound's storage, preservation and notice fees the one in § 8-183?",
   "name": "TxLaw.Rules.Houston.Ch45ParkingTowing.CaseLaw.missingFeeCap",
   "module": "TxLaw.Rules.Houston.Ch45ParkingTowing",
-  "assumed": "No cap is modelled."},
+  "assumed":
+  "No cap is modelled; § 8-183 is the evident target (`fee_section_is_8_183`)."},
  {"sections": [["SD", "7937.051"], ["GV", "2206.101"]],
   "question":
   "Is a letter 'submit[ted]' to the comptroller under § 7937.051(a)-(b) and § 2206.101(b) on the day it is sent by certified mail, or on the day the comptroller receives it?",
@@ -2698,12 +2883,6 @@
   "module": "TxLaw.Rules.OC.BingoOccasionsAndPrizes",
   "assumed":
   "Any one of the three may be under the temporary license (`S419.c`), not only the last in time (`S419.cChronological`)."},
- {"sections": [["LG", "54.001"]],
-  "question":
-  "Houston Code § 46-11.3(b)–(c): does a licensee's move of a grandfathered vehicle from one permittee to another forfeit the salvage-title exemption?",
-  "name": "TxLaw.Rules.Houston.Ch46General.CaseLaw.salvageTransfer",
-  "module": "TxLaw.Rules.Houston.Ch46General",
-  "assumed": "No (`exemptionKept`): (c) is an exception to (b)'s forfeiture."},
  {"sections": [["AL", "2.02"]],
   "question":
   "Does § 2.02(b)(1)'s 'a clear danger to himself and others' require a danger both to the intoxicated individual and to others, or is a danger to either enough?",
@@ -2841,7 +3020,7 @@
   "module": "TxLaw.Rules.FA.MarriageAndDivorceWaitingPeriods",
   "assumed":
   "It does not count: completion must be on or before the filing date and not more than one year before it (`s2204_b4With`)."},
- {"sections": [["LG", "229.001"]],
+ {"sections": [["HR", "42.041"]],
   "question":
   "Houston Code §§ 32-271 to 32-276 say youth program staff 'will be required to have the minimum qualifications outlined in this section', then list what they 'should possess'. Are the listed qualifications mandatory?",
   "name": "TxLaw.Rules.Houston.Ch32Parks.CaseLaw.shouldPossess",
@@ -2861,6 +3040,13 @@
   "name": "TxLaw.Rules.CP.TcpaMotionTimeline.CaseLaw.counterclaimException",
   "module": "TxLaw.Rules.CP.TcpaMotionTimeline",
   "assumed": "All of (a) (`s009a1`, `s009a2`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 25-164(e): how many exits does an attendance load of exactly 3,000 need, when the table runs '2,000 to 2,999' and 'Over 3,000'?",
+  "name": "TxLaw.Rules.Houston.Ch25ParadesMusicEvents.CaseLaw.exitTable3000",
+  "module": "TxLaw.Rules.Houston.Ch25ParadesMusicEvents",
+  "assumed":
+  "No row applies (`exitRow 3000 = none`); a court would likely read the last row as '3,000 and over'."},
  {"sections": [["OC", "2001.420"]],
   "question":
   "Under § 2001.420(b)(2), which excludes \"bingo games that award individual prizes of $50 or less\" from the $5,000 cap, is a game that awards both a $50-or-less prize and a larger prize excluded whole, counted whole, or counted only for its prizes over $50?",
@@ -2869,12 +3055,6 @@
   "module": "TxLaw.Rules.OC.BingoOccasionsAndPrizes",
   "assumed":
   "Counted whole: a game is excluded only if every prize it awards is $50 or less (`S420.b2`, `aggregate`), not per prize (`aggregatePrizeLevel`) or on any small prize (`S420.b2Any`, `aggregateAny`)."},
- {"sections": [["LG", "54.001"]],
-  "question":
-  "Houston Code § 46-456(b): does 'except as provided in subsection (c) of this section', where § 46-456 has no (c), carry the § 46-556(c) yearly-inspection exception?",
-  "name": "TxLaw.Rules.Houston.Ch46DispatchWheelchair.CaseLaw.wavAgeException",
-  "module": "TxLaw.Rules.Houston.Ch46DispatchWheelchair",
-  "assumed": "Both readings are modelled (`mayRun46_456`, `mayRun46_556`)."},
  {"sections": [["UT", "16.003"]],
   "question":
   "Under § 16.003(b), once an assessment is delinquent for more than 30 days, does interest run from the due date or only from the 31st day?",
@@ -2925,6 +3105,13 @@
   "module": "TxLaw.Rules.BC.PyramidPromotionalScheme",
   "assumed":
   "February 28 of the next year (`anniversary`), by analogy to Gov't Code § 311.005(12) ('year' means 12 consecutive months) and § 311.014(c) (a period of months ends on the last day of a short month); not March 1 (`anniversaryMarch1`)."},
+ {"sections": [["TX", "312.204"]],
+  "question":
+  "Houston Code § 44-132(b): does 'the amount of abatement shall not exceed the total green stormwater infrastructure cost' cap each year's abatement or the whole?",
+  "name": "TxLaw.Rules.Houston.Ch44TaxAbatement.CaseLaw.stormwaterCap",
+  "module": "TxLaw.Rules.Houston.Ch44TaxAbatement",
+  "assumed":
+  "Both readings are modelled (`stormwaterPerYear`, `stormwaterInAll`)."},
  {"sections": [["TX", "323.103"], ["TX", "301.002"], ["GV", "311.012"]],
   "question":
   "Is § 323.103's 'a county that includes no territory within the limits of a municipality' tested on the facts at each time the tax is imposed, or fixed when the county adopts the tax, given the present-tense rule of Government Code § 311.012(a) applied by § 301.002?",
@@ -2983,13 +3170,20 @@
   "TxLaw.Rules.ES.WillFormalitiesAndProbateDeadline.CaseLaw.lostWillPresented",
   "module": "TxLaw.Rules.ES.WillFormalitiesAndProbateDeadline",
   "assumed": "Yes: filing the application is presenting (`presentedInTime`)."},
+ {"sections": [["LG", "217.042"]],
+  "question":
+  "Houston Code § 21-303 is headed 'Affirmative defenses' but says § 21-302 does 'not apply' to the listed vehicles. Must the defendant prove them, or the city disprove them?",
+  "name": "TxLaw.Rules.Houston.Ch21Health.CaseLaw.idlingDefensesBurden",
+  "module": "TxLaw.Rules.Houston.Ch21Health",
+  "assumed":
+  "They are modelled as exceptions to the offense (`Truck.excepted`); the burden is not modelled."},
  {"sections": [["GV", "418.173"], ["LG", "54.001"]],
   "question":
-  "Houston Code § 13-7(d): is the $2,000 maximum limited by Government Code § 418.173's $1,000 or Local Government Code § 54.001's $500 for orders outside fire safety, zoning and public health?",
+  "Houston Code § 13-7(d): does every order under § 13-7(a), limited to protecting 'public health and safety', govern 'public health' within Local Government Code § 54.001(b)(1); and is a § 13-7 order 'adopted under' an emergency management plan, so that Government Code § 418.173's $1,000 cap applies?",
   "name": "TxLaw.Rules.Houston.Ch13EmergencyManagement.CaseLaw.capOnOrders",
   "module": "TxLaw.Rules.Houston.Ch13EmergencyManagement",
   "assumed":
-  "The caps are stated beside the fine (`fine_exceeds_state_caps`); none is applied."},
+  "The caps are stated beside the fine (`fine_exceeds_state_caps`, `public_health_order_within_cap`); none is applied."},
  {"sections":
   [["SD", "7887.0401"],
    ["WA", "54.505"],
@@ -3009,6 +3203,12 @@
   "module": "TxLaw.Rules.ES.FiduciaryCompensation",
   "assumed":
   "Only that fee leaves the aggregate; the other guardian's fee still answers to the cap (`within1155_005`, via `counted`), not `within1155_005Lifted`."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 25-114(a)(1): is the limit of '12 vehicles or animals' a total or a limit on each?",
+  "name": "TxLaw.Rules.Houston.Ch25ParadesMusicEvents.CaseLaw.twelveOrEach",
+  "module": "TxLaw.Rules.Houston.Ch25ParadesMusicEvents",
+  "assumed": "Both readings are modelled (`countOkTotal`, `countOkEach`)."},
  {"sections": [["PR", "41.002"]],
   "question":
   "In § 41.002(c)(2), does 'provided by a municipality or under contract to a municipality' qualify only the services listed in (A)-(E), or also police and fire protection?",
@@ -3132,6 +3332,13 @@
   "module": "TxLaw.Rules.TN.DrivingWhileLicenseInvalid",
   "assumed":
   "The offense prosecuted; only (c)'s carve-out for suspensions applies (`d`)."},
+ {"sections": [["PE", "12.42"], ["PE", "12.04"]],
+  "question":
+  "In former § 12.42(a) (1996–2011), does \"felony\" in (a)(2) and (a)(3) include a state jail felony, which § 12.04 classifies as a felony and former (e) did not bar from (a)?",
+  "name": "TxLaw.Rules.PE.RepeatFelonyOffenders.CaseLaw.felonyInFormerA",
+  "module": "TxLaw.Rules.PE.RepeatFelonyOffenders",
+  "assumed":
+  "No: in (a), \"felony\" and \"state jail felony\" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`)."},
  {"sections": [["NR", "40.251"], ["NR", "40.204"]],
   "question":
   "Do the § 40.204 defenses, made by § 40.251(h) defenses 'to the assessment of penalties under this chapter for any unauthorized discharge of oil', bar the (b)(1) failure-to-notify penalty as well as the (c) and (d) penalties, and do they reach the criminal offenses?",
@@ -3147,6 +3354,12 @@
   "module": "TxLaw.Rules.BC.SalesDepositAndLimitations",
   "assumed":
   "The window opens at termination and closes six months later, inclusive (`cSaved`: terminatedAt ≤ filedAt ≤ terminatedAt + 6)."},
+ {"sections": [["AL", "105.06"]],
+  "question":
+  "Houston Code §§ 28-681 and 28-683(b) say 'this chapter' within article XXII. Do the § 28-683(b) exclusions reach only article XXII, or all of chapter 28?",
+  "name": "TxLaw.Rules.Houston.Ch28Byob.CaseLaw.chapterOrArticle",
+  "module": "TxLaw.Rules.Houston.Ch28Byob",
+  "assumed": "Read as 'this article'."},
  {"sections": [["PR", "92.0081"]],
   "question":
   "Does the § 92.0081(h)(2) deduction of 'any delinquent rent or other sums for which the tenant is liable' also reduce the additional civil penalty of (i)?",
@@ -3183,6 +3396,13 @@
   "name": "TxLaw.Rules.PE.UnlawfulCarryingWeapons.CaseLaw.holsterReading",
   "module": "TxLaw.Rules.PE.UnlawfulCarryingWeapons",
   "assumed": "Both (`a11`), not only the licence (`a11Other`)."},
+ {"sections": [["HS", "438.046"]],
+  "question":
+  "Houston Code §§ 20-37(a), 20-41(a), 20-190(2), (4): how are references to §§ 20-22, 20-53, 20-21.1 and 20-52 read after those sections were repealed or never enacted — as references to the matching TFER rules adopted by § 20-17, or as empty?",
+  "name": "TxLaw.Rules.Houston.Ch20FoodAndDrugs.CaseLaw.repealedReferences",
+  "module": "TxLaw.Rules.Houston.Ch20FoodAndDrugs",
+  "assumed":
+  "Read literally as empty (`section_20_53_ground_vacuous`); § 20-17's adoption of TFER would likely supply the content."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code §§ 10-545, 10-548: does an owner's ten business days after receiving city paint extend the ten business days after notice before the blight becomes an offense?",
@@ -3236,6 +3456,13 @@
   "module": "TxLaw.Rules.IN.ResidentialPropertyClaimAttorneyFees",
   "assumed":
   "(a)'s 'lesser of' is not such a limit, and another law limits the fees when the (a)(2) amount is below the fees found (`S007.b2` with `aCounts = false`)."},
+ {"sections": [["PE", "12.42"], ["PE", "12.35"]],
+  "question":
+  "Before S.B. 15 (1 January 1996), § 12.42(d) applied on \"the trial of a felony offense\". Did it reach a state jail felony punishable under § 12.35(a)?",
+  "name": "TxLaw.Rules.PE.RepeatFelonyOffenders.CaseLaw.dReach1994",
+  "module": "TxLaw.Rules.PE.RepeatFelonyOffenders",
+  "assumed":
+  "No (`Dated.reachIn`): the same reach as the 1996 text, which says so."},
  {"sections": [["GV", "551.045"]],
   "question":
   "Does § 551.045(a-1)(2), \"an agenda item listed on a notice of the meeting before the supplemental notice was posted\", apply only where the notice under (a) is a supplemental notice, or also to items on an earlier notice of a meeting noticed by a stand-alone emergency notice?",
@@ -3251,6 +3478,13 @@
   "module": "TxLaw.Rules.GV.PublicInformationDeadlines",
   "assumed":
   "The whole of (a) and (b) for any document § 552.3031 requires to be filed electronically (`mustEfile` in `S308.a`, `S308.b`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code §§ 29-15(a), 29-87(3): are 'city Fire Zones One and Two' the 'Districts of Limitations One and Two as those districts are established in the Fire Code'?",
+  "name":
+  "TxLaw.Rules.Houston.Ch29ParksAndSalesLots.CaseLaw.fireZonesSameAsDistricts",
+  "module": "TxLaw.Rules.Houston.Ch29ParksAndSalesLots",
+  "assumed": "Yes; both are read as the same Fire Code districts."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 28-643(d): must the revocation hearing be held within 30 calendar days of the request, or need only the hearing officer be appointed in that time?",
@@ -3298,7 +3532,7 @@
   "name": "TxLaw.Rules.Houston.Ch08AutoDealersWreckers.CaseLaw.lateRenewal",
   "module": "TxLaw.Rules.Houston.Ch08AutoDealersWreckers",
   "assumed":
-  "The filing rule is a condition of renewal, so late renewal is unavailable (`late_renewal_window_unreachable`)."},
+  "Both readings are modelled (`renewableStrict`, `renewableGrace`); the grace reading matches § 8-58(f) and gives the 'more than 30 days after' clause work to do."},
  {"sections": [["TN", "601.072"]],
   "question":
   "When three or more persons are injured in one collision, whose 'first $250' makes up the $500 that § 601.072(b)(2) lets the policy exclude, subject to (b)(1)?",
@@ -3307,6 +3541,12 @@
   "module": "TxLaw.Rules.TN.FinancialResponsibilityMinimums",
   "assumed":
   "The $500 is taken from the persons in the order listed, at most $250 (the per-person exclusion) from each, until it is used up (`bodilyPaid`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 39-65(e): is an emptied automated container 'materials' that may not 'remain' at the curbline after the crew passes, or does § 39-62(g)'s 'except while placed for collection' cover it until it is retrieved?",
+  "name": "TxLaw.Rules.Houston.Ch39SolidWaste.CaseLaw.emptyContainerIsMaterial",
+  "module": "TxLaw.Rules.Houston.Ch39SolidWaste",
+  "assumed": "Not modelled as an offense; the question is recorded."},
  {"sections": [["TX", "41.44"], ["TX", "41.4115"]],
   "question":
   "When the board finds under § 41.44(c-3) that all taxing units failed to timely deliver a tax bill, does the postponed delinquency date ('for the purposes of this section') apply to (c), (c-1) and (c-2), so that a § 41.411 protest filed before the postponed date gets a full hearing under (c), even though (c-3) begins 'Notwithstanding Subsection (c)' and grants a hearing 'solely on the issue' of the bill?",
@@ -3371,6 +3611,19 @@
   "module": "TxLaw.Rules.CR.FineDischargeCredits",
   "assumed":
   "Two credits: $150 toward the fine and $150 toward the costs (`bOwed`), as the words name two credits and Gov't Code 311.021(2) presumes every provision effective."},
+ {"sections": [["TX", "312.204"]],
+  "question":
+  "Houston Code § 44-127(g)–(k): when a project falls under more than one of the special economic qualifications (enterprise zone, complete community, qualifying census tract, research and development), must it meet all of them or any one?",
+  "name": "TxLaw.Rules.Houston.Ch44TaxAbatement.CaseLaw.overlappingTests",
+  "module": "TxLaw.Rules.Houston.Ch44TaxAbatement",
+  "assumed": "Both readings are modelled (`qualifiesAll`, `qualifiesAny`)."},
+ {"sections": [["LG", "217.042"]],
+  "question":
+  "Houston Code §§ 21-171(e), 21-175(a): when the director issues a preliminary approval after the protest period has closed, on what day does it become final?",
+  "name": "TxLaw.Rules.Houston.Ch21Health.CaseLaw.lateApprovalFinality",
+  "module": "TxLaw.Rules.Houston.Ch21Health",
+  "assumed":
+  "Not modelled; `protest_closes_before_decision_deadline` shows the case arises."},
  {"sections": [["HS", "248.104"], ["HS", "243.016"], ["GV", "311.014"]],
   "question":
   "Is an act done on the very day a period \"within N days after\" starts (the day the notice is received, § 248.104(a); the day the order or judgment becomes final, § 243.016(a), (g); the day the affidavit copy is received, § 243.016(c)) done within the period, and is an act before that day not?",
@@ -3599,7 +3852,8 @@
   "Houston Code § 45-91(a): on an unposted street outside any urban district, does the 30 m.p.h. limit of (a)(1) or the rural limits of (a)(2), (a)(3) and (b) govern?",
   "name": "TxLaw.Rules.Houston.Ch45TrafficGeneral.CaseLaw.unpostedRural",
   "module": "TxLaw.Rules.Houston.Ch45TrafficGeneral",
-  "assumed": "Both readings are modelled (`limitStrict`, `limitSpecific`)."},
+  "assumed":
+  "Both readings are modelled (`limitStrict`, `limitSpecific`); the specific reading is likelier, given (b)'s 'The above limitations notwithstanding'."},
  {"sections": [["UT", "122.102"], ["UT", "122.201"]],
   "question":
   "Under § 122.102(a) ('shall include with the tax payment a report'), is a report filed on time without any payment a report made 'as required by' § 122.102 for § 122.201?",
@@ -3721,6 +3975,12 @@
   "module": "TxLaw.Rules.IN.ResidentialPropertyClaimAttorneyFees",
   "assumed":
   "(a)(3), (b) and (c) drop out and the maximum award is the lesser of (a)(1) and (a)(2) (`feeAward`), not zero (`feeAwardNoDivisorZero`)."},
+ {"sections": [["HS", "361.807"]],
+  "question":
+  "Houston Code § 47-770(a): is each of items (1)–(4), joined by 'and', a separate offense, or must all four occur?",
+  "name": "TxLaw.Rules.Houston.Ch47MsdDrainage.CaseLaw.conjunctiveOffense",
+  "module": "TxLaw.Rules.Houston.Ch47MsdDrainage",
+  "assumed": "Both readings are modelled; the list reading is the usual one."},
  {"sections": [["PE", "42.01"]],
   "question":
   "Houston Code § 2-2, Rules 1a, 7a and 8a: the month's last Tuesday session is set for 5:00 p.m., the hour at which Rule 7a puts regular meetings in recess until 9:00 a.m. Wednesday. Does the specific 5:00 p.m. session displace Rule 7a's recess?",
@@ -3756,12 +4016,6 @@
   "module": "TxLaw.Rules.LA.ChildLaborHours",
   "assumed":
   "Yes: such employment fails (a)(6)'s \"will not endanger\" test (`s003a6`, field `ruleDeemsDangerous`)."},
- {"sections": [["LG", "211.003"]],
-  "question":
-  "Houston Code § 33-250(c), (e): does the 90-day waiver period run from the filing of a complete application or from the submittal deadline at which it was received?",
-  "name": "TxLaw.Rules.Houston.Ch33HistoricPreservation.CaseLaw.waiverStart",
-  "module": "TxLaw.Rules.Houston.Ch33HistoricPreservation",
-  "assumed": "Both modelled (`waiverDayFromFiling`, `waiverDayFromDeadline`)."},
  {"sections": [["PR", "42.001"]],
   "question":
   "Does 'Except as provided by Subsection (b)(4)' in § 42.001(c) do anything more than keep a secured creditor from seizing a bible that (b)(4) protects?",
@@ -3812,13 +4066,6 @@
   "module": "TxLaw.Rules.EL.JudicialContributionLimits",
   "assumed":
   "They count toward the total (`priorFromLawFirmGroup`), on GV 311.021(2); the committee's own contribution is never barred by § 253.155 (`S155.applies`)."},
- {"sections": [["LG", "54.001"]],
-  "question":
-  "Houston Code §§ 2-37, 2-155: is the deputy controller acting for the controller bonded at the deputy's $25,000 or the controller's $50,000, and what is the amount of the single bond for a person holding two § 2-37 titles?",
-  "name": "TxLaw.Rules.Houston.Ch02Administration.CaseLaw.actingControllerBond",
-  "module": "TxLaw.Rules.Houston.Ch02Administration",
-  "assumed":
-  "The largest of the person's own titles (`coverage`); the deputy's $25,000."},
  {"sections": [["PR", "92.019"], ["GV", "311.014"]],
   "question":
   "How are the 'two full days after the date the rent was originally due' in § 92.019(a)(3) counted: are they calendar days excluding the due date and the day of payment or collection, and does Government Code § 311.014(b) extend the period when its last day is a Saturday, Sunday or legal holiday?",
@@ -4078,6 +4325,13 @@
   "name": "TxLaw.Rules.UT.GrossReceiptsAssessment.CaseLaw.interestMethod",
   "module": "TxLaw.Rules.UT.GrossReceiptsAssessment",
   "assumed": "Simple interest on a 365-day year (`interestOn`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 34-165(d): does 'complainant' as defined for 'this subsection' govern subsections (a)–(f), and does it reach complaints against firefighters?",
+  "name": "TxLaw.Rules.Houston.Ch34PoliceFire.CaseLaw.complainantScope",
+  "module": "TxLaw.Rules.Houston.Ch34PoliceFire",
+  "assumed":
+  "The definition is read as applying to the whole section, as written limited to police misconduct (`isComplainant`)."},
  {"sections": [["FA", "154.125"], ["FI", "341.201"]],
   "question":
   "Under § 154.125(a-1), what is an adjustment \"based on the percentage change in the consumer price index\" over the 72-month period: the published amount scaled by the ratio of the index at the end to the index at the start, or something else?",
@@ -4171,6 +4425,12 @@
   "module": "TxLaw.Rules.UT.UtilityPenaltyCaps",
   "assumed":
   "Yes: `combinedMax` counts a provider's violations per day (`civilViolations .perDay`)."},
+ {"sections": [["LG", "145.004"]],
+  "question":
+  "Houston Code § 18-21(c): what is 'the filing date provided herein' for candidates, which the article does not state?",
+  "name": "TxLaw.Rules.Houston.Ch18Ethics.CaseLaw.candidateFilingDate",
+  "module": "TxLaw.Rules.Houston.Ch18Ethics",
+  "assumed": "The Local Government Code § 145.004(c) date (`candidateDue`)."},
  {"sections": [["FI", "341.202"]],
   "question":
   "§ 341.202(b) says a revised amount 'takes effect on July 1 of the year of its computation' but not when it ends. Does each revised amount govern from that July 1 until the next year's revision takes effect on the following July 1?",
@@ -4210,6 +4470,13 @@
   "TxLaw.Rules.ES.WillFormalitiesAndProbateDeadline.CaseLaw.holographicSignedByOther",
   "module": "TxLaw.Rules.ES.WillFormalitiesAndProbateDeadline",
   "assumed": "No: the signature must also be the testator's (`s052`)."},
+ {"sections": [["TX", "11.13"]],
+  "question":
+  "Houston Code § 44-29(f): is the recaptured 'tax payable for the preceding fifteen years had the property not been granted tax relief' the full tax of those years, or only the tax relieved?",
+  "name": "TxLaw.Rules.Houston.Ch44Taxation.CaseLaw.recapture29",
+  "module": "TxLaw.Rules.Houston.Ch44Taxation",
+  "assumed":
+  "Both readings are modelled (`recapture44_29Literal`, `recapture44_29Relief`)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 41-36: is a 'majority' 51 percent of owners exactly as defined (so 101 of 200 falls short), or more than half?",
@@ -4272,6 +4539,13 @@
   "module": "TxLaw.Rules.GV.PublicInformationDeadlines",
   "assumed":
   "Yes, by § 311.002 (`S221.last60` = `extend` of s + 60); the legal holidays are an input (`Holidays`), guided by § 662.021."},
+ {"sections": [["WA", "13.002"]],
+  "question":
+  "Houston Code § 37-20(e): may the director treat a water rate application as 'properly filed' once the (a)(1)–(5) items are in, though the (b)–(d) testimony, affidavits or proof of notice are missing?",
+  "name": "TxLaw.Rules.Houston.Ch37Utilities.CaseLaw.waterCompleteness",
+  "module": "TxLaw.Rules.Houston.Ch37Utilities",
+  "assumed":
+  "(e) is read as a floor only (`WaterFiling.properLiteral`); the whole section, including (d), is `WaterFiling.properWhole`."},
  {"sections": [["LA", "207.002"]],
   "question":
   "Is the cap in § 207.002(a-2), 'the maximum weekly benefit amount computed under Subsection (b)', the maximum as (c) and the $14 limit of (c-1) leave it, or (b)'s 47.6 percent alone?",
@@ -4296,11 +4570,11 @@
   "assumed": "No: the lien ends on the day of payment (`c`)."},
  {"sections": [["LG", "214.219"]],
   "question":
-  "Houston Code §§ 10-159 and 10-173: are §§ 10-170 to 10-179 in the same division as § 10-159, so that an HRRB owner's violation carries both a $500 and a $250 minimum fine, and which governs?",
+  "Houston Code §§ 10-152, 10-159, 10-173: with §§ 10-170 to 10-179 printed under a Division 2 heading, do § 10-152's definitions ('when used in this division') and § 10-159's $500 floor reach the HRRB sections, or only § 10-173's $250 floor?",
   "name": "TxLaw.Rules.Houston.Ch10Habitability.CaseLaw.hrrbDivision",
   "module": "TxLaw.Rules.Houston.Ch10Habitability",
   "assumed":
-  "The printed placement (Division 1) is taken; both ranges are modelled (`fine159`, `fine173`) and their conflict stated (`two_floors`)."},
+  "The printed heading is followed: §§ 10-170 to 10-179 are Division 2, governed by § 10-173 (`fine173`); § 10-152's terms are read as meant for the whole article, since it defines HRRB and the Program itself."},
  {"sections": [["CV", "9030"]],
   "question":
   "Art. 9030 Sec. 2(b) applies the $5,000,000 limit to the operator, the equipment owner, the track owner and the host carrier. Is it $5,000,000 for each, or one $5,000,000 for the occurrence shared among them?",
@@ -4351,7 +4625,7 @@
   "Per cause of action (`Claim`, `limit`); the combined reading is `perDefendant`."},
  {"sections": [["LG", "54.001"]],
   "question":
-  "Houston Code § 2-86: does 'any department seal' mean a 'department logo' as § 2-81 defines it, so that misusing a department logo is an offense?",
+  "Houston Code § 2-86: does 'any department seal' mean a 'department logo' as § 2-81 defines it, so that an unapproved use of a department logo outside § 2-85's prohibited uses is an offense? (§ 2-85 uses are offenses through § 1-6 either way.)",
   "name": "TxLaw.Rules.Houston.Ch02Administration.CaseLaw.departmentSeal",
   "module": "TxLaw.Rules.Houston.Ch02Administration",
   "assumed": "Both readings are modelled (`sealOffense` with `logoIsSeal`)."},
@@ -4377,6 +4651,18 @@
   "module": "TxLaw.Rules.Houston.Ch14LayoffsAndResignations",
   "assumed":
   "Down to the hundredth of a point, over the whole (`combinedMerit`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code §§ 7-16, 7-17, 7-117: is 'article III' read as the current Article III (metal recyclers) or as Article VI (secondhand resellers), which took over the old Article III's secondhand dealers in 2016?",
+  "name": "TxLaw.Rules.Houston.Ch07SecondhandDealers.CaseLaw.staleArticleThree",
+  "module": "TxLaw.Rules.Houston.Ch07SecondhandDealers",
+  "assumed": "The numbers are modelled as written (`stale_article_three`)."},
+ {"sections": [["GV", "553.002"]],
+  "question":
+  "Houston Code § 18-5 and Government Code § 553.002(a): does 'within 10 days before the date on which the property is to be acquired' mean no later than the tenth day before, or at some time during the ten days before?",
+  "name": "TxLaw.Rules.Houston.Ch18Ethics.CaseLaw.affidavitTiming",
+  "module": "TxLaw.Rules.Houston.Ch18Ethics",
+  "assumed": "No later than the tenth day before (`propertyAffidavitTimely`)."},
  {"sections": [["CR", "55A.051"]],
   "question":
   "Art. 55A.051(3) excepts community supervision 'for the offense' when it is 'for a Class C misdemeanor'. Is that tested on the grade of the offense for which supervision was actually ordered (e.g. a Class B arrest that ends in supervision on a Class C), or on the grade of the offense of arrest?",
@@ -4453,7 +4739,8 @@
   "Houston Code § 9-331(a): what deadline governs an appeal of a grant, suspension or revocation, when the ten days run from notice that a license 'has been denied'?",
   "name": "TxLaw.Rules.Houston.Ch09Heliports.CaseLaw.appealDeadlines",
   "module": "TxLaw.Rules.Houston.Ch09Heliports",
-  "assumed": "None stated (`appeal_deadline_only_for_denial`)."},
+  "assumed":
+  "None stated in Article V (`appeal_deadline_only_for_denial`); the General Appeals Board's own rules are not modelled."},
  {"sections": [["ES", "201.001"]],
   "question":
   "Under § 201.001(f)–(h), when no kindred at all survive on one grandparental line, who takes that line's moiety? The text names no taker (for example, whether it passes to the other line's kindred).",
@@ -4533,13 +4820,6 @@
   "module": "TxLaw.Rules.EL.VoterEligibility",
   "assumed":
   "Calendar months counted back from the 18th birthday to the same numbered day, or the shorter month's last day, as § 311.014(c) counts; a person is 18 on the birthday (`daysFrom17y10mTo18`)."},
- {"sections": [["HS", "241.003"]],
-  "question":
-  "Houston Code § 9-323(e): is the noise formula read as printed, 10 log((10^(Lamb/10) + H·T·10^(L/10))/SO), or as the time-weighted average 10 log((SO·10^(Lamb/10) + H·T·10^(L/10))/SO)?",
-  "name": "TxLaw.Rules.Houston.Ch09Heliports.CaseLaw.noiseFormula",
-  "module": "TxLaw.Rules.Houston.Ch09Heliports",
-  "assumed":
-  "Both are modelled (`leqEnergyPrinted`, `leqEnergyIntended`); the printed one falls below ambient with no helicopters (`printed_formula_below_ambient`)."},
  {"sections": [["SD", "1038.252"], ["SD", "1038.251"], ["SD", "1038.202"]],
   "question":
   "Does the voter-approved limit of § 1038.252(a) (\"the tax\") cap the whole § 1038.251 tax, operations and debt service together, or only the maintenance and operations tax?",
@@ -4574,6 +4854,21 @@
   "name": "TxLaw.Rules.PE.ProstitutionGrading.CaseLaw.whichGrade021Governs",
   "module": "TxLaw.Rules.PE.ProstitutionGrading",
   "assumed": "The higher grade, second degree under (b)(2) (`grade021`)."},
+ {"sections": [["OC", "1956.051"]],
+  "question":
+  "Houston Code § 7-81: does 'five percent or more than the scrap value' mean 105 percent of scrap value, as Occupations Code § 1956.051(3)(D) says, or five percent of it?",
+  "name": "TxLaw.Rules.Houston.Ch07SecondhandDealers.CaseLaw.fivePercent",
+  "module": "TxLaw.Rules.Houston.Ch07SecondhandDealers",
+  "assumed":
+  "Both readings are modelled (`excludedReadingA`, `excludedReadingB`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 25-166(a)(6): does 'a responsible party as defined in section 25-168(a)(3)' mean only the property owner, or any responsible party?",
+  "name":
+  "TxLaw.Rules.Houston.Ch25ParadesMusicEvents.CaseLaw.responsiblePartyReference",
+  "module": "TxLaw.Rules.Houston.Ch25ParadesMusicEvents",
+  "assumed":
+  "Both readings are modelled (`unpaidGroundLiteral`, `unpaidGroundWhole`)."},
  {"sections": [["UT", "15.023"], ["UT", "15.024"]],
   "question":
   "Section 15.023(e) requires disgorgement for a § 39.157 violation 'in addition to the assessment of a penalty'. Must the commission order disgorgement when it finds a § 39.157 violation but assesses no penalty?",
@@ -4582,6 +4877,12 @@
   "module": "TxLaw.Rules.UT.UtilityPenaltyCaps",
   "assumed":
   "Yes: the duty attaches whenever a § 39.157 violation is found (`e`, `minDisgorgement`), since § 15.024(f) speaks of 'a penalty or disgorgement order'."},
+ {"sections": [["OC", "1956.037"]],
+  "question":
+  "Houston Code § 7-90(c)–(d): does a peace officer's hold on crafted precious metal end after 60 days without a written release?",
+  "name": "TxLaw.Rules.Houston.Ch07SecondhandDealers.CaseLaw.policeHold",
+  "module": "TxLaw.Rules.Houston.Ch07SecondhandDealers",
+  "assumed": "Both readings are modelled (`policeHoldC`, `policeHoldD`)."},
  {"sections": [["CP", "16.026"]],
   "question":
   "Is an unregistered deed, or one that fixes no boundaries, a \"title instrument\" for § 16.026(b), so that the 160-acre cap does not apply to possession under it?",
@@ -4598,6 +4899,13 @@
   "module": "TxLaw.Rules.FA.MarriageAndDivorceWaitingPeriods",
   "assumed":
   "No: § 2.013(c) imposes no requirement, so `describedBy2013` has no provider or instructor test."},
+ {"sections": [["OC", "1702.002"]],
+  "question":
+  "Houston Code § 5-56(g): are 'two security officers for each 100 persons' counted per whole hundred or per hundred or part?",
+  "name": "TxLaw.Rules.Houston.Ch05Amusements.CaseLaw.securityCount",
+  "module": "TxLaw.Rules.Houston.Ch05Amusements",
+  "assumed":
+  "Both readings are modelled (`securityPerWholeHundred`, `securityPerPartHundred`)."},
  {"sections": [["SD", "1005.152"]],
   "question":
   "Under § 1005.152(e), \"effective only after adoption by the board\", may the budget be in effect on the day it is adopted, or only from the following day?",
@@ -4605,13 +4913,6 @@
   "TxLaw.Rules.SD.HospitalDistrictNoticeAndMaturityTemplate.CaseLaw.effectiveOnAdoptionDay",
   "module": "TxLaw.Rules.SD.HospitalDistrictNoticeAndMaturityTemplate",
   "assumed": "On the day of adoption (`e1005` allows `adoptionDay ≤ day`)."},
- {"sections": [["TN", "643.101"]],
-  "question":
-  "Houston Code §§ 46-191, 46-201: does the permit requirement for a 'sightseeing or charter service' reach a one-way charter, which the defined term excludes?",
-  "name": "TxLaw.Rules.Houston.Ch46Limousines.CaseLaw.charterTerm",
-  "module": "TxLaw.Rules.Houston.Ch46Limousines",
-  "assumed":
-  "The defined term is modelled as written (`isSightseeingOrCharterService`); § 46-202(b) suggests the council meant to reach one-way charters."},
  {"sections":
   [["PE", "31.04"], ["PE", "1.05"], ["GV", "311.014"], ["GV", "311.026"]],
   "question":
@@ -4677,6 +4978,13 @@
   "module": "TxLaw.Rules.OC.LemonLawPresumption",
   "assumed":
   "No: the warranty date stays fixed (`aA`, `inWindow`); (b) moves only the 24 months, the 24,000 miles and the 30 days."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code §§ 7-3, 7-88(d), 7-90(e): is a violation of §§ 7-88 or 7-90 fined under § 7-3 ($100 to $500) or under § 1-6 (up to $500)?",
+  "name": "TxLaw.Rules.Houston.Ch07SecondhandDealers.CaseLaw.penaltyFloor",
+  "module": "TxLaw.Rules.Houston.Ch07SecondhandDealers",
+  "assumed":
+  "Both are modelled (`chapterFine`, `pmPenaltyBy16`); the highest fine is the same."},
  {"sections": [["ED", "25.085"], ["ED", "25.086"]],
   "question":
   "Does § 25.086(a) exempt a child enrolled in prekindergarten or kindergarten from § 25.085(c), which, unlike (b) and (d), lacks \"Unless specifically exempted by Section 25.086\"?",
@@ -4746,6 +5054,13 @@
   "module": "TxLaw.Rules.BC.DtpaDamagesAndNotice",
   "assumed":
   "Only in a suit seeking § 17.50(b)(1) damages to which (b) does not apply (`cApplies` = `aRequired`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code §§ 31-5(b), 31-14: does a well on federally owned surface in the Addicks or Barker Reservoirs need the building official's written authorization under article II, or is it outside Chapter 31 altogether?",
+  "name": "TxLaw.Rules.Houston.Ch31OilGas.CaseLaw.addicksBarker",
+  "module": "TxLaw.Rules.Houston.Ch31OilGas",
+  "assumed":
+  "Both provisions are stated (`addicks_barker_conflict`); the later § 31-14 is read as controlling, leaving the § 31-5(b) proviso nothing to do."},
  {"sections": [["CR", "42A.753"]],
   "question":
   "Under art. 42A.753(c)(1), is an extension made on the day the supervision period ends (or the day it begins) made \"during the supervision period\"?",
@@ -4761,6 +5076,14 @@
   "module": "TxLaw.Rules.Houston.Noise",
   "assumed":
   "Both readings are modelled (`offensesClock`, `offensesElapsed`)."},
+ {"sections": [["PE", "12.42"]],
+  "question":
+  "Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) \"a previous conviction for a state jail felony punished under Section 12.35(a)\". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?",
+  "name":
+  "TxLaw.Rules.PE.RepeatFelonyOffenders.CaseLaw.enhancedStateJailUnderFormerE",
+  "module": "TxLaw.Rules.PE.RepeatFelonyOffenders",
+  "assumed":
+  "Yes, by the words \"punished under\" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e)."},
  {"sections": [["UT", "122.205"]],
   "question":
   "Is the § 122.205 interest at '12 percent a year' simple or compound, on what day-count basis, and does it run on penalties as well as on the tax?",
@@ -4825,6 +5148,12 @@
   "module": "TxLaw.Rules.LA.ChildLaborHours",
   "assumed":
   "Any seven consecutive days, every window tested (`s013a2`, not `s013a2Calendar`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code §§ 47-601, 47-631(b): does § 47-631(b)'s change-of-use trigger reach a homestead of one to five acres excluded by the § 47-601 definition?",
+  "name": "TxLaw.Rules.Houston.Ch47StormWater.CaseLaw.homesteadAcreage",
+  "module": "TxLaw.Rules.Houston.Ch47StormWater",
+  "assumed": "Both acreages are modelled."},
  {"sections": [["FA", "154.125"], ["FA", "154.129"], ["FA", "154.130"]],
   "question":
   "For six or more children, where § 154.125(b) and (c) say only \"Not less than the amount for 5 children\", is any amount at or above that floor an application of the guidelines, or is the five-child amount itself the computed guideline amount, so that more is a variance under §§ 154.123 and 154.130?",
@@ -4832,6 +5161,21 @@
   "module": "TxLaw.Rules.FA.ChildSupportGuidelines",
   "assumed":
   "Any amount at or above the five-child amount conforms (`conforms`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 5-51(b): does the operator's offense of permitting an unaccompanied minor in a dance hall from 8 p.m. to 8 a.m. reach teenage (Class B) halls, despite the heading 'Minors in Class A halls' and § 5-56(c)'s lower ages?",
+  "name": "TxLaw.Rules.Houston.Ch05Amusements.CaseLaw.minorsAnyHall",
+  "module": "TxLaw.Rules.Houston.Ch05Amusements",
+  "assumed":
+  "Both readings are modelled (`operatorOffense51bLiteral`, `operatorOffense51bHeading`); neither is taken as the law."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 29-58(a)–(b): may a self-contained motor home, truck camper or travel trailer with between 84 and 119 square feet of floor space be used in a park for the 30 days § 29-58(b) gives a vehicle that is not self-contained?",
+  "name":
+  "TxLaw.Rules.Houston.Ch29ManufacturedHomes.CaseLaw.smallSelfContained",
+  "module": "TxLaw.Rules.Houston.Ch29ManufacturedHomes",
+  "assumed":
+  "No: (b) applies only to a vehicle 'which is not self-contained', and § 29-55(a) allows only what is 'specifically authorized' (`small_self_contained_gap`)."},
  {"sections": [["ES", "256.003"]],
   "question":
   "In § 256.003(c), is a will 'subsequently offered for probate' one offered after the purchase from the heirs, or one offered after the fourth anniversary?",
@@ -5055,6 +5399,13 @@
   "module": "TxLaw.Rules.SD.MudTaxesAndBonds",
   "assumed":
   "Outstanding road debt plus this issue (`RoadDebt.outstandingWith`), not everything ever issued (`RoadDebt.everIssuedWith`)."},
+ {"sections": [["PE", "6.02"], ["PE", "12.23"]],
+  "question":
+  "Houston Code § 39-77(f): may the ordinance dispense with a culpable mental state for an offense fined up to $2,000 under § 39-4, given Penal Code § 6.02(f)?",
+  "name": "TxLaw.Rules.Houston.Ch39SolidWaste.CaseLaw.strictLiabilityJunk",
+  "module": "TxLaw.Rules.Houston.Ch39SolidWaste",
+  "assumed":
+  "Not as to a fine above $500 (`strict_liability_over_class_c`); Houston § 1-6(b) would then require knowledge."},
  {"sections": [["FA", "153.312"], ["FA", "153.313"], ["FA", "153.3101"]],
   "question":
   "Is \"the residence of the child\" in § 153.313 the same place as \"the primary residence of the child\" in § 153.312(a), so that one distance decides which section applies?",
@@ -5114,6 +5465,13 @@
   "module": "TxLaw.Rules.WA.CleanAirActOffenses",
   "assumed":
   "No, against the more literal reading of § 7.188: § 7.187(b) alone sets the punishment (`burningMaxFine`, not `burningMaxFineDoubled`)."},
+ {"sections": [["UT", "31.002"], ["UT", "101.003"]],
+  "question":
+  "Houston Code §§ 37-30(c), 37-40(b): which 'items listed in subparagraphs (a)-(c)' must be filed before a gas or electric rate application is 'properly filed', when only (a) lists items?",
+  "name": "TxLaw.Rules.Houston.Ch37Utilities.CaseLaw.completenessItems",
+  "module": "TxLaw.Rules.Houston.Ch37Utilities",
+  "assumed":
+  "The (a) items are required; whether proof of the (b)/(c) public notice must also be filed is not decided (`completeness_self_reference`)."},
  {"sections": [["PR", "41.002"], ["PR", "41.005"]],
   "question":
   "In § 41.002(a), does 'not otherwise entitled to a homestead' qualify only 'a single, adult person', or also 'a family'?",
@@ -5133,6 +5491,13 @@
   "name": "TxLaw.Rules.Houston.Ch33Trees.CaseLaw.feeAdjustmentScope",
   "module": "TxLaw.Rules.Houston.Ch33Trees",
   "assumed": "Each section read on its words (`parkwayFeePerInch`)."},
+ {"sections": [["OC", "1702.286"]],
+  "question":
+  "Houston Code § 11-68(d), (e), (l): is the 30 percent collection fee added to an unpaid penalty for an alarm notification from a non-permitted alarm system, or only to penalties for false alarms of permitted systems?",
+  "name": "TxLaw.Rules.Houston.Ch11Alarms.CaseLaw.unpermittedCollectionFee",
+  "module": "TxLaw.Rules.Houston.Ch11Alarms",
+  "assumed":
+  "Only to false-alarm penalties (`collectionFee`, `no_collection_fee_on_unpermitted`)."},
  {"sections": [["LG", "212.002"]],
   "question":
   "Houston Code § 42-123(b): in a street width exception area, where the existing right-of-way is under 50 feet, is widening required to 50 feet or to the full § 42-122 width?",
@@ -5480,6 +5845,14 @@
   "name": "TxLaw.Rules.LA.WorkersCompIncomeBenefits.CaseLaw.a2ControlsA1",
   "module": "TxLaw.Rules.LA.WorkersCompIncomeBenefits",
   "assumed": "(a)(2), the specific clause, controls (a)(1) (`weeklyTib`)."},
+ {"sections": [["OC", "1956.001"]],
+  "question":
+  "Houston Code §§ 7-51 and 7-121: each of 'metal recycler' and 'secondhand reseller' excludes the other. Which article governs a business that both buys scrap metal and resells used goods?",
+  "name":
+  "TxLaw.Rules.Houston.Ch07SecondhandDealers.CaseLaw.circularDefinitions",
+  "module": "TxLaw.Rules.Houston.Ch07SecondhandDealers",
+  "assumed":
+  "Not decided; both classifications are shown consistent (`circular_definitions`)."},
  {"sections": [["PE", "43.02"]],
   "question":
   "Does a conviction under § 43.02(a) as it read before September 1, 2021 count as a prior \"offense under Subsection (a)\" for § 43.02(c), given that § 43.021(b)(1) names an earlier version of § 43.02 by date and § 43.02(c) does not?",
@@ -5487,6 +5860,13 @@
   "module": "TxLaw.Rules.PE.ProstitutionGrading",
   "assumed":
   "Yes: any conviction under § 43.02(a), with no line by date (`PriorOffense.prostitution`, `underA02`)."},
+ {"sections": [["OC", "1702.286"]],
+  "question":
+  "Houston Code § 11-14(b): does a fire alarm renewal permit run 12 months from the day the renewal is granted, or from the expiry of the permit it renews?",
+  "name": "TxLaw.Rules.Houston.Ch11Alarms.CaseLaw.fireRenewalStart",
+  "module": "TxLaw.Rules.Houston.Ch11Alarms",
+  "assumed":
+  "From the day of renewal, as written (`fireRenewalExpiry`); see `fire_renewal_loses_overlap`."},
  {"sections": [["TX", "182.025"]],
   "question":
   "Houston Code § 40-234(r)(2), (r)(6): is an assigning permittee released on the director's consent alone, or only after the council consents?",
@@ -5592,6 +5972,13 @@
   "module": "TxLaw.Rules.IN.PremiumTaxRatesAndPrepayment",
   "assumed":
   "The third sentence is a proviso that displaces the second whenever no tax was paid during the previous year (`Prepay.newPayer`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code §§ 23-98, 23-148, 23-155 and 23-180(g): does a license issued in the year before the year applied for expire at the end of the year of issue, or run for the calendar year applied for?",
+  "name": "TxLaw.Rules.Houston.Ch23LakeHouston.CaseLaw.licenseTerm",
+  "module": "TxLaw.Rules.Houston.Ch23LakeHouston",
+  "assumed":
+  "The term sections are 'otherwise stated' under § 23-180(g): the license runs for the year applied for (`validByTerm`)."},
  {"sections": [["TN", "643.101"]],
   "question":
   "Houston Code § 46-289(b): what part of the annual school vehicle fee is due for a permit issued after March 1, the text reading 'an amount equal to of the foregoing fees'?",
@@ -5717,7 +6104,7 @@
   "name": "TxLaw.Rules.Houston.Ch47ImpactFees.CaseLaw.capitalRecovery",
   "module": "TxLaw.Rules.Houston.Ch47ImpactFees",
   "assumed":
-  "Recorded only: § 47-325 abolishes the charge, § 47-332 still names it."},
+  "No: § 47-325 expressly supersedes the capital recovery provisions; the § 47-332 condition is read as spent and the impact fee is what is paid."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 33-126(a): how is a fractional street-tree count T = X/30 rounded, and how does § 33-127(a) round a half?",
@@ -5732,6 +6119,12 @@
   "module": "TxLaw.Rules.BO.EntityFilingFees",
   "assumed":
   "Yes to both: such a filing costs $50 under § 4.153(3) (`s151 true`, `s153_3`)."},
+ {"sections": [["LG", "212.002"]],
+  "question":
+  "Houston Code § 42-272(a)(1)d.: is 'less than 65 feet in height' measured to the top of the structure (as for a mid-rise) or to the highest floor (as for a high-rise)?",
+  "name": "TxLaw.Rules.Houston.Ch42ParksBufferPedestrian.CaseLaw.heightBasis",
+  "module": "TxLaw.Rules.Houston.Ch42ParksBufferPedestrian",
+  "assumed": "To the top of the structure."},
  {"sections": [["CP", "16.001"]],
   "question":
   "When a person is under two legal disabilities on the day the cause of action accrues (say a minor of unsound mind), does § 16.001(c)'s bar on tacking stop the later-ending one from counting, or does each count under § 16.001(b) in its own right?",
@@ -5868,6 +6261,13 @@
   "assumed": "In place of it (`tiered`)."},
  {"sections": [["LG", "54.001"]],
   "question":
+  "Houston Code § 26-496: does a use of 25,000 square feet or more need the one bicycle space required for uses 'more than 5,000 ... and less than 25,000 square feet', with the additional spaces on top?",
+  "name": "TxLaw.Rules.Houston.Ch26OffStreet.CaseLaw.bicycleBase",
+  "module": "TxLaw.Rules.Houston.Ch26OffStreet",
+  "assumed":
+  "Both readings modelled (`bicycleLiteral`, `bicycleCumulative`); the cumulative one avoids the drop at 25,000 (`literal_bicycle_drop`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
   "Houston Code § 47-484: does a car wash drying-bed generator permit last perpetually, or 12 months like other generator permits under § 47-424?",
   "name": "TxLaw.Rules.Houston.Ch47Wastes.CaseLaw.dryingBedTerm",
   "module": "TxLaw.Rules.Houston.Ch47Wastes",
@@ -5998,6 +6398,13 @@
   "module": "TxLaw.Rules.Houston.Ch42LotsReserves",
   "assumed":
   "The table as printed gives none (`cos_table_gap`); the evident reading is 2,499."},
+ {"sections": [["PR", "301.082"]],
+  "question":
+  "Houston Code §§ 17-32(a), 17-77(c): does a respondent's ten days to answer a mailed notice run from receipt or from deposit in the mail plus three days?",
+  "name": "TxLaw.Rules.Houston.Ch17FairHousing.CaseLaw.mailedNoticeClock",
+  "module": "TxLaw.Rules.Houston.Ch17FairHousing",
+  "assumed":
+  "Both are modelled (`answerDueFromReceipt`, `answerDueFromMailing`)."},
  {"sections": [["TX", "33.01"]],
   "question":
   "When the § 33.01(a) penalty or § 33.01(c) interest comes to a fraction of a cent, how is it rounded, and is it rounded separately for penalty and interest?",
@@ -6055,6 +6462,14 @@
   "module": "TxLaw.Rules.ES.SmallEstateAffidavit",
   "assumed":
   "Only the non-exempt assets (`extent`); homestead title passes under § 205.006 whatever the measure (`s006a`)."},
+ {"sections": [["AL", "109.33"]],
+  "question":
+  "Houston Code § 3-2(h)(4): may a concealed (basement or upper-story) alcohol premises in a mixed land use/entertainment zone disregard subsection (a) when fewer than three premises exist at street level on the block face?",
+  "name":
+  "TxLaw.Rules.Houston.Ch03AlcoholicBeverages.CaseLaw.concealedPremises",
+  "module": "TxLaw.Rules.Houston.Ch03AlcoholicBeverages",
+  "assumed":
+  "Both modelled (`blockFaceAllows true`, `blockFaceAllows false`)."},
  {"sections": [["IN", "542.060"], ["FI", "304.003"]],
   "question":
   "Does § 542.060(c)'s \"adding five percent to the interest rate determined under Section 304.003\" add five percentage points, or five percent of that rate?",
@@ -6110,7 +6525,15 @@
   "Houston Code § 46-20: may a taxicab run on the March 31 on which it is 'considered to be 15 years old'?",
   "name": "TxLaw.Rules.Houston.Ch46Taxicabs.CaseLaw.ageBoundary",
   "module": "TxLaw.Rules.Houston.Ch46Taxicabs",
-  "assumed": "Both readings are modelled (`tooOld`, `tooOldStrict`)."},
+  "assumed":
+  "Both day-readings are modelled (`tooOld`, `tooOldStrict`); a reading in whole years (`tooOldWholeYears`, barred only at 16) is recorded, not adopted."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 31-30: is there any time limit for filing an appeal of a permit denial to the city council?",
+  "name": "TxLaw.Rules.Houston.Ch31OilGas.CaseLaw.appealDeadline",
+  "module": "TxLaw.Rules.Houston.Ch31OilGas",
+  "assumed":
+  "None is stated, so none is modelled (`appeal_has_no_filing_deadline`)."},
  {"sections": [["GV", "659.044"], ["GV", "659.303"]],
   "question":
   "In § 659.044(e)(2)(B)(ii), is 'the amount paid by the department for each year served in a hazardous duty position' the per-year rate times the years, i.e. the monthly hazardous duty pay the employee receives, or the per-year rate alone?",
@@ -6213,6 +6636,14 @@
   "module": "TxLaw.Rules.HS.LocalProviderParticipationTemplate",
   "assumed":
   "Exact equality of payment-to-revenue ratios (`b151`), with amounts in whole cents."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 25-1: is the opening of parks and streets in (b) an 'express permission' that takes those uses outside the prohibition in (c)?",
+  "name":
+  "TxLaw.Rules.Houston.Ch25SpecialEvents.CaseLaw.policyExpressPermission",
+  "module": "TxLaw.Rules.Houston.Ch25SpecialEvents",
+  "assumed":
+  "Yes (`prohibitedReconciled`); the literal reading is shown to collide."},
  {"sections": [["FI", "303.009"], ["GV", "311.026"]],
   "question":
   "For the card accounts and retail charge agreements in § 303.009(d), is 'the ceiling is 21 percent' a fixed ceiling, or a 21-percent maximum laid over (a), so that a computed rate below 18 percent gives 18 rather than 21?",
@@ -6255,6 +6686,13 @@
   "name": "TxLaw.Rules.PE.RepeatFelonyOffenders.CaseLaw.ownMinimumSurvives",
   "module": "TxLaw.Rules.PE.RepeatFelonyOffenders",
   "assumed": "Yes: the higher of the two minimums is the floor (`floor`)."},
+ {"sections": [["HS", "382.002"]],
+  "question":
+  "Houston Code § 21-161: does 'that emits one ton per year or more' qualify every listed facility (body shops, dry cleaners, gasoline sites, sewage plants, used car lots) or only 'any facility or source as those terms are defined in the Texas Clean Air Act'?",
+  "name": "TxLaw.Rules.Houston.Ch21Health.CaseLaw.tonClause",
+  "module": "TxLaw.Rules.Houston.Ch21Health",
+  "assumed":
+  "Only the last item (`Facility.covered`); the other reading is `Facility.coveredIfTonAppliesToAll` (`ton_clause_matters`)."},
  {"sections": [["TX", "171.002"]],
   "question":
   "§ 171.002(d)(2) gives its figure \"per 12-month period on which margin is based\". For a period that is not 12 months, how is the figure applied?",
@@ -6283,6 +6721,12 @@
   "module": "TxLaw.Rules.ES.IntestateShares",
   "assumed":
   "Yes: `Sec001.g` gives the moiety to `grandparentsDescendants` if any survive, otherwise to `remoterKindred`, each as one class divided under § 201.101."},
+ {"sections": [["PR", "301.112"]],
+  "question":
+  "Houston Code § 17-42(c)(2): what civil penalty caps apply to a respondent whose only prior adjudication is more than five years before the charge (and who is not the same individual)?",
+  "name": "TxLaw.Rules.Houston.Ch17FairHousing.CaseLaw.penaltyGap",
+  "module": "TxLaw.Rules.Houston.Ch17FairHousing",
+  "assumed": "None of a.–c. is met (`penalty_gap`); the file states no cap."},
  {"sections": [["OC", "2154.202"]],
   "question":
   "In § 2154.202(g) and (h), does a period 'ending at midnight on' a day include that day (e.g. July 4, January 1)?",
@@ -6368,7 +6812,7 @@
   "name": "TxLaw.Rules.Houston.Ch09Heliports.CaseLaw.annexationAmortization",
   "module": "TxLaw.Rules.Houston.Ch09Heliports",
   "assumed":
-  "Not decided; the conflict is stated in `annexed_six_years_outruns_9337`."},
+  "Not decided; the six years are taken to run from annexation and the tension with § 9-337's fixed date is stated in `annexed_six_years_outruns_9337`."},
  {"sections": [["SD", "3792.0602"], ["SD", "3847.154"]],
   "question":
   "When the tax proposition is voted on together with another district election (§ 3792.0602(b)), does 'a majority of the voters of the district voting at an election' (§ 3792.0602(a), § 3847.154(a)) mean a majority of the votes cast on the proposition, or more than half of everyone who voted at the election, counting those who left it blank?",
@@ -6385,6 +6829,13 @@
   "module": "TxLaw.Rules.Houston.Ch14SickAndMilitaryLeave",
   "assumed":
   "Yes: state paid days (`statePaidWorkdays`) displace the differential."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 25-13(b): when an admission fee is charged, is the city's ten percent taken from all gross revenue of the event (as § 25-2 defines it, with sponsorship and broadcast money) or only from the admission fees?",
+  "name": "TxLaw.Rules.Houston.Ch25SpecialEvents.CaseLaw.tenPercentBase",
+  "module": "TxLaw.Rules.Houston.Ch25SpecialEvents",
+  "assumed":
+  "Both readings are modelled (`tenPercentAllRevenue`, `tenPercentAdmissions`)."},
  {"sections": [["GV", "62.106"], ["GV", "62.011"]],
   "question":
   "Under § 62.106(a)(6), does a § 62.011 jury plan that uses one record of names until it is exhausted (§ 62.011(b)(5), first option) have a 'period authorized under Section 62.011(b)(5)' that 'exceeds two years'?",
@@ -6511,6 +6962,13 @@
   "module": "TxLaw.Rules.WA.IrrigationAssessmentCollectionTemplate",
   "assumed":
   "Simple interest on the unpaid assessment only, whole days over a 365-day year, rounded down to the cent (`S313.aInterest`)."},
+ {"sections": [["OC", "1702.286"]],
+  "question":
+  "Houston Code §§ 11-19(b), 11-22(2): do false fire alarms in the first three months of a new system, which 'shall not count against the number of false alarms allowable' for fees, count toward revocation for 'more than twice the number'?",
+  "name": "TxLaw.Rules.Houston.Ch11Alarms.CaseLaw.threeMonthCount",
+  "module": "TxLaw.Rules.Houston.Ch11Alarms",
+  "assumed":
+  "`fireRevoke` takes the count as given; the question is not decided."},
  {"sections":
   [["SD", "3793.0207"],
    ["SD", "3862.058"],
@@ -6530,6 +6988,13 @@
   "module": "TxLaw.Rules.CP.TheftLiabilityAct",
   "assumed":
   "Yes: the award runs against the losing side (`netToPlaintiff`, `parentPays`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code §§ 23-6(e), 23-7(d): the defense for a person 'authorized by section 23-18', a reserved section. Is it read as § 23-9 (persons authorized to enforce the chapter), or as empty?",
+  "name": "TxLaw.Rules.Houston.Ch23LakeHouston.CaseLaw.section23_18",
+  "module": "TxLaw.Rules.Houston.Ch23LakeHouston",
+  "assumed":
+  "Empty, as written (`authorizedBy23_18`); only a person designated by the director and on official business has the defense."},
  {"sections": [["TN", "545.351"], ["TN", "545.352"]],
   "question":
   "When does \"a special hazard exist that requires a slower speed for compliance with Section 545.351(b)\" under § 545.352(b): whenever the reasonable and prudent speed under § 545.351(b)(1) is below the listed limit, or only for a hazard of the kind in § 545.351(c)(5)?",
@@ -6658,6 +7123,13 @@
   "module": "TxLaw.Rules.Houston.Ch06Animals",
   "assumed":
   "Both rules are modelled (`houstonOrder`, `stateOrder`); the state rule likely controls under § 6-153(a)."},
+ {"sections": [["OC", "1956.001"]],
+  "question":
+  "Houston Code §§ 7-58(a)(4), 7-61(a)(1): when a minor sells to a metal recycler with a parent present and consenting in writing, may the parent be recorded as the person transferring the items?",
+  "name": "TxLaw.Rules.Houston.Ch07SecondhandDealers.CaseLaw.minorSellers",
+  "module": "TxLaw.Rules.Houston.Ch07SecondhandDealers",
+  "assumed":
+  "No; the record must show the seller is 18, so only aluminum cans may be bought from a minor (`minor_exception_unusable`)."},
  {"sections": [["ES", "205.002"]],
   "question":
   "When is it 'warranted by the facts' under § 205.002(a)(1)(C) that the natural guardian or next of kin of a minor distributee, or the guardian of an incapacitated one, swear to the affidavit? In particular, does 'if warranted by the facts' excuse the oath for an incapacitated adult distributee who has no guardian?",
@@ -6721,6 +7193,13 @@
   "module": "TxLaw.Rules.TN.PrimaFacieSpeedLimits",
   "assumed":
   "No: a beach is not a highway (`Site.isHighway`), so on a beach only (b)(5) states a speed (`beach_states_only_15`)."},
+ {"sections": [["EL", "251.001"]],
+  "question":
+  "Houston Code § 18-38(b): is the cap on carried-over contributions the $5,000 limit for a person or the $10,000 limit for a political committee ('regardless of category')?",
+  "name": "TxLaw.Rules.Houston.Ch18Ethics.CaseLaw.carryOverCap",
+  "module": "TxLaw.Rules.Houston.Ch18Ethics",
+  "assumed":
+  "Both are modelled (`carryOverPersonReading`, `carryOverLargestReading`)."},
  {"sections": [["IN", "1301.137"]],
   "question":
   "Is the '18 percent annual interest' of § 1301.137(c) and (f) simple or compounded, and on what day count?",
@@ -6797,10 +7276,11 @@
   "assumed": "Rounded up (`s303_003a2`), not down (`s303_003a2Down`)."},
  {"sections": [["LG", "54.001"]],
   "question":
-  "Houston Code § 26-764(1), (4): does 'in a parking benefit district' mean 'in a community parking program area', so that utility and delivery vehicles in Zone 1 are excused?",
+  "Houston Code § 26-764(4): does 'in a parking benefit district' mean 'in a community parking program area', so that delivery and service vehicles in Zone 1 are excused?",
   "name": "TxLaw.Rules.Houston.Ch26PermitAreas.CaseLaw.zone1Defenses",
   "module": "TxLaw.Rules.Houston.Ch26PermitAreas",
-  "assumed": "Read as written (`defense26_764`), Zone 1 has no such defense."},
+  "assumed":
+  "Read as written (`defense26_764`), Zone 1 has no delivery defense."},
  {"sections": [["BC", "2.718"]],
   "question":
   "Under § 2.718(c), may the seller offset both its damages under (c)(1) and the buyer's benefits under (c)(2), added together, against the restitution?",
@@ -7028,6 +7508,13 @@
   "module": "TxLaw.Rules.OC.LemonLawPresumption",
   "assumed":
   "It is only left out of the count (`attemptsCounted`, `daysCounted`); the other reading is `a1Every`."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code §§ 23-36, 23-38(a), 23-39: are these rules ones that 'govern the dumping of refuse' under Local Government Code § 54.001(b)(2), so that $4,000 is within the cap, including for the § 23-39(c) spill-plan duty?",
+  "name": "TxLaw.Rules.Houston.Ch23LakeHouston.CaseLaw.fourThousandCap",
+  "module": "TxLaw.Rules.Houston.Ch23LakeHouston",
+  "assumed":
+  "Disposal of waste is dumping of refuse; the § 23-39(c) duty is not (`spill_plan_fine_passes_state_cap`)."},
  {"sections": [["ED", "25.112"]],
   "question":
   "Under § 25.112(a)(1), may a district select only one 12-week period a school year, and must it lie within the school days of the year?",
@@ -7101,6 +7588,13 @@
   "module": "TxLaw.Rules.LA.WorkersCompIncomeBenefits",
   "assumed":
   "Yes: a weekly figure, as (b)(1) and (b)(2) divide by 52 and 13 (`Tib.prevYearWeekly`, `s103b`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 26-522: does 'Each additional 50,000 square feet' (60,000 for retail) require a berth for a part of an increment?",
+  "name": "TxLaw.Rules.Houston.Ch26OffStreet.CaseLaw.berthIncrement",
+  "module": "TxLaw.Rules.Houston.Ch26OffStreet",
+  "assumed":
+  "Both readings modelled (`foodBerths`, `retailBerths` with `part`)."},
  {"sections": [["GV", "551.043"], ["GV", "311.014"]],
   "question":
   "Under § 551.043(a), \"for at least three business days before the scheduled date of the meeting\", is the day the notice is posted one of the three?",
@@ -7192,13 +7686,6 @@
   "module": "TxLaw.Rules.SD.HospitalDistrictLimits",
   "assumed":
   "February 28: an anniversary is 12 months per year computed under § 311.014(c) (`Date.addYears` in `c207` and `b304MayHoldAgain`), not March 1 (`b304MayHoldAgainRollForward`)."},
- {"sections": [["PE", "30.05"]],
-  "question":
-  "Houston Code § 24-30: are 'four absences within a year' counted in a calendar year, a board year, or any twelve consecutive months?",
-  "name": "TxLaw.Rules.Houston.Ch24Libraries.CaseLaw.withinAYear",
-  "module": "TxLaw.Rules.Houston.Ch24Libraries",
-  "assumed":
-  "Calendar and rolling readings are both modelled (`removedCalendar`, `removedRolling`)."},
  {"sections": [["TN", "601.072"]],
   "question":
   "When a policy excludes 'the first $250 of liability' under § 601.072(b)(1) or (b)(3) (or the first $500 under (b)(2)), is that amount taken off the insured's liability before the (a-1) limit applies, or off the limit itself (so a minimum policy pays at most $29,750 for one person)?",
@@ -7326,7 +7813,14 @@
   "Up, as Labor Code § 207.002(c)(2) does for unemployment benefits (`nearestDollar`)."},
  {"sections": [["LG", "54.001"]],
   "question":
-  "Houston Code § 40-229(b): does an ordinance regulating pipelines in streets govern 'fire safety' or 'public health and sanitation' under Local Government Code § 54.001(b)(1), so that a fine of up to $1,000 a day is within the state ceiling?",
+  "Houston Code § 23-1: is a pier 'to be used for the mooring of more than two vessels that require licenses' judged by actual use, which empties § 23-94, or by its designed or licensed use?",
+  "name": "TxLaw.Rules.Houston.Ch23LakeHouston.CaseLaw.commercialPierUse",
+  "module": "TxLaw.Rules.Houston.Ch23LakeHouston",
+  "assumed":
+  "Both readings are modelled (`commercialByUse`, `commercialByDesign`); neither is taken as the law."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 40-229(b): does an ordinance regulating pipelines in streets govern 'fire safety' or 'public health and sanitation' under Local Government Code § 54.001(b)(1), so that a fine of up to $1,000 a day is within the state ceiling; or is the § 40-229(b) fine a civil penalty to which § 54.001(b) does not apply?",
   "name":
   "TxLaw.Rules.Houston.Ch40PipelinesPaving.CaseLaw.pipelineFineCategory",
   "module": "TxLaw.Rules.Houston.Ch40PipelinesPaving",

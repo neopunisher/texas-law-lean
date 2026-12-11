@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article X: parking on residential front and side yards
@@ -37,7 +38,7 @@ infrastructure (§ 28-303(m), a Bool input); the director's temporary permits
 
 namespace TxLaw.Rules.Houston.Ch28ResidentialParking
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The Transportation Code chapter § 28-301 excludes, and the fine cap. -/
 def cites : List (Code × String) := [(.TN, "683.001"), (.LG, "54.001")]
@@ -75,8 +76,8 @@ def parkingOffense (designated excluded : Bool) (s : Spot) : Bool :=
   designated && !excluded && (s == .frontYardUnimproved || s == .sideYardUnimproved)
 
 /-- § 28-305: "a fine not to exceed $150.00", each day separate. -/
-def maxFineDollars : Nat := 150
-def maxFineForDays (days : Nat) : Nat := maxFineDollars * days
+def maxFine : Cents := dollars 150
+def maxFineForDays (days : Nat) : Cents := perDay maxFine days
 
 /-! ## 3. Designation: § 28-303(c)–(s) -/
 
@@ -87,7 +88,7 @@ def petitionOk (signers owners : Nat) : Bool := 0 < owners && 3 * owners ≤ 5 *
 /-- § 28-303(d): filed "no later than 5:00 p.m. on either of the first two
 business days of each month". -/
 def filingAccepted (businessDayOfMonth minute : Nat) : Bool :=
-  1 ≤ businessDayOfMonth && businessDayOfMonth ≤ 2 && minute ≤ 1020
+  1 ≤ businessDayOfMonth && businessDayOfMonth ≤ 2 && minute ≤ hm 17 0
 
 /-- § 28-303(f), (m)(2): "at least five contiguous blockfaces". -/
 def sizeOk (blockfaces : Nat) : Bool := 5 ≤ blockfaces
@@ -134,6 +135,7 @@ following" a denial. -/
 def designationInForce (yearsSinceEffective : Nat) (repealed : Bool) : Bool :=
   yearsSinceEffective < 20 && !repealed
 
+-- unlike Common.plusMonths, six months is a flat 183 days.
 def refilingAllowed (daysSinceDenial : Nat) (waived : Bool) : Bool := 183 ≤ daysSinceDenial || waived
 
 /-- Subsection letters of § 28-303 near the reference. -/
@@ -186,7 +188,7 @@ example : isVehicleOrEquipment false 3 0 true false = true ∧
   decide
 
 /-- A month on the lawn: up to $4,500. -/
-example : maxFineForDays 30 = 4_500 := by decide
+example : maxFineForDays 30 = dollars 4_500 := by decide
 
 /-- A protest sends the matter to a hearing whatever else happened. -/
 theorem protest_means_hearing (n : Bool) : route n true = .toHearing := by

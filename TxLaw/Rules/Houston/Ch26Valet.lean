@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 26, Article VII: valet parking services
@@ -55,7 +56,7 @@ nondiscrimination (§ 26-412(13)), what "unreasonably interfere" and
 
 namespace TxLaw.Rules.Houston.Ch26Valet
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Article VII cites no state law; the authority for enforcing it is the state
 law on enforcement of municipal ordinances. -/
@@ -126,7 +127,8 @@ def offenses26_372 (o : Op) : List String :=
 /-- § 26-372(d): "a fine of not less than $150.00 nor more than $500.00 for each
 violation. Each act of parking a vehicle in violation of this subsection shall
 constitute and be punishable as a separate offense." -/
-def cbdParkingFine (acts : Nat) : Nat × Nat := (150 * acts, 500 * acts)
+def cbdParkingFine (acts : Nat) : Cents × Cents :=
+  (dollars 150 * acts, dollars 500 * acts)
 
 /-! ### Division 2: the permit -/
 
@@ -148,7 +150,7 @@ def renewalTimely (daysBefore : Nat) : Bool := 30 ≤ daysBefore
 
 /-- § 26-391(b): "THE PERMITTEE'S INDEMNIFICATION IS LIMITED TO $500,000.00 PER
 OCCURRENCE", for the term and "FOR TWO YEARS AFTER THE PERMIT EXPIRES". -/
-def indemnity (loss : Nat) : Nat := min loss 500_000
+def indemnity (loss : Cents) : Cents := min loss (dollars 500_000)
 
 def indemnityTail : Nat := 2 * 365
 
@@ -157,9 +159,9 @@ Annual Aggregate"; automobile or garage liability "$500,000.00 Combined Single
 Limit per Accident"; cancellation only on "30 days' advance written notice";
 "A permit shall be automatically suspended ... for any period of time that any of
 the insurance required ... is not in effect." -/
-def insuranceOk (glOccurrence glAggregate autoOrGarage noticeDays : Nat) : Bool :=
-  decide (500_000 ≤ glOccurrence) && decide (500_000 ≤ glAggregate) &&
-    decide (500_000 ≤ autoOrGarage) && decide (30 ≤ noticeDays)
+def insuranceOk (glOccurrence glAggregate autoOrGarage : Cents) (noticeDays : Nat) : Bool :=
+  decide (dollars 500_000 ≤ glOccurrence) && decide (dollars 500_000 ≤ glAggregate) &&
+    decide (dollars 500_000 ≤ autoOrGarage) && decide (30 ≤ noticeDays)
 
 def permitInForce (issued revoked insuranceInEffect : Bool) : Bool :=
   issued && !revoked && insuranceInEffect
@@ -332,7 +334,7 @@ example : standSignOk 12 18 = true ∧ standSignOk 10 18 = false ∧ standSignOk
 example : standingOk 5 = true ∧ standingOk 6 = false := by decide
 
 /-- Parking two cars on a downtown curb: two offenses, $300 to $1,000. -/
-example : cbdParkingFine 2 = (300, 1000) := by decide
+example : cbdParkingFine 2 = (dollars 300, dollars 1_000) := by decide
 
 /-- An unpermitted valet working entirely on private property commits nothing;
 the same valet taking cars at the curb commits (a). -/
@@ -361,7 +363,7 @@ example : permitIssues true true false true false true (some 364) = false ∧
 example : mayOperate true true = false := by decide
 
 /-- A $2 million loss: the permittee indemnifies $500,000. -/
-example : indemnity 2_000_000 = 500_000 := by decide
+example : indemnity (dollars 2_000_000) = dollars 500_000 := by decide
 
 /-- A lapse in insurance suspends the permit by itself. -/
 example : permitInForce true false false = false := by decide

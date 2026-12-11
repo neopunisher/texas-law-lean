@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 40, Article I: streets and sidewalks in general
@@ -57,7 +58,7 @@ standards ("unreasonably interfere", "traffic hazard", "public necessity",
 
 namespace TxLaw.Rules.Houston.Ch40General
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 40-27(f) defers to Transportation Code § 552.0071(a); the general penalty
 rests on the city's power to enforce its ordinances (Local Government Code § 54.001). -/
@@ -77,10 +78,10 @@ def houstonCites : List String :=
 
 /-! ## 1. The general penalty (§ 1-6), which Article I uses throughout -/
 
-/-- § 1-6(a): "a fine of not exceeding $500.00" where no other penalty is
+/-! § 1-6(a): "a fine of not exceeding $500.00" where no other penalty is
 provided, and "Each day any violation ... shall continue shall constitute a
-separate offense." Highest total fine, in dollars, for a violation lasting `days` days. -/
-def generalMaxFine (days : Nat) : Nat := 500 * days
+separate offense." The highest total fine for a violation lasting `days` days
+is Common's `generalMaxFine days`, in cents. -/
 
 /-! ## 2. Street lights (§ 40-3); pipes, depth, maps (§§ 40-4 to 40-6) -/
 
@@ -208,8 +209,8 @@ def signOk (s : TruckSign) : Bool :=
     s.visibleFrontAndRear && s.flashersBothEnds
 
 /-- § 40-9(b): "a fine of not less than $100.00 nor more than $500.00 and each
-day's violation shall be a separate offense." Fine range in dollars over `days`. -/
-def truckSignFineRange (days : Nat) : Nat × Nat := (100 * days, 500 * days)
+day's violation shall be a separate offense." Fine range over `days`. -/
+def truckSignFineRange (days : Nat) : Cents × Cents := (perDay (dollars 100) days, perDay (dollars 500) days)
 
 /-- § 40-9.1 with § 40-8(e): a push cart may sell frozen desserts on a sidewalk
 with a § 20-37 medallion, plus a food dealer's permit when not a restricted
@@ -231,9 +232,9 @@ date of its issuance". Days since issuance. **A choice:** 365 days. -/
 def cafeLicenseValid (daysSinceIssue : Nat) : Bool := daysSinceIssue < 365
 
 /-- § 40-10.1(d)(4): insurance of "$1,000,000.00 combined single limit ... each
-occurrence, and $2,000,000.00 annual aggregate". Dollars. -/
-def cafeInsuranceOk (perOccurrence aggregate : Nat) : Bool :=
-  1_000_000 ≤ perOccurrence && 2_000_000 ≤ aggregate
+occurrence, and $2,000,000.00 annual aggregate". -/
+def cafeInsuranceOk (perOccurrence aggregate : Cents) : Bool :=
+  dollars 1_000_000 ≤ perOccurrence && dollars 2_000_000 ≤ aggregate
 
 /-- § 40-10.1(d)(4): the insurer notifies the city "ten days prior to the
 cancellation"; the licensee "shall then have five days to replace that coverage
@@ -310,7 +311,7 @@ def kioskAreaOk (encroachesMinWidth coordinated : Bool) : Bool :=
 
 /-- § 40-12(b): a sidewalk door "shall be opened only between the hours of
 10:00 p.m. and 6:00 a.m." Minute of the day. **A choice:** both ends included. -/
-def doorMayBeOpen (minute : Nat) : Bool := 22 * 60 ≤ minute || minute ≤ 6 * 60
+def doorMayBeOpen (minute : Nat) : Bool := inWindow (hm 22 0) (hm 6 0) minute
 
 /-- § 40-12(a): a sidewalk access door without lifts or chutes needs a written permit. -/
 def doorUnlawful (liftsOrChutes permit : Bool) : Bool := !liftsOrChutes && !permit
@@ -471,14 +472,14 @@ def bufferViolation (obstructs approved grandfathered : Bool) : Bool :=
 /-! ## 10. Statements and proofs -/
 
 /-- A violation of §§ 40-17 to 40-27 for three days: at most $1,500 under § 1-6. -/
-example : generalMaxFine 3 = 1_500 := by decide
+example : generalMaxFine 3 = dollars 1_500 := by decide
 
 /-- The truck-sign fine of § 40-9 lies within § 1-6's ceiling day by day. -/
 theorem truck_sign_within_general (days : Nat) :
     (truckSignFineRange days).2 = generalMaxFine days ∧
     (truckSignFineRange days).1 ≤ (truckSignFineRange days).2 := by
   refine ⟨rfl, ?_⟩
-  show 100 * days ≤ 500 * days
+  show 100 * 100 * days ≤ 500 * 100 * days
   omega
 
 /-- Six-inch letters half an inch wide are just enough. -/
@@ -556,8 +557,8 @@ example : revocationHearingDue [10, 200] = false := by decide
 /-- § 40-12(b): the door window is 10 p.m. to 6 a.m., 8 hours across midnight;
 at noon the door must be shut. -/
 theorem sidewalk_door_window_hours :
-    (24 * 60 - 22 * 60) + 6 * 60 = 8 * 60 ∧ doorMayBeOpen 0 = true ∧
-    doorMayBeOpen (12 * 60) = false ∧ doorMayBeOpen (22 * 60) = true := by decide
+    (minutesPerDay - hm 22 0) + hm 6 0 = hm 8 0 ∧ doorMayBeOpen 0 = true ∧
+    doorMayBeOpen (hm 12 0) = false ∧ doorMayBeOpen (hm 22 0) = true := by decide
 
 /-- § 40-14: 8 feet clears, 7 feet 11 inches does not. -/
 example : limbClearanceOk 96 = true ∧ limbClearanceOk 95 = false := by decide

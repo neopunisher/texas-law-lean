@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 40, Articles XVIII–XX: relocation of
@@ -60,7 +61,7 @@ public safety", "severely damaged") are Bool inputs. A reading aid, not legal ad
 
 namespace TxLaw.Rules.Houston.Ch40RelocationVehiclesNewsracks
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 40-431 adopts Transportation Code § 502.001's "motor vehicle"; the hearing
 § 40-434 promised under former Transportation Code ch. 685 is now Occupations Code
@@ -78,8 +79,9 @@ def houstonCites : List String :=
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
 
-/-- § 1-6(a): at most $500 an offense where no other penalty is provided. -/
-def generalMaxFine (offenses : Nat) : Nat := 500 * offenses
+/-- § 1-6(a): at most $500 an offense where no other penalty is provided, each
+day a separate offense: `Common.generalMaxFine`. -/
+example : generalMaxFine 1 = dollars 500 := rfl
 
 /-! ## 1. Article XVIII: relocation of privately owned facilities -/
 

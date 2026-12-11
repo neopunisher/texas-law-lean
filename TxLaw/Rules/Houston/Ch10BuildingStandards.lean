@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 10, Article IX: Houston Building Standards Code
@@ -71,7 +72,7 @@ lavatories 1 per 12, tubs or showers 1 per 8. The judgments "safe", "sanitary",
 
 namespace TxLaw.Rules.Houston.Ch10BuildingStandards
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections the article rests on: Local Government Code § 214.001
 (substandard buildings), § 214.0011 (securing and notice), § 214.002 (emergency
@@ -198,8 +199,10 @@ excuse compliance". -/
 def violationDespiteLease (violation _leaseSays : Bool) : Bool := violation
 
 /-- § 10-324: "not less than $200.00 nor more than $2,000.00", each day separate.
-Dollars over `days`. -/
-def fineRange (days : Nat) : Nat × Nat := (200 * days, 2_000 * days)
+In cents, over `days`. -/
+def fineRange (days : Nat) : Cents × Cents := (perDay (dollars 200) days, perDay (dollars 2_000) days)
+
+example : fineRange 3 = (600_00, 6_000_00) := rfl
 
 /-- § 10-324: an affirmative defense that compliance "was prevented as a result of
 the time for review and appeal" of a certificate of appropriateness under § 33-249. -/

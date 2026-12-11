@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 14 (part 1): civil service — Article I and Rules 1–3
@@ -59,7 +60,7 @@ Bool input. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch14CivilServiceGeneral
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Chapter 143 of the Local Government Code (fire fighter and police civil
 service), which §§ 14-1(c), 14-17 and 14-18 carve out, and the state authority
@@ -166,11 +167,10 @@ employment according to the provisions of the Charter and ordinances". -/
 def improperPayment (willful occupiesProperly entitled : Bool) : Bool :=
   willful && !(occupiesProperly && entitled)
 
-/-- § 14-16(a): a willful violation of a duty or prohibition "shall be punished
+/- § 14-16(a): a willful violation of a duty or prohibition "shall be punished
 as provided by section 1-6": "a fine of not exceeding $500.00", "Each day any
 violation ... shall continue shall constitute a separate offense". Highest total
-in cents over `days` days. -/
-def maxFine (days : Nat) : Cents := 500_00 * days
+over `days` days: Common's `generalMaxFine`. -/
 
 /-- § 14-16(b): on conviction the office "shall, by force of such conviction,
 be rendered vacant", and the person is "incapable of holding any appointive
@@ -183,7 +183,7 @@ def hastenRetirementOffense (valueExchanged intentToHasten forPromotion : Bool) 
   valueExchanged && intentToHasten && forPromotion
 
 /-- § 14-17(d): "punished by a fine of exactly $500.00". In cents. -/
-def hastenRetirementFine : Cents := 500_00
+def hastenRetirementFine : Cents := dollars 500
 
 /-! ### § 14-18: the 401(a) plan -/
 
@@ -461,10 +461,10 @@ example : suspensionOk 15 true = true ∧ suspensionOk 16 true = false := by dec
 
 /-- The § 14-17 fine is fixed at the § 1-6 maximum: no lower fine is open to the
 court. -/
-theorem retirement_fine_is_general_max : hastenRetirementFine = maxFine 1 := by decide
+theorem retirement_fine_is_general_max : hastenRetirementFine = generalMaxFine 1 := by decide
 
 /-- A week of willful refusal to assist the commission: up to $3,500. -/
-example : maxFine 7 = 3_500_00 := by decide
+example : generalMaxFine 7 = 3_500_00 := by decide
 
 /-- Grading an examination falsely, without willfulness or corruption, is not
 a § 14-11 offense. -/

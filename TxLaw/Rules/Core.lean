@@ -204,4 +204,27 @@ structure Ruling (q : OpenQuestion) where
   applies to the current text. -/
   currency : String
 
+/-- **An opinion of the Attorney General of Texas** that answers an open
+question. Courts treat these as persuasive, never binding (*City of Houston v.
+Clark*, 197 S.W.3d 314, 324 (Tex. 2006)), so the question keeps its `Settled`
+stub and the definitions are not rewritten to follow it: the record says what
+the executive branch reads the text to mean, and whether that is the reading
+assumed (`agrees`). Written as `def q_ag : AgOpinion q where ...`.
+`tools/check_rulings.py` checks `words` against the opinion's text
+(`data/raw/ag-opinions/candidates/opinions/<opinion>.txt`). -/
+structure AgOpinion (q : OpenQuestion) where
+  /-- As a lawyer would cite it: "Tex. Att'y Gen. Op. No. KP-0429 (2023)". -/
+  citation : String
+  /-- The CourtListener opinion id. -/
+  opinion : Nat
+  /-- The Attorney General's own words that answer the question, copied exactly. -/
+  words : String
+  /-- The answer, in plain words. -/
+  holding : String
+  /-- Whether the answer is `q.assumed`. -/
+  agrees : Bool
+  /-- Amendments to the sections since the opinion, any court decision since
+  that departs from it, and why the answer still applies to the current text. -/
+  currency : String
+
 end TxLaw.Rules

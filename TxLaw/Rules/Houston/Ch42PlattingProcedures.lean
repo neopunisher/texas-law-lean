@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 42, Articles I–II: platting and its procedures
@@ -81,7 +82,7 @@ legal advice.
 
 namespace TxLaw.Rules.Houston.Ch42PlattingProcedures
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections chapter 42 cites or follows: Local Government Code ch. 212
 (municipal plat approval, § 212.009 the 30-day period, § 212.015 replats, § 212.016
@@ -109,7 +110,7 @@ inductive Place where
   deriving DecidableEq, Repr
 
 /-- One acre in square feet. -/
-def acre : Nat := 43_560
+def acre : Nat := squareFeetPerAcre
 
 /-! ## 2. The text -/
 
@@ -117,13 +118,15 @@ def acre : Nat := 43_560
 
 /-- § 42-1 "Business day means any day of the week except for Saturday, Sunday, any
 legal holiday, or any other day on which city offices are closed." Weekday Monday `0`
-to Sunday `6`; holidays and closures are an input. -/
-def businessDay (d : Day) (closed : Bool) : Bool := d.weekday < 5 && !closed
+to Sunday `6`; holidays and closures are an input. This is `Common.isBusinessDay`, used as is. -/
+example : isBusinessDay noHolidays (date 2026 12 11) = true ∧
+    isBusinessDay noHolidays (date 2026 12 12) = false ∧
+    isBusinessDay (fun d => d == date 2026 12 10) (date 2026 12 10) = false := by decide
 
 /-- § 42-1 "A title report shall be current if it certifies that the records were
 examined not more than 30 days from the date of the application". -/
 def titleReportCurrent (examined application : Day) : Bool :=
-  examined.n ≤ application.n && application.n ≤ examined.n + 30
+  examined.n ≤ application.n && withinDaysStrict examined application 30
 
 /-- § 42-1 "Narrow lot means a lot that has less than 44 feet of frontage". -/
 def narrowLot (frontageFt : Nat) : Bool := frontageFt < 44
@@ -200,9 +203,9 @@ def applies (_ : Place) : Bool := true
 /-- § 42-5(a) violations within the city "shall be punishable as provided by section 1-6"
 (a fine not exceeding $500), "Each day a violation continues constitutes a separate offense";
 (b) outside the city "shall not constitute an offense, and no fine shall be applicable". -/
-def maxFineDollars (p : Place) (days : Nat) : Nat :=
+def maxFine (p : Place) (days : Nat) : Cents :=
   match p with
-  | .city => 500 * days
+  | .city => generalMaxFine days
   | .etj => 0
 
 /-! ### §§ 42-3, 42-9: the more restrictive rule -/
@@ -215,7 +218,7 @@ apply." For a minimum requirement (larger is stricter). -/
 def governingMinimum (ch42 other : Nat) (roadLaw : Option Nat) : Nat :=
   match roadLaw with
   | some r => r
-  | none => max ch42 other
+  | none => controllingFloor ch42 other
 
 /-! ### §§ 42-4, 42-7: building permits and utilities -/
 
@@ -387,7 +390,7 @@ def replatNeedsNotice (sfRestricted maxUnitsPerLot : Option Nat) (replattedEntir
   restricted && !replattedEntirelyRemoved
 
 /-- § 42-49(d) notice "published a minimum of 20 days before the date of the public hearing". -/
-def publicationOk (published hearing : Day) : Bool := published.n + 20 ≤ hearing.n
+def publicationOk (published hearing : Day) : Bool := daysBefore 20 published hearing
 
 /-! ### §§ 42-42, 42-44, 42-50, 42-51: scales (feet per inch) -/
 
@@ -406,16 +409,16 @@ def streetDedicationScaleOk (ftPerInch : Nat) : Bool := 20 ≤ ftPerInch && ftPe
 
 /-- § 42-53(a) complete applications "submitted to the department by 11:00 a.m. on the submittal
 due date ... shall be placed on the agenda". Minutes since midnight on the due date. -/
-def onAgenda (minuteSubmitted : Nat) : Bool := minuteSubmitted ≤ 11 * 60
+def onAgenda (minuteSubmitted : Nat) : Bool := minuteSubmitted ≤ hm 11 0
 
 /-- § 42-53(d) class I plats and development plats "shall be reviewed and approved ... or referred
 to the commission by the director not later than ten days from the date the complete application
 was submitted". -/
-def directorDeadline (submitted : Day) : Day := ⟨submitted.n + 10⟩
+def directorDeadline (submitted : Day) : Day := submitted.plus 10
 
 /-- § 42-54(b) "Unless otherwise specified in the city fee schedule, application fees shall be
 doubled for work performed without prior authorization". -/
-def fee (base : Nat) (withoutAuthorization : Bool) : Nat :=
+def fee (base : Cents) (withoutAuthorization : Bool) : Cents :=
   if withoutAuthorization then 2 * base else base
 
 /-- § 42-56: a feature must be shown if it is on the tract or "in the public right-of-way within
@@ -464,11 +467,11 @@ def filingDate (firstConsideration : Day) : Day := firstConsideration
 /-- §§ 42-72(a)(4), 42-73(4), 42-74(b)(4), (c)(2): "Defer action until the next regular meeting,
 but not to exceed 30 days from the filing date". -/
 def deferralOkPlat (firstConsideration nextMeeting : Day) : Bool :=
-  nextMeeting.n ≤ (filingDate firstConsideration).n + 30
+  withinDaysStrict (filingDate firstConsideration) nextMeeting 30
 
 /-- § 42-75(a)(4): "not to exceed 30 days from the date of initial commission consideration". -/
 def deferralOkDev (firstConsideration nextMeeting : Day) : Bool :=
-  nextMeeting.n ≤ firstConsideration.n + 30
+  withinDaysStrict firstConsideration nextMeeting 30
 
 /-! ### § 42-79: reconsideration -/
 
@@ -482,7 +485,7 @@ def mayCalendarReconsideration (approvalValid recorded alreadyDecided newInforma
 /-! ### § 42-80: expiration and extension -/
 
 /-- `k` calendar months after `d`. **A choice:** a day past the month's end rolls into the next
-month, as `date` does. -/
+month, as `date` does. Unlike `Common.plusMonths`, which clamps to the month's last day. -/
 def addMonths (d : Day) (k : Nat) : Day :=
   let (y, m, dd) := d.ymd
   let t := (m - 1) + k
@@ -497,7 +500,7 @@ def platExpiry (approved : Day) (extensionMonths : Nat) : Day :=
 /-- § 42-80(d): a class I extension request "not later the tenth day before the expiration date";
 "Neither the commission nor the director shall consider any request for extension of approval
 after the original expiration date". -/
-def classIExtensionTimely (expiry request : Day) : Bool := request.n + 10 ≤ expiry.n
+def classIExtensionTimely (expiry request : Day) : Bool := daysBefore 10 request expiry
 def extensionConsiderable (expiry considered : Day) : Bool := considered.n ≤ expiry.n
 
 /-! ### § 42-81: variances -/
@@ -596,7 +599,7 @@ def specialExceptionMayBeGranted (s : Standard) (modification standard : Nat)
 /-- § 42-83(a)(1)a. letters "to the owners of all lots or tracts that are within 300 feet of the
 boundary ... a minimum of 20 days before" the hearing or first meeting. -/
 def mailedNoticeOk (distanceFt : Nat) (mailed meeting : Day) : Bool :=
-  !(distanceFt ≤ 300) || mailed.n + 20 ≤ meeting.n
+  !(distanceFt ≤ 300) || daysBefore 20 mailed meeting
 
 /-- A notice sign, in feet. -/
 structure NoticeSign where
@@ -610,7 +613,7 @@ more than 15 feet from the public street or private roadway"; posted "a minimum 
 before" the meeting. -/
 def noticeSignOk (s : NoticeSign) (posted meeting : Day) : Bool :=
   ((4 ≤ s.width && 8 ≤ s.height) || (8 ≤ s.width && 4 ≤ s.height)) && s.fromStreet ≤ 15 &&
-  posted.n + 20 ≤ meeting.n
+  daysBefore 20 posted meeting
 
 /-- § 42-83(b) "A sign shall face each public street or private roadway bordering the site,
 provided, however, that if more than four signs would be required ..., the applicant may request
@@ -620,7 +623,7 @@ def mayRequestAlternative (borderingStreets : Nat) : Bool := 4 < signsRequired b
 
 /-- § 42-83(d) "The applicant shall remove the signs within 60 days after the application being
 acted upon". -/
-def removalDeadline (acted : Day) : Day := ⟨acted.n + 60⟩
+def removalDeadline (acted : Day) : Day := acted.plus 60
 
 /-! ### § 42-84: protest of a replat -/
 
@@ -648,14 +651,14 @@ example : isSubdivision ⟨[10 * acre, 10 * acre], true, false⟩ = false ∧
 example : isSubdivision ⟨[5 * acre, 7 * acre], true, false⟩ = true := by decide
 
 /-- No fine in the extraterritorial jurisdiction, however long. -/
-theorem no_fine_in_etj (days : Nat) : maxFineDollars .etj days = 0 := rfl
+theorem no_fine_in_etj (days : Nat) : maxFine .etj days = 0 := rfl
 
 /-- A month of an unplatted subdivision in the city: up to $15,000. -/
-example : maxFineDollars .city 30 = 15_000 := rfl
+example : maxFine .city 30 = dollars 15_000 := rfl
 
 /-- The governing minimum is at least the chapter's, unless the Road Law conflicts. -/
 theorem governing_at_least_ch42 (a b : Nat) : a ≤ governingMinimum a b none :=
-  Nat.le_max_left a b
+  (controlling_is_stricter a b).2.2.1
 
 /-- Land subdivided on 15 March 1963 needs no recorded plat for a permit; a day later it does. -/
 example : mayIssuePermit (some (date 1963 3 15)) false false false = true ∧
@@ -737,7 +740,7 @@ theorem scales_consistent :
 example : onAgenda 660 = true ∧ onAgenda 661 = false := by decide
 
 /-- A $1,000 fee for work begun without approval is $2,000. -/
-example : fee 1_000 true = 2_000 := rfl
+example : fee (dollars 1_000) true = dollars 2_000 := rfl
 
 /-- The § 42-70 chart agrees with the text in every cell it fills. -/
 theorem chart_matches_text (t : PlatType) :

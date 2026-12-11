@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article VI: hotels
@@ -36,7 +37,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28Hotels
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- State authority for the § 1-6 fine the article uses. -/
 def cites : List (Code × String) := [(.LG, "54.001"), (.LG, "51.001")]
@@ -154,8 +155,8 @@ parking management area, or a permit filed "on or before June 16, 1992". -/
 def exempt (bnb inCbdOrPma : Bool) (applicationDay : Day) : Bool :=
   bnb || inCbdOrPma || decide (applicationDay ≤ date 1992 6 16)
 
-/-- § 28-203: punished under § 1-6, a fine "not exceeding $500.00". -/
-def locationMaxFine : Nat := 500
+-- § 28-203: punished under § 1-6, a fine "not exceeding $500.00":
+-- `Common.generalFineCap`, each day separate (`Common.generalMaxFine`).
 
 /-! ## 3. Variances: §§ 28-207 to 28-210 -/
 
@@ -213,7 +214,8 @@ def retaliation (adverseAction goodFaithReport becauseOfReport : Bool) : Bool :=
 violation, "$500.00" for later ones, each day separate. -/
 def penaltyApplies (daysSinceNotice : Nat) (cured : Bool) : Bool := 30 < daysSinceNotice && !cured
 
-def trainingFine (priorViolations : Nat) : Nat := if priorViolations = 0 then 100 else 500
+def trainingFine (priorViolations : Nat) : Cents :=
+  if priorViolations = 0 then dollars 100 else dollars 500
 
 /-- Subsections of § 28-212. -/
 inductive Sub212 where
@@ -276,7 +278,8 @@ example : sharedStreetOk 120 true true 100 = true ∧ sharedStreetOk 119 true tr
 
 /-- Fines under § 28-215: three days after the cure period, a first violator
 owes up to $300; a repeat one $1,500. -/
-example : trainingFine 0 * 3 = 300 ∧ trainingFine 1 * 3 = 1_500 := by decide
+example : perDay (trainingFine 0) 3 = dollars 300 ∧ perDay (trainingFine 1) 3 = dollars 1_500 := by
+  decide
 
 /-- A 74-unit suites hotel is not one; 75 with 57 suites is (75 percent is 56.25). -/
 example : isSuitesHotel 74 74 true true true = false ∧ isSuitesHotel 75 57 true true true = true ∧

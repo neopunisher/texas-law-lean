@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 2, § 2-2: the council's rules of procedure
@@ -72,7 +73,7 @@ Choices, each marked "**A choice:**" where made. Not modelled: Robert's Rules
 
 namespace TxLaw.Rules.Houston.Ch02CouncilRules
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Rule 22e measures conduct against Penal Code §§ 42.01 and 42.05. -/
 def cites : List (Code × String) := [(.PE, "42.01"), (.PE, "42.05")]
@@ -87,8 +88,7 @@ def houstonCites : List String := ["2-2"]
 
 /-! ## 1. The council and its votes -/
 
-/-- Minutes since midnight: `hm 13 30` is 1:30 p.m. -/
-def hm (h m : Nat) : Nat := h * 60 + m
+/- Clock times are minutes since midnight, `Common.hm`: `hm 13 30` is 1:30 p.m. -/
 
 /-- Charter Art. V, § 2: sixteen Council Members (eleven district, five at-large). -/
 def councilMembers : Nat := 16
@@ -309,8 +309,8 @@ example : tagAvailable ⟨false, false, true, true, false, false, false, none⟩
 /-- Rule 5: "The council may impose a fine of not more than $10.00 upon any
 member failing to attend a meeting without just cause." `justCause` is a
 judgment, given as a Bool. -/
-def attendanceFineOk (justCause : Bool) (dollars : Nat) : Bool :=
-  !justCause && dollars ≤ 10
+def attendanceFineOk (justCause : Bool) (fine : Cents) : Bool :=
+  !justCause && fine ≤ dollars 10
 
 /-- Rule 6 II: the deadlines of the disciplinary procedure, in business days
 unless named. -/

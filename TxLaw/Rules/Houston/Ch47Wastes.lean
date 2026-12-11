@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 47, Article XI: transportation and treatment of certain wastes
@@ -67,7 +68,7 @@ aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch47Wastes
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections: the Class C fine ceiling and the municipal fine
 ceilings. -/
@@ -90,30 +91,26 @@ def houstonCites : List String :=
 
 /-- § 47-415: "a fine of not less than $250.00 nor more than $2,000.00", each
 day a separate offense. -/
-def generalFineOk (fine : Nat) : Bool := 250_00 ≤ fine && fine ≤ 2_000_00
+def generalFineOk (fine : Cents) : Bool := 250_00 ≤ fine && fine ≤ 2_000_00
 
 /-- §§ 47-414(c), 47-464(c), 47-514(b): "a fine of not more than $4,000.00". -/
-def specialMax : Nat := 4_000_00
-
-/-- LG § 54.001(b)(1): public health and sanitation "other than the dumping of
-refuse" – $2,000; (2) dumping of refuse – $4,000. -/
-def stateCap (dumpingRefuse : Bool) : Nat := if dumpingRefuse then 4_000_00 else 2_000_00
+def specialMax : Cents := 4_000_00
 
 /-- § 47-515(b): blockage fines by the number of the violation within 12
 months: first at least $1,000, second at least $1,500, later at most $2,000.
 `(floor, ceiling)`; the general § 47-415 range ($250 to $2,000) fills in what
 § 47-515(b) leaves unsaid. **A choice:** the later violations keep § 47-415's
 $250 floor (the result below holds with no floor too). -/
-def blockageRange : Nat → Nat × Nat
+def blockageRange : Nat → Cents × Cents
   | 0 => (0, 0)
   | 1 => (1_000_00, 2_000_00)
   | 2 => (1_500_00, 2_000_00)
   | _ => (250_00, 2_000_00)
 
 /-- PE § 12.23: Class C, "a fine not to exceed $500". -/
-def classCMax : Nat := 500_00
+def classCMax : Cents := 500_00
 
-def blockageFineOk (n fine : Nat) (asClassC : Bool) : Bool :=
+def blockageFineOk (n : Nat) (fine : Cents) (asClassC : Bool) : Bool :=
   (blockageRange n).1 ≤ fine && fine ≤ (blockageRange n).2 && (!asClassC || fine ≤ classCMax)
 
 /-! ## 2. Defenses -/
@@ -163,6 +160,7 @@ def permitVoid (daysSinceEvent : Nat) (applied : Bool) (addingPerson : Bool) : B
 
 /-- § 47-435(a)(4), § 47-473(a)(4): denial if a permit was "revoked or refused for
 renewal for cause within one calendar year". -/
+-- unlike Common.plusYears (§ 1-2 calendar year), the year is counted as 365 days.
 def deniedForPriorRevocation (daysSinceRevocation : Option Nat) : Bool :=
   match daysSinceRevocation with
   | some d => d ≤ 365
@@ -191,7 +189,7 @@ def lettersOk (heightSixteenths strokeSixteenths : Nat) : Bool :=
 
 /-- § 47-475: "a minimum coverage of $250,000.00 per occurrence, with
 $500,000.00 aggregate", with "30 days' advance written notice" of cancellation. -/
-def insuranceOk (perOccurrence aggregate noticeDays : Nat) : Bool :=
+def insuranceOk (perOccurrence aggregate : Cents) (noticeDays : Nat) : Bool :=
   250_000_00 ≤ perOccurrence && 500_000_00 ≤ aggregate && 30 ≤ noticeDays
 
 /-- § 47-478(b): monthly report "On or before the fifteenth day of each calendar
@@ -289,18 +287,20 @@ def detentionOk (minutes : Nat) (compliant : Bool) : Bool := !compliant || minut
 
 /-- § 47-515(b) with PE § 12.23: no fine is both at least the first-offense
 minimum and within a Class C misdemeanor. -/
-theorem class_c_minimum_impossible (fine : Nat) : blockageFineOk 1 fine true = false := by
+theorem class_c_minimum_impossible (fine : Cents) : blockageFineOk 1 fine true = false := by
   simp only [blockageFineOk, blockageRange, classCMax, Bool.not_true, Bool.false_or]
   by_cases h : 1_000_00 ≤ fine
-  · have : ¬ fine ≤ 500_00 := by omega
+  · have : ¬ fine ≤ 500_00 :=
+      Nat.not_le.mpr (Nat.lt_of_lt_of_le (by decide : (500_00 : Nat) < 1_000_00) h)
     simp [this]
   · simp [h]
 
 /-- The same holds for the second violation. -/
-theorem class_c_second_impossible (fine : Nat) : blockageFineOk 2 fine true = false := by
+theorem class_c_second_impossible (fine : Cents) : blockageFineOk 2 fine true = false := by
   simp only [blockageFineOk, blockageRange, classCMax, Bool.not_true, Bool.false_or]
   by_cases h : 1_500_00 ≤ fine
-  · have : ¬ fine ≤ 500_00 := by omega
+  · have : ¬ fine ≤ 500_00 :=
+      Nat.not_le.mpr (Nat.lt_of_lt_of_le (by decide : (500_00 : Nat) < 1_500_00) h)
     simp [this]
   · simp [h]
 
@@ -325,14 +325,17 @@ theorem fog_schedule_over : fogViolation 250 true (date 2026 12 11) = true := by
 example : fogViolation 250 true (date 2023 12 1) = false ∧ fogViolation 200 false (date 2026 1 1) = false := by
   decide +kernel
 
-/-- The $4,000 ceilings exceed the state's health and sanitation cap and equal
-it only if the conduct is "dumping of refuse". -/
-theorem above_health_cap : stateCap false < specialMax ∧ stateCap true = specialMax := by decide
+/-- The $4,000 ceilings exceed the state's health and sanitation cap (LG
+§ 54.001(b)(1), $2,000) and equal it only if the conduct is "dumping of refuse"
+(§ 54.001(b)(2), $4,000). -/
+theorem above_health_cap :
+    stateCap .publicHealthSanitation < specialMax ∧ stateCap .dumpingRefuse = specialMax := by decide
 
 /-- § 47-415's range sits inside the health and sanitation cap. -/
-theorem general_fine_within_cap (f : Nat) (h : generalFineOk f = true) : f ≤ stateCap false := by
+theorem general_fine_within_cap (f : Cents) (h : generalFineOk f = true) :
+    f ≤ stateCap .publicHealthSanitation := by
   simp only [generalFineOk, Bool.and_eq_true, decide_eq_true_eq] at h
-  show f ≤ 2_000_00; omega
+  exact h.2
 
 /-- § 47-512: with a waiver, day 181 is still overdue; without one, day 91. -/
 theorem waiver_floor :
@@ -399,7 +402,8 @@ def greaseIsRefuse : OpenQuestion where
   question := "Houston Code §§ 47-414(c), 47-464(c), 47-514(b): is discharging grease or \
     portable toilet waste into the sewer 'the dumping of refuse' within LG § 54.001(b)(2), \
     so that a $4,000 fine is allowed?"
-  assumed := "Both caps are modelled (`stateCap`)."
+  assumed := "Both caps are modelled (Common's `stateCap`, `.publicHealthSanitation` and \
+    `.dumpingRefuse`)."
 
 def dryingBedTerm : OpenQuestion where
   sections := [(.LG, "54.001")]

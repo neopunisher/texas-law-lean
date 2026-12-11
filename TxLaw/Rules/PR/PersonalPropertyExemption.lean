@@ -579,6 +579,35 @@ def aggregateIsACap : OpenQuestion where
     property worth more than the limit in aggregate lose the exemption altogether?"
   assumed := "A cap, put to the property designated as kept (`s001a`), as § 42.003(b) suggests."
 
+def aggregateIsACap_ag : AgOpinion aggregateIsACap where
+  citation := "Tex. Att'y Gen. Op. No. DM-125 (1992)"
+  opinion := 4130056
+  words := "a person may exempt from seizure under process personal property from any \
+    combination of the twelve categories, so long as the aggregate fair market value of the \
+    exempted personal property does not exceed either $60,000, if the property is provided \
+    for a family, or $30,000, if the property is owned by a single adult who is not a member \
+    of a family ... but only if the aggregate fair market value of all the personal property \
+    the debtor chooses to exempt does not exceed the amounts set forth in section"
+  holding := "The § 42.001(a) aggregate value test is applied to the property the debtor \
+    chooses to exempt, not to everything the debtor owns: the debtor may keep any combination \
+    of § 42.002 items so long as the value of the items claimed stays within the limit. So \
+    owning more than the limit does not forfeit the exemption; the limit caps what is kept. \
+    This is the reading assumed. The Attorney General states it as the premise of the \
+    opinion's conflict analysis (the Property Code gives life insurance cash value only a \
+    limited exemption, which Insurance Code art. 21.22 overrides) and does not discuss the \
+    all-or-nothing reading; Op. No. JM-807 (1987) read the pre-1991 text the same way \
+    (listed items 'may be claimed only to the extent that their aggregate fair market value \
+    does not exceed' the limit)."
+  agrees := true
+  currency := "The opinion is also in the collection as opinion 3898492. It construes \
+    § 42.001(a) as rewritten by Acts 1991, ch. 175 (S.B. 654), the 'is exempt ... if ... has \
+    an aggregate fair market value of not more than' form that is still the text, and that \
+    act also gave § 42.003(b) its present words, unchanged since. Later amendments to \
+    § 42.001 (1997; 2007, H.B. 167; 2015, H.B. 2706) raised the limits to the present \
+    $100,000 and $50,000 and changed (b) through (e), among them the bible provisions; the \
+    words of (a) that set the test are, the amounts aside, those the opinion quotes. The \
+    opinion's holding on Insurance Code art. 21.22 does not bear on this question. No later court decision departing from this reading was found."
+
 /-- `s001d`. -/
 def commissionsNetOfLiens : OpenQuestion where
   sections := [(.PR, "42.001")]

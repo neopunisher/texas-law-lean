@@ -39,3 +39,5 @@ less than 25 years" (see State v. Allen, n. 4). A dated rule for (d) before 1983
 make this claim hold. Not a disagreement with the block's reading.
 
 **Date update (2026-12-11):** `Day` now reaches dates before 2000, so the `#date` above is the actual (or stated assumed) date, and the report lists the amendments made since it. Earlier notes saying the date was shown as 1 January 2000 no longer apply.
+
+**Dated rules (2026-12-11):** the block's dated rules start on 1 September 1994 (S.B. 1067, the new Penal Code); the acts that wrote the earlier text are not read, so `versionOn` gives `none` for this case's date (a claim says so) and the claims are still read against today's text.

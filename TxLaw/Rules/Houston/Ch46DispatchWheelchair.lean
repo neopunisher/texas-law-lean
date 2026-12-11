@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 46, Articles VIII and X: mobile dispatch services and wheelchair accessible service providers
@@ -52,7 +53,7 @@ condition" (a Bool). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch46DispatchWheelchair
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 46-459(b) punishes "as provided in section 1-6", the general penalty
 under the city's power to enforce ordinances (Local Government Code § 54.001). -/
@@ -135,7 +136,8 @@ during which a violation is committed, permitted, or continued". -/
 def dispatchOffenses (violations days : Nat) : Nat := violations * days
 
 /-- § 46-459(b) with § 1-6(a): "a fine of not exceeding $500.00" per offense. -/
-def dispatchMaxFine (violations days : Nat) : Nat := 500 * dispatchOffenses violations days
+def dispatchMaxFine (violations days : Nat) : Cents :=
+  perDay generalFineCap (dispatchOffenses violations days)
 
 /-! ## 2. Wheelchair accessible service providers (Article X) -/
 
@@ -185,7 +187,8 @@ def wavCleanedInTime (hoursSince : Nat) : Bool := hoursSince ≤ 24
 
 /-- § 46-549(b): "not less than $1,000,000.00 combined single limit per
 accident"; (c) the city named as additional insured. -/
-def wavInsuranceOk (dollars : Nat) (cityInsured : Bool) : Bool := 1_000_000 ≤ dollars && cityInsured
+def wavInsuranceOk (limit : Cents) (cityInsured : Bool) : Bool :=
+  dollars 1_000_000 ≤ limit && cityInsured
 
 /-- § 46-549(d)–(e): an insurer is released on 30 days' notice; with no new
 policy the permit is suspended, and after the tenth business day "the license
@@ -216,7 +219,7 @@ def hailOffense (respondedToHail : Bool) : Bool := respondedToHail
 
 /-- § 46-555: rates may not "differ from rates approved for like service", and
 must be "equivalent to the pricing for non-accessible service". -/
-def wavRateOk (wavRate standardRate : Nat) : Bool := wavRate == standardRate
+def wavRateOk (wavRate standardRate : Cents) : Bool := wavRate == standardRate
 
 /-- § 46-556(a): ramp- or lift-equipped, or built or modified for wheelchairs. -/
 def wavStandardOk (rampOrLift modified : Bool) : Bool := rampOrLift || modified
@@ -244,7 +247,7 @@ theorem dispatch_first_appeal_unset : dispatchAppealDays false = none ∧ dispat
   decide
 
 /-- One violation continued for 30 days: 30 offenses, up to $15,000. -/
-theorem dispatch_thirty_days : dispatchOffenses 1 30 = 30 ∧ dispatchMaxFine 1 30 = 15_000 := by decide
+theorem dispatch_thirty_days : dispatchOffenses 1 30 = 30 ∧ dispatchMaxFine 1 30 = dollars 15_000 := by decide
 
 /-- School vehicles are the only class a dispatch service may not send. -/
 theorem only_school_unqualified (a : Article) : qualified a = false ↔ a = .school := by
@@ -271,7 +274,8 @@ example : providerQualified true true true false = false ∧ providerQualified t
 example : 9 ∈ excludedArticles := by decide
 
 /-- § 46-549: $1,000,000 with the city named. -/
-example : wavInsuranceOk 1_000_000 true = true ∧ wavInsuranceOk 1_000_000 false = false := by decide
+example : wavInsuranceOk (dollars 1_000_000) true = true ∧
+    wavInsuranceOk (dollars 1_000_000) false = false := by decide
 
 /-! ### Questions for case law -/
 

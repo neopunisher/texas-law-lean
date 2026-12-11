@@ -1,5 +1,5 @@
 /-
-Every `OpenQuestion` and every `Ruling` in the rules blocks, as JSON:
+Every `OpenQuestion`, `Ruling` and `AgOpinion` in the rules blocks, as JSON:
 data/derived/caselaw/questions.json and data/derived/caselaw/rulings.json.
 Run from the project root, after `lake build TxLaw.Rules`:
 
@@ -24,6 +24,7 @@ unsafe def dumpCaseLaw : CommandElabM Unit := do
   let mut qs : Array Json := #[]
   let mut rs : Array Json := #[]
   let mut stubs : Array Json := #[]
+  let mut ags : Array Json := #[]
   for (n, ci) in env.constants.toList do
     unless (`TxLaw.Rules).isPrefixOf n do continue
     if n.isInternal then continue
@@ -53,6 +54,21 @@ unsafe def dumpCaseLaw : CommandElabM Unit := do
         ("module", moduleOf env n), ("citation", citation), ("opinion", opinion),
         ("court", if highest then "highest" else "appeals"), ("words", quote),
         ("holding", holding), ("changed", changed), ("currency", currency)]
+    else if ty.isAppOfArity ``AgOpinion 1 then
+      let qn := (ty.getArg! 0).constName?.getD .anonymous
+      let q := ty.getArg! 0
+      let field (f : Name) : Expr := mkApp2 (mkConst (``AgOpinion ++ f)) q (mkConst n)
+      let str (f : Name) : CommandElabM String :=
+        liftTermElabM <| Meta.evalExpr String (mkConst ``String) (field f)
+      let opinion ← liftTermElabM <| Meta.evalExpr Nat (mkConst ``Nat) (field `opinion)
+      let agrees ← liftTermElabM <| Meta.evalExpr Bool (mkConst ``Bool) (field `agrees)
+      let citation ← str `citation
+      let words ← str `words
+      let holding ← str `holding
+      let currency ← str `currency
+      ags := ags.push <| Json.mkObj [("name", n.toString), ("question", qn.toString),
+        ("module", moduleOf env n), ("citation", citation), ("opinion", opinion),
+        ("words", words), ("holding", holding), ("agrees", agrees), ("currency", currency)]
     else if ty.isAppOfArity ``Settled 1 then
       let qn := (ty.getArg! 0).constName?.getD .anonymous
       stubs := stubs.push <| Json.mkObj [("name", n.toString), ("question", qn.toString),
@@ -60,7 +76,7 @@ unsafe def dumpCaseLaw : CommandElabM Unit := do
   IO.FS.createDirAll "data/derived/caselaw"
   IO.FS.writeFile "data/derived/caselaw/questions.json" ((Json.arr qs).pretty ++ "\n")
   IO.FS.writeFile "data/derived/caselaw/rulings.json"
-    ((Json.mkObj [("rulings", Json.arr rs), ("stubs", Json.arr stubs)]).pretty ++ "\n")
-  IO.println s!"{qs.size} questions, {rs.size} rulings, {stubs.size} stubs"
+    ((Json.mkObj [("rulings", Json.arr rs), ("agOpinions", Json.arr ags), ("stubs", Json.arr stubs)]).pretty ++ "\n")
+  IO.println s!"{qs.size} questions, {rs.size} rulings, {ags.size} AG opinions, {stubs.size} stubs"
 
 #eval! dumpCaseLaw

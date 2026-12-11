@@ -1,8 +1,8 @@
 {
  "definition_sections": 236,
- "entries": 2810,
- "distinct_terms": 2024,
- "terms_defined_more_than_once": 274,
+ "entries": 2827,
+ "distinct_terms": 2040,
+ "terms_defined_more_than_once": 273,
  "terms_with_differing_definitions": 210,
  "pointer_definitions": {
   "defined there": 63,
@@ -12,13 +12,13 @@
  },
  "pairs_by_kind": {
   "cross-chapter": 4072,
-  "extension": 98,
-  "identical": 187,
-  "pointer": 243,
+  "extension": 99,
+  "identical": 186,
+  "pointer": 245,
   "same-chapter": 471,
   "same-scope": 3,
   "same-section": 2,
-  "vs-general": 6
+  "vs-general": 50
  },
  "most_defined": [
   [
@@ -34,11 +34,11 @@
    28
   ],
   [
-   "permittee",
-   24
+   "owner",
+   25
   ],
   [
-   "owner",
+   "permittee",
    24
   ],
   [
@@ -51,6 +51,10 @@
   ],
   [
    "person",
+   14
+  ],
+  [
+   "street",
    13
   ],
   [
@@ -59,10 +63,6 @@
   ],
   [
    "licensee",
-   12
-  ],
-  [
-   "street",
    12
   ],
   [
@@ -83,16 +83,16 @@
   ]
  ],
  "lean": {
-  "entries": 2810,
-  "terms": 2011,
-  "repeated": 281,
-  "differing": 266,
+  "entries": 2827,
+  "terms": 2027,
+  "repeated": 280,
+  "differing": 265,
   "same_words": 15,
   "pointers": 90,
-  "pointers_defined": 58,
-  "pointers_missing": 32,
+  "pointers_defined": 59,
+  "pointers_missing": 31,
   "pointers_absent": 11,
-  "pointers_mentioned": 21,
+  "pointers_mentioned": 20,
   "pointers_to_missing_sections": 4
  }
 }

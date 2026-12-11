@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 47, Articles XIII and XIV: municipal setting designations; the drainage utility
@@ -63,7 +64,7 @@ reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch47MsdDrainage
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections: municipal setting designation eligibility and
 certification (Health and Safety Code), the Municipal Drainage Utility Systems
@@ -147,7 +148,7 @@ def offenseList (c : Conduct) : Bool :=
 
 /-- § 47-770(b): "not less than $500.00 nor more than $2,000.00", each day a
 separate offense. -/
-def fineOk (fine : Nat) : Bool := 500_00 ≤ fine && fine ≤ 2_000_00
+def fineOk (fine : Cents) : Bool := inRange (dollars 500) (dollars 2_000) fine
 
 /-! ## 2. The drainage charge -/
 
@@ -169,7 +170,7 @@ inductive Drainage where
   | curbAndGutter | openDitch
   deriving DecidableEq, Repr
 
-def annualCharge (sqft rate : Nat) : Nat := sqft * rate / 100
+def annualCharge (sqft rate : Nat) : Cents := sqft * rate / 100
 
 /-- § 47-822(f): the exemptions. -/
 inductive Owner where
@@ -211,7 +212,7 @@ def countyExemptProperty (countyOwned publicPurpose generalTaxFunded selfSuffici
 (except one forced by state law), and then only by "2/3 of the members of city
 council". Council of 17. -/
 def rateIncreaseAllowed (today : Day) (stateLawForced : Bool) (votes members : Nat) : Bool :=
-  stateLawForced || (decide (date 2021 4 6 ≤ today) && 3 * votes ≥ 2 * members)
+  stateLawForced || (decide (plusYears freezeDate 10 ≤ today) && 3 * votes ≥ 2 * members)
 
 /-- § 47-824(b)(3): an impervious-surface request must support a correction "of
 at least two percent or $3.00, whichever is greater". -/
@@ -219,9 +220,7 @@ def correctionEligible (annual correction : Cents) : Bool := max (annual * 2 / 1
 
 /-- § 47-824(d): an adjustment for changed surface is effective "the first day
 of the month following the date of the user's request". -/
-def adjustmentEffective (request : Day) : Day :=
-  let (y, m, _) := request.ymd
-  if m = 12 then date (y + 1) 1 1 else date y (m + 1) 1
+def adjustmentEffective (request : Day) : Day := firstOfNextMonth request
 
 /-- § 47-825(c): appeal "no later than 15 days"; § 47-826(a): record review "no
 later than 15 business days". Both in their own units. -/
@@ -241,7 +240,7 @@ def panelOk (panel : List Nat) (examiner : Nat) : Bool :=
 
 /-- § 47-841(c): each bill is the annual charge "divided by the user's number of
 utility billing cycles per year". -/
-def billAmount (annual cycles : Nat) : Nat := annual / cycles
+def billAmount (annual : Cents) (cycles : Nat) : Cents := annual / cycles
 
 /-- § 47-843(2): the owner may be designated where "within a 12-month period, a
 rental property has changed tenants two or more times". -/
@@ -249,9 +248,9 @@ def ownerMayBeDesignated (tenantChanges12mo : Nat) : Bool := 2 ≤ tenantChanges
 
 /-- § 47-844: each August 1, collections over $125 million move to the
 W.A.T.E.R. Fund, "up to, but no more than $500,000.00", and the fund's
-drainage balance may not exceed $500,000. Dollars. -/
-def waterFundTransfer (collected balance : Nat) : Nat :=
-  min (min (collected - 125_000_000) 500_000) (500_000 - balance)
+drainage balance may not exceed $500,000. Cents. -/
+def waterFundTransfer (collected balance : Cents) : Cents :=
+  min (min (collected - dollars 125_000_000) (dollars 500_000)) (dollars 500_000 - balance)
 
 /-- § 47-861: nine members, four by the mayor and five by council; a plan
 "Within 12 months"; a "ten-year plan". -/
@@ -334,15 +333,19 @@ example : exempt .religious false = false ∧ exempt .religious true = true ∧ 
 example : billAmount 240_00 12 = 20_00 := by decide
 
 /-- § 47-844: the transfer never exceeds $500,000 nor fills the fund past it. -/
-theorem water_fund_capped (c b : Nat) :
-    waterFundTransfer c b ≤ 500_000 ∧ b ≤ 500_000 → b + waterFundTransfer c b ≤ 500_000 := by
+theorem water_fund_capped (c b : Cents) :
+    waterFundTransfer c b ≤ dollars 500_000 ∧ b ≤ dollars 500_000 →
+      b + waterFundTransfer c b ≤ dollars 500_000 := by
   intro ⟨_, hb⟩
-  unfold waterFundTransfer
-  have := Nat.min_le_right (min (c - 125_000_000) 500_000) (500_000 - b)
-  omega
+  have h1 : (b : Nat) ≤ 500_000_00 := hb
+  have h2 : (waterFundTransfer c b : Nat) ≤ 500_000_00 - b := Nat.min_le_right _ _
+  have key : ∀ x y : Nat, x ≤ 500_000_00 → y ≤ 500_000_00 - x → x + y ≤ 500_000_00 := by
+    intro x y; omega
+  exact key _ _ h1 h2
 
-example : waterFundTransfer 126_000_000 0 = 500_000 ∧ waterFundTransfer 125_200_000 0 = 200_000 ∧
-    waterFundTransfer 130_000_000 400_000 = 100_000 := by decide
+example : waterFundTransfer (dollars 126_000_000) 0 = dollars 500_000 ∧
+    waterFundTransfer (dollars 125_200_000) 0 = dollars 200_000 ∧
+    waterFundTransfer (dollars 130_000_000) (dollars 400_000) = dollars 100_000 := by decide
 
 /-- § 47-861: the appointments add to nine. -/
 theorem committee_adds_up : mayorAppointees + councilAppointees = committeeSize := rfl

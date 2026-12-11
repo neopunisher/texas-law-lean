@@ -14,8 +14,8 @@ def old (y m d : Nat) : Nat := (date (y + 400) m d).n
 
 /- The offense date is not in the opinion (decided 1976; the 1974 Penal Code
 applied). (`date` reaches any year.) -/
-#date "the offense was committed (not in the opinion; 1974-1976)" (date 1974 1 1)
-
+def committed : Day := date 1974 1 1
+#date "the offense was committed (not in the opinion; 1974-1976)" committed
 /-- Two prior felony convictions found true under § 12.42(d); the court held
 the judgment's recital of the second offense's date sufficient to prove the
 sequence. The opinion gives no dates. -/
@@ -30,5 +30,10 @@ def green : Facts := { grade := .second, priors := [prior1, prior2] }
 
 #claim "Affirmed: punishment of confinement for life under § 12.42(d)" :
   punishment green = .life
+
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "No modelled version of §§ 12.35, 12.42 reaches 1 January 1974 (the earliest is from 1 September 1994)" :
+  PE.RepeatFelonyOffenders.versionOn committed = none
 
 end Cases.GreenVState

@@ -587,6 +587,33 @@ def mixedPartialLateHours : OpenQuestion where
   assumed := "No: only an adoption of all the extended hours makes any of them effective under \
     § 105.03(d) (`Mixed.d`)."
 
+def mixedPartialLateHours_ag : AgOpinion mixedPartialLateHours where
+  citation := "Tex. Att'y Gen. Op. No. JM-577 (1986)"
+  opinion := 3897420
+  words := "The plain meaning of the language used in both versions of the statute is that \
+    smaller counties have only one alternative to the hours set out in section 105.03(b). ... \
+    Section 105.03 does not allow for the possibility that a county might have \"partially \
+    extended\" hours, thereby indicating that section 105.03 of the code gives counties only \
+    two options: standard hours or extended hours."
+  holding := "A commissioners court under § 105.03(d)(1) may adopt only the whole of the \
+    (c) extended hours or none of them; it may not adopt midnight-to-2 a.m. sales on some \
+    mornings but not others. The Legislature said the smaller county may adopt 'the extended \
+    hours prescribed in Subsection (c)', and could have said, as § 109.32 does for beer, that \
+    it may adopt any hours within them. This is the reading assumed."
+  agrees := true
+  currency := "The opinion is also in the collection as opinion 4130892. Since 1986 § 105.03 \
+    was amended in 1993, 2003, 2005 (H.B. 833) and 2021 (H.B. 1545): the (c) population \
+    tests were changed and extended to cities, the late hours permit became a retailer late \
+    hours certificate, and the Sunday hours in (b) were widened. The words of (d) the opinion \
+    construed ('the extended hours prescribed in Subsection (c) ... are effective ... if the \
+    extended hours are adopted by an order ... [or] an ordinance') are unchanged. Meanwhile \
+    § 105.05(d) for malt beverages now adds 'or any part of the extended hours prescribed in \
+    Subsection (c)', words § 105.03(d) still lacks, which supports the opinion's reading. The \
+    opinion speaks of a commissioners court; its plain-meaning ground covers a city ordinance \
+    under (d)(2) in the same words, though it noted that a home-rule city's own powers raise \
+    a separate question (Hewlett v. TABC, contra Royer v. Ritter). No later court decision \
+    departing from it was found."
+
 /-- `Malt.d`. -/
 def maltPartialLateHoursFromMidnight : OpenQuestion where
   sections := [(.AL, "105.05")]

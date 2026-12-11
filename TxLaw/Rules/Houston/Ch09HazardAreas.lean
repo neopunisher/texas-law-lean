@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 9, Article VII: airport hazard areas
@@ -62,7 +63,7 @@ agreements (§ 9-704). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch09HazardAreas
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Local Government Code ch. 241 (airport zoning; the board of adjustment and
 its four-vote rule, § 241.032) and Government Code ch. 791 (§ 9-704 interlocal
@@ -225,7 +226,7 @@ def stopWorkInEffect (issued _hearingPending withdrawn : Bool) : Bool :=
   issued && !withdrawn
 
 /-- § 9-802: "up to $2,000.00 for each day of violation". -/
-def maxFineDollars (days : Nat) : Nat := 2_000 * days
+def maxFine (days : Nat) : Cents := perDay (dollars 2_000) days
 
 /-! ## 3. Statements and proofs -/
 
@@ -299,7 +300,7 @@ example : permitLive 731 false false = false ∧ permitLive 2_000 true false = t
 example : alternativeSignsAvailable 5 = true ∧ alternativeSignsAvailable 4 = false := by decide
 
 /-- A crane up without a permit for 3 days: up to $6,000. -/
-example : section751Offense 250 50_000 none false = true ∧ maxFineDollars 3 = 6_000 := by decide
+example : section751Offense 250 50_000 none false = true ∧ maxFine 3 = dollars 6_000 := by decide
 
 /-- 51 percent destroyed may be restored; 52 may not. -/
 example : mayRestore 51 = true ∧ mayRestore 52 = false := by decide

@@ -529,6 +529,33 @@ def minAgeExceptions : OpenQuestion where
   assumed := "Only § 51.003 (the chapter does not apply) and § 51.012 (performers \
     authorized by rule) (`s011`)."
 
+def minAgeExceptions_ag : AgOpinion minAgeExceptions where
+  citation := "Tex. Att'y Gen. Op. No. JC-0309 (2000)"
+  opinion := 3899790
+  words := "And while the statute sets forth a mechanism for permitting solicitation by \
+    children who are at least 14 years of age, section 51.011 nevertheless absolutely \
+    prohibits the employment of persons under the age of 14 in a non-exempt occupation, \
+    including solicitation. Furthermore, section 51.023 bars the Commission from adopting \
+    \"a rule permitting the employment of a child under 14 years of age unless expressly \
+    authorized by this chapter.\""
+  holding := "§ 51.011 bars employing a child under 14 in any occupation not exempt under \
+    § 51.003; a chapter provision that regulates an occupation without excluding it from the \
+    chapter, here § 51.0145's conditions for employing a child to solicit, is not an \
+    exception, and § 51.023 confirms that only what the chapter expressly authorizes may let \
+    a child under 14 work. So a child under 14 may not be employed to solicit newspaper \
+    subscriptions except as part of the § 51.003(a)(2) newspaper-delivery exemption. The \
+    opinion does not mention § 51.012 (performers), which is an express authorization of the \
+    kind § 51.023 contemplates. This is the reading assumed, as far as it goes."
+  agrees := true
+  currency := "The opinion is also in the collection as opinion 4129372. §§ 51.011, 51.012, \
+    51.023 and 51.0145 are unchanged since the opinion (51.0145 was enacted in 1999, before \
+    it). § 51.003 was amended in 2005 (H.B. 2930) and 2007 (H.B. 581): the newspaper-delivery \
+    exemption in (a)(2) now reaches only a child '11 years or older', and (a)(6)-(7) and (c) \
+    were added. That narrows which under-14 newspaper work is exempt, but not the opinion's \
+    reasoning that only the chapter's exemptions and express authorizations are the \
+    exceptions to § 51.011, and that § 51.0145 is not one. No later court decision departing \
+    from it was found."
+
 /-- `s003a6`, `s003`: the effect of a § 51.003(c) rule on the (a)(6) exemption. -/
 def dangerousCasualRule : OpenQuestion where
   sections := [(.LA, "51.003")]

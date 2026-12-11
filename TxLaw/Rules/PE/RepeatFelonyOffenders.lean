@@ -22,6 +22,9 @@ names its choice. Most are
 settled by ordinary construction (Government Code § 311.026, the special
 provision prevails); they are recorded as choices, not announced as errors.
 
+§ 4 dates all of this: it reads every act that amended §§ 12.35, 12.42 and
+12.425 from 1 September 1994 (`punishmentOn`).
+
 Not modelled: fines (§§ 12.35(b), 12.42(c)(1)); whether a conviction is
 "final" and whether "previously" means before the offense or before the trial;
 pleading and proof of enhancement allegations; the offense lists of
@@ -128,6 +131,12 @@ structure Facts where
   `date 2007 9 1` for § 21.02; `date 2011 9 1` for § 20A.02(a)(7)–(8);
   `date 2025 9 1` for § 21.03. -/
   c2BListedSince : Day := ⟨0⟩
+  /-- Only for the dated rules of § 4: the day the offense on trial and the
+  previous conviction that make `c4shown` true joined § 12.42(c)(4) (added
+  1 September 2007). The default `⟨0⟩` is for § 21.02; `date 2011 9 1` for
+  §§ 22.021 and 20A.03; `date 2013 9 1` for any other "sexually violent offense"
+  ((h), committed on or after the defendant's 18th birthday). -/
+  c4ListedSince : Day := ⟨0⟩
   deriving DecidableEq, Repr
 
 /-- What the text says the defendant "shall be punished" by or for. -/
@@ -585,6 +594,384 @@ example : punishment { grade := .second, priors :=
     [{ offenseDay := 0, daysToFinal := 400 }, { offenseDay := 100, daysToFinal := 500 }] }
     = .forGrade .first := by decide
 
+/-! ## 4. Earlier texts
+
+Every act below that changed what this file reads applies only to an offense
+committed on or after its effective date; an earlier offense "is covered by the
+law in effect when the offense was committed, and the former law is continued in
+effect for that purpose" (an offense is committed before the date "if any element
+of the offense occurs before" it). So the version is chosen by the day of the
+offense on trial. Read from the enrolled bills (`data/raw/session-laws`), each of
+which marks the text it adds and strikes:
+
+| Version | In force from | Act | What changed in what is modelled |
+|---|---|---|---|
+| `v1994` | 1994-09-01 | S.B. 1067 (73R, ch. 900) art. 1 | The new Penal Code: § 12.35 (state jail felonies; (c)(2) by the art. 42.12 § 3g lists). § 12.42: (a) a state jail felony under § 12.35(c), or a third degree felony, with one previous felony: second degree; (b), (c) as now, "once before convicted"; (d) "the trial of a felony offense", 25 to 99 or life; (e) a previous state jail felony is used "only if the defendant was punished for the offense under Section 12.35(c)" |
+| `v1995` | 1995-09-01 | S.B. 45 (74R) § 1 | (d)(2): life for §§ 22.021, 20.04(a)(4), 30.02(d) with "two felony offenses, at least one of which is" listed (no sequence) |
+| `v1996` | 1996-01-01 | S.B. 15 (74R, ch. 318) § 1; H.B. 327 (74R) § 78 | (a)(1) two state jail felonies: third degree; (a)(2) two felonies in sequence: second degree; (a)(3) the old (a); (d) "other than a state jail felony punishable under Section 12.35(a)"; (e) a state jail felony "punished under Section 12.35(a)" not used under (b), (c), (d). (f): a juvenile adjudication with commitment is a final felony conviction for (a)–(c) |
+| `v1997` | 1997-09-01 | S.B. 46 (75R) §§ 1–2; S.B. 381 (75R) § 4 | (d)(2) moved to (c)(2), now with one listed previous conviction (adding § 22.011 to (A) and other states to (B)); (c)(1) "Except as provided by Subdivision (2)"; (g): deferred adjudication counts for (c)(2) |
+| — | 1999-09-01, 2003-09-01, 2003-09-01 | S.B. 1368 (76R) § 15.01; H.B. 236 (78R) § 2; H.B. 2319 (78R) § 53 | (g)'s reference; § 43.23(h) added to (c)(2)(B) (a listing date, `c2BListedSince`); (f) narrowed to (a), (b), (c)(1), which matters only for (c)(2), whose previous conviction is a flag |
+| `v2007` | 2007-09-01 | H.B. 8 (80R) §§ 1.14–1.16, 3.48; S.B. 75 (80R) §§ 1–4 | (a)(3), (b), (d) "Except as provided by Subsection (c)(2)"; (c)(2) "Notwithstanding Subdivision (1)", adding § 21.11(a)(1) to (A) and § 21.02 to (B); (c)(3) capital felony; (c)(4) life without parole for § 21.02; § 21.02 in § 12.35(c)(2)(A) |
+| — | 2009-09-01 | S.B. 1969 (81R) § 25.150 | "institutional division" struck from (d): no change modelled |
+| `v2011` | 2011-09-01 | H.B. 3384 (82R) §§ 2–6; H.B. 3 (82R) §§ 3–4; H.B. 3000 (82R) §§ 13–14; S.B. 24 (82R) § 6.02 | (a)(1)–(2) moved to the new § 12.425(a)–(b), with § 12.425(c) for a state jail felony under § 12.35(c); (a), (b), (c)(1) "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)"; (c)(5); (d)'s last sentence; old (e) repealed; (b), (d) also except (c)(4); § 22.021 and § 20A.03 in (c)(4), § 20A.03 in § 12.35(c)(2)(A), § 20A.02(a)(7)–(8) in (c)(2) |
+| `v2013a` | 2013-09-01 | H.B. 1302 (83R) §§ 7–9; S.B. 1093 (83R) §§ 16.001–16.003 | (c)(4) "except as provided by Subdivision (3)", and a "sexually violent offense" ((h)) in place of §§ 21.02 and 22.021 |
+| `v2013b` | 2013-12-01 | S.B. 511 (83R) §§ 1, 11 | Family Code § 51.13(d) counts a juvenile adjudication for § 12.425 |
+| — | 2017-01-01, 2023-09-01 | H.B. 2299 (84R) §§ 2.81–2.82; H.B. 4595 (88R) § 17.001 | art. 42.12 § 3g renumbered art. 42A.054; § 20A.03 struck from § 12.35(c)(2)(A) as already in art. 42A.054(a): no change modelled |
+| `v2025` | 2025-09-01 | S.B. 1610 (89R) § 1; H.B. 1422 (89R) §§ 13–14 | (e): civilly committed sexually violent predator, 25 to 99 or life; (d) "or (e)"; § 21.03 in § 12.35(c)(2)(A) and (c)(2)(B) |
+
+The text before 1994 is the one S.B. 1067 strikes ((a) to (d) without state
+jail felonies; *State v. Allen*'s 1991 range); the acts that wrote it are not
+read, so `versionOn` gives `none` before 1 September 1994.
+
+Two readings of the courts are followed, each answering a question below with a
+`Ruling`. *State v. Mancuso*, 919 S.W.2d 86 (1996): the 1994 (d), though it says
+"a felony offense", did not reach a state jail felony punished under § 12.35(a)
+(`reachIn`). *Campbell v. State*, 49 S.W.3d 874 (2001): in former (a), "felony"
+and "state jail felony" are "mutually exclusive", so a previous state jail felony
+is counted only under (a)(1) (`formerFelony`, `formerStateJail`).
+
+Additions to the lists of offenses are dated by the fields `aggravatedListedSince`,
+`c2AListedSince`, `c2BListedSince`, `c4ListedSince` (`listedBy`): a listed
+offense counts only in a version that lists it. The latest version is the text
+§§ 2–3 read whenever every listing date is on or before the offense
+(`punishmentIn_current`).
+
+Not modelled: whether a prior was "final" (the 1994–2011 "once before convicted"
+in (a)–(c), against "previously been finally convicted" in (d)); H.B. 2319's (f),
+which applied to trials after 1 September 2003 whatever the offense date; whether
+a juvenile adjudication counted under (c)(2) from 1997 to 2003. -/
+
+/-- The versions of §§ 12.35, 12.42, 12.425 modelled, oldest first. -/
+inductive Version where
+  | v1994 | v1995 | v1996 | v1997 | v2007 | v2011 | v2013a | v2013b | v2025
+  deriving DecidableEq, Repr
+
+def Version.rank : Version → Nat
+  | .v1994 => 0 | .v1995 => 1 | .v1996 => 2 | .v1997 => 3 | .v2007 => 4
+  | .v2011 => 5 | .v2013a => 6 | .v2013b => 7 | .v2025 => 8
+
+/-- The day each version took effect. -/
+def Version.since : Version → Day
+  | .v1994 => date 1994 9 1 | .v1995 => date 1995 9 1 | .v1996 => date 1996 1 1
+  | .v1997 => date 1997 9 1 | .v2007 => date 2007 9 1 | .v2011 => date 2011 9 1
+  | .v2013a => date 2013 9 1 | .v2013b => date 2013 12 1 | .v2025 => date 2025 9 1
+
+/-- The version in force on day `d`: the latest that took effect on or before it. -/
+def versionOn (d : Day) : Option Version :=
+  if Version.v2025.since ≤ d then some .v2025
+  else if Version.v2013b.since ≤ d then some .v2013b
+  else if Version.v2013a.since ≤ d then some .v2013a
+  else if Version.v2011.since ≤ d then some .v2011
+  else if Version.v2007.since ≤ d then some .v2007
+  else if Version.v1997.since ≤ d then some .v1997
+  else if Version.v1996.since ≤ d then some .v1996
+  else if Version.v1995.since ≤ d then some .v1995
+  else if Version.v1994.since ≤ d then some .v1994
+  else none
+
+/-- **Boundaries.** Each version is the one in force on the day it took effect, and
+not on the day before; before the first, no version is modelled. Checked against
+real cases in `cases/` (each dated case names its version; *Thomas v. State* and
+*Ex parte Davis* fall on 1 September 2011, the day `v2011` took effect). -/
+theorem versionOn_boundaries :
+    ([.v1994, .v1995, .v1996, .v1997, .v2007, .v2011, .v2013a, .v2013b, .v2025] : List Version).all (fun v =>
+        versionOn v.since == some v && versionOn ⟨v.since.n - 1⟩ != some v) = true ∧
+      versionOn ⟨Version.v1994.since.n - 1⟩ = none := by
+  decide
+
+/-- Is version `v` at least as late as `w`? -/
+def Version.atLeast (v w : Version) : Bool := w.rank ≤ v.rank
+
+namespace Dated
+
+/-- Was something listed on day `d`, having been listed from `since`? -/
+def listed (d since : Day) : Bool := decide (since ≤ d)
+
+/-- Every listing date of the facts is on or before `d`. -/
+def listedBy (d : Day) (f : Facts) : Bool :=
+  listed d f.c2AListedSince && listed d f.c2BListedSince && listed d f.c4ListedSince
+    && f.priors.all (fun p => listed d p.aggravatedListedSince)
+
+/-- § 12.35(c)(2) on day `d`: the previous offense was listed then. -/
+def s35c2 (d : Day) (f : Facts) : Bool :=
+  f.priors.any fun p => p.aggravated && !p.juvenile && listed d p.aggravatedListedSince
+
+/-- § 12.35(c) on day `d`. Unchanged in what is modelled since 1994. -/
+def s35c (d : Day) (f : Facts) : Bool := f.grade == .stateJail && (S35.c1 f || s35c2 d f)
+
+/-- § 12.35(a) on day `d`. -/
+def s35a (d : Day) (f : Facts) : Bool := f.grade == .stateJail && !(S35.c1 f || s35c2 d f)
+
+/-- "a felony" in former (a)(2) and (a)(3) (1996–2011), read with *Campbell*:
+neither a § 12.35(a) state jail felony (even one whose punishment was enhanced)
+nor one punished under § 12.35(c). -/
+def formerFelony (p : Prior) : Bool := p.isOther && !p.stateJailUnder35c
+
+/-- "state jail felonies" in former (a)(1) (1996–2011): of either kind (*Campbell*). -/
+def formerStateJail (p : Prior) : Bool := !p.isOther || p.stateJailUnder35c
+
+/-- A previous conviction (a) may use. 1994–1995: (e) lets a state jail felony be
+used "only if" punished under § 12.35(c), and nothing makes a juvenile
+adjudication a conviction. 1996–2011: (a)(3)'s "a felony" (`formerFelony`), and
+(f) counts a juvenile adjudication. From 2011: "a felony other than a state jail
+felony punishable under Section 12.35(a)", juvenile adjudications counted. -/
+def priorForA (v : Version) (p : Prior) : Bool :=
+  if v.atLeast .v2011 then p.isOther
+  else if v.atLeast .v1996 then formerFelony p
+  else p.isOther && !p.juvenile
+
+/-- A previous conviction (b) and (c)(1) may use. 1996–2011: former (e) bars only a
+state jail felony "punished under Section 12.35(a)", so one whose punishment was
+enhanced is used (`Prior.enhanced`). -/
+def priorForBC (v : Version) (p : Prior) : Bool :=
+  if v.atLeast .v2011 then p.isOther
+  else if v.atLeast .v1996 then p.isOther || p.enhanced
+  else p.isOther && !p.juvenile
+
+/-- A previous conviction (d) may use: as for (b), and never a juvenile
+adjudication ((f) has never named (d)). -/
+def priorForD (v : Version) (p : Prior) : Bool :=
+  (if v.atLeast .v2011 then p.isOther
+   else if v.atLeast .v1996 then p.isOther || p.enhanced
+   else p.isOther) && !p.juvenile
+
+/-- (d) and (e): "the trial of a felony offense other than a state jail felony
+punishable under Section 12.35(a)", words S.B. 15 added in 1996. Before that the
+text said "a felony offense"; *Mancuso* held that it did not reach a § 12.35(a)
+state jail felony, so the reach is the same in every version. -/
+def reachIn (d : Day) (f : Facts) : Bool := f.grade.isFelony && !s35a d f
+
+/-- (c)(2), from 1997 (S.B. 46). -/
+def c2In (v : Version) (d : Day) (f : Facts) : Bool :=
+  v.atLeast .v1997 && f.c2A && f.c2B && listed d f.c2AListedSince && listed d f.c2BListedSince
+
+/-- Former (d)(2), 1995–1997 (S.B. 45): a listed offense, and "two felony
+offenses, at least one of which is" listed. No sequence is asked. -/
+def d2In (v : Version) (d : Day) (f : Facts) : Bool :=
+  (v == .v1995 || v == .v1996) && f.c2A && f.c2B
+    && listed d f.c2AListedSince && listed d f.c2BListedSince
+    && 2 ≤ f.priors.countP (priorForD v)
+
+/-- (c)(3), from 2007 (H.B. 8). -/
+def c3In (v : Version) (f : Facts) : Bool := v.atLeast .v2007 && S42.c3 f
+
+/-- (c)(4), from 2007 (H.B. 8); "except as provided by Subdivision (3)" from
+H.B. 1302 (2013). -/
+def c4In (v : Version) (d : Day) (f : Facts) : Bool :=
+  v.atLeast .v2007 && f.c4shown && listed d f.c4ListedSince
+    && (!v.atLeast .v2013a || !S42.c3 f)
+
+/-- (e), civil commitment: from S.B. 1610 (2025). (Former (e), 1994–2011, is in
+`priorForA`, `priorForBC`, `priorForD`.) -/
+def eIn (v : Version) (d : Day) (f : Facts) : Bool :=
+  v.atLeast .v2025 && reachIn d f && f.civillyCommitted
+
+/-- (a), and former (a)(3): before 2011 also "the trial of a state jail felony
+punishable under Section 12.35(c)"; "Except as provided by Subsection (c)(2)"
+from 2007. -/
+def aIn (v : Version) (d : Day) (f : Facts) : Bool :=
+  !(v.atLeast .v2007 && c2In v d f)
+    && (if v.atLeast .v2011 then f.grade == .third else f.grade == .third || s35c d f)
+    && f.priors.any (priorForA v)
+
+/-- (b): except (c)(2) from 2007, and (c)(4) from 2011. -/
+def bIn (v : Version) (d : Day) (f : Facts) : Bool :=
+  !(v.atLeast .v2007 && (c2In v d f || (v.atLeast .v2011 && c4In v d f)))
+    && f.grade == .second && f.priors.any (priorForBC v)
+
+/-- (c)(1). -/
+def c1In (v : Version) (f : Facts) : Bool := f.grade == .first && f.priors.any (priorForBC v)
+
+/-- (d): except (c)(2) from 2007, (c)(4) from 2011, (e) from 2025. -/
+def dIn (v : Version) (d : Day) (f : Facts) : Bool :=
+  !(v.atLeast .v2007 && (c2In v d f || (v.atLeast .v2011 && c4In v d f) || eIn v d f))
+    && reachIn d f && sequenced (f.priors.filter (priorForD v))
+
+/-- Former (a)(1), 1996–2011: two state jail felonies, third degree. -/
+def a1In (v : Version) (d : Day) (f : Facts) : Bool :=
+  v.atLeast .v1996 && !v.atLeast .v2011 && s35a d f && 2 ≤ f.priors.countP formerStateJail
+
+/-- Former (a)(2), 1996–2011: two felonies in sequence, second degree. -/
+def a2In (v : Version) (d : Day) (f : Facts) : Bool :=
+  v.atLeast .v1996 && !v.atLeast .v2011 && s35a d f && sequenced (f.priors.filter formerFelony)
+
+/-- Does § 12.425 count a juvenile adjudication? From S.B. 511 (1 December 2013),
+which put § 12.425 in Family Code § 51.13(d); § 12.42(f) never named it. -/
+def juvenile425 (v : Version) (p : Prior) : Bool := !p.juvenile || v.atLeast .v2013b
+
+/-- § 12.425(a), from 2011. -/
+def s425aIn (v : Version) (d : Day) (f : Facts) : Bool :=
+  v.atLeast .v2011 && s35a d f && 2 ≤ f.priors.countP (fun p => !p.isOther && juvenile425 v p)
+
+/-- § 12.425(b), from 2011. -/
+def s425bIn (v : Version) (d : Day) (f : Facts) : Bool :=
+  v.atLeast .v2011 && s35a d f && sequenced (f.priors.filter fun p => p.isOther && juvenile425 v p)
+
+/-- § 12.425(c), from 2011. -/
+def s425cIn (v : Version) (d : Day) (f : Facts) : Bool :=
+  v.atLeast .v2011 && s35c d f && f.priors.any (fun p => p.isOther && juvenile425 v p)
+
+end Dated
+
+open Dated in
+/-- The punishment in version `v`, for an offense committed on `d`, in the order
+`punishment` uses; former (d)(2) goes with (c)(2), former (a)(2) and (a)(1) with
+§ 12.425(b) and (a), which replaced them. -/
+def punishmentIn (v : Version) (d : Day) (f : Facts) : Punishment :=
+  if f.grade == .capital then .forGrade .capital
+  else if eIn v d f then .lifeOrTerm 25
+  else if c3In v f then .forGrade .capital
+  else if c4In v d f then .lifeWithoutParole
+  else if c2In v d f || d2In v d f then .life
+  else if dIn v d f then .lifeOrTerm 25
+  else if c1In v f then .lifeOrTerm 15
+  else if bIn v d f then .forGrade .first
+  else if aIn v d f then .forGrade .second
+  else if a2In v d f || s425bIn v d f || s425cIn v d f then .forGrade .second
+  else if a1In v d f || s425aIn v d f then .forGrade .third
+  else if s35c d f then .forGrade .third
+  else .forGrade f.grade
+
+/-- The punishment for an offense committed on `committed`; `none` before
+1 September 1994, when no version is modelled. -/
+def punishmentOn (committed : Day) (f : Facts) : Option Punishment :=
+  (versionOn committed).map (punishmentIn · committed f)
+
+/-- `floor` on the day of the offense. -/
+def floorOn (committed : Day) (f : Facts) : Option Term :=
+  (punishmentOn committed f).map fun p =>
+    if noShorter (minimum p) (.years f.ownFloorYears) then minimum p else .years f.ownFloorYears
+
+theorem any_congr' {α : Type} {l : List α} {f g : α → Bool} (h : ∀ x ∈ l, f x = g x) :
+    l.any f = l.any g := by
+  induction l with
+  | nil => rfl
+  | cons a t ih => simp_all
+
+/-- The latest version is the text §§ 2–3 read, for every offense whose listing
+dates have all arrived. -/
+theorem punishmentIn_current (d : Day) (f : Facts) (h : Dated.listedBy d f = true) :
+    punishmentIn .v2025 d f = punishment f := by
+  simp only [Dated.listedBy, Bool.and_eq_true, List.all_eq_true] at h
+  obtain ⟨⟨⟨hA, hB⟩, hC⟩, hP⟩ := h
+  have h35 : Dated.s35c2 d f = S35.c2 f := by
+    unfold Dated.s35c2 S35.c2
+    apply any_congr'
+    intro p hp
+    simp [hP p hp]
+  have hD : Dated.priorForD .v2025 = fun p => p.isOther && !p.juvenile := by
+    funext p; simp [Dated.priorForD, Version.atLeast, Version.rank]
+  simp [punishmentIn, punishment, base, Dated.eIn, Dated.c3In, Dated.c4In, Dated.c2In,
+    Dated.d2In, Dated.dIn, Dated.c1In, Dated.bIn, Dated.aIn, Dated.a2In, Dated.a1In,
+    Dated.s425aIn, Dated.s425bIn, Dated.s425cIn, Dated.s35c, Dated.s35a, Dated.reachIn,
+    Dated.priorForA, Dated.priorForBC, Dated.juvenile425,
+    Version.atLeast, Version.rank, h35, hA, hB, hC, hD,
+    S42.e, S42.c3, S42.c4, S42.c2, S42.d, S42.c1, S42.b, S42.a, S42.reach, S42.priorFelony,
+    S425.a, S425.b, S425.c, S35.c, S35.a]
+
+/-! ### What each act changed -/
+
+/-- **The 1994 (d) did not reach an unaggravated state jail felony** (*Mancuso*):
+a § 12.35(a) state jail felony with two previous felonies in sequence stays a state
+jail felony, as it does under every later text. -/
+theorem mancuso_1994 :
+    let f : Facts := { grade := .stateJail, priors := twoInSequence }
+    punishmentOn (date 1995 6 1) f = some (.forGrade .stateJail) := by
+  decide
+
+/-- **S.B. 15 (1996) added (a)(1) and (a)(2).** Two previous state jail
+felonies: a state jail felony on 31 December 1995, third degree the next day. Two
+previous felonies in sequence: second degree from 1 January 1996. -/
+theorem sb15_adds_a1_a2 :
+    let sj : Facts := { grade := .stateJail, priors := [{ kind := .stateJail }, { kind := .stateJail }] }
+    let fel : Facts := { grade := .stateJail, priors := twoInSequence }
+    punishmentOn (date 1995 12 31) sj = some (.forGrade .stateJail) ∧
+      punishmentOn (date 1996 1 1) sj = some (.forGrade .third) ∧
+      punishmentOn (date 1995 12 31) fel = some (.forGrade .stateJail) ∧
+      punishmentOn (date 1996 1 1) fel = some (.forGrade .second) := by
+  decide
+
+/-- ***Campbell*: two state jail felonies in sequence are not "two felonies".**
+Under former (a)(2) the offense is third degree under (a)(1), not second. -/
+theorem campbell_two_state_jail_in_sequence :
+    let f : Facts :=
+      { grade := .stateJail, priors :=
+          [{ kind := .stateJail, offenseDay := 0, daysToFinal := 400 },
+           { kind := .stateJail, offenseDay := 900, daysToFinal := 300 }] }
+    punishmentOn (date 2000 1 1) f = some (.forGrade .third) := by
+  decide
+
+/-- **S.B. 45 (1995): life for an aggravated sexual assault with two previous
+felonies, one of them listed.** First degree with two previous felonies not in
+sequence: (c), 15 to 99 years or life, on 31 August 1995; life the next day. -/
+theorem sb45_adds_d2 :
+    let f : Facts :=
+      { grade := .first, c2A := true, c2B := true,
+        priors := [{ offenseDay := 0, daysToFinal := 400 }, { offenseDay := 100, daysToFinal := 500 }] }
+    punishmentOn (date 1995 8 31) f = some (.lifeOrTerm 15) ∧
+      punishmentOn (date 1995 9 1) f = some .life := by
+  decide
+
+/-- **S.B. 46 (1997): one listed previous conviction is enough, and § 22.011 is
+listed.** A sexual assault (second degree) by a defendant once before convicted
+of aggravated sexual assault: first degree under (b) on 31 August 1997; life the
+next day. -/
+theorem sb46_one_prior_and_22_011 :
+    let f : Facts :=
+      { grade := .second, c2A := true, c2AListedSince := date 1997 9 1,
+        c2B := true, priors := [{ aggravated := true }] }
+    punishmentOn (date 1997 8 31) f = some (.forGrade .first) ∧
+      punishmentOn (date 1997 9 1) f = some .life := by
+  decide
+
+/-- **H.B. 8 (2007) listed indecency by contact (§ 21.11(a)(1)) in (c)(2)(A).**
+The same facts as *Ex parte Hill*'s 2007 indecency: first degree under (b) on
+31 August 2007; life the next day. -/
+theorem hb8_lists_indecency :
+    let f : Facts :=
+      { grade := .second, c2A := true, c2AListedSince := date 2007 9 1,
+        c2B := true, priors := [{ aggravated := true }] }
+    punishmentOn (date 2007 8 31) f = some (.forGrade .first) ∧
+      punishmentOn (date 2007 9 1) f = some .life := by
+  decide
+
+/-- **H.B. 3384 (2011): a state jail felony whose punishment was enhanced no
+longer raises a second degree felony.** Former (e) barred only one "punished
+under Section 12.35(a)"; (b) now bars one "punishable under" it. -/
+theorem hb3384_enhanced_state_jail :
+    let f : Facts := { grade := .second, priors := [{ kind := .stateJail, enhanced := true }] }
+    punishmentOn (date 2011 8 31) f = some (.forGrade .first) ∧
+      punishmentOn (date 2011 9 1) f = some (.forGrade .second) := by
+  decide
+
+/-- **S.B. 511 (2013): § 12.425 counts juvenile adjudications.** A state jail
+felony with two juvenile adjudications for state jail felonies: a state jail
+felony from 2011 to 30 November 2013, third degree from 1 December 2013. Before
+2011 former (a)(1) counted them through (f). -/
+theorem sb511_juveniles_under_12_425 :
+    let f : Facts :=
+      { grade := .stateJail, priors :=
+          [{ kind := .stateJail, juvenile := true }, { kind := .stateJail, juvenile := true }] }
+    punishmentOn (date 2011 8 31) f = some (.forGrade .third) ∧
+      punishmentOn (date 2013 11 30) f = some (.forGrade .stateJail) ∧
+      punishmentOn (date 2013 12 1) f = some (.forGrade .third) := by
+  decide
+
+/-- **S.B. 1610 (2025) added (e).** A third degree felony by a civilly committed
+sexually violent predator with no previous conviction: third degree on 31 August
+2025; 25 to 99 years or life the next day. -/
+theorem sb1610_adds_e :
+    let f : Facts := { grade := .third, civillyCommitted := true }
+    punishmentOn (date 2025 8 31) f = some (.forGrade .third) ∧
+      punishmentOn (date 2025 9 1) f = some (.lifeOrTerm 25) := by
+  decide
+
+/-- Sections whose amendments the dated rules account for: §§ 12.35, 12.42,
+12.425, every act from 1994 read (the table above). Family Code § 51.13(d) and
+the other sections cited are not: they are read as they stand. -/
+def versioned : List (Code × String) :=
+  [(.PE, "12.35"), (.PE, "12.42"), (.PE, "12.425")]
+
 /-- Every section read for this file. -/
 def cites : List (Code × String) :=
   [(.PE, "12.35"), (.PE, "12.42"), (.PE, "12.425"), (.PE, "1.07"), (.PE, "12.04"),
@@ -651,6 +1038,63 @@ def capitalFelonyOnTrial : OpenQuestion where
     displace § 12.31 for a capital felony on trial?"
   assumed := "No: a capital felony on trial is punished under § 12.31 (`punishment`)."
 
+/-- `Dated.reachIn` for `v1994` and `v1995`; `mancuso_1994`. -/
+def dReach1994 : OpenQuestion where
+  sections := [(.PE, "12.42"), (.PE, "12.35")]
+  question := "Before S.B. 15 (1 January 1996), § 12.42(d) applied on \"the trial of a felony \
+    offense\". Did it reach a state jail felony punishable under § 12.35(a)?"
+  assumed := "No (`Dated.reachIn`): the same reach as the 1996 text, which says so."
+
+def dReach1994_ruling : Ruling dReach1994 where
+  citation := "State v. Mancuso, 919 S.W.2d 86, 89-90 (Tex. Crim. App. 1996)"
+  opinion := 2459719
+  court := .highest
+  words := "Therefore, we hold the Court of Appeals correctly held that the instant state jail \
+    felonies could not be enhanced under § 12.42(d)."
+  holding := "Under the 1994 text a state jail felony could be enhanced under § 12.42 only when \
+    § 12.35(c) made it a third degree felony; an unaggravated state jail felony with two \
+    previous felonies was not within (d)."
+  changed := false
+  currency := "S.B. 15 (eff. 1 January 1996) wrote \"other than a state jail felony punishable \
+    under Section 12.35(a)\" into (d). The ruling decides only offenses committed from \
+    1 September 1994 to 31 December 1995 (`v1994`, `v1995`)."
+
+/-- `Dated.formerFelony`, `Dated.formerStateJail`, `Dated.a1In`, `Dated.a2In`,
+`Dated.priorForA`; `campbell_two_state_jail_in_sequence`. -/
+def felonyInFormerA : OpenQuestion where
+  sections := [(.PE, "12.42"), (.PE, "12.04")]
+  question := "In former § 12.42(a) (1996–2011), does \"felony\" in (a)(2) and (a)(3) include \
+    a state jail felony, which § 12.04 classifies as a felony and former (e) did not bar from (a)?"
+  assumed := "No: in (a), \"felony\" and \"state jail felony\" exclude each other, so a previous \
+    state jail felony counts only under (a)(1) (`Dated.formerFelony`)."
+
+def felonyInFormerA_ruling : Ruling felonyInFormerA where
+  citation := "Campbell v. State, 49 S.W.3d 874, 878 (Tex. Crim. App. 2001)"
+  opinion := 1463831
+  court := .highest
+  words := "We thus hold that, as used in subsection 12.42(a), the terms \"felony\" and \
+    \"state jail felony\" are mutually exclusive; a defendant charged under subsection 12.35(a) \
+    who has previously acquired only state-jail felony convictions, whether sequential or \
+    non-sequential, must be punished for a third-degree felony under subsection 12.42(a)(1), \
+    rather than a second-degree felony under subsection 12.42(a)(2)."
+  holding := "In former § 12.42(a) a previous state jail felony is not \"a felony\": two \
+    state jail felonies, in sequence or not, make a § 12.35(a) state jail felony third degree \
+    under (a)(1), never second degree under (a)(2)."
+  changed := false
+  currency := "H.B. 3384 (eff. 1 September 2011) moved (a)(1)–(2) to § 12.425(a)–(b), which \
+    say \"felonies other than a state jail felony punishable under Section 12.35(a)\". The \
+    ruling decides offenses committed from 1 January 1996 to 31 August 2011 (`v1996`–`v2007`)."
+
+/-- `Dated.priorForBC`, `Dated.priorForD`; `hb3384_enhanced_state_jail`. -/
+def enhancedStateJailUnderFormerE : OpenQuestion where
+  sections := [(.PE, "12.42")]
+  question := "Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) \"a previous conviction \
+    for a state jail felony punished under Section 12.35(a)\". Could a state jail felony whose \
+    punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under \
+    § 12.35(a), be used under (b), (c) or (d)?"
+  assumed := "Yes, by the words \"punished under\" (`Dated.priorForBC`). *Campbell* and \
+    *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e)."
+
 /-- `floor`. -/
 def ownMinimumSurvives : OpenQuestion where
   sections := [(.PE, "12.42"), (.PE, "12.425")]
@@ -665,6 +1109,7 @@ theorem overlappingEnhancements_settled : Settled overlappingEnhancements := sor
 theorem c2OverStateJail_settled : Settled c2OverStateJail := sorry
 theorem capitalFelonyOnTrial_settled : Settled capitalFelonyOnTrial := sorry
 theorem ownMinimumSurvives_settled : Settled ownMinimumSurvives := sorry
+theorem enhancedStateJailUnderFormerE_settled : Settled enhancedStateJailUnderFormerE := sorry
 
 end CaseLaw
 

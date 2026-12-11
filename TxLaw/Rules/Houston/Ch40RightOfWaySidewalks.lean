@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 40, Articles XXI–XXII: facilities in the
@@ -77,7 +78,7 @@ standards ("imminent danger", "technically or otherwise infeasible",
 
 namespace TxLaw.Rules.Houston.Ch40RightOfWaySidewalks
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 40-481 adopts Local Government Code chapter 284's definitions; § 40-495(a)(2)
 uses § 284.157's "substantially similar"; § 40-504 applies § 283.057; § 40-551(e)
@@ -226,11 +227,11 @@ def culpableMentalStateRequired : Bool := false
 
 /-- § 40-503(a)(1): "a fine not to exceed $500.00 for each offense. Each day a
 violation continues shall constitute a separate offense"; (b): an agreement's own
-penalties apply where it has the same provision and is not silent. Dollars. -/
-def facilityMaxFine (days : Nat) (agreementPenalty : Option Nat) : Nat :=
+penalties apply where it has the same provision and is not silent. Cents. -/
+def facilityMaxFine (days : Nat) (agreementPenalty : Option Cents) : Cents :=
   match agreementPenalty with
   | some p => p
-  | none => 500 * days
+  | none => perDay (dollars 500) days
 
 /-! ## 2. Article XXII: the Sidewalk Network Ordinance -/
 
@@ -288,8 +289,8 @@ structure ExceptionFacts where
   easementAlternative : Bool := false
   freewayCondition : Bool := false
   noRoadwayConfirmed : Bool := false
-  sidewalkCost : Nat := 0
-  projectCost : Nat := 0
+  sidewalkCost : Cents := 0
+  projectCost : Cents := 0
   otherwiseDisproportionate : Bool := false
   costWaiverBarred : Bool := false
   fourthWard : Bool := false
@@ -345,14 +346,14 @@ def officialMayAllowFee (l : FeeLot) : Bool :=
 def designStageQualifies (pct : Nat) : Bool := 60 ≤ pct
 
 /-- § 40-561(e): the application fee "shall be credited to the fee-in-lieu". -/
-def feeInLieuDue (feeInLieu applicationFee : Nat) : Nat := feeInLieu - applicationFee
+def feeInLieuDue (feeInLieu applicationFee : Cents) : Cents := feeInLieu - applicationFee
 
-/-- § 40-562(a): "punishable as provided by section 1-6", each day separate. Dollars. -/
-def sidewalkMaxFine (days : Nat) : Nat := 500 * days
+/-- § 40-562(a): "punishable as provided by section 1-6", each day separate: the § 1-6(a) general fine. Cents. -/
+def sidewalkMaxFine (days : Nat) : Cents := generalMaxFine days
 
 /-- § 40-581(a): "A minimum of seventy percent of the fee collected shall be
 allocated for use ... within the corresponding sidewalk service area". -/
-def serviceAreaShareOk (fee allocatedInArea : Nat) : Bool := 70 * fee ≤ 100 * allocatedInArea
+def serviceAreaShareOk (fee allocatedInArea : Cents) : Bool := 70 * fee ≤ 100 * allocatedInArea
 
 /-- § 40-581(b): obligated "within ten years after the date of deposit"; an
 extension "not to exceed an additional five years", requested "at least 60 days
@@ -428,7 +429,7 @@ example : decorativePoleAttachmentOk .networkNode true = false ∧
 example : facilityAbandoned 90 false = false ∧ facilityAbandoned 91 false = true := by decide
 
 /-- § 40-503: ten days of violation, $5,000 at most, absent an agreement's penalty. -/
-example : facilityMaxFine 10 none = 5_000 := by decide
+example : facilityMaxFine 10 none = dollars 5_000 := by decide
 
 /-- § 40-553(a)(7) with uniform spaces: in a 100-space lot, 20 spaces is not
 enough (a quarter is 25); 26 is. In a 30-space lot, 10 spaces is not enough (not
@@ -443,9 +444,11 @@ example : triggers (.sidewalkRepair 19) = false ∧ triggers (.sidewalkRepair 20
 
 /-- § 40-556(b)(7): a $6,000 sidewalk on a $10,000 project is excused; in the CBD
 it is not. -/
-example : sidewalkExcused { sidewalkCost := 6_000, projectCost := 10_000 } = true ∧
-    sidewalkExcused { sidewalkCost := 6_000, projectCost := 10_000, costWaiverBarred := true } = false ∧
-    sidewalkExcused { sidewalkCost := 5_000, projectCost := 10_000 } = false := by decide
+example : sidewalkExcused { sidewalkCost := dollars 6_000, projectCost := dollars 10_000 } = true ∧
+    sidewalkExcused { sidewalkCost := dollars 6_000, projectCost := dollars 10_000,
+                      costWaiverBarred := true } = false ∧
+    sidewalkExcused { sidewalkCost := dollars 5_000, projectCost := dollars 10_000 } = false := by
+  decide
 
 /-- § 40-556(b)(2): a city sidewalk from four years ago excuses; six years does not. -/
 example : sidewalkExcused { govBuiltDaysAgo := some (4 * 365) } = true ∧
@@ -465,7 +468,8 @@ example : officialMayAllowFee ⟨true, false, true, false, 15, some 600, false�
     officialMayAllowFee ⟨true, false, true, false, 15, some 400, false⟩ = false := by decide
 
 /-- § 40-581(a): 70 of 100 in the service area is enough; 69 is not. -/
-example : serviceAreaShareOk 100 70 = true ∧ serviceAreaShareOk 100 69 = false := by decide
+example : serviceAreaShareOk (dollars 100) (dollars 70) = true ∧
+    serviceAreaShareOk (dollars 100) (dollars 69) = false := by decide
 
 /-- § 40-581(b): at most 15 years in all. -/
 theorem obligation_at_most_fifteen_years (e : Nat) : obligationDeadline e ≤ 15 * 365 := by

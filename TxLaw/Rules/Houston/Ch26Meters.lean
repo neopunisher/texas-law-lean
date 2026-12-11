@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 26, Articles III and IV: parking meters and loading zones
@@ -54,7 +55,7 @@ beyond its order of payment. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch26Meters
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state authority for enforcing municipal ordinances, and the
 Transportation Code meter exemptions that Article III's fees yield to
@@ -74,13 +75,6 @@ def houstonCites : List String :=
 
 /-! ## 1. Types -/
 
-inductive Weekday where
-  | sunday | monday | tuesday | wednesday | thursday | friday | saturday
-  deriving DecidableEq, Repr
-
-/-- Minutes since midnight: `hm 18 0` is 6 p.m. -/
-def hm (h m : Nat) : Nat := h * 60 + m
-
 /-! ## 2. The text -/
 
 /-! ### § 26-155: when meters run -/
@@ -92,8 +86,9 @@ signage." `posted` is a window from the meter or sign, if any.
 **A choice:** "between" includes both ends. -/
 def meterRuns (d : Weekday) (holiday : Bool) (posted : Option (Nat × Nat)) (m : Nat) : Bool :=
   match posted with
+  -- unlike `Common.inWindow`, posted hours never wrap past midnight
   | some (a, b) => decide (a ≤ m ∧ m ≤ b)
-  | none => d != .sunday && !holiday && decide (hm 7 0 ≤ m ∧ m ≤ hm 18 0)
+  | none => d != .sunday && !holiday && inWindow (hm 7 0) (hm 18 0) m
 
 /-! ### § 26-157: payment and overtime -/
 
@@ -146,14 +141,14 @@ def lawfulAtMeter (meterOk otherRulesOk : Bool) : Bool := meterOk && otherRulesO
 
 /-- § 26-160(1) demand parking: "between a minimum of $0.31 for each ten
 minutes and a maximum of $1.89 for each ten minutes". Cents per ten minutes. -/
-def demandOk (centsPer10 : Nat) : Bool := decide (31 ≤ centsPer10 ∧ centsPer10 ≤ 189)
+def demandOk (centsPer10 : Cents) : Bool := decide (31 ≤ centsPer10 ∧ centsPer10 ≤ 189)
 
 /-- § 26-160(2) economy parking: "between a minimum of $0.31 for each hour and
 a maximum of $1.89 for each hour". Cents per hour. -/
-def economyOk (centsPerHour : Nat) : Bool := decide (31 ≤ centsPerHour ∧ centsPerHour ≤ 189)
+def economyOk (centsPerHour : Cents) : Bool := decide (31 ≤ centsPerHour ∧ centsPerHour ≤ 189)
 
 /-- An hour of demand parking at a rate per ten minutes. -/
-def demandHour (centsPer10 : Nat) : Nat := 6 * centsPer10
+def demandHour (centsPer10 : Cents) : Cents := 6 * centsPer10
 
 /-! ### Division 2: temporary restriction of metered parking -/
 
@@ -194,7 +189,7 @@ def refundRequired26_183 : Ending → Bool
   | _ => true
 
 /-- § 26-183(f)'s refund at a percentage `pct` the text does not fix. -/
-def refund (pct unusedFees : Nat) : Nat := pct * unusedFees / 100
+def refund (pct : Nat) (unusedFees : Cents) : Cents := pct * unusedFees / 100
 
 /-- § 26-186: "(a) ... cause, suffer, or permit an access restriction without a
 permit ...; (b) ... in violation of any term of a permit; (c) ... a person who
@@ -330,11 +325,12 @@ theorem demand_can_undercut_economy :
 dearer than $1.89, so a demand hour undercuts an economy hour only when demand
 is at its floor (31 cents per ten minutes) and economy is set at $1.87 to
 $1.89. -/
-theorem undercut_only_in_overlap (d e : Nat) (hd : demandOk d = true) (he : economyOk e = true)
+theorem undercut_only_in_overlap (d e : Cents) (hd : demandOk d = true) (he : economyOk e = true)
     (h : demandHour d < e) : d = 31 ∧ 186 < e := by
   unfold demandOk economyOk at *
   unfold demandHour at *
   simp only [decide_eq_true_eq] at hd he
+  simp only [Cents] at *
   constructor <;> omega
 
 /-- The top of the demand band is $11.34 an hour, six times the economy top. -/
@@ -359,7 +355,7 @@ theorem suspension_refund_conflict :
 example : refundAllowed26_182 .revoked = refundRequired26_183 .revoked := by decide
 
 /-- The "percentage" is unstated: 0 percent refunds nothing. -/
-theorem zero_percent_is_a_percentage (fees : Nat) : refund 0 fees = 0 := by simp [refund]
+theorem zero_percent_is_a_percentage (fees : Cents) : refund 0 fees = 0 := by simp [refund]
 
 /-- Each class's longest stay; Class A is the longest, Class C the shortest. -/
 theorem class_order (c : PermitClass) : maxStay .C ≤ maxStay c ∧ maxStay c ≤ maxStay .A := by

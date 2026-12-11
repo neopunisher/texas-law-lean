@@ -1,4 +1,5 @@
 import TxLaw.Rules.Core
+import TxLaw.Rules.Houston.Common
 import TxLaw.Houston.Gen
 
 /-!
@@ -95,7 +96,7 @@ a Bool input. The state and federal regulations adopted by §§ 23-35, 23-37,
 
 namespace TxLaw.Rules.Houston.Ch23LakeHouston
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- State sections the chapter cites or rests on: public duty (Penal Code § 9.21,
 applied by § 1-2(b)), trespass (§ 23-10), the Water
@@ -641,7 +642,9 @@ def towEquipped (mirrorHeightIn mirrorWidthIn : Nat) (observerAge : Option Nat) 
   (match observerAge with | some a => 13 ≤ a | none => false)
 
 /-- § 23-202(b): no towing "during the period from one-half hour after sunset to
-one-half hour before sunrise". Minutes of the day; **A choice:** both ends in. -/
+one-half hour before sunrise". Minutes of the day; **A choice:** both ends in.
+Unlike `Common.inWindow`, the window always wraps midnight and no subtraction
+is taken from `sunrise`. -/
 def darkTowWindow (sunset sunrise t : Nat) : Bool :=
   sunset + 30 ≤ t || t + 30 ≤ sunrise
 
@@ -673,16 +676,16 @@ def eventPermitMustIssue (paid : Bool) (grounds : List Bool) (timely : Bool) : B
 /-- § 23-205(b): a report to the parks director "if the collision, accident or
 other casualty results in death or injury to a person or damage to property in
 excess of $500.00", "on or before 30 days from the date". -/
-def cityReportRequired (death injury : Bool) (damageDollars : Nat) : Bool :=
-  death || injury || 500 < damageDollars
+def cityReportRequired (death injury : Bool) (damage : Cents) : Bool :=
+  death || injury || dollars 500 < damage
 
 def cityReportTimely (accidentDay filedDay : Nat) : Bool := filedDay ≤ accidentDay + 30
 
 /-- Water Safety Act § 31.105(a): the state report is for death, injury "that
 requires medical treatment beyond the provision of first aid", or damage above
 an amount the commission sets "of not less than $2,000". At that floor: -/
-def stateReportRequired (death injuryBeyondFirstAid : Bool) (damageDollars : Nat) : Bool :=
-  death || injuryBeyondFirstAid || 2000 < damageDollars
+def stateReportRequired (death injuryBeyondFirstAid : Bool) (damage : Cents) : Bool :=
+  death || injuryBeyondFirstAid || dollars 2_000 < damage
 
 /-! ### Fines: § 23-16, § 1-6, Local Government Code § 54.001 -/
 
@@ -713,40 +716,32 @@ structure Offense where
 
 /-- §§ 23-36(d), 23-38(e) ("A violation of subsection (a)"), 23-39(d): "a fine of
 not more than $4,000.00". -/
-def specificPenalty (o : Offense) : Option Nat :=
-  if o.sec = 36 ∨ o.sec = 39 ∨ (o.sec = 38 ∧ o.subA) then some 4000 else none
+def specificPenalty (o : Offense) : Option Cents :=
+  if o.sec = 36 ∨ o.sec = 39 ∨ (o.sec = 38 ∧ o.subA) then some (dollars 4_000) else none
 
 /-- § 23-16(a): "no specific penalty is provided" → "not less than $100.00 nor
 more than $500.00, except violation of any provision of articles II and III is
 punishable by a fine of not less than $100.00 nor more than $2,000.00".
 (lowest, highest) per offense. -/
-def fineRange (o : Offense) : Nat × Nat :=
+def fineRange (o : Offense) : Cents × Cents :=
   match specificPenalty o with
   | some m => (0, m)
   | none =>
     match articleOf o.sec with
-    | some .II | some .III => (100, 2000)
-    | _ => (100, 500)
+    | some .II | some .III => (dollars 100, dollars 2_000)
+    | _ => (dollars 100, dollars 500)
 
 /-- § 23-16(a) "Each day that any violation continues shall constitute and be
 punishable as a separate offense." -/
-def maxFineForDays (o : Offense) (days : Nat) : Nat := (fineRange o).2 * days
+def maxFineForDays (o : Offense) (days : Nat) : Cents := perDay (fineRange o).2 days
 
-/-- § 1-6(b): where a fine may exceed $500 and no culpable mental state is
-prescribed, knowledge must be shown. -/
-def knowledgeRequired (o : Offense) : Bool := 500 < (fineRange o).2
+/-- § 1-6(b) (`Common.knowledgeRequired`): where a fine may exceed $500 and no
+culpable mental state is prescribed, knowledge must be shown. None of these
+offenses states one. -/
+def offenseNeedsKnowledge (o : Offense) : Bool := knowledgeRequired (fineRange o).2 false
 
-/-- LG § 54.001(b): $500, but $2,000 for "fire safety, zoning, or public health
-and sanitation, other than the dumping of refuse", and $4,000 for "the dumping
-of refuse". -/
-inductive StateClass where
-  | ordinary | healthSanitation | dumpingRefuse
-  deriving DecidableEq, Repr
-
-def stateCap : StateClass → Nat
-  | .ordinary => 500
-  | .healthSanitation => 2000
-  | .dumpingRefuse => 4000
+/-! LG § 54.001(b)'s caps ($500; $2,000 for public health and sanitation; $4,000
+for the dumping of refuse) are `Common.stateCap`. -/
 
 /-! ## 3. Statements and proofs -/
 
@@ -856,22 +851,22 @@ theorem same_year_agrees (y n : Nat) : validByTerm ⟨y, y⟩ n = validBy180g �
 
 /-- The $4,000 offenses have no floor; every other Article II offense has $100. -/
 theorem specific_penalty_has_no_floor :
-    fineRange ⟨36, false⟩ = (0, 4000) ∧ fineRange ⟨39, false⟩ = (0, 4000) ∧
-    fineRange ⟨38, true⟩ = (0, 4000) ∧ fineRange ⟨38, false⟩ = (100, 2000) ∧
-    fineRange ⟨33, false⟩ = (100, 2000) := by decide
+    fineRange ⟨36, false⟩ = (0, dollars 4_000) ∧ fineRange ⟨39, false⟩ = (0, dollars 4_000) ∧
+    fineRange ⟨38, true⟩ = (0, dollars 4_000) ∧ fineRange ⟨38, false⟩ = (dollars 100, dollars 2_000) ∧
+    fineRange ⟨33, false⟩ = (dollars 100, dollars 2_000) := by decide
 
 /-- § 23-39(d) reaches the (c) spill-plan duty. It is not dumping refuse; as
 public health and sanitation the state cap is $2,000, half the city's $4,000. -/
 theorem spill_plan_fine_passes_state_cap :
     spillPlanOffense 500 true true false = true ∧
-    (fineRange ⟨39, false⟩).2 = 4000 ∧ stateCap .healthSanitation = 2000 ∧
-    stateCap .healthSanitation < (fineRange ⟨39, false⟩).2 := by decide
+    (fineRange ⟨39, false⟩).2 = dollars 4_000 ∧ stateCap .publicHealthSanitation = dollars 2_000 ∧
+    stateCap .publicHealthSanitation < (fineRange ⟨39, false⟩).2 := by decide
 
 /-- Every § 23-16 range sits within the $2,000 public health cap, the § 23-16(b)
 finding for Articles II and III, and $500 elsewhere. -/
 theorem general_fines_within_state_caps (n : Nat) (a : Bool)
     (h : specificPenalty ⟨n, a⟩ = none) :
-    (fineRange ⟨n, a⟩).2 ≤ stateCap .healthSanitation ∧
+    (fineRange ⟨n, a⟩).2 ≤ stateCap .publicHealthSanitation ∧
     (articleOf n ≠ some .II → articleOf n ≠ some .III →
       (fineRange ⟨n, a⟩).2 ≤ stateCap .ordinary) := by
   simp only [fineRange, h]
@@ -882,12 +877,12 @@ theorem general_fines_within_state_caps (n : Nat) (a : Bool)
 /-- Knowledge is required in Articles II and III, not in Articles I and IV to VII:
 swimming near a ramp (§ 23-13) versus an outhouse near the lake (§ 23-33). -/
 theorem knowledge_by_article :
-    knowledgeRequired ⟨13, false⟩ = false ∧ knowledgeRequired ⟨33, false⟩ = true ∧
-    knowledgeRequired ⟨56, false⟩ = true ∧ knowledgeRequired ⟨152, false⟩ = false := by decide
+    offenseNeedsKnowledge ⟨13, false⟩ = false ∧ offenseNeedsKnowledge ⟨33, false⟩ = true ∧
+    offenseNeedsKnowledge ⟨56, false⟩ = true ∧ offenseNeedsKnowledge ⟨152, false⟩ = false := by decide
 
 /-- A dredging permit left unrenewed while work goes on for ten days: ten
 offenses, up to $20,000. -/
-example : maxFineForDays ⟨56, false⟩ 10 = 20000 := by decide
+example : maxFineForDays ⟨56, false⟩ 10 = dollars 20_000 := by decide
 
 /-- Dumping waste for three days: up to $12,000, at the LG § 54.001 dumping cap
 each day. -/
@@ -949,8 +944,10 @@ theorem city_mirror_stricter_for_tournaments :
 
 /-- Sunset 8:15 p.m. (1215), sunrise 6:40 a.m. (400): towing at 8:44 p.m. is
 lawful, at 8:45 p.m. it is not; at 6:09 a.m. it is not, at 6:11 a.m. it is. -/
-example : darkTowWindow 1215 400 1244 = false ∧ darkTowWindow 1215 400 1245 = true ∧
-    darkTowWindow 1215 400 369 = true ∧ darkTowWindow 1215 400 371 = false := by decide
+example : darkTowWindow (hm 20 15) (hm 6 40) (hm 20 44) = false ∧
+    darkTowWindow (hm 20 15) (hm 6 40) (hm 20 45) = true ∧
+    darkTowWindow (hm 20 15) (hm 6 40) (hm 6 9) = true ∧
+    darkTowWindow (hm 20 15) (hm 6 40) (hm 6 11) = false := by decide
 
 /-- Skiing exactly 200 feet from a pier is lawful; 199 is not. -/
 example : skiTooClose 200 = false ∧ skiTooClose 199 = true := by decide
@@ -961,14 +958,18 @@ example : eventApplicationTimely 1 16 = true ∧ eventApplicationTimely 2 16 = f
 /-- A boat collision with $1,000 of damage and no injury must be reported to the
 city, not to the state; the city's threshold is lower. -/
 theorem city_report_reaches_further :
-    cityReportRequired false false 1000 = true ∧ stateReportRequired false false 1000 = false := by
+    cityReportRequired false false (dollars 1_000) = true ∧
+    stateReportRequired false false (dollars 1_000) = false := by
   decide
 
 /-- Whatever the state requires a report for, the city does too (an injury
 beyond first aid is an injury). -/
-theorem state_report_implies_city (d i : Bool) (n : Nat) (h : stateReportRequired d i n = true) :
+theorem state_report_implies_city (d i : Bool) (n : Cents) (h : stateReportRequired d i n = true) :
     cityReportRequired d i n = true := by
-  cases d <;> cases i <;> simp_all [stateReportRequired, cityReportRequired] <;> omega
+  cases d <;> cases i <;> simp_all [stateReportRequired, cityReportRequired, dollars]
+  have h' := of_decide_eq_true h
+  simp only [Cents] at *
+  exact decide_eq_true (by omega)
 
 /-- § 23-198's 80 dB on the lake is above every Chapter 30 limit (65, 58 and 68
 dB(A)); at the lake's boundary Chapter 30 "should" govern, which is not a

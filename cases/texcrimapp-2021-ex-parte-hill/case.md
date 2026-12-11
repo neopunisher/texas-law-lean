@@ -37,13 +37,20 @@ support automatic life; actual history supports first degree for indecency.
 
 ## Analysis
 
-All claims are stale (the block has no dated rules; § 12.42 was amended after 2007/2008, at least by Acts 2009 S.B. 1969, 2011 H.B. 3384 and the 2025 acts). The other four claims hold.
+The claims use the dated rules (`punishmentOn`): version `v1997` for the indecency
+offense (2007) and `v2007` for the sexual assault (2008). None is stale, and all hold.
 
-"As sentenced: indecency in the first-degree range under § 12.42(b)" fails (stale): the
-block gives automatic life under (c)(2), because indecency by contact (§ 21.11(a)(1)) is
-in (c)(2)(A)(i) and aggravated sexual assault is in (c)(2)(B); (b) itself says "Except as
-provided by Subsection (c)(2)". This is not the formalization or a later amendment as far
-as can be seen (21.11(a)(1) has been in (c)(2)(A) since the 1997 act). It looks like the
-State and trial court used (b) for the indecency count where the text called for (c)(2);
-the CCA described the sentence without passing on that. A real difference between the
-trial court's sentence and the text, not with the CCA's holding.
+"As sentenced: indecency in the first-degree range under § 12.42(b)" holds under the 2007
+text. Indecency by contact (§ 21.11(a)(1)) was added to § 12.42(c)(2)(A)(i) by H.B. 8 and
+S.B. 75, effective 1 September 2007, after this offense; before that (c)(2) did not reach
+it, and (b) gave the first-degree range. Today's text would give automatic life; the
+claim "The same indecency ..." shows the change on either side of 1 September 2007.
+
+An earlier version of this analysis (before the dated rules) called this a real
+difference between the trial court's sentence and the text, on the belief that
+§ 21.11(a)(1) had been in (c)(2)(A) since 1997. The enrolled bills show otherwise
+(S.B. 46 (1997) listed § 21.11 only in (c)(2)(B) and in (A)(iii)'s burglary clause).
+The trial court applied the law in force on the offense date.
+
+The sexual assault (§ 22.011) has been in (c)(2)(A)(i) since S.B. 46 (1 September 1997),
+so the automatic life sentence on the 2000 aggravated sexual assault prior holds for 2008.

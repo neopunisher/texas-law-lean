@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 26, Article VIII: off-street parking and loading
@@ -76,7 +77,7 @@ the construction code. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch26OffStreet
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Article VIII cites: "the Texas Transportation Code,
 section 551.201" (in its definitions), and Property Code chapters on
@@ -116,8 +117,8 @@ def tempClassroomExempt (years : Nat) (ratios : Bool) : Bool := years ≤ 5 && r
 /-- § 26-476(a): "fined an amount not less than $100.00 and not more than $500.00.
 Each day that a violation continues shall constitute a separate offense."
 (b): fees doubled when work precedes compliance. -/
-def fineRange (days : Nat) : Nat × Nat := (100 * days, 500 * days)
-def feeDue (fee : Nat) (builtFirst : Bool) : Nat := if builtFirst then 2 * fee else fee
+def fineRange (days : Nat) : Cents × Cents := (perDay (dollars 100) days, perDay (dollars 500) days)
+def feeDue (fee : Cents) (builtFirst : Bool) : Cents := if builtFirst then 2 * fee else fee
 
 /-- § 26-475(d): a title report or abstractor's certificate "prepared within 30
 days prior to the date submitted". -/
@@ -611,7 +612,8 @@ example : casualtyExempt false 74 100 false = true ∧ casualtyExempt false 75 1
 
 /-- Fines for three days: $300 to $1,500; a fee paid after building first is
 doubled. -/
-example : fineRange 3 = (300, 1500) ∧ feeDue 500 true = 1000 := by decide
+example : fineRange 3 = (dollars 300, dollars 1_500) ∧ feeDue (dollars 500) true = dollars 1_000 := by
+  decide
 
 /-- A grandfathered retail building may become a take-out restaurant without new
 parking, not a sit-down one. -/

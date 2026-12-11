@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 10, Article III: house moving
@@ -60,7 +61,7 @@ appear as Bool inputs. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch10HouseMoving
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state authority for enforcing municipal ordinances, and the state
 oversize-load permit § 10-100 makes a prerequisite (Transportation Code
@@ -260,24 +261,24 @@ theorem no_damages_within_permit (h d : Nat) (hle : h ≤ 24 * d) : liquidatedDa
   have : h - 24 * d = 0 := by omega
   simp [this]
 
-/-- § 10-52: minimum liability insurance, in dollars: $50,000 for one person,
+/-- § 10-52: minimum liability insurance, in cents: $50,000 for one person,
 $100,000 for more than one person in one accident, $25,000 property damage;
 and "not less than ten days" written notice of cancellation. -/
 structure Policy where
-  perPerson : Nat
-  perAccident : Nat
-  property : Nat
+  perPerson : Cents
+  perAccident : Cents
+  property : Cents
   cancellationNoticeDays : Nat
   inForce : Bool
   deriving DecidableEq, Repr
 
 def Policy.sufficient (p : Policy) : Bool :=
-  decide (50_000 ≤ p.perPerson) && decide (100_000 ≤ p.perAccident) &&
-  decide (25_000 ≤ p.property) && decide (10 ≤ p.cancellationNoticeDays) && p.inForce
+  decide (dollars 50_000 ≤ p.perPerson) && decide (dollars 100_000 ≤ p.perAccident) &&
+  decide (dollars 25_000 ≤ p.property) && decide (10 ≤ p.cancellationNoticeDays) && p.inForce
 
 /-- The statutory minimums are consistent: the per-accident figure covers two
 persons at the per-person figure. -/
-theorem insurance_minimums_add_up : 2 * 50_000 = 100_000 := by decide
+theorem insurance_minimums_add_up : 2 * dollars 50_000 = dollars 100_000 := by decide
 
 /-! ## §§ 10-53 to 10-57, 10-62: equipment and warnings -/
 
@@ -418,7 +419,8 @@ def cityMayRepair (daysSinceNotice : Nat) (begun proceedingPromptly satisfactory
 /-- § 10-74(d): the escort officers' names are due "On the day following the
 moving of a house", or, if that day is "a Saturday, Sunday or holiday", "on the
 next regular business day". `business d` says whether day `d` is a business day;
-the search is bounded at two weeks. -/
+the search is bounded at two weeks. Unlike Common's `plusBusinessDays` it takes
+any business-day test on plain day numbers and stops after 14 days. -/
 def escortReportDue (moveDay : Nat) (business : Nat → Bool) : Nat :=
   let rec go (d fuel : Nat) : Nat :=
     match fuel with
@@ -426,7 +428,8 @@ def escortReportDue (moveDay : Nat) (business : Nat → Bool) : Nat :=
     | f + 1 => if business d then d else go (d + 1) f
   go (moveDay + 1) 14
 
-/-- Days numbered from a Monday (day 0): Saturday is 5, Sunday 6. -/
+/-- Days numbered from a Monday (day 0): Saturday is 5, Sunday 6. Not Common's
+`isBusinessDay`: Core's `Day` 0 is a Saturday, and this takes plain day numbers. -/
 def weekdayOnly (d : Nat) : Bool := d % 7 < 5
 
 /-- A Friday move: the names are due Monday. A Tuesday move: Wednesday. -/
@@ -440,15 +443,16 @@ def completionCertificate (complete inspected approved repaired : Bool) : Bool :
 /-! ## § 10-77: the penalty -/
 
 /-- § 10-77: "fined not less than $100.00 nor more than $500.00 and each day's
-violation shall constitute a separate offense". Dollars, for `days` days. -/
-def fineRange (days : Nat) : Nat × Nat := (100 * days, 500 * days)
+violation shall constitute a separate offense". Cents, for `days` days. -/
+def fineRange (days : Nat) : Cents × Cents := (perDay (dollars 100) days, perDay (dollars 500) days)
 
 /-- The § 10-77 ceiling equals the § 1-6(a) general ceiling, so § 1-6(b)'s
 culpable-mental-state rule (for fines "exceeding $500.00") does not reach it. -/
-theorem fine_within_general (d : Nat) : (fineRange d).2 = 500 * d ∧ ¬ (500 < 500) := by
-  simp [fineRange]
+theorem fine_within_general (d : Nat) :
+    (fineRange d).2 = generalMaxFine d ∧ knowledgeRequired (fineRange 1).2 false = false :=
+  ⟨rfl, rfl⟩
 
-example : fineRange 3 = (300, 1_500) := by decide
+example : fineRange 3 = (dollars 300, dollars 1_500) := by decide
 
 /-! ## Division 2: the mover's license -/
 

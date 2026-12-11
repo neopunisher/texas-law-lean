@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article XXI: exterior security cameras
@@ -26,7 +27,7 @@ cameras give "an overall view" (Bool inputs). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28SecurityCameras
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state cap the § 1-6 fine sits under. -/
 def cites : List (Code × String) := [(.LG, "54.001")]
@@ -72,6 +73,9 @@ def operationOk (alwaysOn : Bool) (hoursToProduce libraryDays : Nat) (signs : Bo
 
 /-- § 28-673: an offense under § 1-6 (fine up to $500). -/
 def offense (b : Business) (camerasOk operating : Bool) : Bool := covered b && !(camerasOk && operating)
+
+/-- § 28-673 states no fine of its own, so § 1-6(a)'s applies, each day a separate offense. -/
+def maxFineForDays (days : Nat) : Cents := generalMaxFine days
 
 def fullHd : Camera := ⟨1920, 1080, 30, true, true, true⟩
 

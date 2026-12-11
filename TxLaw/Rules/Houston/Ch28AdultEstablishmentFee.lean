@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article XI: the adult establishment fee
@@ -27,7 +28,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28AdultEstablishmentFee
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state fee whose record-keeping § 28-322(c) borrows. -/
 def cites : List (Code × String) := [(.BC, "102.052"), (.LG, "54.001")]
@@ -56,7 +57,7 @@ def isCustomer (staff repairOrDelivery : Bool) : Bool := !staff && !repairOrDeli
 /-- § 28-322(a): "$5.00 fee ... for each entry", with entries by one customer
 on one business day at one place counted as one. In cents. Entries are
 (customer, businessDay) pairs. -/
-def feeCents (entries : List (Nat × Nat)) : Nat := 500 * entries.eraseDups.length
+def feeCents (entries : List (Nat × Nat)) : Cents := dollars 5 * entries.eraseDups.length
 
 /-- § 28-322(e): an occasional host owes the fee only for the days it provides
 the entertainment. -/
@@ -73,39 +74,41 @@ def recordsKept (years : Nat) : Bool := 4 ≤ years
 
 /-- § 28-325(b): interest "at the rate of ten percent per annum", simple, on
 the principal, for `days` days (365 to the year). Cents, rounded down. -/
-def interestCents (principal days : Nat) : Nat := principal * days / 3650
+def interestCents (principal : Cents) (days : Nat) : Cents := principal * days / 3650
 
 /-- Penalty of 15 percent on the fee only. -/
-def penaltyOnFee (principal _days : Nat) : Nat := principal * 15 / 100
+def penaltyOnFee (principal : Cents) (_days : Nat) : Cents := principal * 15 / 100
 
 /-- Penalty of 15 percent on fee plus interest. -/
-def penaltyOnTotal (principal days : Nat) : Nat := (principal + interestCents principal days) * 15 / 100
+def penaltyOnTotal (principal : Cents) (days : Nat) : Cents := (principal + interestCents principal days) * 15 / 100
 
 /-- § 28-325(c): the misdemeanor, "not less than $100.00 nor more than
 $500.00", each day separate. -/
-def misdemeanorLo : Nat := 100
-def misdemeanorHi : Nat := 500
+def misdemeanorLo : Cents := dollars 100
+def misdemeanorHi : Cents := dollars 500
 
 /-! ## 4. Statements and proofs -/
 
 /-- $10,000 owed a year late: interest $1,000; penalty $1,500 or $1,650. -/
 theorem penalty_base_matters :
-    interestCents 1_000_000 365 = 100_000 ∧
-    penaltyOnFee 1_000_000 365 = 150_000 ∧ penaltyOnTotal 1_000_000 365 = 165_000 := by decide
+    interestCents (dollars 10_000) 365 = dollars 1_000 ∧
+    penaltyOnFee (dollars 10_000) 365 = dollars 1_500 ∧
+    penaltyOnTotal (dollars 10_000) 365 = dollars 1_650 := by decide
 
 /-- On time, the two readings agree. -/
-theorem readings_agree_on_day_zero (p : Nat) : penaltyOnFee p 0 = penaltyOnTotal p 0 := by
+theorem readings_agree_on_day_zero (p : Cents) : penaltyOnFee p 0 = penaltyOnTotal p 0 := by
   simp [penaltyOnFee, penaltyOnTotal, interestCents]
 
 /-- One customer entering three times in one business day (before and after
 midnight) owes $5; on two business days, $10. -/
 theorem one_fee_across_midnight :
-    feeCents [(1, 7), (1, 7), (1, 7)] = 500 ∧ feeCents [(1, 7), (1, 8)] = 1_000 := by decide
+    feeCents [(1, 7), (1, 7), (1, 7)] = dollars 5 ∧ feeCents [(1, 7), (1, 8)] = dollars 10 := by decide
 
 /-- A solo performance for one person is not an adult establishment. -/
 example : isAdultEstablishment 1 true true = false ∧ isAdultEstablishment 2 true true = true := by decide
 
 /-- The misdemeanor fine fits the $500 ordinary state cap. -/
-theorem misdemeanor_within_cap : misdemeanorHi ≤ 500 := by decide
+theorem misdemeanor_within_cap :
+    misdemeanorHi ≤ stateCap .ordinary ∧ withinStateCap .ordinary misdemeanorHi = true := by decide
 
 end TxLaw.Rules.Houston.Ch28AdultEstablishmentFee

@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 34: police and fire protection
@@ -100,7 +101,7 @@ reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch34PoliceFire
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Chapter 34 cites: the police reserve force (Local
 Government Code § 341.012), cooperation with immigration authorities
@@ -358,16 +359,16 @@ def holidayPayoutHours (accrued : Nat) (hiredAfterJuly2017 disabilityOrDeath : B
 
 /-- § 34-36(a)(4): insurance "not less than $300,000.00 for each occurrence of
 property damage and $1,000,000.00 for each person and $1,000,000.00 for each
-occurrence for bodily injury or death". Dollars. -/
+occurrence for bodily injury or death". Cents. -/
 structure Insurance where
-  propertyPerOccurrence : Nat
-  bodilyPerPerson : Nat
-  bodilyPerOccurrence : Nat
+  propertyPerOccurrence : Cents
+  bodilyPerPerson : Cents
+  bodilyPerOccurrence : Cents
   deriving DecidableEq, Repr
 
 def insuranceOk (i : Insurance) : Bool :=
-  decide (300_000 ≤ i.propertyPerOccurrence ∧ 1_000_000 ≤ i.bodilyPerPerson ∧
-    1_000_000 ≤ i.bodilyPerOccurrence)
+  decide (dollars 300_000 ≤ i.propertyPerOccurrence ∧ dollars 1_000_000 ≤ i.bodilyPerPerson ∧
+    dollars 1_000_000 ≤ i.bodilyPerOccurrence)
 
 /-- § 34-36(b): application "no earlier than 180 days and no later than 30 days
 prior to the date use ... is desired". -/
@@ -390,9 +391,9 @@ def trackPermitIssues (noInterference safetyRegs indemnity : Bool) (i : Insuranc
 
 /-- § 34-37(a): the city is liable for a lost loaned item only for gross negligence
 of its employees, and then for no more than the lesser of $5,000 and the lender's
-stated value. Dollars. -/
-def museumLiability (grossNegligence : Bool) (statedValue : Nat) : Nat :=
-  if grossNegligence then min 5_000 statedValue else 0
+stated value. Cents. -/
+def museumLiability (grossNegligence : Bool) (statedValue : Cents) : Cents :=
+  if grossNegligence then min (dollars 5_000) statedValue else 0
 
 /-- § 34-37(f): when the museum closes, the lender has 30 days from notice to take
 the item; then it is stored at the lender's risk; "after one year of storage"
@@ -467,13 +468,19 @@ def hazmatCharged (i : HazmatIncident) : Bool :=
 "immediately upon discovery". The (c) individual exemption does not lift the duty. -/
 def mustReport (i : HazmatIncident) : Bool := !i.governmental
 
-/-- § 34-61(e): "a fine of not less than $250.00 nor more than $2,000.00". Dollars. -/
-def hazmatFine : Nat × Nat := (250, 2_000)
+/-- § 34-61(e): "a fine of not less than $250.00 nor more than $2,000.00". Cents. -/
+def hazmatFine : Cents × Cents := (dollars 250, dollars 2_000)
 
 /-- Local Government Code § 54.001(b): a city's fine is capped at $2,000 for
 ordinances governing fire safety, zoning, or public health and sanitation (other
 than dumping of refuse, capped higher), and at $500 otherwise. -/
-def lgFineCap (fireSafetyOrHealth : Bool) : Nat := if fireSafetyOrHealth then 2_000 else 500
+-- Unlike Common.stateCap, two tiers only: `false` also covers dumping refuse, which § 54.001(b) caps at $4,000.
+def lgFineCap (fireSafetyOrHealth : Bool) : Cents :=
+  if fireSafetyOrHealth then dollars 2_000 else dollars 500
+
+/-- Where the categories coincide, `lgFineCap` gives Common's `stateCap`. -/
+example : lgFineCap true = stateCap .fireSafety ∧ lgFineCap true = stateCap .publicHealthSanitation ∧
+    lgFineCap false = stateCap .ordinary := by decide
 
 /-- § 34-62(c): a donation is accepted if on the master list or the chief agrees,
 new, and free of corporate logos. -/
@@ -523,7 +530,7 @@ def cardRevocable (resisted obstructed interferedFire endangered unqualified : B
 /-- § 34-134: crossing a line unauthorized, counterfeiting or using another's card,
 and failing to surrender a revoked card "within three days after notice" are each
 punished by "not less than $100.00 nor more than $500.00". -/
-def lineFine : Nat × Nat := (100, 500)
+def lineFine : Cents × Cents := (dollars 100, dollars 500)
 
 def surrenderLate (daysAfterNotice : Nat) (surrendered : Bool) : Bool :=
   !surrendered && 3 < daysAfterNotice
@@ -780,12 +787,13 @@ example : trackHoursCharged 91 = 2 ∧ trackHoursCharged 60 = 1 := by decide
 
 /-- The per-occurrence bodily injury limit equals the per-person limit, so a policy
 meeting the per-person minimum with an equal aggregate satisfies both. -/
-example : insuranceOk ⟨300_000, 1_000_000, 1_000_000⟩ = true ∧
-    insuranceOk ⟨300_000, 1_000_000, 999_999⟩ = false := by decide
+example : insuranceOk ⟨dollars 300_000, dollars 1_000_000, dollars 1_000_000⟩ = true ∧
+    insuranceOk ⟨dollars 300_000, dollars 1_000_000, dollars 999_999⟩ = false := by decide
 
 /-- A loaned item worth $8,000 lost by gross negligence: $5,000; by ordinary
 negligence: nothing. -/
-example : museumLiability true 8_000 = 5_000 ∧ museumLiability false 8_000 = 0 := by decide
+example : museumLiability true (dollars 8_000) = dollars 5_000 ∧
+    museumLiability false (dollars 8_000) = 0 := by decide
 
 /-- After the museum closes, the item becomes the museum's 395 days after notice. -/
 example : loanStatus 30 true = .lenderMayTake ∧ loanStatus 394 true = .storedAtLenderRisk ∧

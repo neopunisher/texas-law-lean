@@ -12,8 +12,8 @@ open PE.RepeatFelonyOffenders
 show): the same calendar day 400 years on, so differences between days are exact. -/
 def old (y m d : Nat) : Nat := (date (y + 400) m d).n
 
-#date "the offenses were committed (not in the opinion; cause numbers F10-, so by 2010)" (date 2010 1 1)
-
+def committed : Day := date 2010 1 1
+#date "the offenses were committed (not in the opinion; cause numbers F10-, so by 2010)" committed
 /-- 1992 Texas credit-card abuse: committed December 1991, convicted July 1992;
 then a third-degree felony, so `other`. The only prior the trial court found true. -/
 def creditCard : Prior :=
@@ -37,12 +37,17 @@ def asAlleged : Facts := { grade := .stateJail, priors := [mailFraud, creditCard
 #rules asAlleged
 
 #claim "CCA: with one prior found true, the punishment range is that of a state jail felony" :
-  punishment asFound = .forGrade .stateJail
+  punishmentOn committed asFound = some (.forGrade .stateJail)
 
 #rejected "Court of appeals (reversed): 10-year sentences, on an implied second finding (second-degree range)" :
-  punishment asFound = .forGrade .second
+  punishmentOn committed asFound = some (.forGrade .second)
 
 #claim "CCA: under Texas law the mail-fraud conviction was not final before the credit-card abuse, so no § 12.425(b) sequence" :
-  punishment asAlleged = .forGrade .stateJail
+  punishmentOn committed asAlleged = some (.forGrade .stateJail)
+
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by §§ 12.35, 12.42, 12.425 as in force from 1 September 2007 (version v2007)" :
+  PE.RepeatFelonyOffenders.versionOn committed = some .v2007
 
 end Cases.DonaldsonVState

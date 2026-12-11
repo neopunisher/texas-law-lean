@@ -1,4 +1,5 @@
 import TxLaw.Rules.Core
+import TxLaw.Rules.Houston.Common
 import TxLaw.Houston.Gen
 
 /-!
@@ -73,7 +74,7 @@ notice (§ 16-8(c)(2)–(3)) beyond its mailing list. A reading aid, not legal a
 
 namespace TxLaw.Rules.Houston.Ch16MunicipalCourts
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Chapter 16 rests on: the child safety fund (Local
 Government Code §§ 106.002, 106.003), the local consolidated fee and the funds
@@ -220,9 +221,9 @@ def secureAreaOffense (bypassed cityPeaceOfficer cityPassHolder : Bool) : Bool :
 
 /-- § 16-12(d): "a fine of not less than $100.00 nor more than $500.00 provided
 that any conduct that also constitutes a violation of state law shall be
-punishable as provided by state law". `none`: state law governs. Dollars. -/
-def secureAreaFine (alsoStateOffense : Bool) : Option (Nat × Nat) :=
-  if alsoStateOffense then none else some (100, 500)
+punishable as provided by state law". `none`: state law governs. -/
+def secureAreaFine (alsoStateOffense : Bool) : Option (Cents × Cents) :=
+  if alsoStateOffense then none else some (dollars 100, dollars 500)
 
 /-! ## 2. Articles II and III -/
 
@@ -262,16 +263,16 @@ inductive Service where
 
 /-- § 16-44(a)(1)–(3): "not less than $50.00 nor more than $100.00" for an
 appearance; $100 to $150 for a jury trial; $100 to $150 for an appeal to final
-conclusion. Dollars. -/
-def feeRange : Service → Nat × Nat
-  | .appearance => (50, 100)
-  | .juryTrial => (100, 150)
-  | .appeal => (100, 150)
+conclusion. -/
+def feeRange : Service → Cents × Cents
+  | .appearance => (dollars 50, dollars 100)
+  | .juryTrial => (dollars 100, dollars 150)
+  | .appeal => (dollars 100, dollars 150)
 
 /-- § 16-44(b): "The minimum fee will be automatically allowed unless the
 municipal judge ... orders a higher fee within five days of the attorney's
 appearance." `order`: the day after the appearance and the amount ordered. -/
-def feeAllowed (s : Service) (order : Option (Nat × Nat)) : Nat :=
+def feeAllowed (s : Service) (order : Option (Nat × Cents)) : Cents :=
   match order with
   | some (day, amt) =>
     if day ≤ 5 && (feeRange s).1 ≤ amt && amt ≤ (feeRange s).2 then amt else (feeRange s).1
@@ -292,7 +293,7 @@ def employeeDefenseOffense (cityPaid interestedInDefense onlyAsWitness : Bool) :
 def docketItems : Nat := 9
 
 /-- § 16-47: "unlawful for any person knowingly to fail to appear for the
-arraignment or trial". The general penalty, § 1-6: up to $500. -/
+arraignment or trial". The general penalty, § 1-6: up to $500 (`generalFineCap`). -/
 def failureToAppearOffense (knowing appeared : Bool) : Bool := knowing && !appeared
 
 /-- § 16-48(b): a guilty plea only before a judge; a not-guilty plea goes to trial
@@ -312,7 +313,8 @@ def afterPlea (p : Plea) (electsJury : Bool) : Next :=
 
 /-- § 16-49: "$6.00 per day or any portion of a day, regardless of whether the
 person is actually selected". Minutes of attendance, counted in started days. -/
-def juryPay (minutesAttended : Nat) : Nat := 6 * ((minutesAttended + 1439) / 1440)
+def juryPay (minutesAttended : Nat) : Cents :=
+  dollars 6 * ((minutesAttended + (minutesPerDay - 1)) / minutesPerDay)
 
 /-- § 16-51(c): "Only in the event that the defendant fails to pay the fine assessed
 or fails to pay an installment after having signed an installment agreement, may
@@ -452,7 +454,7 @@ example : secureAreaOffense true true false = false ∧ secureAreaOffense true f
   decide
 
 theorem secure_area_state_law_displaces :
-    secureAreaFine true = none ∧ secureAreaFine false = some (100, 500) := by decide
+    secureAreaFine true = none ∧ secureAreaFine false = some (dollars 100, dollars 500) := by decide
 
 /-- Every defendant who must have counsel appointed was owed the warning. -/
 theorem appointment_implies_warning (d : Defendant) (h : mustAppoint d = true) :
@@ -474,7 +476,8 @@ theorem jury_floor_is_appearance_ceiling :
     (feeRange .juryTrial).1 = (feeRange .appearance).2 := by decide
 
 /-- A higher fee ordered on day 6 is too late: the $50 minimum stands. -/
-example : feeAllowed .appearance (some (6, 100)) = 50 ∧ feeAllowed .appearance (some (5, 100)) = 100 := by
+example : feeAllowed .appearance (some (6, dollars 100)) = dollars 50 ∧
+    feeAllowed .appearance (some (5, dollars 100)) = dollars 100 := by
   decide
 
 /-- Three appearances in one day, two in the morning and one in the afternoon: two fees. -/
@@ -485,7 +488,7 @@ theorem at_most_two_fees (hs : List Bool) : feesPaidForDay hs ≤ 2 := by
   simp only [feesPaidForDay]; split <;> split <;> omega
 
 /-- A juror who attends 30 minutes is paid $6; a day and an hour, $12. -/
-example : juryPay 30 = 6 ∧ juryPay 1500 = 12 ∧ juryPay 0 = 0 := by decide
+example : juryPay 30 = dollars 6 ∧ juryPay 1500 = dollars 12 ∧ juryPay 0 = 0 := by decide
 
 /-- § 16-51(c): one who cannot pay in full but keeps every installment may not be
 jailed; one who misses an installment may. -/

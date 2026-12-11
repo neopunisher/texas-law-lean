@@ -10,6 +10,8 @@ For each TxLaw/Rules/<CODE>/<Id>.lean:
     `sorry` (a question only case law can settle; see TxLaw/Rules/Core.lean)
   - has a `cites` list, and every cited section is in the corpus
   - counts definitions, theorems and worked examples
+  - a Houston file (TxLaw/Rules/Houston/) declares no def, abbrev, inductive or structure
+    that TxLaw/Rules/Houston/Common.lean declares: it opens Common instead
 
 Writes  TxLaw/Rules.lean        imports every file that passes
         results/rules.csv       one row per file
@@ -49,7 +51,15 @@ def strip_comments(src):
     return re.sub(r"--[^\n]*", "", src)
 
 
-def check(root, path):
+DECL = re.compile(r"^\s*(?:private\s+|protected\s+|@\[[^\]]*\]\s*)*(?:def|abbrev|inductive|structure)\s+(?:_root_\.TxLaw\.Rules\.)?([^\s:({\[]+)", re.M)
+COMMON = pathlib.Path("TxLaw/Rules/Houston/Common.lean")
+
+
+def declared(src):
+    return set(DECL.findall(strip_comments(src))) - {"cites", "houstonCites"}
+
+
+def check(root, path, common_names=frozenset()):
     rel = path.relative_to(root)
     src = path.read_text()
     code_only = strip_comments(src)
@@ -69,6 +79,9 @@ def check(root, path):
     cites = PAIR.findall(m.group(1)) if m else []
     row["cites"] = " ".join(f"{c}:{l}" for c, l in cites)
     row["has_cites_guard"] = int("#guard citesExist cites" in code_only)
+    # a Houston rules file uses the shared module rather than restating it
+    own = declared(src) & common_names if rel.parent == COMMON.parent and rel != COMMON else set()
+    row["redefines_common"] = " ".join(sorted(own))
     p = subprocess.run(["lake", "env", "lean", str(rel)], cwd=root, capture_output=True, text=True, timeout=900)
     out = (p.stdout + p.stderr).strip()
     allowed = caselaw_lines(src)
@@ -82,15 +95,20 @@ def check(root, path):
     row["compile_ok"] = int(p.returncode == 0 and "error" not in out)
     row["clean"] = int(row["compile_ok"] and out == "")
     row["messages"] = out[:500].replace("\n", " | ")
-    row["passes"] = int(row["clean"] and not row["forbidden"] and bool(cites) and row["has_cites_guard"])
+    row["passes"] = int(row["clean"] and not row["forbidden"] and bool(cites) and row["has_cites_guard"]
+                        and not row["redefines_common"])
     return row, cites
 
 
 def main(root, jobs):
     files = sorted(p for p in (root / "TxLaw" / "Rules").rglob("*.lean") if p.name != "Core.lean")
+    # the shared modules must be built before files that import them can be compiled alone
+    shared = ["TxLaw.Rules.Core"] + (["TxLaw.Rules.Houston.Common"] if (root / COMMON).exists() else [])
+    subprocess.run(["lake", "build", *shared], cwd=root, capture_output=True, text=True, timeout=1800)
+    common_names = frozenset(declared((root / COMMON).read_text())) if (root / COMMON).exists() else frozenset()
     rows, cited = [], set()
     with concurrent.futures.ThreadPoolExecutor(jobs) as ex:
-        for row, cites in ex.map(lambda p: check(root, p), files):
+        for row, cites in ex.map(lambda p: check(root, p, common_names), files):
             rows.append(row)
             if row["passes"]:
                 cited.update(cites)
@@ -120,7 +138,7 @@ def main(root, jobs):
     for r in rows:
         if not r["passes"]:
             print("FAIL", r["file"], "forbidden=" + r["forbidden"], "cites=" + str(bool(r["cites"])),
-                  "guard=" + str(r["has_cites_guard"]), r["messages"][:300])
+                  "guard=" + str(r["has_cites_guard"]), "redefines=" + r["redefines_common"], r["messages"][:300])
 
 
 if __name__ == "__main__":

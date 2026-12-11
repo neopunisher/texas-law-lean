@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 8: automotive dealers and auto wreckers
@@ -95,7 +96,7 @@ Occupations Code § 2303.160 (§ 8-178). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch08AutoDealersWreckers
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Chapter 8 cites. -/
 def cites : List (Code × String) :=
@@ -122,24 +123,18 @@ def houstonCites : List String :=
 
 /-! ## 1. Penalties -/
 
-/-- A fine range in dollars. -/
-structure FineRange where
-  lo : Nat
-  hi : Nat
-  deriving DecidableEq, Repr
-
 /-- § 8-31: "a fine of not less than $200.00 nor more than $500.00", unless the
 offense is also a state penal offense; for an unlicensed used parts seller, a separate
 offense "for each sale". -/
-def articleIIFine : FineRange := ⟨200, 500⟩
+def articleIIFine : FineRange := ⟨dollars 200, dollars 500⟩
 
 /-- § 8-102: "not less than $200.00 nor more than $500.00 ... Each day that any
 violation continues shall constitute ... a separate offense." -/
-def articleIIIFine : FineRange := ⟨200, 500⟩
+def articleIIIFine : FineRange := ⟨dollars 200, dollars 500⟩
 
 /-- § 1-6(a), reached by § 8-94(c) for Division 4 of Article II and by § 8-188 for
 Division 3 of Article III: "a fine of not exceeding $500.00". -/
-def section1_6Fine : FineRange := ⟨0, 500⟩
+def section1_6Fine : FineRange := ⟨0, generalFineCap⟩
 
 /-- Where a provision sits. -/
 inductive Place where
@@ -156,16 +151,16 @@ def fineFor : Place → FineRange
 /-- Finding: the floor is $200 in Articles II and III, but none in their divisions that
 refer to § 1-6; the ceilings agree. -/
 theorem penalty_floors :
-    (fineFor .artII).lo = 200 ∧ (fineFor .artIIDiv4).lo = 0 ∧
-    (fineFor .artIII).lo = 200 ∧ (fineFor .artIIIDiv3).lo = 0 ∧
-    ∀ p, (fineFor p).hi = 500 := by
+    (fineFor .artII).lo = dollars 200 ∧ (fineFor .artIIDiv4).lo = 0 ∧
+    (fineFor .artIII).lo = dollars 200 ∧ (fineFor .artIIIDiv3).lo = 0 ∧
+    ∀ p, (fineFor p).hi = dollars 500 := by
   refine ⟨rfl, rfl, rfl, rfl, ?_⟩
   intro p; cases p <;> rfl
 
 /-- An unlicensed seller's five sales: five offenses, $1,000 to $2,500. -/
-def perTransaction (sales : Nat) : FineRange := ⟨200 * sales, 500 * sales⟩
+def perTransaction (sales : Nat) : FineRange := ⟨perDay (dollars 200) sales, perDay (dollars 500) sales⟩
 
-example : perTransaction 5 = ⟨1_000, 2_500⟩ := by decide
+example : perTransaction 5 = ⟨dollars 1_000, dollars 2_500⟩ := by decide
 
 /-! ## 2. Article II, Division 1: generally -/
 
@@ -194,7 +189,7 @@ diem". -/
 def boardVoting : Nat := 11 - 2
 def boardQuorum : Nat := 5
 def boardMeetingsOk (regular : Nat) : Bool := decide (1 ≤ regular) && decide (regular ≤ 3)
-def perDiem (meetings : Nat) : Nat := 25 * meetings
+def perDiem (meetings : Nat) : Cents := dollars 25 * meetings
 
 /-- Five is a bare majority of the nine voting members. -/
 theorem board_quorum_majority : boardQuorum = boardVoting / 2 + 1 := by decide
@@ -426,13 +421,13 @@ notice mailed "within five days". -/
 def bodyShopStoreOk (monthsExpired daysStored : Nat) (consent inEnclosure : Bool) : Bool :=
   consent && inEnclosure && decide (monthsExpired ≤ 2) && decide (daysStored ≤ 30)
 
-def bodyShopMaxFee (calendarDays : Nat) : Nat := 11 * calendarDays
+def bodyShopMaxFee (calendarDays : Nat) : Cents := perDay (dollars 11) calendarDays
 
 def bodyShopNoticeOnTime (days : Nat) (signedWorkOrder : Bool) : Bool :=
   decide (days ≤ 5) || signedWorkOrder
 
 /-- The most a body shop may charge for 30 days' storage: $330. -/
-example : bodyShopMaxFee 30 = 330 := by decide
+example : bodyShopMaxFee 30 = dollars 330 := by decide
 
 /-- § 8-94(a): records kept "for two years from the date of their creation"; (b) a fee may
 be charged only in full compliance. -/
@@ -447,6 +442,7 @@ def heavyDuty (chassisLb winchLb : Nat) : Bool := decide (10_000 ≤ chassisLb) 
 
 /-- § 8-101 "Nearest place of safety": from 10:00 p.m. to 6:00 a.m., a lighted lot manned
 around the clock with a telephone; otherwise any licensed lot or safe place. Hour of day. -/
+-- unlike Common.inWindow, the closing hour is excluded: 6:00 a.m. is not in the window
 def nightWindow (hour : Nat) : Bool := decide (22 ≤ hour) || decide (hour < 6)
 
 /-- Who may tow from a freeway, § 8-103(c). -/
@@ -515,7 +511,7 @@ def mayChargePoliceTow (slip : Bool) : Bool := slip
 /-- § 8-117(d)(3): for a police-authorized tow unloaded "more than twenty miles from the
 site", a mileage fee of "the number of miles in excess of twenty miles" times "not greater
 than two percent of the applicable service charge". Cents. -/
-def maxMileageFee (miles serviceChargeCents : Nat) : Nat := (miles - 20) * serviceChargeCents * 2 / 100
+def maxMileageFee (miles : Nat) (serviceCharge : Cents) : Cents := (miles - 20) * serviceCharge * 2 / 100
 
 /-- Thirty miles on a $200 tow: at most $40 more; twenty miles, nothing. -/
 example : maxMileageFee 30 20_000 = 4_000 ∧ maxMileageFee 20 20_000 = 0 := by decide
@@ -577,7 +573,7 @@ theorem return_not_billed (a b r r' : Nat) : heavyBilledQuarters a b r = heavyBi
 
 /-- § 8-123(f): an owner present before the vehicle is hooked up pays nothing; once
 "lawfully hooked up ... but not towed from the scene", one-half the fee. Cents. -/
-def dropFee (hookedUp towed : Bool) (fee : Nat) : Nat :=
+def dropFee (hookedUp towed : Bool) (fee : Cents) : Cents :=
   if !hookedUp then 0 else if !towed then fee / 2 else fee
 
 /-- § 8-123(g): a vehicle and its trailer "shall constitute two separate tows". -/
@@ -590,7 +586,7 @@ def weightsInSixths : List Nat := [3, 1, 1, 1]
 theorem weights_add_up : weightsInSixths.foldl (· + ·) 0 = 6 := by decide
 
 /-- § 8-123(d)(2): "rounded to the nearest increment of $0.50". Cents. -/
-def roundToHalfDollar (cents : Nat) : Nat := (cents + 25) / 50 * 50
+def roundToHalfDollar (amount : Cents) : Cents := (amount + 25) / 50 * 50
 
 example : roundToHalfDollar 27_224 = 27_200 ∧ roundToHalfDollar 27_225 = 27_250 := by decide
 
@@ -773,9 +769,9 @@ def convictionListed (yearsAgo : Nat) (classCTraffic : Bool) : Bool :=
   decide (yearsAgo < 5) && !classCTraffic
 
 /-- § 8-144(b): a new lot's bond is "$5,000 for the first year"; later, "the average of the
-previous 12 months of release fees". Dollars per month. -/
-def bondAmount (firstYear : Bool) (monthlyFees : List Nat) : Nat :=
-  if firstYear then 5_000 else monthlyFees.foldl (· + ·) 0 / 12
+previous 12 months of release fees". Release fees per month. -/
+def bondAmount (firstYear : Bool) (monthlyFees : List Cents) : Cents :=
+  if firstYear then dollars 5_000 else monthlyFees.foldl (· + ·) 0 / 12
 
 /-- § 8-144(c), § 8-183(e): the § 8-123(e) fees are remitted "not later than the 15th day of
 the month following the month the fees are collected"; (d) a surety gives "not less than
@@ -850,16 +846,16 @@ theorem other_hours_one_report (k h : Nat) (h1 : 168 * k + 8 < h) (h2 : h < 168 
 a day", $20 for a vehicle not longer than 25 feet and $35 if longer, a day running "at
 midnight" to "the next following midnight"; but "a daily storage fee may not be charged
 for more than one day if the vehicle remains at the facility for less than 12 hours".
-Minutes since a midnight; dollars. -/
+Minutes since a midnight. -/
 def daysCharged (inMin outMin : Nat) : Nat :=
-  if outMin - inMin < 720 then 1 else outMin / 1440 - inMin / 1440 + 1
-def maxStorageFee (lengthFt inMin outMin : Nat) : Nat :=
-  (if lengthFt ≤ 25 then 20 else 35) * daysCharged inMin outMin
+  if outMin - inMin < hm 12 0 then 1 else outMin / minutesPerDay - inMin / minutesPerDay + 1
+def maxStorageFee (lengthFt inMin outMin : Nat) : Cents :=
+  perDay (if lengthFt ≤ 25 then dollars 20 else dollars 35) (daysCharged inMin outMin)
 
 /-- A car stored from 11:50 p.m. to 12:10 a.m. crosses midnight but stays under 12 hours:
 one day, $20. From 11:50 p.m. to 1:00 p.m. the next day, two days, $40. -/
-example : maxStorageFee 15 (23 * 60 + 50) (24 * 60 + 10) = 20 ∧
-    maxStorageFee 15 (23 * 60 + 50) (24 * 60 + 13 * 60) = 40 := by decide
+example : maxStorageFee 15 (hm 23 50) (minutesPerDay + hm 0 10) = dollars 20 ∧
+    maxStorageFee 15 (hm 23 50) (minutesPerDay + hm 13 0) = dollars 40 := by decide
 
 /-- § 8-93(5) and § 8-183(b) compared: a body shop's $11 a day against the state's $20. -/
 example : bodyShopMaxFee 1 < maxStorageFee 15 0 1 := by decide

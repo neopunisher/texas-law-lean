@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 37: public utilities and cable television
@@ -70,7 +71,7 @@ by reference (§ 37-70); the PEG channel fee, left to the city fee schedule
 
 namespace TxLaw.Rules.Houston.Ch37Utilities
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state definitions § 37-1 adopts: "Electric utility" (Utilities Code
 § 31.002(6)), "Gas utility" (§ 101.003(7)), "Telecommunications utility"
@@ -106,8 +107,8 @@ municipally-owned public utility of the city." -/
 def chapterApplies (cityOwned : Bool) : Bool := !cityOwned
 
 /-- § 1-6(a): the fine for a violation of what § 37-3(a) makes "unlawful",
-lasting `days` days. -/
-def maxFineFor (days : Nat) : Nat := 500 * days
+lasting `days` days, is Common's `generalMaxFine days`. -/
+example : generalMaxFine 3 = dollars 1_500 := rfl
 
 /-- § 37-3(a): work in the streets or public property "without first notifying
 and receiving consent from the city" is unlawful. -/
@@ -192,8 +193,7 @@ Commission's final order "is not older than" the class limit. **A choice:**
 measured to the anniversary. -/
 def sicEligibleByAge (c : WClass) (ordinance order today : Day) : Bool :=
   let latest := if ordinance.n ≤ order.n then order else ordinance
-  let (y, m, d) := latest.ymd
-  decide (today.n ≤ (date (y + sicMaxAgeYears c) m d).n)
+  decide (today.n ≤ (anniversary latest (sicMaxAgeYears c)).n)
 
 /-- § 37-22(b)(3), (4): "not ... more than once each calendar year", and not
 "while it has a comprehensive rate proceeding pending". -/
@@ -209,17 +209,17 @@ def needsJustReasonableStatement (earnedBp authorizedBp : Nat) : Bool :=
 /-- The inputs to the § 37-22(d) formula, in cents a year and basis points. -/
 structure SicInputs where
   /-- original cost of eligible plant installed after the test year -/
-  originalCost : Nat
+  originalCost : Cents
   /-- accumulated depreciation on it -/
-  accumulatedDepreciation : Nat
+  accumulatedDepreciation : Cents
   /-- plant provided by customer agreements or contributions in aid of construction -/
-  contributed : Nat
+  contributed : Cents
   /-- (10) the after-tax overall rate of return, in basis points -/
   rorBp : Nat
-  federalIncomeTax : Nat
-  depreciation : Nat
-  adValorem : Nat
-  otherRevenueTaxes : Nat
+  federalIncomeTax : Cents
+  depreciation : Cents
+  adValorem : Cents
+  otherRevenueTaxes : Cents
   /-- (11) "the most recent month's total customer meter equivalents" -/
   monthlyMeterEquivalents : Nat
   deriving Repr
@@ -227,12 +227,12 @@ structure SicInputs where
 /-- § 37-22(d)(3): "Reconcilable Cost = the original costs of eligible plant ...
 less: a. Accumulated depreciation; and b. Any costs for plant provided by
 explicit customer agreements or funded by customer contributions". -/
-def SicInputs.reconcilableCost (s : SicInputs) : Nat :=
+def SicInputs.reconcilableCost (s : SicInputs) : Cents :=
   s.originalCost - s.accumulatedDepreciation - s.contributed
 
 /-- § 37-22(d): "SIC RR = (Reconcilable Cost * ROR) + Federal Income Taxes +
 Depreciation + ad valorem taxes + other revenue related taxes". -/
-def SicInputs.revenueRequirement (s : SicInputs) : Nat :=
+def SicInputs.revenueRequirement (s : SicInputs) : Cents :=
   s.reconcilableCost * s.rorBp / 10_000 + s.federalIncomeTax + s.depreciation + s.adValorem +
     s.otherRevenueTaxes
 
@@ -240,7 +240,7 @@ def SicInputs.revenueRequirement (s : SicInputs) : Nat :=
 month's total customer meter equivalents multiplied by 12. The base SIC must be
 calculated as the SIC RR divided by annual meter equivalents." Cents a year per
 meter equivalent. -/
-def SicInputs.baseSic (s : SicInputs) : Nat := s.revenueRequirement / (12 * s.monthlyMeterEquivalents)
+def SicInputs.baseSic (s : SicInputs) : Cents := s.revenueRequirement / (12 * s.monthlyMeterEquivalents)
 
 /-- Meter sizes, in the § 37-22(d)(11) table. -/
 inductive Meter where
@@ -255,7 +255,7 @@ def multiplier : Meter → Nat
   | .fiveEighths => 100 | .threeQuarters => 150 | .one => 250
   | .oneHalf => 500 | .two => 800 | .three => 1_500
 
-def SicInputs.sicFor (s : SicInputs) (m : Meter) : Nat := s.baseSic * multiplier m / 100
+def SicInputs.sicFor (s : SicInputs) (m : Meter) : Cents := s.baseSic * multiplier m / 100
 
 /-- § 37-22(e): notice "By the first business day after it files"; "The
 intervention deadline is 25 days from the date service of notice is complete." -/
@@ -287,7 +287,7 @@ def customerMinutes (o : Outage) : Nat := (o.map fun (m, c) => m * c).sum
 
 /-- § 37-41(2): a summary report is due "within five working days ... after the
 end of a significant interruption lasting more than 24 hours". -/
-def summaryRequired (durationMinutes : Nat) : Bool := 24 * 60 < durationMinutes
+def summaryRequired (durationMinutes : Nat) : Bool := minutesPerDay < durationMinutes
 
 def summaryTimely (workingDaysAfterEnd : Nat) : Bool := workingDaysAfterEnd ≤ 5
 

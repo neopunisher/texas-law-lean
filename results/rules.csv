@@ -1,284 +1,285 @@
-file,code,block,lines,theorems,examples,defs,forbidden,caselaw_stubs,cites,has_cites_guard,compile_ok,clean,messages,passes
-TxLaw/Rules/AG/AgCivilPenaltySplitTemplate.lean,AG,AgCivilPenaltySplitTemplate,386,17,5,16,,3,AG:71.059 AG:71.117 AG:74.008 GV:311.026,1,1,1,,1
-TxLaw/Rules/AG/AquacultureTheftGrading.lean,AG,AquacultureTheftGrading,326,16,6,16,,3,AG:134.022 AG:134.023 AG:134.020 AG:134.001 AG:134.005 PE:31.03 PE:31.01 PE:31.08 PE:1.03 PE:12.34 GV:311.026 GV:311.025 GV:311.002 AG:1.002,1,1,1,,1
-TxLaw/Rules/AG/InspectionFeeLatePenalties.lean,AG,InspectionFeeLatePenalties,544,24,9,33,,5,AG:63.072 AG:63.073 AG:141.072 AG:141.073 AG:63.071 AG:141.071 AG:63.001 AG:141.001 AG:63.033 AG:141.023 AG:63.035 AG:141.025 AG:63.074 AG:63.146 AG:141.145 AG:63.003 AG:141.003 GV:2001.003 GV:2001.054 ED:61.003 ED:88.001,1,1,1,,1
-TxLaw/Rules/AG/PesticidePenalties.lean,AG,PesticidePenalties,487,20,6,26,,1,AG:76.1555 AG:76.156 AG:76.202 AG:76.201 AG:12.020 AG:76.001 AG:76.004 GV:311.026,1,1,1,,1
-TxLaw/Rules/AL/AlcoholExciseTaxes.lean,AL,AlcoholExciseTaxes,584,25,6,37,,4,AL:201.03 AL:201.04 AL:201.06 AL:201.07 AL:203.01 AL:1.02 AL:1.04 AL:201.01 AL:201.011 AL:201.02 AL:201.17 AL:203.02 AL:203.03 AL:203.10 GV:311.026,1,1,1,,1
-TxLaw/Rules/AL/AlcoholHoursOfSale.lean,AL,AlcoholHoursOfSale,631,24,3,52,,9,AL:105.01 AL:105.02 AL:105.03 AL:105.04 AL:105.05 AL:105.051 AL:105.06 AL:105.07 AL:105.08 AL:105.081 AL:105.082 AL:105.09 AL:105.091 AL:1.04 AL:25.01 AL:26.01 AL:28.01 AL:29.01 AL:29.02 AL:69.01 AL:71.01 GV:662.003 GV:311.021 GV:311.026,1,1,1,,1
-TxLaw/Rules/AL/FurnishingAlcoholAndDramShop.lean,AL,FurnishingAlcoholAndDramShop,496,22,5,29,,4,AL:106.06 AL:106.16 AL:2.01 AL:2.02 AL:2.03 AL:106.01 AL:1.04 CP:129.001 PE:7.02,1,1,1,,1
-TxLaw/Rules/AL/MinorAlcoholOffenses.lean,AL,MinorAlcoholOffenses,616,24,5,46,,5,AL:106.01 AL:106.03 AL:106.04 AL:106.071 AL:106.02 AL:106.025 AL:106.05 AL:106.07 AL:106.115 AL:109.61 AL:1.02 FA:51.02 GV:311.014 PE:8.07 PE:12.21 PE:12.22 PE:12.23,1,1,1,,1
-TxLaw/Rules/BC/DtpaDamagesAndNotice.lean,BC,DtpaDamagesAndNotice,619,30,10,47,,10,BC:17.45 BC:17.50 BC:17.505 BC:17.506,1,1,1,,1
-TxLaw/Rules/BC/DtpaStateEnforcementPenalties.lean,BC,DtpaStateEnforcementPenalties,545,24,15,31,,5,BC:17.47 BC:17.45 BC:17.43 BC:17.44 BC:17.48 GV:311.002 GV:311.005 GV:311.014,1,1,1,,1
-TxLaw/Rules/BC/HomeSolicitationCancellation.lean,BC,HomeSolicitationCancellation,698,30,7,50,,4,BC:601.001 BC:601.002 BC:601.051 BC:601.052 BC:601.053 BC:601.101 BC:601.102 BC:601.103 BC:601.154 BC:601.201 BC:601.202 BC:1.205 BC:1.206 GV:311.002 GV:311.014,1,1,1,,1
-TxLaw/Rules/BC/PyramidPromotionalScheme.lean,BC,PyramidPromotionalScheme,535,23,5,36,,5,BC:17.461 GV:311.005 GV:311.014 PE:12.35 PE:2.03 PE:1.03,1,1,1,,1
-TxLaw/Rules/BC/SalesDepositAndLimitations.lean,BC,SalesDepositAndLimitations,598,25,11,33,,6,BC:2.718 BC:2.725 BC:2.706 BC:2.710 BC:2.106,1,1,1,,1
-TxLaw/Rules/BO/EntityFilingFees.lean,BO,EntityFilingFees,585,23,13,64,,6,BO:4.151 BO:4.152 BO:4.153 BO:4.154 BO:4.155 BO:4.158 BO:21.908,1,1,1,,1
-TxLaw/Rules/BO/ShareholderMeetingNotice.lean,BO,ShareholderMeetingNotice,507,18,9,30,,2,BO:21.351 BO:21.352 BO:21.353 BO:21.357 BO:6.101 BO:6.102 BO:6.051 BO:21.3531 BO:21.355 BO:21.456 BO:21.655 BO:3.005 BO:1.051 GV:311.014 GV:311.026,1,1,1,,1
-TxLaw/Rules/BO/ShareholderVoteThresholds.lean,BO,ShareholderVoteThresholds,681,23,10,34,,5,BO:21.358 BO:21.359 BO:21.364 BO:21.365 BO:21.363 BO:21.366 BO:21.155,1,1,1,,1
-TxLaw/Rules/BO/TerminatedEntityClaims.lean,BO,TerminatedEntityClaims,511,15,11,31,,5,BO:11.356 BO:11.358 BO:11.359 BO:11.001 BO:11.053 BO:1.051 GV:311.014 GV:311.016,1,1,1,,1
-TxLaw/Rules/CN/LegislativeVoteThresholds.lean,CN,LegislativeVoteThresholds,684,32,10,45,,10,CN:17.1 CN:4.14 CN:3.39 CN:3.10 CN:15.3 CN:3.5 CN:3.2,1,1,1,,1
-TxLaw/Rules/CN/OfficeQualifications.lean,CN,OfficeQualifications,593,22,6,46,,4,CN:3.6 CN:3.7 CN:4.4 CN:5.2 CN:5.7 CN:5.28 CN:6.1 CN:6.2 CN:3.19 CN:4.3 CN:16.2,1,1,1,,1
-TxLaw/Rules/CN/TaxSaleRedemption.lean,CN,TaxSaleRedemption,559,21,1,37,,3,CN:8.13 TX:34.21 TX:34.01 TX:34.05 TX:1.03 GV:311.002 GV:311.005 GV:311.014 GV:662.003,1,1,1,,1
-TxLaw/Rules/CP/AdversePossessionPeriods.lean,CP,AdversePossessionPeriods,517,24,10,30,,4,CP:16.021 CP:16.022 CP:16.023 CP:16.024 CP:16.025 CP:16.026 CP:16.0265 CP:16.030 CP:16.061 CP:1.002 GV:311.005 GV:311.014 GV:311.026,1,1,1,,1
-TxLaw/Rules/CP/CivilLimitations.lean,CP,CivilLimitations,621,24,9,31,,3,CP:1.002 CP:16.001 CP:16.002 CP:16.003 CP:16.0031 CP:16.004 CP:16.0045 CP:16.010 CP:16.022 CP:16.027 CP:16.028 CP:16.051 CP:16.062 CP:16.063 CP:16.072 GV:311.002 GV:311.005 GV:311.014 GV:311.021 GV:311.026 TX:33.54 TX:33.94 TX:33.95 PE:22.011,1,1,1,,1
-TxLaw/Rules/CP/ExemplaryDamagesCap.lean,CP,ExemplaryDamagesCap,550,25,10,31,,3,CP:41.008 CP:41.001 CP:41.002 CP:41.003 CP:41.004 CP:41.005 CP:41.006 CP:74.001 CP:99.001 CP:99.002 CP:99.006 PE:6.02 PE:6.03 PE:22.04 PE:31.03 PE:32.21 PE:32.43 PE:49.07 PE:49.08,1,1,1,,1
-TxLaw/Rules/CP/HealthCareLiabilityCaps.lean,CP,HealthCareLiabilityCaps,574,22,8,25,,1,CP:74.301 CP:74.303 CP:74.001 CP:74.002 CP:74.302 CP:41.001 CP:101.023 CP:102.003 CP:108.002,1,1,1,,1
-TxLaw/Rules/CP/ProportionateResponsibility.lean,CP,ProportionateResponsibility,526,19,4,28,,5,CP:33.001 CP:33.002 CP:33.003 CP:33.004 CP:33.011 CP:33.012 CP:33.013 CP:33.015 CP:33.016 CP:33.017 CP:74.001 CP:82.005 LA:401.011,1,1,1,,1
-TxLaw/Rules/CP/SupersedeasSecurityCap.lean,CP,SupersedeasSecurityCap,463,17,7,24,,2,CP:52.006 CP:52.001 CP:52.005 CP:52.007 CP:41.001,1,1,1,,1
-TxLaw/Rules/CP/TcpaMotionTimeline.lean,CP,TcpaMotionTimeline,644,18,4,41,,3,CP:27.003 CP:27.004 CP:27.005 CP:27.006 CP:27.008 CP:27.009 CP:27.010,1,1,1,,1
-TxLaw/Rules/CP/TheftLiabilityAct.lean,CP,TheftLiabilityAct,471,18,6,22,,3,CP:134.001 CP:134.002 CP:134.003 CP:134.004 CP:134.005 PE:31.03 PE:31.04 PE:31.06 PE:31.07 PE:31.11 PE:31.12 PE:31.13 PE:31.14 PE:31.05 PE:31.20,1,1,1,,1
-TxLaw/Rules/CR/CommunitySupervisionPeriods.lean,CR,CommunitySupervisionPeriods,521,23,13,32,,5,CR:42A.053 CR:42A.103 CR:42A.753 CR:42A.001 CR:42A.054 CR:42A.055 CR:42A.056 CR:42A.057 CR:42A.102 CR:42A.453 CR:42A.551 CR:42A.553 CR:42A.752 CR:42A.757 PE:12.32 PE:12.33 PE:12.34 PE:12.35 PE:25.02 PE:30.02,1,1,1,,1
-TxLaw/Rules/CR/CrimeVictimCompensationLimits.lean,CR,CrimeVictimCompensationLimits,491,16,10,22,,3,CR:56B.106 CR:56B.003 CR:56B.154 CR:56B.263 CR:56B.109,1,1,1,,1
-TxLaw/Rules/CR/CriminalLimitations.lean,CR,CriminalLimitations,752,22,5,89,,8,CR:12.01 CR:12.015 CR:12.02 CR:12.03 CR:12.04 CR:12.05 PE:15.01 PE:15.02 PE:15.03 PE:19.01 PE:19.02 PE:19.03 PE:19.04 PE:19.05 PE:20.03 PE:20.04 PE:20A.01 PE:20A.02 PE:20A.03 PE:21.02 PE:21.11 PE:22.01 PE:22.011 PE:22.02 PE:22.021 PE:22.04 PE:22.041 PE:25.01 PE:25.03 PE:25.11 PE:28.02 PE:29.02 PE:29.03 PE:30.02 PE:31.23 PE:32.21 PE:32.60 PE:34.02 PE:35.02 PE:35A.02 PE:37.02 PE:37.03 PE:37.09 PE:38.17 PE:42.08 PE:43.032 PE:43.05 PE:43.25 PE:43.26 PE:71.02 TN:550.021 FA:71.0021 FA:71.003 FA:71.005 FA:261.109 TX:162.405,1,1,1,,1
-TxLaw/Rules/CR/ExpunctionWaitingPeriods.lean,CR,ExpunctionWaitingPeriods,506,19,11,31,,3,CR:55A.001 CR:55A.002 CR:55A.051 CR:55A.052 CR:55A.053 CR:55A.054 CR:55A.151 CR:55A.152 CR:55A.153 CR:55A.154 CR:55A.203 CR:55A.253 CR:55A.254,1,1,1,,1
-TxLaw/Rules/CR/FineDischargeCredits.lean,CR,FineDischargeCredits,546,31,11,32,,6,CR:43.09 CR:43.10 CR:45A.002 CR:45A.003 GV:311.002 GV:311.021,1,1,1,,1
-TxLaw/Rules/CR/JurySizeAndPeremptoryChallenges.lean,CR,JurySizeAndPeremptoryChallenges,465,20,11,21,,2,CR:33.01 CR:33.011 CR:35.15 CR:35.26 CR:36.29 CR:45A.159 GV:25.0007 GV:311.002 GV:311.012 GV:311.025 GV:311.026 PE:12.03 PE:12.04,1,1,1,,1
-TxLaw/Rules/CR/ReleaseBecauseOfDelay.lean,CR,ReleaseBecauseOfDelay,525,19,15,32,,6,CR:17.151 CR:17.03 CR:17.09 CR:2A.151 PE:1.07 PE:12.02 PE:12.03 PE:12.04 PE:12.21 PE:12.22 PE:12.23 GV:311.002 GV:311.014 HS:841.081 CN:1.11d,1,1,1,,1
-TxLaw/Rules/CV/ExcursionTrainLiability.lean,CV,ExcursionTrainLiability,447,18,7,35,,5,CV:9030,1,1,1,,1
-TxLaw/Rules/ED/ClassSizeAndOperatingMinutes.lean,ED,ClassSizeAndOperatingMinutes,604,28,9,41,,8,ED:25.081 ED:25.112 ED:25.0815 ED:25.084 ED:29.0821 ED:48.005 ED:25.0811 ED:25.0812 ED:25.113,1,1,1,,1
-TxLaw/Rules/ED/PrekindergartenEligibility.lean,ED,PrekindergartenEligibility,546,23,6,42,,5,ED:29.153 ED:29.1531 ED:29.1532 ED:7.056 ED:25.001 FA:262.201 GV:3106.002 GV:3106.003 GV:3106.004,1,1,1,,1
-TxLaw/Rules/ED/SchoolAttendance.lean,ED,SchoolAttendance,705,28,15,42,,6,ED:25.085 ED:25.086 ED:25.092 ED:18.001 ED:18.002 ED:79.01 ED:79.10 ED:87.505 ED:96.707 ED:105.301,1,1,1,,1
-TxLaw/Rules/ED/TeacherContractDeadlines.lean,ED,TeacherContractDeadlines,556,22,3,38,,4,ED:21.105 ED:21.206 ED:21.210 ED:21.401 ED:21.002 ED:21.101 ED:21.102 ED:21.201 ED:25.081 GV:311.014 GV:311.016,1,1,1,,1
-TxLaw/Rules/EL/CampaignReportSchedule.lean,EL,CampaignReportSchedule,571,28,3,21,,5,EL:254.063 EL:254.064 EL:254.037 EL:254.038 EL:254.065 EL:254.066 EL:254.093 EL:254.096 EL:1.006,1,1,1,,1
-TxLaw/Rules/EL/EarlyVotingPeriod.lean,EL,EarlyVotingPeriod,461,17,7,24,,6,EL:85.001 EL:1.006 EL:2.025 EL:41.001 EL:41.007 EL:85.005 EL:85.006 EL:203.004 EL:203.013 GV:662.003,1,1,1,,1
-TxLaw/Rules/EL/JudicialContributionLimits.lean,EL,JudicialContributionLimits,707,30,13,43,,5,EL:253.153 EL:253.155 EL:253.157 EL:253.151 EL:253.152 EL:253.1541 EL:253.158 EL:253.159 EL:253.1601 EL:253.162 EL:253.1621 EL:253.167 EL:253.176 EL:251.001 EL:1.003 GV:311.005 GV:311.021 GV:311.025 GV:311.026,1,1,1,,1
-TxLaw/Rules/EL/MailBallotEligibility.lean,EL,MailBallotEligibility,665,25,11,34,,3,EL:82.001 EL:82.002 EL:82.003 EL:82.004 EL:84.007 EL:84.002 EL:84.008 EL:84.009 EL:86.0015 EL:85.001 EL:1.006 EL:11.002 EL:82.005 EL:82.007 EL:82.008 EL:1.003 EL:31.122 GV:311.005 GV:311.014,1,1,1,,1
-TxLaw/Rules/EL/PrimaryFilingFeeAndPetition.lean,EL,PrimaryFilingFeeAndPetition,580,25,5,47,,3,EL:172.024 EL:172.025 EL:172.021 EL:141.062 EL:52.092 EL:1.005,1,1,1,,1
-TxLaw/Rules/EL/VoterEligibility.lean,EL,VoterEligibility,604,24,6,38,,7,EL:11.002 EL:13.001 EL:13.143 EL:1.005 EL:1.006 EL:1.007 EL:1.015 EL:1.020 EL:11.001 EL:11.003 EL:11.004 EL:13.002 EL:13.042 EL:13.072 EL:13.073 EL:13.144 EL:15.025 EL:16.002 EL:16.003 EL:16.031 EL:82.005 GV:311.005 GV:311.014 GV:662.003 CN:6.1 CN:6.2,1,1,1,,1
-TxLaw/Rules/ES/EstateClaimsPriority.lean,ES,EstateClaimsPriority,452,19,2,27,,3,ES:355.102 ES:355.103 ES:355.104 ES:355.108 ES:355.151 ES:355.153 ES:353.053 ES:353.054 ES:353.101 ES:353.102 ES:353.103 ES:353.104 ES:353.105 ES:352.052 ES:355.051,1,1,1,,1
-TxLaw/Rules/ES/FiduciaryCompensation.lean,ES,FiduciaryCompensation,593,21,5,34,,4,ES:352.001 ES:352.002 ES:352.003 ES:352.004 ES:1155.001 ES:1155.002 ES:1155.003 ES:1155.004 ES:1155.005 ES:1155.006 ES:1155.007 ES:1155.008 ES:1155.202,1,1,1,,1
-TxLaw/Rules/ES/IntestateShares.lean,ES,IntestateShares,770,28,4,75,,9,ES:201.001 ES:201.002 ES:201.003 ES:201.101 ES:201.051 ES:201.052 ES:201.056 ES:201.057 ES:201.102 ES:201.103 PR:71.001 PR:71.002,1,1,1,,1
-TxLaw/Rules/ES/SmallEstateAffidavit.lean,ES,SmallEstateAffidavit,621,22,8,41,,8,ES:205.001 ES:205.002 ES:205.003 ES:205.004 ES:205.005 ES:205.006 ES:205.007 ES:205.008 ES:205.009 ES:353.051 ES:353.052 ES:101.001 ES:255.152 ES:202.002 ES:22.010 ES:22.012 ES:22.013 ES:22.015 ES:22.018 ES:22.031 ES:22.034,1,1,1,,1
-TxLaw/Rules/ES/WillFormalitiesAndProbateDeadline.lean,ES,WillFormalitiesAndProbateDeadline,661,24,7,45,,6,ES:251.001 ES:251.051 ES:251.052 ES:251.053 ES:256.003 ES:256.053 ES:256.054 ES:301.002 ES:501.001 ES:501.006 ES:251.104 ES:251.107 ES:22.034 ES:21.002 GV:311.005 GV:311.014,1,1,1,,1
-TxLaw/Rules/FA/ChildSupportGuidelines.lean,FA,ChildSupportGuidelines,545,35,6,25,,7,FA:154.125 FA:154.126 FA:154.061 FA:154.062 FA:154.121 FA:154.122 FA:154.123 FA:154.124 FA:154.127 FA:154.128 FA:154.129 FA:154.130 FA:101.033 FA:101.034 FI:341.201 GV:311.002 GV:311.012 GV:311.026,1,1,1,,1
-TxLaw/Rules/FA/MarriageAndDivorceWaitingPeriods.lean,FA,MarriageAndDivorceWaitingPeriods,670,21,10,46,,5,FA:2.003 FA:2.101 FA:2.201 FA:2.204 FA:6.702 FA:2.013 FA:2.009 FA:2.203 FA:6.110 FA:31.007 FA:71.004 FA:1.001 FA:1.003 FA:101.001 FA:101.030 GV:311.002 GV:311.005 GV:311.014,1,1,1,,1
-TxLaw/Rules/FA/ParentagePresumptionAndLimits.lean,FA,ParentagePresumptionAndLimits,628,21,4,35,,4,FA:160.204 FA:160.606 FA:160.607 FA:160.609 FA:160.102 FA:160.201 FA:160.302 FA:160.305 FA:160.307 FA:160.308 FA:160.602 FA:160.608 GV:311.014,1,1,1,,1
-TxLaw/Rules/FA/ProtectiveOrderDuration.lean,FA,ProtectiveOrderDuration,583,27,7,37,,6,FA:85.025 FA:85.001 FA:87.002 CR:7B.007 CR:7B.008 PE:25.11 GV:311.002 GV:311.005,1,1,1,,1
-TxLaw/Rules/FA/SpousalMaintenance.lean,FA,SpousalMaintenance,581,18,14,39,,6,FA:8.051 FA:8.054 FA:8.055 FA:8.001 FA:8.052 FA:8.053 FA:8.056 FA:8.057 FA:8.060 FA:8.061 FA:1.003 FA:71.004 FA:71.0021 FA:261.001,1,1,1,,1
-TxLaw/Rules/FA/StandardPossessionSchedule.lean,FA,StandardPossessionSchedule,660,24,14,53,,8,FA:153.312 FA:153.313 FA:153.3101 FA:153.314 FA:153.316 FA:153.317 GV:311.026,1,1,1,,1
-TxLaw/Rules/FI/ConsumerLoanRateBrackets.lean,FI,ConsumerLoanRateBrackets,564,33,6,30,,8,FI:342.201 FI:341.202 FI:341.203 FI:341.201 FI:341.204 FI:341.001 FI:342.001 FI:342.002 FI:342.005 FI:342.251 FI:342.252 FI:342.259,1,1,1,,1
-TxLaw/Rules/FI/JudgmentInterest.lean,FI,JudgmentInterest,561,31,8,27,,4,FI:304.002 FI:304.003 FI:304.005 FI:304.001 FI:304.004 FI:304.006 FI:304.007 FI:304.301 FI:304.302 FI:301.002 FI:302.002 FA:157.265 FI:1.002 GV:311.002 GV:311.003 GV:311.005 GV:311.014,1,1,1,,1
-TxLaw/Rules/FI/LicenseFeeLapseTemplate.lean,FI,LicenseFeeLapseTemplate,493,23,6,26,,4,FI:342.154 FI:342.155 FI:348.506 FI:348.507 FI:14.107 FI:14.112 FI:342.106 FI:348.5055 FI:342.1555 FI:348.5065 FI:1.002 GV:311.014 GV:311.002 FI:351.154 FI:351.155 FI:353.506 FI:353.507 FI:393.612 FI:393.613,1,1,1,,1
-TxLaw/Rules/FI/PawnServiceCharges.lean,FI,PawnServiceCharges,572,26,9,37,,4,FI:371.157 FI:371.158 FI:371.159 FI:371.160 FI:371.161 FI:371.169 FI:371.004 FI:371.156 FI:371.003 FI:341.203 FI:1.002 GV:311.014 GV:311.021 GV:311.026,1,1,1,,1
-TxLaw/Rules/FI/UsuryCeilings.lean,FI,UsuryCeilings,681,34,7,40,,7,FI:302.001 FI:302.002 FI:303.002 FI:303.003 FI:303.009 FI:301.002 FI:303.001 FI:303.004 FI:303.005 FI:303.006 FI:303.007 FI:303.008 FI:303.010 FI:303.011 FI:303.013 FI:303.014 FI:303.015 FI:303.101 FI:303.106 FI:303.301 FI:305.001 FI:305.002 FI:305.003 FI:305.004 FI:342.004 FI:342.455 FI:345.001 FI:345.002 FI:346.003 GV:311.026,1,1,1,,1
-TxLaw/Rules/GV/ComputationOfTime.lean,GV,ComputationOfTime,591,24,8,28,,1,GV:311.014 GV:311.005 GV:311.002 GV:311.003 GV:311.011 GV:311.016 GV:311.026 GV:312.001 GV:312.011 GV:662.001 GV:662.003 GV:662.004 GV:662.005 GV:662.021 GV:662.022,1,1,1,,1
-TxLaw/Rules/GV/FortyYearMaturityTemplate.lean,GV,FortyYearMaturityTemplate,390,19,6,22,,3,GV:1473.006 GV:1473.001 GV:1473.004 GV:1473.008 GV:1432.008 GV:1432.001 GV:1432.002 GV:1432.004 GV:1432.013 GV:1432.015 GV:1.002 GV:311.002 GV:311.003 GV:311.005 GV:311.011 GV:311.014 GV:311.021 GV:311.026 SD:3851.155 SD:3851.154 SD:6915.105 SD:6915.101 SD:6915.151 SD:1.001 SD:1.002,1,1,1,,1
-TxLaw/Rules/GV/HandgunLicenseEligibility.lean,GV,HandgunLicenseEligibility,715,31,11,52,,4,GV:411.172 GV:411.171 GV:411.1711 GV:411.173 GV:311.014 PE:42.01 PE:46.06,1,1,1,,1
-TxLaw/Rules/GV/JuryServiceQualificationsAndPay.lean,GV,JuryServiceQualificationsAndPay,636,23,8,47,,3,GV:62.102 GV:62.103 GV:62.1031 GV:62.101 GV:62.106 GV:62.011 GV:62.001 GV:62.107 GV:62.108 GV:62.104 GV:62.105 GV:62.109 GV:61.001 GV:61.0011 GV:61.0015,1,1,1,,1
-TxLaw/Rules/GV/OpenMeetingsNotice.lean,GV,OpenMeetingsNotice,611,20,9,33,,7,GV:551.041 GV:551.043 GV:551.045 GV:551.001 GV:551.0411 GV:551.042 GV:551.044 GV:551.046 GV:551.047 GV:551.048 GV:551.049 GV:551.050 GV:551.051 GV:551.053 GV:551.054 GV:551.055 GV:551.056 GV:551.1281 GV:551.1283 GV:551.141 GV:551.142 GV:552.0031 GV:311.002 GV:311.005 GV:311.011 GV:311.014 GV:662.003 GV:662.021 TX:1.04 TX:26.04,1,1,1,,1
-TxLaw/Rules/GV/PromptPaymentAct.lean,GV,PromptPaymentAct,719,29,4,48,,7,GV:2251.001 GV:2251.002 GV:2251.003 GV:2251.004 GV:2251.021 GV:2251.022 GV:2251.023 GV:2251.024 GV:2251.025 GV:2251.026 GV:2251.027 GV:2251.028 GV:2251.029 GV:2251.030 GV:2251.042 GV:2251.043 GV:2251.051 GV:2251.052 GV:2251.053 GV:2251.054 GV:311.001 GV:311.002 GV:311.003 GV:311.005 GV:311.014 GV:311.025 GV:311.026 GV:311.031 GV:402.0212,1,1,1,,1
-TxLaw/Rules/GV/PublicInformationDeadlines.lean,GV,PublicInformationDeadlines,699,24,8,46,,5,GV:552.221 GV:552.301 GV:552.308 GV:552.0031 GV:552.3031 GV:552.309 GV:552.302 GV:552.303 GV:552.225 GV:552.222 GV:552.2211 GV:552.2325 GV:552.234 GV:552.2615 GV:552.263 GV:552.306 GV:552.324 GV:552.328 GV:552.371 GV:311.002 GV:311.014 GV:311.026 GV:662.003 GV:662.011 GV:662.021 CR:2B.0113 CR:2B.0114,1,1,1,,1
-TxLaw/Rules/GV/StateLongevityPay.lean,GV,StateLongevityPay,636,27,13,40,,8,GV:659.041 GV:659.042 GV:659.043 GV:659.044 GV:659.0445 GV:659.045 GV:659.046 GV:659.047 GV:659.302 GV:659.303,1,1,1,,1
-TxLaw/Rules/HR/MedicaidFraudCivilRemedies.lean,HR,MedicaidFraudCivilRemedies,488,20,7,31,,3,HR:36.052 HR:36.006 HR:36.001 HR:36.0011 HR:36.007 HR:36.051 HR:48.002 HR:1.002 GV:311.002 GV:311.014 GV:311.016 GV:311.026 FI:304.003 FI:304.101 FI:304.102 FI:304.103 FI:304.104,1,1,1,,1
-TxLaw/Rules/HR/SnapBenefitFraud.lean,HR,SnapBenefitFraud,424,23,4,22,,3,HR:33.011 PE:12.21 PE:12.34,1,1,1,,1
-TxLaw/Rules/HR/TanfTimeLimits.lean,HR,TanfTimeLimits,591,26,9,43,,5,HR:31.0065 HR:31.0041 HR:31.002 HR:31.003 HR:31.012,1,1,1,,1
-TxLaw/Rules/HS/AdministrativePenaltyAmountTemplate.lean,HS,AdministrativePenaltyAmountTemplate,480,26,8,27,,3,HS:248.102 HS:481.302 HS:485.102 HS:486.022 HS:501.102 HS:141.019 HS:141.016 HS:141.017 HS:141.018 HS:141.020 HS:248.101 HS:248.108 HS:248.111 HS:481.301 HS:481.311 HS:485.101 HS:485.111 HS:486.021 HS:486.031 HS:501.101 HS:501.111 GV:311.002 GV:311.014,1,1,1,,1
-TxLaw/Rules/HS/AdministrativePenaltyResponseTemplate.lean,HS,AdministrativePenaltyResponseTemplate,646,22,3,40,,7,HS:248.103 HS:248.104 HS:248.105 HS:485.103 HS:485.104 HS:485.105 HS:501.103 HS:501.104 HS:501.105 HS:243.015 HS:243.016 HS:244.015 HS:244.016 HS:254.205 HS:254.206 HS:248.106 HS:248.107 HS:248.108 HS:248.109 GV:311.002 GV:311.014,1,1,1,,1
-TxLaw/Rules/HS/ControlledSubstanceDelivery.lean,HS,ControlledSubstanceDelivery,773,26,8,62,,3,HS:481.112 HS:481.113 HS:481.114 HS:481.1122 HS:481.115 HS:481.116 HS:481.1161 HS:481.117 HS:481.118 HS:481.1121 HS:481.1123 HS:481.002 HS:481.101 HS:481.108 HS:481.134 HS:481.140 HS:481.141 PE:12.04 PE:12.21 PE:12.22 PE:12.32 PE:12.33 PE:12.34 PE:12.35,1,1,1,,1
-TxLaw/Rules/HS/ControlledSubstancePossession.lean,HS,ControlledSubstancePossession,695,23,7,68,,4,HS:481.115 HS:481.116 HS:481.117 HS:481.002 HS:481.101 HS:481.134 HS:1.002 GV:311.014 PE:12.21 PE:12.32 PE:12.33 PE:12.34 PE:12.35,1,1,1,,1
-TxLaw/Rules/HS/LocalProviderParticipationTemplate.lean,HS,LocalProviderParticipationTemplate,517,27,8,23,,3,HS:291.001 HS:291.002 HS:291.003 HS:291.051 HS:291.052 HS:291.101 HS:291.103 HS:291.151 HS:291.152 HS:291.153 HS:291.154 HS:311.032 HS:311.033 CN:5.18,1,1,1,,1
-TxLaw/Rules/HS/MarihuanaGrading.lean,HS,MarihuanaGrading,519,20,7,40,,1,HS:481.120 HS:481.121 HS:481.002 HS:481.122 HS:481.134 PE:12.21 PE:12.22 PE:12.32 PE:12.33 PE:12.34 PE:12.35,1,1,1,,1
-TxLaw/Rules/HS/TobaccoAge21.lean,HS,TobaccoAge21,500,17,8,31,,2,HS:161.081 HS:161.0815 HS:161.082 HS:161.0825 HS:161.083 HS:161.088 HS:161.251 HS:161.252 HS:161.253 HS:161.255 HS:161.257 PE:12.23,1,1,1,,1
-TxLaw/Rules/Houston/Ch01GeneralProvisions.lean,Houston,Ch01GeneralProvisions,612,34,10,48,,4,OC:53.021 CP:132.001 GV:411.122 GV:411.087 LG:54.001 GV:406.101,1,1,1,,1
-TxLaw/Rules/Houston/Ch02Administration.lean,Houston,Ch02Administration,1252,33,20,115,,2,CP:101.023 CP:101.101 BC:3.506 LG:203.044 LG:203.025 LG:202.001 LG:252.021 LG:54.001 PE:30.05 PE:46.03 GV:618.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch02CouncilRules.lean,Houston,Ch02CouncilRules,721,21,14,62,,3,PE:42.01 PE:42.05,1,1,1,,1
-TxLaw/Rules/Houston/Ch03AlcoholicBeverages.lean,Houston,Ch03AlcoholicBeverages,609,14,22,42,,4,AL:109.33 AL:109.59 AL:11.38 AL:61.36 ED:38.007 HR:42.002,1,1,1,,1
-TxLaw/Rules/Houston/Ch04Ambulances.lean,Houston,Ch04Ambulances,487,15,14,35,,2,HS:773.003 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch05Amusements.lean,Houston,Ch05Amusements,1095,37,27,98,,3,OC:1702.002 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch06Animals.lean,Houston,Ch06Animals,1481,35,26,171,,6,HS:826.021 HS:822.001 HS:822.003 HS:822.041 HS:822.042 HS:822.0421 HS:822.0424 HS:822.045 HS:823.001 HS:823.005 HS:829.001 AG:142.001 BC:71.002 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch07SecondhandDealers.lean,Houston,Ch07SecondhandDealers,1072,35,18,113,,6,OC:1956.001 OC:1956.037 OC:1956.038 OC:1956.051 OC:1956.063 OC:1956.123 CP:132.001 PE:37.09 PE:37.10 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch08AutoDealersWreckers.lean,Houston,Ch08AutoDealersWreckers,912,25,13,128,,4,OC:2303.155 OC:2303.160 OC:2302.251 OC:2308.001 OC:2308.451 OC:53.021 OC:2301.002 TN:501.091 TN:547.001 TN:683.001 CP:132.001 FI:371.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch09AirportOperations.lean,Houston,Ch09AirportOperations,606,10,19,56,,2,PE:49.01 PE:30.05 PE:2.03 TN:521.001 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch09GroundTransportation.lean,Houston,Ch09GroundTransportation,547,12,18,45,,2,TN:451.001 OC:2402.001 IN:1954.001 TN:643.102,1,1,1,,1
-TxLaw/Rules/Houston/Ch09HazardAreas.lean,Houston,Ch09HazardAreas,331,11,7,31,,2,LG:241.001 LG:241.011 LG:241.032 GV:791.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch09Heliports.lean,Houston,Ch09Heliports,420,8,13,44,,2,HS:241.003,1,1,1,,1
-TxLaw/Rules/Houston/Ch09LandUse.lean,Houston,Ch09LandUse,484,14,9,37,,3,LG:241.001 LG:241.003 GV:791.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch09Petroleum.lean,Houston,Ch09Petroleum,183,5,5,13,,1,LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch10BuildingStandards.lean,Houston,Ch10BuildingStandards,590,14,7,66,,2,LG:214.001 LG:214.0011 LG:214.002 LG:214.0015 LG:54.033 LG:54.034 LG:54.035 PR:92.331,1,1,1,,1
-TxLaw/Rules/Houston/Ch10DeedAdjudication.lean,Houston,Ch10DeedAdjudication,505,14,9,55,,2,LG:54.001 LG:54.017 LG:54.032 LG:214.001 LG:212.152 LG:212.153 LG:212.155,1,1,1,,1
-TxLaw/Rules/Houston/Ch10FireHazards.lean,Houston,Ch10FireHazards,332,9,2,25,,1,LG:54.001 LG:214.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch10General.lean,Houston,Ch10General,384,14,6,26,,2,LG:54.001 LG:51.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch10Habitability.lean,Houston,Ch10Habitability,472,16,11,47,,2,LG:214.219 LG:250.003 LG:250.004 PR:92.153 PR:92.162 ED:61.003,1,1,1,,1
-TxLaw/Rules/Houston/Ch10HouseMoving.lean,Houston,Ch10HouseMoving,575,17,11,64,,2,LG:54.001 TN:621.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch10Nuisances.lean,Houston,Ch10Nuisances,595,15,10,76,,2,LG:54.001 HS:342.006 HS:342.008 TN:683.071 TN:683.072 TN:683.073 TN:683.074 TN:683.077,1,1,1,,1
-TxLaw/Rules/Houston/Ch10NumberingModular.lean,Houston,Ch10NumberingModular,380,8,5,44,,0,OC:1202.002 OC:1201.003 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch11Alarms.lean,Houston,Ch11Alarms,657,17,23,68,,4,OC:1702.286 PE:42.06 LG:214.191,1,1,1,,1
-TxLaw/Rules/Houston/Ch12ConventionFacilities.lean,Houston,Ch12ConventionFacilities,224,12,4,16,,2,LG:54.001 GV:791.011,1,1,1,,1
-TxLaw/Rules/Houston/Ch13EmergencyManagement.lean,Houston,Ch13EmergencyManagement,273,9,6,17,,2,GV:418.108 GV:418.173 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch14CivilServiceGeneral.lean,Houston,Ch14CivilServiceGeneral,602,15,20,55,,2,LG:143.006 LG:143.002 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch14ExamsAndAppointments.lean,Houston,Ch14ExamsAndAppointments,585,17,12,53,,3,LG:143.047 LG:143.027 LG:51.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch14LayoffsAndResignations.lean,Houston,Ch14LayoffsAndResignations,422,9,12,36,,2,LG:146.001 LG:146.002 LG:51.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,Houston,Ch14LeaveAndDiscipline,503,14,14,45,,2,LG:143.046 LG:174.001 LG:143.052,1,1,1,,1
-TxLaw/Rules/Houston/Ch14SickAndMilitaryLeave.lean,Houston,Ch14SickAndMilitaryLeave,416,13,14,34,,2,GV:437.202 LG:143.045,1,1,1,,1
-TxLaw/Rules/Houston/Ch15BusinessPrograms.lean,Houston,Ch15BusinessPrograms,585,16,7,58,,2,LG:271.9051 LG:271.905 LG:252.021 LG:252.0215 GV:2254.004,1,1,1,,1
-TxLaw/Rules/Houston/Ch15Contracts.lean,Houston,Ch15Contracts,781,16,14,78,,2,LG:252.021 LG:252.043 GV:2253.021 LA:61.019 LA:61.001 PE:31.04 GV:2254.002 GV:573.002,1,1,1,,1
-TxLaw/Rules/Houston/Ch16MunicipalCourts.lean,Houston,Ch16MunicipalCourts,535,16,15,45,,0,LG:106.002 LG:106.003 LG:134.103 LG:134.154 TN:682.009 TN:682.010,1,1,1,,1
-TxLaw/Rules/Houston/Ch17FairHousing.lean,Houston,Ch17FairHousing,659,24,16,53,,4,PR:301.021 PR:301.041 PR:301.043 PR:301.090 PR:301.112 PR:301.153 PR:301.154,1,1,1,,1
-TxLaw/Rules/Houston/Ch18Ethics.lean,Houston,Ch18Ethics,749,17,23,78,,3,PE:36.10 EL:251.001 EL:254.031 GV:553.002 LG:145.003 LG:145.004 LG:171.004 BC:3.104 GV:551.002,1,1,1,,1
-TxLaw/Rules/Houston/Ch19Floodplain.lean,Houston,Ch19Floodplain,826,28,20,69,,4,WA:16.315 LG:54.001 LG:54.004,1,1,1,,1
-TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,Houston,Ch20FoodAndDrugs,575,9,30,66,,1,HS:438.046 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch21Health.lean,Houston,Ch21Health,1064,23,45,76,,3,HS:121.033 HS:382.002 LG:217.042 HS:191.0045 HS:191.022,1,1,1,,1
-TxLaw/Rules/Houston/Ch22StreetVendors.lean,Houston,Ch22StreetVendors,360,10,11,26,,2,LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch23LakeHouston.lean,Houston,Ch23LakeHouston,1041,28,23,101,,4,LG:54.001 PE:9.21 PE:30.05 PW:31.071 PW:31.092 PW:31.105,1,1,1,,1
-TxLaw/Rules/Houston/Ch24Libraries.lean,Houston,Ch24Libraries,440,14,19,44,,1,PE:30.05,1,1,1,,1
-TxLaw/Rules/Houston/Ch25ParadesMusicEvents.lean,Houston,Ch25ParadesMusicEvents,794,20,27,68,,4,TX:11.20 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch25SpecialEvents.lean,Houston,Ch25SpecialEvents,844,28,21,68,,3,LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch26Delinquent.lean,Houston,Ch26Delinquent,365,7,16,28,,1,TN:683.001 OC:2308.452 OC:2308.456,1,1,1,,1
-TxLaw/Rules/Houston/Ch26Facilities.lean,Houston,Ch26Facilities,406,8,17,39,,1,OC:2308.004 OC:2308.301 OC:2308.302 OC:2308.257,1,1,1,,1
-TxLaw/Rules/Houston/Ch26General.lean,Houston,Ch26General,587,15,20,47,,2,TN:681.008 TN:681.006 TN:681.011 OC:2308.354 TN:664.001 TN:551.351,1,1,1,,1
-TxLaw/Rules/Houston/Ch26Meters.lean,Houston,Ch26Meters,430,11,20,33,,2,LG:54.001 TN:681.006 TN:681.008,1,1,1,,1
-TxLaw/Rules/Houston/Ch26OffStreet.lean,Houston,Ch26OffStreet,663,15,24,70,,3,TN:551.201 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch26PermitAreas.lean,Houston,Ch26PermitAreas,627,14,25,60,,3,OC:2308.354 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch26Valet.lean,Houston,Ch26Valet,414,8,17,41,,2,LG:54.001 LG:51.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch27MiniWarehouses.lean,Houston,Ch27MiniWarehouses,422,14,13,29,,3,PE:37.09 PE:37.10 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch28AdultArcades.lean,Houston,Ch28AdultArcades,337,10,7,38,,2,LG:243.010 LG:243.002,1,1,1,,1
-TxLaw/Rules/Houston/Ch28AdultEstablishmentFee.lean,Houston,Ch28AdultEstablishmentFee,112,4,1,13,,0,BC:102.052 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch28ApartmentCrime.lean,Houston,Ch28ApartmentCrime,218,7,4,27,,2,LG:250.003 LG:250.004 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch28BoardingHomes.lean,Houston,Ch28BoardingHomes,208,4,4,28,,1,HS:247.002 HS:242.003 TX:156.001 TX:11.18 HR:42.002 HR:51.002 HR:48.052,1,1,1,,1
-TxLaw/Rules/Houston/Ch28Byob.lean,Houston,Ch28Byob,207,6,4,22,,1,AL:105.06 AL:1.04 OC:2001.002,1,1,1,,1
-TxLaw/Rules/Houston/Ch28ConvenienceStores.lean,Houston,Ch28ConvenienceStores,141,2,2,10,,0,LG:250.003 LG:250.004,1,1,1,,1
-TxLaw/Rules/Houston/Ch28CorrectionalFacilities.lean,Houston,Ch28CorrectionalFacilities,252,7,5,30,,1,LG:54.001 LG:51.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch28CreditAccess.lean,Houston,Ch28CreditAccess,155,5,2,17,,0,FI:393.601 FI:393.001 FI:393.627,1,1,1,,1
-TxLaw/Rules/Houston/Ch28DonationBoxes.lean,Houston,Ch28DonationBoxes,170,6,2,19,,1,BC:17.922 HS:342.006 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch28HazardousEnterprises.lean,Houston,Ch28HazardousEnterprises,293,8,7,40,,1,GV:418.178 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch28Hotels.lean,Houston,Ch28Hotels,290,6,7,37,,0,LG:54.001 LG:51.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch28JuvenileCurfew.lean,Houston,Ch28JuvenileCurfew,215,6,3,18,,1,LG:370.008 FA:31.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch28LodgingFacilities.lean,Houston,Ch28LodgingFacilities,127,2,4,15,,0,HS:242.003 HS:247.004 TX:156.001 TX:11.18 HR:42.002 HR:51.002,1,1,1,,1
-TxLaw/Rules/Houston/Ch28MassageEstablishments.lean,Houston,Ch28MassageEstablishments,136,3,2,11,,0,OC:455.001 OC:455.155 OC:455.104 OC:455.353,1,1,1,,1
-TxLaw/Rules/Houston/Ch28MiscOffenses.lean,Houston,Ch28MiscOffenses,781,22,11,91,,3,LG:54.001 PE:43.24 PE:1.07 LG:43.052 PE:43.02,1,1,1,,1
-TxLaw/Rules/Houston/Ch28ResidentialParking.lean,Houston,Ch28ResidentialParking,196,5,4,24,,0,TN:683.001 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch28SecurityCameras.lean,Houston,Ch28SecurityCameras,103,3,2,9,,1,LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,Houston,Ch28SexuallyOriented,407,11,6,51,,2,LG:243.010 LG:243.002 PE:22.021 PE:22.011,1,1,1,,1
-TxLaw/Rules/Houston/Ch28ShortTermRentals.lean,Houston,Ch28ShortTermRentals,185,6,3,21,,1,TX:156.001 PE:20A.02 PE:43.02 PE:43.021 PE:43.03 PE:43.04 PE:43.05 PE:22.02 PE:22.011 PE:22.021 PE:21.02 PE:43.25 PE:43.251 PE:42.01 PE:42.12,1,1,1,,1
-TxLaw/Rules/Houston/Ch28SyntheticDrugs.lean,Houston,Ch28SyntheticDrugs,91,3,1,7,,0,HS:481.002 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch28Towers.lean,Houston,Ch28Towers,230,6,5,32,,0,LG:54.001 GV:551.002,1,1,1,,1
-TxLaw/Rules/Houston/Ch29ManufacturedHomes.lean,Houston,Ch29ManufacturedHomes,743,12,23,52,,1,LG:54.001 OC:1201.003,1,1,1,,1
-TxLaw/Rules/Houston/Ch29ParksAndSalesLots.lean,Houston,Ch29ParksAndSalesLots,870,19,14,89,,2,LG:54.001 OC:1201.003,1,1,1,,1
-TxLaw/Rules/Houston/Ch30NoiseMore.lean,Houston,Ch30NoiseMore,351,8,10,28,,1,HS:437.029 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch31OilGas.lean,Houston,Ch31OilGas,755,18,22,81,,3,LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch32Parks.lean,Houston,Ch32Parks,1058,18,35,94,,2,EL:43.031 LG:306.001 HR:121.002 HR:42.041 LG:229.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch33HistoricPreservation.lean,Houston,Ch33HistoricPreservation,609,12,9,72,,2,LG:315.006 LG:211.003 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch33PlanningCommission.lean,Houston,Ch33PlanningCommission,295,8,7,30,,2,LG:212.002 LG:211.007 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch33PlansAndDistricts.lean,Houston,Ch33PlansAndDistricts,411,10,2,48,,3,LG:211.003 LG:211.007 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch33Trees.lean,Houston,Ch33Trees,785,19,23,74,,4,PR:82.003 LG:54.001 LG:212.002,1,1,1,,1
-TxLaw/Rules/Houston/Ch34PoliceFire.lean,Houston,Ch34PoliceFire,907,27,32,94,,2,LG:341.012 GV:752.053 HS:361.001 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch35PrisonFarm.lean,Houston,Ch35PrisonFarm,269,11,10,18,,2,CR:45A.262 CR:45A.264 CR:43.09 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch36PublicCharities.lean,Houston,Ch36PublicCharities,595,12,18,54,,2,LG:104.001 TN:552.0071 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch37Utilities.lean,Houston,Ch37Utilities,470,10,15,45,,2,UT:31.002 UT:101.003 UT:51.002 WA:13.002,1,1,1,,1
-TxLaw/Rules/Houston/Ch38Railroads.lean,Houston,Ch38Railroads,680,18,20,68,,3,LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch39SolidWaste.lean,Houston,Ch39SolidWaste,1095,35,39,110,,5,LG:376.001 HS:365.011 HS:361.003 PE:37.10 LG:54.001 PE:6.02 PE:12.23,1,1,1,,1
-TxLaw/Rules/Houston/Ch40Excavation.lean,Houston,Ch40Excavation,458,8,20,50,,1,LG:283.057 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch40General.lean,Houston,Ch40General,645,16,23,63,,2,TN:552.0071 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch40PipelinesPaving.lean,Houston,Ch40PipelinesPaving,458,8,14,50,,2,TX:182.025 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch40RelocationVehiclesNewsracks.lean,Houston,Ch40RelocationVehiclesNewsracks,438,9,17,39,,1,TN:502.001 OC:2308.452,1,1,1,,1
-TxLaw/Rules/Houston/Ch40RightOfWaySidewalks.lean,Houston,Ch40RightOfWaySidewalks,519,13,14,52,,2,LG:284.002 LG:284.157 LG:283.057 LG:212.904,1,1,1,,1
-TxLaw/Rules/Houston/Ch40StreetWork.lean,Houston,Ch40StreetWork,562,11,28,57,,1,LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch40TelecomAlleysObstructions.lean,Houston,Ch40TelecomAlleysObstructions,488,12,18,52,,2,LG:283.057 LG:283.001 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch40VendingWellsRacing.lean,Houston,Ch40VendingWellsRacing,370,8,11,48,,1,LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch41StreetNames.lean,Houston,Ch41StreetNames,625,22,17,37,,3,LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch42LotsReserves.lean,Houston,Ch42LotsReserves,799,23,27,72,,3,LG:212.002 LG:212.015,1,1,1,,1
-TxLaw/Rules/Houston/Ch42ParksBufferPedestrian.lean,Houston,Ch42ParksBufferPedestrian,549,19,21,57,,3,LG:212.002 LG:212.015,1,1,1,,1
-TxLaw/Rules/Houston/Ch42PlattingProcedures.lean,Houston,Ch42PlattingProcedures,892,23,27,77,,2,LG:212.002 LG:212.009 LG:212.015 LG:212.016 LG:42.021,1,1,1,,1
-TxLaw/Rules/Houston/Ch42StreetsBuildingLines.lean,Houston,Ch42StreetsBuildingLines,909,27,26,73,,3,LG:212.002 TX:311.008,1,1,1,,1
-TxLaw/Rules/Houston/Ch43PoolSpaSafety.lean,Houston,Ch43PoolSpaSafety,646,21,22,57,,3,PR:204.004 LG:214.101 HS:757.001 HS:342.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch44TaxAbatement.lean,Houston,Ch44TaxAbatement,564,14,26,50,,3,HS:361.606 HS:361.609 TX:312.204,1,1,1,,1
-TxLaw/Rules/Houston/Ch44Taxation.lean,Houston,Ch44Taxation,696,18,26,63,,2,OC:2153.453 TX:11.13 TX:11.36,1,1,1,,1
-TxLaw/Rules/Houston/Ch45ParkingTowing.lean,Houston,Ch45ParkingTowing,480,9,20,43,,2,TN:681.011,1,1,1,,1
-TxLaw/Rules/Houston/Ch45TrafficGeneral.lean,Houston,Ch45TrafficGeneral,646,17,18,50,,3,AG:141.001 AG:1.003 TN:551A.001 TN:522.003 TN:541.201 TN:551.351,1,1,1,,1
-TxLaw/Rules/Houston/Ch45WeightsBikesPrograms.lean,Houston,Ch45WeightsBikesPrograms,693,14,23,66,,2,TN:541.201 TN:551.201 TN:551.301,1,1,1,,1
-TxLaw/Rules/Houston/Ch46DispatchWheelchair.lean,Houston,Ch46DispatchWheelchair,298,9,6,37,,2,LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch46General.lean,Houston,Ch46General,601,24,14,55,,2,GV:418.108 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch46Limousines.lean,Houston,Ch46Limousines,466,13,8,47,,2,TN:643.101 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch46Pedicabs.lean,Houston,Ch46Pedicabs,316,8,9,33,,0,TN:551.101 TN:551.103 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch46SchoolJitneyShuttle.lean,Houston,Ch46SchoolJitneyShuttle,439,12,10,63,,2,TN:643.101 TN:541.201 TN:551.201 TN:551.351,1,1,1,,1
-TxLaw/Rules/Houston/Ch46Taxicabs.lean,Houston,Ch46Taxicabs,675,26,17,72,,4,LG:54.001 TN:601.051,1,1,1,,1
-TxLaw/Rules/Houston/Ch47General.lean,Houston,Ch47General,784,20,27,70,,3,LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch47ImpactFees.lean,Houston,Ch47ImpactFees,526,15,14,54,,2,LG:395.025 LG:395.024 LG:395.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch47IndustrialWastewater.lean,Houston,Ch47IndustrialWastewater,594,12,16,69,,2,WA:7.251 GV:552.305 LG:54.001 LG:54.017,1,1,1,,1
-TxLaw/Rules/Houston/Ch47MsdDrainage.lean,Houston,Ch47MsdDrainage,372,11,10,37,,1,HS:361.803 HS:361.807 HS:361.808 LG:552.045 LG:552.049 TX:11.20 ED:61.003 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch47SewerCharges.lean,Houston,Ch47SewerCharges,567,11,20,61,,2,LG:252.021 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch47StormWater.lean,Houston,Ch47StormWater,405,14,8,52,,2,LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch47Wastes.lean,Houston,Ch47Wastes,417,15,10,48,,3,PE:12.23 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch47WaterCharges.lean,Houston,Ch47WaterCharges,692,21,19,73,,3,PE:37.02 LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Ch47WaterShortage.lean,Houston,Ch47WaterShortage,501,9,15,38,,1,LG:54.001,1,1,1,,1
-TxLaw/Rules/Houston/Noise.lean,Houston,Noise,366,17,8,23,,3,HS:437.029,1,1,1,,1
-TxLaw/Rules/IN/InsurancePromptPayment.lean,IN,InsurancePromptPayment,727,27,12,49,,9,IN:542.051 IN:542.053 IN:542.054 IN:542.055 IN:542.056 IN:542.057 IN:542.058 IN:542.059 IN:542.060 IN:542A.001 IN:542A.002 IN:30.002 FI:304.003 GV:311.014 GV:311.026 GV:662.003 GV:662.021,1,1,1,,1
-TxLaw/Rules/IN/LifePolicyRequiredProvisions.lean,IN,LifePolicyRequiredProvisions,660,23,10,37,,1,IN:1101.001 IN:1101.002 IN:1101.005 IN:1101.006 IN:1101.008 IN:1101.009 IN:1101.011 IN:1101.051 IN:1101.052 IN:1101.053 IN:884.402 IN:884.403 IN:1152.110 IN:30.002 GV:311.005 GV:311.014,1,1,1,,1
-TxLaw/Rules/IN/PreferredProviderPromptPay.lean,IN,PreferredProviderPromptPay,603,25,4,48,,7,IN:1301.103 IN:1301.137 IN:1301.101 IN:1301.102 IN:1301.1021 IN:1301.104 IN:1301.105 IN:1301.1051 IN:1301.1053 IN:1301.1054 IN:1301.131 IN:30.002 GV:311.014,1,1,1,,1
-TxLaw/Rules/IN/PremiumTaxRatesAndPrepayment.lean,IN,PremiumTaxRatesAndPrepayment,572,24,9,31,,7,IN:221.001 IN:221.002 IN:221.003 IN:221.004 IN:221.005 IN:221.006 IN:222.001 IN:222.002 IN:222.003 IN:222.004 IN:222.005 IN:222.006 IN:222.007,1,1,1,,1
-TxLaw/Rules/IN/ResidentialPropertyClaimAttorneyFees.lean,IN,ResidentialPropertyClaimAttorneyFees,579,26,4,32,,6,IN:542A.001 IN:542A.002 IN:542A.003 IN:542A.004 IN:542A.005 IN:542A.006 IN:542A.007,1,1,1,,1
-TxLaw/Rules/LA/ChildLaborHours.lean,LA,ChildLaborHours,582,27,9,38,,6,LA:51.001 LA:51.002 LA:51.003 LA:51.011 LA:51.012 LA:51.013 LA:51.014 LA:51.0145 LA:51.015 LA:51.016 LA:51.022 LA:51.023 LA:51.031 LA:51.032 LA:1.002 LA:1.003 GV:311.002 GV:311.005 GV:311.021 PE:12.22,1,1,1,,1
-TxLaw/Rules/LA/EmploymentDiscriminationRemedies.lean,LA,EmploymentDiscriminationRemedies,589,28,6,43,,4,LA:21.202 LA:21.256 LA:21.2585 LA:21.002 LA:21.141 LA:21.142 LA:21.201 LA:21.208 LA:21.252 LA:21.254 LA:21.258 LA:21.259 LA:1.002 GV:311.005 GV:311.014,1,1,1,,1
-TxLaw/Rules/LA/MinimumWageAct.lean,LA,MinimumWageAct,464,23,2,33,,5,LA:62.051 LA:62.052 LA:62.053 LA:62.201 LA:62.202 LA:62.205 LA:62.002 LA:62.003 LA:62.054 LA:62.057 LA:62.151 LA:62.159 LA:62.160 LA:62.161 LA:62.203 LA:62.204 LA:61.014 LA:1.002 GV:311.014 GV:311.016 LA:62.001 LA:62.004 LA:62.005 LA:62.006 LA:62.0515 LA:62.152 LA:62.153 LA:62.154 LA:62.155 LA:62.156 LA:62.157 LA:62.158 GV:311.026 GV:311.005,1,1,1,,1
-TxLaw/Rules/LA/PaydayLawDeadlines.lean,LA,PaydayLawDeadlines,609,39,7,37,,8,LA:61.001 LA:61.011 LA:61.012 LA:61.014 LA:61.019 LA:61.051 LA:61.052 LA:61.053 LA:61.054 LA:61.055 LA:1.002 GV:311.014 PE:12.34,1,1,1,,1
-TxLaw/Rules/LA/UnemploymentBenefitAmount.lean,LA,UnemploymentBenefitAmount,633,31,4,52,,10,LA:207.002 LA:207.021 LA:201.011 LA:201.081 LA:201.082 LA:207.001 LA:207.003 LA:207.004 LA:207.005 LA:207.006 LA:207.008 LA:207.026 LA:207.044 LA:207.045 LA:207.047 LA:207.048 LA:208.001,1,1,1,,1
-TxLaw/Rules/LA/WorkersCompIncomeBenefits.lean,LA,WorkersCompIncomeBenefits,626,37,6,40,,12,LA:408.061 LA:408.062 LA:408.082 LA:408.103 LA:408.121 LA:408.126 LA:408.047 LA:408.041 LA:408.081 LA:408.083 LA:408.101 LA:408.102 LA:408.104 LA:408.122 LA:408.127 LA:408.003 LA:401.011 LA:301.001 LA:207.002 GV:311.002 GV:311.005 GV:311.014,1,1,1,,1
-TxLaw/Rules/LG/CivilServiceEntryEligibility.lean,LG,CivilServiceEntryEligibility,477,20,11,26,,3,LG:143.002 LG:143.003 LG:143.021 LG:143.022 LG:143.023 LG:143.025 LG:143.026 LG:143.027 LG:143.101 LG:143.1041 LG:143.105 LG:143.1051 GV:419.002 GV:419.008 OC:1701.001,1,1,1,,1
-TxLaw/Rules/LG/ConsolidatedCourtCosts.lean,LG,ConsolidatedCourtCosts,654,32,5,34,,4,LG:133.102 LG:134.101 LG:134.102 LG:134.103 LG:133.002 LG:133.003 LG:133.058 LG:133.101 LG:133.121 LG:133.122 LG:133.123 LG:133.124 LG:133.125 LG:134.002 LG:134.003 LG:134.051 LG:134.052 LG:134.151 LG:134.152 LG:134.153 LG:134.154 LG:134.155 LG:134.156 LG:134.157 PE:12.03 PE:12.04 PE:12.23 PE:12.41 HS:751.011 HS:822.035,1,1,1,,1
-TxLaw/Rules/LG/MunicipalPlatShotClock.lean,LG,MunicipalPlatShotClock,702,26,7,46,,8,LG:212.009 LG:212.0091 LG:212.0093 LG:212.0095 LG:212.0096 LG:212.0097 LG:212.0101 LG:212.001 LG:212.006 LG:212.0065 LG:212.008 LG:1.002 GV:311.014 GV:311.026,1,1,1,,1
-TxLaw/Rules/LG/PublicPurchasingThresholds.lean,LG,PublicPurchasingThresholds,630,21,7,38,,5,LG:1.002 GV:311.021 LG:252.001 LG:252.021 LG:252.0215 LG:252.022 LG:252.062 LG:252.063 LG:262.003 LG:262.022 LG:262.023 LG:262.034,1,1,1,,1
-TxLaw/Rules/NR/OilGasProceedsTiming.lean,NR,OilGasProceedsTiming,661,29,14,38,,8,NR:91.401 NR:91.402 NR:91.403 NR:91.404 NR:91.405 NR:91.406,1,1,1,,1
-TxLaw/Rules/NR/OilSpillPenalties.lean,NR,OilSpillPenalties,575,25,5,43,,6,NR:40.251 NR:40.003 NR:40.101 NR:40.204 NR:40.252 NR:40.253 PE:12.21 PE:12.34 GV:311.021 GV:311.026,1,1,1,,1
-TxLaw/Rules/NR/RailroadCommissionPenalties.lean,NR,RailroadCommissionPenalties,565,24,4,37,,5,NR:81.0531 NR:81.0532 NR:81.0533 NR:81.0534 NR:81.001 NR:81.054 NR:1.002 GV:311.002 GV:311.014 GV:311.021 GV:2001.144 GV:2001.145 GV:2001.146 GV:2001.171 GV:2001.174 GV:2001.176,1,1,1,,1
-TxLaw/Rules/NR/TimberTheftGrading.lean,NR,TimberTheftGrading,541,20,4,38,,3,NR:151.005 NR:151.052 NR:151.105 NR:151.0035 NR:151.006 NR:151.007 NR:151.051 NR:151.101 NR:151.102 NR:151.103 NR:151.104 NR:151.106 NR:151.107 PE:1.03 PE:2.05 PE:6.02 PE:12.03 PE:12.23 PE:12.35 PE:12.41,1,1,1,,1
-TxLaw/Rules/OC/BingoOccasionsAndPrizes.lean,OC,BingoOccasionsAndPrizes,702,30,10,51,,7,OC:2001.419 OC:2001.420 OC:2001.502 OC:2001.002 OC:2001.103 OC:2001.431 OC:2001.504,1,1,1,,1
-TxLaw/Rules/OC/FireworksSalePeriods.lean,OC,FireworksSalePeriods,682,22,19,47,,6,OC:2154.202 OC:2154.251 OC:2154.001 OC:2154.004 OC:2154.201 OC:2154.252 OC:2154.303 GV:311.025,1,1,1,,1
-TxLaw/Rules/OC/LemonLawPresumption.lean,OC,LemonLawPresumption,562,27,7,30,,5,OC:2301.604 OC:2301.605 OC:2301.601 OC:2301.002 OC:2301.603 OC:2301.606 OC:2301.607 OC:1.002 GV:311.012 GV:311.014,1,1,1,,1
-TxLaw/Rules/OC/MetalRecyclingOffenses.lean,OC,MetalRecyclingOffenses,463,22,9,28,,6,OC:1956.040 OC:1956.001 OC:1956.021 OC:1956.023 OC:1956.032 OC:1956.036 OC:1956.038 OC:1956.039 PE:1.07 PE:12.21 PE:12.33 PE:12.34 PE:12.35,1,1,1,,1
-TxLaw/Rules/PE/AnimalCrueltyGrading.lean,PE,AnimalCrueltyGrading,556,20,8,36,,1,PE:42.092 PE:42.09 PE:2.02 PE:2.03 PE:1.05 GV:311.021,1,1,1,,1
-TxLaw/Rules/PE/CriminalMischief.lean,PE,CriminalMischief,599,22,4,43,,6,PE:28.03 PE:28.01 PE:28.05 PE:28.06 PE:28.09 PE:28.10 PE:30.05 PE:31.01 PE:31.03,1,1,1,,1
-TxLaw/Rules/PE/DwiGrading.lean,PE,DwiGrading,1084,37,9,89,,9,PE:1.07 PE:49.01 PE:49.04 PE:49.045 PE:49.05 PE:49.06 PE:49.061 PE:49.065 PE:49.07 PE:49.08 PE:49.09 PE:12.21 PE:12.22 PE:12.32 PE:12.33 PE:12.34 PE:12.35 PE:12.42 PE:12.425 PE:12.43 PE:12.46 PE:19.05 PE:51.02 PE:51.03 TN:541.302 TN:521.344 TN:521.247 HS:773.003 CR:42A.102 CR:42A.059 GV:311.025 GV:311.026 GV:508.145 GV:508.147,1,1,1,,1
-TxLaw/Rules/PE/EvadingArrest.lean,PE,EvadingArrest,499,20,6,28,,4,PE:38.04 PE:20.05 PE:46.01 PE:49.01 TN:541.201 PE:1.05 GV:311.021 GV:311.025 GV:311.026 GV:311.031 CN:3.36 PE:12.21 PE:12.33 PE:12.34 PE:12.35 PE:12.42 PE:12.425,1,1,1,,1
-TxLaw/Rules/PE/IdentityAndCardFraud.lean,PE,IdentityAndCardFraud,543,24,10,35,,2,PE:32.51 PE:32.31 PE:32.41 PE:22.04 PE:1.05 CR:62.102 GV:311.014,1,1,1,,1
-TxLaw/Rules/PE/ProstitutionGrading.lean,PE,ProstitutionGrading,399,16,7,28,,3,PE:43.02 PE:43.021 PE:43.01 PE:43.05 PE:20A.02 PE:12.41 PE:12.42 PE:12.425 PE:12.43 PE:12.46 HS:481.134,1,1,1,,1
-TxLaw/Rules/PE/RepeatFelonyOffenders.lean,PE,RepeatFelonyOffenders,672,28,1,37,,7,PE:12.35 PE:12.42 PE:12.425 PE:1.07 PE:12.04 PE:12.31 PE:12.32 PE:12.33 PE:12.34 PE:12.41 PE:12.46 PE:20.04 PE:20A.02 PE:20A.03 PE:21.02 PE:21.03 PE:21.11 PE:22.011 PE:22.021 PE:30.02 PE:43.25 CR:42.015 CR:42A.054 CR:42A.105 CR:62.001 FA:51.13 FA:54.03 FA:54.04 FA:54.05 GV:311.024 GV:311.026,1,1,1,,1
-TxLaw/Rules/PE/TheftOfServiceAndMisapplication.lean,PE,TheftOfServiceAndMisapplication,735,27,11,62,,6,PE:31.04 PE:32.45 PE:22.04 PE:31.03 PE:31.08 PE:32.02 PE:31.06 PE:31.09 PE:1.05 GV:311.014 GV:311.021 GV:311.026,1,1,1,,1
-TxLaw/Rules/PE/UnlawfulCarryingWeapons.lean,PE,UnlawfulCarryingWeapons,681,26,4,44,,5,PE:46.02 PE:46.04 PE:46.01 PE:22.01 PE:22.05 PE:22.07 PE:42.01 PE:2.02 PE:12.33 PE:12.34 PE:1.05 PE:1.06 GV:311.014,1,1,1,,1
-TxLaw/Rules/PR/HomesteadSize.lean,PR,HomesteadSize,528,19,5,38,,5,PR:41.001 PR:41.002 PR:41.003 PR:41.004 PR:41.005 PR:53.254 PR:1.002 GV:311.002 GV:311.005 GV:311.014 CN:16.50 CN:16.51,1,1,1,,1
-TxLaw/Rules/PR/LandlordLockoutRemedies.lean,PR,LandlordLockoutRemedies,597,20,7,42,,3,PR:92.0081 PR:92.001 GV:311.014,1,1,1,,1
-TxLaw/Rules/PR/MechanicsLienDeadlines.lean,PR,MechanicsLienDeadlines,643,28,7,51,,3,PR:1.002 PR:53.001 PR:53.003 PR:53.052 PR:53.055 PR:53.056 PR:53.057 PR:53.158 GV:311.014 GV:311.026,1,1,1,,1
-TxLaw/Rules/PR/PersonalPropertyExemption.lean,PR,PersonalPropertyExemption,659,27,8,50,,12,PR:42.001 PR:42.002 PR:42.003 PR:42.005,1,1,1,,1
-TxLaw/Rules/PR/RentLateFees.lean,PR,RentLateFees,430,21,8,20,,3,PR:92.019 PR:92.0191 PR:92.001 PR:92.002 PR:92.005 PR:92.006 GV:311.002 GV:311.014,1,1,1,,1
-TxLaw/Rules/PR/RepairAndDeductRemedies.lean,PR,RepairAndDeductRemedies,745,27,7,53,,7,PR:92.056 PR:92.0561 PR:92.0563 PR:92.052 PR:92.054 PR:92.006 PR:92.0562 GV:311.021 GV:311.023,1,1,1,,1
-TxLaw/Rules/PR/SecurityDeposit.lean,PR,SecurityDeposit,624,24,12,39,,7,PR:92.102 PR:92.103 PR:92.104 PR:92.107 PR:92.108 PR:92.109 PR:92.001 PR:92.006 PR:92.101 PR:92.1031 PR:92.1041 PR:92.105 PR:92.106 PR:92.110 PR:92.111 PR:92.112 PR:92.113,1,1,1,,1
-TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean,PW,BoatOperatorAgeAndEducation,646,23,5,58,,7,PW:31.106 PW:31.107 PW:31.109 PW:31.110 PW:31.003 PW:31.108 PW:31.127 PW:31.1071 PW:12.401 PW:12.406 PW:1.002 GV:311.021 GV:311.023,1,1,1,,1
-TxLaw/Rules/PW/HunterEducation.lean,PW,HunterEducation,525,19,8,30,,5,PW:62.014 PW:62.013 PW:12.406 PW:61.902 CR:2A.001,1,1,1,,1
-TxLaw/Rules/PW/HuntingFishingLicenseFees.lean,PW,HuntingFishingLicenseFees,624,24,9,33,,5,PW:42.012 PW:42.0175 PW:46.004 PW:42.001 PW:46.0011 PW:42.0121 PW:42.002 PW:42.022 PW:46.002 PW:46.007 PW:1.002 GV:311.026,1,1,1,,1
-TxLaw/Rules/PW/OysterLocationLeases.lean,PW,OysterLocationLeases,574,29,10,34,,5,PW:76.006 PW:76.007 PW:76.008 PW:76.009 PW:76.017 PW:76.018 PW:76.019 PW:1.002 GV:311.014 GV:662.003,1,1,1,,1
-TxLaw/Rules/SD/CompetitiveBiddingThresholdTemplate.lean,SD,CompetitiveBiddingThresholdTemplate,605,26,6,34,,5,SD:3819.105 SD:3842.159 SD:3878.214 SD:3820.105 SD:3814.105 SD:3819.001 SD:3819.002 SD:3819.007 SD:3842.001 SD:3842.002 SD:3842.007 SD:3878.001 SD:3878.002 SD:3878.101 LG:375.003 LG:375.221 WA:49.001 WA:49.002 WA:49.271 WA:49.273 WA:49.278,1,1,1,,1
-TxLaw/Rules/SD/DirectorCompensationTemplate.lean,SD,DirectorCompensationTemplate,417,18,5,18,,1,SD:3793.0207 SD:3862.058 SD:4013.0202 SD:3793.0101 SD:3793.0106 SD:3793.0107 SD:3793.0108 SD:3793.0201 SD:3862.001 SD:3862.007 SD:3862.008 SD:3862.051 SD:3862.061 SD:4013.0101 SD:4013.0107 SD:4013.0108 SD:4013.0201 SD:3793.0405 LG:375.069 LG:375.070 LG:375.096 GV:311.026,1,1,1,,1
-TxLaw/Rules/SD/DirectorElectionNoticeTemplate.lean,SD,DirectorElectionNoticeTemplate,484,23,5,24,,2,SD:1004.152 SD:1004.172 SD:1004.304 SD:1004.151 SD:1004.052 SD:1004.001 SD:1005.053 SD:1005.052 SD:1005.001 SD:1008.052 SD:1008.051 SD:1008.001 SD:1015.302 SD:1015.301 SD:1015.052 SD:1015.001 SD:1.002 GV:311.005 GV:311.011 GV:311.014 EL:1.002 EL:1.006 EL:4.003,1,1,1,,1
-TxLaw/Rules/SD/DistrictBondPreconditionsTemplate.lean,SD,DistrictBondPreconditionsTemplate,497,21,5,28,,6,SD:3798.001 SD:3798.006 SD:3798.008 SD:3798.204 SD:3798.251 SD:3798.302 SD:3798.901 SD:3798.902 SD:3798.903 SD:3798.904 SD:3798.905 SD:3798.906 SD:3795.001 SD:3795.905 SD:3795.906 SD:3964.0101 SD:3964.0605 SD:3964.0606 SD:3965.0101 SD:3965.0805 SD:3965.0806 SD:3972.0101 SD:3972.0705 SD:3972.0706 SD:3974.0101 SD:3974.1005 SD:3974.1006 SD:3976.0101 SD:3976.0705 SD:3976.0706,1,1,1,,1
-TxLaw/Rules/SD/DistrictSalesTaxElectionTemplate.lean,SD,DistrictSalesTaxElectionTemplate,442,15,7,19,,2,SD:3792.0602 SD:3792.0601 SD:3792.0603 SD:3792.0607 SD:3792.0501 SD:3847.154 SD:3847.152 SD:3847.157 SD:3847.002 EL:41.001 TX:321.101,1,1,1,,1
-TxLaw/Rules/SD/DivisionOfDistrictTemplate.lean,SD,DivisionOfDistrictTemplate,519,23,6,19,,1,SD:3959.0110 SD:7892.0307 SD:8304.107 SD:7959A.0306 SD:3959.0001 SD:7892.0101 SD:7959A.0101 SD:8304.001 SD:7892.0103 SD:8304.003 SD:7959A.0103 SD:1.002 GV:311.014 GV:311.002,1,1,1,,1
-TxLaw/Rules/SD/EminentDomainLetterTemplate.lean,SD,EminentDomainLetterTemplate,554,25,6,28,,4,SD:7937.051 SD:7937.001 GV:2206.101 SD:1.002 GV:311.003 GV:311.014 GV:311.022 GV:311.026 SD:7940.051 SD:8002.057 SD:8112.103 SD:8119.103 SD:8161.102 SD:9066.051,1,1,1,,1
-TxLaw/Rules/SD/HospitalDistrictLimits.lean,SD,HospitalDistrictLimits,523,26,8,34,,6,SD:1.002 SD:1038.001 SD:1038.051 SD:1038.055 SD:1038.058 SD:1038.201 SD:1038.202 SD:1038.203 SD:1038.204 SD:1038.207 SD:1038.251 SD:1038.252 SD:1038.301 SD:1038.303 SD:1038.304 SD:1038.305 SD:1038.308 SD:1004.058 SD:1004.255 GV:311.002 GV:311.005 GV:311.013 GV:311.014 GV:311.026,1,1,1,,1
-TxLaw/Rules/SD/HospitalDistrictNoticeAndMaturityTemplate.lean,SD,HospitalDistrictNoticeAndMaturityTemplate,522,23,7,27,,5,SD:1012.302 SD:1012.301 SD:1012.303 SD:1005.152 SD:1005.151 SD:1007.204 SD:1007.201 SD:1007.203 SD:1.002 GV:311.002 GV:311.005 GV:311.014 EL:1.002 EL:1.006 EL:4.003,1,1,1,,1
-TxLaw/Rules/SD/HospitalDistrictTaxRateTemplate.lean,SD,HospitalDistrictTaxRateTemplate,497,17,7,33,,6,SD:1007.002 SD:1007.201 SD:1007.202 SD:1007.203 SD:1007.251 SD:1007.252 SD:1013.002 SD:1013.201 SD:1013.202 SD:1013.203 SD:1013.206 SD:1013.251 SD:1013.252 SD:1014.002 SD:1014.201 SD:1014.202 SD:1014.203 SD:1014.205 SD:1014.251 SD:1014.252 CN:9.9 CN:9.11,1,1,1,,1
-TxLaw/Rules/SD/ManagementDistrictAssessments.lean,SD,ManagementDistrictAssessments,635,29,6,45,,7,SD:3791.0101 SD:3791.0103 SD:3791.0107 SD:3791.0201 SD:3791.0204 SD:3791.0205 SD:3791.0401 SD:3791.0402 SD:3791.0501 SD:3791.0502 SD:3791.0505 LG:171.004 LG:375.061 LG:375.071 LG:375.072 LG:375.114 LG:375.119 LG:375.121 LG:375.161 LG:375.164 WA:49.001 WA:49.002 WA:49.053 WA:49.107 TX:1.04 TX:32.01 TX:32.05 GV:311.021 GV:311.025 GV:311.026,1,1,1,,1
-TxLaw/Rules/SD/ManagementDistrictDissolutionTemplate.lean,SD,ManagementDistrictDissolutionTemplate,461,17,6,22,,1,SD:3792.0901 SD:3792.0101 SD:3792.0107 SD:3792.0109 LG:375.003 LG:375.261 LG:375.262 LG:375.2621 LG:375.263 LG:375.264 LG:43.075 GV:311.021 GV:311.026 SD:3792.0102 SD:3792.0503 SD:3792.0504 SD:3792.0506 SD:3792.0403 SD:3792.0502,1,1,1,,1
-TxLaw/Rules/SD/MudBoardAndDirectors.lean,SD,MudBoardAndDirectors,583,23,10,35,,6,SD:7887.0101 SD:7887.0102 SD:7887.0103 SD:7887.0104 SD:7887.0201 SD:7887.0202 SD:7887.0302 WA:49.002 WA:49.052 WA:49.101 WA:49.102 WA:49.103 WA:49.105 WA:54.022 EL:41.001 CN:16.17 CN:16.30 GV:311.014 GV:311.021 GV:311.026 SD:3901.051 SD:8117.021 SD:8118.021,1,1,1,,1
-TxLaw/Rules/SD/MudTaxesAndBonds.lean,SD,MudTaxesAndBonds,594,25,15,33,,9,SD:7887.0101 SD:7887.0302 SD:7887.0303 SD:7887.0401 SD:7887.0402 SD:7887.0403 SD:7887.0501 SD:7887.0502 SD:7887.0503 WA:49.002 WA:49.106 WA:49.107 WA:49.108 WA:49.154 WA:49.23601 WA:49.23602 WA:49.23603 WA:54.505 WA:54.514 WA:54.601 WA:54.602 CN:3.52 GV:311.026 GV:1207.001 GV:1207.002 GV:1207.003,1,1,1,,1
-TxLaw/Rules/TN/DrivingWhileLicenseInvalid.lean,TN,DrivingWhileLicenseInvalid,599,28,6,36,,6,TN:521.457 TN:521.292 TN:521.313 TN:521.341 TN:521.343 TN:601.191 TN:601.051 TN:601.371 TN:522.003 PE:1.03 PE:2.04 PE:2.05,1,1,1,,1
-TxLaw/Rules/TN/FinancialResponsibilityMinimums.lean,TN,FinancialResponsibilityMinimums,508,28,6,26,,4,TN:601.072 TN:601.191 TN:601.051 TN:601.052 TN:601.071 TN:601.073 TN:601.076 TN:601.077 TN:601.078 TN:601.079 TN:601.002 TN:601.008 TN:601.053 TN:601.193 TN:601.194 TN:601.195 PE:12.41 PE:12.03 PE:12.23,1,1,1,,1
-TxLaw/Rules/TN/OccupantRestraints.lean,TN,OccupantRestraints,591,25,2,51,,7,TN:545.001 TN:545.412 TN:545.4121 TN:545.413 TN:547.601 TN:542.401 TN:542.301 TN:541.001 TN:541.201 TN:542.402 TN:502.433 PE:12.41 PE:12.23,1,1,1,,1
-TxLaw/Rules/TN/PrimaFacieSpeedLimits.lean,TN,PrimaFacieSpeedLimits,584,25,11,35,,7,TN:542.001 TN:545.351 TN:545.352 TN:545.353 TN:545.363 TN:541.102 TN:541.201 TN:541.302 TN:548.201 TN:1.002 GV:311.021 GV:311.026,1,1,1,,1
-TxLaw/Rules/TN/SchoolBusAndMoveOver.lean,TN,SchoolBusAndMoveOver,827,40,6,43,,5,TN:545.066 TN:545.157 TN:547.701 TN:541.302 TN:541.401 TN:541.001 TN:1.002 TN:542.301 TN:542.401 GV:311.005 GV:311.014 PE:1.07 PE:1.03 PE:12.21 PE:12.35,1,1,1,,1
-TxLaw/Rules/TN/TextingWhileDriving.lean,TN,TextingWhileDriving,540,19,9,36,,5,TN:545.4251 TN:545.425 TN:541.001 TN:541.201 PE:1.03 PE:1.07 PE:2.02 PE:2.04 PE:12.21 PE:12.41,1,1,1,,1
-TxLaw/Rules/TX/DelinquentTaxPenalty.lean,TX,DelinquentTaxPenalty,599,19,14,51,,4,TX:31.02 TX:33.01 TX:31.01 TX:31.03 TX:31.04 TX:11.13 TX:1.06 TX:33.55 GV:311.005 GV:311.014,1,1,1,,1
-TxLaw/Rules/TX/FranchiseTaxThresholds.lean,TX,FranchiseTaxThresholds,623,33,6,39,,8,TX:171.002 TX:171.006 TX:171.003 TX:171.1016 TX:171.1013 TX:171.101 TX:171.1011 TX:171.0001 TX:171.1014 TX:171.1015 TX:171.204 TX:171.9203 TX:171.9207 TX:171.802 GV:311.021,1,1,1,,1
-TxLaw/Rules/TX/HomesteadAppraisalCap.lean,TX,HomesteadAppraisalCap,570,26,10,34,,5,TX:23.23 TX:23.01 TX:11.13 TX:11.42 TX:25.18 TX:1.04,1,1,1,,1
-TxLaw/Rules/TX/HotelOccupancyTax.lean,TX,HotelOccupancyTax,416,16,5,17,,2,TX:156.001 TX:156.051 TX:156.052 TX:156.053 TX:156.101 TX:156.102 TX:156.103 TX:156.104 TX:156.154,1,1,1,,1
-TxLaw/Rules/TX/MotorVehicleSalesTax.lean,TX,MotorVehicleSalesTax,735,28,12,49,,8,TX:152.021 TX:152.0215 TX:152.023 TX:152.024 TX:152.025 TX:152.026 TX:152.001 TX:152.002 TX:152.022 TX:152.0412 TX:152.061 TX:152.045 TX:152.046 TX:152.094 TN:522.004 TN:504.502 TN:501.031 ES:22.010 ES:22.012,1,1,1,,1
-TxLaw/Rules/TX/PropertyTaxProtestDeadline.lean,TX,PropertyTaxProtestDeadline,524,20,6,28,,4,TX:41.44 TX:41.411 TX:41.4115 TX:41.12 TX:25.19 TX:31.02 TX:31.04 TX:1.06,1,1,1,,1
-TxLaw/Rules/TX/ResidenceHomesteadExemption.lean,TX,ResidenceHomesteadExemption,649,30,10,34,,8,TX:11.13 TX:1.04 TX:11.42 TX:11.43 TX:23.19 ED:11.301 CN:8.1-a CN:8.1-b GV:311.027 BO:1.052 BO:251.001 BO:251.003,1,1,1,,1
-TxLaw/Rules/TX/SalesTaxRates.lean,TX,SalesTaxRates,551,18,9,33,,4,TX:151.051 TX:151.052 TX:151.053 TX:321.002 TX:321.101 TX:321.102 TX:321.103 TX:321.104 TX:321.105 TX:321.201 TX:321.405 TX:321.406 TX:323.101 TX:323.102 TX:323.103 TX:323.104 TX:323.105 TX:323.201 TX:323.401 TX:323.404 TX:323.405 TX:301.002 TN:452.001 SD:3792.0603 GV:311.012,1,1,1,,1
-TxLaw/Rules/Theft.lean,,Theft,669,21,8,53,,1,PE:31.03 PE:31.08 PE:31.09 PE:12.21 PE:12.22 PE:12.23 PE:12.32 PE:12.33 PE:12.34 PE:12.35,1,1,1,,1
-TxLaw/Rules/UT/GasPipelineSafetyPenalties.lean,UT,GasPipelineSafetyPenalties,548,24,11,28,,3,UT:121.206 UT:121.211 UT:121.310 UT:121.201 UT:121.2015 PE:3.03,1,1,1,,1
-TxLaw/Rules/UT/GasUtilityTaxPenalties.lean,UT,GasUtilityTaxPenalties,554,27,7,41,,7,UT:122.001 UT:122.051 UT:122.052 UT:122.101 UT:122.102 UT:122.103 UT:122.104 UT:122.201 UT:122.202 UT:122.203 UT:122.204 UT:122.205 UT:121.001,1,1,1,,1
-TxLaw/Rules/UT/GrossReceiptsAssessment.lean,UT,GrossReceiptsAssessment,519,32,8,28,,5,UT:16.001 UT:16.002 UT:16.003 UT:16.004 UT:11.003 UT:11.004 UT:31.002 UT:51.002,1,1,1,,1
-TxLaw/Rules/UT/UtilityPenaltyCaps.lean,UT,UtilityPenaltyCaps,752,31,5,37,,9,UT:15.023 UT:15.028 UT:15.024 UT:15.032 UT:15.035 UT:11.003 UT:11.004 UT:35.0021 UT:38.075 UT:39.157 UT:39.360 UT:39.151 UT:55.171 UT:55.178 UT:31.002,1,1,1,,1
-TxLaw/Rules/WA/CleanAirActOffenses.lean,WA,CleanAirActOffenses,591,23,7,39,,2,WA:7.177 WA:7.179 WA:7.182 WA:7.183 WA:7.187 WA:7.188 WA:7.186 WA:7.001 HS:382.018 PE:6.02 PE:6.03 PE:12.21 PE:12.22 PE:12.23 PE:12.51 WA:7.1831 GV:311.005,1,1,1,,1
-TxLaw/Rules/WA/DisposalWellPenalties.lean,WA,DisposalWellPenalties,430,17,9,21,,2,WA:27.031 WA:27.0321 WA:27.101 WA:27.1011 WA:27.002 WA:27.1012 WA:27.1013 WA:27.1014 WA:27.102 WA:27.103 WA:27.105 PE:12.32 PE:12.33 PE:12.34,1,1,1,,1
-TxLaw/Rules/WA/IrrigationAssessmentCollectionTemplate.lean,WA,IrrigationAssessmentCollectionTemplate,613,26,16,38,,7,WA:51.305 WA:51.306 WA:51.307 WA:51.309 WA:51.310 WA:51.312 WA:51.313 WA:51.302 WA:51.308 WA:51.311 WA:55.354 WA:55.355 WA:55.356 WA:55.359 WA:55.360 WA:55.363 WA:58.305 WA:58.306 WA:58.307 WA:58.309 WA:58.310 WA:58.313 GV:311.002 GV:311.014,1,1,1,,1
-TxLaw/Rules/WA/WaterRightNonuseCancellation.lean,WA,WaterRightNonuseCancellation,581,34,0,36,,8,WA:11.146 WA:11.172 WA:11.173 WA:11.002 WA:11.145 WA:11.1381 WA:11.171 WA:11.174 WA:11.175 WA:11.176 WA:11.177 WA:11.183 WA:11.184 WA:11.185 WA:11.186,1,1,1,,1
+file,code,block,lines,theorems,examples,defs,forbidden,caselaw_stubs,cites,has_cites_guard,redefines_common,compile_ok,clean,messages,passes
+TxLaw/Rules/AG/AgCivilPenaltySplitTemplate.lean,AG,AgCivilPenaltySplitTemplate,386,17,5,16,,3,AG:71.059 AG:71.117 AG:74.008 GV:311.026,1,,1,1,,1
+TxLaw/Rules/AG/AquacultureTheftGrading.lean,AG,AquacultureTheftGrading,326,16,6,16,,3,AG:134.022 AG:134.023 AG:134.020 AG:134.001 AG:134.005 PE:31.03 PE:31.01 PE:31.08 PE:1.03 PE:12.34 GV:311.026 GV:311.025 GV:311.002 AG:1.002,1,,1,1,,1
+TxLaw/Rules/AG/InspectionFeeLatePenalties.lean,AG,InspectionFeeLatePenalties,544,24,9,33,,5,AG:63.072 AG:63.073 AG:141.072 AG:141.073 AG:63.071 AG:141.071 AG:63.001 AG:141.001 AG:63.033 AG:141.023 AG:63.035 AG:141.025 AG:63.074 AG:63.146 AG:141.145 AG:63.003 AG:141.003 GV:2001.003 GV:2001.054 ED:61.003 ED:88.001,1,,1,1,,1
+TxLaw/Rules/AG/PesticidePenalties.lean,AG,PesticidePenalties,487,20,6,26,,1,AG:76.1555 AG:76.156 AG:76.202 AG:76.201 AG:12.020 AG:76.001 AG:76.004 GV:311.026,1,,1,1,,1
+TxLaw/Rules/AL/AlcoholExciseTaxes.lean,AL,AlcoholExciseTaxes,584,25,6,37,,4,AL:201.03 AL:201.04 AL:201.06 AL:201.07 AL:203.01 AL:1.02 AL:1.04 AL:201.01 AL:201.011 AL:201.02 AL:201.17 AL:203.02 AL:203.03 AL:203.10 GV:311.026,1,,1,1,,1
+TxLaw/Rules/AL/AlcoholHoursOfSale.lean,AL,AlcoholHoursOfSale,658,24,3,53,,9,AL:105.01 AL:105.02 AL:105.03 AL:105.04 AL:105.05 AL:105.051 AL:105.06 AL:105.07 AL:105.08 AL:105.081 AL:105.082 AL:105.09 AL:105.091 AL:1.04 AL:25.01 AL:26.01 AL:28.01 AL:29.01 AL:29.02 AL:69.01 AL:71.01 GV:662.003 GV:311.021 GV:311.026,1,,1,1,,1
+TxLaw/Rules/AL/FurnishingAlcoholAndDramShop.lean,AL,FurnishingAlcoholAndDramShop,496,22,5,29,,4,AL:106.06 AL:106.16 AL:2.01 AL:2.02 AL:2.03 AL:106.01 AL:1.04 CP:129.001 PE:7.02,1,,1,1,,1
+TxLaw/Rules/AL/MinorAlcoholOffenses.lean,AL,MinorAlcoholOffenses,616,24,5,46,,5,AL:106.01 AL:106.03 AL:106.04 AL:106.071 AL:106.02 AL:106.025 AL:106.05 AL:106.07 AL:106.115 AL:109.61 AL:1.02 FA:51.02 GV:311.014 PE:8.07 PE:12.21 PE:12.22 PE:12.23,1,,1,1,,1
+TxLaw/Rules/BC/DtpaDamagesAndNotice.lean,BC,DtpaDamagesAndNotice,619,30,10,47,,10,BC:17.45 BC:17.50 BC:17.505 BC:17.506,1,,1,1,,1
+TxLaw/Rules/BC/DtpaStateEnforcementPenalties.lean,BC,DtpaStateEnforcementPenalties,545,24,15,31,,5,BC:17.47 BC:17.45 BC:17.43 BC:17.44 BC:17.48 GV:311.002 GV:311.005 GV:311.014,1,,1,1,,1
+TxLaw/Rules/BC/HomeSolicitationCancellation.lean,BC,HomeSolicitationCancellation,698,30,7,50,,4,BC:601.001 BC:601.002 BC:601.051 BC:601.052 BC:601.053 BC:601.101 BC:601.102 BC:601.103 BC:601.154 BC:601.201 BC:601.202 BC:1.205 BC:1.206 GV:311.002 GV:311.014,1,,1,1,,1
+TxLaw/Rules/BC/PyramidPromotionalScheme.lean,BC,PyramidPromotionalScheme,535,23,5,36,,5,BC:17.461 GV:311.005 GV:311.014 PE:12.35 PE:2.03 PE:1.03,1,,1,1,,1
+TxLaw/Rules/BC/SalesDepositAndLimitations.lean,BC,SalesDepositAndLimitations,598,25,11,33,,6,BC:2.718 BC:2.725 BC:2.706 BC:2.710 BC:2.106,1,,1,1,,1
+TxLaw/Rules/BO/EntityFilingFees.lean,BO,EntityFilingFees,585,23,13,64,,6,BO:4.151 BO:4.152 BO:4.153 BO:4.154 BO:4.155 BO:4.158 BO:21.908,1,,1,1,,1
+TxLaw/Rules/BO/ShareholderMeetingNotice.lean,BO,ShareholderMeetingNotice,507,18,9,30,,2,BO:21.351 BO:21.352 BO:21.353 BO:21.357 BO:6.101 BO:6.102 BO:6.051 BO:21.3531 BO:21.355 BO:21.456 BO:21.655 BO:3.005 BO:1.051 GV:311.014 GV:311.026,1,,1,1,,1
+TxLaw/Rules/BO/ShareholderVoteThresholds.lean,BO,ShareholderVoteThresholds,681,23,10,34,,5,BO:21.358 BO:21.359 BO:21.364 BO:21.365 BO:21.363 BO:21.366 BO:21.155,1,,1,1,,1
+TxLaw/Rules/BO/TerminatedEntityClaims.lean,BO,TerminatedEntityClaims,511,15,11,31,,5,BO:11.356 BO:11.358 BO:11.359 BO:11.001 BO:11.053 BO:1.051 GV:311.014 GV:311.016,1,,1,1,,1
+TxLaw/Rules/CN/LegislativeVoteThresholds.lean,CN,LegislativeVoteThresholds,684,32,10,45,,10,CN:17.1 CN:4.14 CN:3.39 CN:3.10 CN:15.3 CN:3.5 CN:3.2,1,,1,1,,1
+TxLaw/Rules/CN/OfficeQualifications.lean,CN,OfficeQualifications,593,22,6,46,,4,CN:3.6 CN:3.7 CN:4.4 CN:5.2 CN:5.7 CN:5.28 CN:6.1 CN:6.2 CN:3.19 CN:4.3 CN:16.2,1,,1,1,,1
+TxLaw/Rules/CN/TaxSaleRedemption.lean,CN,TaxSaleRedemption,559,21,1,37,,3,CN:8.13 TX:34.21 TX:34.01 TX:34.05 TX:1.03 GV:311.002 GV:311.005 GV:311.014 GV:662.003,1,,1,1,,1
+TxLaw/Rules/CP/AdversePossessionPeriods.lean,CP,AdversePossessionPeriods,517,24,10,30,,4,CP:16.021 CP:16.022 CP:16.023 CP:16.024 CP:16.025 CP:16.026 CP:16.0265 CP:16.030 CP:16.061 CP:1.002 GV:311.005 GV:311.014 GV:311.026,1,,1,1,,1
+TxLaw/Rules/CP/CivilLimitations.lean,CP,CivilLimitations,621,24,9,31,,3,CP:1.002 CP:16.001 CP:16.002 CP:16.003 CP:16.0031 CP:16.004 CP:16.0045 CP:16.010 CP:16.022 CP:16.027 CP:16.028 CP:16.051 CP:16.062 CP:16.063 CP:16.072 GV:311.002 GV:311.005 GV:311.014 GV:311.021 GV:311.026 TX:33.54 TX:33.94 TX:33.95 PE:22.011,1,,1,1,,1
+TxLaw/Rules/CP/ExemplaryDamagesCap.lean,CP,ExemplaryDamagesCap,550,25,10,31,,3,CP:41.008 CP:41.001 CP:41.002 CP:41.003 CP:41.004 CP:41.005 CP:41.006 CP:74.001 CP:99.001 CP:99.002 CP:99.006 PE:6.02 PE:6.03 PE:22.04 PE:31.03 PE:32.21 PE:32.43 PE:49.07 PE:49.08,1,,1,1,,1
+TxLaw/Rules/CP/HealthCareLiabilityCaps.lean,CP,HealthCareLiabilityCaps,574,22,8,25,,1,CP:74.301 CP:74.303 CP:74.001 CP:74.002 CP:74.302 CP:41.001 CP:101.023 CP:102.003 CP:108.002,1,,1,1,,1
+TxLaw/Rules/CP/ProportionateResponsibility.lean,CP,ProportionateResponsibility,526,19,4,28,,5,CP:33.001 CP:33.002 CP:33.003 CP:33.004 CP:33.011 CP:33.012 CP:33.013 CP:33.015 CP:33.016 CP:33.017 CP:74.001 CP:82.005 LA:401.011,1,,1,1,,1
+TxLaw/Rules/CP/SupersedeasSecurityCap.lean,CP,SupersedeasSecurityCap,463,17,7,24,,2,CP:52.006 CP:52.001 CP:52.005 CP:52.007 CP:41.001,1,,1,1,,1
+TxLaw/Rules/CP/TcpaMotionTimeline.lean,CP,TcpaMotionTimeline,644,18,4,41,,3,CP:27.003 CP:27.004 CP:27.005 CP:27.006 CP:27.008 CP:27.009 CP:27.010,1,,1,1,,1
+TxLaw/Rules/CP/TheftLiabilityAct.lean,CP,TheftLiabilityAct,471,18,6,22,,3,CP:134.001 CP:134.002 CP:134.003 CP:134.004 CP:134.005 PE:31.03 PE:31.04 PE:31.06 PE:31.07 PE:31.11 PE:31.12 PE:31.13 PE:31.14 PE:31.05 PE:31.20,1,,1,1,,1
+TxLaw/Rules/CR/CommunitySupervisionPeriods.lean,CR,CommunitySupervisionPeriods,521,23,13,32,,5,CR:42A.053 CR:42A.103 CR:42A.753 CR:42A.001 CR:42A.054 CR:42A.055 CR:42A.056 CR:42A.057 CR:42A.102 CR:42A.453 CR:42A.551 CR:42A.553 CR:42A.752 CR:42A.757 PE:12.32 PE:12.33 PE:12.34 PE:12.35 PE:25.02 PE:30.02,1,,1,1,,1
+TxLaw/Rules/CR/CrimeVictimCompensationLimits.lean,CR,CrimeVictimCompensationLimits,491,16,10,22,,3,CR:56B.106 CR:56B.003 CR:56B.154 CR:56B.263 CR:56B.109,1,,1,1,,1
+TxLaw/Rules/CR/CriminalLimitations.lean,CR,CriminalLimitations,752,22,5,89,,8,CR:12.01 CR:12.015 CR:12.02 CR:12.03 CR:12.04 CR:12.05 PE:15.01 PE:15.02 PE:15.03 PE:19.01 PE:19.02 PE:19.03 PE:19.04 PE:19.05 PE:20.03 PE:20.04 PE:20A.01 PE:20A.02 PE:20A.03 PE:21.02 PE:21.11 PE:22.01 PE:22.011 PE:22.02 PE:22.021 PE:22.04 PE:22.041 PE:25.01 PE:25.03 PE:25.11 PE:28.02 PE:29.02 PE:29.03 PE:30.02 PE:31.23 PE:32.21 PE:32.60 PE:34.02 PE:35.02 PE:35A.02 PE:37.02 PE:37.03 PE:37.09 PE:38.17 PE:42.08 PE:43.032 PE:43.05 PE:43.25 PE:43.26 PE:71.02 TN:550.021 FA:71.0021 FA:71.003 FA:71.005 FA:261.109 TX:162.405,1,,1,1,,1
+TxLaw/Rules/CR/ExpunctionWaitingPeriods.lean,CR,ExpunctionWaitingPeriods,506,19,11,31,,3,CR:55A.001 CR:55A.002 CR:55A.051 CR:55A.052 CR:55A.053 CR:55A.054 CR:55A.151 CR:55A.152 CR:55A.153 CR:55A.154 CR:55A.203 CR:55A.253 CR:55A.254,1,,1,1,,1
+TxLaw/Rules/CR/FineDischargeCredits.lean,CR,FineDischargeCredits,546,31,11,32,,6,CR:43.09 CR:43.10 CR:45A.002 CR:45A.003 GV:311.002 GV:311.021,1,,1,1,,1
+TxLaw/Rules/CR/JurySizeAndPeremptoryChallenges.lean,CR,JurySizeAndPeremptoryChallenges,465,20,11,21,,2,CR:33.01 CR:33.011 CR:35.15 CR:35.26 CR:36.29 CR:45A.159 GV:25.0007 GV:311.002 GV:311.012 GV:311.025 GV:311.026 PE:12.03 PE:12.04,1,,1,1,,1
+TxLaw/Rules/CR/ReleaseBecauseOfDelay.lean,CR,ReleaseBecauseOfDelay,525,19,15,32,,6,CR:17.151 CR:17.03 CR:17.09 CR:2A.151 PE:1.07 PE:12.02 PE:12.03 PE:12.04 PE:12.21 PE:12.22 PE:12.23 GV:311.002 GV:311.014 HS:841.081 CN:1.11d,1,,1,1,,1
+TxLaw/Rules/CV/ExcursionTrainLiability.lean,CV,ExcursionTrainLiability,447,18,7,35,,5,CV:9030,1,,1,1,,1
+TxLaw/Rules/ED/ClassSizeAndOperatingMinutes.lean,ED,ClassSizeAndOperatingMinutes,604,28,9,41,,8,ED:25.081 ED:25.112 ED:25.0815 ED:25.084 ED:29.0821 ED:48.005 ED:25.0811 ED:25.0812 ED:25.113,1,,1,1,,1
+TxLaw/Rules/ED/PrekindergartenEligibility.lean,ED,PrekindergartenEligibility,546,23,6,42,,5,ED:29.153 ED:29.1531 ED:29.1532 ED:7.056 ED:25.001 FA:262.201 GV:3106.002 GV:3106.003 GV:3106.004,1,,1,1,,1
+TxLaw/Rules/ED/SchoolAttendance.lean,ED,SchoolAttendance,705,28,15,42,,6,ED:25.085 ED:25.086 ED:25.092 ED:18.001 ED:18.002 ED:79.01 ED:79.10 ED:87.505 ED:96.707 ED:105.301,1,,1,1,,1
+TxLaw/Rules/ED/TeacherContractDeadlines.lean,ED,TeacherContractDeadlines,556,22,3,38,,4,ED:21.105 ED:21.206 ED:21.210 ED:21.401 ED:21.002 ED:21.101 ED:21.102 ED:21.201 ED:25.081 GV:311.014 GV:311.016,1,,1,1,,1
+TxLaw/Rules/EL/CampaignReportSchedule.lean,EL,CampaignReportSchedule,571,28,3,21,,5,EL:254.063 EL:254.064 EL:254.037 EL:254.038 EL:254.065 EL:254.066 EL:254.093 EL:254.096 EL:1.006,1,,1,1,,1
+TxLaw/Rules/EL/EarlyVotingPeriod.lean,EL,EarlyVotingPeriod,461,17,7,24,,6,EL:85.001 EL:1.006 EL:2.025 EL:41.001 EL:41.007 EL:85.005 EL:85.006 EL:203.004 EL:203.013 GV:662.003,1,,1,1,,1
+TxLaw/Rules/EL/JudicialContributionLimits.lean,EL,JudicialContributionLimits,707,30,13,43,,5,EL:253.153 EL:253.155 EL:253.157 EL:253.151 EL:253.152 EL:253.1541 EL:253.158 EL:253.159 EL:253.1601 EL:253.162 EL:253.1621 EL:253.167 EL:253.176 EL:251.001 EL:1.003 GV:311.005 GV:311.021 GV:311.025 GV:311.026,1,,1,1,,1
+TxLaw/Rules/EL/MailBallotEligibility.lean,EL,MailBallotEligibility,665,25,11,34,,3,EL:82.001 EL:82.002 EL:82.003 EL:82.004 EL:84.007 EL:84.002 EL:84.008 EL:84.009 EL:86.0015 EL:85.001 EL:1.006 EL:11.002 EL:82.005 EL:82.007 EL:82.008 EL:1.003 EL:31.122 GV:311.005 GV:311.014,1,,1,1,,1
+TxLaw/Rules/EL/PrimaryFilingFeeAndPetition.lean,EL,PrimaryFilingFeeAndPetition,580,25,5,47,,3,EL:172.024 EL:172.025 EL:172.021 EL:141.062 EL:52.092 EL:1.005,1,,1,1,,1
+TxLaw/Rules/EL/VoterEligibility.lean,EL,VoterEligibility,604,24,6,38,,7,EL:11.002 EL:13.001 EL:13.143 EL:1.005 EL:1.006 EL:1.007 EL:1.015 EL:1.020 EL:11.001 EL:11.003 EL:11.004 EL:13.002 EL:13.042 EL:13.072 EL:13.073 EL:13.144 EL:15.025 EL:16.002 EL:16.003 EL:16.031 EL:82.005 GV:311.005 GV:311.014 GV:662.003 CN:6.1 CN:6.2,1,,1,1,,1
+TxLaw/Rules/ES/EstateClaimsPriority.lean,ES,EstateClaimsPriority,452,19,2,27,,3,ES:355.102 ES:355.103 ES:355.104 ES:355.108 ES:355.151 ES:355.153 ES:353.053 ES:353.054 ES:353.101 ES:353.102 ES:353.103 ES:353.104 ES:353.105 ES:352.052 ES:355.051,1,,1,1,,1
+TxLaw/Rules/ES/FiduciaryCompensation.lean,ES,FiduciaryCompensation,593,21,5,34,,4,ES:352.001 ES:352.002 ES:352.003 ES:352.004 ES:1155.001 ES:1155.002 ES:1155.003 ES:1155.004 ES:1155.005 ES:1155.006 ES:1155.007 ES:1155.008 ES:1155.202,1,,1,1,,1
+TxLaw/Rules/ES/IntestateShares.lean,ES,IntestateShares,770,28,4,75,,9,ES:201.001 ES:201.002 ES:201.003 ES:201.101 ES:201.051 ES:201.052 ES:201.056 ES:201.057 ES:201.102 ES:201.103 PR:71.001 PR:71.002,1,,1,1,,1
+TxLaw/Rules/ES/SmallEstateAffidavit.lean,ES,SmallEstateAffidavit,621,22,8,41,,8,ES:205.001 ES:205.002 ES:205.003 ES:205.004 ES:205.005 ES:205.006 ES:205.007 ES:205.008 ES:205.009 ES:353.051 ES:353.052 ES:101.001 ES:255.152 ES:202.002 ES:22.010 ES:22.012 ES:22.013 ES:22.015 ES:22.018 ES:22.031 ES:22.034,1,,1,1,,1
+TxLaw/Rules/ES/WillFormalitiesAndProbateDeadline.lean,ES,WillFormalitiesAndProbateDeadline,661,24,7,45,,6,ES:251.001 ES:251.051 ES:251.052 ES:251.053 ES:256.003 ES:256.053 ES:256.054 ES:301.002 ES:501.001 ES:501.006 ES:251.104 ES:251.107 ES:22.034 ES:21.002 GV:311.005 GV:311.014,1,,1,1,,1
+TxLaw/Rules/FA/ChildSupportGuidelines.lean,FA,ChildSupportGuidelines,545,35,6,25,,7,FA:154.125 FA:154.126 FA:154.061 FA:154.062 FA:154.121 FA:154.122 FA:154.123 FA:154.124 FA:154.127 FA:154.128 FA:154.129 FA:154.130 FA:101.033 FA:101.034 FI:341.201 GV:311.002 GV:311.012 GV:311.026,1,,1,1,,1
+TxLaw/Rules/FA/MarriageAndDivorceWaitingPeriods.lean,FA,MarriageAndDivorceWaitingPeriods,670,21,10,46,,5,FA:2.003 FA:2.101 FA:2.201 FA:2.204 FA:6.702 FA:2.013 FA:2.009 FA:2.203 FA:6.110 FA:31.007 FA:71.004 FA:1.001 FA:1.003 FA:101.001 FA:101.030 GV:311.002 GV:311.005 GV:311.014,1,,1,1,,1
+TxLaw/Rules/FA/ParentagePresumptionAndLimits.lean,FA,ParentagePresumptionAndLimits,628,21,4,35,,4,FA:160.204 FA:160.606 FA:160.607 FA:160.609 FA:160.102 FA:160.201 FA:160.302 FA:160.305 FA:160.307 FA:160.308 FA:160.602 FA:160.608 GV:311.014,1,,1,1,,1
+TxLaw/Rules/FA/ProtectiveOrderDuration.lean,FA,ProtectiveOrderDuration,583,27,7,37,,6,FA:85.025 FA:85.001 FA:87.002 CR:7B.007 CR:7B.008 PE:25.11 GV:311.002 GV:311.005,1,,1,1,,1
+TxLaw/Rules/FA/SpousalMaintenance.lean,FA,SpousalMaintenance,581,18,14,39,,6,FA:8.051 FA:8.054 FA:8.055 FA:8.001 FA:8.052 FA:8.053 FA:8.056 FA:8.057 FA:8.060 FA:8.061 FA:1.003 FA:71.004 FA:71.0021 FA:261.001,1,,1,1,,1
+TxLaw/Rules/FA/StandardPossessionSchedule.lean,FA,StandardPossessionSchedule,660,24,14,53,,8,FA:153.312 FA:153.313 FA:153.3101 FA:153.314 FA:153.316 FA:153.317 GV:311.026,1,,1,1,,1
+TxLaw/Rules/FI/ConsumerLoanRateBrackets.lean,FI,ConsumerLoanRateBrackets,564,33,6,30,,8,FI:342.201 FI:341.202 FI:341.203 FI:341.201 FI:341.204 FI:341.001 FI:342.001 FI:342.002 FI:342.005 FI:342.251 FI:342.252 FI:342.259,1,,1,1,,1
+TxLaw/Rules/FI/JudgmentInterest.lean,FI,JudgmentInterest,561,31,8,27,,4,FI:304.002 FI:304.003 FI:304.005 FI:304.001 FI:304.004 FI:304.006 FI:304.007 FI:304.301 FI:304.302 FI:301.002 FI:302.002 FA:157.265 FI:1.002 GV:311.002 GV:311.003 GV:311.005 GV:311.014,1,,1,1,,1
+TxLaw/Rules/FI/LicenseFeeLapseTemplate.lean,FI,LicenseFeeLapseTemplate,493,23,6,26,,4,FI:342.154 FI:342.155 FI:348.506 FI:348.507 FI:14.107 FI:14.112 FI:342.106 FI:348.5055 FI:342.1555 FI:348.5065 FI:1.002 GV:311.014 GV:311.002 FI:351.154 FI:351.155 FI:353.506 FI:353.507 FI:393.612 FI:393.613,1,,1,1,,1
+TxLaw/Rules/FI/PawnServiceCharges.lean,FI,PawnServiceCharges,572,26,9,37,,4,FI:371.157 FI:371.158 FI:371.159 FI:371.160 FI:371.161 FI:371.169 FI:371.004 FI:371.156 FI:371.003 FI:341.203 FI:1.002 GV:311.014 GV:311.021 GV:311.026,1,,1,1,,1
+TxLaw/Rules/FI/UsuryCeilings.lean,FI,UsuryCeilings,681,34,7,40,,7,FI:302.001 FI:302.002 FI:303.002 FI:303.003 FI:303.009 FI:301.002 FI:303.001 FI:303.004 FI:303.005 FI:303.006 FI:303.007 FI:303.008 FI:303.010 FI:303.011 FI:303.013 FI:303.014 FI:303.015 FI:303.101 FI:303.106 FI:303.301 FI:305.001 FI:305.002 FI:305.003 FI:305.004 FI:342.004 FI:342.455 FI:345.001 FI:345.002 FI:346.003 GV:311.026,1,,1,1,,1
+TxLaw/Rules/GV/ComputationOfTime.lean,GV,ComputationOfTime,591,24,8,28,,1,GV:311.014 GV:311.005 GV:311.002 GV:311.003 GV:311.011 GV:311.016 GV:311.026 GV:312.001 GV:312.011 GV:662.001 GV:662.003 GV:662.004 GV:662.005 GV:662.021 GV:662.022,1,,1,1,,1
+TxLaw/Rules/GV/FortyYearMaturityTemplate.lean,GV,FortyYearMaturityTemplate,390,19,6,22,,3,GV:1473.006 GV:1473.001 GV:1473.004 GV:1473.008 GV:1432.008 GV:1432.001 GV:1432.002 GV:1432.004 GV:1432.013 GV:1432.015 GV:1.002 GV:311.002 GV:311.003 GV:311.005 GV:311.011 GV:311.014 GV:311.021 GV:311.026 SD:3851.155 SD:3851.154 SD:6915.105 SD:6915.101 SD:6915.151 SD:1.001 SD:1.002,1,,1,1,,1
+TxLaw/Rules/GV/HandgunLicenseEligibility.lean,GV,HandgunLicenseEligibility,715,31,11,52,,4,GV:411.172 GV:411.171 GV:411.1711 GV:411.173 GV:311.014 PE:42.01 PE:46.06,1,,1,1,,1
+TxLaw/Rules/GV/JuryServiceQualificationsAndPay.lean,GV,JuryServiceQualificationsAndPay,636,23,8,47,,3,GV:62.102 GV:62.103 GV:62.1031 GV:62.101 GV:62.106 GV:62.011 GV:62.001 GV:62.107 GV:62.108 GV:62.104 GV:62.105 GV:62.109 GV:61.001 GV:61.0011 GV:61.0015,1,,1,1,,1
+TxLaw/Rules/GV/OpenMeetingsNotice.lean,GV,OpenMeetingsNotice,611,20,9,33,,7,GV:551.041 GV:551.043 GV:551.045 GV:551.001 GV:551.0411 GV:551.042 GV:551.044 GV:551.046 GV:551.047 GV:551.048 GV:551.049 GV:551.050 GV:551.051 GV:551.053 GV:551.054 GV:551.055 GV:551.056 GV:551.1281 GV:551.1283 GV:551.141 GV:551.142 GV:552.0031 GV:311.002 GV:311.005 GV:311.011 GV:311.014 GV:662.003 GV:662.021 TX:1.04 TX:26.04,1,,1,1,,1
+TxLaw/Rules/GV/PromptPaymentAct.lean,GV,PromptPaymentAct,719,29,4,48,,7,GV:2251.001 GV:2251.002 GV:2251.003 GV:2251.004 GV:2251.021 GV:2251.022 GV:2251.023 GV:2251.024 GV:2251.025 GV:2251.026 GV:2251.027 GV:2251.028 GV:2251.029 GV:2251.030 GV:2251.042 GV:2251.043 GV:2251.051 GV:2251.052 GV:2251.053 GV:2251.054 GV:311.001 GV:311.002 GV:311.003 GV:311.005 GV:311.014 GV:311.025 GV:311.026 GV:311.031 GV:402.0212,1,,1,1,,1
+TxLaw/Rules/GV/PublicInformationDeadlines.lean,GV,PublicInformationDeadlines,699,24,8,46,,5,GV:552.221 GV:552.301 GV:552.308 GV:552.0031 GV:552.3031 GV:552.309 GV:552.302 GV:552.303 GV:552.225 GV:552.222 GV:552.2211 GV:552.2325 GV:552.234 GV:552.2615 GV:552.263 GV:552.306 GV:552.324 GV:552.328 GV:552.371 GV:311.002 GV:311.014 GV:311.026 GV:662.003 GV:662.011 GV:662.021 CR:2B.0113 CR:2B.0114,1,,1,1,,1
+TxLaw/Rules/GV/StateLongevityPay.lean,GV,StateLongevityPay,636,27,13,40,,8,GV:659.041 GV:659.042 GV:659.043 GV:659.044 GV:659.0445 GV:659.045 GV:659.046 GV:659.047 GV:659.302 GV:659.303,1,,1,1,,1
+TxLaw/Rules/HR/MedicaidFraudCivilRemedies.lean,HR,MedicaidFraudCivilRemedies,488,20,7,31,,3,HR:36.052 HR:36.006 HR:36.001 HR:36.0011 HR:36.007 HR:36.051 HR:48.002 HR:1.002 GV:311.002 GV:311.014 GV:311.016 GV:311.026 FI:304.003 FI:304.101 FI:304.102 FI:304.103 FI:304.104,1,,1,1,,1
+TxLaw/Rules/HR/SnapBenefitFraud.lean,HR,SnapBenefitFraud,424,23,4,22,,3,HR:33.011 PE:12.21 PE:12.34,1,,1,1,,1
+TxLaw/Rules/HR/TanfTimeLimits.lean,HR,TanfTimeLimits,591,26,9,43,,5,HR:31.0065 HR:31.0041 HR:31.002 HR:31.003 HR:31.012,1,,1,1,,1
+TxLaw/Rules/HS/AdministrativePenaltyAmountTemplate.lean,HS,AdministrativePenaltyAmountTemplate,480,26,8,27,,3,HS:248.102 HS:481.302 HS:485.102 HS:486.022 HS:501.102 HS:141.019 HS:141.016 HS:141.017 HS:141.018 HS:141.020 HS:248.101 HS:248.108 HS:248.111 HS:481.301 HS:481.311 HS:485.101 HS:485.111 HS:486.021 HS:486.031 HS:501.101 HS:501.111 GV:311.002 GV:311.014,1,,1,1,,1
+TxLaw/Rules/HS/AdministrativePenaltyResponseTemplate.lean,HS,AdministrativePenaltyResponseTemplate,646,22,3,40,,7,HS:248.103 HS:248.104 HS:248.105 HS:485.103 HS:485.104 HS:485.105 HS:501.103 HS:501.104 HS:501.105 HS:243.015 HS:243.016 HS:244.015 HS:244.016 HS:254.205 HS:254.206 HS:248.106 HS:248.107 HS:248.108 HS:248.109 GV:311.002 GV:311.014,1,,1,1,,1
+TxLaw/Rules/HS/ControlledSubstanceDelivery.lean,HS,ControlledSubstanceDelivery,773,26,8,62,,3,HS:481.112 HS:481.113 HS:481.114 HS:481.1122 HS:481.115 HS:481.116 HS:481.1161 HS:481.117 HS:481.118 HS:481.1121 HS:481.1123 HS:481.002 HS:481.101 HS:481.108 HS:481.134 HS:481.140 HS:481.141 PE:12.04 PE:12.21 PE:12.22 PE:12.32 PE:12.33 PE:12.34 PE:12.35,1,,1,1,,1
+TxLaw/Rules/HS/ControlledSubstancePossession.lean,HS,ControlledSubstancePossession,695,23,7,68,,4,HS:481.115 HS:481.116 HS:481.117 HS:481.002 HS:481.101 HS:481.134 HS:1.002 GV:311.014 PE:12.21 PE:12.32 PE:12.33 PE:12.34 PE:12.35,1,,1,1,,1
+TxLaw/Rules/HS/LocalProviderParticipationTemplate.lean,HS,LocalProviderParticipationTemplate,517,27,8,23,,3,HS:291.001 HS:291.002 HS:291.003 HS:291.051 HS:291.052 HS:291.101 HS:291.103 HS:291.151 HS:291.152 HS:291.153 HS:291.154 HS:311.032 HS:311.033 CN:5.18,1,,1,1,,1
+TxLaw/Rules/HS/MarihuanaGrading.lean,HS,MarihuanaGrading,519,20,7,40,,1,HS:481.120 HS:481.121 HS:481.002 HS:481.122 HS:481.134 PE:12.21 PE:12.22 PE:12.32 PE:12.33 PE:12.34 PE:12.35,1,,1,1,,1
+TxLaw/Rules/HS/TobaccoAge21.lean,HS,TobaccoAge21,500,17,8,31,,2,HS:161.081 HS:161.0815 HS:161.082 HS:161.0825 HS:161.083 HS:161.088 HS:161.251 HS:161.252 HS:161.253 HS:161.255 HS:161.257 PE:12.23,1,,1,1,,1
+TxLaw/Rules/Houston/Ch01GeneralProvisions.lean,Houston,Ch01GeneralProvisions,585,34,11,37,,4,OC:53.021 CP:132.001 GV:411.122 GV:411.087 LG:54.001 GV:406.101,1,,1,1,,1
+TxLaw/Rules/Houston/Ch02Administration.lean,Houston,Ch02Administration,1258,33,21,114,,2,CP:101.023 CP:101.101 BC:3.506 LG:203.044 LG:203.025 LG:202.001 LG:252.021 LG:54.001 PE:30.05 PE:46.03 GV:618.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch02CouncilRules.lean,Houston,Ch02CouncilRules,721,21,14,61,,3,PE:42.01 PE:42.05,1,,1,1,,1
+TxLaw/Rules/Houston/Ch03AlcoholicBeverages.lean,Houston,Ch03AlcoholicBeverages,611,14,22,41,,4,AL:109.33 AL:109.59 AL:11.38 AL:61.36 ED:38.007 HR:42.002,1,,1,1,,1
+TxLaw/Rules/Houston/Ch04Ambulances.lean,Houston,Ch04Ambulances,489,15,14,33,,2,HS:773.003 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch05Amusements.lean,Houston,Ch05Amusements,1095,37,28,94,,3,OC:1702.002 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch06Animals.lean,Houston,Ch06Animals,1461,35,26,166,,6,HS:826.021 HS:822.001 HS:822.003 HS:822.041 HS:822.042 HS:822.0421 HS:822.0424 HS:822.045 HS:823.001 HS:823.005 HS:829.001 AG:142.001 BC:71.002 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch07SecondhandDealers.lean,Houston,Ch07SecondhandDealers,1075,35,18,112,,6,OC:1956.001 OC:1956.037 OC:1956.038 OC:1956.051 OC:1956.063 OC:1956.123 CP:132.001 PE:37.09 PE:37.10 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch08AutoDealersWreckers.lean,Houston,Ch08AutoDealersWreckers,908,25,13,128,,4,OC:2303.155 OC:2303.160 OC:2302.251 OC:2308.001 OC:2308.451 OC:53.021 OC:2301.002 TN:501.091 TN:547.001 TN:683.001 CP:132.001 FI:371.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch09AirportOperations.lean,Houston,Ch09AirportOperations,605,10,20,54,,2,PE:49.01 PE:30.05 PE:2.03 TN:521.001 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch09GroundTransportation.lean,Houston,Ch09GroundTransportation,548,12,18,44,,2,TN:451.001 OC:2402.001 IN:1954.001 TN:643.102,1,,1,1,,1
+TxLaw/Rules/Houston/Ch09HazardAreas.lean,Houston,Ch09HazardAreas,332,11,7,31,,2,LG:241.001 LG:241.011 LG:241.032 GV:791.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch09Heliports.lean,Houston,Ch09Heliports,422,8,13,44,,2,HS:241.003,1,,1,1,,1
+TxLaw/Rules/Houston/Ch09LandUse.lean,Houston,Ch09LandUse,485,14,9,36,,3,LG:241.001 LG:241.003 GV:791.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch09Petroleum.lean,Houston,Ch09Petroleum,184,5,5,13,,1,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch10BuildingStandards.lean,Houston,Ch10BuildingStandards,593,14,8,66,,2,LG:214.001 LG:214.0011 LG:214.002 LG:214.0015 LG:54.033 LG:54.034 LG:54.035 PR:92.331,1,,1,1,,1
+TxLaw/Rules/Houston/Ch10DeedAdjudication.lean,Houston,Ch10DeedAdjudication,511,14,9,55,,2,LG:54.001 LG:54.017 LG:54.032 LG:214.001 LG:212.152 LG:212.153 LG:212.155,1,,1,1,,1
+TxLaw/Rules/Houston/Ch10FireHazards.lean,Houston,Ch10FireHazards,334,9,2,25,,1,LG:54.001 LG:214.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch10General.lean,Houston,Ch10General,384,14,6,25,,2,LG:54.001 LG:51.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch10Habitability.lean,Houston,Ch10Habitability,477,16,11,47,,2,LG:214.219 LG:250.003 LG:250.004 PR:92.153 PR:92.162 ED:61.003,1,,1,1,,1
+TxLaw/Rules/Houston/Ch10HouseMoving.lean,Houston,Ch10HouseMoving,579,17,11,64,,2,LG:54.001 TN:621.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch10Nuisances.lean,Houston,Ch10Nuisances,604,15,10,76,,2,LG:54.001 HS:342.006 HS:342.008 TN:683.071 TN:683.072 TN:683.073 TN:683.074 TN:683.077,1,,1,1,,1
+TxLaw/Rules/Houston/Ch10NumberingModular.lean,Houston,Ch10NumberingModular,381,8,5,43,,0,OC:1202.002 OC:1201.003 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch11Alarms.lean,Houston,Ch11Alarms,657,17,23,67,,4,OC:1702.286 PE:42.06 LG:214.191,1,,1,1,,1
+TxLaw/Rules/Houston/Ch12ConventionFacilities.lean,Houston,Ch12ConventionFacilities,227,12,4,16,,2,LG:54.001 GV:791.011,1,,1,1,,1
+TxLaw/Rules/Houston/Ch13EmergencyManagement.lean,Houston,Ch13EmergencyManagement,265,9,6,15,,2,GV:418.108 GV:418.173 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch14CivilServiceGeneral.lean,Houston,Ch14CivilServiceGeneral,602,15,20,54,,2,LG:143.006 LG:143.002 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch14ExamsAndAppointments.lean,Houston,Ch14ExamsAndAppointments,576,17,12,50,,3,LG:143.047 LG:143.027 LG:51.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch14LayoffsAndResignations.lean,Houston,Ch14LayoffsAndResignations,422,9,12,35,,2,LG:146.001 LG:146.002 LG:51.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,Houston,Ch14LeaveAndDiscipline,504,14,14,45,,2,LG:143.046 LG:174.001 LG:143.052,1,,1,1,,1
+TxLaw/Rules/Houston/Ch14SickAndMilitaryLeave.lean,Houston,Ch14SickAndMilitaryLeave,417,13,14,34,,2,GV:437.202 LG:143.045,1,,1,1,,1
+TxLaw/Rules/Houston/Ch15BusinessPrograms.lean,Houston,Ch15BusinessPrograms,588,16,7,58,,2,LG:271.9051 LG:271.905 LG:252.021 LG:252.0215 GV:2254.004,1,,1,1,,1
+TxLaw/Rules/Houston/Ch15Contracts.lean,Houston,Ch15Contracts,782,16,14,77,,2,LG:252.021 LG:252.043 GV:2253.021 LA:61.019 LA:61.001 PE:31.04 GV:2254.002 GV:573.002,1,,1,1,,1
+TxLaw/Rules/Houston/Ch16MunicipalCourts.lean,Houston,Ch16MunicipalCourts,538,16,15,45,,0,LG:106.002 LG:106.003 LG:134.103 LG:134.154 TN:682.009 TN:682.010,1,,1,1,,1
+TxLaw/Rules/Houston/Ch17FairHousing.lean,Houston,Ch17FairHousing,656,24,16,52,,4,PR:301.021 PR:301.041 PR:301.043 PR:301.090 PR:301.112 PR:301.153 PR:301.154,1,,1,1,,1
+TxLaw/Rules/Houston/Ch18Ethics.lean,Houston,Ch18Ethics,748,17,23,74,,3,PE:36.10 EL:251.001 EL:254.031 GV:553.002 LG:145.003 LG:145.004 LG:171.004 BC:3.104 GV:551.002,1,,1,1,,1
+TxLaw/Rules/Houston/Ch19Floodplain.lean,Houston,Ch19Floodplain,824,28,20,67,,4,WA:16.315 LG:54.001 LG:54.004,1,,1,1,,1
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,Houston,Ch20FoodAndDrugs,577,9,30,65,,1,HS:438.046 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch21Health.lean,Houston,Ch21Health,1056,23,45,72,,3,HS:121.033 HS:382.002 LG:217.042 HS:191.0045 HS:191.022,1,,1,1,,1
+TxLaw/Rules/Houston/Ch22StreetVendors.lean,Houston,Ch22StreetVendors,361,10,11,25,,2,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch23LakeHouston.lean,Houston,Ch23LakeHouston,1042,28,23,100,,4,LG:54.001 PE:9.21 PE:30.05 PW:31.071 PW:31.092 PW:31.105,1,,1,1,,1
+TxLaw/Rules/Houston/Ch24Libraries.lean,Houston,Ch24Libraries,444,14,20,42,,1,PE:30.05,1,,1,1,,1
+TxLaw/Rules/Houston/Ch25ParadesMusicEvents.lean,Houston,Ch25ParadesMusicEvents,795,20,27,66,,4,TX:11.20 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch25SpecialEvents.lean,Houston,Ch25SpecialEvents,838,28,21,65,,3,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch26Delinquent.lean,Houston,Ch26Delinquent,360,7,16,27,,1,TN:683.001 OC:2308.452 OC:2308.456,1,,1,1,,1
+TxLaw/Rules/Houston/Ch26Facilities.lean,Houston,Ch26Facilities,409,8,17,39,,1,OC:2308.004 OC:2308.301 OC:2308.302 OC:2308.257,1,,1,1,,1
+TxLaw/Rules/Houston/Ch26General.lean,Houston,Ch26General,586,15,20,46,,2,TN:681.008 TN:681.006 TN:681.011 OC:2308.354 TN:664.001 TN:551.351,1,,1,1,,1
+TxLaw/Rules/Houston/Ch26Meters.lean,Houston,Ch26Meters,426,11,20,32,,2,LG:54.001 TN:681.006 TN:681.008,1,,1,1,,1
+TxLaw/Rules/Houston/Ch26OffStreet.lean,Houston,Ch26OffStreet,665,15,24,70,,3,TN:551.201 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch26PermitAreas.lean,Houston,Ch26PermitAreas,629,14,25,59,,3,OC:2308.354 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch26Valet.lean,Houston,Ch26Valet,416,8,17,41,,2,LG:54.001 LG:51.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch27MiniWarehouses.lean,Houston,Ch27MiniWarehouses,428,14,14,28,,3,PE:37.09 PE:37.10 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28AdultArcades.lean,Houston,Ch28AdultArcades,338,10,7,38,,2,LG:243.010 LG:243.002,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28AdultEstablishmentFee.lean,Houston,Ch28AdultEstablishmentFee,115,4,1,13,,0,BC:102.052 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28ApartmentCrime.lean,Houston,Ch28ApartmentCrime,222,7,4,27,,2,LG:250.003 LG:250.004 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28BoardingHomes.lean,Houston,Ch28BoardingHomes,208,4,4,28,,1,HS:247.002 HS:242.003 TX:156.001 TX:11.18 HR:42.002 HR:51.002 HR:48.052,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28Byob.lean,Houston,Ch28Byob,209,6,4,22,,1,AL:105.06 AL:1.04 OC:2001.002,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28ConvenienceStores.lean,Houston,Ch28ConvenienceStores,142,2,2,10,,0,LG:250.003 LG:250.004,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28CorrectionalFacilities.lean,Houston,Ch28CorrectionalFacilities,253,7,6,29,,1,LG:54.001 LG:51.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28CreditAccess.lean,Houston,Ch28CreditAccess,156,5,2,17,,0,FI:393.601 FI:393.001 FI:393.627,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28DonationBoxes.lean,Houston,Ch28DonationBoxes,175,6,2,18,,1,BC:17.922 HS:342.006 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28HazardousEnterprises.lean,Houston,Ch28HazardousEnterprises,295,8,7,40,,1,GV:418.178 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28Hotels.lean,Houston,Ch28Hotels,293,6,7,36,,0,LG:54.001 LG:51.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28JuvenileCurfew.lean,Houston,Ch28JuvenileCurfew,207,6,3,17,,1,LG:370.008 FA:31.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28LodgingFacilities.lean,Houston,Ch28LodgingFacilities,135,2,5,16,,0,HS:242.003 HS:247.004 TX:156.001 TX:11.18 HR:42.002 HR:51.002,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28MassageEstablishments.lean,Houston,Ch28MassageEstablishments,138,3,2,11,,0,OC:455.001 OC:455.155 OC:455.104 OC:455.353,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,Houston,Ch28MiscOffenses,769,22,11,89,,3,LG:54.001 PE:43.24 PE:1.07 LG:43.052 PE:43.02,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28ResidentialParking.lean,Houston,Ch28ResidentialParking,198,5,4,24,,0,TN:683.001 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28SecurityCameras.lean,Houston,Ch28SecurityCameras,107,3,2,10,,1,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,Houston,Ch28SexuallyOriented,409,11,6,51,,2,LG:243.010 LG:243.002 PE:22.021 PE:22.011,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28ShortTermRentals.lean,Houston,Ch28ShortTermRentals,193,6,4,21,,1,TX:156.001 PE:20A.02 PE:43.02 PE:43.021 PE:43.03 PE:43.04 PE:43.05 PE:22.02 PE:22.011 PE:22.021 PE:21.02 PE:43.25 PE:43.251 PE:42.01 PE:42.12,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28SyntheticDrugs.lean,Houston,Ch28SyntheticDrugs,92,3,1,7,,0,HS:481.002 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28Towers.lean,Houston,Ch28Towers,232,6,5,32,,0,LG:54.001 GV:551.002,1,,1,1,,1
+TxLaw/Rules/Houston/Ch29ManufacturedHomes.lean,Houston,Ch29ManufacturedHomes,746,12,23,52,,1,LG:54.001 OC:1201.003,1,,1,1,,1
+TxLaw/Rules/Houston/Ch29ParksAndSalesLots.lean,Houston,Ch29ParksAndSalesLots,874,19,14,89,,2,LG:54.001 OC:1201.003,1,,1,1,,1
+TxLaw/Rules/Houston/Ch30NoiseMore.lean,Houston,Ch30NoiseMore,348,8,10,26,,1,HS:437.029 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch31OilGas.lean,Houston,Ch31OilGas,756,18,23,80,,3,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch32Parks.lean,Houston,Ch32Parks,1058,18,36,92,,2,EL:43.031 LG:306.001 HR:121.002 HR:42.041 LG:229.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch33HistoricPreservation.lean,Houston,Ch33HistoricPreservation,613,12,10,71,,2,LG:315.006 LG:211.003 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch33PlanningCommission.lean,Houston,Ch33PlanningCommission,296,8,7,30,,2,LG:212.002 LG:211.007 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch33PlansAndDistricts.lean,Houston,Ch33PlansAndDistricts,417,10,2,49,,3,LG:211.003 LG:211.007 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch33Trees.lean,Houston,Ch33Trees,788,19,24,73,,4,PR:82.003 LG:54.001 LG:212.002,1,,1,1,,1
+TxLaw/Rules/Houston/Ch34PoliceFire.lean,Houston,Ch34PoliceFire,915,27,33,94,,2,LG:341.012 GV:752.053 HS:361.001 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch35PrisonFarm.lean,Houston,Ch35PrisonFarm,267,11,10,17,,2,CR:45A.262 CR:45A.264 CR:43.09 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch36PublicCharities.lean,Houston,Ch36PublicCharities,597,12,18,54,,2,LG:104.001 TN:552.0071 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch37Utilities.lean,Houston,Ch37Utilities,470,10,16,44,,2,UT:31.002 UT:101.003 UT:51.002 WA:13.002,1,,1,1,,1
+TxLaw/Rules/Houston/Ch38Railroads.lean,Houston,Ch38Railroads,686,18,21,65,,3,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch39SolidWaste.lean,Houston,Ch39SolidWaste,1093,35,39,106,,5,LG:376.001 HS:365.011 HS:361.003 PE:37.10 LG:54.001 PE:6.02 PE:12.23,1,,1,1,,1
+TxLaw/Rules/Houston/Ch40Excavation.lean,Houston,Ch40Excavation,461,8,20,49,,1,LG:283.057 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch40General.lean,Houston,Ch40General,646,16,23,62,,2,TN:552.0071 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch40PipelinesPaving.lean,Houston,Ch40PipelinesPaving,454,8,14,49,,2,TX:182.025 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch40RelocationVehiclesNewsracks.lean,Houston,Ch40RelocationVehiclesNewsracks,440,9,18,38,,1,TN:502.001 OC:2308.452,1,,1,1,,1
+TxLaw/Rules/Houston/Ch40RightOfWaySidewalks.lean,Houston,Ch40RightOfWaySidewalks,523,13,14,52,,2,LG:284.002 LG:284.157 LG:283.057 LG:212.904,1,,1,1,,1
+TxLaw/Rules/Houston/Ch40StreetWork.lean,Houston,Ch40StreetWork,567,11,29,56,,1,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch40TelecomAlleysObstructions.lean,Houston,Ch40TelecomAlleysObstructions,490,12,18,52,,2,LG:283.057 LG:283.001 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch40VendingWellsRacing.lean,Houston,Ch40VendingWellsRacing,373,8,11,47,,1,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch41StreetNames.lean,Houston,Ch41StreetNames,627,22,18,36,,3,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch42LotsReserves.lean,Houston,Ch42LotsReserves,791,23,27,70,,3,LG:212.002 LG:212.015,1,,1,1,,1
+TxLaw/Rules/Houston/Ch42ParksBufferPedestrian.lean,Houston,Ch42ParksBufferPedestrian,552,19,21,57,,3,LG:212.002 LG:212.015,1,,1,1,,1
+TxLaw/Rules/Houston/Ch42PlattingProcedures.lean,Houston,Ch42PlattingProcedures,895,23,28,76,,2,LG:212.002 LG:212.009 LG:212.015 LG:212.016 LG:42.021,1,,1,1,,1
+TxLaw/Rules/Houston/Ch42StreetsBuildingLines.lean,Houston,Ch42StreetsBuildingLines,901,27,26,71,,3,LG:212.002 TX:311.008,1,,1,1,,1
+TxLaw/Rules/Houston/Ch43PoolSpaSafety.lean,Houston,Ch43PoolSpaSafety,641,23,22,52,,3,PR:204.004 LG:214.101 HS:757.001 HS:342.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch44TaxAbatement.lean,Houston,Ch44TaxAbatement,569,14,26,50,,3,HS:361.606 HS:361.609 TX:312.204,1,,1,1,,1
+TxLaw/Rules/Houston/Ch44Taxation.lean,Houston,Ch44Taxation,700,18,26,63,,2,OC:2153.453 TX:11.13 TX:11.36,1,,1,1,,1
+TxLaw/Rules/Houston/Ch45ParkingTowing.lean,Houston,Ch45ParkingTowing,483,9,21,41,,2,TN:681.011,1,,1,1,,1
+TxLaw/Rules/Houston/Ch45TrafficGeneral.lean,Houston,Ch45TrafficGeneral,651,17,18,50,,3,AG:141.001 AG:1.003 TN:551A.001 TN:522.003 TN:541.201 TN:551.351,1,,1,1,,1
+TxLaw/Rules/Houston/Ch45WeightsBikesPrograms.lean,Houston,Ch45WeightsBikesPrograms,695,14,24,64,,2,TN:541.201 TN:551.201 TN:551.301,1,,1,1,,1
+TxLaw/Rules/Houston/Ch46DispatchWheelchair.lean,Houston,Ch46DispatchWheelchair,302,9,6,37,,2,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch46General.lean,Houston,Ch46General,599,24,14,53,,2,GV:418.108 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch46Limousines.lean,Houston,Ch46Limousines,468,13,8,47,,2,TN:643.101 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch46Pedicabs.lean,Houston,Ch46Pedicabs,327,9,9,33,,0,TN:551.101 TN:551.103 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch46SchoolJitneyShuttle.lean,Houston,Ch46SchoolJitneyShuttle,441,12,10,63,,2,TN:643.101 TN:541.201 TN:551.201 TN:551.351,1,,1,1,,1
+TxLaw/Rules/Houston/Ch46Taxicabs.lean,Houston,Ch46Taxicabs,682,28,17,70,,4,LG:54.001 TN:601.051,1,,1,1,,1
+TxLaw/Rules/Houston/Ch47General.lean,Houston,Ch47General,780,20,27,70,,3,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch47ImpactFees.lean,Houston,Ch47ImpactFees,527,15,14,54,,2,LG:395.025 LG:395.024 LG:395.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch47IndustrialWastewater.lean,Houston,Ch47IndustrialWastewater,594,12,16,68,,2,WA:7.251 GV:552.305 LG:54.001 LG:54.017,1,,1,1,,1
+TxLaw/Rules/Houston/Ch47MsdDrainage.lean,Houston,Ch47MsdDrainage,375,11,10,37,,1,HS:361.803 HS:361.807 HS:361.808 LG:552.045 LG:552.049 TX:11.20 ED:61.003 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch47SewerCharges.lean,Houston,Ch47SewerCharges,570,11,20,60,,2,LG:252.021 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch47StormWater.lean,Houston,Ch47StormWater,405,14,8,51,,2,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch47Wastes.lean,Houston,Ch47Wastes,421,15,10,47,,3,PE:12.23 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch47WaterCharges.lean,Houston,Ch47WaterCharges,697,21,19,73,,3,PE:37.02 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch47WaterShortage.lean,Houston,Ch47WaterShortage,508,9,16,38,,1,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Common.lean,Houston,Common,495,11,20,57,,0,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Noise.lean,Houston,Noise,364,19,8,20,,3,HS:437.029,1,,1,1,,1
+TxLaw/Rules/IN/InsurancePromptPayment.lean,IN,InsurancePromptPayment,727,27,12,49,,9,IN:542.051 IN:542.053 IN:542.054 IN:542.055 IN:542.056 IN:542.057 IN:542.058 IN:542.059 IN:542.060 IN:542A.001 IN:542A.002 IN:30.002 FI:304.003 GV:311.014 GV:311.026 GV:662.003 GV:662.021,1,,1,1,,1
+TxLaw/Rules/IN/LifePolicyRequiredProvisions.lean,IN,LifePolicyRequiredProvisions,660,23,10,37,,1,IN:1101.001 IN:1101.002 IN:1101.005 IN:1101.006 IN:1101.008 IN:1101.009 IN:1101.011 IN:1101.051 IN:1101.052 IN:1101.053 IN:884.402 IN:884.403 IN:1152.110 IN:30.002 GV:311.005 GV:311.014,1,,1,1,,1
+TxLaw/Rules/IN/PreferredProviderPromptPay.lean,IN,PreferredProviderPromptPay,603,25,4,48,,7,IN:1301.103 IN:1301.137 IN:1301.101 IN:1301.102 IN:1301.1021 IN:1301.104 IN:1301.105 IN:1301.1051 IN:1301.1053 IN:1301.1054 IN:1301.131 IN:30.002 GV:311.014,1,,1,1,,1
+TxLaw/Rules/IN/PremiumTaxRatesAndPrepayment.lean,IN,PremiumTaxRatesAndPrepayment,572,24,9,31,,7,IN:221.001 IN:221.002 IN:221.003 IN:221.004 IN:221.005 IN:221.006 IN:222.001 IN:222.002 IN:222.003 IN:222.004 IN:222.005 IN:222.006 IN:222.007,1,,1,1,,1
+TxLaw/Rules/IN/ResidentialPropertyClaimAttorneyFees.lean,IN,ResidentialPropertyClaimAttorneyFees,579,26,4,32,,6,IN:542A.001 IN:542A.002 IN:542A.003 IN:542A.004 IN:542A.005 IN:542A.006 IN:542A.007,1,,1,1,,1
+TxLaw/Rules/LA/ChildLaborHours.lean,LA,ChildLaborHours,609,27,9,39,,6,LA:51.001 LA:51.002 LA:51.003 LA:51.011 LA:51.012 LA:51.013 LA:51.014 LA:51.0145 LA:51.015 LA:51.016 LA:51.022 LA:51.023 LA:51.031 LA:51.032 LA:1.002 LA:1.003 GV:311.002 GV:311.005 GV:311.021 PE:12.22,1,,1,1,,1
+TxLaw/Rules/LA/EmploymentDiscriminationRemedies.lean,LA,EmploymentDiscriminationRemedies,589,28,6,43,,4,LA:21.202 LA:21.256 LA:21.2585 LA:21.002 LA:21.141 LA:21.142 LA:21.201 LA:21.208 LA:21.252 LA:21.254 LA:21.258 LA:21.259 LA:1.002 GV:311.005 GV:311.014,1,,1,1,,1
+TxLaw/Rules/LA/MinimumWageAct.lean,LA,MinimumWageAct,464,23,2,33,,5,LA:62.051 LA:62.052 LA:62.053 LA:62.201 LA:62.202 LA:62.205 LA:62.002 LA:62.003 LA:62.054 LA:62.057 LA:62.151 LA:62.159 LA:62.160 LA:62.161 LA:62.203 LA:62.204 LA:61.014 LA:1.002 GV:311.014 GV:311.016 LA:62.001 LA:62.004 LA:62.005 LA:62.006 LA:62.0515 LA:62.152 LA:62.153 LA:62.154 LA:62.155 LA:62.156 LA:62.157 LA:62.158 GV:311.026 GV:311.005,1,,1,1,,1
+TxLaw/Rules/LA/PaydayLawDeadlines.lean,LA,PaydayLawDeadlines,609,39,7,37,,8,LA:61.001 LA:61.011 LA:61.012 LA:61.014 LA:61.019 LA:61.051 LA:61.052 LA:61.053 LA:61.054 LA:61.055 LA:1.002 GV:311.014 PE:12.34,1,,1,1,,1
+TxLaw/Rules/LA/UnemploymentBenefitAmount.lean,LA,UnemploymentBenefitAmount,633,31,4,52,,10,LA:207.002 LA:207.021 LA:201.011 LA:201.081 LA:201.082 LA:207.001 LA:207.003 LA:207.004 LA:207.005 LA:207.006 LA:207.008 LA:207.026 LA:207.044 LA:207.045 LA:207.047 LA:207.048 LA:208.001,1,,1,1,,1
+TxLaw/Rules/LA/WorkersCompIncomeBenefits.lean,LA,WorkersCompIncomeBenefits,626,37,6,40,,12,LA:408.061 LA:408.062 LA:408.082 LA:408.103 LA:408.121 LA:408.126 LA:408.047 LA:408.041 LA:408.081 LA:408.083 LA:408.101 LA:408.102 LA:408.104 LA:408.122 LA:408.127 LA:408.003 LA:401.011 LA:301.001 LA:207.002 GV:311.002 GV:311.005 GV:311.014,1,,1,1,,1
+TxLaw/Rules/LG/CivilServiceEntryEligibility.lean,LG,CivilServiceEntryEligibility,477,20,11,26,,3,LG:143.002 LG:143.003 LG:143.021 LG:143.022 LG:143.023 LG:143.025 LG:143.026 LG:143.027 LG:143.101 LG:143.1041 LG:143.105 LG:143.1051 GV:419.002 GV:419.008 OC:1701.001,1,,1,1,,1
+TxLaw/Rules/LG/ConsolidatedCourtCosts.lean,LG,ConsolidatedCourtCosts,654,32,5,34,,4,LG:133.102 LG:134.101 LG:134.102 LG:134.103 LG:133.002 LG:133.003 LG:133.058 LG:133.101 LG:133.121 LG:133.122 LG:133.123 LG:133.124 LG:133.125 LG:134.002 LG:134.003 LG:134.051 LG:134.052 LG:134.151 LG:134.152 LG:134.153 LG:134.154 LG:134.155 LG:134.156 LG:134.157 PE:12.03 PE:12.04 PE:12.23 PE:12.41 HS:751.011 HS:822.035,1,,1,1,,1
+TxLaw/Rules/LG/MunicipalPlatShotClock.lean,LG,MunicipalPlatShotClock,702,26,7,46,,8,LG:212.009 LG:212.0091 LG:212.0093 LG:212.0095 LG:212.0096 LG:212.0097 LG:212.0101 LG:212.001 LG:212.006 LG:212.0065 LG:212.008 LG:1.002 GV:311.014 GV:311.026,1,,1,1,,1
+TxLaw/Rules/LG/PublicPurchasingThresholds.lean,LG,PublicPurchasingThresholds,630,21,7,38,,5,LG:1.002 GV:311.021 LG:252.001 LG:252.021 LG:252.0215 LG:252.022 LG:252.062 LG:252.063 LG:262.003 LG:262.022 LG:262.023 LG:262.034,1,,1,1,,1
+TxLaw/Rules/NR/OilGasProceedsTiming.lean,NR,OilGasProceedsTiming,661,29,14,38,,8,NR:91.401 NR:91.402 NR:91.403 NR:91.404 NR:91.405 NR:91.406,1,,1,1,,1
+TxLaw/Rules/NR/OilSpillPenalties.lean,NR,OilSpillPenalties,575,25,5,43,,6,NR:40.251 NR:40.003 NR:40.101 NR:40.204 NR:40.252 NR:40.253 PE:12.21 PE:12.34 GV:311.021 GV:311.026,1,,1,1,,1
+TxLaw/Rules/NR/RailroadCommissionPenalties.lean,NR,RailroadCommissionPenalties,565,24,4,37,,5,NR:81.0531 NR:81.0532 NR:81.0533 NR:81.0534 NR:81.001 NR:81.054 NR:1.002 GV:311.002 GV:311.014 GV:311.021 GV:2001.144 GV:2001.145 GV:2001.146 GV:2001.171 GV:2001.174 GV:2001.176,1,,1,1,,1
+TxLaw/Rules/NR/TimberTheftGrading.lean,NR,TimberTheftGrading,541,20,4,38,,3,NR:151.005 NR:151.052 NR:151.105 NR:151.0035 NR:151.006 NR:151.007 NR:151.051 NR:151.101 NR:151.102 NR:151.103 NR:151.104 NR:151.106 NR:151.107 PE:1.03 PE:2.05 PE:6.02 PE:12.03 PE:12.23 PE:12.35 PE:12.41,1,,1,1,,1
+TxLaw/Rules/OC/BingoOccasionsAndPrizes.lean,OC,BingoOccasionsAndPrizes,702,30,10,51,,7,OC:2001.419 OC:2001.420 OC:2001.502 OC:2001.002 OC:2001.103 OC:2001.431 OC:2001.504,1,,1,1,,1
+TxLaw/Rules/OC/FireworksSalePeriods.lean,OC,FireworksSalePeriods,682,22,19,47,,6,OC:2154.202 OC:2154.251 OC:2154.001 OC:2154.004 OC:2154.201 OC:2154.252 OC:2154.303 GV:311.025,1,,1,1,,1
+TxLaw/Rules/OC/LemonLawPresumption.lean,OC,LemonLawPresumption,562,27,7,30,,5,OC:2301.604 OC:2301.605 OC:2301.601 OC:2301.002 OC:2301.603 OC:2301.606 OC:2301.607 OC:1.002 GV:311.012 GV:311.014,1,,1,1,,1
+TxLaw/Rules/OC/MetalRecyclingOffenses.lean,OC,MetalRecyclingOffenses,463,22,9,28,,6,OC:1956.040 OC:1956.001 OC:1956.021 OC:1956.023 OC:1956.032 OC:1956.036 OC:1956.038 OC:1956.039 PE:1.07 PE:12.21 PE:12.33 PE:12.34 PE:12.35,1,,1,1,,1
+TxLaw/Rules/PE/AnimalCrueltyGrading.lean,PE,AnimalCrueltyGrading,556,20,8,36,,1,PE:42.092 PE:42.09 PE:2.02 PE:2.03 PE:1.05 GV:311.021,1,,1,1,,1
+TxLaw/Rules/PE/CriminalMischief.lean,PE,CriminalMischief,599,22,4,43,,6,PE:28.03 PE:28.01 PE:28.05 PE:28.06 PE:28.09 PE:28.10 PE:30.05 PE:31.01 PE:31.03,1,,1,1,,1
+TxLaw/Rules/PE/DwiGrading.lean,PE,DwiGrading,1084,37,9,89,,9,PE:1.07 PE:49.01 PE:49.04 PE:49.045 PE:49.05 PE:49.06 PE:49.061 PE:49.065 PE:49.07 PE:49.08 PE:49.09 PE:12.21 PE:12.22 PE:12.32 PE:12.33 PE:12.34 PE:12.35 PE:12.42 PE:12.425 PE:12.43 PE:12.46 PE:19.05 PE:51.02 PE:51.03 TN:541.302 TN:521.344 TN:521.247 HS:773.003 CR:42A.102 CR:42A.059 GV:311.025 GV:311.026 GV:508.145 GV:508.147,1,,1,1,,1
+TxLaw/Rules/PE/EvadingArrest.lean,PE,EvadingArrest,499,20,6,28,,4,PE:38.04 PE:20.05 PE:46.01 PE:49.01 TN:541.201 PE:1.05 GV:311.021 GV:311.025 GV:311.026 GV:311.031 CN:3.36 PE:12.21 PE:12.33 PE:12.34 PE:12.35 PE:12.42 PE:12.425,1,,1,1,,1
+TxLaw/Rules/PE/IdentityAndCardFraud.lean,PE,IdentityAndCardFraud,543,24,10,35,,2,PE:32.51 PE:32.31 PE:32.41 PE:22.04 PE:1.05 CR:62.102 GV:311.014,1,,1,1,,1
+TxLaw/Rules/PE/ProstitutionGrading.lean,PE,ProstitutionGrading,399,16,7,28,,3,PE:43.02 PE:43.021 PE:43.01 PE:43.05 PE:20A.02 PE:12.41 PE:12.42 PE:12.425 PE:12.43 PE:12.46 HS:481.134,1,,1,1,,1
+TxLaw/Rules/PE/RepeatFelonyOffenders.lean,PE,RepeatFelonyOffenders,1117,41,1,76,,8,PE:12.35 PE:12.42 PE:12.425 PE:1.07 PE:12.04 PE:12.31 PE:12.32 PE:12.33 PE:12.34 PE:12.41 PE:12.46 PE:20.04 PE:20A.02 PE:20A.03 PE:21.02 PE:21.03 PE:21.11 PE:22.011 PE:22.021 PE:30.02 PE:43.25 CR:42.015 CR:42A.054 CR:42A.105 CR:62.001 FA:51.13 FA:54.03 FA:54.04 FA:54.05 GV:311.024 GV:311.026,1,,1,1,,1
+TxLaw/Rules/PE/TheftOfServiceAndMisapplication.lean,PE,TheftOfServiceAndMisapplication,735,27,11,62,,6,PE:31.04 PE:32.45 PE:22.04 PE:31.03 PE:31.08 PE:32.02 PE:31.06 PE:31.09 PE:1.05 GV:311.014 GV:311.021 GV:311.026,1,,1,1,,1
+TxLaw/Rules/PE/UnlawfulCarryingWeapons.lean,PE,UnlawfulCarryingWeapons,681,26,4,44,,5,PE:46.02 PE:46.04 PE:46.01 PE:22.01 PE:22.05 PE:22.07 PE:42.01 PE:2.02 PE:12.33 PE:12.34 PE:1.05 PE:1.06 GV:311.014,1,,1,1,,1
+TxLaw/Rules/PR/HomesteadSize.lean,PR,HomesteadSize,528,19,5,38,,5,PR:41.001 PR:41.002 PR:41.003 PR:41.004 PR:41.005 PR:53.254 PR:1.002 GV:311.002 GV:311.005 GV:311.014 CN:16.50 CN:16.51,1,,1,1,,1
+TxLaw/Rules/PR/LandlordLockoutRemedies.lean,PR,LandlordLockoutRemedies,597,20,7,42,,3,PR:92.0081 PR:92.001 GV:311.014,1,,1,1,,1
+TxLaw/Rules/PR/MechanicsLienDeadlines.lean,PR,MechanicsLienDeadlines,643,28,7,51,,3,PR:1.002 PR:53.001 PR:53.003 PR:53.052 PR:53.055 PR:53.056 PR:53.057 PR:53.158 GV:311.014 GV:311.026,1,,1,1,,1
+TxLaw/Rules/PR/PersonalPropertyExemption.lean,PR,PersonalPropertyExemption,688,27,8,51,,12,PR:42.001 PR:42.002 PR:42.003 PR:42.005,1,,1,1,,1
+TxLaw/Rules/PR/RentLateFees.lean,PR,RentLateFees,430,21,8,20,,3,PR:92.019 PR:92.0191 PR:92.001 PR:92.002 PR:92.005 PR:92.006 GV:311.002 GV:311.014,1,,1,1,,1
+TxLaw/Rules/PR/RepairAndDeductRemedies.lean,PR,RepairAndDeductRemedies,745,27,7,53,,7,PR:92.056 PR:92.0561 PR:92.0563 PR:92.052 PR:92.054 PR:92.006 PR:92.0562 GV:311.021 GV:311.023,1,,1,1,,1
+TxLaw/Rules/PR/SecurityDeposit.lean,PR,SecurityDeposit,624,24,12,39,,7,PR:92.102 PR:92.103 PR:92.104 PR:92.107 PR:92.108 PR:92.109 PR:92.001 PR:92.006 PR:92.101 PR:92.1031 PR:92.1041 PR:92.105 PR:92.106 PR:92.110 PR:92.111 PR:92.112 PR:92.113,1,,1,1,,1
+TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean,PW,BoatOperatorAgeAndEducation,646,23,5,58,,7,PW:31.106 PW:31.107 PW:31.109 PW:31.110 PW:31.003 PW:31.108 PW:31.127 PW:31.1071 PW:12.401 PW:12.406 PW:1.002 GV:311.021 GV:311.023,1,,1,1,,1
+TxLaw/Rules/PW/HunterEducation.lean,PW,HunterEducation,525,19,8,30,,5,PW:62.014 PW:62.013 PW:12.406 PW:61.902 CR:2A.001,1,,1,1,,1
+TxLaw/Rules/PW/HuntingFishingLicenseFees.lean,PW,HuntingFishingLicenseFees,624,24,9,33,,5,PW:42.012 PW:42.0175 PW:46.004 PW:42.001 PW:46.0011 PW:42.0121 PW:42.002 PW:42.022 PW:46.002 PW:46.007 PW:1.002 GV:311.026,1,,1,1,,1
+TxLaw/Rules/PW/OysterLocationLeases.lean,PW,OysterLocationLeases,574,29,10,34,,5,PW:76.006 PW:76.007 PW:76.008 PW:76.009 PW:76.017 PW:76.018 PW:76.019 PW:1.002 GV:311.014 GV:662.003,1,,1,1,,1
+TxLaw/Rules/SD/CompetitiveBiddingThresholdTemplate.lean,SD,CompetitiveBiddingThresholdTemplate,605,26,6,34,,5,SD:3819.105 SD:3842.159 SD:3878.214 SD:3820.105 SD:3814.105 SD:3819.001 SD:3819.002 SD:3819.007 SD:3842.001 SD:3842.002 SD:3842.007 SD:3878.001 SD:3878.002 SD:3878.101 LG:375.003 LG:375.221 WA:49.001 WA:49.002 WA:49.271 WA:49.273 WA:49.278,1,,1,1,,1
+TxLaw/Rules/SD/DirectorCompensationTemplate.lean,SD,DirectorCompensationTemplate,417,18,5,18,,1,SD:3793.0207 SD:3862.058 SD:4013.0202 SD:3793.0101 SD:3793.0106 SD:3793.0107 SD:3793.0108 SD:3793.0201 SD:3862.001 SD:3862.007 SD:3862.008 SD:3862.051 SD:3862.061 SD:4013.0101 SD:4013.0107 SD:4013.0108 SD:4013.0201 SD:3793.0405 LG:375.069 LG:375.070 LG:375.096 GV:311.026,1,,1,1,,1
+TxLaw/Rules/SD/DirectorElectionNoticeTemplate.lean,SD,DirectorElectionNoticeTemplate,484,23,5,24,,2,SD:1004.152 SD:1004.172 SD:1004.304 SD:1004.151 SD:1004.052 SD:1004.001 SD:1005.053 SD:1005.052 SD:1005.001 SD:1008.052 SD:1008.051 SD:1008.001 SD:1015.302 SD:1015.301 SD:1015.052 SD:1015.001 SD:1.002 GV:311.005 GV:311.011 GV:311.014 EL:1.002 EL:1.006 EL:4.003,1,,1,1,,1
+TxLaw/Rules/SD/DistrictBondPreconditionsTemplate.lean,SD,DistrictBondPreconditionsTemplate,497,21,5,28,,6,SD:3798.001 SD:3798.006 SD:3798.008 SD:3798.204 SD:3798.251 SD:3798.302 SD:3798.901 SD:3798.902 SD:3798.903 SD:3798.904 SD:3798.905 SD:3798.906 SD:3795.001 SD:3795.905 SD:3795.906 SD:3964.0101 SD:3964.0605 SD:3964.0606 SD:3965.0101 SD:3965.0805 SD:3965.0806 SD:3972.0101 SD:3972.0705 SD:3972.0706 SD:3974.0101 SD:3974.1005 SD:3974.1006 SD:3976.0101 SD:3976.0705 SD:3976.0706,1,,1,1,,1
+TxLaw/Rules/SD/DistrictSalesTaxElectionTemplate.lean,SD,DistrictSalesTaxElectionTemplate,442,15,7,19,,2,SD:3792.0602 SD:3792.0601 SD:3792.0603 SD:3792.0607 SD:3792.0501 SD:3847.154 SD:3847.152 SD:3847.157 SD:3847.002 EL:41.001 TX:321.101,1,,1,1,,1
+TxLaw/Rules/SD/DivisionOfDistrictTemplate.lean,SD,DivisionOfDistrictTemplate,519,23,6,19,,1,SD:3959.0110 SD:7892.0307 SD:8304.107 SD:7959A.0306 SD:3959.0001 SD:7892.0101 SD:7959A.0101 SD:8304.001 SD:7892.0103 SD:8304.003 SD:7959A.0103 SD:1.002 GV:311.014 GV:311.002,1,,1,1,,1
+TxLaw/Rules/SD/EminentDomainLetterTemplate.lean,SD,EminentDomainLetterTemplate,554,25,6,28,,4,SD:7937.051 SD:7937.001 GV:2206.101 SD:1.002 GV:311.003 GV:311.014 GV:311.022 GV:311.026 SD:7940.051 SD:8002.057 SD:8112.103 SD:8119.103 SD:8161.102 SD:9066.051,1,,1,1,,1
+TxLaw/Rules/SD/HospitalDistrictLimits.lean,SD,HospitalDistrictLimits,523,26,8,34,,6,SD:1.002 SD:1038.001 SD:1038.051 SD:1038.055 SD:1038.058 SD:1038.201 SD:1038.202 SD:1038.203 SD:1038.204 SD:1038.207 SD:1038.251 SD:1038.252 SD:1038.301 SD:1038.303 SD:1038.304 SD:1038.305 SD:1038.308 SD:1004.058 SD:1004.255 GV:311.002 GV:311.005 GV:311.013 GV:311.014 GV:311.026,1,,1,1,,1
+TxLaw/Rules/SD/HospitalDistrictNoticeAndMaturityTemplate.lean,SD,HospitalDistrictNoticeAndMaturityTemplate,522,23,7,27,,5,SD:1012.302 SD:1012.301 SD:1012.303 SD:1005.152 SD:1005.151 SD:1007.204 SD:1007.201 SD:1007.203 SD:1.002 GV:311.002 GV:311.005 GV:311.014 EL:1.002 EL:1.006 EL:4.003,1,,1,1,,1
+TxLaw/Rules/SD/HospitalDistrictTaxRateTemplate.lean,SD,HospitalDistrictTaxRateTemplate,497,17,7,33,,6,SD:1007.002 SD:1007.201 SD:1007.202 SD:1007.203 SD:1007.251 SD:1007.252 SD:1013.002 SD:1013.201 SD:1013.202 SD:1013.203 SD:1013.206 SD:1013.251 SD:1013.252 SD:1014.002 SD:1014.201 SD:1014.202 SD:1014.203 SD:1014.205 SD:1014.251 SD:1014.252 CN:9.9 CN:9.11,1,,1,1,,1
+TxLaw/Rules/SD/ManagementDistrictAssessments.lean,SD,ManagementDistrictAssessments,635,29,6,45,,7,SD:3791.0101 SD:3791.0103 SD:3791.0107 SD:3791.0201 SD:3791.0204 SD:3791.0205 SD:3791.0401 SD:3791.0402 SD:3791.0501 SD:3791.0502 SD:3791.0505 LG:171.004 LG:375.061 LG:375.071 LG:375.072 LG:375.114 LG:375.119 LG:375.121 LG:375.161 LG:375.164 WA:49.001 WA:49.002 WA:49.053 WA:49.107 TX:1.04 TX:32.01 TX:32.05 GV:311.021 GV:311.025 GV:311.026,1,,1,1,,1
+TxLaw/Rules/SD/ManagementDistrictDissolutionTemplate.lean,SD,ManagementDistrictDissolutionTemplate,461,17,6,22,,1,SD:3792.0901 SD:3792.0101 SD:3792.0107 SD:3792.0109 LG:375.003 LG:375.261 LG:375.262 LG:375.2621 LG:375.263 LG:375.264 LG:43.075 GV:311.021 GV:311.026 SD:3792.0102 SD:3792.0503 SD:3792.0504 SD:3792.0506 SD:3792.0403 SD:3792.0502,1,,1,1,,1
+TxLaw/Rules/SD/MudBoardAndDirectors.lean,SD,MudBoardAndDirectors,583,23,10,35,,6,SD:7887.0101 SD:7887.0102 SD:7887.0103 SD:7887.0104 SD:7887.0201 SD:7887.0202 SD:7887.0302 WA:49.002 WA:49.052 WA:49.101 WA:49.102 WA:49.103 WA:49.105 WA:54.022 EL:41.001 CN:16.17 CN:16.30 GV:311.014 GV:311.021 GV:311.026 SD:3901.051 SD:8117.021 SD:8118.021,1,,1,1,,1
+TxLaw/Rules/SD/MudTaxesAndBonds.lean,SD,MudTaxesAndBonds,594,25,15,33,,9,SD:7887.0101 SD:7887.0302 SD:7887.0303 SD:7887.0401 SD:7887.0402 SD:7887.0403 SD:7887.0501 SD:7887.0502 SD:7887.0503 WA:49.002 WA:49.106 WA:49.107 WA:49.108 WA:49.154 WA:49.23601 WA:49.23602 WA:49.23603 WA:54.505 WA:54.514 WA:54.601 WA:54.602 CN:3.52 GV:311.026 GV:1207.001 GV:1207.002 GV:1207.003,1,,1,1,,1
+TxLaw/Rules/TN/DrivingWhileLicenseInvalid.lean,TN,DrivingWhileLicenseInvalid,599,28,6,36,,6,TN:521.457 TN:521.292 TN:521.313 TN:521.341 TN:521.343 TN:601.191 TN:601.051 TN:601.371 TN:522.003 PE:1.03 PE:2.04 PE:2.05,1,,1,1,,1
+TxLaw/Rules/TN/FinancialResponsibilityMinimums.lean,TN,FinancialResponsibilityMinimums,508,28,6,26,,4,TN:601.072 TN:601.191 TN:601.051 TN:601.052 TN:601.071 TN:601.073 TN:601.076 TN:601.077 TN:601.078 TN:601.079 TN:601.002 TN:601.008 TN:601.053 TN:601.193 TN:601.194 TN:601.195 PE:12.41 PE:12.03 PE:12.23,1,,1,1,,1
+TxLaw/Rules/TN/OccupantRestraints.lean,TN,OccupantRestraints,591,25,2,51,,7,TN:545.001 TN:545.412 TN:545.4121 TN:545.413 TN:547.601 TN:542.401 TN:542.301 TN:541.001 TN:541.201 TN:542.402 TN:502.433 PE:12.41 PE:12.23,1,,1,1,,1
+TxLaw/Rules/TN/PrimaFacieSpeedLimits.lean,TN,PrimaFacieSpeedLimits,584,25,11,35,,7,TN:542.001 TN:545.351 TN:545.352 TN:545.353 TN:545.363 TN:541.102 TN:541.201 TN:541.302 TN:548.201 TN:1.002 GV:311.021 GV:311.026,1,,1,1,,1
+TxLaw/Rules/TN/SchoolBusAndMoveOver.lean,TN,SchoolBusAndMoveOver,827,40,6,43,,5,TN:545.066 TN:545.157 TN:547.701 TN:541.302 TN:541.401 TN:541.001 TN:1.002 TN:542.301 TN:542.401 GV:311.005 GV:311.014 PE:1.07 PE:1.03 PE:12.21 PE:12.35,1,,1,1,,1
+TxLaw/Rules/TN/TextingWhileDriving.lean,TN,TextingWhileDriving,540,19,9,36,,5,TN:545.4251 TN:545.425 TN:541.001 TN:541.201 PE:1.03 PE:1.07 PE:2.02 PE:2.04 PE:12.21 PE:12.41,1,,1,1,,1
+TxLaw/Rules/TX/DelinquentTaxPenalty.lean,TX,DelinquentTaxPenalty,599,19,14,51,,4,TX:31.02 TX:33.01 TX:31.01 TX:31.03 TX:31.04 TX:11.13 TX:1.06 TX:33.55 GV:311.005 GV:311.014,1,,1,1,,1
+TxLaw/Rules/TX/FranchiseTaxThresholds.lean,TX,FranchiseTaxThresholds,623,33,6,39,,8,TX:171.002 TX:171.006 TX:171.003 TX:171.1016 TX:171.1013 TX:171.101 TX:171.1011 TX:171.0001 TX:171.1014 TX:171.1015 TX:171.204 TX:171.9203 TX:171.9207 TX:171.802 GV:311.021,1,,1,1,,1
+TxLaw/Rules/TX/HomesteadAppraisalCap.lean,TX,HomesteadAppraisalCap,598,26,10,35,,5,TX:23.23 TX:23.01 TX:11.13 TX:11.42 TX:25.18 TX:1.04,1,,1,1,,1
+TxLaw/Rules/TX/HotelOccupancyTax.lean,TX,HotelOccupancyTax,416,16,5,17,,2,TX:156.001 TX:156.051 TX:156.052 TX:156.053 TX:156.101 TX:156.102 TX:156.103 TX:156.104 TX:156.154,1,,1,1,,1
+TxLaw/Rules/TX/MotorVehicleSalesTax.lean,TX,MotorVehicleSalesTax,735,28,12,49,,8,TX:152.021 TX:152.0215 TX:152.023 TX:152.024 TX:152.025 TX:152.026 TX:152.001 TX:152.002 TX:152.022 TX:152.0412 TX:152.061 TX:152.045 TX:152.046 TX:152.094 TN:522.004 TN:504.502 TN:501.031 ES:22.010 ES:22.012,1,,1,1,,1
+TxLaw/Rules/TX/PropertyTaxProtestDeadline.lean,TX,PropertyTaxProtestDeadline,524,20,6,28,,4,TX:41.44 TX:41.411 TX:41.4115 TX:41.12 TX:25.19 TX:31.02 TX:31.04 TX:1.06,1,,1,1,,1
+TxLaw/Rules/TX/ResidenceHomesteadExemption.lean,TX,ResidenceHomesteadExemption,649,30,10,34,,8,TX:11.13 TX:1.04 TX:11.42 TX:11.43 TX:23.19 ED:11.301 CN:8.1-a CN:8.1-b GV:311.027 BO:1.052 BO:251.001 BO:251.003,1,,1,1,,1
+TxLaw/Rules/TX/SalesTaxRates.lean,TX,SalesTaxRates,551,18,9,33,,4,TX:151.051 TX:151.052 TX:151.053 TX:321.002 TX:321.101 TX:321.102 TX:321.103 TX:321.104 TX:321.105 TX:321.201 TX:321.405 TX:321.406 TX:323.101 TX:323.102 TX:323.103 TX:323.104 TX:323.105 TX:323.201 TX:323.401 TX:323.404 TX:323.405 TX:301.002 TN:452.001 SD:3792.0603 GV:311.012,1,,1,1,,1
+TxLaw/Rules/Theft.lean,,Theft,669,21,8,53,,1,PE:31.03 PE:31.08 PE:31.09 PE:12.21 PE:12.22 PE:12.23 PE:12.32 PE:12.33 PE:12.34 PE:12.35,1,,1,1,,1
+TxLaw/Rules/UT/GasPipelineSafetyPenalties.lean,UT,GasPipelineSafetyPenalties,548,24,11,28,,3,UT:121.206 UT:121.211 UT:121.310 UT:121.201 UT:121.2015 PE:3.03,1,,1,1,,1
+TxLaw/Rules/UT/GasUtilityTaxPenalties.lean,UT,GasUtilityTaxPenalties,554,27,7,41,,7,UT:122.001 UT:122.051 UT:122.052 UT:122.101 UT:122.102 UT:122.103 UT:122.104 UT:122.201 UT:122.202 UT:122.203 UT:122.204 UT:122.205 UT:121.001,1,,1,1,,1
+TxLaw/Rules/UT/GrossReceiptsAssessment.lean,UT,GrossReceiptsAssessment,519,32,8,28,,5,UT:16.001 UT:16.002 UT:16.003 UT:16.004 UT:11.003 UT:11.004 UT:31.002 UT:51.002,1,,1,1,,1
+TxLaw/Rules/UT/UtilityPenaltyCaps.lean,UT,UtilityPenaltyCaps,752,31,5,37,,9,UT:15.023 UT:15.028 UT:15.024 UT:15.032 UT:15.035 UT:11.003 UT:11.004 UT:35.0021 UT:38.075 UT:39.157 UT:39.360 UT:39.151 UT:55.171 UT:55.178 UT:31.002,1,,1,1,,1
+TxLaw/Rules/WA/CleanAirActOffenses.lean,WA,CleanAirActOffenses,591,23,7,39,,2,WA:7.177 WA:7.179 WA:7.182 WA:7.183 WA:7.187 WA:7.188 WA:7.186 WA:7.001 HS:382.018 PE:6.02 PE:6.03 PE:12.21 PE:12.22 PE:12.23 PE:12.51 WA:7.1831 GV:311.005,1,,1,1,,1
+TxLaw/Rules/WA/DisposalWellPenalties.lean,WA,DisposalWellPenalties,430,17,9,21,,2,WA:27.031 WA:27.0321 WA:27.101 WA:27.1011 WA:27.002 WA:27.1012 WA:27.1013 WA:27.1014 WA:27.102 WA:27.103 WA:27.105 PE:12.32 PE:12.33 PE:12.34,1,,1,1,,1
+TxLaw/Rules/WA/IrrigationAssessmentCollectionTemplate.lean,WA,IrrigationAssessmentCollectionTemplate,613,26,16,38,,7,WA:51.305 WA:51.306 WA:51.307 WA:51.309 WA:51.310 WA:51.312 WA:51.313 WA:51.302 WA:51.308 WA:51.311 WA:55.354 WA:55.355 WA:55.356 WA:55.359 WA:55.360 WA:55.363 WA:58.305 WA:58.306 WA:58.307 WA:58.309 WA:58.310 WA:58.313 GV:311.002 GV:311.014,1,,1,1,,1
+TxLaw/Rules/WA/WaterRightNonuseCancellation.lean,WA,WaterRightNonuseCancellation,581,34,0,36,,8,WA:11.146 WA:11.172 WA:11.173 WA:11.002 WA:11.145 WA:11.1381 WA:11.171 WA:11.174 WA:11.175 WA:11.176 WA:11.177 WA:11.183 WA:11.184 WA:11.185 WA:11.186,1,,1,1,,1

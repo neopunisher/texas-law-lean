@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 45, Articles X to XX: weights, accidents, bicycles, lanes, micromobility, traffic calming, traffic direction, minimotorbikes
@@ -82,7 +83,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch45WeightsBikesPrograms
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections § 45-501 borrows its exclusions from. -/
 def cites : List (Code × String) := [(.TN, "541.201"), (.TN, "551.201"), (.TN, "551.301")]
@@ -101,13 +102,12 @@ def houstonCites : List String :=
 
 /-! ## 1. Types -/
 
-/-- A day, counted from day 0, a Sunday. -/
+/-- A day, counted from day 0, a Sunday. Unlike `Core`'s `Day` (whose `weekday` is
+Monday 0 … Sunday 6), a bare day number; times of day are minutes, `Common.hm`. -/
 abbrev DayNum := Nat
 
+/-- Monday to Friday. Unlike `Common.isWeekend`, on a `DayNum` counted from a Sunday. -/
 def weekday (d : DayNum) : Bool := d % 7 != 0 && d % 7 != 6
-
-/-- Minutes since midnight. -/
-def hm (h m : Nat) : Nat := h * 60 + m
 
 /-! ## 2. The text -/
 
@@ -168,7 +168,7 @@ def unloadAxleOwnReading (t : Tire) (axleLb : Nat) : Bool :=
 /-- § 45-271(g): "a fine of not less than $100.00 and not more than $200.00";
 (h) "it shall not be a defense ... that they were acting without a culpable
 mental state". -/
-def weightFineOk (fine : Nat) : Bool := 100 ≤ fine && fine ≤ 200
+def weightFineOk (fine : Cents) : Bool := dollars 100 ≤ fine && fine ≤ dollars 200
 
 /-- § 45-272(b): under a "No Through Trucks" sign, no commercial vehicle "exceeding
 3,000 pounds gross weight", except to deliver, pick up or store, "entering such
@@ -181,10 +181,10 @@ def noThroughTrucksOffense (signed : Bool) (grossLb : Nat) (delivering enteredNe
 /-! ### §§ 45-286 to 45-288: accidents -/
 
 /-- § 45-286(a): damage "in excess of $1,000.00" must be reported "within 24 hours". -/
-def accidentReportRequired (damageDollars : Nat) : Bool := 1_000 < damageDollars
+def accidentReportRequired (damage : Cents) : Bool := dollars 1_000 < damage
 
-def accidentReportLate (damageDollars hoursToReport : Nat) : Bool :=
-  accidentReportRequired damageDollars && 24 < hoursToReport
+def accidentReportLate (damage : Cents) (hoursToReport : Nat) : Bool :=
+  accidentReportRequired damage && 24 < hoursToReport
 
 /-- § 45-287: a garage reports a vehicle showing accident or bullet damage
 "within 24 hours after such vehicle is received and before any repairs". -/
@@ -245,7 +245,8 @@ def dealerLeaseOffense (childRiders helmetsProvidedOrConfirmed : Nat) : Bool :=
 
 /-- § 45-328(a): "not exceeding $50.00 upon first conviction and ... not exceeding
 $100.00 upon the second and each subsequent conviction". -/
-def helmetMaxFine (priorConvictions : Nat) : Nat := if priorConvictions = 0 then 50 else 100
+def helmetMaxFine (priorConvictions : Nat) : Cents :=
+  if priorConvictions = 0 then dollars 50 else dollars 100
 
 /-! ### §§ 45-336, 45-337: restricted access lanes -/
 
@@ -258,7 +259,7 @@ def restrictedLaneOffense (authorizedVehicle duringRestrictedHours : Bool) : Boo
 
 /-- § 45-341: "between the hours of 8:00 p.m. and 4:00 a.m. the following day".
 **A choice:** both ends included. -/
-def curfew (minute : Nat) : Bool := hm 20 0 ≤ minute || minute ≤ hm 4 0
+def curfew (minute : Nat) : Bool := inWindow (hm 20 0) (hm 4 0) minute
 
 inductive Device where
   | micromobility | offHighway
@@ -296,8 +297,8 @@ def curfewOffense (a : Act) (minute : Nat) (x : Excuses) : Bool :=
   | .rent _ => curfew minute
 
 /-- § 45-342: punished "as provided in section 1-6" (at most $500), "Each
-violation ... a separate offense". -/
-def curfewMaxFine (violations : Nat) : Nat := 500 * violations
+violation ... a separate offense": the § 1-6(a) general fine, counted per violation. -/
+example (violations : Nat) : generalMaxFine violations = perDay (dollars 500) violations := rfl
 
 /-- § 45-343(c): impounded "30 calendar days following notice of impoundment", the
 device "shall become and remain the property of the city". -/
@@ -313,7 +314,7 @@ def latestHearing (requested : DayNum) : DayNum := requested + 21
 
 /-- § 45-343(j), (k): with probable cause the owner pays removal and storage;
 without it, release with no costs and full reimbursement. -/
-def ownerPaysCosts (probableCause : Bool) (costs : Nat) : Nat := if probableCause then costs else 0
+def ownerPaysCosts (probableCause : Bool) (costs : Cents) : Cents := if probableCause then costs else 0
 
 /-! ### Article XV: neighborhood traffic management -/
 
@@ -427,7 +428,7 @@ def modificationAllowed (fireApproves residentsNotified tested : Bool) : Bool :=
 Tuesday, Wednesday, Thursday, or Friday, other than a holiday observed by the
 closure of city offices". **A choice:** both ends included. -/
 def directionHours (holiday : DayNum → Bool) (d : DayNum) (minute : Nat) : Bool :=
-  weekday d && !holiday d && hm 6 0 ≤ minute && minute ≤ hm 19 0
+  weekday d && !holiday d && inWindow (hm 6 0) (hm 19 0) minute
 
 /-- Who is directing traffic. -/
 inductive Director where
@@ -488,7 +489,7 @@ than 18 years of age" to ride one, on any roadway, street, alley, sidewalk or pa
 (b) "a fine of not more than $500.00". -/
 def minimotorbikeOffense (onPublicWay : Bool) : Bool := onPublicWay
 
-def minimotorbikeFineOk (fine : Nat) : Bool := fine ≤ 500
+def minimotorbikeFineOk (fine : Cents) : Bool := fine ≤ dollars 500
 
 /-! ## 3. Statements and proofs -/
 
@@ -533,8 +534,9 @@ example : noThroughTrucksOffense true 5_000 true true true = false ∧
     noThroughTrucksOffense true 3_000 false false false = false := by decide
 
 /-- $1,000 of damage needs no report; $1,001 does, within 24 hours. -/
-example : accidentReportRequired 1_000 = false ∧ accidentReportLate 1_001 25 = true ∧
-    accidentReportLate 1_001 24 = false := by decide
+example : accidentReportRequired (dollars 1_000) = false ∧
+    accidentReportLate (dollars 1_001) 25 = true ∧
+    accidentReportLate (dollars 1_001) 24 = false := by decide
 
 /-- Parked 20 feet from an uncleared collision: an offense; 30 feet: not; a
 reporter: exempt. -/
@@ -561,7 +563,7 @@ example : childHelmetOffense ⟨10, false, false, false, false⟩ = false ∧
     childHelmetOffense ⟨10, false, true, true, false⟩ = false := by decide
 
 /-- $50 first, $100 after. -/
-example : helmetMaxFine 0 = 50 ∧ helmetMaxFine 3 = 100 := by decide
+example : helmetMaxFine 0 = dollars 50 ∧ helmetMaxFine 3 = dollars 100 := by decide
 
 /-- A dealer leasing to a family with three children who has one helmet to give. -/
 example : dealerLeaseOffense 3 1 = true ∧ dealerLeaseOffense 3 3 = false := by decide

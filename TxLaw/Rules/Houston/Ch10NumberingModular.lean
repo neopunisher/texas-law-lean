@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 10, Articles V–VII: numbering, modular housing, abattoirs
@@ -56,7 +57,7 @@ taken as an input. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch10NumberingModular
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Occupations Code ch. 1202 (industrialized housing), which § 10-256 cites, and
 ch. 1201 (manufactured housing), which took the place of Article 5221f. -/
@@ -130,10 +131,10 @@ structure NumberDates where
 tenths of an inch. (3) "at least two inches" before May 22, 1979; (4) "at least
 three inches" after, "except" two inches in a § 10-213.1 building; (5) after a
 2010 permit, "a minimum of 4 inches". Every applicable rule must be met, so the
-largest minimum governs. -/
+largest minimum governs (§ 1-2, `controllingFloor`). -/
 def residentialMinHeight (d : NumberDates) : Nat :=
   let byAge := if d.builtAfter1979 then (if d.has213_1 then 20 else 30) else 20
-  if d.permitAfter2010 then max byAge 40 else byAge
+  if d.permitAfter2010 then controllingFloor byAge 40 else byAge
 
 /-- The § 10-215(b)(4) two-inch exception survives only where no permit issued
 after January 1, 2010. -/
@@ -180,8 +181,8 @@ def mayCharge (noticeGiven : Bool) (daysSinceReceipt : Nat) (complied : Bool) : 
   noticeGiven && decide (10 < daysSinceReceipt) && !complied
 
 /-- § 10-217(c): "a fine of not less than $100.00 nor more than $500.00 for each
-offense. Each day ... shall constitute a separate offense." Dollars, `days`. -/
-def numberingFine (days : Nat) : Nat × Nat := (100 * days, 500 * days)
+offense. Each day ... shall constitute a separate offense." Cents, `days`. -/
+def numberingFine (days : Nat) : Cents × Cents := (perDay (dollars 100) days, perDay (dollars 500) days)
 
 example : mayCharge true 10 false = false ∧ mayCharge true 11 false = true := by decide
 
@@ -290,7 +291,7 @@ def officeLimitOk (officesPerAdjoiningLot : List Nat) : Bool := officesPerAdjoin
 example : officeLimitOk [1, 1] = false ∧ officeLimitOk [1, 0, 0] = true := by decide
 
 /-- § 10-253: "$100.00 nor more than $500.00", each day a separate offense. -/
-def modularFine (days : Nat) : Nat × Nat := (100 * days, 500 * days)
+def modularFine (days : Nat) : Cents × Cents := (perDay (dollars 100) days, perDay (dollars 500) days)
 
 /-- § 10-254: industrialized housing and buildings exclude any structure "in
 excess of three stories or 49 feet in height". Stories, feet. -/
@@ -373,7 +374,7 @@ def permitBarredByText (abattoir barred : Bool) : Bool := abattoir && barred
 
 example : permitBarredByText false true = false := by decide
 
-/-- Article VII names no penalty: § 1-6(a), "not exceeding $500.00". -/
-def articleVIIMaxFine : Nat := 500
+/-! Article VII names no penalty: § 1-6(a), "not exceeding $500.00", is Common's
+`generalFineCap` (and `generalMaxFine` for a continuing violation). -/
 
 end TxLaw.Rules.Houston.Ch10NumberingModular

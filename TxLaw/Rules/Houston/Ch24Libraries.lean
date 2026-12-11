@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 24: libraries
@@ -58,7 +59,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch24Libraries
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 24-5(c) sends a person who will not leave to prosecution for criminal
 trespass under "Section 30.05 of the Texas Penal Code". -/
@@ -79,8 +80,12 @@ def houstonCites : List String :=
 /-- A day, counted from day 0, a Sunday. -/
 abbrev DayNum := Nat
 
-/-- Sunday is day `7k`. -/
-def isSunday (d : DayNum) : Bool := d % 7 == 0
+/-- The calendar day a `DayNum` stands for: `Day` 4 is a Sunday, so day `7k`
+is a Sunday under `Common.isSunday`. -/
+def DayNum.toDay (d : DayNum) : Day := ⟨d + 4⟩
+
+example : isSunday (DayNum.toDay 0) = true ∧ isSunday (DayNum.toDay 7) = true ∧
+    isSunday (DayNum.toDay 6) = false := by decide
 
 /-! ## 2. The text -/
 
@@ -118,7 +123,7 @@ def trespassExposure (place : Place) (noncompliant notified failsToDepart : Bool
 
 /-- § 24-6(a): "No fee shall be imposed for the issuance of a borrower's card to
 any resident of the State of Texas." `none`: the section says nothing of others. -/
-def cardFee (texasResident : Bool) : Option Nat :=
+def cardFee (texasResident : Bool) : Option Cents :=
   if texasResident then some 0 else none
 
 /-- § 24-6(b): notice of a new address "within five days after the change".
@@ -166,25 +171,25 @@ def daysLate (due returned : DayNum) : Nat := returned - due
 
 /-- §§ 24-7(a), (b), 24-8(a): the civil overdue fee, at the fee-schedule rate per
 item per day; (b) lets the director count a complex audiovisual set as several items. -/
-def overdueFee (ratePerItemDay items : Nat) (due returned : DayNum) : Nat :=
+def overdueFee (ratePerItemDay : Cents) (items : Nat) (due returned : DayNum) : Cents :=
   ratePerItemDay * items * daysLate due returned
 
 /-- § 24-7(c): a lost item costs "the publisher or manufacturer's current
 suggested list price", a processing fee from the fee schedule (§ 24-8(a)), and,
 if the borrower did not "report the loss and pay the loss fee ... on or prior
 to the return date", overdue fees "through the day of payment". -/
-def lostItemCharge (listPrice processingFee rate : Nat) (due paid : DayNum)
-    (reportedAndPaidByDue : Bool) : Nat :=
+def lostItemCharge (listPrice processingFee rate : Cents) (due paid : DayNum)
+    (reportedAndPaidByDue : Bool) : Cents :=
   listPrice + processingFee + (if reportedAndPaidByDue then 0 else overdueFee rate 1 due paid)
 
 /-- § 24-7(d): no one indebted for a fine or fee "shall be permitted to borrow"
 or get a renewal or replacement card "until such fine or fee has been fully paid". -/
-def mayBorrow (debt : Nat) : Bool := debt == 0
+def mayBorrow (debt : Cents) : Bool := debt == 0
 
 /-! ### § 24-11: neglect to return -/
 
 /-- A Monday-to-Saturday postal delivery calendar with no holidays. -/
-def monToSat (d : DayNum) : Bool := !isSunday d
+def monToSat (d : DayNum) : Bool := !isSunday d.toDay
 
 /-- The first delivery day after `d` (searching two weeks ahead). -/
 def nextDelivery (isDelivery : DayNum → Bool) (d : DayNum) : DayNum :=
@@ -211,12 +216,9 @@ def neglectOffense (received : DayNum) (resolvedOn : Option DayNum) (today : Day
     | none => true)
   late && !inFactNotReceived
 
-/-- § 1-6(a): no specific penalty is given, so "a fine of not exceeding
-$500.00", and "each day any violation ... shall continue shall constitute a
-separate offense". -/
-def generalPenaltyMax : Nat := 500
-
-def maxFineForDays (days : Nat) : Nat := generalPenaltyMax * days
+-- § 1-6(a): no specific penalty is given, so "a fine of not exceeding
+-- $500.00", and "each day any violation ... shall continue shall constitute a
+-- separate offense": `Common.generalMaxFine`.
 
 /-- Days of continuing neglect, from the day after the 15-day window, through `today`. -/
 def neglectDays (received today : DayNum) : Nat := today - (received + 15)
@@ -290,16 +292,16 @@ def removalNoticeValid (daysNotice : Nat) (waived actuallyReceived namesSuccesso
 trust company, either state or national, located in the city with a combined
 capital and surplus of at least $10,000,000.00". -/
 def successorTrusteeQualified (bankWithTrustPowers trustCompany locatedInCity : Bool)
-    (capitalAndSurplus : Nat) : Bool :=
-  (bankWithTrustPowers || trustCompany) && locatedInCity && 10_000_000 ≤ capitalAndSurplus
+    (capitalAndSurplus : Cents) : Bool :=
+  (bankWithTrustPowers || trustCompany) && locatedInCity && dollars 10_000_000 ≤ capitalAndSurplus
 
 /-- § 24-35: "a fidelity bond in the amount of $10,000.00", the premium "paid by the city". -/
-def fidelityBond : Nat := 10_000
+def fidelityBond : Cents := dollars 10_000
 
 /-! ## 3. Statements and proofs -/
 
 /-- A library open every day but Sunday. -/
-def exceptSunday (d : DayNum) : Bool := !isSunday d
+def exceptSunday (d : DayNum) : Bool := !isSunday d.toDay
 
 /-- DayNum 2 is a Tuesday, day 1 a Monday. Dropped in the box Tuesday night, an
 item counts as returned Monday under the literal reading, a day before one
@@ -313,8 +315,8 @@ literal reading, one day's fee under the same-day reading. -/
 theorem literal_reading_forgives_a_day (rate : Nat) :
     (deemedLiteral exceptSunday (.box 2 true)).map (overdueFee rate 1 1) = some 0 ∧
     (deemedSameDay exceptSunday (.box 2 true)).map (overdueFee rate 1 1) = some rate := by
-  simp [deemedLiteral, deemedSameDay, exceptSunday, isSunday, lastOpenBefore, overdueFee,
-    daysLate]
+  simp [deemedLiteral, deemedSameDay, exceptSunday, isSunday, DayNum.toDay, Day.weekday,
+    lastOpenBefore, overdueFee, daysLate]
 
 /-- A Sunday drop (day 7) counts as Saturday (day 6) on both readings. -/
 example : deemedLiteral exceptSunday (.box 7 false) = some 6 ∧
@@ -362,10 +364,12 @@ example : neglectOffense 9 (some 24) 40 false = false := by decide
 /-- § 1-6(b) adds a knowledge element only for an offense "punishable by a fine
 exceeding $500.00"; § 24-11's single-day maximum is $500, so its exclusion of a
 culpable-mental-state defense does not collide with § 1-6(b). -/
-theorem strict_liability_consistent_with_1_6 : ¬ (500 < maxFineForDays 1) := by decide
+theorem strict_liability_consistent_with_1_6 :
+    ¬ (dollars 500 < generalMaxFine 1) ∧ knowledgeRequired (generalMaxFine 1) false = false := by
+  decide
 
 /-- Ten days of continuing neglect: up to $5,000, as ten offenses. -/
-example : neglectDays 9 34 = 10 ∧ maxFineForDays (neglectDays 9 34) = 5000 := by decide
+example : neglectDays 9 34 = 10 ∧ generalMaxFine (neglectDays 9 34) = dollars 5_000 := by decide
 
 /-- A parking lot is outside "library premises" but inside the reach of the
 order to depart. -/
@@ -414,8 +418,8 @@ example : removalNoticeValid 89 true true true true = true := by decide
 example : removalNoticeValid 90 false true true true = true := by decide
 
 /-- A trust company in the city with $10,000,000 qualifies; a dollar less does not. -/
-example : successorTrusteeQualified false true true 10_000_000 = true := by decide
-example : successorTrusteeQualified false true true 9_999_999 = false := by decide
+example : successorTrusteeQualified false true true (dollars 10_000_000) = true := by decide
+example : successorTrusteeQualified false true true (dollars 9_999_999) = false := by decide
 
 /-- A Texas resident's card is free; the address notice is due the fifth day after. -/
 example : cardFee true = some 0 ∧ addressNoticeLate 10 15 = false ∧

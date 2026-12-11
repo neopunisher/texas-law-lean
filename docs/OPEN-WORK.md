@@ -6,11 +6,11 @@ Generated 2026-12-11 by `python3 -I tools/open_work.py .` from the tools' output
 |---|---|
 | Case results the rules do not reproduce | 3 |
 | Court readings that differ from a block, not yet applied | 2 |
-| Court answers recorded (`Ruling`) | 22: 3 rewrote a block, 13 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 806 |
-| Open questions, Houston ordinances | 188 |
+| Court answers recorded (`Ruling`) | 24: 3 rewrote a block, 13 rest on a court of appeals |
+| Open questions (`Settled` stubs), state law | 807 |
+| Open questions, Houston ordinances | 256 |
 | Interpretive choices marked "A choice", state law | 911 |
-| Case claims (209): hold / fail / stale / no dated version | 66 / 3 / 138 / 2 |
+| Case claims (225): hold / fail / stale / no dated version | 110 / 3 / 110 / 2 |
 | Sections a rules block cites | 1,852 of 123,382 (1.5%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
@@ -158,6 +158,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **mixedPartialLateHours** (AL 105.03, AL 105.05): Under § 105.03(d), may a commissioners court or city adopt only part of the midnight-to-2 a.m. extended hours for mixed beverages, given that § 105.05(d) says 'or any part of the extended hours' and § 105.03(d) does not?
   - Assumed: No: only an adoption of all the extended hours makes any of them effective under § 105.03(d) (`Mixed.d`).
   - Search: The only candidates are Attorney General opinions, which never count. One of them, JM-577 (opinions 4130892 and 3897420), addresses partial adoption under § 105.03(d) directly. No court opinion on disk decides the question.
+  - Attorney General (agrees): Tex. Att'y Gen. Op. No. JM-577 (1986): A commissioners court under § 105.03(d)(1) may adopt only the whole of the (c) extended hours or none of them; it may not adopt midnight-to-2 a.m. sales on some mornings but not others. The Legislature said the smaller county may adopt 'the extended hours prescribed in Subsection (c)', and could …
 - **largeCountyReachesSmallCity** (AL 105.03, AL 105.05): Are premises inside a city below the population thresholds of §§ 105.03(c) and 105.05(c), but in a county above them, 'in a city or county' (c) describes, so that late hours apply there without a (d) ordinance?
   - Assumed: Yes: a large county brings all premises in it within (c), whatever the city (`Place.describedByC`).
   - Search: The only candidates are Attorney General opinions, which never count. No court opinion on disk decides whether a large county brings premises in a small city within §§ 105.03(c) and 105.05(c).
@@ -1716,6 +1717,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **minAgeExceptions** (LA 51.011, LA 51.003, LA 51.012): Which provisions of Chapter 51 are the exceptions meant by § 51.011's "except as provided by this chapter"?
   - Assumed: Only § 51.003 (the chapter does not apply) and § 51.012 (performers authorized by rule) (`s011`).
   - Search: None of the candidates decides which Chapter 51 provisions are the exceptions meant by § 51.011's "except as provided by this chapter". Ex parte Rieck (2119879) cites Local Gov't Code § 51.003 in a string cite, not the Labor Code. State v. Loe (Tex. 2024, 10453726) mentions § 51.011 only in passing …
+  - Attorney General (agrees): Tex. Att'y Gen. Op. No. JC-0309 (2000): § 51.011 bars employing a child under 14 in any occupation not exempt under § 51.003; a chapter provision that regulates an occupation without excluding it from the chapter, here § 51.0145's conditions for employing a child to solicit, is not an exception, and § 51.023 confirms that only what the …
 - **meaningOfOnADay** (LA 51.013): In § 51.013(b)(1)-(2), does "between the hours of ... and 5 a.m. on a day" mean hours falling on that calendar day, or the night that begins on that day?
   - Assumed: The calendar day the hour falls on, in both (b)(1) and (b)(2) (`s013b1`, `s013b2`, not `s013b1Night`, `s013b2Night`).
   - Search: The packet lists no Texas opinion that cites § 51.013, and the grep of the opinions directory found no court opinion on the child-labor night-hours limits.
@@ -2239,7 +2241,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PE.RepeatFelonyOffenders</b> (7) — <code>TxLaw/Rules/PE/RepeatFelonyOffenders.lean</code></summary>
+<details><summary><b>PE.RepeatFelonyOffenders</b> (8) — <code>TxLaw/Rules/PE/RepeatFelonyOffenders.lean</code></summary>
 
 - **overlappingEnhancements** (PE 12.42, PE 12.425): Where more than one of § 12.42(a), (b), (c), (d), (e) and § 12.425(a), (b), (c) applies to the same facts and the text has no ordering clause between them (e.g. (e) and (a), (d) and (b), (c)(4) and (a), § 12.425(b) and (a)), which punishment governs?
   - Assumed: The heavier one (`punishment`): (e) over (a), (b) and § 12.425(c); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a); § 12.425(b) over § 12.425(a).
@@ -2253,6 +2255,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **capitalFelonyOnTrial** (PE 12.42, PE 12.31): § 12.42(d) and (e) reach "a felony offense other than a state jail felony punishable under Section 12.35(a)", which in words includes a capital felony. Do they displace § 12.31 for a capital felony on trial?
   - Assumed: No: a capital felony on trial is punished under § 12.31 (`punishment`).
   - Search: No opinion decides whether § 12.42(d) or (e) displaces § 12.31 for a capital felony on trial. Searching opinions that cite both 12.42 and 12.31 finds only Wallace (1981) and the Brooks dissent (1997). Both mention § 12.31's two capital punishment options in other contexts. Stub left.
+- **enhancedStateJailUnderFormerE** (PE 12.42): Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?
+  - Assumed: Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+  - Search: no Texas opinion in the slice cites these sections
 - **c2OverStateJail** (PE 12.42, PE 12.35, PE 22.011): Does § 12.42(c)(2)'s mandatory life sentence apply to a § 22.011 offense that is a state jail felony punishable under § 12.35(a), which § 12.35 and § 12.425 do not except?
   - Assumed: Yes: (c)(2), as the special provision, is followed over § 12.35(a) (`punishment`).
   - Search: No candidate addresses § 12.42(c)(2) applied to a § 22.011 offense that is a state jail felony punishable under § 12.35(a). Griffith v. State, 116 S.W.3d 782 (Tex. Crim. App. 2003) (1795674) decides only that the pre-1983 rape statutes count as (c)(2)(B) priors. Ford, Pue, Jordan, Mancuso, Oliva …
@@ -2385,6 +2390,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **aggregateIsACap** (PR 42.001, PR 42.003): Is the § 42.001(a) aggregate value test a cap on what the debtor keeps, or does property worth more than the limit in aggregate lose the exemption altogether?
   - Assumed: A cap, put to the property designated as kept (`s001a`), as § 42.003(b) suggests.
   - Search: No court decides whether the aggregate works as a cap on what is kept or whether exceeding it forfeits the exemption. Kornman (3080661, memorandum opinion) rests on burden of proof and says only that the debtor had to show itemized property 'not to exceed $60,000.' That is dicta, not a ruling on …
+  - Attorney General (agrees): Tex. Att'y Gen. Op. No. DM-125 (1992): The § 42.001(a) aggregate value test is applied to the property the debtor chooses to exempt, not to everything the debtor owns: the debtor may keep any combination of § 42.002 items so long as the value of the items claimed stays within the limit. So owning more than the limit does not forfeit the …
 - **itemsKeptWhole** (PR 42.001, PR 42.003): When a single item is worth more than the room left under the § 42.001(a) limit, may the debtor keep an exempt part of its value (§ 42.003(b) 'the portion of the property')?
   - Assumed: No: items are kept whole, and `allowed` rejects a designation whose items exceed the cap.
   - Search: No opinion decides whether a debtor may keep part of the value of one item that exceeds the room left under the cap. The 42.003 discussions (Keathley 3068335 and Hickey v. Couchman 2416930/9769195) concern designation and notice only.
@@ -2991,6 +2997,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **f2OnlyIfIsIff** (TX 23.23): Is 'only if' in § 23.23(f)(2) also 'if': is a replacement structure that meets (f)(2)(A) or (B) a new improvement, or does (f)(2) only state a necessary condition?
   - Assumed: If and only if (`f2`), since the opening words of (f), 'except as provided by Subdivision (2)', make (f)(2) the way back into 'new improvement'.
   - Search: No Texas court opinion on disk construes § 23.23(f) or its 'only if' language. Of the full-text opinions, only Attorney General opinions (3899019, 4128136 and others) discuss subsection (f), and they never count. Bader, Cunningham, Martinez, Gladden and Covert cite § 23.23 for other points.
+  - Attorney General (agrees): Tex. Att'y Gen. Op. No. GA-0805 (2010): Yes, 'only if' works as 'if' too: in the Attorney General's third Hurricane Ike scenario (a homestead rendered uninhabitable and rebuilt with more square footage or a better exterior), (f)(2) 'requires that the replacement structure be treated as a new improvement', so its market value is added …
 - **gWholeStructure** (TX 23.23): When a replacement structure remains a new improvement under § 23.23(f)(2) and (g), does (a)(2)(C) count the market value of the whole structure, or only the value of what the disaster recovery program did not make necessary ('only to the extent necessary')?
   - Assumed: The whole structure (`a2C`), because (f)(2) says 'the replacement structure is considered to be a new improvement'; the apportioned reading is `a2CApportioned`.
   - Search: No opinion on disk decides whether (a)(2)(C) counts the whole replacement structure or only the part the disaster recovery program did not make necessary under § 23.23(f)(2) and (g). Martinez v. Dallas CAD (339 S.W.3d 184) and Bader (139 S.W.3d 778) treat the residence homestead as a single unit …
@@ -3280,7 +3287,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-Houston ordinance blocks: 188 open questions in 83 blocks (`TxLaw/Rules/Houston/`); list them with `grep -rn "theorem .*: Settled" TxLaw/Rules/Houston`.
+Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston/`); list them with `grep -rn "theorem .*: Settled" TxLaw/Rules/Houston`.
 
 ### 1.6 Smaller interpretive choices
 
@@ -3335,22 +3342,22 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: not fetched. Agency rules carry much of the detail statutes leave to them.
 - **Session laws**: 12,982 of 12,985 enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); not yet parsed or used. Missing: 88R HB02688F (not on the FTP site); 89R SB01778F (not on the FTP site); 83R HB04281F (not on the FTP site).
 - **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails on . 3 statute citations in the rules name no section. Not formalized.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 163 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 164 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
 - **Outside entities**: 10,005 places name a stub entity (the federal government, the Governor, other states, ...) whose meaning is not defined here (`results/entities/refs.csv`).
 
 ## 3. Work to do
 
 ### 3.1 Dated rules
 
-138 of 209 case claims are stale: the case is governed by an older text and the block models only today's. A dated version of the block (written from the enrolled bill that changed it, as `TxLaw/Rules/Theft.lean` § 4 does) turns them into tests. Blocks by the number of cases waiting:
+110 of 225 case claims are stale: the case is governed by an older text and the block models only today's. A dated version of the block (written from the enrolled bill that changed it, as `TxLaw/Rules/Theft.lean` § 4 does) turns them into tests. Blocks by the number of cases waiting:
 
 | Block | Cases |
 |---|---|
-| PE.RepeatFelonyOffenders | 14 |
 | CP.CivilLimitations | 5 |
 | HS.ControlledSubstancePossession | 5 |
 | CR.CriminalLimitations | 4 |
 | CP.ProportionateResponsibility | 3 |
+| PE.RepeatFelonyOffenders | 3 |
 | IN.InsurancePromptPayment | 2 |
 | Theft | 2 |
 | CP.ExemplaryDamagesCap | 2 |
@@ -3400,5 +3407,5 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 - Extend the case-law search past the top 15 candidates per question, and to the questions added since (Houston).
 - Court rules: fix the splitter for the sets in § 2; formalize deadlines in TRCP and TRAP the way the statute blocks do.
 - Session laws: parse the enrolled bills into dated section texts, so dated rules can be checked against the bill rather than written by hand.
-- Keep `tools/check_rules.py` green: 283 of 283 rules files pass now.
+- Keep `tools/check_rules.py` green: 235 of 284 rules files pass now.
 

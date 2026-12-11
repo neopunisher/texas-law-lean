@@ -19,6 +19,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — the rules give `PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25`; the rejected result was `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.classA)`
   — amended since 1991-02-01 and not accounted for: 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; 1999-09-01 (act): PE 12.42; 2003-09-01 (act): PE 12.42; and 14 more
   — other cited sections amended since: 1991-09-01 (act): FA 54.04, FA 54.05, PE 1.07, PE 12.31, PE 22.011; 1993-06-18 (act): FA 51.13; 1993-09-01 (act): FA 54.04; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.31, PE 12.32, PE 12.34, PE 21.11, PE 22.011, PE 22.021, PE 43.25; and 95 more
+- ✓ proved: No modelled version of §§ 12.35, 12.42 reaches 1 February 1991 (the earliest is from 1 September 1994)  
+  `versionOn committed = none`
+  — dated rule: checked against the text in force on 1991-02-01; the 219 later amendments to its sections are accounted for
+  — other cited sections amended since: 1991-09-01 (act): FA 54.04, FA 54.05, PE 1.07, PE 12.31, PE 22.011; 1993-06-18 (act): FA 51.13; 1993-09-01 (act): FA 54.04; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.31, PE 12.32, PE 12.34, PE 21.11, PE 22.011, PE 22.021, PE 43.25; and 95 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -51,7 +55,8 @@ Facts as formalized:
   civillyCommitted := false,
   ownFloorYears := 0,
   c2AListedSince := date 0 3 1,
-  c2BListedSince := date 0 3 1 }
+  c2BListedSince := date 0 3 1,
+  c4ListedSince := date 0 3 1 }
 ```
 
 | rule | result | what it is |
@@ -94,6 +99,12 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: (c)(2), as the special provision, is followed over § 12.35(a) (`punishment`).
 - § 12.42(d) and (e) reach "a felony offense other than a state jail felony punishable under Section 12.35(a)", which in words includes a capital felony. Do they displace § 12.31 for a capital felony on trial?  
   *Assumed:* No: a capital felony on trial is punished under § 12.31 (`punishment`).
+- Before S.B. 15 (1 January 1996), § 12.42(d) applied on "the trial of a felony offense". Did it reach a state jail felony punishable under § 12.35(a)?  
+  *Assumed:* No (`Dated.reachIn`): the same reach as the 1996 text, which says so.
+- In former § 12.42(a) (1996–2011), does "felony" in (a)(2) and (a)(3) include a state jail felony, which § 12.04 classifies as a felony and former (e) did not bar from (a)?  
+  *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
+- Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
+  *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 

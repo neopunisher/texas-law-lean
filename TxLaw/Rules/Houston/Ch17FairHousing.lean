@@ -1,4 +1,5 @@
 import TxLaw.Rules.Core
+import TxLaw.Rules.Houston.Common
 import TxLaw.Houston.Gen
 
 /-!
@@ -78,7 +79,7 @@ not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch17FairHousing
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The Texas Fair Housing Act sections the chapter mirrors: sale or rental,
 exemptions, older persons, land use, relief, the effect of relief and
@@ -127,13 +128,9 @@ def groundsComplaint : List Ground :=
   [.sex, .religion, .color, .race, .nationalOrigin, .familialStatus, .disability]
 
 /-- Same day next year: "one year after" (§§ 17-6(c), 17-31(a)). A 29 February
-start maps to 1 March. -/
-def yearsAfter (n : Nat) (d : Day) : Day :=
-  let (y, m, dd) := d.ymd
-  date (y + n) m dd
-
-/-- `k` days after `d`. -/
-def plusDays (d : Day) (k : Nat) : Day := ⟨d.n + k⟩
+start maps to 1 March. Unlike `Common.plusYears`, which maps 29 February to
+28 February. -/
+def yearsAfter (n : Nat) (d : Day) : Day := anniversary d n
 
 /-! ## 2. The text -/
 
@@ -268,28 +265,28 @@ def noticeDays : Nat := 10
 
 /-- § 17-32(a): the answer "Not later than the tenth day after receipt of the
 notice". From the day the notice arrives. -/
-def answerDueFromReceipt (received : Day) : Day := plusDays received 10
+def answerDueFromReceipt (received : Day) : Day := received.plus 10
 
 /-- § 17-77(b)–(c): by mail, time begins "at the time ... deposited in a United
 States postal receptacle", and "three days will be added". -/
-def answerDueFromMailing (deposited : Day) : Day := plusDays deposited (10 + 3)
+def answerDueFromMailing (deposited : Day) : Day := deposited.plus (10 + 3)
 
 /-- § 17-33(b): start "within 30 days", complete "within 100 days", dispose of
 all proceedings "not later than one year after the date the complaint is
 filed". -/
-def investigationStartBy (filed : Day) : Day := plusDays filed 30
-def investigationCompleteBy (filed : Day) : Day := plusDays filed 100
+def investigationStartBy (filed : Day) : Day := filed.plus 30
+def investigationCompleteBy (filed : Day) : Day := filed.plus 100
 def proceedingsDisposedBy (filed : Day) : Day := yearsAfter 1 filed
 
 /-- § 17-34: an added respondent is served "Within ten days after the ...
 determination", and may answer "within 10 days after receipt". -/
-def addedRespondentServedBy (determined : Day) : Day := plusDays determined 10
+def addedRespondentServedBy (determined : Day) : Day := determined.plus 10
 
 /-- § 17-38(b): the panel decides "not later than the one hundredth day after
 the date a complaint is filed" unless impracticable or a conciliation
 agreement is approved. -/
 def causeDeterminationBy (filed : Day) : Option Day → Bool → Bool → Bool
-  | some decided, impracticable, conciliated => decided ≤ plusDays filed 100 || impracticable || conciliated
+  | some decided, impracticable, conciliated => decided ≤ filed.plus 100 || impracticable || conciliated
   | none, impracticable, conciliated => impracticable || conciliated
 
 /-- § 17-38(d): a city attorney's statement of no reasonable cause makes the
@@ -300,8 +297,8 @@ def panelFindsCause (panelVote cityAttorneyNoCause : Bool) : Bool :=
 /-- § 17-39(b): the charge goes out "Not later than the 20th day after" it
 issues. § 17-41(b): the election "not later than the twentieth day after the
 date of receipt of the charge" (or, for the administrator, of issuance). -/
-def chargeSentBy (issued : Day) : Day := plusDays issued 20
-def electionBy (receivedOrIssued : Day) : Day := plusDays receivedOrIssued 20
+def chargeSentBy (issued : Day) : Day := issued.plus 20
+def electionBy (receivedOrIssued : Day) : Day := receivedOrIssued.plus 20
 
 /-- The longest a respondent can wait to elect a judicial determination after
 the charge issues, by the deadlines alone: 20 days to send, 20 to elect. -/
@@ -309,7 +306,7 @@ def latestElection (issued : Day) : Day := electionBy (chargeSentBy issued)
 
 /-- § 17-44: copies to a licensing agency "not later than the thirtieth day
 after the date of the issuance of the order". -/
-def licensingNoticeBy (order : Day) : Day := plusDays order 30
+def licensingNoticeBy (order : Day) : Day := order.plus 30
 
 /-- § 17-45: an order "within the preceding five years" goes to the Texas
 Workforce Commission and the Attorney General. -/
@@ -368,19 +365,19 @@ prior discriminatory housing practice"; b. "$25,000.00 if ... one other ...
 during the five-year period"; c. "$50,000.00 if ... two or more ... during
 the 7 year period"; d. for the same individual, b. and c. apply "without
 regard to the period of time". **A choice:** "one other" in b. means at
-least one. Dollars. -/
-def penaltyCaps (priors : List Prior) : List Nat :=
+least one. -/
+def penaltyCaps (priors : List Prior) : List Cents :=
   let in5 := (priors.filter fun p => p.yearsBefore ≤ 5 || p.sameIndividual).length
   let in7 := (priors.filter fun p => p.yearsBefore ≤ 7 || p.sameIndividual).length
-  (if priors.isEmpty then [10_000] else []) ++
-  (if 1 ≤ in5 then [25_000] else []) ++
-  (if 2 ≤ in7 then [50_000] else [])
+  (if priors.isEmpty then [dollars 10_000] else []) ++
+  (if 1 ≤ in5 then [dollars 25_000] else []) ++
+  (if 2 ≤ in7 then [dollars 50_000] else [])
 
 /-- § 17-61: "a fine of not less than $250.00 nor more than $500.00", for "each
-day or part of a day". Dollars. -/
-def criminalFineRange : Nat × Nat := (250, 500)
+day or part of a day". -/
+def criminalFineRange : Cents × Cents := (dollars 250, dollars 500)
 
-def criminalMaxTotal (daysOrParts : Nat) : Nat := criminalFineRange.2 * daysOrParts
+def criminalMaxTotal (daysOrParts : Nat) : Cents := perDay criminalFineRange.2 daysOrParts
 
 /-! ### Bona fide purchasers: §§ 17-43, 17-71 -/
 
@@ -520,14 +517,14 @@ theorem answer_due_readings :
 
 /-- The two readings agree only when the mail takes exactly three days. -/
 theorem answer_readings_agree_iff (mailed : Day) (transit : Nat) :
-    answerDueFromReceipt (plusDays mailed transit) = answerDueFromMailing mailed ↔ transit = 3 := by
-  simp only [answerDueFromReceipt, answerDueFromMailing, plusDays, Day.mk.injEq]; omega
+    answerDueFromReceipt (mailed.plus transit) = answerDueFromMailing mailed ↔ transit = 3 := by
+  simp only [answerDueFromReceipt, answerDueFromMailing, Day.plus, Day.mk.injEq]; omega
 
 /-- The investigation's milestones are in order: start, complete, dispose. -/
 theorem investigation_order (filed : Day) :
     (investigationStartBy filed).n < (investigationCompleteBy filed).n ∧
-    (investigationCompleteBy filed).n = (plusDays filed 100).n := by
-  simp [investigationStartBy, investigationCompleteBy, plusDays]
+    (investigationCompleteBy filed).n = (filed.plus 100).n := by
+  simp [investigationStartBy, investigationCompleteBy, Day.plus]
 
 /-- For a complaint filed January 15, 2026: start by February 14, complete by
 April 25, dispose of everything by January 15, 2027. -/
@@ -550,7 +547,7 @@ theorem no_cause_statement_controls (v : Bool) : panelFindsCause v true = false 
 /-- A respondent served in person on the 20th day may have up to 40 days after
 the charge issues to elect; served by mail, § 17-77(b) adds three days, so 43. -/
 example : latestElection (date 2026 5 1) = date 2026 6 10 ∧
-    plusDays (latestElection (date 2026 5 1)) 3 = date 2026 6 13 := by decide
+    (latestElection (date 2026 5 1)).plus 3 = date 2026 6 13 := by decide
 
 /-- § 17-51: the later of the practice and the breach starts the two years. -/
 example : privateSuitTimely (date 2024 1 1) (some (date 2025 1 1)) (date 2026 12 31) = true ∧
@@ -573,19 +570,19 @@ theorem innocence_no_defense (e v : Bool) :
 
 /-- No priors: $10,000. One prior four years back: $25,000. Two in seven years:
 both $25,000 and $50,000 terms are met. -/
-example : penaltyCaps [] = [10_000] := by decide
-example : penaltyCaps [⟨4, false⟩] = [25_000] := by decide
+example : penaltyCaps [] = [dollars 10_000] := by decide
+example : penaltyCaps [⟨4, false⟩] = [dollars 25_000] := by decide
 
 /-- A prior six years back by a different individual fits none of a., b., c.:
 no cap is stated. -/
 theorem penalty_gap : penaltyCaps [⟨6, false⟩] = [] := by decide
 
 /-- A prior two years back and one six years back meet both b. and c. -/
-theorem penalty_overlap : penaltyCaps [⟨2, false⟩, ⟨6, false⟩] = [25_000, 50_000] := by decide
+theorem penalty_overlap : penaltyCaps [⟨2, false⟩, ⟨6, false⟩] = [dollars 25_000, dollars 50_000] := by decide
 
 /-- The same individual: d. lifts the time limits, so a twenty-year-old prior
 counts. -/
-example : penaltyCaps [⟨20, true⟩] = [25_000] := by decide
+example : penaltyCaps [⟨20, true⟩] = [dollars 25_000] := by decide
 
 /-- With no priors, exactly one cap applies. -/
 theorem first_offense_one_cap : (penaltyCaps []).length = 1 := by decide
@@ -593,7 +590,7 @@ theorem first_offense_one_cap : (penaltyCaps []).length = 1 := by decide
 /-- § 17-61's highest fine is the Class C maximum, so the general § 6.02(f)
 rule on mental states is not engaged; three days, up to $1,500. -/
 theorem criminal_fine_class_c :
-    criminalFineRange.2 = maxFine .classC ∧ criminalMaxTotal 3 = 1_500 := by decide
+    criminalFineRange.2 = dollars (maxFine .classC) ∧ criminalMaxTotal 3 = dollars 1_500 := by decide
 
 /-! ### Bona fide purchasers -/
 

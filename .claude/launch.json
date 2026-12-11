@@ -4,8 +4,24 @@
     {
       "name": "viewer",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8765", "-d", "viewer"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "-d",
+        "viewer"
+      ],
       "port": 8765
+    },
+    {
+      "name": "workbench",
+      "runtimeExecutable": "tools/workbench/.venv/bin/python",
+      "runtimeArgs": [
+        "tools/workbench/server.py",
+        "--port",
+        "8770"
+      ],
+      "port": 8770
     }
   ]
 }

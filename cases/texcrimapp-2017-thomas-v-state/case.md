@@ -41,4 +41,4 @@ belief, should fail).
 
 ## Analysis
 
-All claims are stale: the block has no dated rules and § 12.42 was amended after the governing date (in every case at least by Acts 2025, H.B. 1422 and S.B. 1610, eff. 1 September 2025). The courts' results hold and the trial court's and parties' mistaken ranges fail, as expected. Since 2011 the text of § 12.425(a)–(b) and (d)'s state-jail bar are unchanged in substance.
+The claims use the dated rules (`punishmentOn`), which read §§ 12.35, 12.42 and 12.425 as in force on the governing date (version `v2011`), so none is stale. The courts' results hold and the trial court's and parties' mistaken ranges fail, as expected. The governing date, 1 September 2011, is the day § 12.425 took effect. The trial court's and the parties' positions are recorded as `#rejected`.

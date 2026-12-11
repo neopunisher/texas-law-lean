@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 46, Article I: vehicles for hire generally
@@ -65,7 +66,7 @@ disqualifying offenses, taken as a Bool. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch46General
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 46-13.1(a) acts on a proclamation "pursuant to Chapter 418, Texas
 Government Code"; § 418.108 is the mayor's declaration of local disaster.
@@ -189,7 +190,7 @@ def solicitationOffense (c : VehicleClass) (solicited : Bool) : Bool :=
   solicited && c != .pedicab
 
 /-- § 46-11.7(a), (b): "fined not less than $50.00 nor more than $500.00". -/
-def solicitationFineRange : Nat × Nat := (50, 500)
+def solicitationFineRange : Cents × Cents := (dollars 50, dollars 500)
 
 /-- § 46-11(b): quarterly trip and wait-time data are owed by permittees and
 registrants "other than wheelchair accessible service providers, who operate
@@ -202,14 +203,11 @@ def trackingDutyApplies (gps app : Bool) : Bool := gps || app
 
 /-! ## 3. Penalty (§ 46-12, with § 1-6) -/
 
-/-- § 46-12 punishes "as provided by section 1-6"; § 1-6(a): "a fine of not
-exceeding $500.00", and "Each day any violation ... shall continue shall
-constitute a separate offense". -/
-def generalMaxFine : Nat := 500
-
-/-- § 46-12 "Each violation shall constitute ... a separate offense"; with
-§ 1-6(a)'s day count, the most a continuing violation of `days` days can bring. -/
-def maxFineContinuing (days : Nat) : Nat := generalMaxFine * days
+/-! § 46-12 punishes "as provided by section 1-6"; § 1-6(a): "a fine of not
+exceeding $500.00" (`Common.generalFineCap`), and "Each day any violation ... shall
+continue shall constitute a separate offense". § 46-12 "Each violation shall constitute
+... a separate offense"; with § 1-6(a)'s day count, the most a continuing violation of
+`days` days can bring is `Common.generalMaxFine days`. -/
 
 /-! ## 4. Deadlines (§§ 46-3, 46-6, 46-7, 46-8, 46-9, 46-9.3, 46-10, 46-11.4, 46-11.5, 46-15.2, 46-15.5) -/
 
@@ -455,7 +453,7 @@ theorem phone_exceptions :
 
 /-- § 46-11.7's specific range lies within the § 1-6 general cap, and its floor is $50. -/
 theorem solicitation_fine_within_general :
-    solicitationFineRange.1 ≤ solicitationFineRange.2 ∧ solicitationFineRange.2 ≤ generalMaxFine := by
+    solicitationFineRange.1 ≤ solicitationFineRange.2 ∧ solicitationFineRange.2 ≤ generalFineCap := by
   decide
 
 /-- Pedicabs may solicit; every other class may not. -/
@@ -464,7 +462,7 @@ theorem only_pedicabs_solicit (c : VehicleClass) :
   cases c <;> decide
 
 /-- A thirty-day continuing violation: up to $15,000. -/
-example : maxFineContinuing 30 = 15_000 := by decide
+example : generalMaxFine 30 = dollars 15_000 := by decide
 
 /-- § 46-3: the director's second analysis comes at most 81 days after the
 data are received. -/

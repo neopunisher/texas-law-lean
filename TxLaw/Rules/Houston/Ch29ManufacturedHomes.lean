@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 29, Articles I–II: manufactured homes and recreational vehicles
@@ -69,7 +70,7 @@ advice.
 
 namespace TxLaw.Rules.Houston.Ch29ManufacturedHomes
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state authority for enforcing a municipal ordinance and its fine caps,
 and the Occupations Code definitions that replaced Article 5221f, which § 29-1
@@ -168,19 +169,20 @@ example : abatementTimeValid 11 false = false := by decide
 
 /-- § 29-5: "fined not less than $100.00 nor more than $500.00, and each day's
 violation shall constitute a separate offense." Dollars for a violation of so
-many days: the least and the most. -/
-def fineRange (days : Nat) : Nat × Nat := (100 * days, 500 * days)
+many days: the least and the most, in cents. -/
+def fineRange (days : Nat) : Cents × Cents := (perDay (dollars 100) days, perDay (dollars 500) days)
 
 /-- A three-day violation: $300 to $1,500. -/
-example : fineRange 3 = (300, 1_500) := by decide
+example : fineRange 3 = (dollars 300, dollars 1_500) := by decide
 
 /-- § 29-5's highest fine per offense does not exceed Local Government Code
 § 54.001(b)'s general cap of $500, nor the $2,000 cap for public health rules. -/
-theorem penalty_within_state_cap : (fineRange 1).2 ≤ 500 ∧ (fineRange 1).2 ≤ 2_000 := by decide
+theorem penalty_within_state_cap :
+    (fineRange 1).2 ≤ stateCap .ordinary ∧ (fineRange 1).2 ≤ stateCap .publicHealthSanitation := by decide
 
 /-- The fine grows with every day and the range is never empty. -/
 theorem fineRange_ordered (d : Nat) : (fineRange d).1 ≤ (fineRange d).2 := by
-  simp only [fineRange]; omega
+  exact Nat.mul_le_mul_right d (by decide : dollars 100 ≤ dollars 500)
 
 /-- § 29-6(a): the permits that need a deed-restriction declaration. -/
 inductive PermitKind where
@@ -370,7 +372,7 @@ def rentViolation (underHardshipPermit chargesRent : Bool) : Bool := underHardsh
 official within ten days after notice is given that the hardship permit has been
 denied." **A choice:** the day of notice is not counted, the tenth day is. -/
 def hardshipAppealTimely (noticeDay filedDay : Nat) : Bool :=
-  noticeDay ≤ filedDay && filedDay ≤ noticeDay + 10
+  noticeDay ≤ filedDay && withinDaysStrict ⟨noticeDay⟩ ⟨filedDay⟩ 10
 
 /-- § 29-22: an appeal to city council lies only "If the denial of the hardship
 permit is upheld by the general appeals board". -/
@@ -389,7 +391,7 @@ extension at least 30 days prior to the expiration of his then-current permit
 ... and further provided that no delays in the proceedings are attributable to
 actions of the applicant." Days are day numbers. -/
 def temporaryExtensionAllowed (filedDay expiryDay : Nat) (applicantDelay : Bool) : Bool :=
-  filedDay + 30 ≤ expiryDay && !applicantDelay
+  daysBefore 30 ⟨filedDay⟩ ⟨expiryDay⟩ && !applicantDelay
 
 example : temporaryExtensionAllowed 100 130 false = true := by decide
 example : temporaryExtensionAllowed 101 130 false = false := by decide
@@ -407,7 +409,7 @@ def revocationGround (materialFactUntrue groundsNoLongerOperative : Bool) : Bool
 the hearing". § 1-2: "the day on which such notice is given ... shall not be
 counted ..., but the day on which such proceedings are to be had shall be
 counted", so the hearing may be no earlier than ten days after mailing. -/
-def revocationNoticeTimely (mailedDay hearingDay : Nat) : Bool := mailedDay + 10 ≤ hearingDay
+def revocationNoticeTimely (mailedDay hearingDay : Nat) : Bool := daysBefore 10 ⟨mailedDay⟩ ⟨hearingDay⟩
 
 /-- Mailed on day 1, the hearing may be on day 11, not day 10. -/
 example : revocationNoticeTimely 1 11 = true ∧ revocationNoticeTimely 1 10 = false := by decide
@@ -442,6 +444,7 @@ Hours are counted from midnight beginning a Monday: hour `h` falls on day
 /-- § 29-38(a): "Saturdays, Sundays and holidays observed by closure of city
 offices are excepted in calculating the said period." An hour counts if its day
 is a weekday and not a listed holiday. -/
+-- unlike Common.isBusinessDay, counts hours, on day numbers that start on a Monday.
 def countsHour (holidays : List Nat) (h : Nat) : Bool :=
   decide ((h / 24) % 7 < 5) && !holidays.contains (h / 24)
 
@@ -500,7 +503,7 @@ deemed granted." Notice is given when mailed. -/
 def deemedGranted (newHudCode : Bool) (filedDay : Nat) (noticeMailed : Option Nat) : Bool :=
   newHudCode &&
   match noticeMailed with
-  | some m => filedDay + 45 < m
+  | some m => !withinDaysStrict ⟨filedDay⟩ ⟨m⟩ 45
   | none => true
 
 example : deemedGranted true 0 (some 45) = false ∧ deemedGranted true 0 (some 46) = true := by

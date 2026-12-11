@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article XIX: donation boxes
@@ -34,7 +35,7 @@ for drivers" (Bool inputs). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28DonationBoxes
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- State law the article relies on. -/
 def cites : List (Code × String) := [(.BC, "17.922"), (.HS, "342.006"), (.LG, "54.001")]
@@ -54,13 +55,12 @@ def houstonCites : List String :=
 def offense (placesOrAllows permitted : Bool) : Bool := placesOrAllows && !permitted
 
 /-- § 28-634(a): "not less than $100.00 nor more than $500.00", each day. -/
-def ordinaryFineOk (d : Nat) : Bool := 100 ≤ d && d ≤ 500
+def ordinaryFineOk (d : Cents) : Bool := dollars 100 ≤ d && d ≤ dollars 500
 /-- § 28-657(c): "a fine up to $2,000.00". -/
-def emergencyMax : Nat := 2_000
+def emergencyMax : Cents := dollars 2_000
 
-/-- Local Government Code § 54.001(b): $500 in general; $2,000 for public
-health and sanitation. -/
-def stateCap (healthOrSanitation : Bool) : Nat := if healthOrSanitation then 2_000 else 500
+-- Local Government Code § 54.001(b): $500 in general; $2,000 for public
+-- health and sanitation: `Common.stateCap`.
 
 /-! ## 2. Placement: § 28-651 -/
 
@@ -79,13 +79,14 @@ structure Box where
   footprintSqFt : Nat
   metal : Bool
   itemsOutside : Bool
-  insuranceDollars : Nat
+  /-- insurance, in cents -/
+  insurance : Cents
 
 /-- § 28-651(1)–(10), (14), (15), (17). -/
 def placementOk (b : Box) : Bool :=
   b.contactShown && b.decalVisible && b.itemsListed && !b.inRightOfWay && b.parkingSpace && b.paved &&
     25 ≤ b.feetFromRow && !b.inBufferOrEasement && !b.inVisibilityTriangle && b.volumeCuFt ≤ 125 &&
-    b.footprintSqFt ≤ 50 && b.metal && !b.itemsOutside && 1_000_000 ≤ b.insuranceDollars
+    b.footprintSqFt ≤ 50 && b.metal && !b.itemsOutside && dollars 1_000_000 ≤ b.insurance
 
 /-- § 28-651(11): one box per property; two with "more than 300 feet of road
 frontage", side by side "no more than 12 inches" apart. -/
@@ -134,11 +135,13 @@ def emergencyNoticeTimely (businessDays : Nat) : Bool := businessDays ≤ 10
 theorem hearing_readings_differ : hearingTimelyLoose 10 45 = true ∧ hearingTimelyStrict 45 = false := by
   decide
 
-theorem emergency_fine_fits_health_cap : emergencyMax ≤ stateCap true ∧ ¬ emergencyMax ≤ stateCap false := by
+theorem emergency_fine_fits_health_cap :
+    emergencyMax ≤ stateCap .publicHealthSanitation ∧ ¬ emergencyMax ≤ stateCap .ordinary := by
   decide
 
-theorem ordinary_fine_fits (d : Nat) (h : ordinaryFineOk d = true) : d ≤ stateCap false := by
-  simp [ordinaryFineOk, stateCap] at h ⊢; omega
+theorem ordinary_fine_fits (d : Cents) (h : ordinaryFineOk d = true) : d ≤ stateCap .ordinary := by
+  simp only [ordinaryFineOk, Bool.and_eq_true, decide_eq_true_eq] at h
+  exact h.2
 
 theorem setback_implies_off_row (d : Nat) (h : 25 ≤ d) : inRowByDistance d = false := by
   simp [inRowByDistance]; omega
@@ -150,8 +153,10 @@ theorem three_never (f s : Nat) : countOk 3 f s = false := by simp [countOk]
 
 /-- A compliant box, and the same box 24 feet from the right-of-way. -/
 example :
-    placementOk ⟨true, true, true, false, true, true, 25, false, false, 125, 50, true, false, 1_000_000⟩ = true ∧
-    placementOk ⟨true, true, true, false, true, true, 24, false, false, 125, 50, true, false, 1_000_000⟩ = false := by
+    placementOk ⟨true, true, true, false, true, true, 25, false, false, 125, 50, true, false,
+      dollars 1_000_000⟩ = true ∧
+    placementOk ⟨true, true, true, false, true, true, 24, false, false, 125, 50, true, false,
+      dollars 1_000_000⟩ = false := by
   decide
 
 namespace CaseLaw

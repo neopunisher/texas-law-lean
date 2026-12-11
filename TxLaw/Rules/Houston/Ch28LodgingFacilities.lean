@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article XVIII: lodging facilities
@@ -32,7 +33,7 @@ branches (§ 28-616(a)). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28LodgingFacilities
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state definitions § 28-603 relies on. -/
 def cites : List (Code × String) :=
@@ -70,7 +71,7 @@ def consistent (hotel lodging : Bool) : Bool :=
 
 /-- § 28-611(a): a permit; § 28-606 "a fine of $500.00", each day separate. -/
 def operatingOffense (lodging permit : Bool) : Bool := lodging && !permit
-def fineForDays (days : Nat) : Nat := 500 * days
+def fineForDays (days : Nat) : Cents := perDay (dollars 500) days
 
 /-- § 28-611(c), (e): ownership change "within ten business days"; renewal
 "not more than 90 days prior". -/
@@ -82,14 +83,21 @@ def cureTimely (businessDays : Nat) : Bool := businessDays ≤ 10
 def bedOk (lengthIn widthIn : Nat) : Bool := 72 ≤ lengthIn && 36 ≤ widthIn
 
 /-- § 28-617(a)(1): "more than five violations ... in a one-year period". -/
-def moreThanFiveInYear (days : List Nat) : Bool :=
-  days.any fun s => 5 < (days.filter fun d => s ≤ d && d < s + 365).length
+-- unlike Common.plusYears, a year is a flat 365 days.
+def moreThanFiveInYear (days : List Nat) : Bool := windowHas 6 365 days
 
 /-! ## 3. Appeals: § 28-618 -/
 
-/-- Business days among the `n` calendar days after weekday `dow` (Monday 0). -/
+/-- A notice mailed on weekday `dow` (Monday 0): the Monday 7 December 2026
+plus `dow` days. -/
+def noticeDay (dow : Nat) : Day := (date 2026 12 7).plus dow
+
+/-- Business days among the `n` calendar days after weekday `dow` (Monday 0),
+holidays aside. -/
 def businessDaysIn (dow n : Nat) : Nat :=
-  ((List.range n).filter fun i => (dow + i + 1) % 7 < 5).length
+  businessDaysBetween noHolidays (noticeDay dow) ((noticeDay dow).plus n)
+
+example : (List.range 7).all fun d => (noticeDay d).weekday == d := by decide
 
 /-- § 28-618(a): the appeal is timely within ten business days of the notice. -/
 def appealTimely (dow calendarDays : Nat) : Bool := businessDaysIn dow calendarDays ≤ 10

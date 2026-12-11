@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 36: public charities and trusts
@@ -66,7 +67,7 @@ thresholds. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch36PublicCharities
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections the chapter cites: investment of trust funds (Local
 Government Code ch. 104, § 104.001), and the roadway solicitation by city
@@ -91,7 +92,7 @@ def houstonCites : List String :=
 amount of moneys which it shall expend through such boards, and will not be
 responsible in any one year for obligations of a charitable or social service
 nature beyond such budget." The city's share of a year's obligations. -/
-def cityResponsible (obligations budget : Nat) : Nat := min obligations budget
+def cityResponsible (obligations budget : Cents) : Cents := min obligations budget
 
 /-! ## Article II: board of public trusts -/
 
@@ -184,13 +185,13 @@ inductive WClass where
   | elderly | disabled | lowIncome
   deriving DecidableEq, Repr
 
-/-- A household applying, with money in dollars a month. -/
+/-- A household applying, with money in cents a month. -/
 structure Household where
   age : Nat
   disabled : Bool
-  monthlyIncome : Nat
-  unreimbursedMedical : Nat
-  povertyGuideline : Nat
+  monthlyIncome : Cents
+  unreimbursedMedical : Cents
+  povertyGuideline : Cents
   singleFamilyCustomer : Bool
   serviceInApplicantsName : Bool
   residesThere : Bool
@@ -229,8 +230,8 @@ def servedFirst (a b : Nat) : Bool := a ≤ b
 /-- § 36-62: "Once a recipient has received benefits ... in the sum of $100.00 the
 recipient shall not be entitled to any further benefits ... until a period of
 six months has expired." -/
-def mayReceiveMore (receivedSoFar monthsSinceCap : Nat) : Bool :=
-  receivedSoFar < 100 || 6 ≤ monthsSinceCap
+def mayReceiveMore (receivedSoFar : Cents) (monthsSinceCap : Nat) : Bool :=
+  receivedSoFar < dollars 100 || 6 ≤ monthsSinceCap
 
 /-! ## Article V: solicitation of funds for charitable purposes -/
 
@@ -264,7 +265,7 @@ structure Solicitation where
 
 /-- § 36-72(3): "between the hours of 9:00 p.m. and 8:00 a.m." **A choice:** both
 ends included. -/
-def quietHours (minute : Nat) : Bool := 21 * 60 ≤ minute || minute ≤ 8 * 60
+def quietHours (minute : Nat) : Bool := inWindow (hm 21 0) (hm 8 0) minute
 
 /-- § 36-83: "The following are excepted from the operation of sections 36-71
 through 36-81: (1) ... from its members; (2) ... on premises owned or
@@ -339,8 +340,8 @@ def cityEmployeeSolicitationOK (orgHoldsClassA : Bool) : Bool := orgHoldsClassA
 
 /-- § 36-76(c): with city employees soliciting, liability insurance "in the
 amount of at least $1,000,000.00". -/
-def insuranceOK (usesCityEmployees : Bool) (coverage : Nat) : Bool :=
-  !usesCityEmployees || 1_000_000 ≤ coverage
+def insuranceOK (usesCityEmployees : Bool) (coverage : Cents) : Bool :=
+  !usesCityEmployees || dollars 1_000_000 ≤ coverage
 
 /-- § 36-76(a)(2)d., (5), (10), (12): the statement's numeric options. An
 association may list only officers "if there are more than ten members"; only 20
@@ -435,15 +436,15 @@ def bankNameRequired (daysHeld : Nat) : Bool := 30 < daysHeld
 
 /-- § 36-81(b): food may be valued "to the nearest multiple of $100.00".
 **A choice:** a half rounds up. -/
-def foodValueRounded (dollars : Nat) : Nat := (dollars + 50) / 100 * 100
+def foodValueRounded (value : Cents) : Cents := (value + dollars 50) / dollars 100 * dollars 100
 
 /-- § 36-84: "punished as provided by section 1-6", at most $500; "Each day that
 any violation continues shall constitute a separate offense"; but an offense
 that "also constitutes an offense pursuant to state law shall be punishable in
 accordance with the applicable state law". Highest city fine over `days` days;
 `none` when state law governs. -/
-def maxCityFine (days : Nat) (alsoStateOffense : Bool) : Option Nat :=
-  if alsoStateOffense then none else some (500 * days)
+def maxCityFine (days : Nat) (alsoStateOffense : Bool) : Option Cents :=
+  if alsoStateOffense then none else some (generalMaxFine days)
 
 /-! ## 3. Statements and proofs -/
 
@@ -471,15 +472,15 @@ example : saleAllowed 9 true true false = true := by decide
 theorem water_shares_total : waterShares.sum = 100 := by decide
 
 /-- After $100 a recipient waits six months. -/
-example : mayReceiveMore 100 5 = false := by decide
-example : mayReceiveMore 100 6 = true := by decide
-example : mayReceiveMore 99 0 = true := by decide
+example : mayReceiveMore (dollars 100) 5 = false := by decide
+example : mayReceiveMore (dollars 100) 6 = true := by decide
+example : mayReceiveMore (dollars 99) 0 = true := by decide
 
 /-- A 65-year-old with $1,500 a month income, $400 unreimbursed medical bills,
 and a $1,255 guideline qualifies as elderly; without the medical deduction the
 same income would not meet the low-income test. -/
 theorem elderly_medical_deduction :
-    let h : Household := ⟨65, false, 1500, 400, 1255, true, true, true, false⟩
+    let h : Household := ⟨65, false, dollars 1500, dollars 400, dollars 1255, true, true, true, false⟩
     qualifies h = some .elderly ∧ decide (h.monthlyIncome ≤ h.povertyGuideline) = false := by
   decide
 
@@ -503,8 +504,8 @@ theorem premises_exception_reaches_roadway_rule :
   decide
 
 /-- Quiet hours: 8:59 p.m. and 8:01 a.m. are allowed; 9:00 p.m. and 8:00 a.m. are not. -/
-example : quietHours (20 * 60 + 59) = false ∧ quietHours (8 * 60 + 1) = false ∧
-    quietHours (21 * 60) = true ∧ quietHours (8 * 60) = true := by decide
+example : quietHours (hm 20 59) = false ∧ quietHours (hm 8 1) = false ∧
+    quietHours (hm 21 0) = true ∧ quietHours (hm 8 0) = true := by decide
 
 /-- First aid is needed with five others soliciting (six in all), not with four. -/
 example : roadsideUnlawful ⟨false, false, false, true, 30, true, false, false, 4, false, true, false⟩
@@ -549,10 +550,11 @@ theorem expiry_and_statements (c : Cert) (p e : Nat) :
   cases c <;> simp [expiresAfter, preliminaryDue, closingDue] <;> omega
 
 /-- Food worth $1,249 is reported as $1,200; $1,250 as $1,300. -/
-example : foodValueRounded 1249 = 1200 ∧ foodValueRounded 1250 = 1300 := by decide
+example : foodValueRounded (dollars 1249) = dollars 1200 ∧
+    foodValueRounded (dollars 1250) = dollars 1300 := by decide
 
 /-- § 36-1: the city answers for no more than its budget. -/
-example : cityResponsible 120_000 100_000 = 100_000 := by decide
+example : cityResponsible (dollars 120_000) (dollars 100_000) = dollars 100_000 := by decide
 
 /-- A class A certificate without its locations is not in form; a class B one
 need not list them. -/
@@ -560,7 +562,7 @@ example : certificateInForm ⟨.classA, true, true, true, false, true⟩ = false
     certificateInForm ⟨.classB, true, true, true, false, true⟩ = true := by decide
 
 /-- Ten days of soliciting without a certificate: at most $5,000 under § 1-6. -/
-example : maxCityFine 10 false = some 5_000 := by decide
+example : maxCityFine 10 false = some (dollars 5_000) := by decide
 
 /-- Fee exemption only for class A run entirely by city employees. -/
 example : feeCharged .classA true = false ∧ feeCharged .classB true = true := by decide

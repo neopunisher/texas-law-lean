@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case workbench · Texas law in Lean</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Case workbench</h1>
+  <span class="sub">Paste a case. Claude writes the Lean, Lean checks it against the rules.</span>
+  <span class="spacer"></span>
+  <label class="open">Open case
+    <select id="open"><option value="">…</option></select>
+  </label>
+</header>
+<main>
+  <section id="input" class="panel">
+    <h2>The case</h2>
+    <label>Slug <input id="slug" placeholder="e.g. shoplifting-2024-hypo" spellcheck="false"></label>
+    <textarea id="text" placeholder="Facts as told: who, what, when, amounts, prior history, and each result to check (charge, grade, sentence, deadline, ruling). An opinion's text works too."></textarea>
+    <div class="row">
+      <button id="go" class="primary">Formalize with Claude</button>
+      <button id="stop" hidden>Stop</button>
+      <span id="status" class="muted"></span>
+    </div>
+    <h2>Activity</h2>
+    <div id="log"></div>
+  </section>
+  <section id="work" class="panel">
+    <nav class="tabs">
+      <button data-tab="report" class="on">Report</button>
+      <button data-tab="lean">Case.lean</button>
+      <button data-tab="md">case.md</button>
+      <button data-tab="out">Checker output</button>
+    </nav>
+    <div class="tab on" id="tab-report"><div id="report" class="md"><p class="muted">No report yet.</p></div></div>
+    <div class="tab" id="tab-lean">
+      <textarea id="lean" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="check">Check with Lean</button>
+        <span id="checkStatus" class="muted">Edit by hand and re-check; no Claude call.</span>
+      </div>
+    </div>
+    <div class="tab" id="tab-md"><pre id="md"></pre></div>
+    <div class="tab" id="tab-out"><pre id="out"></pre></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

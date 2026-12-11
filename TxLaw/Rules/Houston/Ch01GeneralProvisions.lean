@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 1: general provisions
@@ -13,9 +14,12 @@ the 30-day grace period for late renewals (§ 1-12), the yearly CPI fee
 increase (§ 1-13), the administrative fee (§ 1-14) and the fingerprint check
 (§ 1-15).
 
-Days are numbered (`Nat`), with day `0` a Sunday; elapsed time in § 1-10 is
-counted in whole calendar months, as § 1-2 makes "month" a calendar month.
-Money is in cents where the CPI rounds, in dollars elsewhere.
+The general machinery of §§ 1-2, 1-6 and 1-7 (the time computation, the
+general fine and its per-day count, the knowledge rule, aiding, the stricter
+provision controlling, "or" and "and") is defined once in
+`TxLaw.Rules.Houston.Common`; this file states the readings of it. Days are
+`Day`s (Sunday is weekday 6); elapsed time in § 1-10 is counted in whole
+calendar months, as § 1-2 makes "month" a calendar month. Money is in cents.
 
 What the text leaves open, each stated as a theorem:
 
@@ -75,7 +79,7 @@ Code chapter 53 judgment, a Bool input. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch01GeneralProvisions
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Chapter 1 itself cites: Occupations Code § 53.021
 (§ 1-10), Civil Practice and Remedies Code § 132.001 (§ 1-11), Government
@@ -94,75 +98,44 @@ def houstonCites : List String :=
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
 
-/-! ## § 1-2: rules of construction -/
+/-! ## § 1-2: rules of construction
 
-/-- § 1-2 "Generally": "Where any provision of the Code imposes greater
-restrictions ... the provision imposing the greater restriction ... shall be
-deemed to be controlling." For two upper limits, the lower controls. -/
-def controllingLimit (a b : Nat) : Nat := min a b
+The rules themselves (`controllingCeiling`, `readOr`, `rollPastSunday`,
+`periodEnd`, `periodEndStrict`, `daysBefore`) are in `Common`; what follows
+are the readings this chapter draws from them. -/
 
 theorem controlling_is_stricter (a b : Nat) :
-    controllingLimit a b ≤ a ∧ controllingLimit a b ≤ b := by
-  simp only [controllingLimit]; omega
-
-/-- § 1-2 "Or, and. 'Or' may be read 'and' and 'and' may be read 'or' if the
-sense requires it." `sense = true`: the sense requires the swap. -/
-def readOr (sense : Bool) (a b : Bool) : Bool := if sense then a && b else a || b
+    controllingCeiling a b ≤ a ∧ controllingCeiling a b ≤ b := by
+  simp only [controllingCeiling]; omega
 
 /-- The swap matters only when exactly one of the two holds. -/
 theorem or_and_differ_only_on_one (a b : Bool) :
     readOr true a b ≠ readOr false a b ↔ a ≠ b := by
   cases a <;> cases b <;> decide
 
-/-- A day number; `0` is a Sunday. **A choice:** day zero's weekday. -/
-def isSunday (d : Nat) : Bool := d % 7 == 0
-
-/-- § 1-2 "Computation of time": "the day on which such notice is given ...
-shall not be counted ..., but the day on which such proceedings are to be had
-shall be counted". Notice on day `notice` is `n` days before a proceeding on
-day `proc` when `proc - notice ≥ n`. -/
-def timelyBefore (n notice proc : Nat) : Bool := notice + n ≤ proc
-
-/-- § 1-2: "unless it is a Sunday or a legal holiday on which city offices are
-closed, in which event the period runs until the end of the next day which is
-neither a Sunday nor a legal holiday." `closed d`: day `d` is a Sunday or such
-a holiday. `fuel` bounds the search. -/
-def nextOpen (closed : Nat → Bool) (d : Nat) : Nat → Nat
-  | 0 => d
-  | k + 1 => if closed d then nextOpen closed (d + 1) k else d
-
 /-- The extension never moves a day earlier. -/
-theorem nextOpen_ge (c : Nat → Bool) (d k : Nat) : d ≤ nextOpen c d k := by
-  induction k generalizing d with
-  | zero => simp [nextOpen]
-  | succ k ih =>
-    simp only [nextOpen]
-    split
-    · exact Nat.le_trans (Nat.le_succ d) (ih (d + 1))
-    · exact Nat.le_refl d
+theorem extension_never_earlier (h : Holidays) (d : Day) (k : Nat) :
+    d.n ≤ (rollPastSunday h d k).n :=
+  rollPastSunday_ge h d k
 
 /-- With only Sundays closed, a deadline moves at most one day. -/
-theorem sunday_moves_one_day (d k : Nat) (hk : 2 ≤ k) :
-    nextOpen isSunday d k ≤ d + 1 := by
+theorem sunday_moves_one_day (d : Day) (k : Nat) (hk : 2 ≤ k) :
+    (rollPastSunday noHolidays d k).n ≤ d.n + 1 := by
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by omega⟩
-  simp only [nextOpen, isSunday]
-  by_cases h : d % 7 = 0
-  · have h1 : (d + 1) % 7 ≠ 0 := by omega
+  simp only [rollPastSunday, isSunday, noHolidays, Day.weekday, Day.plus, Bool.or_false]
+  by_cases h : (d.n + 2) % 7 = 6
+  · have h1 : (d.n + 1 + 2) % 7 ≠ 6 := by omega
     simp [h, h1]
   · simp [h]
 
-/-- A deadline `n` days after an event, read with the § 1-2 extension. -/
-def deadlineExtended (closed : Nat → Bool) (event n : Nat) : Nat :=
-  nextOpen closed (event + n) 30
-
-/-- The same deadline read strictly, without the extension, because § 1-2
-speaks only of time "before any proceedings". -/
-def deadlineStrict (event n : Nat) : Nat := event + n
-
-/-- Notice on a Friday (day 5): the 30th day after is a Sunday (day 35). Read
-strictly the deadline is that Sunday; with § 1-2's extension it is Monday. -/
+/-- A deadline `n` days after an event, read with the § 1-2 extension, is
+`periodEnd`; read strictly, because § 1-2 speaks only of time "before any
+proceedings", it is `periodEndStrict`. Notice on Friday 6 November 2026: the
+30th day after is Sunday 6 December. Read strictly the deadline is that Sunday;
+with § 1-2's extension it is Monday the 7th. -/
 theorem after_event_readings_differ :
-    deadlineStrict 5 30 = 35 ∧ isSunday 35 = true ∧ deadlineExtended isSunday 5 30 = 36 := by
+    periodEndStrict (date 2026 11 6) 30 = date 2026 12 6 ∧ isSunday (date 2026 12 6) = true ∧
+      periodEnd noHolidays (date 2026 11 6) 30 = date 2026 12 7 := by
   decide
 
 /-! ## § 1-5: effect of repeal -/
@@ -180,15 +153,11 @@ def revived (expresslyRevived : Bool) : Bool := expresslyRevived
 theorem repeal_does_not_excuse : punishableAfterRepeal true true = true := rfl
 theorem repealing_the_repealer_alone_revives_nothing : revived false = false := rfl
 
-/-! ## § 1-6: general penalty; continuing violations -/
+/-! ## § 1-6: general penalty; continuing violations
 
-/-- § 1-6(a): "shall be punished by a fine of not exceeding $500.00", where no
-specific penalty is provided. Dollars. -/
-def generalFineCap : Nat := 500
-
-/-- § 1-6(a): "Each day any violation ... shall continue shall constitute a
-separate offense." The highest total for `days` days. -/
-def generalMaxTotal (days : Nat) : Nat := generalFineCap * days
+The $500 cap (`generalFineCap`), the per-day count (`perDay`,
+`generalMaxFine`), the § 1-6(b) knowledge rule (`knowledgeRequired`) and
+§ 1-6(c) (`licenseActionAndPenaltyBothAvailable`) are in `Common`. -/
 
 /-- § 1-6(a) proviso: "no penalty shall be greater or less than the penalty
 provided for the same or a similar offense under the laws of the state".
@@ -196,81 +165,77 @@ provided for the same or a similar offense under the laws of the state".
 meets the section when it is within $500 and, if the state sets a penalty,
 neither greater nor less than it. **A choice:** penalties compared by their
 highest fine. -/
-def meetsGeneralPenalty (state : Option Nat) (f : Nat) : Prop :=
+def meetsGeneralPenalty (state : Option Cents) (f : Cents) : Prop :=
   f ≤ generalFineCap ∧ ∀ p, state = some p → f = p
 
 /-- A Class B misdemeanor under state law carries a fine of up to $2,000; read
 as comparing highest fines, no fine meets both the $500 cap and the proviso. -/
-theorem general_penalty_proviso_conflict : ¬ ∃ f, meetsGeneralPenalty (some 2000) f := by
+theorem general_penalty_proviso_conflict : ¬ ∃ f, meetsGeneralPenalty (some (dollars 2_000)) f := by
   rintro ⟨f, h1, h2⟩
-  have := h2 2000 rfl
-  simp [generalFineCap] at h1; omega
+  have h3 : f = dollars 2_000 := h2 _ rfl
+  rw [h3] at h1
+  exact absurd h1 (by decide)
 
 /-- § 1-6(a) proviso, second reading: the city fine must lie within the state's
 range for the same offense, here `0` to the state's highest fine `p`. -/
-def meetsGeneralPenaltyRange (state : Option Nat) (f : Nat) : Prop :=
+def meetsGeneralPenaltyRange (state : Option Cents) (f : Cents) : Prop :=
   f ≤ generalFineCap ∧ ∀ p, state = some p → f ≤ p
 
 /-- On the range reading a $500 fine meets the section beside a $2,000 state fine. -/
-theorem proviso_range_reading_no_conflict : meetsGeneralPenaltyRange (some 2000) 500 :=
+theorem proviso_range_reading_no_conflict :
+    meetsGeneralPenaltyRange (some (dollars 2_000)) (dollars 500) :=
   ⟨Nat.le_refl _, fun _ hp => by cases hp; decide⟩
 
 /-- With no state counterpart, every fine up to $500 meets the section. -/
-theorem general_penalty_without_state (f : Nat) (h : f ≤ 500) : meetsGeneralPenalty none f :=
+theorem general_penalty_without_state (f : Cents) (h : f ≤ dollars 500) :
+    meetsGeneralPenalty none f :=
   ⟨h, fun _ hp => by cases hp⟩
 
 /-- Ten days of a continuing violation: up to $5,000. -/
-example : generalMaxTotal 10 = 5000 := rfl
+example : generalMaxFine 10 = dollars 5_000 := rfl
 
-/-- § 1-6(b): where "the offense is punishable by a fine exceeding $500.00, yet
-no culpable mental state is prescribed", the person must have "acted with
-knowledge". -/
-def knowingRequired (maxFine : Nat) (statesMentalState : Bool) : Bool :=
-  decide (500 < maxFine) && !statesMentalState
-
-theorem knowing_rule_never_reaches_general_penalty (f : Nat) (h : f ≤ generalFineCap) :
-    knowingRequired f false = false := by
-  simp [knowingRequired, generalFineCap] at *; omega
+theorem knowing_rule_never_reaches_general_penalty (f : Cents) (h : f ≤ generalFineCap) :
+    knowledgeRequired f false = false :=
+  knowledge_never_for_general_fine f h false
 
 /-- A specific penalty of $2,000 with no mental state stated (Chapter 30's
 noise fine, for instance) requires knowledge. -/
-example : knowingRequired 2000 false = true := rfl
+example : knowledgeRequired (dollars 2_000) false = true := rfl
 
-/-- § 1-6(c): license action and penalty are independent; neither bars the other. -/
+/-- § 1-6(c): license action and penalty are independent; neither bars the other.
+Unlike `Common.licenseActionAndPenaltyBothAvailable` (a constant), this takes the
+two actions and answers for each. -/
 def bothAvailable (_licenseActionTaken _penaltyImposed : Bool) : Bool × Bool := (true, true)
 
-/-! ## § 1-7: aiding or abetting -/
+example : licenseActionAndPenaltyBothAvailable = true := rfl
 
-/-- § 1-7: "The prohibition of any act ... shall include the causing,
-securing, aiding, or abetting of another person to do such act." -/
-def violates (didAct causedSecuredAidedOrAbetted : Bool) : Bool :=
-  didAct || causedSecuredAidedOrAbetted
+/-! ## § 1-7: aiding or abetting (`violatesWithAiding`, in `Common`) -/
 
-theorem aider_violates : violates false true = true := rfl
+theorem aider_violates : violatesWithAiding false true = true := rfl
 
 /-! ## § 1-9: criminal-history procedure -/
 
 /-- § 1-9(a)(2): "within 30 days of the date of the notice"; otherwise "the
 application shall be rejected". Read with the § 1-2 count (notice day not
 counted). -/
-def evidenceTimely (noticeDay evidenceDay : Nat) : Bool := evidenceDay ≤ noticeDay + 30
+def evidenceTimely (noticeDay evidenceDay : Day) : Bool := withinDaysStrict noticeDay evidenceDay 30
 
 /-- § 1-9(a)(2): taxicab applicants "at least ten days prior to the date on
 which the hearing is to be held". -/
-def taxicabTimely (evidenceDay hearingDay : Nat) : Bool := timelyBefore 10 evidenceDay hearingDay
+def taxicabTimely (evidenceDay hearingDay : Day) : Bool := daysBefore 10 evidenceDay hearingDay
 
 /-- § 1-9(a)(2): the hearing notice follows the evidence: "If the applicant
 provides the city with evidence ... the applicant shall be given notice that a
 hearing will be held". So the hearing day is set after `evidenceDay`. An
 applicant who files on the 30th day complies or not as the city schedules. -/
-theorem taxicab_ten_days_set_by_city (e : Nat) :
-    taxicabTimely e (e + 10) = true ∧ taxicabTimely e (e + 9) = false := by
-  simp [taxicabTimely, timelyBefore]
+theorem taxicab_ten_days_set_by_city (e : Day) :
+    taxicabTimely e (e.plus 10) = true ∧ taxicabTimely e (e.plus 9) = false := by
+  simp [taxicabTimely, daysBefore, Day.plus]
 
 /-- § 1-9(g), as printed with part of its text displaced into the history
 note: review in district court is sought "within 30 days after the date the
 decision was rendered", and "There shall be no appeal to city council". -/
-def reviewTimely (decisionDay filingDay : Nat) : Bool := filingDay ≤ decisionDay + 30
+def reviewTimely (decisionDay filingDay : Day) : Bool := withinDaysStrict decisionDay filingDay 30
 
 /-- § 1-9(d): an applicant who "fails to appear at the hearing" is denied;
 on a revocation the city must still make "a prima facie case". -/
@@ -420,29 +385,34 @@ last day otherwise authorized" and the failure "was based upon an error or
 misunderstanding and was not the result of a conscious indifference".
 `barred`: § 1-12(e), a superseding state or federal law forbids the late
 filing; it does not touch a timely one. -/
-def mustAcceptRenewal (lastDay filedDay : Nat) (errorNotIndifference barred : Bool) : Bool :=
+def mustAcceptRenewal (lastDay filedDay : Day) (errorNotIndifference barred : Bool) : Bool :=
   decide (filedDay ≤ lastDay) ||
-    (!barred && decide (filedDay ≤ lastDay + 30) && errorNotIndifference)
+    (!barred && withinDaysStrict lastDay filedDay 30 && errorNotIndifference)
 
 /-- § 1-12(c): "A permit renewal issued under this section shall not be
 retroactive". Business is lawful on `day` only while the old permit ran or
 once the renewal issued. -/
-def lawfulToOperate (lastDay renewedDay day : Nat) : Bool := day ≤ lastDay || renewedDay ≤ day
+def lawfulToOperate (lastDay renewedDay day : Day) : Bool := day ≤ lastDay || renewedDay ≤ day
 
 /-- § 1-12(f): for proximity rules, "a lapsed permit shall be considered to
 still exist during the grace period ... and until the resolution of any late
 renewal application". -/
-def deemedExisting (lastDay day : Nat) (pendingLateApplication : Bool) : Bool :=
-  decide (day ≤ lastDay + 30) || pendingLateApplication
+def deemedExisting (lastDay day : Day) (pendingLateApplication : Bool) : Bool :=
+  withinDaysStrict lastDay day 30 || pendingLateApplication
 
-theorem grace_day_thirty : mustAcceptRenewal 100 130 true false = true := rfl
-theorem grace_day_thirty_one : mustAcceptRenewal 100 131 true false = false := rfl
-theorem indifference_gets_no_grace : mustAcceptRenewal 100 101 false false = false := rfl
+/-- A permit whose last day is 30 June 2026. -/
+theorem grace_day_thirty : mustAcceptRenewal (date 2026 6 30) (date 2026 7 30) true false = true := by
+  decide
+theorem grace_day_thirty_one :
+    mustAcceptRenewal (date 2026 6 30) (date 2026 7 31) true false = false := by decide
+theorem indifference_gets_no_grace :
+    mustAcceptRenewal (date 2026 6 30) (date 2026 7 1) false false = false := by decide
 
 /-- In the grace period the permit "exists" for a rival's proximity check, yet
 its holder may not operate on it. -/
 theorem exists_but_may_not_operate :
-    deemedExisting 100 110 false = true ∧ lawfulToOperate 100 120 110 = false := by decide
+    deemedExisting (date 2026 6 30) (date 2026 7 10) false = true ∧
+      lawfulToOperate (date 2026 6 30) (date 2026 7 20) (date 2026 7 10) = false := by decide
 
 /-! ## § 1-13: annual CPI increase -/
 
@@ -482,50 +452,53 @@ the CPI; "If there is a decrease ... or ... no increase ..., the fees then
 existing shall remain unchanged." Cents; `bp` the CPI change in basis points
 (signed). **A choice:** rounding down, which § 1-13(g) leaves to the finance
 director. -/
-def adjust (fee : Nat) (bp : Int) : Nat :=
+def adjust (fee : Cents) (bp : Int) : Cents :=
   if 0 < bp then fee + fee * bp.toNat / 10000 else fee
 
-theorem adjust_never_lowers (fee : Nat) (bp : Int) : fee ≤ adjust fee bp := by
-  unfold adjust; split <;> omega
+theorem adjust_never_lowers (fee : Cents) (bp : Int) : fee ≤ adjust fee bp := by
+  unfold adjust; split
+  · exact Nat.le_add_right _ _
+  · exact Nat.le_refl _
 
 /-- § 1-13(c): "each end of the range of such fee shall be subject to this
 provision"; adjusting both ends keeps the range in order. -/
-theorem adjust_keeps_range (lo hi : Nat) (bp : Int) (h : lo ≤ hi) :
+theorem adjust_keeps_range (lo hi : Cents) (bp : Int) (h : lo ≤ hi) :
     adjust lo bp ≤ adjust hi bp := by
   unfold adjust
   split
   · have : lo * bp.toNat / 10000 ≤ hi * bp.toNat / 10000 :=
       Nat.div_le_div_right (Nat.mul_le_mul_right _ h)
-    omega
+    exact Nat.add_le_add h this
   · exact h
 
 /-- Applied year after year, fees only ratchet upward. -/
-def adjustYears (fee : Nat) : List Int → Nat
+def adjustYears (fee : Cents) : List Int → Cents
   | [] => fee
   | b :: bs => adjustYears (adjust fee b) bs
 
-theorem fees_ratchet (fee : Nat) (bs : List Int) : fee ≤ adjustYears fee bs := by
+theorem fees_ratchet (fee : Cents) (bs : List Int) : fee ≤ adjustYears fee bs := by
   induction bs generalizing fee with
   | nil => exact Nat.le_refl _
   | cons b bs ih => exact Nat.le_trans (adjust_never_lowers fee b) (ih _)
 
 /-- A fall in the CPI after a rise does not undo the rise. -/
-example : adjustYears 10000 [300, -300] = 10300 := by decide
+example : adjustYears (dollars 100) [300, -300] = dollars 103 := by decide
 
 /-! ## § 1-14: administrative fee -/
 
 /-- § 1-14: collected "for any license, permit or service for which the fee is
 greater than $50.00", unless another administrative-fee provision applies.
-Cents. -/
-def adminFeeDue (feeCents : Nat) (otherProvision : Bool) : Bool :=
-  decide (5000 < feeCents) && !otherProvision
+-/
+def adminFeeDue (fee : Cents) (otherProvision : Bool) : Bool :=
+  decide (dollars 50 < fee) && !otherProvision
 
-theorem fifty_dollars_exactly_no_admin_fee : adminFeeDue 5000 false = false := rfl
+theorem fifty_dollars_exactly_no_admin_fee : adminFeeDue (dollars 50) false = false := by decide
 
 /-- A $50.00 fee, raised 2% under § 1-13, becomes $51.00 and now draws the
 administrative fee, though the threshold did not move. -/
 theorem cpi_pushes_fee_over_admin_threshold :
-    adminFeeDue 5000 false = false ∧ adjust 5000 200 = 5100 ∧ adminFeeDue (adjust 5000 200) false = true := by
+    adminFeeDue (dollars 50) false = false ∧ adjust (dollars 50) 200 = dollars 51 ∧
+      adminFeeDue (adjust (dollars 50) 200) false = true := by
   decide
 
 /-! ## § 1-15: national background checks -/
@@ -587,7 +560,7 @@ def computationAfterEvent : OpenQuestion where
   question := "Houston Code § 1-2: does the computation-of-time rule, written for time \
     'before any proceedings', extend deadlines running after an event (§§ 1-9, 1-12) past \
     a Sunday or holiday?"
-  assumed := "Both readings modelled (`deadlineStrict`, `deadlineExtended`)."
+  assumed := "Both readings modelled (`Common.periodEndStrict`, `Common.periodEnd`)."
 
 def gameRoomPeriod : OpenQuestion where
   sections := [(.OC, "53.021")]

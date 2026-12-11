@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article XV: credit access businesses
@@ -30,7 +31,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28CreditAccess
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The Finance Code definitions the article borrows. -/
 def cites : List (Code × String) := [(.FI, "393.601"), (.FI, "393.001"), (.FI, "393.627")]
@@ -66,17 +67,17 @@ def expiresOn (stateLicenseEndsOn : Option Nat) : Nat :=
 def renewalTimely (daysBefore : Nat) : Bool := 30 ≤ daysBefore
 
 /-- § 28-482: each violation tied to a loan and each day is an offense; § 1-6
-caps each at $500; (c) no culpable mental state. -/
-def maxFine (violations days : Nat) : Nat := 500 * violations * days
+caps each at $500 (`Common.generalFineCap`); (c) no culpable mental state. In cents. -/
+def maxFine (violations days : Nat) : Cents := perDay (generalFineCap * violations) days
 
 /-! ## 2. Loan limits: § 28-502 -/
 
 /-- In cents. -/
 structure Loan where
-  cash : Nat
-  grossMonthlyIncome : Nat
-  grossAnnualIncome : Nat
-  vehicleRetailValue : Nat
+  cash : Cents
+  grossMonthlyIncome : Cents
+  grossAnnualIncome : Cents
+  vehicleRetailValue : Cents
 
 /-- § 28-502(a): a deferred presentment loan "may not exceed 20 percent of the
 consumer's gross monthly income". -/
@@ -84,19 +85,19 @@ def paydayOk (l : Loan) : Bool := 5 * l.cash ≤ l.grossMonthlyIncome
 
 /-- § 28-502(b): a title loan "may not exceed the lesser of" 3 percent of gross
 annual income and 70 percent of the vehicle's retail value. -/
-def titleCap (l : Loan) : Nat := min (l.grossAnnualIncome * 3 / 100) (l.vehicleRetailValue * 70 / 100)
+def titleCap (l : Loan) : Cents := min (l.grossAnnualIncome * 3 / 100) (l.vehicleRetailValue * 70 / 100)
 def titleOk (l : Loan) : Bool := l.cash ≤ titleCap l
 
 /-- § 28-502(d): installments: "not ... more than four installments", each
 repaying "at least 25 percent of the principal"; no refinancing. Amounts are
 principal paid by each installment. -/
-def installmentPlanOk (principal : Nat) (payments : List Nat) : Bool :=
+def installmentPlanOk (principal : Cents) (payments : List Cents) : Bool :=
   payments.length ≤ 4 && payments.all (fun p => principal ≤ 4 * p)
 
 /-- § 28-502(e): a lump-sum loan "may not be refinanced or renewed more than
 three times", each renewal repaying "at least 25 percent of the principal
 amount of the original" loan. -/
-def renewalsOk (principal : Nat) (renewalPayments : List Nat) : Bool :=
+def renewalsOk (principal : Cents) (renewalPayments : List Cents) : Bool :=
   renewalPayments.length ≤ 3 && renewalPayments.all (fun p => principal ≤ 4 * p)
 
 /-- § 28-502(f): a loan "within seven days after" a prior one is paid is a renewal. -/
@@ -123,27 +124,27 @@ theorem income_rule_is_28_502 : incomeRuleCited ≠ incomeRuleActual := by decid
 #guard !(TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == incomeRuleCited)
 
 /-- Four payments of at least a quarter each repay the principal. -/
-theorem installments_cover_principal (p a b c d : Nat)
+theorem installments_cover_principal (p a b c d : Cents)
     (h : installmentPlanOk p [a, b, c, d] = true) : p ≤ a + b + c + d := by
-  simp [installmentPlanOk] at h; omega
+  simp [installmentPlanOk] at h; simp only [Cents] at *; omega
 
 /-- Three renewals of at least a quarter each leave at most a quarter unpaid. -/
-theorem renewals_leave_a_quarter (p a b c : Nat) (h : renewalsOk p [a, b, c] = true) :
+theorem renewals_leave_a_quarter (p a b c : Cents) (h : renewalsOk p [a, b, c] = true) :
     3 * p ≤ 4 * (a + b + c) := by
-  simp [renewalsOk] at h; omega
+  simp [renewalsOk] at h; simp only [Cents] at *; omega
 
 /-- A five-installment loan is never allowed. -/
-theorem five_installments_barred (p : Nat) (xs : List Nat) (h : xs.length = 5) :
+theorem five_installments_barred (p : Cents) (xs : List Cents) (h : xs.length = 5) :
     installmentPlanOk p xs = false := by
   simp [installmentPlanOk, h]
 
 /-- A borrower earning $3,000 a month ($36,000 a year): payday cap $600; title
 cap $1,080 with a $10,000 car, but $700 with a $1,000 car. -/
 theorem title_cap_vs_payday_cap :
-    paydayOk ⟨60_000, 300_000, 3_600_000, 1_000_000⟩ = true ∧
-    paydayOk ⟨60_001, 300_000, 3_600_000, 1_000_000⟩ = false ∧
-    titleCap ⟨0, 300_000, 3_600_000, 1_000_000⟩ = 108_000 ∧
-    titleCap ⟨0, 300_000, 3_600_000, 100_000⟩ = 70_000 := by decide
+    paydayOk ⟨dollars 600, dollars 3_000, dollars 36_000, dollars 10_000⟩ = true ∧
+    paydayOk ⟨dollars 600 + 1, dollars 3_000, dollars 36_000, dollars 10_000⟩ = false ∧
+    titleCap ⟨0, dollars 3_000, dollars 36_000, dollars 10_000⟩ = dollars 1_080 ∧
+    titleCap ⟨0, dollars 3_000, dollars 36_000, dollars 1_000⟩ = dollars 700 := by decide
 
 /-- A registration expires with the state license, if sooner. -/
 example : expiresOn (some 200) = 200 ∧ expiresOn none = 365 ∧ expiresOn (some 400) = 365 := by decide

@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 31: oil and gas wells
@@ -75,7 +76,7 @@ aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch31OilGas
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The chapter cites no state section; the city enforces it under the
 municipal-ordinance enforcement statute. -/
@@ -100,8 +101,8 @@ def houstonCites : List String :=
 
 /-- § 1-6(a): Chapter 31 states no penalty, so each violation is punished by "a
 fine of not exceeding $500.00", and "Each day any violation ... shall continue
-shall constitute a separate offense." -/
-def maxFineFor (days : Nat) : Nat := 500 * days
+shall constitute a separate offense." That is Common's `generalMaxFine`. -/
+example : generalMaxFine 1 = dollars 500 := rfl
 
 /-! ## 2. Oil wells and gas wells: § 31-2 -/
 
@@ -125,7 +126,7 @@ def Production.isGasWell (p : Production) : Bool :=
 /-! ## 3. The grid: § 31-3 -/
 
 /-- An acre in square feet. -/
-def acre : Nat := 43_560
+def acre : Nat := squareFeetPerAcre
 
 /-- § 31-3: blocks "containing 640 acres and being 5,280 feet square". -/
 def blockSide : Int := 5_280
@@ -335,16 +336,16 @@ inductive Stage where
 "A permittee shall not be required to post additional bond": $50,000 up to
 $100,000 for drilling, $15,000 up to $30,000 for a well producing after
 drilling has ceased. -/
-def bondTerms : Stage → Nat × Nat
-  | .drilling => (50_000, 100_000)
-  | .producing => (15_000, 30_000)
+def bondTerms : Stage → Cents × Cents
+  | .drilling => (dollars 50_000, dollars 100_000)
+  | .producing => (dollars 15_000, dollars 30_000)
 
 /-- The bond due for one more well, given what is on file. -/
-def bondDue (s : Stage) (onFile : Nat) : Nat :=
+def bondDue (s : Stage) (onFile : Cents) : Cents :=
   if (bondTerms s).2 ≤ onFile then 0 else (bondTerms s).1
 
 /-- The total posted after permits for `n` wells at stage `s`. -/
-def bondsPosted (s : Stage) : Nat → Nat
+def bondsPosted (s : Stage) : Nat → Cents
   | 0 => 0
   | n + 1 => bondsPosted s n + bondDue s (bondsPosted s n)
 
@@ -358,8 +359,9 @@ def suretyRelease (daysSinceNotice : Nat) (plugged : Bool) : Bool :=
 shall not be less than $100,000.00, and for any one accident, not less than
 $300,000.00, and ... for damage to property of others ... not less than
 $100,000.00", with "written notice of cancellation not less than 15 days prior". -/
-def insuranceOk (perPerson perAccident property cancelNoticeDays : Nat) : Bool :=
-  100_000 ≤ perPerson && 300_000 ≤ perAccident && 100_000 ≤ property && 15 ≤ cancelNoticeDays
+def insuranceOk (perPerson perAccident property : Cents) (cancelNoticeDays : Nat) : Bool :=
+  dollars 100_000 ≤ perPerson && dollars 300_000 ≤ perAccident && dollars 100_000 ≤ property &&
+    15 ≤ cancelNoticeDays
 
 /-- § 31-29: deepening a completed or dry well "to a greater depth than that
 reached in the prior drilling operations" needs a supplemental permit, "but no
@@ -398,7 +400,7 @@ def ownerSettlement (elected : Option Nat) : Nat :=
 /-- § 31-31(b)(2): a lessee who does not elect to contribute within 30 days is
 deemed to let the permittee reimburse himself "for twice the amount of such
 other persons' proportionate part of the costs". -/
-def nonConsentRecovery (cost heldSqFt unitSqFt : Nat) : Nat :=
+def nonConsentRecovery (cost : Cents) (heldSqFt unitSqFt : Nat) : Cents :=
   2 * (cost * heldSqFt / unitSqFt)
 
 /-- § 31-32: among pending applications for one unit, "that application shall
@@ -428,7 +430,7 @@ the well site except between the hours of 7:00 a.m. and 7:00 p.m. of any day,
 except in case of emergency". Minute of the day. **A choice:** both ends
 included. -/
 def deliveryAllowed (minuteOfDay : Nat) (emergency : Bool) : Bool :=
-  emergency || (decide (7 * 60 ≤ minuteOfDay) && decide (minuteOfDay ≤ 19 * 60))
+  emergency || inWindow (hm 7 0) (hm 19 0) minuteOfDay
 
 /-- § 31-50: no "wooden derrick or steam powered rig"; no rig or derrick "on the
 premises ... for a period longer than 60 days after completion or
@@ -629,26 +631,25 @@ example : permitsNeeded true true = ["oil", "gas"] := by decide
 
 /-- However many drilling permits a permittee holds, he posts at most two
 $50,000 bonds. -/
-theorem drilling_bonds_capped (n : Nat) : bondsPosted .drilling n = min n 2 * 50_000 := by
+theorem drilling_bonds_capped (n : Nat) : bondsPosted .drilling n = min n 2 * dollars 50_000 := by
   induction n with
   | zero => rfl
   | succ k ih =>
-    simp only [bondsPosted, ih, bondDue, bondTerms]
-    rcases Nat.lt_or_ge k 2 with hk | hk
-    · have h1 : min k 2 = k := Nat.min_eq_left (by omega)
-      have h2 : min (k + 1) 2 = k + 1 := Nat.min_eq_left (by omega)
-      rw [h1, h2]
-      have : ¬ (100_000 ≤ k * 50_000) := by omega
-      simp [this]; omega
-    · have h1 : min k 2 = 2 := Nat.min_eq_right hk
-      have h2 : min (k + 1) 2 = 2 := Nat.min_eq_right (by omega)
-      rw [h1, h2]; simp
+    match k, ih with
+    | 0, _ => decide
+    | 1, _ => decide
+    | k + 2, ih =>
+      have h1 : min (k + 2) 2 = 2 := Nat.min_eq_right (by omega)
+      have h2 : min (k + 2 + 1) 2 = 2 := Nat.min_eq_right (by omega)
+      show bondsPosted .drilling (k + 2) + bondDue .drilling (bondsPosted .drilling (k + 2)) = _
+      rw [ih, h1, h2]; decide
 
 /-- For producing wells the cap is two $15,000 bonds. -/
-example : bondsPosted .producing 5 = 30_000 := by decide
+example : bondsPosted .producing 5 = dollars 30_000 := by decide
 
 /-- § 31-28's insurance minimums, at the boundary. -/
-example : insuranceOk 100_000 300_000 100_000 15 = true ∧ insuranceOk 100_000 299_999 100_000 15 = false := by
+example : insuranceOk (dollars 100_000) (dollars 300_000) (dollars 100_000) 15 = true ∧
+    insuranceOk (dollars 100_000) (dollars 299_999) (dollars 100_000) 15 = false := by
   decide
 
 /-- § 31-30 sets no filing deadline: an appeal filed a year after the denial
@@ -675,14 +676,14 @@ example : ownerSettlement none = 2 ∧ ownerSettlement (some 1) = 1 := by decide
 
 /-- A lessee holding a quarter of a unit whose well cost $400,000 who does not
 elect pays $200,000 out of production. -/
-example : nonConsentRecovery 400_000 1 4 = 200_000 := by decide
+example : nonConsentRecovery (dollars 400_000) 1 4 = dollars 200_000 := by decide
 
 example : permitForfeited 90 = false ∧ permitForfeited 91 = true := by decide
 
 /-- 7:00 a.m. and 7:00 p.m. are inside the delivery window; 7:01 p.m. is not,
 except in an emergency. -/
-example : deliveryAllowed (7 * 60) false = true ∧ deliveryAllowed (19 * 60) false = true ∧
-    deliveryAllowed (19 * 60 + 1) false = false ∧ deliveryAllowed (19 * 60 + 1) true = true := by decide
+example : deliveryAllowed (hm 7 0) false = true ∧ deliveryAllowed (hm 19 0) false = true ∧
+    deliveryAllowed (hm 19 1) false = false ∧ deliveryAllowed (hm 19 1) true = true := by decide
 
 /-- A 10,000-foot producing string is tested at 2,000 psi; a drop of 200 psi
 (10 percent) condemns it, a drop of 199.9 does not. -/
@@ -719,7 +720,7 @@ example : smokingSignsOk 3 3 = true ∧ smokingSignsOk 3 2 = false ∧ saltWater
   decide
 
 /-- A violation for ten days: up to $5,000 under § 1-6. -/
-example : maxFineFor 10 = 5_000 := by decide
+example : generalMaxFine 10 = dollars 5_000 := by decide
 
 /-! ### Questions for case law -/
 

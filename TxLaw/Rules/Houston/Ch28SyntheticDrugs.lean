@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article XVII: illicit synthetic drugs
@@ -27,7 +28,7 @@ inputs); seizure and destruction (§ 28-576). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28SyntheticDrugs
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The Health and Safety Code definition § 28-571 uses. -/
 def cites : List (Code × String) := [(.HS, "481.002"), (.LG, "54.001")]
@@ -68,13 +69,13 @@ def offense573 (p : Product) (forSale : Bool) : Bool :=
   forSale && p.herbalIncense && !(p.displayed && p.ingredientsLabelled)
 
 /-- § 28-574: "a fine not to exceed $2000.00"; each package a separate offense. -/
-def maxFine (packages : Nat) : Nat := 2_000 * packages
+def maxFine (packages : Nat) : Cents := dollars 2_000 * packages
 
 /-- § 28-576: seizable if dealt with in violation. -/
 def seizable (p : Product) (dealtWith forSale : Bool) : Bool :=
   offense572 p dealtWith false false || offense573 p forSale
 
-theorem fifty_packets : maxFine 50 = 100_000 := by decide
+theorem fifty_packets : maxFine 50 = dollars 100_000 := by decide
 
 theorem label_does_not_save :
     let p : Product := ⟨true, true, false, false, true, true, true⟩

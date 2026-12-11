@@ -1,4 +1,5 @@
 import TxLaw.Rules.Core
+import TxLaw.Rules.Houston.Common
 import TxLaw.Houston.Gen
 
 /-!
@@ -20,7 +21,7 @@ through Ord. No. 2022-233), in three passes:
    $500.00", each day a separate offense) is used.
 3. **Statements and proofs.**
 
-Money is in whole dollars; the fees the chapter leaves to "the city fee
+Money is in cents (`Cents`); the fees the chapter leaves to "the city fee
 schedule" are parameters.
 
 What the text leaves open, each stated as a theorem:
@@ -96,7 +97,7 @@ contents and rules (§§ 21-172, 21-173); enforcement and inspection
 
 namespace TxLaw.Rules.Houston.Ch21Health
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections the chapter names: the health authority (§ 21-3(c)),
 the Texas Clean Air Act (§§ 21-146, 21-161), suits to enjoin (§ 21-178(b)),
@@ -120,36 +121,29 @@ def houstonCites : List String :=
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
 
-/-! ## 1. Penalties shared across the chapter -/
+/-! ## 1. Penalties shared across the chapter
 
-/-- § 1-6(a): where no specific penalty is given, "a fine of not exceeding
-$500.00"; "Each day any violation ... shall continue shall constitute a
-separate offense." The highest fine for a violation lasting `days` days. -/
-def generalPenaltyMax (days : Nat) : Nat := 500 * days
-
-/-- § 1-6(b): where the fine can exceed $500 and the provision states no
-culpable mental state, the person must have "acted with knowledge". -/
-def knowledgeRequired (maxFineDollars : Nat) (mentalStateStated : Bool) : Bool :=
-  decide (500 < maxFineDollars) && !mentalStateStated
+§ 1-6(a)'s general fine over a run of days is `Common.generalMaxFine`; the
+§ 1-6(b) knowledge rule is `Common.knowledgeRequired`. -/
 
 /-! ## 2. Article I: in general -/
 
 /-- § 21-8: "Any person interfering with or refusing to permit such
 examination shall be guilty of a misdemeanor." No penalty is stated, so § 1-6
 applies: up to $500 a day. -/
-def medicalExamOffenseMax (days : Nat) : Nat := generalPenaltyMax days
+def medicalExamOffenseMax (days : Nat) : Cents := generalMaxFine days
 
 /-- § 21-13: the travel vaccination fee is "an amount equal to the city's
 cost of purchase of the vaccine plus the fee stated for this provision in the
 city fee schedule". -/
-def travelVaccineFee (vaccineCost scheduleFee : Nat) : Nat := vaccineCost + scheduleFee
+def travelVaccineFee (vaccineCost scheduleFee : Cents) : Cents := vaccineCost + scheduleFee
 
 /-- § 21-14(b): the laboratory fund keeps "four months of the average of the
 previous three fiscal years' audited expenditures"; only the balance above that
 may be moved to the general fund. Four months of a three-year average is a
 ninth of the three years' total. **A choice:** "less debt" is read as reducing
 the balance before the comparison. -/
-def labFundTransferable (balance debt e1 e2 e3 : Nat) : Nat :=
+def labFundTransferable (balance debt e1 e2 e3 : Cents) : Cents :=
   balance - debt - (e1 + e2 + e3) * 4 / 36
 
 /-- § 21-14(b): the transfer is decided "By 60 days following the end of each
@@ -159,8 +153,8 @@ def labTransferTimely (daysAfterYearEnd : Nat) : Bool := daysAfterYearEnd ≤ 60
 /-- § 21-16(b): an intern may start only with "a professional liability
 insurance policy in the amount of $300,000.00 per occurrence" on file, unless
 the director waived it because the intern "will have no patient contact". -/
-def internMayStart (waived policyOnFile : Bool) (perOccurrence : Nat) : Bool :=
-  waived || (policyOnFile && decide (300_000 ≤ perOccurrence))
+def internMayStart (waived policyOnFile : Bool) (perOccurrence : Cents) : Bool :=
+  waived || (policyOnFile && decide (dollars 300_000 ≤ perOccurrence))
 
 /-- § 21-16(b): the director may require the policy "14 days prior to the
 start of the internship program". `daysBefore`: days between filing and start. -/
@@ -213,7 +207,7 @@ or allow the display or use of any cigarette vending machine", subject to (c). -
 def Vending.offense (v : Vending) : Bool := v.isMachine && !v.defense
 
 /-- § 21-17(d): "a class C misdemeanor as defined by the Texas Penal Code". -/
-def vendingMaxFine : Nat := maxFine .classC
+def vendingMaxFine : Cents := dollars (maxFine .classC)
 
 /-! ## 3. Article III: encampments -/
 
@@ -245,7 +239,7 @@ def Camp.isEncampment (c : Camp) : Bool :=
 def Camp.offense (c : Camp) : Bool := c.isEncampment && c.publicPlace
 
 /-- § 21-62(b): "punished as provided in section 1-6". -/
-def encampmentMaxFine (days : Nat) : Nat := generalPenaltyMax days
+def encampmentMaxFine (days : Nat) : Cents := generalMaxFine days
 
 /-- What an officer has done, for § 21-63. Judgment calls ("reasonable time",
 "reasonable efforts", "may be in need") are Bool inputs. -/
@@ -335,12 +329,12 @@ def registrationOffense (f : Facility) (registered : Bool) (monthlyGallons : Lis
 /-- §§ 21-162(c), 21-164(e): "upon first conviction by a fine of not less than
 $250.00 nor more than $1,000.00"; after a prior conviction "not less than
 $1,000.00 nor more than $2,000.00". -/
-def airFineRange (priorConviction : Bool) : Nat × Nat :=
-  if priorConviction then (1_000, 2_000) else (250, 1_000)
+def airFineRange (priorConviction : Bool) : Cents × Cents :=
+  if priorConviction then (dollars 1_000, dollars 2_000) else (dollars 250, dollars 1_000)
 
 /-- §§ 21-162(d), 21-164(f): "Each day that any violation ... continues shall
 constitute a separate offense." Highest total for `days` days. -/
-def airMaxTotal (priorConviction : Bool) (days : Nat) : Nat := (airFineRange priorConviction).2 * days
+def airMaxTotal (priorConviction : Bool) (days : Nat) : Cents := perDay (airFineRange priorConviction).2 days
 
 /-- § 21-164(c), (d): operating a facility out of compliance with the adopted
 state rules is unlawful, unless the condition was "Approved or authorized by
@@ -351,8 +345,7 @@ def stateRulesOffense (compliant authorized compliesWithAuthorization : Bool) : 
 /-- § 21-163: "A registration shall be valid for one year commencing on the
 date of its issuance." Valid on day `d` if `d` is before the anniversary. -/
 def registrationValid (issued d : Day) : Bool :=
-  let (y, m, dd) := issued.ymd
-  decide (issued ≤ d) && decide (d < date (y + 1) m dd)
+  decide (issued ≤ d) && decide (d < anniversary issued 1)
 
 /-- § 21-166(a)(2): gasoline sites by nozzles; where "two or more nozzles
 dispensing different types or grades of fuel are attached to one meter", they
@@ -391,20 +384,10 @@ def sewageBracket (gpd : Nat) : Option Nat :=
   else if 40_000_000 ≤ gpd then some 4
   else none
 
-/-- Insert into a list sorted from highest to lowest. -/
-def insertDesc (x : Nat) : List Nat → List Nat
-  | [] => [x]
-  | y :: ys => if y ≤ x then x :: y :: ys else y :: insertDesc x ys
-
-/-- Sort from highest to lowest. -/
-def sortDesc : List Nat → List Nat
-  | [] => []
-  | x :: xs => insertDesc x (sortDesc xs)
-
 /-- § 21-166(b): with several facilities on one premises, "the total of all
 applicable fees shall be payable up to a maximum of the equivalent of a fee for
 the four facilities with the highest fees". -/
-def premisesFee (fees : List Nat) : Nat :=
+def premisesFee (fees : List Cents) : Cents :=
   ((sortDesc fees).take 4).sum
 
 /-- § 21-166(c): "Facilities owned and operated by a county, and city
@@ -475,9 +458,9 @@ def CrushConduct.offense (c : CrushConduct) : Bool :=
 
 /-- § 21-178(a): "a fine of not less than $500.00 or more than $2,000.00 for
 each violation. Each and every day ... shall constitute a separate offense." -/
-def crushFineRange : Nat × Nat := (500, 2_000)
+def crushFineRange : Cents × Cents := (dollars 500, dollars 2_000)
 
-def crushMaxTotal (days : Nat) : Nat := crushFineRange.2 * days
+def crushMaxTotal (days : Nat) : Cents := perDay crushFineRange.2 days
 
 /-- The applicant's notices, in days after the complete application was filed
 (day 0). -/
@@ -531,20 +514,20 @@ def forwardedInTime (dayOfNextMonth : Nat) : Bool := dayOfNextMonth < 10
 
 /-- § 21-225(a): the certificate fee is the state fee "or the amount authorized
 by subsection (g) of section 191.0045 ..., whichever is greater". -/
-def certificateFee (stateFee hsFee : Nat) : Nat := max stateFee hsFee
+def certificateFee (stateFee hsFee : Cents) : Cents := max stateFee hsFee
 
 /-- § 21-225(a), (g): `copies` certificates in one request, with the
 preservation fee on each record and the expedited fee once per request
 ("regardless of the number of different documents or the number of copies"). -/
-def requestCost (copies stateFee hsFee preservation expediteFee extras : Nat)
-    (expedited : Bool) : Nat :=
+def requestCost (copies : Nat) (stateFee hsFee preservation expediteFee extras : Cents)
+    (expedited : Bool) : Cents :=
   copies * (certificateFee stateFee hsFee + preservation) + extras +
     (if expedited then expediteFee else 0)
 
 /-- § 21-225(b): a search fee is paid first; "If the record is found, the fee
 shall be credited to the copy charge. If the record is not found, the fee shall
 be retained". What remains due after the search. -/
-def dueAfterSearch (found : Bool) (searchFee copyCharge : Nat) : Nat :=
+def dueAfterSearch (found : Bool) (searchFee copyCharge : Cents) : Cents :=
   if found then copyCharge - searchFee else 0
 
 /-! ## 6. Article IX: smoking -/
@@ -651,10 +634,11 @@ def SmokeSpot.prohibited (s : SmokeSpot) : Bool :=
 violation of section 21-237.1 of this Code shall be a fine not to exceed
 $500.00." The caps for one act of smoking, one per section it breaks ("Each
 violation shall constitute ... a separate offense"). -/
-def SmokeSpot.fineCaps (s : SmokeSpot) : List Nat :=
-  (if s.breaks237or238 then [2_000] else []) ++ (if s.plaza then [500] else []) ++
-  (if s.outdoorEventSeating then [2_000] else []) ++ (if s.coveredTransit then [2_000] else []) ++
-  (if s.breaks241 then [2_000] else []) ++ (if s.noSmokingSignPosted then [2_000] else [])
+def SmokeSpot.fineCaps (s : SmokeSpot) : List Cents :=
+  (if s.breaks237or238 then [dollars 2_000] else []) ++ (if s.plaza then [dollars 500] else []) ++
+  (if s.outdoorEventSeating then [dollars 2_000] else []) ++
+  (if s.coveredTransit then [dollars 2_000] else []) ++
+  (if s.breaks241 then [dollars 2_000] else []) ++ (if s.noSmokingSignPosted then [dollars 2_000] else [])
 
 /-- § 21-247(b): the person in control commits an offense by a "knowing or
 intentional failure" to ask a person "known to be smoking" to put it out. -/
@@ -723,24 +707,26 @@ def Truck.offense (t : Truck) : Bool :=
 
 /-- § 21-304(a): "a fine of not less than $500.00 nor more than $1,000.00 for
 each violation. Each day ... shall constitute a separate offense." -/
-def idlingFineRange : Nat × Nat := (500, 1_000)
+def idlingFineRange : Cents × Cents := (dollars 500, dollars 1_000)
 
 /-! ## 8. Statements and proofs -/
 
 /-! ### Article I -/
 
 /-- § 21-8 and § 21-62 carry the § 1-6 fine: $500 a day; three days, $1,500. -/
-example : medicalExamOffenseMax 3 = 1_500 ∧ encampmentMaxFine 3 = 1_500 := by decide
+example : medicalExamOffenseMax 3 = dollars 1_500 ∧ encampmentMaxFine 3 = dollars 1_500 := by decide
 
 /-- A $40 vaccine with a $25 scheduled fee costs $65. -/
-example : travelVaccineFee 40 25 = 65 := by decide
+example : travelVaccineFee (dollars 40) (dollars 25) = dollars 65 := by decide
 
 /-- With $9 million spent in each of three years, the fund keeps $3 million;
 of a $5 million balance, $2 million may be moved. -/
-example : labFundTransferable 5_000_000 0 9_000_000 9_000_000 9_000_000 = 2_000_000 := by decide
+example : labFundTransferable (dollars 5_000_000) 0 (dollars 9_000_000) (dollars 9_000_000)
+    (dollars 9_000_000) = dollars 2_000_000 := by decide
 
 /-- The insurance minimum is a floor; a waiver dispenses with it. -/
-example : internMayStart false true 299_999 = false ∧ internMayStart false true 300_000 = true ∧
+example : internMayStart false true (dollars 299_999) = false ∧
+    internMayStart false true (dollars 300_000) = true ∧
     internMayStart true false 0 = true := by decide
 
 /-- A bar at 55 percent alcohol: a bar for § 21-17, not for § 21-236. -/
@@ -759,7 +745,7 @@ example : Vending.offense
       youngestEmployeeAge := 18 } = false := by decide
 /-- A machine in storage is not a "cigarette vending machine". -/
 example : Vending.offense { place := .other, notSetUp := true } = false := by decide
-example : vendingMaxFine = 500 := by decide
+example : vendingMaxFine = dollars 500 := by decide
 
 /-! ### Article III -/
 
@@ -864,7 +850,7 @@ requires knowledge. -/
 example : knowledgeRequired (airFineRange false).2 false = true := by decide
 
 /-- Thirty days without a registration, after a prior conviction: up to $60,000. -/
-example : airMaxTotal true 30 = 60_000 := by decide
+example : airMaxTotal true 30 = dollars 60_000 := by decide
 
 /-- Body shops: on the last-antecedent reading a shop emitting half a ton is a
 "facility"; on the other reading it is not. -/
@@ -883,8 +869,9 @@ example : registrationValid (date 2024 3 1) (date 2025 2 28) = true ∧
 
 /-- § 21-166(b): five facilities with fees 50, 400, 100, 300, 200 pay the four
 highest, 1,000, not 1,050. -/
-example : premisesFee [50, 400, 100, 300, 200] = 1_000 := by decide
-example : premisesFee [100, 200] = 300 := by decide
+example : premisesFee [dollars 50, dollars 400, dollars 100, dollars 300, dollars 200] = dollars 1_000 := by
+  decide
+example : premisesFee [dollars 100, dollars 200] = dollars 300 := by decide
 
 /-! ### Article VI, Division 3 -/
 
@@ -920,20 +907,22 @@ example : protestCloses ⟨1, 30, 4, 8, 10, 7, 3⟩ = 22 := by decide
 example : CrushNotice.compliant ⟨1, 30, 3, 8, 10, 7, 10⟩ = false := by decide
 
 /-- Ten days of unpermitted crushing: up to $20,000, at least $5,000. -/
-example : crushMaxTotal 10 = 20_000 ∧ crushFineRange.1 * 10 = 5_000 := by decide
+example : crushMaxTotal 10 = dollars 20_000 ∧ perDay crushFineRange.1 10 = dollars 5_000 := by decide
 
 /-! ### Article VIII -/
 
 /-- The certificate fee follows the higher of the state fee and the § 191.0045
 amount. -/
-theorem certificate_fee_at_least (a b : Nat) : a ≤ certificateFee a b ∧ b ≤ certificateFee a b :=
+theorem certificate_fee_at_least (a b : Cents) : a ≤ certificateFee a b ∧ b ≤ certificateFee a b :=
   ⟨Nat.le_max_left a b, Nat.le_max_right a b⟩
 
 /-- Three expedited copies pay the expedited fee once. -/
-example : requestCost 3 23 22 1 10 0 true = 3 * 24 + 10 := by decide
+example : requestCost 3 (dollars 23) (dollars 22) (dollars 1) (dollars 10) 0 true =
+    3 * dollars 24 + dollars 10 := by decide
 
 /-- A found record: the search fee counts toward the copy; not found: kept. -/
-example : dueAfterSearch true 20 23 = 3 ∧ dueAfterSearch false 20 23 = 0 := by decide
+example : dueAfterSearch true (dollars 20) (dollars 23) = dollars 3 ∧
+    dueAfterSearch false (dollars 20) (dollars 23) = 0 := by decide
 
 example : forwardedInTime 9 = true ∧ forwardedInTime 10 = false := by decide
 
@@ -976,12 +965,14 @@ example : SmokeSpot.prohibited { feetFromOpening := some 25 } = true ∧
 /-- Smoking in a plaza 10 feet from a building entrance breaks § 21-237.1 and
 § 21-241, with caps of $500 and $2,000. -/
 theorem plaza_near_door_two_caps :
-    SmokeSpot.fineCaps { plaza := true, feetFromOpening := some 10 } = [500, 2_000] := by decide
+    SmokeSpot.fineCaps { plaza := true, feetFromOpening := some 10 } = [dollars 500, dollars 2_000] := by
+      decide
 
 /-- The § 21-247 fine can reach $2,000 and § 21-247(a) states no mental state,
 so § 1-6(b) asks for knowledge; § 21-247(b) states its own ("knowing or
 intentional"). -/
-example : knowledgeRequired 2_000 false = true ∧ knowledgeRequired 2_000 true = false := by decide
+example : knowledgeRequired (dollars 2_000) false = true ∧ knowledgeRequired (dollars 2_000) true = false := by
+  decide
 
 example : controllerOffense true true false true = true ∧ controllerOffense true true true true = false := by
   decide
@@ -1027,7 +1018,8 @@ example : Truck.offense
       certifiedNoxGramsPerHour := some 31 } = true := by decide
 
 /-- Three days of idling: $1,500 to $3,000. -/
-example : idlingFineRange.1 * 3 = 1_500 ∧ idlingFineRange.2 * 3 = 3_000 := by decide
+example : perDay idlingFineRange.1 3 = dollars 1_500 ∧ perDay idlingFineRange.2 3 = dollars 3_000 := by
+  decide
 
 /-! ### Questions for case law -/
 

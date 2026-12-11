@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 42, Article III, Divisions 4–6: lots, reserves, easements and multi-family developments
@@ -63,7 +64,7 @@ contents (§§ 42-198, 42-230). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch42LotsReserves
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state authority for plats (Local Government Code ch. 212, § 212.0146 on replats of private
 park land in § 42-252, § 212.015 replats). -/
@@ -366,15 +367,6 @@ government and utility land that does not respond excluded; the redrawn area nee
 percent of the lots". -/
 def supportByArea (supportArea countedArea : Nat) : Bool := 55 * countedArea ≤ 100 * supportArea
 def supportByLots (supportLots lots : Nat) : Bool := 55 * lots ≤ 100 * supportLots
-
-/-- Descending insertion. -/
-def insertDesc (x : Nat) : List Nat → List Nat
-  | [] => [x]
-  | y :: ys => if y ≤ x then x :: y :: ys else y :: insertDesc x ys
-
-def sortDesc : List Nat → List Nat
-  | [] => []
-  | x :: xs => insertDesc x (sortDesc xs)
 
 def walk (total pct : Nat) : Nat → List Nat → Option Nat
   | _, [] => none

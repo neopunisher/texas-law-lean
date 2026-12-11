@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 42, Article III, Divisions 7–8, and Article IV: parks, residential buffering, the pedestrian realm
@@ -58,7 +59,7 @@ limit, and the fee schedule amounts after the initial $700. A reading aid, not l
 
 namespace TxLaw.Rules.Houston.Ch42ParksBufferPedestrian
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state authority for plats (Local Government Code ch. 212), named in § 42-252(c)(3)
 (§ 212.0146 replats of private parks). -/
@@ -112,10 +113,10 @@ def meetsMinimum (inside610 : Bool) (du land : Nat) (approvedUnderF : Bool) : Bo
   minimumPark inside610 ≤ land || (fApplies inside610 du && approvedUnderF)
 
 /-- § 42-253(c) "The initial fee in lieu of dedication shall be $700.00 per dwelling unit"; § 42-254
-(a)(2) "multiplying the number of dwelling units ... by the then-current fee". Dollars. -/
-def initialFee : Nat := 700
+(a)(2) "multiplying the number of dwelling units ... by the then-current fee". In cents. -/
+def initialFee : Cents := dollars 700
 
-def feeInLieu (du feePerUnit : Nat) : Nat := du * feePerUnit
+def feeInLieu (du : Nat) (feePerUnit : Cents) : Cents := du * feePerUnit
 
 /-- § 42-254(b)(1) "The number of dwelling units shall be based on an incremental increase ... deduct
 ... the number of dwelling units that ... existed prior". -/
@@ -123,7 +124,7 @@ def netUnits (proposed existing : Nat) : Nat := proposed - existing
 
 /-- § 42-254(a)(3) a combination: "(remaining park dedication requirement (total park dedication
 requirement) × 100", applied "to the total fee". -/
-def combinedFee (total dedicated fullFee : Nat) : Nat :=
+def combinedFee (total dedicated : Nat) (fullFee : Cents) : Cents :=
   if total = 0 then 0 else fullFee * (total - dedicated) / total
 
 /-- § 42-254(b)(2) reduces the requirement by credits (in percent of the total); (c) "in no case other
@@ -146,7 +147,7 @@ def extensionTimely (daysBeforeExpiry : Nat) : Bool := 60 ≤ daysBeforeExpiry
 
 /-- § 42-255(d) indirect costs "limited to not more than five percent of total acquisition or
 improvement cost". -/
-def indirectOk (indirect total : Nat) : Bool := 100 * indirect ≤ 5 * total
+def indirectOk (indirect total : Cents) : Bool := 100 * indirect ≤ 5 * total
 
 /-- § 42-256(4) "access ways of not less than ten feet in width may be required". -/
 def accessWayOk (width : Nat) : Bool := 10 ≤ width
@@ -351,7 +352,7 @@ def bikeSpacesApartmentsUp (units : Nat) : Nat := (units + 19) / 20
 /-! ## 3. Statements and proofs -/
 
 /-- 100 homes: 1.8 acres of park, or $70,000 at the initial fee. -/
-example : requiredMilliAcres 100 = 1_800 ∧ feeInLieu 100 initialFee = 70_000 := by decide
+example : requiredMilliAcres 100 = 1_800 ∧ feeInLieu 100 initialFee = dollars 70_000 := by decide
 
 /-- Inside the loop, 40 homes need 0.72 acre: above the one-half acre of § 42-252(f), below the one
 acre of § 42-257, and (f) does not apply. -/
@@ -380,11 +381,12 @@ theorem owner_may_always_pay (d : Bool) : feeAccepted d true = true := rfl
 example : netUnits 30 10 = 20 ∧ netUnits 5 10 = 0 := by decide
 
 /-- Dedicating 1 of 1.8 acres for 100 homes leaves 4/9 of $70,000. -/
-example : combinedFee 1_800 1_000 70_000 = 31_111 ∧ combinedFee 1_800 1_800 70_000 = 0 ∧
-    combinedFee 1_800 0 70_000 = 70_000 := by decide
+example : combinedFee 1_800 1_000 (dollars 70_000) = 31_111_11 ∧
+    combinedFee 1_800 1_800 (dollars 70_000) = 0 ∧
+    combinedFee 1_800 0 (dollars 70_000) = dollars 70_000 := by decide
 
 /-- The combined fee never exceeds the full fee. -/
-theorem combined_le_full (t d f : Nat) : combinedFee t d f ≤ f := by
+theorem combined_le_full (t d : Nat) (f : Cents) : combinedFee t d f ≤ f := by
   unfold combinedFee
   split
   · exact Nat.zero_le _
@@ -409,7 +411,8 @@ theorem latest_deadline_five_years (n : Nat) : fundDeadlineYears n ≤ 5 := by
   unfold fundDeadlineYears; omega
 
 /-- $1,000,000 of park work may carry $50,000 of indirect costs, not $50,001. -/
-example : indirectOk 50_000 1_000_000 = true ∧ indirectOk 50_001 1_000_000 = false := by decide
+example : indirectOk (dollars 50_000) (dollars 1_000_000) = true ∧
+    indirectOk (dollars 50_001) (dollars 1_000_000) = false := by decide
 
 /-- A private roadway meeting both a thoroughfare and a collector counts as a thoroughfare, which
 takes the development out of the division. -/

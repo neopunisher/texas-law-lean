@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 14 (part 3): civil service Rules 11–13 —
@@ -63,7 +64,7 @@ written resignation). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch14LayoffsAndResignations
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 14-144(c) names Chapter 146 of the Local Government Code (meet and
 confer for municipal employees); § 1-2's computation of time sits on the
@@ -217,25 +218,24 @@ probationary period", not one excepted under Article Va, § 2. -/
 def permanent (fullTimeRegular classified probationDone excepted : Bool) : Bool :=
   fullTimeRegular && classified && probationDone && !excepted
 
-/-- Saturday and Sunday in `Day.weekday` numbering (Monday `0`). -/
-def isWeekend (d : Day) : Bool := 5 ≤ d.weekday
-
 /-- § 14-144(b): the request for review is due "within ten calendar days after
 the date that the employee is given written notice"; "If the tenth day falls on
 a Saturday, Sunday, or holiday, the time ... shall be extended to the next
-working day." -/
-def reviewDeadline (holidays : List Day) (notice : Day) : Day :=
+working day." Unlike § 1-2 (`periodEnd`), Saturday rolls forward too. -/
+def reviewDeadline (holiday : Holidays) (notice : Day) : Day :=
   let rec go : Nat → Day → Day
     | 0, d => d
-    | f + 1, d => if isWeekend d || holidays.contains d then go f ⟨d.n + 1⟩ else d
-  go 7 ⟨notice.n + 10⟩
+    | f + 1, d => if isWeekend d || holiday d then go f (d.plus 1) else d
+  go 7 (notice.plus 10)
 
-/-- § 1-2's rule, for comparison: only a Sunday or closed holiday rolls forward. -/
+/-- § 1-2's rule, for comparison: only a Sunday or closed holiday rolls forward.
+Unlike `Common.periodEnd`, holidays are a list and the search stops after 7 rolled
+days (`periodEnd`: 31). -/
 def deadline1_2 (holidays : List Day) (start : Day) (n : Nat) : Day :=
   let rec go : Nat → Day → Day
     | 0, d => d
-    | f + 1, d => if d.weekday == 6 || holidays.contains d then go f ⟨d.n + 1⟩ else d
-  go 7 ⟨start.n + n⟩
+    | f + 1, d => if isSunday d || holidays.contains d then go f (d.plus 1) else d
+  go 7 (start.plus n)
 
 /-- § 14-144(b): the commission's written decision "not later than the twentieth
 day next following the date that the review is concluded". -/
@@ -376,7 +376,7 @@ theorem plan_references_resolve_elsewhere :
 § 14-144(b) runs to Monday 14 December; § 1-2's rule would stop on Saturday. -/
 theorem saturday_rolls_here_not_in_1_2 :
     (date 2026 12 12).weekday = 5 ∧
-    reviewDeadline [] (date 2026 12 2) = date 2026 12 14 ∧
+    reviewDeadline noHolidays (date 2026 12 2) = date 2026 12 14 ∧
     deadline1_2 [] (date 2026 12 2) 10 = date 2026 12 12 := by decide
 
 /-- A decision 21 days after the review is late. -/

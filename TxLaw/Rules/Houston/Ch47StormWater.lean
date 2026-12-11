@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 47, Article XII: storm water discharges
@@ -67,7 +68,7 @@ reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch47StormWater
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The municipal fine ceilings. -/
 def cites : List (Code × String) := [(.LG, "54.001")]
@@ -135,12 +136,8 @@ def representativeStorm (rainHundredths hoursSincePrior : Nat) : Bool :=
 
 /-- § 47-602(a): "not less than $250.00 nor more than $2,000.00", except § 47-741
 "not more than $4,000.00". -/
-def fineRange (illicitDischarge : Bool) : Nat × Nat :=
+def fineRange (illicitDischarge : Bool) : Cents × Cents :=
   if illicitDischarge then (0, 4_000_00) else (250_00, 2_000_00)
-
-/-- LG § 54.001(b): $2,000 for health and sanitation, $4,000 only for dumping
-refuse. -/
-def stateCap (dumpingRefuse : Bool) : Nat := if dumpingRefuse then 4_000_00 else 2_000_00
 
 /-- § 47-604(b): on request, a hearing "within three business days" unless an
 extension is asked. -/
@@ -338,8 +335,11 @@ theorem county_asymmetry :
     straddlingParcelNeedsPermit true false = false ∧ straddlingParcelNeedsPermit false false = true := by
   decide
 
-/-- The § 47-741 fine exceeds the health and sanitation cap. -/
-theorem illicit_fine_cap : stateCap false < (fineRange true).2 ∧ (fineRange false).2 = stateCap false := by
+/-- The § 47-741 fine exceeds the LG § 54.001(b) health and sanitation cap
+($2,000; $4,000 only for dumping refuse). -/
+theorem illicit_fine_cap :
+    stateCap .publicHealthSanitation < (fineRange true).2 ∧
+      (fineRange false).2 = stateCap .publicHealthSanitation := by
   decide
 
 /-- The general range is consistent: floor below ceiling. -/

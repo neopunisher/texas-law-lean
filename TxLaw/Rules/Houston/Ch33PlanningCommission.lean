@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 33, Articles I–IV: the planning commission, the general plan, city surveys
@@ -45,7 +46,7 @@ confirmation of the Allen survey (§ 33-71). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch33PlanningCommission
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Local Government Code chapter 212 (§ 33-22(a): the commission has "all
 powers of a planning commission" under it), § 212.002 (municipal rules on
@@ -203,11 +204,11 @@ example : terminated [.present, .unexcused, .unexcused, .unexcused] = true := by
 "effective date ... shall not be less than ten days after publication of the
 new schedule for three consecutive days". Counted from the last day. -/
 def scheduleEffectiveFromLast (firstPubDay effectiveDay : Nat) : Bool :=
-  firstPubDay + 2 + 10 ≤ effectiveDay
+  daysBefore 10 ⟨firstPubDay + 2⟩ ⟨effectiveDay⟩
 
 /-- Counted from the first day of publication. -/
 def scheduleEffectiveFromFirst (firstPubDay effectiveDay : Nat) : Bool :=
-  firstPubDay + 10 ≤ effectiveDay
+  daysBefore 10 ⟨firstPubDay⟩ ⟨effectiveDay⟩
 
 theorem schedule_effective_two_readings :
     scheduleEffectiveFromFirst 1 11 = true ∧ scheduleEffectiveFromLast 1 11 = false ∧
@@ -240,7 +241,7 @@ example : councilMayAdopt true .disapprove true = false := rfl
 
 /-- § 33-82: "In addition to the established sale price of the copy of the
 map, a fee of $1.00 ... shall be charged ... for certifying such copy." Cents. -/
-def certifiedCopyCost (priceCents : Nat) : Nat := priceCents + 100
+def certifiedCopyCost (price : Cents) : Cents := price + dollars 1
 
 /-- Who makes a survey, for §§ 33-84 to 33-86. -/
 inductive Surveyor where

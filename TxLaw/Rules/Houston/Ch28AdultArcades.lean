@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article II: adult arcades and adult mini-theatres
@@ -40,7 +41,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28AdultArcades
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Local Government Code ch. 243, which § 28-81 uses to define the premises
 and § 28-84 borrows its penalty from. -/
@@ -85,7 +86,8 @@ misdemeanor; "Each day that any violation shall continue shall constitute ...
 a separate offense". -/
 def penaltyGrade : Grade := .classA
 
-def maxFineForDays (days : Nat) : Nat := maxFine penaltyGrade * days
+/-- In cents (`Core.maxFine` is in dollars). -/
+def maxFineForDays (days : Nat) : Cents := perDay (dollars (maxFine penaltyGrade)) days
 
 /-- § 28-85(a): mailed notice is "presumed to have been received on the third
 regular postal delivery day thereafter". Delivery days counted from deposit. -/
@@ -113,7 +115,8 @@ def operatingOffense (p : Premises) : Bool :=
 
 /-- § 28-92(a)(5): the liaison must come "upon one hour's notice given between
 the hours of 8:00 a.m. and 4:00 p.m., on Monday through Friday". -/
-def liaisonCallWindow (weekday : Bool) (minute : Nat) : Bool := weekday && 480 ≤ minute && minute ≤ 960
+def liaisonCallWindow (weekday : Bool) (minute : Nat) : Bool :=
+  weekday && inWindow (hm 8 0) (hm 16 0) minute
 
 /-- § 28-92(c): "A manager's station may not exceed 32 square feet of floor
 area"; dimensions to "plus or minus six inches". -/
@@ -214,14 +217,12 @@ def lightingOk (tenthsFootcandle : Nat) : Bool := 10 ≤ tenthsFootcandle
 sections 28-97, 28-98, 28-101(b), 28-102(b) or 28-103(b) ... in a consecutive
 period of six (6) months". Violations as day numbers; **A choice:** six months
 is 183 days. -/
-def fourInSixMonths (days : List Nat) : Bool :=
-  days.any fun s => 4 ≤ (days.filter fun d => s ≤ d && d < s + 183).length
+def fourInSixMonths (days : List Nat) : Bool := windowHas 4 183 days
 
 /-- § 28-111(a)(3): knowledge is presumed on convictions "for four or more
 offenses arising on separate occasions ... within a continuous period of one
 year". Deferred adjudications count; appeals do not stop counting. -/
-def knowledgePresumed (convictionDays : List Nat) : Bool :=
-  convictionDays.any fun s => 4 ≤ (convictionDays.filter fun d => s ≤ d && d < s + 365).length
+def knowledgePresumed (convictionDays : List Nat) : Bool := windowHas 4 365 convictionDays
 
 /-- § 28-111(a): the grounds. -/
 def revocable (designChanged : Bool) (violationDays : List Nat) (knowinglyAllowed : Bool) : Bool :=
@@ -274,7 +275,7 @@ theorem posting_reference_is_c :
     sub91Is postingRef92 = "sexually oriented business permit" ∧ postingRef92 ≠ .c := by decide
 
 /-- Class A, per day: three days of operating without a permit can reach $12,000. -/
-example : maxFineForDays 3 = 12_000 := by decide
+example : maxFineForDays 3 = dollars 12_000 := by decide
 
 /-- § 28-93(b)(3): a revocation 180 days before the application bars it; 181 does not. -/
 example : mustGrant true true (some 180) = false ∧ mustGrant true true (some 181) = true := by decide
@@ -294,7 +295,7 @@ theorem four_in_six_boundary :
 
 /-- Fewer than four violations are never a ground under (a)(2). -/
 theorem three_never_enough (a b c : Nat) : fourInSixMonths [a, b, c] = false := by
-  simp only [fourInSixMonths, List.any_eq_false]
+  simp only [fourInSixMonths, windowHas, List.any_eq_false]
   intro x _
   have : ([a, b, c].filter fun d => x ≤ d && d < x + 183).length ≤ 3 := by
     have := List.length_filter_le (fun d => x ≤ d && d < x + 183) [a, b, c]

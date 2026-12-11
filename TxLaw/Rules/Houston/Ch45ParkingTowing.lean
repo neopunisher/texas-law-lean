@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 45, Articles VI, VIII and IX: medians, parking, towing, funeral processions
@@ -60,7 +61,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch45ParkingTowing
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 45-128(a) designates disabled parking "pursuant to ... Chapter 681 of the
 Texas Transportation Code"; § 681.011 states the offenses. -/
@@ -79,13 +80,12 @@ def houstonCites : List String :=
 
 /-! ## 1. Types -/
 
-/-- A day, counted from day 0, a Sunday. -/
+/-- A day, counted from day 0, a Sunday. Unlike `Core`'s `Day` (whose `weekday` is
+Monday 0 … Sunday 6), a bare day number; times of day are minutes, `Common.hm`. -/
 abbrev DayNum := Nat
 
+/-- Monday to Friday. Unlike `Common.isWeekend`, on a `DayNum` counted from a Sunday. -/
 def weekday (d : DayNum) : Bool := d % 7 != 0 && d % 7 != 6
-
-/-- Minutes since midnight. -/
-def hm (h m : Nat) : Nat := h * 60 + m
 
 /-! ## 2. The text -/
 
@@ -147,11 +147,11 @@ def disabledSpaceTowable (towAwayMarked displaysPlacardOrPlate : Bool) : Bool :=
 def busLaneOffense (isBus inProhibitedTime crossingAtIntersection : Bool) : Bool :=
   !isBus && inProhibitedTime && !crossingAtIntersection
 
-/-- § 45-129(b): "fined as provided in section 1-6": at most $500. -/
-def busLaneMaxFine : Nat := 500
+/-- § 45-129(b): "fined as provided in section 1-6": at most $500, `generalFineCap`. -/
+example : generalFineCap = dollars 500 := rfl
 
 /-- § 45-22(a): the chapter's own fine where no other is provided: at most $200. -/
-def chapterMaxFine : Nat := 200
+def chapterMaxFine : Cents := dollars 200
 
 /-- § 45-130(c): a taxi zone not prescribed by ordinance or approved by the traffic
 engineer: both "any person establishing" it and "any person driving a taxicab who
@@ -245,7 +245,7 @@ def releasable (provesOwnership securityPosted bondPosted : Bool)
 /-- § 45-206(d): on acquittal or dismissal "the security ... shall be refunded"
 and "the city shall assume the obligation to pay the towing fee". What the
 owner finally pays toward the tow and storage. -/
-def ownerFinallyPays (towAndStorage : Nat) (guiltyOrPleaOrForfeitOrFta : Bool) : Nat :=
+def ownerFinallyPays (towAndStorage : Cents) (guiltyOrPleaOrForfeitOrFta : Bool) : Cents :=
   if guiltyOrPleaOrForfeitOrFta then towAndStorage else 0
 
 /-- § 45-207: the owner may pay "the minimum fine" at the compound, or demand a
@@ -264,16 +264,16 @@ def earliestAuction (stored : DayNum) : DayNum := stored + 60 + 30
 /-- § 45-212(b): proceeds first to the city's lien; the excess to the true owner
 on demand; "If no demand is made ... within two years from the date of the
 sale", it becomes the city's. (Purchaser pays title fees: § 45-210.) -/
-def ownerShare (proceeds lien : Nat) (daysSinceSale : Nat) (demanded : Bool) : Nat :=
+def ownerShare (proceeds lien : Cents) (daysSinceSale : Nat) (demanded : Bool) : Cents :=
   if demanded && daysSinceSale ≤ 730 then proceeds - lien else 0
 
-def cityShare (proceeds lien : Nat) (daysSinceSale : Nat) (demanded : Bool) : Nat :=
+def cityShare (proceeds lien : Cents) (daysSinceSale : Nat) (demanded : Bool) : Cents :=
   proceeds - ownerShare proceeds lien daysSinceSale demanded
 
 /-- § 45-210: the highest bidder pays the bid, and "All fees, transfer taxes and
 other charges for securing a certificate of title shall be paid by the
 purchaser". What the purchaser pays in all. -/
-def purchaserPays (bid titleCharges : Nat) : Nat := bid + titleCharges
+def purchaserPays (bid titleCharges : Cents) : Cents := bid + titleCharges
 
 /-! ### §§ 45-251 to 45-258: funeral processions -/
 
@@ -283,7 +283,7 @@ inclusive"; on "a legal holiday" processions may use the streets "at any hour".
 **A choice:** the hours include both ends. -/
 def processionBanned (holiday : DayNum → Bool) (d : DayNum) (minute : Nat) : Bool :=
   weekday d && !holiday d &&
-  ((hm 7 0 ≤ minute && minute ≤ hm 9 0) || (hm 16 0 ≤ minute && minute ≤ hm 18 0))
+  (inWindow (hm 7 0) (hm 9 0) minute || inWindow (hm 16 0) (hm 18 0) minute)
 
 /-- § 45-253: "not less than one police motorcycle escort when the vehicles ...
 do not exceed ten and ... not less than two ... when such vehicles exceed ten". -/
@@ -336,7 +336,7 @@ example : noParkingSidesAllowed 20 = 2 ∧ noParkingSidesAllowed 25 = 1 ∧
     noParkingSidesAllowed 31 = 0 := by decide
 
 /-- A bus-only lane carries a higher top fine than the chapter's own penalty. -/
-theorem bus_lane_above_chapter_cap : chapterMaxFine < busLaneMaxFine := by decide
+theorem bus_lane_above_chapter_cap : chapterMaxFine < generalFineCap := by decide
 
 /-- § 45-131: 18 inches from the curb is lawful; 19 is not; an emergency excuses
 loading off a stop but not parking there. -/
@@ -381,7 +381,8 @@ no release. -/
 example : releasable true true true 1 0 = false ∧ releasable true true true 1 1 = true := by decide
 
 /-- Acquitted: the owner pays nothing toward the tow. -/
-example : ownerFinallyPays 250 false = 0 ∧ ownerFinallyPays 250 true = 250 := by decide
+example : ownerFinallyPays (dollars 250) false = 0 ∧
+    ownerFinallyPays (dollars 250) true = dollars 250 := by decide
 
 /-- The earliest auction is day 90 after storage. -/
 theorem earliest_auction_day (d : Nat) : earliestAuction d = d + 90 := by
@@ -389,13 +390,15 @@ theorem earliest_auction_day (d : Nat) : earliestAuction d = d + 90 := by
 
 /-- Proceeds of $1,000 on a $300 lien: $700 to the owner who asks within two
 years; after that, all to the city. -/
-example : ownerShare 1000 300 365 true = 700 ∧ cityShare 1000 300 365 true = 300 ∧
-    ownerShare 1000 300 731 true = 0 ∧ cityShare 1000 300 731 true = 1000 := by decide
+example : ownerShare (dollars 1000) (dollars 300) 365 true = dollars 700 ∧
+    cityShare (dollars 1000) (dollars 300) 365 true = dollars 300 ∧
+    ownerShare (dollars 1000) (dollars 300) 731 true = 0 ∧
+    cityShare (dollars 1000) (dollars 300) 731 true = dollars 1000 := by decide
 
 /-- Owner and city shares always add up to the proceeds. -/
-theorem shares_add_up (p l d : Nat) (b : Bool) (h : l ≤ p) :
+theorem shares_add_up (p l : Cents) (d : Nat) (b : Bool) (h : l ≤ p) :
     ownerShare p l d b + cityShare p l d b = p := by
-  unfold cityShare ownerShare; split <;> omega
+  unfold cityShare ownerShare; split <;> ((try unfold Cents at *); omega)
 
 /-- The fee cap's reference: there is no § 8-193 in the parsed code. -/
 def sectionExists (label : String) : Bool :=

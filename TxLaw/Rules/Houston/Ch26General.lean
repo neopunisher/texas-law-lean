@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 26, Articles I and II: penalties and street parking
@@ -9,7 +10,7 @@ Ordinance (§ 26-1). This file writes out Article I's penalty section (§ 26-10)
 and its enforcement powers (§ 26-6), and the street rules of Article II
 (§§ 26-81 to 26-102). The other articles are in the other `Ch26*` files.
 
-1. **Types** – a vehicle's size, a span of time in minutes, the part of the
+1. **Types** – a vehicle's size, a span of time in minutes (`hm 24 0` is a day), the part of the
    chapter a section belongs to.
 2. **The text, clause by clause.**
 3. **Statements and proofs.**
@@ -57,7 +58,7 @@ means (Bool inputs), § 26-99's licence agreements, the duties of officials
 
 namespace TxLaw.Rules.Houston.Ch26General
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Article II invokes: veterans' meter exemption
 (§ 26-83), disability parking (§ 26-88), the vehicle removal authority
@@ -78,9 +79,6 @@ def houstonCites : List String :=
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
 
 /-! ## 1. Types -/
-
-/-- Minutes, for durations: `hours 24` is a day. -/
-def hours (h : Nat) : Nat := h * 60
 
 /-- The part of Chapter 26 a provision belongs to, as § 26-10 sorts them. -/
 inductive Part where
@@ -132,17 +130,17 @@ def kind : Part → Kind
   | .artII | .s26_88 | .artIIIdiv1 | .artIV | .artVI | .artXI | .artXII => .civil
   | _ => .criminal
 
-/-- § 26-10's fine range, in dollars, where no other penalty is specifically
+/-- § 26-10's fine range, in cents, where no other penalty is specifically
 provided. (a) "a fine of not less than $1.00 nor more than $200.00; provided
 that the penalty for violation of any provision of section 26-102 ... or
 Article X ... shall be a fine of not less than $300.00 nor more than $500.00";
 (b) the civil table: $1–$200 for Articles II, III div. 1, VI, XI, XII;
 "Article II, Section 26-88 $500.00—$750.00"; "Article IV $200.00—$500.00". -/
-def fineRange : Part → Nat × Nat
-  | .s26_102 | .artX => (300, 500)
-  | .s26_88 => (500, 750)
-  | .artIV => (200, 500)
-  | _ => (1, 200)
+def fineRange : Part → Cents × Cents
+  | .s26_102 | .artX => (dollars 300, dollars 500)
+  | .s26_88 => (dollars 500, dollars 750)
+  | .artIV => (dollars 200, dollars 500)
+  | _ => (dollars 1, dollars 200)
 
 /-- Provisions of Chapter 26 that carry their own penalty, which § 26-10 yields
 to ("for which another penalty is not specifically provided"):
@@ -154,15 +152,15 @@ to ("for which another penalty is not specifically provided"):
 § 26-476(a), "Any person violating any provision of this article ... not less
 than $100.00 and not more than $500.00", so all of Article VIII
 (§§ 26-471 to 26-600). -/
-def ownPenalty (n : Nat) : Option (Nat × Nat) :=
-  if 181 ≤ n ∧ n ≤ 220 then some (0, 500)
-  else if n = 267 then some (200, 500)
-  else if n = 372 then some (150, 500)
-  else if 471 ≤ n ∧ n ≤ 600 then some (100, 500)
+def ownPenalty (n : Nat) : Option (Cents × Cents) :=
+  if 181 ≤ n ∧ n ≤ 220 then some (0, generalFineCap)
+  else if n = 267 then some (dollars 200, dollars 500)
+  else if n = 372 then some (dollars 150, dollars 500)
+  else if 471 ≤ n ∧ n ≤ 600 then some (dollars 100, dollars 500)
   else none
 
 /-- The fine range for a violation of section `26-n`. -/
-def fineFor (n : Nat) : Option (Nat × Nat) :=
+def fineFor (n : Nat) : Option (Cents × Cents) :=
   match ownPenalty n with
   | some r => some r
   | none => (partOf n).map fineRange
@@ -170,16 +168,16 @@ def fineFor (n : Nat) : Option (Nat × Nat) :=
 /-- § 26-10(c): "each day that the violation shall continue shall constitute a
 separate offense." The highest total fine for a continuing violation of `days`
 days. -/
-def maxTotalFine (n days : Nat) : Nat :=
+def maxTotalFine (n days : Nat) : Cents :=
   match fineFor n with
-  | some (_, hi) => hi * days
+  | some (_, hi) => perDay hi days
   | none => 0
 
 /-- Transportation Code § 681.011(g)–(h), as § 26-88(a) invokes it: a first
 offense is $500–$750; with one prior conviction, up to $800 (the corpus prints
 two versions of (h), with lower bounds $550 and $500; both have $800). -/
-def stateDisabilityFine (priors : Nat) : Nat × Nat :=
-  if priors = 0 then (500, 750) else (500, 800)
+def stateDisabilityFine (priors : Nat) : Cents × Cents :=
+  if priors = 0 then (dollars 500, dollars 750) else (dollars 500, dollars 800)
 
 /-! ### § 26-2: large vehicle -/
 
@@ -216,7 +214,7 @@ def tooFarFromCurb (inches : Nat) : Bool := 18 < inches
 /-- § 26-93: "unlawful for any person to knowingly leave parked or standing in
 any public street ... any vehicle for a longer continuous period of time than
 24 hours." -/
-def over24 (knowingly : Bool) (minutes : Nat) : Bool := knowingly && decide (hours 24 < minutes)
+def over24 (knowingly : Bool) (minutes : Nat) : Bool := knowingly && decide (hm 24 0 < minutes)
 
 /-- The facts the §§ 26-94 and 26-96 defenses turn on. -/
 structure LargeFacts where
@@ -235,24 +233,24 @@ Temporarily leased or borrowed for purposes of short-term moving and parked
 for a period of not more than 72 hours; or (4) Parked in area where the city
 has expressly authorized on-street parking". -/
 def defense26_94 (f : LargeFacts) (minutes : Nat) : Bool :=
-  f.loading || f.serviceVisit || (f.moving && decide (minutes ≤ hours 72)) || f.authorizedArea
+  f.loading || f.serviceVisit || (f.moving && decide (minutes ≤ hm 72 0)) || f.authorizedArea
 
 /-- § 26-94: a trailer, semi-trailer, large vehicle, pole trailer or house
 trailer on a public street "for a period of time in excess of two hours",
 unless a defense applies. -/
 def offense26_94 (f : LargeFacts) (minutes : Nat) : Bool :=
-  decide (hours 2 < minutes) && !defense26_94 f minutes
+  decide (hm 2 0 < minutes) && !defense26_94 f minutes
 
 /-- § 26-96: "No person shall park ... any large vehicle upon any street or
 highway in any residential district", with defenses (1)–(3) of § 26-94 but
 not (4). -/
 def offense26_96 (f : LargeFacts) (minutes : Nat) : Bool :=
-  !(f.loading || f.serviceVisit || (f.moving && decide (minutes ≤ hours 72)))
+  !(f.loading || f.serviceVisit || (f.moving && decide (minutes ≤ hm 72 0)))
 
 /-- § 26-95: a commercial or large vehicle on the street "between the hours of
 2:00 a.m. and 6:00 a.m. except during the act of loading or unloading". `m` is
 the minute of the day. **A choice:** "between" includes both ends. -/
-def inBan26_95 (m : Nat) : Bool := decide (hours 2 ≤ m ∧ m ≤ hours 6)
+def inBan26_95 (m : Nat) : Bool := inWindow (hm 2 0) (hm 6 0) m
 
 /-- § 26-95 as the prohibition reads, with its own "except" clause. -/
 def prohibited26_95 (loading : Bool) (m : Nat) : Bool := inBan26_95 m && !loading
@@ -269,7 +267,7 @@ street that is "(1) Parked illegally; or (2) Parked legally and has been
 unattended for more than 48 hours and the employee has reasonable grounds to
 believe is abandoned". `abandonedBelief` is the judgment, a Bool input. -/
 def removable (illegal abandonedBelief : Bool) (minutes : Nat) : Bool :=
-  illegal || (!illegal && decide (hours 48 < minutes) && abandonedBelief)
+  illegal || (!illegal && decide (hm 48 0 < minutes) && abandonedBelief)
 
 /-! ### § 26-83: veterans at airport garages -/
 
@@ -437,20 +435,21 @@ theorem ranges_are_ranges (p : Part) : (fineRange p).1 < (fineRange p).2 := by
 /-- No § 26-10 range or section penalty exceeds the § 1-6 general cap except
 the § 26-88 civil fine. -/
 theorem only_26_88_above_500 (p : Part) :
-    500 < (fineRange p).2 ↔ p = .s26_88 := by
+    generalFineCap < (fineRange p).2 ↔ p = .s26_88 := by
   cases p <;> decide
 
 /-- Worked examples: a meter overstay is $1–$200; a disability-space misuse
 $500–$750; booting without a permit (Article X) $300–$500; tampering with a
 city boot (§ 26-267) $200–$500, per day. -/
-example : fineFor 157 = some (1, 200) := by decide
-example : fineFor 88 = some (500, 750) := by decide
-example : fineFor 644 = some (300, 500) := by decide
-example : fineFor 267 = some (200, 500) := by decide
-example : maxTotalFine 267 3 = 1_500 := by decide
+example : fineFor 157 = some (dollars 1, dollars 200) := by decide
+example : fineFor 88 = some (dollars 500, dollars 750) := by decide
+example : fineFor 644 = some (dollars 300, dollars 500) := by decide
+example : fineFor 267 = some (dollars 200, dollars 500) := by decide
+example : maxTotalFine 267 3 = dollars 1_500 := by decide
 /-- Article VIII's own penalty covers every section of it, not only § 26-476;
 Article III, division 2's § 1-6 penalty every section of that division. -/
-example : fineFor 492 = some (100, 500) ∧ fineFor 183 = some (0, 500) := by decide
+example : fineFor 492 = some (dollars 100, dollars 500) ∧ fineFor 183 = some (0, dollars 500) := by
+  decide
 
 /-- § 26-88 against the state law it invokes: on a first offense the § 26-10(b)
 row and Transportation Code § 681.011(g) agree; with one prior conviction the
@@ -471,13 +470,13 @@ theorem long_vehicle_is_large (h c : Nat) : isLarge ⟨h, 23 * 12, c⟩ = true :
 § 26-94 offense, yet if knowingly left it is already past § 26-93's 24 hours. -/
 theorem moving_defense_outlives_24h_rule :
     let f : LargeFacts := ⟨false, false, true, false⟩
-    offense26_94 f (hours 48) = false ∧ over24 true (hours 48) = true := by decide
+    offense26_94 f (hm 48 0) = false ∧ over24 true (hm 48 0) = true := by decide
 
 /-- For every stay from 24 hours to 72 hours the moving defense excuses § 26-94
 but § 26-93 is broken. -/
-theorem moving_window_is_dead (m : Nat) (h1 : hours 24 < m) (h2 : m ≤ hours 72) :
+theorem moving_window_is_dead (m : Nat) (h1 : hm 24 0 < m) (h2 : m ≤ hm 72 0) :
     offense26_94 ⟨false, false, true, false⟩ m = false ∧ over24 true m = true := by
-  simp only [offense26_94, defense26_94, over24, hours] at *
+  simp only [offense26_94, defense26_94, over24, hm] at *
   simp [h2, h1]
 
 /-- An expressly authorized trailer area excuses § 26-94 but not § 26-96. -/
@@ -495,15 +494,15 @@ theorem section_26_95_defense_is_redundant (loading : Bool) (m : Nat) :
 /-- If the owner knowingly left a vehicle on the street more than 48 hours, it
 is illegal under § 26-93, so § 26-6(c)(2) ("parked legally ... more than 48
 hours") cannot be what makes it removable. -/
-theorem legal_48_hours_needs_unknowing_owner (m : Nat) (h : hours 48 < m) :
+theorem legal_48_hours_needs_unknowing_owner (m : Nat) (h : hm 48 0 < m) :
     over24 true m = true := by
-  unfold hours at h
-  simp only [over24, hours, Bool.true_and]
+  unfold hm at h
+  simp only [over24, hm, Bool.true_and]
   exact decide_eq_true (by omega)
 
 /-- A vehicle left without the owner's knowledge for 50 hours, believed
 abandoned, is removable under § 26-6(c)(2). -/
-example : over24 false (hours 50) = false ∧ removable false true (hours 50) = true := by decide
+example : over24 false (hm 50 0) = false ∧ removable false true (hm 50 0) = true := by decide
 
 /-- A curb gap of 18 inches is lawful, 19 is not; 10 feet of roadway left is
 enough, 9 feet 11 inches is not. -/
@@ -511,8 +510,8 @@ example : tooFarFromCurb 18 = false ∧ tooFarFromCurb 19 = true := by decide
 example : blocksRoadway 120 = false ∧ blocksRoadway 119 = true := by decide
 
 /-- § 26-95 at 1:59 a.m., 2 a.m. and 6 a.m. -/
-example : inBan26_95 (hours 2 - 1) = false ∧ inBan26_95 (hours 2) = true ∧
-    inBan26_95 (hours 6) = true := by decide
+example : inBan26_95 (hm 1 59) = false ∧ inBan26_95 (hm 2 0) = true ∧
+    inBan26_95 (hm 6 0) = true := by decide
 
 /-- A veteran in an airport garage for 121 hours pays one daily rate; in an
 ecopark lot for 59 days, none. -/

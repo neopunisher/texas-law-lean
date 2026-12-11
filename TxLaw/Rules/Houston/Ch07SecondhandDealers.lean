@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 7: antique dealers, metal recyclers, precious metals dealers, common markets and secondhand resellers
@@ -113,7 +114,7 @@ the city fee schedule. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch07SecondhandDealers
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- State sections the chapter cites: the metal recycling and precious metals
 statute (Occ. Code ch. 1956), unsworn declarations, and tampering with
@@ -155,14 +156,13 @@ def chapterOffense (statePawnbroker licensed violatesOther : Bool) : Bool :=
 
 /-- § 7-3: "a fine of not less than $100.00 nor more than $500.00. Each day ...
 shall constitute a separate offense." (lowest, highest) for `days` days. -/
-def chapterFine (days : Nat) : Nat × Nat := (100 * days, 500 * days)
+def chapterFine (days : Nat) : Cents × Cents := (perDay (dollars 100) days, perDay (dollars 500) days)
 
 /-- § 1-6(a): "a fine of not exceeding $500.00", no floor; each day separate. -/
-def generalPenalty (days : Nat) : Nat × Nat := (0, 500 * days)
+def generalPenalty (days : Nat) : Cents × Cents := (0, generalMaxFine days)
 
-/-- § 7-4: where the chapter's and state law's retention periods conflict, "the
-longer retention requirements shall apply". Months. -/
-def retention (cityMonths stateMonths : Nat) : Nat := max cityMonths stateMonths
+/- § 7-4: where the chapter's and state law's retention periods conflict, "the
+longer retention requirements shall apply": `Common.controllingFloor`, in months. -/
 
 /-- § 7-5: a business whose facilities need a certificate of occupancy "must
 obtain said certificate of occupancy prior to a license being issued". -/
@@ -364,9 +364,11 @@ def mrThumbprintMonths : Nat := 24
 
 /-- Hours since a Monday midnight; the day is `h / 24` and Monday is day 0
 mod 7. A business day is a weekday not in the holiday list. -/
+-- unlike Common.isBusinessDay, days are plain Nat counted from a Monday (not `Day`), holidays a list
 def isBizDay (holidays : List Nat) (day : Nat) : Bool := day % 7 < 5 && !holidays.contains day
 
 /-- Hours from `start` to `stop` that fall on business days. -/
+-- counts hours, not days, so not Common.businessDaysBetween
 def bizHours (holidays : List Nat) (start stop : Nat) : Nat :=
   ((List.range (stop - start)).filter fun i => isBizDay holidays ((start + i) / 24)).length
 
@@ -490,7 +492,7 @@ def Yard.compliant (y : Yard) : Bool :=
 between the hours of 6:00 a.m. and 7:00 p.m." Weekday 0 = Monday; minutes of the
 day. **A choice:** "between" includes both ends. -/
 def publicPurchaseHours (weekday minute : Nat) : Bool :=
-  weekday % 7 < 6 && 360 ≤ minute && minute ≤ 1140
+  weekday % 7 < 6 && inWindow (hm 6 0) (hm 19 0) minute
 
 /-- § 7-71(a): grounds for revoking a metal recycler license; (b) on suspension
 of the state registration, public purchases of regulated material stop and the
@@ -616,7 +618,7 @@ def pmRevocable (falseInfo error noncompliance violation : Bool) : Bool :=
   falseInfo || error || noncompliance || violation
 
 /-- §§ 7-88(d), 7-90(e): violations "punished as provided by section 1-6". -/
-def pmPenaltyBy16 (days : Nat) : Nat × Nat := generalPenalty days
+def pmPenaltyBy16 (days : Nat) : Cents × Cents := generalPenalty days
 
 /-! ## 6. Article V: common markets -/
 
@@ -847,13 +849,14 @@ theorem reading_b_wider (p s : Nat) (h : excludedReadingA p s = true) :
 §§ 7-88(d) and 7-90(e), has none. One day of an unfiled precious metals report:
 $100 to $500, or $0 to $500. -/
 theorem precious_metals_penalty_floor :
-    chapterFine 1 = (100, 500) ∧ pmPenaltyBy16 1 = (0, 500) ∧
+    chapterFine 1 = (dollars 100, dollars 500) ∧ pmPenaltyBy16 1 = (0, dollars 500) ∧
     (chapterFine 1).2 = (pmPenaltyBy16 1).2 := by decide
 
 /-- Both stay within the Local Government Code § 54.001(b) cap of $500. -/
 theorem chapter_fines_within_state_cap (days : Nat) :
-    (chapterFine days).2 ≤ 500 * days ∧ (pmPenaltyBy16 days).2 ≤ 500 * days := by
-  simp [chapterFine, pmPenaltyBy16, generalPenalty]
+    (chapterFine days).2 ≤ perDay (stateCap .ordinary) days ∧
+      (pmPenaltyBy16 days).2 ≤ perDay (stateCap .ordinary) days :=
+  ⟨Nat.le_refl _, Nat.le_refl _⟩
 
 /-- A variance expiring on day 7300 and renewed the day before: the application
 is in the window, and a decision on the tenth day after is still timely under
@@ -946,8 +949,8 @@ months; two a month never reaches it. -/
 example : mustComply [4, 1, 0] = true ∧ mustComply [2, 2, 2, 2] = false := by decide
 
 /-- Retention: § 7-4 takes the longer of the city's and the state's periods. -/
-theorem retention_longer (c s : Nat) : c ≤ retention c s ∧ s ≤ retention c s := by
-  simp [retention]; omega
+theorem retention_longer (c s : Nat) : c ≤ controllingFloor c s ∧ s ≤ controllingFloor c s := by
+  simp [controllingFloor]; omega
 
 /-- The record periods: Article II receipts 24 months, metal recycler receipts 36,
 precious metals records 36, common market 6. -/

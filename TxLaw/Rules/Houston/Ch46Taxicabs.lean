@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 46, Article II: taxicabs
@@ -70,7 +71,7 @@ signs and inspection items the director judges (§§ 46-21, 46-22, 46-37(c)). A 
 
 namespace TxLaw.Rules.Houston.Ch46Taxicabs
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- §§ 46-26(e) and 46-27(b) send the airport use fee to Chapter 9; Article II
 is enforced as an ordinance (§ 46-12, Local Government Code § 54.001). § 601
@@ -90,38 +91,43 @@ def houstonCites : List String :=
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
 
-/-! ## 1. Types -/
+/-! ## 1. Types
 
-/-- Seconds since midnight: `hms 20 0 30` is 8:00:30 p.m. -/
-def hms (h m s : Nat) : Nat := h * 3600 + m * 60 + s
-
-/-- Seconds in a day. -/
-def daySeconds : Nat := 86400
+Seconds since midnight are Common's `hms` (`hms 20 0 30` is 8:00:30 p.m.), and
+a day has `secondsPerDay` of them. -/
 
 /-! ## 2. Day and night trips (§ 46-16) -/
 
 /-- § 46-16 "Daytime trip means a taxicab trip originating between the hours of
 6:00 a.m. and 8:00 p.m." **A choice:** "between" includes both ends. -/
-def DaytimeTrip (s : Nat) : Prop := hms 6 0 0 ≤ s ∧ s ≤ hms 20 0 0
+def DaytimeTrip (s : Nat) : Prop := inWindow (hms 6 0 0) (hms 20 0 0) s = true
 
 /-- § 46-16 "Nighttime trip means a taxicab trip originating between the hours
 of 8:01 p.m. and 5:59 a.m. of the following day." Same choice. -/
-def NighttimeTrip (s : Nat) : Prop := hms 20 1 0 ≤ s ∨ s ≤ hms 5 59 0
+def NighttimeTrip (s : Nat) : Prop := inWindow (hms 20 1 0) (hms 5 59 0) s = true
 
-instance (s : Nat) : Decidable (DaytimeTrip s) := inferInstanceAs (Decidable (_ ∧ _))
-instance (s : Nat) : Decidable (NighttimeTrip s) := inferInstanceAs (Decidable (_ ∨ _))
+instance (s : Nat) : Decidable (DaytimeTrip s) := inferInstanceAs (Decidable (_ = true))
+instance (s : Nat) : Decidable (NighttimeTrip s) := inferInstanceAs (Decidable (_ = true))
+
+theorem daytimeTrip_iff (s : Nat) : DaytimeTrip s ↔ hms 6 0 0 ≤ s ∧ s ≤ hms 20 0 0 := by
+  simp [DaytimeTrip, inWindow, hms]
+
+/-- The night window wraps past midnight. -/
+theorem nighttimeTrip_iff (s : Nat) : NighttimeTrip s ↔ hms 20 1 0 ≤ s ∨ s ≤ hms 5 59 0 := by
+  have h : ¬ hms 20 1 0 ≤ hms 5 59 0 := by decide
+  simp only [NighttimeTrip, inWindow, h, ↓reduceIte, Bool.or_eq_true, decide_eq_true_eq]
 
 /-! ## 3. Fares (§ 46-31) -/
 
 /-- § 46-31(a)(1)–(2): the charge for the first 1/11 mile, by when the trip
 starts: "$3.72" by day, "$4.72" by night; `none` in neither. -/
-def dropCents (s : Nat) : Option Nat :=
+def dropCents (s : Nat) : Option Cents :=
   if DaytimeTrip s then some 372
   else if NighttimeTrip s then some 472
   else none
 
 /-- § 46-31(a)(1)–(2): "$0.27 for each additional 1/11 of a mile or less". -/
-def perEleventhCents : Nat := 27
+def perEleventhCents : Cents := 27
 
 /-- Elevenths of a mile charged for a trip of `d` elevenths, rounded up by the
 caller: "the first 1/11 of a mile or less" is one, even for no distance. -/
@@ -129,44 +135,44 @@ def elevenths (d : Nat) : Nat := max d 1
 
 /-- § 46-31(a)(1)–(2): the most the meter may show for distance, for a trip
 starting at second `s` and covering `d` elevenths of a mile. -/
-def maxMetered (s d : Nat) : Option Nat :=
+def maxMetered (s d : Nat) : Option Cents :=
   (dropCents s).map fun drop => drop + perEleventhCents * (elevenths d - 1)
 
 /-- § 46-31(a)(5): waiting time "not to exceed $24.00 per hour"; the most for
 `sec` seconds of waiting, in cents, rounded down. -/
-def maxWaitingCents (sec : Nat) : Nat := 24_00 * sec / 3600
+def maxWaitingCents (sec : Nat) : Cents := 24_00 * sec / 3600
 
 /-- § 46-31(a)(3)–(4): "the lesser of the applicable flat rate or the actual
 metered rate shall be charged". -/
-def airportCharge (flat metered : Nat) : Nat := min flat metered
+def airportCharge (flat metered : Cents) : Cents := min flat metered
 
 /-- § 46-31(a)(9): "An alternate maximum flat rate of $6.00 shall be imposed
 for trips entirely within the central business district." -/
-def cbdFlat : Nat := 6_00
+def cbdFlat : Cents := dollars 6
 
 /-- § 46-31(a)(9), read as a cap only: the cab may charge up to $6.00, even
 when the meter shows less. -/
-def cbdMaxCap (_metered : Nat) : Nat := cbdFlat
+def cbdMaxCap (_metered : Cents) : Cents := cbdFlat
 
 /-- § 46-31(a)(9), read like (3)–(4): the lesser of $6.00 and the meter. -/
-def cbdMaxLesser (metered : Nat) : Nat := min cbdFlat metered
+def cbdMaxLesser (metered : Cents) : Cents := min cbdFlat metered
 
 /-- § 46-31(a)(7): a reservation and billing fee, only for an advance
 reservation billed to an account, "shall not exceed ten percent of the total
 trip charges imposed, including the tip". Ten times the fee is at most the charges. -/
-def reservationFeeOk (advance billedOnAccount : Bool) (fee chargesWithTip : Nat) : Bool :=
+def reservationFeeOk (advance billedOnAccount : Bool) (fee chargesWithTip : Cents) : Bool :=
   fee == 0 || (advance && billedOnAccount && 10 * fee ≤ chargesWithTip)
 
 /-- § 46-31(a)(8): a toll fee "exactly equal" to the toll, if posted and the
 passenger told before entering; prorated per destination. -/
-def tollFeeOk (fee toll : Nat) (posted toldFirst : Bool) : Bool :=
+def tollFeeOk (fee toll : Cents) (posted toldFirst : Bool) : Bool :=
   fee == 0 || (fee == toll && posted && toldFirst)
 
 /-- § 46-31(a)(11)a.: the per-trip fuel surcharge, in cents, for an average
 price in tenths of a cent (`3000` is $3.00). The table: "$3.00 or less None;
 $3.01 to $3.50 $0.50; $3.51 to $4.00 $1.00; Each additional increment of $0.50,
 $0.50". A price that falls in no row gives `none`. -/
-def fuelSurchargeTable (mills : Nat) : Option Nat :=
+def fuelSurchargeTable (mills : Nat) : Option Cents :=
   if mills ≤ 3000 then some 0
   else
     -- rows start at $3.01, $3.51, $4.01, ...: 3010 + 500 k to 3500 + 500 k
@@ -175,7 +181,7 @@ def fuelSurchargeTable (mills : Nat) : Option Nat :=
 
 /-- § 46-31(a)(11)a., read as continuous: 50 cents for each $0.50, or part of
 $0.50, above $3.00. -/
-def fuelSurchargeContinuous (mills : Nat) : Nat :=
+def fuelSurchargeContinuous (mills : Nat) : Cents :=
   if mills ≤ 3000 then 0 else 50 * ((mills - 3000 + 499) / 500)
 
 /-- § 46-31(a)(11)d.: the averaging period ends "not more than 14 days prior
@@ -205,7 +211,7 @@ def seniorDiscountApplies (t : SeniorTrip) : Bool :=
 
 /-- § 46-31(e)(1): "a reduced fare equal to 90 percent of the fee", in tenths
 of a cent, so that nothing is rounded. -/
-def seniorFareMills (fareCents : Nat) : Nat := fareCents * 9
+def seniorFareMills (fareCents : Cents) : Nat := fareCents * 9
 
 /-- § 46-31(f): lower rates filed "at least ten days before the rates become effective". -/
 def lowerRatesFiledInTime (filedDay effectiveDay : Nat) : Bool := filedDay + 10 ≤ effectiveDay
@@ -219,7 +225,7 @@ def faresCollected (destinations : Nat) : Nat := max destinations 1
 /-- § 46-18(a): replacing an electric-drive or wheelchair accessible taxicab
 with one that is neither costs "the difference between the permit fee amount
 he paid" for it and the replacement's. -/
-def replacementCharge (oldSpecial newSpecial : Bool) (oldFee newFee : Nat) : Nat :=
+def replacementCharge (oldSpecial newSpecial : Bool) (oldFee newFee : Cents) : Cents :=
   -- the absolute difference of the two fees
   if oldSpecial && !newSpecial then newFee - oldFee + (oldFee - newFee) else 0
 
@@ -324,7 +330,7 @@ def iahStandingOffense (inLine trafficDevice loading : Bool) : Bool :=
 
 /-- §§ 46-26(e), 46-27(b): the airport fee "prorated among them on a per
 destination basis"; each destination's share, rounded down, in cents. -/
-def airportFeeShare (fee destinations : Nat) : Nat := fee / max destinations 1
+def airportFeeShare (fee : Cents) (destinations : Nat) : Cents := fee / max destinations 1
 
 /-! ## 6. Permits (§§ 46-35, 46-62 to 46-72) -/
 
@@ -378,7 +384,7 @@ def transferAllowed (effective applied : Day) (proceeding suspended approved : B
 
 /-- § 46-72(d): "The transfer fee shall be five percent of the purchase price";
 in cents, rounded down. -/
-def transferFee (priceCents : Nat) : Nat := priceCents * 5 / 100
+def transferFee (priceCents : Cents) : Cents := priceCents * 5 / 100
 
 /-- § 46-67(b): notice endorsements, in days: "30 days' written notice of
 termination or cancellation" and "ten days' written notice of non-payment". -/
@@ -448,26 +454,26 @@ def refuseDestinationOffense (refused withinCity : Bool) : Bool := refused && wi
 
 /-- Day and night trips never overlap. -/
 theorem day_night_disjoint (s : Nat) : ¬ (DaytimeTrip s ∧ NighttimeTrip s) := by
-  simp only [DaytimeTrip, NighttimeTrip, hms]; omega
+  simp only [daytimeTrip_iff, nighttimeTrip_iff, hms]; omega
 
 /-- On whole minutes, every trip is a day or a night trip. -/
 theorem whole_minutes_are_day_or_night (m : Nat) (h : m < 1440) :
     DaytimeTrip (60 * m) ∨ NighttimeTrip (60 * m) := by
-  simp only [DaytimeTrip, NighttimeTrip, hms]; omega
+  simp only [daytimeTrip_iff, nighttimeTrip_iff, hms]; omega
 
 /-- Exactly these seconds are neither: 8:00:01–8:00:59 p.m. and
 5:59:01–5:59:59 a.m., 118 seconds a day. -/
-theorem neither_day_nor_night (s : Nat) (h : s < daySeconds) :
+theorem neither_day_nor_night (s : Nat) (h : s < secondsPerDay) :
     (¬ DaytimeTrip s ∧ ¬ NighttimeTrip s) ↔
       (hms 20 0 1 ≤ s ∧ s ≤ hms 20 0 59) ∨ (hms 5 59 1 ≤ s ∧ s ≤ hms 5 59 59) := by
-  simp only [DaytimeTrip, NighttimeTrip, hms, daySeconds] at *; omega
+  simp only [daytimeTrip_iff, nighttimeTrip_iff, hms, secondsPerDay] at *; omega
 
 /-- A trip starting in those seconds has no § 46-31(a)(1)–(2) metered maximum. -/
 theorem no_metered_cap_in_gap (s d : Nat)
     (h : (hms 20 0 1 ≤ s ∧ s ≤ hms 20 0 59) ∨ (hms 5 59 1 ≤ s ∧ s ≤ hms 5 59 59)) :
     maxMetered s d = none := by
-  have hd : ¬ DaytimeTrip s := by simp only [DaytimeTrip, hms] at *; omega
-  have hn : ¬ NighttimeTrip s := by simp only [NighttimeTrip, hms] at *; omega
+  have hd : ¬ DaytimeTrip s := by simp only [daytimeTrip_iff, hms] at *; omega
+  have hn : ¬ NighttimeTrip s := by simp only [nighttimeTrip_iff, hms] at *; omega
   simp [maxMetered, dropCents, hd, hn]
 
 /-- A cab hailed at 8:00:30 p.m. has no metered cap; at 8:01 p.m. a one-mile
@@ -480,7 +486,8 @@ theorem eight_pm_examples :
 /-- Night costs exactly one dollar more than day, for any distance. -/
 theorem night_dollar_more (d : Nat) :
     maxMetered (hms 23 0 0) d = (maxMetered (hms 12 0 0) d).map (· + 100) := by
-  simp [maxMetered, dropCents, DaytimeTrip, NighttimeTrip, hms]; omega
+  simp [maxMetered, dropCents, daytimeTrip_iff, nighttimeTrip_iff, hms]
+  exact (Nat.add_right_comm 372 _ 100).symm
 
 /-- The meter never decreases with distance. -/
 theorem metered_monotone (s d e : Nat) (h : d ≤ e) :
@@ -491,7 +498,7 @@ theorem metered_monotone (s d e : Nat) (h : d ≤ e) :
   | some drop =>
     have : elevenths d - 1 ≤ elevenths e - 1 := by simp only [elevenths]; omega
     have := Nat.mul_le_mul_left perEleventhCents this
-    simp only [Option.map_some, Option.getD_some]; omega
+    simp only [Option.map_some, Option.getD_some]; exact Nat.add_le_add_left this drop
 
 /-- An hour's waiting is at most $24.00; a quarter hour, $6.00. -/
 example : maxWaitingCents 3600 = 24_00 ∧ maxWaitingCents 900 = 6_00 := by decide
@@ -507,7 +514,7 @@ theorem cbd_flat_above_meter :
 
 /-- The two readings agree from a meter of $6.00 up. -/
 theorem cbd_readings_agree_from_six (m : Nat) (h : 600 ≤ m) : cbdMaxCap m = cbdMaxLesser m := by
-  simp [cbdMaxCap, cbdMaxLesser, cbdFlat]; omega
+  simp only [cbdMaxCap, cbdMaxLesser, cbdFlat, dollars]; exact (Nat.min_eq_left h).symm
 
 /-- § 46-31(a)(11): an average of $3.005 exceeds $3.00 and is in no row of the table. -/
 theorem fuel_table_gap : 3000 < 3005 ∧ fuelSurchargeTable 3005 = none := by decide

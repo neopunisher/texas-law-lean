@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 35: prisoners and prison farm
@@ -51,7 +52,7 @@ laborers of the city" (§ 35-5(b), (d)). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch35PrisonFarm
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections that govern discharge of municipal fines by jail time,
 municipal collection of fines, and enforcement of ordinances. -/
@@ -114,11 +115,8 @@ without first obtaining permission from the jailer." -/
 def unauthorizedConversation (outside converses permission : Bool) : Bool :=
   outside && converses && !permission
 
-/-- § 1-6(a): no specific penalty is provided in Chapter 35, so "a fine of not
-exceeding $500.00", and "Each day any violation ... shall continue shall
-constitute a separate offense." Highest total in cents for a violation lasting
-`days` days. -/
-def maxGeneralFine (days : Nat) : Cents := 500_00 * days
+/- § 1-6(a): no specific penalty is provided in Chapter 35, so the general fine
+applies, each day a separate offense: Common's `generalMaxFine`. -/
 
 /-- § 35-5(a): who may elect to labor: one "convicted in the municipal court",
 "committed to jail in default of the payment of the fine", who elects to; but
@@ -237,7 +235,7 @@ example : mayLabor true true true true = false := by decide
 example : unauthorizedConversation true true true = false := by decide
 example : unauthorizedConversation true true false = true := by decide
 /-- Three days of unauthorized conversations: up to $1,500. -/
-example : maxGeneralFine 3 = 1_500_00 := by decide
+example : generalMaxFine 3 = 1_500_00 := by decide
 /-- A record missing the daily roll is incomplete. -/
 example : recordComplete ⟨true, true, true, true, true, false⟩ = false := by decide
 

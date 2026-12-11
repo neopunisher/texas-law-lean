@@ -1,4 +1,5 @@
 import TxLaw.Rules.Core
+import TxLaw.Rules.Houston.Common
 import TxLaw.Houston.Gen
 
 /-!
@@ -88,7 +89,7 @@ Bool inputs. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch15Contracts
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections the chapter applies or defers to: the competitive
 purchasing threshold, the award to a responsible bidder, the bond statute,
@@ -582,13 +583,14 @@ inductive CpoChoice where
 /-- § 15-105(a): appeal to the commission "not later than 14 days after the date
 of the debarment decision"; (b): hearing "within 30 days after the date it
 receives a valid notice"; (d): to council "not later than 14 days after the date
-of the decision of the commission". -/
-def withinDays (n fromDay toDay : Nat) : Bool := fromDay ≤ toDay && toDay ≤ fromDay + n
+of the decision of the commission". Unlike `Common.withinDays`, bare day
+numbers, no Sunday extension, and an act before `fromDay` does not count. -/
+def withinNatDays (n fromDay toDay : Nat) : Bool := fromDay ≤ toDay && toDay ≤ fromDay + n
 
 /-- The longest run of the steps, if each party uses all its days and the
 commission decides at its hearing. -/
-theorem debarment_appeal_days : 14 + 30 + 14 = 58 ∧ withinDays 14 0 14 = true ∧
-    withinDays 14 0 15 = false := by decide
+theorem debarment_appeal_days : 14 + 30 + 14 = 58 ∧ withinNatDays 14 0 14 = true ∧
+    withinNatDays 14 0 15 = false := by decide
 
 /-- § 15-106(a): council's four choices. -/
 inductive CouncilDebarment where
@@ -654,7 +656,8 @@ def mayAmend (becameIndebted paidBeforeCouncil excepted : Bool) : Bool :=
 
 /-- Business days, Monday-first, without holidays: day `d` is a business day when
 `d % 7 < 5`. The day on which `n` business days after `start` have run (fuel
-bounds the walk). -/
+bounds the walk). Unlike `Common.plusBusinessDays`, bare day numbers with day 0
+a Monday (not `Day.weekday`), and no holidays. -/
 def addBusinessDaysAux : Nat → Nat → Nat → Nat
   | 0, d, _ => d
   | _ + 1, d, 0 => d
@@ -748,11 +751,9 @@ theorem presumption_needs_all_three (a b c : Bool) :
 
 /-- § 15-156: failure to comply "constitutes grounds for debarment"; § 15-157: "a
 misdemeanor criminal offense ... punishable pursuant to section 1-6", which is
-"a fine of not exceeding $500.00" with "Each day ... a separate offense".
-Highest fine in dollars for a violation of so many days. -/
-def maxFineDollars (days : Nat) : Nat := 500 * days
-
-example : maxFineDollars 3 = 1_500 := by decide
+"a fine of not exceeding $500.00" with "Each day ... a separate offense":
+`Common.generalMaxFine`. The highest fine for a violation of three days. -/
+example : generalMaxFine 3 = dollars 1_500 := by decide
 
 /-! ### Questions for case law -/
 

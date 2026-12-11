@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article VII: hazardous enterprises
@@ -41,7 +42,7 @@ from them); confidentiality (§ 28-227(b)); the review committee's findings
 
 namespace TxLaw.Rules.Houston.Ch28HazardousEnterprises
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The confidentiality statute § 28-227(b) names, and the state cap on fines. -/
 def cites : List (Code × String) := [(.GV, "418.178"), (.LG, "54.001")]
@@ -91,9 +92,9 @@ def operatingOffense (enterprise permit posted : Bool) : Bool := enterprise && !
 
 /-- § 28-225(a): "not less than $100.00 nor more than $2,000.00 for each
 violation", each day separate. -/
-def fineLo : Nat := 100
-def fineHi : Nat := 2_000
-def maxFineForDays (days : Nat) : Nat := fineHi * days
+def fineLo : Cents := dollars 100
+def fineHi : Cents := dollars 2_000
+def maxFineForDays (days : Nat) : Cents := perDay fineHi days
 
 /-- § 28-226(d): expert costs paid "within 30 days", or the modification is denied. -/
 def modificationDeemedDenied (daysSinceNotice : Nat) (paid : Bool) : Bool := 30 < daysSinceNotice && !paid
@@ -265,10 +266,11 @@ theorem unrestricted_builds_not_grows :
 example : modificationGranted 3 true = false ∧ modificationGranted 4 true = true := by decide
 
 /-- A week of unpermitted operation: up to $14,000. -/
-example : maxFineForDays 7 = 14_000 := by decide
+example : maxFineForDays 7 = dollars 14_000 := by decide
 
 /-- The $2,000 maximum fits Local Government Code § 54.001(b)(1), fire safety. -/
-theorem fine_fits_fire_safety_cap : fineHi ≤ 2_000 := by decide
+theorem fine_fits_fire_safety_cap :
+    fineHi ≤ stateCap .fireSafety ∧ withinStateCap .fireSafety fineHi = true := by decide
 
 /-- § 28-222: a lab of three 500-square-foot rooms on a 15,000-square-foot floor
 is exempt; on a 14,999-square-foot floor it is not. -/

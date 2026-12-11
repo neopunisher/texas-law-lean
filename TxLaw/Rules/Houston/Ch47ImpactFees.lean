@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 47, Articles IX, X and XV: wastewater, water and drainage impact fees; capacity reservations
@@ -86,7 +87,7 @@ aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch47ImpactFees
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections these articles rest on: Local Government Code chapter
 395 (impact fees), its refund and accounting sections. -/
@@ -123,13 +124,13 @@ def buildingPermitAllowed (wholesaleDistrict : Bool) (needed reserved : Nat)
 /-- §§ 47-316(b), 47-384(b), 47-884(c): on July 1 each year the fee rises by the
 index's percentage increase "(if any)", but "shall never exceed the maximum".
 Increase in basis points. -/
-def indexed (fee maximum bp : Nat) : Nat := min (fee + fee * bp / 10_000) maximum
+def indexed (fee maximum : Cents) (bp : Nat) : Cents := min (fee + fee * bp / 10_000) maximum
 
 /-- § 47-384(b): until the water fee reaches the wastewater fee, it rises by the
 index times "the sum of water impact fees and wastewater impact fees"; after,
 by the index times the water fee. § 47-316(b): the wastewater fee "shall remain
 unchanged until the water impact fee equals or exceeds" it. -/
-def nextYear (water wastewater waterMax wastewaterMax bp : Nat) : Nat × Nat :=
+def nextYear (water wastewater waterMax wastewaterMax : Cents) (bp : Nat) : Cents × Cents :=
   if water < wastewater then
     (min (water + (water + wastewater) * bp / 10_000) waterMax, wastewater)
   else (indexed water waterMax bp, indexed wastewater wastewaterMax bp)
@@ -140,7 +141,7 @@ units already reserved or used by razed structures; "shall not exceed" the
 maximum per unit at assessment times the units (§§ 47-319(6), 47-393(5)); and
 less credits and offsets, but an offset never beyond the fee due
 (§§ 47-321(b), 47-395(b), 47-895(b)). -/
-def impactFee (units priorUnits perUnit maxPerUnit credit : Nat) (lowCostHome : Bool) : Nat :=
+def impactFee (units priorUnits : Nat) (perUnit maxPerUnit credit : Cents) (lowCostHome : Bool) : Cents :=
   if lowCostHome then 0
   else
     let gross := (units - priorUnits) * perUnit
@@ -153,19 +154,19 @@ def lowCost (price median : Cents) : Bool := price ≤ median
 /-- §§ 47-326, 47-386: an existing development connected after a main extension
 pays the computed fee less "a credit against the fee equal to the charge for one
 service unit". -/
-def existingConnectionFee (units perUnit : Nat) : Nat := (units - 1) * perUnit
+def existingConnectionFee (units : Nat) (perUnit : Cents) : Cents := (units - 1) * perUnit
 
 /-- § 47-321(d), § 47-395(d): a credit applies to the first fee and "thereafter
 to all subsequently collected fees, until the credit or offset is exhausted".
 What is paid on each fee in turn. -/
-def applyCredit : Nat → List Nat → List Nat
+def applyCredit : Cents → List Cents → List Cents
   | _, [] => []
   | c, f :: fs => (f - c) :: applyCredit (c - f) fs
 
 /-- § 47-893(2), (4): drainage: a credit equal to the existing impervious
 surface; if the new impervious surface "is less than or equal to the existing
 impervious surface, no impact fee is due". Service units in hundredths. -/
-def drainageFee (newUnits existingUnits rate : Nat) : Nat :=
+def drainageFee (newUnits existingUnits : Nat) (rate : Cents) : Cents :=
   (newUnits - existingUnits) * rate / 100
 
 /-! ## 2. When assessed and collected -/
@@ -212,19 +213,19 @@ def unspentRefundDue (yearsSincePayment : Nat) (spent : Bool) : Bool :=
 
 /-- §§ 47-322(d)(2), 47-901(d)(3): refund per service unit = (fees collected −
 expenditures) / service units; times the development's units. -/
-def refundFor (collected spent totalUnits devUnits : Nat) : Nat :=
+def refundFor (collected spent : Cents) (totalUnits devUnits : Nat) : Cents :=
   (collected - spent) / totalUnits * devUnits
 
 /-- §§ 47-322(d)(3), 47-401(d)(3), read literally: refund "if such difference
 exceeds the ... impact fee paid by more than ten percent". -/
-def literalRefund (paid actualMax : Nat) : Bool :=
+def literalRefund (paid actualMax : Cents) : Bool :=
   let diff := paid - actualMax
   actualMax < paid && 110 * paid < 100 * diff
 
 /-- Read as "if such difference exceeds ten percent of the ... impact fee paid";
 "If the difference is less than ten percent, no refund". `none`: neither
 sentence answers. -/
-def intendedRefund (paid actualMax : Nat) : Option Bool :=
+def intendedRefund (paid actualMax : Cents) : Option Bool :=
   let diff := paid - actualMax
   if 10 * diff > paid then some true
   else if 10 * diff < paid then some false
@@ -248,7 +249,7 @@ def drainageFundCharter : String × String := ("IV", "22")
 following the decision"; with payment or security for the full fee, the
 application proceeds meanwhile. -/
 def appealTimely (days : Nat) : Bool := days ≤ 30
-def processedPendingAppeal (security feeDetermined : Nat) : Bool := feeDetermined ≤ security
+def processedPendingAppeal (security feeDetermined : Cents) : Bool := feeDetermined ≤ security
 
 /-- §§ 47-324(a), 47-403(a), 47-903(a): a late duty must "commence within 60 days
 of the date of the request". -/
@@ -258,7 +259,7 @@ def dutyLate (daysSinceRequest : Nat) (commenced : Bool) : Bool := !commenced &&
 strict application ... would ... result in confiscation of the property"; and
 (c) the reduction is made up "from other city funds". -/
 def varianceAllowed (hearing confiscation : Bool) : Bool := hearing && confiscation
-def fundMadeWhole (reduction appropriated : Nat) : Bool := reduction ≤ appropriated
+def fundMadeWhole (reduction appropriated : Cents) : Bool := reduction ≤ appropriated
 
 /-! ## 5. Reservations: §§ 47-325 to 47-352 -/
 
@@ -368,9 +369,11 @@ def spendingIsProgress (spent appraised : Cents) : Bool := 20 * spent > appraise
 
 /-- Read literally, the § 47-322(d)(3) refund is never due: the difference is
 never more than 110% of the fee paid. -/
-theorem literal_refund_never_due (p a : Nat) : literalRefund p a = false := by
+theorem literal_refund_never_due (p a : Cents) : literalRefund p a = false := by
   simp only [literalRefund, Bool.and_eq_false_iff, decide_eq_false_iff_not]
-  right; omega
+  right
+  have h : ∀ x y : Nat, ¬ 110 * x < 100 * (x - y) := by intro x y; omega
+  exact h p a
 
 /-- Read as intended, a fee paid $1,000 against an actual-cost fee of $900 is a
 difference of exactly ten percent: neither refunded nor refused. -/
@@ -424,15 +427,14 @@ theorem water_catches_up :
     nextYear 1_000_00 2_000_00 10_000_00 10_000_00 300 = (1_090_00, 2_000_00) := by decide
 
 /-- The yearly adjustment never passes the maximum. -/
-theorem indexed_capped (f m b : Nat) : indexed f m b ≤ m := Nat.min_le_right _ _
+theorem indexed_capped (f m : Cents) (b : Nat) : indexed f m b ≤ m := Nat.min_le_right _ _
 
 /-- The fee never exceeds the maximum at assessment times the units. -/
-theorem fee_capped (u p f m c : Nat) (h : Bool) : impactFee u p f m c h ≤ u * m := by
+theorem fee_capped (u p : Nat) (f m c : Cents) (h : Bool) : impactFee u p f m c h ≤ u * m := by
   unfold impactFee
   cases h
   · simp only [Bool.false_eq_true, ite_false]
-    have := Nat.min_le_right ((u - p) * f) (u * m)
-    omega
+    exact Nat.le_trans (Nat.sub_le _ _) (Nat.min_le_right ((u - p) * f) (u * m))
   · simp
 
 /-- A low or moderate cost home pays nothing. -/
@@ -446,13 +448,12 @@ example : impactFee 10 2 1_500_00 2_000_00 5_000_00 false = 7_000_00 := by decid
 example : applyCredit 5_000_00 [2_000_00, 2_000_00, 2_000_00] = [0, 0, 1_000_00] := by decide
 
 /-- A credit never makes the total paid exceed the fees. -/
-theorem credit_never_raises (c : Nat) (fs : List Nat) : (applyCredit c fs).sum ≤ fs.sum := by
+theorem credit_never_raises (c : Cents) (fs : List Cents) : (applyCredit c fs).sum ≤ fs.sum := by
   induction fs generalizing c with
   | nil => simp [applyCredit]
   | cons f fs ih =>
     simp only [applyCredit, List.sum_cons]
-    have := ih (c - f)
-    omega
+    exact Nat.add_le_add (Nat.sub_le f c) (ih (c - f))
 
 /-- §§ 47-326, 47-386: an existing house (one unit) pays nothing on connection. -/
 example : existingConnectionFee 1 1_500_00 = 0 := by decide

@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 5: amusements
@@ -104,7 +105,7 @@ hearing procedure. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch05Amusements
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 5-46 adopts the Occupations Code definition of "security officer" used by
 § 5-56(g); Local Government Code § 54.001 is the authority to enforce the
@@ -131,11 +132,8 @@ def houstonCites : List String :=
 
 /-! ## 1. Types -/
 
-/-- Minutes since midnight: `hm 20 0` is 8:00 p.m. -/
-def hm (h m : Nat) : Nat := h * 60 + m
-
-/-- Minutes in a day. -/
-def dayMinutes : Nat := 1440
+/- Clock times are minutes since midnight (`Common.hm`: `hm 20 0` is 8:00 p.m.);
+a day has `Common.minutesPerDay` of them. -/
 
 /-! ## 2. The text -/
 
@@ -162,8 +160,8 @@ def bungeeOffense (f : BungeeFacts) : Bool :=
 
 /-- § 5-3: "fined an amount not less than $200.00, nor more than $500.00 ...
 Each day that any such violation continues shall constitute and be punishable as
-a separate offense." The (least, greatest) fine for `days` days, in dollars. -/
-def bungeeFineRange (days : Nat) : Nat × Nat := (200 * days, 500 * days)
+a separate offense." The (least, greatest) fine for `days` days. -/
+def bungeeFineRange (days : Nat) : Cents × Cents := (perDay (dollars 200) days, perDay (dollars 500) days)
 
 /-! ### Article II: carnivals (§§ 5-16 to 5-30) -/
 
@@ -241,7 +239,7 @@ structure Attendee where
 
 /-- § 5-51: "between the hours of 8:00 p.m. and 8:00 a.m." **A choice:** both
 ends included. -/
-def lateWindow (m : Nat) : Bool := decide (hm 20 0 ≤ m ∨ m ≤ hm 8 0)
+def lateWindow (m : Nat) : Bool := inWindow (hm 20 0) (hm 8 0) m
 
 /-- § 5-51(a): a minor commits an offense by being in a Class A hall in the
 window unaccompanied. -/
@@ -391,8 +389,9 @@ def mayReapply (finalDay today : Nat) : Bool := finalDay + 365 ≤ today
 
 /-- § 5-85: "punished as provided in section 1-6 of this Code. Each violation
 shall constitute and be punishable as a separate offense." § 1-6(a): "a fine of
-not exceeding $500.00". The greatest total fine, in dollars. -/
-def danceMaxFine (violations : Nat) : Nat := 500 * violations
+not exceeding $500.00". The greatest total fine for `n` violations is
+`Common.generalMaxFine n`. -/
+example : generalMaxFine 3 = dollars 1_500 := rfl
 
 /-- The subsections of § 5-85 as printed: none. § 5-148(b) cites "(b) through (h)". -/
 def section5_85Subsections : List Char := []
@@ -613,9 +612,7 @@ before expiration, a renewal may be filed. -/
 def gameRoomRenewalOpen (daysBefore : Nat) : Bool := daysBefore ≤ 60
 
 /-- §§ 5-163(f), 5-187: valid one year, expiring on the anniversary of issuance. -/
-def gameRoomExpiry (issueDay : Day) : Day :=
-  let (y, m, d) := issueDay.ymd
-  date (y + 1) m d
+def gameRoomExpiry (issueDay : Day) : Day := anniversary issueDay 1
 
 /-- § 5-164(1): the hearing request "must be in writing and delivered to the
 director within ten days of the denial. The applicant waives the right to
@@ -667,9 +664,8 @@ def sixOrMoreNeedTwoWindows (rgms windows : Nat) : Bool := rgms < 6 || 2 ≤ win
 during business hours. -/
 def inspectionOffense (refused : Bool) : Bool := refused
 
-/-- § 5-188: "fined as provided in section 1-6 of this Code for each day that such
-room or place is so operated": up to $500 a day. -/
-def gameRoomMaxFine (days : Nat) : Nat := 500 * days
+/- § 5-188: "fined as provided in section 1-6 of this Code for each day that such
+room or place is so operated": up to $500 a day, `Common.generalMaxFine`. -/
 
 /-! ### Duties stated as conditions over Bool inputs -/
 
@@ -760,11 +756,11 @@ theorem bungee_no_exception (f : BungeeFacts) :
 
 /-- Three days of a bungee enterprise: $600 to $1,500; the $500 top equals the
 § 1-6 general ceiling per day. -/
-example : bungeeFineRange 3 = (600, 1_500) := by decide
+example : bungeeFineRange 3 = (dollars 600, dollars 1_500) := by decide
 
 /-- The least fine never exceeds the greatest. -/
 theorem bungee_range_consistent (d : Nat) : (bungeeFineRange d).1 ≤ (bungeeFineRange d).2 := by
-  simp only [bungeeFineRange]; omega
+  exact Nat.mul_le_mul_right d (by decide)
 
 /-! ### Article II -/
 
@@ -785,10 +781,14 @@ theorem literal_51b_swallows_56c (k : NightKind) (a : Attendee) (m : Nat)
   have hk : teenCutoffAge k ≤ 17 := by cases k <;> decide
   simp only [teenCurfew56c, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
-  simp only [operatorOffense51bLiteral, lateWindow, minorAge, hm, h2, Bool.not_false,
-    Bool.and_true, Bool.and_eq_true]
+  have hw : lateWindow m = (decide (hm 20 0 ≤ m) || decide (m ≤ hm 8 0)) := rfl
+  simp only [operatorOffense51bLiteral, hw, minorAge, hm, h2, Bool.not_false,
+    Bool.and_true, Bool.and_eq_true, Bool.or_eq_true]
   simp only [hm] at h3
-  exact ⟨decide_eq_true (by omega), decide_eq_true (by omega)⟩
+  refine ⟨decide_eq_true (by omega), ?_⟩
+  rcases h3 with h | h
+  · exact Or.inl (decide_eq_true (by omega))
+  · exact Or.inr (decide_eq_true (by omega))
 
 /-- A 17-year-old alone in a teenage hall at 9 p.m. before a school day: § 5-56(c)
 does not bar her; the literal § 5-51(b) forbids the operator to let her stay;
@@ -820,12 +820,12 @@ theorem teen_hall_hours :
 /-- On an ordinary day, two admissions 12 hours apart cannot both fall in the
 opening hours, so the 12-hour clause of § 5-56(f) never allows a readmission. -/
 theorem twelve_hours_exceed_opening (a b : Nat) (ha : teenHallMayOperate false a = true)
-    (hb : teenHallMayOperate false b = true) (hb' : b < dayMinutes) :
+    (hb : teenHallMayOperate false b = true) (hb' : b < minutesPerDay) :
     readmissionOkTwelveHour a b = false := by
   simp only [teenHallMayOperate, hm, Bool.false_and, Bool.or_false] at ha hb
   have ha' := of_decide_eq_true ha
   have hb'' := of_decide_eq_true hb
-  simp only [dayMinutes] at hb'
+  simp only [minutesPerDay] at hb'
   exact decide_eq_false (by omega)
 
 /-- On December 31, a patron admitted at 12:30 p.m. (minute 750) could come back
@@ -834,8 +834,8 @@ clause, while the hall is still lawfully open; the "under any circumstances"
 clause forbids it. -/
 theorem new_year_readmission :
     teenHallMayOperate false (hm 12 30) = true ∧ teenHallMayOperate true (hm 0 30) = true ∧
-    readmissionOkTwelveHour (hm 12 30) (dayMinutes + hm 0 30) = true ∧
-    readmissionOkNever (hm 12 30) (dayMinutes + hm 0 30) = false := by decide
+    readmissionOkTwelveHour (hm 12 30) (minutesPerDay + hm 0 30) = true ∧
+    readmissionOkNever (hm 12 30) (minutesPerDay + hm 0 30) = false := by decide
 
 /-- § 5-56(g): the two readings of "two ... for each 100 persons". -/
 theorem security_readings_differ :
@@ -1047,7 +1047,7 @@ example : windowOk ⟨49, 100, 48, 1⟩ = false := by decide
 example : signOk 3 30 = false ∧ signOk 4 25 = true := by decide
 
 /-- Ten days of operating an unlicensed game room: up to $5,000. -/
-example : gameRoomMaxFine 10 = 5_000 := by decide
+example : generalMaxFine 10 = dollars 5_000 := by decide
 
 /-- An annexed hall that meets every rule but floor area is not in violation. -/
 example : danceHallViolation ⟨false, true, false, false, true, false, false⟩ = false := by decide

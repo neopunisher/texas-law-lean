@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article XVI: regulation of towers
@@ -37,7 +38,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28Towers
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- State law the article borrows. -/
 def cites : List (Code × String) := [(.LG, "54.001"), (.GV, "551.002")]
@@ -137,7 +138,7 @@ def treesRequired (fenceFt rightsOfWay : Nat) : Nat := max rightsOfWay ((fenceFt
 /-- § 28-538: work "between the hours of 7:00 a.m. and 9:00 p.m.", except
 emergencies and quiet regular maintenance. Minutes after midnight. -/
 def workAllowed (minute : Nat) (emergency quietMaintenance : Bool) : Bool :=
-  (420 ≤ minute && minute ≤ 1260) || emergency || quietMaintenance
+  inWindow (hm 7 0) (hm 21 0) minute || emergency || quietMaintenance
 
 /-! ## 4. Procedure: §§ 28-530 to 28-534, 28-536, 28-539 -/
 
@@ -150,7 +151,7 @@ def mailBy : Nat := 10           -- § 28-531(d)
 def protestBy : Nat := 37        -- § 28-533(a)
 
 /-- § 28-532(b), 28-533(b): waiver or appeal by 2:00 p.m. on day 7 after disapproval. -/
-def appealTimely (day minute : Nat) : Bool := day < 7 || (day == 7 && minute ≤ 840)
+def appealTimely (day minute : Nat) : Bool := day < 7 || (day == 7 && minute ≤ hm 14 0)
 
 /-- § 28-534(a): the permit lapses at 180 days without a building permit. -/
 def permitValid (daysSinceFinal : Nat) (buildingPermit : Bool) : Bool := buildingPermit || daysSinceFinal ≤ 180
@@ -164,7 +165,7 @@ def mustRemove (monthsUnused daysSinceNotice : Nat) (anyUserActive : Bool) : Boo
 def commissionActs (present yes : Nat) : Bool := 4 ≤ present && present ≤ 7 && present < 2 * yes
 
 /-- § 28-540: "not less than $100.00 or more than $500.00" a day. -/
-def fineOk (dollars : Nat) : Bool := 100 ≤ dollars && dollars ≤ 500
+def fineOk (f : Cents) : Bool := inRange (dollars 100) (dollars 500) f
 
 /-- § 28-543(a): the sections that apply to towers built "after December 11, 1991". -/
 def list1991 : List Nat :=
@@ -223,7 +224,8 @@ example : shrubsRequired 40 = 10 ∧ shrubsRequired 20 = 8 ∧ treesRequired 120
 /-- Three of four present carry a vote; two of four do not. -/
 example : commissionActs 4 3 = true ∧ commissionActs 4 2 = false ∧ commissionActs 3 3 = false := by decide
 
-theorem fine_within_cap (x : Nat) (h : fineOk x = true) : x ≤ 500 := by
-  simp [fineOk] at h; omega
+theorem fine_within_cap (f : Cents) (h : fineOk f = true) : f ≤ dollars 500 := by
+  simp only [fineOk, inRange, Bool.and_eq_true] at h
+  exact of_decide_eq_true h.2
 
 end TxLaw.Rules.Houston.Ch28Towers

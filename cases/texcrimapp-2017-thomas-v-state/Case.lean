@@ -12,8 +12,8 @@ open PE.RepeatFelonyOffenders
 show): the same calendar day 400 years on, so differences between days are exact. -/
 def old (y m d : Nat) : Nat := (date (y + 400) m d).n
 
-#date "the offense was committed (not in the opinion; between the 2011 enactment of § 12.425 and the 2015 theft-value amendments)" (date 2011 9 1)
-
+def committed : Day := date 2011 9 1
+#date "the offense was committed (not in the opinion; between the 2011 enactment of § 12.425 and the 2015 theft-value amendments)" committed
 /-- Third-degree felony escape. -/
 def escape : Prior := { kind := .other }
 /-- State-jail felony burglary of a building whose punishment was raised to the
@@ -34,15 +34,20 @@ def eoca : Facts := { grade := .third, priors := [escape, sjBurglary] }
 #rules eoca
 
 #claim "Court of appeals (unchallenged in the CCA): the theft could not be enhanced; state-jail range" :
-  punishment theft = .forGrade .stateJail
+  punishmentOn committed theft = some (.forGrade .stateJail)
 
 #rejected "Trial court (illegal sentence): theft punished as a second-degree felony" :
-  punishment theft = .forGrade .second
+  punishmentOn committed theft = some (.forGrade .second)
 
 #claim "CCA fn. 2: § 12.42(d) habitual range not available for the organized-crime charge" :
-  punishment eoca ≠ .lifeOrTerm 25
+  punishmentOn committed eoca ≠ some (.lifeOrTerm 25)
 
-#claim "The parties' mistaken belief: organized-crime charge punishable 25 to 99 years or life" :
-  punishment eoca = .lifeOrTerm 25
+#rejected "The parties' mistaken belief: organized-crime charge punishable 25 to 99 years or life" :
+  punishmentOn committed eoca = some (.lifeOrTerm 25)
+
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by §§ 12.35, 12.42, 12.425 as in force from 1 September 2011 (version v2011)" :
+  PE.RepeatFelonyOffenders.versionOn committed = some .v2011
 
 end Cases.ThomasVState

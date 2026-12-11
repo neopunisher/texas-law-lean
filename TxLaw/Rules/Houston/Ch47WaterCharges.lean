@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 47, Article II: city water service charges
@@ -72,7 +73,7 @@ reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch47WaterCharges
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Article II names: the Penal Code chapter on false
 statements (ch. 37) runs through §§ 47-74, 47-74.1, 47-75, cited by its first
@@ -98,7 +99,7 @@ single-family residential users for water usage of 3,000 gallons or less in a
 month"; above that, "charged at the incremental rate for all their water
 usage". Rates in cents per 1,000 gallons; usage in gallons. The volume charge
 only (the defined charge and TCEQ fee are added separately). -/
-def volumeCharge (conservationRate incrementalRate gallons : Nat) : Nat :=
+def volumeCharge (conservationRate incrementalRate : Cents) (gallons : Nat) : Cents :=
   if gallons ≤ 3_000 then conservationRate * gallons / 1_000
   else incrementalRate * gallons / 1_000
 
@@ -115,7 +116,7 @@ def unitsWithinActual (perMeter60 : List Nat) (actualUnits : Nat) : Bool :=
 
 /-- § 47-61(f)(3): "P×R plus (P-M) × F", P in thousands of gallons, but "if the
 minimum monthly amount ... is greater than P, P shall equal M". -/
-def contractCharge (delivered minimum rate factor : Nat) : Nat :=
+def contractCharge (delivered minimum : Nat) (rate factor : Cents) : Cents :=
   let p := max delivered minimum
   p * rate + (p - minimum) * factor
 
@@ -138,7 +139,7 @@ def paperlessRebate : Cents := 50
 ... under the subsidence district regulatory plan, or the percentage required
 under the GRP agreement, whichever percentage is the greater". Rate in cents
 per 1,000 gallons, Q in thousands of gallons, percent whole. -/
-def grpCharge (rate planPct agreementPct qThousands : Nat) : Nat :=
+def grpCharge (rate : Cents) (planPct agreementPct qThousands : Nat) : Cents :=
   rate * max planPct agreementPct * qThousands / 100
 
 /-- § 47-63(a): with several meters, "the total charge ... shall be computed as
@@ -185,6 +186,7 @@ two years" for a credit, "up to three months" when the customer would owe.
 Non-residential: "more than two years prior" may not be corrected. Fraud or
 theft: "back to the date of the fraud or theft" (`none`: no limit).
 **A choice:** a year is 365 days, three months 90. -/
+-- unlike Common.plusMonths / plusYears (§ 1-2 calendar months and years), fixed day counts.
 def lookbackDays (k : Klass) (customerOwes fraud : Bool) : Option Nat :=
   if fraud && customerOwes then none
   else match k with
@@ -281,7 +283,7 @@ def waterFundGift (paid due : Cents) (boxChecked : Bool) : Cents :=
 /-- § 47-70.2(b): a W.A.T.E.R. credit is split "in the same proportion, which the
 water and sanitary sewer charges bear to the customer's total bill". The
 water share, in cents (rounded down). -/
-def waterShare (credit waterCharge total : Nat) : Nat := credit * waterCharge / total
+def waterShare (credit waterCharge total : Cents) : Cents := credit * waterCharge / total
 
 /-! ## 3. Umbrella accounts, meters, tests: §§ 47-71 to 47-73 -/
 
@@ -345,7 +347,7 @@ def leakTiers (days : Nat) : List LeakTier :=
 
 /-- § 47-74(b): the adjusted bill, rate in cents per 1,000 gallons, usage in
 thousands. (5) a city-caused leak is billed as tier (1). -/
-def leakBill (t : LeakTier) (rate avg excess : Nat) : Nat :=
+def leakBill (t : LeakTier) (rate : Cents) (avg excess : Nat) : Cents :=
   match t with
   | .full => rate * avg
   | .quarter => rate * avg + rate * excess / 4
@@ -422,7 +424,7 @@ def billingSummaryRequestComplete (feeDue paid : Cents) : Bool := feeDue ≤ pai
 
 /-- § 47-84(d): without a contract "nor shall there be any minimum monthly
 quantity". The monthly charge at the standard rate (cents per 1,000 gallons). -/
-def noContractCharge (rate thousands : Nat) : Nat := rate * thousands
+def noContractCharge (rate : Cents) (thousands : Nat) : Cents := rate * thousands
 
 /-- § 47-85: the buyer agrees to buy "at least ninety percent of all its
 untreated water requirements from the city". -/
@@ -432,7 +434,7 @@ def ninetyPercentMet (fromCity total : Nat) : Bool := 9 * total ≤ 10 * fromCit
 cost for the portion of the water delivered ... which exceeds the contract
 quantity whenever the amount actually delivered exceeds the contract quantity
 by ten percent or more". Cost in cents, rate per 1,000 gallons. -/
-def untreatedCost (rate contractQty delivered : Nat) : Nat :=
+def untreatedCost (rate : Cents) (contractQty delivered : Nat) : Cents :=
   let base := rate * delivered
   if 11 * contractQty ≤ 10 * delivered then base + rate * (delivered - contractQty) * 5 / 100
   else base
@@ -477,7 +479,7 @@ def agApproved (surplus facilitiesOk inArrears complies : Bool) : Bool :=
 /-- § 47-90: SE plant participants pay "the current operations and maintenance
 rate ... or the latest price charged for certificates by the ... District,
 whichever rate is higher". -/
-def certificatePrice (seParticipant : Bool) (omRate districtPrice contractBase : Nat) : Nat :=
+def certificatePrice (seParticipant : Bool) (omRate districtPrice contractBase : Cents) : Cents :=
   if seParticipant then max omRate districtPrice else contractBase
 
 /-- § 47-101(a): a city department is a customer for a meter serving areas
@@ -500,9 +502,11 @@ theorem leak_tiers_one (d : Nat) (h : d ≠ 30) : (leakTiers d).length = 1 := by
     simp [h1, h2, h3] <;> omega
 
 /-- The tiers rise with delay: for the same usage, full ≤ quarter ≤ half. -/
-theorem leak_tiers_ordered (r a e : Nat) :
+theorem leak_tiers_ordered (r : Cents) (a e : Nat) :
     leakBill .full r a e ≤ leakBill .quarter r a e ∧ leakBill .quarter r a e ≤ leakBill .half r a e := by
-  simp only [leakBill]; constructor <;> omega
+  simp only [leakBill]
+  have key : ∀ x y : Nat, x ≤ x + y / 4 ∧ x + y / 4 ≤ x + y / 2 := by intro x y; omega
+  exact key (r * a) (r * e)
 
 /-- The conservation cliff: with conservation rate $4 and incremental $5 per
 1,000 gallons, 3,000 gallons cost $12 and 3,001 gallons $15.005 (rounded
@@ -512,10 +516,11 @@ theorem conservation_cliff :
 
 /-- Whenever the conservation rate is lower, the step at 3,000 gallons is at
 least 3 times the difference in rate. -/
-theorem cliff_size (c i : Nat) (h : c < i) :
+theorem cliff_size (c i : Cents) (h : c < i) :
     volumeCharge c i 3_000 + 3 * (i - c) ≤ volumeCharge c i 3_001 := by
-  show c * 3_000 / 1_000 + 3 * (i - c) ≤ i * 3_001 / 1_000
-  omega
+  have key : ∀ c i : Nat, c < i → c * 3_000 / 1_000 + 3 * (i - c) ≤ i * 3_001 / 1_000 := by
+    intro c i h; omega
+  exact key c i h
 
 /-- A unit served by two meters counts as half a unit on each: two units on a
 meter, one served by two meters, are 1.5 units (90 sixtieths). -/
@@ -526,7 +531,7 @@ example : unitsWithinActual [unitsOnMeter60 [1, 2], unitsOnMeter60 [2]] 2 = true
 
 /-- § 47-61(f)(3): below the minimum the customer pays the minimum at the rate
 and nothing at the factor; above it, the factor applies to the excess. -/
-theorem contract_below_minimum (d m r f : Nat) (h : d ≤ m) :
+theorem contract_below_minimum (d m : Nat) (r f : Cents) (h : d ≤ m) :
     contractCharge d m r f = m * r := by
   simp only [contractCharge, Nat.max_eq_right h, Nat.sub_self, Nat.zero_mul, Nat.add_zero]
 

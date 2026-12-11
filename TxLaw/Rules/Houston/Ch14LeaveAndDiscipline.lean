@@ -1,4 +1,5 @@
 import TxLaw.Rules.Core
+import TxLaw.Rules.Houston.Common
 import TxLaw.Houston.Gen
 
 /-!
@@ -77,7 +78,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch14LeaveAndDiscipline
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Chapter 143 and 174 of the Local Government Code, which § 14-168 carves out
 for police and fire, and § 143.046 (vacations) for comparison. -/

@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Article XXIII: short-term rentals
@@ -37,7 +38,7 @@ duties incorporated by § 28-741(a), hotel occupancy taxes, and rules
 
 namespace TxLaw.Rules.Houston.Ch28ShortTermRentals
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state law the article names. -/
 def cites : List (Code × String) :=
@@ -74,8 +75,8 @@ def registrationOffense (str registered : Bool) : Bool := str && !registered
 
 /-- § 28-723(a): "not less than $100.00 and not more than $500.00 for each
 violation", each day separate. -/
-def fineOk (d : Nat) : Bool := 100 ≤ d && d ≤ 500
-def maxFine (violations days : Nat) : Nat := 500 * violations * days
+def fineOk (f : Cents) : Bool := inRange (dollars 100) (dollars 500) f
+def maxFine (violations days : Nat) : Cents := perDay (dollars 500 * violations) days
 
 /-! ## 2. Certificates: §§ 28-731 to 28-736 -/
 
@@ -95,6 +96,7 @@ inductive Ground where
 /-- § 28-733(a)(5), (6): two abatements; two chapter 30 convictions from
 citations on two occasions within twelve months. -/
 def twoAbatements (n : Nat) : Bool := 2 ≤ n
+-- unlike Common.plusMonths, twelve months is a flat 365 days.
 def noiseGround (citationDays : List Nat) (convictions : Nat) : Bool :=
   2 ≤ convictions && citationDays.any fun a => citationDays.any fun b => a < b && b - a < 365
 
@@ -105,6 +107,7 @@ def portfolioRevocable (months : List Nat) : Bool :=
 
 /-- § 28-733(d): a one-year bar after revocation for grounds (2)–(7) or (b),
 not for (1) error. -/
+-- unlike Common.plusYears, one year is a flat 365 days.
 def barred (g : Ground) (daysSince : Nat) : Bool := g != .error && daysSince < 365
 
 /-- § 28-734: platforms delist "within ten (10) business days". -/
@@ -164,8 +167,13 @@ example : barred .error 10 = false ∧ barred .falseInfo 364 = true ∧ barred .
 example : operationOk ⟨2, true, false, true, true, 61, true⟩ = false ∧
     operationOk ⟨2, true, false, true, true, 60, true⟩ = true := by decide
 
-theorem fine_within_cap (d : Nat) (h : fineOk d = true) : d ≤ 500 := by
-  simp [fineOk] at h; omega
+theorem fine_within_cap (f : Cents) (h : fineOk f = true) : f ≤ dollars 500 := by
+  simp only [fineOk, inRange, Bool.and_eq_true] at h
+  exact of_decide_eq_true h.2
+
+/-- So every lawful fine is within the ordinary Local Government Code § 54.001(b) cap. -/
+example (f : Cents) (h : fineOk f = true) : withinStateCap .ordinary f = true :=
+  decide_eq_true (fine_within_cap f h)
 
 namespace CaseLaw
 

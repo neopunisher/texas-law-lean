@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 40, Articles V–VII: excavation in the public
@@ -58,7 +59,7 @@ prosecute", "dangerous or hazardous") are Bool inputs. A reading aid, not legal 
 
 namespace TxLaw.Rules.Houston.Ch40Excavation
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 40-136(b)(8) defers to Local Government Code § 283.057 for indemnity by
 certificated telecommunications providers; the city enforces under § 54.001. -/
@@ -77,8 +78,8 @@ def houstonCites : List String :=
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
 
-/-- § 1-6(a): at most $500 an offense where no other penalty is provided. -/
-def generalMaxFine (offenses : Nat) : Nat := 500 * offenses
+/-! § 1-6(a), at most $500 an offense where no other penalty is provided, each
+day a separate offense: Common's `generalMaxFine`. -/
 
 /-! ## 1. Article V: excavation in the public way -/
 
@@ -128,7 +129,7 @@ def digGuilty (o : DigOffense) (defense : Bool) : Bool := !(defenseReaches o && 
 
 /-- § 40-124: "Each and every day that any violation continues shall constitute a
 separate offense", punished under § 1-6. -/
-def digMaxFine (days : Nat) : Nat := generalMaxFine days
+def digMaxFine (days : Nat) : Cents := generalMaxFine days
 
 /-- § 40-127: the city engineer may waive insurance and like requirements only
 for excavations made by the city. -/
@@ -206,17 +207,17 @@ def mayGetPermit (inDefault debarred : Bool) : Bool := !inDefault && !debarred
 
 /-- § 40-147(a): "not less than $150,000.00 for property damage, per occurrence,
 and of not less than $150,000.00, per person, and $500,000.00, per occurrence,
-for bodily injury or death"; ten days' notice of cancellation. Dollars. -/
+for bodily injury or death"; ten days' notice of cancellation. -/
 structure Insurance where
-  propertyPerOccurrence : Nat
-  injuryPerPerson : Nat
-  injuryPerOccurrence : Nat
+  propertyPerOccurrence : Cents
+  injuryPerPerson : Cents
+  injuryPerOccurrence : Cents
   cancellationNoticeDays : Nat
   deriving Repr
 
 def insuranceOk (i : Insurance) : Bool :=
-  150_000 ≤ i.propertyPerOccurrence && 150_000 ≤ i.injuryPerPerson &&
-    500_000 ≤ i.injuryPerOccurrence && 10 ≤ i.cancellationNoticeDays
+  dollars 150_000 ≤ i.propertyPerOccurrence && dollars 150_000 ≤ i.injuryPerPerson &&
+    dollars 500_000 ≤ i.injuryPerOccurrence && 10 ≤ i.cancellationNoticeDays
 
 /-- § 40-147(b): lapsed coverage makes the permit invalid; no work while proof
 is not on file. -/
@@ -292,8 +293,8 @@ def newPermitBarred (revokedDay today : Nat) (upheldByCouncil : Bool) : Bool :=
   upheldByCouncil && today < revokedDay + 182
 
 /-- § 40-170: "not less than $50.00 nor more than $500.00 for each offense", and
-each day a separate offense. Dollars. -/
-def haulingFineRange (days : Nat) : Nat × Nat := (50 * days, 500 * days)
+each day a separate offense. -/
+def haulingFineRange (days : Nat) : Cents × Cents := (perDay (dollars 50) days, perDay (dollars 500) days)
 
 /-! ## 3. Article VII: inspection permits for subsurface structures -/
 
@@ -304,8 +305,9 @@ def inspectionPermitRequired (abutting subsurfaceStructure : Bool) : Bool :=
   abutting && subsurfaceStructure
 
 /-- § 40-196(5): "public liability insurance ... not less than $200,000.00 and
-insurance for property damage ... not less than $100,000.00". Dollars. -/
-def subsurfaceInsuranceOk (liability property : Nat) : Bool := 200_000 ≤ liability && 100_000 ≤ property
+insurance for property damage ... not less than $100,000.00". -/
+def subsurfaceInsuranceOk (liability property : Cents) : Bool :=
+  dollars 200_000 ≤ liability && dollars 100_000 ≤ property
 
 /-- § 40-196(4): replaced sidewalks and streets "maintained in a good and useable
 condition for one year"; the city may act if work is not begun "within 30 days
@@ -335,7 +337,7 @@ def transferEffective (noticeGiven assumptionFiled : Bool) : Bool := noticeGiven
 
 /-- § 40-194(d), § 40-199: refusing an inspection is prosecutable; each day a
 separate offense under § 1-6. -/
-def subsurfaceMaxFine (days : Nat) : Nat := generalMaxFine days
+def subsurfaceMaxFine (days : Nat) : Cents := generalMaxFine days
 
 /-! ## 4. Statements and proofs -/
 
@@ -384,8 +386,8 @@ example : newStreetBars 0 (4 * 365) false = true ∧ newStreetBars 0 (5 * 365) f
     newStreetBars 0 10 true = false := by decide
 
 /-- § 40-147: the per-occurrence injury limit is above the per-person limit. -/
-example : insuranceOk ⟨150_000, 150_000, 500_000, 10⟩ = true := by decide
-example : insuranceOk ⟨150_000, 150_000, 499_999, 10⟩ = false := by decide
+example : insuranceOk ⟨dollars 150_000, dollars 150_000, dollars 500_000, 10⟩ = true := by decide
+example : insuranceOk ⟨dollars 150_000, dollars 150_000, dollars 499_999, 10⟩ = false := by decide
 
 /-- § 40-158: a marked, permitted plate left one day too long is a violation. -/
 example : siteViolation { plate := true, plateDaysOver := 1 } = true := by decide
@@ -410,7 +412,7 @@ a truck of furniture is not under this article. -/
 example : haulingLawful .sand true false = false ∧ haulingLawful .other false false = true := by decide
 
 /-- § 40-170: three days unmarked: $150 to $1,500. -/
-example : haulingFineRange 3 = (150, 1_500) := by decide
+example : haulingFineRange 3 = (dollars 150, dollars 1_500) := by decide
 
 /-- § 40-170's range sits within § 1-6's ceiling. -/
 theorem hauling_within_general (d : Nat) : (haulingFineRange d).2 = generalMaxFine d := rfl
@@ -435,7 +437,8 @@ example : mayCancel 0 25 false true = false ∧ mayCancel 0 25 false false = tru
 example : inspectionFee 2_00 1_000 = 2 * inspectionFee 2_00 500 := by decide
 
 /-- § 40-196(5): $200,000 and $100,000 are enough. -/
-example : subsurfaceInsuranceOk 200_000 100_000 = true ∧ subsurfaceInsuranceOk 200_000 99_999 = false := by
+example : subsurfaceInsuranceOk (dollars 200_000) (dollars 100_000) = true ∧
+    subsurfaceInsuranceOk (dollars 200_000) (dollars 99_999) = false := by
   decide
 
 /-! ### Questions for case law -/

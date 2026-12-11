@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 47, Article I: water and sewers, in general
@@ -66,7 +67,7 @@ donation rules beyond their conditions (§ 47-43(b)–(d)), the lien form
 
 namespace TxLaw.Rules.Houston.Ch47General
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Article I rests on or runs against: the municipal fine
 ceiling (Local Government Code § 54.001). -/
@@ -88,13 +89,7 @@ def houstonCites : List String :=
 
 /-- § 47-9: "Each offense shall be punishable by a fine of not less than $50.00
 and no more than $500.00 unless otherwise specified. Each day the violation
-continues shall constitute a separate offense." A range of fines, in cents. -/
-structure FineRange where
-  lo : Cents
-  hi : Cents
-  deriving DecidableEq, Repr
-
-/-- § 47-9, the chapter's default range. -/
+continues shall constitute a separate offense." The chapter's default range, in cents. -/
 def defaultFine : FineRange := ⟨50_00, 500_00⟩
 
 /-- § 47-7 "Violation of this section shall be punishable by a fine not to
@@ -118,10 +113,10 @@ def wellheadFine : FineRange := ⟨500_00, 2_000_00⟩
 
 /-- Highest total fine for a violation lasting `days` days, one offense a day
 (§§ 47-9, 47-11, 47-50(c)). -/
-def maxTotal (r : FineRange) (days : Nat) : Cents := r.hi * days
+def maxTotal (r : FineRange) (days : Nat) : Cents := perDay r.hi days
 
 /-- Lowest total fine for the same. -/
-def minTotal (r : FineRange) (days : Nat) : Cents := r.lo * days
+def minTotal (r : FineRange) (days : Nat) : Cents := perDay r.lo days
 
 /-- What § 47-32 forbids: "put any filth, animal matter, chips, shavings or
 any other substance into" a reservoir (refuse), or "bathe" in one. -/
@@ -130,14 +125,13 @@ inductive ReservoirAct where
   | bathe
   deriving DecidableEq, Repr
 
-/-- LG § 54.001(b): the most a city may fine, by what the rule governs.
-(1) "fire safety, zoning, or public health and sanitation, other than the
-dumping of refuse": $2,000; (2) "the dumping of refuse": $4,000. **A choice:**
-putting a substance into a reservoir is dumping refuse; bathing is public
-health and sanitation. -/
-def stateCap : ReservoirAct → Cents
-  | .deposit => 4_000_00
-  | .bathe => 2_000_00
+/-- What each § 47-32 act governs, for LG § 54.001(b) (Common's `stateCap`:
+$2,000 for "public health and sanitation, other than the dumping of refuse",
+$4,000 for "the dumping of refuse"). **A choice:** putting a substance into a
+reservoir is dumping refuse; bathing is public health and sanitation. -/
+def ReservoirAct.subject : ReservoirAct → PenaltySubject
+  | .deposit => .dumpingRefuse
+  | .bathe => .publicHealthSanitation
 
 /-- § 47-32's second sentence: recreation on Lake Houston, where authorized,
 is not barred. -/
@@ -220,6 +214,7 @@ def mustConnect (p : SewerProperty) : Bool := p.feetToMain ≤ 300
 
 /-- § 47-11 "six months after the date of the application". **A choice:** six
 months is 182 days, half of 365 rounded down. -/
+-- unlike Common.plusMonths (§ 1-2 calendar months), a fixed day count: the inputs here are day counts, not dates.
 def sixMonths : Nat := 182
 
 /-- § 47-11: "within 60 days of notice" apply, and complete the connection
@@ -569,7 +564,8 @@ theorem ranges_consistent :
 /-- § 47-32's $4,000 ceiling is above LG § 54.001(b)'s $2,000 cap for bathing,
 and within the $4,000 cap for dumping. -/
 theorem bathing_fine_above_state_cap :
-    stateCap .bathe < reservoirFine.hi ∧ reservoirFine.hi ≤ stateCap .deposit := by decide
+    stateCap ReservoirAct.bathe.subject < reservoirFine.hi ∧
+      reservoirFine.hi ≤ stateCap ReservoirAct.deposit.subject := by decide
 
 /-- The Lake Houston exception reaches only bathing and recreation, never
 depositing filth. -/

@@ -141,7 +141,7 @@ repaired, and overseer rounds rechecked every file and queued new blocks.
 | Theorems written | 3,877 |
 | Worked examples (`#guard` / `example`) | 1,229 |
 | Sections cited (`cites`, each checked to exist by `#guard citesExist cites`) | 1,850 |
-| Case-law questions | 831: 22 answered by a Texas court (`Ruling`), 809 still open (`Settled` stubs) |
+| Case-law questions | 24 answered by a Texas court (`Ruling`), 4 more answered by the Attorney General (`AgOpinion`, persuasive only, stubs kept; `docs/CASELAW.md`), the rest still open (`Settled` stubs; counts in `results/caselaw-rulings.json`) |
 | Lines | 92,230 |
 
 `tools/check_rules.py` compiles each file on its own. It fails a file with
@@ -315,7 +315,16 @@ pieces handle that:
   - *Bullock*: $20,000 theft, third degree until HB 1396 (2015), then state jail;
   - *Ex parte Sparks*: DWI, Class A until HB 51 (2005) repealed former
     § 49.09(e), then third degree;
-  - *Ex parte Pena*: 400 g, no named degree until HB 6 (2023), then first degree.
+  - *Ex parte Pena*: 400 g, no named degree until HB 6 (2023), then first degree;
+  - *Ex parte Hill*: indecency with an aggravated sexual assault prior, first
+    degree under § 12.42(b) until HB 8 (2007) listed indecency in (c)(2), then
+    automatic life.
+- **Repeat offenders.** `PE.RepeatFelonyOffenders` § 4 has nine versions of
+  §§ 12.35, 12.42 and 12.425 from 1 September 1994, read from all 23 bills that
+  amended them. It follows two Court of Criminal Appeals rulings on the earlier
+  text (*Mancuso*, 1996; *Campbell*, 2001), and `punishmentIn_current` proves
+  the latest version is the text the rest of the file reads. The 11 real cases
+  under it from 1994 on now use it, and none is stale.
 - **Stale claims.** A claim that reads only today's text, in a block whose
   primary sections were amended after the governing date, is reported as stale
   rather than as passing or failing. `cases/INDEX.md` totals the amendments
@@ -388,13 +397,13 @@ sections (`28-81` → 81000, `10-301.1` → 301001) are described in
 **Definitions** (`tools/houston_defs.py` → `TxLaw/Houston/Defs.lean`,
 checked in `TxLaw/Houston/DefsCheck.lean`). Every section headed "Definitions"
 (236; 234 parse, two are prose) is split into entries: `Term means ...`, as well
-as `Term. ...` and `the term "x" shall mean`. That gives 2,810 entries for 2,011
-terms (`results/houston/definitions.csv`). A term's key is its letters, so
+as `Term. ...`, `the term "x" shall mean`, and § 1-2's `Person. The word
+"person" shall ...`. That gives 2,827 entries for 2,027 terms (`results/houston/definitions.csv`). A term's key is its letters, so
 "multi-family" and "multifamily" are one term; a definition's wording key is its
 letters and digits. The kernel proves that every entry is in the section it
-names (`defs_placed`), and that the 281 terms defined more than once are exactly
+names (`defs_placed`), and that the 280 terms defined more than once are exactly
 the runs of equal keys in the sorted data (`repeated_exact`). It also proves
-that 266 of them are defined in different words and 15 in the same words
+that 265 of them are defined in different words and 15 in the same words
 (`differing_exact`, `same_words_exact`). A negative test (an entry moved one
 section, or one term dropped from `differing`) fails as it should.
 The pairs, with a fuzzier comparison, are in `definition-clashes.csv`. Nearly all of these are scoped to their own chapter
@@ -421,8 +430,8 @@ or article, so they vary without contradicting each other. What does disagree:
 
 94 definitions are pointers ("has the meaning ascribed in section X"). Four point
 into the FDA Food Code. Of the 90 that name a Code section, every target
-exists (`pointers_placed`), 58 resolve to an entry of that section defining the
-term (`pointers_resolve`), and 32 do not (`pointers_miss`). In 11 of the 32 the
+exists (`pointers_placed`), 59 resolve to an entry of that section defining the
+term (`pointers_resolve`), and 31 do not (`pointers_miss`). In 11 of the 31 the
 term does not occur in section X's text at all (a `#guard`: substring search
 over whole sections is too slow for the kernel):
 
@@ -434,7 +443,7 @@ over whole sections is too slow for the kernel):
   defines only "department", "extensively remodeled" and "frozen dessert",
   since Chapter 20 adopted the FDA Food Code.
 
-In the other 21, section X mentions the term without a definitions entry for
+In the other 20, section X mentions the term without a definitions entry for
 it. Some of those are defined in running text (§ 28-17's "minor is a human being
 under the age of 17 years"). Others are only used there, which needs reading:
 § 42-1 "sidewalk" (§ 40-551; the definition is in § 40-552), § 45-2 "meter"
@@ -464,7 +473,7 @@ count. Proved from them:
 
 The three open readings are recorded as case-law questions, as in the theft block.
 
-**Rules blocks for the whole Code.** 123 files in `TxLaw/Rules/Houston/`
+**Rules blocks for the whole Code.** 123 files in `TxLaw/Rules/Houston/`, plus `Common.lean`,
 (`Noise.lean` and `ChNN<Topic>.lean`) write out the operative rules: limits,
 time windows, fees and rates, ages, distances, deadlines, permit conditions,
 prohibitions as predicates over a record of facts, exceptions, defenses and
@@ -486,6 +495,27 @@ case-law stubs. Coverage (`tools/houston_coverage.py`,
 | Skipped: definitions used inside written rules | 40 |
 | Taken out by the checking agent (rules not actually written out) | 40 |
 | Other, not reached, judged repealed | 27 |
+
+**Shared vocabulary.** `TxLaw/Rules/Houston/Common.lean` defines once what
+many sections rely on, and every Houston rules file opens it:
+
+- the § 1-6(a) general fine with its each-day count, the § 1-6(b) knowledge
+  rule, § 1-7 aiding, and the Local Government Code § 54.001(b) ceilings;
+- clock time and windows that wrap past midnight;
+- § 1-2's computation of time, with and without the Sunday-and-holiday
+  extension (`withinDays`, `withinDaysStrict`), plus business days and calendar
+  months and years;
+- § 1-2's rules of construction and its words "person", "owner", "street" and
+  "county";
+- helpers several files had written identically: weekdays, anniversaries, fine
+  ranges, counts in a rolling window.
+
+Money is in cents throughout. `tools/check_rules.py` rejects a Houston file
+that declares a name `Common` declares. `DefsCheck.common_terms_in_1_2` proves
+that each § 1-2 term `Common` lists has its own entry in `Defs.lean`. A file
+keeps its own version only where it differs from `Common`'s, with a comment
+saying how. For example, some sections count a year as 365 days, and some
+files number days with day 0 a Sunday.
 
 The files were written by a swarm of agents, 20 writers each followed by a
 checker that re-read the ordinance text against the Lean. The checkers

@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 28, Articles III and VIII: sexually oriented businesses
@@ -44,7 +45,7 @@ A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch28SexuallyOriented
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The penalty statute, the state permit authority § 28-91 also names, and
 the Penal Code sections § 28-127(a)(3) counts. -/
@@ -222,8 +223,8 @@ structure RevocationFacts where
 
 /-- "Three or more cumulative violations ... in a consecutive period of 12
 months". **A choice:** 12 months is 365 days. -/
-def threeInTwelveMonths (days : List Nat) : Bool :=
-  days.any fun s => 3 ≤ (days.filter fun d => s ≤ d && d < s + 365).length
+-- unlike Common.plusMonths, 12 months is a flat 365 days.
+def threeInTwelveMonths (days : List Nat) : Bool := windowHas 3 365 days
 
 def revocationGrounds (r : RevocationFacts) : Bool :=
   r.knowinglyAdmittedMinor || r.exteriorOrSignsBad ||
@@ -283,7 +284,7 @@ def lightingOk (tenths : Nat) : Bool := 10 ≤ tenths
 
 /-- §§ 28-133, 28-259: Class A, per day. -/
 def penaltyGrade : Grade := .classA
-def maxFineForDays (days : Nat) : Nat := maxFine penaltyGrade * days
+def maxFineForDays (days : Nat) : Cents := perDay (dollars (maxFine penaltyGrade)) days
 
 /-! ## 3. Entertainers and managers: §§ 28-253 to 28-258 -/
 
@@ -294,6 +295,7 @@ def workerPermitDue (age : Nat) (disqualified : Bool) : Bool := 18 ≤ age && !d
 def workerTemporaryDue (daysToDecide daysToHearing : Nat) : Bool := 10 < daysToDecide || 10 < daysToHearing
 
 /-- § 28-255: "valid for two years"; a new address reported "within ten days". -/
+-- unlike Common.plusYears, two years is a flat 730 days.
 def workerPermitValid (daysSinceIssue : Nat) : Bool := daysSinceIssue < 730
 def addressNoticeTimely (days : Nat) : Bool := days ≤ 10
 
@@ -379,7 +381,7 @@ example : entertainerOffense false 36 false = false ∧ entertainerOffense false
   decide
 
 /-- An enterprise open a week without a permit: up to $28,000. -/
-example : maxFineForDays 7 = 28_000 := by decide
+example : maxFineForDays 7 = dollars 28_000 := by decide
 
 /-! ### Questions for case law -/
 

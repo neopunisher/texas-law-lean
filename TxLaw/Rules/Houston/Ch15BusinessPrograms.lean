@@ -1,4 +1,5 @@
 import TxLaw.Rules.Core
+import TxLaw.Rules.Houston.Common
 import TxLaw.Houston.Gen
 
 /-!
@@ -92,7 +93,7 @@ efforts were in "good faith", and what an impairment "substantially limits"
 
 namespace TxLaw.Rules.Houston.Ch15BusinessPrograms
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections the programs rest on or invoke: the local-preference
 statute, competitive purchasing, professional services, and historically
@@ -239,13 +240,15 @@ def established (avgReceipts sbaStandard : Nat) : Bool := sbaStandard ≤ avgRec
 example : established (averageReceipts 9 10 11) 10 = true := by decide
 
 /-- § 15-87(c): documents "not later than 20 business days following the date of
-mailing of the request". Business days on a Monday-first week, no holidays. -/
-def businessDaysBetween (fromDay toDay : Nat) : Nat :=
+mailing of the request". Business days on a Monday-first week, no holidays.
+Unlike `Common.businessDaysBetween`, days are bare numbers with day 0 a Monday
+(not `Day.weekday`), and no holidays are skipped. -/
+def businessDaysFromMonday0 (fromDay toDay : Nat) : Nat :=
   ((List.range (toDay - fromDay)).filter fun i => (fromDay + i + 1) % 7 < 5).length
 
 /-- § 15-87(c): documents "not later than 20 business days following the date of mailing of the request". -/
 def documentsTimely (mailedDay producedDay : Nat) : Bool :=
-  mailedDay ≤ producedDay && businessDaysBetween mailedDay producedDay ≤ 20
+  mailedDay ≤ producedDay && businessDaysFromMonday0 mailedDay producedDay ≤ 20
 
 /-- Mailed Monday (day 0), the 20th business day is the Monday four weeks on. -/
 example : documentsTimely 0 28 = true ∧ documentsTimely 0 29 = false := by decide

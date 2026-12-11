@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 32: parks and recreation
@@ -96,7 +97,7 @@ Bool inputs. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch32Parks
 
-open TxLaw TxLaw.Rules
+open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections the chapter cites: polling places (Election Code
 ch. 43, subch. B, § 43.031), the park board powers borrowed from Local
@@ -125,10 +126,9 @@ def houstonCites : List String :=
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
 
-/-! ## 1. Types -/
+/-! ## 1. Types
 
-/-- Minutes after midnight: `hm 23 0` is 11:00 p.m. -/
-def hm (h m : Nat) : Nat := h * 60 + m
+Minutes after midnight are Common's `hm`: `hm 23 0` is 11:00 p.m. -/
 
 /-! ## 2. The text -/
 
@@ -137,9 +137,9 @@ def hm (h m : Nat) : Nat := h * 60 + m
 /-- § 32-7(a): "any amount of money in the fund's current fiscal yearend fund
 balance that is in excess of four months of the average of the previous three
 fiscal years' audited expenditures less debt ... may be appropriated by city
-council and transferred to the General Fund". Dollars; the three years'
+council and transferred to the General Fund". Cents; the three years'
 expenditures net of debt are summed first. -/
-def transferable (balance expendituresLessDebt3yrs : Nat) : Nat :=
+def transferable (balance expendituresLessDebt3yrs : Cents) : Cents :=
   balance - expendituresLessDebt3yrs / 3 * 4 / 12
 
 /-- § 32-7(b): "100 percent of the revenues ... from all city-owned golf
@@ -192,7 +192,7 @@ def memberOfPublic (cityMaintenance govOnDuty : Bool) : Bool := !cityMaintenance
 /-- § 32-41(a): parks are open to members of the public "between the hours of
 6:00 a.m. and 11:00 p.m." unless other hours are posted or permitted.
 **A choice:** both ends included. -/
-def parkOpen (minute : Nat) : Bool := hm 6 0 ≤ minute && minute ≤ hm 23 0
+def parkOpen (minute : Nat) : Bool := inWindow (hm 6 0) (hm 23 0) minute
 
 /-- § 32-41(b): unlawful "to remain within any park ... outside the hours
 designated or permitted for its use who fails to leave immediately after being
@@ -375,13 +375,13 @@ def parkPermitTransferable : Bool := false
 voluntary contributions received, "whether or not the contributions are wholly
 voluntary"), the user fee is "the park user fee established by city council, if
 any, plus the current percentage approved by the mayor and city council of the
-gross revenue". Dollars; percent in hundredths of a percent. -/
-def userFee (baseFee grossRevenue pctBasisPoints : Nat) : Nat :=
+gross revenue". Cents; percent in hundredths of a percent. -/
+def userFee (baseFee grossRevenue : Cents) (pctBasisPoints : Nat) : Cents :=
   baseFee + grossRevenue * pctBasisPoints / 10_000
 
 /-- § 32-69(f): the director "may waive park user fees for any city-sponsored or
 cosponsored function". -/
-def feeOwed (baseFee grossRevenue pctBasisPoints : Nat) (citySponsoredWaived : Bool) : Nat :=
+def feeOwed (baseFee grossRevenue : Cents) (pctBasisPoints : Nat) (citySponsoredWaived : Bool) : Cents :=
   if citySponsoredWaived then 0 else userFee baseFee grossRevenue pctBasisPoints
 
 /-! ### Article V: nature preserves -/
@@ -469,7 +469,7 @@ def wetlandMayBeApproved (noAlternative noRestrictions directorOK councilOK hear
 
 /-- § 32-126: notice "published in a local daily newspaper ... not later than the
 seventh day before the date of the hearing". -/
-def hearingNoticeTimely (publishDay hearingDay : Nat) : Bool := publishDay + 7 ≤ hearingDay
+def hearingNoticeTimely (publishDay hearingDay : Nat) : Bool := daysBefore 7 ⟨publishDay⟩ ⟨hearingDay⟩
 
 /-- The section § 32-126 names as the one the wetland is "established under". -/
 def wetlandEstablishedUnder : String := "32-126"
@@ -483,7 +483,7 @@ def subsections126 : List String := []
 /-- § 32-127, read with § 1-6: "shall be punished as provided in section 1-6",
 at most $500; "Each violation shall constitute and be punishable as a separate
 offense." -/
-def preserveMaxFine (violations : Nat) : Nat := 500 * violations
+def preserveMaxFine (violations : Nat) : Cents := generalFineCap * violations
 
 /-! ### Article VI: the zoo -/
 
@@ -541,12 +541,12 @@ def officerTermYears : Nat := 1
 /-- § 32-207(d): removal of a trustee "upon at least 90 days written notice
 (unless waived by the trustee)"; the successor must be a bank or trust company
 in the city "with a combined capital and surplus of at least $20,000,000.00". -/
-def trusteeRemovalOK (noticeDays : Nat) (waived : Bool) (successorCapital : Nat)
+def trusteeRemovalOK (noticeDays : Nat) (waived : Bool) (successorCapital : Cents)
     (inCity directorApproves : Bool) : Bool :=
-  directorApproves && (waived || 90 ≤ noticeDays) && 20_000_000 ≤ successorCapital && inCity
+  directorApproves && (waived || 90 ≤ noticeDays) && dollars 20_000_000 ≤ successorCapital && inCity
 
 /-- § 32-210: "a fidelity bond in the amount of $10,000.00". -/
-def fidelityBond : Nat := 10_000
+def fidelityBond : Cents := dollars 10_000
 
 /-- § 32-212 (parks board) and § 32-252 (Miller board): removal causes, including
 "Four consecutive absences from regular monthly meetings". The parks board adds
@@ -616,7 +616,7 @@ structure Vending where
   soundCarriesFt : Nat
   /-- radius kept clean, in feet -/
   cleanRadiusFt : Nat
-  bond : Nat
+  bond : Cents
   indemnityAgreed : Bool
   /-- mobile food unit: feet from the nearest entrance, hydrant, curb, etc. -/
   clearanceFt : Nat
@@ -627,7 +627,7 @@ structure Vending where
 /-- § 32-231(a)(12): no operation "between the hours of 11:00 p.m. and 7 a.m.";
 § 32-231(b)(6) removal of mobile units over the same hours. **A choice:** both
 ends are closed hours. -/
-def vendorClosedHour (minute : Nat) : Bool := hm 23 0 ≤ minute || minute ≤ hm 7 0
+def vendorClosedHour (minute : Nat) : Bool := inWindow (hm 23 0) (hm 7 0) minute
 
 /-- § 32-231(a)(5), (12), (13), (24), (26), § 32-230, and for a mobile food unit
 § 32-231(b)(4), (5): not over 0.5 foot-candles beyond the park; closed 11 p.m.
@@ -636,7 +636,7 @@ bond; indemnity; 20 feet from listed facilities; no more than 40 percent of a
 sidewalk. Each failure is a ground to suspend or revoke. -/
 def vendingCompliant (v : Vending) (mobile : Bool) : Bool :=
   v.spillFcHundredths ≤ 50 && !vendorClosedHour v.minute && v.withinPermitHours &&
-  v.soundCarriesFt ≤ 20 && 25 ≤ v.cleanRadiusFt && 2_500 ≤ v.bond && v.indemnityAgreed &&
+  v.soundCarriesFt ≤ 20 && 25 ≤ v.cleanRadiusFt && dollars 2_500 ≤ v.bond && v.indemnityAgreed &&
   (!mobile || (20 ≤ v.clearanceFt && v.sidewalkPct ≤ 40))
 
 /-- § 32-231(a)(26): after nonrenewal or cancellation of insurance "the vendor
@@ -664,7 +664,7 @@ def requestWindow (d : Delivery) (sent : Nat) : Nat := (deliveredDay d sent + 10
 
 /-- § 32-232(a): after an immediate suspension, a hearing "within ten days after
 the issuance of that order" on written petition. **A choice:** day 10 counts. -/
-def summaryHearingTimely (orderDay hearingDay : Nat) : Bool := hearingDay ≤ orderDay + 10
+def summaryHearingTimely (orderDay hearingDay : Nat) : Bool := withinDaysStrict ⟨orderDay⟩ ⟨hearingDay⟩ 10
 
 /-! ### Article XI: Miller Theatre Advisory Board -/
 
@@ -753,12 +753,12 @@ def bayouOffense (skating inSkateArea swimming : Bool) : Bool :=
 
 /-- § 32-302(a)(5): the BBP must present its meter plan to council "no less than
 90 days before the first parking meter is installed". -/
-def meterPlanTimely (presentedDay installDay : Nat) : Bool := presentedDay + 90 ≤ installDay
+def meterPlanTimely (presentedDay installDay : Nat) : Bool := daysBefore 90 ⟨presentedDay⟩ ⟨installDay⟩
 
 /-- §§ 32-302(a)(6), 32-312(7): meter revenue "shall be first expended to defray
 costs associated with debt service of those meters, and all remaining funds
 shall be allocated" to the conservancy. Returns (debt service, conservancy). -/
-def meterSplit (revenue debtService : Nat) : Nat × Nat :=
+def meterSplit (revenue debtService : Cents) : Cents × Cents :=
   (min revenue debtService, revenue - debtService)
 
 /-- § 32-311: the terms the article defines. -/
@@ -778,8 +778,8 @@ def revenuePayee (buffaloBayou memorialMPCArea : Bool) : Payee :=
 
 /-- § 1-6(a), which governs every chapter 32 offense: "a fine of not exceeding
 $500.00"; "Each day any violation ... shall continue shall constitute a separate
-offense." -/
-def maxFine (days : Nat) : Nat := 500 * days
+offense." That is Common's `generalMaxFine`. -/
+example : generalMaxFine 1 = dollars 500 := rfl
 
 /-! ## 3. Statements and proofs -/
 
@@ -861,9 +861,7 @@ example : quorumFloor parksBoardMembers = 11 := by decide
 operate, the park is open. -/
 theorem vendor_hours_within_park_hours (m : Nat) (h : vendorClosedHour m = false) :
     parkOpen m = true := by
-  unfold vendorClosedHour at h
-  unfold parkOpen
-  simp only [hm] at *
+  simp only [vendorClosedHour, parkOpen, inWindow, hm] at *
   by_cases h1 : 23 * 60 + 0 ≤ m <;> by_cases h2 : m ≤ 7 * 60 + 0 <;> simp_all
   exact ⟨decide_eq_true (by omega), decide_eq_true (by omega)⟩
 
@@ -921,11 +919,12 @@ example : boundaryMarkers 3300 = 10 ∧ boundaryMarkers 3301 = 11 := by decide
 /-- § 32-7(a): a $5,000,000 balance after three years of $9,000,000 net
 expenditures (an average of $3,000,000 a year; four months is $1,000,000) leaves
 $4,000,000 transferable. -/
-example : transferable 5_000_000 9_000_000 = 4_000_000 := by decide
+example : transferable (dollars 5_000_000) (dollars 9_000_000) = dollars 4_000_000 := by decide
 
 /-- § 32-69(c): a $200 base fee and 10 percent of $5,000 gross: $700. Waived for a
 city-sponsored event. -/
-example : userFee 200 5_000 1_000 = 700 ∧ feeOwed 200 5_000 1_000 true = 0 := by decide
+example : userFee (dollars 200) (dollars 5_000) 1_000 = dollars 700 ∧
+    feeOwed (dollars 200) (dollars 5_000) 1_000 true = 0 := by decide
 
 /-- Food trucks are banned unless one of three defenses applies; a pushcart needs
 a permit. -/
@@ -959,11 +958,11 @@ example : articleIIOffense { musicViolatingCh30 := true } = true ∧
 example : selected [7, 9, 9, 4] = some 1 := by decide
 
 /-- A compliant mobile food unit at noon, and the same one at 11:30 p.m. -/
-example : vendingCompliant ⟨hm 12 0, true, 50, 20, 25, 2_500, true, 20, 40⟩ true = true ∧
-    vendingCompliant ⟨hm 23 30, true, 50, 20, 25, 2_500, true, 20, 40⟩ true = false := by decide
+example : vendingCompliant ⟨hm 12 0, true, 50, 20, 25, dollars 2_500, true, 20, 40⟩ true = true ∧
+    vendingCompliant ⟨hm 23 30, true, 50, 20, 25, dollars 2_500, true, 20, 40⟩ true = false := by decide
 
 /-- 0.51 foot-candles beyond the park breaks § 32-231(a)(5). -/
-example : vendingCompliant ⟨hm 12 0, true, 51, 20, 25, 2_500, true, 20, 40⟩ false = false := by
+example : vendingCompliant ⟨hm 12 0, true, 51, 20, 25, dollars 2_500, true, 20, 40⟩ false = false := by
   decide
 
 /-- Miller board stagger: with four-year terms, the 4-, 3- and 2-year initial
@@ -1007,12 +1006,13 @@ example : removable 0 false false true false = false ∧ removable 0 false false
   by decide
 
 /-- § 32-207(d): 89 days' notice is too short unless waived. -/
-example : trusteeRemovalOK 89 false 20_000_000 true true = false ∧
-    trusteeRemovalOK 89 true 20_000_000 true true = true := by decide
+example : trusteeRemovalOK 89 false (dollars 20_000_000) true true = false ∧
+    trusteeRemovalOK 89 true (dollars 20_000_000) true true = true := by decide
 
 /-- Meter revenue of $100,000 against $30,000 debt service leaves $70,000 for the
 park; revenue below debt service leaves nothing. -/
-example : meterSplit 100_000 30_000 = (30_000, 70_000) ∧ meterSplit 20_000 30_000 = (20_000, 0) :=
+example : meterSplit (dollars 100_000) (dollars 30_000) = (dollars 30_000, dollars 70_000) ∧
+    meterSplit (dollars 20_000) (dollars 30_000) = (dollars 20_000, 0) :=
   by decide
 
 /-- Skateboarding in Skater's Alley is allowed; elsewhere in the park it is not;
@@ -1025,7 +1025,7 @@ day 4 it is not. -/
 example : hearingNoticeTimely 3 10 = true ∧ hearingNoticeTimely 4 10 = false := by decide
 
 /-- Ten days camping in a park: at most $5,000 under § 1-6. -/
-example : maxFine 10 = 5_000 := by decide
+example : generalMaxFine 10 = dollars 5_000 := by decide
 
 /-! ### Questions for case law -/
 

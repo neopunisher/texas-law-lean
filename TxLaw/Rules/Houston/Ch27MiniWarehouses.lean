@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 27: mini-warehouses
@@ -55,7 +56,7 @@ parameter. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch27MiniWarehouses
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The Penal Code offenses § 27-6(a) names as grounds for revocation, and the
 state authority for enforcing ordinances by fine (§ 1-6). -/
@@ -119,10 +120,9 @@ def licensees (operatorIsOwner : Bool) : Nat := if operatorIsOwner then 1 else 2
 /-- § 27-2: licenses needed for `n` locations, one each. -/
 def licensesNeeded (locations : Nat) : Nat := locations
 
-/-- § 1-6(a): Chapter 27 provides no specific penalty, so "a fine of not
-exceeding $500.00", and "Each day any violation ... shall continue shall
-constitute a separate offense." Highest total, in cents, over `days` days. -/
-def maxFine (days : Nat) : Cents := 500_00 * days
+-- § 1-6(a): Chapter 27 provides no specific penalty, so "a fine of not
+-- exceeding $500.00", and "Each day any violation ... shall continue shall
+-- constitute a separate offense": `Common.generalMaxFine`.
 
 /-! ### § 1-2: computation of time -/
 
@@ -132,14 +132,16 @@ def sunday : Nat := 6
 /-- § 1-2 "Computation of time": if the last day "is a Sunday or a legal holiday
 on which city offices are closed ... the period runs until the end of the next
 day which is neither". `holidays` are the closed holidays; `fuel` bounds the
-search (a week is plenty). -/
+search (a week is plenty). Unlike `Common.rollPastSunday`, holidays are a list
+and the search stops after 7 days (Common's `periodEnd` searches 31). -/
 def rollForward (holidays : List Day) : Nat → Day → Day
   | 0, d => d
   | fuel + 1, d =>
     if d.weekday = sunday ∨ holidays.contains d then rollForward holidays fuel ⟨d.n + 1⟩ else d
 
 /-- § 1-2: `n` days from day `start`, not counting `start`, counting the last,
-rolled past Sundays and holidays. -/
+rolled past Sundays and holidays. Like `Common.periodEnd`, but with
+`rollForward`'s 7-day bound and a list of holidays. -/
 def deadline (holidays : List Day) (start : Day) (n : Nat) : Day :=
   rollForward holidays 7 ⟨start.n + n⟩
 
@@ -168,7 +170,7 @@ def monthsCharged (m : Nat) : Nat := 13 - m
 
 /-- § 27-4: the fee, in hundredths of a cent so no rounding is assumed, for an
 annual fee of `annual` cents and a license granted in month `m`. -/
-def feeHundredths (annual m : Nat) : Nat := annual * 100 * monthsCharged m / 12
+def feeHundredths (annual : Cents) (m : Nat) : Nat := annual * 100 * monthsCharged m / 12
 
 /-! ### § 27-5: records -/
 
@@ -279,7 +281,7 @@ example : miniWarehouseSome ⟨[⟨10, 10⟩], true, true⟩ = false := by decid
 example : licensees false = 2 ∧ licensees true = 1 := by decide
 
 /-- A month without a license at one location: up to $15,000 (30 offenses). -/
-example : maxFine 30 = 15_000_00 := by decide
+example : generalMaxFine 30 = dollars 15_000 := by decide
 
 /-! ### Computation of time -/
 
@@ -292,6 +294,10 @@ theorem rejection_deadline_rolls_past_sunday :
 /-- With Monday a closed holiday too, it runs to Tuesday. -/
 example : deadline [date 2026 12 7] (date 2026 11 6) 30 = date 2026 12 8 := by decide
 
+/-- On these dates `deadline` agrees with `Common.periodEnd`. -/
+example : deadline [date 2026 12 7] (date 2026 11 6) 30 =
+    periodEnd (fun d => d == date 2026 12 7) (date 2026 11 6) 30 := by decide
+
 example : rejectionAppealTimely [] (date 2026 11 6) (date 2026 12 7) = true := by decide
 example : rejectionAppealTimely [] (date 2026 11 6) (date 2026 12 8) = false := by decide
 
@@ -303,7 +309,7 @@ theorem months_charged_range (m : Nat) (h1 : 1 ≤ m) (h2 : m ≤ 12) :
   simp only [monthsCharged]; omega
 
 /-- A pro-rated fee never exceeds the annual fee. -/
-theorem pro_rata_le_annual (annual m : Nat) (h1 : 1 ≤ m) :
+theorem pro_rata_le_annual (annual : Cents) (m : Nat) (h1 : 1 ≤ m) :
     feeHundredths annual m ≤ annual * 100 := by
   simp only [feeHundredths, monthsCharged]
   have : annual * 100 * (13 - m) ≤ annual * 100 * 12 := Nat.mul_le_mul_left _ (by omega)
@@ -312,8 +318,8 @@ theorem pro_rata_le_annual (annual m : Nat) (h1 : 1 ≤ m) :
 
 /-- Granted any day in January, even 2 January ("subsequent to January
 first"): January counts whole, so the whole year's fee. -/
-theorem january_pays_full_year (annual : Nat) : feeHundredths annual 1 = annual * 100 := by
-  simp only [feeHundredths, monthsCharged]; omega
+theorem january_pays_full_year (annual : Cents) : feeHundredths annual 1 = annual * 100 := by
+  simp only [feeHundredths, monthsCharged, Cents] at *; omega
 
 /-- Granted 31 December, a license that expires that night costs a month's fee. -/
 theorem december_pays_a_month : feeHundredths 120_00 12 = 10_00 * 100 := by decide

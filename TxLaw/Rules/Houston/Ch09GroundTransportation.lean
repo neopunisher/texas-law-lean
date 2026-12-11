@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 9, Article II, Division 3: airport ground transportation
@@ -66,7 +67,7 @@ legal advice.
 
 namespace TxLaw.Rules.Houston.Ch09GroundTransportation
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Division 3 cites: Transportation Code chs. 451–452
 (local transit), Occupations Code ch. 2402 (TNCs), Insurance Code ch. 1954
@@ -192,9 +193,9 @@ def rentalShuttleOffense (a : Airport) (hoDesignated : Bool) (feetToTerminal : N
   (a == .IAH || (a == .HOU && hoDesignated)) && feetToTerminal ≤ 400 &&
     offAirportRentalPassenger && !consolidatedShuttle
 
-/-- § 9-52(j): "a fine not exceeding $500.00. Each day any violation of this
-section continues shall constitute a separate offense." -/
-def maxFineDollars (days : Nat) : Nat := 500 * days
+/- § 9-52(j): "a fine not exceeding $500.00. Each day any violation of this
+section continues shall constitute a separate offense." The same figure and
+per-day count as § 1-6(a): Common's `generalMaxFine`. -/
 
 /-- § 9-52(p): an audit "upon 14 days' written notice"; additional compensation
 due "within 15 days of receipt of written notice". Days counted from notice. -/
@@ -508,7 +509,7 @@ example : limoLotFee 75 false = 1_50 ∧ limoLotFee 61 false = 1_50 ∧ limoLotF
     limoLotFee 60 false = 0 := by decide
 
 /-- A violation continuing three days: up to $1,500. -/
-example : maxFineDollars 3 = 1_500 := by decide
+example : generalMaxFine 3 = dollars 1_500 := by decide
 
 /-- § 9-53(e)(4): a revocation 181 days before filing no longer bars a permit. -/
 example : recentRevocationBars 180 true false = true ∧ recentRevocationBars 181 true false = false := by

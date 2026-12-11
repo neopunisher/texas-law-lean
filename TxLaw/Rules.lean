@@ -202,6 +202,7 @@ import TxLaw.Rules.Houston.Ch47StormWater
 import TxLaw.Rules.Houston.Ch47Wastes
 import TxLaw.Rules.Houston.Ch47WaterCharges
 import TxLaw.Rules.Houston.Ch47WaterShortage
+import TxLaw.Rules.Houston.Common
 import TxLaw.Rules.Houston.Noise
 import TxLaw.Rules.IN.InsurancePromptPayment
 import TxLaw.Rules.IN.LifePolicyRequiredProvisions

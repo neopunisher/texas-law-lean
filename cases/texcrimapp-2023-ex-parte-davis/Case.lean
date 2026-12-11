@@ -12,8 +12,8 @@ open PE.RepeatFelonyOffenders
 show): the same calendar day 400 years on, so differences between days are exact. -/
 def old (y m d : Nat) : Nat := (date (y + 400) m d).n
 
-#date "the offenses were committed (not in the opinion; plea 7 May 2012; the relief granted rests on the 2011 text)" (date 2011 9 1)
-
+def committed : Day := date 2011 9 1
+#date "the offenses were committed (not in the opinion; plea 7 May 2012; the relief granted rests on the 2011 text)" committed
 /-- 2000 possession of 4 to 200 grams, a second-degree felony. Days assumed. -/
 def possession : Prior := { kind := .other, offenseDay := old 1999 6 1, daysToFinal := 365 }
 /-- 2004 tampering with a governmental record, a state jail felony whose
@@ -29,9 +29,14 @@ def davis : Facts := { grade := .third, priors := [possession, tampering] }
 #rules davis
 
 #claim "Court (relief granted): habitual-offender range under § 12.42(d) was improper" :
-  punishment davis ≠ .lifeOrTerm 25
+  punishmentOn committed davis ≠ some (.lifeOrTerm 25)
 
 #rejected "Trial court and the dissent: habitual range, 25 to 99 years or life" :
-  punishment davis = .lifeOrTerm 25
+  punishmentOn committed davis = some (.lifeOrTerm 25)
+
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by §§ 12.35, 12.42, 12.425 as in force from 1 September 2011 (version v2011)" :
+  PE.RepeatFelonyOffenders.versionOn committed = some .v2011
 
 end Cases.ExParteDavis

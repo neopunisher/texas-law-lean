@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 46, Articles V–VII: school vehicles, jitneys and low-speed shuttles
@@ -52,7 +53,7 @@ legal advice.
 
 namespace TxLaw.Rules.Houston.Ch46SchoolJitneyShuttle
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 46-292(a) requires insurance "meeting all requirements of Chapter 643 of
 the Texas Transportation Code" (§ 643.101); § 46-371 defines low-speed shuttles
@@ -222,11 +223,11 @@ foregoing fees" for the balance of the period. In twelfths of the annual fee. -/
 def jitneyPartYearTwelfths (_monthsLeft : Nat) : Nat := 12
 
 /-- § 46-338(b): "no less than $1,000,000.00 combined single limit per accident". -/
-def jitneyInsuranceOk (dollars : Nat) : Bool := 1_000_000 ≤ dollars
+def jitneyInsuranceOk (limit : Cents) : Bool := dollars 1_000_000 ≤ limit
 
 /-- § 46-340(a), (f): a fixed fare per person, as filed, except through a
 mobile dispatch service. -/
-def jitneyFareOffense (charged filed : Nat) (dispatched : Bool) : Bool := charged != filed && !dispatched
+def jitneyFareOffense (charged filed : Cents) (dispatched : Bool) : Bool := charged != filed && !dispatched
 
 /-- § 46-340(e): carrying for hire outside the filed zone, except "due to a
 road closure or construction present within such zone". -/
@@ -288,14 +289,14 @@ def shuttleFeeOnTime (dayOfYear : Nat) : Bool := dayOfYear ≤ 152
 def shuttleInspectionOnTime (dayOfYear : Nat) : Bool := dayOfYear < 152
 
 /-- § 46-398(b): "not less than $500,000.00 combined single limit per occurrence". -/
-def shuttleInsuranceOk (dollars : Nat) : Bool := 500_000 ≤ dollars
+def shuttleInsuranceOk (limit : Cents) : Bool := dollars 500_000 ≤ limit
 
 /-- § 46-400(d): deviating from the filed zone "while in service with any
 passenger for hire on board". -/
 def shuttleZoneOffense (deviated passengerAboard : Bool) : Bool := deviated && passengerAboard
 
 /-- § 46-400(e), § 46-401: a fare other than as filed; refusing a receipt. -/
-def shuttleFareOffense (charged filed : Nat) : Bool := charged != filed
+def shuttleFareOffense (charged filed : Cents) : Bool := charged != filed
 
 /-- § 46-401: refusing a receipt on request after full payment. -/
 def shuttleReceiptOffense (paidInFull requested gave : Bool) : Bool := paidInFull && requested && !gave
@@ -395,7 +396,8 @@ example : ownershipOk (some 11) = false ∧ ownershipOk (some 12) = true ∧ own
 example : outOfZoneOffense true true = false ∧ outOfZoneOffense true false = true := by decide
 
 /-- §§ 46-338, 46-398: a $750,000 policy serves a shuttle and not a jitney. -/
-example : shuttleInsuranceOk 750_000 = true ∧ jitneyInsuranceOk 750_000 = false := by decide
+example : shuttleInsuranceOk (dollars 750_000) = true ∧ jitneyInsuranceOk (dollars 750_000) = false := by
+  decide
 
 /-- § 46-354(g), § 46-426(f): 12 on, 12 off is lawful; 13 straight is not. -/
 example : hoursOk (List.replicate 12 true ++ List.replicate 12 false) = true ∧

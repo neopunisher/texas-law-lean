@@ -81,15 +81,17 @@ The open questions were put to the opinions on 2026-12-11.
 4. **Mechanical check.** `tools/check_rulings.py` reruns
    `tools/caselaw_dump.lean`. It confirms that each ruling's `words` occur word
    for word in the cited opinion, that the court label matches CourtListener's
-   court, and that no answered question keeps its stub. All 22 pass
+   court, and that no answered question keeps its stub. All 24 pass
    (`results/caselaw-rulings.csv`).
 
 A ruling is a `def q_ruling : Ruling q` (see `TxLaw/Rules/Core.lean`) in place
 of the `sorry` stub. The kernel cannot check a court, so a ruling is trusted
 the way a citation in a brief is: the opinion is on disk, and the words are
-checked against it. 9 of the 22 are from the highest courts and 13 from
+checked against it. 11 of the 24 are from the highest courts and 13 from
 courts of appeals. Three rewrote a file's definitions to follow the court
-("changed"):
+("changed"). Two (*Mancuso*, *Campbell*) were added later, by hand, when the
+dated rules of `PE.RepeatFelonyOffenders` were written: each settles how an
+earlier text of § 12.42 is read, and the dated rule follows it:
 
 | Block | Question | Authority | Changed |
 |---|---|---|---|
@@ -112,6 +114,8 @@ courts of appeals. Three rewrote a file's definitions to follow the court
 | GV.PromptPaymentAct | `politicalSubdivisionDispute` | State v. Mid-South Pavers, Inc., 246 S.W.3d 711, 732 (Tex. App.—Austin 2007) |  |
 | GV.PublicInformationDeadlines | `dateRequested` | Olibas v. Gomez, 242 S.W.3d 527, 533 (Tex. App.—El Paso 2007) |  |
 | PE.DwiGrading | `remoteFinalUnderD` | Getts v. State, 155 S.W.3d 153, 156-57 (Tex. Crim. App. 2005) |  |
+| PE.RepeatFelonyOffenders | `dReach1994` | State v. Mancuso, 919 S.W.2d 86, 89-90 (Tex. Crim. App. 1996) |  |
+| PE.RepeatFelonyOffenders | `felonyInFormerA` | Campbell v. State, 49 S.W.3d 874, 878 (Tex. Crim. App. 2001) |  |
 | PR.SecurityDeposit | `presumptionRebuttable` | Shamoun v. Shough, 377 S.W.3d 63, 72 (Tex. App.—Dallas 2012, pet. denied) |  |
 | TN.TextingWhileDriving | `fGradeFor1241` | Childress v. State, 784 S.W.2d 361, 365 (Tex. Crim. App. 1990) |  |
 | Theft | `whichGradeGoverns` | Earls v. State, 707 S.W.2d 82, 86-87 (Tex. Crim. App. 1986) | yes |
@@ -133,6 +137,39 @@ the agent to make safely, so the stubs stay:
 - `BC.DtpaDamagesAndNotice.courtAbatementNeedsTimelyPlea`: *Hines v. Hash*
   (Tex. 1992) fits the assumed answer, but it read § 17.505 before the 1995
   amendment added the plea in abatement.
+
+## Answers from the Attorney General (2026-12-11)
+
+Attorney General opinions persuade courts but do not bind them (*City of Houston
+v. Clark*, 197 S.W.3d 314, 324 (Tex. 2006)). So an answer is recorded as an
+`AgOpinion` (`TxLaw/Rules/Core.lean`) next to its question, the `Settled` stub
+stays, and no definition changes to follow it. `agrees` says whether the
+Attorney General reads the text as the block assumes.
+
+`tools/ag_candidates.py` uses the same citation matcher to find, for each open
+question, the 23,005 AG opinions (`data/raw/ag-opinions/`, from `docs/SOURCES.md`)
+that cite its sections: 541 of the 1,063 open questions have at least one. The
+192 Houston questions were left to the Houston session. For the other 349, one
+agent per batch of about 15 questions read the candidates and recorded an
+answer only when an opinion decides that question, about text not changed
+since in a way that matters. A second agent per batch then tried to refute
+each record. `tools/check_rulings.py` checks each record's `words` against the
+opinion (`--quote-ag ID "words"` checks one quote).
+
+Four are answered, all as the blocks assume:
+
+| Question | Opinion | Answer |
+|---|---|---|
+| `AL.AlcoholHoursOfSale.mixedPartialLateHours` | JM-577 (1986) | a smaller county adopts all of the (c) extended hours or none |
+| `LA.ChildLaborHours.minAgeExceptions` | JC-0309 (2000) | only occupations the chapter exempts escape the under-14 bar; a provision that regulates one is not an exception |
+| `PR.PersonalPropertyExemption.aggregateIsACap` | DM-125 (1992) | the § 42.001(a) limit applies to the property claimed, not to everything owned |
+| `TX.HomesteadAppraisalCap.f2OnlyIfIsIff` | GA-0805 (2010) | a rebuilt homestead that is larger or better is a new improvement under (f)(2) |
+
+The other 345 have candidates that only cite a section in passing, apply a
+general canon (most often Gov't Code § 311.026 or § 311.016) to another
+statute, or match only the section number in a different code. AG opinions
+mostly answer questions about officials' powers and public money; the open
+questions here are mostly about how to count days and resolve close cases.
 
 ## What it would add
 

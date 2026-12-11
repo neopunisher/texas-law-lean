@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 25, Articles III to V: parades, nationally competitively bid events, outdoor music events
@@ -79,7 +80,7 @@ here), the listed highways and downtown street limits (§§ 25-103(4), (5),
 
 namespace TxLaw.Rules.Houston.Ch25ParadesMusicEvents
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 25-161 excludes property owned by religious organizations "as defined in
 Section 11.20 of the Texas Tax Code"; § 25-163(c)(12) requires preparations to
@@ -100,9 +101,6 @@ def houstonCites : List String :=
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
 
 /-! ## 1. Types -/
-
-/-- Minutes since midnight. -/
-def hm (h m : Nat) : Nat := h * 60 + m
 
 /-- A parade. -/
 structure Parade where
@@ -183,8 +181,9 @@ def intersectionCharge (perIntersectionFee : Cents) (n : Nat) : Cents :=
 between the hours of 10:00 p.m. and 9:00 a.m., 11:00 a.m. and 1:00 p.m., and
 4:00 p.m. and 7:00 p.m." So a weekday downtown parade must lie within
 9–11 a.m., 1–4 p.m. or 7–10 p.m. **A choice:** a parade may begin or end on
-a window's edge. -/
-def inWindow (s f : Nat) : Bool :=
+a window's edge. Unlike `Common.inWindow` (one instant in one window), the
+whole parade, start to finish, must fit in one of three fixed windows. -/
+def weekdayDowntownWindowOk (s f : Nat) : Bool :=
   decide (hm 9 0 ≤ s ∧ f ≤ hm 11 0) || decide (hm 13 0 ≤ s ∧ f ≤ hm 16 0) ||
   decide (hm 19 0 ≤ s ∧ f ≤ hm 22 0)
 
@@ -195,7 +194,7 @@ input. -/
 def downtownOk (p : Parade) (routeLimitsMet : Bool) : Bool :=
   routeLimitsMet && decide (p.start ≤ p.finish) &&
   (if p.weekendOrHoliday then decide (p.intersections ≤ 25 ∧ p.minutes ≤ 180)
-   else decide (p.intersections ≤ 10) && inWindow p.start p.finish)
+   else decide (p.intersections ≤ 10) && weekdayDowntownWindowOk p.start p.finish)
 
 /-- § 25-104(b)(3): on a weekday a parade "must be completed in no more than one
 hour, and must begin at 10:00 a.m., 2:00 p.m., or 7:00 p.m." -/
@@ -259,17 +258,18 @@ animals, floats, or motorized vehicles". **A choice:** "any number" means one
 or more. -/
 def insuranceNeeded (p : Parade) : Bool := 0 < p.animals + p.floats + p.vehicles
 
-/-- § 25-112(c): limits in dollars: property damage $1,000,000 each occurrence,
+/-- § 25-112(c): limits, in cents: property damage $1,000,000 each occurrence,
 bodily injury or death $1,000,000 each occurrence, automobile $1,000,000
 combined single limit. -/
 structure ParadePolicy where
-  propertyPerOcc : Nat
-  bodilyPerOcc : Nat
-  autoCSL : Nat
+  propertyPerOcc : Cents
+  bodilyPerOcc : Cents
+  autoCSL : Cents
   deriving DecidableEq, Repr
 
 def paradePolicyOk (q : ParadePolicy) : Bool :=
-  1_000_000 ≤ q.propertyPerOcc && 1_000_000 ≤ q.bodilyPerOcc && 1_000_000 ≤ q.autoCSL
+  dollars 1_000_000 ≤ q.propertyPerOcc && dollars 1_000_000 ≤ q.bodilyPerOcc &&
+    dollars 1_000_000 ≤ q.autoCSL
 
 /-- § 25-112(a), (b): proof "not less than ten business days before"; else no
 final permit, and the conditional permit "shall be revoked by operation of law".
@@ -347,23 +347,23 @@ structure Moment where
   minute : Nat
   deriving DecidableEq, Repr
 
-def Moment.abs (t : Moment) : Nat := t.day * 1440 + t.minute
+def Moment.abs (t : Moment) : Nat := t.day * minutesPerDay + t.minute
 
 /-- § 25-151 "National bid event period means the period commencing at 12:01
 a.m. on the fourteenth day prior to commencement of and ending at 11:59 p.m. on
 the third day after the end of" the event. § 25-152: Article IV applies only
 then. Days `firstDay` and `lastDay` of the event (`14 ≤ firstDay`). -/
 def inPeriod (firstDay lastDay : Nat) (t : Moment) : Bool :=
-  decide ((firstDay - 14) * 1440 + 1 ≤ t.abs ∧ t.abs ≤ (lastDay + 3) * 1440 + hm 23 59)
+  decide ((firstDay - 14) * minutesPerDay + 1 ≤ t.abs ∧
+    t.abs ≤ (lastDay + 3) * minutesPerDay + hm 23 59)
 
 /-- § 25-153: "it shall be unlawful for any person to erect ... or to use ...
 any tent within the safety zones other than those sanctioned and authorized by
 the city and the event producing entity", during the period. No penalty is
-stated in § 25-153; § 1-6(a) gives up to $500 a day. -/
+stated in § 25-153; § 1-6(a) gives up to $500 a day (`Common.generalFineCap`,
+`Common.generalMaxFine`). -/
 def tentUnlawful (inPeriodNow inActiveZone sanctioned : Bool) : Bool :=
   inPeriodNow && inActiveZone && !sanctioned
-
-def tentMaxFinePerDay : Nat := 500
 
 /-- § 25-155(b): rates "established not more than six months prior to the
 beginning of the national bid event period and not less than one month before".
@@ -471,11 +471,11 @@ inductive Party where
 
 /-- § 25-166(a)(6), literally: "A responsible party as defined in section
 25-168(a)(3)" — the third kind, the property owner. -/
-def unpaidGroundLiteral (who : Party) (balance : Nat) : Bool :=
+def unpaidGroundLiteral (who : Party) (balance : Cents) : Bool :=
   who == .propertyOwner && 0 < balance
 
 /-- Read as the whole § 25-168(a) definition. -/
-def unpaidGroundWhole (_who : Party) (balance : Nat) : Bool := 0 < balance
+def unpaidGroundWhole (_who : Party) (balance : Cents) : Bool := 0 < balance
 
 /-- § 25-166(a): grounds to revoke or suspend, (1)–(6). (1) includes exceeding
 "the maximum attendance listed in the approved permit application"; (5) "two or
@@ -533,7 +533,7 @@ an approved event control plan"; (c) "a fine not to exceed $2,000.00". -/
 def offense25_169a (hasPermit suspendedOrRevoked violatesPlan : Bool) : Bool :=
   !hasPermit || suspendedOrRevoked || violatesPlan
 
-def maxFine25_169 : Nat := 2_000
+def maxFine25_169 : Cents := dollars 2_000
 
 /-! ## 3. Statements and proofs -/
 
@@ -550,14 +550,15 @@ example : intersectionCharge 100_00 20 = 800_00 ∧ intersectionCharge 100_00 12
 
 /-- A weekday downtown parade that satisfies the time windows lasts at most
 three hours, the weekend limit. -/
-theorem weekday_windows_at_most_three_hours (s f : Nat) (h : inWindow s f = true) :
+theorem weekday_windows_at_most_three_hours (s f : Nat) (h : weekdayDowntownWindowOk s f = true) :
     f - s ≤ 180 := by
-  simp only [inWindow, Bool.or_eq_true, decide_eq_true_eq] at h
+  simp only [weekdayDowntownWindowOk, Bool.or_eq_true, decide_eq_true_eq] at h
   simp only [hm] at h
   omega
 
 /-- 9:00 to 11:00 on a weekday downtown is allowed; 10:30 to 11:30 is not. -/
-example : inWindow (hm 9 0) (hm 11 0) = true ∧ inWindow (hm 10 30) (hm 11 30) = false := by decide
+example : weekdayDowntownWindowOk (hm 9 0) (hm 11 0) = true ∧
+    weekdayDowntownWindowOk (hm 10 30) (hm 11 30) = false := by decide
 
 /-- The three weekday start times outside downtown are never conflicting. -/
 theorem weekday_starts_never_conflict (a b : Nat)
@@ -624,8 +625,8 @@ example :
 /-- Proof of insurance nine business days out is too late for a parade with floats. -/
 example :
     let p : Parade := ⟨true, false, false, 0, 60, 5, 1_000, 200, 0, 0, 1, false, false, false⟩
-    insuranceSatisfied p 9 ⟨1_000_000, 1_000_000, 1_000_000⟩ false = false ∧
-    insuranceSatisfied p 10 ⟨1_000_000, 1_000_000, 1_000_000⟩ false = true := by decide
+    insuranceSatisfied p 9 ⟨dollars 1_000_000, dollars 1_000_000, dollars 1_000_000⟩ false = false ∧
+    insuranceSatisfied p 10 ⟨dollars 1_000_000, dollars 1_000_000, dollars 1_000_000⟩ false = true := by decide
 
 /-- A freeway-ramp parade: application and ramp papers both at least 90 days out. -/
 example : paradeFilingTimely 89 0 true = false ∧ rampPapersTimely 90 = true := by decide
@@ -741,7 +742,7 @@ theorem one_duty_off_the_boundaries (t : Nat) (h1 : t ≠ 12 * 60) :
 example : inDefault 30 false = false ∧ inDefault 31 false = true := by decide
 
 /-- Holding the event after suspension is an offense; up to $2,000. -/
-example : offense25_169a true true false = true ∧ maxFine25_169 = 2_000 := by decide
+example : offense25_169a true true false = true ∧ maxFine25_169 = dollars 2_000 := by decide
 
 /-- A written follow-up 25 hours after a verbal revocation is late. -/
 example : writtenFollowUpOk (24 * 60) = true ∧ writtenFollowUpOk (25 * 60) = false := by decide

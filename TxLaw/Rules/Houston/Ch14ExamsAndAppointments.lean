@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 14 (part 2): civil service Rules 4–10 —
@@ -70,7 +71,7 @@ legal advice.
 
 namespace TxLaw.Rules.Houston.Ch14ExamsAndAppointments
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Local Government Code Chapter 143, whose police and fire classifications
 § 14-74 leaves out (fire fighters and police officers get their own shift pay
@@ -128,19 +129,18 @@ def longevityPay (serviceDays : Nat) : Cents := min (2_00 * (serviceDays / 365))
 
 /-! ### § 14-74: shift differential -/
 
-/-- Minutes since midnight: `hm 18 0` is 6 p.m. -/
-def hm (h m : Nat) : Nat := h * 60 + m
+/- Minutes since midnight: Common's `hm` (`hm 18 0` is 6 p.m.). -/
 
 inductive Shift where
   | day | second | third
   deriving DecidableEq, Repr
 
 /-- § 14-74(a), with "between" including both ends: the shifts a shift starting
-at minute `s` (below 1440) belongs to. -/
+at minute `s` (below `minutesPerDay`) belongs to. The third shift wraps past midnight. -/
 def shiftsOf (s : Nat) : List Shift :=
-  (if hm 5 0 ≤ s ∧ s ≤ hm 12 0 then [.day] else []) ++
-  (if hm 12 0 ≤ s ∧ s ≤ hm 18 0 then [.second] else []) ++
-  (if hm 18 0 ≤ s ∨ s ≤ hm 5 0 then [.third] else [])
+  (if inWindow (hm 5 0) (hm 12 0) s then [.day] else []) ++
+  (if inWindow (hm 12 0) (hm 18 0) s then [.second] else []) ++
+  (if inWindow (hm 18 0) (hm 5 0) s then [.third] else [])
 
 /-- The same with "between" excluding both ends. -/
 def shiftsOfExclusive (s : Nat) : List Shift :=
@@ -208,24 +208,14 @@ def mayAdmit (someoneLeftForGood : Bool) : Bool := !someoneLeftForGood
 /-- § 14-89: papers "shall be kept for a minimum of three years". -/
 def papersRetentionYears : Nat := 3
 
-/-- A business day: Monday to Friday (`Day.weekday` 0–4). -/
-def isBusinessDay (d : Day) : Bool := d.weekday < 5
-
-/-- The `n`th business day after `d` (`fuel` bounds the search). -/
-def addBusinessDays : Nat → Nat → Day → Day
-  | 0, _, d => d
-  | _, 0, d => d
-  | fuel + 1, n + 1, d =>
-    let next : Day := ⟨d.n + 1⟩
-    if isBusinessDay next then addBusinessDays fuel n next else addBusinessDays fuel (n + 1) next
-
 /-- § 14-91: inspection "within five business days after the notice of the
-results". The last day. -/
-def reviewLastDay (notice : Day) : Day := addBusinessDays 20 5 notice
+results". The last day. Business days are Monday to Friday; holidays are not
+skipped (`noHolidays`). -/
+def reviewLastDay (notice : Day) : Day := plusBusinessDays noHolidays notice 5
 
 /-- § 14-92: an appeal "at any time during the five days immediately following
 notice". **A choice:** calendar days, as written. The last day. -/
-def appealLastDay (notice : Day) : Day := ⟨notice.n + 5⟩
+def appealLastDay (notice : Day) : Day := periodEndStrict notice 5
 
 /-- § 14-93: a corrected rating moves the name, but the correction "shall not
 invalidate any appointment previously made from such list". -/
@@ -441,11 +431,12 @@ theorem noon_start_two_rates :
     differentials (hm 12 0) = [0, 25] ∧ differentials (hm 18 0) = [25, 35] := by decide
 
 /-- Every other start is in exactly one shift. -/
-theorem other_starts_one_shift (s : Nat) (h : s < 1440)
+theorem other_starts_one_shift (s : Nat) (h : s < minutesPerDay)
     (h1 : s ≠ hm 5 0) (h2 : s ≠ hm 12 0) (h3 : s ≠ hm 18 0) : (shiftsOf s).length = 1 := by
-  simp only [shiftsOf, hm] at *
-  by_cases a : 300 ≤ s ∧ s ≤ 720 <;> by_cases b : 720 ≤ s ∧ s ≤ 1080 <;>
-    by_cases c : 1080 ≤ s ∨ s ≤ 300 <;> simp [a, b, c] <;> omega
+  simp only [shiftsOf, inWindow, hm, minutesPerDay] at *
+  by_cases a1 : 300 ≤ s <;> by_cases a2 : s ≤ 720 <;> by_cases a3 : 720 ≤ s <;>
+    by_cases a4 : s ≤ 1080 <;> by_cases a5 : 1080 ≤ s <;> by_cases a6 : s ≤ 300 <;>
+    simp [a1, a2, a3, a4, a5, a6] <;> omega
 
 /-- Read exclusively, the three boundary minutes belong to no shift. -/
 theorem exclusive_reading_gaps :
@@ -471,7 +462,7 @@ example : reviewLastDay (date 2026 12 7) = date 2026 12 14 ∧
 the appeal window, and on every weekday but Saturday later. -/
 theorem review_never_shorter :
     (List.range 7).all (fun i =>
-      let d : Day := ⟨(date 2026 12 7).n + i⟩
+      let d : Day := (date 2026 12 7).plus i
       decide (appealLastDay d ≤ reviewLastDay d)) = true := by decide
 
 /-- Default passing grade 70. -/

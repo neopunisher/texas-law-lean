@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 26, Articles IX and X: parking facilities and booting
@@ -50,7 +51,7 @@ reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch26Facilities
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The Occupations Code chapter 2308 sections these articles build on: the
 boot exclusions (§ 26-642(b)(2)), the signs (§ 26-616), and the booting notice
@@ -169,7 +170,7 @@ def payStationsOk (boots specialEvent attendantsCollecting stationsLive : Bool) 
 0.7 footcandles between 6:00 p.m. and 6:00 a.m." Light in tenths of a
 footcandle; minute of the day. -/
 def lightingOk (night unattended : Bool) (tenthsFc m : Nat) : Bool :=
-  !(night || unattended) || !(18 * 60 ≤ m || m ≤ 6 * 60) || 7 ≤ tenthsFc
+  !(night || unattended) || !inWindow (hm 18 0) (hm 6 0) m || 7 ≤ tenthsFc
 
 /-- § 26-623: a special event fee may be collected "only prospectively from the
 drivers of vehicles entering and paying for parking after the initiation of the
@@ -217,19 +218,19 @@ def bootFeeCap : Reason → Option Cents
 of more than one boot on a vehicle may not charge a total amount for the removal
 of the boots that is greater than the amount of the fee for the removal of a
 single boot". -/
-def totalBootFee (perBoot : Nat) (_boots : Nat) : Nat := perBoot
+def totalBootFee (perBoot : Cents) (_boots : Nat) : Cents := perBoot
 
 /-- § 26-662(4): besides the booting fee, only "the unpaid parking fee for the
 immediately preceding 24-hour period and any past due fees for contract
 parking". The most owed, given the daily rate, days unpaid, and contract
 arrears. -/
-def mostOwed (bootFee dailyRate daysUnpaid contractArrears : Nat) : Nat :=
+def mostOwed (bootFee dailyRate : Cents) (daysUnpaid : Nat) (contractArrears : Cents) : Cents :=
   bootFee + dailyRate * min daysUnpaid 1 + contractArrears
 
 /-- § 26-662(6): remove the boot "not later than one hour after" the request and
 payment; if not, "waive the amount of the fee for removal of a boot, excluding
 any associated parking fees". Minutes to removal. -/
-def feeAfterDelay (bootFee parking minutes : Nat) : Nat :=
+def feeAfterDelay (bootFee parking : Cents) (minutes : Nat) : Cents :=
   (if minutes ≤ 60 then bootFee else 0) + parking
 
 /-- § 26-662(2): the notice must warn of "the possibility that the vehicle may be
@@ -270,9 +271,10 @@ def complaintAnswerTimely (days : Nat) : Bool := days ≤ 5
 
 /-- § 26-661: general liability "$500,000.00 each Occurrence and $500,000.00
 Annual Aggregate", automobile "$500,000.00 Combined Single Limit per Accident",
-tail coverage "for two years", 30 days' notice of cancellation. Dollars, days. -/
-def bootInsuranceOk (occ agg auto tailDays noticeDays : Nat) : Bool :=
-  500_000 ≤ occ && 500_000 ≤ agg && 500_000 ≤ auto && 2 * 365 ≤ tailDays && 30 ≤ noticeDays
+tail coverage "for two years", 30 days' notice of cancellation. Cents, days. -/
+def bootInsuranceOk (occ agg auto : Cents) (tailDays noticeDays : Nat) : Bool :=
+  dollars 500_000 ≤ occ && dollars 500_000 ≤ agg && dollars 500_000 ≤ auto && 2 * 365 ≤ tailDays &&
+    30 ≤ noticeDays
 
 /-- § 26-663(b)–(c): background checks before an employee boots; notice before a
 new facility. § 26-664: an operator must "(1) Be 18 years of age or older" and
@@ -293,7 +295,8 @@ def suspendable (signViolation opsViolation noWayToPay hazard : Bool) : Bool :=
 
 /-- § 26-10(a): an Article X violation is "a fine of not less than $300.00 nor more
 than $500.00"; Article IX falls under the general $1.00–$200.00. -/
-def fineRange (articleX : Bool) : Nat × Nat := if articleX then (300, 500) else (1, 200)
+def fineRange (articleX : Bool) : Cents × Cents :=
+  if articleX then (dollars 300, dollars 500) else (dollars 1, dollars 200)
 
 /-! ## 3. Statements and proofs -/
 
@@ -339,7 +342,7 @@ example : bootUnlawful true okFacts .nonPayment = false := by decide
 theorem item_5_is_empty : (section26_616bItems.lookup 5) = some "" := by decide
 
 /-- Three boots on one car cost what one does. -/
-theorem many_boots_one_fee (fee n : Nat) : totalBootFee fee n = fee := rfl
+theorem many_boots_one_fee (fee : Cents) (n : Nat) : totalBootFee fee n = fee := rfl
 
 /-- $100 boot, $10 daily rate, three days unpaid, no contract: at most $110. -/
 example : mostOwed 100_00 10_00 3 0 = 110_00 := by decide

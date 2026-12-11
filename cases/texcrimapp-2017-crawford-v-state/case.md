@@ -33,4 +33,4 @@ rejected — should fail).
 
 ## Analysis
 
-All claims are stale: the block has no dated rules and § 12.42 was amended after the governing date (in every case at least by Acts 2025, H.B. 1422 and S.B. 1610, eff. 1 September 2025). The CCA's claim holds; the appellant's rejected contention fails, as expected. 2013–2017 amendments to § 12.42 (H.B. 1302, S.B. 1093, S.B. 511, H.B. 2299) concern (c) lists and references, not (d).
+The claims use the dated rules (`punishmentOn`), which read §§ 12.35, 12.42 and 12.425 as in force on the governing date (version `v2011`), so none is stale. The CCA's claim holds; the appellant's rejected contention fails, as expected. 2013–2017 amendments to § 12.42 (H.B. 1302, S.B. 1093, S.B. 511, H.B. 2299) concern (c) lists and references, not (d).

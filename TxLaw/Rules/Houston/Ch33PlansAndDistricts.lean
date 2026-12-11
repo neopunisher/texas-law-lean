@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 33, Articles VIII–XI: super neighborhoods, major plans, heritage and conservation districts
@@ -64,7 +65,7 @@ legal advice.
 
 namespace TxLaw.Rules.Houston.Ch33PlansAndDistricts
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Local Government Code § 211.003 (zoning regulations), § 211.007 (zoning
 commission notice and hearing, which § 33-603(h), (j), (k) incorporate through
@@ -120,7 +121,7 @@ public meetings". -/
 def mtfpMailNoticeNeeded (publicApplicant : Bool) (priorMeetings : Nat) : Bool :=
   !(publicApplicant && decide (2 ≤ priorMeetings))
 
-def mtfpNoticeOk (noticeDay hearingDay : Nat) : Bool := noticeDay + 20 ≤ hearingDay
+def mtfpNoticeOk (noticeDay hearingDay : Nat) : Bool := daysBefore 20 ⟨noticeDay⟩ ⟨hearingDay⟩
 
 /-- The ineligibility bars, in years: § 33-376(d) "two years", § 33-423(h)
 "five years", § 33-443(c) "one year". -/
@@ -201,8 +202,8 @@ def secondaryOk (connectsToPrimary : Bool) : Bool := connectsToPrimary
 least two notification signs on each street segment ... no later than 15 days
 before". -/
 def wppNoticeOk (mailDay webDay signDay meetingDay signs : Nat) : Bool :=
-  decide (mailDay + 30 ≤ meetingDay) && decide (webDay + 30 ≤ meetingDay) &&
-  decide (signDay + 15 ≤ meetingDay) && decide (2 ≤ signs)
+  daysBefore 30 ⟨mailDay⟩ ⟨meetingDay⟩ && daysBefore 30 ⟨webDay⟩ ⟨meetingDay⟩ &&
+  daysBefore 15 ⟨signDay⟩ ⟨meetingDay⟩ && decide (2 ≤ signs)
 
 /-! ## §§ 33-441 to 33-446: the transit-oriented development plan -/
 
@@ -276,7 +277,8 @@ def governingPlan (onWPP todEligible : Bool) : String :=
   if onWPP then "WPP" else if todEligible then "TODP" else "none"
 
 /-- § 33-446(a), (c): mail and website "no later than 30 days before". -/
-def todNoticeOk (mailDay webDay meetingDay : Nat) : Bool := mailDay + 30 ≤ meetingDay && webDay + 30 ≤ meetingDay
+def todNoticeOk (mailDay webDay meetingDay : Nat) : Bool :=
+  daysBefore 30 ⟨mailDay⟩ ⟨meetingDay⟩ && daysBefore 30 ⟨webDay⟩ ⟨meetingDay⟩
 
 /-! ## §§ 33-504, 33-505: heritage districts -/
 
@@ -307,15 +309,15 @@ theorem heritage_criteria_reference :
     section505.lookup 'b' = some "application contents" := by decide
 
 /-- § 33-505(f): notice of approval on the website "within 30 days". -/
-def heritageNoticeOk (approvedDay postedDay : Nat) : Bool := postedDay ≤ approvedDay + 30
+def heritageNoticeOk (approvedDay postedDay : Nat) : Bool := withinDaysStrict ⟨approvedDay⟩ ⟨postedDay⟩ 30
 
 /-! ## §§ 33-602 to 33-609: conservation districts -/
 
 /-- § 33-603(e)(1): notice "No more than 60 days after the documents ... are
 in draft form"; (2): "A minimum of 30 days ... between the date of the notice
 and the deadline". -/
-def conservationNoticeOk (draftDay noticeDay : Nat) : Bool := noticeDay ≤ draftDay + 60
-def responseWindowOk (noticeDay deadlineDay : Nat) : Bool := noticeDay + 30 ≤ deadlineDay
+def conservationNoticeOk (draftDay noticeDay : Nat) : Bool := withinDaysStrict ⟨draftDay⟩ ⟨noticeDay⟩ 60
+def responseWindowOk (noticeDay deadlineDay : Nat) : Bool := daysBefore 30 ⟨noticeDay⟩ ⟨deadlineDay⟩
 
 /-- § 33-603(f): "51% or more of the owners to whom notice was sent"; (e)(4):
 public land counts only if a landmark or protected landmark. -/
@@ -369,7 +371,8 @@ def cdProtected : CdWork → Bool
 
 /-- § 33-607(d): HAHC review "completed in no more than 60 days", no deferral
 without the applicant's consent. -/
-def cdReviewLate (submittedDay today : Nat) (completed : Bool) : Bool := !completed && submittedDay + 60 < today
+def cdReviewLate (submittedDay today : Nat) (completed : Bool) : Bool :=
+  !completed && !withinDaysStrict ⟨submittedDay⟩ ⟨today⟩ 60
 
 /-- § 33-609: "intentionally, knowingly, recklessly, or with criminal
 negligence" — any culpable mental state — then the § 1-6 fine. -/
@@ -378,6 +381,9 @@ inductive Culpability where
   deriving DecidableEq, Repr
 
 def cdOffense (violated : Bool) (m : Culpability) : Bool := violated && m != .none_
+
+/-- § 33-609's fine is § 1-6(a)'s, each day a separate offense. -/
+def cdMaxFine (days : Nat) : Cents := generalMaxFine days
 
 /-! ### Questions for case law -/
 

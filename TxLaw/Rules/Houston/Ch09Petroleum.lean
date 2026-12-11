@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 9, Article IV: petroleum operations at IAH
@@ -47,7 +48,7 @@ form (§ 9-222). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch09Petroleum
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Article IV cites no state statute; the state authority for enforcing a
 municipal ordinance. -/

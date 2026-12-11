@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 41: street names and site addresses
@@ -65,7 +66,7 @@ chapter 10, article V), the contents of the title report and survey
 
 namespace TxLaw.Rules.Houston.Ch41StreetNames
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state authority for enforcing municipal ordinances (Local Government
 Code § 54.001); chapter 41 cites no state section of its own. -/
@@ -376,8 +377,9 @@ not be the same color as a street name marker used to identify a public street."
 def markerOk (m : Marker) : Bool := m.approvedByDirector && m.showsPrivate && !m.publicColour
 
 /-- § 1-6(a), applied to the § 41-31 duties: "a fine of not exceeding $500.00 ...
-Each day any violation ... shall continue shall constitute a separate offense." -/
-def maxFineDollars (days : Nat) : Nat := 500 * days
+Each day any violation ... shall continue shall constitute a separate offense."
+That is `Common.generalMaxFine`, in cents. -/
+example : generalMaxFine 1 = dollars 500 := rfl
 
 /-! ### §§ 41-36, 41-38, 41-46: petitions -/
 
@@ -419,11 +421,11 @@ def changePetitionOk (isPublic : Bool) (p : Petition) : Bool :=
 
 /-- § 41-46(c) "The department shall accept comments ... for a period of not
 less than 30 days after providing notice". The first day comments may close. -/
-def earliestCommentClose (notice : Day) : Day := ⟨notice.n + 30⟩
+def earliestCommentClose (notice : Day) : Day := periodEndStrict notice 30
 
 /-- § 41-47(a) "the street name change shall take effect 90 days after the date
-of approval". -/
-def effectiveDay (approval : Day) : Day := ⟨approval.n + 90⟩
+of approval". § 1-2: the day of approval is not counted. -/
+def effectiveDay (approval : Day) : Day := periodEndStrict approval 90
 
 /-- § 41-39 "Notwithstanding any other provision of this division, the director
 may change the street name of a non-public street if the director finds that
@@ -551,7 +553,7 @@ theorem someone_may_change (p : Parcel) : mayChange p ≠ [] := by
 example : markerOk ⟨true, true, true⟩ = false ∧ markerOk ⟨true, true, false⟩ = true := by decide
 
 /-- A marker left wrong for 30 days: up to $15,000 under § 1-6. -/
-example : maxFineDollars 30 = 15_000 := rfl
+example : generalMaxFine 30 = dollars 15_000 := rfl
 
 /-- Every "51 percent" is a majority in the ordinary sense. -/
 theorem fifty_one_implies_majority (s n : Nat) (h : 0 < n) (hm : majority41 s n = true) :

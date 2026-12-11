@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 25, Articles I and II: special events and street functions
@@ -8,8 +9,7 @@ Written from the printed code (Supplement No. 92; Chapter 25 as amended through
 Ord. No. 2022-958), in three passes:
 
 1. **Types** – the facts of a use of city property, an event, a filing (days
-   before the event), deadlines counted in business days, money in dollars or
-   cents.
+   before the event), deadlines counted in business days, money in cents.
 2. **The text, clause by clause** – the § 25-1 policy, the § 25-2 definition of
    a special event, where a permit is needed (§§ 25-3, 25-4), the filing windows
    (§§ 25-5(c), 25-6(b)), the grounds for denial and revocation (§§ 25-7, 25-8,
@@ -97,7 +97,7 @@ safety), which are Bool inputs. A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch25SpecialEvents
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- Chapter 25 cites no Texas statute in Articles I and II; the authority for
 enforcing a city ordinance by fine is Local Government Code § 54.001. -/
@@ -336,9 +336,9 @@ def mayWaiveFees (cityProduced mayorDesignated fundsAvailable : Bool) : Bool :=
 /-! ### §§ 25-14, 25-15, 25-59: insurance and indemnity -/
 
 /-- § 25-14(a): commercial general liability "in an amount not less than
-$500,000.00 per occurrence and $1,000,000.00 aggregate". Dollars. -/
-def minPerOccurrence : Nat := 500_000
-def minAggregate : Nat := 1_000_000
+$500,000.00 per occurrence and $1,000,000.00 aggregate". In cents. -/
+def minPerOccurrence : Cents := dollars 500_000
+def minAggregate : Cents := dollars 1_000_000
 
 /-- § 25-14(b): the insurer gives "15 business days advance written notice of
 cancellation". -/
@@ -346,8 +346,8 @@ def cancellationNoticeBD : Nat := 15
 
 /-- An insurance policy, for § 25-14(a), (b). -/
 structure Policy where
-  perOccurrence : Nat
-  aggregate : Nat
+  perOccurrence : Cents
+  aggregate : Cents
   cancelNoticeBD : Nat
   cityAdditionalInsured : Bool
   texasCarrier : Bool
@@ -395,8 +395,8 @@ def coSponsorFeesWaived (commercial maintained : Bool) : Bool := !commercial && 
 
 /-- § 25-17(b): "No revenue sharing agreement may be approved ... unless all
 city costs are reasonably anticipated to be recovered, or such costs have been
-approved for waiver". Dollars. -/
-def rsaApprovable (cityCosts anticipatedCityReturn : Nat) (waived : Bool) : Bool :=
+approved for waiver". In cents. -/
+def rsaApprovable (cityCosts anticipatedCityReturn : Cents) (waived : Bool) : Bool :=
   waived || cityCosts ≤ anticipatedCityReturn
 
 /-! ### § 25-19: the PPI adjustment -/
@@ -406,14 +406,14 @@ subsequent fiscal year by a percentage equal to the percentage increase to the
 Producers Price Index, if any"; "If there is a decrease or if there is no
 increase ..., the fees for that year shall remain the same". Fee in cents, index
 values as whole numbers. -/
-def ppiAdjust (fee prevIndex curIndex : Nat) : Nat :=
+def ppiAdjust (fee : Cents) (prevIndex curIndex : Nat) : Cents :=
   if 0 < prevIndex ∧ prevIndex < curIndex then fee * curIndex / prevIndex else fee
 
 /-- The dollar fees Articles I to V themselves "set out": none. Every fee is
 "stated ... in the city fee schedule" (§§ 25-5(b), 25-6(b), 25-60(e),
 25-102(f)(2), 25-105(e), 25-156.1, 25-163(b)) or "established by the city council
 by motion" (§ 25-13(a)). -/
-def feesSetOutHerein : List Nat := []
+def feesSetOutHerein : List Cents := []
 
 /-! ### § 25-21 and § 1-6: penalties -/
 
@@ -424,26 +424,19 @@ def offense25_21 (hasPermit suspendedOrRevoked violatesPermit : Bool) : Bool :=
   !hasPermit || suspendedOrRevoked || violatesPermit
 
 /-- § 25-21(b): "a fine not to exceed $2,000.00". -/
-def maxFineArticleI : Nat := 2_000
+def maxFineArticleI : Cents := dollars 2_000
 
-/-- § 1-6(a): where "no specific penalty is provided", "a fine of not exceeding
-$500.00"; "Each day any violation ... shall continue shall constitute a separate
-offense." -/
-def maxFineGeneral : Nat := 500
-
-/-- Highest total fine over `days` days, by § 1-6(a)'s daily count. -/
-def maxFineOver (perOffense days : Nat) : Nat := perOffense * days
+-- § 1-6(a): where "no specific penalty is provided", "a fine of not exceeding
+-- $500.00" (`Common.generalFineCap`); "Each day any violation ... shall continue
+-- shall constitute a separate offense" (`Common.perDay`).
 
 /-- The fine that applies to conducting a function without a permit: § 25-21
 if the function is part of a larger Article I special event, § 1-6 if it is a
 street function or parade alone (§ 25-4(b)). -/
-def fineForUnpermitted (e : Event) (otherParts : Bool) : Nat :=
-  if governedByArticleI e otherParts then maxFineArticleI else maxFineGeneral
+def fineForUnpermitted (e : Event) (otherParts : Bool) : Cents :=
+  if governedByArticleI e otherParts then maxFineArticleI else generalFineCap
 
 /-! ### Article II: street functions -/
-
-/-- Minutes since midnight. -/
-def hm (h m : Nat) : Nat := h * 60 + m
 
 /-- A street function, for § 25-50. -/
 structure Function where
@@ -671,8 +664,8 @@ theorem waiver_sentences_differ :
   refine ⟨rfl, rfl, ?_⟩; intro a h; subst h; rfl
 
 /-- A policy of exactly the minimums meets § 25-14; a dollar less per occurrence does not. -/
-example : policyMeets ⟨500_000, 1_000_000, 15, true, true, true⟩ = true ∧
-    policyMeets ⟨499_999, 1_000_000, 15, true, true, true⟩ = false := by decide
+example : policyMeets ⟨dollars 500_000, dollars 1_000_000, 15, true, true, true⟩ = true ∧
+    policyMeets ⟨dollars 499_999, dollars 1_000_000, 15, true, true, true⟩ = false := by decide
 
 /-- A commercial co-sponsored event never gets the automatic fee waiver of
 § 25-16(c), and always needs a revenue sharing agreement. -/
@@ -681,7 +674,8 @@ theorem commercial_needs_rsa (m : Bool) :
   cases m <;> decide
 
 /-- § 25-17(b): an agreement returning less than the city's costs needs a waiver. -/
-example : rsaApprovable 50_000 40_000 false = false ∧ rsaApprovable 50_000 40_000 true = true := by
+example : rsaApprovable (dollars 50_000) (dollars 40_000) false = false ∧
+    rsaApprovable (dollars 50_000) (dollars 40_000) true = true := by
   decide
 
 /-- The PPI ratchet never lowers a fee. -/
@@ -707,10 +701,10 @@ example : offense25_21 true true false = true ∧ offense25_21 true false false 
 party as part of a festival: § 25-21, $2,000. -/
 theorem street_function_penalty_is_general :
     let bp : Event := ⟨true, true, false, true, false, false, false, true⟩
-    fineForUnpermitted bp false = 500 ∧ fineForUnpermitted bp true = 2_000 := by decide
+    fineForUnpermitted bp false = dollars 500 ∧ fineForUnpermitted bp true = dollars 2_000 := by decide
 
 /-- Three days of an unpermitted street function: up to $1,500. -/
-example : maxFineOver maxFineGeneral 3 = 1_500 := by decide
+example : perDay generalFineCap 3 = dollars 1_500 := by decide
 
 /-- A downtown closure of a major street from 7 p.m. to 11 p.m. on a weekday is
 a minor function; from 5 p.m. it is major. -/

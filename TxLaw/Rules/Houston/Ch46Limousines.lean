@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Houston.Gen
+import TxLaw.Rules.Houston.Common
 
 /-!
 # Houston Code of Ordinances, Chapter 46, Article IV: sightseeing, charter and chauffeured limousine services
@@ -65,7 +66,7 @@ interest); route approval (§ 46-210). A reading aid, not legal advice.
 
 namespace TxLaw.Rules.Houston.Ch46Limousines
 
-open TxLaw.Rules
+open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 46-207(a) requires "commercial automobile liability insurance meeting all
 requirements of Chapter 643 of the Texas Transportation Code"; § 643.101 is
@@ -105,8 +106,8 @@ structure Vehicle where
   luxury : Bool
   /-- inches the factory wheelbase was extended -/
   extension : Nat
-  /-- manufacturer's suggested base price, in dollars -/
-  msrp : Nat
+  /-- manufacturer's suggested base price, in cents -/
+  msrp : Cents
   /-- recognized by the Classic Car Club of America, or of special interest -/
   classicOrSpecial : Bool
   deriving DecidableEq, Repr
@@ -134,12 +135,12 @@ def isLimousine (v : Vehicle) (year : Nat) : Bool :=
   (v.body == .sedan && v.luxury && (v.capacity == 5 || v.capacity == 6) && a ≤ 15) ||
   (v.body == .extended && v.capacity ≤ 15 && a ≤ 10 && 40 ≤ v.extension) ||
   (v.body == .suv && v.luxury && 5 ≤ v.capacity && v.capacity ≤ 9 && a ≤ 15) ||
-  (v.body == .van && 8 ≤ v.capacity && v.capacity ≤ 15 && a ≤ 10 && 32_500 ≤ v.msrp) ||
+  (v.body == .van && 8 ≤ v.capacity && v.capacity ≤ 15 && a ≤ 10 && dollars 32_500 ≤ v.msrp) ||
   isAntique v year || v.classicOrSpecial
 
 /-- § 46-191(d), read so that "passenger van" carries its defined meaning. -/
 def isLimousineVanStrict (v : Vehicle) (year : Nat) : Bool :=
-  isPassengerVan v && v.capacity ≤ 15 && age v.modelYear year ≤ 10 && 32_500 ≤ v.msrp
+  isPassengerVan v && v.capacity ≤ 15 && age v.modelYear year ≤ 10 && dollars 32_500 ≤ v.msrp
 
 /-- § 46-191 "Sightseeing or charter vehicle means a motor vehicle with a
 manufacturer's seating capacity of 16 persons or more, including the driver". -/
@@ -290,8 +291,8 @@ vehicle not submitted on request is suspended until it is. -/
 def mayOperateAfterNotice (noticed reinspectedOk : Bool) : Bool := !noticed || reinspectedOk
 
 /-- § 46-238(b): "not less than $500,000.00 combined single limit per accident". -/
-def limousineInsuranceOk (limitDollars : Nat) (cityInsured : Bool) : Bool :=
-  500_000 ≤ limitDollars && cityInsured
+def limousineInsuranceOk (limit : Cents) (cityInsured : Bool) : Bool :=
+  dollars 500_000 ≤ limit && cityInsured
 
 /-- § 46-238(d): an insurer is released on "written notice ... at least 30 days before". -/
 def insurerReleaseOk (noticeDays : Nat) : Bool := 30 ≤ noticeDays
@@ -340,7 +341,7 @@ def limoFareChangeOk (changeDay reportDay : Nat) : Bool := reportDay ≤ changeD
 /-- A 2020 luxury van seating eight, priced at $40,000, is a limousine under (d)
 in 2025, but not a "passenger van" as defined. -/
 theorem eight_seat_van :
-    let v : Vehicle := ⟨.van, 8, 2020, false, 0, 40_000, false⟩
+    let v : Vehicle := ⟨.van, 8, 2020, false, 0, dollars 40_000, false⟩
     isLimousine v 2025 = true ∧ isPassengerVan v = false ∧ isLimousineVanStrict v 2025 = false := by
   decide
 
@@ -348,7 +349,7 @@ theorem eight_seat_van :
 theorem van_readings_differ_at_eight (v : Vehicle) (y : Nat) (hb : v.body = .van)
     (hc : v.capacity ≠ 8) (hcap : v.capacity ≤ 15) :
     (v.body == .van && 8 ≤ v.capacity && v.capacity ≤ 15 && age v.modelYear y ≤ 10 &&
-      32_500 ≤ v.msrp) = isLimousineVanStrict v y := by
+      dollars 32_500 ≤ v.msrp) = isLimousineVanStrict v y := by
   simp only [isLimousineVanStrict, isPassengerVan, hb]
   by_cases h9 : 9 ≤ v.capacity
   · have h8 : 8 ≤ v.capacity := by omega
@@ -359,7 +360,7 @@ theorem van_readings_differ_at_eight (v : Vehicle) (y : Nat) (hb : v.body = .van
 /-- A 2005 luxury sedan for five: a limousine in 2019 (age 15), not in 2020
 (16) to 2028 (24), and again in 2029 (25) as an antique. -/
 theorem limousine_age_gap :
-    let v : Vehicle := ⟨.sedan, 5, 2005, true, 0, 50_000, false⟩
+    let v : Vehicle := ⟨.sedan, 5, 2005, true, 0, dollars 50_000, false⟩
     isLimousine v 2019 = true ∧ isLimousine v 2020 = false ∧
     isLimousine v 2028 = false ∧ isLimousine v 2029 = true := by decide
 
@@ -385,12 +386,12 @@ theorem round_tour_inside (r : Route) (h1 : r.returnsToOrigin = true) (h2 : r.pu
 /-- With sunset at 8 p.m. and sunrise at 6:30 a.m.: at 8:15 p.m. and at 6:15 a.m.
 a limousine's lights must be on and a sightseeing bus's need not be. -/
 theorem light_windows_differ :
-    let rise := 6 * 3600 + 1800
-    let set := 20 * 3600
-    limousineLightsOn rise set (20 * 3600 + 900) = true ∧
-    sightseeingLightsOn rise set (20 * 3600 + 900) = false ∧
-    limousineLightsOn rise set (6 * 3600 + 900) = true ∧
-    sightseeingLightsOn rise set (6 * 3600 + 900) = false := by decide
+    let rise := hms 6 30 0
+    let set := hms 20 0 0
+    limousineLightsOn rise set (hms 20 15 0) = true ∧
+    sightseeingLightsOn rise set (hms 20 15 0) = false ∧
+    limousineLightsOn rise set (hms 6 15 0) = true ∧
+    sightseeingLightsOn rise set (hms 6 15 0) = false := by decide
 
 /-- Whenever a sightseeing vehicle's lights must be on, so must a limousine's. -/
 theorem sightseeing_window_inside_limousine (r t s : Nat) (h : sightseeingLightsOn r t s = true) :
@@ -425,7 +426,8 @@ example : limoLicenseOffense false false true = true ∧ limoLicenseOffense fals
   decide
 
 /-- § 46-238: $500,000 combined single limit, city named. -/
-example : limousineInsuranceOk 500_000 true = true ∧ limousineInsuranceOk 499_999 true = false := by
+example : limousineInsuranceOk (dollars 500_000) true = true ∧
+    limousineInsuranceOk (dollars 499_999) true = false := by
   decide
 
 /-- § 46-235(a): a renewal filed 60 days ahead is in time; 59 is not. -/

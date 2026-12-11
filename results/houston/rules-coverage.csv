@@ -1,11 +1,11 @@
 chapter,label,heading,status,file,reason,note
 1,1-1,How Code designated and cited,skipped,,administrative,code designation; incorporates Construction Code
-1,1-2,Rules of construction and definitions,covered,Ch01GeneralProvisions.lean,,
+1,1-2,Rules of construction and definitions,covered,Common.lean,,
 1,1-3,Catchlines,skipped,,administrative,
 1,1-4,Amendments to Code,skipped,,administrative,
 1,1-5,Effect of repeal of ordinances,covered,Ch01GeneralProvisions.lean,,
-1,1-6,"General penalty; continuing violations; license revocation, etc",covered,Ch01GeneralProvisions.lean,,
-1,1-7,Aiding or abetting violations,covered,Ch01GeneralProvisions.lean,,
+1,1-6,"General penalty; continuing violations; license revocation, etc",covered,Common.lean,,
+1,1-7,Aiding or abetting violations,covered,Common.lean,,
 1,1-8,Severability of parts of Code,skipped,,administrative,severability
 1,1-9,"Procedures for denial, suspension or revocation of licenses and permits—Generally",covered,Ch01GeneralProvisions.lean,,
 1,1-10,"Same—Specific permits, licenses, and registrations",covered,Ch01GeneralProvisions.lean,,
