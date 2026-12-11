@@ -1,0 +1,579 @@
+import TxLaw.Rules.Core
+
+/-!
+# Civil Practice and Remedies Code §§ 27.003–27.005, 27.008, 27.009: the TCPA motion to dismiss
+
+The Texas Citizens Participation Act (ch. 27) motion to dismiss: when it is
+due, when it must be heard, when the court must rule, what happens if it does
+not, how the court decides, and who pays. Written from the official text as
+downloaded (current through 2025), in three passes:
+
+1. **Types** – the dates of the motion's life, the showings the court weighs,
+   and the facts § 27.009 asks about.
+2. **The text, clause by clause** – § 27.003(b)–(e), § 27.004(a)–(c),
+   § 27.005(a)–(d), § 27.008(a), § 27.009(a)–(c).
+3. **Statements and proofs** – the latest possible ruling date, the order of
+   the deadlines, the dismissal outcome table, the fee table.
+
+Days are whole days counted from a common day 0. "Not later than the 60th day
+after" day `s` is `≤ s + 60`; "not later than 21 days before" day `h` is
+`+ 21 ≤ h`.
+
+Points the words leave open are stated, not settled quietly, each with a
+witness and a `CaseLaw` entry at the end:
+* § 27.004 bounds when the hearing may "**occur**", and § 27.005(a) counts from
+  when it "**concludes**". If "occur" bounds only the start, a timely hearing
+  can put the ruling deadline arbitrarily late (`start_reading_leaves_ruling_unbounded`).
+* § 27.008(a) does not say whether a ruling made after the § 27.005(a) deadline
+  displaces the denial by operation of law (`late_ruling_readings_differ`).
+* § 27.003(c) suspends discovery "until the court has ruled"; if the motion is
+  denied by operation of law, the court never rules (`literal_stay_never_ends`).
+* § 27.009(a) opens "Except as provided by Subsection (c)"; whether that
+  removes all of (a) or only its fee award for a compulsory counterclaim is
+  open (`counterclaim_readings_differ`).
+
+Two points that look open are settled by the printed text and are recorded as
+such, not as questions: § 27.004(a)'s "must be set" limits the hearing date
+(see `s004a`), and § 27.005(d) reaches only a party who may move under
+§ 27.003(a) (see `s003a`, `d_alone_adds_only_non_movants`).
+
+Not modelled: what counts as free speech, petition, association or a
+§ 27.010(b) act (ch. 27 definitions in § 27.001), taken as the caller's
+findings; whether § 27.010(a) exempts the action (taken as a fact); the
+evidence the court may consider (§ 27.006(a)); what "good cause", "docket
+conditions", "frivolous", "reasonable" fees, and "clear and specific evidence"
+mean; the amount of fees or sanctions; § 27.007 findings; the effect of the
+ruling under § 27.0075; appellate procedure beyond § 27.008(a); what becomes of a motion filed
+after the § 27.003(b) deadline (`s003b` is computed, but the text attaches no
+consequence to failing it, so nothing here uses it). This is a reading aid,
+not legal advice.
+-/
+
+namespace TxLaw.Rules.CP.TcpaMotionTimeline
+
+open TxLaw.Rules
+
+/-! ## 1. Types -/
+
+/-- Grounds § 27.004 recognises for a hearing after the 60th day. -/
+structure Excuse where
+  /-- § 27.004(a), (b): "the docket conditions of the court require a later
+  hearing" (of which (b) lets the court take judicial notice). -/
+  docket : Bool := false
+  /-- § 27.004(a): "upon a showing of good cause". -/
+  goodCause : Bool := false
+  /-- § 27.004(a): "by agreement of the parties". -/
+  agreement : Bool := false
+  /-- § 27.004(c): "the court allows discovery under Section 27.006(b)". -/
+  discovery : Bool := false
+  deriving DecidableEq, Repr
+
+/-- The dates in one motion's life, as whole days from a common day 0. -/
+structure Timeline where
+  /-- § 27.003(b): "the date of service of the legal action". -/
+  actionServed : Nat := 0
+  /-- § 27.003(b): days by which the parties' agreement or the court, "on a
+  showing of good cause", extends the time to file. 0 if none. -/
+  motionExtension : Nat := 0
+  /-- § 27.003(b): the day the motion is filed. -/
+  motionFiled : Nat := 0
+  /-- § 27.004(a)–(c): "the date of service of the motion". The text does not
+  tie it to the filing date. -/
+  motionServed : Nat := 0
+  /-- § 27.004: grounds for a later hearing. -/
+  excuse : Excuse := {}
+  /-- § 27.003(d), (e), § 27.004: "the date of the hearing". -/
+  hearingStarts : Nat := 0
+  /-- § 27.005(a): "the date the hearing on the motion concludes".
+  `hearingTimely` requires `hearingStarts ≤ hearingConcludes`. -/
+  hearingConcludes : Nat := 0
+  /-- § 27.003(d): the day the movant gives written notice of the hearing. -/
+  noticeGiven : Nat := 0
+  /-- § 27.003(d): "21 days", unless "otherwise provided by agreement of the
+  parties or an order of the court". -/
+  noticeLead : Nat := 21
+  /-- § 27.003(e): the day the response is filed; `none` if there is none
+  ("the response, if any"). -/
+  response : Option Nat := none
+  /-- § 27.003(e): "seven days", unless otherwise agreed or ordered. -/
+  responseLead : Nat := 7
+  /-- § 27.005(a), § 27.008(a): the day the court rules; `none` if it never does. -/
+  ruling : Option Nat := none
+  deriving DecidableEq, Repr
+
+/-- What the court weighs under § 27.003(a), § 27.005(b)–(d) and § 27.010.
+The protected-activity fields serve both § 27.003(a) (who "may file") and
+§ 27.005(b) (what the movant "demonstrates"); they are taken as the court's
+findings, so one field serves both. -/
+structure Showing where
+  /-- § 27.003(a): the movant is "a government entity, agency, or an official
+  or employee acting in an official capacity", which "a party under this
+  section does not include". -/
+  governmentMovant : Bool := false
+  /-- § 27.010(a): "This chapter does not apply", and neither § 27.010(b) nor
+  (c) brings the action back in. Taken as a fact. -/
+  exempt : Bool := false
+  /-- § 27.003(a), § 27.005(b)(1)(A): the action is based on or in response to
+  the party's exercise of "the right of free speech". -/
+  freeSpeech : Bool := false
+  /-- § 27.003(a), § 27.005(b)(1)(B): "the right to petition". -/
+  petition : Bool := false
+  /-- § 27.003(a), § 27.005(b)(1)(C): "the right of association". -/
+  association : Bool := false
+  /-- § 27.003(a) ("any act of that party in furtherance of the party's
+  communication or conduct described by Section 27.010(b)"), § 27.005(b)(2)
+  ("the act of a party described by Section 27.010(b)"). One finding for both. -/
+  act27010b : Bool := false
+  /-- § 27.005(c): the nonmovant "establishes by clear and specific evidence a
+  prima facie case for each essential element of the claim". -/
+  primaFacie : Bool := false
+  /-- § 27.005(d): the movant "establishes an affirmative defense or other
+  grounds on which the moving party is entitled to judgment as a matter of law". -/
+  defenseAsMatterOfLaw : Bool := false
+  deriving DecidableEq, Repr
+
+/-- How the motion ends. -/
+inductive Disposition where
+  | dismissed | denied | deniedByOperationOfLaw
+  deriving DecidableEq, Repr
+
+/-- What § 27.009 lets or makes a court award. -/
+inductive Award where
+  | mandatory | discretionary | unavailable
+  deriving DecidableEq, Repr
+
+/-- What § 27.009 asks about. -/
+structure FeeFacts where
+  /-- § 27.009(c): the action dismissed is "a compulsory counterclaim". -/
+  compulsoryCounterclaim : Bool := false
+  /-- § 27.009(c): "the counterclaim is frivolous or solely intended for delay". -/
+  counterclaimFrivolous : Bool := false
+  /-- § 27.009(b): "a motion to dismiss ... is frivolous or solely intended to delay". -/
+  motionFrivolous : Bool := false
+  deriving DecidableEq, Repr
+
+/-! ## 2. The text, clause by clause -/
+
+/-- § 27.003(b): the last day to file, "not later than the 60th day after the
+date of service of the legal action", plus any extension. -/
+def s003bDeadline (t : Timeline) : Nat := t.actionServed + 60 + t.motionExtension
+
+/-- § 27.003(b): the motion is filed in time. -/
+def s003b (t : Timeline) : Bool := t.motionFiled ≤ s003bDeadline t
+
+/-- § 27.003(d): notice of the hearing "not later than 21 days before the date
+of the hearing" (or the agreed or ordered lead). -/
+def s003d (t : Timeline) : Bool := t.noticeGiven + t.noticeLead ≤ t.hearingStarts
+
+/-- § 27.003(e): the response, "if any", "not later than seven days before the
+date of the hearing" (or the agreed or ordered lead). -/
+def s003e (t : Timeline) : Bool :=
+  match t.response with
+  | none => true
+  | some r => r + t.responseLead ≤ t.hearingStarts
+
+/-- § 27.004(a): an excuse for a hearing after the 60th day — docket
+conditions, good cause, or agreement. -/
+def excused (e : Excuse) : Bool := e.docket || e.goodCause || e.agreement
+
+/-- § 27.004(a): "must be set not later than the 60th day after the date of
+service of the motion unless" excused; (c) also lets the court "extend the
+hearing date" to allow discovery. "Set" limits the hearing date, not the day
+the setting is made: (a)'s own excuse speaks of docket conditions that
+"require a later hearing", and (b) applies when "the court cannot hold a
+hearing in the time required by Subsection (a)". Both treat the 60-day limit
+as a limit on when the hearing is held. -/
+def s004a (t : Timeline) : Bool :=
+  excused t.excuse || t.excuse.discovery || t.hearingStarts ≤ t.motionServed + 60
+
+/-- § 27.004(a), (b): "in no event shall the hearing occur more than 90 days
+after service of the motion ..., except as provided by Subsection (c)".
+**A choice:** the whole hearing must "occur" in time, so the limit is on the
+day it concludes (`start_reading_leaves_ruling_unbounded`). -/
+def s004ab (t : Timeline) : Bool :=
+  t.excuse.discovery || t.hearingConcludes ≤ t.motionServed + 90
+
+/-- § 27.004(c): with discovery, "in no event shall the hearing occur more than
+120 days after the service of the motion". Same reading of "occur". -/
+def s004c (t : Timeline) : Bool := t.hearingConcludes ≤ t.motionServed + 120
+
+/-- § 27.004 as a whole, for a hearing that concludes no earlier than it
+starts (the text assumes this; the structure does not enforce it). -/
+def hearingTimely (t : Timeline) : Bool :=
+  t.hearingStarts ≤ t.hearingConcludes && s004a t && s004ab t && s004c t
+
+/-- The other reading of "occur": only the hearing's first day is limited. -/
+def hearingTimelyByStart (t : Timeline) : Bool :=
+  t.hearingStarts ≤ t.hearingConcludes && s004a t &&
+    (t.excuse.discovery || t.hearingStarts ≤ t.motionServed + 90) &&
+    t.hearingStarts ≤ t.motionServed + 120
+
+/-- § 27.003(d) restated as a day: the last day notice can be given, `noticeLead`
+days before the hearing. -/
+def noticeLastDay (t : Timeline) : Nat := t.hearingStarts - t.noticeLead
+
+/-- § 27.003(e) restated as a day: the last day a response can be filed. -/
+def responseLastDay (t : Timeline) : Nat := t.hearingStarts - t.responseLead
+
+/-- § 27.005(a): rule "not later than the 30th day following the date the
+hearing on the motion concludes". -/
+def s005aDeadline (t : Timeline) : Nat := t.hearingConcludes + 30
+
+/-- § 27.005(a): the court rules in time. -/
+def s005a (t : Timeline) : Bool :=
+  match t.ruling with
+  | none => false
+  | some r => r ≤ s005aDeadline t
+
+/-- § 27.005(b)(1)(A)–(C) and (b)(2): the movant's showing. -/
+def s005b (s : Showing) : Bool := s.freeSpeech || s.petition || s.association || s.act27010b
+
+/-- § 27.003(a): "If a legal action is based on or is in response to" the
+party's free speech, petition or association, or "arises from any act of that
+party in furtherance of" § 27.010(b) conduct, "that party may file a motion to
+dismiss"; "A party under this section does not include a government entity,
+agency, or an official or employee acting in an official capacity." -/
+def s003a (s : Showing) : Bool :=
+  (s.freeSpeech || s.petition || s.association || s.act27010b) && !s.governmentMovant
+
+/-- § 27.010(a): "This chapter does not apply to" the listed actions (the
+exemption is taken as a fact, after § 27.010(b), (c)). -/
+def s010a (s : Showing) : Bool := !s.exempt
+
+/-- § 27.005(c): "may not dismiss" if the nonmovant makes its prima facie case. -/
+def s005c (s : Showing) : Bool := s.primaFacie
+
+/-- § 27.005(d): "Notwithstanding ... (c), the court shall dismiss" on an
+affirmative defense or judgment as a matter of law. -/
+def s005d (s : Showing) : Bool := s.defenseAsMatterOfLaw
+
+/-- § 27.005(b)–(d) together, for a motion "under Section 27.003" by a party
+who may move under § 27.003(a), in an action § 27.010(a) does not exempt.
+(d)'s "Notwithstanding the provisions of Subsection (c)" displaces (c) only,
+and (d) speaks of "the moving party", which § 27.003(a) limits to a party
+whose action is based on protected activity; so (d) does not reach a movant
+who fails (b). -/
+def dismiss (s : Showing) : Bool :=
+  s003a s && s010a s && s005b s && (!s005c s || s005d s)
+
+/-- For contrast only, a reading the text excludes: (d) applied to any
+non-governmental movant in a non-exempt action, ignoring § 27.003(a)'s
+protected-activity condition. -/
+def dismissDAlone (s : Showing) : Bool :=
+  !s.governmentMovant && s010a s && ((s005b s && !s005c s) || s005d s)
+
+/-- § 27.008(a): "If a court does not rule ... in the time prescribed by
+Section 27.005, the motion is considered to have been denied by operation of
+law and the moving party may appeal." **A choice:** a ruling after the deadline
+does not undo the denial (`late_ruling_readings_differ`). -/
+def s008a (t : Timeline) : Bool := !s005a t
+
+/-- How the motion ends. -/
+def disposition (t : Timeline) (s : Showing) : Disposition :=
+  if s008a t then .deniedByOperationOfLaw else if dismiss s then .dismissed else .denied
+
+/-- The other reading of § 27.008(a): a late ruling takes effect; only a court
+that never rules leaves the denial by operation of law standing. -/
+def dispositionLateCounts (t : Timeline) (s : Showing) : Disposition :=
+  match t.ruling with
+  | none => .deniedByOperationOfLaw
+  | some _ => if dismiss s then .dismissed else .denied
+
+/-- § 27.003(c), read literally: from the filing of the motion, discovery not
+allowed under § 27.006(b) is "suspended until the court has ruled". -/
+def s003cLiteral (t : Timeline) (allowed : Bool) (day : Nat) : Bool :=
+  !allowed && t.motionFiled ≤ day &&
+    match t.ruling with
+    | none => true
+    | some r => day < r
+
+/-- § 27.003(c). **A choice:** a denial by operation of law ends the stay
+like a ruling, on the day after the § 27.005(a) deadline
+(`literal_stay_never_ends`). -/
+def s003c (t : Timeline) (allowed : Bool) (day : Nat) : Bool :=
+  !allowed && t.motionFiled ≤ day && day ≤ s005aDeadline t &&
+    match t.ruling with
+    | none => true
+    | some r => day < r
+
+/-- § 27.009(a)(1): on dismissal the court "shall award to the moving party
+court costs and reasonable attorney's fees", "Except as provided by Subsection
+(c)". **A choice:** that exception takes the whole of (a) away from a dismissed
+compulsory counterclaim (`counterclaim_readings_differ`). -/
+def s009a1 (dismissed : Bool) (f : FeeFacts) : Award :=
+  if dismissed && !f.compulsoryCounterclaim then .mandatory else .unavailable
+
+/-- § 27.009(a)(2): the court "may award ... sanctions", same exception. -/
+def s009a2 (dismissed : Bool) (f : FeeFacts) : Award :=
+  if dismissed && !f.compulsoryCounterclaim then .discretionary else .unavailable
+
+/-- § 27.009(b): if the motion "is frivolous or solely intended to delay, the
+court may award court costs and reasonable attorney's fees to the responding
+party". -/
+def s009b (f : FeeFacts) : Award := if f.motionFrivolous then .discretionary else .unavailable
+
+/-- § 27.009(c): dismissal of a compulsory counterclaim — the court "may award
+... reasonable attorney's fees" if it is "frivolous or solely intended for delay". -/
+def s009c (dismissed : Bool) (f : FeeFacts) : Award :=
+  if dismissed && f.compulsoryCounterclaim && f.counterclaimFrivolous then .discretionary
+  else .unavailable
+
+/-- The movant's attorney's fees: under (a)(1), else under (c). -/
+def movantFees (dismissed : Bool) (f : FeeFacts) : Award :=
+  match s009a1 dismissed f with
+  | .mandatory => .mandatory
+  | _ => s009c dismissed f
+
+/-- The other reading: "Except as provided by (c)" displaces only the fee
+award; court costs stay mandatory on any dismissal. -/
+def movantCostsFeeOnlyException (dismissed : Bool) : Award :=
+  if dismissed then .mandatory else .unavailable
+
+/-! ## 3. Statements and proofs -/
+
+/-- The sections this file reads. -/
+def cites : List (Code × String) :=
+  [(.CP, "27.003"), (.CP, "27.004"), (.CP, "27.005"), (.CP, "27.006"), (.CP, "27.008"),
+   (.CP, "27.009"), (.CP, "27.010")]
+
+-- Executable check, not a kernel proof: every section cited above is in the corpus.
+#guard citesExist cites
+
+/-! ### The timeline -/
+
+/-- **The latest possible ruling date.** If the hearing complies with § 27.004
+and the court rules within § 27.005(a), the ruling comes no later than 150
+days after service of the motion with discovery under § 27.006(b), and 120
+days without it — even with no excuse at all, because the 60-day limit is on
+the hearing date while the 90-day limit is on its conclusion. -/
+theorem latest_ruling (t : Timeline) (r : Nat) (hh : hearingTimely t = true)
+    (hr : t.ruling = some r) (hok : s005a t = true) :
+    r ≤ t.motionServed + (if t.excuse.discovery then 150 else 120) := by
+  simp only [hearingTimely, s004a, s004ab, s004c, s005a, s005aDeadline, hr,
+    Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hh hok
+  have hok := of_decide_eq_true hok
+  obtain ⟨⟨⟨_, _⟩, h90⟩, h120⟩ := hh
+  split
+  · omega
+  · rename_i hd
+    rcases h90 with h | h
+    · exact absurd h hd
+    · omega
+
+/-- Both bounds are reached. -/
+theorem latest_ruling_attained :
+    (∃ t : Timeline, hearingTimely t ∧ s005a t ∧ t.ruling = some 150) ∧
+    (∃ t : Timeline, t.excuse = {} ∧ hearingTimely t ∧ s005a t ∧ t.ruling = some 120) :=
+  ⟨⟨{ excuse := { discovery := true }, hearingStarts := 120, hearingConcludes := 120,
+      ruling := some 150 }, by decide⟩,
+   ⟨{ hearingStarts := 60, hearingConcludes := 90, ruling := some 120 }, by decide⟩⟩
+
+/-- Counted from service of the suit: with no extension of the filing time and
+the motion served the day it is filed, a timely ruling comes no later than day
+210 (60 + 120 + 30) after the suit was served if discovery is allowed under
+§ 27.006(b), and day 180 (60 + 90 + 30) if not. The equality of filing and
+service is a hypothesis; the text does not require it. -/
+theorem latest_ruling_from_suit (t : Timeline) (r : Nat) (hf : s003b t = true)
+    (hx : t.motionExtension = 0) (hs : t.motionServed = t.motionFiled)
+    (hh : hearingTimely t = true) (hr : t.ruling = some r) (hok : s005a t = true) :
+    r ≤ t.actionServed + (if t.excuse.discovery then 210 else 180) := by
+  have := latest_ruling t r hh hr hok
+  have hf' : t.motionFiled ≤ t.actionServed + 60 + t.motionExtension :=
+    of_decide_eq_true hf
+  split at this <;> split <;> simp_all <;> omega
+
+/-- **The deadlines come in order.** With the default leads and no excuse,
+the last day for notice under § 27.003(d) falls exactly 14 days before the
+last day for a response under (e), which falls before the hearing, which
+falls before the § 27.005(a) ruling deadline; and by § 27.004(a) the notice
+must be given by day 39 after service of the motion and the response filed by
+day 53. -/
+theorem deadline_order (t : Timeline) (r : Nat) (hx : t.excuse = {})
+    (hl : t.noticeLead = 21) (hrl : t.responseLead = 7) (hresp : t.response = some r)
+    (ha : s004a t = true) (hn : s003d t = true) (he : s003e t = true)
+    (hc : t.hearingStarts ≤ t.hearingConcludes) :
+    noticeLastDay t + 14 = responseLastDay t ∧ responseLastDay t < t.hearingStarts ∧
+      t.hearingStarts < s005aDeadline t ∧
+      t.noticeGiven ≤ noticeLastDay t ∧ r ≤ responseLastDay t ∧
+      noticeLastDay t ≤ t.motionServed + 39 ∧ responseLastDay t ≤ t.motionServed + 53 := by
+  simp only [noticeLastDay, responseLastDay, s004a, s003d, s003e, excused, s005aDeadline,
+    hx, hl, hrl, hresp, Bool.or_false, Bool.false_or, decide_eq_true_eq] at *
+  omega
+
+/-- Without an excuse, and with notice given no earlier than service of the
+motion, the hearing must begin between day 21 and day 60 after service: a
+40-day window. -/
+theorem window_without_excuse (t : Timeline) (he : t.excuse = {}) (hl : t.noticeLead = 21)
+    (hn : t.motionServed ≤ t.noticeGiven) (hd : s003d t = true) (ha : s004a t = true) :
+    t.motionServed + 21 ≤ t.hearingStarts ∧ t.hearingStarts ≤ t.motionServed + 60 := by
+  simp only [s003d, s004a, excused, he, hl, Bool.or_false, Bool.false_or,
+    decide_eq_true_eq] at hd ha
+  omega
+
+/-- **If "occur" limits only the start, nothing bounds the ruling.** For any
+day `n`, a hearing noticed on time that begins on day 30 but concludes on day
+`30 + n` is timely on that reading and puts the § 27.005(a) deadline past
+`n`. -/
+theorem start_reading_leaves_ruling_unbounded (n : Nat) :
+    ∃ t : Timeline, s003d t = true ∧ hearingTimelyByStart t = true ∧
+      n < s005aDeadline t :=
+  ⟨{ hearingStarts := 30, hearingConcludes := 30 + n }, by
+    simp [s003d, hearingTimelyByStart, s004a, s005aDeadline]; omega⟩
+
+/-! ### Ruling and denial by operation of law -/
+
+/-- A showing in a non-exempt action by a non-governmental movant whose only
+possible (b) ground is free speech: `b` is that ground, `c` the nonmovant's
+prima facie case, `d` the movant's defense as a matter of law. -/
+def row (b c d : Bool) : Showing := { freeSpeech := b, primaFacie := c, defenseAsMatterOfLaw := d }
+
+/-- **The outcome table of § 27.005(b)–(d)**, row by row. Without (b) there is
+no dismissal (the movant is not even a party who may move under § 27.003(a));
+with (b), a prima facie case under (c) blocks dismissal unless a (d) defense
+restores it. -/
+theorem outcome_table :
+    dismiss (row false false false) = false ∧
+    dismiss (row false false true) = false ∧
+    dismiss (row false true false) = false ∧
+    dismiss (row false true true) = false ∧
+    dismiss (row true false false) = true ∧
+    dismiss (row true false true) = true ∧
+    dismiss (row true true false) = false ∧
+    dismiss (row true true true) = true := by decide
+
+/-- A government movant, or an exempt action, is never dismissed under ch. 27
+(§ 27.003(a), § 27.010(a)). -/
+theorem ineligible_never_dismissed (s : Showing) (h : s.governmentMovant ∨ s.exempt) :
+    dismiss s = false := by
+  rcases h with h | h <;> simp [dismiss, s003a, s010a, h]
+
+/-- **(c) is an exception narrower than (b).** Every dismissal meets (b); some
+(b) cases are dismissed; (c) removes some (b) cases; and (d) restores dismissal
+in a (c) case. -/
+theorem c_is_narrower :
+    (∀ s, dismiss s = true → s005b s = true) ∧
+    (∃ s, s005b s = true ∧ dismiss s = true) ∧
+    (∃ s, s005b s = true ∧ s005c s = true ∧ dismiss s = false) ∧
+    (∃ s, s005b s = true ∧ s005c s = true ∧ s005d s = true ∧ dismiss s = true) := by
+  refine ⟨?_, ⟨row true false false, by decide⟩, ⟨row true true false, by decide⟩,
+    ⟨row true true true, by decide⟩⟩
+  intro s h
+  simp only [dismiss, Bool.and_eq_true] at h
+  exact h.1.2
+
+/-- **Reading (d) without § 27.003(a) adds only parties who cannot move.**
+Among parties who may move under § 27.003(a), the chosen reading and the
+excluded "(d) alone" reading agree; they differ only for a movant whose action
+is not based on protected activity, who is not "the moving party" of a motion
+"under Section 27.003" at all. -/
+theorem d_alone_adds_only_non_movants :
+    (∀ s, s003a s = true → dismiss s = dismissDAlone s) ∧
+    (∃ s, s003a s = false ∧ dismissDAlone s = true) := by
+  refine ⟨?_, ⟨row false false true, by decide⟩⟩
+  intro s h
+  cases s with
+  | mk g e f p a x c d =>
+    cases g <;> cases e <;> cases f <;> cases p <;> cases a <;> cases x <;> cases c <;>
+      cases d <;> simp_all [dismiss, dismissDAlone, s003a, s010a, s005b, s005c, s005d]
+
+/-- A court that never rules has denied the motion by operation of law, however
+strong the motion: § 27.008(a). -/
+example : disposition { hearingConcludes := 40 } { freeSpeech := true } =
+    .deniedByOperationOfLaw := by decide
+
+/-- A ruling on the 30th day after the hearing concludes is in time. -/
+example : disposition { hearingConcludes := 40, ruling := some 70 } { freeSpeech := true } =
+    .dismissed := by decide
+
+/-- **§ 27.008(a) does not say whether a late ruling counts.** A dismissal
+signed on day 71, one day late: denied by operation of law on the chosen
+reading, dismissed on the other. -/
+theorem late_ruling_readings_differ :
+    ∃ (t : Timeline) (s : Showing), disposition t s = .deniedByOperationOfLaw ∧
+      dispositionLateCounts t s = .dismissed :=
+  ⟨{ hearingConcludes := 40, ruling := some 71 }, { freeSpeech := true }, by decide⟩
+
+/-- **The literal discovery stay never ends when the court never rules.** With
+no ruling, § 27.003(c) read literally still suspends discovery on any later
+day `n`, though the motion was denied by operation of law on day 71; the chosen
+reading ends the stay then. -/
+theorem literal_stay_never_ends (n : Nat) (hn : 71 ≤ n) :
+    s008a { hearingConcludes := 40 } = true ∧
+    s003cLiteral { hearingConcludes := 40 } false n = true ∧
+    s003c { hearingConcludes := 40 } false n = false := by
+  refine ⟨by decide, by simp [s003cLiteral], ?_⟩
+  simp [s003c, s005aDeadline]
+  exact decide_eq_false (by omega)
+
+/-! ### Fees -/
+
+/-- **The fee table.** On dismissal, the movant's attorney's fees are
+mandatory unless the action is a compulsory counterclaim; then they are
+discretionary if it is frivolous or solely for delay, and unavailable
+otherwise. Without dismissal § 27.009(a) and (c) give the movant nothing. -/
+theorem fee_table (f : FeeFacts) :
+    movantFees true f =
+      (if !f.compulsoryCounterclaim then .mandatory
+       else if f.counterclaimFrivolous then .discretionary else .unavailable) ∧
+    movantFees false f = .unavailable := by
+  cases f with
+  | mk cc fr mf => cases cc <;> cases fr <;> exact ⟨rfl, rfl⟩
+
+/-- § 27.009(b) does not turn on how the motion ended: in one case, a motion
+found frivolous can carry fees for the responding party even though the
+action is dismissed and the movant's own fees are mandatory. -/
+example : let f : FeeFacts := { motionFrivolous := true }
+    movantFees true f = .mandatory ∧ s009b f = .discretionary := by
+  decide
+
+/-- **The scope of "Except as provided by Subsection (c)" matters.** For a
+dismissed compulsory counterclaim, court costs are unavailable under § 27.009
+if the exception removes all of (a), and mandatory if it removes only the fee
+award. -/
+theorem counterclaim_readings_differ :
+    s009a1 true { compulsoryCounterclaim := true } = .unavailable ∧
+    movantCostsFeeOnlyException true = .mandatory := by decide
+
+/-! ### Questions for case law
+
+Each answer above that needed a choice, written as a question the courts
+settle. Proved by `sorry` on purpose: see `OpenQuestion` in `TxLaw.Rules.Core`. -/
+
+namespace CaseLaw
+
+/-- `s004ab`, `s004c`, `latest_ruling`; see `start_reading_leaves_ruling_unbounded`. -/
+def meaningOfOccur : OpenQuestion where
+  sections := [(.CP, "27.004"), (.CP, "27.005")]
+  question := "Do the 90- and 120-day limits of § 27.004(a)-(c) on when the hearing may 'occur' \
+    bound the day the hearing concludes (from which § 27.005(a) counts), or only its first day?"
+  assumed := "The day it concludes (`s004ab`, `s004c`)."
+
+/-- `s008a`, `disposition`; see `late_ruling_readings_differ`. -/
+def lateRuling : OpenQuestion where
+  sections := [(.CP, "27.005"), (.CP, "27.008")]
+  question := "Does a ruling made after the § 27.005(a) deadline displace the denial by \
+    operation of law under § 27.008(a)?"
+  assumed := "No; the motion stays denied by operation of law (`s008a`, `disposition`)."
+
+/-- `s003c`; see `literal_stay_never_ends`. -/
+def stayAfterDeemedDenial : OpenQuestion where
+  sections := [(.CP, "27.003"), (.CP, "27.008")]
+  question := "When the motion is denied by operation of law under § 27.008(a), does the \
+    discovery stay of § 27.003(c), which lasts 'until the court has ruled', end?"
+  assumed := "Yes, on the day after the § 27.005(a) deadline (`s003c`)."
+
+/-- `s009a1`, `s009a2`, `movantFees`; see `counterclaim_readings_differ`. -/
+def counterclaimException : OpenQuestion where
+  sections := [(.CP, "27.009")]
+  question := "Does 'Except as provided by Subsection (c)' in § 27.009(a) remove all of (a) \
+    (costs, fees and sanctions) when a compulsory counterclaim is dismissed, or only the fee award?"
+  assumed := "All of (a) (`s009a1`, `s009a2`)."
+
+theorem meaningOfOccur_settled : Settled meaningOfOccur := sorry
+theorem lateRuling_settled : Settled lateRuling := sorry
+theorem stayAfterDeemedDenial_settled : Settled stayAfterDeemedDenial := sorry
+theorem counterclaimException_settled : Settled counterclaimException := sorry
+
+end CaseLaw
+
+end TxLaw.Rules.CP.TcpaMotionTimeline

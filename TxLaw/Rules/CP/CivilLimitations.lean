@@ -1,0 +1,559 @@
+import TxLaw.Rules.Core
+
+/-!
+# Civil Practice and Remedies Code §§ 16.001–16.004, 16.051: limitation periods for personal actions
+
+How long a person has to bring a civil suit, and what a legal disability does
+to that time. Written from the official text as downloaded (current through
+2025), in three passes:
+
+1. **Types** – calendar dates, kinds of action, the facts about the plaintiff.
+2. **The text, clause by clause** – §§ 16.002, 16.003, 16.004 and 16.051 as
+   tests named after their subdivisions (`s002a` is § 16.002(a)), then
+   § 16.001. The three sections § 16.003(a) excepts (§§ 16.010, 16.0031,
+   16.0045) are read as far as the exception needs.
+3. **Statements and proofs**.
+
+The unit is one cause of action, already characterized: whether a petition
+states "debt" or "fraud" is a question for the court and is an input here.
+The day the cause of action accrues is an input too.
+
+Things the text leaves open are stated rather than settled quietly:
+
+* § 16.0045(a) (30 years) and (b) (5 years) can both cover one injury
+  (`s0045_a_and_b_both_apply`). Only (b)(3) has words keeping them apart.
+* § 16.0045(a) and (b) speak of "suit for personal injury", and § 16.003(b)
+  has no exception clause, yet § 16.0045(c) sets the accrual day for a death
+  action arising from the same conduct. This file gives that death action
+  § 16.0045's periods, so that (c) has effect (Gov't Code § 311.021(2)); it is
+  recorded as a choice at `s0045a`, not as a gap.
+* § 16.001(b) does not say how the excluded time is taken out (see `runsFrom`).
+* Whether an action is "a personal action" (§ 16.001(b)) is an input.
+
+Not modelled: characterization and accrual (including the discovery rule and
+§ 16.0031); recovery of real property (Subchapter B, § 16.022); express
+periods outside §§ 16.002–16.004, 16.010 and 16.0045; a disability that never
+ends; § 16.0045(d); death, absence and the other rules of Subchapter D;
+§ 16.072 and Gov't Code § 311.014(b), which move a last day that falls on a
+weekend or holiday. This is a reading aid, not legal advice.
+-/
+
+namespace TxLaw.Rules.CP.CivilLimitations
+
+/-! ## 1. Types -/
+
+/-- A calendar date. The periods here are counted in years, and a year is
+"12 consecutive months" (Gov't Code § 311.005(12)), so days alone will not do.
+Nothing checks that the month and day are real ones. -/
+structure Date where
+  year : Nat
+  month : Nat
+  day : Nat
+  deriving DecidableEq, Repr
+
+/-- Calendar order: year, then month, then day. -/
+instance : LE Date := ⟨fun a b =>
+  a.year < b.year ∨ (a.year = b.year ∧ (a.month < b.month ∨ (a.month = b.month ∧ a.day ≤ b.day)))⟩
+instance : LT Date := ⟨fun a b => ¬ b ≤ a⟩
+
+theorem Date.le_def (a b : Date) : a ≤ b ↔
+    a.year < b.year ∨ (a.year = b.year ∧ (a.month < b.month ∨ (a.month = b.month ∧ a.day ≤ b.day))) :=
+  Iff.rfl
+theorem Date.lt_def (a b : Date) : a < b ↔ ¬ b ≤ a := Iff.rfl
+
+instance (a b : Date) : Decidable (a ≤ b) := decidable_of_iff _ (Date.le_def a b).symm
+instance (a b : Date) : Decidable (a < b) := inferInstanceAs (Decidable (¬ b ≤ a))
+
+def leapYear (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
+
+/-- The day a period of `n` years ends, counted from `d`. Gov't Code
+§ 311.014(c): "the period ends on the same numerical day in the concluding
+month ... unless there are not that many days in the concluding month, in
+which case the period ends on the last day of that month". Only February 29
+can lack its day. Applies here by § 1.002. -/
+def yearsAfter (d : Date) (n : Nat) : Date :=
+  if d.month = 2 ∧ d.day = 29 ∧ leapYear (d.year + n) = false
+  then { year := d.year + n, month := 2, day := 28 }
+  else { d with year := d.year + n }
+
+/-- The later of two dates. -/
+def later (a b : Date) : Date := if a ≤ b then b else a
+
+/-- The kinds of action the block names, one constructor per item of text. -/
+inductive Action where
+  /-- § 16.002(a) -/
+  | maliciousProsecution | libel | slander | breachOfPromiseOfMarriage
+  /-- § 16.002(b): to set aside a sale of property seized under Tax Code ch. 33, subch. E. -/
+  | setAsideSeizureSale
+  /-- § 16.003(a) -/
+  | trespassInjuryToProperty | conversion | takingOrDetaining | personalInjury
+  | forcibleEntryAndDetainer | forcibleDetainer
+  /-- § 16.003(b) -/
+  | injuryResultingInDeath
+  /-- § 16.004(a)(1)–(5) -/
+  | specificPerformanceRealProperty | penalBondRealProperty | debt | fraud | breachOfFiduciaryDuty
+  /-- § 16.004(b): on the bond of an executor, administrator, or guardian. -/
+  | fiduciaryBond
+  /-- § 16.004(c) -/
+  | partnershipAccounts | openOrStatedAccount | mutualCurrentAccount
+  /-- § 16.010(a), which § 16.003(a) excepts. -/
+  | tradeSecrets
+  /-- § 16.051: "an action for the recovery of real property". -/
+  | recoveryOfRealProperty
+  /-- Any other action that has an express limitations period somewhere else. -/
+  | otherWithExpressPeriod
+  /-- Any other action with no express limitations period. -/
+  | otherWithoutExpressPeriod
+  deriving DecidableEq, Repr
+
+/-- One cause of action. -/
+structure Claim where
+  action : Action
+  /-- § 16.0045(a): the injury "arises as a result of conduct that violates"
+  a provision listed in (a)(1)–(6); for a death action, § 16.0045(c)
+  "conduct described by Subsection (a)". -/
+  conductInA : Bool := false
+  /-- § 16.0045(b): the same for (b)(1)–(4). For (b)(3) this means trafficking
+  "other than conduct described by Subsection (a)(4)". -/
+  conductInB : Bool := false
+  deriving DecidableEq, Repr
+
+/-- The day a period is counted from. -/
+inductive Clock where
+  /-- "the day the cause of action accrues" -/
+  | accrual
+  /-- § 16.002(b): "the date the property is sold" -/
+  | sale
+  /-- § 16.004(b): "the day of the death, resignation, removal, or discharge" -/
+  | endOfOffice
+  /-- § 16.010(a): "discovered or by the exercise of reasonable diligence should have been" -/
+  | discovery
+  deriving DecidableEq, Repr
+
+/-- A limitations period: suit "not later than" `years` years after the clock's day. -/
+structure Period where
+  years : Nat
+  clock : Clock := .accrual
+  deriving DecidableEq, Repr
+
+/-- § 16.001(a): the two legal disabilities. -/
+inductive Disability where
+  /-- (a)(1): "younger than 18 years of age, regardless of whether the person
+  is married". `turns18` is the 18th birthday. -/
+  | minor (turns18 : Date)
+  /-- (a)(2): "of unsound mind", from `arises` up to but not including `ends`. -/
+  | unsoundMind (arises ends : Date)
+  deriving DecidableEq, Repr
+
+/-- The first day the person is no longer under the disability. -/
+def Disability.endsOn : Disability → Date
+  | .minor turns18 => turns18
+  | .unsoundMind _ ends => ends
+
+/-- What the block asks about one claim and the person who holds it. -/
+structure Facts where
+  claim : Claim
+  /-- The day the claim's clock names (`Period.clock`): the accrual day, or
+  for §§ 16.002(b), 16.004(b) and 16.010(a) the sale, end of office, or
+  discovery day. -/
+  start : Date
+  /-- § 16.001(b): the day "the cause of action accrues", on which the
+  disability is tested. Only needed where the clock is not accrual
+  (§§ 16.002(b), 16.004(b), 16.010(a)), whose sections do not say when the
+  action accrues; `none` means it is `start`. -/
+  accrues : Option Date := none
+  /-- § 16.001(b): "a person entitled to bring a personal action". Whether
+  the action is a personal one is characterization, left as an input. -/
+  personalAction : Bool := true
+  /-- Every legal disability the person has ever been under (§ 16.001(a)). -/
+  disabilities : List Disability := []
+
+/-! ## 2. The text, clause by clause -/
+
+/-! ### §§ 16.002–16.004, 16.051: which period -/
+
+/-- § 16.002(a): "malicious prosecution, libel, slander, or breach of promise
+of marriage" – one year after accrual. -/
+def s002a (c : Claim) : Bool :=
+  match c.action with
+  | .maliciousProsecution | .libel | .slander | .breachOfPromiseOfMarriage => true
+  | _ => false
+
+/-- § 16.002(b): "to set aside a sale of property seized under Subchapter E,
+Chapter 33, Tax Code" – one year "after the date the property is sold". -/
+def s002b (c : Claim) : Bool := c.action == .setAsideSeizureSale
+
+/-- Personal injury, or (§ 16.0045(c)) "an action for injury resulting in
+death arising as a result of conduct described by Subsection (a) or (b)". -/
+def injuryOrDeath (c : Claim) : Bool :=
+  c.action == .personalInjury || c.action == .injuryResultingInDeath
+
+/-- § 16.0045(a): "suit for personal injury ... if the injury arises as a
+result of conduct that violates" a listed provision – 30 years after accrual.
+**A choice:** the death action of § 16.0045(c) is given this period too.
+(a) says "personal injury" and § 16.003(b) has no exception clause, so the
+words alone would leave the death action at two years. But § 16.003(b)
+already fixes the same accrual day, so on that reading (c) would do nothing;
+Gov't Code § 311.021(2) (applied by § 1.002) presumes "the entire statute is
+intended to be effective", and § 16.0045(d) speaks of "a limitations period
+under this section" for that action as for any other. -/
+def s0045a (c : Claim) : Bool := injuryOrDeath c && c.conductInA
+
+/-- § 16.0045(b): the same for its own list – five years after accrual. The
+death action is read in as for (a). -/
+def s0045b (c : Claim) : Bool := injuryOrDeath c && c.conductInB
+
+/-- § 16.010(a): "misappropriation of trade secrets" – three years from
+discovery. In this model it is its own kind of action, so the "except as
+provided by Section 16.010" of § 16.003(a) is met by classification. -/
+def s010a (c : Claim) : Bool := c.action == .tradeSecrets
+
+/-- § 16.003(a): "trespass for injury to the estate or to the property of
+another, conversion of personal property, taking or detaining the personal
+property of another, personal injury, forcible entry and detainer, and forcible
+detainer" – two years after accrual, "except as provided by Sections 16.010,
+16.0031, and 16.0045". § 16.0031 moves the accrual day, not the period. -/
+def s003a (c : Claim) : Bool :=
+  (match c.action with
+    | .trespassInjuryToProperty | .conversion | .takingOrDetaining | .personalInjury
+    | .forcibleEntryAndDetainer | .forcibleDetainer => true
+    | _ => false)
+  && !(s0045a c || s0045b c)
+
+/-- § 16.003(b): "an action for injury resulting in death" – two years after
+accrual, which is "on the death of the injured person". Unlike (a), (b) has no
+"except as provided" clause. **A choice:** a death action arising from conduct
+in § 16.0045(a) or (b) is left to § 16.0045 (see `s0045a` for why). -/
+def s003b (c : Claim) : Bool :=
+  c.action == .injuryResultingInDeath && !(s0045a c || s0045b c)
+
+/-- § 16.004(a): "(1) specific performance of a contract for the conveyance of
+real property; (2) penalty or damages on the penal clause of a bond to convey
+real property; (3) debt; (4) fraud; or (5) breach of fiduciary duty" – four
+years after accrual. -/
+def s004a (c : Claim) : Bool :=
+  match c.action with
+  | .specificPerformanceRealProperty | .penalBondRealProperty | .debt | .fraud
+  | .breachOfFiduciaryDuty => true
+  | _ => false
+
+/-- § 16.004(b): "on the bond of an executor, administrator, or guardian" –
+four years "after the day of the death, resignation, removal, or discharge". -/
+def s004b (c : Claim) : Bool := c.action == .fiduciaryBond
+
+/-- § 16.004(c): "against his partner for a settlement of partnership
+accounts", "on an open or stated account, or on a mutual and current account
+concerning the trade of merchandise between merchants or their agents or
+factors" – four years after accrual, which is "on the day that the dealings
+in which the parties were interested together cease". -/
+def s004c (c : Claim) : Bool :=
+  match c.action with
+  | .partnershipAccounts | .openOrStatedAccount | .mutualCurrentAccount => true
+  | _ => false
+
+/-- Does the action have "an express limitations period" (§ 16.051)? Either
+one of the clauses above, or one outside this file. -/
+def expressPeriod (c : Claim) : Bool :=
+  s002a c || s002b c || s003a c || s003b c || s004a c || s004b c || s004c c
+    || s010a c || s0045a c || s0045b c || c.action == .otherWithExpressPeriod
+
+/-- § 16.051: "Every action for which there is no express limitations period,
+except an action for the recovery of real property" – four years after accrual. -/
+def s051 (c : Claim) : Bool := !expressPeriod c && c.action != .recoveryOfRealProperty
+
+/-- Every period some clause gives this claim. -/
+def applies (c : Claim) (p : Period) : Bool :=
+  (s002a c && p == ⟨1, .accrual⟩) || (s002b c && p == ⟨1, .sale⟩)
+    || (s003a c && p == ⟨2, .accrual⟩) || (s003b c && p == ⟨2, .accrual⟩)
+    || (s004a c && p == ⟨4, .accrual⟩) || (s004b c && p == ⟨4, .endOfOffice⟩)
+    || (s004c c && p == ⟨4, .accrual⟩) || (s010a c && p == ⟨3, .discovery⟩)
+    || (s0045a c && p == ⟨30, .accrual⟩) || (s0045b c && p == ⟨5, .accrual⟩)
+    || (s051 c && p == ⟨4, .accrual⟩)
+
+/-- The period, where this file has one. `none` means the answer lies outside
+it. **A choice:** when § 16.0045(a) and (b) both cover the injury, (a) is
+taken. (a) lists the narrower offenses (a child or disabled victim), and a
+special provision prevails over a general one (Gov't Code § 311.026). Read as
+two commands to be obeyed together, the text would give five years instead. -/
+def period (c : Claim) : Option Period :=
+  if s0045a c then some ⟨30, .accrual⟩
+  else if s0045b c then some ⟨5, .accrual⟩
+  else if s002a c then some ⟨1, .accrual⟩
+  else if s002b c then some ⟨1, .sale⟩
+  else if s003a c || s003b c then some ⟨2, .accrual⟩
+  else if s010a c then some ⟨3, .discovery⟩
+  else if s004b c then some ⟨4, .endOfOffice⟩
+  else if s004a c || s004c c || s051 c then some ⟨4, .accrual⟩
+  else none
+
+/-! ### § 16.001: legal disability -/
+
+/-- § 16.001(a): is the person under this legal disability on `day`? "(1)
+younger than 18 years of age ... or (2) of unsound mind". -/
+def s001a (d : Disability) (day : Date) : Bool :=
+  match d with
+  | .minor turns18 => decide (day < turns18)
+  | .unsoundMind arises ends => decide (arises ≤ day) && decide (day < ends)
+
+/-- § 16.001(b): the disabilities whose time "is not included" – those "a
+person entitled to bring a personal action" is under "when the cause of
+action accrues"; none if the action is not a personal one. (c) and (d) are why
+nothing else is on the list: a disability that arises later is neither tacked
+on nor suspends the period. **A choice:** when two disabilities exist on the
+accrual day, each is counted under (b) in its own right; that is not tacking,
+because neither is needed to reach the other. -/
+def s001b (personal : Bool) (accrual : Date) (ds : List Disability) : List Disability :=
+  if personal then ds.filter (s001a · accrual) else []
+
+/-- The day the period is counted from once § 16.001(b) is applied: the
+clock's day, or the day the last disability on (b)'s list ends, if later.
+**A choice:** (b) says only that the time "is not included". This takes the
+whole period to run from the day the disability ends, as § 16.022(c) says in
+terms for real property ("after the termination of the legal disability, a
+person has the same time"). Counting from the last day of disability instead
+would end the period one day sooner. Where the clock starts after accrual
+(say, on discovery) and the disability is over by then, no time of disability
+falls in the period and nothing is excluded. -/
+def runsFrom (start : Date) (ds : List Disability) : Date :=
+  ds.foldl (fun acc d => later acc d.endsOn) start
+
+/-- The day the cause of action accrues (`Facts.accrues`, else `start`). -/
+def Facts.accrual (f : Facts) : Date := f.accrues.getD f.start
+
+/-- The last day to bring suit, where this file gives a period. "Not later
+than" includes the day itself. § 16.001(b) is applied to every period here:
+its words are "a limitations period", without limit. It sits in Subchapter A
+and the residual period in Subchapter C, but "for the purposes of this
+subchapter" in (a) limits only the definition, which (b) uses within A. -/
+def lastDay (f : Facts) : Option Date :=
+  (period f.claim).map fun p =>
+    yearsAfter (runsFrom f.start (s001b f.personalAction f.accrual f.disabilities)) p.years
+
+/-! ## 3. Statements and proofs -/
+
+/-- Every section read for this file. -/
+def cites : List (Code × String) :=
+  [(.CP, "1.002"), (.CP, "16.001"), (.CP, "16.002"), (.CP, "16.003"), (.CP, "16.0031"),
+   (.CP, "16.004"), (.CP, "16.0045"), (.CP, "16.010"), (.CP, "16.022"), (.CP, "16.027"),
+   (.CP, "16.028"), (.CP, "16.051"), (.CP, "16.062"), (.CP, "16.063"), (.CP, "16.072"),
+   (.GV, "311.002"), (.GV, "311.005"), (.GV, "311.014"), (.GV, "311.021"), (.GV, "311.026"),
+   (.TX, "33.54"), (.TX, "33.94"), (.TX, "33.95"), (.PE, "22.011")]
+
+#guard citesExist cites
+
+/-- Every section the block's five sections point to, and those point to in
+turn: Tax Code ch. 33 subch. E (§ 16.002(b)); §§ 16.010, 16.0031, 16.0045
+(§ 16.003(a)); ch. 90 (§ 16.0031); the Penal Code (§ 16.0045). None dangles. -/
+def pointsTo : List (Code × String) :=
+  [(.TX, "33.91"), (.TX, "33.911"), (.TX, "33.912"), (.TX, "33.92"), (.TX, "33.93"),
+   (.TX, "33.94"), (.TX, "33.95"), (.CP, "16.010"), (.CP, "16.0031"), (.CP, "16.0045"),
+   (.CP, "90.001"), (.CP, "90.003"), (.CP, "90.004"), (.CP, "90.010"), (.PE, "22.011"),
+   (.PE, "22.021"), (.PE, "21.02"), (.PE, "20A.02"), (.PE, "43.05"), (.PE, "21.11")]
+
+#guard citesExist pointsTo
+
+/-! ### Which period -/
+
+/-- Each claim gets exactly the period `period` reports and no other, as long
+as § 16.0045(a) and (b) do not both cover it. No kind of action is named in
+two of the lists of §§ 16.002–16.004, and § 16.051 takes only what they leave. -/
+theorem one_period (c : Claim) (p : Period) (h : (s0045a c && s0045b c) = false) :
+    applies c p = true ↔ period c = some p := by
+  obtain ⟨a, x, y⟩ := c
+  cases a <;> cases x <;> cases y <;>
+    simp_all [applies, period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
+      s0045a, s0045b, injuryOrDeath, s051, expressPeriod] <;>
+    exact eq_comm
+
+/-- This file leaves exactly two kinds of action without a period: recovery of
+real property, which § 16.051 excepts, and actions whose express period is
+somewhere else. Nothing else falls through. -/
+theorem no_period_only_for (c : Claim) :
+    period c = none ↔
+      c.action = .recoveryOfRealProperty ∨ c.action = .otherWithExpressPeriod := by
+  obtain ⟨a, x, y⟩ := c
+  cases a <;> cases x <;> cases y <;>
+    simp [period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
+      s0045a, s0045b, injuryOrDeath, s051, expressPeriod]
+
+/-- **§ 16.0045(a) and (b) can both apply.** A sexual assault of a child
+without consent violates Penal Code § 22.011(a)(2), listed in (a)(1), and
+§ 22.011(a)(1), listed in (b)(1). The text then says both "not later than 30
+years" and "not later than five years". Only (b)(3) is worded to stay clear
+of (a). `period` records the choice made. -/
+theorem s0045_a_and_b_both_apply :
+    ∃ c : Claim, applies c ⟨30, .accrual⟩ = true ∧ applies c ⟨5, .accrual⟩ = true :=
+  ⟨{ action := .personalInjury, conductInA := true, conductInB := true }, by decide⟩
+
+-- The choice at `s0045a`: a death from conduct in § 16.0045(a) takes 30 years
+-- (accruing at death, § 16.0045(c)); a death from other conduct, § 16.003(b)'s two.
+example : period { action := .injuryResultingInDeath, conductInA := true } = some ⟨30, .accrual⟩ ∧
+    period { action := .injuryResultingInDeath } = some ⟨2, .accrual⟩ := by
+  decide
+
+/-- Only § 16.0045 gives more years than the residual four. Being named in
+§§ 16.002–16.004 or § 16.010 never gives more years; it can only give fewer or
+change the day they are counted from. -/
+theorem only_0045_outlasts_residual (c : Claim) (p : Period)
+    (h : period c = some p) (h4 : 4 < p.years) :
+    (c.action = .personalInjury ∨ c.action = .injuryResultingInDeath) ∧
+      (c.conductInA = true ∨ c.conductInB = true) := by
+  obtain ⟨a, x, y⟩ := c
+  cases a <;> cases x <;> cases y <;>
+    simp [period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
+      s0045a, s0045b, injuryOrDeath, s051, expressPeriod] at h ⊢ <;>
+    (subst h; simp at h4)
+
+/-- The residual period is four years from accrual (§ 16.051). -/
+theorem residual_is_four (c : Claim) (h : s051 c = true) : period c = some ⟨4, .accrual⟩ := by
+  obtain ⟨a, x, y⟩ := c
+  cases a <;> cases x <;> cases y <;>
+    simp_all [period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
+      s0045a, s0045b, injuryOrDeath, s051, expressPeriod]
+
+/-- Every action on § 16.004's four-year list gets four years, never cut down
+by another clause. -/
+theorem four_year_list_is_four (c : Claim) (h : (s004a c || s004b c || s004c c) = true) :
+    (period c).map Period.years = some 4 := by
+  obtain ⟨a, x, y⟩ := c
+  cases a <;> cases x <;> cases y <;>
+    simp_all [period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
+      s0045a, s0045b, injuryOrDeath, s051, expressPeriod]
+
+/-- **The residual period is never shorter than a listed period of four years**
+(nor longer): § 16.051 and § 16.004 give the same number of years. -/
+theorem residual_matches_four_year_list (c c' : Claim) (h : s051 c = true)
+    (h' : (s004a c' || s004b c' || s004c c') = true) :
+    (period c).map Period.years = (period c').map Period.years := by
+  rw [residual_is_four c h, four_year_list_is_four c' h']; rfl
+
+/-! ### Dates -/
+
+theorem Date.le_refl (a : Date) : a ≤ a :=
+  Or.inr ⟨rfl, Or.inr ⟨rfl, Nat.le_refl _⟩⟩
+theorem Date.le_trans {a b c : Date} (h₁ : a ≤ b) (h₂ : b ≤ c) : a ≤ c := by
+  simp only [Date.le_def] at *; omega
+theorem Date.le_of_lt {a b : Date} (h : a < b) : a ≤ b := by
+  simp only [Date.lt_def, Date.le_def] at *; omega
+
+theorem le_later (a b : Date) : a ≤ later a b := by
+  unfold later; split
+  · assumption
+  · exact Date.le_refl a
+
+/-- A later start never gives an earlier end, leap days included. -/
+theorem yearsAfter_mono (a b : Date) (n : Nat) (h : a ≤ b) :
+    yearsAfter a n ≤ yearsAfter b n := by
+  simp only [Date.le_def] at h
+  by_cases hy : a.year = b.year
+  · unfold yearsAfter
+    rw [hy]
+    cases leapYear (b.year + n) <;> simp only [Date.le_def] <;>
+      split <;> split <;> simp_all <;> omega
+  · unfold yearsAfter
+    split <;> split <;> simp only [Date.le_def] <;> omega
+
+-- Accrual on 29 February 2024: two years end on 28 February 2026, four on 29 February 2028.
+example : yearsAfter ⟨2024, 2, 29⟩ 2 = ⟨2026, 2, 28⟩ ∧ yearsAfter ⟨2024, 2, 29⟩ 4 = ⟨2028, 2, 29⟩ := by
+  decide
+
+/-! ### Legal disability -/
+
+theorem le_foldl_later (l : List Disability) (s acc : Date) (h : s ≤ acc) :
+    s ≤ l.foldl (fun acc d => later acc d.endsOn) acc := by
+  induction l generalizing acc with
+  | nil => exact h
+  | cons d tl ih => exact ih _ (Date.le_trans h (le_later acc d.endsOn))
+
+/-- § 16.001(b) only ever moves the start forward. -/
+theorem le_runsFrom (start : Date) (ds : List Disability) : start ≤ runsFrom start ds :=
+  le_foldl_later _ _ _ (Date.le_refl start)
+
+/-- A legal disability never costs the plaintiff time: the last day with
+disabilities is no earlier than it would be for a person with none. -/
+theorem disability_never_shortens (f : Facts) (p : Period) (h : period f.claim = some p) :
+    ∃ d, lastDay f = some d ∧ yearsAfter f.start p.years ≤ d :=
+  ⟨yearsAfter (runsFrom f.start (s001b f.personalAction f.accrual f.disabilities)) p.years,
+    by simp [lastDay, h],
+    yearsAfter_mono _ _ _ (le_runsFrom _ _)⟩
+
+/-- **A minor's last day is the 18th birthday plus the period.** The accrual
+day drops out: a personal claim that accrued at age 3 and one that accrued at
+age 17 expire together, provided the clock has started by the birthday. -/
+theorem minor_lastDay (f : Facts) (p : Period) (turns18 : Date)
+    (hp : period f.claim = some p) (hd : f.disabilities = [.minor turns18])
+    (hpa : f.personalAction = true) (hm : f.accrual < turns18) (hs : f.start ≤ turns18) :
+    lastDay f = some (yearsAfter turns18 p.years) := by
+  simp [lastDay, hp, hd, hpa, runsFrom, s001b, s001a, hm, later, hs, Disability.endsOn]
+
+/-- **§ 16.001(c) and (d): tacking adds nothing.** A disability the person was
+not under on the accrual day changes no deadline, whenever it arises and
+however long it lasts. That covers unsound mind setting in during minority
+(c) and after the period has begun to run (d). This holds by construction of
+`s001b`, which looks only at the accrual day; `no_tacking` below is a case. -/
+theorem later_disability_adds_nothing (f : Facts) (d : Disability)
+    (h : s001a d f.accrual = false) :
+    lastDay { f with disabilities := d :: f.disabilities } = lastDay f := by
+  cases hp : f.personalAction <;>
+    simp [lastDay, runsFrom, s001b, Facts.accrual, hp] at h ⊢ <;> simp [h]
+
+/-- One day decides. A two-year personal injury claim accrues on 2 June 2020.
+If the plaintiff was of unsound mind that day and until 1 March 2025, the last
+day is 1 March 2027. If the unsoundness set in a day after accrual, § 16.001(d)
+applies and the last day is 2 June 2022. -/
+theorem one_day_decides :
+    lastDay { claim := { action := .personalInjury }, start := ⟨2020, 6, 2⟩,
+              disabilities := [.unsoundMind ⟨2020, 6, 2⟩ ⟨2025, 3, 1⟩] } = some ⟨2027, 3, 1⟩ ∧
+    lastDay { claim := { action := .personalInjury }, start := ⟨2020, 6, 2⟩,
+              disabilities := [.unsoundMind ⟨2020, 6, 3⟩ ⟨2025, 3, 1⟩] } = some ⟨2022, 6, 2⟩ := by
+  decide
+
+/-- **§ 16.001(c): no tacking.** A debt accrues on 15 March 2024 to a minor who
+turns 18 on 4 July 2025 and becomes of unsound mind on 1 September 2024,
+until 1 February 2031. The last day is four years after the birthday; tacking
+the unsoundness on would have given four years after 1 February 2031. -/
+theorem no_tacking :
+    lastDay { claim := { action := .debt }, start := ⟨2024, 3, 15⟩,
+              disabilities := [.minor ⟨2025, 7, 4⟩, .unsoundMind ⟨2024, 9, 1⟩ ⟨2031, 2, 1⟩] }
+      = some ⟨2029, 7, 4⟩ ∧
+    yearsAfter ⟨2031, 2, 1⟩ 4 = ⟨2035, 2, 1⟩ := by
+  decide
+
+-- The residual period with a minor: four years after the 18th birthday, not after accrual.
+example :
+    lastDay { claim := { action := .otherWithoutExpressPeriod }, start := ⟨2020, 9, 1⟩,
+              disabilities := [.minor ⟨2030, 5, 10⟩] } = some ⟨2034, 5, 10⟩ := by
+  decide
+-- An action that is not a personal one: § 16.001(b) does not reach it.
+example :
+    lastDay { claim := { action := .otherWithoutExpressPeriod }, start := ⟨2020, 9, 1⟩,
+              personalAction := false, disabilities := [.minor ⟨2030, 5, 10⟩] }
+      = some ⟨2024, 9, 1⟩ := by
+  decide
+-- Trade secrets misappropriated on 1 January 2020 from a minor who turns 18 on
+-- 1 January 2021. Discovered on 1 January 2023, after the disability ended: three
+-- years from discovery. Discovered on 1 June 2020, during it: three years from the birthday.
+example :
+    lastDay { claim := { action := .tradeSecrets }, start := ⟨2023, 1, 1⟩,
+              accrues := some ⟨2020, 1, 1⟩, disabilities := [.minor ⟨2021, 1, 1⟩] }
+      = some ⟨2026, 1, 1⟩ ∧
+    lastDay { claim := { action := .tradeSecrets }, start := ⟨2020, 6, 1⟩,
+              accrues := some ⟨2020, 1, 1⟩, disabilities := [.minor ⟨2021, 1, 1⟩] }
+      = some ⟨2024, 1, 1⟩ := by
+  decide
+
+/-! ### Worked cases -/
+
+-- Libel published 15 March 2024: suit on 15 March 2025 is in time, the 16th is not.
+example : lastDay { claim := { action := .libel }, start := ⟨2024, 3, 15⟩ } = some ⟨2025, 3, 15⟩ := by
+  decide
+example : ¬ ((⟨2025, 3, 16⟩ : Date) ≤ ⟨2025, 3, 15⟩) := by decide
+-- A minor who is also of unsound mind at accrual, until 2031: the later end governs.
+example :
+    lastDay { claim := { action := .debt }, start := ⟨2024, 3, 15⟩,
+              disabilities := [.minor ⟨2025, 7, 4⟩, .unsoundMind ⟨2020, 1, 1⟩ ⟨2031, 2, 1⟩] }
+      = some ⟨2035, 2, 1⟩ := by decide
+-- Recovery of real property: § 16.051 steps aside and this file has no answer.
+example : period { action := .recoveryOfRealProperty } = none := by decide
+
+end TxLaw.Rules.CP.CivilLimitations

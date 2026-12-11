@@ -1,0 +1,6 @@
+name,status,note
+Roofing_And_Water_Proofing_Standards,narrative,"Section 07000 introduction: describes what FPM roofing standards are for; the approved list that follows is encoded"
+**1.01_RELATED_DOCUMENTS,external,"Section 16720 (fire alarm): applies the Contract Documents, General Conditions for Building Construction and Related Work (not in the corpus) to the work"
+***1.01_RELATED_DOCUMENTS,external,"Section 16727 (security monitoring): applies the Contract Documents, General Conditions for Building Construction and Related Work (not in the corpus) to the work"
+****1.01_RELATED_DOCUMENTS,external,"Section 17903 (building automation): applies the Contract Documents, General Conditions for Building Construction and Related Work (not in the corpus) to the work"
+Exhibit_B_(Map_Designating_Sales_Areas),external,"Exhibit B to the Order of 8/8/2023: map of the Bayou City Event Center ballrooms (linked PDF, not in the data); the room designations it depicts are encoded from Order paragraphs 2-3"

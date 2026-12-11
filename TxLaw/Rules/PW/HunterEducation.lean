@@ -1,0 +1,524 @@
+import TxLaw.Rules.Core
+
+/-!
+# Parks and Wildlife Code § 62.014: the hunter education requirement
+
+Written from the official text (current through 2025). Modelled, clause by
+clause: the weapons the requirement reaches (§ 62.014(a), (d)); who must carry
+a certificate when the commission has made the course mandatory (§ 62.014(d));
+the age exemption for persons 17 or older on September 1, 1988, or on the
+implementation date if later (§ 62.014(d)); the companion rules for young
+hunters (§ 62.014(d)); the $15 fee cap (§ 62.014(e)); the offense
+(§ 62.014(j), graded by § 62.013(a) and punished under § 12.406); the 10-day
+request and 90-day deferral (§ 62.014(k)–(l)); the certificate defense
+(§ 62.014(m)); and the service exemptions (§ 62.014(n), reaching Code of
+Criminal Procedure art. 2A.001(1)–(4)).
+
+Theorems: the 1988 cutoff as a birth date (born on or before September 1,
+1971); "whichever is later" as "17 on either date"; a later implementation date
+only widens the exemption; the (n) exemptions reach persons too young for the
+1988 exemption; (n)(3) stops at art. 2A.001(4) (a DPS trooper is exempt, a game
+warden under art. 2A.001(10) is not); if a request can only be made once
+charged, a charge filed more than 10 days after the offense leaves no timely
+request; the start of the 90 days matters; the (m) defense needs no (k) request.
+
+Recorded choices, marked **A choice:** below and listed in `CaseLaw`: how age
+is reckoned; a (k) request is one presented once charged; (l)'s reference to
+"Subsection (d)" read as (k); the 90 days run from the deferral; "hunting with"
+and "accompanied by" in (d) read as one fact. That (n) also lifts (d)'s duty to
+carry a certificate is not a choice: (d) imposes that duty only "If the
+certificate is so required".
+
+Not modelled: the program's content, instructors, county offerings, gifts and
+incentives (§ 62.014(b), (c), (f)–(i)); the disposition of fees under (e);
+whether a device is a "firearm" under (a)(1) (a fact supplied here); violations
+of commission rules other than the certificate and companion rules; § 61.902
+(deferral for antler-spread offenses), which only borrows this section's course.
+This is a reading aid, not legal advice.
+-/
+
+namespace TxLaw.Rules.PW.HunterEducation
+
+/-! ## 1. Types -/
+
+/-- A calendar date. Not checked for validity; the theorems below do not need it. -/
+structure Date where
+  y : Nat
+  m : Nat
+  d : Nat
+  deriving DecidableEq, Repr
+
+/-- `a` is on or before `b`. -/
+def Date.le (a b : Date) : Bool :=
+  a.y < b.y || (a.y == b.y && (a.m < b.m || (a.m == b.m && a.d ≤ b.d)))
+
+theorem Date.le_iff (a b : Date) :
+    a.le b = true ↔ (a.y < b.y ∨ (a.y = b.y ∧ (a.m < b.m ∨ (a.m = b.m ∧ a.d ≤ b.d)))) := by
+  simp [Date.le]
+
+/-- The later of two dates ("whichever is later", § 62.014(d)). -/
+def later (a b : Date) : Date := if a.le b then b else a
+
+/-- What a person hunts with. Whether a device is a firearm under (a)(1) is
+supplied as a fact, not decided here. -/
+inductive Weapon where
+  /-- (a)(1) -/
+  | firearm
+  /-- (a)(2) -/
+  | longBow
+  /-- (a)(2) -/
+  | recurvedBow
+  /-- (a)(2) -/
+  | compoundBow
+  /-- Named in (d) beside archery equipment. -/
+  | crossbow
+  /-- Anything else (for example an air gun, which (a)(1) does not reach). -/
+  | other
+  deriving DecidableEq, Repr
+
+/-- A grown companion: § 62.014(d), "a person who is 17 years of age or older
+and licensed to hunt in Texas". -/
+structure Companion where
+  /-- Age in whole years. -/
+  age : Nat
+  /-- Licensed to hunt in Texas. -/
+  licensed : Bool
+  deriving DecidableEq, Repr
+
+/-- What the commission has done under § 62.014(d). -/
+structure Program where
+  /-- The commission has established a mandatory program and requires the certificate. (d) -/
+  mandatory : Bool := true
+  /-- "the date on which a mandatory hunter education course is implemented". (d)
+  If the program was implemented by age group, the reader supplies the date
+  that applies to the person; this file does not choose. The default is a
+  placeholder, not a date found in the text. -/
+  implemented : Date := ⟨1988, 9, 1⟩
+  /-- The minimum age for participation, if one is set. (d) -/
+  minAge : Option Nat := none
+  /-- The commission has provided that a same or comparable course satisfies (d). -/
+  comparableAccepted : Bool := false
+  deriving DecidableEq, Repr
+
+/-- The hunter. -/
+structure Person where
+  /-- Date of birth. (d), the 1988 exemption and the under-17 rules. -/
+  born : Date
+  /-- Meets the commission's "other requirements" for participation. (d) -/
+  meetsOtherRequirements : Bool := true
+  /-- An honorably discharged veteran of the United States armed forces. (n)(1) -/
+  veteran : Bool := false
+  /-- On active duty as a member of the United States armed forces. (n)(1) -/
+  activeDuty : Bool := false
+  /-- On active duty or previously served in the Texas Army National Guard, Texas
+  Air National Guard, or Texas State Guard. (n)(2) -/
+  texasGuard : Bool := false
+  /-- The subdivisions of Code of Criminal Procedure art. 2A.001 under which the
+  person serves or has served as a peace officer. (n)(3) -/
+  peaceOfficerUnder : List Nat := []
+  /-- Possesses this section's certificate or other evidence of completion while hunting. (d) -/
+  carriesCertificate : Bool := false
+  /-- Completed the same or a comparable course and possesses evidence of it. (d) -/
+  carriesComparable : Bool := false
+  deriving DecidableEq, Repr
+
+/-- One hunt. -/
+structure Hunt where
+  /-- The day of the hunt. -/
+  on : Date
+  /-- What the person hunts with. (a), (d) -/
+  weapon : Weapon
+  /-- The person the hunter is with, if any. (d) -/
+  companion : Option Companion := none
+  deriving DecidableEq, Repr
+
+/-- A prosecution for failing to possess the certificate. Days are day numbers. -/
+structure Case where
+  /-- Day of the alleged offense. (k), (m) -/
+  offense : Nat
+  /-- Day the person was charged. (l) -/
+  charged : Nat
+  /-- Charged with a Class C Parks and Wildlife Code misdemeanor for failing to
+  possess the required certificate. (k) -/
+  classCFailureToPossess : Bool := true
+  /-- Day the oral request or written motion was presented to the court, if any. (k) -/
+  request : Option Nat := none
+  /-- Day the court deferred proceedings. (l) -/
+  deferred : Nat := 0
+  /-- Day the written evidence of completion was presented, if any. (l) -/
+  evidence : Option Nat := none
+  /-- The course was completed after the person was charged. (l) -/
+  completedAfterCharge : Bool := false
+  /-- The course was approved by the department. (l) -/
+  courseApproved : Bool := true
+  /-- The court accepted the evidence. (l) -/
+  evidenceAccepted : Bool := false
+  /-- Produces in court a certificate issued to the person, valid on the day of the offense. (m) -/
+  producesValidCertificate : Bool := false
+  deriving DecidableEq, Repr
+
+/-! ## 2. The text, clause by clause -/
+
+/-- **A choice:** a person is `n` years of age on the `n`th anniversary of
+birth (one born February 29 reaches it on March 1 in a common year), not on
+the day before it as under the old common-law rule. The text does not say. -/
+def reached (n : Nat) (born on : Date) : Bool := Date.le ⟨born.y + n, born.m, born.d⟩ on
+
+/-- September 1, 1988, named in (d). -/
+def sept1988 : Date := ⟨1988, 9, 1⟩
+
+/-- (a)(2): "'Archery equipment' means a long bow, recurved bow, or compound bow." -/
+def a2 : Weapon → Bool
+  | .longBow | .recurvedBow | .compoundBow => true
+  | _ => false
+
+/-- (d): the requirement reaches hunting "with firearms, archery equipment as
+defined in Subsection (a) of this section, or crossbows". -/
+def dWeapon (w : Weapon) : Bool := w == .firearm || a2 w || w == .crossbow
+
+/-- (d), age exemption: "Persons who are 17 years of age or older on September 1,
+1988, or on the date on which a mandatory hunter education course is
+implemented, whichever is later, are exempt". -/
+def dExempt1988 (prog : Program) (p : Person) : Bool :=
+  reached 17 p.born (later sept1988 prog.implemented)
+
+/-- (d): "a person under 17 years of age hunting with a person licensed to hunt
+in Texas who is 17 years of age or older is not required to have certification".
+
+**A choice:** "hunting with" here and "accompanied by" in the minimum-age
+sentence are read as the same fact (`Hunt.companion`). -/
+def dUnder17WithAdult (p : Person) (h : Hunt) : Bool :=
+  !reached 17 p.born h.on &&
+    match h.companion with
+    | some c => 17 ≤ c.age && c.licensed
+    | none => false
+
+/-- (d): persons who "cannot participate ... because they do not meet the
+minimum age or other requirements established by the commission". -/
+def dCannotParticipate (prog : Program) (p : Person) (h : Hunt) : Bool :=
+  (match prog.minAge with
+   | some m => !reached m p.born h.on
+   | none => false) || !p.meetsOtherRequirements
+
+/-- (d): such persons "can only hunt ... if they are accompanied by a person who
+is 17 years of age or older and licensed to hunt in Texas". True when the rule is broken.
+The minimum age is "for participation in the program", which in (d) is the
+mandatory program that subsection establishes, so the rule applies only once
+there is one (`prog.mandatory`). -/
+def dCompanionRuleBroken (prog : Program) (p : Person) (h : Hunt) : Bool :=
+  prog.mandatory && dWeapon h.weapon && !dExempt1988 prog p && dCannotParticipate prog p h &&
+    match h.companion with
+    | some c => !(17 ≤ c.age && c.licensed)
+    | none => true
+
+/-- (n)(1): "an honorably discharged veteran ... or a person who is on active duty". -/
+def n1 (p : Person) : Bool := p.veteran || p.activeDuty
+
+/-- (n)(2): active duty or prior service in the Texas Army or Air National Guard or Texas State Guard. -/
+def n2 (p : Person) : Bool := p.texasGuard
+
+/-- (n)(3): serving or served as "a peace officer described by Article 2A.001(1),
+(2), (3), or (4), Code of Criminal Procedure" (sheriffs and deputies,
+constables, municipal police, DPS officers). -/
+def n3 (p : Person) : Bool := p.peaceOfficerUnder.any fun k => 1 ≤ k && k ≤ 4
+
+/-- (n): exempt "from any requirement to complete a hunter education course". -/
+def nExempt (p : Person) : Bool := n1 p || n2 p || n3 p
+
+/-- (d): "If the certificate is so required, the person must possess the
+certificate or other evidence of completion ... while hunting".
+
+The duty to carry arises only where completion is "so required", so whatever
+lifts the requirement to complete lifts the duty to carry too: the 1988 age
+exemption, the companion exemption for youths, and (n), which exempts "from any
+requirement to complete a hunter education course". The text settles this; it
+is not a choice. -/
+def dMustCarry (prog : Program) (p : Person) (h : Hunt) : Bool :=
+  prog.mandatory && dWeapon h.weapon && !dExempt1988 prog p && !nExempt p &&
+    !dUnder17WithAdult p h
+
+/-- (d): the duty is met by the certificate, or by a comparable course where the
+commission has so provided. -/
+def dSatisfied (prog : Program) (p : Person) : Bool :=
+  p.carriesCertificate || (prog.comparableAccepted && p.carriesComparable)
+
+/-- (j): "A person who violates any provision of this section ... commits an
+offense", here for the certificate and companion rules. -/
+def j (prog : Program) (p : Person) (h : Hunt) : Bool :=
+  (dMustCarry prog p h && !dSatisfied prog p) || dCompanionRuleBroken prog p h
+
+/-- (e): "a fee not to exceed $15". -/
+def e (fee : Cents) : Bool := fee ≤ 15_00
+
+/-- § 62.013(a) makes a violation of the subchapter a Class C Parks and Wildlife
+Code misdemeanor; § 12.406: "a fine of not less than $25 nor more than $500". -/
+def fineInRange (fine : Cents) : Bool := 25_00 ≤ fine && fine ≤ 500_00
+
+/-- (k): "If the commission requires a person to possess a certificate ... and if
+the person is charged with a Class C ... misdemeanor for failing to possess the
+required certificate, the person may present to the court not later than the
+10th day after the date of the alleged offense an oral request or written motion".
+
+**A choice:** the permission arises "if the person is charged", so a request
+counts only if presented on or after the day of the charge (`c.charged ≤ r`). -/
+def k (prog : Program) (c : Case) : Bool :=
+  prog.mandatory && c.classCFailureToPossess &&
+    match c.request with
+    | some r => c.charged ≤ r && r ≤ c.offense + 10
+    | none => false
+
+/-- (l): "If a person requests a hunter safety training course as provided by
+Subsection (d) ..., the court shall defer proceedings".
+
+**A choice:** (d) provides for no request by a charged person to a court (its
+only "request" is residents requesting a class in a county); the court request
+is in (k), so (l) is read as referring to (k). -/
+def lDefer (prog : Program) (c : Case) : Bool := k prog c
+
+/-- (l): the court shall "allow the person 90 days to present written evidence"
+of an approved course completed after the charge, and "shall dismiss the
+charge" if it accepts the evidence.
+
+**A choice:** the 90 days run from the day the court defers, not from the request. -/
+def lDismiss (prog : Program) (c : Case) : Bool :=
+  lDefer prog c && c.completedAfterCharge && c.courseApproved && c.evidenceAccepted &&
+    match c.evidence with
+    | some d => d ≤ c.deferred + 90
+    | none => false
+
+/-- The other reading of (l): the 90 days run from the request. -/
+def lDismissFromRequest (prog : Program) (c : Case) : Bool :=
+  lDefer prog c && c.completedAfterCharge && c.courseApproved && c.evidenceAccepted &&
+    match c.evidence, c.request with
+    | some d, some r => d ≤ r + 90
+    | _, _ => false
+
+/-- (m): a defense if "the person charged produces in court a certificate issued
+to that person that was valid on the date of the alleged offense". -/
+def m (c : Case) : Bool := c.producesValidCertificate
+
+/-! ## 3. Statements and proofs -/
+
+/-- Being 17 on a date is being born on or before the same calendar day 17 years
+earlier. -/
+theorem reached_iff_born_by (born on : Date) (h : 17 ≤ on.y) :
+    reached 17 born on = born.le ⟨on.y - 17, on.m, on.d⟩ := by
+  rw [Bool.eq_iff_iff, reached, Date.le_iff, Date.le_iff]
+  dsimp only
+  omega
+
+/-- "Whichever is later" is the same as being 17 on either date. -/
+theorem later_is_either (prog : Program) (p : Person) :
+    dExempt1988 prog p = (reached 17 p.born sept1988 || reached 17 p.born prog.implemented) := by
+  unfold dExempt1988 later
+  rw [Bool.eq_iff_iff]
+  split <;> rename_i hle <;> rw [Date.le_iff] at hle <;>
+    simp only [Bool.or_eq_true, reached, Date.le_iff, sept1988] at hle ⊢ <;> omega
+
+/-- **The 1988 cutoff.** If the course was implemented on or before September 1,
+1988, the age exemption reaches exactly those born on or before September 1, 1971. -/
+theorem cutoff_1971 (prog : Program) (p : Person) (hi : prog.implemented.le sept1988 = true) :
+    dExempt1988 prog p = p.born.le ⟨1971, 9, 1⟩ := by
+  rw [later_is_either, Bool.eq_iff_iff]
+  rw [Date.le_iff] at hi
+  simp only [Bool.or_eq_true, reached, Date.le_iff, sept1988] at hi ⊢
+  omega
+
+/-- A later implementation date never takes the age exemption away from anyone. -/
+theorem later_implementation_widens (prog : Program) (d : Date) (p : Person)
+    (hd : prog.implemented.le d = true) (hx : dExempt1988 prog p = true) :
+    dExempt1988 { prog with implemented := d } p = true := by
+  rw [later_is_either] at hx ⊢
+  simp only [Bool.or_eq_true] at hx ⊢
+  rcases hx with hx | hx
+  · exact Or.inl hx
+  · right
+    simp only [reached, Date.le] at hx hd ⊢
+    simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hx hd ⊢
+    omega
+
+/-- **The (n) exemptions reach persons too young for the 1988 exemption.** A
+person born in 2000 is not exempt by age under a 1988 program, yet each of
+(n)(1), (n)(2) and (n)(3) alone exempts such a person; and the age exemption
+alone reaches someone with no service. (That the three (n) clauses are separate
+facts is by construction; the legal content is that (n) is not limited by age.) -/
+theorem exemptions_independent :
+    let prog : Program := {}
+    (∃ p : Person, dExempt1988 prog p ∧ ¬ n1 p ∧ ¬ n2 p ∧ ¬ n3 p) ∧
+    (∃ p : Person, ¬ dExempt1988 prog p ∧ n1 p ∧ ¬ n2 p ∧ ¬ n3 p) ∧
+    (∃ p : Person, ¬ dExempt1988 prog p ∧ ¬ n1 p ∧ n2 p ∧ ¬ n3 p) ∧
+    (∃ p : Person, ¬ dExempt1988 prog p ∧ ¬ n1 p ∧ ¬ n2 p ∧ n3 p) :=
+  ⟨⟨{ born := ⟨1960, 1, 1⟩ }, by decide⟩,
+   ⟨{ born := ⟨2000, 1, 1⟩, activeDuty := true }, by decide⟩,
+   ⟨{ born := ⟨2000, 1, 1⟩, texasGuard := true }, by decide⟩,
+   ⟨{ born := ⟨2000, 1, 1⟩, peaceOfficerUnder := [3] }, by decide⟩⟩
+
+/-- **Where (n)(3) stops.** A DPS trooper (art. 2A.001(4)) is exempt; a game
+warden (a Parks and Wildlife officer, art. 2A.001(10)) is not, and neither is
+a district attorney's investigator (art. 2A.001(5)), the first one past the line. -/
+theorem n3_boundary :
+    n3 { born := ⟨1990, 1, 1⟩, peaceOfficerUnder := [4] } = true ∧
+    n3 { born := ⟨1990, 1, 1⟩, peaceOfficerUnder := [5] } = false ∧
+    n3 { born := ⟨1990, 1, 1⟩, peaceOfficerUnder := [10] } = false := by
+  decide
+
+/-- The companion exemption ends on the 17th birthday: the same youth, with the
+same licensed adult, needs no certificate the day before and needs one that day. -/
+example :
+    let prog : Program := {}
+    let p : Person := { born := ⟨2008, 10, 15⟩ }
+    let c : Option Companion := some ⟨40, true⟩
+    dMustCarry prog p ⟨⟨2025, 10, 14⟩, .firearm, c⟩ = false ∧
+    dMustCarry prog p ⟨⟨2025, 10, 15⟩, .firearm, c⟩ = true := by decide
+
+/-- Under the choice `withMeansAccompanied`, a youth under 17 who keeps the
+minimum-age companion rule needs no certificate. -/
+theorem companion_rule_kept_no_certificate (prog : Program) (p : Person) (h : Hunt)
+    (hy : reached 17 p.born h.on = false) (hc : dCannotParticipate prog p h = true)
+    (hw : dWeapon h.weapon = true) (hk : dCompanionRuleBroken prog p h = false) :
+    dMustCarry prog p h = false := by
+  cases hm : prog.mandatory
+  · simp [dMustCarry, hm]
+  simp only [dCompanionRuleBroken, hm, hw, hc, Bool.true_and, Bool.and_true] at hk
+  simp only [dMustCarry, dUnder17WithAdult, hy]
+  cases hx : dExempt1988 prog p
+  · simp only [hx, Bool.not_false, Bool.true_and] at hk
+    cases hco : h.companion with
+    | none => simp [hco] at hk
+    | some c =>
+      simp only [hco, Bool.not_eq_false'] at hk
+      simp [hk]
+  · simp
+
+/-- Without a mandatory program there is no minimum-age companion rule to break:
+a child hunting alone with a rifle commits no offense under (j). -/
+example : j { mandatory := false, minAge := some 9 } { born := ⟨2020, 1, 1⟩ }
+    ⟨⟨2025, 11, 8⟩, .firearm, none⟩ = false := by decide
+
+/-- (a)(2) is closed: a crossbow is not "archery equipment", but (d) names it
+separately; an air gun or other device is reached by neither. -/
+theorem weapons_reached : a2 .crossbow = false ∧ dWeapon .crossbow = true ∧ dWeapon .other = false := by
+  decide
+
+/-- **The 10 days run from the offense, not the charge.** Under the choice in
+`k` that a request is presented only once the person is charged, a person
+charged more than 10 days after the alleged offense cannot make a timely (k)
+request. -/
+theorem late_charge_forecloses_request (prog : Program) (c : Case)
+    (hlate : c.offense + 10 < c.charged) : k prog c = false := by
+  unfold k
+  cases hr : c.request with
+  | none => simp
+  | some r =>
+    simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not, Nat.not_le]
+    omega
+
+/-- **When the 90 days of (l) start matters.** Request on day 5, deferral on day
+30, evidence on day 100: dismissal if they run from the deferral, not if from
+the request. -/
+theorem ninety_day_start_matters :
+    ∃ c : Case, lDismiss {} c = true ∧ lDismissFromRequest {} c = false :=
+  ⟨{ offense := 0, charged := 0, request := some 5, deferred := 30, evidence := some 100,
+     completedAfterCharge := true, evidenceAccepted := true }, by decide⟩
+
+/-- Counting from the request is never more generous when the court defers on or
+after the request. -/
+theorem from_request_is_stricter (prog : Program) (c : Case) (r : Nat) (hr : c.request = some r)
+    (hord : r ≤ c.deferred) (h : lDismissFromRequest prog c = true) : lDismiss prog c = true := by
+  unfold lDismissFromRequest at h
+  unfold lDismiss
+  rw [hr] at h
+  cases he : c.evidence with
+  | none => simp [he] at h
+  | some d =>
+    simp only [he, Bool.and_eq_true, decide_eq_true_eq] at h ⊢
+    exact ⟨h.1, by omega⟩
+
+/-- The fee cap is exact to the cent. -/
+example : e 15_00 = true ∧ e 15_01 = false := by decide
+
+/-- The § 12.406 fine never exceeds the Penal Code's Class C maximum fine
+(`maxFine .classC`, in dollars). -/
+theorem fine_range (fine : Nat) (h : fineInRange fine = true) :
+    fine ≤ maxFine .classC * 100 := by
+  simp only [fineInRange, Bool.and_eq_true, decide_eq_true_eq] at h
+  exact h.2
+
+/-- **The (m) defense needs no (k) request.** A person who never asked for the
+course, so has no deferral and no dismissal under (l), still has the defense of
+producing in court a certificate valid on the day of the offense. -/
+theorem m_without_request :
+    ∃ c : Case, m c = true ∧ k {} c = false ∧ lDismiss {} c = false :=
+  ⟨{ offense := 0, charged := 0, producesValidCertificate := true }, by decide⟩
+
+-- A deer hunter born 1980 with a rifle and no certificate, under a program implemented in 1988: an offense.
+example : j {} { born := ⟨1980, 5, 1⟩ } ⟨⟨2025, 11, 8⟩, .firearm, none⟩ = true := by decide
+-- The same hunter, if an honorably discharged veteran: no offense.
+example : j {} { born := ⟨1980, 5, 1⟩, veteran := true } ⟨⟨2025, 11, 8⟩, .firearm, none⟩ = false := by
+  decide
+-- Born September 1, 1971: 17 on September 1, 1988, so exempt; one day later, not.
+example : dExempt1988 {} { born := ⟨1971, 9, 1⟩ } = true ∧
+    dExempt1988 {} { born := ⟨1971, 9, 2⟩ } = false := by decide
+-- A request on day 10 after the offense is timely; day 11 is not.
+example : k {} { offense := 0, charged := 0, request := some 10 } = true ∧
+    k {} { offense := 0, charged := 0, request := some 11 } = false := by decide
+-- No (k) request where the commission has not required the certificate.
+example : k { mandatory := false } { offense := 0, charged := 0, request := some 3 } = false := by
+  decide
+
+def cites : List (Code × String) :=
+  [(.PW, "62.014"), (.PW, "62.013"), (.PW, "12.406"), (.PW, "61.902"), (.CR, "2A.001")]
+
+#guard citesExist cites
+
+/-! ### Questions for case law -/
+
+namespace CaseLaw
+
+/-- `reached`, and so `dExempt1988`, `cutoff_1971` and the under-17 rules. -/
+def howAgeIsReckoned : OpenQuestion where
+  sections := [(.PW, "62.014")]
+  question := "Under § 62.014(d), is a person '17 years of age' on the 17th anniversary of birth, \
+    or on the day before it as under the common-law rule (which would move the 1988 cutoff \
+    birth date to September 2, 1971)?"
+  assumed := "On the anniversary itself (`reached`); a February 29 birthday is reached on March 1."
+
+/-- `k`, `late_charge_forecloses_request`. -/
+def requestAfterCharge : OpenQuestion where
+  sections := [(.PW, "62.014")]
+  question := "§ 62.014(k) lets a person present a request 'if the person is charged'. Does a \
+    request presented before the charge (for example at the stop, before a citation is filed) count?"
+  assumed := "No: `k` counts only a request presented on or after the day of the charge."
+
+/-- `lDefer`, `lDismiss`. -/
+def lRefersToK : OpenQuestion where
+  sections := [(.PW, "62.014")]
+  question := "§ 62.014(l) applies to a person who 'requests a hunter safety training course as \
+    provided by Subsection (d)', but (d) provides for no request by a charged person to a court \
+    (its only 'request' is residents requesting a class in a county); the court request is in (k). \
+    Does (l) mean the request under (k)?"
+  assumed := "Yes: (l) is triggered by a timely (k) request (`lDefer`)."
+
+/-- `lDismiss`, `ninety_day_start_matters`. -/
+def ninetyDaysStart : OpenQuestion where
+  sections := [(.PW, "62.014")]
+  question := "Under § 62.014(l), do the 90 days to present evidence of completion run from the \
+    request or from the court's deferral of proceedings?"
+  assumed := "From the deferral (`lDismiss`), not the request (`lDismissFromRequest`)."
+
+/-- `dUnder17WithAdult`, `dCompanionRuleBroken`, `companion_rule_kept_no_certificate`. -/
+def withMeansAccompanied : OpenQuestion where
+  sections := [(.PW, "62.014")]
+  question := "In § 62.014(d), is 'hunting with' a licensed person 17 or older (the certification \
+    exemption) the same as being 'accompanied by' one (the minimum-age rule)?"
+  assumed := "Yes: both read the single fact `Hunt.companion`."
+
+theorem howAgeIsReckoned_settled : Settled howAgeIsReckoned := sorry
+theorem requestAfterCharge_settled : Settled requestAfterCharge := sorry
+theorem lRefersToK_settled : Settled lRefersToK := sorry
+theorem ninetyDaysStart_settled : Settled ninetyDaysStart := sorry
+theorem withMeansAccompanied_settled : Settled withMeansAccompanied := sorry
+
+end CaseLaw
+
+end TxLaw.Rules.PW.HunterEducation

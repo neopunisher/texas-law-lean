@@ -1,0 +1,573 @@
+import TxLaw.Rules.Core
+
+/-!
+# Texas Constitution: vote thresholds, the veto clock, and when laws take effect
+
+Art. III §§ 5, 10, 39; art. IV § 14; art. XV § 3; art. XVII § 1; art. III § 2
+read in for the sizes of the houses (31 and 150). Written from the official
+text as downloaded (current through 2025): types, the text clause by clause,
+and what follows from it.
+
+Modelled: the fractions — two-thirds "of all the members elected" (art. XVII
+§ 1(a), art. III § 39), "of the members present" (art. IV § 14, art. XV § 3),
+"of each House" for a quorum (art. III § 10), four-fifths "of its membership"
+(art. III § 5(c)); the order of business (art. III § 5(b)); the Governor's ten
+days "(Sundays excepted)" and twenty days after adjournment (art. IV § 14); the
+ninety-day rule (art. III § 39); notice and adoption of amendments (art. XVII
+§ 1(b)–(c)). Days are whole numbers; day `n` is a Sunday when `n % 7 = 6`.
+Votes are whole members, so "two-thirds of 31" needs 21.
+
+Stated as theorems, not settled quietly: art. IV § 14 measures the second
+house's override by "the members of that House", the first house's by "the
+members present" (`second_house_wording_matters`); no section says whether
+vacancies count in "each House", "membership" or "members elected"
+(`vacancies_move_the_quorum`); nor whether a return on the Sunday after the
+tenth counted day is in time (`sunday_after_the_tenth_day`).
+
+Recorded choices that drive results: a quorum (art. III § 10) is required for
+the override and impeachment votes, which art. IV § 14 and art. XV § 3 do not
+themselves say (`fewest_override_votes_house`, `fewest_convicting_votes`);
+art. III § 5(b) days are counted as calendar days from day 1, and (b) is read
+as exclusive (`mayActOnBill`).
+
+Not modelled: art. III § 5(a); which matters are "emergency" ones; which
+adjournments "prevent" a return (an input; the text does require the
+adjournment to fall inside the ten days, and the model enforces that,
+`late_adjournment_changes_nothing`); the explanatory statement,
+Attorney General approval and publication rate of art. XVII § 1(b); election
+procedure; what a "general appropriation act" is; the Appendix transition
+notes; any practice or case law reading these words. This is a reading aid,
+not legal advice.
+-/
+
+namespace TxLaw.Rules.CN.LegislativeVoteThresholds
+
+/-! ## 1. Types -/
+
+/-- The two houses. -/
+inductive Chamber where
+  | senate | house
+  deriving DecidableEq, Repr
+
+/-- Art. III § 2: "The Senate shall consist of thirty-one members. The House of
+Representatives shall consist of 150 members." -/
+def seats : Chamber → Nat
+  | .senate => 31
+  | .house => 150
+
+/-- One house, on one vote. -/
+structure Vote where
+  /-- "all the members elected" (art. III § 39, art. XVII § 1(a)), "each House"
+  (art. III § 10), "its membership" (art. III § 5(c)), "the members of that
+  House" (art. IV § 14). **A choice:** one number for all of these; with no
+  vacancies, art. III § 2's size (`vacancies_move_the_quorum`). -/
+  members : Nat
+  /-- "members present": art. III § 10, art. IV § 14, art. XV § 3. -/
+  present : Nat
+  /-- Members voting for the measure. -/
+  yeas : Nat
+  /-- Taken "by yeas and nays" and entered on the journal: art. III § 39,
+  art. IV § 14, art. XVII § 1(a). -/
+  yeasAndNays : Bool := true
+  deriving DecidableEq, Repr
+
+/-- A vote whose numbers can happen: no more yeas than present, no more present
+than members. -/
+def Vote.ok (v : Vote) : Bool := v.yeas ≤ v.present && v.present ≤ v.members
+
+/-- A full house (art. III § 2), with `present` there and `yeas` for. -/
+def full (c : Chamber) (present yeas : Nat) : Vote :=
+  { members := seats c, present := present, yeas := yeas }
+
+/-- Art. XVII § 1(a): "at any regular session, or at any special session when
+the matter is included within the purposes for which the session is convened". -/
+inductive Session where
+  | regular
+  /-- `true` when proposing amendments is within the purposes of the call. -/
+  | special (withinCall : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. III § 5(b): the three parts of a regular session. -/
+inductive Phase where
+  | introduction | hearings | action
+  deriving DecidableEq, Repr
+
+/-- What the Governor did with a bill presented to him (art. IV § 14). -/
+inductive GovAction where
+  | signs
+  /-- Returned "with his objections, to the House in which it originated", on that day. -/
+  | returns (day : Nat)
+  /-- Filed "with his objections, in the office of the Secretary of State", with
+  proclamation, on that day. -/
+  | files (day : Nat)
+  | nothing
+  deriving DecidableEq, Repr
+
+/-- A bill presented to the Governor (art. IV § 14). -/
+structure Presentment where
+  /-- Day the bill was presented to the Governor. -/
+  presented : Nat
+  /-- Day of the adjournment that matters to the twenty-day clauses. -/
+  adjournment : Nat := 0
+  /-- "the Legislature, by its adjournment, prevent its return". The text does
+  not say which adjournments prevent a return, so this is an input; but a return
+  can only be prevented while it is still due "within ten days (Sundays
+  excepted)", so it takes effect only with `adjournsWithinTenDays`. -/
+  returnPrevented : Bool := false
+  action : GovAction := .nothing
+  deriving DecidableEq, Repr
+
+/-- Art. XVII § 1(b): the days that matter to notice of a proposed amendment. -/
+structure Notice where
+  /-- "the date of the election". -/
+  election : Nat
+  /-- "The first notice". -/
+  firstNotice : Nat
+  /-- "the second notice". -/
+  secondNotice : Nat
+  /-- When the county clerk posted the amendment "in a public place in the courthouse". -/
+  posted : Nat
+  deriving DecidableEq, Repr
+
+/-! ## 2. The text, clause by clause -/
+
+/-- "`num`/`den` of `whole`" is met by `part`: at least that fraction, so
+`part * den ≥ whole * num`. Whole members only, so it rounds up. -/
+def atLeastFraction (num den part whole : Nat) : Bool := num * whole ≤ den * part
+
+theorem atLeastFraction_iff (n d p w : Nat) :
+    atLeastFraction n d p w = true ↔ n * w ≤ d * p := by
+  simp [atLeastFraction]
+
+/-- "two-thirds of". -/
+def twoThirds (part whole : Nat) : Bool := atLeastFraction 2 3 part whole
+
+/-- "four-fifths of". -/
+def fourFifths (part whole : Nat) : Bool := atLeastFraction 4 5 part whole
+
+/-- Art. III § 10: "Two-thirds of each House shall constitute a quorum to do
+business". -/
+def art3_10 (v : Vote) : Bool := twoThirds v.present v.members
+
+/-- Art. III § 5(b): day `d` (day 1 is the first) of a regular session: "the
+first thirty days", "the succeeding thirty days", "the remainder".
+
+**A choice:** the text does not say calendar or legislative days; these are
+calendar days counted from day 1, so days 1–30, 31–60, and 61 on. Day 0 is not
+a day of the session; it is given `.introduction` only to keep the function
+total. -/
+def art3_5b (d : Nat) : Phase :=
+  if d ≤ 30 then .introduction else if d ≤ 60 then .hearings else .action
+
+/-- Art. III § 5(c): "either House may determine its order of business by an
+affirmative vote of four-fifths of its membership". -/
+def art3_5c (v : Vote) : Bool := fourFifths v.yeas v.members
+
+/-- Art. III § 5(b)–(c): may a house act on a bill (not an emergency matter) on
+day `d` of a regular session? (b) says that during "the remainder of the
+session" the Legislature "shall act upon" pending bills; (c) lets four-fifths of
+the membership order business otherwise.
+
+**A choice:** (b) is read as exclusive — the first sixty days "shall be
+devoted to" other work, so a bill is not acted on before day 61 without a (c)
+vote. (b) does not say "only"; on a permissive reading every day would be
+`true`. -/
+def mayActOnBill (d : Nat) (orderVote : Vote) : Bool :=
+  art3_5b d == .action || art3_5c orderVote
+
+/-- Art. III § 39: "a vote of two-thirds of all the members elected to each
+House ... taken by yeas and nays". -/
+def art3_39vote (house senate : Vote) : Bool :=
+  twoThirds house.yeas house.members && twoThirds senate.yeas senate.members
+    && house.yeasAndNays && senate.yeasAndNays
+
+/-- Art. III § 39: may a law be in force on `day`? "No law ..., except the
+general appropriation act, shall take effect or go into force until ninety days
+after the adjournment", "unless the Legislature shall, by" the § 39 vote,
+"otherwise direct" (here: direct a day).
+
+**A choice:** "until ninety days after the adjournment" is read as ninety whole
+days after the day of adjournment, so the first day in force is `adjournment +
+91`. Read as "on the ninetieth day", it would be one day earlier. -/
+def art3_39 (gaa : Bool) (adjournment : Nat) (directed : Option Nat)
+    (house senate : Vote) (day : Nat) : Bool :=
+  gaa || adjournment + 91 ≤ day
+    || (art3_39vote house senate && match directed with
+        | some d => d ≤ day
+        | none => false)
+
+/-- A Sunday: day 0 is a Monday. -/
+def isSunday (d : Nat) : Bool := d % 7 == 6
+
+/-- The next day after `d` that is not a Sunday. -/
+def nextNonSunday (d : Nat) : Nat := if isSunday (d + 1) then d + 2 else d + 1
+
+/-- The `n`th day after `p`, Sundays not counted. -/
+def nthNonSundayAfter (p : Nat) : Nat → Nat
+  | 0 => p
+  | n + 1 => nextNonSunday (nthNonSundayAfter p n)
+
+/-- How many of the `n` days after `p` (days `p+1` … `p+n`) are not Sundays. -/
+def nonSundaysIn (p : Nat) : Nat → Nat
+  | 0 => 0
+  | n + 1 => nonSundaysIn p n + if isSunday (p + n + 1) then 0 else 1
+
+/-- Art. IV § 14: the last day of "ten days (Sundays excepted) after it shall
+have been presented to him". The day of presentation is not counted ("after"). -/
+def vetoDeadline (presented : Nat) : Nat := nthNonSundayAfter presented 10
+
+/-- Art. IV § 14: a return "within ten days (Sundays excepted)". **A choice:** a
+return on a Sunday that follows the tenth counted day is late; counting only
+non-Sundays would let it in (`sunday_after_the_tenth_day`). -/
+def art4_14_tenDays (presented returned : Nat) : Bool :=
+  presented ≤ returned && returned ≤ vetoDeadline presented
+
+/-- The other reading of "ten days (Sundays excepted)": no more than ten
+non-Sundays have passed. -/
+def tenDaysByCount (presented returned : Nat) : Bool :=
+  presented ≤ returned && nonSundaysIn presented (returned - presented) ≤ 10
+
+/-- Art. IV § 14: "within twenty days after such adjournment". Calendar days;
+Sundays are not excepted here. **A choice:** a filing on the day of adjournment
+itself is counted as in time. -/
+def art4_14_twentyDays (adjournment filed : Nat) : Bool :=
+  adjournment ≤ filed && filed ≤ adjournment + 20
+
+/-- Art. IV § 14: an adjournment can "prevent its return" only while the return
+is still due "within ten days (Sundays excepted)": on or after presentation and
+before the last of the ten days. **A choice:** an adjournment on the tenth
+counted day itself is treated as too late, matching the items clause's
+"ten days (Sundays excepted) prior to adjournment" (`art4_14_itemsTwentyDays`). -/
+def adjournsWithinTenDays (b : Presentment) : Bool :=
+  b.presented ≤ b.adjournment && b.adjournment < vetoDeadline b.presented
+
+/-- Art. IV § 14: "the Legislature, by its adjournment, prevent its return" —
+the input `returnPrevented`, honoured only for an adjournment within the ten
+days. -/
+def prevented (b : Presentment) : Bool := b.returnPrevented && adjournsWithinTenDays b
+
+/-- Art. IV § 14: does the bill become law without a vote to override?
+- signed: "If he approve he shall sign it";
+- not returned within ten days: "the same shall be a law, in like manner as if
+  he had signed it";
+- return prevented by adjournment: "it shall be a law, unless he shall file the
+  same ... within twenty days after such adjournment".
+
+**A choice:** where return is prevented, a "return" is treated as no action; and
+where return is possible, filing with the Secretary of State is not a return. -/
+def art4_14_law (b : Presentment) : Bool :=
+  match b.action with
+  | .signs => true
+  | .returns d => prevented b || !art4_14_tenDays b.presented d
+  | .files d => !prevented b || !art4_14_twentyDays b.adjournment d
+  | .nothing => true
+
+/-- Art. IV § 14, the originating house: "two-thirds of the members present
+agree to pass the bill", by yeas and nays.
+
+**A choice:** a quorum under art. III § 10 ("Two-thirds of each House shall
+constitute a quorum to do business") is also required; art. IV § 14 does not
+say so. -/
+def art4_14_firstHouse (v : Vote) : Bool :=
+  art3_10 v && twoThirds v.yeas v.present && v.yeasAndNays
+
+/-- Art. IV § 14, the other house, as written: "approved by two-thirds of the
+members of that House".
+
+**A choice:** read literally as all members of that House, not those present;
+see `second_house_wording_matters`. A quorum (art. III § 10) is also required,
+which art. IV § 14 does not say (here it follows anyway from the yeas). -/
+def art4_14_secondHouse (v : Vote) : Bool :=
+  art3_10 v && twoThirds v.yeas v.members && v.yeasAndNays
+
+/-- Art. IV § 14, items of appropriation: "approved by two-thirds of the members
+present of each House". The sentence does not require yeas and nays.
+
+**A choice:** a quorum under art. III § 10 is also required in each house;
+art. IV § 14 does not say so. -/
+def art4_14_items (house senate : Vote) : Bool :=
+  art3_10 house && twoThirds house.yeas house.present
+    && art3_10 senate && twoThirds senate.yeas senate.present
+
+/-- Art. IV § 14, items: the Governor has "twenty days from such adjournment"
+when the bill, "not having been presented to the Governor ten days (Sundays
+excepted) prior to adjournment", is "in the hands of the Governor at the time
+of adjournment". Two conditions: the ten days had not run out by adjournment,
+and `inHands` — the bill was still with him, not yet acted on, at
+adjournment. -/
+def art4_14_itemsTwentyDays (presented adjournment : Nat) (inHands : Bool) : Bool :=
+  presented ≤ adjournment && adjournment < vetoDeadline presented && inHands
+
+/-- Art. XV § 3: "no person shall be convicted without the concurrence of
+two-thirds of the Senators present".
+
+**A choice:** a quorum under art. III § 10 is also required of the Senate
+sitting as a Court of Impeachment; art. XV § 3 does not say so. -/
+def art15_3 (senate : Vote) : Bool := art3_10 senate && twoThirds senate.yeas senate.present
+
+/-- Art. XVII § 1(a): a regular session, or a special session whose call
+includes the matter. -/
+def art17_1a_session : Session → Bool
+  | .regular => true
+  | .special withinCall => withinCall
+
+/-- Art. XVII § 1(a): "approved by a vote of two-thirds of all the members
+elected to each House, entered by yeas and nays on the journals". -/
+def art17_1a (s : Session) (house senate : Vote) : Bool :=
+  art17_1a_session s && twoThirds house.yeas house.members
+    && twoThirds senate.yeas senate.members && house.yeasAndNays && senate.yeasAndNays
+
+/-- Art. XVII § 1(b): "The first notice shall be published not more than 60
+days nor less than 50 days before the date of the election". -/
+def art17_1b_first (n : Notice) : Bool :=
+  n.firstNotice + 50 ≤ n.election && n.election ≤ n.firstNotice + 60
+
+/-- Art. XVII § 1(b): "the second notice shall be published on the same day in
+the succeeding week". -/
+def art17_1b_second (n : Notice) : Bool := n.secondNotice == n.firstNotice + 7
+
+/-- Art. XVII § 1(b): the county clerk posts "at least 30 days prior to the
+election". -/
+def art17_1b_posting (n : Notice) : Bool := n.posted + 30 ≤ n.election
+
+/-- Art. XVII § 1(c): "a majority of the votes cast have been cast in favor". -/
+def art17_1c (yes no : Nat) : Bool := yes + no < 2 * yes
+
+/-! ## 3. Statements and proofs -/
+
+/-- Every section read for this block. -/
+def cites : List (Code × String) :=
+  [(.CN, "17.1"), (.CN, "4.14"), (.CN, "3.39"), (.CN, "3.10"), (.CN, "15.3"),
+   (.CN, "3.5"), (.CN, "3.2")]
+
+#guard citesExist cites
+
+/-- Exact counts for a full House (150) and Senate (31): two-thirds of all
+members elected (art. XVII § 1(a), art. III § 39) is 100 and 21; a quorum
+(art. III § 10) is 100 and 21 present; four-fifths of the membership
+(art. III § 5(c)) is 120 and 25. -/
+theorem counts_for_150_and_31 (y p : Nat) :
+    (twoThirds y (seats .house) = true ↔ 100 ≤ y) ∧
+    (twoThirds y (seats .senate) = true ↔ 21 ≤ y) ∧
+    (art3_10 (full .house p y) = true ↔ 100 ≤ p) ∧
+    (art3_10 (full .senate p y) = true ↔ 21 ≤ p) ∧
+    (fourFifths y (seats .house) = true ↔ 120 ≤ y) ∧
+    (fourFifths y (seats .senate) = true ↔ 25 ≤ y) := by
+  simp only [art3_10, full, twoThirds, fourFifths, atLeastFraction_iff, seats]
+  omega
+
+/-- Four-fifths of the membership is never easier than two-thirds of it, and
+100 representatives meet two-thirds but not four-fifths. -/
+theorem four_fifths_is_stricter (y m : Nat) :
+    (fourFifths y m = true → twoThirds y m = true) ∧
+    (twoThirds 100 150 = true ∧ fourFifths 100 150 = false) := by
+  refine ⟨?_, by decide⟩
+  simp [fourFifths, twoThirds, atLeastFraction]
+  omega
+
+/-! ### "Members present" against "members elected" -/
+
+/-- "Of all the members elected" is never easier to meet than "of the members
+present": a vote that meets the first meets the second. -/
+theorem elected_never_easier (v : Vote) (h : v.ok = true)
+    (he : twoThirds v.yeas v.members = true) : twoThirds v.yeas v.present = true := by
+  simp [Vote.ok, twoThirds, atLeastFraction] at *
+  omega
+
+/-- At a bare quorum, 67 representatives can override a veto in the
+originating house (art. IV § 14), and no fewer can; proposing an amendment
+takes 100. The lower bound of 67 rests on the choice to require an art. III
+§ 10 quorum for the override vote (`art4_14_firstHouse`); art. IV § 14 alone
+sets no minimum attendance. -/
+theorem fewest_override_votes_house :
+    (∀ v : Vote, v.members = 150 → v.ok = true →
+      art4_14_firstHouse v = true → 67 ≤ v.yeas) ∧
+    art4_14_firstHouse (full .house 100 67) = true ∧
+    art17_1a .regular (full .house 100 67) (full .senate 31 31) = false := by
+  refine ⟨?_, by decide, by decide⟩
+  intro v hm hok h
+  simp [Vote.ok, art4_14_firstHouse, art3_10, twoThirds, atLeastFraction, hm] at *
+  omega
+
+/-- At a bare quorum of the Senate, 14 senators can convict on impeachment
+(art. XV § 3), and no fewer can; proposing an amendment takes 21. The lower
+bound of 14 rests on the choice to require an art. III § 10 quorum of the
+Court of Impeachment (`art15_3`); art. XV § 3 alone sets no minimum
+attendance. -/
+theorem fewest_convicting_votes :
+    (∀ v : Vote, v.members = 31 → v.ok = true → art15_3 v = true → 14 ≤ v.yeas) ∧
+    art15_3 (full .senate 21 14) = true ∧
+    art17_1a .regular (full .house 150 150) (full .senate 21 14) = false := by
+  refine ⟨?_, by decide, by decide⟩
+  intro v hm hok h
+  simp [Vote.ok, art15_3, art3_10, twoThirds, atLeastFraction, hm] at *
+  omega
+
+/-- **Art. IV § 14 words the two override votes differently.** The originating
+house needs "two-thirds of the members present"; the other house, as written,
+"two-thirds of the members of that House". The items clause says "members
+present of each House". A Senate of 31 with 21 present and 14 for meets the
+first standard and not the second. The section does not say whether the
+different words mean different things. -/
+theorem second_house_wording_matters :
+    art4_14_firstHouse (full .senate 21 14) = true ∧
+    art4_14_secondHouse (full .senate 21 14) = false ∧
+    art4_14_items (full .house 150 100) (full .senate 21 14) = true := by decide
+
+/-- **Vacancies are not addressed.** With three House seats vacant, 98 present
+is two-thirds of the 147 members serving but not of the 150 seats of art. III
+§ 2. Art. III § 10 says "two-thirds of each House", and does not say which. -/
+theorem vacancies_move_the_quorum :
+    art3_10 { members := 147, present := 98, yeas := 0 } = true ∧
+    art3_10 (full .house 98 0) = false := by decide
+
+/-! ### The veto clock -/
+
+theorem isSunday_shift (d q : Nat) : isSunday (d + 7 * q) = isSunday d := by
+  have h : (d + 7 * q) % 7 = d % 7 := by omega
+  simp [isSunday, h]
+
+theorem nth_shift (p q n : Nat) :
+    nthNonSundayAfter (p + 7 * q) n = nthNonSundayAfter p n + 7 * q := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [nthNonSundayAfter, ih, nextNonSunday]
+    have h : nthNonSundayAfter p n + 7 * q + 1 = (nthNonSundayAfter p n + 1) + 7 * q := by omega
+    rw [h, isSunday_shift]
+    split <;> omega
+
+theorem count_shift (p q n : Nat) : nonSundaysIn (p + 7 * q) n = nonSundaysIn p n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [nonSundaysIn, ih]
+    have h : p + 7 * q + n + 1 = (p + n + 1) + 7 * q := by omega
+    rw [h, isSunday_shift]
+
+/-- Write any day as a weekday plus whole weeks. -/
+theorem by_week (p : Nat) : ∃ r q, r < 7 ∧ p = r + 7 * q :=
+  ⟨p % 7, p / 7, Nat.mod_lt _ (by decide), by omega⟩
+
+/-- Ten days with Sundays excepted always run out 11 or 12 calendar days after
+presentation, depending on the weekday. -/
+theorem veto_deadline_11_or_12 (p : Nat) :
+    vetoDeadline p = p + 11 ∨ vetoDeadline p = p + 12 := by
+  obtain ⟨r, q, hr, rfl⟩ := by_week p
+  have base : ∀ r, r < 7 → (vetoDeadline r = r + 11 ∨ vetoDeadline r = r + 12) := by decide
+  have := base r hr
+  unfold vetoDeadline at *
+  rw [nth_shift]
+  omega
+
+/-- The deadline computed two ways agrees: stepping to the tenth non-Sunday
+lands on a day by which exactly ten non-Sundays have passed, and that day is
+never a Sunday. -/
+theorem veto_deadline_two_ways (p : Nat) :
+    nonSundaysIn p (vetoDeadline p - p) = 10 ∧ isSunday (vetoDeadline p) = false := by
+  obtain ⟨r, q, hr, rfl⟩ := by_week p
+  have base : ∀ r, r < 7 →
+      (nonSundaysIn r (vetoDeadline r - r) = 10 ∧ isSunday (vetoDeadline r) = false) := by
+    decide
+  obtain ⟨h1, h2⟩ := base r hr
+  unfold vetoDeadline at *
+  rw [nth_shift, count_shift, isSunday_shift]
+  have h : nthNonSundayAfter r 10 + 7 * q - (r + 7 * q) = nthNonSundayAfter r 10 - r := by omega
+  rw [h]
+  exact ⟨h1, h2⟩
+
+/-- A return 11 days after presentation is always in time; one 13 days after
+never is. -/
+theorem eleven_safe_thirteen_late (p : Nat) :
+    art4_14_tenDays p (p + 11) = true ∧ art4_14_tenDays p (p + 13) = false := by
+  have := veto_deadline_11_or_12 p
+  simp [art4_14_tenDays]
+  omega
+
+/-- **Whether the Sunday after the tenth day counts is not said.** A bill
+presented on day 1 (a Tuesday): the tenth non-Sunday is day 12, a Saturday.
+Returned on day 13, a Sunday, it is late if the ten days end on day 12, but
+only ten non-Sundays have passed. -/
+theorem sunday_after_the_tenth_day :
+    vetoDeadline 1 = 12 ∧ isSunday 13 = true ∧
+    art4_14_tenDays 1 13 = false ∧ tenDaysByCount 1 13 = true := by decide
+
+/-- For items of appropriation: a bill still in the Governor's hands and
+presented 10 or fewer days before adjournment always gets the twenty days after
+it; one presented 13 or more days before never does, nor does one no longer in
+his hands. -/
+theorem item_window_by_days (p a : Nat) (inHands : Bool) :
+    (p ≤ a → a ≤ p + 10 → art4_14_itemsTwentyDays p a true = true) ∧
+    (p + 13 ≤ a → art4_14_itemsTwentyDays p a inHands = false) ∧
+    art4_14_itemsTwentyDays p a false = false := by
+  have := veto_deadline_11_or_12 p
+  simp [art4_14_itemsTwentyDays]
+  omega
+
+/-- An adjournment that comes only after the ten days have run cannot "prevent"
+a return that was already due: the outcome is the same as if nothing were
+prevented, so a bill that had become law stays law. -/
+theorem late_adjournment_changes_nothing (b : Presentment)
+    (h : vetoDeadline b.presented ≤ b.adjournment) :
+    art4_14_law b = art4_14_law { b with returnPrevented := false } := by
+  have hp : prevented b = false := by
+    simp [prevented, adjournsWithinTenDays]; omega
+  have hq : prevented { b with returnPrevented := false } = false := by
+    simp [prevented]
+  unfold art4_14_law
+  rw [hp, hq]
+
+-- Vetoed on day 10 after presentation on day 0 (a Monday): no law. On day 14: law.
+example : art4_14_law { presented := 0, action := .returns 10 } = false := by decide
+example : art4_14_law { presented := 0, action := .returns 14 } = true := by decide
+-- Return prevented by an adjournment on day 5; filed on day 25: no law. Day 26: law.
+example : art4_14_law ⟨0, 5, true, .files 25⟩ = false := by decide
+example : art4_14_law ⟨0, 5, true, .files 26⟩ = true := by decide
+-- Adjournment on day 100, long after the ten days ran out on day 11: the bill was
+-- already law, and a "prevented" flag and a filing on day 110 do not undo that.
+example : art4_14_law ⟨0, 100, true, .files 110⟩ = true := by decide
+
+/-! ### When laws take effect -/
+
+/-- Art. III § 39 never takes back permission: a law that may be in force on one
+day may be in force on every later day. -/
+theorem art3_39_monotone (gaa : Bool) (a : Nat) (dir : Option Nat) (h s : Vote) (d e : Nat)
+    (hde : d ≤ e) (hd : art3_39 gaa a dir h s d = true) : art3_39 gaa a dir h s e = true := by
+  revert hd
+  unfold art3_39
+  cases gaa <;> cases art3_39vote h s <;> cases dir <;> simp <;> omega
+
+/-- 99 representatives cannot give a law immediate effect: it waits for the
+ninety days. 100 can. -/
+theorem immediate_effect_needs_100 :
+    art3_39 false 0 (some 0) (full .house 150 99) (full .senate 31 31) 1 = false ∧
+    art3_39 false 0 (some 0) (full .house 150 100) (full .senate 31 31) 1 = true ∧
+    art3_39 false 0 none (full .house 150 0) (full .senate 31 0) 91 = true := by decide
+
+/-! ### Amending the Constitution -/
+
+/-- If the first notice is in its window and the second follows a week later,
+the second falls 43 to 53 days before the election. -/
+theorem second_notice_window (n : Notice) (h1 : art17_1b_first n = true)
+    (h2 : art17_1b_second n = true) :
+    n.secondNotice + 43 ≤ n.election ∧ n.election ≤ n.secondNotice + 53 := by
+  simp [art17_1b_first, art17_1b_second] at *
+  omega
+
+/-- A majority of the votes cast means more for than against; a tie fails. -/
+theorem majority_iff_more_for (yes no : Nat) : art17_1c yes no = true ↔ no < yes := by
+  simp [art17_1c]
+  omega
+
+-- A special session can propose an amendment only if it is within the call.
+example : art17_1a (.special false) (full .house 150 150) (full .senate 31 31) = false := by decide
+example : art17_1a (.special true) (full .house 150 100) (full .senate 31 21) = true := by decide
+
+/-! ### Order of business -/
+
+-- Day 45 of a regular session: committee hearings, so a bill waits unless 120 vote to reorder.
+example : mayActOnBill 45 (full .house 150 119) = false := by decide
+example : mayActOnBill 45 (full .house 150 120) = true := by decide
+example : mayActOnBill 61 (full .house 150 0) = true := by decide
+
+end TxLaw.Rules.CN.LegislativeVoteThresholds

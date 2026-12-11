@@ -1,0 +1,369 @@
+import TxLaw.Rules.Core
+
+/-!
+# Civil Practice and Remedies Code §§ 134.002, 134.003, 134.005: the Texas Theft Liability Act
+
+Who is liable for theft in a civil suit, how much may be recovered, and who is
+awarded fees. Written from the official text as downloaded (current through
+2025), in three passes:
+
+1. **Types** – the facts the sections ask about: which Penal Code sections
+   describe the conduct, whether the defendant had the duty of control of a
+   child, the damages found, and the fees each side incurred.
+2. **The text, clause by clause** – § 134.002(2), § 134.003(a) and (b),
+   § 134.005(a) (its lead-in, (1) and (2)) and (b).
+3. **Statements and proofs** – recovery from the thief exceeds actual damages
+   by at most $1,000, and nothing is recovered under (a) without damages
+   sustained; the parental route is capped at $5,000 of actual damages while
+   the thief route has no cap; on the same damages the thief owes at least what
+   the parent owes; fees go to whichever side prevails and are outside both
+   caps.
+
+Money is in cents: `1_000_00` is $1,000.
+
+Points the words leave open are stated, not settled quietly: what "prevails"
+means (`liable_with_nothing_recovered`). Readings the text supports but that
+had to be fixed to compute are marked "**A choice:**".
+
+Not modelled: whether conduct really is "described by" a Penal Code section
+(taken as a fact: the list of sections that describe it; one act can be
+described by several); who is a "child" and who has "the duty of control and
+reasonable discipline" (ch. 134 defines neither; taken as facts); how "actual
+damages" and "reasonable and necessary" fees are measured (taken as findings);
+venue under § 134.004; the short title, § 134.001; collection and joint
+liability, which come from outside these sections. This is a reading aid, not
+legal advice.
+-/
+
+namespace TxLaw.Rules.CP.TheftLiabilityAct
+
+/-! ## 1. Types -/
+
+/-- The Penal Code sections § 134.002(2) lists: "Section 31.03, 31.04, 31.06,
+31.07, 31.11, 31.12, 31.13, or 31.14, Penal Code". -/
+def listedSections : List String :=
+  ["31.03", "31.04", "31.06", "31.07", "31.11", "31.12", "31.13", "31.14"]
+
+/-- The facts of one suit by an injured person against a thief, a person with
+the duty of control of a child who stole, or a person who is both. -/
+structure Facts where
+  /-- The Penal Code sections that describe the defendant's own conduct (empty
+  if none). One act may be described by several sections; § 134.002(2) asks
+  only whether it is "described by" a listed one. § 134.003(a). -/
+  defendantConduct : List String := []
+  /-- The Penal Code sections that describe the child's conduct (empty if none).
+  § 134.002(2), § 134.003(b). -/
+  childConduct : List String := []
+  /-- The defendant is "a parent or other person who has the duty of control
+  and reasonable discipline of" the child. § 134.003(b), § 134.005(a)(2). -/
+  dutyOfControl : Bool := false
+  /-- "The amount of actual damages found by the trier of fact", in cents, for
+  the theft sued on. One finding: the plaintiff's loss from that theft.
+  § 134.005(a) lead-in, (a)(1), (a)(2). -/
+  actual : Cents := 0
+  /-- The additional damages "awarded by the trier of fact", in cents, before
+  the $1,000 limit of § 134.005(a)(1) is applied. -/
+  additional : Cents := 0
+  deriving DecidableEq, Repr
+
+/-- The two sides of a suit. § 134.005(b) speaks of "each person who prevails". -/
+inductive Side where
+  | plaintiff | defendant
+  deriving DecidableEq, Repr
+
+/-! ## 2. The text, clause by clause -/
+
+/-- § 134.002(2): "Theft" means unlawfully appropriating property or obtaining
+services "as described by Section 31.03, 31.04, 31.06, 31.07, 31.11, 31.12,
+31.13, or 31.14, Penal Code". Tested on one section label. -/
+def s2_2 (penalSection : String) : Bool := listedSections.contains penalSection
+
+/-- Conduct is theft for this chapter when any section that describes it is a
+listed one. Which section was charged, or what a section's heading calls
+itself, does not matter. § 134.002(2). -/
+def isTheft (describedBy : List String) : Bool := describedBy.any s2_2
+
+/-- § 134.003(a): "A person who commits theft is liable for the damages
+resulting from the theft." -/
+def s3a (f : Facts) : Bool := isTheft f.defendantConduct
+
+/-- § 134.003(b): "A parent or other person who has the duty of control and
+reasonable discipline of a child is liable for theft committed by the child."
+No fault of the parent is asked about. -/
+def s3b (f : Facts) : Bool := f.dutyOfControl && isTheft f.childConduct
+
+/-- § 134.005(a), lead-in: "a person who has sustained damages resulting from
+theft may recover". Every recovery under (a), additional damages included,
+needs this. **A choice:** "has sustained damages" is tested as a positive
+finding of actual damages; the file has no separate measure of damages
+sustained. That the damages result from theft is checked in (1) and (2), which
+require liability under § 134.003(a) or (b). -/
+def s5a (f : Facts) : Bool := f.actual > 0
+
+/-- § 134.005(a)(1): "under Section 134.003(a), from a person who commits
+theft, the amount of actual damages found by the trier of fact and, in addition
+to actual damages, damages awarded by the trier of fact in a sum not to exceed
+$1,000". Gated on the lead-in `s5a`.
+**A choice:** an award above $1,000 is reduced to $1,000; the text says only
+that it may "not exceed" that sum, and does not say what happens to an award
+that does. -/
+def s5a1 (f : Facts) : Cents :=
+  if s5a f && s3a f then f.actual + min f.additional 1_000_00 else 0
+
+/-- § 134.005(a)(2): "from a parent or other person who has the duty of
+control and reasonable discipline of a child, for an action brought under
+Section 134.003(b), the amount of actual damages found by the trier of fact,
+not to exceed $5,000". Gated on the lead-in `s5a`. No additional damages. -/
+def s5a2 (f : Facts) : Cents :=
+  if s5a f && s3b f then min f.actual 5_000_00 else 0
+
+/-- (a) "may recover: (1) ...; or (2) ...". The paragraphs are joined by "or",
+and the lead-in ties recovery to the damages the plaintiff "has sustained";
+§ 134.003(a) makes the thief liable "for the damages resulting from the
+theft". **A choice:** for one defendant who answers under both paragraphs for
+one theft, the plaintiff takes the larger paragraph, not the sum of the two,
+since that would recover the one finding of actual damages twice. -/
+def recoveryEither (f : Facts) : Cents := max (s5a1 f) (s5a2 f)
+
+/-- Whether a side "prevails". **A choice:** ch. 134 does not define the word;
+this file takes the plaintiff to prevail when liability under § 134.003(a) or
+(b) is established, and the defendant to prevail otherwise. See
+`liable_with_nothing_recovered`. -/
+def prevails (f : Facts) : Side → Bool
+  | .plaintiff => s3a f || s3b f
+  | .defendant => !(s3a f || s3b f)
+
+/-- § 134.005(b): "Each person who prevails in a suit under this chapter shall
+be awarded court costs and reasonable and necessary attorney's fees." `found`
+is the amount of costs and reasonable and necessary fees found for that side.
+"Shall": no discretion, and no word limits it to the injured person. -/
+def s5b (f : Facts) (side : Side) (found : Cents) : Cents :=
+  if prevails f side then found else 0
+
+/-- What the plaintiff ends up with, in cents, after damages under (a) and fees
+under (b). `pFees` and `dFees` are the costs and fees found for each side.
+**A choice:** (b) says to whom fees "shall be awarded", not against whom; this
+file charges a prevailing defendant's award against the plaintiff, so a
+negative result means the plaintiff pays. -/
+def netToPlaintiff (f : Facts) (pFees dFees : Cents) : Int :=
+  (recoveryEither f : Int) + s5b f .plaintiff pFees - s5b f .defendant dFees
+
+/-- What a defendant who is liable only under § 134.003(b) pays: (a)(2)
+damages plus the plaintiff's fees under (b) (charged against that defendant,
+the same choice as in `netToPlaintiff`). -/
+def parentPays (f : Facts) (pFees : Cents) : Cents := s5a2 f + s5b f .plaintiff pFees
+
+/-! ## 3. Statements and proofs -/
+
+/-- The sections this file reads. -/
+def cites : List (Code × String) :=
+  [(.CP, "134.001"), (.CP, "134.002"), (.CP, "134.003"), (.CP, "134.004"),
+   (.CP, "134.005"),
+   (.PE, "31.03"), (.PE, "31.04"), (.PE, "31.06"), (.PE, "31.07"), (.PE, "31.11"),
+   (.PE, "31.12"), (.PE, "31.13"), (.PE, "31.14"), (.PE, "31.05"), (.PE, "31.20")]
+
+-- Executable check, not a kernel proof: every section cited above is in the corpus.
+#guard citesExist cites
+
+-- Every section § 134.002(2) lists is in the Penal Code.
+#guard citesExist (listedSections.map fun l => (.PE, l))
+
+/-- Penal Code sections whose own headings use the word "theft" but which
+§ 134.002(2) does not list. -/
+def theftHeadedButUnlisted : List String := ["31.05", "31.16", "31.18", "31.19", "31.20", "31.23"]
+
+-- Each of them is in the Penal Code with "THEFT" in its heading.
+#guard theftHeadedButUnlisted.all fun l =>
+  (corpus .PE).any fun ch => ch.sections.any fun s =>
+    s.label == l && (s.heading.splitOn "THEFT").length > 1
+
+/-- **An unlisted label alone does not establish theft, but it does not exclude
+it either.** For each section above, conduct described by that section and no
+other is not "theft" under § 134.002(2); the same conduct, if it is also
+described by § 31.03, is. The test is what the conduct is described by, not
+which section names it, so whether a given act falls in the chapter depends on
+whether a listed section also describes it — a question of fact this file does
+not decide. -/
+theorem unlisted_label_alone_not_theft :
+    ∀ l ∈ theftHeadedButUnlisted, isTheft [l] = false ∧ isTheft [l, "31.03"] = true := by
+  decide
+
+/-- Adding a section that describes the conduct never takes it out of the
+chapter. § 134.002(2) is a test of "any listed section", not "only listed
+sections". -/
+theorem theft_monotone_in_sections (l m : List String) (h : isTheft l = true) :
+    isTheft (l ++ m) = true := by
+  unfold isTheft at *
+  simp [List.any_append, h]
+
+/-- (a)(1): whatever the trier of fact awards, recovery from the thief exceeds
+actual damages by at most $1,000. -/
+theorem additional_at_most_1000 (f : Facts) : s5a1 f ≤ f.actual + 1_000_00 := by
+  unfold s5a1
+  simp only [Cents] at *
+  split <;> omega
+
+/-- The (a) lead-in: with no actual damages found, nothing is recovered under
+(a) — in particular no additional damages, whatever the trier of fact awards. -/
+theorem no_damages_no_recovery (f : Facts) (h : f.actual = 0) : recoveryEither f = 0 := by
+  simp [recoveryEither, s5a1, s5a2, s5a, h]
+
+/-- (a)(2): recovery from a parent is at most $5,000, whatever the damages and
+whatever additional damages are found. -/
+theorem parent_cap (f : Facts) : s5a2 f ≤ 5_000_00 := by
+  unfold s5a2
+  simp only [Cents] at *
+  split <;> omega
+
+/-- (a)(1) has no cap on actual damages: for any amount, a thief can be liable
+for at least that much. -/
+theorem thief_route_uncapped (n : Cents) :
+    ∃ f : Facts, s3a f = true ∧ n ≤ s5a1 f := by
+  refine ⟨{ defendantConduct := ["31.03"], actual := n },
+    by simp [s3a, isTheft, s2_2, listedSections], ?_⟩
+  have hs : s3a { defendantConduct := ["31.03"], actual := n } = true := by
+    simp [s3a, isTheft, s2_2, listedSections]
+  unfold s5a1 s5a
+  rw [hs]
+  by_cases hn : n > 0
+  · simp [hn]
+  · have : n = 0 := Nat.eq_zero_of_not_pos hn
+    subst this
+    simp
+
+/-- **The parental cap binds while the thief route does not.** A child steals
+property causing $20,000 in actual damages and the trier of fact awards $1,500
+additional. From the child: $21,000 ($20,000 plus the $1,000 limit). From the
+parent: $5,000. -/
+theorem parent_cap_binds :
+    let child : Facts := { defendantConduct := ["31.03"], actual := 20_000_00,
+                           additional := 1_500_00 }
+    let parent : Facts := { childConduct := ["31.03"], dutyOfControl := true,
+                            actual := 20_000_00, additional := 1_500_00 }
+    s5a1 child = 21_000_00 ∧ s5a2 parent = 5_000_00 := by
+  simp [s5a1, s5a2, s5a, s3a, s3b, isTheft, s2_2, listedSections]
+
+/-- On the same actual damages, the child who stole owes at least what the
+parent owes: (a)(2) never yields more than (a)(1) against the thief, whatever
+the additional damages found in either suit. -/
+theorem thief_owes_at_least_parent (thief parent : Facts)
+    (hs : thief.actual = parent.actual) (h : s3a thief = true) :
+    s5a2 parent ≤ s5a1 thief := by
+  unfold s5a1 s5a2 s5a
+  simp only [h, Bool.and_true, Cents] at *
+  split <;> split <;> simp_all <;> omega
+
+/-- More actual damages never mean less recovery, on either route. -/
+theorem monotone_in_actual (f : Facts) (n : Cents) (h : f.actual ≤ n) :
+    s5a1 f ≤ s5a1 { f with actual := n } ∧ s5a2 f ≤ s5a2 { f with actual := n } := by
+  simp only [s5a1, s5a2, s5a, s3a, s3b, Cents] at *
+  constructor
+  · by_cases hc : isTheft f.defendantConduct = true <;> simp [hc] <;>
+      split <;> split <;> omega
+  · by_cases hc : (f.dutyOfControl && isTheft f.childConduct) = true <;> simp [hc] <;>
+      split <;> split <;> omega
+
+/-- When the defendant is liable as a thief, the larger-paragraph reading gives
+exactly the (a)(1) amount: (a)(2) adds nothing for the same defendant. -/
+theorem either_is_thief_route (f : Facts) (h : s3a f = true) :
+    recoveryEither f = s5a1 f := by
+  have := thief_owes_at_least_parent f f rfl h
+  unfold recoveryEither
+  simp only [Cents] at *
+  omega
+
+/-- **Fees go to both sides.** (b): if the plaintiff fails to establish
+liability, the plaintiff recovers nothing and the defendant is awarded costs
+and fees in full. With the file's choice that the award is charged against the
+plaintiff (`netToPlaintiff`), the plaintiff is out exactly that amount. -/
+theorem prevailing_defendant_recovers_fees (f : Facts) (pFees dFees : Cents)
+    (h₁ : s3a f = false) (h₂ : s3b f = false) :
+    netToPlaintiff f pFees dFees = -(dFees : Int) := by
+  simp [netToPlaintiff, recoveryEither, s5a1, s5a2, s5b, prevails, h₁, h₂]
+
+/-- The mirror image: a plaintiff who establishes the thief's liability takes
+damages plus the plaintiff's own costs and fees, and owes the defendant
+nothing. -/
+theorem prevailing_plaintiff_recovers_fees (f : Facts) (pFees dFees : Cents)
+    (h : s3a f = true) :
+    netToPlaintiff f pFees dFees = (s5a1 f : Int) + pFees := by
+  have := either_is_thief_route f h
+  simp [netToPlaintiff, s5b, prevails, h, this]
+
+/-- Fees are outside the $5,000 cap: what a parent pays can exceed $5,000.
+$10,000 in actual damages and $3,000 in the plaintiff's fees and costs: the
+parent pays $8,000. -/
+theorem parent_pays_more_than_cap :
+    parentPays { childConduct := ["31.03"], dutyOfControl := true,
+                 actual := 10_000_00 } 3_000_00 = 8_000_00 := by
+  simp [parentPays, s5a2, s5a, s5b, prevails, s3a, s3b, isTheft, s2_2, listedSections]
+
+/-- The plaintiff's fee exposure on the parental route is not tied to the
+$5,000 cap. Against a defendant not liable as a thief, the plaintiff can win at
+most $5,000 in damages; but a plaintiff who loses (here, the child's conduct is
+not shown to be described by any section) is charged the defendant's award of
+costs and fees in any amount `n`. Those fees must be "reasonable and
+necessary", but no figure limits them. -/
+theorem fee_exposure_not_tied_to_parental_cap (n : Cents) :
+    (∀ f : Facts, s3a f = false → recoveryEither f ≤ 5_000_00) ∧
+    ∃ f : Facts, s3a f = false ∧ netToPlaintiff f 0 n = -(n : Int) := by
+  refine ⟨fun f h => ?_, ⟨{ dutyOfControl := true }, ?_⟩⟩
+  · have := parent_cap f
+    simp [recoveryEither, s5a1, h]
+    omega
+  · simp [netToPlaintiff, recoveryEither, s5a1, s5a2, s5b, prevails, s3a, s3b, isTheft]
+
+/-- **"Prevails" is not defined in ch. 134.** This shows what the file's chosen
+`prevails` gives on one witness: theft is established, but no actual damages
+are found, so by the (a) lead-in the plaintiff has not shown damages sustained
+and recovers nothing under (a); the chosen `prevails` still counts the
+plaintiff as prevailing and so awards fees. Whether such a plaintiff has
+"prevailed" is what the text leaves open. -/
+theorem liable_with_nothing_recovered :
+    ∃ f : Facts, s3a f = true ∧ s5a f = false ∧ recoveryEither f = 0 ∧
+      prevails f .plaintiff = true :=
+  ⟨{ defendantConduct := ["31.07"] }, by decide⟩
+
+/-! ### Worked cases -/
+
+-- A $600 shoplifting (§ 31.03), $600 actual, $2,000 additional found: $1,600.
+example : s5a1 { defendantConduct := ["31.03"], actual := 600_00,
+                 additional := 2_000_00 } = 1_600_00 := by
+  simp [s5a1, s5a, s3a, isTheft, s2_2, listedSections]
+-- Theft of service (§ 31.04), $250 actual, $300 additional: $550.
+example : s5a1 { defendantConduct := ["31.04"], actual := 250_00,
+                 additional := 300_00 } = 550_00 := by
+  simp [s5a1, s5a, s3a, isTheft, s2_2, listedSections]
+-- A parent of a child who took $3,000: the cap does not bind, $3,000.
+example : s5a2 { childConduct := ["31.03"], dutyOfControl := true,
+                 actual := 3_000_00, additional := 1_000_00 } = 3_000_00 := by
+  simp [s5a2, s5a, s3b, isTheft, s2_2, listedSections]
+-- Conduct found described by an unlisted section and also by § 31.03: inside
+-- the chapter, $5,000 actual and $500 additional give $5,500.
+example : s5a1 { defendantConduct := ["31.20", "31.03"], actual := 5_000_00,
+                 additional := 500_00 } = 5_500_00 := by
+  simp [s5a1, s5a, s3a, isTheft, s2_2, listedSections]
+-- Theft proved, $0 actual found, $1,000 additional awarded: nothing under (a).
+example : s5a1 { defendantConduct := ["31.03"], additional := 1_000_00 } = 0 := by
+  simp [s5a1, s5a]
+
+/-! ### Questions for case law
+
+Each answer above that needed a choice the text does not settle, written as a
+question the courts settle (see `OpenQuestion` in `TxLaw.Rules.Core`). No
+`Settled` statement is made for it here, so nothing in this file rests on an
+unproved answer. -/
+
+namespace CaseLaw
+
+/-- "Prevails" in (b) (`liable_with_nothing_recovered`). -/
+def whoPrevails : OpenQuestion where
+  sections := [(.CP, "134.005")]
+  question := "When does a person 'prevail' in a suit under ch. 134, in particular when \
+    theft is established but nothing is recovered?"
+  assumed := "The plaintiff prevails when liability under § 134.003 is established; \
+    otherwise the defendant prevails (`prevails`)."
+
+end CaseLaw
+
+end TxLaw.Rules.CP.TheftLiabilityAct

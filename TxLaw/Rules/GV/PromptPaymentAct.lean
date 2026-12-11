@@ -1,0 +1,608 @@
+import TxLaw.Rules.Core
+
+/-!
+# Government Code §§ 2251.002, 2251.021–.023, 2251.025, 2251.030: prompt payment
+
+When a payment owed by a governmental entity, by its vendor, and by the
+vendor's subcontractor becomes overdue, and the interest that then runs.
+Written from the official text as downloaded (current through the 89th
+Legislature, 2025), in three passes:
+
+1. **Types** – the contract, the events that start the clock, the payer.
+2. **The text, clause by clause** – each subdivision under its own name inside
+   `S002`, `S021`, `S022`, `S023`, `S025`, `S030`.
+3. **Statements and proofs** – what follows from the text as written.
+
+What is modelled: the exceptions of § 2251.002(a), and (c) on its own (it is not
+fed into (a): `Exempt` has no audit fields); the overdue day of
+§ 2251.021(a)–(d) (the 31st day after the later of goods, services or invoice;
+the 46th day for once-a-month boards, pre-1987 contracts and § 402.0212 legal
+services; renewal as a new contract); the 10-day pass-through of
+§§ 2251.022–.023; the start, rate and end of interest under § 2251.025; the
+discount rules of § 2251.030(b)–(c).
+
+What the text leaves open is stated, not settled quietly: § 2251.021 gives no
+overdue day for a contract executed before July 1, 1986
+(`pre_1986_contract_has_no_overdue_day`); when an audit stops being a bona
+fide dispute under § 2251.002(c) can be read two ways (`audit_readings_differ`);
+§ 2251.025(c)–(e) do not say when interest owed by a subcontractor stops, and
+the stop day changes the money (`subcontractor_stop_day_matters`); the rate is
+not said to be annual, simple, or on a 365-day year (`day_count_matters`).
+
+Points a rule of construction settles are recorded as choices: (b-1) and (c) of
+§ 2251.021 can both reach one contract with different days, and § 311.025(a)
+("the statute latest in date of enactment prevails") gives it to (b-1), enacted
+in 2019 (`b1_and_c_overlap`); § 311.014(b) against § 2251.022(b)
+(`weekend_tenth_day_gives_two_answers`); § 2251.030(c) against § 2251.025(a)
+(`discount_interest_can_start_before_overdue`). § 2251.002(a)(1) speaks of "the
+political subdivision" though the opening words of (a) speak of any governmental
+entity; `S002.a` takes the literal words, a choice, and no finding is claimed,
+because Subchapter D (§ 2251.042(b)–(c), not modelled) governs the disputes of
+every governmental entity in any case.
+
+Not modelled: who is a vendor, subcontractor or supplier (§ 2251.001), and the
+"appropriate share" of §§ 2251.022–.023 (an input); whether § 311.014(b) moves
+an overdue day under § 2251.021, which names a day a payment "is overdue" rather
+than the last day of a period; which fiscal year a day falls in and the
+published prime rate (inputs); § 2251.026–.029 (who pays and computes interest,
+partial payments, the $5 rule of § 2251.026(j)); Subchapter D (§ 2251.042
+disputes) and Subchapter E (suspension of performance); § 2251.030(a) and (d),
+which state intent and duties without a test. This is a reading aid, not legal
+advice.
+-/
+
+namespace TxLaw.Rules.GV.PromptPaymentAct
+
+/-! ## 1. Types -/
+
+/-- A day, as a whole number; consecutive days have consecutive numbers, and
+`n % 7 = 5` is a Saturday, `6` a Sunday. -/
+local notation "Day" => Nat
+
+/-- A calendar date written as the number yyyymmdd, so `19870901` is
+September 1, 1987. Comparing the numbers compares the dates. -/
+abbrev YMD := Nat
+
+/-- The governmental entity that owes. § 2251.001(3), (6), (8). -/
+inductive Payer where
+  | stateAgency
+  | politicalSubdivision
+  deriving DecidableEq, Repr
+
+/-- What § 2251.021 asks about the contract. -/
+structure Contract where
+  /-- Who owes the payment. (b), (b-1) -/
+  payer : Payer := .stateAgency
+  /-- Date the contract was executed, yyyymmdd. (a), (b), (c) -/
+  executed : YMD := 20250901
+  /-- Date of the latest renewal, amendment or extension, if any. (d) -/
+  renewed : Option YMD := none
+  /-- The political subdivision's "governing body meets only once a month or
+  less frequently". (b) -/
+  meetsMonthlyOrLess : Bool := false
+  /-- "a contract for legal services described by Section 402.0212". (b-1) -/
+  legalServices402 : Bool := false
+  deriving DecidableEq, Repr
+
+/-- The events of § 2251.021(a)(1)–(3). The days are those on which the events
+happened; the model is used once every event the contract calls for has
+happened. Until the invoice is received there is no "later of" and so no
+overdue day. -/
+structure Events where
+  /-- The contract is for goods (or partly so). (a)(1) -/
+  goods : Bool := true
+  /-- "the date the governmental entity receives the goods". (a)(1) -/
+  goodsReceived : Day := 0
+  /-- The contract is for a service (or partly so). (a)(2) -/
+  service : Bool := false
+  /-- "the date the performance of the service ... is completed". (a)(2) -/
+  serviceCompleted : Day := 0
+  /-- "the date the governmental entity receives an invoice". (a)(3), (b-1) -/
+  invoiceReceived : Day := 0
+  deriving DecidableEq, Repr
+
+/-- Facts § 2251.002(a) asks about. Each is "that causes the payment to be
+late" where the text says so. -/
+structure Exempt where
+  /-- A bona fide dispute between the payer and "a vendor, contractor,
+  subcontractor, or supplier about the goods delivered or the service
+  performed that causes the payment to be late". (a)(1) -/
+  disputeWithPayer : Bool := false
+  /-- The same between a vendor and a subcontractor, or a subcontractor and
+  its supplier. (a)(2) -/
+  disputeDownstream : Bool := false
+  /-- Federal contract, grant, regulation or statute prevents timely payment
+  with federal funds. (a)(3) -/
+  federalBar : Bool := false
+  /-- "the invoice is not mailed ... in strict accordance with any instruction
+  on the purchase order". (a)(4) -/
+  invoiceNotPerInstructions : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Who owes an overdue payment, as § 2251.025(c)–(e) sort them. -/
+inductive Obligor where
+  /-- A political subdivision. (c) -/
+  | politicalSubdivision
+  /-- A state agency that pays without the comptroller. (d) -/
+  | stateAgencyOwn
+  /-- A state agency for which the comptroller issues the warrant or transfer. (e) -/
+  | stateAgencyComptroller
+  /-- A vendor paying a subcontractor. (c), § 2251.022 -/
+  | vendor
+  /-- A subcontractor paying its supplier. § 2251.023, § 2251.028 -/
+  | subcontractor
+  deriving DecidableEq, Repr
+
+/-- How a payment went out. -/
+structure Paid where
+  /-- Day mailed or electronically transmitted; a mailed payment is mailed on
+  the day it is postmarked (§ 2251.024). § 2251.025(c), (d)(1) -/
+  sent : Day
+  /-- The comptroller's distribution date, § 2251.001(1). § 2251.025(e)(1) -/
+  distribution : Day := sent
+  deriving DecidableEq, Repr
+
+/-! ## 2. The text, clause by clause -/
+
+namespace S002
+
+/-- (a)(1), literally: "a bona fide dispute between **the political
+subdivision** and a vendor ...". The opening words of (a) speak of "a payment
+made by a governmental entity"; "the political subdivision" has no antecedent,
+so this reading reaches only a political subdivision. -/
+def a1 (p : Payer) (x : Exempt) : Bool := p == .politicalSubdivision && x.disputeWithPayer
+
+/-- (a)(1), reading "the political subdivision" as the paying governmental entity. -/
+def a1Broad (x : Exempt) : Bool := x.disputeWithPayer
+
+/-- (a)(2): dispute between vendor and subcontractor, or subcontractor and supplier. -/
+def a2 (x : Exempt) : Bool := x.disputeDownstream
+
+/-- (a)(3): federal terms "prevent the governmental entity from making a timely payment". -/
+def a3 (x : Exempt) : Bool := x.federalBar
+
+/-- (a)(4): the invoice is not mailed as the purchase order instructs. -/
+def a4 (x : Exempt) : Bool := x.invoiceNotPerInstructions
+
+/-- (a): "Subchapter B does not apply". **A choice:** (a)(1) is read literally
+(`a1`); `a1Broad` is the other reading. (a) opens "Except as provided by
+Subchapter D", and § 2251.042(b)–(c) govern the disputes of any governmental
+entity (interest from the § 2251.021 day if the vendor wins, a corrected invoice
+on a fresh § 2251.021 clock if the entity wins), so the two readings may not
+differ in outcome; Subchapter D is not modelled. -/
+def a (p : Payer) (x : Exempt) : Bool := a1 p x || a2 x || a3 x || a4 x
+
+/-- (c), reading the audit as a whole: an audit of a public work "that continues
+for more than 60 days after the date of the substantial completion" is never a
+bona fide dispute. -/
+def cWhole (completion auditEnds : Day) : Bool := completion + 60 < auditEnds
+
+/-- (c), reading it day by day: the audit stops counting as a bona fide dispute
+once it has continued more than 60 days after substantial completion. -/
+def cByDay (completion today : Day) : Bool := completion + 60 < today
+
+end S002
+
+namespace S021
+
+/-- "the later of" (a)(1)–(3), over the events the contract calls for. -/
+def later (e : Events) : Day :=
+  max e.invoiceReceived
+    (max (if e.goods then e.goodsReceived else 0) (if e.service then e.serviceCompleted else 0))
+
+/-- (d): "the renewal, amendment, or extension of a contract executed on or
+before September 1, 1993, is considered to be the execution of a new contract".
+The date that counts as execution. (d) is silent about later contracts; see
+`date_after_1993_does_not_matter`. **A choice:** the renewal is applied to the
+payment being modelled; the user must give as `renewed` the renewal in effect
+when that payment's obligation arose. (d) calls the renewal "the execution of a
+new contract", which more naturally reaches only payments under the renewed
+contract, not those that came due under the original before it. -/
+def d (k : Contract) : YMD :=
+  match k.renewed with
+  | some r => if k.executed ≤ 19930901 then r else k.executed
+  | none => k.executed
+
+/-- (a): "a contract executed on or after September 1, 1987". -/
+def a (k : Contract) : Bool := 19870901 ≤ d k
+
+/-- (a): "overdue on the 31st day after the later of" the events. -/
+def aDay (e : Events) : Day := later e + 31
+
+/-- (b): "a contract executed on or after September 1, 1993, owed by a political
+subdivision whose governing body meets only once a month or less frequently". -/
+def b (k : Contract) : Bool :=
+  19930901 ≤ d k && k.payer == .politicalSubdivision && k.meetsMonthlyOrLess
+
+/-- (b): "overdue on the 46th day after the later event". -/
+def bDay (e : Events) : Day := later e + 46
+
+/-- (b-1): "a contract for legal services described by Section 402.0212 owed by
+a state agency". No date of execution is named. -/
+def b1 (k : Contract) : Bool := k.payer == .stateAgency && k.legalServices402
+
+/-- (b-1): "overdue on the 46th day after the date the agency receives an invoice". -/
+def b1Day (e : Events) : Day := e.invoiceReceived + 46
+
+/-- (c): "a contract executed on or after July 1, 1986, and before September 1, 1987". -/
+def c (k : Contract) : Bool := 19860701 ≤ d k && d k < 19870901
+
+/-- (c): "overdue on the 46th day after the later event". -/
+def cDay (e : Events) : Day := later e + 46
+
+/-- The overdue day under § 2251.021, or `none` if no subdivision reaches the
+contract. (a) yields to the rest ("Except as otherwise provided by this
+section"). **A choice:** where (b-1) and (c) both apply (`b1_and_c_overlap`),
+(b-1) is taken. Neither subdivision names the other, but § 311.025(a) settles an
+irreconcilable conflict: "the statute latest in date of enactment prevails", and
+(b-1) was added in 2019 (Acts 2019, ch. 399); § 311.026 (the special provision
+prevails) leans the same way. -/
+def overdue (k : Contract) (e : Events) : Option Day :=
+  if b1 k then some (b1Day e)
+  else if b k then some (bDay e)
+  else if c k then some (cDay e)
+  else if a k then some (aDay e)
+  else none
+
+end S021
+
+namespace S022
+
+/-- (a): the vendor "shall pay a subcontractor the appropriate share ... not
+later than the 10th day after the date the vendor receives the payment". -/
+def a (received paid : Day) : Bool := paid ≤ received + 10
+
+/-- (b): "The appropriate share is overdue on the 11th day after the date the
+vendor receives the payment." True if the share is overdue when paid.
+**A choice:** the 11th day is not moved by § 311.014(b) even when (a)'s 10th
+day is (`weekend_tenth_day_gives_two_answers`). § 311.026(a) asks first that
+both be given effect, as `bHarmonized` does; the model instead takes (b)
+unextended, as § 311.026(b) would if the conflict were irreconcilable. -/
+def b (received paid : Day) : Bool := received + 11 ≤ paid
+
+end S022
+
+namespace S023
+
+/-- (a): the subcontractor shall pay its supplier "not later than the 10th day
+after the date the subcontractor receives the payment". -/
+def a (received paid : Day) : Bool := paid ≤ received + 10
+
+/-- (b): "overdue on the 11th day after the date the subcontractor receives the
+payment". **A choice:** as for `S022.b`, the 11th day is taken unextended by
+§ 311.014(b), not harmonized with an extended 10th day under § 311.026(a). -/
+def b (received paid : Day) : Bool := received + 11 ≤ paid
+
+end S023
+
+/-- § 311.014(b): a day on which a period may not end. -/
+def closed (hol : Day → Bool) (x : Day) : Bool := x % 7 == 5 || x % 7 == 6 || hol x
+
+/-- § 311.014(b): "the period is extended to include the next day that is not a
+Saturday, Sunday, or legal holiday". Looks at most `fuel` days ahead. -/
+def extend (hol : Day → Bool) (x : Day) : (fuel : Nat) → Day
+  | 0 => x
+  | k + 1 => if closed hol x then extend hol (x + 1) k else x
+
+/-- § 2251.022(a) with § 311.014(b) applied to its "10th day". Chapter 311
+applies to this code (§ 311.002(1)). -/
+def a022with311 (hol : Day → Bool) (received paid : Day) : Bool :=
+  paid ≤ extend hol (received + 10) 30
+
+/-- § 2251.022(b) harmonized with the extended (a) under § 311.026(a): the share
+is overdue on the day after the extended 10th day. Not the model's choice. -/
+def bHarmonized (hol : Day → Bool) (received paid : Day) : Bool :=
+  extend hol (received + 10) 30 + 1 ≤ paid
+
+namespace S025
+
+/-- (b): the rate, in basis points, "equal to the sum of: (1) one percent; and
+(2) the prime rate as published in the Wall Street Journal on the first day of
+July of the preceding fiscal year that does not fall on a Saturday or Sunday".
+`primeBp` is that published rate, an input. -/
+def b (primeBp : Nat) : Nat := 100 + primeBp
+
+/-- (c)–(e): the day interest stops, or `none` where the text does not say.
+(c): the political subdivision "or vendor mails or electronically transmits the
+payment"; (d)(1): the state agency mails or transmits it; (e)(1): "its
+distribution date". A subcontractor is not named. -/
+def stop : Obligor → Paid → Option Day
+  | .politicalSubdivision, p => some p.sent
+  | .vendor, p => some p.sent
+  | .stateAgencyOwn, p => some p.sent
+  | .stateAgencyComptroller, p => some p.distribution
+  | .subcontractor, _ => none
+
+/-- **A choice:** a subcontractor's interest stops when it mails or transmits
+the payment, as a vendor's does under (c). § 2251.028 makes it owe interest
+("shall pay interest as a payment is overdue"), which suggests interest runs
+until it pays, but not whether mailing or receipt is the payment
+(`subcontractor_stop_day_matters`). -/
+def stopChosen (w : Obligor) (p : Paid) : Day := (stop w p).getD p.sent
+
+/-- (a): "A payment begins to accrue interest on the date the payment becomes
+overdue." Days accrued up to the stop day. **A choice:** counted by § 311.014(a),
+first day excluded and last included, so a payment sent on the overdue day
+accrues none. (d)(2) and (e)(2): no day is taken out while a payment law
+prohibits payment. -/
+def days (overdue stopDay : Day) : Nat := stopDay - overdue
+
+/-- Interest in cents. **A choice:** the text gives a rate but not its period,
+nor simple or compound, nor the length of a year; this takes a simple annual
+rate on a 365-day year, rounded down to the cent. -/
+def interest (principal rateBp n : Nat) : Cents := principal * rateBp * n / (10000 * 365)
+
+/-- The same on a 360-day year, for `day_count_matters`. -/
+def interest360 (principal rateBp n : Nat) : Cents := principal * rateBp * n / (10000 * 360)
+
+/-- Interest owed on an overdue payment. -/
+def accrued (w : Obligor) (principal primeBp overdue : Nat) (p : Paid) : Cents :=
+  interest principal (b primeBp) (days overdue (stopChosen w p))
+
+end S025
+
+namespace S030
+
+/-- (b): "may not take an early payment discount ... unless the governmental
+entity makes a full payment within the discount period". `expires` is the last
+day of the discount period. -/
+def b (fullPayment : Bool) (paidDay expires : Day) : Bool := fullPayment && paidDay ≤ expires
+
+/-- (c): "If a governmental entity takes an early payment discount later, the
+unpaid balance accrues interest beginning on the date the discount offer
+expires." The day interest on the balance begins. -/
+def c (expires : Day) : Day := expires
+
+/-- Interest on the discount wrongly taken, under (c), to the day the balance is
+sent. **A choice:** (c) prefers to § 2251.025(a), as the special provision
+(§ 311.026); rate and day count as in `S025`. -/
+def balanceInterest (balance primeBp expires sent : Nat) : Cents :=
+  S025.interest balance (S025.b primeBp) (S025.days (c expires) sent)
+
+end S030
+
+/-! ## 3. Statements and proofs -/
+
+/-- The sections this file reads. -/
+def cites : List (Code × String) :=
+  [(.GV, "2251.001"), (.GV, "2251.002"), (.GV, "2251.003"), (.GV, "2251.004"),
+   (.GV, "2251.021"), (.GV, "2251.022"), (.GV, "2251.023"), (.GV, "2251.024"),
+   (.GV, "2251.025"), (.GV, "2251.026"), (.GV, "2251.027"), (.GV, "2251.028"),
+   (.GV, "2251.029"), (.GV, "2251.030"), (.GV, "2251.042"), (.GV, "2251.043"),
+   (.GV, "2251.051"), (.GV, "2251.052"), (.GV, "2251.053"), (.GV, "2251.054"),
+   (.GV, "311.001"), (.GV, "311.002"), (.GV, "311.003"), (.GV, "311.005"),
+   (.GV, "311.014"), (.GV, "311.025"), (.GV, "311.026"), (.GV, "311.031"),
+   (.GV, "402.0212")]
+
+-- Executable check, not a kernel proof: every section cited above is in the corpus.
+#guard citesExist cites
+
+/-! ### § 2251.021: the overdue day -/
+
+theorem invoice_le_later (e : Events) : e.invoiceReceived ≤ S021.later e :=
+  Nat.le_max_left _ _
+
+/-- The later-of rule is monotone: if no event happens earlier, the later event
+is no earlier. -/
+theorem later_monotone (e e' : Events) (hg : e.goods = e'.goods) (hs : e.service = e'.service)
+    (h1 : e.goodsReceived ≤ e'.goodsReceived) (h2 : e.serviceCompleted ≤ e'.serviceCompleted)
+    (h3 : e.invoiceReceived ≤ e'.invoiceReceived) : S021.later e ≤ S021.later e' := by
+  unfold S021.later
+  rw [hg, hs]
+  cases e'.goods <;> cases e'.service <;> simp only [Nat.max_def] <;> (repeat' split) <;> omega
+
+/-- Delaying any event never makes a payment overdue sooner, whichever
+subdivision of § 2251.021 governs. -/
+theorem overdue_monotone (k : Contract) (e e' : Events) (hg : e.goods = e'.goods)
+    (hs : e.service = e'.service) (h1 : e.goodsReceived ≤ e'.goodsReceived)
+    (h2 : e.serviceCompleted ≤ e'.serviceCompleted) (h3 : e.invoiceReceived ≤ e'.invoiceReceived)
+    (x y : Day) (hx : S021.overdue k e = some x) (hy : S021.overdue k e' = some y) : x ≤ y := by
+  have hl := later_monotone e e' hg hs h1 h2 h3
+  unfold S021.overdue at hx hy
+  cases hb1 : S021.b1 k <;> cases hb : S021.b k <;> cases hc : S021.c k <;> cases ha : S021.a k <;>
+    simp_all [S021.aDay, S021.bDay, S021.b1Day, S021.cDay] <;> omega
+
+/-- Whatever subdivision governs, the overdue day is at most the 46th day after
+the later event. -/
+theorem overdue_at_most_46 (k : Contract) (e : Events) (o : Day)
+    (h : S021.overdue k e = some o) : o ≤ S021.later e + 46 := by
+  have := invoice_le_later e
+  unfold S021.overdue at h
+  cases hb1 : S021.b1 k <;> cases hb : S021.b k <;> cases hc : S021.c k <;> cases ha : S021.a k <;>
+    simp_all [S021.aDay, S021.bDay, S021.b1Day, S021.cDay] <;> omega
+
+/-- **§ 2251.021 gives no overdue day for a contract executed before July 1,
+1986**, unless it is a (b-1) legal services contract or has been renewed,
+amended or extended. (a) starts at September 1, 1987, (c) at July 1, 1986. -/
+theorem pre_1986_contract_has_no_overdue_day :
+    ∃ k : Contract, ∀ e, S021.overdue k e = none :=
+  ⟨{ executed := 19850601 }, fun _ => by
+    simp [S021.overdue, S021.b1, S021.b, S021.c, S021.a, S021.d]⟩
+
+/-- (d) treats a renewal of an old contract as a new execution: a 1990 contract
+of a once-a-month board moves from the 31st to the 46th day when renewed in 1995. -/
+theorem renewal_can_lengthen :
+    let k : Contract := { payer := .politicalSubdivision, executed := 19900115,
+                          meetsMonthlyOrLess := true }
+    S021.overdue k {} = some 31 ∧ S021.overdue { k with renewed := some 19950301 } {} = some 46 := by
+  simp [S021.overdue, S021.b1, S021.b, S021.c, S021.a, S021.d, S021.aDay, S021.bDay, S021.later]
+
+/-- (d) speaks only of contracts executed on or before September 1, 1993. For a
+contract executed after that day, neither a renewal (whatever its date) nor the
+execution date itself changes the overdue day. -/
+theorem date_after_1993_does_not_matter (k : Contract) (e : Events) (x y : Nat)
+    (r : Option YMD) (hx : 19930901 < x) (hy : 19930901 < y) :
+    S021.overdue { k with executed := x, renewed := r } e
+      = S021.overdue { k with executed := y, renewed := r } e := by
+  have hd : ∀ z : Nat, 19930901 < z → S021.d { k with executed := z, renewed := r } = z := by
+    intro z hz
+    cases r with
+    | none => rfl
+    | some _ =>
+      have : ¬ z ≤ 19930901 := by omega
+      simp [S021.d, this]
+  have h1 : 19870901 ≤ x := by omega
+  have h2 : 19870901 ≤ y := by omega
+  have h3 : 19930901 ≤ x := by omega
+  have h4 : 19930901 ≤ y := by omega
+  simp [S021.overdue, S021.b1, S021.b, S021.c, S021.a, hd x hx, hd y hy, h1, h2, h3, h4,
+    Nat.not_lt.mpr h1, Nat.not_lt.mpr h2]
+
+/-- A once-a-month board gets 15 more days than (a) gives. -/
+theorem once_a_month_gets_15_more_days (k : Contract) (e : Events) (hb : S021.b k = true) :
+    S021.overdue k e = some (S021.aDay e + 15) := by
+  have hp : k.payer = .politicalSubdivision := by
+    simp only [S021.b, Bool.and_eq_true, beq_iff_eq] at hb
+    exact hb.1.2
+  have : S021.b1 k = false := by simp [S021.b1, hp]
+  simp [S021.overdue, this, hb, S021.aDay, S021.bDay]
+
+/-- **(b-1) and (c) can both reach one contract and give different days; the
+later-enactment rule resolves it.** A legal services contract a state agency
+executed in January 1987, invoiced on day 0 for services completed on day 10:
+(b-1) counts from the invoice (day 46), (c) from the later event (day 56).
+§ 311.025(a) gives the point to (b-1), enacted in 2019, and `overdue` follows
+it. The class is small: contracts of 1986–87 not since renewed. -/
+theorem b1_and_c_overlap :
+    ∃ (k : Contract) (e : Events), S021.b1 k = true ∧ S021.c k = true ∧
+      S021.b1Day e = 46 ∧ S021.cDay e = 56 ∧ S021.overdue k e = some 46 :=
+  ⟨{ executed := 19870115, legalServices402 := true },
+   { goods := false, service := true, serviceCompleted := 10, invoiceReceived := 0 },
+   by simp [S021.overdue, S021.b1, S021.c, S021.d, S021.b1Day, S021.cDay, S021.later]⟩
+
+/-- The two agree whenever the invoice is the later event. -/
+theorem b1_c_agree_when_invoice_last (e : Events) (h : S021.later e = e.invoiceReceived) :
+    S021.b1Day e = S021.cDay e := by
+  simp [S021.b1Day, S021.cDay, h]
+
+/-! ### §§ 2251.022–.023: passing the payment down -/
+
+/-- "Not later than the 10th day" and "overdue on the 11th day" draw the same
+line, for the vendor. -/
+theorem vendor_deadline_two_ways (r p : Day) : S022.a r p = !S022.b r p := by
+  simp only [S022.a, S022.b]
+  by_cases h : p ≤ r + 10 <;> simp [h] <;> omega
+
+/-- And for the subcontractor. -/
+theorem subcontractor_deadline_two_ways (r p : Day) : S023.a r p = !S023.b r p := by
+  simp only [S023.a, S023.b]
+  by_cases h : p ≤ r + 10 <;> simp [h] <;> omega
+
+/-- **With § 311.014(b), the two lines part.** A vendor paid on day 2 (a
+Wednesday): the 10th day, day 12, is a Saturday, so § 311.014(b) carries the
+time to pay to Monday, day 14, unless that is a legal holiday; but (b) makes the
+share overdue on day 13. A payment on Monday is timely under (a) and overdue
+under (b). § 311.026(a) asks first that the two be construed so that effect is
+given to both, for example by reading the overdue day as the day after the
+extended deadline (`bHarmonized`, under which the Monday payment is on time).
+**A choice:** the model takes (b) unextended, as § 311.026(b) would if the
+conflict were irreconcilable. -/
+theorem weekend_tenth_day_gives_two_answers (hol : Day → Bool) (h : hol 14 = false) :
+    a022with311 hol 2 14 = true ∧ S022.b 2 14 = true ∧ bHarmonized hol 2 14 = false := by
+  simp [a022with311, bHarmonized, extend, closed, h, S022.b]
+
+/-- The harmonized reading draws one line: a payment is timely under the
+extended (a) exactly when it is not overdue under `bHarmonized`. -/
+theorem harmonized_two_ways (hol : Day → Bool) (r p : Day) :
+    a022with311 hol r p = !bHarmonized hol r p := by
+  simp only [a022with311, bHarmonized]
+  by_cases h : p ≤ extend hol (r + 10) 30 <;> simp [h] <;> omega
+
+/-- **The chain composes.** If the entity pays before its payment is overdue,
+the vendor pays within 10 days of receipt, and the subcontractor within 10 days
+of its receipt, the supplier is paid by the 65th day after the later event of
+§ 2251.021(a). -/
+theorem supplier_paid_within_65_days (k : Contract) (e : Events) (o g v s : Day)
+    (ho : S021.overdue k e = some o) (hg : g < o) (hv : S022.a g v = true)
+    (hs : S023.a v s = true) : s ≤ S021.later e + 65 := by
+  have := overdue_at_most_46 k e o ho
+  simp [S022.a, S023.a] at hv hs
+  omega
+
+/-- The bound is reached: a once-a-month board paying on day 45, a vendor on
+day 55, a subcontractor on day 65. -/
+example : S021.overdue { payer := .politicalSubdivision, meetsMonthlyOrLess := true } {} = some 46 ∧
+    S022.a 45 55 = true ∧ S023.a 55 65 = true := by
+  simp [S021.overdue, S021.b1, S021.b, S021.d, S021.bDay, S021.later, S022.a, S023.a]
+
+/-! ### § 2251.025: interest -/
+
+/-- **Interest is zero when paid on time**: nothing accrues if the payment goes
+out before the overdue day, nor (by the § 311.014(a) count chosen in `S025.days`)
+on the overdue day itself. -/
+theorem on_time_no_interest (w : Obligor) (principal primeBp o : Nat) (p : Paid)
+    (h : S025.stopChosen w p ≤ o) : S025.accrued w principal primeBp o p = 0 := by
+  simp [S025.accrued, S025.interest, S025.days, Nat.sub_eq_zero_of_le h]
+
+/-- Paying later never lowers the interest. -/
+theorem interest_monotone (principal rate o s₁ s₂ : Nat) (h : s₁ ≤ s₂) :
+    S025.interest principal rate (S025.days o s₁) ≤ S025.interest principal rate (S025.days o s₂) := by
+  unfold S025.interest S025.days
+  apply Nat.div_le_div_right
+  apply Nat.mul_le_mul_left
+  omega
+
+/-- **The text does not say when a subcontractor's interest stops, and it
+matters.** § 2251.028 makes a subcontractor "pay interest as a payment is
+overdue", which suggests interest runs until it pays, but § 2251.025(c) names
+only "the governmental entity or vendor", and (d)–(e) only a state agency.
+$10,000 overdue from day 31 at 8.5%, mailed on day 61 and received on day 64:
+stopping on mailing (the model's choice) gives $69.86, stopping on receipt
+$76.84. -/
+theorem subcontractor_stop_day_matters :
+    S025.stopChosen .subcontractor { sent := 61 } = 61 ∧
+    S025.interest 10_000_00 (S025.b 750) (S025.days 31 61) = 69_86 ∧
+    S025.interest 10_000_00 (S025.b 750) (S025.days 31 64) = 76_84 := by
+  decide
+
+/-- **The year the rate runs over is not stated.** $1,000,000 overdue 30 days
+at 9%: $7,397.26 on a 365-day year, $7,500.00 on a 360-day year. -/
+theorem day_count_matters :
+    S025.interest 1_000_000_00 900 30 = 7_397_26 ∧ S025.interest360 1_000_000_00 900 30 = 7_500_00 := by
+  decide
+
+/-- A worked case: prime 7.5% gives 8.5%; $10,000 sent 30 days after it became
+overdue accrues $69.86. -/
+example : S025.b 750 = 850 ∧ S025.accrued .vendor 10_000_00 750 31 { sent := 61 } = 69_86 := by
+  decide
+
+/-- Interest on a comptroller-paid state debt runs to the distribution date,
+not the day the agency acted. -/
+example : S025.stopChosen .stateAgencyComptroller { sent := 40, distribution := 45 } = 45 := by
+  decide
+
+/-! ### § 2251.002: exceptions -/
+
+/-- **When an audit stops being a bona fide dispute can be read two ways.**
+Substantial completion on day 0, an audit that runs to day 90, a payment late
+on day 40: excluded as a whole, or still a dispute until day 60. -/
+theorem audit_readings_differ :
+    S002.cWhole 0 90 = true ∧ S002.cByDay 0 40 = false := by
+  decide
+
+/-- The readings agree once the audit has passed the 60th day. -/
+theorem audit_readings_agree_after_60 (completion auditEnds today : Day)
+    (h : today ≤ auditEnds) (h60 : completion + 60 < today) :
+    S002.cWhole completion auditEnds = true ∧ S002.cByDay completion today = true := by
+  simp [S002.cWhole, S002.cByDay]
+  omega
+
+/-! ### § 2251.030: early payment discounts -/
+
+/-- A partial payment within the period does not earn the discount; a full one does. -/
+example : S030.b false 5 10 = false ∧ S030.b true 10 10 = true ∧ S030.b true 11 10 = false := by
+  decide
+
+/-- **(c) can start interest before § 2251.025(a) would.** A 10-day discount
+offer on an invoice received day 0, taken anyway on day 60: (c) runs interest on
+the withheld $200 from day 10, § 2251.025(a) from the overdue day, day 31. The
+model follows (c), the special provision (§ 311.026). -/
+theorem discount_interest_can_start_before_overdue :
+    S021.overdue {} {} = some 31 ∧ S030.c 10 < 31 ∧
+    S030.balanceInterest 200_00 750 10 60 = 2_32 ∧
+    S025.accrued .stateAgencyOwn 200_00 750 31 { sent := 60 } = 1_35 := by
+  simp [S021.overdue, S021.b1, S021.b, S021.c, S021.a, S021.d, S021.aDay, S021.later,
+    S030.c, S030.balanceInterest, S025.interest, S025.days, S025.b, S025.accrued,
+    S025.stopChosen, S025.stop]
+
+end TxLaw.Rules.GV.PromptPaymentAct

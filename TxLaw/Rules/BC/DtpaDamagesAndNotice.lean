@@ -1,0 +1,515 @@
+import TxLaw.Rules.Core
+
+/-!
+# Business & Commerce Code §§ 17.50, 17.505: DTPA damages and pre-suit notice
+
+What a prevailing consumer may recover under the Deceptive Trade Practices Act,
+and the 60-day written notice a consumer must give before suing for damages.
+Written from the official text as downloaded (current through 2025), read with
+the definitions in § 17.45 and the tender defense in § 17.506(d). Three passes:
+
+1. **Types** – the trier of fact's findings, the notice, the suit, the plea in abatement.
+2. **The text, clause by clause** – § 17.50(b)(1), (c), (d), (h); § 17.505(a)–(e).
+3. **Statements and proofs** – the largest award never falls as the mental state
+   rises (none, knowing, intentional); the earliest filing day is notice + 60;
+   an abatement ends on the day (a) would let suit be filed on the served notice.
+
+Money is in cents (`100_00` is $100). Days are whole days counted from any
+fixed origin.
+
+Readings recorded rather than settled quietly:
+
+* "not more than three times the amount of" in § 17.50(b)(1) is read as a
+  ceiling on the total. This is not a free choice: § 17.50(h) describes (b)(1)
+  as authorizing "a total of not more than three times actual damages, in
+  accordance with that subsection". The additive alternative is kept only to
+  show what (h) rules out (`additive_reading_rejected_by_h`).
+* § 17.505(a) asks that notice be *given*; (c) and (d)(1) speak of *receipt*;
+  the first sentence of (d) of notice *provided*. **A choice:** given and
+  received are separate facts, and "provided" means given.
+* § 17.505(d)'s second sentence abates on a verified, uncontroverted
+  *allegation* of non-receipt; it does not ask whether the allegation is true.
+  But if the original notice complied with (a), (e) ends the abatement before
+  it starts (`complying_notice_ends_abatement_at_once`).
+* § 17.505(e) ends abatement 60 days after notice "served in compliance with
+  Subsection (a)", but notice served after suit is filed can never be "at least
+  60 days before filing the suit" (`post_suit_notice_never_timely`). Read here
+  as compliance with (a)'s content requirements. **A choice.**
+* § 17.50(c) and (d) can both call for a fee award in one suit, and neither
+  mentions the other (`both_fee_awards`).
+
+Not modelled: whether there is a consumer, a violation or producing cause
+(§ 17.50(a), § 17.45(4)); injunctions, restoration orders and other relief
+(§ 17.50(b)(2)–(4)); prejudgment interest (§ 17.50(f)) beyond noting it is not
+in the base; Chapter 41 CPRC (made inapplicable by § 17.50(g)); the inspection
+request in § 17.505(a); the § 17.506(a)–(c) defenses; what "reasonable detail"
+means; when a court-ordered abatement begins (the day of the order is taken as
+a fact); holidays and weekends in day counts. This is a reading aid, not legal advice.
+-/
+
+namespace TxLaw.Rules.BC.DtpaDamagesAndNotice
+
+/-! ## 1. Types -/
+
+/-- What the trier of fact found about the defendant's conduct. § 17.50(b)(1),
+with "knowingly" and "intentionally" as defined in § 17.45(9), (13). -/
+inductive MentalState where
+  | none | knowing | intentional
+  deriving DecidableEq, Repr
+
+/-- Order of culpability. -/
+def MentalState.rank : MentalState → Nat
+  | .none => 0 | .knowing => 1 | .intentional => 2
+
+/-- The findings § 17.50(b)(1) computes an award from. -/
+structure Findings where
+  /-- "the amount of economic damages found by the trier of fact" (b)(1);
+  pecuniary loss only, § 17.45(11). Excludes attorneys' fees, costs and
+  prejudgment interest, which (e) keeps out of the computation. -/
+  economic : Cents
+  /-- "damages for mental anguish, as found by the trier of fact" (b)(1). -/
+  mentalAnguish : Cents := 0
+  /-- Knowingly or intentionally, as found. (b)(1) -/
+  state : MentalState := .none
+  deriving DecidableEq, Repr
+
+/-- A written notice. § 17.505(a), and the notice later served under (e). -/
+structure Notice where
+  /-- Day the consumer gave (served) the notice. (a), (e) -/
+  day : Nat
+  /-- "written notice" (a) -/
+  written : Bool := true
+  /-- "advising the person in reasonable detail of the consumer's specific complaint" (a) -/
+  reasonableDetail : Bool := true
+  /-- states "the amount of economic damages, damages for mental anguish, and
+  expenses, including attorneys' fees" (a) -/
+  statesAmounts : Bool := true
+  /-- The person sued received it. Used by (c), which speaks of receipt.
+  **A choice:** giving and receiving are independent facts, so (a)'s "give
+  written notice to the person" can be met by a notice that never arrives. -/
+  received : Bool := true
+  deriving DecidableEq, Repr
+
+/-- A DTPA suit, as § 17.505 looks at it. -/
+structure Suit where
+  /-- Seeks "damages under Subdivision (1) of Subsection (b) of Section 17.50" (a). -/
+  seeksB1Damages : Bool := true
+  /-- "the consumer's claim is asserted by way of counterclaim" (b) -/
+  counterclaim : Bool := false
+  /-- First day the consumer was in a position to give notice. (b) -/
+  readyDay : Nat := 0
+  /-- Last day suit may be filed before limitations runs, if known. (b) -/
+  limitationsLastDay : Option Nat := none
+  /-- Day the suit was filed. (a) -/
+  filedDay : Nat
+  /-- The notice given before suit, if any. (a) -/
+  notice : Option Notice := none
+  deriving DecidableEq, Repr
+
+/-- A plea in abatement. § 17.505(c)–(d). -/
+structure Plea where
+  /-- Day the person sued filed an original answer. (c) -/
+  answerDay : Nat
+  /-- Day the plea was filed. (c), (d) -/
+  pleaDay : Nat
+  /-- (d)(1): "is verified" -/
+  verified : Bool := true
+  /-- (d)(1): "alleges that the person ... did not receive the written notice" -/
+  allegesNonReceipt : Bool := true
+  /-- (d)(2): day of the consumer's controverting affidavit, if any. -/
+  affidavitDay : Option Nat := none
+  deriving DecidableEq, Repr
+
+/-- Who § 17.50(c)–(d) awards fees and costs to. -/
+inductive Party where
+  | consumer | defendant
+  deriving DecidableEq, Repr
+
+/-! ## 2. The text, clause by clause -/
+
+/-- § 17.50(b)(1), first sentence: "the amount of economic damages found by the
+trier of fact" — recoverable whatever the mental state. -/
+def b1Base (f : Findings) : Cents := f.economic
+
+/-- § 17.50(b)(1): mental anguish is recoverable only "if the trier of fact
+finds that the conduct ... was committed knowingly" or "intentionally". -/
+def b1MentalAnguish (f : Findings) : Cents :=
+  if f.state = .none then 0 else f.mentalAnguish
+
+/-- Economic plus mental anguish actually recoverable, before any multiple. -/
+def b1Actual (f : Findings) : Cents := b1Base f + b1MentalAnguish f
+
+/-- § 17.50(b)(1), the largest award: knowing — "not more than three times the
+amount of economic damages", with mental anguish beside it; intentional — "not
+more than three times the amount of damages for mental anguish and economic
+damages". The multiple caps the total, as (h) says of (b)(1): "a total of not
+more than three times actual damages, in accordance with that subsection". So
+the *additional* damages of (e) and (f) are the excess over actual damages.
+**A choice:** for a knowing finding, mental anguish is placed outside the 3×
+economic ceiling, since that clause measures the multiple by economic damages
+alone; putting it inside would be a further, stricter reading. -/
+def maxAward (f : Findings) : Cents :=
+  match f.state with
+  | .none => f.economic
+  | .knowing => 3 * f.economic + f.mentalAnguish
+  | .intentional => 3 * (f.economic + f.mentalAnguish)
+
+/-- A **rejected** reading of (b)(1): up to three times the stated amount *on
+top of* the actual damages. Kept only to show that (h)'s "a total of" rules it
+out (`additive_reading_rejected_by_h`). -/
+def maxAwardAdditive (f : Findings) : Cents :=
+  match f.state with
+  | .none => f.economic
+  | .knowing => f.economic + f.mentalAnguish + 3 * f.economic
+  | .intentional => f.economic + f.mentalAnguish + 3 * (f.economic + f.mentalAnguish)
+
+/-- "additional damages under Subsection (b)" (e), (f)(2): what the multiple adds. -/
+def additional (f : Findings) : Cents := maxAward f - b1Actual f
+
+/-- § 17.50(h): a claimant given the DTPA action by another law "may recover
+any actual damages ... without regard to whether the conduct ... was committed
+intentionally", and in applying (b)(1) "a total of not more than three times
+actual damages, in accordance with that subsection". The text does not repeat
+(b)(1)'s mental-state condition; it is drawn from "in accordance with that
+subsection", so the multiple applies on a knowing or intentional finding.
+**A choice:** the same 3× total for a knowing finding as for an intentional
+one, since (h) names no other figure. -/
+def hMax (actual : Cents) (s : MentalState) : Cents :=
+  if s = .none then actual else 3 * actual
+
+/-- § 17.50(c): "groundless in fact or law or brought in bad faith, or brought
+for the purpose of harassment" — "the court shall award to the defendant"
+fees and costs. § 17.50(d): "Each consumer who prevails shall be awarded court
+costs and reasonable and necessary attorneys' fees." The list of parties the
+two subsections, each read on its own words, award fees to. -/
+def feeAwards (prevails groundless badFaith harassment : Bool) : List Party :=
+  (if prevails then [.consumer] else []) ++
+  (if groundless || badFaith || harassment then [.defendant] else [])
+
+/-- § 17.505(a), contents: "written notice ... advising the person in
+reasonable detail of the consumer's specific complaint and the amount of" the
+damages and expenses. -/
+def aContents (n : Notice) : Bool := n.written && n.reasonableDetail && n.statesAmounts
+
+/-- § 17.505(a), timing: notice "at least 60 days before filing the suit". -/
+def aTimely (noticeDay filedDay : Nat) : Bool := noticeDay + 60 ≤ filedDay
+
+/-- First day suit may be filed after notice on `noticeDay`. (a) -/
+def earliestFiling (noticeDay : Nat) : Nat := noticeDay + 60
+
+/-- Last day to give notice for suit on `filedDay`; meaningful when `60 ≤ filedDay`. (a) -/
+def latestNotice (filedDay : Nat) : Nat := filedDay - 60
+
+/-- § 17.505(b), limitations: "the giving of 60 days' written notice is rendered
+impracticable by reason of the necessity of filing suit in order to prevent the
+expiration of the statute of limitations". **A choice:** impracticable when
+the last day to sue comes before the earliest day suit could follow a notice
+given on the first day the consumer was able to give one (`readyDay`). The
+other reading measures from the day the consumer actually sets out to sue, so
+that a consumer who waits until 10 days before limitations runs is excused;
+`readyDay` was chosen because "rendered impracticable by reason of the
+necessity of filing suit" points to the limitations period, not the consumer's
+delay, as the cause. -/
+def bLimitations (s : Suit) : Bool :=
+  match s.limitationsLastDay with
+  | some last => last < s.readyDay + 60
+  | none => false
+
+/-- § 17.505(b): limitations or counterclaim — "the notice ... is not required". -/
+def b (s : Suit) : Bool := bLimitations s || s.counterclaim
+
+/-- § 17.505(a): notice is a prerequisite to a suit "seeking damages under
+Subdivision (1) of Subsection (b) of Section 17.50", unless (b) applies. -/
+def aRequired (s : Suit) : Bool := s.seeksB1Damages && !b s
+
+/-- Notice was given as (a) requires: right contents, at least 60 days before
+suit. **A choice:** "give written notice to the person" is met by giving; the
+person's receipt is a separate fact (`Notice.received`). -/
+def aGiven (s : Suit) : Bool :=
+  match s.notice with
+  | some n => aContents n && aTimely n.day s.filedDay
+  | none => false
+
+/-- The person sued received notice "as required by Subsection (a)". (c) -/
+def aReceived (s : Suit) : Bool :=
+  match s.notice with
+  | some n => aGiven s && n.received
+  | none => false
+
+/-- § 17.505(a) is met: notice not required, or given as required. -/
+def aSatisfied (s : Suit) : Bool := !aRequired s || aGiven s
+
+/-- § 17.505(b): the § 17.506(d) tender "may be made within 60 days after
+service of the suit or counterclaim". -/
+def bTenderTimely (serviceDay tenderDay : Nat) : Bool := tenderDay ≤ serviceDay + 60
+
+/-- § 17.506(d): the ordinary tender, "within 30 days after the day on which
+the defendant received the notice". -/
+def tender506d (receivedDay tenderDay : Nat) : Bool := tenderDay ≤ receivedDay + 30
+
+/-- § 17.505(c) applies to the suit: "This subsection does not apply if
+Subsection (b) applies." **A choice:** (c) also needs a suit seeking (b)(1)
+damages, since it speaks of notice "as required by Subsection (a)", and (a)
+requires notice only for such suits. -/
+def cApplies (s : Suit) : Bool := aRequired s
+
+/-- § 17.505(c): the plea is filed "not later than the 30th day after the date
+the person files an original answer". -/
+def cTimely (p : Plea) : Bool := p.pleaDay ≤ p.answerDay + 30
+
+/-- § 17.505(c): one "who does not receive written notice, as required by
+Subsection (a), may file a plea in abatement" within the window. -/
+def cPleaAllowed (s : Suit) (p : Plea) : Bool := cApplies s && !aReceived s && cTimely p
+
+/-- § 17.505(d)(1): the plea "is verified and alleges that the person ... did
+not receive the written notice". -/
+def d1 (p : Plea) : Bool := p.verified && p.allegesNonReceipt
+
+/-- § 17.505(d)(2): "not controverted by an affidavit filed by the consumer
+before the 11th day after the date on which the plea in abatement is filed". -/
+def d2 (p : Plea) : Bool :=
+  match p.affidavitDay with
+  | some a => !(a < p.pleaDay + 11)
+  | none => true
+
+/-- § 17.505(d), second sentence: automatic abatement "without the order of the
+court beginning on the 11th day after the date a plea in abatement is filed
+under Subsection (c)" if (d)(1) and (d)(2). **A choice:** "filed under
+Subsection (c)" is read as filed within (c)'s window in a suit to which (c)
+applies. Whether the person in fact received notice is *not* checked: the
+sentence turns on a verified allegation of non-receipt left uncontroverted,
+and its truth is left to the court under the first sentence (`dByCourt`). -/
+def dAutomatic (s : Suit) (p : Plea) : Bool := cApplies s && cTimely p && d1 p && d2 p
+
+/-- First day of automatic abatement. (d) -/
+def autoStart (p : Plea) : Nat := p.pleaDay + 11
+
+/-- § 17.505(d), first sentence: the court "shall abate the suit if the court,
+after a hearing, finds that the person is entitled to an abatement because
+notice was not provided as required by this section". **A choice:** the
+entitlement comes from a plea under (c), so the plea must be timely under (c);
+and "provided" is read as given (`aGiven`), the consumer's act under (a). -/
+def dByCourt (s : Suit) (p : Plea) : Bool := cApplies s && cTimely p && !aGiven s
+
+/-- § 17.505(e): an abatement under (d) "continues until the 60th day after the
+date that written notice is served in compliance with Subsection (a)". The end
+day, if a complying notice has been served; `none` means the abatement has no
+end yet. **A choice:** "in compliance with Subsection (a)" means (a)'s
+contents, not its timing (`post_suit_notice_never_timely`). -/
+def eEnd : Option Notice → Option Nat
+  | some n => if aContents n then some (n.day + 60) else none
+  | none => none
+
+/-- An abatement that begins on `start` is in force on `day`. **A choice:**
+"until the 60th day" is exclusive — the suit may go forward on that day. -/
+def runsOn (start : Nat) (served : Option Notice) (day : Nat) : Bool :=
+  start ≤ day &&
+    match eEnd served with
+    | some e => day < e
+    | none => true
+
+/-- The suit is automatically abated on `day` under (d) and (e). -/
+def abatedOn (s : Suit) (p : Plea) (served : Option Notice) (day : Nat) : Bool :=
+  dAutomatic s p && runsOn (autoStart p) served day
+
+/-- The suit is abated by court order on `day`, the order made on `orderDay`. (d), (e) -/
+def courtAbatedOn (s : Suit) (p : Plea) (orderDay : Nat) (served : Option Notice)
+    (day : Nat) : Bool :=
+  dByCourt s p && runsOn orderDay served day
+
+/-! ## 3. Statements and proofs -/
+
+/-- The sections this file reads. -/
+def cites : List (Code × String) :=
+  [(.BC, "17.45"), (.BC, "17.50"), (.BC, "17.505"), (.BC, "17.506")]
+
+-- Executable check, not a kernel proof: every section cited above is in the corpus.
+#guard citesExist cites
+
+/-- **The largest award never falls as the mental state rises**: none ≤
+knowing ≤ intentional, for the same economic and mental anguish findings. -/
+theorem maxAward_monotone (e m : Nat) (s t : MentalState) (h : s.rank ≤ t.rank) :
+    maxAward { economic := e, mentalAnguish := m, state := s }
+      ≤ maxAward { economic := e, mentalAnguish := m, state := t } := by
+  cases s <;> cases t <;> simp [MentalState.rank] at h <;> simp [maxAward, Cents] at * <;> omega
+
+/-- The largest award is never below what is actually recoverable: the
+multiple only adds, so `additional` is a true excess. -/
+theorem actual_le_maxAward (f : Findings) : b1Actual f ≤ maxAward f := by
+  cases f with
+  | mk e m s => cases s <;> simp [b1Actual, b1Base, b1MentalAnguish, maxAward, Cents] <;> omega
+
+/-- On the ceiling reading, a knowing finding adds at most twice economic
+damages — nothing on account of mental anguish. -/
+theorem knowing_additional (e m : Nat) :
+    additional { economic := e, mentalAnguish := m, state := .knowing } = 2 * e := by
+  simp [additional, maxAward, b1Actual, b1Base, b1MentalAnguish, Cents]; omega
+
+/-- **(h) rejects the additive reading.** For any intentional finding with some
+actual damages, `maxAward` is exactly "a total of not more than three times
+actual damages" (h), while the additive reading always goes past that total. -/
+theorem additive_reading_rejected_by_h (e m : Nat) (h : 0 < e + m) :
+    maxAward { economic := e, mentalAnguish := m, state := .intentional }
+        = 3 * b1Actual { economic := e, mentalAnguish := m, state := .intentional } ∧
+    3 * b1Actual { economic := e, mentalAnguish := m, state := .intentional }
+        < maxAwardAdditive { economic := e, mentalAnguish := m, state := .intentional } := by
+  simp [maxAward, maxAwardAdditive, b1Actual, b1Base, b1MentalAnguish, Cents]; omega
+
+/-- For a knowing violation the multiple is keyed to economic damages alone: a
+consumer with only mental anguish gets no multiple unless the conduct was
+intentional. -/
+theorem mental_anguish_only_trebled_if_intentional :
+    maxAward { economic := 0, mentalAnguish := 1_000_00, state := .knowing } = 1_000_00 ∧
+    maxAward { economic := 0, mentalAnguish := 1_000_00, state := .intentional } = 3_000_00 := by
+  decide
+
+/-- More economic damages never lower the largest award. -/
+theorem maxAward_monotone_economic (e e' m : Nat) (s : MentalState) (h : e ≤ e') :
+    maxAward { economic := e, mentalAnguish := m, state := s }
+      ≤ maxAward { economic := e', mentalAnguish := m, state := s } := by
+  cases s <;> simp [maxAward, Cents] at * <;> omega
+
+/-- § 17.50(h) reaches past "economic damages only": with no culpable mental
+state, $3,000 of economic loss and $2,000 more of other actual damages give
+$3,000 under (b)(1) but $5,000 under (h). -/
+theorem h_recovers_more :
+    maxAward { economic := 3_000_00, mentalAnguish := 2_000_00 } = 3_000_00 ∧
+    hMax 5_000_00 .none = 5_000_00 := by decide
+
+/-- **(c) and (d) can both call for a fee award.** A consumer who prevails on a
+claim the court finds was brought for harassment: (d) says the consumer "shall
+be awarded" fees, (c) that the court "shall award to the defendant" fees.
+Neither subsection mentions the other, nor says whether the awards offset. -/
+theorem both_fee_awards :
+    feeAwards true false false true = [.consumer, .defendant] := by decide
+
+/-- **The earliest filing day, two ways.** Notice is timely for suit on `f`
+exactly when `f` is on or after notice + 60, and exactly when `f` is at least
+day 60 and the notice came no later than `f - 60`. -/
+theorem earliest_filing_two_ways (n f : Nat) :
+    (aTimely n f = true ↔ earliestFiling n ≤ f) ∧
+    (aTimely n f = true ↔ 60 ≤ f ∧ n ≤ latestNotice f) := by
+  simp [aTimely, earliestFiling, latestNotice]; omega
+
+/-- **Notice served after suit is filed is never "at least 60 days before
+filing the suit".** So "served in compliance with Subsection (a)" in (e) cannot
+include (a)'s timing, or no abatement would ever end; it is read as (a)'s
+content requirements (see `eEnd`). -/
+theorem post_suit_notice_never_timely (n f : Nat) (h : f ≤ n) : aTimely n f = false := by
+  simp [aTimely]; omega
+
+/-- **An abatement ends on the day (a) would let suit be filed on the served
+notice.** Once automatic abatement has begun, and a notice with (a)'s contents
+has been served, the suit is out of abatement on a day exactly when that notice
+would be timely under (a) for a suit filed that day. -/
+theorem abatement_ends_when_notice_timely (s : Suit) (p : Plea) (n : Notice) (day : Nat)
+    (ha : dAutomatic s p = true) (hc : aContents n = true) (hd : autoStart p ≤ day) :
+    abatedOn s p (some n) day = false ↔ aTimely n.day day = true := by
+  simp [abatedOn, runsOn, eEnd, ha, hc, hd, aTimely]
+
+/-- With no complying notice ever served, an automatic abatement once begun
+never ends: (e) gives it no other end. -/
+theorem no_complying_notice_no_end (s : Suit) (p : Plea) (n : Notice) (day : Nat)
+    (ha : dAutomatic s p = true) (hc : aContents n = false) (hd : autoStart p ≤ day) :
+    abatedOn s p (some n) day = true ∧ abatedOn s p none day = true := by
+  simp [abatedOn, runsOn, eEnd, ha, hc, hd]
+
+/-- **A complying pre-suit notice ends any abatement at once.** If the notice
+given before suit met (a), is taken as the notice "served" under (e), and the
+plea comes after suit is filed, the abatement's end (notice + 60) is no later
+than the filing day, so it ends before its 11th-day start. -/
+theorem complying_notice_ends_abatement_at_once (s : Suit) (p : Plea)
+    (hg : aGiven s = true) (hp : s.filedDay ≤ p.pleaDay) (day : Nat) :
+    abatedOn s p s.notice day = false := by
+  cases hn : s.notice with
+  | none => simp [aGiven, hn] at hg
+  | some n =>
+    simp [aGiven, hn, aTimely] at hg
+    simp [abatedOn, runsOn, eEnd, autoStart, hg.1]
+    intro _ h
+    have := of_decide_eq_true h
+    omega
+
+/-- **A false but uncontroverted plea triggers (d) for zero days.** Notice in
+proper form, given and received 90 days before suit: (a) is met and a court
+could not abate after a hearing. A verified plea alleging non-receipt, left
+uncontroverted, meets (d)(1)–(2) all the same — but under (e) the original
+notice already complies, so the suit is never abated. -/
+theorem false_plea_abates_zero_days :
+    let s : Suit := { filedDay := 100, notice := some { day := 10 } }
+    let p : Plea := { answerDay := 120, pleaDay := 130 }
+    aSatisfied s = true ∧ aReceived s = true ∧ dByCourt s p = false ∧
+    dAutomatic s p = true ∧ ∀ day, abatedOn s p s.notice day = false := by
+  refine ⟨by decide, by decide, by decide, by decide, ?_⟩
+  exact complying_notice_ends_abatement_at_once _ _ (by decide) (by decide)
+
+/-- A counterclaim needs no notice, and against it no plea in abatement lies:
+"This subsection does not apply if Subsection (b) applies." -/
+theorem counterclaim_needs_no_notice (s : Suit) (p : Plea) (h : s.counterclaim = true) :
+    aSatisfied s = true ∧ cPleaAllowed s p = false ∧ dAutomatic s p = false ∧
+    dByCourt s p = false := by
+  simp [aSatisfied, aRequired, b, cApplies, cPleaAllowed, dAutomatic, dByCourt, h]
+
+/-- A suit seeking no (b)(1) damages (say, only an injunction) needs no notice. -/
+theorem no_damages_no_notice (s : Suit) (h : s.seeksB1Damages = false) : aSatisfied s = true := by
+  simp [aSatisfied, aRequired, h]
+
+/-- Limitations closing in: claim ready on day 0, limitations runs on day 40.
+Suit on day 40 with no notice meets (a); the same suit with limitations a year
+off does not. -/
+theorem limitations_excuses_notice :
+    aSatisfied { readyDay := 0, limitationsLastDay := some 40, filedDay := 40 } = true ∧
+    aSatisfied { readyDay := 0, limitationsLastDay := some 365, filedDay := 40 } = false := by
+  decide
+
+/-- Under (b) the tender window (60 days after service) is longer than the
+§ 17.506(d) window (30 days after notice): a tender 45 days out is late under
+one and timely under the other. -/
+theorem b_tender_window_longer :
+    tender506d 0 45 = false ∧ bTenderTimely 0 45 = true := by decide
+
+/-- A late plea is no plea: past the 30th day after the answer, neither (c) nor
+either kind of abatement under (d) is available. -/
+theorem plea_deadline (s : Suit) (p : Plea) (h : p.answerDay + 30 < p.pleaDay) :
+    cPleaAllowed s p = false ∧ dAutomatic s p = false ∧ dByCourt s p = false := by
+  have : cTimely p = false := by simp [cTimely]; omega
+  simp [cPleaAllowed, dAutomatic, dByCourt, this]
+
+/-- A controverting affidavit filed by the 10th day after the plea defeats
+automatic abatement; one filed on the 11th day does not. (d)(2) -/
+theorem affidavit_deadline :
+    d2 { answerDay := 0, pleaDay := 20, affidavitDay := some 30 } = false ∧
+    d2 { answerDay := 0, pleaDay := 20, affidavitDay := some 31 } = true := by decide
+
+/-! ### Worked cases -/
+
+/-- No notice at all; answer on day 100, plea on day 120, complying notice
+served on day 125. Abated from day 131 (plea + 11) through day 184; the suit
+may go forward on day 185 (notice + 60). -/
+def noNoticeSuit : Suit := { filedDay := 50 }
+def noNoticePlea : Plea := { answerDay := 100, pleaDay := 120 }
+def servedLate : Notice := { day := 125 }
+
+example : abatedOn noNoticeSuit noNoticePlea (some servedLate) 130 = false := by decide
+example : abatedOn noNoticeSuit noNoticePlea (some servedLate) 131 = true := by decide
+example : abatedOn noNoticeSuit noNoticePlea (some servedLate) 184 = true := by decide
+example : abatedOn noNoticeSuit noNoticePlea (some servedLate) 185 = false := by decide
+-- A served notice that omits the amounts does not end the abatement.
+example : abatedOn noNoticeSuit noNoticePlea (some { day := 125, statesAmounts := false }) 400
+    = true := by decide
+-- The same suit, abated by court order on day 140, comes out on the same day 185.
+example : courtAbatedOn noNoticeSuit noNoticePlea 140 (some servedLate) 184 = true ∧
+    courtAbatedOn noNoticeSuit noNoticePlea 140 (some servedLate) 185 = false := by decide
+
+-- Notice on day 0: suit on day 59 is premature, on day 60 timely.
+example : aTimely 0 59 = false ∧ aTimely 0 60 = true := by decide
+-- Intentional deception, $2,000 economic and $1,000 mental anguish: up to $9,000.
+example : maxAward { economic := 2_000_00, mentalAnguish := 1_000_00, state := .intentional }
+    = 9_000_00 := by decide
+-- Same facts, knowing: up to $7,000 ($6,000 trebled economic plus $1,000 anguish).
+example : maxAward { economic := 2_000_00, mentalAnguish := 1_000_00, state := .knowing }
+    = 7_000_00 := by decide
+-- No mental state found: mental anguish is not recoverable at all.
+example : b1Actual { economic := 2_000_00, mentalAnguish := 1_000_00 } = 2_000_00 := by decide
+
+end TxLaw.Rules.BC.DtpaDamagesAndNotice

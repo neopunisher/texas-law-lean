@@ -1,0 +1,6 @@
+/.lake
+/data/raw
+.DS_Store
+/data/derived/houston/words.tsv
+__pycache__/
+*.pyc

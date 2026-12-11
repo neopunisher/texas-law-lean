@@ -1,0 +1,77 @@
+{
+  "TRCP": {
+    "name": "Texas Rules of Civil Procedure",
+    "rules": 569,
+    "statute_citations": 24,
+    "resolved": 21,
+    "not_found": 3
+  },
+  "TRAP": {
+    "name": "Texas Rules of Appellate Procedure",
+    "rules": 82,
+    "statute_citations": 16,
+    "resolved": 16
+  },
+  "TRE": {
+    "name": "Texas Rules of Evidence",
+    "rules": 76,
+    "statute_citations": 4,
+    "resolved": 4
+  },
+  "TRJA": {
+    "name": "Texas Rules of Judicial Administration",
+    "rules": 17,
+    "statute_citations": 16,
+    "resolved": 16
+  },
+  "TDRPC": {
+    "name": "Texas Disciplinary Rules of Professional Conduct",
+    "rules": 56
+  },
+  "TRDP": {
+    "name": "Texas Rules of Disciplinary Procedure",
+    "rules": 142,
+    "statute_citations": 5,
+    "resolved": 5
+  },
+  "CJC": {
+    "name": "Texas Code of Judicial Conduct",
+    "rules": 0
+  },
+  "BYPASS": {
+    "name": "Rules for judicial bypass of parental notification",
+    "rules": 1,
+    "statute_citations": 40,
+    "resolved": 40
+  },
+  "JUDGE_DISCIPLINE": {
+    "name": "Disciplinary rules for judges and judicial candidates",
+    "rules": 18,
+    "statute_citations": 9,
+    "resolved": 9
+  },
+  "EFILE_CRIM": {
+    "name": "Statewide rules governing electronic filing in criminal cases",
+    "rules": 22
+  },
+  "citation_faults": [
+    {
+      "set": "TRCP",
+      "rule": "201",
+      "code": "CP",
+      "target": "20.002"
+    },
+    {
+      "set": "TRCP",
+      "rule": "308a",
+      "code": "FA",
+      "target": "14"
+    },
+    {
+      "set": "TRCP",
+      "rule": "308a",
+      "code": "FA",
+      "target": "14"
+    }
+  ]
+}

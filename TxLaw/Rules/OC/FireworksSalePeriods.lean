@@ -1,0 +1,658 @@
+import TxLaw.Rules.Core
+
+/-!
+# Occupations Code §§ 2154.202, 2154.251: retail fireworks sale periods and distance limits
+
+When a retail fireworks permit holder may sell (§ 2154.202(g), (g-1), (h)), what
+the permit costs and when it expires (§ 2154.202(b), (e)), and the distance and
+other prohibitions of § 2154.251(a), with the grade § 2154.303 gives a
+violation of them. Written from the official text as downloaded (current
+through 2025): types, then the text clause by clause, then statements and proofs.
+
+Dates are year, month, day. A sale also carries the minute of the day, which
+only (g-1) needs. Distances are in whole feet and miles; money in cents.
+
+**The printed § 2154.202 has two subsections (g).** Both list June 24 – July 4,
+December 20 – January 1 and the May 1 – 5 border period. The first also lists
+June 14 – 19 (county approval required); the second lists the five days before
+Lunar New Year instead. Each says the holder may sell "only during" its own
+list, so read alone each forbids the other's extra period
+(`two_gs_disagree_june`, `two_gs_disagree_lunar`). They agree everywhere else
+(`versions_agree_outside_disputed`, `harmonized_differs_only_on_added_periods`).
+Government Code § 311.025(b) says same-session amendments "shall be harmonized,
+if possible, so that effect may be given to each", and § 311.025(c) says
+reenacted text "is not considered to be irreconcilable with additions or
+omissions in the same text made by another amendment"; `allowedHarmonized`
+reads the two lists together. That is a rule of construction applied, recorded
+as a choice, not a defect announced.
+
+"Ending at midnight on" a day is read as including that day: (g-1) starts "at
+12:01 a.m. on July 5, 2026", right after (g)(2) ends "at midnight on July 4",
+which makes sense only if that midnight closes July 4 (`startOfDay_would_drop_named_days`).
+The clock times of (g-1) are read as minute labels, so its period runs through
+the 11:59 p.m. minute; read as instants it would stop one minute earlier
+(`g_1_two_readings_of_1159`). Left open by the words and stated rather than
+settled quietly: whether a violation causing no property damage is within
+§ 2154.303(c) (`zero_damage_two_answers`).
+
+Not modelled: who must hold a permit (§ 2154.202(a), § 2154.252(b)); the
+website of (c); what "Lunar New Year" and "the first day" and "last day of
+Diwali" are (the text does not say; they are given as facts, `Calendar`); how
+distances in § 2154.251 are measured; § 2154.251(a)(8) and (b), which turn on
+the rest of the chapter, including whether a sale outside the (g) periods is a
+sale "except as provided by this chapter"; § 2154.004 local regulation; the
+expiry of (g-1) on September 1, 2026, and its effect on liability; the periods
+of (g) and (h) below the level of whole days (so the 12:00 a.m. minute of July 5,
+2026, which on the minute-label reading is the "midnight" ending (g)(2), is not
+credited to (g)(2) here); the second branch of § 2154.303(c) (violations of
+§ 2154.254(a) or (b)); § 2154.303(d) (each day a separate offense). A reading
+aid, not legal advice.
+-/
+
+namespace TxLaw.Rules.OC.FireworksSalePeriods
+
+open TxLaw.Rules
+
+/-! ## 1. Types -/
+
+/-- A calendar date. Nothing here checks that the day exists in the month;
+theorems that need it say so. -/
+structure Date where
+  year : Nat
+  month : Nat
+  day : Nat
+  deriving DecidableEq, Repr
+
+/-- Month and day as one number, `MMDD`: orders dates within a year. -/
+def Date.md (d : Date) : Nat := d.month * 100 + d.day
+
+/-- Year, month and day as one number, `YYYYMMDD`: orders dates when month ≤ 12 and day ≤ 31. -/
+def Date.key (d : Date) : Nat := d.year * 10000 + d.month * 100 + d.day
+
+/-- Day count (proleptic Gregorian; day 0 is 1 March of year 0). Needed only
+where the text counts days ("five days before"). The civil-from-days count of
+H. Hinnant without the 1970 offset. -/
+def Date.ord (d : Date) : Nat :=
+  let y := if d.month ≤ 2 then d.year - 1 else d.year
+  let yoe := y % 400
+  let mp := if d.month ≤ 2 then d.month + 9 else d.month - 3
+  let doy := (153 * mp + 2) / 5 + d.day - 1
+  (y / 400) * 146097 + (yoe * 365 + yoe / 4 - yoe / 100 + doy)
+
+/-- Day of the week, 0 = Sunday, 1 = Monday, …, 6 = Saturday. Day 0 of `ord` was a Wednesday. -/
+def Date.weekday (d : Date) : Nat := (d.ord + 3) % 7
+
+/-- One sale. -/
+structure Sale where
+  /-- The day of the sale. § 2154.202(g), (g-1), (h) -/
+  date : Date
+  /-- Minutes after midnight, 0–1439; minute `m` is the minute starting at `m`.
+  Only (g-1) states times of day. -/
+  minute : Nat := 720
+  /-- Sold "to the public". § 2154.202(g), (g-1), (h) -/
+  toPublic : Bool := true
+  deriving DecidableEq, Repr
+
+/-- The place of sale and its county's choices. -/
+structure Place where
+  /-- Miles from the Texas-Mexico border. (g)(4) of the first (g), (g)(3) of the second -/
+  milesFromBorder : Nat := 1000
+  /-- Commissioners court approved sale during June 14–19. (g)(1) of the first (g) -/
+  approvedJune : Bool := false
+  /-- Commissioners court approved sale during May 1–5. (g)(4) first, (g)(3) second -/
+  approvedMay : Bool := false
+  /-- Commissioners court approved sale before Lunar New Year. (g)(4) of the second (g) -/
+  approvedLunar : Bool := false
+  /-- Order under (h)(1): February 25 – March 2. -/
+  orderFeb : Bool := false
+  /-- Order under (h)(2): April 16 – 21. -/
+  orderApr : Bool := false
+  /-- Order under (h)(3): the days ending on the last Monday in May. -/
+  orderMemorial : Bool := false
+  /-- Order under (h)(4): Diwali. -/
+  orderDiwali : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Festival dates for the year of the sale. The statute does not say how
+they are fixed; they are facts here. `none` means not given. -/
+structure Calendar where
+  /-- "Lunar New Year". (g)(4) of the second (g) -/
+  lunarNewYear : Option Date := none
+  /-- "the first day of Diwali" and "the last day of Diwali". (h)(4) -/
+  diwali : Option (Date × Date) := none
+  deriving DecidableEq, Repr
+
+/-- Two readings of "ending at midnight on D". -/
+inductive Midnight where
+  /-- The midnight that ends D: D is the last day of the period. -/
+  | endOfDay
+  /-- The midnight that begins D: the period stops as D begins. -/
+  | startOfDay
+  deriving DecidableEq, Repr
+
+/-- A period "beginning" on `start` and "ending at midnight on" `stop`, in any
+day numbering (`md` within a year, or `ord`). -/
+def through (r : Midnight) (start stop x : Nat) : Bool :=
+  start ≤ x && match r with
+    | .endOfDay => x ≤ stop
+    | .startOfDay => x < stop
+
+/-! ## 2. The text, clause by clause -/
+
+/-- (b): "a retail fireworks permit fee in an amount not to exceed $20". -/
+def b (feeCents : Nat) : Bool := feeCents ≤ 20_00
+
+/-- (e): "A retail fireworks permit expires on January 31 each year".
+**A choice:** a permit expires on the first January 31 on or after the day of
+issue, so one issued on January 31 expires that same day. Whether a permit is
+still good during January 31 itself is not decided here. -/
+def e (issued : Date) : Date :=
+  if issued.month = 1 then ⟨issued.year, 1, 31⟩ else ⟨issued.year + 1, 1, 31⟩
+
+/-! ### The first subsection (g): June 14–19 -/
+
+/-- First (g)(1): "beginning June 14 and ending at midnight on June 19 in a
+county in which the commissioners court … has approved the sale". -/
+def gA1 (r : Midnight) (p : Place) (s : Sale) : Bool :=
+  p.approvedJune && through r 614 619 s.date.md
+
+/-- First (g)(2): "beginning June 24 and ending at midnight on July 4". -/
+def gA2 (r : Midnight) (s : Sale) : Bool := through r 624 704 s.date.md
+
+/-- First (g)(3): "beginning December 20 and ending at midnight on January 1
+of the following year". -/
+def gA3 (r : Midnight) (s : Sale) : Bool :=
+  1220 ≤ s.date.md || through r 101 101 s.date.md
+
+/-- First (g)(4): "beginning May 1 and ending at midnight on May 5 if … not
+more than 150 miles from the Texas-Mexico border and … in a county in which the
+commissioners court … has approved the sale". -/
+def gA4 (r : Midnight) (p : Place) (s : Sale) : Bool :=
+  p.milesFromBorder ≤ 150 && p.approvedMay && through r 501 505 s.date.md
+
+/-- The first (g): "may sell fireworks only to the public, and only during"
+(g)(1)–(4). -/
+def gA (r : Midnight) (p : Place) (s : Sale) : Bool :=
+  s.toPublic && (gA1 r p s || gA2 r s || gA3 r s || gA4 r p s)
+
+/-! ### The second subsection (g): Lunar New Year -/
+
+/-- Second (g)(1): "beginning June 24 and ending at midnight on July 4". -/
+def gB1 (r : Midnight) (s : Sale) : Bool := through r 624 704 s.date.md
+
+/-- Second (g)(2): "beginning December 20 and ending at midnight on January 1
+of the following year". -/
+def gB2 (r : Midnight) (s : Sale) : Bool :=
+  1220 ≤ s.date.md || through r 101 101 s.date.md
+
+/-- Second (g)(3): May 1 – 5, "not more than 150 miles from the Texas-Mexico
+border" and county approval. -/
+def gB3 (r : Midnight) (p : Place) (s : Sale) : Bool :=
+  p.milesFromBorder ≤ 150 && p.approvedMay && through r 501 505 s.date.md
+
+/-- Second (g)(4): "beginning five days before Lunar New Year and ending at
+midnight on Lunar New Year in a county in which the commissioners court … has
+approved the sale". -/
+def gB4 (r : Midnight) (p : Place) (c : Calendar) (s : Sale) : Bool :=
+  p.approvedLunar && match c.lunarNewYear with
+    | some l => through r (l.ord - 5) l.ord s.date.ord
+    | none => false
+
+/-- The second (g): "only to the public, and only during" (g)(1)–(4). -/
+def gB (r : Midnight) (p : Place) (c : Calendar) (s : Sale) : Bool :=
+  s.toPublic && (gB1 r s || gB2 r s || gB3 r p s || gB4 r p c s)
+
+/-! ### (g-1) and (h) -/
+
+/-- (g-1): "Notwithstanding Subsection (g), … may sell fireworks only to the
+public during the period beginning at 12:01 a.m. on July 5, 2026, and ending at
+11:59 p.m. on July 5, 2026." **A choice:** the clock times name minutes, so the
+period runs from the minute labelled 12:01 a.m. through the minute labelled
+11:59 p.m. (minutes 1 to 1439), the usual way of writing "the whole day" while
+leaving the midnight minute out. `g_1Instant` reads them as instants instead. -/
+def g_1 (s : Sale) : Bool :=
+  s.toPublic && s.date == ⟨2026, 7, 5⟩ && 1 ≤ s.minute && s.minute ≤ 1439
+
+/-- (g-1) with its clock times read as instants: from the instant 12:01 a.m. to
+the instant 11:59 p.m., so the minute starting at 11:59 p.m. is outside it
+(minutes 1 to 1438). Not used by `allowed`. -/
+def g_1Instant (s : Sale) : Bool :=
+  s.toPublic && s.date == ⟨2026, 7, 5⟩ && 1 ≤ s.minute && s.minute < 1439
+
+/-- (h)(1): "beginning February 25 and ending at midnight on March 2". -/
+def h1 (r : Midnight) (p : Place) (s : Sale) : Bool :=
+  p.orderFeb && through r 225 302 s.date.md
+
+/-- (h)(2): "beginning April 16 and ending at midnight on April 21". -/
+def h2 (r : Midnight) (p : Place) (s : Sale) : Bool :=
+  p.orderApr && through r 416 421 s.date.md
+
+/-- The last Monday in May of year `y`, as a day of May (25–31). -/
+def lastMondayOfMay (y : Nat) : Nat := 31 - ((Date.weekday ⟨y, 5, 31⟩) + 6) % 7
+
+/-- (h)(3): "beginning the Wednesday before the last Monday in May and ending
+at midnight on the last Monday in May". Read as the Wednesday immediately
+before, five days earlier: the only Wednesday the definite article can pick
+out without further words (an earlier Wednesday would need "the second
+Wednesday before" or similar). -/
+def h3 (r : Midnight) (p : Place) (s : Sale) : Bool :=
+  p.orderMemorial && s.date.month == 5 &&
+    through r (lastMondayOfMay s.date.year - 5) (lastMondayOfMay s.date.year) s.date.day
+
+/-- (h)(4): "beginning five days before the first day of Diwali and ending at
+midnight on the last day of Diwali". -/
+def h4 (r : Midnight) (p : Place) (c : Calendar) (s : Sale) : Bool :=
+  p.orderDiwali && match c.diwali with
+    | some (first, last) => through r (first.ord - 5) last.ord s.date.ord
+    | none => false
+
+/-- (h): "In addition to the periods … under Subsection (g), the commissioners
+court of a county by order may allow … only to the public and only during"
+(h)(1)–(4). -/
+def h (r : Midnight) (p : Place) (c : Calendar) (s : Sale) : Bool :=
+  s.toPublic && (h1 r p s || h2 r p s || h3 r p s || h4 r p c s)
+
+/-- May the holder sell, reading the first (g) as the only one. -/
+def allowedA (r : Midnight) (p : Place) (c : Calendar) (s : Sale) : Bool :=
+  gA r p s || g_1 s || h r p c s
+
+/-- May the holder sell, reading the second (g) as the only one. -/
+def allowedB (r : Midnight) (p : Place) (c : Calendar) (s : Sale) : Bool :=
+  gB r p c s || g_1 s || h r p c s
+
+/-- **A choice:** both lists of (g) together. Government Code § 311.025(b):
+same-session amendments "shall be harmonized, if possible, so that effect may be
+given to each". § 311.025(c): text reenacted under Const. art. III, § 36 "is
+not considered to be irreconcilable with additions or omissions in the same
+text made by another amendment". Each (g) reenacts the shared clauses and adds
+one period, an addition of exactly that kind; giving each its added period is
+possible, so this reads (g) as allowing every period either version lists. The
+printed text does not say which 2025 Act produced which (g), so the "latest in
+date of enactment" fallback of § 311.025(b) cannot be applied from it. -/
+def allowedHarmonized (r : Midnight) (p : Place) (c : Calendar) (s : Sale) : Bool :=
+  allowedA r p c s || allowedB r p c s
+
+/-- May the holder sell: both (g)s harmonized, with "ending at midnight on" a
+day read as including that day (`Midnight.endOfDay`). The text points that way:
+(g-1) begins "at 12:01 a.m. on July 5, 2026", right after (g)(2) ends "at
+midnight on July 4", a start that makes sense only if the midnight closing
+July 4 already belongs to (g)(2); and every period would otherwise lose the very
+day it names (`startOfDay_would_drop_named_days`). Recorded for case law as
+`CaseLaw.midnightOn`. -/
+def allowed (p : Place) (c : Calendar) (s : Sale) : Bool := allowedHarmonized .endOfDay p c s
+
+/-! ### § 2154.251(a): prohibited conduct -/
+
+/-- One place named in § 2154.251(a)(1): a church, a non-veterinary hospital,
+an asylum, a licensed child care center, or a primary, secondary or higher
+education school. -/
+structure Protected where
+  /-- Distance from the conduct, in feet. -/
+  feet : Nat
+  /-- "authorization in writing from that organization". -/
+  writtenAuthorization : Bool := false
+  deriving DecidableEq, Repr
+
+/-- What a person does, and where. -/
+structure Conduct where
+  /-- "sell at retail". (a)(2) -/
+  sellsAtRetail : Bool := false
+  /-- "explode or ignite" fireworks. (a)(1)–(3); "ignite or discharge", (a)(4) -/
+  ignites : Bool := false
+  /-- Each protected place nearby. (a)(1) -/
+  protectedPlaces : List Protected := []
+  /-- Feet to "a place where flammable liquids or flammable compressed gasses
+  are stored and dispensed" (both). (a)(2) -/
+  feetToFuel : Option Nat := none
+  /-- Feet to "a place where fireworks are stored or sold". (a)(3) -/
+  feetToFireworksSite : Option Nat := none
+  /-- Ignites or discharges "in or from a motor vehicle". (a)(4) -/
+  inOrFromVehicle : Bool := false
+  /-- Places ignited fireworks in, or throws them at, a motor vehicle. (a)(5) -/
+  atVehicle : Bool := false
+  /-- Conducts a public display that includes Fireworks 1.3G. (a)(6) -/
+  publicDisplay13G : Bool := false
+  /-- Is a licensed pyrotechnic operator. (a)(6) -/
+  pyroOperator : Bool := false
+  /-- Conducts a proximate display including Fireworks 1.3G or 1.4G. (a)(7) -/
+  proximateDisplay : Bool := false
+  /-- Is a licensed pyrotechnic special effects operator. (a)(7) -/
+  specialEffectsOperator : Bool := false
+  /-- Has the approval of the local fire prevention officer. (a)(7) -/
+  fireOfficerApproval : Bool := false
+  deriving DecidableEq, Repr
+
+/-- "within N feet". **A choice:** exactly N feet is within. -/
+def within (n : Nat) : Option Nat → Bool
+  | some f => f ≤ n
+  | none => false
+
+/-- (a)(1): "explode or ignite fireworks within 600 feet of" a protected place
+"unless the person receives authorization in writing from that organization".
+Authorization is per organization. -/
+def a1 (c : Conduct) : Bool :=
+  c.ignites && c.protectedPlaces.any fun p => within 600 (some p.feet) && !p.writtenAuthorization
+
+/-- (a)(2): "sell at retail, explode, or ignite fireworks within 100 feet of a
+place where flammable liquids or flammable compressed gasses are stored and dispensed". -/
+def a2 (c : Conduct) : Bool := (c.sellsAtRetail || c.ignites) && within 100 c.feetToFuel
+
+/-- (a)(3): "explode or ignite fireworks within 100 feet of a place where
+fireworks are stored or sold". -/
+def a3 (c : Conduct) : Bool := c.ignites && within 100 c.feetToFireworksSite
+
+/-- (a)(4): "ignite or discharge fireworks in or from a motor vehicle". -/
+def a4 (c : Conduct) : Bool := c.ignites && c.inOrFromVehicle
+
+/-- (a)(5): "place ignited fireworks in, or throw ignited fireworks at, a motor vehicle". -/
+def a5 (c : Conduct) : Bool := c.atVehicle
+
+/-- (a)(6): a public display with Fireworks 1.3G "unless the person is a
+licensed pyrotechnic operator". -/
+def a6 (c : Conduct) : Bool := c.publicDisplay13G && !c.pyroOperator
+
+/-- (a)(7): a proximate display "unless the person is a licensed pyrotechnic
+special effects operator and has the approval of the local fire prevention officer". -/
+def a7 (c : Conduct) : Bool :=
+  c.proximateDisplay && !(c.specialEffectsOperator && c.fireOfficerApproval)
+
+/-- The subdivisions of § 2154.251(a). -/
+inductive Sub where
+  | a1 | a2 | a3 | a4 | a5 | a6 | a7 | a8
+  deriving DecidableEq, Repr
+
+/-- § 2154.303(c): "A violation of Section 2154.251(a)(1), (2), (3), (4), (5),
+or (8) that results in property damage in an amount of less than $200 and does
+not result in bodily injury or death". **A choice:** no damage at all counts
+as damage "less than $200". -/
+def c303 (sub : Sub) (damageCents : Nat) (injuryOrDeath : Bool) : Bool :=
+  sub != .a6 && sub != .a7 && damageCents < 200_00 && !injuryOrDeath
+
+/-- § 2154.303(c) read strictly: there must be some property damage. -/
+def c303Strict (sub : Sub) (damageCents : Nat) (injuryOrDeath : Bool) : Bool :=
+  0 < damageCents && c303 sub damageCents injuryOrDeath
+
+/-- § 2154.303(a)–(c): (a) makes a violation of "Subchapter F" an offense and
+(b) makes it Class B "Except as provided by Subsection (c)". The printed
+sections read here do not list Subchapter F's members; that § 2154.251(a) is
+among them is an assumption, supported by (c)'s express mention of
+"Section 2154.251(a)(1), (2), (3), (4), (5), or (8)" as offenses under this
+section. Class C under (c), else Class B. -/
+def grade303 (sub : Sub) (damageCents : Nat) (injuryOrDeath : Bool) : Grade :=
+  if c303 sub damageCents injuryOrDeath then .classC else .classB
+
+/-! ## 3. Statements and proofs -/
+
+/-- The sections this file reads. -/
+def cites : List (Code × String) :=
+  [(.OC, "2154.202"), (.OC, "2154.251"), (.OC, "2154.001"), (.OC, "2154.004"),
+   (.OC, "2154.201"), (.OC, "2154.252"), (.OC, "2154.303"), (.GV, "311.025")]
+
+-- Executable check, not a kernel proof: every section cited above is in the corpus.
+#guard citesExist cites
+
+-- The day count agrees with the calendar: 1 January 1970 was a Thursday,
+-- 31 May 2026 a Sunday, 11 December 2026 a Friday.
+example : Date.weekday ⟨1970, 1, 1⟩ = 4 := by decide
+example : Date.weekday ⟨2026, 5, 31⟩ = 0 := by decide
+example : Date.weekday ⟨2026, 12, 11⟩ = 5 := by decide
+
+/-! ### The two subsections (g) -/
+
+/-- **The two (g)s disagree on June 15.** In a county far from the border
+whose commissioners court approved June sales, a sale at noon on June 15, 2026
+is allowed by the first (g) and forbidden by the second ("only during" its own
+list), with no (h) order in place. -/
+theorem two_gs_disagree_june :
+    ∃ (p : Place) (s : Sale),
+      allowedA .endOfDay p {} s = true ∧ allowedB .endOfDay p {} s = false :=
+  ⟨{ approvedJune := true }, { date := ⟨2026, 6, 15⟩ }, by decide⟩
+
+/-- **And on the days before Lunar New Year.** Taking Lunar New Year as
+February 17 (a calendar fact, not given by the statute), in a county that
+approved Lunar New Year sales, a sale on February 14 is allowed by the second
+(g) and forbidden by the first. -/
+theorem two_gs_disagree_lunar :
+    ∃ (p : Place) (c : Calendar) (s : Sale),
+      allowedA .endOfDay p c s = false ∧ allowedB .endOfDay p c s = true :=
+  ⟨{ approvedLunar := true }, { lunarNewYear := some ⟨2026, 2, 17⟩ },
+   { date := ⟨2026, 2, 14⟩ }, by decide⟩
+
+/-- Outside the June 14–19 clause of the first (g) and the Lunar New Year
+clause of the second, the two (g)s give the same answer. This records that their
+other three clauses are word-for-word the same in the printed text (and so are
+encoded by identical definitions); the disagreement is confined to those two periods. -/
+theorem versions_agree_outside_disputed (r : Midnight) (p : Place) (c : Calendar) (s : Sale)
+    (hJ : gA1 r p s = false) (hL : gB4 r p c s = false) :
+    allowedA r p c s = allowedB r p c s := by
+  simp only [allowedA, allowedB, gA, gB, hJ, hL, gA2, gB1, gA3, gB2, gA4, gB3,
+    Bool.false_or, Bool.or_false]
+
+/-- The harmonized reading departs from each version only on the other's added
+period: where the Lunar New Year clause does not apply it is the first (g), and
+where the June 14–19 clause does not apply it is the second. -/
+theorem harmonized_differs_only_on_added_periods (r : Midnight) (p : Place) (c : Calendar)
+    (s : Sale) :
+    (gB4 r p c s = false → allowedHarmonized r p c s = allowedA r p c s) ∧
+    (gA1 r p s = false → allowedHarmonized r p c s = allowedB r p c s) := by
+  constructor <;> intro hx <;>
+    simp only [allowedHarmonized, allowedA, allowedB, gA, gB, hx, gA2, gB1, gA3, gB2,
+      gA4, gB3] <;>
+    cases s.toPublic <;> cases gA1 r p s <;> cases gB4 r p c s <;>
+    cases through r 624 704 s.date.md <;> cases g_1 s <;> cases h r p c s <;> simp_all
+
+/-! ### Midnight and July 5, 2026 -/
+
+/-- **Reading "ending at midnight on" as the midnight that begins the day would
+drop the named day.** On that reading every hour of July 4, 2026 and of
+January 1, 2027 falls outside both versions of (g) (no county orders), although
+(g)(2) and (g)(3) name those days. The text points the other way: (g-1) starts
+"at 12:01 a.m. on July 5, 2026", which follows on only if the midnight ending
+(g)(2) is the one that closes July 4. `allowed` uses `Midnight.endOfDay`. -/
+theorem startOfDay_would_drop_named_days (m : Nat) :
+    allowedHarmonized .endOfDay {} {} { date := ⟨2026, 7, 4⟩, minute := m } = true ∧
+    allowedHarmonized .startOfDay {} {} { date := ⟨2026, 7, 4⟩, minute := m } = false ∧
+    allowedHarmonized .endOfDay {} {} { date := ⟨2027, 1, 1⟩, minute := m } = true ∧
+    allowedHarmonized .startOfDay {} {} { date := ⟨2027, 1, 1⟩, minute := m } = false := by
+  simp [allowedHarmonized, allowedA, allowedB, gA, gB, gA1, gA2, gA3, gA4, gB1, gB2, gB3,
+    gB4, g_1, h, h1, h2, h3, h4, through, Date.md]
+
+/-- **The 11:59 p.m. minute of July 5, 2026 turns on how (g-1)'s clock times
+are read.** As minute labels (`g_1`, the reading `allowed` uses) "ending at
+11:59 p.m." includes the minute so labelled; as instants (`g_1Instant`) the
+period stops as that minute begins. Both readings agree on the rest of the day
+from 12:01 a.m. on. No period follows (g-1), so this is where its period ends,
+not a gap between periods. -/
+theorem g_1_two_readings_of_1159 :
+    g_1 { date := ⟨2026, 7, 5⟩, minute := 1439 } = true ∧
+    g_1Instant { date := ⟨2026, 7, 5⟩, minute := 1439 } = false ∧
+    (∀ m, 1 ≤ m → m < 1439 →
+      g_1 { date := ⟨2026, 7, 5⟩, minute := m } =
+        g_1Instant { date := ⟨2026, 7, 5⟩, minute := m }) := by
+  refine ⟨by decide, by decide, ?_⟩
+  intro m h1 h2
+  simp [g_1, g_1Instant, h1, h2]
+  omega
+
+/-! ### (h)(3): the Memorial Day period -/
+
+/-- The (h)(3) period always begins between May 20 and May 26 and runs six
+days, ending on a Monday between May 25 and May 31. -/
+theorem h3_window_in_late_may (y : Nat) :
+    25 ≤ lastMondayOfMay y ∧ lastMondayOfMay y ≤ 31 ∧
+    20 ≤ lastMondayOfMay y - 5 ∧ lastMondayOfMay y - 5 ≤ 26 := by
+  simp only [lastMondayOfMay]
+  generalize Date.weekday ⟨y, 5, 31⟩ = w
+  omega
+
+/-- The day `lastMondayOfMay` picks is a Monday, in every year. -/
+theorem lastMondayOfMay_is_monday (y : Nat) :
+    Date.weekday ⟨y, 5, lastMondayOfMay y⟩ = 1 := by
+  simp only [lastMondayOfMay, Date.weekday, Date.ord]
+  simp only [show ¬ (5 ≤ 2) from by decide, ite_false]
+  omega
+
+-- 2026: the last Monday in May is May 25, so (h)(3) runs May 20–25.
+example : lastMondayOfMay 2026 = 25 := by decide
+example : h3 .endOfDay { orderMemorial := true } { date := ⟨2026, 5, 20⟩ } = true := by decide
+example : h3 .endOfDay { orderMemorial := true } { date := ⟨2026, 5, 26⟩ } = false := by decide
+
+/-! ### The permit: fee and expiry -/
+
+/-- No permit expires between December 20 and January 1: a permit whose
+expiry date is no earlier than December 20 of year `Y` expires after January 1
+of `Y + 1`, since every expiry under (e) is a January 31. So the winter period
+of (g) never outlasts a permit that was good when it began. -/
+theorem e_never_cuts_winter (i : Date) (Y : Nat)
+    (hlive : (⟨Y, 12, 20⟩ : Date).key ≤ (e i).key) :
+    (⟨Y + 1, 1, 1⟩ : Date).key < (e i).key := by
+  by_cases h1 : i.month = 1 <;> simp only [e, h1, ite_true, ite_false, Date.key] at * <;> omega
+
+/-- **The Lunar New Year period can straddle January 31.** The period of the
+second (g)(4) includes both January 31 and February 1 when Lunar New Year falls
+on February 1 to 5. With Lunar New Year on February 2, 2027 the period begins
+January 28 and runs into February; every permit issued on or before January 28,
+2027 (any real month) expires on or before January 31, 2027 under (e). So a
+holder who sells from the first day needs a second permit to finish the period. -/
+theorem lunar_period_can_straddle_expiry (i : Date)
+    (hm : 1 ≤ i.month ∧ i.month ≤ 12) (hi : i.key ≤ (⟨2027, 1, 28⟩ : Date).key) :
+    let p : Place := { approvedLunar := true }
+    let c : Calendar := { lunarNewYear := some ⟨2027, 2, 2⟩ }
+    gB4 .endOfDay p c { date := ⟨2027, 1, 28⟩ } = true ∧
+    gB4 .endOfDay p c { date := ⟨2027, 2, 1⟩ } = true ∧
+    (e i).key ≤ (⟨2027, 1, 31⟩ : Date).key := by
+  refine ⟨by decide, by decide, ?_⟩
+  by_cases h1 : i.month = 1 <;> simp only [e, h1, ite_true, ite_false, Date.key] at * <;> omega
+
+-- A $20 fee is within (b); $20.01 is not.
+example : b 20_00 = true ∧ b 20_01 = false := by decide
+-- Bought February 1, 2026: good until January 31, 2027. Bought January 2, 2027:
+-- expires 29 days later.
+example : e ⟨2026, 2, 1⟩ = ⟨2027, 1, 31⟩ := by decide
+example : e ⟨2027, 1, 2⟩ = ⟨2027, 1, 31⟩ := by decide
+
+/-! ### § 2154.251(a) and its grade -/
+
+/-- Closer is never more lawful under (a)(1): for one protected place, a
+violation at some distance stays a violation nearer in. -/
+theorem a1_closer (c : Conduct) (f f' : Nat) (auth : Bool) (hf : f' ≤ f)
+    (hv : a1 { c with protectedPlaces := [⟨f, auth⟩] } = true) :
+    a1 { c with protectedPlaces := [⟨f', auth⟩] } = true := by
+  cases auth <;> simp_all [a1]
+  omega
+
+/-- The same for (a)(2) and (a)(3). -/
+theorem a2_a3_closer (c : Conduct) (f f' : Nat) (hf : f' ≤ f) :
+    (a2 { c with feetToFuel := some f } = true → a2 { c with feetToFuel := some f' } = true) ∧
+    (a3 { c with feetToFireworksSite := some f } = true →
+      a3 { c with feetToFireworksSite := some f' } = true) := by
+  simp only [a2, a3, within, Bool.and_eq_true, decide_eq_true_eq]
+  constructor <;> intro ⟨h1, h2⟩ <;> exact ⟨h1, by omega⟩
+
+/-- Authorization is "from that organization": a church's written consent does
+not cover a school 300 feet away. -/
+theorem one_authorization_does_not_cover_another :
+    a1 { ignites := true, protectedPlaces := [⟨200, true⟩, ⟨300, false⟩] } = true ∧
+    a1 { ignites := true, protectedPlaces := [⟨200, true⟩, ⟨300, true⟩] } = false := by decide
+
+/-- **§ 2154.303(c) and a violation with no property damage.** Igniting
+fireworks within 600 feet of a church, causing no damage and no injury: Class C
+if "property damage in an amount of less than $200" includes none, Class B if
+some damage is required. -/
+theorem zero_damage_two_answers :
+    c303 .a1 0 false = true ∧ c303Strict .a1 0 false = false ∧
+    c303Strict .a1 50_00 false = true := by decide
+
+/-- More damage never lowers the grade. -/
+theorem grade303_monotone_damage (sub : Sub) (d d' : Nat) (inj : Bool) (h : d ≤ d') :
+    grade303 sub d inj ≤ grade303 sub d' inj := by
+  show (grade303 sub d inj).rank ≤ (grade303 sub d' inj).rank
+  unfold grade303 c303
+  repeat' split
+  all_goals simp_all [Grade.rank]
+  all_goals omega
+
+/-! ### Worked cases -/
+
+-- (a)(1) reaches only exploding or igniting: selling 10 feet from a church does not break it.
+example : a1 { sellsAtRetail := true, protectedPlaces := [⟨10, false⟩] } = false := by decide
+-- (a)(2) does: a stand 80 feet from a gas station pump.
+example : a2 { sellsAtRetail := true, feetToFuel := some 80 } = true := by decide
+-- (a)(7): a licensed special effects operator without fire officer approval.
+example : a7 { proximateDisplay := true, specialEffectsOperator := true } = true := by decide
+-- $199.99 of damage from (a)(3): Class C; $200: Class B; (a)(6) is never Class C.
+example : grade303 .a3 199_99 false = .classC := by decide
+example : grade303 .a3 200_00 false = .classB := by decide
+example : grade303 .a6 0 false = .classB := by decide
+-- New Year's Day statewide, harmonized reading; and May 3 needs the border and approval.
+example : allowed {} {} { date := ⟨2027, 1, 1⟩ } = true := by decide
+example : allowed { milesFromBorder := 120, approvedMay := true } {} { date := ⟨2026, 5, 3⟩ } = true := by decide
+example : allowed { milesFromBorder := 151, approvedMay := true } {} { date := ⟨2026, 5, 3⟩ } = false := by decide
+-- Not to the public: no period helps.
+example : allowed { approvedJune := true } {} { date := ⟨2026, 7, 1⟩, toPublic := false } = false := by decide
+
+/-! ### Questions for case law -/
+
+namespace CaseLaw
+
+/-- `allowedHarmonized`, `allowed`; see `two_gs_disagree_june`, `two_gs_disagree_lunar`. -/
+def whichSubsectionG : OpenQuestion where
+  sections := [(.OC, "2154.202"), (.GV, "311.025")]
+  question := "§ 2154.202 prints two subsections (g), one listing June 14-19 and the other \
+    the five days before Lunar New Year, each saying a holder may sell 'only during' its \
+    own periods. Are both added periods allowed, or only one, and which?"
+  assumed := "Both, harmonized under Gov't Code § 311.025(b) and (c): each (g) reenacts the \
+    shared clauses and adds one period, and reenacted text is not irreconcilable with \
+    another amendment's additions (`allowedHarmonized`)."
+
+/-- `allowed`; see `startOfDay_would_drop_named_days`. -/
+def midnightOn : OpenQuestion where
+  sections := [(.OC, "2154.202")]
+  question := "In § 2154.202(g) and (h), does a period 'ending at midnight on' a day \
+    include that day (e.g. July 4, January 1)?"
+  assumed := "Yes, as the text points: (g-1) begins at 12:01 a.m. on July 5, 2026, right \
+    after (g)(2) ends at midnight on July 4, and the other reading would drop every named \
+    day (`allowed` uses `Midnight.endOfDay`)."
+
+/-- `g_1`, `allowed`; see `g_1_two_readings_of_1159`. -/
+def july5ClockTimes : OpenQuestion where
+  sections := [(.OC, "2154.202")]
+  question := "Under § 2154.202(g-1), is a sale during the minute after 11:59 p.m. on \
+    July 5, 2026 within the period 'ending at 11:59 p.m.', i.e. are the clock times minute \
+    labels or instants?"
+  assumed := "Minute labels: the period runs through the 11:59 p.m. minute (`g_1`), not \
+    `g_1Instant`."
+
+/-- `e`. -/
+def permitExpiry : OpenQuestion where
+  sections := [(.OC, "2154.202")]
+  question := "Under § 2154.202(e), which January 31 does a permit expire on, in \
+    particular one issued on January 31?"
+  assumed := "The first January 31 on or after issue, so a permit issued on January 31 \
+    expires that day (`e`)."
+
+/-- `within`, `a1`, `a2`, `a3`. -/
+def withinFeet : OpenQuestion where
+  sections := [(.OC, "2154.251")]
+  question := "Under § 2154.251(a)(1)-(3), is conduct exactly 600 (or 100) feet away \
+    'within' that distance, and from what points is the distance measured?"
+  assumed := "Exactly N feet is within (`within`); measurement is taken as a given fact."
+
+/-- `c303`, `grade303`; see `zero_damage_two_answers`. -/
+def zeroDamage : OpenQuestion where
+  sections := [(.OC, "2154.303"), (.OC, "2154.251")]
+  question := "Is a § 2154.251(a)(1)-(5) or (8) violation that causes no property damage \
+    and no injury within § 2154.303(c) ('results in property damage in an amount of less \
+    than $200'), making it Class C rather than Class B?"
+  assumed := "Yes: no damage counts as less than $200 (`c303`), not `c303Strict`."
+
+theorem whichSubsectionG_settled : Settled whichSubsectionG := sorry
+theorem midnightOn_settled : Settled midnightOn := sorry
+theorem july5ClockTimes_settled : Settled july5ClockTimes := sorry
+theorem permitExpiry_settled : Settled permitExpiry := sorry
+theorem withinFeet_settled : Settled withinFeet := sorry
+theorem zeroDamage_settled : Settled zeroDamage := sorry
+
+end CaseLaw
+
+end TxLaw.Rules.OC.FireworksSalePeriods

@@ -1,0 +1,508 @@
+import TxLaw.Rules.Core
+
+/-!
+# Special District Local Laws Code §§ 1012.302, 1005.152, 1007.204: hospital
+# district election notice, budget-hearing notice, and bond maturity
+
+Three short hospital-district provisions whose wording recurs in other
+chapters of the Special District Local Laws Code. This file reads only the
+three sections named, from the official text as downloaded (current through
+2025):
+
+* § 1012.302 (Childress County Hospital District, notice of an election on
+  dissolving the district, §§ 1012.301–1012.304): publish "once a week for two consecutive
+  weeks", the first publication "not later than the 35th day before the date
+  set for the election".
+* § 1005.152: notice of the budget hearing "not later than the 10th day before
+  the date of the hearing"; adoption "at the conclusion of the hearing"; the
+  budget "is effective only after adoption".
+* § 1007.204: bonds "must mature not later than 40 years after the date of
+  issuance".
+
+Under SD § 1.002 the Code Construction Act (Government Code ch. 311) applies.
+It supplies three things used here: "week" means seven consecutive days
+(§ 311.005(10)); "year" means 12 consecutive months (§ 311.005(12)); and
+months counted from a day end on the same numbered day, or the month's last
+day if it has fewer days (§ 311.014(c)).
+
+The dissolution election of § 1012.301 is a special election, so the Election
+Code also bears on § 1012.302. EL § 1.002(a): that code "applies to all
+general, special, and primary elections held in this state"; EL § 1.006(a): if
+the last day for an act is a Saturday, Sunday or legal holiday, "the act is
+timely if performed on the next regular business day". The file applies
+§ 1.006(a) to the election-notice deadline (`bEL`, a recorded choice). EL
+§ 4.003(a)(1) would set a publication window of 30 to 10 days before the
+election, but § 4.003(d) lets other law that "prescribes the method of giving
+notice" supersede it, and § 1012.302 does so.
+
+Days are whole-day numbers. **A choice:** day 0 is a Monday, so `d % 7 = 5` is
+a Saturday and `d % 7 = 6` a Sunday; this matters only to the weekend rules.
+Bond dates are calendar dates (year, month, day).
+
+What the text leaves open is stated, not settled quietly:
+
+* "Two consecutive weeks" can be weeks counted from the first publication, or
+  any two back-to-back seven-day periods (`a_two_readings`). Either way the
+  second publication lands well before the election
+  (`second_pub_before_election`, `second_pub_before_election_EL`), though
+  § 1012.302 never says so.
+* For the budget-hearing notice, which is not an election act, only GV
+  § 311.014(b) speaks to a weekend deadline, and a deadline counted back from
+  the hearing can be read three ways (`budget_weekend_three_readings`).
+* Neither notice rule sets an earliest date (`notices_have_no_outer_limit`).
+
+Not modelled: what a "substantial copy" or "general circulation" is (each a
+flag); legal holidays under EL § 1.006 and GV § 311.014(b) (weekends only);
+who may take part in the budget hearing (§ 1005.152(c)) and what changes the
+board may make (§ 1005.152(d), second sentence); the content of the budget
+(§ 1005.151); whether § 311.014(b) could extend a bond maturity limit; the
+bond election of § 1007.203 and the dissolution election itself (§ 1012.301);
+other Election Code duties (e.g. the posting rules of EL § 4.003(b)). This is
+a reading aid, not legal advice.
+-/
+
+namespace TxLaw.Rules.SD.HospitalDistrictNoticeAndMaturityTemplate
+
+/-! ## 1. Types -/
+
+/-- What § 1012.302 asks about a notice of election. Days are day numbers. -/
+structure ElectionNotice where
+  /-- (b): "the date set for the election". -/
+  electionDay : Nat
+  /-- (b): the day the first publication appears. -/
+  firstPub : Nat
+  /-- (a): the day the second weekly publication appears. -/
+  secondPub : Nat
+  /-- (a): what is published is "a substantial copy of the election order". -/
+  substantialCopy : Bool := true
+  /-- (a): published "in a newspaper with general circulation in the district". -/
+  generalCirculation : Bool := true
+  deriving DecidableEq, Repr
+
+/-- What § 1005.152 asks about a budget hearing. Days are day numbers. -/
+structure BudgetHearing where
+  /-- (b): the day notice of the hearing is published. -/
+  noticeDay : Nat
+  /-- (b): "the date of the hearing". -/
+  hearingDay : Nat
+  /-- (d): the day the hearing concludes; later than `hearingDay` only if it
+  is continued. The text does not constrain it; theorems that need
+  `hearingDay ≤ conclusionDay` take it as a hypothesis. -/
+  conclusionDay : Nat := hearingDay
+  /-- (b): published "in a newspaper with general circulation in the district". -/
+  generalCirculation : Bool := true
+  /-- (d), (e): whether the board adopted a budget. -/
+  adopted : Bool := false
+  /-- (d), (e): the day the board adopted it (meaningful only if `adopted`). -/
+  adoptionDay : Nat := hearingDay
+  deriving DecidableEq, Repr
+
+/-- A calendar date, for § 1007.204. Not every value is a real date: see `Date.valid`. -/
+structure Date where
+  year : Nat
+  month : Nat
+  day : Nat
+  deriving DecidableEq, Repr
+
+/-- Gregorian leap years. -/
+def isLeap (y : Nat) : Bool := (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
+
+/-- Days in month `m` of year `y`. -/
+def daysInMonth (y m : Nat) : Nat :=
+  if m == 2 then (if isLeap y then 29 else 28)
+  else if m == 4 || m == 6 || m == 9 || m == 11 then 30 else 31
+
+/-- A real calendar date. -/
+def Date.valid (d : Date) : Bool :=
+  1 ≤ d.month && d.month ≤ 12 && 1 ≤ d.day && d.day ≤ daysInMonth d.year d.month
+
+/-- `a` is on or before `b`, comparing year, then month, then day. -/
+def Date.le (a b : Date) : Bool :=
+  a.year < b.year || (a.year == b.year && (a.month < b.month || (a.month == b.month && a.day ≤ b.day)))
+
+/-! ## 2. The text, clause by clause -/
+
+/-! ### § 1012.302: notice of election -/
+
+/-- § 1012.302(a), "publishing once a week for two consecutive weeks", with
+"week" as "seven consecutive days" (GV § 311.005(10)). **A choice:** the weeks
+are counted from the first publication, so the second falls in days 7–13 after
+it. The text does not anchor the weeks; see `aLoose` and `a_two_readings`. -/
+def a (n : ElectionNotice) : Bool :=
+  n.firstPub + 7 ≤ n.secondPub && n.secondPub ≤ n.firstPub + 13
+    && n.substantialCopy && n.generalCirculation
+
+/-- § 1012.302(a), the other reading: some two back-to-back seven-day periods
+each hold one publication, which is so exactly when the second follows the
+first by 1 to 13 days. -/
+def aLoose (n : ElectionNotice) : Bool :=
+  n.firstPub < n.secondPub && n.secondPub ≤ n.firstPub + 13
+    && n.substantialCopy && n.generalCirculation
+
+/-- § 1012.302(b) on its own words, before any weekend rule: "The first
+publication of the notice must appear not later than the 35th day before the
+date set for the election." Written as an addition so it needs no subtraction
+below day 0. -/
+def b (n : ElectionNotice) : Bool := n.firstPub + 35 ≤ n.electionDay
+
+/-- § 1012.302(b) as a date: the 35th day before the election. Meaningful when
+`35 ≤ electionDay` (see `b_iff_latest`). -/
+def latestFirstPub (electionDay : Nat) : Nat := electionDay - 35
+
+/-- A last day on a Saturday or Sunday moves forward to the following Monday.
+This is EL § 1.006(a) ("timely if performed on the next regular business
+day") and the forward reading of GV § 311.014(b), for weekends only; legal
+holidays are not modelled. **A choice:** day 0 is a Monday. -/
+def nextBusinessDay (d : Nat) : Nat :=
+  if d % 7 == 5 then d + 2 else if d % 7 == 6 then d + 1 else d
+
+/-- § 1012.302(b) read with EL § 1.006(a): a first publication is timely on the
+next business day when the 35th day before the election is a weekend day.
+**A choice:** EL § 1.006(a) is applied, because EL § 1.002(a) makes the
+Election Code apply to "all ... special elections" and § 1.006(a) is not
+limited to deadlines the Election Code itself sets; EL § 1.002(b) makes the
+Election Code prevail over GV § 311.014(b) if the two were read to conflict.
+`b` is the reading of § 1012.302 standing alone. -/
+def bEL (n : ElectionNotice) : Bool :=
+  35 ≤ n.electionDay && n.firstPub ≤ nextBusinessDay (n.electionDay - 35)
+
+/-- The whole of § 1012.302 on the anchored reading of (a), with EL § 1.006(a). -/
+def complies (n : ElectionNotice) : Bool := a n && bEL n
+
+/-! ### § 1005.152: notice of the budget hearing; adoption -/
+
+/-- § 1005.152(b): notice "in a newspaper with general circulation in the
+district not later than the 10th day before the date of the hearing".
+**A choice:** the plain words, with no weekend rule; whether GV § 311.014(b)
+moves the deadline, and which way, is open (`budget_weekend_three_readings`). -/
+def b1005 (h : BudgetHearing) : Bool := h.noticeDay + 10 ≤ h.hearingDay && h.generalCirculation
+
+/-- § 1005.152(b) if GV § 311.014(b) ("the period is extended to include the
+next day that is not a Saturday, Sunday, or legal holiday") moves a weekend
+deadline *forward*, to the following Monday. **A choice** among readings: the
+hearing is not an election, so EL § 1.006 does not settle it. Shortens the
+10-day period. -/
+def b1005Fwd (h : BudgetHearing) : Bool :=
+  10 ≤ h.hearingDay && h.noticeDay ≤ nextBusinessDay (h.hearingDay - 10) && h.generalCirculation
+
+/-- A weekend last day moved *back* to the preceding Friday. **A choice:** day 0
+is a Monday; weekends only. -/
+def prevBusinessDay (d : Nat) : Nat :=
+  if d % 7 == 5 then d - 1 else if d % 7 == 6 then d - 2 else d
+
+/-- § 1005.152(b) if GV § 311.014(b) is read for a period counted back from the
+hearing: "extended to include the next day" in the direction of counting
+lengthens the period, so the last day for notice moves *earlier*. A third
+reading, recorded and not adopted. -/
+def b1005Back (h : BudgetHearing) : Bool :=
+  10 ≤ h.hearingDay && h.noticeDay ≤ prevBusinessDay (h.hearingDay - 10) && h.generalCirculation
+
+/-- § 1005.152(d): "At the conclusion of the hearing, the board shall adopt a
+budget". -/
+def d1005 (h : BudgetHearing) : Bool := h.adopted && h.adoptionDay == h.conclusionDay
+
+/-- § 1005.152(e): "The budget is effective only after adoption by the board."
+A necessary condition only: this says when the budget *may* be in effect.
+**A choice:** in whole days, a budget may be in effect on the day it is adopted. -/
+def e1005 (h : BudgetHearing) (day : Nat) : Bool := h.adopted && h.adoptionDay ≤ day
+
+/-! ### § 1007.204: maturity of bonds -/
+
+/-- GV § 311.014(c): `k` months counted from `d` end "on the same numerical
+day in the concluding month", or on its last day if it has fewer days. -/
+def addMonths (d : Date) (k : Nat) : Date :=
+  let idx := (d.month - 1) + k
+  let y := d.year + idx / 12
+  let m := idx % 12 + 1
+  { year := y, month := m, day := min d.day (daysInMonth y m) }
+
+/-- The latest maturity: "40 years after the date of issuance". **A choice:**
+40 years as 480 months (GV § 311.005(12), "12 consecutive months"), counted
+under § 311.014(c). `naiveAnniversary` is the other way; `two_ways_agree`
+shows they agree on every real maturity date. -/
+def latestMaturity (issue : Date) : Date := addMonths issue (40 * 12)
+
+/-- The same calendar date 40 years on. For Feb. 29 this may not be a real date. -/
+def naiveAnniversary (issue : Date) : Date := { issue with year := issue.year + 40 }
+
+/-- § 1007.204: "District bonds must mature not later than 40 years after the
+date of issuance." -/
+def s1007_204 (issue maturity : Date) : Bool := Date.le maturity (latestMaturity issue)
+
+/-! ## 3. Statements and proofs -/
+
+/-- The sections this file reads. -/
+def cites : List (Code × String) :=
+  [(.SD, "1012.302"), (.SD, "1012.301"), (.SD, "1012.303"), (.SD, "1005.152"),
+   (.SD, "1005.151"), (.SD, "1007.204"), (.SD, "1007.201"), (.SD, "1007.203"),
+   (.SD, "1.002"), (.GV, "311.002"), (.GV, "311.005"), (.GV, "311.014"),
+   (.EL, "1.002"), (.EL, "1.006"), (.EL, "4.003")]
+
+-- Executable check, not a kernel proof: every section cited above is in the corpus.
+#guard citesExist cites
+
+/-! ### Election notice -/
+
+/-- The deadline computed two ways agrees: "35 days' room" and "on or before
+the 35th day before" are the same test once the election is at least 35 days
+from day 0. -/
+theorem b_iff_latest (n : ElectionNotice) (h : 35 ≤ n.electionDay) :
+    b n = true ↔ n.firstPub ≤ latestFirstPub n.electionDay := by
+  simp [b, latestFirstPub]
+  omega
+
+/-- The anchored reading is the narrower one. -/
+theorem a_implies_aLoose (n : ElectionNotice) (h : a n = true) : aLoose n = true := by
+  simp only [a, aLoose, Bool.and_eq_true, decide_eq_true_eq] at *
+  obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
+  exact ⟨⟨⟨by omega, h2⟩, h3⟩, h4⟩
+
+/-- **"Two consecutive weeks" has two readings.** Publications on a Saturday
+(day 12) and the next day lie in back-to-back seven-day periods (days 6–12
+and 13–19), but not in the first and second weeks counted from the first
+publication. -/
+theorem a_two_readings :
+    ∃ n : ElectionNotice, aLoose n = true ∧ a n = false :=
+  ⟨{ electionDay := 60, firstPub := 12, secondPub := 13 }, by decide⟩
+
+/-- **§ 1012.302 never says the second publication must precede the election,
+but it must.** On either reading of (a), a first publication meeting (b) on
+its own words forces the second to appear at least 22 days before election
+day. -/
+theorem second_pub_before_election (n : ElectionNotice)
+    (ha : aLoose n = true) (hb : b n = true) : n.secondPub + 22 ≤ n.electionDay := by
+  simp [aLoose, b] at *
+  omega
+
+/-- The 22 days are the most that can be said on the plain words: a notice can
+put the second publication exactly 22 days before the election. -/
+example : (a { electionDay := 75, firstPub := 40, secondPub := 53 } &&
+    b { electionDay := 75, firstPub := 40, secondPub := 53 }) = true := by decide
+
+/-- The weekend rule moves a deadline by at most two days. -/
+theorem nextBusinessDay_bounds (d : Nat) : d ≤ nextBusinessDay d ∧ nextBusinessDay d ≤ d + 2 := by
+  unfold nextBusinessDay
+  repeat' split
+  all_goals omega
+
+/-- A later last day never gives an earlier extended last day. -/
+theorem nextBusinessDay_mono (d e : Nat) (h : d ≤ e) : nextBusinessDay d ≤ nextBusinessDay e := by
+  unfold nextBusinessDay
+  repeat' split
+  all_goals simp_all <;> omega
+
+/-- EL § 1.006(a) only widens § 1012.302(b): a notice on time by the plain words
+stays on time. -/
+theorem b_implies_bEL (n : ElectionNotice) (h : b n = true) : bEL n = true := by
+  have := nextBusinessDay_bounds (n.electionDay - 35)
+  simp only [b, bEL, Bool.and_eq_true, decide_eq_true_eq] at *
+  omega
+
+/-- With EL § 1.006(a), the second publication still comes at least 20 days
+before the election. The bound counts weekends only: when a legal holiday
+adjoins a weekend (a Saturday last day followed by a Monday holiday), the
+extension is three or more days and the bound is correspondingly weaker. -/
+theorem second_pub_before_election_EL (n : ElectionNotice)
+    (ha : aLoose n = true) (hb : bEL n = true) : n.secondPub + 20 ≤ n.electionDay := by
+  have := nextBusinessDay_bounds (n.electionDay - 35)
+  simp only [aLoose, bEL, Bool.and_eq_true, decide_eq_true_eq] at *
+  omega
+
+/-- The 20 days are reached: election on day 75 (a Saturday), the 35th day
+before is day 40 (a Saturday); first publication Monday, day 42, second on
+day 55. -/
+example : complies { electionDay := 75, firstPub := 42, secondPub := 55 } = true := by decide
+
+/-- **The Election Code changes the answer § 1012.302 gives alone.** In the same
+calendar, a first publication on Monday, day 42, is late on the words of
+§ 1012.302(b) and timely under EL § 1.006(a). Not a defect: EL § 1.002(a)
+brings § 1.006 in; a reader of § 1012.302 alone would miss it. -/
+theorem el_1006_rescues_weekend_deadline :
+    ∃ n : ElectionNotice, b n = false ∧ bEL n = true ∧ a n = true :=
+  ⟨{ electionDay := 75, firstPub := 42, secondPub := 49 }, by decide⟩
+
+/-- Moving the election later never spoils a compliant notice. -/
+theorem complies_later_election (n : ElectionNotice) (e : Nat)
+    (h : complies n = true) (he : n.electionDay ≤ e) :
+    complies { n with electionDay := e } = true := by
+  have := nextBusinessDay_mono (n.electionDay - 35) (e - 35) (by omega)
+  simp only [complies, a, bEL, Bool.and_eq_true, decide_eq_true_eq] at *
+  obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5, h6⟩ := h
+  exact ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, by omega, by omega⟩
+
+/-- Publishing both notices `k` days earlier never spoils a compliant notice. -/
+theorem complies_earlier_pubs (n : ElectionNotice) (k : Nat)
+    (h : complies n = true) (hk : k ≤ n.firstPub) :
+    complies { n with firstPub := n.firstPub - k, secondPub := n.secondPub - k } = true := by
+  simp only [complies, a, bEL, Bool.and_eq_true, decide_eq_true_eq] at *
+  obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5, h6⟩ := h
+  exact ⟨⟨⟨⟨by omega, by omega⟩, h3⟩, h4⟩, h5, by omega⟩
+
+/-! ### Budget hearing -/
+
+/-- Read together, (b), (d) and (e) mean a budget adopted as (d) directs is
+not in effect until at least 10 days after its hearing was noticed. Assumes
+the hearing concludes no earlier than it begins, which the text does not
+state. -/
+theorem effective_after_notice (h : BudgetHearing) (day : Nat)
+    (hb : b1005 h = true) (hd : d1005 h = true) (he : e1005 h day = true)
+    (hc : h.hearingDay ≤ h.conclusionDay) : h.noticeDay + 10 ≤ day := by
+  simp [b1005, d1005, e1005] at *
+  omega
+
+/-- **Whether GV § 311.014(b) moves the budget-notice deadline, and which way,
+is open.** A hearing on day 50 (a Tuesday) puts the 10th day before on day 40
+(a Saturday). Notice on Monday, day 42, is late on the plain words and timely
+if the deadline moves forward; notice on Saturday, day 40, is timely on the
+plain words and late if the deadline moves back to Friday. § 311.014(b) says
+"the period is extended", which for a period counted back from the hearing
+can mean either direction; the hearing is not an election, so EL § 1.006 does
+not answer it. A question of construction, not a defect in the text. -/
+theorem budget_weekend_three_readings :
+    let late : BudgetHearing := { noticeDay := 42, hearingDay := 50 }
+    let onSat : BudgetHearing := { noticeDay := 40, hearingDay := 50 }
+    b1005 late = false ∧ b1005Fwd late = true ∧
+    b1005 onSat = true ∧ b1005Back onSat = false := by decide
+
+/-- The three readings are nested: moving back is the strictest, moving forward
+the most lenient. -/
+theorem budget_readings_nested (h : BudgetHearing) :
+    (b1005Back h = true → b1005 h = true) ∧ (b1005 h = true → b1005Fwd h = true) := by
+  have hn := nextBusinessDay_bounds (h.hearingDay - 10)
+  have hp : prevBusinessDay (h.hearingDay - 10) ≤ h.hearingDay - 10 := by
+    unfold prevBusinessDay; repeat' split
+    all_goals omega
+  simp only [b1005, b1005Fwd, b1005Back, Bool.and_eq_true, decide_eq_true_eq]
+  constructor
+  · intro ⟨⟨h1, h2⟩, h3⟩; exact ⟨by omega, h3⟩
+  · intro ⟨h1, h3⟩; exact ⟨⟨by omega, by omega⟩, h3⟩
+
+/-- **Neither notice rule sets an earliest date.** A budget-hearing notice a
+year ahead satisfies § 1005.152(b), and an election notice whose first
+publication is a year ahead satisfies § 1012.302. For the election, EL
+§ 4.003(a)(1) would require publication "not earlier than the 30th day" before
+election day, but § 4.003(d) provides that other law prescribing "the method
+of giving notice of an election ... supersedes this section"; § 1012.302
+prescribes the method, and a hospital district board is not among the
+authorities (governor, county, city, school district) that § 4.003(c) keeps
+under § 4.003(a)(1) regardless. -/
+theorem notices_have_no_outer_limit :
+    b1005 { noticeDay := 0, hearingDay := 365 } = true ∧
+    complies { electionDay := 365, firstPub := 0, secondPub := 7 } = true := by decide
+
+/-- The 10th day before the hearing is the last day for notice; the 9th is too late. -/
+example : b1005 { noticeDay := 20, hearingDay := 30 } = true ∧
+    b1005 { noticeDay := 21, hearingDay := 30 } = false := by decide
+
+/-! ### Bond maturity -/
+
+/-- For a real issuance month, the latest maturity is 40 years on, in the
+same month. -/
+theorem latestMaturity_year_month (i : Date) (h1 : 1 ≤ i.month) (h2 : i.month ≤ 12) :
+    (latestMaturity i).year = i.year + 40 ∧ (latestMaturity i).month = i.month := by
+  simp only [latestMaturity, addMonths]
+  constructor <;> omega
+
+/-- The latest maturity computed two ways agrees: for every real maturity
+date, being on or before the § 311.014(c) date is the same as being on or
+before the naive anniversary — even when that anniversary (Feb. 29 in a
+non-leap year) does not exist. -/
+theorem two_ways_agree (i m : Date) (h1 : 1 ≤ i.month) (h2 : i.month ≤ 12)
+    (hm : m.valid = true) :
+    s1007_204 i m = Date.le m (naiveAnniversary i) := by
+  obtain ⟨hy, hmo⟩ := latestMaturity_year_month i h1 h2
+  have hd : (latestMaturity i).day = min i.day (daysInMonth (i.year + 40) i.month) := by
+    simp only [latestMaturity, addMonths]
+    have e1 : i.year + (i.month - 1 + 40 * 12) / 12 = i.year + 40 := by omega
+    have e2 : (i.month - 1 + 40 * 12) % 12 + 1 = i.month := by omega
+    rw [e1, e2]
+  have hn : naiveAnniversary i = ⟨i.year + 40, i.month, i.day⟩ := rfl
+  rw [hn]
+  simp only [s1007_204, Date.le, hy, hmo, hd]
+  simp only [Date.valid, Bool.and_eq_true, decide_eq_true_eq] at hm
+  obtain ⟨⟨⟨_, _⟩, _⟩, hday⟩ := hm
+  apply Bool.eq_iff_iff.mpr
+  simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
+  by_cases hY : m.year = i.year + 40
+  · by_cases hM : m.month = i.month
+    · rw [hY, hM] at hday
+      have : m.day ≤ min i.day (daysInMonth (i.year + 40) i.month) ↔ m.day ≤ i.day := by
+        constructor <;> intro <;> omega
+      simp [this]
+    · simp [hM]
+  · simp [hY]
+
+/-- A later issuance date never gives an earlier latest maturity. -/
+theorem latestMaturity_monotone (i j : Date) (hi1 : 1 ≤ i.month) (hi2 : i.month ≤ 12)
+    (hj1 : 1 ≤ j.month) (hj2 : j.month ≤ 12) (h : Date.le i j = true) :
+    Date.le (latestMaturity i) (latestMaturity j) = true := by
+  obtain ⟨iy, im⟩ := latestMaturity_year_month i hi1 hi2
+  obtain ⟨jy, jm⟩ := latestMaturity_year_month j hj1 hj2
+  have di : (latestMaturity i).day = min i.day (daysInMonth (i.year + 40) i.month) := by
+    simp only [latestMaturity, addMonths]
+    have e1 : i.year + (i.month - 1 + 40 * 12) / 12 = i.year + 40 := by omega
+    have e2 : (i.month - 1 + 40 * 12) % 12 + 1 = i.month := by omega
+    rw [e1, e2]
+  have dj : (latestMaturity j).day = min j.day (daysInMonth (j.year + 40) j.month) := by
+    simp only [latestMaturity, addMonths]
+    have e1 : j.year + (j.month - 1 + 40 * 12) / 12 = j.year + 40 := by omega
+    have e2 : (j.month - 1 + 40 * 12) % 12 + 1 = j.month := by omega
+    rw [e1, e2]
+  simp only [Date.le, iy, im, jy, jm, di, dj, Bool.or_eq_true, Bool.and_eq_true,
+    decide_eq_true_eq, beq_iff_eq] at *
+  rcases h with h | ⟨hy, h | ⟨hmo, hd⟩⟩
+  · left; omega
+  · right; exact ⟨by omega, Or.inl h⟩
+  · right
+    refine ⟨by omega, Or.inr ⟨hmo, ?_⟩⟩
+    rw [hy, hmo]
+    omega
+
+-- Issued June 15, 2025: may mature as late as June 15, 2065, and no later.
+example : latestMaturity ⟨2025, 6, 15⟩ = ⟨2065, 6, 15⟩ := by decide
+example : s1007_204 ⟨2025, 6, 15⟩ ⟨2065, 6, 15⟩ = true ∧
+    s1007_204 ⟨2025, 6, 15⟩ ⟨2065, 6, 16⟩ = false := by decide
+-- Issued Feb. 29, 2060: 2100 is not a leap year, so the last day is Feb. 28, 2100.
+example : latestMaturity ⟨2060, 2, 29⟩ = ⟨2100, 2, 28⟩ := by decide
+-- Issued Feb. 29, 2000: 2040 is a leap year, so Feb. 29, 2040.
+example : latestMaturity ⟨2000, 2, 29⟩ = ⟨2040, 2, 29⟩ := by decide
+
+/-! ### Questions for case law
+
+Written down, not decided; see `OpenQuestion` in `TxLaw.Rules.Core`. -/
+
+namespace CaseLaw
+
+/-- `a_two_readings`. -/
+def whichWeeks : OpenQuestion where
+  sections := [(.SD, "1012.302"), (.GV, "311.005")]
+  question := "Does \"once a week for two consecutive weeks\" require the second publication \
+    7 to 13 days after the first, or only in the next seven-day period of some division into weeks?"
+  assumed := "Weeks counted from the first publication (`a`)."
+
+/-- `budget_weekend_three_readings`. -/
+def weekendDeadline : OpenQuestion where
+  sections := [(.SD, "1005.152"), (.SD, "1.002"), (.GV, "311.014")]
+  question := "When the 10th day before a budget hearing falls on a Saturday, Sunday or \
+    legal holiday, does Government Code § 311.014(b) move the notice deadline, and if so \
+    forward to the next business day or back to the preceding one?"
+  assumed := "It does not move (`b1005`); `b1005Fwd` and `b1005Back` are the other readings."
+
+/-- `el_1006_rescues_weekend_deadline`. -/
+def electionWeekend : OpenQuestion where
+  sections := [(.SD, "1012.302"), (.EL, "1.002"), (.EL, "1.006")]
+  question := "Does Election Code § 1.006(a) make a first publication under § 1012.302(b) \
+    timely on the next regular business day when the 35th day before the election is a \
+    Saturday, Sunday or legal holiday?"
+  assumed := "Yes (`bEL`, used by `complies`); `b` is § 1012.302 read alone."
+
+/-- `latestMaturity`. -/
+def fortyYears : OpenQuestion where
+  sections := [(.SD, "1007.204"), (.GV, "311.005"), (.GV, "311.014")]
+  question := "Is \"40 years after the date of issuance\" computed as 480 months under \
+    Government Code §§ 311.005(12) and 311.014(c)?"
+  assumed := "Yes (`latestMaturity`); it agrees with the calendar anniversary on every real date (`two_ways_agree`)."
+
+end CaseLaw
+
+end TxLaw.Rules.SD.HospitalDistrictNoticeAndMaturityTemplate

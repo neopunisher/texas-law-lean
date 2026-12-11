@@ -1,0 +1,6 @@
+name = "TxLaw"
+version = "0.1.0"
+defaultTargets = ["TxLaw"]
+
+[[lean_lib]]
+name = "TxLaw"

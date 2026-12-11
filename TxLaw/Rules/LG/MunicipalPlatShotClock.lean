@@ -1,0 +1,622 @@
+import TxLaw.Rules.Core
+
+/-!
+# Local Government Code §§ 212.009, 212.0091, 212.0093: the municipal plat shot clock
+
+How long a municipality has to act on a plat, and what happens when it does
+not. § 212.009(a): the municipal authority responsible for approving plats acts
+"within 30 days after the date the plat is filed", and the plat "is approved ...
+unless it is disapproved within that period and in accordance with Section
+212.0091". (b) gives the governing body, where an ordinance requires its
+approval too, a second 30 days. (b-1) starts the clock on the groundwater
+certification of § 212.0101; (b-2) extends it; (c) and (d) give the endorsement
+and the certificate of failure to act. § 212.0091 says what the written
+statement of conditions or reasons must contain; § 212.0093 lets the applicant
+respond, with no deadline. § 212.0095(a) and (d), which give that response its
+effect, are modelled only so far as § 212.0093 needs them.
+
+Days are whole numbers on one running count (day 0, day 1, ...), and a status
+is read at the close of a day. The Code Construction Act applies (LG § 1.002):
+GV § 311.014(a) excludes the first day and includes the last, so a period of
+30 days after day `s` ends on day `s + 30`; § 311.014(b) carries a last day
+that is a Saturday, Sunday or legal holiday to the next day that is not. Which
+days are closed is an input (`Plat.closed`).
+
+Stated as theorems: inaction past the period is approval
+(`approved_after_period`, `inaction_is_approval`); a required groundwater
+certification never submitted means no clock (`no_certificate_no_clock`); each
+extension adds at most 30 days (`extension_adds_at_most_30`) but their number is
+not capped (`no_total_cap`), and after § 311.014(b) one extension can move the
+last day by 32 (`rolled_extension_can_add_more_than_30`); without extensions,
+groundwater or closed days the two stages end by day 60
+(`two_stages_end_by_day_60`). Points the words leave open are stated with a
+witness: (b-1) can run the governing body's period out before the commission
+acts (`groundwater_clock_can_run_out_first`). Two narrower points concern only
+(d)'s certificate "in place of the endorsement", never (c)'s endorsement duty,
+which applies whenever (a) or (b) deems the plat approved "by" a body: (d)'s
+certificate is not available against the governing body
+(`governing_body_inaction_no_d_certificate`), and whether it is available after
+a disapproval that fails § 212.0091 depends on a recorded choice
+(`defective_disapproval_no_d_certificate`). Choices that shape results: a
+conditional approval is not approval by law (`conditional_approval_reading`)
+and does not start the governing body's period (`conditional_does_not_start_b`).
+
+Not modelled: who the authority is and delegation (§§ 212.006, 212.0065); the
+standards for approval; whether a condition is in fact "directly related" or
+"arbitrary" (taken as facts); when Government Code chapter 2007 requires a
+takings impact assessment (a fact); whether an extension agreed after the
+period has run is effective (all are taken as made in time); more than one
+action per stage; the record and certified reasons of (e); § 212.0095(b)–(c);
+the alternative process of § 212.0096; the waiver ban of § 212.0097. This is a
+reading aid, not legal advice.
+-/
+
+namespace TxLaw.Rules.LG.MunicipalPlatShotClock
+
+/-! ## 1. Types -/
+
+/-- What § 212.009(a) and (b) let a body do: "approve, approve with conditions,
+or disapprove". -/
+inductive Kind where
+  | approve | approveWithConditions | disapprove
+  deriving DecidableEq, Repr
+
+/-- One condition for a conditional approval, or one reason for disapproval. -/
+structure Item where
+  /-- § 212.0091(a): the statement "clearly articulates" it as a "specific" condition or reason. -/
+  specific : Bool := true
+  /-- § 212.0091(b)(1)(A): "directly related to the requirements under this subchapter". -/
+  related : Bool := true
+  /-- § 212.0091(b)(1)(B): a citation to law is "applicable" to this item. -/
+  citationApplicable : Bool := true
+  /-- § 212.0091(b)(1)(B): the item cites the statute or ordinance that is its basis. -/
+  citesLaw : Bool := true
+  /-- § 212.0091(b)(2): the item is arbitrary. -/
+  arbitrary : Bool := false
+  deriving DecidableEq, Repr
+
+/-- The statement § 212.0091(a) requires. -/
+structure Statement where
+  /-- § 212.0091(a): "a written statement" was provided to the applicant. -/
+  written : Bool := true
+  /-- § 212.0091(a)–(b): the conditions or reasons it lists. -/
+  items : List Item := []
+  deriving DecidableEq, Repr
+
+/-- An action by the commission or governing body. § 212.009(a), (b) -/
+structure Action where
+  /-- The day the body acts. (a), (b) -/
+  day : Nat
+  /-- What it does. (a), (b) -/
+  kind : Kind
+  /-- § 212.0091: the statement given with a conditional approval or disapproval. -/
+  statement : Statement := {}
+  deriving DecidableEq, Repr
+
+/-- One extension of a 30-day period. § 212.009(b-2) -/
+structure Extension where
+  /-- Its length in days: "each not to exceed 30 days". (b-2) -/
+  days : Nat
+  /-- (b-2)(1)(A): the applicant requested it in writing. -/
+  writtenRequest : Bool := false
+  /-- (b-2)(1)(B): the authority or governing body approved the request. -/
+  approvedByBody : Bool := false
+  /-- (b-2)(2): Government Code chapter 2007 requires a takings impact assessment. -/
+  takingsAssessment : Bool := false
+  deriving DecidableEq, Repr
+
+/-- One 30-day stage: the commission's under (a), or the governing body's under (b). -/
+structure Stage where
+  /-- The body's action, if any. (a), (b) -/
+  action : Option Action := none
+  /-- Extensions of this stage's period. (b-2) -/
+  extensions : List Extension := []
+  /-- (b-1): the day the applicant submitted the groundwater availability
+  certification to this body, if it has. -/
+  certDay : Option Nat := none
+  deriving DecidableEq, Repr
+
+/-- A plat application and what happened to it. -/
+structure Plat where
+  /-- The day the plat is filed. (a); § 212.008 -/
+  filed : Nat
+  /-- (b-1): "a groundwater availability certification is required under Section 212.0101". -/
+  groundwater : Bool := false
+  /-- (b): "an ordinance requires that a plat be approved by the governing body
+  ... in addition to the planning commission". -/
+  twoStage : Bool := false
+  /-- The municipal authority responsible for approving plats. (a); § 212.006(a) -/
+  commission : Stage := {}
+  /-- The governing body, when (b) applies. -/
+  governing : Stage := {}
+  /-- GV § 311.014(b): the day is a Saturday, Sunday or legal holiday. -/
+  closed : Nat → Bool := fun _ => false
+
+/-- Where a plat stands at the close of a day. `approvedByLaw` is approval
+because a period ran out with no disapproval that counts. -/
+inductive Status where
+  | pending | approved | conditional | disapproved | approvedByLaw
+  deriving DecidableEq, Repr
+
+/-- Approved, by action or by law. -/
+def Status.isApproval : Status → Bool
+  | .approved | .approvedByLaw => true
+  | _ => false
+
+/-! ## 2. The text, clause by clause -/
+
+/-! ### GV § 311.014 -/
+
+/-- GV § 311.014(b): a last day that is closed "is extended to include the next
+day that is not". **A choice:** the search looks at most `fuel` days ahead
+(`rollFuel`, two weeks, longer than any run of weekends and holidays), so it is
+computable. -/
+def roll (closed : Nat → Bool) : Nat → Nat → Nat
+  | 0, d => d
+  | n + 1, d => if closed d then roll closed n (d + 1) else d
+
+def rollFuel : Nat := 14
+
+/-! ### § 212.0091 -/
+
+/-- § 212.0091(a): "a written statement ... that clearly articulates each
+specific condition ... or reason". -/
+def s0091a (s : Statement) : Bool := s.written && s.items.all (·.specific)
+
+/-- § 212.0091(b)(1)(A): "directly related to the requirements under this subchapter". -/
+def s0091b1A (i : Item) : Bool := i.related
+
+/-- § 212.0091(b)(1)(B): "include a citation to the law ..., if applicable". -/
+def s0091b1B (i : Item) : Bool := !i.citationApplicable || i.citesLaw
+
+/-- § 212.0091(b)(2): "may not be arbitrary". -/
+def s0091b2 (i : Item) : Bool := !i.arbitrary
+
+/-- (a) and (b) applied to "each condition or reason" the statement lists. -/
+def eachItemComplies (s : Statement) : Bool :=
+  s0091a s && s.items.all fun i => s0091b1A i && s0091b1B i && s0091b2 i
+
+/-- § 212.0091: the statement complies. It must list at least one condition or
+reason: (a) requires "a written statement of the conditions ... or reasons for
+disapproval", and a statement that lists none is not a statement of reasons;
+§ 212.0095(b)(2) ("only for a specific condition or reason provided") points
+the same way. -/
+def complies (s : Statement) : Bool := !s.items.isEmpty && eachItemComplies s
+
+/-! ### § 212.009(b-2): extensions -/
+
+/-- (b-2)(1): "(A) the applicant requests the extension in writing ... and (B)
+the municipal authority or governing body ... approves the extension request". -/
+def b2_1 (e : Extension) : Bool := e.writtenRequest && e.approvedByBody
+
+/-- (b-2)(2): "Chapter 2007, Government Code, requires the municipality to
+perform a takings impact assessment". -/
+def b2_2 (e : Extension) : Bool := e.takingsAssessment
+
+/-- (b-2): "one or more periods, each not to exceed 30 days", on (1) or (2). -/
+def b2 (e : Extension) : Bool := decide (e.days ≤ 30) && (b2_1 e || b2_2 e)
+
+/-- Days one extension adds. **A choice:** one that fails (b-2), including one
+longer than 30 days, adds nothing; the text does not say what an over-long
+extension does (`oversize_extension`). -/
+def extensionDays (e : Extension) : Nat := if b2 e then e.days else 0
+
+def extTotal : List Extension → Nat
+  | [] => 0
+  | e :: es => extensionDays e + extTotal es
+
+/-- The last day of a period that starts on day `s`: 30 days after it (GV
+§ 311.014(a)), plus extensions, carried past closed days (§ 311.014(b)).
+**A choice:** only the final last day is carried, not the end of the
+unextended period as well. -/
+def lastDay (closed : Nat → Bool) (s : Nat) (es : List Extension) : Nat :=
+  roll closed rollFuel (s + 30 + extTotal es)
+
+/-! ### § 212.009(a), (b), (b-1): the two stages -/
+
+/-- (a) with (b-1): the commission's period starts on filing, or, when a
+groundwater certification is required, on the day it is submitted (`none`
+until then). **A choice:** (b-1) says the period "begins on the date" of
+submission; with GV § 311.014(a) excluding that day, it ends 30 days later, as
+under (a), not 29. -/
+def s009aStart (p : Plat) : Option Nat :=
+  if p.groundwater then p.commission.certDay else some p.filed
+
+/-- (a), (b): "within that period", on or before the last day. **A choice:** an
+action taken before the clock starts (before a required certification) counts. -/
+def timely (last : Option Nat) (a : Action) : Bool :=
+  match last with
+  | none => true
+  | some l => decide (a.day ≤ l)
+
+/-- (a), (b), second sentences: with no disapproval that counts, the plat "is
+approved" when the period has run. **A choice:** the approval is dated the
+period's last day (the period runs out at its close). Dated the day after, the
+governing body's period under (b) would end one day later. -/
+def byLaw (last : Option Nat) : Option (Status × Nat) :=
+  last.map fun l => (.approvedByLaw, l)
+
+/-- One stage's result and the day it takes effect; `none` while nothing has
+happened and no clock runs. A timely approval or conditional approval takes
+effect on its day; a timely disapproval stops approval only if it is "in
+accordance with Section 212.0091". **A choice:** a timely conditional approval
+stands as a conditional approval whether or not its statement complies; (a)'s
+second sentence speaks only of disapproval (`conditional_approval_reading`). -/
+def stageResult (closed : Nat → Bool) (st : Stage) (start : Option Nat) :
+    Option (Status × Nat) :=
+  let last := start.map fun s => lastDay closed s st.extensions
+  match st.action with
+  | none => byLaw last
+  | some a =>
+    if timely last a then
+      match a.kind with
+      | .approve => some (.approved, a.day)
+      | .approveWithConditions => some (.conditional, a.day)
+      | .disapprove => if complies a.statement then some (.disapproved, a.day) else byLaw last
+    else byLaw last
+
+/-- The day a stage approves the plat, by action or by law, if it does. -/
+def approvalDate : Option (Status × Nat) → Option Nat
+  | some (s, c) => if s.isApproval then some c else none
+  | none => none
+
+def commissionResult (p : Plat) : Option (Status × Nat) :=
+  stageResult p.closed p.commission (s009aStart p)
+
+/-- (b) with (b-1): the governing body's period starts "the date the plat is
+approved by the planning commission or is approved by the inaction of the
+commission", or, when a groundwater certification is required, "on the date
+the applicant submits the groundwater availability certification to ... the
+governing body". **A choice:** a conditional approval ("approve with
+conditions") by the commission is not "approved by the planning commission"
+for this purpose, so it does not start the governing body's period
+(`conditional_does_not_start_b`); the text does not say whether it does. -/
+def s009bStart (p : Plat) : Option Nat :=
+  if p.groundwater then p.governing.certDay else approvalDate (commissionResult p)
+
+def governingResult (p : Plat) : Option (Status × Nat) :=
+  stageResult p.closed p.governing (s009bStart p)
+
+/-- A stage's status at the close of day `d`. -/
+def asOf (r : Option (Status × Nat)) (d : Nat) : Status :=
+  match r with
+  | some (s, c) => if c ≤ d then s else .pending
+  | none => .pending
+
+/-- The plat's status at the close of day `d`: the commission's, and, under
+(b), the governing body's once the commission has approved. -/
+def statusOn (p : Plat) (d : Nat) : Status :=
+  let c := asOf (commissionResult p) d
+  if p.twoStage && c.isApproval then asOf (governingResult p) d else c
+
+/-! ### § 212.009(c), (d) -/
+
+/-- (c): the certificate "must be signed by: (1) the authority's presiding
+officer and attested by the authority's secretary; or (2) a majority of the
+members of the authority". -/
+def s009c (presidingSigned secretaryAttested majoritySigned : Bool) : Bool :=
+  (presidingSigned && secretaryAttested) || majoritySigned
+
+/-- (d): if "the municipal authority responsible for approving plats fails to
+approve, approve with conditions, or disapprove a plat within the prescribed
+period", it "on the applicant's request shall issue a certificate", on any day
+after the period. **A choice:** read literally, any action within the period,
+compliant with § 212.0091 or not, is not a failure to act. The other reading:
+(a) counts only a disapproval "in accordance with Section 212.0091", so a
+disapproval that fails § 212.0091 would be a failure to act and (d) would give
+the certificate. The commission only: (d) names "the municipal authority
+responsible for approving plats", which § 212.006(a) makes the planning
+commission. -/
+def s009d (p : Plat) (requested : Bool) (d : Nat) : Bool :=
+  requested && match (s009aStart p).map (lastDay p.closed · p.commission.extensions) with
+    | none => false
+    | some l => decide (l < d) && match p.commission.action with
+      | none => true
+      | some a => decide (l < a.day)
+
+/-! ### §§ 212.0093 and 212.0095 -/
+
+/-- § 212.0093: "After the conditional approval or disapproval of a plat under
+Section 212.0091, the applicant may submit ... a written response", and the
+body "may not establish a deadline". Given a stage's result, a response is
+open only after a conditional approval or disapproval, on any day on or after
+it. -/
+def s0093 (r : Option (Status × Nat)) (responseDay : Nat) : Bool :=
+  match r with
+  | some (.conditional, c) | some (.disapproved, c) => decide (c ≤ responseDay)
+  | _ => false
+
+/-- § 212.0095(a): the body decides "not later than the 15th day after the date
+the response was submitted". -/
+def s0095a (closed : Nat → Bool) (responseDay : Nat) : Nat :=
+  roll closed rollFuel (responseDay + 15)
+
+/-- § 212.0095(d): the plat is approved if (1) the response "meets the
+requirements of Subsection (c)" (`adequate`) and (2) the body "does not
+disapprove the plat on or before" the (a) date "and in accordance with Section
+212.0091". Read at the close of day `d`. -/
+def s0095d (closed : Nat → Bool) (responseDay : Nat) (adequate : Bool)
+    (later : Option Action) (d : Nat) : Bool :=
+  let l := s0095a closed responseDay
+  adequate && decide (l ≤ d) && match later with
+    | some a => !(a.kind == .disapprove && decide (a.day ≤ l) && complies a.statement)
+    | none => true
+
+/-! ## 3. Statements and proofs -/
+
+/-- The sections this file reads. -/
+def cites : List (Code × String) :=
+  [(.LG, "212.009"), (.LG, "212.0091"), (.LG, "212.0093"), (.LG, "212.0095"),
+   (.LG, "212.0096"), (.LG, "212.0097"), (.LG, "212.0101"), (.LG, "212.001"),
+   (.LG, "212.006"), (.LG, "212.0065"), (.LG, "212.008"), (.LG, "1.002"),
+   (.GV, "311.014"), (.GV, "311.026")]
+
+-- Executable check, not a kernel proof: every section cited above is in the corpus.
+#guard citesExist cites
+
+theorem roll_open : ∀ n d, roll (fun _ => false) n d = d
+  | 0, _ => rfl
+  | _ + 1, _ => rfl
+
+/-- **Inaction is approval.** In a one-stage municipality, from the last day of
+the period on, the plat is approved by law if the commission did nothing,
+acted too late, or disapproved without a statement that meets § 212.0091. -/
+theorem approved_after_period (p : Plat) (s d : Nat) (h1 : p.twoStage = false)
+    (hs : s009aStart p = some s) (hd : lastDay p.closed s p.commission.extensions ≤ d)
+    (ha : ∀ a, p.commission.action = some a →
+      lastDay p.closed s p.commission.extensions < a.day ∨
+      (a.kind = .disapprove ∧ complies a.statement = false)) :
+    statusOn p d = .approvedByLaw := by
+  have hb : asOf (byLaw (some (lastDay p.closed s p.commission.extensions))) d
+      = .approvedByLaw := by simp [asOf, byLaw, hd]
+  simp only [statusOn, h1, Bool.false_and, Bool.false_eq_true, ite_false,
+    commissionResult, stageResult, hs, Option.map_some]
+  cases hc : p.commission.action with
+  | none => exact hb
+  | some a =>
+    simp only
+    rcases ha a hc with hl | ⟨hk, hco⟩
+    · have : timely (some (lastDay p.closed s p.commission.extensions)) a = false := by
+        simp [timely]; omega
+      simp only [this, Bool.false_eq_true, ite_false]; exact hb
+    · cases timely (some (lastDay p.closed s p.commission.extensions)) a <;>
+        simp [hk, hco, hb]
+
+/-- The plain case: filed on day `f`, nothing else happens. The plat is pending
+through day `f + 29` and approved by law from day `f + 30` on. -/
+theorem inaction_is_approval (f d : Nat) :
+    statusOn { filed := f } d = .approvedByLaw ↔ f + 30 ≤ d := by
+  simp only [statusOn, commissionResult, stageResult, s009aStart, lastDay, extTotal,
+    roll_open, asOf, byLaw]
+  by_cases h : f + 30 ≤ d <;> simp [h, Status.isApproval]
+
+/-- A required groundwater certification never submitted means the commission's
+clock never starts: no approval by inaction, and no (d) certificate, on any day. -/
+theorem no_certificate_no_clock (p : Plat) (d : Nat) (req : Bool)
+    (hg : p.groundwater = true) (hc : p.commission.certDay = none)
+    (hn : p.commission.action = none) :
+    statusOn p d = .pending ∧ s009d p req d = false := by
+  have h0 : s009aStart p = none := by simp [s009aStart, hg, hc]
+  simp [statusOn, commissionResult, stageResult, s009d, h0, hn, byLaw, asOf,
+    Status.isApproval]
+
+/-- Each extension adds at most 30 days to the last day (no closed days). -/
+theorem extension_adds_at_most_30 (s : Nat) (e : Extension) (es : List Extension) :
+    lastDay (fun _ => false) s (e :: es) ≤ lastDay (fun _ => false) s es + 30 := by
+  simp only [lastDay, roll_open, extTotal, extensionDays]
+  by_cases h : b2 e = true
+  · simp only [b2, Bool.and_eq_true, decide_eq_true_eq] at h
+    simp only [b2, h.1, decide_true, Bool.true_and]
+    split <;> omega
+  · simp only [h, Bool.false_eq_true, ite_false]; omega
+
+/-- A standard extension: 30 days on the applicant's written, approved request. -/
+def stdExt : Extension := { days := 30, writtenRequest := true, approvedByBody := true }
+
+theorem extTotal_replicate (n : Nat) : extTotal (List.replicate n stdExt) = 30 * n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [List.replicate, extTotal, ih]
+    simp [extensionDays, b2, b2_1, stdExt]
+    omega
+
+/-- **The 30-day cap is per extension, not in total.** (b-2) allows "one or
+more periods", so extensions that each meet (b-2) can push the last day past
+any bound. -/
+theorem no_total_cap (s N : Nat) :
+    ∃ es : List Extension, es.all b2 = true ∧ s + N ≤ lastDay (fun _ => false) s es := by
+  refine ⟨List.replicate N stdExt, ?_, ?_⟩
+  · simp [List.all_replicate, b2, b2_1, stdExt]
+  · simp only [lastDay, roll_open, extTotal_replicate]; omega
+
+/-- Saturdays and Sundays, with day 0 a Monday. -/
+def weekends (d : Nat) : Bool := d % 7 == 5 || d % 7 == 6
+
+/-- After GV § 311.014(b), one 30-day extension can move the last day by 32:
+filed on a Tuesday (day 1), the period ends Thursday, day 31; with the
+extension it ends Saturday, day 61, carried to Monday, day 63. -/
+theorem rolled_extension_can_add_more_than_30 :
+    b2 stdExt = true ∧ lastDay weekends 1 [] = 31 ∧ lastDay weekends 1 [stdExt] = 63 := by
+  decide
+
+/-- An extension longer than 30 days has no stated effect. Here it counts for
+nothing, so 45 days agreed as one period add 0, while the same 45 days agreed
+as two periods add 45. -/
+theorem oversize_extension :
+    extTotal [{ days := 45, writtenRequest := true, approvedByBody := true }] = 0 ∧
+    extTotal [stdExt, { days := 15, writtenRequest := true, approvedByBody := true }] = 45 := by
+  decide
+
+theorem approvalDate_le (closed : Nat → Bool) (st : Stage) (s c : Nat)
+    (h : approvalDate (stageResult closed st (some s)) = some c) :
+    c ≤ lastDay closed s st.extensions := by
+  simp only [stageResult, Option.map_some] at h
+  cases ha : st.action with
+  | none => simp [ha, byLaw, approvalDate, Status.isApproval] at h; omega
+  | some a =>
+    simp only [ha] at h
+    cases ht : timely (some (lastDay closed s st.extensions)) a
+    · simp [ht, byLaw, approvalDate, Status.isApproval] at h; omega
+    · simp only [timely, decide_eq_true_eq] at ht
+      cases hk : a.kind <;> cases hco : complies a.statement <;>
+        simp [timely, ht, hk, hco, byLaw, approvalDate, Status.isApproval] at h <;> omega
+
+/-- **Two stages end by day 60.** With no groundwater certification, no
+extensions and no closed days, the governing body's period ends no later than
+60 days after filing, whenever and however the commission approves. This rests
+on the choice in `byLaw` to date approval by inaction on the last day; dated
+the day after, the bound is 61. -/
+theorem two_stages_end_by_day_60 (p : Plat) (c : Nat) (hg : p.groundwater = false)
+    (hc : p.closed = fun _ => false) (he : p.commission.extensions = [])
+    (hb : p.governing.extensions = []) (h : s009bStart p = some c) :
+    lastDay p.closed c p.governing.extensions ≤ p.filed + 60 := by
+  simp only [s009bStart, hg, Bool.false_eq_true, ite_false, commissionResult, s009aStart] at h
+  have := approvalDate_le _ _ _ _ h
+  simp only [lastDay, hc, roll_open, he, hb, extTotal] at this ⊢
+  omega
+
+/-- The bound is reached: neither body acts, and the plat filed on day 0 is
+approved by the governing body's inaction at the close of day 60. -/
+theorem two_stage_inaction :
+    statusOn { filed := 0, twoStage := true } 59 = .pending ∧
+    statusOn { filed := 0, twoStage := true } 60 = .approvedByLaw := by decide
+
+/-- A conditional approval on day 10 with one compliant condition. -/
+def condApproval : Action :=
+  { day := 10, kind := .approveWithConditions, statement := { items := [{}] } }
+
+/-- **How a conditional approval stands under (a): a recorded choice.** (a)'s
+first sentence lets the authority "approve with conditions"; its second
+sentence approves a plat "unless it is disapproved" and is silent on
+conditional approval, which is not a disapproval. § 212.0095(d), by saying a
+"previously conditionally approved ... plat is approved if" a response is made,
+treats such a plat as not yet approved. Reading the two together (much as GV
+§ 311.026(a) asks of conflicting provisions), the encoding holds the plat
+conditionally approved, and never approved by law, whatever day it is read.
+This shows what the encoding chose, not what the text compels. -/
+theorem conditional_approval_reading (d : Nat) :
+    statusOn { filed := 0, commission := { action := some condApproval } } d ≠ .approvedByLaw := by
+  simp only [statusOn, commissionResult, stageResult, s009aStart, timely, asOf]
+  by_cases h : 10 ≤ d <;> simp [h, condApproval, lastDay, roll_open, extTotal, Status.isApproval]
+
+def approveOn50 : Action := { day := 50, kind := .approve }
+
+/-- **(b-1) can run the governing body's period out before the commission
+acts.** The certification reaches both bodies on day 0; the commission takes a
+30-day extension and approves on day 50. Read literally, the governing body's
+period "begins on the date the applicant submits the groundwater availability
+certification to ... the governing body", day 0, and ended on day 30, so the
+plat stands approved by the governing body's inaction as soon as the
+commission approves. The text does not say when the certification goes to the
+governing body. -/
+theorem groundwater_clock_can_run_out_first :
+    let p : Plat :=
+      { filed := 0
+        groundwater := true
+        twoStage := true
+        commission := { certDay := some 0, extensions := [stdExt], action := some approveOn50 }
+        governing := { certDay := some 0 } }
+    s009bStart p = some 0 ∧ statusOn p 50 = .approvedByLaw := by
+  decide
+
+/-- A disapproval on day 10 giving two reasons, one of them arbitrary. -/
+def arbitraryDisapproval : Action :=
+  { day := 10, kind := .disapprove, statement := { items := [{}, { arbitrary := true }] } }
+
+/-- **A defective disapproval, under the literal reading of (d).** A timely
+disapproval with an arbitrary reason does not stop approval: (a) deems the
+plat "approved by the municipal authority", so (c)'s duty on "the municipal
+authority giving the approval" to endorse it applies. What the choice in
+`s009d` decides is only whether (d)'s substitute certificate is also
+available: read literally the commission did "disapprove" within the period,
+so it is not; on the other reading it would be. -/
+theorem defective_disapproval_no_d_certificate :
+    let p : Plat :=
+      { filed := 0
+        commission := { action := some arbitraryDisapproval } }
+    statusOn p 30 = .approvedByLaw ∧ s009d p true 31 = false := by
+  decide
+
+/-- **(d)'s certificate does not reach the governing body.** The commission
+approves on day 10; the governing body never acts. The plat is approved by (b)
+at the close of day 40, and since (b) deems it approved "by the governing
+body", (c)'s endorsement duty applies to that body. But (d)'s certificate "in
+place of the endorsement" is given only by "the municipal authority
+responsible for approving plats", which § 212.006(a) makes the planning
+commission, so it is not available against the governing body. -/
+theorem governing_body_inaction_no_d_certificate :
+    let p : Plat :=
+      { filed := 0
+        twoStage := true
+        commission := { action := some { day := 10, kind := .approve } } }
+    statusOn p 39 = .pending ∧ statusOn p 40 = .approvedByLaw ∧ s009d p true 41 = false := by
+  decide
+
+/-- **No response is too late.** After a conditional approval or disapproval on
+day `c`, a response on any later day `c + n` is open under § 212.0093, and
+however late it comes, if it is adequate and the body's later action, if any,
+is not a disapproval that complies with § 212.0091, the plat is approved 15
+days after the response under § 212.0095(d) (no closed days). -/
+theorem no_response_is_too_late (st : Status) (c n : Nat)
+    (hst : st = .conditional ∨ st = .disapproved) (later : Option Action)
+    (hl : ∀ a, later = some a → a.kind = .disapprove → complies a.statement = false) :
+    s0093 (some (st, c)) (c + n) = true ∧
+    s0095d (fun _ => false) (c + n) true later (c + n + 15) = true := by
+  constructor
+  · rcases hst with h | h <;> subst h <;> simp [s0093]
+  · simp only [s0095d, s0095a, roll_open, Nat.le_refl, decide_true, Bool.true_and]
+    cases later with
+    | none => rfl
+    | some a =>
+      simp only
+      by_cases hk : a.kind = .disapprove
+      · simp [hl a rfl hk]
+      · simp [hk]
+
+/-- § 212.0093 opens a response only after a conditional approval or
+disapproval: none to a plat the commission approved, or approved by law. -/
+example : s0093 (commissionResult { filed := 0, commission := { action := some condApproval } }) 1000
+    = true ∧ s0093 (commissionResult { filed := 0 }) 1000 = false := by decide
+
+/-- **A conditional approval does not start (b)'s period** (the choice in
+`s009bStart`). In a two-stage municipality the commission approves with
+conditions on day 10 and the governing body never acts: the governing body's
+clock never runs, and the plat stays conditionally approved. -/
+theorem conditional_does_not_start_b :
+    let p : Plat := { filed := 0, twoStage := true, commission := { action := some condApproval } }
+    s009bStart p = none ∧ statusOn p 1000 = .conditional := by
+  decide
+
+/-! ### Worked timeline
+
+Day 0 is a Monday. A plat is filed on day 0; the period would end on day 30
+(Wednesday). The applicant asks in writing for 20 more days and the commission
+agrees, so the period ends on day 50 (Tuesday). -/
+
+/-- A disapproval on day `n` whose one reason meets § 212.0091. -/
+def disapproveOn (n : Nat) : Action :=
+  { day := n, kind := .disapprove, statement := { items := [{}] } }
+
+def timeline (action : Option Action) : Plat :=
+  { filed := 0
+    closed := weekends
+    commission := { action := action,
+                    extensions := [{ days := 20, writtenRequest := true, approvedByBody := true }] } }
+
+-- No action: pending through day 49, approved by law at the close of day 50;
+-- a (d) certificate on request from day 51.
+example : statusOn (timeline none) 49 = .pending := by decide
+example : statusOn (timeline none) 50 = .approvedByLaw ∧ s009d (timeline none) true 51 = true := by
+  decide
+-- A disapproval on day 45 that cites the ordinance it rests on: disapproved.
+example : statusOn (timeline (some (disapproveOn 45))) 60 = .disapproved := by decide
+-- The same disapproval on day 51 is too late: the plat was already approved.
+example : statusOn (timeline (some (disapproveOn 51))) 60 = .approvedByLaw := by decide
+-- The applicant responds on day 100 (a Wednesday); the decision is due day 115
+-- (a Thursday), and with no disapproval the plat is approved at its close.
+example : s0095a weekends 100 = 115 ∧ s0095d weekends 100 true none 115 = true := by decide
+-- (c): presiding officer with secretary's attestation, or a majority.
+example : s009c true true false = true ∧ s009c true false false = false := by decide
+
+end TxLaw.Rules.LG.MunicipalPlatShotClock

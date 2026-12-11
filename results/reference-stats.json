@@ -1,0 +1,53 @@
+{
+  "run_date": "2026-12-10",
+  "sections": 123382,
+  "citations_in_words": {
+    "chapter_citations": 31383,
+    "chapter_citations_tagged": 29976,
+    "chapter_citations_untagged": 1407,
+    "link_points_at_a_different_code_than_the_words": 6,
+    "section_citations": 85856,
+    "section_citations_tagged": 81579,
+    "section_citations_untagged": 4277,
+    "untagged_chapter_faults": 125,
+    "untagged_chapter_resolved": 352,
+    "untagged_chapter_resolved_in_a_code_the_section_names": 30,
+    "untagged_chapter_skipped: bare number in a collection of Acts": 5,
+    "untagged_chapter_skipped: called former or repealed in the text": 105,
+    "untagged_chapter_skipped: chapter of a session law": 370,
+    "untagged_chapter_skipped: federal or administrative citation": 34,
+    "untagged_chapter_skipped: names another instrument": 386,
+    "untagged_section_faults": 602,
+    "untagged_section_resolved": 2001,
+    "untagged_section_resolved_in_a_code_the_section_names": 111,
+    "untagged_section_skipped: bare article number outside the Code of Criminal Procedure": 116,
+    "untagged_section_skipped: bare number in a collection of Acts": 668,
+    "untagged_section_skipped: called former or repealed in the text": 170,
+    "untagged_section_skipped: federal or administrative citation": 421,
+    "untagged_section_skipped: names another instrument": 188
+  },
+  "internal_references": {
+    "internal_paragraph_refs": 1030,
+    "internal_refs_in_articles_divided_into_sections_not_checked": 1604,
+    "internal_refs_pointing_elsewhere_not_checked": 751,
+    "internal_subdivision_refs": 4054,
+    "internal_subparagraph_refs": 105,
+    "internal_subsection_faults": 25,
+    "internal_subsection_refs": 47268
+  },
+  "graph": {
+    "sections_cited_at_least_once": 29314,
+    "sections_never_cited_by_a_tagged_link": 94068,
+    "chapters_cited_at_least_once": 2085,
+    "links_within_the_same_code": 76533,
+    "links_to_another_code": 49206
+  },
+  "amendments": {
+    "sections_with_no_Act_in_their_source_note": 862,
+    "sections_last_amended_2025": 3765,
+    "sections_last_amended_2015_or_later": 26753,
+    "sections_last_amended_before_2000": 41550,
+    "distinct_bills_cited": 6746,
+    "amendments_effective_after_run_date": 426
+  }
+}

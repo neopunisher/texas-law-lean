@@ -1,0 +1,297 @@
+{
+  "source": "https://tcss.legis.texas.gov/resources/Zips/<CODE>.htm.zip",
+  "codes": 31,
+  "chapters": 4984,
+  "sections": 123382,
+  "subdivisions": 477974,
+  "division_headings": 16788,
+  "leftover_files_skipped": 9,
+  "chapters_sharing_a_number": 19,
+  "references_tagged": 125760,
+  "references_checked": 125739,
+  "references_to_section": 95271,
+  "references_to_chapter": 30449,
+  "references_dangling": 19,
+  "links_with_empty_target": 21,
+  "links_to_unknown_code": 0,
+  "links_with_date_suffix": 30,
+  "duplicate_section_labels": 243,
+  "per_code": {
+    "CN": {
+      "tagged": 91,
+      "to_section": 85,
+      "to_chapter": 6,
+      "sections": 516,
+      "chapters": 18,
+      "duplicate_labels": 4
+    },
+    "AG": {
+      "tagged": 1106,
+      "to_chapter": 261,
+      "to_section": 845,
+      "sections": 2158,
+      "chapters": 95,
+      "duplicate_labels": 2
+    },
+    "AL": {
+      "tagged": 787,
+      "to_chapter": 196,
+      "to_section": 591,
+      "sections": 833,
+      "chapters": 62,
+      "duplicate_labels": 2
+    },
+    "WL": {
+      "sections": 69,
+      "chapters": 3,
+      "duplicate_labels": 0
+    },
+    "BC": {
+      "tagged": 2143,
+      "to_section": 1847,
+      "to_chapter": 296,
+      "dated": 1,
+      "sections": 1857,
+      "chapters": 134,
+      "duplicate_labels": 14
+    },
+    "BO": {
+      "tagged": 1909,
+      "to_chapter": 387,
+      "to_section": 1522,
+      "sections": 1362,
+      "chapters": 31,
+      "duplicate_labels": 3
+    },
+    "CP": {
+      "tagged": 1500,
+      "to_chapter": 265,
+      "to_section": 1235,
+      "sections": 1477,
+      "chapters": 163,
+      "duplicate_labels": 4
+    },
+    "CR": {
+      "tagged": 3842,
+      "to_section": 3262,
+      "to_chapter": 579,
+      "dated": 5,
+      "empty_target": 1,
+      "sections": 2255,
+      "chapters": 85,
+      "duplicate_labels": 1
+    },
+    "ED": {
+      "tagged": 7351,
+      "to_chapter": 1439,
+      "to_section": 5907,
+      "empty_target": 5,
+      "dated": 2,
+      "sections": 5065,
+      "chapters": 113,
+      "duplicate_labels": 6
+    },
+    "EL": {
+      "tagged": 1621,
+      "to_chapter": 216,
+      "to_section": 1405,
+      "dated": 2,
+      "sections": 2053,
+      "chapters": 109,
+      "duplicate_labels": 9
+    },
+    "ES": {
+      "tagged": 1645,
+      "to_section": 1423,
+      "to_chapter": 222,
+      "sections": 1865,
+      "chapters": 130,
+      "duplicate_labels": 6
+    },
+    "FA": {
+      "tagged": 2992,
+      "to_chapter": 654,
+      "to_section": 2337,
+      "dangling": 1,
+      "sections": 2352,
+      "chapters": 81,
+      "duplicate_labels": 6
+    },
+    "FI": {
+      "tagged": 2463,
+      "to_section": 1663,
+      "to_chapter": 800,
+      "sections": 2836,
+      "chapters": 100,
+      "duplicate_labels": 1
+    },
+    "GV": {
+      "tagged": 14544,
+      "to_chapter": 3213,
+      "to_section": 11320,
+      "empty_target": 8,
+      "dated": 4,
+      "dangling": 3,
+      "sections": 14748,
+      "chapters": 494,
+      "duplicate_labels": 45
+    },
+    "HS": {
+      "tagged": 8559,
+      "to_chapter": 1974,
+      "to_section": 6584,
+      "dated": 2,
+      "dangling": 1,
+      "sections": 8549,
+      "chapters": 390,
+      "duplicate_labels": 54
+    },
+    "HR": {
+      "tagged": 2445,
+      "to_chapter": 445,
+      "to_section": 1998,
+      "dangling": 2,
+      "sections": 1623,
+      "chapters": 62,
+      "duplicate_labels": 2
+    },
+    "IN": {
+      "tagged": 9145,
+      "to_section": 5408,
+      "to_chapter": 3737,
+      "dated": 1,
+      "sections": 7832,
+      "chapters": 388,
+      "duplicate_labels": 6
+    },
+    "I1": {
+      "tagged": 73,
+      "to_chapter": 15,
+      "to_section": 58,
+      "sections": 53,
+      "chapters": 5,
+      "duplicate_labels": 0
+    },
+    "LA": {
+      "tagged": 1716,
+      "to_section": 1212,
+      "to_chapter": 504,
+      "dated": 1,
+      "sections": 1796,
+      "chapters": 83,
+      "duplicate_labels": 6
+    },
+    "LG": {
+      "tagged": 4548,
+      "to_chapter": 1144,
+      "to_section": 3403,
+      "dated": 1,
+      "dangling": 1,
+      "sections": 5338,
+      "chapters": 236,
+      "duplicate_labels": 12
+    },
+    "NR": {
+      "tagged": 1855,
+      "to_chapter": 297,
+      "to_section": 1558,
+      "dated": 1,
+      "sections": 2297,
+      "chapters": 60,
+      "duplicate_labels": 3
+    },
+    "OC": {
+      "tagged": 5403,
+      "to_section": 3836,
+      "to_chapter": 1564,
+      "empty_target": 3,
+      "sections": 7010,
+      "chapters": 214,
+      "duplicate_labels": 12
+    },
+    "PW": {
+      "tagged": 1213,
+      "to_chapter": 260,
+      "to_section": 953,
+      "sections": 1501,
+      "chapters": 67,
+      "duplicate_labels": 5
+    },
+    "PE": {
+      "tagged": 1477,
+      "to_section": 1267,
+      "to_chapter": 210,
+      "dated": 4,
+      "sections": 467,
+      "chapters": 41,
+      "duplicate_labels": 3
+    },
+    "PR": {
+      "tagged": 1812,
+      "to_chapter": 306,
+      "to_section": 1506,
+      "dated": 1,
+      "sections": 1782,
+      "chapters": 97,
+      "duplicate_labels": 0
+    },
+    "SD": {
+      "tagged": 29886,
+      "to_section": 21663,
+      "to_chapter": 8223,
+      "dated": 1,
+      "sections": 31729,
+      "chapters": 1328,
+      "duplicate_labels": 10
+    },
+    "TX": {
+      "tagged": 4285,
+      "to_chapter": 827,
+      "to_section": 3458,
+      "dated": 2,
+      "sections": 2125,
+      "chapters": 56,
+      "duplicate_labels": 3
+    },
+    "TN": {
+      "tagged": 5564,
+      "to_section": 4408,
+      "to_chapter": 1152,
+      "dated": 2,
+      "empty_target": 4,
+      "sections": 5662,
+      "chapters": 188,
+      "duplicate_labels": 20
+    },
+    "UT": {
+      "tagged": 1964,
+      "to_section": 1544,
+      "to_chapter": 420,
+      "sections": 1766,
+      "chapters": 64,
+      "duplicate_labels": 1
+    },
+    "WA": {
+      "tagged": 3662,
+      "to_chapter": 787,
+      "to_section": 2875,
+      "sections": 4139,
+      "chapters": 51,
+      "duplicate_labels": 3
+    },
+    "CV": {
+      "tagged": 159,
+      "to_section": 98,
+      "to_chapter": 50,
+      "dangling": 11,
+      "sections": 267,
+      "chapters": 36,
+      "duplicate_labels": 0
+    }
+  },
+  "duplicate_section_labels_by_kind": {
+    "the text says which version each is": 123,
+    "in another chapter of the same number": 52,
+    "no note in the text": 68
+  }
+}
