@@ -886,3 +886,9 @@ lake env lean tools/viewer/EntitiesDump.lean > data/derived/entities.json
 python3 -I tools/entities.py . check
 python3 -I tools/entities.py . refs     # about three minutes
 ```
+
+## License
+
+MIT, for the code, the generated Lean and the results. The statute and
+ordinance text under `data/` stays under the terms of its publishers: the
+Texas Legislature, Harris County and the City of Houston (via Municode).
