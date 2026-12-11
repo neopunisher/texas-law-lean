@@ -45,7 +45,7 @@ differences matter). -/
 def day (y m d : Nat) : Nat := (TxLaw.Rules.date y m d).n
 
 /-- Day of the week of a plain day number: Monday `0` to Sunday `6`. -/
-def weekday (n : Nat) : Nat := (TxLaw.Rules.Day.weekday ⟨n⟩)
+def weekday (n : Nat) : Nat := (LawCore.Day.weekday ⟨n⟩)
 
 example : day 2024 3 3 - day 2023 3 3 = 366 := by decide
 example : weekday (day 2002 5 16) = 3 := by decide  -- a Thursday
@@ -189,8 +189,8 @@ def openQuestions (consts : Array Name) : MetaM (Array Json) := do
   for n in consts do
     let .defnInfo ci ← getConstInfo n | continue
     unless ci.type.isConstOf ``TxLaw.Rules.OpenQuestion do continue
-    let q ← evalString (mkApp (mkConst ``TxLaw.Rules.OpenQuestion.question) (mkConst n))
-    let a ← evalString (mkApp (mkConst ``TxLaw.Rules.OpenQuestion.assumed) (mkConst n))
+    let q ← evalString (← mkAppM ``LawCore.OpenQuestion.question #[mkConst n])
+    let a ← evalString (← mkAppM ``LawCore.OpenQuestion.assumed #[mkConst n])
     out := out.push (Json.mkObj [("name", toString n), ("question", q), ("assumed", a)])
   return out
 
@@ -255,10 +255,10 @@ syntax (name := dateCmd) "#date " str ppSpace term:max : command
 @[command_elab dateCmd] def elabDate : CommandElab := fun stx => do
   let label := stx[1].isStrLit?.getD ""
   liftTermElabM do
-    let e ← elabTerm stx[2] (some (mkConst ``TxLaw.Rules.Day))
+    let e ← elabTerm stx[2] (some (mkConst ``LawCore.Day))
     synthesizeSyntheticMVarsNoPostponing
     let e ← instantiateMVars e
-    let n ← evalString (← mkAppM ``toString #[mkApp (mkConst ``TxLaw.Rules.Day.n) e])
+    let n ← evalString (← mkAppM ``toString #[mkApp (mkConst ``LawCore.Day.n) e])
     let shown ← showValue e
     logInfo m!"Governing date: {label}, {shown}"
     emit (Json.mkObj [("kind", "date"), ("label", label), ("day", n.toNat!), ("date", shown)])

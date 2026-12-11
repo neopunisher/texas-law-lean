@@ -521,7 +521,7 @@ theorem answer_due_readings :
 /-- The two readings agree only when the mail takes exactly three days. -/
 theorem answer_readings_agree_iff (mailed : Day) (transit : Nat) :
     answerDueFromReceipt (plusDays mailed transit) = answerDueFromMailing mailed ↔ transit = 3 := by
-  simp only [answerDueFromReceipt, answerDueFromMailing, plusDays, Day.mk.injEq]; omega
+  simp only [answerDueFromReceipt, answerDueFromMailing, plusDays, LawCore.Day.mk.injEq]; omega
 
 /-- The investigation's milestones are in order: start, complete, dispose. -/
 theorem investigation_order (filed : Day) :
