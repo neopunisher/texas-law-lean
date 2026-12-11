@@ -519,4 +519,63 @@ example : nightOffense { age := 14 } { hour := 1, summerRecess := true } = true 
 -- Six eight-hour days are 48 hours: allowed.
 example : hoursOffense { age := 14 } [8, 8, 8, 8, 8, 8, 0] = false := by decide
 
+namespace CaseLaw
+
+/-- `s011`, `minAgeLiable`: which provisions are the "except as provided by this chapter". -/
+def minAgeExceptions : OpenQuestion where
+  sections := [(.LA, "51.011"), (.LA, "51.003"), (.LA, "51.012")]
+  question := "Which provisions of Chapter 51 are the exceptions meant by § 51.011's \
+    \"except as provided by this chapter\"?"
+  assumed := "Only § 51.003 (the chapter does not apply) and § 51.012 (performers \
+    authorized by rule) (`s011`)."
+
+/-- `s003a6`, `s003`: the effect of a § 51.003(c) rule on the (a)(6) exemption. -/
+def dangerousCasualRule : OpenQuestion where
+  sections := [(.LA, "51.003")]
+  question := "When the commission by rule under § 51.003(c) defines nonhazardous casual \
+    employment that it determines is dangerous, does that employment fall outside \
+    § 51.003(a)(6)?"
+  assumed := "Yes: such employment fails (a)(6)'s \"will not endanger\" test \
+    (`s003a6`, field `ruleDeemsDangerous`)."
+
+/-- `minAgeGrade`, `s014d_reference_needs_construction`. -/
+def s014dGrade : OpenQuestion where
+  sections := [(.LA, "51.031"), (.LA, "51.014"), (.LA, "51.011"), (.GV, "311.021")]
+  question := "§ 51.031(b) makes \"an offense under Section 51.014(d)\" Class A, but \
+    § 51.014(d) has no offense words of its own. Is employing a child under 14 in a \
+    (d) occupation Class A, or only the § 51.011 offense graded Class B by § 51.031(a)?"
+  assumed := "Class A: § 51.031(b)'s reference is given effect (Gov't Code § 311.021(2), \
+    specific over general) (`minAgeGrade`)."
+
+/-- `s013a1`, `hoursOffense`. -/
+def meaningOfDay : OpenQuestion where
+  sections := [(.LA, "51.013")]
+  question := "Is \"one day\" in § 51.013(a)(1) a calendar day or any 24 consecutive hours?"
+  assumed := "A calendar day (`s013a1`, per-day totals)."
+
+/-- `s013a2`, `rolling_week_is_stricter`. -/
+def meaningOfWeek : OpenQuestion where
+  sections := [(.LA, "51.013"), (.GV, "311.005")]
+  question := "Is \"one week\" in § 51.013(a)(2) any seven consecutive days, or a fixed \
+    calendar or workweek?"
+  assumed := "Any seven consecutive days, every window tested (`s013a2`, not \
+    `s013a2Calendar`)."
+
+/-- `s013b1`, `s013b2`, `s013b`, `nightOffense`, `night_readings_agree`. -/
+def meaningOfOnADay : OpenQuestion where
+  sections := [(.LA, "51.013")]
+  question := "In § 51.013(b)(1)-(2), does \"between the hours of ... and 5 a.m. on a day\" \
+    mean hours falling on that calendar day, or the night that begins on that day?"
+  assumed := "The calendar day the hour falls on, in both (b)(1) and (b)(2) (`s013b1`, \
+    `s013b2`, not `s013b1Night`, `s013b2Night`)."
+
+theorem minAgeExceptions_settled : Settled minAgeExceptions := sorry
+theorem dangerousCasualRule_settled : Settled dangerousCasualRule := sorry
+theorem s014dGrade_settled : Settled s014dGrade := sorry
+theorem meaningOfDay_settled : Settled meaningOfDay := sorry
+theorem meaningOfWeek_settled : Settled meaningOfWeek := sorry
+theorem meaningOfOnADay_settled : Settled meaningOfOnADay := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.LA.ChildLaborHours

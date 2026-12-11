@@ -4,3 +4,7 @@
 /data/derived/houston/words.tsv
 __pycache__/
 *.pyc
+/cases/*/report.json
+/video/noise/work/
+/video/noise/*.mp4
+/video/noise/thumb-*.png

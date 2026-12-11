@@ -508,21 +508,44 @@ theorem e_never_cuts_winter (i : Date) (Y : Nat)
     (⟨Y + 1, 1, 1⟩ : Date).key < (e i).key := by
   by_cases h1 : i.month = 1 <;> simp only [e, h1, ite_true, ite_false, Date.key] at * <;> omega
 
+/-- Every permit issued on or before January 28 of year `Y` (in a real month)
+expires on or before January 31 of `Y` under (e). -/
+theorem e_issued_by_jan28 (i : Date) (Y : Nat)
+    (hm : 1 ≤ i.month ∧ i.month ≤ 12) (hi : i.key ≤ (⟨Y, 1, 28⟩ : Date).key) :
+    (e i).key ≤ (⟨Y, 1, 31⟩ : Date).key := by
+  obtain ⟨y, m, d⟩ := i
+  simp only at hm
+  by_cases h1 : m = 1 <;> simp only [e, h1, ite_true, ite_false, Date.key] at hi ⊢
+  · -- issued in January of year `y`: then `y ≤ Y`
+    have hy : y ≤ Y := by
+      apply Nat.le_of_not_lt
+      intro hc
+      have := Nat.mul_le_mul_right 10000 (Nat.succ_le_of_lt hc)
+      omega
+    exact Nat.add_le_add_right (Nat.add_le_add_right (Nat.mul_le_mul_right 10000 hy) _) _
+  · -- issued in February or later of year `y`: then `y + 1 ≤ Y`
+    have hy : y + 1 ≤ Y := by
+      apply Nat.lt_of_not_le
+      intro hc
+      have := Nat.mul_le_mul_right 10000 hc
+      omega
+    exact Nat.add_le_add_right (Nat.add_le_add_right (Nat.mul_le_mul_right 10000 hy) _) _
+
 /-- **The Lunar New Year period can straddle January 31.** The period of the
 second (g)(4) includes both January 31 and February 1 when Lunar New Year falls
 on February 1 to 5. With Lunar New Year on February 2, 2027 the period begins
-January 28 and runs into February; every permit issued on or before January 28,
-2027 (any real month) expires on or before January 31, 2027 under (e). So a
-holder who sells from the first day needs a second permit to finish the period. -/
+January 28 and runs into February, while every permit good on January 28, 2027
+(issued on or before it, in a real month) expires on or before January 31, 2027
+(`e_issued_by_jan28`). So a holder who sells from the first day needs a second
+permit to finish the period. -/
 theorem lunar_period_can_straddle_expiry (i : Date)
     (hm : 1 ≤ i.month ∧ i.month ≤ 12) (hi : i.key ≤ (⟨2027, 1, 28⟩ : Date).key) :
-    let p : Place := { approvedLunar := true }
-    let c : Calendar := { lunarNewYear := some ⟨2027, 2, 2⟩ }
-    gB4 .endOfDay p c { date := ⟨2027, 1, 28⟩ } = true ∧
-    gB4 .endOfDay p c { date := ⟨2027, 2, 1⟩ } = true ∧
-    (e i).key ≤ (⟨2027, 1, 31⟩ : Date).key := by
-  refine ⟨by decide, by decide, ?_⟩
-  by_cases h1 : i.month = 1 <;> simp only [e, h1, ite_true, ite_false, Date.key] at * <;> omega
+    gB4 .endOfDay { approvedLunar := true } { lunarNewYear := some ⟨2027, 2, 2⟩ }
+        { date := ⟨2027, 1, 28⟩ } = true ∧
+    gB4 .endOfDay { approvedLunar := true } { lunarNewYear := some ⟨2027, 2, 2⟩ }
+        { date := ⟨2027, 2, 1⟩ } = true ∧
+    (e i).key ≤ (⟨2027, 1, 31⟩ : Date).key :=
+  ⟨by decide, by decide, e_issued_by_jan28 i 2027 hm hi⟩
 
 -- A $20 fee is within (b); $20.01 is not.
 example : b 20_00 = true ∧ b 20_01 = false := by decide
@@ -538,7 +561,7 @@ violation at some distance stays a violation nearer in. -/
 theorem a1_closer (c : Conduct) (f f' : Nat) (auth : Bool) (hf : f' ≤ f)
     (hv : a1 { c with protectedPlaces := [⟨f, auth⟩] } = true) :
     a1 { c with protectedPlaces := [⟨f', auth⟩] } = true := by
-  cases auth <;> simp_all [a1]
+  cases auth <;> simp_all [a1, within]
   omega
 
 /-- The same for (a)(2) and (a)(3). -/

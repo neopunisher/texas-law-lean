@@ -389,4 +389,41 @@ example : liability { rent := 900_00, units := 1, noticeInWrittenLease := true,
 example : liability { rent := 900_00, units := 1, initialFee := 25_00, dueDay := 1,
                       unpaidThrough := 20 } = 175_00 := by decide
 
+namespace CaseLaw
+
+/-- `a2` (against `a2Exclusive`), and so `a`, `violates` and `liability`; see `a_1_is_if_not_only_if`. -/
+def isA1Exclusive : OpenQuestion where
+  sections := [(.PR, "92.019")]
+  question := "§ 92.019(a-1) says a late fee 'is considered reasonable if' (1) or (2). Can a fee \
+    above both the (a-1)(1) percentage and the landlord's related damages under (a-1)(2) still be \
+    'reasonable' under (a)(2) on some other ground, or is (a-1) the whole test?"
+  assumed := "(a-1) is sufficient, not exclusive: a fee failing (a-1) is reasonable only on a \
+    separately supplied finding (`a2`, `foundReasonableOtherwise`, false unless stated), not \
+    never (`a2Exclusive`)."
+
+/-- `fullDaysUnpaid` and `a3`, and so `a3_from_the_third_day` and the worked cases. -/
+def howFullDaysCount : OpenQuestion where
+  sections := [(.PR, "92.019"), (.GV, "311.014")]
+  question := "How are the 'two full days after the date the rent was originally due' in \
+    § 92.019(a)(3) counted: are they calendar days excluding the due date and the day of payment \
+    or collection, and does Government Code § 311.014(b) extend the period when its last day is a \
+    Saturday, Sunday or legal holiday?"
+  assumed := "Calendar days strictly between the due date and the earlier of full payment and \
+    collection (`fullDaysUnpaid`), consistent with § 311.014(a); the § 311.014(b) weekend and \
+    holiday extension is not applied (`a3`)."
+
+/-- `c` and `liability`; see `one_cent_over` and `violation_costs_more_than_the_fee`. -/
+def whatIsTrebled : OpenQuestion where
+  sections := [(.PR, "92.019")]
+  question := "Under § 92.019(c), is 'three times the amount of the late fee collected in \
+    violation of this section' three times the whole combined late fee of (b), or only three \
+    times the part above what (a) and (a-1) would have allowed?"
+  assumed := "The whole combined late fee (`c` trebles `b f`)."
+
+theorem isA1Exclusive_settled : Settled isA1Exclusive := sorry
+theorem howFullDaysCount_settled : Settled howFullDaysCount := sorry
+theorem whatIsTrebled_settled : Settled whatIsTrebled := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.PR.RentLateFees

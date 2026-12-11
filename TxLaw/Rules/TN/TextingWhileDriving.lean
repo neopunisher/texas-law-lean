@@ -35,7 +35,10 @@ Recorded choices, each settled by a rule the text supplies:
   § 12.21 applies: fine, confinement, or both (`f_and_reading_rejected`);
 * (f) calls the offense Class A, while § 12.41(2) would classify a
   non-Penal-Code conviction carrying jail as Class B; the file takes (f)'s
-  specific designation over § 12.41's general rule (`f_class_A_vs_12_41`);
+  specific designation over § 12.41's general rule (`f_class_A_vs_12_41`), as
+  the Court of Criminal Appeals reads § 12.41 (Childress v. State, 1990: § 12.41
+  is not called into play for an outside offense whose punishment is classified
+  in Penal Code terms; `CaseLaw.fGradeFor1241_ruling`);
 * the defenses of (c) are tested against the purpose of the use charged
   (`Defense`).
 
@@ -437,8 +440,8 @@ example : punishment { priorConvictions := 3, causedDeathOrSBI := true } = f := 
 
 /-! ### Questions for case law
 
-Recorded as `OpenQuestion`s (see `TxLaw.Rules.Core`); no `Settled` stub is
-asserted here, so nothing in this file uses `sorry`. -/
+Recorded as `OpenQuestion`s (see `TxLaw.Rules.Core`), each with a `Settled`
+stub proved by `sorry`; nothing else in this file depends on them. -/
 
 namespace CaseLaw
 
@@ -457,6 +460,79 @@ def class1241 : OpenQuestion where
     § 545.4251(e) Class C (fine only as applied) or Class B (jail is affixed to the offense \
     by § 545.4251(f))?"
   assumed := "Per range applied: Class C under (e) (`classify1241`)."
+
+/-- The unit of prosecution under (b) (`Act`, one act per `Conduct`). -/
+def unitOfProsecution : OpenQuestion where
+  sections := [(.TN, "545.4251")]
+  question := "Under § 545.4251(b), \"to read, write, or send an electronic message\", is \
+    reading a message and then replying to it one offense or two?"
+  assumed := "One act per charge: reading and replying are two acts, each charged \
+    separately (`Act`, `Conduct.act`)."
+
+/-- The (c) defenses are tested against the use charged (`Defense`, `c`, `convicted`). -/
+def defensePurpose : OpenQuestion where
+  sections := [(.TN, "545.4251")]
+  question := "Under § 545.4251(c), \"the operator used a portable wireless communication \
+    device\" for a listed purpose: must that purpose be the purpose of the very use charged \
+    under (b), or does a contemporaneous listed use of the device (for example (c)(2) \
+    navigation or (c)(6) music) suffice?"
+  assumed := "The purpose of the use charged: each `Defense` field is about the use in \
+    `Conduct`, so a simultaneous navigation or music use does not defend a text (`Defense`)."
+
+/-- (f)'s "and" read through § 1.03(b) and § 12.21 (`fPermitsOrBoth`, `f_and_reading_rejected`). -/
+def fAndOrBoth : OpenQuestion where
+  sections := [(.TN, "545.4251"), (.PE, "1.03"), (.PE, "12.21")]
+  question := "§ 545.4251(f) makes the offense \"a Class A misdemeanor punishable by a fine not \
+    to exceed $4,000 and confinement in jail\". Must every sentence under (f) include both a \
+    fine and jail, or, because (f) classifies the punishment, does § 1.03(b) apply the \
+    § 12.21 Class A range of fine, confinement, or both?"
+  assumed := "The § 12.21 range: fine, confinement, or both (`fPermitsOrBoth`), not the bare \
+    \"and\" (`fPermitsAnd`)."
+
+/-- (f)'s Class A against § 12.41(2)'s Class B (`f`, `Range.grade`, `f_class_A_vs_12_41`). -/
+def fGradeFor1241 : OpenQuestion where
+  sections := [(.TN, "545.4251"), (.PE, "12.41")]
+  question := "For Penal Code Chapter 12, Subchapter D, is a conviction under \
+    § 545.4251(f) a Class A misdemeanor, as (f) designates it, or a Class B misdemeanor under \
+    § 12.41(2), which classifies \"any conviction not obtained from a prosecution under this \
+    code\" carrying possible jail?"
+  assumed := "Class A, (f)'s specific designation over § 12.41(2)'s general rule \
+    (`f`, `Range.grade`)."
+
+theorem d2Scope_settled : Settled d2Scope := sorry
+theorem class1241_settled : Settled class1241 := sorry
+theorem unitOfProsecution_settled : Settled unitOfProsecution := sorry
+theorem defensePurpose_settled : Settled defensePurpose := sorry
+theorem fAndOrBoth_settled : Settled fAndOrBoth := sorry
+
+/-- Childress: § 12.41 classifies only an outside offense "not classified in
+accordance with" the Penal Code; (f) classifies its offense as Class A. -/
+def fGradeFor1241_ruling : Ruling fGradeFor1241 where
+  citation := "Childress v. State, 784 S.W.2d 361, 365 (Tex. Crim. App. 1990)"
+  opinion := 1636666
+  court := .highest
+  words := "In our judgment, whether a conviction was obtained from a prosecution under the \
+    penal code depends on whether the \"outside\" statute defining the offense affixes \
+    punishment as classified in the penal code. ... Because punishment for the offense was \
+    classified in terms consonant with punishment provisions of the Penal Code, § 12.41(1), \
+    supra, was not called into play."
+  holding := "Penal Code § 12.41 classifies, for Subchapter D, only a conviction for an offense \
+    defined outside the Penal Code whose punishment is not classified in Penal Code terms. An \
+    outside statute that itself classifies the offense in Penal Code terms (there, a second \
+    degree felony) keeps that classification and § 12.41 does not apply. § 545.4251(f) calls \
+    the offense \"a Class A misdemeanor\", so a conviction under (f) is Class A for \
+    Subchapter D, not Class B under § 12.41(2)."
+  changed := false
+  currency := "Penal Code § 12.41 was amended after the opinion (Acts 1993, eff. Sept. 1, 1994; \
+    S.B. 1969, eff. Sept. 1, 2009); subdivision (1) now reads \"imprisonment in the Texas \
+    Department of Criminal Justice or another penitentiary\" where the court quoted \"confinement \
+    in a penitentiary\", but the introductory words the court construed, \"any conviction not \
+    obtained from a prosecution under this code\", read today as the court quoted them, and the \
+    answer turns on those words, not on the subdivisions. § 1.03(b)'s proviso on punishments \
+    \"classified in accordance with this code\" is in force as amended in 1993. § 545.4251 was \
+    enacted in 2017 (H.B. 62) and not amended since; its (f) designates the offense a Class A \
+    misdemeanor, the kind of Penal Code classification the court held takes the offense outside \
+    § 12.41."
 
 end CaseLaw
 

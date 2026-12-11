@@ -478,4 +478,50 @@ theorem renting_statute_matches_constitution (acq : Bool) : s41003 acq = s51Rent
 the section does not restrict an unmarried one. -/
 example : notBarredBy41004 true false = false ∧ notBarredBy41004 false false = true := by decide
 
+namespace CaseLaw
+
+/-- `Home.notOtherwiseEntitled` and `s41002a` (ignored for a family). -/
+def notOtherwiseEntitledScope : OpenQuestion where
+  sections := [(.PR, "41.002"), (.PR, "41.005")]
+  question := "In § 41.002(a), does 'not otherwise entitled to a homestead' qualify only \
+    'a single, adult person', or also 'a family'?"
+  assumed := "Only a single adult, as (b)(2) and § 41.005(b), (c)(2) place it \
+    (`s41002a` gives a family 10 acres regardless)."
+
+/-- `s41002c2`, `s41002c`, `statuteLimit` and the theorems built on them. -/
+def municipalProvisionScope : OpenQuestion where
+  sections := [(.PR, "41.002")]
+  question := "In § 41.002(c)(2), does 'provided by a municipality or under contract to a \
+    municipality' qualify only the services listed in (A)-(E), or also police and fire protection?"
+  assumed := "Only (A)-(E); police and fire protection may come from any provider (`s41002c2`)."
+
+/-- `statuteLimit`, `third_service_flips`. -/
+def urbanTestExclusive : OpenQuestion where
+  sections := [(.PR, "41.002")]
+  question := "Is § 41.002(c) ('considered to be urban if') the whole test, so that a homestead \
+    failing (c)(1) or (c)(2) is used for the purposes of a rural home under (b)?"
+  assumed := "Yes: `statuteLimit` reads (c) as 'if and only if', taking rural use whenever (c) fails."
+
+/-- `s41001aBurial`. -/
+def burialLotNotHomestead : OpenQuestion where
+  sections := [(.PR, "41.001")]
+  question := "Under § 41.001(a), can any creditor reach a burial lot that is not homestead \
+    property, given that the exception names only 'encumbrances properly fixed on homestead property'?"
+  assumed := "No: such a lot is exempt from every creditor's claim (`s41001aBurial false _ = false`)."
+
+/-- `s41001c`. -/
+def proceedsPeriodBounds : OpenQuestion where
+  sections := [(.PR, "41.001"), (.GV, "311.014")]
+  question := "Does § 41.001(c)'s protection 'for six months after the date of sale' cover the \
+    date of sale itself and the last day of the six-month period computed under § 311.014(c)?"
+  assumed := "Both, inclusive: protected from the date of sale through the period's last day (`s41001c`)."
+
+theorem notOtherwiseEntitledScope_settled : Settled notOtherwiseEntitledScope := sorry
+theorem municipalProvisionScope_settled : Settled municipalProvisionScope := sorry
+theorem urbanTestExclusive_settled : Settled urbanTestExclusive := sorry
+theorem burialLotNotHomestead_settled : Settled burialLotNotHomestead := sorry
+theorem proceedsPeriodBounds_settled : Settled proceedsPeriodBounds := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.PR.HomesteadSize

@@ -526,7 +526,9 @@ end Supplemental
 
 /-! ### Questions for case law
 
-Written down, not decided; no `Settled` stubs are stated in this file. -/
+Each question a definition answers has a `Settled` stub, proved by `sorry` until
+case law is cited. `noTier` has none: the file records the question but its
+definitions assume no answer to it. -/
 
 namespace CaseLaw
 
@@ -537,6 +539,7 @@ def whichTierGoverns : OpenQuestion where
     equivalency certificate with less than three years of high school and no work), which \
     limit applies?"
   assumed := "The shortest (`limit`)."
+theorem whichTierGoverns_settled : Settled whichTierGoverns := sorry
 
 /-- (b) leaves a gap (`old_work_falls_in_no_tier`). -/
 def noTier : OpenQuestion where
@@ -553,6 +556,7 @@ def threeYears : OpenQuestion where
   question := "Does 'completed three years of high school' in § 31.0065(b)(2)(A) mean three \
     years or more, or exactly three?"
   assumed := "Three or more (`b2A`)."
+theorem threeYears_settled : Settled threeYears := sorry
 
 /-- (c) against (d) (`c_and_d_give_two_starts`). -/
 def whichStart : OpenQuestion where
@@ -562,6 +566,7 @@ def whichStart : OpenQuestion where
     and before the assessment is completed, has it begun?"
   assumed := "(c) governs as the specific provision; before completion the period has not \
     begun (`start` is `none`)."
+theorem whichStart_settled : Settled whichStart := sorry
 
 /-- (f)(1)'s scope (`functional_level_can_triple_the_limit_under_f1_choice`). -/
 def f1Scope : OpenQuestion where
@@ -570,6 +575,7 @@ def f1Scope : OpenQuestion where
     does that level replace a diploma or certificate the client holds, or only the years of \
     schooling?"
   assumed := "It replaces the whole level, credential included (`f1`)."
+theorem f1Scope_settled : Settled f1Scope := sorry
 
 /-- § 31.0041(b)'s cap (`Supplemental.b`). -/
 def capScope : OpenQuestion where
@@ -577,6 +583,7 @@ def capScope : OpenQuestion where
   question := "Is the $1,000 total of § 31.0041(b) counted per person, per child, or per \
     period of eligibility?"
   assumed := "Per person, over all payments (`Supplemental.b`)."
+theorem capScope_settled : Settled capScope := sorry
 
 end CaseLaw
 

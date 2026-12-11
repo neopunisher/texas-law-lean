@@ -607,4 +607,63 @@ example :
 /-- § 6.110(b): day 31 after the marriage is too late. -/
 example : s6110 false 0 60 30 = true ∧ s6110 false 0 60 31 = false := by decide
 
+namespace CaseLaw
+
+/-- `liftedAny` and `one_exempt_applicant_two_answers` depend on this. -/
+def oneExemptApplicant : OpenQuestion where
+  sections := [(.FA, "2.204"), (.FA, "6.110")]
+  question := "§ 2.204(b) lifts the 72-hour wait for 'an applicant' who is exempt, but \
+    § 2.204(a) bars 'a marriage ceremony'. When only one of the two applicants is exempt \
+    under (b)(1)–(4), may the ceremony take place during the 72 hours?"
+  assumed := "Yes: one exempt applicant lifts the wait for the ceremony (`liftedAny`), \
+    because (c) lets 'an applicant' obtain a waiver 'permitting the marriage ceremony'; \
+    not `liftedBoth`."
+
+/-- `describedBy2013`, `s2204_b4` and `eight_hours_two_answers` depend on this. -/
+def eightHoursRequired : OpenQuestion where
+  sections := [(.FA, "2.204"), (.FA, "2.013")]
+  question := "Is the 'at least eight hours' of § 2.013(a), a sentence that only \
+    'encourage[s]' attendance, part of 'a premarital education course described by \
+    Section 2.013' for the exemption in § 2.204(b)(4)?"
+  assumed := "Yes: the course must be at least eight hours and meet the 'must' \
+    requirements of § 2.013(b) and (d) (`describedBy2013`), not only (b) and (d) \
+    (`describedBy2013NoHours`)."
+
+/-- `describedBy2013` (no provider test) depends on this. -/
+def providerNotATest : OpenQuestion where
+  sections := [(.FA, "2.204"), (.FA, "2.013")]
+  question := "Does § 2.013(c) (a course 'should be offered by' trained instructors; listed \
+    individuals and organizations 'may provide courses') limit which courses are 'described \
+    by Section 2.013' for § 2.204(b)(4)?"
+  assumed := "No: § 2.013(c) imposes no requirement, so `describedBy2013` has no provider \
+    or instructor test."
+
+/-- `s2204_b4With` and the example of a course finished after filing depend on this. -/
+def completionAfterFiling : OpenQuestion where
+  sections := [(.FA, "2.204")]
+  question := "Under § 2.204(b)(4), does a course completed after the marriage license \
+    application is filed (but certified to the clerk before the ceremony) count, or must \
+    completion fall within the year 'before the date the marriage license application is filed'?"
+  assumed := "It does not count: completion must be on or before the filing date and not more \
+    than one year before it (`s2204_b4With`)."
+
+/-- `s2003_b2`, `s2003_b` and `ageOk` (but not `age_requirements_combined`) depend on this. -/
+def foreignNationOrderFiled : OpenQuestion where
+  sections := [(.FA, "2.003"), (.FA, "31.007")]
+  question := "Can a nonresident minor's order removing disabilities granted by a foreign \
+    nation that is not a 'state' under § 101.030 be 'filed with this state under Section \
+    31.007' for § 2.003(b)(2)? § 31.007(b) and its heading speak of 'another state or \
+    nation', but § 31.007(a) covers removal 'in the state of the minor's residence'."
+  assumed := "Yes: such an order counts once filed (`s2003_b2 = s2003_b2With true`), not \
+    `s2003_b2With false`. § 2.101 still bars the license either way \
+    (`foreign_nation_order_barred_either_way`)."
+
+theorem oneExemptApplicant_settled : Settled oneExemptApplicant := sorry
+theorem eightHoursRequired_settled : Settled eightHoursRequired := sorry
+theorem providerNotATest_settled : Settled providerNotATest := sorry
+theorem completionAfterFiling_settled : Settled completionAfterFiling := sorry
+theorem foreignNationOrderFiled_settled : Settled foreignNationOrderFiled := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.FA.MarriageAndDivorceWaitingPeriods

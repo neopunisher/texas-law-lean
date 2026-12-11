@@ -401,4 +401,62 @@ example : d { offense := .b2 } true 3 = some 90 := by decide
 example : a_4Retained 10_000_00 = 1_000_00 ∧ a_4Remitted 10_000_00 = 9_000_00 := by
   simp [a_4Retained, a_4Remitted]
 
+namespace CaseLaw
+
+/-- `inSubchapter`, `a`, `grade`; the other reading is `aWith underSection1956040` (`a_subchapter_readings_differ`). -/
+def whatIsAViolationOfThisSubchapter : OpenQuestion where
+  sections := [(.OC, "1956.040")]
+  question := "For the enhancement in § 1956.040(a), does a prior conviction under (a-1) for \
+    violating § 1956.021 or § 1956.023(d) (rules in Subchapter A-2) count as \"a violation of \
+    this subchapter\", or only priors for breaking a rule in Subchapter A-3?"
+  assumed := "Only priors for breaking a rule in Subchapter A-3: every offense § 1956.040 \
+    defines, and (a-1) priors only for § 1956.036(a) or § 1956.039 (`inSubchapter`, `a`)."
+
+/-- `a_2FineCap`; the other reading is `a_2FineCapCumulative` (`a_2_readings_differ`). -/
+def a2FineCap : OpenQuestion where
+  sections := [(.OC, "1956.040"), (.PE, "12.21")]
+  question := "Does § 1956.040(a-2)'s \"except that any fine imposed may not exceed $10,000\" \
+    raise the Class A fine cap above § 12.21's $4,000, or is it only a further cap?"
+  assumed := "It replaces the $4,000 cap with $10,000 for the Class A grade (`a_2FineCap`)."
+
+/-- `a_4Retained`, `a_4Remitted`. -/
+def a4Rounding : OpenQuestion where
+  sections := [(.OC, "1956.040")]
+  question := "When 10 percent of a fine collected under § 1956.040(a-4) is not a whole number \
+    of cents, how is the retained share rounded?"
+  assumed := "Rounded down, with the remainder remitted to the comptroller (`a_4Retained`)."
+
+/-- `c_4Storing`. -/
+def c4StorageStart : OpenQuestion where
+  sections := [(.OC, "1956.040")]
+  question := "Under § 1956.040(c-4), storage begins \"not earlier than 72 hours\" after the \
+    device is presented: does it begin exactly at 72 hours, or at some later time?"
+  assumed := "Exactly at 72 hours, ending when the report is made (`c_4Storing`)."
+
+/-- `c_5`, `c_3`, `grade`; the other reading is `c_5SameDevice` (`c_5_readings_differ`). -/
+def c5WhichDevice : OpenQuestion where
+  sections := [(.OC, "1956.040"), (.PE, "1.07")]
+  question := "Does § 1956.040(c-5) require that the death or serious bodily injury result from \
+    the detonation of the explosive device the (c-1), (c-2) or (c-4) offense concerned, or does \
+    any explosive device suffice?"
+  assumed := "Any explosive device, as the words say (`c_5`)."
+
+/-- `d`; the narrow reading is `d1Narrow` (`d_overlaps_on_narrow_reading`). -/
+def dFirstOffense : OpenQuestion where
+  sections := [(.OC, "1956.040")]
+  question := "In § 1956.040(d)(1), is \"a first offense\" one with no prior conviction under \
+    § 1956.040 (making (d)(1) and (d)(2) complementary), or no prior under Subsection (b); and \
+    is \"an offense punishable under Subsection (b)\" an offense under (b)?"
+  assumed := "No prior conviction under § 1956.040, and an offense under (b); the cap is the \
+    per-violation period times the number of violations (`d`)."
+
+theorem whatIsAViolationOfThisSubchapter_settled : Settled whatIsAViolationOfThisSubchapter := sorry
+theorem a2FineCap_settled : Settled a2FineCap := sorry
+theorem a4Rounding_settled : Settled a4Rounding := sorry
+theorem c4StorageStart_settled : Settled c4StorageStart := sorry
+theorem c5WhichDevice_settled : Settled c5WhichDevice := sorry
+theorem dFirstOffense_settled : Settled dFirstOffense := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.OC.MetalRecyclingOffenses

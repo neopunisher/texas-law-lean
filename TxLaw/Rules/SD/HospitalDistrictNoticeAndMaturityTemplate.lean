@@ -503,6 +503,19 @@ def fortyYears : OpenQuestion where
     Government Code §§ 311.005(12) and 311.014(c)?"
   assumed := "Yes (`latestMaturity`); it agrees with the calendar anniversary on every real date (`two_ways_agree`)."
 
+/-- `e1005`, `effective_after_notice`. -/
+def effectiveOnAdoptionDay : OpenQuestion where
+  sections := [(.SD, "1005.152")]
+  question := "Under § 1005.152(e), \"effective only after adoption by the board\", may the \
+    budget be in effect on the day it is adopted, or only from the following day?"
+  assumed := "On the day of adoption (`e1005` allows `adoptionDay ≤ day`)."
+
+theorem whichWeeks_settled : Settled whichWeeks := sorry
+theorem weekendDeadline_settled : Settled weekendDeadline := sorry
+theorem electionWeekend_settled : Settled electionWeekend := sorry
+theorem fortyYears_settled : Settled fortyYears := sorry
+theorem effectiveOnAdoptionDay_settled : Settled effectiveOnAdoptionDay := sorry
+
 end CaseLaw
 
 end TxLaw.Rules.SD.HospitalDistrictNoticeAndMaturityTemplate

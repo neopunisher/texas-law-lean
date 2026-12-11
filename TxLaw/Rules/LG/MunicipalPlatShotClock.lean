@@ -619,4 +619,83 @@ example : s0095a weekends 100 = 115 ∧ s0095d weekends 100 true none 115 = true
 -- (c): presiding officer with secretary's attestation, or a majority.
 example : s009c true true false = true ∧ s009c true false false = false := by decide
 
+namespace CaseLaw
+
+/-- `extensionDays`, `extTotal`, `lastDay` (`oversize_extension`). -/
+def failedExtension : OpenQuestion where
+  sections := [(.LG, "212.009")]
+  question := "What does an extension that does not meet § 212.009(b-2) do, in particular one \
+    agreed for more than 30 days: nothing, or 30 days, or the full agreed term?"
+  assumed := "Nothing: `extensionDays` counts an extension only if `b2` holds, so one over 30 \
+    days, or one without (b-2)(1) or (2), adds 0 days."
+
+/-- `lastDay`. -/
+def rollOnlyFinalDay : OpenQuestion where
+  sections := [(.LG, "212.009"), (.GV, "311.014")]
+  question := "When § 212.009(b-2) extends the 30-day period, does GV § 311.014(b) carry only \
+    the final last day past a closed day, or first the end of the unextended period and then \
+    the extension's end as well?"
+  assumed := "Only the final last day (`lastDay` rolls `s + 30 + extTotal es` once)."
+
+/-- `s009aStart`, `s009bStart`. -/
+def groundwaterPeriodLength : OpenQuestion where
+  sections := [(.LG, "212.009"), (.GV, "311.014")]
+  question := "Under § 212.009(b-1) the 30-day period 'begins on the date' the groundwater \
+    certification is submitted. Is that day the first of the 30 (ending 29 days later), or \
+    excluded under GV § 311.014(a) (ending 30 days later)?"
+  assumed := "Excluded: the period ends 30 days after submission, as under (a) (`s009aStart` \
+    feeds `lastDay`, which adds 30)."
+
+/-- `timely`. -/
+def actionBeforeClock : OpenQuestion where
+  sections := [(.LG, "212.009")]
+  question := "Under § 212.009(a), (b) and (b-1), is an action taken before the period begins \
+    (before a required groundwater certification is submitted) an action 'within that period'?"
+  assumed := "Yes: `timely` treats any action as in time while no clock runs."
+
+/-- `byLaw`, `two_stages_end_by_day_60`, and the start of (b)'s period. -/
+def approvalByLawDate : OpenQuestion where
+  sections := [(.LG, "212.009")]
+  question := "On what date is a plat 'approved by the inaction of the commission' under \
+    § 212.009(a) and (b): the last day of the period, or the day after it?"
+  assumed := "The last day of the period (`byLaw`), so the governing body's period under (b) \
+    starts then."
+
+/-- `stageResult`, `conditional_approval_reading`, `s0093`. -/
+def defectiveConditionalApproval : OpenQuestion where
+  sections := [(.LG, "212.009"), (.LG, "212.0091")]
+  question := "If a body approves with conditions in time but its written statement does not \
+    meet § 212.0091, is the plat conditionally approved, or approved by law under the second \
+    sentence of § 212.009(a) or (b), which speaks only of disapproval?"
+  assumed := "Conditionally approved: `stageResult` gives `.conditional` for a timely \
+    conditional approval whether or not `complies` holds."
+
+/-- `s009bStart`, `conditional_does_not_start_b`, `statusOn`. -/
+def conditionalStartsGoverningPeriod : OpenQuestion where
+  sections := [(.LG, "212.009")]
+  question := "Does a conditional approval by the planning commission make the plat 'approved \
+    by the planning commission' under § 212.009(b), starting the governing body's 30 days?"
+  assumed := "No: `s009bStart` starts (b)'s period only on approval by action or by law \
+    (`approvalDate`), not on a conditional approval."
+
+/-- `s009d`, `defective_disapproval_no_d_certificate`. -/
+def defectiveDisapprovalIsFailureToAct : OpenQuestion where
+  sections := [(.LG, "212.009"), (.LG, "212.0091")]
+  question := "Is a timely disapproval whose statement fails § 212.0091 a failure to 'approve, \
+    approve with conditions, or disapprove a plat within the prescribed period' under \
+    § 212.009(d), so that the certificate of failure to act must issue on request?"
+  assumed := "No: `s009d` treats any action within the period, compliant or not, as acting, \
+    so no (d) certificate issues (approval by law under (a) still follows)."
+
+theorem failedExtension_settled : Settled failedExtension := sorry
+theorem rollOnlyFinalDay_settled : Settled rollOnlyFinalDay := sorry
+theorem groundwaterPeriodLength_settled : Settled groundwaterPeriodLength := sorry
+theorem actionBeforeClock_settled : Settled actionBeforeClock := sorry
+theorem approvalByLawDate_settled : Settled approvalByLawDate := sorry
+theorem defectiveConditionalApproval_settled : Settled defectiveConditionalApproval := sorry
+theorem conditionalStartsGoverningPeriod_settled : Settled conditionalStartsGoverningPeriod := sorry
+theorem defectiveDisapprovalIsFailureToAct_settled : Settled defectiveDisapprovalIsFailureToAct := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.LG.MunicipalPlatShotClock

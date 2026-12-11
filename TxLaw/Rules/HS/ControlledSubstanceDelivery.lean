@@ -519,4 +519,244 @@ example : grade .pg2A (grams 3) = .second ∧ possGrade avoirdupois .pg2A (grams
 example : punishedAs { lab with weight := grams 450 } = ⟨.years 20, .life, 300_000⟩ := by
   simp [lab, punishedAs, S1122.triggered, S1122.punishment, S1122.p1, S1122.p3, S112.sub, grams]
 
+/-! ## 4. Earlier texts
+
+Each act that changed what §§ 1–3 model applies "only to an offense committed
+on or after the effective date"; "An offense committed before the effective
+date of this Act is governed by the law in effect on the date the offense was
+committed, and the former law is continued in effect for that purpose", and an
+offense is committed before that date "if any element of the offense occurred
+before that date" (H.B. 6 (2023) § 23; H.B. 946 (2007) § 3 and H.B. 3351
+(2001) § 11 say the same, the last with "is covered by the law in effect when
+the offense was committed"). S.B. 331 (2011) has no savings clause; it only
+brings a new group within § 481.113. So the version is the one in force on the
+day of the offense (`versionOn`).
+
+Read from the enrolled bills in `data/raw/session-laws` (`<u>` added, `<s>`
+struck text). The source notes (data/derived/text/HS.jsonl) list every act:
+
+| Version | In force from | Act | What changed in what is modelled |
+|---|---|---|---|
+| `v1994` | 1994-09-01 | Acts 1993, 73rd Leg., ch. 900, § 2.02 | the ladders of §§ 481.112–481.114 as in §§ 1–3, except that § 481.112(e), (f), § 481.113(e) and § 481.114(e) say only "is punishable by imprisonment in the institutional division of the Texas Department of Criminal Justice for life or ..." and name no degree; § 481.113 reaches "Penalty Group 2" only; no § 481.1122 |
+| — | 2001-09-01 | H.B. 3351 (77R, ch. 1188) §§ 2, 4, 5 | (a) of each section only: strikes "or intentionally" and "intent to manufacture or deliver". No change to what is modelled |
+| `v2007` | 2007-09-01 | H.B. 946 (80R) § 1 | adds § 481.1122 (child present at manufacture) |
+| — | 2009-09-01 | S.B. 1969 (81R) §§ 25.095, 25.097, 25.098 | (e), (f): strikes "institutional division of the". No change to what is modelled |
+| `v2011` | 2011-09-01 | S.B. 331 (82R) §§ 3, 4 | § 481.113(a) and heading: "Penalty Group 2 or 2-A" |
+| — | 2021-09-01 | H.B. 1694, S.B. 768 (87R) | no amendment to §§ 481.112–481.114 or 481.1122. S.B. 768 § 5 adds § 481.1123 (Penalty Group 1-B) and moves fentanyl out of Group 1 (§ 481.102, which group a substance is in is a fact here); H.B. 1694 amends the possession sections, restated in § 2 only for comparison and not dated. No change to what is modelled |
+| `v2023` | 2023-09-01 | H.B. 6 (88R) §§ 4, 7, 8 | § 481.112(e), (f), § 481.113(e), § 481.114(e): "is **a felony of the first degree** punishable by ..." (the ranges are unchanged) |
+
+Sources. `v2023` is the current text (`gradeIn_current` and its siblings).
+The `v1994` wording of (e) and (f) is the text S.B. 1969 (2009) struck
+(local bill `81R/SB01969F.htm`); H.B. 6 (local `88R/HB00006F.htm`) shows the
+words it added. § 481.113(a) before 2011 is S.B. 331's struck text (local
+`82R/SB00331F.htm`), § 481.1122 is H.B. 946 (local `80R/HB00946F.htm`), and
+H.B. 3351 was fetched into `77R/HB03351F.htm` (ch. 1188 is H.B. 3351 per the
+Legislative Reference Library). (b)–(d) of each section: no act since the 1993
+act amended them (the source notes list only the acts above, and each of those
+bills amends only the subsections named), so they read in `v1994` as now. That
+is an inference from the record, not a reading of the 1993 session law, which
+is not available as text here. Penal Code §§ 12.32(a)–12.35(a): S.B. 1969
+§§ 25.146–25.148 only renamed the prison division; the other acts to § 12.35
+since 1994 amend (c), which is not modelled.
+
+Before 1 September 1994 no version is modelled (`versionOn` gives `none`).
+-/
+
+/-- The versions of §§ 481.112–481.114 and 481.1122, oldest first. -/
+inductive Version where
+  | v1994 | v2007 | v2011 | v2023
+  deriving DecidableEq, Repr
+
+def Version.rank : Version → Nat
+  | .v1994 => 0 | .v2007 => 1 | .v2011 => 2 | .v2023 => 3
+
+/-- The day each version took effect. -/
+def Version.since : Version → Day
+  | .v1994 => date 1994 9 1 | .v2007 => date 2007 9 1
+  | .v2011 => date 2011 9 1 | .v2023 => date 2023 9 1
+
+/-- The version in force on day `d`: the latest that took effect on or before it. -/
+def versionOn (d : Day) : Option Version :=
+  if Version.v2023.since ≤ d then some .v2023
+  else if Version.v2011.since ≤ d then some .v2011
+  else if Version.v2007.since ≤ d then some .v2007
+  else if Version.v1994.since ≤ d then some .v1994
+  else none
+
+/-- Is version `v` at least as late as `w`? -/
+def Version.atLeast (v w : Version) : Bool := w.rank ≤ v.rank
+
+/-- Does one of §§ 481.112–481.114 reach the group in version `v`? § 481.113(a)
+names "Penalty Group 2" until S.B. 331 (2011) § 4 adds "or 2-A". -/
+def Version.reaches (v : Version) : Group → Bool
+  | .pg2A => v.atLeast .v2011
+  | _ => true
+
+/-- Does the subsection name a degree in version `v`? Before H.B. 6 (2023),
+§ 481.112(e) and (f) and §§ 481.113(e) and 481.114(e) said only "is punishable
+by imprisonment ... for life or for a term of not more than 99 years or less
+than [10 or 15] years"; H.B. 6 §§ 4, 7, 8 add "a felony of the first degree".
+Every other subsection names its degree in every version. -/
+def Version.namesDegree (v : Version) (grp : Group) (s : Sub) : Bool :=
+  v.atLeast .v2023 ||
+    match grp, s with
+    | .pg1, .e | .pg1, .f => false
+    | .pg1, _ => true
+    | _, .e => false
+    | _, _ => true
+
+/-- The subsection of the group's section, as `grade` and `punishment` find it. -/
+def subFor : Group → Nat → Sub
+  | .pg1, w => S112.sub w
+  | .pg2, w | .pg2A, w => S113.sub w
+  | .pg3, w | .pg4, w => S114.sub w
+
+/-- The subsection in version `v`; `none` if no section reaches the group. -/
+def subIn (v : Version) (grp : Group) (w : Nat) : Option Sub :=
+  if v.reaches grp then some (subFor grp w) else none
+
+/-- The degree in version `v`, without § 481.1122. The outer `none`: no section
+reaches the group (Group 2-A before `v2011`). The inner `none`: the subsection
+reached names no degree (`Version.namesDegree`). -/
+def gradeIn (v : Version) (grp : Group) (w : Nat) : Option (Option Grade) :=
+  if v.reaches grp then
+    some (if v.namesDegree grp (subFor grp w) then some (grade grp w) else none)
+  else none
+
+/-- The punishment in version `v`, without § 481.1122. The ranges of (e) and (f)
+are the same words in every version; (b)–(d) take Penal Code ch. 12. -/
+def punishmentIn (v : Version) (grp : Group) (w : Nat) : Option Range :=
+  if v.reaches grp then some (punishment grp w) else none
+
+/-- The punishment for a set of facts in version `v`: § 481.1122 only from
+`v2007`, when H.B. 946 added it. -/
+def punishedAsIn (v : Version) (x : Facts) : Option Range :=
+  if !v.reaches x.group then none
+  else if v.atLeast .v2007 && S1122.triggered x then some (S1122.punishment (S112.sub x.weight))
+  else some (punishment x.group x.weight)
+
+/-- The subsection as the text stood on the day of the offense. `none` before
+1 September 1994 (not modelled) or if no section then reached the group. -/
+def subOn (committed : Day) (grp : Group) (w : Nat) : Option Sub :=
+  (versionOn committed).bind (subIn · grp w)
+
+/-- The degree as the text stood on the day of the offense: `some none` when
+the subsection then in force named no degree (§ 481.112(e)–(f), §§ 481.113(e),
+481.114(e) before 1 September 2023). `none` as for `subOn`. -/
+def gradeOn (committed : Day) (grp : Group) (w : Nat) : Option (Option Grade) :=
+  (versionOn committed).bind (gradeIn · grp w)
+
+/-- The punishment, without § 481.1122, as the text stood on the day. -/
+def punishmentOn (committed : Day) (grp : Group) (w : Nat) : Option Range :=
+  (versionOn committed).bind (punishmentIn · grp w)
+
+/-- The punishment for a set of facts, with § 481.1122 where it then applied. -/
+def punishedAsOn (committed : Day) (x : Facts) : Option Range :=
+  (versionOn committed).bind (punishedAsIn · x)
+
+/-! ### The latest version is the text §§ 2–3 read -/
+
+theorem subIn_current (grp : Group) (w : Nat) : subIn .v2023 grp w = some (subFor grp w) := by
+  cases grp <;> rfl
+
+theorem gradeIn_current (grp : Group) (w : Nat) : gradeIn .v2023 grp w = some (some (grade grp w)) := by
+  cases grp <;> rfl
+
+theorem punishmentIn_current (grp : Group) (w : Nat) :
+    punishmentIn .v2023 grp w = some (punishment grp w) := by
+  cases grp <;> rfl
+
+theorem punishedAsIn_current (x : Facts) : punishedAsIn .v2023 x = some (punishedAs x) := by
+  have h : Version.reaches .v2023 x.group = true := by cases x.group <;> rfl
+  simp only [punishedAsIn, punishedAs, h, Version.atLeast, Version.rank]
+  by_cases t : S1122.triggered x <;> simp [t]
+
+/-! ### Each amendment, across its effective date -/
+
+/-- **H.B. 6 (2023) names the degree.** 400 grams of a Penalty Group 1
+substance with intent to deliver: on 31 August 2023 § 481.112(f) named no
+degree; on 1 September 2023 it is a felony of the first degree. The range, 15
+to 99 years or life and $250,000, is the same on both days. -/
+theorem hb6_names_the_degree :
+    gradeOn (date 2023 8 31) .pg1 (grams 400) = some none ∧
+    gradeOn (date 2023 9 1) .pg1 (grams 400) = some (some .first) ∧
+    punishmentOn (date 2023 8 31) .pg1 (grams 400) = some ⟨.years 15, .life, 250_000⟩ ∧
+    punishmentOn (date 2023 9 1) .pg1 (grams 400) = some ⟨.years 15, .life, 250_000⟩ := by
+  decide
+
+/-- The lower bands named their degree before H.B. 6 too: 4 grams of a Group 1
+substance was first degree in 1995 and is now. -/
+example : gradeOn (date 1995 1 1) .pg1 (grams 4) = some (some .first) ∧
+    gradeOn (date 2024 1 1) .pg1 (grams 4) = some (some .first) := by decide
+
+/-- **S.B. 331 (2011) brings Penalty Group 2-A within § 481.113.** 3 grams
+with intent to deliver: no section of these reaches it on 31 August 2011; a
+second degree felony under § 481.113(c) on 1 September 2011. -/
+theorem sb331_reaches_group_2A :
+    gradeOn (date 2011 8 31) .pg2A (grams 3) = none ∧
+    gradeOn (date 2011 9 1) .pg2A (grams 3) = some (some .second) := by decide
+
+/-- **H.B. 946 (2007) adds § 481.1122.** Manufacturing 2 grams of a Group 1
+substance with a child present: second degree range on 31 August 2007, first
+degree range on 1 September 2007. -/
+theorem hb946_child_present :
+    punishedAsOn (date 2007 8 31) lab = some (ordinary .second) ∧
+    punishedAsOn (date 2007 9 1) lab = some (ordinary .first) := by decide
+
+/-- Before 1 September 1994 no version is modelled. -/
+example : gradeOn (date 1994 8 31) .pg1 (grams 4) = none := by decide
+
+/-- The cited sections whose amendments since 1 September 1994 the dated rules
+(`subOn`, `gradeOn`, `punishmentOn`, `punishedAsOn`) account for:
+
+* §§ 481.112, 481.113, 481.114: every amendment is in the table: H.B. 3351
+  (2001) and S.B. 1969 (2009) change nothing modelled; S.B. 331 (2011) and
+  H.B. 6 (2023) are `Version`s.
+* § 481.1122: added by H.B. 946 (2007), never amended; `v2007`.
+* §§ 481.1121 and 481.1123 (Penalty Groups 1-A and 1-B): cited only as not
+  modelled; their amendments (S.B. 1969, S.B. 768, H.B. 6) change nothing the
+  dated rules compute.
+
+Not listed: the possession sections (§§ 481.115–481.118, 481.1161), restated in
+§ 2 for comparison and not dated (H.B. 1694 (2021) and H.B. 6 amended them), and
+Penal Code ch. 12. The undated rules read only the current text. -/
+def versioned : List (Code × String) :=
+  [(.HS, "481.112"), (.HS, "481.1121"), (.HS, "481.1122"), (.HS, "481.1123"),
+   (.HS, "481.113"), (.HS, "481.114")]
+
+namespace CaseLaw
+
+/-- `S1122.p1`, `S1122.punishment`, `S1122.grade`, `punishedAs` and the theorems on them. -/
+def oneDegreeIncrease : OpenQuestion where
+  sections := [(.HS, "481.1122"), (.HS, "481.112"), (.PE, "12.04")]
+  question := "§ 481.1122(1) says the punishments of § 481.112(b) (a state jail felony) and (c) \
+    (a second degree felony) are \"increased by one degree\". What does a state jail felony become, \
+    and does an increased (c) take the ordinary first degree range?"
+  assumed := "A state jail felony becomes a third degree felony and (c) becomes a first degree \
+    felony with the ordinary Penal Code § 12.32 range (`S1122.p1`, `S1122.punishment`)."
+
+/-- `avoirdupois`, used only in the worked cases on `possGrade` for Penalty Group 2-A. -/
+def ounceAndPound : OpenQuestion where
+  sections := [(.HS, "481.1161")]
+  question := "§ 481.1161(b) grades possession by \"ounces\" and \"pounds\", which neither it nor \
+    § 481.002 defines. Are these avoirdupois units?"
+  assumed := "Avoirdupois: an ounce is 28.349523125 g and a pound 453.59237 g, rounded to the \
+    nearest milligram (`avoirdupois`); `delivery_never_below_possession` holds for any ounce and any pound of at least 200 mg."
+
+/-- `Version.namesDegree`, `gradeIn`, `gradeOn`. -/
+def degreeBeforeHB6 : OpenQuestion where
+  sections := [(.HS, "481.112"), (.HS, "481.113"), (.HS, "481.114"), (.PE, "12.04")]
+  question := "Before H.B. 6 (2023), § 481.112(e) and (f), § 481.113(e) and § 481.114(e) said an \
+    offense \"is punishable by imprisonment ... for life or for a term of not more than 99 years or \
+    less than [10 or 15] years\" and named no degree. Was such an offense a felony of the first \
+    degree (as courts often called it), or a felony of no named category with its own range?"
+  assumed := "The dated rules read the words: no degree is named (`gradeOn` gives `some none` before \
+    1 September 2023); the range is the same in every version (`punishmentOn`)."
+
+theorem degreeBeforeHB6_settled : Settled degreeBeforeHB6 := sorry
+theorem oneDegreeIncrease_settled : Settled oneDegreeIncrease := sorry
+theorem ounceAndPound_settled : Settled ounceAndPound := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.HS.ControlledSubstanceDelivery

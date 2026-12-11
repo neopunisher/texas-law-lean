@@ -519,4 +519,107 @@ example : s121aEnds { rating := 10, mmi := 200 } = 410 ∧
 example : s121b 203 = 208 ∧
     s121c { rating := 10, mmi := 200, carrierRating := some 6 } = 18 := by decide
 
+
+namespace CaseLaw
+
+/-- `nearestDollar`, hence `s061a`, `s061b`, `s062a` (`nearest_dollar_tie`). -/
+def fiftyCentTie : OpenQuestion where
+  sections := [(.LA, "408.061"), (.LA, "408.062")]
+  question := "When 'rounded to the nearest whole dollar' in § 408.061(a)-(b) and \
+    § 408.062(a) meets exactly 50 cents, does it round up or down?"
+  assumed := "Up, as Labor Code § 207.002(c)(2) does for unemployment benefits (`nearestDollar`)."
+
+/-- `nearestDollar`, hence the maximum and minimum (`rounding_attachment_matters`). -/
+def whatIsRounded : OpenQuestion where
+  sections := [(.LA, "408.061"), (.LA, "408.062")]
+  question := "In § 408.061(a)-(b) and § 408.062(a), is the state average weekly wage rounded \
+    to the nearest dollar before the percentage is taken, or is the percentage of it rounded?"
+  assumed := "The product (the percentage of the wage) is rounded (`nearestDollar`)."
+
+/-- `subjectTo`, hence `s103a1`, `s103a2`, `s126` (`floor_can_exceed_wage_loss`). -/
+def minimumLiftsAnyAmount : OpenQuestion where
+  sections := [(.LA, "408.062"), (.LA, "408.103"), (.LA, "408.126")]
+  question := "Does the § 408.062(a) minimum raise every weekly benefit computed under \
+    § 408.103(a) or § 408.126, even one far below it or above the employee's wage loss?"
+  assumed := "Yes: the minimum lifts any amount the formula gives (`subjectTo`)."
+
+/-- `pctOf`, hence every weekly benefit amount. -/
+def fractionOfCent : OpenQuestion where
+  sections := [(.LA, "408.103"), (.LA, "408.126")]
+  question := "When 70 or 75 percent under § 408.103(a) or § 408.126 is not a whole number \
+    of cents, how is the benefit rounded?"
+  assumed := "The fraction of a cent is dropped (`pctOf`)."
+
+/-- `s103e`, hence `s103aLoss` and `weeklyTib` (`e_offer_below_actual_earnings`). -/
+def offeredWageBelowActual : OpenQuestion where
+  sections := [(.LA, "408.103")]
+  question := "Under § 408.103(e), when the employee actually earns more than the wage for \
+    the bona fide position offered, is the lower offered wage still deemed the earnings after injury?"
+  assumed := "Yes: the offered wage replaces actual earnings whether higher or lower (`s103e`)."
+
+/-- `s103a2` versus `s103a2FloorLast` (`b_order_matters_iff`). -/
+def capBeforeOrAfterMinimum : OpenQuestion where
+  sections := [(.LA, "408.103"), (.LA, "408.062")]
+  question := "Is the § 408.103(b) cap (actual earnings for the previous year) applied after \
+    the §§ 408.061-408.062 limits named in § 408.103(a), so it can take the benefit below the minimum?"
+  assumed := "Yes: the (b) cap is applied last (`s103a2`), not the minimum (`s103a2FloorLast`)."
+
+/-- `weeklyTib` (`a_gives_two_amounts`). -/
+def a2ControlsA1 : OpenQuestion where
+  sections := [(.LA, "408.103")]
+  question := "When both § 408.103(a)(1) and (a)(2) apply (a worker under $10 an hour in the \
+    first 26 weeks), and the (b) cap makes (a)(2) the smaller amount, which governs?"
+  assumed := "(a)(2), the specific clause, controls (a)(1) (`weeklyTib`)."
+
+/-- `Tib.prevYearWeekly`, hence `s103b`. -/
+def previousYearAsWeekly : OpenQuestion where
+  sections := [(.LA, "408.103")]
+  question := "Is the § 408.103(b) cap, 'the employee's actual earnings for the previous year', \
+    measured as a weekly figure against the weekly benefit?"
+  assumed := "Yes: a weekly figure, as (b)(1) and (b)(2) divide by 52 and 13 (`Tib.prevYearWeekly`, `s103b`)."
+
+/-- `Disability.days`, hence `s082a`, `s082bApplies`, `s082c`, `paidDays`. -/
+def disabilityDayCount : OpenQuestion where
+  sections := [(.LA, "408.082"), (.GV, "311.014")]
+  question := "In § 408.082(a)-(c), is the length of a disability ('at least one week', \
+    'longer than one week', 'two weeks or longer') counted excluding the day it begins and \
+    including the last day?"
+  assumed := "Yes, as Gov't Code § 311.014(a) counts a period of days (`Disability.days`)."
+
+/-- `s082b`, hence `paidDays` (`pays_every_day_iff`). -/
+def eighthDayOnset : OpenQuestion where
+  sections := [(.LA, "408.082")]
+  question := "Under § 408.082(b), is a disability that begins on the eighth day after the \
+    injury one that begins 'within eight days of the occurrence'?"
+  assumed := "Yes (`s082b`)."
+
+/-- `s121a1`, hence `s121aEnds` and `iibDays`. -/
+def iibPeriodStart : OpenQuestion where
+  sections := [(.LA, "408.121")]
+  question := "From what date does the § 408.121(a)(1) period of three weeks per percentage \
+    point run?"
+  assumed := "From the start of entitlement, the day after maximum medical improvement (`s121a1`)."
+
+/-- `s121aEnds`, hence `iibDays`. -/
+def dayOfDeathCounted : OpenQuestion where
+  sections := [(.LA, "408.121"), (.LA, "408.081")]
+  question := "Is the date of death an impairment income benefit day, given § 408.121(a)(2) \
+    ('ends on ... the date of the employee's death') and § 408.081(d) ('terminates on the death')?"
+  assumed := "Yes: the day of death is the last day of entitlement (`s121aEnds`)."
+
+theorem fiftyCentTie_settled : Settled fiftyCentTie := sorry
+theorem whatIsRounded_settled : Settled whatIsRounded := sorry
+theorem minimumLiftsAnyAmount_settled : Settled minimumLiftsAnyAmount := sorry
+theorem fractionOfCent_settled : Settled fractionOfCent := sorry
+theorem offeredWageBelowActual_settled : Settled offeredWageBelowActual := sorry
+theorem capBeforeOrAfterMinimum_settled : Settled capBeforeOrAfterMinimum := sorry
+theorem a2ControlsA1_settled : Settled a2ControlsA1 := sorry
+theorem previousYearAsWeekly_settled : Settled previousYearAsWeekly := sorry
+theorem disabilityDayCount_settled : Settled disabilityDayCount := sorry
+theorem eighthDayOnset_settled : Settled eighthDayOnset := sorry
+theorem iibPeriodStart_settled : Settled iibPeriodStart := sorry
+theorem dayOfDeathCounted_settled : Settled dayOfDeathCounted := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.LA.WorkersCompIncomeBenefits

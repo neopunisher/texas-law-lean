@@ -627,4 +627,75 @@ example : S502.split { entitled := false, countyVoted := true } = ⟨4, 0, 0, 0�
 example : S502.splitCents { entitled := true, countyVoted := true } 100_00 = ⟨50_00, 50_00, 0, 0⟩ := by
   decide
 
+namespace CaseLaw
+
+/-- `Occasion` and every per-day test (`S419.c`, `S419.d1`, `S419.d2`) depend on this. -/
+def dayOfOccasion : OpenQuestion where
+  sections := [(.OC, "2001.419")]
+  question := "For § 2001.419(c) and (d), \"during one day\" and \"on the same day\": does an \
+    occasion that runs past midnight belong to the day it begins, the day it ends, or both?"
+  assumed := "The day it begins (`Occasion`, times counted from midnight of that day)."
+
+/-- `S419.c` depends on this; `S419.cChronological` and `c_third_readings_differ` show the other reading. -/
+def whichOccasionIsThird : OpenQuestion where
+  sections := [(.OC, "2001.419")]
+  question := "Under § 2001.419(c), must \"a third bingo occasion\" conducted under a temporary \
+    license be the third in time that day, or may any one of three occasions be the temporary one?"
+  assumed := "Any one of the three may be under the temporary license (`S419.c`), not only the \
+    last in time (`S419.cChronological`)."
+
+/-- `overlaps` and `S419.d2` depend on this. -/
+def backToBackOverlap : OpenQuestion where
+  sections := [(.OC, "2001.419")]
+  question := "Under § 2001.419(d)(2), \"the licensed times may not overlap\": do an occasion \
+    licensed to end at 12:00 and one licensed to start at 12:00 overlap?"
+  assumed := "No: licensed times are half-open intervals, so back-to-back occasions do not \
+    overlap (`overlaps`, `S419.d2`)."
+
+/-- `S420.b2`, `counted`, `aggregate`, `S420.b` depend on this; `b2_readings_differ` shows the alternatives. -/
+def individualPrizesExclusion : OpenQuestion where
+  sections := [(.OC, "2001.420")]
+  question := "Under § 2001.420(b)(2), which excludes \"bingo games that award individual prizes of \
+    $50 or less\" from the $5,000 cap, is a game that awards both a $50-or-less prize and a larger \
+    prize excluded whole, counted whole, or counted only for its prizes over $50?"
+  assumed := "Counted whole: a game is excluded only if every prize it awards is $50 or less \
+    (`S420.b2`, `aggregate`), not per prize (`aggregatePrizeLevel`) or on any small prize \
+    (`S420.b2Any`, `aggregateAny`)."
+
+/-- `PrizeKind.cash`, `S502.a1`, `fee` depend on this. -/
+def cashPrizeMeaning : OpenQuestion where
+  sections := [(.OC, "2001.502")]
+  question := "Does a \"cash bingo prize\" in § 2001.502(a)(1) include cash equivalents such as \
+    gift certificates, and if not, what work does the § 2001.502(d) exclusion of merchandise and \
+    card-minding-device prizes do?"
+  assumed := "Cash means money only (`PrizeKind.cash`); cash equivalents are not modelled, so \
+    (d) (`S502.d1`, `S502.d2`) excludes nothing (a)(1) does not already exclude."
+
+/-- `S502.a1Fee`, `shareCents`, `S502.splitCents` depend on this; `fee_shares_not_whole_cents` shows the gap. -/
+def feeRounding : OpenQuestion where
+  sections := [(.OC, "2001.502"), (.OC, "2001.504")]
+  question := "§ 2001.502(a)(1) sets a fee of five percent and (b) splits it into 25 and 50 percent \
+    shares, but neither says how amounts that fall between whole cents are rounded. How are they?"
+  assumed := "Fractions of a cent are dropped, both in the fee (`S502.a1Fee`) and in each share \
+    (`shareCents`), pending any commission rule under § 2001.504(c)."
+
+/-- `S502.b3` and `S502.bSplit` depend on this; `b3_narrow_reading_leaves_gap` shows the other reading. -/
+def b3OutsideMunicipality : OpenQuestion where
+  sections := [(.OC, "2001.502")]
+  question := "In an entitled county that did not vote to impose the fee, for a game outside any \
+    municipality, does § 2001.502(b)(3) (\"neither the county or municipality ... voted\") apply, \
+    sending the remainder to the charitable fund, when no municipality exists to have not voted?"
+  assumed := "Yes: a missing municipality counts as not having voted, so (b)(3) applies \
+    (`S502.b3`), not the narrower `S502.b3Narrow`."
+
+theorem dayOfOccasion_settled : Settled dayOfOccasion := sorry
+theorem whichOccasionIsThird_settled : Settled whichOccasionIsThird := sorry
+theorem backToBackOverlap_settled : Settled backToBackOverlap := sorry
+theorem individualPrizesExclusion_settled : Settled individualPrizesExclusion := sorry
+theorem cashPrizeMeaning_settled : Settled cashPrizeMeaning := sorry
+theorem feeRounding_settled : Settled feeRounding := sorry
+theorem b3OutsideMunicipality_settled : Settled b3OutsideMunicipality := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.OC.BingoOccasionsAndPrizes

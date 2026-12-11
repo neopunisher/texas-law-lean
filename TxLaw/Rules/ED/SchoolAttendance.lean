@@ -641,4 +641,64 @@ example : let sr : Record := { offered := 10, attended := 0, illnessAbsences := 
     sr.consistent = true ∧ s92_a3 .dayDropped sr = (0, 0) ∧ s92_a .dayDropped sr = true := by
   decide
 
+namespace CaseLaw
+
+/-- `s85_e`, `s85_e_mayRevoke`, `s85_f`, `s85_g`, `s85_required`. -/
+def nineteenthBirthday : OpenQuestion where
+  sections := [(.ED, "25.085")]
+  question := "Is a person on the day of the 19th birthday under § 25.085(b) (\"has not yet \
+    reached the child's 19th birthday\"), under (e) (\"after the person's 19th birthday\"), \
+    or under neither?"
+  assumed := "Under (e): `s85_e` reads (e) as age 19 or more, so the birthday itself is in (e) \
+    and not in (b)."
+
+/-- `s85_e`, and through it `s85_required`, `s85_e_mayRevoke`, `s85_g`. -/
+def exemptionsReachE : OpenQuestion where
+  sections := [(.ED, "25.085"), (.ED, "25.086")]
+  question := "Do the § 25.086(a) exemptions, which apply to \"a child\", relieve a person who \
+    voluntarily enrolls or attends after the 19th birthday of the duty in § 25.085(e)?"
+  assumed := "No: `s85_e` does not apply § 25.086."
+
+/-- `s85_e_mayRevoke` (`e_not_only_this_semester`). -/
+def revocationSemester : OpenQuestion where
+  sections := [(.ED, "25.085")]
+  question := "Under § 25.085(e), may enrollment be revoked for \"more than five absences in a \
+    semester\" that occurred in an earlier semester of the same school year, or only in the \
+    current semester (or in any semester, including earlier years)?"
+  assumed := "Any semester of the current school year (`s85_e_mayRevoke`)."
+
+/-- `s85_required`, `s85_requiredOn`. -/
+def exemptionsReachC : OpenQuestion where
+  sections := [(.ED, "25.085"), (.ED, "25.086")]
+  question := "Does § 25.086(a) exempt a child enrolled in prekindergarten or kindergarten from \
+    § 25.085(c), which, unlike (b) and (d), lacks \"Unless specifically exempted by \
+    Section 25.086\"?"
+  assumed := "Yes: `s85_required` applies § 25.086(a) to (c)."
+
+/-- `pctAtLeast`, and through it `s92_a`, `s92_a1_band`, `creditMayBeGiven`. -/
+def zeroDaysOffered : OpenQuestion where
+  sections := [(.ED, "25.092")]
+  question := "When no days remain to count under § 25.092(a) (no days offered, or under the \
+    (a-3) reading that drops them, every day a § 25.087(b)(3) absence), is the 90 percent \
+    attendance requirement met?"
+  assumed := "Yes: `pctAtLeast` treats zero days offered as meeting every percentage."
+
+/-- `s92_b`, `creditMayBeGiven` (`a1_eligible_but_not_given_may_petition`). -/
+def earnedUnderA1 : OpenQuestion where
+  sections := [(.ED, "25.092")]
+  question := "In § 25.092(b), has a student who qualifies under (a-1) (in the 75-90 percent band \
+    with a completed plan) but was not given credit \"earned class credit or a final grade \
+    under Subsection (a-1)\", so as to be barred from petitioning the committee?"
+  assumed := "No: `s92_b` reads \"earned\" as credit actually given (`a1CreditGiven`), so such a \
+    student may petition."
+
+theorem nineteenthBirthday_settled : Settled nineteenthBirthday := sorry
+theorem exemptionsReachE_settled : Settled exemptionsReachE := sorry
+theorem revocationSemester_settled : Settled revocationSemester := sorry
+theorem exemptionsReachC_settled : Settled exemptionsReachC := sorry
+theorem zeroDaysOffered_settled : Settled zeroDaysOffered := sorry
+theorem earnedUnderA1_settled : Settled earnedUnderA1 := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.ED.SchoolAttendance

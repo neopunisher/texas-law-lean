@@ -539,4 +539,74 @@ example :
       { amount := 2_000_00, due := ⟨2025, 4, 15⟩, penaltyBp := 1000, collectedByAttorney := true }
       ⟨2025, 10, 12⟩ = 2_700_13 := by decide +kernel
 
+namespace CaseLaw
+
+/-- `S313.aDelinquent`, `owed`, `lienPenaltyOut` and the delinquency theorems
+(`by_readings_differ_only_on_first_day`, `timely_harvest_payment_can_be_delinquent`). -/
+def notPaidByFirstDay : OpenQuestion where
+  sections := [(.WA, "51.313"), (.WA, "51.310"), (.WA, "55.363"), (.WA, "58.313")]
+  question := "Under § 51.313(a), is an assessment paid on the first day of the month \
+    following the due date paid \"by\" that day, or is it already delinquent on that day?"
+  assumed := "Delinquent on the first day itself, agreeing with § 51.310 \
+    (`S313.aDelinquent`; the other reading is `S313.aDelinquentInclusive`)."
+
+/-- `S313.aInterest`, `stack`, `owed` and every worked amount that includes interest. -/
+def interestMethod : OpenQuestion where
+  sections := [(.WA, "51.313"), (.WA, "55.363"), (.WA, "58.313")]
+  question := "§ 51.313(a)'s interest \"at the rate of 15 percent a year\": simple or \
+    compound, on what base (the assessment alone, or also the penalty), on what day-count, \
+    and how rounded?"
+  assumed := "Simple interest on the unpaid assessment only, whole days over a 365-day \
+    year, rounded down to the cent (`S313.aInterest`)."
+
+/-- `S313.aPenalty`; `one_year_cap` for rates above 15%. -/
+def penaltyAboveCap : OpenQuestion where
+  sections := [(.WA, "51.313"), (.WA, "55.363"), (.WA, "58.313")]
+  question := "If a district sets the § 51.313(a) penalty above the \"up to 15 percent\" \
+    the text allows, is the penalty void, or collectible up to 15 percent?"
+  assumed := "Collectible up to 15 percent: the rate is read down to the cap (`S313.aPenalty`)."
+
+/-- `owed` (and `lienPenaltyIn`); compared with `owedFeeFixedAtSuit` in `fee_base_day_matters`. -/
+def feeBaseDay : OpenQuestion where
+  sections := [(.WA, "51.313"), (.WA, "55.363"), (.WA, "58.313")]
+  question := "The § 51.313(b) fee is 15 percent \"on the unpaid assessment, penalty, and \
+    interest\", and interest keeps running: is that base measured on the day suit is filed \
+    (or the attorney takes the claim), or on the day of payment or judgment?"
+  assumed := "On the same day as the amount owed is measured (`owed`); the suit-day \
+    reading is `owedFeeFixedAtSuit`."
+
+/-- `lienPenaltyOut`; compared in `lien_penalty_readings_differ`. -/
+def lienCoversPenalty : OpenQuestion where
+  sections := [(.WA, "51.309"), (.WA, "51.313"), (.WA, "55.359"), (.WA, "58.309")]
+  question := "Does the § 51.309(a) crop lien, which secures \"an assessment ..., interest, \
+    and collection or attorney's fees\", also secure the § 51.313(a) penalty \
+    \"added to the amount due\"?"
+  assumed := "No: the penalty is outside the listed items, while the fee keeps its \
+    § 51.313(b) base including the penalty (`lienPenaltyOut`; the other reading is \
+    `lienPenaltyIn`)."
+
+/-- `S306.c` and its worked cases. -/
+def specialNoticeSameDay : OpenQuestion where
+  sections := [(.WA, "51.306"), (.WA, "55.355"), (.WA, "58.306"), (.GV, "311.014")]
+  question := "Is notice of a special assessment given on the day of the levy itself \
+    given \"within 10 days after the assessment is levied\" under § 51.306(c)?"
+  assumed := "Yes: any day from the levy through the 10th day after counts (`S306.c`)."
+
+/-- `S307.bTimely` and its worked cases. -/
+def paidOnRemovalDay : OpenQuestion where
+  sections := [(.WA, "51.307"), (.WA, "55.356"), (.WA, "58.307")]
+  question := "Under § 51.307(b), is payment made on the same day the crop is removed \
+    from the county made \"before the crop is removed\"?"
+  assumed := "Yes: a payment on the day of removal counts as before it (`S307.bTimely`)."
+
+theorem notPaidByFirstDay_settled : Settled notPaidByFirstDay := sorry
+theorem interestMethod_settled : Settled interestMethod := sorry
+theorem penaltyAboveCap_settled : Settled penaltyAboveCap := sorry
+theorem feeBaseDay_settled : Settled feeBaseDay := sorry
+theorem lienCoversPenalty_settled : Settled lienCoversPenalty := sorry
+theorem specialNoticeSameDay_settled : Settled specialNoticeSameDay := sorry
+theorem paidOnRemovalDay_settled : Settled paidOnRemovalDay := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.WA.IrrigationAssessmentCollectionTemplate

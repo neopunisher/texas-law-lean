@@ -570,4 +570,114 @@ example : mayActOnBill 45 (full .house 150 119) = false := by decide
 example : mayActOnBill 45 (full .house 150 120) = true := by decide
 example : mayActOnBill 61 (full .house 150 0) = true := by decide
 
+namespace CaseLaw
+
+/-- `Vote.members`, `art3_10`, `art3_5c`, `art3_39vote`, `art17_1a`,
+`art4_14_secondHouse` (`vacancies_move_the_quorum`). -/
+def whoCountsAsAMember : OpenQuestion where
+  sections := [(.CN, "3.2"), (.CN, "3.10"), (.CN, "3.5"), (.CN, "3.39"), (.CN, "4.14"),
+    (.CN, "17.1")]
+  question := "Do \"each House\" (art. III § 10), \"its membership\" (art. III § 5(c)), \
+    \"all the members elected\" (art. III § 39, art. XVII § 1(a)) and \"the members of \
+    that House\" (art. IV § 14) all mean the same number, and does it shrink when seats \
+    are vacant?"
+  assumed := "One number (`Vote.members`) for all of them, which with no vacancies is the \
+    art. III § 2 size, 31 or 150 (`seats`, `full`)."
+
+/-- `art4_14_firstHouse`, `art4_14_items`, `art15_3` (`fewest_override_votes_house`,
+`fewest_convicting_votes`). -/
+def quorumForOverrideAndImpeachment : OpenQuestion where
+  sections := [(.CN, "3.10"), (.CN, "4.14"), (.CN, "15.3")]
+  question := "Must an art. III § 10 quorum (two-thirds of each House) be present for a \
+    veto override or item override by \"two-thirds of the members present\" (art. IV § 14) \
+    and for a conviction by \"two-thirds of the Senators present\" (art. XV § 3), which do \
+    not themselves say so?"
+  assumed := "Yes: `art4_14_firstHouse`, `art4_14_secondHouse`, `art4_14_items` and \
+    `art15_3` all require `art3_10`."
+
+/-- `art4_14_secondHouse` (`second_house_wording_matters`). -/
+def secondHouseOverrideBase : OpenQuestion where
+  sections := [(.CN, "4.14")]
+  question := "In art. IV § 14, is the other house's override, \"approved by two-thirds of \
+    the members of that House\", two-thirds of all its members or, like the originating \
+    house, two-thirds of the members present?"
+  assumed := "Two-thirds of all members of that House (`art4_14_secondHouse` uses \
+    `Vote.members`)."
+
+/-- `art3_5b`, `mayActOnBill`. -/
+def sessionDaysCounted : OpenQuestion where
+  sections := [(.CN, "3.5")]
+  question := "In art. III § 5(b), are \"the first thirty days\" and \"the succeeding \
+    thirty days\" of a regular session calendar days or legislative days, and from which \
+    day are they counted?"
+  assumed := "Calendar days counted from day 1 of the session: days 1-30 introduction, \
+    31-60 hearings, 61 on action (`art3_5b`)."
+
+/-- `mayActOnBill`. -/
+def phasesAreExclusive : OpenQuestion where
+  sections := [(.CN, "3.5")]
+  question := "Does art. III § 5(b) forbid a house to act on (pass) a non-emergency bill \
+    during the first sixty days unless four-fifths of its membership vote otherwise under \
+    § 5(c), although (b) does not say \"only\"?"
+  assumed := "Yes: before day 61 a bill may be acted on only with an `art3_5c` vote \
+    (`mayActOnBill`)."
+
+/-- `art3_39`, `immediate_effect_needs_100`. -/
+def firstDayInForce : OpenQuestion where
+  sections := [(.CN, "3.39")]
+  question := "Under art. III § 39, \"until ninety days after the adjournment\", is a law \
+    first in force on the ninetieth day after adjournment or on the ninety-first?"
+  assumed := "The ninety-first: in force from `adjournment + 91` (`art3_39`)."
+
+/-- `art4_14_tenDays` (`sunday_after_the_tenth_day`). -/
+def sundayAfterTenthDay : OpenQuestion where
+  sections := [(.CN, "4.14")]
+  question := "Under art. IV § 14, \"within ten days (Sundays excepted)\", is a return \
+    made on a Sunday that falls right after the tenth counted day in time?"
+  assumed := "No: the deadline is the tenth non-Sunday after presentation, and anything \
+    later is late (`art4_14_tenDays`, `vetoDeadline`), not the count-only reading \
+    `tenDaysByCount`."
+
+/-- `art4_14_twentyDays`. -/
+def twentyDaysWindow : OpenQuestion where
+  sections := [(.CN, "4.14")]
+  question := "Under art. IV § 14, \"within twenty days after such adjournment\", are the \
+    twenty days calendar days (Sundays included), and is a filing on the day of \
+    adjournment itself in time?"
+  assumed := "Calendar days, and yes: filed on any day from adjournment to adjournment + 20 \
+    (`art4_14_twentyDays`)."
+
+/-- `adjournsWithinTenDays`, `prevented`, `art4_14_law`. -/
+def adjournmentOnTenthDay : OpenQuestion where
+  sections := [(.CN, "4.14")]
+  question := "Under art. IV § 14, can an adjournment on the tenth counted day after \
+    presentation \"prevent its return\", so that the Governor gets twenty days after \
+    adjournment to file his objections?"
+  assumed := "No: an adjournment prevents a return only if it falls on or after \
+    presentation and before the tenth counted day (`adjournsWithinTenDays`), matching the \
+    items clause's \"ten days (Sundays excepted) prior to adjournment\"."
+
+/-- `art4_14_law`. -/
+def wrongFormOfVeto : OpenQuestion where
+  sections := [(.CN, "4.14")]
+  question := "Under art. IV § 14, what is the effect of a veto in the wrong form: a \
+    return to the originating house when adjournment has prevented return, or a filing \
+    with the Secretary of State when a return was possible?"
+  assumed := "Neither is a veto: where return is prevented a return counts as no action, \
+    and where return is possible a filing is not a return, so the bill becomes law \
+    (`art4_14_law`)."
+
+theorem whoCountsAsAMember_settled : Settled whoCountsAsAMember := sorry
+theorem quorumForOverrideAndImpeachment_settled : Settled quorumForOverrideAndImpeachment := sorry
+theorem secondHouseOverrideBase_settled : Settled secondHouseOverrideBase := sorry
+theorem sessionDaysCounted_settled : Settled sessionDaysCounted := sorry
+theorem phasesAreExclusive_settled : Settled phasesAreExclusive := sorry
+theorem firstDayInForce_settled : Settled firstDayInForce := sorry
+theorem sundayAfterTenthDay_settled : Settled sundayAfterTenthDay := sorry
+theorem twentyDaysWindow_settled : Settled twentyDaysWindow := sorry
+theorem adjournmentOnTenthDay_settled : Settled adjournmentOnTenthDay := sorry
+theorem wrongFormOfVeto_settled : Settled wrongFormOfVeto := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.CN.LegislativeVoteThresholds

@@ -572,4 +572,74 @@ example : s109 { sailor with born := ⟨2007, 1, 1⟩, boaterCard := false,
                               supervisors := [{ age := 45, boaterCard := true }] } = false := by
   decide
 
+namespace CaseLaw
+
+/-- `ageOn`, `age` and every age test built on them; see `feb29_birthday`. -/
+def leapDayBirthday : OpenQuestion where
+  sections := [(.PW, "31.106"), (.PW, "31.107")]
+  question := "Under §§ 31.106(a)(5) and 31.107, when does a person born on February 29 \
+    reach a given age in a common year: on February 28 or on March 1?"
+  assumed := "On March 1: a year is counted on each anniversary of birth (`ageOn`)."
+
+/-- `s110_a2Sup`, `s110_a2`, `s110_a`, `s109`; see `a2_exempt_readings_differ`. -/
+def otherwiseExempt : OpenQuestion where
+  sections := [(.PW, "31.110"), (.PW, "31.109")]
+  question := "In § 31.110(a)(2), is a supervisor 'otherwise exempt from the requirements \
+    of Section 31.109' only when an exemption of § 31.110(a) applies to the supervisor, or \
+    also when § 31.109 never reached the supervisor (for example, born before \
+    September 1, 1993)?"
+  assumed := "Only an exemption of the supervisor's own under § 31.110 (`s110_a2Sup`), \
+    not the broader reading (`s110_a2SupBroad`)."
+
+/-- `s110_a2Sup`, `s109`; see `a2_parse_readings_differ`. -/
+def possessesCardParse : OpenQuestion where
+  sections := [(.PW, "31.110"), (.PW, "31.109")]
+  question := "In § 31.110(a)(2), does 'or possesses a boater identification card' describe \
+    the supervisor (who is 18 and exempt or a card holder) or the operator (so that any card \
+    holder is exempt from § 31.109, including its photo identification requirement)?"
+  assumed := "It describes the supervisor (`s110_a2Sup`); the operator parse \
+    (`s110_a2OperatorParse`) is not adopted."
+
+/-- `s109_eMissing`; see `e_literal_wider_than_construed`. -/
+def eWhichDocument : OpenQuestion where
+  sections := [(.PW, "31.109"), (.PW, "1.002"), (.GV, "311.021"), (.GV, "311.023")]
+  question := "Under § 31.109(e), must the document produced be the one whose absence was \
+    charged, or does any document required by § 31.109(b) that was issued to the person and \
+    valid at the offense (such as the photo identification already carried) require dismissal?"
+  assumed := "It must be the document whose absence was charged (`s109_eMissing`), not any \
+    (b) document (`s109_eLiteral`)."
+
+/-- `s109_d`, `validAtOffense`, `s109_eLiteral`, `s109_eMissing`. -/
+def sameDayCard : OpenQuestion where
+  sections := [(.PW, "31.109")]
+  question := "Under § 31.109(d)–(e), is a boater identification card issued on the day of \
+    the offense 'valid at the time of the offense', whatever the hour of issue?"
+  assumed := "Yes: a card is valid on every day from its issue day, the issue day included \
+    (`s109_d`)."
+
+/-- `s109_fDeferral`; see `f_start_matters`. -/
+def fNinetyDaysStart : OpenQuestion where
+  sections := [(.PW, "31.109")]
+  question := "Under § 31.109(f), from when do the '90 days to present written evidence' \
+    run: the offense, the motion, or the court's deferral?"
+  assumed := "From the day the court defers the proceedings (`s109_fDeferral`)."
+
+/-- `s109_fDeferral`, `courseCounts`; see `f_exam_readings`. -/
+def fEquivalencyExam : OpenQuestion where
+  sections := [(.PW, "31.109"), (.PW, "31.108")]
+  question := "Under § 31.109(f), does passing the course equivalency examination of \
+    § 31.108(a)(3) count as completing 'a boater education course approved by the department'?"
+  assumed := "No: only the two courses (f) names count (`s109_fDeferral` uses \
+    `courseCounts false`)."
+
+theorem leapDayBirthday_settled : Settled leapDayBirthday := sorry
+theorem otherwiseExempt_settled : Settled otherwiseExempt := sorry
+theorem possessesCardParse_settled : Settled possessesCardParse := sorry
+theorem eWhichDocument_settled : Settled eWhichDocument := sorry
+theorem sameDayCard_settled : Settled sameDayCard := sorry
+theorem fNinetyDaysStart_settled : Settled fNinetyDaysStart := sorry
+theorem fEquivalencyExam_settled : Settled fEquivalencyExam := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.PW.BoatOperatorAgeAndEducation

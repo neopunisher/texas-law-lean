@@ -472,4 +472,92 @@ example : b2 0 16 = 1 ∧ b2 0 15 = 0 := by decide
 -- A contract in March 2027 uses the bracket computed in 2026 from the index at the end of 2025.
 example : Sec341_202.b 2027 3 = 2026 ∧ Sec341_202.cpiYear 2027 3 = 2025 := by decide
 
+namespace CaseLaw
+
+/-- `Sec341_203.a2`, `revised`, `bracketsFor` and every bracket theorem
+(`literal_reading_differs`, `literal_is_one_reference_lower`). -/
+def percentageReading : OpenQuestion where
+  sections := [(.FI, "341.203")]
+  question := "§ 341.203(a)(2) says to compute 'the percentage of change' of the quotient in \
+    (a)(1), and (a)(4) multiplies the reference amount by the result. Is that the quotient \
+    expressed in percent (an index at 7.234 times the base gives 720 percent), or the literal \
+    percentage of change (620 percent, which would put a bracket below its reference amount)?"
+  assumed := "The quotient expressed in percent (`Sec341_203.a2`, `revised`); the literal \
+    reading is kept as `revisedLiteral`."
+
+/-- `bracketsFor` and so every indexed bracket (`tie_moves_bracket`). -/
+def nearestPercentTie : OpenQuestion where
+  sections := [(.FI, "341.203")]
+  question := "§ 341.203(a)(2) rounds 'to the nearest whole percent' without a tie rule. Does \
+    an exact half percent (e.g. 109.5) round up or down, given that (a)(3) can turn the \
+    difference into 10 percent of the bracket?"
+  assumed := "Ties round up (`bracketsFor` uses `revised .up`)."
+
+/-- `Sec341_202.b`, `Sec341_202.cpiYear`, `cpi_year_by_half`. -/
+def revisionInForceUntilNext : OpenQuestion where
+  sections := [(.FI, "341.202")]
+  question := "§ 341.202(b) says a revised amount 'takes effect on July 1 of the year of its \
+    computation' but not when it ends. Does each revised amount govern from that July 1 until \
+    the next year's revision takes effect on the following July 1?"
+  assumed := "Yes: from January through June the amount computed the year before governs \
+    (`Sec341_202.b`)."
+
+/-- `Sec342_201.b2` and `b2_regular_at_most_one`. -/
+def shortOddPeriod : OpenQuestion where
+  sections := [(.FI, "342.201"), (.FI, "342.001")]
+  question := "§ 342.201(b)(2) lets a part of a month longer than 15 days before the first \
+    installment be counted as a full month. Is a part of 15 days or less ignored, or counted \
+    as a fraction of a month, in the (a) add-on computation?"
+  assumed := "It is not counted at all (`Sec342_201.b2`)."
+
+/-- `Sec342_201.a` and `a_monotone` and the add-on worked case. -/
+def addOnTermAndRounding : OpenQuestion where
+  sections := [(.FI, "342.201")]
+  question := "§ 342.201(a) computes add-on interest 'for the full term of the contract' at \
+    so much 'per year'. Is the term measured in whole months (twelfths of a year), and is a \
+    fractional cent in the maximum rounded down?"
+  assumed := "The term is a whole number of months and the maximum is rounded down to the \
+    cent (`Sec342_201.a`)."
+
+/-- `Sec342_201.e`, `e_monotone`, `e_overall_rate` and the (e) worked case. -/
+def dailyBracketsOnBalance : OpenQuestion where
+  sections := [(.FI, "342.201"), (.FI, "342.002")]
+  question := "§ 342.201(e) sets rates on parts 'of the cash advance', while (e-1)(1) applies \
+    the daily rate 'to each part of the unpaid principal balance corresponding to the \
+    brackets'. Are the brackets applied to the current unpaid balance, filled from the lowest \
+    bracket up, and is a fractional cent of interest rounded down?"
+  assumed := "The current unpaid balance is split into the brackets from the bottom, each part \
+    earns 1/365 of its annual rate per day, and the result is rounded down to the cent \
+    (`Sec342_201.e`)."
+
+/-- `Sec342_201.a`, `Sec342_201.e` and `nothing_above_top_bracket`. -/
+def aboveTopBracket : OpenQuestion where
+  sections := [(.FI, "342.201")]
+  question := "§ 342.201(a) and (e) name no rate for the part of a cash advance above the \
+    indexed $2,500 bracket. Does that part earn no interest under (a) or (e), or do (a) and \
+    (e) not reach such a loan at all, leaving the lender to (d)?"
+  assumed := "The part above the top bracket earns nothing under (a) or (e), and the loan is \
+    still within them (`Sec342_201.a`, `Sec342_201.e`)."
+
+/-- `Sec342_201.fAgain` and `e_window_narrower`. -/
+def feePeriodCount : OpenQuestion where
+  sections := [(.FI, "342.201")]
+  question := "§ 342.201(f) bars an administrative fee on refinancing 'more than once in any \
+    180-day period' (365 days with (e) interest). Do two fees fall in one period exactly when \
+    they are fewer than 180 (or 365) days apart, so a fee is allowed on the 180th day after \
+    the last?"
+  assumed := "An N-day period runs from day p to p + N - 1, so a new fee is allowed once N \
+    days have passed (`Sec342_201.fAgain`)."
+
+theorem percentageReading_settled : Settled percentageReading := sorry
+theorem nearestPercentTie_settled : Settled nearestPercentTie := sorry
+theorem revisionInForceUntilNext_settled : Settled revisionInForceUntilNext := sorry
+theorem shortOddPeriod_settled : Settled shortOddPeriod := sorry
+theorem addOnTermAndRounding_settled : Settled addOnTermAndRounding := sorry
+theorem dailyBracketsOnBalance_settled : Settled dailyBracketsOnBalance := sorry
+theorem aboveTopBracket_settled : Settled aboveTopBracket := sorry
+theorem feePeriodCount_settled : Settled feePeriodCount := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.FI.ConsumerLoanRateBrackets

@@ -559,6 +559,40 @@ def doesLCapTheGrade : OpenQuestion where
   assumed := "Yes, the words govern (`gradeLiteral`). `gradeHighest` departs from them and \
     is computed only as the reading that avoids the anomaly."
 
+/-- `damagedOrDestroyed`, `b4E` and `j` (`f_raises_but_not_for_graffiti`). -/
+def doMarkingsCountAsDamage : OpenQuestion where
+  sections := [(.PE, "28.03"), (.PE, "28.06")]
+  question := "Do markings under § 28.03(a)(3) that harm the property count as 'damage or \
+    destruction' in (b)(4)(B), (b)(6)(B), (f), (h), (i) and (l), or as property 'damaged, \
+    destroyed, or tampered with' in (b)(4)(E) and (j)?"
+  assumed := "No: only an act under (a)(1) is damage, and markings are neither damage nor \
+    tampering (`damagedOrDestroyed`, `b4E`, `j`), so graffiti on a place of worship is graded \
+    by (b), not (f)."
+
+/-- `gradeLiteral`, when more than one of (f), (h), (i), (j), (l) applies. -/
+def whichSpecialSubsectionGoverns : OpenQuestion where
+  sections := [(.PE, "28.03")]
+  question := "When more than one of § 28.03(f), (h), (i), (j) and (l) applies to the same \
+    offense (for example (f) for a place of worship and (j) for transportation communications \
+    equipment), which grade governs? The text ranks each only against (b)."
+  assumed := "The highest grade among them (`gradeLiteral`)."
+
+/-- `b4D`: whether water feeds (b)(4)(D)(i). -/
+def isWaterOtherPublicService : OpenQuestion where
+  sections := [(.PE, "28.03")]
+  question := "Is a public water supply an 'other public service' under § 28.03(b)(4)(D)(i), \
+    given that (d) defines 'public water supply' as a separate term and (b)(3)(B) deals with \
+    impairing water on its own?"
+  assumed := "No: impairing a public water supply is graded by (b)(3)(B) and the value bands, \
+    not (b)(4)(D)(i) (`b4D`)."
+
+theorem whichGradeOfBGoverns_settled : Settled whichGradeOfBGoverns := sorry
+theorem doFAndHDisplaceB_settled : Settled doFAndHDisplaceB := sorry
+theorem doesLCapTheGrade_settled : Settled doesLCapTheGrade := sorry
+theorem doMarkingsCountAsDamage_settled : Settled doMarkingsCountAsDamage := sorry
+theorem whichSpecialSubsectionGoverns_settled : Settled whichSpecialSubsectionGoverns := sorry
+theorem isWaterOtherPublicService_settled : Settled isWaterOtherPublicService := sorry
+
 end CaseLaw
 
 end TxLaw.Rules.PE.CriminalMischief

@@ -51,7 +51,8 @@ Subchapter A (including trees, logs or pulpwood worth less than $250; such
 sales are not screened out); civil damages (§§ 151.008, 151.051); the State's
 election under § 151.107; how "value" is proved; the rest of Penal Code § 2.05
 (when the presumed fact goes to the jury, and the charge); whether § 151.052(a)(2), which names no culpable mental
-state, requires one; how the § 151.005 fine-only misdemeanor is classified for
+state, requires one (Penal Code § 6.02(b); `S052.a2` assumes not, recorded as
+`CaseLaw.harvestA2MentalState`); how the § 151.005 fine-only misdemeanor is classified for
 other purposes (Penal Code § 12.41 classifies such a conviction as Class C only
 "for purposes of this subchapter", Subchapter D of chapter 12); § 12.35(c).
 This is a reading aid, not legal advice.
@@ -215,7 +216,9 @@ namespace S052
 without the permission of the owner" -/
 def a1 (h : Harvest) : Bool := h.harvested && h.knewNoPermission && !h.ownerPermitted
 /-- (a)(2): "causes another person to harvest standing timber without the
-permission of the owner" -/
+permission of the owner". **A choice:** (a)(2) names no culpable mental
+state and none is modelled; whether Penal Code § 6.02(b) supplies one is
+`CaseLaw.harvestA2MentalState`. -/
 def a2 (h : Harvest) : Bool := h.causedAnother && !h.ownerPermitted
 /-- (a): an offense is committed. -/
 def a (h : Harvest) : Bool := a1 h || a2 h
@@ -303,7 +306,7 @@ def cites : List (Code × String) :=
   [(.NR, "151.005"), (.NR, "151.052"), (.NR, "151.105"), (.NR, "151.0035"),
    (.NR, "151.006"), (.NR, "151.007"), (.NR, "151.051"), (.NR, "151.101"),
    (.NR, "151.102"), (.NR, "151.103"), (.NR, "151.104"), (.NR, "151.106"),
-   (.NR, "151.107"), (.PE, "1.03"), (.PE, "2.05"), (.PE, "12.03"), (.PE, "12.23"), (.PE, "12.35"), (.PE, "12.41")]
+   (.NR, "151.107"), (.PE, "1.03"), (.PE, "2.05"), (.PE, "6.02"), (.PE, "12.03"), (.PE, "12.23"), (.PE, "12.35"), (.PE, "12.41")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -518,8 +521,19 @@ def defensesReach105 : OpenQuestion where
     § 151.106 creates no offense. Do the defenses apply to prosecution under § 151.105?"
   assumed := "Yes: 'this section' is read as § 151.105 (`S106.defense`)."
 
+/-- `S052.a2` (and so `S052.a`) depends on this. -/
+def harvestA2MentalState : OpenQuestion where
+  sections := [(.NR, "151.052"), (.PE, "6.02"), (.PE, "1.03")]
+  question := "§ 151.052(a)(2) ('causes another person to harvest standing timber without the \
+    permission of the owner') prescribes no culpable mental state, unlike (a)(1). Does it \
+    'plainly dispense with any mental element' under Penal Code § 6.02(b), or is intent, \
+    knowledge or recklessness required under § 6.02(c)?"
+  assumed := "No mental state is required: `S052.a2` tests only that the person caused \
+    another to harvest and that the owner did not permit it."
+
 theorem concealUnder500_settled : Settled concealUnder500 := sorry
 theorem defensesReach105_settled : Settled defensesReach105 := sorry
+theorem harvestA2MentalState_settled : Settled harvestA2MentalState := sorry
 
 end CaseLaw
 

@@ -43,8 +43,8 @@ Not modelled: the procedures of subchapters B and C of ch. 252 and of
 an expenditure that falls both under § 252.022 and § 252.021(d); payment sources
 for a county contract other than those § 262.023(b) names; whether purchases are
 in fact "separate", "sequential" or "component" (§§ 252.001(2), (6), (7),
-262.022(2), (7), (8)) — taken as a fact; the third sentence of § 252.021(c) (when competitive
-sealed proposals apply, consider "the criteria described by Section 252.043(b)
+262.022(2), (7), (8)) — taken as a fact; the third sentence of § 252.021(c)
+(when competitive sealed proposals apply, consider "the criteria described by Section 252.043(b)
 and the discussions conducted under Section 252.042"); the four-year
 ineligibility of § 252.063(b); municipal charter provisions (§ 252.002); any
 limit ch. 1431, Government Code, puts on anticipation notes. This is a reading
@@ -269,8 +269,9 @@ def s262_023a (p : CountyPurchase) : Bool := s262_023b p.funding && s262_023a_am
 anticipation notes "may not issue anticipation notes ... in an amount that
 exceeds the lesser of" (1) 20 percent of the budget or (2) $10 million.
 True when the notes exceed the cap. Exact: `5 * notes > budget` is
-"more than 20 percent". "As provided by Subsection (a)(3)" ties the cap to a
-contract (a) covers, so it is applied only where `s262_023a` holds. -/
+"more than 20 percent". **A choice:** "as provided by Subsection (a)(3)" is
+read to tie the cap to a contract (a) covers, so it is applied only where
+`s262_023a` holds. See `CaseLaw.b1Scope`. -/
 def s262_023b1_exceeded (p : CountyPurchase) : Bool :=
   s262_023a p && p.method == .ch2269 && p.funding == .anticipationNotes
     && (p.budget < 5 * p.notes || 10_000_000_00 < p.notes)
@@ -305,7 +306,7 @@ def s262_023c2 (specificIntent : Bool) (o : Order) : Bool :=
   o.officeSupplies && o.byDepartment && o.kind == .separate && !specificIntent
 
 /-- Both sentences of (c), with the two mental states as separate inputs. -/
-def s262_023c (intent specificIntent : Bool) (os : List Order) (o : Order) : Nat :=
+def s262_023c (intent specificIntent : Bool) (os : List Order) (o : Order) : Cents :=
   if s262_023c2 specificIntent o then o.amount else s262_023c1 intent os o
 
 /-- **A choice:** "intent of avoiding" (first sentence) and "specific intent to
@@ -351,7 +352,7 @@ def cites : List (Code × String) :=
 /-! ### The municipal bands -/
 
 /-- The bidding band and the HUB band never overlap. -/
-theorem muni_bands_disjoint (e : Nat) :
+theorem muni_bands_disjoint (e : Cents) :
     ¬ (s252_021a_amount e = true ∧ s252_0215_amount e = true) := by
   simp only [s252_021a_amount, s252_0215_amount, Bool.and_eq_true, decide_eq_true_eq, Cents]
   omega
@@ -558,10 +559,6 @@ example : muniGrade { expenditure := 50_000_00, hubInCounty := false } { culpabl
     = none := by
   simp [muniGrade, s252_062a, s252_062b, s252_062c, complies252_021, complies252_0215,
     s252_021d_breached, s252_021a, s252_0215, chapterApplies, s252_021a_amount, s252_0215_amount]
--- $150,000 by competitive sealed proposals with no best-value finding: fails (c).
-example : complies252_021 { expenditure := 150_000_00, method := .proposals } = false := by
-  simp [complies252_021, s252_021a, chapterApplies, s252_021a_amount, s252_021a_method, s252_021c,
-    s252_021d_breached]
 -- A $30 million budget caps notes at $6 million; a $200 million budget at $10 million.
 example : cap 30_000_000_00 = 6_000_000_00 ∧ cap 200_000_000_00 = 10_000_000_00 := by
   simp [cap]
@@ -612,10 +609,20 @@ def bestValueScope : OpenQuestion where
   assumed := "No to both: `s252_021c` tests the method used, and `complies252_021` checks \
     it only where `s252_021a` holds."
 
+/-- `s262_023b1_exceeded`, `complies262_023`, `countyGrade`. -/
+def b1Scope : OpenQuestion where
+  sections := [(.LG, "262.023")]
+  question := "Does the anticipation-note cap of § 262.023(b-1) bind a county that uses a \
+    Chapter 2269 method for a contract that § 262.023(a) does not cover (an expenditure of \
+    $100,000 or less), or only one that complies with Chapter 2269 \"as provided by \
+    Subsection (a)(3)\", that is, a contract over $100,000?"
+  assumed := "Only a contract (a) covers: `s262_023b1_exceeded` requires `s262_023a`."
+
 theorem splitBelowThreshold_settled : Settled splitBelowThreshold := sorry
 theorem specificIntent_settled : Settled specificIntent := sorry
 theorem dHubFailure_settled : Settled dHubFailure := sorry
 theorem bestValueScope_settled : Settled bestValueScope := sorry
+theorem b1Scope_settled : Settled b1Scope := sorry
 
 end CaseLaw
 

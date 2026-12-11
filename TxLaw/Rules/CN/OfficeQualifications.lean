@@ -539,4 +539,54 @@ example : districtJudge
     { ageAtElection := 40, licensed := true,
       career := List.replicate 8 { practicing := true } } 3 false = false := by decide
 
+
+namespace CaseLaw
+
+/-- `Supreme.b4A`, `Supreme.b4B` (and `b4A_readings_differ`,
+`supreme_experience_need_not_be_recent`) depend on this. -/
+def tenYearsNeedNotBeRecent : OpenQuestion where
+  sections := [(.CN, "5.2")]
+  question := "Under art. V § 2(b)(4)(A) and (B), must the ten years of practice (or practice \
+    and judging) be consecutive and continue up to the election, or may years at any time be \
+    added up?"
+  assumed := "Years at any time are added up (`Supreme.b4A`, `Supreme.b4B`), not ten years \
+    continuing to the election (`Supreme.b4A_recent`, `Supreme.b4B_recent`)."
+
+/-- `Supreme.b4B` (and `b4A_implies_b4B`, `b4B_readings_differ`) depend on this. -/
+def combinedTotalFromOneRole : OpenQuestion where
+  sections := [(.CN, "5.2")]
+  question := "Under art. V § 2(b)(4)(B), may the 'combined total of at least ten years' as \
+    practicing lawyer and judge of a state court or statutory county court come wholly from one \
+    role, or must the person have some time in each?"
+  assumed := "It may come wholly from one role (`Supreme.b4B`), not some time in each \
+    (`Supreme.b4B_both`)."
+
+/-- `Supreme.b5` (and `b5_readings_differ`, `one_recent_suspension`) depend on this. -/
+def whichYearsMustBeClean : OpenQuestion where
+  sections := [(.CN, "5.2")]
+  question := "Under art. V § 2(b)(5), is 'the time required by Subdivision (4)' any ten \
+    qualifying years, so that ten unsanctioned qualifying years suffice, or every year counted \
+    toward § 2(b)(4)?"
+  assumed := "Any ten qualifying years free of revocation, suspension or probated suspension, \
+    under (A) or (B) (`Supreme.b5`), not every counted year (`Supreme.b5_strict`) nor the ten \
+    years before the election (`Supreme.b5_recent`)."
+
+/-- `Person.stateYears`, `Person.career` and every residence and experience count depend on
+this. -/
+def appointeeMeasuringPoint : OpenQuestion where
+  sections := [(.CN, "5.7"), (.CN, "5.2"), (.CN, "5.28")]
+  question := "For a district judge or Supreme Court justice appointed under art. V § 28 rather \
+    than elected, from what day are the years of art. V § 7(b)(3)-(4) ('next preceding the \
+    judge's election') and § 2(b)(4) counted, given that § 7(b) speaks of 'appointment or \
+    election'?"
+  assumed := "From the day of appointment, as from election day for an elected judge: every \
+    count ends on the day of election or appointment, and the inputs do not record which."
+
+theorem tenYearsNeedNotBeRecent_settled : Settled tenYearsNeedNotBeRecent := sorry
+theorem combinedTotalFromOneRole_settled : Settled combinedTotalFromOneRole := sorry
+theorem whichYearsMustBeClean_settled : Settled whichYearsMustBeClean := sorry
+theorem appointeeMeasuringPoint_settled : Settled appointeeMeasuringPoint := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.CN.OfficeQualifications

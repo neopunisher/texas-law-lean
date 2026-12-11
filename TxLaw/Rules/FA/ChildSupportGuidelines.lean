@@ -469,4 +469,76 @@ example : s126bAdditionalNeeds 3_000_00 4_500_00 = 1_500_00 ∧
 -- A cap of $10,000 and an index that rose from 250 to 290: $11,600.
 example : s125a1 10_000_00 250 290 = 11_600_00 := by decide
 
+namespace CaseLaw
+
+/-- `s125cApplies`, `exactly_one_rule`. -/
+def lowCapScope : OpenQuestion where
+  sections := [(.FA, "154.125"), (.FA, "154.126")]
+  question := "If the published maximum under § 154.125(a) were below $1,000, does § 154.125(c) \
+    still govern an obligor whose net resources are below $1,000 but above that maximum, or \
+    does § 154.126(a) govern because (a) limits the section to net resources not greater than \
+    the maximum?"
+  assumed := "The scope sentence of § 154.125(a) limits (c) too, so § 154.126(a) governs \
+    above the maximum (`s125cApplies`)."
+
+/-- `conforms`, `six_or_more_is_only_a_floor`. -/
+def sixOrMoreChildren : OpenQuestion where
+  sections := [(.FA, "154.125"), (.FA, "154.129"), (.FA, "154.130")]
+  question := "For six or more children, where § 154.125(b) and (c) say only \"Not less than \
+    the amount for 5 children\", is any amount at or above that floor an application of the \
+    guidelines, or is the five-child amount itself the computed guideline amount, so that \
+    more is a variance under §§ 154.123 and 154.130?"
+  assumed := "Any amount at or above the five-child amount conforms (`conforms`)."
+
+/-- `presumptive`, `schedule_choice_matters_only_under_a_low_cap`. -/
+def scheduleAboveCap : OpenQuestion where
+  sections := [(.FA, "154.126")]
+  question := "When § 154.126(a) applies \"the percentage guidelines\" to the portion of net \
+    resources not exceeding the maximum, is the schedule (§ 154.125(b) or (c)) chosen by that \
+    capped portion or by the obligor's whole net resources?"
+  assumed := "By the capped portion (`presumptive`, not `presumptiveByWhole`); the two agree \
+    whenever the maximum is at least $1,000."
+
+/-- `percentOf`, `a_fraction_of_a_cent_is_dropped`. -/
+def fractionOfACent : OpenQuestion where
+  sections := [(.FA, "154.125")]
+  question := "When a percentage in § 154.125(b) or (c) of net resources gives a fraction of \
+    a cent, is it dropped or rounded?"
+  assumed := "Dropped (`percentOf`)."
+
+/-- `s125a1Round`, `halfway_goes_up`. -/
+def halfwayRounding : OpenQuestion where
+  sections := [(.FA, "154.125")]
+  question := "Under § 154.125(a-1), \"rounded to the nearest $50 increment\", which way does \
+    an adjusted amount exactly $25 from two increments go?"
+  assumed := "Up (`s125a1Round`)."
+
+/-- `s125a1`, `flat_index_keeps_the_cap`, `more_inflation_never_lower_cap`. -/
+def cpiAdjustmentFormula : OpenQuestion where
+  sections := [(.FA, "154.125"), (.FI, "341.201")]
+  question := "Under § 154.125(a-1), what is an adjustment \"based on the percentage change in \
+    the consumer price index\" over the 72-month period: the published amount scaled by the \
+    ratio of the index at the end to the index at the start, or something else?"
+  assumed := "The published amount times the ending index divided by the starting index, \
+    then rounded to $50 (`s125a1`)."
+
+/-- `s126bAdditionalNeeds`, `s126bCeiling`. -/
+def needsOfAllChildren : OpenQuestion where
+  sections := [(.FA, "154.126"), (.GV, "311.012")]
+  question := "In § 154.126(b), are \"the proven total needs of the child\" and \"100 percent \
+    of the proven needs of the child\" the combined needs of all children the order covers, \
+    when there is more than one?"
+  assumed := "Yes, the combined needs of every child the order covers (`s126bAdditionalNeeds`, \
+    `s126bCeiling`), by Gov't Code § 311.012(b)."
+
+theorem lowCapScope_settled : Settled lowCapScope := sorry
+theorem sixOrMoreChildren_settled : Settled sixOrMoreChildren := sorry
+theorem scheduleAboveCap_settled : Settled scheduleAboveCap := sorry
+theorem fractionOfACent_settled : Settled fractionOfACent := sorry
+theorem halfwayRounding_settled : Settled halfwayRounding := sorry
+theorem cpiAdjustmentFormula_settled : Settled cpiAdjustmentFormula := sorry
+theorem needsOfAllChildren_settled : Settled needsOfAllChildren := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.FA.ChildSupportGuidelines

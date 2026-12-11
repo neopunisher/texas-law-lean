@@ -526,4 +526,78 @@ example : complies
 -- A calendar of 75,000 minutes with no waiver or approval does not.
 example : complies { calendarMinutes := 75_000 } = false := by decide
 
+namespace CaseLaw
+
+/-- `op_f`, `fundingAfterF` (and `op_fNet`, `f_waiver_reading_open`). -/
+def fRequirementWithWaiver : OpenQuestion where
+  sections := [(.ED, "25.081"), (.ED, "25.0815")]
+  question := "Under § 25.081(f), for a district with a § 25.0815 safety-training waiver, are the \
+    minutes 'required under Subsection (a)' the full 75,600, or 75,600 less the waiver that (a) \
+    itself excepts?"
+  assumed := "The full 75,600 (`op_f`), not 75,600 less the waiver (`op_fNet`)."
+
+/-- `fundingAfterF`. -/
+def fProportionalFormula : OpenQuestion where
+  sections := [(.ED, "25.081")]
+  question := "§ 25.081(f) lets the commissioner 'proportionally reduce' funding for a short \
+    calendar. Proportional to what?"
+  assumed := "Funding times the calendar's minutes over 75,600 (`fundingAfterF`)."
+
+/-- `op_g2`, `complies`, `g_only_when_makeup_falls_short`. -/
+def gWouldBeRequired : OpenQuestion where
+  sections := [(.ED, "25.081")]
+  question := "When 'would' a district 'be required to provide student instruction on Memorial \
+    Day' under § 25.081(g), second sentence?"
+  assumed := "When there is no (b) approval, the calendar itself met 75,600 minutes, there were \
+    calamity closures, and all make-up possible on other days still leaves it short (`op_g2`)."
+
+/-- `complies` (and `op_g2Narrow`, `g_amount_silent`). -/
+def approvalExcusesYear : OpenQuestion where
+  sections := [(.ED, "25.081")]
+  question := "Does an approval of fewer minutes under § 25.081(b) or (g) excuse the year whatever \
+    the shortfall, or only up to the minutes approved (for (g), one Memorial Day's worth)?"
+  assumed := "It excuses the year whatever the minutes (`complies`), not only the Memorial Day \
+    minutes (`op_g2Narrow`)."
+
+/-- `cs_a1`. -/
+def a1OnePeriod : OpenQuestion where
+  sections := [(.ED, "25.112")]
+  question := "Under § 25.112(a)(1), may a district select only one 12-week period a school year, \
+    and must it lie within the school days of the year?"
+  assumed := "One period, lying within the first to last day of school (`cs_a1`)."
+
+/-- `cs_a2`, `capApplies`, `school_year_end_matters`. -/
+def a2YearEnd : OpenQuestion where
+  sections := [(.ED, "25.112")]
+  question := "For 'the last 12 weeks of any school year' in § 25.112(a)(2), does the school year \
+    end on the last day of school or at some later date?"
+  assumed := "On the last day of school (`cs_a2` = `cs_a2School`), not a later year end \
+    (`cs_a2YearEnd`)."
+
+/-- `cs_d`, `capApplies`, `d_exception_start_silent`. -/
+def dExceptionStart : OpenQuestion where
+  sections := [(.ED, "25.112")]
+  question := "Does a § 25.112(d) hardship exception cover the whole school year it is granted \
+    for, including days before the grant, or only from the grant on?"
+  assumed := "The whole school year (`cs_d`), not only from the grant (`cs_dFromGrant`)."
+
+/-- `cs_e`, `e_deadline_within_year_for_other_districts`. -/
+def eWindowDaysNotExceeding : OpenQuestion where
+  sections := [(.ED, "25.112")]
+  question := "For § 25.112(e)(2), is a school day in the (a)(1) or (a)(2) window, when the limit \
+    'does not apply', a day the district 'exceeds the limit in Subsection (a)'?"
+  assumed := "No: only days on which the limit applies count toward 'first school day the \
+    district exceeds the limit' (`cs_e`)."
+
+theorem fRequirementWithWaiver_settled : Settled fRequirementWithWaiver := sorry
+theorem fProportionalFormula_settled : Settled fProportionalFormula := sorry
+theorem gWouldBeRequired_settled : Settled gWouldBeRequired := sorry
+theorem approvalExcusesYear_settled : Settled approvalExcusesYear := sorry
+theorem a1OnePeriod_settled : Settled a1OnePeriod := sorry
+theorem a2YearEnd_settled : Settled a2YearEnd := sorry
+theorem dExceptionStart_settled : Settled dExceptionStart := sorry
+theorem eWindowDaysNotExceeding_settled : Settled eWindowDaysNotExceeding := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.ED.ClassSizeAndOperatingMinutes

@@ -462,4 +462,59 @@ example : cap753 .classA { failedToPay := true, likelierToPay := true } = some 6
 -- Unpaid restitution alone, without the judge's determination, adds nothing.
 example : cap753 .classA { failedToPay := true } = some 36 := by decide
 
+namespace CaseLaw
+
+/-- `c1`, `eligible` and the `eligible .life` example depend on this. -/
+def lifeExceedsTenYears : OpenQuestion where
+  sections := [(.CR, "42A.053")]
+  question := "Does a sentence of life imprisonment count as \"a term of imprisonment that \
+    exceeds 10 years\" under art. 42A.053(c)(1), which does not name life?"
+  assumed := "Yes: `c1` treats life as exceeding 10 years, so a life sentence bars \
+    judge-ordered community supervision."
+
+/-- `d1`, `minRegular`, `minJury`, `d1_values` and the worked cases depend on this. -/
+def minimumTermIsOrdinaryRange : OpenQuestion where
+  sections := [(.CR, "42A.053"), (.PE, "12.32"), (.PE, "12.33"), (.PE, "12.34")]
+  question := "Is \"the minimum term of imprisonment applicable to the offense\" in \
+    art. 42A.053(d)(1) the minimum of the offense grade's ordinary range (Penal Code \
+    §§ 12.32–12.34), or the minimum of the range that applies after enhancement?"
+  assumed := "The grade's ordinary range: `d1` uses `minConfinement` of the grade, \
+    ignoring enhancement under Penal Code § 12.42."
+
+/-- `minJury` and `jury_floor_omits_e` depend on this. -/
+def juryCaseFiveYearFloor : OpenQuestion where
+  sections := [(.CR, "42A.055"), (.CR, "42A.053")]
+  question := "When a jury recommends community supervision, art. 42A.055(c) permits \
+    \"any period permitted under Articles 42A.053(d) and (f)\". Does the five-year minimum \
+    of art. 42A.053(e) for a felony described by art. 42A.453(b), which applies \
+    \"under this article\", also bind the jury-recommended case?"
+  assumed := "No: `minJury` is the (d)(1) minimum alone, so a third degree felony \
+    described by 42A.453(b) has a two-year floor on a jury recommendation."
+
+/-- `a753`, `cap753`, `no_ceiling_iff` and `stateJail_deferred_no_753_ceiling` depend on this. -/
+def stateJailExtensionCeiling : OpenQuestion where
+  sections := [(.CR, "42A.753"), (.CR, "42A.103"), (.CR, "42A.553")]
+  question := "Art. 42A.753(a) caps extended supervision only in \"a first, second, or \
+    third degree felony case\" and \"a misdemeanor case\". When a state jail felony \
+    deferred adjudication period is extended under art. 42A.103(c) \"in the manner \
+    provided by\" art. 42A.753, what ceiling applies: none, the 10-year maximum of \
+    art. 42A.103(a), or the 10-year cap of art. 42A.553(a) by analogy?"
+  assumed := "The model states no number: `a753` returns `none` for a state jail (and \
+    capital) felony rather than inventing a ceiling the text of 42A.753(a) does not name."
+
+/-- `c1_753`, `timely` and `last_day_is_timely` depend on this. -/
+def periodIncludesLastDay : OpenQuestion where
+  sections := [(.CR, "42A.753")]
+  question := "Under art. 42A.753(c)(1), is an extension made on the day the supervision \
+    period ends (or the day it begins) made \"during the supervision period\"?"
+  assumed := "Yes: `c1_753` includes both the first and the last day of the period."
+
+theorem lifeExceedsTenYears_settled : Settled lifeExceedsTenYears := sorry
+theorem minimumTermIsOrdinaryRange_settled : Settled minimumTermIsOrdinaryRange := sorry
+theorem juryCaseFiveYearFloor_settled : Settled juryCaseFiveYearFloor := sorry
+theorem stateJailExtensionCeiling_settled : Settled stateJailExtensionCeiling := sorry
+theorem periodIncludesLastDay_settled : Settled periodIncludesLastDay := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.CR.CommunitySupervisionPeriods

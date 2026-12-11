@@ -1,6 +1,6 @@
 {
-  "files": 102,
-  "passing": 102,
+  "files": 254,
+  "passing": 254,
   "failing": [],
   "codes": [
     "AG",
@@ -10,6 +10,7 @@
     "CN",
     "CP",
     "CR",
+    "CV",
     "ED",
     "EL",
     "ES",
@@ -33,9 +34,9 @@
     "UT",
     "WA"
   ],
-  "sections_cited_by_passing_files": 1328,
-  "theorems": 1918,
-  "worked_examples": 798,
-  "caselaw_questions": 5,
-  "lines": 53711
+  "sections_cited_by_passing_files": 2021,
+  "theorems": 5080,
+  "worked_examples": 2448,
+  "caselaw_questions": 994,
+  "lines": 138228
 }

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texas law in Lean: text and formalization</title>
+<meta name="claude:search" content="A two-pane reader that sets the text of Texas statutes, Houston ordinances and Harris County regulations beside the Lean 4 code that formalizes them. Pick a rules block, click a paragraph to light up the Lean declarations that model it, or click a declaration to light up the paragraphs it reads. Like a parallel-text edition or a code-to-spec traceability view.">
+<link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+<header>
+  <h1>Texas law in Lean</h1>
+  <span class="sub">the text beside its formalization</span>
+  <input id="q" type="search" placeholder="Find a block or a section: 42.092, theft, Harris ch. 9" autocomplete="off">
+</header>
+<div id="app">
+  <nav id="side" aria-label="Rules blocks"></nav>
+  <main id="main">
+    <div id="empty">
+      <h2>Pick a rules block</h2>
+      <p>Each block on the left is a Lean file that formalizes part of the law. Opening one shows the
+      text it cites on the left and its Lean source on the right.</p>
+      <p>Click a paragraph of the text to see the declarations that formalize it. Click a declaration
+      to see the paragraphs it reads. A marked paragraph carries a count of its declarations.</p>
+      <p class="fine">Links come from the citations in each declaration's comments ("§ 42.092(c)", "Sec 2e"),
+      from a namespace or section heading that names the section a bare "(c)" belongs to, and for the
+      Harris County norms, from the provision and line numbers each norm records. A link says the
+      declaration names that passage; it is not a kernel-checked pairing. Not legal advice.</p>
+    </div>
+    <section id="textpane" class="pane" hidden>
+      <div class="panehead"><span id="blocktitle"></span><span id="textstat" class="stat"></span></div>
+      <div id="text" class="scroll"></div>
+    </section>
+    <section id="leanpane" class="pane" hidden>
+      <div class="panehead"><code id="leanfile"></code><label class="only"><input type="checkbox" id="onlylinked"> linked only</label></div>
+      <div id="lean" class="scroll"></div>
+    </section>
+  </main>
+</div>
+<script src="app.js?v=7"></script>
+</body>
+</html>

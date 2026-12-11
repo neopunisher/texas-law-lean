@@ -451,7 +451,41 @@ def weekendDeadline : OpenQuestion where
   question := "When the 30th day before expiry is a Saturday, Sunday or legal holiday, \
     does Gov't Code § 311.014(b) move the fee deadline, in which direction, and \
     alike under the 342 and 348 wordings?"
-  assumed := "Not decided here: `onTime` applies no extension; `onTimeWith` shows the options."
+  assumed := "No extension under either chapter: `onTime` and `delinquentOn` take the 30th \
+    day before expiry as it falls; `onTimeWith` shows the alternatives."
+
+/-- `lapseDayWith`, `weekend_rule_can_save_a_license`, `sixteenth_day_is_too_late`. -/
+def sixteenthDayWeekend : OpenQuestion where
+  sections := [(.FI, "342.155"), (.FI, "348.507"), (.GV, "311.014")]
+  question := "When the 16th day after the notice of delinquency is a Saturday, Sunday or \
+    legal holiday, does Gov't Code § 311.014(b) move 'the 16th day' of § 342.155 to the next \
+    open day, so that a payment on the closed days is 'before the 16th day' and the license \
+    expires, if at all, on the next open day?"
+  assumed := "Yes: the period (b) extends is the 16 days ending on the 16th day, and \
+    `lapseDayWith (nextOpenFwd c 30)` moves both the payment cutoff and the lapse day; \
+    `lapseDay` omits (b) only because `Facts` carries no calendar."
+
+/-- `noticeEffective`, `delinquentOn`, `paid_on_time_never_lapses`, `lapse_after_deadline`. -/
+def meaningOfDelinquency : OpenQuestion where
+  sections := [(.FI, "342.155"), (.FI, "348.507"), (.FI, "342.154"), (.FI, "348.506")]
+  question := "What is the 'delinquency of payment' of § 342.155: does a written notice \
+    start the 16 days only if given after the § 342.154 / § 348.506 deadline has passed with \
+    the fee unpaid, and is a notice given before that deadline of no effect?"
+  assumed := "Delinquency means unpaid after the 30th day before expiry, beginning the next \
+    day; a notice given earlier, or after payment, does not start the 16 days (`noticeEffective`)."
+
+/-- `endsOn`, `lapse_cuts_term_only_after_early_notice`. -/
+def lapseAfterTermEnd : OpenQuestion where
+  sections := [(.FI, "342.155"), (.FI, "342.106"), (.FI, "348.5055")]
+  question := "When the 16th day after the notice falls after the end of the license term, \
+    does the license still end with its term (§ 342.106 / § 348.5055), § 342.155 being able \
+    only to shorten it, or does § 342.155 keep it alive until that 16th day?"
+  assumed := "It ends on the earlier of the term end and the § 342.155 day (`endsOn`)."
+
+theorem weekendDeadline_settled : Settled weekendDeadline := sorry
+theorem sixteenthDayWeekend_settled : Settled sixteenthDayWeekend := sorry
+theorem meaningOfDelinquency_settled : Settled meaningOfDelinquency := sorry
+theorem lapseAfterTermEnd_settled : Settled lapseAfterTermEnd := sorry
 
 end CaseLaw
 

@@ -401,4 +401,60 @@ example : period [] .amended { day := dayOf 2026 11 3, authoritySetStart := some
 example : period [] .amended { day := dayOf 2026 11 3, authoritySetStart := some (dayOf 2026 10 20) }
     = ⟨dayOf 2026 10 22, dayOf 2026 11 2⟩ := by decide
 
+namespace CaseLaw
+
+/-- `period` applies (e) to a runoff (b) also names (`b_and_e_both_reach_a_may_runoff`). -/
+def bOrEGoverns : OpenQuestion where
+  sections := [(.EL, "85.001")]
+  question := "When an election is both a special legislative runoff or runoff primary under \
+    § 85.001(b) and a runoff resulting from a May uniform-date election under (e), which \
+    subsection fixes the early voting period?"
+  assumed := "(e) governs, both ends of the period (`period`)."
+
+/-- `period` takes the last day of a (b) period from (a); `lengths` depends on it. -/
+def bLastDay : OpenQuestion where
+  sections := [(.EL, "85.001")]
+  question := "§ 85.001(b) states only when the runoff period begins; does it end on the day \
+    (a) gives (the fourth day before election day, or under the amended text the day before)?"
+  assumed := "Yes: (b) sets only the first day and the last day is (a)'s (`period`, `aLast`)."
+
+/-- `nextRegularBusinessDay` and `c` depend on this. -/
+def regularBusinessDay : OpenQuestion where
+  sections := [(.EL, "85.001")]
+  question := "What is a \"regular business day\" under § 85.001(c)?"
+  assumed := "Any day that is not a Saturday, Sunday or legal state holiday \
+    (`closed`, `nextRegularBusinessDay`)."
+
+/-- The holiday list given to `c` in the Thanksgiving worked cases depends on this. -/
+def legalStateHoliday : OpenQuestion where
+  sections := [(.EL, "85.001"), (.EL, "1.006"), (.GV, "662.003")]
+  question := "Is a \"legal state holiday\" under § 85.001(c) the same as a \"state holiday\" \
+    under § 1.006(f)(2) (Gov't Code § 662.003(b)(1)-(6)), so that a national holiday such as \
+    Thanksgiving does not move the first day?"
+  assumed := "Yes: only § 662.003(b)(1)-(6) days are listed as holidays in the worked cases."
+
+/-- `d` and `period` depend on this. -/
+def dPrescribedDate : OpenQuestion where
+  sections := [(.EL, "85.001")]
+  question := "Under § 85.001(d), is \"the prescribed date\" the first day after any move \
+    under (c), and does an authority's date that is not after it have any effect?"
+  assumed := "The prescribed date is the one left after (c), and the authority's date counts \
+    only if later than it (`d`, `period`)."
+
+/-- `period` and `c_does_not_reach_e` depend on this. -/
+def cReachesE : OpenQuestion where
+  sections := [(.EL, "85.001")]
+  question := "Does § 85.001(c)'s weekend and holiday roll apply to a first day prescribed by \
+    (e), though (c) names only Subsections (a) and (b)?"
+  assumed := "No: (c) is applied only to first days under (a) or (b) (`period`)."
+
+theorem bOrEGoverns_settled : Settled bOrEGoverns := sorry
+theorem bLastDay_settled : Settled bLastDay := sorry
+theorem regularBusinessDay_settled : Settled regularBusinessDay := sorry
+theorem legalStateHoliday_settled : Settled legalStateHoliday := sorry
+theorem dPrescribedDate_settled : Settled dPrescribedDate := sorry
+theorem cReachesE_settled : Settled cReachesE := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.EL.EarlyVotingPeriod

@@ -567,4 +567,79 @@ theorem bond_upheld_in_full_silent :
     X016.h { penalty := 1_000_00, bondDay := some 5 } { amount := 1_000_00 } = .notAddressed := by
   decide
 
+/-! ### Questions only case law can settle -/
+
+namespace CaseLaw
+
+/-- `X104.failsToRespond`, `X104.outcome`, `no_timely_request_imposes` (see `late_request_two_readings`). -/
+def lateOrOralResponse : OpenQuestion where
+  sections := [(.HS, "248.104"), (.HS, "485.104"), (.HS, "501.104"), (.HS, "243.015"),
+    (.HS, "244.015"), (.HS, "254.205")]
+  question := "Under § 248.104(b) (and its copies), does a person who answers the notice late, \
+    orally, or without accepting or requesting a hearing \"fail to respond to the notice\", so \
+    that the department shall impose the recommended penalty by order?"
+  assumed := "Yes: only a written acceptance or hearing request within the 20 days of (a) is a \
+    response (`X104.failsToRespond`), not any response at all (`X104.failsToRespondLiteral`)."
+
+/-- `X104.timely`, `X016.within30`, `X016.cContestTimely`, `X016.gTimely`. -/
+def actOnStartDay : OpenQuestion where
+  sections := [(.HS, "248.104"), (.HS, "243.016"), (.GV, "311.014")]
+  question := "Is an act done on the very day a period \"within N days after\" starts (the day the \
+    notice is received, § 248.104(a); the day the order or judgment becomes final, § 243.016(a), \
+    (g); the day the affidavit copy is received, § 243.016(c)) done within the period, and is an \
+    act before that day not?"
+  assumed := "An act on the starting day counts and an act before it does not (`X104.timely`, \
+    `X016.within30`, `X016.cContestTimely`, `X016.gTimely`)."
+
+/-- `X016.b1Bi`, `X016.b1B`, `X016.stayedBy`. -/
+def bondAboveThePenalty : OpenQuestion where
+  sections := [(.HS, "243.016"), (.HS, "244.016"), (.HS, "254.206")]
+  question := "Does a supersedeas bond for more than the penalty satisfy § 243.016(b)(1)(B)(i), \
+    \"is for the amount of the penalty\"?"
+  assumed := "Yes: any bond at least the penalty qualifies (`X016.b1Bi`)."
+
+/-- `X016.paidBy`, `X016.paidPenalty`, `X016.status`, `X016.g` (see `escrow_payment_two_readings`). -/
+def escrowIsPayment : OpenQuestion where
+  sections := [(.HS, "243.016"), (.HS, "244.016"), (.HS, "254.206")]
+  question := "Is paying the penalty to the court for escrow (§ 243.016(b)(1)(A)) \"pay[ing] the \
+    penalty\" under (d), so that it bars collection even where (b) does not apply (an order on \
+    default), and under (g), so that it entitles the person to remittance with interest?"
+  assumed := "Yes, under both (d) and (g) (`X016.paidBy`, `X016.paidPenalty`)."
+
+/-- `X016.collectible`, `X016.status`, `nothing_done_collectible` (see `d_readings_differ`). -/
+def collectionDuringPeriod : OpenQuestion where
+  sections := [(.HS, "243.016"), (.HS, "244.016"), (.HS, "254.206")]
+  question := "May an unpaid, unstayed penalty imposed by an order after a hearing be collected \
+    under § 243.016(d) before the 30 days of (a) have run, and is an order on default under \
+    § 243.015(h) collectible under (d) at once?"
+  assumed := "After a hearing, not until the 30 days have run (`X016.dAfterPeriod`); on default, \
+    as soon as it is unpaid and unstayed (`X016.dLiteral`); combined in `X016.collectible`."
+
+/-- `X016.gAmount`, `refund_plus_owed`. -/
+def appropriateAmount : OpenQuestion where
+  sections := [(.HS, "243.016"), (.HS, "244.016"), (.HS, "254.206")]
+  question := "What is \"the appropriate amount\" to be remitted under § 243.016(g) when the \
+    penalty is reduced or not upheld?"
+  assumed := "The penalty paid less what the judgment under (e)-(f) leaves owed (`X016.gAmount`)."
+
+/-- `X016.h`, `bond_upheld_in_full_silent`. -/
+def notUpheldVersusReduced : OpenQuestion where
+  sections := [(.HS, "243.016"), (.HS, "244.016"), (.HS, "254.206")]
+  question := "In § 243.016(h), does \"the penalty is not upheld\" mean only that the court does \
+    not sustain the violation (f), with \"reduced\" covering a sustained violation at a lower \
+    amount (e), or does a reduced penalty also count as \"not upheld\"?"
+  assumed := "\"Not upheld\" is a finding of no violation (bond released when the judgment is \
+    final) and \"reduced\" a sustained violation for less (bond released after the reduced \
+    amount is paid) (`X016.h`)."
+
+theorem lateOrOralResponse_settled : Settled lateOrOralResponse := sorry
+theorem actOnStartDay_settled : Settled actOnStartDay := sorry
+theorem bondAboveThePenalty_settled : Settled bondAboveThePenalty := sorry
+theorem escrowIsPayment_settled : Settled escrowIsPayment := sorry
+theorem collectionDuringPeriod_settled : Settled collectionDuringPeriod := sorry
+theorem appropriateAmount_settled : Settled appropriateAmount := sorry
+theorem notUpheldVersusReduced_settled : Settled notUpheldVersusReduced := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.HS.AdministrativePenaltyResponseTemplate

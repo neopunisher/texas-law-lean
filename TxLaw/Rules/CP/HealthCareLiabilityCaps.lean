@@ -20,7 +20,9 @@ passes:
 Money is in cents: `250_000_00` is $250,000.
 
 Points the words leave open are stated rather than settled quietly.
-§ 74.301(b) does not say whose liability it limits (`S301.b_names_no_defendant`).
+§ 74.301(b) does not say whose liability it limits (`S301.b_names_no_defendant`);
+the Supreme Court of Texas has since read it as the single institution's own
+(`CaseLaw.bLimitsTheInstitution_ruling`), as `S301.b` does.
 § 74.301(a) and (c) set ceilings on several defendants together without saying
 how a reduction is shared among them (`S301.a_does_not_fix_shares`,
 `S301.c_does_not_fix_shares`). § 74.303(b)
@@ -130,9 +132,10 @@ def a (n : Noneconomic) : Bool := n.providers.sum ≤ 250_000_00
 /-- § 74.301(b): "where final judgment is rendered against a single health
 care institution, the limit of civil liability for noneconomic damages ...
 shall be limited to an amount not to exceed $250,000 for each claimant".
-**A choice:** (b) does not say whose liability; this reads it as the
-institution's, as (a) and (c) each name their defendants and (a) already
-covers the others. See `b_names_no_defendant`. -/
+(b) does not say whose liability; this reads it as the institution's, as (a)
+and (c) each name their defendants and (a) already covers the others. See
+`b_names_no_defendant`. The Supreme Court of Texas reads it the same way
+(`CaseLaw.bLimitsTheInstitution_ruling`). -/
 def b (n : Noneconomic) : Bool :=
   n.institutions.length != 1 || n.institutions.sum ≤ 250_000_00
 
@@ -426,8 +429,9 @@ end S303
 
 /-! ### The two sections together
 
-Neither section says it displaces the other. **A choice:** a wrongful death or
-survival judgment is read here as having to be within both. -/
+Neither section says it displaces the other. A wrongful death or survival
+judgment is read here as having to be within both, as the Amarillo and Corpus
+Christi courts of appeals have held (`CaseLaw.bothCapsApplyToDeathClaims_ruling`). -/
 
 /-- **Neither limit implies the other.** At the base index, $300,000 of
 noneconomic damages against one physician is within § 74.303 and over
@@ -487,5 +491,83 @@ example : S303.b ⟨200, 180⟩ = 450_000_00 := by decide
 example : S303.within ⟨100, 100⟩
     { care := 2_000_000_00, otherEconomic := 300_000_00, noneconomic := 250_000_00 } = false := by
   decide
+
+namespace CaseLaw
+
+/-- `Noneconomic`, `S301.a`, `S301.b`, `S301.c` (`a_does_not_fix_shares`, `c_does_not_fix_shares`). -/
+def vicariousDollarsCountedOnce : OpenQuestion where
+  sections := [(.CP, "74.301")]
+  question := "When a dollar of noneconomic damages is owed by more than one defendant \
+    (vicariously or jointly), under which of the limits of § 74.301(a), (b) and (c) is it \
+    counted, and may it be counted under more than one?"
+  assumed := "Each defendant's entry in `Noneconomic` is its own share and no dollar is \
+    counted under two defendants; `S301.a`, `S301.b` and `S301.c` test those shares."
+
+/-- `S301.b`, `S301.within` and every theorem built on them (`b_names_no_defendant`). -/
+def bLimitsTheInstitution : OpenQuestion where
+  sections := [(.CP, "74.301")]
+  question := "Whose liability does § 74.301(b) limit when final judgment is rendered against \
+    a single health care institution: that institution's alone, or all noneconomic damages \
+    in the action, physicians included?"
+  assumed := "The single institution's alone (`S301.b`), not the whole action's \
+    (`S301.bWholeAction`)."
+
+/-- `neither_cap_implies_the_other`, `death_cap_binds_first_at_base`, `half_again_clears_301`. -/
+def bothCapsApplyToDeathClaims : OpenQuestion where
+  sections := [(.CP, "74.301"), (.CP, "74.303")]
+  question := "In a wrongful death or survival action, must the noneconomic damages be within \
+    § 74.301 as well as within the all-damages limit of § 74.303(a), or does one section \
+    displace the other?"
+  assumed := "Both apply: the judgment must be within `S301.within` and `S303.within`."
+
+theorem vicariousDollarsCountedOnce_settled : Settled vicariousDollarsCountedOnce := sorry
+
+/-- Answered by the Supreme Court of Texas, as `S301.b` reads it. -/
+def bLimitsTheInstitution_ruling : Ruling bLimitsTheInstitution where
+  citation := "Regent Care of San Antonio, L.P. v. Detrick, No. 19-0117, slip op. at 7–8 \
+    (Tex. May 8, 2020)"
+  opinion := 10485014
+  court := .highest
+  words := "Section 74.301’s cap limits an individual defendant’s “liability for noneconomic \
+    damages”; it does not address the total amount a claimant may recover from all defendants \
+    and settling persons. ... The “damages to be recovered by the claimant”—the amount of \
+    damages found by the jury minus any settlement credits—are independent of a defendant \
+    health care institution’s “limit of civil liability for noneconomic damages” under the TMLA."
+  holding := "The institution's alone. § 74.301(b) limits the liability of the single health \
+    care institution against which judgment is rendered to $250,000 for each claimant; it is not \
+    a ceiling on everything the claimant recovers in the action from all defendants. The court \
+    therefore capped the nursing facility's own noneconomic liability at $250,000 after applying \
+    the settlement credit. The Fort Worth court had already held, with a hospital and a separate \
+    health care provider both under judgment, that (a) and (b) limit each one's liability to \
+    $250,000 separately, not both together (Chesser v. LifeCare Mgmt. Servs., L.L.C., 356 \
+    S.W.3d 613, 638–39 (Tex. App.—Fort Worth 2011))."
+  changed := false
+  currency := "§ 74.301 has not been amended since it was enacted (Acts 2003, 78th Leg., ch. \
+    204, § 10.01, eff. Sept. 1, 2003); section-amendments.csv lists no later change, so the \
+    text the court read in 2020 is the text in force and the answer still applies."
+
+/-- Answered by the Amarillo court of appeals (followed by Corpus Christi), as this file reads it. -/
+def bothCapsApplyToDeathClaims_ruling : Ruling bothCapsApplyToDeathClaims where
+  citation := "THI of Tex. at Lubbock I, LLC v. Perea, 329 S.W.3d 548, 587 \
+    (Tex. App.—Amarillo 2010)"
+  opinion := 9749155
+  court := .appeals
+  words := "we see no reason why one cap should apply to the exclusion of the other cap. \
+    Neither the express wording of the applicable statutes, nor their legislative history \
+    indicates that the Legislature intended anything other than to apply both caps."
+  holding := "Both apply. In a wrongful death and survival action on a health care liability \
+    claim against a single health care institution, § 74.303 does not displace § 74.301(b): the \
+    noneconomic damages are limited to $250,000 under § 74.301 and the whole award (less care \
+    expenses) is also limited by the indexed cap of § 74.303. The court reversed and remanded for \
+    a judgment applying both. The Corpus Christi court agreed in Rio Grande Reg'l Hosp., Inc. v. \
+    Villarreal, 329 S.W.3d 594 (Tex. App.—Corpus Christi 2010), holding that § 74.303 applies \
+    secondarily to § 74.301(b); no Texas court on file holds otherwise, and the Supreme Court \
+    has not decided it."
+  changed := false
+  currency := "Neither § 74.301 nor § 74.303 has been amended since enactment (Acts 2003, 78th \
+    Leg., ch. 204, § 10.01, eff. Sept. 1, 2003); section-amendments.csv lists no later change, \
+    so the texts the court read in 2010 are the texts in force and the answer still applies."
+
+end CaseLaw
 
 end TxLaw.Rules.CP.HealthCareLiabilityCaps

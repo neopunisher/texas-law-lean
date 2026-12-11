@@ -24,13 +24,18 @@ witness and a `CaseLaw` entry at the end:
 * § 27.004 bounds when the hearing may "**occur**", and § 27.005(a) counts from
   when it "**concludes**". If "occur" bounds only the start, a timely hearing
   can put the ruling deadline arbitrarily late (`start_reading_leaves_ruling_unbounded`).
-* § 27.008(a) does not say whether a ruling made after the § 27.005(a) deadline
-  displaces the denial by operation of law (`late_ruling_readings_differ`).
 * § 27.003(c) suspends discovery "until the court has ruled"; if the motion is
   denied by operation of law, the court never rules (`literal_stay_never_ends`).
 * § 27.009(a) opens "Except as provided by Subsection (c)"; whether that
   removes all of (a) or only its fee award for a compulsory counterclaim is
   open (`counterclaim_readings_differ`).
+
+One point first left open has since been answered by the Supreme Court of
+Texas (`CaseLaw.lateRuling_ruling`): a ruling made after the § 27.005(a)
+deadline is not void and displaces the denial by operation of law under
+§ 27.008(a); a late grant is error, but harmless if made within the 20 days in
+which the movant could have appealed the denial (`disposition`,
+`lateGrantHarmless`, `late_ruling_displaces_denial`).
 
 Two points that look open are settled by the printed text and are recorded as
 such, not as questions: § 27.004(a)'s "must be set" limits the hearing date
@@ -264,20 +269,43 @@ def dismissDAlone (s : Showing) : Bool :=
 
 /-- § 27.008(a): "If a court does not rule ... in the time prescribed by
 Section 27.005, the motion is considered to have been denied by operation of
-law and the moving party may appeal." **A choice:** a ruling after the deadline
-does not undo the denial (`late_ruling_readings_differ`). -/
+law and the moving party may appeal." The denial happens whenever there is no
+timely ruling; whether a later ruling undoes it is `disposition`'s business. -/
 def s008a (t : Timeline) : Bool := !s005a t
 
-/-- How the motion ends. -/
+/-- How the motion ends. Following *First Sabrepoint* (`CaseLaw.lateRuling_ruling`),
+a ruling made after the § 27.005(a) deadline is not void: the trial court keeps
+its power over the denial by operation of law and a later ruling displaces it.
+Only a court that never rules leaves the denial standing. (The model tracks no
+appeal or final judgment; the court spoke of a ruling made while "no final
+judgment was in place" and the movant "had not appealed".) -/
 def disposition (t : Timeline) (s : Showing) : Disposition :=
-  if s008a t then .deniedByOperationOfLaw else if dismiss s then .dismissed else .denied
-
-/-- The other reading of § 27.008(a): a late ruling takes effect; only a court
-that never rules leaves the denial by operation of law standing. -/
-def dispositionLateCounts (t : Timeline) (s : Showing) : Disposition :=
   match t.ruling with
   | none => .deniedByOperationOfLaw
   | some _ => if dismiss s then .dismissed else .denied
+
+/-- Kept under its earlier name, for callers: a late ruling takes effect.
+Now the same as `disposition` (`dispositionLateCounts_eq`). -/
+def dispositionLateCounts (t : Timeline) (s : Showing) : Disposition :=
+  disposition t s
+
+/-- For contrast only, the reading *First Sabrepoint* rejected: a ruling after
+the deadline is void and the motion stays denied by operation of law. -/
+def dispositionLateVoid (t : Timeline) (s : Showing) : Disposition :=
+  if s008a t then .deniedByOperationOfLaw else if dismiss s then .dismissed else .denied
+
+/-- *First Sabrepoint*: granting the motion after the § 27.005(a) deadline is
+error, but "harmless and does not warrant reversal if made within the
+twenty-day period in which the movant could have filed a notice of appeal from
+the motion's denial by operation of law" (Tex. R. App. P. 26.1(b)), provided
+the grant is right on the merits. The 20 days are counted here from the
+deadline day (a ruling 35 days after the hearing was "five days after the
+expiration"). Whether a late grant outside that window is reversible the court
+did not decide; this is `false` there, meaning only "not shown harmless". -/
+def lateGrantHarmless (t : Timeline) (s : Showing) : Bool :=
+  match t.ruling with
+  | none => false
+  | some r => s005aDeadline t < r && r ≤ s005aDeadline t + 20 && dismiss s
 
 /-- § 27.003(c), read literally: from the filing of the motion, discovery not
 allowed under § 27.006(b) is "suspended until the court has ruled". -/
@@ -485,13 +513,28 @@ example : disposition { hearingConcludes := 40 } { freeSpeech := true } =
 example : disposition { hearingConcludes := 40, ruling := some 70 } { freeSpeech := true } =
     .dismissed := by decide
 
-/-- **§ 27.008(a) does not say whether a late ruling counts.** A dismissal
-signed on day 71, one day late: denied by operation of law on the chosen
-reading, dismissed on the other. -/
-theorem late_ruling_readings_differ :
-    ∃ (t : Timeline) (s : Showing), disposition t s = .deniedByOperationOfLaw ∧
-      dispositionLateCounts t s = .dismissed :=
-  ⟨{ hearingConcludes := 40, ruling := some 71 }, { freeSpeech := true }, by decide⟩
+/-- The earlier name for the late-ruling reading is now `disposition` itself. -/
+theorem dispositionLateCounts_eq (t : Timeline) (s : Showing) :
+    dispositionLateCounts t s = disposition t s := rfl
+
+/-- **A late ruling displaces the denial by operation of law** (*First
+Sabrepoint*). A dismissal signed on day 71, one day late: the motion was denied
+by operation of law (§ 27.008(a)), yet it ends dismissed, and the lateness is
+harmless; on the rejected "void" reading it would stay denied. -/
+theorem late_ruling_displaces_denial :
+    let t : Timeline := { hearingConcludes := 40, ruling := some 71 }
+    let s : Showing := { freeSpeech := true }
+    s008a t = true ∧ disposition t s = .dismissed ∧ lateGrantHarmless t s = true ∧
+      dispositionLateVoid t s = .deniedByOperationOfLaw := by decide
+
+/-- The harmless window closes 20 days after the deadline: a grant on day 90
+(hearing concluded day 40) is harmless, on day 91 not shown so. Both still
+take effect. -/
+example :
+    lateGrantHarmless { hearingConcludes := 40, ruling := some 90 } { freeSpeech := true } = true ∧
+    lateGrantHarmless { hearingConcludes := 40, ruling := some 91 } { freeSpeech := true } = false ∧
+    disposition { hearingConcludes := 40, ruling := some 91 } { freeSpeech := true } = .dismissed := by
+  decide
 
 /-- **The literal discovery stay never ends when the court never rules.** With
 no ruling, § 27.003(c) read literally still suspends discovery on any later
@@ -548,12 +591,13 @@ def meaningOfOccur : OpenQuestion where
     bound the day the hearing concludes (from which § 27.005(a) counts), or only its first day?"
   assumed := "The day it concludes (`s004ab`, `s004c`)."
 
-/-- `s008a`, `disposition`; see `late_ruling_readings_differ`. -/
+/-- `s008a`, `disposition`, `lateGrantHarmless`; see `late_ruling_displaces_denial`. -/
 def lateRuling : OpenQuestion where
   sections := [(.CP, "27.005"), (.CP, "27.008")]
   question := "Does a ruling made after the § 27.005(a) deadline displace the denial by \
     operation of law under § 27.008(a)?"
-  assumed := "No; the motion stays denied by operation of law (`s008a`, `disposition`)."
+  assumed := "Yes; a late ruling is not void and displaces the denial (`disposition`). A late \
+    grant is error, but harmless if made within 20 days after the deadline (`lateGrantHarmless`)."
 
 /-- `s003c`; see `literal_stay_never_ends`. -/
 def stayAfterDeemedDenial : OpenQuestion where
@@ -570,7 +614,27 @@ def counterclaimException : OpenQuestion where
   assumed := "All of (a) (`s009a1`, `s009a2`)."
 
 theorem meaningOfOccur_settled : Settled meaningOfOccur := sorry
-theorem lateRuling_settled : Settled lateRuling := sorry
+def lateRuling_ruling : Ruling lateRuling where
+  citation := "First Sabrepoint Capital Mgmt., L.P. v. Farmland Partners Inc., 712 S.W.3d 75 \
+    (Tex. 2025) (No. 23-0634, slip op. at 10-13, Apr. 25, 2025)"
+  opinion := 11070332
+  court := .highest
+  words := "Consistent with Panchakarla, we conclude that the court of appeals erred by \
+    declaring void the trial court’s order granting Sabrepoint’s TCPA motion to dismiss. ... \
+    We hold that, while a trial court errs by granting a TCPA motion after the expiration of \
+    Section 27.005(a)’s thirty-day window, the error is harmless and does not warrant reversal \
+    if made within the twenty-day period in which the movant could have filed a notice of \
+    appeal from the motion’s denial by operation of law."
+  holding := "Yes. A ruling after the § 27.005(a) deadline is not void: the trial court keeps \
+    its plenary power to reconsider the motion after it is denied by operation of law under \
+    § 27.008(a), and its later ruling takes effect. Granting the motion late is error, but \
+    harmless and not a ground for reversal if made within the 20 days in which the movant \
+    could have appealed the denial."
+  changed := true
+  currency := "§ 27.005 was last amended by H.B. 2730 (eff. Sept. 1, 2019) and § 27.008 by \
+    H.B. 2935 (eff. June 14, 2013), both before the 2025 opinion, which read § 27.005(a) in its \
+    current 'hearing on the motion concludes' form. No amendment to either section since; the \
+    answer applies to the current text."
 theorem stayAfterDeemedDenial_settled : Settled stayAfterDeemedDenial := sorry
 theorem counterclaimException_settled : Settled counterclaimException := sorry
 

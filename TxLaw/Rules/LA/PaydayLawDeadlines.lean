@@ -526,4 +526,83 @@ example : s014a {} 2 = 8 := by decide
 -- Discharged on a Monday before a Monday holiday: day 6 is Sunday, day 7 a holiday, so day 8.
 example : s014a { holidays := [7] } 0 = 8 := by decide
 
+namespace CaseLaw
+
+/-- `s051c`, `s054b`, `s014a` and `day_181_can_be_timely`, `day_22_can_be_timely` depend on this. -/
+def weekendExtensionApplies : OpenQuestion where
+  sections := [(.LA, "61.051"), (.LA, "61.054"), (.LA, "61.014"), (.LA, "1.002"), (.GV, "311.014")]
+  question := "Does Gov't Code § 311.014(b), applied by Labor Code § 1.002 'except as otherwise \
+    expressly provided', extend the 180-day claim deadline of § 61.051(c) (called 'a matter of \
+    jurisdiction'), the 21-day hearing-request deadline of § 61.054(b) and the six-day final-pay \
+    deadline of § 61.014(a) when the last day is a Saturday, Sunday or legal holiday?"
+  assumed := "Yes, for all three (`s051c`, `s054b`, `s014a`); the literal counts are kept as \
+    `s051cLiteral` and `s054bLiteral`."
+
+/-- `s014b` and `finalPayDeadline` depend on this. -/
+def paydayDeadlineNotExtended : OpenQuestion where
+  sections := [(.LA, "61.014"), (.GV, "311.014")]
+  question := "When the 'next regularly scheduled payday' of § 61.014(b) falls on a Saturday, \
+    Sunday or legal holiday, does § 311.014(b) move the deadline to the next business day?"
+  assumed := "No: (b) names a payday, not a period of days, so the payday itself is the \
+    deadline (`s014b`)."
+
+/-- `s014b`, `s014bSameDay` and `leaving_on_payday_two_readings` depend on this. -/
+def nextPaydayStrictlyAfter : OpenQuestion where
+  sections := [(.LA, "61.014")]
+  question := "Under § 61.014(b), if an employee leaves other than by discharge on a regularly \
+    scheduled payday, is that day or the following payday 'the next regularly scheduled payday'?"
+  assumed := "The first scheduled payday strictly after the day the employee leaves (`s014b`); \
+    the same-day reading is `s014bSameDay`."
+
+/-- `s011a`, `s011b` and `payFrequencyOk` depend on this. -/
+def monthIsCalendarMonth : OpenQuestion where
+  sections := [(.LA, "61.011")]
+  question := "In § 61.011(a)-(b), is 'at least once a month' / 'at least twice a month' \
+    measured per calendar month, per rolling month, or as an average over the year?"
+  assumed := "Per calendar month: every calendar month must receive the required number of \
+    paydays (`s011a`, `s011b`, via `fewestPaydaysInAMonth`)."
+
+/-- `s011c` depends on this. -/
+def nearlyEqualPeriods : OpenQuestion where
+  sections := [(.LA, "61.011")]
+  question := "Under § 61.011(c), when are two semimonthly pay periods 'as nearly as possible' \
+    of an equal number of days?"
+  assumed := "When they together cover the month and differ by at most one day (`s011c`)."
+
+/-- `s019c` depends on this. -/
+def partialNonpaymentCounts : OpenQuestion where
+  sections := [(.LA, "61.019")]
+  question := "Under § 61.019(c), does a pay period count as one 'during which the employee \
+    earns wages that the employer fails to pay' when the employer paid part but not all of the \
+    wages earned, and must the (b)(3) demand be made for that period's wages?"
+  assumed := "Yes to both: a period counts when its wages were demanded and less was paid than \
+    earned (`Period.unpaidAfterDemand`, `s019c`)."
+
+/-- `s019b` and `s019c` depend on this. -/
+def intentsFoundOnce : OpenQuestion where
+  sections := [(.LA, "61.019")]
+  question := "For the separate offenses of § 61.019(c), must the intents of (b)(1) and (b)(2) \
+    be proved for each pay period, or once for the employment?"
+  assumed := "Once for the whole employment (`CrimFacts.intendsToAvoid`, \
+    `CrimFacts.intendsToContinueEmploying`, `s019c`)."
+
+/-- `s053c` and `s053Allowed` depend on this. -/
+def wagesInQuestionOrClaimed : OpenQuestion where
+  sections := [(.LA, "61.053")]
+  question := "Under § 61.053(c)(1), when the wages claimed and the wages found to be in \
+    question differ, which amount caps the administrative penalty?"
+  assumed := "The text is treated as naming one figure, supplied as the single input to \
+    `s053c`; which of the two amounts it is, is left to the caller."
+
+theorem weekendExtensionApplies_settled : Settled weekendExtensionApplies := sorry
+theorem paydayDeadlineNotExtended_settled : Settled paydayDeadlineNotExtended := sorry
+theorem nextPaydayStrictlyAfter_settled : Settled nextPaydayStrictlyAfter := sorry
+theorem monthIsCalendarMonth_settled : Settled monthIsCalendarMonth := sorry
+theorem nearlyEqualPeriods_settled : Settled nearlyEqualPeriods := sorry
+theorem partialNonpaymentCounts_settled : Settled partialNonpaymentCounts := sorry
+theorem intentsFoundOnce_settled : Settled intentsFoundOnce := sorry
+theorem wagesInQuestionOrClaimed_settled : Settled wagesInQuestionOrClaimed := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.LA.PaydayLawDeadlines

@@ -36,9 +36,10 @@ in 2019 (`b1_and_c_overlap`); § 311.014(b) against § 2251.022(b)
 (`weekend_tenth_day_gives_two_answers`); § 2251.030(c) against § 2251.025(a)
 (`discount_interest_can_start_before_overdue`). § 2251.002(a)(1) speaks of "the
 political subdivision" though the opening words of (a) speak of any governmental
-entity; `S002.a` takes the literal words, a choice, and no finding is claimed,
-because Subchapter D (§ 2251.042(b)–(c), not modelled) governs the disputes of
-every governmental entity in any case.
+entity; `S002.a` takes the literal words, as the Austin court of appeals held
+in *State v. Mid-South Pavers, Inc.*, 246 S.W.3d 711 (Tex. App.—Austin 2007)
+(`CaseLaw.politicalSubdivisionDispute_ruling`); Subchapter D (§ 2251.042(b)–(c),
+not modelled) governs the disputes of every governmental entity in any case.
 
 Not modelled: who is a vendor, subcontractor or supplier (§ 2251.001), and the
 "appropriate share" of §§ 2251.022–.023 (an input); whether § 311.014(b) moves
@@ -164,8 +165,9 @@ def a3 (x : Exempt) : Bool := x.federalBar
 /-- (a)(4): the invoice is not mailed as the purchase order instructs. -/
 def a4 (x : Exempt) : Bool := x.invoiceNotPerInstructions
 
-/-- (a): "Subchapter B does not apply". **A choice:** (a)(1) is read literally
-(`a1`); `a1Broad` is the other reading. (a) opens "Except as provided by
+/-- (a): "Subchapter B does not apply". (a)(1) is read literally (`a1`), as
+*State v. Mid-South Pavers* held (`CaseLaw.politicalSubdivisionDispute_ruling`);
+`a1Broad` is the other reading. (a) opens "Except as provided by
 Subchapter D", and § 2251.042(b)–(c) govern the disputes of any governmental
 entity (interest from the § 2251.021 day if the vendor wins, a corrected invoice
 on a fresh § 2251.021 clock if the entity wins), so the two readings may not
@@ -604,5 +606,113 @@ theorem discount_interest_can_start_before_overdue :
   simp [S021.overdue, S021.b1, S021.b, S021.c, S021.a, S021.d, S021.aDay, S021.later,
     S030.c, S030.balanceInterest, S025.interest, S025.days, S025.b, S025.accrued,
     S025.stopChosen, S025.stop]
+
+namespace CaseLaw
+
+/-- `S021.overdue` takes (b-1) over (c) where both apply (`b1_and_c_overlap`). -/
+def b1OrC : OpenQuestion where
+  sections := [(.GV, "2251.021"), (.GV, "311.025"), (.GV, "311.026")]
+  question := "When a state agency owes on a contract for legal services described by \
+    § 402.0212 executed between July 1, 1986 and September 1, 1987, is the payment overdue \
+    on the 46th day after the invoice is received (§ 2251.021(b-1)) or on the 46th day \
+    after the later of the events in (a)(1)-(3) (§ 2251.021(c))?"
+  assumed := "(b-1) governs (`S021.overdue`), as the later enactment (§ 311.025(a)) and \
+    the special provision (§ 311.026)."
+
+/-- `S021.d` applies a renewal to every payment modelled under the contract. -/
+def renewalReach : OpenQuestion where
+  sections := [(.GV, "2251.021")]
+  question := "Under § 2251.021(d), does the renewal, amendment, or extension of a \
+    contract executed on or before September 1, 1993 change the overdue rule only for \
+    payments under the renewed contract, or also for payments whose obligation arose \
+    under the original contract before the renewal?"
+  assumed := "The renewal given as `renewed` is the one in effect when the payment's \
+    obligation arose; `S021.d` treats it as the execution date for that payment, so \
+    only payments under the renewed contract use the renewal date."
+
+/-- `S002.a` uses `S002.a1`, not `S002.a1Broad`. -/
+def politicalSubdivisionDispute : OpenQuestion where
+  sections := [(.GV, "2251.002"), (.GV, "2251.042")]
+  question := "In § 2251.002(a)(1), does 'a bona fide dispute between the political \
+    subdivision and a vendor' exempt only a political subdivision's payments, or a \
+    dispute between any paying governmental entity (including a state agency) and a vendor?"
+  assumed := "Only a political subdivision's (`S002.a1`, used by `S002.a`); \
+    `S002.a1Broad` is the other reading."
+
+/-- `S022.b` and `S023.b` (`weekend_tenth_day_gives_two_answers`). -/
+def eleventhDayExtended : OpenQuestion where
+  sections := [(.GV, "2251.022"), (.GV, "2251.023"), (.GV, "311.014"), (.GV, "311.026")]
+  question := "When the 10th day to pay under § 2251.022(a) or § 2251.023(a) falls on a \
+    Saturday, Sunday, or legal holiday and § 311.014(b) extends it, is a share paid on \
+    the extended day overdue under § 2251.022(b) or § 2251.023(b) because it is on or \
+    after the 11th day?"
+  assumed := "Yes: the 11th day is not extended (`S022.b`, `S023.b`); the harmonized \
+    reading `bHarmonized` is not used."
+
+/-- `S025.stopChosen` for `Obligor.subcontractor` (`subcontractor_stop_day_matters`). -/
+def subcontractorStop : OpenQuestion where
+  sections := [(.GV, "2251.025"), (.GV, "2251.028")]
+  question := "§ 2251.025(c)-(e) name when interest stops for a governmental entity, a \
+    vendor, and a state agency, but not a subcontractor. When does interest a \
+    subcontractor owes under § 2251.028 stop accruing: when it mails or electronically \
+    transmits the payment, or when the payee receives it?"
+  assumed := "When the subcontractor mails or electronically transmits the payment, as \
+    for a vendor under § 2251.025(c) (`S025.stopChosen`)."
+
+/-- `S025.days`, and through it `S025.accrued`, `S030.balanceInterest` and `on_time_no_interest`. -/
+def accrualDayCount : OpenQuestion where
+  sections := [(.GV, "2251.025"), (.GV, "311.014")]
+  question := "Under § 2251.025(a) interest 'begins to accrue ... on the date the payment \
+    becomes overdue'. Does a payment mailed on the overdue day itself owe a day's \
+    interest, i.e. is the overdue day counted?"
+  assumed := "No: days are counted as under § 311.014(a), first day excluded \
+    (`S025.days` = stop day minus overdue day), so a payment sent on the overdue day \
+    accrues nothing."
+
+/-- `S025.interest` (`day_count_matters`). -/
+def interestMethod : OpenQuestion where
+  sections := [(.GV, "2251.025")]
+  question := "§ 2251.025(b) states a rate but not its period or method. Is it a simple \
+    annual rate, on a 365-day year, and how are fractions of a cent rounded?"
+  assumed := "A simple annual rate on a 365-day year, rounded down to the cent \
+    (`S025.interest`), not a 360-day year (`S025.interest360`)."
+
+/-- `S030.balanceInterest` (`discount_interest_can_start_before_overdue`). -/
+def discountInterestStart : OpenQuestion where
+  sections := [(.GV, "2251.030"), (.GV, "2251.025"), (.GV, "311.026")]
+  question := "When a governmental entity takes an early payment discount after the \
+    discount period, does interest on the unpaid balance run from the date the discount \
+    offer expires (§ 2251.030(c)) even when that is before the payment becomes overdue \
+    under § 2251.021 (§ 2251.025(a))?"
+  assumed := "Yes: § 2251.030(c) controls as the special provision (`S030.balanceInterest`), \
+    at the § 2251.025(b) rate."
+
+theorem b1OrC_settled : Settled b1OrC := sorry
+theorem renewalReach_settled : Settled renewalReach := sorry
+def politicalSubdivisionDispute_ruling : Ruling politicalSubdivisionDispute where
+  citation := "State v. Mid-South Pavers, Inc., 246 S.W.3d 711, 732 (Tex. App.—Austin 2007)"
+  opinion := 1402416
+  court := .appeals
+  words := "Moreover, the exception for a “bona fide dispute” found in section \
+    2251.002(a)(1) applies only to political subdivisions, not state agencies."
+  holding := "The bona fide dispute exception of § 2251.002(a)(1) reaches only a political \
+    subdivision's payments; it does not apply to a state agency (TxDOT), which owed \
+    interest whether or not a bona fide dispute existed."
+  changed := false
+  currency := "The court applied the pre-2003 text of § 2251.002 (contract of 1998; the \
+    parties agreed the 2003 amendment did not affect the outcome). § 2251.002 was amended \
+    in 2003 and again eff. Sept. 1, 2025 (H.B. 3005), and § 2251.042 eff. Sept. 1, 2021 \
+    (H.B. 1476). The current (a)(1) keeps the words the court relied on, 'a bona fide \
+    dispute between the political subdivision and a vendor, contractor, subcontractor, or \
+    supplier', and § 2251.042(b) still gives a vendor interest when a dispute is resolved \
+    in its favor, so the holding applies to the current text."
+
+theorem eleventhDayExtended_settled : Settled eleventhDayExtended := sorry
+theorem subcontractorStop_settled : Settled subcontractorStop := sorry
+theorem accrualDayCount_settled : Settled accrualDayCount := sorry
+theorem interestMethod_settled : Settled interestMethod := sorry
+theorem discountInterestStart_settled : Settled discountInterestStart := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.GV.PromptPaymentAct

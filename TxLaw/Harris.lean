@@ -3,3 +3,5 @@ import TxLaw.Harris.Code
 import TxLaw.Harris.Check
 import TxLaw.Harris.Coverage
 import TxLaw.Harris.Rules
+import TxLaw.Harris.Norm
+import TxLaw.Harris.Norms

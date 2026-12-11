@@ -463,4 +463,45 @@ example : meetsMinimums
 example : fineAllowed { priorConviction := true } 300_00 = false ∧
     fineAllowed { priorConviction := true } 350_00 = true := by decide
 
+namespace CaseLaw
+
+/-- Choice (1): `bodilyPaid`, `paysBodily`, `paysProperty`; compared in `exclusion_readings_differ`, `readings_close`. -/
+def exclusionOffLiabilityOrLimit : OpenQuestion where
+  sections := [(.TN, "601.072")]
+  question := "When a policy excludes 'the first $250 of liability' under § 601.072(b)(1) or (b)(3) \
+    (or the first $500 under (b)(2)), is that amount taken off the insured's liability before the \
+    (a-1) limit applies, or off the limit itself (so a minimum policy pays at most $29,750 for one person)?"
+  assumed := "Off the liability; the limit then applies to what remains, so the full $30,000 / $60,000 / \
+    $25,000 can still be paid (`bodilyPaid`, `paysBodily`, `paysProperty`), not `paysOnePersonOffLimit`."
+
+/-- Choice (2): `bodilyPaid`; shown to matter in `allocation_of_500_matters`. -/
+def allocationOf500 : OpenQuestion where
+  sections := [(.TN, "601.072")]
+  question := "When three or more persons are injured in one collision, whose 'first $250' makes up the \
+    $500 that § 601.072(b)(2) lets the policy exclude, subject to (b)(1)?"
+  assumed := "The $500 is taken from the persons in the order listed, at most $250 (the per-person \
+    exclusion) from each, until it is used up (`bodilyPaid`)."
+
+/-- Choice (3): `paysBodily` (and so `pays`, `compliant_pays_at_least_floor`). -/
+def subdivisionOneAmount : OpenQuestion where
+  sections := [(.TN, "601.072")]
+  question := "In § 601.072(a-1)(2) and (b)(2), does 'subject to the amount provided by Subdivision (1)' \
+    mean the statutory $30,000 and $250, or the per-person limit and exclusion the policy actually carries?"
+  assumed := "The policy's own per-person limit and per-person exclusion (`paysBodily` passes \
+    `p.perPerson` and `p.exclPerson`); for a policy at the minimums the two agree."
+
+/-- `d191` and so `fineAllowed`, `unable_first_offender_allowed_iff`, `d_has_no_floor`. -/
+def reducedFineFloor : OpenQuestion where
+  sections := [(.TN, "601.191")]
+  question := "Under § 601.191(d), may the court 'reduce the fine to less than $175' all the way to $0, \
+    or is there a floor (some fine must still be imposed)?"
+  assumed := "No floor: any amount under $175, $0 included, is allowed (`d191`)."
+
+theorem exclusionOffLiabilityOrLimit_settled : Settled exclusionOffLiabilityOrLimit := sorry
+theorem allocationOf500_settled : Settled allocationOf500 := sorry
+theorem subdivisionOneAmount_settled : Settled subdivisionOneAmount := sorry
+theorem reducedFineFloor_settled : Settled reducedFineFloor := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.TN.FinancialResponsibilityMinimums

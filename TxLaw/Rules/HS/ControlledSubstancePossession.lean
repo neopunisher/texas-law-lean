@@ -643,4 +643,52 @@ example : defense .pg1 500
 example : defense .pg2 300
     { victimForWhomHelpRequested := true, duringOngoingEmergency := true } = true := by decide
 
+namespace CaseLaw
+
+/-- `inLookback`, and through it `S115.h4` and the (g)(4) bars of `S116.g`, `S117.g`. -/
+def lookbackEndpoints : OpenQuestion where
+  sections := [(.HS, "481.115"), (.HS, "481.116"), (.HS, "481.117"), (.GV, "311.014")]
+  question := "Under § 481.115(h)(4) (and §§ 481.116(g)(4), 481.117(g)(4)), does \"the \
+    18-month period preceding the date of the commission of the instant offense\" include \
+    the day 18 months back (as fixed by Gov't Code § 311.014(c)) and exclude the offense \
+    date itself?"
+  assumed := "Yes: `inLookback` counts a request from the § 311.014(c) day (`monthsBack 18`) \
+    inclusive up to but not including the offense date."
+
+/-- `Emergency.priorRequests`, hence `S115.h4` and `literal_h4_reaches_the_instant_request`. -/
+def instantRequestExcluded : OpenQuestion where
+  sections := [(.HS, "481.115"), (.HS, "481.116"), (.HS, "481.117")]
+  question := "Does the request for emergency medical assistance on which the instant \
+    § 481.115(g) (or § 481.116(f), § 481.117(f)) defense rests count as a request \"during the \
+    18-month period preceding\" the offense under (h)(4)/(g)(4) when it was made on a day \
+    before the offense date?"
+  assumed := "No: the instant request is left out of `Emergency.priorRequests` and never \
+    bars the defense; every other request is counted by `S115.h4`."
+
+/-- `S115.h3Refs`, `S116.g3Refs`, `S117.g3Refs`. -/
+def thatSubsection : OpenQuestion where
+  sections := [(.HS, "481.115"), (.HS, "481.116"), (.HS, "481.117")]
+  question := "In § 481.115(h)(3) and §§ 481.116(g)(3), 481.117(g)(3), which subsection is \
+    \"the defense under that subsection\"?"
+  assumed := "The defense subsection named in the opening words of the bar subsection: \
+    § 481.115(g), § 481.116(f), § 481.117(f) respectively (`S115.h3Refs`, `S116.g3Refs`, \
+    `S117.g3Refs`)."
+
+/-- `S115.h1B` and the (g)(1)(B) bars of `S116.g`, `S117.g`; see `own_band_not_excepted`. -/
+def ownBandIsAnotherOffense : OpenQuestion where
+  sections := [(.HS, "481.115"), (.HS, "481.116"), (.HS, "481.117")]
+  question := "Under § 481.115(h)(1)(B) (and §§ 481.116(g)(1)(B), 481.117(g)(1)(B)), does a \
+    separate offense punishable under the section's own Subsection (b), which its list of \
+    exceptions omits, count as \"another offense\" that bars the defense?"
+  assumed := "Yes, read literally: `S115.h1B` (and the lists `S116.g1BExcepted`, \
+    `S117.g1BExcepted`) treat any reference not on the printed list, including the \
+    section's own (b), as barring."
+
+theorem lookbackEndpoints_settled : Settled lookbackEndpoints := sorry
+theorem instantRequestExcluded_settled : Settled instantRequestExcluded := sorry
+theorem thatSubsection_settled : Settled thatSubsection := sorry
+theorem ownBandIsAnotherOffense_settled : Settled ownBandIsAnotherOffense := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.HS.ControlledSubstancePossession

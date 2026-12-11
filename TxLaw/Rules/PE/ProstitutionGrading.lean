@@ -362,4 +362,37 @@ example : grade021 { otherUnder18 := true } = .second := by decide
 example : punished021 { feetFromUILEvent := some 1_000 } = .third ∧
     punished021 { feetFromUILEvent := some 1_001 } = .stateJail := by decide
 
+namespace CaseLaw
+
+/-- § 43.021(b)(1) and (b)(2) both apply (`b_gives_two_grades`); `grade021` and
+`punished021` depend on the answer. -/
+def whichGrade021Governs : OpenQuestion where
+  sections := [(.PE, "43.021")]
+  question := "When an actor with a prior conviction under § 43.021(a) solicits a person \
+    described in § 43.021(b)(2) (under 18, represented or believed to be), does (b)(1) \
+    (third degree) or (b)(2) (second degree) govern?"
+  assumed := "The higher grade, second degree under (b)(2) (`grade021`)."
+
+/-- `within1000`, and through it `bb1` and `punished021`. -/
+def within1000Inclusive : OpenQuestion where
+  sections := [(.PE, "43.021")]
+  question := "Does \"within 1,000 feet\" in § 43.021(b-1)(1) and (2) include a location \
+    exactly 1,000 feet from the premises?"
+  assumed := "Yes: inclusive, distance ≤ 1,000 whole feet (`within1000`)."
+
+/-- `underA02`, and through it `counts02`, `priors02` and `grade02`. -/
+def formerA02Counts : OpenQuestion where
+  sections := [(.PE, "43.02")]
+  question := "Does a conviction under § 43.02(a) as it read before September 1, 2021 count \
+    as a prior \"offense under Subsection (a)\" for § 43.02(c), given that § 43.021(b)(1) \
+    names an earlier version of § 43.02 by date and § 43.02(c) does not?"
+  assumed := "Yes: any conviction under § 43.02(a), with no line by date \
+    (`PriorOffense.prostitution`, `underA02`)."
+
+theorem whichGrade021Governs_settled : Settled whichGrade021Governs := sorry
+theorem within1000Inclusive_settled : Settled within1000Inclusive := sorry
+theorem formerA02Counts_settled : Settled formerA02Counts := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.PE.ProstitutionGrading

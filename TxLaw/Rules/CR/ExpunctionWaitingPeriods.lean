@@ -464,9 +464,8 @@ example : entitled { warrant42A751b := true, prosecutorCertifies := true, limita
 
 /-! ### Questions the text leaves open
 
-Recorded, not decided; no theorem depends on them. The `Settled` stubs of
-the house style are omitted because they need `sorry`, which this block may not
-use. -/
+Recorded, not decided; no theorem depends on them. Each `Settled` stub is a
+placeholder for case law (see `OpenQuestion` in `TxLaw.Rules.Core`). -/
 
 namespace CaseLaw
 
@@ -485,6 +484,21 @@ def priorUnderFormerLaw : OpenQuestion where
     effect) for completing a veterans or mental health court program count as one \
     received 'under that paragraph'?"
   assumed := "Left to the caller (`priorVeteransExpunction`, `priorMentalHealthExpunction`)."
+
+/-- `art051_3`, `art051`, `class_C_supervision_tolerated` and every route read
+`Arrest.supervision`. -/
+def supervisionGrade : OpenQuestion where
+  sections := [(.CR, "55A.051")]
+  question := "Art. 55A.051(3) excepts community supervision 'for the offense' when it is \
+    'for a Class C misdemeanor'. Is that tested on the grade of the offense for which \
+    supervision was actually ordered (e.g. a Class B arrest that ends in supervision on a \
+    Class C), or on the grade of the offense of arrest?"
+  assumed := "The grade of the offense for which supervision was ordered (`Arrest.supervision`, \
+    `art051_3`), not `Arrest.grade`."
+
+theorem pendingSameTransactionCharge_settled : Settled pendingSameTransactionCharge := sorry
+theorem priorUnderFormerLaw_settled : Settled priorUnderFormerLaw := sorry
+theorem supervisionGrade_settled : Settled supervisionGrade := sorry
 
 end CaseLaw
 

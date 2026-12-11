@@ -501,4 +501,18 @@ example : Possession.defense .b1
     Possession.defense .b1 { firstToRequestForAnother := true, duringOngoingEmergency := true,
                              cooperated := true } = false := by decide
 
+namespace CaseLaw
+
+/-- `lb`, and through it every threshold above one-fourth ounce in both sections. -/
+def poundIsSixteenOunces : OpenQuestion where
+  sections := [(.HS, "481.120"), (.HS, "481.121")]
+  question := "Chapter 481 uses \"pound\" in §§ 481.120(b)(3)–(6) and 481.121(b)(3)–(6) \
+    alongside \"ounce\" without defining either. Is a pound 16 ounces (avoirdupois), \
+    so that, e.g., 481.121(b)(3)'s \"five pounds\" is 80 ounces?"
+  assumed := "Yes: the avoirdupois pound of 16 ounces (`lb n = 16 * n` ounces)."
+
+theorem poundIsSixteenOunces_settled : Settled poundIsSixteenOunces := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.HS.MarihuanaGrading

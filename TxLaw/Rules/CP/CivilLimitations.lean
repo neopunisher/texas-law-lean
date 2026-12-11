@@ -301,7 +301,9 @@ action accrues"; none if the action is not a personal one. (c) and (d) are why
 nothing else is on the list: a disability that arises later is neither tacked
 on nor suspends the period. **A choice:** when two disabilities exist on the
 accrual day, each is counted under (b) in its own right; that is not tacking,
-because neither is needed to reach the other. -/
+because neither is needed to reach the other. Gribble v. Layton (Tex. App.—Houston
+[14th Dist.] 2012) so held for a minor of unsound mind from birth
+(`CaseLaw.concurrentDisabilitiesNotTacking_ruling`). -/
 def s001b (personal : Bool) (accrual : Date) (ds : List Disability) : List Disability :=
   if personal then ds.filter (s001a · accrual) else []
 
@@ -555,5 +557,64 @@ example :
       = some ⟨2035, 2, 1⟩ := by decide
 -- Recovery of real property: § 16.051 steps aside and this file has no answer.
 example : period { action := .recoveryOfRealProperty } = none := by decide
+
+namespace CaseLaw
+
+/-- `s0045a`, `s0045b`, `s003b`, `period`, `lastDay`: the death action's period. -/
+def deathActionUnder0045 : OpenQuestion where
+  sections := [(.CP, "16.0045"), (.CP, "16.003")]
+  question := "Does an action for injury resulting in death arising from conduct listed in \
+    § 16.0045(a) or (b) get the 30- or 5-year period of § 16.0045, given that (a) and (b) say \
+    \"suit for personal injury\", § 16.0045(c) sets that action's accrual day, and § 16.003(b) \
+    (two years) has no exception clause?"
+  assumed := "Yes: § 16.0045's periods apply to it (`s0045a`, `s0045b`), and § 16.003(b) does \
+    not (`s003b`)."
+
+/-- `period`, `lastDay`: which of § 16.0045(a) and (b) governs when both apply. -/
+def aOverB0045 : OpenQuestion where
+  sections := [(.CP, "16.0045")]
+  question := "When the conduct falls under both § 16.0045(a) (30 years) and § 16.0045(b) \
+    (5 years), which period governs?"
+  assumed := "(a)'s 30 years, as the more specific provision (`period`)."
+
+/-- `runsFrom`, `lastDay`: how § 16.001(b) takes out the time of disability. -/
+def periodRunsFromDisabilityEnd : OpenQuestion where
+  sections := [(.CP, "16.001")]
+  question := "Under § 16.001(b), \"the time of the disability is not included\": does the whole \
+    period run from the day the disability ends, or from the last day of the disability \
+    (ending one day sooner)?"
+  assumed := "From the day the disability ends (`runsFrom`), so the period ends that many \
+    years after the end day."
+
+/-- `s001b`, `runsFrom`: two disabilities existing at accrual. -/
+def concurrentDisabilitiesNotTacking : OpenQuestion where
+  sections := [(.CP, "16.001")]
+  question := "When a person is under two legal disabilities on the day the cause of action \
+    accrues (say a minor of unsound mind), does § 16.001(c)'s bar on tacking stop the later-ending \
+    one from counting, or does each count under § 16.001(b) in its own right?"
+  assumed := "Each counts in its own right; the period runs from the end of the later one \
+    (`s001b`, `runsFrom`)."
+
+theorem deathActionUnder0045_settled : Settled deathActionUnder0045 := sorry
+theorem aOverB0045_settled : Settled aOverB0045 := sorry
+theorem periodRunsFromDisabilityEnd_settled : Settled periodRunsFromDisabilityEnd := sorry
+
+def concurrentDisabilitiesNotTacking_ruling : Ruling concurrentDisabilitiesNotTacking where
+  citation := "Gribble v. Layton, 389 S.W.3d 882 (Tex. App.—Houston [14th Dist.] 2012, pet. denied)"
+  opinion := 2988198
+  court := .appeals
+  words := "Further, because Sharon has presented evidence that Michael’s legal disability of \
+    unsound mind began at birth, we reject Layton’s argument that Sharon is attempting to \
+    “tack” the disability of unsound mind to the disability of minority to impermissibly \
+    extend the limitations period."
+  holding := "A person who is both a minor and of unsound mind when the cause of action accrues \
+    does not tack one disability to the other under § 16.001(c): the unsound-mind disability \
+    counts under § 16.001(b) in its own right, so limitations stays tolled after the minority \
+    ends for as long as the unsound mind lasts."
+  changed := false
+  currency := "None: § 16.001 was last amended in 1987 (eff. Sept. 1, 1987), before the 2012 \
+    opinion, and the court read subsections (a)–(c) as they stand today."
+
+end CaseLaw
 
 end TxLaw.Rules.CP.CivilLimitations

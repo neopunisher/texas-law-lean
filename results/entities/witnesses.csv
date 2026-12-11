@@ -1,0 +1,67 @@
+id,url,status,resolved,redirected,description
+federal,https://en.wikipedia.org/wiki/Federal_government_of_the_United_States,ok,Federal government of the United States,,National government
+us-congress,https://en.wikipedia.org/wiki/United_States_Congress,ok,United States Congress,,Bicameral legislature
+AL,https://en.wikipedia.org/wiki/Alabama,ok,Alabama,,U.S. state
+AK,https://en.wikipedia.org/wiki/Alaska,ok,Alaska,,U.S. state
+AZ,https://en.wikipedia.org/wiki/Arizona,ok,Arizona,,U.S. state
+AR,https://en.wikipedia.org/wiki/Arkansas,ok,Arkansas,,U.S. state
+CA,https://en.wikipedia.org/wiki/California,ok,California,,U.S. state
+CO,https://en.wikipedia.org/wiki/Colorado,ok,Colorado,,U.S. state
+CT,https://en.wikipedia.org/wiki/Connecticut,ok,Connecticut,,U.S. state
+DE,https://en.wikipedia.org/wiki/Delaware,ok,Delaware,,U.S. state
+FL,https://en.wikipedia.org/wiki/Florida,ok,Florida,,U.S. state
+GA,https://en.wikipedia.org/wiki/Georgia_(U.S._state),ok,Georgia (U.S. state),,U.S. state
+HI,https://en.wikipedia.org/wiki/Hawaii,ok,Hawaii,,U.S. state
+ID,https://en.wikipedia.org/wiki/Idaho,ok,Idaho,,U.S. state
+IL,https://en.wikipedia.org/wiki/Illinois,ok,Illinois,,U.S. state
+IN,https://en.wikipedia.org/wiki/Indiana,ok,Indiana,,U.S. state
+IA,https://en.wikipedia.org/wiki/Iowa,ok,Iowa,,U.S. state
+KS,https://en.wikipedia.org/wiki/Kansas,ok,Kansas,,U.S. state
+KY,https://en.wikipedia.org/wiki/Kentucky,ok,Kentucky,,U.S. state
+LA,https://en.wikipedia.org/wiki/Louisiana,ok,Louisiana,,U.S. state
+ME,https://en.wikipedia.org/wiki/Maine,ok,Maine,,U.S. state
+MD,https://en.wikipedia.org/wiki/Maryland,ok,Maryland,,U.S. state
+MA,https://en.wikipedia.org/wiki/Massachusetts,ok,Massachusetts,,U.S. state
+MI,https://en.wikipedia.org/wiki/Michigan,ok,Michigan,,U.S. state
+MN,https://en.wikipedia.org/wiki/Minnesota,ok,Minnesota,,U.S. state
+MS,https://en.wikipedia.org/wiki/Mississippi,ok,Mississippi,,U.S. state
+MO,https://en.wikipedia.org/wiki/Missouri,ok,Missouri,,U.S. state
+MT,https://en.wikipedia.org/wiki/Montana,ok,Montana,,U.S. state
+NE,https://en.wikipedia.org/wiki/Nebraska,ok,Nebraska,,U.S. state
+NV,https://en.wikipedia.org/wiki/Nevada,ok,Nevada,,U.S. state
+NH,https://en.wikipedia.org/wiki/New_Hampshire,ok,New Hampshire,,U.S. state
+NJ,https://en.wikipedia.org/wiki/New_Jersey,ok,New Jersey,,U.S. state
+NM,https://en.wikipedia.org/wiki/New_Mexico,ok,New Mexico,,U.S. state
+NY,https://en.wikipedia.org/wiki/New_York_(state),ok,New York (state),,U.S. state
+NC,https://en.wikipedia.org/wiki/North_Carolina,ok,North Carolina,,U.S. state
+ND,https://en.wikipedia.org/wiki/North_Dakota,ok,North Dakota,,U.S. state
+OH,https://en.wikipedia.org/wiki/Ohio,ok,Ohio,,U.S. state
+OK,https://en.wikipedia.org/wiki/Oklahoma,ok,Oklahoma,,U.S. state
+OR,https://en.wikipedia.org/wiki/Oregon,ok,Oregon,,U.S. state
+PA,https://en.wikipedia.org/wiki/Pennsylvania,ok,Pennsylvania,,U.S. state
+RI,https://en.wikipedia.org/wiki/Rhode_Island,ok,Rhode Island,,U.S. state
+SC,https://en.wikipedia.org/wiki/South_Carolina,ok,South Carolina,,U.S. state
+SD,https://en.wikipedia.org/wiki/South_Dakota,ok,South Dakota,,U.S. state
+TN,https://en.wikipedia.org/wiki/Tennessee,ok,Tennessee,,U.S. state
+TX,https://en.wikipedia.org/wiki/Texas,ok,Texas,,U.S. state
+UT,https://en.wikipedia.org/wiki/Utah,ok,Utah,,U.S. state
+VT,https://en.wikipedia.org/wiki/Vermont,ok,Vermont,,U.S. state
+VA,https://en.wikipedia.org/wiki/Virginia,ok,Virginia,,U.S. state
+WA,https://en.wikipedia.org/wiki/Washington_(state),ok,Washington (state),,U.S. state
+WV,https://en.wikipedia.org/wiki/West_Virginia,ok,West Virginia,,U.S. state
+WI,https://en.wikipedia.org/wiki/Wisconsin,ok,Wisconsin,,U.S. state
+WY,https://en.wikipedia.org/wiki/Wyoming,ok,Wyoming,,U.S. state
+DC,"https://en.wikipedia.org/wiki/Washington,_D.C.",ok,"Washington, D.C.",,Capital city of the United States
+MX,https://en.wikipedia.org/wiki/Mexico,ok,Mexico,,Country in North America
+MX-CHH,https://en.wikipedia.org/wiki/Chihuahua_(state),ok,Chihuahua (state),,State of Mexico
+MX-COA,https://en.wikipedia.org/wiki/Coahuila,ok,Coahuila,,State of Mexico
+MX-NLE,https://en.wikipedia.org/wiki/Nuevo_León,ok,Nuevo León,,State of Mexico
+MX-TAM,https://en.wikipedia.org/wiki/Tamaulipas,ok,Tamaulipas,,State of Mexico
+tx-legislature,https://en.wikipedia.org/wiki/Texas_Legislature,ok,Texas Legislature,,Legislative branch of the state government of Texas
+tx-senate,https://en.wikipedia.org/wiki/Texas_Senate,ok,Texas Senate,,Upper house of the Texas Legislature
+tx-house,https://en.wikipedia.org/wiki/Texas_House_of_Representatives,ok,Texas House of Representatives,,Lower house of the Texas Legislature
+tx-governor,https://en.wikipedia.org/wiki/Governor_of_Texas,ok,Governor of Texas,,Chief Executive of the U.S. state of Texas
+tx-supreme,https://en.wikipedia.org/wiki/Supreme_Court_of_Texas,ok,Supreme Court of Texas,,Highest court in the U.S. state of Texas for civil appeals
+tx-cca,https://en.wikipedia.org/wiki/Texas_Court_of_Criminal_Appeals,ok,Texas Court of Criminal Appeals,,Highest court in the U.S. state of Texas for criminal matters
+harris,"https://en.wikipedia.org/wiki/Harris_County,_Texas",ok,"Harris County, Texas",,"County in Texas, U.S."
+houston,https://en.wikipedia.org/wiki/Houston,ok,Houston,,"Largest city in Texas, United States"

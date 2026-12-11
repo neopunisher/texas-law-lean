@@ -512,4 +512,107 @@ example : maxAward { economic := 2_000_00, mentalAnguish := 1_000_00, state := .
 -- No mental state found: mental anguish is not recoverable at all.
 example : b1Actual { economic := 2_000_00, mentalAnguish := 1_000_00 } = 2_000_00 := by decide
 
+namespace CaseLaw
+
+/-- `maxAward` (knowing case), `knowing_additional`, `mental_anguish_only_trebled_if_intentional`. -/
+def knowingAnguishOutsideCeiling : OpenQuestion where
+  sections := [(.BC, "17.50")]
+  question := "On a knowing finding, § 17.50(b)(1) lets the consumer recover mental anguish and \
+    lets the trier of fact award 'not more than three times the amount of economic damages'. \
+    Is mental anguish recovered on top of that 3x-economic total, or must the whole award \
+    (economic plus mental anguish) stay within it?"
+  assumed := "On top: the knowing maximum is 3 x economic + mental anguish (`maxAward`)."
+
+/-- `hMax`, `h_recovers_more`. -/
+def hMultipleMentalState : OpenQuestion where
+  sections := [(.BC, "17.50")]
+  question := "Under § 17.50(h), does the 'total of not more than three times actual damages, \
+    in accordance with that subsection' still require a knowing or intentional finding, and is \
+    the same 3x total available on a knowing finding as on an intentional one?"
+  assumed := "Yes to both: no multiple without a knowing or intentional finding, and 3 x actual \
+    damages for either (`hMax`)."
+
+/-- `Notice.received`, `aGiven`, `aReceived`, `aSatisfied`. -/
+def givingWithoutReceipt : OpenQuestion where
+  sections := [(.BC, "17.505")]
+  question := "Does a consumer 'give written notice to the person' under § 17.505(a) by sending \
+    a proper notice that the person never receives, given that (c) and (d)(1) speak of receipt?"
+  assumed := "Yes: giving and receiving are separate facts; (a) is met by giving (`aGiven`), and \
+    receipt (`Notice.received`) matters only to (c)."
+
+/-- `dByCourt`. -/
+def providedMeansGiven : OpenQuestion where
+  sections := [(.BC, "17.505")]
+  question := "In § 17.505(d)'s first sentence, is 'notice was not provided as required by this \
+    section' about the consumer giving notice under (a), or about the person receiving it?"
+  assumed := "Giving: a court abates only when notice was not given as (a) requires \
+    (`dByCourt` uses `aGiven`)."
+
+/-- `cApplies`, `cPleaAllowed`, `dAutomatic`, `dByCourt`, `no_damages_no_notice`. -/
+def pleaOnlyInB1Suits : OpenQuestion where
+  sections := [(.BC, "17.505")]
+  question := "Does a plea in abatement under § 17.505(c) lie only in a suit seeking (b)(1) \
+    damages, since it refers to notice 'as required by Subsection (a)', or in any suit under \
+    the subchapter where (b) does not apply?"
+  assumed := "Only in a suit seeking § 17.50(b)(1) damages to which (b) does not apply \
+    (`cApplies` = `aRequired`)."
+
+/-- `dAutomatic`, `abatedOn`, `false_plea_abates_zero_days`. -/
+def automaticAbatementConditions : OpenQuestion where
+  sections := [(.BC, "17.505")]
+  question := "Does automatic abatement under § 17.505(d) ('a plea in abatement ... filed under \
+    Subsection (c)') require that the plea be filed within (c)'s 30-day window in a suit to which \
+    (c) applies, and does it occur on a verified, uncontroverted allegation of non-receipt even \
+    if the person did in fact receive notice?"
+  assumed := "Yes to both: `dAutomatic` requires `cApplies`, `cTimely`, (d)(1) and (d)(2), and \
+    does not check actual receipt."
+
+/-- `dByCourt`, `plea_deadline`. -/
+def courtAbatementNeedsTimelyPlea : OpenQuestion where
+  sections := [(.BC, "17.505")]
+  question := "Can a court abate under § 17.505(d)'s first sentence ('entitled to an abatement \
+    because notice was not provided') when no plea was filed within (c)'s 30-day window?"
+  assumed := "No: the entitlement comes from a timely plea under (c) (`dByCourt` requires \
+    `cTimely`)."
+
+/-- `eEnd`, `runsOn`, `no_complying_notice_no_end`, `complying_notice_ends_abatement_at_once`. -/
+def eComplianceMeansContents : OpenQuestion where
+  sections := [(.BC, "17.505")]
+  question := "In § 17.505(e), does notice 'served in compliance with Subsection (a)' mean a \
+    notice with (a)'s contents (written, reasonable detail, amounts), since (a)'s 60-days-before-\
+    suit timing cannot be met after suit is filed; and can a pre-suit notice that met (a) serve \
+    as that notice?"
+  assumed := "Contents only (`eEnd` checks `aContents`); a complying pre-suit notice counts, and \
+    with no complying notice the abatement has no end."
+
+/-- `runsOn`, the worked cases at day 184 / 185. -/
+def untilSixtiethDayExclusive : OpenQuestion where
+  sections := [(.BC, "17.505")]
+  question := "Under § 17.505(e), an abatement 'continues until the 60th day after' service: may \
+    the suit proceed on that 60th day, or only on the day after?"
+  assumed := "On the 60th day: the abatement runs through notice + 59 (`runsOn`)."
+
+/-- `bLimitations`, `b`, `limitations_excuses_notice`. -/
+def limitationsImpracticability : OpenQuestion where
+  sections := [(.BC, "17.505")]
+  question := "Under § 17.505(b), is 60 days' notice 'rendered impracticable by reason of the \
+    necessity of filing suit' to beat limitations measured from when the consumer was first \
+    able to give notice, or from when the consumer actually set out to sue, so that a consumer \
+    who waited until shortly before limitations ran is excused?"
+  assumed := "From the first day the consumer could give notice (`Suit.readyDay`); a consumer \
+    who delays is not excused (`bLimitations`)."
+
+theorem knowingAnguishOutsideCeiling_settled : Settled knowingAnguishOutsideCeiling := sorry
+theorem hMultipleMentalState_settled : Settled hMultipleMentalState := sorry
+theorem givingWithoutReceipt_settled : Settled givingWithoutReceipt := sorry
+theorem providedMeansGiven_settled : Settled providedMeansGiven := sorry
+theorem pleaOnlyInB1Suits_settled : Settled pleaOnlyInB1Suits := sorry
+theorem automaticAbatementConditions_settled : Settled automaticAbatementConditions := sorry
+theorem courtAbatementNeedsTimelyPlea_settled : Settled courtAbatementNeedsTimelyPlea := sorry
+theorem eComplianceMeansContents_settled : Settled eComplianceMeansContents := sorry
+theorem untilSixtiethDayExclusive_settled : Settled untilSixtiethDayExclusive := sorry
+theorem limitationsImpracticability_settled : Settled limitationsImpracticability := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.BC.DtpaDamagesAndNotice

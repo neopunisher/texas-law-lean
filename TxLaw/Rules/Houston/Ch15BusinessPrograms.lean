@@ -1,0 +1,553 @@
+import TxLaw.Rules.Core
+import TxLaw.Houston.Gen
+
+/-!
+# Houston Code of Ordinances, Chapter 15: business programs (Articles V, VI, XI, XII)
+
+Written from the printed code (Supplement No. 92; Chapter 15 as amended through
+Ord. No. 2025-378). The rest of the chapter is in `Ch15Contracts.lean`.
+
+Written out:
+
+* Article V, minority, women and small business enterprises: the five-year
+  review (§ 15-81); goal-oriented and regulated contracts, the 51 percent
+  ownership tests and the "more than 50 percent" commercially useful function
+  (§ 15-82); the exceptions (§ 15-83); three-year certification and the
+  subcontracting limit (§ 15-84); department plans above $3,000,000 and their
+  deadlines (§ 15-84.1); the plan before execution (§ 15-85); suspension up to
+  five years (§ 15-86); the size review and its 20 business days (§ 15-87); the
+  60-day appeal and waiver, the ten-day hearing request, the 30-day hearing, the
+  55 percent sales test and two of four criteria (§ 15-88); ineligibility after
+  a year and reinstatement (§ 15-89);
+* Article VI, persons with disabilities: the definitions (§ 15-91), the program
+  (§ 15-92), certification and its 30-day hearing (§ 15-93), three-year terms
+  and dual certification (§ 15-94), confidentiality (§ 15-95);
+* Article XI, Hire Houston First: principal place of business (§ 15-176), the
+  three and five percent preferences (§§ 15-177 to 15-179), points (§ 15-180),
+  exceptions (§ 15-181), the effective date (§ 15-182);
+* Article XII, veteran-owned businesses: the definitions (§ 15-184), the
+  program (§ 15-185), certification (§ 15-186), the preferences (§§ 15-187 to
+  15-189), points (§ 15-190), exceptions (§ 15-191), the effective date
+  (§ 15-192).
+
+Findings, each stated as a theorem:
+
+* **Broken cross-references.** §§ 15-187, 15-188 and 15-189 make the veteran
+  preferences "subject to the provisions of section 15-98", which is reserved;
+  the exceptions are in § 15-191 (`veteran_exceptions_in_15_191`). § 15-190(a)
+  certifies veterans "in accordance with Section 15-93", the disability
+  certification; veteran certification is § 15-186. § 15-89(g) speaks of
+  "reinstatement under subsection (b)(4)"; (b) has no (4), and the waiver ground
+  is (d)(4) (`reinstatement_ground_is_d4`). § 15-93(e) cites "section
+  15-84(8)(a)"; the grievance procedure is § 15-84(b)(8)a.
+* **False forms are not the debarment ground cited.** §§ 15-180(e) and 15-190(e)
+  make a false form "grounds for debarment per section 15-103(1)(c)", which is
+  failing to pay employees or theft of services (`false_form_not_15_103_1c`); a
+  false form fits § 15-103(3) or (4) instead.
+* **Fifty percent exactly.** § 15-82 counts a firm's work toward a goal only if
+  it performs "more than 50 percent"; § 15-84(b)(8)d.(i) lets it subcontract "no
+  more than 50 percent". A firm that does exactly half meets the second and fails
+  the first (`exactly_half`).
+* **Goal-oriented and regulated contracts are disjoint, and leave a gap.** One
+  needs bids "required by law", the other "not required"; a $500,000
+  construction contract that must be bid is neither (`goal_and_regulated_gap`).
+* **The two local preferences can conflict.** § 15-178 requires a preference for
+  a local business and § 15-188 one for a veteran-owned business; when the
+  lowest bidder is neither and one of each is within three percent, at most one
+  preference can be honoured (`preferences_conflict`).
+* **Hire Houston First reaches past Local Government Code § 271.9051**, which it
+  invokes in § 15-181(c): the statute lets a city prefer a local bidder within
+  five percent for construction under $100,000 and other purchases under
+  $500,000, while §§ 15-177(a) and 15-178(a)(2) apply three percent to contracts
+  of any size from $100,000 up (`hhf_beyond_271_9051`). Other authority may
+  support it; this file does not decide that.
+* **$100,000 exactly.** The three-percent tier of §§ 15-177, 15-178 starts at
+  "$100,000.00 or more", but § 15-181(b) asks for a written determination only
+  for "purchases over $100,000.00" (`hundred_thousand_seam`).
+* **A vacuous range and a misprint in § 15-184.** A disabled veteran has a
+  rating "between zero and one-hundred percent", which every rating is
+  (`rating_range_vacuous`); a service-disabled veteran-owned business is one
+  owned by "service-owned veterans", a term defined nowhere.
+
+Choices, each marked "**A choice:**" where made: shares and percentages are in
+hundredths of a percent; "within three percent" of a bid includes three percent
+exactly.
+
+Not modelled: the OBO's procedures, reports and register (§§ 15-83(a)–(b),
+15-84(b)), whether a firm is in fact "owned, controlled and managed", whether
+efforts were in "good faith", and what an impairment "substantially limits"
+(Bool inputs). A reading aid, not legal advice.
+-/
+
+namespace TxLaw.Rules.Houston.Ch15BusinessPrograms
+
+open TxLaw.Rules
+
+/-- The state sections the programs rest on or invoke: the local-preference
+statute, competitive purchasing, professional services, and historically
+underutilized businesses. -/
+def cites : List (Code × String) :=
+  [(.LG, "271.9051"), (.LG, "252.021"), (.LG, "252.0215"), (.GV, "2254.004")]
+
+#guard citesExist cites
+
+/-- The Houston sections this file writes out. -/
+def houstonCites : List String :=
+  ["15-81", "15-82", "15-83", "15-84", "15-84.1", "15-85", "15-86", "15-87", "15-88", "15-89",
+   "15-91", "15-92", "15-93", "15-94", "15-95",
+   "15-176", "15-177", "15-178", "15-179", "15-180", "15-181", "15-182",
+   "15-184", "15-185", "15-186", "15-187", "15-188", "15-189", "15-190", "15-191", "15-192"]
+
+#guard houstonCites.all fun l =>
+  TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
+
+/-! ## Article V: MWSBE -/
+
+/-- § 15-81(b): "At least every five years the city shall make its best efforts
+to initiate a review". Years since the last review. -/
+def reviewDue (yearsSinceLast : Nat) : Bool := 5 ≤ yearsSinceLast
+
+/-- The kind of a contract for § 15-82. -/
+inductive Kind where
+  | construction | goodsOrServices | professional
+  deriving DecidableEq, Repr
+
+/-- § 15-82 "Goal-oriented contract": "anticipated for construction work in
+excess of $1,000,000.00 and for the supply of goods or nonpersonal or
+nonprofessional services in excess of $100,000.00: a. For which competitive bids
+are required by law; b." not within a federal program; "c." with significant
+subcontracting potential. Cents. -/
+def goalOriented (k : Kind) (c : Cents) (bidsRequired federal potential : Bool) : Bool :=
+  (match k with
+   | .construction => 1_000_000_00 < c
+   | .goodsOrServices => 100_000_00 < c
+   | .professional => false) && bidsRequired && !federal && potential
+
+/-- § 15-82 "Regulated contract": "a. For which competitive bids are not required
+by law; b." not federal; "c." with potential or enough MWSBE primes. -/
+def regulated (bidsRequired federal potentialOrPrimes : Bool) : Bool :=
+  !bidsRequired && !federal && potentialOrPrimes
+
+/-- Never both. -/
+theorem goal_regulated_disjoint (k : Kind) (c : Cents) (b f p q : Bool) :
+    ¬ (goalOriented k c b f p = true ∧ regulated b f q = true) := by
+  intro ⟨h1, h2⟩
+  cases b <;> simp_all [goalOriented, regulated]
+
+/-- **Finding.** A $500,000 construction contract that must be bid is neither. -/
+theorem goal_and_regulated_gap :
+    goalOriented .construction 500_000_00 true false true = false ∧
+    regulated true false true = false := by decide
+
+/-- § 15-82 MBE and WBE: a sole proprietor, or "at least 51 percent of the stock
+or ... assets ... owned, controlled and managed" by minority persons or women, or
+certified elsewhere; and the majority owner's net worth within the OBO threshold.
+Shares in hundredths of a percent. -/
+def ownershipTest (soleProprietor : Bool) (qualifyingShareBp : Nat) (certifiedElsewhere : Bool)
+    (netWorthOk : Bool) : Bool :=
+  (soleProprietor || 5_100 ≤ qualifyingShareBp || certifiedElsewhere) && netWorthOk
+
+example : ownershipTest false 5_100 false true = true ∧ ownershipTest false 5_099 false true = false := by
+  decide
+
+/-- § 15-82 "Commercially useful function": "MWSBEs shall be responsible for
+performing more than 50 percent of the task or group of tasks being counted
+toward the applicable participation goal unless ... a waiver". -/
+def countsTowardGoal (performedBp : Nat) (waiver : Bool) : Bool := waiver || 5_000 < performedBp
+
+/-- § 15-84(b)(8)d.(i): "no more than 50 percent of their work may be
+subcontracted, without a specific waiver". -/
+def subcontractingOk (subcontractedBp : Nat) (waiver : Bool) : Bool := waiver || subcontractedBp ≤ 5_000
+
+/-- **Finding.** Performing exactly half: allowed by § 15-84, not counted by § 15-82. -/
+theorem exactly_half :
+    subcontractingOk 5_000 false = true ∧ countsTowardGoal (10_000 - 5_000) false = false := by decide
+
+/-- § 15-83(c)(1): MWSBE provisions need not apply if "a. A public or
+administrative emergency exists"; "b." the work is specialized; "c." an
+unwarranted burden; "d." negligible participation; and the director "shall
+certify that determination in writing prior to the award". -/
+def provisionsMayBeSkipped (emergency specialized burden negligible certifiedBeforeAward : Bool) : Bool :=
+  (emergency || specialized || burden || negligible) && certifiedBeforeAward
+
+/-- § 15-84(c): certification "valid for a period of three years from the date of
+certification", reviewed "on an annual basis"; § 15-94(a) the same for PDBEs.
+Days; **A choice:** a year is 365 days. -/
+def certificationValid (certifiedDay day : Nat) : Bool := certifiedDay ≤ day && day < certifiedDay + 3 * 365
+
+/-- § 15-84(c): reviews "on an annual basis" during the three-year term. -/
+def annualReviewsDuringTerm : Nat := 3
+
+/-- § 15-84.1(b): a department that procured "in excess of three million dollars
+during the fiscal year ending on June 30th of the preceding calendar year" files
+a plan for the fiscal year beginning July 1, "not later than June 15th"; (e):
+amendments reach council "not less than 30 days prior to the proposed date of
+implementation". Dates as (month, day). -/
+def planRequired (priorYearSpend : Cents) : Bool := 3_000_000_00 < priorYearSpend
+
+/-- § 15-84.1(b): plans "not later than June 15th"; a date as (month, day). -/
+def planTimely (filed : Nat × Nat) : Bool := filed.1 < 6 || (filed.1 = 6 && filed.2 ≤ 15)
+
+/-- § 15-84.1(e): amendments to council "not less than 30 days prior to the proposed date of implementation". -/
+def amendmentTimely (submittedDay implementDay : Nat) : Bool := submittedDay + 30 ≤ implementDay
+
+/-- The year measured ends June 30 of the year before the plan is due, so it
+ends a full year before the plan year begins on July 1. -/
+theorem measured_year_lags (planYear : Nat) :
+    let measuredYearEnds := planYear - 1
+    planYear - measuredYearEnds = 1 ∨ planYear = 0 := by
+  by_cases h : planYear = 0 <;> simp [h]; omega
+
+/-- § 15-85: "Before execution of any contract ... for which a MWSBE goal has
+been established, a bidder ... shall submit a plan ... or documentation
+demonstrating its proof of good faith efforts"; afterwards it follows the plan
+unless the OBO director approves a deviation. "it is not a requirement that a
+contractor meet its goal". -/
+def contractorCompliant (planBeforeExecution followsPlan deviationApproved goodFaith : Bool) : Bool :=
+  planBeforeExecution && (followsPlan || deviationApproved) && goodFaith
+
+/-- Missing the goal is no breach if efforts were in good faith. -/
+example : contractorCompliant true true false true = true := rfl
+
+/-- § 15-86(a): suspension "for a period up to, but not to exceed, five years".
+Months. -/
+def suspensionOk (months : Nat) : Bool := months ≤ 60
+
+/-- § 15-87(a): size by "the average of the gross receipts for the prior three
+years and the average number of employees for the 12 calendar months
+immediately preceding". (d): at or above the SBA standard, the firm is an
+established business enterprise. -/
+def averageReceipts (r1 r2 r3 : Nat) : Nat := (r1 + r2 + r3) / 3
+
+/-- § 15-87(d): a firm "whose size meets or exceeds the size standard" is an established business enterprise. -/
+def established (avgReceipts sbaStandard : Nat) : Bool := sbaStandard ≤ avgReceipts
+
+/-- "meets or exceeds": at the standard is established. -/
+example : established (averageReceipts 9 10 11) 10 = true := by decide
+
+/-- § 15-87(c): documents "not later than 20 business days following the date of
+mailing of the request". Business days on a Monday-first week, no holidays. -/
+def businessDaysBetween (fromDay toDay : Nat) : Nat :=
+  ((List.range (toDay - fromDay)).filter fun i => (fromDay + i + 1) % 7 < 5).length
+
+/-- § 15-87(c): documents "not later than 20 business days following the date of mailing of the request". -/
+def documentsTimely (mailedDay producedDay : Nat) : Bool :=
+  mailedDay ≤ producedDay && businessDaysBetween mailedDay producedDay ≤ 20
+
+/-- Mailed Monday (day 0), the 20th business day is the Monday four weeks on. -/
+example : documentsTimely 0 28 = true ∧ documentsTimely 0 29 = false := by decide
+
+/-- § 15-88(c)–(d): an appeal or waiver request "no later than 60 days following
+the date of mailing of the notice"; after a notice that the classification
+stands, a hearing request "within ten days"; (e): the hearing "not later than 30
+days following receipt of the request" (extendable for cause). -/
+def appealTimely (mailedDay filedDay : Nat) : Bool := mailedDay ≤ filedDay && filedDay ≤ mailedDay + 60
+
+/-- § 15-88(c): a hearing request "within ten days of the date of mailing of the notice". -/
+def hearingRequestTimely (mailedDay filedDay : Nat) : Bool := mailedDay ≤ filedDay && filedDay ≤ mailedDay + 10
+
+/-- § 15-88(e): the hearing "not later than 30 days following receipt of the request", unless extended "for good and sufficient cause". -/
+def hearingTimely (receivedDay hearingDay : Nat) (extendedForCause : Bool) : Bool :=
+  extendedForCause || hearingDay ≤ receivedDay + 30
+
+/-- § 15-88(d): the four waiver criteria, of which (f) requires "at least two";
+(d)(2): "55 percent or more of the enterprise's sales ... are not related to city
+contracts". -/
+structure WaiverFacts where
+  profitability : Bool
+  nonCitySalesBp : Nat
+  bonding : Bool
+  positiveComparison : Bool
+
+/-- § 15-88(d)(2): "55 percent or more of the enterprise's sales ... are not related to city contracts". -/
+def salesCriterion (w : WaiverFacts) : Bool := 5_500 ≤ w.nonCitySalesBp
+
+/-- § 15-88(d)(1)–(4): how many of the four waiver criteria are shown. -/
+def criteriaMet (w : WaiverFacts) : Nat :=
+  [w.profitability, salesCriterion w, w.bonding, w.positiveComparison].countP id
+
+/-- § 15-88(f): a waiver "justified by at least two of the criteria". -/
+def waiverJustified (w : WaiverFacts) : Bool := 2 ≤ criteriaMet w
+
+example : waiverJustified ⟨true, 5_500, false, false⟩ = true ∧
+    waiverJustified ⟨true, 5_499, false, false⟩ = false := by decide
+
+/-- The fastest statutory path through § 15-88 ends within a year of the notice,
+before § 15-89(a)'s ineligibility: 60 days to appeal, 10 to ask for a hearing, 30
+to hold it. The director's own decision times and extensions are not bounded. -/
+theorem appeal_path_fits_in_year : 60 + 10 + 30 < 365 := by decide
+
+/-- § 15-89(a): "Upon the expiration of one year following the notice of
+classification ..., and in the absence of any withdrawal ..., each certified
+MWSBE so classified shall be ineligible". Days. -/
+def ineligible (noticeDay day : Nat) (withdrawn : Bool) : Bool := !withdrawn && noticeDay + 365 ≤ day
+
+/-- § 15-89(d): reinstatement "No sooner than one year following the date of
+program ineligibility", on one of four grounds; (f): decided "Within 30 days",
+a denial set for hearing "within 30 days"; (h): notice "within ten days" after
+the hearing; no new application "until the expiration of one year from the date
+of the denial". -/
+def reinstatementMayApply (ineligibleDay day : Nat) (lastDenial : Option Nat) : Bool :=
+  ineligibleDay + 365 ≤ day &&
+  match lastDenial with
+  | some d => d + 365 ≤ day
+  | none => true
+
+/-- The paragraphs of § 15-89 and their items. -/
+def items15_89 : List (Char × Nat) := [('d', 1), ('d', 2), ('d', 3), ('d', 4)]
+
+/-- **Finding.** § 15-89(g) speaks of "reinstatement under subsection (b)(4)";
+only (d) has a (4), the waiver ground. -/
+theorem reinstatement_ground_is_d4 : ('b', 4) ∉ items15_89 ∧ ('d', 4) ∈ items15_89 := by decide
+
+/-! ## Article VI: persons with disabilities -/
+
+/-- § 15-91 "Person with a disability": "a disabled veteran or citizen or legal
+resident alien ... who has a presently existing, medically determined physical or
+mental impairment of a chronic or permanent character which substantially limits
+one or more of his or her major life activities", not currently using illegal
+drugs or abusing alcohol. -/
+structure Applicant where
+  disabledVeteranWithRating : Bool
+  citizenOrResident : Bool
+  medicallyDetermined : Bool
+  chronic : Bool
+  substantiallyLimits : Bool
+  currentAbuse : Bool
+
+/-- § 15-91 "Person with a disability", with § 15-93(b)'s route for disabled veterans. -/
+def personWithDisability (a : Applicant) : Bool :=
+  !a.currentAbuse &&
+  (a.disabledVeteranWithRating ||
+   (a.citizenOrResident && a.medicallyDetermined && a.chronic && a.substantiallyLimits))
+
+/-- § 15-93(b): a disabled veteran with a VA rating or DoD determination skips the
+diagnostic criteria; (b)(3): "The existence of a physical or mental impairment
+alone, without substantial and continuing functional limitations ..., does not
+satisfy the requirements". -/
+example : personWithDisability ⟨false, true, true, true, false, false⟩ = false := by decide
+
+/-- § 15-91 PDBE: the same 51 percent test as § 15-82 (without certification
+elsewhere). -/
+def pdbe (soleProprietor : Bool) (shareBp : Nat) (netWorthOk : Bool) : Bool :=
+  ownershipTest soleProprietor shareBp false netWorthOk
+
+/-- § 15-92(c): "Percentage goals for PDBEs shall be separate and apart from
+percentage goals ... with MWSBEs"; § 15-94(c): a dual-certified firm "shall not
+be permitted to participate in both a MWSBE goal and a PDBE goal in the same
+contract". The goals a firm's participation counts toward in one contract. -/
+def goalsCounted (mwsbe pdbeCert : Bool) (choosePdbe : Bool) : List String :=
+  if mwsbe && pdbeCert then (if choosePdbe then ["PDBE"] else ["MWSBE"])
+  else (if mwsbe then ["MWSBE"] else []) ++ (if pdbeCert then ["PDBE"] else [])
+
+theorem dual_counts_once (c : Bool) : (goalsCounted true true c).length = 1 := by
+  cases c <;> decide
+
+/-- § 15-93(e): when questions exist, a hearing "not later than 30 days following
+the date of mailing of the notice". -/
+def pdbeHearingTimely (mailedDay hearingDay : Nat) : Bool := hearingDay ≤ mailedDay + 30
+
+/-- § 15-95: PDBE application information "may be disclosed ... only pursuant to
+the requirements of a statute or the order of a court". -/
+def disclosureOk (statute courtOrder : Bool) : Bool := statute || courtOrder
+
+/-! ## Article XI: Hire Houston First -/
+
+/-- § 15-176 "Principal place of business": headquartered in the city (or local
+area), or "an established place or places of business ... from which 20% or more
+of the entity's workforce are regularly based" and with a substantial role; not
+a mail drop. Workforce shares in hundredths of a percent. -/
+def principalPlace (headquartered : Bool) (workforceBp : Nat) (substantialRole mailDropOnly : Bool) :
+    Bool :=
+  !mailDropOnly && (headquartered || (2_000 ≤ workforceBp && substantialRole))
+
+/-- Where a business is, for the preferences. -/
+inductive Locale where
+  | city | localArea | outside
+  deriving DecidableEq, Repr
+
+/-- `bid` is within `pct` percent of `lowest`. **A choice:** inclusive. -/
+def within (pct : Nat) (bid lowest : Cents) : Bool := 100 * bid ≤ (100 + pct) * lowest
+
+/-- §§ 15-177, 15-178(a): "within three percent" for contracts "of $100,000.00 or
+more", "within five percent" for those under. -/
+def marginPct (value : Cents) : Nat := if 100_000_00 ≤ value then 3 else 5
+
+/-- § 15-177: for personal property, if a city business bids within the margin of
+the lowest bid from a non-city business, the city "shall ... enter into a
+contract ... with: (1) The lowest bidder; or (2) The bidder that is a city
+business". The bidders the city may choose. -/
+def goodsChoices (value lowest cityBid : Cents) (lowestIsCity : Bool) : List String :=
+  if !lowestIsCity && within (marginPct value) cityBid lowest then ["lowest", "city business"]
+  else ["lowest"]
+
+example : goodsChoices 50_000_00 100_00 105_00 false = ["lowest", "city business"] ∧
+    goodsChoices 50_000_00 100_00 106_00 false = ["lowest"] ∧
+    goodsChoices 200_000_00 100_00 104_00 false = ["lowest"] := by decide
+
+/-- § 15-178(a): for services, the department "shall ... grant a preference to a
+local business. In no event shall a contract for services be granted to a local
+business that is not within" the margin. -/
+def servicesMayPreferLocal (value lowest localBid : Cents) : Bool := within (marginPct value) localBid lowest
+
+/-- § 15-179: under $50,000, not on a blanket order, the city "shall ... select
+vendors ... with a principal place of business in the local area, provided that
+any such vendor's bid is no more than five percent greater than the lowest bid",
+when the lowest is neither city nor local. -/
+def smallPurchaseMustPreferLocal (value lowest localBid : Cents) (blanket lowestIsLocal : Bool) : Bool :=
+  value < 50_000_00 && !blanket && !lowestIsLocal && within 5 localBid lowest
+
+/-- § 15-180(d): points "the highest number ... to a city business, the next
+higher number ... to a local business, and no points to a business located
+outside". Any increasing scale; here 2, 1, 0. -/
+def hhfPoints : Locale → Nat
+  | .city => 2
+  | .localArea => 1
+  | .outside => 0
+
+/-- § 15-181(a): no preference where "the federal government participates ... or
+the city acts as a conduit for federal money"; (b): none where the department
+determines it would "unduly interfere", in writing and approved "In cases of
+purchases over $100,000.00"; (c): none for telecommunications or information
+services. -/
+def hhfApplies (federal unduly writtenAndApproved telecom : Bool) (value : Cents) : Bool :=
+  !federal && !telecom && !(unduly && (value ≤ 100_000_00 || writtenAndApproved))
+
+/-- **Finding.** At exactly $100,000 the three-percent tier applies, yet an
+opt-out needs no writing. -/
+theorem hundred_thousand_seam :
+    marginPct 100_000_00 = 3 ∧ hhfApplies false true false false 100_000_00 = false ∧
+    hhfApplies false true false false 100_000_01 = true := by decide
+
+/-- § 15-182: "effective as to solicitations for procurements published on or
+after September 1, 2011". -/
+def hhfInForce (published : Day) : Bool := decide (date 2011 9 1 ≤ published)
+
+/-- Local Government Code § 271.9051(b): a city may prefer a bidder whose
+principal place of business is in the city "within five percent of the lowest
+bid" for "a contract for construction services in an amount of less than
+$100,000 or a contract for other purchases in an amount of less than $500,000". -/
+def statuteAllowsLocalPreference (construction : Bool) (value : Cents) : Bool :=
+  if construction then value < 100_000_00 else value < 500_000_00
+
+/-- **Finding.** Hire Houston First prefers within three percent on a $2,000,000
+construction contract and a $600,000 purchase of goods, both beyond
+§ 271.9051(b). -/
+theorem hhf_beyond_271_9051 :
+    servicesMayPreferLocal 2_000_000_00 100_00 103_00 = true ∧
+    statuteAllowsLocalPreference true 2_000_000_00 = false ∧
+    goodsChoices 600_000_00 100_00 103_00 false = ["lowest", "city business"] ∧
+    statuteAllowsLocalPreference false 600_000_00 = false := by decide
+
+/-! ## Article XII: veteran-owned businesses -/
+
+/-- § 15-184 "Disabled veteran": a VA "service-connected disability rating
+between zero and one-hundred percent". Ratings run 0 to 100. -/
+def ratingInRange (pct : Nat) : Bool := pct ≤ 100
+
+/-- **Finding.** Every rating the VA can give is in the range, so the range adds
+nothing beyond having a rating. -/
+theorem rating_range_vacuous : (List.range 101).all ratingInRange = true := by decide
+
+/-- § 15-184 VOSB and SDVOSB: an SBE "not less than fifty-one (51) percent owned,
+controlled and managed by one or more veterans", or for a public company 51
+percent of the stock. -/
+def vosb (isSBE : Bool) (veteranShareBp : Nat) : Bool := isSBE && 5_100 ≤ veteranShareBp
+
+/-- § 15-185(a): the Article V program applies to VOSBs "in the same manner as to
+MWSBEs"; § 15-186(a): the city "may rely on a party's inclusion in the dataset
+... maintained by the U.S. Small Business Administration"; (c): false
+documentation "is grounds for suspension or debarment". -/
+def vosbCertified (oboMethodology sbaDataset otherEntity : Bool) : Bool :=
+  oboMethodology || sbaDataset || otherEntity
+
+/-- Where Chapter 15 states the veteran preferences' exceptions. -/
+def isReserved (n : Nat) : Bool := 96 ≤ n && n ≤ 99
+
+/-- **Finding.** §§ 15-187 to 15-189 are "subject to the provisions of section
+15-98", a reserved number; the exceptions are § 15-191. -/
+theorem veteran_exceptions_in_15_191 : isReserved 98 = true ∧ isReserved 191 = false := by decide
+
+/-- §§ 15-187, 15-188: the same three and five percent margins for a VOSB or
+SDVOSB; § 15-189: under $50,000, within five percent. -/
+def veteranChoices (value lowest vetBid : Cents) (lowestIsVet : Bool) : List String :=
+  if !lowestIsVet && within (marginPct value) vetBid lowest then ["lowest", "veteran business"]
+  else ["lowest"]
+
+/-- § 15-190(d): "the highest number of points to a VOSB or SDVOSB and no points
+to a business that is not". -/
+def vetPoints (isVet : Bool) : Nat := if isVet then 1 else 0
+
+/-- § 15-191: the federal and "unduly interfere" exceptions of § 15-181, without
+the telecommunications exception. -/
+def vetApplies (federal unduly writtenAndApproved : Bool) (value : Cents) : Bool :=
+  !federal && !(unduly && (value ≤ 100_000_00 || writtenAndApproved))
+
+/-- § 15-192: "effective as to solicitations for procurements published on or
+after July 1, 2025". -/
+def vetInForce (published : Day) : Bool := decide (date 2025 7 1 ≤ published)
+
+/-- A service bid, for the conflict between §§ 15-178 and 15-188. -/
+structure ServiceBid where
+  amount : Cents
+  isLocal : Bool
+  isVeteran : Bool
+
+/-- The preferences the two articles each demand for a bid list: Hire Houston
+First names a local bidder within the margin; Article XII a veteran bidder. -/
+def mandatedWinners (value : Cents) (lowest : Cents) (bids : List ServiceBid) :
+    List ServiceBid × List ServiceBid :=
+  (bids.filter fun b => b.isLocal && within (marginPct value) b.amount lowest,
+   bids.filter fun b => b.isVeteran && within (marginPct value) b.amount lowest)
+
+/-- **Finding.** Lowest $100 from a bidder that is neither; a local
+non-veteran at $102 and a non-local veteran at $103: each article requires its
+own preference, and no single award satisfies both. -/
+theorem preferences_conflict :
+    let bids : List ServiceBid := [⟨100_00, false, false⟩, ⟨102_00, true, false⟩, ⟨103_00, false, true⟩]
+    let (loc, vet) := mandatedWinners 200_000_00 100_00 bids
+    loc.length = 1 ∧ vet.length = 1 ∧
+    (loc.all fun b => !b.isVeteran) = true ∧ (vet.all fun b => !b.isLocal) = true := by
+  decide
+
+/-- What §§ 15-180(e) and 15-190(e) cite: § 15-103(1)(c), "Failing to pay its
+employees as required by law or otherwise engaging in theft of services". -/
+inductive Ground103 where
+  | breachLaws | breachPayment | failingToPayEmployees | collusion
+  | usingDebarred | integrityConviction | otherConduct
+  deriving DecidableEq, Repr
+
+/-- The § 15-103 ground a false certification form falls under, if any is read
+as covering it. -/
+def coversFalseForm : Ground103 → Bool
+  | .integrityConviction | .otherConduct => true
+  | _ => false
+
+/-- **Finding.** The cited ground, (1)(c), does not describe a false form. -/
+theorem false_form_not_15_103_1c : coversFalseForm .failingToPayEmployees = false := rfl
+
+/-! ### Questions for case law -/
+
+namespace CaseLaw
+
+def preferenceOrder : OpenQuestion where
+  sections := [(.LG, "271.9051")]
+  question := "Houston Code §§ 15-178, 15-188: when a local business and a veteran-owned \
+    business are both within the margin of a lowest bid that is neither, which preference \
+    governs, and does § 15-181 or § 15-191 decide it?"
+  assumed := "Neither; the file shows only that both cannot be honoured \
+    (`preferences_conflict`)."
+
+def exactlyHalf : OpenQuestion where
+  sections := [(.LG, "252.0215")]
+  question := "Houston Code §§ 15-82, 15-84(b)(8)d.(i): does an MWSBE that performs exactly half \
+    of its work, subcontracting the other half, perform a commercially useful function?"
+  assumed := "No for counting toward a goal (§ 15-82, 'more than 50 percent'); yes for the \
+    subcontracting limit (§ 15-84)."
+
+theorem preferenceOrder_settled : Settled preferenceOrder := sorry
+theorem exactlyHalf_settled : Settled exactlyHalf := sorry
+
+end CaseLaw
+
+end TxLaw.Rules.Houston.Ch15BusinessPrograms

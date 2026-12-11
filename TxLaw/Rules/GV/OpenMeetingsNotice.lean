@@ -537,4 +537,74 @@ example : onEmergencyNotice supplement { listedBeforeSupplemental := true } = tr
     ∧ onEmergencyNotice supplement { directlyRelated := true } = true
     ∧ onEmergencyNotice supplement { } = false := by decide
 
+namespace CaseLaw
+
+/-- `businessDay`, `weekdays` and `business_day_reading_matters` depend on this. -/
+def whatIsABusinessDay : OpenQuestion where
+  sections := [(.GV, "551.043"), (.GV, "552.0031"), (.GV, "662.003")]
+  question := "Chapter 551 does not define \"business day\" for § 551.043(a). Is it every day \
+    but Saturday, Sunday and a legal holiday, or are other state holidays (as § 552.0031 \
+    provides for chapter 552) also excluded?"
+  assumed := "The ordinary sense: not a Saturday, Sunday or holiday, with the holiday \
+    calendar left as an input (`businessDay`)."
+
+/-- `aTime` and the deadline theorems for § 551.043(a) depend on this. -/
+def isPostingDayCounted : OpenQuestion where
+  sections := [(.GV, "551.043"), (.GV, "311.014")]
+  question := "Under § 551.043(a), \"for at least three business days before the scheduled \
+    date of the meeting\", is the day the notice is posted one of the three?"
+  assumed := "No: the business days strictly between posting and the meeting are counted \
+    (`aTime`), not the reading that counts a business-day posting day \
+    (`aTimeCountingPostingDay`)."
+
+/-- `b2`, `b`, `a` and `listed_kind_choice_matters` depend on this. -/
+def listedKindsNeedNoShowing : OpenQuestion where
+  sections := [(.GV, "551.045"), (.GV, "311.005")]
+  question := "Under § 551.045(b)(2), is an event of a kind listed in (A)-(D) (for example \
+    a flood) a reasonably unforeseeable situation without a separate showing that it was \
+    reasonably unforeseeable?"
+  assumed := "Yes, by § 311.005(13) (`b2`), not the narrow reading in which the list only \
+    illustrates (`b2Narrow`)."
+
+/-- `b` and `a` depend on this. -/
+def onlyIfIsTheWholeTest : OpenQuestion where
+  sections := [(.GV, "551.045")]
+  question := "§ 551.045(b) says an emergency or urgent public necessity exists \"only if\" \
+    immediate action is required because of (b)(1) or (b)(2). Is meeting that condition \
+    enough for an emergency under (a), or may something further be required?"
+  assumed := "It is enough: `b` is used as the whole test of an emergency in `a`."
+
+/-- `a` and `c` depend on this. -/
+def identifyingTheEmergencyIsCondition : OpenQuestion where
+  sections := [(.GV, "551.045")]
+  question := "If a notice under § 551.045(a) does not clearly identify the emergency or \
+    urgent public necessity as (c) requires, is the notice still \"sufficient\" under (a)?"
+  assumed := "Yes: `a` does not test (c); failing (c) matters only through (a-1)(1) (`a_1_1`)."
+
+/-- `a_1_1`, `a_1` and `onEmergencyNotice` depend on this. -/
+def relatedMatterNeedsIdentifiedEmergency : OpenQuestion where
+  sections := [(.GV, "551.045")]
+  question := "Under § 551.045(a-1)(1), may a body take up a matter directly related to the \
+    emergency when the notice does not identify the emergency as (c) requires?"
+  assumed := "No: a matter qualifies only if the notice meets (c) (`a_1_1`)."
+
+/-- `a_1_2`, `a_1` and `onEmergencyNotice` depend on this. -/
+def priorAgendaOnlyForSupplemental : OpenQuestion where
+  sections := [(.GV, "551.045")]
+  question := "Does § 551.045(a-1)(2), \"an agenda item listed on a notice of the meeting \
+    before the supplemental notice was posted\", apply only where the notice under (a) is a \
+    supplemental notice, or also to items on an earlier notice of a meeting noticed by a \
+    stand-alone emergency notice?"
+  assumed := "Only to a supplemental notice (`a_1_2`)."
+
+theorem whatIsABusinessDay_settled : Settled whatIsABusinessDay := sorry
+theorem isPostingDayCounted_settled : Settled isPostingDayCounted := sorry
+theorem listedKindsNeedNoShowing_settled : Settled listedKindsNeedNoShowing := sorry
+theorem onlyIfIsTheWholeTest_settled : Settled onlyIfIsTheWholeTest := sorry
+theorem identifyingTheEmergencyIsCondition_settled : Settled identifyingTheEmergencyIsCondition := sorry
+theorem relatedMatterNeedsIdentifiedEmergency_settled : Settled relatedMatterNeedsIdentifiedEmergency := sorry
+theorem priorAgendaOnlyForSupplemental_settled : Settled priorAgendaOnlyForSupplemental := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.GV.OpenMeetingsNotice

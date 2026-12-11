@@ -555,4 +555,61 @@ example : b071 (thirdCase 9) = .enhanced := by decide
 example : a04 { age := 18, familyPresent := true } = true ∧
     liable04 { age := 18, familyPresent := true } = false := by decide
 
+/-! ### Questions only case law can settle -/
+
+namespace CaseLaw
+
+/-- `f071`, `priorCount`, and through them `c071`, `i071`, `d1Hours`, `d2Days`. -/
+def whatIsThisSectionInF : OpenQuestion where
+  sections := [(.AL, "106.071")]
+  question := "§ 106.071(f)(1) counts a Title 3 adjudication for \"conduct described by this \
+    section\" and (f)(2) a deferred order \"for an offense alleged under this section\", but \
+    § 106.071 itself describes no conduct and creates no offense. Do these reach every offense \
+    to which the section applies under (a) (§§ 106.02, 106.025, 106.04, 106.05, 106.07)?"
+  assumed := "Yes: \"this section\" in (f) means an offense to which the section applies \
+    under (a), so every such prior disposition counts (`f071`, `priorCount`)."
+
+/-- `c071` (and so `b071`); the other reading is `c071AtOffense` (`age_at_trial_or_at_offense`). -/
+def whenIsMinorityMeasuredInC : OpenQuestion where
+  sections := [(.AL, "106.071"), (.AL, "106.01"), (.FA, "51.02")]
+  question := "§ 106.071(c) applies if \"shown at the trial ... that the defendant is a minor \
+    who is not a child\". Is minority (and not being a child) measured at trial or when the \
+    offense was committed?"
+  assumed := "At trial (`c071`, using `ageAtTrial`), not at the offense (`c071AtOffense`)."
+
+/-- `d1Hours`, `d2Days`, which take a count of priors and no age. -/
+def doesDReachOneNoLongerAMinor : OpenQuestion where
+  sections := [(.AL, "106.071")]
+  question := "§ 106.071(d)(1) and (d)(2) order community service and a license suspension or \
+    denial for \"a minor\" placed on deferred disposition or convicted. Do they apply to a \
+    defendant who was a minor at the offense but is 21 or older at disposition?"
+  assumed := "Yes: (d) is applied by the count of priors alone, without testing minority at \
+    disposition (`d1Hours`, `d2Days`), unlike (c) as read by `c071`."
+
+/-- `suspendedOn`, and so `last_day_two_ways` and the worked suspension case. -/
+def whichDaysDoesASuspensionCover : OpenQuestion where
+  sections := [(.AL, "106.071"), (.GV, "311.014"), (.AL, "1.02")]
+  question := "§ 106.071(h) has a suspension take effect \"on the 11th day after the date the \
+    minor is convicted\", and (d)(2) sets its length (\"30 days\" and so on). Is the 11th day \
+    itself the first day of the suspension, so that a 30-day suspension after conviction on day \
+    c runs from day c + 11 through day c + 40?"
+  assumed := "Yes: the 11th day is c + 11 (first day excluded, Gov't Code § 311.014(a)) and \
+    the suspension covers len days beginning that day (`suspendedOn`)."
+
+/-- `suspendedOn`, applied to a permit as well as a license. -/
+def doesHGovernPermits : OpenQuestion where
+  sections := [(.AL, "106.071")]
+  question := "§ 106.071(d)(2) suspends a \"driver's license or permit\", but (h) fixes the \
+    start only of \"a driver's license suspension\". Does a permit suspension also take effect \
+    on the 11th day after conviction?"
+  assumed := "Yes: `suspendedOn` is used for a license or a permit alike."
+
+theorem whatIsThisSectionInF_settled : Settled whatIsThisSectionInF := sorry
+theorem whenIsMinorityMeasuredInC_settled : Settled whenIsMinorityMeasuredInC := sorry
+theorem doesDReachOneNoLongerAMinor_settled : Settled doesDReachOneNoLongerAMinor := sorry
+theorem whichDaysDoesASuspensionCover_settled : Settled whichDaysDoesASuspensionCover := sorry
+theorem doesHGovernPermits_settled : Settled doesHGovernPermits := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.AL.MinorAlcoholOffenses

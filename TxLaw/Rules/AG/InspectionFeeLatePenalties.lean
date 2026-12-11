@@ -487,4 +487,57 @@ example : s141_073_a { feeDue := 1_000_00, reportDay := some 40, feeDay := some 
 example : fertPeriod { tonnage := 200_00 } = .quarterly := by decide
 example : fertPeriod { tonnage := 99_99 } = .annual := by decide
 
+namespace CaseLaw
+
+/-- `total`, `s141_072_a`, `fertPeriod`, `feedPeriod`; see `advance_minimum_reading_matters`. -/
+def advanceMinimumCounts : OpenQuestion where
+  sections := [(.AG, "63.072"), (.AG, "63.071"), (.AG, "141.072"), (.AG, "141.071")]
+  question := "Does the $100 advance minimum annual inspection fee of §§ 63.071(d) and 141.071(d) \
+    count toward 'the total amount of inspection fees in a year' (§ 63.072(a)) or the 'tonnage \
+    fees' a facility generates (§ 141.072(a)-(b)), so that every tonnage payer reports quarterly?"
+  assumed := "No: only the fees the year's distribution produces count (`total`, `s141_072_a`), \
+    not the minimum (`totalWithMinimum`, `tonnageWithMinimum`)."
+
+/-- `s141_073_a_applies`, `s141_073_a`, `s141_073_b`; see `feed_annual_penalty_open`. -/
+def feedPenaltyAnnualReporters : OpenQuestion where
+  sections := [(.AG, "141.073"), (.AG, "141.072")]
+  question := "Does § 141.073(a), which speaks of 'a quarterly report' and 'the last day of a \
+    quarter', impose a penalty on an annual reporter under § 141.072(b) who pays the fee late?"
+  assumed := "No: § 141.073(a) reaches only quarterly reporters (`s141_073_a_applies`), not \
+    annual reporters paying late (`s141_073_a_appliesAlt`)."
+
+/-- `s141_073_b`; see `notice_only_for_feed`. -/
+def feedCancellationNotice : OpenQuestion where
+  sections := [(.AG, "141.073")]
+  question := "In § 141.073(b), 'fails to pay ... within that time period after notice': is \
+    notice a condition of cancellation for failing to pay before the 61st day, or does the \
+    time to pay run from notice?"
+  assumed := "Notice is a condition of cancellation; the period still ends before the 61st day \
+    after the quarter (`s141_073_b`)."
+
+/-- `penaltyAmount` and every penalty figure built on it; see `fifty_governs_iff`. -/
+def penaltyRounding : OpenQuestion where
+  sections := [(.AG, "63.073"), (.AG, "141.073")]
+  question := "When 15 percent of the inspection fee due under §§ 63.073(a), 141.073(a) is not a \
+    whole number of cents, how is it rounded?"
+  assumed := "Down to a whole cent (`penaltyAmount`)."
+
+/-- `feePaidBy`, `feePaidBefore`, and so `s63_072_c`, `s141_072_c`, the penalties and
+cancellation; see `no_tonnage_late_costs_fifty`. -/
+def zeroFeeCountsAsPaid : OpenQuestion where
+  sections := [(.AG, "63.072"), (.AG, "63.073"), (.AG, "141.072"), (.AG, "141.073")]
+  question := "When the inspection fee due for a period is $0 (no tonnage, or a fee the advance \
+    minimum covers), is the fee 'paid' as §§ 63.072, 141.072 require, so that only the report's \
+    timing can trigger a penalty under §§ 63.073(a), 141.073(a) and nothing is 'delinquent' \
+    under (b)?"
+  assumed := "Yes: a $0 fee counts as paid whatever the payment day (`feePaidBy`, `feePaidBefore`)."
+
+theorem advanceMinimumCounts_settled : Settled advanceMinimumCounts := sorry
+theorem feedPenaltyAnnualReporters_settled : Settled feedPenaltyAnnualReporters := sorry
+theorem feedCancellationNotice_settled : Settled feedCancellationNotice := sorry
+theorem penaltyRounding_settled : Settled penaltyRounding := sorry
+theorem zeroFeeCountsAsPaid_settled : Settled zeroFeeCountsAsPaid := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.AG.InspectionFeeLatePenalties

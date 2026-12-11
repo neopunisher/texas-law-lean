@@ -1,0 +1,1274 @@
+import TxLaw.Harris.Norm
+import TxLaw.Harris.Rules.ProcurementMWBE
+import TxLaw.Harris.Rules.ProcurementMinimumWage
+import TxLaw.Harris.Rules.InvestmentMobilityAtlas14
+
+/-!
+# Norms of shard S11
+
+Chapter 15 Subchapter 15D (Minority- and Woman-Owned Business Enterprise
+Program Policy, Orders of 11-10-2020 and 1-4-2022), Subchapter 15E (Minimum
+Wage Policy for Contract Workers, Order of 03-27-2025) and Chapter 16's
+initial policy on toll-road mobility funds for flood control projects (Atlas 14
+nexus, Order of 12-14-2021), formalized as `TxLaw.Harris.Norm.Norm`s following
+`data/harris/norms/BRIEF.md`. The rules blocks `ProcurementMWBE`,
+`ProcurementMinimumWage` and `InvestmentMobilityAtlas14` are linked in `model`.
+
+Findings recorded as `issues`:
+* 15D: the Office of Economic Equity and Opportunity became the Department of
+  Economic Equity and Opportunity by order of 8-10-2021 (notes at Sec I and
+  Sec II); the Policy still names the Office throughout.
+* 15D Sec II: "Minority" is defined but the MBE definition never uses it; MBE
+  ownership is by the "socially disadvantaged" but control by the "socially
+  and economically disadvantaged"; "small business concern" is used in the MBE
+  and WBE definitions but defined only through 49 C.F.R. part 26 for DBEs.
+* 15D Sec II "Office" ends "responsible for the OEEO 3", a garbled phrase.
+* 15D Sec II "Days" extends for federal holidays and County closures, unlike
+  Ch 1 Sec 2.1 (legal holidays), to which it cross-refers.
+* 15D Sec III.B: "[There is no item 4 in adopted Policy.]"; item 11 ("Notify
+  no later than five business days prior to ...") names no recipient.
+* 15D Sec V: "Annual Aspirational Goals ... of thirty percent": one combined
+  MBE+WBE goal or one each.
+* 15D Sec VI.B requires availability of "at least three Certified MBEs and
+  three Certified WBEs"; Sec II "Contract Goal" has no such minimum; "eligible
+  Contract" is undefined.
+* 15D Sec VI.C last paragraph cites "the section entitled \"" with the title
+  missing (the Trucking Company Factors).
+* 15D Trucking factor 5: "that do not to exceed" (misprint).
+* 15D Sec VI.D: the reconsideration decision is due "with 15 business days",
+  from an unstated event.
+* 15D Sec VI.E: the audit sentence is printed twice; "if the original scope of
+  work is to be performed an MBE" lacks "by"; failed-substitution Good Faith
+  Efforts are due "within 14 calendar days of the approved substitution",
+  which by hypothesis did not happen; evidence of participation "must be
+  submitted" by an unnamed party.
+* 15D Sec 8: whether "with knowledge" limits only successors and assigns or
+  every officer, director and partner; who fixes the 1-3 year period.
+* 15D Sec 10: the effective date is the unfilled placeholder "[date]"; the
+  sunset runs "five years from adoption" (11-10-2020 or 1-4-2022).
+* 15D numbering runs I-VI, then 8, 9 and two Secs 10.
+* 15E Sec 2's "applies to all work" is overstated given the Sec 5
+  exemptions; Sec 3 "no less than $21.65 ... adjusted annually" can be a
+  permanent floor or the first year's figure; Sec 3 ("one working adult with
+  no dependents") and Sec 4 ("a single adult with no children ... their
+  family's basic needs") describe the MIT figure differently.
+* 15E Sec 4: "Contractor Staff" and "Directly Assigned" are defined in terms of
+  each other; "Goods" misprints "bricks paper" and "office supplies tools".
+* 15E Sec 5: contracts solicited before July 1, 2025 but executed after
+  adoption (March 27, 2025) are neither reached nor excluded; professional
+  services under Gov't Code ch. 2254 are excluded twice (Sec 4 "Services" and
+  Sec 5); footnote markers "4" and "5" are fused into the text.
+* 15E Sec 5 says the solicitation-date rate applies to the initial term; Sec 6
+  updates renewal contracts "per their renewal cycle".
+* 15E Sec 6 names the "Office of Management and Budget", Sec 7 the "Office of
+  Budget Management"; Sec 7 says "this order" of a policy.
+* Ch 16: the illustration and the P500-04-00 sample apply 0.2 ac-ft/ac for
+  1984-2004 roads where the deficit table gives 0.15, overstating the
+  contribution by $713,250 ($19,242,000 vs $18,528,750); the table's year
+  ranges share end years (2004, 2019) and the sample's acreage table splits
+  them differently; the sample's road miles add to 118 by type but 120 by age;
+  the sub-watershed acreages add to 1,109.3, not 1,110.
+* Ch 16: the Initial Policy has the County Attorney's Office substantiate the
+  committee's finding, the Technical Analysis has the committee find first and
+  the County Attorney approve its memo; the sample calls the committee's act a
+  "recommendation" and the area an "Area of Interest"; Exhibit 1 is not in
+  the text; the committee has no chair, quorum or vote rule; the year 0.55
+  ac-ft/ac took effect is given only by the table.
+-/
+
+namespace TxLaw.Harris.Norms.S11
+
+open TxLaw TxLaw.Rules TxLaw.Harris.Norm
+
+/-- The provisions of shard S11, as (chapter, anchor name). Generated by
+`python3 -I tools/harris_shards.py . lean S11`; do not edit. -/
+def items : List (Nat × String) := [
+  (15, "Sec_I_Minority-_And_Woman-Owned_Business_Enterprise_Program_Established"),
+  (15, "Sec_II_Definitions"),
+  (15, "Sec_III_A_Office_Of_Economic_Equity_And_Opportunity"),
+  (15, "Sec_III_B_Other_County_Departments_Roles_And_Responsibilities"),
+  (15, "Sec_IV_A_Race-_And_Gender-Neutral_Measures"),
+  (15, "Sec_IV_B_Additional_Measures"),
+  (15, "Sec_V_Annual_Aspirational_Goal"),
+  (15, "VI_A_Program_Eligibility"),
+  (15, "VI_B_Contract_Goals"),
+  (15, "VI_C_Counting_MBE_And_WBE_Participation_Towards_Contract_Goals"),
+  (15, "Trucking_Company_Factors"),
+  (15, "VI_D_Utilization_Plan_Submissions"),
+  (15, "VI_E_Contract_Performance_Compliance"),
+  (15, "Sec_8_Enforcement_And_Sanctions_For_Non-Compliance"),
+  (15, "Sec_9_Other_Federal_Regulations"),
+  (15, "Sec_10_Effective_Date_Of_MWBE_Policy"),
+  (15, "Sec_10_Sunset_Provision"),
+  (15, "Sec_2_Purpose"),
+  (15, "Sec_3_Policy"),
+  (15, "Sec_4_Definitions,_Minimum_Wage_Policy_For_Contract_Workers"),
+  (15, "Sec_5_Scope_And_Applicability"),
+  (15, "Sec_6_Administration_And_Compliance"),
+  (15, "Sec_7_Miscellaneous"),
+  (16, "*Background"),
+  (16, "Initial_Policy"),
+  (16, "Development_Of_The_Analytical_Framework_For_A_Given_Project"),
+  (16, "Qualification_For_Nexus_To_Mobility_-_Atlas_14"),
+  (16, "Standardization_Of_Benefits"),
+  (16, "Technical_Analysis_And_Methodology"),
+  (16, "Sample_Project_Data_-_HCFCD_Project_P500-04-00")]
+
+/-! ## Sources and parties -/
+
+def aI := "Sec_I_Minority-_And_Woman-Owned_Business_Enterprise_Program_Established"
+def aII := "Sec_II_Definitions"
+def aIIIA := "Sec_III_A_Office_Of_Economic_Equity_And_Opportunity"
+def aIIIB := "Sec_III_B_Other_County_Departments_Roles_And_Responsibilities"
+def aIVA := "Sec_IV_A_Race-_And_Gender-Neutral_Measures"
+def aIVB := "Sec_IV_B_Additional_Measures"
+def aV := "Sec_V_Annual_Aspirational_Goal"
+def aVIA := "VI_A_Program_Eligibility"
+def aVIB := "VI_B_Contract_Goals"
+def aVIC := "VI_C_Counting_MBE_And_WBE_Participation_Towards_Contract_Goals"
+def aTr := "Trucking_Company_Factors"
+def aVID := "VI_D_Utilization_Plan_Submissions"
+def aVIE := "VI_E_Contract_Performance_Compliance"
+def a8 := "Sec_8_Enforcement_And_Sanctions_For_Non-Compliance"
+def a9 := "Sec_9_Other_Federal_Regulations"
+def a10e := "Sec_10_Effective_Date_Of_MWBE_Policy"
+def a10s := "Sec_10_Sunset_Provision"
+def e2 := "Sec_2_Purpose"
+def e3 := "Sec_3_Policy"
+def e4 := "Sec_4_Definitions,_Minimum_Wage_Policy_For_Contract_Workers"
+def e5 := "Sec_5_Scope_And_Applicability"
+def e6 := "Sec_6_Administration_And_Compliance"
+def e7 := "Sec_7_Miscellaneous"
+def bBg := "*Background"
+def bInit := "Initial_Policy"
+def bDev := "Development_Of_The_Analytical_Framework_For_A_Given_Project"
+def bQual := "Qualification_For_Nexus_To_Mobility_-_Atlas_14"
+def bStd := "Standardization_Of_Benefits"
+def bTech := "Technical_Analysis_And_Methodology"
+def bSample := "Sample_Project_Data_-_HCFCD_Project_P500-04-00"
+
+def s15 (a : String) (l : List Nat) : Src := src 15 a l
+def s16 (a : String) (l : List Nat) : Src := src 16 a l
+
+def oeeo : Party := .dept "Office of Economic Equity and Opportunity (OEEO)"
+def director : Party := .official "Director of the Office of Economic Equity and Opportunity"
+def purchasing : Party := .dept "Office of the Purchasing Agent (Purchasing)"
+def userDept : Party := .dept "User Department"
+def solicitingDepts : Party := .dept "each County department requesting Bids, proposals or any other solicitation on behalf of the County"
+def bidder : Party := .role "Bidder"
+def prime : Party := .role "Prime Contractor"
+def mwbe : Party := .role "MBE or WBE"
+def mwbeSub : Party := .role "listed MBE or WBE Subcontractor"
+def contractor : Party := .role "Contractor"
+def purchDept : Party := .dept "Harris County Purchasing Department (Purchasing)"
+def omb : Party := .dept "Harris County Office of Management and Budget (OMB)"
+def hcfcd : Party := .body "Harris County Flood Control District (HCFCD)"
+def committee : Party := .body "mobility review committee (HCFCD, HCTRA, HCED and OMB representatives)"
+
+def oeeoStale : Issue :=
+  .stale "the Office of Economic Equity and Opportunity became the Department of Economic Equity and Opportunity by order dated August 10, 2021 (note at Sec I line 2)"
+
+def cfr26 : Ref := .ext "49 C.F.R. Part 26, as amended"
+def ch1defs (l : List Nat) : Ref := .county 1 "Sec_2_Definitions_And_Rules_Of_Construction" l
+
+/-! ## Subchapter 15D: Secs I-V -/
+
+def defII (id : String) (line : Nat) (term act : String) (model : List Lean.Name := [])
+    (refs : List Ref := []) (issues : List Issue := []) : Norm :=
+  { id := id, src := s15 aII [line], kind := .definition, term := term, act := act,
+    model := model, refs := refs, issues := issues }
+
+def oeeoDuty (tag : String) (line : Nat) (act : String) (refs : List Ref := [])
+    (timing : List Timing := []) (issues : List Issue := []) : Norm :=
+  { id := s!"15D.III.A.{tag}", src := s15 aIIIA [line], kind := .obligation, who := oeeo,
+    act := act, refs := refs, timing := timing, issues := issues,
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.oeeoDuties] }
+
+def deptDuty (tag : String) (line : Nat) (act : String) (kind : Kind := .obligation)
+    (timing : List Timing := []) (model : List Lean.Name := []) (issues : List Issue := []) : Norm :=
+  { id := s!"15D.III.B.{tag}", src := s15 aIIIB [line], kind := kind, who := solicitingDepts,
+    act := act, timing := timing, issues := issues,
+    model := ``TxLaw.Harris.Rules.ProcurementMWBE.deptDuties :: model }
+
+def m15DI : List Norm := [
+  { id := "15D.I.oeeo", src := s15 aI [1], kind := .establishment, who := oeeo,
+    act := "a Harris County Office of Economic Equity and Opportunity (OEEO or Office) is established by adoption of this Policy",
+    issues := [oeeoStale], model := [``TxLaw.Harris.Rules.ProcurementMWBE.officeBecameDepartment] },
+  { id := "15D.I.program", src := s15 aI [1], kind := .establishment, who := .county,
+    act := "a Minority- and Woman-Owned Business Enterprise (M/WBE) Program is established by adoption of this Policy" }]
+
+def m15DII : List Norm := [
+  { id := "15D.II.scope", src := s15 aII [1], kind := .construction,
+    act := "when used in this Policy, the terms of Sec II have the meanings given" },
+  defII "15D.II.aag" 2 "Annual Aspirational Goal"
+    "the County's overall, annual total target for the participation of MBEs and WBEs in County contracts"
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.annualAspirationalGoalBp]),
+  defII "15D.II.bid" 3 "Bid"
+    "a Bidder's response to a solicitation for Bids, proposals, or statements of qualifications for a project that is at least partially funded by the County of Harris; does not include federally-funded projects which have requirements that preempt the M/WBE Program"
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.isBid]),
+  defII "15D.II.bidder" 4 "Bidder"
+    "an individual or a business enterprise (sole proprietorship, partnership, corporation, not-for-profit corporation, limited liability company or any other entity) which has submitted a bid on a County contract, regardless of the procurement method employed by the County or the type of goods or services sought",
+  defII "15D.II.business" 5 "Business, Business Concern or Business Enterprise"
+    "an entity organized for-profit with a place of business located in the United States"
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.isBusiness]),
+  defII "15D.II.certified" 6 "Certified"
+    "an MBE or WBE that has been found to meet the requirements of this Policy and is certified by a government agency recognized by the County"
+    (refs := [.norm "15D.VI.A.eligible"]),
+  defII "15D.II.cuf" 7 "Commercially Useful Function"
+    "responsibility for the execution of a distinct element of the work of the contract, carried out by actually performing, managing, and supervising the work involved, or fulfilling responsibilities",
+  defII "15D.II.compliance" 8 "Compliance"
+    "County departments and County Prime Contractors and Subcontractors have correctly implemented the requirements of this Policy",
+  defII "15D.II.contract" 9 "Contract"
+    "a mutually-binding legal relationship, or any modification thereof, obligating the vendor to furnish services and/or supplies to the County and the County to pay for them; excludes a lease of real property, payments to other government agencies, payments or reimbursements to County employees, procurement of utilities, collective bargaining agreements and not-for-profit contracts"
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.isContract, ``TxLaw.Harris.Rules.ProcurementMWBE.excluded_not_contract]),
+  defII "15D.II.goal" 10 "Contract Goal"
+    "the goal for the participation of MBEs and/or WBEs on a specific solicitation, which shall be based on the percentage availability of MBEs and/or WBEs to perform the specific weighted scopes of work of the entire contract, the County's utilization of MBEs and WBEs to date, the County's progress towards meeting the Annual Aspirational Goal, and other relevant factors"
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.goalAllowedLoose, ``TxLaw.Harris.Rules.ProcurementMWBE.contractGoalIndependent])
+    (issues := [.ambiguous "Sec VI.B bases a Contract Goal on the availability of \"at least three Certified MBEs and three Certified WBEs\"; this definition has no minimum count (ProcurementMWBE.goal_readings_differ)"]),
+  defII "15D.II.contractor" 11 "Contractor"
+    "any person or business entity that shall enter into a Contract with the County; includes all partners and all joint venturers of such person",
+  defII "15D.II.county" 12 "County" "Harris County, Texas"
+    (refs := [ch1defs [6]]),
+  defII "15D.II.days" 13 "Days" "calendar days"
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.periodEnd]),
+  { id := "15D.II.days.compute", src := s15 aII [13], kind := .construction,
+    act := "in computing a period of time described in this part, the day from which the period begins to run is not counted; when the last day is a Saturday, Sunday or federal holiday the period extends to the next day that is not; where Harris County Government offices are closed for all or part of the last day, the period extends to the next day on which Harris County Government is open",
+    refs := [ch1defs [5]],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.extendPast, ``TxLaw.Harris.Rules.ProcurementMWBE.periodEnd,
+              ``TxLaw.Harris.Rules.ProcurementMWBE.period_not_shortened],
+    issues := [.ambiguous "the cross-referenced Ch 1 Sec 2.1 computation extends past legal holidays; this one extends past federal holidays and days County offices are closed, so the two rules can end a period on different days"] },
+  defII "15D.II.director" 14 "Director" "the Director of the Office of Economic Equity and Opportunity or his or her designee"
+    (issues := [oeeoStale]),
+  defII "15D.II.dbe" 15 "Disadvantaged Business Enterprise or DBE"
+    "a for-profit small business concern as defined in the regulations governing the DBE program at 49 C.F.R. part 26, as amended"
+    (refs := [cfr26]),
+  defII "15D.II.study" 16 "Disparity Study"
+    "the report procured by the County and adopted by the County Commissioners, titled \"Harris County Disparity Study 2020\", conducted by Colette Holt & Associates"
+    (refs := [.ext "Harris County Disparity Study 2020"]),
+  defII "15D.II.gfe" 17 "Good Faith Efforts"
+    "efforts to achieve an MBE or WBE goal which, by their scope, intensity, and appropriateness to the objective, can reasonably be expected to fulfill the Program's requirements"
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.GoodFaithEfforts]),
+  defII "15D.II.goods" 18 "Goods" "all physical materials, supplies, and equipment, excluding real property",
+  defII "15D.II.jv" 19 "Joint Venture"
+    "an association of an MBE and/or WBE and one or more other firms to carry out a single, for-profit business enterprise, for which the parties combine their property, capital, efforts, skills and knowledge, in which the MBE or WBE is responsible for a distinct, clearly defined portion of the work of the contract and whose share in the capital contribution, control, management, risks, and profits of the joint venture are commensurate with its ownership interest"
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.isJointVenture]),
+  defII "15D.II.minority" 20 "Minority"
+    "Black Americans, Hispanic Americans, Native Americans, Asian-Americans, or other Minorities as defined in the Disparity Study"
+    (refs := [.norm "15D.II.study"])
+    (issues := [.gap "the defined term \"Minority\" is not used by the MBE definition (line 21), which turns on social disadvantage (ProcurementMWBE.mbe_ignores_minority)"]),
+  defII "15D.II.mbe" 21 "Minority Business Enterprise or MBE"
+    "a for-profit small business concern that is at least 51 percent owned by one or more individuals who are socially disadvantaged; whose management and daily business operations are controlled by one or more of the socially and economically disadvantaged individuals; which has a place of business located within the County's Marketplace; and which is Certified"
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.isMBE, ``TxLaw.Harris.Rules.ProcurementMWBE.mbe_ignores_minority,
+               ``TxLaw.Harris.Rules.ProcurementMWBE.nonminority_mbe])
+    (issues := [.ambiguous "ownership is by individuals \"socially disadvantaged\" but control by \"the socially and economically disadvantaged individuals\": two different groups; minority status (line 20) does not enter the test",
+                .gap "\"small business concern\" and \"the County's Marketplace\" are not defined in this Policy (only the DBE definition points to 49 C.F.R. part 26)"]),
+  defII "15D.II.office" 22 "Office"
+    "the Harris County Office of Economic Equity and Opportunity created pursuant to this Policy and that is responsible for the OEEO 3"
+    (issues := [.typo "\"responsible for the OEEO 3\" is garbled (perhaps a footnote or a reference to Sec III)", oeeoStale]),
+  defII "15D.II.purchasing" 23 "Office of the Purchasing Agent or Purchasing"
+    "the County department responsible to acquire appropriate goods and services essential to the operation of Harris County government and certain other governmental agencies in a timely and prudent manner, considering quality, value, and economy",
+  defII "15D.II.owned" 24 "Owned"
+    "having all the customary incidents of ownership, including the right of disposition, and sharing in all risks and profits commensurate with the degree of ownership interest",
+  defII "15D.II.prime" 25 "Prime Contractor"
+    "a Contractor that awarded a County contract and is at risk for the completion of an entire County project, including purchasing all materials, hiring and paying Subcontractors, and coordinating all the work",
+  defII "15D.II.program" 26 "Program" "the Minority- and Woman-owned Business Enterprise Program established by this Policy"
+    (refs := [.norm "15D.I.program"]),
+  defII "15D.II.reconofficial" 27 "Reconsideration Official"
+    "a County representative that has not participated in the original determination that the Bidder did not make sufficient Good Faith Efforts to meet a Contract Goal"
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.mayReconsider]),
+  defII "15D.II.site" 28 "Site of Work"
+    "the physical place or places where the building or work called for in the contract will remain once the contract work has been completed, and any other site where a significant portion of the building or work is constructed, provided that such site is established specifically for the performance of the contract or project",
+  defII "15D.II.sub" 29 "Subcontractor"
+    "a party that enters into a subcontract agreement with a Prime Contractor to perform work or provide materials on a County project",
+  defII "15D.II.usdot" 30 "USDOT-Assisted Contract"
+    "any Contract between Harris County Government and a Prime Contractor funded in whole or in part with United States Department of Transportation financial assistance",
+  { id := "15D.II.usdot.dbe", src := s15 aII [30], kind := .scope,
+    act := "Contracts funded by USDOT are subject to the Disadvantaged Business Enterprise program regulations at 49 C.F.R. Part 26, as amended",
+    refs := [cfr26], model := [``TxLaw.Harris.Rules.ProcurementMWBE.policyApplies] },
+  defII "15D.II.userdept" 31 "User Department" "the department that develops the requisitions for Harris County",
+  defII "15D.II.plan" 32 "Utilization Plan"
+    "the plan, in the form specified by the County, which must be submitted by a Bidder, listing the MBEs and/or WBEs that the Bidder intends to use in the performance of a contract, the scopes of the work and the dollar values or the percentages of the work to be performed"
+    (refs := [.norm "15D.VI.D.plan"]),
+  defII "15D.II.wbe" 33 "Woman-Owned Business Enterprise or WBE"
+    "a for-profit small business concern that is at least 51 percent owned by one or more individuals who are women; whose management and daily business operations are controlled by one or more of the women; which has a place of business located within the County's Marketplace; and which is Certified as a WBE"
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.isWBE, ``TxLaw.Harris.Rules.ProcurementMWBE.wbe_needs_51])
+    (issues := [.gap "\"small business concern\" and \"the County's Marketplace\" are not defined in this Policy"])]
+
+def m15DIII : List Norm := [
+  { id := "15D.III.A.primary", src := s15 aIIIA [1], kind := .obligation, who := oeeo,
+    act := "have primary responsibility for the implementation and administration of the M/WBE Program and all other contracting diversity programs, including but not limited to the Disadvantaged Business Enterprise Program promulgated at 49 C.F.R. Part 26, as amended",
+    refs := [cfr26], issues := [oeeoStale] },
+  { id := "15D.III.A.report", src := s15 aIIIA [1], kind := .obligation, who := director,
+    act := "report directly to Commissioners Court", whom := some .commissionersCourt,
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.directorReportsTo] },
+  { id := "15D.III.A.rules", src := s15 aIIIA [2], kind := .obligation, who := oeeo,
+    act := "formulate, propose and implement rules and regulations for the development, implementation, administration and monitoring of the Program; its duties include, but are not limited to, those listed in Sec III.A",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.oeeoDuties, ``TxLaw.Harris.Rules.ProcurementMWBE.duty_counts] },
+  oeeoDuty "compliance" 3 "review, monitor and ensure compliance with the requirements of the Program, including developing rules, regulations, policies and procedures to implement the Program",
+  oeeoDuty "compete" 4 "develop and maintain procedures to ensure that MBEs and WBEs are able to compete on all County contracts",
+  oeeoDuty "language" 5 "review Contract language with the County Counselor to develop appropriate Program language",
+  oeeoDuty "certstatus" 6 "review and verify the certification status of MBEs and/or WBEs and provide access to directories of MBEs and/or WBEs",
+  oeeoDuty "reviewbids" 7 "review Bids and solicitations to ensure that MBEs and WBEs have an equal opportunity to participate in County Contracts, including but not limited to reviewing the scope of work, bonding requirements, insurance requirements and the conditions in which retainage is held, etc.",
+  oeeoDuty "barriers" 8 "review requests for Bids, Proposals and other solicitation documentation, including the evaluation criteria, to ensure the inclusion of the Program requirements and remove artificial barriers to potential MBE or WBE participation",
+  oeeoDuty "presolicit" 9 "participate in pre-solicitation discussions, including any design review meetings, to consider such factors as MBE or WBE availability, bonding limits and capabilities in the development of specifications",
+  oeeoDuty "method" 10 "develop and implement a narrowly tailored Contract Goal setting methodology",
+  oeeoDuty "setgoal" 11 "in consultation with County User Departments, set an MBE or WBE Contract Goal on all appropriate Contracts, including Contract modifications",
+  oeeoDuty "conferences" 12 "attend pre-bid/proposal and pre-construction/design conferences to explain the Program and its requirements",
+  oeeoDuty "evaluate" 13 "evaluate a Prime Contractor's achievement of a Contract Goal or Good Faith Efforts to meet a Contract Goal",
+  oeeoDuty "cuf" 14 "determine whether an MBE or a WBE is performing a Commercially Useful Function on a Contract",
+  oeeoDuty "monitor" 15 "monitor and report the progress of M/WBE and non-M/WBE participation in all procurements by County departments",
+  oeeoDuty "payments" 16 "work with User Departments to monitor Contracts to ensure prompt payments to MBEs and WBEs and compliance with applicable Contract Goals and commitments",
+  oeeoDuty "closeout" 17 "monitor and ensure Program compliance in the Contract performance and closeout process, including conducting Site of Work inspections or other investigations, as needed",
+  oeeoDuty "semiannual" 18 "conduct semi-annual reviews of the progress of each agency, department, and the County's overall achievement of the Annual Aspirational MBE and WBE goals"
+    (timing := [.every (qty 6 .month)]),
+  oeeoDuty "elements" 19 "develop, where appropriate, Program elements such as a small business element, a Mentor-Protege Program or other narrowly tailored remedies",
+  oeeoDuty "reports" 20 "prepare and present periodic reports on compliance with the M/WBE Policy, any issues that need to be addressed and progress towards meeting the Annual Aspirational MBE and WBE goals",
+  oeeoDuty "improve" 21 "assess and recommend periodically any process changes that may be necessary to improve the overall effectiveness of the Program",
+  oeeoDuty "assist" 22 "assist all County departments and Prime Contractors and Subcontractors with the implementation and/or application of the Program",
+  oeeoDuty "outreach" 23 "promote and conduct outreach functions to the M/WBE community and other stakeholders",
+  oeeoDuty "techassist" 24 "provide information and technical assistance to MBEs and WBEs relating to County Contracting practices and procedures, Bid specifications, requirements and prerequisites and other support to assist them to succeed in the overall marketplace and to increase their ability to effectively compete for County Contracts",
+  oeeoDuty "jv" 25 "encourage and promote joint ventures, partnering and teaming arrangements between M/WBEs and non-M/WBEs and between two or more M/WBEs to enhance innovative approaches to increase M/WBE participation",
+  oeeoDuty "promote" 26 "promote the Program and its reporting accomplishments toward the Annual Aspirational Goals",
+  oeeoDuty "training" 27 "facilitate and supervise regularly scheduled training to County employees on the Program",
+  oeeoDuty "data" 28 "manage the collection of data to facilitate a future disparity study",
+  oeeoDuty "complaints" 29 "receive, review and act upon complaints and suggestions concerning the Program",
+  oeeoDuty "fraud" 30 "refer any information regarding possible false, fraudulent or dishonest conduct in connection with the Program to the appropriate authorities",
+  oeeoDuty "dbe" 31 "administer the DBE program for USDOT-Assisted Contracts pursuant to 49 C.F.R. Part 26, where the County is either a direct recipient of United States Department of Transportation funds or a subrecipient through another entity"
+    (refs := [cfr26]) (issues := [.typo "\"where the County is either as a direct recipient\" has a stray \"as\""]),
+  { id := "15D.III.A.dbeliaison", src := s15 aIIIA [31], kind := .obligation, who := director,
+    act := "serve as the DBE Liaison Officer pursuant to 49 C.F.R. Part 26, as amended", refs := [cfr26],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.directorIsDBELiaison] },
+  -- III.B
+  { id := "15D.III.B.support", src := s15 aIIIB [1], kind := .obligation,
+    who := .dept "each County department that has or shares responsibility for the awarding or monitoring of County Contracts",
+    act := "promote, support and assist in carrying out the Program; such departments are held accountable for exercising specific functions in support of the Program" },
+  { id := "15D.III.B.othertasks", src := s15 aIIIB [1], kind := .power, who := oeeo,
+    whom := some (.dept "each County department that has or shares responsibility for the awarding or monitoring of County Contracts"),
+    act := "deem other functions necessary to implement the goals and objectives of the Program, for which the departments are held accountable" },
+  { id := "15D.III.B.lead", src := s15 aIIIB [1], kind := .obligation, who := solicitingDepts,
+    act := "to reduce barriers to MBE's and WBE's participation on County procurements, perform the duties listed in Sec III.B",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.deptDuties] },
+  deptDuty "officer" 2 "designate a procurement officer or designee, or multiple officers or designees, who shall be the point of contact for monitoring and reporting M/WBE compliance to OEEO",
+  deptDuty "notify" 3 "upon departmental knowledge of an anticipated solicitation, notify and provide OEEO the information necessary to determine whether a Contract Goal should be set, including but not limited to the scope of work, experience and insurance requirements, budget, schedule, Bid specifications and any other relevant information"
+    (kind := .deadline) (timing := [.before (qty 10 .businessDay) "the procurement announcement"])
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.s3b_notifyTimely]),
+  deptDuty "unbundle" 4 "evaluate anticipated solicitations to unbundle items or services to permit offers on quantities or scopes of work less than the total requirement or the performance of discreet portions of the project where feasible",
+  deptDuty "advert" 6 "forward a copy of the advertisement of a solicitation to OEEO to ensure appropriate Program language has been included"
+    (kind := .deadline) (timing := [.before (qty 10 .businessDay) "the solicitation is advertised"])
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.s3b_advertisementTimely]),
+  deptDuty "include" 7 "ensure that all applicable provisions of the Program are included in Bid specifications/proposals and Contracts",
+  deptDuty "identify" 8 "assist OEEO in identifying potential MBEs and WBEs for participation in particular Contracts",
+  deptDuty "goals" 9 "assist in the development, monitoring and implementation of M/WBE Contract Goals and commitments",
+  deptDuty "manage" 10 "manage Contracts in a consistent manner to assure compliance with the Program",
+  deptDuty "compile" 11 "assist in the compilation of Contract data for M/WBE availability and utilization",
+  deptDuty "info" 12 "provide OEEO with a copy of, or independent electronic access to, the necessary information for each Contract, including but not limited to the Contract value, pre-bid/pre-proposal sign in sheets, the bid or proposal results, any Contract modifications, the MBE and/or WBE Contract Goal commitment and the Contracting parties' signatures confirming an executed agreement with the County",
+  { deptDuty "meetings" 13 "notify of any key post-award Contract meetings or issues that could affect the Prime Contractor's ability to achieve the M/WBE commitment, such as Contract kickoff meetings, monthly meetings or meetings to address Contract performance issues affecting M/WBE commitments"
+    (kind := .deadline) (timing := [.before (qty 5 .businessDay) "the key post-award Contract meeting or issue"])
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.s3b_meetingNoticeTimely])
+    (issues := [.gap "the item does not say whom the department must notify (OEEO, by the lead-in to Sec III.B, is the likely recipient)"])
+    with whom := some (.inferred oeeo) },
+  deptDuty "payrequest" 14 "require that each Prime Contractor submit as part of its pay request process the required Program information in the format required by the County, to ensure an accurate accounting of M/WBE participation",
+  deptDuty "closeout" 15 "assist and support OEEO by ensuring that the Prime Contractor provides all necessary documents and information to close out the Contract that provide a final accounting for MBE, WBE and all Subcontractor participation on the Contract",
+  deptDuty "workshops" 16 "assist and participate in workshops, trade fairs, outreach seminars, etc., to identify and increase the participation of MBEs and WBEs on projects",
+  deptDuty "advertise" 17 "advertise the County's Contract opportunities via the County's website, and other avenues in consultation with OEEO if appropriate, to maximize MBE and WBE participation",
+  deptDuty "forecast" 18 "develop and advertise forecasts of upcoming procurement opportunities, including on an annual basis"
+    (timing := [.every (qty 1 .year)])]
+
+def m15DIVV : List Norm := [
+  { id := "15D.IV.A.neutral", src := s15 aIVA [1], kind := .obligation, who := .county,
+    act := "develop and use race- and gender-neutral measures to the maximum feasible extent in implementing the Program",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.neutralMeasures] },
+  { id := "15D.IV.A.measures", src := s15 aIVA ([1] ++ lns 2 13 ++ [16]), kind := .power, who := .county,
+    act := "the race- and gender-neutral measures may include, but are not limited to: establishing Bid schedules with adequate time to identify and contact qualified MBEs and WBEs; arranging solicitation times for presentations of bids, specifications and delivery schedules to facilitate participation of interested Prime Contractors and Subcontractors; segmenting procurements to facilitate participation of MBEs, WBEs and other small businesses; providing timely information on Contracting procedures, Bid preparation and specific opportunities, including through an electronic system and social media; assisting MBEs, WBEs and other small businesses with training seminars on preparing a bid; assisting businesses in overcoming barriers such as bonding and financing and supporting business development (accounting, bid estimation, safety requirements, quality control, etc.); advertising solicitations within a sufficient period to allow M/WBEs to submit Bids and non-Certified Bidders to solicit quotes from MBE and WBE Subcontractors; holding pre-Bid and pre-Proposal conferences, where appropriate; reviewing retainage, bonding and insurance requirements to eliminate unnecessary barriers; authorizing, where appropriate, mobilization payments to Prime Contractors and ensuring Subcontractors receive their proportionate share; adopting prompt payment procedures, including requiring by contract that Prime Contractors promptly pay Subcontractors, and investigating complaints of excessive delay in payments; enforcing statutory and contractual prompt payment provisions, including the right to pay Subcontractors directly; referring complaints of discrimination against MBEs or WBEs to the appropriate authority for investigation",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.neutralMeasures, ``TxLaw.Harris.Rules.ProcurementMWBE.measureActor] },
+  { id := "15D.IV.A.nogoals", src := s15 aIVA [14], kind := .power, who := oeeo,
+    act := "at the discretion of OEEO, in cooperation with Purchasing, periodically enter into a procurement process without Contract Goals in order to determine MBE and WBE utilization in the absence of such Goals",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.measureActor] },
+  { id := "15D.IV.A.collect", src := s15 aIVA [15], kind := .power, who := .county,
+    act := "collect information from all Prime Contractors on County construction contracts detailing the bids received from all Subcontractors and the expenditures to Subcontractors utilized by Prime Contractors on County construction contracts",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.s4a_collectFrom] },
+  { id := "15D.IV.B.more", src := s15 aIVB [1], kind := .obligation, who := director,
+    act := "work with Purchasing and User Departments to adopt additional measures, as warranted" },
+  { id := "15D.V.findings", src := s15 aV [1], kind := .record, who := .county,
+    act := "the 2020 Disparity Study provided percentage estimates of the availability of MBEs and WBEs as a portion of all available firms to provide goods and services to the County, and statistical information about disparities between their availability and their utilization on County contracts",
+    refs := [.norm "15D.II.study"] },
+  { id := "15D.V.goal", src := s15 aV [1], kind := .target, who := .county,
+    act := "based on the Disparity Study findings, the County adopts an overall Annual Aspirational Goal for MBE and WBE participation on County contracts of thirty percent of total spending",
+    vals := [⟨"MBE and WBE participation as a share of total spending on County contracts (aspirational)", .eq (qty 30 .percent)⟩],
+    timing := [.every (qty 1 .year)],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.annualAspirationalGoalBp, ``TxLaw.Harris.Rules.ProcurementMWBE.meetsAnnualGoal],
+    issues := [.ambiguous "\"Annual Aspirational Goals ... of thirty percent\" may be one combined MBE+WBE goal (the block's reading) or thirty percent for each"] }]
+
+/-! ## Subchapter 15D: Sec VI -/
+
+def mvc : Lean.Name := ``TxLaw.Harris.Rules.ProcurementMWBE.credit
+
+def m15DVIabc : List Norm := [
+  { id := "15D.VI.A.eligible", src := s15 aVIA [1], kind := .eligibility, who := .role "firm counted as an MBE or WBE",
+    act := "to be eligible to be counted as an MBE or a WBE towards a Contract goal",
+    cond := [.fact "the firm is certified at the time of Bid submission by a government agency recognized by the County as meeting the requirements of strict constitutional scrutiny"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.countsTowardGoal, ``TxLaw.Harris.Rules.ProcurementMWBE.uncertified_no_credit] },
+  { id := "15D.VI.A.list", src := s15 aVIA [1], kind := .obligation, who := .county,
+    act := "make a list of the recognized certifying agencies readily available on its website and other means" },
+  { id := "15D.VI.B.goal", src := s15 aVIB [1], kind := .obligation, who := director,
+    act := "in consultation with Purchasing and the User Department, establish a Contract Goal on each eligible Contract, based upon the percentage availability of at least three Certified MBEs and three Certified WBEs to perform the anticipated scopes of work of the entire contract, the County's utilization of MBEs and WBEs to date, the County's progress towards meeting the Annual Aspirational Goal, and other relevant factors",
+    vals := [⟨"Certified MBEs available", .ge (qty 3 .count)⟩, ⟨"Certified WBEs available", .ge (qty 3 .count)⟩],
+    refs := [.norm "15D.II.goal"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.goalAllowedStrict, ``TxLaw.Harris.Rules.ProcurementMWBE.goalAllowedLoose,
+              ``TxLaw.Harris.Rules.ProcurementMWBE.goal_readings_differ, ``TxLaw.Harris.Rules.ProcurementMWBE.GoalFactors],
+    issues := [.ambiguous "\"at least three Certified MBEs and three Certified WBEs\" may be a precondition for setting any goal or only the base of the availability figure; Sec II \"Contract Goal\" has no minimum",
+               .gap "\"eligible Contract\" is not defined"] },
+  -- VI.C
+  { id := "15D.VI.C.means", src := s15 aVIC [1], kind := .permission, who := bidder,
+    act := "achieve the Contract Goals by its status as an MBE or WBE; by entering into a Joint Venture with one or more MBEs and/or WBEs; by subcontracting at any tier a portion of the work to one or more MBEs and/or WBEs; by direct purchase of materials or services from one or more MBEs and/or WBEs; or by any combination of these",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.Participation] },
+  { id := "15D.VI.C.actual", src := s15 aVIC [2], kind := .construction, who := .county,
+    act := "when an MBE or WBE participates in a Contract, the County counts only the value of the work actually performed by the MBE or WBE toward the Contract Goal",
+    model := [mvc] },
+  { id := "15D.VI.C.ownforces", src := s15 aVIC [4], kind := .permission, who := bidder,
+    act := "count the entire amount of that portion of the Contract performed by the MBE's or WBE's own forces, including the cost of supplies and materials obtained by the MBE or WBE for the work of the contract, such as supplies purchased or equipment leased by the MBE or WBE",
+    model := [mvc] },
+  { id := "15D.VI.C.fromprime", src := s15 aVIC [4], kind := .construction,
+    act := "supplies and equipment the MBE or WBE Subcontractor purchases or leases from the Prime Contractor or its affiliate do not count towards the Contract Goal",
+    model := [mvc, ``TxLaw.Harris.Rules.ProcurementMWBE.prime_supplies_dont_count] },
+  { id := "15D.VI.C.selfperform", src := s15 aVIC [5], kind := .permission, who := bidder,
+    act := "count the entire amount of the Prime Contractor's self-performance that the MBE or WBE performs with its own forces",
+    cond := [.is (.anyOf [.role "MBE", .role "WBE"])],
+    model := [mvc] },
+  { id := "15D.VI.C.fees", src := s15 aVIC [6], kind := .permission, who := bidder,
+    act := "count the entire amount of fees or commissions charged by an MBE or WBE for providing a bona fide service, such as professional, technical, consultant or managerial services, or for providing bonds or insurance specifically required for the performance of a Contract",
+    cond := [.fact "the County determines the fee to be reasonable and not excessive as compared with fees customarily allowed for similar services"],
+    model := [mvc] },
+  { id := "15D.VI.C.subtier", src := s15 aVIC [7], kind := .construction,
+    act := "when an MBE or WBE subcontracts part of the work of its Contract to another firm, the value of the subcontracted work may be counted only if the MBE's or WBE's Subcontractor is itself an MBE or a WBE; work subcontracted to a non-certified firm does not count towards the Contract Goal",
+    model := [mvc, ``TxLaw.Harris.Rules.ProcurementMWBE.prime_supplies_dont_count] },
+  { id := "15D.VI.C.jv.count", src := s15 aVIC [8], kind := .construction, who := .role "Joint Venture Bidder",
+    act := "when an MBE or WBE performs as a participant in a Joint Venture, the Joint Venture Bidder may count only the portion of the total dollar value of the Contract equal to the distinct, clearly defined portion of the work that the MBE or WBE performs with its own forces",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.jointVentureCredit] },
+  { id := "15D.VI.C.jv.share", src := s15 aVIC [8], kind := .obligation, who := .role "MBE or WBE participant in a Joint Venture",
+    act := "be responsible for a clearly defined portion of the work to be performed equal to its share in the ownership, control, management responsibility, risks and profits of the Joint Venture",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.isJointVenture] },
+  { id := "15D.VI.C.jv.review", src := s15 aVIC [8], kind := .obligation, who := director,
+    act := "review the profits and losses, initial capital investment, actual participation of the MBE or WBE Joint Venture partner in the performance of the contract with its own forces and for which it is separately at risk, and other pertinent factors of the Joint Venture" },
+  { id := "15D.VI.C.jv.approve", src := s15 aVIC [8], kind := .obligation, who := .role "Joint Venture",
+    act := "have its Joint Venture agreement approved by the Director and operate in accordance with the approved Joint Venture agreement",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.jointVentureCredit] },
+  { id := "15D.VI.C.materials", src := s15 aVIC [9], kind := .permission, who := bidder,
+    act := "count the entire amount of expenditures with MBEs or WBEs for materials or supplies",
+    cond := [.fact "the MBE or WBE is responsible for ordering and paying for the materials and supplies in full, using its own credit and accepting all the risks of the purchase"],
+    model := [mvc] },
+  { id := "15D.VI.C.decertified", src := s15 aVIC [10], kind := .construction,
+    act := "the dollar value of work performed under a Contract with a certified firm after it has ceased to be certified can count toward the Contract Goal",
+    cond := [.fact "the Bidder's Contract with the County was executed prior to removal of the firm's certification"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.countsAfterDecertification] },
+  { id := "15D.VI.C.paid", src := s15 aVIC [11], kind := .construction,
+    act := "MBE or WBE Subcontractor participation counts toward a Prime Contractor's compliance with its Utilization Plan only when the amount being counted has actually been paid to the MBE or WBE",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.creditForCompliance, ``TxLaw.Harris.Rules.ProcurementMWBE.compliance_le_paid] },
+  { id := "15D.VI.C.cufonly", src := s15 aVIC [12], kind := .construction,
+    act := "only expenditures to an MBE or WBE that is performing a Commercially Useful Function are counted towards the Contract Goal",
+    model := [mvc, ``TxLaw.Harris.Rules.ProcurementMWBE.no_cuf_no_credit] },
+  { id := "15D.VI.C.cufmaterials", src := s15 aVIC [12], kind := .eligibility, who := mwbe,
+    act := "to perform a Commercially Useful Function",
+    cond := [.fact "with respect to materials and supplies used on the Contract, the MBE or WBE is responsible for negotiating price (if applicable), determining quality and quantity (if applicable), ordering the material, and installing and paying for the material itself"] },
+  { id := "15D.VI.C.cufeval", src := s15 aVIC [12], kind := .procedure, who := .county,
+    act := "to determine whether an MBE or WBE is performing a Commercially Useful Function, evaluate the amount of work subcontracted, industry practices, whether the amount the firm is to be paid under the Contract is commensurate with the work it is actually performing and the MBE or WBE credit claimed for its performance of the work, and other relevant factors" },
+  { id := "15D.VI.C.passthrough", src := s15 aVIC [13], kind := .construction,
+    act := "an MBE or WBE does not perform a Commercially Useful Function if its role is limited to that of an extra participant in a transaction, Contract or project through which funds are passed in order to obtain the appearance of MBE or WBE participation" },
+  { id := "15D.VI.C.similar", src := s15 aVIC [13], kind := .procedure, who := .county,
+    act := "in determining whether an MBE or WBE is such an extra participant, examine similar transactions, particularly those in which MBEs or WBEs do not participate" },
+  { id := "15D.VI.C.primeensure", src := s15 aVIC [13], kind := .obligation, who := prime,
+    act := "ensure that the firm is performing a commercially useful function" },
+  { id := "15D.VI.C.presume", src := s15 aVIC [13], kind := .construction, who := .county,
+    act := "the County presumes that the MBE or WBE is not performing a Commercially Useful Function",
+    cond := [.any [.cmp "share of the total cost of its contract the MBE or WBE performs or exercises responsibility for with its own work force" (.lt (qty 30 .percent)),
+                   .fact "the MBE or WBE subcontracts a greater portion of the work of a contract than would be expected on the basis of normal industry practice for the type of work involved"]],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.presumedNoCUF] },
+  { id := "15D.VI.C.rebut", src := s15 aVIC [14], kind := .permission, who := mwbe,
+    act := "present evidence to rebut the presumption that it is not performing a Commercially Useful Function",
+    cond := [.fact "the MBE or WBE is presumed not to be performing a Commercially Useful Function"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.cufFinal] },
+  { id := "15D.VI.C.final", src := s15 aVIC [14], kind := .construction, who := oeeo,
+    act := "OEEO's determination that an MBE or WBE is not performing a Commercially Useful Function is not appealable and is final",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.cufFinal, ``TxLaw.Harris.Rules.ProcurementMWBE.unrebutted_presumption] },
+  { id := "15D.VI.C.trucking", src := s15 aVIC [15], kind := .obligation, who := .county,
+    act := "use the factors described in the trucking section in determining whether an MBE or WBE trucking company is performing a Commercially Useful Function",
+    refs := [.county 15 aTr []],
+    issues := [.dangling "\"the section entitled \" in determining ...\": the section title is missing from the text; read as the Trucking Company Factors that follow",
+               .typo "\"whether and MBE or WBE\" for \"whether an MBE or WBE\""] },
+  -- Trucking
+  { id := "15D.TR.use", src := s15 aTr [1], kind := .obligation, who := .county,
+    act := "use the listed factors in determining whether an MBE or WBE trucking company is performing a Commercially Useful Function",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.Trucking] },
+  { id := "15D.TR.1.manage", src := s15 aTr [2], kind := .eligibility, who := .role "MBE or WBE trucking company",
+    act := "be responsible for the management and supervision of the entire trucking operation for which it is responsible on a particular contract; there cannot be a contrived arrangement for the purpose of meeting Contract Goals",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.truckingCUF] },
+  { id := "15D.TR.2.owntruck", src := s15 aTr [3], kind := .eligibility, who := .role "MBE or WBE trucking company",
+    act := "itself own and operate at least one fully licensed, insured, and operational truck used on the Contract",
+    vals := [⟨"trucks the MBE or WBE owns and operates, fully licensed, insured and operational, used on the Contract", .ge (qty 1 .count)⟩],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.truckingCUF, ``TxLaw.Harris.Rules.ProcurementMWBE.trucking_needs_own_truck] },
+  { id := "15D.TR.3.owncredit", src := s15 aTr [4], kind := .construction,
+    act := "the MBE or WBE receives credit for the total value of the transportation services it provides on the contract using trucks it owns, insures and operates using drivers it employs",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.truckingCredit] },
+  { id := "15D.TR.4.leasecert", src := s15 aTr [5], kind := .permission, who := .role "MBE or WBE trucking company",
+    act := "lease trucks from another MBE or WBE, including an owner-operator who is certified as an MBE or WBE" },
+  { id := "15D.TR.4.leasecert.credit", src := s15 aTr [5], kind := .construction,
+    act := "the MBE or WBE who leases trucks from another MBE or WBE receives credit for the total value of the transportation services the lessee MBE or WBE provides on the contract",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.truckingCredit] },
+  { id := "15D.TR.5.leasenon", src := s15 aTr [6], kind := .permission, who := .role "MBE or WBE trucking company",
+    act := "lease trucks from a non-certified firm, including from an owner-operator" },
+  { id := "15D.TR.5.cap", src := s15 aTr [6], kind := .construction,
+    act := "an MBE or WBE that leases trucks equipped with drivers from a non-certified firm is entitled to credit for the total value of transportation services provided by the non-certified firm's leased trucks with drivers, not to exceed the value of transportation services on the contract provided by MBE- or WBE-owned trucks or leased trucks with MBE or WBE employee drivers; additional participation by non-certified firm owned trucks with drivers receives credit only for the fee or commission it receives as a result of the lease arrangement",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.truckingCredit, ``TxLaw.Harris.Rules.ProcurementMWBE.trucking_cap,
+              ``TxLaw.Harris.Rules.ProcurementMWBE.trucking_example],
+    issues := [.typo "\"that do not to exceed\" for \"not to exceed\""] },
+  { id := "15D.TR.6.nodriver", src := s15 aTr [8], kind := .permission, who := .role "MBE or WBE trucking company",
+    act := "lease trucks without drivers from a non-certified firm's truck leasing company" },
+  { id := "15D.TR.6.credit", src := s15 aTr [8], kind := .construction,
+    act := "an MBE or WBE that leases trucks from a non-certified firm's truck leasing company and uses its own employees as drivers is entitled to credit for the total value of these hauling services",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.truckingCredit] },
+  { id := "15D.TR.7.lease", src := s15 aTr [10], kind := .standard, who := .role "MBE or WBE trucking company",
+    act := "for purposes of paragraph 6, a lease must indicate that the MBE or WBE has exclusive use of and control over the truck; the leased truck may work for others during the term of the lease with the consent of the MBE or WBE so long as the lease gives the MBE or WBE absolute priority for use of the leased truck",
+    refs := [.norm "15D.TR.6.nodriver"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.leaseQualifies, ``TxLaw.Harris.Rules.ProcurementMWBE.TruckLease] },
+  { id := "15D.TR.7.display", src := s15 aTr [10], kind := .standard, who := .role "MBE or WBE trucking company",
+    act := "leased trucks must display the name and identification number of the MBE or WBE",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.leaseQualifies] }]
+
+def m15DVId : List Norm := [
+  { id := "15D.VI.D.docs", src := s15 aVID [1], kind := .obligation, who := .inferred bidder,
+    act := "submit compliance documents as provided in the solicitation",
+    issues := [.gap "passive voice (\"Compliance documents must be submitted\"): the submitter is read as the Bidder, whose bid the failure renders non-responsive"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.responsive] },
+  { id := "15D.VI.D.docs.fail", src := s15 aVID [1], kind := .penalty, who := bidder,
+    act := "failure to submit compliance documents as provided in the solicitation",
+    sanctions := [.reject "the bid (rendered non-responsive)"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.responsive, ``TxLaw.Harris.Rules.ProcurementMWBE.no_documents_nonresponsive] },
+  { id := "15D.VI.D.review", src := s15 aVID [1], kind := .obligation, who := director,
+    act := "review each bid submission to determine if it meets the Program and Solicitation requirements" },
+  { id := "15D.VI.D.goalorgfe", src := s15 aVID [2], kind := .obligation, who := bidder,
+    act := "either meet the Contract Goal or establish its Good Faith Efforts to do so",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.meetsGoal, ``TxLaw.Harris.Rules.ProcurementMWBE.responsive] },
+  { id := "15D.VI.D.goalorgfe.fail", src := s15 aVID [2], kind := .penalty, who := bidder,
+    act := "failure either to meet the Contract Goal or to establish Good Faith Efforts to do so",
+    sanctions := [.reject "the Bid (rendered non-responsive and rejected by the County)"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.responsive] },
+  { id := "15D.VI.D.plan", src := s15 aVID [3], kind := .obligation, who := bidder,
+    act := "submit with its bid a completed and signed Utilization Plan listing the names, addresses, telephone numbers, email addresses, a description of the work and contact person of the businesses intended to be used as Subcontractors, including those firms proposed to meet the Contract Goal; the type of work or service each Subcontractor will perform; and the dollar amount to be allocated to each Subcontractor",
+    timing := [.upon "submission of the bid"] },
+  { id := "15D.VI.D.plan.commit", src := s15 aVID [3], kind := .standard, who := bidder,
+    act := "the Utilization Plan commits to meeting or exceeding the Contract Goal set forth in the solicitation or demonstrates the Bidder's Good Faith Efforts to do so",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.meetsGoal] },
+  { id := "15D.VI.D.negotiated", src := s15 aVID [4], kind := .exemption, who := bidder,
+    act := "in a negotiated procurement, including a design-build procurement, the Bidder may make a contractually binding commitment to meet the Contract Goal at the time of Bid submission or the presentation of initial proposals, and provide the information required before the final selection for the Contract is made by the County",
+    refs := [.norm "15D.VI.D.plan"],
+    timing := [.priorTo "the final selection for the Contract is made by the County"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.planDetailsTimely] },
+  { id := "15D.VI.D.loi", src := s15 aVID [5], kind := .obligation, who := bidder,
+    act := "submit, at the time specified in the solicitation, a signed MBE and/or WBE Subcontractor's Letter of Intent for each firm specified in the solicitation, with a copy of each MBE's and/or WBE's current Letter of Certification from a state or local government or agency recognized by the County",
+    timing := [.on (.param "the time specified in the solicitation" .county)],
+    refs := [.ext "MBE and/or WBE Subcontractor's Letter of Intent (form)"] },
+  { id := "15D.VI.D.reduce", src := s15 aVID [6], kind := .permission, who := bidder,
+    act := "request a partial or total reduction of the Contract Goal, in the manner and form specified in the solicitation, based on its Good Faith Efforts to meet the Contract Goal" },
+  { id := "15D.VI.D.reduce.docs", src := s15 aVID [6], kind := .obligation, who := .inferred bidder,
+    act := "provide complete and accurate information adequately documenting its Good Faith Efforts before the County commits to the performance of the Contract by the Bidder",
+    timing := [.priorTo "the County commits to the performance of the Contract by the Bidder"],
+    issues := [.gap "passive voice (\"All information must be complete, accurate and adequately document the Bidder's Good Faith Efforts\"): read as binding the Bidder that requests the reduction"] },
+  { id := "15D.VI.D.reduce.quotes", src := s15 aVID [6], kind := .obligation, who := bidder,
+    act := "include in the documentation of Good Faith Efforts copies of each MBE or WBE and non-Certified Subcontractor quote submitted to the Bidder",
+    cond := [.fact "a non-Certified Subcontractor was selected over an MBE or a WBE for work on the Contract"] },
+  { id := "15D.VI.D.gfe.factors", src := s15 aVID [7, 8, 10, 11, 12, 13, 14], kind := .procedure, who := oeeo,
+    act := "to determine whether a Bidder has made Good Faith Efforts, consider whether the Bidder: attended any pre-bid conference conducted by the County to acquaint Prime Contractors with available MBEs and WBEs and inform MBEs and WBEs of subcontract opportunities; provided timely and adequate information about the plans, specifications and requirements of the Contract and followed up initial solicitations to answer questions and encourage MBEs and WBEs to submit Bids; negotiated in good faith with interested MBEs and WBEs that submitted Bids and thoroughly investigated their capabilities (evidenced by the names, email addresses and telephone numbers of MBEs and WBEs negotiated with, a description of the information provided about the work selected for subcontracting, and explanations of why agreements could not be reached); selected portions of the contract consistent with the available MBEs and WBEs, including where appropriate breaking out Contract work items into economically feasible units even when the Bidder would prefer to self-perform; made efforts to assist interested MBEs and WBEs in obtaining bonding, lines of credit or insurance required by the County or the Bidder (if applicable); effectively used the services of OEEO, MBE and WBE assistance groups, local, state and federal minority or woman business assistance offices and other organizations in recruiting and placing MBEs and WBEs",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.gfeFactors, ``TxLaw.Harris.Rules.ProcurementMWBE.GoodFaithEfforts,
+              ``TxLaw.Harris.Rules.ProcurementMWBE.gfe_factors_le_seven] },
+  { id := "15D.VI.D.gfe.solicit", src := s15 aVID [9], kind := .procedure, who := oeeo,
+    act := "consider whether the Bidder solicited through reasonable and available means (e.g., written notices, advertisements) MBEs and WBEs certified in the anticipated scopes of Subcontracting of the Contract",
+    timing := [.before (qty 15 .calendarDay) "the Bid is due"],
+    vals := [⟨"time before the Bid is due by which MBEs and WBEs were solicited", .ge (qty 15 .calendarDay)⟩],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.solicitedInTime] },
+  { id := "15D.VI.D.gfe.unqualified", src := s15 aVID [11], kind := .prohibition, who := bidder,
+    act := "reject MBEs and WBEs as being unqualified without sound reasons",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.gfeFactors] },
+  { id := "15D.VI.D.gfe.cost", src := s15 aVID [11], kind := .construction,
+    act := "that there may be some additional costs involved in finding and using MBEs and WBEs is not in itself a sufficient reason for a Bidder's failure to meet the Contract Goal, as long as such costs are reasonable",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.gfeFactors] },
+  { id := "15D.VI.D.gfe.others", src := s15 aVID [15], kind := .power, who := .inferred oeeo,
+    act := "in determining whether a Bidder has made Good Faith Efforts, consider the levels of participation by MBEs and WBEs set forth in Utilization Plans submitted by other Bidders for the same procurement",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.aboveOthersAverage],
+    issues := [.gap "passive voice (\"may be considered\"): the text does not name who considers other Bidders' participation levels; OEEO is assumed from the preceding \"OEEO will consider\""] },
+  { id := "15D.VI.D.gfe.average", src := s15 aVID [15], kind := .construction,
+    act := "if the apparent successful Bidder fails to meet the Contract Goal(s) but meets or exceeds the average MBE or WBE participation obtained by other Bidders, this may be evidence that it made Good Faith Efforts",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.aboveOthersAverage] },
+  { id := "15D.VI.D.recon.offer", src := s15 aVID [16], kind := .obligation, who := .county, whom := some bidder,
+    act := "before awarding the Contract, provide the Bidder an opportunity for administrative reconsideration",
+    cond := [.fact "the County determines that the apparent successful Bidder has failed to meet the Good Faith Efforts requirements of the Program"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.reconsiderationValid] },
+  { id := "15D.VI.D.recon.request", src := s15 aVID [16], kind := .deadline, who := bidder,
+    act := "make its request for reconsideration to the County",
+    timing := [.within (qty 10 .businessDay) "the Bidder's receipt of the County's determination that it did not make adequate Good Faith Efforts to meet the Contract Goal"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.reconsiderationRequestTimely] },
+  { id := "15D.VI.D.recon.docs", src := s15 aVID [16], kind := .obligation, who := .county, whom := some bidder,
+    act := "as part of the reconsideration, give the Bidder the opportunity to provide written documentation or argument concerning whether it met the Contract Goal or made adequate Good Faith Efforts to do so",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.reconsiderationValid] },
+  { id := "15D.VI.D.recon.official", src := s15 aVID [16], kind := .obligation, who := .county,
+    act := "the County's decision on reconsideration is made by an official who did not take part in the original determination that the Bidder failed to meet the Contract Goal or make adequate Good Faith Efforts",
+    refs := [.norm "15D.II.reconofficial"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.reconsiderationValid, ``TxLaw.Harris.Rules.ProcurementMWBE.reconsideration_needs_new_official] },
+  { id := "15D.VI.D.recon.meet", src := s15 aVID [16], kind := .obligation, who := .county, whom := some bidder,
+    act := "give the Bidder the opportunity to meet in person with the County's reconsideration official to discuss whether it met the Contract Goal or made adequate Good Faith Efforts",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.reconsiderationValid] },
+  { id := "15D.VI.D.recon.decision", src := s15 aVID [16], kind := .deadline, who := .county, whom := some bidder,
+    act := "send the Bidder a written decision on reconsideration explaining the basis for finding that the Bidder did or did not meet the Contract Goal or make adequate Good Faith Efforts",
+    timing := [.within (qty 15 .businessDay) "(unstated: read as the request for reconsideration)"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.reconsiderationDecisionTimely, ``TxLaw.Harris.Rules.ProcurementMWBE.reconsideration_bound],
+    issues := [.typo "\"with 15 business days\" for \"within 15 business days\"",
+               .gap "the 15 business days run from an event the text does not name (the request, the meeting, or the determination)"] },
+  { id := "15D.VI.D.recon.final", src := s15 aVID [16], kind := .construction,
+    act := "the result of the reconsideration process is not administratively appealable",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.reconsiderationAppealable] },
+  { id := "15D.VI.D.subs", src := s15 aVID [17], kind := .obligation, who := prime, whom := some oeeo,
+    act := "make available to OEEO upon request a copy of all Subcontracts", timing := [.upon "OEEO's request"] },
+  { id := "15D.VI.D.alltiers", src := s15 aVID [17], kind := .obligation, who := .role "Subcontractor, regardless of Subcontracting tier",
+    act := "adhere to the provisions of the Program" }]
+
+def m15DVIe : List Norm := [
+  { id := "15D.VI.E.status", src := s15 aVIE [1], kind := .obligation, who := prime,
+    act := "submit a status report of its progress towards meeting the Contract Goal or other Program requirements, in the form and at the time specified in the Solicitation or as otherwise directed by the County" },
+  { id := "15D.VI.E.status.fail", src := s15 aVIE [1], kind := .penalty, who := prime,
+    act := "failure to submit the required status report",
+    sanctions := [.discretionary (.withhold "the progress payment (delayed)")] },
+  { id := "15D.VI.E.evidence", src := s15 aVIE [2], kind := .obligation, who := .inferred (.anyOf [prime, mwbeSub]),
+    act := "submit evidence of MBE and WBE subcontractor participation and payments as required by the County to confirm Subcontractors' participation and payment",
+    issues := [.gap "passive voice: the text does not say who must submit the evidence (the Prime Contractor, the MBE or WBE Subcontractors, or both)"] },
+  { id := "15D.VI.E.access", src := s15 aVIE [3], kind := .power,
+    who := .anyOf [.official "County contract compliance officer", .official "County auditor",
+                   .agentOf (.anyOf [.official "County contract compliance officer", .official "County auditor"])],
+    whom := some (.eachOf [contractor, .role "Subcontractor"]),
+    act := "have access to the Contractor's and Subcontractor's books and records, including certified payroll records, bank statements, employer business tax returns and all records including all computer records and books of account, to determine the Prime Contractor's and MBE or WBE Subcontractor's compliance with the Goal commitment" },
+  { id := "15D.VI.E.audit", src := s15 aVIE [3], kind := .power, who := .county,
+    act := "conduct audits at any time and without notice in the total discretion of the County",
+    issues := [.typo "the audit sentence is printed twice in the paragraph (\"Audits may be conducted at any time and without notice in the total discretion of the County\" and \"Audits may be conducted without notice at any time at the discretion of the County\")"] },
+  { id := "15D.VI.E.moredocs", src := s15 aVIE [3], kind := .deadline, who := prime, whom := some director,
+    act := "provide the Director any additional compliance documentation",
+    timing := [.within (qty 10 .businessDay) "the Director's request"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.documentationTimely] },
+  { id := "15D.VI.E.unlisted.notice", src := s15 aVIE [4], kind := .procedure, who := .inferred .county, whom := some prime,
+    act := "notify the Prime Contractor in writing that an apparent violation is taking place",
+    cond := [.fact "County personnel observe that any purported MBE or WBE Subcontractor other than those listed on the Utilization Plan is performing work or providing materials and/or equipment for the MBE and WBE Subcontractors listed on the Utilization Plan"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.noncomplianceFindingAllowed],
+    issues := [.gap "passive voice (\"the Prime Contractor will be notified\"): read as the County, whose personnel observe the violation"] },
+  { id := "15D.VI.E.unlisted.withhold", src := s15 aVIE [4], kind := .penalty, who := prime,
+    act := "an apparent violation by an unlisted firm performing listed MBE or WBE Subcontractors' work",
+    sanctions := [.discretionary (.withhold "progress payments")] },
+  { id := "15D.VI.E.unlisted.meet", src := s15 aVIE [4], kind := .procedure, who := .inferred .county, whom := some prime,
+    act := "give the Prime Contractor an opportunity to meet with the Director prior to a finding of noncompliance",
+    timing := [.priorTo "a finding of noncompliance"],
+    issues := [.gap "passive voice (\"will be given an opportunity\"): read as the County"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.noncomplianceFindingAllowed] },
+  { id := "15D.VI.E.changeorders", src := s15 aVIE [5], kind := .scope,
+    act := "the Contract Goal obligation extends to all Contract work covered by change orders, irrespective of the Contracting tier; the obligation to make Good Faith Efforts to meet the Contract Goal extends to the entire performance of the Contract" },
+  { id := "15D.VI.E.added.listed", src := s15 aVIE [5], kind := .obligation, who := prime,
+    act := "award added Contract work to the MBE or WBE listed in its Utilization Plan",
+    cond := [.fact "Contract work is added", .fact "the original scope of work is to be performed by an MBE or WBE listed in the Utilization Plan"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.addedWorkTo],
+    issues := [.typo "\"is to be performed an MBE or WBE\" lacks \"by\""] },
+  { id := "15D.VI.E.added.gfe", src := s15 aVIE [5], kind := .obligation, who := prime,
+    act := "make Good Faith Efforts to secure MBE or WBE Subcontractors to perform the additional Contract work so that the Goal percentage committed to in the Contract is maintained or the Contract Goal is achieved",
+    cond := [.fact "the originally listed MBE or WBE cannot perform the additional work"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.addedWorkTo] },
+  { id := "15D.VI.E.deducted", src := s15 aVIE [6], kind := .obligation, who := prime,
+    act := "make Good Faith Efforts to achieve the Contract Goal percentages committed to in the Contract",
+    cond := [.fact "a scope of Contract work is deducted"] },
+  { id := "15D.VI.E.coform", src := s15 aVIE [7], kind := .obligation, who := prime,
+    act := "fill out the Supplemental Change Order Form, or such other documents as the County may require, detailing the names of the Subcontractors impacted, a description of the work, the dollar amount of the change and the amended Contract value",
+    refs := [.ext "Supplemental Change Order Form"] },
+  { id := "15D.VI.E.coform.submit", src := s15 aVIE [7], kind := .procedure, who := prime, whom := some oeeo,
+    act := "submit the Supplemental Change Order Form, with any additional documents required, to OEEO for approval" },
+  { id := "15D.VI.E.nochange", src := s15 aVIE [8], kind := .prohibition, who := prime,
+    act := "after Contract award, make any change to the approved Utilization Plan or substitute or terminate an MBE or WBE Subcontractor listed in it, including performing work originally designated for an MBE or WBE Subcontractor with its own forces or those of an affiliate, a non-M/WBE or another MBE or WBE",
+    except := [.fact "the Prime Contractor has the prior written consent of OEEO"] },
+  { id := "15D.VI.E.clause", src := s15 aVIE [8], kind := .obligation, who := .county,
+    act := "include in each Contract a provision stating that the Prime Contractor shall utilize the specific MBE(s) and WBE(s) listed in the approved Utilization Plan to perform the work and supply the materials for which each is listed, unless the Prime Contractor obtains OEEO's written consent" },
+  { id := "15D.VI.E.nopay", src := s15 aVIE [8], kind := .penalty, who := prime,
+    act := "work or material not performed or supplied by the approved MBE or WBE",
+    sanctions := [.withhold "any payment for the work or material (no entitlement)"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.entitledToPayment] },
+  { id := "15D.VI.E.consent", src := s15 aVIE [9], kind := .power, who := .county,
+    act := "provide written consent to terminate a listed MBE or WBE only if the County agrees that the Prime Contractor has good cause to terminate the MBE or WBE",
+    refs := [.norm "15D.VI.E.goodcause"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.mayConsentToTermination] },
+  { id := "15D.VI.E.goodcause", src := s15 aVIE (lns 9 19), kind := .definition, term := "Good cause",
+    act := "includes: the listed MBE or WBE Subcontractor fails or refuses to execute a written Subcontract; fails or refuses to perform the work of its Subcontract in a way consistent with normal industry standards (but not where the failure or refusal results from the bad faith or discriminatory action of the Prime Contractor); fails or refuses to meet the Prime Contractor's reasonable, nondiscriminatory bond requirements; becomes bankrupt, insolvent, or exhibits credit unworthiness; is ineligible to work on Contracts because of suspension and debarment or applicable federal or state law; has been determined by the County not to be a responsible Subcontractor; voluntarily withdraws from the project and provides written notice to OEEO of its withdrawal; is ineligible to receive M/WBE credit for the type of work required; the MBE or WBE owner dies or becomes disabled so that the Subcontractor is unable to complete its work; other documented good cause that OEEO determines compels the termination",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.isGoodCause, ``TxLaw.Harris.Rules.ProcurementMWBE.GoodCause,
+              ``TxLaw.Harris.Rules.ProcurementMWBE.bad_faith_failure],
+    issues := [.typo "\"OEEO determine\" for \"OEEO determines\""] },
+  { id := "15D.VI.E.notgoodcause", src := s15 aVIE [20], kind := .definition, term := "Good cause",
+    act := "does not include where the Prime Contractor seeks to terminate a listed MBE or WBE Subcontractor so that the Prime Contractor can self-perform the work for which the Subcontractor was engaged, or so that the Prime Contractor can substitute another MBE or WBE or non-certified Subcontractor after Bid submission",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.isGoodCause, ``TxLaw.Harris.Rules.ProcurementMWBE.no_consent_to_self_perform] },
+  { id := "15D.VI.E.term.notice", src := s15 aVIE [21], kind := .procedure, who := prime, whom := some mwbeSub,
+    act := "before requesting to terminate and/or substitute an MBE or WBE Subcontractor, give notice in writing to the MBE or WBE Subcontractor, with a copy to OEEO, of its intent to request to terminate, replace and/or substitute, and the reason for the request",
+    timing := [.priorTo "requesting to terminate and/or substitute the MBE or WBE Subcontractor"] },
+  { id := "15D.VI.E.term.respond", src := s15 aVIE [21], kind := .deadline, who := prime, whom := some mwbeSub,
+    act := "give the MBE or WBE time to respond to the notice and advise the County and the Prime Contractor of the reasons, if any, why it objects to the proposed termination and why OEEO should not approve the request",
+    timing := [.lasting (qty 5 .businessDay)],
+    vals := [⟨"response period", .eq (qty 5 .businessDay)⟩],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.responsePeriodOk] },
+  { id := "15D.VI.E.term.shorter", src := s15 aVIE [21], kind := .power, who := oeeo,
+    act := "require a response period shorter than five business days",
+    cond := [.fact "required in a particular case as a matter of public necessity (e.g., safety)"],
+    vals := [⟨"response period", .lt (qty 5 .businessDay)⟩],
+    refs := [.norm "15D.VI.E.term.respond"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.responsePeriodOk] },
+  { id := "15D.VI.E.subst.gfe", src := s15 aVIE [22], kind := .obligation, who := prime,
+    act := "make Good Faith Efforts to substitute another MBE or WBE for the original MBE or WBE, directed at substituting another MBE or WBE to perform at least the same amount of work under the Contract as the MBE or WBE that was terminated, to the extent needed to meet the Contract Goal",
+    cond := [.fact "an MBE or WBE Subcontractor is terminated or fails to complete its work on the Contract for any reason"] },
+  { id := "15D.VI.E.subst.loi", src := s15 aVIE [22], kind := .obligation, who := prime,
+    act := "submit an MBE or WBE Subcontractor's Letter of Intent for each proposed new MBE or WBE subcontractor",
+    refs := [.ext "MBE and/or WBE Subcontractor's Letter of Intent (form)"] },
+  { id := "15D.VI.E.subst.fail", src := s15 aVIE [22], kind := .deadline, who := prime,
+    act := "submit its documented Good Faith Efforts to substitute another MBE or WBE",
+    cond := [.fact "the Prime Contractor is not successful in substituting another MBE or WBE"],
+    timing := [.within (qty 14 .calendarDay) "the approved substitution"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.substitutionGFETimely],
+    issues := [.ambiguous "the 14 calendar days run from \"the approved substitution\", which by hypothesis did not happen; the block reads it as OEEO's approval of the termination"] },
+  { id := "15D.VI.E.subst.determine", src := s15 aVIE [22], kind := .obligation, who := oeeo, whom := some prime,
+    act := "provide a written determination to the Prime Contractor stating whether or not Good Faith Efforts have been demonstrated" },
+  { id := "15D.VI.E.reduce.gfe", src := s15 aVIE [23], kind := .obligation, who := prime,
+    act := "utilize Good Faith Efforts to fulfill its contractual Goal commitment",
+    cond := [.fact "the Prime Contractor, in the performance of its Contract, determines that the conditions of the work warrant a reduction in the scope of work to be performed by an MBE or WBE"] },
+  { id := "15D.VI.E.reduce.notify", src := s15 aVIE [23], kind := .deadline, who := prime, whom := some director,
+    act := "notify the Director in writing to request an amendment of its Utilization Plan",
+    timing := [.within (qty 14 .calendarDay) "the determination that the conditions of the work warrant a reduction in an MBE's or WBE's scope"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.scopeReductionTimely] },
+  { id := "15D.VI.E.reduce.notice", src := s15 aVIE [23], kind := .obligation, who := prime, whom := some mwbeSub,
+    act := "give the MBE or WBE Subcontractor notice in writing, with a copy to the Director, of its intent to request to reduce the scope of work and the detailed reasons for the request" },
+  { id := "15D.VI.E.reduce.decide", src := s15 aVIE [23], kind := .power, who := director,
+    act := "approve or disapprove the reduction based on the Prime Contractor's documented compliance with these provisions" }]
+
+def m15D8 : List Norm := [
+  { id := "15D.8.clause", src := s15 a8 [1], kind := .obligation, who := .county,
+    act := "insert into each Contract a clause stating that the failure by the Prime Contractor to carry out the requirements of the Program is a material breach of the Contract and may result in the termination of the Contract or such other remedies as the County deems appropriate",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.Remedy] },
+  { id := "15D.8.remedies", src := s15 a8 [1], kind := .penalty, who := prime,
+    act := "failure by the Prime Contractor to carry out the requirements of the Program (a material breach of the Contract)",
+    sanctions := [.discretionary (.administrative "termination of the Contract"),
+                  .discretionary (.administrative "denying or limiting credit towards the Contract Goal"),
+                  .discretionary (.withhold "progress payments"),
+                  .discretionary (.liability "liquidated damages"),
+                  .discretionary (.administrative "debarment from future County Contract opportunities"),
+                  .discretionary (.other "such other remedies as the County deems appropriate")],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.Remedy] },
+  { id := "15D.8.ineligible", src := s15 a8 [2], kind := .penalty, who := mwbe,
+    act := "misrepresenting MBE or WBE status and/or failing to operate as an independent business concern performing a Commercially Useful Function",
+    sanctions := [.administrative "declared by the Director ineligible to participate as an MBE or WBE in County contracts"],
+    vals := [⟨"period of ineligibility", .between (qty 1 .year) (qty 3 .year)⟩],
+    timing := [.lasting (.param "period of ineligibility, from one to three years" (.inferred director))],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.ineligibilityPeriodOk, ``TxLaw.Harris.Rules.ProcurementMWBE.ineligibility_bounds],
+    issues := [.gap "the text does not say who fixes the period within one to three years, or on what criteria; read as the Director, who declares the ineligibility"] },
+  { id := "15D.8.declare", src := s15 a8 [2], kind := .obligation, who := director, whom := some mwbe,
+    act := "declare ineligible to participate as an MBE or WBE in County contracts any MBE or WBE that has misrepresented its MBE or WBE status and/or failed to operate as an independent business concern performing a Commercially Useful Function" },
+  { id := "15D.8.personal", src := s15 a8 [3], kind := .construction,
+    act := "any sanctions imposed against an entity also apply personally to all officers and directors or partners of the entity, and their successors and assigns, with knowledge of the acts and omissions that give rise to the sanctions against the entity",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.sanctionReachesPerson],
+    issues := [.ambiguous "\"with knowledge of the acts and omissions\" may qualify only \"their successors and assigns\" or every officer, director and partner (the block reads it as qualifying all)"] },
+  { id := "15D.8.refer", src := s15 a8 [4], kind := .power, who := .county,
+    act := "refer any matters to the appropriate law enforcement agencies for follow-up action" },
+  { id := "15D.9.federal", src := s15 a9 [1], kind := .scope,
+    act := "the provisions of this Policy do not apply to any contract to the extent that different procedures or standards are required by any law or regulation of the United States",
+    refs := [.ext "laws and regulations of the United States"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.policyApplies] },
+  { id := "15D.10.effective", src := s15 a10e [1], kind := .effective,
+    act := "this Policy is effective and applies to all Bids for Contracts advertised after [date]",
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.appliesToBid],
+    issues := [.gap "the effective date is the unfilled drafting placeholder \"[date]\"",
+               .typo "the section is numbered \"Sec 10\", as is the Sunset Provision; there is no Sec VII"] },
+  { id := "15D.10.sunset", src := s15 a10s [1], kind := .effective,
+    act := "the Program sunsets five years from adoption of this Policy",
+    except := [.fact "the Program is otherwise reenacted"],
+    timing := [.after (qty 5 .year) "adoption of this Policy"],
+    model := [``TxLaw.Harris.Rules.ProcurementMWBE.sunsetDate, ``TxLaw.Harris.Rules.ProcurementMWBE.inForce,
+              ``TxLaw.Harris.Rules.ProcurementMWBE.sunset_readings, ``TxLaw.Harris.Rules.ProcurementMWBE.sunset_readings_differ],
+    issues := [.ambiguous "\"adoption of this Policy\" may be the Order of 11-10-2020 (sunset 11-10-2025) or the Order of 1-4-2022 (sunset 1-4-2027); on the first reading the Program has already sunset unless reenacted, though the code still prints it"] },
+  { id := "15D.10.review", src := s15 a10s [1], kind := .obligation, who := .county,
+    act := "regularly review the operations and achievements of the Program" },
+  { id := "15D.10.study", src := s15 a10s [1], kind := .deadline, who := .county,
+    act := "perform a disparity study",
+    timing := [.priorTo "the sunset date"], refs := [.norm "15D.10.sunset"] }]
+
+/-! ## Subchapter 15E: Minimum Wage Policy for Contract Workers -/
+
+
+def defE4 (id : String) (line : Nat) (term act : String) (model : List Lean.Name := [])
+    (refs : List Ref := []) (issues : List Issue := []) : Norm :=
+  { id := id, src := s15 e4 [line], kind := .definition, term := term, act := act,
+    model := model, refs := refs, issues := issues }
+
+def exE5 (tag : String) (line : Nat) (act : String) (lines : List Nat := [line]) (refs : List Ref := [])
+    (issues : List Issue := []) (model : List Lean.Name := []) : Norm :=
+  { id := s!"15E.5.ex.{tag}", src := s15 e5 lines, kind := .exemption, who := .role "County contract",
+    act := act, refs := .norm "15E.3.floor" :: refs, issues := issues,
+    model := ``TxLaw.Harris.Rules.ProcurementMinimumWage.exemptKind :: model }
+
+def m15E : List Norm := [
+  -- Sec 2
+  { id := "15E.2.adopt", src := s15 e2 [1], kind := .purpose, who := .commissionersCourt,
+    act := "the Harris County Minimum Wage Policy for Contract Workers (the \"Contractor Minimum Wage Policy\") is adopted by Commissioners Court to set a minimum wage for workers on contracts solicited by the County" },
+  { id := "15E.2.scope", src := s15 e2 [1], kind := .scope,
+    act := "the Contractor Minimum Wage Policy applies to all work solicited to be performed on County property or County projects, and to all eligible contractors and subcontractors as described in the Policy",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.purposeScope, ``TxLaw.Harris.Rules.ProcurementMinimumWage.purpose_overstates],
+    issues := [.conflict (.county 15 e5 (lns 2 15)) "\"applies to all work\" is overstated: Sec 5 exempts eleven kinds of contract, including some for work on County property"] },
+  { id := "15E.2.origin", src := s15 e2 [1], kind := .record, who := .commissionersCourt,
+    act := "the Policy is the result of a Commissioners Court Order dated June 4, 2024, requiring policy recommendations for the adoption and implementation of a Minimum Wage for all Harris County employees and workers directly assigned to work on County contracts",
+    timing := [.on (date 2024 6 4)], refs := [.ext "Commissioners Court Order of June 4, 2024"] },
+  -- Sec 3
+  { id := "15E.3.floor", src := s15 e3 [1], kind := .obligation, who := .county, whom := some contractor,
+    act := "require a wage floor on eligible contracts awarded by the County, requiring contractors to pay workers a minimum wage no less than $21.65 per hour, adjusted annually through the MIT Living Wage Calculator's hourly living wage for one working adult with no dependents",
+    vals := [⟨"minimum hourly wage (before annual adjustment)", .ge (.per (.money 2165) .hour)⟩],
+    timing := [.every (qty 1 .year)],
+    refs := [.ext "Massachusetts Institute of Technology Living Wage Calculator"],
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.baseRate, ``TxLaw.Harris.Rules.ProcurementMinimumWage.rateFloored, ``TxLaw.Harris.Rules.ProcurementMinimumWage.rateTracking, ``TxLaw.Harris.Rules.ProcurementMinimumWage.adjustment_readings_differ],
+    issues := [.ambiguous "\"no less than $21.65 per hour, adjusted annually\" may keep $21.65 as a permanent floor (adjusted upward only) or make $21.65 the first year's figure, replaced each year by the MIT figure",
+               .ambiguous "Sec 3 describes the MIT figure as for \"one working adult with no dependents\"; Sec 4 as for \"a single adult with no children\" covering \"their family's basic needs\""] },
+  { id := "15E.3.pay", src := s15 e3 [1], kind := .obligation, who := contractor,
+    act := "pay workers on an eligible County contract a minimum wage no less than the County's adopted rate ($21.65 per hour, adjusted annually)",
+    vals := [⟨"hourly wage paid (before annual adjustment)", .ge (.per (.money 2165) .hour)⟩],
+    refs := [.norm "15E.3.floor"],
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.complies] },
+  { id := "15E.3.purpose", src := s15 e3 [1], kind := .purpose,
+    act := "the wage floor is required in order to obtain increased work quality and better services to the County on County contracts" },
+  { id := "15E.3.only", src := s15 e3 [1], kind := .scope,
+    act := "the Minimum Wage rate is only applicable to work under the contract with Harris County",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.complies] },
+  -- Sec 4
+  defE4 "15E.4.contractor" 1 "Contractor or Prime Contractor"
+    "any individual, firm, or other entity contracted to provide services to the County under a County contract",
+  defE4 "15E.4.staff" 2 "Contractor Staff"
+    "full-time, part-time, temporary or seasonal personnel of the Prime Contractor or any Subcontractor who are Directly Assigned to the Contract"
+    (model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.covered, ``TxLaw.Harris.Rules.ProcurementMinimumWage.Worker])
+    (issues := [.ambiguous "\"Contractor Staff\" is defined by being \"Directly Assigned\" and \"Directly Assigned\" (line 4) by being \"a Contractor Staff\": the definitions are circular"]),
+  defE4 "15E.4.county" 3 "County" "as defined in Chapter 1, Section 2"
+    (refs := [ch1defs [6]]),
+  defE4 "15E.4.direct" 4 "Directly Assigned"
+    "a Contractor Staff who provides services to the County under a contract between a Contractor and the County"
+    (model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.covered]),
+  defE4 "15E.4.emergency" 5 "Emergency Contracts"
+    "contracts utilized by Commissioners Court at their discretion in response to emergency situations related to natural disasters, declared disaster events, public health and safety, or other critical incidents impacting County business or County workers, such that compliance with this policy would cause execution of these contracts to be unreasonably hampered or delayed",
+  defE4 "15E.4.goods" 6 "Goods"
+    "physical or digital items sold to the County by the Contractor, such as bricks, paper, fuel, office supplies, tools, software, clothing, food, etc."
+    (issues := [.typo "\"bricks paper\" and \"office supplies tools\" lack commas"]),
+  defE4 "15E.4.mit" 7 "Massachusetts Institute of Technology (MIT) Living Wage Calculation"
+    "an annually adjusted estimate of the Harris County wage rate that a single adult with no children requires to cover or support the costs of their family's basic needs, according to the Massachusetts Institute of Technology"
+    (refs := [.ext "Massachusetts Institute of Technology Living Wage Calculator"]),
+  defE4 "15E.4.services" 8 "Services"
+    "the furnishing of skilled or unskilled labor or professional work; does not include professional service or consulting services subject to Chapter 2254, Texas Government Code"
+    (refs := [.stateCh .GV "2254"])
+    (model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.isServices, ``TxLaw.Harris.Rules.ProcurementMinimumWage.professional_twice]),
+  defE4 "15E.4.sub" 9 "Subcontractor"
+    "any individual, firm, or entity engaged by the Contractor (including Subcontractor to Sub-subcontractor regardless of tier) to perform any element of the contract between the County and the Contractor",
+  -- Sec 5
+  { id := "15E.5.start", src := s15 e5 [1], kind := .obligation, who := .county,
+    act := "following policy adoption, include in all applicable contracts solicited on or after July 1, 2025 the applicable minimum wage rate as of the solicitation date; that rate applies to the initial contract term",
+    cond := [.fact "the contract is solicited on or after July 1, 2025"],
+    timing := [.from_ (date 2025 7 1)],
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.startDate, ``TxLaw.Harris.Rules.ProcurementMinimumWage.applies, ``TxLaw.Harris.Rules.ProcurementMinimumWage.contractRate],
+    issues := [.gap "a contract solicited before July 1, 2025 but executed after adoption (March 27, 2025) is neither reached by this rule nor excluded by the next (ProcurementMinimumWage.gap_window)",
+               .ambiguous "the solicitation-date rate \"will apply to the initial contract term\", while Sec 6 adjusts renewal contracts \"per their renewal cycle\"; read together, each renewal takes the then-current rate"] },
+  { id := "15E.5.preadoption", src := s15 e5 [1], kind := .scope,
+    act := "this policy does not apply to contracts executed prior to adoption, or to extensions or renewals of contracts or exercises of options on contracts in place prior to that date",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.adoptionDate, ``TxLaw.Harris.Rules.ProcurementMinimumWage.applies, ``TxLaw.Harris.Rules.ProcurementMinimumWage.preadoption_renewals, ``TxLaw.Harris.Rules.ProcurementMinimumWage.gap_window] },
+  { id := "15E.5.factors", src := s15 e5 [1], kind := .construction,
+    act := "this policy does not limit or impact in any way the County's ability to consider, in the manner it deems appropriate, any relevant factor specifically listed in any particular request for bids, proposals, or qualifications" },
+  { id := "15E.5.tiers", src := s15 e5 [1], kind := .scope,
+    act := "the policy applies to the contractor staff of the prime contractor and all tiers of subcontracting",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.covered] },
+  { id := "15E.5.exempt", src := s15 e5 [2], kind := .scope,
+    act := "the types of contracts listed in Sec 5 are exempt from this policy",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.exemptKind, ``TxLaw.Harris.Rules.ProcurementMinimumWage.exempt_never_applies] },
+  exE5 "ila" 3 "Interlocal Government Agreements are exempt from this policy",
+  exE5 "coop" 4 "Cooperative Purchasing Agreements are exempt from this policy",
+  exE5 "sole" 5 "Sole Source Contracts are exempt from this policy",
+  exE5 "emergency" 6 "Emergency Contracts are exempt from this policy" (refs := [.norm "15E.4.emergency"]),
+  exE5 "goods" 7 "contracts for purchases of goods and services considered to be ancillary to the purchases of goods are exempt from this policy"
+    (refs := [.norm "15E.4.goods"]),
+  { id := "15E.5.supplier", src := s15 e5 [7], kind := .definition, term := "Supplier",
+    act := "a business entity that only supplies goods (bricks, paper, fuel, office supplies, tools, clothing, food, etc.) and such transportation services as may be incident to delivering those goods to County Property (including the use of common carriers, e.g., truck drivers)",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.Kind] },
+  { id := "15E.5.supplier.exempt", src := s15 e5 [7], kind := .exemption, who := .role "Supplier",
+    act := "Suppliers are not subject to the Contractor Minimum Wage Policy",
+    refs := [.norm "15E.3.floor", .norm "15E.5.supplier"],
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.exemptKind] },
+  exE5 "sale" 8 "contracts for the sale of County Property or goods are exempt from this policy",
+  exE5 "small" 9 "contracts with a total value of less than $50,000 per year are exempt from this policy"
+    (model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.thresholdPerYear, ``TxLaw.Harris.Rules.ProcurementMinimumWage.per_year_threshold])
+    (issues := [.typo "the footnote marker is fused into the figure (\"$50,000 per year4\")"]),
+  { id := "15E.5.ex.small.vals", src := s15 e5 [9], kind := .standard, who := .role "County contract",
+    act := "the exemption threshold for contract value", vals := [⟨"total contract value per year below which a contract is exempt", .lt (.per (usd 50000) .year)⟩],
+    refs := [.norm "15E.5.ex.small"], model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.thresholdPerYear] },
+  { id := "15E.5.ex.small.align", src := s15 e5 [10], kind := .construction,
+    act := "the $50,000 value reflects the formal procurement threshold and shall reflect and align with any future updates to the Harris County Procurement Policy",
+    refs := [.norm "15E.5.ex.small", .ext "Harris County Procurement Policy (formal procurement threshold)"],
+    issues := [.ambiguous "a footnote makes the threshold float with the Procurement Policy, so the printed $50,000 may no longer be the operative figure"] },
+  exE5 "funds" 11 "contracts paid using funds where a condition of those funds is that application of this policy is prohibited are exempt from this policy"
+    (issues := [.typo "the footnote marker is fused into the text (\"prohibited5\")"]),
+  { id := "15E.5.ex.funds.federal", src := s15 e5 [12], kind := .construction,
+    act := "contracts using federal funds are not an exemption on their own; only laws that specifically prohibit the implementation of this policy are relevant",
+    refs := [.norm "15E.5.ex.funds"] },
+  exE5 "prof" 13 "services procured under Chapter 2254, Texas Government Code (Professional and Consulting Services) are exempt from this policy"
+    (refs := [.stateCh .GV "2254"]) (model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.professional_twice])
+    (issues := [.gap "redundant: Sec 4 \"Services\" already excludes professional and consulting services subject to Chapter 2254"]),
+  exE5 "262" 14 "contracts procured under the discretionary exemptions found in Section 262.024, Texas Local Government Code, are exempt from this policy"
+    (refs := [.state .LG "262.024"]),
+  { id := "15E.5.ex.waive", src := s15 e5 [15], kind := .power, who := .commissionersCourt,
+    act := "expressly waive this policy for a contract",
+    cond := [.fact "the waiver is determined to be in the best interest of the county"],
+    refs := [.norm "15E.3.floor", .norm "15E.5.ex.waive.determine"], model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.exemptKind] },
+  { id := "15E.5.ex.waive.determine", src := s15 e5 [15], kind := .procedure, who := .inferred .commissionersCourt,
+    act := "determine that waiving this policy for a contract is in the best interest of the county",
+    refs := [.norm "15E.5.ex.waive"],
+    issues := [.gap "passive voice (\"if determined to be in the best interest of the county\"): the text does not say who determines it; read as Commissioners Court, which grants the waiver"] },
+  { id := "15E.5.higher", src := s15 e5 [16], kind := .construction,
+    act := "this policy sets a wage floor; if any law, rule, regulation, or policy requires a higher minimum wage rate for work subject to this policy, the higher minimum wage rate applies",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.effectiveRate, ``TxLaw.Harris.Rules.ProcurementMinimumWage.higher_rate_wins] },
+  { id := "15E.5.payhigher", src := s15 e5 [16], kind := .permission, who := .role "bidder",
+    act := "pay a wage rate higher than the wage rate set by this policy",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.complies] },
+  -- Sec 6
+  { id := "15E.6.admin", src := s15 e6 [1], kind := .obligation, who := purchDept,
+    act := "administer all solicitation instructions, certifications, contract clauses, and compliance requirements before the award is made",
+    timing := [.priorTo "the award is made"] },
+  { id := "15E.6.adjust", src := s15 e6 [2], kind := .procedure, who := .county,
+    act := "the County's adopted minimum wage is adjusted annually based upon the MIT Living Wage Calculator amount at the start of each fiscal year (October 1)",
+    timing := [.every (qty 1 .fiscalYear), .on (.dayOfYear 1001)],
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.fiscalYearStart, ``TxLaw.Harris.Rules.ProcurementMinimumWage.rateFloored, ``TxLaw.Harris.Rules.ProcurementMinimumWage.rateTracking] },
+  { id := "15E.6.ombnotice", src := s15 e6 [2], kind := .deadline, who := omb, whom := some .purchasingAgent,
+    act := "notify the Purchasing Agent what the applicable wage will be for the fiscal year beginning on October 1st",
+    timing := [.by_ (.dayOfYear 531), .every (qty 1 .year)],
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.ombNoticeTimely],
+    issues := [.ambiguous "Sec 6 names the \"Office of Management and Budget\"; Sec 7 the \"Office of Budget Management\": the same office under two names"] },
+  { id := "15E.6.update", src := s15 e6 [2], kind := .obligation, who := purchDept,
+    act := "adjust the updated minimum wage for eligible, newly initiated contracts and eligible renewal contracts per their renewal cycle upon the announcement of the County set wage rate",
+    timing := [.upon "the announcement of the County set wage rate"],
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.contractRate] },
+  { id := "15E.6.newsolicit", src := s15 e6 [2], kind := .standard,
+    act := "new solicitations for eligible contracts advertised annually include the newly adjusted minimum wage requirement",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.contractRate] },
+  { id := "15E.6.certify", src := s15 e6 [3], kind := .eligibility, who := .role "Contractor submitting an offer",
+    act := "to be considered responsive",
+    cond := [.fact "the Contractor self-certifies that it will comply with the required minimum wage"],
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.responsive] },
+  { id := "15E.6.certify.renewal", src := s15 e6 [3], kind := .obligation, who := contractor,
+    act := "self-certify that it will comply with the required minimum wage at the time of initiation or renewal of its contract with the County",
+    timing := [.upon "initiation or renewal of the contract"] },
+  { id := "15E.6.certify.promise", src := s15 e6 [3], kind := .undertaking, who := contractor,
+    act := "by its self-certification (with its offer, and at initiation or renewal of its contract), undertakes to comply with the required minimum wage",
+    refs := [.norm "15E.6.certify", .norm "15E.6.certify.renewal", .norm "15E.3.pay"] },
+  { id := "15E.6.records", src := s15 e6 [4], kind := .obligation, who := .role "Prime Contractor (not subcontractors)",
+    act := "maintain all records, reports, and other documents or items that demonstrate compliance with the requirements of this Policy, including but not limited to times and payroll receipts that demonstrate that subcontractors meet the requirements of this policy",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.mustKeepRecords, ``TxLaw.Harris.Rules.ProcurementMinimumWage.subs_keep_no_records] },
+  { id := "15E.6.access", src := s15 e6 [4], kind := .obligation, who := contractor, whom := some .county,
+    act := "ensure Harris County has access to all records, including payroll records, reports and other documents or items of contractor and/or subcontractors that are maintained to demonstrate compliance with the requirements of this policy" },
+  { id := "15E.6.pii", src := s15 e6 [4], kind := .recommendation, who := contractor,
+    act := "wage documentation should not include personally identifiable information but should clearly identify the roles of workers, the number of workers, and their wage rates",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.WageRecord, ``TxLaw.Harris.Rules.ProcurementMinimumWage.recordProper] },
+  { id := "15E.6.review", src := s15 e6 [5], kind := .power, who := .county,
+    act := "conduct compliance reviews before the award of contracts or whenever it deems it necessary after the award of the contract",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.mayReview] },
+  { id := "15E.6.audit", src := s15 e6 [5], kind := .power, who := .dept "Harris County Auditor's Office",
+    act := "reserves the right to audit any eligible contracts for compliance with this policy",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.mayReview] },
+  { id := "15E.6.hotline", src := s15 e6 [6], kind := .permission, who := .anyPerson,
+    act := "report concerns that a Contractor or Subcontractor may be in violation of this policy through the County's Fraud, Waste, and Abuse Hotline by calling 866-556-8181 or online at HarrisCounty.ethicspoint.com",
+    refs := [.ext "Harris County Fraud, Waste, and Abuse Hotline, 866-556-8181, HarrisCounty.ethicspoint.com"] },
+  { id := "15E.6.remedies", src := s15 e6 (lns 6 11), kind := .penalty, who := .eachOf [contractor, .role "Subcontractor"],
+    act := "being found in violation of their contracts pertaining to the County's Minimum Wage rates",
+    sanctions := [.administrative "remedies set forth in the contract with the County, up to and including contract termination",
+                  .withhold "payment under the contract (a contract remedy)",
+                  .administrative "negative impact on submissions of future County solicitations and possibly denial of award of a contract",
+                  .administrative "probation, suspension, or debarment in accordance with applicable County policies",
+                  .liability "damages, including compensating Contractor's Employees the amount(s) found to be owed to them under the County Contract",
+                  .asProvided (.ext "applicable law") "the County pursuing all options available under the law"],
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.remedies, ``TxLaw.Harris.Rules.ProcurementMinimumWage.Remedy],
+    issues := [.ambiguous "the list ends \"and/or\", so the remedies may be cumulative or alternatives"] },
+  -- Sec 7
+  { id := "15E.7.authority", src := s15 e7 [1, 2, 3], kind := .construction,
+    act := "nothing in this order is construed to impair or otherwise affect the authority granted by law to a Harris County Department or its head, or the functions of the County Administrator or the Office of Budget Management relating to budgetary, administrative, or legislative proposals",
+    issues := [.ambiguous "\"this order\" in a provision of a policy: read as the Policy",
+               .stale "\"Office of Budget Management\": Sec 6 names the Harris County Office of Management and Budget"] },
+  { id := "15E.7.law", src := s15 e7 [4], kind := .construction,
+    act := "this policy is implemented consistent with applicable law and subject to the availability of appropriations",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.implementedIf] },
+  { id := "15E.7.noright", src := s15 e7 [5], kind := .construction,
+    act := "this policy is not intended to, and does not, create any right or benefit, substantive or procedural, enforceable at law or in equity by any party against the County, its departments, agencies, or entities, its officers, employees, agents, or any other person",
+    model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.privateRightAgainstCounty] },
+  { id := "15E.7.adopted", src := s15 e7 [6], kind := .record, who := .commissionersCourt,
+    act := "the original version of this policy was adopted by Harris County Commissioners Court on March 27, 2025",
+    timing := [.on (date 2025 3 27)], model := [``TxLaw.Harris.Rules.ProcurementMinimumWage.adoptionDate] }]
+
+/-! ## Chapter 16: mobility funds and the Atlas 14 nexus -/
+
+
+def acftac : UoM := .quot .acreFoot .acre
+def acft : UoM := .acreFoot
+def tn284 : Ref := .state .TN "284.0031"
+
+def illustrationIssues : List Issue := [
+  .conflict (.county 16 bQual [11]) "the illustration applies 0.2 ac-ft/ac to roads built 1984-2004, but the deficit table gives 0.15 (0.65 - 0.50); with 0.15 the volume is 411.75 ac-ft and the contribution $18,528,750, so the printed $19,242,000 is $713,250 too high (InvestmentMobilityAtlas14.illustration_overstates)",
+  .typo "the row labels \"2004-Atlas 14\" and the acreage total \"1110\" do not match the deficit table's \"2004-2019\" and \"2019-Present\" rows"]
+
+/-- The detention-deficit table of "Qualification for Nexus" (lines 5-11). -/
+def deficitRows : List Row :=
+  let r (lab : String) (c d : Nat) : Row :=
+    { label := lab,
+      vals := [⟨"stormwater detention criteria at time of construction", .eq (dec c 2 acftac)⟩,
+               ⟨"stormwater detention rate deficit compared to present criteria", .eq (dec d 2 acftac)⟩] }
+  [r "Pre-1984" 0 65, r "1984-2004" 50 15, r "2004-2019" 55 10, r "2019-Present" 65 0]
+
+/-- The worked table printed twice (Qualification lines 12-19, Sample lines
+19-26): year built, road ROW, Atlas-14 balance, detention mitigation. -/
+def illustrationRows : List Row :=
+  let r (lab : String) (acres : Qty) (bal : Qty) (vol : Qty) : Row :=
+    { label := lab,
+      vals := [⟨"road ROW (acres)", .eq acres⟩, ⟨"Atlas-14 balance (ac-ft/ac)", .eq bal⟩,
+               ⟨"detention mitigation to account for Atlas 14 (ac-ft)", .eq vol⟩] }
+  [r "Pre-1984" (qty 518 .acre) (dec 65 2 acftac) (dec 3367 1 acft),
+   r "1984-2004" (qty 317 .acre) (dec 2 1 acftac) (dec 634 1 acft),
+   r "2004-Atlas 14" (qty 275 .acre) (dec 1 1 acftac) (dec 275 1 acft),
+   { label := "Total", vals := [⟨"road ROW (acres)", .eq (qty 1110 .acre)⟩,
+       ⟨"detention mitigation to account for Atlas 14 (ac-ft)", .eq (dec 4276 1 acft)⟩] }]
+
+/-- The sample's sub-watershed acreage table (Sample lines 16-18), acres by
+year constructed. -/
+def acreageRows : List Row :=
+  let r (lab : String) (a b c d t : Qty) : Row :=
+    { label := lab,
+      vals := [⟨"Pre-1984", .eq a⟩, ⟨"1984-2004", .eq b⟩, ⟨"2005-2019", .eq c⟩,
+               ⟨"Post-2019", .eq d⟩, ⟨"Total", .eq t⟩] }
+  let ac (m e : Nat) : Qty := dec m e .acre
+  [r "P100K" (ac 924 1) (ac 569 1) (ac 353 1) (ac 0 0) (ac 1846 1),
+   r "P100L" (ac 115 0) (ac 915 1) (ac 619 1) (ac 0 0) (ac 2684 1),
+   r "P140A" (ac 445 1) (ac 137 1) (ac 176 1) (ac 0 0) (ac 758 1),
+   r "P140B" (ac 251 1) (ac 199 1) (ac 93 1) (ac 0 0) (ac 543 1),
+   r "P140C" (ac 335 1) (ac 11 1) (ac 134 1) (ac 0 0) (ac 48 0),
+   r "P140D" (ac 60 0) (ac 35 0) (ac 642 1) (ac 0 0) (ac 1592 1),
+   r "P155A" (ac 534 1) (ac 365 1) (ac 237 1) (ac 0 0) (ac 1136 1),
+   r "P156A" (ac 55 0) (ac 40 0) (ac 339 1) (ac 0 0) (ac 1289 1),
+   r "P156B" (ac 388 1) (ac 223 1) (ac 154 1) (ac 0 0) (ac 765 1),
+   r "Total" (ac 518 0) (ac 317 0) (ac 275 0) (ac 0 0) (ac 1109 0)]
+
+/-- The sample's road-mile tables (Sample lines 3-13): by type, then by age. -/
+def roadRows : List Row :=
+  let t (lab : String) (n : Nat) : Row :=
+    { label := lab, cond := [.fact "by road type"], vals := [⟨"miles", .eq (qty n .mile)⟩] }
+  let a (lab : String) (n p : Nat) : Row :=
+    { label := lab, cond := [.fact "age of public roads"],
+      vals := [⟨"miles", .eq (qty n .mile)⟩, ⟨"percentage", .eq (qty p .percent)⟩] }
+  [t "Miles of Local Roads" 45, t "Miles of Major Throughfares" 22,
+   t "Miles of Freeways/Frontage Roads" 12, t "Miles of Tollways" 12, t "Miles of Ramps" 8,
+   t "Miles of Access Roads" 19, t "TOTAL PUBLIC ROADS (miles)" 118,
+   a "Pre-1984" 61 51, a "1984-2004" 35 29, a "Post 2004" 24 20]
+
+def m16 : List Norm := [
+  -- Background
+  { id := "16.bg.purpose", src := s16 bBg [1], kind := .purpose, who := .county,
+    act := "outlines an initial policy and procedure to be used by Harris County and the Harris County Flood Control District for the use of mobility funds to further fund flood control projects undertaken by Harris County and the Flood Control District" },
+  { id := "16.bg.focus", src := s16 bBg [1], kind := .scope,
+    act := "the initial document focuses only on the deficit of stormwater detention mitigation required due to construction of public roads as a result of Harris County's adoption of Atlas 14 rainfall; subsequent revisions may further develop and define additional concepts such as reduction/elimination of road inundation as a result of a flood control project",
+    refs := [.ext "NOAA Atlas 14"] },
+  { id := "16.bg.trust", src := s16 bBg [2], kind := .record, who := .commissionersCourt,
+    act := "on June 29, 2021, Commissioners Court approved the creation of the Flood Resilience Trust to further finance the 2018 Flood Control Bond Program and to provide funding for future flood control needs; a portion of its funding is sourced from mobility funds",
+    timing := [.on (date 2021 6 29)] },
+  { id := "16.bg.statute", src := s16 bBg [2], kind := .construction,
+    act := "under Transportation Code Sec 284.0031, mobility funds derived from surplus revenue of the County's toll road system may be used only for costs of roads, streets, highways and other related facilities that are not part of the toll road system",
+    refs := [tn284], model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.statutoryNexus] },
+  { id := "16.bg.nexus", src := s16 bBg [2], kind := .eligibility, who := .county,
+    act := "utilization of mobility funds specifically for flood mitigation costs",
+    cond := [.fact "an appropriate statutory nexus (connection) is established between the specific flood related expenditure and mobility/transportation, as required by Section 284.0031"],
+    refs := [tn284], model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.statutoryNexus, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.caution] },
+  { id := "16.bg.covenants", src := s16 bBg [2], kind := .construction,
+    act := "in addition to the statutory restrictions, other restrictions and limitations must be considered, including bond covenants in the trust indentures under which the County issues bonds and other obligations secured with a pledge of toll road revenues",
+    refs := [.ext "toll road revenue bond trust indentures"] },
+  { id := "16.bg.framework", src := s16 bBg [2], kind := .establishment, who := .countyAttorney,
+    act := "the County Attorney's Office has developed an internal analytical framework (the \"Analytical Framework\") to help address mobility fund questions as they arise and ensure compliance with the statutory restrictions and other limitations",
+    issues := [.gap "the Analytical Framework is internal and not set out in the text"] },
+  { id := "16.bg.tollonly", src := s16 bBg [3], kind := .scope,
+    act := "the policy guidelines apply specifically to the toll road related mobility fund program and not to mobility funding derived from other sources, including Houston METRO sales tax revenue",
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.inScope, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.metro_out_of_scope] },
+  -- Initial Policy
+  { id := "16.init.finding", src := s16 bInit [1], kind := .obligation, who := .countyAttorney,
+    act := "based on the Analytical Framework and on significant input from County staff (following the initial procedure described), make a finding that use of mobility funds to pay for the specific flood related expenditure is permissible under existing statutes and current bond indentures, substantiating the committee's finding that the proposed expenditure is an appropriate candidate for use of mobility funds",
+    timing := [.priorTo "the use of mobility funds for a proposed flood control or mitigation related expenditure"],
+    refs := [.norm "16.bg.framework", .norm "16.tech.finding"],
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.initialPolicyMet, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.no_use_without_county_attorney],
+    issues := [.ambiguous "here the County Attorney's Office substantiates the committee's finding; in the Technical Analysis the committee finds first and the County Attorney's Office approves its memo; both end with County Attorney approval before use"] },
+  -- Development of the Analytical Framework
+  { id := "16.dev.connections", src := s16 bDev (lns 1 5), kind := .record,
+    act := "roads and drainage are connected: roadways in Harris County are typically designed to collect and convey stormwater runoff into public roadway drainage systems and then Flood Control District facilities for ultimate conveyance to Galveston Bay; road construction stimulates development, which increases hydrologic impacts to watersheds; nearly all roads ultimately drain into a public facility owned and maintained by HCFCD; nearly all road construction and development include requirements for drainage, stormwater detention and/or related stormwater management" },
+  { id := "16.dev.review", src := s16 bDev [6], kind := .procedure, who := committee,
+    act := "review each potential flood reduction project to determine whether a nexus to mobility can be established and the applicability or appropriateness of using mobility related funds for financing the project",
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.Expenditure] },
+  { id := "16.dev.technical", src := s16 bDev [6], kind := .composition, who := committee,
+    act := "the representatives from HCFCD, HCTRA and HCED each have a background suitable for undertaking a technical analysis to determine and confirm whether a nexus to mobility exists",
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.technical, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.technicalSeats, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.committee_size] },
+  { id := "16.dev.data", src := s16 bDev [7], kind := .obligation, who := hcfcd, whom := some committee,
+    act := "with consideration given to the Analytical Framework, develop the data described for each proposed individual flood reduction expenditure that may be eligible for mobility funding because it relates to a road, street, highway or other related facility, and present that data to the committee for consideration" },
+  { id := "16.dev.seats", src := s16 bDev (lns 7 11), kind := .composition, who := committee,
+    act := "the committee is comprised of representatives of the Harris County Flood Control District, the Harris County Toll Road Authority, Harris County Engineering and the Harris County Office of Management and Budget",
+    vals := [⟨"Harris County Flood Control District members", .eq (qty 2 .count)⟩,
+             ⟨"Harris County Toll Road Authority members", .eq (qty 2 .count)⟩,
+             ⟨"Harris County Engineering members", .eq (qty 1 .count)⟩,
+             ⟨"Harris County Office of Management and Budget members", .eq (qty 1 .count)⟩],
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.seats, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.committeeSize, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.committee_size],
+    issues := [.gap "the text names no chair, quorum or voting rule for the six-member committee, nor who appoints the members"] },
+  -- Qualification for nexus
+  { id := "16.qual.first", src := s16 bQual [1], kind := .procedure,
+    act := "before an individual Flood Control project is analyzed for nexus to mobility, first establish how, and to what extent, mobility infrastructure contributes to drainage in a particular area; when a roadway was constructed is one of several key elements of that connection" },
+  { id := "16.qual.infra", src := s16 bQual [1], kind := .definition, term := "mobility infrastructure",
+    act := "a road or system of roads" },
+  { id := "16.qual.history", src := s16 bQual [2], kind := .record, who := .county,
+    act := "before 1984 stormwater detention was not required for road construction; in 1984 the County adopted a minimum stormwater detention mitigation requirement of 0.50 ac-ft/ac for new development, including road construction; it was later increased to 0.55 ac-ft/ac; in 2019 it was changed to 0.65 ac-ft/ac",
+    vals := [⟨"minimum detention rate adopted 1984", .eq (dec 50 2 acftac)⟩,
+             ⟨"minimum detention rate after the later increase", .eq (dec 55 2 acftac)⟩,
+             ⟨"minimum detention rate from 2019", .eq (dec 65 2 acftac)⟩],
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.criteriaAt, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.presentCriterion],
+    issues := [.gap "the text does not say when the 0.55 ac-ft/ac rate took effect; only the table (2004) does"] },
+  { id := "16.qual.atlas14", src := s16 bQual [3], kind := .record, who := hcfcd,
+    act := "the 2019 change responded to the December 2018 release of NOAA Atlas 14, Volume 11 Version 2.0 Texas, which updates rainfall depth information used since the 1960s, estimates rainfall depths for average recurrence intervals of 1 to 1,000 years and durations of 5 minutes to 60 days, and uses Texas data through December 2017 including Hurricane Harvey; the study indicates the rainfall intensity of a 1% storm had increased by as much as 20%; the Flood Control District is updating all floodplain maps and anticipates that the future Atlas 14 1% (100-year) floodplain can be estimated by the current published 0.2% (500-year) floodplain",
+    refs := [.ext "NOAA Atlas 14 Precipitation-Frequency Atlas of the United States, Volume 11 Version 2.0 Texas"],
+    issues := [.typo "\"in the process up updating\" for \"in the process of updating\""] },
+  { id := "16.qual.deficit", src := s16 bQual [4], kind := .record,
+    act := "because many roads were built using now sub-standard stormwater detention criteria, there is a deficit of stormwater detention mitigation due to the increased impervious surface they created" },
+  { id := "16.qual.table", src := s16 bQual (lns 5 11), kind := .standard,
+    act := "the stormwater detention criteria at the time of road construction and the corresponding rate deficit compared to the present criteria (0.65 ac-ft/ac), by year of road construction, are as in the table",
+    table := deficitRows,
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.tableRows, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.deficitAt, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.deficit_table_consistent, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.deficits_by_era,
+              ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.boundary_years_ambiguous, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.current_roads_earn_nothing],
+    issues := [.ambiguous "the ranges \"1984-2004\", \"2004-2019\" and \"2019-Present\" share their end years, so a road built in 2004 or 2019 falls in two rows; the sample's acreage table splits them as 1984-2004, 2005-2019, Post-2019"] },
+  { id := "16.qual.method", src := s16 bQual [11], kind := .procedure,
+    act := "to compensate for the historical detention deficit: analyze the sub-watershed(s) a road or system of roads drains before outfalling to a Flood Control District facility, measuring the acreage of public road right-of-way within the sub-watershed separated by when each road was built/modified; apply each acreage to the deficit rate in the table; the sum in ac-ft is the detention within the sub-watershed required to compensate for the increased statistical rainfall from Atlas 14; estimate the cost to construct that detention using Flood Control District data for projects recently completed in and/or near that sub-watershed",
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.EraRow, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.totalVolume, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.contribution_monotone] },
+  { id := "16.qual.cap", src := s16 bQual [11], kind := .standard, who := .county,
+    act := "the estimated cost of constructing the required detention becomes the maximum contribution of mobility funds eligible for flood control projects benefitting that sub-watershed specific to Atlas 14",
+    vals := [⟨"mobility funds eligible for a sub-watershed's flood control projects", .le (.param "estimated cost to construct the sub-watershed's Atlas 14 detention deficit" (.inferred hcfcd))⟩],
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.maxContribution],
+    issues := [.gap "passive voice (\"an estimation of the cost ... can be determined\"): the estimator is read as the Flood Control District, whose project data it uses"] },
+  { id := "16.qual.illustration", src := s16 bQual (lns 12 22), kind := .record,
+    act := "illustration of the process: road ROW acreage by year built times the Atlas-14 balance gives the detention mitigation (table); at the approximate regional cost per ac-ft the total approximate cost to construct the required detention is $19,242,000.00, so in a sub-watershed of approximately 9,900 acres $19.2 million in mobility funds can be justified",
+    table := illustrationRows,
+    vals := [⟨"approximate regional cost of detention", .eq (.per (usd 45000) acft)⟩,
+             ⟨"total approximate cost to construct required detention", .eq (usd 19242000)⟩,
+             ⟨"sub-watershed area (approximate)", .eq (qty 9900 .acre)⟩,
+             ⟨"mobility funds justified", .eq (.scaled (.money 19_20) "million" 1_000_000)⟩],
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.printedRows, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.sampleCost, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.illustration_uses_point_two, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.illustration_overstates],
+    issues := illustrationIssues },
+  { id := "16.qual.budget", src := s16 bQual [22], kind := .construction,
+    act := "the justified amount becomes a budget upon which flood control projects that benefit the sub-watershed can be drawn down based on the Analytical Framework",
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.balanceAfter, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.amountWithinBalance] },
+  { id := "16.qual.proportional", src := s16 bQual [22], kind := .purpose,
+    act := "the Analytical Framework assures that the mobility contribution to Flood Control projects is linked to and proportional to the impacts of the road system" },
+  { id := "16.qual.types", src := s16 bQual (lns 23 28), kind := .record, who := hcfcd,
+    act := "the Flood Control District develops different types of projects, including maintenance or rehabilitation projects; buyout projects; study or feasibility projects; ROW, design and construction projects (Capital Projects); countywide projects",
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.ProjectType] },
+  { id := "16.qual.likely", src := s16 bQual [29], kind := .eligibility, who := .role "proposed Flood Control District project expenditure",
+    act := "likely qualifies for use of mobility funding, subject to the Analytical Framework",
+    cond := [.any [.fact "it decreases the flood risk for any public roadway system", .fact "it improves flooding conditions related to a public roadway"]],
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.likelyQualifies] },
+  { id := "16.qual.limits", src := s16 bQual [29], kind := .power, who := .inferred .countyAttorney,
+    act := "under the Analytical Framework, require appropriate limitations for a proposed expenditure based on the general guidelines that follow",
+    issues := [.gap "passive voice (\"appropriate limitations may be required\"): the text does not say who imposes the limitations; read as the County Attorney's Office, whose Analytical Framework it is"] },
+  { id := "16.qual.drainage", src := s16 bQual [30], kind := .eligibility, who := .role "drainage facility expenditure",
+    act := "drainage facilities such as roadway ditches, detention ponds, conduits, channels, drains, outlets and green space to mitigate runoff are generally acceptable for use of mobility funds under Transportation Code Sec 284.0031",
+    cond := [.fact "there is a connection or nexus between the proposed flood related expenditure and a road, street, or highway"],
+    refs := [tn284], model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.drainageFacilityAcceptable] },
+  { id := "16.qual.caution", src := s16 bQual [31], kind := .prohibition, who := .county,
+    act := "use mobility funds to pay flood mitigation costs in general; the expenditure must relate to roads, streets, or highways",
+    refs := [tn284], model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.cautionMet, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.caution] },
+  -- Standardization of Benefits
+  { id := "16.std.benefits", src := s16 bStd (lns 1 4), kind := .record, who := hcfcd,
+    act := "Flood Control District projects typically decrease flooding risk, which improves drainage on area roadways; allows emergency responders improved access into areas during flood events; and allows area residents improved access in to and out of areas after flood events, helping residents recover more quickly and increasing the resiliency of the community",
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.Benefit, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.benefitHelpsRoads, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.benefits_count] },
+  -- Technical Analysis
+  { id := "16.tech.aoi", src := s16 bTech (lns 1 6), kind := .procedure, who := .inferred hcfcd,
+    act := "to capture and quantify the benefits, create an \"Area of Influence\" polygon representing the entire area that benefits from the Flood Control District project, and analyze the public roadway infrastructure within it, using the STAR Map data set, in the categories: Freeways/Frontage Roads; Tollways; Access Roads; Major Thoroughfares; Local Streets",
+    refs := [.ext "STAR Map data set"],
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.categories, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.RoadCategory],
+    issues := [.gap "passive voice: the text does not say who creates the Area of Influence or performs the analysis; read as the Flood Control District, which develops the project data for the committee (Development of the Analytical Framework, line 7) and performs the sub-watershed analysis (line 9)", .typo "\"Major Throughfares\""] },
+  { id := "16.tech.finding", src := s16 bTech [7], kind := .procedure, who := committee,
+    act := "based upon the technical analysis and aggregate data, and subject to the requirements of the Analytical Framework, make an initial finding (determination) whether the utilization of mobility funds on the proposed Flood Control District project is appropriate",
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.Expenditure] },
+  { id := "16.tech.cap", src := s16 bTech [7], kind := .standard, who := committee,
+    act := "the amount found would not exceed the balance of eligible mobility funds for the sub-watershed, or combination of sub-watersheds, established due to the effects of Atlas 14",
+    vals := [⟨"mobility funds for the project", .le (.param "balance of eligible mobility funds for the sub-watershed(s)" (.inferred hcfcd))⟩],
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.amountWithinBalance, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.within_balance],
+    issues := [.gap "the text does not say who establishes the sub-watershed balance; read as the Flood Control District, which keeps the database of eligible amounts (line 9)"] },
+  { id := "16.tech.memo", src := s16 bTech [7], kind := .procedure, who := committee, whom := some .countyAttorney,
+    act := "document the finding in a memo to the County Attorney's Office for its approval/concurrence; the memo includes an exhibit illustrating the project, the Area of Influence, the aggregate data associated with the project, and the sub-watershed mobility balance" },
+  { id := "16.tech.use", src := s16 bTech [8], kind := .power, who := .county,
+    act := "utilize mobility funds for funding the flood control project",
+    cond := [.fact "the County Attorney's Office has formally approved the committee's memo"],
+    refs := [.norm "16.tech.memo", .norm "16.init.finding"],
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.mayUse, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.no_use_without_county_attorney] },
+  { id := "16.tech.asneeded", src := s16 bTech [9], kind := .obligation, who := hcfcd,
+    act := "perform the sub-watershed analysis as needed and where mobility funding is warranted at the time, since it is not practical to analyze every sub-watershed in Harris County at once" },
+  { id := "16.tech.database", src := s16 bTech [9], kind := .obligation, who := hcfcd,
+    act := "maintain a database documenting the amount of mobility funds eligible for each sub-watershed and the flood control projects to which those funds, if any, are directed",
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.balanceAfter] },
+  -- Sample project data
+  { id := "16.sample.project", src := s16 bSample [1], kind := .record, who := hcfcd,
+    act := "sample: HCFCD has a ROW, Design and Construction Project for Unit P500-04-00 (Aldine Westfield Stormwater Detention Basin), Bond ID C-33, a component of the Greens Bayou mid reach study; since it reduces water surface elevations for area roadways it should logically have a nexus to mobility",
+    refs := [.ext "Exhibit 1 (estimated P500-04-00 Area of Influence)"],
+    issues := [.dangling "\"See Exhibit 1\": the exhibit is not in the text"] },
+  { id := "16.sample.roads", src := s16 bSample (lns 2 13), kind := .record,
+    act := "sample: Geographic Information Systems gives the public road miles within the P500-04-00 Area of Influence by type and by age (table)",
+    table := roadRows,
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.milesByType, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.milesByAge, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.road_miles_disagree],
+    issues := [.conflict (.county 16 bSample [9]) "the miles by age add to 120 (61 + 35 + 24), not the printed total of 118, and the percentages are shares of 120",
+               .typo "\"Ramps\" is not one of the five road categories of the Technical Analysis"] },
+  { id := "16.sample.eligible", src := s16 bSample [14], kind := .record, who := committee,
+    act := "sample: the data establish a clear nexus to mobility; the eligible funds for the aggregated sub-watersheds were determined to be up to $19,242,000 for project(s) reducing the risk of flooding in the P500-04-00 Area of Influence; the committee would then need to make a recommendation for how much of those funds can be used",
+    vals := [⟨"eligible mobility funds, P500-04-00 Area of Influence", .le (usd 19242000)⟩],
+    issues := [.typo "\"Area of Interest\" for \"Area of Influence\"",
+               .ambiguous "the committee makes a \"recommendation\" here but an \"initial finding (determination)\" in the Technical Analysis"] },
+  { id := "16.sample.acreage", src := s16 bSample (lns 16 18), kind := .record,
+    act := "sample: P500-04-00 sub-watershed road areas (in acres) by year constructed (table)",
+    table := acreageRows,
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.subwatersheds, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.column, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.acreage_rounding],
+    issues := [.ambiguous "the rows add to 517.7, 316.9 and 274.7 acres (1,109.3), against 518, 317 and 275 (1,110) used in the deficit table; the year bands (2005-2019, Post-2019) differ from the deficit table's"] },
+  { id := "16.sample.deficit", src := s16 bSample (lns 19 30), kind := .record,
+    act := "sample: stormwater detention volume deficit and estimated construction cost, repeating the illustration's table; at $45,000.00 per ac-ft the total approximate cost is $19,242,000.00",
+    table := illustrationRows,
+    vals := [⟨"approximate regional cost of detention", .eq (.per (usd 45000) acft)⟩,
+             ⟨"total approximate cost to construct required detention", .eq (usd 19242000)⟩],
+    model := [``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.illustration_uses_point_two, ``TxLaw.Harris.Rules.InvestmentMobilityAtlas14.illustration_overstates],
+    issues := illustrationIssues }]
+
+/-! ## Asides, SameAs and the shard -/
+
+def hist15 : List (String × List Nat) :=
+  [(aI, [3]), (aII, [34]), (aIIIA, [32]), (aIIIB, [19]), (aIVA, [17]), (aIVB, [2]), (aV, [2]),
+   (aVIA, [2]), (aVIB, [2]), (aVIC, [16]), (aTr, [11]), (aVID, [18]), (aVIE, [24]), (a8, [5]),
+   (a9, [2]), (a10e, [2]), (a10s, [2]), (e2, [2]), (e3, [2]), (e4, [10]), (e5, [17]), (e6, [12]),
+   (e7, [7, 9])]
+
+def hist16 : List (String × List Nat) :=
+  [(bBg, [4]), (bInit, [2]), (bDev, [12]), (bQual, [32]), (bStd, [5]), (bTech, [10]), (bSample, [31, 32])]
+
+def asides : List Aside :=
+  hist15.map (fun (a, l) => { src := s15 a l, kind := .history }) ++
+  hist16.map (fun (a, l) => { src := s16 a l, kind := .history }) ++ [
+  { src := s15 aIIIB [5], kind := .editorNote, gloss := "[There is no item 4 in adopted Policy.]: the department duties skip from 3 to 5" },
+  { src := s15 aVIC [3], kind := .caption, gloss := "lead-in to the counting rules" },
+  { src := s15 aTr [7], kind := .example, gloss := "example to paragraph 5: X's 2 own trucks, 2 leased from Y, 4 of Z's 6 driver-leased trucks count in full (8); the other 2 only for fees (ProcurementMWBE.trucking_example)" },
+  { src := s15 aTr [9], kind := .example, gloss := "example to paragraph 6: 2 own trucks and 2 driverless leases with own drivers count in full" },
+  { src := s15 e7 [8], kind := .editorNote, refs := [.stateCh .GV "2254", .state .LG "262.024"] },
+  { src := s15 e7 (lns 10 15), kind := .placeholder, gloss := "site session-timeout footer" },
+  { src := s16 bSample [15], kind := .placeholder, gloss := "\"Discuss application of Analytical Framework: ____\" left blank" }]
+
+def sameAs : List SameAs := [
+  { src := s15 aI [2], canon := s15 "I_E_Responsibilities_Of_The_Office_Of_The_Purchasing_Agent" [23], cluster := "D148" }]
+
+def norms : List Norm := m15DI ++ m15DII ++ m15DIII ++ m15DIVV ++ m15DVIabc ++ m15DVId ++ m15DVIe ++ m15D8 ++ m15E ++ m16
+
+def shard : Shard := { id := "S11", items := items, norms := norms, sameAs := sameAs, asides := asides }
+
+#guard shard.problems.isEmpty
+
+end TxLaw.Harris.Norms.S11

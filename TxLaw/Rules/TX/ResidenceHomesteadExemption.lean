@@ -570,4 +570,79 @@ example : total { levy := .countyRoadFlood } {} 200_000_00 = 3_000_00 := by deci
 example : total { levy := .school none } { otherHomesteadThisYear := true } 350_000_00 = 0 := by
   decide
 
+namespace CaseLaw
+
+/-- `c`: the $60,000 is given in full by a former-chapter entity. -/
+def cAtFormerChapterEntity : OpenQuestion where
+  sections := [(.TX, "11.13"), (.ED, "11.301")]
+  question := "Does the § 11.13(b) limit to $5,000 for an entity operating under a former \
+    Education Code chapter also reduce the $60,000 exemption in (c), or does (c) apply in full?"
+  assumed := "(c) applies in full; the limit in (b) speaks only of \"the exemption\" in (b) (`c`)."
+
+/-- `b`, `formerChaptersInB`, `former_chapter_lists_differ`. -/
+def formerChapter22 : OpenQuestion where
+  sections := [(.TX, "11.13"), (.ED, "11.301")]
+  question := "§ 11.13(b) limits the exemption to $5,000 for former Chapters 17, 18, 25, 26, 27 \
+    and 28, while Education Code § 11.301, which (b) cites, also names former Chapter 22. Does \
+    an entity operating under former Chapter 22 get $140,000 or $5,000?"
+  assumed := "$140,000: only the chapters in (b)'s own list are limited (`b`, `formerChaptersInB`)."
+
+/-- `n`, `n_at_least_5000`, and the worked examples on `n`. -/
+def nFractionOfCent : OpenQuestion where
+  sections := [(.TX, "11.13")]
+  question := "When the percentage under § 11.13(n) yields a fraction of a cent, is the \
+    exemption rounded down, rounded to nearest, or rounded up?"
+  assumed := "Rounded down: the fraction is dropped (`n`)."
+
+/-- `nLawful`, `n_at_most_20_percent`, `n_floor_can_exceed_20_percent`. -/
+def nOverTwentyPercent : OpenQuestion where
+  sections := [(.TX, "11.13")]
+  question := "If a taxing unit adopts a percentage above the 20 percent § 11.13(n) allows, is \
+    the adoption void, or does it take effect at 20 percent?"
+  assumed := "Not decided: `nLawful` only tests the adopted percentage; `n` applies whatever \
+    percentage was adopted and is not capped."
+
+/-- `q`, `q_carries_d_not_c`. -/
+def qAmountAfterChange : OpenQuestion where
+  sections := [(.TX, "11.13")]
+  question := "Under § 11.13(q), if the taxing unit later increases, decreases or repeals its \
+    (d) exemption under (f), is the surviving spouse's exemption still the amount for which \
+    the deceased spouse qualified, or does it follow the change?"
+  assumed := "The amount for which the deceased spouse qualified, fixed (`q`, `Survivor.deceasedAmount`)."
+
+/-- `r`, `rAnyUnit`, `r_readings_differ`, and `q` through `r`. -/
+def rSameUnit : OpenQuestion where
+  sections := [(.TX, "11.13")]
+  question := "Does § 11.13(r) bar the surviving spouse's (q) exemption from a taxing unit only \
+    when the spouse receives a (d) exemption from that same unit, or when the spouse receives \
+    a (d) exemption from any unit?"
+  assumed := "Only from the same unit (`r`), not any unit (`rAnyUnit`)."
+
+/-- `totalIfDisregarded`, `i_with_g`. -/
+def aRevivesUnderI : OpenQuestion where
+  sections := [(.TX, "11.13")]
+  question := "When the assessor disregards the (d) exemption under § 11.13(i) for a tax pledged \
+    to debt, does (g) still deny the county § 1-a exemption under (a) to a person eligible for \
+    (d), or does (a) apply because (d) is not deducted?"
+  assumed := "(g) still displaces (a); eligibility for (d) is unchanged (`totalIfDisregarded`)."
+
+/-- `taxable`, `deduction_can_go_below_zero`, `taxable_monotone`. -/
+def exemptionAboveValue : OpenQuestion where
+  sections := [(.TX, "11.13"), (.TX, "1.04")]
+  question := "When the § 11.13 exemptions add up to more than the value of the homestead, is \
+    taxable value zero, with the excess lost, rather than carried to other property or another \
+    exemption?"
+  assumed := "Taxable value stops at zero and the excess is lost (`taxable`)."
+
+theorem cAtFormerChapterEntity_settled : Settled cAtFormerChapterEntity := sorry
+theorem formerChapter22_settled : Settled formerChapter22 := sorry
+theorem nFractionOfCent_settled : Settled nFractionOfCent := sorry
+theorem nOverTwentyPercent_settled : Settled nOverTwentyPercent := sorry
+theorem qAmountAfterChange_settled : Settled qAmountAfterChange := sorry
+theorem rSameUnit_settled : Settled rSameUnit := sorry
+theorem aRevivesUnderI_settled : Settled aRevivesUnderI := sorry
+theorem exemptionAboveValue_settled : Settled exemptionAboveValue := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.TX.ResidenceHomesteadExemption

@@ -238,8 +238,9 @@ def s303_002 (ag : Agreement) (auction : Hbp) (rate : Bp) : Bool :=
 
 /-- § 302.001(b) with the weekly ceiling as the only "otherwise provided by
 law": a written agreement has the weekly ceiling; any other agreement has 10
-percent. **A choice:** a written agreement gets the weekly ceiling without
-having to provide for it. § 303.001(a) says only that use of a ceiling "is
+percent. A written agreement gets the weekly ceiling without having to
+provide for it; Threlkeld v. Urech, 329 S.W.3d 84, 89 (Tex. App.—Dallas 2010),
+so held (`CaseLaw.writtenGetsWeekly_ruling`). § 303.001(a) says only that use of a ceiling "is
 optional", but § 303.002 lets the parties "agree to an interest rate ... that
 does not exceed" it and sets no requirement like the one § 303.101(a) sets for
 quarterly and annualized ceilings. Subchapter B and § 303.301 are left out. -/
@@ -583,5 +584,97 @@ example : s302_001d { loanRate := 10_00, daysInDefault := 9, payment := 400_00 }
 -- $1,000 with no interest agreed: nothing on day 29, 16 cents on day 30, $60 after a year more.
 example : legalInterest 1_000_00 false 29 = 0 ∧ legalInterest 1_000_00 false 30 = 16 ∧
     legalInterest 1_000_00 false 394 = 60_00 := by decide
+
+namespace CaseLaw
+
+/-- `s303_003a2` (and so `s303_003a`, `weeklyCeiling`); compare `s303_003a2Down`,
+`readings_of_a2_differ_iff`, `halfway_moves_the_ceiling`. -/
+def halfwayRounding : OpenQuestion where
+  sections := [(.FI, "303.003")]
+  question := "Under § 303.003(a)(2), when twice the auction rate is exactly half-way between \
+    two quarter points, is it rounded up or down to the 'nearest one-quarter of one percent'?"
+  assumed := "Rounded up (`s303_003a2`), not down (`s303_003a2Down`)."
+
+/-- `s303_009c`, `s303_009`, `within_18_28`, `floor_until_9_0625`. -/
+def businessFloor : OpenQuestion where
+  sections := [(.FI, "303.009")]
+  question := "Does § 303.009(c)'s 28-percent 'limitation on the ceilings' for business credit \
+    replace only (b)'s 24-percent maximum, so that (a)'s 18-percent minimum still applies to \
+    business credit?"
+  assumed := "Yes: (c) replaces only (b); (a)'s 18-percent floor applies to business credit \
+    (`s303_009c`, `s303_009`)."
+
+/-- `s303_009`, `weeklyCeiling`; compare `s303_009dAsCap`, `d_gives_two_answers`,
+`d_readings_part_below_21`. -/
+def dFixedOrCap : OpenQuestion where
+  sections := [(.FI, "303.009"), (.GV, "311.026")]
+  question := "For the card accounts and retail charge agreements in § 303.009(d), is 'the \
+    ceiling is 21 percent' a fixed ceiling, or a 21-percent maximum laid over (a), so that a \
+    computed rate below 18 percent gives 18 rather than 21?"
+  assumed := "A fixed 21 percent whenever (d) applies (`s303_009`), not a cap over (a)-(c) \
+    (`s303_009dAsCap`)."
+
+/-- `s303_009` (which tests (d) first) and `weeklyCeiling`. -/
+def businessCardOverlap : OpenQuestion where
+  sections := [(.FI, "303.009")]
+  question := "When credit is both for a business purpose under § 303.009(c) and on a card \
+    account or retail charge agreement without a merchant discount under § 303.009(d), which \
+    subsection fixes the ceiling?"
+  assumed := "(d) governs: 21 percent (`s303_009`)."
+
+/-- `usurious` and the theorems built on it (`eighteen_in_writing_is_safe`,
+`writing_decides_between_10_and_18`). -/
+def writtenGetsWeekly : OpenQuestion where
+  sections := [(.FI, "302.001"), (.FI, "303.001"), (.FI, "303.002")]
+  question := "Does a written agreement get the § 303.002 weekly ceiling as the limit 'otherwise \
+    provided by law' under § 302.001(b) without expressly providing for that ceiling, given that \
+    § 303.001(a) makes use of a ceiling 'optional'?"
+  assumed := "Yes: any written agreement is measured against the weekly ceiling (`usurious`); \
+    Subchapter B and § 303.301 are left out."
+
+/-- `accrualDays`, `legalInterest`, `nothing_for_29_days`, `one_year_is_six_percent`. -/
+def legalInterestComputation : OpenQuestion where
+  sections := [(.FI, "302.002")]
+  question := "Under § 302.002, does legal interest 'beginning on the 30th day after the date on \
+    which the amount is due' accrue for the 30th day itself, and is 'six percent a year' simple \
+    interest on a 365-day year?"
+  assumed := "Yes to both: day 30 is the first day of interest, simple interest on a 365-day \
+    year, fractions of a cent dropped (`accrualDays`, `legalInterest`)."
+
+/-- `mean`, and so `averaged` and `averagedThenLimited`. -/
+def averageRounding : OpenQuestion where
+  sections := [(.FI, "303.005"), (.FI, "303.008")]
+  question := "When §§ 303.005(b) and 303.008(b) compute a monthly, quarterly or annualized \
+    ceiling by 'averaging all of the weekly ceilings', how is a result that is not a whole \
+    number of basis points rounded?"
+  assumed := "A fraction of a basis point is dropped (`mean`)."
+
+/-- `averaged`, `averaged_needs_no_limit`; compare `averagedThenLimited`,
+`order_of_averaging_matters`, `mixed_average_is_limited`. -/
+def whichWeeklyCeilingsAveraged : OpenQuestion where
+  sections := [(.FI, "303.005"), (.FI, "303.008"), (.FI, "303.009")]
+  question := "Are the 'weekly ceilings' averaged under §§ 303.005(b) and 303.008(b) the ones \
+    after § 303.009's limits (per § 303.009(f)), and the ones for the same kind of credit as the \
+    contract, rather than the raw § 303.003(a) rates averaged and then limited?"
+  assumed := "Limited first, then averaged, using the weekly ceilings for the contract's kind of \
+    credit (`averaged`), not `averagedThenLimited`."
+
+theorem halfwayRounding_settled : Settled halfwayRounding := sorry
+theorem businessFloor_settled : Settled businessFloor := sorry
+theorem dFixedOrCap_settled : Settled dFixedOrCap := sorry
+theorem businessCardOverlap_settled : Settled businessCardOverlap := sorry
+def writtenGetsWeekly_ruling : Ruling writtenGetsWeekly where
+  citation := "Threlkeld v. Urech, 329 S.W.3d 84, 89 (Tex. App.—Dallas 2010)"
+  opinion := 2272329
+  court := .appeals
+  words := "This 18% minimum rate ceiling is applicable to written contracts through Section 303.002. ... Accordingly, Texas law authorizes an interest rate of at least 18% to be applied to a written contract such as the one at issue here, and the rate is not usurious."
+  holding := "Yes. A borrower argued that 18 percent was usurious under § 302.001(b) because nothing in his written note provided for that rate. The court held that the Chapter 303 ceiling, at least its 18-percent minimum under § 303.009(a), applies to written contracts through § 303.002, so 18 percent on the note was not usurious. No contract language invoking the ceiling was needed."
+  changed := false
+  currency := "§§ 303.001 and 303.002 were amended by H.B. 2559 and § 303.009 by H.B. 3453, all effective Sept. 1, 2011, after the opinion. The current § 303.002 still lets \"[t]he parties to a written agreement\" agree to a rate up to \"the applicable weekly ceiling\". § 303.001(a) still says use of a ceiling is optional. § 303.009(a) still makes 18 percent the minimum ceiling, in the words the court quoted. § 302.001 has not been amended since 2001. The amendments do not change the answer."
+theorem legalInterestComputation_settled : Settled legalInterestComputation := sorry
+theorem averageRounding_settled : Settled averageRounding := sorry
+theorem whichWeeklyCeilingsAveraged_settled : Settled whichWeeklyCeilingsAveraged := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.FI.UsuryCeilings

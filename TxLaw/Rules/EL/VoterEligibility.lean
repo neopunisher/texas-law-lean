@@ -527,4 +527,77 @@ example : e [7] 36 8 = true ∧ e [7] 36 9 = false := by decide
 -- Canceled on day 100: no longer effective that day.
 example : effectiveOn { submitted := 0, turns18 := 0, canceledOn := some 100 } 100 = false := by decide
 
+namespace CaseLaw
+
+/-- `s11_002.a4A` (and through it `s11_002.a4`, `s11_002.a`, `s13_001.a`, `s13_001.b`). -/
+def whichProbationCounts : OpenQuestion where
+  sections := [(.EL, "11.002"), (.EL, "13.001")]
+  question := "Under § 11.002(a)(4)(A) and § 13.001(a)(4)(A), does 'completed a period of \
+    probation ordered by any court' restore eligibility only when the probation is the one \
+    ordered for the felony conviction in question, or does any completed probation suffice?"
+  assumed := "It is an alternative to discharging the sentence, and means the probation \
+    ordered for that conviction (`s11_002.a4A`)."
+
+/-- `s11_002.a4` (and `s11_002.a`, `s13_001.a`, `s13_001.b`). -/
+def severalConvictions : OpenQuestion where
+  sections := [(.EL, "11.002"), (.EL, "13.001")]
+  question := "Where a person has more than one final felony conviction, does § 11.002(a)(4) \
+    (and § 13.001(a)(4)) require (A) or (B) to be met for each conviction?"
+  assumed := "Yes: each final conviction must satisfy (A) or (B) (`s11_002.a4`)."
+
+/-- `s13_143.c`, `s13_143.effectiveOn`, `s13_143.effectiveOnElectionDay`. -/
+def effectiveOnCancellationDay : OpenQuestion where
+  sections := [(.EL, "13.143")]
+  question := "Under § 13.143(c), 'effective until canceled', is a registration still \
+    effective on the day it is canceled?"
+  assumed := "No: it is effective only on days before the day of cancellation (`s13_143.c`)."
+
+/-- `s13_143.nextRegularBusinessDay`, `s13_143.e`. -/
+def regularBusinessDay : OpenQuestion where
+  sections := [(.EL, "13.143"), (.EL, "1.006")]
+  question := "In § 13.143(e), is 'the next regular business day' simply the next day that is \
+    not a Saturday, Sunday, or legal state or national holiday, or does it depend on whether \
+    the registrar's office is in fact open?"
+  assumed := "The next day that is not a Saturday, Sunday, or legal state or national holiday \
+    (`s13_143.eClosed`, `s13_143.nextRegularBusinessDay`)."
+
+/-- `s13_143.effectiveOnElectionDay`, `s13_143.b`; see `e_names_no_effective_date`. -/
+def timelyUnderE : OpenQuestion where
+  sections := [(.EL, "13.143")]
+  question := "When § 13.143(e) makes an application submitted after the 30th day before an \
+    election 'timely', is the registration effective for that election (and for early voting \
+    under (b)), though the 30th day after submission, the date (a) gives, falls after it?"
+  assumed := "Yes: a timely application under (e) meets the 30-day limb of (a) for that \
+    election; the age limb of (a) and cancellation under (c) still apply \
+    (`s13_143.effectiveOnElectionDay`)."
+
+/-- `daysFrom17y10mTo18`, `two_months_are_at_least_59_days`,
+`earliest_application_matures_on_the_birthday`. -/
+def countingTenMonths : OpenQuestion where
+  sections := [(.EL, "13.001"), (.GV, "311.014")]
+  question := "How is '17 years and 10 months of age' in § 13.001(b) counted: by calendar \
+    months as Gov't Code § 311.014(c) counts them, and does a person become 18 on the birthday?"
+  assumed := "Calendar months counted back from the 18th birthday to the same numbered day, \
+    or the shorter month's last day, as § 311.014(c) counts; a person is 18 on the birthday \
+    (`daysFrom17y10mTo18`)."
+
+/-- The reading stated with `b_admits_whom_a_excludes`. -/
+def registrarAsksEligibilityWhen : OpenQuestion where
+  sections := [(.EL, "13.072"), (.EL, "13.001"), (.EL, "13.143")]
+  question := "For an applicant under 18 who may apply under § 13.001(b), does § 13.072(a)(1), \
+    (c) ('indicates that the applicant is eligible for registration') ask whether the \
+    applicant will be eligible on the date the registration takes effect under § 13.143(a)?"
+  assumed := "Yes: the registrar asks about eligibility on the § 13.143(a) effective date \
+    (the reading recorded at `b_admits_whom_a_excludes`)."
+
+theorem whichProbationCounts_settled : Settled whichProbationCounts := sorry
+theorem severalConvictions_settled : Settled severalConvictions := sorry
+theorem effectiveOnCancellationDay_settled : Settled effectiveOnCancellationDay := sorry
+theorem regularBusinessDay_settled : Settled regularBusinessDay := sorry
+theorem timelyUnderE_settled : Settled timelyUnderE := sorry
+theorem countingTenMonths_settled : Settled countingTenMonths := sorry
+theorem registrarAsksEligibilityWhen_settled : Settled registrarAsksEligibilityWhen := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.EL.VoterEligibility

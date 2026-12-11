@@ -16,7 +16,10 @@ grades and their jail terms come from `TxLaw.Rules.Core` (Penal Code ch. 12).
 **Stated as theorems, not settled quietly:**
 * Sec. 1 is in the present tense ("if the state is not ready ... within"):
   whether readiness that comes after the period ends the right is a reading,
-  and the two readings differ (`late_readiness_two_readings`).
+  and the two readings differ (`late_readiness_two_readings`). The Court of
+  Criminal Appeals has answered it: the State must have been ready within the
+  period, and later readiness does not defeat release (Jones v. State, 803
+  S.W.2d 712, 717 (Tex. Crim. App. 1991); `CaseLaw.lateReadiness_ruling`).
 * Sec. 2(5) and art. 17.03(b-1) look at civil commitment at different times
   (`commitment_tests_differ`).
 
@@ -163,7 +166,8 @@ state was not ready within the period. **A choice:** Sec. 1 is in the present
 tense ("if the state is not ready for trial ... within"), and it could also be
 read as asking whether the state is unready when release is sought, once the
 period has passed (`s1Now`). This file asks only whether the state was ready
-by the end of the period, so a missed period stays missed. Every day "from the
+by the end of the period, so a missed period stays missed, as the Court of
+Criminal Appeals reads it (`CaseLaw.lateReadiness_ruling`). Every day "from the
 commencement of his detention" is counted, as the words say. -/
 def s1 (f : Facts) : Bool :=
   f.detained && notReadyWithin (period f.accusation) f.day f.readyOn
@@ -416,5 +420,105 @@ example : owed
 example : owed
     { accusation := .felony, day := 400, detainedForViolation := true,
       conditionAboutSafety := true } = true := by decide
+
+namespace CaseLaw
+
+/-- `notReadyWithin`, `s1`, `owed` and the worked cases on days 90/91 depend on this. -/
+def howDaysCount : OpenQuestion where
+  sections := [(.CR, "17.151"), (.GV, "311.014")]
+  question := "Art. 17.151 Sec. 1 does not say how its days are counted. Is the period \
+    counted as Gov't Code § 311.014(a) counts (first day excluded, last day included), so \
+    that readiness on the last day (e.g. day 90 for a felony) is in time?"
+  assumed := "Yes: readiness on day n is in time and the period has run only after day n \
+    (`notReadyWithin`)."
+
+/-- `s1`, `owed`, `s1_persists` and `late_readiness_two_readings` depend on this. -/
+def lateReadiness : OpenQuestion where
+  sections := [(.CR, "17.151")]
+  question := "Sec. 1 says the defendant must be released \"if the state is not ready for \
+    trial ... within\" the period. If the state was not ready by the end of the period but \
+    becomes ready before release is sought, is release still owed?"
+  assumed := "Yes: Sec. 1 asks only whether the state was ready by the end of the period, \
+    so a missed period stays missed (`s1`), not whether it is unready now (`s1Now`)."
+
+/-- `s1_4`, `period` and `exactly_one_period` depend on this. -/
+def noJailIsFineOnly : OpenQuestion where
+  sections := [(.CR, "17.151"), (.PE, "1.07")]
+  question := "Is a misdemeanor that carries no sentence of imprisonment \"punishable by a \
+    fine only\" under Sec. 1(4), so that its period is five days?"
+  assumed := "Yes: any misdemeanor with no jail term falls in Sec. 1(4) (`s1_4`), Penal Code \
+    § 1.07(a)(31) describing misdemeanors as punishable by fine, jail, or both."
+
+/-- `periodElapsed`, `s2_2` and `fresh_accusation_suspends` depend on this. -/
+def applicablePeriod : OpenQuestion where
+  sections := [(.CR, "17.151")]
+  question := "In Sec. 2(2), is \"the applicable period\" for another accusation that \
+    accusation's own Sec. 1 period counted from detention on it, or the period of the \
+    accusation on which release is sought?"
+  assumed := "The other accusation's own Sec. 1 period, counted from detention on that \
+    accusation (`periodElapsed`)."
+
+/-- `s2_4` and the Sec. 2(4) worked cases depend on this. -/
+def underThisArticle : OpenQuestion where
+  sections := [(.CR, "17.151")]
+  question := "In Sec. 2(4), do the closing words \"under this article\" modify \
+    \"previous release\", so that only violations of conditions of a release granted under \
+    art. 17.151 exclude the defendant?"
+  assumed := "Yes: \"under this article\" attaches to \"previous release\" (`s2_4` requires \
+    `releaseWasUnderThisArticle`)."
+
+/-- `remedies` and `remedies_empty_iff` depend on this. -/
+def personalBondBar : OpenQuestion where
+  sections := [(.CR, "17.151"), (.CR, "17.03"), (.CR, "2A.151")]
+  question := "Does art. 17.03(b-1) (no personal bond for a defendant civilly committed as a \
+    sexually violent predator when the offense was committed) limit release under art. \
+    17.151 Sec. 1, which says the defendant \"must be released either on personal bond or by \
+    reducing the amount of bail\"?"
+  assumed := "Yes: the two are read together, (b-1) binding the judge as a magistrate, so \
+    such a defendant is owed only reduced bail (`remedies`)."
+
+/-- `s1`, `owed` and `release_owed_when_competence_returns` depend on this. -/
+def noTolling : OpenQuestion where
+  sections := [(.CR, "17.151")]
+  question := "Do days on which Sec. 2(1) (serving another sentence) or Sec. 2(3) \
+    (incompetence) applied still count toward the Sec. 1 period \"from the commencement of \
+    his detention\", or is the period tolled during them?"
+  assumed := "They count; nothing is tolled (`s1`), the tolled gloss `s1Tolled` being kept \
+    only for comparison."
+
+theorem howDaysCount_settled : Settled howDaysCount := sorry
+
+def lateReadiness_ruling : Ruling lateReadiness where
+  citation := "Jones v. State, 803 S.W.2d 712, 717 (Tex. Crim. App. 1991)"
+  opinion := 1718219
+  court := .highest
+  words := "The State may accomplish this either by announcing within the allotted time that \
+    it is ready, or by announcing retrospectively that it had been ready within the allotted \
+    time ... It is not enough that the State appear in open court after the running of the \
+    applicable period and declare itself at that time ready for trial ... this announcement, \
+    in isolation, does not exclude the possibility that the State did not become ready until \
+    some time anterior to April 10, 1989, but after the lapse of the 90 day period required \
+    by Article 17.151, Sec. 1(1), supra."
+  holding := "Yes. Sec. 1 asks whether the State was ready within the period: the State must \
+    show readiness within the allotted time (announced then, or retrospectively shown to have \
+    existed then); a declaration of readiness after the period has run is not enough, and \
+    readiness that came only after the period does not count. Holding the State not timely \
+    ready, the Court held the defendant entitled to release and remanded. \
+    Kernahan v. State, 657 S.W.2d 433, 434 (Tex. Crim. App. 1983) (indictment returned on day \
+    94: the State 'was not ready under Article 17.151') is to the same effect."
+  changed := false
+  currency := "Amended since 1991 by Acts 2005, S.B. 599 (eff. Sept. 1, 2005; Sec. 2 \
+    exclusions, Sec. 3 repealed) and Acts 2025, S.B. 1610 (eff. Sept. 1, 2025; Sec. 2). \
+    Neither changed the Sec. 1 words Jones read: the current text still says the defendant \
+    must be released 'if the state is not ready for trial of the criminal action for which \
+    he is being detained within ... 90 days from the commencement of his detention', so the \
+    answer still applies."
+theorem noJailIsFineOnly_settled : Settled noJailIsFineOnly := sorry
+theorem applicablePeriod_settled : Settled applicablePeriod := sorry
+theorem underThisArticle_settled : Settled underThisArticle := sorry
+theorem personalBondBar_settled : Settled personalBondBar := sorry
+theorem noTolling_settled : Settled noTolling := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.CR.ReleaseBecauseOfDelay

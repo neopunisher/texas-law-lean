@@ -668,4 +668,77 @@ example :
 /-- (f): with the transcript filed on day 0, the appeal may be heard on day 9 but not day 8. -/
 example : S0563.f 0 9 = true ∧ S0563.f 0 8 = false := by decide
 
+namespace CaseLaw
+
+/-- `S056.start`, and through it `S056.b3`, `S056.b4`, `S056.liable`. -/
+def insuranceDelayReach : OpenQuestion where
+  sections := [(.PR, "92.054"), (.PR, "92.056")]
+  question := "For an insured casualty loss, § 92.054(a) says \"the period for repair does not \
+    begin until the landlord receives the insurance proceeds\". Does that postpone every \
+    period § 92.056(b) measures (the reasonable time before a subsequent notice under (b)(3) \
+    as well as the reasonable time to repair under (b)(4)), or only the time to repair?"
+  assumed := "Every period § 92.056 measures starts no earlier than receipt of the proceeds (`S056.start`)."
+
+/-- `S056.b4` versus `S056.b4AllNotices` (`b4_applicable_two_readings`). -/
+def subsequentNoticeApplicable : OpenQuestion where
+  sections := [(.PR, "92.056")]
+  question := "Under § 92.056(b)(4), is the tenant's subsequent notice \"applicable\" (so the \
+    landlord gets a reasonable time after it) when the first notice was sent by tracked mail \
+    under (b)(3) and a subsequent notice was sent anyway?"
+  assumed := "Only when (b)(3) required it, that is, when the first notice was not tracked (`S056.b4`), \
+    not whenever one was given (`S056.b4AllNotices`)."
+
+/-- `S0561.e2`, `S0561.mayRepair` versus `S0561.e2Literal`, `S0561.mayRepairLiteral`
+(`e2_literal_adds_nothing`, `water_cutoff_falls_through`). -/
+def waterParagraphReference : OpenQuestion where
+  sections := [(.PR, "92.0561"), (.PR, "92.0562")]
+  question := "§ 92.0561(e)(2) speaks of \"a cessation of potable water as referred to in \
+    Paragraph (A)\" of (d)(3), but potable water is Paragraph (B). Is the reference read as \
+    Paragraph (B), so a tenant may repair a total water cutoff after three days?"
+  assumed := "Yes: (e)(2) is read as referring to Paragraph (B) (`S0561.e2`, used by `S0561.mayRepair`)."
+
+/-- `S0561.e4` versus `S0561.e4ByKind` (`covered_two_readings`). -/
+def coveredByParagraph : OpenQuestion where
+  sections := [(.PR, "92.0561")]
+  question := "In § 92.0561(e)(4), is a condition \"covered by Paragraph (A), (B), or (C)\" of (d)(3) \
+    only when that paragraph's event has occurred, or whenever it is the kind of condition the \
+    paragraph addresses (sewage or flooding, water stopped, inadequate heat or cooling) even if \
+    the paragraph's other elements fail?"
+  assumed := "Only when that paragraph's event has occurred (`S0561.e4`), not by kind (`S0561.e4ByKind`)."
+
+/-- `S0561.mayRepair`, `S0561.mayRepairLiteral`, and through them `S0561.a`. -/
+def subsectionEExclusive : OpenQuestion where
+  sections := [(.PR, "92.0561")]
+  question := "Are § 92.0561(e)(1)-(4) the exclusive list of when a tenant who meets (d) may \
+    repair and deduct, so the tenant must wait the three or seven days (e) sets, even though \
+    (a) and (e) are phrased as grants (\"may\")?"
+  assumed := "Yes: a (d)-qualified tenant may repair only as (e)(1)-(4) allow (`S0561.mayRepair`)."
+
+/-- `S0561.f` versus `S0561.fByAgreement` (`f_readings_differ`, `g_exception_matters`). -/
+def subsectionGExcusesIndependence : OpenQuestion where
+  sections := [(.PR, "92.0561")]
+  question := "Under § 92.0561(f), does an agreement under (g) that lets the tenant's side make \
+    the repair also excuse the first sentence's requirement that repairs be made by \"an \
+    independent company, contractor, or repairman\"?"
+  assumed := "No: every sentence of (f) is a separate restriction, and (g) lifts only the third \
+    (`S0561.f`, used by `S0561.a`), not the first as well (`S0561.fByAgreement`)."
+
+/-- `S0561.i`. -/
+def contractingAuthorityLimit : OpenQuestion where
+  sections := [(.PR, "92.0561")]
+  question := "Under § 92.0561(i), is \"what the tenant may deduct under this section\" the full \
+    (b) per-deduction limit, or the (c) monthly cap less what the tenant has already repaired \
+    and deducted that month?"
+  assumed := "The (c) monthly cap less what was already deducted this month (`S0561.i`)."
+
+theorem insuranceDelayReach_settled : Settled insuranceDelayReach := sorry
+theorem subsequentNoticeApplicable_settled : Settled subsequentNoticeApplicable := sorry
+theorem waterParagraphReference_settled : Settled waterParagraphReference := sorry
+theorem coveredByParagraph_settled : Settled coveredByParagraph := sorry
+theorem subsectionEExclusive_settled : Settled subsectionEExclusive := sorry
+theorem subsectionGExcusesIndependence_settled : Settled subsectionGExcusesIndependence := sorry
+theorem contractingAuthorityLimit_settled : Settled contractingAuthorityLimit := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.PR.RepairAndDeductRemedies

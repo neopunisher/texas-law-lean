@@ -15,14 +15,17 @@ from the official text as downloaded (current through 2025), in three passes:
 
 Money is in cents: `200_000_00` is $200,000.
 
-Three points the words leave open are stated rather than settled quietly.
+Three points the words leave open are stated rather than settled quietly, and
+a fourth was open until the Supreme Court of Texas answered it.
 (b)(1)(B) counts noneconomic damages "found by the jury" although (a) speaks of
 "the trier of fact", so a bench trial has two candidate caps
 (`bench_trial_has_two_caps`). (b) limits what is "awarded against a defendant"
 while (c) and (f) work per "cause of action"; this file applies the cap per
 cause of action, and `per_claim_caps_can_exceed_one_per_defendant` shows that
 the choice matters. And (b) says an award "may not exceed" the cap without
-saying what becomes of a verdict that does; `limited` reduces it, and says so.
+saying what becomes of a verdict that does; `limited` reduces it to the cap, as
+the Supreme Court of Texas did in *Zorrilla v. Aypco Construction II, LLC*
+(2015), rendering judgment at the cap (`CaseLaw.excessVerdictReduced_ruling`).
 
 Also checked here: every Penal Code section and chapter that (c) points to is
 in the corpus under the name (c) gives it (the `#guard`s in part 3). The list
@@ -230,10 +233,11 @@ def withinLimit (q : Claim) (award : Cents) : Bool :=
   | none => true
   | some cap => award ≤ cap
 
-/-- The award after the limit. **A choice:** (b) forbids an award above the
-cap but does not say what becomes of a verdict that exceeds it; here it is
-reduced to the cap. Under (e) the jury is never told of the cap, so such
-verdicts are to be expected. -/
+/-- The award after the limit. (b) forbids an award above the cap but does not
+say what becomes of a verdict that exceeds it; here it is reduced to the cap,
+as the Supreme Court of Texas held in *Zorrilla* (see
+`CaseLaw.excessVerdictReduced_ruling`). Under (e) the jury is never told of the
+cap, so such verdicts are to be expected. -/
 def limited (q : Claim) (award : Cents) : Cents :=
   match limit q with
   | none => award
@@ -481,5 +485,65 @@ example : applies { findings := { economic := 0 },
                                       whileProvidingHealthCare := true } } = true := by decide
 -- Methamphetamine manufacture under Chapter 99: (f) removes the cap.
 example : limit { findings := { economic := 0 }, methManufacture := true } = none := by decide
+
+/-! ## Questions only case law can settle -/
+
+namespace CaseLaw
+
+/-- `Claim`, `limit` and `per_claim_caps_can_exceed_one_per_defendant` depend on this. -/
+def capUnit : OpenQuestion where
+  sections := [(.CP, "41.008")]
+  question := "§ 41.008(b) caps exemplary damages \"awarded against a defendant\", while (c) and (f) \
+    speak of a \"cause of action\". When one defendant faces several causes of action, is the cap \
+    computed for each cause of action on its own findings, or once for the defendant on the \
+    combined findings?"
+  assumed := "Per cause of action (`Claim`, `limit`); the combined reading is `perDefendant`."
+
+/-- `b1B`, `b` and `bench_trial_has_two_caps` depend on this. -/
+def juryMeansTrierOfFact : OpenQuestion where
+  sections := [(.CP, "41.008"), (.CP, "41.003")]
+  question := "§ 41.008(b)(1)(B) counts noneconomic damages \"found by the jury\", while (a) speaks of \
+    \"the trier of fact\". In a bench trial, do noneconomic damages found by the judge count toward \
+    the cap?"
+  assumed := "Yes: \"the jury\" means the trier of fact of (a), so a judge's finding counts (`b1B`, `b`); \
+    the word-for-word reading is `b1BJuryOnly` / `bJuryOnly`."
+
+/-- `b1B`, `b`, `cap_at_most` and `noneconomic_beyond_750k_is_idle` depend on this. -/
+def limit750Scope : OpenQuestion where
+  sections := [(.CP, "41.008")]
+  question := "In § 41.008(b)(1), does \"not to exceed $750,000\" limit only the noneconomic amount of \
+    (B), or the sum of (A) two times economic damages plus (B)?"
+  assumed := "It limits (B) alone: the cap under (b)(1) is 2 × economic damages + min(noneconomic, \
+    $750,000) (`b1B`, `b1`)."
+
+/-- `limited` and `limited_is_within` depend on this. -/
+def excessVerdictReduced : OpenQuestion where
+  sections := [(.CP, "41.008")]
+  question := "§ 41.008(b) says exemplary damages \"may not exceed\" the cap but not what becomes of a \
+    verdict above it (and (e) keeps the cap from the jury). Is such a verdict reduced to the cap?"
+  assumed := "Yes: the award is reduced to the cap (`limited`)."
+
+theorem capUnit_settled : Settled capUnit := sorry
+theorem juryMeansTrierOfFact_settled : Settled juryMeansTrierOfFact := sorry
+theorem limit750Scope_settled : Settled limit750Scope := sorry
+def excessVerdictReduced_ruling : Ruling excessVerdictReduced where
+  citation := "Zorrilla v. Aypco Constr. II, LLC, 469 S.W.3d 143 (Tex. 2015)"
+  opinion := 2808162
+  court := .highest
+  words := "In the absence of a plea and proof of cap-busting conduct, the exemplary damages cap \
+    applies as a matter of law. Zorrilla timely claimed the protection of the exemplary damages cap \
+    in her motion for new trial. See TEX . R. APP . P. 33. We therefore reverse the court of \
+    appeals’ judgment and render judgment capping exemplary damages at $200,000."
+  holding := "Yes. The jury awarded $250,000 in exemplary damages on $56,654.15 in economic \
+    damages; the cap applies automatically as a matter of law (it need not be pleaded) once the \
+    defendant timely invokes it, and the Court rendered judgment reducing the award to the \
+    $200,000 cap rather than ordering a new trial."
+  changed := false
+  currency := "§ 41.008 was amended after the 2015 opinion by H.B. 375 and S.B. 109 (eff. \
+    Sept. 1, 2021). Neither changed subsection (b): its current text is word for word the text the \
+    Court quoted and applied, and nothing added since says what happens to an excessive verdict, \
+    so the answer still applies."
+
+end CaseLaw
 
 end TxLaw.Rules.CP.ExemplaryDamagesCap

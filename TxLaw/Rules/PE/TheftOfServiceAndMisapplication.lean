@@ -670,4 +670,65 @@ example : punishedAs { value := 40_000_00 } = .third ∧
   simp [punishedAs, s3245d, elderly, s3245c7, gradeC, s3245c1, s3245c2, s3245c3,
     s3245c4, s3245c5, Theft.raise]
 
+namespace CaseLaw
+
+/-- `rentalAgreement`, `s3104b3`, `s3104b4` and the worked cases (`rentToOwn_reading_matters`). -/
+def rentToOwnIsRentalAgreement : OpenQuestion where
+  sections := [(.PE, "31.04"), (.GV, "311.021"), (.GV, "311.026")]
+  question := "Is property held under a rent-to-own agreement described by § 31.04(d-2)(1)-(3) \
+    held under a \"rental agreement\" for the presumptions of § 31.04(b)(3) and (b)(4), or does \
+    (b)(5) alone reach it?"
+  assumed := "No: (b)(5) alone reaches it (`Reading.excludesRentToOwn` in the worked cases); \
+    `Reading.includesRentToOwn` is kept as the other reading."
+
+/-- `s3104b1` against `s3104b1LastAntecedent` (`b1_reading_matters`). -/
+def b1CircumstancesClause : OpenQuestion where
+  sections := [(.PE, "31.04")]
+  question := "In § 31.04(b)(1), does \"in circumstances where payment is ordinarily made \
+    immediately upon rendering of the service\" qualify \"absconded without paying\" as well as \
+    \"expressly refused to pay\"?"
+  assumed := "Yes, it qualifies both (`s3104b1`), not only the last antecedent \
+    (`s3104b1LastAntecedent`)."
+
+/-- `failedWithinBusiness`, `s3104b5A` (`saturday_choice_matters`). -/
+def businessDayPeriodExtended : OpenQuestion where
+  sections := [(.PE, "31.04"), (.PE, "1.05"), (.GV, "311.014"), (.GV, "311.026")]
+  question := "When the fifth business day under § 31.04(b)(5)(A) and (d-5) falls on a Saturday \
+    (which (d-5) counts as a business day), does Gov't Code § 311.014(b), applied by Penal Code \
+    § 1.05(b), extend the period to the next day that is not a Saturday, Sunday or legal holiday?"
+  assumed := "Yes: (d-5) picks the days counted and § 311.014(b) then extends the period \
+    (`failedWithinBusiness`), not (d-5) alone (`failedWithinBusinessAlone`)."
+
+/-- `presumptionStands`, `s3104d_4`. -/
+def d4ShowingRefutes : OpenQuestion where
+  sections := [(.PE, "31.04")]
+  question := "Under § 31.04(d-4), does a showing that the defendant intended to return the \
+    property and was unable to return it defeat the failure-to-return presumption as a matter of \
+    law, or does it only permit the fact finder to treat the presumption as refuted?"
+  assumed := "The showing defeats the (b)(4) and (b)(5) presumptions for rent-to-own property \
+    (`presumptionStands`)."
+
+/-- `anyPaymentNotice`, `s3104b3`. -/
+def b3NoticeForm : OpenQuestion where
+  sections := [(.PE, "31.04")]
+  question := "Because § 31.04(c) lists (b)(2), (b)(4) and (b)(5) but not (b)(3), may the \
+    \"notice demanding payment\" of (b)(3) be given in any form (for example by e-mail)?"
+  assumed := "Yes: any notice that demands payment will do (`anyPaymentNotice` in `s3104b3`)."
+
+/-- `s3104d_5`, `openDay`: both read the one `Calendar.holidays` list. -/
+def d5HolidaysAreLegalHolidays : OpenQuestion where
+  sections := [(.PE, "31.04"), (.GV, "311.014")]
+  question := "Are the \"state or federal holiday[s]\" excluded from business days by \
+    § 31.04(d-5) the same days as the \"legal holiday[s]\" of Gov't Code § 311.014(b)?"
+  assumed := "Yes: one list of holiday days serves both (`s3104d_5` and `openDay`)."
+
+theorem rentToOwnIsRentalAgreement_settled : Settled rentToOwnIsRentalAgreement := sorry
+theorem b1CircumstancesClause_settled : Settled b1CircumstancesClause := sorry
+theorem businessDayPeriodExtended_settled : Settled businessDayPeriodExtended := sorry
+theorem d4ShowingRefutes_settled : Settled d4ShowingRefutes := sorry
+theorem b3NoticeForm_settled : Settled b3NoticeForm := sorry
+theorem d5HolidaysAreLegalHolidays_settled : Settled d5HolidaysAreLegalHolidays := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.PE.TheftOfServiceAndMisapplication

@@ -672,4 +672,98 @@ def cites : List (Code × String) :=
 
 #guard citesExist cites
 
+namespace CaseLaw
+
+/-- `Sec001.c`, `Sec001.d` and `c_as_worded_reaches_a_dead_father` depend on this. -/
+def cNeedsBothParents : OpenQuestion where
+  sections := [(.ES, "201.001")]
+  question := "Does § 201.001(c) (\"If no child or child's descendant survives\", the estate \
+    passes \"in equal portions to the person's father and mother\") apply only when both \
+    parents survive, leaving the case of one surviving parent to (d)?"
+  assumed := "Yes: `Sec001.c` requires both father and mother to survive; one surviving parent is (d)."
+
+/-- `Sec001.g` (its `p2` default of a quarter) and `g2_estate_taken_literally_overshoots` depend on this. -/
+def g2DividesTheMoiety : OpenQuestion where
+  sections := [(.ES, "201.001")]
+  question := "In § 201.001(g)(2), where only one paternal (or, by (h), maternal) grandparent \
+    survives, is \"the person's estate\" that is divided or passes entirely to the surviving \
+    grandparent the whole estate, or only the moiety passing to that line under (f)?"
+  assumed := "Only the moiety: `Sec001.g` with `p2 := quarter`; passing `half` gives the literal reading."
+
+/-- `Sec001.g` (its (g)(3) clauses) and `Taker.remoterKindred` depend on this. -/
+def g3Classes : OpenQuestion where
+  sections := [(.ES, "201.001"), (.ES, "201.101")]
+  question := "Under § 201.001(g)(3), when neither grandparent on a line survives, do the \
+    descendants of both grandparents take the moiety as one class (to the exclusion of remoter \
+    kindred), and do remoter kindred take it only when no such descendant survives?"
+  assumed := "Yes: `Sec001.g` gives the moiety to `grandparentsDescendants` if any survive, \
+    otherwise to `remoterKindred`, each as one class divided under § 201.101."
+
+/-- `Sec001.g`, `Sec001.shares` and `moiety_without_a_taker` depend on this. -/
+def moietyWithoutKindred : OpenQuestion where
+  sections := [(.ES, "201.001")]
+  question := "Under § 201.001(f)–(h), when no kindred at all survive on one grandparental \
+    line, who takes that line's moiety? The text names no taker (for example, whether it \
+    passes to the other line's kindred)."
+  assumed := "The definitions give that moiety to no one (`Sec001.g` returns nothing for the \
+    line); they do not pass it to the other line."
+
+/-- `Sec002.land` (through `Sec002.b3RestOfLand`) and `b3_readings_differ_only_on_two_thirds` depend on this. -/
+def b3Remainder : OpenQuestion where
+  sections := [(.ES, "201.002")]
+  question := "In § 201.002(b)(3), the spouse takes \"a life estate in one-third of the \
+    person's land, with the remainder descending to the person's child or children\": is \
+    \"the remainder\" the rest of the land (the other two-thirds in fee, plus the remainder \
+    after the life estate), or only the remainder interest following the life estate in that third?"
+  assumed := "Both: `Sec002.land` uses `b3RestOfLand`, giving the descendants two-thirds in fee \
+    and the remainder after the spouse's life estate in one-third."
+
+/-- `Sec002.c3`, `Sec002.land` and `Sec001.shares` (which omits § 201.001(a)) depend on this. -/
+def c3RulesOfDescent : OpenQuestion where
+  sections := [(.ES, "201.002"), (.ES, "201.001")]
+  question := "Which \"rules of descent and distribution\" govern the half of the land that \
+    § 201.002(c)(3) does not give the spouse? In particular, is § 201.001(b)–(h) applied to \
+    that half as if the person left no spouse, although § 201.001(a) covers only a person who \
+    \"does not leave a spouse\"?"
+  assumed := "Yes: `Sec002.c3` applies `Sec001.shares` (§ 201.001(b)–(h), without (a)) to that half."
+
+/-- `Sec003.shares` and `Sec003.spouseHolds` depend on this. -/
+def communityInterest : OpenQuestion where
+  sections := [(.ES, "201.003")]
+  question := "Is \"the community estate of the deceased spouse\" in § 201.003(a)–(b) the same \
+    thing as \"the deceased spouse's undivided one-half interest in the community estate\" in \
+    (c), and under (c) does that interest go to all of the deceased spouse's children and \
+    descendants, including those who are also the surviving spouse's?"
+  assumed := "Yes to both: `Sec003.shares` divides one object, the deceased spouse's one-half \
+    interest, and under (c) gives all of it to `descendants` as one class."
+
+/-- `Sec101.Degree`, `Sec101.portions` and the theorems about them depend on this. -/
+def whichDegree : OpenQuestion where
+  sections := [(.ES, "201.101")]
+  question := "Under § 201.101(a)–(b), is the \"first or same degree\" the nearest degree in \
+    which someone is living (so if every child is dead the grandchildren take per capita), and \
+    is a member of that degree who died leaving no descendants left out of the count of portions?"
+  assumed := "Yes to both: `Sec101.Degree` is the nearest degree with a living member, and \
+    `Sec101.portions` counts only living members and dead members who left descendants."
+
+/-- `Sec101.takes` depends on this. -/
+def representedSplit : OpenQuestion where
+  sections := [(.ES, "201.101")]
+  question := "Under § 201.101(b), when a dead member of the degree leaves several children, \
+    how do they divide the portion \"to which the parent through whom the descendant inherits \
+    would be entitled\"?"
+  assumed := "Equally: `Sec101.takes` gives each of the `n` children `unit / n`."
+
+theorem cNeedsBothParents_settled : Settled cNeedsBothParents := sorry
+theorem g2DividesTheMoiety_settled : Settled g2DividesTheMoiety := sorry
+theorem g3Classes_settled : Settled g3Classes := sorry
+theorem moietyWithoutKindred_settled : Settled moietyWithoutKindred := sorry
+theorem b3Remainder_settled : Settled b3Remainder := sorry
+theorem c3RulesOfDescent_settled : Settled c3RulesOfDescent := sorry
+theorem communityInterest_settled : Settled communityInterest := sorry
+theorem whichDegree_settled : Settled whichDegree := sorry
+theorem representedSplit_settled : Settled representedSplit := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.ES.IntestateShares

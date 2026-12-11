@@ -14,6 +14,63 @@ namespace TxLaw.Rules
 /-- Money in cents, so "$100 or more" and "less than $100" meet exactly. `$100` is `100_00`. -/
 abbrev Cents := Nat
 
+/-! ## Dates
+
+The law changes, and a case is governed by the text in force on some date
+(for an offense, usually the day it was committed). A `Day` is a calendar day,
+so a rule can take one and pick the version of the text in force on it. -/
+
+/-- A calendar day, numbered from 1 March of year 0 (proleptic Gregorian), so
+every date a statute or case names is one. Only differences and order matter;
+write one as `date 2015 9 1`. -/
+structure Day where
+  n : Nat
+  deriving DecidableEq
+
+instance : LE Day := ⟨fun a b => a.n ≤ b.n⟩
+instance : LT Day := ⟨fun a b => a.n < b.n⟩
+instance (a b : Day) : Decidable (a ≤ b) := inferInstanceAs (Decidable (a.n ≤ b.n))
+instance (a b : Day) : Decidable (a < b) := inferInstanceAs (Decidable (a.n < b.n))
+
+/-- The day `y`-`m`-`d` (days-from-civil, H. Hinnant, with the year starting in March). -/
+def date (y m d : Nat) : Day :=
+  let y' := if m ≤ 2 then y - 1 else y
+  let era := y' / 400
+  let yoe := y' - era * 400
+  let mp := (m + 9) % 12
+  let doy := (153 * mp + 2) / 5 + d - 1
+  let doe := yoe * 365 + yoe / 4 - yoe / 100 + doy
+  ⟨era * 146097 + doe⟩
+
+/-- Year, month and day of a `Day` (civil-from-days, the inverse of `date`). -/
+def Day.ymd (x : Day) : Nat × Nat × Nat :=
+  let z := x.n
+  let era := z / 146097
+  let doe := z - era * 146097
+  let yoe := (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
+  let doy := doe - (365 * yoe + yoe / 4 - yoe / 100)
+  let mp := (5 * doy + 2) / 153
+  let d := doy - (153 * mp + 2) / 5 + 1
+  let m := if mp < 10 then mp + 3 else mp - 9
+  let y := yoe + era * 400 + (if m ≤ 2 then 1 else 0)
+  (y, m, d)
+
+/-- Day of the week, Monday `0` to Sunday `6`. (1 March of year 0 was a Wednesday.) -/
+def Day.weekday (x : Day) : Nat := (x.n + 2) % 7
+
+example : (date 2000 1 1).weekday = 5 := by decide   -- a Saturday
+example : (date 2026 12 11).weekday = 4 := by decide -- a Friday
+
+/-- Shown as the expression that makes it: `date 2015 9 1`. -/
+instance : Repr Day where
+  reprPrec x _ := let (y, m, d) := x.ymd; s!"date {y} {m} {d}"
+
+example : (date 2015 9 1).n - (date 2000 1 1).n = 5722 := by decide
+example : (date 1974 1 1).ymd = (1974, 1, 1) := by decide
+example : (date 1900 3 1).ymd = (1900, 3, 1) := by decide
+example : (date 2015 9 1).ymd = (2015, 9, 1) := by decide
+example : (date 2024 2 29).ymd = (2024, 2, 29) := by decide
+
 /-- Offense grades, lowest first. Penal Code §§ 12.03–12.04. -/
 inductive Grade where
   | classC | classB | classA | stateJail | third | second | first | capital
@@ -104,5 +161,47 @@ structure OpenQuestion where
 Opaque: it can only be proved by citing case law, which this project does not
 have yet. -/
 opaque Settled : OpenQuestion → Prop
+
+/-! ### Answers from Texas courts
+
+When a Texas court has answered an open question, its stub
+`theorem q_settled : Settled q := sorry` is replaced by a record of the answer,
+`def q_ruling : Ruling q := { ... }`, and the file's definitions follow the
+court: if the court read the text differently from `q.assumed`, the definitions
+are rewritten and `q.assumed` restated to say what they now do.
+
+The kernel cannot check a court. What is checked: `tools/check_rulings.py`
+confirms that `words` occurs word for word in opinion `opinion` of the
+CourtListener Texas slice (`data/raw/caselaw/candidates/opinions/<opinion>.txt`), and
+a second reader confirmed that the passage decides the question rather than
+mentioning it. See `docs/CASELAW.md`. -/
+
+/-- Which court gave the answer. -/
+inductive Court where
+  /-- The Supreme Court of Texas (civil) or the Court of Criminal Appeals
+  (criminal): binding statewide. -/
+  | highest
+  /-- A court of appeals, in a published opinion: binding in its district only,
+  and other districts may disagree. -/
+  | appeals
+  deriving DecidableEq, Repr
+
+/-- A Texas court's answer to the question `q`. -/
+structure Ruling (q : OpenQuestion) where
+  /-- Case name and citation, as a lawyer would cite it. -/
+  citation : String
+  /-- The CourtListener opinion id. -/
+  opinion : Nat
+  court : Court
+  /-- The court's own words that answer the question, copied exactly. -/
+  words : String
+  /-- The answer, in plain words. -/
+  holding : String
+  /-- Whether the definitions were rewritten to follow the court (they did not
+  match `q.assumed` as first written). -/
+  changed : Bool
+  /-- Amendments to the sections since the opinion, and why the answer still
+  applies to the current text. -/
+  currency : String
 
 end TxLaw.Rules

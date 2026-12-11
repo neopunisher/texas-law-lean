@@ -516,4 +516,69 @@ example : corpFee (.validation [s152_2]) = 165_00 := by
 example : corpFee (.agentNameOrAddress 80) = 750_00 := by
   simp [corpFee, s152_7]
 
+namespace CaseLaw
+
+/-- `s154`, `llc_agent_batch_three_readings`, `llc_agent_batch_llcs_only`. -/
+def llcAgentBatchCap : OpenQuestion where
+  sections := [(.BO, "4.154"), (.BO, "4.152")]
+  question := "Through § 4.154's \"similar instrument under Section 4.152\", does the $750 cap \
+    of § 4.152(7) on simultaneous registered-agent filings apply to LLCs, and if so do LLCs \
+    have a cap of their own or share one with corporations in a mixed batch?"
+  assumed := "LLCs get their own $750 cap, counting LLCs only (`s154 (.agentNameOrAddress n)`), \
+    matching § 4.155(5) for LPs; an LLC instrument with no § 4.152 counterpart is priced as \
+    § 4.152(16), $15."
+
+/-- `s151` on merger and conversion when `onBehalfOfNonprofit` is true. -/
+def nonprofitMergerFee : OpenQuestion where
+  sections := [(.BO, "4.151"), (.BO, "4.153")]
+  question := "A merger or conversion filing \"on behalf of a nonprofit corporation\" is excluded \
+    from § 4.151(5). Is it then priced under § 4.153(3) (\"by or for\" a nonprofit), and is \
+    \"on behalf of\" the same test as § 4.153's \"by or for\"?"
+  assumed := "Yes to both: such a filing costs $50 under § 4.153(3) (`s151 true`, `s153_3`)."
+
+/-- `s151`: no extra residual fee on § 4.151 filings. -/
+def residualItemsAndS151 : OpenQuestion where
+  sections := [(.BO, "4.151"), (.BO, "4.152"), (.BO, "4.155")]
+  question := "Do § 4.152(16) and § 4.155(13) (\"any instrument ... for which this section does \
+    not expressly provide a fee, $15\") add $15 to a corporation's or LP's filing whose fee is \
+    set only by § 4.151, such as a certificate of correction or exchange?"
+  assumed := "No: § 4.151's specific fee controls and is the whole fee (`s151`); preclearance \
+    under § 4.151(7) is not filing an instrument and is not reached at all."
+
+/-- `monthsOrPart`, `s155_10A`, `s155_10`. -/
+def revivalMonthCount : OpenQuestion where
+  sections := [(.BO, "4.155")]
+  question := "How is § 4.155(10)(A)'s \"each month or part of a month that elapses after the \
+    date of the notice of forfeiture\" counted: calendar months from the notice date with any \
+    remainder counted as one more, or some other measure (e.g. 30-day periods)?"
+  assumed := "Whole calendar months elapsed plus one if a part month has elapsed \
+    (`monthsOrPart`); calendar arithmetic is left to the caller."
+
+/-- `s158_6`, `s158_6_two_readings`; `s155_12` for foreign LLP amendments. -/
+def s158_6Ceiling : OpenQuestion where
+  sections := [(.BO, "4.158"), (.BO, "4.155")]
+  question := "In § 4.158(6), \"$10, plus $200 for each partner in this state added by amendment \
+    not to exceed $750\": does the $750 ceiling cap only the per-partner part or the whole fee?"
+  assumed := "Only the per-partner part, so the fee can reach $760 (`s158_6`), not \
+    `s158_6WholeCapped`."
+
+/-- `s155_12`, `lpFee` on `.amendment` versus `.llpDocument (.domesticAmendment _)`. -/
+def lpThatIsLlpAmendment : OpenQuestion where
+  sections := [(.BO, "4.155"), (.BO, "4.158")]
+  question := "For a limited partnership that is also a limited liability partnership, is an \
+    amendment priced under § 4.155(2) ($150) or under § 4.155(12) through § 4.158(5) \
+    ($10 plus $200 per added partner)?"
+  assumed := "By the instrument amended: an amendment of the certificate of formation is \
+    § 4.155(2) (`LPFiling.amendment`); an amendment of the LLP registration is § 4.155(12) \
+    (`.llpDocument (.domesticAmendment _)`)."
+
+theorem llcAgentBatchCap_settled : Settled llcAgentBatchCap := sorry
+theorem nonprofitMergerFee_settled : Settled nonprofitMergerFee := sorry
+theorem residualItemsAndS151_settled : Settled residualItemsAndS151 := sorry
+theorem revivalMonthCount_settled : Settled revivalMonthCount := sorry
+theorem s158_6Ceiling_settled : Settled s158_6Ceiling := sorry
+theorem lpThatIsLlpAmendment_settled : Settled lpThatIsLlpAmendment := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.BO.EntityFilingFees

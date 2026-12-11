@@ -14,7 +14,8 @@ art. 12.04 (which days count) and art. 12.05 (absence and pendency).
 
 **Stated as theorems, not settled quietly:** the situations in which two
 subdivisions of art. 12.01 name one offense (`overlaps_are_exactly_these`);
-arts. 12.01 and 12.03(d) each yielding to the other (`aggravated_readings_differ`);
+arts. 12.01 and 12.03(d) each yielding to the other (`aggravated_readings_differ`;
+settled for 12.03(d) by State v. Schunior);
 art. 12.02(a) against art. 12.03(a) (`attempt_misdemeanor_keeps_felony_period`);
 art. 12.03(b) on equally serious objects (`conspiracy_tie_gives_two_periods`).
 
@@ -344,9 +345,10 @@ def primaryOf (f : Facts) : Option Facts :=
   | _ => none
 
 /-- 12.03(d): "Except as otherwise provided by this chapter", an aggravated
-offense carries "the same limitation period as the primary crime". **A
-choice:** an offense named in 12.01(1)–(10) is "otherwise provided" for; the
-residual (11) is not, or (d) would never reach a felony. See
+offense carries "the same limitation period as the primary crime". An offense
+named in 12.01(1)–(10) is "otherwise provided" for; the residual (11) is not,
+or (d) would never reach a felony. So held in State v. Schunior (Tex. Crim.
+App. 2016): `CaseLaw.aggravatedOtherwiseProvided_ruling`. See
 `aggravated_readings_differ`. -/
 def periodOf (f : Facts) : Period :=
   match named f, primaryOf f with
@@ -536,7 +538,8 @@ theorem fiduciary_theft_fits_two : ∃ f : Facts,
 provided by this chapter". Aggravated robbery (§ 29.03) is named nowhere in
 12.01(1)–(10): five years as robbery if (d) governs, three if (11) does.
 Aggravated perjury (§ 37.03), a third degree felony: two years as perjury, a
-Class A misdemeanor, if (d) governs, three if (11) does. -/
+Class A misdemeanor, if (d) governs, three if (11) does. State v. Schunior
+(Tex. Crim. App. 2016) held that (d) governs (`periodOf`). -/
 theorem aggravated_readings_differ :
     periodOf { kind := .aggRobbery, grade := .first } = .fromCommission 5 ∧
     base { kind := .aggRobbery, grade := .first } = .fromCommission 3 ∧
@@ -632,5 +635,117 @@ example : timely (.fromCommission 2) { committed := 0, presented := 731 } = true
     lastDay (.fromCommission 2)
       { committed := 0, presented := 0, absentDays := 100,
         pendingDays := t_c 200 299, bothDays := 100 } = some 831 := by decide
+
+namespace CaseLaw
+
+/-- `s1A`, and so `periodOf` for capital murder (first worked case). -/
+def capitalMurderIsMurder : OpenQuestion where
+  sections := [(.CR, "12.01"), (.PE, "19.03")]
+  question := "Is capital murder (Penal Code § 19.03) \"murder\" for art. 12.01(1)(A), \
+    so that it has no limitation, or does it fall elsewhere?"
+  assumed := "It is murder for (1)(A), since § 19.03(a) defines it as committing murder \
+    plus more (`s1A`)."
+
+/-- `named`, `subdivision`, `periodOf`; see `overlaps_are_exactly_these`,
+`sexual_assault_two_periods`, `disabled_child_two_periods`. -/
+def whichSubdivisionGoverns : OpenQuestion where
+  sections := [(.CR, "12.01")]
+  question := "When two subdivisions of art. 12.01 name one offense and neither says \
+    \"except as provided by\" the other (sexual assault under (1)(C) and (10); trafficking \
+    of a disabled child under (6)(A) and (8); injury to, or abandoning or endangering, a \
+    disabled child under (7) and (2)(D) or (4)(D)-(E)), which period applies?"
+  assumed := "The subdivision printed first: (1) over (10), (6) over (8), (2) or (4) over \
+    (7) (`named`)."
+
+/-- `named` on (2)(A)-(B) theft; see `fiduciary_theft_fits_two`. -/
+def fiduciaryTheftTenYears : OpenQuestion where
+  sections := [(.CR, "12.01")]
+  question := "Theft of an estate by its fiduciary, or of government property by a public \
+    servant, is named by art. 12.01(2)(A)-(B) (ten years) and is also \"theft\" in (4)(A) \
+    (five years), which has no \"except as provided by Subdivision (2)\". Which applies?"
+  assumed := "Ten years under (2): the specific provision controls the general (`named`)."
+
+/-- `s2I`, `s4A`. -/
+def realPropertyTheftApart : OpenQuestion where
+  sections := [(.CR, "12.01"), (.PE, "31.23")]
+  question := "Is real property theft under Penal Code § 31.23, named in art. 12.01(2)(I), \
+    also \"theft\" in (4)(A)?"
+  assumed := "No: it is kept apart from (4)(A) and takes ten years under (2)(I) only \
+    (`s2I`, `s4A`)."
+
+/-- `periodOf`, `d_a`, `d_b`, `d_c`; see `aggravated_readings_differ`. -/
+def aggravatedOtherwiseProvided : OpenQuestion where
+  sections := [(.CR, "12.01"), (.CR, "12.03")]
+  question := "Art. 12.03(d) gives an aggravated offense the period of its primary crime \
+    \"except as otherwise provided by this chapter\", and art. 12.01 applies \"except as \
+    provided in Article 12.03\". Is an aggravated offense that falls only in the residual \
+    12.01(11) (e.g. aggravated robbery, aggravated perjury) \"otherwise provided\" for?"
+  assumed := "No: only an offense named in 12.01(1)-(10) is otherwise provided for; one \
+    left to (11) takes its primary crime's period under 12.03(d) (`periodOf`)."
+
+/-- `d_a`; see `attempt_misdemeanor_keeps_felony_period`. -/
+def attemptOverMisdemeanor : OpenQuestion where
+  sections := [(.CR, "12.02"), (.CR, "12.03"), (.PE, "15.01")]
+  question := "An attempt that is itself a Class A misdemeanor (Penal Code § 15.01(d)): \
+    two years under art. 12.02(a), or the period of the offense attempted under 12.03(a)?"
+  assumed := "The period of the offense attempted under 12.03(a), the specific provision \
+    (`d_a`)."
+
+/-- `mostSerious`, `d_b`; see `conspiracy_tie_gives_two_periods`. -/
+def mostSeriousObject : OpenQuestion where
+  sections := [(.CR, "12.03")]
+  question := "For art. 12.03(b), what makes one object offense \"the most serious\", and \
+    which governs when two objects are equally serious (e.g. murder and aggravated \
+    kidnapping, both first degree felonies)?"
+  assumed := "The highest grade; on a tie, the object listed first (`mostSerious`)."
+
+/-- `Period.days`, so `timely` and `lastDay`. -/
+def yearIs365Days : OpenQuestion where
+  sections := [(.CR, "12.01"), (.CR, "12.02")]
+  question := "Are the years of arts. 12.01 and 12.02 counted as calendar years (so leap \
+    days count) or as a fixed number of days?"
+  assumed := "365 days to the year (`Period.days`)."
+
+/-- `counted`, so `timely` and `lastDay` for `fromVictim18` and `fromDiscovery`. -/
+def firstDayExcluded : OpenQuestion where
+  sections := [(.CR, "12.01"), (.CR, "12.04")]
+  question := "Art. 12.04 excludes \"the day on which the offense was committed\". For a \
+    period running from the victim's 18th birthday (12.01(5)-(7)) or from discovery \
+    (12.01(8)-(10), 12.02(c)), is that first day also excluded?"
+  assumed := "Yes: every period excludes its first day as 12.04 excludes the day of \
+    commission (`counted`)."
+
+theorem capitalMurderIsMurder_settled : Settled capitalMurderIsMurder := sorry
+theorem whichSubdivisionGoverns_settled : Settled whichSubdivisionGoverns := sorry
+theorem fiduciaryTheftTenYears_settled : Settled fiduciaryTheftTenYears := sorry
+theorem realPropertyTheftApart_settled : Settled realPropertyTheftApart := sorry
+def aggravatedOtherwiseProvided_ruling : Ruling aggravatedOtherwiseProvided where
+  citation := "State v. Schunior, 506 S.W.3d 29 (Tex. Crim. App. 2016)"
+  opinion := 4095862
+  court := .highest
+  words := "We hold that aggravated assault is governed by Article 12.03(d), not Article \
+    12.01(7)... If the \"Except as otherwise provided in this chapter\" referred to 12.01(7), \
+    then all aggravated offenses would fall under the \"all other felonies\" designation in \
+    12.01(7). There would be no purpose for the existence of Article 12.03(d)."
+  holding := "The residual \"all other felonies\" subdivision of art. 12.01 is not an \
+    \"otherwise provided\" exception to art. 12.03(d): an aggravated offense that art. 12.01 \
+    does not name takes the limitation period of its primary crime (aggravated assault, then \
+    unnamed, charged on facts alleging only misdemeanor assault, took the two years of \
+    misdemeanor assault), not the residual three years."
+  changed := false
+  currency := "Art. 12.03(d) has not been amended since 1997, before the opinion. Art. 12.01 \
+    was amended after Nov. 2, 2016 (2017 S.B. 998; 2019 H.B. 2894, H.B. 8, S.B. 1259; 2021 \
+    H.B. 375, S.B. 109; 2023, many bills incl. H.B. 467; 2025 H.B. 1778, S.B. 127, S.B. 2798, \
+    S.B. 16): offenses were added to the named subdivisions (aggravated assault itself is now \
+    (4)(I)), the residual was renumbered (7) to (11), and the opening clause now also names \
+    art. 12.015. The residual still reads \"all other felonies\" and art. 12.01 still yields to \
+    art. 12.03, so the reasoning applies unchanged to aggravated offenses still left to (11). \
+    Ex parte Vieira (Tex. Crim. App. 2023) applied Schunior again."
+theorem attemptOverMisdemeanor_settled : Settled attemptOverMisdemeanor := sorry
+theorem mostSeriousObject_settled : Settled mostSeriousObject := sorry
+theorem yearIs365Days_settled : Settled yearIs365Days := sorry
+theorem firstDayExcluded_settled : Settled firstDayExcluded := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.CR.CriminalLimitations

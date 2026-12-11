@@ -11351,6 +11351,732 @@
      "Sec_5_Liability_For_Donation_Of_Food"
     ]
    ]
+  },
+  {
+   "id": "S44",
+   "label": "Ch 1 | Ch 2 | Ch 3 | Ch 5 | Ch 15 | Ch 16 | Ch 19 | Ch 20 | Ch 28 | Ch 34 | Ch 36 | Ch 38 | Ch 40 | Ch 41 | Ch 42 | Ch 48 | Ch 50: narrative and external provisions (purpose, findings, severability, construction, history, titles, figures, outside documents) [status: narrative/external]",
+   "chapters": [
+    1,
+    2,
+    3,
+    5,
+    15,
+    16,
+    19,
+    20,
+    28,
+    34,
+    36,
+    38,
+    40,
+    41,
+    42,
+    48,
+    50
+   ],
+   "blocks": [],
+   "chars": 54981,
+   "provisions": 114,
+   "lines": 471,
+   "status": [
+    "external",
+    "narrative"
+   ],
+   "dup_clusters": [],
+   "items": [
+    [
+     1,
+     "Sec_11_Severability"
+    ],
+    [
+     2,
+     "Subchapter_2B_-_Commissioners_Court_Procedures"
+    ],
+    [
+     2,
+     "Sec_I_Purpose"
+    ],
+    [
+     3,
+     "Chapter_3_Boards,_Committees,_Commissions"
+    ],
+    [
+     3,
+     "ARTICLE_II"
+    ],
+    [
+     3,
+     "ARTICLE_XIII_Incorporators:"
+    ],
+    [
+     3,
+     "ARTICLE_XVII_Harris_County_Approval:"
+    ],
+    [
+     3,
+     "ARTICLE_II_Addresses:"
+    ],
+    [
+     3,
+     "ARTICLE_EIGHT"
+    ],
+    [
+     3,
+     "ARTICLE_ELEVEN"
+    ],
+    [
+     3,
+     "*ARTICLE_VII"
+    ],
+    [
+     3,
+     "ARTICLE_IX"
+    ],
+    [
+     3,
+     "*ARTICLE_X"
+    ],
+    [
+     3,
+     "Section_3_Interpretation_Of_Bylaws"
+    ],
+    [
+     3,
+     "*ARTICLE_SEVEN"
+    ],
+    [
+     3,
+     "*ARTICLE_NINE"
+    ],
+    [
+     3,
+     "SECTION_8.01"
+    ],
+    [
+     3,
+     "VIII"
+    ],
+    [
+     3,
+     "X"
+    ],
+    [
+     5,
+     "Subchapter_5B_-_Wild_Animal_Regulations_For_Unincorporated_Harris_County"
+    ],
+    [
+     5,
+     "Sec_1B_Purpose"
+    ],
+    [
+     5,
+     "Sec_13_Severability"
+    ],
+    [
+     15,
+     "Subchapter_15C-_Local_Procurement_Policy_Of_Harris_County"
+    ],
+    [
+     15,
+     "I_F_Purpose"
+    ],
+    [
+     15,
+     "II_A_Mission_Statement"
+    ],
+    [
+     15,
+     "Attachment_A_Minority-And_Woman-Owned_Business_Enterprise_Program_Policy"
+    ],
+    [
+     15,
+     "Attachment_D_County_Inventory_Management"
+    ],
+    [
+     15,
+     "Subchapter_15D_-_Minority-And_Woman_Owned_Business_Enterprise_Program_Policy"
+    ],
+    [
+     15,
+     "Findings"
+    ],
+    [
+     15,
+     "Sec_1_Findings"
+    ],
+    [
+     16,
+     "Section_1.01_Purpose"
+    ],
+    [
+     19,
+     "Chapter_19_Flood_Plain_Management"
+    ],
+    [
+     19,
+     "Preface_And_Official_Title"
+    ],
+    [
+     19,
+     "Sec_1.07_Findings_Of_Fact"
+    ],
+    [
+     19,
+     "Sec_1.08_Basis_For_Regulation"
+    ],
+    [
+     20,
+     "Sec_9_Mobile_Food_Unit_Establishments_Additional_Requirements"
+    ],
+    [
+     20,
+     "Sec_10_Temporary_Food_Establishments_Additional_Requirements"
+    ],
+    [
+     28,
+     "History_Boarding_Home_Regulations"
+    ],
+    [
+     28,
+     "Introduction_Texas_Boarding_House_Model_Standards:"
+    ],
+    [
+     28,
+     "Sec_9_Severability_,_Communications_Facilities"
+    ],
+    [
+     28,
+     "Sec_1.03_Purpose_Of_Regulations"
+    ],
+    [
+     28,
+     "Sec_1.04_Construction_Of_Ordinance"
+    ],
+    [
+     28,
+     "Part_12_Severability_And_Construction"
+    ],
+    [
+     28,
+     "4.1_Cumulative_Effect"
+    ],
+    [
+     28,
+     "4.2_Severability_Clause"
+    ],
+    [
+     28,
+     "Official_Name:_Regulations_Of_Harris_County,_Texas_Governing_Metal_Recycling_Entities"
+    ],
+    [
+     28,
+     "Subchapter_28G_-_Tow_Truck_Ordinance_For_Law_Enforcement_Towing_And_Storage_Services"
+    ],
+    [
+     34,
+     "1.1_Universal_Services"
+    ],
+    [
+     34,
+     "6.1_Introduction"
+    ],
+    [
+     36,
+     "--History"
+    ],
+    [
+     36,
+     "Appendix_A_Minimum_Design_Criteria_For_Implementation_Of_Certain_Best_Management_Practices_For_Stormwater_Runoff_Treatment_Options"
+    ],
+    [
+     36,
+     "Appendix_A_PDF_View"
+    ],
+    [
+     36,
+     "Background_-_Appendix_A"
+    ],
+    [
+     36,
+     "Purpose_-_Appendix_A"
+    ],
+    [
+     36,
+     "Figure_1_Grass_Swale_Sample_Layout"
+    ],
+    [
+     36,
+     "Figure_1A_Level_Spreader"
+    ],
+    [
+     36,
+     "Figure_3_Wet_Pond_Example_Design_Layout"
+    ],
+    [
+     36,
+     "Figure_3-A_Wet_Pond_Example_Cross-Sections"
+    ],
+    [
+     36,
+     "Figure_3-B_Wet_Pond_-_Safety_And_Vegetative_Bench_Cross-Sections"
+    ],
+    [
+     36,
+     "Figure_3-C_Wet_Pond_-_Riser_Outlet_With_Trash_Protection"
+    ],
+    [
+     36,
+     "Figure_4_Dry_Detention_Basin_Example_Design_Layout"
+    ],
+    [
+     36,
+     "Figure_4A_Dry_Detention_Basin_Cross-Sections"
+    ],
+    [
+     36,
+     "Bibliography"
+    ],
+    [
+     36,
+     "Appendix_C_Low_Impact_Development_And_Green_Infrastructure_Design_Criteria"
+    ],
+    [
+     36,
+     "Subchapter_36D_-_Low_Impact_Development_And_Green_Infrastructure_Design_Criteria_For_Storm_Water_Management"
+    ],
+    [
+     36,
+     "1_Introduction_To_Low_Impact_Development"
+    ],
+    [
+     36,
+     "1.1.2_Controlling_Storm_Water_At_The_Source"
+    ],
+    [
+     36,
+     "1.1.3_Creating_Multi-Functional_Landscape_And_Infrastructure"
+    ],
+    [
+     36,
+     "4.1_Roadways"
+    ],
+    [
+     36,
+     "2.3_Plant_Species_Selection"
+    ],
+    [
+     36,
+     "4.1.1_Collaborative_Design"
+    ],
+    [
+     36,
+     "4.2_Construction"
+    ],
+    [
+     36,
+     "4.2.1_Training"
+    ],
+    [
+     36,
+     "Appendix_D_References"
+    ],
+    [
+     36,
+     "Appendix_E_Resources"
+    ],
+    [
+     36,
+     "Appendix_F_Acknowledgements"
+    ],
+    [
+     36,
+     "Appendix_G_Acronyms"
+    ],
+    [
+     38,
+     "FC_Exhibit_B_Changes_To_International_Building_Code_2018_Edition"
+    ],
+    [
+     40,
+     "Roofing_And_Water_Proofing_Standards"
+    ],
+    [
+     40,
+     "**1.01_RELATED_DOCUMENTS"
+    ],
+    [
+     40,
+     "Exhibit_B_(Map_Designating_Sales_Areas)"
+    ],
+    [
+     41,
+     "Explanatory_Note"
+    ],
+    [
+     41,
+     "Section_5-A_Repealed"
+    ],
+    [
+     41,
+     "Sec_25_Repealed"
+    ],
+    [
+     41,
+     "Sec_26_Repealed"
+    ],
+    [
+     41,
+     "Sec_27_Repealed"
+    ],
+    [
+     41,
+     "Sec_28-B_Repealed"
+    ],
+    [
+     41,
+     "Figure_1"
+    ],
+    [
+     41,
+     "Figure_2"
+    ],
+    [
+     41,
+     "Figure_3"
+    ],
+    [
+     41,
+     "Figure_4"
+    ],
+    [
+     41,
+     "Sec_1_Authority_To_Adopt_These_Regulations"
+    ],
+    [
+     41,
+     "Wheel_Chair_Ramp_Details"
+    ],
+    [
+     41,
+     "Driveways_On_4_X_12_Monolithic_Curbed_Type_Streets_Residential_Area"
+    ],
+    [
+     41,
+     "Sidewalks_And_Driveways_On_Curbed_Type_Streets_Residential_Area"
+    ],
+    [
+     41,
+     "Driveway_On_Curbed_Concrete_Or_Asphalt_Streets_Commercial_Area"
+    ],
+    [
+     42,
+     "Sec_1.03_-_Purpose_Of_Infrastructure_Regulations"
+    ],
+    [
+     42,
+     "Appendix_I_Button_Detail_For:_Knuckle_Configuration"
+    ],
+    [
+     42,
+     "30_TAC_Section_285.90(1)"
+    ],
+    [
+     42,
+     "Figure:_30_TAC_Section_285.90(4)"
+    ],
+    [
+     42,
+     "30_TAC_Section_285.90(5)"
+    ],
+    [
+     42,
+     "30_TAC_Section_285.90(6)"
+    ],
+    [
+     42,
+     "30_TAC_Section_285.90(7)"
+    ],
+    [
+     42,
+     "Scenic_Districts_Map"
+    ],
+    [
+     42,
+     "Appendix_A_Sign_Code_Houston_As_Of_August_31,_1987"
+    ],
+    [
+     42,
+     "Appendix_B_Sign_Code_Houston_As_Of_October_14,_1993"
+    ],
+    [
+     42,
+     "Subchapter_42E_-_Water_Well_Regulations"
+    ],
+    [
+     48,
+     "Subchapter_48A_-_County_Code_Of_Conduct"
+    ],
+    [
+     48,
+     "Subchapter_48B_-_Equity_Guidelines"
+    ],
+    [
+     48,
+     "Background,_Equity_Guidelines"
+    ],
+    [
+     48,
+     "Findings:"
+    ],
+    [
+     48,
+     "Purpose:"
+    ],
+    [
+     50,
+     "Sec_1.02_Purpose,_Relocation_Assistance"
+    ],
+    [
+     50,
+     "Sec_2_Scope,_Donations_Of_Food_Or_Water"
+    ]
+   ]
   }
- ]
+ ],
+ "narrative": {
+  "shards": [
+   "S44"
+  ],
+  "statuses": [
+   "narrative",
+   "external"
+  ],
+  "provisions": 151,
+  "in_narrative_shards": 114,
+  "chars": 54981,
+  "narrative_covered_elsewhere": [
+   {
+    "chapter": 3,
+    "name": "SECTION_6.1_Interpretation",
+    "status": "narrative",
+    "shard": "S02"
+   },
+   {
+    "chapter": 9,
+    "name": "Sec_22e_Severability",
+    "status": "narrative",
+    "shard": "S07a"
+   },
+   {
+    "chapter": 11,
+    "name": "Sec_1:",
+    "status": "narrative",
+    "shard": "S07b"
+   },
+   {
+    "chapter": 11,
+    "name": "Sec_2:",
+    "status": "narrative",
+    "shard": "S07b"
+   },
+   {
+    "chapter": 13,
+    "name": "Purpose",
+    "status": "narrative",
+    "shard": "S07b"
+   },
+   {
+    "chapter": 16,
+    "name": "Section_7.03_Open_Meeting",
+    "status": "narrative",
+    "shard": "S12"
+   },
+   {
+    "chapter": 19,
+    "name": "Sec_1.03_Purpose",
+    "status": "narrative",
+    "shard": "S12"
+   },
+   {
+    "chapter": 19,
+    "name": "Part_10_Severability",
+    "status": "narrative",
+    "shard": "S13"
+   },
+   {
+    "chapter": 20,
+    "name": "Sec_1_Purpose_Of_Food_Establishment_Regulations",
+    "status": "narrative",
+    "shard": "S14"
+   },
+   {
+    "chapter": 20,
+    "name": "Sec_13_Severability,_Food_Regulations",
+    "status": "narrative",
+    "shard": "S14"
+   },
+   {
+    "chapter": 24,
+    "name": "Sec_7_Severability",
+    "status": "narrative",
+    "shard": "S14"
+   },
+   {
+    "chapter": 28,
+    "name": "1.1_Authority_To_Regulate",
+    "status": "narrative",
+    "shard": "S14"
+   },
+   {
+    "chapter": 28,
+    "name": "6.1_Severance_Clause",
+    "status": "narrative",
+    "shard": "S15"
+   },
+   {
+    "chapter": 28,
+    "name": "1.04_Construction_Of_Ordinance",
+    "status": "narrative",
+    "shard": "S15"
+   },
+   {
+    "chapter": 28,
+    "name": "Sec_8.1_Authority_To_Regulate",
+    "status": "narrative",
+    "shard": "S18"
+   },
+   {
+    "chapter": 28,
+    "name": "Sec_9.1_Severance_Clause",
+    "status": "narrative",
+    "shard": "S18"
+   },
+   {
+    "chapter": 28,
+    "name": "Sec_9.2_Cummulative_Effect",
+    "status": "narrative",
+    "shard": "S18"
+   },
+   {
+    "chapter": 28,
+    "name": "G_Effect_Of_Other_Laws",
+    "status": "narrative",
+    "shard": "S18"
+   },
+   {
+    "chapter": 32,
+    "name": "Sec_29_Severability",
+    "status": "narrative",
+    "shard": "S20"
+   },
+   {
+    "chapter": 34,
+    "name": "1.2_Deployment",
+    "status": "narrative",
+    "shard": "S20"
+   },
+   {
+    "chapter": 34,
+    "name": "3.2_Minimize_Risk",
+    "status": "narrative",
+    "shard": "S20"
+   },
+   {
+    "chapter": 36,
+    "name": "Sec_1.03_Purpose_Of_Stormwater_Regulations",
+    "status": "narrative",
+    "shard": "S20"
+   },
+   {
+    "chapter": 36,
+    "name": "Sec_1.08_Severability",
+    "status": "narrative",
+    "shard": "S20"
+   },
+   {
+    "chapter": 36,
+    "name": "Sec_2_Definitions_-_Stormwater_Regulations",
+    "status": "narrative",
+    "shard": "S20"
+   },
+   {
+    "chapter": 40,
+    "name": "***1.01_RELATED_DOCUMENTS",
+    "status": "external",
+    "shard": "S29"
+   },
+   {
+    "chapter": 40,
+    "name": "****1.01_RELATED_DOCUMENTS",
+    "status": "external",
+    "shard": "S29"
+   },
+   {
+    "chapter": 41,
+    "name": "Subchapter_41B_-_Rules_For_The_Construction_Of_Facilities_Within_Harris_County_And_Flood_Control_District_Rights-Of-Way",
+    "status": "narrative",
+    "shard": "S31"
+   },
+   {
+    "chapter": 41,
+    "name": "Sec_3_Purpose",
+    "status": "narrative",
+    "shard": "S31"
+   },
+   {
+    "chapter": 41,
+    "name": "Sec_39_Severability",
+    "status": "narrative",
+    "shard": "S31"
+   },
+   {
+    "chapter": 41,
+    "name": "Sec_9_Severability",
+    "status": "narrative",
+    "shard": "S32"
+   },
+   {
+    "chapter": 41,
+    "name": "Sec_14_Severability",
+    "status": "narrative",
+    "shard": "S32"
+   },
+   {
+    "chapter": 42,
+    "name": "Sec_13.01_Landscape_Policy",
+    "status": "narrative",
+    "shard": "S34"
+   },
+   {
+    "chapter": 42,
+    "name": "Sec_21_Severability",
+    "status": "narrative",
+    "shard": "S34"
+   },
+   {
+    "chapter": 42,
+    "name": "VIII_Severability",
+    "status": "narrative",
+    "shard": "S39"
+   },
+   {
+    "chapter": 42,
+    "name": "Sec_1_Authority_For_Water_Well_Regulations",
+    "status": "narrative",
+    "shard": "S41"
+   },
+   {
+    "chapter": 42,
+    "name": "Sec_3_Purpose_Of_Water_Well_Regulations",
+    "status": "narrative",
+    "shard": "S41"
+   },
+   {
+    "chapter": 42,
+    "name": "Sec_10_Severability",
+    "status": "narrative",
+    "shard": "S41"
+   }
+  ]
+ }
 }

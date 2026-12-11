@@ -543,4 +543,80 @@ example : c2_alone allGroup58 = false ∧ rate allGroup58 = s171002_b
 example : s171002_d2 { taxableMargin := 0, totalRevenue := 1_500_000_00, months := 6 } = false ∧
     s171002_d2 { taxableMargin := 0, totalRevenue := 1_235_000_00, months := 6 } = true := by decide
 
+namespace CaseLaw
+
+/-- `s171002_c2`, `rate`, `owed`; the other reading is `c2_numeratorOnly` (`cDash1_two_readings`). -/
+def groupFiftyEightBothSides : OpenQuestion where
+  sections := [(.TX, "171.002")]
+  question := "Under § 171.002(c-1), is revenue from Major Group 58 retail activities taken out of \
+    both sides of the (c)(2) 50 percent comparison, or only out of the own-products side, or does \
+    (c-1) lift (c)(2) altogether for a Group 58 retailer?"
+  assumed := "Out of both sides; if no non-Group-58 retail or wholesale revenue remains, (c)(2) \
+    is met (`s171002_c2`)."
+
+/-- `s171002_c`, `rate`, `owed`. -/
+def onlyIfIsSufficient : OpenQuestion where
+  sections := [(.TX, "171.002")]
+  question := "§ 171.002(c) says an entity is primarily engaged in retail or wholesale trade \
+    \"only if\" (1), (2) and (3) hold. Is an entity that meets all three so engaged, or may \
+    something more be required?"
+  assumed := "Meeting (c)(1), (c)(2) and (c)(3) is sufficient as well as necessary (`s171002_c`)."
+
+/-- `taxCents`, `owed` (not `s171002_d1`, which is tested exactly). -/
+def taxRoundedToCents : OpenQuestion where
+  sections := [(.TX, "171.002")]
+  question := "When the tax computed under § 171.002(a) or (b) is not a whole number of cents, \
+    how is it rounded to the amount owed?"
+  assumed := "A fraction of a cent is dropped (`taxCents`)."
+
+/-- `d2Amount`, `s171002_d2`, `s171002_d`, `owed`; the other reading is `d2_either` (`d2_or_two_readings`). -/
+def determinedAmountReplaces : OpenQuestion where
+  sections := [(.TX, "171.002"), (.TX, "171.006")]
+  question := "In § 171.002(d)(2), \"$2.47 million or the amount determined under Section \
+    171.006\": when an applicable determined amount is lower than $2.47 million, does it \
+    replace $2.47 million, or may revenue under either figure qualify?"
+  assumed := "The determined amount replaces $2.47 million, as § 171.006(b) says the (d)(2) \
+    amount \"is increased or decreased\" (`d2Amount`)."
+
+/-- `s171002_d2`, `s171002_d`, `owed`. -/
+def shortPeriodScaling : OpenQuestion where
+  sections := [(.TX, "171.002")]
+  question := "§ 171.002(d)(2) gives its figure \"per 12-month period on which margin is based\". \
+    For a period that is not 12 months, how is the figure applied?"
+  assumed := "It is scaled by whole months: revenue × 12 ≤ figure × months (`s171002_d2`)."
+
+/-- `s171006_b_amount`, `s171006_b`, `compounded`. -/
+def cpiProductCutToCents : OpenQuestion where
+  sections := [(.TX, "171.006")]
+  question := "In § 171.006(b), is the amount multiplied by the CPI percentage change cut to \
+    whole cents before it is rounded to the nearest $10,000, or rounded from the exact product?"
+  assumed := "It is cut to whole cents first (`s171006_b_amount`); this matters only at a tie."
+
+/-- `s171006_b`, `compounded`; see `nearest_is_silent_on_a_tie`, `decrease_ties_part`. -/
+def roundingOfAdjustment : OpenQuestion where
+  sections := [(.TX, "171.006")]
+  question := "In § 171.006(b), is the change or the adjusted amount \"rounded to the nearest \
+    $10,000\", and which way is an exact $5,000 tie rounded?"
+  assumed := "The change is rounded, and on a tie its size is rounded up, so a tied decrease \
+    takes the total down (`s171006_b`, `roundChange true`)."
+
+/-- `determinedFor`, `originally_due_governs`. -/
+def latestDeterminationGoverns : OpenQuestion where
+  sections := [(.TX, "171.006")]
+  question := "§ 171.006(c) applies each determination to reports originally due on or after \
+    the date it is made, so several determinations apply to a later report. Which governs?"
+  assumed := "The latest determination made on or before the report's original due date \
+    (`determinedFor`)."
+
+theorem groupFiftyEightBothSides_settled : Settled groupFiftyEightBothSides := sorry
+theorem onlyIfIsSufficient_settled : Settled onlyIfIsSufficient := sorry
+theorem taxRoundedToCents_settled : Settled taxRoundedToCents := sorry
+theorem determinedAmountReplaces_settled : Settled determinedAmountReplaces := sorry
+theorem shortPeriodScaling_settled : Settled shortPeriodScaling := sorry
+theorem cpiProductCutToCents_settled : Settled cpiProductCutToCents := sorry
+theorem roundingOfAdjustment_settled : Settled roundingOfAdjustment := sorry
+theorem latestDeterminationGoverns_settled : Settled latestDeterminationGoverns := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.TX.FranchiseTaxThresholds

@@ -1,0 +1,98 @@
+{
+ "definition_sections": 236,
+ "entries": 2810,
+ "distinct_terms": 2024,
+ "terms_defined_more_than_once": 274,
+ "terms_with_differing_definitions": 210,
+ "pointer_definitions": {
+  "defined there": 63,
+  "mentioned, not defined": 14,
+  "not there": 13,
+  "other code (FDA Food Code)": 4
+ },
+ "pairs_by_kind": {
+  "cross-chapter": 4072,
+  "extension": 98,
+  "identical": 187,
+  "pointer": 243,
+  "same-chapter": 471,
+  "same-scope": 3,
+  "same-section": 2,
+  "vs-general": 6
+ },
+ "most_defined": [
+  [
+   "director",
+   59
+  ],
+  [
+   "department",
+   35
+  ],
+  [
+   "permit",
+   28
+  ],
+  [
+   "permittee",
+   24
+  ],
+  [
+   "owner",
+   24
+  ],
+  [
+   "applicant",
+   21
+  ],
+  [
+   "operator",
+   15
+  ],
+  [
+   "person",
+   13
+  ],
+  [
+   "commission",
+   12
+  ],
+  [
+   "licensee",
+   12
+  ],
+  [
+   "street",
+   12
+  ],
+  [
+   "roadway",
+   12
+  ],
+  [
+   "employee",
+   11
+  ],
+  [
+   "sidewalk",
+   11
+  ],
+  [
+   "central business district",
+   9
+  ]
+ ],
+ "lean": {
+  "entries": 2810,
+  "terms": 2011,
+  "repeated": 281,
+  "differing": 266,
+  "same_words": 15,
+  "pointers": 90,
+  "pointers_defined": 58,
+  "pointers_missing": 32,
+  "pointers_absent": 11,
+  "pointers_mentioned": 21,
+  "pointers_to_missing_sections": 4
+ }
+}

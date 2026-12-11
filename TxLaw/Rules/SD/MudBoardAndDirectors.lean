@@ -515,4 +515,68 @@ example : firstTerms { year := 2022 } 3 = [48, 48, 48, 24, 24] := by decide
 -- Five four-year terms from one election are not staggered.
 example : staggered (List.replicate seats s0201bTerm) = false := by decide
 
+namespace CaseLaw
+
+/-- `District.elected`, `s0202b`, `s0202cEnd`, `electedBy` and the theorems built on them. -/
+def electionOrDeclarationDate : OpenQuestion where
+  sections := [(.SD, "7887.0202"), (.WA, "49.102")]
+  question := "Is \"the date permanent directors are elected under Section 7887.0103\" in \
+    § 7887.0202(b)(1) and (c)(1) the day of the election, or the later day the temporary board \
+    canvasses the returns and declares the winners elected under Water Code § 49.102(d), (g)?"
+  assumed := "The election day (`District.elected`, used by `s0202b`, `s0202cEnd`, `electedBy`)."
+
+/-- `Petition.submitted`, `s0202cEnd` and the worked cases dating successor terms. -/
+def appointmentDate : OpenQuestion where
+  sections := [(.SD, "7887.0202")]
+  question := "Under § 7887.0202(a), (c)(2) and (d), the commission \"shall appoint\" the persons \
+    named but no time is set: is the \"date of the appointment or reappointment\" from which the \
+    fourth anniversary in (c)(2) runs the day the petition is submitted, or a later day the \
+    commission acts?"
+  assumed := "The appointment is dated the day the petition is submitted (`Petition.submitted`, \
+    `s0202cEnd`, `s0202d`)."
+
+/-- `s0202c`, `s0202d`, `successorsOK`, `backToBack` and `no_limit_on_reappointment`. -/
+def expiresOnTheDay : OpenQuestion where
+  sections := [(.SD, "7887.0202")]
+  question := "When a temporary director's term ends on a day under § 7887.0202(b) or (c), have \
+    \"the terms of the temporary directors ... expired\" in (c) on that day, so that successors \
+    may be appointed under (d) the same day, or only on the day after?"
+  assumed := "Expired on that day (`s0202c` tests `prevEnd ≤ t`)."
+
+/-- `nextDirectorsElection`, `wa49_102h_next`, `wa49_102h_second`, `firstTerms`. -/
+def nextElectionAfterMayConfirmation : OpenQuestion where
+  sections := [(.WA, "49.102"), (.WA, "49.103")]
+  question := "When the confirmation and directors election is held on the May uniform election \
+    date of an even-numbered year, is \"the next directors election\" in Water Code § 49.102(h) \
+    the May election two years later, or is the confirmation election itself the § 49.103(b) \
+    election for that year?"
+  assumed := "Two years later; the confirmation election is not its own next \
+    (`nextDirectorsElection`, so `firstTerms { year := 2022 } 3 = [48, 48, 48, 24, 24]`)."
+
+/-- `wa49_102h_majority` (with `wa49_102h_bareMajority` as the alternative), `splits_the_text_allows`. -/
+def simpleMajority : OpenQuestion where
+  sections := [(.WA, "49.102")]
+  question := "Does \"a simple majority of the elected directors\" in Water Code § 49.102(h) mean \
+    any number more than half (three, four or five of five), or exactly the bare majority (three \
+    of five)?"
+  assumed := "Any number more than half (`wa49_102h_majority`); the bare-majority reading is \
+    stated separately as `wa49_102h_bareMajority`."
+
+/-- `staggered`, `first_terms_staggered_iff`, `staggered_first_board_has_a_shorter_term`. -/
+def meaningOfStaggered : OpenQuestion where
+  sections := [(.SD, "7887.0201"), (.WA, "49.103")]
+  question := "What does \"staggered\" require of directors' terms in § 7887.0201(b) and Water \
+    Code § 49.103(a): only that terms beginning together do not all end together, or a stronger \
+    pattern such as roughly half the seats up at each biennial election?"
+  assumed := "Only that the terms do not all end together (`staggered`)."
+
+theorem electionOrDeclarationDate_settled : Settled electionOrDeclarationDate := sorry
+theorem appointmentDate_settled : Settled appointmentDate := sorry
+theorem expiresOnTheDay_settled : Settled expiresOnTheDay := sorry
+theorem nextElectionAfterMayConfirmation_settled : Settled nextElectionAfterMayConfirmation := sorry
+theorem simpleMajority_settled : Settled simpleMajority := sorry
+theorem meaningOfStaggered_settled : Settled meaningOfStaggered := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.SD.MudBoardAndDirectors

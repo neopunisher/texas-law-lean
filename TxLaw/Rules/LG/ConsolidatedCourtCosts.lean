@@ -603,4 +603,51 @@ example : stateRegime { offense := .graded .classA, committed := 2010_06_15 } = 
     localRegime { offense := .graded .classA, committed := 2010_06_15 } = .historicalData := by
   decide
 
+namespace CaseLaw
+
+/-- `Offense.isNonjailable`, and so `a3`, `l103a`, `stateFee`, `localFee`, `totals`. -/
+def whatIsNonjailable : OpenQuestion where
+  sections := [(.LG, "133.102"), (.LG, "134.103"), (.PE, "12.23")]
+  question := "Which offenses are a \"nonjailable misdemeanor offense\" under § 133.102(a)(3) \
+    and § 134.103(a): every Class C misdemeanor, every misdemeanor (classified or not) for \
+    which jail is not a possible punishment, and every criminal violation of a municipal \
+    ordinance?"
+  assumed := "Yes: a Class C misdemeanor (fine only, Penal Code § 12.23) and an unclassified \
+    misdemeanor not punishable by jail are nonjailable, and ordinance violations are taken \
+    to be one of these (`Offense.isNonjailable`)."
+
+/-- `stateFee`, `localFee` and `total` on the offenses of `fee_bands_have_a_gap`. -/
+def gapOffenseFee : OpenQuestion where
+  sections := [(.LG, "133.102"), (.LG, "134.102"), (.PE, "12.41"), (.HS, "751.011")]
+  question := "Does a person convicted of a jailable misdemeanor that no statute designates \
+    Class A or B (e.g. Health and Safety Code § 751.011(b)) owe a consolidated fee under \
+    § 133.102(a) or §§ 134.101–134.103, for example by treating it as Class B under Penal \
+    Code § 12.41(2) despite that section's \"for purposes of this subchapter\" limit?"
+  assumed := "No: no subdivision applies and `stateFee` and `localFee` return 0."
+
+/-- `NJItem.dest`, `njShare` and the example after `nj_routing_preserves_total`. -/
+def njAsAppropriate : OpenQuestion where
+  sections := [(.LG, "134.103"), (.LG, "134.051")]
+  question := "Where § 134.103(b)(1) and (3) name alternative funds \"as appropriate\", which \
+    fund receives the share: in a justice court the county funds; in a city that keeps a \
+    consolidated municipal court building security and technology fund, that fund for both \
+    items; otherwise the separate municipal funds?"
+  assumed := "Exactly that routing (`NJItem.dest`)."
+
+/-- `e_whole_cents_need_10000`, `local_whole_cents_need_10000`, `fourteen_dollars_cannot_be_split`. -/
+def floorsAbsolute : OpenQuestion where
+  sections := [(.LG, "133.102"), (.LG, "134.101"), (.LG, "134.102"), (.LG, "134.103")]
+  question := "Are the minimum percentages of § 133.102(e) and §§ 134.101(b)–134.103(b) \
+    (\"may not receive less than\") absolute, or does \"to the extent practicable\" in the \
+    same sentence also qualify them, so that whole-cent rounding below a floor is allowed?"
+  assumed := "Absolute, as read in `e_whole_cents_need_10000` and its relatives; the \
+    alternative reading is noted, and no definition assigns the rounding residue."
+
+theorem whatIsNonjailable_settled : Settled whatIsNonjailable := sorry
+theorem gapOffenseFee_settled : Settled gapOffenseFee := sorry
+theorem njAsAppropriate_settled : Settled njAsAppropriate := sorry
+theorem floorsAbsolute_settled : Settled floorsAbsolute := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.LG.ConsolidatedCourtCosts

@@ -36,7 +36,8 @@ Choices recorded where they are made: the length of the marriage is taken as
 of the order (`Facts.married`); "eligibility ... established under Section
 8.051(1)" and "a spouse to whom Section 8.051(2)(A) or (C) applies" include
 the property condition of § 8.051's opening words (`eligibleUnder1`, `s54_b`);
-"the spouse's" income in § 8.055(a)(2) is the obligor's (`cap`).
+"the spouse's" income in § 8.055(a)(2) is the obligor's (`cap`), as the San Antonio
+court of appeals reads it (`CaseLaw.whoseIncome_ruling`).
 
 Cross-references: every one in the three sections resolves (§ 71.004,
 § 8.051(1), § 8.051(2)(A) and (C), § 8.054(b), § 8.057), as do the ones
@@ -299,8 +300,9 @@ average monthly gross income". `5 * amount ≤ gross` is "not more than 20
 percent" with no rounding. -/
 def s55_a (gross amount : Cents) : Bool := amount ≤ 5_000_00 && 5 * amount ≤ gross
 
-/-- The most § 8.055(a) allows a month, in whole cents. **A choice:** `gross`
-is the obligor's average monthly gross income. "the spouse's" in (a)(2) has
+/-- The most § 8.055(a) allows a month, in whole cents. `gross` is the
+obligor's average monthly gross income; first a choice, now the reading of
+Wallace v. Wallace (Tex. App.—San Antonio 2024), see `CaseLaw.whoseIncome_ruling`. "the spouse's" in (a)(2) has
 only "an obligor" before it in the sentence, and § 8.001(1) defines
 maintenance as payments "from the future income of one spouse". -/
 def cap (gross : Cents) : Cents := min 5_000_00 (gross / 5)
@@ -487,5 +489,92 @@ example : cap (s55_a1 { excluded := 6_000_00 }) = 0 := by decide
 -- Rent $2,000 against $2,500 of expenses and mortgage adds nothing and takes nothing away.
 example : s55_a1 { wages := 5_000_00, rent := 2_000_00, rentalExpensesAndMortgage := 2_500_00 }
     = 5_000_00 := by decide
+
+namespace CaseLaw
+
+/-- `Facts.married`, and through it `s51_2B`, `s54_a1Ai`–`s54_a1C`, `a1Ceiling`, `limit`. -/
+def marriageMeasuredWhen : OpenQuestion where
+  sections := [(.FA, "8.051"), (.FA, "8.054")]
+  question := "Is the length of the marriage in § 8.051(2)(B) ('has been married ... for 10 years \
+    or longer') and § 8.054(a)(1) ('were married to each other for ...') measured at the date of \
+    the order, at filing, or at some other date?"
+  assumed := "At the date of the order (`Facts.married`), since § 8.054(a)(1) counts from 'the date \
+    of the order' and § 8.051(1)(A) names the filing date where it means it."
+
+/-- `a1Ceiling`, `limit`; compare `a1CeilingLonger`, `bands_overlap_at_20_and_30`. -/
+def overlappingBands : OpenQuestion where
+  sections := [(.FA, "8.054")]
+  question := "A marriage of exactly 20 years is 'not more than 20 years' under § 8.054(a)(1)(A)(ii) \
+    and 'at least 20 years' under (a)(1)(B); exactly 30 years falls in both (B) and (C). Which \
+    ceiling governs: five or seven years, seven or ten?"
+  assumed := "The shorter (`a1Ceiling`), since each band is a prohibition and an order must offend \
+    none; the longer reading is `a1CeilingLonger`."
+
+/-- `limit`, `every_eligible_spouse_has_a_limit`. -/
+def subsectionBOuterBound : OpenQuestion where
+  sections := [(.FA, "8.054"), (.FA, "8.051")]
+  question := "For a spouse to whom § 8.051(2)(A) or (C) applies, does § 8.054(b) ('for as long as \
+    the spouse continues to satisfy the eligibility criteria') displace the ceilings of (a)(1) \
+    entirely, so that it is the only outer bound, including for a marriage under ten years where \
+    (a)(1) states no ceiling?"
+  assumed := "Yes: `limit` gives `.whileEligible` for every such spouse and ignores (a)(1)."
+
+/-- `cap`, `s55_a`. -/
+def whoseIncome : OpenQuestion where
+  sections := [(.FA, "8.055"), (.FA, "8.001")]
+  question := "In § 8.055(a)(2), '20 percent of the spouse's average monthly gross income': is 'the \
+    spouse' the obligor or the spouse receiving maintenance?"
+  assumed := "The obligor (`cap`), the only antecedent in the sentence ('an obligor'), consistent \
+    with § 8.001(1) ('from the future income of one spouse')."
+
+/-- `Income.excluded`, `s55_a1`. -/
+def exclusionControlsCatchAll : OpenQuestion where
+  sections := [(.FA, "8.055")]
+  question := "Where an item is named in an exclusion of § 8.055(a-1)(2) (e.g. (G) 'social security \
+    benefits') and also fits a word of the (a-1)(1)(E) inclusion (e.g. 'retirement benefits'), is \
+    it gross income?"
+  assumed := "No: the specific exclusion controls (`Income.excluded`, `s55_a1`)."
+
+/-- `s55_a1_1D`, `s55_a1`. -/
+def rentalLoss : OpenQuestion where
+  sections := [(.FA, "8.055")]
+  question := "When operating expenses and mortgage payments exceed rent, does the negative 'net \
+    rental income' of § 8.055(a-1)(1)(D) reduce the obligor's other gross income?"
+  assumed := "No: net rental income is floored at zero (`s55_a1_1D`)."
+
+/-- `Span`, `Span.notMoreThan`, `Span.lessThan`, `Span.atLeast`, and every duration test. -/
+def countingYears : OpenQuestion where
+  sections := [(.FA, "8.051"), (.FA, "8.054")]
+  question := "How are the years of §§ 8.051(2)(B) and 8.054(a)(1) counted, and does 'not more than \
+    n years' include a span ending on the nth anniversary?"
+  assumed := "By anniversaries (whole years plus days past the last one), and 'not more than n \
+    years' includes the nth anniversary itself but no day after it (`Span.notMoreThan`)."
+
+theorem marriageMeasuredWhen_settled : Settled marriageMeasuredWhen := sorry
+theorem overlappingBands_settled : Settled overlappingBands := sorry
+theorem subsectionBOuterBound_settled : Settled subsectionBOuterBound := sorry
+theorem exclusionControlsCatchAll_settled : Settled exclusionControlsCatchAll := sorry
+theorem rentalLoss_settled : Settled rentalLoss := sorry
+theorem countingYears_settled : Settled countingYears := sorry
+
+def whoseIncome_ruling : Ruling whoseIncome where
+  citation := "Wallace v. Wallace, No. 04-22-00419-CV, slip op. at 4–6 (Tex. App.—San Antonio \
+    Feb. 28, 2024)"
+  opinion := 9947688
+  court := .appeals
+  words := "Relevant here, one such limit prohibits a court from ordering spousal maintenance that \
+    exceeds the lesser of either $5,000 or twenty percent of the obligor’s average monthly gross \
+    income. ... Based on this testimony alone, the trial court could have assessed spousal \
+    maintenance at $429.20 per month without exceeding section 8.055’s twenty percent limit."
+  holding := "The obligor. The 20 percent limit of § 8.055(a)(2) is computed on the average monthly \
+    gross income of the spouse ordered to pay: the court tested the award against 20 percent of the \
+    paying former husband's gross income and upheld it on that basis. The Dallas court computed the \
+    cap the same way in Tellez v. Tellez, 345 S.W.3d 689, 691–92 & n.2 (Tex. App.—Dallas \
+    2011) (opinion 2539030); no Texas opinion on file computes it on the recipient's income."
+  changed := false
+  currency := "§ 8.055 was last amended by H.B. 901 (eff. Sept. 1, 2011), and § 8.001 not since \
+    1997; the 2024 opinion applies the current text, which it quotes, so the answer still applies."
+
+end CaseLaw
 
 end TxLaw.Rules.FA.SpousalMaintenance

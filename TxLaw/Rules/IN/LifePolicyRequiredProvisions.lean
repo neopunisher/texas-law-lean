@@ -17,12 +17,15 @@ Code § 30.002): to "the same numerical day in the concluding month", or its las
 day if shorter; a "year" is "12 consecutive months" (§ 311.005(12)). So one
 month is 28 to 31 days, by the day it starts. Money is in cents.
 
-Stated, not settled quietly: a provision in days can meet a month requirement
-on one date and not another (`thirty_day_grace_depends_on_the_date`; the day
-counts that work on every date are `grace_days_always_iff` and the like); the
-two proofs of § 1101.011(a) may arrive on different days
-(`settlement_clock_matters`); § 1101.008 speaks only of age "understated"
-(`overstated_age_is_not_addressed`).
+Stated, not settled quietly: § 1101.008 speaks only of age "understated"
+(`overstated_age_is_not_addressed`). Recorded as a choice (`CaseLaw.monthInDays`):
+a provision in days is measured against calendar months from the actual date,
+with no allowance under § 1101.002(a) ("substantially the same"); under that
+reading a 30-day grace period passes on some due dates and not others
+(`thirty_day_grace_depends_on_the_date`), and the day counts that pass on every
+date are found by `grace_days_always_iff` and the like. § 1101.011(a) runs from
+"the date of receipt of proof of" both the death "and" the claimant's right,
+which is the later receipt (`a_clock`; `conjunction_matters`).
 
 Not modelled: which policies the subchapters reach (§§ 1101.001, 1101.051,
 1101.052); § 1101.002 ("substantially the same"; single premium policies);
@@ -111,9 +114,11 @@ inductive Ground where
 structure Contest where
   /-- (a): "its date of issue". -/
   issued : Date
+  /-- (a): days from the date of issue to the contest (§ 311.014(a): the first day excluded). -/
   daysToContest : Nat
   /-- (a): "during the lifetime of the insured"; `none` while the insured lives. -/
   daysToDeath : Option Nat := none
+  /-- (a)–(b): the ground on which the policy is contested. -/
   ground : Ground
   /-- (b): the policy keeps the military service exception, "at the option of the company". -/
   militaryClause : Bool := false
@@ -158,6 +163,7 @@ structure LoanClause where
 
 /-- The provisions of a policy form these sections ask about. -/
 structure Policy where
+  /-- § 1101.009(a): the kind of policy, for the loan exemptions. -/
   kind : Kind := .other
   /-- § 1101.005(a)(1) -/
   grace : Span := .months 1
@@ -210,8 +216,13 @@ def lifetimeDays (c : Contest) : Nat :=
   | some dd => min c.daysToContest dd
 
 /-- § 1101.006(a): "in force for two years from its date of issue during the
-lifetime of the insured"; two years are 24 months (§ 311.005(12)). -/
-def a_incontestable (c : Contest) : Bool := monthsDays c.issued 24 ≤ lifetimeDays c
+lifetime of the insured"; two years are 24 months (§ 311.005(12)). Under
+§ 311.014(c) the 24 months end on day `monthsDays issued 24`, and under
+§ 311.014(a) that last day is included in the period, so the policy has been in
+force two years only once that day is past: incontestable from the next day on.
+This matches how the file treats the last day of the grace, settlement and
+limitations periods (an act on the last day is inside the period). -/
+def a_incontestable (c : Contest) : Bool := monthsDays c.issued 24 < lifetimeDays c
 
 /-- § 1101.006(a)–(b), the statutory floor: nonpayment may always be raised;
 military service in war if the policy keeps (b); anything else only until (a). -/
@@ -221,7 +232,8 @@ def mayContest (c : Contest) : Bool :=
   | .militaryServiceInWar => c.militaryClause || !a_incontestable c
   | .other => !a_incontestable c
 
-/-- Premium rates: cents of premium per $1,000 of insurance, by age. -/
+/-- Premium rates: cents of premium per $1,000 of insurance, by age. Rates are
+assumed positive: with a rate of 0, `Nat` division gives 0, which means nothing. -/
 abbrev Rates := Nat → Nat
 
 /-- What a premium buys at an age, in cents, rounded down (a modelling convention). -/
@@ -246,16 +258,21 @@ def b_sum (l : Loan) : Cents := l.cashValue + l.dividendAdditions
 
 /-- § 1101.009(b): the company must lend what is asked, up to the sum. -/
 def b_mustLend (l : Loan) : Bool :=
-  !a_exempt l.kind && b_conditions l && l.requested ≤ l.cashValue + l.dividendAdditions
+  !a_exempt l.kind && b_conditions l && l.requested ≤ b_sum l
 
 /-- § 1101.009(c)(4): failure to repay "does not void the policy until the total
 amount owed under the loan equals or exceeds the policy's cash value". `true`
 while voiding is barred; it does not say the policy is then void. -/
 def c4_voidBarred (owed cashValue : Cents) : Bool := owed < cashValue
 
-/-- § 1101.011(a)(1)–(2): proof of the death and of the claimant's right.
-**A choice:** the two months run from the later receipt, the first day proof of
-both is in hand; see `CaseLaw.whichReceipt`. -/
+/-- § 1101.009(d): a deferral "for a period not to exceed six months after the
+date the application for the loan is made", the application made on `applied`. -/
+def d_deferral (c : Span) (applied : Date) : Bool := atMost c 6 applied
+
+/-- § 1101.011(a)(1)–(2): "the date of receipt of proof of: (1) the death; and
+(2) the right of the claimant". One date, for proof of both, joined by "and":
+there is no such date until the later proof is received, so the clock starts
+at the later receipt. -/
 def a_clock (deathProof rightProof : Nat) : Nat := max deathProof rightProof
 
 /-- § 1101.011(a): settlement "not later than two months after the date of
@@ -263,12 +280,19 @@ receipt of proof", from running day `clock`, whose calendar date is `clockDate`.
 def a_timely (clock : Nat) (clockDate : Date) (paid : Nat) : Bool :=
   paid ≤ clock + monthsDays clockDate 2
 
-/-- § 1101.011(b)(2): the separate account portion of a private placement
-contract is due when the assets "are converted to cash", "which may be a period
-longer than the two-month period". The due day of that portion. -/
-def b_separateAccountDue (privatePlacement : Bool) (clock : Nat) (clockDate : Date)
+/-- § 1101.011(a), for a policy form: the promised time to settle is "not later
+than two months after" the date of receipt of proof, that date being `proof`. -/
+def a_promiseOK (c : Span) (proof : Date) : Bool := atMost c 2 proof
+
+/-- § 1101.011(b)(2): the due day of the portion "attributable to separate
+account assets" only. `electsSubsecB`: the contract is a private placement
+contract "issued under Section 1152.110" and it does provide what (b) says it
+"may provide"; then that portion is due when the assets "are converted to
+cash", "which may be a period longer than the two-month period". Otherwise
+(and for every other portion of any contract) (a)'s two months apply. -/
+def b_separateAccountDue (electsSubsecB : Bool) (clock : Nat) (clockDate : Date)
     (converted : Nat) : Nat :=
-  if privatePlacement then converted else clock + monthsDays clockDate 2
+  if electsSubsecB then converted else clock + monthsDays clockDate 2
 
 /-- § 1101.053: no provision limiting suit "to a period of less than two years
 after the date the cause of action accrues". -/
@@ -389,9 +413,13 @@ theorem grace_days_always_iff (n : Nat) :
     have := (calendar_bounds d hd).1
     omega
 
-/-- **The same 30-day grace period meets (a)(1) on one due date and not another.**
-Due April 15, the month ends May 15, 30 days on; due January 15, it ends February
-15, 31 days on. Due January 31 it ends February 28, so even 28 days are enough. -/
+/-- Under the calendar-month reading recorded as `CaseLaw.monthInDays` (§ 311.014(c)
+applied to a minimum length, no allowance under § 1101.002(a)), the same 30-day
+grace period passes `a1_grace` on one due date and not another. Due April 15, the
+month ends May 15, 30 days on; due January 15, it ends February 15, 31 days on.
+Due January 31 it ends February 28, so even 28 days pass. A consequence of that
+choice, not a finding about the statute: if "substantially the same" accepts a
+30-day grace period, it complies on every date. -/
 theorem thirty_day_grace_depends_on_the_date :
     a1_grace (.days 30) ⟨⟨2025, .apr⟩, 15⟩ = true ∧
     a1_grace (.days 30) ⟨⟨2025, .jan⟩, 15⟩ = false ∧
@@ -456,13 +484,41 @@ theorem complies_grace (p : Policy) (h : complies p = true) (d : Date) (hd : d.v
   simp only [complies, Bool.and_eq_true] at h
   exact surelyAtLeast_sound p.grace 1 31 (fun d hd => (calendar_bounds d hd).1) h.1.1.1.1.1.1 d hd
 
+/-- A settlement promise `complies` passes is within § 1101.011(a)'s two months
+of every date of proof. -/
+theorem complies_settlement (p : Policy) (h : complies p = true) (d : Date) (hd : d.valid = true) :
+    a_promiseOK p.settlement d = true := by
+  simp only [complies, Bool.and_eq_true] at h
+  exact surelyAtMost_sound p.settlement 2 59 (fun d hd => (calendar_bounds d hd).2.1) h.1.2 d hd
+
+/-- A limitations provision `complies` passes meets § 1101.053 whenever the cause
+of action accrues. -/
+theorem complies_limitation (p : Policy) (h : complies p = true) (d : Date) (hd : d.valid = true) :
+    s053 p.limitation d = true := by
+  simp only [complies, Bool.and_eq_true] at h
+  have hl := h.2
+  cases hp : p.limitation with
+  | none => rfl
+  | some c =>
+    rw [hp] at hl
+    exact surelyAtLeast_sound c 24 731 (fun d hd => (calendar_bounds d hd).2.2.2.2.2) hl d hd
+
+/-- A loan deferral `complies` passes, in a policy § 1101.009(a) does not exempt,
+is within § 1101.009(d)'s six months of every application date. -/
+theorem complies_deferral (p : Policy) (h : complies p = true) (hk : a_exempt p.kind = false)
+    (c : Span) (hc : p.loan.deferral = some c) (d : Date) (hd : d.valid = true) :
+    d_deferral c d = true := by
+  simp only [complies, loanOK, hk, hc, Bool.false_or, Bool.and_eq_true] at h
+  exact surelyAtMost_sound c 6 181 (fun d hd => (calendar_bounds d hd).2.2.2.1) h.1.1.2.2 d hd
+
 /-! ### Incontestability -/
 
 /-- **If the insured dies before two years run, § 1101.006(a) never makes the
 policy incontestable**, however late the contest: the two years must pass
-"during the lifetime of the insured". -/
+"during the lifetime of the insured". Death on the last day of the period counts
+as within it (the period includes its last day, § 311.014(a)). -/
 theorem death_within_two_years_stays_contestable (c : Contest) (dd : Nat)
-    (hd : c.daysToDeath = some dd) (hlt : dd < monthsDays c.issued 24) :
+    (hd : c.daysToDeath = some dd) (hlt : dd ≤ monthsDays c.issued 24) :
     a_incontestable c = false ∧ mayContest { c with ground := .other } = true := by
   have : a_incontestable c = false := by
     simp only [a_incontestable, lifetimeDays, hd, decide_eq_false_iff_not]
@@ -515,24 +571,26 @@ theorem full_loan_reaches_c4 (l : Loan) : c4_voidBarred (b_sum l) l.cashValue = 
 
 /-! ### Settlement -/
 
-/-- **Which receipt starts the § 1101.011(a) clock changes the answer, whatever
-the calendar.** Proof of death on day 0, of the claimant's right on day 20,
-payment on day 70: late from the first receipt (two months are at most 62 days),
-in time from the second (two months are at least 59). -/
-theorem settlement_clock_matters (d₀ d₂₀ : Date) (h₀ : d₀.valid = true) (h₂₀ : d₂₀.valid = true) :
-    a_timely 0 d₀ 70 = false ∧ a_timely (a_clock 0 20) d₂₀ 70 = true := by
+/-- **The conjunction in § 1101.011(a) matters, whatever the calendar.** Proof of
+death on day 0, of the claimant's right on day 20, payment on day 70: in time
+counted from "the date of receipt of proof of" both (`a_clock`, day 20; two
+months are at least 59 days), but counting from the earlier proof alone, which
+the text does not support, would make it late (two months are at most 62 days).
+`d₀` and `d₂₀` stand for the calendar dates of days 0 and 20; they are not tied
+together because the two-month bounds hold from every valid date. -/
+theorem conjunction_matters (d₀ d₂₀ : Date) (h₀ : d₀.valid = true) (h₂₀ : d₂₀.valid = true) :
+    a_timely (a_clock 0 20) d₂₀ 70 = true ∧ a_timely 0 d₀ 70 = false := by
   have := (calendar_bounds d₀ h₀).2.2.1
   have := (calendar_bounds d₂₀ h₂₀).2.1
   simp only [a_timely, decide_eq_false_iff_not, decide_eq_true_eq]
   simp only [a_clock]
   omega
 
-/-- § 1101.011(b) can carry the separate account portion past two months. -/
-theorem private_placement_can_run_longer (clock : Nat) (d : Date) (hd : d.valid = true) :
-    clock + monthsDays d 2 < b_separateAccountDue true clock d (clock + 63) := by
-  have := (calendar_bounds d hd).2.2.1
-  simp only [b_separateAccountDue, ite_true]
-  omega
+/-- Outside § 1101.011(b), the due day of the separate account portion is the
+§ 1101.011(a) deadline: payment by it is exactly a timely settlement. -/
+theorem separate_account_default_is_a (clock : Nat) (d : Date) (converted paid : Nat) :
+    (paid ≤ b_separateAccountDue false clock d converted) ↔ a_timely clock d paid = true := by
+  simp [b_separateAccountDue, a_timely]
 
 /-! ### Worked cases -/
 
@@ -559,12 +617,17 @@ example : b_mustLend { cashValue := 20_000_00, fullYearsPaid := 2, requested := 
 -- at the true age, 45 ($15 per $1,000), it buys $80,000.
 example : s008 (fun age => if age < 45 then 12_00 else 15_00) 1_200_00 40 45
     = some 80_000_00 := by decide
--- Issued January 1, 2024, the insured living: two years end on day 731, so a contest
--- for misstatement on day 730 is in time and on day 731 is not.
-example : mayContest { issued := ⟨⟨2024, .jan⟩, 1⟩, daysToContest := 730, ground := .other }
-    = true := by decide
+-- Issued January 1, 2024, the insured living: two years end on day 731 (January 1,
+-- 2026), the last day of the period, so a contest for misstatement on day 731 is in
+-- time and on day 732 is not.
 example : mayContest { issued := ⟨⟨2024, .jan⟩, 1⟩, daysToContest := 731, ground := .other }
+    = true := by decide
+example : mayContest { issued := ⟨⟨2024, .jan⟩, 1⟩, daysToContest := 732, ground := .other }
     = false := by decide
+-- § 1101.011(b): a separate account portion converted on day 100 of an electing
+-- contract is due on day 100, past (a)'s two months from day 0.
+example : b_separateAccountDue true 0 ⟨⟨2025, .jan⟩, 1⟩ 100 = 100 ∧
+    b_separateAccountDue false 0 ⟨⟨2025, .jan⟩, 1⟩ 100 = 59 := by decide
 -- § 1101.005(a)(2)(B): death in the grace period of a $100,000 policy with a $1,200
 -- premium overdue leaves $98,800.
 example : a2B_settlement 100_000_00 1_200_00 true = 98_800_00 := by decide
@@ -573,29 +636,23 @@ example : a2B_settlement 100_000_00 1_200_00 true = 98_800_00 := by decide
 
 namespace CaseLaw
 
-/-- `a1_grace`, `atLeast`, `atMost`, `s053` and `complies` depend on this. -/
+/-- `a1_grace`, `d_deferral`, `a_promiseOK`, `s053`, `atLeast`, `atMost` and
+`complies` depend on this (`thirty_day_grace_depends_on_the_date`). -/
 def monthInDays : OpenQuestion where
   sections := [(.IN, "1101.005"), (.IN, "1101.009"), (.IN, "1101.011"), (.IN, "1101.053"),
     (.IN, "1101.002"), (.GV, "311.014")]
   question := "When a policy states in days a period the Code states in months or years \
     (§§ 1101.005(a)(1), 1101.009(d), 1101.011(a), 1101.053), is it measured against the \
-    calendar months from the actual date under § 311.014(c), so that a 30-day grace period \
-    complies for a premium due April 15 but not one due January 15; and does § 1101.002(a) \
-    ('substantially the same') accept a provision a day or two short on some dates?"
+    calendar months from the actual date under § 311.014(c) (if that subsection, which \
+    speaks of 'counting the months from a particular day', governs a required minimum or \
+    maximum length at all), so that a 30-day grace period complies for a premium due \
+    April 15 but not one due January 15; or does § 1101.002(a) ('substantially the same') \
+    accept a provision a day or two short on some dates?"
   assumed := "Calendar months from the actual date, with no allowance under § 1101.002(a) \
     (`monthsDays`, `atLeast`, `atMost`); a form passes only if it complies on every date \
     (`complies`)."
 
-/-- `a_clock` depends on this (`settlement_clock_matters`). -/
-def whichReceipt : OpenQuestion where
-  sections := [(.IN, "1101.011")]
-  question := "When proof of the death (§ 1101.011(a)(1)) and proof of the claimant's right \
-    to the proceeds ((a)(2)) are received on different days, do the two months run from the \
-    later receipt?"
-  assumed := "From the later receipt (`a_clock`), the first day proof of both is in hand."
-
 theorem monthInDays_settled : Settled monthInDays := sorry
-theorem whichReceipt_settled : Settled whichReceipt := sorry
 
 end CaseLaw
 

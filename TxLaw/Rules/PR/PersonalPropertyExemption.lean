@@ -546,4 +546,113 @@ example : protects {} { kind := .currentWages, fmv := 4_000_00 } false = true �
     protects { forChildSupport := true } { kind := .currentWages, fmv := 4_000_00 } false
       = false := by decide
 
+namespace CaseLaw
+
+/-- `Holder`: the two cases of § 42.001(a) are taken as exclusive. -/
+def familyOrSingleExclusive : OpenQuestion where
+  sections := [(.PR, "42.001")]
+  question := "Are § 42.001(a)(1) (property 'provided for a family') and (a)(2) (property 'owned by \
+    a single adult, who is not a member of a family') exclusive, and which limit applies to property \
+    that a single adult outside any family owns but provides for a family?"
+  assumed := "Exclusive: each debtor is one `Holder`, family or single adult, and `limit` gives \
+    that case's $100,000 or $50,000."
+
+/-- `quarter`, and through it `s001d` and `s002a6`. -/
+def whichAggregateLimitation : OpenQuestion where
+  sections := [(.PR, "42.001"), (.PR, "42.002")]
+  question := "In § 42.001(d) and § 42.002(a)(6), is '25 percent of the aggregate limitations \
+    prescribed by' § 42.001(a) 25 percent of the one limitation that applies to this debtor?"
+  assumed := "Yes: `quarter` is one quarter of the debtor's own `limit` ($25,000 for a family, \
+    $12,500 for a single adult)."
+
+/-- `net` and `aggregate`; `lien_readings_can_differ` shows the readings part. -/
+def liensItemByItem : OpenQuestion where
+  sections := [(.PR, "42.001")]
+  question := "Under § 42.001(a)(1)-(2), is 'exclusive of the amount of any liens' applied item by \
+    item (a lien larger than its item reduces nothing else) or to the whole (all value less all liens)?"
+  assumed := "Item by item (`net`, `aggregate`), not pooled (`aggregatePooled`)."
+
+/-- `s001a`, and so `allowed`. -/
+def aggregateIsACap : OpenQuestion where
+  sections := [(.PR, "42.001"), (.PR, "42.003")]
+  question := "Is the § 42.001(a) aggregate value test a cap on what the debtor keeps, or does \
+    property worth more than the limit in aggregate lose the exemption altogether?"
+  assumed := "A cap, put to the property designated as kept (`s001a`), as § 42.003(b) suggests."
+
+/-- `s001d`. -/
+def commissionsNetOfLiens : OpenQuestion where
+  sections := [(.PR, "42.001")]
+  question := "Is the 25 percent limit on unpaid commissions in § 42.001(d) measured net of liens \
+    or before them?"
+  assumed := "Net of liens (`s001d` uses `valueOf`, which uses `net`)."
+
+/-- `s002a6`; `jewelry_measure_matters` shows the readings part. -/
+def jewelryNetOfLiens : OpenQuestion where
+  sections := [(.PR, "42.002")]
+  question := "Is the 25 percent limit on jewelry in § 42.002(a)(6) measured net of liens or at \
+    fair market value?"
+  assumed := "Net of liens (`s002a6`), not fair market value (`s002a6Gross`)."
+
+/-- `Kind`, `s002a9` and the trade-pickup worked case. -/
+def tradeVehicleOutsideA9 : OpenQuestion where
+  sections := [(.PR, "42.002")]
+  question := "Is a motor vehicle used in a trade or profession exempt under § 42.002(a)(4) without \
+    regard to the one-per-licensed-member count of § 42.002(a)(9)?"
+  assumed := "Yes: it is `Kind.tradeTools`, and `s002a9` counts only `Kind.motorVehicle`."
+
+/-- `Kind`, `s002a6`. -/
+def heirloomJewelry : OpenQuestion where
+  sections := [(.PR, "42.002")]
+  question := "Is jewelry that is a family heirloom subject to the 25 percent jewelry limit of \
+    § 42.002(a)(6), or exempt without that limit as 'home furnishings, including family heirlooms' \
+    under § 42.002(a)(1)?"
+  assumed := "Subject to (a)(6): it is `Kind.jewelry`; (a)(1) reaches only heirlooms that are \
+    home furnishings."
+
+/-- `s002a10A`, `allowed_of_sublist`; `tack_readings_can_differ` shows the readings part. -/
+def tackForEachAnimalKept : OpenQuestion where
+  sections := [(.PR, "42.002")]
+  question := "In § 42.002(a)(10)(A), does 'a saddle, blanket, and bridle for each' mean one set for \
+    each horse, mule or donkey kept, or one for each of the two allowed whether or not kept?"
+  assumed := "Each animal kept (`s002a10A`), not up to two in any case (`s002a10AUpToTwo`)."
+
+/-- `allowed`. -/
+def itemsKeptWhole : OpenQuestion where
+  sections := [(.PR, "42.001"), (.PR, "42.003")]
+  question := "When a single item is worth more than the room left under the § 42.001(a) limit, may \
+    the debtor keep an exempt part of its value (§ 42.003(b) 'the portion of the property')?"
+  assumed := "No: items are kept whole, and `allowed` rejects a designation whose items exceed the cap."
+
+/-- `designable`, `protects`, `lessor_bible_needs_designation`. -/
+def lessorSeizedBible : OpenQuestion where
+  sections := [(.PR, "42.001")]
+  question := "Does § 42.001(e) ('may not be included in the aggregate limitations') exempt a bible \
+    seized by a lessor after breach or abandonment, or only keep it out of the aggregate when it is \
+    otherwise exempt under § 42.001(a) as § 42.002 property?"
+  assumed := "Only the latter: such a bible is protected only if it is § 42.002 property \
+    (`Item.qualifiesUnder002`) and designated (`designable`, `protects`), and then does not count."
+
+/-- `s001c`, `protects`, `secured_creditor_reaches_all_but_the_bible`. -/
+def securedCreditorExceptB4 : OpenQuestion where
+  sections := [(.PR, "42.001")]
+  question := "Does 'Except as provided by Subsection (b)(4)' in § 42.001(c) do anything more than \
+    keep a secured creditor from seizing a bible that (b)(4) protects?"
+  assumed := "No: `s001c` lets a secured creditor through for every item except a bible that \
+    `s001b4` protects."
+
+theorem familyOrSingleExclusive_settled : Settled familyOrSingleExclusive := sorry
+theorem whichAggregateLimitation_settled : Settled whichAggregateLimitation := sorry
+theorem liensItemByItem_settled : Settled liensItemByItem := sorry
+theorem aggregateIsACap_settled : Settled aggregateIsACap := sorry
+theorem commissionsNetOfLiens_settled : Settled commissionsNetOfLiens := sorry
+theorem jewelryNetOfLiens_settled : Settled jewelryNetOfLiens := sorry
+theorem tradeVehicleOutsideA9_settled : Settled tradeVehicleOutsideA9 := sorry
+theorem heirloomJewelry_settled : Settled heirloomJewelry := sorry
+theorem tackForEachAnimalKept_settled : Settled tackForEachAnimalKept := sorry
+theorem itemsKeptWhole_settled : Settled itemsKeptWhole := sorry
+theorem lessorSeizedBible_settled : Settled lessorSeizedBible := sorry
+theorem securedCreditorExceptB4_settled : Settled securedCreditorExceptB4 := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.PR.PersonalPropertyExemption

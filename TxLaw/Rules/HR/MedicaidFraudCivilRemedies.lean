@@ -469,6 +469,19 @@ def doesInterestCompound : OpenQuestion where
   assumed := "Simple interest on a 365-day year, rounded down, days counted as \
     recoveredDay − receivedDay (one endpoint excluded) (`a2`)."
 
+/-- (c)(2) is counted in whole days (`c2`, `cFound`). -/
+def sameDayInvestigation : OpenQuestion where
+  sections := [(.HR, "36.052")]
+  question := "Under § 36.052(c)(2), when the attorney general begins an investigation on \
+    the same day the person furnishes the information, had the attorney general \"not yet \
+    begun an investigation\" at the time the information was furnished?"
+  assumed := "No: an investigation begun on the day of furnishing counts as already begun, \
+    so (c)(2) requires furnishedDay < investigationDay (`c2`)."
+
+theorem isCMandatory_settled : Settled isCMandatory := sorry
+theorem doesInterestCompound_settled : Settled doesInterestCompound := sorry
+theorem sameDayInvestigation_settled : Settled sameDayInvestigation := sorry
+
 end CaseLaw
 
 end TxLaw.Rules.HR.MedicaidFraudCivilRemedies

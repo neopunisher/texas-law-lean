@@ -514,4 +514,47 @@ example : accrualDays { basis := .other 850, award := 0, rendered := 0, satisfie
 example : owed { basis := .contract 1000, award := 9_000_00, rendered := 40, satisfied := 40 }
     = 0 := by decide
 
+namespace CaseLaw
+
+/-- `Basis.other` and `rate`: which prime figure the caller supplies. -/
+def dateOfComputation : OpenQuestion where
+  sections := [(.FI, "304.003")]
+  question := "Section 304.003(c)(1) uses the prime rate 'on the date of computation' without \
+    defining that date. Is it the commissioner's determination on the 15th day of the month \
+    before the month of rendition under § 304.003(b), or some other date?"
+  assumed := "The 15th-day determination under § 304.003(b); the caller supplies that prime \
+    figure (`Basis.other`, `rate`)."
+
+/-- `s003_c1`, `s003_c`, `s003_c_gives`; see `c1_read_alone_gives_two_rates`. -/
+def c1OnlyInsideBand : OpenQuestion where
+  sections := [(.FI, "304.003")]
+  question := "Section 304.003(c)(1) states no condition of its own, so read alone it also \
+    covers a prime rate below 5 or above 15 percent, where (c)(2) or (c)(3) gives another rate. \
+    Does (c)(1) apply only to a prime rate that neither (c)(2) nor (c)(3) describes?"
+  assumed := "Yes, the specific limbs control: (c)(1) covers a prime rate from 5 to 15 percent \
+    (`s003_c1`), so the rate is the prime rate held between 5 and 15 percent (`s003_c`)."
+
+/-- `s005_b`, `accrualDays`, `owed`. -/
+def periodOfExtension : OpenQuestion where
+  sections := [(.FI, "304.005")]
+  question := "Section 304.005(b) says interest does not accrue 'for the period of extension' \
+    but does not mark its ends, nor say how overlapping extensions combine. Which days does it \
+    remove?"
+  assumed := "The days after the brief's old due date through the new due date; a day covered \
+    by more than one claimant extension is removed once (`s005_b`, `accrualDays`)."
+
+/-- `interest`, `owed`, and every worked amount. -/
+def dailyRateAndRounding : OpenQuestion where
+  sections := [(.FI, "304.002"), (.FI, "304.003")]
+  question := "Sections 304.002 and 304.003 state yearly rates but not how to compute interest \
+    for part of a year or how to round. What day-count year and rounding apply?"
+  assumed := "Simple interest on a 365-day year, with fractions of a cent dropped (`interest`)."
+
+theorem dateOfComputation_settled : Settled dateOfComputation := sorry
+theorem c1OnlyInsideBand_settled : Settled c1OnlyInsideBand := sorry
+theorem periodOfExtension_settled : Settled periodOfExtension := sorry
+theorem dailyRateAndRounding_settled : Settled dailyRateAndRounding := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.FI.JudgmentInterest

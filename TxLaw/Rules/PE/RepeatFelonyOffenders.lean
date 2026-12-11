@@ -60,6 +60,22 @@ structure Prior where
   art. 42A.054(a), or one whose judgment has a deadly weapon finding under
   art. 42A.054(c) or (d). § 12.35(c)(2)(A)–(B) -/
   aggravated : Bool := false
+  /-- Only for the dated rules of § 4: the day § 12.35(c)(2)(A) began to name
+  this prior's offense in its own words (`date 2007 9 1` for § 21.02,
+  `date 2011 9 1` for § 20A.03, `date 2025 9 1` for § 21.03). The default
+  `⟨0⟩` is for a prior `aggravated` through the article 42.12 § 3g /
+  article 42A.054 lists § 12.35(c)(2) has named since 1994. -/
+  aggravatedListedSince : Day := ⟨0⟩
+  /-- Only for the dated rules of § 4: a § 12.35(a) state jail felony
+  (`kind := .stateJail`) whose punishment was raised under former
+  § 12.42(a)(1)–(2) or § 12.425(a)–(b). It stays "punishable under Section
+  12.35(a)" but was not "punished under" it, the words of former § 12.42(e)
+  (1996–2011). -/
+  enhanced : Bool := false
+  /-- Only for the dated rules of § 4: a state jail felony punished under
+  § 12.35(c) (so `kind := .other`). It is one of the "two state jail felonies"
+  of former § 12.42(a)(1) (1996–2011). -/
+  stateJailUnder35c : Bool := false
   deriving DecidableEq, Repr
 
 /-- The day the previous conviction became final. -/
@@ -98,6 +114,20 @@ structure Facts where
   /-- A minimum term in years fixed by the offense's own section: 25 under
   §§ 20A.02(b-1), 20A.03(e), 21.02(h), 22.021(f); 0 if none. -/
   ownFloorYears : Nat := 0
+  /-- Only for the dated rules of § 4: the day the offense on trial joined the
+  list that `c2A` reads (§ 12.42(d)(2)(A) from 1 September 1995, (c)(2)(A) from
+  1 September 1997). The default `⟨0⟩` is for §§ 22.021, 20.04(a)(4) and
+  30.02(d), listed from 1995; `date 1997 9 1` for § 22.011; `date 2007 9 1` for
+  § 21.11(a)(1); `date 2011 9 1` for § 20A.02(a)(7)–(8). -/
+  c2AListedSince : Day := ⟨0⟩
+  /-- Only for the dated rules of § 4: the day the previous conviction that
+  makes `c2B` true joined the list ((d)(2)(B) from 1995, (c)(2)(B) from 1997).
+  The default `⟨0⟩` is for §§ 43.25, 43.26, 21.11, 22.011, 22.021, 25.02,
+  20.04(a)(4), 30.02(d); `date 1997 9 1` for a conviction in another state
+  ((B)(v)) or a deferred adjudication ((g)); `date 2003 9 1` for § 43.23(h);
+  `date 2007 9 1` for § 21.02; `date 2011 9 1` for § 20A.02(a)(7)–(8);
+  `date 2025 9 1` for § 21.03. -/
+  c2BListedSince : Day := ⟨0⟩
   deriving DecidableEq, Repr
 
 /-- What the text says the defendant "shall be punished" by or for. -/
@@ -566,5 +596,76 @@ def cites : List (Code × String) :=
    (.GV, "311.024"), (.GV, "311.026")]
 
 #guard citesExist cites
+
+namespace CaseLaw
+
+/-- `sequenced`, and through it `S42.d` and `S425.b`. -/
+def subsequentSameDay : OpenQuestion where
+  sections := [(.PE, "12.42"), (.PE, "12.425")]
+  question := "Under § 12.42(d) and § 12.425(b), is a second offense committed on the same \
+    day the first conviction became final one that \"occurred subsequent to\" it becoming final?"
+  assumed := "No: time is counted in whole days and \"subsequent\" means a strictly later day (`sequenced`)."
+
+/-- `S42.a`, `punishment`, `a_exception_depends_on_reading`. -/
+def thirdDegreeByCategory : OpenQuestion where
+  sections := [(.PE, "12.42"), (.PE, "12.35"), (.PE, "12.425")]
+  question := "Is a state jail felony \"punished for a third degree felony\" under § 12.35(c) \
+    on \"trial of a felony of the third degree\" within § 12.42(a), so that (a) and its \
+    \"(c)(2)\" exception apply to it?"
+  assumed := "No: (a) is read by the offense's own category; § 12.425(c) alone governs that \
+    case (`S42.a`)."
+
+/-- `S42.d`, `enhancements`, `punishment`, `c3_facts_are_c2_facts`. -/
+def dYieldsToC2 : OpenQuestion where
+  sections := [(.PE, "12.42")]
+  question := "Does § 12.42(d)'s \"Except as provided by Subsection (c)(2), (c)(4), or (e)\" \
+    exclude (d) whenever the conditions of (c)(2) are met, even where (c)(3) or (e) displaces \
+    (c)(2)'s punishment; and does it exclude (d) where (c)(4)'s conditions are met but (c)(3) \
+    displaces (c)(4)?"
+  assumed := "(d) gives way whenever (c)(2)'s conditions are met, but to (c)(4) only where \
+    (c)(4) itself governs (`S42.d`)."
+
+/-- `punishment` (its ordering where `enhancements` has more than one entry),
+`a_and_d_both_speak`, `e_and_a_both_speak`. -/
+def overlappingEnhancements : OpenQuestion where
+  sections := [(.PE, "12.42"), (.PE, "12.425")]
+  question := "Where more than one of § 12.42(a), (b), (c), (d), (e) and § 12.425(a), (b), (c) \
+    applies to the same facts and the text has no ordering clause between them (e.g. (e) and \
+    (a), (d) and (b), (c)(4) and (a), § 12.425(b) and (a)), which punishment governs?"
+  assumed := "The heavier one (`punishment`): (e) over (a), (b) and § 12.425(c); (d) over (a), \
+    (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a); \
+    § 12.425(b) over § 12.425(a)."
+
+/-- `punishment`, `c2_reaches_a_state_jail_felony`. -/
+def c2OverStateJail : OpenQuestion where
+  sections := [(.PE, "12.42"), (.PE, "12.35"), (.PE, "22.011")]
+  question := "Does § 12.42(c)(2)'s mandatory life sentence apply to a § 22.011 offense that is a \
+    state jail felony punishable under § 12.35(a), which § 12.35 and § 12.425 do not except?"
+  assumed := "Yes: (c)(2), as the special provision, is followed over § 12.35(a) (`punishment`)."
+
+/-- `punishment` (its first line), `d_words_reach_a_capital_felony`. -/
+def capitalFelonyOnTrial : OpenQuestion where
+  sections := [(.PE, "12.42"), (.PE, "12.31")]
+  question := "§ 12.42(d) and (e) reach \"a felony offense other than a state jail felony \
+    punishable under Section 12.35(a)\", which in words includes a capital felony. Do they \
+    displace § 12.31 for a capital felony on trial?"
+  assumed := "No: a capital felony on trial is punished under § 12.31 (`punishment`)."
+
+/-- `floor`. -/
+def ownMinimumSurvives : OpenQuestion where
+  sections := [(.PE, "12.42"), (.PE, "12.425")]
+  question := "Where the offense's own section fixes a minimum term higher than the minimum of \
+    the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?"
+  assumed := "Yes: the higher of the two minimums is the floor (`floor`)."
+
+theorem subsequentSameDay_settled : Settled subsequentSameDay := sorry
+theorem thirdDegreeByCategory_settled : Settled thirdDegreeByCategory := sorry
+theorem dYieldsToC2_settled : Settled dYieldsToC2 := sorry
+theorem overlappingEnhancements_settled : Settled overlappingEnhancements := sorry
+theorem c2OverStateJail_settled : Settled c2OverStateJail := sorry
+theorem capitalFelonyOnTrial_settled : Settled capitalFelonyOnTrial := sorry
+theorem ownMinimumSurvives_settled : Settled ownMinimumSurvives := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.PE.RepeatFelonyOffenders

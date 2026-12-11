@@ -555,4 +555,44 @@ example : totalDue (reservist ⟨2023, 3, 1⟩ (taxYear := 2022)) = 1_000_00 := 
 example : regime (reservist ⟨2033, 3, 15⟩ (taxYear := 2030)) = .ordinary ∧
     totalDue (reservist ⟨2033, 3, 15⟩ (taxYear := 2030)) = 1_380_00 := by decide
 
+namespace CaseLaw
+
+/-- `s3301_a`, `penaltyPct`, `totalDue`; the two readings differ (`which_july1`). -/
+def whichJuly1 : OpenQuestion where
+  sections := [(.TX, "33.01")]
+  question := "In the second sentence of § 33.01(a), does \"a tax delinquent on July 1\" mean \
+    delinquent on any July 1, or only on July 1 of the year in which it becomes delinquent \
+    (the words of the first sentence), for a tax whose delinquency date falls after July 1?"
+  assumed := "Any July 1 (`s3301_a`), not only that year's (`s3301_a_sameYear`)."
+
+/-- `pctOf`, `s3301_b`, `totalDue` (`rounding_can_move_a_cent`). -/
+def centRounding : OpenQuestion where
+  sections := [(.TX, "33.01")]
+  question := "When the § 33.01(a) penalty or § 33.01(c) interest comes to a fraction of a \
+    cent, how is it rounded, and is it rounded separately for penalty and interest?"
+  assumed := "Fractions of a cent are dropped, separately for the penalty and the interest (`pctOf`)."
+
+/-- `totalDue`, `interestPct`. -/
+def interestBase : OpenQuestion where
+  sections := [(.TX, "33.01")]
+  question := "Is § 33.01(c) interest (and § 33.01(f)(1) interest) simple interest on the \
+    amount of the tax alone, or does it run on accrued penalty or interest as well?"
+  assumed := "Simple interest on the tax alone (`totalDue`)."
+
+/-- `s3301_f_deferred`, `regime`; worked case for a 2022 tax in the reservist examples. -/
+def deferredAfterEvent : OpenQuestion where
+  sections := [(.TX, "31.02"), (.TX, "33.01")]
+  question := "Does § 31.02(b) (and so § 33.01(f)) reach a tax that first becomes delinquent \
+    after the discharge or return under § 31.02(b)(1)-(3) that starts the 60 days, but on or \
+    before the 60th day?"
+  assumed := "Yes: any tax delinquent on or before the 60th day is deferred (`s3301_f_deferred`); \
+    one first delinquent after the 60th day is not."
+
+theorem whichJuly1_settled : Settled whichJuly1 := sorry
+theorem centRounding_settled : Settled centRounding := sorry
+theorem interestBase_settled : Settled interestBase := sorry
+theorem deferredAfterEvent_settled : Settled deferredAfterEvent := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.TX.DelinquentTaxPenalty

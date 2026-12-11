@@ -502,4 +502,79 @@ theorem notice_175_meets_146c (n h : Nat) (hn : s175a n h = true) : S146.c n h =
 /-- The converse fails: 30 days satisfies § 11.146(c) but not § 11.175(a). -/
 theorem notice_146c_short_of_175 : S146.c 0 30 = true ∧ s175a 0 30 = false := by decide
 
+namespace CaseLaw
+
+/-- `S146.a`, `deadline_day_is_in_time`. -/
+def startOnDeadlineDay : OpenQuestion where
+  sections := [(.WA, "11.146"), (.WA, "11.145")]
+  question := "Under § 11.146(a), is construction begun on the last day of the time \
+    specified in § 11.145 begun \"within the time\"?"
+  assumed := "Yes: only a start after the last day is late (`S146.a`, `S146.f`)."
+
+/-- `Permit.diligent`, `S146.b`, `S146.f`. -/
+def diligenceStandards : OpenQuestion where
+  sections := [(.WA, "11.146")]
+  question := "Do § 11.146(b) \"work diligently\" and § 11.146(f) \"prosecuted ... with all \
+    reasonable diligence\" set the same standard of diligence?"
+  assumed := "Yes: one fact, `Permit.diligent`, serves both (`S146.b`, `S146.f`)."
+
+/-- `S146.c`, `S146.mayForfeit`, `notice_175_meets_146c`. -/
+def noticeShould : OpenQuestion where
+  sections := [(.WA, "11.146")]
+  question := "Is § 11.146(c)'s \"should give ... 30 days notice\" a requirement for a valid \
+    forfeiture, and does it mean at least 30 days between notice and hearing?"
+  assumed := "Yes to both: `S146.c` requires notice at least 30 days before the hearing, \
+    and `S146.mayForfeit` requires `S146.c`."
+
+/-- `S146.subject`, `b_f_readings_differ`, `continuous_irrelevant`. -/
+def fLimitsCancellationUnderB : OpenQuestion where
+  sections := [(.WA, "11.146")]
+  question := "Does § 11.146(f)'s bar on construing the code to authorize \"the forfeiture of \
+    any rights\" protect a permittee who began in time and prosecutes with reasonable \
+    diligence from cancellation under § 11.146(b) for failing to work continuously?"
+  assumed := "Yes: (b) cancellation is a forfeiture, so (f) governs where both apply \
+    (`S146.subject`), not `S146.subjectAlt`."
+
+/-- `S173.nonuse`, `S173.a`, `S173.cancellable`. -/
+def nonuseMeasure : OpenQuestion where
+  sections := [(.WA, "11.173")]
+  question := "Under § 11.173(a), is the part of the water \"not ... put to beneficial use at \
+    any time during the 10-year period\" the authorized amount less the most used in any \
+    one year of the period?"
+  assumed := "Yes: `S173.nonuse` is the authorized amount less the peak yearly use in the window."
+
+/-- `S173.a`, `young_right_readings_differ`. -/
+def youngRight : OpenQuestion where
+  sections := [(.WA, "11.172"), (.WA, "11.173")]
+  question := "Can a right held for less than ten years before the proceedings be cancelled \
+    under § 11.173(a) for nonuse since it was granted, or does \"10 years nonuse\" \
+    (§ 11.172, § 11.173(a)) require a full ten years?"
+  assumed := "A full ten years is required (`S173.a`), not `S173.aLiteral`."
+
+/-- `S173.wholeExempt`, `regional_plan_exempts_unused_part`. -/
+def wholeRightExemptions : OpenQuestion where
+  sections := [(.WA, "11.173")]
+  question := "Do § 11.173(b)(2), (b)(3) and (b)(4) exempt the whole permit, certified filing \
+    or certificate, or only a portion of it (for (b)(2), the portion used under the \
+    regional-plan recommendation)?"
+  assumed := "The whole right (`S173.wholeExempt`)."
+
+/-- `s177a`, `cancelled`. -/
+def exemptionsReach177 : OpenQuestion where
+  sections := [(.WA, "11.173"), (.WA, "11.177")]
+  question := "Do the § 11.173(b) exemptions limit the commission's duty under § 11.177(a) to \
+    \"cancel ... to the extent that it finds\" nonuse without diligence or justification?"
+  assumed := "Yes: `s177a` cancels only `S173.cancellable`, which applies § 11.173(b)."
+
+theorem startOnDeadlineDay_settled : Settled startOnDeadlineDay := sorry
+theorem diligenceStandards_settled : Settled diligenceStandards := sorry
+theorem noticeShould_settled : Settled noticeShould := sorry
+theorem fLimitsCancellationUnderB_settled : Settled fLimitsCancellationUnderB := sorry
+theorem nonuseMeasure_settled : Settled nonuseMeasure := sorry
+theorem youngRight_settled : Settled youngRight := sorry
+theorem wholeRightExemptions_settled : Settled wholeRightExemptions := sorry
+theorem exemptionsReach177_settled : Settled exemptionsReach177 := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.WA.WaterRightNonuseCancellation

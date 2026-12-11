@@ -559,6 +559,44 @@ def twoPercentBase : OpenQuestion where
     all claims or within each of the two compliance percentages?"
   assumed := "Both are given (`kOverall`, `kPerCategory`); neither is chosen."
 
+/-- `s1054a`, `deadline`, and everything computed from `deadline`. -/
+def lateAttachmentRequest : OpenQuestion where
+  sections := [(.IN, "1301.1054"), (.IN, "1301.103")]
+  question := "Does an attachment request made after the 30th day of § 1301.1054(a), or a \
+    request under (d) to someone other than the treating provider, extend the determination \
+    date under § 1301.1054(b)?"
+  assumed := "No: only a timely (a) request to the treating provider moves the deadline \
+    (`s1054a`, `deadline`)."
+
+/-- `tiered`, `latePenalty`, `underPenalty`. -/
+def penaltiesReplace : OpenQuestion where
+  sections := [(.IN, "1301.137")]
+  question := "For a claim paid in the windows of § 1301.137(b)/(c) or (e)/(f), is that \
+    penalty owed in place of the (a) or (d) penalty, or in addition to it?"
+  assumed := "In place of it (`tiered`)."
+
+/-- `cInterest`, `fInterest`. -/
+def interestStartDate : OpenQuestion where
+  sections := [(.IN, "1301.137"), (.IN, "1301.1054")]
+  question := "Under § 1301.137(c) and (f), is 'the date the insurer was required to pay the \
+    claim' the determination date, including one extended by § 1301.1054(b)?"
+  assumed := "Yes: interest runs from `deadline` (`cInterest`, `fInterest`)."
+
+/-- `interest18`, hence `cInterest`, `fInterest`. -/
+def interestMethod : OpenQuestion where
+  sections := [(.IN, "1301.137")]
+  question := "Is the '18 percent annual interest' of § 1301.137(c) and (f) simple or \
+    compounded, and on what day count?"
+  assumed := "Simple interest on a 365-day year, fractions of a cent dropped (`interest18`)."
+
+theorem negativeDifference_settled : Settled negativeDifference := sorry
+theorem fInterestRecipient_settled : Settled fInterestRecipient := sorry
+theorem twoPercentBase_settled : Settled twoPercentBase := sorry
+theorem lateAttachmentRequest_settled : Settled lateAttachmentRequest := sorry
+theorem penaltiesReplace_settled : Settled penaltiesReplace := sorry
+theorem interestStartDate_settled : Settled interestStartDate := sorry
+theorem interestMethod_settled : Settled interestMethod := sorry
+
 end CaseLaw
 
 end TxLaw.Rules.IN.PreferredProviderPromptPay

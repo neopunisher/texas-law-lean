@@ -119,9 +119,14 @@ by chapter/section as below and they will be).
   denominators, `between lo hi` with lo ≤ hi);
 * each kind has what it needs: a definition has `term` and `act`; obligation,
   prohibition, permission, power, procedure, standard, recommendation,
-  exemption and eligibility have `act`; a fee has a money (or `param`) value; a
-  penalty has `sanctions`; a deadline has `timing`; an adoption has `refs`;
+  exemption, eligibility, liability, undertaking, contractTerm, designation
+  and ground have `act`; a fee has a money-like value (money, `param`,
+  `paramRef`, a percent rate, `pctOf`, or `max`/`min`/`sum` of these); a
+  penalty has `sanctions`; a deadline and a validity have `timing`; an
+  adoption and a localAmendment have `refs`; a target has `vals` or `table`;
   other kinds have `act` or `gloss`;
+* timings are well formed: `.daily` runs between clock times, `.onDays` names
+  days, `.anyOf`/`.latest`/`.earliest` are not empty; table rows have labels;
 * **every non-blank line of every provision of the shard is covered** by a
   norm, a `SameAs` or an `Aside` (blank lines and the site's "Session
   Timeout" footer are exempt). A norm with `lines := []` covers its whole
@@ -227,6 +232,156 @@ aside's `refs`), `.caption` (a sub-heading inside the text), `.placeholder`
 `.example` (an illustration stating no rule). An "Effective date" sentence
 that *is* operative ("This regulation takes effect on ...") is a norm of kind
 `.effective`, not an aside.
+
+## 4a. Extended constructors (use these instead of approximations)
+
+The first run found places where the schema could only approximate the text.
+These constructors and fields now express them; all are additive (every old
+form still compiles). **Use them instead of `.other`, `Timing.other`,
+`Sanction.other`, a stretched `.role`, or prose in `what`.** If a shard you
+are revising carries such an approximation, replace it with the form below
+(the list of norms to revise is `data/harris/norms/revisions.json`).
+
+**Parties.** One norm may name several actors:
+
+| text | write |
+|---|---|
+| "the President or the Secretary", "the Chair or a majority vote" | `.anyOf [.official "President", .official "Secretary"]` |
+| "HCPID-AED and HCFCD" acting together, "the Chair and/or Executive Committee" when both act | `.allOf [.dept "HCPID-AED", .body "HCFCD"]` |
+| "Harris County and its subrecipients shall each ...", "the Purchasing Office and all vendors" | `.eachOf [.county, .role "subrecipient"]` |
+| "the County Attorney or its Agent", "or designee" | `.anyOf [.countyAttorney, .agentOf .countyAttorney]` |
+| passive voice where context supplies the actor | `.inferred (.official "Boarding Home Permit Administrator")` plus a `.gap` issue saying why |
+
+Keep `.unspecified` when no reading is safe. A requirement on a thing
+("donated foods shall be labeled") is a `.standard` with `who := .unspecified`
+(or `.inferred p`), not a made-up actor.
+
+**Units** (`UoM`), new: `quarter`, `fiscalYear`, `calendarDay` ("calendar
+days"; plain "days" stay `day`), `workingDay` ("working days"; "business
+days" stay `businessDay`), `gauge` (wire/sheet gauge; gauge numbers run
+inverse to thickness: bound the number as the words print it and add an
+`.ambiguous` issue if the text may mean thickness), `psf`, `sqMeter`,
+`cuMeter`, `gram`, `kilogram`, `degC`, `degree`/`arcMinute`/`arcSecond`
+(angles), `wattHour`, `kilowattHour`, `pH`, `hertz`, `megahertz`, `acreFoot`,
+`boardFoot`, `sack`, `person`, `dimensionless` (coefficients, factors),
+`times` (a bare multiple), `.item "<thing>"` (a counted thing: "per tow" is
+`.per (usd 60) (.item "tow")`, "per animal", "per renewal term", "per
+regular court meeting"), `.quot a b` (compound unit: feet per second
+`.quot .foot .second`, acre-feet per acre `.quot .acreFoot .acre`, inches
+per hour `.quot .inch .hour`), `.prod a b`. `.other` stays only for a unit
+none of these covers.
+
+**Quantities** (`Qty`), new:
+
+| text | write |
+|---|---|
+| "-40°F" | `.neg (qty 40 .degF)` |
+| "7 feet 6 inches (7'6\")", "two feet six inches" | `.sum [qty 7 .foot, qty 6 .inch]` |
+| "33 degrees, 41 minutes, 24 seconds" | `.sum [qty 33 .degree, qty 41 .arcMinute, qty 24 .arcSecond]` |
+| "8:00" (min:sec) | `.sum [qty 8 .minute, qty 0 .second]` |
+| "the greater of five dog-lengths or 10 feet" | `.max [.times ⟨5, 0⟩ (.var "length of the dog"), qty 10 .foot]` |
+| "the lesser of $X or the cost", "whichever is less" | `.min [usd X, .var "cost of ..."]` |
+| "greater of $X or 100% of cost" | `.max [usd X, .pctOf ⟨100, 0⟩ (.var "cost of the work")]` |
+| "300 feet plus one-half of the right-of-way" | `.sum [qty 300 .foot, .times ⟨5, 1⟩ (.var "width of the right-of-way")]` |
+| "fifty percent plus one" of the members | `.sum [.pctOf ⟨50, 0⟩ (.var "appointed members"), qty 1 .count]` |
+| "1.25 times the operating pressure", "2 x the contributing area" | `.times ⟨125, 2⟩ (.var "operating pressure")` |
+| "3.3 million" (population) | `.scaled (dec 33 1 .person) "million" 1_000_000` |
+| "3:1", "3H:1V", drawing scale "1\" = 20'" | `.ratio (qty 3 .dimensionless) (qty 1 .dimensionless)`, `.ratio (qty 3 (.item "horizontal")) (qty 1 (.item "vertical"))`, `.ratio (qty 1 .inch) (qty 20 .foot)` |
+| A.M. Best "A-VII" | `.grade "A.M. Best" "A-VII"` (with `.ge`) |
+| "2:00 p.m. CST" | `.clockIn 1400 "CST"` |
+| the structure's height, the bonds' final maturity, members present | `.var "<what>"` (a fact of the case, not set by anyone; `.param` stays for values someone sets) |
+
+**Bounds** (`Bound`), new: `.oneOf [q1, q2]` ("4\" or 8\"", "135 or
+190 °F"), `.outside lo hi` (applies below `lo` or above `hi`), `.range lo hi
+loIncl hiIncl` (ends inclusive or not as printed: "at least 2% and less than
+5%" is `.range (qty 2 .percent) (qty 5 .percent) true false`), `.tol nominal
+plusMinus` ("±2%"), `.positive` ("any amount"). A frequency "at least
+quarterly" is `.ge (.per (qty 1 .count) .quarter)`.
+
+**Timing**, new: `.opensBefore d e` (not earlier than d before e: renewal
+windows), `.priorTo e` ("prior to occupancy", no duration), `.through d e`
+(lasts until d after e: "for one year thereafter", a one-year bar on repeat
+petitions), `.during "<period>"` ("during tenure", "during construction"),
+`.span start end` (window with both ends: "not earlier than 20 days prior ...
+nor later than 48 hours after" is `.span (.opensBefore (qty 20 .day) "the
+sale") (.within (qty 48 .hour) "the sale")`), `.anyOf [..]` ("during tenure
+or for one year thereafter" is `.anyOf [.during "tenure", .through (qty 1
+.year) "the end of tenure"]`), `.latest [..]` / `.earliest [..]` ("the later
+of", "whichever occurs first"), `.daily start end` (clock window, wraps past
+midnight when start > end: "10 p.m. to 6 a.m." is `.daily (.clock 2200)
+(.clock 600)`; never `.between` on clocks), `.onDays [.mon, ...] t` (windows
+by weekday), `.asOf when "<what>"` (a reference date fixing a version, such
+as a FIRM effective date; not a time limit). "Not less than 5 years or as
+long as the structure exists" is `.lasting (.max [qty 5 .year, .var "life of
+the structure"])`. A recurring deadline ("on or before January 1 of each
+year") stays `.by_ (.dayOfYear 101)` plus `.every (qty 1 .year)`.
+
+**Conditions**, new: `.time t`, a time condition: "between the hours of 10
+p.m. and 6 a.m." is `.time (.daily (.clock 2200) (.clock 600))`.
+
+**Sanctions**, new: `.asProvided ref "<gloss>"` (the penalty a cited law
+provides: "criminal penalties" under a statute), `.violationOf ref` ("is a
+violation of this Ordinance / the permit" with no sanction stated there),
+`.eachSeparate "<unit>"` (each door, hour, animal, record, officer denied
+entry, permit transferred), `.discretionary s` ("may be subject to",
+"grounds for": `.discretionary .revokePermit`), `.voidPermit` (void,
+invalid, "becomes invalid"), `.reject "<what>"` (protest rejected, bid
+non-responsive), `.waiverOfRights "<what>"`, `.discipline "<what>"`
+(employment discipline up to termination), `.withhold "<what>"` (payment
+withheld, no entitlement to payment), `.administrative "<what>"`
+(delinquency listing, failed inspection, debarment), `.liability "<what>"`
+(civil liability, costs, joint and several). An ungraded "misdemeanor" stays
+`.offense none` with a gloss; "criminal penalties" set by a statute is
+`.asProvided`.
+
+**Kinds**, new (pick these over the nearest old fit):
+
+* `.validity` (needs `timing`): how long a permit, license, approval or
+  registration stays in force; license terms. Not `.deadline`.
+* `.liability` (needs `act`): allocates, limits or excludes civil
+  liability: joint and several liability, "the County is not liable",
+  immunity, indemnity, latent-defect clauses, "may be required by law to
+  assume" (with the law as `Cond.ref`).
+* `.target` (needs `vals` or `table`): a non-binding numeric goal.
+* `.undertaking` (needs `act`): what a person certifies or promises by
+  signing a form, certification or affidavit.
+* `.contractTerm` (needs `act`): a term an agreement must contain; `who` is
+  the party it binds.
+* `.designation` (needs `act`): designates a person, place, trustee, agent or
+  venue.
+* `.ground` (needs `act`): a ground for denial, suspension or revocation;
+  `sanctions` says what follows (`.denyPermit`, `.discretionary
+  .revokePermit`).
+* `.localAmendment` (needs `refs`): the county amends the text of an adopted
+  model code ("Section 105.1.1 is amended to read ..."). `.amendment` stays
+  for repeal or supersession of county law.
+
+A fee may now be a rate in percent per period (interest: `.per (dec 10 0
+.percent) .year`), a percentage of a price (`.pctOf`), or a derived amount
+(`.max`/`.min`/`.sum` of money or params), and a `.per (.param ..) u`.
+
+**Norm fields**, new:
+
+* `discretionary := true`: the act is at the actor's discretion where the
+  kind does not already say so: a fee that "may be charged", a cost the
+  County "may recover".
+* `table := [{ label := "...", cond := [..], vals := [..], notes := [..] }]`:
+  a table, one `Row` per printed row (label = first column; `cond` = the
+  other key columns; `vals` = the value columns, each `what` naming its
+  column; `notes` = footnote markers and their text as printed). Use it
+  instead of flattening a table into `vals` and prose. Formulas stay prose in
+  `act`.
+
+**Asides**, new: kinds `.attestation` (signature, seal, notary, jurat,
+"ATTEST" blocks), `.bibliography` (references, resources, acknowledgements
+lists), `.recital` (WHEREAS clauses, approval and history recitals,
+background narratives that state no rule); and fields `issues` (a worked
+example that disagrees with its rule, a footnote that differs from its
+near-duplicate) and `model` (a rules-block example theorem).
+
+**`.differs` without a cluster**: when a near-duplicate is not in
+`dups.json`, use cluster `"unclustered"`; for a reprint inside a containing
+provision, `"containment"`.
 
 ## 5. The kinds, one tiny example each
 
@@ -345,10 +500,81 @@ obligation/deadline and a penalty).
   regulations" to the county anchor it means (use `prov`/`show`; anchors are
   long: copy them exactly). References in history notes and editor's notes
   belong on the `Aside`.
+* **Outside codes and standards** ("an ANSI S1.4 Type 1 or Type 2 sound level
+  meter", "NFPA 72", "40 CFR 122.26", "the 2021 International Fire Code"):
+  see section 6a.
 * **History, notes, captions** go into `asides`; a line mixing a rule and a
   history tag is covered by the norm.
 
+## 6a. Outside codes and standards
+
+Provisions often lean on a document outside this corpus: a federal statute or
+regulation, the Texas Administrative Code, a model code (IFC, IBC, NEC), or an
+industry standard (ANSI, NFPA, ASTM).
+
+1. **Cite it as printed.** Put `.ext "<designation exactly as printed>"` in
+   `refs`, e.g. `.ext "A.N.S.I. S1.4-1984/85A"`. Do not modernize the number.
+   If you know the designation has been superseded, say so in a `.stale`
+   issue, and only if the text itself shows it.
+2. **Formalize what the county text says about it, not what it contains.**
+   "measurement shall be made with a Type 1 or Type 2 calibrated sound level
+   meter ... as specified by A.N.S.I. S1.4" becomes an obligation whose `cond`
+   names the meter class and the weighting. What makes a meter Type 1 is
+   inside the standard: name it as a `.paramRef` to the `.ext` ref. Never fill
+   it in from memory.
+3. **Terms the standard defines** ("Type 1", "A-weighting", "slow response")
+   stay in the words the text prints, with the `.ext` ref that defines them.
+4. **Ask before pulling in a large code.** If a clause adopts a whole code or a
+   long standard by reference ("the International Fire Code, 2021 edition, is
+   adopted", "in accordance with NFPA 70"), so that modelling it would mean
+   formalizing that document, do not fetch it, do not formalize it, and do not
+   skip it silently. Formalize the adopting clause, add a `.gap` issue saying
+   which document it pulls in, and list it under "Outside documents" in your
+   report (section 10, item 6) so the owner can decide. A single short
+   provision the clause needs (one CFR section, one TAC rule) is also listed
+   there, with the clause that needs it. Wait to be told before reading it.
+5. **Entities, not documents.** When the clause names another government or
+   body rather than a document ("the State of Louisiana", "a federal agency",
+   "any adjoining state"), find its stub in `TxLaw/Entities.lean` and put
+   `.stub "<id>"` in `refs` (e.g. `.stub "LA"`, `.stub "federal"`,
+   `.stub "tx-senate"`); `shard.problems` checks the id exists. Keep `.ext`
+   for documents. "Any adjoining state" is the four `.stub`s of
+   `neighbors .TX` (AR, LA, NM, OK) unless the text says otherwise; if it
+   might reach Mexican states, add an `.ambiguous` issue. If no stub exists,
+   use `.ext` with the name as printed and list the entity in your report; do
+   not add stubs yourself.
+6. **Links.** The viewer (`viewer/app.js`, table `STANDARDS`) turns citations
+   of the CFR, U.S.C., Texas Administrative Code, NFPA standards and ANSI S1.4
+   into links. If your shard cites a standard in a form it does not link, name
+   the form in your report. Do not edit the viewer yourself.
+
 ## 7. Narrative provisions
+
+**Shard S44** (`S44a`, `S44b`) holds every `narrative` or `external`
+provision not already taken in by another shard (`shards.json` lists the ones
+other shards formalized under `narrative_covered_elsewhere`). Formalize them
+line by line like the others:
+
+* a purpose statement, findings that state a purpose, a mission statement:
+  `.purpose`; a severability clause: `.severability`; a liberal-construction,
+  cumulative-effect or "construed to" clause: `.construction`; a savings
+  clause or a repeal: `.amendment`; an authority recital that grants or
+  claims power: `.power` (or `.purpose` when it only recites the source of
+  authority, with the statute in `refs`); a definitions-introducing sentence:
+  `.construction` or `.scope`; a list of acronyms: one `.definition` per
+  acronym; an initial registered office/agent or a list of incorporators:
+  `.record`; "Repealed" sections: an `.amendment` norm if the text states the
+  repeal, otherwise a `.history` aside.
+* **external** provisions (a figure, a linked PDF, a drawing, a pointer to
+  25 TAC ch. 228, an outside sign code): an `.adoption` norm whose `refs`
+  names the outside document as printed (`.ext "<as printed>"`, or the county
+  provision / state code that holds it), with a `.gap` issue saying the
+  document is not in the data.
+* asides for what carries no rule: `.history`, `.caption` (titles, headings
+  in the text), `.recital` (WHEREAS clauses, approval recitals, backgrounds),
+  `.bibliography` (references, resources, acknowledgements), `.attestation`.
+
+Other shards:
 
 Only `encoded` provisions are in shards. If, reading around your shard, you
 find a provision marked `narrative` or `external` in
@@ -409,3 +635,8 @@ End with a short report (your final message):
 4. Narrative/external provisions you formalized (section 7), one line each.
 5. Anything the schema could not express well, with the norm ids where you
    made do. Do not edit `Norm.lean` yourself.
+6. Outside documents (section 6a): each code or standard a clause adopts or
+   depends on, as printed, with the norm ids that cite it, whether it is a
+   whole code or one provision, and whether its text is free to read. Mark
+   the ones that would pull in a large code, so the owner can decide whether
+   to add them.

@@ -656,4 +656,96 @@ example : combinedMax { highestClass := true, days := 30 }
 -- change on day 400 to day 490.
 example : fReviewDue 0 730 (some 400) = 490 := by decide
 
+namespace CaseLaw
+
+/-- `isPerson`, `a`, and everything built on them. -/
+def electricCooperativeIsPerson : OpenQuestion where
+  sections := [(.UT, "15.035"), (.UT, "11.003"), (.UT, "15.023")]
+  question := "Section 11.003(14) says a 'person' does not include an electric cooperative; \
+    § 15.035(3) says that for administrative penalties 'person' includes one. Is an electric \
+    cooperative a 'person' who may be penalized under § 15.023(a)?"
+  assumed := "Yes: § 15.035, the specific and later provision, prevails (`isPerson`); an entity \
+    neither section names is treated as not shown to be a person."
+
+/-- `d`, `perViolationMax`, `maxAdmin`, `exposure`, `not_top_class_is_5000`. -/
+def dLimitScope : OpenQuestion where
+  sections := [(.UT, "15.023")]
+  question := "Does the $5,000 limit for violations outside the highest class in § 15.023(d) \
+    also bind the $1,000,000 caps of (b-1) and (b-2), which are 'notwithstanding Subsection (b)' \
+    only, and is the $5,000 measured per violation (each day where the text makes each day a \
+    separate violation)?"
+  assumed := "Yes to both: (d) applies to (b), (b-1) and (b-2), per violation (`d`, `perViolationMax`)."
+
+/-- `exposure`, `combinedMax` (the `.includesRules` reading); see `b1_weather_two_answers`. -/
+def b1ReachesRules : OpenQuestion where
+  sections := [(.UT, "15.023"), (.UT, "35.0021"), (.UT, "38.075")]
+  question := "Is a violation of a commission rule adopted under § 35.0021 or § 38.075 'a violation \
+    of ... a provision of Section 35.0021 or 38.075' under § 15.023(b-1), so that the $1,000,000 \
+    cap applies rather than the $25,000 cap of (b)?"
+  assumed := "Yes: `exposure` uses `WeatherReading.includesRules`."
+
+/-- `exposure`, `combinedMax` (the `.perDay` reading); see `b2_days_two_answers`. -/
+def b2PerDay : OpenQuestion where
+  sections := [(.UT, "15.023")]
+  question := "Section 15.023(b-2) omits the sentence in (b) and (b-1) that each day a violation \
+    continues or occurs is a separate violation. Is each day of a continuing § 39.360 failure a \
+    separate violation for the $1 million cap?"
+  assumed := "Yes: `exposure` counts (b-2) violations per day (`DayReading.perDay`)."
+
+/-- `e`, `minDisgorgement`. -/
+def disgorgementWithoutPenalty : OpenQuestion where
+  sections := [(.UT, "15.023"), (.UT, "15.024")]
+  question := "Section 15.023(e) requires disgorgement for a § 39.157 violation 'in addition to the \
+    assessment of a penalty'. Must the commission order disgorgement when it finds a § 39.157 \
+    violation but assesses no penalty?"
+  assumed := "Yes: the duty attaches whenever a § 39.157 violation is found (`e`, `minDisgorgement`), \
+    since § 15.024(f) speaks of 'a penalty or disgorgement order'."
+
+/-- `fReviewDue`, `review_never_later_than_two_years`, `review_timely_iff`. -/
+def designChangeBeforeReview : OpenQuestion where
+  sections := [(.UT, "15.023")]
+  question := "Under § 15.023(f) a voluntary mitigation plan must be reviewed 'not later than the \
+    90th day after the implementation date of a wholesale market design change'. Does a review \
+    held on or after a design change's implementation date but within those 90 days satisfy that \
+    requirement for the change?"
+  assumed := "Yes: a change implemented on or before the last review is answered by that review \
+    (`fReviewDue`)."
+
+/-- `combinedMax` (the `.firstVerbOnly` reading); see `knowingly_two_answers`. -/
+def knowinglyScope : OpenQuestion where
+  sections := [(.UT, "15.028")]
+  question := "In § 15.028(a), does 'knowingly' modify only 'violates this title', or also 'fails \
+    to perform a duty imposed on it' and 'fails or refuses to obey an order ...'?"
+  assumed := "Only 'violates this title' (`KnowinglyReading.firstVerbOnly`, used by `combinedMax`)."
+
+/-- `combinedMax` (the `.ownGround` reading); see `pay_phone_two_answers`. -/
+def payPhoneOwnGround : OpenQuestion where
+  sections := [(.UT, "55.178"), (.UT, "15.028")]
+  question := "Is § 55.178(c) ('A provider that violates this section ... is subject to a civil \
+    penalty as provided by Section 15.028 unless' it cures within 14 days) its own ground of civil \
+    liability without the knowledge element of § 15.028(a), or does it only add a cure to \
+    § 15.028(a)?"
+  assumed := "Its own ground, with no knowledge element (`PayPhoneReading.ownGround`, used by \
+    `combinedMax`)."
+
+/-- `combinedMax` (the `.perDay` count for providers); see `c_silent_on_pay_phones`. -/
+def payPhonePerDay : OpenQuestion where
+  sections := [(.UT, "15.028")]
+  question := "Section 15.028(c) makes each day a separate violation only for 'a public utility or \
+    affiliate'. Is each day of a customer-owned pay telephone service provider's continuing \
+    conduct also a separate violation under § 15.028(b)?"
+  assumed := "Yes: `combinedMax` counts a provider's violations per day (`civilViolations .perDay`)."
+
+theorem electricCooperativeIsPerson_settled : Settled electricCooperativeIsPerson := sorry
+theorem dLimitScope_settled : Settled dLimitScope := sorry
+theorem b1ReachesRules_settled : Settled b1ReachesRules := sorry
+theorem b2PerDay_settled : Settled b2PerDay := sorry
+theorem disgorgementWithoutPenalty_settled : Settled disgorgementWithoutPenalty := sorry
+theorem designChangeBeforeReview_settled : Settled designChangeBeforeReview := sorry
+theorem knowinglyScope_settled : Settled knowinglyScope := sorry
+theorem payPhoneOwnGround_settled : Settled payPhoneOwnGround := sorry
+theorem payPhonePerDay_settled : Settled payPhonePerDay := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.UT.UtilityPenaltyCaps

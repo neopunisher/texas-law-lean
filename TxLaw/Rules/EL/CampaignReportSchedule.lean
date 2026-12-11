@@ -513,4 +513,58 @@ example : toDay ⟨2024, 12, 31⟩ - toDay ⟨2024, 1, 1⟩ + 1 = 366 ∧
     (s063c 2024 {}).due - (s063c 2024 {}).last = 15 := by
   simp [s063c, toDay, daysBeforeYear, daysBeforeMonth, leapDay, isLeap]
 
+namespace CaseLaw
+
+/-- `asApplicable`, hence `s063b`, `s063c`, `s064b`; see `as_applicable_two_readings`. -/
+def whichFirstDayApplies : OpenQuestion where
+  sections := [(.EL, "254.063"), (.EL, "254.064")]
+  question := "When more than one of the first days listed in § 254.063(b)-(c) or § 254.064(b) \
+    exists (the named date, the day the treasurer appointment is filed, the day after the \
+    last report's period), which one does \"as applicable\" select?"
+  assumed := "The latest of them (`asApplicable`), so a report does not re-cover days an \
+    earlier report covered."
+
+/-- `s063c`; see `jan15_same_year_is_too_early`. -/
+def januaryFifteenYear : OpenQuestion where
+  sections := [(.EL, "254.063")]
+  question := "§ 254.063(c) says the second report is due \"not later than January 15\" \
+    without naming a year: which January 15?"
+  assumed := "January 15 of the year after the period covered (`s063c`)."
+
+/-- `s064d` (its `notApplicable` test). -/
+def afterAReportingPeriod : OpenQuestion where
+  sections := [(.EL, "254.064")]
+  question := "In § 254.064(d), does a person \"become an opposed candidate after a reporting \
+    period prescribed by Subsection (b) or (c)\" once the (b) period has ended (after the \
+    40th day before election day), or only after some other point, such as the end of the \
+    (c) period?"
+  assumed := "Once the (b) period has ended: (d) applies to a person who becomes opposed \
+    after the 40th day before election day (`s064d`)."
+
+/-- `s064d` (its `noBOrCPeriod` result); see `d_two_reports_cover_the_day`,
+`d_last_nine_days_two_readings`. -/
+def whichReportCoversThePeriod : OpenQuestion where
+  sections := [(.EL, "254.064"), (.EL, "254.063")]
+  question := "In § 254.064(d), is \"the report covering the period during which the person \
+    becomes an opposed candidate\" only a (b) or (c) report, or any report covering that \
+    day, such as a § 254.063 semiannual report or a § 254.064(e) runoff report?"
+  assumed := "Only a (b) or (c) report; for a day after the 10th day before election day no \
+    report qualifies and `s064d` gives `noBOrCPeriod`."
+
+/-- `s064d` (the `last` of its report); see `d_report_contains_eight_day_period`. -/
+def dReportEndDay : OpenQuestion where
+  sections := [(.EL, "254.064")]
+  question := "§ 254.064(d) says when the first report's period begins and when the report \
+    is due, but not when its period ends: where does it end?"
+  assumed := "Where the (c) report it replaces ends, the 10th day before election day \
+    (`s064d`)."
+
+theorem whichFirstDayApplies_settled : Settled whichFirstDayApplies := sorry
+theorem januaryFifteenYear_settled : Settled januaryFifteenYear := sorry
+theorem afterAReportingPeriod_settled : Settled afterAReportingPeriod := sorry
+theorem whichReportCoversThePeriod_settled : Settled whichReportCoversThePeriod := sorry
+theorem dReportEndDay_settled : Settled dReportEndDay := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.EL.CampaignReportSchedule

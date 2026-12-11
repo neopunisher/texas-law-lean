@@ -421,7 +421,7 @@ example : lawful1007 { moRate := 50_00, debtRate := 10_00, debtNeed := 15_00,
 example : lawful1013 { moRate := 45_00, debtRate := 20_00, debtNeed := 20_00,
                        voterLimit := 60_00, bondsIssued := true } = false := by decide
 
-/-! ### Questions for case law: recorded, not decided; no `Settled` statement. -/
+/-! ### Questions for case law: recorded, not decided. -/
 
 namespace CaseLaw
 
@@ -444,6 +444,52 @@ def revenueBondTax1014 : OpenQuestion where
   assumed := "Yes, on the literal words of § 1014.251(b)(1) (`b1014_251`). This is the \
     weaker reading: § 1014.205, the specific provision, points the other way \
     (`b1014_251_specific`)."
+
+/-- `a1007_251`, `a1014_251`, and so `lawful1007`, `lawful1014` and the
+theorems built on them. -/
+def shallImposeMeansPositiveRate : OpenQuestion where
+  sections := [(.SD, "1007.251"), (.SD, "1014.251")]
+  question := "Does 'the board shall impose a tax' in §§ 1007.251(a) and 1014.251(a) \
+    require a positive rate every year, or may the board set a rate of zero (for \
+    example when other income suffices, § 1014.252(b))?"
+  assumed := "A positive total rate is required (`a1007_251`, `a1014_251`)."
+
+/-- `s1007_252`, `a1014_252` (against `s1007_252_moOnly`, `a1014_252_moOnly`),
+and `ch1007_reading_matters`, `ch1014_reading_matters_without_bonds`. -/
+def theTaxIncludesBondRate : OpenQuestion where
+  sections := [(.SD, "1007.251"), (.SD, "1007.252"), (.SD, "1014.251"), (.SD, "1014.252"),
+    (.CN, "9.9")]
+  question := "Does the 75-cent limit on 'the tax' in §§ 1007.252 and 1014.252(a) cover \
+    the whole tax, including the rate for bonds and assumed indebtedness \
+    (§§ 1007.251(b)(1), 1014.251(b)(1)), or only the operating tax?"
+  assumed := "The whole tax, bond rate included (`s1007_252`, `a1014_252`), as Const. \
+    Art. IX, § 9 caps bonds, assumed debt and operations together; not \
+    `s1007_252_moOnly` or `a1014_252_moOnly`."
+
+/-- `b1013_202`, `b1014_202`, and so `ch1014_reading_matters_without_bonds`. -/
+def bondSectionCapOnlyWithBonds : OpenQuestion where
+  sections := [(.SD, "1013.202"), (.SD, "1014.202")]
+  question := "Do §§ 1013.202(b) and 1014.202(b) ('the tax required by this section \
+    together with any other ad valorem tax') limit the district's taxes in a year when \
+    no general obligation bonds have been issued under §§ 1013.201 or 1014.201?"
+  assumed := "No: they apply only once general obligation bonds are issued \
+    (`b1013_202`, `b1014_202`); §§ 1013.252(b) and 1014.252(a) still cap the rate."
+
+/-- `a1013_252`, `lawful1013`, `ch1013_satisfiable_iff`,
+`voter_limit_can_bind_bond_tax`. -/
+def voterLimitCoversBondTax : OpenQuestion where
+  sections := [(.SD, "1013.252"), (.SD, "1013.202"), (.CN, "9.11")]
+  question := "Does the voter-approved limit of § 1013.252(a) cap the general obligation \
+    bond tax of § 1013.202(a) as well as the operating tax?"
+  assumed := "Yes: the total rate must stay within the voters' limit (`a1013_252`), as \
+    Const. Art. IX, § 11(c) makes the bonds payable from the § 11(b) tax."
+
+theorem bondNeedAboveCap_settled : Settled bondNeedAboveCap := sorry
+theorem revenueBondTax1014_settled : Settled revenueBondTax1014 := sorry
+theorem shallImposeMeansPositiveRate_settled : Settled shallImposeMeansPositiveRate := sorry
+theorem theTaxIncludesBondRate_settled : Settled theTaxIncludesBondRate := sorry
+theorem bondSectionCapOnlyWithBonds_settled : Settled bondSectionCapOnlyWithBonds := sorry
+theorem voterLimitCoversBondTax_settled : Settled voterLimitCoversBondTax := sorry
 
 end CaseLaw
 

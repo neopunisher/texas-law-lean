@@ -488,6 +488,11 @@ def doesOfficerIncludeInvestigator : OpenQuestion where
     federal special investigator?"
   assumed := "No, read literally (`officer`)."
 
+theorem whichSubsectionBGoverns_settled : Settled whichSubsectionBGoverns := sorry
+theorem whichExceptionGoverns_settled : Settled whichExceptionGoverns := sorry
+theorem doesBDash1Lower_settled : Settled doesBDash1Lower := sorry
+theorem doesOfficerIncludeInvestigator_settled : Settled doesOfficerIncludeInvestigator := sorry
+
 end CaseLaw
 
 end TxLaw.Rules.PE.EvadingArrest

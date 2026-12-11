@@ -1,0 +1,8637 @@
+{
+ "about": "Norms (and asides/helpers) of the first formalization run that approximate the text, with the construct of the extended schema (TxLaw/Harris/Norm.lean, BRIEF.md section 4a) that expresses each faithfully. Found from the workers' and verifiers' notes and by scanning every shard file for UoM/Timing/Sanction `.other`, one `.role`/`.body`/`.official` naming several actors, passive-voice actors chosen by inference, clock windows, greater/lesser-of, plus-one quorums, tolerances, sets, compound measures, negative values, tables, validity periods typed as deadlines, liability clauses, model-code amendments, numeric goals, discretionary fees and similar. An entry `aside <src>` is an aside; `helper <def>` is a file-level helper that builds several norms. A `fix` is the construct to use; the reviser still reads the text and keeps whatever else the norm needs. `.other` units with no new constructor (ohm, kV, mA, footcandle, MB, SEER, ...) stay as they are and are not listed.",
+ "schema": "TxLaw/Harris/Norm.lean",
+ "brief": "data/harris/norms/BRIEF.md#4a",
+ "total": 871,
+ "by_fix": {
+  "Party.inferred p": 129,
+  "Timing.priorTo \"<event>\"": 101,
+  "Party.anyOf [..] (alternative actors)": 45,
+  "Sanction.administrative \"<what>\"": 33,
+  "Kind.liability": 25,
+  "Kind.contractTerm": 25,
+  "UoM.quot <num> <den>": 22,
+  "Kind.localAmendment": 22,
+  "UoM.item \"<thing>\"": 20,
+  "Kind.validity": 20,
+  "UoM.calendarDay": 17,
+  "Kind.undertaking": 16,
+  "Norm.table": 16,
+  "Party.anyOf [..] (alternative actors) + Party.agentOf": 15,
+  "Norm.table (Row.notes for footnote markers)": 14,
+  "Sanction.discretionary": 12,
+  "Kind.target": 12,
+  "UoM.workingDay": 12,
+  "AsideKind.attestation": 11,
+  "Timing.daily / Cond.time (.daily ..)": 11,
+  "Qty.max [..]": 11,
+  "Party.allOf / Party.eachOf [..] (joint or several actors)": 11,
+  "Kind.ground (sanctions := [.denyPermit])": 11,
+  "Norm.table (one Row per printed row)": 11,
+  "Bound.tol nominal plusMinus": 11,
+  "Sanction.discretionary <sanction>": 10,
+  "Qty.var / Qty.param _ (.inferred p)": 10,
+  "Qty.min [..]": 10,
+  "Qty.max [usd .., .pctOf ⟨100,0⟩ (.var \"cost\")]; Norm.table": 9,
+  "Norm.discretionary := true": 8,
+  "Sanction.liability \"<what>\"": 8,
+  "Sanction.discipline \"<what>\"": 8,
+  "UoM.dimensionless; Norm.table": 8,
+  "UoM.degree (angle) or degF/degC (temperature)": 7,
+  "Timing.through d \"<event>\" / Timing.during": 6,
+  "UoM.gauge (+ .ambiguous issue on inverse sense)": 6,
+  "Sanction.eachSeparate \"<unit>\"": 6,
+  "Qty.clockIn hhmm \"CST\"": 6,
+  "Sanction.discretionary (.administrative ..)": 6,
+  "Qty.ratio (qty 1 .inch) (qty n .foot)": 6,
+  "Timing.every + Timing.by_/on (keep; or Timing.anyOf)": 5,
+  "Timing.during \"<period>\"": 5,
+  "Sanction.withhold \"<what>\"": 5,
+  "Norm.table or Aside .example with issues/model": 5,
+  "Qty.sum [..] (compound measure)": 5,
+  "UoM.pH": 5,
+  "Party.anyOf [..]": 4,
+  "Sanction.voidPermit": 4,
+  "Qty.times k (.var ..)": 4,
+  "Sanction.reject \"<what>\"": 4,
+  "UoM.wattHour": 4,
+  "Bound.positive": 4,
+  "UoM.sack": 4,
+  "Qty.sum [.pctOf p (.var \"<members>\"), qty 1 .count]": 3,
+  "Timing.anyOf [.during .., .through ..]": 3,
+  "Timing.every (qty 1 .quarter)": 3,
+  "Sanction.waiverOfRights": 3,
+  "Sanction.waiverOfRights \"<what>\"": 3,
+  "Timing.daily (.clock ..) (.clock ..) [/ onDays]": 3,
+  "Sanction.violationOf <ref>": 3,
+  "UoM.dimensionless": 3,
+  "Party.inferred / .unspecified": 3,
+  "UoM.gram": 3,
+  "Qty.ratio (qty 3 (.item \"horizontal\")) (qty 1 (.item \"vertical\"))": 3,
+  "Qty.var \"actual expenses\"; Kind.liability or obligation (not fee)": 2,
+  "Party.allOf [..]": 2,
+  "Timing.earliest [..]": 2,
+  "UoM.gauge": 2,
+  "Cond.time (.daily (.clock ..) (.clock ..))": 2,
+  "Sanction.asProvided <ref> \"<gloss>\"": 2,
+  "Kind.fee (percent-per-year rate now accepted)": 2,
+  "Party.eachOf [..]": 2,
+  "Sanction.asProvided <ref> \"criminal penalties\"": 2,
+  "Qty.scaled (dec 33 1 .person) \"million\" 1_000_000": 2,
+  "Qty.scaled (dec .. .person) \"million\" 1_000_000": 2,
+  "Kind.liability (+ Cond.ref GV 2269.363)": 2,
+  "Sanction.discipline": 2,
+  "Sanction.reject": 2,
+  "UoM.calendarDay; Qty.clockIn .. \"CST\"": 2,
+  "Sanction.reject \"bid non-responsive\"": 2,
+  "Sanction.withhold": 2,
+  "UoM.quarter": 2,
+  "Qty.var \"final maturity of the bonds\"": 2,
+  "UoM.psf": 2,
+  "Party.inferred": 2,
+  "Qty.sum [qty 7 .foot, qty 6 .inch]": 2,
+  "Sanction.eachSeparate": 2,
+  "Sanction.violationOf (.county 28 ..)": 2,
+  "Bound.range lo hi loIncl hiIncl": 2,
+  "Timing.priorTo \"delivery of the compost\"": 2,
+  "Sanction.discretionary (.administrative \"failed inspection\")": 2,
+  "UoM.person": 2,
+  "Qty.times k (.var \"<daily supply/flow>\") or UoM.item": 2,
+  "UoM.megahertz": 2,
+  "Qty.neg (qty n .degF)": 2,
+  "Qty.neg": 2,
+  "Kind.designation": 2,
+  "Qty.sum [qty 33 .degree, qty 41 .arcMinute, qty 24 .arcSecond]; Qty.ratio": 2,
+  "Qty.sum [qty 33 .degree, qty 41 .arcMinute, qty 24 .arcSecond]": 2,
+  "Qty.sum [qty n .foot, qty 6 .inch]": 2,
+  "Timing.upon \"<event>\"": 2,
+  "UoM.foot": 2,
+  "UoM.sack (.quot .sack .cuYard)": 2,
+  "Aside.issues": 2,
+  "Timing.span (.opensBefore ..) (..)": 1,
+  "Timing.anyOf / Timing.every (qty 2 .year) + Timing.on": 1,
+  "UoM.item \"school grade\" (Bound.between)": 1,
+  "Bound.ge (.per (qty 1 .count) .quarter)": 1,
+  "Qty.sum [.pctOf ⟨50,0⟩ (.var \"members\"), qty 1 .count]": 1,
+  "Bound.ge (.per (qty 1 .count) .month)": 1,
+  "Qty.sum [.pctOf ⟨50,0⟩ (.var \"appointed membership\"), qty 1 .count]": 1,
+  "Cond.time (.daily (.clock 2200) (.clock 600))": 1,
+  "Qty.max [.times ⟨5,0⟩ (.var \"length of the dog\"), qty 10 .foot]": 1,
+  "UoM.item \"animal\"": 1,
+  "Kind.liability / Sanction.liability": 1,
+  "Sanction.eachSeparate \"animal\"": 1,
+  "UoM.item \"renewal term\"": 1,
+  "Timing.opensBefore (qty 30 .day) \"filing\"": 1,
+  "Timing.span (.opensBefore (qty 20 .day) ..) (.within (qty 48 .hour) ..)": 1,
+  "Timing.span (.opensBefore ..) (.within ..) / Timing.opensBefore": 1,
+  "Kind.fee (percent rate accepted)": 1,
+  "Timing.anyOf [.during \"tenure\", .through (qty 1 .year) \"end of tenure\"]": 1,
+  "Party.eachOf [.county, .role \"subrecipient\"]": 1,
+  "Qty.grade \"A.M. Best\" \"A-VII\"": 1,
+  "Sanction.administrative \"delinquency\"": 1,
+  "Sanction.administrative / Sanction.withhold": 1,
+  "Norm.table; UoM.acreFoot / UoM.quot .acreFoot .acre": 1,
+  "Norm.table or Aside .example with model": 1,
+  "UoM.quot .foot .second": 1,
+  "Qty.max [qty 300 .foot, .var \"height of the structure\"]": 1,
+  "Timing.daily (.clock 2200) (.clock 800) / Cond.time": 1,
+  "Timing.onDays [..] (.daily ..)": 1,
+  "Party.anyOf [.taxAssessorCollector, .lawEnforcement]": 1,
+  "Party.anyOf [.countyAttorney, .agentOf .countyAttorney]": 1,
+  "UoM.item \"tow\"": 1,
+  "Sanction.violationOf (.county 28 ..) + Sanction.discretionary .suspendPermit": 1,
+  "Qty.per (.param ..) .year (fee shape now accepts it)": 1,
+  "Qty.min [qty 3 .inch, .pctOf ⟨50,0⟩ (.var \"grass height\")]": 1,
+  "AsideKind.example with Aside.issues": 1,
+  "UoM.acreFoot": 1,
+  "Qty.times ⟨2,0⟩ (.var \"contributing area\")": 1,
+  "UoM.sqMeter": 1,
+  "Norm.table; Qty.sum [qty m .minute, qty s .second]": 1,
+  "Timing.lasting (.max [qty 5 .year, .var \"life of the structure\"])": 1,
+  "Timing.lasting (.max [.., .var ..])": 1,
+  "UoM.boardFoot": 1,
+  "Sanction.liability": 1,
+  "UoM.degC": 1,
+  "UoM.kilowattHour": 1,
+  "Qty.sum [qty 13 .foot, qty 6 .inch]": 1,
+  "Qty.sum [qty 3 .foot, qty 5 .inch]": 1,
+  "Bound.oneOf [qty 4 .inch, qty 8 .inch]": 1,
+  "Bound.oneOf [qty 135 .degF, qty 190 .degF]": 1,
+  "Bound.oneOf [..]": 1,
+  "Qty.neg (qty 20 .degF); UoM.degC": 1,
+  "Bound.between (.neg (qty 52 .degF)) (qty 152 .degF)": 1,
+  "Qty.max/Qty.times ⟨125,2⟩ (.var ..)": 1,
+  "Qty.times k (.var \"<what is multiplied>\")": 1,
+  "UoM.gauge (.ge)": 1,
+  "Bound.outside (qty 20 ..) (qty 600 ..)": 1,
+  "Qty.sum [qty 2 .foot, qty 6 .inch]": 1,
+  "Qty.sum [qty 3 .foot, qty 6 .inch]": 1,
+  "Qty.pctOf p (.var \"tree canopy\")": 1,
+  "UoM.quot .acreFoot .acre": 1,
+  "Timing.priorTo": 1,
+  "Timing.priorTo \"occupancy\"": 1,
+  "Timing.asOf (date 2007 6 18) \"FIRM effective date\"": 1,
+  "Qty.sum [qty 300 .foot, .times ⟨5,1⟩ (.var \"width of the right-of-way\")]": 1,
+  "Timing.span (.opensBefore ..) (.before ..)": 1,
+  "Timing.through (qty 1 .year) \"denial\"": 1,
+  "Timing.latest [..]": 1,
+  "Party.inferred / .unspecified (Kind.standard)": 1
+ },
+ "shards": [
+  {
+   "shard": "S01",
+   "file": "TxLaw/Harris/Norms/S01.lean",
+   "count": 6,
+   "revise": [
+    {
+     "id": "1.9.evidence",
+     "fix": [
+      "Timing.through d \"<event>\" / Timing.during"
+     ],
+     "was": [
+      "Timing.other \"until this Code and the subsequent orders are readopted as a new Code by Commiss\""
+     ]
+    },
+    {
+     "id": "2.IV.A.place",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".official \"County Elected Official or County Department\""
+     ]
+    },
+    {
+     "id": "2.IV.G.resolutions",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"regular court meeting\""
+     ]
+    },
+    {
+     "id": "2.VI.G.removal",
+     "fix": [
+      "Sanction.discretionary <sanction>",
+      "Sanction.discretionary"
+     ],
+     "was": [
+      "Sanction.other \"recognition to speak may be refused at subsequent meetings\"",
+      "discretionary consequence"
+     ]
+    },
+    {
+     "id": "3.5.2.deadline",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"on or before any advertised deadline for the submission of board applications\""
+     ]
+    },
+    {
+     "id": "3.6.1.window",
+     "fix": [
+      "Timing.span (.opensBefore ..) (..)"
+     ],
+     "was": [
+      "two-ended window as .before + .lasting"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S02",
+   "file": "TxLaw/Harris/Norms/S02.lean",
+   "count": 16,
+   "revise": [
+    {
+     "id": "3.clt.XIV.indemnify",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .obligation"
+     ]
+    },
+    {
+     "id": "3.cltb.VI.budgetdue",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before the beginning of the Corporation's fiscal year (July 1 under Art VII)\""
+     ]
+    },
+    {
+     "id": "3.cltb.VI.meetings",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"the Board of Directors or the Committee chair, as appropriate\""
+     ]
+    },
+    {
+     "id": "3.cltb.VIII.circulate",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the time of consideration\""
+     ]
+    },
+    {
+     "id": "3.rca.3.place",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"the Executive Committee, the Board President, or the Vice President in the absen\""
+     ]
+    },
+    {
+     "id": "3.rca.5.statements",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".role \"anyone other than the President or the President's designee\""
+     ]
+    },
+    {
+     "id": "3.hc.5.05.special",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"the Chairperson, the Vice-Chairperson (when performing the duties of the Chairpe\""
+     ]
+    },
+    {
+     "id": "3.hc.5.10.seatpresent",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"chair of the Program, Resource, Quality or Governance Committee\""
+     ]
+    },
+    {
+     "id": "3.hc.6.01.absence",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the meeting being convened\""
+     ]
+    },
+    {
+     "id": "3.hc.9.01.training",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before the member commences service on the Board\""
+     ]
+    },
+    {
+     "id": "3.hc.13.00.censure",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"censure by the Board\""
+     ]
+    },
+    {
+     "id": "aside c a18 [4, 5, 6]",
+     "fix": [
+      "AsideKind.attestation"
+     ],
+     "was": [
+      "signature/seal block as .placeholder"
+     ]
+    },
+    {
+     "id": "aside c b12 [4, 5]",
+     "fix": [
+      "AsideKind.attestation"
+     ],
+     "was": [
+      "signature/seal block as .placeholder"
+     ]
+    },
+    {
+     "id": "aside c r10 [3, 4, 5]",
+     "fix": [
+      "AsideKind.attestation"
+     ],
+     "was": [
+      "signature/seal block as .placeholder"
+     ]
+    },
+    {
+     "id": "aside c \"ARTICLE_TWELVE\" [4, 5, 6]",
+     "fix": [
+      "AsideKind.attestation"
+     ],
+     "was": [
+      "signature/seal block as .placeholder"
+     ]
+    },
+    {
+     "id": "aside c \"ARTICLE_TWELVE\" (lns 7 13)",
+     "fix": [
+      "AsideKind.attestation"
+     ],
+     "was": [
+      "signature/seal block as .history"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S03",
+   "file": "TxLaw/Harris/Norms/S03.lean",
+   "count": 10,
+   "revise": [
+    {
+     "id": "3.HFC.A12.director",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .exemption"
+     ]
+    },
+    {
+     "id": "3.HFC.A13.officer",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .exemption"
+     ]
+    },
+    {
+     "id": "3.HFC.B1.8.reimburse",
+     "fix": [
+      "Qty.var \"actual expenses\"; Kind.liability or obligation (not fee)",
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "mandatory reimbursement as .fee (first-run note)",
+      "unit .other \"meeting attended by the Director\""
+     ]
+    },
+    {
+     "id": "3.HCHC.IV.2.term",
+     "fix": [
+      "Timing.anyOf / Timing.every (qty 2 .year) + Timing.on",
+      "Timing.every + Timing.by_/on (keep; or Timing.anyOf)"
+     ],
+     "was": [
+      "'January of odd-numbered years' as Timing.other (first-run note)",
+      "Timing.other \"appointed in January of odd-numbered years\""
+     ]
+    },
+    {
+     "id": "3.HCHC.V.2.independent",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"HCHC Chair and/or Executive Committee\""
+     ]
+    },
+    {
+     "id": "3.HCHC.X.11.forward",
+     "fix": [
+      "Timing.during \"<period>\""
+     ],
+     "was": [
+      "Timing.other \"during the annual processing period\""
+     ]
+    },
+    {
+     "id": "3.HCHC.X.4.students",
+     "fix": [
+      "UoM.item \"school grade\" (Bound.between)"
+     ],
+     "was": [
+      "grades 4-12 counted as .count (first-run note)"
+     ]
+    },
+    {
+     "id": "3.HCHC.XI.5.replace",
+     "fix": [
+      "Party.allOf [..]"
+     ],
+     "was": [
+      "joint duty of two committees as one .role (first-run note)"
+     ]
+    },
+    {
+     "id": "3.HCHC.XI.6.supplement",
+     "fix": [
+      "Party.allOf [..]"
+     ],
+     "was": [
+      "joint duty of two committees as one .role (first-run note)"
+     ]
+    },
+    {
+     "id": "3.HFC.B2.6.reimburse",
+     "fix": [
+      "Qty.var \"actual expenses\"; Kind.liability or obligation (not fee)"
+     ],
+     "was": [
+      "'actual expenses' as .param; mandatory reimbursement as .fee (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S04a",
+   "file": "TxLaw/Harris/Norms/S04a.lean",
+   "count": 11,
+   "revise": [
+    {
+     "id": "3.idc.B2.06.request",
+     "fix": [
+      "Party.anyOf [..]",
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      "alternative actors in one .official (first-run note)",
+      ".official \"President or Secretary of the Harris County Industrial Development Corporation\""
+     ]
+    },
+    {
+     "id": "3.idc.B4.02.when",
+     "fix": [
+      "Timing.every + Timing.by_/on (keep; or Timing.anyOf)"
+     ],
+     "was": [
+      "Timing.other \"at the first meeting and at each annual meeting in odd-numbered years\""
+     ]
+    },
+    {
+     "id": "3.idc.B5.02.statement",
+     "fix": [
+      "Timing.every + Timing.by_/on (keep; or Timing.anyOf)"
+     ],
+     "was": [
+      "Timing.other \"for each annual meeting\""
+     ]
+    },
+    {
+     "id": "3.idc.B5.03.sign",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"officer or other person designated by the Board\""
+     ]
+    },
+    {
+     "id": "3.pd.10.special",
+     "fix": [
+      "Party.anyOf [..]",
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      "alternative actors (first-run note)",
+      ".official \"Chair of the Public Defender Board, or the Board Members by majority vote\""
+     ]
+    },
+    {
+     "id": "3.pd.11.submit",
+     "fix": [
+      "Party.anyOf [..]",
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      "alternative actors (first-run note)",
+      ".role \"any Board Member, or the Chief Defender\""
+     ]
+    },
+    {
+     "id": "3.scc.XI.liability",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .exemption"
+     ]
+    },
+    {
+     "id": "3.scc.XI.future",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .exemption"
+     ]
+    },
+    {
+     "id": "aside s3 \"ARTICLE_THIRTEEN\" [11, 12, 13, 14, 15]",
+     "fix": [
+      "AsideKind.attestation"
+     ],
+     "was": [
+      "signature/seal block as .history"
+     ]
+    },
+    {
+     "id": "aside s3 \"XIII\" [13, 14, 15, 19, 20, 21, 25, 26, 27]",
+     "fix": [
+      "AsideKind.attestation"
+     ],
+     "was": [
+      "signature/seal block as .history"
+     ]
+    },
+    {
+     "id": "3.pd.9.regular",
+     "fix": [
+      "Bound.ge (.per (qty 1 .count) .quarter)"
+     ],
+     "was": [
+      "per-period frequency as prose Val (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S04b",
+   "file": "TxLaw/Harris/Norms/S04b.lean",
+   "count": 9,
+   "revise": [
+    {
+     "id": "3.cjcc.special",
+     "fix": [
+      "Party.anyOf [..]",
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      "alternative actors (first-run note)",
+      ".official \"Chair of the Criminal Justice Coordinating Council, or the Council members by ma\""
+     ]
+    },
+    {
+     "id": "3.cjcc.quorum",
+     "fix": [
+      "Qty.sum [.pctOf ⟨50,0⟩ (.var \"members\"), qty 1 .count]",
+      "Qty.sum [.pctOf p (.var \"<members>\"), qty 1 .count]"
+     ],
+     "was": [
+      "percentage-plus-count quorum (first-run note)",
+      "percentage-plus-count quorum"
+     ]
+    },
+    {
+     "id": "3.cjcc.evalResults",
+     "fix": [
+      "Timing.every + Timing.by_/on (keep; or Timing.anyOf)"
+     ],
+     "was": [
+      "Timing.other \"in October of each year\""
+     ]
+    },
+    {
+     "id": "3.cjcc.workgroupNotice",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"in advance of each workgroup meeting\""
+     ]
+    },
+    {
+     "id": "3.cjcc.appendixPurpose",
+     "fix": [
+      "Kind.target"
+     ],
+     "was": [
+      "numeric goal as .purpose with vals"
+     ]
+    },
+    {
+     "id": "3.ewb.VII.quorum",
+     "fix": [
+      "Qty.sum [.pctOf p (.var \"<members>\"), qty 1 .count]"
+     ],
+     "was": [
+      "percentage-plus-count quorum"
+     ]
+    },
+    {
+     "id": "3.ewb.VIII.resign",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"the Chair, the Vice Chair or the Secretary of the HCEWB\""
+     ]
+    },
+    {
+     "id": "3.ewb.IX.attend",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"the HCEWB or the DEEO\""
+     ]
+    },
+    {
+     "id": "3.ach.II.meet",
+     "fix": [
+      "Bound.ge (.per (qty 1 .count) .month)"
+     ],
+     "was": [
+      "per-period frequency as prose Val (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S05a",
+   "file": "TxLaw/Harris/Norms/S05a.lean",
+   "count": 5,
+   "revise": [
+    {
+     "id": "3.cfrtf.VII.quorum",
+     "fix": [
+      "Qty.sum [.pctOf ⟨50,0⟩ (.var \"appointed membership\"), qty 1 .count]",
+      "Qty.sum [.pctOf p (.var \"<members>\"), qty 1 .count]"
+     ],
+     "was": [
+      "percentage-plus-count quorum (first-run note)",
+      "percentage-plus-count quorum"
+     ]
+    },
+    {
+     "id": "3.cfrtf.VII.agenda.before",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who places the items on the agenda is not stated (passive voice)"
+     ]
+    },
+    {
+     "id": "3.cfrtf.VIII.elect",
+     "fix": [
+      "Timing.every + Timing.by_/on (keep; or Timing.anyOf)"
+     ],
+     "was": [
+      "Timing.other \"at the first meeting of each year\""
+     ]
+    },
+    {
+     "id": "3.cfrtf.VIII.resign",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"Chair, Vice Chair or Secretary of the CFRTF\""
+     ]
+    },
+    {
+     "id": "3.cfrtf.IX.notice",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who notifies the County Attorney is not stated (passive voice)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S05b",
+   "file": "TxLaw/Harris/Norms/S05b.lean",
+   "count": 25,
+   "revise": [
+    {
+     "id": "5.4.11.9",
+     "fix": [
+      "Qty.var / Qty.param _ (.inferred p)",
+      "Party.inferred p"
+     ],
+     "was": [
+      "guessed setter of a variable cost (first-run note)",
+      "gap: the text names no one who sets or incurs the cost of the medical/surgical proced"
+     ]
+    },
+    {
+     "id": "5.4.14.hold",
+     "fix": [
+      "UoM.workingDay"
+     ],
+     "was": [
+      "\"working days\" recorded as .businessDay"
+     ]
+    },
+    {
+     "id": "5.4.14.dispose",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who may put the animal up for adoption, sell, transfer or euthanize it is not st"
+     ]
+    },
+    {
+     "id": "5.4.15.adopt",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who may adopt out, transfer or sell is not stated (passive voice); HCPH VPH is t"
+     ]
+    },
+    {
+     "id": "5.4.16.euthanize",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who may euthanize is not stated (passive voice)"
+     ]
+    },
+    {
+     "id": "5.5.9.expiry",
+     "fix": [
+      "Timing.earliest [..]"
+     ],
+     "was": [
+      "Timing.other \"or when the rabies vaccination expires, whichever occurs first\""
+     ]
+    },
+    {
+     "id": "5.5.10.void",
+     "fix": [
+      "Sanction.voidPermit"
+     ],
+     "was": [
+      "Sanction.other \"voids the Lifetime License\""
+     ]
+    },
+    {
+     "id": "5.5.11.late",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "5.8.1.microchip.report",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who reports is not stated (passive voice)"
+     ]
+    },
+    {
+     "id": "5.8.3.walls",
+     "fix": [
+      "UoM.gauge",
+      "UoM.gauge (+ .ambiguous issue on inverse sense)"
+     ],
+     "was": [
+      "wire gauge as .other (first-run note)",
+      "unit .other \"gauge\""
+     ]
+    },
+    {
+     "id": "5.8.5.newowner",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who must provide the new owner's name and address is not stated (passive voice)"
+     ]
+    },
+    {
+     "id": "5.11.3.county",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".role \"Harris County acting through Veterinary Public Health or its agents, or other mu\""
+     ]
+    },
+    {
+     "id": "5.13.2.tether",
+     "fix": [
+      "Cond.time (.daily (.clock 2200) (.clock 600))",
+      "Timing.daily / Cond.time (.daily ..)",
+      "Cond.time (.daily (.clock ..) (.clock ..))"
+     ],
+     "was": [
+      "night hours as Cond.fact plus two Vals (first-run note)",
+      "clock window as between/eq vals",
+      "clock window in Cond.fact \"between the hours of 10 p.m. and 6 a.m.\""
+     ]
+    },
+    {
+     "id": "5.13.3.unreasonable",
+     "fix": [
+      "Qty.max [.times ⟨5,0⟩ (.var \"length of the dog\"), qty 10 .foot]",
+      "Qty.max [..]"
+     ],
+     "was": [
+      "greater-of as two Vals (first-run note)",
+      "\"greater of\" spread over several vals/conds or prose"
+     ]
+    },
+    {
+     "id": "5.14.2.statement",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"peace officer or Animal Control Officer\""
+     ]
+    },
+    {
+     "id": "5.16.3.release",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who releases or returns the cat is not stated (passive voice)"
+     ]
+    },
+    {
+     "id": "5.6.2.cost",
+     "fix": [
+      "Qty.var / Qty.param _ (.inferred p)"
+     ],
+     "was": [
+      "guessed setter of a variable cost (first-run note)"
+     ]
+    },
+    {
+     "id": "5.4.12.7",
+     "fix": [
+      "Qty.var / Qty.param _ (.inferred p)"
+     ],
+     "was": [
+      "guessed setter of a variable cost (first-run note)"
+     ]
+    },
+    {
+     "id": "5.4.12.4",
+     "fix": [
+      "Qty.var / Qty.param _ (.inferred p)"
+     ],
+     "was": [
+      "guessed setter of a variable cost (first-run note)"
+     ]
+    },
+    {
+     "id": "5.4.12.redeem",
+     "fix": [
+      "Qty.var / Qty.param _ (.inferred p)"
+     ],
+     "was": [
+      "guessed setter of a variable cost (first-run note)"
+     ]
+    },
+    {
+     "id": "5.4.12.1",
+     "fix": [
+      "Qty.var / Qty.param _ (.inferred p)"
+     ],
+     "was": [
+      "guessed setter of a variable cost (first-run note)"
+     ]
+    },
+    {
+     "id": "5.4.12.5",
+     "fix": [
+      "Qty.var / Qty.param _ (.inferred p)"
+     ],
+     "was": [
+      "guessed setter of a variable cost (first-run note)"
+     ]
+    },
+    {
+     "id": "5.4.12.3",
+     "fix": [
+      "Qty.var / Qty.param _ (.inferred p)"
+     ],
+     "was": [
+      "guessed setter of a variable cost (first-run note)"
+     ]
+    },
+    {
+     "id": "5.4.12.6",
+     "fix": [
+      "Qty.var / Qty.param _ (.inferred p)"
+     ],
+     "was": [
+      "guessed setter of a variable cost (first-run note)"
+     ]
+    },
+    {
+     "id": "5.4.12.2",
+     "fix": [
+      "Qty.var / Qty.param _ (.inferred p)"
+     ],
+     "was": [
+      "guessed setter of a variable cost (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S06",
+   "file": "TxLaw/Harris/Norms/S06.lean",
+   "count": 28,
+   "revise": [
+    {
+     "id": "5B.4E.secure",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive (\\\"shall be kept\\\"): the owner is read as bound"
+     ]
+    },
+    {
+     "id": "5B.5B.issue",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the sentence is passive (\\\"will be issued\\\"); the issuer is HCPH VPH by Sec 6A"
+     ]
+    },
+    {
+     "id": "5B.5B.tag",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: does not say who attaches the tag; \\\"the tag\\\" is not mentioned in the "
+     ]
+    },
+    {
+     "id": "5B.5F.fee",
+     "fix": [
+      "UoM.item \"animal\"",
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "per-animal rate as .other (first-run note)",
+      "unit .other \"animal\""
+     ]
+    },
+    {
+     "id": "5B.5G.valid",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .deadline with .lasting"
+     ]
+    },
+    {
+     "id": "5B.5J.newapp",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the transfer\""
+     ]
+    },
+    {
+     "id": "5B.5J.reissue",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive (\\\"shall be reissued\\\"): HCPH VPH is read as the issuer"
+     ]
+    },
+    {
+     "id": "5B.7B.signs",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive (\\\"shall be posted\\\"): the owner is read as bound"
+     ]
+    },
+    {
+     "id": "5B.8C.waiver",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: does not say who grants the waiver or how the showing is made"
+     ]
+    },
+    {
+     "id": "5B.8G.floor",
+     "fix": [
+      "Qty.times k (.var ..)"
+     ],
+     "was": [
+      "multiple of another quantity as a count"
+     ]
+    },
+    {
+     "id": "5B.8I.chainlink",
+     "fix": [
+      "UoM.gauge",
+      "UoM.gauge (+ .ambiguous issue on inverse sense)"
+     ],
+     "was": [
+      "wire gauge as .other (first-run note)",
+      "unit .other \"gauge\""
+     ]
+    },
+    {
+     "id": "5B.9A.restraint",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the sentence is passive (\\\"must be kept\\\"); the custodian is read as bound from "
+     ]
+    },
+    {
+     "id": "5B.9J.dispose",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive (\\\"may be put up for adoption, sold, or humanely destroyed\\\"): HCPH VPH "
+     ]
+    },
+    {
+     "id": "5B.10B.costs",
+     "fix": [
+      "Kind.liability / Sanction.liability",
+      "Kind.liability"
+     ],
+     "was": [
+      "liability for costs as obligation (first-run note)",
+      "liability clause as .obligation"
+     ]
+    },
+    {
+     "id": "5B.10C.noliability",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .exemption"
+     ]
+    },
+    {
+     "id": "5B.11B.civil",
+     "fix": [
+      "Sanction.eachSeparate \"animal\"",
+      "Sanction.eachSeparate \"<unit>\""
+     ],
+     "was": [
+      "per-animal counting as Sanction.other (first-run note)",
+      "Sanction.other \"for each animal with respect to which there is a violation\""
+     ]
+    },
+    {
+     "id": "9A.1.permit.valid",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .deadline with .lasting"
+     ]
+    },
+    {
+     "id": "9A.3c.form",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: the application form is the Alarm Detail's (Sec 3a), so the Alarm Detai"
+     ]
+    },
+    {
+     "id": "9A.5a.term",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .deadline with .lasting"
+     ]
+    },
+    {
+     "id": "9A.5b.notify",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"in advance of such transfer or relinquishment\""
+     ]
+    },
+    {
+     "id": "9A.5d.renew",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"on or before the expiration of the permit term\""
+     ]
+    },
+    {
+     "id": "9A.5g.prior",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the expiration date of the permit\""
+     ]
+    },
+    {
+     "id": "9A.6a.renewal",
+     "fix": [
+      "UoM.item \"renewal term\"",
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "per-term rate as .other (first-run note)",
+      "unit .other \"renewal term\""
+     ]
+    },
+    {
+     "id": "9A.6c.norefund",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive (\\\"No refund ... shall be made\\\"): the County is read as the party bound"
+     ]
+    },
+    {
+     "id": "9A.7a.penalty",
+     "fix": [
+      "Sanction.discretionary <sanction>"
+     ],
+     "was": [
+      "Sanction.other \"may result in fines\""
+     ]
+    },
+    {
+     "id": "9A.8.6.liable",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .obligation"
+     ]
+    },
+    {
+     "id": "aside c9 \"Sec_3b_Signature_And_Affirmations\" [3]",
+     "fix": [
+      "AsideKind.attestation"
+     ],
+     "was": [
+      "signature/seal block as .history"
+     ]
+    },
+    {
+     "id": "5B.5E.renewal",
+     "fix": [
+      "Timing.opensBefore (qty 30 .day) \"filing\""
+     ],
+     "was": [
+      "'not earlier than the 30th day before' as Cond.cmp (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S07a",
+   "file": "TxLaw/Harris/Norms/S07a.lean",
+   "count": 10,
+   "revise": [
+    {
+     "id": "9.11b.revoke",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the passive \\\"shall be revoked\\\" does not say who revokes; read as the Alarm Det"
+     ]
+    },
+    {
+     "id": "9.13a.fullcost",
+     "fix": [
+      "Norm.discretionary := true"
+     ],
+     "was": [
+      "discretionary fee (\"may charge\")"
+     ]
+    },
+    {
+     "id": "9.14a.penalties",
+     "fix": [
+      "Sanction.discretionary <sanction>"
+     ],
+     "was": [
+      "Sanction.other \"all penalties enumerated by these Rules may be assessed\""
+     ]
+    },
+    {
+     "id": "9.18.prosecution",
+     "fix": [
+      "Sanction.liability \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"fines, fees, charges, costs, and/or court judgments entered by a court of compet\""
+     ]
+    },
+    {
+     "id": "9.19d.time",
+     "fix": [
+      "Timing.span (.opensBefore (qty 20 .day) ..) (.within (qty 48 .hour) ..)",
+      "Timing.span (.opensBefore ..) (.within ..) / Timing.opensBefore"
+     ],
+     "was": [
+      "two-ended window as .other + .within (first-run note)",
+      "Timing.other \"not earlier than 20 days prior to the date of installation of such system\""
+     ]
+    },
+    {
+     "id": "9.21a.classC",
+     "fix": [
+      "Sanction.asProvided <ref> \"<gloss>\""
+     ],
+     "was": [
+      "Sanction.other \"upon conviction, may be punished by fine and imposition of any applicable respon\""
+     ]
+    },
+    {
+     "id": "9.21b.registration",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"refusal of vehicle registration until paid in full\""
+     ]
+    },
+    {
+     "id": "9.22h.noliability",
+     "fix": [
+      "Party.allOf / Party.eachOf [..] (joint or several actors)",
+      "Kind.liability"
+     ],
+     "was": [
+      ".body \"Harris County, the Commissioners Court, the Sheriff, the Sheriff's employees or \"",
+      "liability clause as .exemption"
+     ]
+    },
+    {
+     "id": "9.18.fullcost",
+     "fix": [
+      "Norm.discretionary := true"
+     ],
+     "was": [
+      "fee that 'may be charged' (first-run note)"
+     ]
+    },
+    {
+     "id": "9.16e.prorated",
+     "fix": [
+      "Norm.discretionary := true"
+     ],
+     "was": [
+      "fee that 'may be charged' (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S07b",
+   "file": "TxLaw/Harris/Norms/S07b.lean",
+   "count": 8,
+   "revise": [
+    {
+     "id": "11C.4.6.serve",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the passive \\\"shall be served\\\" does not say who serves; read as the Administrat"
+     ]
+    },
+    {
+     "id": "11C.6.1.f.repeat",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"fine, confinement, or both\""
+     ]
+    },
+    {
+     "id": "11C.7.3.owner",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"owner and/or the owner's representative present at the hearing\""
+     ]
+    },
+    {
+     "id": "11C.11.2.interest",
+     "fix": [
+      "Kind.fee (percent-per-year rate now accepted)",
+      "Kind.fee (percent rate accepted)"
+     ],
+     "was": [
+      "interest rate as .power (first-run note)",
+      "interest rate as .power"
+     ]
+    },
+    {
+     "id": "11D.5.c.abate",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"owner, lien holder, and/or owner or occupant of the private premises who receive\""
+     ]
+    },
+    {
+     "id": "11D.5.e.offense",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"on conviction, the court shall order removal and abatement of the nuisance\""
+     ]
+    },
+    {
+     "id": "11D.8.9.deliver",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the passive \\\"shall be sent to the Investigator\\\" does not say who sends the cop"
+     ]
+    },
+    {
+     "id": "11C.5.3.interest",
+     "fix": [
+      "Kind.fee (percent-per-year rate now accepted)"
+     ],
+     "was": [
+      "interest rate as .power (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S08",
+   "file": "TxLaw/Harris/Norms/S08.lean",
+   "count": 17,
+   "revise": [
+    {
+     "id": "15A.n.determine",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text does not say who conducts the independent review"
+     ]
+    },
+    {
+     "id": "15A.n.portfolio",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to submitting an offer\""
+     ]
+    },
+    {
+     "id": "15A.n.correct",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to submitting their offer\""
+     ]
+    },
+    {
+     "id": "15A.p.place",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text (an imperative) does not say who places the notice"
+     ]
+    },
+    {
+     "id": "15A.p.verify",
+     "fix": [
+      "Party.eachOf [..]",
+      "Timing.during \"<period>\""
+     ],
+     "was": [
+      "several actors in one string (first-run note)",
+      "Timing.other \"during the evaluation process and in a timely manner to meet deadlines\""
+     ]
+    },
+    {
+     "id": "15A.p.payplan",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text (passive) does not say who may request the payment plan"
+     ]
+    },
+    {
+     "id": "15A.p.waiver.notice",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the Commissioners Court meeting\""
+     ]
+    },
+    {
+     "id": "15C.IB.penalty",
+     "fix": [
+      "Sanction.discipline \"<what>\"",
+      "Sanction.asProvided <ref> \"criminal penalties\""
+     ],
+     "was": [
+      "Sanction.other \"potential employment impacts up to and including termination\"",
+      "ungraded \"criminal penalties\" as .offense none"
+     ]
+    },
+    {
+     "id": "15C.IIB.criminal",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text (passive) does not say who investigates and reports"
+     ]
+    },
+    {
+     "id": "15C.IIC.code",
+     "fix": [
+      "Party.allOf / Party.eachOf [..] (joint or several actors)"
+     ],
+     "was": [
+      ".role \"Harris County officials, employees, and affiliated parties who conduct business \""
+     ]
+    },
+    {
+     "id": "15C.IIC.oneyear",
+     "fix": [
+      "Timing.anyOf [.during \"tenure\", .through (qty 1 .year) \"end of tenure\"]",
+      "Timing.anyOf [.during .., .through ..]"
+     ],
+     "was": [
+      "'during tenure or for one year thereafter' as .other (first-run note)",
+      "Timing.other \"during their tenure or for one year thereafter\""
+     ]
+    },
+    {
+     "id": "15C.IIC.1b",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".role \"employees, officials, and/or agents of Harris County\""
+     ]
+    },
+    {
+     "id": "15C.IIG.i.compare",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before utilizing an interagency agreement for procurement\""
+     ]
+    },
+    {
+     "id": "15C.IIJ.comply",
+     "fix": [
+      "Party.eachOf [..]",
+      "Party.allOf / Party.eachOf [..] (joint or several actors)"
+     ],
+     "was": [
+      "several actors in one string (first-run note)",
+      ".role \"Purchasing Office and all vendors\""
+     ]
+    },
+    {
+     "id": "15C.IIN.verify",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the award of a contract with a contractor\""
+     ]
+    },
+    {
+     "id": "15C.IE.penalty",
+     "fix": [
+      "Sanction.asProvided <ref> \"criminal penalties\""
+     ],
+     "was": [
+      "ungraded criminal penalties as .offense none + .other (first-run note)"
+     ]
+    },
+    {
+     "id": "15B.stringent",
+     "fix": [
+      "Party.eachOf [.county, .role \"subrecipient\"]"
+     ],
+     "was": [
+      "several actors as .county (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S09",
+   "file": "TxLaw/Harris/Norms/S09.lean",
+   "count": 12,
+   "revise": [
+    {
+     "id": "15.III.B.present",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".official \"Purchasing Agent or other person, entity or department authorized to make procur\""
+     ]
+    },
+    {
+     "id": "15.III.B.2.others",
+     "fix": [
+      "Party.allOf / Party.eachOf [..] (joint or several actors)"
+     ],
+     "was": [
+      ".body \"Office of County Engineering, Harris County Flood Control District, and Harris C\""
+     ]
+    },
+    {
+     "id": "15.III.B.2.ownProcedures",
+     "fix": [
+      "Party.allOf / Party.eachOf [..] (joint or several actors)"
+     ],
+     "was": [
+      ".body \"Office of County Engineering, Harris County Flood Control District, and Harris C\""
+     ]
+    },
+    {
+     "id": "15.III.C.foodBids",
+     "fix": [
+      "Timing.every (qty 1 .quarter)"
+     ],
+     "was": [
+      "Timing.other \"biannually, quarterly, or on a more frequent basis as appropriate\""
+     ]
+    },
+    {
+     "id": "15.III.E.3.db.due",
+     "fix": [
+      "Timing.earliest [..]"
+     ],
+     "was": [
+      "Timing.other \"or the earlier time for submission requested by the contracting entity\""
+     ]
+    },
+    {
+     "id": "15.IV.D.noDraw",
+     "fix": [
+      "Party.allOf / Party.eachOf [..] (joint or several actors)"
+     ],
+     "was": [
+      ".role \"County Auditor (drawing) and County Treasurer (honoring)\""
+     ]
+    },
+    {
+     "id": "15.IV.G.prime",
+     "fix": [
+      "Qty.scaled (dec 33 1 .person) \"million\" 1_000_000",
+      "Qty.scaled (dec .. .person) \"million\" 1_000_000"
+     ],
+     "was": [
+      "population as .other \"million\" (first-run note)",
+      "unit .other \"million\""
+     ]
+    },
+    {
+     "id": "15.IV.G.surety",
+     "fix": [
+      "Qty.scaled (dec 33 1 .person) \"million\" 1_000_000",
+      "Qty.scaled (dec .. .person) \"million\" 1_000_000"
+     ],
+     "was": [
+      "population as .other \"million\" (first-run note)",
+      "unit .other \"million\""
+     ]
+    },
+    {
+     "id": "15.IV.G.1.best",
+     "fix": [
+      "Qty.grade \"A.M. Best\" \"A-VII\""
+     ],
+     "was": [
+      "rating kept in prose"
+     ]
+    },
+    {
+     "id": "15.IV.H.waiver",
+     "fix": [
+      "Sanction.waiverOfRights",
+      "Sanction.waiverOfRights \"<what>\""
+     ],
+     "was": [
+      "waiver as Sanction.other (first-run note)",
+      "Sanction.other \"constitutes a failure to exhaust administrative remedies and a waiver of any rig\""
+     ]
+    },
+    {
+     "id": "15.III.E.3.db.risks",
+     "fix": [
+      "Kind.liability (+ Cond.ref GV 2269.363)"
+     ],
+     "was": [
+      "'may be required by law to assume' as obligation (first-run note)"
+     ]
+    },
+    {
+     "id": "15.III.E.3.db.property",
+     "fix": [
+      "Kind.liability (+ Cond.ref GV 2269.363)"
+     ],
+     "was": [
+      "'may be required by law to assume' as obligation (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S10",
+   "file": "TxLaw/Harris/Norms/S10.lean",
+   "count": 41,
+   "revise": [
+    {
+     "id": "15.ecc.6.federal.novote",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".official \"Commissioners Court Official(s) and/or their staff\""
+     ]
+    },
+    {
+     "id": "15.ecc.6.federal.nonvoting",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".official \"Commissioners Court Official(s) and/or their staff\""
+     ]
+    },
+    {
+     "id": "15.ect.6.solicit",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to specifications being prepared\""
+     ]
+    },
+    {
+     "id": "15.ect.7.methodology",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to beginning evaluations\""
+     ]
+    },
+    {
+     "id": "15.ect.17.nodiscuss",
+     "fix": [
+      "Timing.through d \"<event>\" / Timing.during"
+     ],
+     "was": [
+      "Timing.other \"until all of the initial evaluations and scorings have been completed\""
+     ]
+    },
+    {
+     "id": "15.ecr.13.nodiscuss",
+     "fix": [
+      "Timing.through d \"<event>\" / Timing.during"
+     ],
+     "was": [
+      "Timing.other \"until all initial written reviews and evaluations have been completed\""
+     ]
+    },
+    {
+     "id": "15.ecd.1.narrative",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the clause is passive (\\\"Evaluations must be supported\\\"); read as binding the m"
+     ]
+    },
+    {
+     "id": "15.cr.3.classify",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before conducting Negotiations or Discussions\""
+     ]
+    },
+    {
+     "id": "15.conf.2.nodiscuss",
+     "fix": [
+      "Timing.through d \"<event>\" / Timing.during"
+     ],
+     "was": [
+      "Timing.other \"until an award is approved by Commissioners Court\""
+     ]
+    },
+    {
+     "id": "15.conf.2.return",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the clause is passive; read as binding those holding the documents, the Committe"
+     ]
+    },
+    {
+     "id": "15.coi.2.federal",
+     "fix": [
+      "Timing.anyOf [.during .., .through ..]"
+     ],
+     "was": [
+      "Timing.other \"during their tenure or for one year thereafter\""
+     ]
+    },
+    {
+     "id": "15.coi.7.surety",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".role \"employees, officials, and/or agents of Harris County\""
+     ]
+    },
+    {
+     "id": "15.coi.9.discipline",
+     "fix": [
+      "Sanction.discipline",
+      "Sanction.discipline \"<what>\""
+     ],
+     "was": [
+      "discipline as Sanction.other (first-run note)",
+      "Sanction.other \"Harris County shall impose penalties, sanctions or other disciplinary actions\""
+     ]
+    },
+    {
+     "id": "15.cert.5.disclosed",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertaking by signing as obligation"
+     ]
+    },
+    {
+     "id": "15.ff.1.reject",
+     "fix": [
+      "Sanction.reject",
+      "Sanction.reject \"<what>\""
+     ],
+     "was": [
+      "rejection as Sanction.other (first-run note)",
+      "Sanction.other \"may render the Protest untimely and/or inadequate and may result in rejection of\""
+     ]
+    },
+    {
+     "id": "15.pt.1.content",
+     "fix": [
+      "UoM.calendarDay; Qty.clockIn .. \"CST\"",
+      "Timing.daily (.clock ..) (.clock ..) [/ onDays]",
+      "Qty.clockIn hhmm \"CST\"",
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "calendar days / time zone in glosses (first-run note)",
+      "Timing.other \"received not later than 5:00 p.m. CST on the tenth day\"",
+      "time zone in gloss",
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "15.pt.1.weekend",
+     "fix": [
+      "Qty.clockIn hhmm \"CST\""
+     ],
+     "was": [
+      "time zone in gloss"
+     ]
+    },
+    {
+     "id": "15.pt.1.decide",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to opening of bids or submission of proposals\""
+     ]
+    },
+    {
+     "id": "15.pt.2.award",
+     "fix": [
+      "UoM.calendarDay; Qty.clockIn .. \"CST\"",
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "calendar days / time zone in glosses (first-run note)",
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "15.pt.4.waiver",
+     "fix": [
+      "Sanction.waiverOfRights",
+      "Sanction.waiverOfRights \"<what>\""
+     ],
+     "was": [
+      "waiver as Sanction.other (first-run note)",
+      "Sanction.other \"constitutes a waiver of any right to further pursue the Protest, including legal\""
+     ]
+    },
+    {
+     "id": "15.ffp.1.reject",
+     "fix": [
+      "Sanction.reject",
+      "Sanction.reject \"<what>\""
+     ],
+     "was": [
+      "rejection as Sanction.other (first-run note)",
+      "Sanction.other \"may render the Appeal untimely and/or inadequate and may result in rejection of \""
+     ]
+    },
+    {
+     "id": "15.at.8.after5",
+     "fix": [
+      "Qty.clockIn hhmm \"CST\""
+     ],
+     "was": [
+      "time zone in gloss"
+     ]
+    },
+    {
+     "id": "15.at.9.waiver",
+     "fix": [
+      "Sanction.waiverOfRights",
+      "Sanction.waiverOfRights \"<what>\""
+     ],
+     "was": [
+      "waiver as Sanction.other (first-run note)",
+      "Sanction.other \"constitutes a waiver of any right to further pursue the Protest, including legal\""
+     ]
+    },
+    {
+     "id": "15.cca.2.time",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".official \"the Clerk of the Court or another person designated by the presiding member of t\""
+     ]
+    },
+    {
+     "id": "15.cca.2.disorder",
+     "fix": [
+      "Sanction.discretionary <sanction>"
+     ],
+     "was": [
+      "Sanction.other \"recognition to speak may be refused at subsequent meetings of the Court\""
+     ]
+    },
+    {
+     "id": "15.cca.2.contempt",
+     "fix": [
+      "Sanction.discretionary <sanction>"
+     ],
+     "was": [
+      "Sanction.other \"may result in a Contempt of Court Citation\""
+     ]
+    },
+    {
+     "id": "15.ip.1.assist",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"Purchasing Services or the Auditor's Office\""
+     ]
+    },
+    {
+     "id": "15.ip.3.delinquent",
+     "fix": [
+      "Sanction.administrative \"delinquency\"",
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "delinquency as Sanction.other (first-run note)",
+      "Sanction.other \"considered delinquent and included on a quarterly report submitted by Purchasing\""
+     ]
+    },
+    {
+     "id": "15.sw.2.form",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .obligation"
+     ]
+    },
+    {
+     "id": "15.cert.5.interest",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertakings by signing a form as obligations/prohibitions (first-run note)"
+     ]
+    },
+    {
+     "id": "15.cert.7.refer",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertakings by signing a form as obligations/prohibitions (first-run note)"
+     ]
+    },
+    {
+     "id": "15.cert.9.additional",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertakings by signing a form as obligations/prohibitions (first-run note)"
+     ]
+    },
+    {
+     "id": "15.cert.10.notify",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertakings by signing a form as obligations/prohibitions (first-run note)"
+     ]
+    },
+    {
+     "id": "15.cert.4.defensible",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertakings by signing a form as obligations/prohibitions (first-run note)"
+     ]
+    },
+    {
+     "id": "15.cert.7.report",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertakings by signing a form as obligations/prohibitions (first-run note)"
+     ]
+    },
+    {
+     "id": "15.cert.2.impartial",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertakings by signing a form as obligations/prohibitions (first-run note)"
+     ]
+    },
+    {
+     "id": "15.cert.2.requirements",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertakings by signing a form as obligations/prohibitions (first-run note)"
+     ]
+    },
+    {
+     "id": "15.cert.1.form",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertakings by signing a form as obligations/prohibitions (first-run note)"
+     ]
+    },
+    {
+     "id": "15.cert.6.noparticipate",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertakings by signing a form as obligations/prohibitions (first-run note)"
+     ]
+    },
+    {
+     "id": "15.cert.8.compromised",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertakings by signing a form as obligations/prohibitions (first-run note)"
+     ]
+    },
+    {
+     "id": "15.cert.8.nodisclose",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertakings by signing a form as obligations/prohibitions (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S11",
+   "file": "TxLaw/Harris/Norms/S11.lean",
+   "count": 33,
+   "revise": [
+    {
+     "id": "15D.III.B.lead",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the item does not say whom the department must notify (OEEO, by the lead-in to S"
+     ]
+    },
+    {
+     "id": "15D.V.goal",
+     "fix": [
+      "Kind.target"
+     ],
+     "was": [
+      "numeric goal as .purpose with vals"
+     ]
+    },
+    {
+     "id": "15D.VI.C.selfperform",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"Bidder that is an MBE or a WBE\""
+     ]
+    },
+    {
+     "id": "15D.VI.D.docs.fail",
+     "fix": [
+      "Sanction.reject \"bid non-responsive\"",
+      "Sanction.reject \"<what>\""
+     ],
+     "was": [
+      "non-sanction consequence as Sanction.other (first-run note)",
+      "Sanction.other \"the bid is rendered non-responsive\""
+     ]
+    },
+    {
+     "id": "15D.VI.D.goalorgfe.fail",
+     "fix": [
+      "Sanction.reject \"bid non-responsive\"",
+      "Sanction.reject \"<what>\""
+     ],
+     "was": [
+      "non-sanction consequence as Sanction.other (first-run note)",
+      "Sanction.other \"the Bid is rendered non-responsive and will be rejected by the County\""
+     ]
+    },
+    {
+     "id": "15D.VI.D.negotiated",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before the final selection for the Contract is made by the County\""
+     ]
+    },
+    {
+     "id": "15D.VI.D.reduce.docs",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before the County commits to the performance of the Contract by the Bidder\""
+     ]
+    },
+    {
+     "id": "15D.VI.D.gfe.solicit",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "15D.VI.D.gfe.others",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice (\\\"may be considered\\\"): the text does not name who considers othe"
+     ]
+    },
+    {
+     "id": "15D.VI.E.status.fail",
+     "fix": [
+      "Sanction.administrative / Sanction.withhold",
+      "Sanction.withhold \"<what>\""
+     ],
+     "was": [
+      "non-sanction consequence as Sanction.other (first-run note)",
+      "Sanction.other \"may result in a delay of the progress payment\""
+     ]
+    },
+    {
+     "id": "15D.VI.E.evidence",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: the text does not say who must submit the evidence (the Prime Con"
+     ]
+    },
+    {
+     "id": "15D.VI.E.access",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".official \"County contract compliance officers and auditors, or their designees\""
+     ]
+    },
+    {
+     "id": "15D.VI.E.unlisted.withhold",
+     "fix": [
+      "Sanction.withhold",
+      "Sanction.withhold \"<what>\""
+     ],
+     "was": [
+      "payment withheld as Sanction.other (first-run note)",
+      "Sanction.other \"progress payments may be withheld\""
+     ]
+    },
+    {
+     "id": "15D.VI.E.unlisted.meet",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to a finding of noncompliance\""
+     ]
+    },
+    {
+     "id": "15D.VI.E.nopay",
+     "fix": [
+      "Sanction.withhold",
+      "Sanction.withhold \"<what>\""
+     ],
+     "was": [
+      "no entitlement to payment as Sanction.other (first-run note)",
+      "Sanction.other \"the Prime Contractor is not entitled to any payment for the work or material\""
+     ]
+    },
+    {
+     "id": "15D.VI.E.term.notice",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before requesting to terminate and/or substitute\""
+     ]
+    },
+    {
+     "id": "15D.8.remedies",
+     "fix": [
+      "Sanction.discipline \"<what>\"",
+      "Sanction.administrative \"<what>\"",
+      "Sanction.withhold \"<what>\"",
+      "Sanction.liability \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"termination of the Contract\"",
+      "Sanction.other \"denying or limiting credit towards the Contract Goal\"",
+      "Sanction.other \"withholding progress payments\"",
+      "Sanction.other \"liquidated damages\""
+     ]
+    },
+    {
+     "id": "15D.8.ineligible",
+     "fix": [
+      "Sanction.administrative \"<what>\"",
+      "Party.inferred p"
+     ],
+     "was": [
+      "Sanction.other \"declared by the Director to be ineligible to participate as an MBE or WBE in Cou\"",
+      "gap: the text does not say who fixes the period within one to three years, or on what"
+     ]
+    },
+    {
+     "id": "15D.10.study",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the sunset date\""
+     ]
+    },
+    {
+     "id": "15E.5.ex.waive",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: the text does not say who determines that a waiver is in the best"
+     ]
+    },
+    {
+     "id": "15E.6.admin",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before the award is made\""
+     ]
+    },
+    {
+     "id": "15E.6.certify.renewal",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertaking by signing as obligation"
+     ]
+    },
+    {
+     "id": "15E.6.remedies",
+     "fix": [
+      "Sanction.discipline \"<what>\"",
+      "Sanction.administrative \"<what>\"",
+      "Sanction.liability \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"remedies set forth in the contract with the County, up to and including withhold\"",
+      "Sanction.other \"negative impact on submissions of future County solicitations and possibly denia\"",
+      "Sanction.other \"damages, including compensating Contractor's Employees the amount(s) found to be\""
+     ]
+    },
+    {
+     "id": "16.init.finding",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the use of mobility funds for a proposed flood control or mitigation re\""
+     ]
+    },
+    {
+     "id": "16.qual.limits",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text does not say who imposes the limitations; the Analytical Framework is t"
+     ]
+    },
+    {
+     "id": "16.tech.aoi",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: the text does not say who creates the Area of Influence or perfor"
+     ]
+    },
+    {
+     "id": "16.qual.table",
+     "fix": [
+      "Norm.table; UoM.acreFoot / UoM.quot .acreFoot .acre"
+     ],
+     "was": [
+      "worked table in Vals and prose (first-run note)"
+     ]
+    },
+    {
+     "id": "16.qual.illustration",
+     "fix": [
+      "Norm.table or Aside .example with model"
+     ],
+     "was": [
+      "worked illustration in Vals and prose (first-run note)"
+     ]
+    },
+    {
+     "id": "16.sample.deficit",
+     "fix": [
+      "Norm.table or Aside .example with issues/model"
+     ],
+     "was": [
+      "worked sample in Vals and prose (first-run note)"
+     ]
+    },
+    {
+     "id": "16.sample.eligible",
+     "fix": [
+      "Norm.table or Aside .example with issues/model"
+     ],
+     "was": [
+      "worked sample in Vals and prose (first-run note)"
+     ]
+    },
+    {
+     "id": "16.sample.project",
+     "fix": [
+      "Norm.table or Aside .example with issues/model"
+     ],
+     "was": [
+      "worked sample in Vals and prose (first-run note)"
+     ]
+    },
+    {
+     "id": "16.sample.roads",
+     "fix": [
+      "Norm.table or Aside .example with issues/model"
+     ],
+     "was": [
+      "worked sample in Vals and prose (first-run note)"
+     ]
+    },
+    {
+     "id": "16.sample.acreage",
+     "fix": [
+      "Norm.table or Aside .example with issues/model"
+     ],
+     "was": [
+      "worked sample in Vals and prose (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S12",
+   "file": "TxLaw/Harris/Norms/S12.lean",
+   "count": 12,
+   "revise": [
+    {
+     "id": "16.4.04.report",
+     "fix": [
+      "UoM.quarter",
+      "Timing.every (qty 1 .quarter)"
+     ],
+     "was": [
+      "unit .other \"quarter\"",
+      "Timing.other \"not less than quarterly and within a reasonable time after the end of the quarte\""
+     ]
+    },
+    {
+     "id": "16.4.04.signed",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".role \"Investment Officer and/or County Designees\""
+     ]
+    },
+    {
+     "id": "16.4.06.present",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who presents the policy is not stated"
+     ]
+    },
+    {
+     "id": "16.5.08.nonbid",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before the trade is accepted\""
+     ]
+    },
+    {
+     "id": "16.5.10.minutes",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the deposit of any County funds requiring the pledge of Collateral in s\""
+     ]
+    },
+    {
+     "id": "16.5.12.meet",
+     "fix": [
+      "UoM.quarter"
+     ],
+     "was": [
+      "unit .other \"fiscal quarter\""
+     ]
+    },
+    {
+     "id": "19.1.06.liability",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .exemption"
+     ]
+    },
+    {
+     "id": "19.2.11.conveyance",
+     "fix": [
+      "UoM.quot .foot .second",
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "velocity as .other (first-run note)",
+      "unit .other \"foot per second\""
+     ]
+    },
+    {
+     "id": "19.2.38.signature",
+     "fix": [
+      "Party.allOf / Party.eachOf [..] (joint or several actors)"
+     ],
+     "was": [
+      ".role \"County and Harris County Flood Control District projects\""
+     ]
+    },
+    {
+     "id": "19.2.42.permit",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the start of any development\""
+     ]
+    },
+    {
+     "id": "16.5.06.bondreserve",
+     "fix": [
+      "Qty.var \"final maturity of the bonds\""
+     ],
+     "was": [
+      "fact of the case as .param .unspecified (first-run note)"
+     ]
+    },
+    {
+     "id": "16.6.09.term",
+     "fix": [
+      "Qty.var \"final maturity of the bonds\""
+     ],
+     "was": [
+      "fact of the case as .param .unspecified (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S13",
+   "file": "TxLaw/Harris/Norms/S13.lean",
+   "count": 19,
+   "revise": [
+    {
+     "id": "19.3.04.notify",
+     "fix": [
+      "Timing.priorTo \"<event>\"",
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      "Timing.other \"prior to any alteration or relocation of a water course\"",
+      ".role \"the County Engineer or the Harris County Flood Control District, whichever is al\""
+     ]
+    },
+    {
+     "id": "19.3.06.statement",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"developer and/or builder\""
+     ]
+    },
+    {
+     "id": "19.3.06.copy",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"developer and/or builder\""
+     ]
+    },
+    {
+     "id": "19.4.05.classI.ec",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who submits the elevation certificates is not said (presumably th"
+     ]
+    },
+    {
+     "id": "19.4.07.b7.certify",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertaking by signing as obligation"
+     ]
+    },
+    {
+     "id": "19.4.07.g8.evacuation",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who must develop the plan is not said (passive voice)"
+     ]
+    },
+    {
+     "id": "19.4.07.g8.file",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to permit issuance\""
+     ]
+    },
+    {
+     "id": "19.4.07.l.certificate",
+     "fix": [
+      "Timing.during \"<period>\""
+     ],
+     "was": [
+      "Timing.other \"after the placement or installation of the posts or pilings, or during or prior \""
+     ]
+    },
+    {
+     "id": "19.4.07.n.breakaway",
+     "fix": [
+      "UoM.psf"
+     ],
+     "was": [
+      "unit .other \"pounds per square foot\""
+     ]
+    },
+    {
+     "id": "19.4.07.n.breakaway.over",
+     "fix": [
+      "UoM.psf"
+     ],
+     "was": [
+      "unit .other \"pounds per square foot\""
+     ]
+    },
+    {
+     "id": "19.4.09.before",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the filing of an administratively complete permit application\""
+     ]
+    },
+    {
+     "id": "19.4.10.petition",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the submission of an Administratively Complete permit application\""
+     ]
+    },
+    {
+     "id": "19.5.02.permit",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to commencement of Substantial Improvement under Section 2.45\""
+     ]
+    },
+    {
+     "id": "19.6.02.II.preframing",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to framing or wall construction\""
+     ]
+    },
+    {
+     "id": "19.6.02.fees",
+     "fix": [
+      "Norm.discretionary := true"
+     ],
+     "was": [
+      "discretionary fee (\"may charge\")"
+     ]
+    },
+    {
+     "id": "19.6.03.grounds",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text lists grounds but does not name who decides to suspend; line 2 has the "
+     ]
+    },
+    {
+     "id": "19.7.03.decision",
+     "fix": [
+      "UoM.workingDay"
+     ],
+     "was": [
+      "\"working days\" recorded as .businessDay"
+     ]
+    },
+    {
+     "id": "19.8.01.remedies",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"request to FEMA for denial of flood insurance\""
+     ]
+    },
+    {
+     "id": "19.8.01.costs",
+     "fix": [
+      "Sanction.liability \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"violator bears the filing fee and all other costs of effecting compliance\""
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S14",
+   "file": "TxLaw/Harris/Norms/S14.lean",
+   "count": 26,
+   "revise": [
+    {
+     "id": "20.4A.false",
+     "fix": [
+      "Sanction.discretionary"
+     ],
+     "was": [
+      "discretionary consequence"
+     ]
+    },
+    {
+     "id": "20.4A.nsf",
+     "fix": [
+      "Sanction.discretionary"
+     ],
+     "was": [
+      "discretionary consequence"
+     ]
+    },
+    {
+     "id": "20.4D.submit",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before work is begun\""
+     ]
+    },
+    {
+     "id": "20.5D.present",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"representatives of PHS, the permit holder and/or representatives of the permit h\""
+     ]
+    },
+    {
+     "id": "20.5D.defend",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"permit holder and/or representatives of the permit holder\""
+     ]
+    },
+    {
+     "id": "20.5E.prepare",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who prepares the summary and letter is not stated"
+     ]
+    },
+    {
+     "id": "20.5E.enforce",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"citations\""
+     ]
+    },
+    {
+     "id": "20.6A.request",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"permit holder whose permit has conditions and/or requirements\""
+     ]
+    },
+    {
+     "id": "20.6B.present",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"representatives of PHS, the permit holder and/or representatives of the permit h\""
+     ]
+    },
+    {
+     "id": "20.6B.defend",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"permit holder and/or representatives of the permit holder\""
+     ]
+    },
+    {
+     "id": "20.6C.prepare",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who prepares them is not stated"
+     ]
+    },
+    {
+     "id": "20.9B.towed",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"not inspected\""
+     ]
+    },
+    {
+     "id": "20.9B.trailer.tow",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"not inspected\""
+     ]
+    },
+    {
+     "id": "20.9L.service",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"mobile food establishment where food and/or drink preparation is conducted on th\""
+     ]
+    },
+    {
+     "id": "24.4.2.sanction",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"restricted from using the computers\""
+     ]
+    },
+    {
+     "id": "24.5.2.theft",
+     "fix": [
+      "Sanction.administrative \"<what>\"",
+      "Sanction.discretionary"
+     ],
+     "was": [
+      "Sanction.other \"arrest\"",
+      "discretionary consequence"
+     ]
+    },
+    {
+     "id": "24.6.leave",
+     "fix": [
+      "Sanction.discretionary"
+     ],
+     "was": [
+      "discretionary consequence"
+     ]
+    },
+    {
+     "id": "24.9.post",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who must post the Rules is not stated"
+     ]
+    },
+    {
+     "id": "28.2.1.fines",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"fines\""
+     ]
+    },
+    {
+     "id": "28.2.1.misrep",
+     "fix": [
+      "Sanction.discretionary"
+     ],
+     "was": [
+      "discretionary consequence"
+     ]
+    },
+    {
+     "id": "28.2.2.check.penalty",
+     "fix": [
+      "Sanction.administrative \"<what>\"",
+      "Sanction.discretionary"
+     ],
+     "was": [
+      "Sanction.other \"civil fines under these regulations\"",
+      "discretionary consequence"
+     ]
+    },
+    {
+     "id": "28.2.7.valid",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .deadline with .lasting"
+     ]
+    },
+    {
+     "id": "28.3.1.fines",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"fines for noncompliance\""
+     ]
+    },
+    {
+     "id": "28.3.1.pending",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"Boarding Homeowner and/or employee\""
+     ]
+    },
+    {
+     "id": "20.4I.valid",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "permit validity as deadline + .lasting (first-run note)"
+     ]
+    },
+    {
+     "id": "28.2.6.carry",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "old permit stays in effect as .effective (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S15",
+   "file": "TxLaw/Harris/Norms/S15.lean",
+   "count": 19,
+   "revise": [
+    {
+     "id": "28A.3.2.f.deny",
+     "fix": [
+      "Party.inferred",
+      "Party.inferred p"
+     ],
+     "was": [
+      "actor inferred (first-run note)",
+      "gap: \\\"may result in the denial\\\": the text does not say who denies; line 63 has the "
+     ]
+    },
+    {
+     "id": "28A.3.2.statement",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .obligation"
+     ]
+    },
+    {
+     "id": "28A.3.3.display",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: no sentence directly orders the display; the duty is inferred from its being a g"
+     ]
+    },
+    {
+     "id": "28A.3.3.pending",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice (\\\"shall be suspended\\\"); read as the Administrator's duty"
+     ]
+    },
+    {
+     "id": "28A.3.3.convicted",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice (\\\"shall be revoked\\\"); read as the Administrator's duty"
+     ]
+    },
+    {
+     "id": "28A.3.7.term",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .effective with .lasting"
+     ]
+    },
+    {
+     "id": "28A.4.1.penalty",
+     "fix": [
+      "Sanction.administrative \"<what>\"",
+      "Sanction.discretionary"
+     ],
+     "was": [
+      "Sanction.other \"fines\"",
+      "discretionary consequence"
+     ]
+    },
+    {
+     "id": "28A.4.1.notify",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who notifies owners is not stated"
+     ]
+    },
+    {
+     "id": "28A.4.3.complaints",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice (\\\"shall be posted\\\"): read as the Boarding Homeowner's duty, as i"
+     ]
+    },
+    {
+     "id": "28A.4.5.fine",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"a fine (amount not stated here; see § 5.1)\""
+     ]
+    },
+    {
+     "id": "28A.5.1.amount",
+     "fix": [
+      "Sanction.discretionary"
+     ],
+     "was": [
+      "discretionary consequence"
+     ]
+    },
+    {
+     "id": "28A.5.1.revoke",
+     "fix": [
+      "Sanction.discretionary"
+     ],
+     "was": [
+      "discretionary consequence"
+     ]
+    },
+    {
+     "id": "28A.S1.room.ceiling",
+     "fix": [
+      "Qty.sum [qty 7 .foot, qty 6 .inch]",
+      "Qty.sum [..] (compound measure)"
+     ],
+     "was": [
+      "7'6\" converted to 90 inches (first-run note)",
+      "compound feet+inches / min:sec converted"
+     ]
+    },
+    {
+     "id": "28A.S1.exitDrill",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice (\\\"must be shown\\\"); read as the owner/operator's duty"
+     ]
+    },
+    {
+     "id": "28A.S5.initial",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to contact with residents\""
+     ]
+    },
+    {
+     "id": "28A.S6.A.permit",
+     "fix": [
+      "Party.inferred",
+      "Party.inferred p"
+     ],
+     "was": [
+      "actor inferred (first-run note)",
+      "gap: passive voice (\\\"may be denied\\\"); the permitting official is read as the Boardi"
+     ]
+    },
+    {
+     "id": "28B.4.04.sign",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before requesting a variance\""
+     ]
+    },
+    {
+     "id": "28B.5.01.grant",
+     "fix": [
+      "Qty.max [qty 300 .foot, .var \"height of the structure\"]",
+      "Qty.max [..]"
+     ],
+     "was": [
+      "greater-of as two cmp conditions (first-run note)",
+      "\"greater of\" spread over several vals/conds or prose"
+     ]
+    },
+    {
+     "id": "28C.1.finding.hours",
+     "fix": [
+      "Timing.daily (.clock 2200) (.clock 800) / Cond.time",
+      "Timing.daily / Cond.time (.daily ..)",
+      "Kind.target"
+     ],
+     "was": [
+      "wrap-around window as between (first-run note)",
+      "clock window as between/eq vals",
+      "numeric goal as .purpose with vals"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S16a",
+   "file": "TxLaw/Harris/Norms/S16a.lean",
+   "count": 6,
+   "revise": [
+    {
+     "id": "28D.4.03.record",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text does not say who records the testimony"
+     ]
+    },
+    {
+     "id": "28D.4.03.list",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text does not say who provides the list"
+     ]
+    },
+    {
+     "id": "28D.4.04.term",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .deadline with .lasting"
+     ]
+    },
+    {
+     "id": "28D.4.05.term",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .deadline with .lasting"
+     ]
+    },
+    {
+     "id": "28D.7.03.surface",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text does not say who approves the driving surface"
+     ]
+    },
+    {
+     "id": "28D.9.01.suspend",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text does not say who may suspend or revoke"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S16b",
+   "file": "TxLaw/Harris/Norms/S16b.lean",
+   "count": 12,
+   "revise": [
+    {
+     "id": "28C.1.4.arm",
+     "fix": [
+      "Qty.min [..]",
+      "Qty.times k (.var ..)"
+     ],
+     "was": [
+      "\"lesser of\" spread over several vals or prose",
+      "multiple of another quantity as a count"
+     ]
+    },
+    {
+     "id": "28C.2.1.c.receipt",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text does not say who sends the receipt (passive voice)"
+     ]
+    },
+    {
+     "id": "28C.2.1.c.corrections",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text does not say who informs the Applicant"
+     ]
+    },
+    {
+     "id": "28C.2.1.f.classA",
+     "fix": [
+      "Sanction.eachSeparate",
+      "Sanction.eachSeparate \"<unit>\""
+     ],
+     "was": [
+      "counting rule as Sanction.other (first-run note)",
+      "Sanction.other \"each permit transferred, assigned, or divided or attempted to be is a separate v\""
+     ]
+    },
+    {
+     "id": "28C.2.3.c.held",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text does not say who schedules the hearing"
+     ]
+    },
+    {
+     "id": "28C.2.6.receipt",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text does not say who sends the receipt (passive voice)"
+     ]
+    },
+    {
+     "id": "28C.2.9.comply",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".role \"each Applicant, Owner, Operator, employee, agent and/or any other individual act\""
+     ]
+    },
+    {
+     "id": "28C.3.1.b.liable",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .scope"
+     ]
+    },
+    {
+     "id": "28C.3.1.d.civil",
+     "fix": [
+      "Sanction.eachSeparate",
+      "Sanction.eachSeparate \"<unit>\""
+     ],
+     "was": [
+      "counting rule as Sanction.other (first-run note)",
+      "Sanction.other \"each Peace Officer, Fire Safety Official, and designated County Employee denied \""
+     ]
+    },
+    {
+     "id": "28C.3.5.hours",
+     "fix": [
+      "Timing.daily / Cond.time (.daily ..)"
+     ],
+     "was": [
+      "clock window as between/eq vals"
+     ]
+    },
+    {
+     "id": "28C.3.7.sign",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".role \"every Owner, Operator, employee, agent, and/or any other individual acting for o\""
+     ]
+    },
+    {
+     "id": "28C.2.7.term",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "license term as deadline (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S17",
+   "file": "TxLaw/Harris/Norms/S17.lean",
+   "count": 24,
+   "revise": [
+    {
+     "id": "28.GR.3.8.b.convicted",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".role \"Owner, Operator, employee, agent, and/or any other individual acting for, or act\""
+     ]
+    },
+    {
+     "id": "28.GR.3.8.d.civil",
+     "fix": [
+      "Sanction.eachSeparate \"<unit>\""
+     ],
+     "was": [
+      "Sanction.other \"each prohibited or unchecked individual is a separate violation\""
+     ]
+    },
+    {
+     "id": "28.GR.3.10.f.civil",
+     "fix": [
+      "Sanction.eachSeparate \"<unit>\""
+     ],
+     "was": [
+      "Sanction.other \"each person denied entry, each membership card issued and each individual subjec\""
+     ]
+    },
+    {
+     "id": "28.GR.3.11.d.unlockFee",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"machine\""
+     ]
+    },
+    {
+     "id": "28.GR.3.11.f.civil",
+     "fix": [
+      "Sanction.eachSeparate \"<unit>\""
+     ],
+     "was": [
+      "Sanction.other \"each machine not registered with a valid current year video tax stamp decal prom\""
+     ]
+    },
+    {
+     "id": "28.GR.3.13.c5.grounds",
+     "fix": [
+      "Sanction.discretionary <sanction>"
+     ],
+     "was": [
+      "Sanction.other \"grounds for denial or revocation of a Food and Beverage Sales Exemption\""
+     ]
+    },
+    {
+     "id": "28.MR.5.term",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .deadline with .lasting"
+     ]
+    },
+    {
+     "id": "28.MR.6b.forward",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before the close of business on each day on which the metal recycling entity is \""
+     ]
+    },
+    {
+     "id": "28.MR.18n.hours",
+     "fix": [
+      "Timing.onDays [..] (.daily ..)",
+      "Timing.daily / Cond.time (.daily ..)"
+     ],
+     "was": [
+      "weekday purchase windows as between Vals (first-run note)",
+      "clock window as between/eq vals"
+     ]
+    },
+    {
+     "id": "28.SOB.2.1.permitRequired.injunction",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"any SOB Owner, SOB Employee, or any other person or entity who maintains, owns, \""
+     ]
+    },
+    {
+     "id": "28.SOB.2.1.d.denyExemption",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"denial of the distance exemption\""
+     ]
+    },
+    {
+     "id": "28.GR.3.11.d.lock",
+     "fix": [
+      "Party.anyOf [.taxAssessorCollector, .lawEnforcement]"
+     ],
+     "was": [
+      "second actor only in act (first-run note)"
+     ]
+    },
+    {
+     "id": "28.GR.3.15.injunction",
+     "fix": [
+      "Party.anyOf [.countyAttorney, .agentOf .countyAttorney]"
+     ],
+     "was": [
+      "'or its Agent' only in act (first-run note)"
+     ]
+    },
+    {
+     "id": "28.SOB.2.2.a6.revoked",
+     "fix": [
+      "Kind.ground (sanctions := [.denyPermit])"
+     ],
+     "was": [
+      "denial grounds as obligations to deny (first-run note)"
+     ]
+    },
+    {
+     "id": "28.SOB.2.2.a1.violation",
+     "fix": [
+      "Kind.ground (sanctions := [.denyPermit])"
+     ],
+     "was": [
+      "denial grounds as obligations to deny (first-run note)"
+     ]
+    },
+    {
+     "id": "28.SOB.2.2.a8.fee",
+     "fix": [
+      "Kind.ground (sanctions := [.denyPermit])"
+     ],
+     "was": [
+      "denial grounds as obligations to deny (first-run note)"
+     ]
+    },
+    {
+     "id": "28.SOB.2.2.a10.ch125",
+     "fix": [
+      "Kind.ground (sanctions := [.denyPermit])"
+     ],
+     "was": [
+      "denial grounds as obligations to deny (first-run note)"
+     ]
+    },
+    {
+     "id": "28.SOB.2.2.a4.age",
+     "fix": [
+      "Kind.ground (sanctions := [.denyPermit])"
+     ],
+     "was": [
+      "denial grounds as obligations to deny (first-run note)"
+     ]
+    },
+    {
+     "id": "28.SOB.2.2.b.letter",
+     "fix": [
+      "Kind.ground (sanctions := [.denyPermit])"
+     ],
+     "was": [
+      "denial grounds as obligations to deny (first-run note)"
+     ]
+    },
+    {
+     "id": "28.SOB.2.2.a7.delinquent",
+     "fix": [
+      "Kind.ground (sanctions := [.denyPermit])"
+     ],
+     "was": [
+      "denial grounds as obligations to deny (first-run note)"
+     ]
+    },
+    {
+     "id": "28.SOB.2.2.a2.priors",
+     "fix": [
+      "Kind.ground (sanctions := [.denyPermit])"
+     ],
+     "was": [
+      "denial grounds as obligations to deny (first-run note)"
+     ]
+    },
+    {
+     "id": "28.SOB.2.2.a3.misleading",
+     "fix": [
+      "Kind.ground (sanctions := [.denyPermit])"
+     ],
+     "was": [
+      "denial grounds as obligations to deny (first-run note)"
+     ]
+    },
+    {
+     "id": "28.SOB.2.2.a5.denied",
+     "fix": [
+      "Kind.ground (sanctions := [.denyPermit])"
+     ],
+     "was": [
+      "denial grounds as obligations to deny (first-run note)"
+     ]
+    },
+    {
+     "id": "28.SOB.2.2.a9.inspection",
+     "fix": [
+      "Kind.ground (sanctions := [.denyPermit])"
+     ],
+     "was": [
+      "denial grounds as obligations to deny (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S18",
+   "file": "TxLaw/Harris/Norms/S18.lean",
+   "count": 13,
+   "revise": [
+    {
+     "id": "28F.2.4.j.distribute",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who distributes the order is not said (passive voice); read as the hearing exami"
+     ]
+    },
+    {
+     "id": "28F.2.8.a.valid",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .effective with .lasting"
+     ]
+    },
+    {
+     "id": "28F.3.4.j.distribute",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who distributes the order is not said (passive voice); read as the hearing exami"
+     ]
+    },
+    {
+     "id": "28F.3.8.a.valid",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .effective with .lasting"
+     ]
+    },
+    {
+     "id": "28F.5.3.hours",
+     "fix": [
+      "Timing.daily / Cond.time (.daily ..)"
+     ],
+     "was": [
+      "clock window as between/eq vals"
+     ]
+    },
+    {
+     "id": "28F.7.3.permit",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"Adult Bookstore, Adult Theater or Adult Arcade SOB Owner, SOB Employee, employee\""
+     ]
+    },
+    {
+     "id": "28F.7.4.hours",
+     "fix": [
+      "Timing.daily / Cond.time (.daily ..)"
+     ],
+     "was": [
+      "clock window as between/eq vals"
+     ]
+    },
+    {
+     "id": "28G.I.D.safety",
+     "fix": [
+      "Timing.daily / Cond.time (.daily ..)"
+     ],
+     "was": [
+      "clock window as between/eq vals"
+     ]
+    },
+    {
+     "id": "28G.II.A.vsf.collect",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before releasing the vehicle\""
+     ]
+    },
+    {
+     "id": "28G.II.F.return",
+     "fix": [
+      "Sanction.violationOf <ref>"
+     ],
+     "was": [
+      "Sanction.other \"the owner is in violation of this Ordinance\""
+     ]
+    },
+    {
+     "id": "28G.II.H.proof",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the issuance of any Tow Truck Permit\""
+     ]
+    },
+    {
+     "id": "28G.II.H.carry",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who must carry the proof (Towing Company or Operator) is not said (passive voice"
+     ]
+    },
+    {
+     "id": "28G.III.E.expire",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .effective with .lasting"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S19",
+   "file": "TxLaw/Harris/Norms/S19.lean",
+   "count": 45,
+   "revise": [
+    {
+     "id": "28.IV.A.ltc.file",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who files the LTC information, and when, is not stated (passive voice)"
+     ]
+    },
+    {
+     "id": "28.IV.B.obeylaws.penalty",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"arrest\""
+     ]
+    },
+    {
+     "id": "28.IV.D.7.draw",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".role \"Law Enforcement Officer or the Officer's designee\""
+     ]
+    },
+    {
+     "id": "28.IV.D.7.assign.penalty",
+     "fix": [
+      "Sanction.discretionary (.administrative ..)"
+     ],
+     "was": [
+      "Sanction.other \"penalty at the discretion of the HCSO\""
+     ]
+    },
+    {
+     "id": "28.IV.E.assign.penalty",
+     "fix": [
+      "Sanction.discretionary (.administrative ..)"
+     ],
+     "was": [
+      "Sanction.other \"penalty at the discretion of the HCSO\""
+     ]
+    },
+    {
+     "id": "28.IV.E.rejections",
+     "fix": [
+      "Sanction.discipline \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"could lead to disciplinary action by the HCSO or their designee\""
+     ]
+    },
+    {
+     "id": "28.IV.E.oneapp.penalty",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"both devices/accounts suspended for a minimum of seven days\""
+     ]
+    },
+    {
+     "id": "28.VI.B.inspect",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".role \"HCSO or its designee\""
+     ]
+    },
+    {
+     "id": "28.VI.E.notice",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "28.VI.F.notice",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "28.VI.F.charge",
+     "fix": [
+      "Norm.discretionary := true"
+     ],
+     "was": [
+      "discretionary fee (\"may charge\")"
+     ]
+    },
+    {
+     "id": "28.VI.G.dispose",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"Towing Company and/or Storage Company\""
+     ]
+    },
+    {
+     "id": "28.VII.A.4.complaint",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"Operator complaining of another Operator, Permit holder or Law Enforcement Offic\""
+     ]
+    },
+    {
+     "id": "28.VII.B.deliver",
+     "fix": [
+      "UoM.workingDay",
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      "Timing.other \"the NEXT working day\"",
+      ".role \"person or company possessing the Chip, Permit, and/or ID card\""
+     ]
+    },
+    {
+     "id": "28.VII.D.length",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "28.X.B.remove",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who must remove is not stated"
+     ]
+    },
+    {
+     "id": "28.X.G.rate",
+     "fix": [
+      "UoM.item \"tow\"",
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "per-tow rate as .other (first-run note)",
+      "unit .other \"tow\""
+     ]
+    },
+    {
+     "id": "28.Xold.J.1",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required contract term as obligation/prohibition/power"
+     ]
+    },
+    {
+     "id": "28.Xold.J.9",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required contract term as obligation/prohibition/power"
+     ]
+    },
+    {
+     "id": "28.Xold.J.14",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required contract term as obligation/prohibition/power"
+     ]
+    },
+    {
+     "id": "28.X.J.1",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.11",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.12",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.7",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.5.night",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.execute",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.funding",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.13",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.6",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.3.remove",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.2.rate",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.10",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.8",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.15",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.16",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.3.rate",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.4.option",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.2.nonconsent",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.9",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.14",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.terms",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.X.J.4.safeplace",
+     "fix": [
+      "Kind.contractTerm"
+     ],
+     "was": [
+      "required agreement terms as obligations/prohibitions/powers (first-run note)"
+     ]
+    },
+    {
+     "id": "28.IV.A.tms.penalty",
+     "fix": [
+      "Sanction.violationOf (.county 28 ..) + Sanction.discretionary .suspendPermit"
+     ],
+     "was": [
+      "'a violation of this Ordinance' as Sanction.other (first-run note)"
+     ]
+    },
+    {
+     "id": "28.IV.D.5.interfere",
+     "fix": [
+      "Sanction.violationOf (.county 28 ..)"
+     ],
+     "was": [
+      "'a violation of this Ordinance' as Sanction.other (first-run note)"
+     ]
+    },
+    {
+     "id": "28.V.D.arrive",
+     "fix": [
+      "Sanction.violationOf (.county 28 ..)"
+     ],
+     "was": [
+      "'a violation of this Ordinance' as Sanction.other (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S20",
+   "file": "TxLaw/Harris/Norms/S20.lean",
+   "count": 8,
+   "revise": [
+    {
+     "id": "34A.previous",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: when several previous handlers apply, the text does not say who gets the dog"
+     ]
+    },
+    {
+     "id": "34.3.3.discipline",
+     "fix": [
+      "Sanction.discipline",
+      "Sanction.discipline \"<what>\""
+     ],
+     "was": [
+      "employment discipline as Sanction.other (first-run note)",
+      "Sanction.other \"may subject an employee to discipline, up to and including termination of employ\""
+     ]
+    },
+    {
+     "id": "36B.1.01.admin",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".official \"County Engineer or a designee of the County Engineer\""
+     ]
+    },
+    {
+     "id": "36B.1.03.expire",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .deadline with .lasting"
+     ]
+    },
+    {
+     "id": "36B.1.03.renew",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"on or before the expiration date\""
+     ]
+    },
+    {
+     "id": "36B.1.09.invalid",
+     "fix": [
+      "Sanction.voidPermit"
+     ],
+     "was": [
+      "Sanction.other \"the SWQ Permit becomes invalid\""
+     ]
+    },
+    {
+     "id": "36B.2.02.alternate",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who reviews alternate techniques is not said (passive voice); read as the Stormw"
+     ]
+    },
+    {
+     "id": "36B.1.08.expiredfee",
+     "fix": [
+      "Qty.per (.param ..) .year (fee shape now accepts it)"
+     ],
+     "was": [
+      "per-year param fee written as plain param (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S21",
+   "file": "TxLaw/Harris/Norms/S21.lean",
+   "count": 29,
+   "revise": [
+    {
+     "id": "36B.4.01.post",
+     "fix": [
+      "Timing.during \"<period>\""
+     ],
+     "was": [
+      "Timing.other \"during the construction phase\""
+     ]
+    },
+    {
+     "id": "36B.4.02.build",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the sentence is passive: it does not name who must construct"
+     ]
+    },
+    {
+     "id": "36B.4.02.certify",
+     "fix": [
+      "Kind.undertaking"
+     ],
+     "was": [
+      "undertaking by signing as obligation"
+     ]
+    },
+    {
+     "id": "36B.4.02.fees",
+     "fix": [
+      "Norm.discretionary := true"
+     ],
+     "was": [
+      "discretionary fee (\"may charge\")"
+     ]
+    },
+    {
+     "id": "36B.4.03.info",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: who may request the information, and from whom, is not stated"
+     ]
+    },
+    {
+     "id": "36B.4.03.plat",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: who places the notation is not stated"
+     ]
+    },
+    {
+     "id": "36B.5.02.revoke",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: who revokes is not stated (§ 5.03 has the County Engineer file the comp"
+     ]
+    },
+    {
+     "id": "36B.6.03.decide",
+     "fix": [
+      "UoM.workingDay"
+     ],
+     "was": [
+      "\"working days\" recorded as .businessDay"
+     ]
+    },
+    {
+     "id": "36B.6.04.notice",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: who sends the notice is not stated"
+     ]
+    },
+    {
+     "id": "36B.6.06.issue",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: who issues the permit is not stated (§ 6.03: the County Engineer prepar"
+     ]
+    },
+    {
+     "id": "36B.8.01.nsf",
+     "fix": [
+      "Sanction.voidPermit"
+     ],
+     "was": [
+      "Sanction.other \"the SWQ Permit issued becomes invalid\""
+     ]
+    },
+    {
+     "id": "36C.1.01.admin",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".role \"County Engineer or his or her designee\""
+     ]
+    },
+    {
+     "id": "36C.2.01.reinspfee",
+     "fix": [
+      "Norm.discretionary := true"
+     ],
+     "was": [
+      "discretionary fee (\"may charge\")"
+     ]
+    },
+    {
+     "id": "36C.3.01.large",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .obligation"
+     ]
+    },
+    {
+     "id": "36C.3.01.small",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .obligation"
+     ]
+    },
+    {
+     "id": "36D.1.03.noi",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "36D.1.05.when",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "36E.1.03.defense",
+     "fix": [
+      "Timing.through d \"<event>\" / Timing.during"
+     ],
+     "was": [
+      "Timing.other \"until such time as the TCEQ issues a general permit for such discharges\""
+     ]
+    },
+    {
+     "id": "36E.1.04.spill",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: who must report is not stated"
+     ]
+    },
+    {
+     "id": "36E.2.03.decide",
+     "fix": [
+      "UoM.workingDay"
+     ],
+     "was": [
+      "\"working days\" recorded as .businessDay"
+     ]
+    },
+    {
+     "id": "36E.2.04.notice",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive (who sends is not stated); no address is specified"
+     ]
+    },
+    {
+     "id": "36AA.swale.depth",
+     "fix": [
+      "Qty.min [qty 3 .inch, .pctOf ⟨50,0⟩ (.var \"grass height\")]",
+      "Qty.min [..]"
+     ],
+     "was": [
+      "'whichever is less' stored as 3 inches (first-run note)",
+      "\"lesser of\" spread over several vals or prose"
+     ]
+    },
+    {
+     "id": "36AA.swale.size.n",
+     "fix": [
+      "UoM.dimensionless"
+     ],
+     "was": [
+      "unit .other \"dimensionless\""
+     ]
+    },
+    {
+     "id": "36AA.swale.size.depth",
+     "fix": [
+      "Qty.min [..]"
+     ],
+     "was": [
+      "\"lesser of\" spread over several vals or prose"
+     ]
+    },
+    {
+     "id": "36AA.swale.maint.inspect",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: who must inspect is not stated"
+     ]
+    },
+    {
+     "id": "36AA.t11.slope",
+     "fix": [
+      "Bound.range lo hi loIncl hiIncl"
+     ],
+     "was": [
+      "exclusive end stated in what"
+     ]
+    },
+    {
+     "id": "36AA.t11.depth",
+     "fix": [
+      "Qty.min [..]"
+     ],
+     "was": [
+      "\"lesser of\" spread over several vals or prose"
+     ]
+    },
+    {
+     "id": "36AA.t11.manning",
+     "fix": [
+      "UoM.dimensionless"
+     ],
+     "was": [
+      "unit .other \"dimensionless\""
+     ]
+    },
+    {
+     "id": "36AA.t14.slope",
+     "fix": [
+      "Bound.range lo hi loIncl hiIncl"
+     ],
+     "was": [
+      "exclusive end stated in what"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S22",
+   "file": "TxLaw/Harris/Norms/S22.lean",
+   "count": 13,
+   "revise": [
+    {
+     "id": "36.wps.10.release",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"cubic feet per second per drained acre\""
+     ]
+    },
+    {
+     "id": "36.t15.sample",
+     "fix": [
+      "AsideKind.example with Aside.issues",
+      "UoM.acreFoot",
+      "Norm.table (one Row per printed row)"
+     ],
+     "was": [
+      "worked example as record norm to carry findings (first-run note)",
+      "unit .other \"acre-feet\"",
+      "table flattened into 5 vals"
+     ]
+    },
+    {
+     "id": "36.cl.vfs.velocity",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"feet per second\""
+     ]
+    },
+    {
+     "id": "36.cl.gs.velocity",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"feet per second\""
+     ]
+    },
+    {
+     "id": "36.cl.gs.depth",
+     "fix": [
+      "Qty.min [..]"
+     ],
+     "was": [
+      "\"lesser of\" spread over several vals or prose"
+     ]
+    },
+    {
+     "id": "36.cl.dd.volume",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"inch per acre\""
+     ]
+    },
+    {
+     "id": "36.cl.wp.volume",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"inches per acre\""
+     ]
+    },
+    {
+     "id": "36.apB.ph",
+     "fix": [
+      "UoM.pH"
+     ],
+     "was": [
+      "unit .other \"standard units\""
+     ]
+    },
+    {
+     "id": "36D.2.2.valid",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .scope with .lasting"
+     ]
+    },
+    {
+     "id": "36D.3.5.4.equation",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"ft/s2\""
+     ]
+    },
+    {
+     "id": "36D.4.1.3.replace",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"removal and replacement of the media\""
+     ]
+    },
+    {
+     "id": "36D.2.3.hcfcd.meeting",
+     "fix": [
+      "Party.inferred / .unspecified"
+     ],
+     "was": [
+      "designer assigned to a passive duty (first-run note)"
+     ]
+    },
+    {
+     "id": "36D.2.3.hcpid.meeting",
+     "fix": [
+      "Party.inferred / .unspecified"
+     ],
+     "was": [
+      "designer assigned to a passive duty (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S23",
+   "file": "TxLaw/Harris/Norms/S23.lean",
+   "count": 6,
+   "revise": [
+    {
+     "id": "36D.A1.1.1.pervious",
+     "fix": [
+      "Qty.times ⟨2,0⟩ (.var \"contributing area\")",
+      "Qty.times k (.var ..)"
+     ],
+     "was": [
+      "ratio bound as a count multiple (first-run note)",
+      "multiple of another quantity as a count"
+     ]
+    },
+    {
+     "id": "36D.A2.1.docs",
+     "fix": [
+      "Timing.priorTo \"delivery of the compost\"",
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "'before <event>' as Timing.other (first-run note)",
+      "Timing.other \"before delivery of the compost\""
+     ]
+    },
+    {
+     "id": "36D.A2.1.lab",
+     "fix": [
+      "Timing.priorTo \"delivery of the compost\"",
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "'before <event>' as Timing.other (first-run note)",
+      "Timing.other \"before delivery of the compost\""
+     ]
+    },
+    {
+     "id": "36D.B.minRate",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"inches per hour\""
+     ]
+    },
+    {
+     "id": "36D.B.points",
+     "fix": [
+      "UoM.sqMeter"
+     ],
+     "was": [
+      "unit .other \"m2\""
+     ]
+    },
+    {
+     "id": "36D.B.t.table1",
+     "fix": [
+      "Norm.table; Qty.sum [qty m .minute, qty s .second]",
+      "Qty.sum [..] (compound measure)",
+      "Norm.table (one Row per printed row)"
+     ],
+     "was": [
+      "min:sec recorded as seconds (first-run note)",
+      "compound feet+inches / min:sec converted",
+      "table flattened into 43 vals"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S24a",
+   "file": "TxLaw/Harris/Norms/S24a.lean",
+   "count": 6,
+   "revise": [
+    {
+     "id": "38.intro.revised",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.intro.ch1.replaced",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.note.ch1.replaced",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.104.6.retain",
+     "fix": [
+      "Timing.lasting (.max [qty 5 .year, .var \"life of the structure\"])",
+      "Timing.lasting (.max [.., .var ..])"
+     ],
+     "was": [
+      "max() in Timing as .lasting + .other (first-run note)",
+      "Timing.other \"or for as long as the structure or activity to which such records relate remains\""
+     ]
+    },
+    {
+     "id": "38.104.7.1.costs",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .exemption"
+     ]
+    },
+    {
+     "id": "38.104.7.1.officers",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .exemption"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S24b",
+   "file": "TxLaw/Harris/Norms/S24b.lean",
+   "count": 10,
+   "revise": [
+    {
+     "id": "38.105.3.1.suspend",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .deadline with .lasting"
+     ]
+    },
+    {
+     "id": "38.105.3.5.failed",
+     "fix": [
+      "Sanction.discretionary (.administrative \"failed inspection\")",
+      "Sanction.discretionary <sanction>"
+     ],
+     "was": [
+      "'may be subject to a failed inspection' as Sanction.other (first-run note)",
+      "Sanction.other \"may be subject to a failed inspection\""
+     ]
+    },
+    {
+     "id": "38.105.5.27.lumber",
+     "fix": [
+      "UoM.boardFoot"
+     ],
+     "was": [
+      "unit .other \"board feet\""
+     ]
+    },
+    {
+     "id": "38.105.5.54.devices",
+     "fix": [
+      "UoM.wattHour"
+     ],
+     "was": [
+      "unit .other \"watt-hours\""
+     ]
+    },
+    {
+     "id": "38.105.7.4.term",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .effective with .lasting"
+     ]
+    },
+    {
+     "id": "38.105.5.9.htoxic",
+     "fix": [
+      "Bound.positive"
+     ],
+     "was": [
+      "'Any Amount' as Cond.fact (first-run note)"
+     ]
+    },
+    {
+     "id": "38.105.5.9.pyrophoric",
+     "fix": [
+      "Bound.positive"
+     ],
+     "was": [
+      "'Any Amount' as Cond.fact (first-run note)"
+     ]
+    },
+    {
+     "id": "38.105.5.9.toxic",
+     "fix": [
+      "Bound.positive"
+     ],
+     "was": [
+      "'Any Amount' as Cond.fact (first-run note)"
+     ]
+    },
+    {
+     "id": "38.105.5.11.other",
+     "fix": [
+      "Bound.positive"
+     ],
+     "was": [
+      "'Any Amount' as Cond.fact (first-run note)"
+     ]
+    },
+    {
+     "id": "38.105.3.5.post",
+     "fix": [
+      "Sanction.discretionary (.administrative \"failed inspection\")"
+     ],
+     "was": [
+      "'may be subject to a failed inspection' as Sanction.other (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S25",
+   "file": "TxLaw/Harris/Norms/S25.lean",
+   "count": 17,
+   "revise": [
+    {
+     "id": "38.106.4.return",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the passive \\\"shall be returned\\\" does not name who returns the copy; the County"
+     ]
+    },
+    {
+     "id": "38.106.4.onsite",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the passive \\\"shall be kept\\\" does not name who must keep the set on site; the a"
+     ]
+    },
+    {
+     "id": "38.108.3.noliability",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .exemption"
+     ]
+    },
+    {
+     "id": "38.112.1.liable",
+     "fix": [
+      "Sanction.liability",
+      "Sanction.liability \"<what>\""
+     ],
+     "was": [
+      "civil liability as Sanction.other (first-run note)",
+      "Sanction.other \"both held liable\""
+     ]
+    },
+    {
+     "id": "38.112.3.1.serve",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the passive \\\"shall be served\\\" does not name who serves; the fire code official"
+     ]
+    },
+    {
+     "id": "38.112.4.2.table",
+     "fix": [
+      "Sanction.administrative \"<what>\"",
+      "Sanction.liability \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"fine per Table 112.4.2\"",
+      "Sanction.other \"court costs in addition to the fines\""
+     ]
+    },
+    {
+     "id": "38.114.4b.restore",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the passive \\\"is permitted to be restored\\\" does not say who may restore"
+     ]
+    },
+    {
+     "id": "38.202.amend",
+     "fix": [
+      "UoM.degC",
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "unit .other \"degree Celsius\"",
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.202.r3.boardingsf",
+     "fix": [
+      "UoM.person"
+     ],
+     "was": [
+      "unit .other \"person\""
+     ]
+    },
+    {
+     "id": "38.308.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.313.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.319.amend1",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.319.amend2",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.319.12.1.storage",
+     "fix": [
+      "Qty.times k (.var \"<daily supply/flow>\") or UoM.item"
+     ],
+     "was": [
+      "unit .other \"day's supply\""
+     ]
+    },
+    {
+     "id": "38.322.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.322.1.ex3",
+     "fix": [
+      "UoM.wattHour",
+      "UoM.gram"
+     ],
+     "was": [
+      "unit .other \"watt-hour\"",
+      "unit .other \"gram\""
+     ]
+    },
+    {
+     "id": "38.322.1.ex6",
+     "fix": [
+      "UoM.wattHour",
+      "UoM.gram"
+     ],
+     "was": [
+      "unit .other \"watt-hour\"",
+      "unit .other \"gram\""
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S26",
+   "file": "TxLaw/Harris/Norms/S26.lean",
+   "count": 24,
+   "revise": [
+    {
+     "id": "38.323.1.4.free",
+     "fix": [
+      "UoM.pH"
+     ],
+     "was": [
+      "unit .other \"pH\""
+     ]
+    },
+    {
+     "id": "38.323.1.4.immobilized",
+     "fix": [
+      "UoM.pH"
+     ],
+     "was": [
+      "unit .other \"pH\""
+     ]
+    },
+    {
+     "id": "38.324.5.report",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text is passive (\\\"shall be prepared\\\", \\\"shall be submitted\\\"); the actor i"
+     ]
+    },
+    {
+     "id": "38.324.10.separation",
+     "fix": [
+      "UoM.kilowattHour"
+     ],
+     "was": [
+      "unit .other \"kWh\""
+     ]
+    },
+    {
+     "id": "38.325.11.otherpermits",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before any fire code permits are issued\""
+     ]
+    },
+    {
+     "id": "38.403.10.6.exc.retail",
+     "fix": [
+      "UoM.gram"
+     ],
+     "was": [
+      "unit .other \"gram\""
+     ]
+    },
+    {
+     "id": "38.503.2.1.dims",
+     "fix": [
+      "Qty.sum [qty 13 .foot, qty 6 .inch]",
+      "Qty.sum [..] (compound measure)"
+     ],
+     "was": [
+      "13'6\" as dec 135 1 .foot (first-run note)",
+      "compound feet+inches / min:sec converted"
+     ]
+    },
+    {
+     "id": "38.510.1.txwarn",
+     "fix": [
+      "UoM.megahertz"
+     ],
+     "was": [
+      "unit .other \"MHz\""
+     ]
+    },
+    {
+     "id": "38.510.1.vhfuhf",
+     "fix": [
+      "UoM.megahertz"
+     ],
+     "was": [
+      "unit .other \"MHz\""
+     ]
+    },
+    {
+     "id": "helper wh",
+     "fix": [
+      "UoM.wattHour"
+     ],
+     "was": [
+      "unit .other \"watt-hours\" in a helper"
+     ]
+    },
+    {
+     "id": "38.405.3.I3",
+     "fix": [
+      "Norm.table (Row.notes for footnote markers)"
+     ],
+     "was": [
+      "table footnotes as issues on row norms (first-run note)"
+     ]
+    },
+    {
+     "id": "38.405.3.F",
+     "fix": [
+      "Norm.table (Row.notes for footnote markers)"
+     ],
+     "was": [
+      "table footnotes as issues on row norms (first-run note)"
+     ]
+    },
+    {
+     "id": "38.405.3.A",
+     "fix": [
+      "Norm.table (Row.notes for footnote markers)"
+     ],
+     "was": [
+      "table footnotes as issues on row norms (first-run note)"
+     ]
+    },
+    {
+     "id": "38.405.3.R2",
+     "fix": [
+      "Norm.table (Row.notes for footnote markers)"
+     ],
+     "was": [
+      "table footnotes as issues on row norms (first-run note)"
+     ]
+    },
+    {
+     "id": "38.405.3.B",
+     "fix": [
+      "Norm.table (Row.notes for footnote markers)"
+     ],
+     "was": [
+      "table footnotes as issues on row norms (first-run note)"
+     ]
+    },
+    {
+     "id": "38.405.3.R1",
+     "fix": [
+      "Norm.table (Row.notes for footnote markers)"
+     ],
+     "was": [
+      "table footnotes as issues on row norms (first-run note)"
+     ]
+    },
+    {
+     "id": "38.405.3.amend",
+     "fix": [
+      "Norm.table (Row.notes for footnote markers)"
+     ],
+     "was": [
+      "table footnotes as issues on row norms (first-run note)"
+     ]
+    },
+    {
+     "id": "38.405.3.I1",
+     "fix": [
+      "Norm.table (Row.notes for footnote markers)"
+     ],
+     "was": [
+      "table footnotes as issues on row norms (first-run note)"
+     ]
+    },
+    {
+     "id": "38.405.3.Bc",
+     "fix": [
+      "Norm.table (Row.notes for footnote markers)"
+     ],
+     "was": [
+      "table footnotes as issues on row norms (first-run note)"
+     ]
+    },
+    {
+     "id": "38.405.3.I2",
+     "fix": [
+      "Norm.table (Row.notes for footnote markers)"
+     ],
+     "was": [
+      "table footnotes as issues on row norms (first-run note)"
+     ]
+    },
+    {
+     "id": "38.405.3.Bclinic",
+     "fix": [
+      "Norm.table (Row.notes for footnote markers)"
+     ],
+     "was": [
+      "table footnotes as issues on row norms (first-run note)"
+     ]
+    },
+    {
+     "id": "38.405.3.fnb",
+     "fix": [
+      "Norm.table (Row.notes for footnote markers)"
+     ],
+     "was": [
+      "table footnotes as issues on row norms (first-run note)"
+     ]
+    },
+    {
+     "id": "38.405.3.fna",
+     "fix": [
+      "Norm.table (Row.notes for footnote markers)"
+     ],
+     "was": [
+      "table footnotes as issues on row norms (first-run note)"
+     ]
+    },
+    {
+     "id": "38.405.3.R4",
+     "fix": [
+      "Norm.table (Row.notes for footnote markers)"
+     ],
+     "was": [
+      "table footnotes as issues on row norms (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S27",
+   "file": "TxLaw/Harris/Norms/S27.lean",
+   "count": 23,
+   "revise": [
+    {
+     "id": "38.fc12.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.1203.1.8.flood",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who must locate and install the system is not said (passive voice)"
+     ]
+    },
+    {
+     "id": "38.1203.2.where",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who must provide the systems is not said (passive voice)"
+     ]
+    },
+    {
+     "id": "38.fc28.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.fc31.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.3105.6.2.installer",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who must bring discrepancies to the installer's attention is not said (passive v"
+     ]
+    },
+    {
+     "id": "38.fc32.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.fc56.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.5603.3.loss",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who must report is not said (passive voice); the event the 24 hours run from is "
+     ]
+    },
+    {
+     "id": "38.t5604.5.2.3.b2.cover",
+     "fix": [
+      "Qty.ratio (qty 3 (.item \"horizontal\")) (qty 1 (.item \"vertical\"))"
+     ],
+     "was": [
+      "unit .other \"horizontal to one vertical\""
+     ]
+    },
+    {
+     "id": "38.t5609.4.1.distances",
+     "fix": [
+      "Norm.table (one Row per printed row)"
+     ],
+     "was": [
+      "table flattened into 6 vals"
+     ]
+    },
+    {
+     "id": "38.fc80.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.B.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.exA.ch1",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.bc3.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.bc4.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.bc5.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.bc10.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "38.bc31.amend",
+     "fix": [
+      "Kind.localAmendment"
+     ],
+     "was": [
+      "model-code amendment as .amendment"
+     ]
+    },
+    {
+     "id": "40.08700.2.04.power",
+     "fix": [
+      "UoM.degree (angle) or degF/degC (temperature)"
+     ],
+     "was": [
+      "unit .other \"degrees\""
+     ]
+    },
+    {
+     "id": "helper locksPart",
+     "fix": [
+      "Qty.neg (qty n .degF)"
+     ],
+     "was": [
+      "unit .other \"degrees F below zero\" in a helper"
+     ]
+    },
+    {
+     "id": "40.08700.2.05.count",
+     "fix": [
+      "Qty.sum [qty 7 .foot, qty 6 .inch]"
+     ],
+     "was": [
+      "7'6\" as dec 75 1 .foot (first-run note)"
+     ]
+    },
+    {
+     "id": "40.08700.2.05.heavy.wide",
+     "fix": [
+      "Qty.sum [qty 3 .foot, qty 5 .inch]"
+     ],
+     "was": [
+      "3'5\" kept as Cond.fact (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S28a",
+   "file": "TxLaw/Harris/Norms/S28a.lean",
+   "count": 11,
+   "revise": [
+    {
+     "id": "40.08800.2.04.po.angle",
+     "fix": [
+      "UoM.degree (angle) or degF/degC (temperature)"
+     ],
+     "was": [
+      "unit .other \"degree\""
+     ]
+    },
+    {
+     "id": "40.08800.2.05.count",
+     "fix": [
+      "Qty.sum [..] (compound measure)"
+     ],
+     "was": [
+      "compound feet+inches / min:sec converted"
+     ]
+    },
+    {
+     "id": "40.carpet.moonstruck.construction",
+     "fix": [
+      "UoM.gauge (+ .ambiguous issue on inverse sense)",
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"gauge as printed\"",
+      "unit .other \"stitches per inch\""
+     ]
+    },
+    {
+     "id": "40.carpet.slate.construction",
+     "fix": [
+      "UoM.gauge (+ .ambiguous issue on inverse sense)",
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"gauge as printed\"",
+      "unit .other \"stitches per inch\""
+     ]
+    },
+    {
+     "id": "40.jan.hooks",
+     "fix": [
+      "UoM.gauge (+ .ambiguous issue on inverse sense)"
+     ],
+     "was": [
+      "unit .other \"gauge\""
+     ]
+    },
+    {
+     "id": "40.09900.walls",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "paint table rows enumerated in act (first-run note)"
+     ]
+    },
+    {
+     "id": "40.09900.wood",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "paint table rows enumerated in act (first-run note)"
+     ]
+    },
+    {
+     "id": "40.09900.metal",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "paint table rows enumerated in act (first-run note)"
+     ]
+    },
+    {
+     "id": "40.09900.exterior",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "paint table rows enumerated in act (first-run note)"
+     ]
+    },
+    {
+     "id": "40.09900.special",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "paint table rows enumerated in act (first-run note)"
+     ]
+    },
+    {
+     "id": "40.09900.parking",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "paint table rows enumerated in act (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S28b",
+   "file": "TxLaw/Harris/Norms/S28b.lean",
+   "count": 1,
+   "revise": [
+    {
+     "id": "40.15400.lav.features",
+     "fix": [
+      "Bound.oneOf [qty 4 .inch, qty 8 .inch]"
+     ],
+     "was": [
+      "set of values as between (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S29",
+   "file": "TxLaw/Harris/Norms/S29.lean",
+   "count": 21,
+   "revise": [
+    {
+     "id": "16720.2.05.rating",
+     "fix": [
+      "Bound.oneOf [qty 135 .degF, qty 190 .degF]",
+      "Bound.oneOf [..]"
+     ],
+     "was": [
+      "set of values as two .eq Vals (first-run note)",
+      "set of allowed values"
+     ]
+    },
+    {
+     "id": "16720.2.07.horn.level",
+     "fix": [
+      "UoM.degree (angle) or degF/degC (temperature)"
+     ],
+     "was": [
+      "unit .other \"degree\""
+     ]
+    },
+    {
+     "id": "16720.2.07.flash",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"flashes per second\""
+     ]
+    },
+    {
+     "id": "16720.3.01.coordinate",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who coordinates is not stated; read as the Contractor"
+     ]
+    },
+    {
+     "id": "16727.2.05.enclosure",
+     "fix": [
+      "UoM.gauge (+ .ambiguous issue on inverse sense)"
+     ],
+     "was": [
+      "unit .other \"gauge\""
+     ]
+    },
+    {
+     "id": "16727.2.06.keypad",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"character\""
+     ]
+    },
+    {
+     "id": "16727.3.03.guarantee",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: the guarantor is not named; read as the Contractor from the last "
+     ]
+    },
+    {
+     "id": "16727.3.03.existing",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who must ensure existing equipment operates is not stated"
+     ]
+    },
+    {
+     "id": "17903.1.04.performance",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"upon completion of the installation and prior to acceptance of the project\""
+     ]
+    },
+    {
+     "id": "17903.1.06.shop.copies",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: the submitter is not named; read as the Contractor"
+     ]
+    },
+    {
+     "id": "17903.1.06.asbuilt.update",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who reviews and updates is not named; read as the Contractor"
+     ]
+    },
+    {
+     "id": "17903.1.06.ack",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before installation is started and again after the final checkout\""
+     ]
+    },
+    {
+     "id": "17903.1.06.revisions",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who reflects the revisions is not named; read as the Contractor"
+     ]
+    },
+    {
+     "id": "17903.1.06.accepted",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: does not say who deems the performance satisfactory"
+     ]
+    },
+    {
+     "id": "17903.2.01.agnostic",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"version\""
+     ]
+    },
+    {
+     "id": "17903.2.01.ie8",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"version\""
+     ]
+    },
+    {
+     "id": "17903.2.02.display",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"pixel\""
+     ]
+    },
+    {
+     "id": "17903.3.01.peripherals",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"pixel\""
+     ]
+    },
+    {
+     "id": "17903.3.01.ie",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"version\""
+     ]
+    },
+    {
+     "id": "17903.3.01.client",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"version\""
+     ]
+    },
+    {
+     "id": "17903.3.03.gps.temp",
+     "fix": [
+      "Qty.neg (qty 20 .degF); UoM.degC",
+      "Qty.neg (qty n .degF)",
+      "Qty.neg"
+     ],
+     "was": [
+      "-20°F as .other below zero (first-run note)",
+      "unit .other \"degF below zero\"",
+      "negative temperature not representable"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S30",
+   "file": "TxLaw/Harris/Norms/S30.lean",
+   "count": 28,
+   "revise": [
+    {
+     "id": "40.3.05.temp.mixed",
+     "fix": [
+      "Bound.tol nominal plusMinus"
+     ],
+     "was": [
+      "tolerance recorded as .le"
+     ]
+    },
+    {
+     "id": "40.3.05.temp.oa",
+     "fix": [
+      "Bound.between (.neg (qty 52 .degF)) (qty 152 .degF)",
+      "Bound.tol nominal plusMinus",
+      "Qty.neg"
+     ],
+     "was": [
+      "negative lower end kept in act (first-run note)",
+      "tolerance recorded as .le",
+      "negative temperature not representable"
+     ]
+    },
+    {
+     "id": "40.3.05.temp.room",
+     "fix": [
+      "Bound.tol nominal plusMinus"
+     ],
+     "was": [
+      "tolerance recorded as .le"
+     ]
+    },
+    {
+     "id": "40.3.05.temp.chw",
+     "fix": [
+      "Bound.tol nominal plusMinus"
+     ],
+     "was": [
+      "tolerance recorded as .le"
+     ]
+    },
+    {
+     "id": "40.3.05.temp.hw",
+     "fix": [
+      "Bound.tol nominal plusMinus"
+     ],
+     "was": [
+      "tolerance recorded as .le"
+     ]
+    },
+    {
+     "id": "40.3.05.humidity",
+     "fix": [
+      "Bound.tol nominal plusMinus"
+     ],
+     "was": [
+      "tolerance recorded as .le"
+     ]
+    },
+    {
+     "id": "40.3.05.press.withstand",
+     "fix": [
+      "Bound.tol nominal plusMinus"
+     ],
+     "was": [
+      "tolerance recorded as .le"
+     ]
+    },
+    {
+     "id": "40.3.05.pswitch.accuracy",
+     "fix": [
+      "Bound.tol nominal plusMinus"
+     ],
+     "was": [
+      "tolerance recorded as .le"
+     ]
+    },
+    {
+     "id": "40.3.05.static.specs",
+     "fix": [
+      "Bound.tol nominal plusMinus"
+     ],
+     "was": [
+      "tolerance recorded as .le"
+     ]
+    },
+    {
+     "id": "40.3.05.flowswitch",
+     "fix": [
+      "Bound.tol nominal plusMinus"
+     ],
+     "was": [
+      "tolerance recorded as .le"
+     ]
+    },
+    {
+     "id": "40.3.05.watthour",
+     "fix": [
+      "Bound.tol nominal plusMinus"
+     ],
+     "was": [
+      "tolerance recorded as .le"
+     ]
+    },
+    {
+     "id": "40.3.05.damper.leakage",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"fpm\""
+     ]
+    },
+    {
+     "id": "40.3.05.valve.pressure",
+     "fix": [
+      "Qty.max/Qty.times ⟨125,2⟩ (.var ..)",
+      "Qty.times k (.var \"<what is multiplied>\")",
+      "Qty.times k (.var ..)"
+     ],
+     "was": [
+      "'X or k times Y' as .other \"times\" (first-run note)",
+      "unit .other \"times\"",
+      "multiple of another quantity as a count"
+     ]
+    },
+    {
+     "id": "40.gd.fpm.rooms",
+     "fix": [
+      "Timing.during \"<period>\""
+     ],
+     "was": [
+      "Timing.other \"during the design phase of the project\""
+     ]
+    },
+    {
+     "id": "40G.2.trustee",
+     "fix": [
+      "Kind.designation"
+     ],
+     "was": [
+      "designation as obligation"
+     ]
+    },
+    {
+     "id": "40G.A.capacity",
+     "fix": [
+      "Kind.target"
+     ],
+     "was": [
+      "numeric goal as .purpose with vals"
+     ]
+    },
+    {
+     "id": "40G.A.open",
+     "fix": [
+      "Timing.daily / Cond.time (.daily ..)",
+      "Kind.target"
+     ],
+     "was": [
+      "clock window as between/eq vals",
+      "numeric goal as .purpose with vals"
+     ]
+    },
+    {
+     "id": "40G.A.distance",
+     "fix": [
+      "Kind.target"
+     ],
+     "was": [
+      "numeric goal as .purpose with vals"
+     ]
+    },
+    {
+     "id": "40G.A.transit",
+     "fix": [
+      "Kind.target"
+     ],
+     "was": [
+      "numeric goal as .purpose with vals"
+     ]
+    },
+    {
+     "id": "40G.A.highways",
+     "fix": [
+      "Kind.target"
+     ],
+     "was": [
+      "numeric goal as .purpose with vals"
+     ]
+    },
+    {
+     "id": "40G.A.parking",
+     "fix": [
+      "Kind.target"
+     ],
+     "was": [
+      "numeric goal as .purpose with vals"
+     ]
+    },
+    {
+     "id": "41.6.bond",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before entering upon the duties of his office\""
+     ]
+    },
+    {
+     "id": "41.23.penalty",
+     "fix": [
+      "Sanction.liability \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"liable in damages to the County for all damages caused\""
+     ]
+    },
+    {
+     "id": "41.24.select",
+     "fix": [
+      "Timing.anyOf [.during .., .through ..]"
+     ],
+     "was": [
+      "Timing.other \"at the first meeting after they are sworn in, or as soon thereafter as possible\""
+     ]
+    },
+    {
+     "id": "41.31A.liable",
+     "fix": [
+      "Sanction.liability \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"joint and several liability for the County's attorney's fees, costs and expenses\""
+     ]
+    },
+    {
+     "id": "40.3.05.damper.blades",
+     "fix": [
+      "UoM.gauge (.ge)"
+     ],
+     "was": [
+      "inverse gauge as .eq (first-run note)"
+     ]
+    },
+    {
+     "id": "40G.3.execution",
+     "fix": [
+      "Kind.designation"
+     ],
+     "was": [
+      "designation as obligation (first-run note)"
+     ]
+    },
+    {
+     "id": "41.31C.limits",
+     "fix": [
+      "Bound.outside (qty 20 ..) (qty 600 ..)"
+     ],
+     "was": [
+      "outside-a-range as between (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S31",
+   "file": "TxLaw/Harris/Norms/S31.lean",
+   "count": 49,
+   "revise": [
+    {
+     "id": "41B.7.submit",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to start of Work\""
+     ]
+    },
+    {
+     "id": "41B.10.application",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to any Work and the issuance of a Certificate\""
+     ]
+    },
+    {
+     "id": "41B.10.bond",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to any Work and the issuance of a Certificate\""
+     ]
+    },
+    {
+     "id": "41B.10.fee",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to any Work and the issuance of a Certificate\""
+     ]
+    },
+    {
+     "id": "41B.11.shutdown",
+     "fix": [
+      "Sanction.discretionary (.administrative ..)"
+     ],
+     "was": [
+      "Sanction.other \"might result in a shutdown of the Work\""
+     ]
+    },
+    {
+     "id": "41B.11.form",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to 4:00 pm the following business day\""
+     ]
+    },
+    {
+     "id": "41B.11.certBeforeRestore",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"after the Emergency Repair is completed, prior to restoring the ROW\""
+     ]
+    },
+    {
+     "id": "41B.11.copyOnSite",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the passive \\\"must be on site\\\" does not name who keeps it"
+     ]
+    },
+    {
+     "id": "41B.11.drawings",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "41B.12.costs",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who may require payment is not stated (passive \\\"may be required\\\")"
+     ]
+    },
+    {
+     "id": "41B.12.rain",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the onset of rain\""
+     ]
+    },
+    {
+     "id": "41B.13.B.weep",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the passive \\\"shall be dug\\\" does not name who digs; read as the ROW User"
+     ]
+    },
+    {
+     "id": "41B.15.hc.shutdown",
+     "fix": [
+      "Sanction.discretionary (.administrative ..)"
+     ],
+     "was": [
+      "Sanction.other \"might result in shut down of the Work\""
+     ]
+    },
+    {
+     "id": "41B.15.hcfcd.shutdown",
+     "fix": [
+      "Sanction.discretionary (.administrative ..)"
+     ],
+     "was": [
+      "Sanction.other \"might result in shut down of the Work\""
+     ]
+    },
+    {
+     "id": "41B.16.I.depth",
+     "fix": [
+      "Qty.max [..]"
+     ],
+     "was": [
+      "\"greater of\" spread over several vals/conds or prose"
+     ]
+    },
+    {
+     "id": "41B.16.I.soilReports",
+     "fix": [
+      "Qty.sum [qty 33 .degree, qty 41 .arcMinute, qty 24 .arcSecond]; Qty.ratio",
+      "Qty.sum [qty 33 .degree, qty 41 .arcMinute, qty 24 .arcSecond]"
+     ],
+     "was": [
+      "angle as .other (first-run note)",
+      "unit .other \"degrees, 41 minutes, 24 seconds (1 1/2: 1 slope)\""
+     ]
+    },
+    {
+     "id": "41B.16.I.shoring",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"owner and/or operator\""
+     ]
+    },
+    {
+     "id": "41B.16.II.depth",
+     "fix": [
+      "Qty.max [..]"
+     ],
+     "was": [
+      "\"greater of\" spread over several vals/conds or prose"
+     ]
+    },
+    {
+     "id": "41B.16.II.soilReports",
+     "fix": [
+      "Qty.sum [qty 33 .degree, qty 41 .arcMinute, qty 24 .arcSecond]; Qty.ratio",
+      "Qty.sum [qty 33 .degree, qty 41 .arcMinute, qty 24 .arcSecond]"
+     ],
+     "was": [
+      "angle as .other (first-run note)",
+      "unit .other \"degrees, 41 minutes, 24 seconds (1 1/2: 1 slope)\""
+     ]
+    },
+    {
+     "id": "41B.16.III.additional",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who may require the additional measures is not stated (passive \\\"may be required"
+     ]
+    },
+    {
+     "id": "41B.17.obstruction",
+     "fix": [
+      "Qty.sum [qty 2 .foot, qty 6 .inch]",
+      "Qty.sum [qty n .foot, qty 6 .inch]"
+     ],
+     "was": [
+      "compound length as .other (first-run note)",
+      "unit .other \"feet six inches\""
+     ]
+    },
+    {
+     "id": "41B.18.node.ground",
+     "fix": [
+      "Qty.sum [qty 3 .foot, qty 6 .inch]",
+      "Qty.sum [qty n .foot, qty 6 .inch]"
+     ],
+     "was": [
+      "compound length as .other (first-run note)",
+      "unit .other \"feet six inches\""
+     ]
+    },
+    {
+     "id": "41B.18.otherPermanent",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".official \"County Engineer or HCTRA Executive Director, where applicable\""
+     ]
+    },
+    {
+     "id": "41B.19.hc.depth",
+     "fix": [
+      "Qty.max [..]"
+     ],
+     "was": [
+      "\"greater of\" spread over several vals/conds or prose"
+     ]
+    },
+    {
+     "id": "41B.19.hctra.depth",
+     "fix": [
+      "Qty.max [..]"
+     ],
+     "was": [
+      "\"greater of\" spread over several vals/conds or prose"
+     ]
+    },
+    {
+     "id": "41B.20.alternative",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".official \"County Engineer or HCTRA Executive Director, as applicable\""
+     ]
+    },
+    {
+     "id": "41B.21.results",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the final inspection by Harris County\""
+     ]
+    },
+    {
+     "id": "41B.24.repair",
+     "fix": [
+      "Timing.upon \"<event>\"",
+      "Party.inferred p"
+     ],
+     "was": [
+      "Timing.other \"immediately\"",
+      "gap: the passive \\\"shall be repaired\\\" does not name who repairs; the next sentence p"
+     ]
+    },
+    {
+     "id": "41B.24.notifyHctra",
+     "fix": [
+      "Timing.upon \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"immediately\""
+     ]
+    },
+    {
+     "id": "41B.24.surety",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"cause to notify the surety that provided the required bonds for the Work\""
+     ]
+    },
+    {
+     "id": "41B.25.shutdown",
+     "fix": [
+      "Sanction.discretionary (.administrative ..)"
+     ],
+     "was": [
+      "Sanction.other \"might result in job shut down at the discretion of the County Engineer or HCTRA \""
+     ]
+    },
+    {
+     "id": "41B.25.hcfcd.protect",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to commencing construction activities\""
+     ]
+    },
+    {
+     "id": "41B.25.hcfcd.pruneMin",
+     "fix": [
+      "Qty.pctOf p (.var \"tree canopy\")"
+     ],
+     "was": [
+      "unit .other \"of the tree's canopy\""
+     ]
+    },
+    {
+     "id": "41B.26.indemnify",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .obligation"
+     ]
+    },
+    {
+     "id": "41B.26.expenses",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .obligation"
+     ]
+    },
+    {
+     "id": "41B.28.deviations",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to commencing Work\""
+     ]
+    },
+    {
+     "id": "41B.29.cessationNoCert",
+     "fix": [
+      "Party.anyOf [..] (alternative actors) + Party.agentOf"
+     ],
+     "was": [
+      ".official \"County Engineer or designee and the HCTRA Executive Director, as applicable\""
+     ]
+    },
+    {
+     "id": "41B.31.refer",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"civil penalty (amount not stated)\""
+     ]
+    },
+    {
+     "id": "41B.35.C.decision",
+     "fix": [
+      "UoM.workingDay"
+     ],
+     "was": [
+      "\"working days\" recorded as .businessDay"
+     ]
+    },
+    {
+     "id": "41B.35.E.notice",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who sends the notice is not stated (passive)"
+     ]
+    },
+    {
+     "id": "41B.T1.linear",
+     "fix": [
+      "Qty.max [usd .., .pctOf ⟨100,0⟩ (.var \"cost\")]; Norm.table",
+      "UoM.foot"
+     ],
+     "was": [
+      "'greater of $X or 100% of cost' as two .ge Vals (first-run note)",
+      "unit .other \"linear foot\""
+     ]
+    },
+    {
+     "id": "41B.T1.signal",
+     "fix": [
+      "Qty.max [usd .., .pctOf ⟨100,0⟩ (.var \"cost\")]; Norm.table",
+      "Qty.max [..]"
+     ],
+     "was": [
+      "'greater of $X or 100% of cost' as two .ge Vals (first-run note)",
+      "\"greater of\" spread over several vals/conds or prose"
+     ]
+    },
+    {
+     "id": "41B.T1.median",
+     "fix": [
+      "Qty.max [usd .., .pctOf ⟨100,0⟩ (.var \"cost\")]; Norm.table",
+      "Qty.max [..]"
+     ],
+     "was": [
+      "'greater of $X or 100% of cost' as two .ge Vals (first-run note)",
+      "\"greater of\" spread over several vals/conds or prose"
+     ]
+    },
+    {
+     "id": "41B.T1.hcfcdLarge",
+     "fix": [
+      "Qty.max [usd .., .pctOf ⟨100,0⟩ (.var \"cost\")]; Norm.table"
+     ],
+     "was": [
+      "'greater of $X or 100% of cost' as two .ge Vals (first-run note)"
+     ]
+    },
+    {
+     "id": "41B.T1.crossing",
+     "fix": [
+      "Qty.max [usd .., .pctOf ⟨100,0⟩ (.var \"cost\")]; Norm.table"
+     ],
+     "was": [
+      "'greater of $X or 100% of cost' as two .ge Vals (first-run note)"
+     ]
+    },
+    {
+     "id": "41B.T1.hcfcdSmall",
+     "fix": [
+      "Qty.max [usd .., .pctOf ⟨100,0⟩ (.var \"cost\")]; Norm.table"
+     ],
+     "was": [
+      "'greater of $X or 100% of cost' as two .ge Vals (first-run note)"
+     ]
+    },
+    {
+     "id": "41B.T1.hctraLarge",
+     "fix": [
+      "Qty.max [usd .., .pctOf ⟨100,0⟩ (.var \"cost\")]; Norm.table"
+     ],
+     "was": [
+      "'greater of $X or 100% of cost' as two .ge Vals (first-run note)"
+     ]
+    },
+    {
+     "id": "41B.T1.irrigation",
+     "fix": [
+      "Qty.max [usd .., .pctOf ⟨100,0⟩ (.var \"cost\")]; Norm.table"
+     ],
+     "was": [
+      "'greater of $X or 100% of cost' as two .ge Vals (first-run note)"
+     ]
+    },
+    {
+     "id": "41B.T1.hctraSmall",
+     "fix": [
+      "Qty.max [usd .., .pctOf ⟨100,0⟩ (.var \"cost\")]; Norm.table"
+     ],
+     "was": [
+      "'greater of $X or 100% of cost' as two .ge Vals (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S32",
+   "file": "TxLaw/Harris/Norms/S32.lean",
+   "count": 13,
+   "revise": [
+    {
+     "id": "41C.3.culvert.used",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text does not say who grants the exception"
+     ]
+    },
+    {
+     "id": "41C.3.len.sf.walk",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"joint of pipe\""
+     ]
+    },
+    {
+     "id": "41C.3.obtain",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the start of construction\""
+     ]
+    },
+    {
+     "id": "41C.4.curb",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: the inspecting party is not named (Sec 4 elsewhere says Harris Co"
+     ]
+    },
+    {
+     "id": "41C.6.copy",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who provides the copy, and when, is not stated"
+     ]
+    },
+    {
+     "id": "41F.5.carnival.holiday",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "41F.5.carnival.opening",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "41F.5.subterfuge",
+     "fix": [
+      "Sanction.voidPermit"
+     ],
+     "was": [
+      "Sanction.other \"the permit is void\""
+     ]
+    },
+    {
+     "id": "41F.8.enforce",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"seeking criminal charges\""
+     ]
+    },
+    {
+     "id": "41F.11.tableA",
+     "fix": [
+      "Norm.table (one Row per printed row)"
+     ],
+     "was": [
+      "table flattened into 11 vals"
+     ]
+    },
+    {
+     "id": "41F.12.vtype",
+     "fix": [
+      "UoM.degree (angle) or degF/degC (temperature)"
+     ],
+     "was": [
+      "unit .other \"degree\""
+     ]
+    },
+    {
+     "id": "tp.3.1.military",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"individual military vehicles and convoys of this state, another state, or the Un\""
+     ]
+    },
+    {
+     "id": "tp.3.1.funeral",
+     "fix": [
+      "Timing.daily / Cond.time (.daily ..)",
+      "Cond.time (.daily (.clock ..) (.clock ..))"
+     ],
+     "was": [
+      "clock window as between/eq vals",
+      "clock window in Cond.fact \"the procession enters or exits the toll road system Monday t\""
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S33a",
+   "file": "TxLaw/Harris/Norms/S33a.lean",
+   "count": 9,
+   "revise": [
+    {
+     "id": "42.4.06.adminfee.lots",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"lot\""
+     ]
+    },
+    {
+     "id": "42.4.06.adminfee.due",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the plat being promoted to Commissioners Court for action\""
+     ]
+    },
+    {
+     "id": "42.4.06.surety",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to plat approval\""
+     ]
+    },
+    {
+     "id": "42.4.06.surety.res.small",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"lot\""
+     ]
+    },
+    {
+     "id": "42.4.06.surety.res.large",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"lot\""
+     ]
+    },
+    {
+     "id": "42.4.06.surety.includesfee",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"lot\""
+     ]
+    },
+    {
+     "id": "42.5.01.preliminary",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text does not say who submits (passive voice); the consultant is inferred fr"
+     ]
+    },
+    {
+     "id": "42.5.05.notes",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text does not say who must include the notes (passive voice); the consultant"
+     ]
+    },
+    {
+     "id": "42.5.06.scope",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the text does not say who must supply the additional requirements or approvals ("
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S33b",
+   "file": "TxLaw/Harris/Norms/S33b.lean",
+   "count": 14,
+   "revise": [
+    {
+     "id": "42.6.01.levels",
+     "fix": [
+      "Kind.target"
+     ],
+     "was": [
+      "numeric goal as .purpose with vals"
+     ]
+    },
+    {
+     "id": "42.6.01.500yr",
+     "fix": [
+      "Kind.target"
+     ],
+     "was": [
+      "numeric goal as .purpose with vals"
+     ]
+    },
+    {
+     "id": "42.6.02.c.mf.low",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"dwelling units per acre\""
+     ]
+    },
+    {
+     "id": "42.6.02.c.mf.high",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"dwelling units per acre\""
+     ]
+    },
+    {
+     "id": "42.6.02.mh.cornerdesign",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to street acceptance\""
+     ]
+    },
+    {
+     "id": "42.6.02.inlet.cornerdesign",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to street acceptance\""
+     ]
+    },
+    {
+     "id": "42.6.02.cert",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to issuance of single family residential structure permits associated with\""
+     ]
+    },
+    {
+     "id": "42.6.02.ditch.capacity",
+     "fix": [
+      "Qty.min [..]"
+     ],
+     "was": [
+      "\"lesser of\" spread over several vals or prose"
+     ]
+    },
+    {
+     "id": "42.6.03.restrictor.pipe",
+     "fix": [
+      "Qty.max [..]"
+     ],
+     "was": [
+      "\"greater of\" spread over several vals/conds or prose"
+     ]
+    },
+    {
+     "id": "42.6.06.meeting",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to submitting plans for acceptance\""
+     ]
+    },
+    {
+     "id": "helper fps",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"feet per second\" in a helper"
+     ]
+    },
+    {
+     "id": "helper coef",
+     "fix": [
+      "UoM.dimensionless"
+     ],
+     "was": [
+      "unit .other \"runoff coefficient C\" in a helper"
+     ]
+    },
+    {
+     "id": "helper acft",
+     "fix": [
+      "UoM.quot .acreFoot .acre"
+     ],
+     "was": [
+      "unit .other \"acre-feet per acre\" in a helper"
+     ]
+    },
+    {
+     "id": "helper slope",
+     "fix": [
+      "Qty.ratio (qty 3 (.item \"horizontal\")) (qty 1 (.item \"vertical\"))"
+     ],
+     "was": [
+      "unit .other \"horizontal to 1 vertical\" in a helper"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S34",
+   "file": "TxLaw/Harris/Norms/S34.lean",
+   "count": 30,
+   "revise": [
+    {
+     "id": "42.7.02.mt.asbuilt",
+     "fix": [
+      "Timing.priorTo",
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "event-relative 'before' as Timing.other (first-run note)",
+      "Timing.other \"prior to scheduling an inspection\""
+     ]
+    },
+    {
+     "id": "42.7.02.t72.major",
+     "fix": [
+      "Norm.table (one Row per printed row)"
+     ],
+     "was": [
+      "table flattened into 6 vals"
+     ]
+    },
+    {
+     "id": "42.7.03.mix.plain",
+     "fix": [
+      "UoM.sack"
+     ],
+     "was": [
+      "unit .other \"sacks\""
+     ]
+    },
+    {
+     "id": "42.7.03.mix.flyash",
+     "fix": [
+      "UoM.sack"
+     ],
+     "was": [
+      "unit .other \"sacks\""
+     ]
+    },
+    {
+     "id": "42.7.04.flyash.retarder",
+     "fix": [
+      "UoM.degree (angle) or degF/degC (temperature)"
+     ],
+     "was": [
+      "unit .other \"°\""
+     ]
+    },
+    {
+     "id": "42.7.05.boulevard.slope",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"inch per foot\""
+     ]
+    },
+    {
+     "id": "42.7.05.fill",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"inch per foot\""
+     ]
+    },
+    {
+     "id": "42.7.05.ditch.slope",
+     "fix": [
+      "Qty.ratio (qty 3 (.item \"horizontal\")) (qty 1 (.item \"vertical\"))"
+     ],
+     "was": [
+      "unit .other \"horizontal to 1 vertical\""
+     ]
+    },
+    {
+     "id": "42.7.05.streetnames",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to final acceptance of the improvements by Harris County\""
+     ]
+    },
+    {
+     "id": "42.8.inplace",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the County's acceptance of any street improvements\""
+     ]
+    },
+    {
+     "id": "42.9.01.statement",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"upon completion but prior to the acceptance of the work by the Harris County Eng\""
+     ]
+    },
+    {
+     "id": "42.9.03.density",
+     "fix": [
+      "UoM.foot"
+     ],
+     "was": [
+      "unit .other \"linear feet\""
+     ]
+    },
+    {
+     "id": "42.9.07.locations",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"Design Engineer or Testing Laboratory Engineer\""
+     ]
+    },
+    {
+     "id": "42.10.02.failure",
+     "fix": [
+      "Sanction.discretionary <sanction>"
+     ],
+     "was": [
+      "Sanction.other \"may result in the County not accepting the paving and drainage facilities for ma\""
+     ]
+    },
+    {
+     "id": "42.11.01.late45.penalty",
+     "fix": [
+      "Sanction.violationOf <ref>",
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"violation of a condition of the financial surety\"",
+      "Sanction.other \"a hold placed on the subdivision for additional permits\""
+     ]
+    },
+    {
+     "id": "42.11.02.fee.cancel",
+     "fix": [
+      "UoM.workingDay"
+     ],
+     "was": [
+      "\"working days\" recorded as .businessDay"
+     ]
+    },
+    {
+     "id": "42.13.06.occupancy",
+     "fix": [
+      "Timing.priorTo \"occupancy\"",
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "'prior to occupancy' as Timing.other (first-run note)",
+      "Timing.other \"prior to occupancy of the residence\""
+     ]
+    },
+    {
+     "id": "42.15.timing",
+     "fix": [
+      "Timing.priorTo \"<event>\"",
+      "Party.inferred p"
+     ],
+     "was": [
+      "Timing.other \"prior to the filing of an administratively complete permit application, plat app\"",
+      "gap: passive voice: who completes the vested right determination is not stated (the a"
+     ]
+    },
+    {
+     "id": "42.16.petition",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the submission of an Administratively Complete permit application, plat\""
+     ]
+    },
+    {
+     "id": "42.19.decision",
+     "fix": [
+      "UoM.workingDay"
+     ],
+     "was": [
+      "\"working days\" recorded as .businessDay"
+     ]
+    },
+    {
+     "id": "42.11.02.latent",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability-limiting clause as .scope (first-run note)"
+     ]
+    },
+    {
+     "id": "42.7.03.t73.7x36",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "flattened table cells (first-run note)"
+     ]
+    },
+    {
+     "id": "42.7.03.t73.7x25",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "flattened table cells (first-run note)"
+     ]
+    },
+    {
+     "id": "42.7.03.t73.7x35",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "flattened table cells (first-run note)"
+     ]
+    },
+    {
+     "id": "42.7.03.t73.7x45",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "flattened table cells (first-run note)"
+     ]
+    },
+    {
+     "id": "42.7.03.t73.mt.10x25.160",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "flattened table cells (first-run note)"
+     ]
+    },
+    {
+     "id": "42.7.03.t73.mt.10x25",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "flattened table cells (first-run note)"
+     ]
+    },
+    {
+     "id": "42.7.03.t73.6x28",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "flattened table cells (first-run note)"
+     ]
+    },
+    {
+     "id": "42.7.03.t73.7x37",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "flattened table cells (first-run note)"
+     ]
+    },
+    {
+     "id": "42.7.03.t73.7x41",
+     "fix": [
+      "Norm.table"
+     ],
+     "was": [
+      "flattened table cells (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S35",
+   "file": "TxLaw/Harris/Norms/S35.lean",
+   "count": 32,
+   "revise": [
+    {
+     "id": "42.D.onplans",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: Appendix D does not say who adds the notes"
+     ]
+    },
+    {
+     "id": "42.D.9.floodpermits",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to starting construction\""
+     ]
+    },
+    {
+     "id": "42.D.10.notifications",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to starting construction\""
+     ]
+    },
+    {
+     "id": "42.F.4.concrete",
+     "fix": [
+      "UoM.sack (.quot .sack .cuYard)",
+      "UoM.sack"
+     ],
+     "was": [
+      "sack as .other (first-run note)",
+      "unit .other \"sack cement\""
+     ]
+    },
+    {
+     "id": "42.F.8.sewerbackfill",
+     "fix": [
+      "UoM.sack (.quot .sack .cuYard)",
+      "UoM.sack"
+     ],
+     "was": [
+      "sack as .other (first-run note)",
+      "unit .other \"sack cement\""
+     ]
+    },
+    {
+     "id": "42.F.15.notification",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to construction\""
+     ]
+    },
+    {
+     "id": "42.F.16.permits",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to starting construction\""
+     ]
+    },
+    {
+     "id": "42.G.2.permits",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to starting development\""
+     ]
+    },
+    {
+     "id": "42.K.G.turn90",
+     "fix": [
+      "UoM.degree (angle) or degF/degC (temperature)"
+     ],
+     "was": [
+      "unit .other \"degrees\""
+     ]
+    },
+    {
+     "id": "42B.3.notice",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before beginning construction\""
+     ]
+    },
+    {
+     "id": "285.3.conditions.violation",
+     "fix": [
+      "Sanction.violationOf <ref>"
+     ],
+     "was": [
+      "Sanction.other \"is a violation of the permit and of this chapter\""
+     ]
+    },
+    {
+     "id": "285.3.deed.record",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before the permitting authority issues an authorization to construct\""
+     ]
+    },
+    {
+     "id": "285.3.atc.valid",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .effective with .lasting"
+     ]
+    },
+    {
+     "id": "285.3.notice.state",
+     "fix": [
+      "UoM.workingDay"
+     ],
+     "was": [
+      "\"working days\" recorded as .businessDay"
+     ]
+    },
+    {
+     "id": "285.3.fail.letter",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "285.3.reinspect.fee",
+     "fix": [
+      "Norm.discretionary := true"
+     ],
+     "was": [
+      "discretionary fee (\"may charge\")"
+     ]
+    },
+    {
+     "id": "285.3.noa",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "42.C.3.04.scale.minor",
+     "fix": [
+      "Qty.ratio (qty 1 .inch) (qty n .foot)"
+     ],
+     "was": [
+      "drawing scale as .per (first-run note)"
+     ]
+    },
+    {
+     "id": "42.C.3.04.scale.minimum",
+     "fix": [
+      "Qty.ratio (qty 1 .inch) (qty n .foot)"
+     ],
+     "was": [
+      "drawing scale as .per (first-run note)"
+     ]
+    },
+    {
+     "id": "42.C.3.04.scale.deviation",
+     "fix": [
+      "Qty.ratio (qty 1 .inch) (qty n .foot)"
+     ],
+     "was": [
+      "drawing scale as .per (first-run note)"
+     ]
+    },
+    {
+     "id": "42.C.3.04.scale.city",
+     "fix": [
+      "Qty.ratio (qty 1 .inch) (qty n .foot)"
+     ],
+     "was": [
+      "drawing scale as .per (first-run note)"
+     ]
+    },
+    {
+     "id": "42.C.3.04.scale.major",
+     "fix": [
+      "Qty.ratio (qty 1 .inch) (qty n .foot)"
+     ],
+     "was": [
+      "drawing scale as .per (first-run note)"
+     ]
+    },
+    {
+     "id": "42.C.3.04.keyscale",
+     "fix": [
+      "Qty.ratio (qty 1 .inch) (qty n .foot)"
+     ],
+     "was": [
+      "drawing scale as .per (first-run note)"
+     ]
+    },
+    {
+     "id": "42.H.500yr",
+     "fix": [
+      "UoM.dimensionless; Norm.table"
+     ],
+     "was": [
+      "coefficient as .other (first-run note)"
+     ]
+    },
+    {
+     "id": "42.H.50yr",
+     "fix": [
+      "UoM.dimensionless; Norm.table"
+     ],
+     "was": [
+      "coefficient as .other (first-run note)"
+     ]
+    },
+    {
+     "id": "42.H.2yr",
+     "fix": [
+      "UoM.dimensionless; Norm.table"
+     ],
+     "was": [
+      "coefficient as .other (first-run note)"
+     ]
+    },
+    {
+     "id": "42.H.table",
+     "fix": [
+      "UoM.dimensionless; Norm.table"
+     ],
+     "was": [
+      "coefficient as .other (first-run note)"
+     ]
+    },
+    {
+     "id": "42.H.5yr",
+     "fix": [
+      "UoM.dimensionless; Norm.table"
+     ],
+     "was": [
+      "coefficient as .other (first-run note)"
+     ]
+    },
+    {
+     "id": "42.H.10yr",
+     "fix": [
+      "UoM.dimensionless; Norm.table"
+     ],
+     "was": [
+      "coefficient as .other (first-run note)"
+     ]
+    },
+    {
+     "id": "42.H.25yr",
+     "fix": [
+      "UoM.dimensionless; Norm.table"
+     ],
+     "was": [
+      "coefficient as .other (first-run note)"
+     ]
+    },
+    {
+     "id": "42.H.aep",
+     "fix": [
+      "UoM.dimensionless; Norm.table"
+     ],
+     "was": [
+      "coefficient as .other (first-run note)"
+     ]
+    },
+    {
+     "id": "42.J.criteria",
+     "fix": [
+      "Timing.asOf (date 2007 6 18) \"FIRM effective date\""
+     ],
+     "was": [
+      "reference date as Timing.on / only in ref (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S36",
+   "file": "TxLaw/Harris/Norms/S36.lean",
+   "count": 13,
+   "revise": [
+    {
+     "id": "42.285.5.h.prop.review",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: who conducts the review is not said (the County Engineer, from the sent"
+     ]
+    },
+    {
+     "id": "42.285.5.h.nsf40",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"bedroom\""
+     ]
+    },
+    {
+     "id": "42.285.5.b.2.ed",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "42.285.7.b.resp.before",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to September 11, 2009\""
+     ]
+    },
+    {
+     "id": "42.285.7.c.copy",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before the system is approved for use\""
+     ]
+    },
+    {
+     "id": "42.285.7.e.reduce",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: who may reduce the tests is not said"
+     ]
+    },
+    {
+     "id": "42.285.8.c.forward",
+     "fix": [
+      "UoM.workingDay"
+     ],
+     "was": [
+      "\"working days\" recorded as .businessDay"
+     ]
+    },
+    {
+     "id": "42.285.8.c.notify",
+     "fix": [
+      "UoM.workingDay"
+     ],
+     "was": [
+      "\"working days\" recorded as .businessDay"
+     ]
+    },
+    {
+     "id": "42.285.8.d.2",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive \\\"may be required\\\": who requires it is not said; and no consequence is "
+     ]
+    },
+    {
+     "id": "42.285.14.a.assess",
+     "fix": [
+      "UoM.item \"<thing>\""
+     ],
+     "was": [
+      "unit .other \"permit\""
+     ]
+    },
+    {
+     "id": "42.285.14.d.bill",
+     "fix": [
+      "Timing.every (qty 1 .quarter)"
+     ],
+     "was": [
+      "Timing.other \"no more frequently than quarterly and no less than annually\""
+     ]
+    },
+    {
+     "id": "42.285.14.d.late",
+     "fix": [
+      "Sanction.withhold \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"penalties and interest according to Chapter 12 of this title (Payment of Fees)\""
+     ]
+    },
+    {
+     "id": "42.285.30.b.1.depth",
+     "fix": [
+      "Qty.min [..]"
+     ],
+     "was": [
+      "\"lesser of\" spread over several vals or prose"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S37a",
+   "file": "TxLaw/Harris/Norms/S37a.lean",
+   "count": 9,
+   "revise": [
+    {
+     "id": "42.32.b1.defects",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: does not say who completes the new verification (the professional engin"
+     ]
+    },
+    {
+     "id": "42.32.b1.hc.seal",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: does not say who provides the method"
+     ]
+    },
+    {
+     "id": "42.32.c.install",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before installation\""
+     ]
+    },
+    {
+     "id": "42.32.c.leak.disc",
+     "fix": [
+      "Timing.priorTo \"<event>\"",
+      "Party.inferred p"
+     ],
+     "was": [
+      "Timing.other \"prior to installation and use\"",
+      "gap: the clause is passive (\\\"are required\\\"); the owner is read as bound"
+     ]
+    },
+    {
+     "id": "42.32.c4.B.only",
+     "fix": [
+      "Timing.priorTo \"<event>\"",
+      "Party.inferred p"
+     ],
+     "was": [
+      "Timing.other \"before the system is marketed for sale in the state\"",
+      "gap: passive: does not say whether the manufacturer or the third party must submit th"
+     ]
+    },
+    {
+     "id": "42.32.c4.B.temp.contents",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: does not say who advises the owner"
+     ]
+    },
+    {
+     "id": "42.32.c4.B.fail",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: does not say who advises the owner"
+     ]
+    },
+    {
+     "id": "42.32.d.limited",
+     "fix": [
+      "UoM.pH"
+     ],
+     "was": [
+      "unit .other \"standard unit\""
+     ]
+    },
+    {
+     "id": "helper normsB2",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"gallons per day per square foot\" in a helper"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S37b",
+   "file": "TxLaw/Harris/Norms/S37b.lean",
+   "count": 8,
+   "revise": [
+    {
+     "id": "42.33.b1.suitable",
+     "fix": [
+      "UoM.quot <num> <den>",
+      "Norm.table (one Row per printed row)"
+     ],
+     "was": [
+      "unit .other \"inches per year\"",
+      "table flattened into 7 vals"
+     ]
+    },
+    {
+     "id": "42.33.b1.D.ends",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"cfm/sq ft\""
+     ]
+    },
+    {
+     "id": "42.33.c3.C.continuous",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before use\""
+     ]
+    },
+    {
+     "id": "42.33.d2.B.no",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive: does not say who prepares the report"
+     ]
+    },
+    {
+     "id": "42.33.d2.G.existing",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before system start-up\""
+     ]
+    },
+    {
+     "id": "42.33.d2.H.runoff",
+     "fix": [
+      "UoM.degree (angle) or degF/degC (temperature)"
+     ],
+     "was": [
+      "unit .other \"degree\""
+     ]
+    },
+    {
+     "id": "42.33.d4.C.lpd",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before the systems can be installed\""
+     ]
+    },
+    {
+     "id": "helper normsB2",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"centimeters/second\" in a helper"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S38a",
+   "file": "TxLaw/Harris/Norms/S38a.lean",
+   "count": 10,
+   "revise": [
+    {
+     "id": "285.34.b1.checkvalve",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: who may require the check valve is not said (passive voice)"
+     ]
+    },
+    {
+     "id": "285.34.b2.size",
+     "fix": [
+      "Qty.times k (.var \"<daily supply/flow>\") or UoM.item"
+     ],
+     "was": [
+      "unit .other \"day's flow\""
+     ]
+    },
+    {
+     "id": "285.34.c2C.contract",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before a holding tank may be installed\""
+     ]
+    },
+    {
+     "id": "285.41.a.eapp",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before an authorization to construct may be issued\""
+     ]
+    },
+    {
+     "id": "285.61.1.license",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before beginning construction of an OSSF\""
+     ]
+    },
+    {
+     "id": "285.61.10.daily",
+     "fix": [
+      "UoM.workingDay"
+     ],
+     "was": [
+      "unit .other \"work day\""
+     ]
+    },
+    {
+     "id": "285.61.docs",
+     "fix": [
+      "Timing.through d \"<event>\" / Timing.during"
+     ],
+     "was": [
+      "Timing.other \"until all required inspections are completed\""
+     ]
+    },
+    {
+     "id": "285.62.9.verify",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before the initial inspection\""
+     ]
+    },
+    {
+     "id": "285.70.b.contract",
+     "fix": [
+      "UoM.person"
+     ],
+     "was": [
+      "unit .other \"persons\""
+     ]
+    },
+    {
+     "id": "aside s42 [4]",
+     "fix": [
+      "Aside.issues"
+     ],
+     "was": [
+      "finding kept in aside gloss"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S38b",
+   "file": "TxLaw/Harris/Norms/S38b.lean",
+   "count": 6,
+   "revise": [
+    {
+     "id": "F2.hc.breach",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"filing of a complaint with the Justice of the Peace Court having jurisdiction in\""
+     ]
+    },
+    {
+     "id": "F3.hc.fine",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"filing of a complaint with a Justice of the Peace Court\""
+     ]
+    },
+    {
+     "id": "aside fig2 (lns 13 21)",
+     "fix": [
+      "AsideKind.attestation"
+     ],
+     "was": [
+      "signature/seal block as .placeholder"
+     ]
+    },
+    {
+     "id": "aside fig2 (lns 38 49)",
+     "fix": [
+      "AsideKind.attestation"
+     ],
+     "was": [
+      "signature/seal block as .placeholder"
+     ]
+    },
+    {
+     "id": "aside fig3 (lns 49 52)",
+     "fix": [
+      "AsideKind.attestation"
+     ],
+     "was": [
+      "signature/seal block as .placeholder"
+     ]
+    },
+    {
+     "id": "helper t7row",
+     "fix": [
+      "UoM.quot <num> <den>"
+     ],
+     "was": [
+      "unit .other \"inches/day\" in a helper"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S39",
+   "file": "TxLaw/Harris/Norms/S39.lean",
+   "count": 3,
+   "revise": [
+    {
+     "id": "42D.III.3.entry",
+     "fix": [
+      "Timing.daily / Cond.time (.daily ..)"
+     ],
+     "was": [
+      "clock window as between/eq vals"
+     ]
+    },
+    {
+     "id": "42D.III.7.punish",
+     "fix": [
+      "Sanction.asProvided <ref> \"<gloss>\""
+     ],
+     "was": [
+      "Sanction.other \"punished according to Section VII\""
+     ]
+    },
+    {
+     "id": "helper strip300 / district / expansion",
+     "fix": [
+      "Qty.sum [qty 300 .foot, .times ⟨5,1⟩ (.var \"width of the right-of-way\")]"
+     ],
+     "was": [
+      "300 ft plus one-half of the right-of-way as a 300 ft Val with words (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S40a",
+   "file": "TxLaw/Harris/Norms/S40a.lean",
+   "count": 8,
+   "revise": [
+    {
+     "id": "46.04.c2.entry",
+     "fix": [
+      "Timing.daily (.clock ..) (.clock ..) [/ onDays]",
+      "Timing.daily / Cond.time (.daily ..)"
+     ],
+     "was": [
+      "Timing.other \"between the hours of 8:00 a.m. and 5:00 p.m. Mondays through Saturdays\"",
+      "clock window as between/eq vals"
+     ]
+    },
+    {
+     "id": "46.04.c4.notice",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "46.04.f.designateFile",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: the text does not say who files the designation"
+     ]
+    },
+    {
+     "id": "46.04.f.scenicRec",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"at any time prior to final City Council action on such proposal\""
+     ]
+    },
+    {
+     "id": "46.05.c3.renewApply",
+     "fix": [
+      "Timing.span (.opensBefore ..) (.before ..)"
+     ],
+     "was": [
+      "Timing.other \"not less than 30 days nor more than 60 days prior to the conclusion of each thre\""
+     ]
+    },
+    {
+     "id": "46.05.fees.deposit",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who deposits is not stated"
+     ]
+    },
+    {
+     "id": "46.05.bond",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .obligation"
+     ]
+    },
+    {
+     "id": "46.05.bond.before",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before any permit is issued to work\""
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S40b",
+   "file": "TxLaw/Harris/Norms/S40b.lean",
+   "count": 10,
+   "revise": [
+    {
+     "id": "46.08.c.seize",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who seizes is not stated in this sentence"
+     ]
+    },
+    {
+     "id": "46.08.c.impound",
+     "fix": [
+      "Party.allOf / Party.eachOf [..] (joint or several actors)"
+     ],
+     "was": [
+      ".role \"the sign administrator and employees of the Police Department, the Department of\""
+     ]
+    },
+    {
+     "id": "46.08.c.dispose",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who disposes of the stake-type signs is not stated"
+     ]
+    },
+    {
+     "id": "46.08.c.auction",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice (\\\"may be transferred\\\"): who transfers is not stated"
+     ]
+    },
+    {
+     "id": "46.08.i.noDamages",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .exemption"
+     ]
+    },
+    {
+     "id": "46.09.a2.table",
+     "fix": [
+      "Norm.table (one Row per printed row)"
+     ],
+     "was": [
+      "table flattened into 9 vals"
+     ]
+    },
+    {
+     "id": "46.09.e.tableI.single",
+     "fix": [
+      "Norm.table (one Row per printed row)"
+     ],
+     "was": [
+      "table flattened into 6 vals"
+     ]
+    },
+    {
+     "id": "46.09.e.tableI.multi23",
+     "fix": [
+      "Norm.table (one Row per printed row)"
+     ],
+     "was": [
+      "table flattened into 6 vals"
+     ]
+    },
+    {
+     "id": "46.09.e.tableI.multi4",
+     "fix": [
+      "Norm.table (one Row per printed row)"
+     ],
+     "was": [
+      "table flattened into 6 vals"
+     ]
+    },
+    {
+     "id": "46.09.i2.woodPosts",
+     "fix": [
+      "Qty.sum [..] (compound measure)"
+     ],
+     "was": [
+      "compound feet+inches / min:sec converted"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S41",
+   "file": "TxLaw/Harris/Norms/S41.lean",
+   "count": 15,
+   "revise": [
+    {
+     "id": "42.4610.petition.file",
+     "fix": [
+      "UoM.calendarDay"
+     ],
+     "was": [
+      "\"calendar days\" recorded as .day"
+     ]
+    },
+    {
+     "id": "42.4612.table",
+     "fix": [
+      "Norm.table",
+      "Norm.table (one Row per printed row)"
+     ],
+     "was": [
+      "2-D lookup flattened into seven Vals (first-run note)",
+      "table flattened into 7 vals"
+     ]
+    },
+    {
+     "id": "42.4617.spacing.near",
+     "fix": [
+      "Qty.max [..]"
+     ],
+     "was": [
+      "\"greater of\" spread over several vals/conds or prose"
+     ]
+    },
+    {
+     "id": "42.4617.spacing.far",
+     "fix": [
+      "Qty.max [..]"
+     ],
+     "was": [
+      "\"greater of\" spread over several vals/conds or prose"
+     ]
+    },
+    {
+     "id": "42.4617.entry",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the clause is passive; the land owner granting the right of entry is assumed to "
+     ]
+    },
+    {
+     "id": "42.4619.remove",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the passive \\\"shall be removed\\\" does not name who removes the signs"
+     ]
+    },
+    {
+     "id": "42E.5.map",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the passive \\\"it shall be mapped\\\" does not say who maps; the map is to be avail"
+     ]
+    },
+    {
+     "id": "43.pref.deposit",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the passive \\\"must be deposited\\\" does not say who deposits"
+     ]
+    },
+    {
+     "id": "43.2.surveillance",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: \\\"will require annual surveillance\\\" does not say who surveils (PHS is not named"
+     ]
+    },
+    {
+     "id": "43.3A.term",
+     "fix": [
+      "Kind.validity"
+     ],
+     "was": [
+      "validity period as .effective with .lasting"
+     ]
+    },
+    {
+     "id": "43.4A.false",
+     "fix": [
+      "Sanction.discretionary"
+     ],
+     "was": [
+      "discretionary consequence"
+     ]
+    },
+    {
+     "id": "43.4D.preopening",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the passive \\\"shall be made\\\" does not name who inspects"
+     ]
+    },
+    {
+     "id": "43.5C.nonpay",
+     "fix": [
+      "Sanction.discretionary"
+     ],
+     "was": [
+      "discretionary consequence"
+     ]
+    },
+    {
+     "id": "42.4610.repeat",
+     "fix": [
+      "Timing.through (qty 1 .year) \"denial\""
+     ],
+     "was": [
+      "bar until time passes as Timing.after (first-run note)"
+     ]
+    },
+    {
+     "id": "42.4616.pay",
+     "fix": [
+      "Party.inferred / .unspecified"
+     ],
+     "was": [
+      "placeholder payer (first-run note)"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S42a",
+   "file": "TxLaw/Harris/Norms/S42a.lean",
+   "count": 14,
+   "revise": [
+    {
+     "id": "43.6C.holdWithin",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: the hearing must be held, but the text does not say who holds it (EPH schedules "
+     ]
+    },
+    {
+     "id": "43.6D.attend",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"representatives of PHS, the permit holder and/or representatives of the permit h\""
+     ]
+    },
+    {
+     "id": "43.6D.present",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".role \"permit holder and/or representatives of the permit holder\""
+     ]
+    },
+    {
+     "id": "43.8.A3.enhanced",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"fine, confinement, or both\""
+     ]
+    },
+    {
+     "id": "43.11.enforce",
+     "fix": [
+      "Party.anyOf [..] (alternative actors)"
+     ],
+     "was": [
+      ".official \"Executive Director or the Executive Director's authorized representative\""
+     ]
+    },
+    {
+     "id": "43.11.A.close",
+     "fix": [
+      "UoM.pH"
+     ],
+     "was": [
+      "unit .other \"pH\""
+     ]
+    },
+    {
+     "id": "44A.2.g.eeoPlan",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to any Agreement being executed\""
+     ]
+    },
+    {
+     "id": "44A.2.i.register",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to submitting its Application to the County\""
+     ]
+    },
+    {
+     "id": "44A.2.i.apply",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to commencing construction of the applicable new development\""
+     ]
+    },
+    {
+     "id": "44A.2.k.monitor",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who monitors is not said"
+     ]
+    },
+    {
+     "id": "44A.3.request",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to any public expression of a siting decision or any commitment (legal or \""
+     ]
+    },
+    {
+     "id": "44A.5.noReport",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"ineligibility to receive an abatement\""
+     ]
+    },
+    {
+     "id": "44A.6.discontinue",
+     "fix": [
+      "Sanction.discipline \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"the Agreement terminates and the abatement for that calendar year ends\""
+     ]
+    },
+    {
+     "id": "44A.6.defaultPenalty",
+     "fix": [
+      "Sanction.discretionary <sanction>"
+     ],
+     "was": [
+      "Sanction.other \"a penalty may be added, equal to 100% of the total amount abated\""
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S42b",
+   "file": "TxLaw/Harris/Norms/S42b.lean",
+   "count": 11,
+   "revise": [
+    {
+     "id": "44C.intro.when",
+     "fix": [
+      "Qty.clockIn hhmm \"CST\""
+     ],
+     "was": [
+      "time zone in gloss"
+     ]
+    },
+    {
+     "id": "44C.fmt.ach",
+     "fix": [
+      "Timing.daily (.clock ..) (.clock ..) [/ onDays]"
+     ],
+     "was": [
+      "Timing.other \"starting on 00/00/0000 at 12 p.m. CT; deadline \\\"on , 2021\\\"\""
+     ]
+    },
+    {
+     "id": "44C.bid.opens",
+     "fix": [
+      "Qty.clockIn hhmm \"CST\""
+     ],
+     "was": [
+      "time zone in gloss"
+     ]
+    },
+    {
+     "id": "44C.bid.noOvertime",
+     "fix": [
+      "Qty.clockIn hhmm \"CST\""
+     ],
+     "was": [
+      "time zone in gloss"
+     ]
+    },
+    {
+     "id": "44C.post.breach",
+     "fix": [
+      "Sanction.discretionary <sanction>"
+     ],
+     "was": [
+      "Sanction.other \"constitutes a breach of contract and may result in legal action against the Purc\""
+     ]
+    },
+    {
+     "id": "44C.liab.future",
+     "fix": [
+      "Party.allOf / Party.eachOf [..] (joint or several actors)"
+     ],
+     "was": [
+      ".role \"Harris County Attorney and Harris County Tax Assessor-Collector\""
+     ]
+    },
+    {
+     "id": "48A.I.comply",
+     "fix": [
+      "Party.allOf / Party.eachOf [..] (joint or several actors)"
+     ],
+     "was": [
+      ".role \"Harris County officials, employees, and affiliated parties who conduct business \""
+     ]
+    },
+    {
+     "id": "48A.IX.employee",
+     "fix": [
+      "Sanction.discipline \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"disciplinary action up to and including termination of employment\""
+     ]
+    },
+    {
+     "id": "48A.IX.official",
+     "fix": [
+      "Sanction.administrative \"<what>\""
+     ],
+     "was": [
+      "Sanction.other \"appropriate remedial action authorized under state law\""
+     ]
+    },
+    {
+     "id": "48B.str.adapt",
+     "fix": [
+      "Party.inferred p"
+     ],
+     "was": [
+      "gap: passive voice: who adapts the strategies is not said; read as county departments"
+     ]
+    },
+    {
+     "id": "aside eqDef [11]",
+     "fix": [
+      "Aside.issues"
+     ],
+     "was": [
+      "finding kept in aside gloss"
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S43a",
+   "file": "TxLaw/Harris/Norms/S43a.lean",
+   "count": 1,
+   "revise": [
+    {
+     "id": "48R.III.C.systems",
+     "fix": [
+      "Party.allOf / Party.eachOf [..] (joint or several actors)"
+     ],
+     "was": [
+      ".dept \"Universal Services Department and other County departments operating information\""
+     ]
+    }
+   ]
+  },
+  {
+   "shard": "S43b",
+   "file": "TxLaw/Harris/Norms/S43b.lean",
+   "count": 12,
+   "revise": [
+    {
+     "id": "52B.3.03b.purpose",
+     "fix": [
+      "Kind.target"
+     ],
+     "was": [
+      "numeric goal as .purpose with vals"
+     ]
+    },
+    {
+     "id": "52B.3.04d.inform",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the issuance of the 90-day notice containing the approved rental supple\""
+     ]
+    },
+    {
+     "id": "52B.4.01b.approve",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"before the start of the proposed move\""
+     ]
+    },
+    {
+     "id": "52B.4.03.apply",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the Displaced Person's planned move from the displacement property\""
+     ]
+    },
+    {
+     "id": "52B.4.04b.prior",
+     "fix": [
+      "Timing.priorTo \"<event>\""
+     ],
+     "was": [
+      "Timing.other \"prior to the start of the planned move\""
+     ]
+    },
+    {
+     "id": "52C.5.indemnify",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .obligation"
+     ]
+    },
+    {
+     "id": "52C.5.immunity",
+     "fix": [
+      "Kind.liability"
+     ],
+     "was": [
+      "liability clause as .exemption"
+     ]
+    },
+    {
+     "id": "52B.3.03a.deadline",
+     "fix": [
+      "Timing.latest [..]"
+     ],
+     "was": [
+      "'later of' as prose / Timing.other (first-run note)"
+     ]
+    },
+    {
+     "id": "52B.3.03b.amount",
+     "fix": [
+      "Qty.min [..]"
+     ],
+     "was": [
+      "lesser-of formula as prose (first-run note)"
+     ]
+    },
+    {
+     "id": "52B.4.02a.amount",
+     "fix": [
+      "Qty.min [..]"
+     ],
+     "was": [
+      "lesser-of formula as prose (first-run note)"
+     ]
+    },
+    {
+     "id": "52B.4.04c.loss",
+     "fix": [
+      "Qty.min [..]"
+     ],
+     "was": [
+      "lesser-of formula as prose (first-run note)"
+     ]
+    },
+    {
+     "id": "52B.3.06.fema",
+     "fix": [
+      "Party.inferred / .unspecified (Kind.standard)"
+     ],
+     "was": [
+      "passive duty on a thing assigned to occupants (first-run note)"
+     ]
+    }
+   ]
+  }
+ ],
+ "not_found": "First-run notes naming ids that no longer exist (28C.3.2/3.5/3.7.civil, 40.08700.2.03.closer1) are covered by the scan under their current ids where the pattern is still present."
+}

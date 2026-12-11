@@ -501,4 +501,93 @@ example : a { contractPayments := true } = true ∧
 example : s0403b { election := some { yes := 7, no := 3 }, boardMayAmend := true } = true := by
   decide
 
+
+namespace CaseLaw
+
+/-- `Tally.majority`, `Tally.twoThirds` and everything built on them (`blank_ballots_can_decide`). -/
+def whoAreVotersVoting : OpenQuestion where
+  sections := [(.SD, "7887.0401"), (.SD, "7887.0403"), (.WA, "54.505")]
+  question := "In § 7887.0401(c) and § 7887.0403(a), do \"the district voters voting\" include \
+    voters who cast a ballot at the election but left the proposition blank?"
+  assumed := "No: only votes for or against count (`Tally.majority`, `Tally.twoThirds`), \
+    not all ballots cast (`Tally.twoThirdsOfAllVoting`)."
+
+/-- `Tally.twoThirds`. -/
+def twoThirdsAtLeast : OpenQuestion where
+  sections := [(.SD, "7887.0401")]
+  question := "Does \"a two-thirds majority\" in § 7887.0401(c) mean at least two-thirds or more \
+    than two-thirds, and does an election with no votes for the proposition approve it?"
+  assumed := "At least two-thirds, and an election with zero yes votes approves nothing \
+    (`Tally.twoThirds`)."
+
+/-- `bBonds`, `bBondsHarmonized`, `mayIssue`. -/
+def payablePartlyFromTaxes : OpenQuestion where
+  sections := [(.SD, "7887.0401"), (.SD, "7887.0502"), (.WA, "54.505")]
+  question := "Are bonds payable partly from ad valorem taxes and partly from other revenue \
+    \"bonds payable from ad valorem taxes\" under § 7887.0401(b)?"
+  assumed := "Yes, as § 7887.0502 and Water Code § 54.505 say \"wholly or partly\" (`bBonds`)."
+
+/-- `Obligation.otherRevenue`, `a1`. -/
+def whatIsOtherRevenue : OpenQuestion where
+  sections := [(.SD, "7887.0401"), (.SD, "7887.0501")]
+  question := "Are impact fees, grants and other district money listed in § 7887.0501 \
+    \"revenue other than ad valorem taxes\" under § 7887.0401(a)(1)?"
+  assumed := "Yes (`Obligation.otherRevenue`, `a1`)."
+
+/-- `mayIssue`: the (b) election is required even when (a) is also met. -/
+def aOrBGoverns : OpenQuestion where
+  sections := [(.SD, "7887.0401"), (.SD, "7887.0501"), (.WA, "54.505")]
+  question := "When a bond is secured by both ad valorem taxes and other revenue, so that \
+    § 7887.0401(a) permits it without an election and § 7887.0401(b) requires one, which governs?"
+  assumed := "(b) governs: it is mandatory, (a) permissive, and Water Code § 54.505 confines the \
+    no-election route to bonds payable solely from revenues (`mayIssue`)."
+
+/-- `bBondsHarmonized`, `mayIssue`. -/
+def refundingTaxBonds : OpenQuestion where
+  sections := [(.SD, "7887.0401"), (.WA, "54.505"), (.WA, "54.514"), (.GV, "1207.003"),
+    (.GV, "311.026")]
+  question := "Do refunding bonds payable from ad valorem taxes need an election under \
+    § 7887.0401(b), which states no exception, given Water Code §§ 54.505 and 54.514(g) and \
+    Gov't Code § 1207.003(a)?"
+  assumed := "No: harmonized under Gov't Code § 311.026(a), refunding tax bonds are excepted \
+    from (b)'s bond limb (`bBondsHarmonized`)."
+
+/-- `roadVote`, `mayIssue`, `s0401_bc_say_bonds_s0503_says_obligations`. -/
+def roadVoteReach : OpenQuestion where
+  sections := [(.SD, "7887.0401"), (.SD, "7887.0303"), (.SD, "7887.0503"), (.CN, "3.52"),
+    (.GV, "1207.003")]
+  question := "Does the two-thirds vote of § 7887.0401(c), which names only \"bonds\", reach other \
+    tax-backed road obligations and refunding road bonds, given § 7887.0303 and art. III, § 52(b)?"
+  assumed := "Yes: every obligation § 7887.0503 counts needs the two-thirds vote, refunding road \
+    bonds included (`roadVote`)."
+
+/-- `mayIssue`: one `Option Tally` answers both tests. -/
+def oneElectionBothTests : OpenQuestion where
+  sections := [(.SD, "7887.0401"), (.WA, "49.106")]
+  question := "May the same election and proposition supply both the majority vote of \
+    § 7887.0401(b) and the two-thirds vote of (c), which must be \"at an election held for that \
+    purpose\"?"
+  assumed := "Yes: one tally answers both tests (`mayIssue`), since Water Code § 49.106(c) lets \
+    one election carry several propositions."
+
+/-- `RoadDebt.outstandingWith`, `mayIssue`, `readings_of_total_differ`. -/
+def whichDebtsTotalled : OpenQuestion where
+  sections := [(.SD, "7887.0503")]
+  question := "Does \"the total principal amount of bonds or other obligations issued or incurred\" \
+    in § 7887.0503 count road debt already paid off, or only debt still outstanding plus this issue?"
+  assumed := "Outstanding road debt plus this issue (`RoadDebt.outstandingWith`), not everything \
+    ever issued (`RoadDebt.everIssuedWith`)."
+
+theorem whoAreVotersVoting_settled : Settled whoAreVotersVoting := sorry
+theorem twoThirdsAtLeast_settled : Settled twoThirdsAtLeast := sorry
+theorem payablePartlyFromTaxes_settled : Settled payablePartlyFromTaxes := sorry
+theorem whatIsOtherRevenue_settled : Settled whatIsOtherRevenue := sorry
+theorem aOrBGoverns_settled : Settled aOrBGoverns := sorry
+theorem refundingTaxBonds_settled : Settled refundingTaxBonds := sorry
+theorem roadVoteReach_settled : Settled roadVoteReach := sorry
+theorem oneElectionBothTests_settled : Settled oneElectionBothTests := sorry
+theorem whichDebtsTotalled_settled : Settled whichDebtsTotalled := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.SD.MudTaxesAndBonds

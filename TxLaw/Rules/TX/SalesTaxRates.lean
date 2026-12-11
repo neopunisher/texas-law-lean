@@ -500,4 +500,51 @@ example :
     b2 t = false ∧ disqualified t = false ∧ b2 { t with moreThanOneCounty := false } = true := by
   decide
 
+namespace CaseLaw
+
+/-- `counted`, `combinedAt`, `withinCap` and `headroom` depend on this. -/
+def whatGExcludes : OpenQuestion where
+  sections := [(.TX, "321.101")]
+  question := "Does § 321.101(g) only take open-water areas out of what counts as another \
+    subdivision's 'territory' in the municipality (so the subdivision's tax is left out of the \
+    (f) sum), or does it also take those areas out of the 'locations in the municipality' at \
+    which (f) tests the combined rate?"
+  assumed := "Only the first: a subdivision in the municipality only over qualifying open \
+    water is not counted (`counted`), and the set of locations is unchanged (`withinCap`)."
+
+/-- `f`, and through it every theorem about adopting or increasing a rate, depends on this. -/
+def asAResultOf : OpenQuestion where
+  sections := [(.TX, "321.101"), (.TX, "321.103")]
+  question := "Is § 321.101(f)'s 'if as a result of the adoption or increase of the tax the \
+    combined rate ... would exceed two percent' tested on the rates as they would stand after \
+    the change, whatever they were before, and does (f) reach only adoptions and increases, \
+    leaving a reduction to § 321.103(a)-(b)?"
+  assumed := "Yes to both: `f` tests `withinCap` on the new rates whenever either § 321.101 \
+    tax rises, and allows any change that raises neither."
+
+/-- `isIncrement`, `a103` and `b103` depend on this. -/
+def isZeroARate : OpenQuestion where
+  sections := [(.TX, "321.103")]
+  question := "Is zero 'a rate that is an increment of one-eighth of one percent' under \
+    § 321.103(a)-(b), or does a tax imposed under those subsections need a positive rate?"
+  assumed := "A positive rate is needed (`isIncrement` excludes 0); repeal and abolition are \
+    left to § 321.101(a) and (d)."
+
+/-- `countyRate` depends on this. -/
+def whenCountyIncludesNoTerritory : OpenQuestion where
+  sections := [(.TX, "323.103"), (.TX, "301.002"), (.GV, "311.012")]
+  question := "Is § 323.103's 'a county that includes no territory within the limits of a \
+    municipality' tested on the facts at each time the tax is imposed, or fixed when the county \
+    adopts the tax, given the present-tense rule of Government Code § 311.012(a) applied by \
+    § 301.002?"
+  assumed := "Tested on the facts as they stand at any time (`countyRate` reads \
+    `hasMunicipalTerritory` as it currently is)."
+
+theorem whatGExcludes_settled : Settled whatGExcludes := sorry
+theorem asAResultOf_settled : Settled asAResultOf := sorry
+theorem isZeroARate_settled : Settled isZeroARate := sorry
+theorem whenCountyIncludesNoTerritory_settled : Settled whenCountyIncludesNoTerritory := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.TX.SalesTaxRates

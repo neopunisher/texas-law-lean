@@ -511,39 +511,81 @@ theorem retainage_notice_readings_differ :
     S057.a r = 6_000_00 ∧ S057.aWhollyOrPartly r = 0 := by
   simp [S057.a, S057.aWhollyOrPartly]
 
-/-- A timely filer's agreed extension reaches at most one year past the
-unextended deadline: no later than the second anniversary of the last filing day. -/
-theorem extension_at_most_one_more_year (s : SuitFacts) (hF : s.filedOn.le s.lastFilingDay = true) :
-    (S158.a2 s).le (anniv 2 s.lastFilingDay) = true := by
+/-- A timely filer's agreed extension reaches at most one year past the (a)
+date: before § 53.003(e) is applied, the period ends no later than the second
+anniversary of the last filing day. Rests on the filing being on or before the
+last filing day (`hF`), which § 53.052 requires but the structure does not. -/
+theorem extension_at_most_one_more_year (hol : Holidays) (s : SuitFacts)
+    (hF : s.filedOn.le s.lastFilingDay = true) :
+    (S158.period hol s).le (anniv 2 s.lastFilingDay) = true := by
   have base : (S158.a s).le (anniv 2 s.lastFilingDay) = true := by
     simp [S158.a, anniv, Date.le]
-  unfold S158.a2
+  unfold S158.period
   split
   · split
     · exact later_le base (le_trans' (earlier_le_right _ _) (anniv_mono 2 hF))
     · exact base
   · exact base
 
-/-- **The (a-2) cap can come before the (a) deadline.** An affidavit filed in
-January 2024 for a claimant who kept working until the last filing day became
-April 15, 2026: the cap is January 10, 2026, while (a) runs to April 15, 2027.
-`S158.a2` reads "extended" as never shortening. -/
-theorem extension_cap_can_precede_base :
-    let s : SuitFacts := { lastFilingDay := ⟨2026, 4, 15⟩, filedOn := ⟨2024, 1, 10⟩ }
-    (S158.a2cap s).lt (S158.a s) = true := by decide
+/-- **(a-2) never shortens (a).** Whatever the agreement says, the period it
+leaves ends no earlier than the (a) date. -/
+theorem extension_cannot_shorten (hol : Holidays) (s : SuitFacts) :
+    (S158.a s).le (S158.period hol s) = true := by
+  have hrefl : (S158.a s).le (S158.a s) = true := by simp [Date.le]
+  unfold S158.period
+  split
+  · split
+    · unfold later; split
+      · assumption
+      · exact hrefl
+    · exact hrefl
+  · exact hrefl
 
-/-- **Does § 53.003(e) move "the last day a claimant may file"?** Nonresidential
-work completed in July 2025: the § 53.052(a)(1) deadline is Saturday,
-November 15, 2025, extended to Monday the 17th. Counting the anniversary from
-the 15th, suit is due Monday, November 16, 2026 (the 15th is a Sunday);
-counting from the 17th, Tuesday, November 17, 2026. -/
-theorem foreclosure_two_readings :
+/-- **When the (a-2) cap comes before the (a) date.** A subcontractor claims a
+lien for retainage only. Its subcontract was finished, and it filed the
+affidavit, on January 10, 2024; the original contract was completed in January
+2026, so the § 53.052(d) deadline, and the last filing day, is Wednesday,
+April 15, 2026. (a) runs to Thursday, April 15, 2027. The (a-2) cap, the second
+anniversary of filing, is January 10, 2026, earlier still. An agreement entered
+January 5, 2026 to extend to that cap would end the period before (a) does; as
+it can only "extend", the period stays at April 15, 2027
+(`extension_cannot_shorten`). -/
+theorem extension_cap_can_precede_base :
+    let f : DerivFacts := { lastLabor := ⟨2024, 1, 10⟩, retainage := true,
+                            originalEnded := ⟨2026, 1, 20⟩ }
+    let s : SuitFacts := { lastFilingDay := S158.lastFilingDay noHolidays (S052.derivative f),
+                           filedOn := ⟨2024, 1, 10⟩,
+                           agreement := some { enteredOn := ⟨2026, 1, 5⟩,
+                                               extendsTo := ⟨2026, 1, 10⟩ } }
+    S052.derivative f = ⟨2026, 4, 15⟩ ∧ S158.a2cap s = ⟨2026, 1, 10⟩ ∧
+      (S158.a2cap s).lt (S158.a s) = true ∧ S158.a2 noHolidays s = ⟨2027, 4, 15⟩ := by
+  decide
+
+/-- **§ 53.003(e) moves the suit deadline.** Nonresidential work completed in
+July 2025: the § 53.052(a)(1) deadline is Saturday, November 15, 2025, so the
+last day the claimant may file is Monday the 17th (`S158.lastFilingDay`), and
+suit under § 53.158(a) is due Tuesday, November 17, 2026. -/
+theorem weekend_extension_moves_suit_deadline :
     let f : OriginalFacts := { workEnded := ⟨2025, 7, 20⟩ }
-    S052.a f = ⟨2025, 11, 15⟩ ∧
-    S003.e noHolidays (S158.a { lastFilingDay := S052.a f, filedOn := ⟨2025, 9, 1⟩ })
-      = ⟨2026, 11, 16⟩ ∧
-    S003.e noHolidays (S158.a { lastFilingDay := S158.lastFilingDay noHolidays (S052.a f),
-                                filedOn := ⟨2025, 9, 1⟩ }) = ⟨2026, 11, 17⟩ := by decide
+    let s : SuitFacts := { lastFilingDay := S158.lastFilingDay noHolidays (S052.a f),
+                           filedOn := ⟨2025, 9, 1⟩ }
+    S052.a f = ⟨2025, 11, 15⟩ ∧ s.lastFilingDay = ⟨2025, 11, 17⟩ ∧
+      S158.a2 noHolidays s = ⟨2026, 11, 17⟩ := by
+  decide
+
+/-- **An agreement made in the weekend extension counts.** The last filing day
+is Friday, August 15, 2025, so (a) is Saturday, August 15, 2026, and under
+§ 53.003(e) the (a) period runs through Monday, August 17. An agreement entered
+that Monday is "before the expiration of the limitations period established
+under Subsection (a)" though it is after the bare anniversary, and it extends
+suit to Friday, August 13, 2027. -/
+theorem agreement_in_weekend_extension :
+    let g : Agreement := { enteredOn := ⟨2026, 8, 17⟩, extendsTo := ⟨2027, 8, 13⟩ }
+    let s : SuitFacts := { lastFilingDay := ⟨2025, 8, 15⟩, filedOn := ⟨2025, 8, 14⟩,
+                           agreement := some g }
+    g.enteredOn.le (S158.a s) = false ∧ S158.aDue noHolidays s = ⟨2026, 8, 17⟩ ∧
+      S158.a2ok noHolidays s g = true ∧ S158.a2 noHolidays s = ⟨2027, 8, 13⟩ := by
+  decide
 
 /-! ### Worked cases -/
 
@@ -576,26 +618,13 @@ def residentialRetainage : OpenQuestion where
     arising from a residential construction project, does § 53.052(c) or (d) set the affidavit deadline?"
   assumed := "Subsection (d) (`S052.derivative`)."
 
-/-- `S158.lastFilingDay` and `foreclosure_two_readings`. -/
-def lastFilingDayExtended : OpenQuestion where
-  sections := [(.PR, "53.158"), (.PR, "53.003")]
-  question := "Is 'the last day a claimant may file the lien affidavit' in § 53.158(a) the \
-    § 53.052 date itself, or that date as extended past a weekend or holiday by § 53.003(e)?"
-  assumed := "The extended date (`S158.lastFilingDay`)."
-
-/-- `S158.a2` and `extension_cap_can_precede_base`. -/
-def extensionNeverShortens : OpenQuestion where
-  sections := [(.PR, "53.158")]
-  question := "When the second anniversary of the filing date in § 53.158(a-2) falls before the \
-    (a) deadline, does an agreement leave the (a) period in place?"
-  assumed := "Yes: the period is the later of (a) and the agreed date capped by (a-2) (`S158.a2`)."
-
 /-- `anniv`, used by `S158.a` and `S158.a2cap`. -/
 def leapDayAnniversary : OpenQuestion where
-  sections := [(.PR, "53.158")]
+  sections := [(.PR, "53.158"), (.PR, "1.002"), (.GV, "311.014")]
   question := "What is the anniversary under § 53.158(a) or (a-2) of February 29 in a year \
     that has none?"
-  assumed := "February 28 (`anniv`), as Gov't Code § 311.014(c) ends a month count."
+  assumed := "February 28 (`anniv`): an anniversary read as a count of 12 months per year, \
+    which Gov't Code § 311.014(c), applied by Prop. Code § 1.002, ends on the month's last day."
 
 /-- `S057.a` and `retainage_notice_readings_differ`. -/
 def retainagePartlyNoticed : OpenQuestion where
@@ -605,8 +634,6 @@ def retainagePartlyNoticed : OpenQuestion where
   assumed := "Yes, for the part not included (`S057.a`)."
 
 theorem residentialRetainage_settled : Settled residentialRetainage := sorry
-theorem lastFilingDayExtended_settled : Settled lastFilingDayExtended := sorry
-theorem extensionNeverShortens_settled : Settled extensionNeverShortens := sorry
 theorem leapDayAnniversary_settled : Settled leapDayAnniversary := sorry
 theorem retainagePartlyNoticed_settled : Settled retainagePartlyNoticed := sorry
 

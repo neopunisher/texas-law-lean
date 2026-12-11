@@ -492,4 +492,80 @@ example : Sec222_003.tax (.insurer 1_000_000_00 200_000_00) = 17_062_50 := by de
 -- $0.03 of premiums at 1.6 percent is 0.048 cents: nothing, under `toCents`.
 example : Sec221_002.tax { gross := 3 } = 0 := by decide
 
+namespace CaseLaw
+
+/-- `toCents`, and so `Sec221_002.tax`, `Sec222_003.tax` and every worked case in cents. -/
+def taxRounding : OpenQuestion where
+  sections := [(.IN, "221.002"), (.IN, "222.003")]
+  question := "§§ 221.002(a) and 222.003 set percentage rates but say nothing about \
+    rounding. Is a fraction of a cent in the computed tax dropped, rounded to the nearest \
+    cent, or rounded up?"
+  assumed := "A fraction of a cent is dropped (`toCents` divides and truncates)."
+
+/-- `Prepay.half`, and so `Prepay.amount221` and `Prepay.amount222` for a returning payer. -/
+def halfRounding : OpenQuestion where
+  sections := [(.IN, "221.003"), (.IN, "222.004")]
+  question := "§§ 221.003(b) and 222.004(b), second sentence, require each prepayment to \
+    equal \"50 percent\" of the tax paid for the previous year. When that tax is an odd \
+    number of cents, is the half cent dropped or rounded up?"
+  assumed := "The half cent is dropped (`Prepay.half` is `paidFor / 2`)."
+
+/-- `Sec222_003.exact` and `Sec222_003.tax`; the alternative is `exactBOnly`
+(`b_reading_matters`). -/
+def lifeInsurerOtherPremiums : OpenQuestion where
+  sections := [(.IN, "222.003")]
+  question := "§ 222.003(a) applies \"except as provided by Subsection (b)\", and (b) sets \
+    the rate on an insurer that receives life premiums but names a rate only for its life \
+    premiums. Are such an insurer's other taxable premiums (accident and health, for \
+    example) still taxed at 1.75 percent under (a), or does (b) displace (a) for that insurer?"
+  assumed := "(b) governs only life premiums, and (a) still taxes the insurer's other \
+    premiums at 1.75 percent (`Sec222_003.exact`)."
+
+/-- `Prepay.newPayer`, `Prepay.amount221`, `Prepay.amount222` (`for_and_during_overlap`). -/
+def forVersusDuring : OpenQuestion where
+  sections := [(.IN, "221.003"), (.IN, "222.004")]
+  question := "§§ 221.003(b) and 222.004(b) set prepayments at 50 percent of the tax paid \
+    \"for\" the previous year, but, \"if the insurer did not pay a tax ... during the \
+    previous calendar year\", at the tax on the two previous quarters. When a payer paid tax \
+    for the previous year but not during it, which sentence governs?"
+  assumed := "The third sentence is a proviso that displaces the second whenever no tax was \
+    paid during the previous year (`Prepay.newPayer`)."
+
+/-- `Quarters221`, `Quarters222`, and so `Prepay.amount221` and `Prepay.amount222` for a new payer. -/
+def previousQuarters : OpenQuestion where
+  sections := [(.IN, "221.003"), (.IN, "222.004")]
+  question := "In §§ 221.003(b) and 222.004(b), third sentence, are \"the two previous \
+    calendar quarters\" the two quarters before each prepayment date (so March 1 and \
+    August 1 use different quarters), or one fixed pair of quarters for both payments?"
+  assumed := "The two quarters before each prepayment date (`Quarters221`, `Quarters222`)."
+
+/-- `Prepay.amount222` for a new payer (`quarters_basis_counts_tier_twice`). -/
+def tierOnQuarters : OpenQuestion where
+  sections := [(.IN, "222.003"), (.IN, "222.004")]
+  question := "When § 222.004(b), third sentence, asks for \"the tax that would be owed\" on \
+    two quarters' taxable gross premiums or revenues, how does the 0.875 percent tier on \
+    \"the first $450,000 ... received during a calendar year\" of § 222.003(b)(1) and (c)(1) \
+    apply: afresh to each two-quarter aggregate, tracked by calendar year, or prorated?"
+  assumed := "The tier is applied afresh to each two-quarter aggregate, as if it were a \
+    year's receipts (`Prepay.amount222` via `Sec222_003.tax`)."
+
+/-- `Prepay.balance` and `Prepay.overpayment`. -/
+def prepaymentYear : OpenQuestion where
+  sections := [(.IN, "221.003"), (.IN, "222.004")]
+  question := "§§ 221.003(b) and 222.004(b) call the March 1 and August 1 payments \
+    \"prepayments of tax\" without naming the year. Are they credited against the tax for \
+    the calendar year in which they are made (due the next March 1)?"
+  assumed := "Prepayments made in a year are credited against that year's tax \
+    (`Prepay.balance`, `Prepay.overpayment`)."
+
+theorem taxRounding_settled : Settled taxRounding := sorry
+theorem halfRounding_settled : Settled halfRounding := sorry
+theorem lifeInsurerOtherPremiums_settled : Settled lifeInsurerOtherPremiums := sorry
+theorem forVersusDuring_settled : Settled forVersusDuring := sorry
+theorem previousQuarters_settled : Settled previousQuarters := sorry
+theorem tierOnQuarters_settled : Settled tierOnQuarters := sorry
+theorem prepaymentYear_settled : Settled prepaymentYear := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.IN.PremiumTaxRatesAndPrepayment

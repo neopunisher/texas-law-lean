@@ -647,7 +647,8 @@ example : S157.c { amount := 6_000_00, byGPC := true } = 18_000_00 := by simp [S
 
 /-! ### Questions for case law
 
-Written down, not decided. No `Settled` theorem is stated for them here. -/
+Written down, not decided. Each `Settled` stub below is a placeholder for a
+citation; nothing proved in this file depends on one. -/
 
 namespace CaseLaw
 
@@ -665,6 +666,40 @@ def lastAppeared : OpenQuestion where
     § 253.153(a)(2) fixed at the time of acceptance, or the last election of the cycle?"
   assumed := "The last election of the cycle (`Calendar.lastBallotElection`), on \
     GV 311.021(3)."
+
+/-- `S153.b`, `S153.allowed`, `narrow_alternative_bars_more`. -/
+def includingDebts : OpenQuestion where
+  sections := [(.EL, "253.153"), (.GV, "311.005")]
+  question := "In § 253.153(b), does every contribution made to defray election expenses \
+    escape (a)(2), with the debts of (b)(1)-(2) only an example ('including'), or must a \
+    contribution that repays a debt meet (b)(1) and (b)(2)?"
+  assumed := "Every such contribution escapes (a)(2) (`S153.b`), on GV 311.005(13); \
+    the narrow reading is `S153.bNarrow`."
+
+/-- `S153.d`, `S155.f`, `S157.c` and the penalty theorems beside `fExcess`. -/
+def penaltyMeasure : OpenQuestion where
+  sections := [(.EL, "253.153"), (.EL, "253.155"), (.EL, "253.157"), (.EL, "253.162")]
+  question := "Is 'the amount of the political contributions accepted in violation' in \
+    §§ 253.153(d), 253.155(f) and 253.157(c) the whole contribution that crosses a limit, \
+    or only the part of it over the limit?"
+  assumed := "The whole contribution (`S155.f`, `S157.c`), as (e) and § 253.157(b) return \
+    'the contribution' and § 253.162(d) names an excess when it means one; `fExcess` is \
+    for comparison only."
+
+/-- `Contribution.priorFromLawFirmGroup`, `S155.d1`. -/
+def lawFirmGroupGpc : OpenQuestion where
+  sections := [(.EL, "253.155"), (.EL, "253.152"), (.GV, "311.021")]
+  question := "Under § 253.155(d-1)(2), do contributions from a general-purpose committee in \
+    the law firm group (§ 253.152(5)(B)) count toward the group's six-times total, although \
+    § 253.155(c) says the section does not apply to that committee's contributions?"
+  assumed := "They count toward the total (`priorFromLawFirmGroup`), on GV 311.021(2); the \
+    committee's own contribution is never barred by § 253.155 (`S155.applies`)."
+
+theorem fifteenthCoaCap_settled : Settled fifteenthCoaCap := sorry
+theorem lastAppeared_settled : Settled lastAppeared := sorry
+theorem includingDebts_settled : Settled includingDebts := sorry
+theorem penaltyMeasure_settled : Settled penaltyMeasure := sorry
+theorem lawFirmGroupGpc_settled : Settled lawFirmGroupGpc := sorry
 
 end CaseLaw
 

@@ -578,4 +578,83 @@ example : schedule 8_00 false = .holdUntilCessation ∧ schedule 8_00 true = .an
 -- $20 owed: annually, request or not.
 example : schedule 20_00 true = .annual := by decide
 
+namespace CaseLaw
+
+/-- `deadline` (and through it `interestStart`); see `second_month_readings_differ`. -/
+def laterMonthDeadline : OpenQuestion where
+  sections := [(.NR, "91.402")]
+  question := "Under § 91.402(a), is production sold in a month after the month of first sale \
+    due on its own (a)(1)/(a)(2)/lease deadline, or not before the 120-day first-sale deadline \
+    (the later rules applying only 'After that time')?"
+  assumed := "The later of the 120-day deadline and the month's own deadline (`deadline`), \
+    not the month's own deadline alone (`deadlineEachMonth`)."
+
+/-- `aSubsequent`, and so `deadline` when a lease specifies payment terms. -/
+def leaseFrequencyAsDays : OpenQuestion where
+  sections := [(.NR, "91.402")]
+  question := "Under § 91.402(a), second sentence, how is 'the frequency of payment specified \
+    in a lease or other written agreement' turned into a due date for a month's production?"
+  assumed := "As a number of days after the end of the month of sale (`aSubsequent`, \
+    `Sale.leaseDays`)."
+
+/-- `b_1`. -/
+def titleDisputeScope : OpenQuestion where
+  sections := [(.NR, "91.402")]
+  question := "Does 'a dispute concerning the title' in § 91.402(b-1) cover only (b)(1)(A), \
+    or also a reasonable doubt as to clear title under (b)(1)(B)(ii) or a title-opinion \
+    requirement under (b)(1)(C)?"
+  assumed := "Only (b)(1)(A) (`b_1` lifts the bar only when the ground relied on is `.A`)."
+
+/-- `b_1`'s `relied` parameter. -/
+def b1WhichGround : OpenQuestion where
+  sections := [(.NR, "91.402")]
+  question := "When a payment could be withheld under § 91.402(b) on several grounds at once, \
+    does (b-1)'s exception 'for a dispute concerning the title' turn on the ground the payor \
+    relied on, or on whether a title dispute exists at all?"
+  assumed := "On the ground the payor relied on (`b_1 g relied`)."
+
+/-- `interestStart`, `interestDays`; see `resumed_interest_readings_differ`. -/
+def interestAfterGroundEnds : OpenQuestion where
+  sections := [(.NR, "91.403"), (.NR, "91.402")]
+  question := "Once a § 91.402(b) or (e) ground for withholding ends, does § 91.403(a) \
+    interest begin to run, and from when, given § 91.403(b) says (a) 'does not apply where \
+    payments are withheld or suspended ... because of the conditions enumerated'?"
+  assumed := "Interest runs from the day the ground ends, or from the (a) deadline if later \
+    (`interestStart`), not never (`interestStartLiteral`)."
+
+/-- `f2`, `f3`, `f4`, `schedule`. -/
+def fAllWellsTotal : OpenQuestion where
+  sections := [(.NR, "91.402")]
+  question := "In § 91.402(f), do the $10 and $25-$100 thresholds of the second to fourth \
+    sentences ('owes the payee') measure the same total 'for production from all oil or gas \
+    wells' as the first sentence, or something narrower (per well or per property)?"
+  assumed := "The same all-wells total (`f1`-`f4` take one `owed`)."
+
+/-- `schedule`. -/
+def fMonthlyMeaning : OpenQuestion where
+  sections := [(.NR, "91.402")]
+  question := "Does 'remit payment of proceeds to the payee monthly' in § 91.402(f), fourth \
+    sentence, mean on the deadlines of (a), or some other monthly timetable?"
+  assumed := "The deadlines of (a) (`schedule` returns `.regular`)."
+
+/-- `DivisionOrder.refusedOnlyC`, `e`. -/
+def formDOrderUnderE : OpenQuestion where
+  sections := [(.NR, "91.402")]
+  question := "Does refusing to sign a division order in the form of § 91.402(d) count, under \
+    (e), as refusing one 'which includes only the provisions specified in Subsection (c)', \
+    although the (d) form contains terms (e.g. the $100 accrual clause) not listed in (c)(1)?"
+  assumed := "Yes: (d) says it satisfies (c), so such a refusal is `.refusedOnlyC` and lets \
+    the payor withhold without interest (`e`)."
+
+theorem laterMonthDeadline_settled : Settled laterMonthDeadline := sorry
+theorem leaseFrequencyAsDays_settled : Settled leaseFrequencyAsDays := sorry
+theorem titleDisputeScope_settled : Settled titleDisputeScope := sorry
+theorem b1WhichGround_settled : Settled b1WhichGround := sorry
+theorem interestAfterGroundEnds_settled : Settled interestAfterGroundEnds := sorry
+theorem fAllWellsTotal_settled : Settled fAllWellsTotal := sorry
+theorem fMonthlyMeaning_settled : Settled fMonthlyMeaning := sorry
+theorem formDOrderUnderE_settled : Settled formDOrderUnderE := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.NR.OilGasProceedsTiming

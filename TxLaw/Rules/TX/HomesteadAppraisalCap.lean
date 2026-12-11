@@ -512,4 +512,58 @@ example : cInEffect (.onJanuary1 2020)
 example : applies (.onJanuary1 2020) (fun _ => { owner := true }) .D 2025 = false := by decide
 example : d .H = false := by decide
 
+namespace CaseLaw
+
+/-- `appraised` and every theorem about it (`appraised_le_market`, `project`, `first_qualifying_year_is_at_market`). -/
+def appraisedIsCeiling : OpenQuestion where
+  sections := [(.TX, "23.23"), (.TX, "23.01")]
+  question := "Section 23.23(a) says the appraisal office 'may increase' the appraised value \
+    'to an amount not to exceed' the lesser of (a)(1) and (a)(2). When the limitation applies, \
+    is the appraised value the ceiling itself, or may the office set any lower amount?"
+  assumed := "The ceiling itself (`appraised`), because § 23.01(a) and § 23.23(b)(1) require \
+    appraisal at market value; when the limitation does not apply, market value."
+
+/-- `f2`, `f`, `newImprovement`, `a2C` and the theorems on replacement structures. -/
+def f2OnlyIfIsIff : OpenQuestion where
+  sections := [(.TX, "23.23")]
+  question := "Is 'only if' in § 23.23(f)(2) also 'if': is a replacement structure that meets \
+    (f)(2)(A) or (B) a new improvement, or does (f)(2) only state a necessary condition?"
+  assumed := "If and only if (`f2`), since the opening words of (f), 'except as provided by \
+    Subdivision (2)', make (f)(2) the way back into 'new improvement'."
+
+/-- `f2` and `program_required_footage_is_not_new`. -/
+def gExcusesOwnFeature : OpenQuestion where
+  sections := [(.TX, "23.23")]
+  question := "Under § 23.23(g), when the disaster recovery program made one feature necessary \
+    (larger footage, (g)(1), or better exterior, (g)(2)) and the structure also has the other \
+    feature of (f)(2) that the program did not require, is the structure still a new improvement?"
+  assumed := "Yes: read with 'only to the extent necessary', a necessity excuses only its own \
+    feature, (f)(2)(A) by (g)(1) and (f)(2)(B) by (g)(2) (`f2`)."
+
+/-- `a2C` and `a` against `a2CApportioned` and `aApportioned`; see `g_extent_open`. -/
+def gWholeStructure : OpenQuestion where
+  sections := [(.TX, "23.23")]
+  question := "When a replacement structure remains a new improvement under § 23.23(f)(2) and \
+    (g), does (a)(2)(C) count the market value of the whole structure, or only the value of \
+    what the disaster recovery program did not make necessary ('only to the extent necessary')?"
+  assumed := "The whole structure (`a2C`), because (f)(2) says 'the replacement structure is \
+    considered to be a new improvement'; the apportioned reading is `a2CApportioned`."
+
+/-- `cInEffect`, `applies`, `once_expired_stays_expired`; see `requalifying_owner_two_readings`. -/
+def requalifyingOwner : OpenQuestion where
+  sections := [(.TX, "23.23"), (.TX, "11.13")]
+  question := "After the limitation expires under § 23.23(c) because no qualifying person held \
+    the exemption for a year, does it take effect again on January 1 of the year after the \
+    owner qualifies under § 11.13 again?"
+  assumed := "No: 'the first tax year the owner qualifies' happens once, so an expired \
+    limitation stays expired (`cInEffect`), not restarted (`cInEffectAfresh`)."
+
+theorem appraisedIsCeiling_settled : Settled appraisedIsCeiling := sorry
+theorem f2OnlyIfIsIff_settled : Settled f2OnlyIfIsIff := sorry
+theorem gExcusesOwnFeature_settled : Settled gExcusesOwnFeature := sorry
+theorem gWholeStructure_settled : Settled gWholeStructure := sorry
+theorem requalifyingOwner_settled : Settled requalifyingOwner := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.TX.HomesteadAppraisalCap

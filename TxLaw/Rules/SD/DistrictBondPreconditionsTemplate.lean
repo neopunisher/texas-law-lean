@@ -436,4 +436,61 @@ example : s906_4 { roads := ⟨95, 100⟩, roadsCertified := true, roadsToStanda
     s906_4 { roads := ⟨94, 100⟩, roadsCertified := true, roadsToStandards := true } = false := by
   decide
 
+namespace CaseLaw
+
+/-- `atLeastPct` (and so `s905_2`, `s904`, `s906_1`, `s906_3`, `s906_4`) when nothing is called for. -/
+def nothingCalledFor : OpenQuestion where
+  sections := [(.SD, "3798.905"), (.SD, "3798.906")]
+  question := "Is a percentage-completion test of § 3798.905(2) or § 3798.906(1), (3) or (4) \
+    met when the district has none of the listed improvements, facilities, plants or roads \
+    (nothing is called for), or is the test then unmet or inapplicable?"
+  assumed := "Met: `atLeastPct` holds when `total = 0`."
+
+/-- `s905_1Bi`: the last year of the analysis. -/
+def lastYearBalance : OpenQuestion where
+  sections := [(.SD, "3798.905")]
+  question := "§ 3798.905(1)(B)(i) compares each ending balance with 'the following year's' \
+    debt service. Is the last year of the analysis, which has no following year, tested at all?"
+  assumed := "No: `s905_1Bi` tests only consecutive pairs of years, so the last year is not tested."
+
+/-- `s905_1Bii`: what 'only shown ... for the first two years' forbids. -/
+def interestFirstTwoYears : OpenQuestion where
+  sections := [(.SD, "3798.905")]
+  question := "Does § 3798.905(1)(B)(ii) ('interest income is only shown on the ending balance \
+    for debt service for the first two years') mean that no interest income may be shown in any \
+    year after the second year of the analysis?"
+  assumed := "Yes: `s905_1Bii` requires zero interest income in every year after the second, \
+    and puts no limit on years 1 and 2."
+
+/-- `s905_1Biii` and `levelOrDecreasing` (see `level_or_decreasing_two_readings`). -/
+def levelOrDecreasingMeaning : OpenQuestion where
+  sections := [(.SD, "3798.905")]
+  question := "Does 'level or decreasing' in § 3798.905(1)(B)(iii) mean the projected rate never \
+    rises from one year to the next, or that it is either flat throughout or falling every year?"
+  assumed := "Never rises (`levelOrDecreasing`), not `levelOrStrictlyDecreasing`."
+
+/-- `s905_1Biii`: the length of the analysis. -/
+def analysisCoversBondLife : OpenQuestion where
+  sections := [(.SD, "3798.905")]
+  question := "Does § 3798.905(1)(B)(iii) ('for the life of the bonds') require the cash flow \
+    analysis to project the rate for at least the whole life of the bonds?"
+  assumed := "Yes: `s905_1Biii` fails when the analysis has fewer years than `bondLife`."
+
+/-- `s906_1` and `s906_3` (see `s906_3_two_readings`, `s906_3_implies_aggregate`). -/
+def eachKindOrTotal : OpenQuestion where
+  sections := [(.SD, "3798.906")]
+  question := "In § 3798.906(1) and (3), is 'at least 95 percent' measured separately for each \
+    listed kind (water, wastewater, drainage; lift station, water plant, sewage treatment plant) \
+    or over all the listed kinds taken together?"
+  assumed := "Each kind separately (`s906_1`, `s906_3`), not the aggregate (`s906_3Aggregate`)."
+
+theorem nothingCalledFor_settled : Settled nothingCalledFor := sorry
+theorem lastYearBalance_settled : Settled lastYearBalance := sorry
+theorem interestFirstTwoYears_settled : Settled interestFirstTwoYears := sorry
+theorem levelOrDecreasingMeaning_settled : Settled levelOrDecreasingMeaning := sorry
+theorem analysisCoversBondLife_settled : Settled analysisCoversBondLife := sorry
+theorem eachKindOrTotal_settled : Settled eachKindOrTotal := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.SD.DistrictBondPreconditionsTemplate

@@ -457,4 +457,66 @@ example : taxOn 250_000_00 75_00 = 1_875_00 := by decide
 example : b304MayHoldAgain ⟨2026, 5, 2⟩ ⟨2027, 5, 2⟩ = true := by decide
 example : b304MayHoldAgain ⟨2026, 5, 2⟩ ⟨2027, 5, 1⟩ = false := by decide
 
+namespace CaseLaw
+
+/-- `a252`, `lawfulRate`. -/
+def theTaxIsWholeTax : OpenQuestion where
+  sections := [(.SD, "1038.252"), (.SD, "1038.251"), (.SD, "1038.202")]
+  question := "Does the voter-approved limit of § 1038.252(a) (\"the tax\") cap the whole \
+    § 1038.251 tax, operations and debt service together, or only the maintenance and \
+    operations tax?"
+  assumed := "The whole tax, operations plus debt (`a252` on `TaxSetting.total`), as \
+    § 1038.202(b) says for the bond tax."
+
+/-- `a304`, `b304`, `blank_ballots_split_301_and_304`. -/
+def blankBallotsAreNotVotes : OpenQuestion where
+  sections := [(.SD, "1038.304"), (.SD, "1038.303")]
+  question := "In § 1038.304(a) and (b), are \"the votes\" only ballots marked for or against \
+    the proposition, or does a ballot left blank on the proposition count as a vote?"
+  assumed := "Only votes for or against count; a blank ballot is not a vote (`a304`)."
+
+/-- `a301`, `blank_ballots_split_301_and_304`. -/
+def blankBallotsAreVotersVoting : OpenQuestion where
+  sections := [(.SD, "1038.301")]
+  question := "In § 1038.301(a), are voters who cast a ballot but leave the dissolution \
+    proposition blank among \"the district voters voting\"?"
+  assumed := "Yes: blank ballots are counted among the voters voting (`a301`)."
+
+/-- `b304`, `tie_two_readings_of_b`; contrast `b304Against`. -/
+def tieUnder304b : OpenQuestion where
+  sections := [(.SD, "1038.304"), (.SD, "1038.301")]
+  question := "Does § 1038.304(b) (\"a majority of the votes ... do not favor dissolution\") \
+    apply on a tie, so that the one-year bar on another election runs, or only when a \
+    majority vote against dissolution?"
+  assumed := "It applies whenever no majority favors dissolution, ties included (`b304` = \
+    not `a304`), not only on a majority against (`b304Against`)."
+
+/-- `c207`, `b304MayHoldAgain`, `leap_day_anniversary_two_readings`. -/
+def leapDayAnniversary : OpenQuestion where
+  sections := [(.SD, "1038.207"), (.SD, "1038.304"), (.GV, "311.014")]
+  question := "When the start date is February 29, is the \"anniversary\" of §§ 1038.207(c) \
+    and 1038.304(b) in a non-leap year February 28 (as § 311.014(c) computes years) or \
+    March 1?"
+  assumed := "February 28: an anniversary is 12 months per year computed under \
+    § 311.014(c) (`Date.addYears` in `c207` and `b304MayHoldAgain`), not March 1 \
+    (`b304MayHoldAgainRollForward`)."
+
+/-- The docstring of `small_board_cannot_act` (vacancy filling is not modelled). -/
+def vacancyFillingNeedsNoQuorum : OpenQuestion where
+  sections := [(.SD, "1038.055"), (.GV, "311.013"), (.GV, "311.026")]
+  question := "May \"the remaining directors\" fill a vacancy under § 1038.055 when fewer \
+    than four directors remain, so that there is no quorum of the seven fixed by statute \
+    under § 311.013(b)?"
+  assumed := "Yes: § 1038.055 is a special provision given effect alongside § 311.013 \
+    (§ 311.026(a)), so filling vacancies needs no quorum."
+
+theorem theTaxIsWholeTax_settled : Settled theTaxIsWholeTax := sorry
+theorem blankBallotsAreNotVotes_settled : Settled blankBallotsAreNotVotes := sorry
+theorem blankBallotsAreVotersVoting_settled : Settled blankBallotsAreVotersVoting := sorry
+theorem tieUnder304b_settled : Settled tieUnder304b := sorry
+theorem leapDayAnniversary_settled : Settled leapDayAnniversary := sorry
+theorem vacancyFillingNeedsNoQuorum_settled : Settled vacancyFillingNeedsNoQuorum := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.SD.HospitalDistrictLimits

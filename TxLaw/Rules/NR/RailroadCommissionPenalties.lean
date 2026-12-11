@@ -506,4 +506,59 @@ example :
 -- An order issued on day 10 with day 40 a Saturday and 41 a Sunday: notice of the amount by day 42.
 example : S0533.aDeadline (fun d => d == 40 || d == 41) 10 = 42 := by decide
 
+namespace CaseLaw
+
+/-- `S0531.seriesMax`, `exposure`: which violations of a mixed series the (b-1) cap covers. -/
+def mixedSeriesCapScope : OpenQuestion where
+  sections := [(.NR, "81.0531")]
+  question := "In a related series that mixes violations related to pipeline safety with \
+    others, does the $2 million cap of § 81.0531(b-1) on 'any related series of violations \
+    related to pipeline safety' cover only the pipeline-safety violations, or the whole series?"
+  assumed := "Only the pipeline-safety violations; the others are added uncapped under \
+    (b)(1) (`S0531.seriesMax`)."
+
+/-- `S0531.oneContinuing`, `exposure`, `pipeline_cap_binds_iff`, `pipeline_flat_from_day_10`. -/
+def continuingIsOneSeries : OpenQuestion where
+  sections := [(.NR, "81.0531")]
+  question := "When each day of a continuing pipeline-safety violation is considered a \
+    separate violation under § 81.0531(b-1), do those daily violations always form one \
+    'related series' subject to the $2 million cap?"
+  assumed := "Yes: the days of one continuing violation are one related series \
+    (`S0531.oneContinuing`, and each inner list of `S0531.exposure`)."
+
+/-- `S0532.mayAssess`, `S0532.b`. -/
+def findingsConditionAssessment : OpenQuestion where
+  sections := [(.NR, "81.0532")]
+  question := "After a public hearing, are the findings of fact and written decision that \
+    § 81.0532(b) says the commission 'shall' make a condition of a valid assessment, or only \
+    a duty whose breach does not by itself bar the penalty?"
+  assumed := "A condition: on the hearing route a penalty may be assessed only with findings \
+    and a written decision (`S0532.mayAssess`)."
+
+/-- `S0533.timely`, `S0533.b1`, `S0533.b2A`, `S0533.b2B`, `early_payment_outside_literal_window`. -/
+def earlyActIsWithinPeriod : OpenQuestion where
+  sections := [(.NR, "81.0533")]
+  question := "Does paying, escrowing or bonding on or before the day the order is final \
+    satisfy § 81.0533(b), which speaks of acting 'within the 30-day period immediately \
+    following' that day?"
+  assumed := "Yes: any day up to the end of the period counts (`S0533.timely`), not only the \
+    literal window (`S0533.bWindowLiteral`)."
+
+/-- `S0533.dWaiver`, `d_bond_two_answers`, `dWaiver_narrower`. -/
+def bondAvoidsWaiver : OpenQuestion where
+  sections := [(.NR, "81.0533"), (.GV, "311.021")]
+  question := "Does a person seeking review who posts a supersedeas bond in time under \
+    § 81.0533(b)(2)(B) avoid the waiver of (d), which is triggered by 'failure to forward the \
+    money to the commission'?"
+  assumed := "Yes: a timely bond avoids the waiver (`S0533.dWaiver`), giving (b)(2)(B) effect \
+    under Gov't Code § 311.021(2); the literal reading is kept as `S0533.dLiteral`."
+
+theorem mixedSeriesCapScope_settled : Settled mixedSeriesCapScope := sorry
+theorem continuingIsOneSeries_settled : Settled continuingIsOneSeries := sorry
+theorem findingsConditionAssessment_settled : Settled findingsConditionAssessment := sorry
+theorem earlyActIsWithinPeriod_settled : Settled earlyActIsWithinPeriod := sorry
+theorem bondAvoidsWaiver_settled : Settled bondAvoidsWaiver := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.NR.RailroadCommissionPenalties

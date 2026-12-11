@@ -483,4 +483,71 @@ example :
     let p : Period := { grossReceipts := 2_000_000_00, reportDay := some 426, paymentDay := some 426 }
     interest p = 1_200_00 := by decide
 
+namespace CaseLaw
+
+/-- `s122_052`, hence `tax` and everything computed from it. -/
+def costsAboveReceipts : OpenQuestion where
+  sections := [(.UT, "122.052"), (.UT, "122.001")]
+  question := "When a gas utility's § 122.052 costs exceed its gross receipts for a quarter, \
+    is its gross income zero, or may the excess be carried to another quarter?"
+  assumed := "Gross income is zero and nothing carries over (`s122_052`)."
+
+/-- `s122_051b` and `fivePct`, hence every tax and penalty amount. -/
+def roundingToCent : OpenQuestion where
+  sections := [(.UT, "122.051"), (.UT, "122.201"), (.UT, "122.202")]
+  question := "How are fractions of a cent in the § 122.051(b) tax and the five percent \
+    penalties of §§ 122.201 and 122.202 rounded?"
+  assumed := "Down to the cent, for the tax (`s122_051b`) and the penalties (`fivePct`)."
+
+/-- `s122_102a`, hence `failsToReport`, `only_201_unless_part_paid`,
+`filing_early_without_payment_does_not_help`. -/
+def reportNeedsPayment : OpenQuestion where
+  sections := [(.UT, "122.102"), (.UT, "122.201")]
+  question := "Under § 122.102(a) ('shall include with the tax payment a report'), is a report \
+    filed on time without any payment a report made 'as required by' § 122.102 for § 122.201?"
+  assumed := "No: the report counts as made on the later of its filing day and the first day \
+    any payment was made (a part payment by the due date counts as day 0); when the tax is \
+    zero the report stands alone (`s122_102a`)."
+
+/-- `s122_203`, hence `at_most_two_penalties`, `total_at_most_ten_percent`, `total_at_most`. -/
+def broadReading203 : OpenQuestion where
+  sections := [(.UT, "122.203"), (.UT, "122.201")]
+  question := "Does § 122.203 ('fails to make the report and to pay the tax') reach a report \
+    made late and a tax paid late or in part, or only a report never made and a tax never paid?"
+  assumed := "The broad reading: any failure to report on time together with any failure to \
+    pay on time (`s122_203`); the narrow reading is kept only for comparison (`s122_203narrow`)."
+
+/-- `unpaid`, hence `s122_202_1` and `interest`. -/
+def dueAndUnpaidWhen : OpenQuestion where
+  sections := [(.UT, "122.202"), (.UT, "122.205")]
+  question := "Is 'the amount of the tax due and unpaid' (§ 122.202) and the amount drawing \
+    § 122.205 interest measured at the due date, or as later part payments reduce it?"
+  assumed := "Measured at the due date: the tax less what was paid by then (`unpaid`)."
+
+/-- `interestDays`, hence `no_interest_before_day_61` and `interest_after_additional_penalty`. -/
+def delinquencyStart : OpenQuestion where
+  sections := [(.UT, "122.205")]
+  question := "On what day does a tax 'become delinquent' for § 122.205, and so on which day \
+    does interest begin 'on the 60th day after' it?"
+  assumed := "Delinquent on the day after the due date, so interest runs from day 61 after the \
+    due date to the day paid, excluding the day paid (`interestDays`)."
+
+/-- `s122_205`, hence `interest` and the interest worked case. -/
+def interestMethod : OpenQuestion where
+  sections := [(.UT, "122.205")]
+  question := "Is the § 122.205 interest at '12 percent a year' simple or compound, on what \
+    day-count basis, and does it run on penalties as well as on the tax?"
+  assumed := "Simple interest on a 365-day year, rounded down to the cent, on the tax only, \
+    not on penalties (`s122_205`)."
+
+theorem costsAboveReceipts_settled : Settled costsAboveReceipts := sorry
+theorem roundingToCent_settled : Settled roundingToCent := sorry
+theorem reportNeedsPayment_settled : Settled reportNeedsPayment := sorry
+theorem broadReading203_settled : Settled broadReading203 := sorry
+theorem dueAndUnpaidWhen_settled : Settled dueAndUnpaidWhen := sorry
+theorem delinquencyStart_settled : Settled delinquencyStart := sorry
+theorem interestMethod_settled : Settled interestMethod := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.UT.GasUtilityTaxPenalties

@@ -2,9 +2,11 @@
 """Shards of the Harris County Code for formalization into norms.
 
     python3 -I tools/harris_shards.py <root> build          write data/harris/norms/shards.json
+    python3 -I tools/harris_shards.py <root> narrative      (re)write the narrative shard S44 in shards.json
     python3 -I tools/harris_shards.py <root> show S05       print the shard's text, line-numbered
     python3 -I tools/harris_shards.py <root> show S05 --dups   ... with duplicate-cluster notes
     python3 -I tools/harris_shards.py <root> lean S05       print the Lean `shard` list for the shard
+                    (`show S44` / `lean S44` take in all parts S44a, S44b, ... of a split shard)
     python3 -I tools/harris_shards.py <root> prov 28 X_Freeway_Towing   print one provision (any status)
     python3 -I tools/harris_shards.py <root> lines          write TxLaw/Harris/Lines.lean (line table)
 
@@ -14,6 +16,10 @@ provision. Breaks are put at regulation boundaries (a new chapter, a new
 `Subchapter_...` heading, or a change of rules-block family) when that keeps
 the shard in range; a regulation longer than MAX is cut at provision
 boundaries into near-equal parts.
+
+The last shard, S44 (split into S44a, S44b, ... when it is longer than about
+TARGET characters), holds the `narrative` and `external` provisions that no
+other shard file (`TxLaw/Harris/Norms/S*.lean`) already takes in.
 
 Lines are numbered from 1: line k of a provision is `text.split("\\n")[k-1]`
 in data/derived/harris/text.jsonl. `Src.lines` in Lean uses these numbers.
@@ -183,17 +189,107 @@ def build(root):
     }
     path = root / "data/harris/norms/shards.json"
     path.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    narrative(root)
     for s in out:
         print(s["id"], s["chars"], s["provisions"], s["label"][:150])
     print("shards:", len(out), "provisions:", len(items), "chars:", result["total_chars"],
           "clusters across shards:", len(split))
 
 
+NARRATIVE_ID = "S44"
+LEAN_ITEM = re.compile(r'\((\d+), "((?:[^"\\]|\\.)*)"\)')
+
+
+def lean_items(path):
+    """The `items` list of a shard file, as (chapter, name) pairs."""
+    text = path.read_text(encoding="utf-8")
+    m = re.search(r"def items : List \(Nat × String\) := \[(.*?)\]\s*\n", text, re.S)
+    if not m:
+        return []
+    out = []
+    for c, n in LEAN_ITEM.findall(m.group(1)):
+        out.append((int(c), re.sub(r"\\(.)", r"\1", n)))
+    return out
+
+
+def narrative(root):
+    """Add (or replace) the narrative/external shard S44 in shards.json.
+
+    Takes every provision whose coverage status is `narrative` or `external`,
+    in document order, minus those an existing shard file (other than S44*)
+    already lists in its `items` (BRIEF section 7). Split into S44a, S44b, ...
+    when longer than TARGET characters (near-equal parts, never splitting a
+    provision)."""
+    rows, cov = load(root)
+    path = root / "data/harris/norms/shards.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    taken = {}
+    for f in sorted((root / "TxLaw/Harris/Norms").glob("S*.lean")):
+        if f.stem.startswith(NARRATIVE_ID):
+            continue
+        for k in lean_items(f):
+            taken.setdefault(k, f.stem)
+    its, elsewhere = [], []
+    for r in rows:
+        k = (r["chapter"], r["name"])
+        c = cov[k]
+        if c["status"] not in ("narrative", "external"):
+            continue
+        if k in taken:
+            elsewhere.append({"chapter": k[0], "name": k[1], "status": c["status"], "shard": taken[k]})
+            continue
+        its.append({"chapter": k[0], "name": k[1], "chars": len(r["text"]), "lines": len(lines_of(r["text"])),
+                    "status": c["status"]})
+    total = sum(i["chars"] for i in its)
+    n = max(1, -(-total // TARGET))
+    parts, cur, want = [], [], total / n
+    for it in its:
+        cur.append(it)
+        if sum(i["chars"] for i in cur) >= want and len(parts) < n - 1:
+            parts.append(cur)
+            cur = []
+    if cur:
+        parts.append(cur)
+    ids = [NARRATIVE_ID] if len(parts) == 1 else [NARRATIVE_ID + chr(ord("a") + k) for k in range(len(parts))]
+    shards = [s for s in data["shards"] if not s["id"].startswith(NARRATIVE_ID)]
+    for sid, part in zip(ids, parts):
+        chs = []
+        for it in part:
+            if it["chapter"] not in chs:
+                chs.append(it["chapter"])
+        shards.append({"id": sid,
+                       "label": " | ".join(f"Ch {c}" for c in chs) +
+                       ": narrative and external provisions (purpose, findings, severability, construction, "
+                       "history, titles, figures, outside documents) [status: narrative/external]",
+                       "chapters": chs, "blocks": [], "chars": sum(i["chars"] for i in part),
+                       "provisions": len(part), "lines": sum(i["lines"] for i in part),
+                       "status": sorted({i["status"] for i in part}),
+                       "dup_clusters": [], "items": [[i["chapter"], i["name"]] for i in part]})
+    data["shards"] = shards
+    data["narrative"] = {
+        "shards": ids,
+        "statuses": ["narrative", "external"],
+        "provisions": len(its) + len(elsewhere),
+        "in_narrative_shards": len(its),
+        "chars": total,
+        "narrative_covered_elsewhere": elsewhere,
+    }
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{NARRATIVE_ID}: {len(its)} provisions ({total} chars) in {', '.join(ids)}; "
+          f"{len(elsewhere)} already in other shard files")
+
+
 def shard_items(root, sid):
+    """A shard by id; `S44` also gathers its parts `S44a`, `S44b`, ..."""
     data = json.loads((root / "data/harris/norms/shards.json").read_text(encoding="utf-8"))
     for s in data["shards"]:
         if s["id"] == sid:
             return s
+    parts = [s for s in data["shards"] if re.fullmatch(re.escape(sid) + r"[a-z]", s["id"])]
+    if parts:
+        return {"id": sid, "label": " + ".join(f"{p['id']}: {p['label']}" for p in parts),
+                "chars": sum(p["chars"] for p in parts), "provisions": sum(p["provisions"] for p in parts),
+                "items": [i for p in parts for i in p["items"]], "parts": [p["id"] for p in parts]}
     raise SystemExit(f"no shard {sid}")
 
 
@@ -233,7 +329,15 @@ def show(root, sid, with_dups):
     byname = {(r["chapter"], r["name"]): r for r in rows}
     notes = dup_notes(root) if with_dups else {}
     print(f"# {s['id']}: {s['label']}\n# {s['provisions']} provisions, {s['chars']} chars\n")
+    starts = {}
+    if "parts" in s:
+        data = json.loads((root / "data/harris/norms/shards.json").read_text(encoding="utf-8"))
+        for p in data["shards"]:
+            if p["id"] in s["parts"]:
+                starts[tuple(p["items"][0])] = p["id"]
     for ch, name in s["items"]:
+        if (ch, name) in starts:
+            print(f"######## part {starts[(ch, name)]}\n")
         print_prov(byname[(ch, name)], cov, notes)
 
 
@@ -253,6 +357,11 @@ def lean_str(s):
 
 def lean(root, sid):
     s = shard_items(root, sid)
+    if "parts" in s:
+        for p in s["parts"]:
+            lean(root, p)
+            print()
+        return
     print(f"/-- The provisions of shard {sid}, as (chapter, anchor name). Generated by\n"
           f"`python3 -I tools/harris_shards.py . lean {sid}`; do not edit. -/")
     print("def items : List (Nat × String) := [")
@@ -316,6 +425,8 @@ def main(argv):
     cmd = argv[2]
     if cmd == "build":
         build(root)
+    elif cmd == "narrative":
+        narrative(root)
     elif cmd == "show":
         show(root, argv[3], "--dups" in argv)
     elif cmd == "lean":

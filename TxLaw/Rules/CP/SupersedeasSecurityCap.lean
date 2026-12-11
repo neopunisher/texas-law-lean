@@ -21,7 +21,10 @@ Chapter 52 does not define "net worth". The only definition in the corpus is
 the person on a date determined appropriate by the trial court". It is scoped
 "In this chapter" (ch. 41), so it does not bind ch. 52, but it is the reading
 used here, and under it net worth is negative whenever liabilities exceed
-assets.
+assets. The courts of appeals read § 52.006 the same way: net worth is total
+assets minus total liabilities (by generally accepted accounting principles),
+positive or negative (G.M. Houser, Inc. v. Rodgers, 204 S.W.3d 836 (Tex.
+App.—Dallas 2006, no pet.); `CaseLaw.netWorthMeaning_ruling`).
 
 Points the words leave open are stated, not settled quietly:
 * (a) says the amount "must equal" a sum and (b) says it "must not exceed" a
@@ -30,7 +33,9 @@ Points the words leave open are stated, not settled quietly:
   settle this in favour of (b), so it is a reading, not a defect.
 * (b)(1) read literally admits no security at all, not even zero, when net
   worth is negative (`negative_net_worth_admits_no_amount`). The text is silent;
-  `b1` takes the cap as zero, and says so.
+  `b1` takes the cap as zero, and says so. The Dallas Court of Appeals set the
+  security of a debtor with a negative net worth at $0 in G.M. Houser
+  (`CaseLaw.negativeNetWorth_ruling`).
 * (c) does not say *which* harmless amount the court lowers to; zero and the
   court's harmless figure both qualify (`c_admits_many_amounts`). (d) does not
   say whether "the amount allowed under this section" includes a lowering
@@ -114,7 +119,9 @@ def bOk (d : Debtor) (amount : Cents) : Bool := b1ok d amount && b2ok amount
 /-- (b)(1) as an amount: 50 percent of net worth, rounded down to the cent.
 **A choice:** a negative net worth gives zero. Read literally, (b)(1) then
 allows no amount at all (`negative_net_worth_admits_no_amount`); zero is the
-least security there is. -/
+least security there is. G.M. Houser, Inc. v. Rodgers (Tex. App.—Dallas 2006)
+set the security at $0 for a debtor with a negative net worth
+(`CaseLaw.negativeNetWorth_ruling`). -/
 def b1 (d : Debtor) : Cents := (d.netWorth / 2).toNat
 
 /-- (b)(2): "$25 million". -/
@@ -365,7 +372,8 @@ example : security { compensatory := 100_000_000_00 }
 
 /-! ### Questions for case law
 
-Each choice above, written as a question. Not asserted settled here. -/
+Each choice above, written as a question. Those a Texas court has answered
+carry a `Ruling`; the rest are not asserted settled here. -/
 
 namespace CaseLaw
 
@@ -389,6 +397,65 @@ def cTarget : OpenQuestion where
   question := "Under § 52.006(c), to which harmless amount does the trial court lower the \
     security?"
   assumed := "The largest amount the court finds will not cause substantial economic harm (`c`)."
+
+/-- `Debtor.netWorth` (an `Int`), `b1`, `b1ok`, `s52_007a` and every theorem about the (b)(1) cap. -/
+def netWorthMeaning : OpenQuestion where
+  sections := [(.CP, "52.006"), (.CP, "52.007"), (.CP, "41.001")]
+  question := "Chapter 52 does not define 'net worth' in § 52.006(b)(1) or § 52.007(a). Is it \
+    total assets minus total liabilities, as § 41.001(7-a) defines it for chapter 41, so that \
+    it can be negative?"
+  assumed := "Yes: total assets minus total liabilities, possibly negative (`Debtor.netWorth`, `b1`)."
+
+def negativeNetWorth_ruling : Ruling negativeNetWorth where
+  citation := "G.M. Houser, Inc. v. Rodgers, 204 S.W.3d 836, 846 (Tex. App.—Dallas 2006, no pet.)"
+  opinion := 1397387
+  court := .appeals
+  words := "On this record, we conclude the net worth of G.M. Houser, Ltd. is a negative \
+    $333,516 and the net worth of Houser Materials, L.L.C. is $2688. ... Therefore, we order \
+    that the security for super-sedeas for G.M. Houser, Ltd. is set at $0, and the security \
+    for supersedeas for Houser Materials, L.L.C. is set at $1344, which is fifty percent of \
+    Houser Materials, L.L.C.’s net worth."
+  holding := "Zero. Reviewing a supersedeas order under § 52.006(d), the court found one \
+    debtor's net worth negative and rendered its security at $0, while setting the other \
+    debtor's at half its positive net worth under § 52.006(b)(1). No highest-court opinion \
+    on disk decides the point, and no court of appeals on disk disagrees (the dissent in \
+    Texas Standard Oil & Gas v. Frankel Offshore Energy, 344 S.W.3d 628 (Tex. App.—Houston \
+    [14th Dist.] 2011), cites G.M. Houser for the same rule; the majority did not reach it)."
+  changed := false
+  currency := "§ 52.006 was added by Acts 2003, 78th Leg., ch. 204, § 7.02, eff. Sept. 1, \
+    2003, and has not been amended since (results/section-amendments.csv lists no later \
+    amendment); the court applied the text now in force."
+
+theorem dCeiling_settled : Settled dCeiling := sorry
+theorem cTarget_settled : Settled cTarget := sorry
+
+def netWorthMeaning_ruling : Ruling netWorthMeaning where
+  citation := "G.M. Houser, Inc. v. Rodgers, 204 S.W.3d 836, 840, 845–46 (Tex. App.—Dallas \
+    2006, no pet.)"
+  opinion := 1397387
+  court := .appeals
+  words := "Net worth is calculated as the difference between total assets and total \
+    liabilities as determined by generally accepted accounting principles ... the net worth, \
+    positive or negative, can be readily calculated by finding the difference between the \
+    assets and the liabilities stated for each."
+  holding := "Yes. For § 52.006(b)(1), net worth is total assets minus total liabilities \
+    (as determined by generally accepted accounting principles), and it may be negative: \
+    the court found one debtor's net worth to be negative $333,516 on that measure. The \
+    Fourteenth Court of Appeals (Ramco Oil & Gas v. Anglo Dutch (Tenge), 171 S.W.3d 905, \
+    914 (Tex. App.—Houston [14th Dist.] 2005), holding market capitalization is not net \
+    worth) and the First Court of Appeals en banc (EnviroPower v. Bear, Stearns & Co., \
+    265 S.W.3d 1 (Tex. App.—Houston [1st Dist.] 2008)) read it the same way. The GAAP \
+    qualifier concerns how assets and liabilities are valued, which this file takes as \
+    the caller's figure, so `Debtor.netWorth` as a signed integer is unchanged."
+  changed := false
+  currency := "§ 52.006 has not been amended since its 2003 enactment. § 52.007 was added \
+    after the opinion (Acts 2023, H.B. 4381, eff. Sept. 1, 2023), so G.M. Houser decided \
+    the term only under § 52.006(b)(1); § 52.007(a) uses the same undefined term \"net \
+    worth\" in the same chapter and does not define it differently, and the Supreme Court \
+    in In re Kay (Tex. 2025, opinion 11070945) treated one net-worth finding as governing \
+    both the § 52.006(b) cap and the $10 million line without suggesting another meaning. \
+    § 41.001 was amended in 2015 (S.B. 735), but its definitions are scoped to chapter 41 \
+    and were not the basis of the court's reading, which therefore still applies."
 
 end CaseLaw
 

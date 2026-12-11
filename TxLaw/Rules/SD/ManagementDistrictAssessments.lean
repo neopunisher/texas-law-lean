@@ -560,4 +560,75 @@ example : mayImpose { yes := 60, no := 40 } (.upTo 10_00) 10_00 = true ∧
     mayImpose { yes := 60, no := 40 } (.upTo 10_00) 12_00 = false ∧
     mayImpose { yes := 60, no := 40 } .unlimited 12_00 = true := by decide
 
+namespace CaseLaw
+
+/-- `hasQuorum`, and through it `carries`, depend on this (`quorum_rules_agree_iff_odd`). -/
+def whichQuorumRule : OpenQuestion where
+  sections := [(.SD, "3791.0205"), (.SD, "3791.0107"), (.LG, "375.071"), (.WA, "49.053"),
+    (.WA, "49.002")]
+  question := "With an even number of directors counted under § 3791.0205, is the quorum \
+    'one-half of the serving directors' (LG § 375.071(a)) or 'a majority of the membership' \
+    (Water Code § 49.053), given that Water Code § 49.002(a) yields only to a directly \
+    conflicting specific provision?"
+  assumed := "LG § 375.071(a) controls (`hasQuorum`, `quorumLG`), not Water Code § 49.053 (`quorumWA`)."
+
+/-- `quorumLG`, and so `hasQuorum` and `carries`, depend on this. -/
+def oneHalfRoundsUp : OpenQuestion where
+  sections := [(.LG, "375.071")]
+  question := "When the number of serving directors is odd, is 'one-half of the serving \
+    directors' in LG § 375.071(a) rounded up (three of five) or met by the whole number \
+    just below half (two of five)?"
+  assumed := "Rounded up: the quorum is (c + 1) / 2 of the c counted directors (`quorumLG`)."
+
+/-- `carries` depends on this (`majority_of_a_quorum_two_readings`). -/
+def majorityOfAQuorum : OpenQuestion where
+  sections := [(.LG, "375.071")]
+  question := "Does 'a concurrence of a majority of a quorum of directors' in LG § 375.071(a) \
+    mean a majority of the directors present, or a majority of the number that makes a quorum?"
+  assumed := "A majority of the counted directors present (`carries`), not of the quorum \
+    number (`carriesByNumber`)."
+
+/-- `Board.present`, `hasQuorum` and `carries` depend on this. -/
+def abstainerCountsAsPresent : OpenQuestion where
+  sections := [(.SD, "3791.0205"), (.LG, "375.071")]
+  question := "Does a director who attends but is not counted under § 3791.0205(2) or (3) \
+    (abstaining for a conflict, or nonvoting) count toward meeting the quorum that \
+    § 3791.0205 computes without him?"
+  assumed := "No: only counted directors are present for quorum and vote purposes (`Board.present`)."
+
+/-- `rank` and `outranks` depend on this (`b2_and_tax_code_disagree`). -/
+def assessmentLienOverOtherTaxLiens : OpenQuestion where
+  sections := [(.SD, "3791.0402"), (.TX, "32.05"), (.GV, "311.026")]
+  question := "Is the § 3791.0402(b)(2) assessment lien superior to a tax lien of a taxing \
+    unit other than a county, school district or municipality, as (b)(2) says, or inferior \
+    to it, as Tax Code § 32.05(b) says of every tax lien?"
+  assumed := "Superior: the local provision controls under Gov't Code § 311.026(b) \
+    (`rank`: excepted tax liens, then the assessment lien, then other tax liens, then the rest)."
+
+/-- `c` depends on this. -/
+def lienOnDayOfPayment : OpenQuestion where
+  sections := [(.SD, "3791.0402")]
+  question := "Under § 3791.0402(c), 'effective ... until the date the assessment is paid', \
+    is the lien still in effect on the day of payment?"
+  assumed := "No: the lien ends on the day of payment (`c`)."
+
+/-- `a502` and `mayImpose` depend on this (`voters_voting_two_readings`). -/
+def votersVotingAtElection : OpenQuestion where
+  sections := [(.SD, "3791.0502"), (.WA, "49.107")]
+  question := "Does 'a majority of the district voters voting at an election' in \
+    § 3791.0502(a) count only votes cast for or against the O&M proposition, or everyone \
+    who voted at the election?"
+  assumed := "Only votes for or against the proposition (`a502`), not all who voted at the \
+    election (`a502AtElection`)."
+
+theorem whichQuorumRule_settled : Settled whichQuorumRule := sorry
+theorem oneHalfRoundsUp_settled : Settled oneHalfRoundsUp := sorry
+theorem majorityOfAQuorum_settled : Settled majorityOfAQuorum := sorry
+theorem abstainerCountsAsPresent_settled : Settled abstainerCountsAsPresent := sorry
+theorem assessmentLienOverOtherTaxLiens_settled : Settled assessmentLienOverOtherTaxLiens := sorry
+theorem lienOnDayOfPayment_settled : Settled lienOnDayOfPayment := sorry
+theorem votersVotingAtElection_settled : Settled votersVotingAtElection := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.SD.ManagementDistrictAssessments

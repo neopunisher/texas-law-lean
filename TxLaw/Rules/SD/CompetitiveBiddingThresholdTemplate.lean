@@ -540,4 +540,65 @@ example : viaFloor floor3819 { value := 300_000_00, repairExcused := true } = .n
 example : iDelegable true ⟨true, 200_000_00⟩ = false ∧ iDelegable true ⟨false, 150_000_00⟩ = true := by
   decide
 
+namespace CaseLaw
+
+/-- `Contract.value`, `floorMet` and `band` use one figure for both. -/
+def valueIsContractAmount : OpenQuestion where
+  sections := [(.SD, "3819.105"), (.SD, "3842.159"), (.SD, "3878.214"), (.WA, "49.273")]
+  question := "Is a contract's \"value\" under the SD floor sections (e.g. § 3819.105, \
+    \"a contract that has a value greater than $25,000\") the same figure as the contract \
+    amount by which WA § 49.273(d)-(f) sort \"contracts over\" a sum?"
+  assumed := "Yes: one figure, `Contract.value`, is tested by both `floorMet` and `band`."
+
+/-- `viaFloor` and `required .throughFloorOnly`; contrast `two_readings_differ`. -/
+def subchIReachOnlyThroughFloor : OpenQuestion where
+  sections := [(.SD, "3842.159"), (.SD, "3842.002"), (.LG, "375.221"), (.WA, "49.001"),
+    (.WA, "49.002"), (.WA, "49.273")]
+  question := "Does WA ch. 49, subch. I reach a management district only through LG \
+    § 375.221 as limited by the district's floor section, or also on its own force under \
+    WA §§ 49.001(a)(1) and 49.002(a), so that a contract at or below the floor (e.g. \
+    $40,000 under § 3842.159) is still subject to § 49.273(e)?"
+  assumed := "Only through LG § 375.221 as limited by the floor (`viaFloor`): the floor \
+    section is a special Act that controls in a direct conflict under § 49.002(a), as \
+    § 49.273(m) presupposes. If both routes apply, both bind and the stricter procedure \
+    governs (`required`)."
+
+/-- `ownForce`, and through it `required .alsoOwnForce` and `.alsoOwnForceWaivable`. -/
+def ownForceSubjectMatter : OpenQuestion where
+  sections := [(.WA, "49.273"), (.LG, "375.221")]
+  question := "On the own-force route, does § 49.273(a) (\"construction and repair and \
+    renovation of district facilities and ... equipment, materials, machinery, and all \
+    things that constitute ... the plant, works, facilities, or improvements\") cover the \
+    same contracts as LG § 375.221(a) (\"construction work, equipment, materials, or \
+    machinery\")?"
+  assumed := "The same contracts: `ownForce` tests `a375`."
+
+/-- `required .alsoOwnForce` vs `.alsoOwnForceWaivable`; `own_force_reading_idles_floor`,
+`waiver_reading_floor_matters`. -/
+def waiverRelievesOwnForce : OpenQuestion where
+  sections := [(.LG, "375.221"), (.WA, "49.002"), (.SD, "3819.007"), (.SD, "3842.007")]
+  question := "If WA ch. 49 applies to the district on its own force, does a waiver under \
+    LG § 375.221(b), where § 375.221 applies (above the floor), relieve the contract from \
+    own-force § 49.273 as well?"
+  assumed := "No, on the `alsoOwnForce` reading (`ownForce` ignores `b375`); \
+    `ownForceWaivable` records the other view. The main computation `viaFloor` does not \
+    take the own-force route at all."
+
+/-- `gForbids` (literal) vs `gForbidsBroad`; `g_does_not_reach_three_bid_split`. -/
+def gReachesThreeBidSplit : OpenQuestion where
+  sections := [(.WA, "49.273")]
+  question := "Does § 49.273(g) (\"may not subdivide work to avoid the advertising \
+    requirements\") forbid splitting work to avoid only the three-bid rule of (e), given \
+    that (f) separates \"advertise\" from \"seek competitive bids\"?"
+  assumed := "No: (g) reaches only the advertising of (d) (`gForbids`), not (e) \
+    (`gForbidsBroad`)."
+
+theorem valueIsContractAmount_settled : Settled valueIsContractAmount := sorry
+theorem subchIReachOnlyThroughFloor_settled : Settled subchIReachOnlyThroughFloor := sorry
+theorem ownForceSubjectMatter_settled : Settled ownForceSubjectMatter := sorry
+theorem waiverRelievesOwnForce_settled : Settled waiverRelievesOwnForce := sorry
+theorem gReachesThreeBidSplit_settled : Settled gReachesThreeBidSplit := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.SD.CompetitiveBiddingThresholdTemplate

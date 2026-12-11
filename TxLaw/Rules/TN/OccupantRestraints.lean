@@ -513,4 +513,78 @@ theorem e2_earlier_ok (n m : Nat) (hm : m ≤ n) (h : e2 { presentedOnDay := som
 example : e2 { presentedOnDay := some 10 } = true ∧ e2 { presentedOnDay := some 11 } = false := by
   decide
 
+namespace CaseLaw
+
+/-- `b2With`, `b` and `requiring_not_belting` depend on this. -/
+def requiringNotBelting : OpenQuestion where
+  sections := [(.TN, "545.413")]
+  question := "Under § 545.413(b)(2), is the offense 'without requiring the child to be \
+    secured by a safety belt' committed by what the operator required, or by the child in \
+    fact being unbelted?"
+  assumed := "What the operator required (`operatorRequired`, defaulting to whether the \
+    child was belted), in `b2With` and `b`."
+
+/-- `b2With`, `b` and `b_1` depend on this. -/
+def childNotOperator : OpenQuestion where
+  sections := [(.TN, "545.413")]
+  question := "Can the 'child who is younger than 17' of § 545.413(b)(2) and (b-1) be the \
+    operator, so that a 15- or 16-year-old driver who is unbelted also 'allows' a child to \
+    ride unbelted?"
+  assumed := "No: the child is someone other than the operator (`!r.isOperator` in \
+    `b2With` and `b_1`)."
+
+/-- `cSeat`, `a1C`, `b`, `b_1` and `c_readings_differ` depend on this. -/
+def seatDeemedEquipped : OpenQuestion where
+  sections := [(.TN, "545.413"), (.TN, "547.601")]
+  question := "Under § 545.413(c), is every seat of a vehicle that § 547.601 requires to \
+    have (front) safety belts 'considered to be equipped with a safety belt', or only a \
+    seat that has one?"
+  assumed := "Every seat of such a vehicle (`cSeat`); the seat-by-seat reading is kept \
+    as `cSeatOwn` and `bOwn`."
+
+/-- `notRequired`, `b`, `b_1` and `for_hire_readings_differ` depend on this. -/
+def notRequiredUnder412a : OpenQuestion where
+  sections := [(.TN, "545.413"), (.TN, "545.412")]
+  question := "Is a child 'not required to be secured in a child passenger safety seat \
+    system under Section 545.412(a)' (§ 545.413(b)(2), (b-1)) when § 545.412(e) makes \
+    the section inapplicable (a for-hire vehicle, all positions occupied), or only when \
+    the child falls outside (a)'s age and height description?"
+  assumed := "Only (a)'s description of the child counts (`notRequired`); the reading \
+    that applies the (e) exemptions is kept as `requiredInFact` and `bInFact`."
+
+/-- `a1B` and `a1` depend on this. -/
+def operatorIsRiding : OpenQuestion where
+  sections := [(.TN, "545.413")]
+  question := "Is the operator of a passenger vehicle 'riding in a passenger vehicle while \
+    the vehicle is being operated' under § 545.413(a)(1)(B)?"
+  assumed := "Yes: `a1B` and `a1` reach the operator as well as passengers."
+
+/-- `a2` and the parked-bus example after `school_bus_kind` depend on this. -/
+def a2WithoutMotion : OpenQuestion where
+  sections := [(.TN, "545.413"), (.TN, "541.001")]
+  question := "Does § 545.413(a)(2) reach the operator of a school bus who is unbelted \
+    while the bus is not in motion, given that (a)(2), unlike (a)(1)(B), says nothing of \
+    the vehicle 'being operated' and § 541.001(1-a) makes an operator anyone who 'drives \
+    or has physical control'?"
+  assumed := "Yes: `a2` does not test `operated`."
+
+/-- `defended413` depends on this. -/
+def defensesToOperatorUnderB : OpenQuestion where
+  sections := [(.TN, "545.413")]
+  question := "In a prosecution under § 545.413(b) for an unbelted child, do the defenses \
+    of § 545.413(e) turn on the defendant operator's own facts (the operator's physician \
+    statement or occupation), since (e) speaks of 'the person'?"
+  assumed := "Yes: `defended413` takes the defendant's facts in every prosecution under \
+    the section, including (b)."
+
+theorem requiringNotBelting_settled : Settled requiringNotBelting := sorry
+theorem childNotOperator_settled : Settled childNotOperator := sorry
+theorem seatDeemedEquipped_settled : Settled seatDeemedEquipped := sorry
+theorem notRequiredUnder412a_settled : Settled notRequiredUnder412a := sorry
+theorem operatorIsRiding_settled : Settled operatorIsRiding := sorry
+theorem a2WithoutMotion_settled : Settled a2WithoutMotion := sorry
+theorem defensesToOperatorUnderB_settled : Settled defensesToOperatorUnderB := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.TN.OccupantRestraints

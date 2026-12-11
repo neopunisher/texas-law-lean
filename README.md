@@ -121,6 +121,192 @@ two), the choice is named in the definition's comment. These statements should
 be read against the statute by someone who knows Texas criminal law before
 anything is built on them.
 
+## Rules blocks across the codes
+
+`TxLaw/Rules/<CODE>/<Block>.lean` holds 161 blocks in the theft block's style,
+written by a swarm of agents and checked by the build. A task master picked
+rule-like provisions from the inventory (dollar bands, deadlines, thresholds,
+votes, rates, waiting periods) and grouped them into blocks without overlap.
+One worker wrote each block from the downloaded text (`tools/show.py`), and an
+independent reviewer read it against the statute. Flagged blocks were
+repaired, and overseer rounds rechecked every file and queued new blocks.
+
+| | |
+|---|---|
+| Blocks passing `tools/check_rules.py` | 161 of 161, in 30 codes and the Houston ordinances |
+| Theorems written | 3,877 |
+| Worked examples (`#guard` / `example`) | 1,229 |
+| Sections cited (`cites`, each checked to exist by `#guard citesExist cites`) | 1,850 |
+| Case-law questions | 831: 22 answered by a Texas court (`Ruling`), 809 still open (`Settled` stubs) |
+| Lines | 92,230 |
+
+`tools/check_rules.py` compiles each file on its own. It fails a file with
+`sorry`, `axiom`, `native_decide`, `unsafe` or Mathlib outside the stub shape,
+or with no checked `cites` list. It writes `results/rules.csv` (one row per
+block), `results/rules.json`, and `TxLaw/Rules.lean`, which imports every
+passing block. `TxLaw.lean` imports that.
+
+**Axiom audit.** Every theorem in `TxLaw.Rules` was checked with
+`collectAxioms`: 15,463 in all on 2026-12-11, including Lean's generated
+lemmas and the Houston ordinance blocks. 994 depend on `sorryAx`, and all of
+them are `CaseLaw.*_settled` stubs. The rest use at most
+`propext`, `Quot.sound` and `Classical.choice`.
+
+| Code | Blocks | Theorems | Examples | Case-law questions |
+|---|---|---|---|---|
+| AG | 4 | 77 | 26 | 12 |
+| AL | 4 | 95 | 19 | 22 |
+| BC | 5 | 133 | 48 | 31 |
+| BO | 4 | 79 | 43 | 18 |
+| CN | 3 | 75 | 17 | 17 |
+| CP | 8 | 175 | 56 | 33 |
+| CR | 7 | 152 | 76 | 35 |
+| CV | 1 | 18 | 7 | 5 |
+| ED | 4 | 101 | 33 | 23 |
+| EL | 6 | 149 | 45 | 29 |
+| ES | 5 | 114 | 26 | 30 |
+| FA | 6 | 147 | 55 | 37 |
+| FI | 5 | 148 | 36 | 28 |
+| GV | 8 | 201 | 67 | 42 |
+| HR | 3 | 69 | 20 | 11 |
+| HS | 7 | 152 | 47 | 22 |
+| IN | 5 | 125 | 39 | 30 |
+| LA | 6 | 185 | 34 | 45 |
+| LG | 4 | 99 | 30 | 20 |
+| NR | 4 | 98 | 27 | 22 |
+| OC | 4 | 101 | 45 | 24 |
+| PE (with `Rules/Theft.lean`) | 10 | 224 | 65 | 44 |
+| PR | 7 | 167 | 54 | 41 |
+| PW | 4 | 95 | 32 | 22 |
+| SD | 14 | 311 | 99 | 61 |
+| TN | 6 | 166 | 40 | 35 |
+| TX | 8 | 190 | 72 | 43 |
+| UT | 4 | 114 | 31 | 24 |
+| WA | 4 | 100 | 32 | 19 |
+| Houston (`Rules/Houston/Noise.lean`) | 1 | 17 | 8 | 3 |
+
+**Questions only case law can settle.** Where the text leaves a choice, a block
+picks one reading to compute with, and records the question in a
+`namespace CaseLaw` block:
+
+```lean
+def whichGradeGoverns : OpenQuestion where
+  sections := [(.PE, "31.03")]
+  question := "..."
+  assumed  := "The highest grade the text gives (`grade`)."
+theorem whichGradeGoverns_settled : Settled whichGradeGoverns := sorry
+```
+
+Where a Texas court has answered one, the stub is replaced by a
+`def whichGradeGoverns_ruling : Ruling whichGradeGoverns` naming the opinion,
+the court, and the court's words, and the definitions follow the court. 22
+questions are answered so far, 9 by the Supreme Court of Texas or the Court
+of Criminal Appeals. Three of the answers rewrote a block. For example, the
+theft block now lets the State charge any grade the facts meet (*Earls v.
+State*, Tex. Crim. App. 1986). `tools/check_rulings.py` checks each quote word
+for word against the opinion. See `docs/CASELAW.md`.
+
+`OpenQuestion`, the opaque `Settled` and `Ruling` are in `TxLaw/Rules/Core.lean`. This
+`sorry` is the only one `check_rules.py` accepts. Each one marks a reading that
+a court, not the kernel, has to confirm. Each block was written by a model, not
+a lawyer. Its theorems are proved about the reading it states, so read the
+block against the statute before relying on it.
+
+### Coverage: how much of the text the blocks reach
+
+`tools/coverage.py` counts a section as covered when a passing block names it
+in `cites`, and weighs each section by its lines of official text (the section
+line plus one per lettered or numbered paragraph, from
+`data/derived/text/<CODE>.jsonl`). Cited is not modelled: a block may cite a
+whole section and encode one subsection of it, or cite a definition it only
+uses. So these are upper bounds on what is encoded.
+
+| | Covered | Of | |
+|---|---|---|---|
+| Sections | 1,852 | 123,382 | 1.50% |
+| Lines of text | 19,530 | 661,542 | 2.95% |
+
+The Penal Code is furthest along (41.7% of its lines); the Special District
+Local Laws Code, the largest, is at 0.7%. Per-code figures are in
+`results/coverage.csv`.
+
+```sh
+python3 -I tools/coverage.py .                    # table; writes results/coverage.csv and .json
+python3 -I tools/coverage.py . --by-chapter PE    # which chapters of one code are reached
+python3 -I tools/coverage.py . --fail-under 2.5   # exit 1 if line coverage drops below 2.5%
+```
+
+## Checking a case against the rules
+
+A case in `cases/<slug>/` is the facts in words (`case.md`) and the same facts
+as values of the rules blocks' types (`Case.lean`). Two commands from
+`TxLaw/Cases/Harness.lean` do the checking:
+
+- `#rules facts shown` runs every definition of the block that defines the
+  type of `facts` that the given values can fill, and prints what each says
+  about this case. A rule whose last argument is an enumeration (`applies f g`)
+  is run for each value, so a case where the text gives two grades shows up.
+  The block's open questions are listed with the answers its results assume.
+- `#claim "Charged as a third degree felony" : Theft.punishedAs facts shown = .third`
+  is proved by the kernel (`decide`) if it holds, and reported with what the
+  rules give instead if it does not.
+- `#rejected "Court of appeals (reversed): ..." : p` is a result the court
+  rejected; the rules agree with the court when `p` is false.
+
+```sh
+lake build TxLaw.Rules TxLaw.Rules.Theft TxLaw.Cases.Harness
+python3 -I tools/case.py catalog                 # results/rules-catalog.jsonl: every block's fact types and rules
+python3 -I tools/case.py find catalytic converter firearm   # which blocks a case touches
+python3 -I tools/case.py show Theft              # a block's fields, with their docstrings
+python3 -I tools/case.py new my-case             # cases/my-case/case.md and Case.lean
+python3 -I tools/case.py check my-case           # cases/my-case/report.md; exit 1 if a claim fails
+```
+
+Turning words into field values is the step a program cannot check. In Claude
+Code the project skill `.claude/skills/case` does it: it reads the facts,
+picks blocks from the catalog, writes `Case.lean`, runs the check, and records
+every judgment it made in `case.md`. Everything proved is proved about the
+facts as formalized, under the readings each block names.
+
+`cases/catalytic-converter` is a made-up example across three blocks
+(theft grade, criminal limitations, Theft Liability Act). Its report finds that
+a $4,300 judgment exceeds what § 134.005(a)(1) allows ($1,800 actual plus at
+most $1,000 additional), that (e)(2)(B) and (e)(4)(G) give two grades, and
+that the punishment is third degree with one increase and second with two.
+
+### Real cases as tests
+
+Decided cases are test cases for the blocks: the facts are inputs, the court's
+result is the expected output, and a block that gives something else is either
+misreading the statute or reading an open question differently from the court.
+`tools/select_cases.py` picks candidates from the CourtListener Texas slice (see
+`docs/CASELAW.md`): opinions of the Supreme Court of Texas and the Court of
+Criminal Appeals that cite a block's primary sections, ranked by how often later
+opinions cite them and by date. Each one judged testable becomes a case in
+`cases/<court>-<year>-<name>/`; the rest are listed with the reason in
+`cases/triage/`. `python3 -I tools/case.py index` writes `cases/INDEX.md`.
+
+### Time
+
+The blocks read the statutes as they stand now; a case is governed by the text
+in force on some earlier date (for an offense, the day it was committed). Three
+pieces handle that:
+
+- **`#date`** in a case names the governing date. `results/section-amendments.csv`
+  (188,862 acts, from every section's source note, with effective dates) gives
+  the amendments to a block's sections after it.
+- **Dated rules** take a `Day` and pick the version in force on it.
+  `TxLaw/Rules/Theft.lean` § 4 has six versions of § 31.03(e)–(f-2) from
+  1 September 2011, read from the enrolled bills; `appliesIn_current` proves the
+  latest is the text the rest of the file reads, and `hb1396_changes_the_grade`
+  that $600 taken on 31 August 2015 is a Class A misdemeanor and on
+  1 September a Class B. A block's `versioned` list names the sections its dated
+  rules account for.
+- **Stale claims.** A claim that reads only today's text, in a block whose
+  primary sections were amended after the governing date, is reported as stale
+  rather than as passing or failing. `cases/INDEX.md` totals the amendments
+  behind stale claims by block: the list of dated rules worth writing next.
+
 ## The City of Houston: Charter and Code of Ordinances
 
 `TxLaw/Houston/` holds the Houston City Charter and all 47 chapters of the
@@ -185,6 +371,61 @@ Code" naming another document is skipped (11 of them). The ranks that order
 sections (`28-81` → 81000, `10-301.1` → 301001) are described in
 `TxLaw/Houston/Model.lean`.
 
+**Definitions** (`tools/houston_defs.py` → `TxLaw/Houston/Defs.lean`,
+checked in `TxLaw/Houston/DefsCheck.lean`). Every section headed "Definitions"
+(236; 234 parse, two are prose) is split into entries: `Term means ...`, as well
+as `Term. ...` and `the term "x" shall mean`. That gives 2,810 entries for 2,011
+terms (`results/houston/definitions.csv`). A term's key is its letters, so
+"multi-family" and "multifamily" are one term; a definition's wording key is its
+letters and digits. The kernel proves that every entry is in the section it
+names (`defs_placed`), and that the 281 terms defined more than once are exactly
+the runs of equal keys in the sorted data (`repeated_exact`). It also proves
+that 266 of them are defined in different words and 15 in the same words
+(`differing_exact`, `same_words_exact`). A negative test (an entry moved one
+section, or one term dropped from `differing`) fails as it should.
+The pairs, with a fuzzier comparison, are in `definition-clashes.csv`. Nearly all of these are scoped to their own chapter
+or article, so they vary without contradicting each other. What does disagree:
+
+- **§ 46-16 has the noise gap's twin.** A daytime trip starts 6:00 a.m. to
+  8:00 p.m. and a nighttime trip 8:01 p.m. to 5:59 a.m. § 46-31(a) caps the
+  metered fare only for those two, so a cab trip that starts in the 59 seconds
+  after 8:00 p.m. or after 5:59 a.m. has no cap. (Same open reading as § 30-1.)
+- **The central business district.** Seven sections define it by the same
+  metes and bounds. § 39-1 (solid waste) runs "northeasterly" from
+  US 59 / I-45 where §§ 26-2, 40-351, 40-361, 40-451, 42-1 and 46-1 run
+  "northwesterly", and that is the only difference (`cbd_39_1_differs`,
+  stated on the wording keys).
+- **Article XVI of Chapter 2.** § 2-522 sits in Division 2 but defines
+  "director" "as used in this article", with the director's designee. That
+  reaches § 2-507 in Division 1, which defines director without the designee.
+- **§ 45-361 vs § 1-2.** § 1-2 defines a major collector street for the whole
+  Code by its designation on the major thoroughfare and freeway plan. § 45-361
+  defines it by function (it collects traffic from local and minor collector
+  streets).
+- **"Minor"** is under 18 in §§ 5-46, 7-1 and 36-71, and under 17 in §§ 10-541,
+  28-17 and 28-171 (curfew). These are scoped and likely intended.
+
+94 definitions are pointers ("has the meaning ascribed in section X"). Four point
+into the FDA Food Code. Of the 90 that name a Code section, every target
+exists (`pointers_placed`), 58 resolve to an entry of that section defining the
+term (`pointers_resolve`), and 32 do not (`pointers_miss`). In 11 of the 32 the
+term does not occur in section X's text at all (a `#guard`: substring search
+over whole sections is too slow for the kernel):
+
+- § 15-16 "discriminate" (§ 17-2);
+- § 21-167 "child care facility" and "nursing home" (§ 28-222);
+- § 25-101 "civilian traffic controllers" (§ 25-51) and "downtown area" (§ 42-1);
+- "food", "food service establishment", "packaged" and "service animal",
+  pointed at § 20-18 from §§ 32-222, 40-261, 46-1 and 47-411. § 20-18 now
+  defines only "department", "extensively remodeled" and "frozen dessert",
+  since Chapter 20 adopted the FDA Food Code.
+
+In the other 21, section X mentions the term without a definitions entry for
+it. Some of those are defined in running text (§ 28-17's "minor is a human being
+under the age of 17 years"). Others are only used there, which needs reading:
+§ 42-1 "sidewalk" (§ 40-551; the definition is in § 40-552), § 45-2 "meter"
+(§ 26-181), § 46-1 "disability" (§ 17-2), § 21-167 "hospital" (§ 28-222).
+
 **A rules block: noise (Chapter 30).** `TxLaw/Rules/Houston/Noise.lean` writes
 out the measurable rules: the § 30-1 day and night hours, the § 30-5 decibel
 limits, the § 30-8(b) and § 30-9(a)(4) commercial-establishment permit windows,
@@ -219,7 +460,15 @@ The three open readings are recorded as case-law questions, as in the theft bloc
   paragraph count.
 - A reference is resolved against the first section carrying its label. Where a
   label occurs twice, the check does not say which one was meant.
-- Session laws, the Texas Administrative Code, and case law are not here.
+- The Texas Administrative Code is not here. Session laws are raw files only:
+  `tools/fetch_session_laws.py` fetched 12,981 of the 12,985 enrolled bills
+  that source notes link to (`data/raw/session-laws/`, 662 MB, from the
+  Legislature's FTP site). Three are not on the FTP site, and one link name
+  does not parse (`manifest.csv`). Court rules are split by
+  `tools/court_rules.py`. 691,439 Texas opinions from CourtListener cite 20,643 current sections
+  952,360 times (`results/caselaw-statute-citations.csv`). Only 22 of the
+  rules blocks' open questions have a court's answer recorded; see
+  `docs/CASELAW.md`.
 
 ## Reproduce
 
@@ -240,6 +489,7 @@ mkdir -p data/derived/houston
 pdftotext -tsv data/raw/houston/code_of_ordinances.pdf data/derived/houston/words.tsv
 python3 -I tools/houston_text.py .
 python3 -I tools/houston.py .       # after the state corpus: it reads TxLaw/Gen
+python3 -I tools/houston_defs.py .  # definitions: TxLaw/Houston/Defs*.lean, results/houston/definition*
 lake build                          # the Houston checks add about two minutes
 ```
 
@@ -317,6 +567,78 @@ parameter, and the theorems hold for every value. Examples are the Fire Code's
 permit fees "set by Commissioners Court", its hydrant spacing (IFC Appendix C),
 the tax sale's "$TBD" registration fee, and the OSSF soil table that arrives
 empty.
+
+### Every provision formalized: the norm layer
+
+The rules blocks model regulations each in its own style. The norm layer gives
+every rule-bearing provision one uniform, typed form. Each operative clause
+becomes a `Norm` (`TxLaw/Harris/Norm.lean`) with these fields:
+
+- a **kind**, one of 31 categories
+- **who** is bound and toward **whom**, as typed parties (joint, alternative and "each of" actors included)
+- the **act**
+- **conditions** and **exceptions**, as structured terms
+- **values**: money in cents, exact decimals with units, dates, rates, and named parameters for amounts set elsewhere
+- **timing** (clock windows that wrap past midnight, windows with both ends, "during tenure or one year after"), **sanctions** (including administrative ones and discretionary "may" sanctions), and **references**, both to county provisions and to state sections
+- a **table**, where the text has one
+- **model**: the rules-block definitions that encode the clause, as names Lean checks exist
+- **issues**: ambiguities, conflicts, gaps, typos, dangling references and stale references, each with a gloss
+
+`TxLaw/Harris/Norms/` holds 56 shard files with 14,760 norms in about 67,700 lines.
+
+| Kind | Norms | Kind | Norms | Kind | Norms |
+|---|---|---|---|---|---|
+| obligation | 3,184 | standard | 2,808 | definition | 1,298 |
+| power | 956 | prohibition | 802 | procedure | 748 |
+| construction | 727 | permission | 605 | exemption | 453 |
+| deadline | 450 | recommendation | 422 | record | 326 |
+| scope | 294 | penalty | 292 | eligibility | 290 |
+| fee | 221 | composition | 202 | purpose | 197 |
+| adoption | 75 | establishment | 60 | effective | 59 |
+| amendment | 57 | ground | 44 | validity | 40 |
+| liability | 34 | undertaking | 30 | severability | 27 |
+| contractTerm | 26 | localAmendment | 23 | designation | 6 |
+| target | 4 |  |  |  |  |
+
+**Checked by Lean.** Each shard ends with `#guard shard.problems.isEmpty`, and
+`TxLaw/Harris/Norms.lean` adds the global checks.
+
+- Every non-blank line of every provision in a shard is covered by one of three things:
+  - a norm
+  - a `SameAs` link to word-for-word identical text elsewhere (131 such links)
+  - an aside: a history tag, editor's note, caption, placeholder, example, recital, attestation or bibliography line (2,498 asides)
+- Every source exists, and every line number is in range.
+- Every county cross-reference and every state citation resolves.
+- Each kind carries the fields it needs, and every quantity is well formed.
+- Together the shards take in every provision the ledger marks `encoded` (`unformalized` is empty).
+- **Whole-code line coverage.** Every non-blank line of all 2,560 provisions is covered by some shard, whatever the provision's ledger status (`uncoveredAnywhere` is empty). That includes purpose statements, recitals and adoptions by reference; shard S44 holds the narrative and external provisions not already covered elsewhere. Removing S44 makes the check fail on exactly its 114 provisions.
+- Norm ids are unique across the whole code.
+
+**Deduplication.** `tools/harris_dedup.py` finds 453 clusters of identical or
+near-identical provisions and paragraphs. It normalizes whitespace, case and
+history tags, and scores similarity with token-shingle Jaccard; the parameters
+are in `data/harris/norms/dups.json`. An identical copy is linked with `SameAs`,
+not formalized twice. A near-copy that differs is formalized in full and
+carries a `differs` issue saying how; there are 563 of these.
+
+**Issues recorded on the norms (4,153):**
+
+| ambiguous | gap | differs | typo | conflict | dangling | stale |
+|---|---|---|---|---|---|---|
+| 1,354 | 1,117 | 572 | 532 | 345 | 164 | 69 |
+
+**How it was made.**
+1. A taskmaster agent designed the schema and the dedup, split the code into 43 shards, and formalized the first one itself.
+2. Then 42 workers formalized the remaining shards.
+3. Then 42 verifiers re-checked every provision of each shard against the text. They fixed 449 errors in place and added 40 clauses the workers had missed.
+4. A second run extended the schema, adding constructors and never removing any, for the places where the first run could only approximate the text. Revisers then rewrote 1,636 norms across 55 shards, added 148, and wrote S44. A verifier checked each shard again.
+
+About 236 approximations remain, each recorded on its norm. Most are faithful to the text as written: a timing of "as soon as practicable", or a passive "shall be revoked" that names no actor.
+
+The tools for this are `tools/harris_shards.py` (`build`, `show <id>`, `lean <id>`, `prov <chap> <anchor>`, `lines`) and `data/harris/norms/BRIEF.md`.
+
+Lean checks the structure and the coverage, not the reading. A norm can still
+misstate its clause, so the same caveat as for the rules blocks applies.
 
 ### Rules blocks
 
@@ -396,4 +718,81 @@ Then:
 python3 -I tools/harris.py .            # after the state corpus: it reads TxLaw/Gen
 python3 -I tools/harris_coverage.py .   # the ledger; --list [N ...] prints what is uncovered
 lake build TxLaw.Harris
+```
+
+## Viewer: the text beside its formalization
+
+`viewer/` is a static page that shows each rules block next to the text it
+formalizes. Click a paragraph of the statute and the Lean declarations that
+formalize it light up; click a declaration and its paragraphs light up. A link
+to a block can be shared (`#Rules-PE-AnimalCrueltyGrading`).
+
+The links are found, not proved. `tools/viewer.py` reads each declaration's
+comments for citations ("§ 42.092(c)", "Art. VII(A)(2)", "Sec 2e", "the
+Composition clause"). A bare "(c)" is read against the section its namespace
+(`S42092`) or the last section heading names. Harris County norms link to the
+exact lines their `Src` records. About half of all declarations get a link. The
+rest are helpers, types and theorems whose comments cite nothing.
+
+```sh
+lake env lean tools/viewer/NormsDump.lean > data/derived/harris/norms.jsonl   # after lake build
+python3 -I tools/viewer.py .        # writes viewer/data (about 24 MB)
+python3 -m http.server -d viewer    # then open http://localhost:8000
+```
+
+Citations of outside codes and standards (the CFR, the U.S. Code, the Texas
+Administrative Code, NFPA standards, ANSI S1.4 and the meter classes and
+weightings it defines) are links in the text. The table is `STANDARDS` in
+`viewer/app.js`. The standards themselves are not in the corpus: many, like
+ANSI S1.4, are sold, not published. `data/harris/norms/BRIEF.md` § 6a says how
+a formalization treats them, and that a clause pulling in a whole code is
+flagged for a decision, not formalized.
+
+The page has to be served: a browser will not let a page opened from disk
+read its data files.
+
+## Stubs: what the law names but this project does not define
+
+`TxLaw/Entities.lean` declares the outside things Texas law leans on (the
+federal government, Congress, the fifty states and the District, Mexico and
+its four border states, the Legislature and its chambers, the Governor, the two
+high courts, Harris County, Houston) as **stubs**. A stub is a name, a kind,
+the words the law prints for it, and a witness: the Wikipedia article that
+says it exists and what it is.
+
+The kernel takes a stub on trust, as it does a `sorry`. Unlike a `sorry`, a stub
+asserts no proposition: it is data, so nothing false becomes provable, and
+every use of it points at a named stub with a URL. What is proved is the
+structure around the stubs:
+
+- the land borders of the states, so "any neighboring state" has an exact
+  meaning. Texas borders New Mexico, Oklahoma, Arkansas and Louisiana
+  (`texas_neighbors`). Bordering is symmetric (`neighboring_symm`), there are 109
+  pairs (`borders_count`), and Missouri and Tennessee border eight states each,
+  the most (`most_neighbors`). The map agrees pair for pair with an independent
+  list, which also counts two sea borders (Alaska–Washington, California–Hawaii)
+  that are left out here. Arizona–Colorado and New Mexico–Utah meet only at
+  Four Corners (`cornerOnly`).
+- `tools/entities.py . check` asks Wikipedia about every witness:
+  all 66 are single, existing articles (`results/entities/witnesses.csv`).
+- `tools/entities.py . refs` tracks every place the corpus names a stub
+  (`results/entities/refs.csv`, counts in `counts.json`). This finds 16,805
+  mentions in 8,266 places, among them the federal government in 2,680
+  sections, Oklahoma in 37, Louisiana in 30, and 36 phrases like "the
+  adjoining state", resolved through the neighbor map. Each is a place where a
+  definition is still owed. Names are matched as printed: "Colorado River",
+  "Washington County" and "Gulf of Mexico" are not counted.
+
+A Harris County norm cites a stub with `.stub "<id>"` in its `refs`
+(`TxLaw/Harris/Norm.lean`), and the shard check fails if no stub has that id.
+None of the 1,128 outside references the finished shards carry names an
+entity alone (all are documents), so none were converted.
+
+In the viewer, a stub's name in the text links to its witness, and "the
+adjoining state" shows the states it resolves to.
+
+```sh
+lake env lean tools/viewer/EntitiesDump.lean > data/derived/entities.json
+python3 -I tools/entities.py . check
+python3 -I tools/entities.py . refs     # about three minutes
 ```

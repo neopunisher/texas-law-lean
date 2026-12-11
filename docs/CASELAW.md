@@ -1,31 +1,138 @@
 # Case law
 
-**Status (2026-12-11):** the full CourtListener dump of 2026-09-30 is being
-downloaded to **gputy**, and Texas opinions are filtered there. Nothing large
-is kept on this Mac.
+**Status (2026-12-11): done.** The full CourtListener dump of 2026-09-30
+(55 GB, bz2) is on **gputy**, and the Texas slice was filtered there on
+2026-12-11. Nothing large is kept on this Mac.
 
 | On gputy | What |
 |---|---|
-| `/mnt/seagate/data/courtlistener/2026-09-30/` | the whole dump as published (courts, citations, citation-map, opinion-clusters, dockets, opinions; about 63 GB, bz2), with `download.sh` (resumable) and `download.log` |
-| `/mnt/seagate/data/courtlistener/texas-law/` | a copy of `tools/fetch_caselaw.py` and `data/derived/text`, the Texas slice in `texas/`, results in `results/`, and `filter.log` |
+| `/mnt/seagate/data/courtlistener/2026-09-30/` | the whole dump as published (courts, citations, citation-map, opinion-clusters, dockets, opinions), with `download.sh` (resumable) and `download.log` |
+| `/mnt/seagate/data/courtlistener/texas-law/texas/` | the Texas slice: `texas-courts.csv`, `texas-dockets.csv` (96 MB), `texas-clusters.csv` (51 MB), `texas-opinions.jsonl.gz` (2.2 GB) |
+| `/mnt/seagate/data/courtlistener/texas-law/` | a copy of `tools/fetch_caselaw.py` and `data/derived/text`, `run-filter.sh`, `filter.log`, `results/` |
+| `/mnt/seagate/data/courtlistener/texas-law/old-run-bad-parse/` | the first run, discarded: it read the CSVs with Python's default dialect, but CourtListener escapes quotes with a backslash, so most rows split wrongly and only 7,346 opinions survived. The tool now reads with `escapechar="\\"`. |
 
-Both run in tmux on gputy (`tmux attach -t courtlistener`, `tmux attach -t
-texas-filter`). The filter waits for the download, then runs
-`fetch_caselaw.py --bulk-dir` on the local files. Measured download speed from
-gputy: 27 MB/s (about 40 minutes for the dump), against 0.87 MB/s from the Mac.
+Results, in `results/caselaw.json` and `results/caselaw-statute-citations.csv`
+(one row per cited section), counted by `tools/caselaw_count.py`:
 
-To bring the results back:
+| | |
+|---|---|
+| Opinions read | 10,903,928 (all courts) |
+| Texas opinions kept | 691,439 |
+| Citations to sections in the current corpus | 952,360 |
+| Distinct current sections cited | 20,643 |
+| Citations to sections not in the current corpus | 105,730 |
+
+The first count, written by stage 5 of `fetch_caselaw.py`, matched only the
+mixed-case Bluebook form ("Tex. Penal Code Ann. § 31.03") and found 336,358
+citations. Many opinions cite in capitals ("TEX. PENAL CODE ANN."), by full
+name ("Penal Code section 31.03"), or name the code after the number.
+`caselaw_count.py` matches all of these, in any case. It counts a number only
+when "§", "section", "sec." or "art." comes just before it, and only when a
+code name is within 120 characters before it or 50 after. The stage-5 result
+is kept on gputy in `texas-law/results-v1/`.
+
+The most cited current sections are Family Code § 161.001 (termination of
+the parent-child relationship, 27,776), Code of Criminal Procedure art. 11.07
+(habeas corpus, 18,447), art. 38.22 (statements of the accused, 9,319) and
+Civil Practice and Remedies Code § 51.014 (interlocutory appeals, 9,087).
+Most citations to sections no longer in the corpus are to provisions that
+were moved or repealed, not to mistakes. Code of Criminal Procedure art. 42.12
+(community supervision, 12,529 citations) became Chapter 42A in 2017. Former
+Insurance Code art. 21.21 has 2,833, and the repealed Speedy Trial Act, art.
+32A.02, has 544. 1,042 of the 1,849 sections the state-law rules blocks cite
+are cited by Texas opinions, 236,568 times in all.
+
+To refresh the results on this Mac:
 
 ```sh
 rsync -a gputy:/mnt/seagate/data/courtlistener/texas-law/results/caselaw* results/
 ```
 
-The rest of this page was written when case law was deferred, and still
-describes the sources and the method.
+The filter ran in tmux on gputy (`tmux attach -t texas-filter`). A full pass of
+`fetch_caselaw.py --bulk-dir` over the local files took about three hours, and
+`caselaw_count.py` takes under a minute on the slice. Measured download speed
+from gputy: 27 MB/s, against 0.87 MB/s from this Mac.
 
+## Answers from Texas courts
 
-Texas case law is deferred. This page says what it would add, where to get it,
-what was measured, and how to run it when you decide to.
+The open questions were put to the opinions on 2026-12-11.
+
+1. **Candidates.** `tools/caselaw_candidates.py` (run on gputy) finds, for
+   each question, the opinions that cite its sections. It keeps the best 15,
+   ranked by court, by how many of the question's words occur near the
+   citation, by published status, and by how often the opinion is cited. It
+   writes `candidates.json` and the full text of each candidate, 3,103
+   opinions in all, now in `data/raw/caselaw/candidates/`. One packet per
+   rules file is in `data/raw/caselaw/packets/`. 665 of the 831 open questions
+   had at least one candidate.
+2. **Search.** One agent per rules file (144 files, 757 questions) read the
+   candidates. It recorded an answer only when a Texas court decided the
+   question itself, in its holding or in necessary reasoning. The court had to
+   be the Supreme Court of Texas, the Court of Criminal Appeals, or a court of
+   appeals in a published opinion. No amendment since the opinion could change
+   the answer. Where courts of appeals disagree and no higher court has
+   decided, the question was left open.
+3. **Review.** An independent agent tried to refute each ruling against the
+   opinion and the amendment history. It upheld 22 of 23, correcting 7 of
+   them in place (pin cites, subsequent history, holdings narrowed to what the
+   court said, a missed amendment in a currency note). It rejected one: *Hooks
+   v. Samson Lone Star* (Tex. 2015) only paraphrases Finance Code § 304.003(c)
+   in passing and decides nothing about it, so that stub was put back.
+4. **Mechanical check.** `tools/check_rulings.py` reruns
+   `tools/caselaw_dump.lean`. It confirms that each ruling's `words` occur word
+   for word in the cited opinion, that the court label matches CourtListener's
+   court, and that no answered question keeps its stub. All 22 pass
+   (`results/caselaw-rulings.csv`).
+
+A ruling is a `def q_ruling : Ruling q` (see `TxLaw/Rules/Core.lean`) in place
+of the `sorry` stub. The kernel cannot check a court, so a ruling is trusted
+the way a citation in a brief is: the opinion is on disk, and the words are
+checked against it. 9 of the 22 are from the highest courts and 13 from
+courts of appeals. Three rewrote a file's definitions to follow the court
+("changed"):
+
+| Block | Question | Authority | Changed |
+|---|---|---|---|
+| BC.DtpaStateEnforcementPenalties | `restorationLookback` | Thomas v. State, 226 S.W.3d 697, 710 (Tex. App.—Corpus Christi 2007, pet. dism'd) |  |
+| CP.CivilLimitations | `concurrentDisabilitiesNotTacking` | Gribble v. Layton, 389 S.W.3d 882 (Tex. App.—Houston [14th Dist.] 2012, pet. denied) |  |
+| CP.ExemplaryDamagesCap | `excessVerdictReduced` | Zorrilla v. Aypco Constr. II, LLC, 469 S.W.3d 143 (Tex. 2015) |  |
+| CP.HealthCareLiabilityCaps | `bothCapsApplyToDeathClaims` | THI of Tex. at Lubbock I, LLC v. Perea, 329 S.W.3d 548, 587 (Tex. App.—Amarillo 2010) |  |
+| CP.HealthCareLiabilityCaps | `bLimitsTheInstitution` | Regent Care of San Antonio, L.P. v. Detrick, No. 19-0117, slip op. at 7–8 (Tex. May 8, 2020) |  |
+| CP.SupersedeasSecurityCap | `negativeNetWorth` | G.M. Houser, Inc. v. Rodgers, 204 S.W.3d 836, 846 (Tex. App.—Dallas 2006, no pet.) |  |
+| CP.SupersedeasSecurityCap | `netWorthMeaning` | G.M. Houser, Inc. v. Rodgers, 204 S.W.3d 836, 840, 845–46 (Tex. App.—Dallas 2006, no pet.) |  |
+| CP.TcpaMotionTimeline | `lateRuling` | First Sabrepoint Capital Mgmt., L.P. v. Farmland Partners Inc., 712 S.W.3d 75 (Tex. 2025) (No. 23-0634, slip op. at 10-13, Apr. 25, 2025) | yes |
+| CP.TheftLiabilityAct | `whoPrevails` | Glattly v. Air Starter Components, Inc., 332 S.W.3d 620, 641–42 (Tex. App.—Houston [1st Dist.] 2010, pet. denied) | yes |
+| CP.TheftLiabilityAct | `excessAdditional` | Beaumont v. Basham, 205 S.W.3d 608, 620, 625 (Tex. App.—Waco 2006, pet. denied) |  |
+| CR.CriminalLimitations | `aggravatedOtherwiseProvided` | State v. Schunior, 506 S.W.3d 29 (Tex. Crim. App. 2016) |  |
+| CR.ReleaseBecauseOfDelay | `lateReadiness` | Jones v. State, 803 S.W.2d 712, 717 (Tex. Crim. App. 1991) |  |
+| FA.SpousalMaintenance | `whoseIncome` | Wallace v. Wallace, No. 04-22-00419-CV, slip op. at 4–6 (Tex. App.—San Antonio Feb. 28, 2024) |  |
+| FI.UsuryCeilings | `writtenGetsWeekly` | Threlkeld v. Urech, 329 S.W.3d 84, 89 (Tex. App.—Dallas 2010) |  |
+| GV.ComputationOfTime | `yearsCountedAsMonths` | Salahat v. Kincaid, 195 S.W.3d 342, 343-44 (Tex. App.—Fort Worth 2006, no pet.) |  |
+| GV.ComputationOfTime | `whichIsTheFirstDay` | Ex parte Vieira, No. PD-0690-22, slip op. at 9-10 (Tex. Crim. App. Sept. 27, 2023) |  |
+| GV.PromptPaymentAct | `politicalSubdivisionDispute` | State v. Mid-South Pavers, Inc., 246 S.W.3d 711, 732 (Tex. App.—Austin 2007) |  |
+| GV.PublicInformationDeadlines | `dateRequested` | Olibas v. Gomez, 242 S.W.3d 527, 533 (Tex. App.—El Paso 2007) |  |
+| PE.DwiGrading | `remoteFinalUnderD` | Getts v. State, 155 S.W.3d 153, 156-57 (Tex. Crim. App. 2005) |  |
+| PR.SecurityDeposit | `presumptionRebuttable` | Shamoun v. Shough, 377 S.W.3d 63, 72 (Tex. App.—Dallas 2012, pet. denied) |  |
+| TN.TextingWhileDriving | `fGradeFor1241` | Childress v. State, 784 S.W.2d 361, 365 (Tex. Crim. App. 1990) |  |
+| Theft | `whichGradeGoverns` | Earls v. State, 707 S.W.2d 82, 86-87 (Tex. Crim. App. 1986) | yes |
+
+What was not answered, and why, is in the workflow's per-question reports. The
+common reasons are these. No opinion cites the section; this covers most
+special-district and fee templates, and the 166 questions with no candidate.
+Opinions cite the section only for a general canon, such as Gov't Code
+§ 311.026. Only Attorney General opinions address it. The text has been
+amended since the deciding opinion.
+
+Two questions were decided against the file, but the rewrite was too large for
+the agent to make safely, so the stubs stay:
+
+- `CR.CriminalLimitations.yearIs365Days`: *Ex parte Vieira* (Tex. Crim. App.
+  2023) counts limitation periods in calendar years, so a two-year period
+  across a leap year is 731 days. The file counts 365 days a year
+  (`Period.days`).
+- `BC.DtpaDamagesAndNotice.courtAbatementNeedsTimelyPlea`: *Hines v. Hash*
+  (Tex. 1992) fits the assumed answer, but it read § 17.505 before the 1995
+  amendment added the plea in abatement.
 
 ## What it would add
 
@@ -108,3 +215,21 @@ until the opinions stage reports Texas opinions kept.
   unofficial abbreviation, are not found by the finder.
 - Older opinions lack plain text; the script falls back to the HTML or Harvard
   XML columns.
+
+## Case law as tests (2026-12-11)
+
+`tools/select_cases.py`, run on gputy against `texas/`, writes
+`selection/candidates.csv` and the candidate opinions' text; copy them to
+`data/raw/caselaw/selection/` (not committed). It can run while the opinions
+file is still being written: it reads the gzip stream as far as it goes.
+
+```sh
+python3 -I tools/case.py blocks /tmp/blocks.json && scp /tmp/blocks.json tools/select_cases.py gputy:/mnt/seagate/data/courtlistener/texas-law/tools/
+ssh gputy 'cd /mnt/seagate/data/courtlistener/texas-law && python3 -I tools/select_cases.py texas tools/blocks.json selection'
+rsync -a gputy:/mnt/seagate/data/courtlistener/texas-law/selection/ data/raw/caselaw/selection/
+```
+
+First run: 127,927 of the Texas opinions (the filter was a third of the way
+through), 152 high-court opinions citing a block's primary sections at least
+twice, 165 (opinion, block) pairs across 41 blocks. Formalized cases are in
+`cases/`; see `cases/INDEX.md`.

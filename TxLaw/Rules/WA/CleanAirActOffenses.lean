@@ -30,13 +30,18 @@ What the text leaves open, stated rather than settled quietly:
   substance together with a (b)(2)(A)(ii) substance after clean priors
   (`b_gives_two_grades`); `burningGrade` takes the higher.
 * Whether § 7.188 doubles the punishment of an outdoor-burning conviction graded
-  under § 7.187(b) (`burning_7188_readings_differ`); `burningMaxFine` assumes not.
+  under § 7.187(b) (`burning_7188_readings_differ`); `burningMaxFine` assumes not,
+  against the more literal reading of § 7.188.
+* The four sections cite "Section 7.187(1)(B)" and so on, without "(a)", though
+  § 7.187 is now divided into (a) and (b); they are read as citing (a)
+  (`refs_cannot_be_to_b`).
 
 Not modelled: § 7.178, § 7.180, § 7.181 and the other offenses of subchapter E;
 the elements of § 7.179(a); what counts as "the same offense" for § 7.188 (taken
 as a found fact); § 7.186 (each day a separate offense); Health and Safety Code
 § 382.018(f) (prosecution only under a municipal ordinance); punishment of a
 non-individual for a misdemeanor graded under § 7.187(b) (Penal Code § 12.51);
+the "(H)" fee-based fine, which none of these sections picks;
 whether a substance falls in a listed class (a found fact). This is a reading
 aid, not legal advice.
 -/
@@ -69,16 +74,6 @@ inductive ConfLetter where
 /-- Position of a fine paragraph in the table. -/
 def FineLetter.rank : FineLetter → Nat
   | .A => 0 | .B => 1 | .C => 2 | .D => 3 | .E => 4 | .F => 5 | .G => 6 | .H => 7
-
-/-- The paragraph's letter as printed. -/
-def FineLetter.toChar : FineLetter → Char
-  | .A => 'A' | .B => 'B' | .C => 'C' | .D => 'D' | .E => 'E' | .F => 'F' | .G => 'G'
-  | .H => 'H'
-
-/-- The paragraph's letter as printed. -/
-def ConfLetter.toChar : ConfLetter → Char
-  | .A => 'A' | .B => 'B' | .C => 'C' | .D => 'D' | .E => 'E' | .F => 'F' | .G => 'G'
-  | .H => 'H' | .I => 'I' | .J => 'J'
 
 /-- Position of a confinement paragraph in the table. -/
 def ConfLetter.rank : ConfLetter → Nat
@@ -117,8 +112,9 @@ structure Conduct where
   /-- The emission "places another person in imminent danger of death or serious
   bodily injury". § 7.182(a) -/
   placesInDanger : Bool := false
-  /-- "with the knowledge that the person is placing another person in imminent
-  danger of death or serious bodily injury". § 7.183(a) -/
+  /-- The actor is aware of that danger: "with the knowledge that the person is
+  placing another person in imminent danger of death or serious bodily injury".
+  § 7.183(a) -/
   knowsOfDanger : Bool := false
   /-- "made in strict compliance with Chapter 382 ... or a permit, variance, or
   order issued or a rule adopted by the commission". §§ 7.182(a), 7.183(a) -/
@@ -219,9 +215,12 @@ def s7182c : FineLetter := .E
 /-- § 7.183(a): "intentionally or knowingly, with respect to the person's
 conduct, emits an air contaminant with the knowledge that the person is placing
 another person in imminent danger ... unless the emission is made in strict
-compliance". -/
+compliance". Knowledge of a circumstance is being "aware ... that the
+circumstances exist" (Penal Code § 6.03(b)), so the danger must in fact exist:
+`placesInDanger` as well as `knowsOfDanger`. -/
 def s7183a (c : Conduct) : Bool :=
-  Mental.knowing.rank ≤ c.mental.rank && c.emits && c.knowsOfDanger && !c.strictCompliance
+  Mental.knowing.rank ≤ c.mental.rank && c.emits && c.placesInDanger && c.knowsOfDanger &&
+    !c.strictCompliance
 
 /-- § 7.183(b): "for an individual under Section 7.187(1)(E) or Section
 7.187(2)(F) or both". -/
@@ -319,14 +318,29 @@ substance is always Class A. -/
 def burningGrade (b : Burning) : Grade :=
   if bApplies b .classA then .classA else if bApplies b .classB then .classB else .classC
 
-/-- Highest fine for an outdoor-burning conviction, in cents, under Penal Code
-§§ 12.21–12.23 (`maxFine` is in dollars). **A choice:** § 7.188 doubling is not
-applied on top of § 7.187(b), whose grades already turn on prior violations; see
-`burning_7188_readings_differ`. -/
+/-- Highest fine for an individual's outdoor-burning conviction, in cents, under
+Penal Code §§ 12.21–12.23 (`maxFine` is in dollars; an entity is under § 12.51,
+not modelled).
+
+**A choice:** § 7.188 doubling is not applied on top of § 7.187(b). The text
+points both ways (`burning_7188_readings_differ`).
+* For doubling, and the more literal reading: § 7.188 reaches every offense
+  "under this subchapter" "unless the section creating the offense specifies
+  otherwise". The creating section is § 7.177(a)(5) (Health and Safety Code
+  § 382.018 only empowers the commission to make burning rules), and § 7.177
+  specifies nothing. § 7.187(b) displaces only "Section 7.177(a)(5)", whereas
+  § 7.1831(b) shows the drafters writing "Notwithstanding any other law" when
+  they meant to exclude everything else. And (b) grades by prior *violations*,
+  § 7.188 by a prior *conviction*, so they do not count the same thing.
+* Against: (b) calls it "an offense under Section 382.018", not one under this
+  subchapter, and makes it "punishable as a Class B misdemeanor" (or C or A), a
+  class whose punishment Penal Code § 12.22 fixes; doubling would leave a
+  "Class B" offense outside that class's range, and (b) already climbs by priors.
+The default here goes against the more literal reading of § 7.188. -/
 def burningMaxFine (b : Burning) : Cents := maxFine (burningGrade b) * 100
 
 /-- The other reading: § 7.188 also doubles the maximum when a prior conviction
-of the same offense is shown. -/
+of the same offense is shown. For an individual, like `burningMaxFine`. -/
 def burningMaxFineDoubled (b : Burning) (priorConviction : Bool) : Cents :=
   if priorConviction then 2 * burningMaxFine b else burningMaxFine b
 
@@ -336,7 +350,8 @@ def burningMaxFineDoubled (b : Burning) (priorConviction : Bool) : Cents :=
 def cites : List (Code × String) :=
   [(.WA, "7.177"), (.WA, "7.179"), (.WA, "7.182"), (.WA, "7.183"), (.WA, "7.187"),
    (.WA, "7.188"), (.WA, "7.186"), (.WA, "7.001"), (.HS, "382.018"), (.PE, "6.02"),
-   (.PE, "6.03"), (.PE, "12.21"), (.PE, "12.22"), (.PE, "12.23"), (.GV, "311.005")]
+   (.PE, "6.03"), (.PE, "12.21"), (.PE, "12.22"), (.PE, "12.23"), (.PE, "12.51"),
+   (.WA, "7.1831"), (.GV, "311.005")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -356,27 +371,13 @@ theorem a2_strictly_increasing (x y : ConfLetter) (h : x.rank < y.rank) :
     shorter (a2 x) (a2 y) = true := by
   cases x <;> cases y <;> simp_all [a2, shorter, ConfLetter.rank]
 
-/-- The section references "Section 7.187(1)(X)" and "Section 7.187(2)(Y)" for
-one offense, as (subdivision, paragraph) pairs. -/
-def refs (o : Offense) : List (Nat × Char) :=
-  (1, (fineLetter o .individual).toChar)
-    :: ((confLetter o .individual).toList.map fun l => (2, l.toChar))
-    ++ [(1, (fineLetter o .other).toChar)]
-
-/-- Paragraphs that exist under § 7.187(a): (1)(A)–(H) and (2)(A)–(J). -/
-def aParagraphs : List (Nat × Char) :=
-  "ABCDEFGH".toList.map (1, ·) ++ "ABCDEFGHIJ".toList.map (2, ·)
-
-/-- Paragraphs that exist under § 7.187(b): (1) has none; (2) and (3) have (A), (B). -/
-def bParagraphs : List (Nat × Char) := [(2, 'A'), (2, 'B'), (3, 'A'), (3, 'B')]
-
 /-- **The references omit "(a)".** Since § 7.187 was divided into (a) and (b),
-it has no top-level (1) or (2). Every reference these four sections make names
-a paragraph of (a), and none names one of (b); reading "7.187(1)(B)" as
-"7.187(a)(1)(B)" is the only reading under which they resolve. -/
-theorem refs_resolve_only_under_a (o : Offense) :
-    (refs o).all (aParagraphs.contains ·) = true ∧
-    (refs o).all (fun r => !bParagraphs.contains r) = true := by
+it has no top-level (1) or (2), and the four sections cite "Section 7.187(1)(B)",
+"Section 7.187(2)(C)" and so on. They cannot mean (b): (b)(1) has no lettered
+paragraphs at all, and (b)(2) has only (A) and (B), while every confinement
+paragraph picked is (C) or later. So they are read as citing (a)(1) and (a)(2). -/
+theorem refs_cannot_be_to_b (o : Offense) :
+    (confLetter o .individual).all (fun l => 2 ≤ l.rank) = true := by
   cases o <;> decide
 
 /-! ### Individuals and other persons -/
@@ -406,13 +407,11 @@ theorem repeat_individual_meets_entity (o : Offense) :
 
 /-! ### Knowing and reckless endangerment -/
 
-/-- § 7.183 is the narrower offense: conduct that meets it, where the emission in
-fact places another in danger, also meets § 7.182, because knowing proves
-reckless (Penal Code § 6.02(e)). -/
-theorem knowing_is_reckless (c : Conduct) (h : s7183a c = true)
-    (hd : c.placesInDanger = true) : s7182a c = true := by
+/-- § 7.183 is the narrower offense: conduct that meets it also meets § 7.182,
+because knowing proves reckless (Penal Code § 6.02(e)). -/
+theorem knowing_is_reckless (c : Conduct) (h : s7183a c = true) : s7182a c = true := by
   simp only [s7183a, s7182a, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at *
-  obtain ⟨⟨⟨hm, he⟩, _⟩, hs⟩ := h
+  obtain ⟨⟨⟨⟨hm, he⟩, hd⟩, _⟩, hs⟩ := h
   refine ⟨⟨⟨?_, he⟩, hd⟩, hs⟩
   simp [Mental.rank] at hm ⊢
   omega
@@ -476,6 +475,7 @@ theorem some_prior_iff_not_clean (l : List Burned) :
     rcases p with ⟨p1, p2⟩
     cases p1 <;> cases p2 <;> simp_all
 
+/-- (b)(3)(B) restated with `priorsClean`, the test (b)(2)(B) uses. -/
 theorem b3B_eq (b : Burning) : b3B b = (!first b && b.now.list2 && !priorsClean b) := by
   simp only [b3B, priorsClean, some_prior_iff_not_clean]
 
@@ -521,17 +521,22 @@ theorem prior_never_lowers (b : Burning) (p : Burned) :
 
 /-- The carve-out cuts both ways against § 7.177(b), which would otherwise
 govern a violation of a burning rule ((a)(5)). A Class C ceiling ($500) is below
-the $1,000 floor of § 7.187(1)(B); a Class A cap (one year) is longer than the
-180 days of § 7.187(2)(C). -/
+the $1,000 floor of § 7.187(1)(B), when a fine is imposed (§ 7.177(b) also
+permits confinement alone); a Class A cap (one year) is longer than the 180 days
+of § 7.187(2)(C). -/
 theorem carveout_cuts_both_ways :
     maxFine .classC * 100 < (a1 0 s7177b.1).min ∧
     shorter (a2 s7177b.2) (maxConfinement .classA) = true := by
   decide
 
 /-- **Whether § 7.188 reaches § 7.187(b) matters.** A second plain violation
-after a conviction for the first: Class B, $2,000 ceiling; doubled, $4,000. -/
+after a conviction for the first is Class B under (b)(2)(A). On the doubling
+reading its fine ceiling is a Class A misdemeanor's ($4,000), above the $2,000
+that Penal Code § 12.22 allows for the Class B misdemeanor (b) calls it. -/
 theorem burning_7188_readings_differ :
-    ∃ b : Burning, burningMaxFine b = 2_000_00 ∧ burningMaxFineDoubled b true = 4_000_00 :=
+    ∃ b : Burning, burningGrade b = .classB ∧
+      burningMaxFineDoubled b true = maxFine .classA * 100 ∧
+      maxFine .classB * 100 < burningMaxFineDoubled b true :=
   ⟨{ priors := [{}] }, by decide⟩
 
 /-! ### Worked cases -/
@@ -567,9 +572,15 @@ def burningOverlap : OpenQuestion where
 def burning7188 : OpenQuestion where
   sections := [(.WA, "7.187"), (.WA, "7.188")]
   question := "Does § 7.188 double the maximum punishment of an outdoor-burning conviction \
-    graded under § 7.187(b), when the defendant was previously convicted of the same offense?"
-  assumed := "No: § 7.187(b) alone sets the punishment (`burningMaxFine`, not \
-    `burningMaxFineDoubled`)."
+    graded under § 7.187(b), when the defendant was previously convicted of the same offense? \
+    For: § 7.188 covers offenses under the subchapter unless 'the section creating the \
+    offense' (§ 7.177(a)(5)) specifies otherwise, and it does not; § 7.187(b) overrides \
+    only 'Section 7.177(a)(5)', not 'any other law' as § 7.1831(b) does; (b) counts prior \
+    violations, § 7.188 a prior conviction. Against: (b) speaks of 'an offense under \
+    Section 382.018' and makes it 'punishable as a Class B misdemeanor' (or C or A), \
+    whose range Penal Code § 12.22 fixes."
+  assumed := "No, against the more literal reading of § 7.188: § 7.187(b) alone sets the \
+    punishment (`burningMaxFine`, not `burningMaxFineDoubled`)."
 
 theorem burningOverlap_settled : Settled burningOverlap := sorry
 theorem burning7188_settled : Settled burning7188 := sorry

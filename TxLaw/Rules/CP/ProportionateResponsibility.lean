@@ -469,4 +469,57 @@ example :
         settling := [{ pct := 40, amount := 70_000_00 }] }
     s013a c { pct := 60 } = 60_000_00 ∧ exposure c { pct := 60 } = 30_000_00 := by decide
 
+namespace CaseLaw
+
+/-- `s012c2`, and so `s012` in a health care liability claim; see `c2_two_readings`. -/
+def c2PercentageOfWhat : OpenQuestion where
+  sections := [(.CP, "33.012")]
+  question := "Under § 33.012(c)(2), is the reduction of 'a percentage equal to each settling \
+    person's percentage of responsibility' taken of the damages found, or of the amount \
+    left after the § 33.012(a) reduction?"
+  assumed := "Of the damages found, with several settling persons' percentages added (`s012c2`), \
+    not of the remainder (`s012c2OfRemainder`)."
+
+/-- `s012b`, and so `s012` and `exposure`, when settlements are large. -/
+def settlementsExceedRemainder : OpenQuestion where
+  sections := [(.CP, "33.012")]
+  question := "When the settlements credited under § 33.012(b) or (c)(1) exceed what is left \
+    after the § 33.012(a) reduction, is the claimant's recovery simply zero?"
+  assumed := "Yes: the recovery stops at zero and nothing further follows (`s012b`)."
+
+/-- `s012d`, and so `s012` in a health care liability claim. -/
+def whatIsAConflictingElection : OpenQuestion where
+  sections := [(.CP, "33.012")]
+  question := "Under § 33.012(d), when one defendant files a (c)(2) election and another files \
+    a (c)(1) election, are the elections 'conflicting', so that all are considered to have \
+    elected (c)(1)?"
+  assumed := "Yes: (c)(2) applies only if at least one election is filed and every filed \
+    election is (c)(2) (`s012d`)."
+
+/-- `exposure` for a jointly and severally liable defendant. -/
+def inAdditionToMeaning : OpenQuestion where
+  sections := [(.CP, "33.013")]
+  question := "Does § 33.013(b)'s 'in addition to the defendant's liability under Subsection (a)' \
+    make a jointly and severally liable defendant owe its (a) share plus the § 33.012 amount, \
+    or only the § 33.012 amount as a whole?"
+  assumed := "Only the § 33.012 amount as a whole; the words widen the liability rather than \
+    add a second sum (`exposure`)."
+
+/-- `exposure` for defendants not jointly liable; see `credit_allocation_is_open`. -/
+def severalShareAfterSettlementCredit : OpenQuestion where
+  sections := [(.CP, "33.012"), (.CP, "33.013")]
+  question := "When no defendant is jointly and severally liable, how does the § 33.012(b) \
+    settlement credit bear on each defendant's § 33.013(a) share of 'the damages found by \
+    the trier of fact'? Is each share reduced, and if so how is the credit divided?"
+  assumed := "Each share is the full § 33.013(a) percentage of the damages found, capped only \
+    at the whole § 33.012 amount; the credit is not divided among the defendants (`exposure`)."
+
+theorem c2PercentageOfWhat_settled : Settled c2PercentageOfWhat := sorry
+theorem settlementsExceedRemainder_settled : Settled settlementsExceedRemainder := sorry
+theorem whatIsAConflictingElection_settled : Settled whatIsAConflictingElection := sorry
+theorem inAdditionToMeaning_settled : Settled inAdditionToMeaning := sorry
+theorem severalShareAfterSettlementCredit_settled : Settled severalShareAfterSettlementCredit := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.CP.ProportionateResponsibility

@@ -196,9 +196,10 @@ namespace S221
 /-- (d): the officer "cannot produce public information ... within 10 business
 days after the date the information is requested under Subsection (a)", and so
 must certify that in writing and set a date and hour. `earliest` is the first
-day production is possible. **A choice:** `requested` is the day the request
-reaches the officer, since (a) speaks of "application by any person to the
-officer"; not the day it was written or sent. **A choice:** "within 10 business
+day production is possible. `requested` is the day the request reaches the
+officer, since (a) speaks of "application by any person to the officer"; not
+the day it was written or sent. So held in Olibas v. Gomez, 242 S.W.3d 527
+(Tex. App.—El Paso 2007) (`CaseLaw.dateRequested_ruling`). **A choice:** "within 10 business
 days after" is read as "not later than the 10th business day after", the words
 of (f) and (g). -/
 def d (biz : Calendar) (requested earliest : Day) : Bool := !notLaterThan biz requested 10 earliest
@@ -608,5 +609,90 @@ example : S308.timely (S301.b weekdays 0)
 example : S308.timely (S301.b weekdays 0)
     { delivered := some 16, mailOrCarrier := true, properlyAddressed := true, prepaid := true,
       mark := some 14, mustEfile := true } = false := by decide
+
+namespace CaseLaw
+
+/-- `S221.d` depends on this. -/
+def withinTenBusinessDays : OpenQuestion where
+  sections := [(.GV, "552.221")]
+  question := "In § 552.221(d), does \"within 10 business days after the date the information \
+    is requested\" mean the same as \"not later than the 10th business day after\", the words \
+    of § 552.221(f) and (g)?"
+  assumed := "Yes: `S221.d` uses `notLaterThan` with 10, so production on the 10th business \
+    day after is within the period."
+
+/-- `S221.d` depends on this. -/
+def dateRequested : OpenQuestion where
+  sections := [(.GV, "552.221")]
+  question := "In § 552.221(d), is \"the date the information is requested under Subsection \
+    (a)\" the day the application reaches the officer, or the day it was written or sent?"
+  assumed := "The day it reaches the officer, per (a)'s \"application by any person to the \
+    officer\" (the `requested` argument of `S221.d`)."
+
+/-- `S221.last60`, `S221.e` and `sixtieth_day_moves_off_a_weekend` depend on this. -/
+def sixtyDayExtension : OpenQuestion where
+  sections := [(.GV, "552.221"), (.GV, "311.014"), (.GV, "311.002"), (.GV, "662.021")]
+  question := "Is the 60-day period of § 552.221(e) extended under § 311.014(b) when its last \
+    day is a Saturday, Sunday or legal holiday, and which days count as legal holidays?"
+  assumed := "Yes, by § 311.002 (`S221.last60` = `extend` of s + 60); the legal holidays are an \
+    input (`Holidays`), guided by § 662.021."
+
+/-- `S301.a1` and `S301.received` depend on this. -/
+def deemedReceiptConditions : OpenQuestion where
+  sections := [(.GV, "552.301")]
+  question := "Under § 552.301(a-1), when the request came by mail but was not properly \
+    addressed or bears no postmark, is there any deemed date of receipt?"
+  assumed := "No: (a-1) applies only when the date is not provable, the request came by US \
+    mail, was properly addressed and has a postmark (`S301.a1`); otherwise the actual date \
+    governs (`S301.received`)."
+
+/-- `S301.mayAsk` and `f_and_g_both_speak` depend on this. -/
+def fVersusG : OpenQuestion where
+  sections := [(.GV, "552.301"), (.GV, "311.026")]
+  question := "When both § 552.301(f) (must release, may not ask) and (g) (may ask for another \
+    decision) apply to the same information, may the body ask for a decision?"
+  assumed := "Yes: (g) governs, as the more specific provision (§ 311.026(b)) or as a \
+    carve-out from (f) (§ 311.026(a)) (`S301.mayAsk`)."
+
+/-- `S308.a`, `S308.b` and `S308.timely` depend on this. -/
+def efileExcludesMailRule : OpenQuestion where
+  sections := [(.GV, "552.308"), (.GV, "552.3031")]
+  question := "What does \"Except as provided by Section 552.3031\" in § 552.308(a) and (b) \
+    take out of the mail and interagency-mail rules?"
+  assumed := "The whole of (a) and (b) for any document § 552.3031 requires to be filed \
+    electronically (`mustEfile` in `S308.a`, `S308.b`)."
+
+/-- Olibas counted the § 552.221(d) period from the day the sheriff's office
+received the request, not from the day it was dated and sent. -/
+def dateRequested_ruling : Ruling dateRequested where
+  citation := "Olibas v. Gomez, 242 S.W.3d 527, 533 (Tex. App.—El Paso 2007)"
+  opinion := 1404284
+  court := .appeals
+  words := "Olibas contends that since his request was dated January 19, Sheriff Gomez’ \
+    response would have been due no later than February 2. However, when a governmental body \
+    cannot produce requested information within ten business days of receipt of the request \
+    for the information, the public information officer must certify that fact in writing to \
+    the requester ... Ten business days from the date the request was received was February 4, \
+    2005."
+  holding := "The 10 business days of § 552.221(d) run from the date the governmental body \
+    received the request (January 21), not the date the requestor dated and sent it \
+    (January 19); so a suit filed February 3 was premature and groundless, the response not \
+    yet being past due."
+  changed := false
+  currency := "§ 552.221 was amended after the 2007 opinion in 2015 (H.B. 685), 2017 (S.B. 79, \
+    H.B. 3107) and 2025 (H.B. 4219). Subsections (a) and (d) still read as the court quoted \
+    them (production \"on application by any person to the officer\"; \"within 10 business \
+    days after the date the information is requested under Subsection (a)\"); the amendments \
+    added the URL methods of (b-1) and (b-2) and the notices of (f) and (g), which themselves \
+    run from \"the date the request is received\". § 552.0031 (2023) defines business days \
+    and does not move the starting date. The answer still applies."
+
+theorem withinTenBusinessDays_settled : Settled withinTenBusinessDays := sorry
+theorem sixtyDayExtension_settled : Settled sixtyDayExtension := sorry
+theorem deemedReceiptConditions_settled : Settled deemedReceiptConditions := sorry
+theorem fVersusG_settled : Settled fVersusG := sorry
+theorem efileExcludesMailRule_settled : Settled efileExcludesMailRule := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.GV.PublicInformationDeadlines

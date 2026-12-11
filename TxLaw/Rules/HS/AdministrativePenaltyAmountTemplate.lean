@@ -443,4 +443,37 @@ example : deadline weekend 0 = 30 ∧ interestDays {} (deadline weekend 0) = 30 
 -- A bond posted under ch. 141 is released when the penalty is set aside.
 example : r141_2 { assessed := 2_000_00, judged := 0, bondPosted := true } = true := by decide
 
+namespace CaseLaw
+
+/-- `appropriateAmount` and `appropriate_le_paid` depend on this. -/
+def appropriateAmountMeaning : OpenQuestion where
+  sections := [(.HS, "248.111"), (.HS, "481.311"), (.HS, "485.111"), (.HS, "486.031"),
+    (.HS, "501.111"), (.HS, "141.019")]
+  question := "What is \"the appropriate amount\" to be remitted under § 248.111(a) and its copies \
+    and § 141.019(1), when the penalty is reduced or not upheld? No section defines it."
+  assumed := "What the person paid less what the final judgment leaves owing, never below zero \
+    (`appropriateAmount`)."
+
+/-- `deadline`, `extend` and `b_readings_differ` depend on this. -/
+def before31stExtension : OpenQuestion where
+  sections := [(.HS, "481.311"), (.HS, "486.031"), (.GV, "311.014")]
+  question := "Under Gov't Code § 311.014(b), is \"before the 31st day after\" in §§ 481.311(a) and \
+    486.031(a) a 30-day period whose 30th day is extended if closed, or a period ending on the 31st \
+    day, extended if that day is closed?"
+  assumed := "A 30-day period, extended from the 30th day like \"within 30 days\" (`deadline`, \
+    `extend`), not the 31st-day reading (`before31stExtended`)."
+
+/-- `within30`, `before31st` and `notLaterThan30th` depend on this. -/
+def remittanceOnFinalDay : OpenQuestion where
+  sections := [(.HS, "248.111"), (.HS, "481.311"), (.HS, "141.019")]
+  question := "Is a remittance made on or before the day the judgment becomes final timely under \
+    § 248.111(a) and its copies and § 141.019(1), which speak only of days \"after\" that date?"
+  assumed := "Yes: it counts no days and is timely (`within30`, `before31st`, `notLaterThan30th`)."
+
+theorem appropriateAmountMeaning_settled : Settled appropriateAmountMeaning := sorry
+theorem before31stExtension_settled : Settled before31stExtension := sorry
+theorem remittanceOnFinalDay_settled : Settled remittanceOnFinalDay := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.HS.AdministrativePenaltyAmountTemplate

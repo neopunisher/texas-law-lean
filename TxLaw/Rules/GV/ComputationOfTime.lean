@@ -22,7 +22,8 @@ Chapter 311 does not list the "legal holidays" of (b); the term is defined in
 § 662.021, so the holiday calendar is an input here, and
 `legal_holiday_is_defined_elsewhere` shows what that definition changes.
 (a) does not say which day is "the first day"; the reading taken is marked at
-`a`. Section 311.014 speaks only of periods counted forward from a day; nothing
+`a`, and the Court of Criminal Appeals has since read it the same way
+(`CaseLaw.whichIsTheFirstDay_ruling`). Section 311.014 speaks only of periods counted forward from a day; nothing
 here counts backward. A consequence of (c) worth knowing: counting months is
 not additive, because the clamp to a shorter month loses the starting day
 (`months_not_additive`, bounded by `months_staged_differ_by_at_most_three`).
@@ -118,9 +119,10 @@ def def12 (years : Nat) : Nat := 12 * years
 /-- § 311.014(a): "In computing a period of days, the first day is excluded and
 the last day is included." The last day of a period of `n` days.
 
-**A choice:** the text does not say which day is "the first day". Here it is
-the day the period is counted from (the day of the act or event), so that a
-period of `n` days ends `n` days after it. -/
+The text does not say which day is "the first day". Here it is the day the
+period is counted from (the day of the act or event), so that a period of `n`
+days ends `n` days after it. This was first a choice; the Court of Criminal
+Appeals has since read (a) the same way (`CaseLaw.whichIsTheFirstDay_ruling`). -/
 def a (first : Day) (n : Nat) : Day := first + n
 
 /-- (b)'s test: "a Saturday, Sunday, or legal holiday". Which days are legal
@@ -157,9 +159,11 @@ has no rule for weeks by name; seven "consecutive days" each are counted as a
 period of days. -/
 def weeksEnd (first : Day) (weeks : Nat) : Day := a first (def10 weeks)
 
-/-- A period of years, by (c) through § 311.005(12). **A choice:** § 311.014
-has no rule for years by name; "12 consecutive months" counted from a
-particular day are counted as (c) counts months. -/
+/-- A period of years, by (c) through § 311.005(12). § 311.014 has no rule for
+years by name; "12 consecutive months" counted from a particular day are
+counted as (c) counts months. This was first a choice; a published court of
+appeals opinion has since counted years this way
+(`CaseLaw.yearsCountedAsMonths_ruling`). -/
 def yearsEnd (start : Date) (years : Nat) : Date := c start (def12 years)
 
 /-- (a) then (b): the last day of a period of `n` days from `first`.
@@ -513,5 +517,74 @@ example : b (fun d => d == Date.serial ⟨2026, 11, 26⟩ || d == Date.serial �
     (Date.serial ⟨2026, 11, 26⟩) 14 = some (Date.serial ⟨2026, 11, 30⟩) := by decide
 -- Two weeks from a Thursday is a Thursday.
 example : weeksEnd (Date.serial ⟨2026, 12, 10⟩) 2 = Date.serial ⟨2026, 12, 24⟩ := by decide
+
+namespace CaseLaw
+
+/-- `a`, and through it `daysDeadline`, `weeksEnd` and `a_counts_calendar_days`. -/
+def whichIsTheFirstDay : OpenQuestion where
+  sections := [(.GV, "311.014")]
+  question := "In § 311.014(a), \"the first day is excluded\": is \"the first day\" the day of \
+    the act or event from which the period runs, or the first day after it?"
+  assumed := "The day of the act or event, so a period of n days ends n days after it (`a`)."
+
+/-- `weeksEnd`, `weeks_end_on_the_same_weekday`, `whole_weeks_from_a_weekend_always_extend`. -/
+def weeksCountedAsDays : OpenQuestion where
+  sections := [(.GV, "311.014"), (.GV, "311.005")]
+  question := "§ 311.014 has no rule for periods of weeks. Is a period of weeks counted under \
+    § 311.014(a) as a period of days, through § 311.005(10) (\"seven consecutive days\")?"
+  assumed := "Yes: n weeks are counted under (a) as 7 * n days (`weeksEnd`)."
+
+/-- `yearsEnd`, `years_end_on_the_same_date`, `years_from_leap_day`. -/
+def yearsCountedAsMonths : OpenQuestion where
+  sections := [(.GV, "311.014"), (.GV, "311.005")]
+  question := "§ 311.014 has no rule for periods of years. Is a period of years counted under \
+    § 311.014(c) as a number of months, through § 311.005(12) (\"12 consecutive months\"), \
+    so that a year from 29 February ends on 28 February?"
+  assumed := "Yes: n years are counted under (c) as 12 * n months (`yearsEnd`)."
+
+def whichIsTheFirstDay_ruling : Ruling whichIsTheFirstDay where
+  citation := "Ex parte Vieira, No. PD-0690-22, slip op. at 9-10 (Tex. Crim. App. Sept. 27, 2023)"
+  opinion := 9881356
+  court := .highest
+  words := "The “first day” is the day from which the computation begins but it is also \
+    excluded from the computed period. So Article 12.04 does not enable Section 311.014(c) to \
+    work from the day after the day of the offense. By its plain language, the time period in \
+    Section 311.014(c) can run only from the day the computation period begins—even though that \
+    day is excluded—and the day the computation begins for limitations purposes is, under the \
+    plain language of Article 12.02, the day of the offense."
+  holding := "\"The first day\" of § 311.014(a) is the day the period is counted from (for a \
+    period running from an event, the day of the event itself), and it is that day that is \
+    excluded; the day after it does not become a new first day. Rejecting the State's attempt \
+    to exclude the offense day and then count from the next day, the court held a two-year \
+    indictment returned on July 9, 2021, for a July 7, 2019, offense time-barred. So a period of \
+    n days ends n days after the event, as `a` reads it."
+  changed := false
+  currency := "§ 311.014 has not been amended since its enactment (Acts 1985, 69th Leg., \
+    ch. 479, eff. Sept. 1, 1985); the court read the text now in force."
+
+theorem weeksCountedAsDays_settled : Settled weeksCountedAsDays := sorry
+
+def yearsCountedAsMonths_ruling : Ruling yearsCountedAsMonths where
+  citation := "Salahat v. Kincaid, 195 S.W.3d 342, 343-44 (Tex. App.—Fort Worth 2006, no pet.)"
+  opinion := 9643224
+  court := .appeals
+  words := "Under the Code Construction Act, a year is defined as twelve consecutive months. ... \
+    Thus, in accordance with the above, two years, or twenty-four months, from February 25, 2002 \
+    is February 25, 2004."
+  holding := "Yes. A period of years is counted as 12 months a year through § 311.005(12), and \
+    the months are counted under § 311.014(c) to the same numerical day: two years from \
+    February 25, 2002, ended February 25, 2004, and the court held limitations ran on that \
+    day. The court did not have a 29 February start; the end on 28 February follows from \
+    (c)'s own clamp to the last day of a shorter concluding month once years are counted as \
+    months. No Supreme Court or Court of Criminal Appeals holding decides the point (Ex parte \
+    Vieira (Tex. Crim. App. 2023) reasoned the same way but left open whether (c) applies to \
+    criminal limitations), and no published court of appeals opinion found counts years another way."
+  changed := false
+  currency := "§ 311.014 has not been amended since 1985. § 311.005 was amended by H.B. 229 \
+    (89th Leg., eff. Sept. 1, 2025), which added definitions (14) to (20) of sex-related terms; \
+    (12) (\"'Year' means 12 consecutive months\") is unchanged, so the answer applies to the \
+    current text."
+
+end CaseLaw
 
 end TxLaw.Rules.GV.ComputationOfTime

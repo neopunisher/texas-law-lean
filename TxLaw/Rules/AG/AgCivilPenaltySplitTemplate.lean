@@ -347,4 +347,39 @@ example : grShare { amount := 9_000_00, localFirst := 2 } = 4_500_00 ∧
 -- The attorney general's suit: all to General Revenue.
 example : grShare { amount := 9_000_00 } = 9_000_00 := by simp [grShare, c2_applies, c1_toGR]
 
+namespace CaseLaw
+
+/-- `aCountAllowed`, `aTotalAllowed`, `floorFor`, `floor_and_ceiling` depend on this. -/
+def partialGroupingOfDays : OpenQuestion where
+  sections := [(.AG, "71.059"), (.AG, "71.117"), (.AG, "74.008")]
+  question := "Under (a), second sentence (\"Each day a violation continues may be considered a \
+    separate violation\"), may a tribunal count some days of a continuing violation separately \
+    and group others, or must it count either one violation or one per day?"
+  assumed := "Any number of violations from 1 to the number of days may be counted \
+    (`aCountAllowed`, `aTotalAllowed`)."
+
+/-- `localEach`, `grShare`, `shares_sum`, `gr_about_half`, `rounding_witness` depend on this. -/
+def fractionalCentSplit : OpenQuestion where
+  sections := [(.AG, "71.059"), (.AG, "71.117"), (.AG, "74.008")]
+  question := "Under (c), second sentence, when 50 percent of the recovery, or its equal division \
+    among the local governments first instituting the suit, is not a whole number of cents, \
+    how is the fraction allocated?"
+  assumed := "The local half is rounded down, each local government's equal share is rounded \
+    down, and every leftover cent goes to the General Revenue Fund (`localEach`, `grShare`)."
+
+/-- `grShare` and `c_sentences_give_two_answers` depend on this. -/
+def secondSentenceGoverns : OpenQuestion where
+  sections := [(.AG, "71.059"), (.AG, "71.117"), (.AG, "74.008"), (.GV, "311.026")]
+  question := "For penalties recovered in a suit first instituted by a local government, does \
+    (c)'s second sentence (50 percent to General Revenue, 50 percent to the local governments) \
+    displace the first sentence (all penalties collected deposited to General Revenue)?"
+  assumed := "Yes: the second sentence is read as an exception to the first, under Gov't Code \
+    § 311.026 (`grShare`)."
+
+theorem partialGroupingOfDays_settled : Settled partialGroupingOfDays := sorry
+theorem fractionalCentSplit_settled : Settled fractionalCentSplit := sorry
+theorem secondSentenceGoverns_settled : Settled secondSentenceGoverns := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.AG.AgCivilPenaltySplitTemplate

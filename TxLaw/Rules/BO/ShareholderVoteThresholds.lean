@@ -624,4 +624,57 @@ theorem supermajority_needs_same_vote :
 example : s365d (.frac 4 5) false { outstanding := 50, votesFor := 39 } = false ∧
     s365d (.frac 4 5) false { outstanding := 50, votesFor := 40 } = true := by decide
 
+namespace CaseLaw
+
+/-- `Portion.notLessThanMajority`, and through it `elected`, `s365a`, `s365b1`. -/
+def portionAboveWhole : OpenQuestion where
+  sections := [(.BO, "21.359"), (.BO, "21.365")]
+  question := "Is a certificate or bylaw provision requiring a 'specified portion, but not less \
+    than the majority' (§ 21.359(b), § 21.365(a)-(b)(1)) that exceeds all of the shares \
+    (say 5/4) a valid provision, or is it outside what the text permits?"
+  assumed := "Outside it: a fraction must be more than one half and no more than the whole \
+    (`Portion.notLessThanMajority`), so such a provision leaves the default rule in force."
+
+/-- `s358b2`, and through it `quorumPermitted` and `s358a`. -/
+def halfQuorum : OpenQuestion where
+  sections := [(.BO, "21.358")]
+  question := "Is a certificate quorum of 'at least one half' of the shares a portion 'less than \
+    the majority but not less than one-third' under § 21.358(b)(2)?"
+  assumed := "Yes: exactly half is not a majority, so at-least-one-half is permitted by (b)(2) \
+    (`s358b2`)."
+
+/-- `elected` and `b1_alone_does_not_need_quorum`. -/
+def b1NeedsQuorum : OpenQuestion where
+  sections := [(.BO, "21.358"), (.BO, "21.359")]
+  question := "Does an election under a § 21.359(b)(1) provision (a portion of all shares \
+    entitled to vote), which names no quorum, still need the quorum of § 21.358(a)?"
+  assumed := "Yes: § 21.358(a) governs 'the consideration of a matter', so `elected` requires \
+    its quorum under (b)(1) as under (a), (b)(2) and (b)(3)."
+
+/-- `s359a` and the tie example before `b1_alone_does_not_need_quorum`. -/
+def pluralityTie : OpenQuestion where
+  sections := [(.BO, "21.359")]
+  question := "Under § 21.359(a), when two candidates for one seat tie for the most votes cast, \
+    does either have 'a plurality', and is a candidate with no votes elected unopposed?"
+  assumed := "No to both: a plurality is more votes than every rival and at least one vote \
+    (`s359a`), so a tie or a zero-vote candidate elects no one."
+
+/-- `approved` and `d1_certificate_provision_controls`. -/
+def d1ControlsCertificate : OpenQuestion where
+  sections := [(.BO, "21.364"), (.BO, "21.365")]
+  question := "When the certificate has a § 21.364(d)(1) provision letting authorized shares be \
+    changed by a majority of the stock, does that majority suffice even if the certificate also \
+    grants a class vote on the amendment under § 21.364(c) or raises the threshold under \
+    § 21.365(a)?"
+  assumed := "Yes: the specific (d)(1) provision controls the general class-vote and threshold \
+    provisions, so `approved` requires only a majority of all shares entitled to vote."
+
+theorem portionAboveWhole_settled : Settled portionAboveWhole := sorry
+theorem halfQuorum_settled : Settled halfQuorum := sorry
+theorem b1NeedsQuorum_settled : Settled b1NeedsQuorum := sorry
+theorem pluralityTie_settled : Settled pluralityTie := sorry
+theorem d1ControlsCertificate_settled : Settled d1ControlsCertificate := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.BO.ShareholderVoteThresholds

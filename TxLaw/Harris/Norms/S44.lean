@@ -1,0 +1,844 @@
+import TxLaw.Harris.Norm
+import TxLaw.Harris.Rules.BoardsHousingFinance
+import TxLaw.Harris.Rules.ProcurementMWBE
+
+/-!
+# Norms of shard S44
+
+The narrative and external provisions of Chapters 1, 2, 3, 5, 15, 16, 19, 20,
+28, 34, 36, 38, 40, 41, 42, 48 and 50 not taken in by another shard: purpose
+statements, findings, severability, liberal-construction and
+cumulative-effect clauses, titles and captions, history and editor's notes,
+the registered offices, agents and incorporators of the county's nonprofit
+corporations, the bibliography, acronyms and acknowledgements of the
+stormwater and LID manuals, and the pointers to outside documents (FEMA maps,
+25 TAC ch. 228, linked PDF figures and drawings, the City of Houston Sign
+Code), formalized as `TxLaw.Harris.Norm.Norm`s following
+`data/harris/norms/BRIEF.md` (section 7).
+
+Provisions found to state a real rule, formalized as such:
+* Ch 15 I.F line 1 restates the Purchasing Agent's duty under LGC 262.011(o)
+  to adopt rules and procedures, subject to Commissioners Court approval.
+* Ch 15 II.A line 1: "All purchases shall be made in compliance with" the
+  LGC, the Government Code, other relevant law and best business practices.
+* Ch 36 Appendix A Purpose: use of the BMPs does not guarantee acceptance of
+  a Stormwater Quality Management Plan or the BMP's effectiveness.
+* Ch 36 LID 2.3 ("a variable plant community structure is preferred"),
+  4.1.1 ("must work together") and 4.2.1 (training "very important") carry
+  deontic words; 4.1.1's "must" is recorded as an obligation with an
+  ambiguity issue.
+* Ch 40 Section 16720 1.01 applies the Contract Documents, General
+  Conditions to the fire-alarm work (an adoption by reference).
+* Ch 41 Secs 25-27 (repealed) quote the 1947 statute that repeals them.
+* Ch 50 Sec 1.02 defines "County Project" ("hereinafter").
+
+Findings recorded as `issues`:
+* Ch 3 Housing Finance Corp. Art. IX lines 6-7: "Humble, Texas 77338 902"
+  and "Reverend William C." are garbled (a stray "902"; the surname missing).
+* Ch 3 Industrial Development Corp. Art. Seven gives "the street address of
+  the initial registered agent", not of a registered office.
+* Ch 3 Bylaws Section 3 (HFC) and Section 8.01 (IDC) differ from the HFDC
+  canonical (D003): "circumstances" for "circumstance" in Section 3, and
+  neither carries the canonical's H&S Code ch. 221 state law reference.
+* Ch 15 I.F line 2 "statues" for "statutes".
+* Ch 15 Attachment D: line 5 prints "Counties2." (a stray footnote marker);
+  line 11 (D147) abbreviates the canonical and still lists the Harris County
+  Statement of Ethics, 2009, which the note at Ch 15 I line 18 says was
+  repealed on December 17, 2019; line 13 cites Loc. Gov't Code § 140.003,
+  which the corpus has, while Ch 15 I line 15 cites "Texas Government Code
+  Section 140.003", which it does not.
+* Ch 19 Preface and Sec 1.08: the FIRM, FIS and NOAA Atlas 14 data are not in
+  the data; the preface says the effective FIRMs understate flood risk while
+  Sec 1.08 adopts the June 18, 2007 FIRM as the basis for regulation.
+* Ch 20 Secs 9 and 10 are bare citations of 25 TAC ch. 228.
+* Ch 28 boarding home introduction: H&S Code ch. 254 and § 254.003 were
+  redesignated ch. 260 / § 260.003 (the text says so).
+* Ch 28 Sec 9 (communications facilities) prints "sentence, , provision";
+  Part 12 (D230) prints "severable, If"; Part 12's history gives "Order of
+  5-22-2021" but "amended ... May 11, 2021".
+* Ch 28 Sec 1.04 (D017) cites Ch 1 Sec 2.6 (liberal construction); the
+  canonical Ch 19 Sec 1.04 points to Ch 1 Sec 2.4 ("shall" is mandatory).
+* Ch 28 4.1 (D037) speaks of Game Rooms where the canonical speaks of
+  Boarding Homes.
+* Ch 36 LID 2.3 "treatment Planting systems" (missing period); Appendix F
+  "since the it's inception"; Appendix D lines 12 and 14 (D337) give the same
+  TPDES Permit No. WQ0004685000 for the HCFCD and the HCPID SWMPs;
+  Appendix E pairs the Virginia "Runoff Reduction Method" with a Prince
+  George's County, Maryland URL; Appendix G expands HCPID-AED as "Public
+  Infrastructure Department" where 4.1 and Appendix F say "Division".
+* Ch 36 Appendix A figures titled "Sample" or "Example": whether the drawings
+  bind is not said.
+* Ch 41 Explanatory Note: the compilation keeps the session laws'
+  capitalization and typographical errors verbatim.
+* Ch 41 Figure 4 is referred to by 41B Secs 22 and 25; Figures 1-3 are not
+  named in the text found.
+* Ch 42 30 TAC § 285.90: Figures 2 and 3 are missing from the sequence; no
+  figure gives its values. Appendix I's history prints "; ;".
+* Ch 48 Code of Conduct title page carries two dates (December 2019 and
+  November 2019); Equity Guidelines endnotes 3 and 5 (D452) both say
+  "(June 2020)" for the March 30, 2021 and March 26, 2024 agendas, and line 5
+  uses "encumbered" where "embodied" or "encompassed" is meant.
+-/
+
+namespace TxLaw.Harris.Norms.S44
+
+open TxLaw TxLaw.Rules TxLaw.Harris.Norm
+
+/-- The provisions of shard S44, as (chapter, anchor name). Generated by
+`python3 -I tools/harris_shards.py . lean S44`; do not edit. -/
+def items : List (Nat × String) := [
+  (1, "Sec_11_Severability"),
+  (2, "Subchapter_2B_-_Commissioners_Court_Procedures"),
+  (2, "Sec_I_Purpose"),
+  (3, "Chapter_3_Boards,_Committees,_Commissions"),
+  (3, "ARTICLE_II"),
+  (3, "ARTICLE_XIII_Incorporators:"),
+  (3, "ARTICLE_XVII_Harris_County_Approval:"),
+  (3, "ARTICLE_II_Addresses:"),
+  (3, "ARTICLE_EIGHT"),
+  (3, "ARTICLE_ELEVEN"),
+  (3, "*ARTICLE_VII"),
+  (3, "ARTICLE_IX"),
+  (3, "*ARTICLE_X"),
+  (3, "Section_3_Interpretation_Of_Bylaws"),
+  (3, "*ARTICLE_SEVEN"),
+  (3, "*ARTICLE_NINE"),
+  (3, "SECTION_8.01"),
+  (3, "VIII"),
+  (3, "X"),
+  (5, "Subchapter_5B_-_Wild_Animal_Regulations_For_Unincorporated_Harris_County"),
+  (5, "Sec_1B_Purpose"),
+  (5, "Sec_13_Severability"),
+  (15, "Subchapter_15C-_Local_Procurement_Policy_Of_Harris_County"),
+  (15, "I_F_Purpose"),
+  (15, "II_A_Mission_Statement"),
+  (15, "Attachment_A_Minority-And_Woman-Owned_Business_Enterprise_Program_Policy"),
+  (15, "Attachment_D_County_Inventory_Management"),
+  (15, "Subchapter_15D_-_Minority-And_Woman_Owned_Business_Enterprise_Program_Policy"),
+  (15, "Findings"),
+  (15, "Sec_1_Findings"),
+  (16, "Section_1.01_Purpose"),
+  (19, "Chapter_19_Flood_Plain_Management"),
+  (19, "Preface_And_Official_Title"),
+  (19, "Sec_1.07_Findings_Of_Fact"),
+  (19, "Sec_1.08_Basis_For_Regulation"),
+  (20, "Sec_9_Mobile_Food_Unit_Establishments_Additional_Requirements"),
+  (20, "Sec_10_Temporary_Food_Establishments_Additional_Requirements"),
+  (28, "History_Boarding_Home_Regulations"),
+  (28, "Introduction_Texas_Boarding_House_Model_Standards:"),
+  (28, "Sec_9_Severability_,_Communications_Facilities"),
+  (28, "Sec_1.03_Purpose_Of_Regulations"),
+  (28, "Sec_1.04_Construction_Of_Ordinance"),
+  (28, "Part_12_Severability_And_Construction"),
+  (28, "4.1_Cumulative_Effect"),
+  (28, "4.2_Severability_Clause"),
+  (28, "Official_Name:_Regulations_Of_Harris_County,_Texas_Governing_Metal_Recycling_Entities"),
+  (28, "Subchapter_28G_-_Tow_Truck_Ordinance_For_Law_Enforcement_Towing_And_Storage_Services"),
+  (34, "1.1_Universal_Services"),
+  (34, "6.1_Introduction"),
+  (36, "--History"),
+  (36, "Appendix_A_Minimum_Design_Criteria_For_Implementation_Of_Certain_Best_Management_Practices_For_Stormwater_Runoff_Treatment_Options"),
+  (36, "Appendix_A_PDF_View"),
+  (36, "Background_-_Appendix_A"),
+  (36, "Purpose_-_Appendix_A"),
+  (36, "Figure_1_Grass_Swale_Sample_Layout"),
+  (36, "Figure_1A_Level_Spreader"),
+  (36, "Figure_3_Wet_Pond_Example_Design_Layout"),
+  (36, "Figure_3-A_Wet_Pond_Example_Cross-Sections"),
+  (36, "Figure_3-B_Wet_Pond_-_Safety_And_Vegetative_Bench_Cross-Sections"),
+  (36, "Figure_3-C_Wet_Pond_-_Riser_Outlet_With_Trash_Protection"),
+  (36, "Figure_4_Dry_Detention_Basin_Example_Design_Layout"),
+  (36, "Figure_4A_Dry_Detention_Basin_Cross-Sections"),
+  (36, "Bibliography"),
+  (36, "Appendix_C_Low_Impact_Development_And_Green_Infrastructure_Design_Criteria"),
+  (36, "Subchapter_36D_-_Low_Impact_Development_And_Green_Infrastructure_Design_Criteria_For_Storm_Water_Management"),
+  (36, "1_Introduction_To_Low_Impact_Development"),
+  (36, "1.1.2_Controlling_Storm_Water_At_The_Source"),
+  (36, "1.1.3_Creating_Multi-Functional_Landscape_And_Infrastructure"),
+  (36, "4.1_Roadways"),
+  (36, "2.3_Plant_Species_Selection"),
+  (36, "4.1.1_Collaborative_Design"),
+  (36, "4.2_Construction"),
+  (36, "4.2.1_Training"),
+  (36, "Appendix_D_References"),
+  (36, "Appendix_E_Resources"),
+  (36, "Appendix_F_Acknowledgements"),
+  (36, "Appendix_G_Acronyms"),
+  (38, "FC_Exhibit_B_Changes_To_International_Building_Code_2018_Edition"),
+  (40, "Roofing_And_Water_Proofing_Standards"),
+  (40, "**1.01_RELATED_DOCUMENTS"),
+  (40, "Exhibit_B_(Map_Designating_Sales_Areas)"),
+  (41, "Explanatory_Note"),
+  (41, "Section_5-A_Repealed"),
+  (41, "Sec_25_Repealed"),
+  (41, "Sec_26_Repealed"),
+  (41, "Sec_27_Repealed"),
+  (41, "Sec_28-B_Repealed"),
+  (41, "Figure_1"),
+  (41, "Figure_2"),
+  (41, "Figure_3"),
+  (41, "Figure_4"),
+  (41, "Sec_1_Authority_To_Adopt_These_Regulations"),
+  (41, "Wheel_Chair_Ramp_Details"),
+  (41, "Driveways_On_4_X_12_Monolithic_Curbed_Type_Streets_Residential_Area"),
+  (41, "Sidewalks_And_Driveways_On_Curbed_Type_Streets_Residential_Area"),
+  (41, "Driveway_On_Curbed_Concrete_Or_Asphalt_Streets_Commercial_Area"),
+  (42, "Sec_1.03_-_Purpose_Of_Infrastructure_Regulations"),
+  (42, "Appendix_I_Button_Detail_For:_Knuckle_Configuration"),
+  (42, "30_TAC_Section_285.90(1)"),
+  (42, "Figure:_30_TAC_Section_285.90(4)"),
+  (42, "30_TAC_Section_285.90(5)"),
+  (42, "30_TAC_Section_285.90(6)"),
+  (42, "30_TAC_Section_285.90(7)"),
+  (42, "Scenic_Districts_Map"),
+  (42, "Appendix_A_Sign_Code_Houston_As_Of_August_31,_1987"),
+  (42, "Appendix_B_Sign_Code_Houston_As_Of_October_14,_1993"),
+  (42, "Subchapter_42E_-_Water_Well_Regulations"),
+  (48, "Subchapter_48A_-_County_Code_Of_Conduct"),
+  (48, "Subchapter_48B_-_Equity_Guidelines"),
+  (48, "Background,_Equity_Guidelines"),
+  (48, "Findings:"),
+  (48, "Purpose:"),
+  (50, "Sec_1.02_Purpose,_Relocation_Assistance"),
+  (50, "Sec_2_Scope,_Donations_Of_Food_Or_Water")]
+
+/-! ## Helpers -/
+
+/-- A history aside. -/
+def hist (chap : Nat) (name : String) (l : List Nat) (gloss : String := "")
+    (issues : List Issue := []) (model : List Lean.Name := []) : Aside :=
+  { src := src chap name l, kind := .history, gloss := gloss, issues := issues, model := model }
+
+/-- A caption aside (titles and headings inside the text). -/
+def cap (chap : Nat) (name : String) (l : List Nat) (gloss : String := "") : Aside :=
+  { src := src chap name l, kind := .caption, gloss := gloss }
+
+/-- An external provision: a linked drawing, figure, map or document not in
+the data, taken in by reference. -/
+def ext (id : String) (chap : Nat) (name : String) (l : List Nat) (act doc : String)
+    (refs : List Ref := []) (issues : List Issue := []) (gloss : String := "") : Norm :=
+  { id := id, src := src chap name l, kind := .adoption, who := .county, act := act,
+    refs := .ext doc :: refs,
+    issues := .gap s!"the document ({doc}) is not in the data" :: issues, gloss := gloss }
+
+def sev11 : Ref := .county 1 "Sec_11_Severability"
+
+/-! ## Chapters 1, 2 and 3 -/
+
+def landTrust : Party := .body "Harris County Community Land Trust Management Corporation"
+def hfdc : Party := .body "Harris County Health Facilities Development Corporation"
+def hfc : Party := .body "Harris County Housing Finance Corporation"
+def idc : Party := .body "Harris County Industrial Development Corporation"
+def sports : Party := .body "Harris County Sports & Convention Corporation"
+
+def ch1to3 : List Norm := [
+  -- Ch 1 Sec 11
+  { id := "1.11.intent", src := src 1 "Sec_11_Severability" [1], kind := .purpose, who := .commissionersCourt,
+    act := "Commissioners Court declares its intent to enact this Code and all provisions adopted by reference in it without invalid or unconstitutional provisions" },
+  { id := "1.11.sev", src := src 1 "Sec_11_Severability" [1], kind := .severability,
+    act := "the sections, subsections, paragraphs, sentences, clauses and phrases of this Code and of all provisions adopted by reference in it are severable: a judgment of a court of competent jurisdiction declaring any of them unconstitutional or invalid does not affect the validity of any other remaining part of this Code or of any provision adopted by reference in it" },
+  -- Ch 2 Sec I
+  { id := "2.I.purpose", src := src 2 "Sec_I_Purpose" [1], kind := .purpose, who := .commissionersCourt,
+    act := "the Rules of Procedure are adopted expressly to promote the orderly conduct of the business of the County and to help members of the public who have business before the Court or who wish to observe its meetings" },
+  -- Ch 3 pointer
+  ext "3.page" 3 "Chapter_3_Boards,_Committees,_Commissions" [1]
+    "for information on individual Boards and Commissions the reader is pointed to the Boards and Commissions Page"
+    "Boards and Commissions Page"
+    (gloss := "an information pointer to a web page; it adopts no rule"),
+  -- Community Land Trust Management Corp. certificate, Art. II
+  { id := "3.clt.agent", src := src 3 "ARTICLE_II" [1, 2], kind := .record, who := landTrust,
+    act := "the initial registered agent of the Corporation, an individual resident of the state, is Randy Keenan" },
+  { id := "3.clt.office", src := src 3 "ARTICLE_II" [3, 4, 5], kind := .record, who := landTrust,
+    act := "the business address of the registered agent and the registered office address is 1019 Congress 15th Floor, Houston, Texas 77002" },
+  { id := "3.clt.incorporators", src := src 3 "ARTICLE_XIII_Incorporators:" [1, 3, 4, 5], kind := .record, who := landTrust,
+    act := "the incorporators, who are county residents, are: David Corpus, 19014 Aquatic Drive, Humble, Texas 77346; Charles M. Lusk III, 6512 Rutgers Ave. Houston, Texas 77005; Jason McLemore, 3429 N. Macgregor Way Houston, Texas 77004" },
+  { id := "3.clt.mail", src := src 3 "ARTICLE_II_Addresses:" [1, 2, 3, 4], kind := .record, who := landTrust,
+    act := "the principal office of the Corporation and official mailing address is Harris County Community Land Trust Management Corporation, 8410 Lantern Point, Houston, Texas 77054, Attn: Rene Martinez" },
+  -- Health Facilities Development Corp. articles
+  { id := "3.hfdc.office", src := src 3 "ARTICLE_EIGHT" [1], kind := .record, who := hfdc,
+    act := "the street address of the initial registered office of the Corporation is 1100 Esperson Buildings, Houston, Texas, 77002" },
+  { id := "3.hfdc.agent", src := src 3 "ARTICLE_EIGHT" [1], kind := .record, who := hfdc,
+    act := "the initial registered agent at the registered office is Ann C. Jacobs" },
+  { id := "3.hfdc.incorporators", src := src 3 "ARTICLE_ELEVEN" [1, 2, 3, 4, 5, 6, 7], kind := .record, who := hfdc,
+    act := "the incorporators are Steven C. Oaks, Phillip W. Lacy and Ann C. Jacobs, each at 1100 Esperson Buildings, Houston, Texas, 77002" },
+  -- Housing Finance Corp. articles
+  { id := "3.hfc.office", src := src 3 "*ARTICLE_VII" [1], kind := .record, who := hfc,
+    act := "the street address of the initial registered office of the Corporation is Harris County Courthouse, 1001 Preston, Houston, Texas 77002" },
+  { id := "3.hfc.agent", src := src 3 "*ARTICLE_VII" [1], kind := .record, who := hfc,
+    act := "the initial registered agent at the registered office is JON LINDSAY" },
+  { id := "3.hfc.incorporators", src := src 3 "ARTICLE_IX" (1 :: lns 4 19), kind := .record, who := hfc,
+    act := "the incorporators, each of whom resides within Harris County, Texas, are: Jerald E. Redmon, Post Office Box 768, Humble, Texas 77338; Reverend William C. [surname not printed], 902 Buoy Road, Houston, Texas 77062; Jefferson D. Walker, Post Office Box 3429, Baytown, Texas 77520; Michael Marix, 9000 Southwest Freeway, Suite 100, Houston, Texas 77074; O. J. Striegler, Post Office Box 66204, Houston, Texas 77006",
+    issues := [.typo "line 6 reads \"Humble, Texas 77338 902\" (a stray \"902\", apparently from the next address, 902 Buoy Road) and line 7 \"Reverend William C.\" lacks a surname"] },
+  -- HFC bylaws Section 3
+  { id := "3.hfc.bylaws.liberal", src := src 3 "Section_3_Interpretation_Of_Bylaws" [1], kind := .construction, who := hfc,
+    act := "these Bylaws and all their terms and provisions shall be liberally construed to effectuate the purposes set forth in them",
+    issues := [.differs (.county 3 "SECTION_6.1_Interpretation" [1]) "D003" "same clause in the Housing Finance Corporation's bylaws; the canonical (Health Facilities Development Corporation) carries a State Law Reference to H&S Code ch. 221 that this one lacks"] },
+  { id := "3.hfc.bylaws.sev", src := src 3 "Section_3_Interpretation_Of_Bylaws" [1], kind := .severability, who := hfc,
+    act := "if any word, phrase, clause, sentence, paragraph, section or other part of these Bylaws, or its application to any person or circumstance, is ever held invalid or unconstitutional by any court of competent jurisdiction, the remainder of the Bylaws and the application of that part to any other person or circumstances is not affected",
+    model := [``TxLaw.Harris.Rules.BoardsHousingFinance.remainderStands],
+    issues := [.differs (.county 3 "SECTION_6.1_Interpretation" [1]) "D003" "reads \"to any other person or circumstances\" where the canonical reads \"circumstance\"; no State Law Reference line"] },
+  -- Industrial Development Corp.
+  { id := "3.idc.agent", src := src 3 "*ARTICLE_SEVEN" [1], kind := .record, who := idc,
+    act := "the initial registered agent of the Corporation is Mr. Jack Hillman, whose street address is 1441 Seamist, Houston, Texas 77008",
+    issues := [.gap "the article gives \"the street address of the initial registered agent\", not the address of a registered office"] },
+  { id := "3.idc.incorporators", src := src 3 "*ARTICLE_NINE" (1 :: lns 4 12), kind := .record, who := idc,
+    act := "the incorporators are J. Wiley Caldwell, 910 Travis, Suite 800, Houston, Texas 77002; M. Paul Martin, 1100 Milan, Suite 1600, Houston, Texas 77002; Richard D. Huff, 910 Travis, Suite 800, Houston, Texas 77002" },
+  { id := "3.idc.bylaws.liberal", src := src 3 "SECTION_8.01" [1], kind := .construction, who := idc,
+    act := "these Bylaws and all their terms and provisions shall be liberally construed to effectuate the purposes set forth in them",
+    issues := [.differs (.county 3 "SECTION_6.1_Interpretation" [1]) "D003" "same words, in the Industrial Development Corporation's bylaws; the canonical's State Law Reference (H&S Code ch. 221) and adoption line are absent"] },
+  { id := "3.idc.bylaws.sev", src := src 3 "SECTION_8.01" [1], kind := .severability, who := idc,
+    act := "if any word, phrase, clause, sentence, paragraph, section, or other part of these Bylaws, or its application to any person or circumstance, is ever held invalid or unconstitutional by any court of competent jurisdiction, the remainder of the Bylaws and the application of that part to any other person or circumstance is not affected",
+    issues := [.differs (.county 3 "SECTION_6.1_Interpretation" [1]) "D003" "same words, different corporation (Industrial Development Corporation); no State Law Reference line"] },
+  -- Sports & Convention Corp.
+  { id := "3.sports.office", src := src 3 "VIII" [1], kind := .record, who := sports,
+    act := "the street address of the initial registered office of the Corporation is 8400 Kirby Drive, Houston, Texas 77054" },
+  { id := "3.sports.agent", src := src 3 "VIII" [1], kind := .record, who := sports,
+    act := "the initial registered agent at the registered office is J. Shea Guinn" },
+  { id := "3.sports.incorporators", src := src 3 "X" (lns 1 10), kind := .record, who := sports,
+    act := "the incorporators, each of whom resides in Harris County, Texas, are Michael Surface, 18834 Forest Elms, Spring, Texas 77388; Willie Paul Loston, 5424 Arapahoe, Houston, Texas 77020; J. Shea Guinn, 2319 Briarhurst, Houston, Texas 77057" }]
+
+def ch1to3Asides : List Aside := [
+  cap 2 "Subchapter_2B_-_Commissioners_Court_Procedures" [1, 2] "Rules of Conduct (and Decorum) at Meetings of the Commissioners Court",
+  hist 2 "Sec_I_Purpose" [2] "Order of 4-1-2003, § I; Order of 9-14-2021; Order of 3-14-2023",
+  hist 3 "ARTICLE_II" [6] "Order of 3-9-2021",
+  cap 3 "ARTICLE_XIII_Incorporators:" [2] "Name",
+  hist 3 "ARTICLE_XIII_Incorporators:" [6] "Order of 3-9-2021",
+  { src := src 3 "ARTICLE_XVII_Harris_County_Approval:" [1], kind := .recital,
+    gloss := "on March 9, 2021 Commissioners Court approved the creation of the Corporation and the form of the Certificate of Formation" },
+  hist 3 "ARTICLE_XVII_Harris_County_Approval:" [2] "Order of 3-9-2021",
+  hist 3 "*ARTICLE_VII" [2] "Order of 6-9-1980",
+  cap 3 "ARTICLE_IX" [2, 3] "Name / Address",
+  hist 3 "ARTICLE_IX" [20] "Order of 6-9-1980",
+  { src := src 3 "*ARTICLE_X" [1], kind := .recital,
+    gloss := "on June 9, 1980 the governing body of Harris County adopted a resolution approving the form of the Articles of Incorporation and the creation of the Corporation" },
+  hist 3 "*ARTICLE_X" [2] "Order of 6-9-1980",
+  hist 3 "Section_3_Interpretation_Of_Bylaws" [2] "Order of 6-9-1980; Order of 3-3-1983; Order of 1-6-1988; Order of 3-2-2005",
+  cap 3 "*ARTICLE_NINE" [2, 3] "Name / Address"]
+
+/-! ## Chapters 5, 15 and 16 -/
+
+def ch5to16 : List Norm := [
+  { id := "5.1B.authority", src := src 5 "Sec_1B_Purpose" [1], kind := .purpose, who := .commissionersCourt,
+    act := "the purpose of Commissioners Court is to exercise its authority to impose reasonable and uniform regulations for the keeping of wild animals in Harris County, Texas" },
+  { id := "5.1B.protect", src := src 5 "Sec_1B_Purpose" [1], kind := .purpose, who := .commissionersCourt,
+    act := "the regulations are adopted to protect the health, safety and general welfare of people in Harris County and of animals kept in Harris County, by preventing the spread of zoonotic diseases and by reducing the risk of injury to people from animals kept in Harris County" },
+  { id := "5.13.sev", src := src 5 "Sec_13_Severability" [1], kind := .severability,
+    act := "if any provision of these regulations or its application to any person or circumstances is held invalid for any reason, the invalidity does not affect any other provisions or applications that can be given effect without it; to this end the provisions are declared severable" },
+  -- Ch 15 I.F
+  { id := "15.I.F.rules", src := src 15 "I_F_Purpose" [1], kind := .obligation, who := .purchasingAgent,
+    act := "adopt the rules and procedures necessary to implement the Agent's duties under applicable Texas law",
+    cond := [.fact "subject to approval by the Commissioners Court"],
+    refs := [.state .LG "262.011"],
+    gloss := "a recital of LGC 262.011(o), which the Policy carries out" },
+  { id := "15.I.F.purpose", src := src 15 "I_F_Purpose" (lns 1 6), kind := .purpose, who := .purchasingAgent,
+    act := "the purpose of the Local Procurement Policy is to: ensure compliance with applicable laws, statutes, codes and regulations; provide for the fair and equitable treatment of all persons or firms involved in procurement by Harris County; assure that supplies, services and construction are procured efficiently, effectively and at the best prices available to Harris County; promote competition in contracting; provide safeguards for maintaining a procurement system of quality and integrity",
+    refs := [.state .LG "262.011"],
+    issues := [.typo "item 1 prints \"statues\" for \"statutes\""] },
+  -- Ch 15 II.A
+  { id := "15.II.A.mission", src := src 15 "II_A_Mission_Statement" [1], kind := .purpose,
+    who := .dept "Harris County Purchasing Office",
+    act := "the mission of the Purchasing Office is to acquire appropriate goods and services essential to the operation of Harris County government and certain other governmental agencies in a timely and prudent manner, considering quality, value and economy; through anticipation of requirements, proper planning, and preparation and development of its employees, it pursues opportunities for cost savings, economies of scale and broadening and diversification of its vendor base" },
+  { id := "15.II.A.comply", src := src 15 "II_A_Mission_Statement" [1], kind := .obligation,
+    who := .inferred (.dept "Harris County Purchasing Office"),
+    act := "make all purchases in compliance with the Texas Local Government Code (LGC), the Texas Government Code (TGC), other relevant law and best business practices",
+    refs := [.ext "Texas Local Government Code (LGC)", .ext "Texas Government Code (TGC)"],
+    issues := [.gap "passive voice (\"All purchases shall be made\"); the Purchasing Office is inferred from the mission statement it sits in"] },
+  { id := "15.attA.is15D", src := src 15 "Attachment_A_Minority-And_Woman-Owned_Business_Enterprise_Program_Policy" [1],
+    kind := .construction,
+    act := "Attachment A to the Local Procurement Policy, the Minority- and Woman-Owned Business Enterprise Program Policy, is Subchapter 15D of the Harris County Code",
+    refs := [.county 15 "Subchapter_15D_-_Minority-And_Woman_Owned_Business_Enterprise_Program_Policy"] },
+  -- Ch 15D Findings
+  { id := "15D.findings.aims", src := src 15 "Findings" [1, 2], kind := .purpose, who := .county,
+    act := "Harris County seeks to ensure competitive business opportunities for small, minority- and woman-owned business enterprises in the award and performance of County contracts, to prohibit discrimination on the basis of race, ethnicity or sex in the award of or participation in County contracts, and to abolish barriers to full participation in County contracts by all persons regardless of race, ethnicity or sex; it is committed to equal opportunity for such businesses to participate in the award and performance of County contracts" },
+  { id := "15D.findings.croson", src := src 15 "Findings" [4], kind := .purpose, who := .county,
+    act := "the County is committed to implementing its affirmative action program in conformance with the United States Supreme Court's decision in Croson and its progeny",
+    refs := [.ext "City of Richmond v. J.A. Croson Co., 488 U.S. 469 (1989)"] },
+  { id := "15D.adopt", src := src 15 "Findings" [11], kind := .establishment, who := .county,
+    act := "Harris County adopts the Minority- and Woman-owned Business Enterprise Program Policy that follows" },
+  -- Ch 15 minimum wage findings
+  { id := "15.mw.findings", src := src 15 "Sec_1_Findings" [1, 2, 3, 5, 7, 8, 10], kind := .purpose, who := .commissionersCourt,
+    act := "Commissioners Court finds: Harris County has already established a minimum wage for employees of contractors on vertical construction projects; raising the minimum wage attracts workers with more and better skills, increasing the quantity and quality of work provided to the County; it increases productivity and reduces turnover; it will substantially improve the quality of County projects and services by recruiting and retaining qualified workers; it will result in safer working conditions (one study connecting lower wages to a 15% increase in occupational injuries); and it will result in higher quality work for Harris County",
+    vals := [⟨"increase in occupational injuries connected to lower wages (one study, finding)", .eq (qty 15 .percent)⟩] },
+  { id := "15.mw.adopt", src := src 15 "Sec_1_Findings" [11], kind := .establishment, who := .county,
+    act := "Harris County adopts the Harris County Contractor Minimum Wage Policy that follows" },
+  -- Ch 16
+  { id := "16.1.01.purpose", src := src 16 "Section_1.01_Purpose" [1], kind := .purpose, who := .county,
+    act := "the Investment Policy provides guidance in the investment of County funds to help ensure safety of principal, liquidity for County operations, and return on investment" }]
+
+def ch5to16Asides : List Aside := [
+  cap 5 "Subchapter_5B_-_Wild_Animal_Regulations_For_Unincorporated_Harris_County" [1]
+    "Harris County's Regulations Relating to the Keeping of Wild Animals in the Unincorporated Area of Harris County, Texas",
+  hist 5 "Sec_1B_Purpose" [2] "Order of 12-21-2010",
+  { src := src 5 "Sec_13_Severability" [2], kind := .editorNote, gloss := "Cross Reference Chapter 1, Section 11 (Severability)", refs := [sev11] },
+  hist 5 "Sec_13_Severability" [3] "Order of 12-21-2010, § 13",
+  hist 15 "Subchapter_15C-_Local_Procurement_Policy_Of_Harris_County" [1] "Approved by Commissioners Court January 4, 2022",
+  hist 15 "I_F_Purpose" [7] "Order of 1-4-2022",
+  hist 15 "II_A_Mission_Statement" [2] "Order of 1-4-2022",
+  -- Attachment D
+  cap 15 "Attachment_D_County_Inventory_Management" [1] "State law references:",
+  { src := src 15 "Attachment_D_County_Inventory_Management" [2, 3, 5, 6, 7, 8, 9, 10, 12, 13, 14], kind := .editorNote,
+    gloss := "state law references of the inventory management attachment",
+    refs := [.stateCh .LG "262", .stateCh .LG "263", .stateCh .TN "284", .stateCh .GV "2251", .stateCh .GV "2252",
+             .stateCh .GV "2253", .stateCh .GV "2254", .stateCh .GV "2269", .state .HS "361.426",
+             .state .LG "140.003", .stateCh .GV "791"],
+    issues := [.typo "line 5 prints \"Counties2.\": a footnote marker (FN2 in Ch 15 I line 7) left in the title",
+               .conflict (.county 15 "I_Principles_And_Regulations" [15]) "line 13 cites Tex. Loc. Gov't Code § 140.003 (in the corpus); the same list in Ch 15 I line 15 cites \"Texas Government Code Section 140.003\", which does not exist in the corpus"] },
+  { src := src 15 "Attachment_D_County_Inventory_Management" [11], kind := .editorNote,
+    gloss := "Harris County Statement of Ethics, 2009, including LGC chs. 171 and 176",
+    refs := [.ext "Harris County Statement of Ethics, 2009", .stateCh .LG "171", .stateCh .LG "176"],
+    issues := [.differs (.county 15 "I_Principles_And_Regulations" [13]) "D147" "abbreviated citation form (\"Tex. Loc. Gov't Code Ann.\" for \"Texas Local Government Code\"); same documents",
+               .stale "the note at Ch 15 I line 18 says the Statement of Ethics, 2009 was repealed on December 17, 2019 by the Harris County Code of Conduct"] },
+  hist 15 "Attachment_D_County_Inventory_Management" [15, 16] "Order of 1-4-2022; Adopted January 4, 2022",
+  hist 15 "Subchapter_15D_-_Minority-And_Woman_Owned_Business_Enterprise_Program_Policy" [1] "10 November 2020"
+    (model := [``TxLaw.Harris.Rules.ProcurementMWBE.adoptedFirst]),
+  { src := src 15 "Findings" [3, 5, 6, 7, 8, 9, 10], kind := .recital,
+    gloss := "Croson's strict-scrutiny standards; the 2018 Disparity Study by Colette Holt & Associates, its findings of discrimination and its recommendations of race- and gender-neutral measures and narrowly tailored goals; adoption of the study by Commissioners Court on June 30, 2020",
+    refs := [.ext "City of Richmond v. J.A. Croson Co., 488 U.S. 469 (1989)", .ext "Disparity Study (Colette Holt & Associates, 2018)"] },
+  hist 15 "Findings" [12] "Order of 1-4-2022, § VI(A(Findings)); Order of 11-10-2020, § I",
+  { src := src 15 "Sec_1_Findings" [4, 6, 9], kind := .bibliography, gloss := "footnotes 1-3 to the findings",
+    refs := [.ext "Helper and Noonan, \"Taking the High Road\", US Department of Commerce ESA, August 4, 2015",
+             .ext "Kellogg Insight, \"What Happens to Worker Productivity after a Minimum Wage Increase?\" (2023)",
+             .ext "Philips et al., \"Losing Ground: Lessons From the Repeal of 'Little' Davis-Bacon Acts\" (1995)"] },
+  hist 15 "Sec_1_Findings" [12] "Order of 03-27-2025",
+  hist 16 "Section_1.01_Purpose" [2] "Order of 4-23-2024"]
+
+/-! ## Chapters 19 and 20 -/
+
+def ch19to20 : List Norm := [
+  { id := "19.title", src := src 19 "Preface_And_Official_Title" [1], kind := .construction,
+    act := "the official title of the regulations is \"Regulations of Harris County, Texas For Floodplain Management\"" },
+  { id := "19.preface.basis", src := src 19 "Preface_And_Official_Title" [3, 4], kind := .purpose, who := .commissionersCourt,
+    act := "the Regulation is revised because the effective Flood Insurance Rate Maps (FIRMs) do not accurately define flood risks, being based on outdated rainfall information; NOAA Atlas 14 indicates that the updated 100-year frequency rainfall approximates the current 500-year frequency rainfall, and the Regulation has been adjusted to reflect that",
+    refs := [.ext "Flood Insurance Rate Maps (FIRMs)", .ext "NOAA Atlas 14 precipitation frequency analysis"],
+    issues := [.ambiguous "the preface says the effective FIRMs understate flood risk, while Sec 1.08 adopts the FIRM of June 18, 2007 and its revisions as the basis for regulation; how the Atlas 14 adjustment and the FIRM interact is left to the operative sections"] },
+  { id := "19.1.07.findings", src := src 19 "Sec_1.07_Findings_Of_Fact" [1], kind := .purpose, who := .commissionersCourt,
+    act := "Commissioners Court finds that severe flooding has occurred within its jurisdiction and is likely to occur in the future, that damage to property occurs for many reasons including flooding from the tidal waters of the Gulf of Mexico, and that the entire area within its jurisdiction is a rising-water prone area" },
+  ext "19.1.08.firm" 19 "Sec_1.08_Basis_For_Regulation" [1]
+    "adopts as the basis for regulation the Flood Insurance Study (FIS) and Flood Insurance Rate Map (FIRM) adopted on June 18, 2007 by the Federal Emergency Management Agency (FEMA), and any subsequent amendments or revisions to them"
+    "Flood Insurance Study (FIS) and Flood Insurance Rate Map (FIRM) adopted on June 18, 2007 by FEMA, and subsequent amendments or revisions"
+    (refs := [.stub "federal"])
+    (issues := [.ambiguous "\"any subsequent amendments or revisions thereto\" adopts future FEMA revisions without a further county act"]),
+  ext "19.1.08.floodways" 19 "Sec_1.08_Basis_For_Regulation" [1]
+    "adopts as the county's regulatory floodways the floodways shown on the said FIRM"
+    "floodways shown on the FIRM of June 18, 2007"
+    (refs := [.stub "federal", .norm "19.1.08.firm"]),
+  ext "20.9.tac228" 20 "Sec_9_Mobile_Food_Unit_Establishments_Additional_Requirements" [1]
+    "the additional requirements for mobile food unit establishments are given only as a citation of 25 Texas Administrative Code Chapter 228"
+    "25 TEX. ADM. CODE Ch. 228"
+    (issues := [.ambiguous "the section is a bare bracketed citation: whether it adopts the whole chapter or only its mobile food unit rules is not said"]),
+  ext "20.10.tac228" 20 "Sec_10_Temporary_Food_Establishments_Additional_Requirements" [1]
+    "the additional requirements for temporary food establishments are given only as a citation of 25 Texas Administrative Code Chapter 228"
+    "25 TEX. ADM. CODE Chapter 228"
+    (issues := [.ambiguous "the section is a bare citation: whether it adopts the whole chapter or only its temporary food establishment rules is not said"])]
+
+def ch19to20Asides : List Aside := [
+  { src := src 19 "Chapter_19_Flood_Plain_Management" [1], kind := .editorNote,
+    gloss := "orders adopted Jun 5, 2007 (effective June 18, 2007), December 5, 2017 (effective January 1, 2018) and July 9, 2019 (effective July 9, 2019)" },
+  cap 19 "Preface_And_Official_Title" [2] "Preface",
+  { src := src 19 "Preface_And_Official_Title" [5], kind := .recital,
+    gloss := "upon issuance of new FIRMs from the MAAP next project of HCFCD and FEMA, the Regulation may require adjustments",
+    refs := [.ext "MAAP next project (Harris County Flood Control District and FEMA)"] },
+  { src := src 19 "Preface_And_Official_Title" [6], kind := .editorNote,
+    gloss := "Commissioners Court re-codified and amended the floodplain regulations on August 29, 2023, effective September 1, 2023" },
+  hist 19 "Sec_1.07_Findings_Of_Fact" [2] "Order of 6-5-2007; Order of 11-8-2011; Order of 12-5-2017; Order of 7-9-2019, § 1.07",
+  hist 19 "Sec_1.08_Basis_For_Regulation" [2] "Order of 6-5-2007; Order of 11-8-2011; Order of 12-5-2017; Order of 7-9-2019, § 1.08"]
+
+/-! ## Chapters 28 and 34 -/
+
+def ch28to34 : List Norm := [
+  { id := "28.comm.sev", src := src 28 "Sec_9_Severability_,_Communications_Facilities" [1], kind := .severability,
+    who := .commissionersCourt,
+    act := "the provisions of these Regulations are severable: if any word, phrase, clause, sentence, provision or part is invalid or unconstitutional, it does not affect the validity of the remaining portions, and Commissioners Court declares that it would have adopted the remaining portions regardless of the invalidity of any part",
+    refs := [sev11],
+    issues := [.typo "prints \"sentence, , provision\""] },
+  { id := "28.comm.authorized", src := src 28 "Sec_9_Severability_,_Communications_Facilities" [1], kind := .construction,
+    act := "a provision of these Regulations that might be interpreted as exceeding the County's authority should be construed to apply only to the extent authorized by law" },
+  { id := "28.1.03.purpose", src := src 28 "Sec_1.03_Purpose_Of_Regulations" [1], kind := .purpose,
+    act := "the purpose of this Ordinance is to protect public health, safety and welfare" },
+  { id := "28.1.04.liberal", src := src 28 "Sec_1.04_Construction_Of_Ordinance" [1], kind := .construction,
+    act := "this Ordinance is to be construed liberally to accomplish its purpose and to assure that Harris County complies with all State and Federal Laws",
+    issues := [.differs (.county 19 "Sec_1.04_Construction_Of_Regulations" [1]) "D017" "\"this Ordinance is\" / \"its\" for \"these Regulations are\" / \"their\"; its cross reference is to Ch 1 Sec 2.6 (liberal construction), where the canonical's note points to Ch 1 Sec 2.4 (\"shall\" is mandatory)"] },
+  { id := "28.pt12.sev", src := src 28 "Part_12_Severability_And_Construction" [1], kind := .severability,
+    who := .commissionersCourt,
+    act := "the provisions of this Ordinance are severable: if any word, phrase, clause, sentence, section, provision or part is invalid or unconstitutional, it does not affect the validity of the remaining portions, and Commissioners Court declares that it would have adopted the remaining portions regardless of the invalidity of any part",
+    issues := [.differs (.county 28 "Sec_9_Severability_,_Communications_Facilities" [1]) "D230" "\"this Ordinance\" for \"these Regulations\"; adds \"section\"; the cross reference to Ch 1 Sec 11 is on its own line",
+               .typo "prints \"severable, If\" (comma splice)"] },
+  { id := "28.pt12.authorized", src := src 28 "Part_12_Severability_And_Construction" [1], kind := .construction,
+    act := "a provision of this Ordinance that might be interpreted as exceeding the County's authority should be construed to apply only to the extent authorized by law",
+    issues := [.differs (.county 28 "Sec_9_Severability_,_Communications_Facilities" [1]) "D230" "\"this Ordinance\" for \"these Regulations\""] },
+  { id := "28.gr.4.1.cumulative", src := src 28 "4.1_Cumulative_Effect" [1], kind := .construction,
+    act := "authority under these Regulations is cumulative of other authority that Harris County and its incorporated municipalities have to regulate Game Rooms and does not limit that authority",
+    issues := [.differs (.county 28 "6.2_Cumulative_Effect" [1]) "D037" "\"Game Rooms\" for \"Boarding Homes\""] },
+  { id := "28.gr.4.2.sev", src := src 28 "4.2_Severability_Clause" [1], kind := .severability,
+    act := "if a Section or Subsection of these Regulations, or certain applications of it, is found unconstitutional, the remaining Sections or Subsections, or applications of them, continue in force as law",
+    refs := [sev11] },
+  { id := "34.1.1.hcus", src := src 34 "1.1_Universal_Services" [1], kind := .record,
+    who := .dept "Harris County Universal Services (HCUS)",
+    act := "HCUS is the IT enterprise solutions center for the departments and offices of Harris County and provides enterprise Information Technology, Public Safety and Justice Technologies, 311 Constituent Engagement Services, Fleet Services, and Records and Information Governance Services to the County" },
+  { id := "34.6.1.intro", src := src 34 "6.1_Introduction" [1], kind := .construction,
+    act := "the roles and responsibilities for sUAS usage are defined in Section 6",
+    refs := [.county 34 "6.2_Elected_And_Appointed_Officials_And_Department_Heads",
+             .county 34 "6.3_Program_Coordinator",
+             .county 34 "6.4_Law_Enforcement_Employees,_Contractors_And_Vendors"] }]
+
+def ch28to34Asides : List Aside := [
+  hist 28 "History_Boarding_Home_Regulations" [1, 2, 3] "Adopted January 26, 2021, effective March 1, 2021; amended September 14, 2021 and September 19, 2023",
+  { src := src 28 "Introduction_Texas_Boarding_House_Model_Standards:" [1], kind := .recital,
+    gloss := "HB 216 (2009) created H&S Code ch. 254 (now 260); § 254.003 (now 260.003) directs HHSC to develop and publish model standards for boarding home facilities and make them available to counties and municipalities that require a permit",
+    refs := [.ext "House Bill 216, 81st Legislature, Regular Session, 2009",
+             .ext "Texas Health & Safety Code Chapter 254 Boarding Home Facilities (as enacted 2009)",
+             .stateCh .HS "260", .state .HS "260.003"],
+    issues := [.stale "the text itself notes that ch. 254 and § 254.003 were redesignated ch. 260 and § 260.003 in 2011"] },
+  hist 28 "Introduction_Texas_Boarding_House_Model_Standards:" [2] "Order of 1-26-2021, app. A(intro. ¶); Order of 9-14-2021",
+  { src := src 28 "Introduction_Texas_Boarding_House_Model_Standards:" [3], kind := .editorNote,
+    gloss := "State Law Reference: Texas Register, Volume 35, Number 35, Pages 7629-7960, August 27, 2010",
+    refs := [.ext "Texas Register, Volume 35, Number 35, Pages 7629-7960, August 27, 2010"] },
+  hist 28 "Sec_9_Severability_,_Communications_Facilities" [2] "Order of 1-12-2010",
+  hist 28 "Sec_1.03_Purpose_Of_Regulations" [2] "Order of 9-15-2009, § 1.03; Order of 9-24-2013; Order of 5-22-2021; Order of 5-16-2023",
+  { src := src 28 "Sec_1.04_Construction_Of_Ordinance" [2], kind := .editorNote,
+    gloss := "Cross Reference Chapter 1, Section 2.6 (liberal construction)",
+    refs := [.county 1 "Sec_2_Definitions_And_Rules_Of_Construction" [59]] },
+  hist 28 "Sec_1.04_Construction_Of_Ordinance" [3] "Order of 9-15-2009, § 1.04; Order of 9-24-2013; Order of 5-22-2021; Order of 5-16-2023",
+  { src := src 28 "Part_12_Severability_And_Construction" [2], kind := .editorNote,
+    gloss := "Cross Reference Chapter 1, Section 11 (Severability)", refs := [sev11] },
+  hist 28 "Part_12_Severability_And_Construction" [3, 4]
+    "Order of 9-15-2009, pt. 12; Order of 9-24-2013; Order of 5-22-2021; Order of 5-16-2023; Adopted September 15, 2009; amended September 24, 2013, May 11, 2021, May 16, 2023"
+    (issues := [.ambiguous "line 3 dates the 2021 amendment \"Order of 5-22-2021\" (a Saturday); line 4 says \"May 11, 2021\""]),
+  { src := src 28 "Part_12_Severability_And_Construction" [5], kind := .editorNote,
+    gloss := "State Law Reference: Tex. Transp. Code Ann. Ch. 396", refs := [.stateCh .TN "396"] },
+  hist 28 "4.1_Cumulative_Effect" [2] "Order of 12-17-2013, § 4.1; Order of 5-20-2014; Order of 3-10-2015; Order of 8-25-2015",
+  hist 28 "4.2_Severability_Clause" [2, 3] "Order of 12-17-2013, § 4.2; ...; Adopted December 17, 2013; amended May 20, 2014; March 10, 2015; August 25, 2015",
+  { src := src 28 "4.2_Severability_Clause" [4], kind := .editorNote,
+    gloss := "State Law Reference: Section 234.133 of the Texas Local Government Code", refs := [.state .LG "234.133"] },
+  hist 28 "Official_Name:_Regulations_Of_Harris_County,_Texas_Governing_Metal_Recycling_Entities" [1] "Adopted December 4, 2012",
+  { src := src 28 "Official_Name:_Regulations_Of_Harris_County,_Texas_Governing_Metal_Recycling_Entities" [2], kind := .editorNote,
+    gloss := "State Law Reference: Tex. Transp. Code Ann. Ch. 396", refs := [.stateCh .TN "396"] },
+  { src := src 28 "Subchapter_28G_-_Tow_Truck_Ordinance_For_Law_Enforcement_Towing_And_Storage_Services" [1], kind := .editorNote,
+    gloss := "State Law Reference: Tex. Transp. Code Ann. § 545.306; Texas Administrative Code Title 16, Chapter 86",
+    refs := [.state .TN "545.306", .ext "Texas Administrative Code Title 16, Chapter 86"] },
+  hist 34 "1.1_Universal_Services" [2] "Order of 10-8-2024",
+  hist 34 "6.1_Introduction" [2] "Order of 10-8-2024"]
+
+/-! ## Chapter 36: stormwater Appendix A and the LID design guide -/
+
+def appA : String := "(Order of 8-21-2001, app. A; Order of 9-25-2001; Order of 4-13-2004; Order of 5-1-2011; Order of 8-29-2023)"
+def lid : String := "Order of 4-19-2011"
+
+/-- An Appendix A figure (a linked PDF drawing). -/
+def fig36 (id name title : String) (sample : Bool) : Norm :=
+  ext id 36 name [1] s!"Appendix A includes {title} as a linked PDF drawing" s!"Appendix A {title} (PDF)"
+    (issues := if sample then [.ambiguous "the figure is titled a sample or example: whether the drawing binds or only illustrates is not said"] else [])
+
+def ch36 : List Norm := [
+  ext "36.A.pdf" 36 "Appendix_A_PDF_View" [1] "a PDF version of Appendix A is linked" "PDF version of Appendix A"
+    (gloss := "the appendix's own text is in the data; the PDF is another rendering of it"),
+  { id := "36.A.purpose", src := src 36 "Purpose_-_Appendix_A" [1], kind := .purpose,
+    act := "the document provides minimum design parameters for certain BMPs for stormwater quality features for new development and significant redevelopment, and is intended to facilitate the plan review process" },
+  { id := "36.A.noguarantee", src := src 36 "Purpose_-_Appendix_A" [1], kind := .construction,
+    act := "use of the BMPs presented does not guarantee acceptance of a particular Stormwater Quality Management Plan or effectiveness of the BMP to reduce pollutants" },
+  { id := "36.A.scope", src := src 36 "Purpose_-_Appendix_A" [1], kind := .scope,
+    act := "the BMPs described are for new development and significant redevelopment projects in the City of Houston and unincorporated Harris County",
+    refs := [.stub "houston"] },
+  { id := "36.A.background.supplement", src := src 36 "Background_-_Appendix_A" [2], kind := .purpose,
+    act := "the Minimum Design Criteria (2001 Edition) were prepared to address public comments on the Guidance Manual and provide design-level criteria for certain structural BMPs; they are intended to supplement the structural BMP information in the Guidance Manual",
+    refs := [.ext "Storm Water Quality Management Guidance Manual (October 2000)"] },
+  fig36 "36.A.fig1" "Figure_1_Grass_Swale_Sample_Layout" "Figure 1: Grass Swale Sample Layout" true,
+  fig36 "36.A.fig1A" "Figure_1A_Level_Spreader" "Figure 1-A: Level Spreader" false,
+  fig36 "36.A.fig3" "Figure_3_Wet_Pond_Example_Design_Layout" "Figure 3: Wet Pond Example Design Layout" true,
+  fig36 "36.A.fig3A" "Figure_3-A_Wet_Pond_Example_Cross-Sections" "Figure 3-A: Wet Pond Example Cross Sections" true,
+  fig36 "36.A.fig3B" "Figure_3-B_Wet_Pond_-_Safety_And_Vegetative_Bench_Cross-Sections" "Figure 3-B: Wet Pond - Safety and Vegetative Bench Cross-Sections" false,
+  fig36 "36.A.fig3C" "Figure_3-C_Wet_Pond_-_Riser_Outlet_With_Trash_Protection" "Figure 3-C: Wet Pond - Riser Outlet With Trash Protection" false,
+  fig36 "36.A.fig4" "Figure_4_Dry_Detention_Basin_Example_Design_Layout" "Figure 4: Dry Detention Basin Example Design Layout" true,
+  fig36 "36.A.fig4A" "Figure_4A_Dry_Detention_Basin_Cross-Sections" "Figure 4-A: Dry Detention Basin Cross-Sections" false,
+  -- LID guide
+  { id := "36.lid.def.lid", src := src 36 "1_Introduction_To_Low_Impact_Development" [1], kind := .definition,
+    term := "Low Impact Development (LID)",
+    act := "a comprehensive land planning and engineering design approach with the goal of maintaining, as the minimum, the pre-development hydrologic regime in a watershed without solely using conventional development and detention basin techniques to satisfy drainage and flood mitigation requirements" },
+  { id := "36.lid.def.gi", src := src 36 "1_Introduction_To_Low_Impact_Development" [2], kind := .definition,
+    term := "Green Infrastructure (GI)",
+    act := "synonymous with LID: an approach to infrastructure management that is cost-effective, sustainable and environmentally friendly, which infiltrates, evapotranspires, captures and/or reuses storm water to maintain or restore natural hydrology" },
+  { id := "36.lid.def.imp", src := src 36 "1_Introduction_To_Low_Impact_Development" [2], kind := .definition,
+    term := "Integrated Management Practices (IMPs)",
+    act := "LID based practices that reduce stormwater runoff volume and pollutant loading from developed sites, by slowing runoff, promoting infiltration and utilizing evapotranspiration through plantings" },
+  { id := "36.lid.principles", src := src 36 "1_Introduction_To_Low_Impact_Development" (lns 4 10), kind := .purpose,
+    act := "principles of LID: conserve natural resources that provide valuable natural functions associated with controlling and filtering storm water; minimize and disconnect impervious surfaces; direct runoff to natural and landscaped areas conducive to infiltration; use distributed small-scale controls or IMPs to mimic the site's pre-project hydrology; storm water education leads to pollution prevention" },
+  { id := "36.lid.4.1.roads", src := src 36 "4.1_Roadways" [1], kind := .scope,
+    who := .dept "Harris County Public Infrastructure Division",
+    act := "the Harris County Public Infrastructure Division standards for public roads which implement LID practices include those detailed in Section 4.1",
+    refs := [.county 36 "4.1.1_General_Roadway_Criteria_For_Public_Streets", .county 36 "4.1.2_Criteria_For_Vegetated_Swales_In_Roadways",
+             .county 36 "4.1.3_Criteria_For_Bioswales_In_Roadways", .county 36 "4.1.4_Swale_Slope-Depth_Ratios:_Based_On_A_30'_Median"] },
+  { id := "36.lid.2.3.plants", src := src 36 "2.3_Plant_Species_Selection" [1], kind := .recommendation,
+    act := "use a variable plant community structure in bioretention (preferred), to avoid monoculture susceptibility to insect and disease infestation and to create a microclimate that ameliorates urban environmental stresses",
+    issues := [.typo "\"water quality and quantity treatment Planting systems\": a period is missing"] },
+  { id := "36.lid.4.1.1.collab", src := src 36 "4.1.1_Collaborative_Design" [1], kind := .obligation,
+    who := .role "integrated design teams representing all the key areas of the design, permitting, construction and development process",
+    act := "work together (collaborate) to insure an ideal outcome of sustainable design",
+    issues := [.ambiguous "\"must\" is printed, but in a descriptive passage of a design guide with no actor named as bound, no procedure and no consequence; it may be a statement of intent rather than an obligation"] },
+  { id := "36.lid.4.1.1.purpose", src := src 36 "4.1.1_Collaborative_Design" [2], kind := .purpose,
+    act := "the Guide, and the collaborative permitting process it informs, seeks to insure a process in which all parties benefit from the opportunities to learn the best adaptations, applications and implementations of Low Impact Development and Green Infrastructure practices in the community" },
+  { id := "36.lid.4.2.1.training", src := src 36 "4.2.1_Training" [1], kind := .recommendation,
+    who := .role "contractors, vendors, inspectors and permit personnel",
+    act := "be properly trained in the design specification and construction requirements for all LID practices employed; due to the complexities of the practice it may be necessary for vendors, contractors and permit personnel to participate in training classes" },
+  { id := "36.lid.F.commitment", src := src 36 "Appendix_F_Acknowledgements" [1], kind := .purpose, who := .county,
+    act := "the Guide represents a commitment by Harris County \"to enhance, enable and integrate sustainable use of land and water for our area's continued growth and economic vitality\" (the mission statement of the Houston Land/Water Sustainability Forum)",
+    issues := [.typo "\"since the it's inception\""] }]
+
+/-- An Appendix G acronym. -/
+def acr (l : Nat) (term act : String) (issues : List Issue := []) : Norm :=
+  { id := s!"36.lid.G.{term}", src := src 36 "Appendix_G_Acronyms" [l, l + 1], kind := .definition,
+    term := term, act := act, issues := issues }
+
+def ch36acronyms : List Norm := [
+  acr 1 "BMP" "Best Management Practice",
+  acr 3 "EPA" "Environmental Protection Agency",
+  acr 5 "GI" "Green Infrastructure",
+  acr 7 "HCFCD" "Harris County Flood Control District",
+  acr 9 "HCPID-AED" "Harris County Public Infrastructure Department Architecture & Engineering Division"
+    (issues := [.ambiguous "\"Public Infrastructure Department\" here; 4.1 and Appendix F say \"Public Infrastructure Division\""]),
+  acr 11 "HOA" "Homeowners Association",
+  acr 13 "IMP" "Integrated Management Practice",
+  acr 15 "LID" "Low Impact Development",
+  acr 17 "MTFP ROW" "Major Thoroughfare and Freeway Plan Right Of Way",
+  acr 19 "MUD" "Municipal Utility District",
+  acr 21 "PCPM" "Policy Criteria and Procedures Manual (HCFCD)",
+  acr 23 "Q" "Peak Discharge",
+  acr 25 "Qallocated" "Allocated Discharge",
+  acr 27 "Qexist" "Existing Discharge",
+  acr 29 "Qprop" "Proposed Discharge",
+  acr 31 "ROW" "Right Of Way",
+  acr 33 "SWPPP" "Storm Water Pollution Prevention Plan",
+  acr 35 "SWQ" "Storm Water Quality",
+  acr 37 "SWQMP" "Storm Water Quality Management Plan",
+  acr 39 "Tc" "Time of Concentration",
+  acr 41 "TC&R" "Time of Concentration and Storage Coefficient (from HCFCD PCPM)",
+  acr 43 "TCEQ" "Texas Commission on Environmental Quality",
+  acr 45 "USGA" "United States Golf Association",
+  acr 47 "WQv" "Water Quality Volume"]
+
+/-- A one-line Appendix A figure aside set: caption and history. -/
+def figAsides (name : String) (captionLine : Option Nat) (histLine : Nat) : List Aside :=
+  (match captionLine with
+   | some l => [cap 36 name [l]]
+   | none => []) ++ [hist 36 name [histLine] appA]
+
+def ch36Asides : List Aside := [
+  hist 36 "--History" (lns 1 5) "Adopted August 21, 2001; amended September 25, 2001, April 13, 2004, May 1, 2011, August 29, 2023",
+  cap 36 "Appendix_A_Minimum_Design_Criteria_For_Implementation_Of_Certain_Best_Management_Practices_For_Stormwater_Runoff_Treatment_Options" [1, 2]
+    "Minimum Design Criteria for Implementation of Certain Best Management Practices for Storm Water Runoff Treatment Options, 2001 Edition",
+  { src := src 36 "Background_-_Appendix_A" [1], kind := .recital,
+    gloss := "the Joint Task Force drafted and adopted the Storm Water Quality Management Guidance Manual (October 2000) as part of the NPDES stormwater permit requirements",
+    refs := [.ext "Storm Water Quality Management Guidance Manual (October 2000)"] },
+  { src := src 36 "Background_-_Appendix_A" [2], kind := .recital,
+    gloss := "public comments requested design-level information; non-structural BMPs are in Chapter 4.1 of the Guidance Manual; the information is adapted from other manuals" },
+  hist 36 "Background_-_Appendix_A" [3] appA,
+  hist 36 "Purpose_-_Appendix_A" [2] appA] ++
+  figAsides "Figure_1_Grass_Swale_Sample_Layout" (some 2) 3 ++
+  figAsides "Figure_1A_Level_Spreader" (some 2) 3 ++
+  figAsides "Figure_3_Wet_Pond_Example_Design_Layout" (some 2) 3 ++
+  figAsides "Figure_3-A_Wet_Pond_Example_Cross-Sections" (some 2) 3 ++
+  figAsides "Figure_3-B_Wet_Pond_-_Safety_And_Vegetative_Bench_Cross-Sections" none 2 ++
+  figAsides "Figure_3-C_Wet_Pond_-_Riser_Outlet_With_Trash_Protection" none 2 ++
+  figAsides "Figure_4_Dry_Detention_Basin_Example_Design_Layout" none 2 ++
+  figAsides "Figure_4A_Dry_Detention_Basin_Cross-Sections" none 2 ++ [
+  { src := src 36 "Bibliography" (lns 1 13), kind := .bibliography, gloss := "sources of Appendix A",
+    refs := [.ext "Joint Task Force. October 2000. Storm Water Quality Management Guidance Manual"] },
+  hist 36 "Bibliography" [14] appA,
+  cap 36 "Appendix_C_Low_Impact_Development_And_Green_Infrastructure_Design_Criteria" [1] "Subchapter 36D Low Impact Development",
+  hist 36 "Subchapter_36D_-_Low_Impact_Development_And_Green_Infrastructure_Design_Criteria_For_Storm_Water_Management" [1] "Adopted April 19, 2011",
+  cap 36 "1_Introduction_To_Low_Impact_Development" [3] "Principles of LID",
+  hist 36 "1_Introduction_To_Low_Impact_Development" [11] lid,
+  { src := src 36 "1.1.2_Controlling_Storm_Water_At_The_Source" [1], kind := .recital,
+    gloss := "LID IMPs on small drainage areas give distributed control of storm water and help restore predevelopment hydrologic functions" },
+  hist 36 "1.1.2_Controlling_Storm_Water_At_The_Source" [2] lid,
+  { src := src 36 "1.1.3_Creating_Multi-Functional_Landscape_And_Infrastructure" [1], kind := .recital,
+    gloss := "LID integrates storm water controls into multifunctional landscape features; \"LID may allow\" describes design possibilities, not a permission" },
+  hist 36 "1.1.3_Creating_Multi-Functional_Landscape_And_Infrastructure" [2] lid,
+  hist 36 "4.1_Roadways" [2] lid,
+  { src := src 36 "2.3_Plant_Species_Selection" [1], kind := .recital,
+    gloss := "the role of plant species in bioretention and the side benefits of planting systems" },
+  hist 36 "2.3_Plant_Species_Selection" [2] lid,
+  hist 36 "4.1.1_Collaborative_Design" [3] lid,
+  { src := src 36 "4.2_Construction" [1], kind := .recital,
+    gloss := "construction technique is perhaps more critical than design to LID effectiveness; poor construction causes premature IMP failure" },
+  hist 36 "4.2_Construction" [2] lid,
+  { src := src 36 "4.2.1_Training" [1], kind := .example,
+    gloss := "for example, bioretention cells require engineering, landscape architecture and soil science knowledge" },
+  hist 36 "4.2.1_Training" [2] lid,
+  { src := src 36 "Appendix_D_References" ((lns 1 13)), kind := .bibliography, gloss := "references of the LID guide" },
+  { src := src 36 "Appendix_D_References" [14], kind := .bibliography,
+    gloss := "HCPID, 2010. HCPID Storm Water Management Program (SWMP). TPDES Permit No. WQ0004685000",
+    issues := [.differs (.county 36 "Appendix_D_References" [12]) "D337" "HCPID for HCFCD; the same TPDES Permit No. WQ0004685000 and revision date are given for both programs"] },
+  hist 36 "Appendix_D_References" [15] lid,
+  { src := src 36 "Appendix_E_Resources" (lns 1 28), kind := .bibliography, gloss := "resources and links of the LID guide",
+    issues := [.ambiguous "line 7 names the Runoff Reduction Method of the Virginia Department of Conservation & Recreation, but line 8 gives a Prince George's County, Maryland URL"] },
+  hist 36 "Appendix_E_Resources" [29] lid,
+  { src := src 36 "Appendix_F_Acknowledgements" (lns 2 5), kind := .bibliography,
+    gloss := "history of the LID design competition and 2010 workshops of the Houston Land/Water Sustainability Forum, and participants acknowledged" },
+  hist 36 "Appendix_F_Acknowledgements" [6] lid,
+  hist 36 "Appendix_G_Acronyms" [49] lid]
+
+/-! ## Chapters 38, 40, 41 and 42 -/
+
+def ch38to42 : List Norm := [
+  { id := "40.16720.1.01.docs", src := src 40 "**1.01_RELATED_DOCUMENTS" [1], kind := .adoption,
+    act := "the Contract Documents, General Conditions for Building Construction and Related Work, apply to work specified in Section 16720",
+    refs := [.ext "Contract Documents, General Conditions for Building Construction and Related Work"],
+    issues := [.gap "the General Conditions are not in the data",
+               .differs (.county 40 "1.01_RELATED_DOCUMENTS" [1]) "D053" "adds \"in this section\"; the section is 16720 (fire alarm), not 08700"] },
+  ext "40.exB.map" 40 "Exhibit_B_(Map_Designating_Sales_Areas)" [1]
+    "Exhibit B (Map Designating Sales Areas) is linked as a PDF" "Exhibit B (Map Designating Sales Areas) (PDF)",
+  { id := "41.25.repeal", src := src 41 "Sec_25_Repealed" [1], kind := .amendment,
+    who := .outside "Texas Legislature",
+    act := "Sections 25, 26 and 27 of Acts 1913, Regular Session, Special Laws, Page 64, Chapter 17, relating to the employment of convicts and convict labor, are repealed",
+    refs := [.stub "tx-legislature", .ext "Acts 1913, Regular Session, Special Laws, Page 64, Chapter 17, Sections 25, 26 and 27",
+             .ext "Act of May 1, 1947, 50th Leg., ch. 205, 1947 Tex. Spec. Laws 358"],
+    gloss := "quoted from the repealing statute" },
+  ext "41.fig1" 41 "Figure_1" [1] "Subchapter 41B Figure 1 is linked as a PDF" "Subchapter 41B Figure 1 (PDF)"
+    (issues := [.gap "no title is printed and the text found does not refer to Figure 1"]),
+  ext "41.fig2" 41 "Figure_2" [1] "Subchapter 41B Figure 2 is linked as a PDF" "Subchapter 41B Figure 2 (PDF)"
+    (issues := [.gap "no title is printed and the text found does not refer to Figure 2"]),
+  ext "41.fig3" 41 "Figure_3" [1] "Subchapter 41B Figure 3 is linked as a PDF" "Subchapter 41B Figure 3 (PDF)"
+    (issues := [.gap "no title is printed and the text found does not refer to Figure 3"]),
+  ext "41.fig4" 41 "Figure_4" [1] "Subchapter 41B Figure 4 is linked as a PDF" "Subchapter 41B Figure 4 (PDF)"
+    (refs := [.county 41 "Sec_22_Monuments", .county 41 "Sec_25_Vegetation_Management"])
+    (gloss := "Secs 22 (Monuments) and 25 (Vegetation Management) measure distances \"refer to Figure 4\""),
+  { id := "41.1.authority", src := src 41 "Sec_1_Authority_To_Adopt_These_Regulations" [1], kind := .purpose,
+    who := .commissionersCourt,
+    act := "the regulations are adopted by Commissioners Court under the authority granted by Section 2 of the Harris County Road Law, Acts 1983, 68th Legislature, Page 4643, Chapter 801",
+    refs := [.county 41 "Sec_2_Regulations_By_Commissioners_Court" [1],
+             .ext "Harris County Road Law, Section 2 (Acts 1983, 68th Legislature, Page 4643, Chapter 801)"] },
+  ext "41.ramp" 41 "Wheel_Chair_Ramp_Details" [1] "the Wheel Chair Ramp Details drawing is linked as a PDF" "Wheel Chair Ramp Details (PDF)",
+  ext "41.dw.4x12" 41 "Driveways_On_4_X_12_Monolithic_Curbed_Type_Streets_Residential_Area" [1]
+    "the drawing Driveways on 4 x 12 Monolithic Curbed Type Streets, Residential Area is linked as a PDF"
+    "Driveways On 4 X 12 Monolithic Curbed Type Streets Residential Area (PDF)",
+  ext "41.dw.sidewalks" 41 "Sidewalks_And_Driveways_On_Curbed_Type_Streets_Residential_Area" [1]
+    "the drawing Sidewalks and Driveways on Curbed Type Streets, Residential Area is linked as a PDF"
+    "Sidewalks And Driveways On Curbed Type Streets Residential Area (PDF)",
+  ext "41.dw.commercial" 41 "Driveway_On_Curbed_Concrete_Or_Asphalt_Streets_Commercial_Area" [1]
+    "the drawing Driveway on Curbed Concrete or Asphalt Streets, Commercial Area is linked as a PDF"
+    "Driveway On Curbed Concrete Or Asphalt Streets Commercial Area (PDF)",
+  { id := "42.1.03.purpose", src := src 42 "Sec_1.03_-_Purpose_Of_Infrastructure_Regulations" [1], kind := .purpose,
+    act := "the purpose of the Infrastructure Regulations is to ensure that infrastructure constructed within the County's rights-of-way performs its intended function with limited maintenance and repair" },
+  ext "42.appI" 42 "Appendix_I_Button_Detail_For:_Knuckle_Configuration" [1]
+    "Appendix I, Button Detail for: Knuckle Configuration, is part of the Infrastructure Regulations; only its history line is in the text"
+    "Appendix I Button Detail For: Knuckle Configuration (drawing)",
+  ext "42.285.90.fig1" 42 "30_TAC_Section_285.90(1)" [1]
+    "Figure 1, Maximum Application Rates for Surface Application of Treated Effluent in Texas (Gallons/Square Foot/Day), is part of the on-site sewage rules; only its title is printed"
+    "30 TAC Section 285.90(1), Figure 1. Maximum Application Rates for Surface Application of Treated Effluent in Texas"
+    (issues := [.gap "the application rates are in the map image only; no rate is printed"]),
+  ext "42.285.90.fig4" 42 "Figure:_30_TAC_Section_285.90(4)" [1]
+    "Figure 4, Typical Drainfields - Sectional View, is part of the on-site sewage rules; only its title is printed"
+    "30 TAC Section 285.90(4), Figure 4. Typical Drainfields - Sectional View"
+    (issues := [.gap "Figures 2 and 3 of 30 TAC § 285.90 are not in the sequence of provisions"]),
+  ext "42.285.90.fig5" 42 "30_TAC_Section_285.90(5)" [1]
+    "Figure 5, Typical Drainfields, is part of the on-site sewage rules; only its title is printed"
+    "30 TAC Section 285.90(5), Figure 5. Typical Drainfields",
+  ext "42.285.90.fig6" 42 "30_TAC_Section_285.90(6)" [1]
+    "Figure 6, Two Compartment Septic Tank, is part of the on-site sewage rules; only its title is printed"
+    "30 TAC Section 285.90(6), Figure 6. Two Compartment Septic Tank",
+  ext "42.285.90.fig7" 42 "30_TAC_Section_285.90(7)" [1, 2, 3]
+    "Figures 7 (Two Septic Tanks in Series), 8 (Intermittent Sand Filters) and 9 (Intermittent Sand Filter Underdrain & Pumpwell) are part of the on-site sewage rules; only their titles are printed"
+    "30 TAC Section 285.90(7), Figures 7-9",
+  ext "42.scenic" 42 "Scenic_Districts_Map" [1] "the Scenic Districts Map is linked as a PDF" "Scenic Districts Map (PDF)",
+  ext "42.appA.sign1987" 42 "Appendix_A_Sign_Code_Houston_As_Of_August_31,_1987" [1]
+    "Appendix A, the City of Houston Sign Code as of August 31, 1987, attached to Subchapter 42D Sec II, is linked"
+    "City of Houston Sign Code as of August 31, 1987"
+    (refs := [.stub "houston", .county 42 "II_Location,_Height,_Size,_And_Anchoring_Of_On-Premise_Signs" [1]]),
+  ext "42.appB.sign1993" 42 "Appendix_B_Sign_Code_Houston_As_Of_October_14,_1993" [1]
+    "Appendix B, the City of Houston Sign Code as of October 14, 1993, attached to Subchapter 42D Sec II, is linked"
+    "City of Houston Sign Code as of October 14, 1993"
+    (refs := [.stub "houston", .county 42 "II_Location,_Height,_Size,_And_Anchoring_Of_On-Premise_Signs" [1]])]
+
+def ch38to42Asides : List Aside := [
+  { src := src 38 "FC_Exhibit_B_Changes_To_International_Building_Code_2018_Edition" [1], kind := .editorNote,
+    gloss := "Exhibit B to the Order of December 14, 2021 contains Harris County's additions, insertions, deletions and changes to the IBC, set out as BC Chapters 3, 4, 5, 10 and 31, numbered after the IBC chapters",
+    refs := [.ext "International Building Code (IBC), 2018 Edition", .ext "Exhibit B to the Order of December 14, 2021"] },
+  hist 38 "FC_Exhibit_B_Changes_To_International_Building_Code_2018_Edition" [2] "Order of 12/14/2021",
+  { src := src 40 "Roofing_And_Water_Proofing_Standards" [1], kind := .recital,
+    gloss := "what FPM roofing standards are for: specifying, testing and evaluating roofing systems and guiding manufacturers, builders and designers",
+    issues := [.gap "\"FPM\" is not expanded"] },
+  hist 40 "Roofing_And_Water_Proofing_Standards" [2] "Order of 2016, § 07000",
+  hist 40 "**1.01_RELATED_DOCUMENTS" [2] "Order of 2016, § 16720(1.01)",
+  { src := src 41 "Explanatory_Note" [1, 2, 3], kind := .editorNote,
+    gloss := "the Harris County Road Law was passed in 1913 as a Special Law under Tex. Const. art. VIII, § 9; its validity was recognized in Hughes v. County Commissioners' Court (1931); the compilation sets out the original law and amendments verbatim",
+    refs := [.state .CN "8.9",
+             .ext "Hughes v. County Commissioners' Court of Harris County, 35 S.W.2d 818 (Tex.Civ.App.—Houston [1st Dist] 1931, no writ)"],
+    issues := [.typo "the note says the compilation keeps the session laws' inconsistent capitalization and the typographical errors of the original bills verbatim"] },
+  hist 41 "Section_5-A_Repealed" [1] "Act of May 26, 1999, 76th Leg., ch. 923, § 5, 1999 Tex. Gen. Laws 3645",
+  hist 41 "Sec_25_Repealed" [2] "Act of May 1, 1947, 50th Leg., ch. 205, 1947 Tex. Spec. Laws 358",
+  hist 41 "Sec_28-B_Repealed" [1] "Act of May 26, 1999, 76th Leg., ch. 923, § 5, 1999 Tex. Gen. Laws 3645",
+  hist 41 "Sec_1_Authority_To_Adopt_These_Regulations" [2] "Order of 9-27-2005, § 1",
+  hist 42 "Sec_1.03_-_Purpose_Of_Infrastructure_Regulations" [2] "Order of 12-18-2018, § 1.03; Order of 7-9-2019; Order of 9-29-2020; Order of 9-28-2021",
+  hist 42 "Appendix_I_Button_Detail_For:_Knuckle_Configuration" [1]
+    "Order of 12-18-2018, app. I; Order of 7-9-2019; Order of 9-29-2020; Order of 9-28-2021; Order of 10-10-2023"
+    (issues := [.typo "prints \"; ;\" before the last order"]),
+  hist 42 "30_TAC_Section_285.90(7)" [4] "Ord. of 5-5-2009, § 285.90",
+  hist 42 "Scenic_Districts_Map" [2] "Order of 1-9-2007",
+  cap 42 "Subchapter_42E_-_Water_Well_Regulations" [1] "Rules Of Harris County For The Placement Of Waterwells"]
+
+def ch41sameAs : List SameAs := [
+  { src := src 41 "Sec_26_Repealed", canon := src 41 "Sec_25_Repealed", cluster := "D064" },
+  { src := src 41 "Sec_27_Repealed", canon := src 41 "Sec_25_Repealed", cluster := "D064" }]
+
+/-! ## Chapters 48 and 50 -/
+
+def ch48to50 : List Norm := [
+  { id := "48B.background.purpose", src := src 48 "Background,_Equity_Guidelines" [5], kind := .purpose, who := .county,
+    act := "to act on the goals and priority outcomes of the strategic plan, a common understanding of equity is required across county departments; the equity guidelines are intended to serve as a common definition to be implemented across the county; the document is initial guidance and will continue to evolve",
+    issues := [.typo "\"the equity guidelines encumbered in this document\": \"encumbered\" where \"embodied\" or \"encompassed\" is meant"] },
+  { id := "48.fc.findings.commit", src := src 48 "Findings:" [7], kind := .purpose, who := .county,
+    act := "Harris County is committed to being an agent of change for its citizens and the development of its community" },
+  { id := "48.fc.findings.comply", src := src 48 "Findings:" [21], kind := .purpose, who := .county,
+    act := "Harris County will continue to comply with state and/or federal laws, or County agreements governing access to certain databases, in conducting required and necessary criminal history investigations, while balancing the interest in providing employment opportunities to those with prior convictions in positions with no statutory prohibition against employment",
+    refs := [.stub "federal"] },
+  { id := "48.fc.purpose", src := src 48 "Purpose:" (lns 1 5), kind := .purpose, who := .commissionersCourt,
+    act := "the Harris County Fair Chance Policy is adopted to ensure that Harris County's hiring practices: do not unfairly deny people with arrest and conviction records employment with the County; encourage reintegration and rehabilitation of people with criminal histories to create stronger, healthier and safer communities; address challenges with community members being denied gainful employment on account of criminal history; use criminal history checks fairly and in a way limited to convictions relevant to the position and consistent with business necessity" },
+  { id := "50.1.02.countyProject", src := src 50 "Sec_1.02_Purpose,_Relocation_Assistance" [1], kind := .definition,
+    term := "County Project",
+    act := "a program or project undertaken by Harris County or the Harris County Flood Control District (\"hereinafter County Project\")" },
+  { id := "50.1.02.scope", src := src 50 "Sec_1.02_Purpose,_Relocation_Assistance" [1], kind := .scope,
+    act := "the regulations establish a uniform policy for the fair and equitable treatment of persons displaced as a direct result of a County Project",
+    refs := [.norm "50.1.02.countyProject"] },
+  { id := "50.1.02.purpose", src := src 50 "Sec_1.02_Purpose,_Relocation_Assistance" [1], kind := .purpose,
+    act := "the primary purpose is to ensure that displaced persons do not suffer disproportionate injuries as a result of programs and projects designed for the benefit of the public as a whole, and to minimize the hardship of displacement on them" },
+  { id := "50.donations.scope", src := src 50 "Sec_2_Scope,_Donations_Of_Food_Or_Water" [1], kind := .scope,
+    act := "the policy provides guidelines for parties interested in donating food or water to Harris County and for Commissioners Court acceptance of the donations" },
+  { id := "50.donations.purpose", src := src 50 "Sec_2_Scope,_Donations_Of_Food_Or_Water" [1], kind := .purpose,
+    act := "the policy is to ensure that donations of food or water comply strictly with local law, state law, federal law and County policy objectives for the safety of Harris County residents" }]
+
+def ch48to50Asides : List Aside := [
+  { src := src 48 "Subchapter_48A_-_County_Code_Of_Conduct" [1, 3], kind := .history, gloss := "December 2019; November 2019",
+    issues := [.ambiguous "the title page carries two dates, December 2019 and November 2019"] },
+  cap 48 "Subchapter_48A_-_County_Code_Of_Conduct" [2] "Harris County Code of Conduct",
+  cap 48 "Subchapter_48B_-_Equity_Guidelines" [1] "Harris County Equity Guidelines",
+  { src := src 48 "Background,_Equity_Guidelines" (lns 1 4), kind := .recital,
+    gloss := "national events of 2012-2016; Commissioners Court's June 30, 2020 resolution declaring racism and sexism a public health crisis; the March 30, 2021 ARPA equity framework; HCFCD's 2022 prioritization framework; the 2024 Chief Equity Officer and strategic plan framework",
+    refs := [.ext "American Rescue Plan Act (ARPA) 2021"] },
+  cap 48 "Background,_Equity_Guidelines" [6] "Endnotes",
+  { src := src 48 "Background,_Equity_Guidelines" [7, 8, 9, 10], kind := .bibliography, gloss := "endnotes 1-4",
+    issues := [.typo "endnote 3 (line 9) dates the March 30, 2021 agenda \"(June 2020)\""] },
+  { src := src 48 "Background,_Equity_Guidelines" [11], kind := .bibliography, gloss := "endnote 5",
+    issues := [.differs (.county 48 "Background,_Equity_Guidelines" [9]) "D452" "endnote 5 cites the March 26, 2024 agenda where endnote 3 cites March 30, 2021; both carry \"(June 2020)\"",
+               .typo "endnote 5 dates the March 26, 2024 agenda \"(June 2020)\""] },
+  hist 48 "Background,_Equity_Guidelines" [12] "Order of 7-15-2024",
+  { src := src 48 "Findings:" ([1, 2, 3, 4, 5, 6, 8] ++ lns 9 20), kind := .recital,
+    gloss := "whereas clauses of the Fair Chance Policy: barriers from arrest and conviction records; fair chance policies elsewhere; the policy's approach; disparate impact; discrimination against people with criminal histories; ten expected results of giving them employment opportunities; state and federal disqualification requirements" },
+  hist 48 "Findings:" [22] "Order of 1-4-2022(1), intro. ¶",
+  hist 48 "Purpose:" [6] "Order of 1-4-2022(1), intro. ¶",
+  hist 50 "Sec_1.02_Purpose,_Relocation_Assistance" [2] "Order of 6-12-2018, § 1.02",
+  hist 50 "Sec_2_Scope,_Donations_Of_Food_Or_Water" [2] "Order of 5-25-2021"]
+
+/-! ## The shard -/
+
+def norms : List Norm := ch1to3 ++ ch5to16 ++ ch19to20 ++ ch28to34 ++ ch36 ++ ch36acronyms ++ ch38to42 ++ ch48to50
+def sameAs : List SameAs :=
+  [{ src := src 15 "Attachment_D_County_Inventory_Management" [4],
+     canon := src 15 "Subchapter_15B_-_Federal_Procurement_Policy" [5], cluster := "D144" }] ++ ch41sameAs
+def asides : List Aside :=
+  ch1to3Asides ++ ch5to16Asides ++ ch19to20Asides ++ ch28to34Asides ++ ch36Asides ++ ch38to42Asides ++ ch48to50Asides
+
+def shard : Shard := { id := "S44", items := items, norms := norms, sameAs := sameAs, asides := asides }
+
+#guard shard.problems.isEmpty
+
+end TxLaw.Harris.Norms.S44

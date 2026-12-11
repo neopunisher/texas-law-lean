@@ -527,4 +527,104 @@ example : let s : Sale := { day := { weekday := .friday }, minute := 30, seller 
                             place := { orderUntil := 2 * 60 }, lateHoursCertificate := true }
     !Malt.permitted s && Malt.permitted { s with place.incorporated := false } := by decide
 
+namespace CaseLaw
+
+/-- `between`, `Liquor.a3` and every window test; `between_readings_part_at_one_two_and_noon`. -/
+def whereTimeWindowsEnd : OpenQuestion where
+  sections := [(.AL, "105.01"), (.AL, "105.03"), (.AL, "105.05")]
+  question := "Does a window 'between' two times in §§ 105.03(b)-(c) and 105.05(b)-(c) include \
+    its closing instant (so that a mixed beverage sale at exactly 1 a.m. Sunday, 2 a.m. under \
+    § 105.03(c), or a Sunday noon sale without food is in the earlier window), and is exactly \
+    10 a.m. or 9 p.m. 'before 10 a.m. or after 9 p.m.' under § 105.01(a)(3)?"
+  assumed := "Half-open windows: the opening instant is in, the closing instant out (`between`, \
+    not `betweenClosed`); exactly 10 a.m. and exactly 9 p.m. are permitted under § 105.01(a)(3) \
+    (`Liquor.a3`)."
+
+/-- `Liquor.b`, `Liquor.prohibited`; `b_is_what_closes_the_monday`. -/
+def mondayAfterSundayHoliday : OpenQuestion where
+  sections := [(.AL, "105.01"), (.GV, "311.021")]
+  question := "When Christmas Day or New Year's Day falls on a Sunday, does § 105.01(b) \
+    ('Subsection (a) ... applies to the following Monday') close the whole Monday as (a)(1) \
+    closes the holiday, or only apply (a)(3) hours as on any other Monday?"
+  assumed := "The whole Monday is closed, as (a)(1) closes the holiday; otherwise (b) has no \
+    effect (§ 311.021(2)) (`Liquor.b`, `Liquor.prohibited`)."
+
+/-- `Malt.permitted`, `Mixed.permitted`; `sunday_sentence_names_only_selling`. -/
+def sundaySellCarriesOtherVerbs : OpenQuestion where
+  sections := [(.AL, "105.03"), (.AL, "105.05")]
+  question := "The Sunday sentences of §§ 105.03(b) and 105.05(b), and § 105.05(b)(1)-(2), say \
+    only 'sell'. Do they also permit offering for sale (and, for malt beverages, delivering) in \
+    those Sunday hours?"
+  assumed := "Yes: the Sunday 'sell' carries the other verbs (`Malt.permitted`, \
+    `Mixed.permitted`), not verb by verb (`Malt.permittedLiteral`, `Mixed.permittedLiteral`)."
+
+/-- `Liquor.permittedWithExceptions`, `Mixed.governs`. -/
+def mixedBeverageDeliveryOfLiquor : OpenQuestion where
+  sections := [(.AL, "105.01"), (.AL, "105.03")]
+  question := "§ 105.01(a) bars delivering liquor 'Except as provided in Section 105.03', but \
+    § 105.03 speaks only of selling and offering for sale. Does a mixed beverage permittee's \
+    delivery of liquor at a time § 105.03 permits sales fall within the exception?"
+  assumed := "No: § 105.03 excepts only selling and offering, so delivery stays under § 105.01(a) \
+    (`Mixed.governs`, `Liquor.permittedWithExceptions`)."
+
+/-- `distillery_is_not_on_the_list`, `distributor_and_brewer_are_not_on_any_list`. -/
+def specialHoursSectionsPrevail : OpenQuestion where
+  sections := [(.AL, "105.01"), (.AL, "105.05"), (.AL, "105.051"), (.AL, "105.081"),
+    (.AL, "105.082"), (.GV, "311.026")]
+  question := "§§ 105.081, 105.051 and 105.082 allow sales or deliveries at times §§ 105.01(a) \
+    and 105.05(a) forbid, and neither general section lists them as exceptions. Do the special \
+    sections prevail under § 311.026(b)?"
+  assumed := "Yes, each prevails for the holder it names; the text shows no manifest intent that \
+    the general provision prevail. They are not folded into `Liquor.permitted` or \
+    `Malt.permitted`."
+
+/-- `Mixed.d`; `any_part_is_in_105_05_d_only`. -/
+def mixedPartialLateHours : OpenQuestion where
+  sections := [(.AL, "105.03"), (.AL, "105.05")]
+  question := "Under § 105.03(d), may a commissioners court or city adopt only part of the \
+    midnight-to-2 a.m. extended hours for mixed beverages, given that § 105.05(d) says 'or any \
+    part of the extended hours' and § 105.03(d) does not?"
+  assumed := "No: only an adoption of all the extended hours makes any of them effective under \
+    § 105.03(d) (`Mixed.d`)."
+
+/-- `Malt.d`. -/
+def maltPartialLateHoursFromMidnight : OpenQuestion where
+  sections := [(.AL, "105.05")]
+  question := "When a commissioners court or city adopts 'any part of the extended hours' under \
+    § 105.05(d), which part may it adopt: must it run from midnight, or may it be any interval \
+    between midnight and 2 a.m.?"
+  assumed := "A part runs from midnight to the adopted end (`Place.orderUntil`, \
+    `Place.ordinanceUntil`, `Malt.d`)."
+
+/-- `WineMalt.permitted`, `WineMalt.standIn`; `wine_malt_105_04_does_not_say_whose`. -/
+def wineMaltBorrowsWhoseHours : OpenQuestion where
+  sections := [(.AL, "105.04"), (.AL, "105.05"), (.AL, "29.01")]
+  question := "§ 105.04 gives wine and malt beverage retailers 'the same' hours as § 105.05, \
+    which prescribes different hours for different holders ((b)(1), (b)(2), (c), (d)). Whose \
+    § 105.05 hours does each § 105.04 permittee take?"
+  assumed := "The on-premise permit takes a retail dealer's on-premise licence's hours and the \
+    off-premise permit a retail dealer's off-premise licence's, without late hours \
+    (`WineMalt.standIn`, `WineMalt.permitted`)."
+
+/-- `Place.describedByC`, and through it `Mixed.c`, `Mixed.d`, `Malt.c`, `Malt.d`. -/
+def largeCountyReachesSmallCity : OpenQuestion where
+  sections := [(.AL, "105.03"), (.AL, "105.05")]
+  question := "Are premises inside a city below the population thresholds of §§ 105.03(c) and \
+    105.05(c), but in a county above them, 'in a city or county' (c) describes, so that late hours \
+    apply there without a (d) ordinance?"
+  assumed := "Yes: a large county brings all premises in it within (c), whatever the city \
+    (`Place.describedByC`)."
+
+theorem whereTimeWindowsEnd_settled : Settled whereTimeWindowsEnd := sorry
+theorem mondayAfterSundayHoliday_settled : Settled mondayAfterSundayHoliday := sorry
+theorem sundaySellCarriesOtherVerbs_settled : Settled sundaySellCarriesOtherVerbs := sorry
+theorem mixedBeverageDeliveryOfLiquor_settled : Settled mixedBeverageDeliveryOfLiquor := sorry
+theorem specialHoursSectionsPrevail_settled : Settled specialHoursSectionsPrevail := sorry
+theorem mixedPartialLateHours_settled : Settled mixedPartialLateHours := sorry
+theorem maltPartialLateHoursFromMidnight_settled : Settled maltPartialLateHoursFromMidnight := sorry
+theorem wineMaltBorrowsWhoseHours_settled : Settled wineMaltBorrowsWhoseHours := sorry
+theorem largeCountyReachesSmallCity_settled : Settled largeCountyReachesSmallCity := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.AL.AlcoholHoursOfSale

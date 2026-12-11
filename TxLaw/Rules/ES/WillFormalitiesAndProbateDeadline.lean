@@ -600,7 +600,7 @@ example :
 /-! ### Questions for case law
 
 Each answer above that needed a choice, written as a question the courts
-settle (see `OpenQuestion` in `TxLaw.Rules.Core`). No `Settled` claim is made. -/
+settle (see `OpenQuestion` in `TxLaw.Rules.Core`). Each `Settled` stub is a sorry until case law is cited. -/
 
 namespace CaseLaw
 
@@ -631,6 +631,29 @@ def weekendOutsideFilingPeriods : OpenQuestion where
   question := "Does Gov't Code § 311.014(b) move 'the fourth anniversary' in § 256.003(c) \
     and § 501.006(a)(3), where the anniversary sets no time for anyone to act?"
   assumed := "No: those use the unextended anniversary; (a) and (b) use `Probate.deadline`."
+
+/-- `s051_3`, `formallyValid`: unqualified witnesses are ignored. -/
+def unqualifiedExtraWitness : OpenQuestion where
+  sections := [(.ES, "251.051")]
+  question := "Under § 251.051(3), is a will attested by two qualifying witnesses still \
+    validly attested when another person who does not qualify (under 14, not credible, or \
+    not signing in the testator's presence) also subscribed as a witness?"
+  assumed := "Yes: only qualifying witnesses are counted and two suffice (`s051_3`)."
+
+/-- `s003c`: "subsequently offered" read as offered after the purchase. -/
+def subsequentlyOffered : OpenQuestion where
+  sections := [(.ES, "256.003")]
+  question := "In § 256.003(c), is a will 'subsequently offered for probate' one offered \
+    after the purchase from the heirs, or one offered after the fourth anniversary?"
+  assumed := "After the purchase, and the purchase strictly after the unextended fourth \
+    anniversary (`s003c`)."
+
+theorem leapDayAnniversary_settled : Settled leapDayAnniversary := sorry
+theorem holographicSignedByOther_settled : Settled holographicSignedByOther := sorry
+theorem lostWillPresented_settled : Settled lostWillPresented := sorry
+theorem weekendOutsideFilingPeriods_settled : Settled weekendOutsideFilingPeriods := sorry
+theorem unqualifiedExtraWitness_settled : Settled unqualifiedExtraWitness := sorry
+theorem subsequentlyOffered_settled : Settled subsequentlyOffered := sorry
 
 end CaseLaw
 

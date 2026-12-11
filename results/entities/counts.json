@@ -1,0 +1,194 @@
+{
+ "tx-governor": {
+  "mentions": 3975,
+  "places": 2313
+ },
+ "federal": {
+  "mentions": 3639,
+  "places": 2680
+ },
+ "harris": {
+  "mentions": 3184,
+  "places": 1499
+ },
+ "tx-supreme": {
+  "mentions": 1322,
+  "places": 599
+ },
+ "TX": {
+  "mentions": 1183,
+  "places": 812
+ },
+ "tx-house": {
+  "mentions": 714,
+  "places": 534
+ },
+ "houston": {
+  "mentions": 649,
+  "places": 360
+ },
+ "tx-senate": {
+  "mentions": 492,
+  "places": 368
+ },
+ "tx-cca": {
+  "mentions": 481,
+  "places": 262
+ },
+ "MX": {
+  "mentions": 300,
+  "places": 173
+ },
+ "OK": {
+  "mentions": 149,
+  "places": 37
+ },
+ "NM": {
+  "mentions": 120,
+  "places": 21
+ },
+ "us-congress": {
+  "mentions": 90,
+  "places": 66
+ },
+ "LA": {
+  "mentions": 90,
+  "places": 30
+ },
+ "DC": {
+  "mentions": 83,
+  "places": 61
+ },
+ "CO": {
+  "mentions": 57,
+  "places": 23
+ },
+ "AR": {
+  "mentions": 56,
+  "places": 19
+ },
+ "tx-legislature": {
+  "mentions": 49,
+  "places": 37
+ },
+ "neighbor-of-TX:AR|LA|NM|OK": {
+  "mentions": 36,
+  "places": 21
+ },
+ "AL": {
+  "mentions": 14,
+  "places": 7
+ },
+ "FL": {
+  "mentions": 13,
+  "places": 6
+ },
+ "MS": {
+  "mentions": 13,
+  "places": 8
+ },
+ "AK": {
+  "mentions": 9,
+  "places": 7
+ },
+ "VA": {
+  "mentions": 9,
+  "places": 7
+ },
+ "MO": {
+  "mentions": 8,
+  "places": 3
+ },
+ "CA": {
+  "mentions": 8,
+  "places": 8
+ },
+ "NC": {
+  "mentions": 6,
+  "places": 4
+ },
+ "MN": {
+  "mentions": 6,
+  "places": 3
+ },
+ "UT": {
+  "mentions": 5,
+  "places": 2
+ },
+ "KY": {
+  "mentions": 4,
+  "places": 4
+ },
+ "MD": {
+  "mentions": 4,
+  "places": 2
+ },
+ "VT": {
+  "mentions": 4,
+  "places": 2
+ },
+ "ME": {
+  "mentions": 4,
+  "places": 2
+ },
+ "IN": {
+  "mentions": 3,
+  "places": 2
+ },
+ "TN": {
+  "mentions": 3,
+  "places": 3
+ },
+ "DE": {
+  "mentions": 3,
+  "places": 2
+ },
+ "WV": {
+  "mentions": 3,
+  "places": 2
+ },
+ "MA": {
+  "mentions": 3,
+  "places": 2
+ },
+ "MX-COA": {
+  "mentions": 2,
+  "places": 2
+ },
+ "MX-NLE": {
+  "mentions": 2,
+  "places": 2
+ },
+ "MX-TAM": {
+  "mentions": 2,
+  "places": 2
+ },
+ "KS": {
+  "mentions": 2,
+  "places": 2
+ },
+ "IL": {
+  "mentions": 1,
+  "places": 1
+ },
+ "IA": {
+  "mentions": 1,
+  "places": 1
+ },
+ "SC": {
+  "mentions": 1,
+  "places": 1
+ },
+ "GA": {
+  "mentions": 1,
+  "places": 1
+ },
+ "NY": {
+  "mentions": 1,
+  "places": 1
+ },
+ "WI": {
+  "mentions": 1,
+  "places": 1
+ }
+}

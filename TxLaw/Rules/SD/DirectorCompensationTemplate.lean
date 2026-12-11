@@ -396,4 +396,21 @@ example : maxPay (template .ch4013) 50 = maxPay (template .ch4013) 48 := by deci
 -- 47 meetings: $7,050, short of the cap.
 example : maxPay (template .ch4013) 47 = 7_050_00 := by decide
 
+namespace CaseLaw
+
+/-- `reimbursed`, `readings_part_outside_4013` and `ch3793_and_ch4013_compared` depend on this. -/
+def reimbursementCumulative : OpenQuestion where
+  sections := [(.SD, "3793.0207"), (.SD, "3862.058"), (.LG, "375.070"), (.GV, "311.026")]
+  question := "In chapters 3793 and 3862, where no subsection like § 4013.0202(c) excludes \
+    LG § 375.070, does § 3793.0207(b) / § 3862.058(b) (reimbursement for 'necessary and \
+    reasonable expenses' of the board's duties) displace LG § 375.070 (reimbursement for \
+    'necessary expenses' of a director's duties), or do both entitlements apply together?"
+  assumed := "Both apply together (`reimbursed`): an expense is reimbursed if either (b) or, \
+    where (c) does not exclude it, LG § 375.070 grants it; the (b)-only reading is \
+    `reimbursedBOnly`."
+
+theorem reimbursementCumulative_settled : Settled reimbursementCumulative := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.SD.DirectorCompensationTemplate

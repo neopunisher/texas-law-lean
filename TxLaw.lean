@@ -1,6 +1,9 @@
 import TxLaw.Model
 import TxLaw.Corpus
+import TxLaw.Entities
 import TxLaw.Check
-import TxLaw.Rules.Theft
+import TxLaw.Rules
 import TxLaw.Houston.Check
+import TxLaw.Houston.DefsCheck
 import TxLaw.Harris
+import TxLaw.Cases.Harness

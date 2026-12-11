@@ -553,4 +553,83 @@ example : s046c { positions := [.stateEmployee], lwopEntireMonth := true } = 0 :
 example : paidInMonth (List.replicate 24 { positions := [.stateEmployee] }) 23 = 0 ∧
     paidInMonth (List.replicate 24 { positions := [.stateEmployee] }) 24 = 20_00 := by decide
 
+namespace CaseLaw
+
+/-- `amount`, `s044b`, `bYears`; see `a_and_b_part_at_44`. -/
+def amountStopsAt42Years : OpenQuestion where
+  sections := [(.GV, "659.044")]
+  question := "Does monthly longevity pay keep rising by $20 every two years after 42 years of \
+    lifetime service credit under § 659.044(a), or does it stop at the last increase year \
+    listed in (b) and (c), the 42nd?"
+  assumed := "It stops at the 42nd year, $420 a month: (b)-(c) are read as the exhaustive \
+    list of increases (`s044b`, `amount`)."
+
+/-- `s044e2B`, `s044e`, `amount`; see `e2B_negative_difference`. -/
+def e2BNegativeDifference : OpenQuestion where
+  sections := [(.GV, "659.044")]
+  question := "Under § 659.044(e)(2)(B), when the amount paid by the department under (ii) \
+    exceeds $7 for each hazardous year under (i), is the 'difference' zero, or the absolute \
+    difference?"
+  assumed := "Zero: the negative difference is truncated (`s044e2B`, Nat subtraction)."
+
+/-- `s044e2B`, `Employee.hdpReceived`. -/
+def e2BiiIsMonthlyPay : OpenQuestion where
+  sections := [(.GV, "659.044"), (.GV, "659.303")]
+  question := "In § 659.044(e)(2)(B)(ii), is 'the amount paid by the department for each year \
+    served in a hazardous duty position' the per-year rate times the years, i.e. the monthly \
+    hazardous duty pay the employee receives, or the per-year rate alone?"
+  assumed := "The per-year amount times the years, aggregated like (i) and (e)(2)(A), which \
+    equals the monthly hazardous duty pay `hdpReceived` (`s044e2B`)."
+
+/-- `hazardYears`, `s044e1`, `s044e2A`, `s044e2B`. -/
+def eCountsWholeYears : OpenQuestion where
+  sections := [(.GV, "659.044")]
+  question := "Under § 659.044(e)(1) and (e)(2), are the '$4 for each year' and '$7 for each \
+    year' counted in completed whole years only, or is a partial year prorated?"
+  assumed := "Completed whole years only (`hazardYears`, `s044e1`)."
+
+/-- `s043`, `s043b`. -/
+def schoolRouteIsAdditional : OpenQuestion where
+  sections := [(.GV, "659.043")]
+  question := "Is § 659.043(b) an added route past (a)(2) for Texas School for the Blind and \
+    Visually Impaired and Texas School for the Deaf employees, so that one who meets (a)(2) \
+    itself is entitled even without full-time paid status on the first scheduled workday, or \
+    does (b)'s test replace (a)(2) for them?"
+  assumed := "An added route: (a)(2) or (b) suffices, and (a)(1) and (a)(3) still apply \
+    (`s043`)."
+
+/-- `s046f`, `credit`. -/
+def f2NeedsPositiveMaximum : OpenQuestion where
+  sections := [(.GV, "659.046"), (.GV, "659.303")]
+  question := "Under § 659.046(f)(2), is a Texas Juvenile Justice Department employee whom the \
+    department may pay no hazardous duty pay under § 659.303 'receiving the maximum amount', \
+    so that the hazardous duty period is excluded from credit?"
+  assumed := "No: (f)(2) requires a positive maximum that is being received (`s046f`)."
+
+/-- `s046d`, `s046c`, `creditThrough`. -/
+def lateStartMonth : OpenQuestion where
+  sections := [(.GV, "659.046"), (.GV, "659.047")]
+  question := "Under § 659.046(a) and (d), does an employee who begins work after the first \
+    workday of a month accrue any lifetime service credit for that month (whole or partial)?"
+  assumed := "No: credit is counted in whole calendar months and a month begun after the \
+    first workday earns none (`s046d`, `s046c`)."
+
+/-- `entitled`, `amount`. -/
+def fRetireeMustMeet043 : OpenQuestion where
+  sections := [(.GV, "659.043"), (.GV, "659.044")]
+  question := "Must a § 659.044(f) employee (retired before June 1, 2005, returned before \
+    September 1, 2005) still meet § 659.043(a) each month to receive the frozen amount?"
+  assumed := "Yes: (f) fixes the amount but § 659.043 still governs entitlement (`entitled`)."
+
+theorem amountStopsAt42Years_settled : Settled amountStopsAt42Years := sorry
+theorem e2BNegativeDifference_settled : Settled e2BNegativeDifference := sorry
+theorem e2BiiIsMonthlyPay_settled : Settled e2BiiIsMonthlyPay := sorry
+theorem eCountsWholeYears_settled : Settled eCountsWholeYears := sorry
+theorem schoolRouteIsAdditional_settled : Settled schoolRouteIsAdditional := sorry
+theorem f2NeedsPositiveMaximum_settled : Settled f2NeedsPositiveMaximum := sorry
+theorem lateStartMonth_settled : Settled lateStartMonth := sorry
+theorem fRetireeMustMeet043_settled : Settled fRetireeMustMeet043 := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.GV.StateLongevityPay

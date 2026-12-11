@@ -528,4 +528,105 @@ example : s021_a { max := 584_00, min := 94_00 }
 example : s021_a8 { base := {}, waiting := { daysUnemployed := 6 } } = false
     ∧ s021_a8 { base := {}, waiting := { available := false } } = false := by decide
 
+/-! ### Questions only case law can settle
+
+Each reading above that needed a choice, written as a question the courts settle. Proved by
+`sorry` on purpose: see `OpenQuestion` in `TxLaw.Rules.Core`. -/
+
+namespace CaseLaw
+
+/-- `BasePeriod`, used by both `s002_a` and `s021_a6A`/`s021_a6B`. -/
+def wagesAreWageCredits : OpenQuestion where
+  sections := [(.LA, "207.002"), (.LA, "207.021"), (.LA, "207.004")]
+  question := "Are the base-period 'wages' of § 207.002(a) and the 'benefit wage credits' of \
+    § 207.021(a)(6) the same quarterly figures, or can § 207.004(b) (no reuse of wages) make \
+    the credits smaller than the wages?"
+  assumed := "The same figures (`BasePeriod`); § 207.004(b) is not modelled."
+
+/-- `s002_a` and `cents_first_can_lose_a_dollar`. -/
+def rateFromExactWages : OpenQuestion where
+  sections := [(.LA, "207.002"), (.LA, "207.006")]
+  question := "When 1/25 of the best quarter's wages under § 207.002(a) is not a whole cent, \
+    does § 207.006 raise the exact amount to the next $1, or is the fraction of a cent dropped \
+    first (so $2,500.01 gives $101 or $100)?"
+  assumed := "The exact amount is raised to the next $1 (`s002_a`)."
+
+/-- `s002_c` and `c_silent_on_a_fraction_of_a_cent`. -/
+def fractionOfACent : OpenQuestion where
+  sections := [(.LA, "207.002")]
+  question := "§ 207.002(c)(1)-(2) speak of 1-49 and 50-99 cents. How is a computed maximum or \
+    minimum adjusted when its fraction of a dollar falls outside both limbs, e.g. $545.496 \
+    (between 49 and 50 cents)?"
+  assumed := "To the nearest multiple of $1, the words both limbs use (`s002_c`): $545, not \
+    $546 as rounding to the cent first would give (`s002_cCentsFirst`)."
+
+/-- `s002_limits` and `c_is_not_s006`. -/
+def cNotS006ForLimits : OpenQuestion where
+  sections := [(.LA, "207.002"), (.LA, "207.006")]
+  question := "Are the statewide maximum and minimum weekly benefit amounts adjusted by \
+    § 207.002(c) (round to nearest $1) or by § 207.006 (always up to the next $1)?"
+  assumed := "§ 207.002(c), as the specific rule (`s002_limits`); § 207.006 applies to the \
+    individual's rate (`s002_a`)."
+
+/-- `s002_cDash1` and `cDash1_binds_on_the_rise_only`. -/
+def decreaseUnlimited : OpenQuestion where
+  sections := [(.LA, "207.002")]
+  question := "§ 207.002(c-1) and (d) speak only of increases. When the computed maximum or \
+    minimum is lower than last year's, does it take effect as computed?"
+  assumed := "Yes: a lower computed amount is taken as computed (`s002_cDash1`)."
+
+/-- `s002_aDash2`, `benefitAmount` and `cDash1_reaches_the_rate`. -/
+def aDash2CapAfterCDash1 : OpenQuestion where
+  sections := [(.LA, "207.002")]
+  question := "Is the cap in § 207.002(a-2), 'the maximum weekly benefit amount computed under \
+    Subsection (b)', the maximum as (c) and the $14 limit of (c-1) leave it, or (b)'s 47.6 \
+    percent alone?"
+  assumed := "The maximum as (c) and (c-1) leave it (`s002_limits` fed to `s002_aDash2`); \
+    otherwise (c-1) would have no effect on a payment."
+
+/-- `s002_e` and `e_holds_the_ceiling_not_the_floor`. -/
+def eHoldsTheCeiling : OpenQuestion where
+  sections := [(.LA, "207.002")]
+  question := "In § 207.002(e), is 'the maximum benefit amount payable to an individual' on \
+    the claim date the statewide maximum then in force, or the individual's own rate then; \
+    and does a rise in the minimum during the benefit year raise a rate at the old minimum?"
+  assumed := "The statewide maximum on the claim date is held for the benefit year; the \
+    minimum is the one in force for each benefit period under (a-2), so the rate rises \
+    (`s002_e`)."
+
+/-- `s021_a7`. -/
+def a7WhichBenefitAmount : OpenQuestion where
+  sections := [(.LA, "207.021")]
+  question := "In § 207.021(a)(7), is 'the individual's benefit amount' the amount for the \
+    new benefit year, or the amount from the most recent prior benefit year?"
+  assumed := "The present benefit amount, as in (a)(6)(B) (`s021_a7`)."
+
+/-- `s021_b5`, `s021_b` and `s021_a8`. -/
+def b5EitherFails : OpenQuestion where
+  sections := [(.LA, "207.021")]
+  question := "Under § 207.021(b)(5), is a week barred as a waiting period week when the \
+    individual fails either (a)(3) (able) or (a)(4) (available), or only when both fail?"
+  assumed := "Either failure bars the week (`s021_b5`)."
+
+/-- `s021_a8` and `WaitingWeek`. -/
+def waitingPeriodIsOneWeek : OpenQuestion where
+  sections := [(.LA, "207.021")]
+  question := "Is the 'waiting period of at least seven consecutive days' of § 207.021(a)(8) \
+    met by one 'waiting period week' that (b) lets count, or can it require more than one \
+    week, each tested under (b)?"
+  assumed := "One week of at least seven consecutive days that (b) lets count (`s021_a8`)."
+
+theorem wagesAreWageCredits_settled : Settled wagesAreWageCredits := sorry
+theorem rateFromExactWages_settled : Settled rateFromExactWages := sorry
+theorem fractionOfACent_settled : Settled fractionOfACent := sorry
+theorem cNotS006ForLimits_settled : Settled cNotS006ForLimits := sorry
+theorem decreaseUnlimited_settled : Settled decreaseUnlimited := sorry
+theorem aDash2CapAfterCDash1_settled : Settled aDash2CapAfterCDash1 := sorry
+theorem eHoldsTheCeiling_settled : Settled eHoldsTheCeiling := sorry
+theorem a7WhichBenefitAmount_settled : Settled a7WhichBenefitAmount := sorry
+theorem b5EitherFails_settled : Settled b5EitherFails := sorry
+theorem waitingPeriodIsOneWeek_settled : Settled waitingPeriodIsOneWeek := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.LA.UnemploymentBenefitAmount

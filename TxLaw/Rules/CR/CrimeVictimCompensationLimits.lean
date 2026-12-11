@@ -450,4 +450,41 @@ example :
   simp [relocationPaid, victimRelocationPaid, c, c1Victim, claimantAmounts, paidClaimant,
     c1Other, c3, total]
 
+namespace CaseLaw
+
+/-- `paidClaimant`, `claimantAmounts`, `relocationPaid`, `award` depend on this. -/
+def nonClaimantC1Payee : OpenQuestion where
+  sections := [(.CR, "56B.106"), (.CR, "56B.154"), (.CR, "56B.003")]
+  question := "Art. 56B.106(c-1) says a dependent, a two-year co-resident family member or a \
+    household member of any victim 'may receive compensation' for relocation and rent; art. \
+    56B.154 allows payment only to a claimant or a victim. May a person (c-1) names who is not a \
+    claimant under art. 56B.003(2) be paid relocation or rent in their own right?"
+  assumed := "No: only households with `isClaimant && c1Other` are paid (`paidClaimant`); the \
+    specific payee rule of art. 56B.154 is read as controlling (c-1)'s general grant."
+
+/-- `relocationPaid` (the deceased-victim branch) depends on this. -/
+def deceasedVictimC2Options : OpenQuestion where
+  sections := [(.CR, "56B.106")]
+  question := "When the victim is deceased, does art. 56B.106(c-2)(1) ('one victim and one \
+    claimant') remain available alongside (c-2)(2) ('two claimants, if the victim is deceased'), \
+    or is (c-2)(2) the only limit for a deceased victim?"
+  assumed := "Both remain available, and `relocationPaid` uses whichever of (c-2)(1) and \
+    (c-2)(2) pays more."
+
+/-- `b` and `award` depend on this. -/
+def extraordinaryExcessUnderA : OpenQuestion where
+  sections := [(.CR, "56B.106"), (.CR, "56B.003")]
+  question := "When extraordinary pecuniary loss sought under art. 56B.106(b) exceeds $75,000, or \
+    (b)'s catastrophic-injury condition fails, may the unpaid part still be awarded under (a) to \
+    the extent it is also pecuniary loss under art. 56B.003(10)(A) or (B) and (a)'s $50,000 has room?"
+  assumed := "No carry-over: `b` pays the `extraordinary` amount only through (b), capped at \
+    $75,000 and zero when `bMet` fails, and `award` adds nothing of it to (a); callers place \
+    amounts (a) can pay in `ordinary`."
+
+theorem nonClaimantC1Payee_settled : Settled nonClaimantC1Payee := sorry
+theorem deceasedVictimC2Options_settled : Settled deceasedVictimC2Options := sorry
+theorem extraordinaryExcessUnderA_settled : Settled extraordinaryExcessUnderA := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.CR.CrimeVictimCompensationLimits

@@ -645,4 +645,90 @@ example : baseTax (.newResident
 example : baseTax (.rental 600_00 7) = flat 60_00 := rfl
 example : baseTax (.rental 3_000_00 60) = flat 187_50 := rfl
 
+namespace CaseLaw
+
+/-- `Vehicle.weightLb` and `s0215a`: the weight is taken as given. -/
+def whichWeight : OpenQuestion where
+  sections := [(.TX, "152.0215")]
+  question := "§ 152.0215(a) reaches an on-road diesel motor vehicle \"over 14,000 pounds\" \
+    without saying which weight (empty, gross, or rated). Which weight is meant?"
+  assumed := "A single figure supplied as a fact (`Vehicle.weightLb`), compared strictly \
+    against 14,000 in `s0215a`; no particular weight is chosen."
+
+/-- `s024c` and its worked example. -/
+def evenExchangeWhichTaxes : OpenQuestion where
+  sections := [(.TX, "152.024")]
+  question := "§ 152.024(c): \"no transfer of title in an even exchange shall be accomplished \
+    until the taxes have been paid.\" Must both parties' $5 taxes be paid before either \
+    title passes, or may each party's title pass once that party's own tax is paid?"
+  assumed := "Both parties' taxes must be paid before either title passes (`s024c`)."
+
+/-- `s026b_short`, `s026b_long`, `s026b`, `rental_bands_partition`, `rental_cliff`. -/
+def rentalPartDays : OpenQuestion where
+  sections := [(.TX, "152.026")]
+  question := "§ 152.026(b) taxes a rental \"for 30 days or less\" at 10 percent and one \
+    \"for longer than 30 days\" at 6-1/4 percent. How is a part day counted in the length \
+    of the rental?"
+  assumed := "The rental's term is counted in whole days, supplied as a fact \
+    (`s026b_short`, `s026b_long`)."
+
+/-- `s046a`, built on `s026c_shortfall`. -/
+def unpaidPortion : OpenQuestion where
+  sections := [(.TX, "152.046"), (.TX, "152.026")]
+  question := "§ 152.046(a) requires an owner who ceases to use a vehicle for rental to \
+    remit \"any unpaid portion of gross rental receipts tax imposed by Section 152.026\". \
+    Does that mean the shortfall from the § 152.026(c) minimum, or also receipts tax \
+    collected but not yet remitted?"
+  assumed := "The shortfall from the § 152.026(c) minimum after the § 152.046(c) credit \
+    (`s046a`, `s026c_shortfall`); nothing is due under (a) while rental use continues."
+
+/-- `baseTax` on `.newResident` when `s023a` is false. -/
+def newResidentFallback : OpenQuestion where
+  sections := [(.TX, "152.023"), (.TX, "152.022")]
+  question := "A new resident's vehicle that was neither registered in the resident's name \
+    elsewhere nor leased elsewhere does not meet § 152.023(a). What tax applies: the \
+    § 152.022 use tax if it was bought at retail outside the state, and none otherwise?"
+  assumed := "§ 152.022 at 6-1/4 percent if `purchasedAtRetailOutside`, otherwise 0 \
+    (`baseTax`), treating the resident as a Texas resident using the vehicle on Texas \
+    public highways."
+
+/-- `surchargeBase`, `total`, `new_resident_can_pay_more_than_90`. -/
+def surchargeUseFrequency : OpenQuestion where
+  sections := [(.TX, "152.0215"), (.TX, "152.026"), (.TX, "152.002")]
+  question := "§ 152.0215(a) imposes the surcharge on \"every retail sale, lease, or use\". \
+    Is it charged once per acquisition (sale, out-of-state purchase, a new resident's \
+    entry, a § 152.001(1)(D) sale), or also on each rental and each later use of a \
+    vehicle already surcharged? And is the base 0 for an even exchange and a qualifying gift?"
+  assumed := "Once per acquisition; rentals and later use are not separately surcharged; \
+    the base is 0 for an even exchange (§ 152.002(b)(5)) and a § 152.025 gift \
+    (`surchargeBase`)."
+
+/-- `surchargeBase` on a `.transfer` that meets `s094b`, `estate_and_survivorship_exempt`. -/
+def exemptionReachesSurcharge : OpenQuestion where
+  sections := [(.TX, "152.094"), (.TX, "152.0215")]
+  question := "§ 152.094(b) says \"the taxes imposed by this chapter do not apply\" to an \
+    estate-to-distributee or survivorship transfer. Is the § 152.0215 surcharge one of \
+    those taxes, given that § 152.0215(b) speaks of the surcharge and \"the tax imposed \
+    under this chapter\" as two things?"
+  assumed := "Yes: the exemption reaches the surcharge, so such a transfer has surcharge \
+    base 0 (`surchargeBase`)."
+
+/-- `Exact`, `flat` and every amount in the file. -/
+def rounding : OpenQuestion where
+  sections := [(.TX, "152.021"), (.TX, "152.023"), (.TX, "152.026"), (.TX, "152.0215")]
+  question := "§§ 152.021–152.026 and 152.0215 set percentages of amounts in cents without \
+    saying how a result that is a fraction of a cent is rounded. Is it rounded, and how?"
+  assumed := "Not rounded: amounts are kept exactly in ten-thousandths of a cent (`Exact`)."
+
+theorem whichWeight_settled : Settled whichWeight := sorry
+theorem evenExchangeWhichTaxes_settled : Settled evenExchangeWhichTaxes := sorry
+theorem rentalPartDays_settled : Settled rentalPartDays := sorry
+theorem unpaidPortion_settled : Settled unpaidPortion := sorry
+theorem newResidentFallback_settled : Settled newResidentFallback := sorry
+theorem surchargeUseFrequency_settled : Settled surchargeUseFrequency := sorry
+theorem exemptionReachesSurcharge_settled : Settled exemptionReachesSurcharge := sorry
+theorem rounding_settled : Settled rounding := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.TX.MotorVehicleSalesTax

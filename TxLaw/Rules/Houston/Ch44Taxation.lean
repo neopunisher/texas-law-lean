@@ -1,0 +1,681 @@
+import TxLaw.Rules.Core
+import TxLaw.Houston.Gen
+
+/-!
+# Houston Code of Ordinances, Chapter 44, Articles I to III: ad valorem taxes, coin-operated machines, hotel occupancy tax
+
+Written from the printed code (Supplement No. 92; Chapter 44 as amended through
+Ord. No. 2024-146), in three passes:
+
+1. **Types** – money in cents (or whole dollars where the text is in dollars),
+   years, calendar days (`Day` from `TxLaw.Rules.Core`), quarters.
+2. **The text, clause by clause** – Article I: the homestead and over-65
+   exemptions (§§ 44-4, 44-22), the historic site exemption (§ 44-5), the
+   pre-1982 delinquency penalty (§ 44-11), no extensions and no officers in
+   arrears (§ 44-13), partial payments (§§ 44-9, 44-15, 44-16), assignment of
+   judgments and purchase of struck-off property (§§ 44-17, 44-18), refunds
+   (§ 44-19), the five percent revenue limit (§§ 44-24 to 44-28), significant
+   historic structures (§ 44-29), child-care facilities (§ 44-30), refusal of
+   entry (§ 44-7), invalid assessments (§ 44-8); Article II: which machines are
+   taxed, the tax and its quarterly proration, decals, sealing, hearings and
+   penalties (§§ 44-82 to 44-90); Article III: the hotel occupancy tax, its
+   reports, records, penalties and earmarks (§§ 44-101 to 44-107).
+3. **Statements and proofs.**
+
+What the text leaves open, each stated as a theorem:
+
+* **§ 44-11's penalty schedule never applies now.** (c) turns (a) and (b) off for
+  "the calculation of penalty and interest from and after January 1, 1982"; any
+  calculation made today falls under (c) (`penalty_schedule_is_dead`).
+* **Two cross-references to the wrong section.** § 44-83(a) exempts machines
+  "exempt under section 44-89"; § 44-89 is the property owner's offense, and the
+  exemptions are § 44-90. § 44-85(b) speaks of "a game room permit issued under
+  this article"; Article II issues no permit of any kind
+  (`machine_cross_references_broken`).
+* **§ 44-29's recapture can exceed the relief.** It equals "the amount of the
+  tax payable for the preceding fifteen years had the property not been granted
+  tax relief". Read literally, a structure exempt for two years at $10,000 a
+  year repays $150,000, not $20,000; § 44-5(k) by contrast recaptures "the
+  total amount of tax relief granted" (`recapture_29_can_exceed_relief`).
+* **§ 44-29's lettering skips (d)** and (e)(4) refers to "section (a) of this
+  ordinance"; neither changes the rule.
+* **Two homestead percentages for 1987 agree.** §§ 44-4(b) and 44-22(a) both
+  grant 30 percent for 1987 (`homestead_1987_agrees`).
+
+Checked and found consistent: § 44-25's limit and § 44-26's verification are
+exact complements (`verification_is_complement`); the coin machine proration
+never exceeds the annual tax (`proration_le_annual`); the partial-payment rule of
+§ 44-16 applies every cent to the oldest year first and loses none
+(`oldest_first_conserves`); the hotel tax earmark of one percent of the cost of
+occupancy is within the seven percent collected (`earmark_within_tax`).
+
+Choices, each marked "**A choice:**" where made: percentages of money in whole
+cents, rounded down unless the text says up; "within three years after the
+date of the payment" ends on the same calendar date three years later.
+
+Not modelled: the lists and forms of §§ 44-8, 44-9 beyond their conditions;
+paving lien releases (§§ 44-20, 44-21); the state occupation tax amount (an
+input to § 44-83); what the director's rules say (§ 44-105). A reading aid, not
+legal advice.
+-/
+
+namespace TxLaw.Rules.Houston.Ch44Taxation
+
+open TxLaw.Rules
+
+/-- § 44-86 sets the release fee at "the maximum amount permitted under
+§ 2153.453 of the Texas Occupations Code"; §§ 44-4(b) and 44-22(b) administer
+the homestead exemption under the Property Tax Code, whose residence homestead
+section is Tax Code § 11.13; § 44-30 takes child-care facilities "as defined
+under Chapter 11 of the Texas Tax Code". -/
+def cites : List (Code × String) := [(.OC, "2153.453"), (.TX, "11.13"), (.TX, "11.36")]
+
+#guard citesExist cites
+
+/-- The Houston sections this file writes out. -/
+def houstonCites : List String :=
+  ["44-2", "44-4", "44-5", "44-7", "44-8", "44-9", "44-11", "44-13", "44-15", "44-16", "44-17",
+   "44-18", "44-19", "44-22", "44-24", "44-25", "44-26", "44-27", "44-28", "44-29", "44-30",
+   "44-82", "44-83", "44-85", "44-86", "44-87", "44-88", "44-89", "44-90",
+   "44-101", "44-102", "44-103", "44-103.1", "44-104", "44-106", "44-107"]
+
+#guard houstonCites.all fun l =>
+  TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
+
+/-! ## 1. Article I: ad valorem taxes -/
+
+/-- § 44-2: if council does not pass a tax ordinance for a year, "the tax
+ordinance last passed will be considered in force". Rates by year passed
+(`none`: no ordinance that year); the rate in force for `y`. -/
+def rateInForce (passed : Nat → Option Nat) : Nat → Option Nat
+  | 0 => passed 0
+  | y + 1 => match passed (y + 1) with
+    | some r => some r
+    | none => rateInForce passed y
+
+/-- § 44-4(a): the over-65 or disabled homestead exemption, "$260,000.00 for the
+tax year 2022 and for each year thereafter" (whole dollars). Earlier amounts are
+not in the current text. -/
+def over65Exemption (year : Nat) : Option Nat := if 2022 ≤ year then some 260_000 else none
+
+/-- § 44-4(b): the general homestead exemption, percent of market value: "40
+percent ... for the years 1982 through 1984, 30 percent for the years 1985
+through 1987, and 20 percent in 1988 and each subsequent year". -/
+def homesteadPercent (year : Nat) : Nat :=
+  if 1982 ≤ year ∧ year ≤ 1984 then 40
+  else if 1985 ≤ year ∧ year ≤ 1987 then 30
+  else if 1988 ≤ year then 20 else 0
+
+/-- § 44-22(a): "30 percent of the market value ... for the year 1987". -/
+def homesteadPercent44_22 (year : Nat) : Option Nat := if year = 1987 then some 30 else none
+
+/-- § 44-4(b) "shall be administered in a manner consistent with the applicable
+provisions of the state Property Tax Code", read with Tax Code § 11.13(n): a
+percentage exemption that comes to less than $5,000 is $5,000. Whole dollars. -/
+def homesteadExemptionDollars (year market : Nat) : Nat :=
+  let p := market * homesteadPercent year / 100
+  if 0 < homesteadPercent year then max p 5_000 else 0
+
+/-! ### § 44-5: historic sites -/
+
+/-- § 44-5(b): eligible work costs "at least 25 percent of the 'base value'", is
+"performed not earlier than five years before the application", and under a
+certificate of appropriateness. Dollars, years. -/
+def historicEligible (baseValue eligibleCost yearsBefore : Nat) (underCOA : Bool) : Bool :=
+  decide (baseValue ≤ 4 * eligibleCost ∧ yearsBefore ≤ 5) && underCOA
+
+/-- § 44-5(h) "qualifying census tract": poverty rate "at least 20 percent" or
+median family income not over "80 percent of the metropolitan area median". -/
+def qualifyingTract (povertyPct tractMFI areaMFI : Nat) : Bool :=
+  20 ≤ povertyPct || 100 * tractMFI ≤ 80 * areaMFI
+
+/-- § 44-5(h): the yearly exemption. (1) expenditures from 25 to under 100
+percent of base value: the expenditures; (2) 100 percent or more: a. for a
+single-family home outside a qualifying tract, the expenditures; b. otherwise
+"100 percent of the assessed value" of the structure; all capped at "the
+assessed value of the historic structure in the year following" completion. -/
+def historicExemption (baseValue expend assessed cap : Nat) (singleFamily qct : Bool) : Nat :=
+  let raw := if expend < baseValue then expend
+    else if singleFamily && !qct then expend else assessed
+  min raw cap
+
+/-- § 44-5(i): "15 years if the restoration project receives no financial
+incentive from the city funded by municipal hotel occupancy taxes, or ten years
+if" it does. -/
+def historicTerm (hotFunded : Bool) : Nat := if hotFunded then 10 else 15
+
+/-- § 44-5(j): the recorded ordinance must reach the director "within 90 days of
+the date of passage", or the exemption expires. -/
+def recordedInTime (days : Nat) : Bool := days ≤ 90
+
+/-- § 44-5(k): "The additional tax shall be equal to the total amount of tax
+relief granted under this section over the life of the structure." -/
+def recapture44_5 (reliefByYear : List Nat) : Nat := reliefByYear.sum
+
+/-- § 44-5(m): a landmark owned by the state or a political subdivision is
+exempt from January 1 of the year granted if granted before the rate is
+adopted, else from January 1 of the next year. -/
+def publicLandmarkStartYear (grantYear : Nat) (beforeRateAdopted : Bool) : Nat :=
+  if beforeRateAdopted then grantYear else grantYear + 1
+
+/-! ### §§ 44-7, 44-8, 44-9: entry, invalid assessments, partial payment on reassessment -/
+
+/-- § 44-7: "It shall be unlawful for any person to refuse to allow the tax
+assessor-collector ... to enter upon and into the premises ... after demand";
+no penalty is stated, so § 1-6(a) gives up to $500 a day. -/
+def refusalUnlawful (demandMade refused : Bool) : Bool := demandMade && refused
+
+/-- § 44-8(b), (c): the kinds of invalid assessment. (c)(1) "Grossly excessive,
+for example, the assessment of property at 100 percent or more above its fair
+market value" (the example taken as the test). -/
+inductive Invalid where
+  | outsideJurisdiction | exempt | double | grosslyExcessive | discriminatory | illegal
+  deriving DecidableEq, Repr
+
+def grosslyExcessive (assessed marketValue : Nat) : Bool := 2 * marketValue ≤ assessed
+
+/-- § 44-8(c): a (c) list must be "accompanied by affidavits and an opinion from
+the city attorney"; a (b) list need not. -/
+def needsAttorneyOpinion : Invalid → Bool
+  | .grosslyExcessive | .discriminatory | .illegal => true
+  | _ => false
+
+/-- § 44-9(a)(1)–(4): partial payment on a proposed reassessment. -/
+def mayAcceptOnReassessment (invalidProved recommended infoComplete : Bool)
+    (payment reassessedTax : Nat) : Bool :=
+  invalidProved && recommended && infoComplete && payment == reassessedTax
+
+/-! ### § 44-11: the pre-1982 delinquency penalty -/
+
+/-- § 44-11(a): penalty percent by the month of payment after delinquency
+(1 = January): 2, 4, 6, 8, 9, then 10 "if paid thereafter". -/
+def penaltyPct (month : Nat) : Nat :=
+  if month = 0 then 0 else if month ≤ 4 then 2 * month else if month = 5 then 9 else 10
+
+/-- § 44-11(c): (a) and (b) "shall not apply to the calculation of penalty and
+interest from and after January 1, 1982". -/
+def scheduleApplies (calculatedOn : Day) : Bool := decide (calculatedOn < date 1982 1 1)
+
+/-! ### § 44-13: no extensions; no officers in arrears -/
+
+/-- § 44-13: no officer may "extend the time for the payment", "remit, discount
+or compromise any taxes legally due". -/
+def extensionAllowed (_byWhom : String) : Bool := false
+
+/-- § 44-13: no person may be elected mayor or council member, or "hold any
+position, office or employment" with the city, "who is in arrears, or due and
+owing to the city any sum of money for taxes or otherwise". -/
+def mayHoldCityPosition (owesCity : Nat) : Bool := owesCity == 0
+
+/-! ### §§ 44-15, 44-16: partial payments -/
+
+/-- § 44-15(a): partial payment on a homestead or veteran's property when "(1)
+The taxpayer claims a partial homestead or veteran's exemption after the
+assessment roll has been approved; and (2)" a proper claim document is furnished. -/
+def mayAcceptHomesteadPartial (claimedAfterRoll documented : Bool) : Bool :=
+  claimedAfterRoll && documented
+
+/-- § 44-16: "each partial payment shall be credited against the oldest
+delinquent tax year or years". Amounts due by year, oldest first; what is left
+due after a payment. -/
+def applyOldestFirst : Nat → List Nat → List Nat
+  | _, [] => []
+  | pay, d :: ds => if pay ≤ d then (d - pay) :: ds else 0 :: applyOldestFirst (pay - d) ds
+
+/-! ### §§ 44-17, 44-18: judgments and struck-off property -/
+
+/-- § 44-17: a tax judgment may be assigned to a payer of "all taxes, penalties,
+interest and costs", but "not ... except by consent of the delinquent taxpayer". -/
+def mayAssignJudgment (paid due : Nat) (taxpayerConsents : Bool) : Bool :=
+  decide (due ≤ paid) && taxpayerConsents
+
+/-- § 44-18(a): a buyer of property struck off to the city must "first pay ...
+the entire amount of taxes, penalties, interest and costs". -/
+def mayBuyStruckOff (paid due : Nat) : Bool := due ≤ paid
+
+/-! ### § 44-19: refunds -/
+
+/-- A refund claim. -/
+structure RefundClaim where
+  /-- cents -/
+  amount : Nat
+  paidOn : Day
+  receivedOn : Day
+  /-- (b) an affidavit with "a valid tax receipt or other acceptable proof" -/
+  affidavitWithProof : Bool
+  /-- (a) the treasurer "determines that the payment was erroneous or excessive" -/
+  treasurerFinds : Bool
+  /-- (c) delinquent in any tax or "otherwise owes any sum of money" -/
+  owesCity : Bool
+  /-- (d) approved in writing by the legal department -/
+  legalApproved : Bool
+  /-- (e) council's determination and approval -/
+  councilApproved : Bool
+
+/-- § 44-19(f): "within three years after the date of the payment". **A
+choice:** the same calendar date three years on. -/
+def withinThreeYears (paid received : Day) : Bool :=
+  let (y, m, d) := paid.ymd
+  decide (received ≤ date (y + 3) m d)
+
+/-- § 44-19(a)–(f), (g). (e): "If the amount of the refund exceeds $500.00",
+council must also approve. -/
+def refundAllowed (c : RefundClaim) : Bool :=
+  withinThreeYears c.paidOn c.receivedOn && c.affidavitWithProof && c.treasurerFinds &&
+  !c.owesCity && c.legalApproved && (decide (c.amount ≤ 500_00) || c.councilApproved)
+
+/-! ### §§ 44-24 to 44-28: the five percent revenue limit -/
+
+/-- § 44-25: without a two-thirds ordinance, council may not levy "at a rate
+expected to increase the city's ad valorem property tax revenues ... in an amount
+greater than five percent more than" the preceding year's; § 44-28 leaves out
+revenue from property annexed that year. Whole dollars. -/
+def exceedsLimit (prevRevenue expectedRevenue annexedRevenue : Nat) : Bool :=
+  100 * (expectedRevenue - annexedRevenue) > 105 * prevRevenue
+
+/-- § 44-26: the controller verifies "whether the ... rate proposed is expected to
+produce ... no more than five percent more". -/
+def withinLimit (prevRevenue expectedRevenue annexedRevenue : Nat) : Bool :=
+  100 * (expectedRevenue - annexedRevenue) ≤ 105 * prevRevenue
+
+/-- § 44-25: "two-thirds of the full city council": votes needed of `n` members. -/
+def twoThirdsOfFull (n : Nat) : Nat := (2 * n + 2) / 3
+
+/-- § 44-27(2): the hearing is held "not earlier than seven days before the date
+of passage". -/
+def hearingTimely (daysBeforePassage : Nat) : Bool := daysBeforePassage ≤ 7
+
+/-- May council levy at this rate with these votes of `n` members? -/
+def mayLevy (prev expected annexed votes n : Nat) (hearingDaysBefore : Nat) : Bool :=
+  withinLimit prev expected annexed ||
+    (decide (twoThirdsOfFull n ≤ votes) && hearingTimely hearingDaysBefore)
+
+/-! ### § 44-29: significant historic structures -/
+
+/-- § 44-29(a): at least 50 years old; a residence only if built and used for
+non-residential purposes and now with "more than four residential units"; a
+protected landmark; and a state, national or survey listing. (g): not if city
+or federal economic development money went into it. -/
+def significantHistoric (age : Nat) (residence originallyNonRes : Bool) (units : Nat)
+    (protectedLandmark listed cityFunded : Bool) : Bool :=
+  decide (50 ≤ age) && (!residence || (originallyNonRes && decide (4 < units))) &&
+  protectedLandmark && listed && !cityFunded
+
+/-- § 44-29(b): "a 75 percent approval of the members of the Houston
+Archeological and Historical Commission present". -/
+def hahcApproves (yes present : Nat) : Bool := 3 * present ≤ 4 * yes
+
+/-- § 44-29(c): "Under no circumstances may the exemption for any one structure
+result in a tax reduction of greater than $30,000.00 for any tax year", unless
+council exempts the property from the limit. Dollars. -/
+def reduction44_29 (fullTax : Nat) (councilLifted : Bool) : Nat :=
+  if councilLifted then fullTax else min fullTax 30_000
+
+/-- § 44-29(e): the director "shall give a 90-day notice ... prior to any
+revocation". -/
+def revocationNoticeOk (daysNotice : Nat) : Bool := 90 ≤ daysNotice
+
+/-- § 44-29(f), literally: "the amount of the tax payable for the preceding
+fifteen years had the property not been granted tax relief" — the full tax of
+the last fifteen years (newest first). -/
+def recapture44_29Literal (fullTaxNewestFirst : List Nat) : Nat :=
+  (fullTaxNewestFirst.take 15).sum
+
+/-- Read as the relief actually given in those fifteen years. -/
+def recapture44_29Relief (reliefNewestFirst : List Nat) : Nat :=
+  (reliefNewestFirst.take 15).sum
+
+/-- § 44-30: child-care facilities, "100 percent of the appraised value ... for
+the tax year 2024 and for each year thereafter". Percent. -/
+def childCarePercent (year : Nat) : Nat := if 2024 ≤ year then 100 else 0
+
+/-! ## 2. Article II, Division 2: coin-operated machines -/
+
+/-- § 44-82: the kinds of machine. -/
+inductive Kind where
+  | merchandise | music | skillOrPleasure | service
+  deriving DecidableEq, Repr
+
+/-- § 44-82: a machine that affords games is skill or pleasure even if it also
+vends or plays music ("Every machine ... which dispenses or vends merchandise
+... or plays music in connection with or in addition to such games ... shall be
+considered a skill or pleasure coin-operated machine"); one that does anything
+other than merchandise, music or service "exclusively" is too. -/
+def classify (games merch music service : Bool) : Kind :=
+  if games then .skillOrPleasure
+  else if merch && !music && !service then .merchandise
+  else if music && !merch && !service then .music
+  else if service && !merch && !music then .service
+  else .skillOrPleasure
+
+/-- A machine, for §§ 44-83 and 44-90. -/
+structure Machine where
+  kind : Kind
+  /-- gas meter or cigarette vending machine already under another tax -/
+  otherTaxed : Bool
+  childrenOnly : Bool
+  /-- remanufactured not to accept coins -/
+  noCoins : Bool
+  feeOperated : Bool
+  privateResidence : Bool
+  commercialDisplay : Bool
+  deriving DecidableEq, Repr
+
+/-- § 44-90(a)–(c): exempt machines. -/
+def exempt44_90 (m : Machine) : Bool :=
+  m.kind == .service || m.kind == .merchandise || m.otherTaxed || m.childrenOnly ||
+  (m.noCoins && !m.feeOperated) || m.privateResidence
+
+/-- § 44-83(a), (b): the tax is due on a machine "exhibited or displayed for
+commercial use within the city", unless exempt. -/
+def taxable (m : Machine) : Bool := m.commercialDisplay && !exempt44_90 m
+
+/-- § 44-83(b): first displayed in quarter `q` (1–4), the tax is the annual tax
+times (5 − q)/4, "rounded to the next higher full cent". Cents. -/
+def prorated (annual q : Nat) : Nat := (annual * (5 - q) + 3) / 4
+
+/-- § 44-83(a): the annual tax is "one-fourth of the current state occupation
+tax". **A choice:** rounded up to the cent, as (b) rounds. -/
+def annualTax (stateTax : Nat) : Nat := (stateTax + 3) / 4
+
+/-- What § 44-83(a) and § 44-85(b) cite, and what is there. -/
+def machineRefs : List (String × String × String) :=
+  [ ("44-83(a) exemptions", "44-89", "Offense by property owner; notice"),
+    ("44-85(b) game room permit", "Art. II", "no permit is issued in Article II") ]
+
+/-- § 44-85(b): renewal is paid "During the period commencing on October 1 and
+ending on December 31". Month 1–12. -/
+def renewalMonth (month : Nat) : Bool := 10 ≤ month && month ≤ 12
+
+/-- § 44-85(b): "no more than five decals may be issued for" random generator
+machines "at one location unless" the place has a game room permit. -/
+def decalsAllowed (atLocation : Nat) (gameRoomPermit : Bool) : Bool :=
+  gameRoomPermit || atLocation + 1 ≤ 5
+
+/-- § 44-85(d): unlawful display: no proper decal, wrong location, or another
+machine's decal. -/
+def displayUnlawful (decalProper atListedLocation decalMatches : Bool) : Bool :=
+  !decalProper || !atListedLocation || !decalMatches
+
+/-- § 44-85(e): the owner "shall forfeit to the city as a penalty the sum of
+$100", per machine. Dollars. -/
+def civilPenalty (machines : Nat) : Nat := 100 * machines
+
+/-- § 44-86(1): a hearing request "must be in writing and delivered ... within
+ten days of the sealing". -/
+def hearingRequestTimely (daysAfterSealing : Nat) : Bool := daysAfterSealing ≤ 10
+
+/-- § 44-86: the seal is removed on proof of the tax, the § 44-85 penalty and the
+release fee (the Occupations Code § 2153.453 maximum, an input). -/
+def releaseCost (tax penalty releaseFee : Nat) : Nat := tax + penalty + releaseFee
+
+/-- §§ 44-87, 44-88: removing a sealed machine, breaking a seal, or displaying or
+removing a machine whose seal is broken: "a fine of not less than $100.00 nor
+more than $500.00". -/
+def sealFineRange : Nat × Nat := (100, 500)
+
+/-- § 44-89(a), (c): a property owner offends by "knowingly" permitting
+noncomplying machines; knowledge "is presumed" after written notice by a law
+enforcement officer. -/
+def ownerKnowledge (actualKnowledge writtenNotice : Bool) : Bool := actualKnowledge || writtenNotice
+
+/-! ## 3. Article III: hotel occupancy tax -/
+
+/-- § 44-101 "Occupancy" covers use "for a period of less than 30 days"; a
+"Hotel" excludes hospitals, sanitariums, nursing homes, boarding homes and
+lodging facilities. § 44-102: "a tax ... where such cost of occupancy is at the
+rate of $2.00 or more per day, such tax to be equal to seven percent of the
+consideration". Cents. -/
+def hotelTax (isHotel : Bool) (stayDays ratePerDay consideration : Nat) : Nat :=
+  if isHotel && stayDays < 30 && 2_00 ≤ ratePerDay then consideration * 7 / 100 else 0
+
+/-- § 44-104: the report is filed "On the last day of the month following each
+quarterly period": the month (1–12) in which the quarter's report is due. -/
+def reportMonth (quarter : Nat) : Nat := if quarter = 4 then 1 else 3 * quarter + 1
+
+/-- § 44-103.1(c): records kept "for a minimum of four years from the date of
+transaction". -/
+def recordsYears : Nat := 4
+
+/-- § 44-106(a): late report or payment: "interest ... at the rate of ten percent
+per annum, and a civil penalty equal to 15 percent of the total amount of the tax
+owed". Cents, days late. -/
+def latePenalty (tax daysLate : Nat) : Nat × Nat :=
+  (tax * 10 * daysLate / (100 * 365), tax * 15 / 100)
+
+/-- § 44-106(b): a fine "not less than $100.00 nor more than $500.00", each day a
+separate offense. Dollars over `days`. -/
+def recordsFineRange (days : Nat) : Nat × Nat := (100 * days, 500 * days)
+
+/-- § 44-107: "at least one percent of the cost of occupancy" is reserved for
+advertising and solicitation. Cents. -/
+def earmark (consideration : Nat) : Nat := consideration / 100
+
+/-! ## 4. Statements and proofs -/
+
+/-- With no ordinance passed in 2025, the 2024 rate stays in force. -/
+example : rateInForce (fun y => if y = 2024 then some 51 else none) 2025 = some 51 := by decide
+
+/-- §§ 44-4(b) and 44-22(a) give the same 30 percent for 1987. -/
+theorem homestead_1987_agrees : homesteadPercent44_22 1987 = some (homesteadPercent 1987) := by
+  decide
+
+/-- From 1988 on the percentage is 20, every year. -/
+theorem homestead_20_after_1988 (y : Nat) (h : 1988 ≤ y) : homesteadPercent y = 20 := by
+  unfold homesteadPercent
+  split
+  · omega
+  · split
+    · omega
+    · exact ite_cond_eq_true _ _ (eq_true h)
+
+/-- A $20,000 home gets the $5,000 floor; a $300,000 home, $60,000. -/
+example : homesteadExemptionDollars 2026 20_000 = 5_000 ∧
+    homesteadExemptionDollars 2026 300_000 = 60_000 := by decide
+
+/-- The over-65 exemption is $260,000 from 2022. -/
+example : over65Exemption 2026 = some 260_000 ∧ over65Exemption 2021 = none := by decide
+
+/-- For a single-family home outside a qualifying tract, rules (h)(1) and
+(h)(2)a. give the same formula; the 100 percent line matters only for other
+property or a qualifying tract. -/
+theorem single_family_same_formula (b e a c : Nat) :
+    historicExemption b e a c true false = min e c := by
+  unfold historicExemption; split <;> simp
+
+/-- Spending 24 percent of base value is not enough; 25 is. -/
+example : historicEligible 100_000 24_000 1 true = false ∧
+    historicEligible 100_000 25_000 1 true = true := by decide
+
+/-- A commercial landmark spending 150 percent of base value is exempt on its
+full assessed value up to the cap. -/
+example : historicExemption 100_000 150_000 120_000 110_000 false false = 110_000 := by decide
+
+/-- A tract with 21 percent poverty qualifies; one at 85 percent of area income does not. -/
+example : qualifyingTract 21 90 100 = true ∧ qualifyingTract 10 85 100 = false := by decide
+
+/-- § 44-11 never applies to a calculation made in 2026. -/
+theorem penalty_schedule_is_dead : scheduleApplies (date 2026 12 11) = false := by decide
+
+/-- The penalty schedule never goes down month to month. -/
+theorem penalty_monotone (m : Nat) : penaltyPct m ≤ penaltyPct (m + 1) := by
+  unfold penaltyPct
+  split <;> split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> omega
+
+/-- January 2 percent, May 9, June on 10. -/
+example : [1, 2, 3, 4, 5, 6, 12].map penaltyPct = [2, 4, 6, 8, 9, 10, 10] := by decide
+
+/-- No officer may grant an extension, whoever asks. -/
+theorem no_extension (s : String) : extensionAllowed s = false := rfl
+
+/-- Owing the city a dollar bars a person from city employment. -/
+example : mayHoldCityPosition 1_00 = false ∧ mayHoldCityPosition 0 = true := by decide
+
+/-- § 44-16 applies every cent: what is left due is the old total less the
+payment (or nothing). -/
+theorem oldest_first_conserves (pay : Nat) (ds : List Nat) :
+    (applyOldestFirst pay ds).sum = ds.sum - pay := by
+  induction ds generalizing pay with
+  | nil => simp [applyOldestFirst]
+  | cons d ds ih =>
+    simp only [applyOldestFirst]
+    split
+    · simp; omega
+    · simp [ih]; omega
+
+/-- $300 against three years owing $200 each clears the oldest and half the next. -/
+example : applyOldestFirst 300_00 [200_00, 200_00, 200_00] = [0, 100_00, 200_00] := by decide
+
+/-- A judgment cannot be assigned without the taxpayer's consent, whatever is paid. -/
+theorem assignment_needs_consent (p d : Nat) : mayAssignJudgment p d false = false := by
+  simp [mayAssignJudgment]
+
+/-- A $600 refund approved by the legal department but not council is refused;
+$500, allowed. Filed three years and a day after payment, refused. -/
+example :
+    let c : RefundClaim := ⟨600_00, date 2024 3 1, date 2025 3 1, true, true, false, true, false⟩
+    refundAllowed c = false ∧ refundAllowed { c with amount := 500_00 } = true ∧
+    refundAllowed { c with amount := 500_00, receivedOn := date 2027 3 2 } = false := by decide
+
+/-- § 44-26's verification is the exact complement of § 44-25's limit. -/
+theorem verification_is_complement (p e a : Nat) :
+    withinLimit p e a = !exceedsLimit p e a := by
+  simp only [withinLimit, exceedsLimit]
+  by_cases h : 100 * (e - a) ≤ 105 * p
+  · have : ¬ (100 * (e - a) > 105 * p) := by omega
+    simp [h, this]
+  · have : 100 * (e - a) > 105 * p := by omega
+    simp [h, this]
+
+/-- Revenue of $1,000 last year: $1,050 is within the limit, $1,051 is not; $60 of
+newly annexed revenue brings $1,100 back within it. -/
+example : withinLimit 1_000 1_050 0 = true ∧ withinLimit 1_000 1_051 0 = false ∧
+    withinLimit 1_000 1_100 60 = true := by decide
+
+/-- Two-thirds of seventeen is twelve votes; of sixteen, eleven. -/
+example : twoThirdsOfFull 17 = 12 ∧ twoThirdsOfFull 16 = 11 := by decide
+
+/-- A 7 percent increase with 11 of 17 votes cannot pass; with 12 and a hearing
+three days before, it can; with the hearing ten days before, it cannot. -/
+example : mayLevy 1_000 1_070 0 11 17 3 = false ∧ mayLevy 1_000 1_070 0 12 17 3 = true ∧
+    mayLevy 1_000 1_070 0 12 17 10 = false := by decide
+
+/-- A 60-year-old former warehouse with 20 apartments qualifies; with four units, not. -/
+example : significantHistoric 60 true true 20 true true false = true ∧
+    significantHistoric 60 true true 4 true true false = false := by decide
+
+/-- Six of eight present is 75 percent; five of eight is not. -/
+example : hahcApproves 6 8 = true ∧ hahcApproves 5 8 = false := by decide
+
+/-- The yearly reduction is capped at $30,000 unless council lifts it. -/
+example : reduction44_29 45_000 false = 30_000 ∧ reduction44_29 45_000 true = 45_000 := by decide
+
+/-- Two years of relief at $10,000 on a structure taxed $10,000 a year for
+fifteen years: the literal recapture is $150,000, seven and a half times the
+$20,000 relief, which is what the relief reading and § 44-5(k) would take. -/
+theorem recapture_29_can_exceed_relief :
+    recapture44_29Literal (List.replicate 15 10_000) = 150_000 ∧
+    recapture44_29Relief ([10_000, 10_000] ++ List.replicate 13 0) = 20_000 ∧
+    recapture44_5 [10_000, 10_000] = 20_000 := by decide
+
+/-- Two lists of yearly amounts, the first at most the second year by year. -/
+inductive YearByYearLe : List Nat → List Nat → Prop
+  | nil : YearByYearLe [] []
+  | cons {x y : Nat} {xs ys : List Nat} : x ≤ y → YearByYearLe xs ys → YearByYearLe (x :: xs) (y :: ys)
+
+/-- Year by year, relief never above tax: the taken sums keep that order. -/
+theorem take_sum_le (r t : List Nat) (h : YearByYearLe r t) (n : Nat) :
+    (r.take n).sum ≤ (t.take n).sum := by
+  induction h generalizing n with
+  | nil => simp
+  | cons hxy _ ih =>
+    cases n with
+    | zero => simp
+    | succ n => simp only [List.take_succ_cons, List.sum_cons]; have := ih n; omega
+
+/-- The relief reading never exceeds the literal one when each year's relief is
+at most that year's tax. -/
+theorem relief_le_literal (r t : List Nat) (h : YearByYearLe r t) :
+    recapture44_29Relief r ≤ recapture44_29Literal t := take_sum_le r t h 15
+
+/-- Child-care facilities are fully exempt from 2024. -/
+example : childCarePercent 2024 = 100 ∧ childCarePercent 2023 = 0 := by decide
+
+/-- A pinball machine that also plays music is skill or pleasure, so taxed; a
+candy machine is merchandise, so exempt. -/
+example : classify true false true false = .skillOrPleasure ∧
+    classify false true false false = .merchandise := by decide
+
+/-- A jukebox in a bar is taxable; the same jukebox in a private home is not. -/
+example :
+    let j : Machine := ⟨.music, false, false, false, false, false, true⟩
+    taxable j = true ∧ taxable { j with privateResidence := true } = false := by decide
+
+/-- The prorated tax never exceeds the annual tax, and the first quarter pays it all. -/
+theorem proration_le_annual (a q : Nat) (hq : 1 ≤ q) : prorated a q ≤ a ∧ prorated a 1 = a := by
+  constructor
+  · unfold prorated
+    have : a * (5 - q) ≤ a * 4 := Nat.mul_le_mul_left a (by omega)
+    omega
+  · unfold prorated; omega
+
+/-- A machine first displayed in August on a $15.01 annual tax: half, $7.51 (rounded up). -/
+example : prorated 15_01 3 = 7_51 := by decide
+
+/-- The two broken machine references. -/
+theorem machine_cross_references_broken :
+    machineRefs.map (·.2.1) = ["44-89", "Art. II"] := rfl
+
+/-- A sixth random generator machine at one location needs a game room permit. -/
+example : decalsAllowed 5 false = false ∧ decalsAllowed 4 false = true ∧ decalsAllowed 5 true = true := by
+  decide
+
+/-- Three untaxed machines: $300 forfeited. -/
+example : civilPenalty 3 = 300 := by decide
+
+/-- A hearing asked for on day 11 after sealing is waived. -/
+example : hearingRequestTimely 11 = false := by decide
+
+/-- A $150 night for 3 nights: $31.50 tax; a 30-night stay, none; a $1.99 room, none. -/
+example : hotelTax true 3 150_00 450_00 = 31_50 ∧ hotelTax true 30 150_00 4_500_00 = 0 ∧
+    hotelTax true 1 1_99 1_99 = 0 := by decide
+
+/-- Reports are due in April, July, October and January. -/
+example : [1, 2, 3, 4].map reportMonth = [4, 7, 10, 1] := by decide
+
+/-- $10,000 of tax a year late: $1,000 interest and $1,500 penalty. -/
+example : latePenalty 10_000_00 365 = (1_000_00, 1_500_00) := by decide
+
+/-- The penalty is the same 15 percent one day late as a year late. -/
+theorem penalty_is_flat (t : Nat) : (latePenalty t 1).2 = (latePenalty t 365).2 := rfl
+
+/-- The one percent earmark never exceeds the seven percent tax on a taxable stay. -/
+theorem earmark_within_tax (r c : Nat) (s : Nat) (hs : s < 30) (hr : 2_00 ≤ r) :
+    earmark c ≤ hotelTax true s r c := by
+  simp only [earmark, hotelTax, hs, hr, decide_true, Bool.and_self, ↓reduceIte]
+  omega
+
+/-! ### Questions for case law -/
+
+namespace CaseLaw
+
+def recapture29 : OpenQuestion where
+  sections := [(.TX, "11.13")]
+  question := "Houston Code § 44-29(f): is the recaptured 'tax payable for the preceding \
+    fifteen years had the property not been granted tax relief' the full tax of those \
+    years, or only the tax relieved?"
+  assumed := "Both readings are modelled (`recapture44_29Literal`, `recapture44_29Relief`)."
+
+def homesteadFloor : OpenQuestion where
+  sections := [(.TX, "11.13")]
+  question := "Houston Code § 44-4(b): does the $5,000 floor of Tax Code § 11.13(n) apply \
+    to the city's 20 percent homestead exemption by way of 'administered in a manner \
+    consistent with' the Property Tax Code?"
+  assumed := "Yes (`homesteadExemptionDollars`)."
+
+theorem recapture29_settled : Settled recapture29 := sorry
+theorem homesteadFloor_settled : Settled homesteadFloor := sorry
+
+end CaseLaw
+
+end TxLaw.Rules.Houston.Ch44Taxation

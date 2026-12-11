@@ -1,0 +1,7 @@
+{
+  "opinions": 691439,
+  "citations_to_current_sections": 952360,
+  "distinct_sections_cited": 20643,
+  "citations_to_sections_not_in_current_corpus": 105730,
+  "matcher": "tools/caselaw_count.py (any case, code name before or after the number)"
+}

@@ -21,8 +21,10 @@ awarded fees. Written from the official text as downloaded (current through
 
 Money is in cents: `1_000_00` is $1,000.
 
-Points the words leave open are stated, not settled quietly: what "prevails"
-means (`liable_with_nothing_recovered`). Readings the text supports but that
+Points the words leave open are stated, not settled quietly (see "Questions for
+case law" at the end). What "prevails" means is answered there from Texas case
+law: a plaintiff who establishes theft but recovers no damages has not
+prevailed (`liable_with_nothing_recovered`). Readings the text supports but that
 had to be fixed to compute are marked "**A choice:**".
 
 Not modelled: whether conduct really is "described by" a Penal Code section
@@ -125,12 +127,16 @@ one theft, the plaintiff takes the larger paragraph, not the sum of the two,
 since that would recover the one finding of actual damages twice. -/
 def recoveryEither (f : Facts) : Cents := max (s5a1 f) (s5a2 f)
 
-/-- Whether a side "prevails". **A choice:** ch. 134 does not define the word;
-this file takes the plaintiff to prevail when liability under § 134.003(a) or
-(b) is established, and the defendant to prevail otherwise. See
-`liable_with_nothing_recovered`. -/
+/-- Whether a side "prevails". Ch. 134 does not define the word. Following
+Glattly v. Air Starter Components (see `CaseLaw.whoPrevails_ruling`), the
+plaintiff prevails only when liability under § 134.003(a) or (b) is established
+*and* damages are found (the (a) lead-in, `s5a`): a liability finding with $0
+in damages is not prevailing. **A choice:** the defendant prevails when
+liability is not established; when liability is established but no damages are
+found, this file counts neither side as prevailing, a case the ruling does not
+decide for the defendant. See `liable_with_nothing_recovered`. -/
 def prevails (f : Facts) : Side → Bool
-  | .plaintiff => s3a f || s3b f
+  | .plaintiff => (s3a f || s3b f) && s5a f
   | .defendant => !(s3a f || s3b f)
 
 /-- § 134.005(b): "Each person who prevails in a suit under this chapter shall
@@ -281,14 +287,14 @@ theorem prevailing_defendant_recovers_fees (f : Facts) (pFees dFees : Cents)
     netToPlaintiff f pFees dFees = -(dFees : Int) := by
   simp [netToPlaintiff, recoveryEither, s5a1, s5a2, s5b, prevails, h₁, h₂]
 
-/-- The mirror image: a plaintiff who establishes the thief's liability takes
-damages plus the plaintiff's own costs and fees, and owes the defendant
-nothing. -/
+/-- The mirror image: a plaintiff who establishes the thief's liability and
+some actual damages takes damages plus the plaintiff's own costs and fees, and
+owes the defendant nothing. -/
 theorem prevailing_plaintiff_recovers_fees (f : Facts) (pFees dFees : Cents)
-    (h : s3a f = true) :
+    (h : s3a f = true) (hd : f.actual > 0) :
     netToPlaintiff f pFees dFees = (s5a1 f : Int) + pFees := by
   have := either_is_thief_route f h
-  simp [netToPlaintiff, s5b, prevails, h, this]
+  simp [netToPlaintiff, s5b, prevails, s5a, h, hd, this]
 
 /-- Fees are outside the $5,000 cap: what a parent pays can exceed $5,000.
 $10,000 in actual damages and $3,000 in the plaintiff's fees and costs: the
@@ -313,16 +319,21 @@ theorem fee_exposure_not_tied_to_parental_cap (n : Cents) :
     omega
   · simp [netToPlaintiff, recoveryEither, s5a1, s5a2, s5b, prevails, s3a, s3b, isTheft]
 
-/-- **"Prevails" is not defined in ch. 134.** This shows what the file's chosen
-`prevails` gives on one witness: theft is established, but no actual damages
-are found, so by the (a) lead-in the plaintiff has not shown damages sustained
-and recovers nothing under (a); the chosen `prevails` still counts the
-plaintiff as prevailing and so awards fees. Whether such a plaintiff has
-"prevailed" is what the text leaves open. -/
-theorem liable_with_nothing_recovered :
-    ∃ f : Facts, s3a f = true ∧ s5a f = false ∧ recoveryEither f = 0 ∧
-      prevails f .plaintiff = true :=
-  ⟨{ defendantConduct := ["31.07"] }, by decide⟩
+/-- **Liability without damages is not prevailing** (`CaseLaw.whoPrevails_ruling`).
+Whatever the liability findings, a plaintiff for whom no actual damages are
+found recovers nothing under (a), does not prevail, and is awarded no fees
+under (b). -/
+theorem liable_with_nothing_recovered (f : Facts) (h : f.actual = 0) (found : Cents) :
+    recoveryEither f = 0 ∧ prevails f .plaintiff = false ∧ s5b f .plaintiff found = 0 := by
+  have hs : s5a f = false := by simp [s5a, h]
+  refine ⟨no_damages_no_recovery f h, ?_, ?_⟩
+  · simp [prevails, hs]
+  · simp [s5b, prevails, hs]
+
+/-- The witness: theft (§ 31.07) is established, nothing is found in damages,
+and the plaintiff does not prevail. -/
+example : s3a { defendantConduct := ["31.07"] } = true ∧
+    prevails { defendantConduct := ["31.07"] } .plaintiff = false := by decide
 
 /-! ### Worked cases -/
 
@@ -350,9 +361,11 @@ example : s5a1 { defendantConduct := ["31.03"], additional := 1_000_00 } = 0 := 
 /-! ### Questions for case law
 
 Each answer above that needed a choice the text does not settle, written as a
-question the courts settle (see `OpenQuestion` in `TxLaw.Rules.Core`). No
-`Settled` statement is made for it here, so nothing in this file rests on an
-unproved answer. -/
+question the courts settle (see `OpenQuestion` in `TxLaw.Rules.Core`). Each
+`Settled` stub is proved by `sorry` on purpose; nothing else in this file uses
+them, so nothing proved above rests on an unproved answer. Questions a Texas
+court has answered carry a `Ruling` instead of a stub: `whoPrevails` (the
+definitions were changed to follow the court) and `excessAdditional`. -/
 
 namespace CaseLaw
 
@@ -361,8 +374,96 @@ def whoPrevails : OpenQuestion where
   sections := [(.CP, "134.005")]
   question := "When does a person 'prevail' in a suit under ch. 134, in particular when \
     theft is established but nothing is recovered?"
-  assumed := "The plaintiff prevails when liability under § 134.003 is established; \
-    otherwise the defendant prevails (`prevails`)."
+  assumed := "The plaintiff prevails only when liability under § 134.003 is established \
+    and actual damages are found (`prevails` requires `s5a`); a liability finding with $0 \
+    in damages is not prevailing (`liable_with_nothing_recovered`). The defendant prevails \
+    when liability is not established; in the liability-without-damages case neither side \
+    prevails."
+
+/-- The (a) lead-in, "has sustained damages" (`s5a`, gating `s5a1`, `s5a2`,
+`no_damages_no_recovery`). -/
+def sustainedDamages : OpenQuestion where
+  sections := [(.CP, "134.005")]
+  question := "Under the § 134.005(a) lead-in, has a person 'sustained damages resulting \
+    from theft' only when the trier of fact finds actual damages above zero, so that the \
+    additional damages of (a)(1) cannot be recovered without actual damages?"
+  assumed := "Yes: the lead-in is met only by a positive finding of actual damages \
+    (`s5a`), and both (a)(1) and (a)(2) are gated on it (`s5a1`, `s5a2`)."
+
+/-- The $1,000 limit of (a)(1) (`s5a1`, `additional_at_most_1000`). -/
+def excessAdditional : OpenQuestion where
+  sections := [(.CP, "134.005")]
+  question := "When the trier of fact awards additional damages above the $1,000 that \
+    § 134.005(a)(1) allows, is the award reduced to $1,000, or is some other result \
+    required (for example, setting the award aside)?"
+  assumed := "The award is reduced to $1,000 (`s5a1` takes `min additional 1_000_00`)."
+
+/-- One defendant liable under both (a)(1) and (a)(2) (`recoveryEither`,
+`either_is_thief_route`). -/
+def oneRecoveryForBoth : OpenQuestion where
+  sections := [(.CP, "134.003"), (.CP, "134.005")]
+  question := "When one defendant answers for one theft both as the thief under \
+    § 134.005(a)(1) and as a person with the duty of control under (a)(2), does the \
+    plaintiff recover under one paragraph or the sum of both?"
+  assumed := "One paragraph, the larger (`recoveryEither` is the max of `s5a1` and `s5a2`)."
+
+/-- Against whom a fee award under (b) runs (`netToPlaintiff`, `parentPays`,
+`prevailing_defendant_recovers_fees`, `fee_exposure_not_tied_to_parental_cap`). -/
+def feesChargedAgainst : OpenQuestion where
+  sections := [(.CP, "134.005")]
+  question := "§ 134.005(b) says to whom costs and fees 'shall be awarded' but not against \
+    whom. Is the award charged against the losing party (a prevailing defendant's fees \
+    against the plaintiff; a prevailing plaintiff's fees against the defendant sued, \
+    including a parent sued under § 134.003(b))?"
+  assumed := "Yes: the award runs against the losing side (`netToPlaintiff`, `parentPays`)."
+
+/-- Glattly: a jury finding of theft with "0" damages does not make the plaintiff
+a prevailing party under § 134.005(b). The same court's earlier contrary holding
+in Johns v. Ram-Forwarding, 29 S.W.3d 635 (Tex. App.—Houston [1st Dist.] 2000)
+was disavowed in Glattly as implicitly overruled by the Supreme Court's
+Intercontinental decision, and Kellmann (14th Dist. 2010) follows Glattly. -/
+def whoPrevails_ruling : Ruling whoPrevails where
+  citation := "Glattly v. Air Starter Components, Inc., 332 S.W.3d 620, 641–42 \
+    (Tex. App.—Houston [1st Dist.] 2010, pet. denied)"
+  opinion := 2843248
+  court := .appeals
+  words := "Because the jury found no damages for the violations of the Texas Theft \
+    Liability Act, we hold that Air Starter was not a prevailing party ... Given the \
+    supreme court’s holding in Intercontinental that a party who does not receive any \
+    relief on its claim cannot be the prevailing party under the ordinary meaning of that \
+    term, this Court’s prior opinion is no longer a correct statement of the law \
+    concerning “prevailing party.”"
+  holding := "A plaintiff who obtains a finding that the defendant committed theft but \
+    is awarded $0 in damages has not 'prevailed' under § 134.005(b) and recovers no \
+    attorney's fees; prevailing requires liability plus relief (damages). Followed by \
+    Kellmann v. Workstation Integrations, Inc., 332 S.W.3d 679, 686–87 (Tex. App.—Houston \
+    [14th Dist.] 2010) (opinion 2286005)."
+  changed := true
+  currency := "§ 134.005 has not been amended since it was enacted in 1989 (Acts 1989, \
+    71st Leg., ch. 2); the opinion (2010) read the current text of subsection (b)."
+
+theorem sustainedDamages_settled : Settled sustainedDamages := sorry
+
+/-- Beaumont: the jury awarded $10,000 in additional damages; the court of
+appeals rendered judgment for $1,000 rather than setting the award aside. -/
+def excessAdditional_ruling : Ruling excessAdditional where
+  citation := "Beaumont v. Basham, 205 S.W.3d 608, 620, 625 (Tex. App.—Waco 2006, \
+    pet. denied)"
+  opinion := 2173413
+  court := .appeals
+  words := "We agree with Appellants that, under the plain language of section \
+    134.005(a)(1), a prevailing plaintiff may recover no more than $1,000 in additional \
+    damages under the Act ... We reverse that portion of the judgment awarding additional \
+    damages of $10,000 under the Theft Liability Act and render judgment that Basham \
+    recover $1,000 in additional damages under the Act."
+  holding := "An additional-damages award above $1,000 under § 134.005(a)(1) is reduced \
+    to $1,000: the court reversed the $10,000 award and rendered judgment for $1,000."
+  changed := false
+  currency := "§ 134.005 has not been amended since it was enacted in 1989 (Acts 1989, \
+    71st Leg., ch. 2); the opinion (2006) read the current text of (a)(1)."
+
+theorem oneRecoveryForBoth_settled : Settled oneRecoveryForBoth := sorry
+theorem feesChargedAgainst_settled : Settled feesChargedAgainst := sorry
 
 end CaseLaw
 

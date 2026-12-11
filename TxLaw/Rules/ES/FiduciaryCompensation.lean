@@ -545,4 +545,48 @@ example : permittedBroad
       personFee := 3_000_00,
       personLow := { found := true, modifiedTo := 3_000_00 } } = true := by decide
 
+namespace CaseLaw
+
+/-- `Ward.totalIncome` and every use of `g1155_001_1` (`g1155_002a`, `g1155_003b`, `g1155_005`). -/
+def grossIncomeOneFigure : OpenQuestion where
+  sections := [(.ES, "1155.002"), (.ES, "1155.003"), (.ES, "1155.005")]
+  question := "Is 'the ward's gross income' in § 1155.002(a) the same figure as 'the gross \
+    income of the ward's estate' in §§ 1155.003(b) and 1155.005?"
+  assumed := "Yes: one figure, `Ward.totalIncome` less the § 1155.001(1) exclusions \
+    (`g1155_001_1`), used by `g1155_002a`, `g1155_003b` and `g1155_005`."
+
+/-- `within1155_002a` against `within1155_002aKept` (`ceiling_two_readings`). -/
+def modificationPassesCeiling : OpenQuestion where
+  sections := [(.ES, "1155.002"), (.ES, "1155.006")]
+  question := "When the court modifies the compensation of a guardian of the person alone \
+    under § 1155.006(a)(1), may the modified amount exceed the § 1155.002(a) ceiling of the \
+    greater of $3,000 or five percent of the ward's gross income?"
+  assumed := "Yes: after a valid finding the court's amount replaces the ceiling \
+    (`within1155_002a`), not the ceiling-preserving `within1155_002aKept`."
+
+/-- `within1155_005` against `within1155_005Lifted` (`exception_scope_two_readings`). -/
+def lowFeeExceptionScope : OpenQuestion where
+  sections := [(.ES, "1155.005"), (.ES, "1155.006")]
+  question := "Under the § 1155.005 exception 'for a fee the court determines is unreasonably \
+    low', does a § 1155.006(a)(1) finding about one guardian's fee lift the aggregate cap \
+    altogether, or only take that fee out of the aggregate?"
+  assumed := "Only that fee leaves the aggregate; the other guardian's fee still answers to \
+    the cap (`within1155_005`, via `counted`), not `within1155_005Lifted`."
+
+/-- `permittedBroad` against `permittedNarrow` (`person_alone_two_readings`, `benefits_only_ward`). -/
+def aggregateCapReachesPersonAlone : OpenQuestion where
+  sections := [(.ES, "1155.002"), (.ES, "1155.005")]
+  question := "Does the § 1155.005 aggregate cap on 'the guardian of the person and guardian \
+    of the estate' also limit a guardian of the person alone when the ward has no guardian \
+    of the estate, so that the fee must fit under both § 1155.002(a) and § 1155.005?"
+  assumed := "Yes: `permittedBroad` applies § 1155.005 to a guardian of the person alone; \
+    the narrow reading is `permittedNarrow`."
+
+theorem grossIncomeOneFigure_settled : Settled grossIncomeOneFigure := sorry
+theorem modificationPassesCeiling_settled : Settled modificationPassesCeiling := sorry
+theorem lowFeeExceptionScope_settled : Settled lowFeeExceptionScope := sorry
+theorem aggregateCapReachesPersonAlone_settled : Settled aggregateCapReachesPersonAlone := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.ES.FiduciaryCompensation

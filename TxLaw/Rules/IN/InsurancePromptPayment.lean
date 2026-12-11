@@ -633,4 +633,94 @@ example : s060_a 100_000_00 0 365 = 18_000_00 := by decide
 example : s060_c 100_000_00 750 0 365 = 12_500_00 := by decide
 example : s060_c 100_000_00 1400 0 365 = 19_000_00 := by decide
 
+namespace CaseLaw
+
+/-- `Calendar.business_canEnd`, `weekdays`, `withHoliday` and every business-day deadline. -/
+def holidayRecognizedByState : OpenQuestion where
+  sections := [(.IN, "542.051"), (.GV, "311.014"), (.GV, "662.021")]
+  question := "Which days are a \"holiday recognized by this state\" in § 542.051(1)? In \
+    particular, is every legal holiday under Government Code § 662.021 one, so that a business \
+    day is always a day a § 311.014(b) period may end on?"
+  assumed := "Yes: every § 662.021 legal holiday is a holiday recognized by this state \
+    (`Calendar.business_canEnd`); which other days count is left to the caller's calendar."
+
+/-- `s055_a2`, and through it `s055`, `compliant` and `s060_applies`. -/
+def anyInvestigation : OpenQuestion where
+  sections := [(.IN, "542.055")]
+  question := "Does § 542.055(a)(2), \"commence any investigation of the claim\", require some \
+    investigation to begin within the period in every case, or may an insurer that needs none \
+    begin none?"
+  assumed := "Some investigation is always owed within the § 542.055(a) period (`s055_a2`)."
+
+/-- `s056_c`, `s056` (contrast `s056_c_literal`). -/
+def reasonsInExtendedRejection : OpenQuestion where
+  sections := [(.IN, "542.056"), (.IN, "542.054")]
+  question := "When an insurer extends its time under § 542.056(d) and then rejects the claim, \
+    must the rejection state the reasons under § 542.056(c), which speaks only of \"the notice \
+    required by Subsection (a) or (b)\"?"
+  assumed := "Yes: (d) moves the day of the notice and nothing else, so reasons are owed \
+    (`s056_c`), not only in a notice given within the (a) or (b) period (`s056_c_literal`)."
+
+/-- `s057_start`, `s057`. -/
+def actBeforeNotice : OpenQuestion where
+  sections := [(.IN, "542.057")]
+  question := "Under § 542.057(b), if the claimant performed the act payment is conditioned on \
+    before the insurer gave notice that it will pay, does the payment period still run from \
+    \"the date the act is performed\"?"
+  assumed := "Yes: the act's date is taken as written, even if earlier than the notice \
+    (`s057_start`)."
+
+/-- `otherStatutesReading`, `s058_a`, `s058`, `compliant` (contrast `sixty_day_ceiling_reading_differs`). -/
+def otherApplicableStatutes : OpenQuestion where
+  sections := [(.IN, "542.058"), (.IN, "542.057"), (.IN, "542.056"), (.GV, "311.026")]
+  question := "Is § 542.057 one of the \"other applicable statutes\" whose period displaces the \
+    60 days of § 542.058(a), so an accepted claim is late under (a) once the § 542.057 period \
+    passes, or are the 60 days an outer limit measured only against statutes outside the \
+    subchapter?"
+  assumed := "§ 542.057 counts and § 542.056(d) \"otherwise provide[s]\" \
+    (`otherStatutesReading = thisSubchapterCounts`), not `outsideOnly`."
+
+/-- `s058`, `s058_b`, `s058_c`. -/
+def lifeInterpleaderAndInvalidity : OpenQuestion where
+  sections := [(.IN, "542.058")]
+  question := "Does § 542.058(c)'s 90-day rule for a life insurer facing adverse claims replace \
+    the 60 days of § 542.058(a) as an \"otherwise provided\" rule, and does § 542.058(b)'s \
+    finding of invalidity, which lifts only \"Subsection (a)\", leave (c) in force?"
+  assumed := "(c) replaces (a) for such claims and (b) is not applied to (c) (`s058`)."
+
+/-- `s060_c_rate`, `s060_c`. -/
+def addingFivePercent : OpenQuestion where
+  sections := [(.IN, "542.060"), (.FI, "304.003")]
+  question := "Does § 542.060(c)'s \"adding five percent to the interest rate determined under \
+    Section 304.003\" add five percentage points, or five percent of that rate?"
+  assumed := "Five percentage points a year (`s060_c_rate`)."
+
+/-- `interest`, `s060_a`, `s060_c`, and the worked interest examples. -/
+def interestComputation : OpenQuestion where
+  sections := [(.IN, "542.060")]
+  question := "How is § 542.060 interest computed: is the 18 percent \"a year\" of (a) simple \
+    interest like (c)'s, is a year 365 days, and how is a fraction of a cent treated?"
+  assumed := "Simple interest for both (a) and (c), a 365-day year, fractions of a cent dropped \
+    (`interest`, `s060_a`)."
+
+/-- `s060_c`. -/
+def accrualDayCount : OpenQuestion where
+  sections := [(.IN, "542.060")]
+  question := "Under § 542.060(c), interest \"accrues beginning on the date the claim was required \
+    to be paid\": does that day count, and does the day of payment?"
+  assumed := "The required day counts and the day of payment does not: `upTo - requiredToBePaid` \
+    days (`s060_c`)."
+
+theorem holidayRecognizedByState_settled : Settled holidayRecognizedByState := sorry
+theorem anyInvestigation_settled : Settled anyInvestigation := sorry
+theorem reasonsInExtendedRejection_settled : Settled reasonsInExtendedRejection := sorry
+theorem actBeforeNotice_settled : Settled actBeforeNotice := sorry
+theorem otherApplicableStatutes_settled : Settled otherApplicableStatutes := sorry
+theorem lifeInterpleaderAndInvalidity_settled : Settled lifeInterpleaderAndInvalidity := sorry
+theorem addingFivePercent_settled : Settled addingFivePercent := sorry
+theorem interestComputation_settled : Settled interestComputation := sorry
+theorem accrualDayCount_settled : Settled accrualDayCount := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.IN.InsurancePromptPayment

@@ -532,4 +532,66 @@ example : timely {} {} (some { commencedAt := 40, terminatedAt := 52,
 -- pending (it ends in month 52), is not saved: (c)'s window opens at termination.
 example : timely {} {} (some { commencedAt := 40, terminatedAt := 52 }) 50 = false := by decide
 
+namespace CaseLaw
+
+/-- `retention` and `b1`: an unreasonable liquidated term falls back to (b)(2). -/
+def unreasonableTermIsAbsent : OpenQuestion where
+  sections := [(.BC, "2.718")]
+  question := "When a liquidated-damages term is void as a penalty under § 2.718(a), is the \
+    buyer's restitution measured under (b)(2) ('in the absence of such terms'), or does (b) \
+    give no retention figure at all?"
+  assumed := "The void term counts as absent and (b)(2) applies (`retention`, `b1`)."
+
+/-- `dCredit`, `restitution`: which measure credits goods paid as payment (`d_measures_differ`). -/
+def goodsCreditMeasure : OpenQuestion where
+  sections := [(.BC, "2.718"), (.BC, "2.706")]
+  question := "Under § 2.718(d), goods received as payment are credited at 'their reasonable \
+    value or the proceeds of their resale': who chooses, and which applies when the goods \
+    were resold?"
+  assumed := "Resale proceeds when the goods were resold and the resale counts; reasonable \
+    value otherwise (`dCredit`)."
+
+/-- `dResaleCounts`: a noticed resale that fails § 2.706 is disregarded. -/
+def resaleFailing2706 : OpenQuestion where
+  sections := [(.BC, "2.718"), (.BC, "2.706")]
+  question := "Under § 2.718(d), second clause, when a seller with notice of the buyer's \
+    breach resells goods without meeting the conditions of § 2.706, what follows for the \
+    credit given to the buyer?"
+  assumed := "The resale is disregarded and the goods are credited at reasonable value \
+    (`dResaleCounts`, `dCreditBy`)."
+
+/-- `c`: the two offsets of (c)(1) and (c)(2) are summed. -/
+def offsetsAdd : OpenQuestion where
+  sections := [(.BC, "2.718")]
+  question := "Under § 2.718(c), may the seller offset both its damages under (c)(1) and the \
+    buyer's benefits under (c)(2), added together, against the restitution?"
+  assumed := "Yes: the two offsets add (`c`)."
+
+/-- `period` vs `periodClamped` (`invalid_reduction_two_answers`). -/
+def invalidLimitationTerm : OpenQuestion where
+  sections := [(.BC, "2.725")]
+  question := "Under § 2.725(a), when the original agreement sets a limitation period below \
+    one year or above four years, is the term wholly ineffective (four years applies), or \
+    is it enforced to the extent allowed (raised to one year, or cut to four)?"
+  assumed := "The term is ineffective and four years applies (`period`, `aTermValid`), not \
+    the clamped reading (`periodClamped`)."
+
+/-- `cSaved` and `pending_gap`: the savings window opens at termination. -/
+def savingsWindowOpens : OpenQuestion where
+  sections := [(.BC, "2.725")]
+  question := "Under § 2.725(c), is a second action filed after the (a) deadline but before \
+    the first action terminates saved, or does the six-month window open only at the \
+    termination of the first action?"
+  assumed := "The window opens at termination and closes six months later, inclusive \
+    (`cSaved`: terminatedAt ≤ filedAt ≤ terminatedAt + 6)."
+
+theorem unreasonableTermIsAbsent_settled : Settled unreasonableTermIsAbsent := sorry
+theorem goodsCreditMeasure_settled : Settled goodsCreditMeasure := sorry
+theorem resaleFailing2706_settled : Settled resaleFailing2706 := sorry
+theorem offsetsAdd_settled : Settled offsetsAdd := sorry
+theorem invalidLimitationTerm_settled : Settled invalidLimitationTerm := sorry
+theorem savingsWindowOpens_settled : Settled savingsWindowOpens := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.BC.SalesDepositAndLimitations

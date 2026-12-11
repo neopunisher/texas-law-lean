@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Check every `Ruling` in the rules blocks against the opinion it cites. See docs/CASELAW.md.
+
+    python3 -I tools/check_rulings.py <project root> [--no-dump]
+    python3 -I tools/check_rulings.py <project root> --quote OPINION_ID "words"   (one quote only)
+
+Runs `lake env lean tools/caselaw_dump.lean` (skip with --no-dump), which writes
+data/derived/caselaw/questions.json and rulings.json, then checks each ruling:
+
+  - the opinion's text is on disk (data/raw/caselaw/candidates/opinions/<id>.txt);
+  - `words` occurs in it word for word (spacing, quote marks and dashes normalized;
+    "..." in `words` may stand for omitted text, each piece must occur in order);
+  - `words` is at least 40 characters;
+  - `court` matches the court CourtListener gives (`highest` for tex, texcrimapp,
+    and the Commission of Appeals; `appeals` for the courts of appeals);
+  - the question it answers has no `Settled` stub left.
+
+Writes results/caselaw-rulings.csv and results/caselaw-rulings.json; exits 1 if
+any ruling fails.
+"""
+import csv
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+HIGHEST = {"tex", "texcrimapp", "texcommnapp"}
+APPEALS = re.compile(r"^(texapp|txctapp\d+[A-Z]?)$")
+
+
+def norm(s):
+    s = s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    s = s.replace("—", "-").replace("–", "-").replace(" ", " ").replace("­", "")
+    s = re.sub(r"\s+", " ", s)
+    return s.strip().lower()
+
+
+def occurs(words, text):
+    pieces = [norm(p) for p in re.split(r"\.\s?\.\s?\.|…", words) if norm(p)]
+    t = norm(text)
+    at = 0
+    for p in pieces:
+        i = t.find(p, at)
+        if i < 0:
+            return False
+        at = i + len(p)
+    return bool(pieces)
+
+
+def main(root, dump=True):
+    if dump:
+        r = subprocess.run(["lake", "env", "lean", "tools/caselaw_dump.lean"], cwd=root,
+                           capture_output=True, text=True)
+        print(r.stdout.strip())
+        if r.returncode:
+            print(r.stderr[-3000:], file=sys.stderr)
+            raise SystemExit("caselaw_dump.lean failed")
+    d = json.load(open(root / "data/derived/caselaw/rulings.json"))
+    cands = json.load(open(root / "data/raw/caselaw/candidates/candidates.json"))
+    court_of = {c["opinion"]: c["court"] for q in cands for c in q["candidates"]}
+    stubbed = {s["question"] for s in d["stubs"]}
+    odir = root / "data/raw/caselaw/candidates/opinions"
+    rows, bad = [], 0
+    for r in d["rulings"]:
+        problems = []
+        path = odir / f'{r["opinion"]}.txt'
+        if not path.exists():
+            problems.append("opinion not on disk")
+        else:
+            if not occurs(r["words"], path.read_text()):
+                problems.append("words not in the opinion")
+        if len(r["words"]) < 40:
+            problems.append("words shorter than 40 characters")
+        court = court_of.get(str(r["opinion"]), "")
+        if court:
+            ok = (court in HIGHEST) if r["court"] == "highest" else bool(APPEALS.match(court))
+            if not ok:
+                problems.append(f"court is {court}, not {r['court']}")
+        if r["question"] in stubbed:
+            problems.append("question still has a Settled stub")
+        bad += bool(problems)
+        rows.append({**r, "courtlistener_court": court, "problems": "; ".join(problems),
+                     "ok": not problems})
+    res = root / "results"
+    with open(res / "caselaw-rulings.csv", "w", newline="") as f:
+        cols = ["name", "question", "module", "citation", "opinion", "court", "courtlistener_court",
+                "changed", "ok", "problems", "holding", "words", "currency"]
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    summary = {"questions": len(json.load(open(root / "data/derived/caselaw/questions.json"))),
+               "rulings": len(rows), "rulings_failing": bad, "stubs_left": len(d["stubs"]),
+               "highest_court": sum(r["court"] == "highest" for r in rows),
+               "definitions_changed": sum(bool(r["changed"]) for r in rows)}
+    (res / "caselaw-rulings.json").write_text(json.dumps({"summary": summary, "rulings": rows}, indent=1) + "\n")
+    for r in rows:
+        if r["problems"]:
+            print(f'FAIL {r["name"]}: {r["problems"]}')
+    print(json.dumps(summary, indent=2))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if len(a) == 4 and a[1] == "--quote":
+        path = pathlib.Path(a[0]) / "data/raw/caselaw/candidates/opinions" / f"{a[2]}.txt"
+        ok = path.exists() and occurs(a[3], path.read_text())
+        print("found" if ok else ("opinion not on disk" if not path.exists() else "NOT FOUND"))
+        sys.exit(0 if ok else 1)
+    dump = "--no-dump" not in a
+    a = [x for x in a if x != "--no-dump"]
+    if len(a) != 1:
+        raise SystemExit(__doc__)
+    sys.exit(main(pathlib.Path(a[0]).resolve(), dump))

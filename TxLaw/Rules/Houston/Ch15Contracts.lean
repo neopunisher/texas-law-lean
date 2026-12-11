@@ -1,0 +1,753 @@
+import TxLaw.Rules.Core
+import TxLaw.Houston.Gen
+
+/-!
+# Houston Code of Ordinances, Chapter 15: contracts (Articles I–IV, VII, VIII, X)
+
+Written from the printed code (Supplement No. 92; Chapter 15 as amended through
+Ord. No. 2025-378). The business programs of Articles V, VI, XI and XII are in
+`Ch15BusinessPrograms.lean`.
+
+Written out:
+
+* § 15-1 the public policy against contracts with city employees, their firms
+  (over one percent), entities indebted to the city, and wage thieves, the
+  golf-and-tennis defense and the assistance-program exception;
+* Article II: the $50,000 line between exempt and nonexempt contracts (§§ 15-17,
+  15-21), notice to bidders (§ 15-18), the commission's membership and terms
+  (§ 15-19), the 14-day steps of the noncompliance procedure (§ 15-22), and
+  council's 30 days (§ 15-24);
+* Article III, procurement: the threshold (§ 15-42), the CPO's control above it
+  (§ 15-43), the methods (§ 15-44), bids, bid bonds, performance and payment
+  bonds and the return of deposits (§ 15-45), best value, RFP and RFQ
+  (§§ 15-46 to 15-48), noncompetitive and innovative methods (§§ 15-49, 15-50),
+  revenue contracts (§ 15-51), informal procurement above $3,000 (§ 15-52),
+  construction bonds (§ 15-53), disclosure of conflicts (§ 15-55), and bid
+  splitting (§ 15-57);
+* Article IV, wage theft: the definitions (§ 15-61), complaints (§ 15-62), the
+  database and its five years (§ 15-63), retaliation (§ 15-64), and the
+  five-year license sanction (§ 15-65);
+* Article VII, debarment: the four-year look-back, the 14- and 30-day steps,
+  the five-year cap and reinstatement at half-time (§§ 15-101 to 15-108,
+  15-110);
+* Article VIII, indebtedness: debt over $100, owners of ten percent, the
+  business-day deadlines and the March 1 expiry (§§ 15-121 to 15-123), and the
+  exceptions (§ 15-125);
+* Article X, worker classification (§§ 15-151 to 15-157).
+
+Findings, each stated as a theorem:
+
+* **Broken cross-references.** § 15-45(f)(2) describes the performance bond "as
+  described in section 15-52"; § 15-52 is informal procurement, and the bond is
+  described in § 15-53(b) (`performance_bond_in_15_53`). § 15-102(b) preserves
+  "completion of existing subcontracts as provided in section 15-110(b)";
+  § 15-110 has no subsection (b) (`no_15_110_b`). § 15-110 bars debarred
+  contractors from "certification under articles IV, V, or VI"; Article IV has
+  no certification, and Article XII's veteran certification, added in 2025, is
+  not named (`debarment_certification_articles`).
+* **"Qualifying entity" is never defined.** § 15-1(c) reaches entities indebted
+  "to the city or a qualifying entity, as set forth in article VIII"; Article
+  VIII speaks only of debts to the city (`qualifying_entity_undefined`).
+* **The threshold has a seam at $100,000.** State law requires competitive
+  procurement for "more than $100,000" (Local Government Code § 252.021). If the
+  § 15-42 "threshold" is $100,000 itself, a purchase of exactly $100,000 is not
+  "less than the threshold" for § 15-52's informal procurement, nor above what
+  state law requires to be bid (`threshold_seam`); read as the smallest amount
+  that triggers bidding, there is no seam (`threshold_no_seam_other_reading`).
+  The same choice decides whether § 15-1(c) reaches a $100,000 contract.
+* **The license sanction can outlast the database listing.** § 15-63(b) lists
+  employers convicted up to five years before the article took effect, and
+  § 15-63(d) removes them five years after the conviction; § 15-65(b) withholds
+  licenses for five years after *inclusion*. An employer convicted four years
+  before is listed for one year and loses licenses for five
+  (`sanction_outlasts_listing`).
+* **§ 15-63(c) lets the IG's confirmation alone list an employer**, without the
+  30 days' notice of (c)(2), because the two are joined by "or"
+  (`listing_without_notice`).
+* **Debarment arithmetic.** A five-year debarment may be petitioned against after
+  30 months (`reinstatement_halfway`); the steps of §§ 15-105 run 14 + 30 + 14
+  days before council (`debarment_appeal_days`).
+
+Choices, each marked "**A choice:**" where made: days are counted with the
+first day left out and the last day in; business days are counted on a
+Monday-first week without holidays.
+
+Not modelled: the text of the equal employment opportunity clause (§ 15-17),
+which is a contract term; the hearing rules of § 15-23; the CPO's duties and
+procedures that compute nothing (§§ 15-43(a), (c), 15-54, 15-56); judgments
+("good cause", "best interests of the city", "significant and material") as
+Bool inputs. A reading aid, not legal advice.
+-/
+
+namespace TxLaw.Rules.Houston.Ch15Contracts
+
+open TxLaw.Rules
+
+/-- The state sections the chapter applies or defers to: the competitive
+purchasing threshold, the award to a responsible bidder, the bond statute,
+wage theft, theft of service, professional services, degrees of relationship. -/
+def cites : List (Code × String) :=
+  [(.LG, "252.021"), (.LG, "252.043"), (.GV, "2253.021"), (.LA, "61.019"), (.LA, "61.001"),
+   (.PE, "31.04"), (.GV, "2254.002"), (.GV, "573.002")]
+
+#guard citesExist cites
+
+/-- The Houston sections this file writes out. -/
+def houstonCites : List String :=
+  ["15-1", "15-17", "15-18", "15-19", "15-21", "15-22", "15-24",
+   "15-42", "15-43", "15-44", "15-45", "15-46", "15-47", "15-48", "15-49", "15-50",
+   "15-51", "15-52", "15-53", "15-55", "15-57",
+   "15-61", "15-62", "15-63", "15-64", "15-65",
+   "15-101", "15-102", "15-103", "15-104", "15-105", "15-106", "15-107", "15-108", "15-110",
+   "15-121", "15-122", "15-123", "15-125",
+   "15-151", "15-152", "15-153", "15-154", "15-155", "15-156", "15-157"]
+
+#guard houstonCites.all fun l =>
+  TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
+
+/-! ## The threshold
+
+Money is in cents (`Cents`, from `TxLaw.Rules`). -/
+
+/-- Local Government Code § 252.021(a): competitive procurement "Before a
+municipality may enter into a contract that requires an expenditure of more than
+$100,000". -/
+def stateRequiresBids (c : Cents) : Bool := 100_000_00 < c
+
+/-- § 15-42 "Threshold means the amount of expenditure that triggers a
+requirement for a competitive procurement under state law". Reading A: the
+figure the statute names, $100,000. -/
+def thresholdA : Cents := 100_000_00
+
+/-- Reading B: the least amount that does trigger it, $100,000.01. -/
+def thresholdB : Cents := 100_000_01
+
+/-- § 15-52: "Any purchase exceeding $3,000.00 but less than the threshold may be
+made by soliciting quotes from one or more vendors, provided that a city-wide
+contract is not available". -/
+def informalAllowed (threshold : Cents) (c : Cents) (citywideAvailable : Bool) : Bool :=
+  3_000_00 < c && c < threshold && !citywideAvailable
+
+/-- **Finding.** On reading A, $100,000 exactly is neither informal under
+§ 15-52 nor above what state law requires to be bid. -/
+theorem threshold_seam :
+    informalAllowed thresholdA 100_000_00 false = false ∧ stateRequiresBids 100_000_00 = false := by
+  decide
+
+/-- On reading B, every amount over $3,000 is informal or must be bid. -/
+theorem threshold_no_seam_other_reading (c : Nat) (h : 3_000_00 < c) :
+    informalAllowed thresholdB c false = true ∨ stateRequiresBids c = true := by
+  unfold informalAllowed thresholdB stateRequiresBids
+  by_cases h2 : c < 100_000_01
+  · left; simp [h, h2]
+  · right
+    have h3 : 10000001 ≤ c := Nat.le_of_not_lt h2
+    simp only [decide_eq_true_eq]
+    exact Nat.lt_of_lt_of_le (by decide) h3
+
+/-- Neither § 15-52 nor any other section of Article III gives a method for a
+purchase of $3,000 or less; § 15-44(10) "Informal procurements for purchases
+under the threshold" covers it by name only. -/
+example : informalAllowed thresholdB 3_000_00 false = false := by decide
+
+/-! ## § 15-1: public policy -/
+
+/-- The facts § 15-1 turns on. -/
+structure Bidder where
+  isCityEmployee : Bool
+  /-- largest share, in hundredths of a percent, any city employee owns -/
+  employeeOwnershipBp : Nat
+  /-- (f) a golf or tennis instructor under a concession contract, outside working hours -/
+  golfTennisConcession : Bool
+  /-- (g) taking part in a city assistance program as the public does -/
+  assistanceProgram : Bool
+  indebted : Bool
+  wageTheft : Bool
+
+/-- § 15-1(a)–(b): against policy for "any employee of the city to bid on or to
+be awarded any contract", and for a firm "in which any employee of the city has
+any ownership interest in excess of one percent"; (f): "It is a defense ... that
+the person ... is employed at one of the city's golf or tennis facilities and has
+executed a concession contract"; (g): "It is an exception ... that an employee
+... may participate in a city assistance program". -/
+def employeeInterestBars (b : Bidder) : Bool :=
+  (b.isCityEmployee || 100 < b.employeeOwnershipBp) && !b.golfTennisConcession && !b.assistanceProgram
+
+/-- One percent exactly is not "in excess of one percent". -/
+example : employeeInterestBars ⟨false, 100, false, false, false, false⟩ = false ∧
+    employeeInterestBars ⟨false, 101, false, false, false, false⟩ = true := by decide
+
+/-- § 15-1(c): against policy to contract, amend or extend where the
+expenditure is "equal to or exceeding the amount that requires the taking of
+competitive bids under state law", or a right is "valued, in any one year
+period" at that amount, "if the proposed contracting entity or any owner thereof
+is then indebted to the city or a qualifying entity". (d): wage theft. -/
+def indebtednessBars (threshold : Cents) (expenditure yearlyValue : Cents) (b : Bidder) : Bool :=
+  (threshold ≤ expenditure || threshold ≤ yearlyValue) && b.indebted
+
+/-- § 15-1(d): against policy to contract with an employer "convicted of wage theft", penalized or adjudicated for it. -/
+def wageTheftBars (b : Bidder) : Bool := b.wageTheft
+
+/-- On reading A, § 15-1(c) reaches a $100,000 contract; on reading B it does not. -/
+example :
+    indebtednessBars thresholdA 100_000_00 0 ⟨false, 0, false, false, true, false⟩ = true ∧
+    indebtednessBars thresholdB 100_000_00 0 ⟨false, 0, false, false, true, false⟩ = false := by
+  decide
+
+/-- The creditors Article VIII counts debts to (§ 15-122 "Debt": "levied,
+imposed or assessed ... by the city"). -/
+inductive Creditor where
+  | city | qualifyingEntity
+  deriving DecidableEq, Repr
+
+/-- Whether Article VIII counts a debt owed to this creditor. -/
+def article8Creditor : Creditor → Bool
+  | .city => true
+  | .qualifyingEntity => false
+
+/-- **Finding.** § 15-1(c)'s "qualifying entity, as set forth in article VIII"
+has no counterpart in Article VIII. -/
+theorem qualifying_entity_undefined : article8Creditor .qualifyingEntity = false := rfl
+
+/-- § 15-1(e): a contract made in violation of (a) or (b) "shall be null and
+void and shall be discontinued". -/
+def contractVoid (b : Bidder) : Bool := employeeInterestBars b
+
+/-- § 15-1(g): an employee in an assistance program may not administer it or
+decide on it "as it relates to the employee or any of the employee's relatives
+within the first, second, or third degree". -/
+def assistanceConflict (degree : Nat) (administersOrDecides : Bool) : Bool :=
+  administersOrDecides && 1 ≤ degree && degree ≤ 3
+
+/-! ## Article II: anti-discrimination -/
+
+/-- § 15-17: contracts "involving the expenditure of $50,000.00 or more of public
+funds ('nonexempt city contracts')" carry the equal employment opportunity
+clause; § 15-21(c): "less than $50,000.00 of city funds ('exempt city
+contracts')". -/
+def nonexempt (c : Cents) : Bool := 50_000_00 ≤ c
+
+/-- § 15-21(c): "less than $50,000.00 of city funds ('exempt city contracts')". -/
+def exempt (c : Cents) : Bool := c < 50_000_00
+
+/-- Every amount is exactly one of exempt and nonexempt. -/
+theorem exempt_partition (c : Nat) : exempt c = !nonexempt c := by
+  unfold exempt nonexempt
+  by_cases h : c < 50_000_00
+  · have : ¬ 50_000_00 ≤ c := by omega
+    simp [h, this]
+  · have : 50_000_00 ≤ c := by omega
+    simp [h, this]
+
+/-- § 15-18: notices to bidders "must include as a part of the contract
+specifications that all bidders will be required to comply". -/
+def bidNoticeOk (includesCompliance : Bool) : Bool := includesCompliance
+
+/-- § 15-19(c): "(1) One person from the construction industry; (2) Two persons
+from the minority group containing the largest number of minority workers ...;
+(3) One person from the minority group containing the second largest number ...;
+and (4) One person from the public at large." -/
+def commissionSeats : List Nat := [1, 2, 1, 1]
+
+/-- § 15-19(d): initial terms "two ... for a term of two years and three ... for
+a term of one year". -/
+def initialTerms : List (Nat × Nat) := [(2, 2), (3, 1)]
+
+/-- The seats fill the five members of (a), and so do the initial terms. -/
+theorem commission_adds_up :
+    commissionSeats.foldl (· + ·) 0 = 5 ∧ (initialTerms.map Prod.fst).foldl (· + ·) 0 = 5 := by
+  decide
+
+/-- § 15-22(1): a notice of noncompliance gives "14 days after receipt" to show
+cause; (2): failing that, a notice of proposed sanctions; (3): "14 days from
+receipt" to answer and ask for a hearing; (5): if none, the contractor "shall be
+deemed to have waived the right of a hearing". Days are day numbers. -/
+def showCauseOpen (receivedDay day : Nat) : Bool := receivedDay ≤ day && day ≤ receivedDay + 14
+
+/-- § 15-22(3), (5): no answer and hearing request within 14 days of receipt is a waiver. -/
+def hearingWaived (receivedDay : Nat) (requestDay : Option Nat) : Bool :=
+  match requestDay with
+  | some r => receivedDay + 14 < r
+  | none => true
+
+/-- From the first notice to a deemed waiver takes at least 28 days after
+receipt of the first, if the second is received at once. -/
+example : hearingWaived 14 (some 29) = true ∧ hearingWaived 14 (some 28) = false := by decide
+
+/-- § 15-24(a): council "shall review and consider the recommendation of the
+commission within 30 days"; (b): its four choices. -/
+inductive CouncilChoice where
+  | adopt | adoptModified | returnForEvidence | reject
+  deriving DecidableEq, Repr
+
+/-- § 15-24(a): council considers the recommendation "within 30 days". -/
+def councilTimely (receivedDay decidedDay : Nat) : Bool := decidedDay ≤ receivedDay + 30
+
+/-! ## Article III: procurement -/
+
+/-- § 15-42 "Public private partnership (P3)": private assets or services "for an
+extended term in exchange for fixed payments over a term of 20 years or more". -/
+def isP3 (termYears : Nat) (fixedPayments : Bool) : Bool := fixedPayments && 20 ≤ termYears
+
+/-- § 15-43(b): "no department director ... shall order the procurement in excess
+of the threshold ... other than through the office of or with the approval of the
+CPO." -/
+def procurementAuthorized (threshold : Cents) (c : Cents) (throughCPO : Bool) : Bool :=
+  c ≤ threshold || throughCPO
+
+/-- § 15-44: the methods. -/
+inductive Method where
+  | competitiveBid | bestValue | rfp | rfq | hybrid | soleSource | emergency
+  | interlocal | p3 | innovative | reverseAuction | cooperative | otherByLaw
+  | revenueGenerating | alternativeDelivery | informal
+  deriving DecidableEq, Repr
+
+/-- § 15-44(10): informal procurements are "for purchases under the threshold". -/
+def methodFits (threshold : Cents) (m : Method) (c : Cents) : Bool :=
+  match m with
+  | .informal => c < threshold
+  | _ => true
+
+/-- § 15-45(c): a bid opening may be rescheduled without readvertising if the ITB
+gave notice and "the rescheduled date or time may not be earlier than the time or
+date identified in the original solicitation", and a letter of clarification
+issues; (d): "Late or unsealed bids shall not be read". -/
+def rescheduleOk (noticeInItb : Bool) (originalHour newHour : Nat) (clarification : Bool) : Bool :=
+  noticeInItb && originalHour ≤ newHour && clarification
+
+/-- § 15-45(d): "Late or unsealed bids shall not be read and shall be returned to the bidder unopened." -/
+def bidRead (late sealed : Bool) : Bool := !late && sealed
+
+/-- § 15-45(e)(3): the surety pays "an amount equal to the difference between
+the bid of the bidder on whom the bond was written and the bid of the bidder who
+is finally awarded the contract ..., up to the penal sum of the bond". -/
+def suretyOwes (defaultingBid finalBid penalSum : Cents) : Cents :=
+  min (finalBid - defaultingBid) penalSum
+
+example : suretyOwes 900_000_00 950_000_00 90_000_00 = 50_000_00 := by decide
+example : suretyOwes 900_000_00 1_000_000_00 90_000_00 = 90_000_00 := by decide
+
+/-- § 15-45(f)(1), (g): "a bid bond or a certified or cashier's check in an amount
+equal to ten percent of their bids". -/
+def bidSecurityOk (bid security : Cents) : Bool := bid ≤ 10 * security
+
+/-- § 15-45(f)(2)–(3): a performance bond of "100 percent of the contract amount"
+and a payment bond "if the contract amount exceeds the amount set by state
+law"; Government Code § 2253.021(a): a performance bond "in excess of $100,000",
+a payment bond for a municipality "in excess of $50,000". -/
+def bondsRequired (contract : Cents) : Bool × Bool :=
+  (100_000_00 < contract, 50_000_00 < contract)
+
+/-- § 15-45(f)(2): "a performance bond in an amount equal to 100 percent of the contract amount". -/
+def performanceBondAmount (contract : Cents) : Cents := contract
+
+example : bondsRequired 75_000_00 = (false, true) ∧ bondsRequired 150_000_00 = (true, true) := by
+  decide
+
+/-- Where Article III describes the performance bond. -/
+inductive Sec15 where
+  | s15_45 | s15_52 | s15_53
+  deriving DecidableEq, Repr
+
+/-- The section with "'performance bond' means a valid and enforceable bond":
+§ 15-53(b). -/
+def describesPerformanceBond : Sec15 → Bool
+  | .s15_53 => true
+  | _ => false
+
+/-- **Finding.** § 15-45(f)(2) cites § 15-52 for the bond; the description is in
+§ 15-53(b). -/
+theorem performance_bond_in_15_53 :
+    describesPerformanceBond .s15_52 = false ∧ describesPerformanceBond .s15_53 = true := by decide
+
+/-- § 15-45(h): deposits are returned on tabulation "except that the CPO shall
+retain any such deposit made by the lowest and second lowest bidders", until a
+contract is awarded. `rank` 1 is the lowest bid. -/
+def depositRetained (rank : Nat) (awarded : Bool) : Bool := !awarded && rank ≤ 2
+
+/-- § 15-46: in a best value bid "The criteria upon which the outcome will be
+determined will be identified in the ITB." § 15-47(a): an RFP states "the scope
+of services, the process ..., the criteria ..., and a list of submission
+requirements". -/
+def bestValueOk (criteriaInItb : Bool) : Bool := criteriaInItb
+
+/-- § 15-47(a): the RFP "shall, at a minimum, clearly state" these four things. -/
+def rfpDocumentOk (scope process criteria submissions : Bool) : Bool :=
+  scope && process && criteria && submissions
+
+/-- § 15-48(b): for architects, engineers and land surveyors, "Price shall not be
+considered in such selection" (Government Code § 2254.004). -/
+inductive Profession where
+  | architect | engineer | landSurveyor | other
+  deriving DecidableEq, Repr
+
+/-- § 15-48(b): "Price shall not be considered in such selection" for these professions. -/
+def priceMayBeConsidered : Profession → Bool
+  | .architect | .engineer | .landSurveyor => false
+  | .other => true
+
+/-- § 15-49(2): emergency grounds; "Any emergency purchases made in excess of the
+threshold shall be submitted to city council for approval as soon as
+practicable." -/
+def emergencyGround (health repairs disruption records bestInterest : Bool) : Bool :=
+  health || repairs || disruption || records || bestInterest
+
+/-- § 15-49(2): emergency purchases "in excess of the threshold shall be submitted to city council". -/
+def emergencyNeedsCouncil (threshold : Cents) (c : Cents) : Bool := threshold < c
+
+/-- § 15-49(1): sole source only if "such supplies ... can only be obtained from
+a single source". -/
+def soleSourceOk (sources : Nat) : Bool := sources == 1
+
+/-- § 15-50: an innovative method needs the CPO's "determination that such
+process is competitive and in the best interest of the city"; (2) a P3 is chosen
+by "a competitive process". -/
+def innovativeOk (competitive bestInterest : Bool) : Bool := competitive && bestInterest
+
+/-- § 15-51: "The CPO shall be informed prior to or at the commencement of the
+negotiation of all revenue generating contracts." Day numbers. -/
+def revenueContractInformed (informedDay negotiationStart : Nat) : Bool := informedDay ≤ negotiationStart
+
+/-- § 15-53(b): for construction "in excess of the amount set in state law" the
+vendor furnishes a performance bond, by an authorized corporate surety, payable
+to the city, conditioned on faithful performance, meeting the bid package, with
+evidence of the agent's authority. -/
+def performanceBondValid (surety payableToCity faithful special agentAuthority : Bool) : Bool :=
+  surety && payableToCity && faithful && special && agentAuthority
+
+/-- § 15-55: "Anyone involved in procurement is required to disclose any conflict
+or appearance of conflict before participating". -/
+def conflictDisclosedInTime (conflict : Bool) (disclosedBeforeParticipating : Bool) : Bool :=
+  !conflict || disclosedBeforeParticipating
+
+/-- § 15-57(2): "it shall be unlawful to split purchases for the purpose of
+avoiding a procurement process. The appropriate process shall be determined based
+on the entirety of the scope". The parts' total decides. -/
+def splitViolation (threshold : Cents) (parts : List Cents) (purposeToAvoid : Bool) : Bool :=
+  purposeToAvoid && parts.all (· ≤ threshold) && threshold < parts.foldl (· + ·) 0
+
+/-- Three $40,000 orders split from one $120,000 need. -/
+example : splitViolation thresholdA [40_000_00, 40_000_00, 40_000_00] true = true := by decide
+
+/-! ## Article IV: wage theft -/
+
+/-- § 15-61 "Wage theft": with "intent to avoid payment of any wages for a
+service that the employer knows is provided only for compensation, intentionally
+or knowingly secures the performance of the service by agreeing to provide
+compensation and, after the service is rendered, fails to make payment after
+receiving notice demanding payment. In no event shall wage theft be interpreted
+to include a dispute over wage rates." -/
+structure WageFacts where
+  intentToAvoid : Bool
+  knowsForCompensation : Bool
+  securedByAgreeing : Bool
+  serviceRendered : Bool
+  noticeDemanding : Bool
+  unpaid : Bool
+  rateDispute : Bool
+
+/-- § 15-61 "Wage theft": every element present and no dispute over wage rates. -/
+def isWageTheft (w : WageFacts) : Bool :=
+  w.intentToAvoid && w.knowsForCompensation && w.securedByAgreeing && w.serviceRendered &&
+  w.noticeDemanding && w.unpaid && !w.rateDispute
+
+/-- § 15-61 "Employee" leaves out "a person related to the employer or the
+employer's spouse within the first or second degree". -/
+def countsAsEmployee (relativeDegree : Option Nat) (independentContractor : Bool) : Bool :=
+  !independentContractor &&
+  match relativeDegree with
+  | some d => 2 < d
+  | none => true
+
+/-- § 15-62(b): a complaint is dismissed if it does not allege wage theft "as
+defined", or "if no city contract is involved", and then "No record shall be
+maintained"; (g): unresolved, the complainant goes to the commission "unless the
+same claim is then on file with that agency". -/
+inductive Outcome where
+  | dismissed | dismissedAndReferred | investigated
+  deriving DecidableEq, Repr
+
+/-- § 15-62(b)–(c): what the IG does with a complaint at intake. -/
+def screenComplaint (allegesWageTheft cityContract : Bool) : Outcome :=
+  if !allegesWageTheft then .dismissed
+  else if !cityContract then .dismissedAndReferred
+  else .investigated
+
+/-- § 15-63(b): "any conviction ... within the five year period preceding the
+effective date of this article or at any time thereafter shall be cause for
+inclusion"; administrative penalties and civil adjudications before that date
+are not. (d): removed "if more than five years has elapsed since" the most
+recent. Days; a year is 365 days. **A choice:** whole days, 365 to a year. -/
+def convictionCounts (effectiveDay convictionDay : Nat) : Bool := effectiveDay ≤ convictionDay + 5 * 365
+
+/-- § 15-63(d): removed "if more than five years has elapsed since the date of the employer's most recent conviction, adjudication, or assessment". -/
+def stillListed (lastEventDay today : Nat) : Bool := today ≤ lastEventDay + 5 * 365
+
+/-- § 15-63(c): "No employer shall be included ... unless: (1) The finance
+director has received confirmation from the Inspector General ...; or (2) The
+employer ... has received 30 days' written notice ... and has failed to
+demonstrate that the criteria ... have not been met." -/
+def mayList (igConfirmed : Bool) (noticeDays : Nat) (failedToRebut : Bool) : Bool :=
+  igConfirmed || (30 ≤ noticeDays && failedToRebut)
+
+/-- **Finding.** Confirmation alone suffices; no notice is needed. -/
+theorem listing_without_notice : mayList true 0 false = true := rfl
+
+/-- § 15-64(a): retaliation is "action to discharge from employment, discipline
+or otherwise punish an employee for filing a wage theft complaint in good
+faith"; (b): no department acts "based solely on the filing". -/
+def retaliation (goodFaithComplaint punished becauseOfComplaint : Bool) : Bool :=
+  goodFaithComplaint && punished && becauseOfComplaint
+
+/-- § 15-65(b): licenses are refused or revoked "for a period of five years
+following the employer's inclusion in the wage theft database", when based on a
+conviction. -/
+def licenseBarred (includedDay today : Nat) (basedOnConviction : Bool) : Bool :=
+  basedOnConviction && includedDay ≤ today && today < includedDay + 5 * 365
+
+/-- **Finding.** Convicted four years before the article took effect (day
+`4 * 365`), listed when it took effect: removed from the database one year
+later, but barred from licenses four years after that. -/
+theorem sanction_outlasts_listing :
+    let conviction := 0
+    let included := 4 * 365
+    let day := 6 * 365
+    convictionCounts included conviction = true ∧ stillListed conviction day = false ∧
+      licenseBarred included day true = true := by
+  decide
+
+/-! ## Article VII: debarment -/
+
+/-- § 15-103: the grounds, for acts "in the four-year period preceding referral". -/
+inductive Wrong where
+  /-- (1) a significant and material breach, without good cause -/
+  | breach
+  /-- (2) knowingly using a debarred contractor as a subcontractor -/
+  | usedDebarred
+  /-- (3) a conviction or civil adjudication showing a lack of business integrity -/
+  | integrity
+  /-- (4) other conduct showing inability to complete contracts responsibly -/
+  | other
+  deriving DecidableEq, Repr
+
+/-- § 15-101 "Wrongful conduct means any of the types of conduct or offenses
+listed in section 15-103(1)— (4)"; § 15-103: "committed ... in the four-year
+period preceding referral". Days. -/
+def debarrable (actDay referralDay : Nat) : Bool := actDay ≤ referralDay && referralDay ≤ actDay + 4 * 365
+
+/-- § 15-102: a debarred contractor is not eligible for award, is not a
+responsible bidder, and may not serve as subcontractor or supplier, unless
+completing an existing subcontract the CPO allows. -/
+def mayServe (debarred existingSubcontract cpoAllows : Bool) : Bool :=
+  !debarred || (existingSubcontract && cpoAllows)
+
+/-- The subsections § 15-110 has. -/
+def subsections15_110 : List Char := []
+
+/-- **Finding.** § 15-102(b) cites "section 15-110(b)"; § 15-110 is a single
+paragraph. -/
+theorem no_15_110_b : 'b' ∉ subsections15_110 := by decide
+
+/-- § 15-104(c): the CPO's three choices; (d): "A contractor's failure to make a
+timely request for a hearing renders the CPO's decision final." -/
+inductive CpoChoice where
+  | affirmOrDeny | returnForInvestigation | referToCommission
+  deriving DecidableEq, Repr
+
+/-- § 15-105(a): appeal to the commission "not later than 14 days after the date
+of the debarment decision"; (b): hearing "within 30 days after the date it
+receives a valid notice"; (d): to council "not later than 14 days after the date
+of the decision of the commission". -/
+def withinDays (n fromDay toDay : Nat) : Bool := fromDay ≤ toDay && toDay ≤ fromDay + n
+
+/-- The longest run of the steps, if each party uses all its days and the
+commission decides at its hearing. -/
+theorem debarment_appeal_days : 14 + 30 + 14 = 58 ∧ withinDays 14 0 14 = true ∧
+    withinDays 14 0 15 = false := by decide
+
+/-- § 15-106(a): council's four choices. -/
+inductive CouncilDebarment where
+  | affirm | affirmModifiedPeriod | returnToCpo | overturn
+  deriving DecidableEq, Repr
+
+/-- § 15-107(a): "in no case shall the period exceed five years"; (b): a petition
+for reinstatement "after one-half the period of debarment has passed". Months. -/
+def debarmentPeriodOk (months : Nat) : Bool := months ≤ 60
+
+/-- § 15-107(b): a petition "after one-half the period of debarment has passed". -/
+def mayPetition (periodMonths elapsedMonths : Nat) : Bool := periodMonths ≤ 2 * elapsedMonths
+
+/-- A five-year debarment may be petitioned against after 30 months. -/
+theorem reinstatement_halfway : mayPetition 60 30 = true ∧ mayPetition 60 29 = false := by decide
+
+/-- § 15-108(a): debarment "constitutes a finding under section 252.043(a) ...
+that the contractor is not responsible and operates as the city's rejection of
+any bid submitted ... during the debarment period". -/
+def bidConsidered (debarredNow : Bool) : Bool := !debarredNow
+
+/-- The articles of Chapter 15 that certify businesses. -/
+def certifyingArticles : List Nat := [5, 6, 12]
+
+/-- § 15-110: "A debarred contractor is not eligible for certification under
+articles IV, V, or VI". -/
+def articlesNamed15_110 : List Nat := [4, 5, 6]
+
+/-- **Finding.** § 15-110 names Article IV, which certifies no one, and omits
+Article XII. -/
+theorem debarment_certification_articles :
+    4 ∈ articlesNamed15_110 ∧ 4 ∉ certifyingArticles ∧
+    12 ∈ certifyingArticles ∧ 12 ∉ articlesNamed15_110 := by decide
+
+/-! ## Article VIII: indebtedness to the city -/
+
+/-- § 15-122 "Debt means any delinquent sum of money in an amount greater than
+$100.00 ... for ad valorem taxes"; "Indebted" excludes "a debtor who remains
+current on all obligations of an installment agreement"; "Owner" is one who
+"owns ten percent or more", or an officer of a non-profit. Shares in hundredths
+of a percent. -/
+def isDebt (c : Cents) (delinquent : Bool) : Bool := delinquent && 100_00 < c
+
+/-- § 15-122 "Indebted": owing a delinquent debt, unless current on an installment agreement. -/
+def indebted (c : Cents) (delinquent currentOnInstallments : Bool) : Bool :=
+  isDebt c delinquent && !currentOnInstallments
+
+/-- § 15-122 "Owner": one who "owns ten percent or more", or an officer of a non-profit (shares in hundredths of a percent). -/
+def isOwner (shareBp : Nat) (nonprofitOfficer : Bool) : Bool := nonprofitOfficer || 1_000 ≤ shareBp
+
+example : indebted 100_00 true false = false ∧ indebted 100_01 true false = true := by decide
+
+/-- § 15-121(a): no contract within § 15-1(c) with an indebted entity, "Except as
+provided in section 15-125 ... or subsection (b)"; no amendment or extension if
+indebted since inception "unless such indebtedness is fully paid prior to any
+council action". -/
+def mayLet (within15_1c indebtedNow excepted : Bool) : Bool :=
+  !within15_1c || !indebtedNow || excepted
+
+/-- § 15-121(a): no amendment or extension if indebted since inception "unless such indebtedness is fully paid prior to any council action". -/
+def mayAmend (becameIndebted paidBeforeCouncil excepted : Bool) : Bool :=
+  !becameIndebted || paidBeforeCouncil || excepted
+
+/-- Business days, Monday-first, without holidays: day `d` is a business day when
+`d % 7 < 5`. The day on which `n` business days after `start` have run (fuel
+bounds the walk). -/
+def addBusinessDaysAux : Nat → Nat → Nat → Nat
+  | 0, d, _ => d
+  | _ + 1, d, 0 => d
+  | fuel + 1, d, n + 1 =>
+    if (d + 1) % 7 < 5 then addBusinessDaysAux fuel (d + 1) n else addBusinessDaysAux fuel (d + 1) (n + 1)
+
+/-- The day `n` business days after `start`. -/
+def addBusinessDays (start n : Nat) : Nat := addBusinessDaysAux (2 * n + 10) start n
+
+/-- § 15-123(e): the certificate "will be deemed to have been received by the
+contracting entity within three business days after its deposit in the U.S.
+mail". -/
+def deemedReceived (mailedDay : Nat) : Nat := addBusinessDays mailedDay 3
+
+/-- Mailed on a Thursday (day 3): deemed received the next Tuesday (day 8). -/
+example : deemedReceived 3 = 8 := by decide
+
+/-- § 15-123(f): if the controller does not certify "within ten business days
+from receipt of an ownership information form, the affected contracting entity
+and all owners thereof will be deemed not to be indebted". -/
+def deemedNotIndebted (formDay : Nat) (certifiedDay : Option Nat) : Bool :=
+  match certifiedDay with
+  | some c => addBusinessDays formDay 10 < c
+  | none => true
+
+/-- Form received Monday (day 0): the tenth business day is the Monday two
+weeks later (day 14). -/
+example : addBusinessDays 0 10 = 14 ∧ deemedNotIndebted 0 (some 14) = false ∧
+    deemedNotIndebted 0 (some 15) = true := by decide
+
+/-- § 15-123(g): a certificate is "valid only until the first of March next
+following its date of issue". A date as (year, month, day). -/
+def certificateValidOn (issued day : Nat × Nat × Nat) : Bool :=
+  let (iy, im, _) := issued
+  let expiryYear := if im < 3 then iy else iy + 1
+  let (y, m, _) := day
+  le issued day && (y < expiryYear || (y = expiryYear && m < 3))
+where
+  le (a b : Nat × Nat × Nat) : Bool := a.1 < b.1 || (a.1 = b.1 && (a.2.1 < b.2.1 ||
+    (a.2.1 = b.2.1 && a.2.2 ≤ b.2.2)))
+
+/-- Issued in February, a certificate lasts weeks; issued in March, almost a year. -/
+example : certificateValidOn (2026, 2, 27) (2026, 3, 1) = false ∧
+    certificateValidOn (2026, 3, 1) (2027, 2, 28) = true := by decide
+
+/-- § 15-125(a): the ten exceptions; (b): council may waive "as to other matters". -/
+inductive Exception where
+  | emergency | soleSource | insignificantDebt | pendingBankruptcy | dischargedInBankruptcy
+  | membership | condemnation | propertyAcquisition | insurance | banking | councilWaiver
+  deriving DecidableEq, Repr
+
+/-- § 15-125(a)(8): property acquisitions and leases are excepted, "excluding any
+lease of city-owned property below fair market rental". -/
+def exceptionApplies (e : Exception) (leaseOfCityPropertyBelowMarket : Bool) : Bool :=
+  match e with
+  | .propertyAcquisition => !leaseOfCityPropertyBelowMarket
+  | _ => true
+
+/-! ## Article X: contractor employee classification -/
+
+/-- § 15-151(c): "Contractors awarded contracts for professional services, as
+defined in § 2254.002 of the Texas Government Code, are excluded". -/
+def articleXApplies (professionalServices : Bool) : Bool := !professionalServices
+
+/-- § 15-152 "Independent contractor": one whose contractor "has the right to
+control or direct only the result of the work and not the means and methods",
+or whom the IRS has so determined. -/
+def isIndependentContractor (controlsOnlyResult irsDetermined : Bool) : Bool :=
+  controlsOnlyResult || irsDetermined
+
+/-- § 15-153: the list of workers, a 1099-Misc for each independent contractor,
+each written contract, and an SS-8 filing, each "upon request of the city";
+§ 15-154: "It is unlawful for a contractor to fail to maintain, fail to produce
+or fail to submit" them. -/
+def recordsViolation (applies requested : Bool) (listKept produced1099 producedContracts filedSS8 : Bool) :
+    Bool :=
+  applies && (!listKept || (requested && (!produced1099 || !producedContracts || !filedSS8)))
+
+/-- § 15-155: a worker "who is not classified as an independent contractor on the
+list ..., and who has not been provided a 1099-Misc. form ..., and with whom a
+written contract ... does not exist, is presumed to be an employee". -/
+def presumedEmployee (listedAsIC got1099 writtenContract : Bool) : Bool :=
+  !listedAsIC && !got1099 && !writtenContract
+
+/-- Any one of the three defeats the presumption. -/
+theorem presumption_needs_all_three (a b c : Bool) :
+    presumedEmployee a b c = true ↔ (a = false ∧ b = false ∧ c = false) := by
+  cases a <;> cases b <;> cases c <;> decide
+
+/-- § 15-156: failure to comply "constitutes grounds for debarment"; § 15-157: "a
+misdemeanor criminal offense ... punishable pursuant to section 1-6", which is
+"a fine of not exceeding $500.00" with "Each day ... a separate offense".
+Highest fine in dollars for a violation of so many days. -/
+def maxFineDollars (days : Nat) : Nat := 500 * days
+
+example : maxFineDollars 3 = 1_500 := by decide
+
+/-! ### Questions for case law -/
+
+namespace CaseLaw
+
+def thresholdFigure : OpenQuestion where
+  sections := [(.LG, "252.021")]
+  question := "Houston Code §§ 15-1(c), 15-42, 15-52: is the 'threshold' ('the amount of \
+    expenditure that triggers a requirement for a competitive procurement') the $100,000 named \
+    in Local Government Code § 252.021(a), or the least amount over it?"
+  assumed := "Both are modelled (`thresholdA`, `thresholdB`); `threshold_seam` shows the gap \
+    at exactly $100,000 on the first."
+
+def qualifyingEntity : OpenQuestion where
+  sections := [(.LG, "252.021")]
+  question := "Houston Code § 15-1(c): who is a 'qualifying entity, as set forth in article \
+    VIII', when Article VIII defines no such entity?"
+  assumed := "No one; only debts to the city count (`article8Creditor`)."
+
+theorem thresholdFigure_settled : Settled thresholdFigure := sorry
+theorem qualifyingEntity_settled : Settled qualifyingEntity := sorry
+
+end CaseLaw
+
+end TxLaw.Rules.Houston.Ch15Contracts

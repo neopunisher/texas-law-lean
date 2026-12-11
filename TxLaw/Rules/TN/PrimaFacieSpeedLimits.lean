@@ -513,4 +513,71 @@ example : a { place := { urban := true, site := .street }, mph := 31, prudentMax
     ∧ a { place := { urban := true, site := .street }, mph := 30, prudentMax := 30 } = false := by
   decide
 
+namespace CaseLaw
+
+/-- `Site.isHighway`, `beach_states_only_15`, and every subdivision of (b) gated on a highway. -/
+def isBeachAHighway : OpenQuestion where
+  sections := [(.TN, "541.302"), (.TN, "542.001"), (.TN, "545.352")]
+  question := "Is a beach open to vehicles a \"highway or street\" under § 541.302(5), so that \
+    § 545.352(b)(1), (b)(3) or (b)(4)(B)(i) (and § 545.351) can apply there besides (b)(5)?"
+  assumed := "No: a beach is not a highway (`Site.isHighway`), so on a beach only (b)(5) \
+    states a speed (`beach_states_only_15`)."
+
+/-- `b1Street` and `some_speed_is_stated`. -/
+def isUrbanHighwayAStreet : OpenQuestion where
+  sections := [(.TN, "541.302"), (.TN, "545.352")]
+  question := "Is a numbered highway or a county road inside an urban district \"a street \
+    other than an alley\" for the 30 mph limit of § 545.352(b)(1)?"
+  assumed := "Yes, because § 541.302(5) defines \"highway or street\" as one term; `b1Street` \
+    gives 30 on every non-alley highway in an urban district."
+
+/-- `b1Alley`, `rural_alley_readings_differ`. -/
+def doesAlleyLimitNeedUrbanDistrict : OpenQuestion where
+  sections := [(.TN, "545.352")]
+  question := "Does \"in an urban district\" in § 545.352(b)(1) govern \"15 miles per hour in \
+    an alley\" too, or is the 15 mph alley limit good in any alley?"
+  assumed := "Only in an urban district (`b1Alley`); a rural alley takes 60 under (b)(3)."
+
+/-- `limit`, `two_speeds_exactly_when`, `declared_county_road_has_two_speeds`. -/
+def whichLimitOnDeclaredBeachRoad : OpenQuestion where
+  sections := [(.TN, "545.352"), (.GV, "311.026")]
+  question := "On a county road adjacent to a public beach where the commissioners court has \
+    declared 15 mph, § 545.352(b)(6) states 15 and (b)(1) or (b)(3) states 30 or 60: which \
+    is the prima facie limit?"
+  assumed := "The lower, 15, under (b)(6) as the special provision (`limit` takes the minimum)."
+
+/-- `d3`, `either_side_readings_differ`. -/
+def eitherSideMeansOne : OpenQuestion where
+  sections := [(.TN, "545.352")]
+  question := "In § 545.352(d)(3), does \"on either side of the highway\" mean the spaced \
+    structures on one side are enough, or must both sides qualify?"
+  assumed := "One side is enough, tested side by side for use, spacing and run (`d3`, \
+    not `d3BothSides`)."
+
+/-- `hazardRequiresSlower`, `bLawful`, `three_zones`. -/
+def whatSpecialHazardRequiresSlower : OpenQuestion where
+  sections := [(.TN, "545.351"), (.TN, "545.352")]
+  question := "When does \"a special hazard exist that requires a slower speed for compliance \
+    with Section 545.351(b)\" under § 545.352(b): whenever the reasonable and prudent speed \
+    under § 545.351(b)(1) is below the listed limit, or only for a hazard of the kind in \
+    § 545.351(c)(5)?"
+  assumed := "Whenever the prudent speed is below the limit (`hazardRequiresSlower`)."
+
+/-- `c351`, `c351_and_or_differ`. -/
+def reducedSpeedSituationsAlternative : OpenQuestion where
+  sections := [(.TN, "545.351"), (.GV, "311.021")]
+  question := "Are the five situations of § 545.351(c)(1)-(5), joined by \"and\", each \
+    enough by itself to require an appropriate reduced speed, or must all be present at once?"
+  assumed := "Each is enough by itself (`c351`, not `c351AsWritten`)."
+
+theorem isBeachAHighway_settled : Settled isBeachAHighway := sorry
+theorem isUrbanHighwayAStreet_settled : Settled isUrbanHighwayAStreet := sorry
+theorem doesAlleyLimitNeedUrbanDistrict_settled : Settled doesAlleyLimitNeedUrbanDistrict := sorry
+theorem whichLimitOnDeclaredBeachRoad_settled : Settled whichLimitOnDeclaredBeachRoad := sorry
+theorem eitherSideMeansOne_settled : Settled eitherSideMeansOne := sorry
+theorem whatSpecialHazardRequiresSlower_settled : Settled whatSpecialHazardRequiresSlower := sorry
+theorem reducedSpeedSituationsAlternative_settled : Settled reducedSpeedSituationsAlternative := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.TN.PrimaFacieSpeedLimits

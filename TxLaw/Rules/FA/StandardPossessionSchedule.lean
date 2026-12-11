@@ -579,4 +579,81 @@ example :
 -- § 153.312(b)(3); the farther one, facing the 42-day default, gets two under § 153.313(4).
 example : s312_b3 true = 1 ∧ s313_4 true [s313_3B 2026] = 2 ∧ s312_b3 false = 0 := by decide
 
+namespace CaseLaw
+
+/-- `Residence`, `s312_applies`, `s313_applies`, `threshold_partitions`. -/
+def sameResidence : OpenQuestion where
+  sections := [(.FA, "153.312"), (.FA, "153.313"), (.FA, "153.3101")]
+  question := "Is \"the residence of the child\" in § 153.313 the same place as \"the primary \
+    residence of the child\" in § 153.312(a), so that one distance decides which section applies?"
+  assumed := "Yes: one distance (`Residence.feetToChild`) serves both `s312_applies` and \
+    `s313_applies`."
+
+/-- `s312_c`, `c_notice_choice`. -/
+def notwithstanding316 : OpenQuestion where
+  sections := [(.FA, "153.312"), (.FA, "153.316"), (.GV, "311.026")]
+  question := "Does \"Notwithstanding Section 153.316\" in § 153.312(c) displace the timeliness \
+    rule of § 153.316(8) (notice timely if received or postmarked by the due day), or only the \
+    exchange-place terms of § 153.316 that conflict with (c)?"
+  assumed := "Only the conflicting exchange-place terms; § 153.316(8) still measures timeliness \
+    of the (c) notice (`s312_c`), not `s312_c_received`."
+
+/-- `s313_1_notice`. -/
+def s313_1_noticeCountedTo : OpenQuestion where
+  sections := [(.FA, "153.313")]
+  question := "Under § 153.313(1), to what day are the \"14 days' written or telephonic notice \
+    preceding a designated weekend\" counted?"
+  assumed := "To the day school recesses for that weekend, when the alternative weekend begins \
+    (`s313_1_notice`)."
+
+/-- `s312_b4_notice`, `s312_b4`, `b4_earlier_notice_never_hurts`. -/
+def s312_b4_noticeCountedTo : OpenQuestion where
+  sections := [(.FA, "153.312")]
+  question := "Under § 153.312(b)(4), to what day is the \"14 days' written notice on or after \
+    April 16\" counted?"
+  assumed := "To the Friday that begins the designated weekend, as § 153.312(c) counts its \
+    notice (`s312_b4_notice`)."
+
+/-- `s313_1_election`. -/
+def within90DaysAfter : OpenQuestion where
+  sections := [(.FA, "153.313")]
+  question := "Under § 153.313(1), does an election \"within 90 days after the parties begin to \
+    reside more than 100 miles apart\" include one given before that day, and is day 90 itself \
+    in time?"
+  assumed := "Only on or after the day the parties begin to reside apart, up to and including \
+    the 90th day after it (`s313_1_election`)."
+
+/-- `separate`, `extendedOk`, and so `s312_b2A`, `s313_3A`, `s313_5`. -/
+def separatePeriods : OpenQuestion where
+  sections := [(.FA, "153.312"), (.FA, "153.313")]
+  question := "In §§ 153.312(b)(2)(A), 153.313(3)(A) and (5), are two periods that meet at the \
+    same 6 p.m. (one ending as the other begins) \"separate periods\"?"
+  assumed := "No: the second must begin after the first ends (`separate`)."
+
+/-- `extendedOk`, `noticed_election_exists_iff`, `short_summer_no_election`. -/
+def exactTotal : OpenQuestion where
+  sections := [(.FA, "153.312"), (.FA, "153.313")]
+  question := "Does a noticed election \"for 30 days\" (§ 153.312(b)(2)(A)), \"for 42 days\" \
+    (§ 153.313(3)(A)) or \"designate 21 days\" (§ 153.313(5)) have to total exactly that many \
+    days, or may it total fewer?"
+  assumed := "Exactly that many days (`extendedOk`)."
+
+/-- `noInterference`, and so `s312_b4`, `s313_5`. -/
+def interfereMeansOverlap : OpenQuestion where
+  sections := [(.FA, "153.312"), (.FA, "153.313"), (.FA, "153.314")]
+  question := "In §§ 153.312(b)(4) and 153.313(5), when does the managing conservator's time \
+    \"interfere with\" the possessory conservator's extended summer possession or Father's Day?"
+  assumed := "Only when the two overlap in time (`noInterference`); adjacency is not interference."
+
+theorem sameResidence_settled : Settled sameResidence := sorry
+theorem notwithstanding316_settled : Settled notwithstanding316 := sorry
+theorem s313_1_noticeCountedTo_settled : Settled s313_1_noticeCountedTo := sorry
+theorem s312_b4_noticeCountedTo_settled : Settled s312_b4_noticeCountedTo := sorry
+theorem within90DaysAfter_settled : Settled within90DaysAfter := sorry
+theorem separatePeriods_settled : Settled separatePeriods := sorry
+theorem exactTotal_settled : Settled exactTotal := sorry
+theorem interfereMeansOverlap_settled : Settled interfereMeansOverlap := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.FA.StandardPossessionSchedule

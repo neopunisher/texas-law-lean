@@ -505,4 +505,57 @@ example : S604.a2Less { price := 40_000_00, useAllowance := 3_500_00, other := 5
 example : S604.bLienholder 36_000_00 10_000_00 30_000_00 = 27_000_00
     ∧ S604.bOwner 36_000_00 10_000_00 30_000_00 = 9_000_00 := by decide
 
+namespace CaseLaw
+
+/-- `aA`, `inWindow`, and every count built on them; the other reading is `aAExtended`, `inWindowExtended`. -/
+def warrantyDateExtended : OpenQuestion where
+  sections := [(.OC, "2301.605")]
+  question := "Does § 2301.605(b), which extends \"a period or a number of days or miles\", also move \
+    \"the date the express warranty expires\" in (a)(1)(A), (a)(2)(A) and (a)(3)(A)?"
+  assumed := "No: the warranty date stays fixed (`aA`, `inWindow`); (b) moves only the 24 months, \
+    the 24,000 miles and the 30 days."
+
+/-- `aB`, and so `inWindow`, `counts`, `attemptsCounted`, `daysCounted`. -/
+def windowBoundaries : OpenQuestion where
+  sections := [(.OC, "2301.605"), (.GV, "311.014")]
+  question := "Under § 2301.605(a)(1)(B)–(3)(B), is an attempt made on the last day of the 24 months, \
+    or at exactly 24,000 miles, made \"before\" 24 months or 24,000 miles?"
+  assumed := "An attempt on the last day of the 24 months (day 730, or 731 across a February 29) is \
+    in time, because Gov't Code § 311.014(c) places that day inside the period; an attempt at \
+    exactly 24,000 miles is not (`aB`)."
+
+/-- `attemptsCounted`, `a1`, `a2`, `daysCounted`; the other reading is `a1Every`. -/
+def lateAttempts : OpenQuestion where
+  sections := [(.OC, "2301.605")]
+  question := "When § 2301.605(a) says \"the attempts were made before\" the earlier of (A) or (B), \
+    does an attempt made after that time defeat the presumption, or is it only left out of the count?"
+  assumed := "It is only left out of the count (`attemptsCounted`, `daysCounted`); the other reading \
+    is `a1Every`."
+
+/-- `daysCounted`, `a3`, `a3_one_visit_suffices`, `a3_counts_days_for_other_nonconformities`. -/
+def thirtyDaysWhichVisits : OpenQuestion where
+  sections := [(.OC, "2301.605")]
+  question := "Which days out of service count toward the \"cumulative total of 30 or more days\" \
+    of § 2301.605(a)(3): must they be for the same nonconformity, by a listed repairer, and are days \
+    of a visit begun in time but ending after the window counted?"
+  assumed := "Every day of each visit that is an attempt to conform the vehicle to an applicable \
+    express warranty (the lead-in of (a)) and was begun within (A) and (B), whatever the \
+    nonconformity or repairer, less the loaner days of (c) (`daysCounted`)."
+
+/-- `a3`, `bDays`, `b_cuts_both_ways`. -/
+def thirtyDaysExtendedByB : OpenQuestion where
+  sections := [(.OC, "2301.605")]
+  question := "Does § 2301.605(b), extending \"a number of days ... described by Subsection (a)\", \
+    raise the 30-day bar of (a)(3) by the days repair services were unavailable, or instead leave \
+    those days out of the count of days out of service?"
+  assumed := "It raises the 30-day bar by the unavailable days (`a3` uses `bDays f 30`)."
+
+theorem warrantyDateExtended_settled : Settled warrantyDateExtended := sorry
+theorem windowBoundaries_settled : Settled windowBoundaries := sorry
+theorem lateAttempts_settled : Settled lateAttempts := sorry
+theorem thirtyDaysWhichVisits_settled : Settled thirtyDaysWhichVisits := sorry
+theorem thirtyDaysExtendedByB_settled : Settled thirtyDaysExtendedByB := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.OC.LemonLawPresumption

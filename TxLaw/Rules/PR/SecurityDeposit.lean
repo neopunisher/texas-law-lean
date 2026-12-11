@@ -223,9 +223,11 @@ balance is the one his own deductions leave (see `s103aLate`). -/
 def s109d (r : LateAddress) (x : Case) (today : Nat) : Bool :=
   s103aLate r x today || s104cLate r x today
 
-/-- Bad faith as found. **A choice:** "is presumed" (§§ 92.108(b), 92.109(d))
-is read as rebuttable; the text does not say "conclusively". The presumption
-decides only when the evidence does not. -/
+/-- Bad faith as found. "Is presumed" (§§ 92.108(b), 92.109(d)) is read as
+rebuttable; the text does not say "conclusively", and Shamoun v. Shough, 377
+S.W.3d 63, 72 (Tex. App.—Dallas 2012, pet. denied) so holds for both sections
+(`CaseLaw.presumptionRebuttable_ruling`). The presumption decides only when the
+evidence does not. -/
 def actedInBadFaith (presumed : Bool) : Evidence → Bool
   | .silent => presumed
   | .badFaith => true
@@ -521,5 +523,101 @@ def cites : List (Code × String) :=
    (.PR, "92.112"), (.PR, "92.113")]
 
 #guard citesExist cites
+
+namespace CaseLaw
+
+/-- `s109d`, `landlordOwes`; witnesses `d_text_has_no_address_exception`, `either_presumes_after_full_refund`, `neither_presumes_under_c_exception`. -/
+def whatFailsMeans : OpenQuestion where
+  sections := [(.PR, "92.109"), (.PR, "92.103"), (.PR, "92.104"), (.PR, "92.107")]
+  question := "Does § 92.109(d)'s presumption arise whenever, by day 30, the landlord has not \
+    returned the deposit or not given a written description (word for word, either one), or \
+    only when he has failed a duty §§ 92.103(a), 92.104(c) and 92.107(a) then imposed?"
+  assumed := "Only on failing a duty then owed: a balance owed and not returned, or a list \
+    owed and not given, each by the deadline, and nothing before a forwarding address is \
+    given (`s109d`, `s103aLate`, `s104cLate`)."
+
+/-- `s103aLate`, `lateBalance`, `s109d`; witness `claimed_balance_choice`. -/
+def balanceOwed : OpenQuestion where
+  sections := [(.PR, "92.103"), (.PR, "92.104"), (.PR, "92.109")]
+  question := "For whether the landlord failed to refund under §§ 92.103(a) and 92.109(d), is \
+    the balance he owes the deposit less the deductions he claims, or less only the deductions \
+    § 92.104(a)-(b) allow?"
+  assumed := "Less the deductions he claims, lawful or not; a forbidden deduction is reached \
+    through § 92.109(a) instead (`s104cBalance`, `s103aLate`)."
+
+/-- `s104cLate`, and through it `s109d` and the (b)(1) forfeiture in `landlordOwes`. -/
+def listDeadline : OpenQuestion where
+  sections := [(.PR, "92.104"), (.PR, "92.103"), (.PR, "92.109")]
+  question := "§ 92.104(c) names no day for the written description and itemized list, which \
+    goes 'together with' the balance. By what day is it owed?"
+  assumed := "The § 92.103(a) refund deadline (day 30 when the address was given by then), \
+    the day § 92.109(d) names (`s104cLate`)."
+
+/-- `actedInBadFaith`, used by `landlordOwes` and `s108b`. -/
+def presumptionRebuttable : OpenQuestion where
+  sections := [(.PR, "92.109"), (.PR, "92.108")]
+  question := "Is the bad-faith presumption of §§ 92.108(b) and 92.109(d) rebuttable by \
+    evidence of good faith, or conclusive?"
+  assumed := "Rebuttable: it decides only when the evidence is silent (`actedInBadFaith`)."
+
+/-- `settled`, `wrongfullyWithheld`; theorem `nothing_owed_while_time_runs`. -/
+def whenRetentionViolates : OpenQuestion where
+  sections := [(.PR, "92.109"), (.PR, "92.103"), (.PR, "92.107")]
+  question := "When does a landlord first 'retain a security deposit in violation of this \
+    subchapter' (§ 92.109(a)): only once he has returned the balance, given the list, or let \
+    the § 92.103(a) deadline pass after a forwarding address (§ 92.107(a)), or earlier?"
+  assumed := "Only then; before it nothing he holds is wrongfully withheld (`settled`, \
+    `wrongfullyWithheld`)."
+
+/-- `wrongfullyWithheld`, `landlordOwes`; witness `late_full_refund_choice`. -/
+def withheldMeasuredWhen : OpenQuestion where
+  sections := [(.PR, "92.109"), (.PR, "92.103")]
+  question := "Is 'the portion of the deposit wrongfully withheld' (§ 92.109(a)) measured as \
+    of suit, so that a late but complete refund leaves nothing, or as of the § 92.103(a) \
+    deadline, so that the late-refunded balance still counts?"
+  assumed := "As of the day of suit (`wrongfullyWithheld` with `lateBalance`): a late full \
+    refund leaves no portion wrongfully withheld."
+
+/-- `wrongfullyWithheld` with `forfeited`; worked cases of $3,100 against $1,300. -/
+def forfeitureMakesAllWrongful : OpenQuestion where
+  sections := [(.PR, "92.109"), (.PR, "92.104")]
+  question := "After a § 92.109(b)(1) forfeiture of 'the right to withhold any portion of the \
+    security deposit', is every deduction the landlord keeps, including lawful ones under \
+    § 92.104(a), part of 'the portion of the deposit wrongfully withheld' trebled under (a)?"
+  assumed := "Yes: with `forfeited` every deduction kept counts (`wrongfullyWithheld`)."
+
+/-- `s109a`, and through it `landlordOwes`. -/
+def sumNeedsAPortion : OpenQuestion where
+  sections := [(.PR, "92.109")]
+  question := "Is the § 92.109(a) sum ($100, three times the portion wrongfully withheld, and \
+    fees) owed when the portion wrongfully withheld is zero, for example after a late but \
+    complete refund?"
+  assumed := "No: with no portion wrongfully withheld nothing is owed under (a) (`s109a`)."
+
+theorem whatFailsMeans_settled : Settled whatFailsMeans := sorry
+theorem balanceOwed_settled : Settled balanceOwed := sorry
+theorem listDeadline_settled : Settled listDeadline := sorry
+theorem whenRetentionViolates_settled : Settled whenRetentionViolates := sorry
+theorem withheldMeasuredWhen_settled : Settled withheldMeasuredWhen := sorry
+theorem forfeitureMakesAllWrongful_settled : Settled forfeitureMakesAllWrongful := sorry
+theorem sumNeedsAPortion_settled : Settled sumNeedsAPortion := sorry
+
+def presumptionRebuttable_ruling : Ruling presumptionRebuttable where
+  citation := "Shamoun v. Shough, 377 S.W.3d 63, 72 (Tex. App.—Dallas 2012, pet. denied)"
+  opinion := 5110766
+  court := .appeals
+  words := "we noted that to defeat the statutory presumption of bad faith in section 92.109(d), the “landlord must prove his good faith, i.e., honesty in fact in the conduct or transaction concerned.” Similarly, to overcome the statutory presumption of bad faith in section 92.108(b), the tenant must prove her good faith and “honesty in fact in the conduct or transaction concerned.”"
+  holding := "Both presumptions are rebuttable: the landlord under § 92.109(d), and the tenant \
+    under § 92.108(b), may overcome the presumed bad faith by proving good faith. The court \
+    upheld a finding that the landlord, presumed in bad faith for not returning the deposit, had \
+    not acted in bad faith, and treated the tenant's rebuttal under § 92.108(b) as a fact \
+    question for the jury."
+  changed := false
+  currency := "None. Sections 92.108 and 92.109 have not been amended since they took effect on \
+    January 1, 1984 (results/section-amendments.csv); the current § 92.108(b) and § 92.109(d) \
+    still say only that the party \"is presumed to have acted in bad faith\", the words the \
+    court read."
+
+end CaseLaw
 
 end TxLaw.Rules.PR.SecurityDeposit

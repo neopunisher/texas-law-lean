@@ -540,4 +540,40 @@ example : fee { office := .courtOfAppealsJustice, largestCountyInAppealsDistrict
 example : fee { office := .countySurveyor } = 75_00 := by simp
 example : required .countySurveyor 10_000 = 200 := by decide
 
+namespace CaseLaw
+
+/-- `a9` and so `fee` for a district judge in a large single-county district;
+compare `a9LastAntecedent`. -/
+def a9ProvisoScope : OpenQuestion where
+  sections := [(.EL, "172.024")]
+  question := "In § 172.024(a)(9), does \"for which this schedule does not otherwise \
+    prescribe a fee\" qualify \"district judge\" as well as \"judge specified by Section \
+    52.092(d)\", so that a district judge covered by (a)(10) pays only the (a)(10) fee?"
+  assumed := "Yes: the proviso qualifies both, so (a)(9) yields to (a)(10) (`a9`, `fee`); \
+    specific-over-general would give the same fee under the last-antecedent reading \
+    (`a9LastAntecedent`)."
+
+/-- `under50` and `s2`; compare `s2TotalVote`. -/
+def thatNumberAntecedent : OpenQuestion where
+  sections := [(.EL, "172.025")]
+  question := "In § 172.025(2)(B), what does \"unless that number is under 50\" refer to: \
+    two percent of the total gubernatorial vote, or the total vote itself?"
+  assumed := "Two percent of the total vote (`under50`, `s2`); reading it as the total vote \
+    (`s2TotalVote`) would leave (i) \"50\" without effect."
+
+/-- `meets` and `required`. -/
+def fractionalMinimum : OpenQuestion where
+  sections := [(.EL, "172.025")]
+  question := "When two percent or 20 percent of the vote under § 172.025(2)(B) is not a \
+    whole number, is the minimum number of signatures rounded (up, down or to nearest) \
+    before comparison?"
+  assumed := "No rounding: the petition must have at least the exact fractional minimum, \
+    so the required whole number is that minimum rounded up (`meets`, `required`)."
+
+theorem a9ProvisoScope_settled : Settled a9ProvisoScope := sorry
+theorem thatNumberAntecedent_settled : Settled thatNumberAntecedent := sorry
+theorem fractionalMinimum_settled : Settled fractionalMinimum := sorry
+
+end CaseLaw
+
 end TxLaw.Rules.EL.PrimaryFilingFeeAndPetition
