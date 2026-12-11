@@ -1,3 +1,5 @@
+![TEXAS LAW IN LEAN](.github/banner.png)
+
 # Texas law in Lean
 
 The Texas Constitution and the thirty codes the state publishes, written as
