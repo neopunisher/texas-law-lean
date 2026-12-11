@@ -11,8 +11,9 @@ than define its own.
 
 namespace TxLaw.Rules
 
-/-- Money in cents, so "$100 or more" and "less than $100" meet exactly. `$100` is `100_00`. -/
-abbrev Cents := Nat
+-- Money in cents, so "$100 or more" and "less than $100" meet exactly.
+-- `$100` is `100_00`. From `lean-law-core`.
+export LawCore (Cents)
 
 /-! ## Dates
 
@@ -20,55 +21,12 @@ The law changes, and a case is governed by the text in force on some date
 (for an offense, usually the day it was committed). A `Day` is a calendar day,
 so a rule can take one and pick the version of the text in force on it. -/
 
-/-- A calendar day, numbered from 1 March of year 0 (proleptic Gregorian), so
-every date a statute or case names is one. Only differences and order matter;
-write one as `date 2015 9 1`. -/
-structure Day where
-  n : Nat
-  deriving DecidableEq
-
-instance : LE Day := ⟨fun a b => a.n ≤ b.n⟩
-instance : LT Day := ⟨fun a b => a.n < b.n⟩
-instance (a b : Day) : Decidable (a ≤ b) := inferInstanceAs (Decidable (a.n ≤ b.n))
-instance (a b : Day) : Decidable (a < b) := inferInstanceAs (Decidable (a.n < b.n))
-
-/-- The day `y`-`m`-`d` (days-from-civil, H. Hinnant, with the year starting in March). -/
-def date (y m d : Nat) : Day :=
-  let y' := if m ≤ 2 then y - 1 else y
-  let era := y' / 400
-  let yoe := y' - era * 400
-  let mp := (m + 9) % 12
-  let doy := (153 * mp + 2) / 5 + d - 1
-  let doe := yoe * 365 + yoe / 4 - yoe / 100 + doy
-  ⟨era * 146097 + doe⟩
-
-/-- Year, month and day of a `Day` (civil-from-days, the inverse of `date`). -/
-def Day.ymd (x : Day) : Nat × Nat × Nat :=
-  let z := x.n
-  let era := z / 146097
-  let doe := z - era * 146097
-  let yoe := (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
-  let doy := doe - (365 * yoe + yoe / 4 - yoe / 100)
-  let mp := (5 * doy + 2) / 153
-  let d := doy - (153 * mp + 2) / 5 + 1
-  let m := if mp < 10 then mp + 3 else mp - 9
-  let y := yoe + era * 400 + (if m ≤ 2 then 1 else 0)
-  (y, m, d)
-
-/-- Day of the week, Monday `0` to Sunday `6`. (1 March of year 0 was a Wednesday.) -/
-def Day.weekday (x : Day) : Nat := (x.n + 2) % 7
+-- `Day`, `date y m d`, `Day.ymd` and `Day.weekday` come from `lean-law-core`:
+-- a calendar day numbered from 1 March of year 0, which the kernel computes with.
+export LawCore (Day date)
 
 example : (date 2000 1 1).weekday = 5 := by decide   -- a Saturday
-example : (date 2026 12 11).weekday = 4 := by decide -- a Friday
-
-/-- Shown as the expression that makes it: `date 2015 9 1`. -/
-instance : Repr Day where
-  reprPrec x _ := let (y, m, d) := x.ymd; s!"date {y} {m} {d}"
-
 example : (date 2015 9 1).n - (date 2000 1 1).n = 5722 := by decide
-example : (date 1974 1 1).ymd = (1974, 1, 1) := by decide
-example : (date 1900 3 1).ymd = (1900, 3, 1) := by decide
-example : (date 2015 9 1).ymd = (2015, 9, 1) := by decide
 example : (date 2024 2 29).ymd = (2024, 2, 29) := by decide
 
 /-- Offense grades, lowest first. Penal Code §§ 12.03–12.04. -/
@@ -148,19 +106,14 @@ and no other theorem may use one of these.
 here depends on it. When case law comes in, each stub is replaced by a citation
 and either kept as the reading the courts adopted or rewritten. -/
 
-/-- A question of interpretation the text does not settle. -/
-structure OpenQuestion where
-  /-- The sections the question is about. -/
-  sections : List (Code × String)
-  /-- The question, in plain words. -/
-  question : String
-  /-- The answer the file's definitions assume. -/
-  assumed : String
+/-- A question of interpretation the text does not settle: the sections it
+is about, the question in plain words, and the answer the file's definitions
+assume. `lean-law-core`'s `OpenQuestion`, over Texas citations. -/
+abbrev OpenQuestion := LawCore.OpenQuestion (Code × String)
 
-/-- `Settled q`: Texas courts have answered `q` the way `q.assumed` says.
-Opaque: it can only be proved by citing case law, which this project does not
-have yet. -/
-opaque Settled : OpenQuestion → Prop
+-- `Settled q`: Texas courts have answered `q` the way `q.assumed` says.
+-- Opaque (`LawCore.Settled`): it can only be proved by citing case law.
+export LawCore (Settled)
 
 /-! ### Answers from Texas courts
 

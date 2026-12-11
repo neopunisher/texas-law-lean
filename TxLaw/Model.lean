@@ -1,3 +1,5 @@
+import LawCore
+
 /-!
 # The structural model
 
@@ -82,9 +84,10 @@ inductive Code where
   | CV
   deriving DecidableEq, Repr
 
-/-- A label's key: its upper-cased bytes as one big-endian number. -/
-def keyOf (label : String) : Nat :=
-  label.toUpper.toUTF8.foldl (fun acc b => acc * 256 + b.toNat) 0
+/-! `keyOf` (a label's upper-cased bytes as one big-endian number), `nth`
+(lookup by position) and `mem_of_nth` come from `lean-law-core`, which the
+US, Canadian and Texas projects share. -/
+export LawCore (keyOf nth mem_of_nth)
 
 /-- One section (or article) of a chapter. -/
 structure Section where
@@ -108,12 +111,6 @@ structure Chapter where
   /-- The chapter's sections, in the order the state prints them. -/
   sections : List Section
   deriving Repr
-
-/-- The `n`th element of a list, counting from zero. -/
-def nth : List α → Nat → Option α
-  | [], _ => none
-  | a :: _, 0 => some a
-  | _ :: as, n + 1 => nth as n
 
 /-- A tagged reference to a section. `chap` and `sec` say where the target is:
 chapter number `chap` of the target code, section number `sec` of that chapter,
@@ -187,18 +184,6 @@ def HasSection (corpus : Code → List Chapter) (c : Code) (k : Nat) : Prop :=
 /-- Code `c` has a chapter whose key is `k`. -/
 def HasChapter (corpus : Code → List Chapter) (c : Code) (k : Nat) : Prop :=
   ∃ ch, ch ∈ corpus c ∧ ch.key = k
-
-theorem mem_of_nth {xs : List α} {i : Nat} {a : α} (h : nth xs i = some a) : a ∈ xs := by
-  induction xs generalizing i with
-  | nil => simp [nth] at h
-  | cons x xs ih =>
-    cases i with
-    | zero =>
-      simp [nth] at h
-      simp [h]
-    | succ n =>
-      simp [nth] at h
-      exact List.mem_cons_of_mem _ (ih h)
 
 theorem hasSection_of_sectionAt {chapters : List Chapter} {chap sec key : Nat}
     (h : sectionAt chapters chap sec key = true) :
@@ -287,5 +272,50 @@ theorem dangling_all_nowhere {corpus : Code → List Chapter} {ds : List Danglin
   intro d hd
   rw [List.all_eq_true] at h
   exact Dangling.nowhere (h d hd)
+
+/-! ## The same corpus in `lean-law-core`'s terms
+
+`coreCorpus` reads the Texas data as `LawCore.Part`s and `LawCore.Provision`s,
+so results proved here can be stated in the vocabulary the US and Canadian
+projects share. The two notions of "a section with this key exists" are the
+same (`hasSection_iff_core`, `hasChapter_iff_core`). -/
+
+/-- A section as a `LawCore.Provision`. The state prints a repealed section
+as a heading such as "(Repealed Nov. 4, 1997.)"; those are `repealed`, the
+rest `inForce`. Subdivisions are counted in this corpus, not listed, so
+`subs` is empty. -/
+def Section.toProvision (s : Section) : LawCore.Provision :=
+  { key := s.key, label := s.label, heading := s.heading,
+    status := if s.heading.startsWith "(Repealed" then .repealed else .inForce }
+
+def Chapter.toPart (ch : Chapter) : LawCore.Part :=
+  { key := ch.key, label := ch.id, title := ch.title,
+    provisions := ch.sections.map Section.toProvision }
+
+def coreCorpus (corpus : Code → List Chapter) : Code → List LawCore.Part :=
+  fun c => (corpus c).map Chapter.toPart
+
+theorem hasSection_iff_core {corpus : Code → List Chapter} {c : Code} {k : Nat} :
+    HasSection corpus c k ↔ LawCore.Has (coreCorpus corpus) c k := by
+  constructor
+  · rintro ⟨ch, hch, s, hs, hk⟩
+    exact ⟨ch.toPart, List.mem_map_of_mem hch, s.toProvision, List.mem_map_of_mem hs, hk,
+      by simp [LawCore.Provision.has]⟩
+  · rintro ⟨pt, hpt, p, hp, hk, -⟩
+    simp only [coreCorpus, List.mem_map] at hpt
+    obtain ⟨ch, hch, rfl⟩ := hpt
+    simp only [Chapter.toPart, List.mem_map] at hp
+    obtain ⟨s, hs, rfl⟩ := hp
+    exact ⟨ch, hch, s, hs, hk⟩
+
+theorem hasChapter_iff_core {corpus : Code → List Chapter} {c : Code} {k : Nat} :
+    HasChapter corpus c k ↔ LawCore.HasPart (coreCorpus corpus) c k := by
+  constructor
+  · rintro ⟨ch, hch, hk⟩
+    exact ⟨ch.toPart, List.mem_map_of_mem hch, hk⟩
+  · rintro ⟨pt, hpt, hk⟩
+    simp only [coreCorpus, List.mem_map] at hpt
+    obtain ⟨ch, hch, rfl⟩ := hpt
+    exact ⟨ch, hch, hk⟩
 
 end TxLaw

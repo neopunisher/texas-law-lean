@@ -36,7 +36,7 @@ unsafe def dumpCaseLaw : CommandElabM Unit := do
       qs := qs.push <| Json.mkObj [("name", n.toString), ("module", moduleOf env n),
         ("sections", Json.arr secs.toArray), ("question", q.question), ("assumed", q.assumed)]
     else if ty.isAppOfArity ``Ruling 1 then
-      let qn := (ty.getArg! 0).constName?.getD .anonymous
+      let qn := (ty.getArg! 1).constName?.getD .anonymous
       let q := ty.getArg! 0
       let field (f : Name) : Expr := mkApp2 (mkConst (``Ruling ++ f)) q (mkConst n)
       let str (f : Name) : CommandElabM String :=
@@ -53,8 +53,8 @@ unsafe def dumpCaseLaw : CommandElabM Unit := do
         ("module", moduleOf env n), ("citation", citation), ("opinion", opinion),
         ("court", if highest then "highest" else "appeals"), ("words", quote),
         ("holding", holding), ("changed", changed), ("currency", currency)]
-    else if ty.isAppOfArity ``Settled 1 then
-      let qn := (ty.getArg! 0).constName?.getD .anonymous
+    else if ty.isAppOfArity ``Settled 2 then  -- `LawCore.Settled {R} q`
+      let qn := (ty.getArg! 1).constName?.getD .anonymous
       stubs := stubs.push <| Json.mkObj [("name", n.toString), ("question", qn.toString),
         ("module", moduleOf env n)]
   IO.FS.createDirAll "data/derived/caselaw"

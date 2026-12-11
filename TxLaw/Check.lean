@@ -70,6 +70,30 @@ theorem dangling_references_name_nothing :
   simp only [dangling, List.all_cons, List.all_nil, Bool.and_self,
     Check.CN.dangling_absent, Check.AG.dangling_absent, Check.AL.dangling_absent, Check.WL.dangling_absent, Check.BC.dangling_absent, Check.BO.dangling_absent, Check.CP.dangling_absent, Check.CR.dangling_absent, Check.ED.dangling_absent, Check.EL.dangling_absent, Check.ES.dangling_absent, Check.FA.dangling_absent, Check.FI.dangling_absent, Check.GV.dangling_absent, Check.HS.dangling_absent, Check.HR.dangling_absent, Check.IN.dangling_absent, Check.I1.dangling_absent, Check.LA.dangling_absent, Check.LG.dangling_absent, Check.NR.dangling_absent, Check.OC.dangling_absent, Check.PW.dangling_absent, Check.PE.dangling_absent, Check.PR.dangling_absent, Check.SD.dangling_absent, Check.TX.dangling_absent, Check.TN.dangling_absent, Check.UT.dangling_absent, Check.WA.dangling_absent, Check.CV.dangling_absent]
 
+/-! ### The same results in `lean-law-core`'s terms -/
+
+/-- Every tagged section reference names a provision of the shared model. -/
+theorem section_references_resolve_core :
+    ∀ code ∈ sectionRefs, ∀ chunk ∈ code, ∀ r ∈ chunk, LawCore.Has (coreCorpus corpus) r.code r.key := by
+  intro code hcode chunk hchunk r hr
+  have h := List.all_eq_true.1 section_references_resolve code hcode
+  exact hasSection_iff_core.1 (SecRef.resolves (List.all_eq_true.1 (List.all_eq_true.1 h chunk hchunk) r hr))
+
+/-- Every tagged chapter reference names a part of the shared model. -/
+theorem chapter_references_resolve_core :
+    ∀ code ∈ chapterRefs, ∀ chunk ∈ code, ∀ r ∈ chunk, LawCore.HasPart (coreCorpus corpus) r.code r.key := by
+  intro code hcode chunk hchunk r hr
+  have h := List.all_eq_true.1 chapter_references_resolve code hcode
+  exact hasChapter_iff_core.1 (ChapRef.resolves (List.all_eq_true.1 (List.all_eq_true.1 h chunk hchunk) r hr))
+
+/-- The 19 dangling references name nothing in the shared model either. -/
+theorem dangling_references_name_nothing_core :
+    ∀ code ∈ dangling, ∀ d ∈ code,
+      ¬ LawCore.Has (coreCorpus corpus) d.code d.key ∧ ¬ LawCore.HasPart (coreCorpus corpus) d.code d.key := by
+  intro code hcode d hd
+  have h := Dangling.nowhere (List.all_eq_true.1 (List.all_eq_true.1 dangling_references_name_nothing code hcode) d hd)
+  exact ⟨fun x => h.1 (hasSection_iff_core.2 x), fun x => h.2 (hasChapter_iff_core.2 x)⟩
+
 /-! ## Executable checks
 
 `#guard` runs a test when the file is compiled. These are computed, not proved:
