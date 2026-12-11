@@ -48,22 +48,29 @@ Findings, each stated as a theorem:
 * **"Qualifying entity" is never defined.** § 15-1(c) reaches entities indebted
   "to the city or a qualifying entity, as set forth in article VIII"; Article
   VIII speaks only of debts to the city (`qualifying_entity_undefined`).
-* **The threshold has a seam at $100,000.** State law requires competitive
-  procurement for "more than $100,000" (Local Government Code § 252.021). If the
-  § 15-42 "threshold" is $100,000 itself, a purchase of exactly $100,000 is not
-  "less than the threshold" for § 15-52's informal procurement, nor above what
-  state law requires to be bid (`threshold_seam`); read as the smallest amount
-  that triggers bidding, there is no seam (`threshold_no_seam_other_reading`).
-  The same choice decides whether § 15-1(c) reaches a $100,000 contract.
-* **The license sanction can outlast the database listing.** § 15-63(b) lists
-  employers convicted up to five years before the article took effect, and
-  § 15-63(d) removes them five years after the conviction; § 15-65(b) withholds
-  licenses for five years after *inclusion*. An employer convicted four years
-  before is listed for one year and loses licenses for five
-  (`sanction_outlasts_listing`).
+* **What "threshold" means decides $100,000 exactly.** State law requires
+  competitive procurement for "more than $100,000" (Local Government Code
+  § 252.021). If the § 15-42 "threshold" is $100,000 itself, a purchase of
+  exactly $100,000 is not "less than the threshold" for § 15-52's informal
+  procurement, though state law does not require it to be bid
+  (`threshold_seam`); it is not left without a method (the city may still bid
+  it under §§ 15-44, 15-45(a)), but the informal route is closed. Read as the
+  smallest amount that triggers bidding, every amount over $3,000 is informal or
+  must be bid (`threshold_no_seam_other_reading`). The same choice decides
+  whether § 15-1(c) reaches a $100,000 contract.
+* **The license sanction can outlast the database listing, on one reading.**
+  § 15-63(b) lists employers convicted up to five years before the article took
+  effect, and § 15-63(d) removes them five years after the conviction;
+  § 15-65(b) withholds licenses "for a period of five years following the
+  employer's inclusion". An employer convicted four years before is listed for
+  one year and, read literally, loses licenses for five
+  (`sanction_outlasts_listing`); but § 15-65(b) speaks of "an employer included
+  in the wage theft database", and read as lasting only while the employer is
+  listed, the sanction ends at removal (`sanction_ends_at_removal_other_reading`).
 * **§ 15-63(c) lets the IG's confirmation alone list an employer**, without the
   30 days' notice of (c)(2), because the two are joined by "or"
-  (`listing_without_notice`).
+  (`listing_without_notice`). (c)(2)'s "the employer named in such complaint"
+  has no complaint to refer to in § 15-63.
 * **Debarment arithmetic.** A five-year debarment may be petitioned against after
   30 months (`reinstatement_halfway`); the steps of §§ 15-105 run 14 + 30 + 14
   days before council (`debarment_appeal_days`).
@@ -128,8 +135,9 @@ contract is not available". -/
 def informalAllowed (threshold : Cents) (c : Cents) (citywideAvailable : Bool) : Bool :=
   3_000_00 < c && c < threshold && !citywideAvailable
 
-/-- **Finding.** On reading A, $100,000 exactly is neither informal under
-§ 15-52 nor above what state law requires to be bid. -/
+/-- **Finding.** On reading A, $100,000 exactly is not informal under § 15-52,
+though state law does not require it to be bid; it goes through a § 15-44
+competitive method instead. -/
 theorem threshold_seam :
     informalAllowed thresholdA 100_000_00 false = false ∧ stateRequiresBids 100_000_00 = false := by
   decide
@@ -424,7 +432,7 @@ def conflictDisclosedInTime (conflict : Bool) (disclosedBeforeParticipating : Bo
 avoiding a procurement process. The appropriate process shall be determined based
 on the entirety of the scope". The parts' total decides. -/
 def splitViolation (threshold : Cents) (parts : List Cents) (purposeToAvoid : Bool) : Bool :=
-  purposeToAvoid && parts.all (· ≤ threshold) && threshold < parts.foldl (· + ·) 0
+  purposeToAvoid && threshold < parts.foldl (· + ·) 0
 
 /-- Three $40,000 orders split from one $120,000 need. -/
 example : splitViolation thresholdA [40_000_00, 40_000_00, 40_000_00] true = true := by decide
@@ -516,6 +524,18 @@ theorem sanction_outlasts_listing :
       licenseBarred included day true = true := by
   decide
 
+/-- The other reading of § 15-65(b): the sanction reaches only "an employer
+included in the wage theft database", so it lasts while the employer is listed. -/
+def licenseBarredWhileListed (convictionDay includedDay today : Nat) (basedOnConviction : Bool) :
+    Bool :=
+  licenseBarred includedDay today basedOnConviction && stillListed convictionDay today
+
+/-- On that reading the same employer's sanction ends with the listing. -/
+theorem sanction_ends_at_removal_other_reading :
+    licenseBarredWhileListed 0 (4 * 365) (6 * 365) true = false ∧
+    licenseBarredWhileListed 0 (4 * 365) (5 * 365) true = true := by
+  decide
+
 /-! ## Article VII: debarment -/
 
 /-- § 15-103: the grounds, for acts "in the four-year period preceding referral". -/
@@ -536,10 +556,15 @@ period preceding referral". Days. -/
 def debarrable (actDay referralDay : Nat) : Bool := actDay ≤ referralDay && referralDay ≤ actDay + 4 * 365
 
 /-- § 15-102: a debarred contractor is not eligible for award, is not a
-responsible bidder, and may not serve as subcontractor or supplier, unless
-completing an existing subcontract the CPO allows. -/
-def mayServe (debarred existingSubcontract cpoAllows : Bool) : Bool :=
-  !debarred || (existingSubcontract && cpoAllows)
+responsible bidder, and may not serve as subcontractor or supplier; but
+"Unless otherwise determined by the CPO, this provision shall not be construed
+to preclude completion of existing subcontracts". Completion is allowed by
+default; the CPO may preclude it. -/
+def mayServe (debarred existingSubcontract cpoPrecludes : Bool) : Bool :=
+  !debarred || (existingSubcontract && !cpoPrecludes)
+
+/-- Without any CPO determination, a debarred subcontractor finishes its existing subcontract. -/
+example : mayServe true true false = true ∧ mayServe true false false = false := by decide
 
 /-- The subsections § 15-110 has. -/
 def subsections15_110 : List Char := []
@@ -661,7 +686,9 @@ example : addBusinessDays 0 10 = 14 ∧ deemedNotIndebted 0 (some 14) = false �
     deemedNotIndebted 0 (some 15) = true := by decide
 
 /-- § 15-123(g): a certificate is "valid only until the first of March next
-following its date of issue". A date as (year, month, day). -/
+following its date of issue". A date as (year, month, day). **A choice:**
+"until" excludes March 1 itself (the next sentence's "after the first of
+March" could be read to keep March 1 in). -/
 def certificateValidOn (issued day : Nat × Nat × Nat) : Bool :=
   let (iy, im, _) := issued
   let expiryYear := if im < 3 then iy else iy + 1
@@ -736,8 +763,8 @@ def thresholdFigure : OpenQuestion where
   question := "Houston Code §§ 15-1(c), 15-42, 15-52: is the 'threshold' ('the amount of \
     expenditure that triggers a requirement for a competitive procurement') the $100,000 named \
     in Local Government Code § 252.021(a), or the least amount over it?"
-  assumed := "Both are modelled (`thresholdA`, `thresholdB`); `threshold_seam` shows the gap \
-    at exactly $100,000 on the first."
+  assumed := "Both are modelled (`thresholdA`, `thresholdB`); `threshold_seam` shows that on \
+    the first, $100,000 exactly may not be bought informally though state law does not require bids."
 
 def qualifyingEntity : OpenQuestion where
   sections := [(.LG, "252.021")]

@@ -24,4 +24,15 @@ def offense : HS.ControlledSubstanceDelivery.Facts :=
 #claim "15 years is the statutory minimum" :
   (HS.ControlledSubstanceDelivery.punishedAsOn committed offense).map (·.min) = some (.years 15)
 
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by §§ 481.112–481.114 as in force from 1 September 2011 (version v2011)" :
+  HS.ControlledSubstanceDelivery.versionOn committed = some .v2011
+
+-- The same offense on either side of H.B. 6 (eff. 1 Sept 2023), which added "a felony
+-- of the first degree" to § 481.112(f); the range (15 to 99 years or life) is unchanged.
+#claim "The same 400 grams: no named degree on 31 August 2023, first degree from 1 September 2023 (H.B. 6)" :
+  HS.ControlledSubstanceDelivery.gradeOn (date 2023 8 31) offense.group offense.weight = some none ∧
+  HS.ControlledSubstanceDelivery.gradeOn (date 2023 9 1) offense.group offense.weight = some (some .first)
+
 end Cases.ExPartePena

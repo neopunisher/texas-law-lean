@@ -42,6 +42,10 @@ What the text leaves open, each stated as a theorem:
   more lots on the same street are under one ownership"; every lot is (`spacing_condition_always_met`).
 * **Small shops and bicycles.** § 42-654(a) requires "two bicycle spaces ... for each 10,000 square
   feet"; whether 9,000 square feet needs none or two is not said (`bike_fraction_two_readings`).
+  Chapter 26's own rule for bicycle spaces, § 26-491(b) ("a fractional requirement ... the next higher
+  whole number"), does not by its terms reach chapter 42, but read by analogy it gives a third,
+  proportional answer: 2 spaces for 9,000 square feet, 3 for 15,000, and 3 for a 45-unit apartment
+  (`bike_proportional_reading`).
 
 Choices, marked "**A choice:**" where made: areas of park land in thousandths of an acre; heights in
 feet; percentages as whole numbers.
@@ -337,6 +341,13 @@ def bikeSpacesWhole (gfa : Nat) : Nat := 2 * (min gfa 150_000 / 10_000)
 def bikeSpacesStarted (gfa : Nat) : Nat := 2 * ((min gfa 150_000 + 9_999) / 10_000)
 def bikeSpacesApartments (units : Nat) : Nat := units / 20
 
+/-- A third reading, by analogy to § 26-491(b) "If the bicycle space requirements of this article
+result in a fractional requirement, the applicant ... shall provide bicycle spaces equal to the next
+higher whole number": the requirement is proportional (0.0002 spaces a square foot; 1/20 a unit),
+rounded up. -/
+def bikeSpacesProportional (gfa : Nat) : Nat := (2 * min gfa 150_000 + 9_999) / 10_000
+def bikeSpacesApartmentsUp (units : Nat) : Nat := (units + 19) / 20
+
 /-! ## 3. Statements and proofs -/
 
 /-- 100 homes: 1.8 acres of park, or $70,000 at the initial fee. -/
@@ -495,8 +506,14 @@ theorem bike_cap (g : Nat) : bikeSpacesWhole g ≤ 30 ∧ bikeSpacesStarted g �
   have h1 : min g 150_000 ≤ 150_000 := Nat.min_le_right _ _
   constructor <;> omega
 
-/-- A 45-unit apartment: two bicycle spaces. -/
+/-- A 45-unit apartment: two bicycle spaces counting whole twenties. -/
 example : bikeSpacesApartments 45 = 2 := by decide
+
+/-- By the § 26-491(b) analogy: 9,000 square feet, two spaces; 15,000, three; a 45-unit apartment,
+three. -/
+theorem bike_proportional_reading :
+    bikeSpacesProportional 9_000 = 2 ∧ bikeSpacesProportional 15_000 = 3 ∧
+    bikeSpacesProportional 150_000 = 30 ∧ bikeSpacesApartmentsUp 45 = 3 := by decide
 
 /-! ### Questions for case law -/
 
@@ -519,7 +536,8 @@ def bikeFraction : OpenQuestion where
   sections := [(.LG, "212.002")]
   question := "Houston Code § 42-654(a): does a part of 10,000 square feet of gross floor area require \
     bicycle spaces?"
-  assumed := "Both readings are modelled (`bike_fraction_two_readings`)."
+  assumed := "Three readings are modelled (`bike_fraction_two_readings`, \
+    `bike_proportional_reading`); § 26-491(b), by analogy, favours the proportional one."
 
 theorem parkThresholds_settled : Settled parkThresholds := sorry
 theorem heightBasis_settled : Settled heightBasis := sorry

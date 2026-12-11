@@ -24,7 +24,12 @@ What the text leaves open, each stated as a theorem:
   eight-hour kind (`ten_to_four_fits_two_periods`).
 * **An event period can begin before the "day".** A "day" runs from 8 a.m. to
   2 a.m., yet the first kind of event period may begin at 6 a.m.
-  (`event_period_before_day`).
+  (`event_period_before_day`). The "day" yields to the license agreement
+  ("unless otherwise specified"), so this is a mismatch of defaults only.
+
+Not a finding: no period covers 2 a.m. to 6 a.m. (`small_hours_uncovered`),
+but neither does the § 12-1 "day", which ends at 2 a.m.; nothing is left
+unpriced that the chapter means to price.
 * **Fees rise even when prices fall.** The § 12-6/12-7 floor raises fees 1%
   when the CPI-U falls (`fees_rise_in_deflation`), where § 1-13's general CPI
   rule would leave them unchanged; § 1-13(d)(1) excludes fees "subject to other
@@ -108,7 +113,8 @@ theorem ten_to_four_fits_two_periods : fits .six ⟨10, 16⟩ = true ∧ fits .e
 
 theorem event_period_before_day : fits .six ⟨6, 12⟩ = true ∧ inDay ⟨6, 12⟩ = false := by decide
 
-/-- No period covers 2 a.m. to 6 a.m. -/
+/-- No period covers 2 a.m. to 6 a.m. Not a gap: the § 12-1 "day" (8 a.m. to
+2 a.m.) does not reach those hours either. -/
 theorem small_hours_uncovered (p : Period) (h : Nat) (h1 : 2 ≤ h) (h2 : h + 1 ≤ 6) :
     fits p ⟨h, h + 1⟩ = false := by
   have : h = 2 ∨ h = 3 ∨ h = 4 ∨ h = 5 := by omega
@@ -181,8 +187,8 @@ theorem raise_ge_one_percent (fee : Nat) (c : Int) : fee + fee * 100 / 10000 ≤
   omega
 
 /-- Each license is "subject to the license fees that are in effect at the time
-of the execution". `aug1s`: the August 1 increases between the schedule's base
-and execution. -/
+of the execution". `cpis`: the CPI-U changes for the August 1 increases between
+the schedule's base and execution. -/
 def feeAtExecution (base : Nat) (cpis : List Int) : Nat := raiseYears base cpis
 
 /-- § 12-7(b): a $10,000.00 Cullen Theater fee as scheduled for agreements

@@ -10,14 +10,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, holds under today's text: The charge (400 g or more) is under § 481.113(e)  
+- ✓ proved: The charge (400 g or more) is under § 481.113(e)  
   `HS.ControlledSubstanceDelivery.subOn committed charged.group charged.weight = some HS.ControlledSubstanceDelivery.Sub.e`
-  — amended since 2017-06-09 and not accounted for: 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114
-  — other cited sections amended since: 2019-06-10 H.B. 1325: HS 481.002; 2019-09-01 H.B. 2174: HS 481.002; 2021-09-01 S.B. 768: HS 481.002, HS 481.1123, HS 481.115, HS 481.134, HS 481.140, HS 481.141; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.1161, HS 481.117, HS 481.118; and 5 more
-- ◌ stale, holds under today's text: The reduced charge (1 to 4 grams) is under § 481.113(c)  
+  — dated rule: checked against the text in force on 2017-06-09; the 30 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-06-10 H.B. 1325: HS 481.002; 2019-09-01 H.B. 2174: HS 481.002; 2021-09-01 S.B. 768: HS 481.002, HS 481.115, HS 481.134, HS 481.140, HS 481.141; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.1161, HS 481.117, HS 481.118; and 5 more
+- ✓ proved: The reduced charge (1 to 4 grams) is under § 481.113(c)  
   `HS.ControlledSubstanceDelivery.subOn committed pleaded.group pleaded.weight = some HS.ControlledSubstanceDelivery.Sub.c`
-  — amended since 2017-06-09 and not accounted for: 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114
-  — other cited sections amended since: 2019-06-10 H.B. 1325: HS 481.002; 2019-09-01 H.B. 2174: HS 481.002; 2021-09-01 S.B. 768: HS 481.002, HS 481.1123, HS 481.115, HS 481.134, HS 481.140, HS 481.141; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.1161, HS 481.117, HS 481.118; and 5 more
+  — dated rule: checked against the text in force on 2017-06-09; the 30 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-06-10 H.B. 1325: HS 481.002; 2019-09-01 H.B. 2174: HS 481.002; 2021-09-01 S.B. 768: HS 481.002, HS 481.115, HS 481.134, HS 481.140, HS 481.141; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.1161, HS 481.117, HS 481.118; and 5 more
+- ✓ proved: Governed by §§ 481.112–481.114 as in force from 1 September 2011 (version v2011)  
+  `HS.ControlledSubstanceDelivery.versionOn committed = some HS.ControlledSubstanceDelivery.Version.v2011`
+  — dated rule: checked against the text in force on 2017-06-09; the 30 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-06-10 H.B. 1325: HS 481.002; 2019-09-01 H.B. 2174: HS 481.002; 2021-09-01 S.B. 768: HS 481.002, HS 481.115, HS 481.134, HS 481.140, HS 481.141; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.1161, HS 481.117, HS 481.118; and 5 more
 
 ## TxLaw.Rules.HS.ControlledSubstanceDelivery
 

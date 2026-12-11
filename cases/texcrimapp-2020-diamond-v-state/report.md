@@ -10,13 +10,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, holds under today's text: Class A misdemeanor DWI (§ 49.04(d), 0.15 or more)  
+- ✓ proved: Class A misdemeanor DWI (§ 49.04(d), 0.15 or more)  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classA`
-  — amended since 2011-09-01 and not accounted for: 2015-09-01 H.B. 2246: PE 49.09; 2017-01-01 H.B. 2299: PE 49.09; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2019-09-01 H.B. 3582: PE 49.09; 2023-09-01 H.B. 1163: PE 49.09; and 3 more
+  — dated rule: checked against the text in force on 2011-09-01; the 51 later amendments to its sections are accounted for
   — other cited sections amended since: 2013-09-01 H.B. 8: GV 508.145; 2013-09-01 S.B. 549: GV 508.145; 2013-09-01 S.B. 727: GV 508.145; 2013-09-01 S.B. 1093: HS 773.003, PE 12.42; and 24 more
-- ◌ stale, holds under today's text: § 49.04(d) is met  
+- ✓ proved: § 49.04(d) is met  
   `PE.DwiGrading.s4904dOn committed dwi = some true`
-  — amended since 2011-09-01 and not accounted for: 2015-09-01 H.B. 2246: PE 49.09; 2017-01-01 H.B. 2299: PE 49.09; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2019-09-01 H.B. 3582: PE 49.09; 2023-09-01 H.B. 1163: PE 49.09; and 3 more
+  — dated rule: checked against the text in force on 2011-09-01; the 51 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-09-01 H.B. 8: GV 508.145; 2013-09-01 S.B. 549: GV 508.145; 2013-09-01 S.B. 727: GV 508.145; 2013-09-01 S.B. 1093: HS 773.003, PE 12.42; and 24 more
+- ✓ proved: Governed by §§ 49.04–49.09 as in force from 1 September 2011 (version v2011)  
+  `PE.DwiGrading.versionOn committed = some PE.DwiGrading.Version.v2011`
+  — dated rule: checked against the text in force on 2011-09-01; the 51 later amendments to its sections are accounted for
   — other cited sections amended since: 2013-09-01 H.B. 8: GV 508.145; 2013-09-01 S.B. 549: GV 508.145; 2013-09-01 S.B. 727: GV 508.145; 2013-09-01 S.B. 1093: HS 773.003, PE 12.42; and 24 more
 
 ## TxLaw.Rules.PE.DwiGrading

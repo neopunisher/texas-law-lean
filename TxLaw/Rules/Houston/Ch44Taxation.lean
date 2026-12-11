@@ -24,9 +24,13 @@ Ord. No. 2024-146), in three passes:
 
 What the text leaves open, each stated as a theorem:
 
-* **§ 44-11's penalty schedule never applies now.** (c) turns (a) and (b) off for
-  "the calculation of penalty and interest from and after January 1, 1982"; any
-  calculation made today falls under (c) (`penalty_schedule_is_dead`).
+* **§ 44-11's penalty schedule is spent for anything accruing since 1982.** (c)
+  turns (a) and (b) off for "the calculation of penalty and interest from and
+  after January 1, 1982". Read as a cut-off on the period of accrual (not on the
+  day the sum is worked out), the schedule still prices penalty and interest that
+  accrued before 1982 on an old delinquency (which § 44-1 also saves), but no
+  penalty or interest accruing since then (`penalty_schedule_is_dead`). It is not
+  wholly void, only historical.
 * **Two cross-references to the wrong section.** § 44-83(a) exempts machines
   "exempt under section 44-89"; § 44-89 is the property owner's offense, and the
   exemptions are § 44-90. § 44-85(b) speaks of "a game room permit issued under
@@ -193,8 +197,10 @@ def penaltyPct (month : Nat) : Nat :=
   if month = 0 then 0 else if month ≤ 4 then 2 * month else if month = 5 then 9 else 10
 
 /-- § 44-11(c): (a) and (b) "shall not apply to the calculation of penalty and
-interest from and after January 1, 1982". -/
-def scheduleApplies (calculatedOn : Day) : Bool := decide (calculatedOn < date 1982 1 1)
+interest from and after January 1, 1982". **A choice:** "from and after" marks
+the period over which penalty and interest accrue, so the test is the day of
+accrual, not the day the calculation is made. -/
+def scheduleApplies (accruesOn : Day) : Bool := decide (accruesOn < date 1982 1 1)
 
 /-! ### § 44-13: no extensions; no officers in arrears -/
 
@@ -429,6 +435,11 @@ consideration". Cents. -/
 def hotelTax (isHotel : Bool) (stayDays ratePerDay consideration : Nat) : Nat :=
   if isHotel && stayDays < 30 && 2_00 ≤ ratePerDay then consideration * 7 / 100 else 0
 
+/-- § 44-103: "Every person owning, operating, managing or controlling any hotel
+shall collect the tax imposed by section 44-102". -/
+def mustCollect (ownsOperatesManagesOrControls : Bool) (tax : Nat) : Bool :=
+  ownsOperatesManagesOrControls && 0 < tax
+
 /-- § 44-104: the report is filed "On the last day of the month following each
 quarterly period": the month (1–12) in which the quarter's report is due. -/
 def reportMonth (quarter : Nat) : Nat := if quarter = 4 then 1 else 3 * quarter + 1
@@ -467,7 +478,7 @@ theorem homestead_20_after_1988 (y : Nat) (h : 1988 ≤ y) : homesteadPercent y 
   · omega
   · split
     · omega
-    · exact ite_cond_eq_true _ _ (eq_true h)
+    · rfl
 
 /-- A $20,000 home gets the $5,000 floor; a $300,000 home, $60,000. -/
 example : homesteadExemptionDollars 2026 20_000 = 5_000 ∧
@@ -494,8 +505,11 @@ example : historicExemption 100_000 150_000 120_000 110_000 false false = 110_00
 /-- A tract with 21 percent poverty qualifies; one at 85 percent of area income does not. -/
 example : qualifyingTract 21 90 100 = true ∧ qualifyingTract 10 85 100 = false := by decide
 
-/-- § 44-11 never applies to a calculation made in 2026. -/
-theorem penalty_schedule_is_dead : scheduleApplies (date 2026 12 11) = false := by decide
+/-- § 44-11 prices no penalty or interest accruing on or after January 1, 1982;
+it still prices what accrued in 1981. -/
+theorem penalty_schedule_is_dead :
+    scheduleApplies (date 1982 1 1) = false ∧ scheduleApplies (date 2026 12 11) = false ∧
+    scheduleApplies (date 1981 12 31) = true := by decide
 
 /-- The penalty schedule never goes down month to month. -/
 theorem penalty_monotone (m : Nat) : penaltyPct m ≤ penaltyPct (m + 1) := by

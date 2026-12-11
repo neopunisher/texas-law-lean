@@ -10,10 +10,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, holds under today's text: Penalty Group 1, 200 to 400 grams, with intent to deliver: maximum fine $100,000 (§ 481.112(e))  
+- ✓ proved: Penalty Group 1, 200 to 400 grams, with intent to deliver: maximum fine $100,000 (§ 481.112(e))  
   `Option.map (fun x => x.fine) (HS.ControlledSubstanceDelivery.punishedAsOn committed charged) = some 100000`
-  — amended since 2007-01-01 and not accounted for: 2009-09-01 S.B. 1969: HS 481.112, HS 481.113, HS 481.114; 2011-09-01 S.B. 331: HS 481.113; 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114
-  — other cited sections amended since: 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.1121, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; and 20 more
+  — dated rule: checked against the text in force on 2007-01-01; the 57 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 19 more
 - ◌ stale, holds under today's text: Possession of 200 to 400 grams in Penalty Group 1 is a first degree felony (§ 481.115(e))  
   `HS.ControlledSubstancePossession.grade HS.ControlledSubstancePossession.Group.pg1 weight = Grade.first`
   — amended since 2007-01-01 and not accounted for: 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 S.B. 768: HS 481.115; 2023-09-01 H.B. 6: HS 481.115, HS 481.116, HS 481.117
@@ -22,6 +22,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `HS.ControlledSubstancePossession.grade HS.ControlledSubstancePossession.Group.pg3 weight = Grade.second`
   — amended since 2007-01-01 and not accounted for: 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 S.B. 768: HS 481.115; 2023-09-01 H.B. 6: HS 481.115, HS 481.116, HS 481.117
   — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 H.B. 2467: HS 481.134; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2011-09-01 S.B. 331: HS 481.134; and 18 more
+- ✓ proved: Governed by §§ 481.112–481.114 as in force from 1 September 1994 (version v1994)  
+  `HS.ControlledSubstanceDelivery.versionOn committed = some HS.ControlledSubstanceDelivery.Version.v1994`
+  — dated rule: checked against the text in force on 2007-01-01; the 57 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 19 more
 
 ## TxLaw.Rules.HS.ControlledSubstanceDelivery
 

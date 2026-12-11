@@ -30,6 +30,9 @@ TYPES = {
     "HJR": "house_joint_resolutions", "SJR": "senate_joint_resolutions",
     "HCR": "house_concurrent_resolutions", "SCR": "senate_concurrent_resolutions",
     "HR": "house_resolutions", "SR": "senate_resolutions",
+    # the statutes link joint resolutions by their FTP file names: HJ00099F, not HJR00099F
+    "HJ": "house_joint_resolutions", "SJ": "senate_joint_resolutions",
+    "HC": "house_concurrent_resolutions", "SC": "senate_concurrent_resolutions",
 }
 LINK = re.compile(r'href="https?://[^"/]+/tlodocs/([^/]+)/billtext/html/([^"]+?)"', re.I)
 NAME = re.compile(r"^([A-Z]+?)(\d{5})([A-Z])$")

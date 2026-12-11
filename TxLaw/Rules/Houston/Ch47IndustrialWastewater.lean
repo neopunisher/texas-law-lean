@@ -217,21 +217,21 @@ def calibrationOverdue (daysSince : Nat) : Bool := 365 < daysSince
 /-- § 47-190: a new user applies "at least 90 days prior to the date upon which
 any discharge will begin"; the director decides "Within 90 days of receipt of a
 complete permit application from a new user, and within 45 days ... from an
-existing user"; a reissuance application "a minimum of 45 days prior to the
-expiration". -/
+existing user"; § 47-191: a reissuance application "a minimum of 45 days prior
+to the expiration". -/
 def newApplyLead : Nat := 90
 def newDecision : Nat := 90
 def renewApplyLead : Nat := 45
 def renewDecision : Nat := 45
 
-/-- § 47-190: information "within 30 days of the request"; public notice "at
-least 30 days prior to issuance"; reconsideration "within 15 days of notice",
-"deemed to be denied" if the director "fails to act within 30 days"; transfer
-on "at least 30 days advance notice". -/
+/-- § 47-190: information "within 30 days of the request"; § 47-191: public notice
+"at least 30 days prior to issuance"; reconsideration "within 15 days of
+notice", "deemed to be denied" if the director "fails to act within 30 days";
+transfer on "at least 30 days advance notice". -/
 def reconsiderationDeemedDenied (daysSincePetition : Nat) (acted : Bool) : Bool :=
   !acted && 30 < daysSincePetition
 
-/-- § 47-190: permits "not to exceed five years". -/
+/-- § 47-191(a): permits "not to exceed five years from the effective date". -/
 def permitTermOk (years : Nat) : Bool := years ≤ 5
 
 /-- § 47-192(b): compliance-schedule increments: "No progress increment ...

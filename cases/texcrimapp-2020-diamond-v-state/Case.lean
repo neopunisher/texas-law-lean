@@ -22,4 +22,9 @@ def dwi : PE.DwiGrading.Case :=
 #claim "§ 49.04(d) is met" :
   PE.DwiGrading.s4904dOn committed dwi = some true
 
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by §§ 49.04–49.09 as in force from 1 September 2011 (version v2011)" :
+  PE.DwiGrading.versionOn committed = some .v2011
+
 end Cases.DiamondVState

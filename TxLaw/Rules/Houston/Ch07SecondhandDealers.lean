@@ -37,25 +37,35 @@ What the text leaves open, each stated as a theorem:
   chapter", and § 7-117 frees common-market sellers from "articles II or III";
   since Ord. No. 2016-964 Article III is metal recyclers and secondhand resellers
   are Article VI (`stale_article_three`). Read literally, a common-market seller
-  of used goods is freed from the metal recycler article, which never reached
-  it, and not from Article VI.
-* **Every antique dealer is a secondhand reseller.** § 7-121 reaches anyone who
-  sells "any item that was previously used"; an antique dealer deals in "used
-  items". § 7-17 accepts a secondhand reseller's license for Article II, but
-  § 7-122 accepts nothing but its own; so an Article II license alone never
-  suffices (`article_two_license_never_suffices`).
+  of used goods is freed from the metal recycler article, which rarely reaches a
+  seller, and not from Article VI.
+* **An antique dealer that sells is a secondhand reseller.** § 7-121 reaches
+  anyone who "offers or exposes for sale" or "possesses with intent to sell" "any
+  item that was previously used"; an antique dealer deals in "used items".
+  § 7-17 accepts a secondhand reseller's license for Article II, but § 7-122
+  accepts nothing but its own (and § 7-2 the state pawnbroker); so, read
+  literally, an Article II license alone never suffices
+  (`article_two_license_never_suffices`). § 7-121 applies "except where the
+  context clearly indicates a different meaning", and a court could read
+  Article II's separate scheme as such a context.
 * **The § 7-61 parental-consent exception cannot be used.** § 7-61(a)(1) lets a
   metal recycler buy from a minor accompanied by a consenting parent, but
   § 7-58(a)(4) requires the record of every public transaction other than
   aluminum cans to hold "Evidence that the person transferring, selling or
   otherwise giving the items is at least 18 years of age"
-  (`minor_exception_unusable`). Only the aluminum-can exception survives.
-* **The § 7-90(b) exceptions are swallowed by (a).** § 7-90(a) forbids
-  disposal "for 11 days after receipt", without exception; (b)'s three
-  exceptions relax only (b)'s own ban, "before the 11th day after the required
-  report is filed". A dealer within an exception is still bound by (a)
-  (`hold_exceptions_swallowed`), and (a) runs a day longer than (b) when the
-  report is filed on the day of receipt (`hold_a_longer_than_b`).
+  (`minor_exception_unusable`). Only the aluminum-can exception survives, unless
+  the consenting parent may be recorded as the person transferring (an open
+  question below).
+* **The § 7-90(b) exceptions cannot shorten (a).** § 7-90(a) forbids disposal
+  "for 11 days after receipt", without exception; (b)'s three exceptions relax
+  only (b)'s own ban, "before the 11th day after the required report is filed".
+  A dealer within an exception is still bound by (a)
+  (`hold_exceptions_swallowed`). § 7-88(d) requires the report "by the close of
+  business on each day on which the dealer is open", so in the ordinary case
+  the report is filed the day of receipt; then (a) runs a day longer than (b)
+  (`hold_a_longer_than_b`) and the exceptions change nothing
+  (`exceptions_idle_on_same_day_report`). They matter only for a report filed
+  late (`exceptions_matter_on_late_report`).
 * **A police hold of "not to exceed 60 days" lasts until released.** § 7-90(c)
   limits a hold to 60 days; (d) forbids disposal "until the hold is released in
   writing ... or by court order". On day 61 with no release the two disagree
@@ -69,14 +79,18 @@ What the text leaves open, each stated as a theorem:
   punish "as provided by section 1-6" (a fine to $500, no floor), but § 7-3
   punishes "any person who shall violate any portion of this chapter" $100 to
   $500; § 1-6 applies only where "no specific penalty is provided"
-  (`precious_metals_penalty_floor`).
-* **A variance renewal may come too late to be decided.** § 7-75 lets a
-  20-year variance be renewed by an application "not more than 30 days prior to
-  the expiration", with no earliest-latest day; § 7-72(c) gives the director ten
-  business days to decide. An application made the day before expiry cannot be
-  decided before the variance lapses (`variance_renewal_gap`). § 7-55(f), by
-  contrast, requires license renewals "at least 30 ... but not more than 60"
-  days ahead.
+  (`precious_metals_penalty_floor`). Both were enacted by Ord. No. 2013-111;
+  the specific reference in §§ 7-88(d) and 7-90(e) would ordinarily control the
+  general § 7-3, which leaves only the $100 floor in doubt; the highest fine is
+  the same.
+* **A variance renewal may be decided after the variance lapses.** § 7-75 lets
+  a 20-year variance be renewed by an application "not more than 30 days prior
+  to the expiration", with no latest day; § 7-72(c) gives the director ten
+  business days to decide. An application made the day before expiry may be
+  decided, on time, after the variance has lapsed (`variance_renewal_gap`).
+  § 7-55(f), by contrast, requires license renewals "at least 30 ... but not
+  more than 60" days ahead. A lapse the applicant can avoid by applying earlier,
+  not a contradiction.
 * **One year is both temporary and permanent.** § 7-81: a temporary dealer
   does business "for a period of time not to exceed one year"; a permanent
   registered location is one used "for one year or longer". Exactly one year is
@@ -84,7 +98,8 @@ What the text leaves open, each stated as a theorem:
 
 Choices, each marked "**A choice:**" where made: time is whole hours, the week
 starting Monday; "72 hours ..., excluding weekends and holidays" counts only
-hours falling on business days; "within N days" includes day N; "for 11 days
+hours falling on business days, while the aluminum-can "24 hours" is clock
+hours; a year is 365 days (§ 1-2 makes it a calendar year); "within N days" includes day N; "for 11 days
 after receipt" runs through the eleventh day after the day of receipt.
 
 Not modelled: the contents of applications (§§ 7-18(a), 7-55(a), 7-83, 7-103,
@@ -210,7 +225,15 @@ holds and the other does not. -/
 def classificationConsistent (b : Business) (isMR isSR : Bool) : Bool :=
   isMR == (b.metalBase && !isSR) && isSR == (b.sellsUsedItems && !isMR)
 
-/-- An antique dealer deals in "used items" (§ 7-1); dealing includes selling. -/
+/-- § 7-52: "This article shall not apply to businesses licensed as automotive
+dealers under chapter 8, article II of this Code, pawnshops as defined by state
+law, or secondhand resellers as defined in chapter 7, article VI". Article III
+reaches a business only if it is a metal recycler and none of these. -/
+def articleIIIApplies (b : Business) (isMR isSR : Bool) : Bool :=
+  isMR && !isSR && !b.autoDealerOrPawnshop
+
+/-- An antique dealer deals in "used items" (§ 7-1); one that sells, or holds
+for sale, is within § 7-121's "offers or exposes for sale". -/
 def Business.sanity (b : Business) : Bool := !b.antiqueDealer || b.sellsUsedItems
 
 /-- Licenses held. -/
@@ -287,7 +310,7 @@ def mrLicensesNeeded (fixedLocations storageOnlyLots : Nat) : Nat :=
 
 /-- § 7-55(f): "Each license ... shall expire two years from the date of
 issuance"; a renewal "at least 30 calendar days, but not more than 60 calendar
-days, prior to the expiration". Days. -/
+days, prior to the expiration". Days; **A choice:** two years as 730 days. -/
 def mrExpiry (issuedDay : Nat) : Nat := issuedDay + 730
 
 def mrRenewalTimely (expiryDay applicationDay : Nat) : Bool :=
@@ -349,11 +372,12 @@ def bizHours (holidays : List Nat) (start stop : Nat) : Nat :=
 
 /-- § 7-60(a): no disposal "for 72 hours after receipt, excluding weekends and
 holidays, provided that the metal recycler shall not be required to keep
-aluminum cans for more than 24 hours"; (b) no hold for a recorded business to
+aluminum cans for more than 24 hours" (**A choice:** clock hours, the proviso
+being a cap); (b) no hold for a recorded business to
 business transaction, a seller with a metal recycler or construction-trade
 license or permit, or "tin or household appliances". -/
 def mrHoldOver (holidays : List Nat) (receipt t : Nat) (cans exempt : Bool) : Bool :=
-  exempt || (if cans then 24 ≤ bizHours holidays receipt t else 72 ≤ bizHours holidays receipt t)
+  exempt || (if cans then receipt + 24 ≤ t else 72 ≤ bizHours holidays receipt t)
 
 /-- A public transaction, for §§ 7-58(a)(4) and 7-61. -/
 structure Sale where
@@ -490,7 +514,8 @@ def varianceStandards (notSelfCreated intentAndSafety : Bool)
   notSelfCreated && intentAndSafety && 3 * total ≤ 4 * commercial && 4 * residential ≤ total
 
 /-- § 7-75: "valid for 20 years from the date of issuance"; renewal "not more
-than 30 days prior to the expiration". Days. -/
+than 30 days prior to the expiration". Days; **A choice:** 20 years as 7,305
+days (five leap days). -/
 def varianceExpiry (issuedDay : Nat) : Nat := issuedDay + 20 * 365 + 5
 
 def varianceRenewalWindow (expiryDay applicationDay : Nat) : Bool :=
@@ -641,6 +666,12 @@ def cmRecordMonths : Nat := 6
 listed"; § 7-110(b) written notice of police examination before letting. -/
 def cmSellerOffense (recordRequired listed : Bool) : Bool := recordRequired && !listed
 
+/-- § 7-110(b): "Prior to renting or letting any space ... for which a record must
+be kept under section 7-109", the licensee "shall give written notice" that the
+goods are open to police examination (§ 7-110(a)). -/
+def cmNoticeOffense (recordRequired lets writtenNoticeGiven : Bool) : Bool :=
+  recordRequired && lets && !writtenNoticeGiven
+
 /-- § 7-111: grounds to revoke a common market license. -/
 def cmRevocable (violation theftOrFraudSince knownFalse : Bool) : Bool :=
   violation || theftOrFraudSince || knownFalse
@@ -783,6 +814,20 @@ theorem hold_a_longer_than_b (r : Nat) :
     holdB r (r + 11) false = false ∧ holdA r (r + 11) = true ∧ holdA r (r + 12) = false := by
   simp [holdB, holdA]
 
+/-- When the report is filed the day of receipt (as § 7-88(d) requires), the
+(b) exceptions change nothing: what is forbidden with them equals what is
+forbidden without them. -/
+theorem exceptions_idle_on_same_day_report (r d : Nat) :
+    pmDisposalForbidden r r d true = pmDisposalForbidden r r d false := by
+  simp only [pmDisposalForbidden, holdA, holdB]
+  by_cases h : d ≤ r + 11 <;> simp [h] <;> omega
+
+/-- A report filed five days late: on day 14 after receipt (a) has run out, (b)
+binds, and an exception frees the item. -/
+theorem exceptions_matter_on_late_report :
+    pmDisposalForbidden 0 5 14 false = true ∧ pmDisposalForbidden 0 5 14 true = false := by
+  decide
+
 /-- A police hold on day 61 with no written release: over under (c), binding
 under (d). -/
 theorem police_hold_two_readings : policeHoldC 61 = false ∧ policeHoldD false = true := by decide
@@ -811,7 +856,8 @@ theorem chapter_fines_within_state_cap (days : Nat) :
   simp [chapterFine, pmPenaltyBy16, generalPenalty]
 
 /-- A variance expiring on day 7300 and renewed the day before: the application
-is in the window, but the director's ten business days run past expiry. -/
+is in the window, and a decision on the tenth day after is still timely under
+§ 7-72(c), though the variance has lapsed (day numbers here are business days). -/
 theorem variance_renewal_gap :
     varianceRenewalWindow 7300 7299 = true ∧ varianceDecisionTimely 7299 7309 = true ∧
     7300 < 7309 := by decide

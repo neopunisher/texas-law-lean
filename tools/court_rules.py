@@ -27,11 +27,16 @@ SETS = {
     "TRJA": ("Texas Rules of Judicial Administration", r"Rule\s+(\d+[a-z]?)\.?"),
     "TDRPC": ("Texas Disciplinary Rules of Professional Conduct", r"(?:Rule\s+)?(\d\.\d\d)\.?"),
     "TRDP": ("Texas Rules of Disciplinary Procedure", r"(\d{1,2}\.\d{2})\.?"),
-    "CJC": ("Texas Code of Judicial Conduct", r"(Canon\s+\d[A-Z]?)\.?"),
-    "BYPASS": ("Rules for judicial bypass of parental notification", r"Rule\s+(\d+(?:\.\d+)?)\.?"),
+    # "Canon 1: Upholding the Integrity ..." -- the canons put a colon after the number
+    "CJC": ("Texas Code of Judicial Conduct", r"(Canon\s+\d[A-Z]?)[.:]?"),
+    # "Rule 1. General Provisions" heads a group; the rules are "1.1   Applicability of These
+    # Rules. These rules govern ...", at the left margin, heading and text on one line
+    "BYPASS": ("Rules for judicial bypass of parental notification", r"(?!\s)(\d\.\d{1,2})(?=\s{2})"),
     "JUDGE_DISCIPLINE": ("Disciplinary rules for judges and judicial candidates", r"Rule\s+(\d+[a-z]?)\.?"),
     "EFILE_CRIM": ("Statewide rules governing electronic filing in criminal cases", r"Rule\s+(\d+(?:\.\d+)?)\.?"),
 }
+# sets whose rule lines carry heading and text together; the heading ends at the first period
+INLINE_HEADINGS = {"BYPASS"}
 LEADER = re.compile(r"\.{4,}|\s\d{1,4}\s*$")
 
 
@@ -62,7 +67,7 @@ def text_lines(pdf):
     return lines
 
 
-def split_rules(lines, pattern):
+def split_rules(lines, pattern, inline=False):
     head = re.compile(r"^\s*" + pattern + r"(?:\s+(.*\S))?\s*$")
     marks = []
     for i, l in enumerate(lines):
@@ -72,7 +77,13 @@ def split_rules(lines, pattern):
     rules = collections.OrderedDict()
     for k, (i, label, heading) in enumerate(marks):
         end = marks[k + 1][0] if k + 1 < len(marks) else len(lines)
-        body = "\n".join(x.strip() for x in lines[i + 1:end] if x.strip())
+        first = ""
+        # "1.8   Duties of Attorneys Ad Litem. An attorney ad litem must ..." -- the heading
+        # ends at its first period; what follows on the line is the start of the text
+        cut = inline and re.match(r"(.+?\.)\s+(\S.*)$", heading)
+        if cut and len(cut.group(1)) < 90:
+            heading, first = cut.group(1), cut.group(2)
+        body = "\n".join(x.strip() for x in ([first] if first else []) + lines[i + 1:end] if x.strip())
         prev = rules.get(label)
         # a label seen twice (table of contents, running heads) keeps its longest body
         if prev is None or len(body) > len(prev["text"]):
@@ -116,7 +127,7 @@ def main(root):
         pdf = raw / f"{key}.pdf"
         if not pdf.exists():
             continue
-        rules = split_rules(text_lines(pdf), pattern)
+        rules = split_rules(text_lines(pdf), pattern, key in INLINE_HEADINGS)
         with open(out / f"{key}.jsonl", "w") as f:
             for r in rules:
                 f.write(json.dumps({"label": r["label"], "chapter": "", "file": pdf.name,

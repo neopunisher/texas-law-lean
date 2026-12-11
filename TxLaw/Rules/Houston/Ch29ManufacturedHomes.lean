@@ -45,9 +45,10 @@ Findings, each stated as a theorem:
   § 29-1 limits such a trailer to under 8 by under 40 feet; § 29-58(c)(6) asks
   120 square feet for the first occupant and 30 for each other
   (`permanent_trailer_at_most_seven`).
-* **A camping trailer may stay longer in a year than a dependent motor home.**
-  § 29-57 allows 30 days in any six-month period; § 29-58(b) 30 days in any
-  twelve-month period (`camping_trailer_outlasts_dependent_motor_home`).
+* **A camping trailer may stay longer in a year than a motor home that is not
+  self-contained.** § 29-57 allows 30 days in any six-month period; § 29-58(b)
+  30 days in any twelve-month period
+  (`camping_trailer_outlasts_dependent_motor_home`).
 * **The 48 hours of §§ 29-38(a) and 29-61(b) can run five calendar days**, from
   Friday afternoon over a weekend and a Monday holiday to Wednesday afternoon
   (`forty_eight_hours_can_take_five_days`).
@@ -452,16 +453,18 @@ def runHours (holidays : List Nat) : Nat → Nat → Nat → Nat
     if countsHour holidays h then runHours holidays fuel (h + 1) need
     else runHours holidays fuel (h + 1) (need + 1)
 
-/-- § 29-38(a): the application "must be made within 48 hours from the time of
-placement or replacement"; § 29-61(b) uses the same rule for a certificate of
-compliance. -/
+/-- § 29-38(a): "For manufactured homes placed or replaced within manufactured
+home parks and manufactured home subdivisions", the application "must be made
+within 48 hours from the time of placement or replacement" (elsewhere § 29-38(b)
+puts the application before placement); § 29-61(b) uses the same rule for a
+certificate of compliance. -/
 def deadline48 (holidays : List Nat) (placedAt : Nat) : Nat := runHours holidays 500 placedAt 48
 
 /-- Placed Monday 9 a.m.: due Wednesday 9 a.m. -/
 example : deadline48 [] 9 = 2 * 24 + 9 := by decide
 /-- Placed Friday 3 p.m.: due Tuesday 3 p.m. -/
 example : deadline48 [] (4 * 24 + 15) = 8 * 24 + 15 := by decide
-/-- Placed Saturday 10 a.m.: the clock starts Monday, due Wednesday midnight. -/
+/-- Placed Saturday 10 a.m.: the clock starts Monday, due at the midnight ending Tuesday. -/
 example : deadline48 [] (5 * 24 + 10) = 9 * 24 := by decide
 
 /-- Friday 3 p.m. before a Monday holiday: due Wednesday 3 p.m., 120 clock hours later. -/
@@ -625,7 +628,8 @@ def daysPerYear : Limit → Nat
   | .none => 0
 
 /-- **Finding.** A camping trailer may spend 60 days a year in an RV park; a
-dependent motor home, better equipped, only 30. -/
+motor home that is not self-contained (§ 29-58(b) does not require it to be
+"dependant" in § 29-1's sense), only 30. -/
 theorem camping_trailer_outlasts_dependent_motor_home :
     daysPerYear (stayLimit ⟨.campingTrailer, .rvPark, true, false, 60, true, true⟩) = 60 ∧
     daysPerYear (stayLimit ⟨.motorHome, .rvPark, true, false, 90, true, true⟩) = 30 := by

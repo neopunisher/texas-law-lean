@@ -37,9 +37,6 @@ What the text leaves open, each stated as a theorem:
   feet or less" connecting primary streets "will be designated as a primary TOD
   street"; (c)(2): a street over 50% heavy industrial "shall not be" one
   (`short_industrial_connector_conflict`).
-* **Which rule prevails.** § 33-424(e): on a major thoroughfare the MTFP
-  right-of-way width prevails over the walkable places plan; § 33-441(c): the
-  walkable places plan prevails over the TOD plan. Consistent, and modelled.
 * **The bicycle committee's quorum.** § 33-405 "A majority of the committee
   members"; § 33-402 has twenty voting and three ex officio members, so 11 or 12
   (`bicycle_quorum_two_readings`); and one vacancy lowers it
@@ -49,9 +46,15 @@ What the text leaves open, each stated as a theorem:
   § 33-605 extends the pause on permits to "211" or "241 calendar days after
   the application is deemed complete", but § 33-602(a) says "No formal
   application or petition is required" (`conservation_extension_anchor`).
-* **The bars differ.** Two years after a disapproved MTFP amendment
-  (§ 33-376(d)), five after a denied walkable places petition (§ 33-423(h)),
-  one for TOD streets (§ 33-443(c)) (`bars_differ`).
+  The 181 days themselves have no stated start either; the notice placed in
+  the permitting system (§ 33-603(b)), which § 33-605 names, is the likely one.
+
+Also stated, not findings: § 33-424(e) (on a major thoroughfare the MTFP
+right-of-way width prevails over the walkable places plan) and § 33-441(c)
+(the walkable places plan prevails over the TOD plan) are consistent; the
+waiting periods differ by plan, two years after a disapproved MTFP amendment
+(§ 33-376(d)), five after a denied walkable places petition (§ 33-423(h)), one
+after a TOD amendment that evaluated the street (§ 33-443(c)) (`bars_differ`).
 
 Not modelled: the super neighborhood councils' formation (judgment of the
 mayor), plan contents, design-guideline topics (§ 33-603(a)(4)), the
@@ -72,7 +75,7 @@ def cites : List (Code × String) := [(.LG, "211.003"), (.LG, "211.007"), (.LG, 
 
 /-- The Houston sections this file writes out. -/
 def houstonCites : List String :=
-  ["33-324", "33-371", "33-374", "33-376", "33-377", "33-391", "33-402", "33-403", "33-405",
+  ["33-324", "33-374", "33-376", "33-377", "33-402", "33-403", "33-405",
    "33-407", "33-421", "33-423", "33-424", "33-425", "33-441", "33-443", "33-444", "33-445",
    "33-446", "33-504", "33-505", "33-602", "33-603", "33-604", "33-605", "33-606", "33-607",
    "33-609"]
@@ -297,7 +300,9 @@ def section505 : List (Char × String) :=
   [('a', "who may apply"), ('b', "application contents"), ('c', "where to get forms"),
    ('d', "completeness"), ('e', "review"), ('f', "notice of approval")]
 
-/-- § 33-505(e): "the criteria set forth in section 33-505(b)". -/
+/-- § 33-505(e): "the criteria set forth in section 33-505(b)". (b) holds the
+application's required contents, which (d) already checks for completeness;
+the standards for designation are in § 33-504, the likely target. -/
 theorem heritage_criteria_reference :
     section505.lookup 'b' = some "application contents" := by decide
 

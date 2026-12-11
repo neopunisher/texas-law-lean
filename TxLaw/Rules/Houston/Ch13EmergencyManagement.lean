@@ -22,13 +22,19 @@ What the text leaves open, each stated as a theorem:
   "as provided by section 1-6" – up to $500. Read literally, a different
   penalty is always provided and § 13-7(d) never applies
   (`exception_swallows_fine`); read as reaching only orders other than § 13-7
-  orders, it does (`narrow_reading_keeps_fine`).
-* **$2,000 is above two state caps.** Government Code § 418.173 lets an
-  emergency management plan punish a violation of an order adopted under it
-  by "a fine that [does not exceed] $1,000"; Local Government Code § 54.001
-  allows $2,000 only for rules that govern "fire safety, zoning, or public
-  health and sanitation", $500 otherwise. An order on, say, a curfew, fined
-  at § 13-7(d)'s top, exceeds both (`fine_exceeds_state_caps`).
+  orders, it does (`narrow_reading_keeps_fine`). § 13-7 is the later (2011)
+  and more specific provision, and a reading that leaves (d) no work is
+  disfavoured, so the narrow reading is the likelier one.
+* **$2,000 may be above a state cap.** Local Government Code § 54.001 allows
+  $2,000 only for rules that govern "fire safety, zoning, or public health and
+  sanitation", $500 otherwise. § 13-7(a) limits orders to those protecting
+  "public health and safety", which may place every order in the $2,000 class
+  (`public_health_order_within_cap`); if an order on, say, a curfew is not in
+  it, § 13-7(d)'s top exceeds the cap (`fine_exceeds_state_caps`). Government
+  Code § 418.173's $1,000 cap reaches orders "adopted under" an emergency
+  management plan; a § 13-7 order is issued under the proclamation and this
+  ordinance, so that cap binds only if such orders count as adopted under the
+  plan.
 * **"Emergency" or "disaster".** § 13-7(a) speaks of "a proclamation of a
   local state of emergency issued ... pursuant to Chapter 418", which provides
   for a "local state of disaster" (§ 418.108); the heading says disaster. Read
@@ -36,7 +42,8 @@ What the text leaves open, each stated as a theorem:
 * **Orders lapse at seven days unless the council consents.** § 13-7(b)(1)
   ends an order when the proclamation "expires by operation of law", which
   under § 418.108(b) is seven days without the council's consent
-  (`order_lapses_day_seven`).
+  (`order_lapses_after_day_seven`). Not a defect: the state statute sets the
+  limit and § 13-7(b)(1) follows it.
 
 Not modelled: whether an act "endangers", "obstructs", "hinders or delays" or
 "adversely contributes" (§ 13-6(a)(2)–(3)), or whether an order is one the
@@ -63,24 +70,26 @@ def houstonCites : List String := ["13-1", "13-5", "13-6", "13-7"]
 
 /-! ## § 13-5: volunteers -/
 
-/-- § 13-5: volunteers "shall receive no salary, wage, or other compensation
-whatsoever", have no pension or civil-service rights, and "shall not for any
-purpose be deemed employees of the city". -/
+/-- The facts of a volunteer, § 13-5. -/
 structure Volunteer where
   meetsQualifications : Bool
   tookRequiredOaths : Bool
-  compensated : Bool
   deriving DecidableEq, Repr
 
 /-- § 13-5: the coordinator "shall ensure that each volunteer meets all
-qualifications ... and takes the oaths ..., before entering upon his duties". -/
+qualifications required by state or federal law and takes the oaths required
+by state and federal law, if any, before entering upon his duties". -/
 def mayEnterDuties (v : Volunteer) : Bool :=
-  v.meetsQualifications && v.tookRequiredOaths && !v.compensated
+  v.meetsQualifications && v.tookRequiredOaths
+
+/-- § 13-5: volunteers "shall receive no salary, wage, or other compensation
+whatsoever"; a rule of its own, not a condition of entering on duty. -/
+def compensationAllowed (_v : Volunteer) : Bool := false
 
 /-- § 13-5: never an employee. -/
 def deemedEmployee (_v : Volunteer) : Bool := false
 
-example : mayEnterDuties ⟨true, false, false⟩ = false := rfl
+example : mayEnterDuties ⟨true, false⟩ = false := rfl
 
 /-! ## § 13-6: offenses -/
 
@@ -135,15 +144,17 @@ structure OrderState where
 terminated, or expires by operation of law; (2) ... rescinded by the mayor; or
 (3) ... terminated by an ordinance"; § 418.108(b): a declaration "may not be
 continued or renewed for a period of more than seven days except with the
-consent of the governing body". -/
+consent of the governing body". **A choice:** the seven days are counted
+leaving out the day of the proclamation (day `0`), so the declaration runs
+through day 7 and lapses on day 8. -/
 def inForce (o : OrderState) : Bool :=
-  (decide (o.day < 7) || o.councilConsent) && !o.proclamationEnded && !o.mayorRescinded &&
+  (decide (o.day ≤ 7) || o.councilConsent) && !o.proclamationEnded && !o.mayorRescinded &&
   !o.councilOrdinance
 
-theorem order_lapses_day_seven :
-    inForce ⟨6, false, false, false, false⟩ = true ∧
-    inForce ⟨7, false, false, false, false⟩ = false ∧
-    inForce ⟨7, true, false, false, false⟩ = true := by decide
+theorem order_lapses_after_day_seven :
+    inForce ⟨7, false, false, false, false⟩ = true ∧
+    inForce ⟨8, false, false, false, false⟩ = false ∧
+    inForce ⟨8, true, false, false, false⟩ = true := by decide
 
 /-- § 13-7(d): "fined not less than $200.00 nor more than $2,000.00. Each day a
 violation continues shall constitute a separate offense." -/
@@ -193,12 +204,21 @@ def lgCap : Subject → Nat
   | .dumping => 4000
   | .other => 500
 
-/-- § 418.173(b): an order adopted under an emergency management plan "may not
-prescribe a fine that exceeds $1,000". -/
+/-- § 418.173(b): a plan "may not prescribe a fine that exceeds $1,000" for
+failing to comply "with a rule, order, or ordinance adopted under the plan".
+Whether a § 13-7 order is one is left open. -/
 def planCap : Nat := 1000
 
+/-- If an order governs something other than fire safety, zoning or public
+health, § 13-7(d)'s top fine is above § 54.001's $500; it is above § 418.173's
+$1,000 if that section reaches § 13-7 orders. -/
 theorem fine_exceeds_state_caps :
     lgCap .other < (orderFineRange 1).2 ∧ planCap < (orderFineRange 1).2 := by decide
+
+/-- An order that governs public health is within § 54.001's cap even at the
+top of § 13-7(d)'s range. -/
+theorem public_health_order_within_cap :
+    (orderFineRange 1).2 ≤ lgCap .fireSafetyZoningOrPublicHealth := by decide
 
 /-- The floor is within every cap. -/
 theorem floor_within_caps (s : Subject) : (orderFineRange 1).1 ≤ lgCap s ∧ (orderFineRange 1).1 ≤ planCap := by
@@ -237,11 +257,12 @@ def whichPenalty : OpenQuestion where
 
 def capOnOrders : OpenQuestion where
   sections := [(.GV, "418.173"), (.LG, "54.001")]
-  question := "Houston Code § 13-7(d): is the $2,000 maximum limited by Government Code \
-    § 418.173's $1,000 or Local Government Code § 54.001's $500 for orders outside \
-    fire safety, zoning and public health?"
-  assumed := "The caps are stated beside the fine (`fine_exceeds_state_caps`); none is \
-    applied."
+  question := "Houston Code § 13-7(d): does every order under § 13-7(a), limited to \
+    protecting 'public health and safety', govern 'public health' within Local Government \
+    Code § 54.001(b)(1); and is a § 13-7 order 'adopted under' an emergency management \
+    plan, so that Government Code § 418.173's $1,000 cap applies?"
+  assumed := "The caps are stated beside the fine (`fine_exceeds_state_caps`, \
+    `public_health_order_within_cap`); none is applied."
 
 theorem whichPenalty_settled : Settled whichPenalty := sorry
 theorem capOnOrders_settled : Settled capOnOrders := sorry

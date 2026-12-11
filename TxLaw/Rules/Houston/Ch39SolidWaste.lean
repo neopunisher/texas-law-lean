@@ -56,12 +56,13 @@ What the text leaves open, each stated as a theorem:
   (`disability_service_leaves_one`).
 * **"Over the age of 65"** leaves out a customer who is exactly 65
   (§ 39-62(a)(3)) (`sixty_five_not_over`).
-* **The commission does not add up unless officials fill numbered seats.**
-  § 39-32: at most 50 members; 11 district, 5 at-large and up to 34 numbered
-  seats make exactly 50, so the three ex officio members must sit in numbered
-  seats or the cap is broken (`commission_count`). If they do, § 39-33(1)–(2)
-  (expiry on February 1 of even or odd years) and (6) (tenure in office) both
-  govern their terms; (6), the specific rule, controls.
+* **The seat count leaves no room for the officials.** § 39-32: at most 50
+  members; 11 district, 5 at-large and "Up to 34" numbered seats make exactly
+  50, so with the three ex officio members either they sit in numbered seats or
+  no more than 31 numbered seats can ever be filled (`commission_count`). The
+  "up to" keeps this from breaking the cap. If they sit in numbered seats,
+  § 39-33(1)–(2) (expiry on February 1 of even or odd years) and (6) (tenure in
+  office) both govern their terms; (6), the specific rule, controls.
 * **Numbered terms have no length.** § 39-33(1)–(2) say only that the terms
   expire "on February first of even-numbered years" (odd), not which one; a
   member appointed in March 2025 to an even seat could serve 11 months or
@@ -78,7 +79,10 @@ What the text leaves open, each stated as a theorem:
   person acted "without a culpable mental state", but § 39-4 fines reach
   $2,000; Penal Code § 6.02(f) forbids a municipal ordinance to dispense with a
   culpable mental state for an offense punishable by a fine above the Class C
-  maximum (§ 12.23, $500) (`strict_liability_over_class_c`).
+  maximum (§ 12.23, $500) (`strict_liability_over_class_c`). Houston's own
+  § 1-6(b) points the way out: a Code offense fined above $500 that prescribes
+  no mental state requires that the person "acted with knowledge"; read with
+  § 6.02(f), § 39-77(f) gives way to that, or the fine is held to $500.
 * **The central business district runs "northeasterly"** from US 59 along
   I-45 in § 39-1, where §§ 26-2, 40-351, 42-1 and 46-1 say "northwesterly"
   (`cbd_bearing_differs`). The boundary follows the named centerline of
@@ -92,7 +96,7 @@ Choices, each marked "**A choice:**" where made.
 Not modelled: the purposes and offices (§§ 39-16 to 39-18, 39-30, 39-34 to
 39-36, 39-38, 39-39), the rules the chief solid waste officer promulgates
 (§ 39-50(a)–(b)), the accounting of fees (§ 39-67), state-law enforcement
-(§§ 39-95(a)–(b), 39-154), the revocation hearing (§§ 39-182 to 39-184), and
+(§§ 39-95(a), 39-154; of § 39-95(b) only the council authorization), the revocation hearing (§§ 39-182 to 39-184), and
 judgment standards, which are Bool inputs: "not unduly prohibitive",
 "suitable", "reasonable basis". A reading aid, not legal advice.
 -/
@@ -584,8 +588,11 @@ def requiredFenceFeet (besideResidential betweenBuildingAndStreet insideBuilding
   if insideBuilding then 0
   else max (if besideResidential then 8 else 0) (if betweenBuildingAndStreet then 6 else 0)
 
-/-- § 39-102(b) defenses and § 39-103 schools. -/
+/-- § 39-101 scope ("This article shall apply to all new developments"),
+§ 39-102(b) defenses and § 39-103 schools. -/
 structure ScreeningFacts where
+  /-- a new development under § 39-101 (`newDevelopment`) -/
+  newDev : Bool
   visibleFromStreet : Bool
   construction : Bool
   cityCleanup : Bool
@@ -595,7 +602,7 @@ structure ScreeningFacts where
   schoolProperty : Bool
 
 def screeningOffense (f : ScreeningFacts) : Bool :=
-  f.visibleFromStreet && !f.schoolProperty &&
+  f.newDev && f.visibleFromStreet && !f.schoolProperty &&
     !(f.construction || f.cityCleanup || f.recyclablesOnly || f.noSpace || f.wouldBreakOtherCode)
 
 /-! ### Commercial solid waste franchise: §§ 39-111 to 39-118 -/
@@ -788,11 +795,12 @@ example : scavengingOffense ⟨true, true, true, false, false⟩ = false := by d
 
 /-! ### The commission -/
 
-/-- The named seats fill the cap exactly; the three officials fit only in
-numbered seats. -/
+/-- The named seats fill the cap exactly; with the three officials outside
+them, at most 31 numbered seats can be filled. -/
 theorem commission_count :
     districtSeats + atLargeSeats + numberedSeatsMax = commissionCap ∧
-    commissionCap < districtSeats + atLargeSeats + numberedSeatsMax + exOfficio := by decide
+    commissionCap < districtSeats + atLargeSeats + numberedSeatsMax + exOfficio ∧
+    commissionCap - districtSeats - atLargeSeats - exOfficio = 31 := by decide
 
 /-- District and at-large members appointed in 2025 serve to February 1, 2027. -/
 example : districtExpiryYear 2025 = 2027 := by decide
@@ -978,6 +986,11 @@ example : requiredFenceFeet true true false = 8 := by decide
 theorem school_exempt (f : ScreeningFacts) (h : f.schoolProperty = true) :
     screeningOffense f = false := by simp [screeningOffense, h]
 
+/-- Nor to a development whose plans were submitted on or before February 25,
+2023: the article reaches only new developments. -/
+theorem old_development_outside (f : ScreeningFacts) (h : f.newDev = false) :
+    screeningOffense f = false := by simp [screeningOffense, h]
+
 /-! ### The franchise -/
 
 /-- 4 % of $1,000,000 is $40,000. -/
@@ -1067,7 +1080,8 @@ def strictLiabilityJunk : OpenQuestion where
   sections := [(.PE, "6.02"), (.PE, "12.23")]
   question := "Houston Code § 39-77(f): may the ordinance dispense with a culpable mental \
     state for an offense fined up to $2,000 under § 39-4, given Penal Code § 6.02(f)?"
-  assumed := "Not as to a fine above $500 (`strict_liability_over_class_c`)."
+  assumed := "Not as to a fine above $500 (`strict_liability_over_class_c`); Houston \
+    § 1-6(b) would then require knowledge."
 
 theorem cbdDayOfCollection_settled : Settled cbdDayOfCollection := sorry
 theorem emptyContainerIsMaterial_settled : Settled emptyContainerIsMaterial := sorry

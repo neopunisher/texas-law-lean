@@ -468,6 +468,16 @@ def versionOn (d : Day) : Option Version :=
   else if Version.v2011.since ≤ d then some .v2011
   else none
 
+/-- **Boundaries.** Each version is the one in force on the day it took effect, and
+not on the day before; before the first, no version is modelled. Checked against
+real cases in `cases/` (each dated case names its version; *Diamond v. State* falls
+on 1 September 2011, the day `v2011` took effect). -/
+theorem versionOn_boundaries :
+    ([.v2011, .v2015, .v2017, .v2023, .v2025a, .v2025b] : List Version).all (fun v =>
+        versionOn v.since == some v && versionOn ⟨v.since.n - 1⟩ != some v) = true ∧
+      versionOn ⟨Version.v2011.since.n - 1⟩ = none := by
+  decide
+
 /-- Is version `v` at least as late as `w`? -/
 def Version.atLeast (v w : Version) : Bool := w.rank ≤ v.rank
 

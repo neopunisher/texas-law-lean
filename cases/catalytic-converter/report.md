@@ -21,6 +21,9 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `CP.TheftLiabilityAct.recoveryEither suit = 430000`
   — the rules give `280000`, the claim says `430000`
   — other cited sections amended since: 2025-05-30 S.B. 1646: PE 31.03; 2025-09-01 H.B. 3463: PE 31.04; 2025-09-01 H.B. 127: PE 31.05; 2025-09-01 S.B. 1281: PE 31.20; and 1 more
+- ✓ proved: Governed by § 31.03(e)–(f-2) as in force from 29 May 2023 (version v2023)  
+  `Theft.versionOn committed = some Theft.Version.v2023`
+  — dated rule: checked against the text in force on 2024-03-03; the 4 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.Theft
 

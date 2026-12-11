@@ -10,14 +10,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, holds under today's text: Delivery of less than one gram of a Penalty Group 1 substance is a state jail felony (§ 481.112(b))  
+- ✓ proved: Delivery of less than one gram of a Penalty Group 1 substance is a state jail felony (§ 481.112(b))  
   `HS.ControlledSubstanceDelivery.gradeOn committed delivery.group delivery.weight = some (some Grade.stateJail)`
-  — amended since 2014-01-01 and not accounted for: 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114
+  — dated rule: checked against the text in force on 2014-01-01; the 37 later amendments to its sections are accounted for
   — other cited sections amended since: 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; and 12 more
-- ◌ stale, holds under today's text: The band is § 481.112(b)  
+- ✓ proved: The band is § 481.112(b)  
   `HS.ControlledSubstanceDelivery.subOn committed delivery.group delivery.weight =
   some HS.ControlledSubstanceDelivery.Sub.b`
-  — amended since 2014-01-01 and not accounted for: 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114
+  — dated rule: checked against the text in force on 2014-01-01; the 37 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; and 12 more
+- ✓ proved: Governed by §§ 481.112–481.114 as in force from 1 September 2011 (version v2011)  
+  `HS.ControlledSubstanceDelivery.versionOn committed = some HS.ControlledSubstanceDelivery.Version.v2011`
+  — dated rule: checked against the text in force on 2014-01-01; the 37 later amendments to its sections are accounted for
   — other cited sections amended since: 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; and 12 more
 
 ## TxLaw.Rules.HS.ControlledSubstanceDelivery

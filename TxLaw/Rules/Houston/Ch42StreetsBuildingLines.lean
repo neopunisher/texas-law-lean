@@ -43,8 +43,9 @@ What the text leaves open, each stated as a theorem:
   no widening "unless the existing right-of-way is less than 50 feet"; it does
   not say whether the widening then goes to 50 feet or to the § 42-122 width
   (`exception_area_two_readings`).
-* **The § 42-150(d) chart differs from the text** in three places (the text
-  controls): it gives "zero feet" along a shared driveway under 18 feet where
+* **The § 42-150(d) chart differs from the text** in three places. § 42-150(d)
+  itself says the chart is "for illustrative purposes only" and "the text shall
+  control", so these are errors in the chart, not conflicts in the law: it gives "zero feet" along a shared driveway under 18 feet where
   § 42-159(b) gives four feet for a garage (`chart_shared_driveway_differs`);
   it uses "10 feet or more" where § 42-155(b) says "greater than ten feet"
   (harmless: `chart_ten_feet_harmless`); and it cites "52-153(c)" for
@@ -672,7 +673,8 @@ theorem cul_de_sac_limits :
     culDeSacOk 35 0 = true ∧ culDeSacOk 36 0 = false ∧ culDeSacOk 0 43 = true ∧
     culDeSacOk 0 44 = false := by decide
 
-/-- A cul-de-sac longer than 350 feet has no paving width stated in § 42-131. -/
+/-- A cul-de-sac longer than 350 feet has no paving width stated in § 42-131; § 42-131(b) sends
+its terminus design to the design manual, which is not modelled, so this is not shown to be a gap. -/
 example : culDeSacMinPaving 351 = none ∧ culDeSacMinPaving 350 = some 24 := by decide
 
 /-- On a local street, reverse curves 120 feet apart may have any radius; 80 feet apart need 300 feet. -/

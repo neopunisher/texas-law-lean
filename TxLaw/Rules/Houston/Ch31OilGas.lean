@@ -32,17 +32,21 @@ What the text leaves open, each stated as a theorem:
   the boundary is not in doubt.
 * **A unit listed twice, one left out.** § 31-11 lists Block S12-E10 as units
   "1, ..., 9, 11, 11, 12, ..., 16": unit 11 twice and unit 10 not at all
-  (`webster_s12e10_duplicate`). Every neighbouring S10–S13 row of E10 and E11
-  lists all sixteen, so unit 10 was likely meant; as printed, unit 10 is not in
-  the exempt field. § 31-12 lists "S9-E15-E14", which names no unit
-  (`west_clear_lake_bad_label`).
-* **Addicks and Barker: authorized and outside the chapter.** § 31-5(b) lets
-  wells be drilled on federal land in the Addicks and Barker Reservoirs "upon
-  the written authorization of the building official pursuant to article II";
-  § 31-14 (added 1980–81) says "The provisions of this chapter shall not apply
-  to any federally-owned surface estate" there (`addicks_barker_conflict`).
-  Read with the later § 31-14 controlling, the § 31-5(b) proviso has nothing
-  left to do on federally owned surface.
+  (`webster_s12e10_duplicate`). Blocks S10-E10, S10-E11, S11-E10, S11-E11 and
+  S12-E11 list all sixteen units, so unit 10 was likely meant (S13-E11, which
+  omits only unit 13, shows that not every block is whole); as printed, unit 10
+  is not in the exempt field. § 31-12 lists "S9-E15-E14", which names no unit
+  (`west_clear_lake_bad_label`); unit 14 was likely meant. (§ 31-11's
+  "S15E-14-3" and "S15E-14-6" are transposed but readable as S15-E14-3 and -6.)
+* **Addicks and Barker: a proviso overtaken.** § 31-5(b) (as amended 1978)
+  lets wells be drilled on federal land in the Addicks and Barker Reservoirs
+  "upon the written authorization of the building official pursuant to article
+  II"; § 31-14 (added 1980–81) says "The provisions of this chapter shall not
+  apply to any federally-owned surface estate" there
+  (`addicks_barker_conflict`). The proviso is a permission, not a command, and
+  the later, more specific § 31-14 controls, so this is not a live
+  contradiction: the § 31-5(b) proviso is a dead letter on federally owned
+  surface.
 * **No deadline to appeal a denial.** § 31-30 lets a denied applicant appeal
   "by filing written notice of appeal with the city council", to be heard
   "within thirty (30) days after the filing date", but sets no time for filing
@@ -85,8 +89,9 @@ def houstonCites : List String :=
    "31-14",
    "31-23", "31-24", "31-25", "31-26", "31-27", "31-28", "31-29", "31-30", "31-31", "31-32",
    "31-33", "31-34", "31-36",
-   "31-48", "31-49", "31-50", "31-51", "31-52", "31-53", "31-54", "31-55", "31-56", "31-58",
-   "31-59", "31-60", "31-62", "31-63", "31-64", "31-65", "31-67", "31-68", "31-69"]
+   "31-48", "31-49", "31-50", "31-51", "31-52", "31-53", "31-54", "31-55", "31-56", "31-57",
+   "31-58", "31-59", "31-60", "31-61", "31-62", "31-63", "31-64", "31-65", "31-66", "31-67",
+   "31-68", "31-69"]
 
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
@@ -479,6 +484,12 @@ def christmasTreeOk (ratedPsi shutInPsi : Nat) : Bool := shutInPsi ≤ ratedPsi
 flared and burned". -/
 def ventingOk (venting flared : Bool) : Bool := !venting || flared
 
+/-- § 31-57: "adequate provisions for the disposal of salt water or other
+impurities ... in such a manner as not to contaminate the water supply of the
+city or destroy vegetation" (adequacy a judgment, taken as input). -/
+def saltWaterOk (adequate contaminates destroysVegetation : Bool) : Bool :=
+  adequate && !contaminates && !destroysVegetation
+
 /-- § 31-58: waste escaping onto adjoining lots without surface rights, or into
 streets, gutters or sewers, is unlawful. -/
 def wasteEscapeOffense (escaped ontoLotWithoutRights intoPublicWay : Bool) : Bool :=
@@ -493,6 +504,12 @@ capacity each", each in a fire wall that holds "at least one and one-half times
 the maximum capacity of such tank". Tanks as (capacity, wall capacity) in barrels. -/
 def storageOk (tanks : List (Nat × Nat)) : Bool :=
   decide (tanks.length ≤ 2) && tanks.all fun (cap, wall) => decide (cap ≤ 500) && decide (3 * cap ≤ 2 * wall)
+
+/-- § 31-61: secondary recovery, pressure maintenance or automatic lease
+equipment may be installed if the person "complies with all safety requirements
+of this chapter and of the state railroad commission". -/
+def secondaryRecoveryOk (chapterSafety commissionSafety : Bool) : Bool :=
+  chapterSafety && commissionSafety
 
 /-- § 31-62: no "fired vessel or open flame nearer than 150 feet to any well or
 storage tank". -/
@@ -510,6 +527,10 @@ def clearRadius (feetToPremisesLimit : Nat) : Nat := min 100 feetToPremisesLimit
 /-- § 31-65: "No prime movers ... for the purpose of pumping wells, except
 electric motors." -/
 def primeMoverOk (electric : Bool) : Bool := electric
+
+/-- § 31-66: "DANGER, NO SMOKING ALLOWED" signs "on each well, storage tank or
+battery of tanks". Whether every such facility has one. -/
+def smokingSignsOk (facilities signed : Nat) : Bool := facilities ≤ signed
 
 /-- § 31-67: on abandonment, "cut the surface casing off at least six feet below
 the surface", "place at least a 25 foot cement plug", weld the top shut and
@@ -694,6 +715,9 @@ example : abandonmentOk 6 25 true true = true ∧ abandonmentOk 5 25 true true =
 
 example : flameOk 150 = true ∧ flameOk 149 = false := by decide
 
+example : smokingSignsOk 3 3 = true ∧ smokingSignsOk 3 2 = false ∧ saltWaterOk true true false = false := by
+  decide
+
 /-- A violation for ten days: up to $5,000 under § 1-6. -/
 example : maxFineFor 10 = 5_000 := by decide
 
@@ -706,7 +730,8 @@ def addicksBarker : OpenQuestion where
   question := "Houston Code §§ 31-5(b), 31-14: does a well on federally owned surface in the \
     Addicks or Barker Reservoirs need the building official's written authorization under \
     article II, or is it outside Chapter 31 altogether?"
-  assumed := "Both provisions are stated (`addicks_barker_conflict`); neither is taken as the law."
+  assumed := "Both provisions are stated (`addicks_barker_conflict`); the later § 31-14 is \
+    read as controlling, leaving the § 31-5(b) proviso nothing to do."
 
 def appealDeadline : OpenQuestion where
   sections := [(.LG, "54.001")]

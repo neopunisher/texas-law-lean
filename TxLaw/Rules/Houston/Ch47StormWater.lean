@@ -37,10 +37,13 @@ What the text leaves open, each stated as a theorem:
 * **An undefined class.** § 47-723(c) sets monitoring for "a type 2 facility";
   no section of the article defines a type 2 (or type 1) facility
   (`type_two_undefined`).
-* **A repealed statute for bonds.** § 47-652(a)(7): the bond "must meet the
-  requirements of Article 7.19-1(b) of the Insurance Code"; the Insurance Code's
-  articles were recodified, and no Article 7.19-1 is in the corpus
-  (`insurance_article_missing`).
+* **A citation to an Insurance Code article.** § 47-652(a)(7): the bond "must
+  meet the requirements of Article 7.19-1(b) of the Insurance Code". No Article
+  7.19-1 is in the corpus (`insurance_article_missing`), but the corpus holds
+  no article-numbered Insurance Code provisions at all
+  (`insurance_articles_absent`), so this shows only that the reference cannot
+  be checked here; whether the article survives recodification is not settled
+  by this file. Not counted as a finding about the text.
 * **The same exemption twice.** § 47-741(b)(21) and (24) both exempt "Pavement
   wash water[s] provided cleaning chemicals are not used"; (21) only "until such
   time as TCEQ issues a general permit", (24) without that limit
@@ -57,7 +60,9 @@ Choices, each marked "**A choice:**" where made.
 Not modelled: definitions not used in a rule, judicial remedies and nuisance
 declarations (§§ 47-603, 47-605, 47-611, 47-612), regulations and forms
 (§§ 47-610, 47-725), the permit application contents (§ 47-651), recording
-(§ 47-676). A reading aid, not legal advice.
+(§ 47-676); the scope, plan and notice-filing sections §§ 47-633, 47-671,
+47-691, 47-693 to 47-695, 47-711, 47-721, 47-728 are not written out. A
+reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch47StormWater
@@ -71,12 +76,10 @@ def cites : List (Code × String) := [(.LG, "54.001")]
 
 /-- The Houston sections this file writes out. -/
 def houstonCites : List String :=
-  ["47-601", "47-602", "47-604", "47-606", "47-607", "47-608", "47-609", "47-613",
-   "47-631", "47-632", "47-633", "47-634", "47-635", "47-636", "47-637",
-   "47-652", "47-653", "47-654", "47-655", "47-656", "47-657", "47-658", "47-671", "47-672",
-   "47-673", "47-691", "47-692", "47-693", "47-694", "47-695", "47-696",
-   "47-711", "47-712", "47-713", "47-721", "47-722", "47-723", "47-724", "47-726", "47-727",
-   "47-728", "47-741"]
+  ["47-601", "47-602", "47-604", "47-606", "47-607", "47-608", "47-609", "47-613", "47-631",
+   "47-632", "47-634", "47-635", "47-636", "47-637", "47-652", "47-653", "47-654", "47-655",
+   "47-656", "47-657", "47-658", "47-672", "47-673", "47-692", "47-696", "47-712", "47-713",
+   "47-722", "47-723", "47-724", "47-726", "47-727", "47-741"]
 
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
@@ -313,6 +316,16 @@ theorem type_two_undefined : typeTwoDefined = false := rfl
 
 /-- § 47-652(a)(7): no Insurance Code section 7.19-1 is in the corpus. -/
 theorem insurance_article_missing : citesExist [(.IN, "7.19-1")] = false := by decide +kernel
+
+/-- No article-numbered Insurance Code provision (a label with a hyphen, like
+"7.19-1") is in the corpus, so the check above cannot tell a stale citation
+from a gap in the corpus. -/
+def insuranceArticlesInCorpus : Bool :=
+  (corpus .IN).any fun ch => ch.sections.any fun s => s.label.toList.contains '-'
+
+#guard !insuranceArticlesInCorpus
+
+theorem insurance_articles_absent : insuranceArticlesInCorpus = false := by decide +kernel
 
 /-- § 47-741(b): after TCEQ issues a general permit, pavement wash water is still
 exempt under (24) though (21) has lapsed. -/

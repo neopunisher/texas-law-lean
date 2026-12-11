@@ -10,15 +10,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, holds under today's text: 988.76 grams of cocaine with intent to deliver falls under § 481.112(f)  
+- ✓ proved: 988.76 grams of cocaine with intent to deliver falls under § 481.112(f)  
   `HS.ControlledSubstanceDelivery.subOn committed offense.group offense.weight = some HS.ControlledSubstanceDelivery.Sub.f`
-  — amended since 2001-01-01 and not accounted for: 2001-09-01 (act): HS 481.112, HS 481.113, HS 481.114; 2009-09-01 S.B. 1969: HS 481.112, HS 481.113, HS 481.114; 2011-09-01 S.B. 331: HS 481.113; 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114
-  — other cited sections amended since: 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; and 24 more
-- ◌ stale, holds under today's text: Unenhanced range: life, or 15 to 99 years (§ 481.112(f))  
+  — dated rule: checked against the text in force on 2001-01-01; the 66 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; and 23 more
+- ✓ proved: Unenhanced range: life, or 15 to 99 years (§ 481.112(f))  
   `Option.map (fun x => x.min) (HS.ControlledSubstanceDelivery.punishedAsOn committed offense) = some (Term.years 15) ∧
   Option.map (fun x => x.max) (HS.ControlledSubstanceDelivery.punishedAsOn committed offense) = some Term.life`
-  — amended since 2001-01-01 and not accounted for: 2001-09-01 (act): HS 481.112, HS 481.113, HS 481.114; 2009-09-01 S.B. 1969: HS 481.112, HS 481.113, HS 481.114; 2011-09-01 S.B. 331: HS 481.113; 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114
-  — other cited sections amended since: 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; and 24 more
+  — dated rule: checked against the text in force on 2001-01-01; the 66 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; and 23 more
+- ✓ proved: Governed by §§ 481.112–481.114 as in force from 1 September 1994 (version v1994)  
+  `HS.ControlledSubstanceDelivery.versionOn committed = some HS.ControlledSubstanceDelivery.Version.v1994`
+  — dated rule: checked against the text in force on 2001-01-01; the 66 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; and 23 more
 
 ## TxLaw.Rules.HS.ControlledSubstanceDelivery
 

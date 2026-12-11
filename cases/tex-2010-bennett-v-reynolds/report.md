@@ -18,6 +18,9 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `Theft.grade theft = Grade.third`
   — amended since 2000-06-01 and not accounted for: 2001-09-01 (act): PE 31.03; 2003-09-01 (act): PE 31.03; 2007-09-01 H.B. 1766: PE 31.03; 2009-05-23 H.B. 1466: PE 31.03; 2009-09-01 H.B. 1282: PE 31.03; 2009-09-01 H.B. 3097: PE 31.03; and 11 more
   — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2011-09-01 H.B. 3000: PE 12.35; 2015-09-01 H.B. 1396: PE 31.08; and 4 more
+- ✓ proved: No modelled version of § 31.03(e)–(f-2) reaches 1 June 2000 (the earliest is from 1 September 2011)  
+  `Theft.versionOn committed = none`
+  — dated rule: checked against the text in force on 2000-06-01; the 27 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.Theft
 

@@ -46,14 +46,20 @@ What the text leaves open, each stated as a theorem:
   plat as one meeting § 42-23; § 42-23(b) lets an applicant whose plat meets
   those criteria submit it "as a class III plat". By the definition such a
   plat is a class II plat and cannot be class III
-  (`class_three_by_option_is_not_class_three_by_definition`).
+  (`class_three_by_option_is_not_class_three_by_definition`). This is a
+  drafting tension, not a live contradiction: § 42-1's definitions yield where
+  "the context of their usage clearly indicates another meaning", and
+  § 42-23(a) makes classes I and II "optional", so the applicant's election
+  decides.
 * **An amending plat that adds a street.** § 42-23(d) makes every amending
   plat a class I plat; § 42-23(b) requires a class III plat for any
   subdivision proposing a new street (`amending_plat_two_classes`). State law
   (Local Government Code § 212.016) limits what an amending plat may do, which
   likely closes this in practice.
 * **A vacating plat with no street meets class II**, yet § 42-23(b) requires
-  class III for it (`vacating_plat_two_classes`); the specific clause governs.
+  class III for it (`vacating_plat_two_classes`). Closed by the text: § 42-23(a)
+  allows class I or II only "in lieu of" class III where the plat "meets the
+  qualifications of this section", and (b) expressly requires class III.
 * **Deferral clocks agree.** §§ 42-72 to 42-74 count 30 days "from the filing
   date", § 42-75 "from the date of initial commission consideration"; § 42-1
   defines the filing date as the day the plat is presented on the commission's

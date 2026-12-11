@@ -36,7 +36,8 @@ Findings, each stated as a theorem:
   preferences "subject to the provisions of section 15-98", which is reserved;
   the exceptions are in § 15-191 (`veteran_exceptions_in_15_191`). § 15-190(a)
   certifies veterans "in accordance with Section 15-93", the disability
-  certification; veteran certification is § 15-186. § 15-89(g) speaks of
+  certification; veteran certification is § 15-186 (unless (a) means only to
+  borrow § 15-93's procedure). § 15-89(g) speaks of
   "reinstatement under subsection (b)(4)"; (b) has no (4), and the waiver ground
   is (d)(4) (`reinstatement_ground_is_d4`). § 15-93(e) cites "section
   15-84(8)(a)"; the grievance procedure is § 15-84(b)(8)a.
@@ -47,27 +48,37 @@ Findings, each stated as a theorem:
 * **Fifty percent exactly.** § 15-82 counts a firm's work toward a goal only if
   it performs "more than 50 percent"; § 15-84(b)(8)d.(i) lets it subcontract "no
   more than 50 percent". A firm that does exactly half meets the second and fails
-  the first (`exactly_half`).
+  the first (`exactly_half`), if "performing" means with its own forces; § 15-82
+  also counts work it is "actively supervising on-site", which can close the
+  seam.
 * **Goal-oriented and regulated contracts are disjoint, and leave a gap.** One
   needs bids "required by law", the other "not required"; a $500,000
   construction contract that must be bid is neither (`goal_and_regulated_gap`).
+  The gap is construction over $100,000 (bids required) up to $1,000,000; it may
+  be by design.
 * **The two local preferences can conflict.** § 15-178 requires a preference for
   a local business and § 15-188 one for a veteran-owned business; when the
   lowest bidder is neither and one of each is within three percent, at most one
   preference can be honoured (`preferences_conflict`).
-* **Hire Houston First reaches past Local Government Code § 271.9051**, which it
-  invokes in § 15-181(c): the statute lets a city prefer a local bidder within
-  five percent for construction under $100,000 and other purchases under
-  $500,000, while §§ 15-177(a) and 15-178(a)(2) apply three percent to contracts
-  of any size from $100,000 up (`hhf_beyond_271_9051`). Other authority may
-  support it; this file does not decide that.
+* **Hire Houston First's services preference reaches past the state
+  statutes.** Local Government Code § 271.9051, which § 15-181(c) invokes, lets
+  a city prefer a local bidder within five percent for construction under
+  $100,000 and other purchases under $500,000; § 271.905 allows three percent
+  on purchases of real or personal property of any size. So § 15-177(a)'s
+  three percent on goods of $100,000 or more is covered by § 271.905, but
+  § 15-178(a)(2)'s three percent on construction services of $100,000 or more,
+  and other services of $500,000 or more, is covered by neither
+  (`hhf_beyond_271_9051`). Other authority may support it; this file does not
+  decide that.
 * **$100,000 exactly.** The three-percent tier of §§ 15-177, 15-178 starts at
   "$100,000.00 or more", but § 15-181(b) asks for a written determination only
   for "purchases over $100,000.00" (`hundred_thousand_seam`).
-* **A vacuous range and a misprint in § 15-184.** A disabled veteran has a
-  rating "between zero and one-hundred percent", which every rating is
-  (`rating_range_vacuous`); a service-disabled veteran-owned business is one
-  owned by "service-owned veterans", a term defined nowhere.
+* **A range and a misprint in § 15-184.** A disabled veteran has a rating
+  "between zero and one-hundred percent": read inclusively every rating is in
+  it (`rating_range_vacuous`); read exclusively it would shut out veterans rated
+  0 or 100 percent (`rating_range_exclusive_reading`). A service-disabled
+  veteran-owned business is one owned by "service-owned veterans", a term
+  defined nowhere (the stock alternative says "service-disabled veterans").
 
 Choices, each marked "**A choice:**" where made: shares and percentages are in
 hundredths of a percent; "within three percent" of a bid includes three percent
@@ -87,7 +98,7 @@ open TxLaw.Rules
 statute, competitive purchasing, professional services, and historically
 underutilized businesses. -/
 def cites : List (Code × String) :=
-  [(.LG, "271.9051"), (.LG, "252.021"), (.LG, "252.0215"), (.GV, "2254.004")]
+  [(.LG, "271.9051"), (.LG, "271.905"), (.LG, "252.021"), (.LG, "252.0215"), (.GV, "2254.004")]
 
 #guard citesExist cites
 
@@ -159,7 +170,9 @@ def countsTowardGoal (performedBp : Nat) (waiver : Bool) : Bool := waiver || 5_0
 subcontracted, without a specific waiver". -/
 def subcontractingOk (subcontractedBp : Nat) (waiver : Bool) : Bool := waiver || subcontractedBp ≤ 5_000
 
-/-- **Finding.** Performing exactly half: allowed by § 15-84, not counted by § 15-82. -/
+/-- **Finding.** Performing exactly half with its own forces: allowed by
+§ 15-84, not counted by § 15-82 (unless the subcontracted half is work it is
+"actively supervising on-site", which § 15-82 also counts). -/
 theorem exactly_half :
     subcontractingOk 5_000 false = true ∧ countsTowardGoal (10_000 - 5_000) false = false := by decide
 
@@ -430,14 +443,24 @@ $100,000 or a contract for other purchases in an amount of less than $500,000". 
 def statuteAllowsLocalPreference (construction : Bool) (value : Cents) : Bool :=
   if construction then value < 100_000_00 else value < 500_000_00
 
+/-- Local Government Code § 271.905(b): for "real property or personal property
+that is not affixed to real property", a local bidder "within three percent of
+the lowest bid", in any amount; services are not covered. -/
+def statute905Allows (propertyPurchase : Bool) (bid lowest : Cents) : Bool :=
+  propertyPurchase && within 3 bid lowest
+
 /-- **Finding.** Hire Houston First prefers within three percent on a $2,000,000
-construction contract and a $600,000 purchase of goods, both beyond
-§ 271.9051(b). -/
+construction contract and a $600,000 services contract, beyond § 271.9051(b)
+and outside § 271.905; a $600,000 purchase of goods within three percent is
+beyond § 271.9051(b) but within § 271.905(b). -/
 theorem hhf_beyond_271_9051 :
     servicesMayPreferLocal 2_000_000_00 100_00 103_00 = true ∧
     statuteAllowsLocalPreference true 2_000_000_00 = false ∧
+    servicesMayPreferLocal 600_000_00 100_00 103_00 = true ∧
+    statuteAllowsLocalPreference false 600_000_00 = false ∧
+    statute905Allows false 103_00 100_00 = false ∧
     goodsChoices 600_000_00 100_00 103_00 false = ["lowest", "city business"] ∧
-    statuteAllowsLocalPreference false 600_000_00 = false := by decide
+    statute905Allows true 103_00 100_00 = true := by decide
 
 /-! ## Article XII: veteran-owned businesses -/
 
@@ -445,9 +468,17 @@ theorem hhf_beyond_271_9051 :
 between zero and one-hundred percent". Ratings run 0 to 100. -/
 def ratingInRange (pct : Nat) : Bool := pct ≤ 100
 
-/-- **Finding.** Every rating the VA can give is in the range, so the range adds
-nothing beyond having a rating. -/
+/-- **Finding.** Every rating the VA can give is in the range, so read
+inclusively the range adds nothing beyond having a rating. -/
 theorem rating_range_vacuous : (List.range 101).all ratingInRange = true := by decide
+
+/-- "between zero and one-hundred percent" read exclusively. -/
+def ratingStrictlyBetween (pct : Nat) : Bool := 0 < pct && pct < 100
+
+/-- Read exclusively, a veteran rated 100 percent (or 0) would not be a "disabled veteran". -/
+theorem rating_range_exclusive_reading :
+    ratingStrictlyBetween 100 = false ∧ ratingStrictlyBetween 0 = false ∧
+    ratingStrictlyBetween 50 = true := by decide
 
 /-- § 15-184 VOSB and SDVOSB: an SBE "not less than fifty-one (51) percent owned,
 controlled and managed by one or more veterans", or for a public company 51

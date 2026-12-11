@@ -280,10 +280,16 @@ wear a picture ID, name tag and company shirt. -/
 def operatorOk (age : Nat) (backgroundChecked uniform : Bool) : Bool :=
   18 ≤ age && backgroundChecked && uniform
 
-/-- § 26-665: operations may be suspended for sign or operating violations, or
-"in a parking facility ... in which patrons are unable to make payment". -/
+/-- § 26-665: operations "are subject to temporary suspension when the police
+official determines that the continued operation of the service constitutes a
+hazard to the public safety and welfare, including but not limited to"
+operating in violation of § 26-616 (signs) or § 26-662 (operations), or "in a
+parking facility ... in which patrons are unable to make payment". The listed
+cases are hazards by the text's own terms ("including"), and the list is not
+closed ("but not limited to"): any one of them, or any other hazard the police
+official finds (a judgment, a Bool input), suffices. -/
 def suspendable (signViolation opsViolation noWayToPay hazard : Bool) : Bool :=
-  hazard && (signViolation || opsViolation || noWayToPay)
+  hazard || signViolation || opsViolation || noWayToPay
 
 /-- § 26-10(a): an Article X violation is "a fine of not less than $300.00 nor more
 than $500.00"; Article IX falls under the general $1.00–$200.00. -/
@@ -372,6 +378,11 @@ example : bootPermitIssues true false true false false true (some 300) = false �
 
 /-- Article X fines are above Article IX's in both ends. -/
 example : (fineRange false).2 < (fineRange true).1 := by decide
+
+/-- A booter working a lot with no way to pay may be suspended; so may one the
+police official finds hazardous for a reason the list does not name. -/
+example : suspendable false false true false = true ∧ suspendable false false false true = true ∧
+    suspendable false false false false = false := by decide
 
 /-- The tow warning: a booted car may be towed only after 24 hours. -/
 example : towWarned 24 = false ∧ towWarned 25 = true := by decide

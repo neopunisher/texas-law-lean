@@ -29,16 +29,20 @@ What the text leaves open, each stated as a theorem:
   difference if such difference exceeds the ... impact fee paid by more than
   ten percent. If the difference is less than ten percent, no refund". A
   difference cannot exceed the fee it is part of, so read literally no refund
-  is ever due (`literal_refund_never_due`); read as "the fee paid exceeds the
-  actual-cost fee by more than ten percent", it works – but a difference of
-  exactly ten percent is in neither sentence (`exactly_ten_percent_gap`).
-* **Capital recovery charges abolished and still charged.** § 47-325: "On and
+  is ever due (`literal_refund_never_due`); read as "the difference exceeds ten
+  percent of the fee paid", it works – but a difference of exactly ten percent
+  is in neither sentence (`exactly_ten_percent_gap`). § 47-901(d)(4) repeats the
+  same words for drainage fees.
+* **Capital recovery charges abolished but still printed.** § 47-325: "On and
   after June 20, 1990, ... the city shall neither impose on or collect from a
-  new development any capital recovery charges"; yet § 47-332(a) issues each
-  reservation "conditioned upon payment of [capital recovery] charges within six
-  months", and §§ 47-334, 47-335(b), 47-336, 47-351, 47-352 still turn on them
-  (`capital_recovery_conflict`). Read with § 47-325 as the later and specific
-  rule, the charge is the impact fee.
+  new development any capital recovery charges"; yet § 47-332(a) (from 1983–88
+  ordinances) still issues each reservation "conditioned upon payment of
+  [capital recovery] charges within six months", and §§ 47-334, 47-335(b),
+  47-336, 47-351, 47-352 still turn on them (`capital_recovery_conflict`). Not a
+  live conflict: § 47-325 says the impact-fee division "replace[s] and
+  supersede[s] those provisions for payment [of] capital recovery charges", so
+  the condition in § 47-332(a) is spent and the payment due is the impact fee
+  (§ 47-313(a)). Stale text that was never conformed.
 * **Wrong section for credits.** § 47-393(4) reduces the water fee "by any
   allowable credits in the manner provided in section 47-394"; § 47-394 is
   "Determination of service units", and credits are in § 47-395
@@ -58,8 +62,11 @@ What the text leaves open, each stated as a theorem:
   statute controls.
 * **"Section 47-42" again.** §§ 47-301, 47-325, 47-383, 47-385, 47-395 measure
   credits and replaced charges by "city ordinances referenced in section
-  47-42", a section inside the reserved range "47-40—47-42"
-  (`credit_definition_repealed`).
+  47-42", a section inside the reserved range "47-40—47-42", repealed in 1996
+  (`credit_definition_repealed`). The editor's note to that range ("Regarding
+  references to section 47-42, see section 47-325") acknowledges the stale
+  reference; but § 47-325 itself only repeats the phrase, so the list of
+  ordinances it means is no longer printed anywhere in the Code.
 * **The water fee's index base.** § 47-384(b) adjusts the water fee by the index
   "multiplied by the sum of water impact fees and wastewater impact fees" until
   the water fee reaches the wastewater fee; § 47-316(b) freezes the wastewater
@@ -72,7 +79,9 @@ Choices, each marked "**A choice:**" where made: a year is 365 days;
 Not modelled: purposes and authority (§§ 47-311, 47-312, 47-381, 47-382,
 47-881, 47-882), definitions not used in a rule, the application contents
 (§ 47-331), the service-unit tables (§§ 47-320, 47-394), service-area maps
-(§ 47-885), project priorities (§ 47-353). A reading aid, not legal advice.
+(§ 47-885), project priorities (§ 47-353); §§ 47-334, 47-385 and 47-391 are
+cited in the findings above but their rules are not written out. A reading
+aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch47ImpactFees
@@ -88,12 +97,10 @@ def cites : List (Code × String) := [(.LG, "395.025"), (.LG, "395.024"), (.LG, 
 /-- The Houston sections this file writes out. -/
 def houstonCites : List String :=
   ["47-301", "47-313", "47-316", "47-317", "47-318", "47-319", "47-321", "47-322", "47-323",
-   "47-324", "47-325", "47-326", "47-332", "47-333", "47-334", "47-335", "47-336", "47-337",
-   "47-338", "47-339", "47-351", "47-352",
-   "47-384", "47-385", "47-386", "47-391", "47-392", "47-393", "47-395", "47-401", "47-402",
-   "47-403",
-   "47-884", "47-891", "47-892", "47-893", "47-894", "47-895", "47-896", "47-901", "47-902",
-   "47-903", "47-904"]
+   "47-324", "47-325", "47-326", "47-332", "47-333", "47-335", "47-336", "47-337", "47-338",
+   "47-339", "47-351", "47-352", "47-384", "47-386", "47-392", "47-393", "47-395", "47-401",
+   "47-402", "47-403", "47-884", "47-891", "47-892", "47-893", "47-894", "47-895", "47-896",
+   "47-901", "47-902", "47-903", "47-904"]
 
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
@@ -214,13 +221,13 @@ def literalRefund (paid actualMax : Nat) : Bool :=
   let diff := paid - actualMax
   actualMax < paid && 110 * paid < 100 * diff
 
-/-- Read as "the fee paid exceeds the actual-cost fee by more than ten percent";
+/-- Read as "if such difference exceeds ten percent of the ... impact fee paid";
 "If the difference is less than ten percent, no refund". `none`: neither
 sentence answers. -/
 def intendedRefund (paid actualMax : Nat) : Option Bool :=
   let diff := paid - actualMax
-  if 10 * diff > actualMax then some true
-  else if 10 * diff < actualMax then some false
+  if 10 * diff > paid then some true
+  else if 10 * diff < paid then some false
   else none
 
 /-- § 47-901(d)(1): drainage refund: service denied and (a) facilities exist,
@@ -365,15 +372,16 @@ theorem literal_refund_never_due (p a : Nat) : literalRefund p a = false := by
   simp only [literalRefund, Bool.and_eq_false_iff, decide_eq_false_iff_not]
   right; omega
 
-/-- Read as intended, a fee paid $1,100 against an actual-cost fee of $1,000 is
-exactly ten percent: neither refunded nor refused. -/
-theorem exactly_ten_percent_gap : intendedRefund 1_100_00 1_000_00 = none := by decide
+/-- Read as intended, a fee paid $1,000 against an actual-cost fee of $900 is a
+difference of exactly ten percent: neither refunded nor refused. -/
+theorem exactly_ten_percent_gap : intendedRefund 1_000_00 900_00 = none := by decide
 
 example : intendedRefund 1_200_00 1_000_00 = some true ∧ intendedRefund 1_050_00 1_000_00 = some false := by
   decide
 
-/-- § 47-325 bars capital recovery charges today, while § 47-332 conditions
-every reservation on them. -/
+/-- § 47-325 bars capital recovery charges today, while § 47-332's printed text
+still conditions every reservation on them (spent text, superseded by
+§ 47-325's own words). -/
 theorem capital_recovery_conflict :
     capitalRecoveryAllowed (date 2026 12 11) = false ∧ reservationRequiresCapitalRecovery = true := by
   decide
@@ -506,7 +514,8 @@ def capitalRecovery : OpenQuestion where
   sections := [(.LG, "395.001")]
   question := "Houston Code §§ 47-325, 47-332: after June 20, 1990, may a wastewater \
     capacity reservation still be conditioned on payment of a capital recovery charge?"
-  assumed := "Recorded only: § 47-325 abolishes the charge, § 47-332 still names it."
+  assumed := "No: § 47-325 expressly supersedes the capital recovery provisions; the \
+    § 47-332 condition is read as spent and the impact fee is what is paid."
 
 theorem tenPercentRefund_settled : Settled tenPercentRefund := sorry
 theorem capitalRecovery_settled : Settled capitalRecovery := sorry

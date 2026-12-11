@@ -45,18 +45,22 @@ What the text leaves open, each stated as a theorem:
   (`protest_closes_before_decision_deadline`). Neighbours must ask for a hearing
   before they can know the outcome; read sensibly, a late preliminary approval
   is final on its next business day.
-* **§ 21-175(a) counts from "publication ... as provided in section
-  21-174(c)"**, but publication is § 21-174(d); (c) is mailing. Read literally
-  the clock starts at mailing alone; read as meant, at the later of the two.
-  The readings differ when the paper runs after the letters go out
-  (`protest_readings_differ`).
-* **Expansions of existing crushing sites: in and out of the location rules.**
+* **Expansions of existing crushing sites: an apparent tension, resolved.**
   § 21-168 says expansions of existing operations "shall meet the location
   requirements", and in the next sentence that the location requirements
-  "shall not apply to existing operations". If an expansion of an existing
-  operation is itself an "existing operation", the sentences conflict
-  (`expansion_readings_conflict`); § 21-170, which names "the expansion of any
-  existing operation", supports the narrow reading, which is modelled.
+  "shall not apply to existing operations". Only if an expansion were itself an
+  "existing operation" would the sentences conflict
+  (`expansion_readings_conflict`). It is not: § 21-167 defines an existing
+  operation as "a site" holding a TCEQ permit on or before May 9, 2007, and an
+  expansion as "an increase", and § 21-170 bars permits for "the expansion of
+  any existing operation" in the listed places. The narrow reading is
+  modelled; this is not a contradiction.
+
+§ 21-175(a) counts from "the latter of the date of publication or mailing of
+notices as provided in section 21-174(c)". Publication is in § 21-174(d), but
+the reference attaches to "mailing of notices", and the sentence names both
+dates, so the period runs from the later of them (`protestCloses`). This is
+not counted as a finding.
 * **"Bar" means two things in one chapter.** § 21-17 (vending machines): 50
   percent of revenue from alcohol; § 21-236 (smoking): 60 percent. A place at
   55 percent is a bar for one and not the other (`bar_definitions_differ`).
@@ -68,7 +72,9 @@ What the text leaves open, each stated as a theorem:
 * **The armored-vehicle exception to the idling rule is vacuous.** § 21-303(4)
   excuses idling "in an armored vehicle ... while the vehicle is being loaded
   or unloaded", but § 21-301 already excludes "vehicles being actively loaded
-  or unloaded" from "motor vehicle" (`armored_exception_vacuous`).
+  or unloaded" from "motor vehicle" (`armored_exception_vacuous`). This
+  reads "being loaded" and "being actively loaded" alike; only a pause in
+  loading that is not "active" would give (4) work to do.
 * **"Affirmative defenses" that read as exceptions.** § 21-303 is headed
   "Affirmative defenses" but says § 21-302 does "not apply". Who must prove
   them is a question for case law (`CaseLaw.idlingDefensesBurden`).
@@ -348,8 +354,11 @@ def registrationValid (issued d : Day) : Bool :=
   let (y, m, dd) := issued.ymd
   decide (issued ≤ d) && decide (d < date (y + 1) m dd)
 
-/-- § 21-166(a)(2): gasoline sites by nozzles, counting all nozzles on one
-meter as one. `nozzlesPerMeter` lists the meters. Bracket 1: 1–6; 2: 7 or more. -/
+/-- § 21-166(a)(2): gasoline sites by nozzles; where "two or more nozzles
+dispensing different types or grades of fuel are attached to one meter", they
+count as one. `nozzlesPerMeter` lists the meters. **A choice:** the nozzles on
+any one meter are taken to dispense different grades, so each meter counts
+once. Bracket 1: 1–6; 2: 7 or more. -/
 def gasBracket (nozzlesPerMeter : List Nat) : Option Nat :=
   let n := (nozzlesPerMeter.filter (0 < ·)).length
   if n = 0 then none else if n ≤ 6 then some 1 else some 2
@@ -496,12 +505,9 @@ def CrushNotice.compliant (n : CrushNotice) : Bool :=
 
 /-- § 21-175(a): a hearing request must be received "on or before the
 fifteenth day following the latter of the date of publication or mailing of
-notices". The last day, read as meant (publication under § 21-174(d)). -/
+notices as provided in section 21-174(c)". The reference to (c) attaches to
+mailing; publication is under § 21-174(d). The last day for a request. -/
 def protestCloses (n : CrushNotice) : Nat := max n.publishDay n.mailDay + 15
-
-/-- The same, read literally: "publication or mailing of notices as provided in
-section 21-174(c)" – and (c) provides only for mailing. -/
-def protestClosesLiteral (n : CrushNotice) : Nat := n.mailDay + 15
 
 /-- § 21-171(e): "On or before the 30th calendar day following the filing of
 the complete application, the director shall issue ... a written notice of
@@ -882,8 +888,9 @@ example : premisesFee [100, 200] = 300 := by decide
 
 /-! ### Article VI, Division 3 -/
 
-/-- On the broad reading, § 21-168's second and third sentences give opposite
-answers for an expansion of an existing operation. -/
+/-- Only on the broad reading (an expansion is an "existing operation"), which
+§§ 21-167 and 21-170 rule out, would § 21-168's second and third sentences give
+opposite answers for an expansion of an existing operation. -/
 theorem expansion_readings_conflict :
     secondSentenceRequires .expansionOfExisting = true ∧
     thirdSentenceExemptsBroad .expansionOfExisting = true := by decide
@@ -905,16 +912,9 @@ theorem protest_closes_before_decision_deadline (n : CrushNotice) (h : n.complia
   simp only [protestCloses, decisionDeadline]
   omega
 
-/-- The literal and intended readings of § 21-175(a) differ when publication
-follows mailing. -/
-theorem protest_readings_differ :
-    let n : CrushNotice := ⟨1, 30, 4, 8, 10, 7, 3⟩
-    n.compliant = true ∧ protestClosesLiteral n = 18 ∧ protestCloses n = 22 := by decide
-
-/-- They agree whenever mailing is no earlier than publication. -/
-theorem protest_readings_agree (n : CrushNotice) (h : n.publishDay ≤ n.mailDay) :
-    protestCloses n = protestClosesLiteral n := by
-  simp [protestCloses, protestClosesLiteral, Nat.max_eq_right h]
+/-- When the paper runs after the letters go out, the period runs from
+publication: mailed day 3, published day 7, closes day 22. -/
+example : protestCloses ⟨1, 30, 4, 8, 10, 7, 3⟩ = 22 := by decide
 
 /-- A sign three by eight feet is too small. -/
 example : CrushNotice.compliant ⟨1, 30, 3, 8, 10, 7, 10⟩ = false := by decide

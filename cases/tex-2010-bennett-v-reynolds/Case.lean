@@ -22,4 +22,9 @@ def theft : Theft.Facts :=
 #claim "The same under the undated rule (today's text)" :
   Theft.grade theft = .third
 
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "No modelled version of § 31.03(e)–(f-2) reaches 1 June 2000 (the earliest is from 1 September 2011)" :
+  Theft.versionOn committed = none
+
 end Cases.BennettVReynolds

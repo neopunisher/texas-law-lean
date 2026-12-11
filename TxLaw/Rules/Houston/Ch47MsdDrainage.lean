@@ -31,13 +31,17 @@ What the text leaves open, each stated as a theorem:
   the property is benefitted as defined in section 47-801"; § 47-801 is the
   council's findings; "Benefitted property" is defined in § 47-802
   (`benefitted_reference`).
-* **Courthouses in and out.** § 47-802 makes county-exempt property include
-  "courthouses, emergency management facilities, jails, libraries, ..."; the next
-  sentence excludes property of self-sufficient county-wide entities
-  "including, but not limited to, courthouses, emergency management facilities,
-  jails, libraries, ..." (the list repeated); a third sentence repeats the
-  exclusion with the Port of Houston Authority and Astrodome as examples. Read
-  literally, a courthouse is an example of both (`courthouse_both_lists`).
+* **Courthouses in both example lists.** § 47-802 makes county-exempt property
+  include "courthouses, emergency management facilities, jails, libraries,
+  ..."; the next sentence excludes property of self-sufficient county-wide
+  entities "including, but not limited to, courthouses, emergency management
+  facilities, jails, libraries, ..." (the list repeated); a third sentence
+  repeats the exclusion with the Port of Houston Authority and Astrodome as
+  examples (`courthouse_both_lists`). Not a contradiction: the test in both
+  sentences is who owns and funds the property (general county tax revenue,
+  or a self-sufficient fee-funded entity), so a courthouse falls on one side
+  or the other by its funding (`county_exempt_by_funding`). The repeated list
+  is surplus drafting.
 * **Calendar days, then business days.** § 47-825(c): appeal "no later than 15
   days" after the notice; § 47-826(a): record review "no later than 15 business
   days". The same number counts differently (`appeal_units_differ`).
@@ -53,7 +57,8 @@ Not modelled: definitions and findings (§§ 47-761, 47-801, 47-802 beyond what
 rules use), application contents (§ 47-762), staff review (§ 47-763), the
 effect of an ordinance (§ 47-767), director's powers (§§ 47-769, 47-805),
 creation and assets of the utility (§§ 47-803, 47-804), no-liability clause
-(§ 47-862). A reading aid, not legal advice.
+(§ 47-862), the dedicated fund (§ 47-821) and late charges (§ 47-842). A
+reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch47MsdDrainage
@@ -71,9 +76,8 @@ def cites : List (Code × String) :=
 
 /-- The Houston sections this file writes out. -/
 def houstonCites : List String :=
-  ["47-764", "47-765", "47-766", "47-768", "47-770",
-   "47-802", "47-821", "47-822", "47-823", "47-824", "47-825", "47-826", "47-841", "47-842",
-   "47-843", "47-844", "47-861"]
+  ["47-764", "47-765", "47-766", "47-768", "47-770", "47-802", "47-822", "47-823", "47-824",
+   "47-825", "47-826", "47-841", "47-843", "47-844", "47-861"]
 
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
@@ -194,6 +198,15 @@ def countyExemptExcludesFirst : List String := countyExemptIncludes
 def countyExemptExcludesSecond : List String :=
   ["Port of Houston Authority", "Harris County Astrodome and Reliant Stadium complex"]
 
+/-- § 47-802 county-exempt property: "owned by a county and administered or used
+by that county for a public purpose that is primarily supported by general
+county tax revenue"; not property of "county-wide entities that are largely
+self-sufficient, are primarily supported by fees and charges or a separate tax".
+The kind of building does not decide it. -/
+def countyExemptProperty (countyOwned publicPurpose generalTaxFunded selfSufficientEntity : Bool) :
+    Bool :=
+  countyOwned && publicPurpose && generalTaxFunded && !selfSufficientEntity
+
 /-- § 47-823: no increase "for a minimum of ten years from April 6, 2011"
 (except one forced by state law), and then only by "2/3 of the members of city
 council". Council of 17. -/
@@ -272,6 +285,12 @@ theorem courthouse_both_lists :
     countyExemptExcludesFirst.contains "courthouses" = true ∧
     countyExemptExcludesSecond.contains "courthouses" = false := by decide
 
+/-- The funding test, not the example lists, decides: the same courthouse is in
+when tax-funded and out when run by a self-sufficient entity. -/
+theorem county_exempt_by_funding :
+    countyExemptProperty true true true false = true ∧
+    countyExemptProperty true true false true = false := by decide
+
 /-- §§ 47-825, 47-826: the same "15" in different units. -/
 theorem appeal_units_differ : appealUnit ≠ recordReviewUnit := by decide
 
@@ -345,14 +364,7 @@ def conjunctiveOffense : OpenQuestion where
     separate offense, or must all four occur?"
   assumed := "Both readings are modelled; the list reading is the usual one."
 
-def countyExempt : OpenQuestion where
-  sections := [(.LG, "552.045")]
-  question := "Houston Code § 47-802: is a courthouse operated by a self-sufficient, \
-    fee-funded county-wide entity county-exempt property?"
-  assumed := "Recorded only: the printed examples put courthouses in both lists."
-
 theorem conjunctiveOffense_settled : Settled conjunctiveOffense := sorry
-theorem countyExempt_settled : Settled countyExempt := sorry
 
 end CaseLaw
 

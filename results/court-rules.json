@@ -36,11 +36,13 @@
   },
   "CJC": {
     "name": "Texas Code of Judicial Conduct",
-    "rules": 0
+    "rules": 8,
+    "statute_citations": 1,
+    "resolved": 1
   },
   "BYPASS": {
     "name": "Rules for judicial bypass of parental notification",
-    "rules": 1,
+    "rules": 21,
     "statute_citations": 40,
     "resolved": 40
   },

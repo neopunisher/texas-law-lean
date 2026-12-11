@@ -22,9 +22,12 @@ What the text leaves open, each stated as a theorem:
 * **A cross-reference to a repealed section.** § 47-14(d)(1) makes approval of
   service outside the city depend on payment of "the ordinances listed in
   section 47-42", but §§ 47-40 to 47-42 were repealed in 1996
-  (`outside_service_cites_repealed`). The editor's note sends the reader to
-  § 47-325; read that way the condition is the impact-fee charges, and with no
-  list at all it adds nothing to (d)(2).
+  (`outside_service_cites_repealed`). The Code's own editor's note flags it
+  ("Regarding references to section 47-42, see section 47-325"), so this is a
+  known stale reference rather than a silent one; read that way the condition
+  is the impact-fee charges that replaced the listed charges, and since (d)(1)
+  already requires "all applicable charges prescribed by the ordinances of the
+  city", the lost list takes nothing away.
 * **The refund rule can go negative.** § 47-49(3): for a fee "in excess of
   $25.00, the city will retain the first $25.00 and ten percent thereof and
   refund the balance". Whether "thereof" is ten percent of the fee or of the
@@ -44,10 +47,12 @@ What the text leaves open, each stated as a theorem:
   $500.00 unless otherwise specified"; § 47-7 says "a fine not to exceed
   $500.00" and names no floor. Whether the $50 floor still applies to § 47-7
   is open (`CaseLaw.tamperFloor`); both readings are modelled.
-* **Installment plans that cannot be counted in months.** § 47-18.1(d): the
+* **Installment plans whose length depends on the month.** § 47-18.1(d): the
   17 later installments fall "on the last day of each even-numbered month
-  thereafter", so a plan lasts 34 months, or 33 if begun in an odd month
-  (`installments_span`).
+  thereafter", so a plan's length depends on when it begins
+  (`installments_span`): 33 months if begun in an odd month; begun in an even
+  month, 34 if "thereafter" skips that month's own last day, 32 if it does not
+  (`installments_span_same_month`). A note on the arithmetic, not a defect.
 
 Choices, each marked "**A choice:**" where made: "within N feet" includes N;
 "at least N days" is N or more whole days.
@@ -301,8 +306,15 @@ installment (n from 1), starting after month `m`. -/
 def nextEven (m : Nat) : Nat := if m % 2 = 0 then m + 2 else m + 1
 
 /-- Months from application (month `m`) to the last installment: the first
-later one falls in `nextEven m - m` months, each other two months on. -/
+later one falls in `nextEven m - m` months, each other two months on.
+**A choice:** "thereafter" excludes the month of application. -/
 def monthsToLast (m : Nat) : Nat := (nextEven m - m) + 2 * 16
+
+/-- The other reading: the last day of an even month of application is itself
+"thereafter" (it comes after the application date). -/
+def nextEvenSame (m : Nat) : Nat := if m % 2 = 0 then m else m + 1
+
+def monthsToLastSame (m : Nat) : Nat := (nextEvenSame m - m) + 2 * 16
 
 /-- § 47-18.1(e): a later acquired customer pays the full charges "less any
 payments or installments made by the first customer and any intervening
@@ -633,6 +645,12 @@ an odd month 33. -/
 theorem installments_span (m : Nat) :
     monthsToLast m = if m % 2 = 0 then 34 else 33 := by
   simp only [monthsToLast, nextEven]
+  split <;> omega
+
+/-- On the other reading, an even-month start runs 32 months. -/
+theorem installments_span_same_month (m : Nat) :
+    monthsToLastSame m = if m % 2 = 0 then 32 else 33 := by
+  simp only [monthsToLastSame, nextEvenSame]
   split <;> omega
 
 /-- § 47-18.1(e): what a later customer owes plus what earlier ones paid is

@@ -27,4 +27,9 @@ def pleaded : HS.ControlledSubstanceDelivery.Facts := { charged with weight := 1
 #claim "The reduced charge (1 to 4 grams) is under § 481.113(c)" :
   HS.ControlledSubstanceDelivery.subOn committed pleaded.group pleaded.weight = some .c
 
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by §§ 481.112–481.114 as in force from 1 September 2011 (version v2011)" :
+  HS.ControlledSubstanceDelivery.versionOn committed = some .v2011
+
 end Cases.ParkerVState

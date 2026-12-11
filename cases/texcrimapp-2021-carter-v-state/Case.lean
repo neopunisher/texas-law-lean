@@ -24,4 +24,9 @@ def offense : HS.ControlledSubstanceDelivery.Facts :=
     HS.ControlledSubstanceDelivery.termAtMost r.min (.years 90) &&
     HS.ControlledSubstanceDelivery.termAtMost (.years 90) r.max && decide (100_000 ≤ r.fine)) = some true
 
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by §§ 481.112–481.114 as in force from 1 September 2011 (version v2011)" :
+  HS.ControlledSubstanceDelivery.versionOn committed = some .v2011
+
 end Cases.CarterVState

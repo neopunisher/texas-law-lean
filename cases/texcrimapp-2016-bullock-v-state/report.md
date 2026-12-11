@@ -16,6 +16,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: Punished as a third-degree felony before the § 12.42 enhancement  
   `Theft.punishedAsOn committed theft shown = some Grade.third`
   — dated rule: checked against the text in force on 2013-09-01; the 10 later amendments to its sections are accounted for
+- ✓ proved: Governed by § 31.03(e)–(f-2) as in force from 1 September 2011 (version v2011)  
+  `Theft.versionOn committed = some Theft.Version.v2011`
+  — dated rule: checked against the text in force on 2013-09-01; the 10 later amendments to its sections are accounted for
+- ✓ proved: The same $20,000 theft: third degree on 31 August 2015, state jail felony from 1 September 2015 (H.B. 1396)  
+  `Theft.gradeOn (date 2015 8 31) theft = some Grade.third ∧ Theft.gradeOn (date 2015 9 1) theft = some Grade.stateJail`
+  — dated rule: checked against the text in force on 2013-09-01; the 10 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.Theft
 
@@ -86,11 +92,27 @@ date 2013 9 1
 | `applies .second` | `false` | § 31.03(e), read literally: "an offense under this section is" grade `g` if a subdivision for `g` is met. Nothing here says the grades exclude each other. |
 | `applies .first` | `false` | § 31.03(e), read literally: "an offense under this section is" grade `g` if a subdivision for `g` is met. Nothing here says the grades exclude each other. |
 | `applies .capital` | `false` | § 31.03(e), read literally: "an offense under this section is" grade `g` if a subdivision for `g` is met. Nothing here says the grades exclude each other. |
-| `grade` | `Grade.stateJail (max Term.years 2, fine ≤ $10000)` | The grade under (e). **A choice:** when the text gives more than one grade, this takes the highest. The section does not say so in terms; it is the reading under which (e)(2)(B), (e)(4)(B)–(H) and the like have any effect. |
+| `gradeAsCharged .classC` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
+| `gradeAsCharged .classB` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
+| `gradeAsCharged .classA` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
+| `gradeAsCharged .stateJail` | `some (Grade.stateJail)` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
+| `gradeAsCharged .third` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
+| `gradeAsCharged .second` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
+| `gradeAsCharged .first` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
+| `gradeAsCharged .capital` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
+| `grade` | `Grade.stateJail (max Term.years 2, fine ≤ $10000)` | The highest grade the State can charge under (e): what it obtains by charging the highest subdivision the facts meet (`grade_is_highest`, `grade_is_chargeable`). The State may charge a lower one instead (`gradeAsCharged`, `state_may_charge_either`). |
 | `fShown` | `false` | (f): any one of (f)(1)–(5) is shown. |
 | `f1Shown` | `false` | (f-1): a catalytic converter, and the actor possessed a firearm. |
 | `f2Shown` | `false` | (f-2): copper or brass, taken from a critical infrastructure facility. |
-| `punishedAs` | `Grade.stateJail (max Term.years 2, fine ≤ $10000)` | Grade for punishment, reading (f), (f-1) and (f-2) as **one** increase however many of them are shown. **A choice**; see `increases_can_differ`. |
+| `punishedAs` | `Grade.stateJail (max Term.years 2, fine ≤ $10000)` | Grade for punishment, reading (f), (f-1) and (f-2) as **one** increase however many of them are shown. **A choice**; see `increases_can_differ`. This is for the highest grade the State can charge (`grade`); for the grade actually charged, see `punishedAsCharged`. |
+| `punishedAsCharged .classC` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
+| `punishedAsCharged .classB` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
+| `punishedAsCharged .classA` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
+| `punishedAsCharged .stateJail` | `some (Grade.stateJail)` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
+| `punishedAsCharged .third` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
+| `punishedAsCharged .second` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
+| `punishedAsCharged .first` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
+| `punishedAsCharged .capital` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
 | `punishedAsStacked` | `Grade.stateJail (max Term.years 2, fine ≤ $10000)` | The other reading: each of (f), (f-1), (f-2) that is shown raises the grade once, each tested against the grade under (e). |
 | `versionOn` | `some (Theft.Version.v2011)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `versionOfOffense` | `some (Theft.Version.v2011)` | The version in force on the day of the offense, if one is modelled. |
@@ -103,7 +125,7 @@ date 2013 9 1
 Open questions these results assume an answer to:
 
 - When subdivisions of § 31.03(e) give different grades for the same theft (for example (e)(1) by value and (e)(4)(C) because the property is a firearm), which governs?  
-  *Assumed:* The highest grade the text gives (`grade`).
+  *Assumed:* The one the State charges and proves: the State may charge under any subdivision the facts meet (`gradeAsCharged`). `grade` is the highest of these, what the State obtains by charging the highest (`grade_is_highest`, `grade_is_chargeable`).
 - When more than one of § 31.03(f), (f-1) and (f-2) is shown, is the offense increased once, or once for each?  
   *Assumed:* Once (`punishedAs`), not once for each (`punishedAsStacked`).
 

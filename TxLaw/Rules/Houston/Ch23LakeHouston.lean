@@ -33,9 +33,12 @@ What the text leaves open, each stated as a theorem:
   second limb is empty (`section_23_18_is_reserved`), so a peace officer on
   official business who was not designated by the director has a defense in the
   patrol cove (§ 23-14, which names § 23-9) and to the airboat ban (§ 23-203)
-  but none in the dam and water-supply restricted areas
-  (`officer_defense_differs`). § 23-9 (who may enforce the chapter) is the likely
-  intended target.
+  but none under the text of §§ 23-6 and 23-7 in the dam and water-supply
+  restricted areas (`officer_defense_differs`). § 23-9 (who may enforce the
+  chapter) is the likely intended target. The gap is narrower than it looks: § 1-2(b)
+  applies Penal Code Titles 1 to 3, so an officer who reasonably believes the
+  entry is authorized by law is justified under Penal Code § 9.21 (public duty);
+  what is lost is only the ordinance's own defense.
 * **A pier with three sanitary vessels is a commercial pier.** § 23-94 forbids
   mooring "more than two sanitary vessels at a pier that is not a commercial
   pier"; § 23-1 makes a "commercial pier" include "any pier to be used for the
@@ -43,7 +46,9 @@ What the text leaves open, each stated as a theorem:
   require licenses (§ 23-152) are exactly the sanitary vessels. If "to be used"
   covers actual use, the § 23-94 prohibition can never be broken
   (`two_vessel_rule_vacuous_on_use_reading`); read as the designated use, it
-  can (`two_vessel_rule_bites_on_design_reading`).
+  can (`two_vessel_rule_bites_on_design_reading`). "To be used" looks forward,
+  which favours the designed-use reading; on the actual-use reading the pier
+  would still need a commercial pier license (§ 23-1 "Pier license").
 * **A license can expire before its year begins.** §§ 23-98, 23-148 and 23-155
   issue licenses "for one calendar year", and § 23-180(a) lets the application
   be filed "after September 1 of the preceding calendar year"; but § 23-180(g)
@@ -92,11 +97,13 @@ namespace TxLaw.Rules.Houston.Ch23LakeHouston
 
 open TxLaw.Rules
 
-/-- State sections the chapter cites or rests on: trespass (§ 23-10), the Water
+/-- State sections the chapter cites or rests on: public duty (Penal Code § 9.21,
+applied by § 1-2(b)), trespass (§ 23-10), the Water
 Safety Act's mirror and incident-report rules (§§ 23-202, 23-205) and local
 boating rules, and the cap on municipal fines (§ 23-16). -/
 def cites : List (Code × String) :=
-  [(.LG, "54.001"), (.PE, "30.05"), (.PW, "31.071"), (.PW, "31.092"), (.PW, "31.105")]
+  [(.LG, "54.001"), (.PE, "9.21"), (.PE, "30.05"), (.PW, "31.071"), (.PW, "31.092"),
+   (.PW, "31.105")]
 
 #guard citesExist cites
 
@@ -228,8 +235,9 @@ def restricted23_7 (x : Place) : Bool := x.toDamOrIntakeFt ≤ 1320
 /-- § 23-7(b): "unlawful to construct or maintain a facility or structure,
 including but not limited to boat ramps, piers or marinas, in the restricted
 area", less the (d) defense. -/
-def offense23_7 (x : Place) (p : Person) (designated officialBusiness : Bool) : Bool :=
-  restricted23_7 x && !restrictedAreaDefense p designated officialBusiness
+def offense23_7 (x : Place) (p : Person) (constructsOrMaintains designated officialBusiness : Bool) :
+    Bool :=
+  restricted23_7 x && constructsOrMaintains && !restrictedAreaDefense p designated officialBusiness
 
 /-- § 23-13: "unlawful to swim within 100 feet of any public launch or ramp, or
 any commercial pier or commercial shoreline on the lake, unless otherwise
@@ -263,6 +271,19 @@ otherwise specifically provided in this Code" (e.g. a permitted and licensed
 pier). -/
 def structureOffense (onLakeOrShoreline otherwiseProvided : Bool) : Bool :=
   onLakeOrShoreline && !otherwiseProvided
+
+/-- §§ 23-5(b), 23-31(a): the public works official may require the owner to
+repair or demolish a deteriorated structure; "In the event the owner cannot be
+located, or refuses to timely repair or demolish", the official may demolish or
+remove it; on the director's determination that it "may cause an imminent and
+substantial threat", it may be removed "without notice to the owner". Whether a
+structure is deteriorated, and the threat, are Bool inputs (partial). -/
+def cityMayRemove (deteriorated ownerUnlocatedOrRefuses imminentThreat : Bool) : Bool :=
+  deteriorated && (ownerUnlocatedOrRefuses || imminentThreat)
+
+/-- Removal without notice needs the director's imminent-threat determination. -/
+def removalWithoutNotice (deteriorated imminentThreat : Bool) : Bool :=
+  deteriorated && imminentThreat
 
 /-- § 23-10: a person who disobeys a lake rule "may be required to leave the
 lake"; one who fails to comply with the request "shall be subject to
@@ -304,8 +325,9 @@ def sewageOffense (feetFromShoreline : Nat) (installsNew overflows : Bool) : Boo
 /-- § 23-35: a fuel storage tank in the area needs (a) leak detection and
 secondary containment, (b) state and federal permits, and (c) maintenance so
 its contents do not reach the ground or the lake. -/
-def fuelTankOffense (feetFromShoreline : Nat) (leakDetection permitted maintained : Bool) : Bool :=
-  inWSPA feetFromShoreline && !(leakDetection && permitted && maintained)
+def fuelTankOffense (feetFromShoreline : Nat) (occupiesMaintainsOrUsesTank leakDetection permitted
+    maintained : Bool) : Bool :=
+  inWSPA feetFromShoreline && occupiesMaintainsOrUsesTank && !(leakDetection && permitted && maintained)
 
 /-- § 23-36(a), (b): unlawful to dispose of waste in the control area; an
 affirmative defense that "(1) The person has a current permit, and (2) Any
@@ -320,8 +342,9 @@ def fertilizerOffense (feetFromShoreline : Nat) (appliesSpecialtyFertilizer : Bo
 
 /-- § 23-39(c): a commercial operation in the area "shall utilize best
 management practices ... and shall have on site a spill prevention plan". -/
-def spillPlanOffense (feetFromShoreline : Nat) (bmp spillPlanOnSite : Bool) : Bool :=
-  inWSPA feetFromShoreline && !(bmp && spillPlanOnSite)
+def spillPlanOffense (feetFromShoreline : Nat) (commercialOperation bmp spillPlanOnSite : Bool) :
+    Bool :=
+  inWSPA feetFromShoreline && commercialOperation && !(bmp && spillPlanOnSite)
 
 /-- § 23-40(a): a construction site in the area "shall have on site a current
 storm water pollution prevention plan". -/
@@ -522,7 +545,8 @@ def openWaterOffense (unattended gangplank : Bool) (hours : Nat) : Bool :=
 /-- § 23-161(a): "Any vessel left unattended at anchorage for more than 72 hours,
 or in a waterlogged or sunken condition, shall be deemed to be abandoned"; (b)
 "vessels may be temporarily anchored or beached while the owner or operator is
-engaged in recreational activity". -/
+engaged in recreational activity". **A choice:** the proviso, printed in (b),
+is read as qualifying the (a) 72-hour rule. -/
 def abandoned (unattended waterlogged recreating : Bool) (hours : Nat) : Bool :=
   waterlogged || (unattended && !recreating && 72 < hours)
 
@@ -634,8 +658,8 @@ def towOffense (mirrorH mirrorW : Nat) (observerAge : Option Nat) (sunset sunris
 /-- § 23-203: no airboat; a defense for "a person designated by the Director of
 Houston Public Works, or by section 23-9 of this chapter, engaged in official
 business". -/
-def airboatOffense (p : Person) (designated officialBusiness : Bool) : Bool :=
-  !((designated || p.enforcer) && officialBusiness)
+def airboatOffense (p : Person) (operatesAirboat designated officialBusiness : Bool) : Bool :=
+  operatesAirboat && !((designated || p.enforcer) && officialBusiness)
 
 /-- § 23-204(b): the event application "at least 15 days prior thereto". Days
 numbered. -/
@@ -740,11 +764,12 @@ def nearDam : Place :=
 
 /-- A peace officer on official business, not designated by the director, has a
 defense in the patrol cove (§ 23-14 names § 23-9) and to the airboat ban
-(§ 23-203) but none in the § 23-6 restricted area. -/
+(§ 23-203) but none under § 23-6(e) in the restricted area. (Penal Code § 9.21,
+applied by § 1-2(b), may still justify the entry; that is outside this model.) -/
 theorem officer_defense_differs :
     offense23_6 nearDam .peaceOfficer false true = true ∧
     coveOffense nearDam .peaceOfficer true false = false ∧
-    airboatOffense .peaceOfficer false true = false := by decide
+    airboatOffense .peaceOfficer true false true = false := by decide
 
 /-- The defense is only "designated and on official business": no one else. -/
 theorem restricted_defense_is_designation (p : Person) (d b : Bool) :
@@ -838,7 +863,7 @@ theorem specific_penalty_has_no_floor :
 /-- § 23-39(d) reaches the (c) spill-plan duty. It is not dumping refuse; as
 public health and sanitation the state cap is $2,000, half the city's $4,000. -/
 theorem spill_plan_fine_passes_state_cap :
-    spillPlanOffense 500 true false = true ∧
+    spillPlanOffense 500 true true false = true ∧
     (fineRange ⟨39, false⟩).2 = 4000 ∧ stateCap .healthSanitation = 2000 ∧
     stateCap .healthSanitation < (fineRange ⟨39, false⟩).2 := by decide
 
@@ -893,8 +918,10 @@ theorem seventy_two_hours :
     openWaterOffense true true 1000 = false := by
   decide
 
-/-- The gangplank saves a vessel from § 23-160 but § 23-161 has no such clause:
-an unattended vessel tied by gangplank for 100 hours at anchor is abandoned. -/
+/-- The gangplank clause is in § 23-160 only: a gangplank takes a vessel out of
+"open water", while § 23-161(a) turns on being "at anchorage", with no gangplank
+clause. Whether a vessel tied by gangplank is "at anchorage" is not decided here;
+one that is, unattended for 100 hours, is abandoned. -/
 theorem gangplank_only_in_160 :
     openWaterOffense true true 100 = false ∧ abandoned true false false 100 = true := by decide
 

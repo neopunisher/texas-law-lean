@@ -166,11 +166,20 @@ def commissionActs (present yes : Nat) : Bool := 4 ≤ present && present ≤ 7 
 /-- § 28-540: "not less than $100.00 or more than $500.00" a day. -/
 def fineOk (dollars : Nat) : Bool := 100 ≤ dollars && dollars ≤ 500
 
-/-- § 28-543: which date each section applies from (1991, 1998, or all towers). -/
-def appliesFrom : Nat → Option Nat
-  | 525 | 529 | 536 | 539 | 541 => some 1998
-  | 526 => some 0
-  | n => if 521 ≤ n && n ≤ 543 then some 1991 else none
+/-- § 28-543(a): the sections that apply to towers built "after December 11, 1991". -/
+def list1991 : List Nat :=
+  [521, 522, 523, 524, 527, 528, 530, 531, 532, 533, 534, 535, 537, 538, 540, 542, 543]
+/-- § 28-543(b): "after April 8, 1998". -/
+def list1998 : List Nat := [525, 529, 536, 539, 541]
+/-- § 28-543(c): "all towers subject to this article". -/
+def listAll : List Nat := [526]
+
+/-- Which date each section applies from (1991, 1998, or `0` for all towers). -/
+def appliesFrom (n : Nat) : Option Nat :=
+  if list1991.contains n then some 1991
+  else if list1998.contains n then some 1998
+  else if listAll.contains n then some 0
+  else none
 
 /-! ## 5. Statements and proofs -/
 
@@ -196,8 +205,12 @@ example : setbackOk 150 225 = true ∧ setbackOk 150 224 = false ∧ screeningRe
 
 theorem test_radius_bands : testRadius 100 = 375 ∧ testRadius 101 = 600 ∧ testRadius 151 = 800 := by decide
 
+/-- The three lists of § 28-543, as printed, name each of §§ 28-521 to 28-543
+exactly once. -/
 theorem transition_partition :
-    (List.range 23).all (fun i => (appliesFrom (521 + i)).isSome) = true ∧ appliesFrom 544 = none := by
+    (List.range 23).all (fun i =>
+      (list1991.count (521 + i) + list1998.count (521 + i) + listAll.count (521 + i)) == 1) = true ∧
+    (list1991 ++ list1998 ++ listAll).length = 23 ∧ appliesFrom 544 = none := by
   decide
 
 /-- Half the tracts residential makes a residential area; a 1/4-acre complex counts two. -/

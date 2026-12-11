@@ -27,18 +27,26 @@ Facts as formalized:
                offenseDay := 873966,
                daysToFinal := 616,
                juvenile := false,
-               aggravated := false },
+               aggravated := false,
+               aggravatedListedSince := date 0 3 1,
+               enhanced := false,
+               stateJailUnder35c := false },
              { kind := TxLaw.Rules.PE.RepeatFelonyOffenders.PriorKind.other,
                offenseDay := 875659,
                daysToFinal := 76,
                juvenile := false,
-               aggravated := false }],
+               aggravated := false,
+               aggravatedListedSince := date 0 3 1,
+               enhanced := false,
+               stateJailUnder35c := false }],
   c2A := false,
   c2B := false,
   c3shown := false,
   c4shown := false,
   civillyCommitted := false,
-  ownFloorYears := 0 }
+  ownFloorYears := 0,
+  c2AListedSince := date 0 3 1,
+  c2BListedSince := date 0 3 1 }
 ```
 
 | rule | result | what it is |

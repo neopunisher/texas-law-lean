@@ -1,0 +1,6362 @@
+{
+"1-1": {
+"reason": "administrative",
+"note": "code designation; incorporates Construction Code"
+},
+"1-16": {
+"reason": "administrative",
+"note": ""
+},
+"1-3": {
+"reason": "administrative",
+"note": ""
+},
+"1-4": {
+"reason": "administrative",
+"note": ""
+},
+"1-8": {
+"reason": "administrative",
+"note": "severability"
+},
+"10-1": {
+"reason": "incorporates-other-code",
+"note": "continues the Construction Code by reference"
+},
+"10-107": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-156": {
+"reason": "administrative",
+"note": "assigns enforcement to building official"
+},
+"10-160": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-170": {
+"reason": "administrative",
+"note": "creates ASEC (its composition, from 10-152, is written out)"
+},
+"10-177": {
+"reason": "administrative",
+"note": "website information duty"
+},
+"10-180": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-218": {
+"reason": "administrative",
+"note": "enforcement responsibility"
+},
+"10-219": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-259": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-274": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-297": {
+"reason": "administrative",
+"note": "purpose and intent"
+},
+"10-31": {
+"reason": "definitions-only",
+"note": "actual/constructive notice, used in 10-32 model"
+},
+"10-310": {
+"reason": "administrative",
+"note": "deputies of the fire marshal"
+},
+"10-312": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-316": {
+"reason": "administrative",
+"note": "title"
+},
+"10-319": {
+"reason": "administrative",
+"note": "cumulative-effect clause"
+},
+"10-323": {
+"reason": "administrative",
+"note": "city attorney duties"
+},
+"10-325": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-331": {
+"reason": "administrative",
+"note": "hearing officer authority by reference to LG ch. 214"
+},
+"10-333": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-341": {
+"reason": "administrative",
+"note": "creates the commission"
+},
+"10-343": {
+"reason": "administrative",
+"note": "commission authority by reference to LG ch. 54"
+},
+"10-345": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-367": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-376": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-38": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-383": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-395": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-413": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-445": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-459": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-487": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-5": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-50": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-507": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-540": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-557": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-601": {
+"reason": "definitions-only",
+"note": "department/director/program"
+},
+"10-605": {
+"reason": "administrative",
+"note": "contract form"
+},
+"10-606": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-656": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-714": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-732": {
+"reason": "definitions-only",
+"note": "by reference to 40 TAC 747 (stale)"
+},
+"10-736": {
+"reason": "administrative",
+"note": "reporting to DFPS"
+},
+"10-738": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-756": {
+"reason": "administrative",
+"note": "consultation with MHMRA"
+},
+"10-757": {
+"reason": "administrative",
+"note": "cumulative-effect clause"
+},
+"10-758": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-78": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"10-9": {
+"reason": "reserved-or-repealed",
+"note": "10-9 to 10-30"
+},
+"10-93": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"11-15": {
+"reason": "other",
+"note": "fees only in city fee schedule"
+},
+"11-17": {
+"reason": "procedural",
+"note": ""
+},
+"11-20": {
+"reason": "procedural",
+"note": ""
+},
+"11-24": {
+"reason": "administrative",
+"note": ""
+},
+"11-25": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"11-50": {
+"reason": "administrative",
+"note": ""
+},
+"11-53": {
+"reason": "administrative",
+"note": ""
+},
+"11-54": {
+"reason": "procedural",
+"note": ""
+},
+"11-55": {
+"reason": "procedural",
+"note": ""
+},
+"11-56": {
+"reason": "administrative",
+"note": ""
+},
+"11-57.1": {
+"reason": "procedural",
+"note": ""
+},
+"11-6": {
+"reason": "definitions-only",
+"note": ""
+},
+"11-73": {
+"reason": "procedural",
+"note": ""
+},
+"11-75": {
+"reason": "procedural",
+"note": ""
+},
+"11-76": {
+"reason": "administrative",
+"note": ""
+},
+"11-77": {
+"reason": "administrative",
+"note": ""
+},
+"11-8": {
+"reason": "incorporates-other-code",
+"note": "NFPA 71"
+},
+"12-2": {
+"reason": "administrative",
+"note": ""
+},
+"12-3": {
+"reason": "administrative",
+"note": ""
+},
+"12-4": {
+"reason": "administrative",
+"note": ""
+},
+"12-5": {
+"reason": "administrative",
+"note": ""
+},
+"13-2": {
+"reason": "administrative",
+"note": ""
+},
+"13-3": {
+"reason": "administrative",
+"note": ""
+},
+"13-4": {
+"reason": "administrative",
+"note": ""
+},
+"14-1.1": {
+"reason": "administrative",
+"note": ""
+},
+"14-105": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-110": {
+"reason": "administrative",
+"note": ""
+},
+"14-116": {
+"reason": "administrative",
+"note": ""
+},
+"14-117": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-12": {
+"reason": "procedural",
+"note": ""
+},
+"14-123": {
+"reason": "administrative",
+"note": ""
+},
+"14-127": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-13": {
+"reason": "administrative",
+"note": ""
+},
+"14-132": {
+"reason": "administrative",
+"note": ""
+},
+"14-133": {
+"reason": "administrative",
+"note": ""
+},
+"14-135": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-146": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-15": {
+"reason": "administrative",
+"note": "statement of object"
+},
+"14-150": {
+"reason": "administrative",
+"note": ""
+},
+"14-157": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-163": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-174": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-185": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-19": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-190": {
+"reason": "procedural",
+"note": ""
+},
+"14-191": {
+"reason": "procedural",
+"note": ""
+},
+"14-193": {
+"reason": "procedural",
+"note": ""
+},
+"14-194": {
+"reason": "procedural",
+"note": ""
+},
+"14-195": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-200": {
+"reason": "administrative",
+"note": ""
+},
+"14-201": {
+"reason": "administrative",
+"note": ""
+},
+"14-202": {
+"reason": "administrative",
+"note": ""
+},
+"14-203": {
+"reason": "administrative",
+"note": ""
+},
+"14-205": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-211": {
+"reason": "administrative",
+"note": ""
+},
+"14-212": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-217": {
+"reason": "administrative",
+"note": "severability"
+},
+"14-218": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-230": {
+"reason": "definitions-only",
+"note": ""
+},
+"14-234": {
+"reason": "administrative",
+"note": ""
+},
+"14-236": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-240": {
+"reason": "definitions-only",
+"note": ""
+},
+"14-246": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-251": {
+"reason": "definitions-only",
+"note": "city/military salary used in 14-254 model"
+},
+"14-29": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-3": {
+"reason": "administrative",
+"note": ""
+},
+"14-33": {
+"reason": "administrative",
+"note": ""
+},
+"14-34": {
+"reason": "administrative",
+"note": ""
+},
+"14-35": {
+"reason": "administrative",
+"note": ""
+},
+"14-36": {
+"reason": "administrative",
+"note": ""
+},
+"14-38": {
+"reason": "administrative",
+"note": ""
+},
+"14-39": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-4": {
+"reason": "administrative",
+"note": ""
+},
+"14-45": {
+"reason": "administrative",
+"note": ""
+},
+"14-46": {
+"reason": "procedural",
+"note": ""
+},
+"14-49": {
+"reason": "administrative",
+"note": ""
+},
+"14-53": {
+"reason": "administrative",
+"note": ""
+},
+"14-55.4": {
+"reason": "administrative",
+"note": ""
+},
+"14-55.5": {
+"reason": "administrative",
+"note": ""
+},
+"14-55.6": {
+"reason": "administrative",
+"note": ""
+},
+"14-56": {
+"reason": "administrative",
+"note": "text garbled with 14-55.7 continuation in source"
+},
+"14-57": {
+"reason": "administrative",
+"note": ""
+},
+"14-59": {
+"reason": "judgment",
+"note": ""
+},
+"14-6": {
+"reason": "administrative",
+"note": "general conformity requirement, enforced via 14-16"
+},
+"14-61": {
+"reason": "procedural",
+"note": ""
+},
+"14-62": {
+"reason": "procedural",
+"note": "routes to 14-55.7(3), modelled there"
+},
+"14-63": {
+"reason": "administrative",
+"note": ""
+},
+"14-65": {
+"reason": "procedural",
+"note": ""
+},
+"14-66": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-71": {
+"reason": "administrative",
+"note": ""
+},
+"14-75": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"14-82": {
+"reason": "administrative",
+"note": ""
+},
+"14-83": {
+"reason": "judgment",
+"note": ""
+},
+"14-85": {
+"reason": "administrative",
+"note": ""
+},
+"14-88": {
+"reason": "judgment",
+"note": ""
+},
+"14-90": {
+"reason": "administrative",
+"note": ""
+},
+"14-94": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"15-100": {
+"reason": "administrative",
+"note": "scope"
+},
+"15-109": {
+"reason": "judgment",
+"note": ""
+},
+"15-111": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"15-124": {
+"reason": "procedural",
+"note": ""
+},
+"15-126": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"15-158": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"15-16": {
+"reason": "definitions-only",
+"note": ""
+},
+"15-175": {
+"reason": "administrative",
+"note": "policy"
+},
+"15-183": {
+"reason": "administrative",
+"note": "policy"
+},
+"15-2": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"15-20": {
+"reason": "administrative",
+"note": ""
+},
+"15-23": {
+"reason": "procedural",
+"note": "hearing rules, nothing to compute"
+},
+"15-25": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"15-3": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"15-4": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"15-41": {
+"reason": "administrative",
+"note": ""
+},
+"15-54": {
+"reason": "procedural",
+"note": ""
+},
+"15-56": {
+"reason": "judgment",
+"note": ""
+},
+"15-58": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"15-66": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"15-90": {
+"reason": "administrative",
+"note": "policy"
+},
+"15-96": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"16-1": {
+"reason": "administrative",
+"note": ""
+},
+"16-16": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"16-21": {
+"reason": "administrative",
+"note": ""
+},
+"16-22": {
+"reason": "administrative",
+"note": ""
+},
+"16-24": {
+"reason": "administrative",
+"note": ""
+},
+"16-25": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"16-26": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"16-4": {
+"reason": "administrative",
+"note": ""
+},
+"16-41": {
+"reason": "incorporates-other-code",
+"note": "state law governs procedure"
+},
+"16-54": {
+"reason": "incorporates-other-code",
+"note": "appeal under state rules"
+},
+"16-6": {
+"reason": "administrative",
+"note": ""
+},
+"16-62": {
+"reason": "procedural",
+"note": ""
+},
+"16-63": {
+"reason": "administrative",
+"note": ""
+},
+"16-7": {
+"reason": "administrative",
+"note": ""
+},
+"17-1": {
+"reason": "administrative",
+"note": ""
+},
+"17-13": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"17-2": {
+"reason": "administrative",
+"note": ""
+},
+"17-25": {
+"reason": "administrative",
+"note": "effect on other law"
+},
+"17-26": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"17-3": {
+"reason": "administrative",
+"note": ""
+},
+"17-37": {
+"reason": "procedural",
+"note": ""
+},
+"17-4": {
+"reason": "administrative",
+"note": ""
+},
+"17-46": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"17-5": {
+"reason": "administrative",
+"note": ""
+},
+"17-52": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"17-62": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"17-7": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"17-72": {
+"reason": "procedural",
+"note": ""
+},
+"17-73": {
+"reason": "procedural",
+"note": ""
+},
+"17-74": {
+"reason": "procedural",
+"note": ""
+},
+"17-76": {
+"reason": "administrative",
+"note": ""
+},
+"17-78": {
+"reason": "procedural",
+"note": ""
+},
+"17-79": {
+"reason": "administrative",
+"note": ""
+},
+"17-80": {
+"reason": "administrative",
+"note": "effect on other law"
+},
+"18-1": {
+"reason": "administrative",
+"note": ""
+},
+"18-101": {
+"reason": "administrative",
+"note": ""
+},
+"18-102": {
+"reason": "definitions-only",
+"note": ""
+},
+"18-11": {
+"reason": "administrative",
+"note": ""
+},
+"18-15": {
+"reason": "judgment",
+"note": ""
+},
+"18-18": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"18-22": {
+"reason": "administrative",
+"note": ""
+},
+"18-24": {
+"reason": "procedural",
+"note": ""
+},
+"18-25": {
+"reason": "administrative",
+"note": ""
+},
+"18-27": {
+"reason": "procedural",
+"note": ""
+},
+"18-28": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"18-35": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"18-37": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"18-39": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"18-4": {
+"reason": "administrative",
+"note": ""
+},
+"18-40": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"18-42": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"18-6": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"18-76": {
+"reason": "administrative",
+"note": ""
+},
+"18-80": {
+"reason": "administrative",
+"note": ""
+},
+"18-87": {
+"reason": "administrative",
+"note": ""
+},
+"18-90": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"19-14": {
+"reason": "reserved-or-repealed",
+"note": "19-14 to 19-15"
+},
+"19-18": {
+"reason": "procedural",
+"note": "documents the engineer may require at discretion; nothing to compute"
+},
+"19-24": {
+"reason": "reserved-or-repealed",
+"note": "19-24 to 19-30"
+},
+"19-35": {
+"reason": "reserved-or-repealed",
+"note": "19-35 to 19-40"
+},
+"19-45": {
+"reason": "reserved-or-repealed",
+"note": "19-45 to 19-50"
+},
+"19-5": {
+"reason": "reserved-or-repealed",
+"note": "19-5 to 19-10"
+},
+"19-53": {
+"reason": "reserved-or-repealed",
+"note": "19-53 to 19-60"
+},
+"19-62": {
+"reason": "reserved-or-repealed",
+"note": "19-62 to 19-70"
+},
+"19-76": {
+"reason": "reserved-or-repealed",
+"note": "19-76 to 19-80"
+},
+"19-83": {
+"reason": "reserved-or-repealed",
+"note": "19-83 to 19-90"
+},
+"2-1": {
+"reason": "administrative",
+"note": ""
+},
+"2-102": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-113": {
+"reason": "administrative",
+"note": ""
+},
+"2-114": {
+"reason": "administrative",
+"note": ""
+},
+"2-115": {
+"reason": "administrative",
+"note": ""
+},
+"2-116": {
+"reason": "administrative",
+"note": ""
+},
+"2-117": {
+"reason": "administrative",
+"note": ""
+},
+"2-123": {
+"reason": "administrative",
+"note": ""
+},
+"2-124": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-126": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-136": {
+"reason": "administrative",
+"note": ""
+},
+"2-137": {
+"reason": "administrative",
+"note": ""
+},
+"2-140": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-151": {
+"reason": "administrative",
+"note": ""
+},
+"2-152": {
+"reason": "procedural",
+"note": ""
+},
+"2-153": {
+"reason": "procedural",
+"note": ""
+},
+"2-156": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-202": {
+"reason": "administrative",
+"note": ""
+},
+"2-203": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-21": {
+"reason": "administrative",
+"note": ""
+},
+"2-24": {
+"reason": "incorporates-other-code",
+"note": "Ord. No. 71-2404"
+},
+"2-242": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-256": {
+"reason": "administrative",
+"note": ""
+},
+"2-257": {
+"reason": "administrative",
+"note": ""
+},
+"2-258": {
+"reason": "administrative",
+"note": ""
+},
+"2-259": {
+"reason": "administrative",
+"note": "Its Code of Criminal Procedure chapter 45 reference is broken; checked by #guard in Ch02Administration."
+},
+"2-260": {
+"reason": "administrative",
+"note": "Cites Art. 6701h, Revised Civil Statutes, which was repealed; can't be checked in the corpus."
+},
+"2-262": {
+"reason": "judgment",
+"note": ""
+},
+"2-266": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-268": {
+"reason": "administrative",
+"note": ""
+},
+"2-271": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-276": {
+"reason": "administrative",
+"note": ""
+},
+"2-278": {
+"reason": "administrative",
+"note": ""
+},
+"2-279": {
+"reason": "administrative",
+"note": ""
+},
+"2-281": {
+"reason": "other",
+"note": "Fees are only in the city fee schedule."
+},
+"2-282": {
+"reason": "administrative",
+"note": ""
+},
+"2-285": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-29": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-291": {
+"reason": "administrative",
+"note": ""
+},
+"2-292": {
+"reason": "administrative",
+"note": ""
+},
+"2-293": {
+"reason": "administrative",
+"note": ""
+},
+"2-294": {
+"reason": "administrative",
+"note": ""
+},
+"2-296": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-301": {
+"reason": "administrative",
+"note": ""
+},
+"2-306": {
+"reason": "judgment",
+"note": ""
+},
+"2-307": {
+"reason": "administrative",
+"note": ""
+},
+"2-308": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-317": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-326": {
+"reason": "administrative",
+"note": ""
+},
+"2-330": {
+"reason": "administrative",
+"note": ""
+},
+"2-332": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-34": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-346": {
+"reason": "administrative",
+"note": ""
+},
+"2-350": {
+"reason": "administrative",
+"note": ""
+},
+"2-352": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-360": {
+"reason": "administrative",
+"note": "Definitions not used by the rules written out."
+},
+"2-364": {
+"reason": "administrative",
+"note": ""
+},
+"2-368": {
+"reason": "judgment",
+"note": ""
+},
+"2-369": {
+"reason": "administrative",
+"note": ""
+},
+"2-370": {
+"reason": "administrative",
+"note": ""
+},
+"2-371": {
+"reason": "administrative",
+"note": ""
+},
+"2-374": {
+"reason": "administrative",
+"note": ""
+},
+"2-375": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-380": {
+"reason": "administrative",
+"note": "Definitions not used by the rules written out."
+},
+"2-385": {
+"reason": "administrative",
+"note": ""
+},
+"2-387": {
+"reason": "administrative",
+"note": ""
+},
+"2-388": {
+"reason": "administrative",
+"note": ""
+},
+"2-389": {
+"reason": "administrative",
+"note": ""
+},
+"2-391": {
+"reason": "administrative",
+"note": ""
+},
+"2-396": {
+"reason": "administrative",
+"note": ""
+},
+"2-398": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-404": {
+"reason": "administrative",
+"note": ""
+},
+"2-405": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-406": {
+"reason": "administrative",
+"note": ""
+},
+"2-41": {
+"reason": "administrative",
+"note": ""
+},
+"2-410.1": {
+"reason": "administrative",
+"note": ""
+},
+"2-413": {
+"reason": "administrative",
+"note": ""
+},
+"2-42": {
+"reason": "administrative",
+"note": ""
+},
+"2-420": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-43": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-431": {
+"reason": "administrative",
+"note": ""
+},
+"2-432": {
+"reason": "administrative",
+"note": ""
+},
+"2-433": {
+"reason": "administrative",
+"note": ""
+},
+"2-434": {
+"reason": "administrative",
+"note": ""
+},
+"2-435": {
+"reason": "administrative",
+"note": ""
+},
+"2-437": {
+"reason": "administrative",
+"note": ""
+},
+"2-438": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-439": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-455": {
+"reason": "procedural",
+"note": ""
+},
+"2-457": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-471": {
+"reason": "administrative",
+"note": ""
+},
+"2-472": {
+"reason": "administrative",
+"note": ""
+},
+"2-473": {
+"reason": "administrative",
+"note": ""
+},
+"2-474": {
+"reason": "administrative",
+"note": ""
+},
+"2-475": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-5": {
+"reason": "administrative",
+"note": ""
+},
+"2-501": {
+"reason": "administrative",
+"note": ""
+},
+"2-502": {
+"reason": "administrative",
+"note": ""
+},
+"2-503": {
+"reason": "administrative",
+"note": ""
+},
+"2-504": {
+"reason": "administrative",
+"note": ""
+},
+"2-505": {
+"reason": "administrative",
+"note": ""
+},
+"2-506": {
+"reason": "administrative",
+"note": ""
+},
+"2-508": {
+"reason": "other",
+"note": "Fees are only in the city fee schedule."
+},
+"2-509": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-51": {
+"reason": "administrative",
+"note": ""
+},
+"2-52": {
+"reason": "administrative",
+"note": ""
+},
+"2-521": {
+"reason": "administrative",
+"note": ""
+},
+"2-522": {
+"reason": "administrative",
+"note": ""
+},
+"2-524": {
+"reason": "administrative",
+"note": ""
+},
+"2-525": {
+"reason": "administrative",
+"note": ""
+},
+"2-526": {
+"reason": "administrative",
+"note": ""
+},
+"2-527": {
+"reason": "administrative",
+"note": ""
+},
+"2-528": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-53": {
+"reason": "administrative",
+"note": ""
+},
+"2-54": {
+"reason": "administrative",
+"note": ""
+},
+"2-55": {
+"reason": "administrative",
+"note": ""
+},
+"2-56": {
+"reason": "administrative",
+"note": "Transfer of functions; used to read Table 2-1001's 'purchasing agent'."
+},
+"2-57": {
+"reason": "administrative",
+"note": ""
+},
+"2-58": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-6": {
+"reason": "administrative",
+"note": ""
+},
+"2-600": {
+"reason": "administrative",
+"note": ""
+},
+"2-601": {
+"reason": "administrative",
+"note": ""
+},
+"2-602": {
+"reason": "administrative",
+"note": ""
+},
+"2-603": {
+"reason": "administrative",
+"note": ""
+},
+"2-604": {
+"reason": "administrative",
+"note": ""
+},
+"2-605": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-62": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-621": {
+"reason": "administrative",
+"note": ""
+},
+"2-622": {
+"reason": "administrative",
+"note": ""
+},
+"2-623": {
+"reason": "administrative",
+"note": ""
+},
+"2-624": {
+"reason": "administrative",
+"note": ""
+},
+"2-625": {
+"reason": "administrative",
+"note": ""
+},
+"2-626": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-66": {
+"reason": "administrative",
+"note": ""
+},
+"2-661": {
+"reason": "administrative",
+"note": ""
+},
+"2-662": {
+"reason": "administrative",
+"note": ""
+},
+"2-663": {
+"reason": "administrative",
+"note": ""
+},
+"2-664": {
+"reason": "administrative",
+"note": ""
+},
+"2-665": {
+"reason": "administrative",
+"note": ""
+},
+"2-667": {
+"reason": "reserved-or-repealed",
+"note": "2-667 to 2-1000"
+},
+"2-67": {
+"reason": "administrative",
+"note": ""
+},
+"2-68": {
+"reason": "administrative",
+"note": ""
+},
+"2-69": {
+"reason": "administrative",
+"note": ""
+},
+"2-7": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-71": {
+"reason": "procedural",
+"note": ""
+},
+"2-75": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-8": {
+"reason": "reserved-or-repealed",
+"note": "2-8 to 2-20"
+},
+"2-82": {
+"reason": "administrative",
+"note": ""
+},
+"2-87": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"2-99": {
+"reason": "incorporates-other-code",
+"note": "Applies the 2-98 rules."
+},
+"20-1": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"20-161": {
+"reason": "definitions-only",
+"note": ""
+},
+"20-162": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"20-17": {
+"reason": "incorporates-other-code",
+"note": "adopts TFER / FDA Model Food Code"
+},
+"20-18": {
+"reason": "definitions-only",
+"note": ""
+},
+"20-186": {
+"reason": "administrative",
+"note": "scope"
+},
+"20-188": {
+"reason": "judgment",
+"note": ""
+},
+"20-196": {
+"reason": "judgment",
+"note": "alternatives/waivers"
+},
+"20-197": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"20-202": {
+"reason": "judgment",
+"note": ""
+},
+"20-205": {
+"reason": "judgment",
+"note": ""
+},
+"20-21": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"20-210": {
+"reason": "judgment",
+"note": ""
+},
+"20-217": {
+"reason": "procedural",
+"note": ""
+},
+"20-218": {
+"reason": "procedural",
+"note": ""
+},
+"20-220": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"20-253": {
+"reason": "administrative",
+"note": ""
+},
+"20-255": {
+"reason": "administrative",
+"note": ""
+},
+"20-256": {
+"reason": "administrative",
+"note": ""
+},
+"20-257": {
+"reason": "administrative",
+"note": ""
+},
+"20-27": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"20-3": {
+"reason": "administrative",
+"note": ""
+},
+"20-39": {
+"reason": "not-reached",
+"note": "frozen dessert disclosure"
+},
+"20-42": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"20-43": {
+"reason": "procedural",
+"note": "service of notice"
+},
+"20-44": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"20-5": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"20-56": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"20-59": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"20-62": {
+"reason": "administrative",
+"note": ""
+},
+"20-63": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"21-1": {
+"reason": "definitions-only",
+"note": ""
+},
+"21-10": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"21-11": {
+"reason": "administrative",
+"note": ""
+},
+"21-12": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"21-146": {
+"reason": "administrative",
+"note": ""
+},
+"21-147": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"21-15": {
+"reason": "administrative",
+"note": ""
+},
+"21-165": {
+"reason": "administrative",
+"note": ""
+},
+"21-172": {
+"reason": "procedural",
+"note": "permit contents"
+},
+"21-173": {
+"reason": "administrative",
+"note": ""
+},
+"21-177": {
+"reason": "administrative",
+"note": ""
+},
+"21-179": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"21-18": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"21-2": {
+"reason": "administrative",
+"note": ""
+},
+"21-221": {
+"reason": "administrative",
+"note": ""
+},
+"21-223": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"21-224": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"21-226": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"21-245": {
+"reason": "procedural",
+"note": ""
+},
+"21-246": {
+"reason": "administrative",
+"note": ""
+},
+"21-248": {
+"reason": "administrative",
+"note": ""
+},
+"21-249": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"21-3": {
+"reason": "administrative",
+"note": ""
+},
+"21-4": {
+"reason": "administrative",
+"note": ""
+},
+"21-5": {
+"reason": "administrative",
+"note": ""
+},
+"21-6": {
+"reason": "administrative",
+"note": ""
+},
+"21-65": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"21-7": {
+"reason": "administrative",
+"note": ""
+},
+"21-9": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"22-17": {
+"reason": "administrative",
+"note": "fee only in city fee schedule"
+},
+"22-25\u201422-50": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"22-4": {
+"reason": "administrative",
+"note": ""
+},
+"22-5\u201422-13": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"23-102": {
+"reason": "reserved-or-repealed",
+"note": "\u00a7\u00a7 23-102 to 23-115"
+},
+"23-118": {
+"reason": "reserved-or-repealed",
+"note": "\u00a7\u00a7 23-118 to 23-130"
+},
+"23-134": {
+"reason": "reserved-or-repealed",
+"note": "\u00a7\u00a7 23-134 to 23-145"
+},
+"23-163": {
+"reason": "procedural",
+"note": "Inspection authority"
+},
+"23-164": {
+"reason": "reserved-or-repealed",
+"note": "\u00a7\u00a7 23-164 to 23-175"
+},
+"23-17": {
+"reason": "procedural",
+"note": "Civil remedies; no numbers"
+},
+"23-18": {
+"reason": "reserved-or-repealed",
+"note": "\u00a7\u00a7 23-18 to 23-30 reserved; cited by \u00a7\u00a7 23-6(e) and 23-7(d)"
+},
+"23-181": {
+"reason": "procedural",
+"note": "Inspections"
+},
+"23-183": {
+"reason": "procedural",
+"note": "Appeals; no deadline stated"
+},
+"23-184": {
+"reason": "reserved-or-repealed",
+"note": "\u00a7\u00a7 23-184 to 23-195"
+},
+"23-196": {
+"reason": "incorporates-other-code",
+"note": "Adopts PW ch. 31 and Coast Guard rules"
+},
+"23-2": {
+"reason": "administrative",
+"note": "Who supervises the lake"
+},
+"23-206": {
+"reason": "procedural",
+"note": "Arrest procedure"
+},
+"23-37": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"23-4": {
+"reason": "administrative",
+"note": "Duty to adopt rules"
+},
+"23-41": {
+"reason": "reserved-or-repealed",
+"note": "\u00a7\u00a7 23-41 to 23-55"
+},
+"23-58": {
+"reason": "procedural",
+"note": "Inspection authority"
+},
+"23-62": {
+"reason": "reserved-or-repealed",
+"note": "\u00a7\u00a7 23-62 to 23-75"
+},
+"23-78": {
+"reason": "reserved-or-repealed",
+"note": "\u00a7\u00a7 23-78 to 23-90"
+},
+"23-95": {
+"reason": "procedural",
+"note": "Inspection authority"
+},
+"23-97": {
+"reason": "judgment",
+"note": "The official's discretion to require alterations"
+},
+"24-1": {
+"reason": "definitions-only",
+"note": ""
+},
+"24-10": {
+"reason": "administrative",
+"note": ""
+},
+"24-12": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"24-13": {
+"reason": "reserved-or-repealed",
+"note": "24-13 to 24-24"
+},
+"24-2": {
+"reason": "administrative",
+"note": ""
+},
+"24-25": {
+"reason": "administrative",
+"note": ""
+},
+"24-27": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"24-3": {
+"reason": "administrative",
+"note": ""
+},
+"24-31": {
+"reason": "administrative",
+"note": ""
+},
+"24-33": {
+"reason": "administrative",
+"note": ""
+},
+"24-34": {
+"reason": "administrative",
+"note": ""
+},
+"24-4": {
+"reason": "administrative",
+"note": ""
+},
+"24-9": {
+"reason": "administrative",
+"note": ""
+},
+"25-109": {
+"reason": "procedural",
+"note": ""
+},
+"25-116": {
+"reason": "administrative",
+"note": ""
+},
+"25-117": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"25-158": {
+"reason": "administrative",
+"note": ""
+},
+"25-159": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"25-18": {
+"reason": "administrative",
+"note": ""
+},
+"25-20": {
+"reason": "administrative",
+"note": ""
+},
+"25-22": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"25-57": {
+"reason": "administrative",
+"note": ""
+},
+"25-64": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-1": {
+"reason": "administrative",
+"note": "short title"
+},
+"26-103": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-11": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-151": {
+"reason": "administrative",
+"note": ""
+},
+"26-152": {
+"reason": "administrative",
+"note": ""
+},
+"26-153": {
+"reason": "administrative",
+"note": ""
+},
+"26-154": {
+"reason": "judgment",
+"note": "meter design/operation"
+},
+"26-158": {
+"reason": "procedural",
+"note": "prima facie proof"
+},
+"26-161": {
+"reason": "administrative",
+"note": ""
+},
+"26-164": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-181": {
+"reason": "definitions-only",
+"note": ""
+},
+"26-184": {
+"reason": "procedural",
+"note": ""
+},
+"26-185": {
+"reason": "administrative",
+"note": ""
+},
+"26-187": {
+"reason": "administrative",
+"note": ""
+},
+"26-188": {
+"reason": "administrative",
+"note": ""
+},
+"26-189": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-221": {
+"reason": "administrative",
+"note": ""
+},
+"26-226": {
+"reason": "not-reached",
+"note": "permit specific to vehicle; could be partial"
+},
+"26-232": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-269": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-297": {
+"reason": "procedural",
+"note": ""
+},
+"26-299": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-3": {
+"reason": "administrative",
+"note": "compliance; restates penalty"
+},
+"26-313": {
+"reason": "procedural",
+"note": ""
+},
+"26-317": {
+"reason": "administrative",
+"note": ""
+},
+"26-319": {
+"reason": "procedural",
+"note": ""
+},
+"26-320": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-343": {
+"reason": "administrative",
+"note": "fees in city fee schedule"
+},
+"26-345": {
+"reason": "administrative",
+"note": ""
+},
+"26-348": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-373": {
+"reason": "administrative",
+"note": "provisions cumulative"
+},
+"26-374": {
+"reason": "administrative",
+"note": "no private rights in street"
+},
+"26-375": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-393": {
+"reason": "administrative",
+"note": "permit conditions; content not numeric"
+},
+"26-395": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-4": {
+"reason": "administrative",
+"note": ""
+},
+"26-420": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-453": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-473": {
+"reason": "administrative",
+"note": "site plan contents"
+},
+"26-477": {
+"reason": "administrative",
+"note": "fees"
+},
+"26-478": {
+"reason": "procedural",
+"note": ""
+},
+"26-479": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-493": {
+"reason": "judgment",
+"note": "unspecified uses, director decides"
+},
+"26-5": {
+"reason": "administrative",
+"note": ""
+},
+"26-505": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-510": {
+"reason": "administrative",
+"note": ""
+},
+"26-514": {
+"reason": "judgment",
+"note": ""
+},
+"26-515": {
+"reason": "judgment",
+"note": ""
+},
+"26-516": {
+"reason": "procedural",
+"note": ""
+},
+"26-517": {
+"reason": "procedural",
+"note": ""
+},
+"26-518": {
+"reason": "administrative",
+"note": ""
+},
+"26-52": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-520": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-524": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-560": {
+"reason": "procedural",
+"note": ""
+},
+"26-563": {
+"reason": "judgment",
+"note": "variance standards"
+},
+"26-566": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-581": {
+"reason": "incorporates-other-code",
+"note": "construction code"
+},
+"26-589": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-603": {
+"reason": "administrative",
+"note": ""
+},
+"26-604": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"26-605": {
+"reason": "administrative",
+"note": ""
+},
+"26-608": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-625": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-641": {
+"reason": "definitions-only",
+"note": ""
+},
+"26-643": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"26-646": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-651": {
+"reason": "administrative",
+"note": "application contents"
+},
+"26-653": {
+"reason": "administrative",
+"note": "permit conditions"
+},
+"26-656": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-667": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-7": {
+"reason": "administrative",
+"note": ""
+},
+"26-703": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-707": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-712": {
+"reason": "not-reached",
+"note": "parking regulations of the permit area"
+},
+"26-716": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-725": {
+"reason": "administrative",
+"note": "fees"
+},
+"26-727": {
+"reason": "procedural",
+"note": ""
+},
+"26-730": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-741": {
+"reason": "administrative",
+"note": ""
+},
+"26-744": {
+"reason": "administrative",
+"note": ""
+},
+"26-746": {
+"reason": "administrative",
+"note": ""
+},
+"26-747": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-757": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-766": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-771": {
+"reason": "administrative",
+"note": ""
+},
+"26-773": {
+"reason": "administrative",
+"note": ""
+},
+"26-774": {
+"reason": "administrative",
+"note": ""
+},
+"26-775": {
+"reason": "administrative",
+"note": ""
+},
+"26-776": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"26-786": {
+"reason": "administrative",
+"note": "fees"
+},
+"26-788": {
+"reason": "procedural",
+"note": ""
+},
+"26-8": {
+"reason": "administrative",
+"note": ""
+},
+"28-100": {
+"reason": "procedural",
+"note": ""
+},
+"28-104": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-113": {
+"reason": "procedural",
+"note": ""
+},
+"28-116": {
+"reason": "procedural",
+"note": "adopts 28-135"
+},
+"28-117": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-134": {
+"reason": "procedural",
+"note": "suit authority"
+},
+"28-137": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-155": {
+"reason": "procedural",
+"note": "application contents"
+},
+"28-161": {
+"reason": "administrative",
+"note": ""
+},
+"28-164": {
+"reason": "administrative",
+"note": ""
+},
+"28-165": {
+"reason": "administrative",
+"note": ""
+},
+"28-166": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-174": {
+"reason": "administrative",
+"note": ""
+},
+"28-177": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-206": {
+"reason": "incorporates-other-code",
+"note": "\u00a7 42-87"
+},
+"28-210": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"28-216": {
+"reason": "administrative",
+"note": ""
+},
+"28-217": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-221": {
+"reason": "definitions-only",
+"note": ""
+},
+"28-224": {
+"reason": "other",
+"note": "cumulative effect"
+},
+"28-229": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-239": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-243": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-25": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-252": {
+"reason": "other",
+"note": "cumulative effect"
+},
+"28-260": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-27": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-281": {
+"reason": "other",
+"note": "purpose"
+},
+"28-294": {
+"reason": "administrative",
+"note": ""
+},
+"28-295": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-304": {
+"reason": "administrative",
+"note": ""
+},
+"28-306": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-326": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-35": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-36": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-370": {
+"reason": "procedural",
+"note": "right of entry"
+},
+"28-373": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-40": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-412": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-452": {
+"reason": "other",
+"note": "scope statement"
+},
+"28-455": {
+"reason": "administrative",
+"note": ""
+},
+"28-456": {
+"reason": "procedural",
+"note": "notices"
+},
+"28-458": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-462": {
+"reason": "administrative",
+"note": "fees"
+},
+"28-467": {
+"reason": "procedural",
+"note": "inspections"
+},
+"28-469": {
+"reason": "judgment",
+"note": "variance for reasonable accommodation"
+},
+"28-471": {
+"reason": "administrative",
+"note": ""
+},
+"28-472": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-484": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-493": {
+"reason": "administrative",
+"note": "issuance and display"
+},
+"28-495": {
+"reason": "other",
+"note": "non-transferability"
+},
+"28-496": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-50": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-504": {
+"reason": "administrative",
+"note": "director's form"
+},
+"28-505": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-525": {
+"reason": "other",
+"note": "two-array design requirement"
+},
+"28-529": {
+"reason": "judgment",
+"note": "signs and lights"
+},
+"28-535": {
+"reason": "procedural",
+"note": "maintenance and entry"
+},
+"28-537": {
+"reason": "procedural",
+"note": "deed restriction affidavit"
+},
+"28-541": {
+"reason": "other",
+"note": "cumulative effect"
+},
+"28-542": {
+"reason": "procedural",
+"note": "suit authority"
+},
+"28-544": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-577": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-6": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-602": {
+"reason": "other",
+"note": "scope"
+},
+"28-604": {
+"reason": "administrative",
+"note": ""
+},
+"28-605": {
+"reason": "procedural",
+"note": "notices"
+},
+"28-607": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-612": {
+"reason": "administrative",
+"note": "fees"
+},
+"28-616": {
+"reason": "procedural",
+"note": "inspections"
+},
+"28-619": {
+"reason": "administrative",
+"note": ""
+},
+"28-635": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-642": {
+"reason": "procedural",
+"note": "issuance and decal"
+},
+"28-644": {
+"reason": "other",
+"note": "indemnification"
+},
+"28-645": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-652": {
+"reason": "judgment",
+"note": "structural and visual integrity"
+},
+"28-653": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-674": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-681": {
+"reason": "other",
+"note": "purpose"
+},
+"28-682": {
+"reason": "definitions-only",
+"note": ""
+},
+"28-685": {
+"reason": "procedural",
+"note": "application contents"
+},
+"28-686": {
+"reason": "incorporates-other-code",
+"note": "\u00a7\u00a7 1-9, 1-10(b)(10), 1-15"
+},
+"28-689": {
+"reason": "other",
+"note": "permit not a right"
+},
+"28-691": {
+"reason": "procedural",
+"note": ""
+},
+"28-694": {
+"reason": "procedural",
+"note": "notices"
+},
+"28-702": {
+"reason": "procedural",
+"note": "trespass affidavit"
+},
+"28-704": {
+"reason": "procedural",
+"note": "consent to inspection"
+},
+"28-709": {
+"reason": "other",
+"note": "compliance with other laws"
+},
+"28-711": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-724": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-737": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"28-743": {
+"reason": "administrative",
+"note": ""
+},
+"28-82": {
+"reason": "administrative",
+"note": ""
+},
+"28-83": {
+"reason": "administrative",
+"note": ""
+},
+"28-86": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"29-107": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"29-108": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"29-109": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"29-110": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"29-125": {
+"reason": "incorporates-other-code",
+"note": "Construction Code appeal boards"
+},
+"29-128": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"29-137": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"29-153": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"29-160": {
+"reason": "incorporates-other-code",
+"note": "amounts in city fee schedule"
+},
+"29-161": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"29-165": {
+"reason": "procedural",
+"note": "appeals follow 29-125"
+},
+"29-19": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"29-2": {
+"reason": "administrative",
+"note": "building official's authority"
+},
+"29-26": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"29-3": {
+"reason": "administrative",
+"note": ""
+},
+"29-42": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"29-44": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"29-62": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"29-7": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"29-74": {
+"reason": "incorporates-other-code",
+"note": "Construction Code and ch. 41/42 fees"
+},
+"29-83": {
+"reason": "administrative",
+"note": "who may inspect"
+},
+"29-85": {
+"reason": "administrative",
+"note": "authority to inspect register; register rules in 29-119"
+},
+"29-89": {
+"reason": "judgment",
+"note": "development objectives"
+},
+"3-15": {
+"reason": "administrative",
+"note": "rules"
+},
+"3-18": {
+"reason": "procedural",
+"note": ""
+},
+"3-5": {
+"reason": "reserved-or-repealed",
+"note": "3-5 to 3-14 reserved"
+},
+"30-1": {
+"reason": "other",
+"note": "already written out in Noise.lean"
+},
+"30-16": {
+"reason": "other",
+"note": "already written out in Noise.lean"
+},
+"30-17": {
+"reason": "other",
+"note": "already written out in Noise.lean"
+},
+"30-18": {
+"reason": "administrative",
+"note": ""
+},
+"30-2": {
+"reason": "other",
+"note": "already written out in Noise.lean"
+},
+"30-5": {
+"reason": "other",
+"note": "already written out in Noise.lean"
+},
+"30-8": {
+"reason": "other",
+"note": "already written out in Noise.lean"
+},
+"30-9": {
+"reason": "other",
+"note": "already written out in Noise.lean"
+},
+"31-1": {
+"reason": "administrative",
+"note": ""
+},
+"31-13": {
+"reason": "administrative",
+"note": "severability"
+},
+"31-15": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"31-35": {
+"reason": "administrative",
+"note": ""
+},
+"31-37": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"31-45": {
+"reason": "administrative",
+"note": ""
+},
+"31-46": {
+"reason": "procedural",
+"note": "pipeline easement application"
+},
+"31-47": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"32-116": {
+"reason": "administrative",
+"note": "purpose"
+},
+"32-119": {
+"reason": "administrative",
+"note": "objectives"
+},
+"32-12": {
+"reason": "reserved-or-repealed",
+"note": "32-12 to 32-24"
+},
+"32-120": {
+"reason": "administrative",
+"note": "easement where possible"
+},
+"32-128": {
+"reason": "reserved-or-repealed",
+"note": "32-128 to 32-145"
+},
+"32-146": {
+"reason": "administrative",
+"note": ""
+},
+"32-147": {
+"reason": "administrative",
+"note": ""
+},
+"32-148": {
+"reason": "administrative",
+"note": ""
+},
+"32-149": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"32-156": {
+"reason": "administrative",
+"note": ""
+},
+"32-157": {
+"reason": "reserved-or-repealed",
+"note": "32-157 to 32-170"
+},
+"32-2": {
+"reason": "administrative",
+"note": ""
+},
+"32-203": {
+"reason": "administrative",
+"note": ""
+},
+"32-206": {
+"reason": "administrative",
+"note": "purposes"
+},
+"32-208": {
+"reason": "administrative",
+"note": ""
+},
+"32-209": {
+"reason": "administrative",
+"note": ""
+},
+"32-213": {
+"reason": "administrative",
+"note": ""
+},
+"32-214": {
+"reason": "reserved-or-repealed",
+"note": "32-214 to 32-220"
+},
+"32-221": {
+"reason": "administrative",
+"note": "purpose"
+},
+"32-224": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"32-225": {
+"reason": "procedural",
+"note": "application contents"
+},
+"32-229": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"32-233": {
+"reason": "administrative",
+"note": "fees set by council"
+},
+"32-234": {
+"reason": "reserved-or-repealed",
+"note": "32-234 to 32-239"
+},
+"32-241": {
+"reason": "administrative",
+"note": "rulemaking"
+},
+"32-242": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"32-245": {
+"reason": "administrative",
+"note": ""
+},
+"32-248": {
+"reason": "administrative",
+"note": "purposes"
+},
+"32-249": {
+"reason": "administrative",
+"note": "powers"
+},
+"32-25": {
+"reason": "administrative",
+"note": "delegates alcohol rules to the director"
+},
+"32-250": {
+"reason": "administrative",
+"note": ""
+},
+"32-251": {
+"reason": "administrative",
+"note": ""
+},
+"32-253": {
+"reason": "reserved-or-repealed",
+"note": "32-253 to 32-260"
+},
+"32-265": {
+"reason": "procedural",
+"note": "abuse reporting under the Family Code"
+},
+"32-266": {
+"reason": "reserved-or-repealed",
+"note": "32-266 to 32-270"
+},
+"32-274": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"32-277": {
+"reason": "procedural",
+"note": "training"
+},
+"32-278": {
+"reason": "reserved-or-repealed",
+"note": "32-278 to 32-280"
+},
+"32-282": {
+"reason": "judgment",
+"note": "discipline"
+},
+"32-283": {
+"reason": "judgment",
+"note": "programming"
+},
+"32-286": {
+"reason": "reserved-or-repealed",
+"note": "32-286 to 32-290"
+},
+"32-293": {
+"reason": "judgment",
+"note": "health and sanitation adequacy"
+},
+"32-294": {
+"reason": "reserved-or-repealed",
+"note": "32-294 to 32-299"
+},
+"32-3": {
+"reason": "administrative",
+"note": ""
+},
+"32-303": {
+"reason": "reserved-or-repealed",
+"note": "32-303 to 32-310"
+},
+"32-4": {
+"reason": "administrative",
+"note": ""
+},
+"32-42": {
+"reason": "reserved-or-repealed",
+"note": "32-42 to 32-58"
+},
+"32-5": {
+"reason": "administrative",
+"note": "rulemaking and contracts"
+},
+"32-6": {
+"reason": "administrative",
+"note": "director's tree duties"
+},
+"32-63": {
+"reason": "procedural",
+"note": "application contents"
+},
+"32-71": {
+"reason": "reserved-or-repealed",
+"note": "32-71 to 32-85"
+},
+"32-86": {
+"reason": "administrative",
+"note": ""
+},
+"32-87": {
+"reason": "administrative",
+"note": ""
+},
+"32-88": {
+"reason": "reserved-or-repealed",
+"note": "32-88 to 32-115"
+},
+"32-9": {
+"reason": "administrative",
+"note": "Houston First manages named facilities"
+},
+"33-1": {
+"reason": "administrative",
+"note": ""
+},
+"33-108": {
+"reason": "administrative",
+"note": "records"
+},
+"33-112": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-125": {
+"reason": "procedural",
+"note": ""
+},
+"33-137": {
+"reason": "procedural",
+"note": ""
+},
+"33-140": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-156": {
+"reason": "administrative",
+"note": "educational intent"
+},
+"33-159": {
+"reason": "judgment",
+"note": "urges deferred disposition"
+},
+"33-162": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-17": {
+"reason": "administrative",
+"note": "no compensation"
+},
+"33-2": {
+"reason": "administrative",
+"note": ""
+},
+"33-20": {
+"reason": "administrative",
+"note": ""
+},
+"33-204": {
+"reason": "administrative",
+"note": "article cumulative"
+},
+"33-205": {
+"reason": "administrative",
+"note": "historic preservation officer"
+},
+"33-206": {
+"reason": "reserved-or-repealed",
+"note": "33-206 to 33-210"
+},
+"33-213": {
+"reason": "administrative",
+"note": "service without pay"
+},
+"33-214": {
+"reason": "administrative",
+"note": "HAHC responsibilities"
+},
+"33-215": {
+"reason": "reserved-or-repealed",
+"note": "33-215 to 33-220"
+},
+"33-22": {
+"reason": "administrative",
+"note": ""
+},
+"33-221": {
+"reason": "judgment",
+"note": "council may designate"
+},
+"33-23": {
+"reason": "administrative",
+"note": ""
+},
+"33-230": {
+"reason": "reserved-or-repealed",
+"note": "33-230 to 33-235"
+},
+"33-238": {
+"reason": "procedural",
+"note": "application contents"
+},
+"33-248": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-249": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-25": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-252": {
+"reason": "judgment",
+"note": "discretionary archaeological conditions"
+},
+"33-256": {
+"reason": "procedural",
+"note": "amendment by original procedure; the label also appears for the reserved range 33-256 to 33-265 (duplicate label in source)"
+},
+"33-26": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-269": {
+"reason": "reserved-or-repealed",
+"note": "33-269 to 33-274"
+},
+"33-276": {
+"reason": "administrative",
+"note": "approves OSW guidelines"
+},
+"33-277": {
+"reason": "procedural",
+"note": "OSW guideline amendment hearing"
+},
+"33-278": {
+"reason": "reserved-or-repealed",
+"note": "33-278 to 33-300"
+},
+"33-3": {
+"reason": "administrative",
+"note": ""
+},
+"33-301": {
+"reason": "definitions-only",
+"note": ""
+},
+"33-302": {
+"reason": "administrative",
+"note": ""
+},
+"33-303": {
+"reason": "administrative",
+"note": ""
+},
+"33-304": {
+"reason": "administrative",
+"note": ""
+},
+"33-305": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-311": {
+"reason": "judgment",
+"note": "mayoral recognition"
+},
+"33-312": {
+"reason": "administrative",
+"note": ""
+},
+"33-313": {
+"reason": "administrative",
+"note": "no compensation, conflicts"
+},
+"33-314": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-321": {
+"reason": "administrative",
+"note": ""
+},
+"33-322": {
+"reason": "administrative",
+"note": ""
+},
+"33-323": {
+"reason": "administrative",
+"note": "March 31 report"
+},
+"33-325": {
+"reason": "administrative",
+"note": ""
+},
+"33-326": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-351": {
+"reason": "definitions-only",
+"note": ""
+},
+"33-352": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-371": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"33-372": {
+"reason": "administrative",
+"note": ""
+},
+"33-373": {
+"reason": "administrative",
+"note": ""
+},
+"33-375": {
+"reason": "administrative",
+"note": ""
+},
+"33-378": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-391": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"33-392": {
+"reason": "administrative",
+"note": ""
+},
+"33-393": {
+"reason": "administrative",
+"note": ""
+},
+"33-394": {
+"reason": "procedural",
+"note": ""
+},
+"33-395": {
+"reason": "administrative",
+"note": ""
+},
+"33-396": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-4": {
+"reason": "definitions-only",
+"note": ""
+},
+"33-401": {
+"reason": "administrative",
+"note": ""
+},
+"33-404": {
+"reason": "administrative",
+"note": ""
+},
+"33-406": {
+"reason": "administrative",
+"note": ""
+},
+"33-408": {
+"reason": "administrative",
+"note": ""
+},
+"33-409": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-422": {
+"reason": "administrative",
+"note": ""
+},
+"33-426": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-442": {
+"reason": "administrative",
+"note": ""
+},
+"33-447": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-5": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-501": {
+"reason": "definitions-only",
+"note": ""
+},
+"33-502": {
+"reason": "administrative",
+"note": "purpose"
+},
+"33-503": {
+"reason": "judgment",
+"note": "council discretion"
+},
+"33-506": {
+"reason": "administrative",
+"note": ""
+},
+"33-507": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-51": {
+"reason": "administrative",
+"note": ""
+},
+"33-52": {
+"reason": "administrative",
+"note": ""
+},
+"33-53": {
+"reason": "administrative",
+"note": ""
+},
+"33-56": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-601": {
+"reason": "administrative",
+"note": "purpose, pilot areas"
+},
+"33-608": {
+"reason": "procedural",
+"note": ""
+},
+"33-610": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-71": {
+"reason": "administrative",
+"note": ""
+},
+"33-72": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"33-87": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"34-138": {
+"reason": "administrative",
+"note": ""
+},
+"34-139": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"34-155": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"34-170": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"34-171": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"34-172": {
+"reason": "incorporates-other-code",
+"note": "CCP art. 18.17"
+},
+"34-173": {
+"reason": "incorporates-other-code",
+"note": "CCP ch. 47"
+},
+"34-174": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"34-200": {
+"reason": "administrative",
+"note": ""
+},
+"34-203": {
+"reason": "procedural",
+"note": "application contents and applicant obligations"
+},
+"34-204": {
+"reason": "judgment",
+"note": "discretionary approval"
+},
+"34-205": {
+"reason": "administrative",
+"note": ""
+},
+"34-206": {
+"reason": "procedural",
+"note": ""
+},
+"34-208": {
+"reason": "administrative",
+"note": ""
+},
+"34-21": {
+"reason": "administrative",
+"note": ""
+},
+"34-22": {
+"reason": "administrative",
+"note": ""
+},
+"34-23": {
+"reason": "administrative",
+"note": "parsed text also contains \u00a7 34-24, which has no label in Gen"
+},
+"34-26": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"34-29": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"34-42": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"34-46": {
+"reason": "administrative",
+"note": ""
+},
+"34-47": {
+"reason": "administrative",
+"note": ""
+},
+"34-48": {
+"reason": "administrative",
+"note": ""
+},
+"34-49": {
+"reason": "administrative",
+"note": ""
+},
+"34-5": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"34-50": {
+"reason": "administrative",
+"note": ""
+},
+"34-51": {
+"reason": "administrative",
+"note": ""
+},
+"34-53": {
+"reason": "administrative",
+"note": ""
+},
+"34-54": {
+"reason": "administrative",
+"note": ""
+},
+"34-55": {
+"reason": "administrative",
+"note": ""
+},
+"34-56": {
+"reason": "administrative",
+"note": ""
+},
+"34-57": {
+"reason": "administrative",
+"note": ""
+},
+"34-63": {
+"reason": "other",
+"note": "heading cut off in print; no text"
+},
+"35-1": {
+"reason": "definitions-only",
+"note": ""
+},
+"35-2": {
+"reason": "administrative",
+"note": ""
+},
+"36-2": {
+"reason": "judgment",
+"note": "when the city may act as trustee: trust-law conditions"
+},
+"36-22": {
+"reason": "administrative",
+"note": "oath"
+},
+"36-25": {
+"reason": "administrative",
+"note": "secretary"
+},
+"36-3": {
+"reason": "administrative",
+"note": "the mayor's authority to sue"
+},
+"36-30": {
+"reason": "administrative",
+"note": "records"
+},
+"36-31": {
+"reason": "administrative",
+"note": "legal advisor"
+},
+"36-32": {
+"reason": "reserved-or-repealed",
+"note": "36-32 to 36-45"
+},
+"36-4": {
+"reason": "reserved-or-repealed",
+"note": "36-4 to 36-19"
+},
+"36-51": {
+"reason": "reserved-or-repealed",
+"note": "36-51 to 36-60"
+},
+"36-64": {
+"reason": "administrative",
+"note": "transfers at the utility official's direction"
+},
+"36-65": {
+"reason": "reserved-or-repealed",
+"note": "36-65 to 36-70"
+},
+"37-1": {
+"reason": "definitions-only",
+"note": ""
+},
+"37-10": {
+"reason": "procedural",
+"note": ""
+},
+"37-12": {
+"reason": "procedural",
+"note": ""
+},
+"37-14": {
+"reason": "administrative",
+"note": ""
+},
+"37-15": {
+"reason": "procedural",
+"note": ""
+},
+"37-16": {
+"reason": "procedural",
+"note": ""
+},
+"37-17": {
+"reason": "procedural",
+"note": ""
+},
+"37-18": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"37-21": {
+"reason": "procedural",
+"note": ""
+},
+"37-24": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"37-32": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"37-4": {
+"reason": "administrative",
+"note": ""
+},
+"37-42": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"37-5": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"37-50": {
+"reason": "procedural",
+"note": ""
+},
+"37-51": {
+"reason": "procedural",
+"note": ""
+},
+"37-58": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"37-6": {
+"reason": "administrative",
+"note": ""
+},
+"37-60": {
+"reason": "procedural",
+"note": ""
+},
+"37-61": {
+"reason": "procedural",
+"note": ""
+},
+"37-62": {
+"reason": "procedural",
+"note": ""
+},
+"37-63": {
+"reason": "definitions-only",
+"note": ""
+},
+"37-64": {
+"reason": "procedural",
+"note": ""
+},
+"37-65": {
+"reason": "procedural",
+"note": ""
+},
+"37-66": {
+"reason": "procedural",
+"note": ""
+},
+"37-67": {
+"reason": "procedural",
+"note": ""
+},
+"37-69": {
+"reason": "procedural",
+"note": ""
+},
+"37-7": {
+"reason": "administrative",
+"note": ""
+},
+"37-70": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"37-71": {
+"reason": "administrative",
+"note": ""
+},
+"37-72": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"37-8": {
+"reason": "administrative",
+"note": ""
+},
+"37-80": {
+"reason": "definitions-only",
+"note": ""
+},
+"37-81": {
+"reason": "administrative",
+"note": ""
+},
+"37-84": {
+"reason": "other",
+"note": "fee only by reference to city fee schedule"
+},
+"37-85": {
+"reason": "administrative",
+"note": ""
+},
+"37-86": {
+"reason": "administrative",
+"note": ""
+},
+"37-9": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"38-16": {
+"reason": "reserved-or-repealed",
+"note": "38-16 to 38-17; \u00a7 38-24 is printed inside \u00a7 38-23 and is not a label in the parsed code"
+},
+"39-100": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"39-104": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"39-114": {
+"reason": "administrative",
+"note": ""
+},
+"39-115": {
+"reason": "administrative",
+"note": "list of franchise terms"
+},
+"39-119": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"39-154": {
+"reason": "procedural",
+"note": ""
+},
+"39-157": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"39-16": {
+"reason": "administrative",
+"note": ""
+},
+"39-17": {
+"reason": "administrative",
+"note": ""
+},
+"39-18": {
+"reason": "administrative",
+"note": ""
+},
+"39-182": {
+"reason": "procedural",
+"note": ""
+},
+"39-183": {
+"reason": "procedural",
+"note": ""
+},
+"39-184": {
+"reason": "procedural",
+"note": ""
+},
+"39-19": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"39-30": {
+"reason": "administrative",
+"note": ""
+},
+"39-31": {
+"reason": "definitions-only",
+"note": "same words as the 39-1 'litter' definition"
+},
+"39-34": {
+"reason": "administrative",
+"note": ""
+},
+"39-35": {
+"reason": "administrative",
+"note": ""
+},
+"39-36": {
+"reason": "administrative",
+"note": ""
+},
+"39-38": {
+"reason": "administrative",
+"note": ""
+},
+"39-39": {
+"reason": "administrative",
+"note": ""
+},
+"39-40": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"39-51": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"39-6": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"39-67": {
+"reason": "administrative",
+"note": "fee accounting"
+},
+"39-68": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"39-79": {
+"reason": "judgment",
+"note": ""
+},
+"39-83": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"4-1": {
+"reason": "definitions-only",
+"note": ""
+},
+"4-18": {
+"reason": "procedural",
+"note": "hearing, no deadline"
+},
+"4-19": {
+"reason": "administrative",
+"note": ""
+},
+"4-20": {
+"reason": "administrative",
+"note": ""
+},
+"40-10": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-100\u201440-109": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-116\u201440-120": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-123": {
+"reason": "administrative",
+"note": ""
+},
+"40-125": {
+"reason": "administrative",
+"note": ""
+},
+"40-126": {
+"reason": "procedural",
+"note": ""
+},
+"40-129\u201440-135": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-149": {
+"reason": "administrative",
+"note": ""
+},
+"40-150\u201440-155": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-161": {
+"reason": "procedural",
+"note": ""
+},
+"40-171\u201440-176": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-178": {
+"reason": "administrative",
+"note": "fee schedule"
+},
+"40-179": {
+"reason": "administrative",
+"note": ""
+},
+"40-182\u201440-191": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-192": {
+"reason": "administrative",
+"note": "findings"
+},
+"40-195": {
+"reason": "administrative",
+"note": ""
+},
+"40-198": {
+"reason": "administrative",
+"note": ""
+},
+"40-2": {
+"reason": "administrative",
+"note": ""
+},
+"40-201\u201440-227": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-233": {
+"reason": "administrative",
+"note": ""
+},
+"40-235": {
+"reason": "administrative",
+"note": ""
+},
+"40-236\u201440-249": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-250": {
+"reason": "administrative",
+"note": "policy"
+},
+"40-256\u201440-260": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-264": {
+"reason": "administrative",
+"note": ""
+},
+"40-268": {
+"reason": "administrative",
+"note": ""
+},
+"40-272": {
+"reason": "administrative",
+"note": ""
+},
+"40-274\u201440-280": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-28": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-284": {
+"reason": "administrative",
+"note": ""
+},
+"40-285": {
+"reason": "administrative",
+"note": ""
+},
+"40-291": {
+"reason": "procedural",
+"note": ""
+},
+"40-292": {
+"reason": "other",
+"note": "indemnity; nothing to compute"
+},
+"40-296": {
+"reason": "administrative",
+"note": ""
+},
+"40-300": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-301\u201440-310": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-311": {
+"reason": "administrative",
+"note": ""
+},
+"40-314": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-315\u201440-330": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-332": {
+"reason": "administrative",
+"note": "declaration of policy"
+},
+"40-338\u201440-339": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-33\u201440-40": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-341": {
+"reason": "administrative",
+"note": "purpose and interpretation"
+},
+"40-342.2": {
+"reason": "administrative",
+"note": "inventory of alleys"
+},
+"40-343": {
+"reason": "incorporates-other-code",
+"note": "Public Works Drawing No. 7879-A"
+},
+"40-347\u201440-350": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-355\u201440-360": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-361.1": {
+"reason": "administrative",
+"note": "mobility official's powers"
+},
+"40-364": {
+"reason": "administrative",
+"note": "provisions cumulative"
+},
+"40-366": {
+"reason": "administrative",
+"note": "regulations"
+},
+"40-368": {
+"reason": "procedural",
+"note": "hearing"
+},
+"40-369\u201440-370": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-374": {
+"reason": "incorporates-other-code",
+"note": "metered parking permits under ch. 26"
+},
+"40-379\u201440-390": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-401": {
+"reason": "procedural",
+"note": "city attorney suits"
+},
+"40-402\u201440-430": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-43": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"40-435\u201440-450": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-459": {
+"reason": "administrative",
+"note": "who may issue citations"
+},
+"40-461\u201440-480": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-481": {
+"reason": "definitions-only",
+"note": "adopts LG ch. 284 definitions; used in Ch40RightOfWaySidewalks"
+},
+"40-490": {
+"reason": "judgment",
+"note": "cover 'as much as possible'"
+},
+"40-494": {
+"reason": "judgment",
+"note": "maintenance/environmental standards; its 10-day removal clock is modelled under 40-499"
+},
+"40-49\u201440-54": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-500": {
+"reason": "procedural",
+"note": "stop-work orders"
+},
+"40-506\u201440-550": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-551": {
+"reason": "administrative",
+"note": "scope; cites LG ch. 212 proportionality"
+},
+"40-552": {
+"reason": "definitions-only",
+"note": ""
+},
+"40-563\u201440-580": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-58": {
+"reason": "administrative",
+"note": ""
+},
+"40-582": {
+"reason": "administrative",
+"note": "fund administration"
+},
+"40-584\u201440-600": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-69": {
+"reason": "administrative",
+"note": ""
+},
+"40-70": {
+"reason": "administrative",
+"note": ""
+},
+"40-71": {
+"reason": "administrative",
+"note": ""
+},
+"40-72\u201440-81": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"40-82": {
+"reason": "administrative",
+"note": ""
+},
+"40-89": {
+"reason": "administrative",
+"note": ""
+},
+"40-93": {
+"reason": "administrative",
+"note": ""
+},
+"41-11": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"41-12": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"41-13\u201441-20": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"41-21": {
+"reason": "administrative",
+"note": ""
+},
+"41-25": {
+"reason": "incorporates-other-code",
+"note": "ch. 10 art. V"
+},
+"41-26\u201441-30": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"41-32\u201441-35": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"41-40\u201441-45": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"41-48\u201441-49": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"41-4\u201441-7": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"41-8": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"41-9\u201441-10": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-103\u201442-119": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-10\u201442-19": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-124": {
+"reason": "incorporates-other-code",
+"note": "design manual"
+},
+"42-133": {
+"reason": "incorporates-other-code",
+"note": "applies \u00a7 41-22, covered in Ch41StreetNames"
+},
+"42-135\u201442-144": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-148\u201442-149": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-166\u201442-169": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-171": {
+"reason": "procedural",
+"note": "application contents"
+},
+"42-175": {
+"reason": "judgment",
+"note": ""
+},
+"42-176": {
+"reason": "procedural",
+"note": ""
+},
+"42-195\u201442-196": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-205": {
+"reason": "procedural",
+"note": "council review and recordation"
+},
+"42-209": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-211": {
+"reason": "incorporates-other-code",
+"note": "design manual and plat notes"
+},
+"42-212": {
+"reason": "procedural",
+"note": "plat notations for easements"
+},
+"42-213\u201442-229": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-230": {
+"reason": "procedural",
+"note": "application contents"
+},
+"42-238\u201442-250": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-258": {
+"reason": "incorporates-other-code",
+"note": "parks department standards"
+},
+"42-259": {
+"reason": "administrative",
+"note": ""
+},
+"42-260\u201442-270": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-26\u201442-39": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-275\u201442-600": {
+"reason": "reserved-or-repealed",
+"note": "no \u00a7 42-274 is printed"
+},
+"42-41": {
+"reason": "procedural",
+"note": "application contents"
+},
+"42-43": {
+"reason": "procedural",
+"note": ""
+},
+"42-46": {
+"reason": "procedural",
+"note": ""
+},
+"42-47": {
+"reason": "procedural",
+"note": ""
+},
+"42-48": {
+"reason": "procedural",
+"note": ""
+},
+"42-52": {
+"reason": "procedural",
+"note": "completeness review"
+},
+"42-57\u201442-69": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-6": {
+"reason": "procedural",
+"note": "judicial remedies"
+},
+"42-602": {
+"reason": "administrative",
+"note": "cumulative effect"
+},
+"42-605\u201442-620": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-623\u201442-650": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-655\u201442-700": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"42-8": {
+"reason": "administrative",
+"note": "forms"
+},
+"42-85\u201442-99": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"43-1": {
+"reason": "administrative",
+"note": ""
+},
+"43-10": {
+"reason": "administrative",
+"note": "lease does not excuse compliance"
+},
+"43-11\u201443-30": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"43-39": {
+"reason": "procedural",
+"note": "civil remedies"
+},
+"44-1": {
+"reason": "administrative",
+"note": "savings clause"
+},
+"44-10": {
+"reason": "administrative",
+"note": ""
+},
+"44-105": {
+"reason": "administrative",
+"note": ""
+},
+"44-108": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"44-12": {
+"reason": "administrative",
+"note": ""
+},
+"44-124": {
+"reason": "administrative",
+"note": ""
+},
+"44-14": {
+"reason": "procedural",
+"note": ""
+},
+"44-20": {
+"reason": "procedural",
+"note": ""
+},
+"44-21": {
+"reason": "procedural",
+"note": ""
+},
+"44-23": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"44-3": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"44-31": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"44-6": {
+"reason": "administrative",
+"note": ""
+},
+"44-84": {
+"reason": "administrative",
+"note": ""
+},
+"44-91": {
+"reason": "administrative",
+"note": ""
+},
+"44-92": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-1": {
+"reason": "administrative",
+"note": ""
+},
+"45-10": {
+"reason": "administrative",
+"note": ""
+},
+"45-112": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-113": {
+"reason": "administrative",
+"note": ""
+},
+"45-116": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-118": {
+"reason": "judgment",
+"note": ""
+},
+"45-119": {
+"reason": "judgment",
+"note": ""
+},
+"45-12": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-120": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-125": {
+"reason": "administrative",
+"note": ""
+},
+"45-126": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-133": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-136": {
+"reason": "administrative",
+"note": ""
+},
+"45-137": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-138": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"45-139": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-161": {
+"reason": "administrative",
+"note": ""
+},
+"45-162": {
+"reason": "administrative",
+"note": ""
+},
+"45-163": {
+"reason": "definitions-only",
+"note": ""
+},
+"45-164": {
+"reason": "procedural",
+"note": ""
+},
+"45-165": {
+"reason": "procedural",
+"note": ""
+},
+"45-166": {
+"reason": "administrative",
+"note": ""
+},
+"45-167": {
+"reason": "administrative",
+"note": ""
+},
+"45-168": {
+"reason": "administrative",
+"note": ""
+},
+"45-169": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-17": {
+"reason": "judgment",
+"note": ""
+},
+"45-19": {
+"reason": "other",
+"note": "applies chapter to government drivers"
+},
+"45-20": {
+"reason": "other",
+"note": "applies chapter to push carts and riders"
+},
+"45-201": {
+"reason": "administrative",
+"note": ""
+},
+"45-208": {
+"reason": "administrative",
+"note": ""
+},
+"45-211": {
+"reason": "administrative",
+"note": ""
+},
+"45-213": {
+"reason": "administrative",
+"note": ""
+},
+"45-214": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-23": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-257": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"45-259": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-273": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-289": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-303": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-329": {
+"reason": "administrative",
+"note": ""
+},
+"45-330": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-338": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-344": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-362": {
+"reason": "administrative",
+"note": ""
+},
+"45-363": {
+"reason": "administrative",
+"note": ""
+},
+"45-366": {
+"reason": "administrative",
+"note": ""
+},
+"45-367": {
+"reason": "administrative",
+"note": ""
+},
+"45-368": {
+"reason": "procedural",
+"note": ""
+},
+"45-369": {
+"reason": "judgment",
+"note": ""
+},
+"45-370": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-372": {
+"reason": "procedural",
+"note": ""
+},
+"45-378": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-39": {
+"reason": "administrative",
+"note": ""
+},
+"45-391": {
+"reason": "procedural",
+"note": ""
+},
+"45-4": {
+"reason": "administrative",
+"note": ""
+},
+"45-40": {
+"reason": "administrative",
+"note": ""
+},
+"45-45": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-453": {
+"reason": "administrative",
+"note": ""
+},
+"45-454": {
+"reason": "administrative",
+"note": ""
+},
+"45-455": {
+"reason": "procedural",
+"note": ""
+},
+"45-456": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-461": {
+"reason": "procedural",
+"note": ""
+},
+"45-462": {
+"reason": "procedural",
+"note": ""
+},
+"45-463": {
+"reason": "procedural",
+"note": ""
+},
+"45-466": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-5": {
+"reason": "administrative",
+"note": ""
+},
+"45-59": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-7": {
+"reason": "administrative",
+"note": ""
+},
+"45-71": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"45-72": {
+"reason": "administrative",
+"note": ""
+},
+"45-73": {
+"reason": "administrative",
+"note": ""
+},
+"45-74": {
+"reason": "administrative",
+"note": ""
+},
+"45-75": {
+"reason": "administrative",
+"note": ""
+},
+"45-77": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"45-8": {
+"reason": "administrative",
+"note": ""
+},
+"45-9": {
+"reason": "administrative",
+"note": ""
+},
+"45-94": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-111": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-112": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-118": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-120": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-13": {
+"reason": "administrative",
+"note": "rulemaking authority"
+},
+"46-142": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-144": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-15.4": {
+"reason": "administrative",
+"note": "fee stated only in city fee schedule"
+},
+"46-154": {
+"reason": "procedural",
+"note": "fingerprinting and \u00a7 1-9 hearing, nothing to compute"
+},
+"46-158": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-169": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-177": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-192": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-203": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-205": {
+"reason": "administrative",
+"note": "director devises a decal system"
+},
+"46-206": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-212": {
+"reason": "administrative",
+"note": "reports as director requires"
+},
+"46-213": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-217": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-219": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-244": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-246": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-277": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-279": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-28": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-295": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-305": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-322": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-324": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-325": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-334": {
+"reason": "procedural",
+"note": "application form and fingerprinting"
+},
+"46-343": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-355": {
+"reason": "administrative",
+"note": "director's inspection power"
+},
+"46-356": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-372": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-374": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-38": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-393": {
+"reason": "administrative",
+"note": "fee stated only in city fee schedule"
+},
+"46-395": {
+"reason": "procedural",
+"note": "application form and fingerprinting"
+},
+"46-4.1": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-40": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-404": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-41": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-427": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-460": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-63": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-69": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-71": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"46-73": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-1": {
+"reason": "definitions-only",
+"note": ""
+},
+"47-1001": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-1002": {
+"reason": "other",
+"note": "commercial equivalents table; text garbled in parse"
+},
+"47-102": {
+"reason": "administrative",
+"note": ""
+},
+"47-103": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-121": {
+"reason": "definitions-only",
+"note": ""
+},
+"47-124": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-130": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-142": {
+"reason": "administrative",
+"note": "cost allocation method"
+},
+"47-146": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-15": {
+"reason": "administrative",
+"note": ""
+},
+"47-161": {
+"reason": "definitions-only",
+"note": ""
+},
+"47-167": {
+"reason": "administrative",
+"note": ""
+},
+"47-17": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-172": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-186": {
+"reason": "incorporates-other-code",
+"note": "purpose and policy; adopts federal pretreatment standards"
+},
+"47-19": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-2": {
+"reason": "administrative",
+"note": ""
+},
+"47-202": {
+"reason": "administrative",
+"note": ""
+},
+"47-203": {
+"reason": "procedural",
+"note": ""
+},
+"47-204": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-226": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-25": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-250": {
+"reason": "administrative",
+"note": ""
+},
+"47-259": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-26": {
+"reason": "administrative",
+"note": ""
+},
+"47-266": {
+"reason": "definitions-only",
+"note": ""
+},
+"47-270": {
+"reason": "judgment",
+"note": ""
+},
+"47-274": {
+"reason": "procedural",
+"note": ""
+},
+"47-275": {
+"reason": "procedural",
+"note": ""
+},
+"47-278": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-28": {
+"reason": "administrative",
+"note": ""
+},
+"47-29": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-302": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-311": {
+"reason": "administrative",
+"note": "statement of policy"
+},
+"47-312": {
+"reason": "administrative",
+"note": "authority: LG ch. 395, WA 26.176, Charter"
+},
+"47-314": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-320": {
+"reason": "other",
+"note": "service-unit table not parsed"
+},
+"47-327": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-33": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-331": {
+"reason": "procedural",
+"note": "application contents"
+},
+"47-334": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-340": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-353": {
+"reason": "judgment",
+"note": "project priorities"
+},
+"47-354": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-381": {
+"reason": "administrative",
+"note": ""
+},
+"47-382": {
+"reason": "administrative",
+"note": ""
+},
+"47-383": {
+"reason": "definitions-only",
+"note": "credit definition cites \u00a7 47-42; see credit_definition_repealed"
+},
+"47-385": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-387": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-391": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-394": {
+"reason": "other",
+"note": "service-unit table not parsed"
+},
+"47-396": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-40": {
+"reason": "reserved-or-repealed",
+"note": "range 47-40 to 47-42"
+},
+"47-404": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-411": {
+"reason": "definitions-only",
+"note": ""
+},
+"47-412": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-416": {
+"reason": "administrative",
+"note": "enforcement remedies"
+},
+"47-417": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-418": {
+"reason": "procedural",
+"note": ""
+},
+"47-419": {
+"reason": "administrative",
+"note": ""
+},
+"47-420": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-422": {
+"reason": "procedural",
+"note": ""
+},
+"47-426": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-427": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-428": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-431": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-432": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-433": {
+"reason": "procedural",
+"note": ""
+},
+"47-434": {
+"reason": "administrative",
+"note": "fee set by fee schedule"
+},
+"47-436": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-438": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-44": {
+"reason": "administrative",
+"note": ""
+},
+"47-441": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-451": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-452": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-454": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-455": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-456": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-457": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-465": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-466": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-472": {
+"reason": "procedural",
+"note": ""
+},
+"47-477": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-479": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-481": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-483": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-486": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-487": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-488": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-489": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-490": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-501": {
+"reason": "administrative",
+"note": "manifest form"
+},
+"47-503": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-504": {
+"reason": "administrative",
+"note": ""
+},
+"47-505": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-51": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-511": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-516": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-521": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-524": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-535": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-541": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-546": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-553": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-564": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-565": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-566": {
+"reason": "administrative",
+"note": ""
+},
+"47-567": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-6": {
+"reason": "administrative",
+"note": ""
+},
+"47-603": {
+"reason": "procedural",
+"note": "judicial remedies"
+},
+"47-605": {
+"reason": "administrative",
+"note": "nuisance declaration"
+},
+"47-610": {
+"reason": "administrative",
+"note": ""
+},
+"47-611": {
+"reason": "administrative",
+"note": "cumulative effect"
+},
+"47-612": {
+"reason": "administrative",
+"note": ""
+},
+"47-614": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-633": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-638": {
+"reason": "administrative",
+"note": "fee schedule"
+},
+"47-639": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-651": {
+"reason": "procedural",
+"note": ""
+},
+"47-659": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-66": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-671": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-674": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-675": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-676": {
+"reason": "procedural",
+"note": "recordation"
+},
+"47-677": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-691": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-693": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-694": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-695": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-697": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-711": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-714": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-721": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-725": {
+"reason": "administrative",
+"note": ""
+},
+"47-728": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-729": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-742": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-743": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-761": {
+"reason": "definitions-only",
+"note": ""
+},
+"47-762": {
+"reason": "procedural",
+"note": "application contents"
+},
+"47-763": {
+"reason": "administrative",
+"note": ""
+},
+"47-767": {
+"reason": "incorporates-other-code",
+"note": "effect under HS 361.808"
+},
+"47-769": {
+"reason": "administrative",
+"note": ""
+},
+"47-77": {
+"reason": "administrative",
+"note": ""
+},
+"47-771": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-78": {
+"reason": "procedural",
+"note": ""
+},
+"47-8": {
+"reason": "procedural",
+"note": ""
+},
+"47-80": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-801": {
+"reason": "administrative",
+"note": "findings"
+},
+"47-803": {
+"reason": "incorporates-other-code",
+"note": "adopts LG ch. 552 subch. C"
+},
+"47-804": {
+"reason": "administrative",
+"note": ""
+},
+"47-805": {
+"reason": "administrative",
+"note": ""
+},
+"47-806": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-821": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-826 (second, 47-826 to 47-840 Reserved)": {
+"reason": "reserved-or-repealed",
+"note": "duplicate label; see duplicate_826"
+},
+"47-842": {
+"reason": "checker-removed",
+"note": "listed as covered by the writing agent; the checking agent found its rules not written out and took it out of houstonCites"
+},
+"47-845": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-862": {
+"reason": "administrative",
+"note": "no assumed liability"
+},
+"47-863": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-881": {
+"reason": "administrative",
+"note": ""
+},
+"47-882": {
+"reason": "administrative",
+"note": ""
+},
+"47-883": {
+"reason": "definitions-only",
+"note": ""
+},
+"47-885": {
+"reason": "administrative",
+"note": "service area maps"
+},
+"47-886": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-897": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-905": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"47-91": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"5-103": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"5-126": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"5-146": {
+"reason": "administrative",
+"note": "license does not bar other prosecutions"
+},
+"5-149": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"5-166": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"5-17": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"5-179": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"5-190": {
+"reason": "administrative",
+"note": "must comply with all law"
+},
+"5-31": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"5-4": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"5-50": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"5-60": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"5-74": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"5-82": {
+"reason": "administrative",
+"note": "no vested right"
+},
+"5-86": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"6-103": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"6-120": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"6-123": {
+"reason": "incorporates-other-code",
+"note": "9 C.F.R. part 3 via director's rules"
+},
+"6-125": {
+"reason": "administrative",
+"note": "director's records"
+},
+"6-127": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"6-131": {
+"reason": "administrative",
+"note": "creates committee"
+},
+"6-134": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"6-139": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"6-142": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"6-152": {
+"reason": "procedural",
+"note": "investigation and notice, no deadline"
+},
+"6-156": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"6-159": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"6-162": {
+"reason": "administrative",
+"note": "database"
+},
+"6-163": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"6-164": {
+"reason": "procedural",
+"note": "investigation and order, no deadline"
+},
+"6-2": {
+"reason": "administrative",
+"note": "acceptance of donations"
+},
+"6-2.1": {
+"reason": "administrative",
+"note": "director's rules"
+},
+"6-20": {
+"reason": "administrative",
+"note": ""
+},
+"6-21": {
+"reason": "administrative",
+"note": ""
+},
+"6-22": {
+"reason": "administrative",
+"note": ""
+},
+"6-26": {
+"reason": "administrative",
+"note": "foundation purpose"
+},
+"6-28": {
+"reason": "administrative",
+"note": "compensation, conflicts"
+},
+"6-30": {
+"reason": "administrative",
+"note": ""
+},
+"6-30.1": {
+"reason": "administrative",
+"note": ""
+},
+"6-40": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"6-5": {
+"reason": "administrative",
+"note": "shelter, caretaker, immunizations"
+},
+"6-5.1": {
+"reason": "procedural",
+"note": "surrender acceptance, discretionary"
+},
+"6-56": {
+"reason": "administrative",
+"note": ""
+},
+"6-59": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"6-77": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"6-8": {
+"reason": "administrative",
+"note": "director's duty to destroy and report"
+},
+"6-88": {
+"reason": "administrative",
+"note": "special clinics, fee schedule"
+},
+"6-91": {
+"reason": "administrative",
+"note": "records"
+},
+"6-92": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"6-97": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"7-103": {
+"reason": "procedural",
+"note": "Application contents"
+},
+"7-112": {
+"reason": "procedural",
+"note": "Investigation and notice; no deadline"
+},
+"7-113": {
+"reason": "procedural",
+"note": ""
+},
+"7-114": {
+"reason": "procedural",
+"note": ""
+},
+"7-115": {
+"reason": "procedural",
+"note": ""
+},
+"7-116": {
+"reason": "procedural",
+"note": "No refund of the fee"
+},
+"7-118": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"7-119": {
+"reason": "reserved-or-repealed",
+"note": "\u00a7\u00a7 7-119 to 7-120"
+},
+"7-26": {
+"reason": "reserved-or-repealed",
+"note": "The first \u00a7 7-26 in the Code, repealed (a second \u00a7 7-26 is covered)"
+},
+"7-27": {
+"reason": "reserved-or-repealed",
+"note": "Both entries labelled 7-27 (\u00a7\u00a7 7-27 to 7-50)"
+},
+"7-53": {
+"reason": "administrative",
+"note": ""
+},
+"7-74": {
+"reason": "administrative",
+"note": ""
+},
+"7-77": {
+"reason": "reserved-or-repealed",
+"note": "\u00a7\u00a7 7-77 to 7-80"
+},
+"7-8": {
+"reason": "reserved-or-repealed",
+"note": "\u00a7\u00a7 7-8 to 7-15"
+},
+"7-83": {
+"reason": "procedural",
+"note": "Application contents"
+},
+"7-93": {
+"reason": "administrative",
+"note": ""
+},
+"7-94": {
+"reason": "reserved-or-repealed",
+"note": "\u00a7\u00a7 7-94 to 7-100"
+},
+"8-1": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"8-104": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"8-130": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"8-135": {
+"reason": "judgment",
+"note": "fitness standards"
+},
+"8-138": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"8-148": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"8-175": {
+"reason": "procedural",
+"note": "inspection access"
+},
+"8-178": {
+"reason": "incorporates-other-code",
+"note": "Occ. Code \u00a7 2303.160, 16 TAC \u00a7 85.710"
+},
+"8-184": {
+"reason": "judgment",
+"note": "'insofar as may be practicable'"
+},
+"8-185": {
+"reason": "incorporates-other-code",
+"note": "Transp. Code ch. 683 sales"
+},
+"8-187": {
+"reason": "procedural",
+"note": "cessation transfer"
+},
+"8-2": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"8-28": {
+"reason": "administrative",
+"note": "confidentiality"
+},
+"8-29": {
+"reason": "administrative",
+"note": "enforcement authority"
+},
+"8-32": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"8-56": {
+"reason": "procedural",
+"note": "investigation"
+},
+"8-63": {
+"reason": "administrative",
+"note": "certified copies"
+},
+"8-65": {
+"reason": "administrative",
+"note": "no vested rights"
+},
+"8-67": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"8-83": {
+"reason": "administrative",
+"note": "fee in schedule"
+},
+"8-84": {
+"reason": "procedural",
+"note": "fingerprinting"
+},
+"8-85": {
+"reason": "administrative",
+"note": "license contents"
+},
+"8-90": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"8-95": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-1": {
+"reason": "definitions-only",
+"note": ""
+},
+"9-10": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"9-111": {
+"reason": "administrative",
+"note": ""
+},
+"9-114\u20149-120": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-11\u20149-20": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-125\u20149-140": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-141": {
+"reason": "administrative",
+"note": ""
+},
+"9-143\u20149-160": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-169\u20149-180": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-188\u20149-200": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-2": {
+"reason": "administrative",
+"note": ""
+},
+"9-205": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"9-206\u20149-220": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-21": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"9-222": {
+"reason": "procedural",
+"note": ""
+},
+"9-224": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"9-227\u20149-314": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-23\u20149-30": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-3": {
+"reason": "administrative",
+"note": ""
+},
+"9-31": {
+"reason": "administrative",
+"note": ""
+},
+"9-32": {
+"reason": "incorporates-other-code",
+"note": "chs. 26 and 45 applied as if public streets"
+},
+"9-326": {
+"reason": "administrative",
+"note": ""
+},
+"9-330": {
+"reason": "procedural",
+"note": ""
+},
+"9-339\u20149-350": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-351": {
+"reason": "administrative",
+"note": ""
+},
+"9-353": {
+"reason": "administrative",
+"note": ""
+},
+"9-354": {
+"reason": "administrative",
+"note": ""
+},
+"9-355": {
+"reason": "administrative",
+"note": ""
+},
+"9-357": {
+"reason": "administrative",
+"note": ""
+},
+"9-358": {
+"reason": "administrative",
+"note": ""
+},
+"9-365\u20149-370": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-36\u20149-50": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-371": {
+"reason": "administrative",
+"note": ""
+},
+"9-372": {
+"reason": "administrative",
+"note": ""
+},
+"9-374\u20149-380": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-383": {
+"reason": "procedural",
+"note": ""
+},
+"9-388\u20149-390": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-392": {
+"reason": "procedural",
+"note": ""
+},
+"9-394": {
+"reason": "procedural",
+"note": ""
+},
+"9-396\u20149-400": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-401": {
+"reason": "administrative",
+"note": "map reference"
+},
+"9-406\u20149-500": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-5": {
+"reason": "administrative",
+"note": ""
+},
+"9-501": {
+"reason": "administrative",
+"note": "map reference"
+},
+"9-506\u20149-600": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-6": {
+"reason": "administrative",
+"note": ""
+},
+"9-601": {
+"reason": "administrative",
+"note": "map reference"
+},
+"9-62": {
+"reason": "incorporates-other-code",
+"note": ""
+},
+"9-63\u20149-70": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-701": {
+"reason": "administrative",
+"note": ""
+},
+"9-703": {
+"reason": "administrative",
+"note": ""
+},
+"9-704": {
+"reason": "administrative",
+"note": ""
+},
+"9-705": {
+"reason": "administrative",
+"note": ""
+},
+"9-707": {
+"reason": "administrative",
+"note": ""
+},
+"9-71": {
+"reason": "definitions-only",
+"note": ""
+},
+"9-714\u20149-730": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-731": {
+"reason": "administrative",
+"note": ""
+},
+"9-732": {
+"reason": "administrative",
+"note": ""
+},
+"9-734\u20149-750": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-74\u20149-90": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-753": {
+"reason": "incorporates-other-code",
+"note": "FAA Part 77 submission"
+},
+"9-758": {
+"reason": "administrative",
+"note": "fees in city fee schedule"
+},
+"9-759\u20149-780": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-783": {
+"reason": "procedural",
+"note": ""
+},
+"9-784": {
+"reason": "procedural",
+"note": ""
+},
+"9-786\u20149-800": {
+"reason": "reserved-or-repealed",
+"note": ""
+},
+"9-96\u20149-110": {
+"reason": "reserved-or-repealed",
+"note": ""
+}
+}

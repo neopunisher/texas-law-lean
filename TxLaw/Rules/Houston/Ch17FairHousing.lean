@@ -168,8 +168,12 @@ inductive Conduct where
   | lending (engagedInTransactions : Bool)
   /-- (f)(1)–(2) refusing a reasonable modification or accommodation -/
   | refuseModOrAccommodation (reasonable : Bool)
-  /-- (f)(3)–(4) design and construction, first occupancy after March 13, 1991 -/
-  | design (firstOccupancyAfter1991 coveredDwelling terrainImpractical : Bool)
+  /-- (f)(3) no building entrance on an accessible route, first occupancy after
+  March 13, 1991, "unless it is impractical to do so because of the terrain or
+  unusual characteristics of the site" -/
+  | designEntrance (firstOccupancyAfter1991 coveredDwelling terrainImpractical : Bool)
+  /-- (f)(4) the accessible-design features; the terrain excuse is not repeated -/
+  | designFeatures (firstOccupancyAfter1991 coveredDwelling : Bool)
   /-- (g) coercion or interference; (h) retaliation -/
   | interferenceOrRetaliation
   deriving DecidableEq, Repr
@@ -184,7 +188,8 @@ def offense (c : Conduct) (becauseOfGround : Bool) : Bool :=
   | .statementOrAd => true
   | .lending engaged => engaged && becauseOfGround
   | .refuseModOrAccommodation r => r
-  | .design after covered terrain => after && covered && !terrain
+  | .designEntrance after covered terrain => after && covered && !terrain
+  | .designFeatures after covered => after && covered
   | .interferenceOrRetaliation => true
 
 /-- § 17-12(f)(3)–(4): "for first occupancy after March 13, 1991". -/
@@ -232,7 +237,9 @@ def smallOwnerOccupied (families : Nat) (ownerOccupies : Bool) : Bool :=
 /-- § 17-22(a): a religious organization may limit noncommercial dwellings to,
 or prefer, persons of the same religion, unless membership is restricted on a
 § 17-22(a)(2) ground; (b) a private club may prefer its members for
-noncommercial lodging. -/
+noncommercial lodging. **A choice:** the "unless" proviso is printed in (a)(2)
+(preference) but is applied to (a)(1) (limiting) as well, as in 42 U.S.C.
+§ 3607(a). -/
 def religiousExempt (commercial membershipRestrictedOnGround : Bool) : Bool :=
   !commercial && !membershipRestrictedOnGround
 
@@ -450,6 +457,11 @@ next day it is inside. -/
 example : designRuleApplies (date 1991 3 13) = false ∧ designRuleApplies (date 1991 3 14) = true := by
   decide
 
+/-- The terrain excuse of (f)(3) does not reach the (f)(4) design features. -/
+theorem terrain_excuses_entrance_only :
+    offense (.designEntrance true true true) false = false ∧
+    offense (.designFeatures true true) false = true := by decide
+
 /-- Blockbusting not for profit is not this offense. -/
 example : offense (.blockbusting false) true = false := by decide
 
@@ -535,8 +547,10 @@ theorem cause_and_completion_same_day (filed : Day) (decided : Day) :
 theorem no_cause_statement_controls (v : Bool) : panelFindsCause v true = false := by
   simp [panelFindsCause]
 
-/-- A respondent may have up to 40 days after the charge issues to elect. -/
-example : latestElection (date 2026 5 1) = date 2026 6 10 := by decide
+/-- A respondent served in person on the 20th day may have up to 40 days after
+the charge issues to elect; served by mail, § 17-77(b) adds three days, so 43. -/
+example : latestElection (date 2026 5 1) = date 2026 6 10 ∧
+    plusDays (latestElection (date 2026 5 1)) 3 = date 2026 6 13 := by decide
 
 /-- § 17-51: the later of the practice and the breach starts the two years. -/
 example : privateSuitTimely (date 2024 1 1) (some (date 2025 1 1)) (date 2026 12 31) = true ∧

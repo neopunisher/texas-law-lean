@@ -28,7 +28,8 @@ What the text leaves open, each stated as a theorem:
   leak is repaired "within 30 days", (b)(2) a quarter-rate charge if repaired
   "between 30 and 60 days", (b)(3) half rate "after 60 days". A repair on day
   30 falls in both (1) and (2) (`day_30_in_two_tiers`); one on day 60 is in
-  (2) only. Read with the rule of lenity for the customer, (1) governs.
+  (2) only. Read in the customer's favour (the section is a remedial
+  adjustment), (1) governs; the text itself does not say.
 * **The conservation-rate cliff.** § 47-61(a): a single-family customer using
   "more than 3,000 gallons" is "charged at the incremental rate for all their
   water usage". With any conservation rate below the incremental rate, using
@@ -40,10 +41,14 @@ What the text leaves open, each stated as a theorem:
   average bill, the two can disagree when rates change (`two_hundred_percent_readings`).
 * **A cross-reference with a dot.** § 47-63(e) allows "a fine as described
   under Section 47.7"; there is no § 47.7, and read as § 47-7 it is the
-  tampering fine of up to $500 (`lock_tamper_fine_ref`).
-* **A state citation the corpus lacks.** § 47-88 authorizes long-term contracts
-  "pursuant to the provisions of section 402.021 of the Texas Local Government
-  Code"; no such section is in this project's statutes (`long_term_contract_cite_missing`).
+  tampering fine of up to $500 (`lock_tamper_ref`). A typographical slip whose
+  meaning is plain.
+* **A state citation outside the corpus.** § 47-88 authorizes long-term
+  contracts "pursuant to the provisions of section 402.021 of the Texas Local
+  Government Code"; that section is not in this project's statutes
+  (`long_term_contract_cite_missing`), but neither is any of LG chapter 402
+  (`lg_chapter_402_absent`), so this is a gap in the corpus, not evidence that
+  the ordinance's citation is wrong. Not counted as a finding about the text.
 * **Residential look-back is lopsided.** § 47-65: an error in the customer's
   favour reaches back two years, one in the city's favour three months; a
   non-residential customer two years both ways (`lookback_asymmetry`).
@@ -637,6 +642,15 @@ example : lateInterest 10_000_00 365 = 1_000_00 := by decide
 /-- § 47-88's citation is not among this project's statutes. -/
 theorem long_term_contract_cite_missing : citesExist longTermContractCite = false := by
   decide +kernel
+
+/-- No section of LG chapter 402 is in the corpus at all: the missing citation
+says nothing about whether § 47-88 cites correctly. -/
+def lgChapter402InCorpus : Bool :=
+  (corpus .LG).any fun ch => ch.sections.any fun s => s.label.startsWith "402."
+
+#guard !lgChapter402InCorpus
+
+theorem lg_chapter_402_absent : lgChapter402InCorpus = false := by decide +kernel
 
 /-- § 47-89: 1.9% meter error is tolerated, 2.0% is not; April 1 is the last
 filing day. -/

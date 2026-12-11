@@ -35,14 +35,11 @@ What the text leaves open, each stated as a theorem:
 * **A quorum of six voters.** § 33-212(d) makes seven a quorum and counts the
   non-voting executive secretary toward it, so six of the thirteen voting
   members suffice (`hahc_quorum_six_voters`).
-* **When the 90 days start.** § 33-250(c) runs them from "the scheduled
-  submittal deadline at which a complete application ... was received";
-  § 33-250(e) says they do "not begin until a completed application ... is
-  filed". An application filed ten days before the deadline gets its waiver
-  on different days (`waiver_start_two_readings`).
 * **"Architectural site".** § 33-250(d) denies tax benefits to "any landmark
   or architectural site" granted a waiver; the article defines and uses
-  "archaeological site" (`architectural_site_is_undefined`).
+  "archaeological site" (`architectural_site_is_undefined`). Since (c) grants
+  waivers only to landmarks, archaeological sites and places of worship, the
+  word is almost surely a slip for "archaeological".
 * **The additions rule removes itself.** § 33-241.1(g)'s second sentence, as
   printed, says design guidelines "remove the administrative approval of
   additions provided in subsection (a)"; read without "may", no district with
@@ -50,6 +47,12 @@ What the text leaves open, each stated as a theorem:
 * **60 days per council deferral, or once?** § 33-223(b)(3)c. adds "60 days"
   if the council "defers the application or remands" it; two deferrals give
   either 120 days or 60 (`council_deferrals_two_readings`).
+
+Not a finding: § 33-250(c) runs the 90 days from "the scheduled submittal
+deadline at which a complete application ... was received", and (e) says they
+do "not begin until a completed application ... is filed". (e) is a floor, not
+a start: the submittal deadline at which an application is received is never
+before its filing, so (c) always meets (e) (`waiver_deadline_meets_filing_rule`).
 
 Not modelled: the criteria that call for judgment (character, compatibility,
 "unreasonable economic hardship", "unusual and compelling circumstance"),
@@ -223,8 +226,12 @@ def protectionEnds (perDeferral : Bool) (p : Pending) : Nat :=
   let base := if p.hahcDeferrals = 0 then 181 else if p.hahcDeferrals = 1 then 211 else 241
   let extra := if perDeferral then 60 * p.councilDeferrals else if p.councilDeferrals = 0 then 0 else 60
   let byCount := if p.isDistrict then p.completeDay + base + extra else 1000000
-  optMin (p.rejectedDay.map (· + 1)) (optMin (p.withdrawnDay.map (· + 1))
-    (optMin (p.failedDay.map (· + 1)) byCount))
+  -- (b)(2) withdrawal counts only for a landmark or archaeological site,
+  -- (b)(4) failure only for a district
+  let withdrawn := if p.isDistrict then none else p.withdrawnDay
+  let failed := if p.isDistrict then p.failedDay else none
+  optMin (p.rejectedDay.map (· + 1)) (optMin (withdrawn.map (· + 1))
+    (optMin (failed.map (· + 1)) byCount))
 
 theorem council_deferrals_two_readings :
     let p : Pending := ⟨true, 0, 1, 2, none, none, none⟩
@@ -497,11 +504,14 @@ received". -/
 def waiverDayFromDeadline (deadlineDay : Nat) : Nat := deadlineDay + 90
 
 /-- § 33-250(e): "the 90-day period ... shall not begin until a completed
-application ... is filed". -/
+application ... is filed": the earliest the waiver can fall due. -/
 def waiverDayFromFiling (filedDay : Nat) : Nat := filedDay + 90
 
-theorem waiver_start_two_readings :
-    waiverDayFromFiling 0 = 90 ∧ waiverDayFromDeadline 10 = 100 := by decide
+/-- The deadline at which an application is received is on or after its
+filing, so the (c) day never comes before (e)'s floor. -/
+theorem waiver_deadline_meets_filing_rule (filed deadline : Nat) (h : filed ≤ deadline) :
+    waiverDayFromFiling filed ≤ waiverDayFromDeadline deadline := by
+  simp only [waiverDayFromFiling, waiverDayFromDeadline]; omega
 
 /-- Terms the article defines, for § 33-250(d). -/
 inductive Defined where
@@ -578,13 +588,6 @@ theorem oswphd_no_waiver (s : Status) (d w : Bool) : waiverEligible s d true w =
 
 namespace CaseLaw
 
-def waiverStart : OpenQuestion where
-  sections := [(.LG, "211.003")]
-  question := "Houston Code § 33-250(c), (e): does the 90-day waiver period run from \
-    the filing of a complete application or from the submittal deadline at which it was \
-    received?"
-  assumed := "Both modelled (`waiverDayFromFiling`, `waiverDayFromDeadline`)."
-
 def councilDeferral : OpenQuestion where
   sections := [(.LG, "211.003")]
   question := "Houston Code § 33-223(b)(3)c.: are 60 days added for each council \
@@ -597,7 +600,6 @@ def guidelinesRemoveAdditions : OpenQuestion where
     approval of additions in every district, as printed, or only where they so provide?"
   assumed := "Both modelled (`additionsAdministrative`)."
 
-theorem waiverStart_settled : Settled waiverStart := sorry
 theorem councilDeferral_settled : Settled councilDeferral := sorry
 theorem guidelinesRemoveAdditions_settled : Settled guidelinesRemoveAdditions := sorry
 

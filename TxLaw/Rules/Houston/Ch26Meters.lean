@@ -263,7 +263,11 @@ commercial vehicle ...; (2) Utilize a ... zone for any purpose other than the
 expeditious loading or unloading ... from a commercial vehicle; (3) Park any
 commercial vehicle ... without either ... a current and valid ... permit ... or
 ... Paying the meter fee ...; or (4) Park ... in excess of that allowed for the
-class of permit held or ... the maximum time allowed by the meter." -/
+class of permit held or ... the maximum time allowed by the meter." The two ways
+in are § 26-223's ("pursuant to a permit ... or by payment of the meter fee as
+provided in section 26-228") and § 26-228's conditions on the meter route
+("expeditiously loaded or unloaded", meters "not allowed to expire", not "in
+excess of the maximum time allowed as posted on the meter"). -/
 def offense26_222 (postedHours commercial loading : Bool) (b : Basis) (minutes : Nat) : Bool :=
   postedHours &&
     (!commercial || !loading ||

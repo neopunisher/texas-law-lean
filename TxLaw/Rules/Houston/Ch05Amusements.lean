@@ -38,22 +38,30 @@ What the text leaves open, each stated as a theorem:
   (`literal_51b_swallows_56c`), and a 17-year-old whom § 5-56(c) lets stay
   after 8 p.m. is one the operator may not admit (`seventeen_year_old_conflict`).
   Read by its heading, (b) is confined to Class A and § 5-56(c) governs Class B.
-  Both readings are modelled.
+  § 5-56(a), "In addition to the other provisions of this article", favors the
+  literal reading, which leaves § 5-56(c) with nothing to do. Both readings are
+  modelled.
 * **"Two security officers for each 100 persons"** (§ 5-56(g)) read per whole
   hundred requires none for 99 patrons and two for 199; read per hundred or part,
   two and four (`security_readings_differ`).
 * **The 12-hour readmission rule** (§ 5-56(f)) never matters on an ordinary
   day, since the hall may open only from noon to midnight; on December 31,
-  when it may run to 1 a.m., a patron admitted at noon could be readmitted
-  after midnight under the 12-hour clause but not under "shall not be granted
+  when it may run to 1 a.m., a patron admitted at 12:30 p.m. could be readmitted
+  at 12:30 a.m. under the 12-hour clause but not under "shall not be granted
   readmission privileges under any circumstances" (`new_year_readmission`).
+  Read as barring in-and-out privileges within one admission, the second clause
+  agrees with the first, and the conflict is confined to that hour.
 * **"Other than 22 calibre"** (§ 5-120(a)) bars a .17 calibre rifle as well as
   a larger one, although the special permit (§ 5-121) speaks only of calibres
   "larger" than .22 (`smaller_rifle_barred`).
 * **"No shot larger than No. 7 1/2"** (§ 5-124). Shot numbers run backwards:
-  No. 11 shot is smaller than No. 7 1/2. Read by pellet size, the tethered-gun
-  exception's "No. 11 shot or smaller" is allowed; read by the number, it is
-  barred, and the exception can never be used (`number_reading_kills_tethered`).
+  No. 11 shot is smaller than No. 7 1/2. Read by pellet size throughout, the two
+  shot clauses fit (`size_reading_fits_tethered`). Read by the number throughout,
+  they do not conflict, but the tethered exception's "No. 11 shot or smaller"
+  adds nothing (`consistent_number_reading_vacuous`) and large shot is allowed.
+  Only a mixed reading, the first clause by number and the exception by size,
+  leaves the exception unusable (`number_reading_kills_tethered`). The size
+  reading is the natural one.
 * **The tethered exception leaves houses out.** It lifts the distance
   requirement for "streets, alleys, public grounds or business district" but not
   for a house, so a tethered club still needs 300 yards from any house, unless
@@ -64,11 +72,14 @@ What the text leaves open, each stated as a theorem:
   penalty and has no subsections, and even § 5-84, the dance hall revocation
   section, ends at (e) (`revocation_reference_broken`, checked against the
   parsed Code by `#guard`).
-* **§ 5-175(a) and § 5-171.** § 5-175(a) addresses a place with "five or fewer
-  random generator machines", which includes a place with none and a place with
-  fewer than six amusement redemption machines, which is no game room; but
-  § 5-171 says Division 2 applies only "to game rooms with only a city license"
-  (`window_rule_outside_division`, `five_or_fewer_includes_zero`).
+* **§ 5-175(a) and § 5-171.** § 5-175(a) addresses "any building, facility, or
+  other place that contains five or fewer random generator machines", which
+  includes a place with none (where (b) expressly exempts game rooms without
+  such machines and (a) does not), and a place with fewer than six amusement
+  redemption machines, which is no game room. But § 5-171 says Division 2
+  applies only "to game rooms with only a city license", so (a) reaches only
+  game rooms holding five or fewer of these machines, not the smaller places
+  its words describe (`window_rule_outside_division`, `five_or_fewer_includes_zero`).
 * **§ 5-188 counts days for a license "required by this division"**, but its
   Division 3 requires no license; the license is required by § 5-162, in
   Division 1 (`penalty_reference_misplaced`). Read as "this article".
@@ -249,9 +260,10 @@ def operatorOffense51bHeading (c : HallClass) (a : Attendee) (m : Nat) : Bool :=
 /-- § 5-56(b): teenage dance halls "shall not operate between the hours of 12:00
 midnight and 12:00 noon; provided, however, on the thirty-first day of December
 ... may operate until 1:00 a.m. on the first day of January". `jan1`: the minute
-is on January 1. **A choice:** midnight and noon both closed; 1:00 a.m. open. -/
+is on January 1. **A choice:** midnight and noon both closed on an ordinary day;
+on January 1 the hall runs on through midnight, and 1:00 a.m. is open. -/
 def teenHallMayOperate (jan1 : Bool) (m : Nat) : Bool :=
-  decide (hm 12 0 < m) || (jan1 && decide (0 < m ∧ m ≤ hm 1 0))
+  decide (hm 12 0 < m) || (jan1 && decide (m ≤ hm 1 0))
 
 /-- § 5-56(c): the night precedes a regular school day, or a school holiday or
 vacation day. -/
@@ -267,9 +279,10 @@ def teenCutoffAge : NightKind → Nat
 
 /-- § 5-56(c): "no person under 17 [15] years of age shall be permitted to remain
 in a teenage dance hall after 8:00 p.m. unless accompanied". "After" excludes
-8:00 p.m.; the hall closes at midnight, so the evening is the only "after". -/
+8:00 p.m.; it runs to closing, which is midnight, or 1:00 a.m. on January 1
+(§ 5-56(b)), so the minutes up to 1:00 a.m. are "after 8:00 p.m." too. -/
 def teenCurfew56c (k : NightKind) (a : Attendee) (m : Nat) : Bool :=
-  decide (a.age < teenCutoffAge k) && !a.accompanied && decide (hm 20 0 < m)
+  decide (a.age < teenCutoffAge k) && !a.accompanied && decide (hm 20 0 < m ∨ m ≤ hm 1 0)
 
 /-- § 5-56(d): "All persons over 20 years of age shall be refused admission ...
 unless they are a parent or legal guardian accompanying a minor". -/
@@ -475,8 +488,9 @@ structure Gun where
 
 /-- § 5-120(a), (b): a rifle must be .22 calibre and chambered no larger than
 .22 rim fire long rifle; a pistol the same, unless the gallery holds a § 5-121
-special permit, and then no larger than the permit's maximum calibre.
-§ 5-122: indoor trap ranges are excepted. -/
+special permit, and then no larger than the permit's maximum calibre (the
+permit's cartridge-power limit, § 5-120(b)(2), is not modelled). § 5-122: indoor
+trap ranges are excepted. -/
 def gunAllowed (g : Gun) (specialMax : Option Nat) (indoorTrap : Bool) : Bool :=
   indoorTrap ||
   if g.rifle then g.calibre == 22 && !g.overTwentyTwoLR
@@ -814,14 +828,14 @@ theorem twelve_hours_exceed_opening (a b : Nat) (ha : teenHallMayOperate false a
   simp only [dayMinutes] at hb'
   exact decide_eq_false (by omega)
 
-/-- On December 31, a patron admitted at noon (minute 720) could come back at
-12:30 a.m. January 1 (minute 1470 from the same origin) under the 12-hour clause,
-while the hall is still lawfully open; the "under any circumstances" clause
-forbids it. -/
+/-- On December 31, a patron admitted at 12:30 p.m. (minute 750) could come back
+at 12:30 a.m. January 1 (minute 1470 from the same origin) under the 12-hour
+clause, while the hall is still lawfully open; the "under any circumstances"
+clause forbids it. -/
 theorem new_year_readmission :
-    teenHallMayOperate true (hm 0 30) = true ∧
-    readmissionOkTwelveHour (hm 12 0) (dayMinutes + hm 0 30) = true ∧
-    readmissionOkNever (hm 12 0) (dayMinutes + hm 0 30) = false := by decide
+    teenHallMayOperate false (hm 12 30) = true ∧ teenHallMayOperate true (hm 0 30) = true ∧
+    readmissionOkTwelveHour (hm 12 30) (dayMinutes + hm 0 30) = true ∧
+    readmissionOkNever (hm 12 30) (dayMinutes + hm 0 30) = false := by decide
 
 /-- § 5-56(g): the two readings of "two ... for each 100 persons". -/
 theorem security_readings_differ :
@@ -897,9 +911,21 @@ theorem open_until_half_past (sunrise m : Nat) (h : m < hm 0 30) :
     closedBeforeDaylight sunrise m = false := by
   simp only [closedBeforeDaylight, decide_eq_false_iff_not]; omega
 
+/-- A gallery meeting every § 5-118 measurement with a 1/4-inch inclined plate. -/
+def sampleGallery : Gallery :=
+  { masonryInches := 6, boardInches := 0, steelSixteenths := 0, baffleSixteenths := 4,
+    baffleDepthInches := 60, baffleDistInches := 180, baffleBoarded := false,
+    stopSixteenths := 4, stopExtendInches := 8, stopAngle := 45, housingInches := 12,
+    sandInches := 6, vertical1957 := false, railInches := 36 }
+
 /-- A 1957 vertical stop plate must be thicker (5/16 against 1/4 inch) and housed
-three times as far (36 against 12 inches) as a new inclined one. -/
-theorem vertical_plate_stricter : (4 : Nat) < 5 ∧ 12 * 3 = 36 := by decide
+three times as far (36 against 12 inches) as a new inclined one: the same 1/4-inch
+plate and one-foot housing pass when inclined and fail when vertical. -/
+theorem vertical_plate_stricter :
+    galleryOk sampleGallery = true ∧
+    stopPlateOk { sampleGallery with vertical1957 := true } = false ∧
+    stopPlateOk { sampleGallery with
+      vertical1957 := true, stopSixteenths := 5, housingInches := 36 } = true := by decide
 
 /-- "Other than 22 calibre": a .17 rifle is barred, though smaller than a .22. -/
 theorem smaller_rifle_barred :
@@ -920,8 +946,9 @@ theorem special_permit_not_for_rifles (c : Nat) (o : Bool) (mx : Nat) (h : c ≠
 example : acousticEngineerQualifies 50 true = true ∧ acousticEngineerQualifies 49 true = false := by
   decide
 
-/-- Under the number reading of "no shot larger than No. 7 1/2", no club can use
-the tethered exception, because it requires No. 11 shot or smaller. -/
+/-- Read by the number in its first clause but by pellet size in the tethered
+exception ("No. 11 shot or smaller"), "no shot larger than No. 7 1/2" leaves no
+club able to use the exception. -/
 theorem number_reading_kills_tethered (c : SkeetClub) :
     ¬ (shotOkByNumber c = true ∧ tetheredQualifies c = true) := by
   simp only [shotOkByNumber, tetheredQualifies, Bool.and_eq_true, decide_eq_true_eq]
@@ -931,6 +958,18 @@ theorem number_reading_kills_tethered (c : SkeetClub) :
 theorem size_reading_fits_tethered (c : SkeetClub) (h : tetheredQualifies c = true) :
     shotOkBySize c = true := by
   simp only [shotOkBySize, tetheredQualifies, Bool.and_eq_true, decide_eq_true_eq] at *
+  omega
+
+/-- The tethered exception's shot words read by the number too: "No. 11 shot or
+smaller" means No. 11 or any lower number. -/
+def tetheredShotByNumber (c : SkeetClub) : Bool := c.shotNumberHalves ≤ 22
+
+/-- Read consistently by the number, the two shot clauses do not conflict, but the
+exception's shot condition adds nothing: every shot the first clause allows
+already meets it. -/
+theorem consistent_number_reading_vacuous (c : SkeetClub) (h : shotOkByNumber c = true) :
+    tetheredShotByNumber c = true := by
+  simp only [shotOkByNumber, tetheredShotByNumber, decide_eq_true_eq] at *
   omega
 
 /-- A tethered .310 club, No. 11 shot, 400 feet downrange, with a house 200 feet
@@ -969,10 +1008,12 @@ example : isGameRoom 5 = false ∧ isGameRoom 6 = true := by decide
 theorem five_or_fewer_includes_zero : fiveOrFewerRuleReaches 0 = true := by decide
 
 /-- A place with three random generator machines and nothing else is not a game
-room, so § 5-171 puts it outside Division 2, though § 5-175(a) is written for it. -/
+room, so § 5-171 puts it outside Division 2, though § 5-175(a)'s words reach it;
+a game room with three of them among its machines is reached. -/
 theorem window_rule_outside_division :
     fiveOrFewerRuleReaches 3 = true ∧ isGameRoom 3 = false ∧
-    division2Applies (isGameRoom 3) false = false := by decide
+    division2Applies (isGameRoom 3) false = false ∧
+    division2Applies (isGameRoom 8) false = true := by decide
 
 /-- A game room that also holds a county permit is outside Division 2 entirely:
 no sign, window or display rule of §§ 5-172 to 5-178 reaches it by § 5-171. -/

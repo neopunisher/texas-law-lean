@@ -37,4 +37,15 @@ def dwiUsablePriors : PE.DwiGrading.Case :=
 #rejected "As indicted and pleaded (set aside): felony of the third degree" :
   PE.DwiGrading.gradeOn committed dwi = some .third
 
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by §§ 49.04–49.09 as in force from 1 September 2001 (version v2001)" :
+  PE.DwiGrading.versionOn committed = some .v2001
+
+-- The same record on either side of H.B. 51 (eff. 1 Sept 2005), which repealed former
+-- § 49.09(e): after it the 1979 prior counts, and the offense is a felony.
+#claim "The same record: Class A on 31 August 2005, third degree from 1 September 2005 (H.B. 51 repealed (e))" :
+  PE.DwiGrading.gradeOn (date 2005 8 31) dwi = some Grade.classA ∧
+  PE.DwiGrading.gradeOn (date 2005 9 1) dwi = some Grade.third
+
 end Cases.ExParteSparks

@@ -23,4 +23,9 @@ def theft : Theft.Facts := { value := 20_000_00 }
 #claim "The same under today's text (undated rule)" :
   Theft.grade theft = .second
 
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "No modelled version of § 31.03(e)–(f-2) reaches 9 January 1990 (the earliest is from 1 September 2011)" :
+  Theft.versionOn committed = none
+
 end Cases.ThomasonVState

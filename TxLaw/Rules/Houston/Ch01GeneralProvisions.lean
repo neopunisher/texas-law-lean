@@ -19,14 +19,22 @@ Money is in cents where the CPI rounds, in dollars elsewhere.
 
 What the text leaves open, each stated as a theorem:
 
-* **The general penalty cannot always obey its own proviso.** § 1-6(a) caps
-  the fine at $500 and adds that "no penalty shall be greater or less than the
-  penalty provided for the same or a similar offense under the laws of the
-  state". Where the state penalty is a Class B fine of up to $2,000, no fine
-  meets both (`general_penalty_proviso_conflict`).
-* **§ 1-6(b)'s knowing rule never reaches the general penalty.** It applies
-  only where "the offense is punishable by a fine exceeding $500.00", which the
-  general penalty never is (`knowing_rule_never_reaches_general_penalty`).
+* **The general penalty's proviso reads two ways.** § 1-6(a) caps the fine at
+  $500 and adds that "no penalty shall be greater or less than the penalty
+  provided for the same or a similar offense under the laws of the state".
+  If "the penalty" is the state's highest fine, then where the state fine runs
+  to $2,000 (a Class B misdemeanor) no fine meets both
+  (`general_penalty_proviso_conflict`). If it is the state's range, every fine
+  up to $500 lies inside a $0–$2,000 range and there is no conflict
+  (`proviso_range_reading_no_conflict`). A Class B offense also carries jail,
+  which no ordinance fine can match, which favours the range reading.
+
+Not a finding: § 1-6(b)'s knowing rule applies only where "the offense is
+punishable by a fine exceeding $500.00", so it never reaches the general
+penalty (`knowing_rule_never_reaches_general_penalty`). That is by design: it
+tracks Penal Code § 6.02(f), made applicable by § 1-2(b), which forbids an
+ordinance punishable by more than the Class C fine from dispensing with a
+culpable mental state.
 * **Computation of time speaks only of time *before* proceedings.** § 1-2
   counts "a certain length of time before any proceedings"; the Code's
   deadlines that run *after* an event (§ 1-9's 30 days, § 1-12's 30-day grace)
@@ -191,12 +199,21 @@ highest fine. -/
 def meetsGeneralPenalty (state : Option Nat) (f : Nat) : Prop :=
   f ≤ generalFineCap ∧ ∀ p, state = some p → f = p
 
-/-- A Class B misdemeanor under state law carries a fine of up to $2,000; no
-fine meets both the $500 cap and the proviso. -/
+/-- A Class B misdemeanor under state law carries a fine of up to $2,000; read
+as comparing highest fines, no fine meets both the $500 cap and the proviso. -/
 theorem general_penalty_proviso_conflict : ¬ ∃ f, meetsGeneralPenalty (some 2000) f := by
   rintro ⟨f, h1, h2⟩
   have := h2 2000 rfl
   simp [generalFineCap] at h1; omega
+
+/-- § 1-6(a) proviso, second reading: the city fine must lie within the state's
+range for the same offense, here `0` to the state's highest fine `p`. -/
+def meetsGeneralPenaltyRange (state : Option Nat) (f : Nat) : Prop :=
+  f ≤ generalFineCap ∧ ∀ p, state = some p → f ≤ p
+
+/-- On the range reading a $500 fine meets the section beside a $2,000 state fine. -/
+theorem proviso_range_reading_no_conflict : meetsGeneralPenaltyRange (some 2000) 500 :=
+  ⟨Nat.le_refl _, fun _ hp => by cases hp; decide⟩
 
 /-- With no state counterpart, every fine up to $500 meets the section. -/
 theorem general_penalty_without_state (f : Nat) (h : f ≤ 500) : meetsGeneralPenalty none f :=
@@ -276,7 +293,7 @@ structure History where
   convictedAgo : Option Nat := none
   /-- months since release from confinement for it -/
   releasedAgo : Option Nat := none
-  /-- jail or prison time for it fell within the period -/
+  /-- the conviction is of a felony (for § 1-10(a)(3)'s two- and five-year periods) -/
   felony : Bool := false
   /-- on deferred adjudication; `some m`: supervision completed `m` months ago;
   `none` inside: still under supervision -/
@@ -401,10 +418,11 @@ theorem no_declaration_no_renewal : mayIssue .renewal false = false := rfl
 ... if ... filed or tendered for filing within the 30 day period following the
 last day otherwise authorized" and the failure "was based upon an error or
 misunderstanding and was not the result of a conscious indifference".
-`barred`: § 1-12(e), a superseding state or federal law forbids it. -/
+`barred`: § 1-12(e), a superseding state or federal law forbids the late
+filing; it does not touch a timely one. -/
 def mustAcceptRenewal (lastDay filedDay : Nat) (errorNotIndifference barred : Bool) : Bool :=
-  !barred && (decide (filedDay ≤ lastDay) ||
-    (decide (filedDay ≤ lastDay + 30) && errorNotIndifference))
+  decide (filedDay ≤ lastDay) ||
+    (!barred && decide (filedDay ≤ lastDay + 30) && errorNotIndifference)
 
 /-- § 1-12(c): "A permit renewal issued under this section shall not be
 retroactive". Business is lawful on `day` only while the old permit ran or
@@ -525,23 +543,30 @@ inductive Sub where
   deriving DecidableEq, Repr
 
 /-- § 1-15(e): the results are "used to determine compliance with section
-1-10". The § 1-10 paragraph that gives the grounds for each. -/
-def groundsIn : Checked → Sub × Nat
-  | .ch8ArtII => (.a, 1) | .wreckerDriver => (.a, 2) | .gameRoom => (.a, 3)
-  | .preciousMetals => (.a, 5) | .privateStorageLot => (.b, 1)
-  | .sobEntertainerManager => (.b, 2) | .valetParking => (.b, 4)
-  | .vehicleImmobilization => (.b, 5) | .boardingHome => (.b, 6)
-  | .danceHall => (.b, 7) | .byob => (.b, 10) | .ch46OrSgt => (.c, 1)
-  | .metalRecycler => (.c, 2)
+1-10". The § 1-10 paragraphs that give the grounds for each: metal recyclers
+have two, (b)(9) for misdemeanors "greater than a Class C" and (c)(2) for
+felonies. (Several of these businesses also appear in the (b)(8) table of
+occupational permits; that table is not listed here.) -/
+def groundsIn : Checked → List (Sub × Nat)
+  | .ch8ArtII => [(.a, 1)] | .wreckerDriver => [(.a, 2)] | .gameRoom => [(.a, 3)]
+  | .preciousMetals => [(.a, 5)] | .privateStorageLot => [(.b, 1)]
+  | .sobEntertainerManager => [(.b, 2)] | .valetParking => [(.b, 4)]
+  | .vehicleImmobilization => [(.b, 5)] | .boardingHome => [(.b, 6)]
+  | .danceHall => [(.b, 7)] | .byob => [(.b, 10)] | .ch46OrSgt => [(.c, 1)]
+  | .metalRecycler => [(.b, 9), (.c, 2)]
 
 /-- § 1-15(c): fingerprints are required for these. -/
 def fingerprintsRequired (_c : Checked) : Bool := true
 
 /-- Each of the thirteen authorizations checked under § 1-15 has its own
-paragraph of grounds in § 1-10; no two share one. -/
+paragraphs of grounds in § 1-10; no two share them. -/
 theorem checks_match_grounds_one_to_one (c d : Checked) (h : groundsIn c = groundsIn d) :
     c = d := by
   cases c <;> cases d <;> simp_all [groundsIn]
+
+/-- A metal recycler's license is checked against two look-back periods:
+five years for (b)(9), ten for (c)(2). -/
+example : groundsIn .metalRecycler = [(.b, 9), (.c, 2)] := rfl
 
 /-! ### Questions for case law -/
 
@@ -550,10 +575,12 @@ namespace CaseLaw
 def provisoDirection : OpenQuestion where
   sections := [(.LG, "54.001")]
   question := "Houston Code § 1-6(a): when the state penalty for the same offense exceeds \
-    $500, does the proviso that no penalty be 'greater or less' than the state's raise the \
-    general penalty, or does the $500 cap control?"
-  assumed := "Both stated (`meetsGeneralPenalty`); no fine satisfies both where the state \
-    fine is higher (`general_penalty_proviso_conflict`)."
+    $500, is the proviso that no penalty be 'greater or less' than the state's a comparison \
+    of highest fines (which no fine within the $500 cap can meet) or a requirement that the \
+    city fine fall within the state's range?"
+  assumed := "Both stated (`meetsGeneralPenalty`, `meetsGeneralPenaltyRange`); they part \
+    where the state fine is higher (`general_penalty_proviso_conflict`, \
+    `proviso_range_reading_no_conflict`)."
 
 def computationAfterEvent : OpenQuestion where
   sections := [(.OC, "53.021")]

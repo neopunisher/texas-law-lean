@@ -45,4 +45,9 @@ def suit : CP.TheftLiabilityAct.Facts :=
 #claim "Judgment for $4,300 in damages" :
   CP.TheftLiabilityAct.recoveryEither suit = 4_300_00
 
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by § 31.03(e)–(f-2) as in force from 29 May 2023 (version v2023)" :
+  Theft.versionOn committed = some .v2023
+
 end Cases.CatalyticConverter

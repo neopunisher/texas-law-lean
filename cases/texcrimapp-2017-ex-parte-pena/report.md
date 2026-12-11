@@ -10,15 +10,24 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, fails under today's text: Over 400 grams of cocaine with intent to deliver is a first degree felony (§ 481.112(f))  
+- ✗ **fails**: Over 400 grams of cocaine with intent to deliver is a first degree felony (§ 481.112(f))  
   `HS.ControlledSubstanceDelivery.gradeOn committed offense.group offense.weight = some (some Grade.first) ∧
   HS.ControlledSubstanceDelivery.subOn committed offense.group offense.weight =
     some HS.ControlledSubstanceDelivery.Sub.f`
-  — amended since 2013-02-27 and not accounted for: 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114
+  — dated rule: checked against the text in force on 2013-02-27; the 39 later amendments to its sections are accounted for
   — other cited sections amended since: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; and 14 more
-- ◌ stale, holds under today's text: 15 years is the statutory minimum  
+- ✓ proved: 15 years is the statutory minimum  
   `Option.map (fun x => x.min) (HS.ControlledSubstanceDelivery.punishedAsOn committed offense) = some (Term.years 15)`
-  — amended since 2013-02-27 and not accounted for: 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114
+  — dated rule: checked against the text in force on 2013-02-27; the 39 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; and 14 more
+- ✓ proved: Governed by §§ 481.112–481.114 as in force from 1 September 2011 (version v2011)  
+  `HS.ControlledSubstanceDelivery.versionOn committed = some HS.ControlledSubstanceDelivery.Version.v2011`
+  — dated rule: checked against the text in force on 2013-02-27; the 39 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; and 14 more
+- ✓ proved: The same 400 grams: no named degree on 31 August 2023, first degree from 1 September 2023 (H.B. 6)  
+  `HS.ControlledSubstanceDelivery.gradeOn (date 2023 8 31) offense.group offense.weight = some none ∧
+  HS.ControlledSubstanceDelivery.gradeOn (date 2023 9 1) offense.group offense.weight = some (some Grade.first)`
+  — dated rule: checked against the text in force on 2013-02-27; the 39 later amendments to its sections are accounted for
   — other cited sections amended since: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; and 14 more
 
 ## TxLaw.Rules.HS.ControlledSubstanceDelivery

@@ -44,10 +44,14 @@ What the text leaves open, each stated as a theorem:
   without a bond it does not stay enforcement (§ 16-67(a)), so an appeal does
   not hold off the added fine (`appeal_does_not_stop_added_fine`).
 * **Equal shares and the cost cap.** § 16-8(c)(4) apportions a short fund
-  "equally on the basis of the total number" of crossings, yet no school may be
-  paid "greater than its actual service costs". A crossing that costs less than
-  the equal share leaves money unspent that the text does not redistribute,
-  while other crossings go short (`equal_share_strands_money`).
+  "equally on the basis of the total number" of crossings, yet no school or
+  district may be paid "greater than its actual service costs". A school whose
+  crossings cost less than their equal shares leaves money that the text does
+  not redistribute: not to the elementary schools still short, and not to
+  secondary crossings, which take only what remains "after full payment" of the
+  elementary costs (`equal_share_strands_money`). The money stays in the fund;
+  § 16-8(c)(1) lets a "surplus" go to other uses only once crossing guards "have
+  been funded", which they have not.
 * **One fee per half day.** § 16-44(c) lets appointed counsel take one fee for
   each half day in court, whatever the number of cases, so a third appearance in
   a day pays nothing (`third_appearance_unpaid`), and the most for a day is
@@ -134,7 +138,9 @@ def substitutePay (minDailyFullTime : Cents) (days : Nat) (certified : Bool) : C
 
 /-! ### § 16-8: the child safety fund -/
 
-/-- § 16-8(c)(4): a crossing-guard application, with its approved allowable cost. -/
+/-- § 16-8(c)(4): a crossing-guard application, with its approved allowable cost.
+**A choice:** the cost cap is stated per "school district or school"; each crossing
+here stands for a school with one crossing, so the cap falls on the crossing. -/
 structure Crossing where
   elementary : Bool
   cost : Cents
@@ -151,13 +157,17 @@ def payTier (pool : Cents) (cs : List Crossing) : List Cents :=
   let total := (cs.map (·.cost)).sum
   if total ≤ pool then cs.map (·.cost) else cs.map (cappedShare pool cs.length)
 
-/-- § 16-8(c)(4): elementary first "to cover the full costs"; what remains to
-secondary crossings "in the same manner". Returns the two tiers' payments. -/
+/-- § 16-8(c)(4): elementary first "to cover the full costs"; only "In the event
+that the monies available in the fund are sufficient to pay the full costs of
+elementary school crossing guard services" do "the funds remaining after full
+payment" go to secondary crossings "in the same manner". Returns the two tiers'
+payments. -/
 def payGuards (fund : Cents) (cs : List Crossing) : List Cents × List Cents :=
   let el := cs.filter (·.elementary)
   let sec := cs.filter (!·.elementary)
-  let pe := payTier fund el
-  (pe, payTier (fund - pe.sum) sec)
+  let elTotal := (el.map (·.cost)).sum
+  let secPool := if elTotal ≤ fund then fund - elTotal else 0
+  (payTier fund el, payTier secPool sec)
 
 /-- § 16-8(c)(1): crossing guards are "the first priority"; nothing goes to
 administrative expenses or other child services "unless a surplus of funding
@@ -409,13 +419,15 @@ theorem substitute_needs_certificate (r : Cents) (d : Nat) : substitutePay r d f
 example : payGuards 1_000 [⟨true, 300⟩, ⟨true, 300⟩, ⟨false, 600⟩] = ([300, 300], [400]) := by
   decide
 
-/-- A short fund, $900 for three elementary crossings costing $100, $500 and $600:
-the equal share is $300, capped at $100 for the cheap one, so $700 is paid and
-$200 sits unspent while two crossings are short. -/
+/-- A short fund, $900 for three elementary schools with one crossing each, costing
+$100, $500 and $600, and a secondary crossing costing $50: the equal share is $300,
+capped at $100 for the cheap school, so $700 is paid; the $200 left over goes
+neither to the two elementary schools still short nor, since elementary costs were
+not met in full, to the secondary crossing. -/
 theorem equal_share_strands_money :
-    let cs : List Crossing := [⟨true, 100⟩, ⟨true, 500⟩, ⟨true, 600⟩]
+    let cs : List Crossing := [⟨true, 100⟩, ⟨true, 500⟩, ⟨true, 600⟩, ⟨false, 50⟩]
     (payGuards 900 cs).1 = [100, 300, 300] ∧ (payGuards 900 cs).1.sum = 700 ∧
-    (payGuards 900 cs).2 = [] := by decide
+    (payGuards 900 cs).2 = [0] := by decide
 
 /-- A tier never receives more than its pool when the pool is short, and each
 crossing never more than its cost. -/

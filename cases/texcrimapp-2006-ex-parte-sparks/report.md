@@ -10,19 +10,28 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, holds under today's text: Not a felony: the 2003 offense 'could have been no more than a Class A misdemeanor'  
+- ✓ proved: Not a felony: the 2003 offense 'could have been no more than a Class A misdemeanor'  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classA`
-  — amended since 2003-05-03 and not accounted for: 2003-09-01 (act): PE 49.09; 2005-09-01 (act): PE 49.09; 2005-09-01 H.B. 51: PE 49.09; 2007-09-01 H.B. 1212: PE 49.09; 2011-09-01 H.B. 1199: PE 49.04, PE 49.09; 2015-09-01 H.B. 2246: PE 49.09; and 8 more
-  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, PE 49.045, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 44 more
-- ◌ stale, holds under today's text: Class A misdemeanor on the one usable prior (§ 49.09(a))  
+  — dated rule: checked against the text in force on 2003-05-03; the 91 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 43 more
+- ✓ proved: Class A misdemeanor on the one usable prior (§ 49.09(a))  
   `PE.DwiGrading.gradeOn committed dwiUsablePriors = some Grade.classA`
-  — amended since 2003-05-03 and not accounted for: 2003-09-01 (act): PE 49.09; 2005-09-01 (act): PE 49.09; 2005-09-01 H.B. 51: PE 49.09; 2007-09-01 H.B. 1212: PE 49.09; 2011-09-01 H.B. 1199: PE 49.04, PE 49.09; 2015-09-01 H.B. 2246: PE 49.09; and 8 more
-  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, PE 49.045, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 44 more
-- ◌ stale, holds under today's text: As indicted and pleaded (set aside): felony of the third degree  
+  — dated rule: checked against the text in force on 2003-05-03; the 91 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 43 more
+- ✓ rejected by the court; the rules agree: As indicted and pleaded (set aside): felony of the third degree  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.third`
   — the rules give `some (Grade.classA)`; the rejected result was `some (Grade.third)`
-  — amended since 2003-05-03 and not accounted for: 2003-09-01 (act): PE 49.09; 2005-09-01 (act): PE 49.09; 2005-09-01 H.B. 51: PE 49.09; 2007-09-01 H.B. 1212: PE 49.09; 2011-09-01 H.B. 1199: PE 49.04, PE 49.09; 2015-09-01 H.B. 2246: PE 49.09; and 8 more
-  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, PE 49.045, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 44 more
+  — dated rule: checked against the text in force on 2003-05-03; the 91 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 43 more
+- ✓ proved: Governed by §§ 49.04–49.09 as in force from 1 September 2001 (version v2001)  
+  `PE.DwiGrading.versionOn committed = some PE.DwiGrading.Version.v2001`
+  — dated rule: checked against the text in force on 2003-05-03; the 91 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 43 more
+- ✓ proved: The same record: Class A on 31 August 2005, third degree from 1 September 2005 (H.B. 51 repealed (e))  
+  `PE.DwiGrading.gradeOn (date 2005 8 31) dwi = some Grade.classA ∧
+  PE.DwiGrading.gradeOn (date 2005 9 1) dwi = some Grade.third`
+  — dated rule: checked against the text in force on 2003-05-03; the 91 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 43 more
 
 ## TxLaw.Rules.PE.DwiGrading
 

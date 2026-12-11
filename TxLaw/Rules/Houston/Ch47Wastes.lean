@@ -29,8 +29,8 @@ What the text leaves open, each stated as a theorem:
   satisfies both (`class_c_minimum_impossible`).
 * **The third offense can cost less than the second.** § 47-515(b): later
   violations within 12 months are fined "not more than $2,000.00" with no
-  minimum, so a third may be fined below the second's $1,500 floor
-  (`third_can_be_lighter`).
+  minimum of their own (at most § 47-415's general $250), so a third may be
+  fined below the second's $1,500 floor (`third_can_be_lighter`).
 * **Amendments the city must finish the day they are due.** § 47-425: a holder
   applies "within 15 days after the occurrence of an event"; the amended permit
   is issued "no later than 15 days following the occurrence of the event". An
@@ -57,7 +57,12 @@ Choices, each marked "**A choice:**" where made.
 Not modelled: definitions not used in a rule (§ 47-411), application contents
 (§§ 47-422, 47-433, 47-472), forms (§§ 47-501, 47-504), regulations and
 procedures (§§ 47-419, 47-566), hearings (§ 47-418), enforcement remedies
-(§ 47-416). A reading aid, not legal advice.
+(§ 47-416); and, though touched by the text above, the purpose, scope,
+personal-permit, posting, decal, vehicle, fee and inspection-content sections
+(§§ 47-412, 47-417, 47-426, 47-427, 47-431, 47-432, 47-438, 47-451, 47-452,
+47-454, 47-456, 47-465, 47-477, 47-481, 47-483, 47-486 to 47-488, 47-511,
+47-521, 47-541, 47-564, 47-565), which are not written out here. A reading
+aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch47Wastes
@@ -72,14 +77,11 @@ def cites : List (Code × String) := [(.PE, "12.23"), (.LG, "54.001")]
 
 /-- The Houston sections this file writes out. -/
 def houstonCites : List String :=
-  ["47-412", "47-413", "47-414", "47-415", "47-417", "47-421", "47-423", "47-424", "47-425",
-   "47-426", "47-427", "47-431", "47-432", "47-435", "47-437", "47-438", "47-439", "47-440",
-   "47-451", "47-452", "47-453", "47-454", "47-456", "47-464", "47-465",
-   "47-471", "47-473", "47-474", "47-475", "47-476", "47-477", "47-478",
-   "47-481", "47-482", "47-483", "47-484", "47-485", "47-486", "47-487", "47-488",
-   "47-502", "47-511", "47-512", "47-513", "47-514", "47-515", "47-521", "47-522", "47-523",
-   "47-531", "47-532", "47-533", "47-534", "47-541", "47-542", "47-543", "47-544", "47-545",
-   "47-551", "47-552", "47-561", "47-562", "47-563", "47-564", "47-565"]
+  ["47-413", "47-414", "47-415", "47-421", "47-423", "47-424", "47-425", "47-435", "47-437",
+   "47-439", "47-440", "47-453", "47-464", "47-471", "47-473", "47-474", "47-475", "47-476",
+   "47-478", "47-482", "47-484", "47-485", "47-502", "47-512", "47-513", "47-514", "47-515",
+   "47-522", "47-523", "47-531", "47-532", "47-533", "47-534", "47-542", "47-543", "47-544",
+   "47-545", "47-551", "47-552", "47-561", "47-562", "47-563"]
 
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
@@ -99,12 +101,14 @@ def stateCap (dumpingRefuse : Bool) : Nat := if dumpingRefuse then 4_000_00 else
 
 /-- § 47-515(b): blockage fines by the number of the violation within 12
 months: first at least $1,000, second at least $1,500, later at most $2,000.
-`(floor, ceiling)`; the general § 47-415 ceiling of $2,000 fills in. -/
+`(floor, ceiling)`; the general § 47-415 range ($250 to $2,000) fills in what
+§ 47-515(b) leaves unsaid. **A choice:** the later violations keep § 47-415's
+$250 floor (the result below holds with no floor too). -/
 def blockageRange : Nat → Nat × Nat
   | 0 => (0, 0)
   | 1 => (1_000_00, 2_000_00)
   | 2 => (1_500_00, 2_000_00)
-  | _ => (0, 2_000_00)
+  | _ => (250_00, 2_000_00)
 
 /-- PE § 12.23: Class C, "a fine not to exceed $500". -/
 def classCMax : Nat := 500_00

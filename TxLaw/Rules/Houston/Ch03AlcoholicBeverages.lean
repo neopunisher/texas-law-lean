@@ -41,11 +41,20 @@ What the text leaves open, each stated as a theorem:
   lifts subsection (a) for a restaurant "as related to its proximity to a
   public school"; whether that reaches the 1,000-foot alcohol-free school
   zone, also in (a), is open (`restaurant_in_school_zone_two_readings`).
-* **More than three premises on a block face.** § 3-2(h)(4) allows further
-  premises "if three premises already exist" only if concealed; it does not
-  say what happens with four or more. Read as "three or more", the street-level
-  count can never be raised past three by this route
-  (`block_face_street_level_stays_at_three`).
+* **An upper-story bar needs three bars below it.** § 3-2(h)(4) frees a
+  "street level alcohol premises" when "not more than two other" are at street
+  level on the block face, and "Alternatively, if three premises already exist
+  at street level", lets "additional premises" exist "only if they are
+  concealed" (basement or second story up). Read literally, a concealed
+  premises on a block face with fewer than three street-level premises falls
+  under neither clause and gets no (h)(4) exception, though one on a block
+  face with three does (`concealed_needs_three_at_street_level`). Read
+  instead as only limiting where the fourth may go, concealed premises are
+  always allowed.
+
+Not a finding: four or more street-level premises are closed by the first
+clause ("not more than two other"), so the street-level count cannot pass
+three by (h)(4) (`block_face_street_level_stays_at_three`).
 
 Also proved: the half-fee rule and § 1-13's CPI increase cannot both hold
 under Alcoholic Beverage Code § 11.38's half-fee cap, which § 1-13(d)(1)
@@ -256,23 +265,31 @@ def zoneLargeEnough (sqFt blocks : Nat) : Bool := decide (435600 ≤ sqFt) || de
 than two other alcohol premises exists at street level in the same block face";
 "if three premises already exist ... additional premises may exist, but only if
 they are concealed" (basement or second story up, no visible indicia).
-**A choice:** "three" read as "three or more". -/
+"three" read as "three or more". `literal`: a concealed premises is allowed
+only under the second clause; otherwise always. -/
 inductive Placement where
   | streetLevel | concealed
   deriving DecidableEq, Repr
 
-def blockFaceAllows (othersAtStreetLevel : Nat) : Placement → Bool
+def blockFaceAllows (literal : Bool) (othersAtStreetLevel : Nat) : Placement → Bool
   | .streetLevel => othersAtStreetLevel ≤ 2
-  | .concealed => true
+  | .concealed => !literal || decide (3 ≤ othersAtStreetLevel)
 
 /-- New street-level premises on a block face, one at a time, allowed under
-(h)(4): starting from at most three, the count stays at most three. -/
-theorem block_face_street_level_stays_at_three (n : Nat) (hn : n ≤ 3)
-    (hok : blockFaceAllows n .streetLevel = true) : n + 1 ≤ 3 := by
+(h)(4): the count stays at most three. -/
+theorem block_face_street_level_stays_at_three (l : Bool) (n : Nat)
+    (hok : blockFaceAllows l n .streetLevel = true) : n + 1 ≤ 3 := by
   simp [blockFaceAllows] at hok; omega
 
 /-- A fourth premises may still open, concealed. -/
-example : blockFaceAllows 3 .streetLevel = false ∧ blockFaceAllows 3 .concealed = true := by decide
+example : blockFaceAllows true 3 .streetLevel = false ∧ blockFaceAllows true 3 .concealed = true := by
+  decide
+
+/-- Read literally, a second-story bar over a block face with one street-level
+bar has no (h)(4) exception; with three below, it does. -/
+theorem concealed_needs_three_at_street_level :
+    blockFaceAllows true 1 .concealed = false ∧ blockFaceAllows true 3 .concealed = true ∧
+    blockFaceAllows false 1 .concealed = true := by decide
 
 /-! ## § 3-3: central business district -/
 
@@ -574,9 +591,17 @@ def refundProration : OpenQuestion where
     day the business had to stop or from the day the receipt is surrendered?"
   assumed := "Both modelled (`proratedByStop`, `proratedBySurrender`)."
 
+def concealedPremises : OpenQuestion where
+  sections := [(.AL, "109.33")]
+  question := "Houston Code § 3-2(h)(4): may a concealed (basement or upper-story) alcohol \
+    premises in a mixed land use/entertainment zone disregard subsection (a) when fewer \
+    than three premises exist at street level on the block face?"
+  assumed := "Both modelled (`blockFaceAllows true`, `blockFaceAllows false`)."
+
 theorem restaurantAndZone_settled : Settled restaurantAndZone := sorry
 theorem residentialCircleCenter_settled : Settled residentialCircleCenter := sorry
 theorem refundProration_settled : Settled refundProration := sorry
+theorem concealedPremises_settled : Settled concealedPremises := sorry
 
 end CaseLaw
 

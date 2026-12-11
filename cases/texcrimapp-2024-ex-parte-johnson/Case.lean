@@ -40,4 +40,9 @@ def tested : HS.ControlledSubstanceDelivery.Facts :=
 #claim "Possession with intent to deliver the tested 2.5 g is a second degree felony (§ 481.112(c))" :
   HS.ControlledSubstanceDelivery.gradeOn committed tested.group tested.weight = some (some .second)
 
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by §§ 481.112–481.114 as in force from 1 September 1994 (version v1994)" :
+  HS.ControlledSubstanceDelivery.versionOn committed = some .v1994
+
 end Cases.ExParteJohnson

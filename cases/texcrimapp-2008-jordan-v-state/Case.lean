@@ -22,4 +22,9 @@ def offense : HS.ControlledSubstanceDelivery.Facts :=
   (HS.ControlledSubstanceDelivery.punishedAsOn committed offense).map (·.min) = some (.years 15) ∧
   (HS.ControlledSubstanceDelivery.punishedAsOn committed offense).map (·.max) = some .life
 
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by §§ 481.112–481.114 as in force from 1 September 1994 (version v1994)" :
+  HS.ControlledSubstanceDelivery.versionOn committed = some .v1994
+
 end Cases.JordanVState

@@ -35,4 +35,9 @@ def dwiAsIndicted : PE.DwiGrading.Case :=
 #claim "Felony DWI on the two priors alleged in the indictment" :
   PE.DwiGrading.gradeOn committed dwiAsIndicted = some .third
 
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by §§ 49.04–49.09 as in force from 1 January 2000 (version v2000)" :
+  PE.DwiGrading.versionOn committed = some .v2000
+
 end Cases.WeaverVState

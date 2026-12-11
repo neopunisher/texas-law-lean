@@ -36,8 +36,9 @@ What the text leaves open, each stated as a theorem:
   notice to such owner as provided in section 34-29 et seq.", which were
   repealed in 2000; and "antique" pistols go "pursuant to the provisions of
   article IV of this chapter", which is the news media identification article
-  (`weapons_references_broken`). Read: notice under Article VII (as the
-  editor's note says) and disposal under Article VII.
+  (`weapons_references_broken`). The editor's note under § 34-28 says former
+  § 34-29 "can now be found within Article VII", which resolves the first
+  pointer; nothing resolves the second. Read: disposal under Article VII.
 * **§ 34-3(c) cites a reserved subsection.** "subsections (a) and (b)"; (a) is
   reserved (`vacation_reference_to_reserved`).
 * **§ 34-3(b) may deduct twice.** The payout is "the full amount of his salary
@@ -67,10 +68,22 @@ What the text leaves open, each stated as a theorem:
   police and "not observed" for fire (`holiday_during_leave_split`).
 * **§ 34-4 says nothing about drinking on duty.** It strips authority only
   "at any time during which the officer is not engaged in the performance of
-  his or her assigned work duties" (`on_duty_outside_34_4`).
-* **§ 34-61's $2,000 fine** is within Local Government Code § 54.001's limits
-  only as a rule of fire safety or public health; otherwise the ceiling is $500
-  (`hazmat_fine_needs_category`).
+  his or her assigned work duties" (`on_duty_outside_34_4`). This is a limit on
+  scope, not a gap: on-duty conduct is left to the chief's rules under § 34-23.
+* **§ 34-128(h)(6) cites the wrong section for "emergency".** It refers to an
+  emergency "as defined in section 34-131"; § 34-131 defines nothing, and
+  "Emergency" is defined in § 34-126(1) (`emergency_definition_reference`).
+* **§ 34-207(b) leaves out the right-of-way.** §§ 34-201 and 34-202 let cameras
+  watch "the city's public rights-of-way" and owner-approved property, but
+  § 34-207(b) says "the only locations subject to monitoring are those for which
+  prior approval has been given by the property owner". Read literally, the
+  city's own right-of-way, which no private owner approves, falls outside it
+  (`row_dropped_by_207b`). Read with § 34-202's definition of "field of view",
+  (b) speaks only of private property.
+Checked and found consistent: § 34-61's $2,000 fine is within Local Government
+Code § 54.001's limits because a rule on reporting hazardous materials releases
+governs fire safety and public health; under the $500 cap for other ordinances it
+would not be (`hazmat_fine_needs_category`).
 
 Choices, each marked "**A choice:**" where made: days are counted from the
 triggering event, day 0; "within N days" includes day N; "average" is the
@@ -458,8 +471,8 @@ def mustReport (i : HazmatIncident) : Bool := !i.governmental
 def hazmatFine : Nat × Nat := (250, 2_000)
 
 /-- Local Government Code § 54.001(b): a city's fine is capped at $2,000 for
-ordinances governing fire safety, zoning, or public health and sanitation, and at
-$500 otherwise. -/
+ordinances governing fire safety, zoning, or public health and sanitation (other
+than dumping of refuse, capped higher), and at $500 otherwise. -/
 def lgFineCap (fireSafetyOrHealth : Bool) : Nat := if fireSafetyOrHealth then 2_000 else 500
 
 /-- § 34-62(c): a donation is accepted if on the master list or the chief agrees,
@@ -495,6 +508,10 @@ def cardValid (issueYear year : Nat) : Bool := issueYear == year
 
 /-- § 34-136: renewal "Between January 1st and January 30th inclusive". -/
 def renewalWindow (month day : Nat) : Bool := month == 1 && decide (1 ≤ day ∧ day ≤ 30)
+
+/-- § 34-128(h)(6) refers to an emergency "as defined in section 34-131"; the
+definition is § 34-126(1). The sections of Article IV that define "emergency". -/
+def definesEmergency : List String := ["34-126"]
 
 /-- § 34-132: a temporary card lasts "no more than one month". -/
 def temporaryCardOk (months : Nat) : Bool := months ≤ 1
@@ -626,6 +643,13 @@ structure Place where
 
 def mayMonitor (p : Place) : Bool :=
   (p.rightOfWay || p.ownerApproved) && p.publiclyAccessible && !p.interior && p.proneToCrime
+
+/-- § 34-207(b) read literally: "the only locations subject to monitoring are those
+for which prior approval has been given by the property owner, are accessible to the
+general public ..., and are areas identified by the department as prone to criminal
+activity". The right-of-way is not named. -/
+def mayMonitor207b (p : Place) : Bool :=
+  p.ownerApproved && p.publiclyAccessible && !p.interior && p.proneToCrime
 
 /-! ## 8. Statements and proofs -/
 
@@ -784,8 +808,9 @@ example : hazmatCharged ⟨false, true, true, true, false, false⟩ = false ∧
     hazmatCharged ⟨true, false, false, false, false, false⟩ = false ∧
     hazmatCharged ⟨false, false, false, false, false, false⟩ = true := by decide
 
-/-- § 34-61(e)'s $2,000 ceiling is lawful only under the fire-safety or
-public-health cap; the $250 floor is lawful either way. -/
+/-- § 34-61(e)'s $2,000 ceiling fits the fire-safety and public-health cap, which
+is the category the section falls in; it would not fit the $500 cap for other
+ordinances. The $250 floor fits either. -/
 theorem hazmat_fine_needs_category :
     hazmatFine.2 ≤ lgFineCap true ∧ ¬ hazmatFine.2 ≤ lgFineCap false ∧
     hazmatFine.1 ≤ lgFineCap false := by decide
@@ -842,6 +867,17 @@ of a store, approval or not. -/
 example : mayMonitor ⟨false, true, true, false, true⟩ = true := by decide
 theorem no_interiors (r o a c : Bool) : mayMonitor ⟨r, o, a, true, c⟩ = false := by
   simp [mayMonitor]
+
+/-- A street corner on the city's right-of-way, identified as prone to crime: within
+§§ 34-201 and 34-202, outside § 34-207(b) read literally. -/
+theorem row_dropped_by_207b :
+    mayMonitor ⟨true, false, true, false, true⟩ = true ∧
+    mayMonitor207b ⟨true, false, true, false, true⟩ = false := by decide
+
+/-- § 34-128(h)(6)'s "as defined in section 34-131" points at a section that defines
+nothing; "emergency" is defined in § 34-126. -/
+theorem emergency_definition_reference :
+    "34-131" ∉ definesEmergency ∧ "34-126" ∈ definesEmergency := by decide
 
 /-! ### Questions for case law -/
 

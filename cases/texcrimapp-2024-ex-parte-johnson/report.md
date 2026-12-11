@@ -10,15 +10,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, holds under today's text: Charged offense (4–200 g PCP with intent to deliver) is a first degree felony (§ 481.112(d))  
+- ✓ proved: Charged offense (4–200 g PCP with intent to deliver) is a first degree felony (§ 481.112(d))  
   `HS.ControlledSubstanceDelivery.gradeOn committed charged.group charged.weight = some (some Grade.first)`
-  — amended since 2006-01-01 and not accounted for: 2009-09-01 S.B. 1969: HS 481.112, HS 481.113, HS 481.114; 2011-09-01 S.B. 331: HS 481.113; 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114
-  — other cited sections amended since: 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.1121, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; and 20 more
-- ◌ stale, holds under today's text: Its punishment range is 5 to 99 years or life (Penal Code § 12.32(a))  
+  — dated rule: checked against the text in force on 2006-01-01; the 57 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 19 more
+- ✓ proved: Its punishment range is 5 to 99 years or life (Penal Code § 12.32(a))  
   `Option.map (fun x => x.min) (HS.ControlledSubstanceDelivery.punishedAsOn committed charged) = some (Term.years 5) ∧
   Option.map (fun x => x.max) (HS.ControlledSubstanceDelivery.punishedAsOn committed charged) = some Term.life`
-  — amended since 2006-01-01 and not accounted for: 2009-09-01 S.B. 1969: HS 481.112, HS 481.113, HS 481.114; 2011-09-01 S.B. 331: HS 481.113; 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114
-  — other cited sections amended since: 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.1121, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; and 20 more
+  — dated rule: checked against the text in force on 2006-01-01; the 57 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 19 more
 - ◌ stale, holds under today's text: Plea offense (possession of 4–200 g, intent abandoned) is a second degree felony (§ 481.115(d))  
   `HS.ControlledSubstancePossession.grade HS.ControlledSubstancePossession.Group.pg1 charged.weight = Grade.second`
   — amended since 2006-01-01 and not accounted for: 2009-09-01 S.B. 1969: HS 481.112, HS 481.113, HS 481.114, HS 481.115, HS 481.116, HS 481.117; 2011-09-01 S.B. 331: HS 481.113; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 S.B. 768: HS 481.115; 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114, HS 481.115, HS 481.116, HS 481.117
@@ -27,10 +27,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `HS.ControlledSubstancePossession.grade HS.ControlledSubstancePossession.Group.pg1 tested.weight = Grade.third`
   — amended since 2006-01-01 and not accounted for: 2009-09-01 S.B. 1969: HS 481.112, HS 481.113, HS 481.114, HS 481.115, HS 481.116, HS 481.117; 2011-09-01 S.B. 331: HS 481.113; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 S.B. 768: HS 481.115; 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114, HS 481.115, HS 481.116, HS 481.117
   — other cited sections amended since: 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.1121, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; and 20 more
-- ◌ stale, holds under today's text: Possession with intent to deliver the tested 2.5 g is a second degree felony (§ 481.112(c))  
+- ✓ proved: Possession with intent to deliver the tested 2.5 g is a second degree felony (§ 481.112(c))  
   `HS.ControlledSubstanceDelivery.gradeOn committed tested.group tested.weight = some (some Grade.second)`
-  — amended since 2006-01-01 and not accounted for: 2009-09-01 S.B. 1969: HS 481.112, HS 481.113, HS 481.114; 2011-09-01 S.B. 331: HS 481.113; 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114
-  — other cited sections amended since: 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.1121, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; and 20 more
+  — dated rule: checked against the text in force on 2006-01-01; the 57 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 19 more
+- ✓ proved: Governed by §§ 481.112–481.114 as in force from 1 September 1994 (version v1994)  
+  `HS.ControlledSubstanceDelivery.versionOn committed = some HS.ControlledSubstanceDelivery.Version.v1994`
+  — dated rule: checked against the text in force on 2006-01-01; the 57 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 19 more
 
 ## TxLaw.Rules.HS.ControlledSubstanceDelivery
 

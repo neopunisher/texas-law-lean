@@ -33,7 +33,10 @@ What the text leaves open, each stated as a theorem:
   § 33-151) measures at 6, 12 or 54 inches according to the diameter being
   measured. A tapering trunk 4.2" at 6 inches and 3.9" at 12 inches fits no
   rule (`caliper_can_be_undefined`); with a tapering trunk at most one rule
-  fits (`caliper_at_most_one`).
+  fits (`caliper_at_most_one`). Nursery practice reads it as a cascade
+  (measure at 6 inches; if over four, at 12; if over eight there, at 54),
+  which always gives an answer (`caliper_cascade_defined`); the text does not
+  say so.
 * **Appeals go to a reserved section.** § 33-134 sends appeals "in the same
   manner as appeals from development plat disapprovals under section 42-87",
   and § 33-139(d) sends waiver appeals through § 33-134; § 42-87 lies in the
@@ -45,10 +48,14 @@ What the text leaves open, each stated as a theorem:
   tree, follows.
 * **…and parking-lot rounding has no tie rule.** Fifteen spaces are 1.5
   trees: "the nearest whole number" is either (`parking_tie_two_readings`).
-* **The same parkway tree costs differently.** § 33-105(b)(2) makes the
-  per-inch fee for parkway and corridor trees subject to the cost adjustment
-  ("any or all of which"); § 33-122(c)(2) attaches it after item b. only, and
-  § 33-160(a)(2) has none (`parkway_fee_three_sections`).
+* **The cost adjustment reaches the parkway fee in one section of three.**
+  § 33-105(b)(2) makes the per-inch fee for parkway and corridor trees subject
+  to the cost adjustment ("any or all of which"); § 33-122(c)(2) attaches it
+  after item b. (corridor trees) only, and § 33-160(a)(2) has none
+  (`parkway_fee_three_sections`). Each section's fee is a separate line in the
+  city fee schedule ("the fee stated for this provision"), so different
+  amounts are not themselves a conflict; the question is only whether the
+  adjustment, from January 2002, runs on top of a schedule amount.
 * **Two years from which certificate?** § 33-138(a) requires upkeep for two
   years "from the issuance of the final certificate of occupancy";
   § 33-131(c)(1)'s defense begins two years after "the certificate of
@@ -128,6 +135,13 @@ def caliper (d : Trunk) : Option Nat :=
 def taper : Trunk := fun h => if h ≤ 6 then 42 else 39
 
 theorem caliper_can_be_undefined : caliper taper = none := by decide
+
+/-- The cascade reading: measure at 6 inches; over four inches there, measure
+at 12; over eight there, at 54. **A choice:** not in the text. -/
+def caliperCascade (d : Trunk) : Nat :=
+  if d 6 ≤ 40 then d 6 else if d 12 ≤ 80 then d 12 else d 54
+
+theorem caliper_cascade_defined : caliperCascade taper = 39 := by decide
 
 /-- A trunk that does not widen upward fits at most one rule. -/
 theorem caliper_at_most_one (d : Trunk) (h1 : d 12 ≤ d 6) (h2 : d 54 ≤ d 12) :
@@ -310,7 +324,8 @@ inductive FeeSection where
 /-- The per-inch fee for a parkway tree: § 33-105(b)(2) "any or all of which
 shall be subject to a cost adjustment"; § 33-122(c)(2) places the adjustment in
 item b. (corridor trees); § 33-160(a)(2) states none. `adj` the adjusted
-amount of `fee`. -/
+amount of `fee`. The same scheduled amount is used for all three to show the
+effect of the adjustment alone; the schedule may set them apart. -/
 def parkwayFeePerInch (s : FeeSection) (fee adj : Nat) : Nat :=
   match s with
   | .sec33_105 => adj
@@ -467,8 +482,9 @@ def planOk (p : Plan) : Bool :=
   decide (2 * (2 * p.plantedBig + p.paidTrees) ≤ p.required) &&
   (List.zip p.streetRequiredBySide p.streetProvidedBySide).all fun (r, g) => decide (r ≤ 2 * g)
 
-/-- Ten trees required: three big trees and four paid exceed both caps; two big
-trees, three paid and three regular meet the requirement within them. -/
+/-- Ten trees required: three big trees and four paid exceed both caps; three
+regular, one big (two credits), three paid and three preserved caliper inches
+(two credits) meet the requirement within them. -/
 example : planOk ⟨10, [4], [2], 3, 3, 4, 0, 0⟩ = false := by decide
 example : planOk ⟨10, [4], [2], 3, 1, 3, 30, 0⟩ = true := by decide
 
@@ -527,12 +543,13 @@ def parkingOk (trees large : Nat) (farthestSpaceFt : Nat) : Bool :=
   decide (trees ≤ 2 * large) && decide (farthestSpaceFt ≤ 120)
 
 /-- § 33-127(b): "The number of shrubs ... shall be equal to the total number
-of street trees required ... multiplied by ten"; at least 75% along the
-street; kept between 18 and 36 inches. -/
+of street trees required ... multiplied by ten"; "No less than 75 percent of
+the shrubs required" along the street; kept between 18 and 36 inches. -/
 def shrubsRequired (streetTrees : Nat) : Nat := 10 * streetTrees
 
 def shrubsOk (streetTrees alongStreet total heightIn : Nat) : Bool :=
-  decide (shrubsRequired streetTrees ≤ total) && decide (3 * total ≤ 4 * alongStreet) &&
+  decide (shrubsRequired streetTrees ≤ total) &&
+  decide (3 * shrubsRequired streetTrees ≤ 4 * alongStreet) &&
   decide (18 ≤ heightIn) && decide (heightIn ≤ 36)
 
 /-- The shrubs follow the frontage, not the lot: a ten-space lot on 300 feet
@@ -733,7 +750,8 @@ def caliperHeight : OpenQuestion where
   question := "Houston Code §§ 33-101, 33-151: at what height is the caliper of a tree \
     measured when its diameter crosses four (or eight) inches between the candidate heights?"
   assumed := "Each rule is applied only where self-consistent; such a tree has no caliper \
-    (`caliper_can_be_undefined`)."
+    (`caliper_can_be_undefined`). The nursery cascade (`caliperCascade`) is the likely \
+    answer."
 
 def streetTreeRounding : OpenQuestion where
   sections := [(.LG, "54.001")]

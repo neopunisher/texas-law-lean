@@ -14,12 +14,15 @@ certification fee (§ 33-82) and the official coordinate system for surveys
 
 What the text leaves open, each stated as a theorem:
 
-* **Twenty-six members, counted two ways.** § 33-14 creates "a commission
-  composed of 26 members", "Five of the 26" nonvoting ex officio. § 33-15(a)
-  speaks of "Four members ... ex officio ... as specified in section 33-14",
-  then three county members, two from the extraterritorial jurisdiction and
-  "The remaining 16": 4 + 3 + 2 + 16 = 25. The total is 26 only with § 33-14's
-  five (`members_add_up_with_five_not_four`).
+* **Four ex officio members or five.** § 33-14 creates "a commission composed
+  of 26 members", "Five of the 26" nonvoting ex officio: the director "and"
+  "The four additional ex officio members". § 33-15(a) speaks of "Four members
+  ... ex officio ... as specified in section 33-14", then three county members,
+  two from the extraterritorial jurisdiction and "The remaining 16":
+  4 + 3 + 2 + 16 = 25 (`members_add_up_with_five_not_four`). Read as § 33-14's
+  "four additional" members, with the director as the fifth, the count is 26
+  (`four_additional_plus_director`): a drafting looseness, not a
+  contradiction.
 * **A vacancy raises the quorum.** § 33-19: eleven members are a quorum;
   "however, in the event of vacancies", a majority. With one vacancy among 26
   the majority is 13 (or 14 of the full 26), more than eleven
@@ -80,6 +83,16 @@ def citySeats : Nat := 16
 theorem members_add_up_with_five_not_four :
     exOfficio33_15 + countySeats + etjSeats + citySeats = 25 ∧
     exOfficio33_14 + countySeats + etjSeats + citySeats = totalMembers := by decide
+
+/-- § 33-14: "The director or his designee shall serve as ex officio member and
+secretary"; "The four additional ex officio members shall be ...". -/
+def directorSeat : Nat := 1
+
+/-- § 33-15(a)'s four read as § 33-14's "four additional", plus the director:
+26. -/
+theorem four_additional_plus_director :
+    directorSeat + exOfficio33_15 = exOfficio33_14 ∧
+    directorSeat + exOfficio33_15 + countySeats + etjSeats + citySeats = totalMembers := by decide
 
 /-- § 33-15(d), (e): "Within 12 months after the population within the city's
 extraterritorial jurisdiction in Waller County [Liberty County] exceeds 25,000
@@ -269,7 +282,9 @@ def quorumWithVacancies : OpenQuestion where
 def exOfficioCount : OpenQuestion where
   sections := [(.LG, "211.007")]
   question := "Houston Code §§ 33-14, 33-15(a): are there four ex officio members or five?"
-  assumed := "Five, by § 33-14, the later amendment, which makes the 26 add up."
+  assumed := "Five, by § 33-14, reading § 33-15(a)'s four as § 33-14's 'four additional' \
+    ex officio members beside the director, which makes the 26 add up \
+    (`four_additional_plus_director`)."
 
 theorem quorumWithVacancies_settled : Settled quorumWithVacancies := sorry
 theorem exOfficioCount_settled : Settled exOfficioCount := sorry

@@ -487,16 +487,21 @@ def mustApproveStreet (unreasonableInterference failsToDemonstrate : Bool) : Boo
 /-- § 25-53: the organizer either (1) pays for police, with "a deposit
 sufficient to cover the cost ... not less than 10 business days prior to the
 event", or (2) furnishes a security control plan with officers it pays itself;
-a city officer may work under (2) only with a signed "understanding of third
-party compensation"; and the chief may require on-duty officers paid under (1). -/
+"no law enforcement officer who is regularly employed by the city may be
+utilized under this item (2) unless the officer executes an understanding of
+third party compensation"; and the chief "may require that all or a portion of
+the designated number of peace officers be on-duty Houston Police Officers for
+which the special event organizer shall make payment to the city under item (1)",
+so the on-duty share is then paid for by deposit, as under (1). -/
 inductive PoliceOption where
   | cityOfficers (depositBDBefore : Nat)
-  | ownOfficers (cityOfficersSigned : Bool) (chiefRequiresOnDuty : Bool)
+  | ownOfficers (usesCityEmployedOfficers allSigned chiefRequiresOnDuty : Bool)
+      (onDutyDepositBDBefore : Nat)
   deriving DecidableEq, Repr
 
 def policeOk : PoliceOption → Bool
   | .cityOfficers d => 10 ≤ d
-  | .ownOfficers signed onDuty => signed && !onDuty
+  | .ownOfficers city signed onDuty d => (!city || signed) && (!onDuty || 10 ≤ d)
 
 /-- § 25-54: "at least one lane ... capable of being opened at all times", "a
 person on-site ... to coordinate", and a public address system "if the police
@@ -755,6 +760,14 @@ example : acceptedAt true (hm 17 0) = true ∧ acceptedAt true (hm 17 1) = false
 /-- City officers paid by deposit nine business days out are not enough under
 § 25-53; ten are. -/
 example : policeOk (.cityOfficers 9) = false ∧ policeOk (.cityOfficers 10) = true := by decide
+
+/-- Under § 25-53(2), off-duty city officers need the signed understanding;
+officers not employed by the city do not; an on-duty share the chief requires is
+paid by deposit ten business days out. -/
+example : policeOk (.ownOfficers true false false 0) = false ∧
+    policeOk (.ownOfficers false false false 0) = true ∧
+    policeOk (.ownOfficers false false true 9) = false ∧
+    policeOk (.ownOfficers false false true 10) = true := by decide
 
 /-- § 25-62 reaches everything § 25-10 does. -/
 theorem street_revocation_extends (c t o e : Bool) :

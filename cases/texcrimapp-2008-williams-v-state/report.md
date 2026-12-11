@@ -10,15 +10,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, holds under today's text: Delivery of 1 to 4 grams of cocaine is a second degree felony (§ 481.112(c))  
+- ✓ proved: Delivery of 1 to 4 grams of cocaine is a second degree felony (§ 481.112(c))  
   `HS.ControlledSubstanceDelivery.gradeOn committed delivery.group delivery.weight = some (some Grade.second)`
-  — amended since 2004-01-01 and not accounted for: 2009-09-01 S.B. 1969: HS 481.112, HS 481.113, HS 481.114; 2011-09-01 S.B. 331: HS 481.113; 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114
-  — other cited sections amended since: 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.1121, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; and 20 more
-- ◌ stale, holds under today's text: The band charged is § 481.112(c)  
+  — dated rule: checked against the text in force on 2004-01-01; the 57 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 19 more
+- ✓ proved: The band charged is § 481.112(c)  
   `HS.ControlledSubstanceDelivery.subOn committed delivery.group delivery.weight =
   some HS.ControlledSubstanceDelivery.Sub.c`
-  — amended since 2004-01-01 and not accounted for: 2009-09-01 S.B. 1969: HS 481.112, HS 481.113, HS 481.114; 2011-09-01 S.B. 331: HS 481.113; 2023-09-01 H.B. 6: HS 481.112, HS 481.113, HS 481.114
-  — other cited sections amended since: 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.1121, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; and 20 more
+  — dated rule: checked against the text in force on 2004-01-01; the 57 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 19 more
+- ✓ proved: Governed by §§ 481.112–481.114 as in force from 1 September 1994 (version v1994)  
+  `HS.ControlledSubstanceDelivery.versionOn committed = some HS.ControlledSubstanceDelivery.Version.v1994`
+  — dated rule: checked against the text in force on 2004-01-01; the 57 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 19 more
 
 ## TxLaw.Rules.HS.ControlledSubstanceDelivery
 

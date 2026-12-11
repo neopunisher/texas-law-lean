@@ -39,9 +39,10 @@ What the text leaves open, each stated as a theorem:
 * **§ 25-166(a)(6) names one responsible party.** It reaches "a responsible
   party as defined in section 25-168(a)(3)"; § 25-168(a) has no numbered
   subdivisions except the three kinds of responsible party, of which (3) is
-  "the property owner of the event location". Read literally, an organizer's
-  unpaid emergency costs are no ground to revoke; read as the whole definition,
-  they are (`unpaid_costs_two_readings`).
+  "the property owner of the event location". But "Responsible party" is also
+  the third term § 25-168(a) defines, so "(a)(3)" may mean the whole
+  definition. Read literally, an organizer's unpaid emergency costs are no ground
+  to revoke; read as the whole definition, they are (`unpaid_costs_two_readings`).
 * **At twelve hours out, two duties.** § 25-169(b)(2) runs "Between 72 hours
   and 12 hours before the start" (respond within 4 hours) and (b)(3) "Between 12
   hours prior to the start of the event and the event's beginning" (meet
@@ -56,10 +57,9 @@ What the text leaves open, each stated as a theorem:
   more than 12 vehicles or animals": twelve in all, or twelve of each. Ten cars
   and ten horses are exempt on one reading and not the other
   (`twelve_vehicles_or_animals_two_readings`).
-* **A conditional permit cannot be cured after day 14.** § 25-165(c) revokes it
-  "14 days prior to the event" (`conditional_permit_cutoff`).
-
-Checked and found consistent: weekday downtown parades fit only in windows of
+Checked and found consistent: a conditional music permit without a final
+permit lapses 14 days out (§ 25-165(c), `conditional_permit_cutoff`, a rule, not
+a defect); weekday downtown parades fit only in windows of
 at most three hours, the same as the weekend cap (`weekday_windows_at_most_three_hours`);
 the weekday start times outside downtown (10 a.m., 2 p.m., 7 p.m.) are never
 "conflicting" under the four-hour rule (`weekday_starts_never_conflict`); the

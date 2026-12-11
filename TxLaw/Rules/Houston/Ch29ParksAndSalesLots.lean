@@ -30,26 +30,34 @@ Findings, each stated as a theorem:
 
 * **Broken cross-references.** § 29-80 sends license appeals to a procedure
   "hereinafter provided in this division", but Division 3 has none; it is
-  § 29-126 in Division 7 (`appeal_procedure_not_in_division_3`). § 29-93(d)(1)
-  excepts "as provided in paragraph (c)", which defines internal streets; the
-  narrower widths are in (d)(2) (`row_exception_is_in_d2`). § 29-119(e) points
-  to "any official of the city listed in subsection (c) above"; the officials
-  are listed in (d) (`register_officials_in_d`). § 29-78(a) asks for "the
-  information required in section 29-73(3)a through j"; the list is in
-  29-73(a)(3) and runs to k, so site drainage is left out (`license_plans_omit_drainage`).
+  § 29-126 in Division 7 (`appeal_procedure_not_in_division_3`); § 29-82(c)
+  names § 29-126 for revocations, and § 29-126 covers denials too, so the
+  procedure is found. § 29-93(d)(1) excepts "as provided in paragraph (c)",
+  which defines internal (private) streets and states no width; the narrower
+  public widths are in (d)(2) (`row_exception_is_in_d2`). (Read as excepting
+  private internal streets from dedication, the reference is not broken, but
+  then (d)(1) gives (d)(2) no room.) § 29-119(e) points to "any official of the
+  city listed in subsection (c) above"; the officials are listed in (d)
+  (`register_officials_in_d`), and § 29-85 separately lets the § 29-83 officials
+  inspect the register. § 29-78(a) asks for "the information required in
+  section 29-73(3)a through j"; the list is in 29-73(a)(3) and runs to k, so
+  site drainage is left out (`license_plans_omit_drainage`), though the building
+  official may still ask for it as "any other information".
 * **The emergency sanitary table meets and is monotone.** § 29-116(b)'s rows
   cover 1 to 100 spaces without gap or overlap (`table_rows_partition`), and no
-  fixture count falls as spaces rise (`table_monotone`); above 100 spaces,
-  "for each 50 spaces" can be read as counting all spaces, which gives *fewer*
-  drinking fountains at 101 spaces than the table gives at 100
-  (`fountains_drop_on_total_reading`), or as counting additional spaces, which
-  does not (`fountains_additional_reading`).
+  fixture count falls as spaces rise (`table_monotone`). Above 100 spaces every
+  other fixture is added "per each additional" so many spaces, but the
+  fountain "for each 50 spaces", without "additional": counted on all spaces,
+  a 101-space park needs five fountains, counted on the spaces over 100 only
+  three (`fountains_readings_differ`); neither reading falls below the table
+  (`fountains_additional_reading`, `fountains_total_reading_no_drop`).
 * **The fire hose arithmetic adds up.** § 29-99(e): 500 feet is 200 plus 300, and
   hydrants 600 feet apart leave no point on the street more than 300 feet from
   one (`hose_arithmetic`, `hydrant_reach`).
-* **The recreation floor never binds a lawful park.** § 29-91's 5,000-square-foot
-  floor for an exempted park is below eight percent of the two-acre minimum of
-  § 29-87 (`recreation_floor_below_eight_percent`).
+* **The recreation floor matters only under an exemption.** § 29-91's
+  5,000-square-foot floor is below eight percent of the two-acre minimum of
+  § 29-87 (`recreation_floor_below_eight_percent`), so it binds only an
+  exempted park of fewer than 50 lots.
 * **§ 29-127(b)'s three tiers of work on an older park meet**, at 25 and 50
   percent, with no gap (`tiers_partition`).
 * **District names differ.** § 29-15 bars homes from "Districts of Limitations
@@ -153,7 +161,8 @@ def planItems29_73 : List Char := ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 
 section 29-73(3)a through j". -/
 def planItems29_78 : List Char := planItems29_73.take 10
 
-/-- **Finding.** § 29-78 leaves out item k., "Site drainage and storm water". -/
+/-- **Finding.** § 29-78 leaves out item k., "Site drainage and storm water"
+(the building official may still require it as "any other information"). -/
 theorem license_plans_omit_drainage :
     planItems29_78.length = 10 ∧ 'k' ∉ planItems29_78 ∧ 'k' ∈ planItems29_73 := by decide
 
@@ -182,9 +191,13 @@ of 30 days" without applying for a license; on termination occupants get "a
 thirty-day notice to remove their manufactured homes". Hours and days elapsed. -/
 def transferNoticeTimely (hoursAfterTransfer : Nat) : Bool := hoursAfterTransfer ≤ 24
 
-/-- § 29-77: "Such transferee shall be entitled to operate the manufactured home park for a period of 30 days" unless it applies for a license within them. -/
-def transfereeMayOperate (daysSinceTransfer : Nat) (appliedForLicense : Bool) : Bool :=
-  appliedForLicense || daysSinceTransfer ≤ 30
+/-- § 29-77: "Such transferee shall be entitled to operate the manufactured
+home park for a period of 30 days, but if he shall not have within said period
+of time made application for a manufactured home park license, then his right
+to operate such park shall terminate upon the expiration of the thirty-day
+period." An application made after the 30 days does not revive the right. -/
+def transfereeMayOperate (daysSinceTransfer : Nat) (appliedWithin30Days : Bool) : Bool :=
+  appliedWithin30Days || daysSinceTransfer ≤ 30
 
 /-- § 29-79: no license "unless application has been made ..., all applicable
 fees have been paid, and the park is found to meet all requirements ... except
@@ -312,7 +325,8 @@ example : recreationRequired (2 * acre) 10 false = 6_970 := by decide
 example : recreationRequired (2 * acre) 10 true = 5_000 ∧ recreationRequired (2 * acre) 60 true = 6_000 := by
   decide
 
-/-- The 5,000 floor is below eight percent of any park § 29-87 allows. -/
+/-- The 5,000 floor is below eight percent of any park § 29-87 allows, so
+without an exemption it never binds. -/
 theorem recreation_floor_below_eight_percent (area lots : Nat) (h : 2 * acre ≤ area) :
     5_000 < recreationRequired area lots false := by
   simp only [recreationRequired, acre] at *; simp; omega
@@ -363,8 +377,11 @@ def publicRowMin (interior : Option (Bool × InteriorShape)) (lotWidthFt : Nat) 
 /-- The paragraph that actually holds the exception to (d)(1). -/
 def exceptionTo_d1 : Para := .d2
 
-/-- **Finding.** (d)(1) names paragraph (c), which defines internal streets
-and states no width; the exception is (d)(2). -/
+/-- **Finding.** (d)(1) names paragraph (c), which defines internal (private)
+streets and states no width; the narrower public widths are in (d)(2). Read
+literally, (c) would only take private internal streets out of a dedication
+rule they were never under ((d) is "Public street design"), and (d)(2) would
+contradict (d)(1); read as (d)(2), the two fit. -/
 theorem row_exception_is_in_d2 :
     exceptionTo_d1 ≠ .c ∧ publicRowMin (some (true, .culDeSac 800)) 40 = 50 ∧
     publicRowMin (some (true, .culDeSac 801)) 40 = 60 := by decide
@@ -373,15 +390,17 @@ theorem row_exception_is_in_d2 :
 Public: reverse-curve radius ≥ 300 ft, tangent ≥ 50, intersection angle ≥ 80°,
 offset ≥ 125, cul-de-sac radius 50 (60 next to other than single-family).
 Private: reverse-curve radius ≥ 65, tangent ≥ 25, offset ≥ 65, width ≥ 28, dead
-end ≤ 300 ft with a ≥ 50 ft paving radius. Grade "not ... more than eight
+end ≤ 300 ft ending in a cul-de-sac of ≥ 50 ft paving radius "or a T- or L-type
+turnaround". Grade "not ... more than eight
 percent", short runs 12; lighting 0.1 footcandle; clearance 14 ft. -/
 structure PrivateStreet where
   reverseCurveRadiusFt : Nat
   tangentFt : Nat
   offsetFt : Nat
   widthFt : Nat
-  /-- a dead end's length to the turnaround's center, and the turnaround's paving radius -/
-  deadEnd : Option (Nat × Nat)
+  /-- a dead end's length to the turnaround's center, the cul-de-sac's paving
+  radius, and whether it ends instead in an approved T- or L-type turnaround -/
+  deadEnd : Option (Nat × Nat × Bool)
   gradeTenthsPct : Nat
   shortRun : Bool
   clearanceFt : Nat
@@ -390,11 +409,13 @@ structure PrivateStreet where
 def privateStreetOk (s : PrivateStreet) : Bool :=
   65 ≤ s.reverseCurveRadiusFt && 25 ≤ s.tangentFt && 65 ≤ s.offsetFt && 28 ≤ s.widthFt &&
   (match s.deadEnd with
-   | some (len, r) => len ≤ 300 && 50 ≤ r
+   | some (len, r, tOrL) => len ≤ 300 && (tOrL || 50 ≤ r)
    | none => true) &&
   s.gradeTenthsPct ≤ (if s.shortRun then 120 else 80) && 14 ≤ s.clearanceFt
 
-example : privateStreetOk ⟨65, 25, 65, 28, some (300, 50), 80, false, 14⟩ = true := by decide
+example : privateStreetOk ⟨65, 25, 65, 28, some (300, 50, false), 80, false, 14⟩ = true := by decide
+/-- (e)(4): a T- or L-type turnaround needs no 50-foot radius. -/
+example : privateStreetOk ⟨65, 25, 65, 28, some (300, 0, true), 80, false, 14⟩ = true := by decide
 example : privateStreetOk ⟨65, 25, 65, 27, none, 80, false, 14⟩ = false := by decide
 
 /-- § 29-93(d)(4): the cul-de-sac right-of-way radius. -/
@@ -620,13 +641,18 @@ def above100 (n : Nat) : Fix :=
   ⟨4 + x / 20, 5 + x / 20, 3 + x / 100, 4 + x / 20, 4 + x / 20, 4 + x / 30, 4 + x / 30,
    3 + x / 50⟩
 
-/-- Fountains read as one "for each 50 spaces" of the whole park. -/
-def fountainsTotalReading (n : Nat) : Nat := n / 50
+/-- Fountains read as one additional "for each 50 spaces" of the whole park,
+on top of the table's three at 100. -/
+def fountainsTotalReading (n : Nat) : Nat := 3 + n / 50
 
-/-- **Finding.** Read as all spaces, 101 to 149 spaces would need two fountains,
-fewer than the table's three at 100. -/
-theorem fountains_drop_on_total_reading :
-    fountainsTotalReading 101 = 2 ∧ (tableRow 100).map Fix.fountains = some 3 := by decide
+/-- **Finding.** At 101 spaces the two readings give five fountains and three. -/
+theorem fountains_readings_differ :
+    fountainsTotalReading 101 = 5 ∧ (above100 101).fountains = 3 ∧
+    (tableRow 100).map Fix.fountains = some 3 := by decide
+
+/-- On the total reading, too, the count never falls below the table's. -/
+theorem fountains_total_reading_no_drop (n : Nat) : 3 ≤ fountainsTotalReading n := by
+  simp [fountainsTotalReading]
 
 /-- Read as additional spaces, the count never falls below the table's. -/
 theorem fountains_additional_reading (n : Nat) : 3 ≤ (above100 n).fountains := by
@@ -671,7 +697,8 @@ def listsOfficials : Sub119 → Bool
   | _ => false
 
 /-- **Finding.** § 29-119(e) speaks of "any official of the city listed in
-subsection (c) above"; no official is listed in (c). Read as (d). -/
+subsection (c) above"; no official is listed in (c). Read as (d); § 29-85 in
+any case lets the officials of § 29-83 inspect the register. -/
 theorem register_officials_in_d : listsOfficials .c = false ∧ listsOfficials .d = true := by decide
 
 /-- § 29-119(e): "A new register shall be initiated on January first of each
@@ -787,7 +814,8 @@ connected to utilities for use as an office". -/
 def officeUnitsOk (officeUnits : Nat) : Bool := officeUnits ≤ 1
 
 /-- § 29-148(c): each authorization "shall expire one year from the date of
-issuance", renewable if applied for "prior to the expiration". Days. -/
+issuance", renewable if applied for "prior to the expiration". Days. **A
+choice:** a year is 365 days (a leap year would add one). -/
 def authorizationValidOn (issuedDay day : Nat) : Bool := issuedDay ≤ day && day < issuedDay + 365
 
 /-- § 29-148(c): renewal applied for "prior to the expiration of the permit". -/
@@ -831,7 +859,7 @@ def fountainsEach50 : OpenQuestion where
     drinking fountain for each 50 spaces' counted on all spaces or on spaces over 100, and \
     do partial blocks of 20, 30, 50 or 100 spaces count?"
   assumed := "Spaces over 100, whole blocks only (`above100`); the total-spaces reading is \
-    also modelled (`fountainsTotalReading`)."
+    also modelled (`fountainsTotalReading`), and the two differ (`fountains_readings_differ`)."
 
 theorem fireZonesSameAsDistricts_settled : Settled fireZonesSameAsDistricts := sorry
 theorem fountainsEach50_settled : Settled fountainsEach50 := sorry

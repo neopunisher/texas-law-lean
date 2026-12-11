@@ -17,7 +17,9 @@ What the text leaves open, each stated as a theorem:
   be conducted by a hearing officer appointed by the administrator within 30
   calendar days after receipt of a request." The limit can bind the hearing
   or only the appointment (`CaseLaw.hearingDeadline`;
-  `hearing_readings_differ`).
+  `hearing_readings_differ`). The parallel § 28-657(b) says plainly that the
+  hearing "shall be scheduled not later than 30 calendar days after receipt",
+  which favours the reading that binds the hearing.
 * **The fines fit state caps** only because the emergency nuisances are public
   health and sanitation rules (Local Government Code § 54.001(b)(1))
   (`emergency_fine_fits_health_cap`).

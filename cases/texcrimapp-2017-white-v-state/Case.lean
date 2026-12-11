@@ -22,4 +22,9 @@ def delivery : HS.ControlledSubstanceDelivery.Facts :=
 #claim "The band is § 481.112(b)" :
   HS.ControlledSubstanceDelivery.subOn committed delivery.group delivery.weight = some .b
 
+-- Version in force on the governing date (a test of `versionOn` against the effective
+-- dates of the enrolled bills).
+#claim "Governed by §§ 481.112–481.114 as in force from 1 September 2011 (version v2011)" :
+  HS.ControlledSubstanceDelivery.versionOn committed = some .v2011
+
 end Cases.WhiteVState

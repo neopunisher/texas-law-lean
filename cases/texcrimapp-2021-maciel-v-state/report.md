@@ -10,9 +10,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, holds under today's text: DWI with an alcohol concentration of 0.15 or more, a Class A misdemeanor (§ 49.04(d))  
+- ✓ proved: DWI with an alcohol concentration of 0.15 or more, a Class A misdemeanor (§ 49.04(d))  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classA`
-  — amended since 2016-01-31 and not accounted for: 2017-01-01 H.B. 2299: PE 49.09; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2019-09-01 H.B. 3582: PE 49.09; 2023-09-01 H.B. 1163: PE 49.09; 2025-09-01 S.B. 826: PE 49.04; and 2 more
+  — dated rule: checked against the text in force on 2016-01-31; the 41 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; and 16 more
+- ✓ proved: Governed by §§ 49.04–49.09 as in force from 1 September 2011 (version v2011)  
+  `PE.DwiGrading.versionOn committed = some PE.DwiGrading.Version.v2011`
+  — dated rule: checked against the text in force on 2016-01-31; the 41 later amendments to its sections are accounted for
   — other cited sections amended since: 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; and 16 more
 
 ## TxLaw.Rules.PE.DwiGrading
