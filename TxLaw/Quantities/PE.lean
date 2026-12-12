@@ -1006,7 +1006,7 @@ def q1 : List Quantity := [
   ⟨35, 11, 0x34392e3039, .years, 5, 1, .le, "within five years"⟩,
   ⟨35, 11, 0x34392e3039, .years, 1, 1, .lt, "before the first anniversary"⟩,
   ⟨35, 11, 0x34392e3039, .years, 1, 1, .none, "until the first anniversary"⟩,
-  ⟨35, 11, 0x34392e3039, .years, 1, 1, .none, "first anniversary"⟩,
+  ⟨35, 11, 0x34392e3039, .years, 1, 1, .gt, "beyond the first anniversary"⟩,
   ⟨37, 0, 0x35312e3031, .date, 20230101, 1, .eq, "on January 1, 2023"⟩,
   ⟨37, 1, 0x35312e3032, .date, 20120615, 1, .ge, "between June 15, 2012"⟩,
   ⟨37, 1, 0x35312e3032, .date, 20210716, 1, .le, "July 16, 2021"⟩]

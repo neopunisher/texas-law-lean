@@ -839,7 +839,7 @@ def q1 : List Quantity := [
   ⟨35, 36, 0x37362e313134, .volume, 50, 1, .gt, "in excess of 50 barrels"⟩,
   ⟨35, 36, 0x37362e313134, .distance, 3, 4, .ge, "between three-fourths inch"⟩,
   ⟨35, 36, 0x37362e313134, .distance, 3, 1, .none, "three inches"⟩,
-  ⟨35, 36, 0x37362e313134, .percent, 5, 1, .none, "five percent"⟩,
+  ⟨35, 36, 0x37362e313134, .percent, 5, 1, .gt, "a greater percentage than five percent"⟩,
   ⟨35, 37, 0x37362e313135, .days, 3, 1, .ge, "at least three days before"⟩,
   ⟨35, 40, 0x37362e313138, .years, 5, 1, .le, "within five years before"⟩,
   ⟨35, 40, 0x37362e313138, .years, 5, 1, .le, "within five years before"⟩,

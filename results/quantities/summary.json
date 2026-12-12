@@ -1,11 +1,11 @@
 {
   "sections": 123382,
-  "sections_with_a_quantity": 36415,
-  "quantities": 88693,
+  "sections_with_a_quantity": 36416,
+  "quantities": 88695,
   "by_kind": {
     "days": 16789,
     "years": 13201,
-    "count": 12221,
+    "count": 12223,
     "money": 11360,
     "date": 11178,
     "percent": 7329,
@@ -22,26 +22,26 @@
     "speed": 118
   },
   "by_comparator": {
-    "none": 26694,
-    "<=": 23685,
-    ">=": 21211,
-    ">": 8065,
-    "<": 6869,
-    "=": 2169
+    "none": 26545,
+    "<=": 23783,
+    ">=": 21299,
+    ">": 8110,
+    "<": 6873,
+    "=": 2085
   },
   "figures_in_the_text": {
     "a citation, label or paragraph number": 428943,
-    "in a quantity": 69558,
-    "other": 32937
+    "in a quantity": 69559,
+    "other": 32936
   },
   "by_code": {
     "CN": {
-      "quantities": 1567,
+      "quantities": 1568,
       "date": 1001,
       "years": 123,
       "money": 111,
       "percent": 84,
-      "count": 77,
+      "count": 78,
       "days": 71,
       "fraction": 35,
       "age": 26,
@@ -254,11 +254,11 @@
       "population": 1
     },
     "GV": {
-      "quantities": 10210,
+      "quantities": 10211,
       "date": 1917,
       "days": 1576,
       "years": 1509,
-      "count": 1423,
+      "count": 1424,
       "money": 1068,
       "percent": 1068,
       "months": 404,
@@ -587,12 +587,12 @@
   },
   "candidates": {
     "comparator_conflicts": {
-      "rows": 456,
-      "sections": 365,
+      "rows": 463,
+      "sections": 369,
       "by_relation": {
-        "same side, inclusive and exclusive": 168,
-        "both sides include the figure": 134,
-        "gap at the figure": 100,
+        "same side, inclusive and exclusive": 170,
+        "both sides include the figure": 138,
+        "gap at the figure": 101,
         "mixed": 54
       }
     },
@@ -728,6 +728,6 @@
       "WA",
       "CV"
     ],
-    "quantities": 88693
+    "quantities": 88695
   }
 }

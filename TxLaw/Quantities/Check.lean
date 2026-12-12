@@ -81,7 +81,7 @@ def byCode : List (Code × List Quantity) := [
 #guard byCode.all fun (_, qs) => qs.all Quantity.wellFormed
 
 -- the count for each code
-#guard CN.all.length == 1567
+#guard CN.all.length == 1568
 #guard AG.all.length == 1391
 #guard AL.all.length == 868
 #guard WL.all.length == 42
@@ -94,7 +94,7 @@ def byCode : List (Code × List Quantity) := [
 #guard ES.all.length == 702
 #guard FA.all.length == 1795
 #guard FI.all.length == 1934
-#guard GV.all.length == 10210
+#guard GV.all.length == 10211
 #guard HS.all.length == 7015
 #guard HR.all.length == 1406
 #guard IN.all.length == 5146
@@ -128,18 +128,18 @@ def byCode : List (Code × List Quantity) := [
 #guard total (byCode.map fun (_, qs) => countKind .weight qs) == 577
 #guard total (byCode.map fun (_, qs) => countKind .speed qs) == 118
 #guard total (byCode.map fun (_, qs) => countKind .population qs) == 3290
-#guard total (byCode.map fun (_, qs) => countKind .count qs) == 12221
+#guard total (byCode.map fun (_, qs) => countKind .count qs) == 12223
 #guard total (byCode.map fun (_, qs) => countKind .fraction qs) == 1551
 #guard total (byCode.map fun (_, qs) => countKind .date qs) == 11178
 
 -- the count for each comparator
-#guard total (byCode.map fun (_, qs) => countOp .eq qs) == 2169
-#guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21211
-#guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8065
-#guard total (byCode.map fun (_, qs) => countOp .le qs) == 23685
-#guard total (byCode.map fun (_, qs) => countOp .lt qs) == 6869
-#guard total (byCode.map fun (_, qs) => countOp .none qs) == 26694
+#guard total (byCode.map fun (_, qs) => countOp .eq qs) == 2085
+#guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21299
+#guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8110
+#guard total (byCode.map fun (_, qs) => countOp .le qs) == 23783
+#guard total (byCode.map fun (_, qs) => countOp .lt qs) == 6873
+#guard total (byCode.map fun (_, qs) => countOp .none qs) == 26545
 
-#guard total (byCode.map fun (_, qs) => qs.length) == 88693
+#guard total (byCode.map fun (_, qs) => qs.length) == 88695
 
 end TxLaw.Quantities.Check
