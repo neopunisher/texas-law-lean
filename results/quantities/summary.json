@@ -1,9 +1,9 @@
 {
   "sections": 123382,
   "sections_with_a_quantity": 36416,
-  "quantities": 88695,
+  "quantities": 88706,
   "by_kind": {
-    "days": 16789,
+    "days": 16800,
     "years": 13201,
     "count": 12223,
     "money": 11360,
@@ -22,17 +22,17 @@
     "speed": 118
   },
   "by_comparator": {
-    "none": 26545,
-    "<=": 23783,
-    ">=": 21299,
-    ">": 8110,
+    "none": 26565,
+    "<=": 23785,
+    ">=": 21310,
+    ">": 8108,
     "<": 6873,
-    "=": 2085
+    "=": 2065
   },
   "figures_in_the_text": {
     "a citation, label or paragraph number": 428943,
-    "in a quantity": 69559,
-    "other": 32936
+    "in a quantity": 69571,
+    "other": 32924
   },
   "by_code": {
     "CN": {
@@ -169,12 +169,12 @@
       "speed": 2
     },
     "ED": {
-      "quantities": 5331,
+      "quantities": 5333,
       "years": 985,
       "money": 982,
       "count": 915,
       "date": 690,
-      "days": 587,
+      "days": 589,
       "percent": 476,
       "age": 183,
       "weeks": 125,
@@ -273,8 +273,8 @@
       "weight": 1
     },
     "HS": {
-      "quantities": 7015,
-      "days": 1353,
+      "quantities": 7016,
+      "days": 1354,
       "count": 974,
       "years": 824,
       "date": 798,
@@ -356,8 +356,8 @@
       "area": 1
     },
     "LG": {
-      "quantities": 5534,
-      "days": 1152,
+      "quantities": 5537,
+      "days": 1155,
       "count": 808,
       "population": 739,
       "years": 685,
@@ -451,8 +451,8 @@
       "area": 1
     },
     "PR": {
-      "quantities": 1909,
-      "days": 605,
+      "quantities": 1914,
+      "days": 610,
       "count": 310,
       "years": 234,
       "date": 167,
@@ -587,11 +587,11 @@
   },
   "candidates": {
     "comparator_conflicts": {
-      "rows": 463,
-      "sections": 369,
+      "rows": 465,
+      "sections": 370,
       "by_relation": {
         "same side, inclusive and exclusive": 170,
-        "both sides include the figure": 138,
+        "both sides include the figure": 140,
         "gap at the figure": 101,
         "mixed": 54
       }
@@ -728,6 +728,6 @@
       "WA",
       "CV"
     ],
-    "quantities": 88695
+    "quantities": 88706
   }
 }

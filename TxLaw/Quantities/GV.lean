@@ -2669,7 +2669,7 @@ def q5 : List Quantity := [
   ⟨103, 4, 0x3430342e30323131, .count, 1, 1, .ge, "one or more officers"⟩,
   ⟨103, 4, 0x3430342e30323131, .percent, 10, 1, .le, "10 percent or less"⟩,
   ⟨103, 5, 0x3430342e30323132, .days, 30, 1, .le, "not later than the 30th day after"⟩,
-  ⟨103, 6, 0x3430342e303232, .days, 1, 1, .eq, "on the first business day"⟩,
+  ⟨103, 6, 0x3430342e303232, .days, 1, 1, .le, "before noon on the first business day"⟩,
   ⟨103, 6, 0x3430342e303232, .money, 25, 1, .none, "$25"⟩,
   ⟨103, 6, 0x3430342e303232, .years, 2, 1, .le, "not more than two years"⟩,
   ⟨103, 7, 0x3430342e30323231, .percent, 125, 1, .ge, "not be less than 125 percent"⟩,

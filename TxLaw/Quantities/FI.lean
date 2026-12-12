@@ -1127,7 +1127,7 @@ def q2 : List Quantity := [
   ⟨61, 34, 0x3237332e333038, .money, 50000000, 1, .ge, "$50 million"⟩,
   ⟨61, 34, 0x3237332e333038, .percent, 5, 1, .ge, "five percent"⟩,
   ⟨61, 34, 0x3237332e333038, .money, 50000000, 1, .lt, "less than $50 million"⟩,
-  ⟨61, 34, 0x3237332e333038, .percent, 5, 1, .ge, "five percent"⟩,
+  ⟨61, 34, 0x3237332e333038, .percent, 5, 1, .lt, "five percent"⟩,
   ⟨62, 1, 0x3237342e303032, .percent, 50, 1, .gt, "more than 50 percent"⟩,
   ⟨62, 1, 0x3237342e303032, .percent, 50, 1, .gt, "more than 50 percent"⟩,
   ⟨62, 2, 0x3237342e303033, .percent, 50, 1, .gt, "more than 50 percent"⟩,

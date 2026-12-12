@@ -101,7 +101,7 @@ def q0 : List Quantity := [
   ⟨6, 37, 0x33312e30333135, .age, 17, 1, .lt, "under 17 years of age"⟩,
   ⟨6, 38, 0x33312e303332, .money, 1000, 1, .none, "$1,000"⟩,
   ⟨6, 38, 0x33312e303332, .age, 60, 1, .ge, "at least 60 years of age"⟩,
-  ⟨6, 38, 0x33312e303332, .money, 5000, 1, .le, "not more than $5,000"⟩,
+  ⟨6, 38, 0x33312e303332, .money, 5000, 1, .none, "not more than $5,000"⟩,
   ⟨6, 38, 0x33312e303332, .date, 19971001, 1, .ge, "beginning on October 1, 1997"⟩,
   ⟨6, 39, 0x33312e30333232, .years, 1, 1, .gt, "longer than one year"⟩,
   ⟨6, 39, 0x33312e30333232, .count, 1, 1, .ge, "at least one statewide advocacy"⟩,

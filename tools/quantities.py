@@ -293,6 +293,10 @@ SUM_TERM = re.compile(r"(?:[;,] less|\bplus|\bminus|\bmultiplied by|\btimes)[:;,
 LEAD_NEG = re.compile(r"\b(?:(?:may|shall|must|can|will|does|do|is|are|could|would|should) not|cannot|may no|shall no)\b"
                       r"(?P<rest>(?:[^;:.\n]|(?<=\d)\.(?=\d))*)$", re.I)
 OFFSET = re.compile(r" (?:less|more|greater|fewer|lower|higher) than\b", re.I)
+# a sum of amounts ("$125 plus: (1) $5 for each unit", "$30 plus one-tenth of one percent of wages"), and not a
+# second head of recovery ("a fine not to exceed $250, plus any administrative fees")
+PLUS = re.compile(rf",? plus(?::| or minus\b| (?:\$|\d|(?:{WORDNUM})\b|(?:an?|the) (?:[a-z]+ )?(?:amount|rate|percentage|cost)\b))",
+                  re.I)
 ANCHOR = re.compile(r",? (after|following|from|before|preceding|prior to|of)\b", re.I)
 OF_EVENT = re.compile(r" (?:the )?(?:date|day|time|receipt|receiving|notice|filing|effective|end|close|beginning|"
                       r"expiration|termination|completion)\b", re.I)
@@ -327,11 +331,25 @@ INLINE_FIRST = re.compile(r"\((?:i|1|a|A)\) (?:the |an? )?$")
 ENUM_NEXT = re.compile(r"[^.;:\n]{0,160}?,? (?:or|and) \((?:ii|2|b|B)\) (?:the |an? )?")
 
 
+CLOCK_ON = re.compile(r" (?:\d{1,2}(?::\d\d)? ?[ap]\.m\.|noon|midnight),? on (?:the )?$", re.I)
+
+
 def pre_comparator(text, line_start, start, klass):
     """The comparator printed just before a number: (words, op, where it starts, note) or None."""
     left = text[max(line_start, start - 90):start]
     full = len(left)
     m = PRE.search(left)
+    if m and m.group("core").lower() == "on" and klass == "ordinal":
+        # "not later than 5 p.m. on the fifth day before": the comparator before the hour bounds the day too
+        ck = CLOCK_ON.search(left)
+        outer = PRE.search(left[:ck.start()] + " ") if ck else None
+        if outer and not outer.group("fill") and not outer.group("of"):
+            op, cls = CORES[outer.group("core").lower()]
+            if outer.group("neg"):
+                op = FLIP[op]
+            if cls in "TC" and cls in ALLOWED[klass] and op in ("<", "<=", ">", ">="):
+                return (left[outer.start():].rstrip(), "<=" if op[0] == "<" else ">=", start - (full - outer.start()),
+                        "the comparator bounds an hour on this day")
     if not m:
         im = INLINE_MARK.search(left)
         if im and left[:im.start()].strip():
@@ -514,7 +532,7 @@ NEGATED = re.compile(r"\b(?:(?:may|shall|must|can|will|does|do|did|is|are|was|we
                      # a "not" that opens an earlier comparator ("not less than 15 percent ... up to 50 percent")
                      # negates that figure only
                      r"(?! (?:to )?(?:be )?(?:less|more|fewer|greater|later|earlier|sooner|longer|shorter|older|"
-                     r"younger|higher|lower|exceed|in excess)\b)(?P<rest>(?:, (?:[^,;:.\n]|(?<=\d)\.(?=\d))*,)?"
+                     r"younger|higher|lower|exceed(?! by\b)|in excess)\b)(?P<rest>(?:, (?:[^,;:.\n]|(?<=\d)\.(?=\d))*,)?"
                      r"(?:[^,;:.\n]|(?<=\d)\.(?=\d))*"  # "under Section 408.027" does not end the clause
                      # "did not bill the carrier, as provided by Section 408.027, before the 95th day"
                      r"(?:, (?:as (?:provided|required|described|prescribed|authorized) (?:by|in|under)|under|"
@@ -540,11 +558,22 @@ def finish(q, text, line_start, post_in="", hyphen=False):
     if pre:
         q.cmp, q.op, q.start, note = pre
         add_note(q, note)
-        m = PRE.search(DATE_OF.sub("", q.cmp) + " ")
+        m = PRE.search(CLOCK_ON.sub(" ", DATE_OF.sub("", q.cmp) + " "))
         if q.op and not (m and m.group("neg")):
             neg = NEGATED.search(text[max(line_start, q.start - 90):q.start])
             if neg and not CLAUSE.search(neg.group("rest")):
                 add_note(q, "the clause is negated before the comparator")
+            elif m:
+                # "be not presented on or before the last day of the next term ... or on or before the 180th day":
+                # the same comparator said twice, the first time under the "not"
+                before = text[max(line_start, q.start - 260):q.start]
+                twice = re.search(r"\b" + re.escape(m.group("core")) + r"\b[^.;:\n]*?,? (?:or|nor) $", before, re.I)
+                if twice:
+                    first = q.start - (len(before) - twice.start())
+                    neg = NEGATED.search(text[max(line_start, first - 90):first])
+                    # "not more than two years ... or more than seven": that "not" is the first comparator's own
+                    if neg and neg.group("rest").strip() and not CLAUSE.search(neg.group("rest")):
+                        add_note(q, "the clause is negated before the comparator")
     post = POST.match(text, q.end) if q.klass != "date" else None
     if not post and q.kind == "distance":
         post = POST_DIST.match(text, q.end)  # "500 feet or nearer"
@@ -611,7 +640,9 @@ def section_quantities(text, heading):
             parts = m.group("ow").lower().split("-")
             n = TENS[parts[0]] + ORD_ONES[parts[1]] if len(parts) == 2 else ORD_ONES.get(parts[0]) or ORD_TENS[parts[0]]
         rest = text[m.end():m.end() + 40]
-        anchored = re.match(r",? (?:after|following|before|preceding|from|prior to)\b", rest, re.I)
+        anchored = re.match(r",? (?:after|following|before|preceding|from|prior to)\b", rest, re.I) or re.match(
+            # "not earlier than 4 p.m. on the sixth day or later than 4 p.m. on the 10th day after": the first of two
+            r",? (?:or|nor|and|but) (?:(?:not|no) )?(?:later|earlier|sooner) than\b", rest, re.I)
         of_month = re.match(r" of (?:(?:the|each|every|that|a|any|such) )?(?:(?:calendar|following|next|succeeding|"
                             r"preceding|same) )?(?:month\b|" + "|".join(MONTHS) + ")", rest)
         if unit in ("day", "month", "year", "week"):
@@ -736,6 +767,10 @@ def section_quantities(text, heading):
     for q in out:
         if not q.cmp and not q.op and q.kind != "date":
             lesser_of(q, text, line_of(q.num)[0])
+        if q.op in ("<=", "<", "=") and q.kind in ("money", "percent") and PLUS.match(text, q.end):
+            # "may not exceed $125 plus: (1) $5 for each unit": the cap is on the sum, not on the $125
+            q.op = ""
+            add_note(q, "a term of a sum ('plus'): the comparator bounds the total, not this figure")
     return out, paras, start
 
 
@@ -1001,7 +1036,7 @@ def pair_up(qs, text):
             add_note(b, f"high end of 'X{gap}Y'")
         # "not more than 20 years or less than 2 years": the "not" governs both
         if OR.fullmatch(gap) and family(a) == family(b) and b.cmp and a.cmp:
-            ma, mb = PRE.search(a.cmp + " "), PRE.search(b.cmp + " ")
+            ma, mb = PRE.search(CLOCK_ON.sub(" ", a.cmp + " ")), PRE.search(CLOCK_ON.sub(" ", b.cmp + " "))
             if ma and mb and ma.group("neg") and not mb.group("neg"):
                 da, db = CORES[ma.group("core").lower()][0], CORES[mb.group("core").lower()][0]
                 if da and db and da[0] != db[0] and CORES[mb.group("core").lower()][1] in "MTA":
@@ -1036,6 +1071,18 @@ def pair_up(qs, text):
             add_note(b, f"'{a.cmp}' carried to the second numbered figure")
             if "clause is negated" in a.note:
                 add_note(b, "the clause is negated before the comparator")
+        if gap in (" or ", ", or ") and a.kind == "money" and b.kind == "percent" and a.op and a.cmp and not b.cmp \
+                and not b.op and text[b.end:b.end + 4] == " of " and "lead-in" not in a.note and "term of" not in a.note:
+            # "in an amount not less than $1 million or 10 percent of the amount contributed"
+            b.op = a.op
+            add_note(b, f"'{a.cmp}' carried across 'or'")
+            if "clause is negated" in a.note:
+                add_note(b, "the clause is negated before the comparator")
+        if a.kind in TIME and a.kind == b.kind and a.unit == b.unit and not a.anchor and b.anchor in ("after", "before") \
+                and a.op and b.op and b.cmp and "of month" not in a.unit and re.fullmatch(r",? (?:(?:or|and|nor|but) )?", gap) \
+                and (gap.strip(" ,") or re.match(r"(?:or|nor|and|but)\b", b.cmp, re.I)):
+            # "not earlier than the 10th day or later than the 30th day after the date": both days are counted from it
+            a.anchor = b.anchor
         joined = CONJ.fullmatch(gap) or OR.fullmatch(gap) or (
             gap in (" ", ", ") and re.match(r"(?:nor|or|and|but) ", b.cmp, re.I))
         if a.kind == "population" and b.kind == "count" and joined and b.cmp \

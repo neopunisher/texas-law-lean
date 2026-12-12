@@ -687,7 +687,7 @@ def q1 : List Quantity := [
   ⟨53, 4, 0x3132372e303034, .population, 60000, 1, .lt, "population of less than 60,000"⟩,
   ⟨53, 5, 0x3132372e303035, .hours, 5, 1, .ge, "a minimum compensation of five hours"⟩,
   ⟨53, 6, 0x3132372e303036, .hours, 3, 1, .ge, "a minimum compensation of three hours"⟩,
-  ⟨53, 7, 0x3132372e303037, .days, 5, 1, .eq, "on the fifth day before"⟩,
+  ⟨53, 7, 0x3132372e303037, .days, 5, 1, .le, "not later than 5 p.m. on the fifth day before"⟩,
   ⟨53, 9, 0x3132372e303039, .days, 5, 1, .le, "not later than the fifth day after"⟩,
   ⟨53, 9, 0x3132372e303039, .population, 250000, 1, .ge, "population of 250,000 or more"⟩,
   ⟨53, 15, 0x3132372e303636, .count, 2, 1, .le, "not more than two watchers"⟩,

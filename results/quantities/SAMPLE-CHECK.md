@@ -9,9 +9,9 @@ term, scope, scope words, paragraph or the extent of the quoted definition is
 wrong. The quoted words themselves cannot be wrong: the tool asserts that every
 quote is the section text at the recorded offset.
 
-The faults of rounds 1 to 8 were fixed in the parser before the next round was
+The faults of rounds 1 to 9 were fixed in the parser before the next round was
 drawn, so each rate is that of the parser as it stood when the round was drawn.
-Round 9 was drawn from the parser as it now stands, and none of its faults was
+Round 10 was drawn from the parser as it now stands, and none of its faults was
 fixed.
 
 | Round | Quantity rows | Faults | Rate | Definition rows | Faults | Rate |
@@ -24,28 +24,88 @@ fixed.
 | seed 6 | 200 | 15 | 7.5% | 100 | 0 | 0.0% |
 | seed 7 | 200 | 4 | 2.0% | 100 | 2 | 2.0% |
 | seed 8 | 200 | 7 | 3.5% | 100 | 1 | 1.0% |
-| seed 9 (final parser, nothing fixed after) | 200 | 6 | 3.0% | 100 | 0 | 0.0% |
-| all | 1,480 | 64 | 4.3% | 740 | 16 | 2.2% |
+| seed 9 | 200 | 6 | 3.0% | 100 | 0 | 0.0% |
+| seed 10 (final parser, nothing fixed after) | 200 | 5 | 2.5% | 100 | 3 | 3.0% |
+| all | 1,680 | 69 | 4.1% | 840 | 19 | 2.3% |
 
-The rate to quote is the last round, seed 9, drawn from the parser as it
-stands and read with nothing fixed afterwards: **6 of 200 quantity rows (3.0%;
-95% interval 1.4% to 6.4%) and 0 of 100 definition rows (0%; 0% to 3.7%)**.
-Rounds 1 to 8 each measured the parser before that round's repairs. The last
-three rounds gave 4, 7 and 6 faults in 200 quantity rows (2.0%, 3.5%, 3.0%),
-which do not differ by more than chance allows, and every fault of seeds 7 and
-8 was repaired in between. So the rate has stopped falling: each repair mends
-one wording, and a new sample meets other wordings as rare as the ones
-repaired. The three rounds together, 17 of 600 quantity rows (2.8%; 1.8% to
-4.5%) and 3 of 300 definition rows (1.0%; 0.3% to 2.9%), are the steadier
-figure, though the first two were read before their faults were repaired. The
-verdict on every row of rounds 4 to 9 is in the `verdict` column of the
+The rate to quote is the last round, seed 10, drawn from the parser as it
+stands and read with nothing fixed afterwards: **5 of 200 quantity rows (2.5%;
+95% interval 1.1% to 5.7%) and 3 of 100 definition rows (3.0%; 1.0% to
+8.5%)**. Rounds 1 to 9 each measured the parser before that round's repairs.
+The last four rounds gave 4, 7, 6 and 5 faults in 200 quantity rows (2.0%,
+3.5%, 3.0%, 2.5%), which do not differ by more than chance allows, and every
+fault of seeds 7, 8 and 9 was repaired in between. So the rate has stopped
+falling: each repair mends one wording, and a new sample meets other wordings
+as rare as the ones repaired. The four rounds together, 22 of 800 quantity
+rows (2.8%; 1.8% to 4.1%) and 6 of 400 definition rows (1.5%; 0.7% to 3.2%),
+are the steadier figure, though the first three were read before their faults
+were repaired. The definition rows of the four rounds had 2, 1, 0 and 3
+faults; the three of seed 10 are within what 100 rows at that rate can give.
+The verdict on every row of rounds 4 to 10 is in the `verdict` column of the
 `sample-quantities-seed*.csv` and `sample-definitions-seed*.csv` files of
 those rounds. Rounds 1 to 3 were read the same way; their files are the rows
 as drawn, without a verdict column.
 
-## The final parser: seed 9
+## The final parser: seed 10
 
-The six quantity faults:
+The five quantity faults:
+
+| What | Rows | Of 200 |
+|---|---|---|
+| A "not" the row does not note: "No lease may be extended under this section for more than 390 days after" (the "No" that opens the sentence is not seen); "may not be less than the amount of money equal to the value of the consideration received or more than three times the amount" (the first bound has no figure for the "not" to be carried from) | 2 | 1.0% |
+| A comparator in the text that the row lacks: "before the young adult's 21st birthday" | 1 | 0.5% |
+| A comparator that is not the figure's own: "equal to the greater of $1,100 a month or $500 a month adjusted" read as `=`, where the benefit is at least the figure; the row does carry the note "the greater of" | 1 | 0.5% |
+| Kind: "nor more than seven thousand, five hundred and ninety (7,590) according to the last preceding Federal Census" read as a count with the unit "according"; the first figure of the bracket is printed "not less then" and is not read, so there is no population to pair it with | 1 | 0.5% |
+
+No row had a wrong value, anchor or paragraph. None of the five is a row an
+earlier round met, though two have relations that were repaired: a population
+"nor more than ... according to" (after seed 6, where the first figure is
+read) and a term of "the greater of" (after seed 8, on a lead-in line). Three
+of the wordings are not rare. 94 birthdays stand after "before", "after" or
+"until" and a possessive and have no comparator; 30 rows are `=` on a term of
+"equal to the greater of" or "the lesser of" within one line; and 64 rows
+with a comparator and no negation note stand in a sentence that opens "No ...
+may" or "No ... shall", some of them rightly ("No land may qualify ... unless
+for at least three (3) successive years").
+
+Two rows are borderline and were passed, as their like was in seeds 6 to 9:
+"may not accept employment with that school district until the first
+anniversary" is a bound said with "until" and has no comparator, and "after
+becoming 18 years of age" is a bound said with a verb. Counting both as
+faults would give 7 of 200 (3.5%; 1.7% to 7.0%); the same count for seed 9
+was 8 of 200. Three rows carry a negation note that is a false alarm, and
+were passed as their like was in seed 7: "will not complete more than one
+action ... before the 10th anniversary" (the "not" goes with the count of
+actions), "may not recommend ... a fee that existed on September 1, 1993", and
+"This subsection does not apply to property acquired ... after January 1,
+1997".
+
+Of the 200 rows, 153 carry a comparator, three of them from a lead-in line,
+ten with the negation note and two with a "not" carried from the bound before.
+The paragraph of every sampled row was recomputed by the second walk up the
+indentation: 297 of 300 agreed. Of the three that differ, one is a history
+line at the foot of a section of the Constitution, which the parser rightly
+puts in no paragraph, and two are the second walk's own mistakes: a line that
+opens with two marks ("(b)(1)") and a subdivision set flush left in an article
+of the Civil Statutes.
+
+The three definition faults:
+
+| What | Rows | Of 100 |
+|---|---|---|
+| Scope too narrow: Occupations Code § 551.003 opens "In Chapters 551-566:" and its entries are recorded under chapter 551 alone (the words are kept; all 54 entries of the section) | 1 | 1.0% |
+| Scope not found: Transportation Code § 703.002 states it on the line above the list, "(a) In the Nonresident Violator Compact, the following words have the meaning indicated", and the entry is recorded as unstated | 1 | 1.0% |
+| Extent: "obligor" in Finance Code § 343.204 goes on, "If more than one person is obligated to pay a loan, the term refers to those persons collectively", and the row stops at the first sentence | 1 | 1.0% |
+
+The other 97 rows were right in term, scope, scope words, paragraph and
+extent. The 100 are 83 "means", 8 "has the meaning", 4 "includes", 4 "does
+not include" and 1 "have the meanings".
+
+None of the seed 10 faults is repaired.
+
+## Seed 9 and its repairs
+
+The six quantity faults of seed 9:
 
 | What | Rows | Of 200 |
 |---|---|---|
@@ -54,17 +114,17 @@ The six quantity faults:
 | A comparator in the text that the row lacks: the second figure of "in an amount not less than $1 million or 10 percent of the amount contributed" | 1 | 0.5% |
 | Anchor: the first figure of "not earlier than the 10th day or later than the 30th day after the date of the request" has none | 1 | 0.5% |
 
-No row had a wrong value, kind, unit or paragraph. None of the six is a
+No row had a wrong value, kind, unit or paragraph. None of the six was a
 wording that an earlier round met.
 
-Two rows are borderline and were passed: "before completing 10 years of
+Two rows were borderline and were passed: "before completing 10 years of
 cumulative service" is a bound said with a verb and has no comparator, as its
 like had in seeds 6 to 8, and "an alcohol concentration of 0.04 or greater" is
 recorded as a count with no unit, the parser having no kind for a
 concentration. Counting both as faults would give 8 of 200 (4.0%; 2.0% to
 7.7%); the same count for seed 8 was 9 of 200.
 
-Of the 200 rows, 146 carry a comparator, two of them from a lead-in line and
+Of the 200 rows, 146 carried a comparator, two of them from a lead-in line and
 three with the negation note. "$70.50 per thousand" and "$10 for each
 additional license" are plain dollars, as their like was in earlier rounds.
 The paragraph of every sampled row was recomputed by the second walk up the
@@ -79,13 +139,45 @@ the first 2,000, as it does for 53 definitions. The 100 are 85 "means" or
 "mean", 8 "has the meaning", 4 "includes", 2 "have the meanings" and 1 "does
 not include".
 
-None of the seed 9 faults is repaired. One slip of the seed 8 repairs was
+One slip of the seed 8 repairs was
 found after the round was drawn, while the repairs were being counted, and was
 mended: five definitions of the compact in Insurance Code § 5002.001, each a
 quoted entry set flush left, had moved from "Sec. 1" into the "(c)" above
 them. Mending it changed those five rows and nothing else; none is in the
 sample, the quantity rows and reports are byte for byte the same, and the same
-seed draws the same 300 rows from the final output.
+seed draws the same 300 rows.
+
+All six faults were then repaired, and each sampled row was looked up again
+and is right; none of the other 294 rows of the seed 9 sample changed. The
+repairs changed 259 of the 88,695 quantity rows and added 11, for 88,706. No
+definition changed. By repair:
+
+| Repair | Rows it changed |
+|---|---|
+| An "after" or "before" shared by two bounds goes to the first as well ("not earlier than the 10th day or later than the 30th day after", "at least 10 days but not more than 180 days before", "on or after the 46th day and before the 91st day after") | 192 rows |
+| The first day of such a pair is read where it is written in words ("not earlier than the fifth day or later than the 30th day after"), and the "not" is then carried to the second | 11 new rows; 5 second bounds that were `>` or `=` are `<=` |
+| A figure that is a term of a sum has no comparator ("may not exceed $125 plus: (1) $5 for each unit", "not to exceed $2,500, plus the cost of collateralization") | 24 rows, all `<=`, `<` or `=` before |
+| "does not exceed by more than 20 percent" carries the negation note, and so does a comparator said twice under one "not" ("be not presented ... on or before the last day ... or on or before the 180th day after") | 23 rows (12 and 11) |
+| A comparator before a clock time bounds the day ("not later than 5 p.m. on the fifth day before", "before noon on the first business day") | 12 rows, all `=` from "on" before |
+| A comparator is carried across "or" from an amount to a percentage of something ("not less than $1 million or 10 percent of the amount contributed") | 5 rows |
+
+The changed rows were read before seed 10 was drawn: every row that gained,
+lost or changed a comparator or a note (67 rows) and the 11 new ones, and the
+192 anchors by the words that join the two bounds (50 wordings, each looked
+at) with 45 of the rows read in full. That reading found three things the
+first repairs got wrong, fixed before the sample: the note for a comparator
+said twice was put where the first comparator has its own "not" ("not more
+than two years ... or more than seven"); a cap followed by a second head of
+recovery lost its comparator ("a fine not to exceed $250, plus any
+administrative fees"), so the rule is kept to a sum of amounts; and "not
+earlier than 4 p.m. on the sixth day or later than 4 p.m. on the 10th day
+after" came out `>=` on the 10th day, the sixth day not being read. One false
+alarm of the new note is left: Local Government Code § 118.052, "Filing a
+document not listed under this paragraph after the filing ... or after the
+120th day after". Four of the five second bounds that turned to `<=` had been
+wrong before and were in no sample ("not earlier than the fifth day or later
+than the 30th day after" read as `>` on the 30th day). The repairs added two
+rows to the comparator conflicts (below) and changed no other report.
 
 ## Seed 8 and its repairs
 
@@ -365,7 +457,7 @@ Every verdict is in `reviewed-candidates.csv`.
 | Ladder faults | 12 | 12 | 8, in 4 sections | 4 |
 | Impossible ranges | 1 | 1 | 0 | 1 |
 | Comparator conflicts: gap at the figure | 101 | 101 | 48, and 2 open | 51 |
-| Comparator conflicts: both sides include the figure | 138 | 138 | 15, in 10 sections | 123 |
+| Comparator conflicts: both sides include the figure | 140 | 140 | 15, in 10 sections | 125 |
 | Comparator conflicts: same side, inclusive and exclusive | 170 | 170 | 20 | 150, of which 32 worded differently |
 | Comparator conflicts: mixed (three or more comparators) | 54 | 54 | 7 | 47, of which 3 worded differently |
 | Definitions: one term, two wordings, one scope | 21 | 21 | 19 | 2 |
@@ -373,8 +465,9 @@ Every verdict is in `reviewed-candidates.csv`.
 The "both sides" rows were read in two passes: a random 30 first (4 confirmed;
 a later parser fix for "on and after" removed one of the 30 from the report),
 then the other 98 (6 confirmed), then the six the seed 6 repairs added (5
-confirmed, below), the one the seed 7 repairs added and the four the seed 8
-repairs added. Of the 123 that are not a fault, 108 set
+confirmed, below), the one the seed 7 repairs added, the four the seed 8
+repairs added and the two the seed 9 repairs added. Of the 125 that are not a
+fault, 110 set
 figures for different things (the fine for a first offense "not more than
 $500" and for a second "not less than $500") and 15 are one measure where the
 two rules agree at the figure (a due date "not later than the 30th day" and an
@@ -435,6 +528,16 @@ the first anniversary" of the end of a suspension meets a payment schedule
 row (art. 6243a-1, 20 years) now quotes "beyond 20 years" among its examples;
 its verdict stands.
 
+The seed 9 repairs added two rows, and neither is a fault. Each is a day that
+gained the "before" or "after" of the second bound of its pair and now meets
+another deadline at the same figure: Election Code § 254.154 (a reporting
+period "through the 10th day before" election day in (c), a runoff report
+"not earlier than the 10th day" before runoff election day in (e)) and Civil
+Statutes art. 6243g-4 (a special election "not earlier than the 20th" day
+after a declaration, an actuary hired "not later than the 20th day after" a
+list is received). A third row, Insurance Code § 443.053, now quotes other
+occurrences of its "10 days"; its verdict stands.
+
 Reading those rows showed that one earlier verdict was wrong. Utilities Code
 § 34.0104(i) had been confirmed as a gap ("before the third anniversary" and
 "after the third anniversary"); the second "after" says when the commission
@@ -446,15 +549,15 @@ verdicts of "confirmed" re-read, one was wrong (2%).
 
 - Negation at the level of the clause is noted, not applied: "may not charge
   more than $5" is `>` with the note "the clause is negated before the
-  comparator" (3,732 rows carry it). "not more than $5" is `<=`. The note is
+  comparator" (3,755 rows carry it). "not more than $5" is `<=`. The note is
   sometimes a false alarm: "abated without a court order beginning on the 11th
   day after", "property ... not improved ... ceases ... on the third
   anniversary", and a description under "does not apply to:" ("outdoor
-  lighting in existence on January 1, 2012"). It is sometimes missing: "if
-  indictment or information be not presented ... on or before the 180th day
-  after" (the "not" stands a clause and more than 90 characters back), "does
-  not exceed by more than 20 percent" (the "not exceed" is taken for a
-  comparator of its own).
+  lighting in existence on January 1, 2012"; "property acquired ... after
+  January 1, 1997"). It is sometimes missing: a sentence that opens with "No"
+  ("No lease may be extended under this section for more than 390 days"), and
+  the second bound of "may not be less than the amount ... or more than three
+  times the amount", where the first has no figure to carry the "not" from.
 - Fee schedules and tables: the derived text drops table rows, so their figures
   are not there to find.
 - Dates with no year ("March 1"), years alone ("the 2019 tax year"), clock
@@ -469,29 +572,38 @@ verdicts of "confirmed" re-read, one was wrong (2%).
   "rates"; other lists under a comparator are not. A term of "the lesser of:"
   or "the greater of:" is `<=` or `>=` with a note; a term that goes on with
   "plus", "less", "multiplied by", "divided by" or "for each", and a list
-  under "the sum of:" or "the total of:", has no comparator. On one line the
-  same care is not taken: "may not exceed $125 plus: (1) $5 for each unit" is
-  `<=` on the $125.
+  under "the sum of:" or "the total of:", has no comparator. On one line, a
+  figure followed by "plus" and another amount has none either (24 rows); a
+  cap followed by a second head of recovery keeps its own ("a fine not to
+  exceed $250, plus any administrative fees"). A term of "equal to the greater
+  of $1,100 a month or $500 a month" within one line is `=` with the note "the
+  greater of" (30 rows), where the lead-in form is `>=`.
 - A comparator shared by two figures is carried across "and" only where the
   second stands in a parallel phrase ("more than two days during the junior
   year and two days during the senior year") and across "(i) ... or (ii)
-  ..."; it is not carried across a bare "or" ("not less than $1 million or 10
-  percent of the amount contributed"). An "after" or "before" shared by two
-  days goes to the second only: in "not earlier than the 10th day or later
-  than the 30th day after the date of the request" the 10th day has no anchor
-  (149 rows).
+  ..."; across a bare "or" it is carried only from an amount to a percentage
+  of something ("not less than $1 million or 10 percent of the amount
+  contributed"). An "after" or "before" shared by two bounds goes to both
+  where they are joined by "or", "and", "nor" or "but" ("not earlier than the
+  10th day or later than the 30th day after the date of the request"; 192
+  rows), and not otherwise.
 - Comparators said with other words are read one by one as they are met
   ("beyond", "in a greater percentage than", "a longer term than"); others
   will be out there. A deadline with a clock time, "not later than 5 p.m. on
-  the fifth day before", is read from the "on" and comes out `=` (12 places).
+  the fifth day before", takes the comparator before the hour (12 rows). A
+  possessive between the comparator and an ordinal hides it: "before the young
+  adult's 21st birthday" has none (94 birthdays). A population bracket whose
+  first figure is not read ("not less then ... (7,500) nor more than ...
+  (7,590) according to") leaves the second as a count.
   "a maximum refund of $2,500,000" and "The minimum passing grade is 95
   percent" are read; "a maximum debt coverage ratio of 1.50 or higher" comes
   out `<=` with a note of the "or higher".
 - A bare number is a count with no unit, whatever it measures ("an alcohol
   concentration of 0.04 or greater").
-- A bound said with a verb: "before reaching 18 years of age", "four years
-  have not elapsed", "at least once every five years", "beginning 18 months
-  after".
+- A bound said with a verb or with "until": "before reaching 18 years of
+  age", "four years have not elapsed", "at least once every five years",
+  "beginning 18 months after", "may not accept employment ... until the first
+  anniversary".
 - A number in words split by a comma is joined only where a bracketed figure
   after it agrees ("Four Thousand, Two Hundred Dollars ($4,200)"); without the
   figure it is read from the comma on.
@@ -509,8 +621,14 @@ verdicts of "confirmed" re-read, one was wrong (2%).
   section. 706 entries have no stated scope. A scope said as a purpose ("For
   purposes of the imposition of a hotel occupancy tax under this chapter,
   Chapter 351 or 352, or other law") is recorded as "purpose" with its words
-  (29 entries) and is compared with nothing.
+  (29 entries) and is compared with nothing. A scope over a range of chapters
+  ("In Chapters 551-566:", 54 entries) is recorded with its words under the
+  first chapter alone. A scope stated in other words on the line above a list
+  ("(a) In the Nonresident Violator Compact, the following words have the
+  meaning indicated") is recorded as unstated.
 - An inline definition is taken to end with its sentence and any "The term
-  ..." sentences after it.
+  ..." sentences after it; a sentence that goes on in other words ("If more
+  than one person is obligated to pay a loan, the term refers to those persons
+  collectively") is left out.
 - The definition column holds the first 2,000 characters; 53 definitions are
   longer.

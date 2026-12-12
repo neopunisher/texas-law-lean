@@ -89,23 +89,23 @@ def byCode : List (Code × List Quantity) := [
 #guard BO.all.length == 809
 #guard CP.all.length == 856
 #guard CR.all.length == 1722
-#guard ED.all.length == 5331
+#guard ED.all.length == 5333
 #guard EL.all.length == 1575
 #guard ES.all.length == 702
 #guard FA.all.length == 1795
 #guard FI.all.length == 1934
 #guard GV.all.length == 10211
-#guard HS.all.length == 7015
+#guard HS.all.length == 7016
 #guard HR.all.length == 1406
 #guard IN.all.length == 5146
 #guard I1.all.length == 186
 #guard LA.all.length == 1128
-#guard LG.all.length == 5534
+#guard LG.all.length == 5537
 #guard NR.all.length == 1680
 #guard OC.all.length == 4728
 #guard PW.all.length == 1069
 #guard PE.all.length == 1034
-#guard PR.all.length == 1909
+#guard PR.all.length == 1914
 #guard SD.all.length == 9832
 #guard TX.all.length == 3970
 #guard TN.all.length == 5034
@@ -116,7 +116,7 @@ def byCode : List (Code × List Quantity) := [
 -- the count for each kind, over every code
 #guard total (byCode.map fun (_, qs) => countKind .money qs) == 11360
 #guard total (byCode.map fun (_, qs) => countKind .percent qs) == 7329
-#guard total (byCode.map fun (_, qs) => countKind .days qs) == 16789
+#guard total (byCode.map fun (_, qs) => countKind .days qs) == 16800
 #guard total (byCode.map fun (_, qs) => countKind .weeks qs) == 734
 #guard total (byCode.map fun (_, qs) => countKind .months qs) == 2820
 #guard total (byCode.map fun (_, qs) => countKind .years qs) == 13201
@@ -133,13 +133,13 @@ def byCode : List (Code × List Quantity) := [
 #guard total (byCode.map fun (_, qs) => countKind .date qs) == 11178
 
 -- the count for each comparator
-#guard total (byCode.map fun (_, qs) => countOp .eq qs) == 2085
-#guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21299
-#guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8110
-#guard total (byCode.map fun (_, qs) => countOp .le qs) == 23783
+#guard total (byCode.map fun (_, qs) => countOp .eq qs) == 2065
+#guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21310
+#guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8108
+#guard total (byCode.map fun (_, qs) => countOp .le qs) == 23785
 #guard total (byCode.map fun (_, qs) => countOp .lt qs) == 6873
-#guard total (byCode.map fun (_, qs) => countOp .none qs) == 26545
+#guard total (byCode.map fun (_, qs) => countOp .none qs) == 26565
 
-#guard total (byCode.map fun (_, qs) => qs.length) == 88695
+#guard total (byCode.map fun (_, qs) => qs.length) == 88706
 
 end TxLaw.Quantities.Check
