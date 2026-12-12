@@ -85,14 +85,19 @@ ROW_SUBDIVISION = re.compile(
 TITLE = re.compile(r"<title>(.*?)</title>", re.S | re.I)
 
 
-# A block of a section: a <p>, or a row of a fee schedule or printed form, which
-# the site lays out as two <div>s side by side (the item, then its amount).
+# A block of a section: a <p>; a row of a fee schedule or printed form, which the
+# site lays out as two <div>s side by side (the item, then its amount); or a <table>.
 BLOCK = re.compile(
     r"<p(?P<attrs>[^>]*)>(?P<inner>.*?)</p>"
     r'|<div class="full"><div(?P<row_attrs>[^>]*)class="left">(?P<left>.*?)</div>\s*'
-    r'<div class="right">(?P<right>.*?)</div>\s*</div>',
+    r'<div class="right">(?P<right>.*?)</div>\s*</div>'
+    r"|<table\b[^>]*>(?P<table>.*?)</table>",
     re.S,
 )
+# Matches after a centred paragraph that heads a table: only more such lines between.
+BEFORE_TABLE = re.compile(r'(?:\s|<br\s*/?>|<p class="center"[^>]*>(?:(?!<p[ >]).)*?</p>)*<table\b', re.S)
+TABLE_ROW = re.compile(r"<tr\b[^>]*>(.*?)</tr>", re.S)
+TABLE_CELL = re.compile(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", re.S)
 P_INDENT = re.compile(r"text-indent:\s*(\d+)ex")
 P_SOURCE = re.compile(
     r"\bActs \d{4}\b|\b\d+(?:st|nd|rd|th) Leg\."
@@ -109,15 +114,18 @@ def paragraphs(span: str):
 
     A schedule row is one body paragraph, the amount after its item. A row with
     no indent that only finishes a wrapped item ("day ... 80 percent") is joined
-    to that item.
+    to that item. Each row of a table is one body paragraph.
 
     Most body paragraphs carry a text-indent style. Some do not: a plain
     left-aligned paragraph is body text unless it reads like a source note
     ("Added by Acts 2011, 82nd Leg., ..."). Centered paragraphs are headings
-    and version notes, and are left out.
+    and version notes, and are left out unless they stand directly above a table.
     """
     body, notes = [], []
     for block in BLOCK.finditer(span):
+        if block["table"] is not None:
+            body += [(7, row) for row in table_rows(block["table"])]
+            continue
         if block["left"] is not None:
             inner = block["left"] + " " + block["right"]
             plain = text_of(inner)
@@ -130,7 +138,7 @@ def paragraphs(span: str):
                 body.append((int(m.group(1)) if m else 7, inner))
             continue
         attrs, inner = block["attrs"], block["inner"]
-        if "center" in attrs or "right" in attrs:
+        if "right" in attrs or ("center" in attrs and not BEFORE_TABLE.match(span, block.end())):
             continue
         plain = text_of(inner)
         if not plain:
@@ -147,6 +155,26 @@ def paragraphs(span: str):
         else:
             body.append((7, inner))
     return body, notes
+
+
+def table_rows(table: str) -> list:
+    """A table's rows as printed, the inner html of their cells separated by " | ".
+
+    A column that is empty in every row is the site's spacing and is left out.
+    Other empty cells are kept, so that a value stays in its column, except at
+    the end of a row. A row with nothing in it is left out.
+    """
+    grid = [[c if text_of(c) else "" for c in TABLE_CELL.findall(row)] for row in TABLE_ROW.findall(table)]
+    width = max(map(len, grid), default=0)
+    used = [i for i in range(width) if any(row[i : i + 1] not in ([], [""]) for row in grid)]
+    rows = []
+    for row in grid:
+        cells = [row[i] if i < len(row) else "" for i in used]
+        while cells and not cells[-1]:
+            cells.pop()
+        if cells:
+            rows.append(" | ".join(cells))
+    return rows
 
 
 def unfinished_item(inner: str) -> bool:

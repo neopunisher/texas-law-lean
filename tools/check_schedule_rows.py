@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Check that fee schedule rows reach the derived text.
+"""Check that fee schedule rows and tables reach the derived text.
 
     python3 -I tools/check_schedule_rows.py [project root]
 
-The state lays a schedule out as <div> pairs, not paragraphs, so a parser that
-reads only <p> drops the amounts. This checks known rows in
-data/derived/text/, in order, and, when data/raw/html/ is there, that every row
-in the download comes out of generate.paragraphs. Exits 1 on a failure.
+The state lays a schedule out as <div> pairs or as a <table>, not as paragraphs,
+so a parser that reads only <p> drops the amounts. This checks known rows in
+data/derived/text/, in order. When data/raw/html/ is there it also checks that
+every row and table cell in the download comes out of generate.paragraphs, and
+that no section has text outside the three layouts. Exits 1 on a failure.
 """
 import importlib.util
 import json
@@ -30,6 +31,11 @@ KNOWN = [
     ("EL", "172.024", ["(1) United States senator $5,000", "(16) county surveyor 75"]),
     # an unindented row that finishes the item before it
     ("ED", "54.006", ["(B) during the first, second, or third class day 80 percent"]),
+    # tables: a wrapped row, a caption above its table, a cell empty between others
+    ("AG", "12.020", ["Provision | Amount of Penalty", "and 134 | not more than $5,000"]),
+    ("FA", "154.129", ["Number of children before the court", "| | 1 | 2 | 3 | 4 | 5 | 6 | 7",
+                       "Number of | 0 | 20.00 | 25.00 | 30.00 | 35.00 | 40.00 | 40.00 | 40.00"]),
+    ("TX", "11.22", ["12,000 | 70 and over"]),
 ]
 CELL = re.compile(r'<div class="full"><div[^>]*>')
 
@@ -50,8 +56,9 @@ def check_text(root: pathlib.Path) -> list:
 
 
 def check_raw(root: pathlib.Path) -> tuple:
-    """Every non-empty row of every section is in the paragraphs parsed from it."""
-    failures, rows = [], 0
+    """Every non-empty row and cell of every section is in the paragraphs parsed
+    from it, and nothing with text lies outside what the parser reads."""
+    failures, rows, cells = [], 0, 0
     for code, chapters in generate.load_corpus(root, [], []).items():
         for ch in chapters:
             for s in ch.sections:
@@ -66,16 +73,24 @@ def check_raw(root: pathlib.Path) -> tuple:
                         rows += 1
                         if not any(text in p for p in body):
                             failures.append(f"{code} {s.label}: row not parsed: {text[:70]}")
-    return rows, failures
+                for cell in map(generate.text_of, generate.TABLE_CELL.findall(s.html)):
+                    if cell:
+                        cells += 1
+                        if not any(cell in p for p in body):
+                            failures.append(f"{code} {s.label}: cell not parsed: {cell[:70]}")
+                rest = generate.text_of(re.sub(r"</?pre[^>]*>", "", generate.BLOCK.sub(" ", s.html)))
+                if rest:
+                    failures.append(f"{code} {s.label}: text in no paragraph, row or table: {rest[:70]}")
+    return rows, cells, failures
 
 
 def main(root: pathlib.Path) -> int:
     failures = check_text(root)
     print(f"derived text: {sum(len(w) for _, _, w in KNOWN)} known rows looked for")
     if (root / "data" / "raw" / "html").is_dir():
-        rows, raw_failures = check_raw(root)
+        rows, cells, raw_failures = check_raw(root)
         failures += raw_failures
-        print(f"download: {rows} schedule rows parsed")
+        print(f"download: {rows} schedule rows and {cells} table cells looked for")
     else:
         print("download: data/raw/html is not here, not checked")
     for f in failures:

@@ -31,9 +31,8 @@ names only $1,000; the scope sentence of § 154.125(a) is read into it
 
 Not modelled: how net resources are found (§§ 154.061–154.070); rebutting the
 presumption and the factors for varying from it (§§ 154.122–154.123);
-agreements (§ 154.124); children in more than one household (§§ 154.128–154.129;
-the tables of § 154.129 are missing from the extracted text on disk, though
-present in the downloaded HTML); the six-year
+agreements (§ 154.124); children in more than one household (§§ 154.128–154.129
+and the tables of § 154.129); the six-year
 timetable and publication duty in § 154.125(a-1); how a court sets "additional
 amounts" under § 154.126(a) or splits additional needs under § 154.126(b),
 both of which are discretionary. This is a reading aid, not legal advice.
@@ -248,7 +247,7 @@ resources. § 154.125 sets no upper limit for this line.
 Other text points the other way. § 154.130(a)(3) and (b)(3) speak of "the
 amount computed by applying the percentage guidelines under Section 154.125"
 and "the percentage applied", as if there were one computed amount, and the
-§ 154.129 table (in the downloaded HTML, not the extracted text) gives 40% for
+§ 154.129 table gives 40% for
 six and for seven children with no other children — the five-child figure. On
 that reading the floor *is* the computed amount, and an order above it is a
 variance needing findings under § 154.130 and justification under § 154.123,

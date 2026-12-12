@@ -228,7 +228,7 @@ uses. So these are upper bounds on what is encoded.
 | | Covered | Of | |
 |---|---|---|---|
 | Sections | 2,090 | 123,382 | 1.69% |
-| Lines of text | 20,244 | 612,567 | 3.30% |
+| Lines of text | 20,282 | 613,849 | 3.30% |
 
 The Penal Code is furthest along (43.4% of its lines); the Special District
 Local Laws Code, the largest, is at 0.7%. Per-code figures are in
@@ -564,7 +564,7 @@ agent. Read a file's findings against the text before relying on them.
 tools/fetch.sh                      # 31 zips and chapter lists, about 42 MB
 python3 -I tools/generate.py .      # writes TxLaw/Gen, TxLaw/Check, results/
 python3 -I tools/inventory.py .     # data/derived/text/, one line per section
-python3 -I tools/check_schedule_rows.py .  # fee schedule rows are in that text
+python3 -I tools/check_schedule_rows.py .  # fee schedule rows and tables are in that text
 lake build                          # about a minute on a 16-core Mac
 ```
 
