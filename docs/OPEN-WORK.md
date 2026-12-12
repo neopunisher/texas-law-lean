@@ -11,7 +11,7 @@ Generated 2026-12-11 by `python3 -I tools/open_work.py .` from the tools' output
 | Open questions, Houston ordinances | 256 |
 | Interpretive choices marked "A choice", state law | 911 |
 | Case claims (225): hold / fail / stale / no dated version | 110 / 3 / 110 / 2 |
-| Sections a rules block cites | 1,852 of 123,382 (1.5%) |
+| Sections a rules block cites | 2,090 of 123,382 (1.7%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -3389,15 +3389,15 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 | Code | Sections | Covered | Lines covered |
 |---|---|---|---|
 | SD | 31,729 | 195 | 0.72% |
-| GV | 14,748 | 147 | 1.49% |
-| HS | 8,549 | 90 | 1.81% |
-| OC | 7,010 | 31 | 1.49% |
-| IN | 7,832 | 54 | 0.93% |
-| ED | 5,065 | 35 | 1.62% |
-| LG | 5,338 | 78 | 2.05% |
-| HR | 1,623 | 14 | 1.48% |
-| BC | 1,857 | 27 | 1.74% |
-| CV | 267 | 1 | 0.33% |
+| GV | 14,748 | 165 | 1.67% |
+| HS | 8,549 | 122 | 2.57% |
+| IN | 7,832 | 55 | 0.92% |
+| OC | 7,010 | 58 | 2.45% |
+| ED | 5,065 | 36 | 1.46% |
+| WA | 4,139 | 83 | 2.77% |
+| BC | 1,857 | 32 | 2.34% |
+| NR | 2,297 | 32 | 2.47% |
+| CV | 267 | 1 | 0.35% |
 | I1 | 53 | 0 | 0.0% |
 | WL | 69 | 0 | 0.0% |
 

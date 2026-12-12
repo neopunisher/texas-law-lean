@@ -80,7 +80,7 @@ private def total (xs : List Nat) : Nat := xs.foldl (· + ·) 0
 
 #guard total (allCodes.map fun c => (corpus c).length) == 4984
 #guard total (allCodes.map fun c => total ((corpus c).map (·.sections.length))) == 123382
-#guard total (allCodes.map fun c => total ((corpus c).map fun ch => total (ch.sections.map (·.subdivisions)))) == 477974
+#guard total (allCodes.map fun c => total ((corpus c).map fun ch => total (ch.sections.map (·.subdivisions)))) == 478151
 #guard total (sectionRefs.map fun c => total (c.map (·.length))) == 95271
 #guard total (chapterRefs.map fun c => total (c.map (·.length))) == 30449
 #guard total (dangling.map (·.length)) == 19

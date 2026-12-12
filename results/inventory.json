@@ -23,15 +23,15 @@
   "signals": {
     "offense": 2175,
     "grade": 1673,
-    "dollars": 5643,
+    "dollars": 5646,
     "days": 11530,
-    "percent": 4030,
+    "percent": 4037,
     "age": 1209,
     "means": 9840,
     "may_not": 23136,
     "civil_penalty": 1462
   },
-  "sections_with_a_number_to_compute": 20051,
+  "sections_with_a_number_to_compute": 20054,
   "by_code": {
     "CN": {
       "other": 258,

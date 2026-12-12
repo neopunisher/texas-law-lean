@@ -15,11 +15,6 @@ Percentages are in ten-thousandths of a percent, the precision the text uses:
 `24.6704 percent` is `246_704`, and 100 percent is `1_000_000`. Money is in
 cents: `$185` is `185_00`.
 
-**Source note.** `tools/show.py LG 134.101 134.102` prints subsection (b) of
-each section ending at "the following percentages:" with no list. The lists
-are present in the official text on disk (`data/raw/html/LG/lg.134.htm`) and
-were read from there; the derived text drops them.
-
 What the text gives, stated as theorems: all four percentage lists sum to
 exactly 100 percent (`e_sums_to_100` and its local twins). Because the
 percentages are floors ("may not receive less than"), in exact arithmetic a
