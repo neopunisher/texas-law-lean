@@ -366,6 +366,36 @@ lake build
 python3 -I tools/authority_graph.py .
 ```
 
+## Which sections the courts cite: Open US Law
+
+`tools/openuslaw.py` brings in [Open US Law](https://www.vaquill.ai/open-us-law)
+(Vaquill AI) as a second source. Its citation census counts how often US court
+opinions cite each Texas section; `census` joins that to the corpus and to the
+blocks' `cites` and writes `results/openuslaw/cited-sections.csv` and
+`census.json`. On 2026-12-12: Texas opinions cite 16,977 sections of the codes
+567,772 times, and sections some block cites draw 50.2% of those citations. The
+most-cited sections no block cites yet are Family Code §§ 263.307, 109.002,
+101.007 and 263.405; the site lists them per code in each "new block" brief.
+5,016 cited section numbers no longer exist (most from the Family Code before its
+1997 recodification).
+
+Its Texas statutes are scraped from the same Legislative Council HTML as ours, so
+`statutes` compares the two parses section by section (`results/openuslaw/statutes.json`,
+`statutes-diff.csv`), and `regulations` lists the Texas Administrative Code chapters
+it holds that SOS requests and LII have not delivered (`results/openuslaw/tac.json`).
+Both need the snapshot's Parquet files (`fetch`, then `pip install pyarrow`).
+
+The legal text is public domain; the compilation is CC BY-NC 4.0 ("Open US Law
+(v2026.09.1) by Vaquill AI, CC BY-NC 4.0"), and the census is derived from
+CourtListener, a project of Free Law Project. Raw files stay in `data/raw/`;
+see `docs/SOURCES.md`.
+
+```sh
+python3 -I tools/openuslaw.py fetch-census .   # census rows for Texas, from GitHub
+python3 -I tools/openuslaw.py fetch .          # us_tx_*.parquet of the pinned snapshot, checked by SHA-256
+python3 -I tools/openuslaw.py all .            # census, statutes, regulations
+```
+
 ## The City of Houston: Charter and Code of Ordinances
 
 `TxLaw/Houston/` holds the Houston City Charter and all 47 chapters of the

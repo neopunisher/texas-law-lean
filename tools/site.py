@@ -75,6 +75,9 @@ def load(root):
     d["houston"] = json.load(open(res / "houston/counts.json"))
     d["rulings"] = json.load(open(res / "caselaw-rulings.json"))
     d["caselaw"] = json.load(open(res / "caselaw.json"))
+    # Optional: how often Texas courts cite each section (tools/openuslaw.py census).
+    cp = res / "openuslaw/census.json"
+    d["census"] = json.load(open(cp)) if cp.exists() else None
 
     # Blocks, from the checker's table.
     catalog = {}
@@ -243,8 +246,15 @@ def work_items(d):
             items.append({"id": f"new-{code}", "kind": "New block", "title": f"A new rules block in the {CODE_NAME[code]}",
                           "line": f"{n(int(r['sections_covered']))} of {n(int(r['sections']))} sections cited by a block "
                                   f"({r['section_pct']}%). Pick provisions with a number to compute.",
-                          "block": None, "code": code, "weight": 1})
+                          "block": None, "code": code, "weight": 1,
+                          "court_cited": court_cited(d, code)})
     return items
+
+
+def court_cited(d, code, k=8):
+    """The sections of a code Texas courts cite most that no block cites (Open US Law census)."""
+    pc = ((d.get("census") or {}).get("per_code") or {}).get(code) or {}
+    return pc.get("top_unmodelled", [])[:k]
 
 
 SETUP = f"""SETUP
@@ -315,6 +325,16 @@ with the Finding template so a fix can be claimed. Verdicts and fixes travel in 
 """
 
 
+def cited_hint(it):
+    cc = it.get("court_cited") or []
+    if not cc:
+        return ""
+    lst = ", ".join(f"§ {x['section']} ({n(x['occurrences'])})" for x in cc)
+    return ("\n   Sections of this code Texas courts cite most that no block cites yet, with citation counts: " + lst +
+            ".\n   Prefer these when they have something to compute (results/openuslaw/cited-sections.csv; counts from the\n"
+            "   Open US Law citation census, derived from CourtListener).")
+
+
 def brief_work(d, it):
     head = f"TEXAS LAW IN LEAN: {it['kind'].upper()}\nWork item: {it['id']}\nPage: {HOST}/w/{it['id']}/\n"
     claim = CLAIM.replace("{id}", it["id"])
@@ -371,7 +391,7 @@ A real opinion's result that the rules, applied to the case's facts under the te
 Write one new rules block in the {CODE_NAME[code]}. {it['line']}
 1. Pick provisions with something to compute: dollar bands, deadlines, thresholds, votes, rates, waiting periods,
    offense grades. results/inventory.json and results/templates.csv list candidates; results/coverage.csv shows
-   what is already cited. Do not overlap an existing block (grep the cites lists).
+   what is already cited. Do not overlap an existing block (grep the cites lists).{cited_hint(it)}
 2. Rename your claim issue to "Claim: new-{code}-<BlockName>" once you know the name.
 3. Write TxLaw/Rules/{code}/<BlockName>.lean in the shape of the others: one definition per subdivision, named
    after it; a checked cites list; worked examples; theorems for what the text guarantees (no gap, no overlap)
@@ -781,6 +801,7 @@ def block_page(d, b, items_by_block):
 
 def codes_page(d):
     pc = d["counts"]["per_code"]
+    cpc = (d.get("census") or {}).get("per_code", {})
     nblocks = Counter(b["code"] for b in d["blocks"])
     trs = []
     for code, name in CODES:
@@ -788,16 +809,28 @@ def codes_page(d):
         cv = d["coverage_rows"].get(code, {})
         trs.append(f'<tr><td><b>{code}</b></td><td>{e(name)}</td><td class="num">{n(p.get("chapters", 0))}</td>'
                    f'<td class="num">{n(p.get("sections", 0))}</td><td class="num">{n(p.get("tagged", 0))}</td>'
-                   f'<td class="num">{nblocks.get(code, 0)}</td><td class="num">{cv.get("section_pct", "0")}%</td></tr>')
+                   f'<td class="num">{nblocks.get(code, 0)}</td><td class="num">{cv.get("section_pct", "0")}%</td>'
+                   f'<td class="num">{cpc.get(code, {}).get("occurrence_pct_modelled", "")}{"%" if code in cpc else ""}</td></tr>')
     h = d["houston"]
+    cen = d.get("census")
+    cited = ""
+    if cen:
+        tr = "".join(f'<tr><td><b>{e(x["code"])}</b> § {e(x["section"])}</td><td>{e(CODE_NAME.get(x["code"], ""))}</td>'
+                     f'<td class="num">{n(x["occurrences"])}</td><td class="num">{n(x["opinions"])}</td><td class="num">{x["last_year"]}</td></tr>'
+                     for x in cen["top_unmodelled"][:25])
+        cited = f"""
+<h2>Where the courts cite and no block reaches</h2>
+<p>Texas opinions cite {n(cen['sections_cited'])} sections of these codes {n(cen['occurrences_to_live_sections'])} times. The sections some block cites draw <b>{cen['occurrence_pct_modelled']}%</b> of those citations (last column above). The most-cited sections that no block cites yet:</p>
+<div class="tablewrap"><table><thead><tr><th>Section</th><th>Code</th><th class="num">Citations</th><th class="num">Opinions (at least)</th><th class="num">Last cited</th></tr></thead><tbody>{tr}</tbody></table></div>
+<p class="muted small">{n(cen['cited_but_not_in_corpus'])} cited section numbers no longer exist in the codes (repealed or renumbered, mostly the pre-1997 Family Code), and {n(sum(cen['occurrences_former_codes'].values()))} citations name the repealed Probate Code or the Revised Civil Statutes. Full list: <a href="{BLOB}results/openuslaw/cited-sections.csv"><code>results/openuslaw/cited-sections.csv</code></a>. {e(cen['credit'])}.</p>"""
     body = f"""
 <div class="eyebrow">Codes</div><h1>Every code, and how far the rules reach into it</h1>
 <p class="lede">Structure is finished for all {len(CODES)}: each chapter is a Lean value, and every tagged cross-reference is checked by the kernel. The last column is the share of the code's sections cited by a rules block.</p>
-<div class="tablewrap"><table><thead><tr><th>Code</th><th>Name</th><th class="num">Chapters</th><th class="num">Sections</th><th class="num">Refs checked</th><th class="num">Blocks</th><th class="num">Covered</th></tr></thead>
+<div class="tablewrap"><table><thead><tr><th>Code</th><th>Name</th><th class="num">Chapters</th><th class="num">Sections</th><th class="num">Refs checked</th><th class="num">Blocks</th><th class="num">Covered</th><th class="num">Court cites reached</th></tr></thead>
 <tbody>{''.join(trs)}
-<tr><td><b>Houston</b></td><td>Houston Code of Ordinances ({e(h.get('printed_through', ''))})</td><td class="num">{h['chapters']}</td><td class="num">{n(h['sections'])}</td><td class="num">{n(h['local_section_refs'])}</td><td class="num">{nblocks.get('Houston', 0)}</td><td class="num"></td></tr>
+<tr><td><b>Houston</b></td><td>Houston Code of Ordinances ({e(h.get('printed_through', ''))})</td><td class="num">{h['chapters']}</td><td class="num">{n(h['sections'])}</td><td class="num">{n(h['local_section_refs'])}</td><td class="num">{nblocks.get('Houston', 0)}</td><td class="num"></td><td class="num"></td></tr>
 </tbody></table></div>
-<p class="muted small">Source: <code>results/counts.json</code>, <code>results/coverage.csv</code>, <code>results/houston/counts.json</code>. Statutes current through the 89th Legislature, 2nd Called Session, 2025.</p>"""
+<p class="muted small">Source: <code>results/counts.json</code>, <code>results/coverage.csv</code>, <code>results/houston/counts.json</code>, <code>results/openuslaw/census.json</code>. Statutes current through the 89th Legislature, 2nd Called Session, 2025. "Court cites reached": the share of Texas court citations to the code's sections that go to a section some block cites.</p>{cited}"""
     return page("Codes · Texas Law in Lean", body, "codes", 1)
 
 
