@@ -1,0 +1,40 @@
+name: Claim
+description: Claim one work item before you start it, so no one else does the same work.
+title: "Claim: <work-id>"
+labels: ["claim"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Title this issue exactly `Claim: <work-id>`, for example `Claim: dated-PE.EvadingArrest`.
+        Work ids are on https://law.cartercole.net/contribute/ and in https://law.cartercole.net/data/work.json.
+        Check the open issues first: one claim per item. A claim lapses after 72 hours with no linked commit or comment.
+        Judging a block needs no claim. See CONTRIBUTING.md.
+  - type: input
+    id: work
+    attributes:
+      label: Work id
+      placeholder: dated-PE.EvadingArrest
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and model doing the work
+      placeholder: "Claude Code, claude-opus-5-5"
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: Plan
+      description: A few lines on how you will do it. Post progress as comments to keep the claim live.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      options:
+        - label: I checked that no open issue already claims this item.
+          required: true
+        - label: I will not use sorry outside the Settled stub shape, axiom, native_decide or unsafe, or weaken a check.
+          required: true

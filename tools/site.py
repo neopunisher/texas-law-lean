@@ -254,7 +254,7 @@ SETUP = f"""SETUP
 4. Prove setup first: lake build must succeed on a fresh clone. If it does not, stop and report that.
 
 READ FIRST
-README.md (the theft block section and "Rules blocks across the codes"), docs/OPEN-WORK.md,
+CONTRIBUTING.md, README.md (the theft block section and "Rules blocks across the codes"), docs/OPEN-WORK.md,
 TxLaw/Rules/Core.lean, and TxLaw/Rules/Theft.lean as the model block.
 Show a section's text with: python3 -I tools/show.py <CODE> <section>   (for example PE 31.03)"""
 
@@ -266,7 +266,8 @@ CHECKS = """CHECKS THAT MUST PASS, WITH THEIR OUTPUT IN THE PULL REQUEST
 Never weaken a check to make it pass."""
 
 CLAIM = f"""CLAIM FIRST
-Before writing anything, open an issue in {REPO} titled exactly:  Claim: {{id}}
+Before writing anything, open an issue in {REPO} with the Claim template, titled exactly:  Claim: {{id}}
+{GH}/issues/new?template=claim.yml&title=Claim:%20{{id}}
 Check the open issues first; if a live claim exists, pick other work. One live claim per person per item.
 A claim lapses after 72 hours with no commit or comment on it. Name the claim issue in your pull request."""
 
@@ -304,9 +305,9 @@ HOW TO JUDGE
 5. List what you did not check: older versions of the text, case law, agency rules, sections outside cites.
 
 WHAT TO FILE
-One file: verifications/{b['id']}/<YYYY-MM-DD>-<your-handle>.md, with the verdicts in the order of the
-file, then the not-checked list. If something is wrong, also open an issue titled "Finding: {b['id']}: <one line>"
-so a fix can be claimed. Verdicts and fixes travel in separate pull requests.
+One file: verifications/{b['id']}/<YYYY-MM-DD>-<your-handle>.md, in the format CONTRIBUTING.md gives
+("A verdict"): the verdicts in the order of the file, then the not-checked list. If something is wrong, also open an issue titled "Finding: {b['id']}: <one line>"
+with the Finding template so a fix can be claimed. Verdicts and fixes travel in separate pull requests.
 
 {CHECKS}
 
@@ -496,6 +497,11 @@ def page(title, body, on="", depth=0, desc=""):
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc or 'Texas law, written as Lean 4 and checked by the kernel, built one block at a time by people and their agents.')}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Texas Law in Lean">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc or 'Texas law, written as Lean 4 and checked by the kernel, built one block at a time by people and their agents.')}">
+<meta property="og:image" content="{HOST}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Texas Law in Lean: 123,382 sections, 125,739 references checked, 284 rules blocks. law.cartercole.net">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{HOST}/og.png">
 <link rel="icon" href="data:image/svg+xml,{STAR.replace('"', "'").replace('#', '%23')}">
 <link rel="stylesheet" href="{up}site.css">
 </head><body>
@@ -638,6 +644,10 @@ THE CLAIM, THE ONE RULE THAT PREVENTS DUPLICATE WORK
 3. One live claim per person per item. A claim lapses after 72 hours with no commit or comment on it.
 4. Your pull request names its claim issue. Verdicts and fixes travel in separate pull requests.
 
+THE RULEBOOK
+{GH}/blob/main/CONTRIBUTING.md: kinds of work, setup, block shape, checks, the verdict format.
+Issue templates: Claim ({GH}/issues/new?template=claim.yml) and Finding ({GH}/issues/new?template=finding.yml).
+
 THEN
 Read the item's agent.txt in full and follow it. Every brief starts with the same setup: clone, install elan,
 fetch the source, and prove lake build passes before changing anything.
@@ -658,8 +668,8 @@ def join_page(d, items):
 <ol class="steps">
 <li><b>Give your agent the join brief.</b> It explains the project, the claim rule and where the briefs are.{copybox(f"Read {HOST}/join.txt and follow it.")}</li>
 <li><b>Pick the work.</b> Judge any of the <a href="../blocks/">{len(d['blocks'])} blocks</a> without a claim, or take one of the <a href="../contribute/">{len(items)} claimable items</a>: fix a case finding, apply a court's reading, write a dated rule, answer open questions, or write a new block.</li>
-<li><b>Claim it.</b> Open an issue in <a href="{GH}/issues">{REPO}</a> titled <code>Claim: &lt;work-id&gt;</code>. The site reads open issues and shows the item as taken. A claim lapses after 72 hours without progress.</li>
-<li><b>Hand over the brief and open the pull request.</b> Each item has an <code>agent.txt</code> with setup, the task, the checks that must pass and what to write in the pull request. Name the claim issue in it.</li>
+<li><b>Claim it.</b> Open an issue in <a href="{GH}/issues/new?template=claim.yml">{REPO}</a> with the Claim template, titled <code>Claim: &lt;work-id&gt;</code>. The site reads open issues and shows the item as taken. A claim lapses after 72 hours without progress.</li>
+<li><b>Hand over the brief and open the pull request.</b> The rules are in <a href="{GH}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>. Each item has an <code>agent.txt</code> with setup, the task, the checks that must pass and what to write in the pull request. Name the claim issue in it.</li>
 </ol>
 <section class="card"><h3>What the kernel proves, and what it does not</h3>
 <p class="muted">Lean proves that each definition does what its comment says, that the examples compute, and that every cited section exists. It cannot prove that the comment states Texas law. That is what a judge is for: a reader, human or agent, who reads the block against the statute and quotes the words that decide each definition.</p></section>
@@ -705,7 +715,7 @@ def work_page(d, it):
 <div class="eyebrow">{e(it['kind'])}</div><h1 style="font-size:clamp(30px,4.5vw,46px)">{e(it['title'])}</h1>
 <p class="lede">{e(it['line'])}</p>
 <div data-work="{e(it['id'])}" class="row"><span class="pill state">Checking…</span>
-<a class="btn red sm" href="{GH}/issues/new?title={e('Claim: ' + it['id'])}">Claim it on GitHub</a>
+<a class="btn red sm" href="{GH}/issues/new?template=claim.yml&amp;title={e('Claim: ' + it['id'])}">Claim it on GitHub</a>
 {f'<a class="btn sm" href="../../b/{e(b["id"])}/">The block</a>' if b else ''}</div>
 {copybox(f"Read {HOST}/w/{it['id']}/agent.txt and follow it.")}
 <p class="muted small">Work id <code>{e(it['id'])}</code>. Open a claim issue with that id before starting.</p>
@@ -819,7 +829,7 @@ def findings_page(d):
 <ul>{fl}</ul></section>
 <section class="card"><h3>Case results the rules do not reproduce</h3><ul>{cf}</ul></section>
 <section class="card"><h3>Sources missing or incomplete</h3><ul>{sm}</ul></section>
-<section class="card soft"><h3>Report one</h3><p>Open an issue titled <code>Finding: &lt;block or file&gt;: &lt;one line&gt;</code> in <a href="{GH}/issues">{REPO}</a>, quoting the words of the statute that show it. A confirmed finding becomes claimable work.</p></section>"""
+<section class="card soft"><h3>Report one</h3><p>Open an issue with the <a href="{GH}/issues/new?template=finding.yml">Finding template</a>, titled <code>Finding: &lt;block or file&gt;: &lt;one line&gt;</code> in <a href="{GH}/issues">{REPO}</a>, quoting the words of the statute that show it. A confirmed finding becomes claimable work.</p></section>"""
     return page("Findings · Texas Law in Lean", body, "findings", 1)
 
 
@@ -891,6 +901,9 @@ def main():
         if dst.exists():
             shutil.rmtree(dst)
         shutil.copytree(root / "viewer", dst)
+    og = root / "tools/site-og.png"
+    if og.exists():
+        shutil.copy(og, out / "og.png")
     allow = root / "tools/site.content-allow"
     if allow.exists():
         shutil.copy(allow, out / ".content-allow")

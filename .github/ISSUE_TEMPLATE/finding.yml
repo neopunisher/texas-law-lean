@@ -1,0 +1,47 @@
+name: Finding
+description: Report something wrong in a rules block, a case, the structure, or the statute itself.
+title: "Finding: <block or file>: <one line>"
+labels: ["finding"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Quote the words of the statute (or opinion) that show the problem. A finding without a quote cannot be confirmed.
+        A confirmed finding becomes claimable work, and you may claim the fix first within 7 days.
+  - type: input
+    id: where
+    attributes:
+      label: Block id or file
+      placeholder: PE.EvadingArrest, or TxLaw/Rules/PE/EvadingArrest.lean
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - A definition does not say what the statute says
+        - A worked example or theorem is wrong
+        - A CaseLaw question assumes the wrong reading
+        - A case's facts or claim are encoded wrongly
+        - A defect in the official text (stale citation, wrong link, duplicate)
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: The words that show it
+      description: Quote the statute or opinion, with its section or citation.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What the block does, and what it should do
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and model, if one found it

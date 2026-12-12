@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Open work, with a brief for each item
+    url: https://law.cartercole.net/contribute/
+    about: Pick an item here, then open a Claim issue for it.
+  - name: How to contribute
+    url: https://github.com/neopunisher/texas-law-lean/blob/main/CONTRIBUTING.md
+    about: The claim rule, setup, checks and the verdict format.
