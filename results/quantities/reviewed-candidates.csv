@@ -1,0 +1,164 @@
+report,code,section,kind,value,verdict,note
+ladder-faults,ED,45.111,money,1000000: less than $1 million,confirmed on the text,(d)(1) starts above $1 million and (e) bars districts below $1 million: a valuation of exactly $1 million has no limiting factor
+ladder-faults,FA,8.054,time,7300,confirmed on the text,"a marriage of exactly 20 years falls in (A)(ii) and (B), and one of exactly 30 years in (B) and (C)"
+ladder-faults,FA,8.054,time,10950: 30 years or more,confirmed on the text,"a marriage of exactly 20 years falls in (A)(ii) and (B), and one of exactly 30 years in (B) and (C)"
+ladder-faults,GV,419.0341,time,365,confirmed on the text,(d) ends below one year and (e-1) starts above it: a certificate expired exactly one year is in neither
+ladder-faults,GV,825.402,date,1969-08-31 .. 1985-09-01,not a fault: the parser cannot read one of the bands,"subdivisions (3) and (4) are bounded by 'the first day of the 1977-78 school year', which is not a date the parser reads"
+ladder-faults,HS,382.003,date,2019-12-31 .. 2020-01-02,not a fault: the two figures measure different things,"(1-a)(A) dates an application received, (1-a)(B) an authorization approved"
+ladder-faults,HR,36.110,percent,25,not a fault: the two figures measure different things,"(a) is the award when the state proceeds, (a-1) when it does not"
+ladder-faults,NR,151.005,money,500: not more than $500 for each offense,not a fault: the two figures measure different things,$500 is a fine in one place and a value of timber in the other
+ladder-faults,OC,2028.051,money,200000000,confirmed on the text,"each band is 'in excess of' its floor and 'less than' its ceiling: totals of exactly $200, $300, $400 and $500 million are in no band"
+ladder-faults,OC,2028.051,money,300000000,confirmed on the text,"each band is 'in excess of' its floor and 'less than' its ceiling: totals of exactly $200, $300, $400 and $500 million are in no band"
+ladder-faults,OC,2028.051,money,400000000,confirmed on the text,"each band is 'in excess of' its floor and 'less than' its ceiling: totals of exactly $200, $300, $400 and $500 million are in no band"
+ladder-faults,OC,2028.051,money,500000000: in excess of $500 million,confirmed on the text,"each band is 'in excess of' its floor and 'less than' its ceiling: totals of exactly $200, $300, $400 and $500 million are in no band"
+impossible-ranges,IN,202.051,money,> 9900000 and <= 10000,not a fault: the two figures measure different things,"'exceeds $9.9 million' is the premium tax, 'not more than a total amount of $10,000' the fee; the fee table above it is not in the derived text"
+comparator-conflicts: gap at the figure,AL,109.57,date,1987-06-11,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,BC,642.101,days,14,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,BO,21.208,date,2003-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,BO,21.362,date,2003-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,BO,21.607,date,1997-12-31,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,CR,62.301,date,2011-09-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,CR,63.051,days,30,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,CR,102.014,population,1300000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,ED,12.1071,date,2001-09-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,ED,45.111,money,1000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,ED,55.115,money,2000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,ED,135.07,date,1991-09-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,FA,101.003,age,18,open: turns on whether a person aged exactly N is 'over N years of age',
+comparator-conflicts: gap at the figure,FA,161.002,age,1,open: turns on whether a person aged exactly N is 'over N years of age',
+comparator-conflicts: gap at the figure,FA,261.301,days,60,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,FA,264.158,date,2017-09-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,FI,154.251,date,1963-07-15,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,FI,342.253,months,1,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,GV,51.605,years,1,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,GV,403.104,percent,10,not a fault: the two figures measure different things,a share of exactly 10 percent needs neither adjustment
+comparator-conflicts: gap at the figure,GV,419.0341,years,1,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,GV,441.159,date,1989-09-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,GV,842.112,years,1,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,GV,854.205,date,2001-12-31,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,GV,2268.058,money,5000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,HS,292.002,population,200000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,HS,311.031,date,1996-01-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,HS,311.037,date,1987-09-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,HS,374.253,date,2041-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,HS,382.003,date,2020-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,HS,775.034,population,200000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,HS,775.0345,population,200000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,HS,775.0355,population,200000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,HS,775.0445,population,200000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,HR,101A.157,percent,200,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,IN,548.103,months,6,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,IN,823.0595,money,300000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,IN,862.001,years,1,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,IN,862.001,years,3,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,IN,887.207,date,1939-05-12,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,IN,887.353,date,1965-12-31,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,IN,6001.254,years,1,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,I1,5.15-1,date,1999-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,43.203,date,1995-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,212.012,date,1995-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,232.021,date,1989-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,232.029,date,1995-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,232.201,date,1989-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,232.203,area,5,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,LG,232.211,date,1995-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,262.006,money,100000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,395.016,date,1987-06-20,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,NR,11.076,money,100,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,NR,40.155,money,20000000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,OC,206.205,years,3,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,OC,301.301,years,1,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,OC,1201.003,date,1976-06-15,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,OC,2028.051,money,200000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,OC,2028.051,money,300000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,OC,2028.051,money,400000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,OC,2028.051,money,500000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,OC,2308.0575,weight,25000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,PE,36.10,money,50,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,PR,22.023,years,1,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,PR,116.174,date,2004-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,PR,116.175,date,2004-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,PR,141.025,date,1995-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TX,6.26,days,90,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,TX,11.182,date,2001-12-31,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TX,11.31,date,1994-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TX,151.3162,date,2008-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TX,151.3181,years,4,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,TX,321.101,population,1100000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,TX,352.002,population,11000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TX,352.002,population,15000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TX,352.002,population,200000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TN,451.001,population,1900000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TN,451.108,population,1900000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TN,451.506,population,1900000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TN,451.509,population,1300000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TN,502.403,population,1300000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TN,644.101,population,200000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TN,1001.009,money,10,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,UT,34.0104,years,3,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,UT,39.112,months,4,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,UT,39.263,date,2002-01-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,WA,26.179,area,1000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,WA,35.004,date,2001-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,WA,44.010,date,1953-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,WA,46.013,volume,3000,not a fault: the two figures measure different things,"the flow of exactly 3,000 is taken by '3,000 cubic feet per second or more'"
+comparator-conflicts: gap at the figure,WA,46.013,volume,1000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,CV,6243a-1,date,1996-11-25,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,CV,6243d-1,years,1,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,CV,6243d-1,years,5,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,CV,6243d-1,date,1939-01-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,CV,6243e.1,date,1997-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,CV,6243h,date,1981-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,CV,6243h,years,1,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,CV,6243j,years,2,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,CV,6243n-1,months,1,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),AL,101.63,money,500,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),ED,48.151,distance,2,confirmed on the text: the figure itself is on both sides,
+comparator-conflicts: both sides include the figure (sample of 30),ED,49.154,date,2026-03-15,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),FA,8.054,years,30,confirmed on the text: the figure itself is on both sides,
+comparator-conflicts: both sides include the figure (sample of 30),GV,51.204,days,90,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),GV,403.021,days,30,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),HS,711.055,days,15,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),LA,313.001,age,18,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),LG,152.904,percent,90,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),LG,161.055,days,60,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),NR,61.017,distance,1000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),NR,113.131,money,100,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),OC,301.155,money,3,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),OC,1304.152,money,15000000,confirmed on the text: the figure itself is on both sides,
+comparator-conflicts: both sides include the figure (sample of 30),OC,1701.352,hours,20,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),PR,12.020,days,45,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),SD,7811.155,years,30,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),SD,8189.104,days,30,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),TX,351.152,population,60000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),TN,681.011,hours,20,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),TN,681.011,hours,10,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),TN,681.011,money,400,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),UT,251.201,money,2000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),UT,251.201,money,5000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),WA,37.006,days,180,confirmed on the text: the figure itself is on both sides,
+comparator-conflicts: both sides include the figure (sample of 30),WA,63.0895,days,70,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),CV,6243h,years,20,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),CV,6243h,days,30,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure (sample of 30),CV,6243h,days,30,not a fault: the two figures measure different things,
+definition-clashes: section number used twice,ED,51.954,definition,sponsored research,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: section number used twice,ED,51.957,definition,postsecondary educational institution,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: same-scope,GV,466.002,definition,director,confirmed on the text,"(2) the director of the division, (4) the executive director of the department; (3) makes 'department' and 'division' one body, so the two agree in effect"
+definition-clashes: section number used twice,GV,490.104,definition,state's emerging technology investment portfolio,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: two versions of one provision,GV,552.108,definition,medical examiner's report,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: section number used twice,GV,772.013,definition,law enforcement agency,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: section number used twice,GV,772.013,definition,peace officer,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: two versions of one provision,GV,2306.1071,definition,first-time homebuyer,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: section number used twice,GV,442.301,definition,program,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: same-scope,HS,361.003,definition,solid waste,not a clash,subdivision (34) expires and (35) takes effect on the same event: one definition at a time
+definition-clashes: same-scope,IN,228.001,definition,qualified business,not a clash,"228.001(8) points to 228.201, which gives the definition"
+definition-clashes: section number used twice,LG,180.011,definition,misconduct,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: section number used twice,LG,180.011,definition,severance pay,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: two versions of one provision,PE,39.04,definition,correctional facility,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: two versions of one provision,PW,31.003,definition,manufacturer,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: two versions of one provision,PW,31.003,definition,vessel,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: two versions of one provision,PW,31.003,definition,vessel livery,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: section number used twice,TN,222.1045,definition,public entity,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: two versions of one provision,TN,547.751,definition,medical examiner vehicle,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: two versions of one provision,TX,171.0001,definition,retail trade,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: two versions of one provision,WA,16.341,definition,affected county,confirmed on the text,the subdivision is printed twice with different words

@@ -366,6 +366,89 @@ lake build
 python3 -I tools/authority_graph.py .
 ```
 
+## Level 2: quantities and defined terms
+
+`tools/quantities.py` reads every section and writes down each amount and date
+it prints: its kind, its value, the comparator the text states ("not more than"
+is `<=`, "exceeds" is `>`, "or more" is `>=`), the paragraph it sits in, and the
+exact words with their offset. It is a parser, not a reading of the law, so
+every row can be checked against the statute. Counts come from
+`results/quantities/summary.json`; the ones marked * are recomputed from the
+Lean data by `#guard` in `TxLaw/Quantities/Check.lean`.
+
+| | |
+|---|---|
+| Quantities * | 88,639 |
+| Sections with at least one | 36,414 of 123,382 |
+| ...days 16,789 · years 13,201 · counts 12,285 · money 11,360 · dates 11,178 · percent 7,329 * | |
+| ...population 3,188 · months 2,820 · ages 2,654 · distance 2,314 · hours 1,662 · fractions 1,551 · other 2,308 * | |
+| With a comparator (`<=` 23,086 · `>=` 20,984 · `>` 8,036 · `<` 6,860 · `=` 2,244) * | 61,210 |
+| Defined terms ("In this chapter, X means ...") | 31,923 in 10,021 sections |
+| ...scoped to a chapter 16,457 · section 6,871 · subchapter 5,017 · other 2,835 · unstated 743 | |
+
+The Lean data (`TxLaw/Quantities/<CODE>.lean`, all 31 codes, 6.9 MB) holds each
+quantity with its chapter, section, kind, value as a fraction, comparator and
+quoted words. The `#guard`s check that every quantity sits in a section that
+exists at the place recorded, and recount the totals per code, kind and
+comparator.
+
+From the rows, three reports of places to look. They are candidates: nothing
+below is reported that was not read against the text
+(`results/quantities/reviewed-candidates.csv`).
+
+| Report | Candidates | Read | Confirmed on the text |
+|---|---|---|---|
+| Ladders of bands with a gap or overlap (`ladder-faults.csv`; 106 ladders checked) | 12 | 12 | 8, in 4 sections |
+| Ranges no value can satisfy (`impossible-ranges.csv`) | 1 | 1 | 0 |
+| One figure, comparators that leave it on neither side (`comparator-conflicts.csv`) | 100 | 100 | 49, and 2 that turn on how an age is counted |
+| One figure, comparators that put it on both sides | 127 | 30 | 4 |
+| One figure, other mixes of comparators | 220 | 0 | not read, not reported |
+| One term, two wordings, one scope (`definition-clashes.csv`) | 21 | 21 | 19 |
+
+The four ladders:
+
+- Family Code § 8.054(a)(1): maintenance may last five years for a marriage of
+  "at least 10 years but not more than 20 years", seven for "at least 20 years
+  but not more than 30 years", ten for "30 years or more". A marriage of exactly
+  20 years, or exactly 30, is in two bands.
+- Government Code § 419.0341: a certificate expired "longer than 30 days but
+  less than one year" renews one way and "more than one year but not more than
+  five years" another. Exactly one year is in neither. Occupations Code
+  § 301.301 has the same gap for a nursing license.
+- Education Code § 45.111(d) and (e): the limiting factor starts at "more than
+  $1 million" and districts "less than $1 million" may not issue. A valuation of
+  exactly $1 million has no factor.
+- Occupations Code § 2028.051: each band of the pari-mutuel pool is "in excess
+  of" its floor "but less than" its ceiling, so totals of exactly $200, $300,
+  $400 and $500 million are in no band.
+
+The 49 confirmed "neither side" rows are 28 amounts, sizes and periods of that
+kind (a project costing exactly $5 million in Government Code § 2268.058, a
+tow truck rated exactly 25,000 pounds in Occupations Code § 2308.0575, a flow of
+exactly 1,000 cubic feet per second in the Red River Compact, Water Code
+§ 46.013) and 21 dates, where one rule runs "before" a day and the other
+"after" it. The 30 Penal Code ladders the check found (the value ladder of
+theft, § 31.03(e), and 29 more) have no gap and no overlap. Of the 19 definition rows, one is a term defined twice
+in one list (Government Code § 466.002, "director"), nine are a subdivision
+printed twice with different words, and nine are two sections under one number.
+
+**Measured error rate.** Five random samples, 680 quantity rows and 340
+definition rows, were read against the text and the parser was fixed after
+each. In the last two samples 16 of 320 quantity rows (5.0%) and 7 of 160
+definition rows (4.4%) had a fault; 3 of the 320 (0.9%) had a wrong value or
+kind, the rest a comparator, anchor or note. All but two are repaired in the
+parser as committed, which has not been sampled again since.
+`results/quantities/SAMPLE-CHECK.md` has every round, every verdict and what the
+parser still misses: negation of a whole clause is noted and not applied, fee
+tables are not in the derived text, and dates without a year, clock times and
+rates other than money per time are not read.
+
+```sh
+python3 -I tools/quantities.py .                             # about 45 seconds; writes results/quantities and TxLaw/Quantities
+python3 -I tools/quantities.py . --sample 120 60 --seed 1    # rows to read against the text
+lake build
+```
+
 ## The City of Houston: Charter and Code of Ordinances
 
 `TxLaw/Houston/` holds the Houston City Charter and all 47 chapters of the
@@ -599,6 +682,7 @@ agent. Read a file's findings against the text before relying on them.
 ```sh
 tools/fetch.sh                      # 31 zips and chapter lists, about 42 MB
 python3 -I tools/generate.py .      # writes TxLaw/Gen, TxLaw/Check, results/
+python3 -I tools/quantities.py .    # Level 2: results/quantities, TxLaw/Quantities
 lake build                          # about a minute on a 16-core Mac
 ```
 

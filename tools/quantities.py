@@ -1,0 +1,1432 @@
+#!/usr/bin/env python3
+"""Level 2: the typed quantities and the defined terms of every section, found by parser.
+
+Reads   data/derived/text/<CODE>.jsonl     the section text tools/inventory.py wrote
+Writes  results/quantities/quantities.csv            one row per amount or date
+        results/quantities/summary.json              counts per code and per kind
+        results/quantities/comparator-conflicts.csv  one figure, different comparators, in one section
+        results/quantities/impossible-ranges.csv     "X and Y" ranges that no value satisfies
+        results/quantities/ladder-faults.csv         ladders of bands that leave a gap or overlap
+        results/quantities/definitions.csv           every "In this chapter, X means ..." entry
+        results/quantities/definition-clashes.csv    terms defined differently within one scope
+        TxLaw/Quantities/<CODE>.lean, TxLaw/Quantities/Check.lean, TxLaw/Quantities.lean
+
+    python3 -I tools/quantities.py <project root>
+    python3 -I tools/quantities.py <project root> --sample 120 60 --seed 1   # rows to read against the text
+
+Nothing here reads the law for meaning. A quantity is a number the text prints next to a unit (or
+a number next to a comparator), and every row keeps the exact words and their offset in the
+section text, so a row can be checked against the statute. The three reports are candidates: the
+parser says where to look, a person reads the section before calling anything a fault.
+"""
+import bisect
+import collections
+import csv
+import datetime
+import difflib
+import importlib.util
+import json
+import pathlib
+import random
+import re
+import sys
+from fractions import Fraction
+
+HERE = pathlib.Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("generate", HERE / "generate.py")
+generate = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(generate)
+
+# ---------------------------------------------------------------- numbers
+
+ONES = {w: i for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+    "sixteen seventeen eighteen nineteen".split())}
+TENS = {w: 10 * (i + 2) for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split())}
+SCALES = {"hundred": 100, "thousand": 1000, "million": 10 ** 6, "billion": 10 ** 9, "trillion": 10 ** 12}
+DENOMS = {"half": 2, "halves": 2, "third": 3, "fourth": 4, "quarter": 4, "fifth": 5, "sixth": 6, "seventh": 7,
+          "eighth": 8, "ninth": 9, "tenth": 10, "twelfth": 12, "sixteenth": 16, "twentieth": 20,
+          "hundredth": 100, "thousandth": 1000}
+ORD_ONES = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
+            "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13, "fourteenth": 14,
+            "fifteenth": 15, "sixteenth": 16, "seventeenth": 17, "eighteenth": 18, "nineteenth": 19}
+ORD_TENS = {"twentieth": 20, "thirtieth": 30, "fortieth": 40, "fiftieth": 50, "sixtieth": 60, "seventieth": 70,
+            "eightieth": 80, "ninetieth": 90}
+
+_ones = "|".join(sorted((w for w in ONES if w != "zero"), key=len, reverse=True))
+_digit = "one|two|three|four|five|six|seven|eight|nine"
+_tens = "|".join(TENS)
+W99 = rf"(?:(?:{_tens})(?:-(?:{_digit}))?|(?:{_ones}))"
+W999 = rf"(?:{W99} hundred(?: (?:and )?{W99})?|{W99})"
+WORDNUM = rf"(?:{W999}(?: (?:thousand|million|billion)(?: {W999})?)?)"
+_den = "half|halves|thirds?|fourths?|quarters?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?|twelfths?|" \
+       "sixteenths?|twentieths?|hundredths?|thousandths?"
+FRACW = rf"(?:(?P<fw_whole>{W99}) and )?(?P<fw_num>{_ones})[- ](?P<fw_den>{_den})"
+DIG = (r"(?:(?P<d_main>(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:(?:-| and | )(?P<d_frac>\d+/\d+))?"
+       r"|(?P<d_fraconly>\d+/\d+))(?: (?P<d_scale>hundred|thousand|million|billion|trillion))?")
+WORD = rf"(?P<w>{WORDNUM})(?: \((?P<w_dup>\$?[\d,]+(?:\.\d+)?)\))?"
+TAIL = re.compile(rf"(?:,? (?:and )?{WORDNUM})+ \((\$?[\d,]+(?:\.\d+)?)\)", re.I)
+NUM = re.compile(rf"(?<![\w.,/$-])(?P<dollar>\$ ?)?(?:(?P<fw>{FRACW})|{DIG}|{WORD})(?![\w]|\.\d|,\d|/\d)", re.I)
+
+_ord_ones = "|".join(sorted(ORD_ONES, key=len, reverse=True))
+ORDINAL = re.compile(
+    rf"(?<![\w.,/$-])(?:(?P<od>\d{{1,4}})(?:st|nd|rd|th)|(?P<ow>(?:(?:{_tens})-(?:{_ord_ones})|{'|'.join(ORD_TENS)}|{_ord_ones})))"
+    r"(?P<adj>(?: (?:business|calendar|working|consecutive|class|school|legislative|full))?)"
+    r" (?P<unit>day|month|year|week|anniversary|birthday)\b", re.I)
+
+ORD_ELIDED = re.compile(
+    r"(?<![\w.,/$-])(\d{1,3})(?:st|nd|rd|th)(?= (?:or|nor|and|but) (?:(?:not |no )?(?:later|earlier|sooner) than |before |"
+    r"after |on or before |on or after )?the \d{1,3}(?:st|nd|rd|th)(?: \w+)? day\b)")
+MONTHS = {m: i + 1 for i, m in enumerate(
+    "January February March April May June July August September October November December".split())}
+ABBR = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "Aug": 8, "Sept": 9, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12}
+DATE = re.compile(rf"\b(?:(?P<m>{'|'.join(MONTHS)})|(?P<a>{'|'.join(ABBR)})\.) (?P<d>\d{{1,2}}), (?P<y>\d{{4}})\b")
+
+
+def word_value(s):
+    total = cur = 0
+    for t in re.split(r"[ -]", s.lower()):
+        if t in ONES:
+            cur += ONES[t]
+        elif t in TENS:
+            cur += TENS[t]
+        elif t == "hundred":
+            cur = (cur or 1) * 100
+        elif t in SCALES:
+            total += (cur or 1) * SCALES[t]
+            cur = 0
+    return total + cur
+
+
+def digits_value(s):
+    s = s.replace(",", "")
+    if s.startswith("."):
+        s = "0" + s
+    return Fraction(s)
+
+
+def num_value(m):
+    """The value of a NUM match, and a note when a word and its figure in brackets disagree."""
+    if m.group("fw"):
+        den = m.group("fw_den").lower()
+        den = DENOMS.get(den) or DENOMS[den[:-1]]
+        v = Fraction(ONES[m.group("fw_num").lower()], den)
+        if m.group("fw_whole"):
+            v += word_value(m.group("fw_whole"))
+        return v, ""
+    if m.group("w"):
+        v = Fraction(word_value(m.group("w")))
+        dup = m.group("w_dup")
+        if dup and digits_value(dup.lstrip("$")) != v:
+            return v, f"word and figure differ: {dup}"
+        return v, ""
+    if m.group("d_fraconly"):
+        a, b = m.group("d_fraconly").split("/")
+        v = Fraction(int(a), int(b)) if int(b) else Fraction(0)
+    else:
+        v = digits_value(m.group("d_main"))
+        if m.group("d_frac"):
+            a, b = m.group("d_frac").split("/")
+            if int(b):
+                v += Fraction(int(a), int(b))
+    if m.group("d_scale"):
+        v *= SCALES[m.group("d_scale").lower()]
+    return v, ""
+
+
+def show(v):
+    """A Fraction as the shortest exact string: 2500, 0.5, 1/3."""
+    if v.denominator == 1:
+        return str(v.numerator)
+    d = v.denominator
+    while d % 2 == 0:
+        d //= 2
+    while d % 5 == 0:
+        d //= 5
+    if d == 1:
+        s = f"{float(v):.10f}".rstrip("0")
+        if Fraction(s) == v:
+            return s
+    return f"{v.numerator}/{v.denominator}"
+
+
+# ---------------------------------------------------------------- units
+
+POST_IN = r"(?P<pin> or (?:more|fewer|less|greater))?"
+_tadj = (r"(?:[- ](?:consecutive|calendar|business|working|school|full|additional|successive|continuous|"
+         r"instructional|legislative|class|fiscal|academic|tax|plan|policy|model|crop|license|contract|program|"
+         r"state|federal|biennial|regular|complete|entire)){0,2}")
+UNITS = [
+    # kind, pattern (anchored where the number ends), how to name the unit
+    ("age", re.compile(POST_IN + r"[- ](?P<u>years?|months?|weeks?|days?)(?: of age\b|[- ]old\b)", re.I), None),
+    ("age", re.compile(r"(?P<pin>) (?P<u>years?) or (?=older\b|younger\b)", re.I), None),
+    ("count", re.compile(POST_IN + r" (?P<u>(?:semester )?credit hours?|semester hours?|(?:kilo|mega)watt[- ]hours?)\b", re.I), "raw"),
+    ("speed", re.compile(POST_IN + r" (?P<u>miles per hour|feet per second)\b", re.I), "raw"),
+    ("days", re.compile(POST_IN + _tadj + r"[- ](?P<u>days?)\b", re.I), "time"),
+    ("weeks", re.compile(POST_IN + _tadj + r"[- ](?P<u>weeks?)\b", re.I), "time"),
+    ("months", re.compile(POST_IN + _tadj + r"[- ](?P<u>months?)\b", re.I), "time"),
+    ("years", re.compile(POST_IN + _tadj + r"[- ](?P<u>years?)\b", re.I), "time"),
+    ("hours", re.compile(POST_IN + _tadj + r"[- ](?P<u>hours?)\b", re.I), "time"),
+    ("money", re.compile(POST_IN + r" (?P<u>dollars?|cents?)\b", re.I), None),
+    ("percent", re.compile(POST_IN + r"(?: of (?:one|1|a))? ?(?P<u>percentage points?|percent\b|per cent\b|per centum\b|%)", re.I), None),
+    ("volume", re.compile(POST_IN + r"[- ](?P<u>acre[- ]f(?:ee|oo)t|cubic (?:feet|foot|yards?|meters?|inch(?:es)?)|"
+                          r"fluid ounces?|gallons?|barrels?|milliliters?|liters?|quarts?|pints?|bushels?)\b", re.I), "raw"),
+    ("area", re.compile(POST_IN + r"[- ](?P<u>square (?:feet|foot|miles?|yards?|meters?|inch(?:es)?|kilometers?)|acres?|hectares?)\b", re.I), "raw"),
+    ("distance", re.compile(POST_IN + r"[- ](?:(?:linear|lineal|nautical|statute|air|road|running|front) )?"
+                            r"(?P<u>feet|foot|miles?|yards?|inch(?:es)?|meters?|kilometers?)\b", re.I), "raw"),
+    ("weight", re.compile(POST_IN + r"[- ](?:(?:metric|short|long|gross|net|troy) )?"
+                          r"(?P<u>milligrams?|micrograms?|kilograms?|grams?|pounds?|ounces?|tons?)\b", re.I), "raw"),
+]
+PLURAL = {"day": "days", "week": "weeks", "month": "months", "year": "years", "hour": "hours", "foot": "feet",
+          "inch": "inches", "mile": "miles", "yard": "yards", "meter": "meters", "kilometer": "kilometers",
+          "gram": "grams", "kilogram": "kilograms", "milligram": "milligrams", "microgram": "micrograms",
+          "pound": "pounds", "ounce": "ounces", "ton": "tons", "acre": "acres", "hectare": "hectares",
+          "gallon": "gallons", "barrel": "barrels", "liter": "liters", "milliliter": "milliliters",
+          "quart": "quarts", "pint": "pints", "bushel": "bushels", "acre-foot": "acre-feet",
+          "acre foot": "acre-feet", "acre feet": "acre-feet", "square foot": "square feet",
+          "square mile": "square miles", "square yard": "square yards", "square meter": "square meters",
+          "square inch": "square inches", "cubic foot": "cubic feet", "cubic yard": "cubic yards",
+          "cubic meter": "cubic meters", "fluid ounce": "fluid ounces", "credit hour": "credit hours",
+          "semester credit hour": "semester credit hours", "semester hour": "semester hours",
+          "percentage point": "percentage points"}
+KEPT_ADJ = re.compile(r"\b(business|working|calendar|school|fiscal|class|legislative|instructional)\b", re.I)
+RATE = re.compile(r" (?:per|a|an|each|for each|for every) (day|month|year|week|hour|violation|mile|acre|ton|gallon|"
+                  r"barrel|pound|page|person|copy|vehicle|head|animal|foot|unit|occurrence|offense)\b", re.I)
+
+
+def match_unit(text, pos):
+    """The unit printed where a number ends: (kind, unit, end, 'or more' found before the unit)."""
+    for kind, pat, how in UNITS:
+        m = pat.match(text, pos)
+        if not m:
+            continue
+        u = m.group("u").lower().replace("- ", " ")
+        if kind == "percent":
+            u = "percentage points" if u.startswith("percentage") else "percent"
+        elif kind == "money":
+            u = "cents" if u.startswith("cent") else "dollars"
+        elif kind == "age":
+            u = PLURAL.get(u, u)
+        else:
+            u = PLURAL.get(u, u)
+            if how == "time":
+                adj = KEPT_ADJ.search(text, pos, m.start("u"))
+                if adj:
+                    u = adj.group(1).lower() + " " + u
+        return kind, u, m.end(), (m.group("pin") or "").strip()
+    return None
+
+
+# ---------------------------------------------------------------- comparators
+
+# phrase -> (op, class).  Classes: M magnitude, T order in time, A age, D distance, O over/under,
+# W within, E equal, C a date cue (an op only where the word is a comparison), B between
+CORES = {
+    "equal to or greater than": (">=", "M"), "equal to or more than": (">=", "M"), "greater than or equal to": (">=", "M"),
+    "equal to or exceeds": (">=", "M"), "equals or exceeds": (">=", "M"), "meets or exceeds": (">=", "M"),
+    "equalled or exceeded": (">=", "M"), "equaled or exceeded": (">=", "M"), "equal or exceed": (">=", "M"),
+    "equals or exceeded": (">=", "M"), "meet or exceed": (">=", "M"),
+    "equal to or less than": ("<=", "M"), "less than or equal to": ("<=", "M"),
+    "more than": (">", "M"), "greater than": (">", "M"), "higher than": (">", "M"), "exceeds": (">", "M"),
+    "exceed": (">", "M"), "exceeding": (">", "M"), "exceeded": (">", "M"), "in excess of": (">", "M"),
+    "less than": ("<", "M"), "fewer than": ("<", "M"), "lower than": ("<", "M"),
+    "larger than": (">", "M"), "longer than": (">", "M"), "wider than": (">", "M"), "taller than": (">", "M"),
+    "heavier than": (">", "M"), "smaller than": ("<", "M"), "shorter than": ("<", "M"),
+    "narrower than": ("<", "M"), "lighter than": ("<", "M"),
+    "at least": (">=", "M"), "a minimum of": (">=", "M"), "minimum of": (">=", "M"),
+    "at most": ("<=", "M"), "up to": ("<=", "M"), "a maximum of": ("<=", "M"), "maximum of": ("<=", "M"),
+    "equal to": ("=", "E"), "equals": ("=", "E"), "exactly": ("=", "E"),
+    "over the age of": (">", "A"), "above the age of": (">", "A"), "under the age of": ("<", "A"),
+    "below the age of": ("<", "A"), "older than": (">", "A"), "younger than": ("<", "A"),
+    "over age": (">", "A"), "under age": ("<", "A"),
+    "over": (">", "O"), "above": (">", "O"), "under": ("<", "O"), "below": ("<", "O"),
+    "at or above": (">=", "O"), "at or over": (">=", "O"), "at or below": ("<=", "O"), "at or under": ("<=", "O"),
+    "on or after": (">=", "T"), "on or before": ("<=", "T"), "later than": (">", "T"), "earlier than": ("<", "T"),
+    "sooner than": ("<", "T"), "after": (">", "T"),
+    "on and after": (">=", "T"), "from and after": (">=", "T"), "on and before": ("<=", "T"),
+    "on or prior to": ("<=", "T"), "before, on, or after": ("", "T"), "before, on or after": ("", "T"),
+    "on, before, or after": ("", "T"), "before or after": ("", "T"), "before and after": ("", "T"),
+    "before": ("<", "T"), "prior to": ("<", "T"),
+    "within": ("<=", "W"),
+    "closer than": ("<", "D"), "nearer than": ("<", "D"), "farther than": (">", "D"), "further than": (">", "D"),
+    "between": (">=", "B"),
+    "by": ("<=", "C"), "through": ("<=", "C"), "on": ("=", "C"), "since": (">=", "C"), "from": (">=", "C"),
+    "beginning on": (">=", "C"), "beginning": (">=", "C"), "ending on": ("<=", "C"), "ending": ("<=", "C"),
+    "until": ("", "C"), "effective on": ("", "C"), "effective": ("", "C"), "expires on": ("", "C"),
+    "expires": ("", "C"), "as of": ("", "C"),
+}
+FLIP = {">": "<=", "<": ">=", ">=": "<", "<=": ">", "=": "!=", "": ""}
+_core = "|".join(re.escape(c) for c in sorted(CORES, key=len, reverse=True))
+_fill = (r"(?:an?|the)(?: [a-z-]+){0,3} (?:amount|sum|total|rate|period|term|fee|fine|penalty|value|cost|price|limit) of|"
+         r"a total of|an aggregate of|a period of|a term of|an amount of|the amount of|the sum of|the equivalent of|"
+         r"an additional|the age of|approximately|a|an|the")
+_fill_within = r"the preceding|the previous|the next|the following|the first|the last|any"
+PRE = re.compile(
+    rf"\b(?:(?P<neg>in no (?:event|case|instance)|not|no|never|cannot|nor) (?:(?:be|to be|to|been|is|are) )?)?(?P<core>{_core})"
+    rf"(?: (?P<fill>{_fill}|{_fill_within}))?(?: (?P<of>the greater of|the lesser of|the lower of|the higher of|the earlier of|the later of))? $", re.I)
+POST = re.compile(r",? (?:or|and) (?P<w>more|greater|older|over|above|longer|later|higher|fewer|less|younger|under|"
+                  r"below|shorter|earlier|lower)\b(?! than| (?:the )?age\b)", re.I)
+POST_OP = {**{w: ">=" for w in "more greater older over above longer later higher".split()},
+           **{w: "<=" for w in "fewer less younger under below shorter earlier lower".split()}}
+OFFSET = re.compile(r" (?:less|more|greater|fewer|lower|higher) than\b", re.I)
+ANCHOR = re.compile(r",? (after|following|from|before|preceding|prior to|of)\b", re.I)
+OF_EVENT = re.compile(r" (?:the )?(?:date|day|time|receipt|receiving|notice|filing|effective|end|close|beginning|"
+                      r"expiration|termination|completion)\b", re.I)
+ANCHOR_DIR = {"after": "after", "following": "after", "from": "after", "before": "before",
+              "preceding": "before", "prior to": "before", "of": "of"}
+ALLOWED = {
+    "count": "MB", "fraction": "MEB", "population": "MOEB", "money": "MOWEB", "percent": "MOWEB",
+    "weight": "MOWEB", "area": "MOWEB", "volume": "MOWEB", "speed": "MOEB", "distance": "MOWDEB",
+    "days": "MTOWEBA", "weeks": "MTOWEBA", "months": "MTOWEBA", "years": "MTOWEBA", "hours": "MTOWEBA",
+    "age": "MAOTEB", "ordinal": "TCWB", "date": "TCB",
+}
+NO_FILL = {"over", "under", "above", "below", "by", "on", "from", "through", "since"}
+TIME = {"days": 1, "weeks": 7, "months": 30, "years": 365, "hours": Fraction(1, 24)}
+REFWORD = re.compile(
+    r"(?:Sections?|Secs?\.|Chapters?|Subchapters?|Articles?|Arts?\.|Titles?|Subtitles?|Subdivisions?|Subsections?|"
+    r"Paragraphs?|Rules?|Forms?|Nos?\.|Numbers?|Bill|Class|Group|Level|Part|Parts|Precincts?|Districts?|Places?|"
+    r"Regions?|Zones?|Types?|Tiers?|Category|Phase|Grade|Route|Highway|Interstate|Loop|Road|Tract|Lot|Block|"
+    r"Survey|Abstract|Volume|Page|January|February|March|April|May|June|July|August|September|October|"
+    r"November|December|U\.S\.C\.|C\.F\.R\.|Stat\.|Pub\. L\.|P\.L\.|and|or|,) $", re.I)
+POPULATION = re.compile(
+    r"\bpopulations?(?:,? according to [^.;\n]{0,80}census,?)? (?:of |is |was |that is |which is |that |equal to )?$", re.I)
+STOP = set("of and or but if in to as is are the a an for by at on than that who may shall must with from under per "
+           "when which unless until before after not nor because during each any has have was were be will would "
+           "can only also then it its this these those such so whether where while except".split())
+COUNT_UNIT = re.compile(r" ([a-z][a-z'-]*)(?: ([a-z][a-z'-]*))?")
+ELIDED = re.compile(r" (?P<c>or|nor|and|but|to|through) (?:(?:not|no) )?"
+                    r"(?:(?:more|less|fewer|greater|later|earlier) than |at least |at most |up to )?", re.I)
+
+
+def pre_comparator(text, line_start, start, klass):
+    """The comparator printed just before a number: (words, op, where it starts, note) or None."""
+    left = text[max(line_start, start - 90):start]
+    m = PRE.search(left)
+    if not m:
+        return None
+    core = m.group("core").lower()
+    op, cls = CORES[core]
+    if cls not in ALLOWED[klass]:
+        return None
+    fill = (m.group("fill") or "").lower()
+    if fill and core in NO_FILL and not (klass == "ordinal" and fill == "the" and cls == "C"):
+        return None
+    if fill in ("the preceding", "the previous", "the next", "the following", "the first", "the last", "any") and core != "within":
+        return None
+    neg = m.group("neg")
+    if neg and cls == "C":
+        return None
+    if neg:
+        op = FLIP[op]
+    note = (m.group("of") or "").lower()
+    return left[m.start():].rstrip(), op, start - (len(left) - m.start()), note
+
+
+# ---------------------------------------------------------------- one section
+
+MARK = re.compile(r"\((?:[0-9]{1,3}(?:-[a-z]{1,2})?|[a-z]{1,3}(?:-\d+)?|[A-Z]{1,3}(?:-\d+)?)\)")
+INNER = re.compile(r"(?:Sec\.|Section) (\d[\w.-]*?)\. (?:[^a-z\n]*?[A-Z]{2}[^a-z\n]*?\. )?")
+HEAD = re.compile(r"(?:Sec|Art|Section|Article|Rule)\.? ?\S+?\. ")
+
+
+def body_start(text, heading):
+    """Where the body begins: after "Sec. 31.03. THEFT. "."""
+    m = HEAD.match(text)
+    if not m:
+        return 0
+    pos = m.end()
+    h = heading.strip()
+    if h and text[pos:pos + len(h)].lower() == h.lower():
+        pos += len(h)
+        while pos < len(text) and text[pos] in ". ":
+            pos += 1
+    return pos
+
+
+def paragraphs(text, start):
+    """The lines of a section: (offset of the line's first word, indent, path such as "(e)(4)(A)", end of
+    the line, the "Sec. 1D " an old article's line stands under, the indent its last mark stands for)."""
+    out, stack, pos, inner = [], [], 0, ""
+    for n, line in enumerate(text.split("\n")):
+        body = line.lstrip(" ")
+        indent = len(line) - len(body)
+        at = pos + indent
+        if n == 0:
+            at = min(max(start, at), pos + len(line))
+        elif indent == 0:
+            sec = INNER.match(body)
+            if sec:  # a section inside an article of the Civil Statutes, or inside a compact
+                inner, stack, at = f"Sec. {sec.group(1)} ", [], at + sec.end()
+        marks, q = [], at
+        while True:
+            m = MARK.match(text, q)
+            if not m:
+                break
+            marks.append(m.group(0))
+            q = m.end() + (1 if text[m.end():m.end() + 2] == " (" else 0)
+        stack = [(i, k) for i, k in stack if i < indent]
+        for j, k in enumerate(marks):
+            stack.append((indent + 2 * j, k))
+        out.append((at, indent, "".join(k for _, k in stack), pos + len(line), inner,
+                    indent + 2 * max(0, len(marks) - 1)))
+        pos += len(line) + 1
+    return out
+
+
+class Q:
+    __slots__ = ("kind", "value", "unit", "op", "cmp", "anchor", "start", "end", "note", "para", "num", "klass")
+
+    def __init__(self, kind, value, unit, start, end, klass=None):
+        self.kind, self.value, self.unit, self.start, self.end = kind, value, unit, start, end
+        self.op = self.cmp = self.anchor = self.note = self.para = ""
+        self.num = start  # where the number itself starts
+        self.klass = klass or kind
+
+
+def add_note(q, note):
+    if note:
+        q.note = f"{q.note}; {note}" if q.note else note
+
+
+NEGATED = re.compile(r"\b(?:(?:may|shall|must|can|will|does|do|did|is|are|was|were|could|would|should) not|cannot|"
+                     r"may no|shall no|without|(?<!or )not)\b"
+                     # a "not" that opens an earlier comparator ("not less than 15 percent ... up to 50 percent")
+                     # negates that figure only
+                     r"(?! (?:to )?(?:be )?(?:less|more|fewer|greater|later|earlier|sooner|longer|shorter|older|"
+                     r"younger|higher|lower|exceed|in excess)\b)(?P<rest>(?:, [^,;:.\n]*,)?[^,;:.\n]*)$", re.I)
+CLAUSE = re.compile(r"\b(?:if|unless|when|where|because|while|except|until|"
+                    r"(?:and|or|but) (?:shall|may|must|will|is|are|was|were|has|have|if|that)\b)", re.I)
+
+
+def finish(q, text, line_start, post_in="", hyphen=False):
+    """Attach the comparator before or after, and the "after"/"before" that follows a time."""
+    pre = pre_comparator(text, line_start, q.start, q.klass)
+    if pre and hyphen and _core_of(pre[0]) == "within":
+        pre = None  # "within an 18-month period" names a window, it does not bound the 18 months
+    if pre:
+        q.cmp, q.op, q.start, note = pre
+        add_note(q, note)
+        m = PRE.search(q.cmp + " ")
+        if q.op and m and not m.group("neg"):
+            neg = NEGATED.search(text[max(line_start, q.start - 90):q.start])
+            if neg and not CLAUSE.search(neg.group("rest")):
+                add_note(q, "the clause is negated before the comparator")
+    post = POST.match(text, q.end) if q.klass != "date" else None
+    word = post.group("w").lower() if post else post_in.split(" ")[-1] if post_in else ""
+    if post:
+        q.end = post.end()
+    if word and q.cmp and _core_of(q.cmp) in ("over", "under") and not PRE.search(q.cmp + " ").group("neg"):
+        q.cmp, q.op, q.start = "", "", q.num
+    if word:
+        if q.op and q.op != POST_OP[word]:
+            add_note(q, f"also says 'or {word}'")
+        elif not q.op:
+            q.cmp, q.op = (q.cmp + " ... " if q.cmp else "") + f"or {word}", POST_OP[word]
+    if q.kind in TIME and "of month" not in q.unit:
+        a = ANCHOR.match(text, q.end)
+        if a and a.group(1).lower() == "of" and not (
+                q.klass == "ordinal" or "anniversary" in q.unit or (q.cmp and _core_of(q.cmp) == "within")
+                or OF_EVENT.match(text, a.end())):
+            a = None  # "20 years of service", "eight hours of which"
+        if a:
+            q.anchor = ANCHOR_DIR[a.group(1).lower()]
+            if q.anchor != "of":
+                q.end = a.end()
+    if OFFSET.match(text, q.end):
+        # "not more than $1,000 less than the salary of a district judge": the comparator bounds the
+        # difference, not this figure
+        q.op = ""
+        add_note(q, "an amount more or less than another: no bound on this figure")
+    if re.search(r"\ban additional$", q.cmp):
+        add_note(q, "additional")
+
+
+def section_quantities(text, heading):
+    start = body_start(text, heading)
+    paras = paragraphs(text, start)
+    starts = [p[0] for p in paras]
+    taken = []  # spans already read as a date or an ordinal
+    out = []
+
+    def line_of(pos):
+        return paras[max(0, bisect.bisect_right(starts, pos) - 1)]
+
+    for m in DATE.finditer(text, start):
+        month = MONTHS.get(m.group("m")) or ABBR[m.group("a")]
+        day, year = int(m.group("d")), int(m.group("y"))
+        try:
+            datetime.date(year, month, day)
+        except ValueError:
+            continue
+        q = Q("date", f"{year:04d}-{month:02d}-{day:02d}", "", m.start(), m.end())
+        finish(q, text, line_of(m.start())[0])
+        if text[max(0, m.start() - 5):m.start()] == "eff. ":
+            add_note(q, "in a note on a repeal or amendment")
+        out.append(q)
+        taken.append((m.start(), m.end()))
+
+    for m in ORDINAL.finditer(text, start):
+        if any(a <= m.start() < b for a, b in taken):
+            continue
+        unit = m.group("unit").lower()
+        if m.group("od"):
+            n = int(m.group("od"))
+        else:
+            parts = m.group("ow").lower().split("-")
+            n = TENS[parts[0]] + ORD_ONES[parts[1]] if len(parts) == 2 else ORD_ONES.get(parts[0]) or ORD_TENS[parts[0]]
+        rest = text[m.end():m.end() + 40]
+        anchored = re.match(r",? (?:after|following|before|preceding|from|prior to)\b", rest, re.I)
+        of_month = re.match(r" of (?:(?:the|each|every|that|a|any|such) )?(?:(?:calendar|following|next|succeeding|"
+                            r"preceding|same) )?(?:month\b|" + "|".join(MONTHS) + ")", rest)
+        if unit in ("day", "month", "year", "week"):
+            if of_month and unit == "day":
+                u = "day of month"
+            elif anchored or (m.group("od") and unit == "day" and not re.match(r" of\b", rest)):
+                u = unit
+            else:
+                continue
+            kind = {"day": "days", "month": "months", "year": "years", "week": "weeks"}[unit]
+        elif unit == "anniversary":
+            kind, u = "years", "anniversary"
+        else:
+            if not m.group("od") and re.match(r"[^.;\n]{0,60}\b(?:occurring|after|following|that occurs)\b", rest):
+                continue  # "the first birthday occurring after": which birthday, not an age
+            kind, u = "age", "birthday"
+        adj = m.group("adj").strip().lower()
+        if adj in ("business", "working", "calendar", "school", "class", "legislative") and u == "day":
+            u = adj + " day"
+        q = Q(kind, Fraction(n), u, m.start(), m.end(), "ordinal")
+        finish(q, text, line_of(m.start())[0])
+        out.append(q)
+        taken.append((m.start(), m.end()))
+
+    for m in ORD_ELIDED.finditer(text, start):
+        if any(a <= m.start() < b for a, b in taken):
+            continue
+        q = Q("days", Fraction(int(m.group(1))), "day", m.start(), m.end(), "ordinal")
+        finish(q, text, line_of(m.start())[0])
+        add_note(q, "unit printed after the next number")
+        out.append(q)
+        taken.append((m.start(), m.end()))
+
+    taken.sort()
+    force = None  # (position, kind, unit, comparator, op, note) for the second number of "between 5 and 10"
+    pos = start
+    while True:
+        m = NUM.search(text, pos)
+        if not m:
+            break
+        pos = m.end()
+        s, e = m.start(), m.end()
+        i = bisect.bisect_right(taken, (s, 10 ** 9)) - 1
+        if i >= 0 and taken[i][0] <= s < taken[i][1]:
+            pos = max(pos, taken[i][1])
+            continue
+        if s > 0 and text[s - 1] == "(" and text[e:e + 1] == ")":
+            continue  # "(3)" a paragraph, or the figure repeated in brackets after its words
+        if m.group("w") and m.group("w").lower() == "one" and text[e:e + 1] == "-" and not match_unit(text, e):
+            continue  # "one-way", "one-time"
+        value, note = num_value(m)
+        if m.group("w") and not m.group("w_dup"):
+            tail = TAIL.match(text, e)  # "thirty thousand, one hundred thirty (30,130)": the figure in brackets
+            if tail:
+                value, e, pos = digits_value(tail.group(1).lstrip("$")), tail.end(), tail.end()
+        ls = line_of(s)[0]
+        dollar = bool(m.group("dollar"))
+        um = match_unit(text, e)
+        q = None
+        if dollar:
+            q = Q("money", value, "dollars", s, e)
+            pin = POST.match(text, e)
+            r = RATE.match(text, pin.end() if pin else e)
+            if r and not pin:
+                q.unit, q.end = "dollars per " + r.group(1).lower(), r.end()
+            finish(q, text, ls)
+        elif um:
+            kind, unit, end, pin = um
+            if kind == "years" and m.group("d_main") and "," not in m.group(0) and 1700 <= value <= 2200 \
+                    and value.denominator == 1 and text[end - 4:end].lower() == "year":
+                continue  # "the 2019 tax year"
+            if kind == "money" and unit == "cents":
+                value, unit = value / 100, "dollars"
+                note = (note + "; " if note else "") + "printed in cents"
+            q = Q(kind, value, unit, s, end)
+            if kind == "money":
+                r = RATE.match(text, end)
+                if r:
+                    q.unit, q.end = "dollars per " + r.group(1).lower(), r.end()
+            if kind == "years" and unit == "years" and not pin:
+                # "younger than 18 years", "the age of 18 years"
+                left = text[max(ls, s - 90):s]
+                age = pre_comparator(text, ls, s, "age")
+                if AGE_LEFT.search(left) or (age and CORES[_core_of(age[0])][1] == "A"):
+                    q.kind = q.klass = "age"
+            finish(q, text, ls, pin, hyphen=text[e:e + 1] == "-")
+            force = None
+            pos = max(pos, end)
+        else:
+            q, force = bare_number(text, m, value, s, e, ls, force)
+        if q is None:
+            continue
+        add_note(q, note)
+        out.append(q)
+
+    out.sort(key=lambda q: q.num)
+    whole, out = out, []
+    for q in whole:
+        p = out[-1] if out else None
+        if p and p.kind == q.kind == "distance" and p.unit in ("feet", "foot") and q.unit in ("inches", "inch") \
+                and text[p.end:q.start] in (" ", ", ", " and ") and not q.cmp:
+            p.value, p.end = p.value + q.value / 12, q.end  # "two feet six inches" is one length
+            add_note(p, "feet and inches")
+            continue
+        out.append(q)
+    for q in out:
+        ln = line_of(q.num)
+        q.para = ln[4] + ln[2]
+        if not q.cmp and ln[1] and ITEM.fullmatch(text[ln[0]:q.start]):
+            # "an amount that is not more than: (i) $3 a month if ...": the comparator stands on the line above
+            i = bisect.bisect_right(starts, q.num) - 1
+            up = next((p for p in reversed(paras[:i]) if p[1] < ln[1]), None)
+            words = text[up[0]:up[3]].rstrip() if up else ""
+            pre = pre_comparator(words[:-1] + " ", 0, len(words), q.klass) if words.endswith(":") else None
+            if pre and pre[1] and _core_of(pre[0]) != "between" \
+                    and not re.search(r"\b(?:sum|total|aggregate|product|difference) of$", pre[0]):
+                # not "the sum of:" or "the difference between:", where the lines below are terms of one figure
+                q.cmp, q.op = pre[0] + ": ...", pre[1]
+                add_note(q, "comparator from the lead-in line above")
+    pair_up(out, text)
+    return out, paras, start
+
+
+def _core_of(words):
+    m = PRE.search(words + " ")
+    return m.group("core").lower() if m else "more than"
+
+
+ITEM = re.compile(r"(?:\([^)\n]{1,6}\) ?)+")
+AGE_LEFT = re.compile(r"\b(?:ages?|aged) (?:of )?$", re.I)
+CLOCK = re.compile(r" ?(?:a\.m\.|p\.m\.|o'clock|:\d\d)")
+
+
+def bare_number(text, m, value, s, e, ls, force):
+    """A number with no unit after it: an age, a population, a fraction, a count, or nothing."""
+    if CLOCK.match(text, e):
+        return None, None
+    left = text[max(ls, s - 90):s]
+    if force and force[0] == s:
+        q = Q(force[1], value, force[2], s, e)
+        q.cmp, q.op = force[3], force[4]
+        add_note(q, force[5])
+        return q, None
+    is_frac = bool(m.group("fw") or m.group("d_fraconly"))
+    if AGE_LEFT.search(left) or re.match(r" or (?:older|younger)\b", text[e:e + 12]):
+        q = Q("age", value, "years", s, e)
+        finish(q, text, ls)
+        if AGE_LEFT.search(left) and not q.cmp:
+            q.start = s - len(AGE_LEFT.search(left).group(0))
+            pre = pre_comparator(text, ls, q.start, "age")  # "before age 65"
+            if pre and not q.op:
+                q.cmp, q.op, q.start = pre[0], pre[1], pre[2]
+        return q, None
+    age = pre_comparator(text, ls, s, "age")
+    if age and CORES[_core_of(age[0])][1] == "A" and not is_frac:
+        q = Q("age", value, "years", s, e)
+        finish(q, text, ls)
+        return q, None
+    klass = "fraction" if is_frac else "count"
+    pre = pre_comparator(text, ls, s, klass)
+    if pre and _core_of(pre[0]) == "between" and not BETWEEN_AND.match(text, e):
+        pre = None  # "between two adjacent lots"
+    cstart = pre[2] if pre else s
+    pop = POPULATION.search(text[max(ls, cstart - 130):cstart])
+    if not pop and MARK.match(text, ls) and re.fullmatch(r"(?:\([^)\n]{1,6}\) ?)+", text[ls:cstart]):
+        # the number opens its paragraph: "a county with a population of:" may be the line above
+        up = text[:ls].rstrip(" \n")
+        up = up[up.rfind("\n") + 1:]
+        if re.search(r"\bpopulations? of:$", up):
+            pop = re.match("", "")
+    if pop and not is_frac:
+        q = Q("population", value, "", s, e)
+        finish(q, text, ls)
+        q.start = min(q.start, cstart - len(pop.group(0)))
+        return q, None
+    # the unit printed once, after the second number: "not less than two nor more than 10 years"
+    el = ELIDED.match(text, e)
+    if el and not is_frac:
+        nxt = NUM.match(text, el.end())
+        um = match_unit(text, nxt.end()) if nxt else None
+        conj = el.group("c").lower()
+        if nxt and (um or nxt.group("dollar")) and (pre or conj in ("to", "through")):
+            kind, unit = (um[0], um[1]) if um else ("money", "dollars")
+            if conj in ("to", "through") and not pre and REFWORD.search(left):
+                return None, None
+            q = Q(kind, value, unit, s, e)
+            finish(q, text, ls)
+            add_note(q, "unit printed after the next number")
+            return q, None
+    post = POST.match(text, e)
+    if not pre and not post and not (is_frac and re.match(r" of (?!(?:one|1|a) percent)", text[e:e + 16])):
+        return None, None
+    if not pre and REFWORD.search(left):
+        return None, None
+    q = Q(klass, value, "", s, e)
+    finish(q, text, ls)
+    if pre and pre[0].lower().startswith("between") and not is_frac and text[q.end:q.end + 5] == " and ":
+        nxt = NUM.match(text, q.end + 5)
+        if nxt and not match_unit(text, nxt.end()) and not nxt.group("dollar"):
+            return q, (nxt.start(), "count", "", "between ... and", "<=", "")
+    u = COUNT_UNIT.match(text, q.end)
+    if u and u.group(1) not in STOP:
+        words = [u.group(1)] + ([u.group(2)] if u.group(2) and u.group(2) not in STOP else [])
+        q.unit = " ".join(words)
+        q.end = u.start(1) + len(q.unit)
+    return q, None
+
+
+BETWEEN_AND = re.compile(r"[^.;:\n]{0,60}? and (?=\$?\d|[a-z])")
+CONJ = re.compile(r",? (?:and|but)(?: (?:is|are|was|not|that is|that are))? $")
+OR = re.compile(r",? (?:or|nor) $")
+
+
+def family(q):
+    if q.kind in TIME:
+        return "time"
+    return q.kind
+
+
+def pair_up(qs, text):
+    """What two neighbouring quantities say together: between X and Y, a carried "not", a shared unit."""
+    for a, b in zip(qs, qs[1:]):
+        if "\n" in text[a.end:b.start] or b.start < a.end:
+            continue
+        gap = text[a.end:b.start]
+        if a.cmp.lower().startswith("between"):
+            if gap in (" and ", ", and ") and not b.cmp and family(a) == family(b):
+                b.cmp, b.op = "between ... and", "<="
+                add_note(a, "between: the text does not say whether the ends are included")
+                add_note(b, "between: the text does not say whether the ends are included")
+            else:
+                a.cmp, a.op, a.start = "", "", a.num  # "between 10 feet of pipe and the wall": no second figure
+        elif gap in (" to ", " through ") and not b.cmp and family(a) == family(b) and a.kind != "date":
+            add_note(a, f"low end of 'X{gap}Y'")
+            add_note(b, f"high end of 'X{gap}Y'")
+        # "not more than 20 years or less than 2 years": the "not" governs both
+        if OR.fullmatch(gap) and family(a) == family(b) and b.cmp and a.cmp:
+            ma, mb = PRE.search(a.cmp + " "), PRE.search(b.cmp + " ")
+            if ma and mb and ma.group("neg") and not mb.group("neg"):
+                da, db = CORES[ma.group("core").lower()][0], CORES[mb.group("core").lower()][0]
+                if da and db and da[0] != db[0] and CORES[mb.group("core").lower()][1] in "MTA":
+                    b.op = FLIP[db]
+                    add_note(b, f"'{ma.group('neg').lower()}' carried from '{a.cmp}'")
+        of = re.search(r"the (?:greater|lesser|lower|higher) of", a.note)
+        if of and OR.fullmatch(gap) and not b.cmp and a.op:
+            b.op = a.op
+            add_note(b, f"second figure of '{a.cmp}'")
+        if OR.fullmatch(gap) and "clause is negated" in a.note and b.op and "negated" not in b.note \
+                and "carried" not in b.note:
+            add_note(b, "the clause is negated before the comparator")
+        joined = CONJ.fullmatch(gap) or OR.fullmatch(gap) or (
+            gap == " " and re.match(r"(?:nor|or|and|but) ", b.cmp, re.I))
+        if a.kind == "population" and b.kind == "count" and joined and b.cmp \
+                and (not b.unit or b.value >= 1000 or b.unit.startswith("inhabitants")):
+            b.kind = b.klass = "population"
+
+
+# ---------------------------------------------------------------- reports
+
+def as_number(q):
+    if q.kind == "date":
+        return int(q.value.replace("-", ""))
+    return q.value
+
+
+def bound(q):
+    """A quantity as a bound on a line: (side, value, strict), or None when it is not one.
+    For times, "before" an event is the negative side, and a size ("at least 10 days before")
+    turns round there."""
+    op = q.op
+    if op not in ("<", "<=", ">", ">="):
+        return None
+    if q.kind == "date":
+        v = datetime.date.fromisoformat(q.value).toordinal()
+        return ("lo", v + (op == ">"), False) if op[0] == ">" else ("hi", v - (op == "<"), False)
+    v = as_number(q)
+    if q.kind == "population" and v.denominator == 1:
+        # whole numbers: "more than 5,000" is "5,001 or more"
+        return ("lo", v + (op == ">"), False) if op[0] == ">" else ("hi", v - (op == "<"), False)
+    if q.kind in TIME:
+        v = v * TIME[q.kind]
+        if q.anchor == "before":
+            v = -v
+            core = CORES.get(_core_of(q.cmp), ("", "M"))[1] if q.cmp and not q.cmp.startswith("or ") else "M"
+            if core in "MWA" or q.cmp.startswith("or ") or " ... or " in q.cmp:
+                op = {"<": ">", "<=": ">=", ">": "<", ">=": "<="}[op]
+    return ("lo" if op[0] == ">" else "hi"), v, len(op) == 1
+
+
+def same_measure(a, b):
+    if a.kind == "date" or b.kind == "date":
+        return a.kind == b.kind
+    if family(a) != family(b):
+        return False
+    if family(a) == "time":
+        ord_a, ord_b = a.klass == "ordinal", b.klass == "ordinal"
+        if ord_a != ord_b or "of month" in a.unit + b.unit or "anniversary" in a.unit + b.unit:
+            return a.unit == b.unit
+        return True
+    return a.unit == b.unit or a.kind in ("money", "population", "percent")
+
+
+def ranges_of(qs, text):
+    """Pairs joined by "and"/"but" (or a carried "not ... or ...") that bound one measure from both sides."""
+    out = []
+    for a, b in zip(qs, qs[1:]):
+        if "\n" in text[a.end:b.start] or b.start < a.end:
+            continue
+        gap = text[a.end:b.start]
+        joined = CONJ.fullmatch(gap) or (OR.fullmatch(gap) and "carried" in b.note) or \
+            (gap == " and " and b.cmp == "between ... and")
+        if not joined or not same_measure(a, b) or "additional" in a.note + b.note:
+            continue
+        if family(a) == "time":
+            if not a.anchor and b.anchor in ("after", "before"):
+                anchor_a = b.anchor  # "the 60th day or later than the 30th day before the election"
+            else:
+                anchor_a = a.anchor
+            if {anchor_a, b.anchor} - {"after", "before"} and anchor_a != b.anchor:
+                continue
+            if anchor_a != b.anchor:
+                continue  # one counts from an event and the other back from another
+            saved, a.anchor = a.anchor, anchor_a
+            ba, bb = bound(a), bound(b)
+            a.anchor = saved
+        else:
+            ba, bb = bound(a), bound(b)
+        if not ba or not bb or ba[0] == bb[0]:
+            continue
+        lo, hi = (ba, bb) if ba[0] == "lo" else (bb, ba)
+        out.append((a, b, lo, hi))
+    return out
+
+
+def empty(lo, hi):
+    return hi[1] < lo[1] or (hi[1] == lo[1] and (lo[2] or hi[2]))
+
+
+def relation(ops):
+    s = set(ops)
+    if s <= {"<", ">="} or s <= {">", "<="}:
+        return "complementary"       # the figure belongs to exactly one side
+    if s == {"<", ">"}:
+        return "gap at the figure"   # neither side takes the figure itself
+    if s == {"<=", ">="}:
+        return "both sides include the figure"
+    if s <= {"<", "<="} or s <= {">", ">="}:
+        return "same side, inclusive and exclusive"
+    return "mixed"
+
+
+# ---------------------------------------------------------------- definitions
+
+SCOPE = (r"definition|code|title|subtitle|chapter|subchapter|part|subpart|article|section|subsection|subdivision|paragraph|"
+         r"division|act|compact|constitution|rule")
+LEAD = re.compile(rf"\b(?:in|as used in|for (?:the )?purposes? of(?: \w+)?|when used in) this ({SCOPE})\b", re.I)
+VERBS = (r"means|mean|includes|include|has the meaning|have the meanings?|has the same meaning|"
+         r"have the same meanings?|does not include|do not include|refers to|refer to|is defined|shall mean|"
+         r"shall include|shall have the meaning")
+ENTRY = re.compile(
+    r'(?:(?<=^)|(?<=[.;:,] )|(?<=\) ))(?:[Tt]he (?:terms?|words?|phrases?) )?'
+    r'(?P<terms>"[^"\n]{1,140}"(?:(?:,|,? or|,? and) "[^"\n]{1,140}"){0,9})'
+    rf',? (?:(?:as|when) used in this (?:{SCOPE}),? )?(?P<verb>{VERBS})\b', re.M)
+NAMED = re.compile(r"\b(?i:in|as used in|for (?:the )?purposes? of|when used in) ((?i:(?:sub)?sections?|"
+                   r"subdivisions?|paragraphs?|subparagraphs?|(?:sub)?chapters?|articles?|titles?|subtitles?)) "
+                   r"(?=[\d(A-Z])([^,:\"\n]{1,80})[,:]? ?$")
+SENTENCE = re.compile(r"(?<!\bNo)(?<!\bSec)(?<!\bArt)(?<!\bCh)(?<!\bLeg)(?<!U\.S\.C)(?<!C\.F\.R)(?<!R\.S)(?<!C\.S)"
+                      r"(?<!\bInc)(?<!\bCo)(?<!\bCorp)(?<!\bSt)(?<!\bv)(?<!\b[A-Z])\. (?=[A-Z(])")
+NEXT_OF_TERM = re.compile(r'(?:The terms?|The definition|"|It |Each term|Those terms|That term|Such term)')
+LINE_START = re.compile(r"(?:(?:\([^)\n]{1,6}\)|[A-Z]{1,2}\.|\d{1,3}\.) ?)*$")
+POINTER = re.compile(r"^(?:has|have|shall have) the (?:same )?meanings? (?:assigned|given|ascribed|provided|prescribed|"
+                     r"defined|set (?:out|forth)|described|stated|as)?\b[^.]*", re.I)
+
+
+def norm_term(t):
+    return re.sub(r"\s+", " ", t.strip(" \"',.").lower())
+
+
+def norm_def(d):
+    d = re.sub(r"[^a-z0-9 ]+", " ", d.lower())
+    return re.sub(r"\s+", " ", d).strip()
+
+
+def scope_above(text, paras, i, entry_lines):
+    """The lead-in an entry sits under: "In this chapter:" on a line above it, at a lesser indent, or at
+    the same indent when only other entries stand between."""
+    level, broken = paras[i][1], False
+    for p in range(i - 1, -1, -1):
+        ind = paras[p][1]
+        if ind > level:
+            continue
+        up = text[paras[p][0]:paras[p][3]]
+        colon = up.rstrip().endswith(":") or (p == 0 and up.rstrip().endswith(","))
+        if p in entry_lines:
+            if ind < level:
+                level, broken = ind, False
+            continue  # another entry: its words define its own term
+        if ind < level or (colon and not broken):
+            tail = up[up.rfind(". ", 0, len(up) - 2) + 1:] if colon else up
+            lm = list(LEAD.finditer(tail))
+            if lm:
+                return lm[-1].group(1).lower(), tail.strip()
+            nm = NAMED.search(tail.rstrip()) if colon else None
+            if nm:
+                return nm.group(1).lower().rstrip("s"), tail.strip()
+        if ind == level:
+            broken = True
+            continue
+        if not paras[p][2] and p > 0:
+            continue  # a line of running text set flush left, not what this entry sits under
+        level, broken = ind, False
+    return "", ""
+
+
+def section_definitions(text, heading):
+    start = body_start(text, heading)
+    paras = paragraphs(text, start)
+    rows = []
+    entry_lines = set()
+    for i, (at, indent, path, end, inner, deep) in enumerate(paras):
+        m = ENTRY.search(text[at:end])
+        if m and LINE_START.fullmatch(text[at:at + m.start()]):
+            entry_lines.add(i)
+    for i, (at, indent, path, end, inner, deep) in enumerate(paras):
+        line = text[at:end]
+        ms = list(ENTRY.finditer(line))
+        if not ms:
+            continue
+        # the block this line heads: the lines below it that are indented further
+        j = i + 1
+        while j < len(paras) and paras[j][1] > deep:
+            j += 1
+        block_end = paras[j - 1][3] if j > i + 1 else end
+        opens = LINE_START.fullmatch(line[:ms[0].start()]) is not None
+        first = {norm_term(t) for t in re.findall(r'"([^"\n]{1,140})"', ms[0].group("terms"))}
+        for k, m in enumerate(ms):
+            if k and opens and {norm_term(t) for t in re.findall(r'"([^"\n]{1,140})"', m.group("terms"))} <= first:
+                continue  # "X" means A, except that for a large city "X" means B: one entry, already whole
+            stop = at + ms[k + 1].start() if k + 1 < len(ms) else block_end
+            if LINE_START.fullmatch(line[:m.start()]):
+                stop = block_end  # the entry the paragraph opens with: a term defined inside it does not end it
+            body = text[at + m.start("verb"):stop]
+            if not LINE_START.fullmatch(line[:m.start()]):
+                # a definition given in running text ends with its sentence, and with "The term includes ..."
+                # after it, not with the rule the subsection goes on to state
+                for e in SENTENCE.finditer(body, 0, at + len(line) - (at + m.start("verb"))):
+                    if not NEXT_OF_TERM.match(body, e.end()):
+                        body = body[:e.end()]
+                        break
+            if k + 1 < len(ms):
+                tail = body.rfind(". ") + 2
+                if tail > 1 and (LEAD.match(body[tail:].strip()) or NAMED.match(body[tail:])):
+                    body = body[:tail]  # "... after that date. In this subsection, " opens the next entry
+            # scope: the lead-in on this line before the term, else the nearest line above that this one sits under
+            scope, lead_text = "", ""
+            sentence = max(line.rfind(". ", 0, m.start()), line.rfind("; ", 0, m.start())) + 1
+            leads = list(LEAD.finditer(line, sentence, m.start()))  # only the sentence the term stands in
+            named = NAMED.search(line[sentence:m.start()])
+            if named and not (leads and leads[-1].start() > sentence + named.start()):
+                # "In Subsection (c)(2), "contractual relationship" includes ..."
+                scope = named.group(1).lower().rstrip("s")
+                lead_text = named.group(0).strip(" ,")
+            elif leads:
+                scope = leads[-1].group(1).lower()
+                lead_text = line[leads[-1].start():m.start()].strip(" ,")
+            else:
+                scope, lead_text = scope_above(text, paras, i, entry_lines)
+            definition = " ".join(body.split())
+            for term in re.findall(r'"([^"\n]{1,140})"', m.group("terms")):
+                rows.append({"paragraph": inner + path, "_path": path, "_inner": inner.strip(), "term": term.strip(" ,"), "key": norm_term(term),
+                             "scope": scope or "unstated", "scope_words": lead_text[:200],
+                             "verb": m.group("verb").lower(), "definition": definition[:2000],
+                             "offset": at + m.start("terms")})
+    return rows
+
+
+# ---------------------------------------------------------------- output
+
+Q_FIELDS = ["code", "section", "paragraph", "kind", "value", "unit", "op", "comparator", "anchor", "quote",
+            "offset", "note"]
+LEAN_KINDS = ["money", "percent", "days", "weeks", "months", "years", "hours", "age", "distance", "area", "volume",
+              "weight", "speed", "population", "count", "fraction", "date"]
+LEAN_OPS = {"": "none", "<": "lt", "<=": "le", ">": "gt", ">=": "ge", "=": "eq", "!=": "ne"}
+
+
+def load(root, code):
+    path = root / "data" / "derived" / "text" / f"{code}.jsonl"
+    with open(path) as f:
+        return [json.loads(line) for line in f]
+
+
+def placed(root, code, sections):
+    """(chapter index, section index) of every section, as TxLaw/Gen/<CODE>.lean numbers them.
+    A chapter with no sections has a place there and no line in the text file, so the chapter
+    numbers are read from the generated corpus, not counted here."""
+    index, n = {}, -1
+    for line in open(root / "TxLaw" / "Gen" / f"{code}.lean"):
+        m = re.match(r"/-- (\S+): ", line)
+        if m:
+            name = m.group(1)
+        elif re.match(r"def c\d+ : Chapter", line):
+            n += 1
+            index[name] = n
+    out, si, last = [], 0, None
+    for s in sections:
+        if s["file"] != last:
+            si, last = 0, s["file"]
+        out.append((index[s["file"]], si))
+        si += 1
+    return out
+
+
+def write_lean(root, code, name, sections, per_section, counts):
+    lstr = generate.lean_str
+    place = placed(root, code, sections)
+    rows = []
+    for (ci, si), s, qs in zip(place, sections, per_section):
+        for q, quote in qs:
+            v = as_number(q)
+            num, den = (v, 1) if q.kind == "date" else (v.numerator, v.denominator)
+            rows.append(f"  ⟨{ci}, {si}, {generate.key_of(s['label']):#x}, .{q.kind}, {num}, {den}, "
+                        f".{LEAN_OPS[q.op]}, {lstr(quote)}⟩")
+    out = ["-- Generated by tools/quantities.py from data/derived/text. Do not edit.",
+           "import TxLaw.Quantities.Model", "",
+           f"/-! {name} ({code}): {len(rows)} quantities in {sum(1 for qs in per_section if qs)} sections. -/", "",
+           "set_option maxRecDepth 100000", "", f"namespace TxLaw.Quantities.{code}", ""]
+    CH = 500
+    chunks = [rows[i:i + CH] for i in range(0, len(rows), CH)] or [[]]
+    for n, c in enumerate(chunks):
+        out.append(f"def q{n} : List Quantity := [")
+        out.append(",\n".join(c) + "]")
+        out.append("")
+    out.append("/-- Every quantity the parser found in this code, in the order of the text. -/")
+    out.append("def all : List Quantity := " + " ++ ".join(f"q{n}" for n in range(len(chunks))))
+    out += ["", f"end TxLaw.Quantities.{code}", ""]
+    (root / "TxLaw" / "Quantities" / f"{code}.lean").write_text("\n".join(out))
+    return collections.Counter(LEAN_OPS[q.op] for qs in per_section for q, _ in qs)
+
+
+def write_lean_check(root, codes, per_code, kinds_total, ops_total):
+    out = ["-- Generated by tools/quantities.py. Do not edit.", "import TxLaw.Corpus"]
+    out += [f"import TxLaw.Quantities.{c}" for c in codes]
+    out += ["", "/-! The Level 2 quantities, checked against the corpus and counted again.",
+            "`#guard` runs when the file is compiled: the counts in `results/quantities/summary.json`",
+            "are recomputed here from the Lean data, and every quantity is shown to sit in a section",
+            "that exists, at the place the generator recorded. -/", "",
+            "namespace TxLaw.Quantities.Check", "open TxLaw TxLaw.Quantities", "",
+            "/-- Every code's quantities, in the order of `allCodes`. -/",
+            "def byCode : List (Code × List Quantity) := [",
+            ",\n".join(f"  (.{c}, {c}.all)" for c in codes) + "]", "",
+            "-- each quantity names a section of its code: the key at (chapter, section) is the one recorded",
+            "#guard byCode.all fun (c, qs) => qs.all (Quantity.placed (corpus c))", "",
+            "-- no quantity divides by zero, and a date is a day that can exist",
+            "#guard byCode.all fun (_, qs) => qs.all Quantity.wellFormed", "",
+            "-- the count for each code"]
+    for c in codes:
+        out.append(f"#guard {c}.all.length == {sum(per_code[c].values())}")
+    out += ["", "-- the count for each kind, over every code"]
+    for k in LEAN_KINDS:
+        out.append(f"#guard total (byCode.map fun (_, qs) => countKind .{k} qs) == {kinds_total.get(k, 0)}")
+    out += ["", "-- the count for each comparator"]
+    for o, n in sorted(ops_total.items()):
+        out.append(f"#guard total (byCode.map fun (_, qs) => countOp .{o} qs) == {n}")
+    out += ["", f"#guard total (byCode.map fun (_, qs) => qs.length) == {sum(kinds_total.values())}", "",
+            "end TxLaw.Quantities.Check", ""]
+    (root / "TxLaw" / "Quantities" / "Check.lean").write_text("\n".join(out))
+    (root / "TxLaw" / "Quantities.lean").write_text(
+        "-- Generated by tools/quantities.py. Do not edit.\nimport TxLaw.Quantities.Check\n")
+
+
+def main(root, lean_codes=None):
+    res = root / "results" / "quantities"
+    res.mkdir(parents=True, exist_ok=True)
+    (root / "TxLaw" / "Quantities").mkdir(parents=True, exist_ok=True)
+    codes = [c for c, _ in generate.CODES]
+    names = dict(generate.CODES)
+    per_code = {}
+    kinds_total = collections.Counter()
+    ops_total = collections.Counter()
+    conflicts, impossible, ladders, defs = [], [], [], []
+    n_ladders = 0
+    sections_with = 0
+    digits = collections.Counter()
+    lean_ops = collections.Counter()
+    qf = open(res / "quantities.csv", "w", newline="")
+    qw = csv.writer(qf)
+    qw.writerow(Q_FIELDS)
+    for code in codes:
+        sections = load(root, code)
+        per_code[code] = collections.Counter()
+        per_section = []
+        for s in sections:
+            text = s["text"]
+            qs, paras, start = section_quantities(text, s["heading"])
+            keep = []
+            for q in qs:
+                quote = text[q.start:q.end]
+                assert "\n" not in quote, (code, s["label"], quote)
+                value = q.value if q.kind == "date" else show(q.value)
+                qw.writerow([code, s["label"], q.para, q.kind, value, q.unit, q.op, q.cmp, q.anchor, quote,
+                             q.start, q.note])
+                per_code[code][q.kind] += 1
+                kinds_total[q.kind] += 1
+                ops_total[q.op or "none"] += 1
+                keep.append((q, quote))
+            per_section.append(keep)
+            sections_with += bool(qs)
+            # how many of the figures in the text a quantity accounts for
+            spans = [(q.start, q.end) for q in qs]
+            for m in re.finditer(r"(?<![\w.])\d[\d,]*(?:\.\d+)?", text[start:]):
+                p = start + m.start()
+                if any(a <= p < b for a, b in spans):
+                    digits["in a quantity"] += 1
+                elif text[p - 1:p] == "(" or REFWORD.search(text[max(0, p - 30):p]) or re.match(r"[\d,.]*[A-Za-z]", text[p:p + 12]):
+                    digits["a citation, label or paragraph number"] += 1
+                else:
+                    digits["other"] += 1
+            n_ladders += report_section(code, s, qs, text, conflicts, impossible, ladders)
+            for d in section_definitions(text, s["heading"]):
+                defs.append({"code": code, "chapter": s["chapter"], "file": s["file"], "section": s["label"],
+                             "heading": s["heading"], "_rec": id(s), **d})
+        if lean_codes is None or code in lean_codes:
+            lean_ops.update(write_lean(root, code, names[code], sections, per_section, per_code[code]))
+    qf.close()
+    lean_list = [c for c in codes if lean_codes is None or c in lean_codes]
+    write_lean_check(root, lean_list, per_code, collections.Counter(
+        {k: sum(per_code[c][k] for c in lean_list) for k in LEAN_KINDS}), lean_ops)
+
+    def dump(name, rows, fields):
+        with open(res / name, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=fields)
+            w.writeheader()
+            w.writerows(rows)
+
+    dump("comparator-conflicts.csv", conflicts,
+         ["code", "section", "kind", "value", "unit", "relation", "ops", "quotes", "paragraphs"])
+    dump("impossible-ranges.csv", impossible,
+         ["code", "section", "paragraph", "kind", "low", "high", "quote", "offset"])
+    dump("ladder-faults.csv", ladders,
+         ["code", "section", "kind", "unit", "fault", "at", "band_a", "band_b", "ladder"])
+    clashes, dsum = definition_clashes(defs)
+    dump("definitions.csv", [{k: d[k] for k in DEF_FIELDS} for d in defs], DEF_FIELDS)
+    dump("definition-clashes.csv", clashes, CLASH_FIELDS)
+
+    summary = collections.OrderedDict()
+    summary["sections"] = sum(len(load(root, c)) for c in codes)
+    summary["sections_with_a_quantity"] = sections_with
+    summary["quantities"] = sum(kinds_total.values())
+    summary["by_kind"] = dict(kinds_total.most_common())
+    summary["by_comparator"] = dict(ops_total.most_common())
+    summary["figures_in_the_text"] = dict(digits.most_common())
+    summary["by_code"] = {c: {"quantities": sum(per_code[c].values()), **dict(per_code[c].most_common())} for c in codes}
+    rel = collections.Counter(c["relation"] for c in conflicts)
+    summary["candidates"] = {
+        "comparator_conflicts": {"rows": len(conflicts), "sections": len({(c["code"], c["section"]) for c in conflicts}),
+                                 "by_relation": dict(rel.most_common())},
+        "impossible_ranges": len(impossible),
+        "ladders_checked": n_ladders,
+        "ladder_faults": {"rows": len(ladders), "by_fault": dict(collections.Counter(l["fault"] for l in ladders))},
+    }
+    summary["definitions"] = dsum
+    summary["lean"] = {"codes": lean_list, "quantities": sum(sum(per_code[c].values()) for c in lean_list)}
+    (res / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    print(json.dumps({k: v for k, v in summary.items() if k != "by_code"}, indent=2))
+
+
+def report_section(code, s, qs, text, conflicts, impossible, ladders):
+    label = s["label"]
+    # one figure, different comparators
+    by = collections.defaultdict(list)
+    for q in qs:
+        if q.op in ("<", "<=", ">", ">=") and q.kind not in ("count", "fraction") and "of month" not in q.unit \
+                and "additional" not in q.note:
+            by[(q.kind, q.value if q.kind == "date" else show(q.value), q.unit, q.anchor)].append(q)
+    for (kind, value, unit, anchor), group in by.items():
+        ops = sorted({q.op for q in group})
+        if len(ops) < 2:
+            continue
+        rel = relation(ops)
+        if rel == "complementary":
+            continue
+        seen, quotes, paras = set(), [], []
+        for q in group:
+            if q.op not in seen:
+                seen.add(q.op)
+                quotes.append(f"{q.op}  {text[q.start:q.end]}")
+                paras.append(q.para)
+        conflicts.append({"code": code, "section": label, "kind": kind, "value": value,
+                          "unit": (unit + " " + anchor).strip(), "relation": rel, "ops": " ".join(ops),
+                          "quotes": " | ".join(quotes), "paragraphs": " ".join(paras)})
+    # ranges and ladders
+    rs = ranges_of(qs, text)
+    bands = collections.defaultdict(dict)
+    checked = 0
+    for a, b, lo, hi in rs:
+        quote = text[a.start:b.end]
+        if empty(lo, hi):
+            impossible.append({"code": code, "section": label, "paragraph": a.para, "kind": a.kind,
+                               "low": f"{a.op if lo is bound(a) or bound(a) == lo else b.op} {a.value if bound(a) == lo else b.value}",
+                               "high": f"{b.op if bound(b) == hi else a.op} {b.value if bound(b) == hi else a.value}",
+                               "quote": quote, "offset": a.start})
+            continue
+        if family(a) == "time" and (a.anchor or b.anchor or a.klass == "ordinal"):
+            continue
+        if "carried" in b.note or a.kind == "population":
+            # "not more than 20 years or less than 2 years" is a punishment range, and population
+            # brackets are separate classes: neither is a band of a ladder
+            continue
+        bands[(measure(a), inner_of(a))].setdefault((lo[1], lo[2], hi[1], hi[2]), quote)
+    for (key, inner), found in bands.items():
+        whole = key[0] == "date"
+
+        def linked(x, y):
+            return 0 <= y[0] - x[2] <= 2 if whole else x[2] == y[0]
+
+        order = sorted(found)
+        order = [b for b in order if any(linked(b, o) or linked(o, b) for o in order if o is not b)]
+        if len(order) < 2:
+            continue  # separate brackets, not a ladder
+        checked += 1
+        desc = "  ".join(f"{'(' if b[1] else '['}{show_bound(b[0], whole)}, {show_bound(b[2], whole)}"
+                         f"{')' if b[3] else ']'}" for b in order)
+        seen = set()
+
+        def fault(kind, x, y, at):
+            row = {"code": code, "section": label, "kind": key[0], "unit": key[1], "fault": kind, "at": at,
+                   "band_a": found[x] if x else "", "band_b": found[y] if y else "", "ladder": desc}
+            if tuple(row.values()) not in seen:
+                seen.add(tuple(row.values()))
+                ladders.append(row)
+
+        for x, y in zip(order, order[1:]):
+            if x[0] == y[0] or x[2] == y[2]:
+                continue  # two bands from one end: two ladders in the section
+            at = f"{show_bound(x[2], whole)} .. {show_bound(y[0], whole)}"
+            if whole:
+                d = y[0] - x[2]
+                if d != 1:
+                    fault("gap" if d > 2 else "gap at the boundary" if d == 2 else
+                          "overlap at the boundary" if d == 0 else "overlap", x, y, at)
+            elif x[2] < y[0]:
+                if y[0] - x[2] == 1 and not x[3] and not y[1] and key[0] == "money":
+                    fault("gap between whole dollars", x, y, at)
+                else:
+                    fault("gap", x, y, at)
+            elif x[2] == y[0]:
+                if x[3] and y[1]:
+                    fault("gap at the boundary", x, y, show_bound(x[2]))
+                elif not x[3] and not y[1]:
+                    fault("overlap at the boundary", x, y, show_bound(x[2]))
+            else:
+                fault("overlap", x, y, at)
+        if whole:
+            continue
+        # the open ends: "less than $100" below the lowest band, "$300,000 or more" above the highest
+        los = {b[0]: b for b in order}
+        his = {b[2]: b for b in order}
+        below, above = collections.defaultdict(list), collections.defaultdict(list)
+        for q in qs:
+            if measure(q) != key or inner_of(q) != inner or q.op not in ("<", "<=", ">", ">=") \
+                    or "carried" in q.note or q.anchor:
+                continue
+            if any(q is a or q is b for a, b, _, _ in rs):
+                continue
+            v, strict = bound(q)[1], len(q.op) == 1
+            if q.op[0] == "<" and v in los and v not in his:
+                below[v].append((strict, q))
+            if q.op[0] == ">" and v in his and v not in los:
+                above[v].append((strict, q))
+        # an end is sound when some open bound takes exactly what the band leaves: "$500,000 or more" after
+        # "less than $500,000", whatever else the section says about $500,000
+        for v, ends in below.items():
+            b = los[v]
+            if not any(strict != b[1] for strict, _ in ends):
+                strict, q = ends[0]
+                fault("gap at the boundary" if strict else "overlap at the boundary", None, b,
+                      f"{show_bound(v)}: {text[q.start:q.end]}")
+        for v, ends in above.items():
+            b = his[v]
+            if not any(strict != b[3] for strict, _ in ends):
+                strict, q = ends[0]
+                fault("gap at the boundary" if strict else "overlap at the boundary", b, None,
+                      f"{show_bound(v)}: {text[q.start:q.end]}")
+    return checked
+
+
+def inner_of(q):
+    """The "Sec. 5.09 " a quantity stands under inside an article of the Civil Statutes, else ""."""
+    return q.para[:q.para.index("(")] if "(" in q.para else q.para if q.para.startswith("Sec. ") else ""
+
+
+def measure(q):
+    f = family(q)
+    if f == "time":
+        return ("time", "")
+    return (f, "" if f in ("money", "population", "percent", "date") else q.unit)
+
+
+def show_bound(v, day=False):
+    if day:
+        return datetime.date.fromordinal(v).isoformat()
+    return show(v) if isinstance(v, Fraction) else str(v)
+
+
+DEF_FIELDS = ["code", "section", "heading", "paragraph", "term", "scope", "scope_id", "scope_words", "verb",
+              "definition", "offset"]
+CLASH_FIELDS = ["code", "term", "kind", "similarity", "scope", "a_section", "a_paragraph", "a_definition",
+                "b_section", "b_paragraph", "b_definition"]
+WIDE = ("code", "constitution")
+
+
+def scope_id(d):
+    k = d["scope"]
+    if k in WIDE:
+        return d["code"]
+    if k == "chapter" or (k == "article" and d["code"] == "CN"):
+        return d["file"]
+    here = f"{d['section']} {d['_inner']}".strip()  # "6243e.2(1) Sec. 1D": a section inside an article
+    if d["scope_words"] and not LEAD.search(d["scope_words"]):
+        return f"{here} {d['scope_words']}"  # a unit the text names: "In Subsection (c)(2)"
+    if k == "definition":
+        return f"{here}{d['_path']}"
+    if k == "subsection":
+        top = re.match(r"\([^)]*\)", d["_path"])
+        return f"{here}{top.group(0) if top else ''}"
+    if k == "section":
+        return here
+    # a title, subtitle, subchapter or part is not marked in the derived text, so such a term is
+    # compared only with the others its own section defines
+    return d["section"]
+
+
+def definition_clashes(defs):
+    for d in defs:
+        d["scope_id"] = scope_id(d)
+        d["_n"] = norm_def(d["definition"])
+        d["_ptr"] = bool(POINTER.match(d["definition"]))
+    groups = collections.defaultdict(list)
+    for d in defs:
+        groups[(d["code"], d["scope"], d["scope_id"], d["key"])].append(d)
+    clashes = []
+
+    def pair(a, b, kind):
+        sim = 1.0 if a["_n"] == b["_n"] else difflib.SequenceMatcher(None, a["_n"][:600], b["_n"][:600]).ratio()
+        if a["_ptr"] or b["_ptr"]:
+            k = "pointer"
+        elif a["_n"] == b["_n"]:
+            k = "identical"
+        elif a["verb"].endswith("include") or b["verb"].endswith("include") or a["verb"].endswith("includes") \
+                or b["verb"].endswith("includes"):
+            k = "extension"
+        elif kind == "same-scope" and a["section"] == b["section"] and a["_rec"] != b["_rec"]:
+            k = "section number used twice"       # two sections printed under one number
+        elif kind == "same-scope" and a["_rec"] == b["_rec"] and a["paragraph"] == b["paragraph"]:
+            k = "two versions of one provision"   # the same subdivision printed twice, worded differently
+        else:
+            k = kind
+        clashes.append({"code": a["code"], "term": a["key"], "kind": k, "similarity": round(sim, 2),
+                        "scope": f"{a['scope']} {a['scope_id']}" if kind == "same-scope" else
+                        f"{a['scope']} {a['scope_id']} / {b['scope']} {b['scope_id']}",
+                        "a_section": a["section"], "a_paragraph": a["paragraph"], "a_definition": a["definition"][:500],
+                        "b_section": b["section"], "b_paragraph": b["paragraph"], "b_definition": b["definition"][:500]})
+
+    for (code, scope, sid, key), g in sorted(groups.items()):
+        if scope == "unstated":
+            continue
+        for i in range(len(g)):
+            for j in range(i + 1, len(g)):
+                pair(g[i], g[j], "same-scope")
+    # a term the chapter defines, defined again for a narrower part of that chapter
+    by_file = collections.defaultdict(list)
+    for d in defs:
+        by_file[(d["code"], d["file"], d["key"])].append(d)
+    for (code, file, key), g in sorted(by_file.items()):
+        wide = [d for d in g if d["scope"] == "chapter"]
+        narrow = [d for d in g if d["scope"] in ("section", "subsection", "subchapter", "subdivision", "part")
+                  or (d["scope"] == "article" and code != "CN")]
+        for a in wide:
+            for b in narrow:
+                pair(a, b, "chapter-and-narrower")
+    kinds = collections.Counter(c["kind"] for c in clashes)
+    terms_by_code = collections.defaultdict(set)
+    chapters_of = collections.defaultdict(set)
+    wordings = collections.defaultdict(set)
+    for d in defs:
+        terms_by_code[d["code"]].add(d["key"])
+        if d["scope"] == "chapter":
+            chapters_of[(d["code"], d["key"])].add(d["file"])
+            wordings[(d["code"], d["key"])].add(d["_n"])
+    dsum = {
+        "entries": len(defs),
+        "sections_with_an_entry": len({(d["code"], d["section"]) for d in defs}),
+        "distinct_terms": len({d["key"] for d in defs}),
+        "by_scope": dict(collections.Counter(d["scope"] for d in defs).most_common()),
+        "by_verb": dict(collections.Counter(d["verb"] for d in defs).most_common()),
+        "pointer_entries": sum(d["_ptr"] for d in defs),
+        "by_code": {c: sum(1 for d in defs if d["code"] == c) for c in sorted(terms_by_code)},
+        "pairs_by_kind": dict(kinds.most_common()),
+        "terms_defined_differently_in_one_scope": len({(c["code"], c["scope"], c["term"]) for c in clashes
+                                                       if c["kind"] == "same-scope"}),
+        "chapter_terms_in_more_than_one_chapter_of_a_code": sum(1 for v in chapters_of.values() if len(v) > 1),
+        "of_those_worded_differently": sum(1 for k, v in chapters_of.items() if len(v) > 1 and len(wordings[k]) > 1),
+    }
+    return clashes, dsum
+
+
+def sample(root, n_q, n_d, seed):
+    """Draw rows to read against the text: each with the words around it."""
+    res = root / "results" / "quantities"
+    rng = random.Random(seed)
+    texts = {}
+
+    def text_of(code, label, offset):
+        if code not in texts:
+            texts[code] = collections.defaultdict(list)
+            for s in load(root, code):
+                texts[code][s["label"]].append(s["text"])
+        return texts[code][label]
+
+    with open(res / "quantities.csv", newline="") as f:
+        rows = list(csv.DictReader(f))
+    picked = rng.sample(rows, n_q)
+    with open(res / f"sample-quantities-seed{seed}.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(Q_FIELDS + ["context"])
+        for r in picked:
+            o = int(r["offset"])
+            t = next((t for t in text_of(r["code"], r["section"], o) if t[o:o + len(r["quote"])] == r["quote"]), None)
+            ctx = (t[max(0, o - 110):o] + "⟦" + r["quote"] + "⟧" + t[o + len(r["quote"]):o + len(r["quote"]) + 70]) if t else "QUOTE NOT FOUND"
+            w.writerow([r[k] for k in Q_FIELDS] + [ctx.replace("\n", " ⏎ ")])
+    with open(res / "definitions.csv", newline="") as f:
+        rows = list(csv.DictReader(f))
+    picked = rng.sample(rows, n_d)
+    with open(res / f"sample-definitions-seed{seed}.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(DEF_FIELDS + ["context"])
+        for r in picked:
+            o = int(r["offset"])
+            t = next((t for t in text_of(r["code"], r["section"], o) if '"' + r["term"] in t[o:o + 1500]), None)
+            ctx = (t[max(0, o - 200):o] + "⟦" + t[o:o + 260] + "⟧") if t else "TERM NOT FOUND"
+            w.writerow([r[k] for k in DEF_FIELDS] + [ctx.replace("\n", " ⏎ ")])
+    print(f"wrote sample-quantities-seed{seed}.csv ({n_q}) and sample-definitions-seed{seed}.csv ({n_d})")
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    root = pathlib.Path(args[0] if args and not args[0].startswith("--") else ".").resolve()
+    if "--sample" in args:
+        i = args.index("--sample")
+        seed = int(args[args.index("--seed") + 1]) if "--seed" in args else 1
+        sample(root, int(args[i + 1]), int(args[i + 2]), seed)
+    else:
+        only = args[args.index("--lean") + 1].split(",") if "--lean" in args else None
+        main(root, only)
