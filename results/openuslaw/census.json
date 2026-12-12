@@ -1,0 +1,2714 @@
+{
+ "credit": "Citation counts: Open US Law citation census (Vaquill AI), derived from CourtListener, a project of Free Law Project",
+ "source": "https://raw.githubusercontent.com/Vaquill-AI/open-us-law/main/citation-census/citations/statutes/tx.csv",
+ "census_rows": 144716,
+ "occurrences_parsed": 602013,
+ "occurrences_unparsed": 140170,
+ "occurrences_former_codes": {
+  "Probate Code (repealed 2014)": 7697,
+  "Revised Civil Statutes": 3422
+ },
+ "sections_cited": 16977,
+ "sections_cited_modelled": 1359,
+ "occurrences_to_live_sections": 567772,
+ "occurrences_to_modelled_sections": 285112,
+ "occurrence_pct_modelled": 50.22,
+ "cited_labels_by_kind": {
+  "section": 16977,
+  "range": 3019,
+  "absent": 5016,
+  "chapter": 1030
+ },
+ "cited_but_not_in_corpus": 5016,
+ "occurrences_not_in_corpus": 20415,
+ "top_unmodelled": [
+  {
+   "code": "FA",
+   "section": "263.307",
+   "occurrences": 4010,
+   "opinions": 613,
+   "last_year": 2026
+  },
+  {
+   "code": "FA",
+   "section": "109.002",
+   "occurrences": 2426,
+   "opinions": 862,
+   "last_year": 2026
+  },
+  {
+   "code": "FA",
+   "section": "101.007",
+   "occurrences": 2397,
+   "opinions": 810,
+   "last_year": 2026
+  },
+  {
+   "code": "FA",
+   "section": "263.405",
+   "occurrences": 2228,
+   "opinions": 509,
+   "last_year": 2026
+  },
+  {
+   "code": "GV",
+   "section": "74.003",
+   "occurrences": 1706,
+   "opinions": 1481,
+   "last_year": 2015
+  },
+  {
+   "code": "CP",
+   "section": "17.042",
+   "occurrences": 1585,
+   "opinions": 305,
+   "last_year": 2026
+  },
+  {
+   "code": "BC",
+   "section": "17.46",
+   "occurrences": 1564,
+   "opinions": 268,
+   "last_year": 2026
+  },
+  {
+   "code": "CP",
+   "section": "14.003",
+   "occurrences": 1435,
+   "opinions": 455,
+   "last_year": 2026
+  },
+  {
+   "code": "HS",
+   "section": "481.102",
+   "occurrences": 1413,
+   "opinions": 688,
+   "last_year": 2026
+  },
+  {
+   "code": "FA",
+   "section": "263.401",
+   "occurrences": 1398,
+   "opinions": 238,
+   "last_year": 2026
+  },
+  {
+   "code": "FA",
+   "section": "161.206",
+   "occurrences": 1325,
+   "opinions": 435,
+   "last_year": 2026
+  },
+  {
+   "code": "FA",
+   "section": "153.131",
+   "occurrences": 1221,
+   "opinions": 245,
+   "last_year": 2026
+  },
+  {
+   "code": "BC",
+   "section": "26.01",
+   "occurrences": 1194,
+   "opinions": 234,
+   "last_year": 2026
+  },
+  {
+   "code": "LA",
+   "section": "21.051",
+   "occurrences": 1155,
+   "opinions": 205,
+   "last_year": 2026
+  },
+  {
+   "code": "FA",
+   "section": "7.001",
+   "occurrences": 1128,
+   "opinions": 417,
+   "last_year": 2026
+  },
+  {
+   "code": "BC",
+   "section": "17.41",
+   "occurrences": 1109,
+   "opinions": 203,
+   "last_year": 2026
+  },
+  {
+   "code": "FA",
+   "section": "153.002",
+   "occurrences": 1058,
+   "opinions": 327,
+   "last_year": 2026
+  },
+  {
+   "code": "FA",
+   "section": "3.003",
+   "occurrences": 1023,
+   "opinions": 256,
+   "last_year": 2026
+  },
+  {
+   "code": "HS",
+   "section": "574.034",
+   "occurrences": 1011,
+   "opinions": 182,
+   "last_year": 2026
+  },
+  {
+   "code": "CP",
+   "section": "31.002",
+   "occurrences": 982,
+   "opinions": 135,
+   "last_year": 2026
+  },
+  {
+   "code": "GV",
+   "section": "22.221",
+   "occurrences": 977,
+   "opinions": 525,
+   "last_year": 2026
+  },
+  {
+   "code": "CP",
+   "section": "101.0215",
+   "occurrences": 972,
+   "opinions": 128,
+   "last_year": 2026
+  },
+  {
+   "code": "CN",
+   "section": "1.10",
+   "occurrences": 962,
+   "opinions": 600,
+   "last_year": 2026
+  },
+  {
+   "code": "PR",
+   "section": "51.002",
+   "occurrences": 955,
+   "opinions": 141,
+   "last_year": 2026
+  },
+  {
+   "code": "LA",
+   "section": "408.001",
+   "occurrences": 903,
+   "opinions": 112,
+   "last_year": 2026
+  },
+  {
+   "code": "FA",
+   "section": "156.101",
+   "occurrences": 898,
+   "opinions": 194,
+   "last_year": 2026
+  },
+  {
+   "code": "TN",
+   "section": "724.012",
+   "occurrences": 881,
+   "opinions": 140,
+   "last_year": 2023
+  },
+  {
+   "code": "PE",
+   "section": "6.04",
+   "occurrences": 880,
+   "opinions": 176,
+   "last_year": 2025
+  },
+  {
+   "code": "PE",
+   "section": "36.06",
+   "occurrences": 822,
+   "opinions": 169,
+   "last_year": 2026
+  },
+  {
+   "code": "BC",
+   "section": "27.01",
+   "occurrences": 818,
+   "opinions": 144,
+   "last_year": 2026
+  },
+  {
+   "code": "FA",
+   "section": "107.013",
+   "occurrences": 790,
+   "opinions": 205,
+   "last_year": 2026
+  },
+  {
+   "code": "LA",
+   "section": "21.001",
+   "occurrences": 764,
+   "opinions": 148,
+   "last_year": 2026
+  },
+  {
+   "code": "FA",
+   "section": "56.01",
+   "occurrences": 759,
+   "opinions": 166,
+   "last_year": 2026
+  },
+  {
+   "code": "FA",
+   "section": "102.003",
+   "occurrences": 757,
+   "opinions": 128,
+   "last_year": 2026
+  },
+  {
+   "code": "CP",
+   "section": "14.004",
+   "occurrences": 752,
+   "opinions": 222,
+   "last_year": 2025
+  },
+  {
+   "code": "CP",
+   "section": "15.002",
+   "occurrences": 750,
+   "opinions": 115,
+   "last_year": 2026
+  },
+  {
+   "code": "PE",
+   "section": "38.03",
+   "occurrences": 740,
+   "opinions": 130,
+   "last_year": 2026
+  },
+  {
+   "code": "CP",
+   "section": "14.002",
+   "occurrences": 727,
+   "opinions": 232,
+   "last_year": 2025
+  },
+  {
+   "code": "CP",
+   "section": "14.005",
+   "occurrences": 719,
+   "opinions": 189,
+   "last_year": 2025
+  },
+  {
+   "code": "CP",
+   "section": "27.002",
+   "occurrences": 715,
+   "opinions": 150,
+   "last_year": 2026
+  },
+  {
+   "code": "CP",
+   "section": "10.001",
+   "occurrences": 711,
+   "opinions": 115,
+   "last_year": 2026
+  },
+  {
+   "code": "BC",
+   "section": "24.005",
+   "occurrences": 700,
+   "opinions": 85,
+   "last_year": 2026
+  },
+  {
+   "code": "CP",
+   "section": "171.098",
+   "occurrences": 692,
+   "opinions": 186,
+   "last_year": 2026
+  },
+  {
+   "code": "CP",
+   "section": "154.021",
+   "occurrences": 668,
+   "opinions": 296,
+   "last_year": 2025
+  },
+  {
+   "code": "PE",
+   "section": "42.07",
+   "occurrences": 658,
+   "opinions": 73,
+   "last_year": 2026
+  },
+  {
+   "code": "GV",
+   "section": "75.002",
+   "occurrences": 655,
+   "opinions": 614,
+   "last_year": 2015
+  },
+  {
+   "code": "FA",
+   "section": "102.004",
+   "occurrences": 654,
+   "opinions": 100,
+   "last_year": 2026
+  },
+  {
+   "code": "LA",
+   "section": "21.055",
+   "occurrences": 643,
+   "opinions": 106,
+   "last_year": 2026
+  },
+  {
+   "code": "CP",
+   "section": "37.006",
+   "occurrences": 637,
+   "opinions": 136,
+   "last_year": 2026
+  },
+  {
+   "code": "BC",
+   "section": "15.50",
+   "occurrences": 635,
+   "opinions": 93,
+   "last_year": 2026
+  }
+ ],
+ "top_not_in_corpus": [
+  {
+   "code": "FA",
+   "section": "3.63",
+   "occurrences": 355,
+   "last_year": 2026
+  },
+  {
+   "code": "FA",
+   "section": "14.08",
+   "occurrences": 314,
+   "last_year": 2021
+  },
+  {
+   "code": "FA",
+   "section": "15.02",
+   "occurrences": 280,
+   "last_year": 2024
+  },
+  {
+   "code": "FA",
+   "section": "1.91",
+   "occurrences": 186,
+   "last_year": 2015
+  },
+  {
+   "code": "FA",
+   "section": "5.01",
+   "occurrences": 179,
+   "last_year": 2006
+  },
+  {
+   "code": "FA",
+   "section": "14.07",
+   "occurrences": 170,
+   "last_year": 2021
+  },
+  {
+   "code": "FA",
+   "section": "5.02",
+   "occurrences": 159,
+   "last_year": 2018
+  },
+  {
+   "code": "FA",
+   "section": "14.05",
+   "occurrences": 128,
+   "last_year": 2024
+  },
+  {
+   "code": "PE",
+   "section": "19.07",
+   "occurrences": 125,
+   "last_year": 2018
+  },
+  {
+   "code": "FA",
+   "section": "157.262",
+   "occurrences": 121,
+   "last_year": 2013
+  },
+  {
+   "code": "FA",
+   "section": "11.03",
+   "occurrences": 107,
+   "last_year": 2000
+  },
+  {
+   "code": "ED",
+   "section": "11.13",
+   "occurrences": 107,
+   "last_year": 2015
+  },
+  {
+   "code": "CP",
+   "section": "36.005",
+   "occurrences": 104,
+   "last_year": 2018
+  },
+  {
+   "code": "FA",
+   "section": "14.01",
+   "occurrences": 101,
+   "last_year": 2023
+  },
+  {
+   "code": "FA",
+   "section": "11.05",
+   "occurrences": 98,
+   "last_year": 1998
+  },
+  {
+   "code": "FA",
+   "section": "3.403",
+   "occurrences": 97,
+   "last_year": 2014
+  },
+  {
+   "code": "FA",
+   "section": "12.04",
+   "occurrences": 94,
+   "last_year": 2000
+  },
+  {
+   "code": "FA",
+   "section": "11.06",
+   "occurrences": 93,
+   "last_year": 2016
+  },
+  {
+   "code": "CP",
+   "section": "14.014",
+   "occurrences": 90,
+   "last_year": 2023
+  },
+  {
+   "code": "BC",
+   "section": "16.29",
+   "occurrences": 90,
+   "last_year": 2021
+  },
+  {
+   "code": "HR",
+   "section": "61.079",
+   "occurrences": 89,
+   "last_year": 2011
+  },
+  {
+   "code": "FA",
+   "section": "14.10",
+   "occurrences": 88,
+   "last_year": 2003
+  },
+  {
+   "code": "FA",
+   "section": "13.01",
+   "occurrences": 86,
+   "last_year": 1996
+  },
+  {
+   "code": "FA",
+   "section": "11.01",
+   "occurrences": 81,
+   "last_year": 2014
+  },
+  {
+   "code": "ED",
+   "section": "21.912",
+   "occurrences": 80,
+   "last_year": 2015
+  },
+  {
+   "code": "FA",
+   "section": "4.02",
+   "occurrences": 75,
+   "last_year": 2026
+  },
+  {
+   "code": "HR",
+   "section": "61.084",
+   "occurrences": 73,
+   "last_year": 2023
+  },
+  {
+   "code": "FA",
+   "section": "14.41",
+   "occurrences": 73,
+   "last_year": 2005
+  },
+  {
+   "code": "FA",
+   "section": "14.033",
+   "occurrences": 70,
+   "last_year": 2017
+  },
+  {
+   "code": "TX",
+   "section": "112.108",
+   "occurrences": 70,
+   "last_year": 2023
+  },
+  {
+   "code": "FA",
+   "section": "12.02",
+   "occurrences": 70,
+   "last_year": 1997
+  },
+  {
+   "code": "FA",
+   "section": "14.055",
+   "occurrences": 69,
+   "last_year": 2023
+  },
+  {
+   "code": "FA",
+   "section": "11.53",
+   "occurrences": 69,
+   "last_year": 1995
+  },
+  {
+   "code": "GV",
+   "section": "101.041",
+   "occurrences": 68,
+   "last_year": 2015
+  },
+  {
+   "code": "FA",
+   "section": "5.22",
+   "occurrences": 68,
+   "last_year": 2012
+  },
+  {
+   "code": "CR",
+   "section": "42.12",
+   "occurrences": 68,
+   "last_year": 2015
+  },
+  {
+   "code": "FA",
+   "section": "11.10",
+   "occurrences": 66,
+   "last_year": 2012
+  },
+  {
+   "code": "FA",
+   "section": "11.18",
+   "occurrences": 65,
+   "last_year": 1998
+  },
+  {
+   "code": "PE",
+   "section": "19.-03",
+   "occurrences": 65,
+   "last_year": 1994
+  },
+  {
+   "code": "CP",
+   "section": "33.014",
+   "occurrences": 65,
+   "last_year": 2017
+  },
+  {
+   "code": "FA",
+   "section": "14.03",
+   "occurrences": 64,
+   "last_year": 2001
+  },
+  {
+   "code": "FA",
+   "section": "152.003",
+   "occurrences": 64,
+   "last_year": 2002
+  },
+  {
+   "code": "FA",
+   "section": "14.053",
+   "occurrences": 63,
+   "last_year": 2012
+  },
+  {
+   "code": "FA",
+   "section": "14.40",
+   "occurrences": 61,
+   "last_year": 2001
+  },
+  {
+   "code": "PE",
+   "section": "21.05",
+   "occurrences": 61,
+   "last_year": 2025
+  },
+  {
+   "code": "TX",
+   "section": "171.110",
+   "occurrences": 60,
+   "last_year": 2012
+  },
+  {
+   "code": "FA",
+   "section": "14.33",
+   "occurrences": 60,
+   "last_year": 2015
+  },
+  {
+   "code": "TN",
+   "section": "502.409",
+   "occurrences": 58,
+   "last_year": 2016
+  },
+  {
+   "code": "BC",
+   "section": "9.343",
+   "occurrences": 58,
+   "last_year": 2020
+  },
+  {
+   "code": "FA",
+   "section": "6.603",
+   "occurrences": 57,
+   "last_year": 2012
+  }
+ ],
+ "top_unparsed": [
+  {
+   "citation": "r.s., ch. 204 \u00a7 10.09",
+   "occurrences": 606
+  },
+  {
+   "citation": "aptra \u00a7 19",
+   "occurrences": 462
+  },
+  {
+   "citation": "r.s., ch. 140 \u00a7 1",
+   "occurrences": 408
+  },
+  {
+   "citation": "r.s., ch. 900 \u00a7 1.01",
+   "occurrences": 399
+  },
+  {
+   "citation": "r.s., ch. 20 \u00a7 1",
+   "occurrences": 376
+  },
+  {
+   "citation": "r.s., ch. 204 \u00a7 10.01",
+   "occurrences": 372
+  },
+  {
+   "citation": "code \u00a7 22.221",
+   "occurrences": 315
+  },
+  {
+   "citation": "r.s., ch. 959 \u00a7 1",
+   "occurrences": 290
+  },
+  {
+   "citation": "code \u00a7 73.001",
+   "occurrences": 281
+  },
+  {
+   "citation": "trcp 306a",
+   "occurrences": 277
+  },
+  {
+   "citation": "aptra \u00a7 16",
+   "occurrences": 264
+  },
+  {
+   "citation": "code \u00a7 311.034",
+   "occurrences": 252
+  },
+  {
+   "citation": "pura \u00a7 39.452",
+   "occurrences": 222
+  },
+  {
+   "citation": "pura \u00a7 41",
+   "occurrences": 217
+  },
+  {
+   "citation": "code \u00a7 311.021",
+   "occurrences": 202
+  },
+  {
+   "citation": "code \u00a7 311.011",
+   "occurrences": 200
+  },
+  {
+   "citation": "pura \u00a7 43",
+   "occurrences": 197
+  },
+  {
+   "citation": "r.s. \u00a7 1",
+   "occurrences": 192
+  },
+  {
+   "citation": "r.s., ch. 204 \u00a7 23.02",
+   "occurrences": 187
+  },
+  {
+   "citation": "r.s., ch. 136 \u00a7 1",
+   "occurrences": 185
+  },
+  {
+   "citation": "r.s., ch. 2 \u00a7 2",
+   "occurrences": 185
+  },
+  {
+   "citation": "r.s., ch. 399 \u00a7 1",
+   "occurrences": 181
+  },
+  {
+   "citation": "code \u00a7 25a.004",
+   "occurrences": 176
+  },
+  {
+   "citation": "r.s., ch. 722 \u00a7 1",
+   "occurrences": 173
+  },
+  {
+   "citation": "r.s., ch. 165 \u00a7 1",
+   "occurrences": 171
+  }
+ ],
+ "per_code": {
+  "AG": {
+   "sections_cited": 209,
+   "occurrences": 848,
+   "sections_modelled": 11,
+   "occurrences_modelled": 29,
+   "top_unmodelled": [
+    {
+     "section": "251.004",
+     "occurrences": 46,
+     "opinions": 16,
+     "last_year": 2024
+    },
+    {
+     "section": "143.102",
+     "occurrences": 39,
+     "opinions": 10,
+     "last_year": 2025
+    },
+    {
+     "section": "121.001",
+     "occurrences": 31,
+     "opinions": 8,
+     "last_year": 2025
+    },
+    {
+     "section": "74.101",
+     "occurrences": 26,
+     "opinions": 3,
+     "last_year": 2018
+    },
+    {
+     "section": "64.006",
+     "occurrences": 25,
+     "opinions": 2,
+     "last_year": 2015
+    },
+    {
+     "section": "143.074",
+     "occurrences": 22,
+     "opinions": 6,
+     "last_year": 2025
+    },
+    {
+     "section": "74.115",
+     "occurrences": 20,
+     "opinions": 4,
+     "last_year": 2016
+    },
+    {
+     "section": "64.002",
+     "occurrences": 20,
+     "opinions": 2,
+     "last_year": 2015
+    },
+    {
+     "section": "74.109",
+     "occurrences": 19,
+     "opinions": 3,
+     "last_year": 2018
+    },
+    {
+     "section": "74.120",
+     "occurrences": 18,
+     "opinions": 2,
+     "last_year": 2024
+    }
+   ],
+   "occurrence_pct_modelled": 3.42
+  },
+  "AL": {
+   "sections_cited": 195,
+   "occurrences": 1804,
+   "sections_modelled": 27,
+   "occurrences_modelled": 731,
+   "top_unmodelled": [
+    {
+     "section": "11.67",
+     "occurrences": 114,
+     "opinions": 24,
+     "last_year": 2026
+    },
+    {
+     "section": "1.03",
+     "occurrences": 51,
+     "opinions": 10,
+     "last_year": 2026
+    },
+    {
+     "section": "106.14",
+     "occurrences": 48,
+     "opinions": 5,
+     "last_year": 2025
+    },
+    {
+     "section": "11.61",
+     "occurrences": 43,
+     "opinions": 10,
+     "last_year": 2025
+    },
+    {
+     "section": "61.42",
+     "occurrences": 42,
+     "opinions": 6,
+     "last_year": 2014
+    },
+    {
+     "section": "104.01",
+     "occurrences": 41,
+     "opinions": 4,
+     "last_year": 2020
+    },
+    {
+     "section": "109.57",
+     "occurrences": 32,
+     "opinions": 4,
+     "last_year": 2018
+    },
+    {
+     "section": "106.12",
+     "occurrences": 29,
+     "opinions": 23,
+     "last_year": 2020
+    },
+    {
+     "section": "102.07",
+     "occurrences": 28,
+     "opinions": 5,
+     "last_year": 2024
+    },
+    {
+     "section": "102.01",
+     "occurrences": 27,
+     "opinions": 6,
+     "last_year": 2022
+    }
+   ],
+   "occurrence_pct_modelled": 40.52
+  },
+  "BC": {
+   "sections_cited": 637,
+   "occurrences": 24049,
+   "sections_modelled": 55,
+   "occurrences_modelled": 5008,
+   "top_unmodelled": [
+    {
+     "section": "17.46",
+     "occurrences": 1564,
+     "opinions": 268,
+     "last_year": 2026
+    },
+    {
+     "section": "26.01",
+     "occurrences": 1194,
+     "opinions": 234,
+     "last_year": 2026
+    },
+    {
+     "section": "17.41",
+     "occurrences": 1109,
+     "opinions": 203,
+     "last_year": 2026
+    },
+    {
+     "section": "27.01",
+     "occurrences": 818,
+     "opinions": 144,
+     "last_year": 2026
+    },
+    {
+     "section": "24.005",
+     "occurrences": 700,
+     "opinions": 85,
+     "last_year": 2026
+    },
+    {
+     "section": "15.50",
+     "occurrences": 635,
+     "opinions": 93,
+     "last_year": 2026
+    },
+    {
+     "section": "1.201",
+     "occurrences": 560,
+     "opinions": 90,
+     "last_year": 2026
+    },
+    {
+     "section": "17.565",
+     "occurrences": 390,
+     "opinions": 88,
+     "last_year": 2026
+    },
+    {
+     "section": "15.51",
+     "occurrences": 349,
+     "opinions": 50,
+     "last_year": 2026
+    },
+    {
+     "section": "2.314",
+     "occurrences": 264,
+     "opinions": 37,
+     "last_year": 2025
+    }
+   ],
+   "occurrence_pct_modelled": 20.82
+  },
+  "BO": {
+   "sections_cited": 414,
+   "occurrences": 3987,
+   "sections_modelled": 19,
+   "occurrences_modelled": 277,
+   "top_unmodelled": [
+    {
+     "section": "21.223",
+     "occurrences": 405,
+     "opinions": 58,
+     "last_year": 2026
+    },
+    {
+     "section": "5.251",
+     "occurrences": 127,
+     "opinions": 22,
+     "last_year": 2026
+    },
+    {
+     "section": "1.002",
+     "occurrences": 124,
+     "opinions": 25,
+     "last_year": 2026
+    },
+    {
+     "section": "11.404",
+     "occurrences": 99,
+     "opinions": 8,
+     "last_year": 2025
+    },
+    {
+     "section": "5.201",
+     "occurrences": 97,
+     "opinions": 24,
+     "last_year": 2025
+    },
+    {
+     "section": "21.563",
+     "occurrences": 93,
+     "opinions": 10,
+     "last_year": 2025
+    },
+    {
+     "section": "152.052",
+     "occurrences": 90,
+     "opinions": 17,
+     "last_year": 2026
+    },
+    {
+     "section": "152.051",
+     "occurrences": 62,
+     "opinions": 12,
+     "last_year": 2026
+    },
+    {
+     "section": "101.114",
+     "occurrences": 60,
+     "opinions": 12,
+     "last_year": 2025
+    },
+    {
+     "section": "21.218",
+     "occurrences": 52,
+     "opinions": 8,
+     "last_year": 2026
+    }
+   ],
+   "occurrence_pct_modelled": 6.95
+  },
+  "CN": {
+   "sections_cited": 188,
+   "occurrences": 7916,
+   "sections_modelled": 35,
+   "occurrences_modelled": 3127,
+   "top_unmodelled": [
+    {
+     "section": "1.10",
+     "occurrences": 962,
+     "opinions": 600,
+     "last_year": 2026
+    },
+    {
+     "section": "1.19",
+     "occurrences": 429,
+     "opinions": 261,
+     "last_year": 2026
+    },
+    {
+     "section": "1.9",
+     "occurrences": 353,
+     "opinions": 264,
+     "last_year": 2025
+    },
+    {
+     "section": "5.8",
+     "occurrences": 247,
+     "opinions": 168,
+     "last_year": 2025
+    },
+    {
+     "section": "5.11",
+     "occurrences": 179,
+     "opinions": 97,
+     "last_year": 2025
+    },
+    {
+     "section": "5.12",
+     "occurrences": 172,
+     "opinions": 104,
+     "last_year": 2026
+    },
+    {
+     "section": "5.5",
+     "occurrences": 172,
+     "opinions": 126,
+     "last_year": 2026
+    },
+    {
+     "section": "5.13",
+     "occurrences": 144,
+     "opinions": 95,
+     "last_year": 2025
+    },
+    {
+     "section": "1.14",
+     "occurrences": 123,
+     "opinions": 77,
+     "last_year": 2025
+    },
+    {
+     "section": "1.3",
+     "occurrences": 123,
+     "opinions": 69,
+     "last_year": 2026
+    }
+   ],
+   "occurrence_pct_modelled": 39.5
+  },
+  "CP": {
+   "sections_cited": 841,
+   "occurrences": 111224,
+   "sections_modelled": 92,
+   "occurrences_modelled": 64044,
+   "top_unmodelled": [
+    {
+     "section": "17.042",
+     "occurrences": 1585,
+     "opinions": 305,
+     "last_year": 2026
+    },
+    {
+     "section": "14.003",
+     "occurrences": 1435,
+     "opinions": 455,
+     "last_year": 2026
+    },
+    {
+     "section": "31.002",
+     "occurrences": 982,
+     "opinions": 135,
+     "last_year": 2026
+    },
+    {
+     "section": "101.0215",
+     "occurrences": 972,
+     "opinions": 128,
+     "last_year": 2026
+    },
+    {
+     "section": "14.004",
+     "occurrences": 752,
+     "opinions": 222,
+     "last_year": 2025
+    },
+    {
+     "section": "15.002",
+     "occurrences": 750,
+     "opinions": 115,
+     "last_year": 2026
+    },
+    {
+     "section": "14.002",
+     "occurrences": 727,
+     "opinions": 232,
+     "last_year": 2025
+    },
+    {
+     "section": "14.005",
+     "occurrences": 719,
+     "opinions": 189,
+     "last_year": 2025
+    },
+    {
+     "section": "27.002",
+     "occurrences": 715,
+     "opinions": 150,
+     "last_year": 2026
+    },
+    {
+     "section": "10.001",
+     "occurrences": 711,
+     "opinions": 115,
+     "last_year": 2026
+    }
+   ],
+   "occurrence_pct_modelled": 57.58
+  },
+  "CR": {
+   "sections_cited": 210,
+   "occurrences": 974,
+   "sections_modelled": 44,
+   "occurrences_modelled": 457,
+   "top_unmodelled": [
+    {
+     "section": "26.04",
+     "occurrences": 30,
+     "opinions": 16,
+     "last_year": 2016
+    },
+    {
+     "section": "38.04",
+     "occurrences": 19,
+     "opinions": 10,
+     "last_year": 2023
+    },
+    {
+     "section": "38.07",
+     "occurrences": 19,
+     "opinions": 8,
+     "last_year": 2025
+    },
+    {
+     "section": "38.072",
+     "occurrences": 19,
+     "opinions": 5,
+     "last_year": 2022
+    },
+    {
+     "section": "103.006",
+     "occurrences": 12,
+     "opinions": 5,
+     "last_year": 2013
+    },
+    {
+     "section": "38.071",
+     "occurrences": 12,
+     "opinions": 2,
+     "last_year": 2015
+    },
+    {
+     "section": "1.04",
+     "occurrences": 11,
+     "opinions": 2,
+     "last_year": 2019
+    },
+    {
+     "section": "38.36",
+     "occurrences": 10,
+     "opinions": 1,
+     "last_year": 2014
+    },
+    {
+     "section": "1.05",
+     "occurrences": 9,
+     "opinions": 3,
+     "last_year": 2014
+    },
+    {
+     "section": "43.14",
+     "occurrences": 8,
+     "opinions": 5,
+     "last_year": 2005
+    }
+   ],
+   "occurrence_pct_modelled": 46.92
+  },
+  "ED": {
+   "sections_cited": 796,
+   "occurrences": 6793,
+   "sections_modelled": 21,
+   "occurrences_modelled": 407,
+   "top_unmodelled": [
+    {
+     "section": "7.057",
+     "occurrences": 454,
+     "opinions": 72,
+     "last_year": 2025
+    },
+    {
+     "section": "21.307",
+     "occurrences": 210,
+     "opinions": 23,
+     "last_year": 2026
+    },
+    {
+     "section": "11.151",
+     "occurrences": 144,
+     "opinions": 41,
+     "last_year": 2026
+    },
+    {
+     "section": "22.051",
+     "occurrences": 122,
+     "opinions": 18,
+     "last_year": 2025
+    },
+    {
+     "section": "51.212",
+     "occurrences": 118,
+     "opinions": 8,
+     "last_year": 2024
+    },
+    {
+     "section": "21.207",
+     "occurrences": 100,
+     "opinions": 10,
+     "last_year": 2026
+    },
+    {
+     "section": "22.0511",
+     "occurrences": 96,
+     "opinions": 14,
+     "last_year": 2025
+    },
+    {
+     "section": "21.031",
+     "occurrences": 90,
+     "opinions": 11,
+     "last_year": 2023
+    },
+    {
+     "section": "21.301",
+     "occurrences": 84,
+     "opinions": 13,
+     "last_year": 2025
+    },
+    {
+     "section": "12.1056",
+     "occurrences": 76,
+     "opinions": 11,
+     "last_year": 2025
+    }
+   ],
+   "occurrence_pct_modelled": 5.99
+  },
+  "EL": {
+   "sections_cited": 672,
+   "occurrences": 6063,
+   "sections_modelled": 59,
+   "occurrences_modelled": 1379,
+   "top_unmodelled": [
+    {
+     "section": "273.061",
+     "occurrences": 247,
+     "opinions": 54,
+     "last_year": 2025
+    },
+    {
+     "section": "221.003",
+     "occurrences": 234,
+     "opinions": 20,
+     "last_year": 2026
+    },
+    {
+     "section": "273.081",
+     "occurrences": 158,
+     "opinions": 22,
+     "last_year": 2023
+    },
+    {
+     "section": "141.032",
+     "occurrences": 158,
+     "opinions": 9,
+     "last_year": 2022
+    },
+    {
+     "section": "253.131",
+     "occurrences": 100,
+     "opinions": 9,
+     "last_year": 2024
+    },
+    {
+     "section": "141.031",
+     "occurrences": 86,
+     "opinions": 11,
+     "last_year": 2024
+    },
+    {
+     "section": "145.003",
+     "occurrences": 85,
+     "opinions": 8,
+     "last_year": 2025
+    },
+    {
+     "section": "141.001",
+     "occurrences": 83,
+     "opinions": 14,
+     "last_year": 2024
+    },
+    {
+     "section": "221.012",
+     "occurrences": 75,
+     "opinions": 7,
+     "last_year": 2026
+    },
+    {
+     "section": "141.063",
+     "occurrences": 75,
+     "opinions": 6,
+     "last_year": 2024
+    }
+   ],
+   "occurrence_pct_modelled": 22.74
+  },
+  "ES": {
+   "sections_cited": 516,
+   "occurrences": 2881,
+   "sections_modelled": 41,
+   "occurrences_modelled": 481,
+   "top_unmodelled": [
+    {
+     "section": "32.001",
+     "occurrences": 141,
+     "opinions": 28,
+     "last_year": 2026
+    },
+    {
+     "section": "31.002",
+     "occurrences": 60,
+     "opinions": 9,
+     "last_year": 2025
+    },
+    {
+     "section": "31.001",
+     "occurrences": 53,
+     "opinions": 17,
+     "last_year": 2026
+    },
+    {
+     "section": "55.251",
+     "occurrences": 43,
+     "opinions": 7,
+     "last_year": 2025
+    },
+    {
+     "section": "1101.101",
+     "occurrences": 39,
+     "opinions": 5,
+     "last_year": 2026
+    },
+    {
+     "section": "32.005",
+     "occurrences": 37,
+     "opinions": 7,
+     "last_year": 2025
+    },
+    {
+     "section": "101.051",
+     "occurrences": 31,
+     "opinions": 10,
+     "last_year": 2026
+    },
+    {
+     "section": "34.001",
+     "occurrences": 27,
+     "opinions": 3,
+     "last_year": 2023
+    },
+    {
+     "section": "32.003",
+     "occurrences": 26,
+     "opinions": 7,
+     "last_year": 2026
+    },
+    {
+     "section": "32.002",
+     "occurrences": 25,
+     "opinions": 7,
+     "last_year": 2026
+    }
+   ],
+   "occurrence_pct_modelled": 16.7
+  },
+  "FA": {
+   "sections_cited": 1276,
+   "occurrences": 90329,
+   "sections_modelled": 74,
+   "occurrences_modelled": 31562,
+   "top_unmodelled": [
+    {
+     "section": "263.307",
+     "occurrences": 4010,
+     "opinions": 613,
+     "last_year": 2026
+    },
+    {
+     "section": "109.002",
+     "occurrences": 2426,
+     "opinions": 862,
+     "last_year": 2026
+    },
+    {
+     "section": "101.007",
+     "occurrences": 2397,
+     "opinions": 810,
+     "last_year": 2026
+    },
+    {
+     "section": "263.405",
+     "occurrences": 2228,
+     "opinions": 509,
+     "last_year": 2026
+    },
+    {
+     "section": "263.401",
+     "occurrences": 1398,
+     "opinions": 238,
+     "last_year": 2026
+    },
+    {
+     "section": "161.206",
+     "occurrences": 1325,
+     "opinions": 435,
+     "last_year": 2026
+    },
+    {
+     "section": "153.131",
+     "occurrences": 1221,
+     "opinions": 245,
+     "last_year": 2026
+    },
+    {
+     "section": "7.001",
+     "occurrences": 1128,
+     "opinions": 417,
+     "last_year": 2026
+    },
+    {
+     "section": "153.002",
+     "occurrences": 1058,
+     "opinions": 327,
+     "last_year": 2026
+    },
+    {
+     "section": "3.003",
+     "occurrences": 1023,
+     "opinions": 256,
+     "last_year": 2026
+    }
+   ],
+   "occurrence_pct_modelled": 34.94
+  },
+  "FI": {
+   "sections_cited": 290,
+   "occurrences": 3504,
+   "sections_modelled": 46,
+   "occurrences_modelled": 1730,
+   "top_unmodelled": [
+    {
+     "section": "392.304",
+     "occurrences": 220,
+     "opinions": 45,
+     "last_year": 2026
+    },
+    {
+     "section": "392.001",
+     "occurrences": 180,
+     "opinions": 42,
+     "last_year": 2026
+    },
+    {
+     "section": "392.301",
+     "occurrences": 143,
+     "opinions": 31,
+     "last_year": 2025
+    },
+    {
+     "section": "392.403",
+     "occurrences": 81,
+     "opinions": 16,
+     "last_year": 2025
+    },
+    {
+     "section": "392.404",
+     "occurrences": 61,
+     "opinions": 13,
+     "last_year": 2025
+    },
+    {
+     "section": "34.301",
+     "occurrences": 49,
+     "opinions": 6,
+     "last_year": 2017
+    },
+    {
+     "section": "305.103",
+     "occurrences": 47,
+     "opinions": 12,
+     "last_year": 2025
+    },
+    {
+     "section": "304.1045",
+     "occurrences": 45,
+     "opinions": 12,
+     "last_year": 2025
+    },
+    {
+     "section": "304.105",
+     "occurrences": 42,
+     "opinions": 15,
+     "last_year": 2025
+    },
+    {
+     "section": "392.303",
+     "occurrences": 32,
+     "opinions": 12,
+     "last_year": 2025
+    }
+   ],
+   "occurrence_pct_modelled": 49.37
+  },
+  "GV": {
+   "sections_cited": 1625,
+   "occurrences": 20230,
+   "sections_modelled": 114,
+   "occurrences_modelled": 6581,
+   "top_unmodelled": [
+    {
+     "section": "74.003",
+     "occurrences": 1706,
+     "opinions": 1481,
+     "last_year": 2015
+    },
+    {
+     "section": "22.221",
+     "occurrences": 977,
+     "opinions": 525,
+     "last_year": 2026
+    },
+    {
+     "section": "75.002",
+     "occurrences": 655,
+     "opinions": 614,
+     "last_year": 2015
+    },
+    {
+     "section": "73.001",
+     "occurrences": 282,
+     "opinions": 201,
+     "last_year": 2025
+    },
+    {
+     "section": "508.149",
+     "occurrences": 281,
+     "opinions": 91,
+     "last_year": 2026
+    },
+    {
+     "section": "554.002",
+     "occurrences": 221,
+     "opinions": 71,
+     "last_year": 2025
+    },
+    {
+     "section": "22.220",
+     "occurrences": 182,
+     "opinions": 80,
+     "last_year": 2026
+    },
+    {
+     "section": "51.207",
+     "occurrences": 176,
+     "opinions": 150,
+     "last_year": 2024
+    },
+    {
+     "section": "501.014",
+     "occurrences": 151,
+     "opinions": 90,
+     "last_year": 2025
+    },
+    {
+     "section": "501.0081",
+     "occurrences": 136,
+     "opinions": 84,
+     "last_year": 2020
+    }
+   ],
+   "occurrence_pct_modelled": 32.53
+  },
+  "HR": {
+   "sections_cited": 250,
+   "occurrences": 2274,
+   "sections_modelled": 13,
+   "occurrences_modelled": 335,
+   "top_unmodelled": [
+    {
+     "section": "36.002",
+     "occurrences": 145,
+     "opinions": 27,
+     "last_year": 2025
+    },
+    {
+     "section": "36.104",
+     "occurrences": 121,
+     "opinions": 12,
+     "last_year": 2025
+    },
+    {
+     "section": "36.101",
+     "occurrences": 97,
+     "opinions": 12,
+     "last_year": 2025
+    },
+    {
+     "section": "36.107",
+     "occurrences": 75,
+     "opinions": 8,
+     "last_year": 2025
+    },
+    {
+     "section": "36.102",
+     "occurrences": 73,
+     "opinions": 11,
+     "last_year": 2025
+    },
+    {
+     "section": "32.021",
+     "occurrences": 72,
+     "opinions": 14,
+     "last_year": 2025
+    },
+    {
+     "section": "36.110",
+     "occurrences": 53,
+     "opinions": 13,
+     "last_year": 2025
+    },
+    {
+     "section": "244.014",
+     "occurrences": 47,
+     "opinions": 12,
+     "last_year": 2026
+    },
+    {
+     "section": "36.113",
+     "occurrences": 41,
+     "opinions": 7,
+     "last_year": 2025
+    },
+    {
+     "section": "32.028",
+     "occurrences": 39,
+     "opinions": 5,
+     "last_year": 2016
+    }
+   ],
+   "occurrence_pct_modelled": 14.73
+  },
+  "HS": {
+   "sections_cited": 1228,
+   "occurrences": 26615,
+   "sections_modelled": 69,
+   "occurrences_modelled": 12242,
+   "top_unmodelled": [
+    {
+     "section": "481.102",
+     "occurrences": 1413,
+     "opinions": 688,
+     "last_year": 2026
+    },
+    {
+     "section": "574.034",
+     "occurrences": 1011,
+     "opinions": 182,
+     "last_year": 2026
+    },
+    {
+     "section": "841.003",
+     "occurrences": 511,
+     "opinions": 150,
+     "last_year": 2026
+    },
+    {
+     "section": "574.106",
+     "occurrences": 462,
+     "opinions": 110,
+     "last_year": 2025
+    },
+    {
+     "section": "841.001",
+     "occurrences": 357,
+     "opinions": 120,
+     "last_year": 2026
+    },
+    {
+     "section": "841.002",
+     "occurrences": 291,
+     "opinions": 112,
+     "last_year": 2026
+    },
+    {
+     "section": "841.062",
+     "occurrences": 281,
+     "opinions": 138,
+     "last_year": 2026
+    },
+    {
+     "section": "574.035",
+     "occurrences": 274,
+     "opinions": 56,
+     "last_year": 2026
+    },
+    {
+     "section": "841.082",
+     "occurrences": 265,
+     "opinions": 90,
+     "last_year": 2025
+    },
+    {
+     "section": "481.129",
+     "occurrences": 196,
+     "opinions": 47,
+     "last_year": 2025
+    }
+   ],
+   "occurrence_pct_modelled": 46.0
+  },
+  "IN": {
+   "sections_cited": 684,
+   "occurrences": 6022,
+   "sections_modelled": 26,
+   "occurrences_modelled": 1172,
+   "top_unmodelled": [
+    {
+     "section": "541.060",
+     "occurrences": 556,
+     "opinions": 80,
+     "last_year": 2026
+    },
+    {
+     "section": "541.151",
+     "occurrences": 166,
+     "opinions": 27,
+     "last_year": 2026
+    },
+    {
+     "section": "541.154",
+     "occurrences": 156,
+     "opinions": 99,
+     "last_year": 2024
+    },
+    {
+     "section": "541.152",
+     "occurrences": 145,
+     "opinions": 21,
+     "last_year": 2025
+    },
+    {
+     "section": "541.061",
+     "occurrences": 116,
+     "opinions": 24,
+     "last_year": 2025
+    },
+    {
+     "section": "541.051",
+     "occurrences": 99,
+     "opinions": 20,
+     "last_year": 2025
+    },
+    {
+     "section": "1952.101",
+     "occurrences": 75,
+     "opinions": 14,
+     "last_year": 2025
+    },
+    {
+     "section": "1108.051",
+     "occurrences": 64,
+     "opinions": 8,
+     "last_year": 2026
+    },
+    {
+     "section": "1952.106",
+     "occurrences": 62,
+     "opinions": 11,
+     "last_year": 2026
+    },
+    {
+     "section": "541.002",
+     "occurrences": 59,
+     "opinions": 11,
+     "last_year": 2025
+    }
+   ],
+   "occurrence_pct_modelled": 19.46
+  },
+  "LA": {
+   "sections_cited": 582,
+   "occurrences": 17501,
+   "sections_modelled": 70,
+   "occurrences_modelled": 3213,
+   "top_unmodelled": [
+    {
+     "section": "21.051",
+     "occurrences": 1155,
+     "opinions": 205,
+     "last_year": 2026
+    },
+    {
+     "section": "408.001",
+     "occurrences": 903,
+     "opinions": 112,
+     "last_year": 2026
+    },
+    {
+     "section": "21.001",
+     "occurrences": 764,
+     "opinions": 148,
+     "last_year": 2026
+    },
+    {
+     "section": "21.055",
+     "occurrences": 643,
+     "opinions": 106,
+     "last_year": 2026
+    },
+    {
+     "section": "451.001",
+     "occurrences": 554,
+     "opinions": 81,
+     "last_year": 2026
+    },
+    {
+     "section": "406.033",
+     "occurrences": 372,
+     "opinions": 45,
+     "last_year": 2025
+    },
+    {
+     "section": "408.221",
+     "occurrences": 296,
+     "opinions": 31,
+     "last_year": 2025
+    },
+    {
+     "section": "410.252",
+     "occurrences": 274,
+     "opinions": 59,
+     "last_year": 2025
+    },
+    {
+     "section": "410.251",
+     "occurrences": 265,
+     "opinions": 60,
+     "last_year": 2026
+    },
+    {
+     "section": "413.031",
+     "occurrences": 243,
+     "opinions": 47,
+     "last_year": 2022
+    }
+   ],
+   "occurrence_pct_modelled": 18.36
+  },
+  "LG": {
+   "sections_cited": 780,
+   "occurrences": 3406,
+   "sections_modelled": 52,
+   "occurrences_modelled": 370,
+   "top_unmodelled": [
+    {
+     "section": "271.152",
+     "occurrences": 64,
+     "opinions": 27,
+     "last_year": 2024
+    },
+    {
+     "section": "211.011",
+     "occurrences": 62,
+     "opinions": 16,
+     "last_year": 2018
+    },
+    {
+     "section": "89.0041",
+     "occurrences": 47,
+     "opinions": 13,
+     "last_year": 2017
+    },
+    {
+     "section": "271.151",
+     "occurrences": 45,
+     "opinions": 16,
+     "last_year": 2025
+    },
+    {
+     "section": "245.002",
+     "occurrences": 42,
+     "opinions": 9,
+     "last_year": 2019
+    },
+    {
+     "section": "271.153",
+     "occurrences": 39,
+     "opinions": 10,
+     "last_year": 2025
+    },
+    {
+     "section": "89.004",
+     "occurrences": 38,
+     "opinions": 13,
+     "last_year": 2012
+    },
+    {
+     "section": "143.001",
+     "occurrences": 34,
+     "opinions": 14,
+     "last_year": 2015
+    },
+    {
+     "section": "191.007",
+     "occurrences": 33,
+     "opinions": 25,
+     "last_year": 2012
+    },
+    {
+     "section": "143.089",
+     "occurrences": 31,
+     "opinions": 5,
+     "last_year": 2017
+    }
+   ],
+   "occurrence_pct_modelled": 10.86
+  },
+  "NR": {
+   "sections_cited": 407,
+   "occurrences": 2489,
+   "sections_modelled": 26,
+   "occurrences_modelled": 564,
+   "top_unmodelled": [
+    {
+     "section": "86.002",
+     "occurrences": 62,
+     "opinions": 10,
+     "last_year": 2021
+    },
+    {
+     "section": "111.002",
+     "occurrences": 58,
+     "opinions": 7,
+     "last_year": 2025
+    },
+    {
+     "section": "134.072",
+     "occurrences": 57,
+     "opinions": 5,
+     "last_year": 2015
+    },
+    {
+     "section": "85.321",
+     "occurrences": 48,
+     "opinions": 8,
+     "last_year": 2024
+    },
+    {
+     "section": "85.046",
+     "occurrences": 40,
+     "opinions": 7,
+     "last_year": 2024
+    },
+    {
+     "section": "111.019",
+     "occurrences": 40,
+     "opinions": 5,
+     "last_year": 2025
+    },
+    {
+     "section": "81.051",
+     "occurrences": 37,
+     "opinions": 8,
+     "last_year": 2025
+    },
+    {
+     "section": "102.011",
+     "occurrences": 37,
+     "opinions": 5,
+     "last_year": 2024
+    },
+    {
+     "section": "91.101",
+     "occurrences": 35,
+     "opinions": 7,
+     "last_year": 2025
+    },
+    {
+     "section": "89.002",
+     "occurrences": 34,
+     "opinions": 6,
+     "last_year": 2025
+    }
+   ],
+   "occurrence_pct_modelled": 22.66
+  },
+  "OC": {
+   "sections_cited": 1009,
+   "occurrences": 7134,
+   "sections_modelled": 35,
+   "occurrences_modelled": 533,
+   "top_unmodelled": [
+    {
+     "section": "151.002",
+     "occurrences": 290,
+     "opinions": 54,
+     "last_year": 2026
+    },
+    {
+     "section": "201.002",
+     "occurrences": 202,
+     "opinions": 11,
+     "last_year": 2021
+    },
+    {
+     "section": "164.051",
+     "occurrences": 184,
+     "opinions": 31,
+     "last_year": 2025
+    },
+    {
+     "section": "160.007",
+     "occurrences": 122,
+     "opinions": 19,
+     "last_year": 2024
+    },
+    {
+     "section": "164.052",
+     "occurrences": 94,
+     "opinions": 17,
+     "last_year": 2026
+    },
+    {
+     "section": "1101.806",
+     "occurrences": 94,
+     "opinions": 13,
+     "last_year": 2025
+    },
+    {
+     "section": "2301.751",
+     "occurrences": 90,
+     "opinions": 22,
+     "last_year": 2025
+    },
+    {
+     "section": "159.002",
+     "occurrences": 86,
+     "opinions": 28,
+     "last_year": 2025
+    },
+    {
+     "section": "2301.453",
+     "occurrences": 83,
+     "opinions": 14,
+     "last_year": 2025
+    },
+    {
+     "section": "155.001",
+     "occurrences": 60,
+     "opinions": 14,
+     "last_year": 2025
+    }
+   ],
+   "occurrence_pct_modelled": 7.47
+  },
+  "PE": {
+   "sections_cited": 383,
+   "occurrences": 161397,
+   "sections_modelled": 168,
+   "occurrences_modelled": 142155,
+   "top_unmodelled": [
+    {
+     "section": "6.04",
+     "occurrences": 880,
+     "opinions": 176,
+     "last_year": 2025
+    },
+    {
+     "section": "36.06",
+     "occurrences": 822,
+     "opinions": 169,
+     "last_year": 2026
+    },
+    {
+     "section": "38.03",
+     "occurrences": 740,
+     "opinions": 130,
+     "last_year": 2026
+    },
+    {
+     "section": "42.07",
+     "occurrences": 658,
+     "opinions": 73,
+     "last_year": 2026
+    },
+    {
+     "section": "20.01",
+     "occurrences": 617,
+     "opinions": 87,
+     "last_year": 2025
+    },
+    {
+     "section": "9.22",
+     "occurrences": 606,
+     "opinions": 132,
+     "last_year": 2025
+    },
+    {
+     "section": "2.01",
+     "occurrences": 503,
+     "opinions": 169,
+     "last_year": 2025
+    },
+    {
+     "section": "8.04",
+     "occurrences": 497,
+     "opinions": 110,
+     "last_year": 2026
+    },
+    {
+     "section": "3.01",
+     "occurrences": 484,
+     "opinions": 120,
+     "last_year": 2026
+    },
+    {
+     "section": "42.072",
+     "occurrences": 458,
+     "opinions": 62,
+     "last_year": 2026
+    }
+   ],
+   "occurrence_pct_modelled": 88.08
+  },
+  "PR": {
+   "sections_cited": 789,
+   "occurrences": 18947,
+   "sections_modelled": 51,
+   "occurrences_modelled": 2481,
+   "top_unmodelled": [
+    {
+     "section": "51.002",
+     "occurrences": 955,
+     "opinions": 141,
+     "last_year": 2026
+    },
+    {
+     "section": "24.002",
+     "occurrences": 540,
+     "opinions": 113,
+     "last_year": 2026
+    },
+    {
+     "section": "24.007",
+     "occurrences": 503,
+     "opinions": 127,
+     "last_year": 2026
+    },
+    {
+     "section": "22.001",
+     "occurrences": 347,
+     "opinions": 98,
+     "last_year": 2026
+    },
+    {
+     "section": "51.003",
+     "occurrences": 338,
+     "opinions": 34,
+     "last_year": 2026
+    },
+    {
+     "section": "21.018",
+     "occurrences": 310,
+     "opinions": 42,
+     "last_year": 2025
+    },
+    {
+     "section": "21.012",
+     "occurrences": 308,
+     "opinions": 53,
+     "last_year": 2026
+    },
+    {
+     "section": "24.004",
+     "occurrences": 278,
+     "opinions": 83,
+     "last_year": 2026
+    },
+    {
+     "section": "24.005",
+     "occurrences": 276,
+     "opinions": 52,
+     "last_year": 2026
+    },
+    {
+     "section": "13.001",
+     "occurrences": 263,
+     "opinions": 44,
+     "last_year": 2026
+    }
+   ],
+   "occurrence_pct_modelled": 13.09
+  },
+  "PW": {
+   "sections_cited": 147,
+   "occurrences": 594,
+   "sections_modelled": 11,
+   "occurrences_modelled": 24,
+   "top_unmodelled": [
+    {
+     "section": "26.001",
+     "occurrences": 53,
+     "opinions": 6,
+     "last_year": 2025
+    },
+    {
+     "section": "77.007",
+     "occurrences": 37,
+     "opinions": 4,
+     "last_year": 2025
+    },
+    {
+     "section": "1.011",
+     "occurrences": 36,
+     "opinions": 6,
+     "last_year": 2025
+    },
+    {
+     "section": "31.124",
+     "occurrences": 28,
+     "opinions": 4,
+     "last_year": 2020
+    },
+    {
+     "section": "61.022",
+     "occurrences": 21,
+     "opinions": 6,
+     "last_year": 2023
+    },
+    {
+     "section": "43.357",
+     "occurrences": 16,
+     "opinions": 4,
+     "last_year": 2025
+    },
+    {
+     "section": "12.110",
+     "occurrences": 15,
+     "opinions": 14,
+     "last_year": 2013
+    },
+    {
+     "section": "12.308",
+     "occurrences": 15,
+     "opinions": 14,
+     "last_year": 2013
+    },
+    {
+     "section": "1.101",
+     "occurrences": 15,
+     "opinions": 3,
+     "last_year": 2025
+    },
+    {
+     "section": "12.001",
+     "occurrences": 12,
+     "opinions": 6,
+     "last_year": 2025
+    }
+   ],
+   "occurrence_pct_modelled": 4.04
+  },
+  "SD": {
+   "sections_cited": 94,
+   "occurrences": 171,
+   "sections_modelled": 1,
+   "occurrences_modelled": 1,
+   "top_unmodelled": [
+    {
+     "section": "8502.001",
+     "occurrences": 11,
+     "opinions": 8,
+     "last_year": 2021
+    },
+    {
+     "section": "8813.103",
+     "occurrences": 9,
+     "opinions": 2,
+     "last_year": 2025
+    },
+    {
+     "section": "3878.204",
+     "occurrences": 6,
+     "opinions": 1,
+     "last_year": 2014
+    },
+    {
+     "section": "1002.103",
+     "occurrences": 5,
+     "opinions": 2,
+     "last_year": 2012
+    },
+    {
+     "section": "8834.206",
+     "occurrences": 5,
+     "opinions": 2,
+     "last_year": 2025
+    },
+    {
+     "section": "8502.012",
+     "occurrences": 4,
+     "opinions": 4,
+     "last_year": 2008
+    },
+    {
+     "section": "8813.002",
+     "occurrences": 4,
+     "opinions": 2,
+     "last_year": 2025
+    },
+    {
+     "section": "8503.001",
+     "occurrences": 4,
+     "opinions": 3,
+     "last_year": 2022
+    },
+    {
+     "section": "8380.002",
+     "occurrences": 4,
+     "opinions": 1,
+     "last_year": 2024
+    },
+    {
+     "section": "7201.002",
+     "occurrences": 3,
+     "opinions": 1,
+     "last_year": 2010
+    }
+   ],
+   "occurrence_pct_modelled": 0.58
+  },
+  "TN": {
+   "sections_cited": 1029,
+   "occurrences": 14750,
+   "sections_modelled": 70,
+   "occurrences_modelled": 1989,
+   "top_unmodelled": [
+    {
+     "section": "724.012",
+     "occurrences": 881,
+     "opinions": 140,
+     "last_year": 2023
+    },
+    {
+     "section": "545.104",
+     "occurrences": 511,
+     "opinions": 172,
+     "last_year": 2026
+    },
+    {
+     "section": "545.060",
+     "occurrences": 500,
+     "opinions": 171,
+     "last_year": 2026
+    },
+    {
+     "section": "724.015",
+     "occurrences": 404,
+     "opinions": 151,
+     "last_year": 2026
+    },
+    {
+     "section": "724.011",
+     "occurrences": 392,
+     "opinions": 115,
+     "last_year": 2025
+    },
+    {
+     "section": "724.042",
+     "occurrences": 250,
+     "opinions": 86,
+     "last_year": 2025
+    },
+    {
+     "section": "724.035",
+     "occurrences": 231,
+     "opinions": 96,
+     "last_year": 2025
+    },
+    {
+     "section": "545.058",
+     "occurrences": 226,
+     "opinions": 66,
+     "last_year": 2025
+    },
+    {
+     "section": "724.017",
+     "occurrences": 217,
+     "opinions": 43,
+     "last_year": 2025
+    },
+    {
+     "section": "545.401",
+     "occurrences": 214,
+     "opinions": 63,
+     "last_year": 2026
+    }
+   ],
+   "occurrence_pct_modelled": 13.48
+  },
+  "TX": {
+   "sections_cited": 750,
+   "occurrences": 15577,
+   "sections_modelled": 62,
+   "occurrences_modelled": 2980,
+   "top_unmodelled": [
+    {
+     "section": "171.1012",
+     "occurrences": 419,
+     "opinions": 23,
+     "last_year": 2025
+    },
+    {
+     "section": "42.21",
+     "occurrences": 378,
+     "opinions": 100,
+     "last_year": 2026
+    },
+    {
+     "section": "25.25",
+     "occurrences": 352,
+     "opinions": 79,
+     "last_year": 2026
+    },
+    {
+     "section": "41.41",
+     "occurrences": 317,
+     "opinions": 94,
+     "last_year": 2026
+    },
+    {
+     "section": "42.09",
+     "occurrences": 281,
+     "opinions": 69,
+     "last_year": 2026
+    },
+    {
+     "section": "42.01",
+     "occurrences": 274,
+     "opinions": 100,
+     "last_year": 2026
+    },
+    {
+     "section": "171.255",
+     "occurrences": 263,
+     "opinions": 56,
+     "last_year": 2026
+    },
+    {
+     "section": "151.318",
+     "occurrences": 228,
+     "opinions": 14,
+     "last_year": 2026
+    },
+    {
+     "section": "111.104",
+     "occurrences": 213,
+     "opinions": 56,
+     "last_year": 2026
+    },
+    {
+     "section": "42.08",
+     "occurrences": 209,
+     "opinions": 28,
+     "last_year": 2024
+    }
+   ],
+   "occurrence_pct_modelled": 19.13
+  },
+  "UT": {
+   "sections_cited": 365,
+   "occurrences": 5126,
+   "sections_modelled": 17,
+   "occurrences_modelled": 634,
+   "top_unmodelled": [
+    {
+     "section": "39.262",
+     "occurrences": 379,
+     "opinions": 30,
+     "last_year": 2026
+    },
+    {
+     "section": "39.001",
+     "occurrences": 345,
+     "opinions": 56,
+     "last_year": 2026
+    },
+    {
+     "section": "15.001",
+     "occurrences": 200,
+     "opinions": 61,
+     "last_year": 2026
+    },
+    {
+     "section": "39.252",
+     "occurrences": 155,
+     "opinions": 24,
+     "last_year": 2015
+    },
+    {
+     "section": "39.201",
+     "occurrences": 149,
+     "opinions": 25,
+     "last_year": 2015
+    },
+    {
+     "section": "11.001",
+     "occurrences": 136,
+     "opinions": 36,
+     "last_year": 2025
+    },
+    {
+     "section": "39.153",
+     "occurrences": 118,
+     "opinions": 14,
+     "last_year": 2011
+    },
+    {
+     "section": "35.004",
+     "occurrences": 109,
+     "opinions": 8,
+     "last_year": 2026
+    },
+    {
+     "section": "36.051",
+     "occurrences": 100,
+     "opinions": 21,
+     "last_year": 2021
+    },
+    {
+     "section": "39.202",
+     "occurrences": 88,
+     "opinions": 24,
+     "last_year": 2025
+    }
+   ],
+   "occurrence_pct_modelled": 12.37
+  },
+  "WA": {
+   "sections_cited": 611,
+   "occurrences": 5167,
+   "sections_modelled": 50,
+   "occurrences_modelled": 606,
+   "top_unmodelled": [
+    {
+     "section": "5.351",
+     "occurrences": 268,
+     "opinions": 76,
+     "last_year": 2026
+    },
+    {
+     "section": "11.086",
+     "occurrences": 185,
+     "opinions": 46,
+     "last_year": 2025
+    },
+    {
+     "section": "26.179",
+     "occurrences": 158,
+     "opinions": 3,
+     "last_year": 2015
+    },
+    {
+     "section": "5.115",
+     "occurrences": 157,
+     "opinions": 18,
+     "last_year": 2025
+    },
+    {
+     "section": "26.003",
+     "occurrences": 96,
+     "opinions": 12,
+     "last_year": 2025
+    },
+    {
+     "section": "13.043",
+     "occurrences": 84,
+     "opinions": 9,
+     "last_year": 2025
+    },
+    {
+     "section": "11.021",
+     "occurrences": 80,
+     "opinions": 28,
+     "last_year": 2026
+    },
+    {
+     "section": "27.051",
+     "occurrences": 74,
+     "opinions": 13,
+     "last_year": 2022
+    },
+    {
+     "section": "13.254",
+     "occurrences": 74,
+     "opinions": 9,
+     "last_year": 2023
+    },
+    {
+     "section": "5.556",
+     "occurrences": 62,
+     "opinions": 8,
+     "last_year": 2026
+    }
+   ],
+   "occurrence_pct_modelled": 11.73
+  }
+ }
+}
