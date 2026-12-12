@@ -401,7 +401,7 @@ below is reported that was not read against the text
 | Ladders of bands with a gap or overlap (`ladder-faults.csv`; 106 ladders checked) | 12 | 12 | 8, in 4 sections |
 | Ranges no value can satisfy (`impossible-ranges.csv`) | 1 | 1 | 0 |
 | One figure, comparators that leave it on neither side (`comparator-conflicts.csv`) | 100 | 100 | 49, and 2 that turn on how an age is counted |
-| One figure, comparators that put it on both sides | 127 | 30 | 4 |
+| One figure, comparators that put it on both sides | 127 | 127 | 10, in 8 sections |
 | One figure, other mixes of comparators | 220 | 0 | not read, not reported |
 | One term, two wordings, one scope (`definition-clashes.csv`) | 21 | 21 | 19 |
 
@@ -427,10 +427,24 @@ kind (a project costing exactly $5 million in Government Code § 2268.058, a
 tow truck rated exactly 25,000 pounds in Occupations Code § 2308.0575, a flow of
 exactly 1,000 cubic feet per second in the Red River Compact, Water Code
 § 46.013) and 21 dates, where one rule runs "before" a day and the other
-"after" it. The 30 Penal Code ladders the check found (the value ladder of
-theft, § 31.03(e), and 29 more) have no gap and no overlap. Of the 19 definition rows, one is a term defined twice
-in one list (Government Code § 466.002, "director"), nine are a subdivision
-printed twice with different words, and nine are two sections under one number.
+"after" it.
+
+Most of the 10 "both sides" rows are bands that share an end: a license expired
+exactly 90 days, or exactly 180, is under two renewal rules in Water Code
+§ 37.006; recent work experience of exactly 18 months gives a 12-month and a
+24-month limit on assistance in Human Resources Code § 31.0065; a credential
+requiring exactly 50 hours of training pays $250 and $500 in Labor Code
+§ 317.006. One is of another kind: Occupations Code § 1201.206(h) lets the
+department assess a late fee of "at least $100" and prescribes a legend that
+says the fee is "up to one hundred dollars". Of the 117 rows that are not a
+fault, 102 set figures for different things and 15 are one measure where the two
+rules agree at the figure.
+
+The 30 Penal Code ladders the check found (the value ladder of theft,
+§ 31.03(e), and 29 more) have no gap and no overlap. Of the 19 definition rows,
+one is a term defined twice in one list (Government Code § 466.002,
+"director"), nine are a subdivision printed twice with different words, and
+nine are two sections under one number.
 
 **Measured error rate.** Five random samples, 680 quantity rows and 340
 definition rows, were read against the text and the parser was fixed after

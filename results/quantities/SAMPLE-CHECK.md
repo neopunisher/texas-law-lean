@@ -93,12 +93,17 @@ Every verdict is in `reviewed-candidates.csv`.
 | Ladder faults | 12 | 12 | 8, in 4 sections | 4 |
 | Impossible ranges | 1 | 1 | 0 | 1 |
 | Comparator conflicts: gap at the figure | 100 | 100 | 49, and 2 open | 49 |
-| Comparator conflicts: both sides include the figure | 127 | 30 | 4 | 26 |
+| Comparator conflicts: both sides include the figure | 127 | 127 | 10, in 8 sections | 117 |
 | Comparator conflicts: same side, or mixed | 220 | 0 | not read, not reported | |
 | Definitions: one term, two wordings, one scope | 21 | 21 | 19 | 2 |
 
-Of the 30 "both sides" rows read, 29 are still in the report; the parser fix
-for "on and after" removed the other.
+The "both sides" rows were read in two passes: a random 30 first (4 confirmed;
+a later parser fix for "on and after" removed one of the 30 from the report),
+then the other 98 (6 confirmed). Of the 117 that are not a fault, 102 set
+figures for different things (the fine for a first offense "not more than
+$500" and for a second "not less than $500") and 15 are one measure where the
+two rules agree at the figure (a due date "not later than the 30th day" and an
+alternative date "no earlier than the 30th day").
 
 ## What the parser still misses
 
