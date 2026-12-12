@@ -9,9 +9,9 @@ term, scope, scope words, paragraph or the extent of the quoted definition is
 wrong. The quoted words themselves cannot be wrong: the tool asserts that every
 quote is the section text at the recorded offset.
 
-The faults of rounds 1 to 6 were fixed in the parser before the next round was
+The faults of rounds 1 to 7 were fixed in the parser before the next round was
 drawn, so each rate is that of the parser as it stood when the round was drawn.
-Round 7 was drawn from the parser as it now stands, and nothing was fixed
+Round 8 was drawn from the parser as it now stands, and nothing was fixed
 after it.
 
 | Round | Quantity rows | Faults | Rate | Definition rows | Faults | Rate |
@@ -22,22 +22,71 @@ after it.
 | seed 4 | 200 | 8 | 4.0% | 100 | 6 | 6.0% |
 | seed 5 | 120 | 8 | 6.7% | 60 | 1 | 1.7% |
 | seed 6 | 200 | 15 | 7.5% | 100 | 0 | 0.0% |
-| seed 7 (final parser, nothing fixed after) | 200 | 4 | 2.0% | 100 | 2 | 2.0% |
-| all | 1,080 | 51 | 4.7% | 540 | 15 | 2.8% |
+| seed 7 | 200 | 4 | 2.0% | 100 | 2 | 2.0% |
+| seed 8 (final parser, nothing fixed after) | 200 | 7 | 3.5% | 100 | 1 | 1.0% |
+| all | 1,280 | 58 | 4.5% | 640 | 16 | 2.5% |
 
-The rate to quote is the last round, seed 7, drawn from the parser as it
-stands and read with nothing fixed afterwards: **4 of 200 quantity rows (2.0%;
-95% interval 0.8% to 5.0%) and 2 of 100 definition rows (2.0%; 0.6% to
-7.0%)**. Rounds 1 to 6 each measured the parser before that round's repairs;
-seed 6, the round before, gave 15 of 200 quantity rows (7.5%; 4.6% to 12.0%)
-and 0 of 100 definition rows. The verdict on every row of rounds 4 to 7 is in
-the `verdict` column of the `sample-quantities-seed*.csv` and
+The rate to quote is the last round, seed 8, drawn from the parser as it
+stands and read with nothing fixed afterwards: **7 of 200 quantity rows (3.5%;
+95% interval 1.7% to 7.0%) and 1 of 100 definition rows (1.0%; 0.2% to
+5.4%)**. Rounds 1 to 7 each measured the parser before that round's repairs;
+seed 7, the round before, gave 4 of 200 quantity rows (2.0%; 0.8% to 5.0%)
+and 2 of 100 definition rows (2.0%; 0.6% to 7.0%). Seeds 7 and 8 do not differ
+by more than chance allows: each repair mends one wording, and a new sample
+meets other wordings as rare as the ones repaired. The two rounds together, 11
+of 400 quantity rows (2.8%; 1.5% to 4.9%) and 3 of 200 definition rows (1.5%;
+0.5% to 4.3%), are the steadier figure, though the first of the two was read
+before its six faults were repaired. The verdict on every row of rounds 4 to 8
+is in the `verdict` column of the `sample-quantities-seed*.csv` and
 `sample-definitions-seed*.csv` files of those rounds. Rounds 1 to 3 were read
 the same way; their files are the rows as drawn, without a verdict column.
 
-## The final parser: seed 7
+## The final parser: seed 8
 
-The four quantity faults:
+The seven quantity faults:
+
+| What | Rows | Of 200 |
+|---|---|---|
+| The comparator of a term of "the lesser of:" on a lead-in line: under "is equal to the lesser of:", "$9,500" read as `=`, where the fee is at most the figure | 1 | 0.5% |
+| A "not" the row does not note: the lead-in "may not adopt a moratorium under this subchapter:" above "that exceeds an aggregate of 180 days"; "did not bill the ... carrier, as provided by Section 408.027, before the 95th day after" | 2 | 1.0% |
+| Paragraph: a quoted form set flush left under "(b) The disclosure statement must read ... the following:" recorded in no paragraph | 1 | 0.5% |
+| A comparator in the text that the row lacks | 3 | 1.5% |
+
+No row had a wrong value, kind or unit. The three missing comparators are
+"extends beyond 60 days", "in a greater percentage than five percent", and the
+second figure of "rejected within (i) one hour after that time, or (ii) one
+hour after the opening of the next business day".
+
+Two rows are borderline and were passed, as their like was in seeds 6 and 7:
+"beginning 18 months after" is a start said with a verb and has no comparator,
+and "If the creation of the district is not confirmed at a confirmation
+election held under Section 8126.023 before September 1, 2007" is `<` with no
+negation note, where the "before" may be read with "held" or with "not
+confirmed". That sentence is in 63 sections of the Special District Local
+Laws Code. Counting both as faults would give 9 of 200 (4.5%;
+2.4% to 8.3%); the same count for seed 7 was 11 of 200.
+
+Of the 200 rows, 136 carry a comparator, four of them from a lead-in line and
+three with the negation note. Amounts such as "$120 each calendar year" and
+"$65 for each student" are plain dollars, as in earlier rounds. The paragraph of every sampled
+row was recomputed by the second walk up the indentation: 295 of 300 agreed.
+Of the five that differ, three are the second walk's own mistake on a line
+that opens with two marks ("(l)(1)"), and two are the faults counted here (the
+quoted form above, and the definition below).
+
+The one definition fault is a paragraph. In Civil Statutes art. 6243n, Sec. 2,
+the entry "(2A) "Actuarial accrued liability"" is recorded at "Sec. 2" and not
+"Sec. 2 (2A)": a mark of a number and a capital letter is not read. The other
+99 rows were right in term, scope, scope words, paragraph and extent. The 100
+are 82 "means", 9 "has the meaning", 6 "includes", 2 "have the meanings" and 1
+"does not include".
+
+None of the seed 8 faults is repaired; the parser is unchanged since the round
+was drawn.
+
+## Seed 7 and its repairs
+
+The four quantity faults of seed 7:
 
 | What | Rows | Of 200 |
 |---|---|---|
@@ -78,9 +127,30 @@ same fault is on entry (23); both stood before this round's repairs. The other
 are 81 "means" or "mean", 11 "has the meaning", 5 "includes" and 3 "does not
 include".
 
-None of the seed 7 faults is repaired; the parser is unchanged since the round
-was drawn, apart from one repair of a seed 6 fault ("or three inches", below)
-that changed six rows, none of them in the sample.
+All six were then repaired, and each sampled row was looked up again and is
+right; no other row of the seed 7 sample changed. The repairs changed 144 of
+the 88,712 quantity rows and 69 of the 31,923 definitions, and no row lost a
+comparator. The total fell by 19 to 88,693, each a number in words that had
+been two rows. By repair:
+
+| Repair | Rows it changed |
+|---|---|
+| A number in words that goes on after a comma, where the bracketed figure after it agrees ("Four Thousand, Two Hundred Dollars ($4,200)") | 24 amounts in 10 articles of the Civil Statutes |
+| "by the end of the seventh day after", "not later than the close of the first business day following", "before the end of the 12th month after" (`<=`); "after the end of" (`>`); "until the end of" has its words and no direction | 39 rows |
+| A noun with "maximum" or "minimum" and "is": "The minimum passing grade ... is 95 percent", "the maximum reimbursement amount is $400" | 63 rows |
+| A comparator carried across "and" to a second figure of the same measure in a parallel phrase ("more than two days during the junior year and two days during the senior year") | 18 rows |
+| A scope said as a purpose ("For purposes of the imposition of a hotel occupancy tax under this chapter, Chapter 351 or 352, or other law") is the new scope "purpose", with its words | 29 definitions (25 had no scope, 4 the chapter's); 1 more now a subsection |
+| Running text set flush left that closes one entry is not the lead-in of the next | 38 entries of art. 6243a-1, Sec. 2.01, from "this definition" to the article |
+
+All 144 changed quantity rows and all 69 changed definitions were read before
+seed 8 was drawn. That reading found four things the first repairs got wrong,
+fixed before the sample: "The rate of interest allowed on a maximum prior
+service credit is three percent" (the "maximum" is not the rate's), "The
+maximum amount of security ... is the greater of $100,000 or ..." (the figure
+is a floor), "between the end of the ninth day before election day and the
+closing of the polls", and "For purposes of Article XV, Section 6, of the
+Texas Constitution" taken as the scope "article". The repairs added one row to
+the comparator conflicts (below) and changed no other report.
 
 ## Seed 6 and its repairs
 
@@ -222,7 +292,7 @@ Every verdict is in `reviewed-candidates.csv`.
 | Ladder faults | 12 | 12 | 8, in 4 sections | 4 |
 | Impossible ranges | 1 | 1 | 0 | 1 |
 | Comparator conflicts: gap at the figure | 100 | 100 | 48, and 2 open | 50 |
-| Comparator conflicts: both sides include the figure | 133 | 133 | 15, in 10 sections | 118 |
+| Comparator conflicts: both sides include the figure | 134 | 134 | 15, in 10 sections | 119 |
 | Comparator conflicts: same side, inclusive and exclusive | 168 | 168 | 20 | 148, of which 32 worded differently |
 | Comparator conflicts: mixed (three or more comparators) | 54 | 54 | 7 | 47, of which 3 worded differently |
 | Definitions: one term, two wordings, one scope | 21 | 21 | 19 | 2 |
@@ -230,7 +300,8 @@ Every verdict is in `reviewed-candidates.csv`.
 The "both sides" rows were read in two passes: a random 30 first (4 confirmed;
 a later parser fix for "on and after" removed one of the 30 from the report),
 then the other 98 (6 confirmed), then the six the seed 6 repairs added (5
-confirmed, below). Of the 118 that are not a fault, 103 set
+confirmed, below) and the one the seed 7 repairs added. Of the 119 that are
+not a fault, 104 set
 figures for different things (the fine for a first offense "not more than
 $500" and for a second "not less than $500") and 15 are one measure where the
 two rules agree at the figure (a due date "not later than the 30th day" and an
@@ -272,6 +343,12 @@ Two are not faults: the two "two years" of Code of Criminal Procedure art.
 greater of" in the next, and the two "three years" of Civil Statutes art.
 6243e.2(1) bound different things.
 
+The seed 7 repairs added one row, which was read and is not a fault. Civil
+Statutes art. 2700d-27 sets a salary of "not less than the sum of Two Thousand,
+Eight Hundred Dollars ($2,800)" in Sec. 2 and "not more than Twenty-eight
+Hundred Dollars ($2800)" in Sec. 3, for counties of different populations. The
+first had been read as $800.
+
 Reading those rows showed that one earlier verdict was wrong. Utilities Code
 § 34.0104(i) had been confirmed as a gap ("before the third anniversary" and
 "after the third anniversary"); the second "after" says when the commission
@@ -283,10 +360,14 @@ verdicts of "confirmed" re-read, one was wrong (2%).
 
 - Negation at the level of the clause is noted, not applied: "may not charge
   more than $5" is `>` with the note "the clause is negated before the
-  comparator" (3,141 rows carry it). "not more than $5" is `<=`. The note is
+  comparator" (3,151 rows carry it). "not more than $5" is `<=`. The note is
   sometimes a false alarm: "abated without a court order beginning on the 11th
   day after", "property ... not improved ... ceases ... on the third
-  anniversary".
+  anniversary". It is sometimes missing: where the "not" is on a lead-in line
+  and the comparator in the list under it ("may not adopt a moratorium ...:
+  (1) that exceeds an aggregate of 180 days"), and where a clause between
+  commas stands between them ("did not bill the carrier, as provided by
+  Section 408.027, before the 95th day after").
 - Fee schedules and tables: the derived text drops table rows, so their figures
   are not there to find.
 - Dates with no year ("March 1"), years alone ("the 2019 tax year"), clock
@@ -300,29 +381,38 @@ verdicts of "confirmed" re-read, one was wrong (2%).
   the lead-in says "the following amounts", "sums", "fees", "percentages" or
   "rates"; other lists under a comparator are not. Terms joined by "plus" or
   "less", and lists under "the sum of:" or "the greater of:", are left alone.
-- A comparator shared by two figures across "and" ("more than two days during
-  the junior year and two days during the senior year"), said with "by the end
-  of", or said with a noun and "is" ("The minimum passing grade is 95 percent").
-  "a maximum refund of $2,500,000" is read; "a maximum debt coverage ratio of
-  1.50 or higher" comes out `<=` with a note of the "or higher".
+  A figure under "is equal to the lesser of:" comes out `=`, where the same
+  words on one line give `<=`.
+- A comparator shared by two figures is carried across "and" only where the
+  second stands in a parallel phrase ("more than two days during the junior
+  year and two days during the senior year"); it is not carried across "(i)
+  ... or (ii) ..." ("within (i) one hour after that time, or (ii) one hour
+  after the opening").
+- Comparators said with other words: "extends beyond 60 days", "in a greater
+  percentage than five percent".
+  "a maximum refund of $2,500,000" and "The minimum passing grade is 95
+  percent" are read; "a maximum debt coverage ratio of 1.50 or higher" comes
+  out `<=` with a note of the "or higher".
 - A bound said with a verb: "before reaching 18 years of age", "four years
-  have not elapsed", "at least once every five years".
-- A number in words split by a comma ("Four Thousand, Two Hundred Dollars") is
-  read from the comma on.
+  have not elapsed", "at least once every five years", "beginning 18 months
+  after".
+- A number in words split by a comma is joined only where a bracketed figure
+  after it agrees ("Four Thousand, Two Hundred Dollars ($4,200)"); without the
+  figure it is read from the comma on.
 - A paragraph follows the printed indentation. A mark printed flush left is
   placed by its sequence where the mark before it shows where it belongs (202
   rows in 27 sections); a flush-left line with no mark still ends the entry
-  above it.
+  above it, so a quoted form printed flush left under "(b) ... the following:"
+  is in no paragraph (Property Code § 53.255). A mark of a number and a
+  capital letter, "(2A)", is not read.
 - A ladder is found only where two or more two-sided bands share an end, and
   only where both ends are figures the parser reads. Population brackets and
   punishment ranges are left out on purpose.
 - Scopes: a subchapter, subtitle or title is not marked in the derived text, so
   a term with such a scope is compared only with the other terms of its own
-  section. 732 entries have no stated scope, some of them stated in words the
-  parser does not read ("For purposes of the imposition of a hotel occupancy
-  tax under this chapter, Chapter 351 or 352, or other law").
-- "for purposes of this definition" in a flush-left sentence after an entry is
-  taken as the scope of the entries that follow (Civil Statutes art. 6243a-1,
-  Sec. 2.01(22) and (23)).
+  section. 706 entries have no stated scope. A scope said as a purpose ("For
+  purposes of the imposition of a hotel occupancy tax under this chapter,
+  Chapter 351 or 352, or other law") is recorded as "purpose" with its words
+  (29 entries) and is compared with nothing.
 - An inline definition is taken to end with its sentence and any "The term
   ..." sentences after it.

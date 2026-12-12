@@ -312,7 +312,7 @@ def q0 : List Quantity := [
   ⟨2, 83, 0x332e34392d48, .date, 19931102, 1, .none, "Nov. 2, 1993"⟩,
   ⟨2, 83, 0x332e34392d48, .date, 19991102, 1, .none, "Nov. 2, 1999"⟩,
   ⟨2, 84, 0x332e34392d49, .money, 25000000, 1, .le, "not exceed $25 million"⟩,
-  ⟨2, 84, 0x332e34392d49, .money, 5000000, 1, .none, "$5 million"⟩,
+  ⟨2, 84, 0x332e34392d49, .money, 5000000, 1, .le, "$5 million"⟩,
   ⟨2, 84, 0x332e34392d49, .date, 19891107, 1, .none, "Nov. 7, 1989"⟩,
   ⟨2, 85, 0x332e34392d4a, .percent, 5, 1, .le, "not exceed five percent"⟩,
   ⟨2, 85, 0x332e34392d4a, .money, 250000, 1, .gt, "greater than $250,000"⟩,

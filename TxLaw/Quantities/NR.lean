@@ -479,7 +479,7 @@ def q0 : List Quantity := [
   ⟨11, 50, 0x35322e313331, .percent, 5, 1, .none, "five percent"⟩,
   ⟨11, 50, 0x35322e313331, .days, 31, 1, .lt, "before the 31st day after"⟩,
   ⟨11, 50, 0x35322e313331, .percent, 5, 1, .none, "five percent"⟩,
-  ⟨11, 50, 0x35322e313331, .money, 25, 1, .none, "$25"⟩,
+  ⟨11, 50, 0x35322e313331, .money, 25, 1, .ge, "The minimum penalty under this section is $25"⟩,
   ⟨11, 50, 0x35322e313331, .percent, 25, 1, .none, "25 percent"⟩,
   ⟨11, 50, 0x35322e313331, .percent, 12, 1, .none, "12 percent"⟩,
   ⟨11, 50, 0x35322e313331, .days, 60, 1, .none, "60 days after"⟩,

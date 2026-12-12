@@ -7610,7 +7610,7 @@ def q15 : List Quantity := [
   ⟨983, 21, 0x383336332e323531, .months, 9, 1, .none, "ninth month after"⟩,
   ⟨983, 21, 0x383336332e323531, .count, 1, 1, .ge, "one or more ordinances annexing"⟩,
   ⟨983, 21, 0x383336332e323531, .years, 3, 1, .none, "third year after"⟩,
-  ⟨983, 21, 0x383336332e323531, .years, 5, 1, .none, "fifth year after"⟩,
+  ⟨983, 21, 0x383336332e323531, .years, 5, 1, .le, "by the end of the fifth year after"⟩,
   ⟨983, 21, 0x383336332e323531, .count, 100, 1, .ge, "at least 100 residential lots"⟩,
   ⟨984, 6, 0x383336342e303531, .years, 3, 1, .none, "three-year"⟩,
   ⟨984, 6, 0x383336342e303531, .count, 5, 1, .gt, "more than five"⟩,

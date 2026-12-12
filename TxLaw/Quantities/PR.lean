@@ -179,7 +179,7 @@ def q0 : List Quantity := [
   ⟨8, 26, 0x32312e303432, .date, 19800101, 1, .lt, "before January 1, 1980"⟩,
   ⟨8, 26, 0x32312e303432, .population, 1900000, 1, .lt, "population of less than 1.9 million"⟩,
   ⟨8, 26, 0x32312e303432, .population, 5000, 1, .ge, "population of 5,000 or more"⟩,
-  ⟨8, 28, 0x32312e303433, .distance, 50, 1, .none, "50 miles"⟩,
+  ⟨8, 28, 0x32312e303433, .distance, 50, 1, .le, "The maximum distance of movement to be considered is 50 miles"⟩,
   ⟨8, 32, 0x32312e303437, .date, 20220101, 1, .none, "January 1, 2022"⟩,
   ⟨8, 40, 0x32312e313031, .years, 10, 1, .none, "10th anniversary"⟩,
   ⟨8, 40, 0x32312e313031, .years, 10, 1, .lt, "before the 10th anniversary"⟩,

@@ -278,7 +278,7 @@ def q0 : List Quantity := [
   ⟨53, 17, 0x3335352e303630, .days, 121, 1, .lt, "before the 121st day after"⟩,
   ⟨53, 21, 0x3335352e303634, .days, 90, 1, .le, "not later than the 90th day after"⟩,
   ⟨53, 25, 0x3335352e313032, .money, 15000, 1, .le, "not to exceed $15,000"⟩,
-  ⟨53, 25, 0x3335352e313032, .money, 15000, 1, .none, "$15,000"⟩,
+  ⟨53, 25, 0x3335352e313032, .money, 15000, 1, .le, "$15,000"⟩,
   ⟨53, 25, 0x3335352e313032, .count, 1, 1, .gt, "more than one mortgage"⟩,
   ⟨53, 26, 0x3335352e313033, .money, 15000, 1, .le, "not to exceed $15,000"⟩,
   ⟨53, 26, 0x3335352e313033, .money, 15000, 1, .le, "not to exceed $15,000"⟩,

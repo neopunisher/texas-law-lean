@@ -378,13 +378,13 @@ Lean data by `#guard` in `TxLaw/Quantities/Check.lean`.
 
 | | |
 |---|---|
-| Quantities * | 88,712 |
+| Quantities * | 88,693 |
 | Sections with at least one | 36,415 of 123,382 |
-| ...days 16,789 · years 13,201 · counts 12,240 · money 11,360 · dates 11,178 · percent 7,329 * | |
+| ...days 16,789 · years 13,201 · counts 12,221 · money 11,360 · dates 11,178 · percent 7,329 * | |
 | ...population 3,290 · months 2,820 · ages 2,654 · distance 2,327 · hours 1,662 · fractions 1,551 · other 2,311 * | |
-| With a comparator (`<=` 23,609 · `>=` 21,182 · `>` 8,060 · `<` 6,869 · `=` 2,169) * | 61,889 |
+| With a comparator (`<=` 23,685 · `>=` 21,211 · `>` 8,065 · `<` 6,869 · `=` 2,169) * | 61,999 |
 | Defined terms ("In this chapter, X means ...") | 31,923 in 10,021 sections |
-| ...scoped to a chapter 16,457 · section 6,874 · subchapter 5,017 · other 2,843 · unstated 732 | |
+| ...scoped to a chapter 16,453 · section 6,874 · subchapter 5,017 · other 2,873 · unstated 706 | |
 
 The Lean data (`TxLaw/Quantities/<CODE>.lean`, all 31 codes, 6.9 MB) holds each
 quantity with its chapter, section, kind, value as a fraction, comparator and
@@ -401,7 +401,7 @@ below is reported that was not read against the text
 | Ladders of bands with a gap or overlap (`ladder-faults.csv`; 106 ladders checked) | 12 | 12 | 8, in 4 sections |
 | Ranges no value can satisfy (`impossible-ranges.csv`) | 1 | 1 | 0 |
 | One figure, comparators that leave it on neither side (`comparator-conflicts.csv`) | 100 | 100 | 48, and 2 that turn on how an age is counted |
-| One figure, comparators that put it on both sides | 133 | 133 | 15, in 10 sections |
+| One figure, comparators that put it on both sides | 134 | 134 | 15, in 10 sections |
 | One figure, inclusive in one place and exclusive in another | 168 | 168 | 20 |
 | One figure, three or more comparators | 54 | 54 | 7 |
 | One term, two wordings, one scope (`definition-clashes.csv`) | 21 | 21 | 19 |
@@ -469,15 +469,18 @@ one is a term defined twice in one list (Government Code § 466.002,
 "director"), nine are a subdivision printed twice with different words, and
 nine are two sections under one number.
 
-**Measured error rate.** Six random samples, 880 quantity rows and 440
+**Measured error rate.** Seven random samples, 1,080 quantity rows and 540
 definition rows, were read against the text and the parser was fixed after
-each; the sixth found 15 faults in 200 quantity rows (7.5%). A seventh sample
-was then drawn from the parser as it stands and nothing was fixed after it: 4
-of 200 quantity rows (2.0%; 95% interval 0.8% to 5.0%) and 2 of 100 definition
-rows (2.0%; 0.6% to 7.0%) had a fault. One value is wrong ("Four Thousand, Two
-Hundred Dollars" read as $200), three rows lack a comparator the text states,
-and two definitions have the wrong scope. Counting seven borderline rows as
-faults would give 11 of 200 (5.5%).
+each; the seventh found 4 faults in 200 quantity rows (2.0%) and 2 in 100
+definition rows. An eighth sample was then drawn from the parser as it stands
+and nothing was fixed after it: 7 of 200 quantity rows (3.5%; 95% interval
+1.7% to 7.0%) and 1 of 100 definition rows (1.0%; 0.2% to 5.4%) had a fault.
+No value, kind or unit is wrong. Three rows lack a comparator the text states
+("extends beyond 60 days"), two lack the note of a "not" that governs the
+comparator, one comparator is `=` where the figure is a ceiling, and one
+quantity and one definition are in the wrong paragraph. Counting two
+borderline rows as faults would give 9 of 200 (4.5%). The last two samples
+together are 11 of 400 (2.8%).
 `results/quantities/SAMPLE-CHECK.md` has every round, every verdict and what the
 parser still misses: negation of a whole clause is noted and not applied, fee
 tables are not in the derived text, and dates without a year, clock times and

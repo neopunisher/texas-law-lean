@@ -402,6 +402,7 @@ WA,49.3076,years,20,years,"same side, inclusive and exclusive",> >=,>  more than
 WA,51.444,percent,25,percent,"same side, inclusive and exclusive",< <=,<=  not be more than 25 percent | <  less than 25 percent,(b) (c)
 WA,58.474,percent,25,percent,"same side, inclusive and exclusive",< <=,<=  not be more than 25 percent | <  less than 25 percent,(b) (c)
 WA,63.0895,days,70,day before,both sides include the figure,<= >=,<=  not later than the 70th day before | >=  nor earlier than the 70th day before,(b) (c)
+CV,2700d-27,money,2800,dollars,both sides include the figure,<= >=,">=  not less than the sum of Two Thousand, Eight Hundred Dollars | <=  not more than Twenty-eight Hundred Dollars",Sec. 2  Sec. 3 
 CV,5421k-3,date,1977-07-01,,"same side, inclusive and exclusive",< <=,"<  before July 1, 1977 | <=  in no event be later than July 1, 1977",Sec. 4  Sec. 5 (A)
 CV,6243a-1,date,2017-09-01,,mixed,< <= > >=,"<  before September 1, 2017 | >  after September 1, 2017 | >=  on or after September 1, 2017 | <=  on or before September 1, 2017",Sec. 2.01 (20) Sec. 4.02 (d)(1)(B)(i) Sec. 4.03 (d) Sec. 6.02 (d)(1)
 CV,6243a-1,years,5,years,mixed,< > >=,<  less than five years | >=  five or more years | >  more than five years,Sec. 4.04 (d) Sec. 4.04 (e) Sec. 5.05 (e)

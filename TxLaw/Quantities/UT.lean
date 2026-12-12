@@ -1020,7 +1020,7 @@ def q2 : List Quantity := [
   ⟨27, 27, 0x35352e303436, .percent, 5, 1, .le, "five percent"⟩,
   ⟨27, 28, 0x35352e303437, .percent, 70, 1, .ge, "at least 70 percent"⟩,
   ⟨27, 29, 0x35352e303438, .money, 7, 2, .le, "not exceed $3.50"⟩,
-  ⟨27, 29, 0x35352e303438, .money, 7, 1, .none, "$7"⟩,
+  ⟨27, 29, 0x35352e303438, .money, 7, 1, .le, "$7"⟩,
   ⟨27, 29, 0x35352e303438, .count, 5, 1, .gt, "more than five exchanges"⟩,
   ⟨27, 29, 0x35352e303438, .money, 3, 2, .none, "$1.50"⟩,
   ⟨27, 29, 0x35352e303438, .count, 5, 1, .gt, "in excess of five"⟩,

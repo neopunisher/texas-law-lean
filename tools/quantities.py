@@ -66,6 +66,7 @@ DIG = (r"(?:(?P<d_main>(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:(?:-| and |
        r"|(?P<d_fraconly>\d+/\d+))(?: (?P<d_scale>hundred|thousand|million|billion|trillion))?")
 WORD = rf"(?P<w>{WORDNUM})(?: \((?P<w_dup>\$?[\d,]+(?:\.\d+)?)\))?"
 TAIL = re.compile(rf"(?:,? (?:and )?{WORDNUM})+ \((\$?[\d,]+(?:\.\d+)?)\)", re.I)
+TAIL_UNIT = re.compile(rf"(?P<rest>(?:,? (?:and )?{WORDNUM})+)(?= (?:[A-Za-z]+ ){{1,3}}\((?P<fig>\$?[\d,]+(?:\.\d+)?)\))", re.I)
 NUM = re.compile(rf"(?<![\w.,/$-])(?P<dollar>\$ ?)?(?:(?P<fw>{FRACW})|{DIG}|{WORD})(?![\w]|\.\d|,\d|/\d)", re.I)
 
 _ord_ones = "|".join(sorted(ORD_ONES, key=len, reverse=True))
@@ -260,7 +261,7 @@ FLIP = {">": "<=", "<": ">=", ">=": "<", "<=": ">", "=": "!=", "": ""}
 _core = "|".join(re.escape(c) for c in sorted(CORES, key=len, reverse=True))
 _fill = (r"(?:an?|the)(?: [a-z-]+){0,3} (?:amount|sum|total|rate|period|term|fee|fine|penalty|value|cost|price|limit) of|"
          r"a total of|an aggregate of|a period of|a term of|an amount of|the amount of|the sum of|the equivalent of|"
-         r"an additional|the age of|approximately|a|an|the")
+         r"an additional|the age of|approximately|the end of the|the close of the|a|an|the")
 _fill_within = r"the preceding|the previous|the next|the following|the first|the last|any"
 PRE = re.compile(
     rf"\b(?:(?P<neg>in no (?:event|case|instance)|not|no|never|cannot|nor) (?:(?:be|to be|to|been|is|are) )?)?(?P<core>{_core})"
@@ -272,6 +273,10 @@ POST_OP = {**{w: ">=" for w in "more greater older over above longer later highe
 POST_DIST = re.compile(r",? (?:or|and) (?P<w>nearer|closer|farther|further)\b(?! than)", re.I)
 POST_OP.update({"nearer": "<=", "closer": "<=", "farther": ">=", "further": ">="})
 MAXMIN = re.compile(r"\b(?:(?:an?|the) )?(?P<mm>maximum|minimum)(?: [a-z-]+){1,3} of $", re.I)
+MAXMIN_IS = re.compile(r"(?<!\bof )(?<!\bon )(?<!\bfor )(?<!\bwith )(?<!\bin )(?<!\bby )(?<!\bat )(?<!\bfrom )(?<!\bunder )"
+                       r"(?<!\bthan )(?<!\bto )(?<!\bcompute )(?<!\bdetermine )(?<!\bcalculate )(?<!\bexceed )(?<!\bexceeds )"
+                       r"\b(?:the|a|an|any|each) (?P<mm>maximum|minimum)(?: [A-Za-z'-]+){1,9}? "
+                       r"(?:is|are|shall be|will be|was|were|is set at|shall be set at) $", re.I)
 DATE_OF = re.compile(r" the (?:date|day)(?: that is| which is)? ?$", re.I)
 ANCHOR_BA = re.compile(r",? (?:after|following|before|preceding|prior to)\b", re.I)
 LESSER = re.compile(r"\bthe (?P<w>lesser|lower|smaller|greater|higher|larger) of (?:(?P<mid>[^.;:\n]*?),? or )?$", re.I)
@@ -317,6 +322,9 @@ def pre_comparator(text, line_start, start, klass):
     m = PRE.search(left)
     if not m:
         mm = MAXMIN.search(left)  # "with a maximum refund of $2,500,000"
+        if not mm:  # "The minimum passing grade for each section of Part A is 95 percent"
+            left = text[max(line_start, start - 150):start]
+            mm = MAXMIN_IS.search(left)
         if mm and "M" in ALLOWED[klass]:
             return (left[mm.start():].rstrip(), "<=" if mm.group("mm").lower() == "maximum" else ">=",
                     start - (len(left) - mm.start()), "")
@@ -326,7 +334,10 @@ def pre_comparator(text, line_start, start, klass):
     if cls not in ALLOWED[klass]:
         return None
     fill = (m.group("fill") or "").lower()
-    if fill and core in NO_FILL and not (klass == "ordinal" and fill == "the" and cls == "C"):
+    day_end = fill in ("the end of the", "the close of the")
+    if day_end and (klass != "ordinal" or core == "between"):
+        return None
+    if fill and core in NO_FILL and not (klass == "ordinal" and (fill == "the" or day_end) and cls == "C"):
         return None
     if fill in ("the preceding", "the previous", "the next", "the following", "the first", "the last", "any") and core != "within":
         return None
@@ -335,6 +346,8 @@ def pre_comparator(text, line_start, start, klass):
         return None
     if neg:
         op = FLIP[op]
+    if day_end and op == "<":
+        op = "<="  # "before the end of the 30th day": the 30th day itself is in time
     note = (m.group("of") or "").lower()
     if cls == "E" and not neg and not m.group("of") and not re.search(r"\b(?:sum|total|aggregate) of$", fill):
         # "may not exceed an amount equal to 10 percent of ...": the bound is the one before "an amount equal to"
@@ -616,6 +629,12 @@ def section_quantities(text, heading):
             tail = TAIL.match(text, e)  # "thirty thousand, one hundred thirty (30,130)": the figure in brackets
             if tail:
                 value, e, pos = digits_value(tail.group(1).lstrip("$")), tail.end(), tail.end()
+            else:
+                # "Four Thousand, Two Hundred Dollars ($4,200)": the words go on after the comma, as the figure shows
+                tail = TAIL_UNIT.match(text, e)
+                whole = tail and value + word_value(tail.group("rest").replace(",", ""))
+                if tail and whole == digits_value(tail.group("fig").lstrip("$")):
+                    value, e, pos = whole, tail.end("rest"), tail.end("rest")
         ls = line_of(s)[0]
         dollar = bool(m.group("dollar"))
         um = match_unit(text, e)
@@ -871,6 +890,9 @@ def family(q):
     return q.kind
 
 
+PARALLEL = re.compile(r" (?P<p>during|in|for|per|on|within|at|from|each|every|a|an) [^,.;:()\n]{0,70} and ", re.I)
+
+
 def pair_up(qs, text):
     """What two neighbouring quantities say together: between X and Y, a carried "not", a shared unit."""
     for a, b in zip(qs, qs[1:]):
@@ -907,6 +929,14 @@ def pair_up(qs, text):
             # "at least 7.6 centimeters or three inches": one measure in two units
             b.op = a.op
             add_note(b, f"the same measure in another unit: '{a.cmp}' carried")
+            if "clause is negated" in a.note:
+                add_note(b, "the clause is negated before the comparator")
+        par = PARALLEL.fullmatch(gap)
+        if par and a.kind == b.kind and a.unit == b.unit and a.op and a.cmp and not b.cmp and not b.op \
+                and a.kind != "date" and "lead-in" not in a.note and "term of" not in a.note \
+                and re.match(" " + re.escape(par.group("p")) + r"\b", text[b.end:b.end + 20], re.I):
+            b.op = a.op
+            add_note(b, f"'{a.cmp}' carried across 'and'")
             if "clause is negated" in a.note:
                 add_note(b, "the clause is negated before the comparator")
         joined = CONJ.fullmatch(gap) or OR.fullmatch(gap) or (
@@ -1030,6 +1060,9 @@ ENTRY = re.compile(
 NAMED = re.compile(r"\b(?i:in|as used in|for (?:the )?purposes? of|when used in) ((?i:(?:sub)?sections?|"
                    r"subdivisions?|paragraphs?|subparagraphs?|(?:sub)?chapters?|articles?|titles?|subtitles?)) "
                    r"(?=[\d(A-Z])([^,:\"\n]{1,80})[,:]? ?$")
+PURPOSE = re.compile(r"\b[Ff]or (?:the )?purposes? of (?P<what>[^\"\n]{3,220}?),? ?$")
+PURPOSE_UNIT = re.compile(r"((?i:(?:sub)?sections?|subdivisions?|paragraphs?|subparagraphs?|(?:sub)?chapters?|articles?|"
+                          r"titles?|subtitles?)) [\d(][\w().-]*(?:,? (?:(?:and|or|through|to) )?[\d(][\w().-]*)*$")
 SENTENCE = re.compile(r"(?<!\bNo)(?<!\bSec)(?<!\bArt)(?<!\bCh)(?<!\bLeg)(?<!U\.S\.C)(?<!C\.F\.R)(?<!R\.S)(?<!C\.S)"
                       r"(?<!\bInc)(?<!\bCo)(?<!\bCorp)(?<!\bSt)(?<!\bv)(?<!\b[A-Z])\. (?=[A-Z(])")
 NEXT_OF_TERM = re.compile(r'(?:The terms?|The definition|"|It |Each term|Those terms|That term|Such term)')
@@ -1061,6 +1094,10 @@ def scope_above(text, paras, i, entry_lines):
             if ind < level:
                 level, broken = ind, False
             continue  # another entry: its words define its own term
+        if not colon and p > 0 and not MARK.match(up.lstrip()) and not HEAD.match(up):
+            if ind == level:
+                broken = True
+            continue  # running text set flush left, closing the entry above: not what this entry sits under
         if ind < level or (colon and not broken):
             tail = up[up.rfind(". ", 0, len(up) - 2) + 1:] if colon else up
             lm = list(LEAD.finditer(tail))
@@ -1130,7 +1167,13 @@ def section_definitions(text, heading):
                 scope = leads[-1].group(1).lower()
                 lead_text = line[leads[-1].start():m.start()].strip(" ,")
             else:
-                scope, lead_text = scope_above(text, paras, i, entry_lines)
+                purpose = PURPOSE.search(line[sentence:m.start()])
+                if purpose:
+                    unit = PURPOSE_UNIT.fullmatch(purpose.group("what"))  # "For the purpose of Subsections (a), (b), and (c),"
+                    scope = unit.group(1).lower().rstrip("s") if unit else "purpose"
+                    lead_text = purpose.group(0).strip(" ,")
+                else:
+                    scope, lead_text = scope_above(text, paras, i, entry_lines)
             definition = " ".join(body.split())
             for term in re.findall(r'"([^"\n]{1,140})"', m.group("terms")):
                 rows.append({"paragraph": inner + path, "_path": path, "_inner": inner.strip(), "term": term.strip(" ,"), "key": norm_term(term),

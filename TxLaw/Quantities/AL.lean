@@ -794,7 +794,7 @@ def q1 : List Quantity := [
   ⟨56, 3, 0x3230312e3033, .money, 1, 20, .none, "five cents"⟩,
   ⟨56, 3, 0x3230312e3033, .volume, 1, 2, .lt, "less than one-half pint"⟩,
   ⟨56, 3, 0x3230312e3033, .weight, 2, 1, .gt, "more than two ounces"⟩,
-  ⟨56, 3, 0x3230312e3033, .money, 61, 500, .none, "$0.122"⟩,
+  ⟨56, 3, 0x3230312e3033, .money, 61, 500, .ge, "the minimum tax imposed on each of these packages is $0.122"⟩,
   ⟨56, 4, 0x3230312e3034, .percent, 14, 1, .gt, "over 14 percent"⟩,
   ⟨56, 4, 0x3230312e3034, .money, 51, 250, .none, "20.4 cents per gallon"⟩,
   ⟨56, 4, 0x3230312e3034, .percent, 14, 1, .gt, "more than 14 percent"⟩,

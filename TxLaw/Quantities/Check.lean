@@ -90,7 +90,7 @@ def byCode : List (Code × List Quantity) := [
 #guard CP.all.length == 856
 #guard CR.all.length == 1722
 #guard ED.all.length == 5331
-#guard EL.all.length == 1574
+#guard EL.all.length == 1575
 #guard ES.all.length == 702
 #guard FA.all.length == 1795
 #guard FI.all.length == 1934
@@ -111,7 +111,7 @@ def byCode : List (Code × List Quantity) := [
 #guard TN.all.length == 5034
 #guard UT.all.length == 1883
 #guard WA.all.length == 3239
-#guard CV.all.length == 3969
+#guard CV.all.length == 3949
 
 -- the count for each kind, over every code
 #guard total (byCode.map fun (_, qs) => countKind .money qs) == 11360
@@ -128,18 +128,18 @@ def byCode : List (Code × List Quantity) := [
 #guard total (byCode.map fun (_, qs) => countKind .weight qs) == 577
 #guard total (byCode.map fun (_, qs) => countKind .speed qs) == 118
 #guard total (byCode.map fun (_, qs) => countKind .population qs) == 3290
-#guard total (byCode.map fun (_, qs) => countKind .count qs) == 12240
+#guard total (byCode.map fun (_, qs) => countKind .count qs) == 12221
 #guard total (byCode.map fun (_, qs) => countKind .fraction qs) == 1551
 #guard total (byCode.map fun (_, qs) => countKind .date qs) == 11178
 
 -- the count for each comparator
 #guard total (byCode.map fun (_, qs) => countOp .eq qs) == 2169
-#guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21182
-#guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8060
-#guard total (byCode.map fun (_, qs) => countOp .le qs) == 23609
+#guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21211
+#guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8065
+#guard total (byCode.map fun (_, qs) => countOp .le qs) == 23685
 #guard total (byCode.map fun (_, qs) => countOp .lt qs) == 6869
-#guard total (byCode.map fun (_, qs) => countOp .none qs) == 26823
+#guard total (byCode.map fun (_, qs) => countOp .none qs) == 26694
 
-#guard total (byCode.map fun (_, qs) => qs.length) == 88712
+#guard total (byCode.map fun (_, qs) => qs.length) == 88693
 
 end TxLaw.Quantities.Check

@@ -136,7 +136,7 @@ def q0 : List Quantity := [
   ⟨11, 4, 0x32302e3035, .years, 10, 1, .ge, "a minimum term of imprisonment of 10 years"⟩,
   ⟨11, 4, 0x32302e3035, .age, 18, 1, .lt, "younger than 18 years of age"⟩,
   ⟨11, 4, 0x32302e3035, .years, 10, 1, .ge, "a minimum term of imprisonment of 10 years"⟩,
-  ⟨11, 4, 0x32302e3035, .years, 5, 1, .none, "five years"⟩,
+  ⟨11, 4, 0x32302e3035, .years, 5, 1, .ge, "the minimum term of imprisonment is five years"⟩,
   ⟨11, 4, 0x32302e3035, .years, 5, 1, .ge, "a minimum term of imprisonment of five years"⟩,
   ⟨11, 5, 0x32302e3036, .days, 10, 1, .ge, "10 or more days"⟩,
   ⟨11, 5, 0x32302e3036, .count, 2, 1, .ge, "two or more times"⟩,
