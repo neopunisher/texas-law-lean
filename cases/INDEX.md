@@ -168,7 +168,7 @@ Amendments that made a claim stale, by block, with the cases they affect. Writin
 | [invented-genomic-cancer-institute](invented-genomic-cancer-institute/report.md) | Invented example: a Texas cancer research institute that complies | 2026-06-01 | HS.GenomicAct | 9 | 0 | 0 | 0 |
 | [invented-genomic-offshore-backup](invented-genomic-offshore-backup/report.md) | Invented example: a Texas sequencing lab with an offshore backup | 2026-06-01 | HS.GenomicAct | 15 | 0 | 0 | 0 |
 | [invented-home-address-request](invented-home-address-request/report.md) | Invented example: a public-information request for addresses | 2026-03-02 | GV.PersonalInformationExceptions | 6 | 0 | 0 | 0 |
-| [invented-motor-vehicle-records](invented-motor-vehicle-records/report.md) | Invented example: a registration list sold to a marketer | 2026-03-02 | Core | 6 | 0 | 0 | 0 |
+| [invented-motor-vehicle-records](invented-motor-vehicle-records/report.md) | Invented example: a registration list sold to a marketer | 2026-03-02 | LawCore.Day | 6 | 0 | 0 | 0 |
 | [invented-sales-texts-and-calls](invented-sales-texts-and-calls/report.md) | Invented example: sales texts, a listed number and late faxes | 2025-09-15 | BC.TelephoneSolicitation | 6 | 0 | 0 | 0 |
 | [scotus-1973-roe-v-wade](scotus-1973-roe-v-wade/report.md) | Roe v. Wade | 1970-03-01 | HS.Abortion | 7 | 0 | 0 | 0 |
 | [scotus-1982-plyler-v-doe](scotus-1982-plyler-v-doe/report.md) | Plyler v. Doe | 1977-09-01 | ED.PublicSchoolAdmission | 8 | 0 | 0 | 0 |
@@ -373,7 +373,7 @@ Amendments that made a claim stale, by block, with the cases they affect. Writin
 | [tex-2014-waste-management-v-tds-2831368](tex-2014-waste-management-v-tds-2831368/report.md) | Waste Management of Texas, Inc. v. Texas Disposal Systems Landfill, Inc. | 1997-01-01 | CP.ExemplaryDamagesCap | 0 | 0 | 0 | 4 |
 | [tex-2014-watauga-v-gordon-2831376](tex-2014-watauga-v-gordon-2831376/report.md) | City of Watauga v. Gordon | 2012-06-01 | CP.AppellateJurisdiction | 3 | 0 | 0 | 0 |
 | [tex-2015-anderson-v-state-4280588](tex-2015-anderson-v-state-4280588/report.md) | Anderson v. State | 2008-02-14 | PE.SexualOffenses | 3 | 0 | 0 | 0 |
-| [tex-2015-benton-v-state-4279382](tex-2015-benton-v-state-4279382/report.md) | Benton v. State | 2012-01-01 | Core | 2 | 0 | 0 | 0 |
+| [tex-2015-benton-v-state-4279382](tex-2015-benton-v-state-4279382/report.md) | Benton v. State | 2012-01-01 | LawCore.Day | 2 | 0 | 0 | 0 |
 | [tex-2015-cerda-v-state-4261879](tex-2015-cerda-v-state-4261879/report.md) | Cerda v. State | 2010-01-01 | PE.SexualOffenses | 4 | 0 | 0 | 0 |
 | [tex-2015-dads-v-cannon-5445153](tex-2015-dads-v-cannon-5445153/report.md) | Texas Department of Aging & Disability Services v. Cannon | 2004-03-01 | CP.CommonClaims | 0 | 0 | 0 | 3 |
 | [tex-2015-hooks-v-samson-lone-star-2831451](tex-2015-hooks-v-samson-lone-star-2831451/report.md) | Hooks v. Samson Lone Star, Limited Partnership | 2008-12-01 | FI.JudgmentInterest | 4 | 0 | 0 | 0 |
@@ -532,13 +532,13 @@ Amendments that made a claim stale, by block, with the cases they affect. Writin
 | [texcrimapp-1967-gunter-v-state-1526207](texcrimapp-1967-gunter-v-state-1526207/report.md) | Gunter v. State | 1967-01-24 | CR.AppealsArrestAndStrikes, CR.StatementsAndSuppression | 3 | 0 | 0 | 0 |
 | [texcrimapp-1967-morales-v-state-2445419](texcrimapp-1967-morales-v-state-2445419/report.md) | Morales v. State | 1966-09-13 | CR.PleasAndWaivers | 1 | 0 | 0 | 2 |
 | [texcrimapp-1967-smith-v-state-2445484](texcrimapp-1967-smith-v-state-2445484/report.md) | Smith v. State | 1966-06-01 | CR.PleasAndWaivers | 2 | 0 | 1 | 0 |
-| [texcrimapp-1967-taylor-v-state-1526233](texcrimapp-1967-taylor-v-state-1526233/report.md) | Taylor v. State | 1966-06-01 | Core | 2 | 0 | 0 | 0 |
+| [texcrimapp-1967-taylor-v-state-1526233](texcrimapp-1967-taylor-v-state-1526233/report.md) | Taylor v. State | 1966-06-01 | LawCore.Day | 2 | 0 | 0 | 0 |
 | [texcrimapp-1967-williams-v-state-1741415](texcrimapp-1967-williams-v-state-1741415/report.md) | Williams v. State | 1966-03-01 | CR.PleasAndWaivers | 2 | 0 | 0 | 0 |
 | [texcrimapp-1968-barbee-v-state-2375282](texcrimapp-1968-barbee-v-state-2375282/report.md) | Barbee v. State | 1968-02-04 | GV.ComputationOfTime | 0 | 0 | 0 | 4 |
 | [texcrimapp-1968-bass-v-state-2440171](texcrimapp-1968-bass-v-state-2440171/report.md) | Bass v. State | 1964-12-16 | CR.JuryChargeAndPunishment | 0 | 0 | 0 | 1 |
 | [texcrimapp-1968-clardy-v-state-2407370](texcrimapp-1968-clardy-v-state-2407370/report.md) | Clardy v. State | 1966-05-02 | CR.PleasAndWaivers | 2 | 0 | 0 | 0 |
 | [texcrimapp-1968-ellison-v-state-2375276](texcrimapp-1968-ellison-v-state-2375276/report.md) | Ellison v. State | 1967-11-17 | CR.AppealsArrestAndStrikes | 0 | 0 | 0 | 2 |
-| [texcrimapp-1968-lujan-v-state-1527009](texcrimapp-1968-lujan-v-state-1527009/report.md) | Lujan v. State | 1967-08-25 | Core | 1 | 0 | 0 | 0 |
+| [texcrimapp-1968-lujan-v-state-1527009](texcrimapp-1968-lujan-v-state-1527009/report.md) | Lujan v. State | 1967-08-25 | LawCore.Day | 1 | 0 | 0 | 0 |
 | [texcrimapp-1968-miller-v-state-2412295](texcrimapp-1968-miller-v-state-2412295/report.md) | Miller v. State | 1967-01-01 | CR.PleasAndWaivers | 2 | 0 | 0 | 0 |
 | [texcrimapp-1968-parker-v-state-2375174](texcrimapp-1968-parker-v-state-2375174/report.md) | Parker v. State | 1966-08-24 | CR.JuryChargeAndPunishment | 0 | 0 | 0 | 2 |
 | [texcrimapp-1968-pittman-v-state-2400522](texcrimapp-1968-pittman-v-state-2400522/report.md) | Pittman v. State | 1966-09-23 | CR.AppealsArrestAndStrikes | 0 | 0 | 0 | 3 |
@@ -549,7 +549,7 @@ Amendments that made a claim stale, by block, with the cases they affect. Writin
 | [texcrimapp-1969-anderson-v-state-2464566](texcrimapp-1969-anderson-v-state-2464566/report.md) | Anderson v. State | 1968-02-29 | CR.CriminalLimitations | 0 | 0 | 0 | 2 |
 | [texcrimapp-1969-branch-v-state-2464455](texcrimapp-1969-branch-v-state-2464455/report.md) | Branch v. State | 1966-04-04 | CR.JuryChargeAndPunishment | 0 | 0 | 0 | 1 |
 | [texcrimapp-1969-breeden-v-state-2432090](texcrimapp-1969-breeden-v-state-2432090/report.md) | Breeden v. State | 1967-10-09 | CR.JuryChargeAndPunishment | 0 | 0 | 0 | 2 |
-| [texcrimapp-1969-corbitt-v-state-2464495](texcrimapp-1969-corbitt-v-state-2464495/report.md) | Corbitt v. State | 1967-09-13 | Core | 4 | 0 | 0 | 0 |
+| [texcrimapp-1969-corbitt-v-state-2464495](texcrimapp-1969-corbitt-v-state-2464495/report.md) | Corbitt v. State | 1967-09-13 | LawCore.Day | 4 | 0 | 0 | 0 |
 | [texcrimapp-1969-elliott-v-state-1729024](texcrimapp-1969-elliott-v-state-1729024/report.md) | Elliott v. State | 1967-02-28 | CR.StatementsAndSuppression | 3 | 0 | 0 | 0 |
 | [texcrimapp-1969-gaston-v-state-2404513](texcrimapp-1969-gaston-v-state-2404513/report.md) | Gaston v. State | 1967-06-23 | CR.StatementsAndSuppression | 1 | 0 | 0 | 2 |
 | [texcrimapp-1969-glenn-v-state-1762183](texcrimapp-1969-glenn-v-state-1762183/report.md) | Glenn v. State | 1967-11-07 | CR.JuryChargeAndPunishment | 0 | 0 | 0 | 1 |
@@ -701,10 +701,10 @@ Amendments that made a claim stale, by block, with the cases they affect. Writin
 | [texcrimapp-1979-ex-parte-sanders-1510103](texcrimapp-1979-ex-parte-sanders-1510103/report.md) | Ex parte Sanders | 1968-12-09 | CR.PleasAndWaivers | 0 | 0 | 0 | 1 |
 | [texcrimapp-1979-garcia-v-state-2463268](texcrimapp-1979-garcia-v-state-2463268/report.md) | Garcia v. State | 1974-09-26 | CR.AppealsArrestAndStrikes | 0 | 0 | 0 | 1 |
 | [texcrimapp-1979-gonzales-v-state-5226128](texcrimapp-1979-gonzales-v-state-5226128/report.md) | Gonzales v. State | 1977-06-01 | CR.JuryChargeAndPunishment | 2 | 0 | 0 | 0 |
-| [texcrimapp-1979-hamel-v-state-1522501](texcrimapp-1979-hamel-v-state-1522501/report.md) | Hamel v. State | 1975-11-28 | Core | 2 | 0 | 0 | 0 |
+| [texcrimapp-1979-hamel-v-state-1522501](texcrimapp-1979-hamel-v-state-1522501/report.md) | Hamel v. State | 1975-11-28 | LawCore.Day | 2 | 0 | 0 | 0 |
 | [texcrimapp-1979-hart-v-state-2463323](texcrimapp-1979-hart-v-state-2463323/report.md) | Hart v. State | 1977-06-01 | CR.JuryChargeAndPunishment | 0 | 0 | 0 | 3 |
 | [texcrimapp-1979-hernandez-v-state-1783921](texcrimapp-1979-hernandez-v-state-1783921/report.md) | Hernandez v. State | 1975-09-16 | CR.StatementsAndSuppression | 0 | 0 | 0 | 2 |
-| [texcrimapp-1979-knox-v-state-1632971](texcrimapp-1979-knox-v-state-1632971/report.md) | Knox v. State | 1976-05-06 | Core | 2 | 0 | 0 | 1 |
+| [texcrimapp-1979-knox-v-state-1632971](texcrimapp-1979-knox-v-state-1632971/report.md) | Knox v. State | 1976-05-06 | LawCore.Day | 2 | 0 | 0 | 1 |
 | [texcrimapp-1979-lake-v-state](texcrimapp-1979-lake-v-state/report.md) | Lake v. State | 1977-01-01 | PE.RepeatFelonyOffenders | 1 | 0 | 0 | 1 |
 | [texcrimapp-1979-ortiz-v-state-2444767](texcrimapp-1979-ortiz-v-state-2444767/report.md) | Ortiz v. State | 1976-12-08 | PE.CulpabilityAndParties | 0 | 0 | 0 | 3 |
 | [texcrimapp-1979-phillips-v-state-1510251](texcrimapp-1979-phillips-v-state-1510251/report.md) | Phillips v. State | 1976-09-12 | PE.AssaultGrading | 2 | 0 | 0 | 0 |
@@ -991,7 +991,7 @@ Amendments that made a claim stale, by block, with the cases they affect. Writin
 | [texcrimapp-2003-castillo-v-state-5275616](texcrimapp-2003-castillo-v-state-5275616/report.md) | Castillo v. State | 1999-06-01 | PE.DwiGrading | 2 | 0 | 0 | 0 |
 | [texcrimapp-2003-gutierrez-v-state-1396353](texcrimapp-2003-gutierrez-v-state-1396353/report.md) | Gutierrez v. State | 2000-01-15 | CR.PleasAndWaivers | 2 | 0 | 0 | 0 |
 | [texcrimapp-2003-melton-v-state-2936084](texcrimapp-2003-melton-v-state-2936084/report.md) | Melton v. State | 2000-08-14 | HS.ControlledSubstancePossession | 0 | 0 | 0 | 3 |
-| [texcrimapp-2003-nonn-v-state-1427754](texcrimapp-2003-nonn-v-state-1427754/report.md) | Nonn v. State | 1995-01-01 | Core | 3 | 0 | 0 | 0 |
+| [texcrimapp-2003-nonn-v-state-1427754](texcrimapp-2003-nonn-v-state-1427754/report.md) | Nonn v. State | 1995-01-01 | LawCore.Day | 3 | 0 | 0 | 0 |
 | [texcrimapp-2003-parfait-v-state-1587370](texcrimapp-2003-parfait-v-state-1587370/report.md) | Parfait v. State | 2001-01-01 | PE.CulpabilityAndParties | 0 | 0 | 0 | 2 |
 | [texcrimapp-2003-reed-v-state-1427807](texcrimapp-2003-reed-v-state-1427807/report.md) | Reed v. State | 1999-06-20 | PE.CulpabilityAndParties | 0 | 0 | 0 | 3 |
 | [texcrimapp-2004-bluitt-v-state-1476953](texcrimapp-2004-bluitt-v-state-1476953/report.md) | Bluitt v. State | 2000-01-01 | CR.JuryChargeAndPunishment | 0 | 0 | 0 | 7 |
@@ -1029,7 +1029,7 @@ Amendments that made a claim stale, by block, with the cases they affect. Writin
 | [texcrimapp-2006-state-v-stanley-1498792](texcrimapp-2006-state-v-stanley-1498792/report.md) | State v. Stanley | 2004-06-01 | CR.AppealsArrestAndStrikes | 2 | 0 | 0 | 0 |
 | [texcrimapp-2007-blacklock-v-state](texcrimapp-2007-blacklock-v-state/report.md) | Blacklock v. State | 2005-06-01 | CR.DnaTesting | 0 | 0 | 0 | 4 |
 | [texcrimapp-2007-campbell-v-state-1450280](texcrimapp-2007-campbell-v-state-1450280/report.md) | Campbell v. State | 2005-01-01 | HS.ControlledSubstancePossession, PE.RepeatFelonyOffenders | 3 | 0 | 0 | 2 |
-| [texcrimapp-2007-davis-v-state-2939027](texcrimapp-2007-davis-v-state-2939027/report.md) | Davis v. State (Irving Alvin Davis) | 2001-06-05 | Core | 0 | 0 | 0 | 2 |
+| [texcrimapp-2007-davis-v-state-2939027](texcrimapp-2007-davis-v-state-2939027/report.md) | Davis v. State (Irving Alvin Davis) | 2001-06-05 | LawCore.Day | 0 | 0 | 0 | 2 |
 | [texcrimapp-2007-druery-v-state-2939292](texcrimapp-2007-druery-v-state-2939292/report.md) | Druery v. State | 2002-10-31 | CR.JuryChargeAndPunishment | 1 | 0 | 0 | 1 |
 | [texcrimapp-2007-ex-parte-lindsey-2165764](texcrimapp-2007-ex-parte-lindsey-2165764/report.md) | Ex parte Lindsey | 1994-10-26 | PE.RobberyAndBurglary | 2 | 0 | 1 | 0 |
 | [texcrimapp-2007-ex-parte-lindsey-2938713](texcrimapp-2007-ex-parte-lindsey-2938713/report.md) | Ex parte Lindsey (on rehearing) | 1994-10-26 | PE.RobberyAndBurglary | 4 | 0 | 0 | 0 |
@@ -1061,7 +1061,7 @@ Amendments that made a claim stale, by block, with the cases they affect. Writin
 | [texcrimapp-2008-landrian-v-state-2939947](texcrimapp-2008-landrian-v-state-2939947/report.md) | Landrian v. State | 2003-12-19 | PE.AssaultGrading | 5 | 0 | 0 | 0 |
 | [texcrimapp-2008-littrell-v-state-2939913](texcrimapp-2008-littrell-v-state-2939913/report.md) | Littrell v. State | 2003-11-10 | CR.JuryChargeAndPunishment | 0 | 0 | 0 | 4 |
 | [texcrimapp-2008-malone-v-state-2940618](texcrimapp-2008-malone-v-state-2940618/report.md) | Malone v. State | 2003-10-01 | CR.StatementsAndSuppression | 0 | 0 | 0 | 3 |
-| [texcrimapp-2008-oursbourn-v-state-2334003](texcrimapp-2008-oursbourn-v-state-2334003/report.md) | Oursbourn v. State | 2003-11-24 | CR.StatementsAndSuppression, Core | 0 | 0 | 0 | 3 |
+| [texcrimapp-2008-oursbourn-v-state-2334003](texcrimapp-2008-oursbourn-v-state-2334003/report.md) | Oursbourn v. State | 2003-11-24 | CR.StatementsAndSuppression, LawCore.Day | 0 | 0 | 0 | 3 |
 | [texcrimapp-2008-pecina-v-state-1488320](texcrimapp-2008-pecina-v-state-1488320/report.md) | Pecina v. State | 2005-01-01 | CR.AppealsArrestAndStrikes | 2 | 0 | 0 | 1 |
 | [texcrimapp-2008-safety-national-v-state-2189890](texcrimapp-2008-safety-national-v-state-2189890/report.md) | Safety National Casualty Corp. v. State | 2004-03-25 | CN.BillOfRightsAndProperty | 2 | 0 | 0 | 0 |
 | [texcrimapp-2008-segundo-v-state](texcrimapp-2008-segundo-v-state/report.md) | Segundo v. State (the DNA database) | 2000-02-28 | CR.DnaTesting | 0 | 0 | 0 | 2 |
@@ -1088,7 +1088,7 @@ Amendments that made a claim stale, by block, with the cases they affect. Writin
 | [texcrimapp-2010-ex-parte-marin-2943349](texcrimapp-2010-ex-parte-marin-2943349/report.md) | Ex parte Marin | 2010-03-01 | CR.HabeasCorpus | 2 | 0 | 0 | 0 |
 | [texcrimapp-2010-gonzales-v-state-1762748](texcrimapp-2010-gonzales-v-state-1762748/report.md) | Gonzales v. State | 2005-07-15 | PE.SexualOffenses | 2 | 0 | 0 | 2 |
 | [texcrimapp-2010-jennings-v-state-2004052](texcrimapp-2010-jennings-v-state-2004052/report.md) | Jennings v. State | 2007-01-01 | CR.JuryChargeAndPunishment | 0 | 0 | 0 | 4 |
-| [texcrimapp-2010-joseph-v-state-2943865](texcrimapp-2010-joseph-v-state-2943865/report.md) | Joseph v. State | 2004-12-06 | Core | 1 | 0 | 0 | 0 |
+| [texcrimapp-2010-joseph-v-state-2943865](texcrimapp-2010-joseph-v-state-2943865/report.md) | Joseph v. State | 2004-12-06 | LawCore.Day | 1 | 0 | 0 | 0 |
 | [texcrimapp-2010-pelache-v-state-2942850](texcrimapp-2010-pelache-v-state-2942850/report.md) | Pelache v. State | 2007-01-01 | PE.RepeatFelonyOffenders | 4 | 0 | 0 | 0 |
 | [texcrimapp-2010-puente-v-state-2943054](texcrimapp-2010-puente-v-state-2943054/report.md) | Puente v. State | 2008-01-01 | PE.SexualOffenses | 5 | 0 | 0 | 0 |
 | [texcrimapp-2010-puente-v-state-2943058](texcrimapp-2010-puente-v-state-2943058/report.md) | Puente v. State | 2008-01-01 | PE.SexualOffenses | 4 | 0 | 0 | 0 |

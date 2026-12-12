@@ -23,7 +23,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — dated rule: checked against the text in force on 1976-05-06; the 17 later amendments to its sections are accounted for
   — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 
-## TxLaw.Rules.Core
+## LawCore.Day
 
 Facts as formalized:
 
@@ -70,9 +70,6 @@ date 1976 5 6
 
 | rule | result | what it is |
 |---|---|---|
-| `ymd` | `(1976, 5, 6)` | Year, month and day of a `Day` (civil-from-days, the inverse of `date`). |
-| `weekday` | `3` | Day of the week, Monday `0` to Sunday `6`. (1 March of year 0 was a Wednesday.) |
-| `isSaturday` | `false` |  |
-| `isSunday` | `false` |  |
-| `isWeekend` | `false` |  |
+| `Day.ymd` | `(1976, 5, 6)` | Year, month and day (the inverse of `date`). |
+| `Day.weekday` | `3` | Day of the week, Monday `0` to Sunday `6`. |
 

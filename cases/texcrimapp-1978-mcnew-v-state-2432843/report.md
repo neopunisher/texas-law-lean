@@ -13,7 +13,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Theft of one head of cattle is a third degree felony  
   `grade cow = Grade.third`
   — amended since 1976-05-20 and not accounted for: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; and 23 more
-  — other cited sections amended since: 1979-09-01 (act): PE 12.32; 1983-09-01 (act): PE 31.08; 1989-09-01 (act): PE 12.34; 1990-06-18 (act): PE 12.34; and 10 more
+  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 45 more
 - ◌ stale, holds under today's text: The grade does not turn on the unstated value (any figure under $150,000)  
   `grade
     (let __src := cow;
@@ -25,11 +25,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       controlledSubstanceFrom := __src.controlledSubstanceFrom, atm := __src.atm, byCheck := __src.byCheck }) =
   Grade.third`
   — amended since 1976-05-20 and not accounted for: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; and 23 more
-  — other cited sections amended since: 1979-09-01 (act): PE 12.32; 1983-09-01 (act): PE 31.08; 1989-09-01 (act): PE 12.34; 1990-06-18 (act): PE 12.34; and 10 more
+  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 45 more
 - ◌ stale, holds under today's text: Ten years is within the range: two to ten years  
   `minConfinement (grade cow) = Term.years 2 ∧ maxConfinement (grade cow) = Term.years 10`
   — amended since 1976-05-20 and not accounted for: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; and 23 more
-  — other cited sections amended since: 1979-09-01 (act): PE 12.32; 1983-09-01 (act): PE 31.08; 1989-09-01 (act): PE 12.34; 1990-06-18 (act): PE 12.34; and 10 more
+  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 45 more
 
 ## TxLaw.Rules.Theft
 
@@ -104,7 +104,7 @@ Facts as formalized:
 | `gradeAsCharged .capital` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
 | `grade` | `Grade.third (max Term.years 10, fine ≤ $10000)` | The highest grade the State can charge under (e): what it obtains by charging the highest subdivision the facts meet (`grade_is_highest`, `grade_is_chargeable`). The State may charge a lower one instead (`gradeAsCharged`, `state_may_charge_either`). |
 
-**Amended since 1976-05-20** (the plea of guilty, standing for the offense date (20 May 1976)); rows that take no date read today's text: 1977-08-29 (act): PE 31.03; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; 1989-09-01 (act): PE 12.34, PE 31.03; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 31.03; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 31.03, PE 31.08, PE 31.09; and 26 more
+**Amended since 1976-05-20** (the plea of guilty, standing for the offense date (20 May 1976)); rows that take no date read today's text: 1977-08-29 (act): PE 22.04, PE 31.03; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; and 51 more
 
 Open questions these results assume an answer to:
 

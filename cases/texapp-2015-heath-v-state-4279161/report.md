@@ -12,7 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Theft of aluminum worth under $20,000 is a state jail felony  
   `Theft.gradeOn committed aluminum = some Grade.stateJail`
-  — dated rule: checked against the text in force on 2014-03-29; the 10 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2014-03-29; the 27 later amendments to its sections are accounted for
 - ✓ proved: It is the aluminum, not the value, that makes it a felony: the same value in other property is Class B  
   `Theft.gradeOn committed
     (let __src := aluminum;
@@ -23,7 +23,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       custodyAsDisasterVolunteer := __src.custodyAsDisasterVolunteer,
       controlledSubstanceFrom := __src.controlledSubstanceFrom, atm := __src.atm, byCheck := __src.byCheck }) =
   some Grade.classB`
-  — dated rule: checked against the text in force on 2014-03-29; the 10 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2014-03-29; the 27 later amendments to its sections are accounted for
 - ✓ proved: Two prior state jail felonies: punished as a third degree felony (§ 12.425(a))  
   `PE.RepeatFelonyOffenders.punishmentOn committed atTrial =
   some (PE.RepeatFelonyOffenders.Punishment.forGrade Grade.third)`
@@ -34,7 +34,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ rejected by the court; the rules agree: Judgment: the degree of the offense itself is third degree (modified on appeal)  
   `Theft.gradeOn committed aluminum = some Grade.third`
   — the rules give `some (Grade.stateJail)`; the rejected result was `some (Grade.third)`
-  — dated rule: checked against the text in force on 2014-03-29; the 10 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2014-03-29; the 27 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.Theft
 
@@ -143,7 +143,7 @@ date 2014 3 29
 | `punishedAsOn` | `some (Grade.stateJail)` | The grade for punishment as the text stood on the day of the offense. |
 | `punishedAsStackedOn` | `some (Grade.stateJail)` | The stacked reading, as the text stood on the day of the offense. |
 
-**Amended since 2014-03-29** (the offense was committed); rows that take no date read today's text: 2015-09-01 H.B. 1396: PE 31.03, PE 31.08; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 1178: PE 31.03; 2023-05-29 S.B. 224: PE 31.03; 2023-09-01 H.B. 4595: PE 12.35; 2025-05-30 S.B. 1646: PE 31.03; 2025-09-01 H.B. 1422: PE 12.35; 2025-09-01 S.B. 1300: PE 31.08; 2025-12-04 H.B. 20: PE 31.03
+**Amended since 2014-03-29** (the offense was committed); rows that take no date read today's text: 2015-09-01 H.B. 1286: PE 22.04; 2015-09-01 H.B. 1396: PE 31.03, PE 31.08; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 3019: PE 22.04; 2017-09-01 H.B. 1178: PE 31.03; 2017-09-01 H.B. 1935: PE 46.01; 2017-09-01 H.B. 435: PE 46.01; 2017-09-01 H.B. 913: PE 46.01; 2017-09-01 S.B. 1488: PE 46.01; 2019-04-01 S.B. 1969: PE 46.01; 2019-09-01 H.B. 4170: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; and 11 more
 
 Open questions these results assume an answer to:
 

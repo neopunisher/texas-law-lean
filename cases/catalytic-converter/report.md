@@ -12,7 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Charged as a felony of the third degree  
   `Theft.punishedAsOn committed theft shown = some Grade.third`
-  — dated rule: checked against the text in force on 2024-03-03; the 4 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2024-03-03; the 9 later amendments to its sections are accounted for
 - ◌ stale, holds under today's text: The indictment was presented in time  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) dates = true`
   — amended since 2024-03-03 and not accounted for: 2025-09-01 H.B. 1778: CR 12.01; 2025-09-01 S.B. 127: CR 12.01, CR 12.02; 2025-09-01 S.B. 2798: CR 12.01; 2025-12-04 S.B. 16: CR 12.01
@@ -24,7 +24,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 2025-05-30 S.B. 1646: PE 31.03; 2025-09-01 H.B. 3463: PE 31.04; 2025-09-01 H.B. 127: PE 31.05; 2025-09-01 S.B. 1281: PE 31.20; and 1 more
 - ✓ proved: Governed by § 31.03(e)–(f-2) as in force from 29 May 2023 (version v2023)  
   `Theft.versionOn committed = some Theft.Version.v2023`
-  — dated rule: checked against the text in force on 2024-03-03; the 4 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2024-03-03; the 9 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.Theft
 
@@ -137,7 +137,7 @@ date 2024 3 3
 | `punishedAsOn` | `some (Grade.third)` | The grade for punishment as the text stood on the day of the offense. |
 | `punishedAsStackedOn` | `some (Grade.second)` | The stacked reading, as the text stood on the day of the offense. |
 
-**Amended since 2024-03-03** (the offense was committed); rows that take no date read today's text: 2025-05-30 S.B. 1646: PE 31.03; 2025-09-01 H.B. 1422: PE 12.35; 2025-09-01 S.B. 1300: PE 31.08; 2025-12-04 H.B. 20: PE 31.03
+**Amended since 2024-03-03** (the offense was committed); rows that take no date read today's text: 2025-05-30 S.B. 1646: PE 31.01, PE 31.03; 2025-09-01 H.B. 1422: PE 12.35; 2025-09-01 S.B. 1300: PE 31.01, PE 31.08; 2025-09-01 S.B. 1596: PE 46.01; 2025-12-04 S.B. 16: PE 31.01; 2025-12-04 H.B. 20: PE 31.03, PE 32.61
 
 Open questions these results assume an answer to:
 

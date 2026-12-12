@@ -24,7 +24,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: A satisfied fraud-prevention requestor must be given the number  
   `mustDisclose { } Use.preventIdentityTheftOrFraud Datum.ssn = true`
 
-## TxLaw.Rules.Core
+## LawCore.Day
 
 Facts as formalized:
 
@@ -49,9 +49,6 @@ TxLaw.Rules.TN.MotorVehicleRecords.Use.marketing
 
 | rule | result | what it is |
 |---|---|---|
-| `ymd` | `(2026, 3, 2)` | Year, month and day of a `Day` (civil-from-days, the inverse of `date`). |
-| `weekday` | `0` | Day of the week, Monday `0` to Sunday `6`. (1 March of year 0 was a Wednesday.) |
-| `isSaturday` | `false` |  |
-| `isSunday` | `false` |  |
-| `isWeekend` | `false` |  |
+| `Day.ymd` | `(2026, 3, 2)` | Year, month and day (the inverse of `date`). |
+| `Day.weekday` | `0` | Day of the week, Monday `0` to Sunday `6`. |
 

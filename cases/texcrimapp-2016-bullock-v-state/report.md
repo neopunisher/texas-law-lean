@@ -12,16 +12,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Theft of the truck, a third-degree felony (§ 31.03(e)(5), as in 2013)  
   `Theft.gradeOn committed theft = some Grade.third`
-  — dated rule: checked against the text in force on 2013-09-01; the 10 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2013-09-01; the 27 later amendments to its sections are accounted for
 - ✓ proved: Punished as a third-degree felony before the § 12.42 enhancement  
   `Theft.punishedAsOn committed theft shown = some Grade.third`
-  — dated rule: checked against the text in force on 2013-09-01; the 10 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2013-09-01; the 27 later amendments to its sections are accounted for
 - ✓ proved: Governed by § 31.03(e)–(f-2) as in force from 1 September 2011 (version v2011)  
   `Theft.versionOn committed = some Theft.Version.v2011`
-  — dated rule: checked against the text in force on 2013-09-01; the 10 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2013-09-01; the 27 later amendments to its sections are accounted for
 - ✓ proved: The same $20,000 theft: third degree on 31 August 2015, state jail felony from 1 September 2015 (H.B. 1396)  
   `Theft.gradeOn (date 2015 8 31) theft = some Grade.third ∧ Theft.gradeOn (date 2015 9 1) theft = some Grade.stateJail`
-  — dated rule: checked against the text in force on 2013-09-01; the 10 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2013-09-01; the 27 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.Theft
 
@@ -126,7 +126,7 @@ date 2013 9 1
 | `punishedAsOn` | `some (Grade.third)` | The grade for punishment as the text stood on the day of the offense. |
 | `punishedAsStackedOn` | `some (Grade.third)` | The stacked reading, as the text stood on the day of the offense. |
 
-**Amended since 2013-09-01** (the offense was committed (September 2013; first of the month used)); rows that take no date read today's text: 2015-09-01 H.B. 1396: PE 31.03, PE 31.08; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 1178: PE 31.03; 2023-05-29 S.B. 224: PE 31.03; 2023-09-01 H.B. 4595: PE 12.35; 2025-05-30 S.B. 1646: PE 31.03; 2025-09-01 H.B. 1422: PE 12.35; 2025-09-01 S.B. 1300: PE 31.08; 2025-12-04 H.B. 20: PE 31.03
+**Amended since 2013-09-01** (the offense was committed (September 2013; first of the month used)); rows that take no date read today's text: 2015-09-01 H.B. 1286: PE 22.04; 2015-09-01 H.B. 1396: PE 31.03, PE 31.08; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 3019: PE 22.04; 2017-09-01 H.B. 1178: PE 31.03; 2017-09-01 H.B. 1935: PE 46.01; 2017-09-01 H.B. 435: PE 46.01; 2017-09-01 H.B. 913: PE 46.01; 2017-09-01 S.B. 1488: PE 46.01; 2019-04-01 S.B. 1969: PE 46.01; 2019-09-01 H.B. 4170: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; and 11 more
 
 Open questions these results assume an answer to:
 

@@ -14,7 +14,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `Theft.grade sanders = Grade.third`
   — the rules give `Grade.stateJail`, the claim says `Grade.third`
   — amended since 1979-01-01 and not accounted for: 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; 1989-09-01 (act): PE 31.03; and 22 more
-  — other cited sections amended since: 1979-09-01 (act): PE 12.32; 1983-09-01 (act): PE 31.08; 1989-09-01 (act): PE 12.34; 1990-06-18 (act): PE 12.34; and 10 more
+  — other cited sections amended since: 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; 1983-09-01 (act): PE 31.08, PE 46.01; and 44 more
 - ◌ stale, holds under today's text: Rehearing: a less serious risk of injury is not the only difference (art. 37.09(2))  
   `s3709_2 theftByValue fromPerson = false`
   — amended since 1979-01-01 and not accounted for: 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; and 18 more
@@ -154,7 +154,7 @@ Facts as formalized:
 | `gradeAsCharged .capital` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
 | `grade` | `Grade.stateJail (max Term.years 2, fine ≤ $10000)` | The highest grade the State can charge under (e): what it obtains by charging the highest subdivision the facts meet (`grade_is_highest`, `grade_is_chargeable`). The State may charge a lower one instead (`gradeAsCharged`, `state_may_charge_either`). |
 
-**Amended since 1979-01-01** (the offense was committed (assumed; not in the opinion)); rows that take no date read today's text: 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; 1989-09-01 (act): PE 12.34, PE 31.03; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 31.03; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 31.03, PE 31.08, PE 31.09; 1995-09-01 (act): PE 31.03; and 25 more
+**Amended since 1979-01-01** (the offense was committed (assumed; not in the opinion)); rows that take no date read today's text: 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 31.01, PE 31.03, PE 31.08, PE 31.09, PE 46.01, PE 6.02; and 50 more
 
 Open questions these results assume an answer to:
 

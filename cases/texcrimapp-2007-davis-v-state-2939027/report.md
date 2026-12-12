@@ -19,7 +19,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2001-06-05 and not accounted for: 2001-09-01 (act): CR 38.22; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
   — other cited sections amended since: 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
 
-## TxLaw.Rules.Core
+## LawCore.Day
 
 Facts as formalized:
 
@@ -85,9 +85,6 @@ date 2001 6 5
 
 | rule | result | what it is |
 |---|---|---|
-| `ymd` | `(2001, 6, 5)` | Year, month and day of a `Day` (civil-from-days, the inverse of `date`). |
-| `weekday` | `1` | Day of the week, Monday `0` to Sunday `6`. (1 March of year 0 was a Wednesday.) |
-| `isSaturday` | `false` |  |
-| `isSunday` | `false` |  |
-| `isWeekend` | `false` |  |
+| `Day.ymd` | `(2001, 6, 5)` | Year, month and day (the inverse of `date`). |
+| `Day.weekday` | `1` | Day of the week, Monday `0` to Sunday `6`. |
 

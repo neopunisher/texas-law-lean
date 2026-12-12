@@ -22,11 +22,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Aggregated under § 31.09, the value passes the $200 felony line, though neither taking does  
   `20000 ≤ Theft.aggregate takings ∧ (takings.all fun x => decide (x < 20000)) = true`
   — amended since 1976-04-10 and not accounted for: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; and 23 more
-  — other cited sections amended since: 1979-09-01 (act): PE 12.32; 1983-09-01 (act): PE 31.08; 1989-09-01 (act): PE 12.34; 1990-06-18 (act): PE 12.34; and 10 more
+  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 45 more
 - ◌ not covered: the dated rule has no version for this day: Third degree felony theft  
   `Theft.gradeOn committed theft = some Grade.third`
   — the rules give `none`, the claim says `some (Grade.third)`
-  — dated rule: checked against the text in force on 1976-04-10; the 55 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1976-04-10; the 101 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -160,7 +160,7 @@ date 1976 4 10
 | `versionOfOffense` | `none` | The version in force on the day of the offense, if one is modelled. |
 | `gradeOn` | `none` | The grade under (e) as the text stood on the day of the offense. `none` before 1 September 2011, which is not modelled. |
 
-**Amended since 1976-04-10** (the first taking); rows that take no date read today's text: 1977-08-29 (act): PE 31.03; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; 1989-09-01 (act): PE 12.34, PE 31.03; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 31.03; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 31.03, PE 31.08, PE 31.09; and 26 more
+**Amended since 1976-04-10** (the first taking); rows that take no date read today's text: 1977-08-29 (act): PE 22.04, PE 31.03; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; and 51 more
 
 Open questions these results assume an answer to:
 

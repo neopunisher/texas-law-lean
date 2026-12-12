@@ -1,6 +1,6 @@
 # Open work
 
-Generated 2026-12-11 by `python3 -I tools/open_work.py .` from the tools' outputs; do not edit by hand. Everything ambiguous, missing or left to do in one place: first what a lawyer should look at, then sources that are missing, then the engineering work.
+Generated 2026-12-12 by `python3 -I tools/open_work.py .` from the tools' outputs; do not edit by hand. Everything ambiguous, missing or left to do in one place: first what a lawyer should look at, then sources that are missing, then the engineering work.
 
 | | |
 |---|---|
@@ -11,7 +11,7 @@ Generated 2026-12-11 by `python3 -I tools/open_work.py .` from the tools' output
 | Open questions, Houston ordinances | 256 |
 | Interpretive choices marked "A choice", state law | 930 |
 | Case claims (3598): hold / fail / stale / no dated version | 2141 / 1 / 1411 / 7 |
-| Sections a rules block cites | 1,852 of 123,382 (1.5%) |
+| Sections a rules block cites | 2,553 of 123,382 (2.1%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -4196,15 +4196,15 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 | Code | Sections | Covered | Lines covered |
 |---|---|---|---|
 | SD | 31,729 | 195 | 0.72% |
-| GV | 14,748 | 147 | 1.49% |
-| HS | 8,549 | 90 | 1.81% |
-| OC | 7,010 | 31 | 1.49% |
-| IN | 7,832 | 54 | 0.93% |
-| ED | 5,065 | 35 | 1.62% |
-| LG | 5,338 | 78 | 2.05% |
-| HR | 1,623 | 14 | 1.48% |
-| BC | 1,857 | 27 | 1.74% |
-| CV | 267 | 1 | 0.33% |
+| GV | 14,748 | 209 | 2.28% |
+| HS | 8,549 | 154 | 2.98% |
+| IN | 7,832 | 73 | 1.37% |
+| OC | 7,010 | 69 | 2.92% |
+| ED | 5,065 | 37 | 1.49% |
+| WA | 4,139 | 95 | 3.97% |
+| HR | 1,623 | 20 | 3.2% |
+| AG | 2,158 | 35 | 2.87% |
+| CV | 267 | 7 | 0.45% |
 | I1 | 53 | 0 | 0.0% |
 | WL | 69 | 0 | 0.0% |
 

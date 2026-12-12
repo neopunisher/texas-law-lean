@@ -62,7 +62,7 @@ Open questions these results assume an answer to:
 - Art. 18.16 speaks of seizing stolen property. Does it also let an officer open a vehicle he has reasonable ground to believe stolen?  
   *Assumed:* Yes, as in Taylor v. State (1967).
 
-## TxLaw.Rules.Core
+## LawCore.Day
 
 Facts as formalized:
 
@@ -137,9 +137,6 @@ date 2003 11 24
 
 | rule | result | what it is |
 |---|---|---|
-| `ymd` | `(2003, 11, 24)` | Year, month and day of a `Day` (civil-from-days, the inverse of `date`). |
-| `weekday` | `0` | Day of the week, Monday `0` to Sunday `6`. (1 March of year 0 was a Wednesday.) |
-| `isSaturday` | `false` |  |
-| `isSunday` | `false` |  |
-| `isWeekend` | `false` |  |
+| `Day.ymd` | `(2003, 11, 24)` | Year, month and day (the inverse of `date`). |
+| `Day.weekday` | `0` | Day of the week, Monday `0` to Sunday `6`. |
 

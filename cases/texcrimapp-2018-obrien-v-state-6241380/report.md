@@ -13,7 +13,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Theft of this jewelry is a first degree felony  
   `Theft.grade stolen = Grade.first`
   — amended since 2011-02-05 and not accounted for: 2011-09-01 H.B. 2482: PE 31.03; 2011-09-01 S.B. 694: PE 31.03; 2011-09-01 S.B. 887: PE 31.03; 2015-09-01 H.B. 1396: PE 31.03; 2017-09-01 H.B. 1178: PE 31.03; 2023-05-29 S.B. 224: PE 31.03; and 2 more
-  — other cited sections amended since: 2011-09-01 H.B. 3000: PE 12.35; 2015-09-01 H.B. 1396: PE 31.08; 2017-01-01 H.B. 2299: PE 12.35; 2023-09-01 H.B. 4595: PE 12.35; and 2 more
+  — other cited sections amended since: 2011-09-01 H.B. 3000: PE 12.35; 2011-09-01 (act): PE 22.04; 2011-09-01 S.B. 688: PE 22.04; 2011-09-01 H.B. 2482: PE 31.01; and 22 more
 - ✓ proved: Laundering the $2.9 million is a first degree felony (text of 2011)  
   `((PE.MoneyLaundering.versionOn committed).bind fun v => PE.MoneyLaundering.s34_02e v 290000000) = some Grade.first`
   — dated rule: checked against the text in force on 2011-02-05; the 10 later amendments to its sections are accounted for
@@ -99,7 +99,7 @@ date 2011 2 5
 | `versionOfOffense` | `none` | The version in force on the day of the offense, if one is modelled. |
 | `gradeOn` | `none` | The grade under (e) as the text stood on the day of the offense. `none` before 1 September 2011, which is not modelled. |
 
-**Amended since 2011-02-05** (the theft and the transfers); rows that take no date read today's text: 2011-09-01 H.B. 3000: PE 12.35; 2011-09-01 H.B. 2482: PE 31.03; 2011-09-01 S.B. 694: PE 31.03; 2011-09-01 S.B. 887: PE 31.03; 2015-09-01 H.B. 1396: PE 31.03, PE 31.08; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 1178: PE 31.03; 2023-05-29 S.B. 224: PE 31.03; 2023-09-01 H.B. 4595: PE 12.35; 2025-05-30 S.B. 1646: PE 31.03; 2025-09-01 H.B. 1422: PE 12.35; 2025-09-01 S.B. 1300: PE 31.08; and 1 more
+**Amended since 2011-02-05** (the theft and the transfers); rows that take no date read today's text: 2011-09-01 H.B. 3000: PE 12.35; 2011-09-01 (act): PE 22.04; 2011-09-01 S.B. 688: PE 22.04; 2011-09-01 H.B. 2482: PE 31.01, PE 31.03; 2011-09-01 S.B. 694: PE 31.03; 2011-09-01 S.B. 887: PE 31.03; 2011-09-01 S.B. 1416: PE 46.01; 2015-09-01 H.B. 1286: PE 22.04; 2015-09-01 H.B. 1396: PE 31.03, PE 31.08; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 3019: PE 22.04; 2017-09-01 H.B. 1178: PE 31.03; and 18 more
 
 Open questions these results assume an answer to:
 

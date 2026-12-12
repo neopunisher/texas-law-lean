@@ -13,19 +13,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Aggregated, the value is $200 or more (§ 31.09)  
   `20000 ≤ scheme.value`
   — amended since 1975-09-27 and not accounted for: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; and 23 more
-  — other cited sections amended since: 1979-09-01 (act): PE 12.32; 1983-09-01 (act): PE 31.08; 1989-09-01 (act): PE 12.34; 1990-06-18 (act): PE 12.34; and 10 more
+  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 45 more
 - ◌ stale, holds under today's text: Without aggregation the larger theft alone is a misdemeanor  
   `(Theft.grade defoorPistol).isMisdemeanor = true`
   — amended since 1975-09-27 and not accounted for: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; and 23 more
-  — other cited sections amended since: 1979-09-01 (act): PE 12.32; 1983-09-01 (act): PE 31.08; 1989-09-01 (act): PE 12.34; 1990-06-18 (act): PE 12.34; and 10 more
+  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 45 more
 - ◌ stale, fails under today's text: Affirmed: the two thefts together are a felony of the third degree  
   `Theft.grade scheme = Grade.third`
   — the rules give `Grade.classB`, the claim says `Grade.third`
   — amended since 1975-09-27 and not accounted for: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; and 23 more
-  — other cited sections amended since: 1979-09-01 (act): PE 12.32; 1983-09-01 (act): PE 31.08; 1989-09-01 (act): PE 12.34; 1990-06-18 (act): PE 12.34; and 10 more
+  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 45 more
 - ✓ proved: No modelled version of § 31.03(e) reaches 1975 (the earliest is from 1 September 2011)  
   `Theft.versionOn committed = none`
-  — dated rule: checked against the text in force on 1975-09-27; the 55 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1975-09-27; the 101 later amendments to its sections are accounted for
 - ◌ stale, fails under today's text: Affirmed: punishment of life under § 12.42(d) on the two priors  
   `PE.RepeatFelonyOffenders.punishment oliver = PE.RepeatFelonyOffenders.Punishment.life`
   — the rules give `PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25`, the claim says `PE.RepeatFelonyOffenders.Punishment.life`
@@ -101,7 +101,7 @@ Facts as formalized:
 | `gradeAsCharged .capital` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
 | `grade` | `Grade.classB (max Term.days 180, fine ≤ $2000)` | The highest grade the State can charge under (e): what it obtains by charging the highest subdivision the facts meet (`grade_is_highest`, `grade_is_chargeable`). The State may charge a lower one instead (`gradeAsCharged`, `state_may_charge_either`). |
 
-**Amended since 1975-09-27** (the two pistols were taken (27 September 1975)); rows that take no date read today's text: 1977-08-29 (act): PE 31.03; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; 1989-09-01 (act): PE 12.34, PE 31.03; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 31.03; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 31.03, PE 31.08, PE 31.09; and 26 more
+**Amended since 1975-09-27** (the two pistols were taken (27 September 1975)); rows that take no date read today's text: 1977-08-29 (act): PE 22.04, PE 31.03; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; and 51 more
 
 Open questions these results assume an answer to:
 

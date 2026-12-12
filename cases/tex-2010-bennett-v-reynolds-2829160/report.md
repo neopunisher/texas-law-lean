@@ -13,7 +13,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Stealing the cattle is a third-degree felony  
   `Theft.grade cattle = Grade.third`
   — amended since 2000-09-01 and not accounted for: 2001-09-01 (act): PE 31.03; 2003-09-01 (act): PE 31.03; 2007-09-01 H.B. 1766: PE 31.03; 2009-05-23 H.B. 1466: PE 31.03; 2009-09-01 H.B. 1282: PE 31.03; 2009-09-01 H.B. 3097: PE 31.03; and 11 more
-  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2011-09-01 H.B. 3000: PE 12.35; 2015-09-01 H.B. 1396: PE 31.08; and 4 more
+  — other cited sections amended since: 2003-09-01 (act): PE 31.01; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2005-09-01 H.B. 970: PE 6.02; and 31 more
 - ◌ stale, holds under today's text: The $250,000 award against Bennett is not limited by § 41.008  
   `limited claim 25000000 = 25000000`
   — amended since 2000-09-01 and not accounted for: 2001-09-01 (act): CP 41.008; 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
@@ -107,7 +107,7 @@ Facts as formalized:
 | `gradeAsCharged .capital` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
 | `grade` | `Grade.third (max Term.years 10, fine ≤ $10000)` | The highest grade the State can charge under (e): what it obtains by charging the highest subdivision the facts meet (`grade_is_highest`, `grade_is_chargeable`). The State may charge a lower one instead (`gradeAsCharged`, `state_may_charge_either`). |
 
-**Amended since 2000-09-01** (the cattle were sold (day not given)); rows that take no date read today's text: 2001-09-01 (act): PE 31.03; 2003-09-01 (act): PE 31.03; 2007-09-01 H.B. 8: PE 12.35; 2007-09-01 H.B. 1766: PE 31.03; 2009-05-23 H.B. 1466: PE 31.03; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 1282: PE 31.03; 2009-09-01 H.B. 3097: PE 31.03; 2009-09-01 H.B. 348: PE 31.03; 2009-09-01 H.B. 671: PE 31.03; 2009-09-01 S.B. 1163: PE 31.03; 2011-09-01 H.B. 3000: PE 12.35; and 12 more
+**Amended since 2000-09-01** (the cattle were sold (day not given)); rows that take no date read today's text: 2001-09-01 (act): PE 31.03; 2003-09-01 (act): PE 31.01, PE 31.03; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2005-09-01 H.B. 970: PE 6.02; 2007-09-01 H.B. 8: PE 12.35; 2007-09-01 H.B. 1766: PE 31.03; 2007-09-01 H.B. 3167: PE 46.01; 2009-05-23 H.B. 1466: PE 31.03; 2009-06-11 S.B. 643: PE 22.04; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 1282: PE 31.03; and 35 more
 
 Open questions these results assume an answer to:
 

@@ -238,10 +238,10 @@ uses. So these are upper bounds on what is encoded.
 
 | | Covered | Of | |
 |---|---|---|---|
-| Sections | 2,090 | 123,382 | 1.69% |
-| Lines of text | 20,282 | 613,849 | 3.30% |
+| Sections | 2,553 | 123,382 | 2.07% |
+| Lines of text | 25,220 | 613,849 | 4.11% |
 
-The Penal Code is furthest along (43.4% of its lines); the Special District
+The Penal Code is furthest along (48.8% of its lines); the Special District
 Local Laws Code, the largest, is at 0.7%. Per-code figures are in
 `results/coverage.csv`.
 
@@ -656,7 +656,9 @@ python3 -I tools/houston_coverage.py .
 lake build                          # the Houston checks add about two minutes
 ```
 
-Lean 4.36.0 (`lean-toolchain`). No dependencies.
+Lean 4.36.0 (`lean-toolchain`). One dependency,
+[lean-law-core](https://github.com/CarterCole/lean-law-core), pinned in
+`lake-manifest.json`; `lake build` fetches it. No Mathlib.
 
 ## Harris County Code
 
