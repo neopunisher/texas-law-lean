@@ -12,22 +12,36 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: CCA: the transfer to the national committee did not involve proceeds of criminal activity, even assuming awareness  
   `gradeOn committed toNationalCommittee = none`
+  — dated rule: checked against the text in force on 2002-09-13; the 16 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): EL 251.001, EL 253.100; 2005-09-01 H.B. 3376: PE 34.01; 2005-09-01 H.B. 970: PE 6.02; 2009-06-19 H.B. 2525: EL 253.100; and 8 more
 - ✓ proved: CCA: the checks to the candidates did not involve the corporate money, so no laundering by them even assuming awareness  
   `gradeOn committed toCandidates = none`
+  — dated rule: checked against the text in force on 2002-09-13; the 16 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): EL 251.001, EL 253.100; 2005-09-01 H.B. 3376: PE 34.01; 2005-09-01 H.B. 970: PE 6.02; 2009-06-19 H.B. 2525: EL 253.100; and 8 more
 - ✓ proved: CCA: without awareness that the money was proceeds there is no offense, even if it was tainted  
   `gradeOn committed
     (let __src := asTheJuryFound;
     { conducted := __src.conducted, source := __src.source, value := __src.value }) =
   none`
-- ✓ proved: CCA: a felony under § 253.003(a) was not shown for the corporate contributions  
+  — dated rule: checked against the text in force on 2002-09-13; the 16 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): EL 251.001, EL 253.100; 2005-09-01 H.B. 3376: PE 34.01; 2005-09-01 H.B. 970: PE 6.02; 2009-06-19 H.B. 2525: EL 253.100; and 8 more
+- ◌ stale, holds under today's text: CCA: a felony under § 253.003(a) was not shown for the corporate contributions  
   `s253_003a corporate = false`
-- ✓ proved: CCA: a contribution designated for administration only (Philip Morris) was lawfully made  
+  — amended since 2002-09-13 and not accounted for: 2005-09-01 H.B. 3376: PE 34.02; 2015-09-01 H.B. 1396: PE 34.02
+  — other cited sections amended since: 2003-09-01 (act): EL 251.001, EL 253.100; 2005-09-01 H.B. 3376: PE 34.01; 2005-09-01 H.B. 970: PE 6.02; 2009-06-19 H.B. 2525: EL 253.100; and 8 more
+- ◌ stale, holds under today's text: CCA: a contribution designated for administration only (Philip Morris) was lawfully made  
   `s253_094a designated = false`
+  — amended since 2002-09-13 and not accounted for: 2005-09-01 H.B. 3376: PE 34.02; 2015-09-01 H.B. 1396: PE 34.02
+  — other cited sections amended since: 2003-09-01 (act): EL 251.001, EL 253.100; 2005-09-01 H.B. 3376: PE 34.01; 2005-09-01 H.B. 970: PE 6.02; 2009-06-19 H.B. 2525: EL 253.100; and 8 more
 - ✓ proved: As charged and found by the jury, $190,000 was then a first degree felony  
   `gradeOn committed asTheJuryFound = some Grade.first`
+  — dated rule: checked against the text in force on 2002-09-13; the 16 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): EL 251.001, EL 253.100; 2005-09-01 H.B. 3376: PE 34.01; 2005-09-01 H.B. 970: PE 6.02; 2009-06-19 H.B. 2525: EL 253.100; and 8 more
 - ✓ proved: Conspiracy to commit it was then a second degree felony  
   `Option.map s15_02d (gradeOn committed asTheJuryFound) = some Grade.second`
-- ✓ rejected by the court; the rules agree: Not accepted: recklessness, which would suffice under § 253.094 read alone, made the contributions felonious  
+  — dated rule: checked against the text in force on 2002-09-13; the 16 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): EL 251.001, EL 253.100; 2005-09-01 H.B. 3376: PE 34.01; 2005-09-01 H.B. 970: PE 6.02; 2009-06-19 H.B. 2525: EL 253.100; and 8 more
+- ◌ stale, holds under today's text: Not accepted: recklessness, which would suffice under § 253.094 read alone, made the contributions felonious  
   `s253_003a
     (let __src := corporate;
     { byCorporationOrUnion := __src.byCorporationOrUnion, toCandidate := __src.toCandidate,
@@ -36,10 +50,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       knewViolation := __src.knewViolation }) =
   true`
   — the rules give `false`; the rejected result was `true`
-- ≠ disputed: the text does not give what the court said: Footnote 1: in 2002 first degree laundering was of a value greater than $100,000  
+  — amended since 2002-09-13 and not accounted for: 2005-09-01 H.B. 3376: PE 34.02; 2015-09-01 H.B. 1396: PE 34.02
+  — other cited sections amended since: 2003-09-01 (act): EL 251.001, EL 253.100; 2005-09-01 H.B. 3376: PE 34.01; 2005-09-01 H.B. 970: PE 6.02; 2009-06-19 H.B. 2525: EL 253.100; and 8 more
+- ◌ stale, disputed under today's text: Footnote 1: in 2002 first degree laundering was of a value greater than $100,000  
   `s34_02e Version.v1993 10000000 = some Grade.second`
   — why: the 1993 text of § 34.02(e) said '$100,000 or more', so exactly $100,000 was first degree
   — the rules give `some (Grade.first)`, the claim says `some (Grade.second)`
+  — amended since 2002-09-13 and not accounted for: 2005-09-01 H.B. 3376: PE 34.02; 2015-09-01 H.B. 1396: PE 34.02
+  — other cited sections amended since: 2003-09-01 (act): EL 251.001, EL 253.100; 2005-09-01 H.B. 3376: PE 34.01; 2005-09-01 H.B. 970: PE 6.02; 2009-06-19 H.B. 2525: EL 253.100; and 8 more
 
 ## TxLaw.Rules.PE.MoneyLaundering
 
@@ -68,6 +86,8 @@ date 2002 9 13
 | `MoneyLaundering.versionOn` | `some (PE.MoneyLaundering.Version.v1993)` | The text of (e) in force on `d`; `none` before § 34.02 took effect. |
 | `MoneyLaundering.gradeOn` | `none` | The grade of laundering by a transaction on `committed`; `none` if no offense. |
 
+**Amended since 2002-09-13** (the $190,000 check to the national committee); rows that take no date read today's text: 2003-09-01 (act): EL 251.001, EL 253.100; 2005-09-01 H.B. 3376: PE 34.01, PE 34.02; 2005-09-01 H.B. 970: PE 6.02; 2009-06-19 H.B. 2525: EL 253.100; 2011-06-17 H.B. 2359: EL 253.094; 2011-09-01 S.B. 934: PE 34.01; 2013-09-01 H.B. 1523: PE 34.01; 2013-09-01 S.B. 1451: PE 34.01; 2015-09-01 H.B. 1396: PE 34.02; 2019-09-01 H.B. 2586: EL 251.001, EL 253.100; 2019-09-01 H.B. 3044: EL 253.100; 2019-09-01 S.B. 207: PE 34.01; and 1 more
+
 Open questions these results assume an answer to:
 
 - A 'contribution' includes 'an agreement made ... to make a transfer'. Can an agreement between two committees to exchange corporate money for money from individuals be an unlawful corporate contribution when neither the corporations nor the candidates are parties to it? (DeLay raised both points and did not resolve them.)  
@@ -91,6 +111,8 @@ date 2002 9 13
 | `MoneyLaundering.s34_02a2` | `false` | § 34.02(a)(2): "knowingly ... conducts, supervises, or facilitates a transaction involving the proceeds of criminal activity". *DeLay*: the knowledge reaches the fact that the money is proceeds. |
 | `MoneyLaundering.versionOn` | `some (PE.MoneyLaundering.Version.v1993)` | The text of (e) in force on `d`; `none` before § 34.02 took effect. |
 | `MoneyLaundering.gradeOn` | `none` | The grade of laundering by a transaction on `committed`; `none` if no offense. |
+
+**Amended since 2002-09-13** (the $190,000 check to the national committee); rows that take no date read today's text: 2003-09-01 (act): EL 251.001, EL 253.100; 2005-09-01 H.B. 3376: PE 34.01, PE 34.02; 2005-09-01 H.B. 970: PE 6.02; 2009-06-19 H.B. 2525: EL 253.100; 2011-06-17 H.B. 2359: EL 253.094; 2011-09-01 S.B. 934: PE 34.01; 2013-09-01 H.B. 1523: PE 34.01; 2013-09-01 S.B. 1451: PE 34.01; 2015-09-01 H.B. 1396: PE 34.02; 2019-09-01 H.B. 2586: EL 251.001, EL 253.100; 2019-09-01 H.B. 3044: EL 253.100; 2019-09-01 S.B. 207: PE 34.01; and 1 more
 
 Open questions these results assume an answer to:
 

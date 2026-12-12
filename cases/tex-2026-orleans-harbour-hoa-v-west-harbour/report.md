@@ -28,11 +28,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `JudgmentLandDescription.remedy judgment record = JudgmentLandDescription.Remedy.newTrial`
   — the rules give `TxLaw.Precedent.JudgmentLandDescription.Remedy.modifyDescription`; the rejected result was `TxLaw.Precedent.JudgmentLandDescription.Remedy.newTrial`
 - ✓ rejected by the court; the rules agree: HOA: the surveys' difference is negligible, so the judgment suffices  
-  `JudgmentLandDescription.adequate
-    (let __src := judgment;
-    { officerCanLocate := true, boundaryStipulated := __src.boundaryStipulated,
-      usesStipulatedBoundary := __src.usesStipulatedBoundary }) =
-  true`
+  `JudgmentLandDescription.adequate judgment = true`
   — the rules give `false`; the rejected result was `true`
 - ✓ proved: Dismissing the counterclaim for want of jurisdiction was error  
   `DeclaratoryJusticiability.dismissalForWantOfJurisdictionProper boundary = false`
@@ -71,7 +67,7 @@ Facts as formalized:
 
 ```lean
 -- judgment : JudgmentLandDescription.Judgment
-{ officerCanLocate := false, boundaryStipulated := true, usesStipulatedBoundary := false }
+{ officerCanLocate := true, boundaryStipulated := true, usesStipulatedBoundary := false }
 ```
 ```lean
 -- record : JudgmentLandDescription.Record

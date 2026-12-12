@@ -28,12 +28,24 @@ the State did that; `provoked` and a criminal `activity`, which would negate
 presumption supplies only the reasonableness of a belief, never the belief
 (`presumption_does_not_supply_the_belief`).
 
-**Earlier text.** `justifiedOn` reads §§ 9.31 and 9.32 as they stood from
-1 September 1995 to 31 August 2007, when deadly force also required that "a
-reasonable person in the actor's situation would not have retreated", with no
-presumption of reasonableness. That text is taken from the struck words of the
-enrolled S.B. 378 (data/raw/session-laws/80R/SB00378F.htm). Texts before 1
-September 1995 are not written.
+**Earlier text.** `justifiedOn` and `selfDefenseRaisedOn` read §§ 9.31 and
+9.32 as they stood from 1 January 1974. Until 31 August 2007 deadly force also
+required that "a reasonable person in the actor's situation would not have
+retreated", and there was no presumption of reasonableness.
+- 1 January 1974 to 31 August 1994: § 9.31(b) had only (1)-(4). The words are
+  those quoted in *Young v. State* (Tex. Crim. App. 3 December 1975), and the
+  struck and unmarked words of the enrolled S.B. 1067 (Acts 1993, ch. 900;
+  data/raw/session-laws/73R/SB01067F.htm).
+- From 1 September 1994: that act underlines, that is adds, "(5) if the actor
+  sought an explanation from or discussion with the other person ... while the
+  actor was carrying a weapon in violation of Section 46.02". It names no
+  § 46.05.
+- 1 September 1995 to 31 August 2007: the struck words of the enrolled S.B. 378
+  (data/raw/session-laws/80R/SB00378F.htm), including the former § 9.32(b): the
+  retreat condition "does not apply" against one "committing an offense of
+  unlawful entry in the habitation of the actor". The 1993 text has no such
+  exception.
+Texts before 1 January 1974 are not written.
 
 **Where the words leave room.** Each is a theorem, not a silent choice:
 a Class C traffic offense keeps the presumption but loses the no-retreat rule
@@ -150,13 +162,15 @@ structure Encounter where
   consented : Bool := false
   /-- The actor sought a discussion of their differences while carrying a weapon
   in violation of § 46.02, or possessing or transporting one in violation of
-  § 46.05. § 9.31(b)(5) -/
+  § 46.05. § 9.31(b)(5). No part of the text before 1 September 1994; from then
+  to 31 August 1995 it named only the § 46.02 carrying, so enter `true` for that
+  period only on such a carrying. -/
   soughtDiscussionUnlawfullyArmed : Bool := false
   /-- Only for conduct before 1 September 2007: a finding that "a reasonable
   person in the actor's situation would not have retreated". -/
   wouldNotHaveRetreated : Bool := false
-  /-- Only for conduct before 1 September 2007: the other was at that time
-  "committing an offense of unlawful entry in the habitation of the actor". -/
+  /-- Only for conduct from 1 September 1995 to 31 August 2007: the other was at
+  that time "committing an offense of unlawful entry in the habitation of the actor". -/
   otherUnlawfullyEnteringActorsHome : Bool := false
   deriving DecidableEq, Repr
 
@@ -471,9 +485,16 @@ def homicideAfterMistakeOn (committed : Day) (c : Culpability) (m : Mistake) :
     Option (Option Homicide) :=
   if date 1994 9 1 ≤ committed then some (homicideAfterMistake c m) else Option.none
 
-/-! ## 7. The text of 1 September 1995 to 31 August 2007 -/
+/-! ## 7. The texts of 1 January 1974 to 31 August 2007 -/
 
 inductive Version where
+  /-- The 1973 Code (Acts 1973, ch. 399). Until 1 September 1983 § 9.32 named
+  "rape, aggravated rape" where it later named sexual assault and aggravated
+  sexual assault: for those years `ViolentCrime.sexualAssault` and
+  `aggravatedSexualAssault` stand for the two rape offenses. -/
+  | v1974
+  /-- Acts 1993, ch. 900. -/
+  | v1994
   /-- Acts 1995, chs. 190 and 235. -/
   | v1995
   /-- S.B. 378 (2007). -/
@@ -481,6 +502,8 @@ inductive Version where
   deriving DecidableEq, Repr
 
 def Version.since : Version → Day
+  | .v1974 => date 1974 1 1
+  | .v1994 => date 1994 9 1
   | .v1995 => date 1995 9 1
   | .v2007 => date 2007 9 1
 
@@ -490,6 +513,8 @@ the first element. -/
 def versionOn (d : Day) : Option Version :=
   if Version.v2007.since ≤ d then some .v2007
   else if Version.v1995.since ≤ d then some .v1995
+  else if Version.v1994.since ≤ d then some .v1994
+  else if Version.v1974.since ≤ d then some .v1974
   else Option.none
 
 /-- Former § 9.31(a): no presumption. (b)–(d) read as now. -/
@@ -503,18 +528,35 @@ def s9_32a_1995 (f : Encounter) : Bool :=
   s9_31a_1995 f && (f.wouldNotHaveRetreated || f.otherUnlawfullyEnteringActorsHome)
     && ((f.believedDeadlyNecessary || f.believedImminent.isSome) && f.foundReasonable)
 
+/-- §§ 9.31 and 9.32 as the 1995 acts left them. -/
+def justified_1995 (f : Encounter) : Bool :=
+  if deadlyForce f then s9_32a_1995 f else s9_31a_1995 f
+
+/-- The text of each version. The two before 1 September 1995 are the 1995 text
+less what it added: before then there was no unlawful-entry exception to the
+retreat condition, and before 1 September 1994 no § 9.31(b)(5) either. -/
 def justifiedIn (v : Version) (f : Encounter) : Bool :=
   match v with
-  | .v1995 => if deadlyForce f then s9_32a_1995 f else s9_31a_1995 f
+  | .v1974 => justified_1995
+      { f with soughtDiscussionUnlawfullyArmed := false, otherUnlawfullyEnteringActorsHome := false }
+  | .v1994 => justified_1995 { f with otherUnlawfullyEnteringActorsHome := false }
+  | .v1995 => justified_1995 f
   | .v2007 => justified f
 
-/-- The presumption on the day: the 1995 text had none. -/
+/-- The presumption on the day: the texts before 2007 had none. -/
 def presumedOn (committed : Day) (f : Encounter) : Option Bool :=
   (versionOn committed).map fun v => v == .v2007 && presumed f
 
-/-- The justification under the text in force on the day; `none` before 1995. -/
+/-- The justification under the text in force on the day; `none` before 1974. -/
 def justifiedOn (committed : Day) (f : Encounter) : Option Bool :=
   (versionOn committed).map (justifiedIn · f)
+
+/-- `selfDefenseRaised` under the text in force on the day. Whether "a reasonable
+person in the actor's situation would not have retreated" was for the jury as
+reasonableness is, so both are taken as found; the 2007 text does not ask the
+first. -/
+def selfDefenseRaisedOn (committed : Day) (f : Encounter) : Option Bool :=
+  justifiedOn committed { f with foundReasonable := true, wouldNotHaveRetreated := true }
 
 /-! ## 8. Statements -/
 
@@ -612,7 +654,35 @@ theorem third_person_two_readings :
 
 theorem versionOn_boundaries :
     versionOn (date 2007 8 31) = some .v1995 ∧ versionOn (date 2007 9 1) = some .v2007 ∧
-      versionOn (date 1995 9 1) = some .v1995 ∧ versionOn (date 1995 8 31) = Option.none := by decide
+      versionOn (date 1995 9 1) = some .v1995 ∧ versionOn (date 1995 8 31) = some .v1994 ∧
+      versionOn (date 1994 9 1) = some .v1994 ∧ versionOn (date 1994 8 31) = some .v1974 ∧
+      versionOn (date 1974 1 1) = some .v1974 ∧ versionOn (date 1973 12 31) = Option.none := by decide
+
+/-- § 9.31(b)(5), added by the 1993 act: before 1 September 1994, going armed to
+seek an explanation did not by itself take away the justification
+(*Young v. State*, Tex. Crim. App. 1975). -/
+theorem armed_discussion_before_and_after_1994 :
+    let f : Encounter :=
+      { place := .elsewhereWithPermission, capableOfDeathOrSBI := true, believedForceNecessary := true,
+        believedDeadlyNecessary := true, foundReasonable := false,
+        soughtDiscussionUnlawfullyArmed := true }
+    selfDefenseRaisedOn (date 1994 8 31) f = some true ∧
+      selfDefenseRaisedOn (date 1994 9 1) f = some false := by decide
+
+/-- The unlawful-entry exception to the retreat condition is in the 1995 text
+and not the ones before it. -/
+theorem unlawful_entry_exception_from_1995 :
+    let f : Encounter :=
+      { place := .ownPremises, capableOfDeathOrSBI := true, believedForceNecessary := true,
+        believedDeadlyNecessary := true, foundReasonable := true,
+        otherUnlawfullyEnteringActorsHome := true }
+    justifiedOn (date 1995 8 31) f = some false ∧ justifiedOn (date 1995 9 1) f = some true := by
+  decide
+
+/-- Under today's text the dated question is `selfDefenseRaised`. -/
+theorem selfDefenseRaisedOn_2007 (f : Encounter) :
+    selfDefenseRaisedOn (date 2007 9 1) f = some (selfDefenseRaised f) := by
+  rfl
 
 /-- S.B. 378 in one case: deadly force on a street against a deadly attack,
 where the finder of fact thinks a reasonable person would have walked away. -/
@@ -633,8 +703,8 @@ def cites : List (Code × String) :=
 
 #guard citesExist cites
 
-/-- `justifiedOn` accounts for S.B. 378's changes to §§ 9.31 and 9.32 (and the
-definitions it added to § 9.01). §§ 46.02, 46.05 and 1.07 are read only for
+/-- `justifiedOn` accounts for the changes to §§ 9.31 and 9.32 since 1 January
+1974 (and the definitions S.B. 378 added to § 9.01). §§ 46.02, 46.05 and 1.07 are read only for
 words a case enters as facts. -/
 def versioned : List (Code × String) := [(.PE, "9.01"), (.PE, "9.31"), (.PE, "9.32")]
 

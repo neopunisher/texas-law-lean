@@ -15,7 +15,7 @@ def obtained : Day := date 1989 10 2
 /-- The cocaine in the closed key box, found on inventory under department
 policy after an arrest for a lane offense. -/
 def keyBox : StatementsAndSuppression.Evidence :=
-  { act := .vehicleSearch, sawTrafficViolation := true, inventory := true }
+  { act := .vehicleSearch, sawTrafficViolation := true, inventory := true, closedContainer := true }
 
 #rules keyBox obtained
 

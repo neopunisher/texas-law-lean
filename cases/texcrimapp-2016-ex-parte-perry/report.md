@@ -12,17 +12,29 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The § 36.03(c) exception does not cover the Governor: an office held by one person is not a governing body  
   `exception3603On committed countII = some false`
+  — dated rule: checked against the text in force on 2013-06-14; the 27 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; and 14 more
 - ✓ proved: The exception covers a member's threat to act as a member, even to a recipient outside the body  
   `exception3603On committed hanson = some true`
+  — dated rule: checked against the text in force on 2013-06-14; the 27 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; and 14 more
 - ✓ rejected by the court; the rules agree: The State: the exception applies only when both are members of the same governing body  
   `exception3603On committed hanson = some (s3603cSameBody hanson)`
   — the rules give `some true`; the rejected result was `some false`
+  — dated rule: checked against the text in force on 2013-06-14; the 27 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; and 14 more
 - ✓ proved: On the indictment's theory that a demanded resignation concerns performance of duty (not decided by the court), Count II is within § 36.03(a)(1) with § 1.07(a)(9)(F)  
   `text3603On committed countII = some true`
+  — dated rule: checked against the text in force on 2013-06-14; the 27 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; and 14 more
 - ✓ proved: That portion of § 36.03(a)(1) is unconstitutionally overbroad: Count II cannot be punished  
   `punishable3603On committed countII = some false`
+  — dated rule: checked against the text in force on 2013-06-14; the 27 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; and 14 more
 - ✓ proved: Count I, prosecuting only the veto, violates separation of powers: it cannot be punished  
   `punishable3902a2On committed countI = some false`
+  — dated rule: checked against the text in force on 2013-06-14; the 27 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; and 14 more
 
 ## TxLaw.Rules.PE.ChallengedOffenses
 
@@ -71,6 +83,8 @@ date 2013 6 14
 | `ChallengedOffenses.exception3603On` | `some false` |  |
 | `ChallengedOffenses.text3603On` | `some true` |  |
 
+**Amended since 2013-06-14** (the offenses were alleged to have been committed (10 to 14 June 2013)); rows that take no date read today's text: 2015-06-18 S.B. 1317: PE 21.15; 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 S.B. 1135: PE 21.16; 2015-09-01 S.B. 344: PE 33.021; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2552: PE 21.16; 2019-09-01 S.B. 1802: CR 62.001; 2019-09-01 S.B. 20: CR 62.001; and 13 more
+
 Open questions these results assume an answer to:
 
 - After Lawrence v. Texas, may § 21.06 still be applied to conduct involving a minor, injury, coercion or custody, public conduct or prostitution?  
@@ -115,6 +129,8 @@ date 2013 6 14
 | `ChallengedOffenses.s3902a2` | `true` | § 39.02(a)(2). |
 | `ChallengedOffenses.punishable3902a2` | `false` | § 39.02(a)(2), less what `perryVeto` reaches. The holding rests on the separation of powers under the Texas Constitution, not on words of § 39.02. |
 | `ChallengedOffenses.punishable3902a2On` | `some false` | The same from 1 September 1994, the recodification. |
+
+**Amended since 2013-06-14** (the offenses were alleged to have been committed (10 to 14 June 2013)); rows that take no date read today's text: 2015-06-18 S.B. 1317: PE 21.15; 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 S.B. 1135: PE 21.16; 2015-09-01 S.B. 344: PE 33.021; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2552: PE 21.16; 2019-09-01 S.B. 1802: CR 62.001; 2019-09-01 S.B. 20: CR 62.001; and 13 more
 
 Open questions these results assume an answer to:
 

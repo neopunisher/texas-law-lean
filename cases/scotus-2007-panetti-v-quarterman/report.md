@@ -15,20 +15,27 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `([true, false].all fun r =>
     !NewScienceAndCompetency.incompetentUnder (panetti motionFiled r) NewScienceAndCompetency.Understanding.awareness) =
   true`
+  — dated rule: checked against the text in force on 2003-12-10; the 9 later amendments to its sections are accounted for
 - ✓ rejected by the court; the rules agree: The District Court's findings of awareness are enough to establish that he may be executed  
   `([true, false].all fun r => NewScienceAndCompetency.mayBeExecuted (panetti motionFiled r)) = true`
   — the rules give `false`; the rejected result was `true`
+  — dated rule: checked against the text in force on 2003-12-10; the 9 later amendments to its sections are accounted for
 - ✓ proved: The findings made do not settle competence under Panetti: with a rational understanding he may be executed, without it he may not  
   `List.map (fun r => NewScienceAndCompetency.mayBeExecuted (panetti motionFiled r)) [true, false] = [true, false]`
+  — dated rule: checked against the text in force on 2003-12-10; the 9 later amendments to its sections are accounted for
 - ✓ proved: The Court of Criminal Appeals had no jurisdiction to review the denial of the motion without a hearing (January 2004)  
   `NewScienceAndCompetency.l motionFiled executionDate true NewScienceAndCompetency.Order.noSubstantialShowing = false`
+  — dated rule: checked against the text in force on 2003-12-10; the 9 later amendments to its sections are accounted for
 - ✓ proved: Counterfactual, not a holding: for a motion filed from 1 September 2007 a party could have had such a denial reviewed  
   `NewScienceAndCompetency.l (date 2007 9 1) (date 2008 6 1) true NewScienceAndCompetency.Order.noSubstantialShowing = true`
+  — dated rule: checked against the text in force on 2003-12-10; the 9 later amendments to its sections are accounted for
 - ✓ proved: 14 November 2014 was within the twenty days of (l-1) before the 3 December execution date  
   `NewScienceAndCompetency.l1 (date 2014 11 14) (date 2014 12 3) = true`
+  — dated rule: checked against the text in force on 2014-11-14; the 4 later amendments to its sections are accounted for
 - ✓ proved: Counterfactual, not a holding: a denial of an art. 46.05 motion filed that day could not have been reviewed  
   `NewScienceAndCompetency.l (date 2014 11 14) (date 2014 12 3) true NewScienceAndCompetency.Order.noSubstantialShowing =
   false`
+  — dated rule: checked against the text in force on 2014-11-14; the 4 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.CR.NewScienceAndCompetency
 
@@ -60,6 +67,8 @@ Facts as formalized:
 | `NewScienceAndCompetency.mayBeExecuted` | `false` | (a): "A person who is incompetent to be executed may not be executed." |
 | `NewScienceAndCompetency.expertsRequired` | `0` | (f): a substantial showing requires at least two mental health experts; the number the court must order. |
 | `NewScienceAndCompetency.mayHaveHearing` | `true` | (e): after an earlier finding of competency there is no hearing without a prima facie showing of a substantial change. |
+
+**Amended since 2003-12-10** (the art. 46.05 motion); rows that take no date read today's text: 2007-09-01 H.B. 681: CR 11.07; 2007-09-01 H.B. 1545: CR 46.05; 2013-05-18 S.B. 354: CR 11.07; 2013-09-01 H.B. 833: CR 11.07; 2013-09-01 S.B. 344: CR 11.073; 2015-09-01 H.B. 3724: CR 11.073; 2021-09-01 H.B. 3774: CR 11.07; 2023-09-01 H.B. 3474: CR 11.07; 2023-09-01 S.B. 1516: CR 11.07
 
 Open questions these results assume an answer to:
 

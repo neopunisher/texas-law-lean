@@ -8,8 +8,8 @@ import TxLaw.Precedent.Mandamus
   its views for the jury's without a valid basis.
 * *In re Rudolph Automotive, LLC*, 674 S.W.3d 289 (Tex. 2023): the reasons are
   reviewed on the merits; one resting on legal error or without record support
-  is corrected by mandamus. The order must show why no rational jury could have
-  decided as this one did.
+  is corrected by mandamus. An order that says the jury departed from its
+  function must show why no rational jury could have decided as this one did.
 * *Golden Eagle Archery, Inc. v. Jackson*, 116 S.W.3d 757 (Tex. 2003): the jury
   alone judges credibility and weight.
 * *Bustamante v. Ponte*, 529 S.W.3d 447 (Tex. 2017): the elements of
@@ -38,7 +38,7 @@ def columbia : Node :=
 def rudolph : Node :=
   { key := "674_SW3d_289", kind := .precedent
     cite := "In re Rudolph Auto., LLC, 674 S.W.3d 289, 299-305, 310-12 (Tex. 2023)"
-    supplies := "A new-trial order resting on legal error or lacking record support is set aside by mandamus; it must show why no rational jury could have decided as this one did; jurors are presumed to follow curative instructions."
+    supplies := "A new-trial order resting on legal error or lacking record support is set aside by mandamus; one that says the jury departed from its function must show why no rational jury could have decided as this one did; jurors are presumed, absent a compelling rebuttal, to follow curative instructions."
     source := "data/raw/scotx/precedents/674_SW3d_289.txt"
     words := "if the order is predicated on legal error or lacks record support, mandamus should issue to require the withdrawal of the new-trial order."
     restsOn := ["290_SW3d_204", "116_SW3d_757"]
@@ -116,8 +116,9 @@ it is written. -/
 theorem facial_is_not_enough (e : Bool) : carries ⟨true, false, e⟩ = false := by
   cases e <;> rfl
 
-/-- *Walker*'s first requirement as *Rudolph* applies it: the order is an abuse
-of discretion if its reason fails; appeal does not repair a lost verdict. -/
+/-- Both of *Walker*'s requirements for a new-trial order, as *Rudolph* (mandamus
+"should issue") applies them: an order whose reason fails is an abuse of
+discretion, and appeal does not repair a lost verdict. Both are built in. -/
 def mandamusFacts (r : Reason) : Mandamus.Facts :=
   { misappliedLaw := !carries r, benefitsOutweighDetriments := !carries r }
 

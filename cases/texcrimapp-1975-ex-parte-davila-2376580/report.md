@@ -10,11 +10,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Consensual intercourse with a female of 17 is not an offense under the new Code  
+- ◌ stale, holds under today's text: Consensual intercourse with a female of 17 is not an offense under the new Code  
   `PE.SexualOffenses.sexualAssault act = false`
-- ✓ rejected by the court; the rules agree: Conviction (set aside): the conduct may still be prosecuted as rape of a child  
+  — amended since 1974-01-01 and not accounted for: 1981-09-01 (act): PE 21.11; 1983-09-01 (act): PE 22.011, PE 22.021; 1985-09-01 (act): PE 22.011; 1987-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 21.11, PE 22.011, PE 22.021; and 21 more
+  — other cited sections amended since: 1975-09-01 (act): PE 1.07; 1977-08-29 (act): PE 1.07, PE 22.04; 1979-08-27 (act): PE 1.07, PE 21.01, PE 22.04; 1979-09-01 (act): PE 1.07, PE 12.32; and 69 more
+- ◌ stale, holds under today's text: Conviction (set aside): the conduct may still be prosecuted as rape of a child  
   `PE.SexualOffenses.sexualAssault act = true`
   — the rules give `false`; the rejected result was `true`
+  — amended since 1974-01-01 and not accounted for: 1981-09-01 (act): PE 21.11; 1983-09-01 (act): PE 22.011, PE 22.021; 1985-09-01 (act): PE 22.011; 1987-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 21.11, PE 22.011, PE 22.021; and 21 more
+  — other cited sections amended since: 1975-09-01 (act): PE 1.07; 1977-08-29 (act): PE 1.07, PE 22.04; 1979-08-27 (act): PE 1.07, PE 21.01, PE 22.04; 1979-09-01 (act): PE 1.07, PE 12.32; and 69 more
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -149,6 +153,8 @@ Facts as formalized:
 | `SexualOffenses.s2111b_1` | `false` | § 21.11(b-1): the actor was the child's spouse. |
 | `SexualOffenses.indecency` | `false` | **Indecency with a child, current text**, by contact or exposure. |
 | `SexualOffenses.grade2111` | `none` | § 21.11(d): second degree by contact, third by exposure. Where the facts show both they are two offenses (`separateOffenses`); this gives the higher. |
+
+**Amended since 1974-01-01** (the new Penal Code and its savings provision took effect); rows that take no date read today's text: 1975-09-01 (act): PE 1.07; 1977-08-29 (act): PE 1.07, PE 22.04; 1979-08-27 (act): PE 1.07, PE 21.01, PE 22.04; 1979-09-01 (act): PE 1.07, PE 12.32; 1981-09-01 (act): PE 21.01, PE 21.11, PE 22.04; 1983-09-01 (act): PE 22.011, PE 22.021; 1985-09-01 (act): PE 22.011; 1987-09-01 (act): PE 1.07, PE 21.11, PE 22.011, PE 22.021; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.011, PE 22.04; and 74 more
 
 Open questions these results assume an answer to:
 

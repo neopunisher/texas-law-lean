@@ -20,7 +20,7 @@ def stop : Evidence :=
 
 /-- The pat-down for weapons, on the same facts. -/
 def patDown : Evidence :=
-  { act := .personSearch, specificFacts := true }
+  { act := .personSearch, specificFacts := true, weaponsFrisk := true }
 
 /-- Opening the matchbox found in the coat pocket: no warrant, no consent, no
 arrest yet, and nothing in it seen or smelled before it was opened. -/

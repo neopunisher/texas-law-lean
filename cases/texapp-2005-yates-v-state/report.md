@@ -12,6 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: 880205: two children drowned in one transaction is capital murder (§ 19.03(a)(7)(A))  
   `CapitalMurder.gradeOn committed charge880205 = some Grade.capital`
+  — dated rule: checked against the text in force on 2001-06-20; the 23 later amendments to its sections are accounted for
 - ✓ proved: 880205 rests on the two deaths being in one transaction (§ 19.03(a)(7)(A)): without that, (a)(7) is not met  
   `Option.map
     (fun x =>
@@ -24,10 +25,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
             actorAge := __src.actorAge })))
     (CapitalMurder.versionOn committed) =
   some (true, false)`
+  — dated rule: checked against the text in force on 2001-06-20; the 23 later amendments to its sections are accounted for
 - ✓ proved: 883590: the drowning of a child under six is capital murder (§ 19.03(a)(8))  
   `CapitalMurder.gradeOn committed charge883590 = some Grade.capital`
+  — dated rule: checked against the text in force on 2001-06-20; the 23 later amendments to its sections are accounted for
 - ✓ proved: 883590 rests on (a)(8), as it read in 2001 ("under six years of age")  
   `Option.map (fun x => CapitalMurder.a8 x mary) (CapitalMurder.versionOn committed) = some true`
+  — dated rule: checked against the text in force on 2001-06-20; the 23 later amendments to its sections are accounted for
 - ✓ proved: Reading check, not a holding: the testimony that she did not know right from wrong or thought it right decides nothing by itself under § 8.01(a) as read in Ruffin; the answer turns on whether she knew it was against the law  
   `List.map (fun lawKnown => InsanityDefense.a (others lawKnown)) [true, false] = [false, true]`
 - ✓ proved: Reading check, not a holding: if "wrong" meant morally wrong, that testimony would make out the defense either way  
@@ -36,8 +40,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `InsanityDefense.a dietz = false ∧ InsanityDefense.insaneUnder dietz InsanityDefense.Wrong.moral = false`
 - ✓ proved: Noah, seven, was outside (a)(8) as it read in 2001 (today it would reach him)  
   `Option.map (fun x => CapitalMurder.a8 x noah) (CapitalMurder.versionOn committed) = some false`
+  — dated rule: checked against the text in force on 2001-06-20; the 23 later amendments to its sections are accounted for
 - ✓ proved: With ten or more jurors answering "no" on continuing threat, punishment is life in prison  
   `([10, 11, 12].all fun no => CapitalSentencing.sentenceOn committed (jury no) == CapitalSentencing.Sentence.life) = true`
+  — dated rule: checked against the text in force on 2001-06-20; the 10 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.PE.CapitalMurder
 
@@ -115,6 +121,8 @@ date 2001 6 20
 | `CapitalMurder.deathAvailableOn` | `some true` | May death be imposed at all? The offense must be capital; the actor not "younger than 18 years" (§ 8.07(c); 17 before 1 September 2005); and the case not based solely on (a)(9) (CCP art. 37.071 § 1(b)). |
 | `CapitalMurder.deathAvailableIfNineAlwaysBars` | `some true` | The other way to read art. 37.071 § 1(b): its first clause ("A defendant who is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced to death") bars death whenever (a)(9) is proved, whatever else is. |
 
+**Amended since 2001-06-20** (the offense was committed); rows that take no date read today's text: 2001-09-01 (act): CR 37.071, PE 8.07; 2003-09-01 (act): PE 19.03, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 12.31; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 S.B. 377: PE 19.03; 2013-07-22 (act): CR 37.071, PE 12.31; 2013-09-01 S.B. 393: PE 8.07; and 4 more
+
 Open questions these results assume an answer to:
 
 - For § 19.03(a)(8) and (a)(9), is the age of the person murdered the age at the time of the actor's conduct or at the time of death?  
@@ -187,6 +195,8 @@ date 2001 6 20
 | `CapitalMurder.alternativeOn` | `PE.CapitalMurder.CapitalSentence.life` | The sentence that is not death, by the day of the offense: "life" before 1 September 2005; after, "life without parole", or "life" for one younger than 18 when the offense was committed. The under-18 rule is that of SB 2 (2013), which reaches back to any case not final on 22 July 2013. The words of 2005 (SB 60) gave a juvenile life without parole, and those of 2009 (SB 839) did too unless the juvenile court had transferred the case; a conviction that was already final keeps them, and is not modelled. |
 | `CapitalMurder.deathAvailableOn` | `some true` | May death be imposed at all? The offense must be capital; the actor not "younger than 18 years" (§ 8.07(c); 17 before 1 September 2005); and the case not based solely on (a)(9) (CCP art. 37.071 § 1(b)). |
 | `CapitalMurder.deathAvailableIfNineAlwaysBars` | `some true` | The other way to read art. 37.071 § 1(b): its first clause ("A defendant who is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced to death") bars death whenever (a)(9) is proved, whatever else is. |
+
+**Amended since 2001-06-20** (the offense was committed); rows that take no date read today's text: 2001-09-01 (act): CR 37.071, PE 8.07; 2003-09-01 (act): PE 19.03, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 12.31; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 S.B. 377: PE 19.03; 2013-07-22 (act): CR 37.071, PE 12.31; 2013-09-01 S.B. 393: PE 8.07; and 4 more
 
 Open questions these results assume an answer to:
 
@@ -275,6 +285,8 @@ date 2001 6 20
 | `CapitalSentencing.deathRequired` | `false` | § 2(g): "If the jury returns an affirmative finding on each issue submitted under Subsection (b) and a negative finding on an issue submitted under Subsection (e)(1), the court shall sentence the defendant to death." |
 | `CapitalSentencing.g` | `CR.CapitalSentencing.Sentence.lifeWithoutParole` | The sentence under today's words: death, or else (a negative answer on (b), an affirmative one on (e), or no answer) "life imprisonment without parole". |
 | `CapitalSentencing.sentenceOn` | `CR.CapitalSentencing.Sentence.life` | The sentence for an offense committed on `committed` (1 September 1991 or later, § 2(i)): before 1 September 2005 the other sentence was "life". |
+
+**Amended since 2001-06-20** (the offense was committed); rows that take no date read today's text: 2001-09-01 (act): CR 37.071; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31; 2009-09-01 S.B. 1969: CR 37.071, PE 12.31; 2009-09-01 S.B. 839: PE 12.31; 2013-07-22 (act): CR 37.071, PE 12.31; 2019-09-01 S.B. 719: CR 37.071
 
 Open questions these results assume an answer to:
 

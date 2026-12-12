@@ -10,13 +10,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Subchapter B imposes no liability on the landlord for a fire the tenant caused  
+- ◌ stale, holds under today's text: Subchapter B imposes no liability on the landlord for a fire the tenant caused  
   `S056.liable fireByTenant = false`
-- ✓ proved: The tenant has no remedy under Subchapter B for that damage  
+  — amended since 1999-01-01 and not accounted for: 2008-01-01 H.B. 3101: PR 92.056; 2010-01-01 S.B. 1448: PR 92.0563; 2016-01-01 S.B. 1367: PR 92.056; 2023-09-01 H.B. 3474: PR 92.0563; 2023-09-01 S.B. 1259: PR 92.0563; 2025-09-01 H.B. 2037: PR 92.0561
+  — other cited sections amended since: 2006-01-01 S.B. 1186: PR 92.006; 2007-09-01 H.B. 177: PR 92.052; 2011-09-01 H.B. 1168: PR 92.006; 2016-01-01 S.B. 1367: PR 92.006
+- ◌ stale, holds under today's text: The tenant has no remedy under Subchapter B for that damage  
   `(remedies.all fun r => !S056.available (S056.liable fireByTenant) false r) = true`
-- ✓ rejected by the court; the rules agree: The landlord bears the tenant-caused repair under Subchapter B, so shifting it to the tenant would waive a tenant remedy  
+  — amended since 1999-01-01 and not accounted for: 2008-01-01 H.B. 3101: PR 92.056; 2010-01-01 S.B. 1448: PR 92.0563; 2016-01-01 S.B. 1367: PR 92.056; 2023-09-01 H.B. 3474: PR 92.0563; 2023-09-01 S.B. 1259: PR 92.0563; 2025-09-01 H.B. 2037: PR 92.0561
+  — other cited sections amended since: 2006-01-01 S.B. 1186: PR 92.006; 2007-09-01 H.B. 177: PR 92.052; 2011-09-01 H.B. 1168: PR 92.006; 2016-01-01 S.B. 1367: PR 92.006
+- ◌ stale, holds under today's text: The landlord bears the tenant-caused repair under Subchapter B, so shifting it to the tenant would waive a tenant remedy  
   `S056.available (S056.liable fireByTenant) false Remedy.actualDamages = true`
   — the rules give `false`; the rejected result was `true`
+  — amended since 1999-01-01 and not accounted for: 2008-01-01 H.B. 3101: PR 92.056; 2010-01-01 S.B. 1448: PR 92.0563; 2016-01-01 S.B. 1367: PR 92.056; 2023-09-01 H.B. 3474: PR 92.0563; 2023-09-01 S.B. 1259: PR 92.0563; 2025-09-01 H.B. 2037: PR 92.0561
+  — other cited sections amended since: 2006-01-01 S.B. 1186: PR 92.006; 2007-09-01 H.B. 177: PR 92.052; 2011-09-01 H.B. 1168: PR 92.006; 2016-01-01 S.B. 1367: PR 92.006
 
 ## TxLaw.Rules.PR.RepairAndDeductRemedies
 
@@ -53,6 +59,8 @@ Facts as formalized:
 | `RepairAndDeductRemedies.S056.b5` | `true` | (b)(5): "the landlord has not made a diligent effort to repair" |
 | `RepairAndDeductRemedies.S056.b6` | `true` | (b)(6): "not delinquent in the payment of rent at the time any notice ... was given" |
 | `RepairAndDeductRemedies.S056.liable` | `false` | (b): "A landlord is liable to a tenant ... if" (b)(1)–(6), subject to (a). |
+
+**Amended since 1999-01-01** (the fire (date not stated in the opinion)); rows that take no date read today's text: 2006-01-01 S.B. 1186: PR 92.006; 2007-09-01 H.B. 177: PR 92.052; 2008-01-01 H.B. 3101: PR 92.056; 2010-01-01 S.B. 1448: PR 92.0563; 2011-09-01 H.B. 1168: PR 92.006; 2016-01-01 S.B. 1367: PR 92.006, PR 92.056; 2023-09-01 H.B. 3474: PR 92.0563; 2023-09-01 S.B. 1259: PR 92.0563; 2025-09-01 H.B. 2037: PR 92.0561
 
 Open questions these results assume an answer to:
 

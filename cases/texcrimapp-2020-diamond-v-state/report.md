@@ -12,16 +12,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Class A misdemeanor DWI (§ 49.04(d), 0.15 or more)  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classA`
-  — dated rule: checked against the text in force on 2011-09-01; the 51 later amendments to its sections are accounted for
-  — other cited sections amended since: 2013-09-01 H.B. 8: GV 508.145; 2013-09-01 S.B. 549: GV 508.145; 2013-09-01 S.B. 727: GV 508.145; 2013-09-01 S.B. 1093: HS 773.003, PE 12.42; and 24 more
+  — dated rule: checked against the text in force on 2011-09-01; the 52 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-09-01 H.B. 8: GV 508.145; 2013-09-01 S.B. 549: GV 508.145; 2013-09-01 S.B. 727: GV 508.145; 2013-09-01 S.B. 1093: HS 773.003, PE 12.42; and 25 more
 - ✓ proved: § 49.04(d) is met  
   `PE.DwiGrading.s4904dOn committed dwi = some true`
-  — dated rule: checked against the text in force on 2011-09-01; the 51 later amendments to its sections are accounted for
-  — other cited sections amended since: 2013-09-01 H.B. 8: GV 508.145; 2013-09-01 S.B. 549: GV 508.145; 2013-09-01 S.B. 727: GV 508.145; 2013-09-01 S.B. 1093: HS 773.003, PE 12.42; and 24 more
+  — dated rule: checked against the text in force on 2011-09-01; the 52 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-09-01 H.B. 8: GV 508.145; 2013-09-01 S.B. 549: GV 508.145; 2013-09-01 S.B. 727: GV 508.145; 2013-09-01 S.B. 1093: HS 773.003, PE 12.42; and 25 more
 - ✓ proved: Governed by §§ 49.04–49.09 as in force from 1 September 2011 (version v2011)  
   `PE.DwiGrading.versionOn committed = some PE.DwiGrading.Version.v2011`
-  — dated rule: checked against the text in force on 2011-09-01; the 51 later amendments to its sections are accounted for
-  — other cited sections amended since: 2013-09-01 H.B. 8: GV 508.145; 2013-09-01 S.B. 549: GV 508.145; 2013-09-01 S.B. 727: GV 508.145; 2013-09-01 S.B. 1093: HS 773.003, PE 12.42; and 24 more
+  — dated rule: checked against the text in force on 2011-09-01; the 52 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-09-01 H.B. 8: GV 508.145; 2013-09-01 S.B. 549: GV 508.145; 2013-09-01 S.B. 727: GV 508.145; 2013-09-01 S.B. 1093: HS 773.003, PE 12.42; and 25 more
 
 ## TxLaw.Rules.PE.DwiGrading
 
@@ -105,7 +105,7 @@ date 2011 9 1
 | `DwiGrading.s4909aOn` | `some false` | § 49.09(a) on the day of the offense. |
 | `DwiGrading.s4909b2On` | `some false` | § 49.09(b)(2) on the day of the offense. |
 
-**Amended since 2011-09-01** (the offense was committed (earliest possible: § 49.04(d) took effect)); rows that take no date read today's text: 2013-09-01 H.B. 8: GV 508.145; 2013-09-01 S.B. 549: GV 508.145; 2013-09-01 S.B. 727: GV 508.145; 2013-09-01 S.B. 1093: HS 773.003, PE 12.42; 2013-09-01 H.B. 1302: PE 12.42; 2013-12-01 S.B. 511: PE 12.42; 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2015-09-01 H.B. 2246: PE 49.09; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, PE 49.09, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2908: PE 49.09; and 21 more
+**Amended since 2011-09-01** (the offense was committed (earliest possible: § 49.04(d) took effect)); rows that take no date read today's text: 2013-09-01 H.B. 8: GV 508.145; 2013-09-01 S.B. 549: GV 508.145; 2013-09-01 S.B. 727: GV 508.145; 2013-09-01 S.B. 1093: HS 773.003, PE 12.42; 2013-09-01 H.B. 1302: PE 12.42; 2013-12-01 S.B. 511: PE 12.42; 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2015-09-01 H.B. 2246: PE 49.09; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, PE 49.09, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2908: PE 49.09; and 22 more
 
 Open questions these results assume an answer to:
 

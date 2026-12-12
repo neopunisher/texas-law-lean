@@ -21,7 +21,7 @@ def node : TxLaw.Authority.Node :=
       "513_SW3d_487", "741_SW3d_67", "717_SW3d_854", "601_SW3d_785", "315_US_257",
       "TRAP-56.2", "TRAP-56.3"]
     alsoRelies := ["28 Tex. Admin. Code § 5.4612", "Rattray v. City of Brownsville, 662 S.W.3d 860 (Tex. 2023)",
-      "Megatel C90-2, Inc. v. Bank of Utah, 712 S.W.3d 625 (Tex. 2025)",
+      "Megatel C90-2, Inc. v. Bank of Utah, 712 S.W.3d 625, 626 (Tex. 2025) (Sullivan, J., concurring)",
       "U.S. Bancorp Mortg. Co. v. Bonner Mall P'ship, 513 U.S. 18 (1994)"] }
 
 /-! ## The certificate of merit -/
@@ -96,7 +96,7 @@ def posture : Posture :=
 
 #rejected "The parties: the proceeding is moot" : moot posture = some true
 
-#claim "The Court keeps jurisdiction to decide the merits" : mayDecideMerits posture = true
+#claim "The Court keeps jurisdiction to decide the merits" : mayDecideMerits posture = some true
 
 #claim "Dismissing the petition, as asked, would leave the parties unable to proceed below" :
   canProceedBelow posture .dismissPetition = false

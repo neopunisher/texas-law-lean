@@ -12,8 +12,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: The missing element could still be complained of on post-conviction habeas: not forfeited  
   `forfeited information = false`
-  — amended since 1974-10-01 and not accounted for: 1975-06-19 (act): CR 26.13; 1977-08-29 (act): CR 26.13; 1979-09-01 (act): CR 26.13; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1987-08-01 (act): CR 26.13; and 6 more
-  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1985-09-01 (act): CR 27.14; and 2 more
+  — amended since 1974-10-01 and not accounted for: 1975-06-19 (act): CR 26.13; 1977-08-29 (act): CR 26.13; 1979-09-01 (act): CR 26.13; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-12-01 (act): CR 1.14; and 15 more
+  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -24,6 +24,7 @@ Facts as formalized:
 { presented := date 1974 10 1,
   accusesPerson := true,
   offenseIdentifiable := true,
+  showsCourtJurisdiction := true,
   defect := TxLaw.Rules.CR.PleasAndWaivers.ChargeDefect.missingElement,
   objected := none,
   trialDay := date 1975 1 1 }
@@ -31,12 +32,12 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `PleasAndWaivers.isChargingInstrument` | `true` | Teal v. State, 230 S.W.3d 172 (Tex. Crim. App. 2007): a paper that does this is an indictment despite a missing element, and vests jurisdiction. |
+| `PleasAndWaivers.isChargingInstrument` | `true` | Teal v. State, 230 S.W.3d 172 (Tex. Crim. App. 2007): a paper that does all three is an indictment despite a missing element, and vests jurisdiction. Art. 4.05 gives a district court felonies, misdemeanors involving official misconduct and transferred misdemeanors, so a face showing only some other misdemeanor does not vest it. |
 | `PleasAndWaivers.objectedInTime` | `false` | (b): an objection "before the date on which the trial on the merits commences". The day of trial is too late (State v. Turner (Tex. Crim. App. 1995), a limitations bar on the face of the indictment). |
 | `PleasAndWaivers.forfeited` | `false` | Has the right to complain been forfeited? (b) took effect December 1, 1985. Before then a defect of substance could be raised for the first time at any stage; one of form had to be raised before trial. |
 | `PleasAndWaivers.mayRaiseOnAppeal` | `true` |  |
 
-**Amended since 1974-10-01** (the information was presented (day not in the opinion; after 21 September 1974)); rows that take no date read today's text: 1975-06-19 (act): CR 26.13; 1977-06-16 (act): CR 27.14; 1977-08-29 (act): CR 26.13; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1987-08-01 (act): CR 26.13; 1991-09-01 (act): CR 1.13, CR 1.14; 1997-09-01 H.B. 2847: CR 1.13; 1997-09-01 (act): CR 26.13; and 5 more
+**Amended since 1974-10-01** (the information was presented (day not in the opinion; after 21 September 1974)); rows that take no date read today's text: 1975-06-19 (act): CR 26.13; 1977-06-16 (act): CR 27.14; 1977-08-29 (act): CR 26.13; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; and 28 more
 
 Open questions these results assume an answer to:
 

@@ -16,22 +16,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2011-09-01 H.B. 3000: PE 12.35; 2015-09-01 H.B. 1396: PE 31.08; and 4 more
 - ◌ stale, holds under today's text: The $250,000 award against Bennett is not limited by § 41.008  
   `limited claim 25000000 = 25000000`
-  — amended since 2000-09-01 and not accounted for: 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
+  — amended since 2000-09-01 and not accounted for: 2001-09-01 (act): CP 41.008; 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
   — other cited sections amended since: 2001-09-01 (act): CP 99.001, CP 99.002, CP 99.006, PE 31.03; 2003-09-01 (act): CP 41.001, CP 41.002, CP 41.003, CP 41.004, CP 74.001, PE 31.03, PE 32.21; 2005-09-01 S.B. 563: CP 41.002; 2005-09-01 H.B. 1575: PE 22.04; and 33 more
 - ◌ stale, holds under today's text: The $1,000,000 award against the Corporation is not limited by § 41.008  
   `limit claim = none ∧ withinLimit claim 100000000 = true`
-  — amended since 2000-09-01 and not accounted for: 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
+  — amended since 2000-09-01 and not accounted for: 2001-09-01 (act): CP 41.008; 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
   — other cited sections amended since: 2001-09-01 (act): CP 99.001, CP 99.002, CP 99.006, PE 31.03; 2003-09-01 (act): CP 41.001, CP 41.002, CP 41.003, CP 41.004, CP 74.001, PE 31.03, PE 32.21; 2005-09-01 S.B. 563: CP 41.002; 2005-09-01 H.B. 1575: PE 22.04; and 33 more
 - ◌ stale, holds under today's text: Without the cap-lifting conduct the cap on these findings is $200,000  
   `limit
     (let __src := claim;
     { findings := __src.findings, methManufacture := __src.methManufacture }) =
   some 20000000`
-  — amended since 2000-09-01 and not accounted for: 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
+  — amended since 2000-09-01 and not accounted for: 2001-09-01 (act): CP 41.008; 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
   — other cited sections amended since: 2001-09-01 (act): CP 99.001, CP 99.002, CP 99.006, PE 31.03; 2003-09-01 (act): CP 41.001, CP 41.002, CP 41.003, CP 41.004, CP 74.001, PE 31.03, PE 32.21; 2005-09-01 S.B. 563: CP 41.002; 2005-09-01 H.B. 1575: PE 22.04; and 33 more
 - ◌ stale, holds under today's text: Property of the same value that was not cattle would leave the cap in place  
   `limit otherClaim = some 20000000`
-  — amended since 2000-09-01 and not accounted for: 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
+  — amended since 2000-09-01 and not accounted for: 2001-09-01 (act): CP 41.008; 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
   — other cited sections amended since: 2001-09-01 (act): CP 99.001, CP 99.002, CP 99.006, PE 31.03; 2003-09-01 (act): CP 41.001, CP 41.002, CP 41.003, CP 41.004, CP 74.001, PE 31.03, PE 32.21; 2005-09-01 S.B. 563: CP 41.002; 2005-09-01 H.B. 1575: PE 22.04; and 33 more
 
 ## TxLaw.Rules.Theft
@@ -132,7 +132,7 @@ Facts as formalized:
 | `ExemplaryDamagesCap.applies` | `false` | Does § 41.008 apply to this cause of action? |
 | `ExemplaryDamagesCap.limit` | `none` | The most that may be awarded under this section; `none` when the section does not apply. `none` means only that § 41.008 sets no limit. **A choice:** computed per cause of action, as explained at `Claim`. |
 
-**Amended since 2000-09-01** (the cattle were sold (day not given)); rows that take no date read today's text: 2001-09-01 (act): CP 99.001, CP 99.002, CP 99.006, PE 31.03; 2003-09-01 (act): CP 41.001, CP 41.002, CP 41.003, CP 41.004, CP 41.008, CP 74.001, PE 31.03, PE 32.21; 2005-09-01 S.B. 563: CP 41.002; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2005-09-01 H.B. 970: PE 6.02; 2007-09-01 H.B. 8: CP 41.008; 2007-09-01 H.B. 1766: PE 31.03; 2007-09-01 H.B. 1212: PE 49.07, PE 49.08; 2009-05-23 H.B. 1466: PE 31.03; 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 H.B. 533: CP 41.008; and 29 more
+**Amended since 2000-09-01** (the cattle were sold (day not given)); rows that take no date read today's text: 2001-09-01 (act): CP 41.008, CP 99.001, CP 99.002, CP 99.006, PE 31.03; 2003-09-01 (act): CP 41.001, CP 41.002, CP 41.003, CP 41.004, CP 41.008, CP 74.001, PE 31.03, PE 32.21; 2005-09-01 S.B. 563: CP 41.002; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2005-09-01 H.B. 970: PE 6.02; 2007-09-01 H.B. 8: CP 41.008; 2007-09-01 H.B. 1766: PE 31.03; 2007-09-01 H.B. 1212: PE 49.07, PE 49.08; 2009-05-23 H.B. 1466: PE 31.03; 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 H.B. 533: CP 41.008; and 29 more
 
 Open questions these results assume an answer to:
 

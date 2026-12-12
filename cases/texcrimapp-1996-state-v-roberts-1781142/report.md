@@ -14,7 +14,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `s4401a5 order = false`
   — why: (a)(5) says 'grants a motion to suppress evidence' with no limit to illegally obtained evidence; State v. Medrano (2002) overruled Roberts, and the block follows Medrano
   — the rules give `true`, the claim says `false`
-  — amended since 1995-01-01 and not accounted for: 1995-09-01 S.B. 451: CR 35.16; 2001-09-01 (act): CR 15.17; 2002-01-01 (act): CR 15.17; 2002-01-01 H.B. 2120: CR 15.17; 2003-09-01 H.B. 867: CR 44.01
+  — amended since 1995-01-01 and not accounted for: 1995-09-01 (act): CR 35.16; 2001-09-01 (act): CR 15.17; 2002-01-01 (act): CR 15.17; 2003-06-20 (act): CR 44.01; 2003-09-01 (act): CR 44.01; 2005-09-01 H.B. 2120: CR 15.17; and 14 more
 
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes
 
@@ -30,6 +30,10 @@ Facts as formalized:
   bail := none }
 ```
 
+**Words a court has held invalid** (the rows below read the text; these holdings say whether it can be enforced):
+
+- TxLaw.Code.CR § 35.16(b)(1) held invalid as applied by Witherspoon v. Illinois, 391 U.S. 510 (1968): Scruples or general objections alone cannot be used to excuse a venire member from a jury that is to assess death, though the words of (b)(1) reach them.
+
 | rule | result | what it is |
 |---|---|---|
 | `AppealsArrestAndStrikes.jeopardyAttached` | `false` | "jeopardy has not attached in the case", negated. |
@@ -41,7 +45,7 @@ Facts as formalized:
 | `AppealsArrestAndStrikes.s4401a6` | `false` | (a)(6) "is issued under Chapter 64". |
 | `AppealsArrestAndStrikes.s4401a7` | `false` | (a)(7) "grants bail, in an amount considered insufficient by the prosecuting attorney". Added by S.B. 9 (2025), only for offenses committed on or after 1 September 2025 (its § 21). |
 
-**Amended since 1995-01-01** (the order excluding the deposition (day not given)); rows that take no date read today's text: 1995-09-01 S.B. 451: CR 35.16; 2001-09-01 (act): CR 15.17; 2002-01-01 (act): CR 15.17; 2002-01-01 H.B. 2120: CR 15.17; 2003-09-01 H.B. 867: CR 44.01
+**Amended since 1995-01-01** (the order excluding the deposition (day not given)); rows that take no date read today's text: 1995-09-01 (act): CR 35.16; 2001-09-01 (act): CR 15.17; 2002-01-01 (act): CR 15.17; 2003-06-20 (act): CR 44.01; 2003-09-01 (act): CR 44.01; 2005-09-01 H.B. 2120: CR 15.17; 2005-09-01 S.B. 451: CR 35.16; 2005-09-01 H.B. 867: CR 44.01; 2007-09-01 H.B. 2391: CR 15.17; 2007-09-01 H.B. 1801: CR 44.01; 2009-09-01 S.B. 415: CR 15.17; 2015-09-01 S.B. 1517: CR 15.17; and 8 more
 
 Open questions these results assume an answer to:
 
@@ -49,6 +53,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: there must be violence, a threat or danger.
 - May the State appeal an order declaring a mistrial as one granting a new trial?  
   *Assumed:* No: a bare mistrial is not on the list.
+- After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?  
+  *Assumed:* No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
 - When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?  
   *Assumed:* Yes, by Tex. R. App. P. 4.1(a).
 

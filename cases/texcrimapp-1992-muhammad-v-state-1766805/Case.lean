@@ -20,6 +20,6 @@ def conviction : Convicted :=
 #rules conviction offense trialDay
 
 #claim "The trial court properly gave the § 4(a) parole instruction" :
-  paroleCharge offense trialDay conviction = .halfOrThirty
+  paroleCharge offense trialDay conviction = .quarterOrFifteenNoCredit
 
 end Cases.C1766805

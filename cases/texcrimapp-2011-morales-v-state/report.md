@@ -37,6 +37,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
         greaterForceFirst := __src.greaterForceFirst, consented := __src.consented,
         soughtDiscussionUnlawfullyArmed := __src.soughtDiscussionUnlawfullyArmed, wouldNotHaveRetreated := true,
         otherUnlawfullyEnteringActorsHome := __src.otherUnlawfullyEnteringActorsHome })`
+  — dated rule: checked against the text in force on 2007-12-02; the 29 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; and 24 more
 - ✓ proved: Failure to retreat may still be weighed where (c) does not apply (here, an actor who provoked)  
   `retreatMayBeConsidered
     (let __src := morales;
@@ -52,10 +54,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       wouldNotHaveRetreated := __src.wouldNotHaveRetreated,
       otherUnlawfullyEnteringActorsHome := __src.otherUnlawfullyEnteringActorsHome }) =
   true`
+  — other cited sections amended since: 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; and 24 more
 - ✓ proved: Failure to retreat may not be weighed where (c) applies  
   `retreatMayBeConsidered morales = false`
+  — other cited sections amended since: 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; and 24 more
 - ✓ proved: If Morales reasonably believed Juan was only defending himself (and Lopez was committing a listed crime), the presumption was available  
   `presumed believed = true ∧ s9_33 morales believed true = true`
+  — other cited sections amended since: 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; and 24 more
 
 ## TxLaw.Rules.PE.SelfDefense
 
@@ -116,8 +121,12 @@ date 2007 12 2
 | `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v2007)` | S.B. 378 § 5(a): an offense is committed before the effective date "if any element of the offense occurs before the effective date", so `d` is the day of the first element. |
 | `SelfDefense.s9_31a_1995` | `false` | Former § 9.31(a): no presumption. (b)–(d) read as now. |
 | `SelfDefense.s9_32a_1995` | `false` | Former § 9.32: (a)(2) "if a reasonable person in the actor's situation would not have retreated", not applied, by former (b), against one committing unlawful entry in the actor's habitation. |
-| `SelfDefense.presumedOn` | `some false` | The presumption on the day: the 1995 text had none. |
-| `SelfDefense.justifiedOn` | `some false` | The justification under the text in force on the day; `none` before 1995. |
+| `SelfDefense.justified_1995` | `false` | §§ 9.31 and 9.32 as the 1995 acts left them. |
+| `SelfDefense.presumedOn` | `some false` | The presumption on the day: the texts before 2007 had none. |
+| `SelfDefense.justifiedOn` | `some false` | The justification under the text in force on the day; `none` before 1974. |
+| `SelfDefense.selfDefenseRaisedOn` | `some true` | `selfDefenseRaised` under the text in force on the day. Whether "a reasonable person in the actor's situation would not have retreated" was for the jury as reasonableness is, so both are taken as found; the 2007 text does not ask the first. |
+
+**Amended since 2007-12-02** (the shooting); rows that take no date read today's text: 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 25: PE 46.02; 2011-09-01 S.B. 1416: PE 46.05; 2013-05-18 S.B. 686: PE 46.05; 2013-09-01 H.B. 1862: PE 46.05; 2015-09-01 (act): PE 46.05; 2015-09-01 S.B. 473: PE 46.05; 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 S.B. 1576: PE 1.07; and 16 more
 
 Open questions these results assume an answer to:
 

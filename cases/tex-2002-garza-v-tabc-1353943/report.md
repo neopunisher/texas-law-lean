@@ -13,25 +13,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The ten-day period from 9 January 1998 runs to 20 January 1998  
   `GV.ComputationOfTime.daysDeadline holidays filed tenDays = some { year := 1998, month := 1, day := 20 }.serial`
   — amended since 1998-01-09 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
-  — other cited sections amended since: 2001-09-01 (act): GV 662.005; 2003-06-20 (act): GV 662.005; 2003-09-01 (act): GV 662.005; 2009-09-01 H.B. 2730: GV 662.005; and 5 more
+  — other cited sections amended since: 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; 2003-06-20 (act): GV 662.005; 2003-09-01 (act): GV 662.005; and 6 more
 - ◌ stale, holds under today's text: A rendition on 20 January 1998 would have been timely  
   `Option.any (fun last => decide ({ year := 1998, month := 1, day := 20 }.serial ≤ last))
     (GV.ComputationOfTime.daysDeadline holidays filed tenDays) =
   true`
   — amended since 1998-01-09 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
-  — other cited sections amended since: 2001-09-01 (act): GV 662.005; 2003-06-20 (act): GV 662.005; 2003-09-01 (act): GV 662.005; 2009-09-01 H.B. 2730: GV 662.005; and 5 more
+  — other cited sections amended since: 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; 2003-06-20 (act): GV 662.005; 2003-09-01 (act): GV 662.005; and 6 more
 - ◌ stale, holds under today's text: The judgment signed 28 January 1998 was outside the ten-day period  
   `Option.any (fun last => decide ({ year := 1998, month := 1, day := 28 }.serial ≤ last))
     (GV.ComputationOfTime.daysDeadline holidays filed tenDays) =
   false`
   — amended since 1998-01-09 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
-  — other cited sections amended since: 2001-09-01 (act): GV 662.005; 2003-06-20 (act): GV 662.005; 2003-09-01 (act): GV 662.005; 2009-09-01 H.B. 2730: GV 662.005; and 5 more
+  — other cited sections amended since: 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; 2003-06-20 (act): GV 662.005; 2003-09-01 (act): GV 662.005; and 6 more
 - ◌ stale, holds under today's text: The hearing of 16 January 1998 was within the ten days  
   `Option.any (fun last => decide ({ year := 1998, month := 1, day := 16 }.serial ≤ last))
     (GV.ComputationOfTime.daysDeadline holidays filed tenDays) =
   true`
   — amended since 1998-01-09 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
-  — other cited sections amended since: 2001-09-01 (act): GV 662.005; 2003-06-20 (act): GV 662.005; 2003-09-01 (act): GV 662.005; 2009-09-01 H.B. 2730: GV 662.005; and 5 more
+  — other cited sections amended since: 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; 2003-06-20 (act): GV 662.005; 2003-09-01 (act): GV 662.005; and 6 more
 
 ## TxLaw.Rules.GV.ComputationOfTime
 
@@ -64,14 +64,14 @@ Facts as formalized:
 | `ComputationOfTime.def12` | `120` | § 311.005(12): "'Year' means 12 consecutive months." A number of years, in months. Section 311.005 does not define "month". |
 | `ComputationOfTime.bClosed` | `false` | (b)'s test: "a Saturday, Sunday, or legal holiday". Which days are legal holidays is the argument `holiday`; chapter 311 does not list them. |
 | `ComputationOfTime.c` | `{ year := 1998, month := 11, day := 9 }` | § 311.014(c): "If a number of months is to be computed by counting the months from a particular day, the period ends on the same numerical day in the concluding month as the day of the month from which the computation is begun, unless there are not that many days in the concluding month, in which case the period ends on the last day of that month." |
-| `ComputationOfTime.yearsEnd` | `{ year := 2008, month := 1, day := 9 }` | A period of years, by (c) through § 311.005(12). § 311.014 has no rule for years by name; "12 consecutive months" counted from a particular day are counted as (c) counts months. This was first a choice; a published court of appeals opinion has since counted years this way (`CaseLaw.yearsCountedAsMonths_ruling`). |
+| `ComputationOfTime.yearsEnd` | `{ year := 2008, month := 1, day := 9 }` | A period of years, by (c) through § 311.005(12). § 311.014 has no rule for years by name; "12 consecutive months" counted from a particular day are counted as (c) counts months. This was first a choice; a published court of appeals opinion has since counted years this way (`CaseLaw.yearsCountedAsMonths_ruling`). Not the last day of a sentence or of community supervision, which *Nesbit v. State* (Tex. Crim. App. 2007) puts a day earlier. |
 | `ComputationOfTime.daysDeadline` | `some 729716` | (a) then (b): the last day of a period of `n` days from `first`. |
 | `ComputationOfTime.monthsDeadline` | `some 730009` | (c) then (b): the last day of a period of `n` months from `start`. (b) speaks of "the last day of any period", so it reaches periods of months too. |
 | `ComputationOfTime.legalHolidays662` | `false` | Christmas week 2026 under § 662.021, which lists as legal holidays the national holidays and the state holidays of § 662.003(b)(1)–(6): 25 December only. |
 | `ComputationOfTime.allStateHolidays` | `false` | The same week if "legal holiday" took in every state holiday of § 662.003(b), including (7) "the 24th day of December" and (8) "the 26th day of December". |
 | `ComputationOfTime.noHolidays` | `false` | No legal holidays near the dates in question. |
 
-**Amended since 1998-01-09** (the appeal to the district court was filed); rows that take no date read today's text: 2001-09-01 (act): GV 662.005; 2003-06-20 (act): GV 662.005; 2003-09-01 (act): GV 662.005; 2009-09-01 H.B. 2730: GV 662.005; 2011-05-19 H.B. 46: GV 662.005; 2023-09-01 S.B. 1727: GV 662.005; 2023-09-01 S.B. 2214: GV 662.005; 2025-01-01 H.B. 4504: GV 662.005; 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 1620: GV 662.005
+**Amended since 1998-01-09** (the appeal to the district court was filed); rows that take no date read today's text: 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; 2003-06-20 (act): GV 662.005; 2003-09-01 (act): GV 662.005; 2009-09-01 H.B. 2730: GV 662.005; 2011-05-19 H.B. 46: GV 662.005; 2023-09-01 S.B. 1727: GV 662.005; 2023-09-01 S.B. 2214: GV 662.005; 2025-01-01 H.B. 4504: GV 662.005; 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 1620: GV 662.005
 
 Open questions these results assume an answer to:
 

@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: His account raises self-defense: the jury must be charged  
   `selfDefenseRaised account = true`
-  — amended since 1978-01-01 and not accounted for: 1994-09-01 (act): PE 9.32; 1995-09-01 S.B. 378: PE 9.31, PE 9.32
-  — other cited sections amended since: 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1981-08-31 (act): PE 46.02; 1983-08-29 (act): PE 46.02; and 17 more
+  — amended since 1978-01-01 and not accounted for: 1983-09-01 (act): PE 9.32; 1994-09-01 (act): PE 8.02, PE 9.04, PE 9.31, PE 9.32, PE 9.33, PE 9.41, PE 9.42, PE 9.43; 1995-09-01 (act): PE 9.31, PE 9.32; 2007-09-01 S.B. 378: PE 9.31, PE 9.32
+  — other cited sections amended since: 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1981-08-31 (act): PE 46.02; 1983-08-29 (act): PE 46.02; and 42 more
 - ◌ stale, holds under today's text: Trial court: the evidence does not raise self-defense  
   `selfDefenseRaised account = false`
   — the rules give `true`; the rejected result was `false`
-  — amended since 1978-01-01 and not accounted for: 1994-09-01 (act): PE 9.32; 1995-09-01 S.B. 378: PE 9.31, PE 9.32
-  — other cited sections amended since: 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1981-08-31 (act): PE 46.02; 1983-08-29 (act): PE 46.02; and 17 more
+  — amended since 1978-01-01 and not accounted for: 1983-09-01 (act): PE 9.32; 1994-09-01 (act): PE 8.02, PE 9.04, PE 9.31, PE 9.32, PE 9.33, PE 9.41, PE 9.42, PE 9.43; 1995-09-01 (act): PE 9.31, PE 9.32; 2007-09-01 S.B. 378: PE 9.31, PE 9.32
+  — other cited sections amended since: 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1981-08-31 (act): PE 46.02; 1983-08-29 (act): PE 46.02; and 42 more
 - ◌ stale, holds under today's text: Provocation is a live jury question: if found, no justification  
   `justified ifProvoked = false`
-  — amended since 1978-01-01 and not accounted for: 1994-09-01 (act): PE 9.32; 1995-09-01 S.B. 378: PE 9.31, PE 9.32
-  — other cited sections amended since: 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1981-08-31 (act): PE 46.02; 1983-08-29 (act): PE 46.02; and 17 more
+  — amended since 1978-01-01 and not accounted for: 1983-09-01 (act): PE 9.32; 1994-09-01 (act): PE 8.02, PE 9.04, PE 9.31, PE 9.32, PE 9.33, PE 9.41, PE 9.42, PE 9.43; 1995-09-01 (act): PE 9.31, PE 9.32; 2007-09-01 S.B. 378: PE 9.31, PE 9.32
+  — other cited sections amended since: 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1981-08-31 (act): PE 46.02; 1983-08-29 (act): PE 46.02; and 42 more
 - ◌ stale, holds under today's text: His account fits the text with the retreat condition, retreat and reasonableness left to the jury  
   `justifiedIn Version.v1995
     (let __src := account;
@@ -37,8 +37,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       soughtDiscussionUnlawfullyArmed := __src.soughtDiscussionUnlawfullyArmed, wouldNotHaveRetreated := true,
       otherUnlawfullyEnteringActorsHome := __src.otherUnlawfullyEnteringActorsHome }) =
   true`
-  — amended since 1978-01-01 and not accounted for: 1994-09-01 (act): PE 9.32; 1995-09-01 S.B. 378: PE 9.31, PE 9.32
-  — other cited sections amended since: 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1981-08-31 (act): PE 46.02; 1983-08-29 (act): PE 46.02; and 17 more
+  — amended since 1978-01-01 and not accounted for: 1983-09-01 (act): PE 9.32; 1994-09-01 (act): PE 8.02, PE 9.04, PE 9.31, PE 9.32, PE 9.33, PE 9.41, PE 9.42, PE 9.43; 1995-09-01 (act): PE 9.31, PE 9.32; 2007-09-01 S.B. 378: PE 9.31, PE 9.32
+  — other cited sections amended since: 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1981-08-31 (act): PE 46.02; 1983-08-29 (act): PE 46.02; and 42 more
 
 ## TxLaw.Rules.PE.SelfDefense
 
@@ -94,8 +94,9 @@ Facts as formalized:
 | `SelfDefense.retreatMayBeConsidered` | `true` | §§ 9.31(f) and 9.32(d): when `noRetreatRequired`, "a finder of fact may not consider whether the actor failed to retreat". Otherwise it may, as evidence on reasonableness; the jury is not instructed on a duty to retreat (*Morales*). |
 | `SelfDefense.s9_31a_1995` | `false` | Former § 9.31(a): no presumption. (b)–(d) read as now. |
 | `SelfDefense.s9_32a_1995` | `false` | Former § 9.32: (a)(2) "if a reasonable person in the actor's situation would not have retreated", not applied, by former (b), against one committing unlawful entry in the actor's habitation. |
+| `SelfDefense.justified_1995` | `false` | §§ 9.31 and 9.32 as the 1995 acts left them. |
 
-**Amended since 1978-01-01** (the shooting (stand-in)); rows that take no date read today's text: 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1981-08-31 (act): PE 46.02; 1983-08-29 (act): PE 46.02; 1983-09-01 (act): PE 46.05; 1987-09-01 (act): PE 1.07, PE 46.02, PE 46.05; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07, PE 46.02, PE 46.05; 1994-09-01 (act): PE 1.07, PE 46.05, PE 9.32; 1994-09-01 H.B. 6: PE 19.02; 1994-09-01 H.B. 823: PE 2.05; 1995-09-01 (act): PE 46.02; and 10 more
+**Amended since 1978-01-01** (the shooting (stand-in)); rows that take no date read today's text: 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1981-08-31 (act): PE 46.02; 1983-08-29 (act): PE 46.02; 1983-09-01 (act): PE 46.05, PE 9.32; 1987-09-01 (act): PE 1.07, PE 19.04, PE 46.02, PE 46.05; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07, PE 46.02, PE 46.05; 1994-09-01 (act): PE 1.07, PE 19.02, PE 19.04, PE 19.05, PE 2.03, PE 2.05, PE 30.01, PE 46.02, PE 46.05, PE 6.03, PE 8.02, PE 9.01, PE 9.02, PE 9.04, PE 9.31, PE 9.32, PE 9.33, PE 9.41, PE 9.42, PE 9.43; 1995-09-01 (act): PE 46.02, PE 9.31, PE 9.32; 1997-06-20 (act): PE 46.02; 1997-09-01 (act): PE 46.02, PE 9.01; and 34 more
 
 Open questions these results assume an answer to:
 

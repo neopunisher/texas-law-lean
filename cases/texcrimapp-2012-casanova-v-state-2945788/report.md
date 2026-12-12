@@ -10,21 +10,35 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Garza was an accomplice as a matter of law  
+- ◌ stale, holds under today's text: Garza was an accomplice as a matter of law  
   `StatementsAndSuppression.accompliceStatus garza = StatementsAndSuppression.AccompliceStatus.asMatterOfLaw`
-- ✓ proved: The accomplice-witness instruction had to be given  
+  — amended since 2007-01-03 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+- ◌ stale, holds under today's text: The accomplice-witness instruction had to be given  
   `StatementsAndSuppression.accompliceCharge garza = StatementsAndSuppression.AccompliceCharge.instructAccomplice`
-- ✓ proved: Her testimony needed corroboration  
+  — amended since 2007-01-03 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+- ◌ stale, holds under today's text: Her testimony needed corroboration  
   `StatementsAndSuppression.corroborationRequired garza = true`
-- ✓ proved: The non-accomplice evidence tends to connect him with the offense  
+  — amended since 2007-01-03 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+- ◌ stale, holds under today's text: The non-accomplice evidence tends to connect him with the offense  
   `StatementsAndSuppression.maySustainConviction garza otherEvidence = true`
-- ✓ rejected by the court; the rules agree: Court of appeals: the evidence failed to tend to connect him  
+  — amended since 2007-01-03 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+- ◌ stale, holds under today's text: Court of appeals: the evidence failed to tend to connect him  
   `StatementsAndSuppression.maySustainConviction garza otherEvidence = false`
   — the rules give `true`; the rejected result was `false`
-- ✓ proved: No objection: some harm is not enough to reverse  
+  — amended since 2007-01-03 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+- ◌ stale, holds under today's text: No objection: some harm is not enough to reverse  
   `JuryChargeAndPunishment.s3619 false JuryChargeAndPunishment.Degree.some = false`
-- ✓ proved: No objection: egregious harm would reverse  
+  — amended since 2007-01-03 and not accounted for: 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
+  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 44 more
+- ◌ stale, holds under today's text: No objection: egregious harm would reverse  
   `JuryChargeAndPunishment.s3619 false JuryChargeAndPunishment.Degree.egregious = true`
+  — amended since 2007-01-03 and not accounted for: 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
+  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 44 more
 - ◌ stale, holds under today's text: Possession of less than one gram of cocaine is a state jail felony  
   `HS.ControlledSubstancePossession.grade HS.ControlledSubstancePossession.Group.pg1 500 = Grade.stateJail`
   — amended since 2007-01-03 and not accounted for: 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 S.B. 768: HS 481.115; 2023-09-01 H.B. 6: HS 481.115, HS 481.116, HS 481.117
@@ -42,7 +56,10 @@ Facts as formalized:
   affirmativeAct := false,
   sharedIntent := false,
   participationDisputed := false,
-  onlyPresentKnewOrHelpedAfter := false }
+  onlyPresentKnewOrHelpedAfter := false,
+  liableAsConspirator := false,
+  unlawfulPartAfter := false,
+  calledByState := true }
 ```
 ```lean
 -- otherEvidence : List StatementsAndSuppression.Item
@@ -52,11 +69,13 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `StatementsAndSuppression.accompliceStatus` | `CR.StatementsAndSuppression.AccompliceStatus.asMatterOfLaw` | An accomplice is one who could be charged with the offense or a lesser included one. Presence, knowledge and help only afterwards do not make one. Juveniles are included (*Blake v. State*, 971 S.W.2d 451). |
-| `StatementsAndSuppression.tendsToConnect` | `true` | "other evidence tending to connect the defendant with the offense committed": a direct link, or presence near the offense with suspicious circumstances (*Smith v. State*, 332 S.W.3d 425; *Malone v. State*, 253 S.W.3d 253). Presence, motive or association alone do not; the other evidence need not prove guilt. "the corroboration is not sufficient if it merely shows the commission of the offense"; accomplices do not corroborate one another. |
-| `StatementsAndSuppression.corroborationRequired` | `true` | Does art. 38.14 ask for corroboration of this witness? |
-| `StatementsAndSuppression.maySustainConviction` | `true` | "A conviction cannot be had upon the testimony of an accomplice unless corroborated". Where status is for the jury it may find him no accomplice, so the evidence is not insufficient as a matter of law. |
-| `StatementsAndSuppression.accompliceCharge` | `CR.StatementsAndSuppression.AccompliceCharge.instructAccomplice` |  |
+| `StatementsAndSuppression.accompliceStatus` | `CR.StatementsAndSuppression.AccompliceStatus.asMatterOfLaw` | The same for an offense under the present Penal Code. |
+| `StatementsAndSuppression.tendsToConnect` | `true` | "other evidence tending to connect the defendant with the offense committed": a direct link (including the accused's own acts in arranging it, so that one who never came near the scene can be connected: *Paulus v. State*, 633 S.W.2d 827), or presence near the offense with suspicious circumstances (*Smith v. State*, 332 S.W.3d 425; *Malone v. State*, 253 S.W.3d 253). Presence, motive or association alone do not; the other evidence need not prove guilt. "the corroboration is not sufficient if it merely shows the commission of the offense"; accomplices do not corroborate one another. |
+| `StatementsAndSuppression.corroborationRequired` | `true` | The same for an offense under the present Penal Code. |
+| `StatementsAndSuppression.maySustainConviction` | `true` | The same for an offense under the present Penal Code. |
+| `StatementsAndSuppression.accompliceCharge` | `CR.StatementsAndSuppression.AccompliceCharge.instructAccomplice` | The same for an offense under the present Penal Code. |
+
+**Amended since 2007-01-03** (the offense was committed); rows that take no date read today's text: 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 38.22, CR 45A.105
 
 Open questions these results assume an answer to:
 
@@ -64,4 +83,14 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
+- Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  
+  *Assumed:* It stopped questioning, as in Ochoa v. State (1978).
+- From what day does a failure of Miranda warnings alone stop excluding, under art. 38.23, what was got by the questioning?  
+  *Assumed:* From 1997, the year of Baker v. State (its day is not used; 1 January stands for it); before, such evidence is excluded, as in Ancira v. State (1974).
+- Since United States v. Ross (1 June 1982), does contraband seen or smelled in the passenger compartment alone justify searching the trunk?  
+  *Assumed:* Yes; before that day, no (Gill v. State).
+- May an inventory open a closed container where department policy provides for it? Florida v. Wells allows it under the Fourth Amendment; the plurality in Autran v. State does not under art. I, § 9.  
+  *Assumed:* No: an inventory never justifies opening a closed container.
+- Art. 18.16 speaks of seizing stolen property. Does it also let an officer open a vehicle he has reasonable ground to believe stolen?  
+  *Assumed:* Yes, as in Taylor v. State (1967).
 

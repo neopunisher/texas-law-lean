@@ -12,7 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Possession with intent to deliver less than one gram is a state jail felony  
   `HS.ControlledSubstanceDelivery.gradeOn committed cocaine.group cocaine.weight = some (some Grade.stateJail)`
-  — dated rule: checked against the text in force on 1998-01-01; the 67 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1998-01-01; the 68 later amendments to its sections are accounted for
   — other cited sections amended since: 1999-09-01 (act): HS 481.002; 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002; 2003-05-20 (act): HS 481.002; and 24 more
 - ✓ proved: Two prior state jail felonies: third degree punishment under § 12.42(a)(1)  
   `punishmentOn committed campbell = some (Punishment.forGrade Grade.third)`
@@ -50,7 +50,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false },
+               stateJailUnder35c := false,
+               element := false },
              { kind := TxLaw.Rules.PE.RepeatFelonyOffenders.PriorKind.stateJail,
                offenseDay := 900,
                daysToFinal := 300,
@@ -58,7 +59,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false }],
+               stateJailUnder35c := false,
+               element := false }],
   c2A := false,
   c2B := false,
   c3shown := false,
@@ -77,10 +79,10 @@ date 1998 1 1
 | rule | result | what it is |
 |---|---|---|
 | `RepeatFelonyOffenders.S35.c1` | `false` | § 12.35(c)(1): "a deadly weapon … was used or exhibited" |
-| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. |
+| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. Nor does a conviction used as an element of the offense. |
 | `RepeatFelonyOffenders.S35.c` | `false` | § 12.35(c): a state jail felony that "shall be punished for a third degree felony". |
 | `RepeatFelonyOffenders.S35.a` | `true` | § 12.35(a): "Except as provided by Subsection (c)", state jail for 180 days to two years. This is the "state jail felony punishable under Section 12.35(a)". |
-| `RepeatFelonyOffenders.S42.priorFelony` | `false` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. |
+| `RepeatFelonyOffenders.S42.priorFelony` | `false` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. The conviction must be one not already used (`once`). |
 | `RepeatFelonyOffenders.S42.c2` | `false` | § 12.42(c)(2): convicted of a listed offense, and previously convicted of a listed offense. |
 | `RepeatFelonyOffenders.S42.c3` | `false` | § 12.42(c)(3): "shall be punished for a capital felony". The offense on trial is one under § 22.021, which § 22.021(e) makes a first degree felony. |
 | `RepeatFelonyOffenders.S42.c4` | `false` | § 12.42(c)(4): life without parole, "except as provided by Subdivision (3)". |
@@ -128,6 +130,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
+  *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 
@@ -154,7 +158,7 @@ date 1998 1 1
 | `ControlledSubstanceDelivery.versionOn` | `some (HS.ControlledSubstanceDelivery.Version.v1994)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `ControlledSubstanceDelivery.punishedAsOn` | `some { min := Term.days 180, max := Term.years 2, fine := 10000 }` | The punishment for a set of facts, with § 481.1122 where it then applied. |
 
-**Amended since 1998-01-01** (the offense was committed (assumed)); rows that take no date read today's text: 1999-09-01 (act): HS 481.002; 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002, HS 481.112, HS 481.113, HS 481.114; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.112, HS 481.1121, HS 481.113, HS 481.114, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.113, HS 481.1161, HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; and 17 more
+**Amended since 1998-01-01** (the offense was committed (assumed)); rows that take no date read today's text: 1999-09-01 (act): HS 481.002; 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002, HS 481.112, HS 481.1121, HS 481.113, HS 481.114; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.112, HS 481.1121, HS 481.113, HS 481.114, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.113, HS 481.1161, HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; and 17 more
 
 Open questions these results assume an answer to:
 

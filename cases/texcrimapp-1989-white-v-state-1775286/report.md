@@ -12,22 +12,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: The warnings on the face of the statement satisfy art. 38.22 § 2(a)  
   `s3822_2a confession.warnings = true`
-  — amended since 1977-03-08 and not accounted for: 1977-08-29 (act): CR 38.22; 1979-05-15 (act): CR 38.22; 1981-09-01 (act): CR 38.22; 1987-09-01 (act): CR 38.23; 1989-09-01 (act): CR 38.22; 2001-09-01 H.B. 2090: CR 38.22
-  — other cited sections amended since: 1977-08-29 (act): CR 38.21; 2025-01-01 H.B. 4504: CR 2B.0202
+  — amended since 1977-03-08 and not accounted for: 1977-08-29 (act): CR 38.22; 1979-05-15 (act): CR 38.22; 1981-09-01 (act): CR 38.22; 1987-09-01 (act): CR 38.23; 1989-09-01 (act): CR 38.22; 2001-09-01 (act): CR 38.22; and 4 more
+  — other cited sections amended since: 1977-08-29 (act): CR 38.21; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; and 2 more
 - ✓ proved: The written statement meets § 2 as the court quoted it  
   `s3822_2 (date 1977 8 29) confession = true`
-  — dated rule: checked against the text in force on 1977-03-08; the 8 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1977-03-08; the 17 later amendments to its sections are accounted for
+  — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 - ✓ proved: Affirmed: the confession was admissible (on the day it was taken)  
   `admissibleOn taken confession = true`
-  — dated rule: checked against the text in force on 1977-03-08; the 8 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1977-03-08; the 17 later amendments to its sections are accounted for
+  — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 - ◌ stale, holds under today's text: No § 6 voluntariness instruction was required  
   `s3822_6_instruction atTrial = false`
-  — amended since 1977-03-08 and not accounted for: 1977-08-29 (act): CR 38.22; 1979-05-15 (act): CR 38.22; 1981-09-01 (act): CR 38.22; 1987-09-01 (act): CR 38.23; 1989-09-01 (act): CR 38.22; 2001-09-01 H.B. 2090: CR 38.22
-  — other cited sections amended since: 1977-08-29 (act): CR 38.21; 2025-01-01 H.B. 4504: CR 2B.0202
+  — amended since 1977-03-08 and not accounted for: 1977-08-29 (act): CR 38.22; 1979-05-15 (act): CR 38.22; 1981-09-01 (act): CR 38.22; 1987-09-01 (act): CR 38.23; 1989-09-01 (act): CR 38.22; 2001-09-01 (act): CR 38.22; and 4 more
+  — other cited sections amended since: 1977-08-29 (act): CR 38.21; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; and 2 more
 - ✓ rejected by the court; the rules agree: Appellant: the wording differed from the statute, so the statement was inadmissible  
   `admissibleOn taken confession = false`
   — the rules give `true`; the rejected result was `false`
-  — dated rule: checked against the text in force on 1977-03-08; the 8 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1977-03-08; the 17 later amendments to its sections are accounted for
+  — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 
 ## TxLaw.Rules.CR.StatementsAndSuppression
 
@@ -44,6 +47,7 @@ Facts as formalized:
                gunsDrawnOrSurrounded := false,
                probableCauseManifested := false,
                atPoliceStation := true,
+               otherRestraintSigns := false,
                toldFreeToLeave := false,
                routineTrafficStop := false },
   warnings := { silent := true,
@@ -84,7 +88,8 @@ Facts as formalized:
   qualifiedInterpreter := false,
   offenseSection := "",
   inPlaceOfDetention := false,
-  goodCause := none }
+  goodCause := none,
+  trialBegan := none }
 ```
 ```lean
 -- taken : Day
@@ -115,8 +120,10 @@ date 1977 3 8
 | `StatementsAndSuppression.inducingPromise` | `false` | A promise that makes a confession involuntary: "positive", "made or sanctioned by a person in authority" and of a character likely to influence the speaker to speak untruthfully (*Fisher v. State*, restated in *Creager v. State*, 952 S.W.2d 852). |
 | `StatementsAndSuppression.coerced` | `false` | Police overreaching: what due process (and art. 38.23) reaches. |
 | `StatementsAndSuppression.involuntary` | `false` | Art. 38.21: not "freely and voluntarily made without compulsion or persuasion". State law also reaches a mind that could not choose, with no police fault (*Oursbourn v. State*, 259 S.W.3d 159). Misstating the evidence alone does not. |
-| `StatementsAndSuppression.mirandaViolated` | `false` | *Miranda* (trials from 13 June 1966): custodial interrogation without the four warnings, or without a waiver. It does not ask for the right to terminate. |
-| `StatementsAndSuppression.invocationViolated` | `false` | Questioning in custody after a clear invocation. After a request for counsel only the accused may reopen (*Edwards v. Arizona*); after silence, a break and fresh warnings suffice (*Michigan v. Mosley*). An equivocal remark invokes nothing. |
+| `StatementsAndSuppression.mirandaApplies` | `true` | *Miranda* governs: the statement was made on or after 13 June 1966, or its trial began after that day (*Johnson v. New Jersey*, 384 U.S. 719). |
+| `StatementsAndSuppression.mirandaViolated` | `false` | *Miranda*: custodial interrogation without the four warnings, or without a waiver. It does not ask for the right to terminate. |
+| `StatementsAndSuppression.invocationViolatedOn` | `false` | Further interrogation in custody after an invocation. A volunteered remark is not barred (*Miranda*, 384 U.S. at 478; art. 38.22 § 5). After a request for counsel only the accused may reopen (*Edwards v. Arizona*, 18 May 1981); before that day a later express, understanding waiver was accepted (*Elliott v. State*, 444 S.W.2d 914). After silence, a break and fresh warnings suffice (*Michigan v. Mosley*). An equivocal request for counsel invokes nothing from *Davis v. United States* (24 June 1994); before it "indicates in any manner" was read literally (*Ochoa v. State*, 573 S.W.2d 796). The day is that of the statement. |
+| `StatementsAndSuppression.invocationViolated` | `false` | The same under the current rule. |
 | `StatementsAndSuppression.statutoryBars` | `[]` | The bars art. 38.22 itself raises, on the day the statement was made. Before 29 August 1977 the trigger is custody, asked or not, and the bar holds against impeachment too. |
 | `StatementsAndSuppression.barsOn` | `[]` | Every reason the statement is kept out. Impeachment survives a *Miranda* or invocation violation (*Harris v. New York*, *Oregon v. Hass*; art. 38.22 § 5), never involuntariness. |
 | `StatementsAndSuppression.admissibleOn` | `true` | Is the statement admissible against the accused, on the text in force when it was made? |
@@ -127,7 +134,7 @@ date 1977 3 8
 | `StatementsAndSuppression.s3822_7_instruction` | `false` | § 7: "When the issue is raised by the evidence, the trial judge shall appropriately instruct the jury". |
 | `StatementsAndSuppression.voluntariness3823_instruction` | `false` | A voluntariness instruction under art. 38.23 needs police overreaching (*Oursbourn v. State*). |
 
-**Amended since 1977-03-08** (the statement was made (8 March 1977)); rows that take no date read today's text: 1977-08-29 (act): CR 38.21, CR 38.22; 1979-05-15 (act): CR 38.22; 1981-09-01 (act): CR 38.22; 1987-09-01 (act): CR 38.23; 1989-09-01 (act): CR 38.22; 2001-09-01 H.B. 2090: CR 38.22; 2025-01-01 H.B. 4504: CR 2B.0202
+**Amended since 1977-03-08** (the statement was made (8 March 1977)); rows that take no date read today's text: 1977-08-29 (act): CR 38.21, CR 38.22; 1979-05-15 (act): CR 38.22; 1981-09-01 (act): CR 38.22; 1987-09-01 (act): CR 38.23; 1989-09-01 (act): CR 38.22; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16, CR 38.22; 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 
 Open questions these results assume an answer to:
 
@@ -135,4 +142,14 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
+- Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  
+  *Assumed:* It stopped questioning, as in Ochoa v. State (1978).
+- From what day does a failure of Miranda warnings alone stop excluding, under art. 38.23, what was got by the questioning?  
+  *Assumed:* From 1997, the year of Baker v. State (its day is not used; 1 January stands for it); before, such evidence is excluded, as in Ancira v. State (1974).
+- Since United States v. Ross (1 June 1982), does contraband seen or smelled in the passenger compartment alone justify searching the trunk?  
+  *Assumed:* Yes; before that day, no (Gill v. State).
+- May an inventory open a closed container where department policy provides for it? Florida v. Wells allows it under the Fourth Amendment; the plurality in Autran v. State does not under art. I, § 9.  
+  *Assumed:* No: an inventory never justifies opening a closed container.
+- Art. 18.16 speaks of seizing stolen property. Does it also let an officer open a vehicle he has reasonable ground to believe stolen?  
+  *Assumed:* Yes, as in Taylor v. State (1967).
 

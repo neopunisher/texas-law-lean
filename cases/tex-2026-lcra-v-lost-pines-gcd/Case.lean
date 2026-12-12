@@ -24,7 +24,10 @@ def node : TxLaw.Authority.Node :=
 
 /-- The application date is not stated (any date before the 2021 decision puts
 it under the law before H.B. 1971). The day of the first request for rehearing
-is not stated either: 6 December, the 20th day moved off a Sunday, stands in. -/
+is not stated either: 6 December 2021 stands in. Under the former § 36.412 the
+time to request rehearing ran from the board's findings and conclusions, whose
+date is not stated, so `filingPeriodEnds` is a placeholder that is not read
+when a request was filed. -/
 def lcra : Decision :=
   { soahContracted := true
     applicationSubmitted := date 2021 1 1
@@ -42,8 +45,8 @@ def suit : Day := date 2022 7 8
 #claim "The board's 16 February grant of rehearing was in time" :
   actionInTime lcra .theHearingOnly = true
 
-#claim "That holds for any request day from 18 November to 6 December" :
-  (List.range 19).all (fun k =>
+#claim "That holds for any request day from 18 November 2021 to the day of the grant" :
+  (List.range 91).all (fun k =>
     actionInTime { lcra with requestFiled := some ⟨(date 2021 11 18).n + k⟩ } .theHearingOnly)
   = true
 

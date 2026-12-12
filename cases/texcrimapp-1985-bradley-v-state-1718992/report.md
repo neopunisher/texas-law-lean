@@ -10,13 +10,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Voluntary manslaughter is not a lesser included offense of murder here  
+- ◌ stale, holds under today's text: Voluntary manslaughter is not a lesser included offense of murder here  
   `lesserIncluded voluntaryManslaughter murder = false`
+  — amended since 1982-01-16 and not accounted for: 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; 1987-09-01 (act): CR 37.07; 1989 (act): CR 37.07; and 16 more
+  — other cited sections amended since: 1983-09-01 (act): PE 12.42, PE 22.021; 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; and 65 more
 - ✓ proved: It could not be submitted as a lesser included offense  
   `stateMaySubmit (date 1985 2 27) voluntaryManslaughter murder [selfDefense] = some false`
-- ✓ rejected by the court; the rules agree: State: it is a lesser included offense whether or not passion is raised  
+  — dated rule: checked against the text in force on 1982-01-16; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 1983-09-01 (act): PE 12.42, PE 22.021; 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; and 65 more
+- ◌ stale, holds under today's text: State: it is a lesser included offense whether or not passion is raised  
   `lesserIncluded voluntaryManslaughter murder = true`
   — the rules give `false`; the rejected result was `true`
+  — amended since 1982-01-16 and not accounted for: 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; 1987-09-01 (act): CR 37.07; 1989 (act): CR 37.07; and 16 more
+  — other cited sections amended since: 1983-09-01 (act): PE 12.42, PE 22.021; 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; and 65 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -29,7 +35,9 @@ Facts as formalized:
   victim := "Daniel Lopez",
   elements := ["causes the death of an individual",
                "under the immediate influence of sudden passion arising from an adequate cause"],
-  attempt := false }
+  attempt := false,
+  averred := [],
+  injuryAverred := 0 }
 ```
 ```lean
 -- murder : Offense
@@ -37,16 +45,20 @@ Facts as formalized:
   injury := 3,
   victim := "Daniel Lopez",
   elements := ["causes the death of an individual"],
-  attempt := false }
+  attempt := false,
+  averred := [],
+  injuryAverred := 0 }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.s3709_1` | `false` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. |
+| `JuryChargeAndPunishment.s3709_1` | `false` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are only what the attempt avers was done. |
 | `JuryChargeAndPunishment.s3709_2` | `false` | art. 37.09(2): differs "only in the respect that a less serious injury or risk of injury to the same person, property, or public interest suffices". |
-| `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". |
+| `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". The states compared are those of § 6.02. *Moore v. State*, 969 S.W.2d 4 (1998), also counted the "sudden passion" of former Penal Code § 19.04; the words make that a further fact, so this does not. |
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
-| `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). |
+| `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. |
+
+**Amended since 1982-01-16** (the shooting of Daniel Lopez); rows that take no date read today's text: 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; and 66 more
 
 Open questions these results assume an answer to:
 

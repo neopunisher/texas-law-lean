@@ -17,7 +17,8 @@ the two later defendants but affirmed it against DOC.
 ## What was decided
 
 Lohmann's participation was a general appearance, and his appearance on DOC's
-behalf, though defective, entitled DOC to notice and precluded a no-answer
+behalf, "even if technically defective", entitled DOC to notice and precluded a
+no-answer
 default. Reversed as to DOC.
 
 ## Formalization notes
@@ -26,7 +27,12 @@ default. Reversed as to DOC.
   *Mabon*, *Kinder Morgan*, *Unger*, *DOC*).
 * Inputs: what Lohmann did (invoked the court's judgment, recognized the
   action), that the court acknowledged him as appearing for DOC, that EWC did
-  not object, that no notice was given. All are recited in the opinion.
+  not object, that no notice was given. All are recited in the opinion. That the
+  lack of notice was not the defendants' own fault is assumed: the opinion states
+  the condition and does not discuss it.
+* Whether an unobjected-to, acknowledged appearance in person counts is the
+  holding itself, entered as a rule in `appears`; what is computed is the general
+  appearance and what follows for notice.
 * The holding is limited to "these circumstances". The module therefore says
   nothing (`none`) about a non-lawyer in person without acknowledgment or over
   objection.
@@ -36,13 +42,15 @@ default. Reversed as to DOC.
 
 ## Doubts about the opinion
 
-* The sentence applying the rule leans on the trial court's remark that
+* In applying the rule it quotes the trial court's remark that Lohmann's
   "physical presence" settled service. *Fairley*, at the page the opinion cites,
-  also says mere presence is not an appearance. The result is safe because
-  Lohmann argued the merits and objected to evidence, which the module uses.
+  also says a silent observer has not appeared. The result does not depend on
+  presence: the opinion also says Lohmann "presented argument", and the module
+  uses his contest of the merits and objection to evidence.
 * *Kinder Morgan* concerned a lawyer's authority to file an appeal; its
   statement about non-lawyers' filings is made in passing, quoting a court of
   appeals.
 * *Unger*, quoted for the rule, itself says it differs from the court of
-  appeals' decision in this case because Lohmann filed no answer. The Court's
-  step from a written answer to an appearance in person is new.
+  appeals' decision in this case because Lohmann filed no answer. The cases the
+  opinion cites concern written filings; it cites none applying the rule to an
+  appearance in person.

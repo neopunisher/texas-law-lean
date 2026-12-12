@@ -24,16 +24,20 @@ and the 25-year minimum of § 22.021(f).
 (1998)). Lack of consent need not be shown for a child, whatever the accused's
 age (*In re T.V.T.* (Tex. 2023)). "Prohibited from marrying" in § 22.011(f)
 asks for facts that would be bigamy, not mere kinship (*Arteaga v. State*, 521
-S.W.3d 329 (2017)). The medical care defense reaches a mere inspection, not only
-treatment (*Cornet v. State*, 359 S.W.3d 217 (2012)).
+S.W.3d 329 (2017)). The medical care defense does not turn on the actor's occupation
+(*Cornet v. State*, 359 S.W.3d 217 (2012), Part II.A.i, the opinion of the
+Court). That a mere inspection, not only treatment, can raise it is Part II.A.ii
+of *Cornet*, joined by four judges only: a plurality.
 
 **Where earlier texts come from.** The enrolled bills (struck and underlined
 words): 73R S.B. 1067 (the law before and after 1 September 1994), 74R S.B. 15,
 79R S.B. 6, 80R H.B. 8, 81R H.B. 549, 82R S.B. 24, 84R H.B. 2589, 85R H.B. 29
 and H.B. 1808, 86R H.B. 667 and S.B. 1259, 87R S.B. 1164 and H.B. 3607, 89R
 H.B. 1422 and H.B. 3073. Opinions quoting old words: *Victory* and *Roof*
-(§ 21.11 and former § 21.01(2)), *Lewis* (the grade before 1981), *Pizzo* (the
-words before 1 September 2001). The acts of 1995 ch. 273, 1997, 1999, 2001 and
+(§ 21.11 and former § 21.01(2)), *Bowles v. State*, 550 S.W.2d 84 (1977)
+(former § 21.11(c), the one grade before 1981), *Arroyo v. State*, 559 S.W.3d
+484 (2018) (§ 21.01(2) as amended in 1979), *Lewis* (the grade before 1981),
+*Pizzo* (the words before 1 September 2001). The acts of 1995 ch. 273, 1997, 1999, 2001 and
 2003 are not held; where one of them may have changed a clause the dated rules
 answer `none` for the days it could affect.
 
@@ -178,7 +182,13 @@ structure Facts where
   § 22.011(c)(2)): enter `false` for them. -/
   married : Bool := false
   /-- Months by which the actor is older than the other person; `0` if not
-  older. "not more than three years" is at most `36`. -/
+  older. "not more than three years" is at most `36`.
+
+  **Set it for every child.** The age defenses of §§ 22.011(e)(2) and 21.11(b)
+  are affirmative defenses, but at the default `0`, with the other defaults,
+  they are raised: under § 22.011 for a child of 14 to 16, and under § 21.11,
+  which has no age floor, for any child under 17. For an adult actor enter the
+  difference (`240`, say), even where the case does not dwell on it. -/
   monthsActorOlder : Nat := 0
   /-- The actor believed the child was 17 or older. -/
   actorBelievedVictimAdult : Bool := false
@@ -196,8 +206,9 @@ structure Facts where
   actorMarriedToAnother : Bool := false
   /-- The actor knew the other person was married to someone else. § 25.01(a)(2) -/
   knewVictimMarriedToAnother : Bool := false
-  /-- "the conduct consisted of medical care for the child" (an examination is
-  enough, *Cornet*). § 22.011(d) -/
+  /-- "the conduct consisted of medical care for the child". § 22.011(d). The
+  words do not say whether a mere inspection counts; enter `true` for one on the
+  view of the *Cornet* plurality (Part II.A.ii). -/
   medicalCare : Bool := false
   /-- There was contact between the child's anus or sexual organ and "the mouth,
   anus, or sexual organ of the actor or a third party". § 22.011(d) -/
@@ -719,7 +730,9 @@ From 1 September 2001, § 21.11(c). Before, § 21.01(2): "any touching of the
 anus, breast, or any part of the genitals of another person with intent to
 arouse or gratify" (through clothing: `CaseLaw.throughClothingBefore2001`);
 before 27 August 1979 a breast counted only if "of a female 10 years or older"
-(*Victory*). A child touching the actor with no touching of the child's own
+(*Victory*). The amendment effective that day (Acts 1979, ch. 168) made it the
+breast "of another person", of any age and either sex (the words as quoted in
+*Arroyo v. State*). A child touching the actor with no touching of the child's own
 parts is not decided before 2001 (`CaseLaw.childTouchesActorBefore2001`). -/
 def sexualContactOn (d : Day) (x : Facts) : Option Bool :=
   if !x.intentToArouse then some false
@@ -728,9 +741,7 @@ def sexualContactOn (d : Day) (x : Facts) : Option Bool :=
     anyOf
       [some (x.touchedAnusOrGenitals && !x.touchingByChild),
        if !x.touchedBreast || x.touchingByChild then some false
-       else if date 1981 9 1 ≤ d || (!x.victimMale && decide (10 ≤ x.victimAge)) then some true
-       else if d < date 1979 8 27 then some false
-       else none,
+       else some (decide (date 1979 8 27 ≤ d) || (!x.victimMale && decide (10 ≤ x.victimAge))),
        if x.touchedChildWithIntimatePart then none else some false]
 
 /-- § 21.11(a)(1) on day `d`. -/
@@ -758,15 +769,19 @@ def offense2111On (d : Day) (x : Facts) : Option Bool :=
   if d < date 1974 1 1 then none else
   allOf [anyOf [s2111a1On d x, s2111a2On d x], (defense2111On d x).map (!·)]
 
-/-- § 21.11(d) on day `d`. By contact: third degree before 1 September 1981
-(*Lewis v. State*), second from then. By exposure: third; the grade before 1981
-is not read. -/
+/-- § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An
+offense under this section is a felony of the third degree" (quoted in *Bowles
+v. State*), by contact or exposure (contact: also *Lewis v. State*). From then,
+second degree by contact and third by exposure; where the offense is made out by
+exposure and whether there was also an offense by contact is unknown, the higher
+grade is unknown, so `none`. -/
 def grade2111On (d : Day) (x : Facts) : Option Grade :=
   if offense2111On d x != some true then none
-  else if s2111a1On d x == some true then
-    some (if d < date 1981 9 1 then .third else .second)
-  else if d < date 1981 9 1 then none
-  else some .third
+  else if d < date 1981 9 1 then some .third
+  else match s2111a1On d x with
+    | some true => some .second
+    | some false => some .third
+    | none => none
 
 /-! ### Boundaries -/
 
@@ -801,13 +816,18 @@ example :
                        touchingByChild := true, monthsActorOlder := 300 }
     offense2111On (date 2001 8 31) x = some false ∧ offense2111On (date 2001 9 1) x = some true := by
   decide
-/-- The breast of a boy: not sexual contact in 1978, contact in 1990, unknown in 1980. -/
+/-- The breast of a boy: not sexual contact until 27 August 1979; then third
+degree, and second from 1 September 1981. -/
 example :
     let x : Facts := { victimAge := 12, victimMale := true, intentToArouse := true,
                        touchedBreast := true, monthsActorOlder := 300 }
-    offense2111On (date 1978 1 1) x = some false ∧ offense2111On (date 1980 1 1) x = none ∧
-    grade2111On (date 1990 1 1) x = some .second := by
+    offense2111On (date 1979 8 26) x = some false ∧ grade2111On (date 1979 8 27) x = some .third ∧
+    grade2111On (date 1981 9 1) x = some .second := by
   decide
+/-- *Bowles*: indecency by exposure in December 1974 was a third degree felony. -/
+example : grade2111On (date 1974 12 2)
+    { victimAge := 10, intentToArouse := true, actorExposed := true, knewChildPresent := true,
+      monthsActorOlder := 240 } = some .third := by decide
 /-- A 1977 touching of the genitals: third degree then. -/
 example : grade2111On (date 1977 8 30)
     { victimAge := 12, intentToArouse := true, touchedAnusOrGenitals := true,
@@ -942,21 +962,38 @@ inductive Act where
 /-- Are `a` and `b`, both proved on one occasion with one complainant, separate
 offenses? `none`: not decided by the holdings recorded here.
 
+`distinctActs` is read only for two penetrations of the same orifice. It is the
+finding that they were two acts of penetration, not one act whose means the
+proof leaves in doubt. The statute ("causes the penetration of the anus or
+sexual organ of another person by any means") does not say which unit counts.
+
 * Penetrations of different orifices are separate (*Gonzales v. State*, 304
-  S.W.3d 838 (2010)); of one orifice by different means, one (*Jourdan v. State*,
-  428 S.W.3d 86 (2014)).
+  S.W.3d 838 (2010)).
+* One orifice, one act, however the proof says it was done: one offense
+  (*Jourdan v. State*, 428 S.W.3d 86 (2014): "during the same transaction ...
+  regardless of the various manner and means").
+* One orifice, "separate acts of penetration with different instruments": two
+  (*Aekins v. State*, 447 S.W.3d 270 (2014), which reads *Jourdan* as the case
+  of one distinct act). The two penetration counts were not contested in
+  *Aekins*, so this carries less weight than its holding on contact. Separate
+  acts with the same instrument: `none`.
 * Contact with a different part, or with the same part by a different thing, is
   separate from a penetration (*Vick v. State*, 991 S.W.2d 830 (1999)); contact
-  merely on the way to it is not (*Aekins v. State*, 447 S.W.3d 270 (2014)).
+  merely on the way to it is not (*Aekins*).
 * Touching the breast, the genitals and the anus are separate (*Pizzo v. State*,
   235 S.W.3d 711 (2007)).
 * Exposure and contact are separate (*Loving v. State*, 401 S.W.3d 642 (2013);
   *Speights v. State*, No. PD-0543-14 (2015)); exposure may be subsumed in a
   penetration it was part of (*Patterson v. State*, 152 S.W.3d 88 (2004)). -/
-def separateOffenses : Act → Act → Option Bool
-  | .penetration p _, .penetration q _ => some (p != q)
-  | .penetration p b, .contact q c w => some (!(w && p == q && b == c))
-  | .contact q c w, .penetration p b => some (!(w && p == q && b == c))
+def separateOffenses (a b : Act) (distinctActs : Bool := false) : Option Bool :=
+  match a, b with
+  | .penetration p i, .penetration q j =>
+    if p != q then some true
+    else if !distinctActs then some false
+    else if i != j then some true
+    else none
+  | .penetration p i, .contact q c w => some (!(w && p == q && i == c))
+  | .contact q c w, .penetration p i => some (!(w && p == q && i == c))
   | .contact p _ _, .contact q _ _ => if p != q then some true else none
   | .exposure _, .contact _ _ _ => some true
   | .contact _ _ _, .exposure _ => some true
@@ -969,14 +1006,18 @@ the act of exposure, not the number of children present. -/
 def exposureOffenses (actsOfExposure childrenPresent : Nat) : Nat :=
   if childrenPresent = 0 then 0 else actsOfExposure
 
-theorem separateOffenses_symm (a b : Act) : separateOffenses a b = separateOffenses b a := by
+theorem separateOffenses_symm (a b : Act) (d : Bool) :
+    separateOffenses a b d = separateOffenses b a d := by
   cases a <;> cases b <;> simp [separateOffenses, bne_comm]
 
--- Anal and vaginal intercourse in one incident: two. Finger then penis in one orifice: one.
+-- Anal and vaginal intercourse in one incident: two. One penetration of one orifice, by finger
+-- or penis: one. Two separate penetrations of it with those two: two.
 example : separateOffenses (.penetration .anus .sexualOrgan)
       (.penetration .sexualOrgan .sexualOrgan) = some true ∧
     separateOffenses (.penetration .sexualOrgan .hand)
-      (.penetration .sexualOrgan .sexualOrgan) = some false := by decide
+      (.penetration .sexualOrgan .sexualOrgan) = some false ∧
+    separateOffenses (.penetration .sexualOrgan .hand)
+      (.penetration .sexualOrgan .sexualOrgan) (distinctActs := true) = some true := by decide
 -- One exposure before three children: one offense.
 example : exposureOffenses 1 3 = 1 := by decide
 

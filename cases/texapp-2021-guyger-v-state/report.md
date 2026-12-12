@@ -12,20 +12,32 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Mistake of fact did not apply: her mistake did not negate the intent to kill (the instruction was not warranted)  
   `mistakeRaisedOn committed guygerMistake = some false`
+  — dated rule: checked against the text in force on 2018-09-06; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 446: PE 46.02, PE 46.05; 2019-09-01 H.B. 4170: PE 46.05; 2021-09-01 H.B. 1927: PE 46.02; and 8 more
 - ✓ proved: Murder stands (she testified she intended to kill)  
   `homicideAfterMistakeOn committed Culpability.intentional guygerMistake = some (some Homicide.murder)`
+  — dated rule: checked against the text in force on 2018-09-06; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 446: PE 46.02, PE 46.05; 2019-09-01 H.B. 4170: PE 46.05; 2021-09-01 H.B. 1927: PE 46.02; and 8 more
 - ✓ rejected by the court; the rules agree: Appellant: if neither her mistake nor her belief was reasonable, she was guilty only of criminally negligent homicide  
   `homicideAfterMistakeOn committed Culpability.intentional guygerMistake =
   some (some Homicide.criminallyNegligentHomicide)`
   — the rules give `some (some (PE.SelfDefense.Homicide.murder))`; the rejected result was `some (some (PE.SelfDefense.Homicide.criminallyNegligentHomicide))`
+  — dated rule: checked against the text in force on 2018-09-06; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 446: PE 46.02, PE 46.05; 2019-09-01 H.B. 4170: PE 46.05; 2021-09-01 H.B. 1927: PE 46.02; and 8 more
 - ✓ proved: Self-defense was submitted to the jury: her own account raises it (trial court, not an appellate holding)  
   `selfDefenseRaised guyger = true`
+  — other cited sections amended since: 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 446: PE 46.02, PE 46.05; 2019-09-01 H.B. 4170: PE 46.05; 2021-09-01 H.B. 1927: PE 46.02; and 8 more
 - ✓ proved: The § 9.32(b) presumption of reasonableness did not help her  
   `presumedOn committed guyger = some false`
+  — dated rule: checked against the text in force on 2018-09-06; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 446: PE 46.02, PE 46.05; 2019-09-01 H.B. 4170: PE 46.05; 2021-09-01 H.B. 1927: PE 46.02; and 8 more
 - ✓ proved: The evidence supports the jury's rejection of self-defense  
   `justifiedOn committed guyger = some false`
+  — dated rule: checked against the text in force on 2018-09-06; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 446: PE 46.02, PE 46.05; 2019-09-01 H.B. 4170: PE 46.05; 2021-09-01 H.B. 1927: PE 46.02; and 8 more
 - ✓ proved: Her admission that she could have taken cover and called for backup could count against her: § 9.32(d) does not protect one with no right to be there  
   `retreatMayBeConsidered guyger = true`
+  — other cited sections amended since: 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 446: PE 46.02, PE 46.05; 2019-09-01 H.B. 4170: PE 46.05; 2021-09-01 H.B. 1927: PE 46.02; and 8 more
 
 ## TxLaw.Rules.PE.SelfDefense
 
@@ -86,8 +98,12 @@ date 2018 9 6
 | `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v2007)` | S.B. 378 § 5(a): an offense is committed before the effective date "if any element of the offense occurs before the effective date", so `d` is the day of the first element. |
 | `SelfDefense.s9_31a_1995` | `false` | Former § 9.31(a): no presumption. (b)–(d) read as now. |
 | `SelfDefense.s9_32a_1995` | `false` | Former § 9.32: (a)(2) "if a reasonable person in the actor's situation would not have retreated", not applied, by former (b), against one committing unlawful entry in the actor's habitation. |
-| `SelfDefense.presumedOn` | `some false` | The presumption on the day: the 1995 text had none. |
-| `SelfDefense.justifiedOn` | `some false` | The justification under the text in force on the day; `none` before 1995. |
+| `SelfDefense.justified_1995` | `false` | §§ 9.31 and 9.32 as the 1995 acts left them. |
+| `SelfDefense.presumedOn` | `some false` | The presumption on the day: the texts before 2007 had none. |
+| `SelfDefense.justifiedOn` | `some false` | The justification under the text in force on the day; `none` before 1974. |
+| `SelfDefense.selfDefenseRaisedOn` | `some true` | `selfDefenseRaised` under the text in force on the day. Whether "a reasonable person in the actor's situation would not have retreated" was for the jury as reasonableness is, so both are taken as found; the 2007 text does not ask the first. |
+
+**Amended since 2018-09-06** (the shooting); rows that take no date read today's text: 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 446: PE 46.02, PE 46.05; 2019-09-01 H.B. 4170: PE 46.05; 2021-09-01 H.B. 1927: PE 46.02; 2021-09-01 H.B. 2112: PE 46.02; 2021-09-01 S.B. 550: PE 46.02; 2021-09-01 H.B. 957: PE 46.05; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 947: PE 19.04; 2025-01-01 H.B. 4504: PE 1.07; 2025-09-01 S.B. 1596: PE 46.05
 
 Open questions these results assume an answer to:
 
@@ -123,6 +139,8 @@ date 2018 9 6
 | `SelfDefense.mistakeRaisedOn` | `some false` | § 8.02 as it has read since 1 September 1994; `none` before. |
 | `SelfDefense.s8_02aOn` | `some false` | Whether the defense is made out, under § 8.02 as it read on the day. |
 | `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v2007)` | S.B. 378 § 5(a): an offense is committed before the effective date "if any element of the offense occurs before the effective date", so `d` is the day of the first element. |
+
+**Amended since 2018-09-06** (the shooting); rows that take no date read today's text: 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 446: PE 46.02, PE 46.05; 2019-09-01 H.B. 4170: PE 46.05; 2021-09-01 H.B. 1927: PE 46.02; 2021-09-01 H.B. 2112: PE 46.02; 2021-09-01 S.B. 550: PE 46.02; 2021-09-01 H.B. 957: PE 46.05; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 947: PE 19.04; 2025-01-01 H.B. 4504: PE 1.07; 2025-09-01 S.B. 1596: PE 46.05
 
 Open questions these results assume an answer to:
 

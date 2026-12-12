@@ -193,7 +193,26 @@ the defendant on community supervision for any period permitted under Articles
 42A.053(d) and (f)". **A choice:** the literal reading, floor (d)(1) alone:
 42A.055(c) names (d) and (f) only, and (e) is limited to supervision "under this
 article" (42A.053). Whether (e) also binds the jury case is not settled by the
-text (see `jury_floor_omits_e`). -/
+text (see `jury_floor_omits_e`).
+
+The other side: (e) begins "Notwithstanding Subsection (d)", so it can be
+argued that under five years is not a period "permitted under" 42A.053(d) for
+such a felony.
+
+Earlier text (former art. 42.12; no dated rule is modelled, because the words
+of its § 3(f) are not in this project). § 4(b) likewise named only §§ 3(b) and
+3(c). Before H.B. 1678 (80th Leg., 2007), § 3(b) opened "Except as provided by
+Subsection (f)", so the provision § 4(b) pointed to itself gave way to § 3(f);
+H.B. 1678 struck those words for a defendant initially placed on community
+supervision on or after 1 September 2007. By contrast, H.B. 1887 (80th Leg.)
+wrote the vehicle burglary floor twice, as § 3(h) for the judge and § 4(f) for
+the jury. H.B. 2299 (2015), which made 42A.053(e) out of the former article,
+says "no substantive change in the law is intended" (§ 4.01).
+
+*Mayes v. State*, No. PD-1633-10 (Tex. Crim. App. 2011), applying former art.
+42.12, said a jury charged with a five-year minimum on its recommendation "was
+properly instructed"; the opinion does not discuss whether § 4(b) reached
+§ 3(f). -/
 def minJury (o : Offense) : Option Nat := d1 o
 
 /-- 42A.103(a), first sentence: "In a felony case, the period of deferred
@@ -489,7 +508,9 @@ def juryCaseFiveYearFloor : OpenQuestion where
     of art. 42A.053(e) for a felony described by art. 42A.453(b), which applies \
     \"under this article\", also bind the jury-recommended case?"
   assumed := "No: `minJury` is the (d)(1) minimum alone, so a third degree felony \
-    described by 42A.453(b) has a two-year floor on a jury recommendation."
+    described by 42A.453(b) has a two-year floor on a jury recommendation. Against it: \
+    Mayes v. State (Tex. Crim. App. 2011), applying former art. 42.12, stated a five-year \
+    minimum for a jury recommendation without discussing this point."
 
 /-- `a753`, `cap753`, `no_ceiling_iff` and `stateJail_deferred_no_753_ceiling` depend on this. -/
 def stateJailExtensionCeiling : OpenQuestion where

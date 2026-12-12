@@ -13,13 +13,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, fails under today's text: The indictment states an offense under § 46.04(a), a third degree felony  
   `offenses04 mason possession = [Grade.third]`
   — the rules give `[]`, the claim says `[Grade.third]`
-  — amended since 1996-09-06 and not accounted for: 1997-06-20 (act): PE 46.02; 1997-09-01 (act): PE 46.02; 1997-09-01 H.B. 1815: PE 46.02; 2003-09-01 H.B. 2730: PE 46.04; 2021-09-01 H.B. 1927: PE 46.02
-  — other cited sections amended since: 1997-09-01 (act): PE 22.01; 1999-09-01 (act): PE 22.01; 1999-09-01 H.B. 3167: PE 46.01; 2001-09-01 (act): PE 42.01; and 7 more
+  — amended since 1996-09-06 and not accounted for: 1997-06-20 (act): PE 46.02; 1997-09-01 (act): PE 46.02; 2001-09-01 (act): PE 46.04; 2003-09-01 (act): PE 46.04; 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 H.B. 2730: PE 46.04; and 8 more
+  — other cited sections amended since: 1997-09-01 (act): PE 22.01; 1999-09-01 (act): PE 22.01, PE 46.01; 2001-09-01 (act): PE 42.01; 2003-09-01 (act): PE 22.01, PE 22.07, PE 42.01; and 37 more
 - ◌ stale, fails under today's text: Court of appeals: former § 46.05 controls, so the facts are no offense under § 46.04  
   `offenses04 mason possession = []`
   — the rules give `[]`; the rejected result was `[]`
-  — amended since 1996-09-06 and not accounted for: 1997-06-20 (act): PE 46.02; 1997-09-01 (act): PE 46.02; 1997-09-01 H.B. 1815: PE 46.02; 2003-09-01 H.B. 2730: PE 46.04; 2021-09-01 H.B. 1927: PE 46.02
-  — other cited sections amended since: 1997-09-01 (act): PE 22.01; 1999-09-01 (act): PE 22.01; 1999-09-01 H.B. 3167: PE 46.01; 2001-09-01 (act): PE 42.01; and 7 more
+  — amended since 1996-09-06 and not accounted for: 1997-06-20 (act): PE 46.02; 1997-09-01 (act): PE 46.02; 2001-09-01 (act): PE 46.04; 2003-09-01 (act): PE 46.04; 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 H.B. 2730: PE 46.04; and 8 more
+  — other cited sections amended since: 1997-09-01 (act): PE 22.01; 1999-09-01 (act): PE 22.01, PE 46.01; 2001-09-01 (act): PE 42.01; 2003-09-01 (act): PE 22.01, PE 22.07, PE 42.01; and 37 more
 
 ## TxLaw.Rules.PE.UnlawfulCarryingWeapons
 
@@ -99,7 +99,7 @@ Facts as formalized:
 | `UnlawfulCarryingWeapons.a7Sentence` | `{ grade := Grade.third, minYears := none }` | The sentence for an (a-7) offense. **A choice:** when (e)(1) and (e)(2) both apply, (e)(1) governs (the higher). See `e_gives_two_grades`, `CaseLaw.a7TwoBars`. |
 | `UnlawfulCarryingWeapons.offenses02` | `[]` | § 46.02(b), (d): (a-4) is Class C; the rest but (a-7) are Class A. |
 
-**Amended since 1996-09-06** (the firearm was possessed); rows that take no date read today's text: 1997-06-20 (act): PE 46.02; 1997-09-01 (act): PE 22.01, PE 46.02; 1997-09-01 H.B. 1815: PE 46.02; 1999-09-01 (act): PE 22.01; 1999-09-01 H.B. 3167: PE 46.01; 2001-09-01 (act): PE 42.01; 2003-09-01 (act): PE 22.01, PE 22.07; 2003-09-01 H.B. 2018: PE 22.01, PE 22.07; 2003-09-01 H.B. 359: PE 42.01; 2003-09-01 H.B. 2730: PE 46.04; 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; and 3 more
+**Amended since 1996-09-06** (the firearm was possessed); rows that take no date read today's text: 1997-06-20 (act): PE 46.02; 1997-09-01 (act): PE 22.01, PE 46.02; 1999-09-01 (act): PE 22.01, PE 46.01; 2001-09-01 (act): PE 42.01, PE 46.04; 2003-09-01 (act): PE 22.01, PE 22.07, PE 42.01, PE 46.04; 2005-09-01 H.B. 2018: PE 22.01, PE 22.07; 2005-09-01 S.B. 91: PE 22.01; 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34; 2009-09-01 H.B. 2066: PE 22.01; and 38 more
 
 Open questions these results assume an answer to:
 

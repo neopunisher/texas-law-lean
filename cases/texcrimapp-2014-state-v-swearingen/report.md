@@ -10,17 +10,27 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Biological material merely probable: the ligature does not qualify  
+- ◌ stale, holds under today's text: Biological material merely probable: the ligature does not qualify  
   `Option.map (fun x => eligibleIn x ligature.item) (versionOn filed) = some false`
-- ✓ proved: The fingernail scrapings qualify as evidence  
+  — amended since 2013-01-01 and not accounted for: 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; 2025-01-01 H.B. 4504: CR 38.43
+  — other cited sections amended since: 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 S.B. 1287: CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2015-09-01 H.B. 1549: GV 411.148; and 12 more
+- ◌ stale, holds under today's text: The fingernail scrapings qualify as evidence  
   `Option.map (fun x => eligibleIn x scrapings.item) (versionOn filed) = some true`
-- ✓ proved: No testing of the ligature  
+  — amended since 2013-01-01 and not accounted for: 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; 2025-01-01 H.B. 4504: CR 38.43
+  — other cited sections amended since: 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 S.B. 1287: CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2015-09-01 H.B. 1549: GV 411.148; and 12 more
+- ◌ stale, holds under today's text: No testing of the ligature  
   `Option.map (fun x => mustOrderIn x ligature) (versionOn filed) = some false`
-- ✓ proved: No testing of the fingernail scrapings  
+  — amended since 2013-01-01 and not accounted for: 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; 2025-01-01 H.B. 4504: CR 38.43
+  — other cited sections amended since: 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 S.B. 1287: CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2015-09-01 H.B. 1549: GV 411.148; and 12 more
+- ◌ stale, holds under today's text: No testing of the fingernail scrapings  
   `Option.map (fun x => mustOrderIn x scrapings) (versionOn filed) = some false`
-- ✓ rejected by the court; the rules agree: Trial court: testing of the ligature ordered  
+  — amended since 2013-01-01 and not accounted for: 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; 2025-01-01 H.B. 4504: CR 38.43
+  — other cited sections amended since: 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 S.B. 1287: CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2015-09-01 H.B. 1549: GV 411.148; and 12 more
+- ◌ stale, holds under today's text: Trial court: testing of the ligature ordered  
   `Option.map (fun x => mustOrderIn x ligature) (versionOn filed) = some true`
   — the rules give `some false`; the rejected result was `some true`
+  — amended since 2013-01-01 and not accounted for: 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; 2025-01-01 H.B. 4504: CR 38.43
+  — other cited sections amended since: 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 S.B. 1287: CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2015-09-01 H.B. 1549: GV 411.148; and 12 more
 - ✓ proved: Comparison only: the ligature would qualify as evidence today  
   `today = true`
 
@@ -55,8 +65,12 @@ Facts as formalized:
 | `DnaTesting.showingA2` | `false` | (a)(2): both, by a preponderance of the evidence. |
 | `DnaTesting.mustOrder` | `some false` | `mustOrderIn` the version for the motion's filing day. |
 
+**Amended since 2013-01-01** (the motion was filed); rows that take no date read today's text: 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43, GV 411.148; 2015-09-01 S.B. 1287: CR 38.43, CR 64.03; 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2017-06-15 H.B. 3872: CR 64.01, CR 64.03; 2017-09-01 H.B. 238: GV 411.1471; 2017-09-01 S.B. 1488: GV 411.1471; 2017-09-01 S.B. 1304: GV 411.151; 2019-09-01 H.B. 8: CR 38.43; 2019-09-01 H.B. 1399: GV 411.1471; 2019-09-01 H.B. 979: GV 411.1471; and 7 more
+
 Open questions these results assume an answer to:
 
+- HB 3872 (2017) has no clause saying which motions it applies to. Do its faulty-laboratory rules reach a motion filed before 15 June 2017 and still pending?  
+  *Assumed:* No: like the earlier acts, by the day of filing (`versionOn`).
 - Does art. 64.03(b-1) require testing of faulty-laboratory evidence although (a) allows testing "only if" the (a)(2) showing is made?  
   *Assumed:* Yes: (b-1) is the later and more specific rule (`mustOrderIn`).
 - Does "would not have been convicted" let testing be ordered to show only that the person would have received a lesser sentence?  

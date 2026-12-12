@@ -12,6 +12,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Evidence sufficient: aggravated assault (third degree) by striking with a handgun  
   `aggravatedGradeOn committed miller = Outcome.offense Grade.third`
+  — dated rule: checked against the text in force on 1975-01-01; the 130 later amendments to its sections are accounted for
+  — other cited sections amended since: 1975-09-01 (act): PE 1.07, PE 6.01; 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; and 49 more
 
 ## TxLaw.Rules.PE.AssaultGrading
 
@@ -30,6 +32,7 @@ Facts as formalized:
               seriousMental := false,
               seriousPhysicalDeficiency := false,
               deformity := false,
+              disfigurement := false,
               brainOrSpineInjury := false,
               vegetativeOrParalysis := false },
   injuryMens := some (TxLaw.Rules.PE.AssaultGrading.Mens.intentional),
@@ -130,10 +133,12 @@ date 1975 1 1
 | `AssaultGrading.s2202a2_1974` | `false` | § 22.02(a)(2) of 1974: "causes bodily injury to a peace officer in the lawful discharge of official duty when he knows or has been informed the person assaulted is a peace officer" (with (b): presumed from a distinctive uniform). |
 | `AssaultGrading.aggravatedGradeOn` | `PE.AssaultGrading.Outcome.offense (Grade.third)` | Aggravated assault on day `d`. The 1974 offense was a third degree felony with no exceptions; the 1994 text made it second degree with first degree ones. |
 | `AssaultGrading.aggravatedGrade` | `PE.AssaultGrading.Outcome.offense (Grade.second)` | § 22.02 as it reads now. |
-| `AssaultGrading.s2204a` | `false` | (a): "intentionally, knowingly, recklessly, or with criminal negligence, by act or intentionally, knowingly, or recklessly by omission, causes" the harm. |
 | `AssaultGrading.s2204a_1974` | `false` | The 1974 § 22.04(a): conduct "that causes serious bodily injury, serious physical or mental deficiency or impairment, or deformity to a child who is 14 years of age or younger"; (b) second degree, whatever the mental state. |
+| `AssaultGrading.s2204a` | `false` | (a): "intentionally, knowingly, recklessly, or with criminal negligence, by act or intentionally, knowingly, or recklessly by omission, causes" the harm. Before 1 September 1989 the words were "by act or omission", so a negligent omission counted. Before 29 August 1977 this is the 1974 text for an act; `false` there for an omission means not written, not an acquittal. |
 | `AssaultGrading.injuryGradeOn` | `PE.AssaultGrading.Outcome.noOffense` | Injury to a child, elderly or disabled individual on day `d`. |
 | `AssaultGrading.injuryGrade` | `PE.AssaultGrading.Outcome.noOffense` | § 22.04 as it reads now. |
+
+**Amended since 1975-01-01** (the offense was committed (not in the opinion; 1974 code)); rows that take no date read today's text: 1975-09-01 (act): PE 1.07, PE 6.01; 1977-07-22 (act): PE 22.01; 1977-08-29 (act): PE 1.07, PE 22.04; 1979-08-27 (act): PE 1.07, PE 22.01, PE 22.04; 1979-09-01 (act): PE 1.07, PE 22.01, PE 22.02; 1981-09-01 (act): PE 22.04; 1983-09-01 (act): PE 22.01, PE 22.02, PE 25.07; 1985-09-01 (act): PE 22.02, PE 25.07; 1987-04-14 (act): PE 22.02; 1987-09-01 (act): PE 1.07, PE 22.01, PE 22.02, PE 25.07; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 22.01, PE 22.02, PE 22.04, PE 25.07; and 70 more
 
 Open questions these results assume an answer to:
 

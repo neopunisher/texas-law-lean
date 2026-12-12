@@ -17,7 +17,8 @@ def omitted : Instruction := { subject := .lawOfTheCase, requested := false }
 
 /-- The application paragraph applied the law on the indicted theory but did not
 require a finding of no effective consent. -/
-def charge : Review := { trial := trialDay, appealDecided := decided, complaint := none }
+def charge : Review :=
+  { trial := trialDay, appealDecided := decided, complaint := none, elementOmitted := true }
 
 #rules charge omitted
 

@@ -32,7 +32,9 @@ def motion : Rule91a.Motion := {}
 
 /-! ### What the petition points to
 
-Each entry's `similar` is the Court's characterization. -/
+For the calls and the property crimes, `similar` follows the Court; for
+shootings elsewhere it is conceded to the plaintiffs, since the Court rejects
+them for where they happened. -/
 
 /-- Mass shootings at malls in other states, some run by Relators. -/
 def otherMalls : PremisesCrime.Prior := { actualCrime := true, onOrNear := false, similar := true }
@@ -44,7 +46,7 @@ def otherCities : PremisesCrime.Prior := { actualCrime := true, onOrNear := fals
 def policeCalls : PremisesCrime.Prior := { actualCrime := false, onOrNear := true, similar := false }
 
 /-- A "shooting" call to the fire department about a week before. -/
-def shootingCall : PremisesCrime.Prior := { actualCrime := false, onOrNear := true, similar := true }
+def shootingCall : PremisesCrime.Prior := { actualCrime := false, onOrNear := true, similar := false }
 
 /-- Unspecified "violence, burglaries, and other crimes" at and around the Outlets. -/
 def propertyCrimes : PremisesCrime.Prior := { actualCrime := true, onOrNear := true, similar := false }

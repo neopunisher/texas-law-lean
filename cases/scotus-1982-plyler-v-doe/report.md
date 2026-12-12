@@ -12,13 +12,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Former § 21.031 withheld state school funds for children not legally admitted  
   `textFundedOn school1977 child = some false`
+  — dated rule: checked against the text in force on 1977-09-01; the 34 later amendments to its sections are accounted for
+  — other cited sections amended since: 1995-05-30 (act): ED 25.002, ED 25.085; 1997-09-01 (act): ED 25.002, ED 25.085; 1999-06-18 (act): ED 25.085; 1999-09-01 (act): ED 25.085; and 10 more
 - ✓ proved: Former § 21.031 did not require a district to admit the child free  
   `textMustAdmitOn school1977 child = some false`
+  — dated rule: checked against the text in force on 1977-09-01; the 34 later amendments to its sections are accounted for
+  — other cited sections amended since: 1995-05-30 (act): ED 25.002, ED 25.085; 1997-09-01 (act): ED 25.002, ED 25.085; 1999-06-18 (act): ED 25.085; 1999-09-01 (act): ED 25.085; and 10 more
 - ✓ proved: Texas may not deny this child the free public education it offers other resident children  
   `mustAdmitOn school1977 child = some true`
+  — dated rule: checked against the text in force on 1977-09-01; the 34 later amendments to its sections are accounted for
+  — other cited sections amended since: 1995-05-30 (act): ED 25.002, ED 25.085; 1997-09-01 (act): ED 25.002, ED 25.085; 1999-06-18 (act): ED 25.085; 1999-09-01 (act): ED 25.085; and 10 more
 - ✓ rejected by the court; the rules agree: The district's position: it may charge the child full tuition or keep the child out  
   `mustAdmitOn school1977 child = some false`
   — the rules give `some true`; the rejected result was `some false`
+  — dated rule: checked against the text in force on 1977-09-01; the 34 later amendments to its sections are accounted for
+  — other cited sections amended since: 1995-05-30 (act): ED 25.002, ED 25.085; 1997-09-01 (act): ED 25.002, ED 25.085; 1999-06-18 (act): ED 25.085; 1999-09-01 (act): ED 25.085; and 10 more
 - ✓ proved: The same holds for every school age from five through twenty  
   `((List.range 16).all fun i =>
     mustAdmitOn school1977
@@ -32,12 +40,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
           seeksDiploma := __src.seeksDiploma, homesteadStraddles := __src.homesteadStraddles }) ==
       some true) =
   true`
+  — dated rule: checked against the text in force on 1977-09-01; the 34 later amendments to its sections are accounted for
+  — other cited sections amended since: 1995-05-30 (act): ED 25.002, ED 25.085; 1997-09-01 (act): ED 25.002, ED 25.085; 1999-06-18 (act): ED 25.085; 1999-09-01 (act): ED 25.085; and 10 more
 - ✓ proved: The funds may not be withheld on account of the child's status  
   `fundedOn school1977 child = some true`
+  — dated rule: checked against the text in force on 1977-09-01; the 34 later amendments to its sections are accounted for
+  — other cited sections amended since: 1995-05-30 (act): ED 25.002, ED 25.085; 1997-09-01 (act): ED 25.002, ED 25.085; 1999-06-18 (act): ED 25.085; 1999-09-01 (act): ED 25.085; and 10 more
 - ✓ proved: Residence may still be required: a child living outside the district is not admitted by this holding  
   `mustAdmitOn school1977 outsideChild = some false`
+  — dated rule: checked against the text in force on 1977-09-01; the 34 later amendments to its sections are accounted for
+  — other cited sections amended since: 1995-05-30 (act): ED 25.002, ED 25.085; 1997-09-01 (act): ED 25.002, ED 25.085; 1999-06-18 (act): ED 25.085; 1999-09-01 (act): ED 25.085; and 10 more
 - ✓ proved: A citizen child was admitted free by the words themselves  
   `textMustAdmitOn school1977 citizen = some true`
+  — dated rule: checked against the text in force on 1977-09-01; the 34 later amendments to its sections are accounted for
+  — other cited sections amended since: 1995-05-30 (act): ED 25.002, ED 25.085; 1997-09-01 (act): ED 25.002, ED 25.085; 1999-06-18 (act): ED 25.085; 1999-09-01 (act): ED 25.085; and 10 more
 
 ## TxLaw.Rules.ED.PublicSchoolAdmission
 
@@ -87,6 +103,8 @@ date 1977 9 1
 | `PublicSchoolAdmission.s25_001b_residence` | `true` | § 25.001(b)(1)–(10): the ten residence bases. |
 | `PublicSchoolAdmission.s25_001b_shall` | `true` | § 25.001(b): the board "shall admit ... free of tuition a person who is over five and younger than 21", on one of those bases. "Over five" is read as having reached the fifth birthday. |
 | `PublicSchoolAdmission.s25_001b_may` | `false` | § 25.001(b): the board "may admit a person who is at least 21 years of age and under 26 ... for the purpose of completing the requirements for a high school diploma", if one of (1)–(10) is met. |
+
+**Amended since 1977-09-01** (the district's tuition policy and the suit (September 1977)); rows that take no date read today's text: 1995-05-30 (act): ED 25.001, ED 25.002, ED 25.085; 1997-09-01 (act): ED 25.001, ED 25.002, ED 25.085; 1999-06-18 (act): ED 25.085; 1999-09-01 (act): ED 25.001, ED 25.085; 2001-09-01 (act): ED 25.002; 2003-06-20 (act): ED 25.001, ED 25.085; 2003-09-01 (act): ED 25.002; 2005-05-27 H.B. 25: ED 25.001, ED 25.002; 2005-06-18 H.B. 283: ED 25.001; 2007-05-10 H.B. 566: ED 25.085; 2007-06-15 H.B. 1137: ED 25.001, ED 25.085; 2013-09-01 H.B. 2619: ED 25.001; and 14 more
 
 Open questions these results assume an answer to:
 

@@ -16,11 +16,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
     { trial := trialDay, appealDecided := decided, complaint := __src.complaint,
       defendantAskedForIt := __src.defendantAskedForIt, favorsDefendant := __src.favorsDefendant,
       convictsOnUnallegedTheory := __src.convictsOnUnallegedTheory, lawNeverApplied := __src.lawNeverApplied,
-      abstractOnly := __src.abstractOnly, contested := __src.contested, juryFoundItAnyway := __src.juryFoundItAnyway,
-      punishmentPhase := __src.punishmentPhase, minimumPunishment := __src.minimumPunishment }) =
+      elementOmitted := __src.elementOmitted, abstractOnly := __src.abstractOnly, contested := __src.contested,
+      juryFoundItAnyway := __src.juryFoundItAnyway, punishmentPhase := __src.punishmentPhase,
+      minimumPunishment := __src.minimumPunishment }) =
   some true`
-  — dated rule: checked against the text in force on 1980-01-01; the 58 later amendments to its sections are accounted for
-  — other cited sections amended since: 1981-09-01 (act): CR 44.29; 1983-09-01 (act): PE 22.021; 1985-09-01 (act): PE 12.42; 1987-08-31 (act): CR 44.29; and 23 more
+  — dated rule: checked against the text in force on 1980-01-01; the 144 later amendments to its sections are accounted for
+  — other cited sections amended since: 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; and 68 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -35,6 +36,7 @@ Facts as formalized:
   favorsDefendant := false,
   convictsOnUnallegedTheory := false,
   lawNeverApplied := true,
+  elementOmitted := false,
   abstractOnly := false,
   contested := true,
   juryFoundItAnyway := false,
@@ -44,10 +46,10 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.fundamental` | `true` | Before *Almanza*: "fundamental error", reversed without objection (*Williams v. State* (1977); *Cleland v. State* (1978)). |
+| `JuryChargeAndPunishment.fundamental` | `true` | Before *Almanza*: "fundamental error", reversed without objection: an unalleged theory or a law never applied (*Williams v. State* (1977); *Cleland v. State* (1978)), or an element left out of the application paragraph (*Evans*). |
 | `JuryChargeAndPunishment.reversal` | `some true` | `some true`: reversed. `some false`: affirmed. `none`: the court weighs the record (use `s3619` with what it found). Before *Almanza* an unobjected error that was not fundamental presented nothing: "All objections to the charge ... shall be made at the time of the trial" (art. 36.19). |
 
-**Amended since 1980-01-01** (the trial (stand-in: the opinion gives no trial date)); rows that take no date read today's text: 1981-09-01 (act): CR 44.29; 1983-09-01 (act): PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071; and 21 more
+**Amended since 1980-01-01** (the trial (stand-in: the opinion gives no trial date)); rows that take no date read today's text: 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; and 69 more
 
 Open questions these results assume an answer to:
 

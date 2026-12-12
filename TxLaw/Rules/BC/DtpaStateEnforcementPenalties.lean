@@ -12,7 +12,9 @@ Written from the official text as downloaded (current through 2025), read with
 17.48 (district and county attorneys). Three passes:
 
 1. **Types** – calendar dates, the suit, the facts behind a (c) penalty.
-2. **The text, clause by clause** – § 17.47(a), (c)(1)–(2), (d), (e), (f).
+2. **The text, clause by clause** – § 17.47(a), (c)(1)–(2), (d), (e), (f), and
+   the earlier (c)(1) (`c1MaxOn`): $20,000 per violation for an action the
+   division filed from September 1, 2003 through August 31, 2019.
 3. **Statements and proofs** – the $50,000 cap binds at five violations and
    resets with each penalty order; the elderly add-on starts on the 65th
    birthday as of the act; the two-year look-back computed two ways agrees and
@@ -211,6 +213,31 @@ def cMax (p : PenaltyFacts) : Cents := c1Max p + c2Max p
 def cMaxPerViolation (p : PenaltyFacts) : Cents :=
   c1Max p + (if c2Applies p then 250_000_00 * p.violations else 0)
 
+/-- (c)(1)'s limit per violation in the text governing an action the division
+filed on `filed`. S.B. 2140 (86th Leg., R.S., ch. 237), § 1, struck "$20,000"
+and put "$10,000"; its § 2 applies the change "only to an action filed by the
+consumer protection division ... on or after the effective date" (September 1,
+2019), and an earlier action "is governed by the law in effect on the date the
+action is filed". So the key is the filing date, not the date of the violation.
+The struck $20,000 is carried back to September 1, 2003, when the last earlier
+amendment (Acts 2003, ch. 360) took effect. `none` before that day: the words of
+the older text, and any saving clause of ch. 360, are not on hand. -/
+def c1RateOn (filed : Day) : Option Cents :=
+  if date 2019 9 1 ≤ filed then some 10_000_00
+  else if date 2003 9 1 ≤ filed then some 20_000_00
+  else none
+
+/-- (c)(1) for an action filed on `filed`. -/
+def c1MaxOn (filed : Day) (p : PenaltyFacts) : Option Cents :=
+  (c1RateOn filed).map (· * p.violations)
+
+/-- (c) for an action filed on `filed`. S.B. 2140 sets out (c)(2) unchanged. -/
+def cMaxOn (filed : Day) (p : PenaltyFacts) : Option Cents :=
+  (c1MaxOn filed p).map (· + c2Max p)
+
+/-- The section the dated rules account for. Its 2019 amendment changed only (c). -/
+def versioned : List (Code × String) := [(.BC, "17.47")]
+
 /-- (d): "a point two years prior to the institution of the action", with
 "year" as 12 consecutive months (§ 311.005(12)) counted back by § 311.014(c). -/
 def d_lookbackPoint (filed : Date) : Date :=
@@ -351,6 +378,17 @@ theorem leap_day_age_choice_matters :
     let on : Date := ⟨2025, 2, 28⟩
     ageAtLeast born on 65 = true ∧ ageByBirthdays born on = 64 := by
   decide
+
+/-- For an action filed on or after September 1, 2019, the dated rule is today's. -/
+theorem cMaxOn_current (filed : Day) (p : PenaltyFacts) (h : date 2019 9 1 ≤ filed) :
+    cMaxOn filed p = some (cMax p) := by
+  simp [cMaxOn, c1MaxOn, c1RateOn, cMax, c1Max, h]
+
+-- One violation: the day before S.B. 2140 took effect, the day it did, and the
+-- last day before the 2003 act, for which no words are on hand.
+example : c1MaxOn (date 2019 8 31) { violations := 1 } = some 20_000_00 := by decide
+example : c1MaxOn (date 2019 9 1) { violations := 1 } = some 10_000_00 := by decide
+example : c1MaxOn (date 2003 8 31) { violations := 1 } = none := by decide
 
 /-! ### Restitution, (d) -/
 

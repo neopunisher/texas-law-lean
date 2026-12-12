@@ -15,7 +15,7 @@ namespace Cases.TexasRightToLifeVVanStean
 def node : TxLaw.Authority.Node :=
   { key := "tex-2026-texas-right-to-life-v-van-stean", kind := .decision
     cite := "Tex. Right to Life v. Van Stean, No. 26-0099 (Tex. Nov. 20, 2026, corrected Dec. 4, 2026) (per curiam)"
-    supplies := "When limitations has ended any threat of suit, the challenge is dismissed whether or not standing ever existed; withdrawn, belated or unprevailed fee claims do not keep it alive, and the court of appeals' opinion is vacated."
+    supplies := "Where the plaintiffs concede that limitations has ended any threat of suit and the defendants say there never was standing, there is no controversy either way; withdrawn, belated or unprevailed fee claims do not keep it alive, and the court of appeals' opinion is vacated."
     source := "data/raw/scotx/2026-12-04/txt/260099pc_corrected.txt"
     words := "Whether there was never a justiciable controversy at all or there used to be one that has since evaporated, nothing remains in this case for the judiciary to resolve."
     restsOn := ["HS-171.208", "CP-27.009", "CP-30.022", "CP-37.009", "TRAP-56.2", "646_SW3d_815",
@@ -69,7 +69,8 @@ def appeal : MootedAppeal := { prevailingPartyMoots := true, publicImportance :=
   s208d lastAccrual decided = false
 
 #claim "Whether or not the plaintiffs ever had standing, no justiciable controversy remains" :
-  justiciable (controversy true) = false ∧ justiciable (controversy false) = false
+  justiciable (controversy true) = false ∧ justiciable (controversy false) = false ∧
+  justiciable ⟨false, true⟩ = false
 
 #claim "No fee claim keeps the case alive" :
   live (controversy true) feeClaims = false ∧ live (controversy false) feeClaims = false

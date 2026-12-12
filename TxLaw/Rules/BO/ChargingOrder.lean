@@ -72,7 +72,8 @@ exclusive remedy exempts the interest "as a practical matter". -/
 def exemptByExclusivity (otherLawExempts : Bool) : Bool :=
   otherLawExempts || permits .judgmentCreditor .turnoverOrSale == some false
 
-/-- The debtor's reading would exempt every interest, whatever other law says. -/
+/-- The debtor's reading exempts every LLC membership interest, whatever other
+law says: its definition unfolded, since the charging order is exclusive for all. -/
 theorem exclusivity_reading_exempts_all (b : Bool) : exemptByExclusivity b = true := by
   cases b <;> rfl
 

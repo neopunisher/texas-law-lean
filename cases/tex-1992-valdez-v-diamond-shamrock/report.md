@@ -15,8 +15,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
     (PR.MechanicsLienDeadlines.S003.e PR.MechanicsLienDeadlines.noHolidays
       (PR.MechanicsLienDeadlines.S052.derivative valdez)) =
   true`
-  — amended since 1986-08-31 and not accounted for: 1989-09-01 (act): PR 53.158; 1997-09-01 (act): PR 53.052, PR 53.056, PR 53.057; 1999-09-01 (act): PR 53.057, PR 53.158; 2011-09-01 H.B. 1390: PR 53.057; 2022-01-01 H.B. 2237: PR 53.052, PR 53.056, PR 53.057, PR 53.158
-  — other cited sections amended since: 1993-09-01 (act): PR 53.055; 1997-09-01 (act): PR 53.055; 1999-09-01 (act): PR 53.001, PR 53.055; 2022-01-01 H.B. 2237: PR 53.001, PR 53.003, PR 53.055; and 1 more
+  — amended since 1986-08-31 and not accounted for: 1989-09-01 (act): PR 53.052, PR 53.056, PR 53.057, PR 53.158; 1997-09-01 (act): PR 53.052, PR 53.056, PR 53.057, PR 53.158; 1999-09-01 (act): PR 53.057, PR 53.158; 2011-09-01 H.B. 1390: PR 53.057; 2022-01-01 H.B. 2237: PR 53.052, PR 53.056, PR 53.057, PR 53.158
+  — other cited sections amended since: 1989-09-01 (act): PR 53.055; 1993-09-01 (act): PR 53.055; 1997-09-01 (act): PR 53.001, PR 53.003, PR 53.055; 1999-09-01 (act): PR 53.001, PR 53.055; and 2 more
 
 ## TxLaw.Rules.PR.MechanicsLienDeadlines
 
@@ -41,7 +41,7 @@ Facts as formalized:
 | `MechanicsLienDeadlines.S052.dApplies` | `false` | Who (d) reaches. |
 | `MechanicsLienDeadlines.S052.derivative` | `{ year := 1986, month := 12, day := 15 }` | A derivative claimant's deadline. (b) yields to (c) and (d) by its own words ("Except as provided by Subsection (c) or (d)"). **A choice:** when both (c) and (d) reach a claim, (d) is taken, as the provision addressed to retainage; the text gives no order between them (`c_and_d_give_two_deadlines`). (d) reaches only "a lien for retainage": a claim mixing retainage with other unpaid amounts is split, the retainage part computed here with `retainage := true` and the rest with `retainage := false` under (b) or (c). |
 
-**Amended since 1986-08-31** (Valdez last performed work (August 1986)); rows that take no date read today's text: 1989-09-01 (act): PR 53.158; 1993-09-01 (act): PR 53.055; 1997-09-01 (act): PR 53.052, PR 53.055, PR 53.056, PR 53.057; 1999-09-01 (act): PR 53.001, PR 53.055, PR 53.057, PR 53.158; 2011-09-01 H.B. 1390: PR 53.057; 2022-01-01 H.B. 2237: PR 53.001, PR 53.003, PR 53.052, PR 53.055, PR 53.056, PR 53.057, PR 53.158; 2025-05-21 S.B. 929: PR 53.003
+**Amended since 1986-08-31** (Valdez last performed work (August 1986)); rows that take no date read today's text: 1989-09-01 (act): PR 53.052, PR 53.055, PR 53.056, PR 53.057, PR 53.158; 1993-09-01 (act): PR 53.055; 1997-09-01 (act): PR 53.001, PR 53.003, PR 53.052, PR 53.055, PR 53.056, PR 53.057, PR 53.158; 1999-09-01 (act): PR 53.001, PR 53.055, PR 53.057, PR 53.158; 2011-09-01 H.B. 1390: PR 53.057; 2022-01-01 H.B. 2237: PR 53.001, PR 53.003, PR 53.052, PR 53.055, PR 53.056, PR 53.057, PR 53.158; 2025-05-21 S.B. 929: PR 53.003
 
 Open questions these results assume an answer to:
 

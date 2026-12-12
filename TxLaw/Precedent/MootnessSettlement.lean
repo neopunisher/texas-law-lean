@@ -57,8 +57,9 @@ def moot (p : Posture) : Option Bool :=
   else some false
 
 /-- May the Court decide the merits? It has jurisdiction only when the appeal
-is not moot; whether to use it is its discretion, which no motion removes. -/
-def mayDecideMerits (p : Posture) : Bool := moot p == some false
+is not moot; whether to use it is its discretion, which no motion removes.
+`none` where `moot` is open. -/
+def mayDecideMerits (p : Posture) : Option Bool := (moot p).map (!·)
 
 /-- What the Court might do with the granted petition. -/
 inductive Course where
@@ -79,7 +80,7 @@ def canProceedBelow (p : Posture) : Course → Bool
 
 /-- With the whole case gone, there is nothing to decide. -/
 theorem settled_case_is_moot (p : Posture) (h : p.wholeCaseSettled = true) :
-    mayDecideMerits p = false := by
+    mayDecideMerits p = some false := by
   simp [mayDecideMerits, moot, h]
 
 /-- What the parties in *Zody* asked for cannot all be had: with the judgment

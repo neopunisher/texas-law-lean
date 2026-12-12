@@ -22,8 +22,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ rejected by the court; the rules agree: Trial court: counsel deliberately flouted the Court's limine  
   `Sanctions.survives flouted = true`
   — the rules give `false`; the rejected result was `true`
-- ✓ proved: A surviving ground does not save the sanction: it does not fit the offense  
-  `Sanctions.badFaithStands [brokeAgreement] = true ∧ Sanctions.fitsOffense sanction = false`
+- ✓ proved: Whether or not a breach of the agreement would support a sanction, this one does not fit the offense  
+  `Sanctions.fitsOffense sanction = false`
 - ✓ rejected by the court; the rules agree: Herring and the trial court: about $126,000 in second-trial fees was proper  
   `Sanctions.fitsOffense sanction = true`
   — the rules give `false`; the rejected result was `true`
@@ -31,8 +31,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `Sanctions.raised order.contention = true`
 - ✓ proved: Findings about Delta Equine's finances do not answer the skew, so payment had to be deferred  
   `Sanctions.mustDefer order = true`
-- ✓ proved: Counsel made to fund the second trial on top of the party's own costs skews the case (Mayfield)  
-  `Sanctions.skewedByAdvancingCosts true true = true`
+- ✓ proved: The skew alone, with no financial hardship or interference with counsel shown, is enough  
+  `Sanctions.mustDefer
+    (let __src := order;
+    { dueBeforeAppealableJudgment := __src.dueBeforeAppealableJudgment, contention := __src.contention,
+      promptHearing := __src.promptHearing, writtenFindingsOfNoImpairment := __src.writtenFindingsOfNoImpairment,
+      impairments := [Sanctions.Impairment.skewsTheCase] }) =
+  true`
 - ✓ rejected by the court; the rules agree: Court of appeals: appeal was an adequate remedy  
   `Sanctions.appealAdequate order = true`
   — the rules give `false`; the rejected result was `true`
@@ -65,7 +70,7 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `Precedent.Sanctions.survives` | `false` | *Brewer*, 601 S.W.3d at 717, as *In re Delta Equine Center* (Dec. 4, 2026) states it. *Brewer*'s own text there says that a decision lacking factual support is set aside and that conclusions of law do not bind the reviewing court; the words "erroneous determinations of law" were not found in it. |
+| `Precedent.Sanctions.survives` | `false` | *Brewer*, 601 S.W.3d at 717, as *In re Delta Equine Center* (Dec. 4, 2026) states it. *Brewer*'s own text there says that a decision lacking factual support is set aside and that conclusions of law do not bind the reviewing court. The legal-error half is *Delta Equine*'s paraphrase, which it does not put in quotation marks. |
 
 ## TxLaw.Precedent.Sanctions
 
@@ -108,5 +113,5 @@ Facts as formalized:
 |---|---|---|
 | `Precedent.Mandamus.abuseOfDiscretion` | `true` | *Walker*'s first requirement. |
 | `Precedent.Mandamus.adequateRemedyByAppeal` | `false` | *Walker*'s second requirement, as *Prudential* reads "adequate". |
-| `Precedent.Mandamus.writIssues` | `true` | Both requirements. |
+| `Precedent.Mandamus.writIssues` | `true` | Both requirements, for the abuse-of-discretion ground. *Walker*'s other ground, violation of a duty imposed by law, is not modelled. |
 

@@ -17,7 +17,8 @@ def omitted : Instruction := { subject := .lawOfTheCase }
 /-- No objection was made to the charge. The abstract part did define unlawful
 appropriation; the fault is in the application paragraph, so `abstractOnly` is
 false. -/
-def williams : Review := { trial := tried, appealDecided := date 1981 6 10 }
+def williams : Review :=
+  { trial := tried, appealDecided := date 1981 6 10, elementOmitted := true }
 
 #rules omitted
 #rules williams

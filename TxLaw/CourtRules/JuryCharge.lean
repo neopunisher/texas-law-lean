@@ -32,7 +32,7 @@ def trcp268 : Node :=
 def trcp279 : Node :=
   { key := "TRCP-279", kind := .courtRule
     cite := "Tex. R. Civ. P. 279"
-    supplies := "An independent ground neither conclusively established nor submitted or requested in any element is waived; an element omitted without request or objection from a partly submitted ground may be found or deemed found."
+    supplies := "An independent ground neither conclusively established nor submitted or requested in any element is waived; an element omitted without request or objection, where necessarily referable elements were submitted and found and factually sufficient evidence supports it, may be found by the court or is deemed found."
     source := "data/derived/text/TRCP.jsonl"
     words := "Upon appeal all independent grounds of recovery or of defense not conclusively established under the evidence and no element of which is submitted or requested are waived." }
 

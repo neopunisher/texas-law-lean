@@ -41,7 +41,9 @@ for (a).
 **Not modelled.** Federal law (the Genetic Information Nondiscrimination Act and
 HIPAA), which may forbid what these chapters leave open; the complaint and suit
 procedure of LA ch. 21 (see `TxLaw.Rules.LA.EmploymentDiscriminationRemedies`);
-the newborn screening program of Health and Safety Code § 33.011; the DNA
+the newborn screening program of Health and Safety Code § 33.011; the Texas
+Genomic Act (Health and Safety Code ch. 174, 2025); § 546.051(b)'s election to be
+told the results and the delivery and interpretation that follow; the DNA
 database of Government Code ch. 411 (`TxLaw.Rules.CR.DnaTesting`). Ch. 503A of
 the Business and Commerce Code is in `TxLaw.Rules.BC.GeneticTesting`. This is a
 reading aid, not legal advice.
@@ -104,7 +106,10 @@ def geneticTest (r : Regime) (t : Test) : Bool :=
     | .occupations | .employment => t.statisticallyIncreasedRisk
     | .healthPlan => t.predisposition && !t.routinePhysical && !t.drugTest && !t.hivTest
 
-/-- No statute here reaches a diagnostic test on someone already showing symptoms. -/
+/-- A test of someone already showing symptoms is not a "genetic test" under any
+of the three. What it shows about a genetic characteristic can still be "genetic
+information" (`geneticInformation`; OC § 58.001(3)(B) says symptoms do not
+matter to what a genetic characteristic is). -/
 theorem symptomatic_is_no_genetic_test (r : Regime) (t : Test) (h : t.presymptomatic = false) :
     geneticTest r t = false := by
   simp [geneticTest, h]
@@ -397,9 +402,11 @@ theorem court_order_two_answers :
     mayDisclose .healthPlan { exception := some .courtOrder } = true ∧
     issuerMayRedisclose false .other true = false := by decide
 
-/-- OC § 58.105(a), LA § 21.403(e): a civil penalty "not to exceed $10,000",
-recovered by the attorney general with fees and costs. IN ch. 546 has no such
-penalty; see `insuranceRemedies`. Neither section says "for each violation". -/
+/-- OC § 58.105(a) ("not to exceed $10,000") and LA § 21.403(e) ("not more than
+$10,000"): a civil penalty the attorney general may recover with fees and costs.
+IN ch. 546 sets no such penalty of its own (see `insuranceRemedies`); OC
+§§ 58.102–58.105 speak of any "person", so a plan issuer may still face the OC
+penalty. Neither section says "for each violation". -/
 def maxCivilPenalty : Regime → Option Cents
   | .occupations | .employment => some 10_000_00
   | .healthPlan => none
@@ -447,9 +454,12 @@ def mustDestroyPromptly (s : Sample) : Bool :=
 /-- The plan, for §§ 546.002 and 546.003. -/
 structure Plan where
   /-- "provides benefits for medical or surgical expenses incurred as a result
-  of a health condition, accident, or sickness", offered by an entity of
-  § 546.002(1)(A)–(B) or an approved nonprofit health corporation (2). -/
+  of a health condition, accident, or sickness", § 546.002(1), "including" the
+  plans of the entities (1)(A)–(B) list. -/
   providesMedicalBenefits : Bool := true
+  /-- A health benefit plan "offered by an approved nonprofit health corporation
+  that holds a certificate of authority under Chapter 844". § 546.002(2) -/
+  offeredByApprovedNonprofit : Bool := false
   /-- Coverage "only for a specified disease". 546.003(1)(A) -/
   specifiedDiseaseOnly : Bool := false
   accidentalDeathOnly : Bool := false
@@ -465,15 +475,13 @@ structure Plan where
   commissionerDeterminesComprehensive : Bool := false
   deriving DecidableEq, Repr
 
-/-- Does ch. 546 apply to the plan? -/
+/-- Does ch. 546 apply to the plan? A life insurance policy that pays no medical
+or surgical benefits is outside § 546.002(1). -/
 def planCovered (p : Plan) : Bool :=
-  p.providesMedicalBenefits &&
+  (p.providesMedicalBenefits || p.offeredByApprovedNonprofit) &&
     !(p.specifiedDiseaseOnly || p.accidentalDeathOnly || p.disabilityIncome ||
       p.liabilitySupplement || p.medicareSupplement || p.workersCompensation ||
       p.autoMedicalPayments || (p.longTermCare && !p.commissionerDeterminesComprehensive))
-
-/-- Life insurance pays on death, not medical expenses: ch. 546 does not reach it. -/
-theorem life_insurance_not_covered : planCovered { providesMedicalBenefits := false } = false := rfl
 
 /-- What an issuer may do with genetic information or a refusal. § 546.052 -/
 inductive Adverse where
@@ -495,12 +503,24 @@ structure TestRequest where
   notifiedRequired : Bool := false
   disclosedUse : Bool := false
   writtenInformedConsent : Bool := false
+  /-- The test is asked for in order to use it against eligibility or coverage:
+  (a) reaches only a request "for a purpose not prohibited under Section
+  546.052". -/
+  toUseAgainstCoverage : Bool := false
   /-- The results are used "to induce the purchase of coverage". (c) -/
   usedToInducePurchase : Bool := false
   deriving DecidableEq, Repr
 
 def testingLawful (t : TestRequest) : Bool :=
-  t.notifiedRequired && t.disclosedUse && t.writtenInformedConsent && !t.usedToInducePurchase
+  t.notifiedRequired && t.disclosedUse && t.writtenInformedConsent &&
+    !t.toUseAgainstCoverage && !t.usedToInducePurchase
+
+/-- Notice and written consent do not make lawful a test asked for in order to
+use it against coverage. -/
+theorem consent_does_not_cure_prohibited_purpose :
+    testingLawful
+      { notifiedRequired := true, disclosedUse := true, writtenInformedConsent := true,
+        toUseAgainstCoverage := true } = false := rfl
 
 /-- § 546.053(b): testing of a child in utero and abortion. "Coerce" means to
 restrain or dominate a woman's free will by force or by threat against her

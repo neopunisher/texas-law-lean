@@ -30,15 +30,12 @@ def order : OrderOnQuestion :=
 
 /-- The permission: the trial court found a substantial ground for difference
 of opinion and material advancement, and the parties agree on both. The opinion
-does not say what the difference of opinion consists of, so it is stated once
-for each ground the block knows. Filing dates are placeholders. -/
-def permission (disagree atOdds novel : Bool) : Permissive :=
+does not say what the difference of opinion consists of, so the finding is
+entered as `otherSubstantialGround`. Filing dates are placeholders. -/
+def permission : Permissive :=
   { signed := date 2026 1 5, actionFiled := date 2025 1 6, writtenPermission := true,
-    questionOfLaw := true, controlsTheCase := true, courtsDisagree := disagree,
-    atOddsWithPrecedent := atOdds, firstImpression := novel, couldAdvanceEnd := true }
-
-def everyGround : List Permissive :=
-  [permission true false false, permission false true false, permission false false true]
+    questionOfLaw := true, controlsTheCase := true, otherSubstantialGround := true,
+    couldAdvanceEnd := true }
 
 /-- When the application was filed: before April 2, 2026. -/
 def applied : Day := date 2026 1 15
@@ -54,15 +51,15 @@ def applied : Day := date 2026 1 15
 #claim "The order has no substantive ruling, the thing the court of appeals required" :
   substantiveRulingTest order = false ∧ involves order = some true
 
-#rules (permission true false false) applied
+#rules permission applied
 
-#claim "Whatever the ground for difference of opinion, the appeal was permissible" :
-  everyGround.all d_mayBePermitted = true
+#claim "On the findings the parties agree on, the appeal was permissible" :
+  d_mayBePermitted permission = true
 
 #claim "And the Supreme Court may direct the court of appeals to accept it" :
-  everyGround.all (h_mayDirectAcceptance · applied) = true
+  h_mayDirectAcceptance permission applied = true
 
 #claim "Acceptance is directed, the merits not reached" :
-  ordinaryCourse (permission true false false) applied false = some .directAcceptance
+  ordinaryCourse permission applied false = some .directAcceptance
 
 end Cases.Tex2026KamkaneVCityOfGholson

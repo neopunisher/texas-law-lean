@@ -12,8 +12,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: An abortion for preterm pre-labor rupture of membranes is within the exception, before death is imminent or harm is done  
   `violates170AOn committed forRupture rupture manner = false`
+  — dated rule: checked against the text in force on 2024-05-31; the 9 later amendments to its sections are accounted for
 - ✓ proved: The Legislature since gave a separate defense for that diagnosis (H.B. 3058)  
   `hb3058Defence committed forRupture = true ∧ offense170AOn committed forRupture [] manner = none`
+  — dated rule: checked against the text in force on 2024-05-31; the 9 later amendments to its sections are accounted for
 - ✓ proved: One reasonably prudent physician's judgment is enough: the State must prove none would have concluded it  
   `violates170AOn committed forRupture
     (rupture ++
@@ -21,27 +23,36 @@ The rules blocks read the statutes as they stand today. A claim that does not us
           riskOfImpairment := false }])
     manner =
   false`
+  — dated rule: checked against the text in force on 2024-05-31; the 9 later amendments to its sections are accounted for
 - ✓ proved: A fetal diagnosis does not permit an abortion where the mother's condition is not life-threatening  
   `violates170AOn committed forDiagnosis unsafeOnly manner = true`
+  — dated rule: checked against the text in force on 2024-05-31; the 9 later amendments to its sections are accounted for
 - ✓ proved: Coupled with a life-threatening condition of the mother, the abortion is permitted despite the diagnosis being of the child  
   `violates170AOn committed forDiagnosis rupture manner = false`
+  — dated rule: checked against the text in force on 2024-05-31; the 9 later amendments to its sections are accounted for
 - ✓ rejected by the court; the rules agree: Injunction: a good-faith judgment is enough  
   `violates170AOn committed { byLicensedPhysician := true, goodFaithBelief := true } [] manner = false`
   — the rules give `true`; the rejected result was `false`
+  — dated rule: checked against the text in force on 2024-05-31; the 9 later amendments to its sections are accounted for
 - ✓ rejected by the court; the rules agree: Injunction: any complication that makes continuing the pregnancy unsafe  
   `violates170AOn committed { byLicensedPhysician := true } unsafeOnly manner = false`
   — the rules give `true`; the rejected result was `false`
+  — dated rule: checked against the text in force on 2024-05-31; the 9 later amendments to its sections are accounted for
 - ✓ rejected by the court; the rules agree: Injunction: a fetus unlikely to survive and sustain life after birth  
   `violates170AOn committed forDiagnosis [] manner = false`
   — the rules give `true`; the rejected result was `false`
+  — dated rule: checked against the text in force on 2024-05-31; the 9 later amendments to its sections are accounted for
 - ✓ proved: A woman who obtains an abortion cannot be prosecuted  
   `offense170AOn committed { byThePregnantWoman := true } [] manner = none`
+  — dated rule: checked against the text in force on 2024-05-31; the 9 later amendments to its sections are accounted for
 - ✓ proved: The Attorney General may not enforce the Heartbeat Act  
   `barredBy207On committed Actor.attorneyGeneral Vehicle.civilAction Basis.subchapterH = true`
+  — dated rule: checked against the text in force on 2024-05-31; the 9 later amendments to its sections are accounted for
 - ≠ disputed: the text does not give what the court said: A physician may perform an abortion if, exercising reasonable medical judgment, the physician determines that the (b)(2) condition exists  
   `violates170AOn committed forRupture rupture { bestChanceForChild := false } = false`
   — why: The text then in force also required former (b)(3), the manner giving the unborn child the best chance unless riskier; footnote 38 says the opinion's paraphrases do not supplant the text
   — the rules give `true`, the claim says `false`
+  — dated rule: checked against the text in force on 2024-05-31; the 9 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.HS.Abortion
 
@@ -118,6 +129,8 @@ date 2024 5 31
 | `Abortion.mayBringSuitOn .healthAndHumanServices` | `false` | § 171.208(a), (j): who may bring the civil action. |
 | `Abortion.mayBringSuitOn .prosecutor` | `false` | § 171.208(a), (j): who may bring the civil action. |
 | `Abortion.mayBringSuitOn .otherPublic` | `false` | § 171.208(a), (j): who may bring the civil action. |
+
+**Amended since 2024-05-31** (the appeal was decided; the injunction looked forward); rows that take no date read today's text: 2025-06-20 S.B. 31: CV 4512.6, HS 170A.002, HS 170A.0021, HS 170A.0022, HS 170A.0023, HS 171.002, HS 171.2011, HS 245.002; 2025-12-04 H.B. 16: HS 171.208
 
 Open questions these results assume an answer to:
 

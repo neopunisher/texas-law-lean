@@ -20,7 +20,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: It is a report: it qualifies to be cured  
   `isHealthCareLiabilityClaim cantu.claim = true ∧ curableReports cantu = [served]`
   — other cited sections amended since: 2021-09-01 S.B. 232: CP 74.353
-- ✓ proved: It is deficient as to him: it ties no breach to him  
+- ✓ proved: Taken as tying no breach to him (the Court: "perhaps"), it is not yet adequate  
   `isAdequate cantu = false`
   — other cited sections amended since: 2021-09-01 S.B. 232: CP 74.353
 - ✓ proved: Had he objected in time, a thirty-day extension was available  
@@ -106,9 +106,9 @@ Facts as formalized:
 | `CommonClaims.curableReports` | `[{ served := date 2020 3 2, cvServed := true, opinesClaimHasMerit := true, implicatesDefendant := true, statesStandard := true, statesBreach := false, explainsCausation := true, author := CP.CommonClaims.Profession.physician, qualifiedOnStandard := true, qualifiedOnCausation := true }]` | A document good enough to be cured: timely, an expert's opinion that the claim has merit, implicating this defendant (*Scoresby v. Santillan*, 346 S.W.3d 546 (Tex. 2011)). Anything less counts as no report. |
 | `CommonClaims.consideredReports` | `[{ served := date 2020 3 2, cvServed := true, opinesClaimHasMerit := true, implicatesDefendant := true, statesStandard := true, statesBreach := false, explainsCausation := true, author := CP.CommonClaims.Profession.physician, qualifiedOnStandard := true, qualifiedOnCausation := true }]` | The reports the motion is judged on: those timely served and, when such a one earned the extension, those served by the day it ends. |
 | `CommonClaims.isAdequate` | `false` | (i), (r)(6), (l): the reports read together cover standard of care, breach and causation, each from a qualified author, with a CV. One adequately reported theory is enough for the whole claim against the defendant (*Certified EMS v. Potts*, 2013). For a claim that is only vicarious, "defendant" in the report means the person whose conduct is complained of (*Gardner v. U.S. Imaging*, 2008). |
-| `CommonClaims.objectionsWaived` | `true` | "failing which all objections are waived". |
+| `CommonClaims.objectionsWaived` | `true` | "failing which all objections are waived": no objection by the deadline, once the deadline has passed. |
 | `CommonClaims.dispose` | `CP.CommonClaims.Disposition.motionDenied` | What the court must or may do with a motion under (b), (c) and (l). |
-| `CommonClaims.feesToDefendant` | `false` | (b)(1) "awards ... reasonable attorney's fees and costs": mandatory with dismissal (*Jelinek v. Casas*, 328 S.W.3d 526 (Tex. 2010)). |
+| `CommonClaims.feesToDefendant` | `false` | (b): the court "shall, subject to Subsection (c), enter an order that" both "awards ... reasonable attorney's fees and costs" (1) and "dismisses the claim" with prejudice (2): fees are mandatory with dismissal. |
 
 **Amended since 2020-01-02** (the claim was filed (assumed)); rows that take no date read today's text: 2021-09-01 S.B. 232: CP 74.353
 
@@ -119,9 +119,9 @@ Open questions these results assume an answer to:
 - Does (u), 'not more than two depositions' notwithstanding the rest of the section, allow oral depositions that the stay of (s) does not?  
   *Assumed:* No: (u) limits number and adds no kind of deposition.
 - Before September 1, 2021, did 'individual or corporation' reach a limited liability company or a partnership?  
-  *Assumed:* No; several courts of appeals so held.
+  *Assumed:* No; several courts of appeals so held. Bohatch v. Butler & Binion, 977 S.W.2d 543 (Tex. 1998), affirmed a § 38.001(8) award against a law firm partnership without discussing the point.
 - Can a single act or omission be 'conduct' that endangers under (b)(1)(E)?  
-  *Assumed:* No: a course of conduct, at least two acts, is required.
+  *Assumed:* No: a course of conduct, at least two acts, is required. The words 'engaged in conduct' state no number; this is a gloss. In re C.E. (Tex. 2024) upheld (E) on an inflicted skull fracture with surrounding evidence, including later rough handling, and did not say that one act is enough.
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -142,7 +142,8 @@ Facts as formalized:
                missed := none,
                mediaFreeSpeech := false,
                section97002 := false,
-               section75_0022 := false },
+               section75_0022 := false,
+               otherJurisdictional := false },
   outcome := TxLaw.Rules.CP.AppellateJurisdiction.Outcome.denied,
   reportServed := true,
   extensionGranted := true,

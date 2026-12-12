@@ -32,7 +32,11 @@ Facts as formalized:
 
 ```lean
 -- conduct : PE.EvadingArrest.Conduct
-{ intentionallyFlees := true, knowsWhoPursuerIs := true, lawfulAttempt := false }
+{ intentionallyFlees := true,
+  knowsWhoPursuerIs := true,
+  lawfulAttempt := false,
+  knowsAttemptingArrestOrDetention := true,
+  attemptIsArrest := true }
 ```
 ```lean
 -- facts : PE.EvadingArrest.Facts
@@ -83,7 +87,11 @@ Facts as formalized:
 
 ```lean
 -- conductBelow : PE.EvadingArrest.Conduct
-{ intentionallyFlees := true, knowsWhoPursuerIs := true, lawfulAttempt := true }
+{ intentionallyFlees := true,
+  knowsWhoPursuerIs := true,
+  lawfulAttempt := true,
+  knowsAttemptingArrestOrDetention := true,
+  attemptIsArrest := true }
 ```
 ```lean
 -- facts : PE.EvadingArrest.Facts

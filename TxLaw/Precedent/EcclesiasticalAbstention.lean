@@ -10,8 +10,14 @@ Texas*, 422 S.W.3d 594 (Tex. 2013); *In re Diocese of Lubbock*, 624 S.W.3d 506
 by neutral principles of law, and may read church documents to do it; a claim
 whose substance is bound up with doctrine or church government is dismissed.
 
-Whether adjudicating a claim needs doctrinal inquiry is the court's judgment,
-and is often not yet knowable from the pleadings: hence `Option Bool`.
+Whether adjudicating a claim needs doctrinal inquiry, intrudes on the church or
+risks entanglement is the court's judgment, and is often not yet knowable from
+the pleadings: hence `Option Bool`.
+
+That a claim is shown secular only once its basis is pleaded (parties,
+formation) is not from *Masterson* or *Lubbock*: it is the step *Rio Texas
+Conference v. First Methodist Church of Alice* (Tex. 2026) takes for a contract
+claim.
 -/
 
 namespace TxLaw.Precedent.EcclesiasticalAbstention
@@ -41,7 +47,7 @@ def masterson : Node :=
 def lubbock : Node :=
   { key := "624_SW3d_506__4891315", kind := .precedent
     cite := "In re Diocese of Lubbock, 624 S.W.3d 506, 513-14 (Tex. 2021)"
-    supplies := "A claim whose substance and nature are inextricably intertwined with doctrine or church governance must be dismissed."
+    supplies := "A claim whose substance and nature are inextricably intertwined with doctrine or church governance, or whose adjudication risks entanglement with them, must be dismissed."
     source := "data/raw/scotx/precedents/624_SW3d_506__4891315.txt"
     words := "are inextricably intertwined with matters of doctrine or church governance, then the case must be dismissed"
     restsOn := ["US-CONST-I", "422_SW3d_594"]
@@ -63,13 +69,17 @@ structure ChurchClaim where
   /-- It would interfere with free exercise or meddle in church government;
   `none` if it cannot yet be told. -/
   intrudesOnGovernance : Option Bool := none
+  /-- It "risks judicial entanglement" with a religious matter (*Lubbock* at
+  514); `none` if it cannot yet be told. -/
+  risksEntanglement : Option Bool := none
   deriving DecidableEq, Repr
 
 /-- What the pleading does for jurisdiction over one claim. -/
 def status (c : ChurchClaim) : Pleadings :=
-  if c.needsDoctrinalInquiry == some true || c.intrudesOnGovernance == some true then .negate
+  if c.needsDoctrinalInquiry == some true || c.intrudesOnGovernance == some true
+      || c.risksEntanglement == some true then .negate
   else if c.needsDoctrinalInquiry == some false && c.intrudesOnGovernance == some false
-      && c.basisPleaded then .demonstrate
+      && c.risksEntanglement == some false && c.basisPleaded then .demonstrate
   else .insufficient
 
 /-- **The document and the doctrinal quarrel decide nothing.** Changing either
@@ -77,6 +87,12 @@ leaves the status of a claim as it was. -/
 theorem document_does_not_decide (c : ChurchClaim) (doc dispute : Bool) :
     status { c with inGoverningDocument := doc, doctrinalDisputeBehind := dispute } = status c :=
   rfl
+
+/-- **A risk of entanglement is enough**, though no doctrinal question and no
+intrusion is shown. -/
+theorem risk_negates (c : ChurchClaim) (h : c.risksEntanglement = some true) :
+    status c = .negate := by
+  simp [status, h]
 
 /-- **Jurisdiction must be shown, not presumed**: a claim pleaded without its
 basis is never shown secular. -/

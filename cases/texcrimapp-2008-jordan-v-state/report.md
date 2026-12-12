@@ -12,16 +12,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: 988.76 grams of cocaine with intent to deliver falls under § 481.112(f)  
   `HS.ControlledSubstanceDelivery.subOn committed offense.group offense.weight = some HS.ControlledSubstanceDelivery.Sub.f`
-  — dated rule: checked against the text in force on 2001-01-01; the 66 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2001-01-01; the 67 later amendments to its sections are accounted for
   — other cited sections amended since: 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; and 23 more
 - ✓ proved: Unenhanced range: life, or 15 to 99 years (§ 481.112(f))  
   `Option.map (fun x => x.min) (HS.ControlledSubstanceDelivery.punishedAsOn committed offense) = some (Term.years 15) ∧
   Option.map (fun x => x.max) (HS.ControlledSubstanceDelivery.punishedAsOn committed offense) = some Term.life`
-  — dated rule: checked against the text in force on 2001-01-01; the 66 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2001-01-01; the 67 later amendments to its sections are accounted for
   — other cited sections amended since: 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; and 23 more
 - ✓ proved: Governed by §§ 481.112–481.114 as in force from 1 September 1994 (version v1994)  
   `HS.ControlledSubstanceDelivery.versionOn committed = some HS.ControlledSubstanceDelivery.Version.v1994`
-  — dated rule: checked against the text in force on 2001-01-01; the 66 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2001-01-01; the 67 later amendments to its sections are accounted for
   — other cited sections amended since: 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; and 23 more
 
 ## TxLaw.Rules.HS.ControlledSubstanceDelivery
@@ -47,7 +47,7 @@ date 2001 1 1
 | `ControlledSubstanceDelivery.versionOn` | `some (HS.ControlledSubstanceDelivery.Version.v1994)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `ControlledSubstanceDelivery.punishedAsOn` | `some { min := Term.years 15, max := Term.life, fine := 250000 }` | The punishment for a set of facts, with § 481.1122 where it then applied. |
 
-**Amended since 2001-01-01** (the offense was committed (not stated; on or before 2001)); rows that take no date read today's text: 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002, HS 481.112, HS 481.113, HS 481.114; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.112, HS 481.1121, HS 481.113, HS 481.114, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.113, HS 481.1161, HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; and 16 more
+**Amended since 2001-01-01** (the offense was committed (not stated; on or before 2001)); rows that take no date read today's text: 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002, HS 481.112, HS 481.1121, HS 481.113, HS 481.114; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.112, HS 481.1121, HS 481.113, HS 481.114, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.113, HS 481.1161, HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; and 16 more
 
 Open questions these results assume an answer to:
 

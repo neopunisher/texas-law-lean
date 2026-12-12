@@ -88,7 +88,8 @@ not excused. `none`: *Ellis* leaves the case open. -/
 def excusedForLostClaim (c : LostClaim) : Option Bool :=
   if c.dismissedWithoutPrejudice && c.claimSurvives then some false else none
 
-/-- *Ellis* never says a deadline may be excused. -/
+/-- `excusedForLostClaim` has no `some true`: by construction, no holding here
+excuses a late filing. -/
 theorem never_excused (c : LostClaim) : excusedForLostClaim c ≠ some true := by
   unfold excusedForLostClaim
   split <;> simp

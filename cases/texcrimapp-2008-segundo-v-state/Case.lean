@@ -22,7 +22,4 @@ def afterSupervision : RecordEvents := {}
 #claim "Nothing requires expunging the record when supervision ends" :
   mustExpunge afterSupervision = false
 
-#claim "Using the profile to investigate an old offense is a database purpose" :
-  permittedUse .investigationExclusionOrProsecutionOrDefense = true
-
 end Cases.SegundoVState

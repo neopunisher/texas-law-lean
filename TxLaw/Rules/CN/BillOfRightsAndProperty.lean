@@ -1,10 +1,11 @@
 import TxLaw.Rules.Core
 
 /-!
-# Texas Constitution art. I §§ 13, 15, 17; art. II § 1; art. V § 6; art. XI § 5; art. XVI § 50
+# Texas Constitution art. I §§ 13, 15, 17; art. II § 1; art. III § 1; art. V § 6; art. XI §§ 5, 7; art. XVI § 50
 
-Open courts and punishments, trial by jury, takings, separation of powers, the
-courts of appeals, home rule cities and the homestead. Current text as
+Open courts and punishments, trial by jury, takings, separation of powers,
+private delegations, the courts of appeals, home rule cities, local debt and the
+homestead. Current text as
 downloaded; what courts decide under it is taken from opinions in the sample
 and candidate slices, named where used.
 
@@ -17,6 +18,7 @@ and candidate slices, named where used.
 | V § 6 | 1981-09-01, criminal appeals | *Pearson v. State* (1958), *City of Houston v. City of Palestine* (1924) |
 | XI § 5 | 1912 vote; 1991 shrunken cities; 2011 (b) | *City of Beaumont v. Fall* (1927), quoting 1909 and 1912 |
 | XVI § 50 | 1973, 1995, 1998, 2001, 2003, 2018 | *1876 and 1973 text* quoted in an opinion; the 3% fee text quoted in a 2015 brief, and applied by *Doody* and *Wood* |
+| XVI § 50's forerunner | 1869-11-30, the three exceptions | Const. of 1869 art. XII § 15, quoted in part in *Gaylord v. Loughridge* (1879) and in the Tarlton Law Library transcription |
 
 The boundary for an amendment is the election date in the section's history
 note, except 1981-09-01 and 1998-01-01 (the effective dates opinions and § 50(j)
@@ -29,9 +31,11 @@ itself. Weighing is left as `none` for abrogating a common-law claim, a
 reasonable time to sue after discovery, regulatory takings short of the clear
 cases, and private delegations with factors on both sides.
 
-**Not modelled.** § 13 "excessive bail" and courts actually being open; § 15
-jury waiver procedure; § 17 the amount of compensation; § 5.6 districts and
-terms; § 50 reverse mortgages (k)-(p), (v), lines of credit (t), refinances of
+**Not modelled.** § 13 "excessive bail", courts actually being open, and a
+police-power justification for withdrawing a common-law remedy; § 15 jury waiver
+procedure; § 17 the amount of compensation; charter notice excused for
+incapacity or estoppel; § 5.6 districts and terms; homestead exceptions before
+the 1869 Constitution; § 50 reverse mortgages (k)-(p), (v), lines of credit (t), refinances of
 home-equity loans (e)-(g), liens older than the homestead, and abandonment.
 Federal constitutional limits are not here. Not legal advice.
 -/
@@ -39,8 +43,8 @@ Federal constitutional limits are not here. Not legal advice.
 namespace TxLaw.Rules.CN.BillOfRightsAndProperty
 
 def cites : List (Code × String) :=
-  [(.CN, "1.13"), (.CN, "1.15"), (.CN, "1.17"), (.CN, "2.1"), (.CN, "5.6"), (.CN, "11.5"),
-   (.CN, "16.50")]
+  [(.CN, "1.13"), (.CN, "1.15"), (.CN, "1.17"), (.CN, "2.1"), (.CN, "3.1"), (.CN, "5.6"),
+   (.CN, "11.5"), (.CN, "11.7"), (.CN, "16.50")]
 
 #guard citesExist cites
 
@@ -77,12 +81,17 @@ inductive ClaimSource where
 /-- "every person for an injury done him ... shall have remedy by due course of
 law": the guarantee "applies only to statutory restrictions of a cognizable
 common law cause of action" (*Federal Sign v. Texas Southern University*, 951
-S.W.2d 401 (Tex. 1997)). A law that abolishes a well-established common-law
-claim and gives nothing in its place is invalid (*Lebohm v. City of Galveston*,
-154 Tex. 192 (1955)). Otherwise the court weighs the reason against the right
-(*Sax v. Votteler*, 648 S.W.2d 661 (Tex. 1983)): `none`. -/
-def abrogationViolates (source : ClaimSource) (abolishes substituteRemedy : Bool) : Option Bool :=
-  if source != .commonLaw then some false
+S.W.2d 401 (Tex. 1997)). Where no law abolishes or restricts the claim
+(`restrictedByLaw` false, `abolishes` false), the remedy is still there and
+nothing is violated. A law that abolishes a well-established common-law claim and
+gives nothing in its place is invalid (*Lebohm v. City of Galveston*, 154 Tex.
+192 (1955)). *Lebohm* would also sustain a reasonable exercise of the police
+power; none was advanced there, and `some true` assumes none is. A restriction
+short of that is weighed against the right (*Sax v. Votteler*, 648 S.W.2d 661
+(Tex. 1983)): `none`. -/
+def abrogationViolates (source : ClaimSource) (abolishes substituteRemedy : Bool)
+    (restrictedByLaw : Bool := true) : Option Bool :=
+  if source != .commonLaw || !(abolishes || restrictedByLaw) then some false
   else if abolishes && !substituteRemedy then some true
   else none
 
@@ -125,11 +134,21 @@ structure Notice where
   daysAsMinor : Nat := 0
   /-- The claimant thought the injury trivial. Changes nothing: see `noticeBars`. -/
   thoughtTrivial : Bool := false
+  /-- The claim is for compensation for property taken, damaged or destroyed for
+  public use under art. I § 17, not damages in tort. -/
+  takingClaim : Bool := false
 
-/-- A minor is excused from a charter notice period while a minor (*McCrary v.
-City of Odessa*, 482 S.W.2d 151 (Tex. 1972)); believing the injury trivial is no
-excuse (*City of Houston v. Torres*, 621 S.W.2d 588 (Tex. 1981)). -/
-def noticeBars (n : Notice) : Bool := n.daysAllowed < n.daysTaken - n.daysAsMinor
+/-- A charter cannot add a notice condition to a claim under art. I § 17, which
+forbids the taking "without adequate compensation being made, unless by the
+consent of such person" (*City of Waco v. Roberts* and *Hanks v. City of Port
+Arthur*, both Tex. 1932); art. XI § 5 forbids a charter provision inconsistent
+with that. For other claims, a minor is excused from a charter notice period
+while a minor (*McCrary v. City of Odessa*, 482 S.W.2d 151 (Tex. 1972));
+believing the injury trivial is no excuse (*City of Houston v. Torres*, 621
+S.W.2d 588 (Tex. 1981)). *Torres* also excuses incapacity and a claimant the city
+misled; neither is modelled. -/
+def noticeBars (n : Notice) : Bool :=
+  !n.takingClaim && n.daysAllowed < n.daysTaken - n.daysAsMinor
 
 /-- A court filing fee: any part sent to general revenue is an unreasonable
 barrier to access, "Regardless of its size" (*LeCroy v. Hanlon*, 713 S.W.2d
@@ -219,17 +238,24 @@ structure Harm where
   actedUnderContract : Bool := false
   /-- The harm is one the community in general suffers, such as road noise. -/
   sharedByCommunity : Bool := false
+  /-- What was taken, damaged or destroyed was the claimant's property: a right
+  the claimant held. A permissive use of a public way, held subject to moving at
+  one's own cost, carries no right to be paid for moving (*Southwestern Bell v.
+  Harris County Toll Road Authority*, 282 S.W.3d 59 (Tex. 2009)). -/
+  claimantsPropertyHarmed : Bool := true
 
 /-- "No person's property shall be taken, damaged, or destroyed for or applied
 to public use without adequate compensation being made, unless by the consent of
-such person". Negligence is not enough: the government must know of the harm
+such person". It must be the claimant's property. Negligence is not enough: the government must know of the harm
 (*City of Dallas v. Jennings*, 142 S.W.3d 310, 314 (Tex. 2004); *City of San
 Antonio v. Pollock*, 284 S.W.3d 809 (Tex. 2009)). A contract dispute is not a
 taking (*State v. Holland*, 221 S.W.3d 639 (Tex. 2007)); community damage is not
 compensable (*Felts v. Harris County*, 915 S.W.2d 482 (Tex. 1996)). The same
-words governed before 2009. -/
+words governed before 2009. The knowledge test is today's and is not dated:
+*State v. Hale* (Tex. 1941) asked only whether intentional public work
+proximately caused the harm. -/
 def compensableHarm (h : Harm) : Bool :=
-  h.taker != .privateParty &&
+  h.claimantsPropertyHarmed && h.taker != .privateParty &&
     (h.knewActWasCausingHarm || h.knewDamageSubstantiallyCertain) &&
     h.forPublicUse && !h.ownerConsented && !h.actedUnderContract && !h.sharedByCommunity
 
@@ -262,7 +288,9 @@ structure Condemnation where
   primarilyDevelopmentOrRevenue : Bool := false
 
 /-- § 17(a)(1)-(2), (b). Before 3 November 2009 the text named no uses and the
-courts judged public use case by case: `none`. -/
+courts judged public use case by case: `none`. They did read the section to
+forbid a taking for one owner's private use (*Maher v. Lasater*, Tex. 1962); no
+field states that case, so it too is `none`. -/
 def publicUseAllowed (on : Day) (c : Condemnation) : Option Bool :=
   if on < date 2009 11 3 then none
   else some (!(c.transferToPrivateEntity && c.primarilyDevelopmentOrRevenue) &&
@@ -323,8 +351,11 @@ inductive Measure where
   | legislativeContinuance
   /-- Adding juvenile-board duties to district judges. -/
   | boardDutiesOnJudges
-  /-- A jury retrying de novo an agency's administrative decision. -/
-  | deNovoReviewOfAgencyDecision
+  /-- A court, with or without a jury, deciding an agency's matter anew.
+  `policyMaking`: what the agency did "involves public policy or is policy-making
+  in effect", and does not concern only "the parties who are immediately
+  affected" (*Scott v. Board of Medical Examiners*, 384 S.W.2d 686 (Tex. 1964)). -/
+  | deNovoReviewOfAgencyDecision (policyMaking : Bool)
   /-- One legislature declaring what an earlier session meant. -/
   | legislatureConstruesPastAct
   /-- A court adding words the Legislature did not enact. -/
@@ -335,7 +366,9 @@ inductive Measure where
 Smith v. Blackwell* (1973; it invades the clemency power of art. IV § 11);
 *Meshell v. State* (1987); *Armadillo* (1990); *Safety National v. State*, 273
 S.W.3d 157 (2008); *Government Services Insurance Underwriters v. Jones* (1963);
-*Jones v. Alexander* (1933); *Gerst v. Nixon* (1966); *Rowan Oil Co. v. Texas
+*Jones v. Alexander* (1933); *Gerst v. Nixon* (1966) and *Scott* (1964): a
+court may retry only what is not policy-making, since that power alone is not
+"properly attached" to another department; *Rowan Oil Co. v. Texas
 Employment Commission* (1953); *City of Rockwall v. Hughes* (2008). -/
 def measureViolates : Measure → Bool
   | .resentencingAfterFinalJudgment => true
@@ -344,13 +377,17 @@ def measureViolates : Measure → Bool
   | .mandatorySuretyRemittitur => false
   | .legislativeContinuance => false
   | .boardDutiesOnJudges => false
-  | .deNovoReviewOfAgencyDecision => true
+  | .deNovoReviewOfAgencyDecision policyMaking => policyMaking
   | .legislatureConstruesPastAct => true
   | .courtSuppliesStatutoryWords => true
 
-/-- The eight questions of *Texas Boll Weevil Eradication Foundation v. Lewellen*,
-952 S.W.2d 454, 472 (Tex. 1997), on delegating legislative power to a private
-entity. Each field is `true` when it favours the delegation. -/
+/-! ## Art. III § 1: delegating legislative power to a private entity -/
+
+/-- "The Legislative power of this State shall be vested in a Senate and House of
+Representatives". A private entity is not "of one of these departments", so the
+source is this section and not art. II § 1 (*Proctor v. Andrews*, 972 S.W.2d 729
+(Tex. 1998)). These are the eight questions of *Texas Boll Weevil Eradication
+Foundation v. Lewellen*, 952 S.W.2d 454, 472 (Tex. 1997). Each field is `true` when it favours the delegation. -/
 structure PrivateDelegation where
   meaningfulReview : Bool
   affectedRepresented : Bool
@@ -454,21 +491,29 @@ structure Ordinance where
   cannotObeyBoth : Bool := false
   /-- A statute covers the same subject. Changes nothing by itself. -/
   statuteOnSameSubject : Bool := false
+  /-- It allows what a general law forbids, in terms or by unmistakably clear
+  implication, so that the two cannot be harmonized, though one could obey both
+  by not using the permission: licensing a district for what the Penal Code bans
+  (*Brown Cracker v. City of Dallas*, Tex. 1911), or adding judges where the
+  statute provides for one (*French v. State*, Tex. Crim. App. 1977). -/
+  authorizesWhatLawForbids : Bool := false
 
 /-- "no charter or any ordinance ... shall contain any provision inconsistent
 with the Constitution of the State, or of the general laws". The Legislature
-preempts only "with unmistakable clarity"; laws that can be harmonized both
-stand (*Dallas Merchant's & Concessionaire's Ass'n v. City of Dallas*, 852
-S.W.2d 489, 490-91 (Tex. 1993)). A home rule city needs no statute granting the
-power. -/
+preempts only "with unmistakable clarity", which may be in express words or by
+implication (*LCRA v. City of San Marcos*, 523 S.W.2d 641 (Tex. 1975)); laws
+that can be harmonized both stand (*Dallas Merchant's & Concessionaire's Ass'n
+v. City of Dallas*, 852 S.W.2d 489, 490-91 (Tex. 1993)). A home rule city needs
+no statute granting the power. -/
 def ordinanceValid (o : Ordinance) : Bool :=
-  !o.conflictsWithConstitution && !o.expresslyPreempted && !o.cannotObeyBoth
+  !o.conflictsWithConstitution && !o.expresslyPreempted && !o.cannotObeyBoth &&
+    !o.authorizesWhatLawForbids
 
 /-- "no tax for any purpose shall ever be lawful for any one year, which shall
 exceed two and one-half per cent. of the taxable property". -/
 def taxWithinCap (yearsTax taxableProperty : Cents) : Bool := yearsTax * 1000 ≤ taxableProperty * 25
 
-/-- An obligation the city takes on. -/
+/-- An obligation a city or county takes on. -/
 structure Obligation where
   principal : Cents
   /-- To be paid out of current revenues of the year or a fund then in hand. -/
@@ -479,14 +524,20 @@ structure Obligation where
   yearlySinkingFund : Cents := 0
   /-- An interlocal contract a general law excuses from these requirements. -/
   interlocalUnderGeneralLaw : Bool := false
+  /-- Owed only out of a fund to be collected, such as delinquent taxes: nothing
+  is owed if nothing is collected. -/
+  payableOnlyFromCollections : Bool := false
 
 /-- "no debt shall ever be created by any city, unless at the same time provision
 be made to assess and collect annually a sufficient sum to pay the interest
-thereon and creating a sinking fund of at least two per cent. thereon". An
-obligation payable from current revenue is not a "debt" (*T. & N.O. R.R. v.
-Galveston County*, 141 Tex. 34 (1943), the county rule). Subsection (b), 2011. -/
+thereon and creating a sinking fund of at least two per cent. thereon" (art. XI
+§ 5); § 7 says the same of "any city or county". An obligation payable from
+current revenue is not a "debt" (*T. & N.O. R.R. v. Galveston County*, 141 Tex.
+34 (1943), the county rule), nor is one payable only if and when the money is
+collected (*Commissioners' Court of Madison County v. Wallace*, Tex. 1929).
+Subsection (b) of each section, 2011. -/
 def obligationValid (on : Day) (o : Obligation) : Bool :=
-  o.payableFromCurrentRevenue ||
+  o.payableFromCurrentRevenue || o.payableOnlyFromCollections ||
     (o.interestProvided && o.principal ≤ 50 * o.yearlySinkingFund) ||
     (date 2011 11 8 ≤ on && o.interlocalUnderGeneralLaw)
 
@@ -505,9 +556,14 @@ inductive DebtKind where
   | other
   deriving DecidableEq, Repr
 
-/-- The day § 50(a) began to except the debt, if it does. -/
+/-- The day the constitution began to except the debt, if it does. The first
+three were in the Constitution of 1869, art. XII § 15, before § 50 (1876): the
+homestead "shall not be subject to forced sale for debts, except they be for the
+purchase thereof, for the taxes assessed thereon, or for labor and materials
+expended thereon". The day is that of the ratification election. Earlier
+constitutions are not modelled. -/
 def exceptedSince : DebtKind → Option Day
-  | .purchaseMoney | .taxes | .improvements => some (date 1876 4 18)
+  | .purchaseMoney | .taxes | .improvements => some (date 1869 11 30)
   | .owelty | .refinanceOfLien => some (date 1995 11 7)
   | .homeEquity | .reverseMortgage => some (date 1998 1 1)
   | .manufacturedHomeConversion => some (date 2001 11 6)
@@ -543,12 +599,16 @@ structure Improvement where
   /-- Signed at a lender's, attorney's or title company's office. -/
   signedAtPermittedOffice : Bool := false
 
-/-- Before 1998 the words asked for a written contract and the spouse's consent.
-From 1998, new construction needs the writing; repair and renovation also need
-(a)(5)(A)-(D). -/
+/-- Under the 1869 words ("labor and materials expended thereon") no writing was
+asked, and the husband alone still could not charge the family homestead
+(*Gaylord v. Loughridge*, Tex. 1879). From 18 April 1876 the words asked for a
+written contract and the spouse's consent. From 1998, new construction needs the
+writing; repair and renovation also need (a)(5)(A)-(D). Days before the 1869
+Constitution are not modelled. -/
 def improvementLienValid (on : Day) (i : Improvement) : Bool :=
   let consent := !i.familyHomestead || i.bothSpousesConsented
-  i.writtenContract &&
+  if on < date 1876 4 18 then consent
+  else i.writtenContract &&
     if on < date 1998 1 1 then consent
     else i.newConstruction ||
       (consent &&
@@ -697,6 +757,13 @@ example : filingFeeViolates 40_00 = true := by decide
 /-- *Torres*: notice after more than five months, 90 days allowed. -/
 example : noticeBars { daysAllowed := 90, daysTaken := 171, thoughtTrivial := true } = true := by
   decide
+
+/-- *Waco*: the same lateness does not bar a claim under § 17. -/
+example : noticeBars { daysAllowed := 30, daysTaken := 31, takingClaim := true } = false := by
+  decide
+
+/-- *Gaylord*'s day: the 1869 words excepted purchase money. -/
+example : debtMaySecureHomestead (date 1872 8 30) true false .purchaseMoney = true := by decide
 
 /-- A negligent fire is not a taking. -/
 example : compensableHarm { taker := .politicalSubdivision, forPublicUse := false } = false := by

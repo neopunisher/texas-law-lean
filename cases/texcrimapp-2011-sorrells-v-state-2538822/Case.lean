@@ -11,9 +11,11 @@ namespace Cases.C2538822
 def committed : Day := date 2005 1 30
 
 /-- The threat to Rice with a gun, during which his necklace was taken. The
-assault's motive was to move Reynolds and keep Rice off, not the necklace. -/
+taking shows the intent to obtain it; that the assault had another motive (moving
+Reynolds, keeping Rice off) is not asked by the block
+(`CaseLaw.violenceForTheTheft`). -/
 def riceAssault : RobberyFacts :=
-  { timing := .duringTheft, intendedToGetOrKeep := false,
+  { timing := .duringTheft, intendedToGetOrKeep := true,
     threatened := true, threatMental := .intentional,
     weapon := { possessed := true, firearm := true, shown := true, wielded := true } }
 
@@ -24,9 +26,5 @@ def riceAssault : RobberyFacts :=
 
 #rejected "Court of appeals: assault by threat only, not aggravated robbery" :
   aggravatedRobberyOn committed riceAssault = false
-
--- The motive field is the only thing that keeps the block from the court's result.
-example : robberyGradeOn committed { riceAssault with intendedToGetOrKeep := true }
-    = some .first := by decide
 
 end Cases.C2538822

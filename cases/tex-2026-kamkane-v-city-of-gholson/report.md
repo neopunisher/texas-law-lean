@@ -17,12 +17,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — the rules give `some true`; the rejected result was `some false`
 - ✓ proved: The order has no substantive ruling, the thing the court of appeals required  
   `substantiveRulingTest order = false ∧ involves order = some true`
-- ✓ proved: Whatever the ground for difference of opinion, the appeal was permissible  
-  `everyGround.all d_mayBePermitted = true`
+- ✓ proved: On the findings the parties agree on, the appeal was permissible  
+  `d_mayBePermitted permission = true`
 - ✓ proved: And the Supreme Court may direct the court of appeals to accept it  
-  `(everyGround.all fun x => h_mayDirectAcceptance x applied) = true`
+  `h_mayDirectAcceptance permission applied = true`
 - ✓ proved: Acceptance is directed, the merits not reached  
-  `ordinaryCourse (permission true false false) applied false = some Response.directAcceptance`
+  `ordinaryCourse permission applied false = some Response.directAcceptance`
 
 ## TxLaw.Precedent.PermissiveAppeal
 
@@ -43,7 +43,7 @@ Facts as formalized:
 Facts as formalized:
 
 ```lean
--- (permission true false false) : Permissive
+-- permission : Permissive
 { signed := date 2026 1 5,
   actionFiled := date 2025 1 6,
   court := TxLaw.Rules.CP.AppellateJurisdiction.TrialCourt.district,
@@ -52,9 +52,10 @@ Facts as formalized:
   allPartiesAgree := false,
   questionOfLaw := true,
   controlsTheCase := true,
-  courtsDisagree := true,
+  courtsDisagree := false,
   atOddsWithPrecedent := false,
   firstImpression := false,
+  otherSubstantialGround := true,
   couldAdvanceEnd := true }
 ```
 ```lean
@@ -74,7 +75,7 @@ date 2026 1 15
 | `AppellateJurisdiction.a_listedCourt .county` | `true` | The courts (a) lists. Statutory probate courts were added in 2013 and the business court in 2025. |
 | `AppellateJurisdiction.a_listedCourt .business` | `true` | The courts (a) lists. Statutory probate courts were added in 2013 and the business court in 2025. |
 | `AppellateJurisdiction.a_listedCourt .justice` | `false` | The courts (a) lists. Statutory probate courts were added in 2013 and the business court in 2025. |
-| `AppellateJurisdiction.d1` | `true` | "(1) the order to be appealed involves a controlling question of law as to which there is a substantial ground for difference of opinion" (a question of first impression counts here; see `CaseLaw.firstImpression`). |
+| `AppellateJurisdiction.d1` | `true` | "(1) the order to be appealed involves a controlling question of law as to which there is a substantial ground for difference of opinion" (a question of first impression counts here; see `CaseLaw.firstImpression`). The statute does not say what makes a ground substantial: the fields name common ones, and `otherSubstantialGround` takes any other. |
 | `AppellateJurisdiction.d2` | `true` | "(2) an immediate appeal from the order may materially advance the ultimate termination of the litigation" |
 | `AppellateJurisdiction.d_mayBePermitted` | `true` | (d) as it stands, for actions filed from September 1, 2011, with (d-1): "Subsection (d) does not apply to an action brought under the Family Code." Older actions: added September 1, 2001, needing the parties' agreement, in district court only until June 18, 2005. |
 | `AppellateJurisdiction.f_mayAccept` | `some true` | (f): "An appellate court may accept". `some true` means it may, never that it must (*Sabre Travel*, 567 S.W.3d 725 (Tex. 2019); *Industrial Specialists*); `some false`, that it may not. `none`: the action predates the 2011 procedure, and no rule is given. |

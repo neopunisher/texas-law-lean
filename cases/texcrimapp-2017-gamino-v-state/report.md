@@ -12,6 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Showing the pistol only to warn is not deadly force, so § 9.31 applies  
   `deadlyForce defense = false`
+  — other cited sections amended since: 2013-09-01 H.B. 1862: PE 46.05; 2015-09-01 (act): PE 46.05; 2015-09-01 S.B. 473: PE 46.05; 2016-01-01 H.B. 910: PE 46.02; and 17 more
 - ✓ rejected by the court; the rules agree: State: a gun was used, so only § 9.32 applied, and on his account it was not met  
   `selfDefenseRaised defense =
   s9_32a
@@ -28,8 +29,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       wouldNotHaveRetreated := __src.wouldNotHaveRetreated,
       otherUnlawfullyEnteringActorsHome := __src.otherUnlawfullyEnteringActorsHome })`
   — the rules give `true`; the rejected result was `false`
+  — other cited sections amended since: 2013-09-01 H.B. 1862: PE 46.05; 2015-09-01 (act): PE 46.05; 2015-09-01 S.B. 473: PE 46.05; 2016-01-01 H.B. 910: PE 46.02; and 17 more
 - ✓ proved: He was entitled to a self-defense instruction on his own testimony  
   `selfDefenseRaised defense = true`
+  — other cited sections amended since: 2013-09-01 H.B. 1862: PE 46.05; 2015-09-01 (act): PE 46.05; 2015-09-01 S.B. 473: PE 46.05; 2016-01-01 H.B. 910: PE 46.02; and 17 more
 
 ## TxLaw.Rules.PE.SelfDefense
 
@@ -90,8 +93,12 @@ date 2013 8 11
 | `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v2007)` | S.B. 378 § 5(a): an offense is committed before the effective date "if any element of the offense occurs before the effective date", so `d` is the day of the first element. |
 | `SelfDefense.s9_31a_1995` | `false` | Former § 9.31(a): no presumption. (b)–(d) read as now. |
 | `SelfDefense.s9_32a_1995` | `false` | Former § 9.32: (a)(2) "if a reasonable person in the actor's situation would not have retreated", not applied, by former (b), against one committing unlawful entry in the actor's habitation. |
-| `SelfDefense.presumedOn` | `some false` | The presumption on the day: the 1995 text had none. |
-| `SelfDefense.justifiedOn` | `some false` | The justification under the text in force on the day; `none` before 1995. |
+| `SelfDefense.justified_1995` | `false` | §§ 9.31 and 9.32 as the 1995 acts left them. |
+| `SelfDefense.presumedOn` | `some false` | The presumption on the day: the texts before 2007 had none. |
+| `SelfDefense.justifiedOn` | `some false` | The justification under the text in force on the day; `none` before 1974. |
+| `SelfDefense.selfDefenseRaisedOn` | `some true` | `selfDefenseRaised` under the text in force on the day. Whether "a reasonable person in the actor's situation would not have retreated" was for the jury as reasonableness is, so both are taken as found; the 2007 text does not ask the first. |
+
+**Amended since 2013-08-11** (the confrontation); rows that take no date read today's text: 2013-09-01 H.B. 1862: PE 46.05; 2015-09-01 (act): PE 46.05; 2015-09-01 S.B. 473: PE 46.05; 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1178: PE 30.01; 2017-09-01 H.B. 1935: PE 46.02; 2017-09-01 H.B. 1819: PE 46.05; 2017-09-01 H.B. 913: PE 46.05; 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 446: PE 46.02, PE 46.05; 2019-09-01 H.B. 4170: PE 46.05; and 9 more
 
 Open questions these results assume an answer to:
 

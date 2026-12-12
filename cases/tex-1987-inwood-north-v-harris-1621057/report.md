@@ -10,16 +10,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, fails under today's text: The pre-existing assessment lien may be foreclosed against the homestead  
-  `PR.HomesteadSize.s41001a (some assessmentLien) = true`
-  — the rules give `false`, the claim says `true`
+- ◌ stale, holds under today's text: The pre-existing assessment lien may be foreclosed against the homestead  
+  `PR.HomesteadSize.s41001a (some assessmentLien) attachedBeforeHomestead = true`
   — amended since 1987-07-15 and not accounted for: 1989-08-28 (act): PR 41.002; 1993-09-01 (act): PR 41.001; 1995 (act): PR 41.001; 1995-05-17 (act): PR 41.001; 1997-09-01 (act): PR 41.001; 1999-09-01 (act): PR 41.002; and 2 more
-  — other cited sections amended since: 1987-08-31 (act): PR 41.005; 1993-08-01 (act): PR 41.005; 1997-09-01 (act): PR 41.005; 1997-09-01 H.B. 2237: PR 53.254; and 1 more
-- ◌ stale, fails under today's text: Court of appeals: the homestead laws preclude foreclosure  
-  `PR.HomesteadSize.s41001a (some assessmentLien) = false`
-  — the rules give `false`; the rejected result was `false`
+  — other cited sections amended since: 1987-08-31 (act): PR 41.005; 1989-08-28 (act): GV 311.005; 1993-08-01 (act): PR 41.005; 1993-09-01 (act): PR 41.005; and 4 more
+- ◌ stale, holds under today's text: Court of appeals: the homestead laws preclude foreclosure  
+  `PR.HomesteadSize.s41001a (some assessmentLien) attachedBeforeHomestead = false`
+  — the rules give `true`; the rejected result was `false`
   — amended since 1987-07-15 and not accounted for: 1989-08-28 (act): PR 41.002; 1993-09-01 (act): PR 41.001; 1995 (act): PR 41.001; 1995-05-17 (act): PR 41.001; 1997-09-01 (act): PR 41.001; 1999-09-01 (act): PR 41.002; and 2 more
-  — other cited sections amended since: 1987-08-31 (act): PR 41.005; 1993-08-01 (act): PR 41.005; 1997-09-01 (act): PR 41.005; 1997-09-01 H.B. 2237: PR 53.254; and 1 more
+  — other cited sections amended since: 1987-08-31 (act): PR 41.005; 1989-08-28 (act): GV 311.005; 1993-08-01 (act): PR 41.005; 1993-09-01 (act): PR 41.005; and 4 more
 
 ## TxLaw.Rules.PR.HomesteadSize
 
@@ -48,7 +47,7 @@ Facts as formalized:
 | `HomesteadSize.statuteLimit` | `some 20000` | § 41.002 with the use read off (c). **A choice:** (c) says "if", not "only if"; this reads it as the whole test, so a home failing (c) is used as a rural home. See `city_limits_home_rural_under_c_only_reading`. |
 | `HomesteadSize.limitsReading` | `true` | **A reading, not in the text:** § 51's "in a city, town or village" taken to mean "within the limits of a municipality", (c)(1)'s first alternative. Section 51 does not define its words. |
 
-**Amended since 1987-07-15** (the opinion was decided (suit date not given)); rows that take no date read today's text: 1987-08-31 (act): PR 41.005; 1989-08-28 (act): PR 41.002; 1993-08-01 (act): PR 41.005; 1993-09-01 (act): PR 41.001; 1995 (act): PR 41.001; 1995-05-17 (act): PR 41.001; 1997-09-01 (act): PR 41.001, PR 41.005; 1997-09-01 H.B. 2237: PR 53.254; 1999-09-01 (act): PR 41.002; 2000-01-01 (act): PR 41.002, PR 41.005; 2001-09-01 (act): PR 41.001
+**Amended since 1987-07-15** (the opinion was decided (suit date not given)); rows that take no date read today's text: 1987-08-31 (act): PR 41.005; 1989-08-28 (act): GV 311.005, PR 41.002; 1993-08-01 (act): PR 41.005; 1993-09-01 (act): PR 41.001, PR 41.005; 1995 (act): PR 41.001; 1995-05-17 (act): PR 41.001; 1997-09-01 (act): PR 41.001, PR 41.005, PR 53.254; 1999-09-01 (act): PR 41.002; 2000-01-01 (act): PR 41.002, PR 41.005; 2001-09-01 (act): PR 41.001; 2022-01-01 H.B. 2237: PR 53.254; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 
@@ -62,4 +61,6 @@ Open questions these results assume an answer to:
   *Assumed:* No: such a lot is exempt from every creditor's claim (`s41001aBurial false _ = false`).
 - Does § 41.001(c)'s protection 'for six months after the date of sale' cover the date of sale itself and the last day of the six-month period computed under § 311.014(c)?  
   *Assumed:* Both, inclusive: protected from the date of sale through the period's last day (`s41001c`).
+- Does the homestead exemption of § 41.001(a), which excepts 'encumbrances properly fixed on homestead property', reach a lien that had attached before the property became homestead?  
+  *Assumed:* No: such a lien may be enforced whether or not § 41.001(b) lists what it secures (`s41001a` with `attachedBeforeHomestead := true`).
 

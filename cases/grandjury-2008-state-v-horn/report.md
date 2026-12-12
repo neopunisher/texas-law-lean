@@ -12,6 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: On the reported facts, with the § 9.42(3) belief assumed, § 9.43 and § 9.42(2)(B) give a route to justification  
   `justifiedDeadlyForProperty property = true`
+  — other cited sections amended since: 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; and 24 more
 - ✓ proved: That route depends on the § 9.42(3) belief  
   `justifiedDeadlyForProperty
     (let __src := property;
@@ -24,6 +25,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       theftOrMischief := __src.theftOrMischief, requested := __src.requested, legalDuty := __src.legalDuty,
       familyOrCare := __src.familyOrCare }) =
   false`
+  — other cited sections amended since: 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; and 24 more
 
 ## TxLaw.Rules.PE.SelfDefense
 
@@ -67,6 +69,8 @@ date 2007 11 14
 | `SelfDefense.justifiedForProperty` | `true` | Force to protect the property: § 9.41 for one's own, § 9.43 for a third person's. |
 | `SelfDefense.justifiedDeadlyForProperty` | `true` | Deadly force to protect the property: § 9.42 for one's own, § 9.43 for a third person's. |
 | `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v2007)` | S.B. 378 § 5(a): an offense is committed before the effective date "if any element of the offense occurs before the effective date", so `d` is the day of the first element. |
+
+**Amended since 2007-11-14** (the shooting); rows that take no date read today's text: 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 25: PE 46.02; 2011-09-01 S.B. 1416: PE 46.05; 2013-05-18 S.B. 686: PE 46.05; 2013-09-01 H.B. 1862: PE 46.05; 2015-09-01 (act): PE 46.05; 2015-09-01 S.B. 473: PE 46.05; 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 S.B. 1576: PE 1.07; and 16 more
 
 Open questions these results assume an answer to:
 

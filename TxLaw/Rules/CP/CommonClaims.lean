@@ -29,16 +29,22 @@ the reader and were not machine-checked against the opinions.
 
 **No computable rule.** Best interest (§ 161.001(b)(2)) has no formula in the
 statute (the *Holley* factors are not exhaustive), so it is taken as the
-factfinder's finding. Whether to grant the cure extension of § 74.351(c) is
-discretionary: the result says only that the court may. The amount of a
-reasonable fee is for the factfinder.
+factfinder's finding. Whether a report's deficiencies can be cured is a judgment:
+§ 74.351(c) says the court "may" grant the extension, *Scoresby v. Santillan*,
+346 S.W.3d 546, 549 (Tex. 2011), says it must when they are curable, and the
+result here says only that an extension is available. The amount of a reasonable
+fee is for the factfinder.
 
 **Not modelled.** Former art. 4590i § 13.01 (suits filed before September 1,
 2003); qualifications of experts under §§ 74.401–.403 beyond the profession of a
 causation author; the preliminary determination of § 74.353 beyond the later
 date it sets; damages caps (§ 101.023), notice (§ 101.101), discretionary acts
-(§ 101.056), road signs (§ 101.060); fees under a contract's own clause or other
-statutes; sufficiency review on appeal; conservatorship, procedure and deadlines
+(§ 101.056), road signs (§ 101.060); Transportation Code §§ 452.056(d) and
+452.0561(c), which limit a transit contractor's liability to what the authority's
+would be and which *Fort Worth Transportation Authority v. Rodriguez*, 547 S.W.3d
+830 (Tex. 2018), read to give the contractor's employee the protection of
+§ 101.106 (here `isEmployee` follows § 101.001(2), so a contractor's employee is
+not one); fees under a contract's own clause or other statutes; sufficiency review on appeal; conservatorship, procedure and deadlines
 in termination suits; how the pre-2005 lettering of § 161.001 read beyond the
 grounds here. This is a reading aid, not legal advice.
 -/
@@ -266,11 +272,12 @@ def objectionDeadline (c : ReportCase) (r : Report) : Day :=
     | none => fromService
   rollForward c.holidays day
 
-/-- "failing which all objections are waived". -/
+/-- "failing which all objections are waived": no objection by the deadline,
+once the deadline has passed. -/
 def objectionsWaived (c : ReportCase) : Bool :=
   (consideredReports c).all fun r => match c.objected with
     | some o => decide (objectionDeadline c r < o)
-    | none => true
+    | none => decide (objectionDeadline c r < c.decided)
 
 inductive Disposition where
   /-- § 74.351 does not reach the case: not a health care liability claim, or
@@ -278,7 +285,8 @@ inductive Disposition where
   | notGoverned
   | reportNotYetDue
   | motionDenied
-  /-- The court "may grant one 30-day extension" or may dismiss. -/
+  /-- The court "may grant one 30-day extension" or may dismiss. *Scoresby*:
+  it must grant it if the deficiencies are curable, which is not computed. -/
   | extensionAvailable
   /-- (b): dismissal with prejudice, and fees and costs. -/
   | dismissedWithFees
@@ -296,8 +304,9 @@ def dispose (c : ReportCase) : Disposition :=
       else if (curableReports c).isEmpty || c.cureDeadline.isSome then .dismissedWithFees
       else .extensionAvailable
 
-/-- (b)(1) "awards ... reasonable attorney's fees and costs": mandatory with
-dismissal (*Jelinek v. Casas*, 328 S.W.3d 526 (Tex. 2010)). -/
+/-- (b): the court "shall, subject to Subsection (c), enter an order that" both
+"awards ... reasonable attorney's fees and costs" (1) and "dismisses the claim"
+with prejudice (2): fees are mandatory with dismissal. -/
 def feesToDefendant (c : ReportCase) : Bool := dispose c == .dismissedWithFees
 
 /-- (c): the day the one 30-day extension ends. If notice of the ruling comes
@@ -474,12 +483,18 @@ structure TortFacts where
   /-- § 101.001(4): river-authority floodgate equipment, or medical equipment in a hospital. -/
   excludedEquipment : Bool := false
   /-- Official immunity: the act was discretionary (not a matter of purely medical
-  judgment, *Kassen v. Hatley*, 1994) ... -/
+  judgment, *Kassen v. Hatley*, 1994) ... It reaches the vehicle route and a claim
+  for an employee's use of property (see `vehicleRoute`, `propertyRoute`). -/
   discretionaryAct : Bool := false
   /-- ... and a reasonably prudent official could have thought it justified. -/
   objectiveGoodFaith : Bool := false
   property : PropertyRole := .none
   premises : Option Premises := none
+  /-- The factfinder found the unit in a joint enterprise with another (agreement,
+  common purpose, community of pecuniary interest, equal right of control), and
+  these are the facts of the other's duty as to the premises defect (*Tex. Dep't
+  of Transp. v. Able*, 35 S.W.3d 608 (Tex. 2000)). -/
+  jointVenturerDefect : Option Premises := none
   emergency : Option Emergency := none
   /-- The claim is about the method of providing police or fire protection, § 101.055(3). -/
   policeOrFireMethod : Bool := false
@@ -509,13 +524,24 @@ def vehicleRoute (f : TortFacts) : Bool :=
   !f.officiallyImmune
 
 /-- § 101.021(2): "personal injury and death so caused by a condition or use of
-tangible personal or real property" if a private person would be liable. Not
-property damage. The employee's official immunity does not defeat it. -/
+tangible personal or real property if the governmental unit would, were it a
+private person, be liable to the claimant according to Texas law". Not property
+damage.
+* A claim for an employee's use of property is the employee's tort imputed to the
+  unit, so the employee's official immunity defeats it (*DeWitt v. Harris
+  County*, 904 S.W.2d 650, 654; *City of Mesquite v. Wagner* (Tex. 2025)). The
+  words "personally liable" are only in (1)(B): this part rests on those cases'
+  reading of liability "according to Texas law", not on words of (2).
+* A premises defect rests on the unit's own duty, not on any employee's act or
+  immunity (*Able*), and a private joint venturer answers for the other
+  venturer's negligence, so the unit does too (*Able*). -/
 def propertyRoute (f : TortFacts) : Bool :=
   f.harm != .propertyDamage && f.proximateCause &&
-  ((f.property == .usedByEmployee && f.actorIsEmployee && f.onAssignedWork && f.employeeAtFault) ||
+  ((f.property == .usedByEmployee && f.actorIsEmployee && f.onAssignedWork && f.employeeAtFault &&
+      !f.officiallyImmune) ||
    (f.property == .defectiveCondition && f.employeeAtFault) ||
-   (match f.premises with | some p => premisesDutyBreached p | none => false))
+   (match f.premises with | some p => premisesDutyBreached p | none => false) ||
+   (match f.jointVenturerDefect with | some p => premisesDutyBreached p | none => false))
 
 /-- Is the governmental unit's immunity waived by § 101.021? -/
 def immunityWaived (f : TortFacts) : Bool :=
@@ -551,6 +577,17 @@ example : immunityWaived
 /-- A failure to give a drug is non-use. -/
 example : immunityWaived { harm := .death, employeeAtFault := true, property := .notUsed }
     = false := by decide
+/-- A police dog used in good faith (*Wagner*). -/
+def dogBite : TortFacts :=
+  { harm := .personalInjury, employeeAtFault := true, property := .usedByEmployee,
+    discretionaryAct := true, objectiveGoodFaith := true }
+example : immunityWaived dogBite = false := by decide
+example : immunityWaived { dogBite with objectiveGoodFaith := false } = true := by decide
+/-- The other venturer knew of the defect and the claimant did not (*Able*). -/
+def ventureDefect : TortFacts :=
+  { harm := .death, employeeAtFault := false,
+    jointVenturerDefect := some { unitActuallyKnew := true } }
+example : immunityWaived ventureDefect = true := by decide
 
 end Examples
 
@@ -617,7 +654,8 @@ def employeeDismissed (f : ElectionFacts) : Bool :=
      | .employeeOnly | .employeeThenUnit => f.withinScope && f.employeeMoved.isSome)
 
 /-- (f): the unit was substituted in time: named "on or before the 30th day after
-the date the motion is filed" (or before any motion). -/
+the date the motion is filed" (or before any motion). It does not decide whether
+suit against the unit is barred (see `unitBarred`). -/
 def substitutedInTime (f : ElectionFacts) : Bool :=
   match f.unitNamed, f.employeeMoved with
   | some n, some m => decide (n ≤ rollForward f.holidays (addDays m 30))
@@ -627,16 +665,18 @@ def substitutedInTime (f : ElectionFacts) : Bool :=
 /-- Is suit against the governmental unit barred by § 101.106? Before the 2003
 text the section barred only suits against employees. Now: (d) a judgment against
 the employee; (b) suing the employee first, "unless the governmental unit
-consents", but a suit within scope is treated as one against the employee
-officially, so timely naming the unit under (f) is allowed (*Tex. Adjutant
-General v. Ngakoue*, 2013). A bar lifted here says nothing about immunity, which
-§ 2 decides. -/
+consents". A suit for conduct within scope that could have been brought under the
+chapter "is considered to be against the employee in the employee's official
+capacity only" (f), so it does not trigger (b), whether or not the unit is ever
+substituted: the one consequence (f) states for not substituting is that the
+employee is dismissed (*Tex. Adjutant General's Office v. Ngakoue*, 408 S.W.3d
+350 (Tex. 2013), four justices dissenting). A bar lifted here says nothing about
+immunity, which § 2 decides, or limitations. -/
 def unitBarred (f : ElectionFacts) : Bool :=
   decide (date 2003 9 1 ≤ f.filed) && f.theory == .commonLawTort && f.isEmployee &&
   (f.judgmentAgainstEmployee ||
    match f.sued with
-   | .employeeOnly | .employeeThenUnit =>
-     !f.unitConsents && !(f.withinScope && substitutedInTime f)
+   | .employeeOnly | .employeeThenUnit => !f.unitConsents && !f.withinScope
    | _ => false)
 
 section Examples
@@ -647,8 +687,12 @@ def sueDriver : ElectionFacts :=
 
 example : employeeDismissed sueDriver = true := by decide
 example : unitBarred sueDriver = false := by decide
-/-- Amending too late. -/
-example : unitBarred { sueDriver with unitNamed := some (date 2012 8 1) } = true := by decide
+/-- Amending too late, or never, does not bar the unit (*Ngakoue*). -/
+example : substitutedInTime { sueDriver with unitNamed := some (date 2012 8 1) } = false := by
+  decide
+example : unitBarred { sueDriver with unitNamed := none } = false := by decide
+/-- Suing an employee first for conduct outside the job does. -/
+example : unitBarred { sueDriver with withinScope := false } = true := by decide
 /-- Suing the city first: the employee is out even if alleged to act for himself. -/
 example : employeeDismissed
     { filed := date 2012 5 1, sued := .unitThenEmployee, withinScope := false } = true := by decide
@@ -722,7 +766,9 @@ structure FeeClaim where
   tendered : Option Day := none
   /-- A contract issued by an insurer subject to the provisions in § 38.006. -/
   insurerContract : Bool := false
-  /-- Fees are available under one of those insurance provisions. -/
+  /-- The insurer is liable to this claimant for fees under another statutory
+  scheme (see `insurerException`). That a listed provision has a fee clause for
+  some other kind of claim is not enough. -/
   insuranceStatuteGivesFees : Bool := false
 
 /-- § 38.002: a lawyer, presentment, and no tender "before the expiration of the
@@ -735,9 +781,13 @@ def procedureMet (c : FeeClaim) : Bool :=
     | none => true
     | some t => decide (addDays p 30 < t)
 
-/-- § 38.006, as read in *Grapevine Excavation v. Maryland Lloyds*, 35 S.W.3d 1
-(Tex. 2000): an insured may recover under § 38.001 unless fees are available
-under another statutory scheme. -/
+/-- § 38.006 says "This chapter does not apply" to a contract of an insurer
+subject to the listed provisions, with no further condition. The block does not
+apply those words alone: it follows *Grapevine Excavation v. Maryland Lloyds*, 35
+S.W.3d 1 (Tex. 2000), which adhered to precedent and held the insurer liable
+under § 38.001 "unless the insurer is liable for attorney's fees under another
+statutory scheme". *Travelers v. Mayfield*, 923 S.W.2d 590 (Tex. 1996), had
+applied the words outright. -/
 def insurerException (c : FeeClaim) : Bool := c.insurerContract && c.insuranceStatuteGivesFees
 
 /-- Are fees owed? "in addition to the amount of a valid claim": the claimant must
@@ -842,9 +892,14 @@ def letter (s : SuitDates) (g : Ground) : String :=
   | .supervisionForAssaultOnOtherParent => after "T" "U"
   | .solicitationOfMinor => after "U" "V"
 
-/-- Was the ground law for this suit? -/
+/-- Was the ground law for this suit? Former (Q), imprisonment, took effect
+September 1, 1997 (as recited in *In re A.V.*, 113 S.W.3d 355, 358); the 1997
+act's words and transition clause were not checked, so only orders rendered before
+that day are excluded. Other grounds added between 1995 and 2005 are not dated
+here. -/
 def inForce (s : SuitDates) : Ground → Bool
   | .courtOrderNoncompliance => !relettered s
+  | .imprisonment => decide (date 1997 9 1 ≤ s.ordered)
   | .crimeAgainstOtherParent => decide (date 2005 9 1 ≤ s.filed)
   | .supervisionForAssaultOnOtherParent => decide (date 2017 9 1 ≤ s.filed)
   | .solicitationOfMinor => decide (date 2023 9 1 ≤ s.filed)
@@ -939,6 +994,12 @@ structure ParentFacts where
   unableToProvideSafeHome : Bool := false
   /-- Did not do what a court order required to get the child back. -/
   missedCourtOrderedTasks : Bool := false
+  /-- Former (O): the order "specifically established the actions necessary for
+  the parent to obtain the return of the child". -/
+  orderSpecificallyEstablished : Bool := true
+  /-- What was missed was trivial or immaterial in light of the whole plan (*In re
+  R.J.G.* (Tex. 2023)). -/
+  noncomplianceTrivial : Bool := false
   removedForAbuseOrNeglectUnder262 : Bool := false
   /-- (d): proved by a preponderance. -/
   unableToComply : Bool := false
@@ -993,9 +1054,13 @@ def established (s : SuitDates) (f : ParentFacts) : Ground → Bool
     decide (6 ≤ f.monthsInConservatorship) && f.departmentMadeReasonableEfforts &&
     !f.regularContact && f.unableToProvideSafeHome
   | .courtOrderNoncompliance =>
-    -- former (O), "not less than nine months"; removal for risk of abuse counts
-    -- (*In re E.C.R.*, 402 S.W.3d 239 (Tex. 2013)); (d) defense from 2017
-    f.missedCourtOrderedTasks && decide (9 ≤ f.monthsInConservatorship) &&
+    -- former (O): "failed to comply with the provisions of a court order that
+    -- specifically established the actions necessary"; trivial or immaterial
+    -- failures are not enough (*In re R.J.G.*); "not less than nine months";
+    -- removal for risk of abuse counts (*In re E.C.R.*, 402 S.W.3d 239 (Tex.
+    -- 2013)); (d) defense from 2017
+    f.missedCourtOrderedTasks && f.orderSpecificallyEstablished && !f.noncomplianceTrivial &&
+    decide (9 ≤ f.monthsInConservatorship) &&
     f.removedForAbuseOrNeglectUnder262 &&
     !(decide (date 2017 9 1 ≤ s.filed) && f.unableToComply && f.goodFaithAndNotAtFault)
   | .drugUse => f.drugUseEndangeredChild && (f.failedDrugProgram || f.usedAfterDrugProgram)
@@ -1078,6 +1143,15 @@ example : letter dates2019 .courtOrderNoncompliance = "O" := by decide
 example : groundProved dates2019
     { missedPlan with unableToComply := true, goodFaithAndNotAtFault := true }
     .courtOrderNoncompliance = false := by decide
+/-- A trivial failure, or an order that did not say what to do, is no (O) ground. -/
+example : groundProved dates2019 { missedPlan with noncomplianceTrivial := true }
+    .courtOrderNoncompliance = false := by decide
+example : groundProved dates2019 { missedPlan with orderSpecificallyEstablished := false }
+    .courtOrderNoncompliance = false := by decide
+/-- No imprisonment ground in an order rendered before it took effect. -/
+example : groundProved { filed := date 1996 3 1, ordered := date 1997 2 1 }
+    { convictedForKnowingCrime := true, monthsConfinedFromPetition := 62 } .imprisonment
+    = false := by decide
 /-- Former (O) is gone in an order rendered after September 1, 2025. -/
 example : groundProved { filed := date 2025 1 2, ordered := date 2025 12 1 } missedPlan
     .courtOrderNoncompliance = false := by decide
@@ -1117,14 +1191,19 @@ def oldCorporation : OpenQuestion where
   sections := [(.CP, "38.001")]
   question := "Before September 1, 2021, did 'individual or corporation' reach a limited \
     liability company or a partnership?"
-  assumed := "No; several courts of appeals so held."
+  assumed := "No; several courts of appeals so held. Bohatch v. Butler & Binion, 977 \
+    S.W.2d 543 (Tex. 1998), affirmed a § 38.001(8) award against a law firm \
+    partnership without discussing the point."
 
 theorem oldCorporation_settled : Settled oldCorporation := sorry
 
 def singleActEndangers : OpenQuestion where
   sections := [(.FA, "161.001")]
   question := "Can a single act or omission be 'conduct' that endangers under (b)(1)(E)?"
-  assumed := "No: a course of conduct, at least two acts, is required."
+  assumed := "No: a course of conduct, at least two acts, is required. The words \
+    'engaged in conduct' state no number; this is a gloss. In re C.E. (Tex. 2024) upheld \
+    (E) on an inflicted skull fracture with surrounding evidence, including later rough \
+    handling, and did not say that one act is enough."
 
 theorem singleActEndangers_settled : Settled singleActEndangers := sorry
 

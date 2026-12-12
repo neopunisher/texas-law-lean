@@ -12,22 +12,38 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Governed by § 64.012 as S.B. 14 left it (version v2012)  
   `IllegalVoting.versionOn committed = some IllegalVoting.Version.v2012`
-- ✓ proved: Not discharged from her felony sentence, so not eligible even if she had stayed registered (the ground alleged)  
+  — dated rule: checked against the text in force on 2016-11-08; the 5 later amendments to its sections are accounted for
+  — other cited sections amended since: 2021-12-02 S.B. 1: EL 1.018; 2025-09-01 H.B. 1871: PE 15.01
+- ◌ stale, holds under today's text: Not discharged from her felony sentence, so not eligible even if she had stayed registered (the ground alleged)  
   `IllegalVoting.eligible onRemandIfRegistered = false`
-- ✓ proved: CCA 2022: casting a provisional ballot that was never counted is voting  
+  — amended since 2016-11-08 and not accounted for: 2017-12-01 S.B. 5: EL 64.012; 2021-12-02 S.B. 1: EL 64.012; 2023-09-01 H.B. 1243: EL 64.012
+  — other cited sections amended since: 2021-12-02 S.B. 1: EL 1.018; 2025-09-01 H.B. 1871: PE 15.01
+- ◌ stale, holds under today's text: CCA 2022: casting a provisional ballot that was never counted is voting  
   `IllegalVoting.voted onRemand = true`
-- ✓ rejected by the court; the rules agree: Court of appeals 2020: knowing she was on supervised release was enough, without knowing it made her ineligible  
+  — amended since 2016-11-08 and not accounted for: 2017-12-01 S.B. 5: EL 64.012; 2021-12-02 S.B. 1: EL 64.012; 2023-09-01 H.B. 1243: EL 64.012
+  — other cited sections amended since: 2021-12-02 S.B. 1: EL 1.018; 2025-09-01 H.B. 1871: PE 15.01
+- ◌ stale, holds under today's text: Court of appeals 2020: knowing she was on supervised release was enough, without knowing it made her ineligible  
   `IllegalVoting.s64012a1 IllegalVoting.Version.v2012 onRemand = true`
   — the rules give `false`; the rejected result was `true`
-- ✓ proved: Court of appeals 2020: on its reading, knowing the circumstances, these facts would be an offense  
+  — amended since 2016-11-08 and not accounted for: 2017-12-01 S.B. 5: EL 64.012; 2021-12-02 S.B. 1: EL 64.012; 2023-09-01 H.B. 1243: EL 64.012
+  — other cited sections amended since: 2021-12-02 S.B. 1: EL 1.018; 2025-09-01 H.B. 1871: PE 15.01
+- ◌ stale, holds under today's text: Court of appeals 2020: on its reading, knowing the circumstances, these facts would be an offense  
   `IllegalVoting.s64012a1_circumstancesReading onRemand = true`
+  — amended since 2016-11-08 and not accounted for: 2017-12-01 S.B. 5: EL 64.012; 2021-12-02 S.B. 1: EL 64.012; 2023-09-01 H.B. 1243: EL 64.012
+  — other cited sections amended since: 2021-12-02 S.B. 1: EL 1.018; 2025-09-01 H.B. 1871: PE 15.01
 - ✓ proved: Court of appeals on remand 2024 (left standing 2026): no offense proved, acquittal  
   `IllegalVoting.gradeOn committed onRemand = none`
+  — dated rule: checked against the text in force on 2016-11-08; the 5 later amendments to its sections are accounted for
+  — other cited sections amended since: 2021-12-02 S.B. 1: EL 1.018; 2025-09-01 H.B. 1871: PE 15.01
 - ✓ proved: CCA 2022: the offense charged was then a second degree felony  
   `IllegalVoting.gradeOn committed ifKnown = some Grade.second`
+  — dated rule: checked against the text in force on 2016-11-08; the 5 later amendments to its sections are accounted for
+  — other cited sections amended since: 2021-12-02 S.B. 1: EL 1.018; 2025-09-01 H.B. 1871: PE 15.01
 - ✓ rejected by the court; the rules agree: Appellant's supplemental brief: S.B. 1's § 64.012(c) by itself decriminalized the conduct  
   `IllegalVoting.convictable committed ifKnown = false`
   — the rules give `true`; the rejected result was `false`
+  — dated rule: checked against the text in force on 2016-11-08; the 5 later amendments to its sections are accounted for
+  — other cited sections amended since: 2021-12-02 S.B. 1: EL 1.018; 2025-09-01 H.B. 1871: PE 15.01
 - ✓ proved: CCA 2022: § 64.012(c) reaches this not-yet-final case, so signing the affidavit alone could not convict her  
   `IllegalVoting.convictable committed
     (let __src := ifKnown;
@@ -41,10 +57,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       hadDirection := __src.hadDirection, votedInOtherStateSameDayFederal := __src.votedInOtherStateSameDayFederal,
       signedProvisionalAffidavit := __src.signedProvisionalAffidavit }) =
   false`
+  — dated rule: checked against the text in force on 2016-11-08; the 5 later amendments to its sections are accounted for
+  — other cited sections amended since: 2021-12-02 S.B. 1: EL 1.018; 2025-09-01 H.B. 1871: PE 15.01
 - ≠ disputed: the text does not give what the court said: Concurring and dissenting opinion (Yeary, J.): at the time of the offense an attempt to vote illegally was a Class A misdemeanor  
   `IllegalVoting.gradeOn committed ifKnown true = some Grade.classA`
   — why: S.B. 14 had made an attempt a state jail felony for offenses committed on or after 1 January 2012; Class A was the penalty before that
   — the rules give `some (Grade.stateJail)`, the claim says `some (Grade.classA)`
+  — dated rule: checked against the text in force on 2016-11-08; the 5 later amendments to its sections are accounted for
+  — other cited sections amended since: 2021-12-02 S.B. 1: EL 1.018; 2025-09-01 H.B. 1871: PE 15.01
 
 ## TxLaw.Rules.EL.IllegalVoting
 
@@ -103,6 +123,8 @@ date 2016 11 8
 | `IllegalVoting.gradeOn` | `none` | The grade of an offense committed on `committed`, under the text then in force. `none`: no offense, or before 2012 (not modelled). |
 | `IllegalVoting.s64012c` | `false` | (c) (from 2 December 2021): "A person may not be convicted solely upon the fact that the person signed a provisional ballot affidavit under Section 63.011 unless corroborated by other evidence that the person knowingly committed the offense." `true`: (c) bars a conviction on this record. |
 | `IllegalVoting.convictable` | `false` | May the person be convicted: an offense under the text of the day it was committed, not barred by the retroactive (c). |
+
+**Amended since 2016-11-08** (the offense was committed); rows that take no date read today's text: 2017-12-01 S.B. 5: EL 64.012; 2021-12-02 S.B. 1: EL 1.018, EL 64.012; 2023-09-01 H.B. 1243: EL 64.012; 2025-09-01 H.B. 1871: PE 15.01
 
 Open questions these results assume an answer to:
 
@@ -168,6 +190,8 @@ date 2016 11 8
 | `IllegalVoting.gradeOn` | `some (Grade.second)` | The grade of an offense committed on `committed`, under the text then in force. `none`: no offense, or before 2012 (not modelled). |
 | `IllegalVoting.s64012c` | `false` | (c) (from 2 December 2021): "A person may not be convicted solely upon the fact that the person signed a provisional ballot affidavit under Section 63.011 unless corroborated by other evidence that the person knowingly committed the offense." `true`: (c) bars a conviction on this record. |
 | `IllegalVoting.convictable` | `true` | May the person be convicted: an offense under the text of the day it was committed, not barred by the retroactive (c). |
+
+**Amended since 2016-11-08** (the offense was committed); rows that take no date read today's text: 2017-12-01 S.B. 5: EL 64.012; 2021-12-02 S.B. 1: EL 1.018, EL 64.012; 2023-09-01 H.B. 1243: EL 64.012; 2025-09-01 H.B. 1871: PE 15.01
 
 Open questions these results assume an answer to:
 

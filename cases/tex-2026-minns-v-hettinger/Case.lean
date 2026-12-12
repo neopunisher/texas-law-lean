@@ -11,7 +11,7 @@ namespace Cases.MinnsVHettinger
 def node : TxLaw.Authority.Node :=
   { key := "tex-2026-minns-v-hettinger", kind := .decision
     cite := "Minns v. Hettinger, Nos. 25-0897, 25-0948 (Tex. Dec. 4, 2026) (per curiam)"
-    supplies := "A report to the government that someone defrauded it is a matter of public concern and petitioning activity; a suit over the report is within the TCPA whatever the speaker's motive."
+    supplies := "A report to the government that someone has defrauded it is almost by definition a matter of public concern; these reports to the SBA were also likely to encourage its review, and the TCPA's first step asks no particular motive."
     source := "data/raw/scotx/2026-12-04/txt/250897_250948pc.txt"
     words := "A report to the government that someone has defrauded the government, such as the report that Kelly and Minns made to the SBA, is almost by definition a matter of public concern."
     restsOn := ["CP-27.001", "CP-27.005", "CP-27.006", "462_SW3d_507", "526_SW3d_462",
@@ -24,13 +24,15 @@ def node : TxLaw.Authority.Node :=
 #date "the statements (undated; about COVID-19 SBA loans, so 2020 or later)" (date 2020 3 27)
 
 /-- This decision's own step: a report to the government of a fraud on the
-government is a matter of public concern. -/
+government is (the Court says "almost by definition") a matter of public
+concern. Its two arguments are findings, so it only records them. -/
 def fraudReportConcernsPublic (madeToGovernment allegesFraudOnGovernment : Bool) : Bool :=
   madeToGovernment && allegesFraudOnGovernment
 
-/-- Kelly's and Minns's statements to the SBA employee, as Andrew's petition
-pleads them: not public, and (Andrew says) made only to harm him. That the SBA
-was reasonably likely to review them is the Court's finding. -/
+/-- Kelly's and Minns's statements to the SBA employee, which Andrew's petition
+pleads as false. They were not public, and Andrew argues (of Kelly) that they
+were meant solely to harm him; the Court assumes it. That the SBA was
+reasonably likely to review them is the Court's finding. -/
 def report : Communication :=
   { regardsPublicSubject := fraudReportConcernsPublic true true
     likelyToEncourageReview := true
@@ -53,9 +55,11 @@ def suit : Suit := { assertsItIsTortious := true }
 #claim "The TCPA applies on Andrew's pleadings alone, even if the movants' affidavits are incompetent" :
   applicabilityShown (pleadingsShowCovered report suit) true false = true
 
-#claim "Applicability does not decide the motions: absent a prima facie case they are granted, with one they are denied (left to the court of appeals)" :
+#claim "Applicability does not decide the motions: absent a prima facie case they are granted; with one they are denied unless a § 27.005(d) defense is shown (both left to the court of appeals)" :
   TcpaMotionTimeline.dismiss (showing report (basedOn suit)) = true ∧
-  TcpaMotionTimeline.dismiss { showing report (basedOn suit) with primaFacie := true } = false
+  TcpaMotionTimeline.dismiss { showing report (basedOn suit) with primaFacie := true } = false ∧
+  TcpaMotionTimeline.dismiss
+    { showing report (basedOn suit) with primaFacie := true, defenseAsMatterOfLaw := true } = true
 
 #rejected "Court of appeals (reversed): neither Kelly nor Minns showed that the TCPA applies" :
   applicabilityShown (pleadingsShowCovered report suit) true false = false

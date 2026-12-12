@@ -10,13 +10,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Leaving an element out of the application paragraph is error without any request  
+- ◌ stale, holds under today's text: Leaving an element out of the application paragraph is error without any request  
   `isError omitted = true`
+  — amended since 1977-06-01 and not accounted for: 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; and 18 more
+  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 70 more
 - ✓ proved: Nothing was preserved: the complaint is first made on appeal  
   `preserved tried evans.complaint = false`
-- ✗ **fails**: Reversed: the charge is fundamentally defective  
+  — dated rule: checked against the text in force on 1977-06-01; the 146 later amendments to its sections are accounted for
+  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 70 more
+- ◌ stale, holds under today's text: Reversed: the charge is fundamentally defective  
   `reversal evans = some true`
-  — the rules give `some false`, the claim says `some true`
+  — amended since 1977-06-01 and not accounted for: 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; and 18 more
+  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 70 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -32,7 +37,9 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.isError` | `true` | The first step under art. 36.19: was art. 36.14 "disregarded"? |
+| `JuryChargeAndPunishment.isError` | `true` | The first step under art. 36.19: was art. 36.14 "disregarded"? Leaving out a negating theory is not error even on request. |
+
+**Amended since 1977-06-01** (the case was tried (assumed; the robbery was 14 December 1976)); rows that take no date read today's text: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; and 71 more
 
 Open questions these results assume an answer to:
 
@@ -54,6 +61,7 @@ Facts as formalized:
   favorsDefendant := false,
   convictsOnUnallegedTheory := false,
   lawNeverApplied := false,
+  elementOmitted := true,
   abstractOnly := false,
   contested := true,
   juryFoundItAnyway := false,
@@ -63,8 +71,10 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.fundamental` | `false` | Before *Almanza*: "fundamental error", reversed without objection (*Williams v. State* (1977); *Cleland v. State* (1978)). |
-| `JuryChargeAndPunishment.reversal` | `some false` | `some true`: reversed. `some false`: affirmed. `none`: the court weighs the record (use `s3619` with what it found). Before *Almanza* an unobjected error that was not fundamental presented nothing: "All objections to the charge ... shall be made at the time of the trial" (art. 36.19). |
+| `JuryChargeAndPunishment.fundamental` | `true` | Before *Almanza*: "fundamental error", reversed without objection: an unalleged theory or a law never applied (*Williams v. State* (1977); *Cleland v. State* (1978)), or an element left out of the application paragraph (*Evans*). |
+| `JuryChargeAndPunishment.reversal` | `some true` | `some true`: reversed. `some false`: affirmed. `none`: the court weighs the record (use `s3619` with what it found). Before *Almanza* an unobjected error that was not fundamental presented nothing: "All objections to the charge ... shall be made at the time of the trial" (art. 36.19). |
+
+**Amended since 1977-06-01** (the case was tried (assumed; the robbery was 14 December 1976)); rows that take no date read today's text: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; and 71 more
 
 Open questions these results assume an answer to:
 

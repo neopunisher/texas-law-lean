@@ -10,11 +10,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Affirmed: with no written election the judge assesses punishment  
+- ◌ stale, holds under today's text: Affirmed: with no written election the judge assesses punishment  
   `juryAssesses tinney = false`
-- ✓ rejected by the court; the rules agree: Appellant: the jury had to decide the prior-conviction allegations  
+  — amended since 1977-06-01 and not accounted for: 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; and 18 more
+  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 70 more
+- ◌ stale, holds under today's text: Appellant: the jury had to decide the prior-conviction allegations  
   `juryAssesses tinney = true`
   — the rules give `false`; the rejected result was `true`
+  — amended since 1977-06-01 and not accounted for: 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; and 18 more
+  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 70 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -30,7 +34,9 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.juryAssesses` | `false` | § 2(b): does the jury (`true`) or the judge (`false`) assess punishment? Not for capital cases under art. 37.071 or 37.072. |
+| `JuryChargeAndPunishment.juryAssesses` | `false` | § 2(b): does the jury (`true`) or the judge (`false`) assess punishment? Not for capital cases under art. 37.071 or 37.072, nor for a plea of guilty (`s2614`). |
+
+**Amended since 1977-06-01** (the trial (assumed; not in the opinion)); rows that take no date read today's text: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; and 71 more
 
 Open questions these results assume an answer to:
 

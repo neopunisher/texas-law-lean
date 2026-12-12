@@ -12,21 +12,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Sale of heroin took the three-year felony limitation  
   `CR.CriminalLimitations.periodOf offense = CR.CriminalLimitations.Period.fromCommission 3`
-  — amended since 1971-06-08 and not accounted for: 1974-01-01 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.05; 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01; 1991-09-01 (act): CR 12.01; and 38 more
-  — other cited sections amended since: 1974-01-01 (act): CR 12.04, PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.02, PE 22.04, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05; 1977-06-10 (act): PE 43.25, PE 71.02; 1979-08-27 (act): PE 22.01, PE 22.04; 1979-09-01 (act): PE 22.01, PE 22.02; and 156 more
+  — amended since 1971-06-08 and not accounted for: 1974-01-01 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.05; 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01, CR 12.03; 1991-09-01 (act): CR 12.01; and 43 more
+  — other cited sections amended since: 1974-01-01 (act): CR 12.04, PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.02, PE 22.04, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05; 1975-09-01 (act): PE 15.01; 1977-06-10 (act): PE 43.25, PE 71.02; 1977-07-22 (act): PE 22.01; and 162 more
 - ◌ stale, holds under today's text: Sale of 8 June 1971: the second indictment was in time  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) sale8 = true`
-  — amended since 1971-06-08 and not accounted for: 1974-01-01 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.05; 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01; 1991-09-01 (act): CR 12.01; and 38 more
-  — other cited sections amended since: 1974-01-01 (act): CR 12.04, PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.02, PE 22.04, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05; 1977-06-10 (act): PE 43.25, PE 71.02; 1979-08-27 (act): PE 22.01, PE 22.04; 1979-09-01 (act): PE 22.01, PE 22.02; and 156 more
+  — amended since 1971-06-08 and not accounted for: 1974-01-01 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.05; 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01, CR 12.03; 1991-09-01 (act): CR 12.01; and 43 more
+  — other cited sections amended since: 1974-01-01 (act): CR 12.04, PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.02, PE 22.04, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05; 1975-09-01 (act): PE 15.01; 1977-06-10 (act): PE 43.25, PE 71.02; 1977-07-22 (act): PE 22.01; and 162 more
 - ◌ stale, holds under today's text: Sale of 9 June 1971: the second indictment was in time  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) sale9 = true`
-  — amended since 1971-06-08 and not accounted for: 1974-01-01 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.05; 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01; 1991-09-01 (act): CR 12.01; and 38 more
-  — other cited sections amended since: 1974-01-01 (act): CR 12.04, PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.02, PE 22.04, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05; 1977-06-10 (act): PE 43.25, PE 71.02; 1979-08-27 (act): PE 22.01, PE 22.04; 1979-09-01 (act): PE 22.01, PE 22.02; and 156 more
+  — amended since 1971-06-08 and not accounted for: 1974-01-01 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.05; 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01, CR 12.03; 1991-09-01 (act): CR 12.01; and 43 more
+  — other cited sections amended since: 1974-01-01 (act): CR 12.04, PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.02, PE 22.04, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05; 1975-09-01 (act): PE 15.01; 1977-06-10 (act): PE 43.25, PE 71.02; 1977-07-22 (act): PE 22.01; and 162 more
 - ◌ stale, holds under today's text: Plea in bar (overruled): prosecution on the second indictment was barred  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) sale8 = false`
   — the rules give `true`; the rejected result was `false`
-  — amended since 1971-06-08 and not accounted for: 1974-01-01 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.05; 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01; 1991-09-01 (act): CR 12.01; and 38 more
-  — other cited sections amended since: 1974-01-01 (act): CR 12.04, PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.02, PE 22.04, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05; 1977-06-10 (act): PE 43.25, PE 71.02; 1979-08-27 (act): PE 22.01, PE 22.04; 1979-09-01 (act): PE 22.01, PE 22.02; and 156 more
+  — amended since 1971-06-08 and not accounted for: 1974-01-01 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.05; 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01, CR 12.03; 1991-09-01 (act): CR 12.01; and 43 more
+  — other cited sections amended since: 1974-01-01 (act): CR 12.04, PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.02, PE 22.04, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05; 1975-09-01 (act): PE 15.01; 1977-06-10 (act): PE 43.25, PE 71.02; 1977-07-22 (act): PE 22.01; and 162 more
 
 ## TxLaw.Rules.CR.CriminalLimitations
 
@@ -54,7 +54,9 @@ Facts as formalized:
   victimUnder17 := false,
   partnerUnder18 := false,
   familyOrDating := false,
-  professional := false }
+  professional := false,
+  formerSexOffense := false,
+  assaultGrade := TxLaw.Rules.Grade.classA }
 ```
 ```lean
 -- sale8 : CR.CriminalLimitations.Dates
@@ -64,7 +66,8 @@ Facts as formalized:
   presented := 721343,
   absentDays := 0,
   pendingDays := 1120,
-  bothDays := 0 }
+  bothDays := 0,
+  absentUnaccused := 0 }
 ```
 ```lean
 -- (CR.CriminalLimitations.periodOf offense) : CR.CriminalLimitations.Period
@@ -145,18 +148,18 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 3
 | `CriminalLimitations.m_c` | `false` | 12.02(c): failure to report, "punishable as a Class A misdemeanor under Section 261.109(c)". |
 | `CriminalLimitations.misdemeanor` | `CR.CriminalLimitations.Period.fromCommission 2` | Art. 12.02 as a whole: (a) "except as provided by Subsections (b) and (c)". |
 | `CriminalLimitations.base` | `CR.CriminalLimitations.Period.fromCommission 3` | Arts. 12.01 and 12.02 on the offense as charged, before art. 12.03. |
-| `CriminalLimitations.primaryOf` | `none` | The "primary crime" of an offense that "bears the title 'aggravated'", with the grade its own section gives it (Penal Code §§ 22.011(f), 20.03(c), 29.02(b), 22.01(b), 37.02(b)). Only these five aggravated offenses are modelled. |
+| `CriminalLimitations.primaryOf` | `none` | The "primary crime" of an offense that "bears the title 'aggravated'", with the grade its own section gives it (Penal Code §§ 22.011(f), 20.03(c), 29.02(b), 22.01(b), 37.02(b)); for assault, which § 22.01(b) grades by the facts, `assaultGrade`. Only these five aggravated offenses are modelled. |
 | `CriminalLimitations.periodOf` | `CR.CriminalLimitations.Period.fromCommission 3` | 12.03(d): "Except as otherwise provided by this chapter", an aggravated offense carries "the same limitation period as the primary crime". An offense named in 12.01(1)–(10) is "otherwise provided" for; the residual (11) is not, or (d) would never reach a felony. So held in State v. Schunior (Tex. Crim. App. 2016): `CaseLaw.aggravatedOtherwiseProvided_ruling`. See `aggravated_readings_differ`. |
 | `CriminalLimitations.d_a` | `CR.CriminalLimitations.Period.fromCommission 3` | 12.03(a): attempt, "the same as that of the offense attempted". |
 | `CriminalLimitations.d_c` | `some (CR.CriminalLimitations.Period.fromCommission 3)` | 12.03(c): solicitation, "the same as that of the felony solicited". Solicitation (§ 15.03) is of a felony only, so a misdemeanor object gives `none`. |
-| `CriminalLimitations.excluded` | `1120` | 12.05(a)–(b): time absent from the state and time during pendency "shall not be computed in the period of limitation". A day that is both is one day, so it comes off once. |
+| `CriminalLimitations.excluded` | `1120` | 12.05(a)–(b): the time "the accused is absent from the state" and the time during pendency "shall not be computed in the period of limitation". Absence before the person was "the accused" is not such time. A day that is both is one day, so it comes off once. |
 | `CriminalLimitations.Period.start` | `some 719991` | Where a period starts. |
-| `CriminalLimitations.Period.days` | `1095` | The length of a period in days. **A choice:** 365 days to the year. |
+| `CriminalLimitations.Period.days` | `1095` | The length in days of a period counted from day `start`, in calendar years (`CaseLaw.calendarYears_ruling`). With no `start`, the nominal 365 days a year. |
 | `CriminalLimitations.timely` | `true` | "May be presented within" the period, "and not afterward". |
-| `CriminalLimitations.lastDay` | `some 722207` | The last day on which presentment is in time, if there is one. |
+| `CriminalLimitations.lastDay` | `some 722208` | The last day on which presentment is in time, if there is one. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
-**Amended since 1971-06-08** (the offenses were committed (8 and 9 June 1971)); rows that take no date read today's text: 1974-01-01 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.04, CR 12.05, PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.02, PE 22.04, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05; 1975-09-01 (act): CR 12.01; 1977-06-10 (act): PE 43.25, PE 71.02; 1979-08-27 (act): PE 22.01, PE 22.04; 1979-09-01 (act): PE 22.01, PE 22.02; 1981-09-01 (act): PE 22.04, PE 28.02; 1983-09-01 (act): CR 12.01, PE 22.01, PE 22.011, PE 22.02, PE 22.021; 1985-08-26 (act): CR 12.01; 1985-09-01 (act): PE 19.03, PE 22.02, PE 22.041, PE 43.25, PE 43.26; 1987-04-14 (act): PE 22.02; 1987-09-01 (act): CR 12.01, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 25.03; 1989-09-01 (act): PE 22.01, PE 22.02, PE 22.04, PE 25.03, PE 28.02, PE 43.26, PE 71.02; and 167 more
+**Amended since 1971-06-08** (the offenses were committed (8 and 9 June 1971)); rows that take no date read today's text: 1974-01-01 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.04, CR 12.05, PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.02, PE 22.04, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05; 1975-09-01 (act): CR 12.01, PE 15.01; 1977-06-10 (act): PE 43.25, PE 71.02; 1977-07-22 (act): PE 22.01; 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.01, PE 22.04, PE 25.03; 1979-09-01 (act): PE 22.01, PE 22.02, PE 28.02, PE 43.25; 1981-09-01 (act): PE 21.11, PE 22.04, PE 28.02, PE 71.02; 1983-09-01 (act): CR 12.01, PE 19.03, PE 22.01, PE 22.011, PE 22.02, PE 22.021; 1985-08-26 (act): CR 12.01; 1985-09-01 (act): GV 311.005, GV 311.014, PE 19.03, PE 22.011, PE 22.02, PE 22.041, PE 43.25, PE 43.26; 1987-04-14 (act): PE 22.02; and 173 more
 
 Open questions these results assume an answer to:
 
@@ -175,7 +178,9 @@ Open questions these results assume an answer to:
 - For art. 12.03(b), what makes one object offense "the most serious", and which governs when two objects are equally serious (e.g. murder and aggravated kidnapping, both first degree felonies)?  
   *Assumed:* The highest grade; on a tie, the object listed first (`mostSerious`).
 - Are the years of arts. 12.01 and 12.02 counted as calendar years (so leap days count) or as a fixed number of days?  
-  *Assumed:* 365 days to the year (`Period.days`).
+  *Assumed:* Calendar years: a period ends on the anniversary, and the next day is the last for presentment (`yearsAfter`, `lastDay`).
+- Does time "the accused is absent from the state" (art. 12.05(a)) toll limitations before the person has been accused of the offense?  
+  *Assumed:* No: absence before the person is effectively accused is still computed (`Dates.absentUnaccused`, `excluded`).
 - Art. 12.04 excludes "the day on which the offense was committed". For a period running from the victim's 18th birthday (12.01(5)-(7)) or from discovery (12.01(8)-(10), 12.02(c)), is that first day also excluded?  
   *Assumed:* Yes: every period excludes its first day as 12.04 excludes the day of commission (`counted`).
 

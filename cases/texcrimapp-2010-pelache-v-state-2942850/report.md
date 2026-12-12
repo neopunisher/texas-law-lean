@@ -23,9 +23,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))`
   — dated rule: checked against the text in force on 2007-01-01; the 152 later amendments to its sections are accounted for
   — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
-- ✗ **fails**: Footnote 8: with one aggravated robbery alleged, a third degree range  
+- ✓ proved: Footnote 8: with one aggravated robbery alleged, a third degree range  
   `punishmentOn committed oneAlleged = some (Punishment.forGrade Grade.third)`
-  — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))`, the claim says `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))`
   — dated rule: checked against the text in force on 2007-01-01; the 152 later amendments to its sections are accounted for
   — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
 
@@ -44,7 +43,8 @@ Facts as formalized:
                aggravated := true,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false },
+               stateJailUnder35c := false,
+               element := false },
              { kind := TxLaw.Rules.PE.RepeatFelonyOffenders.PriorKind.other,
                offenseDay := 730211,
                daysToFinal := 550,
@@ -52,7 +52,8 @@ Facts as formalized:
                aggravated := true,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false },
+               stateJailUnder35c := false,
+               element := false },
              { kind := TxLaw.Rules.PE.RepeatFelonyOffenders.PriorKind.stateJail,
                offenseDay := 728750,
                daysToFinal := 1900,
@@ -60,7 +61,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false }],
+               stateJailUnder35c := false,
+               element := false }],
   c2A := false,
   c2B := false,
   c3shown := false,
@@ -79,10 +81,10 @@ date 2007 1 1
 | rule | result | what it is |
 |---|---|---|
 | `RepeatFelonyOffenders.S35.c1` | `false` | § 12.35(c)(1): "a deadly weapon … was used or exhibited" |
-| `RepeatFelonyOffenders.S35.c2` | `true` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. |
+| `RepeatFelonyOffenders.S35.c2` | `true` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. Nor does a conviction used as an element of the offense. |
 | `RepeatFelonyOffenders.S35.c` | `true` | § 12.35(c): a state jail felony that "shall be punished for a third degree felony". |
 | `RepeatFelonyOffenders.S35.a` | `false` | § 12.35(a): "Except as provided by Subsection (c)", state jail for 180 days to two years. This is the "state jail felony punishable under Section 12.35(a)". |
-| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. |
+| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. The conviction must be one not already used (`once`). |
 | `RepeatFelonyOffenders.S42.c2` | `false` | § 12.42(c)(2): convicted of a listed offense, and previously convicted of a listed offense. |
 | `RepeatFelonyOffenders.S42.c3` | `false` | § 12.42(c)(3): "shall be punished for a capital felony". The offense on trial is one under § 22.021, which § 22.021(e) makes a first degree felony. |
 | `RepeatFelonyOffenders.S42.c4` | `false` | § 12.42(c)(4): life without parole, "except as provided by Subdivision (3)". |
@@ -130,6 +132,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
+  *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 

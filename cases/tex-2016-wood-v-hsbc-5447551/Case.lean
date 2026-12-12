@@ -12,16 +12,16 @@ open TxLaw.Rules.CP.CivilLimitations
 
 /-- Quiet title against the home-equity lien, counted from closing. -/
 def quietTitle : Facts :=
-  { claim := { action := .otherWithoutExpressPeriod }, start := ⟨2004, 7, 2⟩ }
+  { claim := { action := .quietTitleInvalidHomesteadLien }, start := ⟨2004, 7, 2⟩ }
 
 def filed : Date := ⟨2012, 7, 9⟩
 
 #rules quietTitle
 
 #claim "The quiet-title claim filed on 9 July 2012 was not barred" :
-  (lastDay quietTitle).all (fun d => decide (filed ≤ d)) = true
+  timely quietTitle filed = some true
 
 #rejected "REVERSED (court of appeals): the four-year residual statute barred the claim" :
-  (lastDay quietTitle).any (fun d => decide (d < filed)) = true
+  timely quietTitle filed = some false
 
 end Cases.C5447551

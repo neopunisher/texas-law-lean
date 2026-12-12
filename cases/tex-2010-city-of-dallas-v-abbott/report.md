@@ -13,16 +13,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Timeliness is measured from the clarified request: the City's 10 June request for an AG decision was timely  
   `GV.PublicInformationDeadlines.S301.b biz clarificationReceived agRequested = true`
   — amended since 2002-05-28 and not accounted for: 2003-06-20 (act): GV 552.221, GV 552.308; 2005-09-01 S.B. 727: GV 552.301; 2007-09-01 H.B. 2248: GV 552.301; 2009-09-01 S.B. 1182: GV 552.301; 2011-09-01 S.B. 602: GV 552.301; 2015-09-01 H.B. 685: GV 552.221; and 5 more
-  — other cited sections amended since: 2005-09-01 S.B. 727: GV 552.225, GV 552.2615, GV 552.302; 2005-09-01 S.B. 452: GV 552.2615; 2005-09-01 S.B. 623: GV 552.263; 2007-06-15 S.B. 175: GV 552.263, GV 552.306; and 14 more
+  — other cited sections amended since: 2003-09-01 (act): GV 552.2615; 2005-09-01 S.B. 727: GV 552.225, GV 552.2615, GV 552.302; 2005-09-01 S.B. 452: GV 552.2615; 2005-09-01 S.B. 623: GV 552.263; and 16 more
 - ◌ stale, holds under today's text: Court of appeals / Attorney General (reversed): the City's request was untimely  
   `GV.PublicInformationDeadlines.S301.b biz clarificationReceived agRequested = false`
   — the rules give `true`; the rejected result was `false`
   — amended since 2002-05-28 and not accounted for: 2003-06-20 (act): GV 552.221, GV 552.308; 2005-09-01 S.B. 727: GV 552.301; 2007-09-01 H.B. 2248: GV 552.301; 2009-09-01 S.B. 1182: GV 552.301; 2011-09-01 S.B. 602: GV 552.301; 2015-09-01 H.B. 685: GV 552.221; and 5 more
-  — other cited sections amended since: 2005-09-01 S.B. 727: GV 552.225, GV 552.2615, GV 552.302; 2005-09-01 S.B. 452: GV 552.2615; 2005-09-01 S.B. 623: GV 552.263; 2007-06-15 S.B. 175: GV 552.263, GV 552.306; and 14 more
+  — other cited sections amended since: 2003-09-01 (act): GV 552.2615; 2005-09-01 S.B. 727: GV 552.225, GV 552.2615, GV 552.302; 2005-09-01 S.B. 452: GV 552.2615; 2005-09-01 S.B. 623: GV 552.263; and 16 more
 - ◌ stale, holds under today's text: Measured from the original 16 May request with no tolling, 10 June is past the 10th business day  
   `GV.PublicInformationDeadlines.S301.b biz originalRequest agRequested = false`
   — amended since 2002-05-28 and not accounted for: 2003-06-20 (act): GV 552.221, GV 552.308; 2005-09-01 S.B. 727: GV 552.301; 2007-09-01 H.B. 2248: GV 552.301; 2009-09-01 S.B. 1182: GV 552.301; 2011-09-01 S.B. 602: GV 552.301; 2015-09-01 H.B. 685: GV 552.221; and 5 more
-  — other cited sections amended since: 2005-09-01 S.B. 727: GV 552.225, GV 552.2615, GV 552.302; 2005-09-01 S.B. 452: GV 552.2615; 2005-09-01 S.B. 623: GV 552.263; 2007-06-15 S.B. 175: GV 552.263, GV 552.306; and 14 more
+  — other cited sections amended since: 2003-09-01 (act): GV 552.2615; 2005-09-01 S.B. 727: GV 552.225, GV 552.2615, GV 552.302; 2005-09-01 S.B. 452: GV 552.2615; 2005-09-01 S.B. 623: GV 552.263; and 16 more
 
 ## TxLaw.Rules.GV.PublicInformationDeadlines
 
@@ -64,7 +64,7 @@ Facts as formalized:
 | `PublicInformationDeadlines.S301.e` | `true` | (e): comments, the request, its date and the labelled information or samples, to the attorney general "not later than the 15th business day after the date of receiving the written request" |
 | `PublicInformationDeadlines.S301.e_1` | `true` | (e-1): "shall send a copy of those comments to the person who requested the information ... not later than the 15th business day" |
 
-**Amended since 2002-05-28** (the clarified request was received (28 May 2002)); rows that take no date read today's text: 2003-06-20 (act): GV 552.221, GV 552.308; 2005-09-01 S.B. 727: GV 552.225, GV 552.2615, GV 552.301, GV 552.302; 2005-09-01 S.B. 452: GV 552.2615; 2005-09-01 S.B. 623: GV 552.263; 2007-06-15 S.B. 175: GV 552.263, GV 552.306; 2007-09-01 H.B. 1497: GV 552.222; 2007-09-01 H.B. 2248: GV 552.301; 2009-09-01 S.B. 1182: GV 552.263, GV 552.301, GV 552.324; 2011-06-17 H.B. 2866: GV 552.309; 2011-09-01 S.B. 602: GV 552.263, GV 552.301; 2015-09-01 H.B. 685: GV 552.221; 2015-09-01 H.B. 2134: GV 552.222; and 11 more
+**Amended since 2002-05-28** (the clarified request was received (28 May 2002)); rows that take no date read today's text: 2003-06-20 (act): GV 552.221, GV 552.308; 2003-09-01 (act): GV 552.2615; 2005-09-01 S.B. 727: GV 552.225, GV 552.2615, GV 552.301, GV 552.302; 2005-09-01 S.B. 452: GV 552.2615; 2005-09-01 S.B. 623: GV 552.263; 2007-06-15 S.B. 175: GV 552.263, GV 552.306; 2007-09-01 H.B. 1497: GV 552.222; 2007-09-01 H.B. 2248: GV 552.301; 2009-09-01 S.B. 1182: GV 552.263, GV 552.301, GV 552.324; 2011-06-17 H.B. 2866: GV 552.309; 2011-09-01 S.B. 602: GV 552.263, GV 552.301; 2015-09-01 H.B. 685: GV 552.221; and 13 more
 
 Open questions these results assume an answer to:
 

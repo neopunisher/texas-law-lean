@@ -13,7 +13,7 @@ def refused : Day := date 1981 5 23
 
 /-- "No", to an officer's request for a blood test, at the hospital, not in custody. -/
 def refusal : StatementsAndSuppression.Statement :=
-  { medium := .oral, listener := .peaceOfficer, prompt := .expressQuestion }
+  { medium := .oral, listener := .peaceOfficer, prompt := .attendantToArrest }
 
 #rules refusal refused
 

@@ -10,8 +10,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: 3 August 2009 is outside the two-year period that began to run on 9 February 2007  
+- ◌ stale, holds under today's text: 3 August 2009 is outside the two-year period that began to run on 9 February 2007  
   `aTimely recorded lease = false`
+  — amended since 2007-02-09 and not accounted for: 2009-09-01 H.B. 1407: TX 34.21; 2019-06-14 S.B. 1642: TX 34.21
+  — other cited sections amended since: 2011-06-17 H.B. 1118: TX 34.05; 2013-10-01 H.B. 699: TX 34.01; 2015-05-15 S.B. 1452: TX 34.01; 2017-09-01 H.B. 1128: TX 34.01; and 5 more
 
 ## TxLaw.Rules.CN.TaxSaleRedemption
 
@@ -40,6 +42,8 @@ Facts as formalized:
 | `TaxSaleRedemption.e1Timely` | `false` | § 34.21(e)(1): "not later than the 180th day following the date on which the purchaser's or taxing unit's deed is filed for record". The day of filing is not counted (§ 311.014(a)). No weekend extension; see `e1TimelyWkd`. |
 | `TaxSaleRedemption.e1TimelyWkd` | `false` | § 34.21(e)(1) with § 311.014(b) applied for weekends (Tax Code § 1.03 applies the Code Construction Act to the Tax Code). Holidays are not modelled, so a redemption timely here is timely; one late here may still be timely if the extended day is a legal holiday. |
 | `TaxSaleRedemption.ePremiumPct` | `25` | § 34.21(e): "in the same manner and by paying the same amounts as prescribed by Subsection (a) ... except" that (e)(2) caps the premium. |
+
+**Amended since 2007-02-09** (the constable's deed was recorded); rows that take no date read today's text: 2009-09-01 H.B. 1407: TX 34.21; 2011-06-17 H.B. 1118: TX 34.05; 2013-10-01 H.B. 699: TX 34.01; 2015-05-15 S.B. 1452: TX 34.01; 2017-09-01 H.B. 1128: TX 34.01; 2019-05-29 H.B. 2650: TX 34.01; 2019-06-14 H.B. 1652: TX 34.05; 2019-06-14 S.B. 1642: TX 34.21; 2023-09-01 S.B. 59: TX 34.01; 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 3680: TX 34.01
 
 Open questions these results assume an answer to:
 

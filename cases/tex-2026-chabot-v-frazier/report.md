@@ -18,7 +18,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `(eightStatements.all fun s => !primaFacie s frazierEvidence true) = true`
 - ✓ proved: Chabot's TCPA motion must be granted and the action dismissed  
   `TcpaMotionTimeline.dismiss motion = true`
-- ✓ proved: On dismissal Chabot is awarded court costs and reasonable attorney's fees  
+- ✓ proved: On dismissal § 27.009(a)(1) requires an award of costs and reasonable attorney's fees to Chabot  
   `TcpaMotionTimeline.movantFees (TcpaMotionTimeline.dismiss motion) { } = TcpaMotionTimeline.Award.mandatory`
 - ✓ proved: A statement raised only in the response is not a claim before the court, whatever the evidence  
   `primaFacie
@@ -52,6 +52,8 @@ Facts as formalized:
   showsEarlierState := false,
   rationalReading := true,
   appreciatedFalsity := false,
+  seriousDoubt := false,
+  purposefulAvoidance := false,
   knewFalseImpression := false,
   grosslyDistorts := false }
 ```
@@ -66,6 +68,8 @@ Facts as formalized:
    showsEarlierState := false,
    rationalReading := true,
    appreciatedFalsity := false,
+   seriousDoubt := false,
+   purposefulAvoidance := false,
    knewFalseImpression := false,
    grosslyDistorts := false },
  { sort := TxLaw.Precedent.ActualMalice.Sort'.omission,
@@ -73,6 +77,8 @@ Facts as formalized:
    showsEarlierState := false,
    rationalReading := false,
    appreciatedFalsity := false,
+   seriousDoubt := false,
+   purposefulAvoidance := false,
    knewFalseImpression := false,
    grosslyDistorts := false },
  { sort := TxLaw.Precedent.ActualMalice.Sort'.denial,
@@ -80,6 +86,8 @@ Facts as formalized:
    showsEarlierState := false,
    rationalReading := false,
    appreciatedFalsity := false,
+   seriousDoubt := false,
+   purposefulAvoidance := false,
    knewFalseImpression := false,
    grosslyDistorts := false },
  { sort := TxLaw.Precedent.ActualMalice.Sort'.refusalToRetract,
@@ -87,6 +95,8 @@ Facts as formalized:
    showsEarlierState := false,
    rationalReading := false,
    appreciatedFalsity := false,
+   seriousDoubt := false,
+   purposefulAvoidance := false,
    knewFalseImpression := false,
    grosslyDistorts := false },
  { sort := TxLaw.Precedent.ActualMalice.Sort'.document,
@@ -94,6 +104,8 @@ Facts as formalized:
    showsEarlierState := false,
    rationalReading := false,
    appreciatedFalsity := true,
+   seriousDoubt := false,
+   purposefulAvoidance := false,
    knewFalseImpression := false,
    grosslyDistorts := false },
  { sort := TxLaw.Precedent.ActualMalice.Sort'.document,
@@ -101,6 +113,8 @@ Facts as formalized:
    showsEarlierState := false,
    rationalReading := false,
    appreciatedFalsity := true,
+   seriousDoubt := false,
+   purposefulAvoidance := false,
    knewFalseImpression := false,
    grosslyDistorts := false },
  { sort := TxLaw.Precedent.ActualMalice.Sort'.soughtMoreInformation,
@@ -108,6 +122,8 @@ Facts as formalized:
    showsEarlierState := false,
    rationalReading := false,
    appreciatedFalsity := false,
+   seriousDoubt := false,
+   purposefulAvoidance := false,
    knewFalseImpression := false,
    grosslyDistorts := false },
  { sort := TxLaw.Precedent.ActualMalice.Sort'.document,
@@ -115,6 +131,8 @@ Facts as formalized:
    showsEarlierState := false,
    rationalReading := false,
    appreciatedFalsity := true,
+   seriousDoubt := false,
+   purposefulAvoidance := false,
    knewFalseImpression := false,
    grosslyDistorts := false },
  { sort := TxLaw.Precedent.ActualMalice.Sort'.document,
@@ -122,6 +140,8 @@ Facts as formalized:
    showsEarlierState := false,
    rationalReading := false,
    appreciatedFalsity := true,
+   seriousDoubt := false,
+   purposefulAvoidance := false,
    knewFalseImpression := false,
    grosslyDistorts := false }]
 ```

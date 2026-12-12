@@ -18,7 +18,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `ApaRuleChallenge.s038a pleaded = true ∧ associational record = false`
 - ✓ proved: The cause is remanded, not dismissed  
   `onAppeal defect = Course.allowAmendment`
-- ✓ rejected by the court; the rules agree: Trial court and court of appeals: jurisdiction to invalidate subsection (c)(1)(C) was shown  
+- ✓ rejected by the court; the rules agree: Judgments below (vacated in part): they invalidated subsection (c)(1)(C), which needed an associational standing the record does not show (neither court addressed it)  
   `associational record = true`
   — the rules give `false`; the rejected result was `true`
 

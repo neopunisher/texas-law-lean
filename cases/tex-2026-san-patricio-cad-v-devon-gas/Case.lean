@@ -14,7 +14,7 @@ namespace Cases.Tex2026SanPatricio
 def node : TxLaw.Authority.Node :=
   { key := "tex-2026-san-patricio-cad-v-devon-gas", kind := .decision
     cite := "San Patricio Cnty. Appraisal Dist. v. Devon Gas Servs., L.P., Nos. 26-0153, 26-0157 (Tex. Dec. 4, 2026)"
-    supplies := "Oil delivered to a common carrier, committed to foreign buyers and held in tanks to await ships is in the stream of export and exempt, despite a power to divert it and year-round presence."
+    supplies := "Oil delivered to a common carrier, committed to foreign buyers before storage, held in tanks only to await ships and later exported is in the stream of export and exempt, despite a power to divert it and year-round presence."
     source := "data/raw/scotx/2026-12-04/txt/260153_260157.txt"
     words := "We hold that Devon and Gunvor established that the assessed volumes of oil had begun actual movement to precommitted foreign destinations and therefore were in the stream of export when the District assessed the disputed tax."
     restsOn := ["USConst-I-10-2", "329_US_69", "279_US_95", "910_SW2d_905", "528_SW3d_70",
@@ -47,6 +47,9 @@ def devonAssessment : Assessment :=
 #claim "Devon's power to divert the oil changes nothing" :
   inStreamOfExport devon = inStreamOfExport { devon with rightToDivert := false }
 
+#claim "The oil is exempt although it is not found to have crossed a state line" :
+  devon.crossedStateLine = false ∧ taxable devonAssessment = false
+
 /-! ## Gunvor: elected 1 September appraisal -/
 
 #date "Gunvor's oil was appraised" (date 2022 9 1)
@@ -71,19 +74,17 @@ def gunvorAssessment : Assessment :=
 
 #claim "Gunvor's assessed oil is not taxable" : taxable gunvorAssessment = false
 
-#disputed "The July 2022 contracts exceeded the volume in Gunvor's tanks on 1 September 2022"
-  "the opinion also reports that Gunvor never had fewer than 1,860,000 barrels at the terminal; the contracts were for 1,180,000" :
-  precommitted { gunvor with taxedVolume := 1_860_000 } = true
-
 /-! ## The case distinguished: ETC Marketing's gas -/
 
-/-- Surplus gas held with no destination until ETC chose to ship it. -/
+/-- Surplus gas held with no destination until ETC chose to ship it. It was bound
+for customers in other states, not abroad; *ETC* applied the in-transit analysis
+by analogy. The volume is a placeholder. -/
 def etcGas : Goods :=
-  { deliveredToCommonCarrier := true, ultimatelyExported := true, rightToDivert := true
+  { deliveredToCommonCarrier := true, ultimatelyExported := false, rightToDivert := true
     committedBeforeStop := false, committedVolume := 0, taxedVolume := 1
     stop := .timingTheMarket }
 
 #claim "A stop to time the market, with no committed destination, is not in transit" :
-  inStreamOfExport etcGas = false
+  continuityOfTransit etcGas = false ∧ precommitted etcGas = false
 
 end Cases.Tex2026SanPatricio

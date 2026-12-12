@@ -19,9 +19,9 @@ open TxLaw.Authority
 def williams : Node :=
   { key := "353_SW3d_128", kind := .precedent
     cite := "City of Houston v. Williams, 353 S.W.3d 128, 138 (Tex. 2011)"
-    supplies := "An offer must manifest the speaker's own intention to act or refrain in a specified way, so that the offeree would understand a commitment has been made."
+    supplies := "A promise whose acceptance will form a contract is a manifestation of intention to act or refrain in a specified way, so made as to justify a promisee in understanding that a commitment has been made."
     source := "data/raw/scotx/precedents/353_SW3d_128.txt"
-    words := "is a manifestation of intention to act or refrain from acting in a specified way, so made as to justify a promisee in understanding that a commitment has been made."
+    words := "A promise, acceptance of which will form a contract, ‘is a manifestation of intention to act or refrain from acting in a specified way, so made as to justify a promisee in understanding that a commitment has been made."
     alsoRelies := ["Montgomery Cnty. Hosp. Dist. v. Brown, 965 S.W.2d 501 (Tex. 1998)",
       "Restatement (Second) of Contracts § 2(1)"] }
 

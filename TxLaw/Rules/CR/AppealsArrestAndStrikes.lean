@@ -1,4 +1,4 @@
-import TxLaw.Rules.Core
+import TxLaw.Invalid
 
 /-!
 # Code of Criminal Procedure arts. 44.01, 14.01, 15.17 and 35.16
@@ -33,8 +33,10 @@ may raise it, which grounds cannot be waived, how a ruling fares on appeal and
 when a wrong denial is preserved. Older texts number the grounds differently,
 and the one quoted in *Esquivel v. State* (1980) put bodily defects among the
 grounds that cannot be waived; the dated rules answer `none` before 26 August
-1991. Not modelled: art. 44.46 (a disqualified juror found after verdict),
-commitment questions, excuses under art. 35.03.
+1991. The words of (b)(1) reach more than *Witherspoon v. Illinois* lets the
+State use for a death sentence (`witherspoon`). Not modelled: art. 44.46 (a
+disqualified juror found after verdict), commitment questions, excuses under
+art. 35.03.
 
 Not legal advice.
 -/
@@ -369,19 +371,33 @@ structure Magistration where
   warnings : List Warning := []
   deriving DecidableEq, Repr
 
-/-- The warnings in the text quoted in *Darden* (offense of February 1977). For
-earlier arrests the list is applied as it stands; it is not checked against the
-text of that day. -/
+/-- The warnings in the text quoted in *Darden* (offense of February 1977), in
+force for arrests from 28 August 1967. -/
 def coreWarnings : List Warning :=
   [.accusationAndAffidavit, .rightToCounsel, .rightToSilence, .counselAtInterview,
    .terminateInterview, .appointedCounselIfIndigent, .examiningTrial, .statementNotRequiredAndUsable]
 
+/-- The warnings of the 1965 text, quoted in *Charles v. State*, 424 S.W.2d 909
+("at the time"): "the accusation against him and of any affidavit filed
+therewith, of his right to retain counsel, of his right to request the
+appointment of counsel if he is unable to obtain counsel, and of his right to
+have an examining trial ... that he is not required to make a statement and that
+any statement made by him may be used against him". It names no right to have an
+attorney at an interview or to end it. That the amendment in force 28 August
+1967 (ch. 659, § 12) added those is read from the section's history; the act
+itself was not read. -/
+def warnings1965 : List Warning :=
+  [.accusationAndAffidavit, .rightToCounsel, .appointedCounselIfIndigent, .examiningTrial,
+   .statementNotRequiredAndUsable]
+
 /-- (a): the warnings required on the day of arrest. "the procedures for
 requesting appointment of counsel" is in the text H.B. 2120 (2005) amended and
 is not in the older text quoted in *Darden*; before 1 September 2005 it is not
-asked for, its starting day not being established here. -/
+asked for, its starting day not being established here. Arrests before 1 January
+1966, under the former Code, are not modelled. -/
 def requiredWarnings (arrested : Day) : List Warning :=
-  if date 2005 9 1 ≤ arrested then coreWarnings ++ [.howToRequestCounsel] else coreWarnings
+  if arrested < date 1967 8 28 then warnings1965
+  else if date 2005 9 1 ≤ arrested then coreWarnings ++ [.howToRequestCounsel] else coreWarnings
 
 /-- (a): the required warnings not given. -/
 def missingWarnings (arrested : Day) (m : Magistration) : List Warning :=
@@ -391,12 +407,15 @@ def missingWarnings (arrested : Day) (m : Magistration) : List Warning :=
 (H.B. 2120 § 3) any county of this state, to expedite; before, the struck words
 allowed "a county bordering the county in which the arrest was made", a clause
 whose starting day is not established here (`none`); the older text quoted in
-*Darden* names only the county of arrest. -/
+*Darden* names only the county of arrest, and so does the 1965 text quoted in
+*Charles* (`some false` before 28 August 1967). -/
 def countyAllowed (arrested : Day) (m : Magistration) : Option Bool :=
   match m.county with
   | .countyOfArrest => some true
   | .outsideTexas => some false
-  | .borderingCounty => if date 2005 9 1 ≤ arrested then some m.toExpedite else none
+  | .borderingCounty =>
+    if date 2005 9 1 ≤ arrested then some m.toExpedite
+    else if arrested < date 1967 8 28 then some false else none
   | .otherTexasCounty => some (decide (date 2005 9 1 ≤ arrested) && m.toExpedite)
 
 /-- (a) "not later than 48 hours after the person is arrested". -/
@@ -419,8 +438,10 @@ def confessionSuppressed (failureToComply causalConnectionShown : Bool) : Bool :
   failureToComply && causalConnectionShown
 
 /-- Is a judgment reversed for the breach? "failure to comply does not constitute
-reversible error if no harm occurred to the defendant" (*Williams v. State*,
-522 S.W.2d 488). -/
+reversible error if no harm occurred to the defendant". The sentence is Judge
+Douglas's, concurring in *Williams v. State*, 522 S.W.2d 488, citing *Perbetsky*,
+429 S.W.2d 471, *Dockall*, 476 S.W.2d 290, and *Shadrick*, 491 S.W.2d 681 (not
+read here); the court itself decided only an art. 26.13 point. -/
 def reversedFor1517 (failureToComply harmShown : Bool) : Bool := failureToComply && harmShown
 
 /-- "The Sixth Amendment right to trial counsel is triggered by judicial
@@ -432,13 +453,24 @@ def sixthAmendmentAttaches (m : Magistration) : Bool :=
 
 /-- May police start an interrogation after magistration, and use a statement
 given after a Miranda waiver? Asking the magistrate for a lawyer does not invoke
-the Fifth Amendment right (*Pecina* (2012)). Before *Montejo v. Louisiana*
-(26 May 2009), *Michigan v. Jackson* barred police-initiated questioning on the
-same offense after such a request. -/
-def policeMayApproach (questioned : Day) (askedMagistrateForLawyer sameOffense
-    suspectInitiated invokedAfterMiranda : Bool) : Bool :=
+the Fifth Amendment right (*Pecina* (2012)). Two Sixth Amendment bars on
+police-initiated questioning on the same offense ended with *Montejo v.
+Louisiana* (26 May 2009): after a request for counsel (*Michigan v. Jackson*),
+and once the accused is represented, except through counsel (*Holloway v.
+State*, 780 S.W.2d 787; *Upton v. State* (Tex. Crim. App. 1993)).
+
+`decided` is the day of the decision applying the law, not the day of
+questioning: *Pecina* (2012) applied *Montejo* to questioning from years before
+it, and *Upton* (1993) applied *Holloway* (1989) to questioning of 1985. For a
+decision older than *Jackson* or *Holloway* the bars are applied as they stand;
+the law of that day is not checked. *Upton* also calls a represented accused's
+"unilateral waiver" invalid; contact the suspect began is not treated as barred
+here. -/
+def policeMayApproach (decided : Day) (askedMagistrateForLawyer sameOffense
+    suspectInitiated invokedAfterMiranda : Bool) (representedByCounsel : Bool := false) : Bool :=
   !invokedAfterMiranda &&
-    !(decide (questioned < date 2009 5 26) && askedMagistrateForLawyer && sameOffense && !suspectInitiated)
+    !(decide (decided < date 2009 5 26) && sameOffense && !suspectInitiated &&
+      (askedMagistrateForLawyer || representedByCounsel))
 
 /-! ## 4. Article 35.16: challenges for cause -/
 
@@ -503,7 +535,9 @@ inductive Stance where
   /-- Could not consider the maximum punishment the law provides. -/
   | wouldNotConsiderMaximum
   /-- Would never convict on a kind of evidence the law allows, such as
-  circumstantial evidence alone (*Barnard v. State*, 730 S.W.2d 703). -/
+  circumstantial evidence alone (*Barnard v. State*, 730 S.W.2d 703). Refusing
+  to convict on one witness out of one's own view of reasonable doubt is
+  `ownThresholdOfReasonableDoubt`. -/
   | neverConvictOnKindOfEvidence
   /-- Would want more evidence than the legal minimum before finding future
   dangerousness (*Garrett v. State*, 851 S.W.2d 853: not a ground). -/
@@ -522,13 +556,34 @@ inductive Stance where
   /-- Would not hold the State to proof beyond a reasonable doubt (*Fuller v.
   State*, 363 S.W.3d 583: such a juror "would thus be challengeable"). -/
   | wouldNotRequireReasonableDoubt
+  /-- Would not convict, or answer a punishment question against the defendant,
+  though convinced beyond a reasonable doubt: wants all doubt removed, "one
+  hundred per cent" (*Sawyers v. State*, 724 S.W.2d 24; *Hughes v. State*, 562
+  S.W.2d 857; *Cook v. State* (1993)). -/
+  | requiresMoreThanReasonableDoubt
+  /-- Would need more than the legally sufficient minimum, such as a second
+  witness, before being convinced beyond a reasonable doubt, "predicated on his
+  reasonable understanding" of that standard (*Castillo v. State*, 913 S.W.2d
+  529: not a ground, overruling *Caldwell v. State*, 818 S.W.2d 790, which held
+  otherwise until 29 November 1995; applied to a 1992 ruling). -/
+  | ownThresholdOfReasonableDoubt
+  /-- Would require proof of what is no element, such as motive or premeditation
+  (*Esquivel v. State*, 595 S.W.2d 516). -/
+  | requiresProofOfNonElement
+  /-- Would weigh parole in answering the punishment questions though instructed
+  not to (*Felder v. State*, 758 S.W.2d 760). -/
+  | weighsParoleAgainstInstructions
+  /-- Would answer a punishment special issue yes from the finding of guilt
+  alone, taking "intentionally" to settle "deliberately" (*Felder*). -/
+  | answersSpecialIssueFromGuiltAlone
   deriving DecidableEq, Repr
 
 /-- "bias or prejudice against any phase of the law upon which the State is
 entitled to rely". (b)(3) -/
 def Stance.againstStateLaw : Stance → Bool
   | .neverDeath | .wouldNotConsiderMinimum | .wouldNotConsiderMaximum
-  | .neverConvictOnKindOfEvidence | .fixedOnWitnessCredibility => true
+  | .neverConvictOnKindOfEvidence | .fixedOnWitnessCredibility
+  | .requiresMoreThanReasonableDoubt | .requiresProofOfNonElement => true
   | _ => false
 
 /-- "bias or prejudice against any of the law applicable to the case upon which
@@ -536,7 +591,8 @@ the defense is entitled to rely". (c)(2); both sides may insist on the full
 range of punishment (*Smith v. State*, 573 S.W.2d 763). -/
 def Stance.againstDefenseLaw : Stance → Bool
   | .alwaysDeath | .wouldNotConsiderMinimum | .wouldNotConsiderMaximum
-  | .fixedOnWitnessCredibility | .holdsSilenceAgainstDefendant | .wouldNotRequireReasonableDoubt => true
+  | .fixedOnWitnessCredibility | .holdsSilenceAgainstDefendant | .wouldNotRequireReasonableDoubt
+  | .weighsParoleAgainstInstructions | .answersSpecialIssueFromGuiltAlone => true
   | _ => false
 
 /-- Where a conclusion about guilt came from. -/
@@ -588,6 +644,14 @@ structure Juror where
   stances : List Stance := []
   /-- Gives inconsistent or equivocal answers about following the law. -/
   vacillates : Bool := false
+  /-- Though some answers point the other way, the voir dire as a whole leaves no
+  real doubt, as the reviewing court reads it: a single assent among repeated
+  statements of bias (*Burke v. State* (Tex. Crim. App. 2012), unpublished:
+  deference "is not absolute"), or a willingness to answer the punishment
+  questions on the evidence that does not withdraw a refusal to consider the
+  full range (*Smith v. State*, 573 S.W.2d 763; *Cuevas v. State*, 575 S.W.2d
+  543). -/
+  clearOnWholeRecord : Bool := false
   /-- Some other personal matter leaves the juror unable to attend to the case,
   such as money worries or wedding plans. -/
   preoccupied : Bool := false
@@ -602,6 +666,25 @@ def a10Discharged (c : Conclusion) : Bool :=
   c.saysWillInfluence || !c.courtSatisfied || (c.source == .hearsayOrReports && !c.saysCanBeImpartial)
 
 def theftOrFelony (m : Matter) : Bool := m.offense != .otherMisdemeanor
+
+/-- (b)(1), what the words reach: "conscientious scruples in regard to the
+infliction of the punishment of death", of any strength. `groundApplies` uses
+only `neverDeath`; see `witherspoon`. -/
+def b1WordsReach (t : Trial) (j : Juror) : Bool :=
+  t.capital && t.stateSeeksDeath &&
+    (j.stances.contains .neverDeath || j.stances.contains .qualmsButWouldFollow)
+
+/-- *Witherspoon* on (b)(1): as applied only. A juror who would never vote for
+death may still be challenged. -/
+def witherspoon : Invalidation :=
+  { target := (.CR, "35.16")
+    provision := "(b)(1)"
+    citation := "Witherspoon v. Illinois, 391 U.S. 510 (1968)"
+    court := .scotus
+    decided := date 1968 6 3
+    facial := false
+    words := "a sentence of death cannot be carried out if the jury that imposed or recommended it was chosen by excluding veniremen for cause simply because they voiced general objections to the death penalty or expressed conscientious or religious scruples against its infliction"
+    holding := "Scruples or general objections alone cannot be used to excuse a venire member from a jury that is to assess death, though the words of (b)(1) reach them." }
 
 /-- Do the juror's facts meet the ground? -/
 def groundApplies (t : Trial) (j : Juror) : Ground → Bool
@@ -650,12 +733,16 @@ later amendments are a conforming change in a 1995 codification act (ch. 76,
 def challengeableOn (ruled : Day) (t : Trial) (j : Juror) (s : Side) : Option Bool :=
   if date 1991 8 26 ≤ ruled then some (challengeable t j s || otherUnfitnessIsCause ruled j) else none
 
+/-- The answers leave the matter in doubt, so the reviewing court defers. -/
+def defersToTrialCourt (j : Juror) : Bool := j.vacillates && !j.clearOnWholeRecord
+
 /-- Is the trial court's ruling on a challenge upheld? When the juror "vacillates
 or equivocates on his ability to follow the law", the appellate court defers
-(*Granados v. State*, 85 S.W.3d 217); otherwise the ruling must match the
-ground. Deference never saves seating an absolutely disqualified juror. -/
+(*Granados v. State*, 85 S.W.3d 217), but not where the record as a whole is
+clear (`clearOnWholeRecord`); otherwise the ruling must match the ground.
+Deference never saves seating an absolutely disqualified juror. -/
 def rulingUpheld (t : Trial) (j : Juror) (s : Side) (granted : Bool) : Bool :=
-  if j.vacillates && !absolutelyDisqualified t j then true else granted == challengeable t j s
+  if defersToTrialCourt j && !absolutelyDisqualified t j then true else granted == challengeable t j s
 
 /-- What the complaining side did after its challenge was denied. -/
 structure Preservation where
@@ -665,18 +752,42 @@ structure Preservation where
   refusedMore : Bool
   /-- An identified objectionable juror sat. -/
   objectionableJurorSat : Bool
+  /-- Peremptory strikes the court granted beyond the statutory number. -/
+  extraStrikesGranted : Nat := 0
+  /-- Challenges for cause shown, or assumed, to have been wrongly denied,
+  counting the one asked about. -/
+  erroneousDenials : Nat := 1
+  /-- The day of the appellate decision, when it matters; `none` applies the
+  later rules. -/
+  decided : Option Day := none
   deriving DecidableEq, Repr
+
+/-- *Smith v. State*, 573 S.W.2d 763 (rehearing denied 15 November 1978),
+reversed on strikes used up, one of them granted extra, and the challenged juror
+sitting, with no further strike asked for and refused. Up to that day neither the
+request nor the count of extra strikes is asked. When between then and
+*Demouchette v. State*, 731 S.W.2d 75 (1986), each became necessary is not
+established here; the later rule is applied. -/
+def smithEraPreservation (p : Preservation) : Bool :=
+  p.decided.any fun d => decide (d ≤ date 1978 11 15)
 
 /-- The steps that preserve error from a denied challenge (*Colella v. State*, 915
 S.W.2d 834; *Sanchez v. State*, 165 S.W.3d 707). -/
 def preserved (p : Preservation) : Bool :=
-  p.clearSpecificChallenge && p.usedAllPeremptories && p.askedForMore && p.refusedMore &&
-    p.objectionableJurorSat
+  p.clearSpecificChallenge && p.usedAllPeremptories &&
+    (smithEraPreservation p || (p.askedForMore && p.refusedMore)) && p.objectionableJurorSat
 
-/-- Does denying the challenge reverse the case? The juror was challengeable and
-the error was preserved. -/
+/-- Harm: with n extra strikes granted, at least n + 1 wrong denials must be
+shown (*Green v. State* and *Renteria v. State* (Tex. Crim. App. 2012, 2011);
+*McCall v. State* (2023), unpublished). A case-law rule, not words of art.
+35.16. -/
+def harmShown (p : Preservation) : Bool :=
+  smithEraPreservation p || decide (p.extraStrikesGranted < p.erroneousDenials)
+
+/-- Does denying the challenge reverse the case? The juror was challengeable, no
+deference is owed, and the error was preserved and harmful. -/
 def denialReverses (t : Trial) (j : Juror) (p : Preservation) (s : Side) : Bool :=
-  challengeable t j s && !j.vacillates && preserved p
+  challengeable t j s && !defersToTrialCourt j && preserved p && harmShown p
 
 /-! ## Dated rules -/
 
@@ -748,6 +859,38 @@ example : absolutelyDisqualified {} { matters := [⟨.felony, .deferredRunning�
 example : challengeable { capital := true, stateSeeksDeath := true }
     { stances := [.wantsMoreProofOfDangerousness] } .state = false := by decide
 
+/-- The 1965 warnings, given in full, breach nothing in January 1967. -/
+example : breached (date 1967 1 19) { warnings := warnings1965 } = false ∧
+    breached (date 1967 8 28) { warnings := warnings1965 } = true := by decide
+
+/-- Represented, and police start the talk: barred when decided in 1993, not
+after *Montejo*. -/
+example : policeMayApproach (date 1993 4 7) false true false false true = false ∧
+    policeMayApproach (date 2012 1 25) true true false false true = true := by decide
+
+/-- *Castillo*'s line: his own threshold is no ground, more than reasonable
+doubt is. -/
+example : challengeable {} { stances := [.ownThresholdOfReasonableDoubt] } .state = false ∧
+    challengeable {} { stances := [.requiresMoreThanReasonableDoubt] } .state = true := by decide
+
+/-- Scruples alone meet the words of (b)(1) but not the ground as applied. -/
+example : b1WordsReach { capital := true, stateSeeksDeath := true } { stances := [.qualmsButWouldFollow] } = true ∧
+    challengeable { capital := true, stateSeeksDeath := true } { stances := [.qualmsButWouldFollow] } .state
+      = false := by decide
+
+/-- With two extra strikes, two wrong denials are harmless and three are not. -/
+example :
+    harmShown
+      { usedAllPeremptories := true, askedForMore := true, refusedMore := true,
+        objectionableJurorSat := true, extraStrikesGranted := 2, erroneousDenials := 2 } = false := by
+  decide
+
+example :
+    harmShown
+      { usedAllPeremptories := true, askedForMore := true, refusedMore := true,
+        objectionableJurorSat := true, extraStrikesGranted := 2, erroneousDenials := 3 } = true := by
+  decide
+
 /-- Only the State may challenge for scruples against death, and only when it
 seeks death. -/
 example : challengeable { capital := true, stateSeeksDeath := true } { stances := [.neverDeath] } .state = true ∧
@@ -772,6 +915,16 @@ def mistrialAsNewTrial : OpenQuestion where
   question := "May the State appeal an order declaring a mistrial as one granting a new trial?"
   assumed := "No: a bare mistrial is not on the list."
 
+/-- Art. 35.16(a) opens "alleging some fact which renders the juror incapable
+or unfit" and then lists reasons "for any one of" which a challenge may be made.
+*Butler v. State*, 830 S.W.2d 125, held the list complete; *Granados*, note 37,
+citing *Mason v. State*, 905 S.W.2d 570, 577 (not read here), says the State may
+still assert unlisted facts showing unfitness, and applied it to no one. -/
+def unlistedUnfitness : OpenQuestion where
+  sections := [(.CR, "35.16")]
+  question := "After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?"
+  assumed := "No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992."
+
 def weekendExtends : OpenQuestion where
   sections := [(.CR, "44.01")]
   question := "When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?"
@@ -782,6 +935,7 @@ namespace CaseLaw
 theorem quietIntoxication_settled : Settled quietIntoxication := sorry
 theorem mistrialAsNewTrial_settled : Settled mistrialAsNewTrial := sorry
 theorem weekendExtends_settled : Settled weekendExtends := sorry
+theorem unlistedUnfitness_settled : Settled unlistedUnfitness := sorry
 
 end CaseLaw
 

@@ -12,12 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: A bench trial on a plea of not guilty is not bifurcated under art. 37.07, § 2(a)  
   `CR.JuryChargeAndPunishment.bifurcated justiceOrMunicipal juryTrial pleaNotGuilty = false`
-  — amended since 1998-01-01 and not accounted for: 1999-09-01 (act): CR 37.07; 2001-09-01 H.B. 3265: CR 37.07
-  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 S.B. 1507: CR 37.071; 2001-09-01 (act): PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021; and 7 more
+  — amended since 1998-01-01 and not accounted for: 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; and 4 more
+  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; and 52 more
 - ◌ stale, holds under today's text: The statute would have applied to the same plea before a jury  
   `CR.JuryChargeAndPunishment.bifurcated justiceOrMunicipal true pleaNotGuilty = true`
-  — amended since 1998-01-01 and not accounted for: 1999-09-01 (act): CR 37.07; 2001-09-01 H.B. 3265: CR 37.07
-  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 S.B. 1507: CR 37.071; 2001-09-01 (act): PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021; and 7 more
+  — amended since 1998-01-01 and not accounted for: 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; and 4 more
+  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; and 52 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -33,9 +33,9 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.juryAssesses` | `false` | § 2(b): does the jury (`true`) or the judge (`false`) assess punishment? Not for capital cases under art. 37.071 or 37.072. |
+| `JuryChargeAndPunishment.juryAssesses` | `false` | § 2(b): does the jury (`true`) or the judge (`false`) assess punishment? Not for capital cases under art. 37.071 or 37.072, nor for a plea of guilty (`s2614`). |
 
-**Amended since 1998-01-01** (the trial (day not given; stand-in)); rows that take no date read today's text: 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 H.B. 3265: CR 37.07; 2001-09-01 S.B. 1507: CR 37.071; 2001-09-01 (act): PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 8: PE 22.021; 2003-09-01 H.B. 3376: PE 71.02; 2003-09-01 S.B. 60: PE 8.07; 2007-09-01 H.B. 8: CR 37.072, PE 21.02; 2009-09-01 H.B. 2086: PE 71.023; 2017-01-01 H.B. 2299: CR 42A.054
+**Amended since 1998-01-01** (the trial (day not given; stand-in)); rows that take no date read today's text: 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; 2005-09-01 H.B. 1575: PE 8.07; 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; and 48 more
 
 Open questions these results assume an answer to:
 

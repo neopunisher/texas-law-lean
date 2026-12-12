@@ -14,19 +14,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `BC.DtpaDamagesAndNotice.b1Actual dtpa = 721300 + 2163900`
   — amended since 2002-01-01 and not accounted for: 2005-09-01 H.B. 2018: BC 17.50
   — other cited sections amended since: 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
-- ◌ stale, fails under today's text: DTPA additional damages capped at $21,639, three times economic damages  
-  `BC.DtpaDamagesAndNotice.additional dtpa = 2163900`
-  — the rules give `1442600`, the claim says `2163900`
-  — amended since 2002-01-01 and not accounted for: 2005-09-01 H.B. 2018: BC 17.50
+- ≠ disputed: the text does not give what the court said: DTPA additional damages capped at $21,639, three times economic damages  
+  `BC.DtpaDamagesAndNotice.additionalOn accrued filed dtpa = some 2163900`
+  — why: § 17.50(b)(1) lets the trier of fact award 'not more than three times the amount of economic damages', and § 17.50(h) calls that 'a total of not more than three times actual damages, in accordance with that subsection': $21,639 in all on economic damages, so at most $14,426 added. The court added three times on top, without discussing (h); the amount was not the point of the appeal. (b)(1) alone can be read the court's way (open question multipleIsTotalOrAdditional).
+  — the rules give `some 1442600`, the claim says `some 2163900`
+  — dated rule: checked against the text in force on 2002-01-01; the 4 later amendments to its sections are accounted for
   — other cited sections amended since: 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 - ◌ stale, holds under today's text: Fraud exemplary damages capped at $200,000  
   `CP.ExemplaryDamagesCap.limit fraud = some 20000000`
   — amended since 2002-01-01 and not accounted for: 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
   — other cited sections amended since: 2003-09-01 (act): CP 41.001, CP 41.002, CP 41.003, CP 41.004, CP 74.001, PE 31.03, PE 32.21; 2005-09-01 S.B. 563: CP 41.002; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; and 32 more
-- ◌ stale, fails under today's text: Attorney general could collect not more than $20,000 as a civil penalty  
-  `BC.DtpaStateEnforcementPenalties.c1Max state = 2000000`
-  — the rules give `1000000`, the claim says `2000000`
-  — amended since 2002-01-01 and not accounted for: 2003-09-01 (act): BC 17.47; 2019-09-01 S.B. 2140: BC 17.47
+- ✓ proved: Attorney general could collect not more than $20,000 as a civil penalty  
+  `BC.DtpaStateEnforcementPenalties.c1MaxOn (date 2006 12 22) state = some 2000000`
+  — dated rule: checked against the text in force on 2002-01-01; the 7 later amendments to its sections are accounted for
   — other cited sections amended since: 2007-09-01 S.B. 1047: BC 17.45; 2015-09-01 H.B. 2573: BC 17.48; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45; and 1 more
 
 ## TxLaw.Rules.BC.DtpaDamagesAndNotice
@@ -37,6 +37,14 @@ Facts as formalized:
 -- dtpa : BC.DtpaDamagesAndNotice.Findings
 { economic := 721300, mentalAnguish := 2163900, state := TxLaw.Rules.BC.DtpaDamagesAndNotice.MentalState.knowing }
 ```
+```lean
+-- accrued : Day
+date 2002 1 1
+```
+```lean
+-- filed : Day
+date 2002 1 1
+```
 
 | rule | result | what it is |
 |---|---|---|
@@ -44,13 +52,21 @@ Facts as formalized:
 | `DtpaDamagesAndNotice.b1MentalAnguish` | `2163900` | § 17.50(b)(1): mental anguish is recoverable only "if the trier of fact finds that the conduct ... was committed knowingly" or "intentionally". |
 | `DtpaDamagesAndNotice.b1Actual` | `2885200` | Economic plus mental anguish actually recoverable, before any multiple. |
 | `DtpaDamagesAndNotice.maxAward` | `4327800` | § 17.50(b)(1), the largest award: knowing — "not more than three times the amount of economic damages", with mental anguish beside it; intentional — "not more than three times the amount of damages for mental anguish and economic damages". The multiple caps the total, as (h) says of (b)(1): "a total of not more than three times actual damages, in accordance with that subsection". So the *additional* damages of (e) and (f) are the excess over actual damages. **A choice:** for a knowing finding, mental anguish is placed outside the 3× economic ceiling, since that clause measures the multiple by economic damages alone; putting it inside would be a further, stricter reading. |
-| `DtpaDamagesAndNotice.maxAwardAdditive` | `5049100` | A **rejected** reading of (b)(1): up to three times the stated amount *on top of* the actual damages. Kept only to show that (h)'s "a total of" rules it out (`additive_reading_rejected_by_h`). |
+| `DtpaDamagesAndNotice.maxAwardAdditive` | `5049100` | The **other** reading of (b)(1), not adopted: up to three times the stated amount *on top of* the actual damages. (h)'s "a total of" cuts against it (`additive_reading_rejected_by_h`); *Tony Gullo v. Chapa* (Tex. 2006) wrote this way (`multipleIsTotalOrAdditional`). |
 | `DtpaDamagesAndNotice.additional` | `1442600` | "additional damages under Subsection (b)" (e), (f)(2): what the multiple adds. |
+| `DtpaDamagesAndNotice.versionOn` | `some (BC.DtpaDamagesAndNotice.Version.v1995)` | The text governing a cause of action accrued on `accrued` with suit filed on `filed`. H.B. 668 § 20(b). **A choice:** the 1979 text is applied to claims accruing from the day it took effect, 27 August 1979; its own transition clause was not read. |
+| `DtpaDamagesAndNotice.maxAwardOn` | `some 4327800` | The largest (b)(1) award under the text governing the claim. Before 1995 the statute multiplied "actual damages"; `b1Actual f` supplies them. **A choice:** mental anguish counts among them only on a knowing finding, which the 1979 words do not say; it is the pre-1995 case law (*Gulf States v. Low*, 79 S.W.3d 561, 566 (Tex. 2002)). |
+| `DtpaDamagesAndNotice.additionalOn` | `some 1442600` | What the multipliers add over actual damages, under the governing text. |
+| `DtpaDamagesAndNotice.discretionaryOn` | `some 1442600` | The part of the addition left to the trier of fact ("may award"): before 1995, over and above the mandatory sum; today, all of `additional`. |
+| `DtpaDamagesAndNotice.noticeDaysOn` | `some 60` | § 17.505(a): how many days before filing notice must be given. 30 in the 1979 text, 60 from Acts 1989, ch. 380. **A choice:** the 1989 change is applied to suits filed on or after 1 September 1989. |
+| `DtpaDamagesAndNotice.statutoryAbatementOn` | `some true` | Whether the statute itself provides for abating the suit, § 17.505(c)–(e). `some false` says only that the text then in force had no such provision, not that a court could not abate (*Hines v. Hash* did without one). |
 
 **Amended since 2002-01-01** (the sale of the 2002 Highlander (day not stated)); rows that take no date read today's text: 2005-09-01 H.B. 2018: BC 17.50; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 
 Open questions these results assume an answer to:
 
+- In § 17.50(b)(1), is 'not more than three times the amount of' damages a ceiling on the whole award, or on damages added on top of the actual damages? Tony Gullo v. Chapa (Tex. 2006) capped additional damages at three times economic damages; Valencia (Tex. 1985, on the 1979 text) and Gunn Infiniti v. O'Byrne (Tex. 1999) treated three times as the total.  
+  *Assumed:* The total, under both texts (`maxAward`, `discretionary1979`); `maxAwardAdditive` is today's text on the other reading.
 - On a knowing finding, § 17.50(b)(1) lets the consumer recover mental anguish and lets the trier of fact award 'not more than three times the amount of economic damages'. Is mental anguish recovered on top of that 3x-economic total, or must the whole award (economic plus mental anguish) stay within it?  
   *Assumed:* On top: the knowing maximum is 3 x economic + mental anguish (`maxAward`).
 - Under § 17.50(h), does the 'total of not more than three times actual damages, in accordance with that subsection' still require a knowing or intentional finding, and is the same 3x total available on a knowing finding as on an intentional one?  

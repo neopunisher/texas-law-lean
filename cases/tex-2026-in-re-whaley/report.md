@@ -17,7 +17,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — the rules give `false`; the rejected result was `true`
 - ✓ proved: The order's reason does not survive review of the merits  
   `NewTrial.carries reason = false`
-- ✓ proved: Mandamus is conditionally granted: withdraw the order and render on the verdict  
+- ✓ proved: Mandamus is conditionally granted  
   `Mandamus.writIssues review = true`
 - ✓ rejected by the court; the rules agree: Court of appeals: no mandamus  
   `Mandamus.writIssues review = false`
@@ -64,5 +64,5 @@ Facts as formalized:
 |---|---|---|
 | `Precedent.Mandamus.abuseOfDiscretion` | `true` | *Walker*'s first requirement. |
 | `Precedent.Mandamus.adequateRemedyByAppeal` | `false` | *Walker*'s second requirement, as *Prudential* reads "adequate". |
-| `Precedent.Mandamus.writIssues` | `true` | Both requirements. |
+| `Precedent.Mandamus.writIssues` | `true` | Both requirements, for the abuse-of-discretion ground. *Walker*'s other ground, violation of a duty imposed by law, is not modelled. |
 

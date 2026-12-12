@@ -10,15 +10,23 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: The motion is read under the 2003 text  
+- ◌ stale, holds under today's text: The motion is read under the 2003 text  
   `versionOn filed = some Version.v2003`
-- ✓ proved: CCA: identity is an issue although the victim knew him and identified him  
+  — amended since 2005-06-01 and not accounted for: 2005-09-01 H.B. 2018: CR 38.43; 2009-09-01 H.B. 3594: CR 38.43; 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; and 3 more
+  — other cited sections amended since: 2005-09-01 H.B. 1068: GV 411.141, GV 411.142, GV 411.143, GV 411.146, GV 411.147, GV 411.148, GV 411.149, GV 411.151, GV 411.153; 2005-09-01 H.B. 867: GV 411.1473; 2005-09-01 H.B. 1681: GV 411.148; 2007-06-15 H.B. 3295: GV 411.142, GV 411.1471, GV 411.148, GV 411.153; and 23 more
+- ◌ stale, holds under today's text: CCA: identity is an issue although the victim knew him and identified him  
   `identityIssue smears.againstIdentity smears.exclusionWouldProveInnocence = true`
-- ✓ rejected by the court; the rules agree: Court of appeals: identity was not an issue  
+  — amended since 2005-06-01 and not accounted for: 2005-09-01 H.B. 2018: CR 38.43; 2009-09-01 H.B. 3594: CR 38.43; 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; and 3 more
+  — other cited sections amended since: 2005-09-01 H.B. 1068: GV 411.141, GV 411.142, GV 411.143, GV 411.146, GV 411.147, GV 411.148, GV 411.149, GV 411.151, GV 411.153; 2005-09-01 H.B. 867: GV 411.1473; 2005-09-01 H.B. 1681: GV 411.148; 2007-06-15 H.B. 3295: GV 411.142, GV 411.1471, GV 411.148, GV 411.153; and 23 more
+- ◌ stale, holds under today's text: Court of appeals: identity was not an issue  
   `identityIssue smears.againstIdentity smears.exclusionWouldProveInnocence = false`
   — the rules give `true`; the rejected result was `false`
-- ✓ proved: CCA: he is entitled to testing  
+  — amended since 2005-06-01 and not accounted for: 2005-09-01 H.B. 2018: CR 38.43; 2009-09-01 H.B. 3594: CR 38.43; 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; and 3 more
+  — other cited sections amended since: 2005-09-01 H.B. 1068: GV 411.141, GV 411.142, GV 411.143, GV 411.146, GV 411.147, GV 411.148, GV 411.149, GV 411.151, GV 411.153; 2005-09-01 H.B. 867: GV 411.1473; 2005-09-01 H.B. 1681: GV 411.148; 2007-06-15 H.B. 3295: GV 411.142, GV 411.1471, GV 411.148, GV 411.153; and 23 more
+- ◌ stale, holds under today's text: CCA: he is entitled to testing  
   `Option.map (fun x => mustOrderIn x smears) (versionOn filed) = some true`
+  — amended since 2005-06-01 and not accounted for: 2005-09-01 H.B. 2018: CR 38.43; 2009-09-01 H.B. 3594: CR 38.43; 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; and 3 more
+  — other cited sections amended since: 2005-09-01 H.B. 1068: GV 411.141, GV 411.142, GV 411.143, GV 411.146, GV 411.147, GV 411.148, GV 411.149, GV 411.151, GV 411.153; 2005-09-01 H.B. 867: GV 411.1473; 2005-09-01 H.B. 1681: GV 411.148; 2007-06-15 H.B. 3295: GV 411.142, GV 411.1471, GV 411.148, GV 411.153; and 23 more
 
 ## TxLaw.Rules.CR.DnaTesting
 
@@ -51,8 +59,12 @@ Facts as formalized:
 | `DnaTesting.showingA2` | `true` | (a)(2): both, by a preponderance of the evidence. |
 | `DnaTesting.mustOrder` | `some true` | `mustOrderIn` the version for the motion's filing day. |
 
+**Amended since 2005-06-01** (the motion was filed); rows that take no date read today's text: 2005-09-01 H.B. 2018: CR 38.43; 2005-09-01 H.B. 1068: GV 411.141, GV 411.142, GV 411.143, GV 411.146, GV 411.147, GV 411.148, GV 411.149, GV 411.151, GV 411.153; 2005-09-01 H.B. 867: GV 411.1473; 2005-09-01 H.B. 1681: GV 411.148; 2007-06-15 H.B. 3295: GV 411.142, GV 411.1471, GV 411.148, GV 411.153; 2007-09-01 H.B. 681: CR 64.01, CR 64.02, CR 64.03; 2009-09-01 H.B. 3594: CR 38.43; 2009-09-01 S.B. 727: GV 411.141, GV 411.148; 2009-09-01 (act): GV 411.148; 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2011-09-01 H.B. 1573: CR 64.01, CR 64.035, CR 64.04; and 22 more
+
 Open questions these results assume an answer to:
 
+- HB 3872 (2017) has no clause saying which motions it applies to. Do its faulty-laboratory rules reach a motion filed before 15 June 2017 and still pending?  
+  *Assumed:* No: like the earlier acts, by the day of filing (`versionOn`).
 - Does art. 64.03(b-1) require testing of faulty-laboratory evidence although (a) allows testing "only if" the (a)(2) showing is made?  
   *Assumed:* Yes: (b-1) is the later and more specific rule (`mustOrderIn`).
 - Does "would not have been convicted" let testing be ordered to show only that the person would have received a lesser sentence?  

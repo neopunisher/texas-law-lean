@@ -10,11 +10,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Sufficiency of the evidence of sequence is not cognizable on habeas corpus  
+- ◌ stale, holds under today's text: Sufficiency of the evidence of sequence is not cognizable on habeas corpus  
   `HabeasCorpus.screen1107 application = HabeasCorpus.Screen.notCognizable`
-- ✓ rejected by the court; the rules agree: Ex parte Klasing, so far as overruled: the claim is decided on its merits  
+  — amended since 1986-01-01 and not accounted for: 1995-09-01 (act): CR 11.07, CR 11.071; 1997-09-01 (act): CR 11.071; 1999-09-01 (act): CR 11.07, CR 11.071; 2003-09-01 (act): CR 11.071; 2005-09-01 H.B. 1701: CR 11.071; 2005-09-01 S.B. 60: CR 11.071; and 12 more
+  — other cited sections amended since: 2013-09-01 S.B. 344: CR 11.073; 2015-09-01 H.B. 3724: CR 11.073
+- ◌ stale, holds under today's text: Ex parte Klasing, so far as overruled: the claim is decided on its merits  
   `HabeasCorpus.screen1107 application = HabeasCorpus.Screen.merits`
   — the rules give `CR.HabeasCorpus.Screen.notCognizable`; the rejected result was `CR.HabeasCorpus.Screen.merits`
+  — amended since 1986-01-01 and not accounted for: 1995-09-01 (act): CR 11.07, CR 11.071; 1997-09-01 (act): CR 11.071; 1999-09-01 (act): CR 11.07, CR 11.071; 2003-09-01 (act): CR 11.071; 2005-09-01 H.B. 1701: CR 11.071; 2005-09-01 S.B. 60: CR 11.071; and 12 more
+  — other cited sections amended since: 2013-09-01 S.B. 344: CR 11.073; 2015-09-01 H.B. 3724: CR 11.073
 
 ## TxLaw.Rules.CR.HabeasCorpus
 
@@ -34,6 +38,8 @@ Facts as formalized:
 | `HabeasCorpus.screen1107` | `CR.HabeasCorpus.Screen.notCognizable` |  |
 | `HabeasCorpus.screen11071` | `CR.HabeasCorpus.Screen.wrongArticle` | Art. 11.071 needs no final conviction: the application may be due while the direct appeal is pending. |
 
+**Amended since 1986-01-01** (the application was filed (stand-in day)); rows that take no date read today's text: 1995-09-01 (act): CR 11.07, CR 11.071; 1997-09-01 (act): CR 11.071; 1999-09-01 (act): CR 11.07, CR 11.071; 2003-09-01 (act): CR 11.071; 2005-09-01 H.B. 1701: CR 11.071; 2005-09-01 S.B. 60: CR 11.071; 2007-09-01 H.B. 681: CR 11.07; 2007-09-01 H.B. 8: CR 11.071; 2009-09-01 S.B. 1091: CR 11.071; 2010-01-01 (act): CR 11.071; 2010-01-01 S.B. 1091: CR 11.071; 2011-09-01 H.B. 1646: CR 11.071; and 8 more
+
 Open questions these results assume an answer to:
 
 - Under art. 11.071 § 5(d), is a legal basis that could have been formulated, but had not been recognized, unavailable?  
@@ -44,4 +50,6 @@ Open questions these results assume an answer to:
   *Assumed:* No.
 - Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?  
   *Assumed:* Yes.
+- May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  
+  *Assumed:* No: a claim that has been presented is not one that "ha[s] not been" presented.
 

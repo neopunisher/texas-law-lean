@@ -9,6 +9,7 @@ From the official text as downloaded (current through the 89th Legislature,
 **Modelled.**
 * art. 36.14: when a written charge is required, what it may not contain, and
   what preserves a complaint about it (with art. 36.15's requested instructions);
+* art. 26.14: who assesses punishment on a felony plea of guilty;
 * art. 36.14 as case law applies it: which omissions are error although nobody
   asked (`mustGiveUnasked`);
 * art. 36.19: the degree of harm that reverses, and the situations in which
@@ -30,7 +31,11 @@ prior convictions need no new proof); *Prystash v. State*, 3 S.W.3d 522 (1999)
 (invited error); *Saunders v. State* (1991) and *Casanova v. State* (2012)
 (accomplice instruction); *Hall v. State*, 225 S.W.3d 524 (2007) (pleadings
 approach); *Arevalo v. State*, 943 S.W.2d 887 (1997) and *Grey v. State*, 298
-S.W.3d 644 (2009) (whether the State must meet the second step).
+S.W.3d 644 (2009) (whether the State must meet the second step); *Evans v.
+State*, 606 S.W.2d 880 (1980) and *Woods v. State*, 653 S.W.2d 1 (rehearing
+1983) (an omitted element); *Giesberg v. State*, 984 S.W.2d 245 (1998) (no
+instruction on a theory that only negates an element); *Jackson v. State*, 992
+S.W.2d 469 (1999) (an offense between the lesser and the charged one).
 
 **Harm is a judgment.** The four *Almanza* factors (the whole charge, the
 evidence, counsel's argument, the rest of the record) are weighed, not
@@ -41,13 +46,16 @@ computed. `s3619` takes the degree of harm the court found as an argument.
 the fundamental-error doctrine before *Almanza* (by the year of the appeal);
 a jury hung on punishment (verdicts before 1 September 2005, H.B. 3265);
 unadjudicated bad acts (offenses before 1 September 1993, S.B. 1067 § 5.05);
-organized crime in § 4(a) (offenses before 1 September 2013, S.B. 549); no
+the § 4(a) fraction (a quarter or 15 years for offenses before 1 September 1993,
+S.B. 1067 § 5.02); organized crime in § 4(a) (offenses before 1 September 2013, S.B. 549); no
 lawful parole instruction before 7 November 1989.
 
 **Not modelled.** Art. 36.14's 1981 amendment and art. 36.15's earlier texts;
 the earlier § 2(b) deadline for electing a jury ("at the time he enters his plea
 in open court"), whose date of change was not confirmed; § 1 (general verdict,
-one per count); capital punishment issues (arts. 37.071, 37.072); juvenile
+one per count); capital punishment issues (arts. 37.071, 37.072), except that
+art. 37.07 § 3's limits on evidence and its burden charge do not govern a capital
+sentencing proceeding; the text of art. 37.09 before 1 January 1974; juvenile
 adjudications before the current text beyond § 3(i). §§ 3(a)(1) (relevance),
 3(d) (presentence report) and 3(f) are discretion or plain permission and state
 no computable rule. This is a reading aid, not legal advice.
@@ -57,7 +65,8 @@ namespace TxLaw.Rules.CR.JuryChargeAndPunishment
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
-  [(.CR, "36.07"), (.CR, "36.14"), (.CR, "36.15"), (.CR, "36.19"), (.CR, "37.07"),
+  [(.CR, "26.14"), (.CR, "36.07"), (.CR, "36.14"), (.CR, "36.15"), (.CR, "36.19"),
+   (.CR, "37.07"), (.CR, "38.23"),
    (.CR, "37.071"), (.CR, "37.072"), (.CR, "37.08"), (.CR, "37.09"), (.CR, "38.14"),
    (.CR, "42A.054"), (.CR, "44.29"), (.PE, "6.02"), (.PE, "8.07"), (.PE, "12.42"),
    (.PE, "15.01"), (.PE, "21.02"), (.PE, "22.021"), (.PE, "71.02"), (.PE, "71.023")]
@@ -90,6 +99,15 @@ structure Paragraph where
   assumesDisputedFact : Bool := false
   /-- Draws the jury's attention to a particular piece of evidence. -/
   singlesOutEvidence : Bool := false
+  /-- The law itself calls for a paragraph about that evidence: it gives the
+  evidence a certain weight or a limited purpose (art. 38.14), makes it a
+  predicate fact, or leaves its admissibility to the jury (art. 38.23(a): "the
+  jury shall be instructed"). *Bartlett v. State*, 270 S.W.3d 147 (2008). -/
+  lawSinglesItOut : Bool := false
+  /-- Expresses an opinion on the weight of the evidence in any other way, as by
+  a non-statutory definition that steers the jury to one kind of evidence
+  (*Kirsch v. State*, 2012). -/
+  commentsOnWeight : Bool := false
   summarizesTestimony : Bool := false
   discussesFacts : Bool := false
   /-- "argument ... calculated to arouse the sympathy or excite the passions". -/
@@ -101,10 +119,13 @@ structure Paragraph where
 /-- art. 36.14: "not expressing any opinion as to the weight of the evidence,
 not summing up the testimony, discussing the facts or using any argument ...
 calculated to arouse the sympathy or excite the passions", and only "the law
-applicable to the case" (a matter no evidence raises is not). -/
+applicable to the case" (a matter no evidence raises is not). Singling out
+evidence is a comment on its weight unless the law itself calls for the
+paragraph. -/
 def s3614_forbidden (q : Paragraph) : Bool :=
-  q.assumesDisputedFact || q.singlesOutEvidence || q.summarizesTestimony ||
-  q.discussesFacts || q.appealsToSympathyOrPassion || q.notRaisedByEvidence
+  q.assumesDisputedFact || (q.singlesOutEvidence && !q.lawSinglesItOut) ||
+  q.commentsOnWeight || q.summarizesTestimony || q.discussesFacts ||
+  q.appealsToSympathyOrPassion || q.notRaisedByEvidence
 
 /-- How a complaint about the charge reached the judge. -/
 inductive Means where
@@ -164,12 +185,17 @@ inductive Subject where
   | lesserIncluded
   /-- Limiting the use of extraneous offenses at the guilt stage. -/
   | guiltLimiting
+  /-- A theory that only negates an element and that no statute makes a
+  defense, such as alibi: there is no "law applicable to the case" to charge,
+  and charging on it would comment on the weight of the evidence (art. 36.14;
+  *Giesberg*). -/
+  | negatingTheory
   deriving DecidableEq, Repr
 
 /-- Is the instruction "law applicable to the case" the judge must give unasked? -/
 def mustGiveUnasked : Subject → Bool
   | .lawOfTheCase | .accompliceWitness | .ageLimit | .punishmentBurden => true
-  | .defensiveIssue | .lesserIncluded | .guiltLimiting => false
+  | .defensiveIssue | .lesserIncluded | .guiltLimiting | .negatingTheory => false
 
 /-- A complaint that an instruction was left out or given wrongly. -/
 structure Instruction where
@@ -184,9 +210,11 @@ structure Instruction where
   givenWrongly : Bool := false
   deriving DecidableEq, Repr
 
-/-- The first step under art. 36.19: was art. 36.14 "disregarded"? -/
+/-- The first step under art. 36.19: was art. 36.14 "disregarded"? Leaving out a
+negating theory is not error even on request. -/
 def isError (i : Instruction) : Bool :=
-  i.givenWrongly || (i.raisedByEvidence && (mustGiveUnasked i.subject || i.requested))
+  i.givenWrongly || (i.raisedByEvidence && i.subject != .negatingTheory &&
+    (mustGiveUnasked i.subject || i.requested))
 
 /-! ## 2. Art. 36.19: harm -/
 
@@ -216,15 +244,24 @@ structure Review where
   /-- When the appellate court decided. -/
   appealDecided : Day
   complaint : Option Complaint := none
-  /-- The defendant asked the court to do the very thing now complained of. -/
+  /-- The defendant asked the court to do the very thing now complained of, or
+  helped put it in the charge and defended it there (*Woodard v. State*,
+  322 S.W.3d 648 (2010), "somewhere between" waiver and express request). -/
   defendantAskedForIt : Bool := false
   /-- The error could only help the defendant, as by adding to the State's burden. -/
   favorsDefendant : Bool := false
   /-- The part applying the law to the facts lets the jury convict on a theory
   the indictment does not allege. -/
   convictsOnUnallegedTheory : Bool := false
-  /-- The charge never applies the law to the facts. -/
+  /-- No paragraph of the charge applies the law to the facts at all. An
+  application paragraph that leaves out a theory, such as the law of parties
+  defined only in the abstract, is not this (*Romo v. State*, 1978). -/
   lawNeverApplied : Bool := false
+  /-- The application paragraph lets the jury convict without finding an element
+  of the offense (*Evans*; *Doyle v. State*, 1982, a culpable mental state).
+  After *Woods* (rehearing, 6 July 1983) a robbery charge that requires finding
+  the owner was placed in fear omits nothing by not asking about consent. -/
+  elementOmitted : Bool := false
   /-- The error is in the abstract definitions only; the application paragraph
   is correct. -/
   abstractOnly : Bool := false
@@ -240,10 +277,12 @@ structure Review where
 /-- Decided before *Almanza*'s year. -/
 def preAlmanza (decided : Day) : Bool := decided < date 1985 1 1
 
-/-- Before *Almanza*: "fundamental error", reversed without objection
-(*Williams v. State* (1977); *Cleland v. State* (1978)). -/
+/-- Before *Almanza*: "fundamental error", reversed without objection: an
+unalleged theory or a law never applied (*Williams v. State* (1977); *Cleland v.
+State* (1978)), or an element left out of the application paragraph (*Evans*). -/
 def fundamental (r : Review) : Bool :=
-  preAlmanza r.appealDecided && (r.convictsOnUnallegedTheory || r.lawNeverApplied)
+  preAlmanza r.appealDecided &&
+    (r.convictsOnUnallegedTheory || r.lawNeverApplied || r.elementOmitted)
 
 /-- `some true`: reversed. `some false`: affirmed. `none`: the court weighs the
 record (use `s3619` with what it found). Before *Almanza* an unobjected error
@@ -262,14 +301,13 @@ def reversal (r : Review) : Option Bool :=
   else none
 
 /-- An accomplice instruction left out (art. 38.14). With substantial other
-evidence and no rational reason to disbelieve it, the harm is only theoretical;
-with no other evidence tying the defendant to the offense, the omission goes to
-the whole case. Between the two the court weighs how convincing the
-corroboration is (*Saunders*, *Casanova*). -/
+evidence and no rational reason to disbelieve it, the harm is only theoretical.
+Otherwise the court weighs the record (`none`), even when nothing corroborates
+the accomplice: art. 36.19 asks what "appear[s] from the record", and
+*Saunders v. State*, 817 S.W.2d 688 (1991), refused to hold that any such case
+"must invariably be reversed" (*Casanova*). -/
 def accompliceHarm (otherEvidence reasonToDisbelieveIt : Bool) : Option Degree :=
-  if !otherEvidence then some .egregious
-  else if !reasonToDisbelieveIt then some .theoretical
-  else none
+  if otherEvidence && !reasonToDisbelieveIt then some .theoretical else none
 
 /-- A raised lesser offense refused over objection. If the jury was left to
 convict of the charged offense or acquit, there is some harm. If it had another
@@ -306,6 +344,14 @@ structure Offense where
   elements : List String := []
   /-- An attempt to commit the offense the other fields describe. -/
   attempt : Bool := false
+  /-- For an attempt only: the facts its averments say were actually done, such
+  as the use of a weapon. An attempt "tends but fails to effect the commission
+  of the offense intended" (Penal Code § 15.01(a)), so proving it does not prove
+  the completed offense's `elements`. -/
+  averred : List String := []
+  /-- For an attempt only: the injury its averments say was actually done, on
+  the scale of `injury` (0 for a miss, 1 for "by shooting him"). -/
+  injuryAverred : Nat := 0
   deriving DecidableEq, Repr
 
 def within (a b : List String) : Bool := a.all b.contains
@@ -313,35 +359,44 @@ def within (a b : List String) : Bool := a.all b.contains
 /-- art. 37.09(1): "established by proof of the same or less than all the facts
 required to establish the commission of the offense charged". Proof of a higher
 mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a
-serious injury is proof of an injury. -/
+serious injury is proof of an injury. For a completed offense under a charged
+attempt, the facts required are only what the attempt avers was done. -/
 def s3709_1 (l c : Offense) : Bool :=
-  within l.elements c.elements && l.mental.rank ≤ c.mental.rank &&
-    l.injury ≤ c.injury && (l.injury == 0 || l.victim == c.victim)
+  let across := c.attempt && !l.attempt
+  within l.elements (if across then c.averred else c.elements) &&
+    l.mental.rank ≤ c.mental.rank &&
+    l.injury ≤ (if across then c.injuryAverred else c.injury) &&
+    (l.injury == 0 || l.victim == c.victim)
 
 /-- art. 37.09(2): differs "only in the respect that a less serious injury or
 risk of injury to the same person, property, or public interest suffices". -/
 def s3709_2 (l c : Offense) : Bool :=
-  within l.elements c.elements && within c.elements l.elements &&
+  l.attempt == c.attempt && within l.elements c.elements && within c.elements l.elements &&
     l.mental == c.mental && l.injury < c.injury && l.victim == c.victim
 
 /-- art. 37.09(3): differs "only in the respect that a less culpable mental
-state suffices to establish its commission". -/
+state suffices to establish its commission". The states compared are those of
+§ 6.02. *Moore v. State*, 969 S.W.2d 4 (1998), also counted the "sudden
+passion" of former Penal Code § 19.04; the words make that a further fact, so
+this does not. -/
 def s3709_3 (l c : Offense) : Bool :=
-  within l.elements c.elements && within c.elements l.elements &&
+  l.attempt == c.attempt && within l.elements c.elements && within c.elements l.elements &&
     l.injury == c.injury && l.victim == c.victim && l.mental.rank < c.mental.rank
 
 /-- art. 37.09(4): "an attempt to commit the offense charged or an otherwise
 included offense". -/
 def s3709_4 (l c : Offense) : Bool :=
   l.attempt && !c.attempt &&
-    (let done := { l with attempt := false }
+    (let done := { l with attempt := false, averred := [], injuryAverred := 0 }
      done == c || s3709_1 done c || s3709_2 done c || s3709_3 done c)
 
 /-- The first step: is `l` a lesser included offense of `c`? A matter of the
-pleadings and statutes only, never the evidence (*Hall v. State*). -/
+pleadings and statutes only, never the evidence (*Hall v. State*). An attempt
+under a completed charge is included only by (4); a completed offense under a
+charged attempt may be included by (1), which has no exception for it. -/
 def lesserIncluded (l c : Offense) : Bool :=
-  if l.attempt == c.attempt then s3709_1 l c || s3709_2 l c || s3709_3 l c
-  else s3709_4 l c
+  if l.attempt && !c.attempt then s3709_4 l c
+  else s3709_1 l c || s3709_2 l c || s3709_3 l c
 
 /-- One version of events that some affirmative evidence supports. That the
 jury might disbelieve the State is not a version of events. -/
@@ -360,25 +415,31 @@ structure Account where
 def leaves (l : Offense) (a : Account) : Bool :=
   l.elements.all (fun e => !a.denies.contains e) &&
     a.mentalShown.all (fun m => l.mental.rank ≤ m.rank) &&
-    a.injuryShown.all (fun n => l.injury ≤ n) &&
+    a.injuryShown.all (fun n => (if l.attempt then l.injuryAverred else l.injury) ≤ n) &&
     (!a.deniesCompletion || l.attempt)
 
 /-- On this version the defendant is not guilty of `c`. -/
 def defeats (c : Offense) (a : Account) : Bool :=
   c.elements.any a.denies.contains ||
     a.mentalShown.any (fun m => m.rank < c.mental.rank) ||
-    a.injuryShown.any (fun n => n < c.injury) ||
+    a.injuryShown.any (fun n => n < (if c.attempt then c.injuryAverred else c.injury)) ||
     (a.deniesCompletion && !c.attempt)
 
 /-- The second step: "some evidence in the record that would permit a jury to
 rationally find that, if the defendant is guilty, he is guilty only of the
-lesser offense". A version that denies any offense at all does not count. -/
-def secondStep (l c : Offense) (accounts : List Account) : Bool :=
-  accounts.any fun a => defeats c a && leaves l a
+lesser offense". A version that denies any offense at all does not count, nor
+one on which he is still guilty of an offense `between` the two: list any that
+include `l` and are included in `c`. On a version that leaves a homicide he is
+not guilty only of an assault (*Jackson*). -/
+def secondStep (l c : Offense) (accounts : List Account)
+    (between : List Offense := []) : Bool :=
+  accounts.any fun a => defeats c a && leaves l a &&
+    !between.any (fun m => m != l && lesserIncluded l m && lesserIncluded m c && leaves m a)
 
 /-- Must the court give the defendant the instruction? Only on request. -/
-def defenseEntitled (requested : Bool) (l c : Offense) (accounts : List Account) : Bool :=
-  requested && lesserIncluded l c && secondStep l c accounts
+def defenseEntitled (requested : Bool) (l c : Offense) (accounts : List Account)
+    (between : List Offense := []) : Bool :=
+  requested && lesserIncluded l c && secondStep l c accounts between
 
 /-- Must the State also meet the second step, when the appeal is decided on
 `decided`? Yes under *Arevalo* (19 March 1997), no under *Grey* (2009).
@@ -390,9 +451,10 @@ def stateNeedsSecondStep (decided : Day) : Option Bool :=
   else some false
 
 /-- May the court submit the lesser offense at the State's request? -/
-def stateMaySubmit (decided : Day) (l c : Offense) (accounts : List Account) : Option Bool :=
+def stateMaySubmit (decided : Day) (l c : Offense) (accounts : List Account)
+    (between : List Offense := []) : Option Bool :=
   if !lesserIncluded l c then some false
-  else if secondStep l c accounts then some true
+  else if secondStep l c accounts between then some true
   else (stateNeedsSecondStep decided).map (!·)
 
 /-! ## 4. Art. 37.07: verdict and punishment -/
@@ -417,10 +479,19 @@ structure Election where
   deriving DecidableEq, Repr
 
 /-- § 2(b): does the jury (`true`) or the judge (`false`) assess punishment?
-Not for capital cases under art. 37.071 or 37.072. -/
+Not for capital cases under art. 37.071 or 37.072, nor for a plea of guilty
+(`s2614`). -/
 def juryAssesses (e : Election) : Bool :=
   ((e.juryMayRecommendSupervision && e.swornMotionBeforeTrial) || e.writtenElectionBeforeVoirDire)
     != e.changedWithStateConsent
+
+/-- art. 26.14: where a felony defendant persists in a plea of guilty or nolo
+contendere, "if the punishment is not absolutely fixed by law, a jury shall be
+impaneled to assess the punishment ... unless the defendant ... shall have
+waived his right to trial by jury". `some true`: the jury assesses. `none`: not
+a felony plea of guilty, so art. 26.14 does not speak. -/
+def s2614 (p : Proceeding) (punishmentFixed : Bool := false) : Option Bool :=
+  if p.felony && p.pleaOfGuilty then some (!punishmentFixed && !p.juryWaived) else none
 
 /-! ### § 3(c): a jury that cannot agree on punishment -/
 
@@ -439,17 +510,27 @@ def hungOnPunishment (guiltyVerdict : Day) : Mistrial :=
 /-! ### § 3(a): what may be offered at punishment -/
 
 /-- § 3(a)(1), for an extraneous crime or bad act. A final conviction or a
-probated or suspended sentence is "prior criminal record". Another act comes in
-if a jury could find it "beyond a reasonable doubt", for offenses committed on
-or after 1 September 1993 (S.B. 1067 §§ 5.05, 5.09); before, unadjudicated
-acts did not (*Grunsfeld v. State*, 1992). -/
-def extraneousAdmissible (offense : Day) (convictedOrProbated couldBeFoundBRD : Bool) : Bool :=
-  convictedOrProbated || (decide (date 1993 9 1 ≤ offense) && couldBeFoundBRD)
+probated or suspended sentence is "prior criminal record" (the definition the
+section carried until S.B. 1067 § 5.05 deleted it). Another act comes in if a
+jury could find it "beyond a reasonable doubt", for offenses committed on or
+after 1 September 1993 (§§ 5.05, 5.09); before, unadjudicated acts did not
+(*Grunsfeld v. State*, 1992). `deathSought`: in a capital sentencing proceeding
+art. 37.071 § 2(a)(1) governs instead, and admits "any matter that the court
+deems relevant to sentence" (*Jackson*). -/
+def extraneousAdmissible (offense : Day) (convictedOrProbated couldBeFoundBRD : Bool)
+    (deathSought : Bool := false) : Bool :=
+  deathSought || convictedOrProbated ||
+    (decide (date 1993 9 1 ≤ offense) && couldBeFoundBRD)
 
 /-- Is a reasonable-doubt instruction owed for it? Not to re-prove a conviction
-(*Bluitt*). It is owed without request (*Huizar*). -/
-def needsReasonableDoubtCharge (offered convictedOrProbated : Bool) : Bool :=
-  offered && !convictedOrProbated
+or a probated or suspended sentence (*Bluitt*). It is owed without request
+(*Huizar*). A deferred adjudication is neither: *Bluitt* excused it too, but
+§ 3(a)(1) asks for proof "regardless of whether he has previously been charged
+with or finally convicted of the crime or act". Not owed in a capital sentencing
+proceeding under art. 37.071 (*Prystash*). -/
+def needsReasonableDoubtCharge (offered convictedOrProbated : Bool)
+    (deathSought : Bool := false) : Bool :=
+  offered && !convictedOrProbated && !deathSought
 
 inductive Offer where
   /-- § 3(a)(2): the State, that race or ethnicity makes future crime likely. -/
@@ -545,17 +626,23 @@ inductive ParoleCharge where
   | notOwed
   /-- § 4(a): half the sentence or 30 years, at least two years. -/
   | halfOrThirty
+  /-- § 4(a) for offenses before 1 September 1993: "one-fourth of the sentence
+  imposed or 15 years, whichever is less, without consideration of any good
+  conduct time", at least two years. -/
+  | quarterOrFifteenNoCredit
   /-- § 4(b): a quarter or 15 years, with good conduct time. -/
   | quarterOrFifteen
   /-- § 4(c): a quarter, with good conduct time. -/
   | quarter
   deriving DecidableEq, Repr
 
-/-- The instruction the statute's words select. **A choice:** (a), the more
+/-- The instruction the statute's words select, with the § 4(a) fraction in
+force for the offense date (S.B. 1067 §§ 5.02, 5.09). **A choice:** (a), the more
 particular, before (b); (b) before (c) when an enhancement raises the range. -/
 def paroleText (offense : Day) (c : Convicted) : ParoleCharge :=
   if !c.juryAssesses then .notOwed
-  else if s3707_4a offense c then .halfOrThirty
+  else if s3707_4a offense c then
+    if offense < date 1993 9 1 then .quarterOrFifteenNoCredit else .halfOrThirty
   else if s3707_4b c then .quarterOrFifteen
   else if s3707_4c c then .quarter
   else .notOwed
@@ -584,16 +671,17 @@ theorem invited_never_reverses (r : Review) (h : r.defendantAskedForIt = true) :
   simp [reversal, h]
 
 /-- With no version of events in evidence there is nothing to instruct on. -/
-theorem no_account_no_second_step (l c : Offense) : secondStep l c [] = false := rfl
+theorem no_account_no_second_step (l c : Offense) (between : List Offense) :
+    secondStep l c [] between = false := rfl
 
 /-- An offense is never "only" itself: no version both defeats the charge and
 leaves the same offense. -/
-theorem charged_is_not_its_own_lesser (c : Offense) (accounts : List Account) :
-    secondStep c c accounts = false := by
+theorem charged_is_not_its_own_lesser (c : Offense) (accounts : List Account)
+    (between : List Offense) : secondStep c c accounts between = false := by
   simp only [secondStep, List.any_eq_false]
   intro a _ h
-  rw [Bool.and_eq_true] at h
-  obtain ⟨hd, hl⟩ := h
+  rw [Bool.and_eq_true, Bool.and_eq_true] at h
+  obtain ⟨⟨hd, hl⟩, _⟩ := h
   simp only [leaves, Bool.and_eq_true] at hl
   obtain ⟨⟨⟨he, hm⟩, hi⟩, hc⟩ := hl
   simp only [defeats, Bool.or_eq_true] at hd
@@ -621,16 +709,22 @@ theorem charged_is_not_its_own_lesser (c : Offense) (accounts : List Account) :
 /-- What (2) reaches, (1) already reaches once proof of the greater injury
 counts as proof of the lesser. -/
 theorem s3709_2_within_1 (l c : Offense) (h : s3709_2 l c = true) : s3709_1 l c = true := by
-  simp only [s3709_2, s3709_1, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
-    decide_eq_true_eq] at *
-  obtain ⟨⟨⟨⟨h1, _⟩, hm⟩, hi⟩, hv⟩ := h
+  simp only [s3709_2, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+  obtain ⟨⟨⟨⟨⟨ha, h1⟩, _⟩, hm⟩, hi⟩, hv⟩ := h
+  have across : (c.attempt && !l.attempt) = false := by
+    rw [ha]; cases c.attempt <;> rfl
+  simp only [s3709_1, across, Bool.false_eq_true, ite_false, Bool.and_eq_true,
+    Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq]
   exact ⟨⟨⟨h1, by rw [hm]; exact Nat.le_refl _⟩, Nat.le_of_lt hi⟩, Or.inr hv⟩
 
 /-- Likewise (3), by Penal Code § 6.02(e). -/
 theorem s3709_3_within_1 (l c : Offense) (h : s3709_3 l c = true) : s3709_1 l c = true := by
-  simp only [s3709_3, s3709_1, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
-    decide_eq_true_eq] at *
-  obtain ⟨⟨⟨⟨h1, _⟩, hi⟩, hv⟩, hm⟩ := h
+  simp only [s3709_3, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+  obtain ⟨⟨⟨⟨⟨ha, h1⟩, _⟩, hi⟩, hv⟩, hm⟩ := h
+  have across : (c.attempt && !l.attempt) = false := by
+    rw [ha]; cases c.attempt <;> rfl
+  simp only [s3709_1, across, Bool.false_eq_true, ite_false, Bool.and_eq_true,
+    Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq]
   exact ⟨⟨⟨h1, Nat.le_of_lt hm⟩, by rw [hi]; exact Nat.le_refl _⟩, Or.inr hv⟩
 
 /-- Before 7 November 1989 no parole instruction was lawful. -/
@@ -716,6 +810,54 @@ example : extraneousAdmissible (date 1992 6 1) false true = false ∧
 example : paroleText (date 2020 1 1) { grade := .third, enhancement := .s1242a } = .quarter ∧
     paroleText (date 2020 1 1) { grade := .stateJail } = .notOwed ∧
     paroleText (date 2020 1 1) { grade := .first, juryAssesses := false } = .notOwed := by decide
+
+-- An element left out, unobjected: reversed before *Almanza* (*Evans*),
+-- weighed after. Nothing corroborating an accomplice still leaves harm to the
+-- record (*Saunders*, 1991).
+example : reversal { trial := date 1977 6 1, appealDecided := date 1980 9 17,
+                     elementOmitted := true } = some true ∧
+    reversal { trial := date 1990 1 1, appealDecided := date 1992 1 1,
+               elementOmitted := true } = none ∧
+    accompliceHarm false false = none := by decide
+-- An instruction art. 38.23 requires is not a comment; singling out a breath
+-- test refusal is (*Bartlett*); an alibi instruction is not owed (*Giesberg*).
+example : s3614_forbidden { singlesOutEvidence := true, lawSinglesItOut := true } = false ∧
+    s3614_forbidden { singlesOutEvidence := true } = true ∧
+    s3614_forbidden { commentsOnWeight := true } = true ∧
+    isError { subject := .negatingTheory, requested := true } = false := by decide
+
+/-- Attempted murder "by shooting at him and narrowly missing". -/
+def attemptByMiss : Offense :=
+  { mental := .intentional, injury := 3, victim := "v", attempt := true,
+    averred := ["gun"] }
+
+-- *Luera v. State* (1981): assault by threat with the gun is included, assault
+-- causing bodily injury is not; it is when the averment is that he shot him
+-- (*Rocha*). A completed burglary is not included in an attempted one
+-- (*Pickett*).
+example :
+    let threat : Offense := { mental := .knowing, elements := ["gun"] }
+    let hurt : Offense := { mental := .reckless, injury := 1, victim := "v", elements := ["gun"] }
+    let burglary : Offense := { mental := .knowing, elements := ["entry", "intent"] }
+    lesserIncluded threat attemptByMiss = true ∧
+    lesserIncluded hurt attemptByMiss = false ∧
+    lesserIncluded hurt { attemptByMiss with injuryAverred := 1 } = true ∧
+    lesserIncluded burglary { burglary with attempt := true } = false := by decide
+-- *Jackson*: a version that leaves reckless homicide does not raise assault.
+example :
+    let murder : Offense := { mental := .intentional, injury := 3, victim := "v" }
+    let manslaughter : Offense := { murder with mental := .reckless }
+    let assault : Offense := { manslaughter with injury := 2 }
+    let onlyScare : List Account := [{ mentalShown := some .reckless }]
+    defenseEntitled true assault murder onlyScare [manslaughter] = false ∧
+    defenseEntitled true manslaughter murder onlyScare [manslaughter] = true := by decide
+-- A capital sentencing, a felony plea of guilty before a jury, and the § 4(a)
+-- fraction for a 1990 offense.
+example : needsReasonableDoubtCharge true false true = false ∧
+    extraneousAdmissible (date 1993 8 31) false true true = true ∧
+    s2614 { felony := true, pleaOfGuilty := true } = some true ∧
+    paroleText (date 1990 1 1) { grade := .first, listed42A054 := true }
+      = .quarterOrFifteenNoCredit := by decide
 
 /-! ## 6. What the words do not settle -/
 

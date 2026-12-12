@@ -137,7 +137,7 @@ def node27006 : Node :=
 def node27009 : Node :=
   { key := "CP-27.009", kind := .statute
     cite := "Tex. Civ. Prac. & Rem. Code § 27.009(a)"
-    supplies := "On dismissal the court shall award the movant costs and reasonable attorney's fees and may award sanctions."
+    supplies := "On dismissal the court shall award the movant costs and reasonable attorney's fees and may award sanctions, except on a compulsory counterclaim (§ 27.009(c))."
     source := "data/derived/text/CP.jsonl"
     words := "may award to the moving party sanctions against the party who brought the legal action as the court determines sufficient to deter" }
 

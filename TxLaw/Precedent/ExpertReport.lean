@@ -42,7 +42,7 @@ def ogletree : Node :=
 def scoresby : Node :=
   { key := "346_SW3d_546", kind := .precedent
     cite := "Scoresby v. Santillan, 346 S.W.3d 546, 549, 557 (Tex. 2011)"
-    supplies := "A cure extension may be granted when a timely report contains an expert's opinion that the claim has merit and implicates the defendant's conduct."
+    supplies := "A cure extension may be granted when a timely report contains an expert's opinion that the claim has merit and implicates the defendant's conduct, and must be granted if the deficiencies are curable."
     source := "data/raw/scotx/precedents/346_SW3d_546.txt"
     words := "a thirty-day extension to cure deficiencies in an expert report may be granted if the report is served by the statutory deadline, if it contains the opinion of an individual with expertise that the claim has merit, and if the defendant’s conduct is implicated."
     restsOn := ["CP-74.351", "262_SW3d_316"] }
@@ -90,9 +90,11 @@ def implicates (report : List Part) : Option Bool :=
   else if !report.any (·.identifiesDefendant) then some false
   else none
 
-/-- Nothing added to a report takes the implication away: a later paragraph
-blaming someone else does not negate it. -/
-theorem more_text_never_negates (a b : List Part) (h : implicates a = some true) :
+/-- A later paragraph blaming someone else does not by itself negate the
+implication (*Cantu*). This holds by construction: `Part` has no way to say the
+defendant did nothing wrong, so nothing here speaks to a report that does. -/
+theorem blaming_others_does_not_negate (a b : List Part) (h : implicates a = some true)
+    (_ : ∀ p ∈ b, p.attributesBreachToOthers = true) :
     implicates (a ++ b) = some true := by
   unfold implicates at h ⊢
   split at h

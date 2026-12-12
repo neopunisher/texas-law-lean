@@ -100,6 +100,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: (b) names only digital identification and commercial systems using government identification or transactional data (`reasonableMethod`).
 - Is the source age and consent rule of § 129B.0045 one of 'the age verification requirements' that § 129B.006(b)(1) and (3) price, so that violating it carries a penalty?  
   *Assumed:* No: the days and minors counted are those of §§ 129B.002–.003 (`penaltyCeiling`).
+- § 129B.001(1-a), (4) and (6) each say 'includes', which Gov't Code § 311.005(13) makes a term of enlargement. What outside the listed items is a 'commercial entity' (a government body, a person not doing business), a 'news-gathering organization', or 'sexual material harmful to minors'?  
+  *Assumed:* Nothing: `commercialEntity`, `newsGatheringOrganization` and `harmfulToMinors` answer yes only for what is listed.
+- § 129B.006(b)(2) sets the amount for instances 'when the entity retains identifying information'. Do copies kept by a website's verification vendor count against the website, or only against the vendor?  
+  *Assumed:* Not decided by any definition: `penaltyCeiling` adds whatever count the caller attributes to the entity (`PenaltyFacts.retentionInstances`).
 - The chapter states no territorial limit. Which visitors must be verified, and does a site that refuses every connection from Texas owe anything?  
   *Assumed:* The definitions do not ask where anyone is: `Gate.routes` are the ways through open to the visitors the chapter reaches.
 
@@ -167,6 +171,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: (b) names only digital identification and commercial systems using government identification or transactional data (`reasonableMethod`).
 - Is the source age and consent rule of § 129B.0045 one of 'the age verification requirements' that § 129B.006(b)(1) and (3) price, so that violating it carries a penalty?  
   *Assumed:* No: the days and minors counted are those of §§ 129B.002–.003 (`penaltyCeiling`).
+- § 129B.001(1-a), (4) and (6) each say 'includes', which Gov't Code § 311.005(13) makes a term of enlargement. What outside the listed items is a 'commercial entity' (a government body, a person not doing business), a 'news-gathering organization', or 'sexual material harmful to minors'?  
+  *Assumed:* Nothing: `commercialEntity`, `newsGatheringOrganization` and `harmfulToMinors` answer yes only for what is listed.
+- § 129B.006(b)(2) sets the amount for instances 'when the entity retains identifying information'. Do copies kept by a website's verification vendor count against the website, or only against the vendor?  
+  *Assumed:* Not decided by any definition: `penaltyCeiling` adds whatever count the caller attributes to the entity (`PenaltyFacts.retentionInstances`).
 - The chapter states no territorial limit. Which visitors must be verified, and does a site that refuses every connection from Texas owe anything?  
   *Assumed:* The definitions do not ask where anyone is: `Gate.routes` are the ways through open to the visitors the chapter reaches.
 

@@ -42,8 +42,9 @@ merits.
 - The certified question also asks whether the answer varies with the entity's
   governance structure and delegated powers; the two-valued `Test` does not
   capture that.
-- The opinion shows argument on 1 December 2026 and decision on 4 December, an
-  unusually short interval that may be a misprint.
+- Three claims are close to their inputs: the two test results restate
+  `entityFutility` (the parties' apparent agreement) and `boardMajorityFutility
+  := none`, and Rule 41 authority follows from inputs all entered as true.
 - Governing date: none is given for the pleading.
 
 Not legal advice.

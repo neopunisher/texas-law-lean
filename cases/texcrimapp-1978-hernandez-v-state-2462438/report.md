@@ -10,12 +10,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: The defense's challenge to Abel for cause was good  
+- ◌ stale, holds under today's text: The defense's challenge to Abel for cause was good  
   `challengeable trial abel Side.defense = true`
-- ✓ proved: The ground was bias: art. 35.16(a)(9), then numbered (a)(8)  
+  — amended since 1975-02-22 and not accounted for: 1975-09-01 (act): CR 35.16; 1979-05-15 (act): CR 15.17; 1981-08-31 (act): CR 35.16; 1981-09-01 (act): CR 44.01; 1983-09-01 (act): CR 35.16; 1987 (act): CR 44.01; and 23 more
+- ◌ stale, holds under today's text: The ground was bias: art. 35.16(a)(9), then numbered (a)(8)  
   `groundApplies trial abel Ground.a9 = true`
-- ✓ proved: Overruling the challenge was reversible error  
+  — amended since 1975-02-22 and not accounted for: 1975-09-01 (act): CR 35.16; 1979-05-15 (act): CR 15.17; 1981-08-31 (act): CR 35.16; 1981-09-01 (act): CR 44.01; 1983-09-01 (act): CR 35.16; 1987 (act): CR 44.01; and 23 more
+- ◌ stale, holds under today's text: Overruling the challenge was reversible error  
   `denialReverses trial abel steps Side.defense = true`
+  — amended since 1975-02-22 and not accounted for: 1975-09-01 (act): CR 35.16; 1979-05-15 (act): CR 15.17; 1981-08-31 (act): CR 35.16; 1981-09-01 (act): CR 44.01; 1983-09-01 (act): CR 35.16; 1987 (act): CR 44.01; and 23 more
 
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes
 
@@ -44,6 +47,7 @@ Facts as formalized:
   kinToInjuredOrProsecutor := none,
   stances := [TxLaw.Rules.CR.AppealsArrestAndStrikes.Stance.fixedOnWitnessCredibility],
   vacillates := false,
+  clearOnWholeRecord := false,
   preoccupied := false }
 ```
 ```lean
@@ -52,7 +56,10 @@ Facts as formalized:
   usedAllPeremptories := true,
   askedForMore := true,
   refusedMore := true,
-  objectionableJurorSat := true }
+  objectionableJurorSat := true,
+  extraStrikesGranted := 0,
+  erroneousDenials := 1,
+  decided := none }
 ```
 
 **The text gives more than one answer:**
@@ -61,9 +68,14 @@ Facts as formalized:
 - `CR.AppealsArrestAndStrikes.challengeable` holds for `.state`, `.defense`
 - `CR.AppealsArrestAndStrikes.denialReverses` holds for `.state`, `.defense`
 
+**Words a court has held invalid** (the rows below read the text; these holdings say whether it can be enforced):
+
+- TxLaw.Code.CR § 35.16(b)(1) held invalid as applied by Witherspoon v. Illinois, 391 U.S. 510 (1968): Scruples or general objections alone cannot be used to excuse a venire member from a jury that is to assess death, though the words of (b)(1) reach them.
+
 | rule | result | what it is |
 |---|---|---|
 | `AppealsArrestAndStrikes.legallyBlind` | `false` | (a) "legally blind": not more than 20/200 in the better eye with correction, or a field no greater than 20 degrees. |
+| `AppealsArrestAndStrikes.b1WordsReach` | `false` | (b)(1), what the words reach: "conscientious scruples in regard to the infliction of the punishment of death", of any strength. `groundApplies` uses only `neverDeath`; see `witherspoon`. |
 | `AppealsArrestAndStrikes.groundApplies .a1` | `false` | Do the juror's facts meet the ground? |
 | `AppealsArrestAndStrikes.groundApplies .a2` | `false` | Do the juror's facts meet the ground? |
 | `AppealsArrestAndStrikes.groundApplies .a3` | `false` | Do the juror's facts meet the ground? |
@@ -83,9 +95,14 @@ Facts as formalized:
 | `AppealsArrestAndStrikes.challengeable .state` | `true` | May this side challenge the juror for cause? Art. 35.16 is "a complete list of challenges for cause" (*Butler v. State*, 830 S.W.2d 125). |
 | `AppealsArrestAndStrikes.challengeable .defense` | `true` | May this side challenge the juror for cause? Art. 35.16 is "a complete list of challenges for cause" (*Butler v. State*, 830 S.W.2d 125). |
 | `AppealsArrestAndStrikes.absolutelyDisqualified` | `false` | May the juror not sit even if both sides consent? Also the only case in which the court should excuse a juror nobody challenged (*Esquivel v. State*, 595 S.W.2d 516). |
+| `AppealsArrestAndStrikes.defersToTrialCourt` | `false` | The answers leave the matter in doubt, so the reviewing court defers. |
+| `AppealsArrestAndStrikes.smithEraPreservation` | `false` | *Smith v. State*, 573 S.W.2d 763 (rehearing denied 15 November 1978), reversed on strikes used up, one of them granted extra, and the challenged juror sitting, with no further strike asked for and refused. Up to that day neither the request nor the count of extra strikes is asked. When between then and *Demouchette v. State*, 731 S.W.2d 75 (1986), each became necessary is not established here; the later rule is applied. |
 | `AppealsArrestAndStrikes.preserved` | `true` | The steps that preserve error from a denied challenge (*Colella v. State*, 915 S.W.2d 834; *Sanchez v. State*, 165 S.W.3d 707). |
-| `AppealsArrestAndStrikes.denialReverses .state` | `true` | Does denying the challenge reverse the case? The juror was challengeable and the error was preserved. |
-| `AppealsArrestAndStrikes.denialReverses .defense` | `true` | Does denying the challenge reverse the case? The juror was challengeable and the error was preserved. |
+| `AppealsArrestAndStrikes.harmShown` | `true` | Harm: with n extra strikes granted, at least n + 1 wrong denials must be shown (*Green v. State* and *Renteria v. State* (Tex. Crim. App. 2012, 2011); *McCall v. State* (2023), unpublished). A case-law rule, not words of art. 35.16. |
+| `AppealsArrestAndStrikes.denialReverses .state` | `true` | Does denying the challenge reverse the case? The juror was challengeable, no deference is owed, and the error was preserved and harmful. |
+| `AppealsArrestAndStrikes.denialReverses .defense` | `true` | Does denying the challenge reverse the case? The juror was challengeable, no deference is owed, and the error was preserved and harmful. |
+
+**Amended since 1975-02-22** (the offense was committed (trial date not given)); rows that take no date read today's text: 1975-09-01 (act): CR 35.16; 1979-05-15 (act): CR 15.17; 1981-08-31 (act): CR 35.16; 1981-09-01 (act): CR 44.01; 1983-09-01 (act): CR 35.16; 1987 (act): CR 44.01; 1987-08-31 (act): CR 15.17; 1989-08-28 (act): CR 15.17; 1991-08-26 (act): CR 15.17, CR 35.16; 1995-09-01 (act): CR 35.16; 2001-09-01 (act): CR 15.17; 2002-01-01 (act): CR 15.17; and 17 more
 
 Open questions these results assume an answer to:
 
@@ -93,6 +110,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: there must be violence, a threat or danger.
 - May the State appeal an order declaring a mistrial as one granting a new trial?  
   *Assumed:* No: a bare mistrial is not on the list.
+- After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?  
+  *Assumed:* No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
 - When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?  
   *Assumed:* Yes, by Tex. R. App. P. 4.1(a).
 

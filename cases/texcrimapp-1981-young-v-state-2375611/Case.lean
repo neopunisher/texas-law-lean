@@ -16,7 +16,7 @@ owner's effective consent, which the indictment alleged. No objection is shown.
 It submitted no other theory, and it did apply the law, so neither of the
 block's two marks of fundamental error is set. The day of trial is assumed. -/
 def youngCharge : Review :=
-  { trial := date 1978 6 1, appealDecided := date 1981 5 13 }
+  { trial := date 1978 6 1, appealDecided := date 1981 5 13, elementOmitted := true }
 
 #rules youngCharge
 

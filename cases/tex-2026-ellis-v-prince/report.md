@@ -22,7 +22,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `petitionTimely appeal petitionFiled = false ∧ daysLate (date 2025 9 29) petitionFiled = 23`
 - ✓ proved: The time to seek a retroactive extension of the petition deadline had run by the day the petition was filed  
   `petitionExtensionAvailable appeal petitionFiled = false`
-- ✓ proved: The petition is dismissed as improvidently granted  
+- ✓ proved: Being late, the grant may be set aside and the petition dismissed as improvidently granted  
   `afterGrant appeal petitionFiled = AfterGrant.maySetAsideGrant`
 - ✓ proved: Time to ask the court of appeals to extend the rehearing deadline ran September 15, before anything was filed  
   `rehearingExtensionLastDay appeal = date 2025 9 15 ∧ rehearingExtensionLastDay appeal < emergencyMotion.filed`

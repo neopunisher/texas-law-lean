@@ -13,7 +13,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: The claims against STATS are within Weldfit's own promise  
   `Waiver.withinPromise statsClaim = true`
 - ✓ proved: Weldfit's surrender of a jury is consideration Stidham may enforce  
-  `Waiver.isConsideration given = true`
+  `Waiver.isConsideration given = true ∧ Waiver.mayEnforce stidham = true`
 - ✓ proved: Stidham may have the jury demand struck as to the STATS claims  
   `Waiver.strikeJury statsClaim stidham true = true`
 - ✓ rejected by the court; the rules agree: Court of appeals: the waiver reaches only claims against Stidham  
@@ -71,5 +71,5 @@ Facts as formalized:
 |---|---|---|
 | `Precedent.Mandamus.abuseOfDiscretion` | `true` | *Walker*'s first requirement. |
 | `Precedent.Mandamus.adequateRemedyByAppeal` | `false` | *Walker*'s second requirement, as *Prudential* reads "adequate". |
-| `Precedent.Mandamus.writIssues` | `true` | Both requirements. |
+| `Precedent.Mandamus.writIssues` | `true` | Both requirements, for the abuse-of-discretion ground. *Walker*'s other ground, violation of a duty imposed by law, is not modelled. |
 

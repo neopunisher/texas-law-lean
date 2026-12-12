@@ -47,6 +47,13 @@ def practices : Practices :=
 #claim "Spoken consent does not let a life insurer have the data" :
   prohibited007 toLifeInsurer = true
 
+#claim "A written consent alone would still not let the insurer have it" :
+  unlawfulDisclosure { recipient := .insurer, consent := { written := true, express := true } }
+    = true
+
+#claim "Third-party marketing on genetic data needs a consent nobody gave (assumed reading)" :
+  consent006Met .thirdPartyMarketingOnData {} = false
+
 #claim "The one missing duty is destruction of the sample" :
   missingDuties practices = ["503A.005(c)(3) destruction of sample"]
 

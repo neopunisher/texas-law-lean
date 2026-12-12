@@ -13,15 +13,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Texas Central Railroad's Chapter 131 eminent-domain authority did not expire in 2013 under § 2206.101  
   `SD.EminentDomainLetterTemplate.gvC SD.EminentDomainLetterTemplate.Submitted.mailed tcr dayAfterExpiry = true`
   — amended since 2015-01-21 and not accounted for: 2015-09-01 H.B. 4175: SD 7937.051; 2019-09-01 S.B. 241: GV 2206.101
-  — other cited sections amended since: 2015-09-01 H.B. 4175: SD 7937.001, SD 7940.051, SD 8002.057, SD 8112.103, SD 8119.103, SD 8161.102, SD 9066.051
+  — other cited sections amended since: 2015-09-01 H.B. 4175: SD 7937.001, SD 7940.051, SD 8002.057, SD 8112.103, SD 8119.103, SD 8161.102, SD 9066.051; 2025-09-01 H.B. 1620: SD 8002.057
 - ◌ stale, holds under today's text: Texas Central Railroad is outside § 2206.101(a) as to that authority (acquired after 31 Dec 2012)  
   `SD.EminentDomainLetterTemplate.gvA tcr = false`
   — amended since 2015-01-21 and not accounted for: 2015-09-01 H.B. 4175: SD 7937.051; 2019-09-01 S.B. 241: GV 2206.101
-  — other cited sections amended since: 2015-09-01 H.B. 4175: SD 7937.001, SD 7940.051, SD 8002.057, SD 8112.103, SD 8119.103, SD 8161.102, SD 9066.051
+  — other cited sections amended since: 2015-09-01 H.B. 4175: SD 7937.001, SD 7940.051, SD 8002.057, SD 8112.103, SD 8119.103, SD 8161.102, SD 9066.051; 2025-09-01 H.B. 1620: SD 8002.057
 - ◌ stale, holds under today's text: Texas Logistics, formed in 2017, is not subject to Section 2206.101  
   `SD.EminentDomainLetterTemplate.gvA logistics = false`
   — amended since 2015-01-21 and not accounted for: 2015-09-01 H.B. 4175: SD 7937.051; 2019-09-01 S.B. 241: GV 2206.101
-  — other cited sections amended since: 2015-09-01 H.B. 4175: SD 7937.001, SD 7940.051, SD 8002.057, SD 8112.103, SD 8119.103, SD 8161.102, SD 9066.051
+  — other cited sections amended since: 2015-09-01 H.B. 4175: SD 7937.001, SD 7940.051, SD 8002.057, SD 8112.103, SD 8119.103, SD 8161.102, SD 9066.051; 2025-09-01 H.B. 1620: SD 8002.057
 
 ## TxLaw.Rules.SD.EminentDomainLetterTemplate
 
@@ -57,7 +57,7 @@ TxLaw.Rules.SD.EminentDomainLetterTemplate.Submitted.mailed
 | `EminentDomainLetterTemplate.day90` | `700` | "The 90th day after" day `d`, counted under GV § 311.014(a): "the first day is excluded and the last day is included". |
 | `EminentDomainLetterTemplate.bUnextended` | `false` | (b) counted without § 311.014(b), for comparison: the power on the 90th day itself even when that is a weekend or holiday. |
 
-**Amended since 2015-01-21** (Texas Central Railroad acquired Chapter 131 authority (charter amended 21 Jan 2015)); rows that take no date read today's text: 2015-09-01 H.B. 4175: SD 7937.001, SD 7937.051, SD 7940.051, SD 8002.057, SD 8112.103, SD 8119.103, SD 8161.102, SD 9066.051; 2019-09-01 S.B. 241: GV 2206.101
+**Amended since 2015-01-21** (Texas Central Railroad acquired Chapter 131 authority (charter amended 21 Jan 2015)); rows that take no date read today's text: 2015-09-01 H.B. 4175: SD 7937.001, SD 7937.051, SD 7940.051, SD 8002.057, SD 8112.103, SD 8119.103, SD 8161.102, SD 9066.051; 2019-09-01 S.B. 241: GV 2206.101; 2025-09-01 H.B. 1620: SD 8002.057
 
 Open questions these results assume an answer to:
 

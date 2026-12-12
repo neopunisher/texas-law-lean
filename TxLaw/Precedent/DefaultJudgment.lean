@@ -48,7 +48,7 @@ def schoendienst : Node :=
 def mabon : Node :=
   { key := "369_SW3d_809", kind := .precedent
     cite := "Mabon Ltd. v. Afri-Carib Enters., Inc., 369 S.W.3d 809, 813-14 (Tex. 2012) (per curiam)"
-    supplies := "A default against a defendant who had no notice of the setting denies due process; one who proves no notice and no fault need not show more."
+    supplies := "A post-answer default against a defendant who had no notice of the setting denies due process; a bill-of-review plaintiff who proves no notice and no fault need not prove a meritorious defense or that fraud, accident or official mistake kept it from being made."
     source := "data/raw/scotx/precedents/369_SW3d_809.txt"
     words := "Entry of a post-answer default judgment against a defendant who did not receive notice of the trial setting or dispositive hearing constitutes a denial of due process"
     restsOn := ["777_SW2d_390"] }
@@ -89,7 +89,9 @@ def generalAppearance (c : Conduct) : Bool :=
 
 /-- An act on a defendant's behalf. -/
 structure Participation where
-  /-- The defendant is a company or other entity, not a natural person acting for itself. -/
+  /-- The defendant is a company or other entity. `false`: a natural person who
+  acted for himself. (A non-lawyer acting for another natural person is outside
+  this module.) -/
   entity : Bool
   /-- A licensed attorney acted. -/
   byAttorney : Bool := false
@@ -111,10 +113,11 @@ def appears (p : Participation) : Option Bool :=
   else if p.acknowledged && !p.objected then some true
   else none
 
-/-- The court of appeals' view in *DOC*: a non-lawyer's attempt to appear for
-an entity in person has no legal effect. -/
+/-- The court of appeals' view in *DOC*: a non-attorney representative cannot
+appear for an LLC, and "[a]n attempt to do so has no legal effect". The Court
+called this "partly true": a written answer is effective. -/
 def noLegalEffectView (p : Participation) : Bool :=
-  generalAppearance p.conduct && (!p.entity || p.byAttorney || p.written)
+  generalAppearance p.conduct && (!p.entity || p.byAttorney)
 
 /-! ## Notice -/
 
@@ -134,14 +137,14 @@ def defeatedForWantOfNotice (appeared : Option Bool) (d : Default) : Option Bool
   | none => none
 
 /-- With no objection to an acknowledged representative, the two views differ
-exactly for an entity's appearance in person by a non-lawyer. -/
+exactly where a non-lawyer acted for an entity, in person or in writing. -/
 theorem views_differ (p : Participation) (hc : generalAppearance p.conduct = true)
     (ha : p.acknowledged = true) (ho : p.objected = false) :
     appears p = some true ∧
-      (noLegalEffectView p = false ↔ p.entity = true ∧ p.byAttorney = false ∧ p.written = false) := by
+      (noLegalEffectView p = false ↔ p.entity = true ∧ p.byAttorney = false) := by
   constructor
   · simp [appears, hc, ha, ho]
-  · cases he : p.entity <;> cases hb : p.byAttorney <;> cases hw : p.written <;>
-      simp [noLegalEffectView, hc, he, hb, hw]
+  · cases he : p.entity <;> cases hb : p.byAttorney <;>
+      simp [noLegalEffectView, hc, he, hb]
 
 end TxLaw.Precedent.DefaultJudgment

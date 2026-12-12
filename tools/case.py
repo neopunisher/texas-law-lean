@@ -59,7 +59,9 @@ def short(name):
 # ---------------------------------------------------------------- amendments
 
 MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
-ACT = re.compile(r"Acts (\d{4}),[^\n;]*")
+# one match per act: notes run acts together with periods as well as semicolons, so a
+# match has to stop where the next act starts
+ACT = re.compile(r"Acts (\d{4}),(?:(?!Acts \d{4},)[^\n;])*")
 EFF = re.compile(r"eff\.\s+([A-Z][a-z]+)\.?\s+(\d{1,2}),\s+(\d{4})")
 BILL = re.compile(r"\(([HS]\.[BJ]\.(?:R\.)? \d+)\)")
 

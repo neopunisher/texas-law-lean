@@ -14,7 +14,7 @@ open TxLaw.CourtRules.JuryCharge TxLaw.Precedent.DirectedVerdict
 def node : TxLaw.Authority.Node :=
   { key := "tex-2026-chamberlain-hrdlicka-v-esl-ventures", kind := .decision
     cite := "Chamberlain, Hrdlicka, White, Williams & Aughtry, P.C. v. ESL Ventures, LLC, No. 24-0825 (Tex. Dec. 4, 2026)"
-    supplies := "A directed verdict is read by the motion that asked for it, and a party that neither obtained a liability finding on its higher-fee theory nor had one deemed, over objection, cannot recover on it."
+    supplies := "An ambiguous order granting a directed verdict is read by the motion that asked for it when the record holds the motion, and a party that neither obtained a liability finding on its higher-fee theory nor, over objection, could have one deemed cannot recover on it."
     source := "data/raw/scotx/2026-12-04/txt/240825.txt"
     words := "We hold that ESL waived recovery under the High Fee provision because it did not obtain a finding that Chamberlain breached that provision."
     restsOn := ["TRCP-268", "TRCP-279", "818_SW2d_392", "467_SW2d_402", "784_SW2d_667",
@@ -71,7 +71,7 @@ def ceiling (projects : Nat) : Cents :=
 #claim "The directed verdict decided breach of the Low Fee provision and not of the High Fee provision" :
   reaches lowFeeGround = true ∧ reaches highFeeGround = false
 
-#rejected "Court of appeals (reversed): the order reached liability under the High Fee provision" :
+#rejected "Court of appeals (reversed): the order covered liability generally, not only under the Low Fee provision" :
   reaches highFeeGround = true
 
 #claim "So construed, the order grants nothing the motion did not ask for" :
@@ -87,7 +87,7 @@ def ceiling (projects : Nat) : Cents :=
 #claim "ESL cannot recover under the High Fee provision, whether the omission is of an element or of a ground" :
   supportsJudgment (highFeeBreach true) = false ∧ supportsJudgment (highFeeBreach false) = false
 
-#rejected "ESL and the judgment below: the High Fee liability may be taken as found" :
+#rejected "Court of appeals (reversed): High Fee liability could rest on the jury's damages answer" :
   supportsJudgment (highFeeBreach true) = true
 
 #claim "The $700,000 award cannot stand: it exceeds what the Low Fee provision allows even on two projects" :

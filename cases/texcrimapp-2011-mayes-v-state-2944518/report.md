@@ -18,8 +18,9 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `eligible twoYears = true`
   — amended since 2005-01-01 and not accounted for: 2017-01-01 H.B. 2299: CR 42A.053, CR 42A.103, CR 42A.753
   — other cited sections amended since: 2005-09-01 S.B. 6: PE 25.02; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2385: PE 25.02; and 17 more
-- ◌ stale, fails under today's text: Jury-recommended supervision: minimum period five years  
+- ◌ stale, disputed under today's text: Jury-recommended supervision: minimum period five years  
   `minJury sexualAssault = some 60`
+  — why: Art. 42A.055(c) names 42A.053(d) and (f) only, and the (e) floor is for supervision under art. 42A.053; the court applied the former art. 42.12 floor without discussing whether the jury provision reached it (open question juryCaseFiveYearFloor)
   — the rules give `some 24`, the claim says `some 60`
   — amended since 2005-01-01 and not accounted for: 2017-01-01 H.B. 2299: CR 42A.053, CR 42A.103, CR 42A.753
   — other cited sections amended since: 2005-09-01 S.B. 6: PE 25.02; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2385: PE 25.02; and 17 more
@@ -55,7 +56,7 @@ Facts as formalized:
 | `CommunitySupervisionPeriods.maxDeferred` | `120` | The maximum deferred adjudication period, in months. |
 | `CommunitySupervisionPeriods.minDeferred` | `60` | The minimum deferred adjudication period, in months; 0 where 42A.103 states none. |
 
-**Amended since 2005-01-01** (the offense was committed (stand-in)); rows that take no date read today's text: 2005-09-01 S.B. 6: PE 25.02; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2385: PE 25.02; 2011-09-01 H.B. 3000: PE 12.35; 2017-01-01 H.B. 2299: CR 42A.001, CR 42A.053, CR 42A.054, CR 42A.055, CR 42A.056, CR 42A.057, CR 42A.102, CR 42A.103, CR 42A.453, CR 42A.551, CR 42A.553, CR 42A.752, CR 42A.753, CR 42A.757, PE 12.35; 2017-09-01 H.B. 1178: PE 30.02; 2019-09-01 H.B. 2758: CR 42A.054, CR 42A.056, CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; 2019-09-01 S.B. 20: CR 42A.551; 2019-09-01 H.B. 4170: CR 42A.757; 2021-09-01 S.B. 768: CR 42A.054, CR 42A.056; and 9 more
+**Amended since 2005-01-01** (the offense was committed (stand-in)); rows that take no date read today's text: 2005-09-01 S.B. 6: PE 25.02; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2385: PE 25.02; 2011-09-01 H.B. 3000: PE 12.35; 2017-01-01 H.B. 2299: CR 42A.001, CR 42A.053, CR 42A.054, CR 42A.055, CR 42A.056, CR 42A.057, CR 42A.102, CR 42A.103, CR 42A.453, CR 42A.551, CR 42A.553, CR 42A.752, CR 42A.753, CR 42A.757, PE 12.35; 2017-09-01 H.B. 1178: PE 30.02; 2019-09-01 H.B. 2758: CR 42A.054, CR 42A.056, CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; 2019-09-01 S.B. 20: CR 42A.551; 2019-09-01 H.B. 4170: CR 42A.757; 2021-09-01 S.B. 768: CR 42A.054, CR 42A.056, CR 42A.102; and 9 more
 
 Open questions these results assume an answer to:
 
@@ -64,7 +65,7 @@ Open questions these results assume an answer to:
 - Is "the minimum term of imprisonment applicable to the offense" in art. 42A.053(d)(1) the minimum of the offense grade's ordinary range (Penal Code §§ 12.32–12.34), or the minimum of the range that applies after enhancement?  
   *Assumed:* The grade's ordinary range: `d1` uses `minConfinement` of the grade, ignoring enhancement under Penal Code § 12.42.
 - When a jury recommends community supervision, art. 42A.055(c) permits "any period permitted under Articles 42A.053(d) and (f)". Does the five-year minimum of art. 42A.053(e) for a felony described by art. 42A.453(b), which applies "under this article", also bind the jury-recommended case?  
-  *Assumed:* No: `minJury` is the (d)(1) minimum alone, so a third degree felony described by 42A.453(b) has a two-year floor on a jury recommendation.
+  *Assumed:* No: `minJury` is the (d)(1) minimum alone, so a third degree felony described by 42A.453(b) has a two-year floor on a jury recommendation. Against it: Mayes v. State (Tex. Crim. App. 2011), applying former art. 42.12, stated a five-year minimum for a jury recommendation without discussing this point.
 - Art. 42A.753(a) caps extended supervision only in "a first, second, or third degree felony case" and "a misdemeanor case". When a state jail felony deferred adjudication period is extended under art. 42A.103(c) "in the manner provided by" art. 42A.753, what ceiling applies: none, the 10-year maximum of art. 42A.103(a), or the 10-year cap of art. 42A.553(a) by analogy?  
   *Assumed:* The model states no number: `a753` returns `none` for a state jail (and capital) felony rather than inventing a ceiling the text of 42A.753(a) does not name.
 - Under art. 42A.753(c)(1), is an extension made on the day the supervision period ends (or the day it begins) made "during the supervision period"?  
@@ -85,7 +86,7 @@ TxLaw.Rules.CR.CommunitySupervisionPeriods.Sentence.imprisonment 24
 | `CommunitySupervisionPeriods.c2` | `false` | 42A.053(c)(2): not eligible if sentenced to "a term of confinement under Section 12.35, Penal Code". |
 | `CommunitySupervisionPeriods.eligible` | `true` | 42A.053(c): eligible for community supervision "under this article" unless (c)(1) or (c)(2) applies. |
 
-**Amended since 2005-01-01** (the offense was committed (stand-in)); rows that take no date read today's text: 2005-09-01 S.B. 6: PE 25.02; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2385: PE 25.02; 2011-09-01 H.B. 3000: PE 12.35; 2017-01-01 H.B. 2299: CR 42A.001, CR 42A.053, CR 42A.054, CR 42A.055, CR 42A.056, CR 42A.057, CR 42A.102, CR 42A.103, CR 42A.453, CR 42A.551, CR 42A.553, CR 42A.752, CR 42A.753, CR 42A.757, PE 12.35; 2017-09-01 H.B. 1178: PE 30.02; 2019-09-01 H.B. 2758: CR 42A.054, CR 42A.056, CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; 2019-09-01 S.B. 20: CR 42A.551; 2019-09-01 H.B. 4170: CR 42A.757; 2021-09-01 S.B. 768: CR 42A.054, CR 42A.056; and 9 more
+**Amended since 2005-01-01** (the offense was committed (stand-in)); rows that take no date read today's text: 2005-09-01 S.B. 6: PE 25.02; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2385: PE 25.02; 2011-09-01 H.B. 3000: PE 12.35; 2017-01-01 H.B. 2299: CR 42A.001, CR 42A.053, CR 42A.054, CR 42A.055, CR 42A.056, CR 42A.057, CR 42A.102, CR 42A.103, CR 42A.453, CR 42A.551, CR 42A.553, CR 42A.752, CR 42A.753, CR 42A.757, PE 12.35; 2017-09-01 H.B. 1178: PE 30.02; 2019-09-01 H.B. 2758: CR 42A.054, CR 42A.056, CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; 2019-09-01 S.B. 20: CR 42A.551; 2019-09-01 H.B. 4170: CR 42A.757; 2021-09-01 S.B. 768: CR 42A.054, CR 42A.056, CR 42A.102; and 9 more
 
 Open questions these results assume an answer to:
 
@@ -94,7 +95,7 @@ Open questions these results assume an answer to:
 - Is "the minimum term of imprisonment applicable to the offense" in art. 42A.053(d)(1) the minimum of the offense grade's ordinary range (Penal Code §§ 12.32–12.34), or the minimum of the range that applies after enhancement?  
   *Assumed:* The grade's ordinary range: `d1` uses `minConfinement` of the grade, ignoring enhancement under Penal Code § 12.42.
 - When a jury recommends community supervision, art. 42A.055(c) permits "any period permitted under Articles 42A.053(d) and (f)". Does the five-year minimum of art. 42A.053(e) for a felony described by art. 42A.453(b), which applies "under this article", also bind the jury-recommended case?  
-  *Assumed:* No: `minJury` is the (d)(1) minimum alone, so a third degree felony described by 42A.453(b) has a two-year floor on a jury recommendation.
+  *Assumed:* No: `minJury` is the (d)(1) minimum alone, so a third degree felony described by 42A.453(b) has a two-year floor on a jury recommendation. Against it: Mayes v. State (Tex. Crim. App. 2011), applying former art. 42.12, stated a five-year minimum for a jury recommendation without discussing this point.
 - Art. 42A.753(a) caps extended supervision only in "a first, second, or third degree felony case" and "a misdemeanor case". When a state jail felony deferred adjudication period is extended under art. 42A.103(c) "in the manner provided by" art. 42A.753, what ceiling applies: none, the 10-year maximum of art. 42A.103(a), or the 10-year cap of art. 42A.553(a) by analogy?  
   *Assumed:* The model states no number: `a753` returns `none` for a state jail (and capital) felony rather than inventing a ceiling the text of 42A.753(a) does not name.
 - Under art. 42A.753(c)(1), is an extension made on the day the supervision period ends (or the day it begins) made "during the supervision period"?  

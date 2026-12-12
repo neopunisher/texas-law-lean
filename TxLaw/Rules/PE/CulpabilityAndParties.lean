@@ -52,6 +52,13 @@ case sample, not independently cite-checked):
 
 **Earlier texts.** `requiredMensOn`, `s7_02bOn`, `attemptGradeOn` and
 `attemptMinimumOn` take the day of the offense.
+* The Code: §§ 6.02, 6.03, 7.01, 7.02 and 15.01 are each "eff. Jan. 1, 1974"
+  (`codeEffective`). For an earlier day `requiredMensOn` gives only what the
+  definition's own words prescribe (`none` for a silent one, which the case
+  checker reports as not covered, not as strict liability:
+  `before_the_code_only_the_words`) and `s7_02bOn` makes nobody a party. The law
+  in force before the Code was not read and is not modelled. The rules that take
+  no day (§§ 6.03, 7.01, 7.02(a) among them) read today's text.
 * § 6.02: the 1993 recodification (S.B. 1067, effective 1 September 1994)
   struck only the words "of this section"; H.B. 970 (2005) added (f).
   §§ 6.03 and 7.01 are unchanged by S.B. 1067.
@@ -70,7 +77,14 @@ renunciation), chapter 8 defenses; what an indictment must allege and how a
 jury charge must apply the law of parties (Code of Criminal Procedure); whether
 evidence was legally sufficient to find a fact entered here; which conduct
 elements a particular offense has (the case says); how "intent to promote or
-assist" applies to an offense of recklessness or negligence. Strict liability holdings
+assist" applies to an offense of recklessness or negligence. A court-made limit
+on § 7.02: *Fogo v. State* (Tex. Crim. App. 1992), held that the
+law of parties did not reach a contributor for the candidate's offense of
+accepting an unlawful cash contribution, because the Legislature, having
+penalized the recipient, apparently intended not to criminalize the giver. The
+section's words have no such exception, so `s7_02a` and `s7_01a` make a party of
+a necessary participant whom the offense's own statute leaves unpunished.
+Strict liability holdings
 other than the two above, and for particular elements such as a child's age,
 are not listed. This is a reading aid, not legal advice.
 -/
@@ -219,8 +233,14 @@ def dispenses (d : Day) (f : Definition) : Bool :=
     (f.saysNoneRequired || f.offense == .felonyMurder || f.offense == .drivingWhileIntoxicated
       || (f.offense == .chapter49 && date 1995 9 1 ≤ d))
 
-/-- § 6.02(b): the definition prescribes none and one "is nevertheless required". -/
-def s6_02b (d : Day) (f : Definition) : Bool := f.prescribes.isNone && !dispenses d f
+/-- The day the Penal Code took effect: §§ 6.02, 6.03, 7.01, 7.02 and 15.01 are
+each "eff. Jan. 1, 1974". -/
+def codeEffective : Day := date 1974 1 1
+
+/-- § 6.02(b): the definition prescribes none and one "is nevertheless required".
+Nothing is required by it before `codeEffective`. -/
+def s6_02b (d : Day) (f : Definition) : Bool :=
+  codeEffective ≤ d && f.prescribes.isNone && !dispenses d f
 
 /-- § 6.02(c): where (b) requires one, "intent, knowledge, or recklessness
 suffices", so the least that will do is recklessness. -/
@@ -228,7 +248,9 @@ def s6_02c (d : Day) (f : Definition) : Option Mens :=
   if s6_02b d f then some .reckless else none
 
 /-- The least culpable mental state the offense requires on day `d`; `none` if
-it requires none. -/
+it requires none. Before `codeEffective` there was no § 6.02, so `none` for a
+silent definition then means this block has no answer, not that none was
+required. -/
 def requiredMensOn (d : Day) (f : Definition) : Option Mens :=
   match f.prescribes with
   | some m => some m
@@ -332,9 +354,11 @@ def s7_02b (c : Conspiracy) : Bool :=
   c.agreed && c.agreedFelony && c.committedFelony && c.byConspirator
     && c.inAttemptToCarryOut && c.inFurtherance && c.shouldHaveBeenAnticipated
 
-/-- § 7.02(b) on the day of the offense. Before 1 September 2023 the word
-"conspiracy" was not defined; read as the definition later added. -/
-def s7_02bOn (_committed : Day) (c : Conspiracy) : Bool := s7_02b c
+/-- § 7.02(b) on the day of the offense. Before `codeEffective` the section made
+nobody a party (the older law of accomplices and principals is not modelled).
+From then until 1 September 2023 the word "conspiracy" was not defined; read as
+the definition later added. -/
+def s7_02bOn (committed : Day) (c : Conspiracy) : Bool := codeEffective ≤ committed && s7_02b c
 
 /-! ## 5. § 7.01: parties -/
 
@@ -527,8 +551,16 @@ theorem unanticipated_is_outside (c : Conspiracy) (h : c.shouldHaveBeenAnticipat
     s7_02b c = false := by
   simp [s7_02b, h]
 
-theorem conspiracy_definition_changes_nothing (d e : Day) (c : Conspiracy) :
-    s7_02bOn d c = s7_02bOn e c := rfl
+theorem conspiracy_definition_changes_nothing (d e : Day) (hd : codeEffective ≤ d)
+    (he : codeEffective ≤ e) (c : Conspiracy) : s7_02bOn d c = s7_02bOn e c := by
+  simp [s7_02bOn, hd, he]
+
+/-- Before the Code took effect § 6.02(b)–(c) supplies nothing: only the
+definition's own words are left. -/
+theorem before_the_code_only_the_words (d : Day) (h : d < codeEffective) (f : Definition) :
+    requiredMensOn d f = f.prescribes := by
+  have hd : ¬ codeEffective ≤ d := Nat.not_le.mpr h
+  cases hp : f.prescribes <;> simp [requiredMensOn, s6_02c, s6_02b, hp, hd]
 
 /-- § 7.01(c). -/
 theorem allegation_does_not_matter (a b : Alleged) (p : Party) : s7_01c a p = s7_01c b p := rfl

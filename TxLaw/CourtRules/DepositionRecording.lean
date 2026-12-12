@@ -13,7 +13,10 @@ from *In re Hughey*, No. 25-0463 (Tex. Dec. 4, 2026): that a technological
 service or other non-stenographic method made the transcript is not by itself
 good cause; unreliability of the method or of the transcript has to be shown.
 That gloss is carried by the decision's node in `cases/`, and `goodCause`
-implements it.
+implements it. `goodCause` also leaves room for some other good cause, which the
+rule's words allow; the opinion says the objector "must demonstrate"
+unreliability, read here as speaking to challenges to how a transcript was
+made.
 -/
 
 namespace TxLaw.CourtRules.DepositionRecording
@@ -25,14 +28,14 @@ def r199_1c : Node :=
     cite := "Tex. R. Civ. P. 199.1(c)"
     supplies := "Any party may record an oral deposition by other than stenographic means and must assure that the recording is intelligible, accurate and trustworthy."
     source := "data/derived/court-rules-text/TRCP.txt"
-    words := "Any party may cause a deposition upon oral examination" }
+    words := "Any party may cause a deposition upon oral examination to be recorded by other than stenographic means, including videotape recording. The party requesting the non-stenographic recording will be responsible for obtaining a person authorized by law to administer the oath and for assuring that the recording will be intelligible, accurate, and trustworthy." }
 
 def r203_6a : Node :=
   { key := "TRCP-203.6", kind := .courtRule
     cite := "Tex. R. Civ. P. 203.6(a)"
     supplies := "A non-stenographic recording or transcript is usable like a stenographic deposition unless the court for good cause requires a certified court reporter's transcript."
     source := "data/derived/court-rules-text/TRCP.txt"
-    words := "cause shown, may require that the party seeking to use a non-stenographic recording or"
+    words := "may be used to the same extent as a deposition taken by stenographic means. However, the court, for good cause shown, may require that the party seeking to use a non-stenographic recording or written transcription first obtain a complete transcript of the deposition recording from a certified court reporter."
     restsOn := ["TRCP-199.1"] }
 
 /-- A non-stenographic recording of an oral deposition. -/

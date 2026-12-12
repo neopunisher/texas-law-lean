@@ -76,8 +76,9 @@ theorem asked_for_all (requested : List Method) : unrequested requested requeste
 inductive DefaultEvidence where
   | skepticismOrBareAllegation
   | promptThoughLateProduction
-  /-- Something more: for example, evidence that responsive material was
-  withheld, or testimony that no real search was made. -/
+  /-- Something more than doubt or late production that shows the responder has
+  not met its duty to search and produce. The opinions give no closed list;
+  *Shipman* leaves open that technical ineptitude could do it. -/
   | concreteFailure
   deriving DecidableEq, Repr
 
@@ -110,7 +111,9 @@ structure DirectAccess where
 def threshold (a : DirectAccess) : Bool :=
   showsDefault a.defaultEvidence && a.couldRecoverDeleted
 
-/-- Whether the record lets a court order the examination. -/
+/-- Whether the record holds the showings without which a court may not order the
+examination. They are necessary, not sufficient: the benefit-and-burden balance
+of Rules 192.4 and 196.4 is not modeled. -/
 def mayOrder (a : DirectAccess) : Bool :=
   threshold a && a.examinerKnowsSystem && a.examinerQualified && a.methodLikelyToYield
     && !(a.sensitive && a.lessIntrusiveUntried)

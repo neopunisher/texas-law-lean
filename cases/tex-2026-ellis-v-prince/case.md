@@ -41,6 +41,10 @@ reached.
   would only if the emergency motion counted as a motion for en banc
   reconsideration.
 * Legal holidays: none falls on a day that decides anything here.
+* `excusedForLostClaim` states the holding for the two circumstances the Court
+  named, so "the late filing is not excused" applies the holding and does not
+  derive it. Only whether the claim survives is computed. That a lost claim does
+  not excuse lateness is the Court's judgment, entered as a rule.
 
 ## Doubts about the opinion
 
@@ -48,6 +52,3 @@ reached.
   time" to do so. Rule 49.9 allows the extension motion up to 15 days **after**
   the last filing date, here September 15, 2025. Nothing turns on it, since
   nothing was filed until October 9.
-* Rule 56.1(d) speaks of disposing of an improvident grant "without opinion";
-  the Court explains itself in a per curiam opinion. The rule says "may", so
-  nothing turns on this either.

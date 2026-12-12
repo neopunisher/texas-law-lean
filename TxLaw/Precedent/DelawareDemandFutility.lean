@@ -31,7 +31,7 @@ def s17_1003 : Node :=
     cite := "Del. Code Ann. tit. 6, § 17-1003"
     supplies := "The complaint pleads with particularity the effort to secure action by a general partner, or the reasons for not making it."
     source := "data/raw/scotx/2026-12-04/txt/250557.txt"
-    words := "set forth with particularity . . . the reasons for not making the effort” to “secure initiation of the action by a general partner"
+    words := "set forth with particularity . . . the reasons for not making the effort"
     restsOn := ["DEL-6-17-1001"] }
 
 def s17_403c : Node :=
@@ -46,7 +46,7 @@ def interMarketing : Node :=
     cite := "Inter-Mktg. Grp. USA, Inc. v. Armstrong, No. 2017-0030-TMR, 2020 WL 756965, at *9 (Del. Ch. Jan. 31, 2020)"
     supplies := "The demand-futility inquiry generally focuses on the general partner as an entity, not its board."
     source := "data/raw/scotx/2026-12-04/txt/250557.txt"
-    words := "the demand-futility inquiry generally focuses on “the general partner itself (as an entity), rather than on its board of directors.”"
+    words := "the general partner itself (as an entity), rather than on its board of directors"
     restsOn := ["DEL-6-17-1001", "DEL-6-17-1003"] }
 
 def ywca : Node :=
@@ -54,17 +54,16 @@ def ywca : Node :=
     cite := "Young Women's Christian Ass'n of Rochester & Monroe Cnty. v. Hatteras Funds, LP, No. 2024-1264-JTL, 2026 WL 874818, at *18-19 (Del. Ch. Mar. 31, 2026)"
     supplies := "The analysis can shift to individual decision-makers where the partnership agreed to corporation-like governance that calls for it."
     source := "data/raw/scotx/2026-12-04/txt/250557.txt"
-    words := "the analysis can shift to individual decision-makers if the limited partnership has agreed to include features of a corporation’s governance structure"
+    words := "the analysis can shift to individual decision-makers if the limited partnership has agreed to include features of a corporation’s governance structure that would mandate a different approach"
     restsOn := ["DEL-6-17-1001", "DEL-6-17-1003"] }
 
 inductive Test where
   | entity | directorByDirector
   deriving DecidableEq, Repr
 
-/-- What a derivative complaint pleads. -/
+/-- What a derivative complaint pleads when no demand was made. A refused demand
+is not modelled: the opinion does not reach it. -/
 structure Pleading where
-  /-- The general partners refused to bring the action. -/
-  refused : Bool := false
   /-- Futility pleaded with particularity as to the general partner entity. -/
   entityFutility : Bool
   /-- Futility pleaded with particularity as to a majority of its board; `none`
@@ -75,12 +74,8 @@ structure Pleading where
 /-- Whether the plaintiff may proceed without demand under the test; `none` when
 the test cannot yet be applied. -/
 def excused (t : Test) (p : Pleading) : Option Bool :=
-  if p.refused then some true
-  else match t with
-    | .entity => some p.entityFutility
-    | .directorByDirector => p.boardMajorityFutility
-
-theorem refusal_under_either_test (t : Test) (e : Bool) (b : Option Bool) :
-    excused t ⟨true, e, b⟩ = some true := rfl
+  match t with
+  | .entity => some p.entityFutility
+  | .directorByDirector => p.boardMajorityFutility
 
 end TxLaw.Precedent.DelawareDemandFutility

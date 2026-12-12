@@ -55,7 +55,7 @@ def review : Mandamus.Facts := NewTrial.mandamusFacts reason
 
 #rules review
 
-#claim "Mandamus is conditionally granted: withdraw the order and render on the verdict" :
+#claim "Mandamus is conditionally granted" :
   Mandamus.writIssues review = true
 #rejected "Court of appeals: no mandamus" : Mandamus.writIssues review = false
 

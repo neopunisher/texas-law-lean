@@ -12,21 +12,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: A state jail felony conviction makes him a felon under § 46.04(a)  
   `convictedFelon tapps = true`
-  — amended since 2006-01-01 and not accounted for: 2021-09-01 H.B. 1927: PE 46.02
-  — other cited sections amended since: 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; 2021-09-01 H.B. 957: PE 46.01; 2025-09-01 S.B. 1596: PE 46.01
+  — amended since 2006-01-01 and not accounted for: 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 H.B. 2730: PE 46.04; 2011-09-01 H.B. 25: PE 46.02; 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 H.B. 1935: PE 46.02; 2019-09-01 H.B. 446: PE 46.02; and 4 more
+  — other cited sections amended since: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34; 2009-09-01 H.B. 2066: PE 22.01; and 31 more
 - ◌ stale, holds under today's text: Within (a)(1): after conviction, before the fifth anniversary of release  
   `a1 tapps possession = true`
-  — amended since 2006-01-01 and not accounted for: 2021-09-01 H.B. 1927: PE 46.02
-  — other cited sections amended since: 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; 2021-09-01 H.B. 957: PE 46.01; 2025-09-01 S.B. 1596: PE 46.01
+  — amended since 2006-01-01 and not accounted for: 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 H.B. 2730: PE 46.04; 2011-09-01 H.B. 25: PE 46.02; 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 H.B. 1935: PE 46.02; 2019-09-01 H.B. 446: PE 46.02; and 4 more
+  — other cited sections amended since: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34; 2009-09-01 H.B. 2066: PE 22.01; and 31 more
 - ◌ stale, holds under today's text: Unlawful possession of a firearm by a felon, third degree: affirmed  
   `offenses04 tapps possession = [Grade.third]`
-  — amended since 2006-01-01 and not accounted for: 2021-09-01 H.B. 1927: PE 46.02
-  — other cited sections amended since: 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; 2021-09-01 H.B. 957: PE 46.01; 2025-09-01 S.B. 1596: PE 46.01
+  — amended since 2006-01-01 and not accounted for: 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 H.B. 2730: PE 46.04; 2011-09-01 H.B. 25: PE 46.02; 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 H.B. 1935: PE 46.02; 2019-09-01 H.B. 446: PE 46.02; and 4 more
+  — other cited sections amended since: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34; 2009-09-01 H.B. 2066: PE 22.01; and 31 more
 - ◌ stale, holds under today's text: Appellant: a state jail conviction is not a felony, so there is no offense  
   `offenses04 tapps possession = []`
   — the rules give `[Grade.third]`; the rejected result was `[]`
-  — amended since 2006-01-01 and not accounted for: 2021-09-01 H.B. 1927: PE 46.02
-  — other cited sections amended since: 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; 2021-09-01 H.B. 957: PE 46.01; 2025-09-01 S.B. 1596: PE 46.01
+  — amended since 2006-01-01 and not accounted for: 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 H.B. 2730: PE 46.04; 2011-09-01 H.B. 25: PE 46.02; 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 H.B. 1935: PE 46.02; 2019-09-01 H.B. 446: PE 46.02; and 4 more
+  — other cited sections amended since: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34; 2009-09-01 H.B. 2066: PE 22.01; and 31 more
 
 ## TxLaw.Rules.PE.UnlawfulCarryingWeapons
 
@@ -106,7 +106,7 @@ Facts as formalized:
 | `UnlawfulCarryingWeapons.a7Sentence` | `{ grade := Grade.second, minYears := some 5 }` | The sentence for an (a-7) offense. **A choice:** when (e)(1) and (e)(2) both apply, (e)(1) governs (the higher). See `e_gives_two_grades`, `CaseLaw.a7TwoBars`. |
 | `UnlawfulCarryingWeapons.offenses02` | `[]` | § 46.02(b), (d): (a-4) is Class C; the rest but (a-7) are Class A. |
 
-**Amended since 2006-01-01** (the firearm was possessed (stand-in)); rows that take no date read today's text: 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; 2021-09-01 H.B. 957: PE 46.01; 2021-09-01 H.B. 1927: PE 46.02; 2025-09-01 S.B. 1596: PE 46.01
+**Amended since 2006-01-01** (the firearm was possessed (stand-in)); rows that take no date read today's text: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34; 2009-09-01 H.B. 2066: PE 22.01; 2009-09-01 H.B. 2240: PE 22.01; 2009-09-01 H.B. 4456: PE 46.01; 2009-09-01 H.B. 2730: PE 46.04; 2011-09-01 H.B. 359: PE 42.01; 2011-09-01 S.B. 1416: PE 46.01; 2011-09-01 H.B. 25: PE 46.02; 2013-09-01 H.B. 705: PE 22.01; and 31 more
 
 Open questions these results assume an answer to:
 

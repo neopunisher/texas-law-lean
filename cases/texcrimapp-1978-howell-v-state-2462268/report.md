@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Punishment enhanced under § 12.42(c): life, or 15 to 99 years  
   `punishment howell = Punishment.lifeOrTerm 15`
-  — amended since 1975-02-15 and not accounted for: 1985-09-01 (act): PE 12.42; 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; 1999-09-01 (act): PE 12.42; and 15 more
-  — other cited sections amended since: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, PE 1.07; and 108 more
+  — amended since 1975-02-15 and not accounted for: 1983-09-01 (act): PE 12.42; 1985-09-01 (act): PE 12.42; 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; and 16 more
+  — other cited sections amended since: 1975-09-01 (act): FA 54.03, FA 54.04, PE 1.07; 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; and 110 more
 - ◌ stale, holds under today's text: The fifteen years assessed is the minimum of the range  
   `minimum (punishment howell) = Term.years 15`
-  — amended since 1975-02-15 and not accounted for: 1985-09-01 (act): PE 12.42; 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; 1999-09-01 (act): PE 12.42; and 15 more
-  — other cited sections amended since: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, PE 1.07; and 108 more
+  — amended since 1975-02-15 and not accounted for: 1983-09-01 (act): PE 12.42; 1985-09-01 (act): PE 12.42; 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; and 16 more
+  — other cited sections amended since: 1975-09-01 (act): FA 54.03, FA 54.04, PE 1.07; 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; and 110 more
 - ◌ stale, holds under today's text: Punishment as an habitual offender under § 12.42(d)  
   `S42.d howell = true`
   — the rules give `false`; the rejected result was `true`
-  — amended since 1975-02-15 and not accounted for: 1985-09-01 (act): PE 12.42; 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; 1999-09-01 (act): PE 12.42; and 15 more
-  — other cited sections amended since: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, PE 1.07; and 108 more
+  — amended since 1975-02-15 and not accounted for: 1983-09-01 (act): PE 12.42; 1985-09-01 (act): PE 12.42; 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; and 16 more
+  — other cited sections amended since: 1975-09-01 (act): FA 54.03, FA 54.04, PE 1.07; 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; and 110 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -39,7 +39,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false }],
+               stateJailUnder35c := false,
+               element := false }],
   c2A := false,
   c2B := false,
   c3shown := false,
@@ -54,10 +55,10 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `RepeatFelonyOffenders.S35.c1` | `false` | § 12.35(c)(1): "a deadly weapon … was used or exhibited" |
-| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. |
+| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. Nor does a conviction used as an element of the offense. |
 | `RepeatFelonyOffenders.S35.c` | `false` | § 12.35(c): a state jail felony that "shall be punished for a third degree felony". |
 | `RepeatFelonyOffenders.S35.a` | `false` | § 12.35(a): "Except as provided by Subsection (c)", state jail for 180 days to two years. This is the "state jail felony punishable under Section 12.35(a)". |
-| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. |
+| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. The conviction must be one not already used (`once`). |
 | `RepeatFelonyOffenders.S42.c2` | `false` | § 12.42(c)(2): convicted of a listed offense, and previously convicted of a listed offense. |
 | `RepeatFelonyOffenders.S42.c3` | `false` | § 12.42(c)(3): "shall be punished for a capital felony". The offense on trial is one under § 22.021, which § 22.021(e) makes a first degree felony. |
 | `RepeatFelonyOffenders.S42.c4` | `false` | § 12.42(c)(4): life without parole, "except as provided by Subdivision (3)". |
@@ -75,7 +76,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 15` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 15` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 1975-02-15** (the robbery was committed); rows that take no date read today's text: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, PE 1.07; 1979-09-01 (act): PE 1.07; 1981-08-31 (act): FA 54.04; 1983-04-26 (act): FA 54.04, FA 54.05; 1983-09-01 (act): FA 54.04, PE 22.011, PE 22.021; 1985-09-01 (act): FA 54.03, FA 54.05, GV 311.024, GV 311.026, PE 12.42, PE 43.25; 1987-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 21.11, PE 22.011, PE 22.021; 1989-08-28 (act): FA 54.04, PE 1.07; 1989-09-01 (act): FA 54.04; and 105 more
+**Amended since 1975-02-15** (the robbery was committed); rows that take no date read today's text: 1975-09-01 (act): FA 54.03, FA 54.04, PE 1.07; 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, FA 54.05, PE 1.07; 1979-09-01 (act): PE 1.07, PE 12.32, PE 43.25; 1981-08-31 (act): FA 54.04; 1981-09-01 (act): PE 21.11; 1983-04-26 (act): FA 54.04, FA 54.05; 1983-09-01 (act): FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1985-09-01 (act): FA 54.03, FA 54.05, GV 311.024, GV 311.026, PE 12.42, PE 22.011, PE 43.25; 1987-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 21.11, PE 22.011, PE 22.021; and 107 more
 
 Open questions these results assume an answer to:
 
@@ -97,6 +98,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
+  *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 

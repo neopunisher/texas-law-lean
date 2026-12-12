@@ -4,13 +4,13 @@ Generated 2026-12-11 by `python3 -I tools/open_work.py .` from the tools' output
 
 | | |
 |---|---|
-| Case results the rules do not reproduce | 20 |
+| Case results the rules do not reproduce | 10 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 24: 3 rewrote a block, 13 rest on a court of appeals |
 | Open questions (`Settled` stubs), state law | 953 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 924 |
-| Case claims (1861): hold / fail / stale / no dated version | 1251 / 20 / 573 / 5 |
+| Interpretive choices marked "A choice", state law | 928 |
+| Case claims (3599): hold / fail / stale / no dated version | 2161 / 10 / 1383 / 7 |
 | Sections a rules block cites | 1,852 of 123,382 (1.5%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
@@ -21,26 +21,16 @@ Every block was written by a model and checked by another model. The kernel prov
 
 A real opinion's result that a block, applied to the case's facts under the text in force on the case's date, does not give. Each case's `case.md` has an analysis.
 
-- [tex-2016-wood-v-hsbc-5447551](../cases/tex-2016-wood-v-hsbc-5447551/case.md): The quiet-title claim filed on 9 July 2012 was not barred — the rules give `false`, the court `true`.
-- [tex-2016-wood-v-hsbc-5447551](../cases/tex-2016-wood-v-hsbc-5447551/case.md): REVERSED (court of appeals): the four-year residual statute barred the claim — the court rejected this result, but the rules give it.
-- [texcrimapp-1975-young-v-state-2376364](../cases/texcrimapp-1975-young-v-state-2376364/case.md): Arming himself and going to seek an explanation did not cut off his right of self-defense — the rules give `false`, the court `true`.
-- [texcrimapp-1978-bradley-v-state-2439735](../cases/texcrimapp-1978-bradley-v-state-2439735/case.md): Reversed: the charge omitting an element was fundamentally defective without objection — the rules give `some false`, the court `some true`.
-- [texcrimapp-1978-jordan-v-state-2457324](../cases/texcrimapp-1978-jordan-v-state-2457324/case.md): On Barnwell's account the pat-down was supported, so art. 38.23 would not exclude the pistol — the rules give `true`, the court `false`.
-- [texcrimapp-1978-jordan-v-state-2457324](../cases/texcrimapp-1978-jordan-v-state-2457324/case.md): Reversible error to refuse the art. 38.23 instruction: Pruitt's testimony raised a fact issue on the pat-down — the rules give `false`, the court `true`.
-- [texcrimapp-1980-evans-v-state-1732175](../cases/texcrimapp-1980-evans-v-state-1732175/case.md): Reversed: the charge is fundamentally defective — the rules give `some false`, the court `some true`.
-- [texcrimapp-1981-williams-v-state-1796934](../cases/texcrimapp-1981-williams-v-state-1796934/case.md): Reversed for fundamental error, with no objection — the rules give `some false`, the court `some true`.
-- [texcrimapp-1981-young-v-state-2375611](../cases/texcrimapp-1981-young-v-state-2375611/case.md): Reversed: the charge omitting an element was fundamentally defective without objection — the rules give `some false`, the court `some true`.
-- [texcrimapp-1982-hill-v-state-2418946](../cases/texcrimapp-1982-hill-v-state-2418946/case.md): Affirmed: the reversal stands, the omission being fundamental error without objection — the rules give `some false`, the court `some true`.
-- [texcrimapp-1992-davis-v-state-1575717](../cases/texcrimapp-1992-davis-v-state-1575717/case.md): There were adequate grounds to pat appellant down for weapons — the rules give `true`, the court `false`.
-- [texcrimapp-1994-autran-v-state-1756868](../cases/texcrimapp-1994-autran-v-state-1756868/case.md): The inventory did not justify opening the closed box: the cocaine is excluded — the rules give `false`, the court `true`.
-- [texcrimapp-1994-autran-v-state-1756868](../cases/texcrimapp-1994-autran-v-state-1756868/case.md): Court of appeals: the cocaine is not excluded — the court rejected this result, but the rules give it.
-- [texcrimapp-1996-hernandez-v-state-5263998](../cases/texcrimapp-1996-hernandez-v-state-5263998/case.md): Court of appeals: the robbery counts again, so § 12.42(d), 25 to 99 years or life — the court rejected this result, but the rules give it.
-- [texcrimapp-2007-ex-parte-lindsey-2165764](../cases/texcrimapp-2007-ex-parte-lindsey-2165764/case.md): On that day a habitation alone made the burglary first degree (the court's (d)(1)) — the rules give `some (TxLaw.Rules.Grade.second)`, the court `some (TxLaw.Rules.Grade.first)`.
-- [texcrimapp-2010-pelache-v-state-2942850](../cases/texcrimapp-2010-pelache-v-state-2942850/case.md): Footnote 8: with one aggravated robbery alleged, a third degree range — the rules give `some (TxLaw.Rules.PE.RepeatFelonyOffenders.Punishment.forGrade …`, the court `some (TxLaw.Rules.PE.RepeatFelonyOffenders.Punishment.forGrade …`.
-- [texcrimapp-2011-sorrells-v-state-2538822](../cases/texcrimapp-2011-sorrells-v-state-2538822/case.md): Aggravated robbery although the assault's motive was not the theft — the rules give `false`, the court `true`.
-- [texcrimapp-2011-sorrells-v-state-2538822](../cases/texcrimapp-2011-sorrells-v-state-2538822/case.md): Court of appeals: assault by threat only, not aggravated robbery — the court rejected this result, but the rules give it.
-- [texcrimapp-2012-bowen-v-state-2946495](../cases/texcrimapp-2012-bowen-v-state-2946495/case.md): Misapplying about $103,344 is a second degree felony — the rules give `TxLaw.Rules.Grade.third`, the court `TxLaw.Rules.Grade.second`.
-- [texcrimapp-2017-deen-v-state-5447704](../cases/texcrimapp-2017-deen-v-state-5447704/case.md): Punished in the third degree range — the rules give `some (TxLaw.Rules.PE.RepeatFelonyOffenders.Punishment.forGrade …`, the court `some (TxLaw.Rules.PE.RepeatFelonyOffenders.Punishment.forGrade …`.
+- [tex-1941-state-v-hale-4190509](../cases/tex-1941-state-v-hale-4190509/case.md): The overflow damage is compensable under art. I § 17 — the rules give `false`, the court `true`.
+- [tex-2007-farmers-group-v-lubin-894855](../cases/tex-2007-farmers-group-v-lubin-894855/case.md): § 22.225(d) allows the petition for review filed in March 2005 — the rules give `false`, the court `true`.
+- [tex-2007-farmers-group-v-lubin-894855](../cases/tex-2007-farmers-group-v-lubin-894855/case.md): The Supreme Court has jurisdiction over the certification appeal — the rules give `false`, the court `true`.
+- [tex-2008-in-re-jorden-894964](../cases/tex-2008-in-re-jorden-894964/case.md): The split alone does not invoke the Court's conflicts jurisdiction — the rules give `true`, the court `false`.
+- [tex-2026-paxton-v-city-of-austin-10863324](../cases/tex-2026-paxton-v-city-of-austin-10863324/case.md): City and ATP: the 'issuer' point is a merits argument, so even a denial would not be appealable — the court rejected this result, but the rules give it.
+- [texcrimapp-1993-upton-v-state-2450508](../cases/texcrimapp-1993-upton-v-state-2450508/case.md): 25 June statement: police could not initiate with a represented defendant — the rules give `true`, the court `false`.
+- [texcrimapp-1993-upton-v-state-2450508](../cases/texcrimapp-1993-upton-v-state-2450508/case.md): 4 July statement: police could not initiate with a represented defendant — the rules give `true`, the court `false`.
+- [texcrimapp-1995-castillo-v-state-2405723](../cases/texcrimapp-1995-castillo-v-state-2405723/case.md): A higher reasonable-doubt threshold alone does not let the State challenge him — the rules give `some true`, the court `some false`.
+- [texcrimapp-2012-pecina-v-state-2947167](../cases/texcrimapp-2012-pecina-v-state-2947167/case.md): His request to the magistrate did not bar the police questioning — the rules give `false`, the court `true`.
+- [texcrimapp-2012-pecina-v-state-2947167](../cases/texcrimapp-2012-pecina-v-state-2947167/case.md): Court of appeals: police could not question him after that request — the court rejected this result, but the rules give it.
 
 ### 1.2 A court read the text differently, and the block does not follow yet
 
@@ -3956,13 +3946,13 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-924 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+928 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
 | `TxLaw/Rules/AL/AlcoholHoursOfSale.lean` | 17 |
+| `TxLaw/Rules/BC/DtpaDamagesAndNotice.lean` | 16 |
 | `TxLaw/Rules/BC/SalesDepositAndLimitations.lean` | 13 |
-| `TxLaw/Rules/BC/DtpaDamagesAndNotice.lean` | 12 |
 | `TxLaw/Rules/CN/LegislativeVoteThresholds.lean` | 12 |
 | `TxLaw/Rules/ES/IntestateShares.lean` | 12 |
 | `TxLaw/Rules/ES/SmallEstateAffidavit.lean` | 12 |
@@ -4014,59 +4004,80 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 
 ### 3.1 Dated rules
 
-573 of 1861 case claims are stale: the case is governed by an older text and the block models only today's. A dated version of the block (written from the enrolled bill that changed it, as `TxLaw/Rules/Theft.lean` § 4 does) turns them into tests. Blocks by the number of cases waiting:
+1383 of 3599 case claims are stale: the case is governed by an older text and the block models only today's. A dated version of the block (written from the enrolled bill that changed it, as `TxLaw/Rules/Theft.lean` § 4 does) turns them into tests. Blocks by the number of cases waiting:
 
 | Block | Cases |
 |---|---|
-| PE.RepeatFelonyOffenders | 44 |
-| CR.CriminalLimitations | 31 |
-| Theft | 16 |
-| CP.CivilLimitations | 10 |
+| CR.JuryChargeAndPunishment | 105 |
+| CR.StatementsAndSuppression | 54 |
+| PE.RepeatFelonyOffenders | 45 |
+| CR.AppealsArrestAndStrikes | 41 |
+| CR.CriminalLimitations | 33 |
+| PE.CulpabilityAndParties | 31 |
+| CP.CommonClaims | 28 |
+| CP.AppellateJurisdiction | 20 |
+| CR.PleasAndWaivers | 18 |
+| Theft | 17 |
+| PE.SexualOffenses | 15 |
+| CR.HabeasCorpus | 13 |
+| CP.CivilLimitations | 11 |
 | HS.ControlledSubstancePossession | 10 |
-| CR.JuryChargeAndPunishment | 9 |
-| GV.ComputationOfTime | 7 |
+| GV.ComputationOfTime | 8 |
 | CP.ExemplaryDamagesCap | 7 |
+| CR.DnaTesting | 7 |
 | CP.ProportionateResponsibility | 6 |
-| BC.DtpaDamagesAndNotice | 5 |
-| CR.JurySizeAndPeremptoryChallenges | 5 |
+| CR.JurySizeAndPeremptoryChallenges | 6 |
+| PE.EvadingArrest | 6 |
+| PE.AssaultGrading | 5 |
 | LA.EmploymentDiscriminationRemedies | 4 |
 | AL.FurnishingAlcoholAndDramShop | 4 |
 | CP.TcpaMotionTimeline | 4 |
 | PE.CriminalMischief | 4 |
-| PE.EvadingArrest | 4 |
+| PE.RobberyAndBurglary | 4 |
 | CR.CommunitySupervisionPeriods | 4 |
+| BC.DtpaDamagesAndNotice | 3 |
 | IN.InsurancePromptPayment | 3 |
+| PE.SelfDefense | 3 |
 | CR.ReleaseBecauseOfDelay | 3 |
 | PE.UnlawfulCarryingWeapons | 3 |
+| PE.IdentityAndCardFraud | 3 |
+| CP.AgeVerification | 2 |
+| BC.GeneticTesting | 2 |
 | GV.JuryServiceQualificationsAndPay | 2 |
 | CP.AdversePossessionPeriods | 2 |
 | GV.HandgunLicenseEligibility | 2 |
 | BC.TelephoneSolicitation | 2 |
 | GV.PublicInformationDeadlines | 2 |
+| GV.PersonalInformationExceptions | 2 |
 | EL.MailBallotEligibility | 2 |
-| CR.AppealsArrestAndStrikes | 2 |
 | HS.MarihuanaGrading | 2 |
-| PE.RobberyAndBurglary | 2 |
 | PE.DwiGrading | 2 |
 | HS.ControlledSubstanceDelivery | 2 |
+| FI.MoneyServices | 1 |
 | PR.HomesteadSize | 1 |
 | EL.PrimaryFilingFeeAndPetition | 1 |
 | PR.MechanicsLienDeadlines | 1 |
 | NR.OilGasProceedsTiming | 1 |
+| PR.RepairAndDeductRemedies | 1 |
 | FA.ParentagePresumptionAndLimits | 1 |
-| BC.DtpaStateEnforcementPenalties | 1 |
 | CR.ExpunctionWaitingPeriods | 1 |
 | CP.TheftLiabilityAct | 1 |
 | ES.WillFormalitiesAndProbateDeadline | 1 |
 | EL.EarlyVotingPeriod | 1 |
 | SD.EminentDomainLetterTemplate | 1 |
 | FA.SpousalMaintenance | 1 |
+| CN.TaxSaleRedemption | 1 |
 | LG.PublicPurchasingThresholds | 1 |
-| CR.PleasAndWaivers | 1 |
-| CR.StatementsAndSuppression | 1 |
+| PE.CapitalMurder | 1 |
 | AL.AlcoholHoursOfSale | 1 |
+| WA.CleanAirActOffenses | 1 |
+| PE.TheftOfServiceAndMisapplication | 1 |
+| PE.MoneyLaundering | 1 |
 | EL.JudicialContributionLimits | 1 |
+| EL.AttorneyGeneralProsecution | 1 |
+| EL.IllegalVoting | 1 |
 | LG.ConsolidatedCourtCosts | 1 |
+| CR.CapitalSentencing | 1 |
 
 Claims a dated rule does not reach (no version for the day):
 
@@ -4074,6 +4085,8 @@ Claims a dated rule does not reach (no version for the day):
 - [texcrimapp-1975-diamond-v-state-2376538](../cases/texcrimapp-1975-diamond-v-state-2376538/case.md): Third degree felony under former § 31.03(d)(4)(C) (governing date 1974-06-01)
 - [texcrimapp-1975-nitcholas-v-state-2407693](../cases/texcrimapp-1975-nitcholas-v-state-2407693/case.md): Theft of property worth over $200 and under $10,000 is a third degree felony (dated rule) (governing date 1974-03-09)
 - [texcrimapp-1977-tucker-v-state-1794507](../cases/texcrimapp-1977-tucker-v-state-1794507/case.md): Third degree felony theft (governing date 1976-04-10)
+- [texcrimapp-1980-koah-v-state-2387962](../cases/texcrimapp-1980-koah-v-state-2387962/case.md): The offense requires intent, knowledge or recklessness (governing date 1973-06-30)
+- [texcrimapp-1988-tolbert-v-state-2364092](../cases/texcrimapp-1988-tolbert-v-state-2364092/case.md): Aggravated sexual assault under the text in force at the offense (governing date 1984-01-01)
 - [texcrimapp-1994-thomason-v-state](../cases/texcrimapp-1994-thomason-v-state/case.md): Theft of property over $20,000, § 31.03(e)(5)(B), punished under § 12.33: a second-degree felony (dated rule) (governing date 1990-01-09)
 
 ### 3.2 Coverage
@@ -4101,5 +4114,5 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 - Extend the case-law search past the top 15 candidates per question, and to the questions added since (Houston).
 - Court rules: fix the splitter for the sets in § 2; formalize deadlines in TRCP and TRAP the way the statute blocks do.
 - Session laws: parse the enrolled bills into dated section texts, so dated rules can be checked against the bill rather than written by hand.
-- Keep `tools/check_rules.py` green: 345 of 345 rules files pass now.
+- Keep `tools/check_rules.py` green: 346 of 346 rules files pass now.
 

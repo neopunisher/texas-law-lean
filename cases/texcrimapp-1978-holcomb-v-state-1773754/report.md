@@ -10,10 +10,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: A culpable mental state is required for § 30.02(a)(3) burglary  
+- ◌ stale, holds under today's text: A culpable mental state is required for § 30.02(a)(3) burglary  
   `s6_02b committed a3 = true ∧ (requiredMensOn committed a3).isSome = true`
-  — dated rule: checked against the text in force on 1976-04-28; the 12 later amendments to its sections are accounted for
-  — other cited sections amended since: 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 19.03; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 12.23, PE 19.03; and 5 more
+  — amended since 1976-04-28 and not accounted for: 1994-09-01 (act): PE 6.03, PE 7.01
+  — other cited sections amended since: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; and 14 more
 
 ## TxLaw.Rules.PE.CulpabilityAndParties
 
@@ -35,9 +35,9 @@ date 1976 4 28
 |---|---|---|
 | `CulpabilityAndParties.s6_02f` | `false` | § 6.02(f), from 1 September 2005: a local law whose fine exceeds the amount of § 12.23 "may not dispense with the requirement of a culpable mental state". |
 | `CulpabilityAndParties.dispenses` | `false` | "unless the definition plainly dispenses with any mental element": by its words, by § 49.11, or as a court has held; never for a local law caught by (f). |
-| `CulpabilityAndParties.s6_02b` | `true` | § 6.02(b): the definition prescribes none and one "is nevertheless required". |
+| `CulpabilityAndParties.s6_02b` | `true` | § 6.02(b): the definition prescribes none and one "is nevertheless required". Nothing is required by it before `codeEffective`. |
 | `CulpabilityAndParties.s6_02c` | `some (PE.CulpabilityAndParties.Mens.reckless)` | § 6.02(c): where (b) requires one, "intent, knowledge, or recklessness suffices", so the least that will do is recklessness. |
-| `CulpabilityAndParties.requiredMensOn` | `some (PE.CulpabilityAndParties.Mens.reckless)` | The least culpable mental state the offense requires on day `d`; `none` if it requires none. |
+| `CulpabilityAndParties.requiredMensOn` | `some (PE.CulpabilityAndParties.Mens.reckless)` | The least culpable mental state the offense requires on day `d`; `none` if it requires none. Before `codeEffective` there was no § 6.02, so `none` for a silent definition then means this block has no answer, not that none was required. |
 | `CulpabilityAndParties.requiredMens` | `some (PE.CulpabilityAndParties.Mens.reckless)` | `requiredMensOn` under the current text. |
 | `CulpabilityAndParties.s15_01d .classC` | `none` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |
 | `CulpabilityAndParties.s15_01d .classB` | `some (Grade.classC)` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |
@@ -48,7 +48,7 @@ date 1976 4 28
 | `CulpabilityAndParties.s15_01d .first` | `some (Grade.second)` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |
 | `CulpabilityAndParties.s15_01d .capital` | `some (Grade.first)` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |
 
-**Amended since 1976-04-28** (the offense was committed); rows that take no date read today's text: 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 19.03; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 12.23, PE 19.03; 1994-09-01 H.B. 1871: PE 15.01; 1994-09-01 H.B. 6: PE 19.02; 1995-04-20 (act): FA 151.001; 1995-09-01 (act): PE 49.11; 2001-09-01 (act): PE 49.031; 2003-09-01 H.B. 383: FA 151.001; 2003-09-01 S.B. 1791: PE 19.03
+**Amended since 1976-04-28** (the offense was committed); rows that take no date read today's text: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 1.03, PE 12.23, PE 15.01, PE 15.05, PE 19.02, PE 19.03, PE 6.02, PE 6.03, PE 7.01, PE 7.02; 1995-04-20 (act): FA 151.001; 1995-09-01 (act): FA 151.001, PE 49.11; 2001-06-14 (act): FA 151.001; 2001-09-01 (act): FA 151.001, PE 49.031, PE 49.11; 2003-09-01 (act): FA 151.001, PE 19.03; 2005-09-01 H.B. 383: FA 151.001; 2005-09-01 S.B. 1791: PE 19.03; and 9 more
 
 Open questions these results assume an answer to:
 

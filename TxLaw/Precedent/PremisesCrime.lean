@@ -58,7 +58,9 @@ structure Prior where
   similar : Bool
   deriving DecidableEq, Repr
 
-/-- Whether the incident can bear on foreseeability at all. -/
+/-- Whether the incident can itself support foreseeability. One that does not
+count may still be of "little help" (*Simon* on calls to police and fire); it
+cannot carry the point. -/
 def counts (p : Prior) : Bool :=
   p.actualCrime && (p.onOrNear || p.strongRemoteTrend) && p.similar
 

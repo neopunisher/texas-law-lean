@@ -10,14 +10,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, holds under today's text: The $5,000 discretionary damages is within what the knowing finding allows  
-  `500000 ≤ BC.DtpaDamagesAndNotice.additional barnes`
-  — amended since 1982-06-01 and not accounted for: 1989-09-01 (act): BC 17.50; 1995-09-01 (act): BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50
-  — other cited sections amended since: 1983-08-29 (act): BC 17.45; 1995-09-01 (act): BC 17.45; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; and 1 more
-- ◌ stale, fails under today's text: The affirmed judgment's $10,100 ($3,100 actual + $2,000 doubling + $5,000 discretionary) is within § 17.50(b)(1)  
-  `310000 + 200000 + 500000 ≤ BC.DtpaDamagesAndNotice.maxAward barnes`
-  — amended since 1982-06-01 and not accounted for: 1989-09-01 (act): BC 17.50; 1995-09-01 (act): BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50
-  — other cited sections amended since: 1983-08-29 (act): BC 17.45; 1995-09-01 (act): BC 17.45; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; and 1 more
+- ≠ disputed: the text does not give what the court said: The $5,000 discretionary damages is within what the knowing finding allows  
+  `500000 ≤ (BC.DtpaDamagesAndNotice.discretionaryOn accrued filed barnes).getD 0`
+  — why: The 1979 § 17.50(b)(1) lets the trier of fact award 'not more than three times the amount of actual damages in excess of $1,000'. Counted as a total, as Jim Walter Homes v. Valencia, 690 S.W.2d 239, 241 (Tex. 1985), read it, that is $6,300 on the $2,100 excess: $4,200 beyond the actual damages, and $9,300 in all with the $2,000 doubling. Melody Home decided whether the breach was actionable and did not discuss the amount; only the additive reading (at most $11,400) gives the judgment (open question multipleIsTotalOrAdditional).
+  — dated rule: checked against the text in force on 1982-06-01; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 1983-08-29 (act): BC 17.45; 1987-09-01 (act): BC 17.506; 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; and 2 more
+- ≠ disputed: the text does not give what the court said: The affirmed judgment's $10,100 ($3,100 actual + $2,000 doubling + $5,000 discretionary) is within § 17.50(b)(1)  
+  `310000 + 200000 + 500000 ≤ (BC.DtpaDamagesAndNotice.maxAwardOn accrued filed barnes).getD 0`
+  — why: The 1979 § 17.50(b)(1) lets the trier of fact award 'not more than three times the amount of actual damages in excess of $1,000'. Counted as a total, as Jim Walter Homes v. Valencia, 690 S.W.2d 239, 241 (Tex. 1985), read it, that is $6,300 on the $2,100 excess: $4,200 beyond the actual damages, and $9,300 in all with the $2,000 doubling. Melody Home decided whether the breach was actionable and did not discuss the amount; only the additive reading (at most $11,400) gives the judgment (open question multipleIsTotalOrAdditional).
+  — dated rule: checked against the text in force on 1982-06-01; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 1983-08-29 (act): BC 17.45; 1987-09-01 (act): BC 17.506; 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; and 2 more
 
 ## TxLaw.Rules.BC.DtpaDamagesAndNotice
 
@@ -27,6 +29,14 @@ Facts as formalized:
 -- barnes : BC.DtpaDamagesAndNotice.Findings
 { economic := 310000, mentalAnguish := 0, state := TxLaw.Rules.BC.DtpaDamagesAndNotice.MentalState.knowing }
 ```
+```lean
+-- accrued : Day
+date 1982 6 1
+```
+```lean
+-- filed : Day
+date 1983 1 1
+```
 
 | rule | result | what it is |
 |---|---|---|
@@ -34,13 +44,21 @@ Facts as formalized:
 | `DtpaDamagesAndNotice.b1MentalAnguish` | `0` | § 17.50(b)(1): mental anguish is recoverable only "if the trier of fact finds that the conduct ... was committed knowingly" or "intentionally". |
 | `DtpaDamagesAndNotice.b1Actual` | `310000` | Economic plus mental anguish actually recoverable, before any multiple. |
 | `DtpaDamagesAndNotice.maxAward` | `930000` | § 17.50(b)(1), the largest award: knowing — "not more than three times the amount of economic damages", with mental anguish beside it; intentional — "not more than three times the amount of damages for mental anguish and economic damages". The multiple caps the total, as (h) says of (b)(1): "a total of not more than three times actual damages, in accordance with that subsection". So the *additional* damages of (e) and (f) are the excess over actual damages. **A choice:** for a knowing finding, mental anguish is placed outside the 3× economic ceiling, since that clause measures the multiple by economic damages alone; putting it inside would be a further, stricter reading. |
-| `DtpaDamagesAndNotice.maxAwardAdditive` | `1240000` | A **rejected** reading of (b)(1): up to three times the stated amount *on top of* the actual damages. Kept only to show that (h)'s "a total of" rules it out (`additive_reading_rejected_by_h`). |
+| `DtpaDamagesAndNotice.maxAwardAdditive` | `1240000` | The **other** reading of (b)(1), not adopted: up to three times the stated amount *on top of* the actual damages. (h)'s "a total of" cuts against it (`additive_reading_rejected_by_h`); *Tony Gullo v. Chapa* (Tex. 2006) wrote this way (`multipleIsTotalOrAdditional`). |
 | `DtpaDamagesAndNotice.additional` | `620000` | "additional damages under Subsection (b)" (e), (f)(2): what the multiple adds. |
+| `DtpaDamagesAndNotice.versionOn` | `some (BC.DtpaDamagesAndNotice.Version.v1979)` | The text governing a cause of action accrued on `accrued` with suit filed on `filed`. H.B. 668 § 20(b). **A choice:** the 1979 text is applied to claims accruing from the day it took effect, 27 August 1979; its own transition clause was not read. |
+| `DtpaDamagesAndNotice.maxAwardOn` | `some 930000` | The largest (b)(1) award under the text governing the claim. Before 1995 the statute multiplied "actual damages"; `b1Actual f` supplies them. **A choice:** mental anguish counts among them only on a knowing finding, which the 1979 words do not say; it is the pre-1995 case law (*Gulf States v. Low*, 79 S.W.3d 561, 566 (Tex. 2002)). |
+| `DtpaDamagesAndNotice.additionalOn` | `some 620000` | What the multipliers add over actual damages, under the governing text. |
+| `DtpaDamagesAndNotice.discretionaryOn` | `some 420000` | The part of the addition left to the trier of fact ("may award"): before 1995, over and above the mandatory sum; today, all of `additional`. |
+| `DtpaDamagesAndNotice.noticeDaysOn` | `some 30` | § 17.505(a): how many days before filing notice must be given. 30 in the 1979 text, 60 from Acts 1989, ch. 380. **A choice:** the 1989 change is applied to suits filed on or after 1 September 1989. |
+| `DtpaDamagesAndNotice.statutoryAbatementOn` | `some false` | Whether the statute itself provides for abating the suit, § 17.505(c)–(e). `some false` says only that the text then in force had no such provision, not that a court could not abate (*Hines v. Hash* did without one). |
 
-**Amended since 1982-06-01** (the repairs (about 1982; day not stated)); rows that take no date read today's text: 1983-08-29 (act): BC 17.45; 1989-09-01 (act): BC 17.50; 1995-09-01 (act): BC 17.45, BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
+**Amended since 1982-06-01** (the repairs (about 1982; day not stated)); rows that take no date read today's text: 1983-08-29 (act): BC 17.45; 1987-09-01 (act): BC 17.505, BC 17.506; 1989-09-01 (act): BC 17.50, BC 17.505; 1995-09-01 (act): BC 17.45, BC 17.50, BC 17.505, BC 17.506; 2005-09-01 H.B. 2018: BC 17.50; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 
 Open questions these results assume an answer to:
 
+- In § 17.50(b)(1), is 'not more than three times the amount of' damages a ceiling on the whole award, or on damages added on top of the actual damages? Tony Gullo v. Chapa (Tex. 2006) capped additional damages at three times economic damages; Valencia (Tex. 1985, on the 1979 text) and Gunn Infiniti v. O'Byrne (Tex. 1999) treated three times as the total.  
+  *Assumed:* The total, under both texts (`maxAward`, `discretionary1979`); `maxAwardAdditive` is today's text on the other reading.
 - On a knowing finding, § 17.50(b)(1) lets the consumer recover mental anguish and lets the trier of fact award 'not more than three times the amount of economic damages'. Is mental anguish recovered on top of that 3x-economic total, or must the whole award (economic plus mental anguish) stay within it?  
   *Assumed:* On top: the knowing maximum is 3 x economic + mental anguish (`maxAward`).
 - Under § 17.50(h), does the 'total of not more than three times actual damages, in accordance with that subsection' still require a knowing or intentional finding, and is the same 3x total available on a knowing finding as on an intentional one?  

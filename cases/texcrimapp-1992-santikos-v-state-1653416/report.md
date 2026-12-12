@@ -14,12 +14,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `weekday (day 1986 7 18) = 4`
 - ◌ stale, holds under today's text: The club was permitted to serve (mixed beverage hours, § 105.03)  
   `AlcoholHoursOfSale.Mixed.permitted inspection = true`
-  — amended since 1986-07-18 and not accounted for: 1993-09-01 (act): AL 105.03, AL 105.05; 2003-09-01 (act): AL 105.03, AL 105.05; 2005-05-17 S.B. 571: AL 105.01; 2005-06-17 H.B. 833: AL 105.03, AL 105.05; 2021-09-01 H.B. 1518: AL 105.01, AL 105.04, AL 105.05; 2021-09-01 H.B. 1545: AL 105.03, AL 105.04, AL 105.05
-  — other cited sections amended since: 1989-06-14 (act): AL 1.04; 1993-09-01 (act): AL 1.04, AL 105.02, AL 105.051, GV 662.003; 1999-09-01 (act): AL 25.01; 2003-09-01 (act): AL 105.07; and 19 more
+  — amended since 1986-07-18 and not accounted for: 1993-09-01 (act): AL 105.03, AL 105.04, AL 105.05; 2003-09-01 (act): AL 105.03, AL 105.05; 2005-05-17 S.B. 571: AL 105.01; 2005-06-17 H.B. 833: AL 105.03, AL 105.05; 2021-09-01 H.B. 1518: AL 105.01, AL 105.04, AL 105.05; 2021-09-01 H.B. 1545: AL 105.03, AL 105.04, AL 105.05
+  — other cited sections amended since: 1989-06-14 (act): AL 1.04; 1989-08-28 (act): AL 1.04; 1993-09-01 (act): AL 1.04, AL 105.02, AL 105.051, AL 105.06, AL 25.01, GV 662.003; 1999-09-01 (act): AL 25.01, GV 662.003; and 22 more
 - ◌ stale, holds under today's text: The hour was one permitted under § 105.01 and its exceptions  
   `AlcoholHoursOfSale.Liquor.permittedWithExceptions inspection = true`
-  — amended since 1986-07-18 and not accounted for: 1993-09-01 (act): AL 105.03, AL 105.05; 2003-09-01 (act): AL 105.03, AL 105.05; 2005-05-17 S.B. 571: AL 105.01; 2005-06-17 H.B. 833: AL 105.03, AL 105.05; 2021-09-01 H.B. 1518: AL 105.01, AL 105.04, AL 105.05; 2021-09-01 H.B. 1545: AL 105.03, AL 105.04, AL 105.05
-  — other cited sections amended since: 1989-06-14 (act): AL 1.04; 1993-09-01 (act): AL 1.04, AL 105.02, AL 105.051, GV 662.003; 1999-09-01 (act): AL 25.01; 2003-09-01 (act): AL 105.07; and 19 more
+  — amended since 1986-07-18 and not accounted for: 1993-09-01 (act): AL 105.03, AL 105.04, AL 105.05; 2003-09-01 (act): AL 105.03, AL 105.05; 2005-05-17 S.B. 571: AL 105.01; 2005-06-17 H.B. 833: AL 105.03, AL 105.05; 2021-09-01 H.B. 1518: AL 105.01, AL 105.04, AL 105.05; 2021-09-01 H.B. 1545: AL 105.03, AL 105.04, AL 105.05
+  — other cited sections amended since: 1989-06-14 (act): AL 1.04; 1989-08-28 (act): AL 1.04; 1993-09-01 (act): AL 1.04, AL 105.02, AL 105.051, AL 105.06, AL 25.01, GV 662.003; 1999-09-01 (act): AL 25.01, GV 662.003; and 22 more
 
 ## TxLaw.Rules.AL.AlcoholHoursOfSale
 
@@ -71,7 +71,7 @@ Facts as formalized:
 | `AlcoholHoursOfSale.brewer105_082` | `true` | § 105.082: a brewer may sell "between 8 a.m. and midnight on any day except Sunday" and "between 10 a.m. and midnight on Sunday". |
 | `AlcoholHoursOfSale.distillery105_081` | `true` | § 105.081(a): a distillery may sell distilled spirits for on-premises consumption "during the same hours mixed beverages may be sold ... under Section 105.03(b)". |
 
-**Amended since 1986-07-18** (the inspection); rows that take no date read today's text: 1989-06-14 (act): AL 1.04; 1993-09-01 (act): AL 1.04, AL 105.02, AL 105.03, AL 105.05, AL 105.051, GV 662.003; 1999-09-01 (act): AL 25.01; 2003-09-01 (act): AL 105.03, AL 105.05, AL 105.07; 2005-05-17 S.B. 571: AL 105.01, AL 105.08; 2005-06-17 H.B. 833: AL 105.03, AL 105.05; 2005-06-18 S.B. 1255: AL 1.04; 2005-09-01 H.B. 2451: AL 105.06; 2005-09-01 H.B. 168: AL 105.09; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04, AL 105.06; 2009-05-05 H.B. 2594: AL 105.02, AL 105.051; and 12 more
+**Amended since 1986-07-18** (the inspection); rows that take no date read today's text: 1989-06-14 (act): AL 1.04; 1989-08-28 (act): AL 1.04; 1993-09-01 (act): AL 1.04, AL 105.02, AL 105.03, AL 105.04, AL 105.05, AL 105.051, AL 105.06, AL 25.01, GV 662.003; 1999-09-01 (act): AL 25.01, GV 662.003; 2003-09-01 (act): AL 105.03, AL 105.05, AL 105.07; 2004-01-11 (act): AL 105.07; 2005-05-17 S.B. 571: AL 105.01, AL 105.08; 2005-06-17 H.B. 833: AL 105.03, AL 105.05; 2005-06-18 S.B. 1255: AL 1.04; 2005-09-01 H.B. 2451: AL 105.06; 2005-09-01 H.B. 168: AL 105.09; 2007-09-01 S.B. 1257: AL 1.04; and 15 more
 
 Open questions these results assume an answer to:
 

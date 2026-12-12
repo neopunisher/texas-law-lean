@@ -13,20 +13,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Supreme Court: Carter & Burgess (20%) is not jointly and severally liable  
   `CP.ProportionateResponsibility.s013b carterBurgess = false`
   — amended since 2000-06-01 and not accounted for: 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; 2021-09-01 H.B. 375: CP 33.013; and 1 more
-  — other cited sections amended since: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.011, CP 74.001, LA 401.011; 2005-09-01 H.B. 7: LA 401.011; and 9 more
+  — other cited sections amended since: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.017, CP 74.001, LA 401.011; 2005-09-01 H.B. 7: LA 401.011; and 9 more
 - ◌ stale, holds under today's text: Supreme Court: Cris (40%) is not jointly and severally liable  
   `CP.ProportionateResponsibility.s013b cris = false`
   — amended since 2000-06-01 and not accounted for: 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; 2021-09-01 H.B. 375: CP 33.013; and 1 more
-  — other cited sections amended since: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.011, CP 74.001, LA 401.011; 2005-09-01 H.B. 7: LA 401.011; and 9 more
+  — other cited sections amended since: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.017, CP 74.001, LA 401.011; 2005-09-01 H.B. 7: LA 401.011; and 9 more
 - ◌ stale, holds under today's text: Supreme Court: Turner, Collie & Braden (40%) is not jointly and severally liable  
   `CP.ProportionateResponsibility.s013b turnerCollie = false`
   — amended since 2000-06-01 and not accounted for: 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; 2021-09-01 H.B. 375: CP 33.013; and 1 more
-  — other cited sections amended since: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.011, CP 74.001, LA 401.011; 2005-09-01 H.B. 7: LA 401.011; and 9 more
+  — other cited sections amended since: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.017, CP 74.001, LA 401.011; 2005-09-01 H.B. 7: LA 401.011; and 9 more
 - ◌ stale, holds under today's text: Trial court (reversed): the contractors are jointly and severally liable (Cris)  
   `CP.ProportionateResponsibility.s013b cris = true`
   — the rules give `false`; the rejected result was `true`
   — amended since 2000-06-01 and not accounted for: 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; 2021-09-01 H.B. 375: CP 33.013; and 1 more
-  — other cited sections amended since: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.011, CP 74.001, LA 401.011; 2005-09-01 H.B. 7: LA 401.011; and 9 more
+  — other cited sections amended since: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.017, CP 74.001, LA 401.011; 2005-09-01 H.B. 7: LA 401.011; and 9 more
 
 ## TxLaw.Rules.CP.ProportionateResponsibility
 
@@ -70,7 +70,7 @@ Facts as formalized:
 | `ProportionateResponsibility.exposure` | `22780000` | The most the claimant can take from one defendant. Under (b), the whole § 33.012 amount. Otherwise the (a) share. **A choice:** the (a) share is capped at the § 33.012 amount, since that section fixes what the claimant recovers at all; and "in addition to the defendant's liability under Subsection (a)" is read as widening the liability, not as a second sum. |
 | `ProportionateResponsibility.apportioned` | `[0, 20, 40, 40]` | Every percentage § 33.003(a) calls for: (1) the claimant, (2) each defendant, (3) each settling person, (4) each responsible third party. |
 
-**Amended since 2000-06-01** (the suit was filed (2000; day not stated)); rows that take no date read today's text: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.013; 2003-09-01 (act): CP 33.002, CP 33.003, CP 33.011, CP 33.012, CP 33.013, CP 74.001, LA 401.011; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2005-09-01 H.B. 7: LA 401.011; 2007-09-01 H.B. 8: CP 33.013; 2007-09-01 H.B. 1003: LA 401.011; 2007-09-01 H.B. 1006: LA 401.011; 2007-09-01 S.B. 458: LA 401.011; 2009-09-01 H.B. 4290: LA 401.011; 2011-09-01 (act): CP 33.004; and 6 more
+**Amended since 2000-06-01** (the suit was filed (2000; day not stated)); rows that take no date read today's text: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.013; 2003-09-01 (act): CP 33.002, CP 33.003, CP 33.004, CP 33.011, CP 33.012, CP 33.013, CP 33.017, CP 74.001, LA 401.011; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2005-09-01 H.B. 7: LA 401.011; 2007-09-01 H.B. 8: CP 33.013; 2007-09-01 H.B. 1003: LA 401.011; 2007-09-01 H.B. 1006: LA 401.011; 2007-09-01 S.B. 458: LA 401.011; 2009-09-01 H.B. 4290: LA 401.011; 2011-09-01 (act): CP 33.004; and 6 more
 
 Open questions these results assume an answer to:
 
@@ -127,7 +127,7 @@ Facts as formalized:
 | `ProportionateResponsibility.exposure` | `45560000` | The most the claimant can take from one defendant. Under (b), the whole § 33.012 amount. Otherwise the (a) share. **A choice:** the (a) share is capped at the § 33.012 amount, since that section fixes what the claimant recovers at all; and "in addition to the defendant's liability under Subsection (a)" is read as widening the liability, not as a second sum. |
 | `ProportionateResponsibility.apportioned` | `[0, 20, 40, 40]` | Every percentage § 33.003(a) calls for: (1) the claimant, (2) each defendant, (3) each settling person, (4) each responsible third party. |
 
-**Amended since 2000-06-01** (the suit was filed (2000; day not stated)); rows that take no date read today's text: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.013; 2003-09-01 (act): CP 33.002, CP 33.003, CP 33.011, CP 33.012, CP 33.013, CP 74.001, LA 401.011; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2005-09-01 H.B. 7: LA 401.011; 2007-09-01 H.B. 8: CP 33.013; 2007-09-01 H.B. 1003: LA 401.011; 2007-09-01 H.B. 1006: LA 401.011; 2007-09-01 S.B. 458: LA 401.011; 2009-09-01 H.B. 4290: LA 401.011; 2011-09-01 (act): CP 33.004; and 6 more
+**Amended since 2000-06-01** (the suit was filed (2000; day not stated)); rows that take no date read today's text: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.013; 2003-09-01 (act): CP 33.002, CP 33.003, CP 33.004, CP 33.011, CP 33.012, CP 33.013, CP 33.017, CP 74.001, LA 401.011; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2005-09-01 H.B. 7: LA 401.011; 2007-09-01 H.B. 8: CP 33.013; 2007-09-01 H.B. 1003: LA 401.011; 2007-09-01 H.B. 1006: LA 401.011; 2007-09-01 S.B. 458: LA 401.011; 2009-09-01 H.B. 4290: LA 401.011; 2011-09-01 (act): CP 33.004; and 6 more
 
 Open questions these results assume an answer to:
 

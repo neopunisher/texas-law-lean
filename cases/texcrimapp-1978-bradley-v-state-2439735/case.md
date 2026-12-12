@@ -46,3 +46,7 @@ less than was alleged is a theory the indictment does not allege) would make the
 block agree. Reported as a suspected block error; the block is not edited.
 
 Not legal advice.
+
+## Update: block revised
+
+`Review` now has `elementOmitted`, and pre-*Almanza* `fundamental` includes it (*Evans*). The formalization sets it, so the analysis above of a failing claim no longer applies.

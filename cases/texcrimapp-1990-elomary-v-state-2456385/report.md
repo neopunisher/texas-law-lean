@@ -14,7 +14,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `PE.CriminalMischief.gradeLiteral car = Grade.classA`
   — the rules give `Grade.classB`, the claim says `Grade.classA`
   — amended since 1988-01-17 and not accounted for: 1989-06-14 (act): PE 28.03; 1989-09-01 (act): PE 28.03; 1994-09-01 (act): PE 28.03; 1995-09-01 (act): PE 28.03; 1997-09-01 (act): PE 28.03; 1999-09-01 (act): PE 28.03; and 14 more
-  — other cited sections amended since: 1989-09-01 (act): PE 28.01, PE 30.05, PE 31.03; 1991-09-01 (act): PE 30.05, PE 31.03; 1993-09-01 (act): PE 30.05, PE 31.03; 1994-09-01 (act): PE 28.01, PE 28.06, PE 30.05, PE 31.01, PE 31.03; and 43 more
+  — other cited sections amended since: 1989-09-01 (act): PE 28.01, PE 30.05, PE 31.03; 1991-09-01 (act): PE 30.05, PE 31.03; 1993-09-01 (act): PE 30.05, PE 31.03; 1994-09-01 (act): PE 28.01, PE 28.05, PE 28.06, PE 30.05, PE 31.01, PE 31.03; and 43 more
 
 ## TxLaw.Rules.PE.CriminalMischief
 
@@ -100,7 +100,7 @@ Facts as formalized:
 | `CriminalMischief.appliesAny .capital` | `false` | Reading 2: every subsection that applies is a floor, and the highest grade any of them gives is the grade. This departs from the words "Except as provided by" in (b) and "Notwithstanding Subsection (b)" in (i), (j), (l), which make those subsections displace (b). It is offered only as the reading that avoids the anomalies in `f_can_lower_a_grade` and `l_has_no_ceiling`. |
 | `CriminalMischief.gradeHighest` | `Grade.classB (max Term.days 180, fine ≤ $2000)` | The grade under reading 2 (see `appliesAny`). |
 
-**Amended since 1988-01-17** (the offense was committed); rows that take no date read today's text: 1989-06-14 (act): PE 28.03; 1989-09-01 (act): PE 28.01, PE 28.03, PE 30.05, PE 31.03; 1991-09-01 (act): PE 30.05, PE 31.03; 1993-09-01 (act): PE 30.05, PE 31.03; 1994-09-01 (act): PE 28.01, PE 28.03, PE 28.06, PE 30.05, PE 31.01, PE 31.03; 1995-09-01 (act): PE 28.03, PE 31.03; 1997-09-01 (act): PE 28.03, PE 30.05, PE 31.01, PE 31.03; 1999-09-01 (act): PE 28.03, PE 30.05; 2001-09-01 (act): PE 28.03, PE 30.05, PE 31.03; 2003-09-01 (act): PE 28.03, PE 30.05, PE 31.01, PE 31.03; 2005-06-18 S.B. 9: PE 30.05; 2005-09-01 H.B. 2110: PE 30.05; and 45 more
+**Amended since 1988-01-17** (the offense was committed); rows that take no date read today's text: 1989-06-14 (act): PE 28.03; 1989-09-01 (act): PE 28.01, PE 28.03, PE 30.05, PE 31.03; 1991-09-01 (act): PE 30.05, PE 31.03; 1993-09-01 (act): PE 30.05, PE 31.03; 1994-09-01 (act): PE 28.01, PE 28.03, PE 28.05, PE 28.06, PE 30.05, PE 31.01, PE 31.03; 1995-09-01 (act): PE 28.03, PE 31.03; 1997-09-01 (act): PE 28.03, PE 30.05, PE 31.01, PE 31.03; 1999-09-01 (act): PE 28.03, PE 30.05; 2001-09-01 (act): PE 28.03, PE 30.05, PE 31.03; 2003-09-01 (act): PE 28.03, PE 30.05, PE 31.01, PE 31.03; 2005-06-18 S.B. 9: PE 30.05; 2005-09-01 H.B. 2110: PE 30.05; and 45 more
 
 Open questions these results assume an answer to:
 

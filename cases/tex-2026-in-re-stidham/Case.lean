@@ -41,7 +41,7 @@ def given : Waiver.Consideration := { surrendersLegalRight := true }
 #claim "The claims against STATS are within Weldfit's own promise" :
   Waiver.withinPromise statsClaim = true
 #claim "Weldfit's surrender of a jury is consideration Stidham may enforce" :
-  Waiver.isConsideration given = true
+  Waiver.isConsideration given = true ∧ Waiver.mayEnforce stidham = true
 #claim "Stidham may have the jury demand struck as to the STATS claims" :
   Waiver.strikeJury statsClaim stidham true = true
 #rejected "Court of appeals: the waiver reaches only claims against Stidham" :

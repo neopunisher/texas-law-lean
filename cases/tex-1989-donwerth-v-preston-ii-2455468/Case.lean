@@ -22,18 +22,23 @@ def juryBadFaith : Bool := true
 /-- Not found, and not preserved. -/
 def harassment : Bool := false
 
-#rules found consumerPrevails groundless courtBadFaith harassment
+/-- The sale, March 1983. -/
+def accrued : Day := date 1983 3 1
+/-- The counterclaim: day not stated; before the 1987 court of appeals decision. -/
+def filed : Day := date 1985 1 1
+
+#rules found accrued filed consumerPrevails groundless courtBadFaith harassment
 
 #claim "No attorney's fees to Preston II" :
-  BC.DtpaDamagesAndNotice.Party.defendant ∉
-    BC.DtpaDamagesAndNotice.feeAwards consumerPrevails groundless courtBadFaith harassment
+  BC.DtpaDamagesAndNotice.feeAwardsOn accrued filed consumerPrevails groundless courtBadFaith
+    harassment = some []
 
 #claim "Even with the jury's bad-faith answer, a suit that is not groundless carries no fees on that ground" :
-  BC.DtpaDamagesAndNotice.Party.defendant ∉
-    BC.DtpaDamagesAndNotice.feeAwards consumerPrevails groundless juryBadFaith harassment
+  BC.DtpaDamagesAndNotice.feeAwardsOn accrued filed consumerPrevails groundless juryBadFaith
+    harassment = some []
 
 #claim "A court finding of harassment alone gives the defendant fees" :
-  BC.DtpaDamagesAndNotice.Party.defendant ∈
-    BC.DtpaDamagesAndNotice.feeAwards consumerPrevails groundless courtBadFaith true
+  BC.DtpaDamagesAndNotice.feeAwardsOn accrued filed consumerPrevails groundless courtBadFaith
+    true = some [BC.DtpaDamagesAndNotice.Party.defendant]
 
 end Cases.C2455468

@@ -13,27 +13,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, fails under today's text: Aggravated assault by threat carries the two-year period of the primary crime  
   `CR.CriminalLimitations.periodOf charged = CR.CriminalLimitations.Period.fromCommission 2`
   — the rules give `CR.CriminalLimitations.Period.fromCommission 5`, the claim says `CR.CriminalLimitations.Period.fromCommission 2`
-  — amended since 2019-07-07 and not accounted for: 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; 2021-09-01 H.B. 375: CR 12.01; 2021-09-01 S.B. 109: CR 12.01; 2023-09-01 H.B. 1207: CR 12.01; and 12 more
-  — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2019-09-01 S.B. 1802: PE 20A.02, PE 43.05; 2019-09-01 S.B. 20: PE 20A.02; 2019-09-01 H.B. 4170: PE 22.01; and 57 more
+  — amended since 2019-07-07 and not accounted for: 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; 2021-09-01 H.B. 375: CR 12.01; 2021-09-01 S.B. 109: CR 12.01; 2023-09-01 H.B. 1207: CR 12.01; and 15 more
+  — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2019-09-01 S.B. 1802: PE 20A.02, PE 43.05; 2019-09-01 S.B. 20: PE 20A.02; 2019-09-01 H.B. 4170: PE 22.01; and 58 more
 - ◌ stale, holds under today's text: The primary crime, Class C assault by threat, carries two years  
   `CR.CriminalLimitations.periodOf primary = CR.CriminalLimitations.Period.fromCommission 2`
-  — amended since 2019-07-07 and not accounted for: 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; 2021-09-01 H.B. 375: CR 12.01; 2021-09-01 S.B. 109: CR 12.01; 2023-09-01 H.B. 1207: CR 12.01; and 12 more
-  — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2019-09-01 S.B. 1802: PE 20A.02, PE 43.05; 2019-09-01 S.B. 20: PE 20A.02; 2019-09-01 H.B. 4170: PE 22.01; and 57 more
+  — amended since 2019-07-07 and not accounted for: 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; 2021-09-01 H.B. 375: CR 12.01; 2021-09-01 S.B. 109: CR 12.01; 2023-09-01 H.B. 1207: CR 12.01; and 15 more
+  — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2019-09-01 S.B. 1802: PE 20A.02, PE 43.05; 2019-09-01 S.B. 20: PE 20A.02; 2019-09-01 H.B. 4170: PE 22.01; and 58 more
 - ◌ stale, holds under today's text: The court of appeals: the indictment of 9 July 2021 was within limitations  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf primary) asIndicted = true`
   — the rules give `false`; the rejected result was `true`
-  — amended since 2019-07-07 and not accounted for: 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; 2021-09-01 H.B. 375: CR 12.01; 2021-09-01 S.B. 109: CR 12.01; 2023-09-01 H.B. 1207: CR 12.01; and 12 more
-  — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2019-09-01 S.B. 1802: PE 20A.02, PE 43.05; 2019-09-01 S.B. 20: PE 20A.02; 2019-09-01 H.B. 4170: PE 22.01; and 57 more
-- ◌ stale, fails under today's text: The last day to present the indictment was 8 July 2021  
+  — amended since 2019-07-07 and not accounted for: 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; 2021-09-01 H.B. 375: CR 12.01; 2021-09-01 S.B. 109: CR 12.01; 2023-09-01 H.B. 1207: CR 12.01; and 15 more
+  — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2019-09-01 S.B. 1802: PE 20A.02, PE 43.05; 2019-09-01 S.B. 20: PE 20A.02; 2019-09-01 H.B. 4170: PE 22.01; and 58 more
+- ◌ stale, holds under today's text: The last day to present the indictment was 8 July 2021  
   `CR.CriminalLimitations.lastDay (CR.CriminalLimitations.periodOf primary) asIndicted = some (day 2021 7 8)`
-  — the rules give `some 738283`, the claim says `some 738284`
-  — amended since 2019-07-07 and not accounted for: 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; 2021-09-01 H.B. 375: CR 12.01; 2021-09-01 S.B. 109: CR 12.01; 2023-09-01 H.B. 1207: CR 12.01; and 12 more
-  — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2019-09-01 S.B. 1802: PE 20A.02, PE 43.05; 2019-09-01 S.B. 20: PE 20A.02; 2019-09-01 H.B. 4170: PE 22.01; and 57 more
-- ◌ stale, fails under today's text: An indictment presented on 8 July 2021 would have been in time  
+  — amended since 2019-07-07 and not accounted for: 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; 2021-09-01 H.B. 375: CR 12.01; 2021-09-01 S.B. 109: CR 12.01; 2023-09-01 H.B. 1207: CR 12.01; and 15 more
+  — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2019-09-01 S.B. 1802: PE 20A.02, PE 43.05; 2019-09-01 S.B. 20: PE 20A.02; 2019-09-01 H.B. 4170: PE 22.01; and 58 more
+- ◌ stale, holds under today's text: An indictment presented on 8 July 2021 would have been in time  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf primary) onLastDay = true`
-  — the rules give `false`, the claim says `true`
-  — amended since 2019-07-07 and not accounted for: 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; 2021-09-01 H.B. 375: CR 12.01; 2021-09-01 S.B. 109: CR 12.01; 2023-09-01 H.B. 1207: CR 12.01; and 12 more
-  — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2019-09-01 S.B. 1802: PE 20A.02, PE 43.05; 2019-09-01 S.B. 20: PE 20A.02; 2019-09-01 H.B. 4170: PE 22.01; and 57 more
+  — amended since 2019-07-07 and not accounted for: 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; 2021-09-01 H.B. 375: CR 12.01; 2021-09-01 S.B. 109: CR 12.01; 2023-09-01 H.B. 1207: CR 12.01; and 15 more
+  — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2019-09-01 S.B. 1802: PE 20A.02, PE 43.05; 2019-09-01 S.B. 20: PE 20A.02; 2019-09-01 H.B. 4170: PE 22.01; and 58 more
 - ◌ stale, holds under today's text: Under § 311.014(c), two years counted from 7 July 2019 end on 7 July 2021  
   `GV.ComputationOfTime.yearsEnd { year := 2019, month := 7, day := 7 } 2 = { year := 2021, month := 7, day := 7 }`
   — amended since 2019-07-07 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
@@ -65,7 +63,9 @@ Facts as formalized:
   victimUnder17 := false,
   partnerUnder18 := false,
   familyOrDating := false,
-  professional := false }
+  professional := false,
+  formerSexOffense := false,
+  assaultGrade := TxLaw.Rules.Grade.classA }
 ```
 ```lean
 -- asIndicted : CR.CriminalLimitations.Dates
@@ -75,7 +75,8 @@ Facts as formalized:
   presented := 738285,
   absentDays := 0,
   pendingDays := 0,
-  bothDays := 0 }
+  bothDays := 0,
+  absentUnaccused := 0 }
 ```
 ```lean
 -- (CR.CriminalLimitations.periodOf primary) : CR.CriminalLimitations.Period
@@ -156,18 +157,18 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 2
 | `CriminalLimitations.m_c` | `false` | 12.02(c): failure to report, "punishable as a Class A misdemeanor under Section 261.109(c)". |
 | `CriminalLimitations.misdemeanor` | `CR.CriminalLimitations.Period.fromCommission 2` | Art. 12.02 as a whole: (a) "except as provided by Subsections (b) and (c)". |
 | `CriminalLimitations.base` | `CR.CriminalLimitations.Period.fromCommission 2` | Arts. 12.01 and 12.02 on the offense as charged, before art. 12.03. |
-| `CriminalLimitations.primaryOf` | `none` | The "primary crime" of an offense that "bears the title 'aggravated'", with the grade its own section gives it (Penal Code §§ 22.011(f), 20.03(c), 29.02(b), 22.01(b), 37.02(b)). Only these five aggravated offenses are modelled. |
+| `CriminalLimitations.primaryOf` | `none` | The "primary crime" of an offense that "bears the title 'aggravated'", with the grade its own section gives it (Penal Code §§ 22.011(f), 20.03(c), 29.02(b), 22.01(b), 37.02(b)); for assault, which § 22.01(b) grades by the facts, `assaultGrade`. Only these five aggravated offenses are modelled. |
 | `CriminalLimitations.periodOf` | `CR.CriminalLimitations.Period.fromCommission 2` | 12.03(d): "Except as otherwise provided by this chapter", an aggravated offense carries "the same limitation period as the primary crime". An offense named in 12.01(1)–(10) is "otherwise provided" for; the residual (11) is not, or (d) would never reach a felony. So held in State v. Schunior (Tex. Crim. App. 2016): `CaseLaw.aggravatedOtherwiseProvided_ruling`. See `aggravated_readings_differ`. |
 | `CriminalLimitations.d_a` | `CR.CriminalLimitations.Period.fromCommission 2` | 12.03(a): attempt, "the same as that of the offense attempted". |
 | `CriminalLimitations.d_c` | `none` | 12.03(c): solicitation, "the same as that of the felony solicited". Solicitation (§ 15.03) is of a felony only, so a misdemeanor object gives `none`. |
-| `CriminalLimitations.excluded` | `0` | 12.05(a)–(b): time absent from the state and time during pendency "shall not be computed in the period of limitation". A day that is both is one day, so it comes off once. |
+| `CriminalLimitations.excluded` | `0` | 12.05(a)–(b): the time "the accused is absent from the state" and the time during pendency "shall not be computed in the period of limitation". Absence before the person was "the accused" is not such time. A day that is both is one day, so it comes off once. |
 | `CriminalLimitations.Period.start` | `some 737552` | Where a period starts. |
-| `CriminalLimitations.Period.days` | `730` | The length of a period in days. **A choice:** 365 days to the year. |
+| `CriminalLimitations.Period.days` | `730` | The length in days of a period counted from day `start`, in calendar years (`CaseLaw.calendarYears_ruling`). With no `start`, the nominal 365 days a year. |
 | `CriminalLimitations.timely` | `false` | "May be presented within" the period, "and not afterward". |
-| `CriminalLimitations.lastDay` | `some 738283` | The last day on which presentment is in time, if there is one. |
+| `CriminalLimitations.lastDay` | `some 738284` | The last day on which presentment is in time, if there is one. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
-**Amended since 2019-07-07** (the offense was committed); rows that take no date read today's text: 2019-09-01 H.B. 2894: CR 12.01, PE 35A.02; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01, PE 22.011; 2019-09-01 S.B. 719: PE 19.03; 2019-09-01 S.B. 1802: PE 20A.02, PE 43.05; 2019-09-01 S.B. 20: PE 20A.02; 2019-09-01 H.B. 4170: PE 22.01; 2019-09-01 H.B. 902: PE 22.01; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 H.B. 1661: PE 25.11; 2019-09-01 H.B. 869: PE 71.02; 2021-09-01 H.B. 375: CR 12.01, PE 20A.02, PE 21.02, PE 71.02; and 58 more
+**Amended since 2019-07-07** (the offense was committed); rows that take no date read today's text: 2019-09-01 H.B. 2894: CR 12.01, PE 35A.02; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01, PE 22.011; 2019-09-01 S.B. 719: PE 19.03; 2019-09-01 S.B. 1802: PE 20A.02, PE 43.05; 2019-09-01 S.B. 20: PE 20A.02; 2019-09-01 H.B. 4170: PE 22.01; 2019-09-01 H.B. 902: PE 22.01; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 H.B. 1661: PE 25.11; 2019-09-01 H.B. 869: PE 71.02; 2021-09-01 H.B. 375: CR 12.01, PE 20A.02, PE 21.02, PE 71.02; and 60 more
 
 Open questions these results assume an answer to:
 
@@ -186,7 +187,9 @@ Open questions these results assume an answer to:
 - For art. 12.03(b), what makes one object offense "the most serious", and which governs when two objects are equally serious (e.g. murder and aggravated kidnapping, both first degree felonies)?  
   *Assumed:* The highest grade; on a tie, the object listed first (`mostSerious`).
 - Are the years of arts. 12.01 and 12.02 counted as calendar years (so leap days count) or as a fixed number of days?  
-  *Assumed:* 365 days to the year (`Period.days`).
+  *Assumed:* Calendar years: a period ends on the anniversary, and the next day is the last for presentment (`yearsAfter`, `lastDay`).
+- Does time "the accused is absent from the state" (art. 12.05(a)) toll limitations before the person has been accused of the offense?  
+  *Assumed:* No: absence before the person is effectively accused is still computed (`Dates.absentUnaccused`, `excluded`).
 - Art. 12.04 excludes "the day on which the offense was committed". For a period running from the victim's 18th birthday (12.01(5)-(7)) or from discovery (12.01(8)-(10), 12.02(c)), is that first day also excluded?  
   *Assumed:* Yes: every period excludes its first day as 12.04 excludes the day of commission (`counted`).
 

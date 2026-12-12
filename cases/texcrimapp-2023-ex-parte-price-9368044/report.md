@@ -12,12 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: DWI third or more is a third degree felony  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.third`
-  — dated rule: checked against the text in force on 2018-08-22; the 5 later amendments to its sections are accounted for
-  — other cited sections amended since: 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+  — dated rule: checked against the text in force on 2018-08-22; the 32 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; 2019-09-01 S.B. 1258: PE 1.07; 2021-09-01 H.B. 3607: CR 42A.102; and 14 more
 - ✓ proved: It carries at most 10 years, so the 18-year sentence exceeds the offense's range  
   `Option.map maxConfinement (PE.DwiGrading.gradeOn committed dwi) = some (Term.years 10)`
-  — dated rule: checked against the text in force on 2018-08-22; the 5 later amendments to its sections are accounted for
-  — other cited sections amended since: 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+  — dated rule: checked against the text in force on 2018-08-22; the 32 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; 2019-09-01 S.B. 1258: PE 1.07; 2021-09-01 H.B. 3607: CR 42A.102; and 14 more
 
 ## TxLaw.Rules.PE.DwiGrading
 
@@ -112,7 +112,7 @@ date 2018 8 22
 | `DwiGrading.s4909aOn` | `some false` | § 49.09(a) on the day of the offense. |
 | `DwiGrading.s4909b2On` | `some true` | § 49.09(b)(2) on the day of the offense. |
 
-**Amended since 2018-08-22** (the offense was committed); rows that take no date read today's text: 2023-09-01 H.B. 1163: PE 49.061; 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+**Amended since 2018-08-22** (the offense was committed); rows that take no date read today's text: 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102, PE 49.09; 2019-09-01 S.B. 1258: PE 1.07; 2021-09-01 H.B. 3607: CR 42A.102; 2021-09-01 S.B. 768: CR 42A.102; 2021-09-01 H.B. 465: GV 508.145; 2023-09-01 H.B. 1163: CR 42A.102, PE 49.061, PE 49.09; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 4595: PE 12.35; 2023-09-01 H.B. 291: TN 521.247; 2024-03-05 S.B. 4: CR 42A.059, GV 508.145, PE 51.02, PE 51.03; 2025-01-01 H.B. 4504: PE 1.07; and 8 more
 
 Open questions these results assume an answer to:
 

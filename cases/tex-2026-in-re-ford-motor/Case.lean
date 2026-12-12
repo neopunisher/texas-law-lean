@@ -69,7 +69,9 @@ def fordControls : ManufacturerDealerControl.Facts :=
 
 /-! ### Breach of contract -/
 
-/-- The advertisements: inviting, but about what dealers will do. -/
+/-- The advertisements: inviting, but about what dealers will do. That they
+could sound like a commitment is conceded to Cweren; the result does not turn
+on it. -/
 def advertisement : ContractOffer.Communication :=
   { fromDefendant := true, ownIntentToAct := false, soundsLikeCommitment := true }
 
@@ -110,8 +112,9 @@ def cweren : DtpaConsumerStatus.Claimant :=
 def adviceLink : UpstreamDtpa.Link :=
   { upstream := true, reachedConsumer := false, connectedToTransaction := false }
 
-/-- The advertising reached him; that it was part of this transaction the Court
-did not find (as in *Amstadt*). -/
+/-- The advertising reached him. The Court's DTPA discussion does not mention
+it; that it was unconnected to the transaction is inferred from the holding that
+the allegations show no consumer status with respect to Ford. -/
 def advertisingLink : UpstreamDtpa.Link :=
   { upstream := true, reachedConsumer := true, connectedToTransaction := false }
 
@@ -124,7 +127,8 @@ def dtpaClaim : Rule91a.Claim :=
 #rules adviceLink
 
 #claim "The DTPA does not reach Ford for the advice" : UpstreamDtpa.reaches adviceLink = false
-#claim "Nor for the advertising" : UpstreamDtpa.reaches advertisingLink = false
+#claim "Nor for the advertising (inferred; the Court does not discuss it here)" :
+  UpstreamDtpa.reaches advertisingLink = false
 #claim "The DTPA claim must be dismissed" : Rule91a.mustDismiss motion dtpaClaim = true
 /- The Court says the allegations do not show "consumer status with respect to
 Ford". In the statute's words Cweren is a consumer (he sought repair services);
@@ -149,8 +153,8 @@ def assaultClaim : Rule91a.Claim :=
 def claims : List Rule91a.Claim :=
   [vicariousClaim, contractClaim, fraudClaim, dtpaClaim, assaultClaim]
 
-/-- The Court's judgment: an untested theory, inconsistent with a statute and
-likely to recur, is worth deciding before more is spent. -/
+/-- The Court's judgment: an untested theory, inconsistent with a statute, is
+worth deciding before more is spent; it is also mindful of recurrence. -/
 def benefitsOutweigh : Bool := true
 
 #claim "No claim against Ford survives" : Rule91a.disposesOfCase motion claims = true

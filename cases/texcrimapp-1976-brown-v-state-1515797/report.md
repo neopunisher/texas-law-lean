@@ -12,8 +12,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: An assault in immediate flight after the theft makes robbery  
   `robberyOn committed assaultInFlight = true`
-  — dated rule: checked against the text in force on 1974-01-01; the 13 later amendments to its sections are accounted for
-  — other cited sections amended since: 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1987-09-01 (act): PE 1.07; and 6 more
+  — dated rule: checked against the text in force on 1974-01-01; the 35 later amendments to its sections are accounted for
+  — other cited sections amended since: 1975-09-01 (act): PE 1.07; 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; and 18 more
 
 ## TxLaw.Rules.PE.RobberyAndBurglary
 
@@ -71,12 +71,16 @@ date 1974 1 1
 | `RobberyAndBurglary.robberyOn` | `true` | § 29.02(a) on day `d`; the words have not changed since 1974. |
 | `RobberyAndBurglary.robberyGradeOn` | `some (Grade.second)` | The robbery grade on day `d`; `none` if not robbery, or before 1974. |
 
-**Amended since 1974-01-01** (the offense was committed (date not stated; after the 1974 Code took effect)); rows that take no date read today's text: 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 29.03; 1995-09-01 (act): PE 30.02; 1999-09-01 H.B. 260: PE 20.05; 1999-09-01 H.B. 1178: PE 30.02; 2003-09-01 S.B. 1969: PE 1.07; 2009-09-01 (act): PE 1.07
+**Amended since 1974-01-01** (the offense was committed (date not stated; after the 1974 Code took effect)); rows that take no date read today's text: 1975-09-01 (act): PE 1.07; 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 29.03; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 29.01, PE 29.02, PE 29.03, PE 30.01, PE 30.02, PE 6.02; 1995-09-01 (act): PE 30.02; 1999-09-01 (act): PE 20.05, PE 30.02; 2003-09-01 (act): PE 1.07; and 14 more
 
 Open questions these results assume an answer to:
 
 - Must the State prove the actor knew the other person was 65 or older, or disabled, under § 29.03(a)(3)?  
   *Assumed:* No: the person's actual age or condition is enough (`s2903a3`).
+- Must the violence or threat be for the purpose of the theft, or is it enough that it happens in the course of the theft while the actor intends to obtain or keep the property?  
+  *Assumed:* It is enough (`theftNexus`): the words of § 29.02(a) name no purpose for the violence, and Sorrells v. State, 343 S.W.3d 152 (Tex. Crim. App. 2011), holds that whether the assault was meant to facilitate the theft is not itself an element.
+- In a burglary under § 30.02(a)(3), is a reckless entry enough?  
+  *Assumed:* Yes, as § 6.02(c) is written (`s3002a3`). Day v. State, 532 S.W.2d 302 (Tex. Crim. App. 1976), n.1, says the entry must be knowing or intentional. Later authority was not checked.
 - Does an actor who has a deadly weapon, never shown, and relies on it to threaten or to facilitate the theft "use or exhibit" it?  
   *Assumed:* Yes (`Weapon.usedOrExhibited`), as McCain v. State, 22 S.W.3d 497 (Tex. Crim. App. 2000), and Herring v. State, 202 S.W.3d 764 (Tex. Crim. App. 2006), read it.
 - When one unlawful entry is followed by offenses against several people, how many burglaries are there?  

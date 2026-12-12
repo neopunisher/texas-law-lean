@@ -66,6 +66,7 @@ Facts as formalized:
 ```lean
 -- healthPolicy : Plan
 { providesMedicalBenefits := true,
+  offeredByApprovedNonprofit := false,
   specifiedDiseaseOnly := false,
   accidentalDeathOnly := false,
   disabilityIncome := false,
@@ -79,7 +80,7 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `GeneticInformation.planCovered` | `true` | Does ch. 546 apply to the plan? |
+| `GeneticInformation.planCovered` | `true` | Does ch. 546 apply to the plan? A life insurance policy that pays no medical or surgical benefits is outside § 546.002(1). |
 
 Open questions these results assume an answer to:
 

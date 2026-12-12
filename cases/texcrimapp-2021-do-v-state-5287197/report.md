@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Class A misdemeanor DWI on the breath result (judgment of the court of appeals reversed)  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classA`
-  — dated rule: checked against the text in force on 2017-01-01; the 5 later amendments to its sections are accounted for
-  — other cited sections amended since: 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+  — dated rule: checked against the text in force on 2017-01-01; the 36 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; and 16 more
 - ✓ proved: The one-year jail sentence is the maximum for that grade  
   `Option.map maxConfinement (PE.DwiGrading.gradeOn committed dwi) = some (Term.years 1)`
-  — dated rule: checked against the text in force on 2017-01-01; the 5 later amendments to its sections are accounted for
-  — other cited sections amended since: 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+  — dated rule: checked against the text in force on 2017-01-01; the 36 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; and 16 more
 - ✓ rejected by the court; the rules agree: Court of appeals: a Class B misdemeanor  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classB`
   — the rules give `some (Grade.classA)`; the rejected result was `some (Grade.classB)`
-  — dated rule: checked against the text in force on 2017-01-01; the 5 later amendments to its sections are accounted for
-  — other cited sections amended since: 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+  — dated rule: checked against the text in force on 2017-01-01; the 36 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; and 16 more
 
 ## TxLaw.Rules.PE.DwiGrading
 
@@ -106,7 +106,7 @@ date 2017 1 1
 | `DwiGrading.s4909aOn` | `some false` | § 49.09(a) on the day of the offense. |
 | `DwiGrading.s4909b2On` | `some false` | § 49.09(b)(2) on the day of the offense. |
 
-**Amended since 2017-01-01** (the offense was committed (day not in the opinion; stand-in)); rows that take no date read today's text: 2023-09-01 H.B. 1163: PE 49.061; 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+**Amended since 2017-01-01** (the offense was committed (day not in the opinion; stand-in)); rows that take no date read today's text: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102, PE 49.09; 2019-09-01 S.B. 1258: PE 1.07; 2021-09-01 H.B. 3607: CR 42A.102; 2021-09-01 S.B. 768: CR 42A.102; 2021-09-01 H.B. 465: GV 508.145; 2023-09-01 H.B. 1163: CR 42A.102, PE 49.061, PE 49.09; 2023-09-01 H.B. 165: PE 1.07; and 12 more
 
 Open questions these results assume an answer to:
 

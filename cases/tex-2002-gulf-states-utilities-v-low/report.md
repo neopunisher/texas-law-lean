@@ -12,29 +12,29 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Supreme Court: Low recovers $12,000 (mental anguish reduced by his 40%)  
   `CP.ProportionateResponsibility.s012 negligence = 1200000`
-  — amended since 1995-08-31 and not accounted for: 1995-09-01 (act): CP 33.001, CP 33.012, CP 33.013; 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; and 2 more
-  — other cited sections amended since: 1995-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.015, CP 33.016, CP 33.017; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.011, CP 74.001, LA 401.011; and 10 more
+  — amended since 1995-08-31 and not accounted for: 1995-09-01 (act): CP 33.001, CP 33.003, CP 33.012, CP 33.013; 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; and 2 more
+  — other cited sections amended since: 1995-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.015, CP 33.016, CP 33.017; 1997-09-01 (act): LA 401.011; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; and 11 more
 - ◌ stale, holds under today's text: Low (40%) is not barred by § 33.001  
   `CP.ProportionateResponsibility.s001 negligence = false`
-  — amended since 1995-08-31 and not accounted for: 1995-09-01 (act): CP 33.001, CP 33.012, CP 33.013; 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; and 2 more
-  — other cited sections amended since: 1995-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.015, CP 33.016, CP 33.017; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.011, CP 74.001, LA 401.011; and 10 more
+  — amended since 1995-08-31 and not accounted for: 1995-09-01 (act): CP 33.001, CP 33.003, CP 33.012, CP 33.013; 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; and 2 more
+  — other cited sections amended since: 1995-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.015, CP 33.016, CP 33.017; 1997-09-01 (act): LA 401.011; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; and 11 more
 - ◌ stale, holds under today's text: Trial court (reversed in part): Low recovers $12,100  
   `CP.ProportionateResponsibility.s012 negligenceTrial = 1210000`
   — the rules give `1206000`; the rejected result was `1210000`
-  — amended since 1995-08-31 and not accounted for: 1995-09-01 (act): CP 33.001, CP 33.012, CP 33.013; 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; and 2 more
-  — other cited sections amended since: 1995-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.015, CP 33.016, CP 33.017; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.011, CP 74.001, LA 401.011; and 10 more
+  — amended since 1995-08-31 and not accounted for: 1995-09-01 (act): CP 33.001, CP 33.003, CP 33.012, CP 33.013; 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; and 2 more
+  — other cited sections amended since: 1995-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.015, CP 33.016, CP 33.017; 1997-09-01 (act): LA 401.011; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; and 11 more
 - ◌ stale, holds under today's text: Supreme Court: no DTPA mental-anguish damages without a knowing finding  
   `BC.DtpaDamagesAndNotice.b1MentalAnguish dtpa = 0`
   — amended since 1995-08-31 and not accounted for: 1995-09-01 (act): BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50
-  — other cited sections amended since: 1995-09-01 (act): BC 17.45; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
+  — other cited sections amended since: 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 - ◌ stale, holds under today's text: Supreme Court: the verdict will not permit a recovery of DTPA damages  
   `BC.DtpaDamagesAndNotice.b1Actual dtpa = 0`
   — amended since 1995-08-31 and not accounted for: 1995-09-01 (act): BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50
-  — other cited sections amended since: 1995-09-01 (act): BC 17.45; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
+  — other cited sections amended since: 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 - ◌ stale, holds under today's text: Court of appeals (reversed on Rule 279, not on the arithmetic): with a deemed knowing finding the $20,000 mental anguish is DTPA damages  
   `BC.DtpaDamagesAndNotice.b1MentalAnguish dtpaDeemed = 2000000`
   — amended since 1995-08-31 and not accounted for: 1995-09-01 (act): BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50
-  — other cited sections amended since: 1995-09-01 (act): BC 17.45; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
+  — other cited sections amended since: 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 
 ## TxLaw.Rules.CP.ProportionateResponsibility
 
@@ -76,7 +76,7 @@ Facts as formalized:
 | `ProportionateResponsibility.exposure` | `1200000` | The most the claimant can take from one defendant. Under (b), the whole § 33.012 amount. Otherwise the (a) share. **A choice:** the (a) share is capped at the § 33.012 amount, since that section fixes what the claimant recovers at all; and "in addition to the defendant's liability under Subsection (a)" is read as widening the liability, not as a second sum. |
 | `ProportionateResponsibility.apportioned` | `[40, 60]` | Every percentage § 33.003(a) calls for: (1) the claimant, (2) each defendant, (3) each settling person, (4) each responsible third party. |
 
-**Amended since 1995-08-31** (the suit was filed (before 1 Sept 1995; day not stated)); rows that take no date read today's text: 1995-09-01 (act): CP 33.001, CP 33.002, CP 33.004, CP 33.011, CP 33.012, CP 33.013, CP 33.015, CP 33.016, CP 33.017; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.013; 2003-09-01 (act): CP 33.002, CP 33.003, CP 33.011, CP 33.012, CP 33.013, CP 74.001, LA 401.011; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2005-09-01 H.B. 7: LA 401.011; 2007-09-01 H.B. 8: CP 33.013; 2007-09-01 H.B. 1003: LA 401.011; 2007-09-01 H.B. 1006: LA 401.011; 2007-09-01 S.B. 458: LA 401.011; 2009-09-01 H.B. 4290: LA 401.011; and 7 more
+**Amended since 1995-08-31** (the suit was filed (before 1 Sept 1995; day not stated)); rows that take no date read today's text: 1995-09-01 (act): CP 33.001, CP 33.002, CP 33.003, CP 33.004, CP 33.011, CP 33.012, CP 33.013, CP 33.015, CP 33.016, CP 33.017; 1997-09-01 (act): LA 401.011; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.013; 2003-09-01 (act): CP 33.002, CP 33.003, CP 33.004, CP 33.011, CP 33.012, CP 33.013, CP 33.017, CP 74.001, LA 401.011; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2005-09-01 H.B. 7: LA 401.011; 2007-09-01 H.B. 8: CP 33.013; 2007-09-01 H.B. 1003: LA 401.011; 2007-09-01 H.B. 1006: LA 401.011; 2007-09-01 S.B. 458: LA 401.011; and 8 more
 
 Open questions these results assume an answer to:
 
@@ -106,13 +106,15 @@ Facts as formalized:
 | `DtpaDamagesAndNotice.b1MentalAnguish` | `0` | § 17.50(b)(1): mental anguish is recoverable only "if the trier of fact finds that the conduct ... was committed knowingly" or "intentionally". |
 | `DtpaDamagesAndNotice.b1Actual` | `0` | Economic plus mental anguish actually recoverable, before any multiple. |
 | `DtpaDamagesAndNotice.maxAward` | `0` | § 17.50(b)(1), the largest award: knowing — "not more than three times the amount of economic damages", with mental anguish beside it; intentional — "not more than three times the amount of damages for mental anguish and economic damages". The multiple caps the total, as (h) says of (b)(1): "a total of not more than three times actual damages, in accordance with that subsection". So the *additional* damages of (e) and (f) are the excess over actual damages. **A choice:** for a knowing finding, mental anguish is placed outside the 3× economic ceiling, since that clause measures the multiple by economic damages alone; putting it inside would be a further, stricter reading. |
-| `DtpaDamagesAndNotice.maxAwardAdditive` | `0` | A **rejected** reading of (b)(1): up to three times the stated amount *on top of* the actual damages. Kept only to show that (h)'s "a total of" rules it out (`additive_reading_rejected_by_h`). |
+| `DtpaDamagesAndNotice.maxAwardAdditive` | `0` | The **other** reading of (b)(1), not adopted: up to three times the stated amount *on top of* the actual damages. (h)'s "a total of" cuts against it (`additive_reading_rejected_by_h`); *Tony Gullo v. Chapa* (Tex. 2006) wrote this way (`multipleIsTotalOrAdditional`). |
 | `DtpaDamagesAndNotice.additional` | `0` | "additional damages under Subsection (b)" (e), (f)(2): what the multiple adds. |
 
-**Amended since 1995-08-31** (the suit was filed (before 1 Sept 1995; day not stated)); rows that take no date read today's text: 1995-09-01 (act): BC 17.45, BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
+**Amended since 1995-08-31** (the suit was filed (before 1 Sept 1995; day not stated)); rows that take no date read today's text: 1995-09-01 (act): BC 17.45, BC 17.50, BC 17.505, BC 17.506; 2005-09-01 H.B. 2018: BC 17.50; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 
 Open questions these results assume an answer to:
 
+- In § 17.50(b)(1), is 'not more than three times the amount of' damages a ceiling on the whole award, or on damages added on top of the actual damages? Tony Gullo v. Chapa (Tex. 2006) capped additional damages at three times economic damages; Valencia (Tex. 1985, on the 1979 text) and Gunn Infiniti v. O'Byrne (Tex. 1999) treated three times as the total.  
+  *Assumed:* The total, under both texts (`maxAward`, `discretionary1979`); `maxAwardAdditive` is today's text on the other reading.
 - On a knowing finding, § 17.50(b)(1) lets the consumer recover mental anguish and lets the trier of fact award 'not more than three times the amount of economic damages'. Is mental anguish recovered on top of that 3x-economic total, or must the whole award (economic plus mental anguish) stay within it?  
   *Assumed:* On top: the knowing maximum is 3 x economic + mental anguish (`maxAward`).
 - Under § 17.50(h), does the 'total of not more than three times actual damages, in accordance with that subsection' still require a knowing or intentional finding, and is the same 3x total available on a knowing finding as on an intentional one?  

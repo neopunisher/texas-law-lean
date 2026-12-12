@@ -12,16 +12,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: DWI with an analysis of 0.212 is a Class A misdemeanor (§ 49.04(d))  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classA`
-  — dated rule: checked against the text in force on 2014-01-01; the 7 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102; 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+  — dated rule: checked against the text in force on 2014-01-01; the 45 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 19 more
 - ✓ proved: One year in jail (suspended) is within the range for the grade  
   `Option.map maxConfinement (PE.DwiGrading.gradeOn committed dwi) = some (Term.years 1)`
-  — dated rule: checked against the text in force on 2014-01-01; the 7 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102; 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+  — dated rule: checked against the text in force on 2014-01-01; the 45 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 19 more
 - ✓ proved: The $1,500 fine is within the range for the grade  
   `Option.map (fun g => decide (1500 ≤ maxFine g)) (PE.DwiGrading.gradeOn committed dwi) = some true`
-  — dated rule: checked against the text in force on 2014-01-01; the 7 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102; 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+  — dated rule: checked against the text in force on 2014-01-01; the 45 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 19 more
 
 ## TxLaw.Rules.PE.DwiGrading
 
@@ -105,7 +105,7 @@ date 2014 1 1
 | `DwiGrading.s4909aOn` | `some false` | § 49.09(a) on the day of the offense. |
 | `DwiGrading.s4909b2On` | `some false` | § 49.09(b)(2) on the day of the offense. |
 
-**Amended since 2014-01-01** (the offense was committed); rows that take no date read today's text: 2015-04-02 (act): HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102; 2023-09-01 H.B. 1163: PE 49.061; 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+**Amended since 2014-01-01** (the offense was committed); rows that take no date read today's text: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2015-09-01 H.B. 2246: PE 49.09; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, PE 49.09, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102, PE 49.09; 2019-09-01 S.B. 1258: PE 1.07; 2021-09-01 H.B. 3607: CR 42A.102; and 16 more
 
 Open questions these results assume an answer to:
 

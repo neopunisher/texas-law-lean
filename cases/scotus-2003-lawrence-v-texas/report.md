@@ -12,15 +12,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The conduct was an offense under the words of § 21.06(a) (as the court of appeals affirmed)  
   `text2106On committed conduct = some true`
+  — dated rule: checked against the text in force on 1998-09-17; the 50 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 31 more
 - ✓ proved: The offense is a Class C misdemeanor (§ 21.06(b))  
   `grade2106On committed = some Grade.classC`
+  — dated rule: checked against the text in force on 1998-09-17; the 50 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 31 more
 - ✓ proved: The statute does not reach the same act between persons of different sexes  
   `text2106On committed differentSex = some false`
+  — dated rule: checked against the text in force on 1998-09-17; the 50 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 31 more
 - ✓ rejected by the court; the rules agree: Court of appeals (41 S.W.3d 349): section 21.06 is constitutional and the convictions stand  
   `punishable2106On committed conduct = some true`
   — the rules give `some false`; the rejected result was `some true`
+  — dated rule: checked against the text in force on 1998-09-17; the 50 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 31 more
 - ✓ proved: Private consensual conduct of adults cannot be punished under § 21.06  
   `punishable2106On committed conduct = some false`
+  — dated rule: checked against the text in force on 1998-09-17; the 50 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 31 more
 
 ## TxLaw.Rules.PE.ChallengedOffenses
 
@@ -66,6 +76,8 @@ date 1998 9 17
 | `ChallengedOffenses.recordingVersionOn` | `none` |  |
 | `ChallengedOffenses.grade2115On` | `none` |  |
 | `ChallengedOffenses.grade2116On` | `none` | § 21.16(g): a Class A misdemeanor as enacted; "state jail felony" from 1 September 2017 (HB 2552). |
+
+**Amended since 1998-09-17** (the offense was committed (17 September 1998; from secondary accounts, not the opinions)); rows that take no date read today's text: 2001-09-01 (act): PE 21.01, PE 21.15; 2003-09-01 (act): PE 1.07, PE 21.15; 2005-06-18 H.B. 2228: CR 62.001, PE 33.021; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001; 2007-09-01 H.B. 1804: PE 21.15; 2007-09-01 H.B. 401: PE 33.021; 2007-09-01 S.B. 6: PE 33.021; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; and 33 more
 
 Open questions these results assume an answer to:
 

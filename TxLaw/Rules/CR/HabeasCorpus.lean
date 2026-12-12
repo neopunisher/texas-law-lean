@@ -8,8 +8,8 @@ enrolled bills and from opinions that quote them.
 
 **What it computes.**
 
-* Which article an applicant must use (`vehicle`), and which court may grant
-  relief.
+* Which article an applicant must use (`vehicle` under today's text,
+  `vehicleOn` for a filing day), and which court may grant relief.
 * What becomes of one ground in an application (`screen1107`, `screen11071`):
   wrong article, no final conviction, no confinement, barred as subsequent,
   not cognizable, or open to a decision on the merits. Run it once per ground:
@@ -27,7 +27,8 @@ Torres*, 943 S.W.2d 469 (which earlier applications count); *Ex parte Brooks*,
 *Ex parte Renier*, 734 S.W.2d 349 (confinement before 1995).
 
 **Dates.** Functions that take a filing day follow the text for that day.
-The § 4 and § 5 bars reach applications filed on or after 1 September 1995.
+A death sentence goes to art. 11.071 only from 1 September 1995; before that it
+is an art. 11.07 case (`vehicleOn`). The § 4 and § 5 bars reach applications filed on or after 1 September 1995.
 The State's time to answer under art. 11.07 is modelled from 1 September 1999,
 and art. 11.071's time limits from 1 September 1999; before that they are
 `none`. The case law on cognizability is applied as it now stands, whatever
@@ -49,6 +50,16 @@ art. 11.073(b)'s test for granting relief; the form of the application (Tex. R. 
 time-credit claims (Gov't Code § 501.0081); §§ 6 and 7 of art. 11.07 (notice);
 weekends and holidays at the end of a period. This is a reading aid, not legal
 advice.
+
+**Case-law limits and exceptions not modelled**, on which the articles have no
+words, so that `screen1107` and `screen11071` can differ from the court:
+a new rule that does not apply retroactively to a final case (*Ex parte Lave*,
+256 S.W.3d 235, dismissed although the legal basis was new); a double jeopardy
+violation clearly apparent on the face of the record, which may be raised
+though not appealed (*Gonzalez v. State*, 8 S.W.3d 640); a complaint of no
+evidence, as distinct from insufficient evidence (*Ex parte Barfield*, 1985);
+competency to be executed, which is decided under art. 46.05 and is not
+cognizable on habeas (*Staley v. State*, 2013).
 -/
 
 namespace TxLaw.Rules.CR.HabeasCorpus
@@ -91,13 +102,26 @@ inductive Vehicle where
 Art. 11.071 § 1: "a judgment imposing a penalty of death", "Notwithstanding any
 other provision of this chapter". Community supervision and deferred
 adjudication go to art. 11.072 (enacted 2003; before it, too, they were outside
-art. 11.07, there being no final conviction: *Renier*). -/
+art. 11.07, there being no final conviction: *Renier*). This is today's text;
+`vehicleOn` follows the text for a filing day. -/
 def vehicle (j : Judgment) : Vehicle :=
   match j.disposition with
   | .death => .art11071
   | .communitySupervision | .deferredAdjudication => .art11072
   | .sentence => if j.felony then .art1107 else .other
   | .noJudgment => .other
+
+/-- `vehicle` for an application filed on `filed`. The words "imposing a penalty
+other than death" (art. 11.07 § 1), and art. 11.071, date from Acts 1995, 74th
+Leg., ch. 319, effective 1 September 1995. Before then art. 11.07 reached every
+final felony conviction, a death sentence included: "After final conviction in
+any felony case the writ must be made returnable to the Court of Criminal
+Appeals of Texas" (Acts 1943, 48th Leg., p. 354, § 1, as quoted in *Renier*,
+Teague, J., dissenting; carried into former § 2(a)). -/
+def vehicleOn (filed : Day) (j : Judgment) : Vehicle :=
+  if decide (filed < date 1995 9 1) && j.disposition == .death then
+    if j.felony then .art1107 else .other
+  else vehicle j
 
 inductive Forum where
   | convictingCourt | courtOfAppeals | courtOfCriminalAppeals
@@ -207,7 +231,8 @@ structure Claim where
   rejectedOnAppeal : Bool := false
   /-- Rests on evidence that is not in the direct appeal record. -/
   newEvidence : Bool := false
-  /-- Presented in an earlier application. -/
+  /-- Presented in an earlier application, even if it is now rested on new law
+  or facts (`representedOnNewBasis`). -/
   presentedBefore : Bool := false
   /-- The new law relied on, if the application relies on any. -/
   legalBasis : Option LegalBasis := none
@@ -321,13 +346,16 @@ inductive Screen where
   | merits
   deriving DecidableEq, Repr
 
-/-- The application is dismissed. A ground that is not cognizable is denied. -/
+/-- The application is dismissed without the ground being decided. Art. 11.07
+names no order for a ground that is not cognizable; `false` there follows
+*Ex parte Carter* (2017), which denied. Courts have also dismissed such claims
+(*Ex parte Truong*, 1989; *Staley*, 2013). -/
 def Screen.dismisses : Screen → Bool
   | .wrongArticle | .noFinalConviction | .noConfinement | .barred => true
   | .notCognizable | .merits => false
 
 def screen1107 (a : Application) : Screen :=
-  if vehicle a.judgment != .art1107 then .wrongArticle
+  if vehicleOn a.filed a.judgment != .art1107 then .wrongArticle
   else if a.judgment.appealOpen then .noFinalConviction
   else if !confined a.filed a.inCustody a.collateralConsequence then .noConfinement
   else if barred1107 a then .barred
@@ -337,7 +365,7 @@ def screen1107 (a : Application) : Screen :=
 /-- Art. 11.071 needs no final conviction: the application may be due while the
 direct appeal is pending. -/
 def screen11071 (a : Application) : Screen :=
-  if vehicle a.judgment != .art11071 then .wrongArticle
+  if vehicleOn a.filed a.judgment != .art11071 then .wrongArticle
   else if barred11071 a then .barred
   else if !cognizable a.filed a.claim then .notCognizable
   else .merits
@@ -493,10 +521,16 @@ def versioned : List (Code × String) := cites
 
 /-! ## 9. Statements -/
 
-/-- A death sentence is never an art. 11.07 case. -/
+/-- Under today's text a death sentence is never an art. 11.07 case. -/
 theorem death_is_never_1107 (j : Judgment) (h : j.disposition = .death) :
     vehicle j = .art11071 := by
   simp [vehicle, h]
+
+/-- The same for any application filed from 1 September 1995. -/
+theorem death_filed_since_1995_not_1107 (a : Application)
+    (h : a.judgment.disposition = .death) (hf : ¬ a.filed < date 1995 9 1) :
+    screen1107 a = .wrongArticle := by
+  simp [screen1107, vehicleOn, vehicle, h, hf]
 
 /-- A first application is not barred, whatever it pleads. -/
 theorem first_application_not_barred (a : Application) (h : a.priors = []) :
@@ -587,7 +621,16 @@ example : screen1107 { filed := date 2014 1 1, judgment := { appealOpen := true 
 -- *Carter*: an improper cumulation order, a statutory violation, is not cognizable.
 example : screen1107 { filed := date 2015 1 1, claim := { ground := .statutoryOnly } }
     = .notCognizable := by decide
--- *Lave*: a second capital writ relying on no new law or fact is an abuse.
+-- Death cases: art. 11.07 before 1 September 1995, art. 11.071 from then.
+example : screen1107 { judgment := { disposition := .death }, filed := date 1988 1 1 }
+    = .merits := by decide
+example : screen11071 { judgment := { disposition := .death }, filed := date 1988 1 1 }
+    = .wrongArticle := by decide
+example : screen1107 { judgment := { disposition := .death }, filed := date 1995 9 1 }
+    = .wrongArticle := by decide
+-- A second capital writ relying on no new law or fact is an abuse. *Lave*'s
+-- writ did rely on new law (*Crawford*); it was dismissed because that rule is
+-- not retroactive (*Ex parte Keith*), which is not modelled.
 example : screen11071
     { judgment := { disposition := .death }, filed := date 2007 3 1,
       priors := [{ filed := date 1998 1 26 }] } = .barred := by decide
@@ -640,12 +683,22 @@ def innocenceOfDegree : OpenQuestion where
   question := "Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?"
   assumed := "Yes."
 
+/-- The words are "have not been and could not have been presented previously
+... because the factual or legal basis for the claim was unavailable". *Ex parte
+Long* (2023), known here only from the dissent, let an *Atkins* claim presented
+before proceed on *Moore v. Texas*. -/
+def representedOnNewBasis : OpenQuestion where
+  sections := [(.CR, "11.071"), (.CR, "11.07")]
+  question := "May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?"
+  assumed := "No: a claim that has been presented is not one that \"ha[s] not been\" presented."
+
 namespace CaseLaw
 
 theorem legalBasisOr_settled : Settled legalBasisOr := sorry
 theorem dismissedPrior_settled : Settled dismissedPrior := sorry
 theorem laterAdministrationClaim_settled : Settled laterAdministrationClaim := sorry
 theorem innocenceOfDegree_settled : Settled innocenceOfDegree := sorry
+theorem representedOnNewBasis_settled : Settled representedOnNewBasis := sorry
 
 end CaseLaw
 

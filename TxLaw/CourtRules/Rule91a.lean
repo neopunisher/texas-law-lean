@@ -73,7 +73,7 @@ def homeDepot : Node :=
 def essex : Node :=
   { key := "450_SW3d_524", kind := .precedent
     cite := "In re Essex Ins. Co., 450 S.W.3d 524, 527-28 (Tex. 2014) (per curiam)"
-    supplies := "Mandamus corrects a denied Rule 91a motion when the claim is barred and appeal is inadequate: it spares the time and money of fatally flawed proceedings."
+    supplies := "Mandamus corrected a denied Rule 91a motion where the claim was barred and, given the conflict of interest and prejudice the suit would create, appeal was inadequate."
     source := "data/raw/scotx/precedents/450_SW3d_524.txt"
     words := "appropriate to spare the parties and the public the time and money spent on fatally flawed"
     restsOn := ["TRCP-91a", "827_SW2d_833", "148_SW3d_124"]
@@ -117,7 +117,9 @@ structure Exhibit where
   /-- Attached or filed and referred to as such, or copied into the pleading. -/
   attachedAndReferred : Bool
   attachedBy : Side
-  /-- A party disputes its execution, terms or authenticity, not merely its legal effect. -/
+  /-- A party disputes its execution, terms or authenticity, not merely its legal
+  effect. This bears only on the movant's exhibit: the claimant's own is part of
+  the pleading of the cause of action, whose facts are taken as true (91a.1, 91a.6). -/
   factsDisputed : Bool := false
   /-- It is proof offered to contradict the pleaded facts (an affidavit, say). -/
   contradictsAllegations : Bool := false
@@ -131,10 +133,12 @@ def rule59Exhibit (e : Exhibit) : Bool :=
 
 /-- Whether the court may consider the exhibit on a Rule 91a motion, as *Liberty
 County Mutual* (2026) reads 91a.6 with Rule 59: "any undisputed instrument
-presented by either party". Three Justices dissented (see
-`mayConsiderPetitionOnly`). -/
+presented by either party". That a movant cannot take the claimant's own exhibit
+out by disputing it is this project's reading of 91a.1 and 91a.6; the Court did
+not decide the point. Three Justices dissented (see `mayConsiderPetitionOnly`). -/
 def mayConsider (e : Exhibit) : Bool :=
-  rule59Exhibit e && !e.contradictsAllegations && !e.factsDisputed
+  rule59Exhibit e && !e.contradictsAllegations &&
+    (e.attachedBy == .claimant || !e.factsDisputed)
 
 /-- The dissent's reading in *Liberty County Mutual*: "any pleading exhibits"
 means exhibits to the pleading of the cause of action, not to the answer. -/
@@ -150,10 +154,11 @@ theorem contradicting_proof_never (e : Exhibit) (h : e.contradictsAllegations = 
     givesLegalEffect e = false := by
   simp [givesLegalEffect, mayConsider, h]
 
-/-- A dispute about execution, terms or authenticity takes the instrument out. -/
-theorem disputed_instrument_waits (e : Exhibit) (h : e.factsDisputed = true) :
-    givesLegalEffect e = false := by
-  simp [givesLegalEffect, mayConsider, h]
+/-- A dispute about execution, terms or authenticity takes the movant's
+instrument out. -/
+theorem disputed_instrument_waits (e : Exhibit) (hm : e.attachedBy = .movant)
+    (h : e.factsDisputed = true) : givesLegalEffect e = false := by
+  simp [givesLegalEffect, mayConsider, hm, h]
 
 /-- An ambiguity that needs fact-finding defeats dismissal on the instrument. -/
 theorem ambiguity_goes_to_discovery (e : Exhibit) (h : e.ambiguousNeedingFacts = true) :
@@ -291,7 +296,8 @@ def beforeCutoff (t : Timeline) (day : Nat) : Bool := decide (day + 3 ≤ t.hear
 
 /-- 91a.5(b), (d): an amended motion restarts the clocks only if the respondent
 amended the claim in time. `amendedOn` is the day of the amendment, `none` if
-there was none. -/
+there was none; `amendedMotionFiled` means an amended motion directed to the
+amended claim was filed before the hearing, as (b) requires. -/
 def amendedMotionRestarts (t : Timeline) (amendedOn : Option Nat) (amendedMotionFiled : Bool) :
     Bool :=
   amendedMotionFiled && match amendedOn with
@@ -336,8 +342,8 @@ theorem mandamus_iff (d r b : Bool) :
     mandamusIssues d r b = true ↔ d = true ∧ r = true ∧ b = true := by
   cases d <;> cases r <;> cases b <;> decide
 
-/-- "Not every denial of a Rule 91a motion" reaches mandamus: a clearly wrong one
-with an adequate appeal does not. -/
+/-- Not "every denial of a Rule 91a motion should reach an appellate court on
+mandamus review" (*Liberty County*): a wrong one with an adequate appeal does not. -/
 theorem wrong_denial_alone_not_enough : mandamusIssues true true false = false := by decide
 
 end TxLaw.CourtRules.Rule91a

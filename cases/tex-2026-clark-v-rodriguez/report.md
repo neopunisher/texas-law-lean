@@ -58,7 +58,13 @@ Facts as formalized:
 ```
 ```lean
 -- challenge : TaxpayerStanding.Challenge
-{ taxpayer := true, fundsSpent := true, allegedIllegal := true, addsExpenditure := false, directedElsewhere := false }
+{ taxpayer := true,
+  fundsSpent := true,
+  allegedIllegal := true,
+  addsExpenditure := false,
+  directedElsewhere := false,
+  deMinimis := false,
+  seeksToEnjoin := true }
 ```
 
 | rule | result | what it is |

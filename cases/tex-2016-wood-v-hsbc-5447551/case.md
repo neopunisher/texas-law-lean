@@ -27,28 +27,15 @@ Results checked: the July 2012 quiet-title claim was not barred.
 
 ## Formalization notes
 
-- Action: `otherWithoutExpressPeriod`, the characterization the court of appeals
-  used (§ 16.051). The Supreme Court did not call it an action for recovery of
-  real property, so `recoveryOfRealProperty` is not used.
+- Action: `quietTitleInvalidHomesteadLien` (Tex. Const. art. XVI, § 50(c)). The
+  lien is taken to be invalid as alleged: the defect was noticed and not cured.
+  The court decided limitations, and remanded the rest.
 - Not legal advice.
 
-## Analysis (both claims fail: a finding)
+## Analysis
 
-The block gives this action four years from closing, ending 2 July 2008, so it
-reads the suit as out of time. The court holds no limitations period reaches it.
-
-- The block reads § 16.051's words correctly: "Every action for which there is
-  no express limitations period, except an action for the recovery of real
-  property, must be brought not later than four years after the day the cause
-  of action accrues."
-- The court's result does not come from those words but from art. XVI, § 50(c):
-  a lien that does not secure a conforming debt is not valid, and an action to
-  declare that is not cut off by limitations. The block has no way to say that
-  an action is subject to no limitations period: its only outlets are
-  `recoveryOfRealProperty` and `otherWithExpressPeriod`, which mean "answered
-  elsewhere", and neither is what the court held.
-- So the gap is in the block's coverage, not in the formalization or the court:
-  a suit to quiet title against a constitutionally invalid homestead lien needs
-  its own case in the block (or a § 50(c) input). Not marked `#disputed`, since
-  the court is not at odds with the law, only with a block that stops at ch. 16.
-  The dissent would have given the block's answer.
+The block first had no way to say that an action has no limitations period, so
+it gave this suit § 16.051's four years, ending 2 July 2008, and both claims
+failed. It now reads art. XVI, § 50(c) over § 16.051 (`s50c`, `timely`), as the
+court did. § 16.051's words alone would give four years, which is the dissent's
+answer and the court of appeals'.

@@ -48,13 +48,16 @@ research approval or screening program.
 
 ## Plain-words duties
 
-- Employers, unions and employment agencies: do not hire, fire, pay, classify or
-  refer on genetic information, or because someone refused a genetic test.
+- Employers (generally 15 or more employees, and every public body), unions and
+  employment agencies: do not hire, fire, pay, classify or refer on genetic
+  information, or because someone refused a genetic test.
 - Licensing authorities: do not act against anyone for refusing a test or a
   family history, or for not saying whether they were tested or what it showed.
 - Health plan issuers: a test needs notice, the intended use and written
   informed consent; do not use genetic information or a refusal against
-  eligibility or coverage.
+  eligibility or coverage; do not require testing of a child in utero without
+  the woman's consent, or use genetic information to push her to an abortion;
+  redisclose only as the person authorized or as § 546.103(b) allows.
 - Anyone holding genetic information: keep it confidential; disclose only on a
   written authorization or a listed exception; give the tested person results on
   written request; destroy samples promptly unless an exception applies.

@@ -10,12 +10,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Not the result of custodial interrogation  
+- ◌ stale, holds under today's text: Not the result of custodial interrogation  
   `StatementsAndSuppression.custodialInterrogation refusal = false`
+  — amended since 1981-05-23 and not accounted for: 1981-09-01 (act): CR 38.22; 1987-09-01 (act): CR 38.23; 1989-09-01 (act): CR 38.22; 2001-09-01 (act): CR 38.22; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; and 2 more
+  — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 - ✓ proved: Art. 38.22 raises no bar to the refusal  
   `StatementsAndSuppression.statutoryBars refused refusal = []`
+  — dated rule: checked against the text in force on 1981-05-23; the 14 later amendments to its sections are accounted for
+  — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 - ✓ proved: The evidence of refusal was properly admitted  
   `StatementsAndSuppression.barsOn refused refusal = []`
+  — dated rule: checked against the text in force on 1981-05-23; the 14 later amendments to its sections are accounted for
+  — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 
 ## TxLaw.Rules.CR.StatementsAndSuppression
 
@@ -25,13 +31,14 @@ Facts as formalized:
 -- refusal : StatementsAndSuppression.Statement
 { medium := TxLaw.Rules.CR.StatementsAndSuppression.Medium.oral,
   listener := TxLaw.Rules.CR.StatementsAndSuppression.Listener.peaceOfficer,
-  prompt := TxLaw.Rules.CR.StatementsAndSuppression.Prompt.expressQuestion,
+  prompt := TxLaw.Rules.CR.StatementsAndSuppression.Prompt.attendantToArrest,
   custody := { formallyArrested := false,
                physicallyRestrained := false,
                toldNotFreeToLeave := false,
                gunsDrawnOrSurrounded := false,
                probableCauseManifested := false,
                atPoliceStation := false,
+               otherRestraintSigns := false,
                toldFreeToLeave := false,
                routineTrafficStop := false },
   warnings := { silent := false,
@@ -72,7 +79,8 @@ Facts as formalized:
   qualifiedInterpreter := false,
   offenseSection := "",
   inPlaceOfDetention := false,
-  goodCause := none }
+  goodCause := none,
+  trialBegan := none }
 ```
 ```lean
 -- refused : Day
@@ -81,7 +89,7 @@ date 1981 5 23
 
 | rule | result | what it is |
 |---|---|---|
-| `StatementsAndSuppression.interrogated` | `true` | A statement "made as a result of custodial interrogation" begins with interrogation by an officer or his agent: a question, or its equivalent. |
+| `StatementsAndSuppression.interrogated` | `false` | A statement "made as a result of custodial interrogation" begins with interrogation by an officer or his agent: a question, or its equivalent. |
 | `StatementsAndSuppression.custodialInterrogation` | `false` | "custodial interrogation" |
 | `StatementsAndSuppression.s3822_2b` | `true` | § 2(b): "knowingly, intelligently, and voluntarily waived the rights". For a written statement the face of it must show the waiver. |
 | `StatementsAndSuppression.s3822_2` | `false` | § 2: a written statement is shown on its face to carry the warnings and waiver. |
@@ -95,13 +103,17 @@ date 1981 5 23
 | `StatementsAndSuppression.inducingPromise` | `false` | A promise that makes a confession involuntary: "positive", "made or sanctioned by a person in authority" and of a character likely to influence the speaker to speak untruthfully (*Fisher v. State*, restated in *Creager v. State*, 952 S.W.2d 852). |
 | `StatementsAndSuppression.coerced` | `false` | Police overreaching: what due process (and art. 38.23) reaches. |
 | `StatementsAndSuppression.involuntary` | `false` | Art. 38.21: not "freely and voluntarily made without compulsion or persuasion". State law also reaches a mind that could not choose, with no police fault (*Oursbourn v. State*, 259 S.W.3d 159). Misstating the evidence alone does not. |
-| `StatementsAndSuppression.mirandaViolated` | `false` | *Miranda* (trials from 13 June 1966): custodial interrogation without the four warnings, or without a waiver. It does not ask for the right to terminate. |
-| `StatementsAndSuppression.invocationViolated` | `false` | Questioning in custody after a clear invocation. After a request for counsel only the accused may reopen (*Edwards v. Arizona*); after silence, a break and fresh warnings suffice (*Michigan v. Mosley*). An equivocal remark invokes nothing. |
+| `StatementsAndSuppression.mirandaApplies` | `true` | *Miranda* governs: the statement was made on or after 13 June 1966, or its trial began after that day (*Johnson v. New Jersey*, 384 U.S. 719). |
+| `StatementsAndSuppression.mirandaViolated` | `false` | *Miranda*: custodial interrogation without the four warnings, or without a waiver. It does not ask for the right to terminate. |
+| `StatementsAndSuppression.invocationViolatedOn` | `false` | Further interrogation in custody after an invocation. A volunteered remark is not barred (*Miranda*, 384 U.S. at 478; art. 38.22 § 5). After a request for counsel only the accused may reopen (*Edwards v. Arizona*, 18 May 1981); before that day a later express, understanding waiver was accepted (*Elliott v. State*, 444 S.W.2d 914). After silence, a break and fresh warnings suffice (*Michigan v. Mosley*). An equivocal request for counsel invokes nothing from *Davis v. United States* (24 June 1994); before it "indicates in any manner" was read literally (*Ochoa v. State*, 573 S.W.2d 796). The day is that of the statement. |
+| `StatementsAndSuppression.invocationViolated` | `false` | The same under the current rule. |
 | `StatementsAndSuppression.statutoryBars` | `[]` | The bars art. 38.22 itself raises, on the day the statement was made. Before 29 August 1977 the trigger is custody, asked or not, and the bar holds against impeachment too. |
 | `StatementsAndSuppression.barsOn` | `[]` | Every reason the statement is kept out. Impeachment survives a *Miranda* or invocation violation (*Harris v. New York*, *Oregon v. Hass*; art. 38.22 § 5), never involuntariness. |
 | `StatementsAndSuppression.admissibleOn` | `true` | Is the statement admissible against the accused, on the text in force when it was made? |
 | `StatementsAndSuppression.admissible` | `true` | The same under the current text. |
 | `StatementsAndSuppression.bars` | `[]` | The reasons under the current text. |
+
+**Amended since 1981-05-23** (the refusal at the hospital); rows that take no date read today's text: 1981-09-01 (act): CR 38.22; 1987-09-01 (act): CR 38.23; 1989-09-01 (act): CR 38.22; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16, CR 38.22; 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 38.22, CR 45A.105
 
 Open questions these results assume an answer to:
 
@@ -109,4 +121,14 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
+- Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  
+  *Assumed:* It stopped questioning, as in Ochoa v. State (1978).
+- From what day does a failure of Miranda warnings alone stop excluding, under art. 38.23, what was got by the questioning?  
+  *Assumed:* From 1997, the year of Baker v. State (its day is not used; 1 January stands for it); before, such evidence is excluded, as in Ancira v. State (1974).
+- Since United States v. Ross (1 June 1982), does contraband seen or smelled in the passenger compartment alone justify searching the trunk?  
+  *Assumed:* Yes; before that day, no (Gill v. State).
+- May an inventory open a closed container where department policy provides for it? Florida v. Wells allows it under the Fourth Amendment; the plurality in Autran v. State does not under art. I, § 9.  
+  *Assumed:* No: an inventory never justifies opening a closed container.
+- Art. 18.16 speaks of seizing stolen property. Does it also let an officer open a vehicle he has reasonable ground to believe stolen?  
+  *Assumed:* Yes, as in Taylor v. State (1967).
 

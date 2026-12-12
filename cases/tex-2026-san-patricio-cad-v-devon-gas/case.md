@@ -35,30 +35,38 @@ Results checked:
 3. A power to divert changes nothing after carrier delivery and export.
 4. Gunvor's appraisal date is 1 September 2022.
 5. ETC Marketing's stored gas, held to time the market, is not in transit.
+6. No state line need be crossed.
 
 ## Formalization notes
 
-- The District conceded the tank stop was a practical necessity of loading;
-  `stop := .awaitingTransport` records that and is not computed.
+- The District acknowledged that stopping at the terminals is a practical
+  necessity of loading, but argued that the stop served the owners' inventory
+  management. That it was for transport is the Court's conclusion;
+  `stop := .awaitingTransport` records it and is not computed.
+- The rule never reads `rightToDivert`: after carrier delivery and export a
+  power to divert has no significance, and on other proof it is weighed inside
+  the finding `otherProofOfStart`. Claim 3 is therefore true by construction.
 - `precommitted` compares the volume committed abroad with the volume taxed.
   Devon's committed volume is the December 2022 confirmations; Gunvor's is the
   July 2022 contract.
 - Whether the affidavits were clear and credible is judgment; the affidavit rule
   is stated in `InterestedWitnessAffidavit` but not run here.
 - *Carson*, *Richfield* and the clause itself are not on disk; their nodes quote
-  this opinion. *Michelin* governs imports and goods at rest and is not
+  this opinion.
+- A state line need not be crossed: the test has no such element. *Michelin* governs imports and goods at rest and is not
   formalized.
 - The Corpus Christi procedural history and summary-judgment burden are not
   modelled.
 
 ## Analysis
 
-The opinion reports that Gunvor never had fewer than 1,860,000 barrels at the
-South Texas Gateway Terminal over three years, and also describes its contracts
-(1,180,000 barrels) as far exceeding the volume in the tanks on 1 September
-2022. Both cannot be true if the minimum covers that day; the second claim is
-recorded as disputed. The result does not depend on it: the 428,576 barrels
-taxed are well within the 1,180,000 committed.
+The opinion recounts the District's proof that over a three-year period Gunvor
+never had fewer than 1,860,000 barrels at the South Texas Gateway Terminal. The
+District assessed 428,576 barrels there on 1 September 2022, and the opinion
+calls the 1,180,000 barrels contracted far more than "the volume in the storage
+tanks" that day, which fits the assessed figure and not the minimum. The opinion
+does not say whether the minimum covers that day or what else it counts. The
+428,576 barrels taxed are well within the 1,180,000 committed.
 
 The opinion pins *Carson*'s "fill[] orders already received" to 279 U.S. at 293,
 which cannot be right for a case beginning at page 95.

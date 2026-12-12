@@ -39,15 +39,10 @@ Results checked:
 
 ## Analysis
 
-Under the text the block reads, art. 35.15(b) gives ten in "capital cases in
-which the State does not seek the death penalty", so claim 1 fails and the
-rejected result is what the block gives. Both are stale: in 1974 art. 35.15(a)
-read "In capital cases both the State and defendant shall be entitled to
-fifteen peremptory challenges" (quoted in *Rousseau v. State*, footnote 16, and
-described in this opinion). The words "in which the State seeks the death
-penalty" were added by Acts 1991, 72nd Leg., ch. 652, § 5, effective
-1 September 1991. The court was right for its date; the block has no dated
-version of art. 35.15.
-
-The report's amendment list names only the 1983 act for art. 35.15: the source
-note's 1973 and 1991 acts are not picked up by `tools/case.py`.
+The block's dated rule `baseOn` gives fifteen on 16 September 1974, so claim 1
+holds and the trial court's ten is rejected. In 1974 art. 35.15(a) read "In
+capital cases both the State and defendant shall be entitled to fifteen
+peremptory challenges" (quoted in *Rousseau v. State*, footnote 16, and in this
+opinion). The words "in which the State seeks the death penalty" were added by
+Acts 1991, 72nd Leg., ch. 652, § 5, effective 1 September 1991; today's text
+(`base`) would give ten. The court was right for its date.

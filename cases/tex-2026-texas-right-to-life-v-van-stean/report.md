@@ -13,7 +13,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: No Heartbeat Act suit on anything done up to August 2022 can now be timely  
   `s208d lastAccrual decided = false`
 - ✓ proved: Whether or not the plaintiffs ever had standing, no justiciable controversy remains  
-  `justiciable (controversy true) = false ∧ justiciable (controversy false) = false`
+  `justiciable (controversy true) = false ∧
+  justiciable (controversy false) = false ∧ justiciable { hadStanding := false, concreteInjuryNow := true } = false`
 - ✓ proved: No fee claim keeps the case alive  
   `live (controversy true) feeClaims = false ∧ live (controversy false) feeClaims = false`
 - ✓ proved: TRTL and Seago had not prevailed under § 30.022 when the claims became moot  
@@ -67,5 +68,5 @@ Facts as formalized:
 |---|---|---|
 | `Precedent.Mootness.justiciable` | `false` |  |
 | `Precedent.Mootness.live` | `false` | The case stays in court: a controversy, or a live fee claim. |
-| `Precedent.Mootness.opinionFate` | `TxLaw.Precedent.Mootness.OpinionFate.vacated` | The two situations the cases decide; everything else is left open. |
+| `Precedent.Mootness.opinionFate` | `TxLaw.Precedent.Mootness.OpinionFate.vacated` | What the cases have done in two situations; everything else is left open. Vacatur is discretionary (*Morath* at 790-92): `.vacated` records the result the Court has reached when the winner below moots a publicly important question (*Morath*, *Van Stean*), not a duty to reach it. |
 

@@ -37,16 +37,25 @@ Class A or B, such as Health and Safety Code § 751.011(b)
 
 Not modelled: collection, remittance and the 10 percent service fee
 (§§ 133.051–133.058, 134.051); the § 133.102(e) percentages "as that subsection
-existed and was applied on December 31, 2019", which are not on disk; the
+existed and was applied on December 31, 2019" (S.B. 346 prints them struck
+through); the
 "historical data" distributions; how the funds may spend the money
 (§§ 133.121–133.125, 134.151–134.157); nonjailable-misdemeanor fees collected
 in a county or district court (§ 134.051(c)), since `LocalCourt` covers only
 justice and municipal courts; multiple convictions in one case; indigence,
-waiver, and payment plans under the Code of Criminal Procedure. The fee
-amounts are the current ones ($185/$147/$62, $105/$123/$14), applied whatever
-the offense date: the earlier law that may have set different amounts for
-older offenses is not on disk, and `committed` only selects the allocation
-rule. This is a reading aid, not legal advice.
+waiver, and payment plans under the Code of Criminal Procedure.
+
+**Which amounts.** `stateFee`, `localFee` and `total` give today's amounts
+($185/$147/$62, $105/$123/$14) and do not look at dates. For an offense
+committed before January 1, 2020, use `stateFeeOn`, `localFeeOn` and `totalOn`.
+They read S.B. 346 (86th Leg., R.S., ch. 1352), whose § 1.03 struck "$133",
+"$83" and "$40" from § 133.102(a) and whose § 5.01 keeps "the law in effect on
+the date the offense was committed" for older offenses, together with
+Government Code § 51.608, which for a district, county or statutory county
+court substitutes "the law in effect on the date the defendant is convicted".
+Not modelled: the separate court costs in force before January 1, 2004, when
+§ 133.102 took effect, and the separate local costs that Chapter 134 replaced
+on January 1, 2020. This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.LG.ConsolidatedCourtCosts
@@ -80,9 +89,11 @@ structure Case where
   /-- "The court defers final disposition of the case or imposition of the
   judgment and sentence". §§ 133.101(3), 134.002(b)(3) -/
   dispositionDeferred : Bool := false
-  /-- Date the offense was committed, written `YYYYMMDD` (`2020_01_01`).
-  §§ 133.102(c)–(d), 134.052. Comparing such numbers compares dates when the
-  month and day are in range. -/
+  /-- Date the offense was committed, written `YYYYMMDD` (`2020_01_01`). If its
+  elements occurred on different days, the first: S.B. 346 § 5.01 treats an
+  offense as committed before January 1, 2020, "if any element of the offense
+  occurred before that date". §§ 133.102(c)–(d), 134.052. Comparing such
+  numbers compares dates when the month and day are in range. -/
   committed : Nat := 2025_01_01
   deriving DecidableEq, Repr
 
@@ -177,7 +188,8 @@ other than a conviction of an offense relating to a pedestrian or the parking
 of a motor vehicle" -/
 def a3 (c : Case) : Bool := convicted c && c.offense.isNonjailable && !c.pedestrianOrParking
 
-/-- § 133.102(a): the state consolidated fee. Zero when no subdivision applies,
+/-- § 133.102(a): the state consolidated fee at today's amounts (`stateFeeOn`
+picks the amounts by date). Zero when no subdivision applies,
 which is what the pedestrian and parking words say; for the gap in
 `fee_bands_have_a_gap` it is **a choice** (the text names no amount). -/
 def stateFee (c : Case) : Cents :=
@@ -194,7 +206,8 @@ criminal violation of a municipal ordinance, shall pay $14". No pedestrian or
 parking exception. -/
 def l103a (c : Case) : Bool := convicted c && c.offense.isNonjailable
 
-/-- §§ 134.101(a)–134.103(a): the local consolidated fee. Zero when none
+/-- §§ 134.101(a)–134.103(a): the local consolidated fee at today's amounts
+(`localFeeOn` asks whether Chapter 134 applies at all). Zero when none
 applies (**a choice** for the gap, as in `stateFee`). -/
 def localFee (c : Case) : Cents :=
   if l101a c then 105_00 else if l102a c then 123_00 else if l103a c then 14_00 else 0
@@ -290,6 +303,84 @@ def f1 (creditedCents : Cents) : Nat := creditedCents * 333
 of a cent. -/
 def f2 (creditedCents : Cents) : Nat := creditedCents * 1000 - f1 creditedCents
 
+/-! ### Which day's amounts
+
+S.B. 346 § 5.01: its changes "apply only to a cost, fee, or fine on conviction
+for an offense committed on or after the effective date of this Act" (January 1,
+2020, § 5.04), and an older offense "is governed by the law in effect on the date
+the offense was committed". Government Code § 51.608, "[n]otwithstanding any
+other law that establishes the amount of a court cost collected by the clerk of
+a district, county, or statutory county court ... based on the law in effect on
+the date the offense was committed", requires "the amount established under the
+law in effect on the date the defendant is convicted". The act that added it
+(S.B. 389, 83rd Leg., § 2) "applies only to a defendant convicted of an offense
+on or after" June 14, 2013. Bradshaw v. State (Tex. Crim. App. 2024) reads the
+two this way for the state felony fee. -/
+
+/-- The court that imposes the cost. -/
+inductive TrialCourt where
+  | district | county | statutoryCounty | justice | municipal
+  deriving DecidableEq, Repr
+
+/-- § 51.608 names "a district, county, or statutory county court" only. -/
+def TrialCourt.reachedBy51608 : TrialCourt → Bool
+  | .district | .county | .statutoryCounty => true
+  | .justice | .municipal => false
+
+/-- `Case.committed` as a `Day`. -/
+def offenseDay (c : Case) : Day :=
+  date (c.committed / 10000) (c.committed / 100 % 100) (c.committed % 100)
+
+/-- The day whose law fixes the amount of the cost: the day of conviction in a
+court § 51.608 reaches, for a conviction on or after June 14, 2013; otherwise
+the day of the offense (S.B. 346 § 5.01). -/
+def amountLawDay (court : TrialCourt) (convictedOn : Day) (c : Case) : Day :=
+  if court.reachedBy51608 && decide (date 2013 6 14 ≤ convictedOn) then convictedOn
+  else offenseDay c
+
+/-- The two sets of amounts § 133.102(a) has had. -/
+inductive Version where
+  /-- From January 1, 2004 (Acts 2003, ch. 209): $133, $83 and $40. The acts of
+  2011 and 2017 amended (e), not these. -/
+  | v2004
+  /-- From January 1, 2020 (S.B. 346): $185, $147 and $62. The acts of 2023
+  amended (e), not these. -/
+  | v2020
+  deriving DecidableEq, Repr
+
+/-- The version of § 133.102(a) in force on a day; `none` before January 1, 2004,
+when the section did not exist. -/
+def versionOn (d : Day) : Option Version :=
+  if date 2020 1 1 ≤ d then some .v2020
+  else if date 2004 1 1 ≤ d then some .v2004
+  else none
+
+/-- § 133.102(a) in a given version. -/
+def stateFeeIn (v : Version) (c : Case) : Cents :=
+  if a1 c then (match v with | .v2004 => 133_00 | .v2020 => 185_00)
+  else if a2 c then (match v with | .v2004 => 83_00 | .v2020 => 147_00)
+  else if a3 c then (match v with | .v2004 => 40_00 | .v2020 => 62_00)
+  else 0
+
+/-- The state consolidated fee for a conviction on `convictedOn`. `none` when the
+day whose law governs is before January 1, 2004: the separate costs then in
+force are not modelled. -/
+def stateFeeOn (court : TrialCourt) (convictedOn : Day) (c : Case) : Option Cents :=
+  (versionOn (amountLawDay court convictedOn c)).map (fun v => stateFeeIn v c)
+
+/-- The local consolidated fee for a conviction on `convictedOn`. Chapter 134
+was added by S.B. 346 § 1.05, so under the law before January 1, 2020, there is
+no consolidated local fee (the separate local costs then in force are not
+modelled, and may be owed). For an older offense in a court § 51.608 reaches,
+see `CaseLaw.localFeeOldOffense`. -/
+def localFeeOn (court : TrialCourt) (convictedOn : Day) (c : Case) : Cents :=
+  if date 2020 1 1 ≤ amountLawDay court convictedOn c then localFee c else 0
+
+/-- Both consolidated fees for a conviction on `convictedOn`; `none` where
+`stateFeeOn` is. -/
+def totalOn (court : TrialCourt) (convictedOn : Day) (c : Case) : Option Cents :=
+  (stateFeeOn court convictedOn c).map (· + localFeeOn court convictedOn c)
+
 /-! ## 3. Statements and proofs -/
 
 /-- The sections this file reads. -/
@@ -301,10 +392,16 @@ def cites : List (Code × String) :=
    (.LG, "134.052"), (.LG, "134.151"), (.LG, "134.152"), (.LG, "134.153"),
    (.LG, "134.154"), (.LG, "134.155"), (.LG, "134.156"), (.LG, "134.157"),
    (.PE, "12.03"), (.PE, "12.04"), (.PE, "12.23"), (.PE, "12.41"),
-   (.HS, "751.011"), (.HS, "822.035")]
+   (.HS, "751.011"), (.HS, "822.035"), (.GV, "51.608")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
+
+/-- Sections whose amendments the dated rules (`stateFeeOn`, `localFeeOn`,
+`totalOn`) account for. This covers the amounts only: the percentage lists and
+allocation regimes read today's text. -/
+def versioned : List (Code × String) :=
+  [(.LG, "133.102"), (.LG, "134.101"), (.LG, "134.102"), (.LG, "134.103")]
 
 /-! ### Who pays what -/
 
@@ -385,6 +482,30 @@ theorem total_monotone (g h : Grade) (hle : g ≤ h) (p : Bool) :
       total { offense := .graded h, pedestrianOrParking := p } := by
   have hr : g.rank ≤ h.rank := hle
   cases g <;> cases h <;> cases p <;> simp [Grade.rank] at hr <;> decide
+
+/-! ### Older offenses -/
+
+/-- The 2020 version is today's `stateFee`. -/
+theorem stateFeeIn_v2020 (c : Case) : stateFeeIn .v2020 c = stateFee c := rfl
+
+/-- **In a district or county court, a conviction since 2020 takes today's
+amount whatever the offense date** (§ 51.608). -/
+theorem conviction_since_2020_takes_current (court : TrialCourt) (convictedOn : Day) (c : Case)
+    (hc : court.reachedBy51608 = true) (hd : date 2020 1 1 ≤ convictedOn) :
+    stateFeeOn court convictedOn c = some (stateFee c) ∧
+      localFeeOn court convictedOn c = localFee c := by
+  have h13 : date 2013 6 14 ≤ convictedOn :=
+    Nat.le_trans (show (date 2013 6 14).n ≤ (date 2020 1 1).n by decide) hd
+  have hl : amountLawDay court convictedOn c = convictedOn := by
+    simp [amountLawDay, hc, h13]
+  simp [stateFeeOn, localFeeOn, hl, versionOn, hd, stateFeeIn_v2020]
+
+/-- A justice or municipal court stays with the offense date: § 51.608 does not
+name it. -/
+theorem justice_and_municipal_use_offense_date (court : TrialCourt) (convictedOn : Day)
+    (c : Case) (hc : court.reachedBy51608 = false) :
+    amountLawDay court convictedOn c = offenseDay c := by
+  simp [amountLawDay, hc]
 
 /-! ### Which rule divides the money -/
 
@@ -602,8 +723,37 @@ example : total { offense := .graded .classC, judgmentOrSentence := false,
 example : stateRegime { offense := .graded .classA, committed := 2010_06_15 } = .percentages2019 ∧
     localRegime { offense := .graded .classA, committed := 2010_06_15 } = .historicalData := by
   decide
+-- A felony committed July 8, 2019, district court, convicted October 20, 2022
+-- (Bradshaw's dates): $185 state and, on the assumption above, $105 local.
+example : stateFeeOn .district (date 2022 10 20)
+    { offense := .graded .first, committed := 2019_07_08 } = some 185_00 := by decide
+example : totalOn .district (date 2022 10 20)
+    { offense := .graded .first, committed := 2019_07_08 } = some 290_00 := by decide
+-- The same offense with a conviction in 2019: the former $133, no Chapter 134 fee.
+example : totalOn .district (date 2019 12 31)
+    { offense := .graded .first, committed := 2019_07_08 } = some 133_00 := by decide
+-- A Class C offense of 2019 tried in justice court in 2022: $40, not $62.
+example : totalOn .justice (date 2022 10 20)
+    { offense := .graded .classC, committed := 2019_07_08 } = some 40_00 := by decide
+-- The same committed on January 1, 2020: $62 and $14.
+example : totalOn .justice (date 2022 10 20)
+    { offense := .graded .classC, committed := 2020_01_01 } = some 76_00 := by decide
+-- A 2002 offense in municipal court is older than § 133.102.
+example : stateFeeOn .municipal (date 2003 5 1)
+    { offense := .graded .classC, committed := 2002_06_15 } = none := by decide
 
 namespace CaseLaw
+
+/-- `localFeeOn`, `totalOn`, `conviction_since_2020_takes_current`. -/
+def localFeeOldOffense : OpenQuestion where
+  sections := [(.LG, "134.101"), (.LG, "134.102"), (.LG, "134.103"), (.GV, "51.608")]
+  question := "Does Government Code § 51.608 make a defendant convicted in a district or county \
+    court on or after January 1, 2020, of an offense committed before that date, pay the local \
+    consolidated fee of Chapter 134, a cost that did not exist when the offense was committed?"
+  assumed := "Yes: Chapter 134 is law in effect on the date of conviction (`localFeeOn`). \
+    Bradshaw v. State (Tex. Crim. App. 2024) decides the point for the state fee of § 133.102 \
+    only, and reports an earlier court of appeals decision (Hayes v. State, Tyler 2021) applying \
+    the local fee only to offenses committed on or after January 1, 2020."
 
 /-- `Offense.isNonjailable`, and so `a3`, `l103a`, `stateFee`, `localFee`, `totals`. -/
 def whatIsNonjailable : OpenQuestion where
@@ -647,6 +797,7 @@ theorem whatIsNonjailable_settled : Settled whatIsNonjailable := sorry
 theorem gapOffenseFee_settled : Settled gapOffenseFee := sorry
 theorem njAsAppropriate_settled : Settled njAsAppropriate := sorry
 theorem floorsAbsolute_settled : Settled floorsAbsolute := sorry
+theorem localFeeOldOffense_settled : Settled localFeeOldOffense := sorry
 
 end CaseLaw
 

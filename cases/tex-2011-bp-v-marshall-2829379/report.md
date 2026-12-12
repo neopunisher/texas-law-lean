@@ -13,26 +13,26 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: The Marshalls' fraud claim was time-barred  
   `Option.map (fun d => decide (intervened ≤ d)) (CP.CivilLimitations.lastDay fraud) = some false`
-  — amended since 1982-10-31 and not accounted for: 1985-09-01 (act): CP 16.001, CP 16.002, CP 16.003, CP 16.004, CP 16.051; 1997-05-01 (act): CP 16.003; 2005-09-01 S.B. 15: CP 16.003
-  — other cited sections amended since: 1983-09-01 (act): PE 22.011; 1985-09-01 (act): CP 1.002, CP 16.022, CP 16.027, CP 16.028, CP 16.062, CP 16.063, CP 16.072, GV 311.002, GV 311.005, GV 311.014, GV 311.021, GV 311.026; 1987-09-01 (act): PE 22.011; 1991-09-01 (act): PE 22.011; and 30 more
+  — amended since 1982-10-31 and not accounted for: 1985-09-01 (act): CP 16.001, CP 16.002, CP 16.003, CP 16.004, CP 16.051; 1987-09-01 (act): CP 16.001; 1995-06-15 (act): CP 16.003; 1995-08-28 (act): CP 16.002; 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; and 1 more
+  — other cited sections amended since: 1983-09-01 (act): PE 22.011; 1985-09-01 (act): CP 1.002, CP 16.022, CP 16.027, CP 16.028, CP 16.062, CP 16.063, CP 16.072, GV 311.002, GV 311.005, GV 311.014, GV 311.021, GV 311.026, PE 22.011; 1987-09-01 (act): CP 1.002, CP 16.022, PE 22.011; 1989-08-28 (act): GV 311.005; and 31 more
 - ◌ stale, holds under today's text: REVERSED (court of appeals): the Marshalls' fraud claim was timely  
   `Option.map (fun d => decide (intervened ≤ d)) (CP.CivilLimitations.lastDay fraud) = some true`
   — the rules give `some false`; the rejected result was `some true`
-  — amended since 1982-10-31 and not accounted for: 1985-09-01 (act): CP 16.001, CP 16.002, CP 16.003, CP 16.004, CP 16.051; 1997-05-01 (act): CP 16.003; 2005-09-01 S.B. 15: CP 16.003
-  — other cited sections amended since: 1983-09-01 (act): PE 22.011; 1985-09-01 (act): CP 1.002, CP 16.022, CP 16.027, CP 16.028, CP 16.062, CP 16.063, CP 16.072, GV 311.002, GV 311.005, GV 311.014, GV 311.021, GV 311.026; 1987-09-01 (act): PE 22.011; 1991-09-01 (act): PE 22.011; and 30 more
+  — amended since 1982-10-31 and not accounted for: 1985-09-01 (act): CP 16.001, CP 16.002, CP 16.003, CP 16.004, CP 16.051; 1987-09-01 (act): CP 16.001; 1995-06-15 (act): CP 16.003; 1995-08-28 (act): CP 16.002; 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; and 1 more
+  — other cited sections amended since: 1983-09-01 (act): PE 22.011; 1985-09-01 (act): CP 1.002, CP 16.022, CP 16.027, CP 16.028, CP 16.062, CP 16.063, CP 16.072, GV 311.002, GV 311.005, GV 311.014, GV 311.021, GV 311.026, PE 22.011; 1987-09-01 (act): CP 1.002, CP 16.022, PE 22.011; 1989-08-28 (act): GV 311.005; and 31 more
 - ◌ stale, holds under today's text: The ten-year statute is met and had run  
   `(CP.AdversePossessionPeriods.s026a wagner && CP.AdversePossessionPeriods.barredAfter 10 elapsed) = true`
-  — amended since 1981-04-13 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 2021-09-01 S.B. 885: CP 16.025
-  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1993-08-30 (act): CP 16.061; 1997-09-01 (act): CP 16.061; 2001-09-01 (act): CP 16.061; and 2 more
+  — amended since 1981-04-13 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
+  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
 - ◌ stale, holds under today's text: Wagner acquired title to the leasehold by adverse possession  
   `CP.AdversePossessionPeriods.acquiresTitle wagner elapsed = true`
-  — amended since 1981-04-13 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 2021-09-01 S.B. 885: CP 16.025
-  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1993-08-30 (act): CP 16.061; 1997-09-01 (act): CP 16.061; 2001-09-01 (act): CP 16.061; and 2 more
+  — amended since 1981-04-13 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
+  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
 - ◌ stale, holds under today's text: REVERSED (court of appeals): Wagner did not acquire Vaquillas's interest  
   `CP.AdversePossessionPeriods.acquiresTitle wagner elapsed = false`
   — the rules give `true`; the rejected result was `false`
-  — amended since 1981-04-13 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 2021-09-01 S.B. 885: CP 16.025
-  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1993-08-30 (act): CP 16.061; 1997-09-01 (act): CP 16.061; 2001-09-01 (act): CP 16.061; and 2 more
+  — amended since 1981-04-13 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
+  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
 
 ## TxLaw.Rules.CP.CivilLimitations
 
@@ -48,7 +48,7 @@ Facts as formalized:
 | `CivilLimitations.Facts.accrual` | `{ year := 1982, month := 10, day := 31 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
 | `CivilLimitations.lastDay` | `some { year := 1986, month := 10, day := 31 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
-**Amended since 1982-10-31** (the fraud was discoverable at the latest (October 1982)); rows that take no date read today's text: 1983-09-01 (act): PE 22.011; 1985-09-01 (act): CP 1.002, CP 16.001, CP 16.002, CP 16.003, CP 16.004, CP 16.022, CP 16.027, CP 16.028, CP 16.051, CP 16.062, CP 16.063, CP 16.072, GV 311.002, GV 311.005, GV 311.014, GV 311.021, GV 311.026; 1987-09-01 (act): PE 22.011; 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.0045; 1995-08-28 (act): TX 33.94, TX 33.95; 1995-09-01 (act): PE 22.011; 1997-05-01 (act): CP 16.003, CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; and 22 more
+**Amended since 1982-10-31** (the fraud was discoverable at the latest (October 1982)); rows that take no date read today's text: 1983-09-01 (act): PE 22.011; 1985-09-01 (act): CP 1.002, CP 16.001, CP 16.002, CP 16.003, CP 16.004, CP 16.022, CP 16.027, CP 16.028, CP 16.051, CP 16.062, CP 16.063, CP 16.072, GV 311.002, GV 311.005, GV 311.014, GV 311.021, GV 311.026, PE 22.011; 1987-09-01 (act): CP 1.002, CP 16.001, CP 16.022, PE 22.011; 1989-08-28 (act): GV 311.005; 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.003, CP 16.0045; 1995-08-28 (act): CP 16.002, TX 33.94, TX 33.95; 1995-09-01 (act): PE 22.011; 1997-05-01 (act): CP 16.003, CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54, TX 33.94, TX 33.95; 1999-08-30 (act): CP 16.004; and 24 more
 
 Open questions these results assume an answer to:
 
@@ -108,7 +108,7 @@ Facts as formalized:
 | `AdversePossessionPeriods.s030b` | `false` | § 16.030(b): "may not acquire through adverse possession any right or title to real property dedicated to public use". |
 | `AdversePossessionPeriods.acquiresTitle` | `true` | Title by adverse possession. (b) is the specific provision and prevails over (a) as its exception (Gov't Code § 311.026(b), applied by CPRC § 1.002); a standard rule of construction, so recorded here rather than left open. |
 
-**Amended since 1981-04-13** (Wagner's predecessor's possession began); rows that take no date read today's text: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1993-08-30 (act): CP 16.061; 1997-09-01 (act): CP 16.061; 2001-09-01 (act): CP 16.061; 2017-09-01 S.B. 1249: CP 16.0265; 2021-09-01 S.B. 885: CP 16.025; 2025-09-01 H.B. 229: GV 311.005
+**Amended since 1981-04-13** (Wagner's predecessor's possession began); rows that take no date read today's text: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1989-09-01 (act): CP 16.026; 1993-08-30 (act): CP 16.061; 1997-09-01 (act): CP 16.061; 2001-09-01 (act): CP 16.061; 2017-09-01 S.B. 1249: CP 16.0265; 2021-09-01 S.B. 885: CP 16.025; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 

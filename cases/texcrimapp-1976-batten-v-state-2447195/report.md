@@ -10,16 +10,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, fails under today's text: The defendant was entitled to fifteen peremptory challenges  
-  `(base trial).eachDefendant = 15`
-  — the rules give `10`, the claim says `15`
-  — amended since 1974-09-16 and not accounted for: 1983-08-29 (act): CR 33.011, CR 35.15; 2007-09-01 H.B. 1086: CR 33.011
-  — other cited sections amended since: 1981-06-12 (act): CR 36.29; 1985-09-01 (act): GV 311.002, GV 311.012, GV 311.025, GV 311.026; 1987-09-01 (act): GV 25.0007; 1991-09-01 (act): CR 36.29; and 10 more
-- ◌ stale, fails under today's text: Ten peremptory challenges, as the trial court allowed  
-  `(base trial).eachDefendant = 10`
-  — the rules give `10`; the rejected result was `10`
-  — amended since 1974-09-16 and not accounted for: 1983-08-29 (act): CR 33.011, CR 35.15; 2007-09-01 H.B. 1086: CR 33.011
-  — other cited sections amended since: 1981-06-12 (act): CR 36.29; 1985-09-01 (act): GV 311.002, GV 311.012, GV 311.025, GV 311.026; 1987-09-01 (act): GV 25.0007; 1991-09-01 (act): CR 36.29; and 10 more
+- ◌ stale, holds under today's text: The defendant was entitled to fifteen peremptory challenges  
+  `Option.map (fun x => x.eachDefendant) (baseOn began trial) = some 15`
+  — amended since 1974-09-16 and not accounted for: 1983-08-29 (act): CR 33.011; 2004-01-01 (act): CR 33.01; 2007-09-01 H.B. 1086: CR 33.011
+  — other cited sections amended since: 1981-06-12 (act): CR 35.26, CR 36.29; 1985-09-01 (act): GV 311.002, GV 311.012, GV 311.025, GV 311.026; 1987-09-01 (act): GV 25.0007; 1989-08-28 (act): GV 311.025; and 12 more
+- ◌ stale, holds under today's text: Ten peremptory challenges, as the trial court allowed  
+  `Option.map (fun x => x.eachDefendant) (baseOn began trial) = some 10`
+  — the rules give `some 15`; the rejected result was `some 10`
+  — amended since 1974-09-16 and not accounted for: 1983-08-29 (act): CR 33.011; 2004-01-01 (act): CR 33.01; 2007-09-01 H.B. 1086: CR 33.011
+  — other cited sections amended since: 1981-06-12 (act): CR 35.26, CR 36.29; 1985-09-01 (act): GV 311.002, GV 311.012, GV 311.025, GV 311.026; 1987-09-01 (act): GV 25.0007; 1989-08-28 (act): GV 311.025; and 12 more
 
 ## TxLaw.Rules.CR.JurySizeAndPeremptoryChallenges
 
@@ -33,6 +32,10 @@ Facts as formalized:
   defendants := 1,
   alternates := 0 }
 ```
+```lean
+-- began : Day
+date 1974 9 16
+```
 
 | rule | result | what it is |
 |---|---|---|
@@ -44,8 +47,10 @@ Facts as formalized:
 | `JurySizeAndPeremptoryChallenges.defendantTotal` | `some 10` | Each defendant's total, ordinary plus (d). |
 | `JurySizeAndPeremptoryChallenges.stateTotal` | `some 10` | The State's total. In a joint trial the State gets the (d) extra once, as (d) says ("The State and the defendant shall each be entitled to one"); unlike (a)–(c), (d) has no "for each defendant", and by Gov't Code § 311.012(b) "the defendant" includes the plural, so each defendant gets the extra as well. |
 | `JurySizeAndPeremptoryChallenges.seriousness` | `3` | Seriousness of the case for counting challenges: a misdemeanor in a justice or municipal court, in a county court, in a district court; a felony; a death case. |
+| `JurySizeAndPeremptoryChallenges.levelOn` | `CR.JurySizeAndPeremptoryChallenges.Level.capitalDeath` | The subsection of art. 35.15 a trial fell under on `on`. Before Acts 1991, 72nd Leg., ch. 652, § 5 (effective 1 September 1991) art. 35.15(a) read "In capital cases both the State and defendant shall be entitled to fifteen peremptory challenges", with nothing about whether death was sought. Before Acts 1973, 63rd Leg., ch. 426 (effective 14 June 1973) art. 35.15(b) also gave ten "in capital cases where the State has made known to the court that it will not seek the death penalty"; `noDeathMadeKnown` is that fact, and matters only then. |
+| `JurySizeAndPeremptoryChallenges.baseOn` | `some { state := 15, eachDefendant := 15 }` | `base` as of the day of jury selection. `none` where this file does not have the words then in force: * a misdemeanor in a justice or municipal court before 1 January 2025, when art. 45A.159 took effect; * anything else before 1 January 1966, when the 1965 Code took effect; * a misdemeanor before 29 August 1983, the last amendment of art. 35.15 before 1991 (the 1991 act amended (a) and (b) only); * two or more defendants tried together in a felony or capital case before 1 September 1991: no opinion read here quotes the joint-trial sentences. For one defendant the numbers are *Batten*'s: fifteen in a capital case, ten in a non-capital one. |
 
-**Amended since 1974-09-16** (the trial began); rows that take no date read today's text: 1981-06-12 (act): CR 36.29; 1983-08-29 (act): CR 33.011, CR 35.15; 1985-09-01 (act): GV 311.002, GV 311.012, GV 311.025, GV 311.026; 1987-09-01 (act): GV 25.0007; 1991-09-01 (act): CR 36.29; 1994-09-01 (act): PE 12.04; 1997-05-23 (act): GV 311.025; 1997-09-01 (act): CR 36.29; 2001-09-01 (act): CR 36.29; 2007-09-01 H.B. 1086: CR 33.011, CR 36.29; 2009-09-01 H.B. 1321: CR 36.29; 2012-01-01 H.B. 79: GV 25.0007; and 3 more
+**Amended since 1974-09-16** (the trial began); rows that take no date read today's text: 1981-06-12 (act): CR 35.26, CR 36.29; 1983-08-29 (act): CR 33.011, CR 35.15; 1985-09-01 (act): GV 311.002, GV 311.012, GV 311.025, GV 311.026; 1987-09-01 (act): GV 25.0007; 1989-08-28 (act): GV 311.025; 1991-09-01 (act): CR 35.15, CR 35.26, CR 36.29; 1991-10-01 (act): GV 25.0007; 1994-09-01 (act): PE 12.03, PE 12.04; 1997-05-23 (act): GV 311.025; 1997-09-01 (act): CR 36.29; 2001-09-01 (act): CR 36.29; 2004-01-01 (act): CR 33.01; and 6 more
 
 Open questions these results assume an answer to:
 

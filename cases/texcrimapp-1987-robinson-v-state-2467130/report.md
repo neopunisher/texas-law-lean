@@ -10,13 +10,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Six years is within both the actual and the stated range  
+- ◌ stale, holds under today's text: Six years is within both the actual and the stated range  
   `PleasAndWaivers.withinBoth told = true`
-- ✓ proved: The admonishment substantially complies with art. 26.13  
+  — amended since 1974-08-20 and not accounted for: 1975-06-19 (act): CR 26.13; 1977-08-29 (act): CR 26.13; 1979-09-01 (act): CR 26.13; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-12-01 (act): CR 1.14; and 15 more
+  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
+- ◌ stale, holds under today's text: The admonishment substantially complies with art. 26.13  
   `PleasAndWaivers.substantial complaint = true`
-- ✓ rejected by the court; the rules agree: Robinson: the misstated range is not substantial compliance, so the prior is void  
+  — amended since 1974-08-20 and not accounted for: 1975-06-19 (act): CR 26.13; 1977-08-29 (act): CR 26.13; 1979-09-01 (act): CR 26.13; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-12-01 (act): CR 1.14; and 15 more
+  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
+- ◌ stale, holds under today's text: Robinson: the misstated range is not substantial compliance, so the prior is void  
   `PleasAndWaivers.substantial complaint = false`
   — the rules give `true`; the rejected result was `false`
+  — amended since 1974-08-20 and not accounted for: 1975-06-19 (act): CR 26.13; 1977-08-29 (act): CR 26.13; 1979-09-01 (act): CR 26.13; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-12-01 (act): CR 1.14; and 15 more
+  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -31,7 +37,8 @@ Facts as formalized:
   didNotKnow := false,
   pleadedBecauseOfError := false,
   citizenship := TxLaw.Rules.CR.PleasAndWaivers.Citizenship.recordSilent,
-  removableAnyway := false }
+  removableAnyway := false,
+  removableForStatusOnly := false }
 ```
 ```lean
 -- told : PleasAndWaivers.RangeTold
@@ -42,6 +49,8 @@ Facts as formalized:
 |---|---|---|
 | `PleasAndWaivers.withinBoth` | `true` | "the actual sentence lies within both the actual and misstated" range (Martinez v. State (Tex. Crim. App. 1998)). |
 | `PleasAndWaivers.substantial` | `true` | Has the court "addressed the admonishment in some form" closely enough? A misstated range counts only if the sentence lies within both ranges. |
+
+**Amended since 1974-08-20** (the plea to the prior burglary was taken); rows that take no date read today's text: 1975-06-19 (act): CR 26.13; 1977-06-16 (act): CR 27.14; 1977-08-29 (act): CR 26.13; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; and 28 more
 
 Open questions these results assume an answer to:
 

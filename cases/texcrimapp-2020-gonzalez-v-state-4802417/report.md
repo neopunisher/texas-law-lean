@@ -12,10 +12,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Reckless aggravated assault on a public servant with a deadly weapon is first degree  
   `AssaultGrading.aggravatedGradeOn committed reckless = AssaultGrading.Outcome.offense Grade.first`
+  — dated rule: checked against the text in force on 2017-04-24; the 35 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 7: PE 25.07; 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 1343: PE 25.07; and 10 more
 - ✓ proved: The same as the charged knowing offense  
   `AssaultGrading.aggravatedGradeOn committed knowing = AssaultGrading.aggravatedGradeOn committed reckless`
-- ✓ proved: The reckless offense is a lesser included offense of the knowing one (art. 37.09)  
+  — dated rule: checked against the text in force on 2017-04-24; the 35 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 7: PE 25.07; 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 1343: PE 25.07; and 10 more
+- ◌ stale, holds under today's text: The reckless offense is a lesser included offense of the knowing one (art. 37.09)  
   `CR.JuryChargeAndPunishment.lesserIncluded lesser charged = true`
+  — amended since 2017-04-24 and not accounted for: 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
+  — other cited sections amended since: 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2019-09-01 S.B. 719: CR 37.071; 2019-09-01 H.B. 2758: CR 42A.054; and 17 more
 
 ## TxLaw.Rules.PE.AssaultGrading
 
@@ -34,6 +40,7 @@ Facts as formalized:
               seriousMental := false,
               seriousPhysicalDeficiency := false,
               deformity := false,
+              disfigurement := false,
               brainOrSpineInjury := false,
               vegetativeOrParalysis := false },
   injuryMens := some (TxLaw.Rules.PE.AssaultGrading.Mens.reckless),
@@ -139,10 +146,12 @@ date 2017 4 24
 | `AssaultGrading.s2202a2_1974` | `true` | § 22.02(a)(2) of 1974: "causes bodily injury to a peace officer in the lawful discharge of official duty when he knows or has been informed the person assaulted is a peace officer" (with (b): presumed from a distinctive uniform). |
 | `AssaultGrading.aggravatedGradeOn` | `PE.AssaultGrading.Outcome.offense (Grade.first)` | Aggravated assault on day `d`. The 1974 offense was a third degree felony with no exceptions; the 1994 text made it second degree with first degree ones. |
 | `AssaultGrading.aggravatedGrade` | `PE.AssaultGrading.Outcome.offense (Grade.first)` | § 22.02 as it reads now. |
-| `AssaultGrading.s2204a` | `false` | (a): "intentionally, knowingly, recklessly, or with criminal negligence, by act or intentionally, knowingly, or recklessly by omission, causes" the harm. |
 | `AssaultGrading.s2204a_1974` | `false` | The 1974 § 22.04(a): conduct "that causes serious bodily injury, serious physical or mental deficiency or impairment, or deformity to a child who is 14 years of age or younger"; (b) second degree, whatever the mental state. |
+| `AssaultGrading.s2204a` | `false` | (a): "intentionally, knowingly, recklessly, or with criminal negligence, by act or intentionally, knowingly, or recklessly by omission, causes" the harm. Before 1 September 1989 the words were "by act or omission", so a negligent omission counted. Before 29 August 1977 this is the 1974 text for an act; `false` there for an omission means not written, not an acquittal. |
 | `AssaultGrading.injuryGradeOn` | `PE.AssaultGrading.Outcome.noOffense` | Injury to a child, elderly or disabled individual on day `d`. |
 | `AssaultGrading.injuryGrade` | `PE.AssaultGrading.Outcome.noOffense` | § 22.04 as it reads now. |
+
+**Amended since 2017-04-24** (the offense was committed); rows that take no date read today's text: 2017-09-01 S.B. 1576: PE 1.07, PE 22.01; 2017-09-01 H.B. 2552: PE 22.01; 2017-09-01 H.B. 2908: PE 22.01; 2017-09-01 H.B. 3019: PE 22.04; 2017-09-01 H.B. 7: PE 25.07; 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 4170: PE 22.01; 2019-09-01 H.B. 902: PE 22.01; 2019-09-01 H.B. 1343: PE 25.07; 2019-09-01 S.B. 194: PE 25.07, PE 25.072; 2019-09-01 H.B. 1661: PE 25.11; 2021-01-01 H.B. 4173: PE 25.07; and 16 more
 
 Open questions these results assume an answer to:
 

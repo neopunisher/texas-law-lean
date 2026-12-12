@@ -35,6 +35,13 @@ vacated and the case dismissed for want of jurisdiction.
   concession and the parties' earlier position, not on a finding. TRTL and
   Seago dispute the proof of it; the Court says the case fails on their account
   too.
+- The Court reasons in the alternative and does not itself find that
+  limitations has run: on the plaintiffs' account there is no injury now, and on
+  the defendants' there never was standing, even if a threat remained.
+- That the fee claims were withdrawn (read by substance), that the UDJA request
+  came late and that TRTL and Seago had lost their TCPA motion are inputs; the
+  claims on them add only the classification. The Court also notes that TRTL and
+  Seago had always denied jurisdiction, which is not modelled.
 - Notice under Rule 56.2 is taken as given (motion and response).
 - Vacatur of the opinion is discretionary (*Morath v. Lewis*). The block
   decides only the pattern the Court names: the winner below seeks dismissal

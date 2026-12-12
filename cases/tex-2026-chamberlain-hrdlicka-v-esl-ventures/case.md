@@ -8,21 +8,26 @@
 
 ## Facts (from the opinion)
 
-Chamberlain, a law firm, hired a consultant (later ESL Ventures) to recommend
-cost savings. It could terminate early for a fee that depended on timing: after
+Chamberlain, a law firm, hired a consulting firm, Expense Reduction Analysts,
+to recommend cost savings; the contract was later assigned to ESL Ventures.
+Chamberlain could terminate early for a fee that depended on timing: after
 the Baseline Report but before the Recommendation Report, 10% of annual
 expenditure or $40,000 per project, whichever is less (the Low Fee); after a
 Successful Recommendation, 50% of projected savings (the High Fee). Chamberlain
 terminated; which side of the Recommendation Report it did so on was disputed.
 ESL pleaded the High Fee. After the evidence closed ESL moved orally for a
 directed verdict on liability, arguing only the Baseline Report and the unpaid
-$40,000; the court granted it and, asked to confirm it was on that bullet, said
-yes. The charge told the jury Chamberlain had failed to comply and asked only
+$40,000; the court granted it. Asked whether the ruling was on the $40,000
+bullet, ESL's counsel answered that on liability Chamberlain had failed to
+comply and only damages remained; the court said "Right" and "Yes", and said
+"Okay" when Chamberlain then stated its objection to a finding on that bullet.
+The charge told the jury Chamberlain had failed to comply and asked only
 damages. Chamberlain's requested High Fee liability question was refused on
 ESL's objection, and Chamberlain objected to the omission. The jury awarded
 $700,000. The trial court denied JNOV; the court of appeals affirmed
-(736 S.W.3d 31), holding the order ambiguous and reading it by the charge and
-closing arguments.
+(736 S.W.3d 31), holding the order ambiguous and reading it, by the charge and
+closing arguments, as covering liability generally, with the timing (and so the
+fee) left to the jury through the damages question.
 
 ## What was decided
 
@@ -42,6 +47,9 @@ closing arguments.
 - The order is taken as ambiguous (the court of appeals' premise). The opinion
   also says it "unambiguously" reached only the Low Fee; either way the block
   gives the same result.
+- What the motion presented (`motionStates`) is entered from reading it. With
+  the motion in the record `reaches` returns that input, so the claims about the
+  order's scope apply the Court's reading; they do not derive it.
 - The mutual exclusivity of the two fees is contract construction, used to
   treat High Fee breach as something needing its own finding. It is an input.
 - `groundSubmittedOrRequested := true` because Chamberlain requested the High
@@ -54,12 +62,14 @@ closing arguments.
   say "some evidence". One input stands for both.
 - The remedy (remand for the amount, with fee segregation, a $20,000 credit and
   Rule 167 offsets open) is discretion, not computed. So is Chamberlain's
-  request to render $40,000. The opinion calls $40,000 "the contractual
-  maximum" though the cap is per project and footnote 1 leaves the number of
-  projects (one or two) open; the claim uses two projects.
+  request to render $40,000. The opinion's "contractual maximum" of $40,000
+  appears in its account of what Chamberlain asked for; the Low Fee cap is per
+  project and footnote 1 leaves the number of projects (one or two) open, so
+  the claim uses two.
 - *Sbrusch* does not itself hold that a directed verdict cannot rest on an
-  unpresented ground. It holds a judgment n.o.v. is affirmed if any ground in
-  the motion sustains it; the opinion cites it with "see" for the converse.
+  unpresented ground. It holds that a judgment n.o.v. granted without stated
+  reasons is affirmed if any ground in the motion sustains it; the opinion
+  cites it with "see" for the converse.
 - *Lone Star*'s record held no written motion, so its "light of the motion"
   sentence is stated there as the general rule it did not apply. The opinion
   says as much.

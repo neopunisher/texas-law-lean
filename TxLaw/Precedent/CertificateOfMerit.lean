@@ -11,11 +11,14 @@ import TxLaw.Rules.CP.CertificateOfMerit
 * *Melden & Hunt v. East Rio Hondo*, 520 S.W.3d 887 (Tex. 2017): against an
   engineering firm the affiant must be an engineer.
 * *Levinson Alcoser v. El Pistolón II*, 513 S.W.3d 487 (Tex. 2017): holding the
-  same license is not by itself enough (under the earlier words of (a)(3); not on
-  disk; taken from *Zody*).
+  same license did not by itself show the knowledge of the defendant's area of
+  practice that the earlier words of (a)(3) required (not on disk; taken from
+  *Zody*).
 
-Melden's and Levinson's rules are theorems of the statute block
-(`engineer_needed`, `license_alone_fails`).
+*Melden*'s rule is a theorem of the statute block (`engineer_needed`).
+*Levinson Alcoser*'s knowledge requirement is not in the current words and is not
+modelled; `license_alone_fails` is a different point, resting on the
+active-practice sentence of (b).
 -/
 
 namespace TxLaw.Precedent.CertificateOfMerit
@@ -52,9 +55,9 @@ def meldenHunt : Node :=
 def levinsonAlcoser : Node :=
   { key := "513_SW3d_487", kind := .precedent
     cite := "Levinson Alcoser Assocs., L.P. v. El Pistolón II, Ltd., 513 S.W.3d 487, 494 (Tex. 2017)"
-    supplies := "Knowledge of the defendant's area of practice is not shown merely by holding the same license."
+    supplies := "Under the earlier words of (a)(3), knowledge of the defendant's area of practice was not shown merely by holding the same license."
     source := "data/raw/scotx/2026-12-04/txt/250374.txt"
-    words := "possessed knowledge of the defendants’ area of practice beyond the generalized knowledge associated with holding the same license"
+    words := "nothing exists in [the affiant’s] affidavit from which to draw an inference that [the affiant] possessed knowledge of the defendants’ area of practice beyond the generalized knowledge associated with holding the same license"
     restsOn := ["CP-150.002"] }
 
 /-! ## Reasserting a dismissed claim -/

@@ -10,13 +10,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: The shop's allegations state a health care liability claim  
+- ◌ stale, holds under today's text: The shop's allegations state a health care liability claim  
   `isHealthCareLiabilityClaim claim = true`
-- ✓ proved: Dismissal affirmed: no expert report was filed  
+  — amended since 2014-10-01 and not accounted for: 2015-04-02 S.B. 219: FA 161.001; 2015-09-01 S.B. 206: FA 161.001; 2017-09-01 H.B. 7: FA 161.001; 2017-09-01 S.B. 77: FA 161.001; 2021-05-15 H.B. 2536: FA 161.001; 2021-09-01 H.B. 1578: CP 38.001; and 11 more
+  — other cited sections amended since: 2015-09-01 S.B. 1296: CP 51.014; 2015-09-01 H.B. 1403: CP 74.001; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; and 7 more
+- ◌ stale, holds under today's text: Dismissal affirmed: no expert report was filed  
   `dispose motion = Disposition.dismissedWithFees`
-- ✓ rejected by the court; the rules agree: Trial court: motion to dismiss denied  
+  — amended since 2014-10-01 and not accounted for: 2015-04-02 S.B. 219: FA 161.001; 2015-09-01 S.B. 206: FA 161.001; 2017-09-01 H.B. 7: FA 161.001; 2017-09-01 S.B. 77: FA 161.001; 2021-05-15 H.B. 2536: FA 161.001; 2021-09-01 H.B. 1578: CP 38.001; and 11 more
+  — other cited sections amended since: 2015-09-01 S.B. 1296: CP 51.014; 2015-09-01 H.B. 1403: CP 74.001; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; and 7 more
+- ◌ stale, holds under today's text: Trial court: motion to dismiss denied  
   `dispose motion = Disposition.motionDenied`
   — the rules give `CP.CommonClaims.Disposition.dismissedWithFees`; the rejected result was `CP.CommonClaims.Disposition.motionDenied`
+  — amended since 2014-10-01 and not accounted for: 2015-04-02 S.B. 219: FA 161.001; 2015-09-01 S.B. 206: FA 161.001; 2017-09-01 H.B. 7: FA 161.001; 2017-09-01 S.B. 77: FA 161.001; 2021-05-15 H.B. 2536: FA 161.001; 2021-09-01 H.B. 1578: CP 38.001; and 11 more
+  — other cited sections amended since: 2015-09-01 S.B. 1296: CP 51.014; 2015-09-01 H.B. 1403: CP 74.001; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; and 7 more
 
 ## TxLaw.Rules.CP.CommonClaims
 
@@ -45,6 +51,8 @@ Facts as formalized:
 |---|---|---|
 | `CommonClaims.isHealthCareLiabilityClaim` | `true` | § 74.001(a)(13): "a cause of action against a health care provider or physician for treatment, lack of treatment, or other claimed departure from accepted standards of medical care, or health care, or safety or professional or administrative services directly related to health care, which proximately results in injury to or death of a claimant". How many *Ross* factors make a safety claim is `CaseLaw.rossWeight`. The exclusion of employee suits applies to causes accruing on or after September 1, 2015. |
 
+**Amended since 2014-10-01** (the exposure the claim rests on); rows that take no date read today's text: 2015-04-02 S.B. 219: FA 161.001; 2015-09-01 S.B. 1296: CP 51.014; 2015-09-01 H.B. 1403: CP 74.001; 2015-09-01 S.B. 206: FA 161.001; 2017-09-01 H.B. 7: FA 161.001; 2017-09-01 S.B. 77: FA 161.001; 2019-06-14 H.B. 36: CP 51.014; 2021-05-15 H.B. 2536: FA 161.001; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 H.B. 1578: CP 38.001; 2021-09-01 S.B. 232: CP 51.014, CP 74.351, CP 74.353; and 14 more
+
 Open questions these results assume an answer to:
 
 - How many of the non-exclusive Ross factors make a safety claim a health care liability claim?  
@@ -52,9 +60,9 @@ Open questions these results assume an answer to:
 - Does (u), 'not more than two depositions' notwithstanding the rest of the section, allow oral depositions that the stay of (s) does not?  
   *Assumed:* No: (u) limits number and adds no kind of deposition.
 - Before September 1, 2021, did 'individual or corporation' reach a limited liability company or a partnership?  
-  *Assumed:* No; several courts of appeals so held.
+  *Assumed:* No; several courts of appeals so held. Bohatch v. Butler & Binion, 977 S.W.2d 543 (Tex. 1998), affirmed a § 38.001(8) award against a law firm partnership without discussing the point.
 - Can a single act or omission be 'conduct' that endangers under (b)(1)(E)?  
-  *Assumed:* No: a course of conduct, at least two acts, is required.
+  *Assumed:* No: a course of conduct, at least two acts, is required. The words 'engaged in conduct' state no number; this is a gloss. In re C.E. (Tex. 2024) upheld (E) on an inflicted skull fracture with surrounding evidence, including later rough handling, and did not say that one act is enough.
 
 ## TxLaw.Rules.CP.CommonClaims
 
@@ -72,9 +80,11 @@ Facts as formalized:
 | `CommonClaims.curableReports` | `[]` | A document good enough to be cured: timely, an expert's opinion that the claim has merit, implicating this defendant (*Scoresby v. Santillan*, 346 S.W.3d 546 (Tex. 2011)). Anything less counts as no report. |
 | `CommonClaims.consideredReports` | `[]` | The reports the motion is judged on: those timely served and, when such a one earned the extension, those served by the day it ends. |
 | `CommonClaims.isAdequate` | `false` | (i), (r)(6), (l): the reports read together cover standard of care, breach and causation, each from a qualified author, with a CV. One adequately reported theory is enough for the whole claim against the defendant (*Certified EMS v. Potts*, 2013). For a claim that is only vicarious, "defendant" in the report means the person whose conduct is complained of (*Gardner v. U.S. Imaging*, 2008). |
-| `CommonClaims.objectionsWaived` | `true` | "failing which all objections are waived". |
+| `CommonClaims.objectionsWaived` | `true` | "failing which all objections are waived": no objection by the deadline, once the deadline has passed. |
 | `CommonClaims.dispose` | `CP.CommonClaims.Disposition.dismissedWithFees` | What the court must or may do with a motion under (b), (c) and (l). |
-| `CommonClaims.feesToDefendant` | `true` | (b)(1) "awards ... reasonable attorney's fees and costs": mandatory with dismissal (*Jelinek v. Casas*, 328 S.W.3d 526 (Tex. 2010)). |
+| `CommonClaims.feesToDefendant` | `true` | (b): the court "shall, subject to Subsection (c), enter an order that" both "awards ... reasonable attorney's fees and costs" (1) and "dismisses the claim" with prejudice (2): fees are mandatory with dismissal. |
+
+**Amended since 2014-10-01** (the exposure the claim rests on); rows that take no date read today's text: 2015-04-02 S.B. 219: FA 161.001; 2015-09-01 S.B. 1296: CP 51.014; 2015-09-01 H.B. 1403: CP 74.001; 2015-09-01 S.B. 206: FA 161.001; 2017-09-01 H.B. 7: FA 161.001; 2017-09-01 S.B. 77: FA 161.001; 2019-06-14 H.B. 36: CP 51.014; 2021-05-15 H.B. 2536: FA 161.001; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 H.B. 1578: CP 38.001; 2021-09-01 S.B. 232: CP 51.014, CP 74.351, CP 74.353; and 14 more
 
 Open questions these results assume an answer to:
 
@@ -83,7 +93,7 @@ Open questions these results assume an answer to:
 - Does (u), 'not more than two depositions' notwithstanding the rest of the section, allow oral depositions that the stay of (s) does not?  
   *Assumed:* No: (u) limits number and adds no kind of deposition.
 - Before September 1, 2021, did 'individual or corporation' reach a limited liability company or a partnership?  
-  *Assumed:* No; several courts of appeals so held.
+  *Assumed:* No; several courts of appeals so held. Bohatch v. Butler & Binion, 977 S.W.2d 543 (Tex. 1998), affirmed a § 38.001(8) award against a law firm partnership without discussing the point.
 - Can a single act or omission be 'conduct' that endangers under (b)(1)(E)?  
-  *Assumed:* No: a course of conduct, at least two acts, is required.
+  *Assumed:* No: a course of conduct, at least two acts, is required. The words 'engaged in conduct' state no number; this is a gloss. In re C.E. (Tex. 2024) upheld (E) on an inflicted skull fracture with surrounding evidence, including later rough handling, and did not say that one act is enough.
 

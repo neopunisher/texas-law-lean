@@ -10,21 +10,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ◌ stale, holds under today's text: No attorney's fees to Preston II  
-  `¬BC.DtpaDamagesAndNotice.Party.defendant ∈
-    BC.DtpaDamagesAndNotice.feeAwards consumerPrevails groundless courtBadFaith harassment`
-  — amended since 1983-03-01 and not accounted for: 1989-09-01 (act): BC 17.50; 1995-09-01 (act): BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50
-  — other cited sections amended since: 1983-08-29 (act): BC 17.45; 1995-09-01 (act): BC 17.45; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; and 1 more
-- ◌ stale, fails under today's text: Even with the jury's bad-faith answer, a suit that is not groundless carries no fees on that ground  
-  `¬BC.DtpaDamagesAndNotice.Party.defendant ∈
-    BC.DtpaDamagesAndNotice.feeAwards consumerPrevails groundless juryBadFaith harassment`
-  — amended since 1983-03-01 and not accounted for: 1989-09-01 (act): BC 17.50; 1995-09-01 (act): BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50
-  — other cited sections amended since: 1983-08-29 (act): BC 17.45; 1995-09-01 (act): BC 17.45; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; and 1 more
-- ◌ stale, holds under today's text: A court finding of harassment alone gives the defendant fees  
-  `BC.DtpaDamagesAndNotice.Party.defendant ∈
-  BC.DtpaDamagesAndNotice.feeAwards consumerPrevails groundless courtBadFaith true`
-  — amended since 1983-03-01 and not accounted for: 1989-09-01 (act): BC 17.50; 1995-09-01 (act): BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50
-  — other cited sections amended since: 1983-08-29 (act): BC 17.45; 1995-09-01 (act): BC 17.45; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; and 1 more
+- ✓ proved: No attorney's fees to Preston II  
+  `BC.DtpaDamagesAndNotice.feeAwardsOn accrued filed consumerPrevails groundless courtBadFaith harassment = some []`
+  — dated rule: checked against the text in force on 1983-03-01; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 1983-08-29 (act): BC 17.45; 1987-09-01 (act): BC 17.506; 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; and 2 more
+- ✓ proved: Even with the jury's bad-faith answer, a suit that is not groundless carries no fees on that ground  
+  `BC.DtpaDamagesAndNotice.feeAwardsOn accrued filed consumerPrevails groundless juryBadFaith harassment = some []`
+  — dated rule: checked against the text in force on 1983-03-01; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 1983-08-29 (act): BC 17.45; 1987-09-01 (act): BC 17.506; 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; and 2 more
+- ✓ proved: A court finding of harassment alone gives the defendant fees  
+  `BC.DtpaDamagesAndNotice.feeAwardsOn accrued filed consumerPrevails groundless courtBadFaith true =
+  some [BC.DtpaDamagesAndNotice.Party.defendant]`
+  — dated rule: checked against the text in force on 1983-03-01; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 1983-08-29 (act): BC 17.45; 1987-09-01 (act): BC 17.506; 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; and 2 more
 
 ## TxLaw.Rules.BC.DtpaDamagesAndNotice
 
@@ -33,6 +31,14 @@ Facts as formalized:
 ```lean
 -- found : BC.DtpaDamagesAndNotice.MentalState
 TxLaw.Rules.BC.DtpaDamagesAndNotice.MentalState.none
+```
+```lean
+-- accrued : Day
+date 1983 3 1
+```
+```lean
+-- filed : Day
+date 1985 1 1
 ```
 ```lean
 -- consumerPrevails : Bool
@@ -55,11 +61,17 @@ false
 |---|---|---|
 | `DtpaDamagesAndNotice.MentalState.rank` | `0` | Order of culpability. |
 | `DtpaDamagesAndNotice.feeAwards` | `[]` | § 17.50(c): "groundless in fact or law or brought in bad faith, or brought for the purpose of harassment" — "the court shall award to the defendant" fees and costs. § 17.50(d): "Each consumer who prevails shall be awarded court costs and reasonable and necessary attorneys' fees." The list of parties the two subsections, each read on its own words, award fees to. |
+| `DtpaDamagesAndNotice.versionOn` | `some (BC.DtpaDamagesAndNotice.Version.v1979)` | The text governing a cause of action accrued on `accrued` with suit filed on `filed`. H.B. 668 § 20(b). **A choice:** the 1979 text is applied to claims accruing from the day it took effect, 27 August 1979; its own transition clause was not read. |
+| `DtpaDamagesAndNotice.feeAwardsOn` | `some []` | § 17.50(c)–(d) under the governing text. Before 1995 (c) asked for a suit "groundless and brought in bad faith, or brought for the purpose of harassment"; today either of the first two is enough. |
+| `DtpaDamagesAndNotice.noticeDaysOn` | `some 30` | § 17.505(a): how many days before filing notice must be given. 30 in the 1979 text, 60 from Acts 1989, ch. 380. **A choice:** the 1989 change is applied to suits filed on or after 1 September 1989. |
+| `DtpaDamagesAndNotice.statutoryAbatementOn` | `some false` | Whether the statute itself provides for abating the suit, § 17.505(c)–(e). `some false` says only that the text then in force had no such provision, not that a court could not abate (*Hines v. Hash* did without one). |
 
-**Amended since 1983-03-01** (the sale and the DTPA claim (March 1983)); rows that take no date read today's text: 1983-08-29 (act): BC 17.45; 1989-09-01 (act): BC 17.50; 1995-09-01 (act): BC 17.45, BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
+**Amended since 1983-03-01** (the sale and the DTPA claim (March 1983)); rows that take no date read today's text: 1983-08-29 (act): BC 17.45; 1987-09-01 (act): BC 17.505, BC 17.506; 1989-09-01 (act): BC 17.50, BC 17.505; 1995-09-01 (act): BC 17.45, BC 17.50, BC 17.505, BC 17.506; 2005-09-01 H.B. 2018: BC 17.50; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 
 Open questions these results assume an answer to:
 
+- In § 17.50(b)(1), is 'not more than three times the amount of' damages a ceiling on the whole award, or on damages added on top of the actual damages? Tony Gullo v. Chapa (Tex. 2006) capped additional damages at three times economic damages; Valencia (Tex. 1985, on the 1979 text) and Gunn Infiniti v. O'Byrne (Tex. 1999) treated three times as the total.  
+  *Assumed:* The total, under both texts (`maxAward`, `discretionary1979`); `maxAwardAdditive` is today's text on the other reading.
 - On a knowing finding, § 17.50(b)(1) lets the consumer recover mental anguish and lets the trier of fact award 'not more than three times the amount of economic damages'. Is mental anguish recovered on top of that 3x-economic total, or must the whole award (economic plus mental anguish) stay within it?  
   *Assumed:* On top: the knowing maximum is 3 x economic + mental anguish (`maxAward`).
 - Under § 17.50(h), does the 'total of not more than three times actual damages, in accordance with that subsection' still require a knowing or intentional finding, and is the same 3x total available on a knowing finding as on an intentional one?  

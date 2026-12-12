@@ -12,7 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The directed verdict decided breach of the Low Fee provision and not of the High Fee provision  
   `reaches lowFeeGround = true ∧ reaches highFeeGround = false`
-- ✓ rejected by the court; the rules agree: Court of appeals (reversed): the order reached liability under the High Fee provision  
+- ✓ rejected by the court; the rules agree: Court of appeals (reversed): the order covered liability generally, not only under the Low Fee provision  
   `reaches highFeeGround = true`
   — the rules give `false`; the rejected result was `true`
 - ✓ proved: So construed, the order grants nothing the motion did not ask for  
@@ -27,7 +27,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `supportsJudgment lowFeeBreach = true`
 - ✓ proved: ESL cannot recover under the High Fee provision, whether the omission is of an element or of a ground  
   `supportsJudgment (highFeeBreach true) = false ∧ supportsJudgment (highFeeBreach false) = false`
-- ✓ rejected by the court; the rules agree: ESL and the judgment below: the High Fee liability may be taken as found  
+- ✓ rejected by the court; the rules agree: Court of appeals (reversed): High Fee liability could rest on the jury's damages answer  
   `supportsJudgment (highFeeBreach true) = true`
   — the rules give `false`; the rejected result was `true`
 - ✓ proved: The $700,000 award cannot stand: it exceeds what the Low Fee provision allows even on two projects  

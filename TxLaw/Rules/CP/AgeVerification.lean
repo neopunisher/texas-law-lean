@@ -3,11 +3,14 @@ import TxLaw.Invalid
 /-!
 # Civ. Prac. & Rem. Code §§ 129B.001–129B.006: age verification for sexual material
 
-The law often called Texas's "porn ban". As written it bans no material: it
-requires some commercial websites, and since September 2025 some artificial
-intelligence tools, to check that a visitor is 18 or older, not to keep the
-visitor's identifying information, and (for the websites) to post warnings.
-The Attorney General enforces it by civil suit. It creates no crime.
+The law often called Texas's "porn ban". It bans no website and no viewing by
+adults: it requires some commercial websites, and since September 2025 some
+artificial intelligence tools, to check that a visitor is 18 or older, not to
+keep the visitor's identifying information, and (for the websites) to post
+warnings. Since September 2025 it also requires some of those tools to ensure
+that a person used as a source for artificial material is an adult who
+consented (§ 129B.0045). The Attorney General enforces it by civil suit. It
+creates no crime.
 
 | Words | What they ask | Court holding |
 |---|---|---|
@@ -52,7 +55,9 @@ findings a factfinder makes; they are inputs here.
 
 **Not modelled.** The one-third arithmetic on real website content (the caller
 counts); the court's choice of a penalty amount under § 129B.006(c), whose
-factors are listed; § 230; other states' visitors; § 129B.005(a)'s direction
+factors are listed; the Attorney General's "reasonable and necessary attorney's
+fees and costs" (§ 129B.006(d)); § 230; other states' visitors; § 129B.005(a)'s
+direction
 that the chapter not be construed to affect the rights of a news-gathering
 organization (only its definition is given); Penal Code §§ 43.21–43.26,
 which punish obscenity and child pornography; Business & Commerce Code ch. 509
@@ -101,7 +106,7 @@ inductive EntityForm where
   | soleProprietorship
   /-- "other legally recognized business entity" -/
   | otherBusinessEntity
-  /-- A person not doing business as any entity. -/
+  /-- A person not doing business, as a sole proprietorship or otherwise. -/
   | individualNotInBusiness
   /-- Not a business entity, such as a government body. -/
   | notABusinessEntity
@@ -109,7 +114,9 @@ inductive EntityForm where
 
 /-- § 129B.001(1-a): "Commercial entity" includes a corporation, limited
 liability company, partnership, limited partnership, sole proprietorship, or
-other legally recognized business entity. -/
+other legally recognized business entity. "Includes" enlarges and does not
+limit (Gov't Code § 311.005(13)), so the list is not closed: `false` here rests
+on the reading in `CaseLaw.listsNotClosed`. -/
 def commercialEntity : EntityForm → Bool
   | .individualNotInBusiness | .notABusinessEntity => false
   | _ => true
@@ -164,7 +171,9 @@ structure Material where
   recognizableActualPerson : Bool := false
   deriving DecidableEq, Repr
 
-/-- § 129B.001(6): "Sexual material harmful to minors". -/
+/-- § 129B.001(6): "Sexual material harmful to minors" "includes any material
+that" meets (A), (B) and (C). The three are treated as the whole test
+(`CaseLaw.listsNotClosed`). -/
 def harmfulToMinors (m : Material) : Bool :=
   m.appealsToPrurientInterest && m.patentlyOffensive && m.subjects.any listedSubject
     && m.lacksSeriousValueForMinors
@@ -481,8 +490,12 @@ def toolViolatesOn (d : Day) (t : Tool) (g : Gate) : Option Bool :=
 
 /-- Who performed the verification. -/
 inductive Verifier where
-  | theEntity | thirdParty
-  /-- Someone else, such as the visitor's own device maker. -/
+  | theEntity
+  /-- "a third party that performs the age verification" -/
+  | thirdParty
+  /-- Someone who did not perform the required verification, though it holds
+  the information. Anyone outside the entity who did perform it is a
+  `thirdParty`. -/
   | someoneElse
   deriving DecidableEq, Repr
 
@@ -660,7 +673,9 @@ structure PenaltyFacts where
   /-- Days the entity operated the website or made the application available "in
   violation of the age verification requirements". (b)(1) -/
   daysInViolation : Nat
-  /-- Instances of retaining identifying information. (b)(2) -/
+  /-- "$10,000 per instance when the entity retains identifying information".
+  (b)(2) The entity is the one being penalized; on a vendor's copies see
+  `CaseLaw.vendorRetentionPenalty`. -/
   retentionInstances : Nat := 0
   /-- Minors who accessed harmful material "because of the entity's violation of
   the age verification requirements". (b)(3) -/
@@ -771,6 +786,23 @@ def sourceViolationPenalty : OpenQuestion where
     requirements' that § 129B.006(b)(1) and (3) price, so that violating it carries a penalty?"
   assumed := "No: the days and minors counted are those of §§ 129B.002–.003 (`penaltyCeiling`)."
 
+def listsNotClosed : OpenQuestion where
+  sections := [(.CP, "129B.001")]
+  question := "§ 129B.001(1-a), (4) and (6) each say 'includes', which Gov't Code § 311.005(13) \
+    makes a term of enlargement. What outside the listed items is a 'commercial entity' (a \
+    government body, a person not doing business), a 'news-gathering organization', or 'sexual \
+    material harmful to minors'?"
+  assumed := "Nothing: `commercialEntity`, `newsGatheringOrganization` and `harmfulToMinors` answer \
+    yes only for what is listed."
+
+def vendorRetentionPenalty : OpenQuestion where
+  sections := [(.CP, "129B.002"), (.CP, "129B.006")]
+  question := "§ 129B.006(b)(2) sets the amount for instances 'when the entity retains identifying \
+    information'. Do copies kept by a website's verification vendor count against the website, or \
+    only against the vendor?"
+  assumed := "Not decided by any definition: `penaltyCeiling` adds whatever count the caller \
+    attributes to the entity (`PenaltyFacts.retentionInstances`)."
+
 def texasVisitors : OpenQuestion where
   sections := [(.CP, "129B.002")]
   question := "The chapter states no territorial limit. Which visitors must be verified, and does \
@@ -788,6 +820,8 @@ theorem beforeTheStay_settled : Settled beforeTheStay := sorry
 theorem warningsForNonParties_settled : Settled warningsForNonParties := sorry
 theorem biometricMethods_settled : Settled biometricMethods := sorry
 theorem sourceViolationPenalty_settled : Settled sourceViolationPenalty := sorry
+theorem listsNotClosed_settled : Settled listsNotClosed := sorry
+theorem vendorRetentionPenalty_settled : Settled vendorRetentionPenalty := sorry
 theorem texasVisitors_settled : Settled texasVisitors := sorry
 
 end CaseLaw

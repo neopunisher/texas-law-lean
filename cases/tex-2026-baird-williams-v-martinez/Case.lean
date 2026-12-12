@@ -11,7 +11,7 @@ namespace Cases.Tex2026BairdWilliams
 def node : TxLaw.Authority.Node :=
   { key := "tex-2026-baird-williams-v-martinez", kind := .decision
     cite := "Baird/Williams Constr. II, Ltd. v. Martinez, No. 25-1097 (Tex. Dec. 4, 2026)"
-    supplies := "A subcontract putting work under the general contractor's direction, requiring its safety procedures and letting it stop unsafe work gives no contractual control over how the work is done."
+    supplies := "Read as a whole, a subcontract that leaves means and methods to the subcontractor gives the general contractor no contractual control by putting the work under its direction, requiring its safety procedure and letting it stop unsafe work."
     source := "data/raw/scotx/2026-12-04/txt/251097.txt"
     words := "Because Baird didn’t retain a contractual right to control the manner of Amos’s work, Baird owed no duty of care to Martinez under a theory of contractual control."
     restsOn := ["196_SW3d_788", "11_SW3d_153", "89_SW3d_602", "952_SW2d_523", "612_SW3d_289",

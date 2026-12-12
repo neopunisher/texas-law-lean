@@ -29,12 +29,13 @@ He was convicted of capital murder.
 
 - Governing date: 28 February 2000, the day of the draw. The court read
   Gov't Code §§ 411.141–411.154 as they then stood; this project's block reads
-  today's text and has no dated rule for them. The checker does not mark these
-  claims stale, but they say what today's words give, not what the words of 2000
-  gave. The constitutional holdings are not something a statute block can prove.
+  today's text and has no dated rule for them. The checker marks both claims
+  *stale*: they say what today's words give, not what the words of 2000 gave. The constitutional holdings are not something a statute block can prove.
 - `confinedTdcj := true`: the opinion places the draw in a TDCJ unit.
-- What is checked: that today's text still requires a sample from such a person,
-  and that no section requires expunging it when supervision ends.
+- What is checked: that today's text requires a sample from such a person, and
+  that the end of supervision, by itself, is none of the events that require
+  expunging it. The opinion speaks of "certain inmates", so the law of 2000 was
+  narrower than today's; the first claim says nothing about 2000.
 - Under today's §§ 411.146 and 411.1471(d) the collection rules differ
   (for arrestees blood may not be taken); not modelled for 2000.
 

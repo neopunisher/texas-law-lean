@@ -12,13 +12,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The burning was within former § 42.09(a)(3): desecration of a state or national flag (as the jury found and the Dallas court of appeals affirmed)  
   `flagTextOn committed burning = some true`
+  — dated rule: checked against the text in force on 1984-08-22; the 61 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01, PE 39.02; and 35 more
 - ✓ proved: The one-year sentence assessed is within a Class A misdemeanor (§ 42.09(c))  
   `gradeFlagOn committed = some Grade.classA ∧ Option.map maxConfinement (gradeFlagOn committed) = some (Term.years 1)`
+  — dated rule: checked against the text in force on 1984-08-22; the 61 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01, PE 39.02; and 35 more
 - ✓ rejected by the court; the rules agree: Court of appeals (706 S.W.2d 120): section 42.09 may constitutionally be applied, so Johnson may be punished  
   `punishableFlagOn committed burning = some true`
   — the rules give `some false`; the rejected result was `some true`
+  — dated rule: checked against the text in force on 1984-08-22; the 61 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01, PE 39.02; and 35 more
 - ✓ proved: The State's interests do not justify his conviction for political expression: the burning cannot be punished  
   `punishableFlagOn committed burning = some false`
+  — dated rule: checked against the text in force on 1984-08-22; the 61 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01, PE 39.02; and 35 more
 - ✓ proved: The holding is as applied: the recorded holding does not reach a burning that was not political expression  
   `punishableFlagOn committed
     (let __src := burning;
@@ -27,10 +35,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       representationOnly := __src.representationOnly, properDisposal := __src.properDisposal,
       breachOfPeace := __src.breachOfPeace }) =
   some true`
+  — dated rule: checked against the text in force on 1984-08-22; the 61 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01, PE 39.02; and 35 more
 - ✓ proved: Had he burned a dirty or torn flag to dispose of it, he would not have been guilty of desecration  
   `flagTextOn committed disposal = some false`
+  — dated rule: checked against the text in force on 1984-08-22; the 61 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01, PE 39.02; and 35 more
 - ✓ proved: The statute does not permit conviction for words critical of the flag  
   `flagTextOn committed chanting = some false`
+  — dated rule: checked against the text in force on 1984-08-22; the 61 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01, PE 39.02; and 35 more
 
 ## TxLaw.Rules.PE.ChallengedOffenses
 
@@ -77,6 +91,8 @@ date 1984 8 22
 | `ChallengedOffenses.recordingVersionOn` | `none` |  |
 | `ChallengedOffenses.grade2115On` | `none` |  |
 | `ChallengedOffenses.grade2116On` | `none` | § 21.16(g): a Class A misdemeanor as enacted; "state jail felony" from 1 September 2017 (HB 2552). |
+
+**Amended since 1984-08-22** (the offense was committed (22 August 1984, during the Republican National Convention; the day is from a secondary account, not the opinions)); rows that take no date read today's text: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 36.03, PE 42.11; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01, PE 21.06, PE 36.03, PE 39.02, PE 42.11; 2001-09-01 (act): PE 21.01, PE 21.15; 2003-09-01 (act): PE 1.07, PE 21.15; 2005-06-18 H.B. 2228: CR 62.001, PE 33.021; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001; and 38 more
 
 Open questions these results assume an answer to:
 

@@ -26,8 +26,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
         wouldNotHaveRetreated := __src.wouldNotHaveRetreated,
         otherUnlawfullyEnteringActorsHome := __src.otherUnlawfullyEnteringActorsHome }) =
     some false`
+  — dated rule: checked against the text in force on 2020-07-25; the 9 later amendments to its sections are accounted for
+  — other cited sections amended since: 2021-09-01 H.B. 1927: PE 46.02; 2021-09-01 H.B. 2112: PE 46.02; 2021-09-01 S.B. 550: PE 46.02; 2021-09-01 H.B. 957: PE 46.05; and 5 more
 - ✓ proved: On the proclamation's recited account, with the belief found reasonable, § 9.32 justifies it  
   `justifiedOn committed asRecited = some true`
+  — dated rule: checked against the text in force on 2020-07-25; the 9 later amendments to its sections are accounted for
+  — other cited sections amended since: 2021-09-01 H.B. 1927: PE 46.02; 2021-09-01 H.B. 2112: PE 46.02; 2021-09-01 S.B. 550: PE 46.02; 2021-09-01 H.B. 957: PE 46.05; and 5 more
 - ≠ disputed: the text does not give what the court said: Read as complete, the recital of § 9.32(c) in Proclamation No. 2024-0001 (a person 'otherwise lawfully present' need not retreat) reaches one who provoked  
   `noRetreatRequired
     (let __src := asRecited;
@@ -45,6 +49,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   true`
   — why: § 9.32(c) also requires that he not have provoked the other person and not be engaged in criminal activity
   — the rules give `false`, the claim says `true`
+  — other cited sections amended since: 2021-09-01 H.B. 1927: PE 46.02; 2021-09-01 H.B. 2112: PE 46.02; 2021-09-01 S.B. 550: PE 46.02; 2021-09-01 H.B. 957: PE 46.05; and 5 more
 
 ## TxLaw.Rules.PE.SelfDefense
 
@@ -105,8 +110,12 @@ date 2020 7 25
 | `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v2007)` | S.B. 378 § 5(a): an offense is committed before the effective date "if any element of the offense occurs before the effective date", so `d` is the day of the first element. |
 | `SelfDefense.s9_31a_1995` | `false` | Former § 9.31(a): no presumption. (b)–(d) read as now. |
 | `SelfDefense.s9_32a_1995` | `false` | Former § 9.32: (a)(2) "if a reasonable person in the actor's situation would not have retreated", not applied, by former (b), against one committing unlawful entry in the actor's habitation. |
-| `SelfDefense.presumedOn` | `some false` | The presumption on the day: the 1995 text had none. |
-| `SelfDefense.justifiedOn` | `some false` | The justification under the text in force on the day; `none` before 1995. |
+| `SelfDefense.justified_1995` | `false` | §§ 9.31 and 9.32 as the 1995 acts left them. |
+| `SelfDefense.presumedOn` | `some false` | The presumption on the day: the texts before 2007 had none. |
+| `SelfDefense.justifiedOn` | `some false` | The justification under the text in force on the day; `none` before 1974. |
+| `SelfDefense.selfDefenseRaisedOn` | `some true` | `selfDefenseRaised` under the text in force on the day. Whether "a reasonable person in the actor's situation would not have retreated" was for the jury as reasonableness is, so both are taken as found; the 2007 text does not ask the first. |
+
+**Amended since 2020-07-25** (the shooting); rows that take no date read today's text: 2021-09-01 H.B. 1927: PE 46.02; 2021-09-01 H.B. 2112: PE 46.02; 2021-09-01 S.B. 550: PE 46.02; 2021-09-01 H.B. 957: PE 46.05; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 947: PE 19.04; 2025-01-01 H.B. 4504: PE 1.07; 2025-09-01 S.B. 1596: PE 46.05
 
 Open questions these results assume an answer to:
 

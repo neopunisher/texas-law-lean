@@ -10,13 +10,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: 38 items: second degree felony  
+- ◌ stale, holds under today's text: 38 items: second degree felony  
   `punishedAs items false false = Grade.second`
-- ✓ proved: 44 items (only the double count removed): still second degree  
+  — amended since 2014-03-05 and not accounted for: 2019-09-01 H.B. 2697: PE 32.51
+  — other cited sections amended since: 2015-09-01 H.B. 1286: PE 22.04; 2017-09-01 H.B. 3019: PE 22.04; 2021-09-01 S.B. 1354: PE 22.04; 2025-09-01 H.B. 2407: CR 62.102
+- ◌ stale, holds under today's text: 44 items (only the double count removed): still second degree  
   `gradeC itemsOneErrorOnly = Grade.second`
-- ✓ rejected by the court; the rules agree: First degree felony, 50 or more items (the conviction)  
+  — amended since 2014-03-05 and not accounted for: 2019-09-01 H.B. 2697: PE 32.51
+  — other cited sections amended since: 2015-09-01 H.B. 1286: PE 22.04; 2017-09-01 H.B. 3019: PE 22.04; 2021-09-01 S.B. 1354: PE 22.04; 2025-09-01 H.B. 2407: CR 62.102
+- ◌ stale, holds under today's text: First degree felony, 50 or more items (the conviction)  
   `punishedAs items false false = Grade.first`
   — the rules give `Grade.second`; the rejected result was `Grade.first`
+  — amended since 2014-03-05 and not accounted for: 2019-09-01 H.B. 2697: PE 32.51
+  — other cited sections amended since: 2015-09-01 H.B. 1286: PE 22.04; 2017-09-01 H.B. 3019: PE 22.04; 2021-09-01 S.B. 1354: PE 22.04; 2025-09-01 H.B. 2407: CR 62.102
 
 ## TxLaw.Rules.PE.IdentityAndCardFraud
 
@@ -55,6 +61,8 @@ Facts as formalized:
 | `IdentityAndCardFraud.gradeC` | `Grade.second (max Term.years 20, fine ≤ $10000)` | § 32.51(c): the grade by number of items. |
 | `IdentityAndCardFraud.cardB9 .false` | `false` | § 32.31(b)(9): "two or more incomplete credit cards or debit cards that have not been issued to him with intent to complete them without the effective consent of the issuer". |
 | `IdentityAndCardFraud.cardB9 .true` | `true` | § 32.31(b)(9): "two or more incomplete credit cards or debit cards that have not been issued to him with intent to complete them without the effective consent of the issuer". |
+
+**Amended since 2014-03-05** (the offense was committed); rows that take no date read today's text: 2015-09-01 H.B. 1286: PE 22.04; 2017-09-01 H.B. 3019: PE 22.04; 2019-09-01 H.B. 2697: PE 32.51; 2021-09-01 S.B. 1354: PE 22.04; 2025-09-01 H.B. 2407: CR 62.102
 
 Open questions these results assume an answer to:
 

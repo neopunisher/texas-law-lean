@@ -10,21 +10,31 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Welsh: offensive-contact assault is not a lesser-included offense of assault by kicking  
+- ◌ stale, holds under today's text: Welsh: offensive-contact assault is not a lesser-included offense of assault by kicking  
   `lesserIncluded offensiveContact welsh = false`
-- ✓ proved: McKithan: bodily-injury assault is not included in the aggravated sexual assault as charged  
+  — amended since 2006-12-17 and not accounted for: 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
+  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 44 more
+- ◌ stale, holds under today's text: McKithan: bodily-injury assault is not included in the aggravated sexual assault as charged  
   `lesserIncluded bodilyInjury mckithan = false`
-- ✓ proved: McKithan: offensive-contact assault is not included in the aggravated sexual assault as charged  
+  — amended since 2006-12-17 and not accounted for: 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
+  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 44 more
+- ◌ stale, holds under today's text: McKithan: offensive-contact assault is not included in the aggravated sexual assault as charged  
   `lesserIncluded offensiveContact mckithan = false`
-- ✓ proved: Welsh: the requested instruction was rightly refused  
+  — amended since 2006-12-17 and not accounted for: 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
+  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 44 more
+- ◌ stale, holds under today's text: Welsh: the requested instruction was rightly refused  
   `defenseEntitled true offensiveContact welsh
     [{
         denies :=
           ["knows or should reasonably believe the other will regard the contact as offensive or provocative"] }] =
   false`
-- ✓ rejected by the court; the rules agree: Welsh's argument: injury by kicking is equivalent to offensive contact, so (a)(3) is included  
+  — amended since 2006-12-17 and not accounted for: 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
+  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 44 more
+- ◌ stale, holds under today's text: Welsh's argument: injury by kicking is equivalent to offensive contact, so (a)(3) is included  
   `lesserIncluded offensiveContact welsh = true`
   — the rules give `false`; the rejected result was `true`
+  — amended since 2006-12-17 and not accounted for: 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
+  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 44 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -37,7 +47,9 @@ Facts as formalized:
   victim := "complainant",
   elements := ["causes physical contact with another",
                "knows or should reasonably believe the other will regard the contact as offensive or provocative"],
-  attempt := false }
+  attempt := false,
+  averred := [],
+  injuryAverred := 0 }
 ```
 ```lean
 -- welsh : Offense
@@ -46,16 +58,20 @@ Facts as formalized:
   victim := "complainant",
   elements := ["causes physical contact with another", "kicked her with his foot",
                "complainant is a family or household member", "previous family-violence assault conviction"],
-  attempt := false }
+  attempt := false,
+  averred := [],
+  injuryAverred := 0 }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.s3709_1` | `false` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. |
+| `JuryChargeAndPunishment.s3709_1` | `false` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are only what the attempt avers was done. |
 | `JuryChargeAndPunishment.s3709_2` | `false` | art. 37.09(2): differs "only in the respect that a less serious injury or risk of injury to the same person, property, or public interest suffices". |
-| `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". |
+| `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". The states compared are those of § 6.02. *Moore v. State*, 969 S.W.2d 4 (1998), also counted the "sudden passion" of former Penal Code § 19.04; the words make that a further fact, so this does not. |
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
-| `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). |
+| `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. |
+
+**Amended since 2006-12-17** (McKithan's offense was committed); rows that take no date read today's text: 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; 2009-09-01 S.B. 2225: PE 71.02; 2009-09-01 S.B. 554: PE 71.02; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 S.B. 688: CR 37.07, PE 71.02; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3000: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42; and 38 more
 
 Open questions these results assume an answer to:
 
@@ -74,7 +90,9 @@ Facts as formalized:
   injury := 1,
   victim := "complainant",
   elements := [],
-  attempt := false }
+  attempt := false,
+  averred := [],
+  injuryAverred := 0 }
 ```
 ```lean
 -- mckithan : Offense
@@ -84,16 +102,20 @@ Facts as formalized:
   elements := ["penetrated the complainant's sexual organ with a finger", "without consent",
                "compelled by the use of physical force and violence",
                "placed her in fear of imminent serious bodily injury"],
-  attempt := false }
+  attempt := false,
+  averred := [],
+  injuryAverred := 0 }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.s3709_1` | `false` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. |
+| `JuryChargeAndPunishment.s3709_1` | `false` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are only what the attempt avers was done. |
 | `JuryChargeAndPunishment.s3709_2` | `false` | art. 37.09(2): differs "only in the respect that a less serious injury or risk of injury to the same person, property, or public interest suffices". |
-| `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". |
+| `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". The states compared are those of § 6.02. *Moore v. State*, 969 S.W.2d 4 (1998), also counted the "sudden passion" of former Penal Code § 19.04; the words make that a further fact, so this does not. |
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
-| `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). |
+| `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. |
+
+**Amended since 2006-12-17** (McKithan's offense was committed); rows that take no date read today's text: 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; 2009-09-01 S.B. 2225: PE 71.02; 2009-09-01 S.B. 554: PE 71.02; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 S.B. 688: CR 37.07, PE 71.02; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3000: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42; and 38 more
 
 Open questions these results assume an answer to:
 

@@ -24,9 +24,9 @@ open TxLaw.Authority
 def node : Node :=
   { key := "BC-17.45", kind := .statute
     cite := "Tex. Bus. & Com. Code § 17.45(4)"
-    supplies := "A consumer is one who seeks or acquires by purchase or lease any goods or services, other than a business consumer with $25 million or more in assets."
+    supplies := "A consumer is an individual, partnership, corporation, this state or a subdivision or agency of it who seeks or acquires by purchase or lease any goods or services, other than a business consumer that has, or is owned or controlled by a corporation or entity with, assets of $25 million or more."
     source := "data/derived/text/BC.jsonl"
-    words := "who seeks or acquires by purchase or lease, any goods or services, except that the term does not include a business consumer that has assets of $25 million or more" }
+    words := "who seeks or acquires by purchase or lease, any goods or services, except that the term does not include a business consumer that has assets of $25 million or more, or that is owned or controlled by a corporation or entity with assets of $25 million or more." }
 
 def reliefNode : Node :=
   { key := "BC-17.50", kind := .statute

@@ -36,7 +36,18 @@ From the official text (current through 2025).
 * § 1 (written statement) as before 1 September 2013, from the struck words of
   H.B. 2090; § 3(d) from 15 May 1979; § 8 from 1 September 2001; § 9 for
   interrogations from 1 March 2018 (S.B. 1253).
-* Art. 38.23(b) from 1 September 1987.
+* Art. 38.23(b) from 1 September 1987. The exclusion itself (first art. 727a)
+  from 7 June 1925, by the day of the search or of the trial.
+* From 1 January 1966 to 27 August 1967 a written confession needed both the
+  magistrate's warning and the taker's (the 1965 words, quoted in *Charles v.
+  State*, 424 S.W.2d 909).
+* Art. 38.14: who is an accomplice follows the Penal Code on the day of the
+  offense (`accompliceStatusOn`); before 1 January 1974 it took in accessories
+  after the fact.
+* Case law that art. 38.23 reaches as "the Constitution or laws", or that stands
+  beside art. 38.22, is dated where a later decision changed it: *Miranda* and
+  invocation (1966, 1981, 1994), the reach of a find in a car's cabin to its
+  trunk (1982), evidence from unwarned questioning (1997).
 
 **Choices.** Warning (a)(1) or (a)(2) satisfies both. Custody, attenuation and
 corroboration are totality-of-the-circumstances judgments for courts; they are
@@ -50,13 +61,15 @@ whether an affidavit showed probable cause beyond the features of `Warrant`;
 the reasonableness of a detention's length or scope; the weighing in *Brown v.
 Illinois* beyond an intervening event and flagrancy; fruits of a statement that
 violated only art. 38.22; the public-safety exception to *Miranda*; juveniles
-(Family Code § 51.095). This is a reading aid, not legal advice.
+(Family Code § 51.095); corroboration by the cumulative weight of circumstances
+beyond the listed items; former art. 727 before 1966. This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.CR.StatementsAndSuppression
 
 def cites : List (Code × String) :=
-  [(.CR, "38.21"), (.CR, "38.22"), (.CR, "38.23"), (.CR, "38.14"), (.CR, "2B.0202")]
+  [(.CR, "38.21"), (.CR, "38.22"), (.CR, "38.23"), (.CR, "38.14"), (.CR, "2B.0202"),
+   (.CR, "15.03"), (.CR, "45A.105"), (.CR, "18.16"), (.PE, "7.02")]
 
 #guard citesExist cites
 
@@ -79,7 +92,14 @@ structure Custody where
   /-- Probable cause to arrest him was put to him, or he made an admission that
   supplied it, before the statement. -/
   probableCauseManifested : Bool := false
+  /-- At a police station. By itself this decides nothing (*Davis v. State*
+  (Tex. Crim. App. 2007)). -/
   atPoliceStation : Bool := false
+  /-- Circumstances besides the manifested probable cause that would lead a
+  reasonable person to think himself restrained as on arrest, at a station or
+  not: an armed officer alone with him in a patrol car, long questioning,
+  officers controlling where he goes. -/
+  otherRestraintSigns : Bool := false
   /-- He was told he was free to leave, or that he was not under arrest. -/
   toldFreeToLeave : Bool := false
   /-- A routine roadside stop: not custody though he may not drive off. -/
@@ -89,12 +109,13 @@ structure Custody where
 /-- The four situations of *Dowthitt v. State*, 931 S.W.2d 244, 255: deprived
 of freedom in a significant way; told he cannot leave; a situation that would
 make a reasonable person believe his freedom is significantly restricted; and
-probable cause made known to him with nothing said about leaving (here: at the
-station). A traffic stop alone is not custody (*Berkemer*). -/
+probable cause made known to him with nothing said about leaving. The fourth
+"does not automatically establish custody": it takes other circumstances too
+(`otherRestraintSigns`). A traffic stop alone is not custody (*Berkemer*). -/
 def inCustody (c : Custody) : Bool :=
   c.formallyArrested || c.physicallyRestrained || c.gunsDrawnOrSurrounded ||
   (c.toldNotFreeToLeave && !c.routineTrafficStop) ||
-  (c.probableCauseManifested && c.atPoliceStation && !c.toldFreeToLeave)
+  (c.probableCauseManifested && c.otherRestraintSigns && !c.toldFreeToLeave)
 
 /-- To whom he spoke. -/
 inductive Listener where
@@ -117,6 +138,11 @@ inductive Prompt where
   | confrontation
   /-- Name, address, birth date and the like asked to book him. -/
   | bookingQuestion
+  /-- Words or acts "normally attendant to arrest and custody" (*Rhode Island v.
+  Innis*): directions, sobriety tests, whether he understands them (*Jones v.
+  State*, 795 S.W.2d 171), a request for a breath or blood specimen
+  (*McCambridge v. State*, 712 S.W.2d 499). Not interrogation. -/
+  | attendantToArrest
   deriving DecidableEq, Repr
 
 /-- The warnings of § 2(a), as given before the statement. -/
@@ -294,6 +320,9 @@ structure Statement where
   /-- Questioned in a police station or other place of detention (art. 2B.0201(3)). § 9 -/
   inPlaceOfDetention : Bool := false
   goodCause : Option GoodCause := Option.none
+  /-- The day the trial began, where it matters: *Miranda* reaches trials begun
+  after 13 June 1966 though the statement came earlier. -/
+  trialBegan : Option Day := Option.none
   deriving DecidableEq, Repr
 
 /-! ## 2. Art. 38.22, section by section -/
@@ -439,10 +468,15 @@ police fault (*Oursbourn v. State*, 259 S.W.3d 159). Misstating the evidence
 alone does not. -/
 def involuntary (x : Statement) : Bool := coerced x || x.didNotKnowWhatHeSaid
 
-/-- *Miranda* (trials from 13 June 1966): custodial interrogation without the
-four warnings, or without a waiver. It does not ask for the right to terminate. -/
+/-- *Miranda* governs: the statement was made on or after 13 June 1966, or its
+trial began after that day (*Johnson v. New Jersey*, 384 U.S. 719). -/
+def mirandaApplies (made : Day) (x : Statement) : Bool :=
+  decide (date 1966 6 13 ≤ made) || x.trialBegan.any (fun t => decide (date 1966 6 13 < t))
+
+/-- *Miranda*: custodial interrogation without the four warnings, or without a
+waiver. It does not ask for the right to terminate. -/
 def mirandaViolated (made : Day) (x : Statement) : Bool :=
-  decide (date 1966 6 13 ≤ made) && custodialInterrogation x &&
+  mirandaApplies made x && custodialInterrogation x &&
   !((x.warnings.fromMagistrate ||
       (x.warnings.silent && (x.warnings.usedAtTrial || x.warnings.usedInCourt) &&
         x.warnings.lawyerPresent && x.warnings.appointedLawyer)) &&
@@ -450,13 +484,26 @@ def mirandaViolated (made : Day) (x : Statement) : Bool :=
     (x.expresslyWaived || x.answeredAfterWarnings ||
       (x.medium == .written && x.writing.showsWaiver)))
 
-/-- Questioning in custody after a clear invocation. After a request for counsel
-only the accused may reopen (*Edwards v. Arizona*); after silence, a break and
-fresh warnings suffice (*Michigan v. Mosley*). An equivocal remark invokes nothing. -/
-def invocationViolated (x : Statement) : Bool :=
-  inCustody x.custody && x.questionedAfterInvocation && !x.accusedReinitiated &&
-  (x.invocation == .lawyerClear ||
+/-- Further interrogation in custody after an invocation. A volunteered remark
+is not barred (*Miranda*, 384 U.S. at 478; art. 38.22 § 5). After a request for
+counsel only the accused may reopen (*Edwards v. Arizona*, 18 May 1981); before
+that day a later express, understanding waiver was accepted (*Elliott v. State*,
+444 S.W.2d 914). After silence, a break and fresh warnings suffice (*Michigan v.
+Mosley*). An equivocal request for counsel invokes nothing from *Davis v. United
+States* (24 June 1994); before it "indicates in any manner" was read literally
+(*Ochoa v. State*, 573 S.W.2d 796). The day is that of the statement. -/
+def invocationViolatedOn (made : Day) (x : Statement) : Bool :=
+  let waivedBeforeEdwards :=
+    decide (made < date 1981 5 18) && x.expresslyWaived && x.understood
+  mirandaApplies made x && inCustody x.custody && interrogated x &&
+  x.questionedAfterInvocation && !x.accusedReinitiated &&
+  (((x.invocation == .lawyerClear ||
+      (x.invocation == .lawyerEquivocal && decide (made < date 1994 6 24))) &&
+      !waivedBeforeEdwards) ||
     (x.invocation == .silenceClear && !x.freshWarningsAfterBreak))
+
+/-- The same under the current rule. -/
+def invocationViolated (x : Statement) : Bool := invocationViolatedOn (date 2026 9 1) x
 
 /-! ## 4. Is the statement admissible? -/
 
@@ -483,6 +530,15 @@ inductive Bar where
   | listedOffenseUnrecorded
   deriving DecidableEq, Repr
 
+/-- The warnings former art. 38.22 asked a written confession to show. From 1
+January 1966 to 27 August 1967 both: that he "received the warning provided in
+Article 15.17", and it "must further show that the person to whom the confession
+is made warned the accused". Otherwise either is taken to do. -/
+def s3822_formerWarnings (made : Day) (w : Warnings) : Bool :=
+  let byTaker := w.silent && (w.usedAtTrial || w.usedInCourt)
+  if date 1966 1 1 ≤ made ∧ made < date 1967 8 28 then w.fromMagistrate && byTaker
+  else w.fromMagistrate || byTaker
+
 /-- The bars art. 38.22 itself raises, on the day the statement was made. Before
 29 August 1977 the trigger is custody, asked or not, and the bar holds against
 impeachment too. -/
@@ -490,9 +546,7 @@ def statutoryBars (made : Day) (x : Statement) : List Bar :=
   if made < date 1977 8 29 then
     if !inCustody x.custody || x.inCourtOrGrandJury || x.spontaneousAtOffenseOrArrest then []
     else if x.medium == .written then
-      if x.writing.signed && x.writing.showsWarnings &&
-          (x.warnings.fromMagistrate ||
-            (x.warnings.silent && (x.warnings.usedAtTrial || x.warnings.usedInCourt)))
+      if x.writing.signed && x.writing.showsWarnings && s3822_formerWarnings made x.warnings
       then [] else [.custodialConfession1965]
     else if s3822_3c x then [] else [.custodialConfession1965]
   else
@@ -519,7 +573,7 @@ never involuntariness. -/
 def barsOn (made : Day) (x : Statement) : List Bar :=
   (if involuntary x then [.involuntary] else []) ++
   (if mirandaViolated made x && x.offeredFor == .caseInChief then [.miranda] else []) ++
-  (if invocationViolated x && x.offeredFor == .caseInChief then [.invocation] else []) ++
+  (if invocationViolatedOn made x && x.offeredFor == .caseInChief then [.invocation] else []) ++
   statutoryBars made x
 
 /-- Is the statement admissible against the accused, on the text in force when
@@ -613,6 +667,13 @@ structure Warrant where
   magistrateMisled : Bool := false
   /-- The officer stayed within what the warrant allowed. -/
   executedWithinScope : Bool := true
+  /-- An arrest warrant a magistrate issued on an offense committed within his
+  view, which needs no complaint (arts. 15.03(a)(1), 45A.105; former art.
+  45.103). -/
+  onMagistratesView : Bool := false
+  /-- Without what an unlawful earlier step found, the affidavit shows no
+  probable cause. -/
+  restsOnUnlawfulPriorStep : Bool := false
   deriving DecidableEq, Repr
 
 /-- One item of evidence and how it was got. -/
@@ -635,11 +696,15 @@ structure Evidence where
   emergency : Bool := false
   /-- A search made with, and limited to the reach of, a lawful arrest. -/
   incidentToLawfulArrest : Bool := false
-  /-- Contraband or evidence seen or smelled in the vehicle or on the person. -/
+  /-- Contraband or evidence seen or smelled in the vehicle or on the person. A
+  find in the passenger compartment is entered here; `lockedTrunk` says the
+  search went to the trunk. -/
   sawOrSmelledContraband : Bool := false
   /-- Inventory of a lawfully impounded vehicle under department procedure. -/
   inventory : Bool := false
-  /-- Seen from a place the officer had a right to be. -/
+  /-- Seen from a place the officer had a right to be, and "immediately
+  apparent" as evidence or contraband (*Brown v. State*, quoted in *Gonzales v.
+  State* (1983)). -/
   plainView : Bool := false
   abandoned : Bool := false
   /-- Getting it was itself an offense or broke a statute that governs how such
@@ -661,45 +726,100 @@ structure Evidence where
   independentSource : Bool := false
   /-- It would have been found anyway. -/
   wouldHaveBeenFound : Bool := false
+  /-- A pat-down for weapons going no further than a search for weapons needs;
+  `specificFacts` then means facts that he is armed and dangerous (*Terry v.
+  Ohio*). -/
+  weaponsFrisk : Bool := false
+  /-- Probable cause, from something other than what was seen or smelled there,
+  that the part of the vehicle searched held contraband or evidence (*Carroll v.
+  United States*). -/
+  probableCause : Bool := false
+  /-- The part of the vehicle searched was its trunk. -/
+  lockedTrunk : Bool := false
+  /-- What was searched was a closed container found in the vehicle. -/
+  closedContainer : Bool := false
+  /-- Art. 18.16: "reasonable ground to believe the property is stolen, and the
+  seizure ... openly made and the proceedings had without delay". -/
+  seizedAsStolen : Bool := false
+  /-- He had a lawful right to reach what he saw: already lawfully inside, or it
+  lay where anyone may go (*Keehn v. State*, 279 S.W.3d 330). -/
+  rightOfAccess : Bool := false
+  /-- A witness's identification of the accused at trial, from his own view of
+  the offense. -/
+  inCourtIdentification : Bool := false
+  /-- The violation played no part in getting it. -/
+  noCausalConnection : Bool := false
+  /-- It grew out of an admission lawfully obtained before the illegality
+  (*Dowthitt v. State*, 931 S.W.2d 244). -/
+  followsLawfulAdmission : Bool := false
+  /-- The day the trial began, for a search before the exclusion statute. -/
+  trialBegan : Option Day := Option.none
   deriving DecidableEq, Repr
 
 /-- A warrant good on its features. -/
 def validWarrant (w : Warrant) : Bool :=
-  w.neutralMagistrate && w.affidavitSworn && w.statesFacts && w.linksToTarget &&
-  !w.formalDefect && !w.restsOnUnsettledPriorStep && !w.magistrateMisled &&
-  w.executedWithinScope
+  w.neutralMagistrate &&
+  (w.onMagistratesView || (w.affidavitSworn && w.statesFacts && w.linksToTarget)) &&
+  !w.formalDefect && !w.restsOnUnsettledPriorStep && !w.restsOnUnlawfulPriorStep &&
+  !w.magistrateMisled && w.executedWithinScope
 
-/-- A lawful ground for what the officer did. A mandatory-draw statute is no
-ground for blood (*State v. Villarreal*, 475 S.W.3d 784); arrest is no ground
-for searching a telephone (*Riley v. California*). -/
-def justified (e : Evidence) : Bool :=
+/-- A lawful ground, on the day, for what the officer did. A mandatory-draw
+statute is no ground for blood (*State v. Villarreal*, 475 S.W.3d 784); arrest
+is no ground for searching a telephone (*Riley v. California*). Plain view does
+not open a home without a right of access (*State v. Betts*, 397 S.W.3d 198). An
+inventory does not open a closed container (*Autran v. State*, 887 S.W.2d 31,
+a plurality on this ground; `CaseLaw.inventoryContainers`). Before 1 June 1982
+a small find in the passenger compartment did not alone reach the trunk (*Gill
+v. State*, 625 S.W.2d 307). -/
+def justifiedOn (obtained : Day) (e : Evidence) : Bool :=
   let warrant := e.warrant.any validWarrant
   let consent := e.consent && !e.consentAfterThreat
+  let seen := e.sawOrSmelledContraband && !(e.lockedTrunk && decide (obtained < date 1982 6 1))
   e.abandoned ||
   match e.act with
   | .stop => warrant || consent || e.sawTrafficViolation || e.offenseInView || e.specificFacts
   | .arrest => warrant || e.offenseInView || e.sawTrafficViolation || e.suspiciousPlaceOrEscaping
-  | .homeSearch => warrant || consent || e.emergency || e.plainView || e.incidentToLawfulArrest
+  | .homeSearch =>
+      warrant || consent || e.emergency || (e.plainView && e.rightOfAccess) ||
+      e.incidentToLawfulArrest
   | .vehicleSearch =>
-      warrant || consent || e.sawOrSmelledContraband || e.incidentToLawfulArrest ||
-      e.inventory || e.plainView
+      warrant || consent || seen || e.probableCause || e.incidentToLawfulArrest ||
+      (e.inventory && !e.closedContainer) || e.plainView || e.seizedAsStolen
   | .personSearch =>
-      warrant || consent || e.incidentToLawfulArrest || e.sawOrSmelledContraband || e.plainView
+      warrant || consent || e.incidentToLawfulArrest || e.sawOrSmelledContraband || e.plainView ||
+      (e.weaponsFrisk && e.specificFacts)
   | .phoneSearch => warrant || consent || e.emergency
   | .bloodDraw => warrant || consent || e.emergency
   | .questioning => true
   | .other => true
 
+/-- The same under the current rules. -/
+def justified (e : Evidence) : Bool := justifiedOn (date 2026 9 1) e
+
 /-- (a) "obtained by an officer or other person in violation of any provisions
-of the Constitution or laws". A private person is bound by statutes, not by the
-search clauses (*State v. Johnson*, 939 S.W.2d 586). *Miranda* failures alone
-are not "illegally obtained" for art. 38.23 (*McDonald v. State*, Tex. Crim.
-App. 2026). -/
-def violation (e : Evidence) : Bool :=
-  if e.act == .questioning && e.onlyUnwarned && !e.coercedStatement && !e.brokeStatute then false
+of the Constitution or laws", on the day. A private person is bound by statutes,
+not by the search clauses (*State v. Johnson*, 939 S.W.2d 586). A *Miranda*
+failure alone is not "illegally obtained" for art. 38.23 (*Baker v. State*, 956
+S.W.2d 19; *Contreras v. State*, 312 S.W.3d 566, 582). Before 1997 such
+evidence was kept out (*Ancira v. State*, 516 S.W.2d 924;
+`CaseLaw.unwarnedBeforeBaker`). -/
+def violationOn (obtained : Day) (e : Evidence) : Bool :=
+  if e.act == .questioning && e.onlyUnwarned && !e.coercedStatement && !e.brokeStatute then
+    e.getter == .peaceOfficer &&
+    decide (date 1966 6 13 ≤ obtained) && decide (obtained < date 1997 1 1)
   else match e.getter with
-    | .peaceOfficer => !justified e || e.brokeStatute || e.coercedStatement
+    | .peaceOfficer => !justifiedOn obtained e || e.brokeStatute || e.coercedStatement
     | .privatePerson => e.brokeStatute
+
+/-- The same under the current rules. -/
+def violation (e : Evidence) : Bool := violationOn (date 2026 9 1) e
+
+/-- "obtained ... in violation": there is no exclusion without a causal
+connection between the violation and getting the evidence (*Gonzales v. State*,
+67 S.W.3d 910). A witness's in-court identification is not got by an unlawful
+arrest alone (*Lujan v. State*, 428 S.W.2d 336). -/
+def obtainedByViolation (e : Evidence) : Bool :=
+  !e.noCausalConnection && !(e.inCourtIdentification && e.act == .arrest)
 
 /-- The accused may complain only of a violation of his own rights
 (*Fuller v. State*, 829 S.W.2d 191). -/
@@ -712,19 +832,28 @@ with no facts, a known defect or a misled magistrate. -/
 def s3823b (e : Evidence) : Bool :=
   e.getter == .peaceOfficer && !e.brokeStatute && !e.coercedStatement &&
   e.warrant.any fun w =>
-    w.neutralMagistrate && w.affidavitSworn && w.statesFacts && w.linksToTarget &&
+    w.neutralMagistrate &&
+    (w.onMagistratesView || (w.affidavitSworn && w.statesFacts && w.linksToTarget)) &&
+    !w.restsOnUnlawfulPriorStep &&
     !w.officerKnewDefect && !w.magistrateMisled && w.executedWithinScope
 
-/-- The taint is broken: an intervening event and no flagrant misconduct (*State
-v. Mazuca*, 375 S.W.3d 294), or an independent lawful source (*Wehrenberg v.
-State*, 416 S.W.3d 458). Inevitable discovery is no answer (*State v.
-Daugherty*, 931 S.W.2d 268). -/
+/-- The taint is broken: an intervening event, or evidence grown out of an
+earlier lawful admission, and no flagrant misconduct (*State v. Mazuca*, 375
+S.W.3d 294; *Dowthitt v. State*, 931 S.W.2d 244), or an independent lawful
+source (*Wehrenberg v. State*, 416 S.W.3d 458). Inevitable discovery is no
+answer (*State v. Daugherty*, 931 S.W.2d 268). -/
 def taintBroken (e : Evidence) : Bool :=
-  (e.interveningEvent && !e.flagrantMisconduct) || e.independentSource
+  ((e.interveningEvent || e.followsLawfulAdmission) && !e.flagrantMisconduct) ||
+  e.independentSource
 
-/-- Art. 38.23 keeps the evidence out, as the text stood when it was obtained. -/
+/-- Art. 38.23 keeps the evidence out, as the text stood when it was obtained.
+Its source, art. 727a, took effect 7 June 1925 and governed trials from then
+(*Odenthal v. State*, 106 Tex. Crim. 1); before, *Welchek v. State* let such
+evidence in. -/
 def excludedOn (obtained : Day) (e : Evidence) : Bool :=
-  violation e && standing e && !taintBroken e &&
+  (decide (date 1925 6 7 ≤ obtained) ||
+    e.trialBegan.any (fun t => decide (date 1925 6 7 ≤ t))) &&
+  violationOn obtained e && obtainedByViolation e && standing e && !taintBroken e &&
   !(decide (date 1987 9 1 ≤ obtained) && s3823b e)
 
 /-- The same under the current text. -/
@@ -759,6 +888,16 @@ structure Witness where
   participationDisputed : Bool := false
   /-- Was there, knew, failed to report, or helped conceal only afterwards. -/
   onlyPresentKnewOrHelpedAfter : Bool := false
+  /-- Liable under Penal Code § 7.02(b): agreed to commit one felony, and this
+  one was committed in furtherance of it and should have been anticipated,
+  "though having no intent to commit it". -/
+  liableAsConspirator : Bool := false
+  /-- Knowing of the offense, did something unlawful about it afterwards: hid
+  the offender, dealt in the goods. It counts only for offenses before 1 January
+  1974. -/
+  unlawfulPartAfter : Bool := false
+  /-- The State called him and relies on his testimony. -/
+  calledByState : Bool := true
   deriving DecidableEq, Repr
 
 inductive AccompliceStatus where
@@ -769,13 +908,23 @@ inductive AccompliceStatus where
   deriving DecidableEq, Repr
 
 /-- An accomplice is one who could be charged with the offense or a lesser
-included one. Presence, knowledge and help only afterwards do not make one.
-Juveniles are included (*Blake v. State*, 971 S.W.2d 451). -/
-def accompliceStatus (w : Witness) : AccompliceStatus :=
+included one, as a direct party or as a conspirator (§ 7.02(b); *Zamora v.
+State*, 411 S.W.3d 504). Presence, knowledge and help only afterwards do not
+make one. Before 1 January 1974 the Penal Code also had accessories after the
+fact, and an accomplice witness was anyone connected with the crime as
+principal, accomplice or accessory by an unlawful act or omission before,
+during or after it (stated in *Paulus v. State*, 633 S.W.2d 827). Juveniles are
+included (*Blake v. State*, 971 S.W.2d 451). The day is the day of the
+offense. -/
+def accompliceStatusOn (offense : Day) (w : Witness) : AccompliceStatus :=
   if w.chargedSameOrLesser then .asMatterOfLaw
-  else if w.affirmativeAct && w.sharedIntent then
+  else if (w.affirmativeAct && w.sharedIntent) || w.liableAsConspirator ||
+      (decide (offense < date 1974 1 1) && w.unlawfulPartAfter) then
     if w.participationDisputed then .questionOfFact else .asMatterOfLaw
   else .notAccomplice
+
+/-- The same for an offense under the present Penal Code. -/
+def accompliceStatus (w : Witness) : AccompliceStatus := accompliceStatusOn (date 2026 9 1) w
 
 /-- A piece of evidence other than the accomplice's testimony. -/
 inductive Item where
@@ -787,6 +936,9 @@ inductive Item where
   | fruitsOrWeapon
   /-- His own confession or incriminating admission. -/
   | ownAdmission
+  /-- His own call, writing or payment, proved by others, that concerns the
+  arranging of the offense or the victim's movements. -/
+  | tiedToPreparation
   /-- With the accomplice at or near the time and place of the offense. -/
   | withAccompliceNearOffense
   | presentNearScene
@@ -803,7 +955,7 @@ inductive Item where
 
 /-- Connects by itself. -/
 def Item.connects : Item → Bool
-  | .eyewitness | .physicalTrace | .fruitsOrWeapon | .ownAdmission => true
+  | .eyewitness | .physicalTrace | .fruitsOrWeapon | .ownAdmission | .tiedToPreparation => true
   | _ => false
 
 def Item.proximity : Item → Bool
@@ -811,7 +963,9 @@ def Item.proximity : Item → Bool
   | _ => false
 
 /-- "other evidence tending to connect the defendant with the offense
-committed": a direct link, or presence near the offense with suspicious
+committed": a direct link (including the accused's own acts in arranging it, so
+that one who never came near the scene can be connected: *Paulus v. State*, 633
+S.W.2d 827), or presence near the offense with suspicious
 circumstances (*Smith v. State*, 332 S.W.3d 425; *Malone v. State*, 253 S.W.3d
 253). Presence, motive or association alone do not; the other evidence need
 not prove guilt. "the corroboration is not sufficient if it merely shows the
@@ -820,33 +974,46 @@ def tendsToConnect (items : List Item) : Bool :=
   items.any Item.connects ||
   (items.any Item.proximity && items.contains .suspiciousConduct)
 
-/-- Does art. 38.14 ask for corroboration of this witness? -/
-def corroborationRequired (w : Witness) : Bool :=
-  w.testifiesAtTrial && !w.onlyExtraneousAtPunishment &&
-  accompliceStatus w == .asMatterOfLaw
+/-- Does art. 38.14 ask for corroboration of this witness, for an offense on
+that day? A conviction is had "upon the testimony" the State relies on: a
+witness the State did not call needs none (*Selman v. State*, 807 S.W.2d 310). -/
+def corroborationRequiredOn (offense : Day) (w : Witness) : Bool :=
+  w.testifiesAtTrial && !w.onlyExtraneousAtPunishment && w.calledByState &&
+  accompliceStatusOn offense w == .asMatterOfLaw
+
+/-- The same for an offense under the present Penal Code. -/
+def corroborationRequired (w : Witness) : Bool := corroborationRequiredOn (date 2026 9 1) w
 
 /-- "A conviction cannot be had upon the testimony of an accomplice unless
 corroborated". Where status is for the jury it may find him no accomplice, so
 the evidence is not insufficient as a matter of law. -/
+def maySustainConvictionOn (offense : Day) (w : Witness) (items : List Item) : Bool :=
+  !corroborationRequiredOn offense w || tendsToConnect items
+
+/-- The same for an offense under the present Penal Code. -/
 def maySustainConviction (w : Witness) (items : List Item) : Bool :=
-  !corroborationRequired w || tendsToConnect items
+  maySustainConvictionOn (date 2026 9 1) w items
 
 /-- What the jury is told about the witness. -/
 inductive AccompliceCharge where
   | instructAccomplice | submitStatusToJury | none
   deriving DecidableEq, Repr
 
-def accompliceCharge (w : Witness) : AccompliceCharge :=
-  if !w.testifiesAtTrial || w.onlyExtraneousAtPunishment then .none
-  else match accompliceStatus w with
+def accompliceChargeOn (offense : Day) (w : Witness) : AccompliceCharge :=
+  if !w.testifiesAtTrial || w.onlyExtraneousAtPunishment || !w.calledByState then .none
+  else match accompliceStatusOn offense w with
     | .asMatterOfLaw => .instructAccomplice
     | .questionOfFact => .submitStatusToJury
     | .notAccomplice => .none
 
+/-- The same for an offense under the present Penal Code. -/
+def accompliceCharge (w : Witness) : AccompliceCharge := accompliceChargeOn (date 2026 9 1) w
+
 /-! ## 8. Dated sections -/
 
 /-- Art. 38.22: §§ 1–3, 8 and 9 are dated as the module doc says. Art. 38.23:
-(b) from 1987. Art. 38.14 is unchanged since 1965. Art. 38.21: voluntariness is
+(b) from 1987, the exclusion from 1925. Art. 38.14 is unchanged since 1965;
+who is an accomplice is dated by offense. Art. 38.21: voluntariness is
 applied alike at all dates, as due process and case law require. Art.
 2B.0202(a) restates former art. 2.32(b) without substantive change (H.B. 4504). -/
 def versioned : List (Code × String) :=
@@ -909,9 +1076,16 @@ example : bars { recordedConfession with
 example : bars { recordedConfession with
     invocation := .lawyerClear, questionedAfterInvocation := true } = [.invocation] := by decide
 
-/-- "Maybe I should get a lawyer" invokes nothing. -/
+/-- "Maybe I should get a lawyer" invokes nothing, since 1994. -/
 example : admissible { recordedConfession with
     invocation := .lawyerEquivocal, questionedAfterInvocation := true } = true := by decide
+
+example : invocationViolatedOn (date 1976 7 12) { recordedConfession with
+    invocation := .lawyerEquivocal, questionedAfterInvocation := true } = true := by decide
+
+/-- Probable cause made known at the station is not custody by itself. -/
+example : inCustody { probableCauseManifested := true, atPoliceStation := true } = false := by
+  decide
 
 /-- An unrecorded statement that led police to a weapon they did not know of is
 saved from § 3(a) by § 3(c), and barred by § 9 in a murder case since 2018. -/
@@ -956,12 +1130,30 @@ example : excluded { act := .bloodDraw, warrant := some { affidavitSworn := fals
 example : excluded { getter := .privatePerson, brokeStatute := true } = true := by decide
 example : excluded { getter := .privatePerson, act := .homeSearch } = false := by decide
 
+/-- A warrant on the justice's own view needs no oath; one on a complaint does. -/
+example : validWarrant { affidavitSworn := false, onMagistratesView := true } = true := by decide
+example : validWarrant { affidavitSworn := false } = false := by decide
+
+/-- A frisk on facts that he is armed; opening a matchbox is not a frisk. -/
+example : excluded { act := .personSearch, weaponsFrisk := true, specificFacts := true } = false := by
+  decide
+example : excluded { act := .personSearch, specificFacts := true } = true := by decide
+
+/-- Contraband seen from the street does not open the yard. -/
+example : excluded { act := .homeSearch, plainView := true } = true := by decide
+
 /-- A codefendant and the body do not convict; presence plus flight may. -/
 example : maySustainConviction { chargedSameOrLesser := true }
     [.anotherAccomplice, .offenseOccurred, .motiveOrOpportunity] = false := by decide
 example : maySustainConviction { chargedSameOrLesser := true }
     [.withAccompliceNearOffense, .suspiciousConduct] = true := by decide
 example : maySustainConviction { onlyPresentKnewOrHelpedAfter := true } [] = true := by decide
+
+/-- A dealer in the stolen goods needed corroboration before 1974. -/
+example : maySustainConvictionOn (date 1967 1 11) { unlawfulPartAfter := true } [] = false := by
+  decide
+example : maySustainConvictionOn (date 1975 1 11) { unlawfulPartAfter := true } [] = true := by
+  decide
 
 namespace CaseLaw
 
@@ -983,6 +1175,53 @@ def section9Impeachment : OpenQuestion where
   assumed := "Yes: § 9 applies \"notwithstanding any other provision of this article\"."
 
 theorem section9Impeachment_settled : Settled section9Impeachment := sorry
+
+/-- `invocationViolatedOn`. -/
+def equivocalBeforeDavis : OpenQuestion where
+  sections := [(.CR, "38.22")]
+  question := "Before Davis v. United States (1994), did an equivocal mention of counsel stop all \
+    questioning in Texas, or allow questions to clarify it?"
+  assumed := "It stopped questioning, as in Ochoa v. State (1978)."
+
+theorem equivocalBeforeDavis_settled : Settled equivocalBeforeDavis := sorry
+
+/-- `violationOn`. -/
+def unwarnedBeforeBaker : OpenQuestion where
+  sections := [(.CR, "38.23")]
+  question := "From what day does a failure of Miranda warnings alone stop excluding, under art. \
+    38.23, what was got by the questioning?"
+  assumed := "From 1997, the year of Baker v. State (its day is not used; 1 January stands for it); \
+    before, such evidence is excluded, as in Ancira v. State (1974)."
+
+theorem unwarnedBeforeBaker_settled : Settled unwarnedBeforeBaker := sorry
+
+/-- `justifiedOn`. -/
+def trunkAfterRoss : OpenQuestion where
+  sections := [(.CR, "38.23")]
+  question := "Since United States v. Ross (1 June 1982), does contraband seen or smelled in the \
+    passenger compartment alone justify searching the trunk?"
+  assumed := "Yes; before that day, no (Gill v. State)."
+
+theorem trunkAfterRoss_settled : Settled trunkAfterRoss := sorry
+
+/-- `justifiedOn`. -/
+def inventoryContainers : OpenQuestion where
+  sections := [(.CR, "38.23")]
+  question := "May an inventory open a closed container where department policy provides for it? \
+    Florida v. Wells allows it under the Fourth Amendment; the plurality in Autran v. State does not \
+    under art. I, § 9."
+  assumed := "No: an inventory never justifies opening a closed container."
+
+theorem inventoryContainers_settled : Settled inventoryContainers := sorry
+
+/-- `justifiedOn`. -/
+def stolenPropertySearch : OpenQuestion where
+  sections := [(.CR, "38.23"), (.CR, "18.16")]
+  question := "Art. 18.16 speaks of seizing stolen property. Does it also let an officer open a \
+    vehicle he has reasonable ground to believe stolen?"
+  assumed := "Yes, as in Taylor v. State (1967)."
+
+theorem stolenPropertySearch_settled : Settled stolenPropertySearch := sorry
 
 end CaseLaw
 

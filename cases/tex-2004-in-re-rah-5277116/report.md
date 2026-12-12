@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Timely: filed not later than the fourth anniversary of the decree  
   `verdict decree jojola = some true`
-  — amended since 2001-09-26 and not accounted for: 2003-09-01 (act): FA 160.204; 2011-09-01 S.B. 502: FA 160.607, FA 160.609; 2015-04-02 S.B. 219: FA 160.204
-  — other cited sections amended since: 2003-09-01 (act): FA 160.602; 2005-09-01 H.B. 209: FA 160.308; 2005-09-01 H.B. 307: FA 160.608; 2007-09-01 S.B. 228: FA 160.102; and 3 more
+  — amended since 2001-09-26 and not accounted for: 2003-09-01 (act): FA 160.204, FA 160.607; 2011-09-01 S.B. 502: FA 160.607, FA 160.609; 2015-04-02 S.B. 219: FA 160.204
+  — other cited sections amended since: 2003-09-01 (act): FA 160.602, FA 160.608; 2005-09-01 H.B. 209: FA 160.308; 2005-09-01 H.B. 307: FA 160.608; 2007-09-01 S.B. 228: FA 160.102; and 3 more
 - ◌ stale, holds under today's text: The petition is untimely under § 160.609(b)  
   `verdict decree jojola = some false`
   — the rules give `some true`; the rejected result was `some false`
-  — amended since 2001-09-26 and not accounted for: 2003-09-01 (act): FA 160.204; 2011-09-01 S.B. 502: FA 160.607, FA 160.609; 2015-04-02 S.B. 219: FA 160.204
-  — other cited sections amended since: 2003-09-01 (act): FA 160.602; 2005-09-01 H.B. 209: FA 160.308; 2005-09-01 H.B. 307: FA 160.608; 2007-09-01 S.B. 228: FA 160.102; and 3 more
+  — amended since 2001-09-26 and not accounted for: 2003-09-01 (act): FA 160.204, FA 160.607; 2011-09-01 S.B. 502: FA 160.607, FA 160.609; 2015-04-02 S.B. 219: FA 160.204
+  — other cited sections amended since: 2003-09-01 (act): FA 160.602, FA 160.608; 2005-09-01 H.B. 209: FA 160.308; 2005-09-01 H.B. 307: FA 160.608; 2007-09-01 S.B. 228: FA 160.102; and 3 more
 - ◌ stale, holds under today's text: Dated from the 27 August 1997 hearing, the petition would be late  
   `verdict hearing jojola = some false`
-  — amended since 2001-09-26 and not accounted for: 2003-09-01 (act): FA 160.204; 2011-09-01 S.B. 502: FA 160.607, FA 160.609; 2015-04-02 S.B. 219: FA 160.204
-  — other cited sections amended since: 2003-09-01 (act): FA 160.602; 2005-09-01 H.B. 209: FA 160.308; 2005-09-01 H.B. 307: FA 160.608; 2007-09-01 S.B. 228: FA 160.102; and 3 more
+  — amended since 2001-09-26 and not accounted for: 2003-09-01 (act): FA 160.204, FA 160.607; 2011-09-01 S.B. 502: FA 160.607, FA 160.609; 2015-04-02 S.B. 219: FA 160.204
+  — other cited sections amended since: 2003-09-01 (act): FA 160.602, FA 160.608; 2005-09-01 H.B. 209: FA 160.308; 2005-09-01 H.B. 307: FA 160.608; 2007-09-01 S.B. 228: FA 160.102; and 3 more
 
 ## TxLaw.Rules.FA.ParentagePresumptionAndLimits
 
@@ -56,7 +56,7 @@ Facts as formalized:
 | `ParentagePresumptionAndLimits.limits` | `[FA.ParentagePresumptionAndLimits.Limit.notLaterThan 20010926]` | The limits of §§ 160.607 and 160.609 that reach this proceeding. |
 | `ParentagePresumptionAndLimits.verdict` | `some true` | Is the proceeding in time? `none` when §§ 160.606–160.609 set no period for it at all. **A choice:** when more than one limit reaches the proceeding, it must meet each, since each is worded as a restriction ("shall", "must", "only"); see `presumed_and_acknowledged_two_deadlines`. |
 
-**Amended since 2001-09-26** (the petition to contest paternity was filed); rows that take no date read today's text: 2003-09-01 (act): FA 160.204, FA 160.602; 2005-09-01 H.B. 209: FA 160.308; 2005-09-01 H.B. 307: FA 160.608; 2007-09-01 S.B. 228: FA 160.102; 2011-09-01 S.B. 502: FA 160.302, FA 160.307, FA 160.308, FA 160.607, FA 160.608, FA 160.609; 2015-04-02 S.B. 219: FA 160.204, FA 160.302, FA 160.305, FA 160.307; 2015-09-01 S.B. 1726: FA 160.302
+**Amended since 2001-09-26** (the petition to contest paternity was filed); rows that take no date read today's text: 2003-09-01 (act): FA 160.204, FA 160.602, FA 160.607, FA 160.608; 2005-09-01 H.B. 209: FA 160.308; 2005-09-01 H.B. 307: FA 160.608; 2007-09-01 S.B. 228: FA 160.102; 2011-09-01 S.B. 502: FA 160.302, FA 160.307, FA 160.308, FA 160.607, FA 160.608, FA 160.609; 2015-04-02 S.B. 219: FA 160.204, FA 160.302, FA 160.305, FA 160.307; 2015-09-01 S.B. 1726: FA 160.302
 
 Open questions these results assume an answer to:
 

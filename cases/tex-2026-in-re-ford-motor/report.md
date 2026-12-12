@@ -35,7 +35,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `Rule91a.mustDismiss motion fraudClaim = true`
 - ✓ proved: The DTPA does not reach Ford for the advice  
   `UpstreamDtpa.reaches adviceLink = false`
-- ✓ proved: Nor for the advertising  
+- ✓ proved: Nor for the advertising (inferred; the Court does not discuss it here)  
   `UpstreamDtpa.reaches advertisingLink = false`
 - ✓ proved: The DTPA claim must be dismissed  
   `Rule91a.mustDismiss motion dtpaClaim = true`

@@ -54,7 +54,7 @@ Results checked:
 
 Claims 1 and 3 hold.
 
-**Claim 2 fails, and this looks like a real finding.** The block gives $14,426:
+**Claim 2 is disputed.** The block gives $14,426:
 it reads "not more than three times the amount of economic damages" as a
 ceiling on the total, so the additional damages on a knowing finding are at
 most twice economic damages (`knowing_additional`). The court put the cap on
@@ -69,16 +69,17 @@ award not more than three times the amount of economic damages". § 17.50(h),
 which calls (b)(1) "a total of not more than three times actual damages",
 supports the block. The court's sentences are brief, were not the point in
 dispute (the appeal turned on the fraud award) and did not discuss (h). The
-block docstring says its reading "is not a free choice" and records no open
-question on total versus additional; it should at least record one, citing this
-case. Left failing, not disputed.
+block now records the other reading as the open question
+`multipleIsTotalOrAdditional`, citing this case. The claim is `#disputed`, and
+reads the dated rule `additionalOn` (claim accrued 2002, so today's (b)(1)).
 
-Claim 4 does not hold under today's text: § 17.47(c)(1) now says $10,000 per
-violation; before Acts 2019, 86th Leg., ch. 237 it allowed $20,000. That claim
-is stale, not a finding.
+Claim 4 holds under the text then in force. § 17.47(c)(1) now says $10,000 per
+violation; S.B. 2140 (Acts 2019, 86th Leg., ch. 237) struck "$20,000", and
+keeps the old limit for an action the State filed before 1 September 2019
+(`c1MaxOn`). The claim is dated by the decision day, 22 December 2006, since no
+State action was filed.
 
 The checker marks claims on §§ 17.50 and 41.008 stale because of later
-amendments. The 2005 change to § 17.50 moved the insurance reference to
-chapter 541 and did not touch (b)(1) (from the source note and the block's
-text; the 2002 text is not in the corpus), so claim 2's failure is not
-explained by it.
+amendments. The 2005 change to § 17.50 (H.B. 2018 § 11.102, in
+`data/raw/session-laws/79R/HB02018F.htm`) amended only subsection (a), so
+claim 2's disagreement is not explained by it.

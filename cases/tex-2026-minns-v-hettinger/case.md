@@ -10,7 +10,7 @@
 During the COVID-19 pandemic the SBA made emergency business loans. Kelly
 Hettinger alleges that her ex-husband Andrew used her identifying information
 without her knowledge to obtain loans against several of her businesses. She
-retained attorney Michael Minns, who contacted the SBA for her. Andrew sued
+says she retained attorney Michael Minns, who contacted the SBA for her. Andrew sued
 both for defamation, alleging that they made false statements to an SBA
 employee indicating he was filing false or fraudulent loan applications, and
 that the SBA black-listed him as a result. Both moved to dismiss under the
@@ -34,15 +34,19 @@ defenses (§ 27.005(d)).
   SBA, and that a report of fraud on the government concerns the public. The
   second is this decision's own rule (`fraudReportConcernsPublic`), not one
   taken from an earlier authority.
+- So the public-concern point is judgment entered as an input: the claims on
+  § 27.001(3) and (7) only carry it through. "Based on or in response to" is
+  likewise read off the one fact that Andrew sues on the statements themselves.
 - Kelly and Minns are formalized as one speaker; the Court treats them alike.
 - Nothing is claimed about whether the motions should be granted.
 
 ## Doubts about the opinion
 
 - *D Magazine*, 529 S.W.3d at 441, is cited "treating" welfare-fraud
-  accusations as a matter of public concern. The text on disk does not decide
-  that: applicability was undisputed ("the parties do not dispute that the TCPA
-  applies"), and page 441 is about falsity and the fair-comment defense.
+  accusations as a matter of public concern "for purposes of the TCPA". At 441
+  it did treat them so in putting the burden of proving falsity on the
+  plaintiff, but TCPA applicability was not decided there: "the parties do not
+  dispute that the TCPA applies".
 - *ExxonMobil v. Coleman*'s "tangential relationship" and *D Magazine* were
   decided under the pre-2019 statute. The opinion does not quote the current
   definition of "matter of public concern" (§ 27.001(7)) or mention the 2019

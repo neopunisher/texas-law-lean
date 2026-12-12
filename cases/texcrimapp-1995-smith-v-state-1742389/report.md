@@ -12,20 +12,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Fifteen ordinary challenges and one for the alternate may be used, each on its own kind  
   `d_usable (base trial).eachDefendant 1 15 1 = true`
-  — amended since 1988-08-01 and not accounted for: 2007-09-01 H.B. 1086: CR 33.011
-  — other cited sections amended since: 1991-09-01 (act): CR 36.29; 1994-09-01 (act): PE 12.04; 1997-05-23 (act): GV 311.025; 1997-09-01 (act): CR 36.29; and 7 more
+  — amended since 1988-08-01 and not accounted for: 1991-09-01 (act): CR 35.15; 2004-01-01 (act): CR 33.01; 2007-09-01 H.B. 1086: CR 33.011
+  — other cited sections amended since: 1989-08-28 (act): GV 311.025; 1991-09-01 (act): CR 35.26, CR 36.29; 1991-10-01 (act): GV 25.0007; 1994-09-01 (act): PE 12.03, PE 12.04; and 9 more
 - ◌ stale, holds under today's text: An alternate challenge cannot be used on the main jury  
   `d_usable (base trial).eachDefendant 1 16 0 = false`
-  — amended since 1988-08-01 and not accounted for: 2007-09-01 H.B. 1086: CR 33.011
-  — other cited sections amended since: 1991-09-01 (act): CR 36.29; 1994-09-01 (act): PE 12.04; 1997-05-23 (act): GV 311.025; 1997-09-01 (act): CR 36.29; and 7 more
+  — amended since 1988-08-01 and not accounted for: 1991-09-01 (act): CR 35.15; 2004-01-01 (act): CR 33.01; 2007-09-01 H.B. 1086: CR 33.011
+  — other cited sections amended since: 1989-08-28 (act): GV 311.025; 1991-09-01 (act): CR 35.26, CR 36.29; 1991-10-01 (act): GV 25.0007; 1994-09-01 (act): PE 12.03, PE 12.04; and 9 more
 - ◌ stale, holds under today's text: An ordinary challenge cannot be used on an alternate  
   `d_usable (base trial).eachDefendant 1 14 2 = false`
-  — amended since 1988-08-01 and not accounted for: 2007-09-01 H.B. 1086: CR 33.011
-  — other cited sections amended since: 1991-09-01 (act): CR 36.29; 1994-09-01 (act): PE 12.04; 1997-05-23 (act): GV 311.025; 1997-09-01 (act): CR 36.29; and 7 more
+  — amended since 1988-08-01 and not accounted for: 1991-09-01 (act): CR 35.15; 2004-01-01 (act): CR 33.01; 2007-09-01 H.B. 1086: CR 33.011
+  — other cited sections amended since: 1989-08-28 (act): GV 311.025; 1991-09-01 (act): CR 35.26, CR 36.29; 1991-10-01 (act): GV 25.0007; 1994-09-01 (act): PE 12.03, PE 12.04; and 9 more
 - ◌ stale, holds under today's text: With the extra challenge the court granted, fifteen used did not exhaust the main-jury challenges  
   `15 < (base trial).eachDefendant + 1`
-  — amended since 1988-08-01 and not accounted for: 2007-09-01 H.B. 1086: CR 33.011
-  — other cited sections amended since: 1991-09-01 (act): CR 36.29; 1994-09-01 (act): PE 12.04; 1997-05-23 (act): GV 311.025; 1997-09-01 (act): CR 36.29; and 7 more
+  — amended since 1988-08-01 and not accounted for: 1991-09-01 (act): CR 35.15; 2004-01-01 (act): CR 33.01; 2007-09-01 H.B. 1086: CR 33.011
+  — other cited sections amended since: 1989-08-28 (act): GV 311.025; 1991-09-01 (act): CR 35.26, CR 36.29; 1991-10-01 (act): GV 25.0007; 1994-09-01 (act): PE 12.03, PE 12.04; and 9 more
 
 ## TxLaw.Rules.CR.JurySizeAndPeremptoryChallenges
 
@@ -51,7 +51,7 @@ Facts as formalized:
 | `JurySizeAndPeremptoryChallenges.stateTotal` | `some 16` | The State's total. In a joint trial the State gets the (d) extra once, as (d) says ("The State and the defendant shall each be entitled to one"); unlike (a)–(c), (d) has no "for each defendant", and by Gov't Code § 311.012(b) "the defendant" includes the plural, so each defendant gets the extra as well. |
 | `JurySizeAndPeremptoryChallenges.seriousness` | `4` | Seriousness of the case for counting challenges: a misdemeanor in a justice or municipal court, in a county court, in a district court; a felony; a death case. |
 
-**Amended since 1988-08-01** (the offense was committed); rows that take no date read today's text: 1991-09-01 (act): CR 36.29; 1994-09-01 (act): PE 12.04; 1997-05-23 (act): GV 311.025; 1997-09-01 (act): CR 36.29; 2001-09-01 (act): CR 36.29; 2007-09-01 H.B. 1086: CR 33.011, CR 36.29; 2009-09-01 H.B. 1321: CR 36.29; 2012-01-01 H.B. 79: GV 25.0007; 2020-09-01 S.B. 2342: GV 25.0007; 2025-01-01 H.B. 4504: CR 45A.159; 2025-12-04 H.B. 16: GV 25.0007
+**Amended since 1988-08-01** (the offense was committed); rows that take no date read today's text: 1989-08-28 (act): GV 311.025; 1991-09-01 (act): CR 35.15, CR 35.26, CR 36.29; 1991-10-01 (act): GV 25.0007; 1994-09-01 (act): PE 12.03, PE 12.04; 1997-05-23 (act): GV 311.025; 1997-09-01 (act): CR 36.29; 2001-09-01 (act): CR 36.29; 2004-01-01 (act): CR 33.01; 2007-09-01 H.B. 1086: CR 33.011, CR 36.29; 2009-09-01 H.B. 1321: CR 36.29; 2012-01-01 H.B. 79: GV 25.0007; 2020-09-01 S.B. 2342: GV 25.0007; and 2 more
 
 Open questions these results assume an answer to:
 

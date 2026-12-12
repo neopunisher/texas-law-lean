@@ -10,14 +10,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✗ **fails**: Misapplying about $103,344 is a second degree felony  
+- ◌ stale, fails under today's text: Misapplying about $103,344 is a second degree felony  
   `punishedAs whitesShare = Grade.second`
   — the rules give `Grade.third`, the claim says `Grade.second`
-  — other cited sections amended since: 2011-09-01 (act): PE 22.04
-- ✓ rejected by the court; the rules agree: White's share supports the first degree felony charged  
+  — amended since 2005-01-01 and not accounted for: 2005-09-01 H.B. 2018: PE 32.45; 2011-09-01 S.B. 1024: PE 31.04; 2013-09-01 S.B. 821: PE 32.45; 2015-09-01 H.B. 1396: PE 31.04, PE 32.45; 2017-09-01 S.B. 1488: PE 32.45; 2019-09-01 H.B. 2524: PE 31.04; and 2 more
+  — other cited sections amended since: 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2007-09-01 H.B. 1766: PE 31.03; 2007-09-01 S.B. 548: PE 31.06; and 22 more
+- ◌ stale, holds under today's text: White's share supports the first degree felony charged  
   `punishedAs whitesShare = Grade.first`
   — the rules give `Grade.third`; the rejected result was `Grade.first`
-  — other cited sections amended since: 2011-09-01 (act): PE 22.04
+  — amended since 2005-01-01 and not accounted for: 2005-09-01 H.B. 2018: PE 32.45; 2011-09-01 S.B. 1024: PE 31.04; 2013-09-01 S.B. 821: PE 32.45; 2015-09-01 H.B. 1396: PE 31.04, PE 32.45; 2017-09-01 S.B. 1488: PE 32.45; 2019-09-01 H.B. 2524: PE 31.04; and 2 more
+  — other cited sections amended since: 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2007-09-01 H.B. 1766: PE 31.03; 2007-09-01 S.B. 548: PE 31.06; and 22 more
 
 ## TxLaw.Rules.PE.TheftOfServiceAndMisapplication
 
@@ -33,7 +35,7 @@ Facts as formalized:
 | `TheftOfServiceAndMisapplication.s3245d` | `false` | § 32.45(d): "An offense described ... by Subsections (c)(1)-(6) is increased to the next higher category of offense if ... committed against an elderly individual". |
 | `TheftOfServiceAndMisapplication.punishedAs` | `Grade.third (max Term.years 10, fine ≤ $10000)` | The grade for punishment. |
 
-**Amended since 2005-01-01** (the trust was distributed (day not given)); rows that take no date read today's text: 2011-09-01 (act): PE 22.04
+**Amended since 2005-01-01** (the trust was distributed (day not given)); rows that take no date read today's text: 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2005-09-01 H.B. 2018: PE 32.45; 2007-09-01 H.B. 1766: PE 31.03; 2007-09-01 S.B. 548: PE 31.06; 2009-05-23 H.B. 1466: PE 31.03; 2009-06-11 S.B. 643: PE 22.04; 2009-09-01 H.B. 1282: PE 31.03; 2009-09-01 H.B. 3097: PE 31.03; 2009-09-01 H.B. 348: PE 31.03; 2009-09-01 H.B. 671: PE 31.03; 2009-09-01 S.B. 1163: PE 31.03; and 20 more
 
 Open questions these results assume an answer to:
 

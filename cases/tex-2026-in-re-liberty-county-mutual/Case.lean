@@ -28,7 +28,7 @@ def node : TxLaw.Authority.Node :=
       "Tex. Beef Cattle Co. v. Green, 921 S.W.2d 203 (Tex. 1996)",
       "Tex. R. Civ. P. 194.2"] }
 
-#date "ClaimTECH negotiates and pays Fairfield (January 2023)" (date 2023 1 1)
+#date "the complained-of communications with Fairfield (January 2023)" (date 2023 1 1)
 
 /-! ### May the form be read? -/
 

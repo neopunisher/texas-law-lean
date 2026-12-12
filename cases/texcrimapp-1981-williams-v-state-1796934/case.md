@@ -36,3 +36,7 @@ The error claim holds. The result fails: the block gives `some false`. Its
 pre-*Almanza* `fundamental` lacks the category both cases apply, an application
 paragraph that authorizes conviction without requiring every element. A gap in
 the block.
+
+## Update: block revised
+
+`Review` now has `elementOmitted`, and pre-*Almanza* `fundamental` includes it (*Evans*). The formalization sets it, so the analysis above of a failing claim no longer applies.

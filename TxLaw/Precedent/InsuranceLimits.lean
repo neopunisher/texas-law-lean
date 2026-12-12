@@ -39,7 +39,7 @@ def lamar : Node :=
 def soriano : Node :=
   { key := "881_SW2d_312", kind := .precedent
     cite := "Tex. Farmers Ins. Co. v. Soriano, 881 S.W.2d 312, 315 (Tex. 1994)"
-    supplies := "An insurer may reasonably settle with one of several claimants though the settlement exhausts or diminishes what is left for the others."
+    supplies := "Faced with a settlement demand on multiple claims and inadequate proceeds, an insurer may enter into a reasonable settlement with one claimant though it exhausts or diminishes what is left for the others."
     source := "data/raw/scotx/precedents/881_SW2d_312.txt"
     words := "an insurer may enter into a reasonable settlement with one of the several claimants even though such settlement exhausts or diminishes the proceeds available to satisfy other claims"
     alsoRelies := ["Am. Physicians Ins. Exch. v. Garcia, 876 S.W.2d 842 (Tex. 1994)"] }

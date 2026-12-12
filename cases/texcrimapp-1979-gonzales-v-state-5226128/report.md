@@ -16,19 +16,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
     { trial := trialDay, appealDecided := decided, complaint := __src.complaint,
       defendantAskedForIt := __src.defendantAskedForIt, favorsDefendant := __src.favorsDefendant,
       convictsOnUnallegedTheory := __src.convictsOnUnallegedTheory, lawNeverApplied := __src.lawNeverApplied,
-      abstractOnly := __src.abstractOnly, contested := __src.contested, juryFoundItAnyway := __src.juryFoundItAnyway,
-      punishmentPhase := __src.punishmentPhase, minimumPunishment := __src.minimumPunishment }) =
+      elementOmitted := __src.elementOmitted, abstractOnly := __src.abstractOnly, contested := __src.contested,
+      juryFoundItAnyway := __src.juryFoundItAnyway, punishmentPhase := __src.punishmentPhase,
+      minimumPunishment := __src.minimumPunishment }) =
   some true`
+  — dated rule: checked against the text in force on 1977-06-01; the 146 later amendments to its sections are accounted for
+  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 70 more
 - ✓ rejected by the court; the rules agree: State: under Williams the charge is not fundamentally defective, so the judgment stands  
   `reversal
     (let __src := charge;
     { trial := trialDay, appealDecided := decided, complaint := __src.complaint,
       defendantAskedForIt := __src.defendantAskedForIt, favorsDefendant := __src.favorsDefendant,
       convictsOnUnallegedTheory := __src.convictsOnUnallegedTheory, lawNeverApplied := __src.lawNeverApplied,
-      abstractOnly := __src.abstractOnly, contested := __src.contested, juryFoundItAnyway := __src.juryFoundItAnyway,
-      punishmentPhase := __src.punishmentPhase, minimumPunishment := __src.minimumPunishment }) =
+      elementOmitted := __src.elementOmitted, abstractOnly := __src.abstractOnly, contested := __src.contested,
+      juryFoundItAnyway := __src.juryFoundItAnyway, punishmentPhase := __src.punishmentPhase,
+      minimumPunishment := __src.minimumPunishment }) =
   some false`
   — the rules give `some true`; the rejected result was `some false`
+  — dated rule: checked against the text in force on 1977-06-01; the 146 later amendments to its sections are accounted for
+  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 70 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -43,6 +49,7 @@ Facts as formalized:
   favorsDefendant := false,
   convictsOnUnallegedTheory := true,
   lawNeverApplied := false,
+  elementOmitted := false,
   abstractOnly := false,
   contested := true,
   juryFoundItAnyway := false,
@@ -52,8 +59,10 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.fundamental` | `true` | Before *Almanza*: "fundamental error", reversed without objection (*Williams v. State* (1977); *Cleland v. State* (1978)). |
+| `JuryChargeAndPunishment.fundamental` | `true` | Before *Almanza*: "fundamental error", reversed without objection: an unalleged theory or a law never applied (*Williams v. State* (1977); *Cleland v. State* (1978)), or an element left out of the application paragraph (*Evans*). |
 | `JuryChargeAndPunishment.reversal` | `some true` | `some true`: reversed. `some false`: affirmed. `none`: the court weighs the record (use `s3619` with what it found). Before *Almanza* an unobjected error that was not fundamental presented nothing: "All objections to the charge ... shall be made at the time of the trial" (art. 36.19). |
+
+**Amended since 1977-06-01** (the trial (assumed; not in the opinion)); rows that take no date read today's text: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; and 71 more
 
 Open questions these results assume an answer to:
 

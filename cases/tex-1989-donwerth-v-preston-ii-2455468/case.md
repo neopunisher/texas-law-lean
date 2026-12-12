@@ -54,10 +54,10 @@ Results checked:
 
 ## Analysis
 
-Claims 1 and 3 hold. Claim 2 does not hold under today's text: the block gives
-the defendant fees on bad faith alone, because § 17.50(c) now reads
-"groundless in fact or law or brought in bad faith, or brought for the purpose
-of harassment". The 1983 text was conjunctive, "groundless and brought in bad
-faith" (changed by Acts 1995, 74th Leg., ch. 414). The court read the text it
-had; the block reads the current text rightly. A dated version of § 17.50(c)
-is needed; the checker marks the claims stale.
+All three claims hold under the dated rule `feeAwardsOn` (claim accrued March
+1983; the counterclaim's filing day is not stated, 1 January 1985 stands in).
+Before 1995 § 17.50(c) read "groundless and brought in bad faith, or brought for
+the purpose of harassment"; Acts 1995, 74th Leg., ch. 414 (H.B. 668 § 5) struck
+the "and". Under today's text bad faith alone would give the defendant fees.
+
+Not legal advice.

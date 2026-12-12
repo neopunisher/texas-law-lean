@@ -13,9 +13,11 @@ import TxLaw.Rules.Core
   DNA database, what the database may be used for, expunction, and the offense
   of disclosing a DNA record.
 
-**Dated.** Art. 64.01(b) and art. 64.03(a) changed. Each act applies to a motion
-*filed* on or after its effective date, so the version is picked by the filing
-day (`versionOn`), read from the enrolled bills in `data/raw/session-laws/`:
+**Dated.** Art. 64.01(b) and art. 64.03(a) changed. The 2007, 2011 and 2015
+acts say they apply to a motion *filed* on or after the effective date, so the
+version is picked by the filing day (`versionOn`), read from the enrolled bills
+in `data/raw/session-laws/`. HB 3872 (2017) has no such clause; keying it on the
+filing day too is an assumption (`CaseLaw.pendingMotions2017`):
 
 | Version | Motions filed from | Act | What it says |
 |---|---|---|---|
@@ -51,7 +53,8 @@ are not among the files `tools/check_rulings.py` reads.
   applicable statute of limitations has expired" without saying which ends
   first governs; (c-1) says "whichever period is longer";
 * art. 38.43(d)'s notice procedure does not say that the retention periods of
-  (c) must have run;
+  (c) must have run (a silence more than a contradiction: (d) says "may destroy
+  ... but only if");
 * art. 38.43(c) sets no period when there is no unapprehended actor and no
   conviction or adjudication (an acquittal, a pending case);
 * Gov't Code § 411.1471(e) has an arrestee's record expunged after acquittal,
@@ -279,12 +282,14 @@ def mayUseLab (personRequests : Bool) : Laboratory → Bool
   | .accredited => personRequests
   | .unaccredited => false
 
-/-- (d): does the State pay for testing at another laboratory? Only for "good
-cause"; "A political subdivision of the state is not liable ... regardless". -/
-def stateLiableForCost (l : Laboratory) (goodCause : Bool) : Bool :=
+/-- (d): is the State liable for the cost of testing at another laboratory? Only
+if "good cause" is shown; "A political subdivision of the state is not liable
+... regardless". `none` for DPS and its contract laboratories, about whose cost
+(d) says nothing. -/
+def stateLiableForCost (l : Laboratory) (goodCause : Bool) : Option Bool :=
   match l with
-  | .dps | .underDpsContract => true
-  | .accredited | .unaccredited => goodCause
+  | .dps | .underDpsContract => Option.none
+  | .accredited | .unaccredited => some goodCause
 
 /-- Art. 64.035: compare an unidentified profile with CODIS and the DPS database
 if the sample meets the submission policies. -/
@@ -368,8 +373,8 @@ def retentionEnded (s : CaseStatus) : Option Bool :=
   | .juvenileProbation => some s.termCompleted
 
 /-- § 38.43(c): must the item (not a sexual assault kit) still be kept? For
-(c)(1), this reads the two periods as "whichever is longer", as (c-1) says for
-kits (see `CaseLaw.fortyYearsOrLimitations`). `none` when the text sets no period. -/
+(c)(1), this reads the two periods as "whichever period is longer", as (c-1)
+says for kits (see `CaseLaw.fortyYearsOrLimitations`). `none` when the text sets no period. -/
 def mustRetain (s : CaseStatus) : Option Bool :=
   if s.unapprehendedActor then some (decide (s.yearsRetained < 40) || !s.limitationsExpired)
   else (retentionEnded s).map (!·)
@@ -403,7 +408,7 @@ theorem no_period_without_conviction (s : CaseStatus) (h : s.unapprehendedActor 
 structure DestructionNotice where
   /-- Mailed to the defendant, his last attorney of record and the convicting court. -/
   mailedToAll : Bool
-  /-- The day of proof that the defendant received notice. (d)(1) -/
+  /-- The day the officer receives proof that the defendant received notice. (d)(1) -/
   defendantReceiptProved : Option Day
   /-- The day notice was mailed to the last attorney of record. (d)(2) -/
   mailedToAttorney : Day
@@ -427,13 +432,19 @@ def destructionNoticeSatisfied (n : DestructionNotice) (d : Day) : Bool :=
         | none => true
     | none => false
 
-/-- May it be destroyed on `d`? Both (c) and (d): see
-`CaseLaw.noticeDoesNotShortenRetention`. Where (c) sets no period, (d) alone. -/
+/-- May evidence other than a sexual assault kit be destroyed on `d`? Both (c)
+and (d): see `CaseLaw.noticeDoesNotShortenRetention`. Where (c) sets no period,
+(d) alone. -/
 def mayDestroy (s : CaseStatus) (n : DestructionNotice) (d : Day) : Bool :=
   destructionNoticeSatisfied n d && mustRetain s != some true
 
-/-- **Two answers**: (d)'s conditions are all met for evidence (c) says to keep,
-since (d) does not mention (c). -/
+/-- The same for the contents of a sexual assault kit, kept under (c-1). -/
+def mayDestroyKit (s : CaseStatus) (n : DestructionNotice) (d : Day) : Bool :=
+  destructionNoticeSatisfied n d && !mustRetainKit s.yearsRetained s.limitationsExpired
+
+/-- (d)'s conditions can all be met for evidence (c) says to keep, since (d) does
+not mention (c). (d) states a condition ("but only if"), so this is a silence
+the block has to fill more than two contrary answers. -/
 theorem notice_two_answers :
     ∃ (s : CaseStatus) (n : DestructionNotice) (d : Day),
       mustRetain s = some true ∧ destructionNoticeSatisfied n d = true :=
@@ -487,21 +498,19 @@ def sampleUnder148 (p : Person) : Bool :=
     p.juvenileConfinedTjjd || p.juvenileProbationListedFelony
 
 /-- Must this person give a sample under any of the three? (One already given
-can satisfy the others: §§ 411.1471(f), 411.1473(d), 411.148(l).) -/
+can satisfy the others: §§ 411.1471(f), 411.1473(d), 411.148(l). A prisoner who
+refuses may be disciplined but "may not be held past" the release date,
+§ 411.148(f).) -/
 def mustGiveSample (p : Person) : Bool :=
   specimenUnder1471 p || p.mustRegister || sampleUnder148 p
-
-/-- An ordinary Class B misdemeanor arrest does not put a person in the database. -/
-theorem misdemeanor_arrest_no_sample : mustGiveSample {} = false := rfl
-
-/-- § 411.148(f): TDCJ may discipline a refusal but may not hold the person past
-the release date. -/
-def mayHoldPastReleaseForRefusal : Bool := false
 
 /-- What has happened to the person whose record is held. -/
 structure RecordEvents where
   /-- An expunction order under CCP ch. 55A. 411.151(a)(1)(A) -/
   expunctionOrder : Bool := false
+  /-- The person is "a defendant described by Subsection (a)(1)", one arrested
+  for a felony. 411.1471(e) -/
+  felonyArrestee : Bool := true
   /-- Acquitted. 411.1471(e) -/
   acquitted : Bool := false
   /-- "dismissal of the case against the defendant". 411.1471(e) -/
@@ -510,20 +519,18 @@ structure RecordEvents where
   actualInnocenceRelief : Bool := false
   /-- A certified order sealing the juvenile record of the adjudication. 411.151(a)(2) -/
   sealingOrder : Bool := false
-  /-- Arrested and never charged, so there is no case to dismiss. No section names it. -/
-  neverCharged : Bool := false
   /-- "the individual is otherwise required to submit a DNA sample". 411.151(c) -/
   otherwiseRequired : Bool := false
   deriving DecidableEq, Repr
 
-/-- §§ 411.151(a), (c) and 411.1471(e): must the record be expunged? (For an
-arrestee the court sends the request after acquittal, dismissal or relief.) -/
+/-- §§ 411.151(a), (c) and 411.1471(e): must the record be expunged? The court
+sends the request after a felony arrestee's acquittal or dismissal, or after
+actual-innocence relief. An arrest never charged is none of these, so nothing
+here removes its record without an expunction order. -/
 def mustExpunge (e : RecordEvents) : Bool :=
-  (e.expunctionOrder || e.sealingOrder || e.acquitted || e.caseDismissed ||
-    e.actualInnocenceRelief) && !e.otherwiseRequired
-
-/-- **A gap**: an arrest never charged starts no expunction by itself. -/
-theorem never_charged_no_expunction : mustExpunge { neverCharged := true } = false := rfl
+  (e.expunctionOrder || e.sealingOrder ||
+    (e.felonyArrestee && (e.acquitted || e.caseDismissed)) || e.actualInnocenceRelief) &&
+    !e.otherwiseRequired
 
 /-- § 411.143(a)–(c): what the database is for. -/
 inductive Use where
@@ -554,10 +561,13 @@ def mayStoreRecord (eliminationSample : Bool) (inAListedCategory : Bool) : Bool 
 
 /-- Who asks for a sample, analysis or record. § 411.147(c) -/
 inductive Requester where
-  | criminalJusticeAgency
+  /-- "to a criminal justice agency for criminal justice or law enforcement
+  identification purposes". (c)(1) -/
+  | criminalJusticeAgency (forThosePurposes : Bool)
   | judicialProceeding (admissible : Bool)
-  /-- A defendant, for defense, "related to the case in which the defendant is
-  charged". (c)(3) -/
+  /-- A defendant, for defense, "if related to the case in which the defendant
+  is charged or released from custody under Article 17.47, Code of Criminal
+  Procedure, or other court order". (c)(3) -/
   | defendant (relatedToOwnCase : Bool)
   /-- A purpose of § 411.143, or one federal funding requires. (c)(4) -/
   | otherPurpose (listedOrFederallyRequired : Bool)
@@ -566,7 +576,7 @@ inductive Requester where
 
 /-- § 411.147(c): may the director release it? -/
 def mayRelease : Requester → Bool
-  | .criminalJusticeAgency => true
+  | .criminalJusticeAgency p => p
   | .judicialProceeding a => a
   | .defendant r => r
   | .otherPurpose l => l
@@ -580,6 +590,14 @@ def disclosureGrade (knowingly authorizedRecipient : Bool) : Option Grade :=
 /-! ## 7. Open questions -/
 
 namespace CaseLaw
+
+def pendingMotions2017 : OpenQuestion where
+  sections := [(.CR, "64.01"), (.CR, "64.03")]
+  question := "HB 3872 (2017) has no clause saying which motions it applies to. Do its \
+    faulty-laboratory rules reach a motion filed before 15 June 2017 and still pending?"
+  assumed := "No: like the earlier acts, by the day of filing (`versionOn`)."
+
+theorem pendingMotions2017_settled : Settled pendingMotions2017 := sorry
 
 def faultyLabControls : OpenQuestion where
   sections := [(.CR, "64.03")]

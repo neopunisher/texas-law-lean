@@ -16,7 +16,7 @@ def node : TxLaw.Authority.Node :=
     cite := "In re Hughey, No. 25-0463 (Tex. Dec. 4, 2026)"
     supplies := "Government Code § 154.101(f) governs who may report a deposition in shorthand, not who may transcribe a recording; objecting to a non-stenographic transcript requires showing it or its method unreliable."
     source := "data/raw/scotx/2026-12-04/txt/250463.txt"
-    words := "the party objecting to a deposition transcript must demonstrate the unreliability of the transcription"
+    words := "the party objecting to a deposition transcript must demonstrate the unreliability of the transcription method or of the transcript itself."
     restsOn := ["GV-154.001", "GV-154.101", "Acts2023-ch861-10.010", "TRCP-199.1",
       "TRCP-203.6", "827_SW2d_833", "148_SW3d_124"] }
 
@@ -26,7 +26,8 @@ def node : TxLaw.Authority.Node :=
 /-! ### Was the deposition "reported"? -/
 
 /-- Recorded on Zoom; Skribe's software made a transcript and a transcriptionist
-who is not a certified shorthand reporter assisted. No one took shorthand. -/
+who is not a certified shorthand reporter assisted (the opinion does not say how; it
+is entered as typing from the recording). No one took shorthand. -/
 def redd : GV.DepositionReporting.Deposition :=
   { methods := [.audiovisualRecording, .speechToText, .typedFromRecording] }
 

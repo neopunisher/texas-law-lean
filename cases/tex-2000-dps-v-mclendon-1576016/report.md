@@ -13,18 +13,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, fails under today's text: The vacated 1969 conviction still fails § 411.172(a)(3)  
   `GV.HandgunLicenseEligibility.a3 mclendon = false`
   — the rules give `true`, the claim says `false`
-  — amended since 1996-06-01 and not accounted for: 1997-09-01 (act): GV 411.172; 2003-09-01 (act): GV 411.172; 2005-09-01 H.B. 322: GV 411.172; 2009-09-01 H.B. 2730: GV 411.172; 2016-01-01 H.B. 910: GV 411.172; 2021-09-01 H.B. 918: GV 411.172
-  — other cited sections amended since: 1997-09-01 (act): GV 411.171, GV 411.173, PE 46.06; 1999-09-01 (act): GV 411.171, PE 46.06; 2001-09-01 (act): PE 42.01; 2003-09-01 (act): GV 411.173, PE 42.01; and 21 more
+  — amended since 1996-06-01 and not accounted for: 1997-09-01 (act): GV 411.172; 1999-09-01 (act): GV 411.172; 2003-09-01 (act): GV 411.172; 2005-09-01 H.B. 322: GV 411.172; 2009-09-01 H.B. 2730: GV 411.172; 2016-01-01 H.B. 910: GV 411.172; and 1 more
+  — other cited sections amended since: 1997-09-01 (act): GV 411.171, GV 411.173, PE 46.06; 1999-09-01 (act): GV 411.171, GV 411.173, PE 46.06; 2001-09-01 (act): PE 42.01; 2003-09-01 (act): GV 411.173, PE 42.01; and 21 more
 - ◌ stale, fails under today's text: McLendon was not eligible for a license  
   `GV.HandgunLicenseEligibility.eligible mclendon = false`
   — the rules give `true`, the claim says `false`
-  — amended since 1996-06-01 and not accounted for: 1997-09-01 (act): GV 411.172; 2003-09-01 (act): GV 411.172; 2005-09-01 H.B. 322: GV 411.172; 2009-09-01 H.B. 2730: GV 411.172; 2016-01-01 H.B. 910: GV 411.172; 2021-09-01 H.B. 918: GV 411.172
-  — other cited sections amended since: 1997-09-01 (act): GV 411.171, GV 411.173, PE 46.06; 1999-09-01 (act): GV 411.171, PE 46.06; 2001-09-01 (act): PE 42.01; 2003-09-01 (act): GV 411.173, PE 42.01; and 21 more
+  — amended since 1996-06-01 and not accounted for: 1997-09-01 (act): GV 411.172; 1999-09-01 (act): GV 411.172; 2003-09-01 (act): GV 411.172; 2005-09-01 H.B. 322: GV 411.172; 2009-09-01 H.B. 2730: GV 411.172; 2016-01-01 H.B. 910: GV 411.172; and 1 more
+  — other cited sections amended since: 1997-09-01 (act): GV 411.171, GV 411.173, PE 46.06; 1999-09-01 (act): GV 411.171, GV 411.173, PE 46.06; 2001-09-01 (act): PE 42.01; 2003-09-01 (act): GV 411.173, PE 42.01; and 21 more
 - ◌ stale, fails under today's text: The court of appeals: McLendon was eligible  
   `GV.HandgunLicenseEligibility.eligible mclendon = true`
   — the rules give `true`; the rejected result was `true`
-  — amended since 1996-06-01 and not accounted for: 1997-09-01 (act): GV 411.172; 2003-09-01 (act): GV 411.172; 2005-09-01 H.B. 322: GV 411.172; 2009-09-01 H.B. 2730: GV 411.172; 2016-01-01 H.B. 910: GV 411.172; 2021-09-01 H.B. 918: GV 411.172
-  — other cited sections amended since: 1997-09-01 (act): GV 411.171, GV 411.173, PE 46.06; 1999-09-01 (act): GV 411.171, PE 46.06; 2001-09-01 (act): PE 42.01; 2003-09-01 (act): GV 411.173, PE 42.01; and 21 more
+  — amended since 1996-06-01 and not accounted for: 1997-09-01 (act): GV 411.172; 1999-09-01 (act): GV 411.172; 2003-09-01 (act): GV 411.172; 2005-09-01 H.B. 322: GV 411.172; 2009-09-01 H.B. 2730: GV 411.172; 2016-01-01 H.B. 910: GV 411.172; and 1 more
+  — other cited sections amended since: 1997-09-01 (act): GV 411.171, GV 411.173, PE 46.06; 1999-09-01 (act): GV 411.171, GV 411.173, PE 46.06; 2001-09-01 (act): PE 42.01; 2003-09-01 (act): GV 411.173, PE 42.01; and 21 more
 
 ## TxLaw.Rules.GV.HandgunLicenseEligibility
 
@@ -109,7 +109,7 @@ Facts as formalized:
 | `HandgunLicenseEligibility.i` | `false` | (i) |
 | `HandgunLicenseEligibility.eligible` | `true` | Eligible for a license: (a), or (g), or (i). |
 
-**Amended since 1996-06-01** (the license application was filed); rows that take no date read today's text: 1997-09-01 (act): GV 411.171, GV 411.172, GV 411.173, PE 46.06; 1999-09-01 (act): GV 411.171, PE 46.06; 2001-09-01 (act): PE 42.01; 2003-09-01 (act): GV 411.172, GV 411.173, PE 42.01; 2005-09-01 H.B. 1831: GV 411.171, GV 411.1711; 2005-09-01 H.B. 322: GV 411.172; 2005-09-01 (act): GV 411.173; 2005-09-01 H.B. 225: GV 411.173; 2007-09-01 H.B. 41: GV 411.171; 2009-09-01 H.B. 2730: GV 411.171, GV 411.1711, GV 411.172; 2009-09-01 H.B. 559: GV 411.171; 2011-09-01 H.B. 359: PE 42.01; and 15 more
+**Amended since 1996-06-01** (the license application was filed); rows that take no date read today's text: 1997-09-01 (act): GV 411.171, GV 411.172, GV 411.173, PE 46.06; 1999-09-01 (act): GV 411.171, GV 411.172, GV 411.173, PE 46.06; 2001-09-01 (act): PE 42.01; 2003-09-01 (act): GV 411.172, GV 411.173, PE 42.01; 2005-09-01 H.B. 1831: GV 411.171, GV 411.1711; 2005-09-01 H.B. 322: GV 411.172; 2005-09-01 (act): GV 411.173; 2005-09-01 H.B. 225: GV 411.173; 2007-09-01 H.B. 41: GV 411.171; 2009-09-01 H.B. 2730: GV 411.171, GV 411.1711, GV 411.172; 2009-09-01 H.B. 559: GV 411.171; 2011-09-01 H.B. 359: PE 42.01; and 15 more
 
 Open questions these results assume an answer to:
 

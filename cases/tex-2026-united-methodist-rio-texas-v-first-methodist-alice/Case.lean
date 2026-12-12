@@ -20,7 +20,7 @@ def node : TxLaw.Authority.Node :=
       "Westbrook v. Penley, 231 S.W.3d 389 (Tex. 2007)",
       "Jones v. Wolf, 443 U.S. 595 (1979)"] }
 
-#date "the suit was filed (after June 2023; the day is not given)" (date 2023 6 1)
+#date "the suit (not dated; the opinion counts departures as of June 2023)" (date 2023 6 1)
 
 /-- Unfunded pension liability under ¶ 1504.23, as the live petition pleads it:
 no contracting parties, no formation, and no telling yet what proof would take. -/
@@ -31,13 +31,14 @@ def pensionClaim : ChurchClaim :=
 def propertyClaim : ChurchClaim :=
   { inGoverningDocument := true, doctrinalDisputeBehind := true }
 
-/-- What the Court says would be heard: the basis pleaded, and no doctrinal
-inquiry or intrusion. -/
+/-- A hypothetical, what the Court says would be heard: the basis pleaded, and
+no doctrinal inquiry, intrusion or risk of entanglement. -/
 def wellPleaded : ChurchClaim :=
   { pensionClaim with
     basisPleaded := true
     needsDoctrinalInquiry := some false
-    intrudesOnGovernance := some false }
+    intrudesOnGovernance := some false
+    risksEntanglement := some false }
 
 #rules pensionClaim
 

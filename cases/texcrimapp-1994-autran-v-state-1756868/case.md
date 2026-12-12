@@ -60,3 +60,9 @@ documented, and the statute does not decide the point, so the claims are left
 failing and not marked disputed. A possible repair is a `closedContainer` fact
 read with the two grounds; how far the plurality's art. I, § 9 ground binds
 should be recorded as an open question.
+
+## Block change since the analysis above (December 2026)
+
+The block now takes `closedContainer`, and an inventory does not justify opening
+one. Both claims hold, on the plurality's reading; see the block's open question
+`inventoryContainers`.

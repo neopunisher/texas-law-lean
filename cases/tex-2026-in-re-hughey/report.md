@@ -76,5 +76,5 @@ Facts as formalized:
 |---|---|---|
 | `Precedent.Mandamus.abuseOfDiscretion` | `true` | *Walker*'s first requirement. |
 | `Precedent.Mandamus.adequateRemedyByAppeal` | `false` | *Walker*'s second requirement, as *Prudential* reads "adequate". |
-| `Precedent.Mandamus.writIssues` | `true` | Both requirements. |
+| `Precedent.Mandamus.writIssues` | `true` | Both requirements, for the abuse-of-discretion ground. *Walker*'s other ground, violation of a duty imposed by law, is not modelled. |
 

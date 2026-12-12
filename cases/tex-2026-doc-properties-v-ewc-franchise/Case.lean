@@ -29,8 +29,8 @@ def lohmann : Participation := { entity := false, conduct := atHearing, acknowle
 /-- For DOC Properties, LLC, as the trial court acknowledged and EWC let pass. -/
 def doc : Participation := { entity := true, conduct := atHearing, acknowledged := true }
 
-/-- The default: rendered on EWC's motion without a hearing or notice. That the
-want of notice was not their fault was not disputed. -/
+/-- The default: rendered on EWC's motion without a hearing or notice. The
+opinion does not discuss any fault of theirs in that; none is assumed. -/
 def theDefault : Default := { noticeGiven := false }
 
 #date "default judgment, a month after the hearing (assumed)" (date 2024 6 1)

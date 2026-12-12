@@ -12,8 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: No art. 26.13 admonishment had to precede the misdemeanor plea  
   `requiredList misdemeanorPlea plea = []`
-- ✓ proved: Art. 26.13 refers to felonies only  
+  — dated rule: checked against the text in force on 1976-01-01; the 46 later amendments to its sections are accounted for
+  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
+- ◌ stale, holds under today's text: Art. 26.13 refers to felonies only  
   `s2613Applies misdemeanorPlea.charge = false`
+  — amended since 1976-01-01 and not accounted for: 1977-08-29 (act): CR 26.13; 1979-09-01 (act): CR 26.13; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; and 14 more
+  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -21,7 +25,10 @@ Facts as formalized:
 
 ```lean
 -- misdemeanorPlea : PleaContext
-{ charge := TxLaw.Rules.CR.PleasAndWaivers.Charge.misdemeanor, bargain := false, registrable := false }
+{ charge := TxLaw.Rules.CR.PleasAndWaivers.Charge.misdemeanor,
+  bargain := false,
+  registrable := false,
+  plea := TxLaw.Rules.CR.PleasAndWaivers.PleaKind.guilty }
 ```
 ```lean
 -- plea : Day
@@ -30,7 +37,8 @@ date 1976 1 1
 
 | rule | result | what it is |
 |---|---|---|
-| `PleasAndWaivers.capitalWaivable` | `false` | May a capital defendant waive a jury at all on day `d`? Art. 1.13(b) from September 1, 1991; from August 28, 1967 to June 14, 1973 art. 1.14 let him when the State gave up death; otherwise never. |
+| `PleasAndWaivers.capitalWaivable` | `false` | May a capital defendant waive a jury at all on day `d`? Art. 1.13(b) from September 1, 1991; from January 1, 1966 to June 14, 1973 art. 1.14 let him when the State gave up death (before August 28, 1967 only on a plea of guilty: `capitalNeedsGuiltyPlea`); otherwise never. |
+| `PleasAndWaivers.capitalNeedsGuiltyPlea` | `false` | Art. 1.14 as first enacted in the 1965 Code: "the defendant may enter a plea of guilty before the court and waive trial by jury". Not guilty and nolo contendere were added effective August 28, 1967. |
 | `PleasAndWaivers.required .range` | `false` | Was `a` required of a plea accepted on day `d`? |
 | `PleasAndWaivers.required .notBinding` | `false` | Was `a` required of a plea accepted on day `d`? |
 | `PleasAndWaivers.required .followOrReject` | `false` | Was `a` required of a plea accepted on day `d`? |
@@ -39,6 +47,8 @@ date 1976 1 1
 | `PleasAndWaivers.required .registration` | `false` | Was `a` required of a plea accepted on day `d`? |
 | `PleasAndWaivers.required .release` | `false` | Was `a` required of a plea accepted on day `d`? |
 | `PleasAndWaivers.requiredList` | `[]` |  |
+
+**Amended since 1976-01-01** (the plea of guilty (date not given; assumed)); rows that take no date read today's text: 1977-06-16 (act): CR 27.14; 1977-08-29 (act): CR 26.13; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; and 27 more
 
 Open questions these results assume an answer to:
 

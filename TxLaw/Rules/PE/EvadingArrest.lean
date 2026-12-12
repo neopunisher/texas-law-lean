@@ -41,14 +41,16 @@ text, which is not in this corpus; only if both are changes does the date of
 enactment decide. This file records the conflict; it does not announce a defect.
 
 **Modelled.** (a) as a test of its elements (`grade` returns `none` when it
-is not met; the other grading functions assume it is); both versions of (b);
+is not met; the other grading functions assume it is); the elements under the
+1973 text, in force until September 1, 1987 (`aOn`); both versions of (b);
 (b-1) under two readings; two candidate combined rules; the punishment ranges
 that follow from the grade (Core).
 
 **Not modelled.** Whether a particular device is a "vehicle" (Transportation
 Code § 541.201(23)), "watercraft" (§ 49.01(4)) or "tire deflation device"
 (§ 46.01(17)) — those are taken as facts; what "previously convicted" counts;
-(d) (prosecution under this and another law); enhancement under §§ 12.35(c),
+the text of (a) between September 1, 1987 and today's, and the grades before
+today's (b); (d) (prosecution under this and another law); enhancement under §§ 12.35(c),
 12.42 and 12.425. This is a reading aid, not legal advice.
 -/
 
@@ -71,6 +73,18 @@ structure Conduct where
   knowsWhoPursuerIs : Bool := true
   /-- The pursuer is "attempting lawfully to arrest or detain him". (a) -/
   lawfulAttempt : Bool := true
+  /-- The actor knows the pursuer is attempting to arrest or detain him: "from
+  a person he knows is a peace officer ... attempting lawfully to arrest or
+  detain him". (a) **A choice:** "he knows" is read to reach the attempt, not
+  only the pursuer's office, and not the attempt's lawfulness. Rodriguez v.
+  State (Tex. Crim. App. 1990) treats knowledge of the attempt as an element;
+  Johnson v. State (Tex. Crim. App. 1982), over a concurrence and a dissent,
+  had held that it is not. -/
+  knowsAttemptingArrestOrDetention : Bool := true
+  /-- What is attempted is an arrest, not only a detention. Today's (a) reaches
+  both ("arrest or detain"), so `a` does not read this; the 1973 text says only
+  "attempting to arrest him" (`aOn`). -/
+  attemptIsArrest : Bool := true
   deriving DecidableEq, Repr
 
 /-- The facts the two subsections (b) and (b-1) ask about. Grading by these
@@ -128,7 +142,29 @@ def highest (e : Grade → Bool) : Grade :=
 
 /-- (a): "intentionally flees from a person he knows is a peace officer or
 federal special investigator attempting lawfully to arrest or detain him". -/
-def a (c : Conduct) : Bool := c.intentionallyFlees && c.knowsWhoPursuerIs && c.lawfulAttempt
+def a (c : Conduct) : Bool :=
+  c.intentionallyFlees && c.knowsWhoPursuerIs && c.knowsAttemptingArrestOrDetention &&
+    c.lawfulAttempt
+
+/-! ### The 1973 text
+
+Acts 1973, 63rd Leg., ch. 399, effective January 1, 1974, and not amended until
+Acts 1987, 70th Leg., ch. 504, effective September 1, 1987. The words, as quoted
+in the concurrence in Johnson v. State, 634 S.W.2d 695 (Tex. Crim. App. 1982):
+"(a) A person commits an offense if he intentionally flees from a person he
+knows is a peace officer attempting to arrest him. (b) It is an exception to the
+application of this section that the attempted arrest is unlawful." -/
+
+/-- Whether the offense is made out under the 1973 text, on an offense committed
+on day `d`; `none` outside the days that text was in force. It reaches a peace
+officer only, and an arrest only. The unlawfulness of the arrest is an exception
+in (b) rather than an element of (a): who must plead and prove it differs, but
+the conduct reached does not, and `lawfulAttempt` covers it. -/
+def aOn (d : Day) (c : Conduct) (pursuer : Pursuer := .peaceOfficer) : Option Bool :=
+  if date 1974 1 1 ≤ d ∧ d < date 1987 9 1 then
+    some (c.intentionallyFlees && c.knowsWhoPursuerIs && pursuer == .peaceOfficer &&
+      c.knowsAttemptingArrestOrDetention && c.attemptIsArrest && c.lawfulAttempt)
+  else none
 
 /-! ### The first subsection (b) -/
 
@@ -274,6 +310,28 @@ def cites : List (Code × String) :=
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
+
+/-- The cited sections whose later amendments the dated rule `aOn` accounts for:
+it reads the 1973 words of § 38.04(a) and its exception, and answers `none` once
+the 1987 amendment takes effect. The other rules read only today's text. -/
+def versioned : List (Code × String) := [(.PE, "38.04")]
+
+/-- **Knowledge of the attempt is needed under either text.** An actor who knows
+the pursuer is a peace officer, but not that the officer is trying to arrest or
+detain him, commits no offense. -/
+theorem knowledge_of_attempt_required (c : Conduct)
+    (h : c.knowsAttemptingArrestOrDetention = false) :
+    a c = false ∧ ∀ d p, aOn d c p ≠ some true := by
+  refine ⟨by simp [a, h], fun d p => ?_⟩
+  unfold aOn
+  split <;> simp [h]
+
+/-- On an attempted arrest by a peace officer, the 1973 text and today's (a)
+give the same answer for every day the 1973 text was in force. -/
+theorem aOn_agrees_with_a (d : Day) (c : Conduct)
+    (hd : date 1974 1 1 ≤ d ∧ d < date 1987 9 1) (ha : c.attemptIsArrest = true) :
+    aOn d c = some (a c) := by
+  simp [aOn, a, hd, ha]
 
 /-- **The two subsections (b) grade a first vehicle flight differently.** No
 prior conviction, a car, nobody hurt: a state jail felony under V1 (b)(1)(B), a
@@ -428,6 +486,14 @@ theorem withBothAdditions_leaves_vehicle_open :
 -- (a): no offense, so no grade, if the attempt to arrest or detain is not lawful.
 example : a {} = true ∧ grade { lawfulAttempt := false } .v2 { usedVehicle := true } = none ∧
     grade {} .v2 { usedVehicle := true } = some .third := by decide
+-- The 1973 text: an arrest by a peace officer, not a detention, not a federal
+-- investigator; nothing from September 1, 1987, when the first amendment took effect.
+example : aOn (date 1986 1 28) {} = some true ∧
+    aOn (date 1986 1 28) { attemptIsArrest := false } = some false ∧
+    aOn (date 1986 1 28) {} .federalSpecialInvestigator = some false ∧
+    a { attemptIsArrest := false } = true ∧
+    aOn (date 1987 8 31) {} = some true ∧ aOn (date 1987 9 1) {} = none ∧
+    aOn (date 1973 12 31) {} = none := by decide
 -- On foot, first time, nobody hurt: Class A under both, at most one year (§ 12.21).
 example : bDash1 .v1 {} = .classA ∧ bDash1 .v2 {} = .classA ∧
     maxConfinement (bDash1 .v1 {}) = .years 1 := by decide

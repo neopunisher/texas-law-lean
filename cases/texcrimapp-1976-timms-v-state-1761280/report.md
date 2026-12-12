@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Damage done with the owner's consent is not criminal mischief  
   `offense withConsent = false`
-  — amended since 1974-11-28 and not accounted for: 1983-09-01 (act): PE 28.03; 1985-09-01 (act): PE 28.03; 1989-06-14 (act): PE 28.03; 1989-09-01 (act): PE 28.03; 1994-09-01 (act): PE 28.03; 1995-09-01 (act): PE 28.03; and 16 more
-  — other cited sections amended since: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 30.05, PE 31.03; 1983-09-01 (act): PE 31.03; and 49 more
+  — amended since 1974-11-28 and not accounted for: 1981-08-31 (act): PE 28.03; 1983-09-01 (act): PE 28.03; 1985-09-01 (act): PE 28.03; 1989-06-14 (act): PE 28.03; 1989-09-01 (act): PE 28.03; 1994-09-01 (act): PE 28.03; and 17 more
+  — other cited sections amended since: 1975-09-01 (act): PE 31.01, PE 31.03; 1977-08-29 (act): PE 31.03; 1979-08-27 (act): PE 30.05; 1979-09-01 (act): PE 28.01; and 52 more
 - ◌ stale, holds under today's text: The same damage without the owner's effective consent is an offense  
   `offense withoutConsent = true`
-  — amended since 1974-11-28 and not accounted for: 1983-09-01 (act): PE 28.03; 1985-09-01 (act): PE 28.03; 1989-06-14 (act): PE 28.03; 1989-09-01 (act): PE 28.03; 1994-09-01 (act): PE 28.03; 1995-09-01 (act): PE 28.03; and 16 more
-  — other cited sections amended since: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 30.05, PE 31.03; 1983-09-01 (act): PE 31.03; and 49 more
+  — amended since 1974-11-28 and not accounted for: 1981-08-31 (act): PE 28.03; 1983-09-01 (act): PE 28.03; 1985-09-01 (act): PE 28.03; 1989-06-14 (act): PE 28.03; 1989-09-01 (act): PE 28.03; 1994-09-01 (act): PE 28.03; and 17 more
+  — other cited sections amended since: 1975-09-01 (act): PE 31.01, PE 31.03; 1977-08-29 (act): PE 31.03; 1979-08-27 (act): PE 30.05; 1979-09-01 (act): PE 28.01; and 52 more
 - ◌ stale, holds under today's text: The acts alleged are an offense whether or not the owner consented  
   `offense withConsent = offense withoutConsent`
   — the rules give `false`; the rejected result was `true`
-  — amended since 1974-11-28 and not accounted for: 1983-09-01 (act): PE 28.03; 1985-09-01 (act): PE 28.03; 1989-06-14 (act): PE 28.03; 1989-09-01 (act): PE 28.03; 1994-09-01 (act): PE 28.03; 1995-09-01 (act): PE 28.03; and 16 more
-  — other cited sections amended since: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 30.05, PE 31.03; 1983-09-01 (act): PE 31.03; and 49 more
+  — amended since 1974-11-28 and not accounted for: 1981-08-31 (act): PE 28.03; 1983-09-01 (act): PE 28.03; 1985-09-01 (act): PE 28.03; 1989-06-14 (act): PE 28.03; 1989-09-01 (act): PE 28.03; 1994-09-01 (act): PE 28.03; and 17 more
+  — other cited sections amended since: 1975-09-01 (act): PE 31.01, PE 31.03; 1977-08-29 (act): PE 31.03; 1979-08-27 (act): PE 30.05; 1979-09-01 (act): PE 28.01; and 52 more
 
 ## TxLaw.Rules.PE.CriminalMischief
 
@@ -108,7 +108,7 @@ Facts as formalized:
 | `CriminalMischief.appliesAny .capital` | `false` | Reading 2: every subsection that applies is a floor, and the highest grade any of them gives is the grade. This departs from the words "Except as provided by" in (b) and "Notwithstanding Subsection (b)" in (i), (j), (l), which make those subsections displace (b). It is offered only as the reading that avoids the anomalies in `f_can_lower_a_grade` and `l_has_no_ceiling`. |
 | `CriminalMischief.gradeHighest` | `Grade.classA (max Term.years 1, fine ≤ $4000)` | The grade under reading 2 (see `appliesAny`). |
 
-**Amended since 1974-11-28** (the alleged offense was committed); rows that take no date read today's text: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 30.05, PE 31.03; 1983-09-01 (act): PE 28.03, PE 31.03; 1985-09-01 (act): PE 28.03, PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03; 1989-06-14 (act): PE 28.03; 1989-09-01 (act): PE 28.01, PE 28.03, PE 30.05, PE 31.03; 1991-09-01 (act): PE 30.05, PE 31.03; 1993-09-01 (act): PE 30.05, PE 31.03; 1994-09-01 (act): PE 28.01, PE 28.03, PE 28.06, PE 30.05, PE 31.01, PE 31.03; 1995-09-01 (act): PE 28.03, PE 31.03; and 51 more
+**Amended since 1974-11-28** (the alleged offense was committed); rows that take no date read today's text: 1975-09-01 (act): PE 31.01, PE 31.03; 1977-08-29 (act): PE 31.03; 1979-08-27 (act): PE 30.05; 1979-09-01 (act): PE 28.01; 1981-06-11 (act): PE 31.03; 1981-08-31 (act): PE 28.03; 1981-09-01 (act): PE 30.05, PE 31.03; 1983-09-01 (act): PE 28.03, PE 28.06, PE 31.03; 1985-09-01 (act): PE 28.03, PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03; 1989-06-14 (act): PE 28.03; 1989-09-01 (act): PE 28.01, PE 28.03, PE 30.05, PE 31.03; and 55 more
 
 Open questions these results assume an answer to:
 
@@ -209,7 +209,7 @@ Facts as formalized:
 | `CriminalMischief.appliesAny .capital` | `false` | Reading 2: every subsection that applies is a floor, and the highest grade any of them gives is the grade. This departs from the words "Except as provided by" in (b) and "Notwithstanding Subsection (b)" in (i), (j), (l), which make those subsections displace (b). It is offered only as the reading that avoids the anomalies in `f_can_lower_a_grade` and `l_has_no_ceiling`. |
 | `CriminalMischief.gradeHighest` | `Grade.classA (max Term.years 1, fine ≤ $4000)` | The grade under reading 2 (see `appliesAny`). |
 
-**Amended since 1974-11-28** (the alleged offense was committed); rows that take no date read today's text: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 30.05, PE 31.03; 1983-09-01 (act): PE 28.03, PE 31.03; 1985-09-01 (act): PE 28.03, PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03; 1989-06-14 (act): PE 28.03; 1989-09-01 (act): PE 28.01, PE 28.03, PE 30.05, PE 31.03; 1991-09-01 (act): PE 30.05, PE 31.03; 1993-09-01 (act): PE 30.05, PE 31.03; 1994-09-01 (act): PE 28.01, PE 28.03, PE 28.06, PE 30.05, PE 31.01, PE 31.03; 1995-09-01 (act): PE 28.03, PE 31.03; and 51 more
+**Amended since 1974-11-28** (the alleged offense was committed); rows that take no date read today's text: 1975-09-01 (act): PE 31.01, PE 31.03; 1977-08-29 (act): PE 31.03; 1979-08-27 (act): PE 30.05; 1979-09-01 (act): PE 28.01; 1981-06-11 (act): PE 31.03; 1981-08-31 (act): PE 28.03; 1981-09-01 (act): PE 30.05, PE 31.03; 1983-09-01 (act): PE 28.03, PE 28.06, PE 31.03; 1985-09-01 (act): PE 28.03, PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03; 1989-06-14 (act): PE 28.03; 1989-09-01 (act): PE 28.01, PE 28.03, PE 30.05, PE 31.03; and 55 more
 
 Open questions these results assume an answer to:
 

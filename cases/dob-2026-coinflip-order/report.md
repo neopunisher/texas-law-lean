@@ -12,14 +12,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Selling stablecoin required a money transmission license  
   `needsTransmissionLicenseOn committed affiliate orderDeskSale = some true`
-- ✓ proved: No exclusion or exemption applied  
+  — dated rule: checked against the text in force on 2024-02-13; the 7 later amendments to its sections are accounted for
+- ◌ stale, holds under today's text: No exclusion or exemption applied  
   `excusedTransmission affiliate = false`
+  — amended since 2024-02-13 and not accounted for: 2025-09-01 H.B. 3833: FI 152.203, FI 152.351, FI 152.353, FI 152.356, FI 152.403; 2025-09-01 S.B. 512: FI 152.305
+  — other cited sections amended since: 2025-09-01 H.B. 229: GV 311.005
 - ✓ proved: The sales were unlicensed money transmission  
   `unlicensed affiliate orderDeskSale = true ∧ inForceOn committed = true`
+  — dated rule: checked against the text in force on 2024-02-13; the 7 later amendments to its sections are accounted for
 - ✓ proved: Selling non-stablecoin virtual currency from stock is not money transmission (memorandum 1037; not decided in this order)  
   `needsTransmissionLicenseOn committed affiliate boughtBitcoin = some false`
+  — dated rule: checked against the text in force on 2024-02-13; the 7 later amendments to its sections are accounted for
 - ✓ proved: The $40,839.75 penalty is within the statutory maximum  
   `Option.map (fun m => decide (4083975 ≤ m)) (maxAdminPenaltyOn committed enforcement) = some true`
+  — dated rule: checked against the text in force on 2024-02-13; the 7 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.FI.MoneyServices
 
@@ -118,6 +124,8 @@ date 2024 2 13
 | `MoneyServices.maxAdminPenaltyOn` | `some 298500000` |  |
 | `MoneyServices.minimumsRequiredOn .false` | `true` | Are chapter 152's minimums (net worth, security, investments) required of this licensee on `d`? S.B. 895 § 4.01(a) gave holders of a chapter 151 license until 1 September 2024. |
 | `MoneyServices.minimumsRequiredOn .true` | `false` | Are chapter 152's minimums (net worth, security, investments) required of this licensee on `d`? S.B. 895 § 4.01(a) gave holders of a chapter 151 license until 1 September 2024. |
+
+**Amended since 2024-02-13** (the affiliate's stablecoin sales began); rows that take no date read today's text: 2025-09-01 H.B. 3833: FI 152.203, FI 152.351, FI 152.353, FI 152.356, FI 152.403; 2025-09-01 S.B. 512: FI 152.305; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 

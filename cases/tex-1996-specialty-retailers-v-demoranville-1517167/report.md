@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Untimely from the 10 May 1991 notice: the complaint is dismissed  
   `s202b fromNotice = fromNotice.allegations`
-  — amended since 1992-06-02 and not accounted for: 1993 (act): LA 21.202; 1993-09-01 (act): LA 21.256; 1995-09-01 (act): LA 21.2585; 2021-09-01 H.B. 21: LA 21.202
-  — other cited sections amended since: 1993-09-01 (act): LA 1.002, LA 21.002, LA 21.201, LA 21.208, LA 21.252, LA 21.254, LA 21.258, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; 2003 (act): LA 21.002; and 4 more
+  — amended since 1992-06-02 and not accounted for: 1993 (act): LA 21.202; 1993-09-01 (act): LA 21.256; 1995-09-01 (act): LA 21.256, LA 21.2585; 1999-09-01 (act): LA 21.2585; 2021-09-01 H.B. 21: LA 21.202
+  — other cited sections amended since: 1993-09-01 (act): LA 1.002, LA 21.002, LA 21.201, LA 21.208, LA 21.252, LA 21.254, LA 21.258, LA 21.259; 1995-09-01 (act): LA 21.002, LA 21.201, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; and 5 more
 - ◌ stale, holds under today's text: Untimely from the last day worked, 8 April 1991  
   `s202b fromLastDayWorked = fromLastDayWorked.allegations`
-  — amended since 1992-06-02 and not accounted for: 1993 (act): LA 21.202; 1993-09-01 (act): LA 21.256; 1995-09-01 (act): LA 21.2585; 2021-09-01 H.B. 21: LA 21.202
-  — other cited sections amended since: 1993-09-01 (act): LA 1.002, LA 21.002, LA 21.201, LA 21.208, LA 21.252, LA 21.254, LA 21.258, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; 2003 (act): LA 21.002; and 4 more
+  — amended since 1992-06-02 and not accounted for: 1993 (act): LA 21.202; 1993-09-01 (act): LA 21.256; 1995-09-01 (act): LA 21.256, LA 21.2585; 1999-09-01 (act): LA 21.2585; 2021-09-01 H.B. 21: LA 21.202
+  — other cited sections amended since: 1993-09-01 (act): LA 1.002, LA 21.002, LA 21.201, LA 21.208, LA 21.252, LA 21.254, LA 21.258, LA 21.259; 1995-09-01 (act): LA 21.002, LA 21.201, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; and 5 more
 - ◌ stale, holds under today's text: Court of appeals: the age claim is not shown to be time-barred (notice date)  
   `s202b fromNotice = []`
   — the rules give `[{ kind := LA.EmploymentDiscriminationRemedies.Kind.otherPractice, occurred := 7799 }]`; the rejected result was `[]`
-  — amended since 1992-06-02 and not accounted for: 1993 (act): LA 21.202; 1993-09-01 (act): LA 21.256; 1995-09-01 (act): LA 21.2585; 2021-09-01 H.B. 21: LA 21.202
-  — other cited sections amended since: 1993-09-01 (act): LA 1.002, LA 21.002, LA 21.201, LA 21.208, LA 21.252, LA 21.254, LA 21.258, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; 2003 (act): LA 21.002; and 4 more
+  — amended since 1992-06-02 and not accounted for: 1993 (act): LA 21.202; 1993-09-01 (act): LA 21.256; 1995-09-01 (act): LA 21.256, LA 21.2585; 1999-09-01 (act): LA 21.2585; 2021-09-01 H.B. 21: LA 21.202
+  — other cited sections amended since: 1993-09-01 (act): LA 1.002, LA 21.002, LA 21.201, LA 21.208, LA 21.252, LA 21.254, LA 21.258, LA 21.259; 1995-09-01 (act): LA 21.002, LA 21.201, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; and 5 more
 
 ## TxLaw.Rules.LA.EmploymentDiscriminationRemedies
 
@@ -40,7 +40,7 @@ Facts as formalized:
 | `EmploymentDiscriminationRemedies.allegesSexualHarassment` | `false` | Does the complaint allege sexual harassment? (a-1) |
 | `EmploymentDiscriminationRemedies.s202bWhole` | `true` | The other reading of (a), (a-1) and (b): the unit is the complaint. A complaint alleging sexual harassment is "except[ed]" from (a) and is timely if filed within 300 days of the harassment it alleges; any other complaint must meet (a). `true` means the whole complaint is dismissed. |
 
-**Amended since 1992-06-02** (the complaint was filed); rows that take no date read today's text: 1993 (act): LA 21.202; 1993-09-01 (act): LA 1.002, LA 21.002, LA 21.201, LA 21.208, LA 21.252, LA 21.254, LA 21.256, LA 21.258, LA 21.259; 1995-09-01 (act): LA 21.2585; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; 2003 (act): LA 21.002; 2009-09-01 H.B. 978: LA 21.002; 2021-09-01 S.B. 45: LA 21.141, LA 21.142; 2021-09-01 H.B. 21: LA 21.201, LA 21.202; 2025-09-01 H.B. 229: GV 311.005
+**Amended since 1992-06-02** (the complaint was filed); rows that take no date read today's text: 1993 (act): LA 21.202; 1993-09-01 (act): LA 1.002, LA 21.002, LA 21.201, LA 21.208, LA 21.252, LA 21.254, LA 21.256, LA 21.258, LA 21.259; 1995-09-01 (act): LA 21.002, LA 21.201, LA 21.256, LA 21.2585, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002, LA 21.2585; 2003 (act): LA 21.002; 2009-09-01 H.B. 978: LA 21.002; 2021-09-01 S.B. 45: LA 21.141, LA 21.142; 2021-09-01 H.B. 21: LA 21.201, LA 21.202; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 

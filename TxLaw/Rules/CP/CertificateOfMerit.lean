@@ -66,7 +66,7 @@ def in2210254 : Node :=
     cite := "Tex. Ins. Code § 2210.254"
     supplies := "A windstorm qualified inspector is a department appointment open to engineers and to people who are not engineers."
     source := "data/derived/text/IN.jsonl"
-    words := "(b) A windstorm inspection may be performed only by a qualified inspector. (c) Before performing building inspections, a qualified inspector must be approved and appointed or employed by the department." }
+    words := "(a) For purposes of this chapter, a \"qualified inspector\" includes: (1) a person determined by the department to be qualified because of training or experience to perform building inspections; (2) a licensed professional engineer;" }
 
 /-! ## Types -/
 

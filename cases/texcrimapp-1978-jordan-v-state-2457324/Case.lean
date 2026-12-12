@@ -14,7 +14,8 @@ def obtained : Day := date 1976 1 1
 /-- Barnwell's rebuttal testimony: Pruitt told him, just before he went in, that
 appellant always carried a .357 Magnum in his left boot and was armed and
 dangerous. Outside the club he patted appellant down and found the pistol. -/
-def barnwellAccount : Evidence := { act := .personSearch, specificFacts := true }
+def barnwellAccount : Evidence :=
+  { act := .personSearch, specificFacts := true, weaponsFrisk := true }
 
 /-- Pruitt's testimony for the defense: she told him no such thing. -/
 def pruittAccount : Evidence := { barnwellAccount with specificFacts := false }

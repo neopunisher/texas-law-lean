@@ -12,33 +12,33 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Felony DWI without the DWI conviction used for habitual punishment  
   `DwiGrading.gradeIn DwiGrading.Version.v2000 committed oneHeld = Grade.third`
-  — dated rule: checked against the text in force on 1996-07-04; the 35 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-05-23 (act): GV 311.025; 1997-09-01 S.B. 60: GV 508.145; 1997-09-01 H.B. 2017: GV 508.147; 1997-09-01 (act): HS 773.003, PE 12.42; and 15 more
+  — dated rule: checked against the text in force on 1996-07-04; the 116 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-05-23 (act): GV 311.025; 1997-09-01 (act): GV 508.145, GV 508.147, HS 773.003, PE 12.42, TN 521.247, TN 521.344; 1999-09-01 (act): GV 508.145, HS 773.003, PE 12.42, PE 12.43, PE 49.01, TN 521.344; 2000-01-01 (act): PE 49.01; and 50 more
 - ✓ proved: Felony DWI even with both the 1990 and 1991 convictions set aside  
   `DwiGrading.gradeIn DwiGrading.Version.v2000 committed bothHeld = Grade.third`
-  — dated rule: checked against the text in force on 1996-07-04; the 35 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-05-23 (act): GV 311.025; 1997-09-01 S.B. 60: GV 508.145; 1997-09-01 H.B. 2017: GV 508.147; 1997-09-01 (act): HS 773.003, PE 12.42; and 15 more
+  — dated rule: checked against the text in force on 1996-07-04; the 116 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-05-23 (act): GV 311.025; 1997-09-01 (act): GV 508.145, GV 508.147, HS 773.003, PE 12.42, TN 521.247, TN 521.344; 1999-09-01 (act): GV 508.145, HS 773.003, PE 12.42, PE 12.43, PE 49.01, TN 521.344; 2000-01-01 (act): PE 49.01; and 50 more
 - ✓ proved: 1983 burglary and 1990 DWI: habitual, life or 25 to 99 years  
   `RepeatFelonyOffenders.punishmentOn committed b83d90 = some (RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 1996-07-04; the 49 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 1999-09-01 H.B. 1302: CR 42.015; 1999-09-01 H.B. 1178: PE 30.02; and 20 more
+  — dated rule: checked against the text in force on 1996-07-04; the 191 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 89 more
 - ✓ proved: 1983 burglary and 1991 DWI: habitual  
   `RepeatFelonyOffenders.punishmentOn committed b83d91 = some (RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 1996-07-04; the 49 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 1999-09-01 H.B. 1302: CR 42.015; 1999-09-01 H.B. 1178: PE 30.02; and 20 more
+  — dated rule: checked against the text in force on 1996-07-04; the 191 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 89 more
 - ✓ proved: 1984 burglary and 1990 DWI: habitual  
   `RepeatFelonyOffenders.punishmentOn committed b84d90 = some (RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 1996-07-04; the 49 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 1999-09-01 H.B. 1302: CR 42.015; 1999-09-01 H.B. 1178: PE 30.02; and 20 more
+  — dated rule: checked against the text in force on 1996-07-04; the 191 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 89 more
 - ✓ proved: 1984 burglary and 1991 DWI: habitual  
   `RepeatFelonyOffenders.punishmentOn committed b84d91 = some (RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 1996-07-04; the 49 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 1999-09-01 H.B. 1302: CR 42.015; 1999-09-01 H.B. 1178: PE 30.02; and 20 more
+  — dated rule: checked against the text in force on 1996-07-04; the 191 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 89 more
 - ✓ rejected by the court; the rules agree: The two burglaries alone would make him a habitual offender  
   `RepeatFelonyOffenders.punishmentOn committed burglariesOnly = some (RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 1996-07-04; the 49 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 1999-09-01 H.B. 1302: CR 42.015; 1999-09-01 H.B. 1178: PE 30.02; and 20 more
+  — dated rule: checked against the text in force on 1996-07-04; the 191 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 89 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -55,7 +55,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false },
+               stateJailUnder35c := false,
+               element := false },
              { kind := TxLaw.Rules.PE.RepeatFelonyOffenders.PriorKind.other,
                offenseDay := 726924,
                daysToFinal := 180,
@@ -63,7 +64,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false }],
+               stateJailUnder35c := false,
+               element := false }],
   c2A := false,
   c2B := false,
   c3shown := false,
@@ -82,10 +84,10 @@ date 1996 7 4
 | rule | result | what it is |
 |---|---|---|
 | `RepeatFelonyOffenders.S35.c1` | `false` | § 12.35(c)(1): "a deadly weapon … was used or exhibited" |
-| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. |
+| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. Nor does a conviction used as an element of the offense. |
 | `RepeatFelonyOffenders.S35.c` | `false` | § 12.35(c): a state jail felony that "shall be punished for a third degree felony". |
 | `RepeatFelonyOffenders.S35.a` | `false` | § 12.35(a): "Except as provided by Subsection (c)", state jail for 180 days to two years. This is the "state jail felony punishable under Section 12.35(a)". |
-| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. |
+| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. The conviction must be one not already used (`once`). |
 | `RepeatFelonyOffenders.S42.c2` | `false` | § 12.42(c)(2): convicted of a listed offense, and previously convicted of a listed offense. |
 | `RepeatFelonyOffenders.S42.c3` | `false` | § 12.42(c)(3): "shall be punished for a capital felony". The offense on trial is one under § 22.021, which § 22.021(e) makes a first degree felony. |
 | `RepeatFelonyOffenders.S42.c4` | `false` | § 12.42(c)(4): life without parole, "except as provided by Subdivision (3)". |
@@ -111,7 +113,7 @@ date 1996 7 4
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 25)` | `floor` on the day of the offense. |
 
-**Amended since 1996-07-04** (the offense was committed); rows that take no date read today's text: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 12.42, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 1999-09-01 H.B. 1302: CR 42.015; 1999-09-01 H.B. 1178: PE 30.02; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 22.011, PE 22.021; 2001-09-01 H.B. 549: PE 21.11; 2003-09-01 S.B. 653: FA 51.13; 2003-09-01 H.B. 609: FA 54.03; 2003-09-01 S.B. 103: FA 54.04; 2003-09-01 H.B. 1575: FA 54.05; 2003-09-01 S.B. 1969: PE 1.07; 2003-09-01 (act): PE 12.42, PE 22.011, PE 22.021; and 14 more
+**Amended since 1996-07-04** (the offense was committed); rows that take no date read today's text: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 12.42, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 12.42, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: FA 54.05; 2005-09-01 S.B. 60: PE 12.31; 2005-09-01 S.B. 6: PE 22.011; 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; and 86 more
 
 Open questions these results assume an answer to:
 
@@ -133,6 +135,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
+  *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 
@@ -208,7 +212,7 @@ Facts as formalized:
 | `DwiGrading.minHours` | `0` | The stated minimum that goes with the grade. **A choice:** a minimum attached to a grade that does not govern is dropped; see `minimum_carryover_is_open`. |
 | `DwiGrading.carriedMinHours` | `0` | The other reading: the longest misdemeanor minimum any met clause states. |
 
-**Amended since 1996-07-04** (the offense was committed); rows that take no date read today's text: 1997-05-23 (act): GV 311.025; 1997-09-01 S.B. 60: GV 508.145; 1997-09-01 H.B. 2017: GV 508.147; 1997-09-01 (act): HS 773.003, PE 12.42; 1999-09-01 (act): HS 773.003, PE 12.42, PE 12.43, TN 521.344; 2000-01-01 (act): PE 49.01, PE 49.065, PE 49.09; 2000-09-01 (act): TN 521.344; 2001 (act): PE 49.09; 2001-09-01 S.B. 330: HS 773.003; 2001-09-01 (act): PE 49.01, PE 49.09, TN 521.344; 2003-09-01 S.B. 1969: PE 1.07; 2003-09-01 (act): PE 12.42, PE 49.045, PE 49.09; and 11 more
+**Amended since 1996-07-04** (the offense was committed); rows that take no date read today's text: 1997-05-23 (act): GV 311.025; 1997-09-01 (act): GV 508.145, GV 508.147, HS 773.003, PE 12.42, TN 521.247, TN 521.344; 1999-09-01 (act): GV 508.145, HS 773.003, PE 12.42, PE 12.43, PE 49.01, TN 521.344; 2000-01-01 (act): PE 49.01, PE 49.065, PE 49.07, PE 49.08, PE 49.09; 2000-09-01 (act): TN 521.344; 2001 (act): PE 49.09; 2001-09-01 (act): HS 773.003, PE 49.01, PE 49.09, TN 521.344; 2003-09-01 (act): PE 1.07, PE 12.42, PE 49.045, PE 49.09, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2005-09-01 (act): PE 49.09; 2005-09-01 H.B. 51: PE 49.09; and 52 more
 
 Open questions these results assume an answer to:
 

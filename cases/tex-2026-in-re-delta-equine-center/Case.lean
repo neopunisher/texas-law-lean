@@ -39,16 +39,15 @@ pronounced. -/
 def flouted : Sanctions.Finding := Sanctions.violatedOrder false true
 
 /-- That counsel's statement forced a mistrial: it rests on the view that the
-statement was incurable. -/
+statement was incurable. The Court also calls this ground unsupported by the
+record; `supportedByRecord` is entered true so that the legal error alone is
+seen to set it aside. -/
 def forced : Sanctions.Finding :=
   { supportedByRecord := true
     restsOnLegalError := CurableError.forcedMistrialIsError statement }
 
 /-- That counsel meant to force one: nothing in the record shows it. -/
 def meantTo : Sanctions.Finding := { supportedByRecord := false }
-
-/-- What had "some support": an intentional breach of counsel's own agreement. -/
-def brokeAgreement : Sanctions.Finding := { supportedByRecord := true }
 
 #rules flouted
 
@@ -59,7 +58,12 @@ def brokeAgreement : Sanctions.Finding := { supportedByRecord := true }
 #rejected "Trial court: counsel deliberately flouted the Court's limine" :
   Sanctions.survives flouted = true
 
-/-! ### Proportion: even assuming an intentional breach of the agreement -/
+/-! ### Proportion: even assuming an intentional breach of the agreement
+
+The Court found "some support" for a finding that counsel intentionally broke
+the parties' agreement, and assumed without deciding that such a breach in bad
+faith could be sanctioned. So no surviving finding is asserted here; the
+sanction is tested for fit on its own. -/
 
 /-- The sanction was measured by the fees of a second trial, which the
 statement should not have caused, and nothing showed that far less would not
@@ -70,8 +74,8 @@ def sanction : Sanctions.Tailoring :=
 
 #rules sanction
 
-#claim "A surviving ground does not save the sanction: it does not fit the offense" :
-  Sanctions.badFaithStands [brokeAgreement] = true ∧ Sanctions.fitsOffense sanction = false
+#claim "Whether or not a breach of the agreement would support a sanction, this one does not fit the offense" :
+  Sanctions.fitsOffense sanction = false
 #rejected "Herring and the trial court: about $126,000 in second-trial fees was proper" :
   Sanctions.fitsOffense sanction = true
 
@@ -85,7 +89,11 @@ def order : Sanctions.Order :=
         severanceSought := true }
     promptHearing := true
     writtenFindingsOfNoImpairment := true      -- insurer pays the defense; sanction is on counsel
-    impairments := [.skewsTheCase, .interferesWithChosenCounsel] }
+    -- Counsel must advance Herring's second-trial fees while the defense is
+    -- still being paid for; the threat to choice of counsel is a "possibility".
+    impairments :=
+      (if Sanctions.skewedByAdvancingCosts true true then [.skewsTheCase] else [])
+        ++ [.interferesWithChosenCounsel] }
 
 #rules order
 
@@ -93,8 +101,8 @@ def order : Sanctions.Order :=
   Sanctions.raised order.contention = true
 #claim "Findings about Delta Equine's finances do not answer the skew, so payment had to be deferred" :
   Sanctions.mustDefer order = true
-#claim "Counsel made to fund the second trial on top of the party's own costs skews the case (Mayfield)" :
-  Sanctions.skewedByAdvancingCosts true true = true
+#claim "The skew alone, with no financial hardship or interference with counsel shown, is enough" :
+  Sanctions.mustDefer { order with impairments := [.skewsTheCase] } = true
 #rejected "Court of appeals: appeal was an adequate remedy" :
   Sanctions.appealAdequate order = true
 

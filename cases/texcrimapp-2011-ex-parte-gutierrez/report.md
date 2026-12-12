@@ -10,17 +10,27 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Testing was available and forgone: the item does not qualify under former art. 64.01(b)(1)  
+- ◌ stale, holds under today's text: Testing was available and forgone: the item does not qualify under former art. 64.01(b)(1)  
   `Option.map (fun x => eligibleIn x scrapings.item) (versionOn filed) = some false`
-- ✓ proved: Identity was not an issue  
+  — amended since 2010-06-01 and not accounted for: 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; and 1 more
+  — other cited sections amended since: 2011-09-01 H.B. 1573: CR 64.01, CR 64.035, CR 64.04; 2011-09-01 S.B. 122: CR 64.01, CR 64.035, CR 64.04; 2011-09-01 H.B. 3000: GV 411.1471; 2011-09-01 S.B. 1636: GV 411.151; and 16 more
+- ◌ stale, holds under today's text: Identity was not an issue  
   `identityIssue scrapings.againstIdentity scrapings.exclusionWouldProveInnocence = false`
-- ✓ proved: No testing of the fingernail scrapings  
+  — amended since 2010-06-01 and not accounted for: 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; and 1 more
+  — other cited sections amended since: 2011-09-01 H.B. 1573: CR 64.01, CR 64.035, CR 64.04; 2011-09-01 S.B. 122: CR 64.01, CR 64.035, CR 64.04; 2011-09-01 H.B. 3000: GV 411.1471; 2011-09-01 S.B. 1636: GV 411.151; and 16 more
+- ◌ stale, holds under today's text: No testing of the fingernail scrapings  
   `Option.map (fun x => mustOrderIn x scrapings) (versionOn filed) = some false`
-- ✓ proved: No testing of the loose hair  
+  — amended since 2010-06-01 and not accounted for: 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; and 1 more
+  — other cited sections amended since: 2011-09-01 H.B. 1573: CR 64.01, CR 64.035, CR 64.04; 2011-09-01 S.B. 122: CR 64.01, CR 64.035, CR 64.04; 2011-09-01 H.B. 3000: GV 411.1471; 2011-09-01 S.B. 1636: GV 411.151; and 16 more
+- ◌ stale, holds under today's text: No testing of the loose hair  
   `Option.map (fun x => mustOrderIn x hair) (versionOn filed) = some false`
-- ✓ rejected by the court; the rules agree: Appellant: testing should be ordered because results might make him ineligible for death  
+  — amended since 2010-06-01 and not accounted for: 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; and 1 more
+  — other cited sections amended since: 2011-09-01 H.B. 1573: CR 64.01, CR 64.035, CR 64.04; 2011-09-01 S.B. 122: CR 64.01, CR 64.035, CR 64.04; 2011-09-01 H.B. 3000: GV 411.1471; 2011-09-01 S.B. 1636: GV 411.151; and 16 more
+- ◌ stale, holds under today's text: Appellant: testing should be ordered because results might make him ineligible for death  
   `Option.map (fun x => mustOrderIn x scrapings) (versionOn filed) = some true`
   — the rules give `some false`; the rejected result was `some true`
+  — amended since 2010-06-01 and not accounted for: 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; and 1 more
+  — other cited sections amended since: 2011-09-01 H.B. 1573: CR 64.01, CR 64.035, CR 64.04; 2011-09-01 S.B. 122: CR 64.01, CR 64.035, CR 64.04; 2011-09-01 H.B. 3000: GV 411.1471; 2011-09-01 S.B. 1636: GV 411.151; and 16 more
 
 ## TxLaw.Rules.CR.DnaTesting
 
@@ -53,8 +63,12 @@ Facts as formalized:
 | `DnaTesting.showingA2` | `false` | (a)(2): both, by a preponderance of the evidence. |
 | `DnaTesting.mustOrder` | `some false` | `mustOrderIn` the version for the motion's filing day. |
 
+**Amended since 2010-06-01** (the motion was filed); rows that take no date read today's text: 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2011-09-01 H.B. 1573: CR 64.01, CR 64.035, CR 64.04; 2011-09-01 S.B. 122: CR 64.01, CR 64.035, CR 64.04; 2011-09-01 H.B. 3000: GV 411.1471; 2011-09-01 S.B. 1636: GV 411.151; 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43, GV 411.148; 2015-09-01 S.B. 1287: CR 38.43, CR 64.03; 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2017-06-15 H.B. 3872: CR 64.01, CR 64.03; and 13 more
+
 Open questions these results assume an answer to:
 
+- HB 3872 (2017) has no clause saying which motions it applies to. Do its faulty-laboratory rules reach a motion filed before 15 June 2017 and still pending?  
+  *Assumed:* No: like the earlier acts, by the day of filing (`versionOn`).
 - Does art. 64.03(b-1) require testing of faulty-laboratory evidence although (a) allows testing "only if" the (a)(2) showing is made?  
   *Assumed:* Yes: (b-1) is the later and more specific rule (`mustOrderIn`).
 - Does "would not have been convicted" let testing be ordered to show only that the person would have received a lesser sentence?  

@@ -12,13 +12,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Art. 26.13(a)(4) required the deportation admonishment of this plea  
   `required plea pleaDay Admonition.deportation = true`
-- ✓ proved: A total failure to give it is not substantial compliance  
+  — dated rule: checked against the text in force on 1991-01-01; the 32 later amendments to its sections are accounted for
+  — other cited sections amended since: 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; 2007-09-01 H.B. 1178: CR 1.051; and 10 more
+- ◌ stale, holds under today's text: A total failure to give it is not substantial compliance  
   `substantial noDeportationWarning = false`
+  — amended since 1991-01-01 and not accounted for: 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1997-09-01 (act): CR 1.13, CR 26.13; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13; 2005-09-01 H.B. 867: CR 26.13; and 8 more
+  — other cited sections amended since: 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; 2007-09-01 H.B. 1178: CR 1.051; and 10 more
 - ✓ proved: Reversible without any showing of harm: the reversal is affirmed  
   `review plea noDeportationWarning pleaDay decided = Review.reversible`
+  — dated rule: checked against the text in force on 1991-01-01; the 32 later amendments to its sections are accounted for
+  — other cited sections amended since: 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; 2007-09-01 H.B. 1178: CR 1.051; and 10 more
 - ✓ rejected by the court; the rules agree: State and McCormick, P.J., dissenting: with a silent record and no harm shown, the conviction stands  
   `(review plea noDeportationWarning pleaDay decided).upheld = some true`
   — the rules give `some false`; the rejected result was `some true`
+  — dated rule: checked against the text in force on 1991-01-01; the 32 later amendments to its sections are accounted for
+  — other cited sections amended since: 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; 2007-09-01 H.B. 1178: CR 1.051; and 10 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -26,7 +34,10 @@ Facts as formalized:
 
 ```lean
 -- plea : PleaContext
-{ charge := TxLaw.Rules.CR.PleasAndWaivers.Charge.felony, bargain := true, registrable := false }
+{ charge := TxLaw.Rules.CR.PleasAndWaivers.Charge.felony,
+  bargain := true,
+  registrable := false,
+  plea := TxLaw.Rules.CR.PleasAndWaivers.PleaKind.guilty }
 ```
 ```lean
 -- noDeportationWarning : Complaint
@@ -37,7 +48,8 @@ Facts as formalized:
   didNotKnow := false,
   pleadedBecauseOfError := false,
   citizenship := TxLaw.Rules.CR.PleasAndWaivers.Citizenship.recordSilent,
-  removableAnyway := false }
+  removableAnyway := false,
+  removableForStatusOnly := false }
 ```
 ```lean
 -- pleaDay : Day
@@ -54,7 +66,8 @@ date 1994 1 26
 
 | rule | result | what it is |
 |---|---|---|
-| `PleasAndWaivers.capitalWaivable` | `false` | May a capital defendant waive a jury at all on day `d`? Art. 1.13(b) from September 1, 1991; from August 28, 1967 to June 14, 1973 art. 1.14 let him when the State gave up death; otherwise never. |
+| `PleasAndWaivers.capitalWaivable` | `false` | May a capital defendant waive a jury at all on day `d`? Art. 1.13(b) from September 1, 1991; from January 1, 1966 to June 14, 1973 art. 1.14 let him when the State gave up death (before August 28, 1967 only on a plea of guilty: `capitalNeedsGuiltyPlea`); otherwise never. |
+| `PleasAndWaivers.capitalNeedsGuiltyPlea` | `false` | Art. 1.14 as first enacted in the 1965 Code: "the defendant may enter a plea of guilty before the court and waive trial by jury". Not guilty and nolo contendere were added effective August 28, 1967. |
 | `PleasAndWaivers.required .range` | `true` | Was `a` required of a plea accepted on day `d`? |
 | `PleasAndWaivers.required .notBinding` | `true` | Was `a` required of a plea accepted on day `d`? |
 | `PleasAndWaivers.required .followOrReject` | `true` | Was `a` required of a plea accepted on day `d`? |
@@ -64,8 +77,10 @@ date 1994 1 26
 | `PleasAndWaivers.required .release` | `false` | Was `a` required of a plea accepted on day `d`? |
 | `PleasAndWaivers.requiredList` | `[CR.PleasAndWaivers.Admonition.range, CR.PleasAndWaivers.Admonition.notBinding, CR.PleasAndWaivers.Admonition.followOrReject, CR.PleasAndWaivers.Admonition.appealPermission, CR.PleasAndWaivers.Admonition.deportation]` |  |
 | `PleasAndWaivers.substantial` | `false` | Has the court "addressed the admonishment in some form" closely enough? A misstated range counts only if the sentence lies within both ranges. |
-| `PleasAndWaivers.harm` | `CR.PleasAndWaivers.Review.weighed` | Harm from a failure to comply, on an appeal decided from June 18, 1997 (Cain v. State, 947 S.W.2d 262: no error is categorically exempt from harm analysis; Tex. R. App. P. 44.2(b)). Deportation: a citizen is unharmed (Cain); one already removable is unharmed (State v. Guerrero (2013), Loch v. State (2021)); a noncitizen not otherwise removable who did not know is harmed (Carranza v. State, 980 S.W.2d 653 (1998)). Other items: Burnett v. State, 88 S.W.3d 633 (2002). |
+| `PleasAndWaivers.harm` | `CR.PleasAndWaivers.Review.weighed` | Harm from a failure to comply, on an appeal decided from June 18, 1997 (Cain v. State, 947 S.W.2d 262: no error is categorically exempt from harm analysis; Tex. R. App. P. 44.2(b)). Deportation: a citizen is unharmed (Cain); from 2013 one already removable is unharmed (State v. Guerrero (2013), which concerned an undocumented immigrant, as read in Loch v. State (2021)); a noncitizen who did not know is harmed if he was not otherwise removable, or (in Carranza v. State, 980 S.W.2d 653 (1998)) removable only for want of lawful status, because removal as a criminal deportee is worse. Art. 26.13(c) itself draws no line at removability. Other items: Burnett v. State, 88 S.W.3d 633 (2002). |
 | `PleasAndWaivers.review` | `CR.PleasAndWaivers.Review.reversible` | The outcome of a complaint about a plea accepted on `plea`, decided on `decided`. * Before June 19, 1975 the admonishment was mandatory: any failure reversed. * (c), from then: substantial compliance suffices unless the defendant affirmatively shows he was unaware and misled or harmed. * No admonishment at all is never substantial compliance (Cain). Before Cain it reversed (Morales v. State (1994)), except where the courts divided on an immaterial omission (`weighed`). |
+
+**Amended since 1991-01-01** (the plea was taken (not stated; between the 1989 codification and the 1992 appeal)); rows that take no date read today's text: 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; 1997-09-01 (act): CR 1.13, CR 26.13; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13, CR 27.14; 2002-01-01 (act): CR 1.051; 2005-09-01 H.B. 867: CR 26.13; 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13, CR 27.14; 2009-09-01 H.B. 1544: CR 27.14; and 14 more
 
 Open questions these results assume an answer to:
 

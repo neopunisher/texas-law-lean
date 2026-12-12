@@ -17,7 +17,8 @@ in force 1 January 2026, added (b-1), the artificial intelligence exemptions
 and (f). Earlier words were read from the enrolled bills in
 `data/raw/session-laws/`.
 
-**Where the text of ch. 503A gives two answers** (both stated as theorems):
+**Where the text of ch. 503A gives two answers** (both stated as theorems; the
+first is contestable, see `CaseLaw.specificPermissionControls`):
 
 * § 503A.003 says test results "may not be disclosed to another person without
   the individual's express consent"; § 503A.007(a)(2) lets a company disclose
@@ -26,13 +27,19 @@ and (f). Earlier words were read from the enrolled bills in
   "other than the company's vendors and service providers"; § 503A.003 has no
   such exception for results.
 
-**A gap.** § 503A.006(a)(3) requires consent for the company to market to a
-person on the person's genetic data, and for a third party to market on the
-person's *ordering or purchasing* a test. It does not name third-party
-marketing on the genetic data itself (which would still need consent to
-disclose the data to the third party, (a)(1)(A)).
+**Marketing.** § 503A.006(a)(3) names marketing by the company on a person's
+genetic data and marketing by a third party on the person's *ordering or
+purchasing* a test. It does not name third-party marketing on the genetic data
+itself; the block reaches that, and the company's own marketing on the data,
+through (a)(1)(B) as a use for another purpose
+(`CaseLaw.marketingIsSecondaryUse`).
 
-**Not modelled.** The content of the privacy notices beyond their presence;
+**Not modelled.** § 503.001(c)(2)'s standard for storing and protecting an
+identifier (reasonable care, at least as protective as for other confidential
+information); "within a reasonable time" in (c)(3) and (c-1); Health and Safety
+Code ch. 174 (the Texas Genomic Act of 2025: foreign-adversary sequencing
+technology, storage and sale of genomic data); the content of the privacy
+notices beyond their presence;
 federal HIPAA and research rules the chapter borrows; Business and Commerce
 Code ch. 541 (the Texas Data Privacy and Security Act), which also treats
 genetic and biometric data as sensitive; any private remedy (the chapter names
@@ -170,7 +177,9 @@ structure Consent where
   written : Bool := false
   deriving DecidableEq, Repr
 
-/-- The activities § 503A.006 names, with two it leaves out. -/
+/-- The activities § 503A.006 names, and two that (a)(3) and (b) do not treat as
+marketing needing consent. A third party who gets data for research is taken not
+to be one of the company's "vendors and service providers". -/
 inductive Activity006 where
   /-- Transfer or disclosure of genetic data to the company's vendors and service providers. -/
   | discloseToVendor
@@ -189,18 +198,22 @@ inductive Activity006 where
   | companyMarketingOnData
   /-- Marketing by a third party based on the ordering or purchasing of a test. (a)(3)(B) -/
   | thirdPartyMarketingOnPurchase
-  /-- Marketing by a third party based on the genetic data itself: not named in (a)(3). -/
+  /-- Marketing by a third party based on the genetic data itself: not named in
+  (a)(3), but a use of the data for another purpose, (a)(1)(B). -/
   | thirdPartyMarketingOnData
   /-- Customized content or offers on the company's own site or app to a
   first-party customer: "marketing" does not include it. (b) -/
   | firstPartyContent
   deriving DecidableEq, Repr
 
-/-- § 503A.006(a)(1): separate express consent. A disclosure for research is
-also a disclosure to a person other than vendors. -/
+/-- § 503A.006(a)(1): separate express consent. A disclosure to a third party for
+research is also a disclosure to a person other than vendors; marketing on
+genetic data is also a use for a purpose other than the primary one, (a)(1)(B)
+(assumed: `CaseLaw.marketingIsSecondaryUse`). -/
 def needsSeparateExpress : Activity006 → Bool
   | .discloseToOther | .secondaryUse | .retainSample
-  | .discloseForResearch | .discloseForCompanyStudy => true
+  | .discloseForResearch | .discloseForCompanyStudy
+  | .companyMarketingOnData | .thirdPartyMarketingOnData => true
   | _ => false
 
 /-- § 503A.006(a)(2): informed consent for research. -/
@@ -226,11 +239,13 @@ theorem research_needs_both (c : Consent) (h : consent006Met .discloseForResearc
   simp [consent006Met, needsSeparateExpress, needsInformed, needsExpressForMarketing] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
-/-- **A gap**: § 503A.006(a)(3) does not reach third-party marketing on the
-genetic data itself. -/
-theorem third_party_marketing_on_data_not_named (c : Consent) :
-    consent006Met .thirdPartyMarketingOnData c = true := by
-  simp [consent006Met, needsSeparateExpress, needsInformed, needsExpressForMarketing]
+/-- Third-party marketing on the genetic data is not named in (a)(3), and still
+needs the separate express consent of (a)(1). -/
+theorem third_party_marketing_on_data_needs_a1 :
+    needsExpressForMarketing .thirdPartyMarketingOnData = false ∧
+      consent006Met .thirdPartyMarketingOnData {} = false ∧
+      consent006Met .thirdPartyMarketingOnData { express := true, separate := true } = true := by
+  decide
 
 /-- § 503A.003: "The results of the genetic testing of an individual's DNA are
 confidential and may not be disclosed to another person without the
@@ -274,8 +289,10 @@ def prohibited007 (d : Disclosure) : Bool :=
   | .insurer | .employer => !(d.consent.written || d.expressWritten)
   | .vendor | .otherPerson => false
 
-/-- **Two answers.** A warrant and no consent: § 503A.007(a)(2) allows the
-disclosure, § 503A.003 forbids disclosing results without express consent. -/
+/-- **Two answers**, if a governmental body is "another person". A warrant and no
+consent: § 503A.007(a)(2) allows the disclosure, § 503A.003 forbids disclosing
+results "to another person" without express consent. The chapter's definition of
+"person" (§ 503A.001(8)) lists no governmental body. -/
 theorem warrant_two_answers :
     ∃ d : Disclosure, d.warrant = true ∧ prohibited007 d = false ∧
       breaches003 d.isTestResults d.consent = true :=
@@ -293,13 +310,25 @@ theorem insurer_needs_writing (d : Disclosure) (h : d.recipient = .insurer)
     prohibited007 d = true := by
   simp [prohibited007, h, w, e]
 
-/-- How a court would put §§ 503A.003 and 503A.007 together, on the assumption
-of `CaseLaw.specificPermissionControls`: the specific rule of § 503A.007(a)
-governs disclosures to government. -/
+/-- §§ 503A.003, 503A.006(a)(1)(A) and 503A.007 together, on the assumption of
+`CaseLaw.specificPermissionControls`: § 503A.007(a) alone governs disclosures to
+government; a vendor gets results only with express consent (§ 503A.003); anyone
+else needs that and the separate express consent of § 503A.006(a)(1)(A), on top
+of the writing § 503A.007(b) asks for an insurer or employer. -/
 def unlawfulDisclosure (d : Disclosure) : Bool :=
   match d.recipient with
   | .government => prohibited007 d
-  | _ => prohibited007 d || breaches003 d.isTestResults d.consent
+  | .vendor => breaches003 d.isTestResults d.consent
+  | .insurer | .employer | .otherPerson =>
+    prohibited007 d || breaches003 d.isTestResults d.consent ||
+      !consent006Met .discloseToOther d.consent
+
+/-- A writing that satisfies § 503A.007(b) is not by itself the separate express
+consent § 503A.006(a)(1)(A) asks to disclose to an insurer. -/
+theorem written_consent_alone_not_enough :
+    let d : Disclosure := { recipient := .insurer, consent := { written := true, express := true } }
+    prohibited007 d = false ∧ unlawfulDisclosure d = true := by
+  decide
 
 /-! ## 4. §§ 503A.004, 503A.005 and 503A.008: duties and penalty -/
 
@@ -407,7 +436,9 @@ structure Use where
   aiSecurityPurpose : Bool := false
   deriving DecidableEq, Repr
 
-/-- § 503.001(e) in version `v`. -/
+/-- § 503.001(e) in version `v`. (e)(2) names "training, processing, or storage",
+not capture; that it covers the capture is assumed
+(`CaseLaw.captureForTrainingExempt`). -/
 def exempt (v : Version) (u : Use) : Bool :=
   match v with
   | .v2009 => false
@@ -436,7 +467,10 @@ structure Capture where
 consent are facts about what the capturer did. Under (b-1) public media adds
 nothing; see `CaseLaw.ownPostingIsNotConsent` for media the person posted. -/
 def captureViolatesIn (v : Version) (c : Capture) : Bool :=
-  biometric c.identifier && c.commercialPurpose && !exempt v c.use &&
+  biometric c.identifier && c.commercialPurpose &&
+    !exempt v { c.use with
+      financialInstitutionVoiceprint :=
+        c.use.financialInstitutionVoiceprint && c.identifier == .voiceprint } &&
     !(c.informedBefore && c.consented)
 
 /-- § 503.001(b) on the day of the capture. -/
@@ -489,8 +523,9 @@ structure Retention where
   /-- Collected by an employer for security purposes, and the employment ended
   on this day: the purpose is *presumed* to expire then. (c-2) -/
   employmentEnded : Option Day := none
-  /-- It is used with an instrument or document another law requires kept
-  longer; the day that requirement ends. (c-1) -/
+  /-- It is used with an instrument or document another law requires to be kept;
+  the day that requirement ends. (c-1) applies only if this is longer than the
+  period of (c)(3). -/
   documentNoLongerRequired : Option Day := none
   deriving Repr
 
@@ -501,14 +536,24 @@ def firstAnniversary (d : Day) : Day :=
 
 /-- The last day to destroy the identifier under (c)(3), (c-1) and (c-2); it
 must also go "within a reasonable time", which may be sooner. `none` while the
-purpose has not expired. -/
+purpose has not expired. (c-1) replaces the deadline only where the document
+must be kept for "a period longer than the period prescribed by Subsection
+(c)(3)", which ends on the first anniversary of the purpose's expiry. -/
 def destroyBy (r : Retention) : Option Day :=
   let expiry := match r.purposeExpires with | some d => some d | none => r.employmentEnded
-  match r.documentNoLongerRequired with
-  | some d => some (firstAnniversary d)
-  | none => expiry.map firstAnniversary
+  expiry.map fun e =>
+    match r.documentNoLongerRequired with
+    | some d => if firstAnniversary e < d then firstAnniversary d else firstAnniversary e
+    | none => firstAnniversary e
 
 example : destroyBy { employmentEnded := some (date 2024 6 30) } = some (date 2025 6 30) := by decide
+/-- A document released before the (c)(3) deadline does not shorten it. -/
+example : destroyBy
+    { purposeExpires := some (date 2024 6 30), documentNoLongerRequired := some (date 2023 1 1) }
+    = some (date 2025 6 30) := by decide
+example : destroyBy
+    { purposeExpires := some (date 2024 6 30), documentNoLongerRequired := some (date 2030 1 1) }
+    = some (date 2031 1 1) := by decide
 
 /-- § 503.001(f) (2026): an identifier captured to train AI and later used
 commercially outside (e) is subject to the possession and destruction rules and
@@ -528,11 +573,34 @@ def specificPermissionControls : OpenQuestion where
   sections := [(.BC, "503A.003"), (.BC, "503A.007"), (.BC, "503A.006")]
   question := "May a genetic testing company disclose results to law enforcement on a warrant, \
     or to its vendors, without the express consent § 503A.003 requires to disclose results \
-    \"to another person\"?"
+    \"to another person\"? (§ 503A.001(8)'s \"person\" lists no governmental body, so § 503A.003 \
+    may not reach a disclosure to one at all.)"
   assumed := "To government on the terms of § 503A.007(a), the more specific rule; to vendors \
     only with express consent (`unlawfulDisclosure`)."
 
 theorem specificPermissionControls_settled : Settled specificPermissionControls := sorry
+
+def marketingIsSecondaryUse : OpenQuestion where
+  sections := [(.BC, "503A.006")]
+  question := "Is marketing on a person's genetic data a use \"for a purpose other than the \
+    primary purpose\" of the testing product, so that § 503A.006(a)(1)(B) asks a separate \
+    express consent, whether the company or a third party markets? And are the customized \
+    offers that subsection (b) takes out of \"marketing\" such a use too?"
+  assumed := "Marketing on the data is such a use (`needsSeparateExpress`); the first-party \
+    content of (b) is not."
+
+theorem marketingIsSecondaryUse_settled : Settled marketingIsSecondaryUse := sorry
+
+def captureForTrainingExempt : OpenQuestion where
+  sections := [(.BC, "503.001")]
+  question := "§ 503.001(e)(2) exempts the \"training, processing, or storage\" of biometric \
+    identifiers involved in AI, and does not say capture. Is capturing them to train AI exempt \
+    from the notice and consent of (b)?"
+  assumed := "Yes: (f) speaks of an identifier \"captured for the purpose of training\" and \
+    brings it back only on later commercial use, and only for possession, destruction and \
+    penalties (`exempt`)."
+
+theorem captureForTrainingExempt_settled : Settled captureForTrainingExempt := sorry
 
 def ownPostingIsNotConsent : OpenQuestion where
   sections := [(.BC, "503.001")]

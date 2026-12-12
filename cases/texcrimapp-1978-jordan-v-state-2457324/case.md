@@ -61,3 +61,7 @@ is missing the frisk ground. A field such as a protective frisk on specific
 facts that the person is armed, counted for `.personSearch`, would fix it
 (entering the event as `.stop` would make the claims pass, but that describes
 the stop, not the search that produced the pistol). The block was not edited.
+
+## Block change since the analysis above (December 2026)
+
+The block now has a protective frisk ground (`weaponsFrisk`). Both claims hold.

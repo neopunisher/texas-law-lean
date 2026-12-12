@@ -14,7 +14,8 @@ On 6 May 2023 a gunman left his running car at the Allen Premium Outlets and
 opened fire, killing eight and wounding seven in under five minutes. Relators
 own and operate the Outlets; they had an unarmed guard (who was killed),
 security managers and remote video monitoring from Indianapolis. The petition
-pleads shootings at malls in other states and in El Paso, Midland and Uvalde;
+pleads shootings at malls in other states and other shootings in El Paso,
+Midland and Uvalde;
 3,066 police calls from 2020 to 2023; a "shooting" call to the fire department
 about a week before; unspecified crimes including violence and burglaries; and
 active-shooter drills. Claims: negligence, gross negligence, premises
@@ -38,8 +39,10 @@ Results checked: in `Case.lean`.
 ## Formalization notes
 
 - Governing date: the shooting, 6 May 2023.
-- Each pleaded incident is a `Prior`. Whether it is "similar" is the Court's
-  characterization. The petition's drills are not a prior incident and are left
+- Each pleaded incident is a `Prior`. For the calls and the unspecified crimes,
+  "similar" follows the Court; for shootings elsewhere it is conceded to the
+  plaintiffs, since the Court rejects them for where they happened. The
+  petition's drills are not a prior incident and are left
   out. Recency, frequency and publicity are conceded to the plaintiffs because
   the result does not turn on them.
 - "Not foreseeable" is computed: no listed item is at once an actual crime, on
@@ -59,7 +62,9 @@ Results checked: in `Case.lean`.
 ## Doubts about the opinion
 
 - It quotes *UDR* for the rule that property owners have no legal duty to
-  protect against third parties' crimes without *UDR*'s opening "Generally".
+  protect against third parties' crimes without *UDR*'s opening "Generally"
+  (the next paragraph does call it the "general no-duty rule" and states the
+  exception).
 - Bland's concurrence calls the respondent in 267 S.W.3d 9 "Garcia"; it is
   Gutierrez.
 - It refers to "prior calls to Relators about the possibility of shootings";

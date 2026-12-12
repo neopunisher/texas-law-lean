@@ -61,7 +61,7 @@ def plenaryEnds : Day := date 2025 10 13
 #claim "The time to seek a retroactive extension of the petition deadline had run by the day the petition was filed" :
   petitionExtensionAvailable appeal petitionFiled = false
 
-#claim "The petition is dismissed as improvidently granted" :
+#claim "Being late, the grant may be set aside and the petition dismissed as improvidently granted" :
   afterGrant appeal petitionFiled = .maySetAsideGrant
 
 #claim "Time to ask the court of appeals to extend the rehearing deadline ran September 15, before anything was filed" :

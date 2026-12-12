@@ -12,16 +12,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Burglary is complete without any theft  
   `burglaryOn committed burglary = true`
+  — dated rule: checked against the text in force on 1975-01-01; the 35 later amendments to its sections are accounted for
+  — other cited sections amended since: 1975-09-01 (act): PE 1.07; 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; and 18 more
 - ✓ proved: Burglary of a habitation is a first degree felony  
   `burglaryGradeOn committed burglary = some Grade.first`
+  — dated rule: checked against the text in force on 1975-01-01; the 35 later amendments to its sections are accounted for
+  — other cited sections amended since: 1975-09-01 (act): PE 1.07; 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; and 18 more
 - ◌ stale, holds under today's text: A prior felony still permits § 12.42(c): life, or 15 to 99 years  
   `punishment phillips = Punishment.lifeOrTerm 15`
-  — amended since 1975-01-01 and not accounted for: 1985-09-01 (act): PE 12.42; 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; 1999-09-01 (act): PE 12.42; and 15 more
-  — other cited sections amended since: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, PE 1.07; and 108 more
+  — amended since 1975-01-01 and not accounted for: 1983-09-01 (act): PE 12.42; 1985-09-01 (act): PE 12.42; 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; and 16 more
+  — other cited sections amended since: 1975-09-01 (act): FA 54.03, FA 54.04, PE 1.07; 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; and 110 more
 - ◌ stale, holds under today's text: The 15 years assessed was the minimum term available  
   `minimum (punishment phillips) = Term.years 15`
-  — amended since 1975-01-01 and not accounted for: 1985-09-01 (act): PE 12.42; 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; 1999-09-01 (act): PE 12.42; and 15 more
-  — other cited sections amended since: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, PE 1.07; and 108 more
+  — amended since 1975-01-01 and not accounted for: 1983-09-01 (act): PE 12.42; 1985-09-01 (act): PE 12.42; 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; and 16 more
+  — other cited sections amended since: 1975-09-01 (act): FA 54.03, FA 54.04, PE 1.07; 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; and 110 more
 
 ## TxLaw.Rules.PE.RobberyAndBurglary
 
@@ -43,6 +47,7 @@ Facts as formalized:
   consentOnlyToDetect := false,
   bodyInside := true,
   objectInside := false,
+  entryMental := TxLaw.Rules.PE.RobberyAndBurglary.Mental.knowing,
   remainedConcealed := false,
   intentOnEntry := [{ theft := true, assault := false, felony := false, drugs := false }],
   intentWhileConcealed := [],
@@ -65,7 +70,7 @@ date 1975 1 1
 | `RobberyAndBurglary.entered` | `true` | § 30.02(b): "enter" means to intrude any part of the body, or any physical object connected with the body. |
 | `RobberyAndBurglary.s3002a1` | `true` | § 30.02(a)(1): "enters a habitation, or a building (or any portion of a building) not then open to the public, with intent to commit a felony, theft, or an assault". |
 | `RobberyAndBurglary.s3002a2` | `false` | § 30.02(a)(2): "remains concealed, with intent to commit a felony, theft, or an assault, in a building or habitation". The building may be open to the public. |
-| `RobberyAndBurglary.s3002a3` | `false` | § 30.02(a)(3): "enters a building or habitation and commits or attempts to commit a felony, theft, or an assault". No intent at the time of entry is asked. |
+| `RobberyAndBurglary.s3002a3` | `false` | § 30.02(a)(3): "enters a building or habitation and commits or attempts to commit a felony, theft, or an assault". No intent to commit the further offense at the time of entry is asked, but the entry needs a culpable mental state: "intent, knowledge, or recklessness suffices" (§ 6.02(c)). |
 | `RobberyAndBurglary.burglary` | `true` | § 30.02(a): burglary, by any subdivision. |
 | `RobberyAndBurglary.enteredForOtherFelony` | `false` | A party "entered the habitation with intent to commit a felony other than felony theft". |
 | `RobberyAndBurglary.s3002d` | `false` | § 30.02(d): first degree. Before 1 September 1994 the three grounds were alternatives: a habitation; an armed party; injury or attempted injury. |
@@ -75,10 +80,16 @@ date 1975 1 1
 | `RobberyAndBurglary.burglaryOn` | `true` | § 30.02(a) on day `d`; `false` before 1974. |
 | `RobberyAndBurglary.burglaryGradeOn` | `some (Grade.first)` | The burglary grade on day `d`; `none` if not burglary, or before 1974. |
 
+**Amended since 1975-01-01** (the offense was committed (not in the opinion; 1974 code)); rows that take no date read today's text: 1975-09-01 (act): PE 1.07; 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 29.03; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 29.01, PE 29.02, PE 29.03, PE 30.01, PE 30.02, PE 6.02; 1995-09-01 (act): PE 30.02; 1999-09-01 (act): PE 20.05, PE 30.02; 2003-09-01 (act): PE 1.07; and 14 more
+
 Open questions these results assume an answer to:
 
 - Must the State prove the actor knew the other person was 65 or older, or disabled, under § 29.03(a)(3)?  
   *Assumed:* No: the person's actual age or condition is enough (`s2903a3`).
+- Must the violence or threat be for the purpose of the theft, or is it enough that it happens in the course of the theft while the actor intends to obtain or keep the property?  
+  *Assumed:* It is enough (`theftNexus`): the words of § 29.02(a) name no purpose for the violence, and Sorrells v. State, 343 S.W.3d 152 (Tex. Crim. App. 2011), holds that whether the assault was meant to facilitate the theft is not itself an element.
+- In a burglary under § 30.02(a)(3), is a reckless entry enough?  
+  *Assumed:* Yes, as § 6.02(c) is written (`s3002a3`). Day v. State, 532 S.W.2d 302 (Tex. Crim. App. 1976), n.1, says the entry must be knowing or intentional. Later authority was not checked.
 - Does an actor who has a deadly weapon, never shown, and relies on it to threaten or to facilitate the theft "use or exhibit" it?  
   *Assumed:* Yes (`Weapon.usedOrExhibited`), as McCain v. State, 22 S.W.3d 497 (Tex. Crim. App. 2000), and Herring v. State, 202 S.W.3d 764 (Tex. Crim. App. 2006), read it.
 - When one unlawful entry is followed by offenses against several people, how many burglaries are there?  
@@ -101,7 +112,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false }],
+               stateJailUnder35c := false,
+               element := false }],
   c2A := false,
   c2B := false,
   c3shown := false,
@@ -116,10 +128,10 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `RepeatFelonyOffenders.S35.c1` | `false` | § 12.35(c)(1): "a deadly weapon … was used or exhibited" |
-| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. |
+| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. Nor does a conviction used as an element of the offense. |
 | `RepeatFelonyOffenders.S35.c` | `false` | § 12.35(c): a state jail felony that "shall be punished for a third degree felony". |
 | `RepeatFelonyOffenders.S35.a` | `false` | § 12.35(a): "Except as provided by Subsection (c)", state jail for 180 days to two years. This is the "state jail felony punishable under Section 12.35(a)". |
-| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. |
+| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. The conviction must be one not already used (`once`). |
 | `RepeatFelonyOffenders.S42.c2` | `false` | § 12.42(c)(2): convicted of a listed offense, and previously convicted of a listed offense. |
 | `RepeatFelonyOffenders.S42.c3` | `false` | § 12.42(c)(3): "shall be punished for a capital felony". The offense on trial is one under § 22.021, which § 22.021(e) makes a first degree felony. |
 | `RepeatFelonyOffenders.S42.c4` | `false` | § 12.42(c)(4): life without parole, "except as provided by Subdivision (3)". |
@@ -137,7 +149,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 15` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 15` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 1975-01-01** (the offense was committed (not in the opinion; 1974 code)); rows that take no date read today's text: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, PE 1.07; 1979-09-01 (act): PE 1.07; 1981-08-31 (act): FA 54.04; 1983-04-26 (act): FA 54.04, FA 54.05; 1983-09-01 (act): FA 54.04, PE 22.011, PE 22.021; 1985-09-01 (act): FA 54.03, FA 54.05, GV 311.024, GV 311.026, PE 12.42, PE 43.25; 1987-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 21.11, PE 22.011, PE 22.021; 1989-08-28 (act): FA 54.04, PE 1.07; 1989-09-01 (act): FA 54.04; and 105 more
+**Amended since 1975-01-01** (the offense was committed (not in the opinion; 1974 code)); rows that take no date read today's text: 1975-09-01 (act): FA 54.03, FA 54.04, PE 1.07; 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, FA 54.05, PE 1.07; 1979-09-01 (act): PE 1.07, PE 12.32, PE 43.25; 1981-08-31 (act): FA 54.04; 1981-09-01 (act): PE 21.11; 1983-04-26 (act): FA 54.04, FA 54.05; 1983-09-01 (act): FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1985-09-01 (act): FA 54.03, FA 54.05, GV 311.024, GV 311.026, PE 12.42, PE 22.011, PE 43.25; 1987-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 21.11, PE 22.011, PE 22.021; and 107 more
 
 Open questions these results assume an answer to:
 
@@ -159,6 +171,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
+  *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 

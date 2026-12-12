@@ -181,8 +181,8 @@
   "module": "TxLaw.Precedent.ContractOffer",
   "restsOn": [],
   "source": "data/raw/scotx/precedents/353_SW3d_128.txt",
-  "supplies": "An offer must manifest the speaker's own intention to act or refrain in a specified way, so that the offeree would understand a commitment has been made.",
-  "words": "is a manifestation of intention to act or refrain from acting in a specified way, so made as to justify a promisee in understanding that a commitment has been made.",
+  "supplies": "A promise whose acceptance will form a contract is a manifestation of intention to act or refrain in a specified way, so made as to justify a promisee in understanding that a commitment has been made.",
+  "words": "A promise, acceptance of which will form a contract, ‘is a manifestation of intention to act or refrain from acting in a specified way, so made as to justify a promisee in understanding that a commitment has been made.",
   "file": "TxLaw/Precedent/ContractOffer.lean",
   "level": 0
  },
@@ -228,7 +228,7 @@
   "module": "TxLaw.Precedent.TaxpayerStanding",
   "restsOn": [],
   "source": "data/raw/scotx/precedents/372_SW3d_134.txt",
-  "supplies": "Spending on something related to the illegal conduct is not enough: the challenged activity must involve an expenditure that would not otherwise be made.",
+  "supplies": "Spending on something related to the illegal conduct is not enough: the challenged activity must involve a significant, not de minimis, expenditure that would not otherwise be made.",
   "words": "involves an expenditure of public funds that would not otherwise be made.",
   "file": "TxLaw/Precedent/TaxpayerStanding.lean",
   "level": 0
@@ -332,8 +332,8 @@
   "module": "TxLaw.Precedent.IntrusionPrivacy",
   "restsOn": [],
   "source": "data/raw/scotx/2026-12-04/txt/250880_250932.txt",
-  "supplies": "A willful, unwarranted invasion of privacy, including wrongful intrusion into private activities, is actionable.",
-  "words": "or the wrongful intrusion into one’s private activities",
+  "supplies": "A willful, unwarranted invasion of privacy is actionable, including wrongful intrusion into private activities in such manner as to outrage or cause mental suffering, shame or humiliation to a person of ordinary sensibilities.",
+  "words": "or the wrongful intrusion into one’s private activities in such manner as to outrage or cause mental suffering, shame or humiliation to a person of ordinary sensibilities",
   "file": "TxLaw/Precedent/IntrusionPrivacy.lean",
   "level": 0
  },
@@ -414,7 +414,7 @@
   "module": "TxLaw.Precedent.Recoupment",
   "restsOn": [],
   "source": "data/raw/scotx/precedents/52_SW3d_128.txt",
-  "supplies": "A unilateral reservation-of-rights letter creates no right the policy lacks; it is an offer, and silence does not accept it.",
+  "supplies": "A unilateral reservation-of-rights letter creates no right the policy lacks; it is an offer that silence does not accept, and an insurer that settles a disputed claim may seek reimbursement only with the insured's clear and unequivocal consent.",
   "words": "a unilateral reservation-of-rights letter cannot create rights not contained in the insurance policy",
   "file": "TxLaw/Precedent/Recoupment.lean",
   "level": 0
@@ -530,7 +530,7 @@
   "module": "TxLaw.Precedent.StandingAndMerits",
   "restsOn": [],
   "source": "data/raw/scotx/precedents/610_SW3d_763__10018446.txt",
-  "supplies": "Failure to meet what the law requires for recovery goes to the merits and does not strip the court of subject-matter jurisdiction.",
+  "supplies": "Failure to meet statutory requirements for recovering a measure of damages goes to the merits and does not strip the court of subject-matter jurisdiction.",
   "words": "go to the merits of the claim; they do not strip a court of subject-matter jurisdiction",
   "file": "TxLaw/Precedent/StandingAndMerits.lean",
   "level": 0
@@ -582,6 +582,22 @@
   "supplies": "Consequential damages must be foreseeable at the time of contracting and calculable with reasonable certainty.",
   "words": "consequential damages be both (1) foreseeable at the time of contracting, and (2) calculable with reasonable certainty",
   "file": "TxLaw/Precedent/LostProfits.lean",
+  "level": 0
+ },
+ {
+  "alsoRelies": [
+   "Torrington Co. v. Stutzman, 46 S.W.3d 829 (Tex. 2000)"
+  ],
+  "cite": "Elephant Ins. Co. v. Kenyon, 644 S.W.3d 137, 151-52 (Tex. 2022)",
+  "decl": "TxLaw.Precedent.NegligentUndertaking.kenyon",
+  "key": "644_SW3d_137",
+  "kind": "precedent",
+  "module": "TxLaw.Precedent.NegligentUndertaking",
+  "restsOn": [],
+  "source": "data/raw/scotx/precedents/644_SW3d_137.txt",
+  "supplies": "An undertaking to protect creates a duty only if the failure to use reasonable care increases the risk of physical harm or harm results from reliance.",
+  "words": "increases the risk of physical harm or (2) harm results",
+  "file": "TxLaw/Precedent/NegligentUndertaking.lean",
   "level": 0
  },
  {
@@ -642,7 +658,7 @@
   "module": "TxLaw.Precedent.CorporateControl",
   "restsOn": [],
   "source": "data/raw/scotx/precedents/714_SW3d_536__10603711.txt",
-  "supplies": "Policies that guide or suggest treatment paths without mandating them do not violate the prohibition on the corporate practice of medicine.",
+  "supplies": "Hospital policies may guide or suggest treatment paths without mandating them or running afoul of the prohibition on the corporate practice of medicine.",
   "words": "Hospital policies may guide or suggest treatment paths without mandating them or running afoul of the prohibition on the corporate practice of medicine.",
   "file": "TxLaw/Precedent/CorporateControl.lean",
   "level": 0
@@ -761,6 +777,20 @@
   "level": 0
  },
  {
+  "alsoRelies": [],
+  "cite": "Braden v. Downey, 811 S.W.2d 922, 929-30 (Tex. 1991)",
+  "decl": "TxLaw.Precedent.Sanctions.braden",
+  "key": "811_SW2d_922",
+  "kind": "precedent",
+  "module": "TxLaw.Precedent.Sanctions",
+  "restsOn": [],
+  "source": "data/raw/scotx/precedents/811_SW2d_922.txt",
+  "supplies": "A monetary sanction said to preclude access to the courts is deferred until judgment unless the court, after a prompt hearing, makes written findings why it does not.",
+  "words": "if a litigant contends that a monetary sanction award precludes access to the court, the district judge must either (1) provide that the sanction is payable only at a date that coincides with or follows entry of a final order terminating the litigation; or (2) makes express written findings, after a prompt hearing, as to why the award does not have such a preclusive effect.",
+  "file": "TxLaw/Precedent/Sanctions.lean",
+  "level": 0
+ },
+ {
   "alsoRelies": [
    "Tex. R. Civ. P. 301",
    "McKelvy v. Barber, 381 S.W.2d 59 (Tex. 1964)"
@@ -772,7 +802,7 @@
   "module": "TxLaw.Precedent.DirectedVerdict",
   "restsOn": [],
   "source": "data/raw/scotx/precedents/818_SW2d_392.txt",
-  "supplies": "A judgment n.o.v., proper only where a directed verdict would have been, is affirmed if any ground asserted in the motion sustains it.",
+  "supplies": "A judgment n.o.v., proper only where a directed verdict would have been, is affirmed, when the trial court states no reason for it, if any ground asserted in the motion sustains it.",
   "words": "if the judgment of the trial court can be upheld on any of the four grounds asserted in the District's motion for judgment n.o.v., the judgment must be affirmed",
   "file": "TxLaw/Precedent/DirectedVerdict.lean",
   "level": 0
@@ -788,7 +818,7 @@
   "module": "TxLaw.Precedent.Mandamus",
   "restsOn": [],
   "source": "data/raw/scotx/precedents/827_SW2d_833.txt",
-  "supplies": "Mandamus requires a clear abuse of discretion and no adequate remedy by appeal; a clear failure to analyze or apply the law correctly is an abuse of discretion.",
+  "supplies": "Mandamus issues to correct a clear abuse of discretion or the violation of a duty imposed by law when there is no other adequate remedy by law; a clear failure to analyze or apply the law correctly is an abuse of discretion.",
   "words": "a clear failure by the trial court to analyze or apply the law correctly will constitute an abuse of discretion",
   "file": "TxLaw/Precedent/Mandamus.lean",
   "level": 0
@@ -820,9 +850,23 @@
   "module": "TxLaw.Precedent.InsuranceLimits",
   "restsOn": [],
   "source": "data/raw/scotx/precedents/881_SW2d_312.txt",
-  "supplies": "An insurer may reasonably settle with one of several claimants though the settlement exhausts or diminishes what is left for the others.",
+  "supplies": "Faced with a settlement demand on multiple claims and inadequate proceeds, an insurer may enter into a reasonable settlement with one claimant though it exhausts or diminishes what is left for the others.",
   "words": "an insurer may enter into a reasonable settlement with one of the several claimants even though such settlement exhausts or diminishes the proceeds available to satisfy other claims",
   "file": "TxLaw/Precedent/InsuranceLimits.lean",
+  "level": 0
+ },
+ {
+  "alsoRelies": [],
+  "cite": "ACS Invs., Inc. v. McLaughlin, 943 S.W.2d 426, 430 (Tex. 1997)",
+  "decl": "TxLaw.Precedent.TortiousInterference.acs",
+  "key": "943_SW2d_426",
+  "kind": "precedent",
+  "module": "TxLaw.Precedent.TortiousInterference",
+  "restsOn": [],
+  "source": "data/raw/scotx/precedents/943_SW2d_426.txt",
+  "supplies": "Ordinarily, merely inducing a contract obligor to do what it has a right to do is not actionable interference.",
+  "words": "Ordinarily, merely inducing a contract obligor to do what it has a right to do is not actionable interference.",
+  "file": "TxLaw/Precedent/TortiousInterference.lean",
   "level": 0
  },
  {
@@ -930,8 +974,8 @@
   "module": "TxLaw.Rules.BC.DtpaConsumerStatus",
   "restsOn": [],
   "source": "data/derived/text/BC.jsonl",
-  "supplies": "A consumer is one who seeks or acquires by purchase or lease any goods or services, other than a business consumer with $25 million or more in assets.",
-  "words": "who seeks or acquires by purchase or lease, any goods or services, except that the term does not include a business consumer that has assets of $25 million or more",
+  "supplies": "A consumer is an individual, partnership, corporation, this state or a subdivision or agency of it who seeks or acquires by purchase or lease any goods or services, other than a business consumer that has, or is owned or controlled by a corporation or entity with, assets of $25 million or more.",
+  "words": "who seeks or acquires by purchase or lease, any goods or services, except that the term does not include a business consumer that has assets of $25 million or more, or that is owned or controlled by a corporation or entity with assets of $25 million or more.",
   "file": "TxLaw/Rules/BC/DtpaConsumerStatus.lean",
   "level": 0
  },
@@ -972,7 +1016,7 @@
   "module": "TxLaw.Rules.BO.ForeignLimitedPartnershipDerivative",
   "restsOn": [],
   "source": "data/derived/text/BO.jsonl",
-  "supplies": "In a derivative proceeding for a foreign limited partnership, the law of the jurisdiction of formation governs the subchapter's matters, except the listed procedural sections.",
+  "supplies": "In a derivative proceeding for a foreign limited partnership, the law of the jurisdiction of formation governs the subchapter's matters, except §§ 153.405, 153.410 and 153.411 (§ 153.405 yielding again where the formation law requires).",
   "words": "In a derivative proceeding brought in the right of a foreign limited partnership, the matters covered by this subchapter are governed by the laws of the jurisdiction of formation of the foreign limited partnership",
   "file": "TxLaw/Rules/BO/ForeignLimitedPartnershipDerivative.lean",
   "level": 0
@@ -1045,7 +1089,7 @@
   "module": "TxLaw.Rules.CP.TcpaProtectedActivity",
   "restsOn": [],
   "source": "data/derived/text/CP.jsonl",
-  "supplies": "On dismissal the court shall award the movant costs and reasonable attorney's fees and may award sanctions.",
+  "supplies": "On dismissal the court shall award the movant costs and reasonable attorney's fees and may award sanctions, except on a compulsory counterclaim (§ 27.009(c)).",
   "words": "may award to the moving party sanctions against the party who brought the legal action as the court determines sufficient to deter",
   "file": "TxLaw/Rules/CP/TcpaProtectedActivity.lean",
   "level": 0
@@ -1325,7 +1369,7 @@
   "module": "TxLaw.Rules.HS.PrivacyDisclosure",
   "restsOn": [],
   "source": "data/derived/text/HS.jsonl",
-  "supplies": "A covered entity is any person who for gain handles protected health information, comes into possession of it, stores it under the chapter, or is an employee, agent or contractor of such a person.",
+  "supplies": "A covered entity is any person who, for gain or on a cooperative, nonprofit or pro bono basis, knowingly handles protected health information; or comes into possession of it; or obtains or stores it under the chapter; or is an employee, agent or contractor of such a person insofar as they handle it.",
   "words": "comes into possession of protected health information;",
   "file": "TxLaw/Rules/HS/PrivacyDisclosure.lean",
   "level": 0
@@ -1340,7 +1384,7 @@
   "restsOn": [],
   "source": "data/derived/text/IN.jsonl",
   "supplies": "A windstorm qualified inspector is a department appointment open to engineers and to people who are not engineers.",
-  "words": "(b) A windstorm inspection may be performed only by a qualified inspector. (c) Before performing building inspections, a qualified inspector must be approved and appointed or employed by the department.",
+  "words": "(a) For purposes of this chapter, a \"qualified inspector\" includes: (1) a person determined by the department to be qualified because of training or experience to perform building inspections; (2) a licensed professional engineer;",
   "file": "TxLaw/Rules/CP/CertificateOfMerit.lean",
   "level": 0
  },
@@ -1465,7 +1509,7 @@
   "module": "TxLaw.CourtRules.SettledAndMootCases",
   "restsOn": [],
   "source": "data/derived/text/TRAP.jsonl",
-  "supplies": "In a settled case the Supreme Court may render a judgment to carry out the agreement; its order does not vacate the court of appeals' opinion unless it says so.",
+  "supplies": "In a settled case the Supreme Court may, on the parties' motion and without considering the merits, render a judgment to carry out the agreement; its order does not vacate the court of appeals' opinion unless it says so.",
   "words": "In any event, the Supreme Court's order does not vacate the court of appeals' opinion unless the order specifically provides otherwise.",
   "file": "TxLaw/CourtRules/SettledAndMootCases.lean",
   "level": 0
@@ -1494,7 +1538,7 @@
   "restsOn": [],
   "source": "data/derived/court-rules-text/TRCP.txt",
   "supplies": "A court may, in exceptional cases and for good cause, appoint a master in chancery who acts under its orders.",
-  "words": "The court may, in exceptional cases, for good cause appoint a master in chancery, who shall be a",
+  "words": "The court may, in exceptional cases, for good cause appoint a master in chancery, who shall be a citizen of this State, and not an attorney for either party to the action, nor related to either party, who shall perform all of the duties required of him by the court",
   "file": "TxLaw/CourtRules/ElectronicDiscovery.lean",
   "level": 0
  },
@@ -1507,8 +1551,8 @@
   "module": "TxLaw.CourtRules.ElectronicDiscovery",
   "restsOn": [],
   "source": "data/derived/court-rules-text/TRCP.txt",
-  "supplies": "Discovery is limited when it is obtainable from a better source or its burden outweighs its likely benefit.",
-  "words": "The discovery methods permitted by these rules should be limited by the court if it determines",
+  "supplies": "Discovery is limited when it is unreasonably cumulative or duplicative, is obtainable from a better source, or its burden outweighs its likely benefit.",
+  "words": "the discovery sought is unreasonably cumulative or duplicative, or is obtainable from some other source that is more convenient, less burdensome, or less expensive; or",
   "file": "TxLaw/CourtRules/ElectronicDiscovery.lean",
   "level": 0
  },
@@ -1536,7 +1580,7 @@
   "restsOn": [],
   "source": "data/derived/court-rules-text/TRCP.txt",
   "supplies": "Any party may record an oral deposition by other than stenographic means and must assure that the recording is intelligible, accurate and trustworthy.",
-  "words": "Any party may cause a deposition upon oral examination",
+  "words": "Any party may cause a deposition upon oral examination to be recorded by other than stenographic means, including videotape recording. The party requesting the non-stenographic recording will be responsible for obtaining a person authorized by law to administer the oath and for assuring that the recording will be intelligible, accurate, and trustworthy.",
   "file": "TxLaw/CourtRules/DepositionRecording.lean",
   "level": 0
  },
@@ -1563,7 +1607,7 @@
   "module": "TxLaw.CourtRules.JuryCharge",
   "restsOn": [],
   "source": "data/derived/text/TRCP.jsonl",
-  "supplies": "An independent ground neither conclusively established nor submitted or requested in any element is waived; an element omitted without request or objection from a partly submitted ground may be found or deemed found.",
+  "supplies": "An independent ground neither conclusively established nor submitted or requested in any element is waived; an element omitted without request or objection, where necessarily referable elements were submitted and found and factually sufficient evidence supports it, may be found by the court or is deemed found.",
   "words": "Upon appeal all independent grounds of recovery or of defense not conclusively established under the evidence and no element of which is submitted or requested are waived.",
   "file": "TxLaw/CourtRules/JuryCharge.lean",
   "level": 0
@@ -1866,7 +1910,7 @@
    "777_SW2d_390"
   ],
   "source": "data/raw/scotx/precedents/369_SW3d_809.txt",
-  "supplies": "A default against a defendant who had no notice of the setting denies due process; one who proves no notice and no fault need not show more.",
+  "supplies": "A post-answer default against a defendant who had no notice of the setting denies due process; a bill-of-review plaintiff who proves no notice and no fault need not prove a meritorious defense or that fraud, accident or official mistake kept it from being made.",
   "words": "Entry of a post-answer default judgment against a defendant who did not receive notice of the trial setting or dispositive hearing constitutes a denial of due process",
   "file": "TxLaw/Precedent/DefaultJudgment.lean",
   "level": 1
@@ -1965,7 +2009,7 @@
    "376_US_254"
   ],
   "source": "data/raw/scotx/2026-12-04/txt/250995.txt",
-  "supplies": "Failure to investigate is not reckless disregard, and mere denials hardly alert a speaker to error.",
+  "supplies": "Failure to investigate, without more, is not reckless disregard, and mere denials hardly alert a speaker to error.",
   "words": "before publishing, even when a reasonably prudent person would have done so, is not sufficient to establish reckless disregard.",
   "file": "TxLaw/Precedent/ActualMalice.lean",
   "level": 1
@@ -2037,6 +2081,22 @@
   "level": 1
  },
  {
+  "alsoRelies": [],
+  "cite": "In re Casey, 589 S.W.3d 850, 851, 855-56 (Tex. 2019) (per curiam)",
+  "decl": "TxLaw.Precedent.Sanctions.casey",
+  "key": "589_SW3d_850",
+  "kind": "precedent",
+  "module": "TxLaw.Precedent.Sanctions",
+  "restsOn": [
+   "811_SW2d_922"
+  ],
+  "source": "data/raw/scotx/precedents/589_SW3d_850.txt",
+  "supplies": "Payment must be deferred if the sanctioned party contends immediate payment would impair access and the court does not promptly hear it and find the contrary in writing.",
+  "words": "payment of monetary sanctions must be deferred until rendition of an appealable judgment if (1) the sanctioned party contends immediate payment would impair access to the courts and (2) the trial court does not promptly hold a hearing and make express written findings to the contrary.",
+  "file": "TxLaw/Precedent/Sanctions.lean",
+  "level": 1
+ },
+ {
   "alsoRelies": [
    "Tex. R. App. P. 56.3",
    "U.S. Bancorp Mortg. Co. v. Bonner Mall P'ship, 513 U.S. 18 (1994)"
@@ -2104,7 +2164,7 @@
    "116_SW3d_757"
   ],
   "source": "data/raw/scotx/precedents/674_SW3d_289.txt",
-  "supplies": "A new-trial order resting on legal error or lacking record support is set aside by mandamus; it must show why no rational jury could have decided as this one did; jurors are presumed to follow curative instructions.",
+  "supplies": "A new-trial order resting on legal error or lacking record support is set aside by mandamus; one that says the jury departed from its function must show why no rational jury could have decided as this one did; jurors are presumed, absent a compelling rebuttal, to follow curative instructions.",
   "words": "if the order is predicated on legal error or lacks record support, mandamus should issue to require the withdrawal of the new-trial order.",
   "file": "TxLaw/Precedent/NewTrial.lean",
   "level": 1
@@ -2179,22 +2239,6 @@
   "level": 1
  },
  {
-  "alsoRelies": [],
-  "cite": "Braden v. Downey, 811 S.W.2d 922, 929-30 (Tex. 1991)",
-  "decl": "TxLaw.Precedent.Sanctions.braden",
-  "key": "811_SW2d_922",
-  "kind": "precedent",
-  "module": "TxLaw.Precedent.Sanctions",
-  "restsOn": [
-   "827_SW2d_833"
-  ],
-  "source": "data/raw/scotx/precedents/811_SW2d_922.txt",
-  "supplies": "A monetary sanction said to preclude access to the courts is deferred until judgment unless the court, after a prompt hearing, makes written findings why it does not.",
-  "words": "if a litigant contends that a monetary sanction award precludes access to the court, the district judge must either",
-  "file": "TxLaw/Precedent/Sanctions.lean",
-  "level": 1
- },
- {
   "alsoRelies": [
    "Morris v. Holt, 714 S.W.2d 311 (Tex. 1986)"
   ],
@@ -2261,24 +2305,8 @@
   ],
   "source": "data/raw/scotx/precedents/923_SW2d_590.txt",
   "supplies": "Requiring a party to advance the opponent's litigation costs as well as its own skews the litigation so that appeal is inadequate.",
-  "words": "Requiring a party to advance the litigation costs of the opposition in addition to its own expenses so skews the litigation process",
+  "words": "Requiring a party to advance the litigation costs of the opposition in addition to its own expenses so skews the litigation process that any subsequent remedy by appeal is inadequate.",
   "file": "TxLaw/Precedent/Sanctions.lean",
-  "level": 1
- },
- {
-  "alsoRelies": [],
-  "cite": "ACS Invs., Inc. v. McLaughlin, 943 S.W.2d 426, 430 (Tex. 1997)",
-  "decl": "TxLaw.Precedent.TortiousInterference.acs",
-  "key": "943_SW2d_426",
-  "kind": "precedent",
-  "module": "TxLaw.Precedent.TortiousInterference",
-  "restsOn": [
-   "29_SW3d_74"
-  ],
-  "source": "data/raw/scotx/precedents/943_SW2d_426.txt",
-  "supplies": "Ordinarily, merely inducing a contract obligor to do what it has a right to do is not actionable interference.",
-  "words": "merely inducing a contract obligor to do what it has a right to do is not actionable interference.",
-  "file": "TxLaw/Precedent/TortiousInterference.lean",
   "level": 1
  },
  {
@@ -2391,7 +2419,7 @@
   ],
   "source": "data/raw/scotx/2026-12-04/txt/250557.txt",
   "supplies": "The complaint pleads with particularity the effort to secure action by a general partner, or the reasons for not making it.",
-  "words": "set forth with particularity . . . the reasons for not making the effort” to “secure initiation of the action by a general partner",
+  "words": "set forth with particularity . . . the reasons for not making the effort",
   "file": "TxLaw/Precedent/DelawareDemandFutility.lean",
   "level": 1
  },
@@ -2410,7 +2438,7 @@
    "GV-154.001"
   ],
   "source": "data/derived/text/GV.jsonl",
-  "supplies": "A deposition that is reported must be reported by a certified shorthand reporter, subject to the stated exceptions.",
+  "supplies": "As In re Hughey construes it: a deposition that is reported must be reported by a certified shorthand reporter, subject to the stated exceptions.",
   "words": "all depositions conducted in this state must be reported by a certified shorthand reporter.",
   "file": "TxLaw/Rules/GV/DepositionReporting.lean",
   "level": 1
@@ -2475,7 +2503,7 @@
   ],
   "source": "data/derived/court-rules-text/TRCP.txt",
   "supplies": "A non-stenographic recording or transcript is usable like a stenographic deposition unless the court for good cause requires a certified court reporter's transcript.",
-  "words": "cause shown, may require that the party seeking to use a non-stenographic recording or",
+  "words": "may be used to the same extent as a deposition taken by stenographic means. However, the court, for good cause shown, may require that the party seeking to use a non-stenographic recording or written transcription first obtain a complete transcript of the deposition recording from a certified court reporter.",
   "file": "TxLaw/CourtRules/DepositionRecording.lean",
   "level": 1
  },
@@ -2539,7 +2567,7 @@
    "WA-36.412"
   ],
   "source": "data/derived/text/WA.jsonl",
-  "supplies": "When a permit decision becomes final, and the 60-day limit on suit after that.",
+  "supplies": "When a permit decision becomes final, the 60-day limit on suit after that, and no suit without a timely request for rehearing.",
   "words": "file a suit against the district under Section 36.251 to appeal a decision on a permit or permit amendment application not later than the 60th day after the date on which the decision becomes final.",
   "file": "TxLaw/Rules/WA/GroundwaterPermitFinality.lean",
   "level": 1
@@ -2579,7 +2607,7 @@
    "GV-311.016"
   ],
   "source": "data/raw/scotx/2026-12-04/txt/250601.txt",
-  "supplies": "Whether a will's named beneficiary exists at death is decided on relevant evidence beyond the four corners, though the will is unambiguous; § 112.054 does not make a decree the only way to continue a trust.",
+  "supplies": "Whether a will's named beneficiary exists at death is decided on relevant evidence beyond the four corners, though the will is unambiguous; on the briefing the Court was not persuaded that § 112.054 makes a decree the only way to continue a trust.",
   "words": "when parties dispute whether a will’s beneficiary continues to exist upon the testator’s death, courts must consider relevant evidence beyond the four corners.",
   "file": "cases/tex-2026-estate-of-long/Case.lean",
   "level": 1
@@ -2648,7 +2676,7 @@
   "alsoRelies": [
    "St. Amant v. Thompson, 390 U.S. 727 (1968)"
   ],
-  "cite": "Huckabee v. Time Warner Ent. Co., 19 S.W.3d 413, 420, 426-27 (Tex. 2000)",
+  "cite": "Huckabee v. Time Warner Ent. Co., 19 S.W.3d 413, 420, 426-28 (Tex. 2000)",
   "decl": "TxLaw.Precedent.ActualMalice.huckabee",
   "key": "19_SW3d_413",
   "kind": "precedent",
@@ -2659,7 +2687,7 @@
    "491_US_657"
   ],
   "source": "data/raw/scotx/precedents/19_SW3d_413.txt",
-  "supplies": "Reckless disregard means serious doubts about truth; a public figure's denial is not evidence of them; an omission that does not grossly distort is not actual malice.",
+  "supplies": "Reckless disregard means serious doubts about truth; a public figure's denial is not evidence of them; an omission that does not grossly distort is not actual malice; purposeful avoidance of the truth is some evidence of it.",
   "words": "entertained serious doubts as to the truth of his publication",
   "file": "TxLaw/Precedent/ActualMalice.lean",
   "level": 2
@@ -2677,7 +2705,7 @@
   ],
   "source": "data/raw/scotx/2026-12-04/txt/250557.txt",
   "supplies": "The demand-futility inquiry generally focuses on the general partner as an entity, not its board.",
-  "words": "the demand-futility inquiry generally focuses on “the general partner itself (as an entity), rather than on its board of directors.”",
+  "words": "the general partner itself (as an entity), rather than on its board of directors",
   "file": "TxLaw/Precedent/DelawareDemandFutility.lean",
   "level": 2
  },
@@ -2694,7 +2722,7 @@
   ],
   "source": "data/raw/scotx/2026-12-04/txt/250557.txt",
   "supplies": "The analysis can shift to individual decision-makers where the partnership agreed to corporation-like governance that calls for it.",
-  "words": "the analysis can shift to individual decision-makers if the limited partnership has agreed to include features of a corporation’s governance structure",
+  "words": "the analysis can shift to individual decision-makers if the limited partnership has agreed to include features of a corporation’s governance structure that would mandate a different approach",
   "file": "TxLaw/Precedent/DelawareDemandFutility.lean",
   "level": 2
  },
@@ -2728,7 +2756,7 @@
    "262_SW3d_316"
   ],
   "source": "data/raw/scotx/precedents/346_SW3d_546.txt",
-  "supplies": "A cure extension may be granted when a timely report contains an expert's opinion that the claim has merit and implicates the defendant's conduct.",
+  "supplies": "A cure extension may be granted when a timely report contains an expert's opinion that the claim has merit and implicates the defendant's conduct, and must be granted if the deficiencies are curable.",
   "words": "a thirty-day extension to cure deficiencies in an expert report may be granted if the report is served by the statutory deadline, if it contains the opinion of an individual with expertise that the claim has merit, and if the defendant’s conduct is implicated.",
   "file": "TxLaw/Precedent/ExpertReport.lean",
   "level": 2
@@ -2748,7 +2776,7 @@
    "148_SW3d_124"
   ],
   "source": "data/raw/scotx/precedents/450_SW3d_524.txt",
-  "supplies": "Mandamus corrects a denied Rule 91a motion when the claim is barred and appeal is inadequate: it spares the time and money of fatally flawed proceedings.",
+  "supplies": "Mandamus corrected a denied Rule 91a motion where the claim was barred and, given the conflict of interest and prejudice the suit would create, appeal was inadequate.",
   "words": "appropriate to spare the parties and the public the time and money spent on fatally flawed",
   "file": "TxLaw/CourtRules/Rule91a.lean",
   "level": 2
@@ -2803,22 +2831,6 @@
   "supplies": "Prompt though late production of responsive files indicates an effort to comply, not a default; skepticism does not show one.",
   "words": "indicates an effort to comply with discovery rather than a default.",
   "file": "TxLaw/Precedent/ForensicDiscovery.lean",
-  "level": 2
- },
- {
-  "alsoRelies": [],
-  "cite": "In re Casey, 589 S.W.3d 850, 851, 855-56 (Tex. 2019) (per curiam)",
-  "decl": "TxLaw.Precedent.Sanctions.casey",
-  "key": "589_SW3d_850",
-  "kind": "precedent",
-  "module": "TxLaw.Precedent.Sanctions",
-  "restsOn": [
-   "811_SW2d_922"
-  ],
-  "source": "data/raw/scotx/precedents/589_SW3d_850.txt",
-  "supplies": "Payment must be deferred if the sanctioned party contends immediate payment would impair access and the court does not promptly hear it and find the contrary in writing.",
-  "words": "the sanctioned party contends immediate payment would impair access to the courts and (2) the trial court does not",
-  "file": "TxLaw/Precedent/Sanctions.lean",
   "level": 2
  },
  {
@@ -2886,7 +2898,7 @@
    "422_SW3d_594"
   ],
   "source": "data/raw/scotx/precedents/624_SW3d_506__4891315.txt",
-  "supplies": "A claim whose substance and nature are inextricably intertwined with doctrine or church governance must be dismissed.",
+  "supplies": "A claim whose substance and nature are inextricably intertwined with doctrine or church governance, or whose adjudication risks entanglement with them, must be dismissed.",
   "words": "are inextricably intertwined with matters of doctrine or church governance, then the case must be dismissed",
   "file": "TxLaw/Precedent/EcclesiasticalAbstention.lean",
   "level": 2
@@ -2903,7 +2915,7 @@
    "646_SW3d_318"
   ],
   "source": "data/raw/scotx/precedents/653_SW3d_191.txt",
-  "supplies": "Taxpayer standing is a narrow exception, pleaded strictly: funds spent on an allegedly illegal activity that would not otherwise be spent.",
+  "supplies": "Taxpayer standing is a narrow exception to enjoin illegal spending, pleaded strictly: funds spent on an allegedly illegal activity that would not otherwise be spent.",
   "words": "the public funds are being expended on an allegedly illegal activity.",
   "file": "TxLaw/Precedent/TaxpayerStanding.lean",
   "level": 2
@@ -2940,7 +2952,7 @@
    "BO-101.112"
   ],
   "source": "data/raw/scotx/precedents/672_SW3d_830__9413689.txt",
-  "supplies": "An LLC membership interest is a non-exempt asset, but a judgment creditor reaches it only by charging order, not turnover.",
+  "supplies": "An LLC membership interest is a non-exempt asset whose exclusive creditor's remedy is a charging order; turnover of it was an abuse of discretion where none of the circumstances in which some courts had allowed turnover was present.",
   "words": "A member's ownership interest in a limited liability company is a non-exempt asset.",
   "file": "TxLaw/Precedent/BankruptcyExemption.lean",
   "level": 2
@@ -3020,8 +3032,8 @@
    "BC-17.50"
   ],
   "source": "data/raw/scotx/precedents/919_SW2d_644.txt",
-  "supplies": "An upstream manufacturer is not liable under the DTPA unless its deceptive conduct occurred in connection with the consumer's transaction and reached the consumer.",
-  "words": "intended the DTPA to reach upstream manufacturers and suppliers when their misrepresentations are not communicated to the consumer",
+  "supplies": "The DTPA does not reach upstream manufacturers and suppliers whose misrepresentations are not communicated to the consumer, and a defendant's deceptive conduct must occur in connection with a consumer transaction.",
+  "words": "we are not persuaded that the Legislature intended the DTPA to reach upstream manufacturers and suppliers when their misrepresentations are not communicated to the consumer",
   "file": "TxLaw/Precedent/UpstreamDtpa.lean",
   "level": 2
  },
@@ -3054,7 +3066,7 @@
    "IN-602.053"
   ],
   "source": "data/derived/text/HS.jsonl",
-  "supplies": "No separate authorization is needed for an electronic disclosure to another covered entity for treatment, payment, health care operations or a § 602.053 insurance function, or one otherwise authorized by law.",
+  "supplies": "No separate authorization is needed for an electronic disclosure to another covered entity, or an Insurance Code § 602.001 covered entity, for treatment, payment, health care operations or a § 602.053 insurance function, or as otherwise authorized or required by law; the section does not apply to an Insurance Code covered entity that is not one under 45 C.F.R. § 160.103.",
   "words": "The authorization for electronic disclosure of protected health information described by Subsection (b) is not required if the disclosure is made:",
   "file": "TxLaw/Rules/HS/PrivacyDisclosure.lean",
   "level": 2
@@ -3096,7 +3108,7 @@
    "838_SW2d_235"
   ],
   "source": "data/raw/scotx/2026-12-04/txt/240825.txt",
-  "supplies": "A directed verdict is read by the motion that asked for it, and a party that neither obtained a liability finding on its higher-fee theory nor had one deemed, over objection, cannot recover on it.",
+  "supplies": "An ambiguous order granting a directed verdict is read by the motion that asked for it when the record holds the motion, and a party that neither obtained a liability finding on its higher-fee theory nor, over objection, could have one deemed cannot recover on it.",
   "words": "We hold that ESL waived recovery under the High Fee provision because it did not obtain a finding that Chamberlain breached that provision.",
   "file": "cases/tex-2026-chamberlain-hrdlicka-v-esl-ventures/Case.lean",
   "level": 2
@@ -3127,6 +3139,31 @@
  },
  {
   "alsoRelies": [],
+  "cite": "In re Delta Equine Ctr., Inc., No. 25-0340 (Tex. Dec. 4, 2026)",
+  "decl": "Cases.Tex2026InReDeltaEquineCenter.node",
+  "key": "tex-2026-in-re-delta-equine-center",
+  "kind": "decision",
+  "module": "",
+  "restsOn": [
+   "601_SW3d_704",
+   "362_SW2d_308",
+   "256_SW3d_678",
+   "674_SW3d_289",
+   "811_SW2d_913",
+   "811_SW2d_922",
+   "589_SW3d_850",
+   "923_SW2d_590",
+   "827_SW2d_833",
+   "148_SW3d_124"
+  ],
+  "source": "data/raw/scotx/2026-12-04/txt/250340.txt",
+  "supplies": "A sanction of second-trial fees for a curable, single mention of insurance that violated no court order is a clear abuse of discretion, and requiring counsel to prepay the other side's trial fees leaves no adequate remedy by appeal.",
+  "words": "a sanction of approximately $126,000 in second-trial fees for conduct that should not have resulted in a second trial was a clear abuse of discretion.",
+  "file": "cases/tex-2026-in-re-delta-equine-center/Case.lean",
+  "level": 2
+ },
+ {
+  "alsoRelies": [],
   "cite": "In re Hughey, No. 25-0463 (Tex. Dec. 4, 2026)",
   "decl": "Cases.Tex2026InReHughey.node",
   "key": "tex-2026-in-re-hughey",
@@ -3143,7 +3180,7 @@
   ],
   "source": "data/raw/scotx/2026-12-04/txt/250463.txt",
   "supplies": "Government Code § 154.101(f) governs who may report a deposition in shorthand, not who may transcribe a recording; objecting to a non-stenographic transcript requires showing it or its method unreliable.",
-  "words": "the party objecting to a deposition transcript must demonstrate the unreliability of the transcription",
+  "words": "the party objecting to a deposition transcript must demonstrate the unreliability of the transcription method or of the transcript itself.",
   "file": "cases/tex-2026-in-re-hughey/Case.lean",
   "level": 2
  },
@@ -3214,7 +3251,7 @@
    "735_SW3d_702"
   ],
   "source": "data/raw/scotx/2026-12-04/txt/250897_250948pc.txt",
-  "supplies": "A report to the government that someone defrauded it is a matter of public concern and petitioning activity; a suit over the report is within the TCPA whatever the speaker's motive.",
+  "supplies": "A report to the government that someone has defrauded it is almost by definition a matter of public concern; these reports to the SBA were also likely to encourage its review, and the TCPA's first step asks no particular motive.",
   "words": "A report to the government that someone has defrauded the government, such as the report that Kelly and Minns made to the SBA, is almost by definition a matter of public concern.",
   "file": "cases/tex-2026-minns-v-hettinger/Case.lean",
   "level": 2
@@ -3239,7 +3276,7 @@
    "547_SW3d_609"
   ],
   "source": "data/raw/scotx/2026-12-04/txt/250527.txt",
-  "supplies": "An association that identifies no member facing an imminent or substantially risked assignment lacks standing to challenge the assignment rule; a defect first raised on appeal and not conclusive is remanded.",
+  "supplies": "An association that identifies no member facing an imminent or substantially risked assignment lacks standing to challenge the assignment rule; when the defect is first raised on appeal, the record does not negate jurisdiction and the plaintiff has had no chance to address it, the cause is remanded.",
   "words": "The Association therefore lacks standing to challenge this subsection on behalf of its members, and we vacate for lack of jurisdiction",
   "file": "cases/tex-2026-morath-v-texas-state-teachers-assn/Case.lean",
   "level": 2
@@ -3263,7 +3300,7 @@
    "CP-37.002"
   ],
   "source": "data/raw/scotx/2026-12-04/txt/241063.txt",
-  "supplies": "An easement by estoppel needs no seller/purchaser relationship and reaches only the use represented; a wrong land description is modified, not retried, when the record fixes every line.",
+  "supplies": "An easement by estoppel needs no seller/purchaser relationship and reaches only the use represented; a wrong land description is modified, not retried, when the record fixes every line and supports the claim.",
   "words": "We hold that such a relationship is not required and disapprove of the court of appeals cases suggesting that the absence of a seller/purchaser relationship, alone, defeats a claim of easement by estoppel.",
   "file": "cases/tex-2026-orleans-harbour-hoa-v-west-harbour/Case.lean",
   "level": 2
@@ -3314,7 +3351,7 @@
    "601_SW3d_785"
   ],
   "source": "data/raw/scotx/2026-12-04/txt/260099pc_corrected.txt",
-  "supplies": "When limitations has ended any threat of suit, the challenge is dismissed whether or not standing ever existed; withdrawn, belated or unprevailed fee claims do not keep it alive, and the court of appeals' opinion is vacated.",
+  "supplies": "Where the plaintiffs concede that limitations has ended any threat of suit and the defendants say there never was standing, there is no controversy either way; withdrawn, belated or unprevailed fee claims do not keep it alive, and the court of appeals' opinion is vacated.",
   "words": "Whether there was never a justiciable controversy at all or there used to be one that has since evaporated, nothing remains in this case for the judiciary to resolve.",
   "file": "cases/tex-2026-texas-right-to-life-v-van-stean/Case.lean",
   "level": 2
@@ -3337,7 +3374,7 @@
    "246_SW3d_42"
   ],
   "source": "data/raw/scotx/2026-12-04/txt/250511.txt",
-  "supplies": "Prolonged environmental exposure is one accident or occurrence in a policy period; paying the limits in settlement exhausts them and ends the duty to defend; without policy language an insurer may not recoup defense costs on a unilateral reservation.",
+  "supplies": "Under these policies' words, claims from prolonged asbestos exposure in the environment around one operation are one accident or occurrence in a policy period; settling claims for the limits exhausts them and ends the duty to defend; without policy language an insurer may not recoup defense costs on a unilateral reservation.",
   "words": "Applying the terms of the policies themselves, Zurich’s tender of more than $4.5 million to settle over a thousand claims against BNSF establishes that BNSF exhausted the policies’ limits. Zurich is not entitled to recoup defense costs it advanced under its unilateral reservation of rights.",
   "file": "cases/tex-2026-zurich-american-v-bnsf/Case.lean",
   "level": 2
@@ -3404,8 +3441,8 @@
    "CP-150.002"
   ],
   "source": "data/raw/scotx/2026-12-04/txt/250374.txt",
-  "supplies": "Knowledge of the defendant's area of practice is not shown merely by holding the same license.",
-  "words": "possessed knowledge of the defendants’ area of practice beyond the generalized knowledge associated with holding the same license",
+  "supplies": "Under the earlier words of (a)(3), knowledge of the defendant's area of practice was not shown merely by holding the same license.",
+  "words": "nothing exists in [the affiant’s] affidavit from which to draw an inference that [the affiant] possessed knowledge of the defendants’ area of practice beyond the generalized knowledge associated with holding the same license",
   "file": "TxLaw/Precedent/CertificateOfMerit.lean",
   "level": 3
  },
@@ -3479,24 +3516,6 @@
   "supplies": "A general right to order work started and stopped or to give unspecified instructions is not contractual control.",
   "words": "no duty of care arose with respect to an independent contractor’s work by virtue of the employer’s general right to order work started and stopped",
   "file": "TxLaw/Precedent/ContractorControl.lean",
-  "level": 3
- },
- {
-  "alsoRelies": [
-   "Torrington Co. v. Stutzman, 46 S.W.3d 829 (Tex. 2000)"
-  ],
-  "cite": "Elephant Ins. Co. v. Kenyon, 644 S.W.3d 137, 151-52 (Tex. 2022)",
-  "decl": "TxLaw.Precedent.NegligentUndertaking.kenyon",
-  "key": "644_SW3d_137",
-  "kind": "precedent",
-  "module": "TxLaw.Precedent.NegligentUndertaking",
-  "restsOn": [
-   "671_SW3d_653"
-  ],
-  "source": "data/raw/scotx/precedents/644_SW3d_137.txt",
-  "supplies": "An undertaking to protect creates a duty only if the failure to use reasonable care increases the risk of physical harm or harm results from reliance.",
-  "words": "increases the risk of physical harm or (2) harm results",
-  "file": "TxLaw/Precedent/NegligentUndertaking.lean",
   "level": 3
  },
  {
@@ -3625,34 +3644,9 @@
    "739_SW3d_825"
   ],
   "source": "data/raw/scotx/2026-12-04/txt/250182.txt",
-  "supplies": "Members who allege only that a district set prevailing wage rates by the wrong procedure, affecting no wage and no spending, have neither individual nor taxpayer standing; chapter 2258 does not void the contracts.",
+  "supplies": "Members who allege only that a district set prevailing wage rates by the wrong procedure, affecting no wage and no spending, have neither individual nor taxpayer standing; chapter 2258 does not void the contracts for that defect.",
   "words": "We hold that the members lack standing to bring this suit because they alleged neither a personal injury nor an illegal expenditure.",
   "file": "cases/tex-2026-clark-v-rodriguez/Case.lean",
-  "level": 3
- },
- {
-  "alsoRelies": [],
-  "cite": "In re Delta Equine Ctr., Inc., No. 25-0340 (Tex. Dec. 4, 2026)",
-  "decl": "Cases.Tex2026InReDeltaEquineCenter.node",
-  "key": "tex-2026-in-re-delta-equine-center",
-  "kind": "decision",
-  "module": "",
-  "restsOn": [
-   "601_SW3d_704",
-   "362_SW2d_308",
-   "256_SW3d_678",
-   "674_SW3d_289",
-   "811_SW2d_913",
-   "811_SW2d_922",
-   "589_SW3d_850",
-   "923_SW2d_590",
-   "827_SW2d_833",
-   "148_SW3d_124"
-  ],
-  "source": "data/raw/scotx/2026-12-04/txt/250340.txt",
-  "supplies": "A sanction of second-trial fees for a curable, single mention of insurance that violated no court order is a clear abuse of discretion, and requiring counsel to prepay the other side's trial fees leaves no adequate remedy by appeal.",
-  "words": "a sanction of approximately $126,000 in second-trial fees for conduct that should not have resulted in a second trial was a clear abuse of discretion.",
-  "file": "cases/tex-2026-in-re-delta-equine-center/Case.lean",
   "level": 3
  },
  {
@@ -3681,6 +3675,40 @@
   "supplies": "Delaware law governs demand for a Delaware limited partnership's derivative suit; whether futility is pleaded against an entity general partner or its board, after delegation, is unsettled and is certified to the Delaware Supreme Court.",
   "words": "Pursuant to Rule 41 of the Delaware Supreme Court, we ask that Court to accept certification of this unsettled legal question",
   "file": "cases/tex-2026-in-re-morningstar-oil-and-gas/Case.lean",
+  "level": 3
+ },
+ {
+  "alsoRelies": [
+   "Walker v. Harris, 924 S.W.2d 375 (Tex. 1996)",
+   "City of Dallas v. Sanchez, 494 S.W.3d 722 (Tex. 2016)",
+   "In re Facebook, Inc., 625 S.W.3d 80 (Tex. 2021)",
+   "In re Oncor Elec. Delivery Co., 716 S.W.3d 525 (Tex. 2025)",
+   "Carden v. Minton, Bassett, Flores & Carsey, P.C., 740 S.W.3d 487 (Tex. 2026)",
+   "Torrington Co. v. Stutzman, 46 S.W.3d 829 (Tex. 2000)"
+  ],
+  "cite": "In re Simon Prop. Grp., L.P., No. 26-0023 (Tex. Dec. 4, 2026)",
+  "decl": "Cases.Tex2026InReSimonPropertyGroup.node",
+  "key": "tex-2026-in-re-simon-property-group",
+  "kind": "decision",
+  "module": "",
+  "restsOn": [
+   "TRCP-91a",
+   "GV-22.004",
+   "595_SW3d_651",
+   "671_SW3d_653",
+   "735_SW3d_719__10861437",
+   "972_SW2d_749",
+   "267_SW3d_9",
+   "517_SW3d_98",
+   "644_SW3d_137",
+   "450_SW3d_524",
+   "827_SW2d_833",
+   "148_SW3d_124"
+  ],
+  "source": "data/raw/scotx/2026-12-04/txt/260023.txt",
+  "supplies": "Against a Rule 91a motion a petition must plead facts that would support a judgment; these pleaded no foreseeable and unreasonable risk of a mass shooting and no negligent-undertaking duty, so the claims had to be dismissed.",
+  "words": "owed no duty to protect these plaintiffs from this horrific crime.",
+  "file": "cases/tex-2026-in-re-simon-property-group/Case.lean",
   "level": 3
  },
  {
@@ -3810,7 +3838,7 @@
    "995_SW2d_647"
   ],
   "source": "data/raw/scotx/2026-12-04/txt/251097.txt",
-  "supplies": "A subcontract putting work under the general contractor's direction, requiring its safety procedures and letting it stop unsafe work gives no contractual control over how the work is done.",
+  "supplies": "Read as a whole, a subcontract that leaves means and methods to the subcontractor gives the general contractor no contractual control by putting the work under its direction, requiring its safety procedure and letting it stop unsafe work.",
   "words": "Because Baird didn’t retain a contractual right to control the manner of Amos’s work, Baird owed no duty of care to Martinez under a theory of contractual control.",
   "file": "cases/tex-2026-baird-williams-v-martinez/Case.lean",
   "level": 4
@@ -3834,7 +3862,7 @@
    "543_SW3d_689"
   ],
   "source": "data/raw/scotx/2026-12-04/txt/251028.txt",
-  "supplies": "A report that identifies the defendant as the surgeon and states the surgical standard of care implicates him though its breach paragraph names only the hospital; it is deficient, not absent, and the order granting a cure extension is not appealable.",
+  "supplies": "A report that identifies the defendant as the surgeon and states the surgical standard of care implicates him though its breach paragraph names only the hospital; any shortfall is a curable deficiency, not an absent report, and the order granting a cure extension is not appealable.",
   "words": "We hold that the report qualifies for an extension and, because of that, the court of appeals had no jurisdiction to review the trial court’s order.",
   "file": "cases/tex-2026-cantu-v-benavides/Case.lean",
   "level": 4
@@ -3870,36 +3898,75 @@
  },
  {
   "alsoRelies": [
-   "Walker v. Harris, 924 S.W.2d 375 (Tex. 1996)",
-   "City of Dallas v. Sanchez, 494 S.W.3d 722 (Tex. 2016)",
-   "In re Facebook, Inc., 625 S.W.3d 80 (Tex. 2021)",
-   "In re Oncor Elec. Delivery Co., 716 S.W.3d 525 (Tex. 2025)",
-   "Carden v. Minton, Bassett, Flores & Carsey, P.C., 740 S.W.3d 487 (Tex. 2026)",
-   "Torrington Co. v. Stutzman, 46 S.W.3d 829 (Tex. 2000)"
+   "Massage Heights Franchising, LLC v. Hagman, 712 S.W.3d 615 (Tex. 2025)",
+   "Loaisiga v. Cerda, 379 S.W.3d 248 (Tex. 2012)",
+   "Tex. Penal Code § 22.01(a)",
+   "In re Oncor Elec. Delivery Co., 716 S.W.3d 525 (Tex. 2025)"
   ],
-  "cite": "In re Simon Prop. Grp., L.P., No. 26-0023 (Tex. Dec. 4, 2026)",
-  "decl": "Cases.Tex2026InReSimonPropertyGroup.node",
-  "key": "tex-2026-in-re-simon-property-group",
+  "cite": "In re Ford Motor Co., No. 25-0865 (Tex. Dec. 4, 2026)",
+  "decl": "Cases.Tex2026InReFordMotor.node",
+  "key": "tex-2026-in-re-ford-motor",
   "kind": "decision",
   "module": "",
   "restsOn": [
    "TRCP-91a",
-   "GV-22.004",
+   "671_SW3d_653",
+   "735_SW3d_719__10861437",
+   "561_SW3d_125",
+   "OC-2301.476",
+   "353_SW3d_128",
+   "51_SW3d_573",
+   "919_SW2d_644",
+   "BC-17.45",
+   "BC-17.50",
+   "450_SW3d_524",
+   "827_SW2d_833",
+   "148_SW3d_124",
+   "595_SW3d_651",
+   "tex-2026-in-re-simon-property-group"
+  ],
+  "source": "data/raw/scotx/2026-12-04/txt/250865.txt",
+  "supplies": "Pleading that a manufacturer advertised its dealers and advised one about a repair states no claim against it for the dealer's conduct, and the denial of its Rule 91a motion is correctable by mandamus.",
+  "words": "we hold the vicarious liability claim has no basis in law",
+  "file": "cases/tex-2026-in-re-ford-motor/Case.lean",
+  "level": 4
+ },
+ {
+  "alsoRelies": [
+   "MV Transp., Inc. v. GDS Transp., LLC, 740 S.W.3d 533 (Tex. 2026)",
+   "Carden v. Minton, Bassett, Flores & Carsey, P.C., 740 S.W.3d 487 (Tex. 2026)",
+   "Tex. Beef Cattle Co. v. Green, 921 S.W.2d 203 (Tex. 1996)",
+   "Tex. R. Civ. P. 194.2"
+  ],
+  "cite": "In re Liberty Cnty. Mut. Ins. Co., Nos. 25-0880, 25-0932 (Tex. Dec. 4, 2026)",
+  "decl": "Cases.Tex2026InReLibertyCountyMutual.node",
+  "key": "tex-2026-in-re-liberty-county-mutual",
+  "kind": "decision",
+  "module": "",
+  "restsOn": [
+   "TRCP-91a",
+   "TRCP-59",
    "595_SW3d_651",
    "671_SW3d_653",
    "735_SW3d_719__10861437",
-   "972_SW2d_749",
-   "267_SW3d_9",
-   "517_SW3d_98",
-   "644_SW3d_137",
+   "29_SW3d_74",
+   "943_SW2d_426",
+   "767_SW2d_686",
+   "489_SW2d_858",
+   "853_SW2d_512",
+   "HS-181.001",
+   "HS-181.154",
+   "IN-602.001",
+   "IN-602.053",
+   "610_SW3d_763",
+   "148_SW3d_124",
    "450_SW3d_524",
-   "827_SW2d_833",
-   "148_SW3d_124"
+   "tex-2026-in-re-simon-property-group"
   ],
-  "source": "data/raw/scotx/2026-12-04/txt/260023.txt",
-  "supplies": "Against a Rule 91a motion a petition must plead facts that would support a judgment; these pleaded no foreseeable and unreasonable risk of a mass shooting and no negligent-undertaking duty, so the claims had to be dismissed.",
-  "words": "owed no duty to protect these plaintiffs from this horrific crime.",
-  "file": "cases/tex-2026-in-re-simon-property-group/Case.lean",
+  "source": "data/raw/scotx/2026-12-04/txt/250880_250932.txt",
+  "supplies": "On a Rule 91a motion the court must consider and give effect to any undisputed instrument either party presents at the pleadings stage; these instruments and the medical-privacy statutes foreclosed the interference and privacy claims.",
+  "words": "the trial court must consider and give effect to the legal import of any undisputed instrument presented by either party at the pleadings stage.",
+  "file": "cases/tex-2026-in-re-liberty-county-mutual/Case.lean",
   "level": 4
  },
  {
@@ -3950,7 +4017,7 @@
    "TX-23.12"
   ],
   "source": "data/raw/scotx/2026-12-04/txt/260153_260157.txt",
-  "supplies": "Oil delivered to a common carrier, committed to foreign buyers and held in tanks to await ships is in the stream of export and exempt, despite a power to divert it and year-round presence.",
+  "supplies": "Oil delivered to a common carrier, committed to foreign buyers before storage, held in tanks only to await ships and later exported is in the stream of export and exempt, despite a power to divert it and year-round presence.",
   "words": "We hold that Devon and Gunvor established that the assessed volumes of oil had begun actual movement to precommitted foreign destinations and therefore were in the stream of export when the District assessed the disputed tax.",
   "file": "cases/tex-2026-san-patricio-cad-v-devon-gas/Case.lean",
   "level": 4
@@ -4002,82 +4069,9 @@
  },
  {
   "alsoRelies": [
-   "Massage Heights Franchising, LLC v. Hagman, 712 S.W.3d 615 (Tex. 2025)",
-   "Loaisiga v. Cerda, 379 S.W.3d 248 (Tex. 2012)",
-   "Tex. Penal Code § 22.01(a)",
-   "In re Oncor Elec. Delivery Co., 716 S.W.3d 525 (Tex. 2025)"
-  ],
-  "cite": "In re Ford Motor Co., No. 25-0865 (Tex. Dec. 4, 2026)",
-  "decl": "Cases.Tex2026InReFordMotor.node",
-  "key": "tex-2026-in-re-ford-motor",
-  "kind": "decision",
-  "module": "",
-  "restsOn": [
-   "TRCP-91a",
-   "671_SW3d_653",
-   "735_SW3d_719__10861437",
-   "561_SW3d_125",
-   "OC-2301.476",
-   "353_SW3d_128",
-   "51_SW3d_573",
-   "919_SW2d_644",
-   "BC-17.45",
-   "BC-17.50",
-   "450_SW3d_524",
-   "827_SW2d_833",
-   "148_SW3d_124",
-   "595_SW3d_651",
-   "tex-2026-in-re-simon-property-group"
-  ],
-  "source": "data/raw/scotx/2026-12-04/txt/250865.txt",
-  "supplies": "Pleading that a manufacturer advertised its dealers and advised one about a repair states no claim against it for the dealer's conduct, and the denial of its Rule 91a motion is correctable by mandamus.",
-  "words": "we hold the vicarious liability claim has no basis in law",
-  "file": "cases/tex-2026-in-re-ford-motor/Case.lean",
-  "level": 5
- },
- {
-  "alsoRelies": [
-   "MV Transp., Inc. v. GDS Transp., LLC, 740 S.W.3d 533 (Tex. 2026)",
-   "Carden v. Minton, Bassett, Flores & Carsey, P.C., 740 S.W.3d 487 (Tex. 2026)",
-   "Tex. Beef Cattle Co. v. Green, 921 S.W.2d 203 (Tex. 1996)",
-   "Tex. R. Civ. P. 194.2"
-  ],
-  "cite": "In re Liberty Cnty. Mut. Ins. Co., Nos. 25-0880, 25-0932 (Tex. Dec. 4, 2026)",
-  "decl": "Cases.Tex2026InReLibertyCountyMutual.node",
-  "key": "tex-2026-in-re-liberty-county-mutual",
-  "kind": "decision",
-  "module": "",
-  "restsOn": [
-   "TRCP-91a",
-   "TRCP-59",
-   "595_SW3d_651",
-   "671_SW3d_653",
-   "735_SW3d_719__10861437",
-   "29_SW3d_74",
-   "943_SW2d_426",
-   "767_SW2d_686",
-   "489_SW2d_858",
-   "853_SW2d_512",
-   "HS-181.001",
-   "HS-181.154",
-   "IN-602.001",
-   "IN-602.053",
-   "610_SW3d_763",
-   "148_SW3d_124",
-   "450_SW3d_524",
-   "tex-2026-in-re-simon-property-group"
-  ],
-  "source": "data/raw/scotx/2026-12-04/txt/250880_250932.txt",
-  "supplies": "On a Rule 91a motion the court must consider and give effect to any undisputed instrument either party presents at the pleadings stage; these instruments and the medical-privacy statutes foreclosed the interference and privacy claims.",
-  "words": "the trial court must consider and give effect to the legal import of any undisputed instrument presented by either party at the pleadings stage.",
-  "file": "cases/tex-2026-in-re-liberty-county-mutual/Case.lean",
-  "level": 5
- },
- {
-  "alsoRelies": [
    "28 Tex. Admin. Code § 5.4612",
    "Rattray v. City of Brownsville, 662 S.W.3d 860 (Tex. 2023)",
-   "Megatel C90-2, Inc. v. Bank of Utah, 712 S.W.3d 625 (Tex. 2025)",
+   "Megatel C90-2, Inc. v. Bank of Utah, 712 S.W.3d 625, 626 (Tex. 2025) (Sullivan, J., concurring)",
    "U.S. Bancorp Mortg. Co. v. Bonner Mall P'ship, 513 U.S. 18 (1994)"
   ],
   "cite": "Zody v. Aran & Franklin Eng'g, Inc., No. 25-0374 (Tex. Dec. 4, 2026)",

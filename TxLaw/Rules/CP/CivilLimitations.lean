@@ -30,10 +30,18 @@ Things the text leaves open are stated rather than settled quietly:
 * § 16.001(b) does not say how the excluded time is taken out (see `runsFrom`).
 * Whether an action is "a personal action" (§ 16.001(b)) is an input.
 
+One action has no period at all: an owner's suit to quiet title against a lien
+on the homestead that is invalid under Tex. Const. art. XVI, § 50(c) ("No ...
+lien on the homestead shall ever be valid unless it secures a debt described by
+this section"). § 16.051's words do not except it; the constitution is read over
+them, as *Wood v. HSBC Bank USA*, 505 S.W.3d 542 (Tex. 2016), held (see
+`s50c`). Whether the lien is invalid is an input, through the choice of `Action`.
+
 Not modelled: characterization and accrual (including the discovery rule and
 § 16.0031); recovery of real property (Subchapter B, § 16.022); express
 periods outside §§ 16.002–16.004, 16.010 and 16.0045; a disability that never
-ends; § 16.0045(d); death, absence and the other rules of Subchapter D;
+ends; § 16.0045(d); what else a borrower claims on an invalid homestead lien
+(forfeiture, damages); death, absence and the other rules of Subchapter D;
 § 16.072 and Gov't Code § 311.014(b), which move a last day that falls on a
 weekend or holiday. This is a reading aid, not legal advice.
 -/
@@ -104,6 +112,11 @@ inductive Action where
   | otherWithExpressPeriod
   /-- Any other action with no express limitations period. -/
   | otherWithoutExpressPeriod
+  /-- Tex. Const. art. XVI, § 50(c): an owner's suit to quiet title against a
+  lien on the homestead that secures no "debt described by this section", a
+  home-equity lien with an uncured defect among them. A lien that is compliant
+  or cured is not this action. -/
+  | quietTitleInvalidHomesteadLien
   deriving DecidableEq, Repr
 
 /-- One cause of action. -/
@@ -257,9 +270,21 @@ def expressPeriod (c : Claim) : Bool :=
   s002a c || s002b c || s003a c || s003b c || s004a c || s004b c || s004c c
     || s010a c || s0045a c || s0045b c || c.action == .otherWithExpressPeriod
 
+/-- Tex. Const. art. XVI, § 50(c): "No mortgage, trust deed, or other lien on
+the homestead shall ever be valid unless it secures a debt described by this
+section". No limitations period cuts off the owner's suit to quiet title
+against such a lien. The words speak of validity, not of limitations; the
+step from "shall ever be valid" to no period is the Supreme Court's in *Wood v.
+HSBC Bank USA*, 505 S.W.3d 542 (Tex. 2016) (three justices dissenting, who
+would have applied § 16.051). -/
+def s50c (c : Claim) : Bool := c.action == .quietTitleInvalidHomesteadLien
+
 /-- § 16.051: "Every action for which there is no express limitations period,
-except an action for the recovery of real property" – four years after accrual. -/
-def s051 (c : Claim) : Bool := !expressPeriod c && c.action != .recoveryOfRealProperty
+except an action for the recovery of real property" – four years after accrual.
+An action that § 50(c) of the constitution leaves open without limit (`s50c`)
+is not reached either. -/
+def s051 (c : Claim) : Bool :=
+  !expressPeriod c && c.action != .recoveryOfRealProperty && !s50c c
 
 /-- Every period some clause gives this claim. -/
 def applies (c : Claim) (p : Period) : Bool :=
@@ -271,7 +296,8 @@ def applies (c : Claim) (p : Period) : Bool :=
     || (s051 c && p == ⟨4, .accrual⟩)
 
 /-- The period, where this file has one. `none` means the answer lies outside
-it. **A choice:** when § 16.0045(a) and (b) both cover the injury, (a) is
+it, or that there is no period at all (`s50c`); `timely` tells the two apart.
+**A choice:** when § 16.0045(a) and (b) both cover the injury, (a) is
 taken. (a) lists the narrower offenses (a child or disabled victim), and a
 special provision prevails over a general one (Gov't Code § 311.026). Read as
 two commands to be obeyed together, the text would give five years instead. -/
@@ -331,6 +357,13 @@ def lastDay (f : Facts) : Option Date :=
   (period f.claim).map fun p =>
     yearsAfter (runsFrom f.start (s001b f.personalAction f.accrual f.disabilities)) p.years
 
+/-- Is a suit filed on `filed` in time? "Not later than" includes the last day.
+A suit with no limitations period (`s50c`) is in time whenever filed; `none`
+means this file has no answer. -/
+def timely (f : Facts) (filed : Date) : Option Bool :=
+  if s50c f.claim then some true
+  else (lastDay f).map fun d => decide (filed ≤ d)
+
 /-! ## 3. Statements and proofs -/
 
 /-- Every section read for this file. -/
@@ -339,7 +372,7 @@ def cites : List (Code × String) :=
    (.CP, "16.004"), (.CP, "16.0045"), (.CP, "16.010"), (.CP, "16.022"), (.CP, "16.027"),
    (.CP, "16.028"), (.CP, "16.051"), (.CP, "16.062"), (.CP, "16.063"), (.CP, "16.072"),
    (.GV, "311.002"), (.GV, "311.005"), (.GV, "311.014"), (.GV, "311.021"), (.GV, "311.026"),
-   (.TX, "33.54"), (.TX, "33.94"), (.TX, "33.95"), (.PE, "22.011")]
+   (.TX, "33.54"), (.TX, "33.94"), (.TX, "33.95"), (.PE, "22.011"), (.CN, "16.50")]
 
 #guard citesExist cites
 
@@ -364,19 +397,28 @@ theorem one_period (c : Claim) (p : Period) (h : (s0045a c && s0045b c) = false)
   obtain ⟨a, x, y⟩ := c
   cases a <;> cases x <;> cases y <;>
     simp_all [applies, period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
-      s0045a, s0045b, injuryOrDeath, s051, expressPeriod] <;>
+      s0045a, s0045b, injuryOrDeath, s50c, s051, expressPeriod] <;>
     exact eq_comm
 
-/-- This file leaves exactly two kinds of action without a period: recovery of
-real property, which § 16.051 excepts, and actions whose express period is
-somewhere else. Nothing else falls through. -/
+/-- This file gives no period to exactly three kinds of action: recovery of
+real property, which § 16.051 excepts; actions whose express period is
+somewhere else; and the § 50(c) quiet-title suit, which has none. Nothing else
+falls through. -/
 theorem no_period_only_for (c : Claim) :
     period c = none ↔
-      c.action = .recoveryOfRealProperty ∨ c.action = .otherWithExpressPeriod := by
+      c.action = .recoveryOfRealProperty ∨ c.action = .otherWithExpressPeriod ∨
+        c.action = .quietTitleInvalidHomesteadLien := by
   obtain ⟨a, x, y⟩ := c
   cases a <;> cases x <;> cases y <;>
     simp [period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
-      s0045a, s0045b, injuryOrDeath, s051, expressPeriod]
+      s0045a, s0045b, injuryOrDeath, s50c, s051, expressPeriod]
+
+/-- **The § 50(c) suit is never late**, whenever filed and whenever the lien
+was made. -/
+theorem homestead_lien_never_barred (f : Facts) (filed : Date) (h : s50c f.claim = true) :
+    period f.claim = none ∧ timely f filed = some true := by
+  refine ⟨(no_period_only_for _).mpr (Or.inr (Or.inr ?_)), by simp [timely, h]⟩
+  simpa [s50c] using h
 
 /-- **§ 16.0045(a) and (b) can both apply.** A sexual assault of a child
 without consent violates Penal Code § 22.011(a)(2), listed in (a)(1), and
@@ -403,7 +445,7 @@ theorem only_0045_outlasts_residual (c : Claim) (p : Period)
   obtain ⟨a, x, y⟩ := c
   cases a <;> cases x <;> cases y <;>
     simp [period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
-      s0045a, s0045b, injuryOrDeath, s051, expressPeriod] at h ⊢ <;>
+      s0045a, s0045b, injuryOrDeath, s50c, s051, expressPeriod] at h ⊢ <;>
     (subst h; simp at h4)
 
 /-- The residual period is four years from accrual (§ 16.051). -/
@@ -411,7 +453,7 @@ theorem residual_is_four (c : Claim) (h : s051 c = true) : period c = some ⟨4,
   obtain ⟨a, x, y⟩ := c
   cases a <;> cases x <;> cases y <;>
     simp_all [period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
-      s0045a, s0045b, injuryOrDeath, s051, expressPeriod]
+      s0045a, s0045b, injuryOrDeath, s50c, s051, expressPeriod]
 
 /-- Every action on § 16.004's four-year list gets four years, never cut down
 by another clause. -/
@@ -420,7 +462,7 @@ theorem four_year_list_is_four (c : Claim) (h : (s004a c || s004b c || s004c c) 
   obtain ⟨a, x, y⟩ := c
   cases a <;> cases x <;> cases y <;>
     simp_all [period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
-      s0045a, s0045b, injuryOrDeath, s051, expressPeriod]
+      s0045a, s0045b, injuryOrDeath, s50c, s051, expressPeriod]
 
 /-- **The residual period is never shorter than a listed period of four years**
 (nor longer): § 16.051 and § 16.004 give the same number of years. -/
@@ -557,6 +599,12 @@ example :
       = some ⟨2035, 2, 1⟩ := by decide
 -- Recovery of real property: § 16.051 steps aside and this file has no answer.
 example : period { action := .recoveryOfRealProperty } = none := by decide
+-- *Wood*: a home-equity lien of 2 July 2004 attacked on 9 July 2012.
+example :
+    timely { claim := { action := .quietTitleInvalidHomesteadLien }, start := ⟨2004, 7, 2⟩ }
+      ⟨2012, 7, 9⟩ = some true ∧
+    timely { claim := { action := .otherWithoutExpressPeriod }, start := ⟨2004, 7, 2⟩ }
+      ⟨2012, 7, 9⟩ = some false := by decide
 
 namespace CaseLaw
 

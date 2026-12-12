@@ -101,7 +101,7 @@ def motion : TcpaMotionTimeline.Showing :=
 #claim "Chabot's TCPA motion must be granted and the action dismissed" :
   TcpaMotionTimeline.dismiss motion = true
 
-#claim "On dismissal Chabot is awarded court costs and reasonable attorney's fees" :
+#claim "On dismissal § 27.009(a)(1) requires an award of costs and reasonable attorney's fees to Chabot" :
   TcpaMotionTimeline.movantFees (TcpaMotionTimeline.dismiss motion) {} = .mandatory
 
 #claim "A statement raised only in the response is not a claim before the court, whatever the evidence" :

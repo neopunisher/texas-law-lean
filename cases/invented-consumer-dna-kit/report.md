@@ -10,22 +10,36 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Ch. 503A applies to the kit seller  
+- ◌ stale, holds under today's text: Ch. 503A applies to the kit seller  
   `applies kitSeller ordinaryTesting = true`
-- ✓ proved: It does not apply to testing offered through a health care provider  
+  — amended since 2025-03-10 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
+- ◌ stale, holds under today's text: It does not apply to testing offered through a health care provider  
   `applies kitSeller orderedByPhysician = false`
-- ✓ proved: The disclosure on a warrant is not prohibited by § 503A.007(a)  
+  — amended since 2025-03-10 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
+- ◌ stale, holds under today's text: The disclosure on a warrant is not prohibited by § 503A.007(a)  
   `prohibited007 toPolice = false`
-- ✓ proved: § 503A.003 read alone forbids it  
+  — amended since 2025-03-10 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
+- ◌ stale, holds under today's text: § 503A.003 read alone forbids it  
   `breaches003 toPolice.isTestResults toPolice.consent = true`
-- ✓ proved: Read together (assumed), the warrant disclosure is lawful  
+  — amended since 2025-03-10 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
+- ◌ stale, holds under today's text: Read together (assumed), the warrant disclosure is lawful  
   `unlawfulDisclosure toPolice = false`
-- ✓ proved: Spoken consent does not let a life insurer have the data  
+  — amended since 2025-03-10 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
+- ◌ stale, holds under today's text: Spoken consent does not let a life insurer have the data  
   `prohibited007 toLifeInsurer = true`
-- ✓ proved: The one missing duty is destruction of the sample  
+  — amended since 2025-03-10 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
+- ◌ stale, holds under today's text: A written consent alone would still not let the insurer have it  
+  `unlawfulDisclosure { recipient := Recipient.insurer, consent := { express := true, written := true } } = true`
+  — amended since 2025-03-10 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
+- ◌ stale, holds under today's text: Third-party marketing on genetic data needs a consent nobody gave (assumed reading)  
+  `consent006Met Activity006.thirdPartyMarketingOnData { } = false`
+  — amended since 2025-03-10 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
+- ◌ stale, holds under today's text: The one missing duty is destruction of the sample  
   `missingDuties practices = ["503A.005(c)(3) destruction of sample"]`
-- ✓ proved: Three violations carry at most $7,500  
+  — amended since 2025-03-10 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
+- ◌ stale, holds under today's text: Three violations carry at most $7,500  
   `maxCivilPenalty 3 = 750000`
+  — amended since 2025-03-10 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
 
 ## TxLaw.Rules.BC.GeneticTesting
 
@@ -59,10 +73,16 @@ Facts as formalized:
 | `GeneticTesting.excluded` | `false` | § 503A.002(b). |
 | `GeneticTesting.applies` | `true` | Does ch. 503A apply to this company doing this? |
 
+**Amended since 2025-03-10** (the disclosures were made); rows that take no date read today's text: 2026-01-01 H.B. 149: BC 503.001
+
 Open questions these results assume an answer to:
 
-- May a genetic testing company disclose results to law enforcement on a warrant, or to its vendors, without the express consent § 503A.003 requires to disclose results "to another person"?  
+- May a genetic testing company disclose results to law enforcement on a warrant, or to its vendors, without the express consent § 503A.003 requires to disclose results "to another person"? (§ 503A.001(8)'s "person" lists no governmental body, so § 503A.003 may not reach a disclosure to one at all.)  
   *Assumed:* To government on the terms of § 503A.007(a), the more specific rule; to vendors only with express consent (`unlawfulDisclosure`).
+- Is marketing on a person's genetic data a use "for a purpose other than the primary purpose" of the testing product, so that § 503A.006(a)(1)(B) asks a separate express consent, whether the company or a third party markets? And are the customized offers that subsection (b) takes out of "marketing" such a use too?  
+  *Assumed:* Marketing on the data is such a use (`needsSeparateExpress`); the first-party content of (b) is not.
+- § 503.001(e)(2) exempts the "training, processing, or storage" of biometric identifiers involved in AI, and does not say capture. Is capturing them to train AI exempt from the notice and consent of (b)?  
+  *Assumed:* Yes: (f) speaks of an identifier "captured for the purpose of training" and brings it back only on later commercial use, and only for possession, destruction and penalties (`exempt`).
 - § 503.001(b-1) says public media is no notice or consent "unless" the individual made it public. Does a person who posts their own photograph thereby consent to capture of their face geometry?  
   *Assumed:* No: (b) still asks that the capturer inform the person before capturing and receive consent.
 
@@ -83,12 +103,18 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `GeneticTesting.prohibited007` | `false` | § 503A.007(a)–(b). "written consent" in (b) is met by written or express written consent. |
-| `GeneticTesting.unlawfulDisclosure` | `false` | How a court would put §§ 503A.003 and 503A.007 together, on the assumption of `CaseLaw.specificPermissionControls`: the specific rule of § 503A.007(a) governs disclosures to government. |
+| `GeneticTesting.unlawfulDisclosure` | `false` | §§ 503A.003, 503A.006(a)(1)(A) and 503A.007 together, on the assumption of `CaseLaw.specificPermissionControls`: § 503A.007(a) alone governs disclosures to government; a vendor gets results only with express consent (§ 503A.003); anyone else needs that and the separate express consent of § 503A.006(a)(1)(A), on top of the writing § 503A.007(b) asks for an insurer or employer. |
+
+**Amended since 2025-03-10** (the disclosures were made); rows that take no date read today's text: 2026-01-01 H.B. 149: BC 503.001
 
 Open questions these results assume an answer to:
 
-- May a genetic testing company disclose results to law enforcement on a warrant, or to its vendors, without the express consent § 503A.003 requires to disclose results "to another person"?  
+- May a genetic testing company disclose results to law enforcement on a warrant, or to its vendors, without the express consent § 503A.003 requires to disclose results "to another person"? (§ 503A.001(8)'s "person" lists no governmental body, so § 503A.003 may not reach a disclosure to one at all.)  
   *Assumed:* To government on the terms of § 503A.007(a), the more specific rule; to vendors only with express consent (`unlawfulDisclosure`).
+- Is marketing on a person's genetic data a use "for a purpose other than the primary purpose" of the testing product, so that § 503A.006(a)(1)(B) asks a separate express consent, whether the company or a third party markets? And are the customized offers that subsection (b) takes out of "marketing" such a use too?  
+  *Assumed:* Marketing on the data is such a use (`needsSeparateExpress`); the first-party content of (b) is not.
+- § 503.001(e)(2) exempts the "training, processing, or storage" of biometric identifiers involved in AI, and does not say capture. Is capturing them to train AI exempt from the notice and consent of (b)?  
+  *Assumed:* Yes: (f) speaks of an identifier "captured for the purpose of training" and brings it back only on later commercial use, and only for possession, destruction and penalties (`exempt`).
 - § 503.001(b-1) says public media is no notice or consent "unless" the individual made it public. Does a person who posts their own photograph thereby consent to capture of their face geometry?  
   *Assumed:* No: (b) still asks that the capturer inform the person before capturing and receive consent.
 

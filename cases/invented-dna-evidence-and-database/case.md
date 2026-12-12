@@ -41,9 +41,15 @@ it. The people do not exist.
   assault kits at least 40 years, or longer while limitations runs.
 - Before destroying, mail notice to the defendant, the last attorney of record
   and the convicting court, and wait to the 91st day with no written objection.
-- Take a specimen on a felony arrest and on the listed convictions; expunge on an
-  expunction order, a court's request after acquittal, dismissal or actual
-  innocence, or a juvenile sealing order, unless a sample is otherwise required.
+- Before a capital trial where the State seeks death, have the biological
+  evidence DNA tested.
+- When served with a chapter 64 motion, deliver the evidence or explain in
+  writing why not within 60 days.
+- Take a specimen on a felony arrest and on the listed convictions, and from
+  registrants, TDCJ prisoners, court-ordered persons and the listed juveniles;
+  expunge on an expunction order, a court's request after a felony arrestee's
+  acquittal or dismissal or after actual-innocence relief, or a juvenile sealing
+  order, unless a sample is otherwise required.
 - Never disclose DNA record information to an unauthorized recipient.
 
 Not legal advice.

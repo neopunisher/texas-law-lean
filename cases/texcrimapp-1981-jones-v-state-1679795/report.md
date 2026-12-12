@@ -14,27 +14,30 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `forfeited
     (let __src := toWhom;
     { presented := presented, accusesPerson := __src.accusesPerson, offenseIdentifiable := __src.offenseIdentifiable,
-      defect := __src.defect, objected := __src.objected, trialDay := __src.trialDay }) =
+      showsCourtJurisdiction := __src.showsCourtJurisdiction, defect := __src.defect, objected := __src.objected,
+      trialDay := __src.trialDay }) =
   true`
-  — dated rule: checked against the text in force on 1979-01-01; the 16 later amendments to its sections are accounted for
-  — other cited sections amended since: 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1985-09-01 (act): CR 27.14; 2001-09-01 S.B. 413: CR 27.14; and 1 more
+  — dated rule: checked against the text in force on 1979-01-01; the 43 later amendments to its sections are accounted for
+  — other cited sections amended since: 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; and 16 more
 - ✓ proved: The missing cardholder may be raised first on appeal (indictment dismissed)  
   `mayRaiseOnAppeal
     (let __src := noCardholder;
     { presented := presented, accusesPerson := __src.accusesPerson, offenseIdentifiable := __src.offenseIdentifiable,
-      defect := __src.defect, objected := __src.objected, trialDay := __src.trialDay }) =
+      showsCourtJurisdiction := __src.showsCourtJurisdiction, defect := __src.defect, objected := __src.objected,
+      trialDay := __src.trialDay }) =
   true`
-  — dated rule: checked against the text in force on 1979-01-01; the 16 later amendments to its sections are accounted for
-  — other cited sections amended since: 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1985-09-01 (act): CR 27.14; 2001-09-01 S.B. 413: CR 27.14; and 1 more
+  — dated rule: checked against the text in force on 1979-01-01; the 43 later amendments to its sections are accounted for
+  — other cited sections amended since: 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; and 16 more
 - ✓ rejected by the court; the rules agree: The cardholder defect is forfeited too and the conviction stands  
   `mayRaiseOnAppeal
     (let __src := noCardholder;
     { presented := presented, accusesPerson := __src.accusesPerson, offenseIdentifiable := __src.offenseIdentifiable,
-      defect := __src.defect, objected := __src.objected, trialDay := __src.trialDay }) =
+      showsCourtJurisdiction := __src.showsCourtJurisdiction, defect := __src.defect, objected := __src.objected,
+      trialDay := __src.trialDay }) =
   false`
   — the rules give `true`; the rejected result was `false`
-  — dated rule: checked against the text in force on 1979-01-01; the 16 later amendments to its sections are accounted for
-  — other cited sections amended since: 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1985-09-01 (act): CR 27.14; 2001-09-01 S.B. 413: CR 27.14; and 1 more
+  — dated rule: checked against the text in force on 1979-01-01; the 43 later amendments to its sections are accounted for
+  — other cited sections amended since: 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; and 16 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -45,6 +48,7 @@ Facts as formalized:
 { presented := date 1979 1 1,
   accusesPerson := true,
   offenseIdentifiable := true,
+  showsCourtJurisdiction := true,
   defect := TxLaw.Rules.CR.PleasAndWaivers.ChargeDefect.form,
   objected := none,
   trialDay := date 1979 6 1 }
@@ -52,12 +56,12 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `PleasAndWaivers.isChargingInstrument` | `true` | Teal v. State, 230 S.W.3d 172 (Tex. Crim. App. 2007): a paper that does this is an indictment despite a missing element, and vests jurisdiction. |
+| `PleasAndWaivers.isChargingInstrument` | `true` | Teal v. State, 230 S.W.3d 172 (Tex. Crim. App. 2007): a paper that does all three is an indictment despite a missing element, and vests jurisdiction. Art. 4.05 gives a district court felonies, misdemeanors involving official misconduct and transferred misdemeanors, so a face showing only some other misdemeanor does not vest it. |
 | `PleasAndWaivers.objectedInTime` | `false` | (b): an objection "before the date on which the trial on the merits commences". The day of trial is too late (State v. Turner (Tex. Crim. App. 1995), a limitations bar on the face of the indictment). |
 | `PleasAndWaivers.forfeited` | `true` | Has the right to complain been forfeited? (b) took effect December 1, 1985. Before then a defect of substance could be raised for the first time at any stage; one of form had to be raised before trial. |
 | `PleasAndWaivers.mayRaiseOnAppeal` | `false` |  |
 
-**Amended since 1979-01-01** (the indictment was presented (stand-in day)); rows that take no date read today's text: 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1987-08-01 (act): CR 26.13; 1991-09-01 (act): CR 1.13, CR 1.14; 1997-09-01 H.B. 2847: CR 1.13; 1997-09-01 (act): CR 26.13; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 H.B. 867: CR 26.13; and 2 more
+**Amended since 1979-01-01** (the indictment was presented (stand-in day)); rows that take no date read today's text: 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; 1987-09-01 (act): CR 1.051; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; and 24 more
 
 Open questions these results assume an answer to:
 

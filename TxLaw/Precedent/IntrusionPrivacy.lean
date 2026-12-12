@@ -9,9 +9,12 @@ following Restatement § 652B; *Billings v. Atkinson*, 489 S.W.2d 858 (Tex.
 *In re Liberty County Mutual* (Tex. Dec. 4, 2026), which quotes it.
 
 *Liberty County* (2026) adds that an exchange of billing information a statute
-permits without authorization, or that the patient consented to, is not shown
-to be highly offensive "absent something more" (deception, more information than
-needed, another use). That holding is in `shielded`.
+permits without authorization is not an actionable invasion of privacy "absent
+something more", and that the patient's own release also left the disclosure not
+shown to be highly offensive. Both are in `shielded`. The Court does not define
+"something more": it notes that no deception, no disclosure beyond the billing
+information needed and no other use was alleged, and this module treats those
+three as what would count, for the consent ground as well as the statutory one.
 -/
 
 namespace TxLaw.Precedent.IntrusionPrivacy
@@ -21,9 +24,9 @@ open TxLaw.Authority
 def billings : Node :=
   { key := "489_SW2d_858", kind := .precedent
     cite := "Billings v. Atkinson, 489 S.W.2d 858, 859 (Tex. 1973)"
-    supplies := "A willful, unwarranted invasion of privacy, including wrongful intrusion into private activities, is actionable."
+    supplies := "A willful, unwarranted invasion of privacy is actionable, including wrongful intrusion into private activities in such manner as to outrage or cause mental suffering, shame or humiliation to a person of ordinary sensibilities."
     source := "data/raw/scotx/2026-12-04/txt/250880_250932.txt"
-    words := "or the wrongful intrusion into one’s private activities"
+    words := "or the wrongful intrusion into one’s private activities in such manner as to outrage or cause mental suffering, shame or humiliation to a person of ordinary sensibilities"
     alsoRelies := ["Restatement of Torts § 867 (1939)"] }
 
 def valenzuela : Node :=
@@ -53,7 +56,8 @@ structure Intrusion where
   offensiveToReasonablePerson : Bool := true
   deriving DecidableEq, Repr
 
-/-- *Liberty County*'s "something more". -/
+/-- What this module counts as *Liberty County*'s "something more" (see the
+module note). -/
 def somethingMore (i : Intrusion) : Bool :=
   i.deception || i.disclosedMoreThanNeeded || i.otherUse
 

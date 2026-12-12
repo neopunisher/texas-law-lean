@@ -12,6 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Theft of aluminum worth under $20,000 is a state jail felony  
   `Theft.gradeOn committed aluminum = some Grade.stateJail`
+  — dated rule: checked against the text in force on 2014-03-29; the 10 later amendments to its sections are accounted for
 - ✓ proved: It is the aluminum, not the value, that makes it a felony: the same value in other property is Class B  
   `Theft.gradeOn committed
     (let __src := aluminum;
@@ -24,16 +25,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       controlledSubstanceFromStorage := __src.controlledSubstanceFromStorage, atm := __src.atm,
       byCheck := __src.byCheck }) =
   some Grade.classB`
+  — dated rule: checked against the text in force on 2014-03-29; the 10 later amendments to its sections are accounted for
 - ✓ proved: Two prior state jail felonies: punished as a third degree felony (§ 12.425(a))  
   `PE.RepeatFelonyOffenders.punishmentOn committed atTrial =
   some (PE.RepeatFelonyOffenders.Punishment.forGrade Grade.third)`
-  — dated rule: checked against the text in force on 2014-03-29; the 5 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-09-01 (act): FA 54.05; 2017-01-01 H.B. 2299: CR 42A.054, CR 42A.105; 2021-09-01 H.B. 1540: PE 20A.02; 2025-09-01 H.B. 1422: PE 21.03
+  — dated rule: checked against the text in force on 2014-03-29; the 87 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; and 48 more
 - ✓ proved: Five years is within the third degree range  
   `minConfinement Grade.third = Term.years 2 ∧ maxConfinement Grade.third = Term.years 10`
 - ✓ rejected by the court; the rules agree: Judgment: the degree of the offense itself is third degree (modified on appeal)  
   `Theft.gradeOn committed aluminum = some Grade.third`
   — the rules give `some (Grade.stateJail)`; the rejected result was `some (Grade.third)`
+  — dated rule: checked against the text in force on 2014-03-29; the 10 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.Theft
 
@@ -136,6 +139,8 @@ date 2014 3 29
 | `punishedAsOn` | `some (Grade.stateJail)` | The grade for punishment as the text stood on the day of the offense. |
 | `punishedAsStackedOn` | `some (Grade.stateJail)` | The stacked reading, as the text stood on the day of the offense. |
 
+**Amended since 2014-03-29** (the offense was committed); rows that take no date read today's text: 2015-09-01 H.B. 1396: PE 31.03, PE 31.08; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 1178: PE 31.03; 2023-05-29 S.B. 224: PE 31.03; 2023-09-01 H.B. 4595: PE 12.35; 2025-05-30 S.B. 1646: PE 31.03; 2025-09-01 H.B. 1422: PE 12.35; 2025-09-01 S.B. 1300: PE 31.08; 2025-12-04 H.B. 20: PE 31.03
+
 Open questions these results assume an answer to:
 
 - When subdivisions of § 31.03(e) give different grades for the same theft (for example (e)(1) by value and (e)(4)(C) because the property is a firearm), which governs?  
@@ -158,7 +163,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false },
+               stateJailUnder35c := false,
+               element := false },
              { kind := TxLaw.Rules.PE.RepeatFelonyOffenders.PriorKind.stateJail,
                offenseDay := 0,
                daysToFinal := 0,
@@ -166,7 +172,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false }],
+               stateJailUnder35c := false,
+               element := false }],
   c2A := false,
   c2B := false,
   c3shown := false,
@@ -185,10 +192,10 @@ date 2014 3 29
 | rule | result | what it is |
 |---|---|---|
 | `RepeatFelonyOffenders.S35.c1` | `false` | § 12.35(c)(1): "a deadly weapon … was used or exhibited" |
-| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. |
+| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. Nor does a conviction used as an element of the offense. |
 | `RepeatFelonyOffenders.S35.c` | `false` | § 12.35(c): a state jail felony that "shall be punished for a third degree felony". |
 | `RepeatFelonyOffenders.S35.a` | `true` | § 12.35(a): "Except as provided by Subsection (c)", state jail for 180 days to two years. This is the "state jail felony punishable under Section 12.35(a)". |
-| `RepeatFelonyOffenders.S42.priorFelony` | `false` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. |
+| `RepeatFelonyOffenders.S42.priorFelony` | `false` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. The conviction must be one not already used (`once`). |
 | `RepeatFelonyOffenders.S42.c2` | `false` | § 12.42(c)(2): convicted of a listed offense, and previously convicted of a listed offense. |
 | `RepeatFelonyOffenders.S42.c3` | `false` | § 12.42(c)(3): "shall be punished for a capital felony". The offense on trial is one under § 22.021, which § 22.021(e) makes a first degree felony. |
 | `RepeatFelonyOffenders.S42.c4` | `false` | § 12.42(c)(4): life without parole, "except as provided by Subdivision (3)". |
@@ -214,7 +221,7 @@ date 2014 3 29
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 2)` | `floor` on the day of the offense. |
 
-**Amended since 2014-03-29** (the offense was committed); rows that take no date read today's text: 2015-09-01 (act): FA 54.05; 2017-01-01 H.B. 2299: CR 42A.054, CR 42A.105; 2021-09-01 H.B. 1540: PE 20A.02; 2025-09-01 H.B. 1422: PE 21.03
+**Amended since 2014-03-29** (the offense was committed); rows that take no date read today's text: 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; 2015-09-01 S.B. 1630: FA 54.04; 2015-09-01 (act): FA 54.05; 2015-09-01 H.B. 2589: PE 22.021; 2017-01-01 H.B. 2299: CR 42A.054, CR 42A.105, PE 12.35, PE 12.42; 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 41 more
 
 Open questions these results assume an answer to:
 
@@ -236,6 +243,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
+  *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 

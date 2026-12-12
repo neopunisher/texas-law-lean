@@ -55,3 +55,7 @@ rehearing), and holds an identical charge not erroneous. So an omitted-element
 rule should cover appeals decided while *Evans* stood (this case, *Young*) and
 not after *Woods*. *Woods* itself was not read for this note. Suspected block
 error; the block is not edited. Not legal advice.
+
+## Update: block revised
+
+`Review` now has `elementOmitted`, and pre-*Almanza* `fundamental` includes it (*Evans*). The formalization sets it, so the analysis above of a failing claim no longer applies.

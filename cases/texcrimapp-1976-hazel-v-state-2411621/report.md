@@ -10,20 +10,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Former § 46.05, silent on mental state, still requires one (§ 6.02(b), (c))  
+- ◌ stale, holds under today's text: Former § 46.05, silent on mental state, still requires one (§ 6.02(b), (c))  
   `PE.CulpabilityAndParties.requiredMensOn committed possessionDefinition = some PE.CulpabilityAndParties.Mens.reckless`
-  — dated rule: checked against the text in force on 1975-01-01; the 12 later amendments to its sections are accounted for
-  — other cited sections amended since: 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 19.03; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 12.23, PE 19.03; and 5 more
-- ✓ proved: § 46.02 requires intent, knowledge or recklessness  
+  — amended since 1975-01-01 and not accounted for: 1994-09-01 (act): PE 6.03, PE 7.01
+  — other cited sections amended since: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; and 14 more
+- ◌ stale, holds under today's text: § 46.02 requires intent, knowledge or recklessness  
   `PE.CulpabilityAndParties.requiredMensOn committed carryingDefinition = some PE.CulpabilityAndParties.Mens.reckless`
-  — dated rule: checked against the text in force on 1975-01-01; the 12 later amendments to its sections are accounted for
-  — other cited sections amended since: 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 19.03; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 12.23, PE 19.03; and 5 more
+  — amended since 1975-01-01 and not accounted for: 1994-09-01 (act): PE 6.03, PE 7.01
+  — other cited sections amended since: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; and 14 more
 - ◌ stale, disputed under today's text: Unlawfully carrying a handgun is a lesser included offense of felon in possession (art. 37.09(1))  
   `CR.JuryChargeAndPunishment.lesserIncluded carrying charged = true`
   — why: art. 37.09(1) compares the facts required to establish the offense charged, here as alleged; 'on or about the person' is not alleged and possession does not require it. The court took it from the trial evidence (pistol on the floorboard), the case-by-case test of Day v. State that Hall v. State (2007) abandoned.
   — the rules give `false`, the claim says `true`
-  — amended since 1975-01-01 and not accounted for: 1975-09-01 (act): CR 36.14; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; 1987-09-01 (act): CR 37.07; and 9 more
-  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-09-01 (act): CR 44.29; 1983-09-01 (act): PE 22.021; and 25 more
+  — amended since 1975-01-01 and not accounted for: 1975-09-01 (act): CR 36.14; 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; and 19 more
+  — other cited sections amended since: 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; and 71 more
 
 ## TxLaw.Rules.PE.CulpabilityAndParties
 
@@ -45,9 +45,9 @@ date 1975 1 1
 |---|---|---|
 | `CulpabilityAndParties.s6_02f` | `false` | § 6.02(f), from 1 September 2005: a local law whose fine exceeds the amount of § 12.23 "may not dispense with the requirement of a culpable mental state". |
 | `CulpabilityAndParties.dispenses` | `false` | "unless the definition plainly dispenses with any mental element": by its words, by § 49.11, or as a court has held; never for a local law caught by (f). |
-| `CulpabilityAndParties.s6_02b` | `true` | § 6.02(b): the definition prescribes none and one "is nevertheless required". |
+| `CulpabilityAndParties.s6_02b` | `true` | § 6.02(b): the definition prescribes none and one "is nevertheless required". Nothing is required by it before `codeEffective`. |
 | `CulpabilityAndParties.s6_02c` | `some (PE.CulpabilityAndParties.Mens.reckless)` | § 6.02(c): where (b) requires one, "intent, knowledge, or recklessness suffices", so the least that will do is recklessness. |
-| `CulpabilityAndParties.requiredMensOn` | `some (PE.CulpabilityAndParties.Mens.reckless)` | The least culpable mental state the offense requires on day `d`; `none` if it requires none. |
+| `CulpabilityAndParties.requiredMensOn` | `some (PE.CulpabilityAndParties.Mens.reckless)` | The least culpable mental state the offense requires on day `d`; `none` if it requires none. Before `codeEffective` there was no § 6.02, so `none` for a silent definition then means this block has no answer, not that none was required. |
 | `CulpabilityAndParties.requiredMens` | `some (PE.CulpabilityAndParties.Mens.reckless)` | `requiredMensOn` under the current text. |
 | `CulpabilityAndParties.s15_01d .classC` | `none` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |
 | `CulpabilityAndParties.s15_01d .classB` | `some (Grade.classC)` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |
@@ -58,7 +58,7 @@ date 1975 1 1
 | `CulpabilityAndParties.s15_01d .first` | `some (Grade.second)` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |
 | `CulpabilityAndParties.s15_01d .capital` | `some (Grade.first)` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |
 
-**Amended since 1975-01-01** (the offense (date not in the opinion; assumed, under the 1974 code)); rows that take no date read today's text: 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 19.03; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 12.23, PE 19.03; 1994-09-01 H.B. 1871: PE 15.01; 1994-09-01 H.B. 6: PE 19.02; 1995-04-20 (act): FA 151.001; 1995-09-01 (act): PE 49.11; 2001-09-01 (act): PE 49.031; 2003-09-01 H.B. 383: FA 151.001; 2003-09-01 S.B. 1791: PE 19.03
+**Amended since 1975-01-01** (the offense (date not in the opinion; assumed, under the 1974 code)); rows that take no date read today's text: 1975-09-01 (act): PE 15.01; 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 1.03, PE 12.23, PE 15.01, PE 15.05, PE 19.02, PE 19.03, PE 6.02, PE 6.03, PE 7.01, PE 7.02; 1995-04-20 (act): FA 151.001; 1995-09-01 (act): FA 151.001, PE 49.11; 2001-06-14 (act): FA 151.001; 2001-09-01 (act): FA 151.001, PE 49.031, PE 49.11; 2003-09-01 (act): FA 151.001, PE 19.03; 2005-09-01 H.B. 383: FA 151.001; and 10 more
 
 Open questions these results assume an answer to:
 
@@ -79,7 +79,9 @@ Facts as formalized:
   injury := 0,
   victim := "",
   elements := ["possesses the pistol (a handgun, a firearm)", "carries it on or about his person"],
-  attempt := false }
+  attempt := false,
+  averred := [],
+  injuryAverred := 0 }
 ```
 ```lean
 -- charged : CR.JuryChargeAndPunishment.Offense
@@ -88,18 +90,20 @@ Facts as formalized:
   victim := "",
   elements := ["possesses the pistol (a handgun, a firearm)", "away from the premises where he lives",
                "previously convicted of a felony involving violence (robbery)"],
-  attempt := false }
+  attempt := false,
+  averred := [],
+  injuryAverred := 0 }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.s3709_1` | `false` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. |
+| `JuryChargeAndPunishment.s3709_1` | `false` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are only what the attempt avers was done. |
 | `JuryChargeAndPunishment.s3709_2` | `false` | art. 37.09(2): differs "only in the respect that a less serious injury or risk of injury to the same person, property, or public interest suffices". |
-| `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". |
+| `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". The states compared are those of § 6.02. *Moore v. State*, 969 S.W.2d 4 (1998), also counted the "sudden passion" of former Penal Code § 19.04; the words make that a further fact, so this does not. |
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
-| `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). |
+| `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. |
 
-**Amended since 1975-01-01** (the offense (date not in the opinion; assumed, under the 1974 code)); rows that take no date read today's text: 1975-09-01 (act): CR 36.14; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-09-01 (act): CR 44.29; 1983-09-01 (act): PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; and 24 more
+**Amended since 1975-01-01** (the offense (date not in the opinion; assumed, under the 1974 code)); rows that take no date read today's text: 1975-09-01 (act): CR 36.14, PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; and 72 more
 
 Open questions these results assume an answer to:
 

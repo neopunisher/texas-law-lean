@@ -10,15 +10,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: The information alleges an offense under Water Code § 7.177(a)(5)  
+- ◌ stale, holds under today's text: The information alleges an offense under Water Code § 7.177(a)(5)  
   `s7177a alleged = true`
-  — other cited sections amended since: 2011-09-01 H.B. 1906: WA 7.1831
-- ✓ proved: Punishable by up to 180 days in jail (§ 7.187(2)(C))  
+  — amended since 2005-07-08 and not accounted for: 2009-09-01 H.B. 857: WA 7.187; 2017-09-01 H.B. 1619: WA 7.187
+  — other cited sections amended since: 2005-09-01 H.B. 39: HS 382.018; 2005-09-01 S.B. 1710: HS 382.018; 2005-09-01 H.B. 970: PE 6.02; 2007-09-01 H.B. 3167: HS 382.018; and 7 more
+- ◌ stale, holds under today's text: Punishable by up to 180 days in jail (§ 7.187(2)(C))  
   `confCap Offense.s7177 rhine false = some (Term.days 180)`
-  — other cited sections amended since: 2011-09-01 H.B. 1906: WA 7.1831
-- ✓ proved: Fine of not less than $1,000 or more than $50,000 (§ 7.187(1)(B), quoted as the offense's punishment)  
+  — amended since 2005-07-08 and not accounted for: 2009-09-01 H.B. 857: WA 7.187; 2017-09-01 H.B. 1619: WA 7.187
+  — other cited sections amended since: 2005-09-01 H.B. 39: HS 382.018; 2005-09-01 S.B. 1710: HS 382.018; 2005-09-01 H.B. 970: PE 6.02; 2007-09-01 H.B. 3167: HS 382.018; and 7 more
+- ◌ stale, holds under today's text: Fine of not less than $1,000 or more than $50,000 (§ 7.187(1)(B), quoted as the offense's punishment)  
   `fineRange Offense.s7177 rhine false = { min := 100000, max := 5000000 }`
-  — other cited sections amended since: 2011-09-01 H.B. 1906: WA 7.1831
+  — amended since 2005-07-08 and not accounted for: 2009-09-01 H.B. 857: WA 7.187; 2017-09-01 H.B. 1619: WA 7.187
+  — other cited sections amended since: 2005-09-01 H.B. 39: HS 382.018; 2005-09-01 S.B. 1710: HS 382.018; 2005-09-01 H.B. 970: PE 6.02; 2007-09-01 H.B. 3167: HS 382.018; and 7 more
 
 ## TxLaw.Rules.WA.CleanAirActOffenses
 
@@ -54,7 +57,7 @@ TxLaw.Rules.WA.CleanAirActOffenses.Offense.s7177
 | `CleanAirActOffenses.confCap .false` | `some (Term.days 180)` | The confinement cap, doubled likewise; `none` for a non-individual. |
 | `CleanAirActOffenses.confCap .true` | `some (Term.days 360)` | The confinement cap, doubled likewise; `none` for a non-individual. |
 
-**Amended since 2005-07-08** (the offense was committed (the fire in Northlake)); rows that take no date read today's text: 2011-09-01 H.B. 1906: WA 7.1831
+**Amended since 2005-07-08** (the offense was committed (the fire in Northlake)); rows that take no date read today's text: 2005-09-01 H.B. 39: HS 382.018; 2005-09-01 S.B. 1710: HS 382.018; 2005-09-01 H.B. 970: PE 6.02; 2007-09-01 H.B. 3167: HS 382.018; 2009-09-01 H.B. 857: WA 7.187; 2011-09-01 H.B. 1906: WA 7.1831; 2017-09-01 H.B. 1619: HS 382.018, WA 7.187; 2017-09-01 H.B. 2386: HS 382.018; 2019-09-01 S.B. 1258: PE 12.51; 2025-01-01 H.B. 4504: HS 382.018; 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 S.B. 766: WA 7.001
 
 Open questions these results assume an answer to:
 

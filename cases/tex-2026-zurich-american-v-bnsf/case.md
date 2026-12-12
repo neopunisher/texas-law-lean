@@ -26,8 +26,10 @@ policy period, but no exhaustion and no recoupment.
 1. One accident (1965) and one occurrence (1968, 1971) in each period.
 2. The 1965 duty to defend ends when the limits are paid.
 3. The settlement exhausted the limits as a matter of law.
-4. No recoupment of defense costs.
+4. No recoupment of defense costs, absent policy language permitting it.
 5. Fees are left to the trial court.
+6. Reversed in part and remanded, with instructions to render judgment that
+   BNSF exhausted the limits of the three policies.
 
 ## Formalization notes
 
@@ -37,6 +39,9 @@ policy period, but no exhaustion and no recoupment.
 - "One unintended event" and "substantially the same general conditions" are
   judgments the Court makes; they are inputs. `oneEvent` checks only that the
   happening is an accident under *Lamar Homes* and then takes them.
+- The *Ulico* claim restates the exhaustion result once pleading and coverage
+  are entered, and no recoupment follows from entering no policy right and no
+  agreement.
 - Claimants' damages are not stated in the opinion; `sixClaimants` is
   illustrative.
 - The $4.5 million total needs three annual periods under each of three
@@ -46,9 +51,10 @@ policy period, but no exhaustion and no recoupment.
   On one limit per three-year policy the total would be $1.5 million and the
   exhaustion result would be the same.
 - The opinion twice says Zurich paid "more than" or an amount "exceeding" $4.5
-  million. On Zurich's own split the indemnity is exactly $4.5 million and the
-  excess is defense cost, which the 1965 policy puts outside the limits. The
-  claim uses the split; it passes with equality.
+  million. That is true of the $5.4 million, but on Zurich's own split only
+  $4.5 million of it was indemnity and the rest defense cost, which the 1965
+  policy puts outside the limits. The claim uses the split; it passes with
+  equality.
 - *Soriano* approves a "reasonable" settlement with one of several claimants;
   the opinion states a "right" without that word. BNSF apparently did not
   attack reasonableness.

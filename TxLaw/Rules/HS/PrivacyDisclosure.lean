@@ -24,14 +24,14 @@ open TxLaw.Authority
 def definitionsNode : Node :=
   { key := "HS-181.001", kind := .statute
     cite := "Tex. Health & Safety Code § 181.001(b)(2)"
-    supplies := "A covered entity is any person who for gain handles protected health information, comes into possession of it, stores it under the chapter, or is an employee, agent or contractor of such a person."
+    supplies := "A covered entity is any person who, for gain or on a cooperative, nonprofit or pro bono basis, knowingly handles protected health information; or comes into possession of it; or obtains or stores it under the chapter; or is an employee, agent or contractor of such a person insofar as they handle it."
     source := "data/derived/text/HS.jsonl"
     words := "comes into possession of protected health information;" }
 
 def node : Node :=
   { key := "HS-181.154", kind := .statute
     cite := "Tex. Health & Safety Code § 181.154(b)-(c), (e)"
-    supplies := "No separate authorization is needed for an electronic disclosure to another covered entity for treatment, payment, health care operations or a § 602.053 insurance function, or one otherwise authorized by law."
+    supplies := "No separate authorization is needed for an electronic disclosure to another covered entity, or an Insurance Code § 602.001 covered entity, for treatment, payment, health care operations or a § 602.053 insurance function, or as otherwise authorized or required by law; the section does not apply to an Insurance Code covered entity that is not one under 45 C.F.R. § 160.103."
     source := "data/derived/text/HS.jsonl"
     words := "The authorization for electronic disclosure of protected health information described by Subsection (b) is not required if the disclosure is made:"
     restsOn := ["HS-181.001", "IN-602.001", "IN-602.053"] }
@@ -111,9 +111,9 @@ theorem payment_needs_no_authorization (d : Disclosure) (h : d.purpose = .paymen
     rfl
   simp [authorizationRequired, this]
 
-/-- Because (b)(2)(B) makes anyone who comes into possession of the information a
-covered entity, a recipient that gets it is always one: what (c)(1) really
-limits is the purpose. -/
+/-- Anyone in possession of the information is a covered entity ((b)(2)(B)). If
+a recipient's receipt of this very disclosure counts, what (c)(1) limits in
+practice is the purpose; that reading is this module's, not a court's. -/
 theorem recipient_in_possession_is_covered (h : Handler) (hp : h.possessesPhi = true) :
     coveredEntity h = true := by
   simp [coveredEntity, hp]

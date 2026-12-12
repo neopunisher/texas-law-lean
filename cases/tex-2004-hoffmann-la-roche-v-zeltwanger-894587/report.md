@@ -12,12 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: The cap for an employer of Roche's size is $300,000  
   `cap (employeesForCap roche.workforce) = 30000000`
-  — amended since 1994-12-31 and not accounted for: 1995-09-01 (act): LA 21.2585; 2021-09-01 H.B. 21: LA 21.202
-  — other cited sections amended since: 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; 2003 (act): LA 21.002; 2009-09-01 H.B. 978: LA 21.002; and 3 more
+  — amended since 1994-12-31 and not accounted for: 1995-09-01 (act): LA 21.256, LA 21.2585; 1999-09-01 (act): LA 21.2585; 2021-09-01 H.B. 21: LA 21.202
+  — other cited sections amended since: 1995-09-01 (act): LA 21.002, LA 21.201, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; 2003 (act): LA 21.002; and 4 more
 - ◌ stale, holds under today's text: Statutory recovery of mental anguish and punitive damages is capped at $300,000  
   `recovery roche jury award = 30000000`
-  — amended since 1994-12-31 and not accounted for: 1995-09-01 (act): LA 21.2585; 2021-09-01 H.B. 21: LA 21.202
-  — other cited sections amended since: 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; 2003 (act): LA 21.002; 2009-09-01 H.B. 978: LA 21.002; and 3 more
+  — amended since 1994-12-31 and not accounted for: 1995-09-01 (act): LA 21.256, LA 21.2585; 1999-09-01 (act): LA 21.2585; 2021-09-01 H.B. 21: LA 21.202
+  — other cited sections amended since: 1995-09-01 (act): LA 21.002, LA 21.201, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; 2003 (act): LA 21.002; and 4 more
 
 ## TxLaw.Rules.LA.EmploymentDiscriminationRemedies
 
@@ -58,7 +58,7 @@ Facts as formalized:
 | `EmploymentDiscriminationRemedies.recovery` | `30000000` | What § 21.2585 lets the complainant recover: past pecuniary losses in full, plus the (d) sum cut to the cap; nothing without an intentional practice. |
 | `EmploymentDiscriminationRemedies.totalMoney` | `113596300` | All money: back pay and its interest (§ 21.258, outside § 21.2585 by (c)) plus `recovery`. |
 
-**Amended since 1994-12-31** (the termination that ended the harassment claim); rows that take no date read today's text: 1995-09-01 (act): LA 21.2585; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; 2003 (act): LA 21.002; 2009-09-01 H.B. 978: LA 21.002; 2021-09-01 S.B. 45: LA 21.141, LA 21.142; 2021-09-01 H.B. 21: LA 21.201, LA 21.202; 2025-09-01 H.B. 229: GV 311.005
+**Amended since 1994-12-31** (the termination that ended the harassment claim); rows that take no date read today's text: 1995-09-01 (act): LA 21.002, LA 21.201, LA 21.256, LA 21.2585, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002, LA 21.2585; 2003 (act): LA 21.002; 2009-09-01 H.B. 978: LA 21.002; 2021-09-01 S.B. 45: LA 21.141, LA 21.142; 2021-09-01 H.B. 21: LA 21.201, LA 21.202; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 

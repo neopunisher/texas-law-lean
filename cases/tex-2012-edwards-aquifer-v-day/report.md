@@ -12,17 +12,29 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: A landowner owns the groundwater below the surface of the land as real property  
   `statesInPlaceOn decided = some true`
+  — dated rule: checked against the text in force on 2012-02-24; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-06-10 H.B. 2767: WA 36.001, WA 36.116, WA 36.122; 2015-09-01 S.B. 854: WA 36.001, WA 36.113; 2017-09-01 S.B. 1488: WA 36.001; 2017-09-01 S.B. 1009: WA 36.113; and 5 more
 - ✓ proved: Day's ownership is an interest that art. I § 17(a) protects  
   `protectedByTextOn decided permit = some true`
+  — dated rule: checked against the text in force on 2012-02-24; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-06-10 H.B. 2767: WA 36.001, WA 36.116, WA 36.122; 2015-09-01 S.B. 854: WA 36.001, WA 36.113; 2017-09-01 S.B. 1488: WA 36.001; 2017-09-01 S.B. 1009: WA 36.113; and 5 more
 - ✓ rejected by the court; the rules agree: The State's position: the ownership is too inchoate to be protected from taking  
   `protectedByTextOn decided permit = some false`
   — the rules give `some true`; the rejected result was `some false`
+  — dated rule: checked against the text in force on 2012-02-24; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-06-10 H.B. 2767: WA 36.001, WA 36.116, WA 36.122; 2015-09-01 S.B. 854: WA 36.001, WA 36.113; 2017-09-01 S.B. 1488: WA 36.001; 2017-09-01 S.B. 1009: WA 36.113; and 5 more
 - ✓ proved: Ownership entitles no landowner to capture a specific amount of water  
   `specificAmountOn decided = some false`
+  — dated rule: checked against the text in force on 2012-02-24; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-06-10 H.B. 2767: WA 36.001, WA 36.116, WA 36.122; 2015-09-01 S.B. 854: WA 36.001, WA 36.113; 2017-09-01 S.B. 1488: WA 36.001; 2017-09-01 S.B. 1009: WA 36.113; and 5 more
 - ✓ proved: § 36.002 leaves regulation under the Edwards Aquifer Authority Act in place  
   `preservesOn decided Regulation.edwardsAquiferAct = some true`
+  — dated rule: checked against the text in force on 2012-02-24; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-06-10 H.B. 2767: WA 36.001, WA 36.116, WA 36.122; 2015-09-01 S.B. 854: WA 36.001, WA 36.113; 2017-09-01 S.B. 1488: WA 36.001; 2017-09-01 S.B. 1009: WA 36.113; and 5 more
 - ✓ proved: The statute in force when Day applied recognized ownership without describing it  
   `statesInPlaceOn applied = some false`
+  — dated rule: checked against the text in force on 2012-02-24; the 13 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-06-10 H.B. 2767: WA 36.001, WA 36.116, WA 36.122; 2015-09-01 S.B. 854: WA 36.001, WA 36.113; 2017-09-01 S.B. 1488: WA 36.001; 2017-09-01 S.B. 1009: WA 36.113; and 5 more
 
 ## TxLaw.Rules.WA.GroundwaterOwnership
 
@@ -50,6 +62,8 @@ date 2012 2 24
 | `GroundwaterOwnership.preservesOn .conservationLandDiscrimination` | `some false` | Does the section in force on `d` leave this regulation standing? |
 | `GroundwaterOwnership.preservesOn .unauthorized` | `some false` | Does the section in force on `d` leave this regulation standing? |
 | `GroundwaterOwnership.protectedByTextOn` | `some true` | Is the interest "property" by the text's own words, so that Tex. Const. art. I § 17(a) ("No person's property shall be taken ... without adequate compensation") speaks to it? `none` where the statute does not say what was owned: then only the common law can answer. Whether there **was** a taking is not asked. |
+
+**Amended since 2012-02-24** (the Supreme Court of Texas decided the case); rows that take no date read today's text: 2015-06-10 H.B. 2767: WA 36.001, WA 36.116, WA 36.122; 2015-06-16 H.B. 4112: WA 36.002; 2015-09-01 S.B. 854: WA 36.001, WA 36.113; 2017-09-01 S.B. 1488: WA 36.001; 2017-09-01 S.B. 1009: WA 36.113; 2019-09-01 H.B. 2729: WA 36.101; 2019-09-01 H.B. 1066: WA 36.122; 2023-09-01 H.B. 3059: WA 36.122; 2025-06-20 H.B. 1633: WA 36.113; 2025-09-01 S.B. 766: WA 36.001
 
 Open questions these results assume an answer to:
 

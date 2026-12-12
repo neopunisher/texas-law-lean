@@ -18,14 +18,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `basedOn suit = true`
 - ✓ proved: The TCPA applies on Andrew's pleadings alone, even if the movants' affidavits are incompetent  
   `applicabilityShown (pleadingsShowCovered report suit) true false = true`
-- ✓ proved: Applicability does not decide the motions: absent a prima facie case they are granted, with one they are denied (left to the court of appeals)  
+- ✓ proved: Applicability does not decide the motions: absent a prima facie case they are granted; with one they are denied unless a § 27.005(d) defense is shown (both left to the court of appeals)  
   `TcpaMotionTimeline.dismiss (showing report (basedOn suit)) = true ∧
   TcpaMotionTimeline.dismiss
-      (let __src := showing report (basedOn suit);
-      { governmentMovant := __src.governmentMovant, exempt := __src.exempt, freeSpeech := __src.freeSpeech,
-        petition := __src.petition, association := __src.association, act27010b := __src.act27010b, primaFacie := true,
-        defenseAsMatterOfLaw := __src.defenseAsMatterOfLaw }) =
-    false`
+        (let __src := showing report (basedOn suit);
+        { governmentMovant := __src.governmentMovant, exempt := __src.exempt, freeSpeech := __src.freeSpeech,
+          petition := __src.petition, association := __src.association, act27010b := __src.act27010b,
+          primaFacie := true, defenseAsMatterOfLaw := __src.defenseAsMatterOfLaw }) =
+      false ∧
+    TcpaMotionTimeline.dismiss
+        (let __src := showing report (basedOn suit);
+        { governmentMovant := __src.governmentMovant, exempt := __src.exempt, freeSpeech := __src.freeSpeech,
+          petition := __src.petition, association := __src.association, act27010b := __src.act27010b,
+          primaFacie := true, defenseAsMatterOfLaw := true }) =
+      true`
 - ✓ rejected by the court; the rules agree: Court of appeals (reversed): neither Kelly nor Minns showed that the TCPA applies  
   `applicabilityShown (pleadingsShowCovered report suit) true false = false`
   — the rules give `true`; the rejected result was `false`

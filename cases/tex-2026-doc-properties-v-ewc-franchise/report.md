@@ -58,5 +58,5 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `Precedent.DefaultJudgment.appears` | `some true` | Did the defendant appear, for the purpose of being entitled to notice? `none`: a non-lawyer in person for an entity, without the court's acknowledgment or over objection, which these cases do not decide. |
-| `Precedent.DefaultJudgment.noLegalEffectView` | `false` | The court of appeals' view in *DOC*: a non-lawyer's attempt to appear for an entity in person has no legal effect. |
+| `Precedent.DefaultJudgment.noLegalEffectView` | `false` | The court of appeals' view in *DOC*: a non-attorney representative cannot appear for an LLC, and "[a]n attempt to do so has no legal effect". The Court called this "partly true": a written answer is effective. |
 

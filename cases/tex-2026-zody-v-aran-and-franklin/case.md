@@ -22,8 +22,9 @@ the Court to dismiss the appeal and leave the court of appeals' judgment.
 The appeal is not moot, and the joint motion is denied. Haisler's certificate
 complies: the affiant needs the license that brings the defendant within Chapter
 150 and must practise in that discipline; an AQI appointment is neither.
-Rubiano's affidavit was not decided. Reversed and remanded. The dissent would
-vacate the court of appeals' opinion without deciding the merits.
+Rubiano's affidavit was not decided. Reversed and remanded. The dissent says the
+Court answers the question correctly but would vacate the court of appeals'
+opinion without deciding the merits.
 
 ## Formalization notes
 
@@ -33,8 +34,13 @@ vacate the court of appeals' opinion without deciding the merits.
   `TxLaw/Precedent/MootnessSettlement.lean` and
   `TxLaw/CourtRules/SettledAndMootCases.lean` (TRAP 56.2, 56.3).
 * Inputs that are findings, not computed: Haisler's competence, his active
-  engagement in engineering, and that he testifies from that practice. The first
-  was undisputed; on the others the Court read his attestations.
+  engagement in engineering, and that he testifies from that practice. His
+  competence and that his testimony is based on his expertise were undisputed;
+  on his active engagement the Court read his attestations.
+* Mootness is mostly input: that the claims are not settled and that the court of
+  appeals' judgment bars them are entered as facts, and "not moot" and "dismissal
+  leaves the parties unable to proceed" follow directly. The test of *Grassroots*
+  (whether any effectual relief is possible) is not itself computed.
 * Not computed: the Court's **choice** to decide the merits rather than dismiss
   or vacate without explanation. It is discretion; only what the discretion was
   over is computed (jurisdiction, and what each course would leave behind). The

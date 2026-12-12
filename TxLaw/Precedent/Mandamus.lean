@@ -18,7 +18,7 @@ open TxLaw.Authority
 def walker : Node :=
   { key := "827_SW2d_833", kind := .precedent
     cite := "Walker v. Packer, 827 S.W.2d 833, 839-40 (Tex. 1992)"
-    supplies := "Mandamus requires a clear abuse of discretion and no adequate remedy by appeal; a clear failure to analyze or apply the law correctly is an abuse of discretion."
+    supplies := "Mandamus issues to correct a clear abuse of discretion or the violation of a duty imposed by law when there is no other adequate remedy by law; a clear failure to analyze or apply the law correctly is an abuse of discretion."
     source := "data/raw/scotx/precedents/827_SW2d_833.txt"
     words := "a clear failure by the trial court to analyze or apply the law correctly will constitute an abuse of discretion"
     alsoRelies := ["Johnson v. Fourth Court of Appeals, 700 S.W.2d 916 (Tex. 1985)"] }
@@ -48,7 +48,8 @@ def abuseOfDiscretion (f : Facts) : Bool := f.arbitrary || f.misappliedLaw
 /-- *Walker*'s second requirement, as *Prudential* reads "adequate". -/
 def adequateRemedyByAppeal (f : Facts) : Bool := !f.benefitsOutweighDetriments
 
-/-- Both requirements. -/
+/-- Both requirements, for the abuse-of-discretion ground. *Walker*'s other
+ground, violation of a duty imposed by law, is not modelled. -/
 def writIssues (f : Facts) : Bool := abuseOfDiscretion f && !adequateRemedyByAppeal f
 
 theorem no_abuse_no_writ (f : Facts) (h : abuseOfDiscretion f = false) : writIssues f = false := by

@@ -21,7 +21,9 @@ nullity and dismissed.
 
 Reversed and remanded. Section 36.416(a) applies the APA to the hearing SOAH
 conducts, which ends with the proposal for decision; the Water Code governs the
-board's later decision.
+board's later decision. The Court disapproved the contrary holding of *End Op,
+L.P. v. Meyer* (Tex. App.—Austin 2018) and remanded the remaining issues,
+including the intervenors' right to appeal.
 
 > "Section 36.416(a) does not make the APA’s finality provisions applicable to those later board proceedings, so the Water Code’s finality provisions remain controlling."
 
@@ -38,7 +40,12 @@ Results checked:
 - The date of the application is not stated; any date before the November 2021
   decision puts it before H.B. 1971 (2023). 1 January 2021 stands in.
 - The date of LCRA's first request is not stated. The claim is checked for every
-  day from 18 November to 6 December 2021.
+  day from 18 November 2021 to 16 February 2022. A request filed on or before 17
+  November would have made the grant too late even under the 91-day rule, so the
+  Court's statement that the board acted in time takes the request to be later.
+  H.B. 1971 shows that under the former § 36.412 a request for rehearing was due
+  20 days after the board issued findings and conclusions, not 20 days after the
+  decision.
 - The Court did not decide whether the July 2022 suit was timely under the Water
   Code, whether a second motion was required, or whether the amended petition
   cured anything. Claim 3 rejects only "late". The block's answer that the suit
@@ -51,8 +58,9 @@ Results checked:
 
 Footnote 28 of the opinion cites § 36.4165(e), which requires a decision within
 90 days after the decision under rehearing. Section 36.4165(c)-(g) and
-§ 36.412(a-1) and (f) were added by H.B. 1971, 88th Legislature, which by its
-section 8 applies only to applications submitted on or after 9 June 2023, so it
-does not reach LCRA's application. The opinion does not mention the amendment.
-Under that deadline the 18 May 2022 decision (184 days) and even the 16 February
-grant (day 93) would have been late.
+§ 36.412(a-1), (b-1) and (f) were added by H.B. 1971, 88th Legislature, which
+by its section 8 applies only to applications submitted on or after 9 June 2023,
+so it does not reach LCRA's application. The opinion does not mention the
+amendment. Had that deadline applied, the 18 May 2022 decision (184 days after
+the first) would have been late, and no decision after the 16 February grant
+(itself on day 93) could have met it.

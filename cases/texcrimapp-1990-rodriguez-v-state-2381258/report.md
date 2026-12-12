@@ -14,24 +14,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `forfeited
     (let __src := information;
     { presented := presented, accusesPerson := __src.accusesPerson, offenseIdentifiable := __src.offenseIdentifiable,
-      defect := __src.defect, objected := __src.objected, trialDay := __src.trialDay }) =
+      showsCourtJurisdiction := __src.showsCourtJurisdiction, defect := __src.defect, objected := __src.objected,
+      trialDay := __src.trialDay }) =
   true`
-  — dated rule: checked against the text in force on 1986-01-28; the 10 later amendments to its sections are accounted for
-  — other cited sections amended since: 2001-09-01 S.B. 413: CR 27.14; 2009-09-01 H.B. 107: CR 27.19
+  — dated rule: checked against the text in force on 1986-01-28; the 34 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-09-01 (act): CR 1.051; 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; and 11 more
 - ✓ rejected by the court; the rules agree: Court of appeals: the defect can be raised on appeal; dismiss the information  
   `mayRaiseOnAppeal
     (let __src := information;
     { presented := presented, accusesPerson := __src.accusesPerson, offenseIdentifiable := __src.offenseIdentifiable,
-      defect := __src.defect, objected := __src.objected, trialDay := __src.trialDay }) =
+      showsCourtJurisdiction := __src.showsCourtJurisdiction, defect := __src.defect, objected := __src.objected,
+      trialDay := __src.trialDay }) =
   true`
   — the rules give `false`; the rejected result was `true`
-  — dated rule: checked against the text in force on 1986-01-28; the 10 later amendments to its sections are accounted for
-  — other cited sections amended since: 2001-09-01 S.B. 413: CR 27.14; 2009-09-01 H.B. 107: CR 27.19
-- ◌ stale, fails under today's text: The three allegations do not make out every element of evading arrest  
-  `EvadingArrest.a alleged = false`
-  — the rules give `true`, the claim says `false`
-  — amended since 1986-01-28 and not accounted for: 1994-09-01 (act): PE 38.04; 1995-09-01 (act): PE 38.04; 1997-09-01 (act): PE 38.04; 2001-09-01 (act): PE 38.04; 2001-09-01 H.B. 221: PE 38.04
-  — other cited sections amended since: 1987-09-01 (act): PE 46.01; 1989-09-01 (act): PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 46.01; and 22 more
+  — dated rule: checked against the text in force on 1986-01-28; the 34 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-09-01 (act): CR 1.051; 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; and 11 more
+- ✓ proved: The three allegations do not make out every element of evading arrest  
+  `EvadingArrest.aOn committed alleged = some false`
+  — dated rule: checked against the text in force on 1986-01-28; the 98 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-09-01 (act): PE 46.01; 1989-08-28 (act): GV 311.025; 1989-09-01 (act): PE 12.34, PE 46.01; 1990-06-18 (act): PE 12.34; and 58 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -42,6 +43,7 @@ Facts as formalized:
 { presented := date 1986 2 1,
   accusesPerson := true,
   offenseIdentifiable := true,
+  showsCourtJurisdiction := true,
   defect := TxLaw.Rules.CR.PleasAndWaivers.ChargeDefect.missingElement,
   objected := none,
   trialDay := date 1986 6 1 }
@@ -49,12 +51,12 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `PleasAndWaivers.isChargingInstrument` | `true` | Teal v. State, 230 S.W.3d 172 (Tex. Crim. App. 2007): a paper that does this is an indictment despite a missing element, and vests jurisdiction. |
+| `PleasAndWaivers.isChargingInstrument` | `true` | Teal v. State, 230 S.W.3d 172 (Tex. Crim. App. 2007): a paper that does all three is an indictment despite a missing element, and vests jurisdiction. Art. 4.05 gives a district court felonies, misdemeanors involving official misconduct and transferred misdemeanors, so a face showing only some other misdemeanor does not vest it. |
 | `PleasAndWaivers.objectedInTime` | `false` | (b): an objection "before the date on which the trial on the merits commences". The day of trial is too late (State v. Turner (Tex. Crim. App. 1995), a limitations bar on the face of the indictment). |
 | `PleasAndWaivers.forfeited` | `true` | Has the right to complain been forfeited? (b) took effect December 1, 1985. Before then a defect of substance could be raised for the first time at any stage; one of form had to be raised before trial. |
 | `PleasAndWaivers.mayRaiseOnAppeal` | `false` |  |
 
-**Amended since 1986-01-28** (the offense was committed); rows that take no date read today's text: 1987-08-01 (act): CR 26.13; 1991-09-01 (act): CR 1.13, CR 1.14; 1997-09-01 H.B. 2847: CR 1.13; 1997-09-01 (act): CR 26.13; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 H.B. 867: CR 26.13; 2001-09-01 S.B. 413: CR 27.14; 2009-09-01 H.B. 107: CR 27.19
+**Amended since 1986-01-28** (the offense was committed); rows that take no date read today's text: 1987-08-01 (act): CR 26.13; 1987-09-01 (act): CR 1.051; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; 1997-09-01 (act): CR 1.13, CR 26.13; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13, CR 27.14; 2002-01-01 (act): CR 1.051; 2005-09-01 H.B. 867: CR 26.13; 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; and 16 more
 
 Open questions these results assume an answer to:
 
@@ -69,14 +71,23 @@ Facts as formalized:
 
 ```lean
 -- alleged : EvadingArrest.Conduct
-{ intentionallyFlees := true, knowsWhoPursuerIs := true, lawfulAttempt := true }
+{ intentionallyFlees := true,
+  knowsWhoPursuerIs := true,
+  lawfulAttempt := true,
+  knowsAttemptingArrestOrDetention := false,
+  attemptIsArrest := true }
+```
+```lean
+-- committed : Day
+date 1986 1 28
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `EvadingArrest.a` | `true` | (a): "intentionally flees from a person he knows is a peace officer or federal special investigator attempting lawfully to arrest or detain him". |
+| `EvadingArrest.a` | `false` | (a): "intentionally flees from a person he knows is a peace officer or federal special investigator attempting lawfully to arrest or detain him". |
+| `EvadingArrest.aOn` | `some false` | Whether the offense is made out under the 1973 text, on an offense committed on day `d`; `none` outside the days that text was in force. It reaches a peace officer only, and an arrest only. The unlawfulness of the arrest is an exception in (b) rather than an element of (a): who must plead and prove it differs, but the conduct reached does not, and `lawfulAttempt` covers it. |
 
-**Amended since 1986-01-28** (the offense was committed); rows that take no date read today's text: 1987-09-01 (act): PE 46.01; 1989-09-01 (act): PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 46.01; 1994-09-01 (act): PE 1.05, PE 12.21, PE 12.42, PE 38.04, PE 46.01, PE 49.01; 1994-09-01 S.B. 1969: PE 12.34; 1994-09-01 H.B. 8: PE 12.35; 1995-09-01 (act): PE 12.42, PE 38.04, TN 541.201; 1996-01-01 (act): PE 12.42; 1997-05-23 (act): GV 311.025; 1997-09-01 (act): PE 12.42, PE 38.04, TN 541.201; 1999-06-18 (act): TN 541.201; and 15 more
+**Amended since 1986-01-28** (the offense was committed); rows that take no date read today's text: 1987-09-01 (act): PE 38.04, PE 46.01; 1989-08-28 (act): GV 311.025; 1989-09-01 (act): PE 12.34, PE 38.04, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 46.01; 1994-09-01 (act): PE 1.05, PE 12.21, PE 12.33, PE 12.34, PE 12.35, PE 12.42, PE 38.04, PE 46.01, PE 49.01; 1995-09-01 (act): PE 12.42, PE 38.04, TN 541.201; 1996-01-01 (act): PE 12.42; 1997-05-23 (act): GV 311.025; 1997-09-01 (act): PE 12.42, PE 38.04, TN 541.201; 1999-06-18 (act): TN 541.201; 1999-09-01 (act): PE 12.42, PE 20.05, PE 46.01, PE 49.01, TN 541.201; and 53 more
 
 Open questions these results assume an answer to:
 

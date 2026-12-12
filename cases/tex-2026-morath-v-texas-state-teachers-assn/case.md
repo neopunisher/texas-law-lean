@@ -17,7 +17,7 @@ rights; its former general counsel swore that members work in affected schools,
 naming none. He is the only member identified, and is not shown to be a teacher
 or at risk of assignment. The trial court invalidated the subsection and the
 court of appeals affirmed that part. The Commissioner did not raise standing;
-the Supreme Court did, after argument was set.
+the Supreme Court did, at oral argument.
 
 ## What was decided
 

@@ -12,16 +12,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Felony DWI (third degree): conviction reinstated  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.third`
-  — dated rule: checked against the text in force on 2000-06-24; the 97 later amendments to its sections are accounted for
-  — other cited sections amended since: 2000-09-01 (act): TN 521.344; 2001-09-01 (act): HS 773.003, PE 49.01, TN 521.344; 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; and 45 more
+  — dated rule: checked against the text in force on 2000-06-24; the 98 later amendments to its sections are accounted for
+  — other cited sections amended since: 2000-09-01 (act): TN 521.344; 2001-09-01 (act): HS 773.003, PE 49.01, TN 521.344; 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; and 46 more
 - ✓ proved: Felony DWI on the two priors alleged in the indictment  
   `PE.DwiGrading.gradeOn committed dwiAsIndicted = some Grade.third`
-  — dated rule: checked against the text in force on 2000-06-24; the 97 later amendments to its sections are accounted for
-  — other cited sections amended since: 2000-09-01 (act): TN 521.344; 2001-09-01 (act): HS 773.003, PE 49.01, TN 521.344; 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; and 45 more
+  — dated rule: checked against the text in force on 2000-06-24; the 98 later amendments to its sections are accounted for
+  — other cited sections amended since: 2000-09-01 (act): TN 521.344; 2001-09-01 (act): HS 773.003, PE 49.01, TN 521.344; 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; and 46 more
 - ✓ proved: Governed by §§ 49.04–49.09 as in force from 1 January 2000 (version v2000)  
   `PE.DwiGrading.versionOn committed = some PE.DwiGrading.Version.v2000`
-  — dated rule: checked against the text in force on 2000-06-24; the 97 later amendments to its sections are accounted for
-  — other cited sections amended since: 2000-09-01 (act): TN 521.344; 2001-09-01 (act): HS 773.003, PE 49.01, TN 521.344; 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; and 45 more
+  — dated rule: checked against the text in force on 2000-06-24; the 98 later amendments to its sections are accounted for
+  — other cited sections amended since: 2000-09-01 (act): TN 521.344; 2001-09-01 (act): HS 773.003, PE 49.01, TN 521.344; 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; and 46 more
 
 ## TxLaw.Rules.PE.DwiGrading
 
@@ -122,7 +122,7 @@ date 2000 6 24
 | `DwiGrading.s4909aOn` | `some false` | § 49.09(a) on the day of the offense. |
 | `DwiGrading.s4909b2On` | `some true` | § 49.09(b)(2) on the day of the offense. |
 
-**Amended since 2000-06-24** (the offense was committed); rows that take no date read today's text: 2000-09-01 (act): TN 521.344; 2001 (act): PE 49.09; 2001-09-01 (act): HS 773.003, PE 49.01, PE 49.09, TN 521.344; 2003-09-01 (act): PE 1.07, PE 12.42, PE 49.045, PE 49.09, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2005-09-01 (act): PE 49.09; 2005-09-01 H.B. 51: PE 49.09; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; 2007-09-01 S.B. 877: GV 508.145; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 1212: PE 49.07, PE 49.08, PE 49.09; and 47 more
+**Amended since 2000-06-24** (the offense was committed); rows that take no date read today's text: 2000-09-01 (act): TN 521.344; 2001 (act): PE 49.09; 2001-09-01 (act): HS 773.003, PE 49.01, PE 49.09, TN 521.344; 2003-09-01 (act): PE 1.07, PE 12.42, PE 49.045, PE 49.09, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2005-09-01 (act): PE 49.09; 2005-09-01 H.B. 51: PE 49.09; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; 2007-09-01 S.B. 877: GV 508.145; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 1212: PE 49.07, PE 49.08, PE 49.09; and 48 more
 
 Open questions these results assume an answer to:
 

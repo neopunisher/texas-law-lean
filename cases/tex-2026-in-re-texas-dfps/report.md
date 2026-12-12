@@ -84,7 +84,7 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `Precedent.ForensicDiscovery.threshold` | `false` | The threshold. |
-| `Precedent.ForensicDiscovery.mayOrder` | `false` | Whether the record lets a court order the examination. |
+| `Precedent.ForensicDiscovery.mayOrder` | `false` | Whether the record holds the showings without which a court may not order the examination. They are necessary, not sufficient: the benefit-and-burden balance of Rules 192.4 and 196.4 is not modeled. |
 
 ## TxLaw.Precedent.Mandamus
 
@@ -99,5 +99,5 @@ Facts as formalized:
 |---|---|---|
 | `Precedent.Mandamus.abuseOfDiscretion` | `true` | *Walker*'s first requirement. |
 | `Precedent.Mandamus.adequateRemedyByAppeal` | `false` | *Walker*'s second requirement, as *Prudential* reads "adequate". |
-| `Precedent.Mandamus.writIssues` | `true` | Both requirements. |
+| `Precedent.Mandamus.writIssues` | `true` | Both requirements, for the abuse-of-discretion ground. *Walker*'s other ground, violation of a duty imposed by law, is not modelled. |
 

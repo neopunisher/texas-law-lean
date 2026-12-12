@@ -13,29 +13,37 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Causing the death of the 17-month-old was charged as capital murder (a child under six)  
   `CapitalMurder.gradeOn died charge = some Grade.capital`
+  — dated rule: checked against the text in force on 1998-05-01; the 24 later amendments to its sections are accounted for
 - ✓ proved: Not seeking death, the sentence on conviction was life  
   `CapitalMurder.alternativeOn died charge = CapitalMurder.CapitalSentence.life`
+  — dated rule: checked against the text in force on 1998-05-01; the 24 later amendments to its sections are accounted for
 - ✓ proved: The evidence was not available at trial because the expert's knowledge changed after it  
   `NewScienceAndCompetency.b1A NewScienceAndCompetency.Version.v2013 NewScienceAndCompetency.Reading.individual
     (application subsequentFiled) =
   true`
+  — dated rule: checked against the text in force on 2013-09-03; the 4 later amendments to its sections are accounted for
 - ✓ proved: The subsequent application may be considered: art. 11.073 is a new legal basis  
   `NewScienceAndCompetency.newLegalBasis originalFiled = true ∧
   NewScienceAndCompetency.mayBeConsidered NewScienceAndCompetency.Version.v2013
       NewScienceAndCompetency.Reading.individual (application subsequentFiled) =
     true`
+  — dated rule: checked against the text in force on 2013-09-03; the 4 later amendments to its sections are accounted for
 - ✓ proved: Art. 11.073(c) alone would not have opened the door, the opinion having changed before the original application was filed (a point both Keller and Keasler took; the majority did not rely on (c))  
   `NewScienceAndCompetency.c NewScienceAndCompetency.Version.v2013 NewScienceAndCompetency.Reading.individual
     (application subsequentFiled) originalFiled =
   false`
+  — dated rule: checked against the text in force on 2013-09-03; the 4 later amendments to its sections are accounted for
 - ✓ proved: Relief is granted  
   `NewScienceAndCompetency.relief (application subsequentFiled) = true`
+  — dated rule: checked against the text in force on 2013-09-03; the 4 later amendments to its sections are accounted for
 - ✓ proved: On the reading of (d) in the Keller and Keasler dissents (only a change in the science counts) there is no relief  
   `NewScienceAndCompetency.reliefUnder (application subsequentFiled) NewScienceAndCompetency.Reading.fieldOnly = false`
+  — dated rule: checked against the text in force on 2013-09-03; the 4 later amendments to its sections are accounted for
 - ✓ proved: Measured from the original filing, as Judge Keasler's dissent would, there is no relief even counting one expert's knowledge  
   `NewScienceAndCompetency.reliefFromEarlierFiling (application subsequentFiled) NewScienceAndCompetency.Version.v2013
     NewScienceAndCompetency.Reading.individual =
   false`
+  — dated rule: checked against the text in force on 2013-09-03; the 4 later amendments to its sections are accounted for
 - ✓ proved: Under the 2015 words of (d) both readings would give relief  
   `NewScienceAndCompetency.reliefIn (application subsequentFiled) NewScienceAndCompetency.Version.v2015
       NewScienceAndCompetency.Reading.individual =
@@ -43,6 +51,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   NewScienceAndCompetency.reliefIn (application subsequentFiled) NewScienceAndCompetency.Version.v2015
       NewScienceAndCompetency.Reading.fieldOnly =
     true`
+  — dated rule: checked against the text in force on 2013-09-03; the 4 later amendments to its sections are accounted for
 - ✓ proved: The 2007 application had no art. 11.073 to rely on  
   `NewScienceAndCompetency.relief
     (let __src := application originalFiled;
@@ -53,6 +62,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       admissibleOnFilingDate := __src.admissibleOnFilingDate,
       findsWouldNotHaveBeenConvicted := __src.findsWouldNotHaveBeenConvicted }) =
   false`
+  — dated rule: checked against the text in force on 2013-09-03; the 4 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.PE.CapitalMurder
 
@@ -118,6 +128,8 @@ date 1998 5 1
 | `CapitalMurder.deathAvailableOn` | `some true` | May death be imposed at all? The offense must be capital; the actor not "younger than 18 years" (§ 8.07(c); 17 before 1 September 2005); and the case not based solely on (a)(9) (CCP art. 37.071 § 1(b)). |
 | `CapitalMurder.deathAvailableIfNineAlwaysBars` | `some true` | The other way to read art. 37.071 § 1(b): its first clause ("A defendant who is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced to death") bars death whenever (a)(9) is proved, whatever else is. |
 
+**Amended since 1998-05-01** (the death, and so the offense); rows that take no date read today's text: 1999-09-01 (act): CR 37.071; 2001-09-01 (act): CR 37.071, PE 8.07; 2003-09-01 (act): PE 19.03, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 12.31; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 S.B. 377: PE 19.03; 2013-07-22 (act): CR 37.071, PE 12.31; and 5 more
+
 Open questions these results assume an answer to:
 
 - For § 19.03(a)(8) and (a)(9), is the age of the person murdered the age at the time of the actor's conduct or at the time of death?  
@@ -155,6 +167,8 @@ Facts as formalized:
 | `NewScienceAndCompetency.reliefUnder .individual` | `true` | May the court grant relief on this application, under the words for the day it was filed and the reading given? |
 | `NewScienceAndCompetency.reliefUnder .fieldOnly` | `false` | May the court grant relief on this application, under the words for the day it was filed and the reading given? |
 | `NewScienceAndCompetency.relief` | `true` | Relief as the Court of Criminal Appeals reads the article. |
+
+**Amended since 2013-09-03** (the subsequent application); rows that take no date read today's text: 2015-09-01 H.B. 3724: CR 11.073; 2021-09-01 H.B. 3774: CR 11.07; 2023-09-01 H.B. 3474: CR 11.07; 2023-09-01 S.B. 1516: CR 11.07
 
 Open questions these results assume an answer to:
 

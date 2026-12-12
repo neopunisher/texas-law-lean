@@ -12,18 +12,27 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The shirt is biological evidence  
   `biologicalEvidence shirt = true`
+  — other cited sections amended since: 2025-09-01 H.B. 1620: GV 411.151
 - ✓ proved: The notice steps of (d) are satisfied by 1 June 2021  
   `destructionNoticeSatisfied notice (date 2021 6 1) = true`
+  — dated rule: checked against the text in force on 2025-07-01; the 1 later amendments to its sections are accounted for
+  — other cited sections amended since: 2025-09-01 H.B. 1620: GV 411.151
 - ✓ proved: The shirt may not be destroyed while he is serving (assumed reading)  
   `mayDestroy serving notice (date 2021 6 1) = false`
+  — dated rule: checked against the text in force on 2025-07-01; the 1 later amendments to its sections are accounted for
+  — other cited sections amended since: 2025-09-01 H.B. 1620: GV 411.151
 - ✓ proved: The unsolved kit, eleven years old, must be kept  
   `mustRetainKit 11 true = true`
+  — other cited sections amended since: 2025-09-01 H.B. 1620: GV 411.151
 - ✓ proved: The felony arrest required a specimen  
   `mustGiveSample arrestee = true`
+  — other cited sections amended since: 2025-09-01 H.B. 1620: GV 411.151
 - ✓ proved: Never charged: § 411.1471(e) removes nothing  
   `mustExpunge afterArrest = false`
+  — other cited sections amended since: 2025-09-01 H.B. 1620: GV 411.151
 - ✓ proved: Knowingly disclosing the profile is a state jail felony  
   `disclosureGrade true false = some Grade.stateJail`
+  — other cited sections amended since: 2025-09-01 H.B. 1620: GV 411.151
 
 ## TxLaw.Rules.CR.DnaTesting
 
@@ -47,11 +56,15 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `DnaTesting.retentionEnded` | `some false` | § 38.43(c)(2): has the event that ends retention happened? `none` when (c)(2) names no event, because there is no conviction or adjudication. |
-| `DnaTesting.mustRetain` | `some true` | § 38.43(c): must the item (not a sexual assault kit) still be kept? For (c)(1), this reads the two periods as "whichever is longer", as (c-1) says for kits (see `CaseLaw.fortyYearsOrLimitations`). `none` when the text sets no period. |
+| `DnaTesting.mustRetain` | `some true` | § 38.43(c): must the item (not a sexual assault kit) still be kept? For (c)(1), this reads the two periods as "whichever period is longer", as (c-1) says for kits (see `CaseLaw.fortyYearsOrLimitations`). `none` when the text sets no period. |
 | `DnaTesting.mustRetainEitherEnds` | `some true` | The other reading of (c)(1): either period's end is enough. |
+
+**Amended since 2025-07-01** (the notice was mailed); rows that take no date read today's text: 2025-09-01 H.B. 1620: GV 411.151
 
 Open questions these results assume an answer to:
 
+- HB 3872 (2017) has no clause saying which motions it applies to. Do its faulty-laboratory rules reach a motion filed before 15 June 2017 and still pending?  
+  *Assumed:* No: like the earlier acts, by the day of filing (`versionOn`).
 - Does art. 64.03(b-1) require testing of faulty-laboratory evidence although (a) allows testing "only if" the (a)(2) showing is made?  
   *Assumed:* Yes: (b-1) is the later and more specific rule (`mustOrderIn`).
 - Does "would not have been convicted" let testing be ordered to show only that the person would have received a lesser sentence?  
@@ -83,10 +96,14 @@ Facts as formalized:
 |---|---|---|
 | `DnaTesting.specimenUnder1471` | `true` | § 411.1471(a): a specimen at booking or after conviction. |
 | `DnaTesting.sampleUnder148` | `false` | § 411.148(a): a mandatory DNA sample. |
-| `DnaTesting.mustGiveSample` | `true` | Must this person give a sample under any of the three? (One already given can satisfy the others: §§ 411.1471(f), 411.1473(d), 411.148(l).) |
+| `DnaTesting.mustGiveSample` | `true` | Must this person give a sample under any of the three? (One already given can satisfy the others: §§ 411.1471(f), 411.1473(d), 411.148(l). A prisoner who refuses may be disciplined but "may not be held past" the release date, § 411.148(f).) |
+
+**Amended since 2025-07-01** (the notice was mailed); rows that take no date read today's text: 2025-09-01 H.B. 1620: GV 411.151
 
 Open questions these results assume an answer to:
 
+- HB 3872 (2017) has no clause saying which motions it applies to. Do its faulty-laboratory rules reach a motion filed before 15 June 2017 and still pending?  
+  *Assumed:* No: like the earlier acts, by the day of filing (`versionOn`).
 - Does art. 64.03(b-1) require testing of faulty-laboratory evidence although (a) allows testing "only if" the (a)(2) showing is made?  
   *Assumed:* Yes: (b-1) is the later and more specific rule (`mustOrderIn`).
 - Does "would not have been convicted" let testing be ordered to show only that the person would have received a lesser sentence?  
@@ -103,20 +120,24 @@ Facts as formalized:
 ```lean
 -- afterArrest : RecordEvents
 { expunctionOrder := false,
+  felonyArrestee := true,
   acquitted := false,
   caseDismissed := false,
   actualInnocenceRelief := false,
   sealingOrder := false,
-  neverCharged := true,
   otherwiseRequired := false }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `DnaTesting.mustExpunge` | `false` | §§ 411.151(a), (c) and 411.1471(e): must the record be expunged? (For an arrestee the court sends the request after acquittal, dismissal or relief.) |
+| `DnaTesting.mustExpunge` | `false` | §§ 411.151(a), (c) and 411.1471(e): must the record be expunged? The court sends the request after a felony arrestee's acquittal or dismissal, or after actual-innocence relief. An arrest never charged is none of these, so nothing here removes its record without an expunction order. |
+
+**Amended since 2025-07-01** (the notice was mailed); rows that take no date read today's text: 2025-09-01 H.B. 1620: GV 411.151
 
 Open questions these results assume an answer to:
 
+- HB 3872 (2017) has no clause saying which motions it applies to. Do its faulty-laboratory rules reach a motion filed before 15 June 2017 and still pending?  
+  *Assumed:* No: like the earlier acts, by the day of filing (`versionOn`).
 - Does art. 64.03(b-1) require testing of faulty-laboratory evidence although (a) allows testing "only if" the (a)(2) showing is made?  
   *Assumed:* Yes: (b-1) is the later and more specific rule (`mustOrderIn`).
 - Does "would not have been convicted" let testing be ordered to show only that the person would have received a lesser sentence?  

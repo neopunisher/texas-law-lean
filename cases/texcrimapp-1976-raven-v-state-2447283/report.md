@@ -12,8 +12,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Engaging in prostitution may be a lesser included offense of compelling prostitution  
   `lesserIncluded engaging compelling = true`
-  — amended since 1974-02-06 and not accounted for: 1975-09-01 (act): CR 36.14; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; 1987-09-01 (act): CR 37.07; and 9 more
-  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-09-01 (act): CR 44.29; 1983-09-01 (act): PE 22.021; and 25 more
+  — amended since 1974-02-06 and not accounted for: 1975-09-01 (act): CR 36.14; 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; and 19 more
+  — other cited sections amended since: 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; and 71 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -26,7 +26,9 @@ Facts as formalized:
   victim := "",
   elements := ["offers or agrees to engage or engages in sexual conduct",
                "in return for a fee payable to the one engaging"],
-  attempt := false }
+  attempt := false,
+  averred := [],
+  injuryAverred := 0 }
 ```
 ```lean
 -- compelling : Offense
@@ -36,18 +38,20 @@ Facts as formalized:
   elements := ["causes by any means", "a person younger than 17 years",
                "offers or agrees to engage or engages in sexual conduct",
                "in return for a fee payable to the one engaging"],
-  attempt := false }
+  attempt := false,
+  averred := [],
+  injuryAverred := 0 }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.s3709_1` | `true` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. |
+| `JuryChargeAndPunishment.s3709_1` | `true` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are only what the attempt avers was done. |
 | `JuryChargeAndPunishment.s3709_2` | `false` | art. 37.09(2): differs "only in the respect that a less serious injury or risk of injury to the same person, property, or public interest suffices". |
-| `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". |
+| `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". The states compared are those of § 6.02. *Moore v. State*, 969 S.W.2d 4 (1998), also counted the "sudden passion" of former Penal Code § 19.04; the words make that a further fact, so this does not. |
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
-| `JuryChargeAndPunishment.lesserIncluded` | `true` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). |
+| `JuryChargeAndPunishment.lesserIncluded` | `true` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. |
 
-**Amended since 1974-02-06** (the offense was committed); rows that take no date read today's text: 1975-09-01 (act): CR 36.14; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-09-01 (act): CR 44.29; 1983-09-01 (act): PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; and 24 more
+**Amended since 1974-02-06** (the offense was committed); rows that take no date read today's text: 1975-09-01 (act): CR 36.14, PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; and 72 more
 
 Open questions these results assume an answer to:
 

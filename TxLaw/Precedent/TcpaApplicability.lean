@@ -13,8 +13,9 @@ import TxLaw.Rules.CP.TcpaProtectedActivity
 
 *Minns v. Hettinger* (Tex. 2026) also cites *D Magazine Partners v. Rosenthal*,
 529 S.W.3d 429, 441, as treating accusations of welfare fraud as a matter of
-public concern. That file does not decide the point: the opinion records that
-"the parties do not dispute that the TCPA applies". No node is made for it.
+public concern. At 441 it does so in putting the burden of proving falsity on
+the plaintiff; it does not decide whether the TCPA applies, since "the parties
+do not dispute that the TCPA applies". No node is made for it.
 -/
 
 namespace TxLaw.Precedent.TcpaApplicability

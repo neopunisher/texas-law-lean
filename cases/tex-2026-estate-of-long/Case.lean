@@ -12,7 +12,7 @@ namespace Cases.Tex2026EstateOfLong
 def node : TxLaw.Authority.Node :=
   { key := "tex-2026-estate-of-long", kind := .decision
     cite := "Estate of Long, No. 25-0601 (Tex. Dec. 4, 2026)"
-    supplies := "Whether a will's named beneficiary exists at death is decided on relevant evidence beyond the four corners, though the will is unambiguous; § 112.054 does not make a decree the only way to continue a trust."
+    supplies := "Whether a will's named beneficiary exists at death is decided on relevant evidence beyond the four corners, though the will is unambiguous; on the briefing the Court was not persuaded that § 112.054 makes a decree the only way to continue a trust."
     source := "data/raw/scotx/2026-12-04/txt/250601.txt"
     words := "when parties dispute whether a will’s beneficiary continues to exist upon the testator’s death, courts must consider relevant evidence beyond the four corners."
     restsOn := ["35_SW3d_636", "650_SW3d_428__6478920", "PR-112.054", "GV-311.016"]

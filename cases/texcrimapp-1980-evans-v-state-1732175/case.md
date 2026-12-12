@@ -38,3 +38,7 @@ court applied a third situation, an application paragraph that authorizes
 conviction without finding every element (citing *Thompson v. State*, 574 S.W.2d
 103, and *West v. State*, 572 S.W.2d 712). This is a gap in the block, not in the
 court or the formalization. *Williams v. State* (cluster 1796934) is the same.
+
+## Update: block revised
+
+`Review` now has `elementOmitted`, and pre-*Almanza* `fundamental` includes it (*Evans*). The formalization sets it, so the analysis above of a failing claim no longer applies.

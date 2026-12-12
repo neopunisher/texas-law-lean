@@ -10,16 +10,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✗ **fails**: Aggravated robbery although the assault's motive was not the theft  
+- ✓ proved: Aggravated robbery although the assault's motive was not the theft  
   `aggravatedRobberyOn committed riceAssault = true`
-  — the rules give `false`, the claim says `true`
-  — dated rule: checked against the text in force on 2005-01-30; the 1 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-09-01 (act): PE 1.07
-- ✗ **rejected by the court, but the rules give it**: Court of appeals: assault by threat only, not aggravated robbery  
+  — dated rule: checked against the text in force on 2005-01-30; the 16 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; and 8 more
+- ✓ rejected by the court; the rules agree: Court of appeals: assault by threat only, not aggravated robbery  
   `aggravatedRobberyOn committed riceAssault = false`
-  — the rules give `false`; the rejected result was `false`
-  — dated rule: checked against the text in force on 2005-01-30; the 1 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-09-01 (act): PE 1.07
+  — the rules give `true`; the rejected result was `false`
+  — dated rule: checked against the text in force on 2005-01-30; the 16 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; and 8 more
 
 ## TxLaw.Rules.PE.RobberyAndBurglary
 
@@ -30,7 +29,7 @@ Facts as formalized:
 { timing := TxLaw.Rules.PE.RobberyAndBurglary.Timing.duringTheft,
   intendedToDeprive := true,
   ownerConsented := false,
-  intendedToGetOrKeep := false,
+  intendedToGetOrKeep := true,
   harm := { physicalPain := false,
             illness := false,
             impairment := false,
@@ -62,27 +61,31 @@ date 2005 1 30
 | rule | result | what it is |
 |---|---|---|
 | `RobberyAndBurglary.inCourseOfTheft` | `true` | § 29.01(1): "conduct that occurs in an attempt to commit, during the commission, or in immediate flight after the attempt or commission of theft". The theft need not succeed. |
-| `RobberyAndBurglary.theftNexus` | `false` | The opening words of § 29.02(a): "in the course of committing theft ... and with intent to obtain or maintain control of the property". |
+| `RobberyAndBurglary.theftNexus` | `true` | The opening words of § 29.02(a): "in the course of committing theft ... and with intent to obtain or maintain control of the property". |
 | `RobberyAndBurglary.s2902a1` | `false` | § 29.02(a)(1): "intentionally, knowingly, or recklessly causes bodily injury to another". |
-| `RobberyAndBurglary.s2902a2` | `false` | § 29.02(a)(2): "intentionally or knowingly threatens or places another in fear of imminent bodily injury or death". A threat needs no proof of fear. |
-| `RobberyAndBurglary.robbery` | `false` | § 29.02(a): robbery, by either subdivision. |
+| `RobberyAndBurglary.s2902a2` | `true` | § 29.02(a)(2): "intentionally or knowingly threatens or places another in fear of imminent bodily injury or death". A threat needs no proof of fear. |
+| `RobberyAndBurglary.robbery` | `true` | § 29.02(a): robbery, by either subdivision. |
 | `RobberyAndBurglary.s2903a1` | `false` | § 29.03(a)(1): "causes serious bodily injury to another", in a robbery. |
-| `RobberyAndBurglary.s2903a2` | `false` | § 29.03(a)(2): "uses or exhibits a deadly weapon", in a robbery. |
+| `RobberyAndBurglary.s2903a2` | `true` | § 29.03(a)(2): "uses or exhibits a deadly weapon", in a robbery. |
 | `RobberyAndBurglary.disabledPerson` | `false` | § 29.03(c): "disabled person" |
 | `RobberyAndBurglary.s2903a3` | `false` | § 29.03(a)(3): "causes bodily injury to another person or threatens or places another person in fear ..., if the other person is: (A) 65 years of age or older; or (B) a disabled person". In force from 1 September 1989. The actor's knowledge of the age or disability is not asked (`CaseLaw.knowledgeOfAge`). |
-| `RobberyAndBurglary.aggravatedRobbery` | `false` | § 29.03(a), current text. |
-| `RobberyAndBurglary.robberyGrade` | `none` | § 29.03(b): first degree felony; § 29.02(b): second degree felony; `none` if the facts are not robbery. Current text. |
+| `RobberyAndBurglary.aggravatedRobbery` | `true` | § 29.03(a), current text. |
+| `RobberyAndBurglary.robberyGrade` | `some (Grade.first)` | § 29.03(b): first degree felony; § 29.02(b): second degree felony; `none` if the facts are not robbery. Current text. |
 | `RobberyAndBurglary.versionOn` | `some (PE.RobberyAndBurglary.Version.v1999)` | The version of § 30.02 in force on day `d`. |
-| `RobberyAndBurglary.aggravatedRobberyOn` | `false` | § 29.03(a) as it stood on day `d`: (a)(3) from 1 September 1989. |
-| `RobberyAndBurglary.robberyOn` | `false` | § 29.02(a) on day `d`; the words have not changed since 1974. |
-| `RobberyAndBurglary.robberyGradeOn` | `none` | The robbery grade on day `d`; `none` if not robbery, or before 1974. |
+| `RobberyAndBurglary.aggravatedRobberyOn` | `true` | § 29.03(a) as it stood on day `d`: (a)(3) from 1 September 1989. |
+| `RobberyAndBurglary.robberyOn` | `true` | § 29.02(a) on day `d`; the words have not changed since 1974. |
+| `RobberyAndBurglary.robberyGradeOn` | `some (Grade.first)` | The robbery grade on day `d`; `none` if not robbery, or before 1974. |
 
-**Amended since 2005-01-30** (the offense was committed); rows that take no date read today's text: 2009-09-01 (act): PE 1.07
+**Amended since 2005-01-30** (the offense was committed); rows that take no date read today's text: 2005-09-01 H.B. 970: PE 6.02; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 260: PE 20.05; 2015-09-01 H.B. 11: PE 20.05; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1178: PE 30.01, PE 30.02; 2019-09-01 S.B. 1258: PE 1.07; 2021-09-01 S.B. 576: PE 20.05; 2023-09-01 H.B. 165: PE 1.07; and 2 more
 
 Open questions these results assume an answer to:
 
 - Must the State prove the actor knew the other person was 65 or older, or disabled, under § 29.03(a)(3)?  
   *Assumed:* No: the person's actual age or condition is enough (`s2903a3`).
+- Must the violence or threat be for the purpose of the theft, or is it enough that it happens in the course of the theft while the actor intends to obtain or keep the property?  
+  *Assumed:* It is enough (`theftNexus`): the words of § 29.02(a) name no purpose for the violence, and Sorrells v. State, 343 S.W.3d 152 (Tex. Crim. App. 2011), holds that whether the assault was meant to facilitate the theft is not itself an element.
+- In a burglary under § 30.02(a)(3), is a reckless entry enough?  
+  *Assumed:* Yes, as § 6.02(c) is written (`s3002a3`). Day v. State, 532 S.W.2d 302 (Tex. Crim. App. 1976), n.1, says the entry must be knowing or intentional. Later authority was not checked.
 - Does an actor who has a deadly weapon, never shown, and relies on it to threaten or to facilitate the theft "use or exhibit" it?  
   *Assumed:* Yes (`Weapon.usedOrExhibited`), as McCain v. State, 22 S.W.3d 497 (Tex. Crim. App. 2000), and Herring v. State, 202 S.W.3d 764 (Tex. Crim. App. 2006), read it.
 - When one unlawful entry is followed by offenses against several people, how many burglaries are there?  

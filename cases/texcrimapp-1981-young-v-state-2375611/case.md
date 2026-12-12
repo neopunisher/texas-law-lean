@@ -43,3 +43,7 @@ is judge-made. One could read "a theory the indictment does not allege" to cover
 conviction on less than what is alleged; on that reading the flag would be set
 and the block would agree. Reported as a suspected block error; the block is not
 edited.
+
+## Update: block revised
+
+`Review` now has `elementOmitted`, and pre-*Almanza* `fundamental` includes it (*Evans*). The formalization sets it, so the analysis above of a failing claim no longer applies.

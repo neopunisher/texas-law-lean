@@ -11,6 +11,7 @@ open TxLaw.Rules.CR.PleasAndWaivers
 open TxLaw.Rules.PE
 
 #date "the offense was committed" (date 1986 1 28)
+def committed : Day := date 1986 1 28
 
 /-- Stand-in for the day the information was presented. -/
 def presented : Day := date 1986 2 1
@@ -22,12 +23,14 @@ def information : Charging :=
 
 /-- Exactly what the information alleged: an intentional flight, from a person
 known to be a peace officer, who was lawfully attempting to arrest. Nothing
-about knowing that she was attempting to arrest. -/
+about knowing that she was attempting to arrest, so that knowledge is not
+among them. -/
 def alleged : EvadingArrest.Conduct :=
-  { intentionallyFlees := true, knowsWhoPursuerIs := true, lawfulAttempt := true }
+  { intentionallyFlees := true, knowsWhoPursuerIs := true, lawfulAttempt := true,
+    knowsAttemptingArrestOrDetention := false }
 
 #rules information
-#rules alleged
+#rules alleged committed
 
 #claim "The missing element is forfeited under art. 1.14(b)" :
   forfeited { information with presented := presented } = true
@@ -36,6 +39,6 @@ def alleged : EvadingArrest.Conduct :=
   mayRaiseOnAppeal { information with presented := presented } = true
 
 #claim "The three allegations do not make out every element of evading arrest" :
-  EvadingArrest.a alleged = false
+  EvadingArrest.aOn committed alleged = some false
 
 end Cases.C2381258

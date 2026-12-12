@@ -40,25 +40,19 @@ Results checked:
 - The holding that the covenant runs with the land is property common law that
   no block models.
 
-## Analysis (both claims fail: a gap in the block)
+## Analysis
 
-`s41001a` says a homestead is protected from every encumbrance outside the
-§ 41.001(b) list, so it gives the court of appeals' result. The court did not
-add an item to the list. It held that the protection does not reach a lien that
-had already attached when the property became a homestead: "if the lien
-attached prior to the claimed homestead right and the lien is an obligation
-that would run with the land, there would be a right to foreclose."
+§ 41.001(a) excepts only "encumbrances properly fixed on homestead property"
+and says nothing of a lien fixed before the property was homestead. The court
+held that the protection does not reach such a lien: "if the lien attached prior
+to the claimed homestead right and the lien is an obligation that would run with
+the land, there would be a right to foreclose."
 
-The words of § 41.001(a) today are that a homestead is exempt from seizure for
-creditors' claims "except for encumbrances properly fixed on homestead
-property". They say nothing about a lien fixed before the property was
-homestead; the rule is the older case law the court reaffirmed (*Farmer v.
-Simpson* (1851), *Gage v. Neblett* (1882)). The block's `Encumbrance` type and
-`s41001a` have no input for when the lien attached, and its "Not modelled" note
-does not mention this. So the block answers "protected" for a lien the Supreme
-Court lets be foreclosed. The court is not off and the facts are not
-mis-stated; the block is incomplete. It was not edited.
+The block at first had no input for when the lien attached and answered
+"protected" for this one, so both claims failed. `s41001a` now takes
+`attachedBeforeHomestead`, with the court's answer recorded as
+`CaseLaw.priorEncumbrance_ruling`. The dissent (Mauzy, J.) read the
+constitution's list of debts as exclusive, whenever the lien arose.
 
 The checker may mark the claims stale, since § 41.001 has been amended since
-1987. Staleness does not explain the failure: no version of the list contains
-assessment liens, and the holding rests on timing, not on the list.
+1987. The result turns on timing, not on the amended list.

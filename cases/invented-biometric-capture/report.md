@@ -10,18 +10,24 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: The gym's capture with notice and consent does not violate § 503.001(b)  
+- ◌ stale, holds under today's text: The gym's capture with notice and consent does not violate § 503.001(b)  
   `captureViolates (date 2024 1 15) gymScan = some false`
-- ✓ proved: The departed member's print had to be destroyed by 30 June 2025  
+  — amended since 2025-08-01 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
+- ◌ stale, holds under today's text: The departed member's print had to be destroyed by 30 June 2025  
   `destroyBy departed = some (date 2025 6 30)`
-- ✓ proved: A general consent does not permit selling the print  
+  — amended since 2025-08-01 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
+- ◌ stale, holds under today's text: A general consent does not permit selling the print  
   `mayDisclose sale = false`
-- ✓ proved: The 2026 face capture violates § 503.001(b)  
+  — amended since 2025-08-01 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
+- ◌ stale, holds under today's text: The 2026 face capture violates § 503.001(b)  
   `captureViolates (date 2026 2 1) webFaces = some true`
-- ✓ proved: The same capture in 2025 violated it too  
+  — amended since 2025-08-01 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
+- ◌ stale, holds under today's text: The same capture in 2025 violated it too  
   `captureViolates (date 2025 2 1) webFaces = some true`
-- ✓ proved: A DNA sample is not a biometric identifier  
+  — amended since 2025-08-01 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
+- ◌ stale, holds under today's text: A DNA sample is not a biometric identifier  
   `biometric swab = false`
+  — amended since 2025-08-01 and not accounted for: 2026-01-01 H.B. 149: BC 503.001
 
 ## TxLaw.Rules.BC.GeneticTesting
 
@@ -44,10 +50,16 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 
+**Amended since 2025-08-01** (the gym's prints were held and the faces captured); rows that take no date read today's text: 2026-01-01 H.B. 149: BC 503.001
+
 Open questions these results assume an answer to:
 
-- May a genetic testing company disclose results to law enforcement on a warrant, or to its vendors, without the express consent § 503A.003 requires to disclose results "to another person"?  
+- May a genetic testing company disclose results to law enforcement on a warrant, or to its vendors, without the express consent § 503A.003 requires to disclose results "to another person"? (§ 503A.001(8)'s "person" lists no governmental body, so § 503A.003 may not reach a disclosure to one at all.)  
   *Assumed:* To government on the terms of § 503A.007(a), the more specific rule; to vendors only with express consent (`unlawfulDisclosure`).
+- Is marketing on a person's genetic data a use "for a purpose other than the primary purpose" of the testing product, so that § 503A.006(a)(1)(B) asks a separate express consent, whether the company or a third party markets? And are the customized offers that subsection (b) takes out of "marketing" such a use too?  
+  *Assumed:* Marketing on the data is such a use (`needsSeparateExpress`); the first-party content of (b) is not.
+- § 503.001(e)(2) exempts the "training, processing, or storage" of biometric identifiers involved in AI, and does not say capture. Is capturing them to train AI exempt from the notice and consent of (b)?  
+  *Assumed:* Yes: (f) speaks of an identifier "captured for the purpose of training" and brings it back only on later commercial use, and only for possession, destruction and penalties (`exempt`).
 - § 503.001(b-1) says public media is no notice or consent "unless" the individual made it public. Does a person who posts their own photograph thereby consent to capture of their face geometry?  
   *Assumed:* No: (b) still asks that the capturer inform the person before capturing and receive consent.
 
@@ -62,12 +74,18 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `GeneticTesting.destroyBy` | `some date 2025 6 30` | The last day to destroy the identifier under (c)(3), (c-1) and (c-2); it must also go "within a reasonable time", which may be sooner. `none` while the purpose has not expired. |
+| `GeneticTesting.destroyBy` | `some date 2025 6 30` | The last day to destroy the identifier under (c)(3), (c-1) and (c-2); it must also go "within a reasonable time", which may be sooner. `none` while the purpose has not expired. (c-1) replaces the deadline only where the document must be kept for "a period longer than the period prescribed by Subsection (c)(3)", which ends on the first anniversary of the purpose's expiry. |
+
+**Amended since 2025-08-01** (the gym's prints were held and the faces captured); rows that take no date read today's text: 2026-01-01 H.B. 149: BC 503.001
 
 Open questions these results assume an answer to:
 
-- May a genetic testing company disclose results to law enforcement on a warrant, or to its vendors, without the express consent § 503A.003 requires to disclose results "to another person"?  
+- May a genetic testing company disclose results to law enforcement on a warrant, or to its vendors, without the express consent § 503A.003 requires to disclose results "to another person"? (§ 503A.001(8)'s "person" lists no governmental body, so § 503A.003 may not reach a disclosure to one at all.)  
   *Assumed:* To government on the terms of § 503A.007(a), the more specific rule; to vendors only with express consent (`unlawfulDisclosure`).
+- Is marketing on a person's genetic data a use "for a purpose other than the primary purpose" of the testing product, so that § 503A.006(a)(1)(B) asks a separate express consent, whether the company or a third party markets? And are the customized offers that subsection (b) takes out of "marketing" such a use too?  
+  *Assumed:* Marketing on the data is such a use (`needsSeparateExpress`); the first-party content of (b) is not.
+- § 503.001(e)(2) exempts the "training, processing, or storage" of biometric identifiers involved in AI, and does not say capture. Is capturing them to train AI exempt from the notice and consent of (b)?  
+  *Assumed:* Yes: (f) speaks of an identifier "captured for the purpose of training" and brings it back only on later commercial use, and only for possession, destruction and penalties (`exempt`).
 - § 503.001(b-1) says public media is no notice or consent "unless" the individual made it public. Does a person who posts their own photograph thereby consent to capture of their face geometry?  
   *Assumed:* No: (b) still asks that the capturer inform the person before capturing and receive consent.
 
@@ -90,10 +108,16 @@ Facts as formalized:
 |---|---|---|
 | `GeneticTesting.mayDisclose` | `false` | § 503.001(c)(1): may the possessor "sell, lease, or otherwise disclose"? |
 
+**Amended since 2025-08-01** (the gym's prints were held and the faces captured); rows that take no date read today's text: 2026-01-01 H.B. 149: BC 503.001
+
 Open questions these results assume an answer to:
 
-- May a genetic testing company disclose results to law enforcement on a warrant, or to its vendors, without the express consent § 503A.003 requires to disclose results "to another person"?  
+- May a genetic testing company disclose results to law enforcement on a warrant, or to its vendors, without the express consent § 503A.003 requires to disclose results "to another person"? (§ 503A.001(8)'s "person" lists no governmental body, so § 503A.003 may not reach a disclosure to one at all.)  
   *Assumed:* To government on the terms of § 503A.007(a), the more specific rule; to vendors only with express consent (`unlawfulDisclosure`).
+- Is marketing on a person's genetic data a use "for a purpose other than the primary purpose" of the testing product, so that § 503A.006(a)(1)(B) asks a separate express consent, whether the company or a third party markets? And are the customized offers that subsection (b) takes out of "marketing" such a use too?  
+  *Assumed:* Marketing on the data is such a use (`needsSeparateExpress`); the first-party content of (b) is not.
+- § 503.001(e)(2) exempts the "training, processing, or storage" of biometric identifiers involved in AI, and does not say capture. Is capturing them to train AI exempt from the notice and consent of (b)?  
+  *Assumed:* Yes: (f) speaks of an identifier "captured for the purpose of training" and brings it back only on later commercial use, and only for possession, destruction and penalties (`exempt`).
 - § 503.001(b-1) says public media is no notice or consent "unless" the individual made it public. Does a person who posts their own photograph thereby consent to capture of their face geometry?  
   *Assumed:* No: (b) still asks that the capturer inform the person before capturing and receive consent.
 

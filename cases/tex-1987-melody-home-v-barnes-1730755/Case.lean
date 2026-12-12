@@ -14,12 +14,20 @@ workmanlike repair. -/
 def barnes : BC.DtpaDamagesAndNotice.Findings :=
   { economic := 3_100_00, state := .knowing }
 
-#rules barnes
+/-- The repairs, about 1982. -/
+def accrued : Day := date 1982 6 1
+/-- Filing day not stated; before the 1986 court of appeals decision. -/
+def filed : Day := date 1983 1 1
 
-#claim "The $5,000 discretionary damages is within what the knowing finding allows" :
-  5_000_00 ≤ BC.DtpaDamagesAndNotice.additional barnes
+#rules barnes accrued filed
 
-#claim "The affirmed judgment's $10,100 ($3,100 actual + $2,000 doubling + $5,000 discretionary) is within § 17.50(b)(1)" :
-  3_100_00 + 2_000_00 + 5_000_00 ≤ BC.DtpaDamagesAndNotice.maxAward barnes
+#disputed "The $5,000 discretionary damages is within what the knowing finding allows"
+  "The 1979 § 17.50(b)(1) lets the trier of fact award 'not more than three times the amount of actual damages in excess of $1,000'. Counted as a total, as Jim Walter Homes v. Valencia, 690 S.W.2d 239, 241 (Tex. 1985), read it, that is $6,300 on the $2,100 excess: $4,200 beyond the actual damages, and $9,300 in all with the $2,000 doubling. Melody Home decided whether the breach was actionable and did not discuss the amount; only the additive reading (at most $11,400) gives the judgment (open question multipleIsTotalOrAdditional)." :
+  5_000_00 ≤ (BC.DtpaDamagesAndNotice.discretionaryOn accrued filed barnes).getD 0
+
+#disputed "The affirmed judgment's $10,100 ($3,100 actual + $2,000 doubling + $5,000 discretionary) is within § 17.50(b)(1)"
+  "The 1979 § 17.50(b)(1) lets the trier of fact award 'not more than three times the amount of actual damages in excess of $1,000'. Counted as a total, as Jim Walter Homes v. Valencia, 690 S.W.2d 239, 241 (Tex. 1985), read it, that is $6,300 on the $2,100 excess: $4,200 beyond the actual damages, and $9,300 in all with the $2,000 doubling. Melody Home decided whether the breach was actionable and did not discuss the amount; only the additive reading (at most $11,400) gives the judgment (open question multipleIsTotalOrAdditional)." :
+  3_100_00 + 2_000_00 + 5_000_00 ≤
+    (BC.DtpaDamagesAndNotice.maxAwardOn accrued filed barnes).getD 0
 
 end Cases.C1730755

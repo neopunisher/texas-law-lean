@@ -26,8 +26,7 @@ def acs : Node :=
     cite := "ACS Invs., Inc. v. McLaughlin, 943 S.W.2d 426, 430 (Tex. 1997)"
     supplies := "Ordinarily, merely inducing a contract obligor to do what it has a right to do is not actionable interference."
     source := "data/raw/scotx/precedents/943_SW2d_426.txt"
-    words := "merely inducing a contract obligor to do what it has a right to do is not actionable interference."
-    restsOn := ["29_SW3d_74"] }
+    words := "Ordinarily, merely inducing a contract obligor to do what it has a right to do is not actionable interference." }
 
 def sterner : Node :=
   { key := "767_SW2d_686", kind := .precedent

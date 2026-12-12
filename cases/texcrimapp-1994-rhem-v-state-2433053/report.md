@@ -10,13 +10,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: The trial court's permission was needed to appeal  
+- ◌ stale, holds under today's text: The trial court's permission was needed to appeal  
   `needsPermission rhem = true`
-- ✓ proved: Without it the sufficiency complaint may not be appealed  
+  — amended since 1991-07-24 and not accounted for: 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1997-09-01 (act): CR 1.13, CR 26.13; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13; 2005-09-01 H.B. 867: CR 26.13; and 8 more
+  — other cited sections amended since: 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; 2007-09-01 H.B. 1178: CR 1.051; and 10 more
+- ◌ stale, holds under today's text: Without it the sufficiency complaint may not be appealed  
   `mayProsecuteAppeal rhem = false`
-- ✓ rejected by the court; the rules agree: Appellant: the sufficiency of the evidence may be raised on appeal without permission  
+  — amended since 1991-07-24 and not accounted for: 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1997-09-01 (act): CR 1.13, CR 26.13; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13; 2005-09-01 H.B. 867: CR 26.13; and 8 more
+  — other cited sections amended since: 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; 2007-09-01 H.B. 1178: CR 1.051; and 10 more
+- ◌ stale, holds under today's text: Appellant: the sufficiency of the evidence may be raised on appeal without permission  
   `mayProsecuteAppeal rhem = true`
   — the rules give `false`; the rejected result was `true`
+  — amended since 1991-07-24 and not accounted for: 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1997-09-01 (act): CR 1.13, CR 26.13; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13; 2005-09-01 H.B. 867: CR 26.13; and 8 more
+  — other cited sections amended since: 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; 2007-09-01 H.B. 1178: CR 1.051; and 10 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -28,13 +34,17 @@ Facts as formalized:
   agreedRecommendation := true,
   withinRecommendation := true,
   pretrialWrittenMotion := false,
-  permissionGiven := false }
+  permissionGiven := false,
+  motionRuledOn := true,
+  authorizedByStatute := false }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `PleasAndWaivers.needsPermission` | `true` |  |
+| `PleasAndWaivers.needsPermission` | `true` | The limit as art. 26.13(a)(3) and Rule 25.2(a)(2) word it. It has no exception for a complaint unrelated to the conviction (see the header). |
 | `PleasAndWaivers.mayProsecuteAppeal` | `false` |  |
+
+**Amended since 1991-07-24** (the plea was taken and judgment entered); rows that take no date read today's text: 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; 1997-09-01 (act): CR 1.13, CR 26.13; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13, CR 27.14; 2002-01-01 (act): CR 1.051; 2005-09-01 H.B. 867: CR 26.13; 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13, CR 27.14; 2009-09-01 H.B. 1544: CR 27.14; and 14 more
 
 Open questions these results assume an answer to:
 

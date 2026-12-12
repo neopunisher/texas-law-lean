@@ -20,7 +20,8 @@ def notice : DestructionNotice :=
     mailedToAttorney := date 2021 1 1 }
 
 def arrestee : Person := { arrestedForFelony := true }
-def afterArrest : RecordEvents := { neverCharged := true }
+/-- A felony arrestee, never charged: none of the events the sections name. -/
+def afterArrest : RecordEvents := {}
 
 #rules serving
 #rules arrestee

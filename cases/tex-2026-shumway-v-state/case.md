@@ -31,10 +31,13 @@ expressed no view on admissibility.
   one on which courts differ, and an answer may materially advance the end of the
   litigation. The claim that the statute is met therefore rests on those
   findings; what is computed is what follows from them.
-* The block's `courtsDisagree` field is documented as "Courts of appeals have
-  answered it differently". The Court counted courts **of other states**. The
-  field was filled with that; the block's description is narrower than what the
-  Court accepted.
+* `courtsDisagree` is filled from Shumway's showing that courts **of other
+  states** have reached different results, which the Court accepted without
+  deciding whether the conflict is real.
+* Which course the Court takes after finding the statute met is judgment entered
+  as an input (`reasonToDecideMerits = false`): the Court saw "no sound reason"
+  to depart from its ordinary practice. So rejecting Shumway's request to decide
+  the merits restates that input.
 * Dates not in the opinion (the trial court's order, the application, the suit)
   are placeholders; only "after 2011" and "application after September 1, 2023"
   matter.
@@ -42,10 +45,10 @@ expressed no view on admissibility.
 ## Doubts about the opinion
 
 * It does not separately analyze the "controlling question of law" element of
-  § 51.014(d)(1); it speaks of "both prongs" as substantial ground and material
-  advancement.
-* The out-of-state case offered as the contrary authority (*Dicke*) is described
-  as holding a post-taking purchase offer inadmissible, which is not a ruling on
-  after-discovered physical condition. The Court itself says Shumway argues the
-  conflict "whether accurately or not".
-* The Court relies on Shumway's showing without deciding the conflict is real.
+  § 51.014(d)(1); its "both prongs" are substantial ground and material
+  advancement. Under the second it does call the question "the core—almost the
+  only—question" of what evidence of value the jury will hear.
+* The case offered on the other side of the conflict (*Dicke*) is described as
+  holding a post-taking purchase offer inadmissible; as so described it is not a
+  ruling on after-discovered physical condition (*Dicke* is not on disk). The
+  Court itself says Shumway argues the conflict "whether accurately or not".

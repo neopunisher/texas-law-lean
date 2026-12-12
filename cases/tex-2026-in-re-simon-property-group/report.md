@@ -69,7 +69,7 @@ Facts as formalized:
                                  { actualCrime := false,
                                    onOrNear := true,
                                    strongRemoteTrend := false,
-                                   similar := true },
+                                   similar := false },
                                  { actualCrime := true,
                                    onOrNear := true,
                                    strongRemoteTrend := false,
@@ -92,7 +92,7 @@ Facts as formalized:
 { priors := [{ actualCrime := true, onOrNear := false, strongRemoteTrend := false, similar := true },
              { actualCrime := true, onOrNear := false, strongRemoteTrend := false, similar := true },
              { actualCrime := false, onOrNear := true, strongRemoteTrend := false, similar := false },
-             { actualCrime := false, onOrNear := true, strongRemoteTrend := false, similar := true },
+             { actualCrime := false, onOrNear := true, strongRemoteTrend := false, similar := false },
              { actualCrime := true, onOrNear := true, strongRemoteTrend := false, similar := false }],
   recentFrequentPublicised := true,
   imminentKnowledge := false }

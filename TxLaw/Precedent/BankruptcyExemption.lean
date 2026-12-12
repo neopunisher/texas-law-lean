@@ -12,7 +12,7 @@ S.W.3d 830, on LLC interests.
 
 The list of § 42.002 is not repeated here: `TxLaw.Rules.PR.PersonalPropertyExemption`
 decides what it reaches. Not modelled: the federal exemption list, opt-out,
-homestead, and what a trustee may do with an interest in the estate.
+exemptions under other federal law claimed alongside the state's, homestead, and what a trustee may do with an interest in the estate.
 -/
 
 namespace TxLaw.Precedent.BankruptcyExemption
@@ -60,7 +60,7 @@ def jimRossTires : Node :=
 def klinek : Node :=
   { key := "672_SW3d_830", kind := .precedent
     cite := "Klinek v. LuxeYard, Inc., 672 S.W.3d 830, 839-40 (Tex. App.—Houston [14th Dist.] 2023, no pet.)"
-    supplies := "An LLC membership interest is a non-exempt asset, but a judgment creditor reaches it only by charging order, not turnover."
+    supplies := "An LLC membership interest is a non-exempt asset whose exclusive creditor's remedy is a charging order; turnover of it was an abuse of discretion where none of the circumstances in which some courts had allowed turnover was present."
     source := "data/raw/scotx/precedents/672_SW3d_830__9413689.txt"
     words := "A member's ownership interest in a limited liability company is a non-exempt asset."
     restsOn := ["BO-101.112"]

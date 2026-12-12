@@ -43,7 +43,7 @@ TxLaw.Rules.EL.EarlyVotingPeriod.Version.prior
 | `EarlyVotingPeriod.e` | `false` | (e): "For an election held on the uniform election date in May and any resulting runoff election". |
 | `EarlyVotingPeriod.period` | `{ first := 738024, last := 738035 }` | The period § 85.001 gives an election. |
 
-**Amended since 2020-11-03** (the election was held); rows that take no date read today's text: 2021-09-01 H.B. 3107: EL 2.025, EL 203.004, EL 41.001; 2021-12-02 S.B. 1: EL 85.005, EL 85.006; 2023-09-01 H.B. 357: EL 2.025; 2023-09-01 H.B. 1217: EL 85.005, EL 85.006; 2025-09-01 S.B. 2753: EL 85.001, EL 85.005
+**Amended since 2020-11-03** (the election was held); rows that take no date read today's text: 2021-09-01 H.B. 3107: EL 2.025, EL 203.004, EL 41.001; 2021-12-02 S.B. 1: EL 85.005, EL 85.006; 2023-09-01 H.B. 357: EL 2.025; 2023-09-01 H.B. 1217: EL 85.005, EL 85.006; 2025-09-01 S.B. 2753: EL 85.001, EL 85.005, EL 85.006
 
 Open questions these results assume an answer to:
 

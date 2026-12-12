@@ -12,29 +12,29 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Supreme Court: the clerk may not send an application to a voter who has not requested one  
   `maySend announced unrequested = false`
-  — amended since 2020-08-25 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; and 3 more
+  — amended since 2020-08-25 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
+  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
 - ◌ stale, holds under today's text: Supreme Court: the Code's words neither authorized nor forbade the mailing (the question was implied authority)  
   `textOnSending announced unrequested = none`
-  — amended since 2020-08-25 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; and 3 more
+  — amended since 2020-08-25 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
+  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
 - ◌ stale, holds under today's text: § 84.012: the clerk mails an application to a voter who requests one  
   `maySend announced onRequest = true`
-  — amended since 2020-08-25 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; and 3 more
+  — amended since 2020-08-25 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
+  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
 - ◌ stale, holds under today's text: Supreme Court (reasoning): the Code recognizes private distribution of the forms (§ 84.013)  
   `maySend announced privateDistributor = true`
-  — amended since 2020-08-25 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; and 3 more
+  — amended since 2020-08-25 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
+  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
 - ◌ stale, holds under today's text: Clerk's position (and the trial court's denial of an injunction): authority to conduct early voting carries authority to mass-mail  
   `maySend announced unrequested = true`
   — the rules give `false`; the rejected result was `true`
-  — amended since 2020-08-25 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; and 3 more
+  — amended since 2020-08-25 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
+  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
 - ◌ stale, holds under today's text: Text, not a holding: § 276.016(a)(2), added 2021, did not make the 2020 plan a crime  
   `s276_016a2 announced unrequested = false`
-  — amended since 2020-08-25 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; and 3 more
+  — amended since 2020-08-25 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
+  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
 
 ## TxLaw.Rules.EL.MailBallotEligibility
 
@@ -61,7 +61,7 @@ date 2020 8 25
 | `MailBallotEligibility.maySend` | `false` | May the form be sent? Where the words are silent: an official may not without a request (*Hollins*, for an early voting clerk, whose authority must be express or necessarily implied; taken here to hold for other officials too), and a private sender, party or candidate may (§ 84.013 contemplates it). Website access is assumed to be outside *Hollins*, which spoke of sending. |
 | `MailBallotEligibility.s276_016a2` | `false` | § 276.016(a)(2), from 2 December 2021: an official "distributes an application to vote by mail to a person who did not request the application unless the distribution is expressly authorized by another provision of this code", "knowingly" and "while acting in an official capacity", subject to (c) (a public website) and (e)(2) (acting as a candidate). A state jail felony ((b)). The "unless" clause is carried by `requested` (§ 84.012) and by `asCandidateOrParty` (§ 84.0111(c), which covers a party as well as a candidate). |
 
-**Amended since 2020-08-25** (the Clerk announced the mailing); rows that take no date read today's text: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3920: EL 82.002, EL 84.002; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.007, EL 84.008, EL 86.0015; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; 2025-09-01 H.B. 640: EL 31.122; 2025-09-01 S.B. 2753: EL 85.001; 2025-09-01 H.B. 229: GV 311.005
+**Amended since 2020-08-25** (the Clerk announced the mailing); rows that take no date read today's text: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3920: EL 82.002, EL 84.002; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.007, EL 84.008, EL 86.0015; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; 2023-06-18 S.B. 477: EL 84.0121, EL 84.013; 2025-09-01 H.B. 640: EL 31.122; 2025-09-01 S.B. 2753: EL 85.001; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 
@@ -99,7 +99,7 @@ date 2020 8 25
 | `MailBallotEligibility.maySend` | `true` | May the form be sent? Where the words are silent: an official may not without a request (*Hollins*, for an early voting clerk, whose authority must be express or necessarily implied; taken here to hold for other officials too), and a private sender, party or candidate may (§ 84.013 contemplates it). Website access is assumed to be outside *Hollins*, which spoke of sending. |
 | `MailBallotEligibility.s276_016a2` | `false` | § 276.016(a)(2), from 2 December 2021: an official "distributes an application to vote by mail to a person who did not request the application unless the distribution is expressly authorized by another provision of this code", "knowingly" and "while acting in an official capacity", subject to (c) (a public website) and (e)(2) (acting as a candidate). A state jail felony ((b)). The "unless" clause is carried by `requested` (§ 84.012) and by `asCandidateOrParty` (§ 84.0111(c), which covers a party as well as a candidate). |
 
-**Amended since 2020-08-25** (the Clerk announced the mailing); rows that take no date read today's text: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3920: EL 82.002, EL 84.002; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.007, EL 84.008, EL 86.0015; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; 2025-09-01 H.B. 640: EL 31.122; 2025-09-01 S.B. 2753: EL 85.001; 2025-09-01 H.B. 229: GV 311.005
+**Amended since 2020-08-25** (the Clerk announced the mailing); rows that take no date read today's text: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3920: EL 82.002, EL 84.002; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.007, EL 84.008, EL 86.0015; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; 2023-06-18 S.B. 477: EL 84.0121, EL 84.013; 2025-09-01 H.B. 640: EL 31.122; 2025-09-01 S.B. 2753: EL 85.001; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 

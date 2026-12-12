@@ -16,7 +16,7 @@ effective consent of the owner". It applied the law to the facts on the theory
 alleged, so neither of the block's two marks of fundamental error is set. No
 objection is treated as shown. The day of trial is assumed. -/
 def hillCharge : Review :=
-  { trial := date 1980 1 1, appealDecided := date 1982 9 22 }
+  { trial := date 1980 1 1, appealDecided := date 1982 9 22, elementOmitted := true }
 
 /-- The day `reversal` keys the fundamental-error doctrine on. Naming it in the
 claim marks the claim as using the dated rule. -/

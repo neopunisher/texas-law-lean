@@ -16,7 +16,7 @@ open TxLaw.Authority
 def bush : Node :=
   { key := "714_SW3d_536", kind := .precedent
     cite := "Bush v. Columbia Med. Ctr. of Arlington Subsidiary, L.P., 714 S.W.3d 536, 547 (Tex. 2025)"
-    supplies := "Policies that guide or suggest treatment paths without mandating them do not violate the prohibition on the corporate practice of medicine."
+    supplies := "Hospital policies may guide or suggest treatment paths without mandating them or running afoul of the prohibition on the corporate practice of medicine."
     source := "data/raw/scotx/precedents/714_SW3d_536__10603711.txt"
     words := "Hospital policies may guide or suggest treatment paths without mandating them or running afoul of the prohibition on the corporate practice of medicine."
     alsoRelies := ["Marsillo v. Dunnick, 683 S.W.3d 387 (Tex. 2024)"] }

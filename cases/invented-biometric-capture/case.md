@@ -36,12 +36,20 @@ it. The businesses and people do not exist. Texas has sued real companies under
   decided. The AI exemption of (e)(2) does not help: the system is used to
   identify particular people.
 - "Commercial purpose" is an input.
+- The 2025 capture is checked under the text then in force, which had no AI
+  exemption.
 
 ## Plain-words duties (anyone holding Texans' biometric identifiers for business)
 
 - Before capturing a retina or iris scan, fingerprint, voiceprint or hand or
-  face geometry, tell the person and get consent. A photo found online is not
-  notice or consent.
+  face geometry for a commercial purpose, tell the person and get consent. A
+  photo found online is not notice or consent.
+- Exceptions: financial institutions' voiceprints; since 2026, training or
+  offering AI that is not used to identify particular people (that this covers
+  the capture itself is assumed), and AI for security, fraud and other illegal
+  activity. Identifiers captured to train AI and later used commercially
+  outside the exceptions come back under the keeping, destroying and penalty
+  rules.
 - Do not sell, lease or disclose it except in the four listed cases; a
   general consent to a sale is not one of them.
 - Protect it at least as well as other confidential information.

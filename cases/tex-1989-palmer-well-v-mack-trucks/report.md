@@ -13,11 +13,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Anderson, under a pending felony indictment, was disqualified to serve (§ 62.102)  
   `GV.JuryServiceQualificationsAndPay.qualified venue anderson = false`
   — amended since 1988-01-01 and not accounted for: 1989-08-28 (act): GV 62.106; 1992-01-01 (act): GV 62.106; 1993-08-30 (act): GV 61.001; 1997-09-01 (act): GV 61.001, GV 62.106; 1999-09-01 (act): GV 61.001, GV 62.106; 2003-09-01 (act): GV 61.001, GV 62.106; and 13 more
-  — other cited sections amended since: 1989-06-15 (act): GV 62.001; 1989-09-01 (act): GV 62.1031; 1991-08-26 (act): GV 62.105; 1992-01-01 (act): GV 62.001, GV 62.011; and 17 more
+  — other cited sections amended since: 1989-06-15 (act): GV 62.001; 1989-09-01 (act): GV 62.001, GV 62.011, GV 62.1031; 1991-08-26 (act): GV 62.105; 1992-01-01 (act): GV 62.001, GV 62.011; and 17 more
 - ◌ stale, holds under today's text: His status under Chapter 62 was disqualified  
   `GV.JuryServiceQualificationsAndPay.status venue anderson = GV.JuryServiceQualificationsAndPay.Status.disqualified`
   — amended since 1988-01-01 and not accounted for: 1989-08-28 (act): GV 62.106; 1992-01-01 (act): GV 62.106; 1993-08-30 (act): GV 61.001; 1997-09-01 (act): GV 61.001, GV 62.106; 1999-09-01 (act): GV 61.001, GV 62.106; 2003-09-01 (act): GV 61.001, GV 62.106; and 13 more
-  — other cited sections amended since: 1989-06-15 (act): GV 62.001; 1989-09-01 (act): GV 62.1031; 1991-08-26 (act): GV 62.105; 1992-01-01 (act): GV 62.001, GV 62.011; and 17 more
+  — other cited sections amended since: 1989-06-15 (act): GV 62.001; 1989-09-01 (act): GV 62.001, GV 62.011, GV 62.1031; 1991-08-26 (act): GV 62.105; 1992-01-01 (act): GV 62.001, GV 62.011; and 17 more
 
 ## TxLaw.Rules.GV.JuryServiceQualificationsAndPay
 
@@ -92,7 +92,7 @@ Facts as formalized:
 | `JuryServiceQualificationsAndPay.status` | `GV.JuryServiceQualificationsAndPay.Status.disqualified` | § 62.106(a) opens "A person qualified to serve as a petit juror may establish an exemption": the grounds are reached only after § 62.102. |
 | `JuryServiceQualificationsAndPay.priorServiceExempt` | `false` | The two prior-service grounds together. |
 
-**Amended since 1988-01-01** (the trial (date not given; before July 1989)); rows that take no date read today's text: 1989-06-15 (act): GV 62.001; 1989-08-28 (act): GV 62.106; 1989-09-01 (act): GV 62.1031; 1991-08-26 (act): GV 62.105; 1992-01-01 (act): GV 62.001, GV 62.011, GV 62.106; 1993-08-30 (act): GV 61.001; 1995-09-01 (act): GV 62.011, GV 62.105; 1997-09-01 (act): GV 61.001, GV 62.001, GV 62.106; 1999-09-01 (act): GV 61.001, GV 62.001, GV 62.106; 2001-06-11 (act): GV 62.001; 2003-09-01 (act): GV 61.001, GV 62.106; 2005-09-01 S.B. 451: GV 62.102; and 18 more
+**Amended since 1988-01-01** (the trial (date not given; before July 1989)); rows that take no date read today's text: 1989-06-15 (act): GV 62.001; 1989-08-28 (act): GV 62.106; 1989-09-01 (act): GV 62.001, GV 62.011, GV 62.1031; 1991-08-26 (act): GV 62.105; 1992-01-01 (act): GV 62.001, GV 62.011, GV 62.106; 1993-08-30 (act): GV 61.001; 1995-09-01 (act): GV 62.011, GV 62.105; 1997-09-01 (act): GV 61.001, GV 62.001, GV 62.106, GV 62.107, GV 62.108; 1999-09-01 (act): GV 61.001, GV 62.001, GV 62.106; 2001-06-11 (act): GV 62.001; 2003-09-01 (act): GV 61.001, GV 62.106; 2005-09-01 S.B. 451: GV 62.102; and 18 more
 
 Open questions these results assume an answer to:
 

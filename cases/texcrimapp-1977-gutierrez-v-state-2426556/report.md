@@ -12,16 +12,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: The limitation period for robbery is five years from commission  
   `CR.CriminalLimitations.periodOf robbery = CR.CriminalLimitations.Period.fromCommission 5`
-  — amended since 1975-07-12 and not accounted for: 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01; 1991-09-01 (act): CR 12.01; 1995-09-01 (act): CR 12.01; and 37 more
-  — other cited sections amended since: 1977-06-10 (act): PE 43.25, PE 71.02; 1979-08-27 (act): PE 22.01, PE 22.04; 1979-09-01 (act): PE 22.01, PE 22.02; 1981-09-01 (act): PE 22.04, PE 28.02; and 155 more
+  — amended since 1975-07-12 and not accounted for: 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01, CR 12.03; 1991-09-01 (act): CR 12.01; 1995-09-01 (act): CR 12.01; and 42 more
+  — other cited sections amended since: 1975-09-01 (act): PE 15.01; 1977-06-10 (act): PE 43.25, PE 71.02; 1977-07-22 (act): PE 22.01; 1977-08-29 (act): PE 22.04; and 161 more
 - ◌ stale, holds under today's text: A robbery committed before the 1963 conviction could still be charged in 1966  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf robbery) possible = true`
-  — amended since 1975-07-12 and not accounted for: 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01; 1991-09-01 (act): CR 12.01; 1995-09-01 (act): CR 12.01; and 37 more
-  — other cited sections amended since: 1977-06-10 (act): PE 43.25, PE 71.02; 1979-08-27 (act): PE 22.01, PE 22.04; 1979-09-01 (act): PE 22.01, PE 22.02; 1981-09-01 (act): PE 22.04, PE 28.02; and 155 more
+  — amended since 1975-07-12 and not accounted for: 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01, CR 12.03; 1991-09-01 (act): CR 12.01; 1995-09-01 (act): CR 12.01; and 42 more
+  — other cited sections amended since: 1975-09-01 (act): PE 15.01; 1977-06-10 (act): PE 43.25, PE 71.02; 1977-07-22 (act): PE 22.01; 1977-08-29 (act): PE 22.04; and 161 more
 - ◌ stale, holds under today's text: On a record allowing that date, the two priors are not in the sequence § 12.42(d) requires  
   `S42.d gutierrez = false`
-  — amended since 1975-07-12 and not accounted for: 1985-09-01 (act): PE 12.42; 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; 1999-09-01 (act): PE 12.42; and 15 more
-  — other cited sections amended since: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, PE 1.07; and 108 more
+  — amended since 1975-07-12 and not accounted for: 1983-09-01 (act): PE 12.42; 1985-09-01 (act): PE 12.42; 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; and 16 more
+  — other cited sections amended since: 1975-09-01 (act): FA 54.03, FA 54.04, PE 1.07; 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; and 110 more
 
 ## TxLaw.Rules.CR.CriminalLimitations
 
@@ -49,7 +49,9 @@ Facts as formalized:
   victimUnder17 := false,
   partnerUnder18 := false,
   familyOrDating := false,
-  professional := false }
+  professional := false,
+  formerSexOffense := false,
+  assaultGrade := TxLaw.Rules.Grade.classA }
 ```
 ```lean
 -- possible : CR.CriminalLimitations.Dates
@@ -59,7 +61,8 @@ Facts as formalized:
   presented := 718184,
   absentDays := 0,
   pendingDays := 0,
-  bothDays := 0 }
+  bothDays := 0,
+  absentUnaccused := 0 }
 ```
 
 | rule | result | what it is |
@@ -136,14 +139,14 @@ Facts as formalized:
 | `CriminalLimitations.m_c` | `false` | 12.02(c): failure to report, "punishable as a Class A misdemeanor under Section 261.109(c)". |
 | `CriminalLimitations.misdemeanor` | `CR.CriminalLimitations.Period.fromCommission 2` | Art. 12.02 as a whole: (a) "except as provided by Subsections (b) and (c)". |
 | `CriminalLimitations.base` | `CR.CriminalLimitations.Period.fromCommission 5` | Arts. 12.01 and 12.02 on the offense as charged, before art. 12.03. |
-| `CriminalLimitations.primaryOf` | `none` | The "primary crime" of an offense that "bears the title 'aggravated'", with the grade its own section gives it (Penal Code §§ 22.011(f), 20.03(c), 29.02(b), 22.01(b), 37.02(b)). Only these five aggravated offenses are modelled. |
+| `CriminalLimitations.primaryOf` | `none` | The "primary crime" of an offense that "bears the title 'aggravated'", with the grade its own section gives it (Penal Code §§ 22.011(f), 20.03(c), 29.02(b), 22.01(b), 37.02(b)); for assault, which § 22.01(b) grades by the facts, `assaultGrade`. Only these five aggravated offenses are modelled. |
 | `CriminalLimitations.periodOf` | `CR.CriminalLimitations.Period.fromCommission 5` | 12.03(d): "Except as otherwise provided by this chapter", an aggravated offense carries "the same limitation period as the primary crime". An offense named in 12.01(1)–(10) is "otherwise provided" for; the residual (11) is not, or (d) would never reach a felony. So held in State v. Schunior (Tex. Crim. App. 2016): `CaseLaw.aggravatedOtherwiseProvided_ruling`. See `aggravated_readings_differ`. |
 | `CriminalLimitations.d_a` | `CR.CriminalLimitations.Period.fromCommission 5` | 12.03(a): attempt, "the same as that of the offense attempted". |
 | `CriminalLimitations.d_c` | `some (CR.CriminalLimitations.Period.fromCommission 5)` | 12.03(c): solicitation, "the same as that of the felony solicited". Solicitation (§ 15.03) is of a felony only, so a misdemeanor object gives `none`. |
-| `CriminalLimitations.excluded` | `0` | 12.05(a)–(b): time absent from the state and time during pendency "shall not be computed in the period of limitation". A day that is both is one day, so it comes off once. |
+| `CriminalLimitations.excluded` | `0` | 12.05(a)–(b): the time "the accused is absent from the state" and the time during pendency "shall not be computed in the period of limitation". Absence before the person was "the accused" is not such time. A day that is both is one day, so it comes off once. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
-**Amended since 1975-07-12** (the escape was committed); rows that take no date read today's text: 1975-09-01 (act): CR 12.01; 1977-06-10 (act): PE 43.25, PE 71.02; 1979-08-27 (act): PE 22.01, PE 22.04; 1979-09-01 (act): PE 22.01, PE 22.02; 1981-09-01 (act): PE 22.04, PE 28.02; 1983-09-01 (act): CR 12.01, PE 22.01, PE 22.011, PE 22.02, PE 22.021; 1985-08-26 (act): CR 12.01; 1985-09-01 (act): PE 19.03, PE 22.02, PE 22.041, PE 43.25, PE 43.26; 1987-04-14 (act): PE 22.02; 1987-09-01 (act): CR 12.01, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 25.03; 1989-09-01 (act): PE 22.01, PE 22.02, PE 22.04, PE 25.03, PE 28.02, PE 43.26, PE 71.02; 1991-09-01 (act): CR 12.01, PE 19.03, PE 22.01, PE 22.011, PE 22.02, PE 22.04, PE 71.02; and 166 more
+**Amended since 1975-07-12** (the escape was committed); rows that take no date read today's text: 1975-09-01 (act): CR 12.01, PE 15.01; 1977-06-10 (act): PE 43.25, PE 71.02; 1977-07-22 (act): PE 22.01; 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.01, PE 22.04, PE 25.03; 1979-09-01 (act): PE 22.01, PE 22.02, PE 28.02, PE 43.25; 1981-09-01 (act): PE 21.11, PE 22.04, PE 28.02, PE 71.02; 1983-09-01 (act): CR 12.01, PE 19.03, PE 22.01, PE 22.011, PE 22.02, PE 22.021; 1985-08-26 (act): CR 12.01; 1985-09-01 (act): GV 311.005, GV 311.014, PE 19.03, PE 22.011, PE 22.02, PE 22.041, PE 43.25, PE 43.26; 1987-04-14 (act): PE 22.02; 1987-09-01 (act): CR 12.01, CR 12.03, PE 19.04, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 25.03; and 172 more
 
 Open questions these results assume an answer to:
 
@@ -162,7 +165,9 @@ Open questions these results assume an answer to:
 - For art. 12.03(b), what makes one object offense "the most serious", and which governs when two objects are equally serious (e.g. murder and aggravated kidnapping, both first degree felonies)?  
   *Assumed:* The highest grade; on a tie, the object listed first (`mostSerious`).
 - Are the years of arts. 12.01 and 12.02 counted as calendar years (so leap days count) or as a fixed number of days?  
-  *Assumed:* 365 days to the year (`Period.days`).
+  *Assumed:* Calendar years: a period ends on the anniversary, and the next day is the last for presentment (`yearsAfter`, `lastDay`).
+- Does time "the accused is absent from the state" (art. 12.05(a)) toll limitations before the person has been accused of the offense?  
+  *Assumed:* No: absence before the person is effectively accused is still computed (`Dates.absentUnaccused`, `excluded`).
 - Art. 12.04 excludes "the day on which the offense was committed". For a period running from the victim's 18th birthday (12.01(5)-(7)) or from discovery (12.01(8)-(10), 12.02(c)), is that first day also excluded?  
   *Assumed:* Yes: every period excludes its first day as 12.04 excludes the day of commission (`counted`).
 
@@ -181,7 +186,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false },
+               stateJailUnder35c := false,
+               element := false },
              { kind := TxLaw.Rules.PE.RepeatFelonyOffenders.PriorKind.other,
                offenseDay := 716362,
                daysToFinal := 1822,
@@ -189,7 +195,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false }],
+               stateJailUnder35c := false,
+               element := false }],
   c2A := false,
   c2B := false,
   c3shown := false,
@@ -204,10 +211,10 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `RepeatFelonyOffenders.S35.c1` | `false` | § 12.35(c)(1): "a deadly weapon … was used or exhibited" |
-| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. |
+| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. Nor does a conviction used as an element of the offense. |
 | `RepeatFelonyOffenders.S35.c` | `false` | § 12.35(c): a state jail felony that "shall be punished for a third degree felony". |
 | `RepeatFelonyOffenders.S35.a` | `false` | § 12.35(a): "Except as provided by Subsection (c)", state jail for 180 days to two years. This is the "state jail felony punishable under Section 12.35(a)". |
-| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. |
+| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. The conviction must be one not already used (`once`). |
 | `RepeatFelonyOffenders.S42.c2` | `false` | § 12.42(c)(2): convicted of a listed offense, and previously convicted of a listed offense. |
 | `RepeatFelonyOffenders.S42.c3` | `false` | § 12.42(c)(3): "shall be punished for a capital felony". The offense on trial is one under § 22.021, which § 22.021(e) makes a first degree felony. |
 | `RepeatFelonyOffenders.S42.c4` | `false` | § 12.42(c)(4): life without parole, "except as provided by Subdivision (3)". |
@@ -225,7 +232,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 5` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 1975-07-12** (the escape was committed); rows that take no date read today's text: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, PE 1.07; 1979-09-01 (act): PE 1.07; 1981-08-31 (act): FA 54.04; 1983-04-26 (act): FA 54.04, FA 54.05; 1983-09-01 (act): FA 54.04, PE 22.011, PE 22.021; 1985-09-01 (act): FA 54.03, FA 54.05, GV 311.024, GV 311.026, PE 12.42, PE 43.25; 1987-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 21.11, PE 22.011, PE 22.021; 1989-08-28 (act): FA 54.04, PE 1.07; 1989-09-01 (act): FA 54.04; and 105 more
+**Amended since 1975-07-12** (the escape was committed); rows that take no date read today's text: 1975-09-01 (act): FA 54.03, FA 54.04, PE 1.07; 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, FA 54.05, PE 1.07; 1979-09-01 (act): PE 1.07, PE 12.32, PE 43.25; 1981-08-31 (act): FA 54.04; 1981-09-01 (act): PE 21.11; 1983-04-26 (act): FA 54.04, FA 54.05; 1983-09-01 (act): FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1985-09-01 (act): FA 54.03, FA 54.05, GV 311.024, GV 311.026, PE 12.42, PE 22.011, PE 43.25; 1987-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 21.11, PE 22.011, PE 22.021; and 107 more
 
 Open questions these results assume an answer to:
 
@@ -247,6 +254,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
+  *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 

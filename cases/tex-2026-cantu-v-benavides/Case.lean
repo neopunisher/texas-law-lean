@@ -14,7 +14,7 @@ namespace Cases.Tex2026CantuVBenavides
 def node : TxLaw.Authority.Node :=
   { key := "tex-2026-cantu-v-benavides", kind := .decision
     cite := "Cantu v. Benavides, No. 25-1028 (Tex. Dec. 4, 2026) (per curiam)"
-    supplies := "A report that identifies the defendant as the surgeon and states the surgical standard of care implicates him though its breach paragraph names only the hospital; it is deficient, not absent, and the order granting a cure extension is not appealable."
+    supplies := "A report that identifies the defendant as the surgeon and states the surgical standard of care implicates him though its breach paragraph names only the hospital; any shortfall is a curable deficiency, not an absent report, and the order granting a cure extension is not appealable."
     source := "data/raw/scotx/2026-12-04/txt/251028.txt"
     words := "We hold that the report qualifies for an extension and, because of that, the court of appeals had no jurisdiction to review the trial court’s order."
     restsOn := ["CP-74.351", "346_SW3d_546", "262_SW3d_316", "379_SW3d_248", "543_SW3d_689"]
@@ -83,7 +83,8 @@ def order : Order :=
 #claim "It is a report: it qualifies to be cured" :
   isHealthCareLiabilityClaim cantu.claim = true ∧ curableReports cantu = [served]
 
-#claim "It is deficient as to him: it ties no breach to him" : isAdequate cantu = false
+#claim "Taken as tying no breach to him (the Court: \"perhaps\"), it is not yet adequate" :
+  isAdequate cantu = false
 
 #claim "Had he objected in time, a thirty-day extension was available" :
   dispose { cantu with objected := some (date 2020 3 9) } = .extensionAvailable

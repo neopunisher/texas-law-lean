@@ -12,17 +12,29 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: No rolling easement: after the storm the house is not on a public beach  
   `publicBeachOn afterRita house = some false`
+  — dated rule: checked against the text in force on 2005-09-24; the 22 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 2819: NR 61.0183, NR 61.025; 2009-06-19 H.B. 1445: NR 61.017; 2013-09-01 H.B. 3459: NR 61.016, NR 61.017, NR 61.0185; 2025-09-01 S.B. 2550: NR 61.025
 - ✓ proved: So no suit under § 61.018(a) lies to remove it on the strength of the old easement  
   `removableOn afterRita house = some false`
+  — dated rule: checked against the text in force on 2005-09-24; the 22 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 2819: NR 61.0183, NR 61.025; 2009-06-19 H.B. 1445: NR 61.017; 2013-09-01 H.B. 3459: NR 61.016, NR 61.017, NR 61.0185; 2025-09-01 S.B. 2550: NR 61.025
 - ✓ rejected by the court; the rules agree: The State's position: the house is now on a public beach because the easement moved with the line of vegetation  
   `publicBeachOn afterRita house = some true`
   — the rules give `some false`; the rejected result was `some true`
+  — dated rule: checked against the text in force on 2005-09-24; the 22 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 2819: NR 61.0183, NR 61.025; 2009-06-19 H.B. 1445: NR 61.017; 2013-09-01 H.B. 3459: NR 61.016, NR 61.017, NR 61.0185; 2025-09-01 S.B. 2550: NR 61.025
 - ✓ proved: What the case turns on: under a rolling-easement reading the same facts would give the State its result  
   `publicBeachOn afterRita house Carry.rolling = some true`
+  — dated rule: checked against the text in force on 2005-09-24; the 22 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 2819: NR 61.0183, NR 61.025; 2009-06-19 H.B. 1445: NR 61.017; 2013-09-01 H.B. 3459: NR 61.016, NR 61.017, NR 61.0185; 2025-09-01 S.B. 2550: NR 61.025
 - ✓ proved: An easement moves with gradual erosion without being proven again  
   `publicBeachOn afterRita houseIfEroded = some true`
+  — dated rule: checked against the text in force on 2005-09-24; the 22 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 2819: NR 61.0183, NR 61.025; 2009-06-19 H.B. 1445: NR 61.017; 2013-09-01 H.B. 3459: NR 61.016, NR 61.017, NR 61.0185; 2025-09-01 S.B. 2550: NR 61.025
 - ✓ proved: The wet beach is State-owned, so the public's use of it needs no proven easement  
   `publicBeachOn afterRita oldStrip = some true`
+  — dated rule: checked against the text in force on 2005-09-24; the 22 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 2819: NR 61.0183, NR 61.025; 2009-06-19 H.B. 1445: NR 61.017; 2013-09-01 H.B. 3459: NR 61.016, NR 61.017, NR 61.0185; 2025-09-01 S.B. 2550: NR 61.025
 
 ## TxLaw.Rules.NR.OpenBeaches
 
@@ -60,6 +72,8 @@ date 2005 9 24
 | `OpenBeaches.cn1_33a` | `false` | Tex. Const. art. I § 33(a) (added 3 November 2009): the constitutional "public beach", the state-owned beach and the larger area over which the public has a right. |
 | `OpenBeaches.publicBeachOn` | `some false` | § 61.001(8) as in force on day `d`. |
 | `OpenBeaches.removableOn` | `some false` | Whether a suit to remove the structure lies on day `d` (§ 61.018(a)). Give `house` when the structure is a house: (a-1) may then bar the suit. An order suspending suits under § 61.0185 is not modelled. |
+
+**Amended since 2005-09-24** (the storm moved the line of vegetation (Hurricane Rita, September 2005)); rows that take no date read today's text: 2007-09-01 H.B. 2819: NR 61.011, NR 61.018, NR 61.0183, NR 61.020, NR 61.025; 2009-05-19 H.B. 1213: NR 61.011; 2009-06-19 H.B. 1445: NR 61.017; 2009-06-19 H.B. 3461: NR 61.021; 2010-01-01 H.B. 770: NR 61.018; 2011-09-01 H.B. 2702: NR 61.018; 2013-05-24 H.B. 2623: NR 61.001, NR 61.011; 2013-09-01 H.B. 3459: NR 61.001, NR 61.011, NR 61.016, NR 61.017, NR 61.0171, NR 61.0185; 2015-09-01 S.B. 1296: NR 61.011; 2019-06-14 H.B. 1548: NR 61.011; 2023-09-01 H.B. 4559: NR 61.018; 2025-09-01 S.B. 2550: NR 61.025
 
 Open questions these results assume an answer to:
 

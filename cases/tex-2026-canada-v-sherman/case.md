@@ -33,8 +33,10 @@ advisory opinion and says nothing on the merits.
   The claim then only confirms that `other` is outside the list.
 - That § 101.112 adds no exemption is how `ChargingOrder.exempt` is defined,
   from § 101.112(e) and this decision: the Lean records the holding, it does not
-  derive it. `ChargingOrder.exemptByExclusivity` states Canada's reading, and
-  the module proves it would exempt every interest whatever other law says.
+  derive it. `ChargingOrder.exemptByExclusivity` states Canada's reading; that
+  it exempts every LLC membership interest whatever other law says is that
+  definition unfolded, not an argument against it. Likewise `permits` is
+  defined to give no answer for a trustee.
 - 11 U.S.C. and *Jim Ross Tires* are not in this project: their nodes quote the
   opinion.
 - The holding is only about § 101.112. Another exemption law could still reach
@@ -44,7 +46,8 @@ advisory opinion and says nothing on the merits.
 - *Klinek* presumed Texas law for California and North Carolina companies. The
   opinion does not say where DAD Drilling was formed.
 - Governing date: the petition was filed in 2023 (No. 23-30568); the day used
-  is nominal. §§ 101.112, 42.001 and 42.002 may be checked against the
-  checker's amendment list.
+  is nominal. § 101.112(g) took effect on 1 September 2023, after that day; the
+  Act (S.B. 2314) says it only clarifies existing law, and the Court quotes the
+  section with it. The checker's amendment list does not show it.
 
 Not legal advice.

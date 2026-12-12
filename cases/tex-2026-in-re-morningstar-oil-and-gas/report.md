@@ -12,7 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Delaware law governs the demand requirement  
   `lawFor txo Matter.demand = GoverningLaw.jurisdictionOfFormation`
-- ✓ proved: On an entity-level test the pleading is adequate  
+- ✓ proved: On an entity-level test the plaintiff may proceed, adequacy being apparently undisputed  
   `excused Test.entity pleading = some true`
 - ✓ proved: On a director-by-director test the result is not yet known  
   `excused Test.directorByDirector pleading = none`

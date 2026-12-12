@@ -10,11 +10,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Block, not the holding: date of birth is not excepted by § 552.117, even with an election  
+- ◌ stale, holds under today's text: Block, not the holding: date of birth is not excepted by § 552.117, even with an election  
   `excepted117 elected Info.dateOfBirth Record.governmentalBody asked = false`
-  — dated rule: checked against the text in force on 2005-12-31; the 1 later amendments to its sections are accounted for
-  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005
-- ✓ proved: Block, not the holding: nor confidential under § 552.1175 for an ordinary employee  
+  — amended since 2005-12-31 and not accounted for: 2007-09-01 H.B. 455: GV 552.117; 2009-06-04 S.B. 1068: GV 552.024; 2011-06-17 S.B. 1638: GV 552.024, GV 552.117; 2011-06-17 H.B. 1046: GV 552.117; 2011-09-01 S.B. 602: GV 552.117; 2013-09-01 S.B. 1368: GV 552.003; and 24 more
+  — other cited sections amended since: 2007-03-28 H.B. 2061: GV 552.147; 2007-06-15 H.B. 1141: TX 25.025; 2007-09-01 H.B. 455: GV 552.1175, TX 25.025; 2007-09-01 H.B. 41: TX 25.025; and 50 more
+- ◌ stale, holds under today's text: Block, not the holding: nor confidential under § 552.1175 for an ordinary employee  
   `confidential1175
     (let __src := elected;
     { ties := __src.ties, killedInLineOfDuty := __src.killedInLineOfDuty, deceased := __src.deceased,
@@ -24,15 +24,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       servedInCombatZone := __src.servedInCombatZone })
     Info.dateOfBirth Record.governmentalBody =
   false`
-  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005
-- ✓ proved: Block, not the holding: the home address of an employee who elected is excepted  
+  — amended since 2005-12-31 and not accounted for: 2007-09-01 H.B. 455: GV 552.117; 2009-06-04 S.B. 1068: GV 552.024; 2011-06-17 S.B. 1638: GV 552.024, GV 552.117; 2011-06-17 H.B. 1046: GV 552.117; 2011-09-01 S.B. 602: GV 552.117; 2013-09-01 S.B. 1368: GV 552.003; and 24 more
+  — other cited sections amended since: 2007-03-28 H.B. 2061: GV 552.147; 2007-06-15 H.B. 1141: TX 25.025; 2007-09-01 H.B. 455: GV 552.1175, TX 25.025; 2007-09-01 H.B. 41: TX 25.025; and 50 more
+- ◌ stale, holds under today's text: Block, not the holding: the home address of an employee who elected is excepted  
   `excepted117 elected Info.homeAddress Record.governmentalBody asked = true`
-  — dated rule: checked against the text in force on 2005-12-31; the 1 later amendments to its sections are accounted for
-  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005
-- ✓ proved: Block, not the holding: the home address of one who never chose is not  
+  — amended since 2005-12-31 and not accounted for: 2007-09-01 H.B. 455: GV 552.117; 2009-06-04 S.B. 1068: GV 552.024; 2011-06-17 S.B. 1638: GV 552.024, GV 552.117; 2011-06-17 H.B. 1046: GV 552.117; 2011-09-01 S.B. 602: GV 552.117; 2013-09-01 S.B. 1368: GV 552.003; and 24 more
+  — other cited sections amended since: 2007-03-28 H.B. 2061: GV 552.147; 2007-06-15 H.B. 1141: TX 25.025; 2007-09-01 H.B. 455: GV 552.1175, TX 25.025; 2007-09-01 H.B. 41: TX 25.025; and 50 more
+- ◌ stale, holds under today's text: Block, not the holding: the home address of one who never chose is not  
   `excepted117 silent Info.homeAddress Record.governmentalBody asked = false`
-  — dated rule: checked against the text in force on 2005-12-31; the 1 later amendments to its sections are accounted for
-  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005
+  — amended since 2005-12-31 and not accounted for: 2007-09-01 H.B. 455: GV 552.117; 2009-06-04 S.B. 1068: GV 552.024; 2011-06-17 S.B. 1638: GV 552.024, GV 552.117; 2011-06-17 H.B. 1046: GV 552.117; 2011-09-01 S.B. 602: GV 552.117; 2013-09-01 S.B. 1368: GV 552.003; and 24 more
+  — other cited sections amended since: 2007-03-28 H.B. 2061: GV 552.147; 2007-06-15 H.B. 1141: TX 25.025; 2007-09-01 H.B. 455: GV 552.1175, TX 25.025; 2007-09-01 H.B. 41: TX 25.025; and 50 more
 
 ## TxLaw.Rules.GV.PersonalInformationExceptions
 
@@ -81,7 +82,7 @@ date 2005 12 31
 | `PersonalInformationExceptions.judgeOrSpouse` | `false` | "a federal or state judge, or the spouse of a federal or state judge". "Federal judge" includes a bankruptcy judge (§ 25.025(a-1)(2)(C)). |
 | `PersonalInformationExceptions.appraisalAddressConfidential` | `false` | (b): the home address in appraisal records is confidential if the person is covered and either filed the comptroller's form ((c): good until rescinded) or is a judge or judge's spouse whose qualification the OCA has notified. |
 
-**Amended since 2005-12-31** (the payroll request was made (before the 2006 ruling; no day given)); rows that take no date read today's text: 2020-09-01 H.B. 25: EL 1.005
+**Amended since 2005-12-31** (the payroll request was made (before the 2006 ruling; no day given)); rows that take no date read today's text: 2007-03-28 H.B. 2061: GV 552.147; 2007-06-15 H.B. 1141: TX 25.025; 2007-09-01 H.B. 455: GV 552.117, GV 552.1175, TX 25.025; 2007-09-01 H.B. 41: TX 25.025; 2009-06-04 S.B. 1068: GV 552.024, GV 552.1175; 2009-09-01 S.B. 390: GV 552.1175, TX 25.025; 2009-09-01 H.B. 3544: GV 552.137; 2009-09-01 H.B. 559: TX 25.025; 2009-09-01 S.B. 1969: TX 25.025; 2009-09-01 S.B. 281: TX 25.025; 2011-06-17 S.B. 1638: GV 552.024, GV 552.117, GV 552.1175; 2011-06-17 H.B. 1046: GV 552.117, GV 552.1175, TX 25.025; and 47 more
 
 Open questions these results assume an answer to:
 

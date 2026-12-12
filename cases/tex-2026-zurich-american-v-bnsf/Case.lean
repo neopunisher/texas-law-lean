@@ -13,7 +13,7 @@ open TxLaw.Precedent.InsuranceLimits TxLaw.Precedent.Recoupment
 def node : TxLaw.Authority.Node :=
   { key := "tex-2026-zurich-american-v-bnsf", kind := .decision
     cite := "Zurich Am. Ins. Co. v. Burlington N. & Santa Fe Ry. Co., No. 25-0511 (Tex. Dec. 4, 2026)"
-    supplies := "Prolonged environmental exposure is one accident or occurrence in a policy period; paying the limits in settlement exhausts them and ends the duty to defend; without policy language an insurer may not recoup defense costs on a unilateral reservation."
+    supplies := "Under these policies' words, claims from prolonged asbestos exposure in the environment around one operation are one accident or occurrence in a policy period; settling claims for the limits exhausts them and ends the duty to defend; without policy language an insurer may not recoup defense costs on a unilateral reservation."
     source := "data/raw/scotx/2026-12-04/txt/250511.txt"
     words := "Applying the terms of the policies themselves, Zurich’s tender of more than $4.5 million to settle over a thousand claims against BNSF establishes that BNSF exhausted the policies’ limits. Zurich is not entitled to recoup defense costs it advanced under its unilateral reservation of rights."
     restsOn := ["242_SW3d_1", "262_SW3d_773", "881_SW2d_312", "52_SW3d_128", "246_SW3d_42"]

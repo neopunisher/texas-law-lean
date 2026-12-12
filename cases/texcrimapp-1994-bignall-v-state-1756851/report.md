@@ -12,21 +12,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Theft is a lesser included offense of aggravated robbery  
   `lesserIncluded theft aggravatedRobbery = true`
-  — amended since 1992-07-23 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 H.B. 3265: CR 37.07
-  — other cited sections amended since: 1993-08-30 (act): CR 37.071; 1993-08-30 H.B. 8: CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; and 16 more
+  — amended since 1992-07-23 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
+  — other cited sections amended since: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; and 59 more
 - ◌ stale, holds under today's text: Entitled to the instruction on theft  
   `defenseEntitled true theft aggravatedRobbery [noGun] = true`
-  — amended since 1992-07-23 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 H.B. 3265: CR 37.07
-  — other cited sections amended since: 1993-08-30 (act): CR 37.071; 1993-08-30 H.B. 8: CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; and 16 more
+  — amended since 1992-07-23 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
+  — other cited sections amended since: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; and 59 more
 - ◌ stale, holds under today's text: Entitled also where the threat goes with the gun (Miller, J., on rehearing)  
   `defenseEntitled true theft aggravatedRobbery [noGunNoThreat] = true`
-  — amended since 1992-07-23 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 H.B. 3265: CR 37.07
-  — other cited sections amended since: 1993-08-30 (act): CR 37.071; 1993-08-30 H.B. 8: CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; and 16 more
+  — amended since 1992-07-23 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
+  — other cited sections amended since: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; and 59 more
 - ◌ stale, holds under today's text: Court of appeals: no instruction on theft was owed  
   `defenseEntitled true theft aggravatedRobbery [noGun] = false`
   — the rules give `true`; the rejected result was `false`
-  — amended since 1992-07-23 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 H.B. 3265: CR 37.07
-  — other cited sections amended since: 1993-08-30 (act): CR 37.071; 1993-08-30 H.B. 8: CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; and 16 more
+  — amended since 1992-07-23 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
+  — other cited sections amended since: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; and 59 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -38,7 +38,9 @@ Facts as formalized:
   injury := 0,
   victim := "",
   elements := ["appropriates property without consent", "intent to deprive"],
-  attempt := false }
+  attempt := false,
+  averred := [],
+  injuryAverred := 0 }
 ```
 ```lean
 -- aggravatedRobbery : Offense
@@ -48,18 +50,20 @@ Facts as formalized:
   elements := ["appropriates property without consent", "intent to deprive",
                "threatens or places another in fear of imminent bodily injury or death",
                "uses or exhibits a deadly weapon"],
-  attempt := false }
+  attempt := false,
+  averred := [],
+  injuryAverred := 0 }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.s3709_1` | `true` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. |
+| `JuryChargeAndPunishment.s3709_1` | `true` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are only what the attempt avers was done. |
 | `JuryChargeAndPunishment.s3709_2` | `false` | art. 37.09(2): differs "only in the respect that a less serious injury or risk of injury to the same person, property, or public interest suffices". |
-| `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". |
+| `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". The states compared are those of § 6.02. *Moore v. State*, 969 S.W.2d 4 (1998), also counted the "sudden passion" of former Penal Code § 19.04; the words make that a further fact, so this does not. |
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
-| `JuryChargeAndPunishment.lesserIncluded` | `true` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). |
+| `JuryChargeAndPunishment.lesserIncluded` | `true` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. |
 
-**Amended since 1992-07-23** (the robbery of the Stop-N-Go); rows that take no date read today's text: 1993-08-30 (act): CR 37.071; 1993-08-30 H.B. 8: CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 1994-09-01 H.B. 1871: PE 15.01; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 H.B. 3265: CR 37.07; and 10 more
+**Amended since 1992-07-23** (the robbery of the Stop-N-Go); rows that take no date read today's text: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; and 56 more
 
 Open questions these results assume an answer to:
 

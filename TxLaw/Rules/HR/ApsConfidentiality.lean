@@ -51,8 +51,9 @@ def s101a : Info → Bool
   | .other => false
   | _ => true
 
-/-- § 48.101(b): the department may disclose only for a purpose consistent with
-chapter 48 and as its rules and federal law provide. -/
+/-- § 48.101(b): confidential information may be disclosed only for a purpose
+consistent with chapter 48 and as department or investigating state agency rule
+and federal law provide. -/
 def s101b (consistentWithChapter asRulesAndFederalLawProvide : Bool) : Bool :=
   consistentWithChapter && asRulesAndFederalLawProvide
 
@@ -62,7 +63,8 @@ structure Procedure where
   motionFiled : Bool := false
   /-- (c)(1): the request has been heard. -/
   hearingHeld : Bool := false
-  /-- (c)(2): notice of the hearing was served on the department. -/
+  /-- (c)(2): notice of the hearing was served on the department or
+  investigating state agency. -/
   noticeToDepartment : Bool := false
   /-- (c)(2): and on each interested party. -/
   noticeToInterestedParties : Bool := false

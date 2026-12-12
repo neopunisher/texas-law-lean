@@ -12,7 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: The jury's findings make out a dram shop claim against the store  
   `FurnishingAlcoholAndDramShop.b02 sale = true`
-  — amended since 1997-07-01 and not accounted for: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; 2015-09-01 H.B. 909: AL 106.06, AL 106.16; and 3 more
+  — amended since 1997-07-01 and not accounted for: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; and 4 more
   — other cited sections amended since: 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; 2013-09-01 H.B. 3307: AL 1.04; and 7 more
 - ◌ stale, holds under today's text: At 50 percent or less, F.F.P. owes only its proportionate share  
   `((List.range 51).all fun p =>
@@ -20,20 +20,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       ProportionateResponsibility.pctOf p (verdict p).damages) =
   true`
   — amended since 1997-07-01 and not accounted for: 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; 2021-09-01 H.B. 375: CP 33.013; and 1 more
-  — other cited sections amended since: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.011, CP 74.001, LA 401.011; 2005-09-01 H.B. 7: LA 401.011; and 9 more
+  — other cited sections amended since: 1997-09-01 (act): LA 401.011; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.017, CP 74.001, LA 401.011; and 10 more
 - ◌ stale, holds under today's text: Over 50 percent, F.F.P. owes all the recoverable damages  
   `((List.range' 51 50).all fun p =>
     ProportionateResponsibility.exposure (verdict p) (ffp p) == ProportionateResponsibility.s012 (verdict p)) =
   true`
   — amended since 1997-07-01 and not accounted for: 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; 2021-09-01 H.B. 375: CP 33.013; and 1 more
-  — other cited sections amended since: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.011, CP 74.001, LA 401.011; 2005-09-01 H.B. 7: LA 401.011; and 9 more
+  — other cited sections amended since: 1997-09-01 (act): LA 401.011; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.017, CP 74.001, LA 401.011; and 10 more
 - ◌ stale, holds under today's text: Court of appeals: the provider owes everything whatever its share  
   `((List.range 101).all fun p =>
     ProportionateResponsibility.exposure (verdict p) (ffp p) == ProportionateResponsibility.s012 (verdict p)) =
   true`
   — the rules give `false`; the rejected result was `true`
   — amended since 1997-07-01 and not accounted for: 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; 2021-09-01 H.B. 375: CP 33.013; and 1 more
-  — other cited sections amended since: 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.011, CP 74.001, LA 401.011; 2005-09-01 H.B. 7: LA 401.011; and 9 more
+  — other cited sections amended since: 1997-09-01 (act): LA 401.011; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; 2003-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.017, CP 74.001, LA 401.011; and 10 more
 
 ## TxLaw.Rules.AL.FurnishingAlcoholAndDramShop
 
@@ -84,7 +84,7 @@ Facts as formalized:
 | `FurnishingAlcoholAndDramShop.chapterClaim` | `true` | A statutory cause of action under chapter 2, by (b) or (c). |
 | `FurnishingAlcoholAndDramShop.c03` | `true` | § 2.03(c): chapter 2 "provides the exclusive cause of action for providing an alcoholic beverage to a person 18 years of age or older". |
 
-**Amended since 1997-07-01** (the collision (day of July 1997 not given)); rows that take no date read today's text: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2005-06-18 S.B. 1255: AL 1.04; 2005-09-01 H.B. 2868: AL 2.02; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; 2013-09-01 H.B. 3307: AL 1.04; 2013-09-01 S.B. 1090: AL 1.04; 2015-09-01 S.B. 1296: AL 1.04; 2015-09-01 H.B. 909: AL 106.06, AL 106.16; and 7 more
+**Amended since 1997-07-01** (the collision (day of July 1997 not given)); rows that take no date read today's text: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-06-18 S.B. 1255: AL 1.04; 2005-09-01 H.B. 2868: AL 2.02; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; 2013-09-01 H.B. 3307: AL 1.04; 2013-09-01 S.B. 1090: AL 1.04; 2015-09-01 S.B. 1296: AL 1.04; and 8 more
 
 Open questions these results assume an answer to:
 

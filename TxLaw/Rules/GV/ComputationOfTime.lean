@@ -37,7 +37,16 @@ define "month" as "a calendar month" and "year" as "a calendar year". Section
 applies to ... all civil statutes") does not reach; its only stated limit is
 "unless a different meaning is apparent from the context". How it bears on
 § 311.005(12) is not modelled. Also not modelled: any other statute or court
-rule with its own way of counting. This is a reading aid, not legal advice.
+rule with its own way of counting.
+
+**Do not date the end of a sentence or of community supervision with this
+file.** *Nesbit v. State*, 227 S.W.3d 64, 68-69 (Tex. Crim. App. 2007), held
+that such a restraint includes the first day it operates and excludes the
+anniversary: ten years of community supervision from 29 April 1994 ended on
+28 April 2004, a day before the date `yearsEnd` gives. That rule is not in the
+words of § 311.014 and is not modelled.
+
+This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.GV.ComputationOfTime
@@ -163,7 +172,9 @@ def weeksEnd (first : Day) (weeks : Nat) : Day := a first (def10 weeks)
 years by name; "12 consecutive months" counted from a particular day are
 counted as (c) counts months. This was first a choice; a published court of
 appeals opinion has since counted years this way
-(`CaseLaw.yearsCountedAsMonths_ruling`). -/
+(`CaseLaw.yearsCountedAsMonths_ruling`). Not the last day of a sentence or of
+community supervision, which *Nesbit v. State* (Tex. Crim. App. 2007) puts a
+day earlier. -/
 def yearsEnd (start : Date) (years : Nat) : Date := c start (def12 years)
 
 /-- (a) then (b): the last day of a period of `n` days from `first`.
@@ -576,9 +587,16 @@ def yearsCountedAsMonths_ruling : Ruling yearsCountedAsMonths where
     February 25, 2002, ended February 25, 2004, and the court held limitations ran on that \
     day. The court did not have a 29 February start; the end on 28 February follows from \
     (c)'s own clamp to the last day of a shorter concluding month once years are counted as \
-    months. No Supreme Court or Court of Criminal Appeals holding decides the point (Ex parte \
-    Vieira (Tex. Crim. App. 2023) reasoned the same way but left open whether (c) applies to \
-    criminal limitations), and no published court of appeals opinion found counts years another way."
+    months. No Supreme Court or Court of Criminal Appeals holding found adopts that count for \
+    periods of years generally (Ex parte Vieira (Tex. Crim. App. 2023) reasoned the same way \
+    but left open whether (c) applies to criminal limitations). For periods other than a \
+    restraint on liberty, no published court of appeals opinion found counts years another \
+    way. The answer does not reach the length of a restraint: Nesbit v. State, 227 S.W.3d 64, 68-69 (Tex. Crim. App. 2007), held \
+    that a sentence of imprisonment or a term of community supervision includes the first day \
+    its restrictions operate and excludes the anniversary, so ten years from April 29, 1994, \
+    ended April 28, 2004, not the April 29 that (c)'s same numerical day gives; Pino v. State, \
+    189 S.W.3d 911, 914-15 (Tex. App.—Texarkana 2006, no pet.), had held the same for \
+    deferred community supervision."
   changed := false
   currency := "§ 311.014 has not been amended since 1985. § 311.005 was amended by H.B. 229 \
     (89th Leg., eff. Sept. 1, 2025), which added definitions (14) to (20) of sex-related terms; \

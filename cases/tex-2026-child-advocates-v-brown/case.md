@@ -23,8 +23,10 @@ an evidentiary hearing.
 1. Child Advocates met its initial burden; it need not prove attribution
    conclusively.
 2. A lack of recollection raises no fact issue.
-3. Reversed and remanded to the court of appeals for Brown's other points
-   (lack of consideration, mediation condition, waiver).
+3. Reversed and remanded to the court of appeals to address Brown's other
+   challenges; the opinion singles out the mediation condition as one it did
+   not reach (fn. 2). Footnote 1 lists what she also argued against
+   arbitration: lack of consideration, the mediation condition and waiver.
 
 ## Formalization notes
 
@@ -42,6 +44,15 @@ an evidentiary hearing.
   on disk in describing what an opponent may attack.
 - `624_SW3d_199.txt` on disk is the dissent in *Aerotek*; the Court's opinion is
   `624_SW3d_199__4887612.txt`.
+- The opinion says *Aerotek* "explicitly recognized" social security numbers
+  and timestamps as among the security procedures "generally sufficient" to
+  provide the link between record and person (624 S.W.3d at 205-06). The
+  majority text on disk gives them as examples of what security procedures "may
+  include", "illustrative and not exclusive", and says it is the procedure's
+  efficacy that provides the link; "generally sufficient" is not there.
+- That a memory lapse, a bare denial and a lack of intent raise no fact issue
+  is how `factIssue` is defined: it states this opinion's holding, so the
+  claims about them apply it rather than derive it.
 - *Ridge* concerns a signature on paper and is from a court of appeals.
 - Not computed: Brown's remaining challenges, and whether the arbitration award
   stands.

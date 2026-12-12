@@ -49,8 +49,9 @@ def access : ApsConfidentiality.AccessOrder :=
   { reaches := [.report, .reporterIdentity, .investigationFile]
     recipientIsArmOfCourt := ElectronicDiscovery.isMaster examiner }
 
-/-- A motion and hearing with notice, but the order came before any review in
-camera or finding. -/
+/-- A motion and hearing, but the order came before any review in camera or
+finding. The opinion does not discuss notice; it is entered as given, so that
+the missing review alone decides. -/
 def procedure : ApsConfidentiality.Procedure :=
   { motionFiled := true, hearingHeld := true, noticeToDepartment := true,
     noticeToInterestedParties := true }

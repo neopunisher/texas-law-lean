@@ -13,8 +13,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Evidence sufficient for capital murder (§ 19.03(a)(1)); conviction affirmed  
   `CapitalMurder.gradeOn committed charge = some Grade.capital`
+  — dated rule: checked against the text in force on 2019-09-27; the 3 later amendments to its sections are accounted for
 - ✓ proved: Sentence of death affirmed: death was an available penalty  
   `CapitalMurder.deathAvailableOn committed charge = some true`
+  — dated rule: checked against the text in force on 2019-09-27; the 3 later amendments to its sections are accounted for
 - ✓ proved: The defendant was allotted fifteen peremptory challenges (art. 35.15(a))  
   `(JurySizeAndPeremptoryChallenges.base trial).eachDefendant = 15`
   — other cited sections amended since: 2025-01-01 H.B. 4504: CR 45A.159; 2025-12-04 H.B. 16: GV 25.0007
@@ -82,13 +84,18 @@ date 2019 9 27
 | `CapitalMurder.capitalOn` | `some true` | Capital murder as the text stood on the day of the offense. |
 | `CapitalMurder.gradeOn` | `some (Grade.capital)` | The grade as the text stood on the day of the offense. |
 | `CapitalMurder.grade` | `some (Grade.capital)` | The grade under today's text. |
-| `CapitalMurder.alternativeOn` | `PE.CapitalMurder.CapitalSentence.lifeWithoutParole` | The sentence that is not death, by the day of the offense: "life" before 1 September 2005; after, "life without parole", or "life" for one younger than 18 when the offense was committed. |
+| `CapitalMurder.alternativeOn` | `PE.CapitalMurder.CapitalSentence.lifeWithoutParole` | The sentence that is not death, by the day of the offense: "life" before 1 September 2005; after, "life without parole", or "life" for one younger than 18 when the offense was committed. The under-18 rule is that of SB 2 (2013), which reaches back to any case not final on 22 July 2013. The words of 2005 (SB 60) gave a juvenile life without parole, and those of 2009 (SB 839) did too unless the juvenile court had transferred the case; a conviction that was already final keeps them, and is not modelled. |
 | `CapitalMurder.deathAvailableOn` | `some true` | May death be imposed at all? The offense must be capital; the actor not "younger than 18 years" (§ 8.07(c); 17 before 1 September 2005); and the case not based solely on (a)(9) (CCP art. 37.071 § 1(b)). |
+| `CapitalMurder.deathAvailableIfNineAlwaysBars` | `some true` | The other way to read art. 37.071 § 1(b): its first clause ("A defendant who is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced to death") bars death whenever (a)(9) is proved, whatever else is. |
+
+**Amended since 2019-09-27** (the offense was committed); rows that take no date read today's text: 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; 2023-09-01 H.B. 1819: PE 8.07
 
 Open questions these results assume an answer to:
 
 - For § 19.03(a)(8) and (a)(9), is the age of the person murdered the age at the time of the actor's conduct or at the time of death?  
   *Assumed:* At the time of the conduct (`Death.age`).
+- Under art. 37.071 § 1(b), may death be imposed for a killing that is capital under § 19.03(a)(9) and also under another subdivision?  
+  *Assumed:* Yes: the bar is for a case based solely on (a)(9) (`deathAvailableOn`); the other reading is `deathAvailableIfNineAlwaysBars`.
 - For § 19.03(a)(7), must each of the killings be a murder under § 19.02(b)(1), or is it enough that one is and the others are murder under § 19.02(b) at all?  
   *Assumed:* Each must be (b)(1) (`a7`); the other reading is `a7AnyMurder`.
 

@@ -113,7 +113,7 @@ def shorthandDefined : Node :=
 def certifiedReporters : Node :=
   { key := "GV-154.101", kind := .statute
     cite := "Tex. Gov't Code § 154.101(f)"
-    supplies := "A deposition that is reported must be reported by a certified shorthand reporter, subject to the stated exceptions."
+    supplies := "As In re Hughey construes it: a deposition that is reported must be reported by a certified shorthand reporter, subject to the stated exceptions."
     source := "data/derived/text/GV.jsonl"
     words := "all depositions conducted in this state must be reported by a certified shorthand reporter."
     restsOn := ["GV-154.001"]

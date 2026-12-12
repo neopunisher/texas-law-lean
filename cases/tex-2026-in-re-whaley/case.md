@@ -48,12 +48,9 @@ admissions of breach or cause. Facial validity of the order was assumed.
   conclusive; it should not be read as a test for factual sufficiency generally.
 - Foreseeability and duty are entered as undisputed; the opinion does not
   discuss a dispute about them.
-
-## Doubts
-
-- Footnote 3 gives the fragment's displacement as 2.5 centimeters on the
-  2 August 2022 x-ray, 12.7 millimeters in January 2023 and 13 millimeters in
-  June 2023, a fall that sits oddly with testimony that the fragment "had
-  moved". The opinion does not explain it.
-- The jury was asked only about proximate cause of injury by negligence; the
-  opinion also calls it "the negligence question".
+- The claims about the verdict and the order restate the inputs: whether breach
+  and causation were controverted.
+- Whaley does not discuss adequacy of an appeal. `NewTrial.mandamusFacts` builds
+  it in: a new-trial order whose reason fails meets both mandamus requirements.
+  The relief (withdraw the order, render judgment on the verdict) is not
+  computed.

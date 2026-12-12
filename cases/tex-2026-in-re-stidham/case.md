@@ -33,8 +33,11 @@ waiver. The estoppel arguments were not reached.
 - Inputs: that the STATS claims would not exist but for the employment
   relationship (the opinion finds it for interference, participation in a
   fiduciary breach and trade secrets, and says the rest derive from them); that
-  the waiver is valid (Weldfit conceded it as to Stidham and did not contest
-  knowing and voluntary execution).
+  the waiver is valid (Weldfit conceded it as to Stidham; the opinion mentions no
+  challenge to its knowing and voluntary execution).
+- That a contracting party needs no clear statement of third-party benefit is
+  how `Waiver.mayEnforce` is defined; the clear-statement and consideration
+  claims restate that and the inputs.
 - Not modeled: whether STATS could enforce the waiver itself, through estoppel
   or otherwise. The Court did not decide it.
 - The day of signing is not stated; 1 January 2023 stands for 2023.
@@ -44,6 +47,7 @@ waiver. The estoppel arguments were not reached.
 - The quoted waiver ends by referring to "any controversy involving Company and
   Employer", although the opinion says both words mean Weldfit: apparently a
   drafting slip in the contract, or a misquotation of "Employee".
-- Utica construed "arising out of" in an insurance exclusion by contrast with
-  "due to"; the Court carries the but-for meaning over to a jury waiver without
-  remarking on the difference. Utica does say what it is cited for.
+- Utica's question was what "due to" meant in an insurance exclusion; it gave
+  "arising out of", used in other exclusions, its but-for meaning by way of
+  contrast. The Court applies that meaning to a jury waiver. Utica does say what
+  it is cited for.

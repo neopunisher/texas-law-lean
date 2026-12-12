@@ -37,8 +37,11 @@ Results checked:
 
 - The date of the fall is not stated; 1 January 2020 stands in.
 - Which kind of right each clause gives is contract construction, a question of
-  law, and is an input. So the first claim tests the rule that no number of
-  other rights adds up to control, not the construction itself.
+  law, and is an input. So the first claim shows only that, in this model, rights
+  of other kinds give no control however many there are; it does not test the
+  construction, which is the heart of the decision.
+- Claims 2 to 4 apply a rule's own definition to one clause of the kind it
+  names. They record how the clauses were classified and prove nothing more.
 - The "solely responsible" clauses and the greater-duty conflicts clause inform
   the construction and are not separate inputs.
 - Actual control is not formalized; the Court left it open.
@@ -46,6 +49,7 @@ Results checked:
 
 ## Analysis
 
-The opinion describes the third provision relied on below as Baird's right to
-"take corrective action", but the clause it quotes lets Baird only stop the work
-until Amos takes corrective action.
+No error found. The opinion reports the court of appeals' third ground as a
+right to "take corrective action" and then quotes the clause, which lets Baird
+stop the work until Amos takes corrective action; the Court answers it on that
+basis.

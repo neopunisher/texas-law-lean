@@ -14,11 +14,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `IN.InsurancePromptPayment.s058 IN.InsurancePromptPayment.OtherStatutes.thisSubchapterCounts cal claim = false`
   — the rules give `true`, the claim says `false`
   — amended since 2002-09-10 and not accounted for: 2005-04-01 (act): IN 542.055, IN 542.056, IN 542.057, IN 542.058, IN 542.060; 2009-06-19 S.B. 1812: IN 542.058; 2017-09-01 H.B. 1774: IN 542.060
-  — other cited sections amended since: 2003-06-20 (act): FI 304.003; 2003-09-01 (act): FI 304.003; 2005-04-01 (act): IN 30.002, IN 542.051, IN 542.053, IN 542.054, IN 542.059; 2005-09-01 H.B. 955: FI 304.003; and 5 more
+  — other cited sections amended since: 2003-06-01 (act): IN 30.002; 2003-06-20 (act): FI 304.003; 2003-09-01 (act): FI 304.003; 2005-04-01 (act): IN 30.002, IN 542.051, IN 542.053, IN 542.054, IN 542.059; and 6 more
 - ◌ stale, holds under today's text: The 60-day deadline of § 542.058(a) was missed  
   `IN.InsurancePromptPayment.s058_a60 cal claim = false`
   — amended since 2002-09-10 and not accounted for: 2005-04-01 (act): IN 542.055, IN 542.056, IN 542.057, IN 542.058, IN 542.060; 2009-06-19 S.B. 1812: IN 542.058; 2017-09-01 H.B. 1774: IN 542.060
-  — other cited sections amended since: 2003-06-20 (act): FI 304.003; 2003-09-01 (act): FI 304.003; 2005-04-01 (act): IN 30.002, IN 542.051, IN 542.053, IN 542.054, IN 542.059; 2005-09-01 H.B. 955: FI 304.003; and 5 more
+  — other cited sections amended since: 2003-06-01 (act): IN 30.002; 2003-06-20 (act): FI 304.003; 2003-09-01 (act): FI 304.003; 2005-04-01 (act): IN 30.002, IN 542.051, IN 542.053, IN 542.054, IN 542.059; and 6 more
 
 ## TxLaw.Rules.IN.InsurancePromptPayment
 
@@ -78,7 +78,7 @@ TxLaw.Rules.IN.InsurancePromptPayment.OtherStatutes.thisSubchapterCounts
 | `InsurancePromptPayment.compliant` | `false` | "in compliance with this subchapter", as far as these sections go. |
 | `InsurancePromptPayment.s060_applies` | `true` | § 542.060(a), (c), the condition both share: "an insurer that is liable for a claim under an insurance policy is not in compliance with this subchapter". |
 
-**Amended since 2002-09-10** (the claims were received (September 2002)); rows that take no date read today's text: 2003-06-20 (act): FI 304.003; 2003-09-01 (act): FI 304.003; 2005-04-01 (act): IN 30.002, IN 542.051, IN 542.053, IN 542.054, IN 542.055, IN 542.056, IN 542.057, IN 542.058, IN 542.059, IN 542.060; 2005-09-01 H.B. 955: FI 304.003; 2005-09-01 S.B. 1450: FI 304.003; 2005-09-01 H.B. 2018: IN 542.053; 2007-04-01 H.B. 2017: IN 30.002; 2009-04-01 H.B. 2636: IN 30.002, IN 542.053; 2009-06-19 S.B. 1812: IN 542.058; 2017-09-01 H.B. 1774: IN 542.060, IN 542A.001, IN 542A.002
+**Amended since 2002-09-10** (the claims were received (September 2002)); rows that take no date read today's text: 2003-06-01 (act): IN 30.002; 2003-06-20 (act): FI 304.003; 2003-09-01 (act): FI 304.003; 2005-04-01 (act): IN 30.002, IN 542.051, IN 542.053, IN 542.054, IN 542.055, IN 542.056, IN 542.057, IN 542.058, IN 542.059, IN 542.060; 2005-09-01 H.B. 955: FI 304.003; 2005-09-01 S.B. 1450: FI 304.003; 2005-09-01 H.B. 2018: IN 542.053; 2007-04-01 H.B. 2017: IN 30.002; 2009-04-01 H.B. 2636: IN 30.002, IN 542.053; 2009-06-19 S.B. 1812: IN 542.058; 2017-09-01 H.B. 1774: IN 542.060, IN 542A.001, IN 542A.002
 
 Open questions these results assume an answer to:
 

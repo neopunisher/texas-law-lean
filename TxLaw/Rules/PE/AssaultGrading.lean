@@ -27,6 +27,11 @@ is not written here; never read `notModelled` as an acquittal).
   (*Alvarez v. State*, 566 S.W.2d 612 (1978), linoleum knife).
 * "14 years of age or younger" takes in the whole of the fourteenth year
   (*Phillips v. State*, 588 S.W.2d 378 (1979)). Ages are completed years.
+* Before 1 September 1989, "by act or omission" in § 22.04 did not itself give
+  anyone a duty: § 6.01(c) asked for a statute that did, and having taken on a
+  victim's care was not enough (*Billingslea v. State*, 780 S.W.2d 271 (1989);
+  *Florio v. State*, 784 S.W.2d 415 (1990)). So `s2204b` counts `assumedCare`
+  only from 1989, and `legalDuty` before then means a statutory duty.
 
 **Where the text of a day comes from.** The 1 September 1994 text of all three
 sections from the enrolled S.B. 1067 (73rd Legislature); later changes from
@@ -34,10 +39,17 @@ the struck and underlined words of the enrolled bills in
 `data/raw/session-laws`. The 1974 texts of § 22.02 (to 31 August 1979) and
 § 22.04 (to 28 August 1977) are as quoted in *Allen v. State* (1976), *Teal v.
 State* (1976), *Vaughn v. State* (1975) and *Montelongo v. State* (1984).
+The § 22.04 text of 1 September 1991 to 31 August 1994 is S.B. 1067 with its
+underlined words taken out and its struck words put back. For the elements of §
+22.04 before that, subsection (a) of 1977, 1979 and 1981 and subsections (a),
+(b) and (d) of 1989 are as quoted in *Cockrell v. State*, No. PD-0760-24 (Tex.
+Crim. App. Aug. 20, 2025) (Finley, J., dissenting); *Florio* quotes the 1981 (a)
+to the same effect.
 
 **Not modelled** (`notModelled`): any § 22.01 grade before 1 September 1994;
-§ 22.02 from 1 September 1979, and § 22.04 from 29 August 1977, to 31 August
-1994; omissions under the 1974 § 22.04. From 1 September 1995 to 31 August
+§ 22.02 from 1 September 1979 to 31 August 1994; the grade under § 22.04 from
+29 August 1977 to 31 August 1991 (its punishment subsections are not at hand;
+the elements, `s2204a`, are written); omissions under the 1974 § 22.04. From 1 September 1995 to 31 August
 2003 the 1995 ch. 659 and 1999 ch. 1158 amendments to § 22.01 were not read,
 so a family-violence prior, a government contractor, a security officer or a
 sports participant in that window is `notModelled`.
@@ -90,10 +102,13 @@ structure Injury where
   protractedLossOrImpairment : Bool := false
   /-- "Serious mental deficiency, impairment, or injury", § 22.04(a)(2). -/
   seriousMental : Bool := false
-  /-- "Serious physical ... deficiency or impairment" and "deformity": words of
-  the 1974 § 22.04 only. -/
+  /-- "Serious physical ... deficiency or impairment" and "deformity": words of §
+  22.04 before 1 September 1994. -/
   seriousPhysicalDeficiency : Bool := false
   deformity : Bool := false
+  /-- "Disfigurement", serious or not: § 22.04 from 29 August 1977 to 31 August
+  1994. -/
+  disfigurement : Bool := false
   /-- "A traumatic brain or spine injury", § 22.02(b)(1)(B). -/
   brainOrSpineInjury : Bool := false
   /-- "... that results in a persistent vegetative state or irreversible paralysis". -/
@@ -573,7 +588,8 @@ structure Care where
   /-- (b)(1): "the actor has a legal or statutory duty to act". -/
   legalDuty : Bool := false
   /-- (b)(2), (d): acted so that a reasonable person would conclude the actor
-  "accepted responsibility for protection, food, shelter, or medical care". -/
+  "accepted responsibility for protection, food, shelter, or medical care"
+  (before 1994 "... food, shelter, and medical care"). Counts from 1989. -/
   assumedCare : Bool := false
   /-- (a-1): owner, operator or employee of a group home, nursing facility or
   other institutional care facility. -/
@@ -600,50 +616,32 @@ structure Care where
   gaveNoticeOfEndingCare : Bool := false
   deriving DecidableEq, Repr
 
-/-- A "child, elderly individual, or disabled individual". -/
+/-- A "child, elderly individual, or disabled individual" on day `d`: a child
+from 1974, an elderly individual from 1 September 1981, and a disabled
+("invalid" until 1 September 1994) individual from 1 September 1989. -/
 def protectedPerson (v : Victim) (d : Day := current) : Bool :=
-  child v || elderly v || disabled v d
+  child v || (since (date 1981 9 1) d && elderly v) || (since (date 1989 9 1) d && disabled v d)
 
 /-- (a)(1), (2): "serious bodily injury" or "serious mental deficiency,
 impairment, or injury". -/
 def seriousHarm (i : Injury) : Bool := seriousBodilyInjury i || i.seriousMental
 
-/-- (b): an omission counts if there is a duty to act or care was assumed. -/
-def s2204b (c : Care) : Bool := c.legalDuty || c.assumedCare
+/-- The serious results of day `d`. Before 1 September 1994 also "serious
+physical ... deficiency or impairment" and "disfigurement or deformity", graded
+with serious bodily injury. -/
+def seriousHarmOn (d : Day) (i : Injury) : Bool :=
+  seriousHarm i ||
+    (!since (date 1994 9 1) d && (i.seriousPhysicalDeficiency || i.disfigurement || i.deformity))
 
-/-- (a): "intentionally, knowingly, recklessly, or with criminal negligence, by
-act or intentionally, knowingly, or recklessly by omission, causes" the harm. -/
-def s2204a (x : Facts) (c : Care := {}) (d : Day := current) : Bool :=
-  protectedPerson x.victim d && (seriousHarm x.injury || bodilyInjury x.injury) &&
-    if c.byOmission then atLeastReckless x.injuryMens && s2204b c else x.injuryMens.isSome
+/-- A result § 22.04(a) names on day `d`, from 29 August 1977. "Bodily injury"
+was added on 27 August 1979. -/
+def namedHarm (i : Injury) (d : Day := current) : Bool :=
+  seriousHarmOn d i || (since (date 1979 8 27) d && bodilyInjury i)
 
-/-- (a-1): facility staff who, "intentionally, knowingly, recklessly, or with
-criminal negligence by omission", cause the harm to a resident (2005). -/
-def s2204a_1 (x : Facts) (c : Care) (d : Day := current) : Bool :=
-  since (date 2005 9 1) d && c.facilityStaff && c.victimIsResident && c.byOmission &&
-    protectedPerson x.victim d && (seriousHarm x.injury || bodilyInjury x.injury) &&
-    x.injuryMens.isSome
-
-/-- A defense of § 22.04(i), (k), (l) or (m) is made out. (l)(3), not more than
-three years older than a child victim, dates from 2005; (m) from 2015. -/
-def defended (x : Facts) (c : Care) (d : Day := current) : Bool :=
-  c.medicalCare || c.religiousHealing ||
-    (c.byOmission && c.abusedAndUnableToPrevent && c.noUnreportedEarlierInjury) ||
-    (since (date 2005 9 1) d && child x.victim && decide (c.actorAge ≤ x.victim.age + 3)) ||
-    (since (date 2015 9 1) d && c.couldNotKnowDisabled && !child x.victim && !elderly x.victim) ||
-    (c.byOmission && c.assumedCare && !c.legalDuty && !c.facilityStaff &&
-      c.gaveNoticeOfEndingCare)
-
-/-- (e)–(g): the grade from the harm and the mental state. -/
-def injuryBand (x : Facts) (c : Care) (d : Day := current) : Grade :=
-  if x.injuryMens == some .criminalNegligence then .stateJail
-  else if seriousHarm x.injury then
-    if intentOrKnow x.injuryMens then .first else .second
-  else if intentOrKnow x.injuryMens then
-    if since (date 2009 6 11) d && c.directCareAtCenter && disabled x.victim d &&
-        s2204a x c d then .second
-    else .third
-  else .stateJail
+/-- (b): an omission counts if there is a duty to act or, from 1 September 1989,
+care was assumed. -/
+def s2204b (c : Care) (d : Day := current) : Bool :=
+  c.legalDuty || (since (date 1989 9 1) d && c.assumedCare)
 
 /-- The 1974 § 22.04(a): conduct "that causes serious bodily injury, serious
 physical or mental deficiency or impairment, or deformity to a child who is 14
@@ -653,13 +651,62 @@ def s2204a_1974 (x : Facts) : Bool :=
     (seriousBodilyInjury x.injury || x.injury.seriousPhysicalDeficiency ||
       x.injury.seriousMental || x.injury.deformity)
 
+/-- (a): "intentionally, knowingly, recklessly, or with criminal negligence, by
+act or intentionally, knowingly, or recklessly by omission, causes" the harm.
+Before 1 September 1989 the words were "by act or omission", so a negligent
+omission counted. Before 29 August 1977 this is the 1974 text for an act;
+`false` there for an omission means not written, not an acquittal. -/
+def s2204a (x : Facts) (c : Care := {}) (d : Day := current) : Bool :=
+  if !since (date 1977 8 29) d then !c.byOmission && s2204a_1974 x
+  else
+    protectedPerson x.victim d && namedHarm x.injury d &&
+      if c.byOmission then
+        (if since (date 1989 9 1) d then atLeastReckless x.injuryMens else x.injuryMens.isSome) &&
+          s2204b c d
+      else x.injuryMens.isSome
+
+/-- (a-1): facility staff who, "intentionally, knowingly, recklessly, or with
+criminal negligence by omission", cause the harm to a resident (2005). -/
+def s2204a_1 (x : Facts) (c : Care) (d : Day := current) : Bool :=
+  since (date 2005 9 1) d && c.facilityStaff && c.victimIsResident && c.byOmission &&
+    protectedPerson x.victim d && (seriousHarm x.injury || bodilyInjury x.injury) &&
+    x.injuryMens.isSome
+
+/-- A defense of § 22.04(i), (k), (l) or (m) is made out. (l)(2), the victim of
+family violence, dates from 1 September 1994; (l)(3), not more than three years
+older than a child victim, from 2005; (m) from 2015. -/
+def defended (x : Facts) (c : Care) (d : Day := current) : Bool :=
+  c.medicalCare || c.religiousHealing ||
+    (since (date 1994 9 1) d && c.byOmission && c.abusedAndUnableToPrevent &&
+      c.noUnreportedEarlierInjury) ||
+    (since (date 2005 9 1) d && child x.victim && decide (c.actorAge ≤ x.victim.age + 3)) ||
+    (since (date 2015 9 1) d && c.couldNotKnowDisabled && !child x.victim && !elderly x.victim) ||
+    (c.byOmission && c.assumedCare && !c.legalDuty && !c.facilityStaff &&
+      c.gaveNoticeOfEndingCare)
+
+/-- (e)–(g): the grade from the harm and the mental state, from 1 September 1991.
+Until 31 August 1994: reckless serious harm third degree; reckless bodily injury,
+and any criminal negligence, Class A misdemeanor. -/
+def injuryBand (x : Facts) (c : Care) (d : Day := current) : Grade :=
+  if x.injuryMens == some .criminalNegligence then
+    if since (date 1994 9 1) d then .stateJail else .classA
+  else if seriousHarmOn d x.injury then
+    if intentOrKnow x.injuryMens then .first
+    else if since (date 1994 9 1) d then .second else .third
+  else if intentOrKnow x.injuryMens then
+    if since (date 2009 6 11) d && c.directCareAtCenter && disabled x.victim d &&
+        s2204a x c d then .second
+    else .third
+  else if since (date 1994 9 1) d then .stateJail
+  else .classA
+
 /-- Injury to a child, elderly or disabled individual on day `d`. -/
 def injuryGradeOn (d : Day) (x : Facts) (c : Care := {}) : Outcome :=
   if !since (date 1974 1 1) d then .notModelled
   else if !since (date 1977 8 29) d then
     if c.byOmission then .notModelled
     else if s2204a_1974 x then .offense .second else .noOffense
-  else if !since (date 1994 9 1) d then .notModelled
+  else if !since (date 1991 9 1) d then .notModelled
   else if !(s2204a x c d || s2204a_1 x c d) then .noOffense
   else if defended x c d then .noOffense
   else .offense (injuryBand x c d)
@@ -672,7 +719,7 @@ def injuryGrade (x : Facts) (c : Care := {}) : Outcome := injuryGradeOn current 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.PE, "22.01"), (.PE, "22.02"), (.PE, "22.04"), (.PE, "22.06"), (.PE, "1.07"),
-   (.PE, "6.03"), (.PE, "20.05"), (.PE, "25.07"), (.PE, "25.072"), (.PE, "25.11"),
+   (.PE, "6.01"), (.PE, "6.03"), (.PE, "20.05"), (.PE, "25.07"), (.PE, "25.072"), (.PE, "25.11"),
    (.FA, "71.0021"), (.FA, "71.003"), (.FA, "71.005")]
 
 #guard citesExist cites
@@ -850,6 +897,35 @@ example :
     injuryGrade { x with injuryMens := some .criminalNegligence }
       { byOmission := true, facilityStaff := true, victimIsResident := true }
       = .offense .stateJail := by decide
+
+-- *Florio v. State* (1990), conduct of June 1985: having taken on a child's care
+-- gave no duty, so the omission was outside § 22.04; from September 1989 it is
+-- within. A negligent omission under a statutory duty counted until then.
+example :
+    let x : Facts := {
+      injury := { substantialRiskOfDeath := true }, injuryMens := some .knowing,
+      victim := { age := 4 } }
+    let n : Facts := { x with injuryMens := some .criminalNegligence }
+    let assumed : Care := { byOmission := true, assumedCare := true }
+    let duty : Care := { byOmission := true, legalDuty := true }
+    s2204a x assumed (date 1985 6 15) = false ∧ s2204a x assumed (date 1989 9 1) = true ∧
+    s2204a n duty (date 1989 8 31) = true ∧ s2204a n duty (date 1989 9 1) = false := by decide
+
+-- The grades of 1 September 1991 to 31 August 1994, and "disfigurement", dropped
+-- in 1994.
+example :
+    let s : Facts := { injury := { substantialRiskOfDeath := true }, victim := { age := 3 } }
+    let b : Facts := { injury := { pain := true }, victim := { age := 3 } }
+    let m : Facts := {
+      injury := { disfigurement := true }, injuryMens := some .knowing, victim := { age := 3 } }
+    injuryGradeOn (date 1991 8 31) { s with injuryMens := some .reckless } = .notModelled ∧
+    injuryGradeOn (date 1991 9 1) { s with injuryMens := some .reckless } = .offense .third ∧
+    injuryGradeOn (date 1994 9 1) { s with injuryMens := some .reckless } = .offense .second ∧
+    injuryGradeOn (date 1992 1 1) { b with injuryMens := some .reckless } = .offense .classA ∧
+    injuryGradeOn (date 1992 1 1) { s with injuryMens := some .criminalNegligence }
+      = .offense .classA ∧
+    injuryGradeOn (date 1994 8 31) m = .offense .first ∧
+    injuryGradeOn (date 1994 9 1) m = .noOffense := by decide
 
 -- A fifteen-year-old is no child, and before 2015 an autism diagnosis alone did
 -- not make anyone a disabled individual.

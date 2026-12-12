@@ -17,7 +17,8 @@ def omitted : Instruction := { subject := .lawOfTheCase }
 
 /-- Raised for the first time on appeal. The paragraph did apply law to facts,
 and on the theory alleged, so neither of those two flags is set. -/
-def evans : Review := { trial := tried, appealDecided := date 1980 9 17 }
+def evans : Review :=
+  { trial := tried, appealDecided := date 1980 9 17, elementOmitted := true }
 
 #rules omitted
 #rules evans

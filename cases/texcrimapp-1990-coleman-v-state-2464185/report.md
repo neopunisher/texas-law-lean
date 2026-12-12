@@ -12,13 +12,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The parole instruction under art. 37.07, § 4 as then enacted was not lawfully owed  
   `paroleCharge offense trialDay aggravatedRobberyCount = ParoleCharge.notOwed`
-  — dated rule: checked against the text in force on 1986-06-01; the 53 later amendments to its sections are accounted for
-  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, PE 71.02, PE 8.07; and 20 more
+  — dated rule: checked against the text in force on 1986-06-01; the 132 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 63 more
 - ✓ rejected by the court; the rules agree: Court of appeals: the § 4 instruction was one the court could give  
   `paroleCharge offense trialDay aggravatedRobberyCount = ParoleCharge.halfOrThirty`
   — the rules give `CR.JuryChargeAndPunishment.ParoleCharge.notOwed`; the rejected result was `CR.JuryChargeAndPunishment.ParoleCharge.halfOrThirty`
-  — dated rule: checked against the text in force on 1986-06-01; the 53 later amendments to its sections are accounted for
-  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, PE 71.02, PE 8.07; and 20 more
+  — dated rule: checked against the text in force on 1986-06-01; the 132 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 63 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -52,10 +52,10 @@ date 1986 6 1
 | `JuryChargeAndPunishment.s3707_4a` | `true` | § 4(a): organized crime (from S.B. 549, 1 September 2013) and art. 42A.054 offenses, "unless the defendant has been convicted of an offense under Section 21.02 ..., 22.021 ... (f) ..., or a capital felony". |
 | `JuryChargeAndPunishment.s3707_4b` | `false` | § 4(b): first degree, enhancement under § 12.42(b)–(d), or an undesignated felony of more than 60 years, unless § 21.02(h) or art. 42A.054. |
 | `JuryChargeAndPunishment.s3707_4c` | `false` | § 4(c): second or third degree, enhancement under § 12.42(a), or an undesignated felony of 60 years or less, unless art. 42A.054. A state jail felony is left out: see `stateJailGetsNoParoleCharge`. |
-| `JuryChargeAndPunishment.paroleText` | `CR.JuryChargeAndPunishment.ParoleCharge.halfOrThirty` | The instruction the statute's words select. **A choice:** (a), the more particular, before (b); (b) before (c) when an enhancement raises the range. |
+| `JuryChargeAndPunishment.paroleText` | `CR.JuryChargeAndPunishment.ParoleCharge.quarterOrFifteenNoCredit` | The instruction the statute's words select, with the § 4(a) fraction in force for the offense date (S.B. 1067 §§ 5.02, 5.09). **A choice:** (a), the more particular, before (b); (b) before (c) when an enhancement raises the range. |
 | `JuryChargeAndPunishment.paroleCharge` | `CR.JuryChargeAndPunishment.ParoleCharge.notOwed` | The instruction lawfully owed at a trial held on `trial`. § 4 as first enacted (1985) violated the Texas Constitution (*Rose v. State*, 752 S.W.2d 529); after art. IV, § 11(a) was amended it was reenacted effective 7 November 1989. Error under the struck statute was reviewed for harm beyond a reasonable doubt, not under art. 36.19. |
 
-**Amended since 1986-06-01** (the trial (stand-in: between the offense and the 1987 appeal)); rows that take no date read today's text: 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071; 1993-08-30 H.B. 8: CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 1994-09-01 H.B. 1871: PE 15.01; and 17 more
+**Amended since 1986-06-01** (the trial (stand-in: between the offense and the 1987 appeal)); rows that take no date read today's text: 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; and 63 more
 
 Open questions these results assume an answer to:
 

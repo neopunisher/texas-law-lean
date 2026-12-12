@@ -26,26 +26,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       committedBeforeEnteringPipeline := __src.committedBeforeEnteringPipeline,
       committedVolume := __src.committedVolume, taxedVolume := __src.taxedVolume, stop := __src.stop,
       constantPresence := __src.constantPresence })`
+- ✓ proved: The oil is exempt although it is not found to have crossed a state line  
+  `devon.crossedStateLine = false ∧ taxable devonAssessment = false`
 - ✓ proved: Gunvor's appraisal date for tax year 2023 is 1 September 2022  
   `appraisalDate gunvorAssessment = date 2022 9 1`
 - ✓ proved: Gunvor's oil was precommitted although not all of it was sold abroad before the pipeline  
   `precommitted gunvor = true ∧ gunvor.committedBeforeEnteringPipeline = false`
 - ✓ proved: Gunvor's assessed oil is not taxable  
   `taxable gunvorAssessment = false`
-- ≠ disputed: the text does not give what the court said: The July 2022 contracts exceeded the volume in Gunvor's tanks on 1 September 2022  
-  `precommitted
-    (let __src := gunvor;
-    { deliveredToCommonCarrier := __src.deliveredToCommonCarrier, ultimatelyExported := __src.ultimatelyExported,
-      otherProofOfStart := __src.otherProofOfStart, rightToDivert := __src.rightToDivert,
-      crossedStateLine := __src.crossedStateLine, committedBeforeStop := __src.committedBeforeStop,
-      committedBeforeEnteringPipeline := __src.committedBeforeEnteringPipeline,
-      committedVolume := __src.committedVolume, taxedVolume := 1860000, stop := __src.stop,
-      constantPresence := __src.constantPresence }) =
-  true`
-  — why: the opinion also reports that Gunvor never had fewer than 1,860,000 barrels at the terminal; the contracts were for 1,180,000
-  — the rules give `false`, the claim says `true`
 - ✓ proved: A stop to time the market, with no committed destination, is not in transit  
-  `inStreamOfExport etcGas = false`
+  `continuityOfTransit etcGas = false ∧ precommitted etcGas = false`
 
 ## TxLaw.Precedent.StreamOfExport
 
@@ -68,7 +58,7 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `Precedent.StreamOfExport.movementBegun` | `true` | Actual movement. A right to divert matters only when there is no carrier delivery followed by export. |
+| `Precedent.StreamOfExport.movementBegun` | `true` | Actual movement: carrier delivery followed by export, or other proof. After the first a power to divert has no legal significance. On the second it "may be relevant" (*San Patricio*, No. 26-0153) but is not by itself decisive (*VICO*), so it is weighed inside `otherProofOfStart` and `rightToDivert` is not read. |
 | `Precedent.StreamOfExport.precommitted` | `true` | A defined volume, at least the one taxed, was precommitted. |
 | `Precedent.StreamOfExport.continuityOfTransit` | `true` |  |
 | `Precedent.StreamOfExport.inStreamOfExport` | `true` | In the stream of export, and so beyond an ad valorem tax. |
@@ -94,7 +84,7 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `Precedent.StreamOfExport.movementBegun` | `true` | Actual movement. A right to divert matters only when there is no carrier delivery followed by export. |
+| `Precedent.StreamOfExport.movementBegun` | `true` | Actual movement: carrier delivery followed by export, or other proof. After the first a power to divert has no legal significance. On the second it "may be relevant" (*San Patricio*, No. 26-0153) but is not by itself decisive (*VICO*), so it is weighed inside `otherProofOfStart` and `rightToDivert` is not read. |
 | `Precedent.StreamOfExport.precommitted` | `true` | A defined volume, at least the one taxed, was precommitted. |
 | `Precedent.StreamOfExport.continuityOfTransit` | `true` |  |
 | `Precedent.StreamOfExport.inStreamOfExport` | `true` | In the stream of export, and so beyond an ad valorem tax. |

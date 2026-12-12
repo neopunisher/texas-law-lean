@@ -10,19 +10,27 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Possession of the toolbox methamphetamine is not a lesser-included offense  
+- ◌ stale, holds under today's text: Possession of the toolbox methamphetamine is not a lesser-included offense  
   `JuryChargeAndPunishment.lesserIncluded toolboxPossession charged = false`
-- ✓ proved: Simple possession of the same drugs is included in possession with intent to deliver  
+  — amended since 2000-06-15 and not accounted for: 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; and 3 more
+  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 51 more
+- ◌ stale, holds under today's text: Simple possession of the same drugs is included in possession with intent to deliver  
   `JuryChargeAndPunishment.lesserIncluded backpackPossession charged = true`
-- ✓ proved: No lesser-included instruction was due, though requested  
+  — amended since 2000-06-15 and not accounted for: 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; and 3 more
+  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 51 more
+- ◌ stale, holds under today's text: No lesser-included instruction was due, though requested  
   `JuryChargeAndPunishment.defenseEntitled true toolboxPossession charged [appellant] = false`
-- ✓ rejected by the court; the rules agree: Appellant: he was entitled to the instruction on less than one gram  
+  — amended since 2000-06-15 and not accounted for: 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; and 3 more
+  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 51 more
+- ◌ stale, holds under today's text: Appellant: he was entitled to the instruction on less than one gram  
   `JuryChargeAndPunishment.defenseEntitled true toolboxPossession charged [appellant] = true`
   — the rules give `false`; the rejected result was `true`
+  — amended since 2000-06-15 and not accounted for: 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; and 3 more
+  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 51 more
 - ✓ proved: 8.64 grams falls in § 481.112(d), 4 to 200 grams, the band of the conviction  
   `HS.ControlledSubstanceDelivery.subOn committed backpack.group backpack.weight =
   some HS.ControlledSubstanceDelivery.Sub.d`
-  — dated rule: checked against the text in force on 2000-06-15; the 66 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2000-06-15; the 67 later amendments to its sections are accounted for
   — other cited sections amended since: 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; and 23 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
@@ -35,7 +43,9 @@ Facts as formalized:
   injury := 0,
   victim := "",
   elements := ["possessed the methamphetamine in the toolbox"],
-  attempt := false }
+  attempt := false,
+  averred := [],
+  injuryAverred := 0 }
 ```
 ```lean
 -- charged : JuryChargeAndPunishment.Offense
@@ -43,7 +53,9 @@ Facts as formalized:
   injury := 0,
   victim := "",
   elements := ["possessed the methamphetamine in the backpack in the Cadillac", "intent to deliver"],
-  attempt := false }
+  attempt := false,
+  averred := [],
+  injuryAverred := 0 }
 ```
 ```lean
 -- appellant : JuryChargeAndPunishment.Account
@@ -55,13 +67,15 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.s3709_1` | `false` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. |
+| `JuryChargeAndPunishment.s3709_1` | `false` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are only what the attempt avers was done. |
 | `JuryChargeAndPunishment.s3709_2` | `false` | art. 37.09(2): differs "only in the respect that a less serious injury or risk of injury to the same person, property, or public interest suffices". |
-| `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". |
+| `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". The states compared are those of § 6.02. *Moore v. State*, 969 S.W.2d 4 (1998), also counted the "sudden passion" of former Penal Code § 19.04; the words make that a further fact, so this does not. |
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
-| `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). |
+| `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. |
 | `JuryChargeAndPunishment.leaves` | `true` | On this version the defendant is still guilty of `l`. |
 | `JuryChargeAndPunishment.defeats` | `false` | On this version the defendant is not guilty of `c`. |
+
+**Amended since 2000-06-15** (the offense was committed); rows that take no date read today's text: 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; 2005-09-01 H.B. 1575: PE 8.07; 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; and 47 more
 
 Open questions these results assume an answer to:
 
@@ -93,7 +107,7 @@ date 2000 6 15
 | `ControlledSubstanceDelivery.versionOn` | `some (HS.ControlledSubstanceDelivery.Version.v1994)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `ControlledSubstanceDelivery.punishedAsOn` | `some { min := Term.years 5, max := Term.life, fine := 10000 }` | The punishment for a set of facts, with § 481.1122 where it then applied. |
 
-**Amended since 2000-06-15** (the offense was committed); rows that take no date read today's text: 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002, HS 481.112, HS 481.113, HS 481.114; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.112, HS 481.1121, HS 481.113, HS 481.114, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.113, HS 481.1161, HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; and 16 more
+**Amended since 2000-06-15** (the offense was committed); rows that take no date read today's text: 2001-06-14 (act): HS 481.140; 2001-09-01 (act): HS 481.002, HS 481.112, HS 481.1121, HS 481.113, HS 481.114; 2003-05-20 (act): HS 481.002; 2003-09-01 (act): HS 481.002, HS 481.134, HS 481.141; 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.112, HS 481.1121, HS 481.113, HS 481.114, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.113, HS 481.1161, HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; and 16 more
 
 Open questions these results assume an answer to:
 

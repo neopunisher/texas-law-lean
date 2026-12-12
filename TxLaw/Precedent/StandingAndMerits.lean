@@ -20,7 +20,7 @@ open TxLaw.Authority
 def pike : Node :=
   { key := "610_SW3d_763", kind := .precedent
     cite := "Pike v. Tex. EMC Mgmt., LLC, 610 S.W.3d 763, 774-75 (Tex. 2020)"
-    supplies := "Failure to meet what the law requires for recovery goes to the merits and does not strip the court of subject-matter jurisdiction."
+    supplies := "Failure to meet statutory requirements for recovering a measure of damages goes to the merits and does not strip the court of subject-matter jurisdiction."
     source := "data/raw/scotx/precedents/610_SW3d_763__10018446.txt"
     words := "go to the merits of the claim; they do not strip a court of subject-matter jurisdiction"
     alsoRelies := ["Dubai Petroleum Co. v. Kazi, 12 S.W.3d 71 (Tex. 2000)",

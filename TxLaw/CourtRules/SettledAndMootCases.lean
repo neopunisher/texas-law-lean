@@ -15,7 +15,7 @@ open TxLaw.Authority
 def trap56_3 : Node :=
   { key := "TRAP-56.3", kind := .courtRule
     cite := "Tex. R. App. P. 56.3"
-    supplies := "In a settled case the Supreme Court may render a judgment to carry out the agreement; its order does not vacate the court of appeals' opinion unless it says so."
+    supplies := "In a settled case the Supreme Court may, on the parties' motion and without considering the merits, render a judgment to carry out the agreement; its order does not vacate the court of appeals' opinion unless it says so."
     source := "data/derived/text/TRAP.jsonl"
     words := "In any event, the Supreme Court's order does not vacate the court of appeals' opinion unless the order specifically provides otherwise." }
 

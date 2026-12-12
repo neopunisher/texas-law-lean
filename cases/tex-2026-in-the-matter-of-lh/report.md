@@ -17,7 +17,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — the rules give `true`; the rejected result was `false`
 - ✓ proved: On the court of appeals' reading the same facts would not allow it  
   `mayTransfer lh ProceedTo.anyStep = false`
-- ✓ proved: Having sought transfer under § 54.02(a) first makes no difference  
+- ✓ proved: Having sought transfer under § 54.02(a) first does not by itself make it practicable to proceed  
   `mayTransfer lh ProceedTo.adjudication =
   mayTransfer
     (let __src := lh;
@@ -28,7 +28,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       newEvidenceAfter18 := __src.newEvidenceAfter18, couldNotBeFound := __src.couldNotBeFound,
       previousTransferReversed := __src.previousTransferReversed, probableCause := __src.probableCause })
     ProceedTo.adjudication`
-- ✓ proved: Only the adjudication reading leaves (j)(4)(B)(iii) anything to do  
+- ✓ proved: Only the adjudication reading lets (j)(4)(B)(iii) reach a § 54.02(a) transfer reversed after the 18th birthday  
   `mayTransfer reversed ProceedTo.adjudication = true ∧ mayTransfer reversed ProceedTo.anyStep = false`
 
 ## TxLaw.Rules.FA.JuvenileTransfer

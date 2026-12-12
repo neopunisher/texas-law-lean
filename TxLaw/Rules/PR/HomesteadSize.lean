@@ -24,6 +24,10 @@ village"; tying it to municipal limits is a named reading (`limitsReading`).
   a city" meaning within municipal limits — does a family home inside city
   limits with two services get 200 acres against § 51's 10
   (`city_limits_home_rural_under_c_only_reading`); not shown to be a conflict.
+* A lien that had attached before the property became homestead is enforced
+  whatever it secures (`s41001a`'s `attachedBeforeHomestead`). Neither
+  § 41.001(a) nor § 50 mentions such a lien; the rule followed is *Inwood North
+  Homeowners' Ass'n v. Harris*, 736 S.W.2d 632 (Tex. 1987).
 * The statute's figure is lower than § 51's ceiling for a single adult's rural
   homestead (100 against 200) and, under the limits reading, an urban ETJ home
   (10 against 200). Whether § 50(a) with § 51 protects the acreage § 41.002
@@ -34,7 +38,11 @@ Not modelled: what counts as "used for the purposes of" a home; who is a
 family; contiguity; designation under §§ 41.005, 41.021–41.024 (§ 41.005 is
 read only for where "not otherwise entitled" attaches); art. XVI, § 50(a)(6)
 and (k)–(p), taken as given; § 53.254(d)–(g); § 311.014(b) extensions;
-reinvestment of proceeds; what amounts to abandonment. Not legal advice.
+reinvestment of proceeds; what amounts to abandonment; when a lien attaches,
+when property becomes homestead, and whether a prior lien is otherwise valid
+(all taken as given); a prior lien on a burial lot (`s41001aBurial` takes no
+timing input); Property Code ch. 209's limits on a property owners'
+association's foreclosure. Not legal advice.
 -/
 
 namespace TxLaw.Rules.PR.HomesteadSize
@@ -231,10 +239,17 @@ def s41001b : Encumbrance → Bool
 
 /-- § 41.001(a): a homestead is "exempt from seizure for the claims of
 creditors except for encumbrances properly fixed on homestead property".
-`none` is an unsecured claim. -/
-def s41001a : Option Encumbrance → Bool
+`true`: the claim may be enforced against the homestead. `none` is an unsecured
+claim, which never may, however old. `attachedBeforeHomestead`: the lien had
+attached before the property became the claimant's homestead; a lien arising at
+the same time as the homestead right is not "before". The words speak of
+encumbrances fixed "on homestead property" and say nothing of one fixed earlier;
+following `CaseLaw.priorEncumbrance_ruling`, the exemption does not reach it,
+whether or not (b) lists what it secures. -/
+def s41001a (e : Option Encumbrance) (attachedBeforeHomestead : Bool := false) : Bool :=
+  match e with
   | none => false
-  | some e => s41001b e
+  | some e => attachedBeforeHomestead || s41001b e
 
 /-- § 41.001(a): burial lots are exempt on the same terms. The exception
 reaches "encumbrances properly fixed on homestead property". **A choice** for a
@@ -417,10 +432,22 @@ theorem third_service_flips :
 
 /-- (b)(3) with § 53.254(c): a married owner's improvement contract not signed
 by both spouses is not an encumbrance properly fixed under § 41.001(b)(3),
-however else it complies, so § 41.001(a) does not let it reach the homestead. -/
+however else it complies, so § 41.001(a) does not let it reach property that is
+already homestead. -/
 theorem improvements_need_both_spouses (w e : Bool) :
     s41001a (some (.improvements w e true false)) = false := by
   cases w <;> cases e <;> decide
+
+/-- A lien that attached before the property was homestead reaches it whatever
+it secures. -/
+theorem prior_lien_reaches (e : Encumbrance) : s41001a (some e) true = true := by
+  simp [s41001a]
+
+/-- An unsecured claim never reaches the homestead, however old the debt. -/
+theorem unsecured_never_reaches (before : Bool) : s41001a none before = false := rfl
+
+/-- A lien outside (b)'s list: the time it attached decides. -/
+example : s41001a (some .other) = false ∧ s41001a (some .other) true = true := by decide
 
 /-- A purchase-money claim reaches a burial lot that is homestead property and,
 under the choice in `s41001aBurial`, not one that is not. -/
@@ -515,6 +542,32 @@ def proceedsPeriodBounds : OpenQuestion where
   question := "Does § 41.001(c)'s protection 'for six months after the date of sale' cover the \
     date of sale itself and the last day of the six-month period computed under § 311.014(c)?"
   assumed := "Both, inclusive: protected from the date of sale through the period's last day (`s41001c`)."
+
+/-- `s41001a`'s `attachedBeforeHomestead`. -/
+def priorEncumbrance : OpenQuestion where
+  sections := [(.PR, "41.001"), (.CN, "16.50")]
+  question := "Does the homestead exemption of § 41.001(a), which excepts 'encumbrances \
+    properly fixed on homestead property', reach a lien that had attached before the property \
+    became homestead?"
+  assumed := "No: such a lien may be enforced whether or not § 41.001(b) lists what it secures \
+    (`s41001a` with `attachedBeforeHomestead := true`)."
+
+def priorEncumbrance_ruling : Ruling priorEncumbrance where
+  citation := "Inwood North Homeowners' Ass'n v. Harris, 736 S.W.2d 632, 635 (Tex. 1987)"
+  opinion := 1621057
+  court := .highest
+  words := "when the property has not become a homestead at the execution of the mortgage, \
+    deed of trust or other lien, the homestead protections have no application even if the \
+    property later becomes a homestead"
+  holding := "A lien that attached before the property became homestead is not defeated by the \
+    homestead claim; the assessment lien of a declaration recorded before the owners took title \
+    could be foreclosed."
+  changed := true
+  currency := "The dissent quotes § 41.001(a) (Supp. 1987) with the same exception, 'except for \
+    encumbrances properly fixed on homestead property', and today's Const. art. XVI, § 50(c) \
+    still speaks of a lien 'on the homestead'. § 41.001 was amended in 1993, 1995, 1997 and 2001; \
+    those amending texts were not compared. Property Code § 209.009 (added 2001) separately bars \
+    some association foreclosures."
 
 theorem notOtherwiseEntitledScope_settled : Settled notOtherwiseEntitledScope := sorry
 theorem municipalProvisionScope_settled : Settled municipalProvisionScope := sorry

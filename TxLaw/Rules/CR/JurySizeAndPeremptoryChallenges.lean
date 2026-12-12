@@ -15,7 +15,12 @@ Legislature, 2025).
   come with alternates and may be used only against alternates;
 * two neighbours the counts must be read with: art. 45A.159(a) (three
   challenges each in a justice or municipal court, the State's not multiplied by
-  defendants) and art. 35.26(a) (how many names the clerk calls off).
+  defendants) and art. 35.26(a) (how many names the clerk calls off);
+* earlier versions of art. 35.15(a)–(b), by date (`baseOn`), as far as their
+  words are quoted in opinions: before 1 September 1991 a capital case took (a)
+  whether or not the State sought death (*Batten v. State*, 533 S.W.2d 788;
+  *Rousseau v. State*, 855 S.W.2d 666, n.16); before 14 June 1973 it took (b)'s
+  ten if the State had made known that it would not seek death (*Batten*).
 Offense grades come from `TxLaw.Rules.Core`. A statutory county court is
 treated as a county court, which is what Gov't Code § 25.0007(b) prescribes for
 its practice in general.
@@ -46,7 +51,10 @@ its practice in general.
 assumed tried in district court); the exception in Gov't Code § 25.0007(b) for
 matters of concurrent jurisdiction with district courts; joint trials of
 defendants charged at different levels, or where death is sought against only
-some of them; challenges for cause (art. 35.16); art. 35.26(b) (two alternates
+some of them; earlier versions of arts. 33.01, 33.011, 35.26 and 35.15(d)
+(`jurySize`, `alt_a` and `p_d` read today's text); the transition clauses of the
+amending acts (`baseOn` takes the day of jury selection); challenges for cause
+(art. 35.16); art. 35.26(b) (two alternates
 in a death case called as names thirteen and fourteen); replacement and
 discharge of alternates (art. 33.011(b), art. 36.29); verdicts by fewer jurors.
 This is a reading aid, not legal advice.
@@ -215,6 +223,42 @@ def table : Nat → Nat → Strikes
   | 3, n => p_b n
   | _, n => p_a n
 
+/-! ### Earlier versions of art. 35.15(a)–(b) -/
+
+/-- The subsection of art. 35.15 a trial fell under on `on`. Before Acts 1991,
+72nd Leg., ch. 652, § 5 (effective 1 September 1991) art. 35.15(a) read "In
+capital cases both the State and defendant shall be entitled to fifteen
+peremptory challenges", with nothing about whether death was sought. Before Acts
+1973, 63rd Leg., ch. 426 (effective 14 June 1973) art. 35.15(b) also gave ten
+"in capital cases where the State has made known to the court that it will not
+seek the death penalty"; `noDeathMadeKnown` is that fact, and matters only then. -/
+def levelOn (on : Day) (t : Trial) (noDeathMadeKnown : Bool := false) : Level :=
+  if date 1991 9 1 ≤ on then t.level
+  else if t.grade == .capital then
+    if on < date 1973 6 14 && noDeathMadeKnown then .felony else .capitalDeath
+  else t.level
+
+/-- `base` as of the day of jury selection. `none` where this file does not have
+the words then in force:
+* a misdemeanor in a justice or municipal court before 1 January 2025, when art.
+  45A.159 took effect;
+* anything else before 1 January 1966, when the 1965 Code took effect;
+* a misdemeanor before 29 August 1983, the last amendment of art. 35.15 before
+  1991 (the 1991 act amended (a) and (b) only);
+* two or more defendants tried together in a felony or capital case before
+  1 September 1991: no opinion read here quotes the joint-trial sentences.
+For one defendant the numbers are *Batten*'s: fifteen in a capital case, ten in
+a non-capital one. -/
+def baseOn (on : Day) (t : Trial) (noDeathMadeKnown : Bool := false) : Option Strikes :=
+  if t.level == .misdemeanor && (t.court == .justice || t.court == .municipal)
+      && on < date 2025 1 1 then none
+  else if date 1991 9 1 ≤ on then some (base t)
+  else if on < date 1966 1 1 then none
+  else match levelOn on t noDeathMadeKnown with
+    | .misdemeanor => if date 1983 8 29 ≤ on then some (base t) else none
+    | .capitalDeath => if t.defendants ≤ 1 then some (p_a 1) else none
+    | .felony => if t.defendants ≤ 1 then some (p_b 1) else none
+
 /-! ## 3. Statements and proofs -/
 
 /-- The sections this file reads. -/
@@ -225,6 +269,46 @@ def cites : List (Code × String) :=
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
+
+/-- The sections whose amendments the dated rule (`baseOn`) accounts for, within
+the limits it states: it answers `none` where the earlier words are not here. -/
+def versioned : List (Code × String) := [(.CR, "35.15")]
+
+/-- From 1 January 2025 every `Trial` is under the current words, so the dated
+rule is `base`. -/
+theorem baseOn_current (on : Day) (t : Trial) (h : date 2025 1 1 ≤ on) :
+    baseOn on t = some (base t) := by
+  have h1 : ¬ on < date 2025 1 1 := Nat.not_lt.mpr h
+  have h2 : date 1991 9 1 ≤ on :=
+    Nat.le_trans (show (date 1991 9 1).n ≤ (date 2025 1 1).n by decide) h
+  simp [baseOn, h1, h2]
+
+/-- Where a single defendant's death case is concerned nothing changed: from
+1966 on, the dated rule and `base` agree. -/
+theorem baseOn_death_single (on : Day) (t : Trial) (h : date 1966 1 1 ≤ on)
+    (hg : t.grade = .capital) (hd : t.deathSought = true) (hn : t.defendants ≤ 1) :
+    baseOn on t = some (base t) := by
+  have h66 : ¬ on < date 1966 1 1 := Nat.not_lt.mpr h
+  have hj : ¬ 2 ≤ t.defendants := by omega
+  have hl : t.level = .capitalDeath := by simp [Trial.level, hg, hd]
+  have hb : base t = p_a 1 := by simp [base, hl, p_a, hj]
+  by_cases h91 : date 1991 9 1 ≤ on
+  · simp [baseOn, hl, h91]
+  · simp [baseOn, levelOn, hl, hg, hb, hn, h91, h66]
+
+/-- **Before September 1991 the State's choice about death did not matter**
+(after June 1973): one defendant tried for a capital offense had fifteen. -/
+theorem capital_fifteen_1973_to_1991 (on : Day) (t : Trial)
+    (h1 : date 1973 6 14 ≤ on) (h2 : on < date 1991 9 1)
+    (hg : t.grade = .capital) (hn : t.defendants ≤ 1) (w : Bool) :
+    baseOn on t w = some ⟨15, 15⟩ := by
+  have h73 : ¬ on < date 1973 6 14 := Nat.not_lt.mpr h1
+  have h91 : ¬ date 1991 9 1 ≤ on := Nat.not_le.mpr h2
+  have h66 : ¬ on < date 1966 1 1 :=
+    Nat.not_lt.mpr (Nat.le_trans (show (date 1966 1 1).n ≤ (date 1973 6 14).n by decide) h1)
+  have hl : t.level ≠ .misdemeanor := by
+    cases hd : t.deathSought <;> simp [Trial.level, hg, hd, Grade.isFelony, Grade.rank]
+  simp [baseOn, levelOn, hl, hg, hn, h73, h91, h66, p_a]
 
 /-- A jury of twelve exactly when a felony is tried in district court; every
 other jury is six. Art. 33.01 leaves no court without a size. -/
@@ -433,6 +517,16 @@ example : defendantTotal { court := .county, grade := .classB, alternates := 1 }
   decide
 -- Class C in municipal court, two defendants: three each, the State three.
 example : base { court := .municipal, grade := .classC, defendants := 2 } = ⟨3, 3⟩ := by decide
+-- *Batten*'s dates: capital murder tried in September 1974, death not sought.
+-- Fifteen then; ten under today's words.
+example :
+    baseOn (date 1974 9 16) { court := .district, grade := .capital } = some ⟨15, 15⟩ ∧
+    baseOn (date 1991 9 1) { court := .district, grade := .capital } = some ⟨10, 10⟩ := by
+  decide
+-- Before 14 June 1973, with the State's word that it would not seek death: ten.
+example :
+    baseOn (date 1972 5 1) { court := .district, grade := .capital } true = some ⟨10, 10⟩ := by
+  decide
 
 /-! ### Questions for case law
 

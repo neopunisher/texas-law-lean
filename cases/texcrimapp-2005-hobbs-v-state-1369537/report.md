@@ -10,16 +10,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Evading arrest with a vehicle used during the flight is a state jail felony (the court's footnote 1, first printed (b))  
+- ◌ stale, holds under today's text: Evading arrest with a vehicle used during the flight is a state jail felony (the court's footnote 1, first printed (b))  
   `PE.EvadingArrest.grade conduct PE.EvadingArrest.Version.v1 flight = some Grade.stateJail`
-  — other cited sections amended since: 2003-09-01 (act): PE 12.42, TN 541.201; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 1267: TN 541.201; 2011-09-01 H.B. 3384: PE 12.425; and 5 more
-- ✓ proved: Under the second printed (b) the same flight is still a felony  
+  — amended since 2002-06-01 and not accounted for: 2009-09-01 H.B. 221: PE 38.04; 2011-09-01 H.B. 3423: PE 38.04; 2011-09-01 S.B. 1416: PE 38.04; 2011-09-01 S.B. 496: PE 38.04; 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
+  — other cited sections amended since: 2003-09-01 (act): PE 12.42, TN 541.201; 2005-09-01 H.B. 1267: TN 541.201; 2007-09-01 H.B. 8: PE 12.35, PE 12.42; 2007-09-01 S.B. 75: PE 12.42; and 44 more
+- ◌ stale, holds under today's text: Under the second printed (b) the same flight is still a felony  
   `(PE.EvadingArrest.bDash1 PE.EvadingArrest.Version.v2 flight).isFelony = true`
-  — other cited sections amended since: 2003-09-01 (act): PE 12.42, TN 541.201; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 1267: TN 541.201; 2011-09-01 H.B. 3384: PE 12.425; and 5 more
+  — amended since 2002-06-01 and not accounted for: 2009-09-01 H.B. 221: PE 38.04; 2011-09-01 H.B. 3423: PE 38.04; 2011-09-01 S.B. 1416: PE 38.04; 2011-09-01 S.B. 496: PE 38.04; 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
+  — other cited sections amended since: 2003-09-01 (act): PE 12.42, TN 541.201; 2005-09-01 H.B. 1267: TN 541.201; 2007-09-01 H.B. 8: PE 12.35, PE 12.42; 2007-09-01 S.B. 75: PE 12.42; and 44 more
 - ✓ proved: Entering the attached woodshed with intent to continue that offense is burglary  
   `PE.RobberyAndBurglary.burglaryOn committed entry = true`
-  — dated rule: checked against the text in force on 2002-06-01; the 2 later amendments to its sections are accounted for
-  — other cited sections amended since: 2003-09-01 S.B. 1969: PE 1.07; 2009-09-01 (act): PE 1.07
+  — dated rule: checked against the text in force on 2002-06-01; the 17 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; and 9 more
 
 ## TxLaw.Rules.PE.EvadingArrest
 
@@ -39,7 +41,11 @@ Facts as formalized:
 ```
 ```lean
 -- conduct : PE.EvadingArrest.Conduct
-{ intentionallyFlees := true, knowsWhoPursuerIs := true, lawfulAttempt := true }
+{ intentionallyFlees := true,
+  knowsWhoPursuerIs := true,
+  lawfulAttempt := true,
+  knowsAttemptingArrestOrDetention := true,
+  attemptIsArrest := true }
 ```
 
 | rule | result | what it is |
@@ -59,7 +65,7 @@ Facts as formalized:
 | `EvadingArrest.v2_b3B` | `false` | V2 (b)(3)(B): second degree if "another suffers serious bodily injury as a direct result of the actor's use of a tire deflation device". No officer named. |
 | `EvadingArrest.harmonized` | `Grade.third (max Term.years 10, fine ≤ $10000)` | One candidate rule: take the higher grade either version gives. This is not a harmonization in the § 311.025(b) sense where the versions conflict: on a first vehicle flight it does not give effect to both, it picks V2 (`harmonized_sides_with_v2`). Not adopted anywhere below as *the* answer. |
 
-**Amended since 2002-06-01** (the offense was committed (date not stated; 2002 stands in)); rows that take no date read today's text: 2003-09-01 (act): PE 12.42, TN 541.201; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 1267: TN 541.201; 2011-09-01 H.B. 3384: PE 12.425; 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; 2019-09-01 H.B. 3171: TN 541.201; 2021-09-01 H.B. 957: PE 46.01; 2025-09-01 S.B. 1596: PE 46.01
+**Amended since 2002-06-01** (the offense was committed (date not stated; 2002 stands in)); rows that take no date read today's text: 2003-09-01 (act): PE 12.42, TN 541.201; 2005-09-01 H.B. 1267: TN 541.201; 2007-09-01 H.B. 8: PE 12.35, PE 12.42; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 3167: PE 46.01; 2007-09-01 H.B. 3190: TN 541.201; 2007-09-01 S.B. 11: TN 541.201; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34, PE 12.42; 2009-09-01 H.B. 221: PE 38.04; 2009-09-01 H.B. 4456: PE 46.01; 2009-09-01 H.B. 1831: TN 541.201; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; and 39 more
 
 Open questions these results assume an answer to:
 
@@ -92,6 +98,7 @@ Facts as formalized:
   consentOnlyToDetect := false,
   bodyInside := true,
   objectInside := false,
+  entryMental := TxLaw.Rules.PE.RobberyAndBurglary.Mental.knowing,
   remainedConcealed := false,
   intentOnEntry := [{ theft := false, assault := false, felony := true, drugs := false }],
   intentWhileConcealed := [],
@@ -109,7 +116,7 @@ Facts as formalized:
 | `RobberyAndBurglary.entered` | `true` | § 30.02(b): "enter" means to intrude any part of the body, or any physical object connected with the body. |
 | `RobberyAndBurglary.s3002a1` | `true` | § 30.02(a)(1): "enters a habitation, or a building (or any portion of a building) not then open to the public, with intent to commit a felony, theft, or an assault". |
 | `RobberyAndBurglary.s3002a2` | `false` | § 30.02(a)(2): "remains concealed, with intent to commit a felony, theft, or an assault, in a building or habitation". The building may be open to the public. |
-| `RobberyAndBurglary.s3002a3` | `false` | § 30.02(a)(3): "enters a building or habitation and commits or attempts to commit a felony, theft, or an assault". No intent at the time of entry is asked. |
+| `RobberyAndBurglary.s3002a3` | `false` | § 30.02(a)(3): "enters a building or habitation and commits or attempts to commit a felony, theft, or an assault". No intent to commit the further offense at the time of entry is asked, but the entry needs a culpable mental state: "intent, knowledge, or recklessness suffices" (§ 6.02(c)). |
 | `RobberyAndBurglary.burglary` | `true` | § 30.02(a): burglary, by any subdivision. |
 | `RobberyAndBurglary.enteredForOtherFelony` | `true` | A party "entered the habitation with intent to commit a felony other than felony theft". |
 | `RobberyAndBurglary.s3002d` | `true` | § 30.02(d): first degree. Before 1 September 1994 the three grounds were alternatives: a habitation; an armed party; injury or attempted injury. |
@@ -117,12 +124,16 @@ Facts as formalized:
 | `RobberyAndBurglary.s3002c2` | `false` | § 30.02(c-2): third degree: a building other than a habitation, in the course of an offense under § 20.05(a)(2). From 6 February 2024. |
 | `RobberyAndBurglary.burglaryGrade` | `some (Grade.first)` | The grade of a burglary under version `v`; `none` if the facts are not burglary. (d), then (c-1) and (c-2), then (c): "Except as provided in Subsection (c-1), (c-2), or (d)". Before 1 September 1994 every other burglary was second degree. |
 
-**Amended since 2002-06-01** (the offense was committed (date not stated; 2002 stands in)); rows that take no date read today's text: 2003-09-01 S.B. 1969: PE 1.07; 2009-09-01 (act): PE 1.07
+**Amended since 2002-06-01** (the offense was committed (date not stated; 2002 stands in)); rows that take no date read today's text: 2003-09-01 (act): PE 1.07; 2005-09-01 H.B. 970: PE 6.02; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 260: PE 20.05; 2015-09-01 H.B. 11: PE 20.05; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1178: PE 30.01, PE 30.02; 2019-09-01 S.B. 1258: PE 1.07; 2021-09-01 S.B. 576: PE 20.05; and 3 more
 
 Open questions these results assume an answer to:
 
 - Must the State prove the actor knew the other person was 65 or older, or disabled, under § 29.03(a)(3)?  
   *Assumed:* No: the person's actual age or condition is enough (`s2903a3`).
+- Must the violence or threat be for the purpose of the theft, or is it enough that it happens in the course of the theft while the actor intends to obtain or keep the property?  
+  *Assumed:* It is enough (`theftNexus`): the words of § 29.02(a) name no purpose for the violence, and Sorrells v. State, 343 S.W.3d 152 (Tex. Crim. App. 2011), holds that whether the assault was meant to facilitate the theft is not itself an element.
+- In a burglary under § 30.02(a)(3), is a reckless entry enough?  
+  *Assumed:* Yes, as § 6.02(c) is written (`s3002a3`). Day v. State, 532 S.W.2d 302 (Tex. Crim. App. 1976), n.1, says the entry must be knowing or intentional. Later authority was not checked.
 - Does an actor who has a deadly weapon, never shown, and relies on it to threaten or to facilitate the theft "use or exhibit" it?  
   *Assumed:* Yes (`Weapon.usedOrExhibited`), as McCain v. State, 22 S.W.3d 497 (Tex. Crim. App. 2000), and Herring v. State, 202 S.W.3d 764 (Tex. Crim. App. 2006), read it.
 - When one unlawful entry is followed by offenses against several people, how many burglaries are there?  

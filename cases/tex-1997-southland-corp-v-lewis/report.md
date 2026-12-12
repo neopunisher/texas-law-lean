@@ -12,25 +12,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: 7-Eleven is a 'provider' (§ 2.01)  
   `AL.FurnishingAlcoholAndDramShop.provider saleToErnemann = true`
-  — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; and 4 more
-  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; and 8 more
+  — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; and 5 more
+  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; and 9 more
 - ◌ stale, holds under today's text: Negligence claims barred: chapter 2 is the exclusive cause of action, purchaser 18 or older (§ 2.03)  
   `AL.FurnishingAlcoholAndDramShop.c03 saleToErnemann = true`
-  — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; and 4 more
-  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; and 8 more
+  — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; and 5 more
+  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; and 9 more
 - ◌ stale, holds under today's text: No chapter 2 liability for the sale to the passenger (§ 2.02(b))  
   `AL.FurnishingAlcoholAndDramShop.chapterClaim saleToErnemann = false`
-  — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; and 4 more
-  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; and 8 more
+  — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; and 5 more
+  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; and 9 more
 - ◌ stale, holds under today's text: No chapter 2 liability as to the driver, who was not provided alcohol  
   `AL.FurnishingAlcoholAndDramShop.chapterClaim driverBulaich = false`
-  — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; and 4 more
-  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; and 8 more
+  — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; and 5 more
+  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; and 9 more
 - ◌ stale, holds under today's text: Court of appeals (reversed): negligence claims not barred  
   `AL.FurnishingAlcoholAndDramShop.c03 saleToErnemann = false`
   — the rules give `true`; the rejected result was `false`
-  — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; and 4 more
-  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; and 8 more
+  — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; and 5 more
+  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; and 9 more
 
 ## TxLaw.Rules.AL.FurnishingAlcoholAndDramShop
 
@@ -81,7 +81,7 @@ Facts as formalized:
 | `FurnishingAlcoholAndDramShop.chapterClaim` | `false` | A statutory cause of action under chapter 2, by (b) or (c). |
 | `FurnishingAlcoholAndDramShop.c03` | `true` | § 2.03(c): chapter 2 "provides the exclusive cause of action for providing an alcoholic beverage to a person 18 years of age or older". |
 
-**Amended since 1993-01-01** (the sale and collision (date not given; before the 1997 opinion; assumed 1 January 1993)); rows that take no date read today's text: 1993-09-01 (act): AL 1.04, AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2005-06-18 S.B. 1255: AL 1.04; 2005-09-01 H.B. 2868: AL 2.02; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; 2013-09-01 H.B. 3307: AL 1.04; 2013-09-01 S.B. 1090: AL 1.04; 2015-09-01 S.B. 1296: AL 1.04; and 8 more
+**Amended since 1993-01-01** (the sale and collision (date not given; before the 1997 opinion; assumed 1 January 1993)); rows that take no date read today's text: 1993-09-01 (act): AL 1.04, AL 106.06; 1994-09-01 (act): PE 7.02; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-06-18 S.B. 1255: AL 1.04; 2005-09-01 H.B. 2868: AL 2.02; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; 2013-09-01 H.B. 3307: AL 1.04; and 10 more
 
 Open questions these results assume an answer to:
 

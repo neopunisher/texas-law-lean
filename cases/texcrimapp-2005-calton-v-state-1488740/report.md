@@ -10,24 +10,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: With a vehicle and a prior evading conviction the offense is third degree  
+- ◌ stale, holds under today's text: With a vehicle and a prior evading conviction the offense is third degree  
   `PE.EvadingArrest.bDash1 PE.EvadingArrest.Version.v1 withPrior = Grade.third`
-  — other cited sections amended since: 2003-09-01 (act): PE 12.42, TN 541.201; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 1267: TN 541.201; 2011-09-01 H.B. 3384: PE 12.425; and 5 more
+  — amended since 2002-06-01 and not accounted for: 2009-09-01 H.B. 221: PE 38.04; 2011-09-01 H.B. 3423: PE 38.04; 2011-09-01 S.B. 1416: PE 38.04; 2011-09-01 S.B. 496: PE 38.04; 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
+  — other cited sections amended since: 2003-09-01 (act): PE 12.42, TN 541.201; 2005-09-01 H.B. 1267: TN 541.201; 2007-09-01 H.B. 8: PE 12.35, PE 12.42; 2007-09-01 S.B. 75: PE 12.42; and 44 more
 - ◌ stale, holds under today's text: On the guilt findings the conviction is for a state jail felony  
   `PE.EvadingArrest.bDash1 PE.EvadingArrest.Version.v1 found = reformed.grade`
-  — amended since 2002-06-01 and not accounted for: 2003-09-01 (act): PE 12.42; 2003-09-01 S.B. 75: PE 12.42; 2011-09-01 H.B. 3384: PE 12.425
-  — other cited sections amended since: 2003-09-01 S.B. 653: FA 51.13; 2003-09-01 H.B. 609: FA 54.03; 2003-09-01 S.B. 103: FA 54.04; 2003-09-01 H.B. 1575: FA 54.05; and 20 more
+  — amended since 2002-06-01 and not accounted for: 2003-09-01 (act): PE 12.42; 2007-09-01 H.B. 8: PE 12.35, PE 12.42; 2007-09-01 S.B. 75: PE 12.42; 2009-09-01 S.B. 1969: PE 12.42; 2009-09-01 H.B. 221: PE 38.04; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; and 14 more
+  — other cited sections amended since: 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25, TN 541.201; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 114 more
 - ✓ proved: The state jail felony with two sequential prior felonies is punished as second degree  
   `PE.RepeatFelonyOffenders.punishmentOn committed reformed =
   some (PE.RepeatFelonyOffenders.Punishment.forGrade Grade.second)`
-  — dated rule: checked against the text in force on 2002-06-01; the 25 later amendments to its sections are accounted for
-  — other cited sections amended since: 2003-09-01 S.B. 653: FA 51.13; 2003-09-01 H.B. 609: FA 54.03; 2003-09-01 S.B. 103: FA 54.04; 2003-09-01 H.B. 1575: FA 54.05; and 14 more
+  — dated rule: checked against the text in force on 2002-06-01; the 168 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 86 more
 - ✓ proved: So the most it could carry is 20 years, and 50 years is out of range  
   `maxConfinement Grade.second = Term.years 20`
 - ✓ proved: As a third degree felony the habitual range (25 to 99 years or life) would have applied  
   `PE.RepeatFelonyOffenders.punishmentOn committed asTried = some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 2002-06-01; the 25 later amendments to its sections are accounted for
-  — other cited sections amended since: 2003-09-01 S.B. 653: FA 51.13; 2003-09-01 H.B. 609: FA 54.03; 2003-09-01 S.B. 103: FA 54.04; 2003-09-01 H.B. 1575: FA 54.05; and 14 more
+  — dated rule: checked against the text in force on 2002-06-01; the 168 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 86 more
 
 ## TxLaw.Rules.PE.EvadingArrest
 
@@ -62,7 +63,7 @@ Facts as formalized:
 | `EvadingArrest.v2_b3B` | `false` | V2 (b)(3)(B): second degree if "another suffers serious bodily injury as a direct result of the actor's use of a tire deflation device". No officer named. |
 | `EvadingArrest.harmonized` | `Grade.third (max Term.years 10, fine ≤ $10000)` | One candidate rule: take the higher grade either version gives. This is not a harmonization in the § 311.025(b) sense where the versions conflict: on a first vehicle flight it does not give effect to both, it picks V2 (`harmonized_sides_with_v2`). Not adopted anywhere below as *the* answer. |
 
-**Amended since 2002-06-01** (the offense was committed (date not stated; June 2002 stands in)); rows that take no date read today's text: 2003-09-01 (act): PE 12.42, TN 541.201; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 1267: TN 541.201; 2011-09-01 H.B. 3384: PE 12.425; 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; 2019-09-01 H.B. 3171: TN 541.201; 2021-09-01 H.B. 957: PE 46.01; 2025-09-01 S.B. 1596: PE 46.01
+**Amended since 2002-06-01** (the offense was committed (date not stated; June 2002 stands in)); rows that take no date read today's text: 2003-09-01 (act): PE 12.42, TN 541.201; 2005-09-01 H.B. 1267: TN 541.201; 2007-09-01 H.B. 8: PE 12.35, PE 12.42; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 3167: PE 46.01; 2007-09-01 H.B. 3190: TN 541.201; 2007-09-01 S.B. 11: TN 541.201; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34, PE 12.42; 2009-09-01 H.B. 221: PE 38.04; 2009-09-01 H.B. 4456: PE 46.01; 2009-09-01 H.B. 1831: TN 541.201; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; and 39 more
 
 Open questions these results assume an answer to:
 
@@ -90,7 +91,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false },
+               stateJailUnder35c := false,
+               element := false },
              { kind := TxLaw.Rules.PE.RepeatFelonyOffenders.PriorKind.other,
                offenseDay := 728599,
                daysToFinal := 365,
@@ -98,7 +100,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false }],
+               stateJailUnder35c := false,
+               element := false }],
   c2A := false,
   c2B := false,
   c3shown := false,
@@ -117,10 +120,10 @@ date 2002 6 1
 | rule | result | what it is |
 |---|---|---|
 | `RepeatFelonyOffenders.S35.c1` | `false` | § 12.35(c)(1): "a deadly weapon … was used or exhibited" |
-| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. |
+| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. Nor does a conviction used as an element of the offense. |
 | `RepeatFelonyOffenders.S35.c` | `false` | § 12.35(c): a state jail felony that "shall be punished for a third degree felony". |
 | `RepeatFelonyOffenders.S35.a` | `true` | § 12.35(a): "Except as provided by Subsection (c)", state jail for 180 days to two years. This is the "state jail felony punishable under Section 12.35(a)". |
-| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. |
+| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. The conviction must be one not already used (`once`). |
 | `RepeatFelonyOffenders.S42.c2` | `false` | § 12.42(c)(2): convicted of a listed offense, and previously convicted of a listed offense. |
 | `RepeatFelonyOffenders.S42.c3` | `false` | § 12.42(c)(3): "shall be punished for a capital felony". The offense on trial is one under § 22.021, which § 22.021(e) makes a first degree felony. |
 | `RepeatFelonyOffenders.S42.c4` | `false` | § 12.42(c)(4): life without parole, "except as provided by Subdivision (3)". |
@@ -146,7 +149,7 @@ date 2002 6 1
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 2)` | `floor` on the day of the offense. |
 
-**Amended since 2002-06-01** (the offense was committed (date not stated; June 2002 stands in)); rows that take no date read today's text: 2003-09-01 S.B. 653: FA 51.13; 2003-09-01 H.B. 609: FA 54.03; 2003-09-01 S.B. 103: FA 54.04; 2003-09-01 H.B. 1575: FA 54.05; 2003-09-01 S.B. 1969: PE 1.07; 2003-09-01 (act): PE 12.42, PE 22.011, PE 22.021; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 S.B. 11: PE 20A.02; 2003-09-01 H.B. 8: PE 22.021, PE 43.25; 2004-02-01 S.B. 6: PE 22.011; 2005-09-01 H.B. 867: CR 62.001; 2007-06-08 (act): FA 54.04, FA 54.05; and 8 more
+**Amended since 2002-06-01** (the offense was committed (date not stated; June 2002 stands in)); rows that take no date read today's text: 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 12.42, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: FA 54.05; 2005-09-01 S.B. 60: PE 12.31; 2005-09-01 S.B. 6: PE 22.011; 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 12.42, PE 21.02, PE 22.021, PE 43.25; and 83 more
 
 Open questions these results assume an answer to:
 
@@ -168,6 +171,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
+  *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 

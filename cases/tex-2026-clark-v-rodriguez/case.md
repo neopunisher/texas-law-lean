@@ -11,8 +11,9 @@ IBEW Local 278 and members sued Corpus Christi ISD and its trustees, alleging
 that bond-funded construction contracts carry prevailing wage rates set without
 the survey chapter 2258 requires (third-party data, not specific to the
 subdivision or similar projects). They did not allege that the rates were
-wrong, that a proper survey would have changed them, that they were or would be
-employed on the work, or that any tax of theirs was illegally assessed.
+wrong, that a proper survey would have changed them, that they had been or would
+imminently be employed on the work at lower wages (only that they "may be
+employed" on it), or that any tax of theirs was illegally assessed.
 Contractors, not the District, pay the wages; the members conceded the bond
 budget was fixed and the determination caused no added spending. The trial
 court granted the District summary judgment. The court of appeals held the
@@ -32,6 +33,13 @@ court's dismissal is reinstated.
 - The member's injury is computed from § 2258.021: with no contractor employing
   him on the work there is no underpayment. Traceability and redressability are
   assumed in his favor.
+- That a violated statutory method is not itself an injury is the Court's
+  holding, built into that choice of injury rather than derived. Likewise the
+  taxpayer claims restate the inputs that nothing was added or diverted, and the
+  voiding claim restates what is entered about chapters 2258 and 2254 (no
+  voiding clause, against an express one).
+- The Court's further reason that the contracts have not been shown illegal
+  (*Osborne*) is not in the taxpayer rule, which takes illegality as alleged.
 - That the rates went into the call and contracts is assumed (the members do
   not complain otherwise). Whether the District's survey complied is not
   decided, and nothing is claimed about it. § 2258.022(e) (the determination

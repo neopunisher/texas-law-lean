@@ -12,8 +12,8 @@ over injuries to her stallion. Both sides' motions in limine sought to keep
 insurance out and counsel agreed not to mention it, but no order in limine was
 ever signed or pronounced. At the August 2024 trial, after one text message in a
 143-page exhibit had mentioned insurance (the parties dispute whether the jury
-saw it), Delta Equine's counsel began a question by saying that the first text
-message "there is talk about insurance". No answer was given; the court granted
+saw it), Delta Equine's counsel began a question by saying that in the first
+text message "there is talk about insurance". No answer was given; the court granted
 a mistrial, saying no curative instruction would work. Two months after a
 sanctions hearing it ordered counsel to pay $126,590.78 within thirty days,
 Herring's fees for work to be redone at the second trial, finding that counsel
@@ -49,19 +49,28 @@ Mandamus conditionally granted; the sanctions order is to be vacated.
   required a mistrial, which is how the Court ties the two ("conduct that should
   not have resulted in a second trial"). That reading of TransAmerican's first
   requirement is this formalization's.
+- The curability claim restates two inputs: nothing extreme and no compelling
+  rebuttal. That the subject being insurance makes no difference is how
+  `CurableError.curable` is defined, not something derived.
+- The finding that the statement forced a mistrial is entered as supported by
+  the record, to isolate the legal error; the Court says it was not supported
+  either.
+- The Court assumes, without deciding, that a bad-faith breach of counsel's
+  agreement could be sanctioned. No surviving finding of bad faith is asserted.
 - The exact day of the trial is not stated; 1 August 2024 stands for August 2024.
   No statute is involved.
 
 ## Doubts
 
-- The Court cites Brewer at 717 for setting aside a bad-faith finding that
-  "relies on erroneous determinations of law". The Brewer text on disk says that
-  a decision lacking factual support must be set aside and that the reviewing
-  court is not bound by conclusions of law; those words about erroneous
-  determinations of law were not found in it.
+- The Court says a bad-faith finding is set aside if it lacks factual support
+  "or relies on erroneous determinations of law", citing Brewer at 717. Only the
+  words about factual support and "set aside" are quoted. The rest is the
+  Court's paraphrase; Brewer there says the reviewing court is not bound by the
+  trial court's conclusions of law.
 - Dennis v. Hulse, cited for the curability of an insurance mention, also says
-  the court "may either order a mistrial or instruct the jury". It supports that
-  a mistrial is not required, not that ordering one is error.
+  the court "may either order a mistrial or instruct the jury". So it shows that
+  a mistrial is not required. The Court does not hold that ordering this
+  mistrial was itself reversible; the order under review is the sanction.
 
 - The Court says it does not understand Braden and Casey to require a showing of
   financial hardship, and lists other impairments. `Sanctions.appealAdequate`
@@ -70,8 +79,5 @@ Mandamus conditionally granted; the sanctions order is to be vacated.
   position that the skew alone sufficed, yet closes by reiterating Mayfield in
   terms that would not need any contention. The block follows the narrower path
   the Court took.
-- The Court says the trial court "found sanctions" necessary for flouting the
-  limine, yet the relators include the law firms and the access-to-courts
-  analysis is stated as to Delta Equine; the sanction was on counsel.
 - The interference with chosen counsel is described only as a possibility; it is
   entered as an impairment, but the skew alone gives the same result.

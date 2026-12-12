@@ -93,8 +93,9 @@ def forBusinessPurpose : Stop → Bool
 structure Goods where
   deliveredToCommonCarrier : Bool
   ultimatelyExported : Bool
-  /-- Another start of exportation of the same certainty as delivery to a
-  carrier. -/
+  /-- Without carrier delivery and export, the court finds on all the evidence a
+  start of exportation as certain as delivery to a carrier. A power to divert is
+  one of the circumstances weighed in that finding. -/
   otherProofOfStart : Bool := false
   /-- The owner could still send them to the domestic market. -/
   rightToDivert : Bool := false
@@ -112,10 +113,12 @@ structure Goods where
   constantPresence : Bool := false
   deriving DecidableEq, Repr
 
-/-- Actual movement. A right to divert matters only when there is no carrier
-delivery followed by export. -/
+/-- Actual movement: carrier delivery followed by export, or other proof. After
+the first a power to divert has no legal significance. On the second it "may be
+relevant" (*San Patricio*, No. 26-0153) but is not by itself decisive (*VICO*),
+so it is weighed inside `otherProofOfStart` and `rightToDivert` is not read. -/
 def movementBegun (g : Goods) : Bool :=
-  (g.deliveredToCommonCarrier && g.ultimatelyExported) || (g.otherProofOfStart && !g.rightToDivert)
+  (g.deliveredToCommonCarrier && g.ultimatelyExported) || g.otherProofOfStart
 
 /-- A defined volume, at least the one taxed, was precommitted. -/
 def precommitted (g : Goods) : Bool := g.committedBeforeStop && g.taxedVolume ≤ g.committedVolume
@@ -126,11 +129,9 @@ def continuityOfTransit (g : Goods) : Bool := !forBusinessPurpose g.stop
 def inStreamOfExport (g : Goods) : Bool :=
   movementBegun g && precommitted g && continuityOfTransit g
 
-/-- After carrier delivery and export, a power to divert decides nothing. -/
-theorem diversion_irrelevant_after_export (g : Goods) (b : Bool)
-    (h : g.deliveredToCommonCarrier = true) (x : g.ultimatelyExported = true) :
-    inStreamOfExport { g with rightToDivert := b } = inStreamOfExport g := by
-  simp [inStreamOfExport, movementBegun, precommitted, continuityOfTransit, h, x]
+/-- A power to divert is never decisive by itself. -/
+theorem diversion_not_decisive (g : Goods) (b : Bool) :
+    inStreamOfExport { g with rightToDivert := b } = inStreamOfExport g := rfl
 
 /-- Constant presence, a state line and commitment before the pipeline are not
 part of the test. -/

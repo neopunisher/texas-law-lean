@@ -21,7 +21,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `recoverable agreement bestProof (day 2018 2 8) (day 2018 6 8) = true`
 - ✓ proved: A charge making any direction or control a violation is deficient  
   `deficient charge = true`
-- ✓ rejected by the court; the rules agree: Court of appeals: the instruction was not erroneous  
+- ✓ rejected by the court; the rules agree: Court of appeals (disapproved, as guidance): the instruction was not erroneous  
   `deficient charge = false`
   — the rules give `true`; the rejected result was `false`
 - ✓ proved: With § 24 gone, the judgment holds nothing to support the fee award  

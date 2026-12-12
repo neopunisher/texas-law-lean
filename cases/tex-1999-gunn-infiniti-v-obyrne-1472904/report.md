@@ -13,15 +13,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: DTPA damages reformed to $31,500, three times actual damages  
   `maxAward findings = 3150000`
   — amended since 1993-06-01 and not accounted for: 1995-09-01 (act): BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50
-  — other cited sections amended since: 1995-09-01 (act): BC 17.45; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
+  — other cited sections amended since: 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 - ◌ stale, holds under today's text: The jury's $50,000 in additional damages exceeds the statutory limit  
   `additional findings < 5000000`
   — amended since 1993-06-01 and not accounted for: 1995-09-01 (act): BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50
-  — other cited sections amended since: 1995-09-01 (act): BC 17.45; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
+  — other cited sections amended since: 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 - ◌ stale, holds under today's text: DTPA damages of $73,500 (trial court, affirmed by the court of appeals)  
   `7350000 ≤ maxAward findings`
   — amended since 1993-06-01 and not accounted for: 1995-09-01 (act): BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50
-  — other cited sections amended since: 1995-09-01 (act): BC 17.45; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
+  — other cited sections amended since: 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 
 ## TxLaw.Rules.BC.DtpaDamagesAndNotice
 
@@ -38,13 +38,15 @@ Facts as formalized:
 | `DtpaDamagesAndNotice.b1MentalAnguish` | `0` | § 17.50(b)(1): mental anguish is recoverable only "if the trier of fact finds that the conduct ... was committed knowingly" or "intentionally". |
 | `DtpaDamagesAndNotice.b1Actual` | `1050000` | Economic plus mental anguish actually recoverable, before any multiple. |
 | `DtpaDamagesAndNotice.maxAward` | `3150000` | § 17.50(b)(1), the largest award: knowing — "not more than three times the amount of economic damages", with mental anguish beside it; intentional — "not more than three times the amount of damages for mental anguish and economic damages". The multiple caps the total, as (h) says of (b)(1): "a total of not more than three times actual damages, in accordance with that subsection". So the *additional* damages of (e) and (f) are the excess over actual damages. **A choice:** for a knowing finding, mental anguish is placed outside the 3× economic ceiling, since that clause measures the multiple by economic damages alone; putting it inside would be a further, stricter reading. |
-| `DtpaDamagesAndNotice.maxAwardAdditive` | `4200000` | A **rejected** reading of (b)(1): up to three times the stated amount *on top of* the actual damages. Kept only to show that (h)'s "a total of" rules it out (`additive_reading_rejected_by_h`). |
+| `DtpaDamagesAndNotice.maxAwardAdditive` | `4200000` | The **other** reading of (b)(1), not adopted: up to three times the stated amount *on top of* the actual damages. (h)'s "a total of" cuts against it (`additive_reading_rejected_by_h`); *Tony Gullo v. Chapa* (Tex. 2006) wrote this way (`multipleIsTotalOrAdditional`). |
 | `DtpaDamagesAndNotice.additional` | `2100000` | "additional damages under Subsection (b)" (e), (f)(2): what the multiple adds. |
 
-**Amended since 1993-06-01** (the car was sold (year from the model year; day assumed)); rows that take no date read today's text: 1995-09-01 (act): BC 17.45, BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
+**Amended since 1993-06-01** (the car was sold (year from the model year; day assumed)); rows that take no date read today's text: 1995-09-01 (act): BC 17.45, BC 17.50, BC 17.505, BC 17.506; 2005-09-01 H.B. 2018: BC 17.50; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 
 Open questions these results assume an answer to:
 
+- In § 17.50(b)(1), is 'not more than three times the amount of' damages a ceiling on the whole award, or on damages added on top of the actual damages? Tony Gullo v. Chapa (Tex. 2006) capped additional damages at three times economic damages; Valencia (Tex. 1985, on the 1979 text) and Gunn Infiniti v. O'Byrne (Tex. 1999) treated three times as the total.  
+  *Assumed:* The total, under both texts (`maxAward`, `discretionary1979`); `maxAwardAdditive` is today's text on the other reading.
 - On a knowing finding, § 17.50(b)(1) lets the consumer recover mental anguish and lets the trier of fact award 'not more than three times the amount of economic damages'. Is mental anguish recovered on top of that 3x-economic total, or must the whole award (economic plus mental anguish) stay within it?  
   *Assumed:* On top: the knowing maximum is 3 x economic + mental anguish (`maxAward`).
 - Under § 17.50(h), does the 'total of not more than three times actual damages, in accordance with that subsection' still require a knowing or intentional finding, and is the same 3x total available on a knowing finding as on an intentional one?  

@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: More than three years had passed  
   `barredAfter 3 elapsed = true`
-  — amended since 1984-04-02 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 2021-09-01 S.B. 885: CP 16.025
-  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1993-08-30 (act): CP 16.061; 1997-09-01 (act): CP 16.061; 2001-09-01 (act): CP 16.061; and 2 more
+  — amended since 1984-04-02 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
+  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
 - ◌ stale, holds under today's text: Without title or color of title the three-year statute is not met  
   `s024 ricane = false`
-  — amended since 1984-04-02 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 2021-09-01 S.B. 885: CP 16.025
-  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1993-08-30 (act): CP 16.061; 1997-09-01 (act): CP 16.061; 2001-09-01 (act): CP 16.061; and 2 more
+  — amended since 1984-04-02 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
+  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
 - ◌ stale, holds under today's text: REVERSED: limitations bars the Rogers Group's suit on this record  
   `CP.AdversePossessionPeriods.barred ricane elapsed = true`
   — the rules give `false`; the rejected result was `true`
-  — amended since 1984-04-02 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 2021-09-01 S.B. 885: CP 16.025
-  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1993-08-30 (act): CP 16.061; 1997-09-01 (act): CP 16.061; 2001-09-01 (act): CP 16.061; and 2 more
+  — amended since 1984-04-02 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
+  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
 
 ## TxLaw.Rules.CP.AdversePossessionPeriods
 
@@ -67,7 +67,7 @@ Facts as formalized:
 | `AdversePossessionPeriods.s030b` | `false` | § 16.030(b): "may not acquire through adverse possession any right or title to real property dedicated to public use". |
 | `AdversePossessionPeriods.acquiresTitle` | `false` | Title by adverse possession. (b) is the specific provision and prevails over (a) as its exception (Gov't Code § 311.026(b), applied by CPRC § 1.002); a standard rule of construction, so recorded here rather than left open. |
 
-**Amended since 1984-04-02** (the suit was filed); rows that take no date read today's text: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1993-08-30 (act): CP 16.061; 1997-09-01 (act): CP 16.061; 2001-09-01 (act): CP 16.061; 2017-09-01 S.B. 1249: CP 16.0265; 2021-09-01 S.B. 885: CP 16.025; 2025-09-01 H.B. 229: GV 311.005
+**Amended since 1984-04-02** (the suit was filed); rows that take no date read today's text: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1989-09-01 (act): CP 16.026; 1993-08-30 (act): CP 16.061; 1997-09-01 (act): CP 16.061; 2001-09-01 (act): CP 16.061; 2017-09-01 S.B. 1249: CP 16.0265; 2021-09-01 S.B. 885: CP 16.025; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 

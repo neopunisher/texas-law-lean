@@ -42,15 +42,14 @@ def braden : Node :=
     cite := "Braden v. Downey, 811 S.W.2d 922, 929-30 (Tex. 1991)"
     supplies := "A monetary sanction said to preclude access to the courts is deferred until judgment unless the court, after a prompt hearing, makes written findings why it does not."
     source := "data/raw/scotx/precedents/811_SW2d_922.txt"
-    words := "if a litigant contends that a monetary sanction award precludes access to the court, the district judge must either"
-    restsOn := ["827_SW2d_833"] }
+    words := "if a litigant contends that a monetary sanction award precludes access to the court, the district judge must either (1) provide that the sanction is payable only at a date that coincides with or follows entry of a final order terminating the litigation; or (2) makes express written findings, after a prompt hearing, as to why the award does not have such a preclusive effect." }
 
 def casey : Node :=
   { key := "589_SW3d_850", kind := .precedent
     cite := "In re Casey, 589 S.W.3d 850, 851, 855-56 (Tex. 2019) (per curiam)"
     supplies := "Payment must be deferred if the sanctioned party contends immediate payment would impair access and the court does not promptly hear it and find the contrary in writing."
     source := "data/raw/scotx/precedents/589_SW3d_850.txt"
-    words := "the sanctioned party contends immediate payment would impair access to the courts and (2) the trial court does not"
+    words := "payment of monetary sanctions must be deferred until rendition of an appealable judgment if (1) the sanctioned party contends immediate payment would impair access to the courts and (2) the trial court does not promptly hold a hearing and make express written findings to the contrary."
     restsOn := ["811_SW2d_922"] }
 
 def mayfield : Node :=
@@ -58,7 +57,7 @@ def mayfield : Node :=
     cite := "Travelers Indem. Co. of Conn. v. Mayfield, 923 S.W.2d 590, 595 (Tex. 1996)"
     supplies := "Requiring a party to advance the opponent's litigation costs as well as its own skews the litigation so that appeal is inadequate."
     source := "data/raw/scotx/precedents/923_SW2d_590.txt"
-    words := "Requiring a party to advance the litigation costs of the opposition in addition to its own expenses so skews the litigation process"
+    words := "Requiring a party to advance the litigation costs of the opposition in addition to its own expenses so skews the litigation process that any subsequent remedy by appeal is inadequate."
     restsOn := ["827_SW2d_833"] }
 
 /-! ## Bad faith (*Brewer*) -/
@@ -72,8 +71,9 @@ structure Finding where
 
 /-- *Brewer*, 601 S.W.3d at 717, as *In re Delta Equine Center* (Dec. 4, 2026)
 states it. *Brewer*'s own text there says that a decision lacking factual support
-is set aside and that conclusions of law do not bind the reviewing court; the
-words "erroneous determinations of law" were not found in it. -/
+is set aside and that conclusions of law do not bind the reviewing court. The
+legal-error half is *Delta Equine*'s paraphrase, which it does not put in
+quotation marks. -/
 def survives (f : Finding) : Bool := f.supportedByRecord && !f.restsOnLegalError
 
 /-- An inherent-power sanction can rest only on a finding that survives. -/
@@ -131,8 +131,9 @@ structure Contention where
   /-- Severance, so that the order could be appealed (and superseded) at once. -/
   severanceSought : Bool := false
 
-/-- The *Braden* step: an assertion of impairment and a request to put payment
-off, or its functional equivalent. -/
+/-- The *Braden* step as *Delta Equine* states it: an assertion of impairment and
+a request to put payment off, or its functional equivalent. (The sentence of
+*Casey*, 589 S.W.3d at 851, names only the assertion.) -/
 def raised (c : Contention) : Bool :=
   c.impairmentAsserted && (c.deferralRequested || c.severanceSought)
 
@@ -165,8 +166,8 @@ theorem deferred_means_appeal (o : Order) (h : o.dueBeforeAppealableJudgment = f
     appealAdequate o = true := by
   simp [appealAdequate, mustDefer, h]
 
-/-- Findings that answer only one kind of impairment do not survive proof of
-another. -/
+/-- A written finding of no impairment does not stand when the record shows an
+impairment, of whatever kind. -/
 theorem impairment_defeats_findings (o : Order) (h : o.impairments ≠ []) :
     findingsStand o = false := by
   have : o.impairments.isEmpty = false := by
@@ -176,8 +177,9 @@ theorem impairment_defeats_findings (o : Order) (h : o.impairments ≠ []) :
   simp [findingsStand, this]
 
 /-- *Mayfield*: a party made to advance the other side's litigation costs on top
-of its own. -/
-def skewedByAdvancingCosts (paysOpponentsFeesAsIncurred paysOwnFees : Bool) : Bool :=
-  paysOpponentsFeesAsIncurred && paysOwnFees
+of its own. *Delta Equine* holds that it makes little difference whether they
+are paid as incurred or tallied ahead and made due at once. -/
+def skewedByAdvancingCosts (advancesOpponentsFees paysOwnFees : Bool) : Bool :=
+  advancesOpponentsFees && paysOwnFees
 
 end TxLaw.Precedent.Sanctions

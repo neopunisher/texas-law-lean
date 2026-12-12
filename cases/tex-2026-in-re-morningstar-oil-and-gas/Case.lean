@@ -58,7 +58,7 @@ def request : Request :=
 #claim "Delaware law governs the demand requirement" :
   lawFor txo .demand = .jurisdictionOfFormation
 
-#claim "On an entity-level test the pleading is adequate" :
+#claim "On an entity-level test the plaintiff may proceed, adequacy being apparently undisputed" :
   excused .entity pleading = some true
 
 #claim "On a director-by-director test the result is not yet known" :

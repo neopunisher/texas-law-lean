@@ -12,10 +12,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The information alleges an offense under the words of § 42.11: damaging a flag of the United States  
   `flagTextOn committed thrown = some true`
+  — dated rule: checked against the text in force on 2012-04-29; the 27 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; and 14 more
 - ✓ proved: The offense charged is a Class A misdemeanor (§ 42.11(d))  
   `gradeFlagOn committed = some Grade.classA`
+  — dated rule: checked against the text in force on 2012-04-29; the 27 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; and 14 more
 - ✓ proved: § 42.11 is invalid on its face, so this conduct cannot be punished, though the court of appeals found it not expressive  
   `punishableFlagOn committed thrown = some false`
+  — dated rule: checked against the text in force on 2012-04-29; the 27 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; and 14 more
 - ✓ proved: The invalidity is on the face: even a flag burned in a way that breaches the peace cannot be punished under § 42.11  
   `punishableFlagOn committed
     (let __src := thrown;
@@ -24,6 +30,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       representationOnly := __src.representationOnly, properDisposal := __src.properDisposal,
       politicalDemonstration := __src.politicalDemonstration, breachOfPeace := true }) =
   some false`
+  — dated rule: checked against the text in force on 2012-04-29; the 27 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; and 14 more
 
 ## TxLaw.Rules.PE.ChallengedOffenses
 
@@ -70,6 +78,8 @@ date 2012 4 29
 | `ChallengedOffenses.recordingVersionOn` | `some (PE.ChallengedOffenses.RecordingVersion.v2007)` |  |
 | `ChallengedOffenses.grade2115On` | `some (Grade.stateJail)` |  |
 | `ChallengedOffenses.grade2116On` | `none` | § 21.16(g): a Class A misdemeanor as enacted; "state jail felony" from 1 September 2017 (HB 2552). |
+
+**Amended since 2012-04-29** (the offense was alleged to have been committed); rows that take no date read today's text: 2015-06-18 S.B. 1317: PE 21.15; 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 S.B. 1135: PE 21.16; 2015-09-01 S.B. 344: PE 33.021; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2552: PE 21.16; 2019-09-01 S.B. 1802: CR 62.001; 2019-09-01 S.B. 20: CR 62.001; and 13 more
 
 Open questions these results assume an answer to:
 

@@ -12,22 +12,38 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Section 273.021's words reach counts II and III  
   `textAuthorizes committed countII = true`
+  — dated rule: checked against the text in force on 2016-11-08; the 9 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 3: PE 37.10; 2021-09-01 H.B. 4555: PE 37.10; 2023-09-01 H.B. 914: PE 37.10; 2025-01-01 H.B. 4504: GV 402.028; and 2 more
 - ✓ proved: CCA: the Attorney General may not prosecute counts II and III  
   `mayProsecute committed countII = false`
+  — dated rule: checked against the text in force on 2016-11-08; the 9 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 3: PE 37.10; 2021-09-01 H.B. 4555: PE 37.10; 2023-09-01 H.B. 914: PE 37.10; 2025-01-01 H.B. 4504: GV 402.028; and 2 more
 - ✓ proved: CCA: the Attorney General may not prosecute count I (Penal Code § 37.10)  
   `mayProsecute committed countI = false`
-- ✓ proved: CCA: under § 37.10 the Attorney General's jurisdiction does not reach count I, even with consent  
+  — dated rule: checked against the text in force on 2016-11-08; the 9 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 3: PE 37.10; 2021-09-01 H.B. 4555: PE 37.10; 2023-09-01 H.B. 914: PE 37.10; 2025-01-01 H.B. 4504: GV 402.028; and 2 more
+- ◌ stale, holds under today's text: CCA: under § 37.10 the Attorney General's jurisdiction does not reach count I, even with consent  
   `s37_10i countI = false ∧ s37_10i countIOnRequest = false`
-- ✓ proved: CCA: a Medicaid record under § 37.10 needs both the Medicaid link and the consent  
+  — amended since 2016-11-08 and not accounted for: 2025-12-04 S.B. 12: EL 273.021
+  — other cited sections amended since: 2019-09-01 H.B. 3: PE 37.10; 2021-09-01 H.B. 4555: PE 37.10; 2023-09-01 H.B. 914: PE 37.10; 2025-01-01 H.B. 4504: GV 402.028; and 2 more
+- ◌ stale, holds under today's text: CCA: a Medicaid record under § 37.10 needs both the Medicaid link and the consent  
   `s37_10i medicaidTamperingOnRequest = true ∧ s37_10i medicaidTamperingAlone = false`
+  — amended since 2016-11-08 and not accounted for: 2025-12-04 S.B. 12: EL 273.021
+  — other cited sections amended since: 2019-09-01 H.B. 3: PE 37.10; 2021-09-01 H.B. 4555: PE 37.10; 2023-09-01 H.B. 914: PE 37.10; 2025-01-01 H.B. 4504: GV 402.028; and 2 more
 - ✓ rejected by the court; the rules agree: Court of appeals: the Attorney General may prosecute counts II and III on his own authority  
   `aloneEnforceable committed countII = true`
   — the rules give `false`; the rejected result was `true`
+  — dated rule: checked against the text in force on 2016-11-08; the 9 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 3: PE 37.10; 2021-09-01 H.B. 4555: PE 37.10; 2023-09-01 H.B. 914: PE 37.10; 2025-01-01 H.B. 4504: GV 402.028; and 2 more
 - ✓ rejected by the court; the rules agree: Court of appeals: he may prosecute the count I tampering charge  
   `aloneEnforceable committed countI = true`
   — the rules give `false`; the rejected result was `true`
+  — dated rule: checked against the text in force on 2016-11-08; the 9 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 3: PE 37.10; 2021-09-01 H.B. 4555: PE 37.10; 2023-09-01 H.B. 914: PE 37.10; 2025-01-01 H.B. 4504: GV 402.028; and 2 more
 - ✓ proved: CCA: with the local prosecutor's request the Attorney General may take part  
   `mayProsecute committed countIIOnRequest = true`
+  — dated rule: checked against the text in force on 2016-11-08; the 9 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 3: PE 37.10; 2021-09-01 H.B. 4555: PE 37.10; 2023-09-01 H.B. 914: PE 37.10; 2025-01-01 H.B. 4504: GV 402.028; and 2 more
 
 ## TxLaw.Rules.EL.AttorneyGeneralProsecution
 
@@ -58,6 +74,8 @@ date 2016 11 8
 | `AttorneyGeneralProsecution.mayAssist` | `false` | Gov't Code § 402.028(a)–(b): the Attorney General "may provide assistance in the prosecution of all manner of criminal cases" at the request of a district or county attorney, who may deputize an assistant attorney general. § 273.021(c): the subchapter "does not affect the authority derived from other law". |
 | `AttorneyGeneralProsecution.mayProsecute` | `false` | May the Attorney General take part in prosecuting this charge at all? |
 | `AttorneyGeneralProsecution.s273_022` | `false` | § 273.022: the Attorney General "may direct" the local prosecutor to prosecute, or to assist, an offense he "is authorized to prosecute under Section 273.021". No authorization, no direction. |
+
+**Amended since 2016-11-08** (the offenses were committed (in the 2016 campaign)); rows that take no date read today's text: 2019-09-01 H.B. 3: PE 37.10; 2021-09-01 H.B. 4555: PE 37.10; 2023-09-01 H.B. 914: PE 37.10; 2025-01-01 H.B. 4504: GV 402.028; 2025-09-01 H.B. 1620: GV 402.028; 2025-12-04 S.B. 12: EL 273.021, EL 273.022, GV 402.151, GV 402.153
 
 Open questions these results assume an answer to:
 
@@ -97,6 +115,8 @@ date 2016 11 8
 | `AttorneyGeneralProsecution.mayAssist` | `false` | Gov't Code § 402.028(a)–(b): the Attorney General "may provide assistance in the prosecution of all manner of criminal cases" at the request of a district or county attorney, who may deputize an assistant attorney general. § 273.021(c): the subchapter "does not affect the authority derived from other law". |
 | `AttorneyGeneralProsecution.mayProsecute` | `false` | May the Attorney General take part in prosecuting this charge at all? |
 | `AttorneyGeneralProsecution.s273_022` | `false` | § 273.022: the Attorney General "may direct" the local prosecutor to prosecute, or to assist, an offense he "is authorized to prosecute under Section 273.021". No authorization, no direction. |
+
+**Amended since 2016-11-08** (the offenses were committed (in the 2016 campaign)); rows that take no date read today's text: 2019-09-01 H.B. 3: PE 37.10; 2021-09-01 H.B. 4555: PE 37.10; 2023-09-01 H.B. 914: PE 37.10; 2025-01-01 H.B. 4504: GV 402.028; 2025-09-01 H.B. 1620: GV 402.028; 2025-12-04 S.B. 12: EL 273.021, EL 273.022, GV 402.151, GV 402.153
 
 Open questions these results assume an answer to:
 

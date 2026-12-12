@@ -13,16 +13,19 @@ def home : PR.HomesteadSize.Home := { claimant := .family }
 
 /-- The assessment lien of the December 1980 declaration. It is not for purchase
 money (the court: no vendor's lien), taxes or improvements contracted for on the
-homestead. The block has no way to say that it attached before the homestead
-did. -/
+homestead. -/
 def assessmentLien : PR.HomesteadSize.Encumbrance := .other
+
+/-- The declaration was recorded in December 1980; the homeowners bought in
+1981-83, so the lien attached before any of the homes was a homestead. -/
+def attachedBeforeHomestead : Bool := true
 
 #rules home
 
 #claim "The pre-existing assessment lien may be foreclosed against the homestead" :
-  PR.HomesteadSize.s41001a (some assessmentLien) = true
+  PR.HomesteadSize.s41001a (some assessmentLien) attachedBeforeHomestead = true
 
 #rejected "Court of appeals: the homestead laws preclude foreclosure" :
-  PR.HomesteadSize.s41001a (some assessmentLien) = false
+  PR.HomesteadSize.s41001a (some assessmentLien) attachedBeforeHomestead = false
 
 end Cases.C1621057

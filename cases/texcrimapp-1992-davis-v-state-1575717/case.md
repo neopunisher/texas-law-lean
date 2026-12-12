@@ -56,3 +56,8 @@ is armed and dangerous), limited to a search for weapons. Not marked
 
 Because of the same gap, the third claim would hold for any warrantless frisk;
 it is a weak test of the scope holding.
+
+## Block change since the analysis above (December 2026)
+
+The block now has a protective frisk ground (`weaponsFrisk`), set for the
+pat-down and not for opening the matchbox. All claims hold.

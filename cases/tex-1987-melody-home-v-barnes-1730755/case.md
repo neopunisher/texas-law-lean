@@ -43,15 +43,15 @@ Results checked:
 
 ## Analysis
 
-Claim 1 holds: today's § 17.50(b)(1) lets a knowing finding add up to $6,200 to
-$3,100.
+Both claims are `#disputed` against the dated rules `discretionaryOn` and
+`maxAwardOn` (claim accrued about 1982; filing day not stated, 1 January 1983
+stands in). The 1979 § 17.50(b)(1) gave two times the first $1,000 of actual
+damages as of right and, on a knowing finding, "not more than three times the
+amount of actual damages in excess of $1,000". Read as a total, as *Jim Walter
+Homes v. Valencia*, 690 S.W.2d 239, 241 (Tex. 1985), did, the discretionary part
+on $3,100 is at most $4,200 and the whole award $9,300; the judgment gave $5,000
+and $10,100. The opinion does not discuss the amount. The additive reading
+(ceiling $11,400) would give it; see the block's open question
+`multipleIsTotalOrAdditional`.
 
-Claim 2 does not hold under today's text: the block's ceiling on a knowing
-finding is three times economic damages, $9,300, and the judgment was $10,100.
-The difference is the text, not the court. In 1982 § 17.50(b)(1), as amended in
-1979, gave two times the first $1,000 of actual damages as of right and, on a
-knowing finding, up to three times the actual damages in excess of $1,000
-(a ceiling of $11,400 here; this reading of the 1979 text is not checked against
-the corpus, which holds only today's). The 1989 and 1995 amendments replaced
-that scheme. The block needs a dated version of § 17.50(b)(1) to decide this
-case; the checker marks the claims stale.
+Not legal advice.

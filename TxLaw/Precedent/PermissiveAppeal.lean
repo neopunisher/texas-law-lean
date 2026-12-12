@@ -107,9 +107,11 @@ def options (p : Permissive) (applied : Day) : List Response :=
   (if d_mayBePermitted p then [.decideMerits] else []) ++
   (if h_mayDirectAcceptance p applied then [.directAcceptance] else [])
 
-/-- The course ordinary practice points to (*K.N.*), `none` if the appeal does
-not meet the statute. Deciding the merits is a departure that needs a sound
-reason; so is, where direction is available, leaving the question unanswered. -/
+/-- On a petition the Court takes up, the course ordinary practice points to
+(*K.N.*, *Shumway*): direct acceptance, unless there is a reason to decide the
+merits first. `none` where direction is not open (the statute is not met, or the
+application predates September 1, 2023). Whether to take up the petition at all
+is discretionary and is not computed. -/
 def ordinaryCourse (p : Permissive) (applied : Day) (reasonToDecideMerits : Bool) :
     Option Response :=
   if (options p applied).contains .directAcceptance then

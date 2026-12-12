@@ -42,31 +42,19 @@ Results checked:
   (§ 29.03(a)(2)); no injury theory is entered.
 - `timing := .duringTheft`: the court's reading of the evidence that the
   necklace left Rice during the assault.
-- `intendedToGetOrKeep := false`: the block's docstring for this field is "what
-  the violence or threat was for". The court decided the case on the footing
-  that the assault's motive (moving Reynolds, keeping Rice off) need not be the
-  theft, so the field is set to that alternative motive.
+- `intendedToGetOrKeep := true`: the field is the intent to obtain or keep the
+  property held when the threat was made, which the taking during the assault
+  supports. The assault's other motive (moving Reynolds, keeping Rice off) has no
+  field: the block asks no purpose for the violence.
 - Law of parties was not reached by the court and is not modelled.
 
-## Analysis: both claims fail
+## Analysis
 
-With these facts `theftNexus` is false and the block gives no robbery. Changing
-only `intendedToGetOrKeep` to `true` gives first degree (the `example` in
-`Case.lean`).
-
-The words of § 29.02(a) are "in the course of committing theft ... and with
-intent to obtain or maintain control of the property". They require an intent
-about the property. They do not say the violence or threat must be *for* that
-purpose. The block's field adds that gloss ("what the violence or threat was
-for"), which follows the practice commentary and the line of cases it quotes
-(*Lane*, *Ibanez*). *Sorrells* separates the two: the taking shows the intent
-to obtain the necklace, and the motive of the assault is only evidence on the
-nexus. The same field also says it is `false` for "a theft thought of only
-afterwards", which does not describe a theft simultaneous with the assault.
-
-So the disagreement is about how the field is described, not about the court
-departing from the statute. A reader who takes `intendedToGetOrKeep` to mean
-"intent to obtain or keep the property, held when the violence happened" gets
-the court's result. The claims are left failing as a finding: the block should
-either reword the field or record an open question on whether the violence
-must be for the purpose of the theft. Not legal advice.
+Both claims hold. The words of § 29.02(a), "in the course of committing theft
+... and with intent to obtain or maintain control of the property", ask for an
+intent about the property and name no purpose for the violence, which is what
+*Sorrells* holds. The practice commentary quoted in *Lane* also asks that the
+violence be for the purpose of the theft; the block records that as the open
+question `violenceForTheTheft`. An earlier description of the field ("what the
+violence or threat was for") followed that gloss and was reworded. Not legal
+advice.

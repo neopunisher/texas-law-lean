@@ -40,3 +40,7 @@ block names the right subsection with the wrong fraction; `paroleText` has no
 dated version for that change.
 
 Not legal advice.
+
+## Update: block revised
+
+`paroleText` now dates § 4(a): for offenses before 1 September 1993 it gives `.quarterOrFifteenNoCredit` (S.B. 1067 §§ 5.02, 5.09), the fraction the opinion quotes. The gap described above is closed.

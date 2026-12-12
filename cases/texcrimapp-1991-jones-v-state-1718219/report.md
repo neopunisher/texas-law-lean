@@ -13,20 +13,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: A felony accusation carries the 90-day period  
   `CR.ReleaseBecauseOfDelay.period declaredLate.accusation = 90`
   — amended since 1989-04-10 and not accounted for: 2005-09-01 (act): CR 17.151; 2005-09-01 S.B. 599: CR 17.151; 2025-09-01 S.B. 1610: CR 17.151
-  — other cited sections amended since: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): CR 17.03; 1991-09-01 (act): CR 17.03, PE 1.07; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.21, PE 12.22, PE 12.23; and 22 more
+  — other cited sections amended since: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): CR 17.03; 1991-09-01 (act): CR 17.03, PE 1.07, PE 12.21, PE 12.22, PE 12.23; 1994-09-01 (act): PE 1.07, PE 12.02, PE 12.03, PE 12.04, PE 12.21, PE 12.22, PE 12.23; and 22 more
 - ◌ stale, holds under today's text: Readiness first declared after the 90 days does not defeat release  
   `CR.ReleaseBecauseOfDelay.owed declaredLate = true`
   — amended since 1989-04-10 and not accounted for: 2005-09-01 (act): CR 17.151; 2005-09-01 S.B. 599: CR 17.151; 2025-09-01 S.B. 1610: CR 17.151
-  — other cited sections amended since: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): CR 17.03; 1991-09-01 (act): CR 17.03, PE 1.07; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.21, PE 12.22, PE 12.23; and 22 more
+  — other cited sections amended since: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): CR 17.03; 1991-09-01 (act): CR 17.03, PE 1.07, PE 12.21, PE 12.22, PE 12.23; 1994-09-01 (act): PE 1.07, PE 12.02, PE 12.03, PE 12.04, PE 12.21, PE 12.22, PE 12.23; and 22 more
 - ◌ stale, holds under today's text: Release is on personal bond or by reducing bail  
   `CR.ReleaseBecauseOfDelay.remedies declaredLate =
   [CR.ReleaseBecauseOfDelay.Remedy.personalBond, CR.ReleaseBecauseOfDelay.Remedy.reducedBail]`
   — amended since 1989-04-10 and not accounted for: 2005-09-01 (act): CR 17.151; 2005-09-01 S.B. 599: CR 17.151; 2025-09-01 S.B. 1610: CR 17.151
-  — other cited sections amended since: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): CR 17.03; 1991-09-01 (act): CR 17.03, PE 1.07; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.21, PE 12.22, PE 12.23; and 22 more
+  — other cited sections amended since: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): CR 17.03; 1991-09-01 (act): CR 17.03, PE 1.07, PE 12.21, PE 12.22, PE 12.23; 1994-09-01 (act): PE 1.07, PE 12.02, PE 12.03, PE 12.04, PE 12.21, PE 12.22, PE 12.23; and 22 more
 - ◌ stale, holds under today's text: Readiness relating back to 8 November 1988 would be within the period  
   `CR.ReleaseBecauseOfDelay.owed relatedBack = false`
   — amended since 1989-04-10 and not accounted for: 2005-09-01 (act): CR 17.151; 2005-09-01 S.B. 599: CR 17.151; 2025-09-01 S.B. 1610: CR 17.151
-  — other cited sections amended since: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): CR 17.03; 1991-09-01 (act): CR 17.03, PE 1.07; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.21, PE 12.22, PE 12.23; and 22 more
+  — other cited sections amended since: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): CR 17.03; 1991-09-01 (act): CR 17.03, PE 1.07, PE 12.21, PE 12.22, PE 12.23; 1994-09-01 (act): PE 1.07, PE 12.02, PE 12.03, PE 12.04, PE 12.21, PE 12.22, PE 12.23; and 22 more
 
 ## TxLaw.Rules.CR.ReleaseBecauseOfDelay
 
@@ -64,7 +64,7 @@ Facts as formalized:
 | `ReleaseBecauseOfDelay.art17_03_b1` | `false` | Art. 17.03(b-1): "A magistrate may not release on personal bond a defendant who, at the time of the commission of the charged offense, is civilly committed as a sexually violent predator". Unlike (b-2), it has no "Except as provided by ... 17.151". |
 | `ReleaseBecauseOfDelay.remedies` | `[CR.ReleaseBecauseOfDelay.Remedy.personalBond, CR.ReleaseBecauseOfDelay.Remedy.reducedBail]` | Sec. 1: release "either on personal bond or by reducing the amount of bail required", less what art. 17.03(b-1) forbids. (b-1) binds "a magistrate"; judges of district, county, statutory county, justice and municipal courts are magistrates by art. 2A.151(4), (10), (11), (13), (14), so (b-1) is taken to bind whoever orders release here. **A choice:** the two articles are read together, 17.151 being satisfied by either form of release. |
 
-**Amended since 1989-04-10** (the habeas hearing on article 17.151); rows that take no date read today's text: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): CR 17.03; 1991-09-01 (act): CR 17.03, PE 1.07; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.21, PE 12.22, PE 12.23; 1995-09-01 (act): CR 17.03; 1999-09-01 (act): HS 841.081; 2003-09-01 (act): PE 1.07; 2005-09-01 (act): CR 17.151; 2005-09-01 S.B. 599: CR 17.151; 2007-09-01 H.B. 8: CR 17.03; 2007-09-01 H.B. 1178: CR 17.09; 2009-09-01 (act): PE 1.07; and 17 more
+**Amended since 1989-04-10** (the habeas hearing on article 17.151); rows that take no date read today's text: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): CR 17.03; 1991-09-01 (act): CR 17.03, PE 1.07, PE 12.21, PE 12.22, PE 12.23; 1994-09-01 (act): PE 1.07, PE 12.02, PE 12.03, PE 12.04, PE 12.21, PE 12.22, PE 12.23; 1995-09-01 (act): CR 17.03; 1999-09-01 (act): HS 841.081; 2003-09-01 (act): HS 841.081, PE 1.07; 2005-09-01 (act): CR 17.151; 2005-09-01 S.B. 599: CR 17.151; 2007-09-01 H.B. 8: CR 17.03; 2007-09-01 H.B. 1178: CR 17.09; 2009-09-01 (act): PE 1.07; and 17 more
 
 Open questions these results assume an answer to:
 

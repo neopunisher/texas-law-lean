@@ -12,20 +12,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Burglary of a habitation by Ray and Grady, first degree  
   `burglaryGradeOn committed principals = some Grade.first`
-  — dated rule: checked against the text in force on 1977-07-04; the 13 later amendments to its sections are accounted for
-  — other cited sections amended since: 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1987-09-01 (act): PE 1.07; and 6 more
+  — dated rule: checked against the text in force on 1977-07-04; the 34 later amendments to its sections are accounted for
+  — other cited sections amended since: 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1987-09-01 (act): PE 1.07; and 17 more
 - ✓ proved: Alexander did not enter: no burglary by his own conduct  
   `burglaryOn committed ownConductOnly = false`
-  — dated rule: checked against the text in force on 1977-07-04; the 13 later amendments to its sections are accounted for
-  — other cited sections amended since: 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1987-09-01 (act): PE 1.07; and 6 more
+  — dated rule: checked against the text in force on 1977-07-04; the 34 later amendments to its sections are accounted for
+  — other cited sections amended since: 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1987-09-01 (act): PE 1.07; and 17 more
 - ◌ stale, holds under today's text: He was a party under § 7.02(a)(2)  
   `s7_02a2 driver = true ∧ s7_01a { complicity := some driver } = true`
-  — amended since 1977-07-04 and not accounted for: 1994-09-01 H.B. 1871: PE 15.01
-  — other cited sections amended since: 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 19.03; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 12.23, PE 19.03; and 6 more
+  — amended since 1977-07-04 and not accounted for: 1994-09-01 (act): PE 15.01, PE 6.02, PE 6.03, PE 7.01, PE 7.02; 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
+  — other cited sections amended since: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; and 14 more
 - ◌ stale, holds under today's text: Mere presence is not enough to make a party  
   `s7_02a bystander = false`
-  — amended since 1977-07-04 and not accounted for: 1994-09-01 H.B. 1871: PE 15.01
-  — other cited sections amended since: 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 19.03; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 12.23, PE 19.03; and 6 more
+  — amended since 1977-07-04 and not accounted for: 1994-09-01 (act): PE 15.01, PE 6.02, PE 6.03, PE 7.01, PE 7.02; 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
+  — other cited sections amended since: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; and 14 more
 
 ## TxLaw.Rules.PE.RobberyAndBurglary
 
@@ -47,6 +47,7 @@ Facts as formalized:
   consentOnlyToDetect := false,
   bodyInside := true,
   objectInside := false,
+  entryMental := TxLaw.Rules.PE.RobberyAndBurglary.Mental.knowing,
   remainedConcealed := false,
   intentOnEntry := [{ theft := true, assault := false, felony := false, drugs := false }],
   intentWhileConcealed := [],
@@ -64,7 +65,7 @@ Facts as formalized:
 | `RobberyAndBurglary.entered` | `true` | § 30.02(b): "enter" means to intrude any part of the body, or any physical object connected with the body. |
 | `RobberyAndBurglary.s3002a1` | `true` | § 30.02(a)(1): "enters a habitation, or a building (or any portion of a building) not then open to the public, with intent to commit a felony, theft, or an assault". |
 | `RobberyAndBurglary.s3002a2` | `false` | § 30.02(a)(2): "remains concealed, with intent to commit a felony, theft, or an assault, in a building or habitation". The building may be open to the public. |
-| `RobberyAndBurglary.s3002a3` | `true` | § 30.02(a)(3): "enters a building or habitation and commits or attempts to commit a felony, theft, or an assault". No intent at the time of entry is asked. |
+| `RobberyAndBurglary.s3002a3` | `true` | § 30.02(a)(3): "enters a building or habitation and commits or attempts to commit a felony, theft, or an assault". No intent to commit the further offense at the time of entry is asked, but the entry needs a culpable mental state: "intent, knowledge, or recklessness suffices" (§ 6.02(c)). |
 | `RobberyAndBurglary.burglary` | `true` | § 30.02(a): burglary, by any subdivision. |
 | `RobberyAndBurglary.enteredForOtherFelony` | `false` | A party "entered the habitation with intent to commit a felony other than felony theft". |
 | `RobberyAndBurglary.s3002d` | `false` | § 30.02(d): first degree. Before 1 September 1994 the three grounds were alternatives: a habitation; an armed party; injury or attempted injury. |
@@ -72,12 +73,16 @@ Facts as formalized:
 | `RobberyAndBurglary.s3002c2` | `false` | § 30.02(c-2): third degree: a building other than a habitation, in the course of an offense under § 20.05(a)(2). From 6 February 2024. |
 | `RobberyAndBurglary.burglaryGrade` | `some (Grade.second)` | The grade of a burglary under version `v`; `none` if the facts are not burglary. (d), then (c-1) and (c-2), then (c): "Except as provided in Subsection (c-1), (c-2), or (d)". Before 1 September 1994 every other burglary was second degree. |
 
-**Amended since 1977-07-04** (the offense was committed); rows that take no date read today's text: 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 29.03; 1995-09-01 (act): PE 30.02; 1999-09-01 H.B. 260: PE 20.05; 1999-09-01 H.B. 1178: PE 30.02; 2003-09-01 S.B. 1969: PE 1.07; 2009-09-01 (act): PE 1.07
+**Amended since 1977-07-04** (the offense was committed); rows that take no date read today's text: 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 29.03; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 29.01, PE 29.02, PE 29.03, PE 30.01, PE 30.02, PE 6.02; 1995-09-01 (act): PE 30.02; 1999-09-01 (act): PE 20.05, PE 30.02; 2003-09-01 (act): PE 1.07; 2005-09-01 H.B. 970: PE 6.02; and 13 more
 
 Open questions these results assume an answer to:
 
 - Must the State prove the actor knew the other person was 65 or older, or disabled, under § 29.03(a)(3)?  
   *Assumed:* No: the person's actual age or condition is enough (`s2903a3`).
+- Must the violence or threat be for the purpose of the theft, or is it enough that it happens in the course of the theft while the actor intends to obtain or keep the property?  
+  *Assumed:* It is enough (`theftNexus`): the words of § 29.02(a) name no purpose for the violence, and Sorrells v. State, 343 S.W.3d 152 (Tex. Crim. App. 2011), holds that whether the assault was meant to facilitate the theft is not itself an element.
+- In a burglary under § 30.02(a)(3), is a reckless entry enough?  
+  *Assumed:* Yes, as § 6.02(c) is written (`s3002a3`). Day v. State, 532 S.W.2d 302 (Tex. Crim. App. 1976), n.1, says the entry must be knowing or intentional. Later authority was not checked.
 - Does an actor who has a deadly weapon, never shown, and relies on it to threaten or to facilitate the theft "use or exhibit" it?  
   *Assumed:* Yes (`Weapon.usedOrExhibited`), as McCain v. State, 22 S.W.3d 497 (Tex. Crim. App. 2000), and Herring v. State, 202 S.W.3d 764 (Tex. Crim. App. 2006), read it.
 - When one unlawful entry is followed by offenses against several people, how many burglaries are there?  
@@ -118,7 +123,7 @@ Facts as formalized:
 | `CulpabilityAndParties.s7_02a3` | `false` | § 7.02(a)(3): a legal duty to prevent, the same intent, and no reasonable effort. |
 | `CulpabilityAndParties.s7_02a` | `true` | § 7.02(a). |
 
-**Amended since 1977-07-04** (the offense was committed); rows that take no date read today's text: 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 19.03; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 12.23, PE 19.03; 1994-09-01 H.B. 1871: PE 15.01; 1994-09-01 H.B. 6: PE 19.02; 1995-04-20 (act): FA 151.001; 1995-09-01 (act): PE 49.11; 2001-09-01 (act): PE 49.031; 2003-09-01 H.B. 383: FA 151.001; 2003-09-01 S.B. 1791: PE 19.03
+**Amended since 1977-07-04** (the offense was committed); rows that take no date read today's text: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 1.03, PE 12.23, PE 15.01, PE 15.05, PE 19.02, PE 19.03, PE 6.02, PE 6.03, PE 7.01, PE 7.02; 1995-04-20 (act): FA 151.001; 1995-09-01 (act): FA 151.001, PE 49.11; 2001-06-14 (act): FA 151.001; 2001-09-01 (act): FA 151.001, PE 49.031, PE 49.11; 2003-09-01 (act): FA 151.001, PE 19.03; 2005-09-01 H.B. 383: FA 151.001; 2005-09-01 S.B. 1791: PE 19.03; and 9 more
 
 Open questions these results assume an answer to:
 

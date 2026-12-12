@@ -10,12 +10,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: A sample is required of a person confined by TDCJ  
+- ◌ stale, holds under today's text: A sample is required of a person confined by TDCJ  
   `sampleUnder148 inmate = true`
-- ✓ proved: Nothing requires expunging the record when supervision ends  
+  — amended since 2000-02-28 and not accounted for: 2001-04-05 (act): CR 38.43; 2005-09-01 H.B. 2018: CR 38.43; 2009-09-01 H.B. 3594: CR 38.43; 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2013-09-01 S.B. 1292: CR 38.43; and 4 more
+  — other cited sections amended since: 2001 (act): GV 411.148, GV 411.153; 2001-04-05 (act): CR 64.01, CR 64.02, CR 64.03, CR 64.04, CR 64.05, GV 411.142; 2001-09-01 (act): GV 411.1471, GV 411.148, GV 411.153; 2003-09-01 (act): CR 64.01, CR 64.011, CR 64.03, CR 64.04, CR 64.05, GV 411.151; and 27 more
+- ◌ stale, holds under today's text: Nothing requires expunging the record when supervision ends  
   `mustExpunge afterSupervision = false`
-- ✓ proved: Using the profile to investigate an old offense is a database purpose  
-  `permittedUse Use.investigationExclusionOrProsecutionOrDefense = true`
+  — amended since 2000-02-28 and not accounted for: 2001-04-05 (act): CR 38.43; 2005-09-01 H.B. 2018: CR 38.43; 2009-09-01 H.B. 3594: CR 38.43; 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2013-09-01 S.B. 1292: CR 38.43; and 4 more
+  — other cited sections amended since: 2001 (act): GV 411.148, GV 411.153; 2001-04-05 (act): CR 64.01, CR 64.02, CR 64.03, CR 64.04, CR 64.05, GV 411.142; 2001-09-01 (act): GV 411.1471, GV 411.148, GV 411.153; 2003-09-01 (act): CR 64.01, CR 64.011, CR 64.03, CR 64.04, CR 64.05, GV 411.151; and 27 more
 
 ## TxLaw.Rules.CR.DnaTesting
 
@@ -39,10 +41,14 @@ Facts as formalized:
 |---|---|---|
 | `DnaTesting.specimenUnder1471` | `false` | § 411.1471(a): a specimen at booking or after conviction. |
 | `DnaTesting.sampleUnder148` | `true` | § 411.148(a): a mandatory DNA sample. |
-| `DnaTesting.mustGiveSample` | `true` | Must this person give a sample under any of the three? (One already given can satisfy the others: §§ 411.1471(f), 411.1473(d), 411.148(l).) |
+| `DnaTesting.mustGiveSample` | `true` | Must this person give a sample under any of the three? (One already given can satisfy the others: §§ 411.1471(f), 411.1473(d), 411.148(l). A prisoner who refuses may be disciplined but "may not be held past" the release date, § 411.148(f).) |
+
+**Amended since 2000-02-28** (the blood sample was taken); rows that take no date read today's text: 2001 (act): GV 411.148, GV 411.153; 2001-04-05 (act): CR 38.43, CR 64.01, CR 64.02, CR 64.03, CR 64.04, CR 64.05, GV 411.142; 2001-09-01 (act): GV 411.1471, GV 411.148, GV 411.153; 2003-09-01 (act): CR 64.01, CR 64.011, CR 64.03, CR 64.04, CR 64.05, GV 411.151; 2005-09-01 H.B. 2018: CR 38.43; 2005-09-01 H.B. 1068: GV 411.141, GV 411.142, GV 411.143, GV 411.146, GV 411.147, GV 411.148, GV 411.149, GV 411.151, GV 411.153; 2005-09-01 H.B. 867: GV 411.1473; 2005-09-01 H.B. 1681: GV 411.148; 2007-06-15 H.B. 3295: GV 411.142, GV 411.1471, GV 411.148, GV 411.153; 2007-09-01 H.B. 681: CR 64.01, CR 64.02, CR 64.03; 2009-09-01 H.B. 3594: CR 38.43; 2009-09-01 S.B. 727: GV 411.141, GV 411.148; and 26 more
 
 Open questions these results assume an answer to:
 
+- HB 3872 (2017) has no clause saying which motions it applies to. Do its faulty-laboratory rules reach a motion filed before 15 June 2017 and still pending?  
+  *Assumed:* No: like the earlier acts, by the day of filing (`versionOn`).
 - Does art. 64.03(b-1) require testing of faulty-laboratory evidence although (a) allows testing "only if" the (a)(2) showing is made?  
   *Assumed:* Yes: (b-1) is the later and more specific rule (`mustOrderIn`).
 - Does "would not have been convicted" let testing be ordered to show only that the person would have received a lesser sentence?  
@@ -59,20 +65,24 @@ Facts as formalized:
 ```lean
 -- afterSupervision : RecordEvents
 { expunctionOrder := false,
+  felonyArrestee := true,
   acquitted := false,
   caseDismissed := false,
   actualInnocenceRelief := false,
   sealingOrder := false,
-  neverCharged := false,
   otherwiseRequired := false }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `DnaTesting.mustExpunge` | `false` | §§ 411.151(a), (c) and 411.1471(e): must the record be expunged? (For an arrestee the court sends the request after acquittal, dismissal or relief.) |
+| `DnaTesting.mustExpunge` | `false` | §§ 411.151(a), (c) and 411.1471(e): must the record be expunged? The court sends the request after a felony arrestee's acquittal or dismissal, or after actual-innocence relief. An arrest never charged is none of these, so nothing here removes its record without an expunction order. |
+
+**Amended since 2000-02-28** (the blood sample was taken); rows that take no date read today's text: 2001 (act): GV 411.148, GV 411.153; 2001-04-05 (act): CR 38.43, CR 64.01, CR 64.02, CR 64.03, CR 64.04, CR 64.05, GV 411.142; 2001-09-01 (act): GV 411.1471, GV 411.148, GV 411.153; 2003-09-01 (act): CR 64.01, CR 64.011, CR 64.03, CR 64.04, CR 64.05, GV 411.151; 2005-09-01 H.B. 2018: CR 38.43; 2005-09-01 H.B. 1068: GV 411.141, GV 411.142, GV 411.143, GV 411.146, GV 411.147, GV 411.148, GV 411.149, GV 411.151, GV 411.153; 2005-09-01 H.B. 867: GV 411.1473; 2005-09-01 H.B. 1681: GV 411.148; 2007-06-15 H.B. 3295: GV 411.142, GV 411.1471, GV 411.148, GV 411.153; 2007-09-01 H.B. 681: CR 64.01, CR 64.02, CR 64.03; 2009-09-01 H.B. 3594: CR 38.43; 2009-09-01 S.B. 727: GV 411.141, GV 411.148; and 26 more
 
 Open questions these results assume an answer to:
 
+- HB 3872 (2017) has no clause saying which motions it applies to. Do its faulty-laboratory rules reach a motion filed before 15 June 2017 and still pending?  
+  *Assumed:* No: like the earlier acts, by the day of filing (`versionOn`).
 - Does art. 64.03(b-1) require testing of faulty-laboratory evidence although (a) allows testing "only if" the (a)(2) showing is made?  
   *Assumed:* Yes: (b-1) is the later and more specific rule (`mustOrderIn`).
 - Does "would not have been convicted" let testing be ordered to show only that the person would have received a lesser sentence?  

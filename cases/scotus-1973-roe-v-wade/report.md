@@ -12,17 +12,27 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The Texas articles reach the abortion Roe sought (art. 1196 does not except it)  
   `reaches4512_1On committed sought none_found = true`
+  — dated rule: checked against the text in force on 1970-03-01; the 38 later amendments to its sections are accounted for
+  — other cited sections amended since: 1999-09-01 (act): HS 170.001, HS 170.002; 2001-09-01 (act): HS 170.001; 2017-09-01 S.B. 8: HS 170.001; 2017-11-14 H.B. 215: HS 170.002
 - ✓ proved: Held: the statute cannot be applied to it  
   `punishable4512_1On committed sought none_found = false`
+  — dated rule: checked against the text in force on 1970-03-01; the 38 later amendments to its sections are accounted for
+  — other cited sections amended since: 1999-09-01 (act): HS 170.001, HS 170.002; 2001-09-01 (act): HS 170.001; 2017-09-01 S.B. 8: HS 170.001; 2017-11-14 H.B. 215: HS 170.002
 - ✓ proved: The abortion statutes fall as a unit (Penal Code arts. 1191-1194 and 1196)  
   `(barredOn committed "4512.1" && barredOn committed "4512.2" && barredOn committed "4512.3" &&
       barredOn committed "4512.4" &&
     barredOn committed "4512.6") =
   true`
+  — dated rule: checked against the text in force on 1970-03-01; the 38 later amendments to its sections are accounted for
+  — other cited sections amended since: 1999-09-01 (act): HS 170.001, HS 170.002; 2001-09-01 (act): HS 170.001; 2017-09-01 S.B. 8: HS 170.001; 2017-11-14 H.B. 215: HS 170.002
 - ✓ rejected by the court; the rules agree: Strike only the exception of art. 1196 and leave the prohibition  
   `barredOn committed "4512.6" = true ∧ barredOn committed "4512.1" = false`
+  — dated rule: checked against the text in force on 1970-03-01; the 38 later amendments to its sections are accounted for
+  — other cited sections amended since: 1999-09-01 (act): HS 170.001, HS 170.002; 2001-09-01 (act): HS 170.001; 2017-09-01 S.B. 8: HS 170.001; 2017-11-14 H.B. 215: HS 170.002
 - ✓ proved: Art. 1195 (destroying a child during birth) was not attacked and is not struck  
   `barredOn committed "4512.5" = false`
+  — dated rule: checked against the text in force on 1970-03-01; the 38 later amendments to its sections are accounted for
+  — other cited sections amended since: 1999-09-01 (act): HS 170.001, HS 170.002; 2001-09-01 (act): HS 170.001; 2017-09-01 S.B. 8: HS 170.001; 2017-11-14 H.B. 215: HS 170.002
 - ✓ proved: The text excepts a life-saving abortion on medical advice  
   `reaches4512_1On committed
     (let __src := sought;
@@ -34,8 +44,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       motherDies := __src.motherDies })
     none_found =
   false`
+  — dated rule: checked against the text in force on 1970-03-01; the 38 later amendments to its sections are accounted for
+  — other cited sections amended since: 1999-09-01 (act): HS 170.001, HS 170.002; 2001-09-01 (act): HS 170.001; 2017-09-01 S.B. 8: HS 170.001; 2017-11-14 H.B. 215: HS 170.002
 - ✓ proved: Dobbs (24 June 2022): Roe's holding stops barring art. 4512.1 from that day, not before  
   `barredOn (date 2022 6 23) "4512.1" = true ∧ barredOn (date 2022 6 24) "4512.1" = false`
+  — dated rule: checked against the text in force on 1970-03-01; the 38 later amendments to its sections are accounted for
+  — other cited sections amended since: 1999-09-01 (act): HS 170.001, HS 170.002; 2001-09-01 (act): HS 170.001; 2017-09-01 S.B. 8: HS 170.001; 2017-11-14 H.B. 215: HS 170.002
 
 ## TxLaw.Rules.HS.Abortion
 
@@ -93,6 +107,8 @@ date 1970 3 1
 | `Abortion.attempt4512_3On` | `false` | Art. 4512.3: "If the means used shall fail to produce an abortion, the offender is nevertheless guilty of an attempt to produce abortion, provided it be shown that such means were calculated to produce that result". Less art. 4512.6. |
 | `Abortion.murder4512_4On` | `false` | Art. 4512.4: "If the death of the mother is occasioned by an abortion so produced or by an attempt to effect the same it is murder." |
 | `Abortion.punishable4512_1On` | `false` | Can the act be punished under art. 4512.1? The words reach it and no holding bars it. Assumes the article was not impliedly repealed (`q4512InForce`). |
+
+**Amended since 1970-03-01** (Roe's suit: pregnant and unable to obtain the abortion (March 1970)); rows that take no date read today's text: 1974-01-01 S.B. 34: CV 4512.1, CV 4512.2, CV 4512.3, CV 4512.4, CV 4512.5, CV 4512.6; 1989-09-01 (act): HS 245.002; 1999-09-01 (act): HS 170.001, HS 170.002; 2001-09-01 (act): HS 170.001; 2003-09-01 (act): HS 171.002; 2011-09-01 H.B. 15: HS 171.002; 2015-04-02 (act): HS 245.002; 2015-04-02 S.B. 219: HS 245.002; 2017-09-01 S.B. 8: HS 170.001, HS 171.002, HS 245.002; 2017-11-14 H.B. 215: HS 170.002; 2021-09-01 S.B. 8: HS 171.203, HS 171.204, HS 171.205, HS 171.207, HS 171.208, HS 171.209; 2022-08-25 H.B. 1280: HS 170A.001, HS 170A.002, HS 170A.003, HS 170A.004, HS 170A.005; and 2 more
 
 Open questions these results assume an answer to:
 

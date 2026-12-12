@@ -12,21 +12,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Four-year period (§ 16.004(a)(3))  
   `CP.CivilLimitations.period fromBreach.claim = some { years := 4 }`
-  — amended since 1997-02-28 and not accounted for: 1997-05-01 (act): CP 16.003; 2005-09-01 S.B. 15: CP 16.003
-  — other cited sections amended since: 1997-05-01 (act): CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; and 22 more
+  — amended since 1997-02-28 and not accounted for: 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; 2005-09-01 S.B. 15: CP 16.003
+  — other cited sections amended since: 1997-05-01 (act): CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54, TX 33.94, TX 33.95; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; and 22 more
 - ◌ stale, holds under today's text: Filed more than four years after the breach: barred  
   `Option.map (fun d => decide (filed ≤ d)) (CP.CivilLimitations.lastDay fromBreach) = some false`
-  — amended since 1997-02-28 and not accounted for: 1997-05-01 (act): CP 16.003; 2005-09-01 S.B. 15: CP 16.003
-  — other cited sections amended since: 1997-05-01 (act): CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; and 22 more
+  — amended since 1997-02-28 and not accounted for: 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; 2005-09-01 S.B. 15: CP 16.003
+  — other cited sections amended since: 1997-05-01 (act): CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54, TX 33.94, TX 33.95; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; and 22 more
 - ◌ stale, holds under today's text: Filed less than four years after coverage was denied  
   `Option.map (fun d => decide (filed ≤ d)) (CP.CivilLimitations.lastDay fromDenial) = some true`
-  — amended since 1997-02-28 and not accounted for: 1997-05-01 (act): CP 16.003; 2005-09-01 S.B. 15: CP 16.003
-  — other cited sections amended since: 1997-05-01 (act): CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; and 22 more
+  — amended since 1997-02-28 and not accounted for: 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; 2005-09-01 S.B. 15: CP 16.003
+  — other cited sections amended since: 1997-05-01 (act): CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54, TX 33.94, TX 33.95; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; and 22 more
 - ◌ stale, holds under today's text: REVERSED (court of appeals): counted from the breach, the suit may still be timely  
   `Option.map (fun d => decide (filed ≤ d)) (CP.CivilLimitations.lastDay fromBreach) = some true`
   — the rules give `some false`; the rejected result was `some true`
-  — amended since 1997-02-28 and not accounted for: 1997-05-01 (act): CP 16.003; 2005-09-01 S.B. 15: CP 16.003
-  — other cited sections amended since: 1997-05-01 (act): CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; and 22 more
+  — amended since 1997-02-28 and not accounted for: 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; 2005-09-01 S.B. 15: CP 16.003
+  — other cited sections amended since: 1997-05-01 (act): CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54, TX 33.94, TX 33.95; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; and 22 more
 
 ## TxLaw.Rules.CP.CivilLimitations
 
@@ -42,7 +42,7 @@ Facts as formalized:
 | `CivilLimitations.Facts.accrual` | `{ year := 1997, month := 2, day := 28 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
 | `CivilLimitations.lastDay` | `some { year := 2001, month := 2, day := 28 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
-**Amended since 1997-02-28** (the contract was breached (February 1997)); rows that take no date read today's text: 1997-05-01 (act): CP 16.003, CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; 2003-06-18 (act): TX 33.94; 2003-09-01 (act): PE 22.011; 2004-02-01 (act): PE 22.011; 2005-09-01 S.B. 15: CP 16.003, CP 16.0031; 2005-09-01 S.B. 6: PE 22.011; 2007-09-01 H.B. 8: CP 16.0045; 2009-09-01 H.B. 549: PE 22.011; 2011-09-01 S.B. 24: CP 16.0045; and 14 more
+**Amended since 1997-02-28** (the contract was breached (February 1997)); rows that take no date read today's text: 1997-05-01 (act): CP 16.003, CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54, TX 33.94, TX 33.95; 1999-08-30 (act): CP 16.004; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; 2003-06-18 (act): TX 33.94; 2003-09-01 (act): PE 22.011; 2004-02-01 (act): PE 22.011; 2005-09-01 S.B. 15: CP 16.003, CP 16.0031; 2005-09-01 S.B. 6: PE 22.011; 2007-09-01 H.B. 8: CP 16.0045; 2009-09-01 H.B. 549: PE 22.011; and 15 more
 
 Open questions these results assume an answer to:
 

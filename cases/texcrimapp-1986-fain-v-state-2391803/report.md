@@ -10,10 +10,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: The garbled sequence paragraph is charge error  
+- ◌ stale, holds under today's text: The garbled sequence paragraph is charge error  
   `JuryChargeAndPunishment.isError sequenceParagraph = true`
-- ✓ proved: No objection and no contest about sequence: no reversal  
+  — amended since 1983-01-01 and not accounted for: 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; 1987-09-01 (act): CR 37.07; 1989 (act): CR 37.07; and 16 more
+  — other cited sections amended since: 1983-09-01 (act): PE 12.42, PE 22.021; 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; and 65 more
+- ◌ stale, holds under today's text: No objection and no contest about sequence: no reversal  
   `JuryChargeAndPunishment.reversal appeal = some false`
+  — amended since 1983-01-01 and not accounted for: 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; 1987-09-01 (act): CR 37.07; 1989 (act): CR 37.07; and 16 more
+  — other cited sections amended since: 1983-09-01 (act): PE 12.42, PE 22.021; 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; and 65 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -28,6 +32,7 @@ Facts as formalized:
   favorsDefendant := false,
   convictsOnUnallegedTheory := false,
   lawNeverApplied := false,
+  elementOmitted := false,
   abstractOnly := false,
   contested := false,
   juryFoundItAnyway := false,
@@ -37,8 +42,10 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.fundamental` | `false` | Before *Almanza*: "fundamental error", reversed without objection (*Williams v. State* (1977); *Cleland v. State* (1978)). |
+| `JuryChargeAndPunishment.fundamental` | `false` | Before *Almanza*: "fundamental error", reversed without objection: an unalleged theory or a law never applied (*Williams v. State* (1977); *Cleland v. State* (1978)), or an element left out of the application paragraph (*Evans*). |
 | `JuryChargeAndPunishment.reversal` | `some false` | `some true`: reversed. `some false`: affirmed. `none`: the court weighs the record (use `s3619` with what it found). Before *Almanza* an unobjected error that was not fundamental presented nothing: "All objections to the charge ... shall be made at the time of the trial" (art. 36.19). |
+
+**Amended since 1983-01-01** (the trial (stand-in day)); rows that take no date read today's text: 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; and 66 more
 
 Open questions these results assume an answer to:
 

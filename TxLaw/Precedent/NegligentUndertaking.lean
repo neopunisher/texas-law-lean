@@ -21,7 +21,6 @@ def kenyon : Node :=
     supplies := "An undertaking to protect creates a duty only if the failure to use reasonable care increases the risk of physical harm or harm results from reliance."
     source := "data/raw/scotx/precedents/644_SW3d_137.txt"
     words := "increases the risk of physical harm or (2) harm results"
-    restsOn := ["671_SW3d_653"]
     alsoRelies := ["Torrington Co. v. Stutzman, 46 S.W.3d 829 (Tex. 2000)"] }
 
 /-- What the defendant took on and what came of it. -/

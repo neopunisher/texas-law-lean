@@ -40,19 +40,22 @@ Facts as formalized:
 | `ConsolidatedCourtCosts.a1` | `true` | § 133.102(a)(1): "$185 on conviction of a felony" |
 | `ConsolidatedCourtCosts.a2` | `false` | § 133.102(a)(2): "$147 on conviction of a Class A or Class B misdemeanor" |
 | `ConsolidatedCourtCosts.a3` | `false` | § 133.102(a)(3): "$62 on conviction of a nonjailable misdemeanor offense ... other than a conviction of an offense relating to a pedestrian or the parking of a motor vehicle" |
-| `ConsolidatedCourtCosts.stateFee` | `18500` | § 133.102(a): the state consolidated fee. Zero when no subdivision applies, which is what the pedestrian and parking words say; for the gap in `fee_bands_have_a_gap` it is **a choice** (the text names no amount). |
+| `ConsolidatedCourtCosts.stateFee` | `18500` | § 133.102(a): the state consolidated fee at today's amounts (`stateFeeOn` picks the amounts by date). Zero when no subdivision applies, which is what the pedestrian and parking words say; for the gap in `fee_bands_have_a_gap` it is **a choice** (the text names no amount). |
 | `ConsolidatedCourtCosts.l101a` | `true` | § 134.101(a): "A person convicted of a felony shall pay $105" |
 | `ConsolidatedCourtCosts.l102a` | `false` | § 134.102(a): "convicted of a Class A or Class B misdemeanor shall pay $123" |
 | `ConsolidatedCourtCosts.l103a` | `false` | § 134.103(a): "convicted of a nonjailable misdemeanor offense, including a criminal violation of a municipal ordinance, shall pay $14". No pedestrian or parking exception. |
-| `ConsolidatedCourtCosts.localFee` | `10500` | §§ 134.101(a)–134.103(a): the local consolidated fee. Zero when none applies (**a choice** for the gap, as in `stateFee`). |
+| `ConsolidatedCourtCosts.localFee` | `10500` | §§ 134.101(a)–134.103(a): the local consolidated fee at today's amounts (`localFeeOn` asks whether Chapter 134 applies at all). Zero when none applies (**a choice** for the gap, as in `stateFee`). |
 | `ConsolidatedCourtCosts.total` | `29000` | Both consolidated fees together. |
 | `ConsolidatedCourtCosts.stateRegime` | `LG.ConsolidatedCourtCosts.Regime.percentages2019` | § 133.102(c)–(d): which rule allocates the state fee. "Before January 1, 2004": historical data; "on or after January 1, 2004, but before January 1, 2020": subsection (e) as it stood on December 31, 2019; "on or after January 1, 2020": subsection (e). |
 | `ConsolidatedCourtCosts.localRegime` | `LG.ConsolidatedCourtCosts.Regime.historicalData` | § 134.052(a)–(b): offenses "on or after January 1, 2020" by the percentages; "before January 1, 2020" by historical data. |
+| `ConsolidatedCourtCosts.offenseDay` | `date 2019 7 8` | `Case.committed` as a `Day`. |
 
 **Amended since 2022-10-20** (judgment of conviction (Gov't Code § 51.608)); rows that take no date read today's text: 2024-01-01 H.B. 3186: LG 133.102, LG 133.125, LG 134.103, LG 134.156; 2024-01-01 S.B. 1612: LG 134.101, LG 134.102, LG 134.155; 2025-01-01 H.B. 4504: LG 134.156; 2025-05-29 H.B. 1950: LG 134.103; 2025-09-01 H.B. 1620: LG 134.156
 
 Open questions these results assume an answer to:
 
+- Does Government Code § 51.608 make a defendant convicted in a district or county court on or after January 1, 2020, of an offense committed before that date, pay the local consolidated fee of Chapter 134, a cost that did not exist when the offense was committed?  
+  *Assumed:* Yes: Chapter 134 is law in effect on the date of conviction (`localFeeOn`). Bradshaw v. State (Tex. Crim. App. 2024) decides the point for the state fee of § 133.102 only, and reports an earlier court of appeals decision (Hayes v. State, Tyler 2021) applying the local fee only to offenses committed on or after January 1, 2020.
 - Which offenses are a "nonjailable misdemeanor offense" under § 133.102(a)(3) and § 134.103(a): every Class C misdemeanor, every misdemeanor (classified or not) for which jail is not a possible punishment, and every criminal violation of a municipal ordinance?  
   *Assumed:* Yes: a Class C misdemeanor (fine only, Penal Code § 12.23) and an unclassified misdemeanor not punishable by jail are nonjailable, and ordinance violations are taken to be one of these (`Offense.isNonjailable`).
 - Does a person convicted of a jailable misdemeanor that no statute designates Class A or B (e.g. Health and Safety Code § 751.011(b)) owe a consolidated fee under § 133.102(a) or §§ 134.101–134.103, for example by treating it as Class B under Penal Code § 12.41(2) despite that section's "for purposes of this subchapter" limit?  

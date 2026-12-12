@@ -12,22 +12,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Cap with reputation damages as noneconomic: the trial court's $1,651,184.06  
   `limited verdict 2000000000 = 165118406`
-  — amended since 1997-01-01 and not accounted for: 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
-  — other cited sections amended since: 1997-05-21 (act): PE 32.21; 1997-09-01 (act): CP 41.002, PE 31.03; 1999-09-01 (act): PE 22.04; 2001-09-01 (act): CP 99.001, CP 99.002, CP 99.006, PE 31.03; and 36 more
+  — amended since 1997-01-01 and not accounted for: 2001-09-01 (act): CP 41.008; 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
+  — other cited sections amended since: 1997-05-21 (act): PE 32.21; 1997-09-01 (act): CP 41.002, PE 31.03; 1999-09-01 (act): PE 22.04; 2000-01-01 (act): PE 49.07, PE 49.08; and 37 more
 - ◌ stale, holds under today's text: TDS: reputation damages are economic, so the cap is $10,901,184.06  
   `limit verdict = some 1090118406`
   — the rules give `some 165118406`; the rejected result was `some 1090118406`
-  — amended since 1997-01-01 and not accounted for: 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
-  — other cited sections amended since: 1997-05-21 (act): PE 32.21; 1997-09-01 (act): CP 41.002, PE 31.03; 1999-09-01 (act): PE 22.04; 2001-09-01 (act): CP 99.001, CP 99.002, CP 99.006, PE 31.03; and 36 more
+  — amended since 1997-01-01 and not accounted for: 2001-09-01 (act): CP 41.008; 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
+  — other cited sections amended since: 1997-05-21 (act): PE 32.21; 1997-09-01 (act): CP 41.002, PE 31.03; 1999-09-01 (act): PE 22.04; 2000-01-01 (act): PE 49.07, PE 49.08; and 37 more
 - ◌ stale, holds under today's text: The $1,651,184.06 award still stands after the reputation damages fall  
   `withinLimit surviving 165118406 = true`
   — the rules give `false`; the rejected result was `true`
-  — amended since 1997-01-01 and not accounted for: 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
-  — other cited sections amended since: 1997-05-21 (act): PE 32.21; 1997-09-01 (act): CP 41.002, PE 31.03; 1999-09-01 (act): PE 22.04; 2001-09-01 (act): CP 99.001, CP 99.002, CP 99.006, PE 31.03; and 36 more
+  — amended since 1997-01-01 and not accounted for: 2001-09-01 (act): CP 41.008; 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
+  — other cited sections amended since: 1997-05-21 (act): PE 32.21; 1997-09-01 (act): CP 41.002, PE 31.03; 1999-09-01 (act): PE 22.04; 2000-01-01 (act): PE 49.07, PE 49.08; and 37 more
 - ◌ stale, holds under today's text: On the surviving findings the cap is $901,184.06  
   `limit surviving = some 90118406`
-  — amended since 1997-01-01 and not accounted for: 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
-  — other cited sections amended since: 1997-05-21 (act): PE 32.21; 1997-09-01 (act): CP 41.002, PE 31.03; 1999-09-01 (act): PE 22.04; 2001-09-01 (act): CP 99.001, CP 99.002, CP 99.006, PE 31.03; and 36 more
+  — amended since 1997-01-01 and not accounted for: 2001-09-01 (act): CP 41.008; 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
+  — other cited sections amended since: 1997-05-21 (act): PE 32.21; 1997-09-01 (act): CP 41.002, PE 31.03; 1999-09-01 (act): PE 22.04; 2000-01-01 (act): PE 49.07, PE 49.08; and 37 more
 
 ## TxLaw.Rules.CP.ExemplaryDamagesCap
 
@@ -47,7 +47,7 @@ Facts as formalized:
 | `ExemplaryDamagesCap.applies` | `true` | Does § 41.008 apply to this cause of action? |
 | `ExemplaryDamagesCap.limit` | `some 165118406` | The most that may be awarded under this section; `none` when the section does not apply. `none` means only that § 41.008 sets no limit. **A choice:** computed per cause of action, as explained at `Claim`. |
 
-**Amended since 1997-01-01** (the suit was filed (1997; day not given)); rows that take no date read today's text: 1997-05-21 (act): PE 32.21; 1997-09-01 (act): CP 41.002, PE 31.03; 1999-09-01 (act): PE 22.04; 2001-09-01 (act): CP 99.001, CP 99.002, CP 99.006, PE 31.03; 2003-09-01 (act): CP 41.001, CP 41.002, CP 41.003, CP 41.004, CP 41.008, CP 74.001, PE 31.03, PE 32.21; 2005-09-01 S.B. 563: CP 41.002; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2005-09-01 H.B. 970: PE 6.02; 2007-09-01 H.B. 8: CP 41.008; 2007-09-01 H.B. 1766: PE 31.03; 2007-09-01 H.B. 1212: PE 49.07, PE 49.08; and 32 more
+**Amended since 1997-01-01** (the suit was filed (1997; day not given)); rows that take no date read today's text: 1997-05-21 (act): PE 32.21; 1997-09-01 (act): CP 41.002, PE 31.03; 1999-09-01 (act): PE 22.04; 2000-01-01 (act): PE 49.07, PE 49.08; 2001-09-01 (act): CP 41.008, CP 99.001, CP 99.002, CP 99.006, PE 31.03; 2003-09-01 (act): CP 41.001, CP 41.002, CP 41.003, CP 41.004, CP 41.008, CP 74.001, PE 31.03, PE 32.21; 2005-09-01 S.B. 563: CP 41.002; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2005-09-01 H.B. 970: PE 6.02; 2007-09-01 H.B. 8: CP 41.008; 2007-09-01 H.B. 1766: PE 31.03; and 33 more
 
 Open questions these results assume an answer to:
 
@@ -76,7 +76,7 @@ Facts as formalized:
 | `ExemplaryDamagesCap.applies` | `true` | Does § 41.008 apply to this cause of action? |
 | `ExemplaryDamagesCap.limit` | `some 90118406` | The most that may be awarded under this section; `none` when the section does not apply. `none` means only that § 41.008 sets no limit. **A choice:** computed per cause of action, as explained at `Claim`. |
 
-**Amended since 1997-01-01** (the suit was filed (1997; day not given)); rows that take no date read today's text: 1997-05-21 (act): PE 32.21; 1997-09-01 (act): CP 41.002, PE 31.03; 1999-09-01 (act): PE 22.04; 2001-09-01 (act): CP 99.001, CP 99.002, CP 99.006, PE 31.03; 2003-09-01 (act): CP 41.001, CP 41.002, CP 41.003, CP 41.004, CP 41.008, CP 74.001, PE 31.03, PE 32.21; 2005-09-01 S.B. 563: CP 41.002; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2005-09-01 H.B. 970: PE 6.02; 2007-09-01 H.B. 8: CP 41.008; 2007-09-01 H.B. 1766: PE 31.03; 2007-09-01 H.B. 1212: PE 49.07, PE 49.08; and 32 more
+**Amended since 1997-01-01** (the suit was filed (1997; day not given)); rows that take no date read today's text: 1997-05-21 (act): PE 32.21; 1997-09-01 (act): CP 41.002, PE 31.03; 1999-09-01 (act): PE 22.04; 2000-01-01 (act): PE 49.07, PE 49.08; 2001-09-01 (act): CP 41.008, CP 99.001, CP 99.002, CP 99.006, PE 31.03; 2003-09-01 (act): CP 41.001, CP 41.002, CP 41.003, CP 41.004, CP 41.008, CP 74.001, PE 31.03, PE 32.21; 2005-09-01 S.B. 563: CP 41.002; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2005-09-01 H.B. 970: PE 6.02; 2007-09-01 H.B. 8: CP 41.008; 2007-09-01 H.B. 1766: PE 31.03; and 33 more
 
 Open questions these results assume an answer to:
 

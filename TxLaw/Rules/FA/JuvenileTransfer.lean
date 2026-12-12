@@ -65,7 +65,9 @@ structure Respondent where
   /-- (j)(2): age when the offense is alleged to have been committed. -/
   ageAtOffense : Nat
   offense : OffenseClass
-  /-- (j)(3): an adjudication was made, or an adjudication hearing conducted. -/
+  /-- (j)(3): an adjudication was made, or an adjudication hearing conducted. The
+  text says "no adjudication ... has been made or no adjudication hearing ... has
+  been conducted"; it is read, as *L.H.* reads it, so that either one bars. -/
   adjudicationMadeOrHeld : Bool := false
   /-- The court's finding that the case could have moved to adjudication before
   the 18th birthday. -/

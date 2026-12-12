@@ -14,14 +14,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `Dated.s35c committed deen = true`
   — dated rule: checked against the text in force on 2010-12-15; the 118 later amendments to its sections are accounted for
   — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
-- ✗ **fails**: Punished in the third degree range  
+- ✓ proved: Punished in the third degree range  
   `punishmentOn committed deen = some (Punishment.forGrade Grade.third)`
-  — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))`, the claim says `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))`
   — dated rule: checked against the text in force on 2010-12-15; the 118 later amendments to its sections are accounted for
   — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
 - ✓ rejected by the court; the rules agree: Court of appeals: the prior is unavailable, so a state jail range  
   `punishmentOn committed deen = some (Punishment.forGrade Grade.stateJail)`
-  — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.stateJail))`
+  — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.stateJail))`
   — dated rule: checked against the text in force on 2010-12-15; the 118 later amendments to its sections are accounted for
   — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
 
@@ -40,7 +39,8 @@ Facts as formalized:
                aggravated := true,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false }],
+               stateJailUnder35c := false,
+               element := false }],
   c2A := false,
   c2B := false,
   c3shown := false,
@@ -59,10 +59,10 @@ date 2010 12 15
 | rule | result | what it is |
 |---|---|---|
 | `RepeatFelonyOffenders.S35.c1` | `false` | § 12.35(c)(1): "a deadly weapon … was used or exhibited" |
-| `RepeatFelonyOffenders.S35.c2` | `true` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. |
+| `RepeatFelonyOffenders.S35.c2` | `true` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. Nor does a conviction used as an element of the offense. |
 | `RepeatFelonyOffenders.S35.c` | `true` | § 12.35(c): a state jail felony that "shall be punished for a third degree felony". |
 | `RepeatFelonyOffenders.S35.a` | `false` | § 12.35(a): "Except as provided by Subsection (c)", state jail for 180 days to two years. This is the "state jail felony punishable under Section 12.35(a)". |
-| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. |
+| `RepeatFelonyOffenders.S42.priorFelony` | `false` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. The conviction must be one not already used (`once`). |
 | `RepeatFelonyOffenders.S42.c2` | `false` | § 12.42(c)(2): convicted of a listed offense, and previously convicted of a listed offense. |
 | `RepeatFelonyOffenders.S42.c3` | `false` | § 12.42(c)(3): "shall be punished for a capital felony". The offense on trial is one under § 22.021, which § 22.021(e) makes a first degree felony. |
 | `RepeatFelonyOffenders.S42.c4` | `false` | § 12.42(c)(4): life without parole, "except as provided by Subdivision (3)". |
@@ -74,10 +74,10 @@ date 2010 12 15
 | `RepeatFelonyOffenders.S42.d` | `false` | § 12.42(d): "Except as provided by Subsection (c)(2), (c)(4), or (e)", two previous felony convictions in sequence: life, or 25 to 99 years. A § 12.35(a) state jail felony "may not be used", and (f) does not extend to (d), so a juvenile adjudication is not used either. **A choice:** (d) gives way whenever the conditions of (c)(2) are met, even where (c)(3) or (e) then displaces (c)(2)'s own punishment (`c3_facts_are_c2_facts`); it gives way to (c)(4) only where (c)(4) itself governs, that is, where (c)(3) does not displace it. |
 | `RepeatFelonyOffenders.S425.a` | `false` | § 12.425(a): on trial of a § 12.35(a) state jail felony, "two state jail felonies punishable under Section 12.35(a)": third degree. **A choice:** § 12.425 does not say whether a juvenile adjudication counts and § 12.42(f) names only its own subsections; Family Code § 51.13(d) says it counts for "Section 12.425", and that is followed throughout this section. |
 | `RepeatFelonyOffenders.S425.b` | `false` | § 12.425(b): on trial of a § 12.35(a) state jail felony, "two felonies other than a state jail felony punishable under Section 12.35(a)" in sequence: second degree. |
-| `RepeatFelonyOffenders.S425.c` | `true` | § 12.425(c): on trial of "a state jail felony for which punishment may be enhanced under Section 12.35(c)", one previous felony other than a § 12.35(a) state jail felony: second degree. |
+| `RepeatFelonyOffenders.S425.c` | `false` | § 12.425(c): on trial of "a state jail felony for which punishment may be enhanced under Section 12.35(c)", one previous felony other than a § 12.35(a) state jail felony: second degree. |
 | `RepeatFelonyOffenders.base` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third)` | The punishment before §§ 12.42 and 12.425: § 12.35(c) for a state jail felony within it, otherwise the range of the offense's own grade (§§ 12.31–12.35(a)). |
-| `RepeatFelonyOffenders.enhancements` | `[PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second)]` | Every enhanced punishment the words of §§ 12.42 and 12.425 call for on these facts, after giving effect to each "notwithstanding" clause: (c)(2), (3) and (4) displace (c)(1); (3) and (4) displace (2); (e) displaces all of (c). The "except as provided" clauses are already inside `S42.a`, `b`, `c4`, `d`. |
-| `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
+| `RepeatFelonyOffenders.enhancements` | `[]` | Every enhanced punishment the words of §§ 12.42 and 12.425 call for on these facts, after giving effect to each "notwithstanding" clause: (c)(2), (3) and (4) displace (c)(1); (3) and (4) displace (2); (e) displaces all of (c). The "except as provided" clauses are already inside `S42.a`, `b`, `c4`, `d`. |
+| `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 2` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 | `RepeatFelonyOffenders.versionOn` | `some (PE.RepeatFelonyOffenders.Version.v2007)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `RepeatFelonyOffenders.Dated.listedBy` | `true` | Every listing date of the facts is on or before `d`. |
@@ -85,7 +85,7 @@ date 2010 12 15
 | `RepeatFelonyOffenders.Dated.s35c` | `true` | § 12.35(c) on day `d`. Unchanged in what is modelled since 1994. |
 | `RepeatFelonyOffenders.Dated.s35a` | `false` | § 12.35(a) on day `d`. |
 | `RepeatFelonyOffenders.Dated.reachIn` | `true` | (d) and (e): "the trial of a felony offense other than a state jail felony punishable under Section 12.35(a)", words S.B. 15 added in 1996. Before that the text said "a felony offense"; *Mancuso* held that it did not reach a § 12.35(a) state jail felony, so the reach is the same in every version. |
-| `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
+| `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 2)` | `floor` on the day of the offense. |
 
 **Amended since 2010-12-15** (the offense was committed); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 12.42, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; 2011-09-01 S.B. 407: FA 51.13; 2011-09-01 S.B. 653: FA 51.13; 2011-09-01 S.B. 1208: FA 54.04, FA 54.05; 2011-09-01 S.B. 1489: FA 54.05; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42, PE 20A.03; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; and 58 more
@@ -110,6 +110,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
+  *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 

@@ -12,16 +12,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: On the State's account the facts are robbery  
   `robberyOn committed stateAccount = true`
-  — dated rule: checked against the text in force on 1995-02-04; the 5 later amendments to its sections are accounted for
-  — other cited sections amended since: 1999-09-01 H.B. 260: PE 20.05; 2003-09-01 S.B. 1969: PE 1.07; 2009-09-01 (act): PE 1.07
+  — dated rule: checked against the text in force on 1995-02-04; the 20 later amendments to its sections are accounted for
+  — other cited sections amended since: 1999-09-01 (act): PE 20.05; 2003-09-01 (act): PE 1.07; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; and 10 more
 - ✓ proved: Assault without theft is not robbery  
   `robberyOn committed blowsNoTheft = false`
-  — dated rule: checked against the text in force on 1995-02-04; the 5 later amendments to its sections are accounted for
-  — other cited sections amended since: 1999-09-01 H.B. 260: PE 20.05; 2003-09-01 S.B. 1969: PE 1.07; 2009-09-01 (act): PE 1.07
+  — dated rule: checked against the text in force on 1995-02-04; the 20 later amendments to its sections are accounted for
+  — other cited sections amended since: 1999-09-01 (act): PE 20.05; 2003-09-01 (act): PE 1.07; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; and 10 more
 - ✓ proved: Theft without assault is not robbery  
   `robberyOn committed theftNoAssault = false`
-  — dated rule: checked against the text in force on 1995-02-04; the 5 later amendments to its sections are accounted for
-  — other cited sections amended since: 1999-09-01 H.B. 260: PE 20.05; 2003-09-01 S.B. 1969: PE 1.07; 2009-09-01 (act): PE 1.07
+  — dated rule: checked against the text in force on 1995-02-04; the 20 later amendments to its sections are accounted for
+  — other cited sections amended since: 1999-09-01 (act): PE 20.05; 2003-09-01 (act): PE 1.07; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; and 10 more
 
 ## TxLaw.Rules.PE.RobberyAndBurglary
 
@@ -71,12 +71,16 @@ Facts as formalized:
 | `RobberyAndBurglary.aggravatedRobbery` | `false` | § 29.03(a), current text. |
 | `RobberyAndBurglary.robberyGrade` | `some (Grade.second)` | § 29.03(b): first degree felony; § 29.02(b): second degree felony; `none` if the facts are not robbery. Current text. |
 
-**Amended since 1995-02-04** (the offense was committed); rows that take no date read today's text: 1995-09-01 (act): PE 30.02; 1999-09-01 H.B. 260: PE 20.05; 1999-09-01 H.B. 1178: PE 30.02; 2003-09-01 S.B. 1969: PE 1.07; 2009-09-01 (act): PE 1.07
+**Amended since 1995-02-04** (the offense was committed); rows that take no date read today's text: 1995-09-01 (act): PE 30.02; 1999-09-01 (act): PE 20.05, PE 30.02; 2003-09-01 (act): PE 1.07; 2005-09-01 H.B. 970: PE 6.02; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 260: PE 20.05; 2015-09-01 H.B. 11: PE 20.05; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1178: PE 30.01, PE 30.02; and 5 more
 
 Open questions these results assume an answer to:
 
 - Must the State prove the actor knew the other person was 65 or older, or disabled, under § 29.03(a)(3)?  
   *Assumed:* No: the person's actual age or condition is enough (`s2903a3`).
+- Must the violence or threat be for the purpose of the theft, or is it enough that it happens in the course of the theft while the actor intends to obtain or keep the property?  
+  *Assumed:* It is enough (`theftNexus`): the words of § 29.02(a) name no purpose for the violence, and Sorrells v. State, 343 S.W.3d 152 (Tex. Crim. App. 2011), holds that whether the assault was meant to facilitate the theft is not itself an element.
+- In a burglary under § 30.02(a)(3), is a reckless entry enough?  
+  *Assumed:* Yes, as § 6.02(c) is written (`s3002a3`). Day v. State, 532 S.W.2d 302 (Tex. Crim. App. 1976), n.1, says the entry must be knowing or intentional. Later authority was not checked.
 - Does an actor who has a deadly weapon, never shown, and relies on it to threaten or to facilitate the theft "use or exhibit" it?  
   *Assumed:* Yes (`Weapon.usedOrExhibited`), as McCain v. State, 22 S.W.3d 497 (Tex. Crim. App. 2000), and Herring v. State, 202 S.W.3d 764 (Tex. Crim. App. 2006), read it.
 - When one unlawful entry is followed by offenses against several people, how many burglaries are there?  

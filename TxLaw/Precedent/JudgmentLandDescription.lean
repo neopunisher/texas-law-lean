@@ -5,10 +5,12 @@ import TxLaw.Authority
 
 *Zobel v. Slim*, 576 S.W.2d 362, 369 (Tex. 1978): an officer executing a writ
 of possession must be able to locate the tract without exercising judicial
-functions. *Zobel* remanded for a new trial because nothing in the record
-supported the judgment's metes and bounds. *Orleans Harbour* (4 December 2026)
-held that where the record does fix every line, the judgment is modified
-instead (`remedy`).
+functions. *Zobel* held that the judgment's metes and bounds had no basis in
+the record, and remanded for a new trial, the trial court having also erred in
+refusing the plaintiffs' further deeds. *Orleans Harbour* (4 December 2026)
+held a description that does not follow the stipulated boundary inadequate, and
+that where the record does fix every line the judgment is modified instead of
+retried (`remedy`).
 -/
 
 namespace TxLaw.Precedent.JudgmentLandDescription
@@ -59,8 +61,9 @@ def remedy (j : Judgment) (r : Record) : Remedy :=
   else if r.boundaryFixed && r.otherLimitFixed && r.claimSupported then .modifyDescription
   else .newTrial
 
-/-- A judgment that departs from a stipulated boundary is inadequate even if an
-officer could follow it. -/
+/-- A judgment that departs from a stipulated boundary is inadequate whether or
+not an officer could follow it: the departure is the ground *Orleans Harbour*
+gave. -/
 theorem wrong_line_inadequate (b : Bool) :
     adequate { officerCanLocate := b, boundaryStipulated := true } = false := by
   cases b <;> rfl
@@ -70,7 +73,7 @@ theorem inadequate_not_affirmed (j : Judgment) (r : Record) (h : adequate j = fa
     remedy j r ≠ .affirm := by
   unfold remedy; rw [h]; simp; split <;> simp
 
-/-- *Zobel*'s case: nothing ties the description to the ground, so the claim is
+/-- With nothing tying the description to the ground, as in *Zobel*, the claim is
 tried again. -/
 theorem zobel_new_trial :
     remedy { officerCanLocate := false }

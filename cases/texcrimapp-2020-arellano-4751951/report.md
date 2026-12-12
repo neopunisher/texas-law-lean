@@ -10,13 +10,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: An illegible magistrate's signature does not by itself defeat the art. 38.23(b) good-faith exception  
+- ◌ stale, holds under today's text: An illegible magistrate's signature does not by itself defeat the art. 38.23(b) good-faith exception  
   `CR.StatementsAndSuppression.s3823b bloodDraw = true`
-  — other cited sections amended since: 2025-01-01 H.B. 4504: CR 2B.0202
-- ✓ rejected by the court; the rules agree: Court of appeals: good-faith reliance is automatically precluded by the illegible signature  
+  — amended since 2017-01-01 and not accounted for: 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
+  — other cited sections amended since: 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+- ◌ stale, holds under today's text: Court of appeals: good-faith reliance is automatically precluded by the illegible signature  
   `CR.StatementsAndSuppression.s3823b bloodDraw = false`
   — the rules give `true`; the rejected result was `false`
-  — other cited sections amended since: 2025-01-01 H.B. 4504: CR 2B.0202
+  — amended since 2017-01-01 and not accounted for: 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
+  — other cited sections amended since: 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
 
 ## TxLaw.Rules.CR.StatementsAndSuppression
 
@@ -34,7 +36,9 @@ Facts as formalized:
                restsOnUnsettledPriorStep := false,
                officerKnewDefect := false,
                magistrateMisled := false,
-               executedWithinScope := true },
+               executedWithinScope := true,
+               onMagistratesView := false,
+               restsOnUnlawfulPriorStep := false },
   consent := false,
   consentAfterThreat := false,
   sawTrafficViolation := false,
@@ -54,7 +58,17 @@ Facts as formalized:
   interveningEvent := false,
   flagrantMisconduct := false,
   independentSource := false,
-  wouldHaveBeenFound := false }
+  wouldHaveBeenFound := false,
+  weaponsFrisk := false,
+  probableCause := false,
+  lockedTrunk := false,
+  closedContainer := false,
+  seizedAsStolen := false,
+  rightOfAccess := false,
+  inCourtIdentification := false,
+  noCausalConnection := false,
+  followsLawfulAdmission := false,
+  trialBegan := none }
 ```
 ```lean
 -- obtained : Day
@@ -63,15 +77,18 @@ date 2017 1 1
 
 | rule | result | what it is |
 |---|---|---|
-| `StatementsAndSuppression.justified` | `false` | A lawful ground for what the officer did. A mandatory-draw statute is no ground for blood (*State v. Villarreal*, 475 S.W.3d 784); arrest is no ground for searching a telephone (*Riley v. California*). |
-| `StatementsAndSuppression.violation` | `true` | (a) "obtained by an officer or other person in violation of any provisions of the Constitution or laws". A private person is bound by statutes, not by the search clauses (*State v. Johnson*, 939 S.W.2d 586). *Miranda* failures alone are not "illegally obtained" for art. 38.23 (*McDonald v. State*, Tex. Crim. App. 2026). |
+| `StatementsAndSuppression.justifiedOn` | `false` | A lawful ground, on the day, for what the officer did. A mandatory-draw statute is no ground for blood (*State v. Villarreal*, 475 S.W.3d 784); arrest is no ground for searching a telephone (*Riley v. California*). Plain view does not open a home without a right of access (*State v. Betts*, 397 S.W.3d 198). An inventory does not open a closed container (*Autran v. State*, 887 S.W.2d 31, a plurality on this ground; `CaseLaw.inventoryContainers`). Before 1 June 1982 a small find in the passenger compartment did not alone reach the trunk (*Gill v. State*, 625 S.W.2d 307). |
+| `StatementsAndSuppression.justified` | `false` | The same under the current rules. |
+| `StatementsAndSuppression.violationOn` | `true` | (a) "obtained by an officer or other person in violation of any provisions of the Constitution or laws", on the day. A private person is bound by statutes, not by the search clauses (*State v. Johnson*, 939 S.W.2d 586). A *Miranda* failure alone is not "illegally obtained" for art. 38.23 (*Baker v. State*, 956 S.W.2d 19; *Contreras v. State*, 312 S.W.3d 566, 582). Before 1997 such evidence was kept out (*Ancira v. State*, 516 S.W.2d 924; `CaseLaw.unwarnedBeforeBaker`). |
+| `StatementsAndSuppression.violation` | `true` | The same under the current rules. |
+| `StatementsAndSuppression.obtainedByViolation` | `true` | "obtained ... in violation": there is no exclusion without a causal connection between the violation and getting the evidence (*Gonzales v. State*, 67 S.W.3d 910). A witness's in-court identification is not got by an unlawful arrest alone (*Lujan v. State*, 428 S.W.2d 336). |
 | `StatementsAndSuppression.standing` | `true` | The accused may complain only of a violation of his own rights (*Fuller v. State*, 829 S.W.2d 191). |
 | `StatementsAndSuppression.s3823b` | `true` | (b) "obtained by a law enforcement officer acting in objective good faith reliance upon a warrant issued by a neutral magistrate based on probable cause". No good faith on an unsworn affidavit (*Wheeler v. State*, Tex. Crim. App. 2021), one with no facts, a known defect or a misled magistrate. |
-| `StatementsAndSuppression.taintBroken` | `false` | The taint is broken: an intervening event and no flagrant misconduct (*State v. Mazuca*, 375 S.W.3d 294), or an independent lawful source (*Wehrenberg v. State*, 416 S.W.3d 458). Inevitable discovery is no answer (*State v. Daugherty*, 931 S.W.2d 268). |
-| `StatementsAndSuppression.excludedOn` | `false` | Art. 38.23 keeps the evidence out, as the text stood when it was obtained. |
+| `StatementsAndSuppression.taintBroken` | `false` | The taint is broken: an intervening event, or evidence grown out of an earlier lawful admission, and no flagrant misconduct (*State v. Mazuca*, 375 S.W.3d 294; *Dowthitt v. State*, 931 S.W.2d 244), or an independent lawful source (*Wehrenberg v. State*, 416 S.W.3d 458). Inevitable discovery is no answer (*State v. Daugherty*, 931 S.W.2d 268). |
+| `StatementsAndSuppression.excludedOn` | `false` | Art. 38.23 keeps the evidence out, as the text stood when it was obtained. Its source, art. 727a, took effect 7 June 1925 and governed trials from then (*Odenthal v. State*, 106 Tex. Crim. 1); before, *Welchek v. State* let such evidence in. |
 | `StatementsAndSuppression.excluded` | `false` | The same under the current text. |
 
-**Amended since 2017-01-01** (the blood was drawn (day not given; stand-in)); rows that take no date read today's text: 2025-01-01 H.B. 4504: CR 2B.0202
+**Amended since 2017-01-01** (the blood was drawn (day not given; stand-in)); rows that take no date read today's text: 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 38.22, CR 45A.105
 
 Open questions these results assume an answer to:
 
@@ -79,4 +96,14 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
+- Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  
+  *Assumed:* It stopped questioning, as in Ochoa v. State (1978).
+- From what day does a failure of Miranda warnings alone stop excluding, under art. 38.23, what was got by the questioning?  
+  *Assumed:* From 1997, the year of Baker v. State (its day is not used; 1 January stands for it); before, such evidence is excluded, as in Ancira v. State (1974).
+- Since United States v. Ross (1 June 1982), does contraband seen or smelled in the passenger compartment alone justify searching the trunk?  
+  *Assumed:* Yes; before that day, no (Gill v. State).
+- May an inventory open a closed container where department policy provides for it? Florida v. Wells allows it under the Fourth Amendment; the plurality in Autran v. State does not under art. I, § 9.  
+  *Assumed:* No: an inventory never justifies opening a closed container.
+- Art. 18.16 speaks of seizing stolen property. Does it also let an officer open a vehicle he has reasonable ground to believe stolen?  
+  *Assumed:* Yes, as in Taylor v. State (1967).
 

@@ -11,9 +11,9 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ✓ proved: The trial court properly gave the § 4(a) parole instruction  
-  `paroleCharge offense trialDay conviction = ParoleCharge.halfOrThirty`
-  — dated rule: checked against the text in force on 1990-05-16; the 43 later amendments to its sections are accounted for
-  — other cited sections amended since: 1991-09-01 (act): CR 37.071, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071; 1993-08-30 H.B. 8: CR 44.29; 1993-09-01 (act): PE 71.02; and 17 more
+  `paroleCharge offense trialDay conviction = ParoleCharge.quarterOrFifteenNoCredit`
+  — dated rule: checked against the text in force on 1990-05-16; the 121 later amendments to its sections are accounted for
+  — other cited sections amended since: 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 60 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -47,10 +47,10 @@ date 1990 5 16
 | `JuryChargeAndPunishment.s3707_4a` | `true` | § 4(a): organized crime (from S.B. 549, 1 September 2013) and art. 42A.054 offenses, "unless the defendant has been convicted of an offense under Section 21.02 ..., 22.021 ... (f) ..., or a capital felony". |
 | `JuryChargeAndPunishment.s3707_4b` | `false` | § 4(b): first degree, enhancement under § 12.42(b)–(d), or an undesignated felony of more than 60 years, unless § 21.02(h) or art. 42A.054. |
 | `JuryChargeAndPunishment.s3707_4c` | `false` | § 4(c): second or third degree, enhancement under § 12.42(a), or an undesignated felony of 60 years or less, unless art. 42A.054. A state jail felony is left out: see `stateJailGetsNoParoleCharge`. |
-| `JuryChargeAndPunishment.paroleText` | `CR.JuryChargeAndPunishment.ParoleCharge.halfOrThirty` | The instruction the statute's words select. **A choice:** (a), the more particular, before (b); (b) before (c) when an enhancement raises the range. |
-| `JuryChargeAndPunishment.paroleCharge` | `CR.JuryChargeAndPunishment.ParoleCharge.halfOrThirty` | The instruction lawfully owed at a trial held on `trial`. § 4 as first enacted (1985) violated the Texas Constitution (*Rose v. State*, 752 S.W.2d 529); after art. IV, § 11(a) was amended it was reenacted effective 7 November 1989. Error under the struck statute was reviewed for harm beyond a reasonable doubt, not under art. 36.19. |
+| `JuryChargeAndPunishment.paroleText` | `CR.JuryChargeAndPunishment.ParoleCharge.quarterOrFifteenNoCredit` | The instruction the statute's words select, with the § 4(a) fraction in force for the offense date (S.B. 1067 §§ 5.02, 5.09). **A choice:** (a), the more particular, before (b); (b) before (c) when an enhancement raises the range. |
+| `JuryChargeAndPunishment.paroleCharge` | `CR.JuryChargeAndPunishment.ParoleCharge.quarterOrFifteenNoCredit` | The instruction lawfully owed at a trial held on `trial`. § 4 as first enacted (1985) violated the Texas Constitution (*Rose v. State*, 752 S.W.2d 529); after art. IV, § 11(a) was amended it was reenacted effective 7 November 1989. Error under the struck statute was reviewed for harm beyond a reasonable doubt, not under art. 36.19. |
 
-**Amended since 1990-05-16** (the trial (16 May 1990)); rows that take no date read today's text: 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071; 1993-08-30 H.B. 8: CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 1994-09-01 H.B. 1871: PE 15.01; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; and 12 more
+**Amended since 1990-05-16** (the trial (16 May 1990)); rows that take no date read today's text: 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; and 58 more
 
 Open questions these results assume an answer to:
 

@@ -12,17 +12,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: A venireperson who does not live in the county is subject to challenge (art. 35.16(a)(1))  
   `challengeableOn chosen trial juror Side.defense = some true`
-- ✓ proved: The ground is art. 35.16(a)(1), the qualified-voter ground  
+  — dated rule: checked against the text in force on 1996-01-01; the 19 later amendments to its sections are accounted for
+- ◌ stale, holds under today's text: The ground is art. 35.16(a)(1), the qualified-voter ground  
   `groundApplies trial juror Ground.a1 = true`
-- ✓ proved: Art. 35.16(a)(1) may be waived: the juror is not absolutely disqualified  
+  — amended since 1996-01-01 and not accounted for: 2001-09-01 (act): CR 15.17; 2002-01-01 (act): CR 15.17; 2003-06-20 (act): CR 44.01; 2003-09-01 (act): CR 44.01; 2005-09-01 H.B. 2120: CR 15.17; 2005-09-01 S.B. 451: CR 35.16; and 13 more
+- ◌ stale, holds under today's text: Art. 35.16(a)(1) may be waived: the juror is not absolutely disqualified  
   `absolutelyDisqualified trial juror = false`
-- ✓ rejected by the court; the rules agree: Court of appeals: county citizenship is an absolute disqualification that cannot be waived  
+  — amended since 1996-01-01 and not accounted for: 2001-09-01 (act): CR 15.17; 2002-01-01 (act): CR 15.17; 2003-06-20 (act): CR 44.01; 2003-09-01 (act): CR 44.01; 2005-09-01 H.B. 2120: CR 15.17; 2005-09-01 S.B. 451: CR 35.16; and 13 more
+- ◌ stale, holds under today's text: Court of appeals: county citizenship is an absolute disqualification that cannot be waived  
   `absolutelyDisqualified trial juror = true`
   — the rules give `false`; the rejected result was `true`
+  — amended since 1996-01-01 and not accounted for: 2001-09-01 (act): CR 15.17; 2002-01-01 (act): CR 15.17; 2003-06-20 (act): CR 44.01; 2003-09-01 (act): CR 44.01; 2005-09-01 H.B. 2120: CR 15.17; 2005-09-01 S.B. 451: CR 35.16; and 13 more
 - ◌ stale, holds under today's text: Both statutes require county residence: the non-resident fails § 62.102  
   `GV.JuryServiceQualificationsAndPay.qualified tarrant nonResident = false`
   — amended since 1996-01-01 and not accounted for: 1997-09-01 (act): GV 61.001, GV 62.106; 1999-09-01 (act): GV 61.001, GV 62.106; 2003-09-01 (act): GV 61.001, GV 62.106; 2005-09-01 S.B. 451: GV 62.102; 2006-01-01 S.B. 1704: GV 61.001; 2007-09-01 S.B. 560: GV 61.001; and 10 more
-  — other cited sections amended since: 1997-09-01 (act): GV 62.001; 1999-09-01 (act): GV 62.001; 2001-06-11 (act): GV 62.001; 2006-01-01 S.B. 1704: GV 61.0015; and 12 more
+  — other cited sections amended since: 1997-09-01 (act): GV 62.001, GV 62.107, GV 62.108; 1999-09-01 (act): GV 62.001; 2001-06-11 (act): GV 62.001; 2006-01-01 S.B. 1704: GV 61.0015; and 12 more
 
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes
 
@@ -47,6 +51,7 @@ Facts as formalized:
   kinToInjuredOrProsecutor := none,
   stances := [],
   vacillates := false,
+  clearOnWholeRecord := false,
   preoccupied := false }
 ```
 ```lean
@@ -62,12 +67,17 @@ date 1996 1 1
 
 - `CR.AppealsArrestAndStrikes.challengeable` holds for `.state`, `.defense`
 
+**Words a court has held invalid** (the rows below read the text; these holdings say whether it can be enforced):
+
+- TxLaw.Code.CR § 35.16(b)(1) held invalid as applied by Witherspoon v. Illinois, 391 U.S. 510 (1968): Scruples or general objections alone cannot be used to excuse a venire member from a jury that is to assess death, though the words of (b)(1) reach them.
+
 | rule | result | what it is |
 |---|---|---|
 | `AppealsArrestAndStrikes.daysToAppeal` | `15` | (d): 20 days; 15 for an order entered before 1 September 2007 (H.B. 1801 (2007) §§ 2, 4). |
 | `AppealsArrestAndStrikes.lastDayToAppeal` | `date 1996 1 16` | The last day to file. "entered by the court" means the day the judge signed (*State v. Rosenbaum*, 818 S.W.2d 398). A last day on a Saturday or Sunday moves to Monday (`CaseLaw.weekendExtends`); holidays are not modelled. |
-| `AppealsArrestAndStrikes.requiredWarnings` | `[CR.AppealsArrestAndStrikes.Warning.accusationAndAffidavit, CR.AppealsArrestAndStrikes.Warning.rightToCounsel, CR.AppealsArrestAndStrikes.Warning.rightToSilence, CR.AppealsArrestAndStrikes.Warning.counselAtInterview, CR.AppealsArrestAndStrikes.Warning.terminateInterview, CR.AppealsArrestAndStrikes.Warning.appointedCounselIfIndigent, CR.AppealsArrestAndStrikes.Warning.examiningTrial, CR.AppealsArrestAndStrikes.Warning.statementNotRequiredAndUsable]` | (a): the warnings required on the day of arrest. "the procedures for requesting appointment of counsel" is in the text H.B. 2120 (2005) amended and is not in the older text quoted in *Darden*; before 1 September 2005 it is not asked for, its starting day not being established here. |
+| `AppealsArrestAndStrikes.requiredWarnings` | `[CR.AppealsArrestAndStrikes.Warning.accusationAndAffidavit, CR.AppealsArrestAndStrikes.Warning.rightToCounsel, CR.AppealsArrestAndStrikes.Warning.rightToSilence, CR.AppealsArrestAndStrikes.Warning.counselAtInterview, CR.AppealsArrestAndStrikes.Warning.terminateInterview, CR.AppealsArrestAndStrikes.Warning.appointedCounselIfIndigent, CR.AppealsArrestAndStrikes.Warning.examiningTrial, CR.AppealsArrestAndStrikes.Warning.statementNotRequiredAndUsable]` | (a): the warnings required on the day of arrest. "the procedures for requesting appointment of counsel" is in the text H.B. 2120 (2005) amended and is not in the older text quoted in *Darden*; before 1 September 2005 it is not asked for, its starting day not being established here. Arrests before 1 January 1966, under the former Code, are not modelled. |
 | `AppealsArrestAndStrikes.legallyBlind` | `false` | (a) "legally blind": not more than 20/200 in the better eye with correction, or a field no greater than 20 degrees. |
+| `AppealsArrestAndStrikes.b1WordsReach` | `false` | (b)(1), what the words reach: "conscientious scruples in regard to the infliction of the punishment of death", of any strength. `groundApplies` uses only `neverDeath`; see `witherspoon`. |
 | `AppealsArrestAndStrikes.groundApplies .a1` | `true` | Do the juror's facts meet the ground? |
 | `AppealsArrestAndStrikes.groundApplies .a2` | `false` | Do the juror's facts meet the ground? |
 | `AppealsArrestAndStrikes.groundApplies .a3` | `false` | Do the juror's facts meet the ground? |
@@ -90,6 +100,9 @@ date 1996 1 1
 | `AppealsArrestAndStrikes.otherUnfitnessIsCause` | `false` | Before *Butler* (6 May 1992) a challenge could rest on unfitness the article does not list (*Nichols v. State*, 754 S.W.2d 185). `decided`: the day of the ruling under review. |
 | `AppealsArrestAndStrikes.challengeableOn .state` | `some true` | `challengeable` for a ruling on or after 26 August 1991; `none` before. The later amendments are a conforming change in a 1995 codification act (ch. 76, § 5.95(27)) and S.B. 451 (2005), which turned "theft or any felony" into "misdemeanor theft or a felony" and otherwise reworded without changing reach. |
 | `AppealsArrestAndStrikes.challengeableOn .defense` | `some true` | `challengeable` for a ruling on or after 26 August 1991; `none` before. The later amendments are a conforming change in a 1995 codification act (ch. 76, § 5.95(27)) and S.B. 451 (2005), which turned "theft or any felony" into "misdemeanor theft or a felony" and otherwise reworded without changing reach. |
+| `AppealsArrestAndStrikes.defersToTrialCourt` | `false` | The answers leave the matter in doubt, so the reviewing court defers. |
+
+**Amended since 1996-01-01** (the jury was chosen (date not stated; before the 1998 appeal)); rows that take no date read today's text: 2001-09-01 (act): CR 15.17; 2002-01-01 (act): CR 15.17; 2003-06-20 (act): CR 44.01; 2003-09-01 (act): CR 44.01; 2005-09-01 H.B. 2120: CR 15.17; 2005-09-01 S.B. 451: CR 35.16; 2005-09-01 H.B. 867: CR 44.01; 2007-09-01 H.B. 2391: CR 15.17; 2007-09-01 H.B. 1801: CR 44.01; 2009-09-01 S.B. 415: CR 15.17; 2015-09-01 S.B. 1517: CR 15.17; 2017-01-01 H.B. 2299: CR 44.01; and 7 more
 
 Open questions these results assume an answer to:
 
@@ -97,6 +110,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: there must be violence, a threat or danger.
 - May the State appeal an order declaring a mistrial as one granting a new trial?  
   *Assumed:* No: a bare mistrial is not on the list.
+- After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?  
+  *Assumed:* No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
 - When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?  
   *Assumed:* Yes, by Tex. R. App. P. 4.1(a).
 
@@ -173,7 +188,7 @@ Facts as formalized:
 | `JuryServiceQualificationsAndPay.status` | `GV.JuryServiceQualificationsAndPay.Status.disqualified` | § 62.106(a) opens "A person qualified to serve as a petit juror may establish an exemption": the grounds are reached only after § 62.102. |
 | `JuryServiceQualificationsAndPay.priorServiceExempt` | `false` | The two prior-service grounds together. |
 
-**Amended since 1996-01-01** (the jury was chosen (date not stated; before the 1998 appeal)); rows that take no date read today's text: 1997-09-01 (act): GV 61.001, GV 62.001, GV 62.106; 1999-09-01 (act): GV 61.001, GV 62.001, GV 62.106; 2001-06-11 (act): GV 62.001; 2003-09-01 (act): GV 61.001, GV 62.106; 2005-09-01 S.B. 451: GV 62.102; 2006-01-01 S.B. 1704: GV 61.001, GV 61.0015; 2007-09-01 S.B. 560: GV 61.001, GV 61.0011, GV 61.0015; 2009-09-01 S.B. 397: GV 61.001; 2009-09-01 H.B. 319: GV 62.106; 2011-06-17 H.B. 2717: GV 62.106; 2011-09-01 S.B. 85: GV 62.107, GV 62.108, GV 62.109; 2011-09-28 S.B. 1: GV 61.001, GV 61.0015; and 11 more
+**Amended since 1996-01-01** (the jury was chosen (date not stated; before the 1998 appeal)); rows that take no date read today's text: 1997-09-01 (act): GV 61.001, GV 62.001, GV 62.106, GV 62.107, GV 62.108; 1999-09-01 (act): GV 61.001, GV 62.001, GV 62.106; 2001-06-11 (act): GV 62.001; 2003-09-01 (act): GV 61.001, GV 62.106; 2005-09-01 S.B. 451: GV 62.102; 2006-01-01 S.B. 1704: GV 61.001, GV 61.0015; 2007-09-01 S.B. 560: GV 61.001, GV 61.0011, GV 61.0015; 2009-09-01 S.B. 397: GV 61.001; 2009-09-01 H.B. 319: GV 62.106; 2011-06-17 H.B. 2717: GV 62.106; 2011-09-01 S.B. 85: GV 62.107, GV 62.108, GV 62.109; 2011-09-28 S.B. 1: GV 61.001, GV 61.0015; and 11 more
 
 Open questions these results assume an answer to:
 

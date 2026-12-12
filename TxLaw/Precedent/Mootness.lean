@@ -12,6 +12,9 @@ import TxLaw.CourtRules.MootCases
   substance, not its label: *In re J.Z.P.*, 484 S.W.3d 924 (Tex. 2016).
 * Vacating the court of appeals' opinion, not only its judgment: *Morath v.
   Lewis*, 601 S.W.3d 785 (Tex. 2020), a discretionary equitable remedy.
+
+The exceptions to mootness (capable of repetition, collateral consequences) are
+not modelled.
 -/
 
 namespace TxLaw.Precedent.Mootness
@@ -59,18 +62,19 @@ structure FeeClaim where
   basis : Basis
   /-- Not withdrawn, judging the withdrawing filing by its substance (*J.Z.P.*). -/
   pending : Bool
-  /-- First asked for after the underlying claims had become moot. -/
+  /-- First asked for after the underlying claims were asserted to be moot. -/
   firstRaisedAfterMoot : Bool := false
   /-- The claimant had prevailed before the underlying claims became moot. -/
   prevailedBeforeMoot : Bool := false
   deriving DecidableEq, Repr
 
-/-- The fee claim keeps the case alive. The rule on a claim raised late is
-*Van Stean*'s. -/
+/-- The fee claim keeps the case alive. The rule on a request made late is
+*Van Stean*'s, stated for a § 37.009 request; under a prevailing-party statute
+*Harper* asks only whether the claimant prevailed in time. -/
 def keepsAlive (c : FeeClaim) : Bool :=
-  c.pending && !c.firstRaisedAfterMoot &&
+  c.pending &&
     match c.basis with
-    | .equitableEitherSide => true
+    | .equitableEitherSide => !c.firstRaisedAfterMoot
     | .prevailingPartyOnly => c.prevailedBeforeMoot
 
 /-- Whether anything is left to decide about the merits of the request. -/
@@ -92,11 +96,15 @@ theorem standing_either_way (s : Bool) (fees : List FeeClaim) :
     live ⟨s, false⟩ fees = fees.any keepsAlive := by
   simp [live, justiciable]
 
-/-- **A late or withdrawn fee claim revives nothing**, whatever statute it is
+/-- **A withdrawn fee claim keeps nothing alive**, whatever statute it is
 under. -/
-theorem late_or_withdrawn (c : FeeClaim) (h : c.pending = false ∨ c.firstRaisedAfterMoot = true) :
-    keepsAlive c = false := by
-  rcases h with h | h <;> simp [keepsAlive, h]
+theorem withdrawn (c : FeeClaim) (h : c.pending = false) : keepsAlive c = false := by
+  simp [keepsAlive, h]
+
+/-- **A belated request for equitable fees revives nothing.** -/
+theorem late_equitable (c : FeeClaim) (hb : c.basis = .equitableEitherSide)
+    (h : c.firstRaisedAfterMoot = true) : keepsAlive c = false := by
+  simp [keepsAlive, hb, h]
 
 /-- How the court of appeals' opinion is treated. -/
 inductive OpinionFate where
@@ -115,13 +123,17 @@ structure MootedAppeal where
   publicImportance : Bool
   deriving DecidableEq, Repr
 
-/-- The two situations the cases decide; everything else is left open. -/
+/-- What the cases have done in two situations; everything else is left open.
+Vacatur is discretionary (*Morath* at 790-92): `.vacated` records the result the
+Court has reached when the winner below moots a publicly important question
+(*Morath*, *Van Stean*), not a duty to reach it. -/
 def opinionFate (a : MootedAppeal) : OpinionFate :=
   if a.bySettlement then .presumptivelyKept
   else if a.prevailingPartyMoots && a.publicImportance then .vacated
   else .discretionary
 
-/-- **A winner below cannot keep an important opinion by abandoning the case.** -/
+/-- **On those facts, a winner below does not keep an important opinion by
+abandoning the case.** -/
 theorem winner_cannot_keep : opinionFate ⟨false, true, true⟩ = .vacated := rfl
 
 end TxLaw.Precedent.Mootness

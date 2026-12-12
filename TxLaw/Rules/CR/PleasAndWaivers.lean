@@ -6,12 +6,14 @@ import TxLaw.Rules.Core
 Current text as downloaded (through the 89th Legislature, 2025), with earlier
 texts where they change an answer. Art. 27.13 (26.13 governs felony pleas),
 art. 27.14(a) (misdemeanor pleas) and art. 44.02 (appeal after a bargain) are
-read with them.
+read with them, and arts. 1.051(e), 4.05 and 33.03 where a definition turns on
+their words.
 
 **Modelled.**
-* art. 26.13(a): which admonishments were required of a plea accepted on a given
-  day; (a)(2) withdrawal when the bargain is rejected; (a)(3) with art. 44.02,
-  when an appeal needs permission; (b) competence and voluntariness, with the
+* art. 26.13(a): which admonishments were required of a plea of guilty or nolo
+  contendere accepted on a given day; (a)(2) withdrawal when the bargain is
+  rejected; (a)(3) with art. 44.02 and Tex. R. App. P. 25.2(a)(2), when an appeal
+  needs permission; (b) competence and voluntariness, with the
   pre-1975 words; (c) substantial compliance and, on appeal, harm; (d), (d-1)
   oral or written form; (f), (h), (h-1) omissions that are no ground; (i);
 * art. 1.13: the formalities of a jury waiver, defect by defect; what a defect
@@ -27,6 +29,13 @@ the day of the appellate decision (`decided`), for harm analysis; the day the
 charging instrument was presented, for art. 1.14(b).
 * Art. 26.13 before June 19, 1975 ("admonished by the court of the
   consequences") is quoted in Alvarez v. State (1974) and Rogers v. State (1972).
+* Art. 1.14 from January 1, 1966 let a capital defendant waive a jury, when the
+  State gave up death, only on a "plea of guilty before the court" (quoted in
+  Clardy v. State (1968)); the amendment of August 28, 1967 added nolo
+  contendere and not guilty.
+* The proviso of art. 44.02 "was repealed" effective September 1, 1986 (note on
+  the official page); Tex. R. App. P. 40(b)(1), then 25.2, took its place. The
+  words of the earlier rules were not checked.
 * Art. 1.15 before 1991 reached only "felony cases less than capital" (from
   August 28, 1967 also capital cases where the State waived death), and before
   June 15, 1971 allowed no oral stipulation: Smith v. State (1967), Beaty v.
@@ -40,8 +49,10 @@ charging instrument was presented, for art. 1.14(b).
 `Ruling`, as their texts are not in the candidate set): Cain (1997), Carranza
 (1998), Martinez (1998), Burnett (2002), Gutierrez (2003), Loch (2021) on
 art. 26.13; Lawrence (1981), Meek (1993), Hobbs (2009), Ogg (2021), Rios (2022)
-and Johnson (2002) on art. 1.13; Marin (1993), Turner (1995), Teal (2007) on
-art. 1.14; Menefee (2009), Stringer (2007) on art. 1.15. Where an appellate
+Johnson (2002) and Lira (2023) on art. 1.13, with Marquez (1996) on
+withdrawal; Chambers (1984), Marin (1993), Turner (1995), Teal (2007), Davison
+(2013) and Tates (2025, concurrence only read) on art. 1.14; Beaty (1971),
+Menefee (2009), Stringer (2007) on art. 1.15. Where an appellate
 court weighs the whole record, the answer is `Review.weighed`, not a guess.
 
 **Not modelled.** Competency procedure (ch. 46B); collateral attack on an
@@ -52,13 +63,27 @@ evidence of innocence appears; art. 26.13(e)'s inquiries themselves and (g)
 2009; art. 27.19 beyond its effect on art. 1.13; misdemeanor waivers between
 1991 and 1997 by a defendant without counsel. This is a reading aid, not legal
 advice.
+
+**Where the words and a court part.** Richards v. State (Tex. Crim. App. 1978)
+held that a plea before a jury "obviates the necessity" of the (a)(2) "not
+binding" admonishment. Art. 26.13(a) makes no such exception, and `required`
+follows the words. Feagin and Vidaurri (Tex. Crim. App. 2001) held that the
+limit on a bargained appeal does not reach a complaint unrelated to the
+conviction; neither art. 26.13(a)(3) nor Tex. R. App. P. 25.2(a)(2) says so, and
+`needsPermission` follows the words.
+
+**Not modelled in forfeiture.** State v. Murk (Tex. Crim. App. 1991) held that a
+defect first made by an amendment on the day of trial is not an art. 1.14(b)
+case (preservation was then judged under Tex. R. App. P. 52(a)). `forfeited`
+cannot say when a defect arose.
 -/
 
 namespace TxLaw.Rules.CR.PleasAndWaivers
 
 def cites : List (Code × String) :=
   [(.CR, "26.13"), (.CR, "1.13"), (.CR, "1.14"), (.CR, "1.15"),
-   (.CR, "27.13"), (.CR, "27.14"), (.CR, "27.19"), (.CR, "44.02")]
+   (.CR, "27.13"), (.CR, "27.14"), (.CR, "27.19"), (.CR, "44.02"),
+   (.CR, "1.051"), (.CR, "4.05"), (.CR, "33.03")]
 
 #guard citesExist cites
 
@@ -90,10 +115,17 @@ pleas (Gutierrez v. State (Tex. Crim. App. 2003)). -/
 def s2613Applies (c : Charge) : Bool := c.isFelony
 
 /-- May a capital defendant waive a jury at all on day `d`? Art. 1.13(b) from
-September 1, 1991; from August 28, 1967 to June 14, 1973 art. 1.14 let him
-when the State gave up death; otherwise never. -/
+September 1, 1991; from January 1, 1966 to June 14, 1973 art. 1.14 let him when
+the State gave up death (before August 28, 1967 only on a plea of guilty:
+`capitalNeedsGuiltyPlea`); otherwise never. -/
 def capitalWaivable (d : Day) : Bool :=
-  decide (date 1991 9 1 ≤ d) || (decide (date 1967 8 28 ≤ d) && decide (d < date 1973 6 14))
+  decide (date 1991 9 1 ≤ d) || (decide (date 1966 1 1 ≤ d) && decide (d < date 1973 6 14))
+
+/-- Art. 1.14 as first enacted in the 1965 Code: "the defendant may enter a plea
+of guilty before the court and waive trial by jury". Not guilty and nolo
+contendere were added effective August 28, 1967. -/
+def capitalNeedsGuiltyPlea (d : Day) : Bool :=
+  decide (date 1966 1 1 ≤ d) && decide (d < date 1967 8 28)
 
 /-- Is this a case in which a jury may be waived on day `d`? Art. 1.13(a):
 "other than a capital felony case in which the state notifies the court and the
@@ -124,6 +156,19 @@ inductive Admonition where
   | release
   deriving DecidableEq, Repr
 
+/-- What the defendant said. Art. 26.13(a) speaks of "a plea of guilty or a plea
+of nolo contendere"; a plea of "true" to a motion to revoke or adjudicate is
+neither (Gutierrez v. State (Tex. Crim. App. 2003)). -/
+inductive PleaKind where
+  | guilty
+  | noloContendere
+  | trueToViolation
+  deriving DecidableEq, Repr
+
+def PleaKind.isGuiltyOrNolo : PleaKind → Bool
+  | .trueToViolation => false
+  | _ => true
+
 /-- What about the offense and the plea changes which admonishments are owed. -/
 structure PleaContext where
   charge : Charge := .felony
@@ -131,11 +176,12 @@ structure PleaContext where
   bargain : Bool := false
   /-- "an offense for which a person is subject to registration under that chapter" -/
   registrable : Bool := false
+  plea : PleaKind := .guilty
   deriving DecidableEq, Repr
 
 /-- Was `a` required of a plea accepted on day `d`? -/
 def required (x : PleaContext) (d : Day) (a : Admonition) : Bool :=
-  s2613Applies x.charge &&
+  s2613Applies x.charge && x.plea.isGuiltyOrNolo &&
   match a with
   | .range => true
   | .notBinding => decide (date 1975 6 19 ≤ d)
@@ -153,11 +199,15 @@ def requiredList (x : PleaContext) (d : Day) : List Admonition :=
   allAdmonitions.filter (required x d)
 
 /-- (a)(2): "Should the court reject the agreement, the defendant shall be
-permitted to withdraw the defendant's plea" (from August 29, 1977). -/
-def mayWithdrawPlea (bargain courtRejects : Bool) (d : Day) : Bool :=
-  decide (date 1977 8 29 ≤ d) && bargain && courtRejects
+permitted to withdraw the defendant's plea of guilty or nolo contendere" (from
+August 29, 1977). Only the charge and kind of plea are read from `x`; art. 27.13
+applies art. 26.13 to felony pleas. -/
+def mayWithdrawPlea (bargain courtRejects : Bool) (d : Day) (x : PleaContext := {}) : Bool :=
+  decide (date 1977 8 29 ≤ d) && bargain && courtRejects && s2613Applies x.charge &&
+  x.plea.isGuiltyOrNolo
 
-/-- (a)(3) and art. 44.02. Does this appeal need the trial court's permission? -/
+/-- (a)(3), art. 44.02 and Tex. R. App. P. 25.2(a)(2). Does this appeal need the
+trial court's permission? -/
 structure BargainAppeal where
   /-- pleaded guilty or nolo contendere before the court -/
   pleaded : Bool := true
@@ -168,10 +218,18 @@ structure BargainAppeal where
   /-- the matter was "raised by written motions filed prior to trial" -/
   pretrialWrittenMotion : Bool := false
   permissionGiven : Bool := false
+  /-- that motion was also "ruled on before trial" (Rule 25.2(a)(2)(A); the
+  repealed proviso of art. 44.02 asked only that it be filed) -/
+  motionRuledOn : Bool := true
+  /-- "the specific appeal is expressly authorized by statute" (Rule 25.2(a)(2)(C)) -/
+  authorizedByStatute : Bool := false
   deriving DecidableEq, Repr
 
+/-- The limit as art. 26.13(a)(3) and Rule 25.2(a)(2) word it. It has no
+exception for a complaint unrelated to the conviction (see the header). -/
 def needsPermission (x : BargainAppeal) : Bool :=
-  x.pleaded && x.agreedRecommendation && x.withinRecommendation && !x.pretrialWrittenMotion
+  x.pleaded && x.agreedRecommendation && x.withinRecommendation &&
+  !(x.pretrialWrittenMotion && x.motionRuledOn) && !x.authorizedByStatute
 
 def mayProsecuteAppeal (x : BargainAppeal) : Bool := !needsPermission x || x.permissionGiven
 
@@ -193,16 +251,26 @@ structure PleaState where
   askedAboutFear : Bool := true
   /-- before June 19, 1975 only: the court asked about promises or persuasion -/
   askedAboutPersuasion : Bool := true
+  /-- before June 19, 1975 only: the record shows some other way that no fear
+  moved him (e.g. questions by his own counsel before judgment) -/
+  fearShownOtherwise : Bool := false
+  /-- likewise for persuasion or "delusive hope of pardon" -/
+  persuasionShownOtherwise : Bool := false
   deriving DecidableEq, Repr
 
 /-- (b): "unless it appears that the defendant is mentally competent and the
-plea is free and voluntary". Before June 19, 1975 it had to "plainly appear",
-and a record with no inquiry into fear or persuasion failed (Heathcock v. State
-(1973); Wade v. State (1974)). -/
+plea is free and voluntary". Before June 19, 1975: "unless it plainly appears
+that he is sane, and is uninfluenced by any consideration of fear, or by any
+persuasion, or delusive hope of pardon". The words do not say who must ask. A
+record with nothing on fear or persuasion failed (Heathcock v. State (1973);
+Wade v. State (1974)); counsel's questions helped supply it in Clayton v. State
+(1973). -/
 def mayAcceptPlea (s : PleaState) (d : Day) : Bool :=
   !s.doubtAboutCompetence && !s.threatened && !s.unfulfillablePromise &&
   !s.misinformedAndRelied &&
-  (decide (date 1975 6 19 ≤ d) || (s.askedAboutFear && s.askedAboutPersuasion))
+  (decide (date 1975 6 19 ≤ d) ||
+    ((s.askedAboutFear || s.fearShownOtherwise) &&
+     (s.askedAboutPersuasion || s.persuasionShownOtherwise)))
 
 /-! ## 4. Art. 26.13(c): substantial compliance and harm -/
 
@@ -251,6 +319,9 @@ structure Complaint where
   citizenship : Citizenship := .recordSilent
   /-- removable from the country whatever he pleaded (e.g. prior convictions) -/
   removableAnyway : Bool := false
+  /-- with `removableAnyway`: removable only because he had no lawful status (an
+  expired permit, an unlawful entry), not because of other convictions -/
+  removableForStatusOnly : Bool := false
   deriving DecidableEq, Repr
 
 /-- How a complaint about an admonishment comes out. -/
@@ -291,15 +362,19 @@ def substantial (c : Complaint) : Bool :=
 /-- Harm from a failure to comply, on an appeal decided from June 18, 1997
 (Cain v. State, 947 S.W.2d 262: no error is categorically exempt from harm
 analysis; Tex. R. App. P. 44.2(b)). Deportation: a citizen is unharmed (Cain);
-one already removable is unharmed (State v. Guerrero (2013), Loch v. State
-(2021)); a noncitizen not otherwise removable who did not know is harmed
-(Carranza v. State, 980 S.W.2d 653 (1998)). Other items: Burnett v. State, 88
-S.W.3d 633 (2002). -/
+from 2013 one already removable is unharmed (State v. Guerrero (2013), which
+concerned an undocumented immigrant, as read in Loch v. State (2021)); a
+noncitizen who did not know is harmed if he was not otherwise removable, or (in
+Carranza v. State, 980 S.W.2d 653 (1998)) removable only for want of lawful
+status, because removal as a criminal deportee is worse. Art. 26.13(c) itself
+draws no line at removability. Other items: Burnett v. State, 88 S.W.3d 633
+(2002). -/
 def harm (c : Complaint) (decided : Day) : Review :=
   if c.item == .deportation then
     if c.citizenship == .citizen then .harmless
     else if c.removableAnyway && decide (date 2013 1 1 ≤ decided) then .harmless
-    else if c.citizenship == .notCitizen && !c.removableAnyway && c.didNotKnow then .reversible
+    else if c.citizenship == .notCitizen && (!c.removableAnyway || c.removableForStatusOnly) &&
+        c.didNotKnow then .reversible
     else .weighed
   else if c.knewAnyway then .harmless
   else if c.didNotKnow && c.pleadedBecauseOfError then .reversible
@@ -390,7 +465,9 @@ def s113Reaches (w : Waiver) (d : Day) : Bool :=
 
 /-- Every requirement of art. 1.13 the waiver misses on day `d`. -/
 def defects (w : Waiver) (d : Day) : List Defect :=
-  if !juryWaivable w.charge d then [.notWaivable]
+  if !juryWaivable w.charge d ||
+      (w.charge == .capitalDeathWaived && capitalNeedsGuiltyPlea d && !w.pleadingGuilty) then
+    [.notWaivable]
   else if !s113Reaches w d then []
   else
     let inmate := w.under2719 && decide (date 2011 9 1 ≤ d)
@@ -411,12 +488,18 @@ def defects (w : Waiver) (d : Day) : List Defect :=
 
 def validWaiver (w : Waiver) (d : Day) : Bool := (defects w d).isEmpty
 
-/-- May the judge try the case without a jury? Without the State's consent or
-the court's he may not, and a bench judgment so obtained is a nullity (In re
-State ex rel. Ogg, 618 S.W.3d 361 (Tex. Crim. App. 2021)); the State can stop
-it by mandamus. -/
+/-- May the judge try the case without a jury? Art. 1.13(a) gives the right
+"conditioned" on a waiver "made in person by the defendant in writing in open
+court with the consent and approval of the court, and the attorney representing
+the state", and art. 1.15 repeats it for felonies. So he may not without the
+State's consent or the court's, and a bench judgment so obtained is a nullity
+(In re State ex rel. Ogg, 618 S.W.3d 361 (Tex. Crim. App. 2021)), nor when
+another of those conditions is missing (Lira v. State (Tex. Crim. App. 2023)).
+Entry of the court's consent on the minutes records it and is not treated as a
+condition. Where art. 1.13 does not reach (`s113Reaches`), only the two
+consents are asked. -/
 def mayTryWithoutJury (w : Waiver) (d : Day) : Bool :=
-  juryWaivable w.charge d && w.courtApproved && w.stateAgreed
+  w.courtApproved && w.stateAgreed && (defects w d).all (· == .notOnMinutes)
 
 /-- A direct appeal by a defendant tried without a jury. -/
 structure WaiverAppeal where
@@ -424,6 +507,9 @@ structure WaiverAppeal where
   /-- the record shows the defendant himself saying in court that he gives up a
   jury (a recital in a form judgment or a pass slip is not this) -/
   saidInCourt : Bool := false
+  /-- he did not in fact agree to the way he appeared: he objected to being
+  absent from the courtroom (a videoconference without consent under art. 27.18) -/
+  objectedToAbsence : Bool := false
   deriving DecidableEq, Repr
 
 /-- Does the record "expressly show" the defendant's own waiver? -/
@@ -433,6 +519,9 @@ def expressWaiver (a : WaiverAppeal) : Bool := a.waiver.inWriting || a.saidInCou
 * A jury that could not be waived: yes.
 * No express waiver anywhere in the record: yes, structural error (Rios v.
   State (Tex. Crim. App. 2022)); no harm analysis.
+* Not "in person" or "in open court", over the defendant's objection: yes; the
+  court lacked authority and no harm analysis saves it (Lira v. State (Tex.
+  Crim. App. 2023), distinguishing cases with consent in fact).
 * Express waiver but a formality missed: before Cain (June 18, 1997), a missing
   writing (Meek v. State, 851 S.W.2d 868 (1993)) or missing signed consent of
   the State (Lawrence v. State (1981)) reversed; since, the error is statutory
@@ -442,12 +531,15 @@ def waiverReversed (a : WaiverAppeal) (plea decided : Day) : Bool :=
   if ds.contains .notWaivable then true
   else if ds.isEmpty || !s113Reaches a.waiver plea then false
   else if !expressWaiver a then true
+  else if a.objectedToAbsence && (ds.contains .notInPerson || ds.contains .notInOpenCourt) then true
   else decide (decided < date 1997 6 18) &&
     (ds.contains .notInWriting || ds.contains .stateConsentNotSigned ||
      ds.contains .noStateConsent)
 
 /-- A request to take back a valid jury waiver. -/
 structure Withdrawal where
+  /-- the defendant "establishes on the record" the matters below; his burden -/
+  establishedOnRecord : Bool := false
   goodFaith : Bool := true
   /-- granting it would "interfere with the orderly administration of the business of the court" -/
   interferesWithCourt : Bool := false
@@ -457,10 +549,12 @@ structure Withdrawal where
   prejudicesState : Bool := false
   deriving DecidableEq, Repr
 
-/-- Hobbs v. State, 298 S.W.3d 193 (Tex. Crim. App. 2009): the defendant must
-show no adverse consequences; then refusing the withdrawal is error. -/
+/-- Art. 1.13 says nothing about taking a waiver back. Marquez v. State, 921
+S.W.2d 217 (Tex. Crim. App. 1996), and Hobbs v. State, 298 S.W.3d 193 (Tex.
+Crim. App. 2009): the defendant must show on the record that there will be no
+adverse consequences; then refusing the withdrawal is error. -/
 def mustAllowWithdrawal (r : Withdrawal) : Bool :=
-  r.goodFaith && !r.interferesWithCourt && !r.delaysOrInconveniences && !r.prejudicesState
+  r.establishedOnRecord && r.goodFaith && !r.interferesWithCourt && !r.delaysOrInconveniences && !r.prejudicesState
 
 /-! ## 7. Art. 1.14(a): what may be waived -/
 
@@ -472,6 +566,18 @@ inductive Right where
   | objectionToEvidence
   /-- expunction, statutory time limits and other rights "secured him by law" -/
   | otherStatutory
+  /-- a complaint resting on a right no court had yet recognized when the trial
+  was held -/
+  | objectionNotYetAvailable
+  /-- appointed counsel's ten days to prepare: art. 1.051(e) "may waive the
+  preparation time with the consent of the defendant in writing or on the record
+  in open court" -/
+  | preparationTime
+  /-- art. 33.03: "the defendant must be personally present at the trial"; the
+  text lets the trial go on only when he "voluntarily absents himself" -/
+  | personalPresence
+  /-- the admonishments: art. 26.13(a) "the court shall admonish" -/
+  | admonishment
   deriving DecidableEq, Repr
 
 /-- (a): "may waive any rights secured him by law except" the capital jury,
@@ -483,9 +589,16 @@ def mayWaive (r : Right) (c : Charge) (d : Day) : Bool :=
 
 /-- Is the right lost by failing to ask for it? Marin v. State, 851 S.W.2d 275
 (Tex. Crim. App. 1993): jury and counsel must be expressly waived; most other
-rights are forfeited by silence. -/
+rights are forfeited by silence. Art. 1.14(a) speaks of waiver and says nothing
+of silence, so the classes are case law, decided right by right: not forfeited
+are a right not yet recognized at trial (Ex parte Chambers, 688 S.W.2d 483
+(1984); later treatment not checked), the preparation time (Marin), personal
+presence (Tates v. State (2025)) and the admonishments (Davison v. State, 405
+S.W.3d 682 (2013)). `.otherStatutory` is for a right with no class of its own
+here. -/
 def lostBySilence : Right → Bool
   | .juryTrial | .counsel => false
+  | .objectionNotYetAvailable | .preparationTime | .personalPresence | .admonishment => false
   | .confrontation | .objectionToEvidence => true
   | .otherStatutory => true
 
@@ -508,6 +621,9 @@ structure Charging where
   accusesPerson : Bool := true
   /-- from its face one can tell which penal provision is alleged -/
   offenseIdentifiable : Bool := true
+  /-- from its face it "intends to charge a felony or other offense" within the
+  trial court's jurisdiction (for a district court, art. 4.05) -/
+  showsCourtJurisdiction : Bool := true
   defect : ChargeDefect
   /-- the day the defendant objected, if he did -/
   objected : Option Day := none
@@ -516,8 +632,12 @@ structure Charging where
   deriving DecidableEq, Repr
 
 /-- Teal v. State, 230 S.W.3d 172 (Tex. Crim. App. 2007): a paper that does
-this is an indictment despite a missing element, and vests jurisdiction. -/
-def isChargingInstrument (x : Charging) : Bool := x.accusesPerson && x.offenseIdentifiable
+all three is an indictment despite a missing element, and vests jurisdiction.
+Art. 4.05 gives a district court felonies, misdemeanors involving official
+misconduct and transferred misdemeanors, so a face showing only some other
+misdemeanor does not vest it. -/
+def isChargingInstrument (x : Charging) : Bool :=
+  x.accusesPerson && x.offenseIdentifiable && x.showsCourtJurisdiction
 
 /-- (b): an objection "before the date on which the trial on the merits
 commences". The day of trial is too late (State v. Turner (Tex. Crim. App.
@@ -550,6 +670,9 @@ inductive Proof where
   | oralStipulation
   /-- "affidavits, written statements of witnesses, and any other documentary evidence" -/
   | documents
+  /-- the defendant's unsworn written confession made out of court, put in as
+  documentary evidence -/
+  | extrajudicialConfession
   deriving DecidableEq, Repr
 
 structure Evidence where
@@ -585,18 +708,30 @@ def counts (k : Consent) (d : Day) (e : Evidence) : Bool :=
   match e.form with
   | .pleaItself => false
   | .liveTestimony | .swornConfession => true
-  | .writtenStipulation | .documents => formalitiesMet k && k.toDocuments
+  | .writtenStipulation | .documents | .extrajudicialConfession =>
+    formalitiesMet k && k.toDocuments
   | .oralStipulation => decide (date 1971 6 15 ≤ d) && formalitiesMet k && k.toOralStipulation
 
 /-- The elements no countable item covers. Items supplement one another. -/
 def unproved (elements : List String) (es : List Evidence) (k : Consent) (d : Day) : List String :=
   elements.filter fun el => !es.any fun e => counts k d e && e.covers.contains el
 
+/-- An extrajudicial confession standing alone is not "sufficient evidence": it
+"may aid proof of the corpus delicti but does not alone establish it" (Beaty v.
+State (1971), following Franklin v. State). Asked here only that some other
+countable item show some element; which facts make up the corpus delicti, and
+later exceptions to the rule, are not modelled. -/
+def corroborated (elements : List String) (es : List Evidence) (k : Consent) (d : Day) : Bool :=
+  !es.any (fun e => e.form == .extrajudicialConfession && counts k d e) ||
+  es.any fun e => e.form != .extrajudicialConfession && counts k d e &&
+    e.covers.any elements.contains
+
 /-- "sufficient evidence to support" the plea: it "embraces every constituent
-element of the charged offense" (Menefee). -/
+element of the charged offense" (Menefee), and does not rest on an extrajudicial
+confession alone (`corroborated`). -/
 def sufficientEvidence (elements : List String) (es : List Evidence) (k : Consent) (d : Day) :
     Bool :=
-  !elements.isEmpty && (unproved elements es k d).isEmpty
+  !elements.isEmpty && (unproved elements es k d).isEmpty && corroborated elements es k d
 
 /-- Does art. 1.15 require the State's evidence? Only for a felony without "the
 verdict of a jury"; a plea of guilty tried to a jury is a jury verdict. -/
@@ -668,6 +803,18 @@ example : waiverReversed { waiver := { inOpenCourt := false } } (date 2017 1 1) 
 example : validWaiver { charge := .capitalDeathWaived } (date 1984 1 1) = false := by decide
 example : validWaiver { charge := .capitalDeathWaived } y2020 = true := by decide
 
+/-- Clardy v. State (1968): death waived and a plea of guilty in May 1966. -/
+example : validWaiver { charge := .capitalDeathWaived } (date 1966 5 2) = true := by decide
+example : validWaiver { charge := .capitalDeathWaived, pleadingGuilty := false }
+    (date 1966 5 2) = false := by decide
+
+/-- Lira v. State (2023): a videoconference plea over objection. -/
+private def videoPlea : WaiverAppeal :=
+  { waiver := { inPerson := false, inOpenCourt := false }, objectedToAbsence := true }
+example : waiverReversed videoPlea (date 2020 8 1) (date 2023 1 11) = true := by decide
+example : mayTryWithoutJury { inPerson := false, inOpenCourt := false } (date 2020 8 1) = false := by
+  decide
+
 /-- Menefee v. State (2009): a stipulation that omits the quantity does not support the plea. -/
 example : sufficientEvidence ["possession", "intent to deliver", "1 to 4 grams"]
     [⟨.writtenStipulation, ["possession", "intent to deliver"], true⟩,
@@ -700,6 +847,13 @@ theorem death_jury_never_waived (w : Waiver) (d : Day) (h : w.charge = .capitalD
 theorem plea_is_not_evidence (k : Consent) (d : Day) (els : List String) (r : Bool) :
     counts k d ⟨.pleaItself, els, r⟩ = false := by
   simp [counts]
+
+/-- Whoever never waived in writing leaves a felony court no power to try him
+without a jury (art. 1.13(a)). -/
+theorem no_bench_trial_without_writing (w : Waiver) (d : Day) (hc : w.charge = .felony)
+    (h : w.inWriting = false) : mayTryWithoutJury w d = false := by
+  cases hca : w.courtApproved <;> cases hsa : w.stateAgreed <;>
+    simp [mayTryWithoutJury, defects, juryWaivable, s113Reaches, Charge.isFelony, hc, h, hca, hsa]
 
 /-- A timely objection is never forfeited. -/
 theorem timely_objection_preserved (x : Charging) (h : objectedInTime x = true) :

@@ -349,8 +349,9 @@ lists the decisions, the order, and the authorities where the graph stops.
 
 The graph holds what the holdings rest on, not every citation: an authority
 that a precedent relies on in turn is named (`alsoRelies`) but usually not
-formalized. These files were written by agents and have had no independent
-review.
+formalized. These files were written by agents. Separate agents then reviewed
+the 33 cases against the opinions and fixed what they found; no person has
+checked them.
 
 ```sh
 python3 -I tools/fetch_scotx.py . 2026-12-04   # the opinions, from txcourts.gov

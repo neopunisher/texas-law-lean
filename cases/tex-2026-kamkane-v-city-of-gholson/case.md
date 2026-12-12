@@ -25,12 +25,14 @@ question involves it. The court of appeals was directed to accept the appeal.
 * The "involves" rule is `involves` in `TxLaw/Precedent/PermissiveAppeal.lean`;
   it is the step this opinion takes. It returns no answer for an order that
   neither states a position nor denies summary judgment sought on the question.
-* `Rules/CP/AppellateJurisdiction` computes the rest. Its `d1` needs one of
-  three particular grounds (courts disagree, the ruling is at odds with binding
-  precedent, first impression). The opinion records only the trial court's
-  finding, agreed by the parties, so the claim is made under each of the three.
-  A finding resting on some other ground would not be reproduced by the block:
-  the statute says only "substantial ground for difference of opinion".
+* `Rules/CP/AppellateJurisdiction` computes the rest. The substantial ground for
+  difference of opinion and the material advancement are the trial court's
+  findings, agreed by the parties and entered as inputs; the opinion does not
+  say what the difference of opinion consists of. That the appeal was
+  permissible therefore rests on those findings.
+* § 51.014(f) says an appellate court "may accept" a permitted appeal and
+  § 51.014(h) that the Supreme Court "may" direct acceptance. The computation
+  shows that the Court was permitted to direct it, not that it had to.
 * The trial court's and application's dates are not in the opinion;
   placeholders are used.
 * Whether the court of appeals in the permissive appeal stays or does anything
@@ -41,7 +43,3 @@ question involves it. The court of appeals was directed to accept the appeal.
 
 * The introduction says "we reverse"; the decretal paragraph says the court of
   appeals' opinion is "vacated".
-* § 51.014(f) says an appellate court "**may** accept" a permitted appeal, and
-  § 51.014(h) says the Supreme Court "may" direct acceptance. The Court directs
-  it without discussing the court of appeals' discretion. The computation shows
-  only that the Court was permitted to, not that it had to.

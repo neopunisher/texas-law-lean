@@ -12,10 +12,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Each count alleges an offense under the words of § 21.15(b)(1) as then written  
   `text2115On committed recording = some true`
+  — dated rule: checked against the text in force on 2011-06-01; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001; 2011-09-01 H.B. 3423: PE 1.07; and 18 more
 - ✓ proved: It is a state jail felony (§ 21.15(c))  
   `grade2115On committed = some Grade.stateJail`
+  — dated rule: checked against the text in force on 2011-06-01; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001; 2011-09-01 H.B. 3423: PE 1.07; and 18 more
 - ✓ proved: (b)(1), as to taking photographs and recording images, is facially unconstitutional: the counts cannot be punished  
   `punishable2115On committed recording = some false`
+  — dated rule: checked against the text in force on 2011-06-01; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001; 2011-09-01 H.B. 3423: PE 1.07; and 18 more
 - ✓ proved: The holding does not reach the broadcast or transmission of images under (b)(1)  
   `punishable2115On committed
     (let __src := recording;
@@ -24,6 +30,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       intimateArea := __src.intimateArea, expectedOutOfPublicView := __src.expectedOutOfPublicView,
       knewCharacterAndContent := __src.knewCharacterAndContent }) =
   some true`
+  — dated rule: checked against the text in force on 2011-06-01; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001; 2011-09-01 H.B. 3423: PE 1.07; and 18 more
 - ✓ proved: Nor does it reach a recording made in a bathroom or private dressing room, under (b)(2)  
   `punishable2115On committed
     (let __src := recording;
@@ -32,6 +40,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       expectedOutOfPublicView := __src.expectedOutOfPublicView,
       knewCharacterAndContent := __src.knewCharacterAndContent }) =
   some true`
+  — dated rule: checked against the text in force on 2011-06-01; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001; 2011-09-01 H.B. 3423: PE 1.07; and 18 more
 
 ## TxLaw.Rules.PE.ChallengedOffenses
 
@@ -75,6 +85,8 @@ date 2011 6 1
 | `ChallengedOffenses.grade2115On` | `some (Grade.stateJail)` |  |
 | `ChallengedOffenses.punishable2115On` | `some false` | Whether § 21.15 can be punished on `d`: under the 2007 text, a conviction may rest on (b)(2), (b)(3) or the broadcast part of (b)(1), but not on taking or recording under (b)(1). See `CaseLaw.promotionOfProtectedImage`. |
 | `ChallengedOffenses.grade2116On` | `none` | § 21.16(g): a Class A misdemeanor as enacted; "state jail felony" from 1 September 2017 (HB 2552). |
+
+**Amended since 2011-06-01** (the offenses were alleged to have been committed (dates not in the opinion; under the 2007 text)); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001; 2011-09-01 H.B. 3423: PE 1.07; 2015-06-18 S.B. 1317: PE 21.15; 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 S.B. 1135: PE 21.16; 2015-09-01 S.B. 344: PE 33.021; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; and 17 more
 
 Open questions these results assume an answer to:
 

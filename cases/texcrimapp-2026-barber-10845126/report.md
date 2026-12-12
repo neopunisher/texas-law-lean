@@ -10,17 +10,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Intoxication manslaughter did not occur in the officer's presence or view  
+- ◌ stale, holds under today's text: Intoxication manslaughter did not occur in the officer's presence or view  
   `CR.AppealsArrestAndStrikes.inPresenceOrView manslaughter = false`
-- ✓ proved: Art. 14.01 gave no authority to arrest for intoxication manslaughter  
+  — amended since 2022-10-31 and not accounted for: 2025-09-01 H.B. 75: CR 15.17; 2025-09-01 S.B. 1610: CR 15.17; 2025-09-01 S.B. 1896: CR 15.17; 2025-09-01 S.B. 9: CR 44.01
+- ◌ stale, holds under today's text: Art. 14.01 gave no authority to arrest for intoxication manslaughter  
   `CR.AppealsArrestAndStrikes.authorized1401 manslaughter = false`
-- ✓ proved: Nor for DWI  
+  — amended since 2022-10-31 and not accounted for: 2025-09-01 H.B. 75: CR 15.17; 2025-09-01 S.B. 1610: CR 15.17; 2025-09-01 S.B. 1896: CR 15.17; 2025-09-01 S.B. 9: CR 44.01
+- ◌ stale, holds under today's text: Nor for DWI  
   `CR.AppealsArrestAndStrikes.authorized1401 dwi = false`
-- ✓ proved: Nor for public intoxication  
+  — amended since 2022-10-31 and not accounted for: 2025-09-01 H.B. 75: CR 15.17; 2025-09-01 S.B. 1610: CR 15.17; 2025-09-01 S.B. 1896: CR 15.17; 2025-09-01 S.B. 9: CR 44.01
+- ◌ stale, holds under today's text: Nor for public intoxication  
   `CR.AppealsArrestAndStrikes.authorized1401 publicIntoxication = false`
-- ✓ rejected by the court; the rules agree: Court of appeals: the offense was within the officer's presence or view, so he could arrest  
+  — amended since 2022-10-31 and not accounted for: 2025-09-01 H.B. 75: CR 15.17; 2025-09-01 S.B. 1610: CR 15.17; 2025-09-01 S.B. 1896: CR 15.17; 2025-09-01 S.B. 9: CR 44.01
+- ◌ stale, holds under today's text: Court of appeals: the offense was within the officer's presence or view, so he could arrest  
   `CR.AppealsArrestAndStrikes.authorized1401 manslaughter = true`
   — the rules give `false`; the rejected result was `true`
+  — amended since 2022-10-31 and not accounted for: 2025-09-01 H.B. 75: CR 15.17; 2025-09-01 S.B. 1610: CR 15.17; 2025-09-01 S.B. 1896: CR 15.17; 2025-09-01 S.B. 9: CR 44.01
 
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes
 
@@ -36,6 +41,10 @@ Facts as formalized:
   stillGoingOn := false }
 ```
 
+**Words a court has held invalid** (the rows below read the text; these holdings say whether it can be enforced):
+
+- TxLaw.Code.CR § 35.16(b)(1) held invalid as applied by Witherspoon v. Illinois, 391 U.S. 510 (1968): Scruples or general objections alone cannot be used to excuse a venire member from a jury that is to assess death, though the words of (b)(1) reach them.
+
 | rule | result | what it is |
 |---|---|---|
 | `AppealsArrestAndStrikes.inPresenceOrView` | `false` | "committed in his presence or within his view". |
@@ -44,12 +53,16 @@ Facts as formalized:
 | `AppealsArrestAndStrikes.s1401b` | `false` | (b): "A peace officer may arrest an offender without a warrant for any offense committed in his presence or within his view." |
 | `AppealsArrestAndStrikes.authorized1401` | `false` | Does art. 14.01 authorize the arrest? |
 
+**Amended since 2022-10-31** (the officer arrived at the crash and got the warrant); rows that take no date read today's text: 2025-09-01 H.B. 75: CR 15.17; 2025-09-01 S.B. 1610: CR 15.17; 2025-09-01 S.B. 1896: CR 15.17; 2025-09-01 S.B. 9: CR 44.01
+
 Open questions these results assume an answer to:
 
 - Is public intoxication or driving while intoxicated that threatens no one an offense against the public peace?  
   *Assumed:* No: there must be violence, a threat or danger.
 - May the State appeal an order declaring a mistrial as one granting a new trial?  
   *Assumed:* No: a bare mistrial is not on the list.
+- After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?  
+  *Assumed:* No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
 - When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?  
   *Assumed:* Yes, by Tex. R. App. P. 4.1(a).
 

@@ -9,8 +9,9 @@ privity is not required, but the DTPA does not reach upstream manufacturers
 whose misrepresentations never reached the consumer, and the defendant's
 deceptive conduct must occur in connection with the consumer's transaction. A
 manufacturer that controlled the design of the product, trained installers and
-helped market it to builders was still outside it for want of any role in the
-sale to the homeowners.
+marketed it to builders was still outside it: it had no role in the sale to the
+homeowners, its marketing was not incorporated into the marketing of the homes,
+and its products were independently evaluated.
 -/
 
 namespace TxLaw.Precedent.UpstreamDtpa
@@ -20,9 +21,9 @@ open TxLaw.Authority
 def amstadt : Node :=
   { key := "919_SW2d_644", kind := .precedent
     cite := "Amstadt v. U.S. Brass Corp., 919 S.W.2d 644, 649-52 (Tex. 1996)"
-    supplies := "An upstream manufacturer is not liable under the DTPA unless its deceptive conduct occurred in connection with the consumer's transaction and reached the consumer."
+    supplies := "The DTPA does not reach upstream manufacturers and suppliers whose misrepresentations are not communicated to the consumer, and a defendant's deceptive conduct must occur in connection with a consumer transaction."
     source := "data/raw/scotx/precedents/919_SW2d_644.txt"
-    words := "intended the DTPA to reach upstream manufacturers and suppliers when their misrepresentations are not communicated to the consumer"
+    words := "we are not persuaded that the Legislature intended the DTPA to reach upstream manufacturers and suppliers when their misrepresentations are not communicated to the consumer"
     restsOn := ["BC-17.45", "BC-17.50"]
     alsoRelies := ["Cameron v. Terrell & Garrett, Inc., 618 S.W.2d 535 (Tex. 1981)"] }
 

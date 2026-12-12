@@ -38,6 +38,13 @@ prejudice and to address fees and sanctions. Falsity was assumed, not decided.
   mentioned.
 - Falsity and damage are assumed in Frazier's favor, and the court is assumed
   satisfied by any evidence that can count. What fails is that none can.
+- A document can count through knowledge or through serious doubt, and a
+  failure to investigate only if it was purposeful avoidance of the truth
+  (*Huckabee*). Frazier's evidence raises no avoidance theory that the opinion
+  treats as one; the Court notes that Chabot sought the record.
+- How each item is sorted (denial, omission, document) is the input. The claim
+  that a statement not pleaded is not a claim only restates the `pleaded`
+  field (footnote 4).
 - The docket sheet's result rests on one judgment taken from the Court: calling
   deferred adjudication after a finding of guilt a conviction is a rational
   reading.
@@ -58,16 +65,23 @@ prejudice and to address fees and sanctions. Falsity was assumed, not decided.
 - **One by one.** The opinion says each statement must be tested separately,
   but analyzes only the evidence, not the eight statements. The first pleaded
   statement says Frazier pleaded no contest to *felony* charges; the docket
-  sheet Chabot held showed a plea to a misdemeanor attempt. The Court does not
-  discuss that statement. The claim "no evidence for any pleaded statement"
+  sheet Chabot held showed a plea to attempted impersonation, a misdemeanor,
+  though its guilt entry reads "as charged in the indictment", which charged
+  felonies. The Court does not discuss that statement. The claim "no evidence for any pleaded statement"
   follows the Court in giving the docket sheet the same reading for all eight.
 - None of the eight pleaded statements uses the word "conviction", yet the
   docket-sheet analysis is about "conviction" and "guilt".
-- The introduction attributes "unless he establishes by clear and specific
-  evidence" to § 27.005(c), which does not contain those words.
+- The introduction puts "unless he establishes by clear and specific evidence"
+  in quotation marks beside a "see" citation to § 27.005(c). The statute has
+  "establishes by clear and specific evidence" but not "unless he": it says the
+  court may not dismiss if the claimant does so.
 - Footnote 6 says Chabot "produced" the F-5 report in rebuttal, while the text
   says TCOLE refused to release it. He may have obtained it later; the opinion
   does not say how.
-- "Our Penal Code ... treats deferred adjudication as a conviction":
-  § 12.42(g)(1) does so only for one enhancement subsection. Code Crim. Proc.
-  art. 42A.111(c) generally says the opposite after dismissal.
+- "Our Penal Code, for example, treats deferred adjudication as a conviction":
+  the cited § 12.42(g)(1) does so only for one enhancement subsection (other
+  sections, such as §§ 22.01(f) and 30.05, do the same for their own
+  purposes). Code Crim. Proc. art. 42A.111(c), which the opinion does not quote,
+  says that except under § 12.42(g) a dismissal and discharge may not be
+  considered a conviction for the purposes of disqualifications or disabilities
+  imposed by law for conviction.

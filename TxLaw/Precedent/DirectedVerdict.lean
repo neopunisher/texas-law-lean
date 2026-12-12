@@ -10,7 +10,8 @@ P. 268.
 
 Neither precedent holds, in terms, that a court may not grant a directed verdict
 on a ground the motion did not present. *Sbrusch* holds that a judgment n.o.v.
-is affirmed if any ground stated in the motion sustains it; the 4 December 2026
+granted without stated reasons is affirmed if any ground stated in the motion
+sustains it; the 4 December 2026
 opinion in No. 24-0825 reads Rule 268 and that case together to reach the rule
 (`grantedOnUnpresentedGround`). *Lone Star* states how an ambiguous order is
 read, in a case whose record held no written motion.
@@ -23,7 +24,7 @@ open TxLaw.Authority
 def sbrusch : Node :=
   { key := "818_SW2d_392", kind := .precedent
     cite := "Fort Bend Cnty. Drainage Dist. v. Sbrusch, 818 S.W.2d 392, 394 (Tex. 1991)"
-    supplies := "A judgment n.o.v., proper only where a directed verdict would have been, is affirmed if any ground asserted in the motion sustains it."
+    supplies := "A judgment n.o.v., proper only where a directed verdict would have been, is affirmed, when the trial court states no reason for it, if any ground asserted in the motion sustains it."
     source := "data/raw/scotx/precedents/818_SW2d_392.txt"
     words := "if the judgment of the trial court can be upheld on any of the four grounds asserted in the District's motion for judgment n.o.v., the judgment must be affirmed"
     alsoRelies := ["Tex. R. Civ. P. 301", "McKelvy v. Barber, 381 S.W.2d 59 (Tex. 1964)"] }

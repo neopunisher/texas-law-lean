@@ -18,9 +18,10 @@ dismissal with prejudice.
 
 ## What was decided
 
-The report implicates Benavides, read whole, so it was deficient and not absent;
-the trial court could grant the extension, and the order granting it is not
-appealable. Court of appeals' judgment and opinion vacated; appeal dismissed for
+The report implicates Benavides, read whole, so any shortfall (it "perhaps"
+failed to tie him to the breach) was a curable deficiency and not an absent
+report; the trial court could grant the extension, and the order granting it is
+not appealable. Court of appeals' judgment and opinion vacated; appeal dismissed for
 want of jurisdiction.
 
 ## Formalization notes
@@ -35,23 +36,21 @@ want of jurisdiction.
   nowhere and *Cantu*'s pattern are left `none`.
 * Dates are placeholders; only timeliness matters and the opinion states it.
 * Whether the report explains causation is not discussed; it is taken to.
-* Whether to grant the extension was the trial court's discretion and is not
-  computed.
+* Whether the report's shortfall could be cured is judgment, not computed. The
+  Court says it could ("such a defect is curable"), and that in such cases the
+  trial court must give the time (*Scoresby*, 346 S.W.3d at 549). The block says
+  only that an extension was available.
 
 ## Findings
 
-* **Waiver is not addressed.** § 74.351(a) says a defendant "whose conduct is
-  implicated in a report" must object within 21 days, "failing which all
-  objections are waived". Benavides did not object. Once the report is held to
-  implicate him, the statute as the block reads it waives his complaint that it
-  is deficient, so the motion had to be denied with or without an extension. The
-  Court reaches the same outcome (no dismissal) by holding an extension was
-  authorized, and says nothing about waiver, or about how the trial court came
-  to find the report inadequate with no objection. The claim "had he objected in
-  time" isolates the Court's own route.
+* **Waiver is outside what the Court decided.** § 74.351(a) says a defendant
+  "whose conduct is implicated in a report" must object within 21 days, "failing
+  which all objections are waived". Benavides did not object. Once the report is
+  held to implicate him, the statute as the block reads it waives his complaint
+  that it is deficient, a second reason why there could be no dismissal. Having
+  held that it had no appellate jurisdiction, the Court did not reach the merits
+  and says nothing about waiver, or about how the trial court came to find the
+  report inadequate with no objection. The claim "had he objected in time"
+  isolates the Court's own route.
 * Footnote 1 calls Benavides and his association "the petitioners"; they are the
   respondents.
-* The opinion quotes *Bush v. Columbia Medical Center*, 714 S.W.3d 536, for the
-  statute's "low threshold". The file on disk under that citation holds only
-  Justice Bland's dissent, so the majority's words could not be checked; no rule
-  here rests on them.

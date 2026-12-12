@@ -32,7 +32,7 @@ def sullivan : Node :=
 def harteHanks : Node :=
   { key := "491_US_657", kind := .precedent
     cite := "Harte-Hanks Commc'ns, Inc. v. Connaughton, 491 U.S. 657, 688, 691 n.37 (1989)"
-    supplies := "Failure to investigate is not reckless disregard, and mere denials hardly alert a speaker to error."
+    supplies := "Failure to investigate, without more, is not reckless disregard, and mere denials hardly alert a speaker to error."
     source := "data/raw/scotx/2026-12-04/txt/250995.txt"
     words := "before publishing, even when a reasonably prudent person would have done so, is not sufficient to establish reckless disregard."
     restsOn := ["376_US_254"] }
@@ -47,8 +47,8 @@ def pape : Node :=
 
 def huckabee : Node :=
   { key := "19_SW3d_413", kind := .precedent
-    cite := "Huckabee v. Time Warner Ent. Co., 19 S.W.3d 413, 420, 426-27 (Tex. 2000)"
-    supplies := "Reckless disregard means serious doubts about truth; a public figure's denial is not evidence of them; an omission that does not grossly distort is not actual malice."
+    cite := "Huckabee v. Time Warner Ent. Co., 19 S.W.3d 413, 420, 426-28 (Tex. 2000)"
+    supplies := "Reckless disregard means serious doubts about truth; a public figure's denial is not evidence of them; an omission that does not grossly distort is not actual malice; purposeful avoidance of the truth is some evidence of it."
     source := "data/raw/scotx/precedents/19_SW3d_413.txt"
     words := "entertained serious doubts as to the truth of his publication"
     restsOn := ["376_US_254", "401_US_279", "491_US_657"]
@@ -98,8 +98,15 @@ structure Item where
   showsEarlierState : Bool := false
   /-- A document: the statement is one of several rational readings of it. -/
   rationalReading : Bool := false
-  /-- A document: the speaker understood that it showed the statement false. -/
+  /-- A document: the speaker understood that it showed the statement false
+  (knowledge). -/
   appreciatedFalsity : Bool := false
+  /-- A document: it left the speaker entertaining serious doubts about the
+  truth of the statement (reckless disregard: *Huckabee*). -/
+  seriousDoubt : Bool := false
+  /-- A failure to investigate: it was a purposeful avoidance of the truth, not
+  mere neglect (*Harte-Hanks*, as *Huckabee* at 427-28 applies it). -/
+  purposefulAvoidance : Bool := false
   /-- An omission: the speaker knew or strongly suspected it could create a
   substantially false impression (*Turner*). -/
   knewFalseImpression : Bool := false
@@ -113,10 +120,10 @@ structure Item where
 def probative (statementDay : Nat) (i : Item) : Bool :=
   (i.day ≤ statementDay || i.showsEarlierState) &&
     match i.sort with
-    | .document => !i.rationalReading && i.appreciatedFalsity
+    | .document => !i.rationalReading && (i.appreciatedFalsity || i.seriousDoubt)
     | .denial => false
     | .refusalToRetract => false
-    | .failureToInvestigate => false
+    | .failureToInvestigate => i.purposefulAvoidance
     | .soughtMoreInformation => false
     | .omission => i.knewFalseImpression && i.grosslyDistorts
 
@@ -131,12 +138,18 @@ theorem later_event_not_probative (d : Nat) (i : Item) (hl : d < i.day)
   have : ¬ i.day ≤ d := by omega
   simp [probative, hs, this]
 
-/-- **Denial, refusal to retract, failure to investigate and asking for more
-information never count**, whenever they happen. -/
+/-- **A bare denial, a refusal to retract and asking for more information never
+count by themselves**, whenever they happen. -/
 theorem never_probative (d : Nat) (i : Item)
-    (h : i.sort = .denial ∨ i.sort = .refusalToRetract ∨ i.sort = .failureToInvestigate
-      ∨ i.sort = .soughtMoreInformation) : probative d i = false := by
-  rcases h with h | h | h | h <;> simp [probative, h]
+    (h : i.sort = .denial ∨ i.sort = .refusalToRetract ∨ i.sort = .soughtMoreInformation) :
+    probative d i = false := by
+  rcases h with h | h | h <;> simp [probative, h]
+
+/-- **A failure to investigate does not count unless it was purposeful
+avoidance of the truth.** -/
+theorem mere_failure_to_investigate (d : Nat) (i : Item) (hk : i.sort = .failureToInvestigate)
+    (ha : i.purposefulAvoidance = false) : probative d i = false := by
+  simp [probative, hk, ha]
 
 /-- **A rational reading of an ambiguous document is safe**, even mistaken. -/
 theorem rational_reading_not_probative (d : Nat) (i : Item) (hk : i.sort = .document)

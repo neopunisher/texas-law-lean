@@ -19,9 +19,12 @@ through 2025) and, for older words, from enrolled bills in
 | change | applies by |
 | --- | --- |
 | § 51.014(a)(5)–(8), the (b) stay | day the order was signed (June 14, 1989; Sept. 1, 1993; June 20, 1997) |
-| (a)(9), (10), (b) "all other proceedings", (c), § 22.225(d)–(e), § 22.001(e) (2003) | day the action was filed, from Sept. 1, 2003 |
+| (a)(9), (10), (b) "all other proceedings", (c), § 22.225(e), § 22.001(e) (2003) | day the action was filed, from Sept. 1, 2003 |
+| § 22.225(d): petitions in (a)(6) appeals | day the order was signed, from Sept. 1, 1993 |
+| § 22.225(d): petitions in (a)(3) appeals (2003) | day the petition for review was filed, from Sept. 1, 2003 |
 | (a)(11)–(14), (16)–(18), statutory probate and business courts | day the order was signed |
 | (a)(15) (2021) | day the action was filed |
+| (d) as added in 2001 | day the action was filed, from Sept. 1, 2001 |
 | (d), (e) as amended 2011; (f) | day the action was filed, from Sept. 1, 2011 |
 | (g), (h) | day the application was filed, from Sept. 1, 2023 |
 | §§ 22.001(a), 22.225(b)–(e) (H.B. 1761, 2017) | day the order was signed, from Sept. 1, 2017 |
@@ -29,6 +32,11 @@ through 2025) and, for older words, from enrolled bills in
 
 The acts that added (a)(5)–(7) and first added the (b) stay are not in
 `data/`; their days are those of the acts the section's source note lists.
+Nor are the 2001 act that added (d) (ch. 1389) and H.B. 4 (2003, ch. 204):
+their transition clauses are taken as the Supreme Court states them (*De
+Ayala v. Mackie*, 2006; *Farmers v. Lubin*, 2007). H.B. 1761 (2017) states a
+transition only for the repeal of § 22.225(d) (§ 5); using the same day for
+the rest of the act is this block's reading.
 
 ## What courts add to the words (and these definitions follow)
 
@@ -49,7 +57,13 @@ The acts that added (a)(5)–(7) and first added the (b) stay are not in
 
 ## Not modelled
 
-The merits of any motion; other statutes granting interlocutory appeals
+Whether a second plea or summary-judgment motion is new and distinct or a mere
+motion to reconsider, which courts say starts no new appeal (*City of Houston
+v. Estate of Jones*, 388 S.W.3d 663 (Tex. 2012); *City of Magnolia v.
+Smedley*, 533 S.W.3d 297 (Tex. 2017); *Scripps v. Carter*, 2019). The words of
+(a) do not speak to it; a caller must not enter an order on a mere motion to
+reconsider as a new order on the motion. Also not modelled: the merits of any
+motion; other statutes granting interlocutory appeals
 (arbitration, § 15.003 joinder); deadlines in the appellate rules; mootness by
 final judgment; mandamus; § 22.001(d), a power to ascertain facts with no rule
 to compute; the probate and state-revenue exceptions to former § 22.225(b)
@@ -231,6 +245,11 @@ structure Grounds where
   section97002 : Bool := false
   /-- A claim against an electric utility subject to § 75.0022. -/
   section75_0022 : Bool := false
+  /-- Any other objection to the trial court's subject-matter jurisdiction put
+  by a plea to the jurisdiction, even one the other side says goes to the merits
+  (*Paxton v. City of Austin*, 2026: the State's "issuer" point). A missed
+  condition of suit goes in `missed`, not here. -/
+  otherJurisdictional : Bool := false
   deriving DecidableEq, Repr
 
 /-- What the trial court did. `denied` includes a denial in part. -/
@@ -271,6 +290,7 @@ def Order.filedSince (o : Order) (y m d : Nat) : Bool := decide (date y m d ≤ 
 /-- Does the motion challenge the court's jurisdiction over a governmental unit? -/
 def challengesJurisdiction (o : Order) : Bool :=
   o.grounds.governmentalImmunity || o.grounds.justiciability || o.grounds.agencyFirst ||
+    o.grounds.otherJurisdictional ||
     (match o.grounds.missed with
      | none => false
      | some r => jurisdictional r o.movant.isGovernmentalUnit o.signed)
@@ -467,23 +487,30 @@ structure Permissive where
   questionOfLaw : Bool
   /-- The answer decides a claim or defense, or otherwise steers the case. -/
   controlsTheCase : Bool
-  /-- Courts of appeals have answered it differently. -/
+  /-- Courts have answered it differently. (*Shumway v. State*, 2026, took a
+  showing that courts of other states had.) -/
   courtsDisagree : Bool := false
   /-- There is a substantial ground for concluding the trial court's ruling is
   at odds with binding precedent (*Helena Chemical v. Bales*, 2026). -/
   atOddsWithPrecedent : Bool := false
   /-- No Texas appellate authority answers it. -/
   firstImpression : Bool := false
+  /-- A substantial ground for difference of opinion on some other basis, such
+  as a finding that does not say what it rests on. The statute names no list. -/
+  otherSubstantialGround : Bool := false
   /-- An immediate answer could end or substantially shorten the litigation. -/
   couldAdvanceEnd : Bool
   deriving Repr
 
 /-- "(1) the order to be appealed involves a controlling question of law as to
 which there is a substantial ground for difference of opinion" (a question of
-first impression counts here; see `CaseLaw.firstImpression`). -/
+first impression counts here; see `CaseLaw.firstImpression`). The statute does
+not say what makes a ground substantial: the fields name common ones, and
+`otherSubstantialGround` takes any other. -/
 def d1 (p : Permissive) : Bool :=
   p.questionOfLaw && p.controlsTheCase &&
-    (p.courtsDisagree || p.atOddsWithPrecedent || p.firstImpression)
+    (p.courtsDisagree || p.atOddsWithPrecedent || p.firstImpression ||
+      p.otherSubstantialGround)
 
 /-- "(2) an immediate appeal from the order may materially advance the ultimate
 termination of the litigation" -/
@@ -491,14 +518,16 @@ def d2 (p : Permissive) : Bool := p.couldAdvanceEnd
 
 /-- (d) as it stands, for actions filed from September 1, 2011, with (d-1):
 "Subsection (d) does not apply to an action brought under the Family Code."
-Older actions: added September 1, 2001, needing the parties' agreement, in
-district court only until June 18, 2005. -/
+Older actions: the parties' agreement was needed; added for suits filed from
+September 1, 2001 (*De Ayala v. Mackie*, stating the 2001 act's effective-date
+clause), in district court only until June 18, 2005 (H.B. 1294, § 3(b), leaves
+orders issued before that day under the old words). -/
 def d_mayBePermitted (p : Permissive) : Bool :=
   p.writtenPermission &&
   if date 2011 9 1 ≤ p.actionFiled then
     !p.familyCode && d1 p && d2 p
   else
-    decide (date 2001 9 1 ≤ p.signed) && p.allPartiesAgree && d2 p &&
+    decide (date 2001 9 1 ≤ p.actionFiled) && p.allPartiesAgree && d2 p &&
       (p.court == .district ||
         (decide (date 2005 6 18 ≤ p.signed) && (p.court == .countyAtLaw || p.court == .county)))
 
@@ -593,6 +622,13 @@ structure Review where
   anotherStatuteGrants : Bool := false
   /-- Another statute makes the court of appeals' judgment final. -/
   anotherStatuteMakesFinal : Bool := false
+  /-- The order or judgment can be appealed at all: it is final, or a statute
+  allows an appeal from it. -/
+  appealableOrder : Bool := true
+  /-- The day the petition for review was filed. It matters for an (a)(3) appeal
+  in an action filed before September 1, 2003; if not given, the day the action
+  was filed stands in, which allows no petition in such an action. -/
+  petitionFiled : Option Day := none
   deriving Repr
 
 /-- H.B. 1761 (2017) governs orders signed from September 1, 2017. -/
@@ -605,12 +641,22 @@ def c_exception (r : Review) : Bool :=
     | some c => holdsDifferently c r.actionFiled
     | none => false
 
-/-- Former § 22.225(d): "A petition for review is allowed ... from an
-interlocutory order described by Section 51.014(a)(3), (6), or (11), or (d)".
-(3) and (6) from 2003, (11) from 2005, (d) from 2011. -/
+/-- Former § 22.225(d): "A petition for review is allowed to the supreme court
+for an appeal from an interlocutory order described by Section 51.014(a)(3),
+(6), or (11)", "or (d)" being added in 2011.
+
+* (6), media appeals, was allowed before 2003 (*Certain Underwriters v.
+  Celebrity*, 1998, n.2; applied in *WFAA v. McLemore*, 1998). The day used,
+  September 1, 1993, is that of ch. 855 in the section's source note; that
+  act's text was not read.
+* (3) was added by H.B. 4 (2003). Its § 1.05(a) applies the change to petitions
+  for review filed from September 1, 2003 (*Farmers v. Lubin*, 222 S.W.3d 417,
+  n.6), not to actions filed from that day.
+* (11) from 2005, (d) from 2011. -/
 def d_petitionAllowed (r : Review) : Bool :=
-  ((r.under51_014a.contains 3 || r.under51_014a.contains 6) &&
-      decide (date 2003 9 1 ≤ r.actionFiled)) ||
+  (r.under51_014a.contains 6 && decide (date 1993 9 1 ≤ r.orderSigned)) ||
+    (r.under51_014a.contains 3 &&
+      decide (date 2003 9 1 ≤ r.petitionFiled.getD r.actionFiled)) ||
     (r.under51_014a.contains 11 && decide (date 2005 9 1 ≤ r.orderSigned)) ||
     (r.permissive && decide (date 2011 9 1 ≤ r.actionFiled))
 
@@ -643,12 +689,16 @@ def a_formerGrounds (r : Review) : Bool :=
   r.statuteConstruction || r.stateRevenue || r.railroadCommissionParty || r.importantError
 
 /-- § 22.001(a): appellate jurisdiction by petition for review, "except in
-criminal law matters". For orders signed from September 1, 2017, the one test
-is an important question of law; before, the six grounds, subject to § 22.225. -/
+criminal law matters", "of an appealable order or judgment of the trial courts"
+(before 2017, cases brought to the courts of appeals "from appealable judgment
+of the trial courts"). For orders signed from September 1, 2017, the one test
+is then an important question of law; before, the six grounds, subject to
+§ 22.225. -/
 def supremeCourtHasJurisdiction (r : Review) : Bool :=
   !r.criminalLawMatter && !finalInCourtOfAppeals r &&
     (r.anotherStatuteGrants ||
-      if r.current then r.importantQuestion else a_formerGrounds r)
+      (r.appealableOrder &&
+        if r.current then r.importantQuestion else a_formerGrounds r))
 
 /-- Even when the appeal is final below, the Supreme Court "ha[s] jurisdiction
 to determine whether the court of appeals has jurisdiction of the appeal"
@@ -806,7 +856,49 @@ example : supremeCourtHasJurisdiction
     { orderSigned := date 2015 10 21, actionFiled := date 2014 1 1, interlocutory := true,
       under51_014a := [8], conflict := some { inconsistent := true } } = true := by decide
 
+/-- *De Ayala v. Mackie* (2006): no permissive appeal in a suit filed in 2000,
+whenever the order was signed. -/
+example : d_mayBePermitted
+    { signed := date 2002 6 1, actionFiled := date 2000 8 3, writtenPermission := true,
+      allPartiesAgree := true, questionOfLaw := true, controlsTheCase := true,
+      couldAdvanceEnd := true } = false := by decide
+
+/-- *WFAA v. McLemore* (1998): a petition in a media appeal before 2003. -/
+example : finalInCourtOfAppeals
+    { orderSigned := date 1996 6 1, actionFiled := date 1994 6 1, interlocutory := true,
+      under51_014a := [6] } = false := by decide
+
+/-- *Farmers v. Lubin* (2007): certification appeal in an older suit, petition
+filed in 2005. -/
+example : d_petitionAllowed
+    { orderSigned := date 2003 3 1, actionFiled := date 2002 12 1, interlocutory := true,
+      under51_014a := [3], petitionFiled := some (date 2005 3 1) } = true := by decide
+
+/-- *State Farm v. Lopez* (2004): the same route, petition filed before the
+2003 amendment took effect. -/
+example : d_petitionAllowed
+    { orderSigned := date 1999 9 1, actionFiled := date 1998 6 1, interlocutory := true,
+      under51_014a := [3], petitionFiled := some (date 2002 6 1) } = false := by decide
+
+/-- *In re Jorden* (2008): a conflict over an order that cannot be appealed. -/
+example : supremeCourtHasJurisdiction
+    { orderSigned := date 2005 6 1, actionFiled := date 2005 5 1, interlocutory := true,
+      appealableOrder := false, conflict := some { wouldOverrule := true } } = false := by decide
+
+/-- *Paxton v. City of Austin* (2026): had the State's "issuer" plea been
+denied. -/
+example : subdivisions
+    { signed := date 2024 6 1, actionFiled := date 2023 6 1, motion := .pleaToJurisdiction,
+      movant := .stateOrAgency, grounds := { otherJurisdictional := true },
+      outcome := .denied } = [8] := by decide
+
 /-! ## 7. What follows from the words -/
+
+/-- With no appealable order or judgment, only another statute can give the
+Supreme Court the case. -/
+theorem no_review_without_appealable_order (r : Review) (h : r.appealableOrder = false)
+    (g : r.anotherStatuteGrants = false) : supremeCourtHasJurisdiction r = false := by
+  simp [supremeCourtHasJurisdiction, h, g]
 
 /-- An order of a justice court is never appealable under (a). -/
 theorem justice_court_not_listed (o : Order) (h : o.court = .justice) :

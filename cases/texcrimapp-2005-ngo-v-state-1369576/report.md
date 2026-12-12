@@ -10,16 +10,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Stating 'no objection' leaves the charge error unpreserved  
+- ◌ stale, holds under today's text: Stating 'no objection' leaves the charge error unpreserved  
   `preserved review.trial review.complaint = false`
-  — other cited sections amended since: 2003-09-01 (act): PE 12.42, PE 22.021; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 8: PE 22.021; 2003-09-01 H.B. 3376: PE 71.02; and 4 more
-- ✓ rejected by the court; the rules agree: The 'no objection' forfeits review: affirm without weighing the harm  
+  — amended since 2003-06-01 and not accounted for: 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; and 2 more
+  — other cited sections amended since: 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; and 50 more
+- ◌ stale, holds under today's text: The 'no objection' forfeits review: affirm without weighing the harm  
   `reversal review = some false`
   — the rules give `none`; the rejected result was `some false`
-  — other cited sections amended since: 2003-09-01 (act): PE 12.42, PE 22.021; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 8: PE 22.021; 2003-09-01 H.B. 3376: PE 71.02; and 4 more
-- ✓ proved: Unpreserved, so 'some' harm would not reverse (egregious harm is needed)  
+  — amended since 2003-06-01 and not accounted for: 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; and 2 more
+  — other cited sections amended since: 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; and 50 more
+- ◌ stale, holds under today's text: Unpreserved, so 'some' harm would not reverse (egregious harm is needed)  
   `s3619 (preserved review.trial review.complaint) Degree.some = false`
-  — other cited sections amended since: 2003-09-01 (act): PE 12.42, PE 22.021; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 8: PE 22.021; 2003-09-01 H.B. 3376: PE 71.02; and 4 more
+  — amended since 2003-06-01 and not accounted for: 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; and 2 more
+  — other cited sections amended since: 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; and 50 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -34,6 +37,7 @@ Facts as formalized:
   favorsDefendant := false,
   convictsOnUnallegedTheory := false,
   lawNeverApplied := false,
+  elementOmitted := false,
   abstractOnly := false,
   contested := true,
   juryFoundItAnyway := false,
@@ -43,10 +47,10 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.fundamental` | `false` | Before *Almanza*: "fundamental error", reversed without objection (*Williams v. State* (1977); *Cleland v. State* (1978)). |
+| `JuryChargeAndPunishment.fundamental` | `false` | Before *Almanza*: "fundamental error", reversed without objection: an unalleged theory or a law never applied (*Williams v. State* (1977); *Cleland v. State* (1978)), or an element left out of the application paragraph (*Evans*). |
 | `JuryChargeAndPunishment.reversal` | `none` | `some true`: reversed. `some false`: affirmed. `none`: the court weighs the record (use `s3619` with what it found). Before *Almanza* an unobjected error that was not fundamental presented nothing: "All objections to the charge ... shall be made at the time of the trial" (art. 36.19). |
 
-**Amended since 2003-06-01** (the trial (day not given)); rows that take no date read today's text: 2003-09-01 (act): PE 12.42, PE 22.021; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 8: PE 22.021; 2003-09-01 H.B. 3376: PE 71.02; 2003-09-01 S.B. 60: PE 8.07; 2007-09-01 H.B. 8: CR 37.072, PE 21.02; 2009-09-01 H.B. 2086: PE 71.023; 2017-01-01 H.B. 2299: CR 42A.054
+**Amended since 2003-06-01** (the trial (day not given)); rows that take no date read today's text: 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; 2005-09-01 H.B. 1575: PE 8.07; 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 46 more
 
 Open questions these results assume an answer to:
 

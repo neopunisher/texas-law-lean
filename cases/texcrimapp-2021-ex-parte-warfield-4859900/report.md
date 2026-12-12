@@ -10,13 +10,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Six items: third degree felony  
+- ◌ stale, holds under today's text: Six items: third degree felony  
   `gradeC items = Grade.third`
-- ✓ rejected by the court; the rules agree: Six items are a second degree felony (the conviction pleaded to)  
+  — amended since 2013-01-01 and not accounted for: 2013-09-01 S.B. 821: PE 32.41; 2013-09-01 H.B. 2637: PE 32.51; 2019-09-01 H.B. 2697: PE 32.51
+  — other cited sections amended since: 2013-09-01 H.B. 2637: CR 62.102; 2015-09-01 H.B. 1286: PE 22.04; 2017-09-01 H.B. 3019: PE 22.04; 2021-09-01 S.B. 1354: PE 22.04; and 1 more
+- ◌ stale, holds under today's text: Six items are a second degree felony (the conviction pleaded to)  
   `gradeC items = Grade.second`
   — the rules give `Grade.third`; the rejected result was `Grade.second`
-- ✓ proved: A third degree felony allows up to ten years, so nine years is in range  
+  — amended since 2013-01-01 and not accounted for: 2013-09-01 S.B. 821: PE 32.41; 2013-09-01 H.B. 2637: PE 32.51; 2019-09-01 H.B. 2697: PE 32.51
+  — other cited sections amended since: 2013-09-01 H.B. 2637: CR 62.102; 2015-09-01 H.B. 1286: PE 22.04; 2017-09-01 H.B. 3019: PE 22.04; 2021-09-01 S.B. 1354: PE 22.04; and 1 more
+- ◌ stale, holds under today's text: A third degree felony allows up to ten years, so nine years is in range  
   `maxConfinement (gradeC items) = Term.years 10`
+  — amended since 2013-01-01 and not accounted for: 2013-09-01 S.B. 821: PE 32.41; 2013-09-01 H.B. 2637: PE 32.51; 2019-09-01 H.B. 2697: PE 32.51
+  — other cited sections amended since: 2013-09-01 H.B. 2637: CR 62.102; 2015-09-01 H.B. 1286: PE 22.04; 2017-09-01 H.B. 3019: PE 22.04; 2021-09-01 S.B. 1354: PE 22.04; and 1 more
 
 ## TxLaw.Rules.PE.IdentityAndCardFraud
 
@@ -55,6 +61,8 @@ Facts as formalized:
 | `IdentityAndCardFraud.gradeC` | `Grade.third (max Term.years 10, fine ≤ $10000)` | § 32.51(c): the grade by number of items. |
 | `IdentityAndCardFraud.cardB9 .false` | `false` | § 32.31(b)(9): "two or more incomplete credit cards or debit cards that have not been issued to him with intent to complete them without the effective consent of the issuer". |
 | `IdentityAndCardFraud.cardB9 .true` | `true` | § 32.31(b)(9): "two or more incomplete credit cards or debit cards that have not been issued to him with intent to complete them without the effective consent of the issuer". |
+
+**Amended since 2013-01-01** (the offense was committed (date not stated; plea in 2013)); rows that take no date read today's text: 2013-09-01 H.B. 2637: CR 62.102, PE 32.51; 2013-09-01 S.B. 821: PE 32.41; 2015-09-01 H.B. 1286: PE 22.04; 2017-09-01 H.B. 3019: PE 22.04; 2019-09-01 H.B. 2697: PE 32.51; 2021-09-01 S.B. 1354: PE 22.04; 2025-09-01 H.B. 2407: CR 62.102
 
 Open questions these results assume an answer to:
 

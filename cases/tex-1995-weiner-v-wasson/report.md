@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Two years after attaining age eighteen: last day 16 December 1992  
   `CP.CivilLimitations.lastDay claim = some (CP.CivilLimitations.yearsAfter { year := 1990, month := 12, day := 16 } 2)`
-  — amended since 1988-05-01 and not accounted for: 1997-05-01 (act): CP 16.003; 2005-09-01 S.B. 15: CP 16.003
-  — other cited sections amended since: 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.0045; 1995-08-28 (act): TX 33.94, TX 33.95; and 27 more
+  — amended since 1988-05-01 and not accounted for: 1995-06-15 (act): CP 16.003; 1995-08-28 (act): CP 16.002; 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; 2005-09-01 S.B. 15: CP 16.003
+  — other cited sections amended since: 1989-08-28 (act): GV 311.005; 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.0045; and 28 more
 - ◌ stale, holds under today's text: Suit filed 25 August 1992 was within the period  
   `Option.map (fun d => decide (filed ≤ d)) (CP.CivilLimitations.lastDay claim) = some true`
-  — amended since 1988-05-01 and not accounted for: 1997-05-01 (act): CP 16.003; 2005-09-01 S.B. 15: CP 16.003
-  — other cited sections amended since: 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.0045; 1995-08-28 (act): TX 33.94, TX 33.95; and 27 more
+  — amended since 1988-05-01 and not accounted for: 1995-06-15 (act): CP 16.003; 1995-08-28 (act): CP 16.002; 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; 2005-09-01 S.B. 15: CP 16.003
+  — other cited sections amended since: 1989-08-28 (act): GV 311.005; 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.0045; and 28 more
 - ◌ stale, fails under today's text: "file a claim before reaching age twenty": last day 15 December 1992  
   `CP.CivilLimitations.lastDay claim = some { year := 1992, month := 12, day := 15 }`
   — the rules give `some { year := 1992, month := 12, day := 16 }`, the claim says `some { year := 1992, month := 12, day := 15 }`
-  — amended since 1988-05-01 and not accounted for: 1997-05-01 (act): CP 16.003; 2005-09-01 S.B. 15: CP 16.003
-  — other cited sections amended since: 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.0045; 1995-08-28 (act): TX 33.94, TX 33.95; and 27 more
+  — amended since 1988-05-01 and not accounted for: 1995-06-15 (act): CP 16.003; 1995-08-28 (act): CP 16.002; 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; 2005-09-01 S.B. 15: CP 16.003
+  — other cited sections amended since: 1989-08-28 (act): GV 311.005; 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.0045; and 28 more
 
 ## TxLaw.Rules.CP.CivilLimitations
 
@@ -38,7 +38,7 @@ Facts as formalized:
 | `CivilLimitations.Facts.accrual` | `{ year := 1988, month := 5, day := 1 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
 | `CivilLimitations.lastDay` | `some { year := 1992, month := 12, day := 16 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
-**Amended since 1988-05-01** (the claim accrued (surgery, May 1988)); rows that take no date read today's text: 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.0045; 1995-08-28 (act): TX 33.94, TX 33.95; 1995-09-01 (act): PE 22.011; 1997-05-01 (act): CP 16.003, CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; 2003-06-18 (act): TX 33.94; 2003-09-01 (act): PE 22.011; 2004-02-01 (act): PE 22.011; and 19 more
+**Amended since 1988-05-01** (the claim accrued (surgery, May 1988)); rows that take no date read today's text: 1989-08-28 (act): GV 311.005; 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.003, CP 16.0045; 1995-08-28 (act): CP 16.002, TX 33.94, TX 33.95; 1995-09-01 (act): PE 22.011; 1997-05-01 (act): CP 16.003, CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54, TX 33.94, TX 33.95; 1999-08-30 (act): CP 16.004; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; 2003-06-18 (act): TX 33.94; and 21 more
 
 Open questions these results assume an answer to:
 

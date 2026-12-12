@@ -37,7 +37,12 @@ Results checked: in `Case.lean`.
 
 - Governing date: 2024; no day is pleaded and 1 January is a placeholder.
 - Each allegation is one `Tie`; which kind it is follows the Court's
-  characterization.
+  characterization. That advertising, advice on request, inaction and referral
+  show no vicarious liability is this decision's holding, built into
+  `VicariousLiability.showsVicarious`: the vicarious result restates it rather
+  than testing it.
+- The Occupations Code claims show what § 2301.476(c) forbids. No dismissal
+  claim depends on them.
 - The boilerplate ratification paragraph is treated as a conclusion that Rule
   91a does not credit.
 - "No offer" turns on one input: the advertisements show no intention that Ford
@@ -45,9 +50,10 @@ Results checked: in `Case.lean`.
 - "No reliance" turns on what Cweren pleads about why he chose the dealer and
   when he learned of Ford's advice.
 - DTPA: in the statute's words Cweren is a consumer. The Court's "consumer
-  status with respect to Ford" is *Amstadt*'s connection requirement; that the
-  advertising was not connected to the transaction is the Court's judgment,
-  entered as an input.
+  status with respect to Ford" is *Amstadt*'s connection requirement. The
+  Court's DTPA discussion addresses Ford's advice and upstream liability
+  generally, not the advertisements; that they were unconnected to the
+  transaction is inferred from the holding and entered as an input.
 - Assault: the threats are an assault by the employees under Penal Code
   § 22.01(a); the claim fails against Ford only for want of vicarious liability.
   The threat's intent is taken as pleaded ("intentional").

@@ -12,11 +12,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The pleading did not assert what the exception requires  
   `pleadingShowsB2On committed pleading = false`
+  — dated rule: checked against the text in force on 2023-12-11; the 9 later amendments to its sections are accounted for
 - ✓ rejected by the court; the rules agree: Trial court: on a good-faith belief the abortion falls within the medical exception  
   `violates170AOn committed proposed not_shown manner = false`
   — the rules give `true`; the rejected result was `false`
+  — dated rule: checked against the text in force on 2023-12-11; the 9 later amendments to its sections are accounted for
 - ✓ proved: If reasonable medical judgment finds the condition, the law does not prohibit the abortion, imminent or not  
   `violates170AOn committed proposed ifShown manner = false`
+  — dated rule: checked against the text in force on 2023-12-11; the 9 later amendments to its sections are accounted for
 - ✓ proved: Not every doctor need reach the same conclusion  
   `violates170AOn committed proposed
     (ifShown ++
@@ -24,10 +27,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
           riskOfImpairment := false }])
     manner =
   false`
+  — dated rule: checked against the text in force on 2023-12-11; the 9 later amendments to its sections are accounted for
 - ✓ proved: The Attorney General has no authority to enforce subchapter H of chapter 171  
   `barredBy207On committed Actor.attorneyGeneral Vehicle.civilAction Basis.subchapterH = true`
+  — dated rule: checked against the text in force on 2023-12-11; the 9 later amendments to its sections are accounted for
 - ✓ proved: The Attorney General's civil penalty under chapter 170A (at least $100,000) would attach to this abortion outside the exception  
   `civilPenaltyMinimumOn committed proposed not_shown manner = 10000000`
+  — dated rule: checked against the text in force on 2023-12-11; the 9 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.HS.Abortion
 
@@ -107,6 +113,8 @@ date 2023 12 11
 | `Abortion.mayBringSuitOn .healthAndHumanServices` | `false` | § 171.208(a), (j): who may bring the civil action. |
 | `Abortion.mayBringSuitOn .prosecutor` | `false` | § 171.208(a), (j): who may bring the civil action. |
 | `Abortion.mayBringSuitOn .otherPublic` | `false` | § 171.208(a), (j): who may bring the civil action. |
+
+**Amended since 2023-12-11** (the mandamus was decided; the proposed abortion was prospective); rows that take no date read today's text: 2025-06-20 S.B. 31: CV 4512.6, HS 170A.002, HS 170A.0021, HS 170A.0022, HS 170A.0023, HS 171.002, HS 171.2011, HS 245.002; 2025-12-04 H.B. 16: HS 171.208
 
 Open questions these results assume an answer to:
 

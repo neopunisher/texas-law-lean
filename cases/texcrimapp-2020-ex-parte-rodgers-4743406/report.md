@@ -12,26 +12,27 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: With the substitute 1999 conviction, the DWI is a third-degree felony  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.third`
-  — dated rule: checked against the text in force on 2017-03-09; the 5 later amendments to its sections are accounted for
-  — other cited sections amended since: 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+  — dated rule: checked against the text in force on 2017-03-09; the 36 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; and 16 more
 - ✓ proved: With one more felony DWI, punishment is properly that of a second-degree felony  
   `PE.RepeatFelonyOffenders.punishmentOn committed felony =
   some (PE.RepeatFelonyOffenders.Punishment.forGrade Grade.second)`
-  — dated rule: checked against the text in force on 2017-03-09; the 2 later amendments to its sections are accounted for
-  — other cited sections amended since: 2021-09-01 H.B. 1540: PE 20A.02; 2025-09-01 H.B. 1422: PE 21.03
-- ✓ proved: The 15 years assessed is within the second-degree range  
+  — dated rule: checked against the text in force on 2017-03-09; the 72 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 40 more
+- ◌ stale, holds under today's text: The 15 years assessed is within the second-degree range  
   `PE.RepeatFelonyOffenders.noShorter (maxConfinement Grade.second) (Term.years 15) = true ∧
   PE.RepeatFelonyOffenders.noShorter (Term.years 15) (minConfinement Grade.second) = true`
-  — other cited sections amended since: 2021-09-01 H.B. 1540: PE 20A.02; 2025-09-01 H.B. 1422: PE 21.03
+  — amended since 2017-03-09 and not accounted for: 2023-09-01 H.B. 4595: PE 12.35; 2025-09-01 H.B. 1422: PE 12.35, PE 12.42; 2025-09-01 S.B. 1610: PE 12.42
+  — other cited sections amended since: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 40 more
 - ✓ proved: Two convictions, one of them held for § 12.42, do not reach a felony: three were needed  
   `PE.DwiGrading.gradeOn committed { priorOther := PE.DwiGrading.availableUnder4909 2 1 } = some Grade.classA`
-  — dated rule: checked against the text in force on 2017-03-09; the 5 later amendments to its sections are accounted for
-  — other cited sections amended since: 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+  — dated rule: checked against the text in force on 2017-03-09; the 36 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; and 16 more
 - ✓ rejected by the court; the rules agree: Applicant: on a valid record the offense could be only a misdemeanor DWI  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classA`
   — the rules give `some (Grade.third)`; the rejected result was `some (Grade.classA)`
-  — dated rule: checked against the text in force on 2017-03-09; the 5 later amendments to its sections are accounted for
-  — other cited sections amended since: 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+  — dated rule: checked against the text in force on 2017-03-09; the 36 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; and 16 more
 
 ## TxLaw.Rules.PE.DwiGrading
 
@@ -115,7 +116,7 @@ date 2017 3 9
 | `DwiGrading.s4909aOn` | `some false` | § 49.09(a) on the day of the offense. |
 | `DwiGrading.s4909b2On` | `some true` | § 49.09(b)(2) on the day of the offense. |
 
-**Amended since 2017-03-09** (the offense was committed); rows that take no date read today's text: 2023-09-01 H.B. 1163: PE 49.061; 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; 2025-09-01 H.B. 2306: GV 508.145
+**Amended since 2017-03-09** (the offense was committed); rows that take no date read today's text: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102, PE 49.09; 2019-09-01 S.B. 1258: PE 1.07; 2021-09-01 H.B. 3607: CR 42A.102; 2021-09-01 S.B. 768: CR 42A.102; 2021-09-01 H.B. 465: GV 508.145; 2023-09-01 H.B. 1163: CR 42A.102, PE 49.061, PE 49.09; 2023-09-01 H.B. 165: PE 1.07; and 12 more
 
 Open questions these results assume an answer to:
 
@@ -155,7 +156,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false }],
+               stateJailUnder35c := false,
+               element := false }],
   c2A := false,
   c2B := false,
   c3shown := false,
@@ -174,10 +176,10 @@ date 2017 3 9
 | rule | result | what it is |
 |---|---|---|
 | `RepeatFelonyOffenders.S35.c1` | `false` | § 12.35(c)(1): "a deadly weapon … was used or exhibited" |
-| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. |
+| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. Nor does a conviction used as an element of the offense. |
 | `RepeatFelonyOffenders.S35.c` | `false` | § 12.35(c): a state jail felony that "shall be punished for a third degree felony". |
 | `RepeatFelonyOffenders.S35.a` | `false` | § 12.35(a): "Except as provided by Subsection (c)", state jail for 180 days to two years. This is the "state jail felony punishable under Section 12.35(a)". |
-| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. |
+| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. The conviction must be one not already used (`once`). |
 | `RepeatFelonyOffenders.S42.c2` | `false` | § 12.42(c)(2): convicted of a listed offense, and previously convicted of a listed offense. |
 | `RepeatFelonyOffenders.S42.c3` | `false` | § 12.42(c)(3): "shall be punished for a capital felony". The offense on trial is one under § 22.021, which § 22.021(e) makes a first degree felony. |
 | `RepeatFelonyOffenders.S42.c4` | `false` | § 12.42(c)(4): life without parole, "except as provided by Subdivision (3)". |
@@ -203,7 +205,7 @@ date 2017 3 9
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 2)` | `floor` on the day of the offense. |
 
-**Amended since 2017-03-09** (the offense was committed); rows that take no date read today's text: 2021-09-01 H.B. 1540: PE 20A.02; 2025-09-01 H.B. 1422: PE 21.03
+**Amended since 2017-03-09** (the offense was committed); rows that take no date read today's text: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1304: FA 54.04; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02; 2017-09-01 H.B. 1178: PE 30.02; 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; and 33 more
 
 Open questions these results assume an answer to:
 
@@ -225,6 +227,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
+  *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 

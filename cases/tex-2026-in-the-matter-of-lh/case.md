@@ -34,24 +34,31 @@ Results checked:
 1. The (j) transfer is within the statute.
 2. The court of appeals' reading is rejected, and on it the same facts would
    not allow transfer.
-3. The earlier § 54.02(a) request makes no difference.
-4. Only the adjudication reading gives (j)(4)(B)(iii), a reversed transfer
-   order, any work.
+3. The earlier § 54.02(a) request does not by itself make it practicable to
+   proceed.
+4. Only the adjudication reading lets (j)(4)(B)(iii) reach a § 54.02(a)
+   transfer that is reversed after the eighteenth birthday.
 
 ## Formalization notes
 
 - The offense day is not stated; 1 April 2021 stands in. L.H.'s age at the
   hearing is taken as 19.
-- That the reason was beyond the State's control, that the State was diligent and
-  that there was probable cause are the juvenile court's findings and are
-  inputs. The Court's holding that more than a scintilla supports the finding
-  is judgment: no claim computes it.
-- `pending` shows the § 51.0412 retention on the findings; the amended petition
-  was filed on the birthday itself, and the Court did not review retention.
+- That the reason was beyond the State's control is the juvenile court's finding
+  and is an input. The diligence finding the opinion reports was made to retain
+  jurisdiction under § 51.0412, not under (j)(4). The opinion mentions no
+  (j)(5) probable-cause determination; it is assumed, since none is challenged.
+- The Court's holding that more than a scintilla supports the finding is
+  judgment: no claim computes it, and `TxLaw.Precedent.NoEvidenceReview` is not
+  run.
+- Claim 3 follows from the choice of reading alone. The Court added that even if
+  seeking transfer were a delay by the State, reasons beyond its control may
+  overcome it (*J.J.T.*); that weighing is inside the finding.
+- `pending` shows the § 51.0412 retention on the findings. That the adjudication
+  petition was filed before the birthday rests on the original charge and the
+  State's account that it first sought adjudication; the determinate petition
+  was filed on the birthday itself. The Court did not review retention.
 - The 2021 amendment to § 54.02 (S.B. 2049) changed subsection (e), not (j).
 
 ## Analysis
 
-The first statement of the rule reads "practicable to procced". The conclusion
-speaks of delays "caused by L.H." although the analysis also counts delays it
-does not attribute to him.
+The first statement of the rule reads "practicable to procced".

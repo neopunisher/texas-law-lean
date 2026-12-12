@@ -51,20 +51,22 @@ Results checked:
   the rule needs nothing more.
 - The narrowing to water access is computed from the scope rule, but what was
   represented (water access only) is itself the Court's reading of the evidence.
-- The adequacy of the driveway description turns on two inputs (an officer
-  cannot locate the tract; the stipulated line was not used). The claim for
-  adverse possession itself was not contested here; its sufficiency is an input
-  and `TxLaw.Rules.CP.AdversePossessionPeriods` is not run.
+- The driveway description is inadequate on one input, that the stipulated line
+  was not used; that is the ground the Court gave. The Court did not find that
+  an officer could not follow the attached survey, and the input says he could.
+  The claim for adverse possession itself was not contested here; its
+  sufficiency is an input and `TxLaw.Rules.CP.AdversePossessionPeriods` is not
+  run.
+- `TxLaw.Precedent.NoEvidenceReview` is not run. The Court's rulings on the
+  evidence (enough of a representation as to access to the water, rejecting the
+  court of appeals' alternative holding; none as to general recreation) enter as
+  inputs.
 - Justiciability is judgment: all three inputs are the Court's conclusions, and
   the claim adds nothing beyond the conjunction.
 - Attorney's fees on remand are not formalized.
 - *Boerschig*'s text is not on disk; its node quotes this opinion.
 
 ## Analysis
-
-*Goodenberger*, cited for the elements "coexisting", says they "apply at the
-time the representation creating the alleged easement is made", and its list of
-elements does not say "detriment". The substance is the same as cited.
 
 The opinion quotes the court of appeals' alternative holding at 736 S.W.3d at
 56, while its other pins place that discussion at 46-48 and its latest other

@@ -12,19 +12,29 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: A covered website must use reasonable age verification methods  
   `siteMustVerifyOn committed coveredSite = some true`
-- ✓ proved: Government-issued identification and transactional data are permitted methods  
+  — dated rule: checked against the text in force on 2023-09-01; the 6 later amendments to its sections are accounted for
+- ◌ stale, holds under today's text: Government-issued identification and transactional data are permitted methods  
   `reasonableMethod Method.systemGovernmentID = true ∧
   reasonableMethod (Method.systemTransactionalData TransactionSource.otherExchangeRecords true) = true`
+  — amended since 2023-09-01 and not accounted for: 2025-09-01 H.B. 581: CP 129B.001, CP 129B.002, CP 129B.003, CP 129B.005, CP 129B.006
+  — other cited sections amended since: 2025-09-01 H.B. 581: CP 129B.0045
 - ✓ proved: A covered site using those methods is not in violation  
   `siteViolatesOn committed coveredSite idGate = some false`
+  — dated rule: checked against the text in force on 2023-09-01; the 6 later amendments to its sections are accounted for
 - ✓ proved: A covered site with no check falls short of the requirement the Court upheld  
   `siteViolatesOn committed coveredSite noGate = some true`
+  — dated rule: checked against the text in force on 2023-09-01; the 6 later amendments to its sections are accounted for
 - ✓ proved: On the day the Act took effect the district court's order, not yet stayed, was in force  
   `verificationOrderInForceOn committed = true`
-- ✓ proved: Up to $10,000 a day, and up to $250,000 more if a minor gets access  
+  — dated rule: checked against the text in force on 2023-09-01; the 6 later amendments to its sections are accounted for
+- ◌ stale, holds under today's text: Up to $10,000 a day, and up to $250,000 more if a minor gets access  
   `penaltyCeiling oneDayWithAMinor = 26000000`
-- ✓ proved: Search engines are exempted  
+  — amended since 2023-09-01 and not accounted for: 2025-09-01 H.B. 581: CP 129B.001, CP 129B.002, CP 129B.003, CP 129B.005, CP 129B.006
+  — other cited sections amended since: 2025-09-01 H.B. 581: CP 129B.0045
+- ◌ stale, holds under today's text: Search engines are exempted  
   `s129B005b searchEngine = true`
+  — amended since 2023-09-01 and not accounted for: 2025-09-01 H.B. 581: CP 129B.001, CP 129B.002, CP 129B.003, CP 129B.005, CP 129B.006
+  — other cited sections amended since: 2025-09-01 H.B. 581: CP 129B.0045
 
 ## TxLaw.Rules.CP.AgeVerification
 
@@ -70,6 +80,8 @@ date 2023 9 1
 | `AgeVerification.siteViolatesOn` | `some false` | Is the website operating in violation of the verification requirement on `d`? |
 | `AgeVerification.verificationOrderInForceOn` | `true` | Was the district court's preliminary injunction of 31 August 2023, against enforcing "any provision of H.B. 1181", operating on `d` as to age verification? It was administratively stayed on 19 September 2023, stayed pending appeal, and vacated as to age verification on 7 March 2024. Whether violations in the days before the stay can be pursued afterwards is `CaseLaw.beforeTheStay`. |
 
+**Amended since 2023-09-01** (H.B. 1181 took effect (the challenge was brought before enforcement)); rows that take no date read today's text: 2025-09-01 H.B. 581: CP 129B.001, CP 129B.002, CP 129B.003, CP 129B.0045, CP 129B.005, CP 129B.006
+
 Open questions these results assume an answer to:
 
 - In what units is 'more than one-third' counted (files, pages, minutes, bytes), and does the share measure the website or the material the entity publishes?  
@@ -92,6 +104,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: (b) names only digital identification and commercial systems using government identification or transactional data (`reasonableMethod`).
 - Is the source age and consent rule of § 129B.0045 one of 'the age verification requirements' that § 129B.006(b)(1) and (3) price, so that violating it carries a penalty?  
   *Assumed:* No: the days and minors counted are those of §§ 129B.002–.003 (`penaltyCeiling`).
+- § 129B.001(1-a), (4) and (6) each say 'includes', which Gov't Code § 311.005(13) makes a term of enlargement. What outside the listed items is a 'commercial entity' (a government body, a person not doing business), a 'news-gathering organization', or 'sexual material harmful to minors'?  
+  *Assumed:* Nothing: `commercialEntity`, `newsGatheringOrganization` and `harmfulToMinors` answer yes only for what is listed.
+- § 129B.006(b)(2) sets the amount for instances 'when the entity retains identifying information'. Do copies kept by a website's verification vendor count against the website, or only against the vendor?  
+  *Assumed:* Not decided by any definition: `penaltyCeiling` adds whatever count the caller attributes to the entity (`PenaltyFacts.retentionInstances`).
 - The chapter states no territorial limit. Which visitors must be verified, and does a site that refuses every connection from Texas owe anything?  
   *Assumed:* The definitions do not ask where anyone is: `Gate.routes` are the ways through open to the visitors the chapter reaches.
 

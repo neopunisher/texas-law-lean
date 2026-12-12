@@ -18,14 +18,14 @@ def r171 : Node :=
     cite := "Tex. R. Civ. P. 171"
     supplies := "A court may, in exceptional cases and for good cause, appoint a master in chancery who acts under its orders."
     source := "data/derived/court-rules-text/TRCP.txt"
-    words := "The court may, in exceptional cases, for good cause appoint a master in chancery, who shall be a" }
+    words := "The court may, in exceptional cases, for good cause appoint a master in chancery, who shall be a citizen of this State, and not an attorney for either party to the action, nor related to either party, who shall perform all of the duties required of him by the court" }
 
 def r192_4 : Node :=
   { key := "TRCP-192.4", kind := .courtRule
     cite := "Tex. R. Civ. P. 192.4"
-    supplies := "Discovery is limited when it is obtainable from a better source or its burden outweighs its likely benefit."
+    supplies := "Discovery is limited when it is unreasonably cumulative or duplicative, is obtainable from a better source, or its burden outweighs its likely benefit."
     source := "data/derived/court-rules-text/TRCP.txt"
-    words := "The discovery methods permitted by these rules should be limited by the court if it determines" }
+    words := "the discovery sought is unreasonably cumulative or duplicative, or is obtainable from some other source that is more convenient, less burdensome, or less expensive; or" }
 
 def r196_4 : Node :=
   { key := "TRCP-196.4", kind := .courtRule
@@ -63,7 +63,8 @@ def mustProduce (r : DataRequest) : Bool :=
   r.specificallyRequested && r.formSpecified && r.reasonablyAvailable
 
 /-- Rule 192.4: whether the court should limit the discovery. -/
-def shouldLimit (obtainableFromBetterSource burdenOutweighsBenefit : Bool) : Bool :=
-  obtainableFromBetterSource || burdenOutweighsBenefit
+def shouldLimit (unreasonablyCumulative obtainableFromBetterSource burdenOutweighsBenefit : Bool) :
+    Bool :=
+  unreasonablyCumulative || obtainableFromBetterSource || burdenOutweighsBenefit
 
 end TxLaw.CourtRules.ElectronicDiscovery

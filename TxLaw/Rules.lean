@@ -117,6 +117,7 @@ import TxLaw.Rules.HS.AdministrativePenaltyAmountTemplate
 import TxLaw.Rules.HS.AdministrativePenaltyResponseTemplate
 import TxLaw.Rules.HS.ControlledSubstanceDelivery
 import TxLaw.Rules.HS.ControlledSubstancePossession
+import TxLaw.Rules.HS.GenomicAct
 import TxLaw.Rules.HS.HeartbeatActLimitations
 import TxLaw.Rules.HS.LocalProviderParticipationTemplate
 import TxLaw.Rules.HS.MarihuanaGrading

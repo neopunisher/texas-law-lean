@@ -12,20 +12,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: No chapter 2 claim against the social host  
   `FurnishingAlcoholAndDramShop.chapterClaim barbee = false`
-  — amended since 1997-02-28 and not accounted for: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; 2015-09-01 H.B. 909: AL 106.06, AL 106.16; and 3 more
+  — amended since 1997-02-28 and not accounted for: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; and 4 more
   — other cited sections amended since: 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; 2013-09-01 H.B. 3307: AL 1.04; and 7 more
 - ◌ stale, holds under today's text: No chapter 2 claim even if the guest was obviously intoxicated and dangerous  
   `FurnishingAlcoholAndDramShop.chapterClaim barbeeObvious = false`
-  — amended since 1997-02-28 and not accounted for: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; 2015-09-01 H.B. 909: AL 106.06, AL 106.16; and 3 more
+  — amended since 1997-02-28 and not accounted for: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; and 4 more
   — other cited sections amended since: 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; 2013-09-01 H.B. 3307: AL 1.04; and 7 more
 - ◌ stale, holds under today's text: Chapter 2 is the exclusive cause of action for a 19-year-old recipient  
   `FurnishingAlcoholAndDramShop.c03 barbee = true`
-  — amended since 1997-02-28 and not accounted for: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; 2015-09-01 H.B. 909: AL 106.06, AL 106.16; and 3 more
+  — amended since 1997-02-28 and not accounted for: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; and 4 more
   — other cited sections amended since: 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; 2013-09-01 H.B. 3307: AL 1.04; and 7 more
 - ◌ stale, holds under today's text: Court of appeals: the § 106.06 violation may be sued on outside chapter 2  
   `(FurnishingAlcoholAndDramShop.offense barbee && !FurnishingAlcoholAndDramShop.c03 barbee) = true`
   — the rules give `false`; the rejected result was `true`
-  — amended since 1997-02-28 and not accounted for: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; 2015-09-01 H.B. 909: AL 106.06, AL 106.16; and 3 more
+  — amended since 1997-02-28 and not accounted for: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; and 4 more
   — other cited sections amended since: 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; 2013-09-01 H.B. 3307: AL 1.04; and 7 more
 
 ## TxLaw.Rules.AL.FurnishingAlcoholAndDramShop
@@ -77,7 +77,7 @@ Facts as formalized:
 | `FurnishingAlcoholAndDramShop.chapterClaim` | `false` | A statutory cause of action under chapter 2, by (b) or (c). |
 | `FurnishingAlcoholAndDramShop.c03` | `true` | § 2.03(c): chapter 2 "provides the exclusive cause of action for providing an alcoholic beverage to a person 18 years of age or older". |
 
-**Amended since 1997-02-28** (decision (date of the party not given)); rows that take no date read today's text: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2005-06-18 S.B. 1255: AL 1.04; 2005-09-01 H.B. 2868: AL 2.02; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; 2013-09-01 H.B. 3307: AL 1.04; 2013-09-01 S.B. 1090: AL 1.04; 2015-09-01 S.B. 1296: AL 1.04; 2015-09-01 H.B. 909: AL 106.06, AL 106.16; and 7 more
+**Amended since 1997-02-28** (decision (date of the party not given)); rows that take no date read today's text: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-06-18 S.B. 1255: AL 1.04; 2005-09-01 H.B. 2868: AL 2.02; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; 2013-09-01 H.B. 3307: AL 1.04; 2013-09-01 S.B. 1090: AL 1.04; 2015-09-01 S.B. 1296: AL 1.04; and 8 more
 
 Open questions these results assume an answer to:
 

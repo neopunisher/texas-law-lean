@@ -10,7 +10,15 @@ Legislature, 2nd Called Session, 2025; art. 12.01 as in force Dec. 4, 2025).
 subdivisions of art. 12.01, each paragraph its own test. Misdemeanors: art.
 12.02(a)–(c). Attempt, conspiracy, organized criminal activity, solicitation
 and "aggravated" offenses: art. 12.03. Whether an instrument is in time:
-art. 12.04 (which days count) and art. 12.05 (absence and pendency).
+art. 12.04 (which days count) and art. 12.05 (absence and pendency). Years
+are calendar years (`yearsAfter`).
+
+**Earlier text** (`periodOn`, § 4 below): 1 September 1975 to 25 August 1985
+(the article as Lindsey v. State, 760 S.W.2d 649, quotes it, with the two 1983
+amendments it quotes), 1 September 2015 to 31 August 2017 (from the enrolled
+bills), and the current text from 4 December 2025. Every other day answers
+`none`. Each amending act's savings clause is `extended`. Every other rule
+reads today's text.
 
 **Stated as theorems, not settled quietly:** the situations in which two
 subdivisions of art. 12.01 name one offense (`overlaps_are_exactly_these`);
@@ -23,9 +31,12 @@ art. 12.03(b) on equally serious objects (`conspiracy_tie_gives_two_periods`).
 suspended during a civil action) — do not run a ch. 72 offense through this
 file; whether an offense was committed and which one (so whether intoxication
 manslaughter is "manslaughter" in 12.01(1)(A)); what "discovered" and "the
-investigation shows" require; calendar years (a year is 365 days here);
-which days of absence or pendency fall inside the running period (the caller
-counts them); pendency that ends other than by the order art. 12.05(c) describes.
+investigation shows" require; which days of absence or pendency fall inside the
+running period (the caller counts them); which court is "of competent
+jurisdiction"; pendency that ends other than by the order art. 12.05(c)
+describes; any condition art. 12.05(b) does not state, such as that the pending
+charge allege the same conduct (State v. West, Tex. Crim. App. 2021); how tolled
+days that reach into a leap year change the length of a period.
 This is a reading aid, not legal advice.
 -/
 
@@ -115,6 +126,15 @@ structure Facts where
   familyOrDating : Bool := false
   /-- The failure to report is punishable under Family Code § 261.109(c). 12.01(9), 12.02(c) -/
   professional : Bool := false
+  /-- Former rape, aggravated rape, sexual abuse, aggravated sexual abuse, rape of a child
+  or sexual abuse of a child, for an offense under the law before 1 September 1983. Today's
+  text names none; read only by `periodOn`. -/
+  formerSexOffense : Bool := false
+  /-- For aggravated assault, the grade of the assault it is built on (§ 22.02(a):
+  "commits assault as defined in § 22.01"), which is its "primary crime" under 12.03(d).
+  A Class A misdemeanor unless the charge alleges a felony assault, such as one on a
+  public servant (§ 22.01(b)(1)). -/
+  assaultGrade : Grade := .classA
   deriving DecidableEq, Repr
 
 /-- The eleven subdivisions of art. 12.01. -/
@@ -133,13 +153,19 @@ structure Dates where
   /-- The day the indictment or information is presented. 12.04 -/
   presented : Nat
   /-- Days within the running period (after its start, before presentment) on which the
-  accused was absent from the state. 12.05(a) -/
+  person was absent from the state. 12.05(a) -/
   absentDays : Nat := 0
   /-- Days within the running period (after its start, before presentment) during the
-  pendency of an indictment, information or complaint: the sum of `t_c` over each one. 12.05(b) -/
+  pendency of an indictment, information or complaint: the sum of `t_c` over each one.
+  Pendency begins only when the charge "is filed in a court of competent jurisdiction"
+  (12.05(c)), so a charge filed in a court without it adds no days. 12.05(b) -/
   pendingDays : Nat := 0
-  /-- Days counted in both of the two fields above. -/
+  /-- Days counted in both `pendingDays` and the tolled part of `absentDays`. -/
   bothDays : Nat := 0
+  /-- Of `absentDays`, those before the person had become "the accused": before any
+  arrest, complaint or other accusation. They do not toll. 12.05(a);
+  `CaseLaw.absenceBeforeAccusation_ruling` -/
+  absentUnaccused : Nat := 0
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause
@@ -334,13 +360,14 @@ def base (f : Facts) : Period :=
 
 /-- The "primary crime" of an offense that "bears the title 'aggravated'",
 with the grade its own section gives it (Penal Code §§ 22.011(f), 20.03(c),
-29.02(b), 22.01(b), 37.02(b)). Only these five aggravated offenses are modelled. -/
+29.02(b), 22.01(b), 37.02(b)); for assault, which § 22.01(b) grades by the facts,
+`assaultGrade`. Only these five aggravated offenses are modelled. -/
 def primaryOf (f : Facts) : Option Facts :=
   match f.kind with
   | .aggSexualAssault => some { f with kind := .sexualAssault, grade := .second }
   | .aggKidnapping => some { f with kind := .kidnapping, grade := .third }
   | .aggRobbery => some { f with kind := .robbery, grade := .second }
-  | .aggAssault => some { f with kind := .assault, grade := .classA }
+  | .aggAssault => some { f with kind := .assault, grade := f.assaultGrade }
   | .aggPerjury => some { f with kind := .perjury, grade := .classA }
   | _ => none
 
@@ -376,14 +403,19 @@ def mostSerious : List Facts → Option Facts
 the most serious offense that is the object". -/
 def d_b (objects : List Facts) : Option Period := (mostSerious objects).map periodOf
 
-/-- 12.05(a)–(b): time absent from the state and time during pendency "shall
-not be computed in the period of limitation". A day that is both is one day,
-so it comes off once. -/
-def excluded (d : Dates) : Nat := d.absentDays + d.pendingDays - d.bothDays
+/-- 12.05(a)–(b): the time "the accused is absent from the state" and the time
+during pendency "shall not be computed in the period of limitation". Absence
+before the person was "the accused" is not such time. A day that is both is one
+day, so it comes off once. -/
+def excluded (d : Dates) : Nat := d.absentDays - d.absentUnaccused + d.pendingDays - d.bothDays
 
-/-- 12.05(c): pendency runs "beginning with the day" of filing "and ending with
-the day" a trial court's order determines the accusation invalid: both days in. -/
-def t_c (filed invalidated : Nat) : Nat := invalidated + 1 - filed
+/-- 12.05(c): pendency is the time "beginning with the day the indictment,
+information, or complaint is filed in a court of competent jurisdiction, and
+ending with the day such accusation is, by an order of a trial court having
+jurisdiction thereof, determined to be invalid for any reason": both days in.
+A charge filed in a court without competent jurisdiction has no pendency. -/
+def t_c (filed invalidated : Nat) (competentCourt : Bool := true) : Nat :=
+  if competentCourt then invalidated + 1 - filed else 0
 
 /-- Where a period starts. -/
 def Period.start : Period → Dates → Option Nat
@@ -392,10 +424,30 @@ def Period.start : Period → Dates → Option Nat
   | .fromVictim18 _, d => some d.victim18
   | .fromDiscovery _, d => some d.discovered
 
-/-- The length of a period in days. **A choice:** 365 days to the year. -/
-def Period.days : Period → Nat
+/-- Days from 1 March of year 0 to 1 March of year `y`, the numbering of `date`. -/
+def yearStart (y : Nat) : Nat := 365 * y + y / 4 - y / 100 + y / 400
+
+/-- The year, counted from March, in which day `n` falls. -/
+def marchYear (n : Nat) : Nat :=
+  let y := 400 * n / 146097
+  if n < yearStart y then y - 1 else if yearStart (y + 1) ≤ n then y + 1 else y
+
+/-- The same month and day `k` calendar years after day `n`: "'Year' means 12
+consecutive months", Gov't Code § 311.005(12). From 29 February, in a year with
+none, it is the 28th, "the last day of that month", § 311.014(c). -/
+def yearsAfter (k n : Nat) : Nat :=
+  let y := marchYear n
+  min (yearStart (y + k) + (n - yearStart y)) (yearStart (y + k + 1) - 1)
+
+/-- The length in days of a period counted from day `start`, in calendar years
+(`CaseLaw.calendarYears_ruling`). With no `start`, the nominal 365 days a year. -/
+def Period.days (p : Period) (start : Option Nat := none) : Nat :=
+  match p with
   | .noLimit => 0
-  | .fromCommission y | .fromVictim18 y | .fromDiscovery y => 365 * y
+  | .fromCommission y | .fromVictim18 y | .fromDiscovery y =>
+    match start with
+    | none => 365 * y
+    | some s => yearsAfter y s - s
 
 /-- Days computed in the period. Art. 12.04 excludes the day of commission and
 the day of presentment; art. 12.05 takes out `excluded`. **A choice:** a period
@@ -407,11 +459,11 @@ def counted (start : Nat) (d : Dates) : Nat := d.presented - start - 1 - exclude
 def timely (p : Period) (d : Dates) : Bool :=
   match p.start d with
   | none => true
-  | some s => counted s d ≤ p.days
+  | some s => counted s d ≤ p.days (some s)
 
 /-- The last day on which presentment is in time, if there is one. -/
 def lastDay (p : Period) (d : Dates) : Option Nat :=
-  (p.start d).map fun s => s + p.days + excluded d + 1
+  (p.start d).map fun s => s + p.days (some s) + excluded d + 1
 
 /-! ## 3. Statements and proofs -/
 
@@ -429,7 +481,7 @@ def cites : List (Code × String) :=
    (.PE, "37.02"), (.PE, "37.03"), (.PE, "37.09"), (.PE, "38.17"), (.PE, "42.08"),
    (.PE, "43.032"), (.PE, "43.05"), (.PE, "43.25"), (.PE, "43.26"), (.PE, "71.02"),
    (.TN, "550.021"), (.FA, "71.0021"), (.FA, "71.003"), (.FA, "71.005"), (.FA, "261.109"),
-   (.TX, "162.405")]
+   (.TX, "162.405"), (.GV, "311.005"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -564,6 +616,52 @@ theorem conspiracy_tie_gives_two_periods : ∃ a b : Facts, a.grade = b.grade �
     d_b [a, b] = some .noLimit ∧ d_b [b, a] = some (.fromCommission 5) :=
   ⟨{ kind := .murder, grade := .first }, { kind := .aggKidnapping, grade := .first }, by decide⟩
 
+theorem yearStart_step (y : Nat) : yearStart y + 365 ≤ yearStart (y + 1) := by
+  unfold yearStart; omega
+
+theorem yearStart_le {a b : Nat} (h : a ≤ b) : yearStart a ≤ yearStart b := by
+  induction h with
+  | refl => exact Nat.le_refl _
+  | step _ ih => exact Nat.le_trans ih (by have := yearStart_step; grind)
+
+theorem marchYear_spec (n : Nat) :
+    yearStart (marchYear n) ≤ n ∧ n < yearStart (marchYear n + 1) := by
+  unfold marchYear
+  simp only
+  repeat' split
+  all_goals (unfold yearStart at *; omega)
+
+/-- A later day, or more years, never gives an earlier anniversary. -/
+theorem yearsAfter_mono {k k' n n' : Nat} (hk : k ≤ k') (hn : n ≤ n') :
+    yearsAfter k n ≤ yearsAfter k' n' := by
+  have a := marchYear_spec n
+  have b := marchYear_spec n'
+  have hy : marchYear n ≤ marchYear n' := by
+    refine Nat.le_of_not_lt fun h => ?_
+    have := yearStart_le (Nat.succ_le_of_lt h)
+    simp only [Nat.succ_eq_add_one] at this
+    omega
+  unfold yearsAfter
+  simp only
+  have c1 := yearStart_le (Nat.add_le_add_left hk (marchYear n))
+  have c2 := yearStart_le (Nat.add_le_add_right (Nat.add_le_add_left hk (marchYear n)) 1)
+  have s' := yearStart_step (marchYear n' + k')
+  rcases Nat.lt_or_ge (marchYear n) (marchYear n') with h | h
+  · have d1 := yearStart_le (show marchYear n + k' + 1 ≤ marchYear n' + k' by omega)
+    omega
+  · have e : marchYear n' = marchYear n := by omega
+    rw [e] at b ⊢
+    omega
+
+theorem le_yearsAfter (k n : Nat) : n ≤ yearsAfter k n := by
+  have h0 : yearsAfter 0 n = n := by
+    have a := marchYear_spec n
+    unfold yearsAfter
+    simp only [Nat.add_zero]
+    omega
+  have h := yearsAfter_mono (Nat.zero_le k) (Nat.le_refl n)
+  omega
+
 /-- Counting the days computed and comparing with a last day agree. -/
 theorem timely_iff_by_last_day (p : Period) (d : Dates) :
     timely p d = true ↔ ∀ last, lastDay p d = some last → d.presented ≤ last := by
@@ -583,8 +681,15 @@ theorem later_start_never_shortens (d : Dates) (y z : Nat) (hyz : y ≤ z)
     (h : timely (.fromCommission y) d = true) :
     (d.committed ≤ d.victim18 → timely (.fromVictim18 z) d = true) ∧
     (d.committed ≤ d.discovered → timely (.fromDiscovery z) d = true) := by
-  simp_all [timely, Period.start, Period.days, counted]
-  constructor <;> intro _ <;> omega
+  have key : ∀ v, d.committed ≤ v → d.presented - v - 1 - excluded d ≤ yearsAfter z v - v := by
+    intro v hv
+    have h1 := yearsAfter_mono hyz hv
+    have h2 := le_yearsAfter y d.committed
+    have h3 := le_yearsAfter z v
+    simp [timely, Period.start, Period.days, counted] at h
+    omega
+  refine ⟨fun hv => ?_, fun hv => ?_⟩ <;>
+    simpa [timely, Period.start, Period.days, counted] using key _ hv
 
 /-- **A misdemeanor can outlast a felony.** Failure to report child abuse as a
 state jail felony under Family Code § 261.109(b) is not in 12.01(9), which
@@ -635,6 +740,165 @@ example : timely (.fromCommission 2) { committed := 0, presented := 731 } = true
     lastDay (.fromCommission 2)
       { committed := 0, presented := 0, absentDays := 100,
         pendingDays := t_c 200 299, bothDays := 100 } = some 831 := by decide
+
+/-! ## 4. Earlier text, and the savings clauses -/
+
+/-- The texts of arts. 12.01–12.03 modelled, each named for the year it began. -/
+inductive Version where
+  | v1975 | v1983 | v2015 | v2025
+  deriving DecidableEq, Repr
+
+/-- The modelled text in force on day `d`: 1 September 1975 (Acts 1975, ch. 203),
+1 September 1983 (Acts 1983, chs. 85 and 977) until 26 August 1985 (ch. 330, whose
+words are not at hand); 1 September 2015 (H.B. 10, H.B. 189) until 1 September 2017
+(S.B. 998); and 4 December 2025 (S.B. 16) on. `none`: not modelled. -/
+def versionOn (d : Day) : Option Version :=
+  if date 2025 12 4 ≤ d then some .v2025
+  else if date 2017 9 1 ≤ d then none
+  else if date 2015 9 1 ≤ d then some .v2015
+  else if date 1985 8 26 ≤ d then none
+  else if date 1983 9 1 ≤ d then some .v1983
+  else if date 1975 9 1 ≤ d then some .v1975
+  else none
+
+/-- 1975 and 1983 texts. Art. 12.01: "(1) no limitation: murder and manslaughter;
+(2) ten years ...: (A) theft of any estate ... by an executor, administrator,
+guardian or trustee ...; (B) theft by a public servant of government property ...;
+(C) forgery or the uttering, using or passing of forged instruments; (3) five years
+...: (A) theft, burglary, robbery; (B) arson; (4) three years ...: all other
+felonies." In 1983 (3) gained (C): "rape, aggravated rape, sexual abuse, aggravated
+sexual abuse, rape of a child, sexual abuse of a child" (ch. 85) and "sexual
+assault" (ch. 977). Art. 12.02 then gave any misdemeanor two years. -/
+private def base1975 (since1983 : Bool) (f : Facts) : Period :=
+  if !f.grade.isFelony then .fromCommission 2
+  else if s1A f then .noLimit
+  else if s2A f || s2B f || s2C f then .fromCommission 10
+  else if f.kind == .theft || f.kind == .burglary || f.kind == .robbery || f.kind == .arson then
+    .fromCommission 5
+  else if since1983 && (f.kind == .sexualAssault || f.formerSexOffense) then .fromCommission 5
+  else .fromCommission 3
+
+/-- 2015 text, subdivisions (1)–(6); `none` is the residual (7). -/
+private def named2015 (f : Facts) : Option Period :=
+  if s1A f || s1B f || (f.kind == .sexualAssault && f.fiveVictims) || s1D f || s1E f || s1F f
+      || s1G f || s1H f || (f.kind == .compellingProstitution && f.sub == 2) then
+    some .noLimit
+  else if f.victimUnder17 && (f.kind == .sexualPerformance || (f.kind == .burglary
+      && (f.burglaryIntent == .childSexOffense || f.burglaryIntent == .continuousAbuse))) then
+    some (.fromVictim18 20)
+  else if s2A f || s2B f || s2C f || s2D f || f.kind == .sexualAssault || s2F f || s2G f
+      || s2H f then
+    some (.fromCommission 10)
+  else if s3B f || s3C f || s3D f || (f.kind == .bigamy && !f.partnerUnder18) then
+    some (.fromCommission 7)
+  else if f.kind == .theft || f.kind == .robbery || f.kind == .kidnapping || f.kind == .burglary
+      || s4D f || s7C f || s4F f then
+    some (.fromCommission 5)
+  else if (f.kind == .trafficking && (f.sub == 5 || f.sub == 6)) || s7A f || s7B f then
+    some (.fromVictim18 10)
+  else none
+
+/-- Where `Facts` cannot say what the 2015 text asks: its (1)(C)(i) needs matter that was
+"subjected to forensic DNA testing" (`dna` also covers untested matter); its (3) names
+particular chapter 32 offenses (`otherCh32` does not say which); its (5)(B) reaches
+aggravated kidnapping only under § 20.04(a)(4) with intent to violate or abuse the victim
+sexually, and (5)(C) burglary with that intent. -/
+private def undecided2015 (f : Facts) : Bool :=
+  (f.kind == .sexualAssault && f.dna && !f.childVictim && !f.fiveVictims) || f.kind == .otherCh32
+    || (f.kind == .aggKidnapping && f.victimUnder17)
+    || (f.kind == .burglary && f.victimUnder17 && f.burglaryIntent == .kidnapping)
+
+private def base2015 (f : Facts) : Period :=
+  if f.grade.isFelony then (named2015 f).getD (.fromCommission 3) else .fromCommission 2
+
+private def periodIn (v : Version) (f : Facts) : Option Period :=
+  match v with
+  -- art. 12.03(d) then had no exception: "Any offense that bears the title "aggravated" shall
+  -- carry the same limitation period as the primary crime."
+  | .v1975 => some (base1975 false ((primaryOf f).getD f))
+  | .v1983 => some (base1975 true ((primaryOf f).getD f))
+  | .v2015 =>
+    if undecided2015 f || (primaryOf f).any undecided2015 then none
+    else some <| match named2015 f, primaryOf f with
+      | none, some p => base2015 p
+      | _, _ => base2015 f
+  | .v2025 => some (periodOf f)
+
+/-- The period arts. 12.01–12.03 stated for the offense in the text in force on
+`inForce`. That is not by itself the period that governs a prosecution: a later
+act lengthens it unless it had already run (`extended`). `none`: that day's text
+is not modelled, or `Facts` cannot say what it asks. -/
+def periodOn (inForce : Day) (f : Facts) : Option Period :=
+  (versionOn inForce).bind (periodIn · f)
+
+/-- The prosecution "becomes barred by limitation before the effective date" of an
+act: the first day too late (the day after `lastDay`) is before that day. The
+days excluded in `d` should be days before it. -/
+def barredBefore (p : Period) (d : Dates) (effective : Day) : Bool :=
+  (lastDay p d).any fun l => l + 1 < effective.n
+
+/-- The period after later acts that lengthen it, listed oldest first as
+(effective date, new period). Each carries the savings clause, in the words of
+S.B. 998 (2017): it "does not apply to an offense if the prosecution of that
+offense becomes barred by limitation before the effective date of this Act. The
+prosecution of that offense remains barred as if this Act had not taken effect."
+Acts 1983, ch. 85, § 2(b) says the same ("on or before August 31, 1983"). An
+act that took effect on or after the day of presentment is not applied. -/
+def extended (original : Period) (d : Dates) : List (Day × Period) → Period
+  | [] => original
+  | (effective, new) :: later =>
+    extended (if effective.n ≤ d.presented && !barredBefore original d effective then new
+      else original) d later
+
+/-- The cited sections whose amendments a dated claim accounts for: `periodOn`
+reads the version in force or answers `none`, and `extended` takes the later
+acts from the caller. -/
+def versioned : List (Code × String) := [(.CR, "12.01"), (.CR, "12.02"), (.CR, "12.03")]
+
+theorem versionOn_boundaries :
+    versionOn (date 1975 8 31) = none ∧ versionOn (date 1975 9 1) = some .v1975 ∧
+    versionOn (date 1983 8 31) = some .v1975 ∧ versionOn (date 1983 9 1) = some .v1983 ∧
+    versionOn (date 1985 8 25) = some .v1983 ∧ versionOn (date 1985 8 26) = none ∧
+    versionOn (date 2015 8 31) = none ∧ versionOn (date 2015 9 1) = some .v2015 ∧
+    versionOn (date 2017 8 31) = some .v2015 ∧ versionOn (date 2017 9 1) = none ∧
+    versionOn (date 2025 12 3) = none ∧ versionOn (date 2025 12 4) = some .v2025 := by decide
+
+-- Calendar years. Two years from 7 July 2019 include 29 February 2020: the last
+-- day is 8 July 2021. A year from 29 February ends on 28 February.
+example : lastDay (.fromCommission 2)
+      { committed := (date 2019 7 7).n, presented := (date 2021 7 9).n }
+        = some (date 2021 7 8).n ∧
+    yearsAfter 1 (date 2020 2 29).n = (date 2021 2 28).n ∧
+    yearsAfter 4 (date 2020 2 29).n = (date 2024 2 29).n := by decide
+
+-- Former aggravated rape of 25 August 1981: three years; the 1983 act made it
+-- five before it had run (Lindsey v. State).
+example : periodOn (date 1981 8 25) { kind := .other, grade := .first, formerSexOffense := true }
+      = some (.fromCommission 3) ∧
+    periodOn (date 1983 9 1) { kind := .other, grade := .first, formerSexOffense := true }
+      = some (.fromCommission 5) ∧
+    timely (extended (.fromCommission 3)
+        { committed := (date 1981 8 25).n, presented := (date 1985 5 23).n }
+        [(date 1983 9 1, .fromCommission 5)])
+      { committed := (date 1981 8 25).n, presented := (date 1985 5 23).n } = true := by decide
+
+-- Aggravated sexual assault of 1 November 1983: five years. Ten years (the period
+-- Phillips v. State reports from later acts) had run before 1 September 1997, so
+-- neither the 1997 act nor today's "no limitation" revives it.
+example : periodOn (date 1983 11 1)
+      { kind := .aggSexualAssault, grade := .first, childVictim := true }
+        = some (.fromCommission 5) ∧
+    extended (.fromCommission 10)
+      { committed := (date 1983 11 1).n, presented := (date 2007 1 10).n }
+      [(date 1997 9 1, .fromVictim18 10), (date 2007 9 1, .noLimit)] = .fromCommission 10 := by
+  decide
+
+-- Aggravated assault on a public servant in 2015: not named, so the period of the
+-- felony assault it is built on, three years (Lee v. State).
+example : periodOn (date 2015 11 12) { kind := .aggAssault, grade := .first, assaultGrade := .third }
+      = some (.fromCommission 3) ∧
+    periodOn (date 2015 11 12) { kind := .aggAssault, grade := .second }
+      = some (.fromCommission 2) := by decide
 
 namespace CaseLaw
 
@@ -699,12 +963,21 @@ def mostSeriousObject : OpenQuestion where
     kidnapping, both first degree felonies)?"
   assumed := "The highest grade; on a tie, the object listed first (`mostSerious`)."
 
-/-- `Period.days`, so `timely` and `lastDay`. -/
-def yearIs365Days : OpenQuestion where
-  sections := [(.CR, "12.01"), (.CR, "12.02")]
+/-- `yearsAfter`, `Period.days`, so `timely` and `lastDay`. -/
+def calendarYears : OpenQuestion where
+  sections := [(.CR, "12.01"), (.CR, "12.02"), (.GV, "311.005")]
   question := "Are the years of arts. 12.01 and 12.02 counted as calendar years (so leap \
     days count) or as a fixed number of days?"
-  assumed := "365 days to the year (`Period.days`)."
+  assumed := "Calendar years: a period ends on the anniversary, and the next day is the \
+    last for presentment (`yearsAfter`, `lastDay`)."
+
+/-- `Dates.absentUnaccused`, `excluded`. -/
+def absenceBeforeAccusation : OpenQuestion where
+  sections := [(.CR, "12.05")]
+  question := "Does time \"the accused is absent from the state\" (art. 12.05(a)) toll \
+    limitations before the person has been accused of the offense?"
+  assumed := "No: absence before the person is effectively accused is still computed \
+    (`Dates.absentUnaccused`, `excluded`)."
 
 /-- `counted`, so `timely` and `lastDay` for `fromVictim18` and `fromDiscovery`. -/
 def firstDayExcluded : OpenQuestion where
@@ -743,7 +1016,34 @@ def aggravatedOtherwiseProvided_ruling : Ruling aggravatedOtherwiseProvided wher
     Ex parte Vieira (Tex. Crim. App. 2023) applied Schunior again."
 theorem attemptOverMisdemeanor_settled : Settled attemptOverMisdemeanor := sorry
 theorem mostSeriousObject_settled : Settled mostSeriousObject := sorry
-theorem yearIs365Days_settled : Settled yearIs365Days := sorry
+def calendarYears_ruling : Ruling calendarYears where
+  citation := "Ex parte Vieira, No. PD-0690-22 (Tex. Crim. App. Sept. 27, 2023)"
+  opinion := 9881356
+  court := .highest
+  words := "Because 2020 was a leap year, there was an extra day in the two-year period in \
+    this case, meaning the two-year period was 731 days instead of the usual 730 ... the \
+    last day on which an indictment may be filed for an offense committed on July 7th is \
+    July 8th two years later."
+  holding := "Calendar years, not 365 days each: two years from July 7, 2019, took in 29 \
+    February 2020, and the last day to indict was July 8, 2021. The court did not have a 29 \
+    February offense; `yearsAfter` ends such a year on 28 February, as § 311.014(c) counts \
+    months, which the opinion did not decide for limitations."
+  changed := true
+  currency := "Art. 12.04 and Gov't Code § 311.005(12) are unchanged. Arts. 12.01 and 12.02 \
+    still state their periods in years."
+def absenceBeforeAccusation_ruling : Ruling absenceBeforeAccusation where
+  citation := "Ex parte Matthews, 933 S.W.2d 134 (Tex. Crim. App. 1996)"
+  opinion := 1517216
+  court := .highest
+  words := "we hold that Article 12.05(a) operates to toll the statutory limitations period \
+    only when the citizen has been effectively accused of an offense."
+  holding := "No. \"The accused\" is one effectively accused; a person who left Texas before \
+    any complaint, arrest or charge was not, and limitations ran while she was away. One judge \
+    concurred only in the judgment (he would require an arrest); one dissented, reading \
+    \"the accused\" as the person now accused."
+  changed := true
+  currency := "Art. 12.05(a) has not been amended since 1973; the court read the words now in \
+    force. Later decisions were not searched."
 theorem firstDayExcluded_settled : Settled firstDayExcluded := sorry
 
 end CaseLaw

@@ -25,7 +25,7 @@ open TxLaw.Rules TxLaw.Authority
 def s153_412 : Node :=
   { key := "BO-153.412", kind := .statute
     cite := "Tex. Bus. Orgs. Code § 153.412(a)"
-    supplies := "In a derivative proceeding for a foreign limited partnership, the law of the jurisdiction of formation governs the subchapter's matters, except the listed procedural sections."
+    supplies := "In a derivative proceeding for a foreign limited partnership, the law of the jurisdiction of formation governs the subchapter's matters, except §§ 153.405, 153.410 and 153.411 (§ 153.405 yielding again where the formation law requires)."
     source := "data/derived/text/BO.jsonl"
     words := "In a derivative proceeding brought in the right of a foreign limited partnership, the matters covered by this subchapter are governed by the laws of the jurisdiction of formation of the foreign limited partnership" }
 

@@ -43,14 +43,14 @@ def lh : Respondent :=
 #claim "On the court of appeals' reading the same facts would not allow it" :
   mayTransfer lh .anyStep = false
 
-#claim "Having sought transfer under § 54.02(a) first makes no difference" :
+#claim "Having sought transfer under § 54.02(a) first does not by itself make it practicable to proceed" :
   mayTransfer lh .adjudication = mayTransfer { lh with otherStepBefore18 := false } .adjudication
 
 /-- The court's hypothetical: a § 54.02(a) transfer reversed after the 18th
 birthday. -/
 def reversed : Respondent := { lh with previousTransferReversed := true, reasonBeyondStateControl := false }
 
-#claim "Only the adjudication reading leaves (j)(4)(B)(iii) anything to do" :
+#claim "Only the adjudication reading lets (j)(4)(B)(iii) reach a § 54.02(a) transfer reversed after the 18th birthday" :
   mayTransfer reversed .adjudication = true ∧ mayTransfer reversed .anyStep = false
 
 /-! The juvenile court's retention of jurisdiction. Whether more than a scintilla

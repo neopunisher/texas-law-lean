@@ -10,12 +10,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: The denial of the District's plea to the jurisdiction was appealable  
+- ◌ stale, holds under today's text: The denial of the District's plea to the jurisdiction was appealable  
   `appealableByRight plea = true`
-- ✓ proved: The denial of the Rule 91a motion may be heard in the interlocutory appeal  
+  — amended since 2015-11-01 and not accounted for: 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; 2023-09-01 H.B. 4595: CP 51.014; and 3 more
+- ◌ stale, holds under today's text: The denial of the Rule 91a motion may be heard in the interlocutory appeal  
   `appealableByRight rule91a = true`
-- ✓ proved: Likewise the Commissioners', sued in their official capacities  
+  — amended since 2015-11-01 and not accounted for: 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; 2023-09-01 H.B. 4595: CP 51.014; and 3 more
+- ◌ stale, holds under today's text: Likewise the Commissioners', sued in their official capacities  
   `appealableByRight commissioners = true`
+  — amended since 2015-11-01 and not accounted for: 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; 2023-09-01 H.B. 4595: CP 51.014; and 3 more
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -36,7 +39,8 @@ Facts as formalized:
                missed := none,
                mediaFreeSpeech := false,
                section97002 := false,
-               section75_0022 := false },
+               section75_0022 := false,
+               otherJurisdictional := false },
   outcome := TxLaw.Rules.CP.AppellateJurisdiction.Outcome.denied,
   reportServed := false,
   extensionGranted := false,
@@ -74,6 +78,8 @@ Facts as formalized:
 | `AppellateJurisdiction.b_staysTrial` | `true` | (b), first sentence: an appeal under (a), "other than an appeal under Subsection (a)(4) or in a suit brought under the Family Code, stays the commencement of a trial". There was no stay before June 20, 1997; the (a)(4) exception dates from September 1, 2001 and the Family Code one from 2013. |
 | `AppellateJurisdiction.b_staysAll` | `true` | (b), second sentence: "An interlocutory appeal under Subsection (a)(3), (5), (8), or (12) also stays all other proceedings". |
 | `AppellateJurisdiction.b_appealsCourtMayLiftStay` | `false` | May the court of appeals lift the statutory stay so the trial court can act? No (*In re Geomet Recycling*, 578 S.W.3d 82 (Tex. 2019)). |
+
+**Amended since 2015-11-01** (the district court denied the motions (stand-in day)); rows that take no date read today's text: 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; 2023-09-01 H.B. 4595: CP 51.014; 2023-09-01 S.B. 1603: CP 51.014; 2025-09-01 H.B. 40: CP 51.014; 2025-09-01 H.B. 45: CP 51.014
 
 Open questions these results assume an answer to:
 

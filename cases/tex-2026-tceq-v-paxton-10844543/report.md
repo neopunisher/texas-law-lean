@@ -13,11 +13,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: OAG's count (from 1 July, 5 July a business day) puts the tenth business day on 16 July  
   `nthAfter fifthOpen july1 10 = some july16`
   — amended since 2019-07-01 and not accounted for: 2019-09-01 S.B. 944: GV 552.301; 2023-09-01 H.B. 3033: GV 552.308; 2025-09-01 H.B. 4219: GV 552.221, GV 552.301
-  — other cited sections amended since: 2019-09-01 S.B. 494: GV 552.2325; 2019-09-01 S.B. 944: GV 552.234; 2020-01-01 S.B. 943: GV 552.371; 2021-09-01 S.B. 1225: GV 552.2211, GV 552.2325; and 4 more
+  — other cited sections amended since: 2019-09-01 S.B. 494: GV 552.2325; 2019-09-01 S.B. 944: GV 552.234; 2020-01-01 S.B. 943: GV 552.371; 2021-09-01 S.B. 1225: GV 552.2211, GV 552.2325; and 5 more
 - ◌ stale, holds under today's text: Clock restarted on 2 July: if 5 July was a business day, the deadline was 17 July  
   `nthAfter fifthOpen july2 10 = some july17`
   — amended since 2019-07-01 and not accounted for: 2019-09-01 S.B. 944: GV 552.301; 2023-09-01 H.B. 3033: GV 552.308; 2025-09-01 H.B. 4219: GV 552.221, GV 552.301
-  — other cited sections amended since: 2019-09-01 S.B. 494: GV 552.2325; 2019-09-01 S.B. 944: GV 552.234; 2020-01-01 S.B. 943: GV 552.371; 2021-09-01 S.B. 1225: GV 552.2211, GV 552.2325; and 4 more
+  — other cited sections amended since: 2019-09-01 S.B. 494: GV 552.2325; 2019-09-01 S.B. 944: GV 552.234; 2020-01-01 S.B. 943: GV 552.371; 2021-09-01 S.B. 1225: GV 552.2211, GV 552.2325; and 5 more
 - ✓ proved: Letter timely: deposited in the interagency mail on 17 July, within the period from 2 July  
   `onTime fifthOpen july2 letter = true`
 - ✓ rejected by the court; the rules agree: Court of appeals: TCEQ's request for a decision was untimely  
@@ -26,7 +26,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Received 18 July alone would not have been timely with 5 July a business day  
   `S301.b fifthOpen july2 july18 = false`
   — amended since 2019-07-01 and not accounted for: 2019-09-01 S.B. 944: GV 552.301; 2023-09-01 H.B. 3033: GV 552.308; 2025-09-01 H.B. 4219: GV 552.221, GV 552.301
-  — other cited sections amended since: 2019-09-01 S.B. 494: GV 552.2325; 2019-09-01 S.B. 944: GV 552.234; 2020-01-01 S.B. 943: GV 552.371; 2021-09-01 S.B. 1225: GV 552.2211, GV 552.2325; and 4 more
+  — other cited sections amended since: 2019-09-01 S.B. 494: GV 552.2325; 2019-09-01 S.B. 944: GV 552.234; 2020-01-01 S.B. 943: GV 552.371; 2021-09-01 S.B. 1225: GV 552.2211, GV 552.2325; and 5 more
 - ✓ proved: Restart (2 July) plus mailbox (17 July) suffices  
   `onTime fifthOpen july2 letter = true`
 - ✓ proved: Restart (2 July) plus 5 July closed suffices, counting receipt on 18 July  
@@ -42,7 +42,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: With all three, TCEQ sent its letter one day early (deadline 18 July, deposit 17 July)  
   `nthAfter fifthClosed july2 10 = some july18`
   — amended since 2019-07-01 and not accounted for: 2019-09-01 S.B. 944: GV 552.301; 2023-09-01 H.B. 3033: GV 552.308; 2025-09-01 H.B. 4219: GV 552.221, GV 552.301
-  — other cited sections amended since: 2019-09-01 S.B. 494: GV 552.2325; 2019-09-01 S.B. 944: GV 552.234; 2020-01-01 S.B. 943: GV 552.371; 2021-09-01 S.B. 1225: GV 552.2211, GV 552.2325; and 4 more
+  — other cited sections amended since: 2019-09-01 S.B. 494: GV 552.2325; 2019-09-01 S.B. 944: GV 552.234; 2020-01-01 S.B. 943: GV 552.371; 2021-09-01 S.B. 1225: GV 552.2211, GV 552.2325; and 5 more
 
 ## TxLaw.Rules.GV.PublicInformationDeadlines
 
@@ -69,7 +69,7 @@ Facts as formalized:
 |---|---|---|
 | `PublicInformationDeadlines.S221.received` | `737548` | "the date the request is received" for (f) and (g): the actual date. Subchapter E has no deemed-receipt rule; proving the date is a matter of evidence. |
 
-**Amended since 2019-07-01** (the request was received and the decision was asked for (July 2019)); rows that take no date read today's text: 2019-09-01 S.B. 494: GV 552.2325; 2019-09-01 S.B. 944: GV 552.234, GV 552.301; 2020-01-01 S.B. 943: GV 552.371; 2021-09-01 S.B. 1225: GV 552.2211, GV 552.2325; 2023-09-01 H.B. 3033: GV 552.0031, GV 552.3031, GV 552.306, GV 552.308; 2025-01-01 H.B. 4504: CR 2B.0113, CR 2B.0114; 2025-06-20 H.B. 4214: GV 552.234; 2025-09-01 H.B. 4219: GV 552.221, GV 552.301, GV 552.328
+**Amended since 2019-07-01** (the request was received and the decision was asked for (July 2019)); rows that take no date read today's text: 2019-09-01 S.B. 494: GV 552.2325; 2019-09-01 S.B. 944: GV 552.234, GV 552.301; 2020-01-01 S.B. 943: GV 552.371; 2021-09-01 S.B. 1225: GV 552.2211, GV 552.2325; 2021-09-01 H.B. 3607: GV 552.2325; 2023-09-01 H.B. 3033: GV 552.0031, GV 552.3031, GV 552.306, GV 552.308; 2025-01-01 H.B. 4504: CR 2B.0113, CR 2B.0114; 2025-06-20 H.B. 4214: GV 552.234; 2025-09-01 H.B. 4219: GV 552.221, GV 552.301, GV 552.328
 
 Open questions these results assume an answer to:
 

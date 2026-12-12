@@ -12,20 +12,28 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Entitled to a mistake-of-fact instruction under § 8.02  
   `mistakeRaisedOn committed granger = some true`
+  — dated rule: checked against the text in force on 1995-02-04; the 44 later amendments to its sections are accounted for
+  — other cited sections amended since: 1995-09-01 (act): PE 46.02; 1997-06-20 (act): PE 46.02; 1997-09-01 (act): PE 46.02; 2003-09-01 (act): PE 1.07, PE 46.05; and 32 more
 - ✓ rejected by the court; the rules agree: Court of appeals: the defense was not raised, no evidence showing the belief was reasonable  
   `mistakeRaisedOn committed granger = some false`
   — the rules give `some true`; the rejected result was `some false`
+  — dated rule: checked against the text in force on 1995-02-04; the 44 later amendments to its sections are accounted for
+  — other cited sections amended since: 1995-09-01 (act): PE 46.02; 1997-06-20 (act): PE 46.02; 1997-09-01 (act): PE 46.02; 2003-09-01 (act): PE 1.07, PE 46.05; and 32 more
 - ✓ proved: Whether the belief was reasonable was for the jury, and decides the defense  
   `s8_02aOn committed
       (let __src := granger;
       { mistakenAbout := __src.mistakenAbout, foundReasonable := true }) =
     some true ∧
   s8_02aOn committed granger = some false`
+  — dated rule: checked against the text in force on 1995-02-04; the 44 later amendments to its sections are accounted for
+  — other cited sections amended since: 1995-09-01 (act): PE 46.02; 1997-06-20 (act): PE 46.02; 1997-09-01 (act): PE 46.02; 2003-09-01 (act): PE 1.07, PE 46.05; and 32 more
 - ✓ proved: If believed and reasonable, the belief leaves no murder  
   `homicideAfterMistakeOn committed Culpability.knowing
     (let __src := granger;
     { mistakenAbout := __src.mistakenAbout, foundReasonable := true }) =
   some none`
+  — dated rule: checked against the text in force on 1995-02-04; the 44 later amendments to its sections are accounted for
+  — other cited sections amended since: 1995-09-01 (act): PE 46.02; 1997-06-20 (act): PE 46.02; 1997-09-01 (act): PE 46.02; 2003-09-01 (act): PE 1.07, PE 46.05; and 32 more
 
 ## TxLaw.Rules.PE.SelfDefense
 
@@ -46,7 +54,9 @@ date 1995 2 4
 | `SelfDefense.s8_02a` | `false` | § 8.02(a): "formed a reasonable belief about a matter of fact if his mistaken belief negated the kind of culpability required". |
 | `SelfDefense.mistakeRaisedOn` | `some true` | § 8.02 as it has read since 1 September 1994; `none` before. |
 | `SelfDefense.s8_02aOn` | `some false` | Whether the defense is made out, under § 8.02 as it read on the day. |
-| `SelfDefense.versionOn` | `none` | S.B. 378 § 5(a): an offense is committed before the effective date "if any element of the offense occurs before the effective date", so `d` is the day of the first element. |
+| `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v1994)` | S.B. 378 § 5(a): an offense is committed before the effective date "if any element of the offense occurs before the effective date", so `d` is the day of the first element. |
+
+**Amended since 1995-02-04** (the shooting); rows that take no date read today's text: 1995-09-01 (act): PE 46.02, PE 9.31, PE 9.32; 1997-06-20 (act): PE 46.02; 1997-09-01 (act): PE 46.02, PE 9.01; 2003-09-01 (act): PE 1.07, PE 46.05; 2005-09-01 H.B. 823: PE 2.05; 2005-09-01 H.B. 1132: PE 46.05; 2005-09-01 H.B. 2303: PE 46.05; 2007-09-01 H.B. 1815: PE 46.02; 2007-09-01 S.B. 378: PE 9.01, PE 9.31, PE 9.32; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; and 25 more
 
 Open questions these results assume an answer to:
 

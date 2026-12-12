@@ -14,7 +14,7 @@ namespace Cases.Tex2026OrleansHarbour
 def node : TxLaw.Authority.Node :=
   { key := "tex-2026-orleans-harbour-hoa-v-west-harbour", kind := .decision
     cite := "Orleans Harbour Homeowners Ass'n v. West Harbour, LLC, No. 24-1063 (Tex. Dec. 4, 2026)"
-    supplies := "An easement by estoppel needs no seller/purchaser relationship and reaches only the use represented; a wrong land description is modified, not retried, when the record fixes every line."
+    supplies := "An easement by estoppel needs no seller/purchaser relationship and reaches only the use represented; a wrong land description is modified, not retried, when the record fixes every line and supports the claim."
     source := "data/raw/scotx/2026-12-04/txt/241063.txt"
     words := "We hold that such a relationship is not required and disapprove of the court of appeals cases suggesting that the absence of a seller/purchaser relationship, alone, defeats a claim of easement by estoppel."
     restsOn := ["Boerschig_2026_WL_1468464", "343_SW3d_536", "505_SW3d_580", "576_SW2d_362",
@@ -58,9 +58,11 @@ def strip : EasementByEstoppel.Scope :=
 /-! ## The driveway judgment -/
 
 /-- The attached Delta Land Survey departs from the stipulated line, and does not
-say which fence line it follows. -/
+say which fence line it follows. It gives a full metes and bounds description;
+the Court's ground is the stipulated line, not that an officer could not follow
+the survey. -/
 def judgment : JudgmentLandDescription.Judgment :=
-  { officerCanLocate := false, boundaryStipulated := true, usesStipulatedBoundary := false }
+  { officerCanLocate := true, boundaryStipulated := true, usesStipulatedBoundary := false }
 
 /-- The stipulated boundary and the conceded 2014 fence line, with evidence of
 adverse possession between them. -/
@@ -76,7 +78,7 @@ def record : JudgmentLandDescription.Record :=
   JudgmentLandDescription.remedy judgment record = .newTrial
 
 #rejected "HOA: the surveys' difference is negligible, so the judgment suffices" :
-  JudgmentLandDescription.adequate { judgment with officerCanLocate := true } = true
+  JudgmentLandDescription.adequate judgment = true
 
 /-! ## West Harbour's boundary counterclaim -/
 

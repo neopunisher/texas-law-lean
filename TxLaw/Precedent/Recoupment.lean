@@ -24,7 +24,7 @@ open TxLaw.Authority
 def matagorda : Node :=
   { key := "52_SW3d_128", kind := .precedent
     cite := "Tex. Ass'n of Cntys. Cnty. Gov't Risk Mgmt. Pool v. Matagorda Cnty., 52 S.W.3d 128, 131-32 (Tex. 2000)"
-    supplies := "A unilateral reservation-of-rights letter creates no right the policy lacks; it is an offer, and silence does not accept it."
+    supplies := "A unilateral reservation-of-rights letter creates no right the policy lacks; it is an offer that silence does not accept, and an insurer that settles a disputed claim may seek reimbursement only with the insured's clear and unequivocal consent."
     source := "data/raw/scotx/precedents/52_SW3d_128.txt"
     words := "a unilateral reservation-of-rights letter cannot create rights not contained in the insurance policy"
     alsoRelies := ["Shoshone First Bank v. Pac. Emps. Ins. Co., 2 P.3d 510 (Wyo. 2000)",
@@ -45,7 +45,8 @@ structure Reimbursement where
   /-- The insured expressly agreed to repay. -/
   expresslyAgreed : Bool := false
   /-- A meeting of the minds implied from conduct other than silence or taking
-  the benefit. -/
+  the benefit, plain enough to be the "clear and unequivocal consent"
+  *Matagorda County* requires. -/
   impliedMeetingOfMinds : Bool := false
   /-- The insurer sent a unilateral reservation-of-rights letter. -/
   unilateralLetter : Bool := false

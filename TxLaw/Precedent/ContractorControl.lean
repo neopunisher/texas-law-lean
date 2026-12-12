@@ -117,7 +117,9 @@ def contractualControl (k : Contract) : Bool :=
 increase the risk. -/
 def narrowSafetyRuleDuty (k : Contract) : Bool := k.clauses.any fun c => c.right == .safetyRules
 
-/-- **No number of other rights adds up to control.** -/
+/-- In this model rights of other kinds, however many, are not control: some
+clause, as construed with the whole contract, must itself reach the means,
+methods or details. -/
 theorem no_accumulation (k : Contract) (h : ∀ c ∈ k.clauses, c.right ≠ .meansMethodsDetails) :
     contractualControl k = false := by
   unfold contractualControl

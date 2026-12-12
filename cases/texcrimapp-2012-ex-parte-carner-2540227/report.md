@@ -10,12 +10,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: State jail felony on the prior conviction (first printed (b))  
+- ◌ stale, holds under today's text: State jail felony on the prior conviction (first printed (b))  
   `grade conduct Version.v1 flight = some Grade.stateJail`
-  — other cited sections amended since: 2011-09-01 H.B. 3384: PE 12.425; 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; 2019-09-01 H.B. 3171: TN 541.201; and 2 more
-- ✓ proved: State jail felony on the prior conviction (second printed (b))  
+  — amended since 2010-02-14 and not accounted for: 2011-09-01 H.B. 3423: PE 38.04; 2011-09-01 S.B. 1416: PE 38.04; 2011-09-01 S.B. 496: PE 38.04; 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
+  — other cited sections amended since: 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; 2011-09-01 S.B. 24: PE 12.42; and 34 more
+- ◌ stale, holds under today's text: State jail felony on the prior conviction (second printed (b))  
   `grade conduct Version.v2 flight = some Grade.stateJail`
-  — other cited sections amended since: 2011-09-01 H.B. 3384: PE 12.425; 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; 2019-09-01 H.B. 3171: TN 541.201; and 2 more
+  — amended since 2010-02-14 and not accounted for: 2011-09-01 H.B. 3423: PE 38.04; 2011-09-01 S.B. 1416: PE 38.04; 2011-09-01 S.B. 496: PE 38.04; 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
+  — other cited sections amended since: 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; 2011-09-01 S.B. 24: PE 12.42; and 34 more
 
 ## TxLaw.Rules.PE.EvadingArrest
 
@@ -35,7 +37,11 @@ Facts as formalized:
 ```
 ```lean
 -- conduct : Conduct
-{ intentionallyFlees := true, knowsWhoPursuerIs := true, lawfulAttempt := true }
+{ intentionallyFlees := true,
+  knowsWhoPursuerIs := true,
+  lawfulAttempt := true,
+  knowsAttemptingArrestOrDetention := true,
+  attemptIsArrest := true }
 ```
 
 | rule | result | what it is |
@@ -55,7 +61,7 @@ Facts as formalized:
 | `EvadingArrest.v2_b3B` | `false` | V2 (b)(3)(B): second degree if "another suffers serious bodily injury as a direct result of the actor's use of a tire deflation device". No officer named. |
 | `EvadingArrest.harmonized` | `Grade.stateJail (max Term.years 2, fine ≤ $10000)` | One candidate rule: take the higher grade either version gives. This is not a harmonization in the § 311.025(b) sense where the versions conflict: on a first vehicle flight it does not give effect to both, it picks V2 (`harmonized_sides_with_v2`). Not adopted anywhere below as *the* answer. |
 
-**Amended since 2010-02-14** (the offense was committed); rows that take no date read today's text: 2011-09-01 H.B. 3384: PE 12.425; 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; 2019-09-01 H.B. 3171: TN 541.201; 2021-09-01 H.B. 957: PE 46.01; 2025-09-01 S.B. 1596: PE 46.01
+**Amended since 2010-02-14** (the offense was committed); rows that take no date read today's text: 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; 2011-09-01 S.B. 24: PE 12.42; 2011-09-01 H.B. 260: PE 20.05; 2011-09-01 H.B. 3423: PE 38.04; 2011-09-01 S.B. 1416: PE 38.04, PE 46.01; 2011-09-01 S.B. 496: PE 38.04; 2013-05-10 S.B. 223: TN 541.201; 2013-06-14 H.B. 567: TN 541.201; 2013-06-14 H.B. 802: TN 541.201; 2013-06-14 S.B. 1917: TN 541.201; and 28 more
 
 Open questions these results assume an answer to:
 

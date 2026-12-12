@@ -10,33 +10,34 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: The unpackaged exhibits fail the chain of custody step  
+- ◌ stale, holds under today's text: The unpackaged exhibits fail the chain of custody step  
   `Option.map (fun x => findingsA1 x exhibit) (versionOn filed) = some false`
-  — dated rule: checked against the text in force on 2014-07-14; the 3 later amendments to its sections are accounted for
-  — other cited sections amended since: 2019-09-01 H.B. 1399: GV 411.1471; 2023-09-01 H.B. 3506: GV 411.1431; 2023-09-01 H.B. 3956: GV 411.151
-- ✓ proved: The condoms pass the findings of art. 64.03(a)(1)  
+  — amended since 2014-07-14 and not accounted for: 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; 2025-01-01 H.B. 4504: CR 38.43
+  — other cited sections amended since: 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 S.B. 1287: CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2015-09-01 H.B. 1549: GV 411.148; and 12 more
+- ◌ stale, holds under today's text: The condoms pass the findings of art. 64.03(a)(1)  
   `Option.map (fun x => findingsA1 x condoms) (versionOn filed) = some true`
-  — dated rule: checked against the text in force on 2014-07-14; the 3 later amendments to its sections are accounted for
-  — other cited sections amended since: 2019-09-01 H.B. 1399: GV 411.1471; 2023-09-01 H.B. 3506: GV 411.1431; 2023-09-01 H.B. 3956: GV 411.151
-- ✓ proved: He did not make the showing of art. 64.03(a)(2)  
+  — amended since 2014-07-14 and not accounted for: 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; 2025-01-01 H.B. 4504: CR 38.43
+  — other cited sections amended since: 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 S.B. 1287: CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2015-09-01 H.B. 1549: GV 411.148; and 12 more
+- ◌ stale, holds under today's text: He did not make the showing of art. 64.03(a)(2)  
   `showingA2 condoms = false`
-  — other cited sections amended since: 2019-09-01 H.B. 1399: GV 411.1471; 2023-09-01 H.B. 3506: GV 411.1431; 2023-09-01 H.B. 3956: GV 411.151
-- ✓ proved: No testing of the condoms  
+  — amended since 2014-07-14 and not accounted for: 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; 2025-01-01 H.B. 4504: CR 38.43
+  — other cited sections amended since: 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 S.B. 1287: CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2015-09-01 H.B. 1549: GV 411.148; and 12 more
+- ◌ stale, holds under today's text: No testing of the condoms  
   `Option.map (fun x => mustOrderIn x condoms) (versionOn filed) = some false`
-  — dated rule: checked against the text in force on 2014-07-14; the 3 later amendments to its sections are accounted for
-  — other cited sections amended since: 2019-09-01 H.B. 1399: GV 411.1471; 2023-09-01 H.B. 3506: GV 411.1431; 2023-09-01 H.B. 3956: GV 411.151
-- ✓ proved: No testing of the exhibits  
+  — amended since 2014-07-14 and not accounted for: 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; 2025-01-01 H.B. 4504: CR 38.43
+  — other cited sections amended since: 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 S.B. 1287: CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2015-09-01 H.B. 1549: GV 411.148; and 12 more
+- ◌ stale, holds under today's text: No testing of the exhibits  
   `Option.map (fun x => mustOrderIn x exhibit) (versionOn filed) = some false`
-  — dated rule: checked against the text in force on 2014-07-14; the 3 later amendments to its sections are accounted for
-  — other cited sections amended since: 2019-09-01 H.B. 1399: GV 411.1471; 2023-09-01 H.B. 3506: GV 411.1431; 2023-09-01 H.B. 3956: GV 411.151
-- ✓ proved: The acquittal finding alone bars testing  
+  — amended since 2014-07-14 and not accounted for: 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; 2025-01-01 H.B. 4504: CR 38.43
+  — other cited sections amended since: 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 S.B. 1287: CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2015-09-01 H.B. 1549: GV 411.148; and 12 more
+- ◌ stale, holds under today's text: The acquittal finding alone bars testing  
   `Option.map (fun x => mustOrderIn x noDelay) (versionOn filed) = some false`
-  — dated rule: checked against the text in force on 2014-07-14; the 3 later amendments to its sections are accounted for
-  — other cited sections amended since: 2019-09-01 H.B. 1399: GV 411.1471; 2023-09-01 H.B. 3506: GV 411.1431; 2023-09-01 H.B. 3956: GV 411.151
-- ✓ proved: The delay finding alone bars testing  
+  — amended since 2014-07-14 and not accounted for: 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; 2025-01-01 H.B. 4504: CR 38.43
+  — other cited sections amended since: 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 S.B. 1287: CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2015-09-01 H.B. 1549: GV 411.148; and 12 more
+- ◌ stale, holds under today's text: The delay finding alone bars testing  
   `Option.map (fun x => mustOrderIn x strongShowing) (versionOn filed) = some false`
-  — dated rule: checked against the text in force on 2014-07-14; the 3 later amendments to its sections are accounted for
-  — other cited sections amended since: 2019-09-01 H.B. 1399: GV 411.1471; 2023-09-01 H.B. 3506: GV 411.1431; 2023-09-01 H.B. 3956: GV 411.151
+  — amended since 2014-07-14 and not accounted for: 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; 2025-01-01 H.B. 4504: CR 38.43
+  — other cited sections amended since: 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 S.B. 1287: CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2015-09-01 H.B. 1549: GV 411.148; and 12 more
 
 ## TxLaw.Rules.CR.DnaTesting
 
@@ -69,10 +70,12 @@ Facts as formalized:
 | `DnaTesting.showingA2` | `false` | (a)(2): both, by a preponderance of the evidence. |
 | `DnaTesting.mustOrder` | `some false` | `mustOrderIn` the version for the motion's filing day. |
 
-**Amended since 2014-07-14** (the motion was filed); rows that take no date read today's text: 2019-09-01 H.B. 1399: GV 411.1471; 2023-09-01 H.B. 3506: GV 411.1431; 2023-09-01 H.B. 3956: GV 411.151
+**Amended since 2014-07-14** (the motion was filed); rows that take no date read today's text: 2015-09-01 H.B. 1549: CR 38.43, GV 411.148; 2015-09-01 S.B. 1287: CR 38.43, CR 64.03; 2015-09-01 S.B. 487: CR 64.01, CR 64.03; 2015-09-01 H.B. 941: GV 411.142, GV 411.1471; 2017-06-15 H.B. 3872: CR 64.01, CR 64.03; 2017-09-01 H.B. 238: GV 411.1471; 2017-09-01 S.B. 1488: GV 411.1471; 2017-09-01 S.B. 1304: GV 411.151; 2019-09-01 H.B. 8: CR 38.43; 2019-09-01 H.B. 1399: GV 411.1471; 2019-09-01 H.B. 979: GV 411.1471; 2021-09-01 H.B. 1540: GV 411.1471; and 6 more
 
 Open questions these results assume an answer to:
 
+- HB 3872 (2017) has no clause saying which motions it applies to. Do its faulty-laboratory rules reach a motion filed before 15 June 2017 and still pending?  
+  *Assumed:* No: like the earlier acts, by the day of filing (`versionOn`).
 - Does art. 64.03(b-1) require testing of faulty-laboratory evidence although (a) allows testing "only if" the (a)(2) showing is made?  
   *Assumed:* Yes: (b-1) is the later and more specific rule (`mustOrderIn`).
 - Does "would not have been convicted" let testing be ordered to show only that the person would have received a lesser sentence?  

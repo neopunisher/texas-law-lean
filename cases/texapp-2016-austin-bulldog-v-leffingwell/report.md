@@ -10,19 +10,23 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: The officials' personal addresses are not confidential under § 552.137  
+- ◌ stale, holds under today's text: The officials' personal addresses are not confidential under § 552.137  
   `emailConfidential officialsAddress = false`
-  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005
-- ✓ proved: They may, and as public information must, be given to the requestor  
+  — amended since 2011-01-01 and not accounted for: 2011-06-17 S.B. 1638: GV 552.024, GV 552.117; 2011-06-17 H.B. 1046: GV 552.117; 2011-09-01 S.B. 602: GV 552.117; 2013-09-01 S.B. 1368: GV 552.003; 2013-09-01 H.B. 2961: GV 552.024; 2013-09-01 H.B. 2733: GV 552.117; and 22 more
+  — other cited sections amended since: 2011-06-17 H.B. 1046: GV 552.1175, TX 25.025; 2011-06-17 S.B. 1638: GV 552.1175; 2011-06-17 H.B. 3307: TX 25.025; 2013-05-25 S.B. 1896: TX 25.025; and 40 more
+- ◌ stale, holds under today's text: They may, and as public information must, be given to the requestor  
   `mayDiscloseEmail officialsAddress Recipient.requestor = true`
-  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005
-- ✓ rejected by the court; the rules agree: City and district court (reversed): the officials are members of the public and the addresses are withheld  
+  — amended since 2011-01-01 and not accounted for: 2011-06-17 S.B. 1638: GV 552.024, GV 552.117; 2011-06-17 H.B. 1046: GV 552.117; 2011-09-01 S.B. 602: GV 552.117; 2013-09-01 S.B. 1368: GV 552.003; 2013-09-01 H.B. 2961: GV 552.024; 2013-09-01 H.B. 2733: GV 552.117; and 22 more
+  — other cited sections amended since: 2011-06-17 H.B. 1046: GV 552.1175, TX 25.025; 2011-06-17 S.B. 1638: GV 552.1175; 2011-06-17 H.B. 3307: TX 25.025; 2013-05-25 S.B. 1896: TX 25.025; and 40 more
+- ◌ stale, holds under today's text: City and district court (reversed): the officials are members of the public and the addresses are withheld  
   `mayDiscloseEmail officialsAddress Recipient.requestor = false`
   — the rules give `true`; the rejected result was `false`
-  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005
-- ✓ proved: From § 552.137, not decided here: a resident writing to the council keeps it  
+  — amended since 2011-01-01 and not accounted for: 2011-06-17 S.B. 1638: GV 552.024, GV 552.117; 2011-06-17 H.B. 1046: GV 552.117; 2011-09-01 S.B. 602: GV 552.117; 2013-09-01 S.B. 1368: GV 552.003; 2013-09-01 H.B. 2961: GV 552.024; 2013-09-01 H.B. 2733: GV 552.117; and 22 more
+  — other cited sections amended since: 2011-06-17 H.B. 1046: GV 552.1175, TX 25.025; 2011-06-17 S.B. 1638: GV 552.1175; 2011-06-17 H.B. 3307: TX 25.025; 2013-05-25 S.B. 1896: TX 25.025; and 40 more
+- ◌ stale, holds under today's text: From § 552.137, not decided here: a resident writing to the council keeps it  
   `emailConfidential residentsAddress = true`
-  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005
+  — amended since 2011-01-01 and not accounted for: 2011-06-17 S.B. 1638: GV 552.024, GV 552.117; 2011-06-17 H.B. 1046: GV 552.117; 2011-09-01 S.B. 602: GV 552.117; 2013-09-01 S.B. 1368: GV 552.003; 2013-09-01 H.B. 2961: GV 552.024; 2013-09-01 H.B. 2733: GV 552.117; and 22 more
+  — other cited sections amended since: 2011-06-17 H.B. 1046: GV 552.1175, TX 25.025; 2011-06-17 S.B. 1638: GV 552.1175; 2011-06-17 H.B. 3307: TX 25.025; 2013-05-25 S.B. 1896: TX 25.025; and 40 more
 
 ## TxLaw.Rules.GV.PersonalInformationExceptions
 
@@ -52,7 +56,7 @@ TxLaw.Rules.GV.PersonalInformationExceptions.Recipient.requestor
 | `PersonalInformationExceptions.emailConfidential` | `false` | (a): "confidential and not subject to disclosure". |
 | `PersonalInformationExceptions.mayDiscloseEmail` | `true` | (b), (d). |
 
-**Amended since 2011-01-01** (the open-records requests were made (2011; the opinion gives no day)); rows that take no date read today's text: 2020-09-01 H.B. 25: EL 1.005
+**Amended since 2011-01-01** (the open-records requests were made (2011; the opinion gives no day)); rows that take no date read today's text: 2011-06-17 S.B. 1638: GV 552.024, GV 552.117, GV 552.1175; 2011-06-17 H.B. 1046: GV 552.117, GV 552.1175, TX 25.025; 2011-06-17 H.B. 3307: TX 25.025; 2011-09-01 S.B. 602: GV 552.117; 2013-05-25 S.B. 1896: TX 25.025; 2013-06-14 H.B. 1632: GV 552.1175; 2013-06-14 H.B. 2267: TX 25.025; 2013-06-14 H.B. 2676: TX 25.025; 2013-09-01 S.B. 1368: GV 552.003; 2013-09-01 H.B. 2961: GV 552.024, GV 552.147; 2013-09-01 H.B. 2733: GV 552.117, GV 552.1175; 2013-09-01 S.B. 1093: TX 25.025; and 37 more
 
 Open questions these results assume an answer to:
 

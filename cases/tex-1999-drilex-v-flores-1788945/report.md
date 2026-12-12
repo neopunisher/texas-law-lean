@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: The family recovers $1,155,825 after the 10 percent and the whole Amoco settlement  
   `s012 flores = 115582500`
-  — amended since 1993-01-01 and not accounted for: 1995-09-01 (act): CP 33.001, CP 33.012, CP 33.013; 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; and 2 more
-  — other cited sections amended since: 1993-09-01 (act): CP 82.005, LA 401.011; 1995-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.015, CP 33.016, CP 33.017; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; and 11 more
+  — amended since 1993-01-01 and not accounted for: 1995-09-01 (act): CP 33.001, CP 33.003, CP 33.012, CP 33.013; 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; and 2 more
+  — other cited sections amended since: 1993-09-01 (act): CP 82.005, LA 401.011; 1995-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.015, CP 33.016, CP 33.017; 1997-09-01 (act): LA 401.011; 2001-09-01 (act): CP 33.002; and 12 more
 - ◌ stale, holds under today's text: Court of appeals: $1,128,508.10 to Jorge and $69,761.91 to Maria  
   `s012 flores = 112850810 + 6976191`
   — the rules give `115582500`; the rejected result was `119827001`
-  — amended since 1993-01-01 and not accounted for: 1995-09-01 (act): CP 33.001, CP 33.012, CP 33.013; 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; and 2 more
-  — other cited sections amended since: 1993-09-01 (act): CP 82.005, LA 401.011; 1995-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.015, CP 33.016, CP 33.017; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; and 11 more
+  — amended since 1993-01-01 and not accounted for: 1995-09-01 (act): CP 33.001, CP 33.003, CP 33.012, CP 33.013; 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; and 2 more
+  — other cited sections amended since: 1993-09-01 (act): CP 82.005, LA 401.011; 1995-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.015, CP 33.016, CP 33.017; 1997-09-01 (act): LA 401.011; 2001-09-01 (act): CP 33.002; and 12 more
 - ◌ stale, holds under today's text: Jorge's 10 percent does not bar recovery  
   `s001 flores = false`
-  — amended since 1993-01-01 and not accounted for: 1995-09-01 (act): CP 33.001, CP 33.012, CP 33.013; 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; and 2 more
-  — other cited sections amended since: 1993-09-01 (act): CP 82.005, LA 401.011; 1995-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.015, CP 33.016, CP 33.017; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011; and 11 more
+  — amended since 1993-01-01 and not accounted for: 1995-09-01 (act): CP 33.001, CP 33.003, CP 33.012, CP 33.013; 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; and 2 more
+  — other cited sections amended since: 1993-09-01 (act): CP 82.005, LA 401.011; 1995-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.015, CP 33.016, CP 33.017; 1997-09-01 (act): LA 401.011; 2001-09-01 (act): CP 33.002; and 12 more
 
 ## TxLaw.Rules.CP.ProportionateResponsibility
 
@@ -55,7 +55,7 @@ Facts as formalized:
 | `ProportionateResponsibility.s012` | `115582500` | § 33.012 with § 33.001: "the damages recoverable by the claimant under Section 33.012". Nothing if barred; otherwise (a), then (b), or in a health care liability claim (a), then the credit elected under (c) and (d). |
 | `ProportionateResponsibility.apportioned` | `[10, 60, 30]` | Every percentage § 33.003(a) calls for: (1) the claimant, (2) each defendant, (3) each settling person, (4) each responsible third party. |
 
-**Amended since 1993-01-01** (the injury (date not in the opinion; stand-in)); rows that take no date read today's text: 1993-09-01 (act): CP 82.005, LA 401.011; 1995-09-01 (act): CP 33.001, CP 33.002, CP 33.004, CP 33.011, CP 33.012, CP 33.013, CP 33.015, CP 33.016, CP 33.017; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.013; 2003-09-01 (act): CP 33.002, CP 33.003, CP 33.011, CP 33.012, CP 33.013, CP 74.001, LA 401.011; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2005-09-01 H.B. 7: LA 401.011; 2007-09-01 H.B. 8: CP 33.013; 2007-09-01 H.B. 1003: LA 401.011; 2007-09-01 H.B. 1006: LA 401.011; 2007-09-01 S.B. 458: LA 401.011; and 8 more
+**Amended since 1993-01-01** (the injury (date not in the opinion; stand-in)); rows that take no date read today's text: 1993-09-01 (act): CP 82.005, LA 401.011; 1995-09-01 (act): CP 33.001, CP 33.002, CP 33.003, CP 33.004, CP 33.011, CP 33.012, CP 33.013, CP 33.015, CP 33.016, CP 33.017; 1997-09-01 (act): LA 401.011; 2001-09-01 (act): CP 33.002; 2003 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.013; 2003-09-01 (act): CP 33.002, CP 33.003, CP 33.004, CP 33.011, CP 33.012, CP 33.013, CP 33.017, CP 74.001, LA 401.011; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2005-09-01 H.B. 7: LA 401.011; 2007-09-01 H.B. 8: CP 33.013; 2007-09-01 H.B. 1003: LA 401.011; 2007-09-01 H.B. 1006: LA 401.011; and 9 more
 
 Open questions these results assume an answer to:
 

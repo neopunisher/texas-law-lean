@@ -10,13 +10,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✗ **fails**: The quiet-title claim filed on 9 July 2012 was not barred  
-  `Option.all (fun d => decide (filed ≤ d)) (lastDay quietTitle) = true`
-  — the rules give `false`, the claim says `true`
+- ✓ proved: The quiet-title claim filed on 9 July 2012 was not barred  
+  `timely quietTitle filed = some true`
   — other cited sections amended since: 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; 2019-09-01 H.B. 3809: CP 16.0045; and 10 more
-- ✗ **rejected by the court, but the rules give it**: REVERSED (court of appeals): the four-year residual statute barred the claim  
-  `Option.any (fun d => decide (d < filed)) (lastDay quietTitle) = true`
-  — the rules give `true`; the rejected result was `true`
+- ✓ rejected by the court; the rules agree: REVERSED (court of appeals): the four-year residual statute barred the claim  
+  `timely quietTitle filed = some false`
+  — the rules give `some true`; the rejected result was `some false`
   — other cited sections amended since: 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; 2019-09-01 H.B. 3809: CP 16.0045; and 10 more
 
 ## TxLaw.Rules.CP.CivilLimitations
@@ -31,7 +30,7 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `CivilLimitations.Facts.accrual` | `{ year := 2004, month := 7, day := 2 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some { year := 2008, month := 7, day := 2 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.lastDay` | `none` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 2012-07-09** (the suit was filed); rows that take no date read today's text: 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; 2021-09-01 H.B. 3607: PE 22.011; 2021-09-01 S.B. 1164: PE 22.011; 2023-09-01 S.B. 1527: CP 16.0045; 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 3073: PE 22.011; and 2 more
 

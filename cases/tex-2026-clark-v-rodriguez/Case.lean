@@ -13,7 +13,7 @@ namespace Cases.ClarkVRodriguez
 def node : TxLaw.Authority.Node :=
   { key := "tex-2026-clark-v-rodriguez", kind := .decision
     cite := "Clark v. Rodriguez, No. 25-0182 (Tex. Dec. 4, 2026)"
-    supplies := "Members who allege only that a district set prevailing wage rates by the wrong procedure, affecting no wage and no spending, have neither individual nor taxpayer standing; chapter 2258 does not void the contracts."
+    supplies := "Members who allege only that a district set prevailing wage rates by the wrong procedure, affecting no wage and no spending, have neither individual nor taxpayer standing; chapter 2258 does not void the contracts for that defect."
     source := "data/raw/scotx/2026-12-04/txt/250182.txt"
     words := "We hold that the members lack standing to bring this suit because they alleged neither a personal injury nor an illegal expenditure."
     restsOn := ["GV-2258.021", "GV-2258.022", "740_SW3d_463", "372_SW3d_134", "646_SW3d_318",
@@ -24,8 +24,8 @@ def node : TxLaw.Authority.Node :=
 
 #date "the decision (the opinion does not date the contracts or the suit)" (date 2026 12 4)
 
-/-- A member as pleaded: not alleged to be, or about to be, employed on the
-District's work by any contractor. -/
+/-- A member as pleaded: only one who "may be employed" on the District's work,
+not alleged to be or imminently to be employed there at lower wages. -/
 def member : Worker := { employedByContractor := false }
 
 /-- The member's injury is whatever underpayment the wage right could give;

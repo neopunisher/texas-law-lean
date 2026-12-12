@@ -12,15 +12,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The indictment alleged an offense under the words of § 33.021(b) as then written  
   `text33021bOn committed charged = some true`
+  — dated rule: checked against the text in force on 2009-10-31; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001; 2011-09-01 H.B. 3423: PE 1.07; and 18 more
 - ✓ proved: It is a third degree felony  
   `grade33021bOn committed charged = some Grade.third`
+  — dated rule: checked against the text in force on 2009-10-31; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001; 2011-09-01 H.B. 3423: PE 1.07; and 18 more
 - ✓ rejected by the court; the rules agree: Court of appeals (Lo v. State, 393 S.W.3d 290): § 33.021(b) is constitutional, so the prosecution proceeds  
   `punishable33021bOn committed charged = some true`
   — the rules give `some false`; the rejected result was `some true`
+  — dated rule: checked against the text in force on 2009-10-31; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001; 2011-09-01 H.B. 3423: PE 1.07; and 18 more
 - ✓ proved: § 33.021(b) is unconstitutionally overbroad on its face: the indictment is to be dismissed  
   `punishable33021bOn committed charged = some false`
+  — dated rule: checked against the text in force on 2009-10-31; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001; 2011-09-01 H.B. 3423: PE 1.07; and 18 more
 - ✓ proved: Subsection (b) as rewritten in 2015 does not reach these facts: no intent to commit a listed offense is alleged  
   `text33021bOn (date 2015 9 1) charged = some false`
+  — dated rule: checked against the text in force on 2009-10-31; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001; 2011-09-01 H.B. 3423: PE 1.07; and 18 more
 
 ## TxLaw.Rules.PE.ChallengedOffenses
 
@@ -75,6 +85,8 @@ date 2009 10 31
 | `ChallengedOffenses.grade33021bf` | `Grade.third (max Term.years 10, fine ≤ $10000)` | § 33.021(f), from 1 September 2007: a (b) offense is "a felony of the third degree", second degree if the minor is, or is believed to be, under 14. |
 | `ChallengedOffenses.grade33021bOn` | `some (Grade.third)` |  |
 | `ChallengedOffenses.punishable33021bOn` | `some false` | Whether § 33.021(b) can be punished on `d`. |
+
+**Amended since 2009-10-31** (the offense was alleged to have been committed); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001; 2011-09-01 H.B. 3423: PE 1.07; 2015-06-18 S.B. 1317: PE 21.15; 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 S.B. 1135: PE 21.16; 2015-09-01 S.B. 344: PE 33.021; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; and 17 more
 
 Open questions these results assume an answer to:
 

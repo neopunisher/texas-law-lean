@@ -10,15 +10,23 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Robbery by threat or fear, § 29.02(a)(2), in immediate flight from the theft  
+- ◌ stale, holds under today's text: Robbery by threat or fear, § 29.02(a)(2), in immediate flight from the theft  
   `s2902a2 parks = true`
-- ✓ proved: The pocketknife was used or exhibited (McCain)  
+  — amended since 2022-01-10 and not accounted for: 2024-02-06 S.B. 4: PE 30.02
+  — other cited sections amended since: 2023-09-01 H.B. 165: PE 1.07; 2024-02-06 S.B. 4: PE 20.05; 2025-01-01 H.B. 4504: PE 1.07
+- ◌ stale, holds under today's text: The pocketknife was used or exhibited (McCain)  
   `parks.weapon.usedOrExhibited = true`
+  — amended since 2022-01-10 and not accounted for: 2024-02-06 S.B. 4: PE 30.02
+  — other cited sections amended since: 2023-09-01 H.B. 165: PE 1.07; 2024-02-06 S.B. 4: PE 20.05; 2025-01-01 H.B. 4504: PE 1.07
 - ✓ proved: Aggravated robbery, first degree (on the jury's deadly-weapon finding)  
   `robberyGradeOn committed parks = some Grade.first`
+  — dated rule: checked against the text in force on 2022-01-10; the 4 later amendments to its sections are accounted for
+  — other cited sections amended since: 2023-09-01 H.B. 165: PE 1.07; 2024-02-06 S.B. 4: PE 20.05; 2025-01-01 H.B. 4504: PE 1.07
 - ✓ rejected by the court; the rules agree: Court of appeals: judgment reformed to second degree robbery  
   `robberyGradeOn committed parks = some Grade.second`
   — the rules give `some (Grade.first)`; the rejected result was `some (Grade.second)`
+  — dated rule: checked against the text in force on 2022-01-10; the 4 later amendments to its sections are accounted for
+  — other cited sections amended since: 2023-09-01 H.B. 165: PE 1.07; 2024-02-06 S.B. 4: PE 20.05; 2025-01-01 H.B. 4504: PE 1.07
 
 ## TxLaw.Rules.PE.RobberyAndBurglary
 
@@ -68,10 +76,16 @@ Facts as formalized:
 | `RobberyAndBurglary.aggravatedRobbery` | `true` | § 29.03(a), current text. |
 | `RobberyAndBurglary.robberyGrade` | `some (Grade.first)` | § 29.03(b): first degree felony; § 29.02(b): second degree felony; `none` if the facts are not robbery. Current text. |
 
+**Amended since 2022-01-10** (the offense was committed); rows that take no date read today's text: 2023-09-01 H.B. 165: PE 1.07; 2024-02-06 S.B. 4: PE 20.05, PE 30.02; 2025-01-01 H.B. 4504: PE 1.07
+
 Open questions these results assume an answer to:
 
 - Must the State prove the actor knew the other person was 65 or older, or disabled, under § 29.03(a)(3)?  
   *Assumed:* No: the person's actual age or condition is enough (`s2903a3`).
+- Must the violence or threat be for the purpose of the theft, or is it enough that it happens in the course of the theft while the actor intends to obtain or keep the property?  
+  *Assumed:* It is enough (`theftNexus`): the words of § 29.02(a) name no purpose for the violence, and Sorrells v. State, 343 S.W.3d 152 (Tex. Crim. App. 2011), holds that whether the assault was meant to facilitate the theft is not itself an element.
+- In a burglary under § 30.02(a)(3), is a reckless entry enough?  
+  *Assumed:* Yes, as § 6.02(c) is written (`s3002a3`). Day v. State, 532 S.W.2d 302 (Tex. Crim. App. 1976), n.1, says the entry must be knowing or intentional. Later authority was not checked.
 - Does an actor who has a deadly weapon, never shown, and relies on it to threaten or to facilitate the theft "use or exhibit" it?  
   *Assumed:* Yes (`Weapon.usedOrExhibited`), as McCain v. State, 22 S.W.3d 497 (Tex. Crim. App. 2000), and Herring v. State, 202 S.W.3d 764 (Tex. Crim. App. 2006), read it.
 - When one unlawful entry is followed by offenses against several people, how many burglaries are there?  

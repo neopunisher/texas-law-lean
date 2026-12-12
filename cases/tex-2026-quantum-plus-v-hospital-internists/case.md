@@ -33,8 +33,16 @@ interference.
 
 - Blocks: `Precedent.LostProfits` (*Horizon Health*, *Signature*, and the rule
   of this case), `Precedent.CorporateControl` (*Bush*).
-- The expert's proof of fact and amount is assumed certain, as the Court
-  assumes it, so the result comes from the notice clause alone.
+- The Court assumes only the *amount* (the expert's figure) and holds that the
+  *fact* of future profits cannot be reasonably certain under such a clause.
+  `factCertain := true` is not the Court's assumption: it stands for the best
+  the other evidence could show, so that the result comes from the notice
+  clause alone.
+- Two claims are close to their inputs. `inAnyWay` is defined so that mere
+  influence is a violation, which is the reading of the charge's words; and the
+  fee claim asks whether any of three entries is `true`, two of them entered as
+  `false` (no judgment on § 8; conspiracy carries no fees). The notice bar is
+  this opinion's own rule, so the lost-profit claim applies it.
 - The notice bar is applied only where notice was given under a mutual,
   penalty-free clause. The opinion's first paragraph states it for any contract
   so terminable; its reasoning speaks of provisions "that are invoked and notice

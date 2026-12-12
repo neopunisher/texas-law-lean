@@ -39,27 +39,19 @@ Results checked:
   there was no objection.
 - `defect := .missingElement` is the State's admission and the Court's reading
   of the information on its face.
-- The second result is tested by giving `a` exactly what the information
-  alleged, and nothing it did not.
+- The second result is tested by giving `aOn` (the 1973 text) exactly what the
+  information alleged: knowledge of the attempt is set false.
 
-## Analysis: a real finding (claim 2 fails)
+## Analysis: the earlier finding, now fixed
 
-`EvadingArrest.a` returns true on the three allegations: the block has no
-element for the actor's knowledge that the officer is *attempting to arrest or
-detain* him (`knowsWhoPursuerIs` is only about who the pursuer is). The words
-now are "intentionally flees from a person he knows is a peace officer or
-federal special investigator attempting lawfully to arrest or detain him"; in
-1986, "from a person he knows is a peace officer attempting to arrest him".
-The grammar lets "knows" govern the whole of "is a peace officer attempting
-... to arrest", and this opinion, following *Jackson v. State*, 718 S.W.2d 724
-(Tex. Crim. App. 1986), treats that knowledge as an essential element ("a
-defendant’s knowledge that a police officer is trying to arrest him" is an
-essential element). *Johnson v. State* (1982, cluster 1622420) had held the
-other way, which is the reading the block follows. The block, not the
-formalization or the court, appears to be off. Suggested fix, not made here: a
-`Conduct` field such as `knowsAttemptingArrestOrDetention`, required by `a`.
-
-The check marks the claim stale because § 38.04 has been amended since 1986;
-the current words quoted above have the same structure on this point.
+`EvadingArrest.a` had no element for the actor's knowledge that the officer was
+attempting to arrest or detain him, so it returned true on the three
+allegations. The block now has `knowsAttemptingArrestOrDetention`, set false in
+`alleged` because the information did not plead it. The claim is checked with
+the dated rule `aOn`, which reads the 1973 text in force on 28 January 1986:
+"from a person he knows is a peace officer attempting to arrest him" (quoted in
+the concurrence in *Johnson v. State*, 1982, cluster 1622420). Reading "he
+knows" to reach the attempt follows this opinion; the *Johnson* majority had
+held otherwise.
 
 Not legal advice.

@@ -12,14 +12,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The board's 16 February grant of rehearing was in time  
   `actionInTime lcra ApaReach.theHearingOnly = true`
-- ✓ proved: That holds for any request day from 18 November to 6 December  
-  `((List.range 19).all fun k =>
+- ✓ proved: That holds for any request day from 18 November 2021 to the day of the grant  
+  `((List.range 91).all fun k =>
     actionInTime
       (let __src := lcra;
       { soahContracted := __src.soahContracted, applicationSubmitted := __src.applicationSubmitted,
         signed := __src.signed, filingPeriodEnds := __src.filingPeriodEnds,
-        requestFiled := some { n := (date 2021 11 18).n + k }, requestLate := __src.requestLate,
-        boardActed := __src.boardActed, renderedAfterRehearing := __src.renderedAfterRehearing })
+        requestFiled := some { n := (date 2021 11 18).n + k }, boardActed := __src.boardActed,
+        renderedAfterRehearing := __src.renderedAfterRehearing })
       ApaReach.theHearingOnly) =
   true`
 - ✓ proved: The first decision did not become final at the APA's 55th day  
@@ -41,7 +41,6 @@ Facts as formalized:
   signed := date 2021 11 15,
   filingPeriodEnds := date 2021 12 6,
   requestFiled := some date 2021 12 6,
-  requestLate := false,
   boardActed := some { day := date 2022 2 16, granted := true },
   renderedAfterRehearing := some date 2022 5 18 }
 ```

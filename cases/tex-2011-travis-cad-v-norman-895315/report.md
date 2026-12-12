@@ -10,14 +10,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: The denial of the plea was appealable under § 51.014(a)(8)  
+- ◌ stale, holds under today's text: The denial of the plea was appealable under § 51.014(a)(8)  
   `appealableByRight pleaDenied = true`
-- ✓ proved: It falls under subdivision (8)  
+  — amended since 2007-06-01 and not accounted for: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; and 10 more
+- ◌ stale, holds under today's text: It falls under subdivision (8)  
   `subdivisions pleaDenied = [8]`
-- ✓ proved: Interlocutory appeal: the Supreme Court's jurisdiction is limited by § 22.225(b)(3)  
+  — amended since 2007-06-01 and not accounted for: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; and 10 more
+- ◌ stale, holds under today's text: Interlocutory appeal: the Supreme Court's jurisdiction is limited by § 22.225(b)(3)  
   `b3_interlocutoryFinal review = true`
-- ✓ proved: The Court may still decide whether the court of appeals applied its jurisdiction  
+  — amended since 2007-06-01 and not accounted for: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; and 10 more
+- ◌ stale, holds under today's text: The Court may still decide whether the court of appeals applied its jurisdiction  
   `mayDecideAppealsCourtsJurisdiction false = true`
+  — amended since 2007-06-01 and not accounted for: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; and 10 more
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -38,7 +42,8 @@ Facts as formalized:
                missed := none,
                mediaFreeSpeech := false,
                section97002 := false,
-               section75_0022 := false },
+               section75_0022 := false,
+               otherJurisdictional := false },
   outcome := TxLaw.Rules.CP.AppellateJurisdiction.Outcome.denied,
   reportServed := false,
   extensionGranted := false,
@@ -77,6 +82,8 @@ Facts as formalized:
 | `AppellateJurisdiction.b_staysAll` | `true` | (b), second sentence: "An interlocutory appeal under Subsection (a)(3), (5), (8), or (12) also stays all other proceedings". |
 | `AppellateJurisdiction.b_appealsCourtMayLiftStay` | `false` | May the court of appeals lift the statutory stay so the trial court can act? No (*In re Geomet Recycling*, 578 S.W.3d 82 (Tex. 2019)). |
 
+**Amended since 2007-06-01** (the trial court denied the plea (stand-in day)); rows that take no date read today's text: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; and 4 more
+
 Open questions these results assume an answer to:
 
 - When a defendant filed both an original answer and another responsive pleading, from which do the 180 days of § 51.014(c)(2) run?  
@@ -109,20 +116,24 @@ Facts as formalized:
   localElectionContest := false,
   validityQuestioned := false,
   anotherStatuteGrants := false,
-  anotherStatuteMakesFinal := false }
+  anotherStatuteMakesFinal := false,
+  appealableOrder := true,
+  petitionFiled := none }
 ```
 
 | rule | result | what it is |
 |---|---|---|
 | `AppellateJurisdiction.Review.current` | `false` | H.B. 1761 (2017) governs orders signed from September 1, 2017. |
 | `AppellateJurisdiction.c_exception` | `false` | § 22.225(c): dissent or conflict keeps the Supreme Court's jurisdiction. |
-| `AppellateJurisdiction.d_petitionAllowed` | `false` | Former § 22.225(d): "A petition for review is allowed ... from an interlocutory order described by Section 51.014(a)(3), (6), or (11), or (d)". (3) and (6) from 2003, (11) from 2005, (d) from 2011. |
+| `AppellateJurisdiction.d_petitionAllowed` | `false` | Former § 22.225(d): "A petition for review is allowed to the supreme court for an appeal from an interlocutory order described by Section 51.014(a)(3), (6), or (11)", "or (d)" being added in 2011. |
 | `AppellateJurisdiction.b3_interlocutoryFinal` | `true` | Former § 22.225(b)(3): "an appeal from an interlocutory order" is "conclusive on the law and facts, and a petition for review is not allowed". |
 | `AppellateJurisdiction.b1_countyCourtFinal` | `false` | Former § 22.225(b)(1): county-court cases, unless a statute's construction or validity is involved. |
 | `AppellateJurisdiction.b_electionFinal` | `false` | Former § 22.225(b), contested elections (*Hill v. Miller*, 714 S.W.2d 313 (Tex. 1986)). |
 | `AppellateJurisdiction.finalInCourtOfAppeals` | `true` | Is the court of appeals' judgment final, so no petition for review lies? |
 | `AppellateJurisdiction.a_formerGrounds` | `false` | Former § 22.001(a)(1)–(6). |
-| `AppellateJurisdiction.supremeCourtHasJurisdiction` | `false` | § 22.001(a): appellate jurisdiction by petition for review, "except in criminal law matters". For orders signed from September 1, 2017, the one test is an important question of law; before, the six grounds, subject to § 22.225. |
+| `AppellateJurisdiction.supremeCourtHasJurisdiction` | `false` | § 22.001(a): appellate jurisdiction by petition for review, "except in criminal law matters", "of an appealable order or judgment of the trial courts" (before 2017, cases brought to the courts of appeals "from appealable judgment of the trial courts"). For orders signed from September 1, 2017, the one test is then an important question of law; before, the six grounds, subject to § 22.225. |
+
+**Amended since 2007-06-01** (the trial court denied the plea (stand-in day)); rows that take no date read today's text: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; and 4 more
 
 Open questions these results assume an answer to:
 

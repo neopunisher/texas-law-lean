@@ -12,23 +12,23 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The 1984 conviction is unavailable for enhancement  
   `PE.DwiGrading.barred2001 committed dwi.record p1984 = true`
-  — dated rule: checked against the text in force on 2002-03-01; the 17 later amendments to its sections are accounted for
-  — other cited sections amended since: 2003-09-01 S.B. 1969: PE 1.07; 2003-09-01 (act): PE 12.42; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 2730: TN 521.344; and 6 more
+  — dated rule: checked against the text in force on 2002-03-01; the 92 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 44 more
 - ✓ proved: The 1997 conviction remains available  
   `PE.DwiGrading.barred2001 committed dwi.record p1997 = false`
-  — dated rule: checked against the text in force on 2002-03-01; the 17 later amendments to its sections are accounted for
-  — other cited sections amended since: 2003-09-01 S.B. 1969: PE 1.07; 2003-09-01 (act): PE 12.42; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 2730: TN 521.344; and 6 more
+  — dated rule: checked against the text in force on 2002-03-01; the 92 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 44 more
 - ✓ rejected by the court; the rules agree: Trial court: felony DWI on the 1984 and 1997 convictions  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.third`
   — the rules give `some (Grade.classA)`; the rejected result was `some (Grade.third)`
-  — dated rule: checked against the text in force on 2002-03-01; the 17 later amendments to its sections are accounted for
-  — other cited sections amended since: 2003-09-01 S.B. 1969: PE 1.07; 2003-09-01 (act): PE 12.42; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 2730: TN 521.344; and 6 more
+  — dated rule: checked against the text in force on 2002-03-01; the 92 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 44 more
 - ≠ disputed: the text does not give what the court said: Affirmed the reformation of the judgment to a Class B misdemeanor  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classB`
   — why: The 1997 conviction is still usable, and former § 49.09(a) makes a DWI after one conviction Class A; the Class A question was not raised or discussed
   — the rules give `some (Grade.classA)`, the claim says `some (Grade.classB)`
-  — dated rule: checked against the text in force on 2002-03-01; the 17 later amendments to its sections are accounted for
-  — other cited sections amended since: 2003-09-01 S.B. 1969: PE 1.07; 2003-09-01 (act): PE 12.42; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 2730: TN 521.344; and 6 more
+  — dated rule: checked against the text in force on 2002-03-01; the 92 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 44 more
 
 ## TxLaw.Rules.PE.DwiGrading
 
@@ -123,7 +123,7 @@ date 2002 3 1
 | `DwiGrading.s4909aOn` | `some true` | § 49.09(a) on the day of the offense. |
 | `DwiGrading.s4909b2On` | `some false` | § 49.09(b)(2) on the day of the offense. |
 
-**Amended since 2002-03-01** (the offense was committed (2002, before the May indictment; day stand-in)); rows that take no date read today's text: 2003-09-01 S.B. 1969: PE 1.07; 2003-09-01 (act): PE 12.42, PE 49.045, PE 49.09; 2003-09-01 S.B. 75: PE 12.42; 2003-09-01 H.B. 51: PE 49.09; 2003-09-01 H.B. 2730: TN 521.344; 2005-09-01 (act): PE 49.09; 2009-09-01 (act): PE 1.07; 2011-09-01 H.B. 3384: PE 12.425; 2015-04-02 (act): HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102; 2023-09-01 H.B. 1163: PE 49.061; 2024-03-05 S.B. 4: CR 42A.059, PE 51.02, PE 51.03; and 1 more
+**Amended since 2002-03-01** (the offense was committed (2002, before the May indictment; day stand-in)); rows that take no date read today's text: 2003-09-01 (act): PE 1.07, PE 12.42, PE 49.045, PE 49.09, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2005-09-01 (act): PE 49.09; 2005-09-01 H.B. 51: PE 49.09; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; 2007-09-01 S.B. 877: GV 508.145; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 1212: PE 49.07, PE 49.08, PE 49.09; 2009-09-01 H.B. 221: GV 508.145; 2009-09-01 S.B. 1832: GV 508.145; 2009-09-01 S.B. 839: GV 508.145; and 45 more
 
 Open questions these results assume an answer to:
 

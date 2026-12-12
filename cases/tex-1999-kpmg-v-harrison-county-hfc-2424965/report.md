@@ -12,16 +12,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Negligence, including accounting malpractice, has a two-year period (§ 16.003(a))  
   `CP.CivilLimitations.period negligence.claim = some { years := 2 }`
-  — amended since 1993-02-01 and not accounted for: 1997-05-01 (act): CP 16.003; 2005-09-01 S.B. 15: CP 16.003
+  — amended since 1993-02-01 and not accounted for: 1995-06-15 (act): CP 16.003; 1995-08-28 (act): CP 16.002; 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; 2005-09-01 S.B. 15: CP 16.003
   — other cited sections amended since: 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.0045; 1995-08-28 (act): TX 33.94, TX 33.95; 1995-09-01 (act): PE 22.011; and 26 more
 - ◌ stale, holds under today's text: HCH's negligence claim is time-barred  
   `Option.map (fun d => decide (d < filed)) (CP.CivilLimitations.lastDay negligence) = some true`
-  — amended since 1993-02-01 and not accounted for: 1997-05-01 (act): CP 16.003; 2005-09-01 S.B. 15: CP 16.003
+  — amended since 1993-02-01 and not accounted for: 1995-06-15 (act): CP 16.003; 1995-08-28 (act): CP 16.002; 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; 2005-09-01 S.B. 15: CP 16.003
   — other cited sections amended since: 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.0045; 1995-08-28 (act): TX 33.94, TX 33.95; 1995-09-01 (act): PE 22.011; and 26 more
 - ◌ stale, holds under today's text: REVERSED (court of appeals): the suit of 14 July 1995 was in time  
   `Option.map (fun d => decide (filed ≤ d)) (CP.CivilLimitations.lastDay negligence) = some true`
   — the rules give `some false`; the rejected result was `some true`
-  — amended since 1993-02-01 and not accounted for: 1997-05-01 (act): CP 16.003; 2005-09-01 S.B. 15: CP 16.003
+  — amended since 1993-02-01 and not accounted for: 1995-06-15 (act): CP 16.003; 1995-08-28 (act): CP 16.002; 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; 2005-09-01 S.B. 15: CP 16.003
   — other cited sections amended since: 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.0045; 1995-08-28 (act): TX 33.94, TX 33.95; 1995-09-01 (act): PE 22.011; and 26 more
 
 ## TxLaw.Rules.CP.CivilLimitations
@@ -38,7 +38,7 @@ Facts as formalized:
 | `CivilLimitations.Facts.accrual` | `{ year := 1993, month := 2, day := 1 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
 | `CivilLimitations.lastDay` | `some { year := 1995, month := 2, day := 1 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
-**Amended since 1993-02-01** (the latest accrual day (HCH's suit against the trustee)); rows that take no date read today's text: 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.0045; 1995-08-28 (act): TX 33.94, TX 33.95; 1995-09-01 (act): PE 22.011; 1997-05-01 (act): CP 16.003, CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; 2003-06-18 (act): TX 33.94; 2003-09-01 (act): PE 22.011; 2004-02-01 (act): PE 22.011; 2005-09-01 S.B. 15: CP 16.003, CP 16.0031; and 18 more
+**Amended since 1993-02-01** (the latest accrual day (HCH's suit against the trustee)); rows that take no date read today's text: 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.003, CP 16.0045; 1995-08-28 (act): CP 16.002, TX 33.94, TX 33.95; 1995-09-01 (act): PE 22.011; 1997-05-01 (act): CP 16.003, CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54, TX 33.94, TX 33.95; 1999-08-30 (act): CP 16.004; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; 2003-06-18 (act): TX 33.94; 2003-09-01 (act): PE 22.011; 2004-02-01 (act): PE 22.011; and 19 more
 
 Open questions these results assume an answer to:
 

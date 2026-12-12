@@ -13,15 +13,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ not covered: the dated rule has no version for this day: Theft of property over $20,000, § 31.03(e)(5)(B), punished under § 12.33: a second-degree felony (dated rule)  
   `Theft.gradeOn committed theft = some Grade.second`
   — the rules give `none`, the claim says `some (Grade.second)`
-  — dated rule: checked against the text in force on 1990-01-09; the 40 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1990-01-09; the 45 later amendments to its sections are accounted for
 - ◌ stale, fails under today's text: The same under today's text (undated rule)  
   `Theft.grade theft = Grade.second`
   — the rules give `Grade.stateJail`, the claim says `Grade.second`
   — amended since 1990-01-09 and not accounted for: 1991-09-01 (act): PE 31.03; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 31.03; 1995-09-01 (act): PE 31.03; 1997-09-01 (act): PE 31.03; 2001-09-01 (act): PE 31.03; and 16 more
-  — other cited sections amended since: 1990-06-18 (act): PE 12.34; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.34, PE 12.35, PE 31.08; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; and 6 more
+  — other cited sections amended since: 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 31.08, PE 31.09; 2007-09-01 H.B. 8: PE 12.35; and 7 more
 - ✓ proved: No modelled version of § 31.03(e)–(f-2) reaches 9 January 1990 (the earliest is from 1 September 2011)  
   `Theft.versionOn committed = none`
-  — dated rule: checked against the text in force on 1990-01-09; the 40 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1990-01-09; the 45 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.Theft
 
@@ -94,7 +94,7 @@ date 1990 1 9
 | `versionOfOffense` | `none` | The version in force on the day of the offense, if one is modelled. |
 | `gradeOn` | `none` | The grade under (e) as the text stood on the day of the offense. `none` before 1 September 2011, which is not modelled. |
 
-**Amended since 1990-01-09** (the offense was committed (9 Jan. – 22 Oct. 1990; the first day)); rows that take no date read today's text: 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 31.03; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.34, PE 12.35, PE 31.03, PE 31.08; 1995-09-01 (act): PE 31.03; 1997-09-01 (act): PE 31.03; 2001-09-01 (act): PE 31.03; 2003-09-01 (act): PE 31.03; 2007-09-01 H.B. 8: PE 12.35; 2007-09-01 H.B. 1766: PE 31.03; 2009-05-23 H.B. 1466: PE 31.03; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; and 18 more
+**Amended since 1990-01-09** (the offense was committed (9 Jan. – 22 Oct. 1990; the first day)); rows that take no date read today's text: 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 31.03; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 31.03, PE 31.08, PE 31.09; 1995-09-01 (act): PE 31.03; 1997-09-01 (act): PE 31.03; 2001-09-01 (act): PE 31.03; 2003-09-01 (act): PE 31.03; 2007-09-01 H.B. 8: PE 12.35; 2007-09-01 H.B. 1766: PE 31.03; 2009-05-23 H.B. 1466: PE 31.03; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; and 18 more
 
 Open questions these results assume an answer to:
 

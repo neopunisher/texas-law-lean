@@ -14,16 +14,22 @@ the definitions in § 17.45 and the tender defense in § 17.506(d). Three passes
    rises (none, knowing, intentional); the earliest filing day is notice + 60;
    an abatement ends on the day (a) would let suit be filed on the served notice.
 
-Money is in cents (`100_00` is $100). Days are whole days counted from any
-fixed origin.
+Money is in cents (`100_00` is $100). Days in §§ 1–3 are whole days counted
+from any fixed origin; the dated rules of § 4 take a `Day`.
+
+§§ 1–3 read today's text. § 4 adds the text before Acts 1995, 74th Leg.,
+ch. 414 (H.B. 668), for § 17.50(b)(1), (c), (d) and the notice period and
+contents of § 17.505(a), back to 27 August 1979.
 
 Readings recorded rather than settled quietly:
 
 * "not more than three times the amount of" in § 17.50(b)(1) is read as a
-  ceiling on the total. This is not a free choice: § 17.50(h) describes (b)(1)
-  as authorizing "a total of not more than three times actual damages, in
-  accordance with that subsection". The additive alternative is kept only to
-  show what (h) rules out (`additive_reading_rejected_by_h`).
+  ceiling on the total. **A choice**, resting mainly on § 17.50(h), which
+  describes (b)(1) as authorizing "a total of not more than three times actual
+  damages, in accordance with that subsection". The words of (b)(1) alone can
+  also be read as three times *on top of* the actual damages, and the Supreme
+  Court wrote that way in *Tony Gullo Motors v. Chapa*, 212 S.W.3d 299
+  (Tex. 2006), without discussing (h) (`multipleIsTotalOrAdditional`).
 * § 17.505(a) asks that notice be *given*; (c) and (d)(1) speak of *receipt*;
   the first sentence of (d) of notice *provided*. **A choice:** given and
   received are separate facts, and "provided" means given.
@@ -154,9 +160,10 @@ def maxAward (f : Findings) : Cents :=
   | .knowing => 3 * f.economic + f.mentalAnguish
   | .intentional => 3 * (f.economic + f.mentalAnguish)
 
-/-- A **rejected** reading of (b)(1): up to three times the stated amount *on
-top of* the actual damages. Kept only to show that (h)'s "a total of" rules it
-out (`additive_reading_rejected_by_h`). -/
+/-- The **other** reading of (b)(1), not adopted: up to three times the stated
+amount *on top of* the actual damages. (h)'s "a total of" cuts against it
+(`additive_reading_rejected_by_h`); *Tony Gullo v. Chapa* (Tex. 2006) wrote
+this way (`multipleIsTotalOrAdditional`). -/
 def maxAwardAdditive (f : Findings) : Cents :=
   match f.state with
   | .none => f.economic
@@ -345,7 +352,7 @@ theorem knowing_additional (e m : Nat) :
     additional { economic := e, mentalAnguish := m, state := .knowing } = 2 * e := by
   simp [additional, maxAward, b1Actual, b1Base, b1MentalAnguish, Cents]; omega
 
-/-- **(h) rejects the additive reading.** For any intentional finding with some
+/-- **(h) and the additive reading part ways.** For any intentional finding with some
 actual damages, `maxAward` is exactly "a total of not more than three times
 actual damages" (h), while the additive reading always goes past that total. -/
 theorem additive_reading_rejected_by_h (e m : Nat) (h : 0 < e + m) :
@@ -512,7 +519,183 @@ example : maxAward { economic := 2_000_00, mentalAnguish := 1_000_00, state := .
 -- No mental state found: mental anguish is not recoverable at all.
 example : b1Actual { economic := 2_000_00, mentalAnguish := 1_000_00 } = 2_000_00 := by decide
 
+/-! ## 4. Earlier text: before 1 September 1995
+
+The words, and where they were read:
+
+* § 17.50(b)(1), 1979 (ch. 603): "the amount of actual damages found by the
+  trier of fact. In addition the court shall award two times that portion of the
+  actual damages that does not exceed $1,000. If the trier of fact finds that
+  the conduct of the defendant was committed knowingly, the trier of fact may
+  award not more than three times the amount of actual damages in excess of
+  $1,000". Quoted in *McKee Realtors v. Martin* (Tex. App. 1983), *Valencia v.
+  Jim Walter Homes* (Tex. App. 1984) and *Lone Star Ford v. Hill* (Tex. App.,
+  quoting Vernon Supp. 1994); struck through in H.B. 668 § 5 (1995).
+* § 17.50(c): "groundless and brought in bad faith, or brought for the purpose
+  of harassment". Quoted, with the pre-1979 text beside it, in *Donwerth v.
+  Preston II*, 775 S.W.2d 634 (Tex. 1989); H.B. 668 § 5 struck the "and".
+* § 17.50(d): the same words as today (H.B. 668 § 5 marks no change).
+* § 17.505(a): "at least 30 days before filing the suit advising the person of"
+  the complaint and "the amount of actual damages and expenses" (1979 text,
+  quoted in *Hines v. Hash*, 843 S.W.2d 464 (Tex. 1992)); Acts 1989, ch. 380,
+  § 3 made it 60 days and added "in reasonable detail" (same opinion). The
+  abatement provisions now in (c)–(e) came with H.B. 668 § 6, which struck the
+  settlement-offer subsections that stood there.
+
+H.B. 668 § 20(b): the 1995 Act "applies to all causes of action that accrue on
+or after" 1 September 1995, and to earlier ones "upon which suit is filed on or
+after September 1, 1996"; others stay under "the law in effect immediately
+prior". So the version turns on two days: accrual and filing.
+
+Not versioned: the 1973 and 1977 texts (`versionOn` gives `none` for a claim
+accrued before 27 August 1979); the comparative-responsibility paragraphs
+1989 added to (b)(1); § 17.505(b)'s tender window, which ran from filing, not
+service; the settlement-offer provisions; and § 17.50(h), which 1995 added. -/
+
+/-- The texts this file can read. -/
+inductive Version where
+  | v1979 | v1995
+  deriving DecidableEq, Repr
+
+/-- The text governing a cause of action accrued on `accrued` with suit filed on
+`filed`. H.B. 668 § 20(b). **A choice:** the 1979 text is applied to claims
+accruing from the day it took effect, 27 August 1979; its own transition
+clause was not read. -/
+def versionOn (accrued filed : Day) : Option Version :=
+  if date 1995 9 1 ≤ accrued ∨ date 1996 9 1 ≤ filed then some .v1995
+  else if date 1979 8 27 ≤ accrued then some .v1979
+  else none
+
+/-- 1979 (b)(1), second sentence: "the court shall award two times that portion
+of the actual damages that does not exceed $1,000", whatever the mental state. -/
+def mandatory1979 (actual : Cents) : Cents := 2 * min actual 1_000_00
+
+/-- 1979 (b)(1), third sentence: on a knowing finding, "not more than three
+times the amount of actual damages in excess of $1,000". The most that can be
+*added* for that excess: three times it, less the excess already recovered as
+actual damages. That is the total reading, as for today's text, and the one
+*Jim Walter Homes v. Valencia*, 690 S.W.2d 239, 241 (Tex. 1985), took. The 1979
+text has no "intentionally"; an intentional violation is also a knowing one. -/
+def discretionary1979 (actual : Cents) (s : MentalState) : Cents :=
+  if s = .none then 0 else 3 * (actual - 1_000_00) - (actual - 1_000_00)
+
+/-- The largest award under the 1979 (b)(1): actual damages, the mandatory
+addition and the discretionary one. -/
+def max1979 (actual : Cents) (s : MentalState) : Cents :=
+  actual + mandatory1979 actual + discretionary1979 actual s
+
+/-- The largest (b)(1) award under the text governing the claim. Before 1995 the
+statute multiplied "actual damages"; `b1Actual f` supplies them. **A choice:**
+mental anguish counts among them only on a knowing finding, which the 1979
+words do not say; it is the pre-1995 case law (*Gulf States v. Low*, 79 S.W.3d
+561, 566 (Tex. 2002)). -/
+def maxAwardOn (accrued filed : Day) (f : Findings) : Option Cents :=
+  (versionOn accrued filed).map fun
+    | .v1979 => max1979 (b1Actual f) f.state
+    | .v1995 => maxAward f
+
+/-- What the multipliers add over actual damages, under the governing text. -/
+def additionalOn (accrued filed : Day) (f : Findings) : Option Cents :=
+  (maxAwardOn accrued filed f).map (· - b1Actual f)
+
+/-- The part of the addition left to the trier of fact ("may award"): before
+1995, over and above the mandatory sum; today, all of `additional`. -/
+def discretionaryOn (accrued filed : Day) (f : Findings) : Option Cents :=
+  (versionOn accrued filed).map fun
+    | .v1979 => discretionary1979 (b1Actual f) f.state
+    | .v1995 => additional f
+
+/-- § 17.50(c)–(d) under the governing text. Before 1995 (c) asked for a suit
+"groundless and brought in bad faith, or brought for the purpose of
+harassment"; today either of the first two is enough. -/
+def feeAwardsOn (accrued filed : Day) (prevails groundless badFaith harassment : Bool) :
+    Option (List Party) :=
+  (versionOn accrued filed).map fun
+    | .v1979 => (if prevails then [.consumer] else []) ++
+        (if (groundless && badFaith) || harassment then [.defendant] else [])
+    | .v1995 => feeAwards prevails groundless badFaith harassment
+
+/-- § 17.505(a): how many days before filing notice must be given. 30 in the 1979
+text, 60 from Acts 1989, ch. 380. **A choice:** the 1989 change is applied to
+suits filed on or after 1 September 1989. -/
+def noticeDaysOn (accrued filed : Day) : Option Nat :=
+  (versionOn accrued filed).map fun
+    | .v1979 => if date 1989 9 1 ≤ filed then 60 else 30
+    | .v1995 => 60
+
+/-- § 17.505(a), contents, under the governing text: "in reasonable detail" dates
+from 1989. -/
+def aContentsOn (accrued filed : Day) (n : Notice) : Option Bool :=
+  (noticeDaysOn accrued filed).map fun d =>
+    if d = 30 then n.written && n.statesAmounts else aContents n
+
+/-- § 17.505(a), timing, for notice given on the day `sent`. -/
+def aTimelyOn (accrued sent filed : Day) : Option Bool :=
+  (noticeDaysOn accrued filed).map fun d => decide (sent.n + d ≤ filed.n)
+
+/-- Whether the statute itself provides for abating the suit, § 17.505(c)–(e).
+`some false` says only that the text then in force had no such provision, not
+that a court could not abate (*Hines v. Hash* did without one). -/
+def statutoryAbatementOn (accrued filed : Day) : Option Bool :=
+  (versionOn accrued filed).map (· == .v1995)
+
+/-- Sections the dated rules account for. § 17.505 only in part: see the note
+opening this section. -/
+def versioned : List (Code × String) := [(.BC, "17.50"), (.BC, "17.505")]
+
+/-- **Boundaries of § 20(b).** Accrual on 1 September 1995 is under the new text
+whenever suit is filed; accrual the day before stays under the old if suit is
+filed before 1 September 1996. -/
+theorem versionOn_boundaries :
+    versionOn (date 1995 9 1) (date 1995 9 1) = some .v1995 ∧
+    versionOn (date 1995 8 31) (date 1996 8 31) = some .v1979 ∧
+    versionOn (date 1995 8 31) (date 1996 9 1) = some .v1995 ∧
+    versionOn (date 1979 8 27) (date 1980 1 1) = some .v1979 ∧
+    versionOn (date 1979 8 26) (date 1980 1 1) = none := by decide
+
+/-- A claim accrued on or after 1 September 1995 is read by today's rules. -/
+theorem dated_rules_current (accrued filed : Day) (h : date 1995 9 1 ≤ accrued)
+    (f : Findings) (p g b x : Bool) :
+    maxAwardOn accrued filed f = some (maxAward f) ∧
+    additionalOn accrued filed f = some (additional f) ∧
+    feeAwardsOn accrued filed p g b x = some (feeAwards p g b x) := by
+  have hv : versionOn accrued filed = some .v1995 := by simp [versionOn, h]
+  simp [maxAwardOn, additionalOn, feeAwardsOn, additional, hv]
+
+/-- **The 1979 ceiling on a knowing finding is three times actual damages**, at
+any amount: the *Valencia* arithmetic. -/
+theorem max1979_knowing (actual : Cents) (s : MentalState) (h : s ≠ .none) :
+    max1979 actual s = 3 * actual := by
+  simp [max1979, mandatory1979, discretionary1979, h, Cents] at *; omega
+
+/-- Under the 1979 text the first $1,000 is trebled with no finding at all. -/
+theorem max1979_first_thousand (actual : Cents) (s : MentalState) (h : actual ≤ 1_000_00) :
+    max1979 actual s = 3 * actual := by
+  cases s <;> simp [max1979, mandatory1979, discretionary1979, Cents] at * <;> omega
+
+/-! ### Worked cases under the 1979 text -/
+
+-- $10,500 and a knowing finding: $31,500, the figure *Gunn Infiniti v. O'Byrne* rendered.
+example : maxAwardOn (date 1993 6 1) (date 1994 1 1) { economic := 10_500_00, state := .knowing }
+    = some 31_500_00 := by decide
+-- *Melody Home v. Barnes*, $3,100: $2,000 as of right, $4,200 more at most, $9,300 in all.
+example : mandatory1979 3_100_00 = 2_000_00 ∧ discretionary1979 3_100_00 .knowing = 4_200_00 ∧
+    max1979 3_100_00 .knowing = 9_300_00 := by decide
+-- Bad faith alone: no defendant fees before 1995, fees today.
+example : feeAwardsOn (date 1983 3 1) (date 1985 1 1) false false true false = some [] ∧
+    feeAwards false false true false = [.defendant] := by decide
+
 namespace CaseLaw
+
+/-- `maxAward`, `maxAwardAdditive`, `discretionary1979`. -/
+def multipleIsTotalOrAdditional : OpenQuestion where
+  sections := [(.BC, "17.50")]
+  question := "In § 17.50(b)(1), is 'not more than three times the amount of' damages a ceiling \
+    on the whole award, or on damages added on top of the actual damages? Tony Gullo v. Chapa \
+    (Tex. 2006) capped additional damages at three times economic damages; Valencia (Tex. 1985, \
+    on the 1979 text) and Gunn Infiniti v. O'Byrne (Tex. 1999) treated three times as the total."
+  assumed := "The total, under both texts (`maxAward`, `discretionary1979`); `maxAwardAdditive` \
+    is today's text on the other reading."
 
 /-- `maxAward` (knowing case), `knowing_additional`, `mental_anguish_only_trebled_if_intentional`. -/
 def knowingAnguishOutsideCeiling : OpenQuestion where
@@ -602,6 +785,7 @@ def limitationsImpracticability : OpenQuestion where
   assumed := "From the first day the consumer could give notice (`Suit.readyDay`); a consumer \
     who delays is not excused (`bLimitations`)."
 
+theorem multipleIsTotalOrAdditional_settled : Settled multipleIsTotalOrAdditional := sorry
 theorem knowingAnguishOutsideCeiling_settled : Settled knowingAnguishOutsideCeiling := sorry
 theorem hMultipleMentalState_settled : Settled hMultipleMentalState := sorry
 theorem givingWithoutReceipt_settled : Settled givingWithoutReceipt := sorry

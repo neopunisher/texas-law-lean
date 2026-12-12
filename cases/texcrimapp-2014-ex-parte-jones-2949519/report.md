@@ -10,16 +10,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Under S.B. 1416 the first vehicle flight is a third degree felony  
+- ◌ stale, holds under today's text: Under S.B. 1416 the first vehicle flight is a third degree felony  
   `grade conduct Version.v2 flight = some Grade.third`
-  — other cited sections amended since: 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; 2019-09-01 H.B. 3171: TN 541.201; 2021-09-01 H.B. 957: PE 46.01; and 1 more
-- ✓ proved: Taking the higher of the two printed subsections (b) also gives third degree  
+  — amended since 2011-09-01 and not accounted for: 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
+  — other cited sections amended since: 2013-05-10 S.B. 223: TN 541.201; 2013-06-14 H.B. 567: TN 541.201; 2013-06-14 H.B. 802: TN 541.201; 2013-06-14 S.B. 1917: TN 541.201; and 28 more
+- ◌ stale, holds under today's text: Taking the higher of the two printed subsections (b) also gives third degree  
   `harmonized flight = Grade.third`
-  — other cited sections amended since: 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; 2019-09-01 H.B. 3171: TN 541.201; 2021-09-01 H.B. 957: PE 46.01; and 1 more
-- ✓ rejected by the court; the rules agree: Appellant: the amendment is void and the offense is only a state jail felony  
+  — amended since 2011-09-01 and not accounted for: 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
+  — other cited sections amended since: 2013-05-10 S.B. 223: TN 541.201; 2013-06-14 H.B. 567: TN 541.201; 2013-06-14 H.B. 802: TN 541.201; 2013-06-14 S.B. 1917: TN 541.201; and 28 more
+- ◌ stale, holds under today's text: Appellant: the amendment is void and the offense is only a state jail felony  
   `harmonized flight = Grade.stateJail`
   — the rules give `Grade.third`; the rejected result was `Grade.stateJail`
-  — other cited sections amended since: 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; 2019-09-01 H.B. 3171: TN 541.201; 2021-09-01 H.B. 957: PE 46.01; and 1 more
+  — amended since 2011-09-01 and not accounted for: 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
+  — other cited sections amended since: 2013-05-10 S.B. 223: TN 541.201; 2013-06-14 H.B. 567: TN 541.201; 2013-06-14 H.B. 802: TN 541.201; 2013-06-14 S.B. 1917: TN 541.201; and 28 more
 
 ## TxLaw.Rules.PE.EvadingArrest
 
@@ -39,7 +42,11 @@ Facts as formalized:
 ```
 ```lean
 -- conduct : Conduct
-{ intentionallyFlees := true, knowsWhoPursuerIs := true, lawfulAttempt := true }
+{ intentionallyFlees := true,
+  knowsWhoPursuerIs := true,
+  lawfulAttempt := true,
+  knowsAttemptingArrestOrDetention := true,
+  attemptIsArrest := true }
 ```
 
 | rule | result | what it is |
@@ -59,7 +66,7 @@ Facts as formalized:
 | `EvadingArrest.v2_b3B` | `false` | V2 (b)(3)(B): second degree if "another suffers serious bodily injury as a direct result of the actor's use of a tire deflation device". No officer named. |
 | `EvadingArrest.harmonized` | `Grade.third (max Term.years 10, fine ≤ $10000)` | One candidate rule: take the higher grade either version gives. This is not a harmonization in the § 311.025(b) sense where the versions conflict: on a first vehicle flight it does not give effect to both, it picks V2 (`harmonized_sides_with_v2`). Not adopted anywhere below as *the* answer. |
 
-**Amended since 2011-09-01** (the offense was committed (date not stated; after the 2011 amendment)); rows that take no date read today's text: 2017-09-01 S.B. 1488: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; 2019-09-01 H.B. 3171: TN 541.201; 2021-09-01 H.B. 957: PE 46.01; 2025-09-01 S.B. 1596: PE 46.01
+**Amended since 2011-09-01** (the offense was committed (date not stated; after the 2011 amendment)); rows that take no date read today's text: 2013-05-10 S.B. 223: TN 541.201; 2013-06-14 H.B. 567: TN 541.201; 2013-06-14 H.B. 802: TN 541.201; 2013-06-14 S.B. 1917: TN 541.201; 2013-09-01 H.B. 1302: PE 12.42; 2013-09-01 S.B. 1093: PE 12.42, PE 38.04; 2013-12-01 S.B. 511: PE 12.42; 2015-09-01 H.B. 11: PE 20.05; 2015-09-01 S.B. 1296: TN 541.201; 2015-09-01 S.B. 971: TN 541.201; 2017-01-01 H.B. 2299: PE 12.35, PE 12.42; 2017-09-01 H.B. 1935: PE 46.01; and 20 more
 
 Open questions these results assume an answer to:
 

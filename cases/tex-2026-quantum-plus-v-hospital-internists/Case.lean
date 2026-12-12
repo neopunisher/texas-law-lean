@@ -33,8 +33,9 @@ def agreement : Termination :=
 
 #rules agreement
 
-/-- The § 24 proof, taken at its best: fact and amount otherwise certain, "even
-if we were to assume" the expert's figure. -/
+/-- The § 24 proof, taken at its best. The Court assumes only the amount ("even
+if we were to assume" the expert's figure); `factCertain` stands for the best
+the other evidence could show, leaving the notice clause to decide. -/
 def bestProof : Proof := { factCertain := true, amountCertain := true }
 
 /-- The $4,517,623 claimed: from termination to the end of the renewal year. -/
@@ -60,7 +61,8 @@ def charge : Instruction := inAnyWay
 #claim "A charge making any direction or control a violation is deficient" :
   deficient charge = true
 
-#rejected "Court of appeals: the instruction was not erroneous" : deficient charge = false
+#rejected "Court of appeals (disapproved, as guidance): the instruction was not erroneous" :
+  deficient charge = false
 
 /-- The claims in the trial court's judgment that could carry fees: § 24, if it
 stands; § 8, on which no judgment was rendered; conspiracy, which carries none. -/

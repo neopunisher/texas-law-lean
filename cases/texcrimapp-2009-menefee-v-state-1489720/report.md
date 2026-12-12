@@ -13,11 +13,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The evidence does not satisfy art. 1.15  
   `CR.PleasAndWaivers.evidenceSatisfied conviction pleaded = false`
+  — dated rule: checked against the text in force on 2006-06-01; the 19 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 7 more
 - ✓ proved: The element not shown is possession  
   `CR.PleasAndWaivers.unproved conviction.elements conviction.evidence conviction.consent pleaded = ["possession"]`
+  — dated rule: checked against the text in force on 2006-06-01; the 19 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 7 more
 - ✓ rejected by the court; the rules agree: Court of appeals: the plea colloquy supplied the missing element  
   `CR.PleasAndWaivers.evidenceSatisfied conviction pleaded = true`
   — the rules give `false`; the rejected result was `true`
+  — dated rule: checked against the text in force on 2006-06-01; the 19 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 7 more
 - ✓ proved: Possession of 1 to 4 grams of cocaine with intent to deliver is a second degree felony  
   `HS.ControlledSubstanceDelivery.gradeOn committed HS.ControlledSubstanceDelivery.Group.pg1 offense.weight =
     some (some Grade.second) ∧
@@ -72,9 +78,12 @@ date 2006 6 1
 
 | rule | result | what it is |
 |---|---|---|
-| `PleasAndWaivers.capitalWaivable` | `true` | May a capital defendant waive a jury at all on day `d`? Art. 1.13(b) from September 1, 1991; from August 28, 1967 to June 14, 1973 art. 1.14 let him when the State gave up death; otherwise never. |
+| `PleasAndWaivers.capitalWaivable` | `true` | May a capital defendant waive a jury at all on day `d`? Art. 1.13(b) from September 1, 1991; from January 1, 1966 to June 14, 1973 art. 1.14 let him when the State gave up death (before August 28, 1967 only on a plea of guilty: `capitalNeedsGuiltyPlea`); otherwise never. |
+| `PleasAndWaivers.capitalNeedsGuiltyPlea` | `false` | Art. 1.14 as first enacted in the 1965 Code: "the defendant may enter a plea of guilty before the court and waive trial by jury". Not guilty and nolo contendere were added effective August 28, 1967. |
 | `PleasAndWaivers.evidenceSatisfied` | `false` | Art. 1.15's evidence requirement is met (or does not apply). |
 | `PleasAndWaivers.s115Satisfied` | `false` | All the words of art. 1.15: a jury verdict, or a waiver "in accordance with Articles 1.13 and 1.14" and sufficient evidence. What an appeal does with a defective waiver is `waiverReversed`. |
+
+**Amended since 2006-06-01** (the plea was taken (representative day)); rows that take no date read today's text: 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13, CR 27.14; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; 2009-09-01 H.B. 107: CR 27.19; 2011-09-01 H.B. 2847: CR 1.13; 2011-09-01 S.B. 1010: CR 26.13; 2011-09-01 S.B. 1522: CR 27.19; 2015-09-01 S.B. 1517: CR 1.051; 2017-09-01 H.B. 1507: CR 26.13; 2017-09-01 H.B. 351: CR 27.14; and 6 more
 
 Open questions these results assume an answer to:
 
@@ -132,7 +141,8 @@ Facts as formalized:
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
-               stateJailUnder35c := false }],
+               stateJailUnder35c := false,
+               element := false }],
   c2A := false,
   c2B := false,
   c3shown := false,
@@ -151,10 +161,10 @@ date 2006 1 1
 | rule | result | what it is |
 |---|---|---|
 | `RepeatFelonyOffenders.S35.c1` | `false` | § 12.35(c)(1): "a deadly weapon … was used or exhibited" |
-| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. |
+| `RepeatFelonyOffenders.S35.c2` | `false` | § 12.35(c)(2): "previously been finally convicted of any felony" of the kinds in (A) or (B). A juvenile adjudication does not count: Family Code § 51.13(d) makes it a conviction "only for the purposes of" §§ 12.42(a), (b), (c)(1) and 12.425. Nor does a conviction used as an element of the offense. |
 | `RepeatFelonyOffenders.S35.c` | `false` | § 12.35(c): a state jail felony that "shall be punished for a third degree felony". |
 | `RepeatFelonyOffenders.S35.a` | `false` | § 12.35(a): "Except as provided by Subsection (c)", state jail for 180 days to two years. This is the "state jail felony punishable under Section 12.35(a)". |
-| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. |
+| `RepeatFelonyOffenders.S42.priorFelony` | `true` | The condition (a), (b) and (c)(1) share: "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)". By (f) a juvenile adjudication counts here. The conviction must be one not already used (`once`). |
 | `RepeatFelonyOffenders.S42.c2` | `false` | § 12.42(c)(2): convicted of a listed offense, and previously convicted of a listed offense. |
 | `RepeatFelonyOffenders.S42.c3` | `false` | § 12.42(c)(3): "shall be punished for a capital felony". The offense on trial is one under § 22.021, which § 22.021(e) makes a first degree felony. |
 | `RepeatFelonyOffenders.S42.c4` | `false` | § 12.42(c)(4): life without parole, "except as provided by Subdivision (3)". |
@@ -202,6 +212,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
+  *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
   *Assumed:* Yes: the higher of the two minimums is the floor (`floor`).
 

@@ -12,34 +12,34 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Supreme Court: lack of immunity alone is no disability, even where injury is found likely  
   `eligibleOn electionDay runoff (withHealth immunityOnly voter) = some false`
-  — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; and 3 more
+  — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
+  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
 - ◌ stale, holds under today's text: Trial court: any voter without established immunity meets the definition of disability  
   `eligibleOn electionDay runoff (withHealth immunityOnly voter) = some true`
   — the rules give `some false`; the rejected result was `some true`
-  — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; and 3 more
+  — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
+  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
 - ◌ stale, holds under today's text: Boyd and Bland, JJ., concurring: on their reading of 'physical condition' that voter would have one; on the majority's he has none  
   `preventingConditionBroad immunityOnly = true ∧ preventingConditionOf immunityOnly = false`
   — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; and 3 more
+  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
 - ◌ stale, holds under today's text: All opinions: without a likelihood of injury or of needing help, lack of immunity does not qualify  
   `preventingConditionBroad noImmunity = false ∧ preventingConditionOf noImmunity = false`
   — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; and 3 more
+  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
 - ◌ stale, holds under today's text: Parties agreed, Court accepted: fear of the disease is not a physical condition  
   `eligibleOn electionDay runoff (withHealth afraid voter) = some false`
-  — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; and 3 more
+  — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
+  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
 - ◌ stale, holds under today's text: Supreme Court: health history that is a physical condition, with a probability of injury, can qualify  
   `eligibleOn electionDay runoff (withHealth atRisk voter) = some true`
-  — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; and 3 more
+  — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
+  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
 - ◌ stale, holds under today's text: Text, not a holding: in 2020 no statement had to be affirmed; since 1 September 2021 the same voter must  
   `eligibleOn electionDay runoff (withHealth atRisk voter) = some true ∧
   eligibleOn (date 2022 11 8) runoff (withHealth atRisk voter) = some false`
-  — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; and 3 more
+  — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
+  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
 
 ## TxLaw.Rules.EL.MailBallotEligibility
 
@@ -83,7 +83,7 @@ Facts as formalized:
 | `MailBallotEligibility.s82_004a` | `false` | § 82.004(a): "at the time the voter's early voting ballot application is submitted, the voter is confined in jail" in one of (a)(1)–(4). |
 | `MailBallotEligibility.eligible` | `false` | Eligible for early voting by mail on one of the grounds of §§ 82.001–82.004. |
 
-**Amended since 2020-07-14** (the July 2020 primary runoff election); rows that take no date read today's text: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3920: EL 82.002, EL 84.002; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.007, EL 84.008, EL 86.0015; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; 2025-09-01 H.B. 640: EL 31.122; 2025-09-01 S.B. 2753: EL 85.001; 2025-09-01 H.B. 229: GV 311.005
+**Amended since 2020-07-14** (the July 2020 primary runoff election); rows that take no date read today's text: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3920: EL 82.002, EL 84.002; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.007, EL 84.008, EL 86.0015; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; 2023-06-18 S.B. 477: EL 84.0121, EL 84.013; 2025-09-01 H.B. 640: EL 31.122; 2025-09-01 S.B. 2753: EL 85.001; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 
@@ -138,7 +138,7 @@ Facts as formalized:
 | `MailBallotEligibility.s82_004a` | `false` | § 82.004(a): "at the time the voter's early voting ballot application is submitted, the voter is confined in jail" in one of (a)(1)–(4). |
 | `MailBallotEligibility.eligible` | `false` | Eligible for early voting by mail on one of the grounds of §§ 82.001–82.004. |
 
-**Amended since 2020-07-14** (the July 2020 primary runoff election); rows that take no date read today's text: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3920: EL 82.002, EL 84.002; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.007, EL 84.008, EL 86.0015; 2021-12-02 S.B. 1: EL 1.003, EL 84.002; 2025-09-01 H.B. 640: EL 31.122; 2025-09-01 S.B. 2753: EL 85.001; 2025-09-01 H.B. 229: GV 311.005
+**Amended since 2020-07-14** (the July 2020 primary runoff election); rows that take no date read today's text: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3920: EL 82.002, EL 84.002; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.007, EL 84.008, EL 86.0015; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; 2023-06-18 S.B. 477: EL 84.0121, EL 84.013; 2025-09-01 H.B. 640: EL 31.122; 2025-09-01 S.B. 2753: EL 85.001; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 

@@ -35,11 +35,17 @@ mooted the question.
 - Input: that compliance with the order would have mooted the dispute.
 - The day of the deposition is not stated; 1 January 2024 stands for a day after
   the amendment took effect.
+- The good-cause and order claims restate Hughey's holding as the block defines
+  it: `goodCause` ignores who made the transcript, and `orderWithinRule` rejects
+  any outright ban. What is unreliable is the court's judgment, an input.
+- The opinion says the objector "must demonstrate" unreliability. `goodCause`
+  also allows some other good cause, because Rule 203.6(a) says only "good
+  cause" and the holding was about who or what made the transcript.
 
 ## Findings and doubts
 
-- The opinion quotes Act of May 28, 2023, ch. 861, § 10.010 as directing that
-  "Chapter 154" be construed consistently with the two rules. The enrolled text
+- The opinion says Act of May 28, 2023, ch. 861, § 10.010 directs that Chapter
+  154 "shall be construed to be consistent with" the two rules. The enrolled text
   (H.B. 3474, `data/raw/session-laws/88R/HB03474F.htm`) says "This article" --
   article 10, on deposition, transcription and interpretation services -- and
   adds "as of September 1, 2023". The article includes the amendment to

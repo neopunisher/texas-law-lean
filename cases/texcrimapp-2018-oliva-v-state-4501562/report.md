@@ -12,21 +12,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Judgment affirmed: DWI with one prior conviction is a Class A misdemeanor  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classA`
-  — dated rule: checked against the text in force on 2015-01-01; the 44 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 18 more
+  — dated rule: checked against the text in force on 2015-01-01; the 45 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 19 more
 - ✓ proved: The grade comes from § 49.09(a), the single-prior provision  
   `PE.DwiGrading.s4909aOn committed dwi = some true`
-  — dated rule: checked against the text in force on 2015-01-01; the 44 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 18 more
+  — dated rule: checked against the text in force on 2015-01-01; the 45 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 19 more
 - ◌ stale, holds under today's text: The § 49.09(a) minimum term is 30 days, so the 180 days assessed satisfies it  
   `PE.DwiGrading.minHours dwi = 720 ∧ PE.DwiGrading.minHours dwi ≤ 180 * 24`
   — amended since 2015-01-01 and not accounted for: 2015-09-01 H.B. 2246: PE 49.09; 2017-01-01 H.B. 2299: PE 49.09; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2019-09-01 H.B. 3582: PE 49.09; 2023-09-01 H.B. 1163: PE 49.09; and 3 more
-  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 18 more
+  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 19 more
 - ✓ rejected by the court; the rules agree: Court of appeals: judgment reformed to Class B misdemeanor DWI  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classB`
   — the rules give `some (Grade.classA)`; the rejected result was `some (Grade.classB)`
-  — dated rule: checked against the text in force on 2015-01-01; the 44 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 18 more
+  — dated rule: checked against the text in force on 2015-01-01; the 45 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 19 more
 
 ## TxLaw.Rules.PE.DwiGrading
 
@@ -110,7 +110,7 @@ date 2015 1 1
 | `DwiGrading.s4909aOn` | `some true` | § 49.09(a) on the day of the offense. |
 | `DwiGrading.s4909b2On` | `some false` | § 49.09(b)(2) on the day of the offense. |
 
-**Amended since 2015-01-01** (the offense was committed (day not in the opinion; assumed)); rows that take no date read today's text: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2015-09-01 H.B. 2246: PE 49.09; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, PE 49.09, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102, PE 49.09; 2019-09-01 S.B. 1258: PE 1.07; 2021-09-01 H.B. 3607: CR 42A.102; and 15 more
+**Amended since 2015-01-01** (the offense was committed (day not in the opinion; assumed)); rows that take no date read today's text: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2015-09-01 H.B. 2246: PE 49.09; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, PE 49.09, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102, PE 49.09; 2019-09-01 S.B. 1258: PE 1.07; 2021-09-01 H.B. 3607: CR 42A.102; and 16 more
 
 Open questions these results assume an answer to:
 

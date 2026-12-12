@@ -12,11 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The information charges an offense under the words of § 21.16(b) as they read in 2017  
   `text2116bOn committed charged = some true`
+  — dated rule: checked against the text in force on 2017-06-01; the 21 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 1802: CR 62.001; and 11 more
 - ✓ rejected by the court; the rules agree: Court of appeals (Tyler 2018): § 21.16(b) is unconstitutional on its face, so the charge cannot be prosecuted  
   `punishable2116bOn committed charged = some false`
   — the rules give `some true`; the rejected result was `some false`
+  — dated rule: checked against the text in force on 2017-06-01; the 21 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 1802: CR 62.001; and 11 more
 - ✓ proved: As construed and as charged, proof of the alleged facts with the two mental states violates the statute  
   `jonesConstructionOn committed charged = some true`
+  — dated rule: checked against the text in force on 2017-06-01; the 21 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 1802: CR 62.001; and 11 more
 - ✓ proved: As construed, the State must show the defendant knew or recklessly disregarded that there was no consent  
   `jonesConstructionOn committed
     (let __src := charged;
@@ -29,6 +35,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       identifiedKnowinglyOrRecklessly := __src.identifiedKnowinglyOrRecklessly, lawfulPurpose := __src.lawfulPurpose,
       voluntaryPublicExposure := __src.voluntaryPublicExposure, computerService := __src.computerService }) =
   some false`
+  — dated rule: checked against the text in force on 2017-06-01; the 21 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 1802: CR 62.001; and 11 more
 - ✓ proved: As construed, the State must show the defendant knowingly or recklessly identified the person  
   `jonesConstructionOn committed
     (let __src := charged;
@@ -41,10 +49,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       lawfulPurpose := __src.lawfulPurpose, voluntaryPublicExposure := __src.voluntaryPublicExposure,
       computerService := __src.computerService }) =
   some false`
+  — dated rule: checked against the text in force on 2017-06-01; the 21 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 1802: CR 62.001; and 11 more
 - ✓ proved: As charged (the material was 'obtained'), a recipient with nothing to indicate privacy is not within the construed offense, even if the image was made in private  
   `jonesConstructionOn committed inbox = some false`
+  — dated rule: checked against the text in force on 2017-06-01; the 21 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 1802: CR 62.001; and 11 more
 - ✓ proved: The words' 'created under' clause would reach that recipient  
   `text2116bOn committed inbox = some true`
+  — dated rule: checked against the text in force on 2017-06-01; the 21 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 1802: CR 62.001; and 11 more
 - ✓ proved: Under this accusation he cannot be convicted when a third party, not he, identified the person  
   `jonesConstructionOn committed
     (let __src := charged;
@@ -57,8 +71,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       lawfulPurpose := __src.lawfulPurpose, voluntaryPublicExposure := __src.voluntaryPublicExposure,
       computerService := __src.computerService }) =
   some false`
+  — dated rule: checked against the text in force on 2017-06-01; the 21 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 1802: CR 62.001; and 11 more
 - ✓ proved: The 2019 amendment, adding intent to harm, would not reach the facts as then alleged  
   `text2116bOn (date 2019 9 1) charged = some false`
+  — dated rule: checked against the text in force on 2017-06-01; the 21 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 1802: CR 62.001; and 11 more
 
 ## TxLaw.Rules.PE.ChallengedOffenses
 
@@ -113,6 +131,8 @@ date 2017 6 1
 | `ChallengedOffenses.jonesConstruction` | `true` | *Ex parte Jones*'s reading of the pre-2019 (b), **as charged there**: material the actor obtained, and identity revealed by information the actor gave. Unpublished, so it binds no later court; kept apart from the words. |
 | `ChallengedOffenses.jonesConstructionOn` | `some true` | The construction is of the text in force from 1 September 2015 to 31 August 2019; no other day has one. |
 | `ChallengedOffenses.punishable2116bOn` | `some true` | Whether § 21.16(b) can be punished on `d`. No `Invalidation` is recorded: the court of appeals' holding of facial invalidity was reversed, so the answer is the words'. |
+
+**Amended since 2017-06-01** (the offense was alleged to have been committed (date not in the opinions; before the writ application of 6 September 2017)); rows that take no date read today's text: 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2552: PE 21.16; 2019-09-01 S.B. 1802: CR 62.001; 2019-09-01 S.B. 20: CR 62.001; 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 98: PE 21.16; 2021-09-01 H.B. 1540: CR 62.001, PE 33.021; 2021-09-01 H.B. 375: CR 62.001; 2021-09-01 H.B. 246: PE 21.01; 2021-09-01 S.B. 1831: PE 33.021; and 7 more
 
 Open questions these results assume an answer to:
 

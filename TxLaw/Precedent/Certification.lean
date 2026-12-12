@@ -7,7 +7,8 @@ import TxLaw.Authority
 1996): the Court certified, on its own motion, questions of Minnesota law with
 no controlling precedent that were central to the case. Whether the law is
 unsettled is an input. Whether the question is central is computed: it is when
-the possible answers do not all lead to the same known result.
+the possible answers do not all lead to the same known result. That test is this
+model's; *Nishika* states none.
 -/
 
 namespace TxLaw.Precedent.Certification

@@ -12,19 +12,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The supposed abortion violates subchapter H, so there is something to enforce  
   `violatesSubchapterHOn asked abortion heartbeat none_found manner = true`
+  — dated rule: checked against the text in force on 2022-03-11; the 14 later amendments to its sections are accounted for
 - ✓ proved: No state agency named in the question may discipline a licensee for violating the Act  
   `([Actor.attorneyGeneral, Actor.medicalBoard, Actor.nursingBoard, Actor.pharmacyBoard, Actor.healthAndHumanServices].all
     fun who => barredBy207On asked who Vehicle.licenceDiscipline Basis.subchapterH) =
   true`
+  — dated rule: checked against the text in force on 2022-03-11; the 14 later amendments to its sections are accounted for
 - ✓ proved: A private person may bring the section 171.208 action  
   `mayBringSuitOn asked Actor.privatePerson = true ∧
   barredBy207On asked Actor.privatePerson Vehicle.civilAction Basis.subchapterH = false`
+  — dated rule: checked against the text in force on 2022-03-11; the 14 later amendments to its sections are accounted for
 - ✓ proved: State officials cannot bring that action  
   `mayBringSuitOn asked Actor.medicalBoard = false ∧ mayBringSuitOn asked Actor.attorneyGeneral = false`
+  — dated rule: checked against the text in force on 2022-03-11; the 14 later amendments to its sections are accounted for
 - ✓ proved: The savings clause leaves enforcement of other abortion laws, including by discipline  
   `barredBy207On asked Actor.medicalBoard Vehicle.licenceDiscipline Basis.otherAbortionLaw = false`
+  — dated rule: checked against the text in force on 2022-03-11; the 14 later amendments to its sections are accounted for
 - ✓ proved: No homicide or assault prosecution in response to a violation of the Act  
   `barredBy207On asked Actor.prosecutor Vehicle.homicideOrAssaultCharge Basis.subchapterH = true`
+  — dated rule: checked against the text in force on 2022-03-11; the 14 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.HS.Abortion
 
@@ -100,6 +106,8 @@ date 2022 3 11
 | `Abortion.mayBringSuitOn .healthAndHumanServices` | `false` | § 171.208(a), (j): who may bring the civil action. |
 | `Abortion.mayBringSuitOn .prosecutor` | `false` | § 171.208(a), (j): who may bring the civil action. |
 | `Abortion.mayBringSuitOn .otherPublic` | `false` | § 171.208(a), (j): who may bring the civil action. |
+
+**Amended since 2022-03-11** (the certified question was answered); rows that take no date read today's text: 2022-08-25 H.B. 1280: HS 170A.001, HS 170A.002, HS 170A.003, HS 170A.004, HS 170A.005; 2025-06-20 S.B. 31: CV 4512.6, HS 170A.002, HS 170A.0021, HS 170A.0022, HS 170A.0023, HS 171.002, HS 171.2011, HS 245.002; 2025-12-04 H.B. 16: HS 171.208
 
 Open questions these results assume an answer to:
 

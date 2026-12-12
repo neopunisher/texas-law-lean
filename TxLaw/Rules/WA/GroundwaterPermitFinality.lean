@@ -19,13 +19,16 @@ The Supreme Court of Texas took the narrow reading on 4 December 2026
 `cases/tex-2026-lcra-v-lost-pines-gcd`). The broad one is what the Austin court
 of appeals had followed.
 
-H.B. 1971 (2023) added § 36.412(a-1), (f) and § 36.4165(c)-(g); by its § 8 it
-reaches only applications submitted on or after 9 June 2023.
+H.B. 1971 (2023) amended § 36.412(a)-(b), added § 36.412(a-1), (b-1), (f) and
+§ 36.4165(c)-(g); by its § 8 it reaches only applications submitted on or after
+9 June 2023.
 
 Not modelled: the request for findings and conclusions (§ 36.412(a-1), (b)),
 when a request for rehearing is on time (taken as a fact), the 45-day
-scheduling rule of § 36.412(d), APA extensions under § 2001.146(e), and whether
-an amended petition cures a petition filed too early.
+scheduling rule of § 36.412(d), the 180-day decision deadline and deemed
+adoption of the proposal for decision in § 36.4165(d), (f)-(g), APA extensions
+under § 2001.146(e), and whether an amended petition cures a petition filed too
+early.
 -/
 
 namespace TxLaw.Rules.WA.GroundwaterPermitFinality
@@ -48,7 +51,7 @@ def s36_412 : Node :=
 
 def s36_413 : Node :=
   { key := "WA-36.413", kind := .statute, cite := "Tex. Water Code § 36.413"
-    supplies := "When a permit decision becomes final, and the 60-day limit on suit after that."
+    supplies := "When a permit decision becomes final, the 60-day limit on suit after that, and no suit without a timely request for rehearing."
     source := "data/derived/text/WA.jsonl"
     words := "file a suit against the district under Section 36.251 to appeal a decision on a permit or permit amendment application not later than the 60th day after the date on which the decision becomes final."
     restsOn := ["WA-36.251", "WA-36.412"] }
@@ -119,8 +122,6 @@ structure Decision where
   filingPeriodEnds : Day
   /-- The day a request for rehearing was filed on time, if one was. -/
   requestFiled : Option Day := none
-  /-- § 36.413(c): the only request filed was not filed on time. -/
-  requestLate : Bool := false
   /-- The board's grant or denial, if it made one. -/
   boardActed : Option BoardAct := none
   /-- § 36.413(a)(2)(B): the written decision rendered after rehearing. -/
@@ -154,7 +155,8 @@ def finalOn (d : Decision) (r : ApaReach) : Option Nat :=
     | _, _ => denialByLawDay d r
 
 inductive SuitTiming where
-  /-- § 36.413(c): no suit after a late request for rehearing. -/
+  /-- § 36.413(c): no suit if a request for rehearing was not filed on time,
+  whether it was late or never filed. -/
   | barred
   /-- § 36.251(c): filed before the decision was final. -/
   | premature
@@ -165,7 +167,7 @@ inductive SuitTiming where
 
 /-- Where a petition filed on `filed` stands. -/
 def suitTiming (d : Decision) (filed : Day) (r : ApaReach) : SuitTiming :=
-  if d.requestLate && d.requestFiled.isNone then .barred
+  if d.requestFiled.isNone then .barred
   else match finalOn d r with
     | none => .premature
     | some f =>
@@ -195,18 +197,26 @@ theorem hearing_follows_apa (r : ApaReach) : apaGoverns true .soahHearing r = tr
 /-- Without a SOAH contract the APA governs no stage (§ 36.418(b)). -/
 theorem no_contract_no_apa (s : Stage) (r : ApaReach) : apaGoverns false s r = false := rfl
 
-/-- On the narrow reading, a SOAH referral changes nothing about finality: the
-decision becomes final on the same day as if the district's own examiner had
-heard the case. -/
+/-- On the narrow reading, a SOAH referral does not change the day computed
+here: the decision is final on the same day as if the district's own examiner
+had heard the case. This is so of the rules modelled; § 36.4165(d), (f)-(g),
+for applications submitted on or after 9 June 2023, give referred cases a
+deadline and a deemed final order of their own and are not modelled. -/
 theorem referral_does_not_move_finality (d : Decision) :
     finalOn d .theHearingOnly = finalOn { d with soahContracted := false } .theHearingOnly := by
   simp [finalOn, actionInTime, denialByLawDay, apaGoverns]
 
 /-- A petition filed before the day of finality is premature (§ 36.251(c)). -/
 theorem early_filing_premature (d : Decision) (filed : Day) (r : ApaReach) (f : Nat)
-    (hl : d.requestLate = false) (hf : finalOn d r = some f) (h : filed.n < f) :
+    (hq : d.requestFiled.isNone = false) (hf : finalOn d r = some f) (h : filed.n < f) :
     suitTiming d filed r = .premature := by
-  simp [suitTiming, hl, hf, h]
+  simp [suitTiming, hq, hf, h]
+
+/-- § 36.413(c): without a timely request for rehearing there is no suit,
+although the decision is final (§ 36.413(a)(1)). -/
+theorem no_request_no_suit (d : Decision) (filed : Day) (r : ApaReach)
+    (h : d.requestFiled = none) : suitTiming d filed r = .barred := by
+  simp [suitTiming, h]
 
 /-- The § 36.4165(e) deadline does not exist for an application submitted before
 H.B. 1971 took effect. -/

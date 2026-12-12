@@ -31,7 +31,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `moot posture = some true`
   — the rules give `some false`; the rejected result was `some true`
 - ✓ proved: The Court keeps jurisdiction to decide the merits  
-  `mayDecideMerits posture = true`
+  `mayDecideMerits posture = some true`
 - ✓ proved: Dismissing the petition, as asked, would leave the parties unable to proceed below  
   `canProceedBelow posture Course.dismissPetition = false`
 - ✓ proved: Had the whole case been settled, the appeal would have been moot  
@@ -109,7 +109,7 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `Precedent.MootnessSettlement.moot` | `some false` | Is the appeal moot? `none`: a partial settlement with nothing in the way of the claims, which *Zody* says often could moot an appeal. |
-| `Precedent.MootnessSettlement.mayDecideMerits` | `true` | May the Court decide the merits? It has jurisdiction only when the appeal is not moot; whether to use it is its discretion, which no motion removes. |
+| `Precedent.MootnessSettlement.mayDecideMerits` | `some true` | May the Court decide the merits? It has jurisdiction only when the appeal is not moot; whether to use it is its discretion, which no motion removes. `none` where `moot` is open. |
 | `Precedent.MootnessSettlement.canProceedBelow .dismissPetition` | `false` | After this course, can the parties go on in the trial court? |
 | `Precedent.MootnessSettlement.canProceedBelow .vacateOpinionOnly` | `false` | After this course, can the parties go on in the trial court? |
 | `Precedent.MootnessSettlement.canProceedBelow .setAsideUnexplained` | `true` | After this course, can the parties go on in the trial court? |

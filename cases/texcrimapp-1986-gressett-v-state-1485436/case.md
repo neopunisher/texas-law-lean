@@ -42,3 +42,9 @@ Results checked:
   it is one.
 
 Not legal advice.
+
+## Block change since the analysis above (December 2026)
+
+`Prompt` now has `attendantToArrest`, which covers a request for a chemical test,
+and the refusal is entered with it. An arrested suspect would now get the same
+answer. All claims hold.

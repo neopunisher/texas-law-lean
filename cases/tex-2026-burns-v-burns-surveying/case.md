@@ -23,13 +23,18 @@ proper. Reversed and remanded.
 * `Rules/CP/CertificateOfMerit` (§§ 150.001, 150.002) and
   `TxLaw/Precedent/CertificateOfMerit.lean` (*Studio E*, *Pedernal*).
 * The holding turns on *Studio E*'s rule, which the module states as
-  `meetsFilingRequirement`; the computation is short.
+  `meetsFilingRequirement`. Given a dismissal without prejudice, other
+  defendants still in the suit and an amendment, its answer is whether the
+  certificate is attached: the claim applies the holding and does not derive it.
+  What the statute block computes is that a certificate was required and that
+  the original petition, with none, had to be dismissed.
 * The affiant's qualifications were not at issue and the opinion says nothing
   about them, so the second certificate is not tested against (a)(1)–(3).
 * The day the suit was filed is not stated; a placeholder after September 1,
   2023 is used.
-* Neither the first dismissal's prejudice nor the pendency of other claims was
-  disputed.
+* The opinion states that the first dismissal was without prejudice and that
+  claims against other defendants remained pending, and records no dispute about
+  either.
 
 ## Doubts about the opinion
 

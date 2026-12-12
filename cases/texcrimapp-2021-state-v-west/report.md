@@ -12,22 +12,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Three-year limitation (art. 12.01, other felonies)  
   `CR.CriminalLimitations.subdivision offense = CR.CriminalLimitations.Sub.s11`
-  — amended since 2015-06-05 and not accounted for: 2015-09-01 H.B. 10: CR 12.01; 2015-09-01 H.B. 189: CR 12.01; 2017-09-01 S.B. 998: CR 12.01; 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; and 15 more
-  — other cited sections amended since: 2015-09-01 S.B. 817: FA 71.0021; 2015-09-01 H.B. 10: PE 20A.03; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; and 76 more
+  — amended since 2015-06-05 and not accounted for: 2015-09-01 H.B. 10: CR 12.01; 2015-09-01 H.B. 189: CR 12.01; 2017-09-01 S.B. 998: CR 12.01; 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; and 18 more
+  — other cited sections amended since: 2015-09-01 S.B. 817: FA 71.0021; 2015-09-01 H.B. 10: PE 20A.03; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; and 77 more
 - ◌ stale, fails under today's text: Not tolled by the Tramadol indictment: the third indictment is barred (motion to quash rightly granted)  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) dates = false`
   — the rules give `true`, the claim says `false`
-  — amended since 2015-06-05 and not accounted for: 2015-09-01 H.B. 10: CR 12.01; 2015-09-01 H.B. 189: CR 12.01; 2017-09-01 S.B. 998: CR 12.01; 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; and 15 more
-  — other cited sections amended since: 2015-09-01 S.B. 817: FA 71.0021; 2015-09-01 H.B. 10: PE 20A.03; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; and 76 more
+  — amended since 2015-06-05 and not accounted for: 2015-09-01 H.B. 10: CR 12.01; 2015-09-01 H.B. 189: CR 12.01; 2017-09-01 S.B. 998: CR 12.01; 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; and 18 more
+  — other cited sections amended since: 2015-09-01 S.B. 817: FA 71.0021; 2015-09-01 H.B. 10: PE 20A.03; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; and 77 more
 - ◌ stale, holds under today's text: Barred, on the pendency the court allows  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) datesCourt = false`
-  — amended since 2015-06-05 and not accounted for: 2015-09-01 H.B. 10: CR 12.01; 2015-09-01 H.B. 189: CR 12.01; 2017-09-01 S.B. 998: CR 12.01; 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; and 15 more
-  — other cited sections amended since: 2015-09-01 S.B. 817: FA 71.0021; 2015-09-01 H.B. 10: PE 20A.03; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; and 76 more
+  — amended since 2015-06-05 and not accounted for: 2015-09-01 H.B. 10: CR 12.01; 2015-09-01 H.B. 189: CR 12.01; 2017-09-01 S.B. 998: CR 12.01; 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; and 18 more
+  — other cited sections amended since: 2015-09-01 S.B. 817: FA 71.0021; 2015-09-01 H.B. 10: PE 20A.03; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; and 77 more
 - ◌ stale, fails under today's text: Court of appeals (reversed): tolled by the first indictment, so timely  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) dates = true`
   — the rules give `true`; the rejected result was `true`
-  — amended since 2015-06-05 and not accounted for: 2015-09-01 H.B. 10: CR 12.01; 2015-09-01 H.B. 189: CR 12.01; 2017-09-01 S.B. 998: CR 12.01; 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; and 15 more
-  — other cited sections amended since: 2015-09-01 S.B. 817: FA 71.0021; 2015-09-01 H.B. 10: PE 20A.03; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; and 76 more
+  — amended since 2015-06-05 and not accounted for: 2015-09-01 H.B. 10: CR 12.01; 2015-09-01 H.B. 189: CR 12.01; 2017-09-01 S.B. 998: CR 12.01; 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; and 18 more
+  — other cited sections amended since: 2015-09-01 S.B. 817: FA 71.0021; 2015-09-01 H.B. 10: PE 20A.03; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; and 77 more
 
 ## TxLaw.Rules.CR.CriminalLimitations
 
@@ -55,7 +55,9 @@ Facts as formalized:
   victimUnder17 := false,
   partnerUnder18 := false,
   familyOrDating := false,
-  professional := false }
+  professional := false,
+  formerSexOffense := false,
+  assaultGrade := TxLaw.Rules.Grade.classA }
 ```
 ```lean
 -- dates : CR.CriminalLimitations.Dates
@@ -65,7 +67,8 @@ Facts as formalized:
   presented := 737176,
   absentDays := 0,
   pendingDays := 646,
-  bothDays := 0 }
+  bothDays := 0,
+  absentUnaccused := 0 }
 ```
 ```lean
 -- (CR.CriminalLimitations.periodOf offense) : CR.CriminalLimitations.Period
@@ -146,18 +149,18 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 3
 | `CriminalLimitations.m_c` | `false` | 12.02(c): failure to report, "punishable as a Class A misdemeanor under Section 261.109(c)". |
 | `CriminalLimitations.misdemeanor` | `CR.CriminalLimitations.Period.fromCommission 2` | Art. 12.02 as a whole: (a) "except as provided by Subsections (b) and (c)". |
 | `CriminalLimitations.base` | `CR.CriminalLimitations.Period.fromCommission 3` | Arts. 12.01 and 12.02 on the offense as charged, before art. 12.03. |
-| `CriminalLimitations.primaryOf` | `none` | The "primary crime" of an offense that "bears the title 'aggravated'", with the grade its own section gives it (Penal Code §§ 22.011(f), 20.03(c), 29.02(b), 22.01(b), 37.02(b)). Only these five aggravated offenses are modelled. |
+| `CriminalLimitations.primaryOf` | `none` | The "primary crime" of an offense that "bears the title 'aggravated'", with the grade its own section gives it (Penal Code §§ 22.011(f), 20.03(c), 29.02(b), 22.01(b), 37.02(b)); for assault, which § 22.01(b) grades by the facts, `assaultGrade`. Only these five aggravated offenses are modelled. |
 | `CriminalLimitations.periodOf` | `CR.CriminalLimitations.Period.fromCommission 3` | 12.03(d): "Except as otherwise provided by this chapter", an aggravated offense carries "the same limitation period as the primary crime". An offense named in 12.01(1)–(10) is "otherwise provided" for; the residual (11) is not, or (d) would never reach a felony. So held in State v. Schunior (Tex. Crim. App. 2016): `CaseLaw.aggravatedOtherwiseProvided_ruling`. See `aggravated_readings_differ`. |
 | `CriminalLimitations.d_a` | `CR.CriminalLimitations.Period.fromCommission 3` | 12.03(a): attempt, "the same as that of the offense attempted". |
 | `CriminalLimitations.d_c` | `some (CR.CriminalLimitations.Period.fromCommission 3)` | 12.03(c): solicitation, "the same as that of the felony solicited". Solicitation (§ 15.03) is of a felony only, so a misdemeanor object gives `none`. |
-| `CriminalLimitations.excluded` | `646` | 12.05(a)–(b): time absent from the state and time during pendency "shall not be computed in the period of limitation". A day that is both is one day, so it comes off once. |
+| `CriminalLimitations.excluded` | `646` | 12.05(a)–(b): the time "the accused is absent from the state" and the time during pendency "shall not be computed in the period of limitation". Absence before the person was "the accused" is not such time. A day that is both is one day, so it comes off once. |
 | `CriminalLimitations.Period.start` | `some 736059` | Where a period starts. |
-| `CriminalLimitations.Period.days` | `1095` | The length of a period in days. **A choice:** 365 days to the year. |
+| `CriminalLimitations.Period.days` | `1095` | The length in days of a period counted from day `start`, in calendar years (`CaseLaw.calendarYears_ruling`). With no `start`, the nominal 365 days a year. |
 | `CriminalLimitations.timely` | `true` | "May be presented within" the period, "and not afterward". |
-| `CriminalLimitations.lastDay` | `some 737801` | The last day on which presentment is in time, if there is one. |
+| `CriminalLimitations.lastDay` | `some 737802` | The last day on which presentment is in time, if there is one. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
-**Amended since 2015-06-05** (the offense (count 3) was committed); rows that take no date read today's text: 2015-09-01 H.B. 10: CR 12.01, PE 20A.03; 2015-09-01 H.B. 189: CR 12.01; 2015-09-01 S.B. 817: FA 71.0021; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; 2015-09-01 H.B. 1396: PE 34.02, PE 35.02, PE 35A.02; 2015-09-01 S.B. 825: PE 43.05; 2015-09-01 H.B. 2291: PE 43.26; 2015-09-01 H.B. 11: PE 71.02; 2015-09-01 H.B. 1905: TX 162.405; 2017-09-01 S.B. 998: CR 12.01; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; and 79 more
+**Amended since 2015-06-05** (the offense (count 3) was committed); rows that take no date read today's text: 2015-09-01 H.B. 10: CR 12.01, PE 20A.03; 2015-09-01 H.B. 189: CR 12.01; 2015-09-01 S.B. 817: FA 71.0021; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; 2015-09-01 H.B. 1396: PE 34.02, PE 35.02, PE 35A.02; 2015-09-01 S.B. 825: PE 43.05; 2015-09-01 H.B. 2291: PE 43.26; 2015-09-01 H.B. 11: PE 71.02; 2015-09-01 H.B. 1905: TX 162.405; 2017-09-01 S.B. 998: CR 12.01; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; and 81 more
 
 Open questions these results assume an answer to:
 
@@ -176,7 +179,9 @@ Open questions these results assume an answer to:
 - For art. 12.03(b), what makes one object offense "the most serious", and which governs when two objects are equally serious (e.g. murder and aggravated kidnapping, both first degree felonies)?  
   *Assumed:* The highest grade; on a tie, the object listed first (`mostSerious`).
 - Are the years of arts. 12.01 and 12.02 counted as calendar years (so leap days count) or as a fixed number of days?  
-  *Assumed:* 365 days to the year (`Period.days`).
+  *Assumed:* Calendar years: a period ends on the anniversary, and the next day is the last for presentment (`yearsAfter`, `lastDay`).
+- Does time "the accused is absent from the state" (art. 12.05(a)) toll limitations before the person has been accused of the offense?  
+  *Assumed:* No: absence before the person is effectively accused is still computed (`Dates.absentUnaccused`, `excluded`).
 - Art. 12.04 excludes "the day on which the offense was committed". For a period running from the victim's 18th birthday (12.01(5)-(7)) or from discovery (12.01(8)-(10), 12.02(c)), is that first day also excluded?  
   *Assumed:* Yes: every period excludes its first day as 12.04 excludes the day of commission (`counted`).
 

@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The burning was desecration of a flag under former § 42.09(a)(3)  
   `flagTextOn committed burning = some true`
-  — dated rule: checked against the text in force on 1984-08-22; the 14 later amendments to its sections are accounted for
-  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01; and 4 more
+  — dated rule: checked against the text in force on 1984-08-22; the 61 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01, PE 39.02; and 35 more
 - ✓ proved: The First Amendment obviates the conviction: it cannot be punished  
   `punishableFlagOn committed burning = some false`
-  — dated rule: checked against the text in force on 1984-08-22; the 14 later amendments to its sections are accounted for
-  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01; and 4 more
+  — dated rule: checked against the text in force on 1984-08-22; the 61 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01, PE 39.02; and 35 more
 - ✓ rejected by the court; the rules agree: Court of appeals: the State's interests outweigh his First Amendment rights, so he may be punished  
   `punishableFlagOn committed burning = some true`
   — the rules give `some false`; the rejected result was `some true`
-  — dated rule: checked against the text in force on 1984-08-22; the 14 later amendments to its sections are accounted for
-  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01; and 4 more
+  — dated rule: checked against the text in force on 1984-08-22; the 61 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01, PE 39.02; and 35 more
 
 ## TxLaw.Rules.PE.ChallengedOffenses
 
@@ -70,7 +70,7 @@ date 1984 8 22
 | `ChallengedOffenses.grade2115On` | `none` |  |
 | `ChallengedOffenses.grade2116On` | `none` | § 21.16(g): a Class A misdemeanor as enacted; "state jail felony" from 1 September 2017 (HB 2552). |
 
-**Amended since 1984-08-22** (the offense was committed); rows that take no date read today's text: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 42.11; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01, PE 36.03; 2001-09-01 S.B. 6: PE 21.01; 2001-09-01 H.B. 1804: PE 21.15; 2003-09-01 S.B. 1969: PE 1.07; 2005-06-18 H.B. 2228: PE 33.021; 2005-09-01 H.B. 867: CR 62.001; 2009-09-01 (act): PE 1.07; 2015-09-01 S.B. 1135: PE 21.16
+**Amended since 1984-08-22** (the offense was committed); rows that take no date read today's text: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 36.03, PE 42.11; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 21.01, PE 21.06, PE 36.03, PE 39.02, PE 42.11; 2001-09-01 (act): PE 21.01, PE 21.15; 2003-09-01 (act): PE 1.07, PE 21.15; 2005-06-18 H.B. 2228: CR 62.001, PE 33.021; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001; and 38 more
 
 Open questions these results assume an answer to:
 

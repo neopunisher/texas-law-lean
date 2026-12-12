@@ -28,7 +28,9 @@ structure Request where
   /-- It certifies "before issuing its decision". -/
   beforeDecision : Bool
   /-- R. 41(b)(iii): construction of a Delaware statute "which has not been, but
-  should be, settled". An example of an important reason. -/
+  should be, settled", which the opinion calls an example of an "important and
+  urgent reason". The model still asks for urgency separately, as the Court
+  argues it separately. -/
   unsettledStatute : Bool := false
   /-- Another important reason. -/
   otherImportantReason : Bool := false
@@ -40,7 +42,7 @@ def authorized (r : Request) : Bool :=
   r.highestCourtOfAnotherState && r.delawareQuestionPending && r.beforeDecision &&
     (r.unsettledStatute || r.otherImportantReason) && r.urgent
 
-/-- An unsettled statute alone is not enough without urgency. -/
+/-- In this model an unsettled statute alone is not enough without urgency. -/
 theorem urgency_needed (r : Request) (h : r.urgent = false) : authorized r = false := by
   simp [authorized, h]
 

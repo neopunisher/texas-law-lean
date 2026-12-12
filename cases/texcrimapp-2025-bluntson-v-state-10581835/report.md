@@ -10,20 +10,30 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ rejected by the court; the rules agree: Verdict form: ten jurors can answer the mitigation issue "No"  
+- ◌ stale, holds under today's text: Verdict form: ten jurors can answer the mitigation issue "No"  
   `answerE 2 10 = some false`
   — the rules give `none`; the rejected result was `some false`
-- ✓ rejected by the court; the rules agree: Verdict form: ten jurors cannot answer the mitigation issue "Yes"  
+  — amended since 2012-06-19 and not accounted for: 2013-07-22 (act): CR 37.071; 2019-09-01 S.B. 719: CR 37.071
+  — other cited sections amended since: 2013-07-22 (act): PE 12.31
+- ◌ stale, holds under today's text: Verdict form: ten jurors cannot answer the mitigation issue "Yes"  
   `answerE 10 2 = none`
   — the rules give `some true`; the rejected result was `none`
-- ✓ proved: Mitigation "No" when all twelve agree  
+  — amended since 2012-06-19 and not accounted for: 2013-07-22 (act): CR 37.071; 2019-09-01 S.B. 719: CR 37.071
+  — other cited sections amended since: 2013-07-22 (act): PE 12.31
+- ◌ stale, holds under today's text: Mitigation "No" when all twelve agree  
   `answerE 0 12 = some false`
-- ✓ proved: Future dangerousness "Yes" only when unanimous: eleven give no answer  
+  — amended since 2012-06-19 and not accounted for: 2013-07-22 (act): CR 37.071; 2019-09-01 S.B. 719: CR 37.071
+  — other cited sections amended since: 2013-07-22 (act): PE 12.31
+- ◌ stale, holds under today's text: Future dangerousness "Yes" only when unanimous: eleven give no answer  
   `answerB 11 1 = none`
+  — amended since 2012-06-19 and not accounted for: 2013-07-22 (act): CR 37.071; 2019-09-01 S.B. 719: CR 37.071
+  — other cited sections amended since: 2013-07-22 (act): PE 12.31
 - ✓ proved: Capital murder of D.B. (child under ten)  
   `CapitalMurder.gradeOn committed countDB = some Grade.capital`
+  — dated rule: checked against the text in force on 2012-06-19; the 8 later amendments to its sections are accounted for
 - ✓ proved: Capital murder of J.T. (six years old)  
   `CapitalMurder.gradeOn committed countJT = some Grade.capital`
+  — dated rule: checked against the text in force on 2012-06-19; the 8 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.CR.CapitalSentencing
 
@@ -49,6 +59,8 @@ date 2012 6 19
 | `CapitalSentencing.deathRequired` | `true` | § 2(g): "If the jury returns an affirmative finding on each issue submitted under Subsection (b) and a negative finding on an issue submitted under Subsection (e)(1), the court shall sentence the defendant to death." |
 | `CapitalSentencing.g` | `CR.CapitalSentencing.Sentence.death` | The sentence under today's words: death, or else (a negative answer on (b), an affirmative one on (e), or no answer) "life imprisonment without parole". |
 | `CapitalSentencing.sentenceOn` | `CR.CapitalSentencing.Sentence.death` | The sentence for an offense committed on `committed` (1 September 1991 or later, § 2(i)): before 1 September 2005 the other sentence was "life". |
+
+**Amended since 2012-06-19** (the offense was committed); rows that take no date read today's text: 2013-07-22 (act): CR 37.071, PE 12.31; 2019-09-01 S.B. 719: CR 37.071
 
 Open questions these results assume an answer to:
 
@@ -118,6 +130,8 @@ date 2012 6 19
 | `CapitalMurder.alternativeOn` | `PE.CapitalMurder.CapitalSentence.lifeWithoutParole` | The sentence that is not death, by the day of the offense: "life" before 1 September 2005; after, "life without parole", or "life" for one younger than 18 when the offense was committed. The under-18 rule is that of SB 2 (2013), which reaches back to any case not final on 22 July 2013. The words of 2005 (SB 60) gave a juvenile life without parole, and those of 2009 (SB 839) did too unless the juvenile court had transferred the case; a conviction that was already final keeps them, and is not modelled. |
 | `CapitalMurder.deathAvailableOn` | `some true` | May death be imposed at all? The offense must be capital; the actor not "younger than 18 years" (§ 8.07(c); 17 before 1 September 2005); and the case not based solely on (a)(9) (CCP art. 37.071 § 1(b)). |
 | `CapitalMurder.deathAvailableIfNineAlwaysBars` | `some true` | The other way to read art. 37.071 § 1(b): its first clause ("A defendant who is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced to death") bars death whenever (a)(9) is proved, whatever else is. |
+
+**Amended since 2012-06-19** (the offense was committed); rows that take no date read today's text: 2013-07-22 (act): CR 37.071, PE 12.31; 2013-09-01 S.B. 393: PE 8.07; 2019-09-01 S.B. 719: CR 37.071, PE 19.03; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; 2023-09-01 H.B. 1819: PE 8.07
 
 Open questions these results assume an answer to:
 

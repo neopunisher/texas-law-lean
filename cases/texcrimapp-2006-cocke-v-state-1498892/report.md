@@ -10,16 +10,26 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Bundrant is not an accomplice as a matter of law or of fact  
+- ◌ stale, holds under today's text: Bundrant is not an accomplice as a matter of law or of fact  
   `accompliceStatus bundrant = AccompliceStatus.notAccomplice`
-- ✓ proved: Sneed is not an accomplice as a matter of law or of fact  
+  — amended since 2003-05-01 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+- ◌ stale, holds under today's text: Sneed is not an accomplice as a matter of law or of fact  
   `accompliceStatus sneed = AccompliceStatus.notAccomplice`
-- ✓ proved: No accomplice-witness instruction on Bundrant was due  
+  — amended since 2003-05-01 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+- ◌ stale, holds under today's text: No accomplice-witness instruction on Bundrant was due  
   `accompliceCharge bundrant = AccompliceCharge.none`
-- ✓ proved: No accomplice-witness instruction on Sneed was due  
+  — amended since 2003-05-01 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+- ◌ stale, holds under today's text: No accomplice-witness instruction on Sneed was due  
   `accompliceCharge sneed = AccompliceCharge.none`
-- ✓ rejected by the court; the rules agree: Court of appeals (reversed): the evidence raised the accomplice instruction  
+  — amended since 2003-05-01 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+- ◌ stale, holds under today's text: Court of appeals (reversed): the evidence raised the accomplice instruction  
   `accompliceCharge bundrant ≠ AccompliceCharge.none ∨ accompliceCharge sneed ≠ AccompliceCharge.none`
+  — amended since 2003-05-01 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
 
 ## TxLaw.Rules.CR.StatementsAndSuppression
 
@@ -33,14 +43,19 @@ Facts as formalized:
   affirmativeAct := false,
   sharedIntent := false,
   participationDisputed := false,
-  onlyPresentKnewOrHelpedAfter := true }
+  onlyPresentKnewOrHelpedAfter := true,
+  liableAsConspirator := false,
+  unlawfulPartAfter := false,
+  calledByState := true }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `StatementsAndSuppression.accompliceStatus` | `CR.StatementsAndSuppression.AccompliceStatus.notAccomplice` | An accomplice is one who could be charged with the offense or a lesser included one. Presence, knowledge and help only afterwards do not make one. Juveniles are included (*Blake v. State*, 971 S.W.2d 451). |
-| `StatementsAndSuppression.corroborationRequired` | `false` | Does art. 38.14 ask for corroboration of this witness? |
-| `StatementsAndSuppression.accompliceCharge` | `CR.StatementsAndSuppression.AccompliceCharge.none` |  |
+| `StatementsAndSuppression.accompliceStatus` | `CR.StatementsAndSuppression.AccompliceStatus.notAccomplice` | The same for an offense under the present Penal Code. |
+| `StatementsAndSuppression.corroborationRequired` | `false` | The same for an offense under the present Penal Code. |
+| `StatementsAndSuppression.accompliceCharge` | `CR.StatementsAndSuppression.AccompliceCharge.none` | The same for an offense under the present Penal Code. |
+
+**Amended since 2003-05-01** (the burglary was committed); rows that take no date read today's text: 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 38.22, CR 45A.105
 
 Open questions these results assume an answer to:
 
@@ -48,6 +63,16 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
+- Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  
+  *Assumed:* It stopped questioning, as in Ochoa v. State (1978).
+- From what day does a failure of Miranda warnings alone stop excluding, under art. 38.23, what was got by the questioning?  
+  *Assumed:* From 1997, the year of Baker v. State (its day is not used; 1 January stands for it); before, such evidence is excluded, as in Ancira v. State (1974).
+- Since United States v. Ross (1 June 1982), does contraband seen or smelled in the passenger compartment alone justify searching the trunk?  
+  *Assumed:* Yes; before that day, no (Gill v. State).
+- May an inventory open a closed container where department policy provides for it? Florida v. Wells allows it under the Fourth Amendment; the plurality in Autran v. State does not under art. I, § 9.  
+  *Assumed:* No: an inventory never justifies opening a closed container.
+- Art. 18.16 speaks of seizing stolen property. Does it also let an officer open a vehicle he has reasonable ground to believe stolen?  
+  *Assumed:* Yes, as in Taylor v. State (1967).
 
 ## TxLaw.Rules.CR.StatementsAndSuppression
 
@@ -61,14 +86,19 @@ Facts as formalized:
   affirmativeAct := false,
   sharedIntent := false,
   participationDisputed := false,
-  onlyPresentKnewOrHelpedAfter := true }
+  onlyPresentKnewOrHelpedAfter := true,
+  liableAsConspirator := false,
+  unlawfulPartAfter := false,
+  calledByState := true }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `StatementsAndSuppression.accompliceStatus` | `CR.StatementsAndSuppression.AccompliceStatus.notAccomplice` | An accomplice is one who could be charged with the offense or a lesser included one. Presence, knowledge and help only afterwards do not make one. Juveniles are included (*Blake v. State*, 971 S.W.2d 451). |
-| `StatementsAndSuppression.corroborationRequired` | `false` | Does art. 38.14 ask for corroboration of this witness? |
-| `StatementsAndSuppression.accompliceCharge` | `CR.StatementsAndSuppression.AccompliceCharge.none` |  |
+| `StatementsAndSuppression.accompliceStatus` | `CR.StatementsAndSuppression.AccompliceStatus.notAccomplice` | The same for an offense under the present Penal Code. |
+| `StatementsAndSuppression.corroborationRequired` | `false` | The same for an offense under the present Penal Code. |
+| `StatementsAndSuppression.accompliceCharge` | `CR.StatementsAndSuppression.AccompliceCharge.none` | The same for an offense under the present Penal Code. |
+
+**Amended since 2003-05-01** (the burglary was committed); rows that take no date read today's text: 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 38.22, CR 45A.105
 
 Open questions these results assume an answer to:
 
@@ -76,4 +106,14 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
+- Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  
+  *Assumed:* It stopped questioning, as in Ochoa v. State (1978).
+- From what day does a failure of Miranda warnings alone stop excluding, under art. 38.23, what was got by the questioning?  
+  *Assumed:* From 1997, the year of Baker v. State (its day is not used; 1 January stands for it); before, such evidence is excluded, as in Ancira v. State (1974).
+- Since United States v. Ross (1 June 1982), does contraband seen or smelled in the passenger compartment alone justify searching the trunk?  
+  *Assumed:* Yes; before that day, no (Gill v. State).
+- May an inventory open a closed container where department policy provides for it? Florida v. Wells allows it under the Fourth Amendment; the plurality in Autran v. State does not under art. I, § 9.  
+  *Assumed:* No: an inventory never justifies opening a closed container.
+- Art. 18.16 speaks of seizing stolen property. Does it also let an officer open a vehicle he has reasonable ground to believe stolen?  
+  *Assumed:* Yes, as in Taylor v. State (1967).
 

@@ -18,6 +18,12 @@ was in a person's mind. They state the conduct the defendant is criminally
 responsible for, the defendant's own or a party's: party liability (ch. 7) is
 not computed.
 
+**Mental state for (a)(3).** § 30.02(a)(3) names no culpable mental state, so
+§ 6.02(b) requires one and § 6.02(c) makes intent, knowledge or recklessness
+enough (`BurglaryFacts.entryMental`); *Holcomb v. State*, 573 S.W.2d 814 (1978),
+holds that one is required. § 6.02(b)–(c) read the same as when the code took
+effect; (f), added in 2005, concerns local laws and is not used here.
+
 **Deadly weapon.** "uses or exhibits" is read as the Court of Criminal Appeals
 reads it: the actor had the object and employed it in any way that facilitated
 the felony (*McCain v. State*, 22 S.W.3d 497 (2000)); it need not be seen, if
@@ -144,8 +150,10 @@ structure RobberyFacts where
   intendedToDeprive : Bool := true
   /-- The owner effectively consented to the actor's taking it. -/
   ownerConsented : Bool := false
-  /-- "with intent to obtain or maintain control of the property": what the
-  violence or threat was for. `false` for a theft thought of only afterwards. -/
+  /-- § 29.02(a): "with intent to obtain or maintain control of the property",
+  held when the actor caused the injury or made the threat. `false` if that intent
+  arose only afterwards. This does not ask why the violence was used
+  (`CaseLaw.violenceForTheTheft`). -/
   intendedToGetOrKeep : Bool := true
   harm : Harm := {}
   /-- The mental state with which the actor caused `harm`. -/
@@ -282,6 +290,9 @@ structure BurglaryFacts where
   bodyInside : Bool := false
   /-- § 30.02(b)(2): "any physical object connected with the body" went in. -/
   objectInside : Bool := false
+  /-- The mental state with which the actor entered without effective consent.
+  Asked only by § 30.02(a)(3), which names none: §§ 6.02(b)–(c). -/
+  entryMental : Mental := .knowing
   /-- The actor stayed hidden inside. -/
   remainedConcealed : Bool := false
   /-- What the actor meant to commit when going in. -/
@@ -362,9 +373,11 @@ def s3002a2 (f : BurglaryFacts) (v : Version := .v2024) : Bool :=
     f.intentWhileConcealed.any (·.counts v)
 
 /-- § 30.02(a)(3): "enters a building or habitation and commits or attempts to
-commit a felony, theft, or an assault". No intent at the time of entry is asked. -/
+commit a felony, theft, or an assault". No intent to commit the further offense
+at the time of entry is asked, but the entry needs a culpable mental state:
+"intent, knowledge, or recklessness suffices" (§ 6.02(c)). -/
 def s3002a3 (f : BurglaryFacts) (v : Version := .v2024) : Bool :=
-  withoutConsent f && entered f &&
+  withoutConsent f && entered f && f.entryMental.atLeastReckless &&
     (f.premises.building || f.premises.habitation) &&
     f.committed.any (·.counts v)
 
@@ -449,8 +462,8 @@ def burglaryGradeOn (d : Day) (f : BurglaryFacts) : Option Grade :=
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
-  [(.PE, "1.07"), (.PE, "20.05"), (.PE, "29.01"), (.PE, "29.02"), (.PE, "29.03"),
-   (.PE, "30.01"), (.PE, "30.02")]
+  [(.PE, "1.07"), (.PE, "6.02"), (.PE, "20.05"), (.PE, "29.01"), (.PE, "29.02"),
+   (.PE, "29.03"), (.PE, "30.01"), (.PE, "30.02")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -458,7 +471,8 @@ def cites : List (Code × String) :=
 /-- The sections whose amendments since 1 January 1974 the dated rules account
 for. -/
 def versioned : List (Code × String) :=
-  [(.PE, "29.01"), (.PE, "29.02"), (.PE, "29.03"), (.PE, "30.01"), (.PE, "30.02")]
+  [(.PE, "6.02"), (.PE, "29.01"), (.PE, "29.02"), (.PE, "29.03"), (.PE, "30.01"),
+   (.PE, "30.02")]
 
 /-- Aggravated robbery is robbery with something more. -/
 theorem aggravated_is_robbery (f : RobberyFacts) (h : aggravatedRobbery f = true) :
@@ -474,10 +488,16 @@ theorem no_violence_no_robbery (f : RobberyFacts) (h : f.harm.bodily = false)
     (ht : f.threatened = false) (hf : f.putInFear = false) : robbery f = false := by
   simp [robbery, s2902a1, s2902a2, h, ht, hf]
 
-/-- A theft thought of only after the violence is not robbery. -/
+/-- Without the intent to obtain or keep the property when the violence happened
+there is no robbery: a theft thought of only afterwards is not one. -/
 theorem afterthought_is_not_robbery (f : RobberyFacts) (h : f.intendedToGetOrKeep = false) :
     robbery f = false := by
   simp [robbery, s2902a1, s2902a2, theftNexus, h]
+
+/-- An entry with no culpable mental state is not burglary under (a)(3). -/
+theorem a3_needs_mental_state (f : BurglaryFacts) (v : Version) (h : f.entryMental = .none) :
+    s3002a3 f v = false := by
+  simp [s3002a3, h, Mental.atLeastReckless]
 
 /-- The current text is what the dated rules give from 1 September 1989. -/
 theorem robberyGradeOn_current (d : Day) (h : date 1989 9 1 ≤ d) (f : RobberyFacts) :
@@ -553,6 +573,12 @@ example :
         intentOnEntry := [{ theft := true }], committed := [{ theft := true }] }
     s3002a1 f = false ∧ s3002a3 f = true ∧ burglary { f with consentGiven := true } = false := by
   decide
+-- A theft inside a closed store: (a)(3) if the entry was reckless as to consent,
+-- not if it was only negligent.
+example :
+    let f : BurglaryFacts := { premises := closedStore, bodyInside := true,
+                               entryMental := .reckless, committed := [{ theft := true }] }
+    s3002a3 f = true ∧ s3002a3 { f with entryMental := .negligent } = false := by decide
 -- Entering a house to commit a misdemeanor assault: burglary only from 1 September 1999.
 example :
     let f : BurglaryFacts := { premises := house, bodyInside := true,
@@ -596,6 +622,26 @@ def knowledgeOfAge : OpenQuestion where
     disabled, under § 29.03(a)(3)?"
   assumed := "No: the person's actual age or condition is enough (`s2903a3`)."
 
+/-- § 29.02(a) asks for the course of theft and an intent about the property. The
+practice commentary, quoted in *Lane v. State* (Tex. Crim. App. 1989), also asks
+that the violence be for the purpose of the theft. -/
+def violenceForTheTheft : OpenQuestion where
+  sections := [(.PE, "29.02")]
+  question := "Must the violence or threat be for the purpose of the theft, or is it enough \
+    that it happens in the course of the theft while the actor intends to obtain or keep the \
+    property?"
+  assumed := "It is enough (`theftNexus`): the words of § 29.02(a) name no purpose for the \
+    violence, and Sorrells v. State, 343 S.W.3d 152 (Tex. Crim. App. 2011), holds that whether \
+    the assault was meant to facilitate the theft is not itself an element."
+
+/-- § 30.02(a)(3) names no culpable mental state. -/
+def mentalStateForEntry : OpenQuestion where
+  sections := [(.PE, "30.02"), (.PE, "6.02")]
+  question := "In a burglary under § 30.02(a)(3), is a reckless entry enough?"
+  assumed := "Yes, as § 6.02(c) is written (`s3002a3`). Day v. State, 532 S.W.2d 302 (Tex. \
+    Crim. App. 1976), n.1, says the entry must be knowing or intentional. Later authority was \
+    not checked."
+
 /-- The words "uses or exhibits". -/
 def usesOrExhibits : OpenQuestion where
   sections := [(.PE, "29.03")]
@@ -619,6 +665,8 @@ def drugTheftInDwelling : OpenQuestion where
   assumed := "Yes, as written: (c) applies \"except as provided in Subsection (c-1)\"."
 
 theorem knowledgeOfAge_settled : Settled knowledgeOfAge := sorry
+theorem violenceForTheTheft_settled : Settled violenceForTheTheft := sorry
+theorem mentalStateForEntry_settled : Settled mentalStateForEntry := sorry
 theorem usesOrExhibits_settled : Settled usesOrExhibits := sorry
 theorem unitOfBurglary_settled : Settled unitOfBurglary := sorry
 theorem drugTheftInDwelling_settled : Settled drugTheftInDwelling := sorry
