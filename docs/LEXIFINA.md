@@ -86,9 +86,11 @@ It finds real faults that nothing here looks for, and the answer for a part
 depends on parsing that the kernel would take on trust: indentation, lists run
 into a sentence, and which printing is meant. In order:
 
-1. Make `generate.paragraphs` read the `<div>` schedule rows (200 rows in 14
-   files). Today they are missing from the derived text, and so from every
-   check that reads it. The prototype works around this for itself only.
+1. Read the text that `generate.paragraphs` drops. Fee schedule rows laid out
+   as `<div>` are fixed in commit d10d06f, on branch `claude/angry-cori-cb3548`
+   (231 rows), not merged here. HTML tables are still dropped (152 tables in 87
+   sections, by that session's count). None of the cited sections behind a
+   "not there" or confirmed verdict here holds a table or an unread row.
 2. Promote the prototype: tests for the parsing cases it handles, and separate
    states for "leaves out a level" and "not there" so the first does not bury
    the second.
