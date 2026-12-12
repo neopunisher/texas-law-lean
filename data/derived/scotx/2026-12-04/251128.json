@@ -1,0 +1,76 @@
+{
+  "docket": ["25-1128"],
+  "name": "Shumway v. State",
+  "slug": "tex-2026-shumway-v-state",
+  "author": "per curiam",
+  "disposition": "Without merits briefing or oral argument the Court granted the petition, reversed the court of appeals' refusal of the permissive appeal, remanded and directed that court to accept the appeal under § 51.014(h).",
+  "facts": [
+    "For a highway project in Angelina County the State condemned twenty-four acres owned by Michael Shumway as trustee; the taking occurred February 28, 2018.",
+    "The only disputed question is the amount of adequate compensation, which depends on the property's value at the time of the taking.",
+    "Shumway's experts first relied on a FEMA map that mistakenly placed the property in a flood plain; FEMA later issued a corrected map showing it never was in one.",
+    "About six weeks before the then-scheduled trial the experts produced amended reports and were offered for further depositions; the State objected that discovery had closed.",
+    "The trial court excluded the new evidence, called the question close and all but dispositive, and certified a permissive interlocutory appeal on whether evidence of the property's physical condition on the date of taking, discovered after the taking but before trial, is admissible.",
+    "The court of appeals declined the appeal on October 22, 2025, reasoning that the standard for admitting expert evidence is well established."
+  ],
+  "issues": [
+    {
+      "id": "i1",
+      "question": "Did the certified order satisfy the requirements for a permissive interlocutory appeal, so that the court of appeals erred in declining it?",
+      "holding": "Yes. There is a substantial ground for difference of opinion on the controlling question and an immediate appeal may materially advance the litigation's termination.",
+      "rules": [
+        "Trial court may permit an appeal from an otherwise unappealable order if (1) it involves a controlling question of law with a substantial ground for difference of opinion AND (2) an immediate appeal may materially advance the ultimate termination of the litigation.",
+        "Party shows detailed argument for its position and that courts of at least some other jurisdictions treat the question differently -> substantial ground for difference of opinion.",
+        "Resolution will be nearly dispositive of what evidence the factfinder hears on the only disputed issue -> immediate appeal may materially advance termination.",
+        "It does not matter whether the question is classed as one of civil procedure, evidence or substantive constitutional law."
+      ],
+      "application": "Shumway argued in detail that the law accommodates the updated reports and cited conflicting out-of-state results; the evidence question is almost the only question in the case and nearly dispositive of value.",
+      "quote": "We hold merely that the trial court properly certified the question, that it satisfies the requirements of Section 51.014(d), and that the court of appeals should therefore address the question on the merits.",
+      "needs": ["d1", "d3"]
+    },
+    {
+      "id": "i2",
+      "question": "Should the Supreme Court decide the certified question itself or direct the court of appeals to accept the appeal?",
+      "holding": "Direct the court of appeals to accept the appeal; the Court could decide the merits but sees no reason to depart from its practice of not resolving issues in the first instance.",
+      "rules": [
+        "Supreme Court reviews a court of appeals' refusal of a permissive appeal de novo; if § 51.014(d) requirements are satisfied -> it may direct the court of appeals to accept the appeal.",
+        "General practice: the Supreme Court does not resolve issues in the first instance."
+      ],
+      "application": "The § 51.014(d) requirements were met and no sound reason was found to depart from ordinary practice.",
+      "quote": "It is this Court’s general practice to not resolve issues in the first instance.",
+      "needs": ["d2", "d4"]
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "d1",
+      "kind": "statute",
+      "cite": "Tex. Civ. Prac. & Rem. Code § 51.014(d)",
+      "pin": "",
+      "proposition": "A permissive interlocutory appeal requires a controlling question of law with substantial ground for difference of opinion and a possibility that immediate appeal will materially advance termination of the litigation."
+    },
+    {
+      "id": "d2",
+      "kind": "statute",
+      "cite": "Tex. Civ. Prac. & Rem. Code § 51.014(h)",
+      "pin": "",
+      "proposition": "The supreme court may review de novo a refusal to accept a permissive appeal and, if subsection (d) is satisfied, direct the court of appeals to accept it."
+    },
+    {
+      "id": "d3",
+      "kind": "court-rule",
+      "cite": "Tex. R. Civ. P. 168",
+      "pin": "",
+      "proposition": "The trial court may permit an appeal from an otherwise unappealable interlocutory order as provided by statute, stating the permission in the order with the controlling question and why appeal may advance termination."
+    },
+    {
+      "id": "d4",
+      "kind": "case",
+      "cite": "In re K.N., 741 S.W.3d 165 (Tex. 2026)",
+      "pin": "179",
+      "proposition": "The Supreme Court generally does not resolve issues in the first instance.",
+      "court": "Tex."
+    }
+  ],
+  "separate_opinions": [],
+  "disputed": "No clear error. Minor points: of the out-of-state cases offered as conflicting, the contrary one (Dicke) is described as holding a post-taking purchase offer inadmissible, which is not a ruling on after-discovered physical condition (the Court itself says Shumway argues the conflict 'whether accurately or not'); and the opinion does not separately analyze the 'controlling question of law' element of § 51.014(d)."
+}

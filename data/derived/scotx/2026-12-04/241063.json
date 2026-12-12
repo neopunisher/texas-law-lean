@@ -1,0 +1,97 @@
+{
+  "docket": ["24-1063"],
+  "name": "Orleans Harbour Homeowners Association, Inc. v. West Harbour, LLC",
+  "slug": "tex-2026-orleans-harbour-hoa-v-west-harbour",
+  "author": "Huddle",
+  "disposition": "Reversed the court of appeals in part (the HOA has an easement by estoppel limited to lake access, and no new trial is needed on adverse possession), remanded to the trial court to delete the general-recreational-use grant, correct the driveway description and consider both sides' attorney's fees, and affirmed in all other respects, including reinstatement of West Harbour's boundary counterclaim.",
+  "facts": [
+    "The HOA's members own condominiums on Lot 34, next to Lot 35 on Lake Austin; in the 1950s Lot 34's owners built a peninsula that was entirely on their side of the boundary.",
+    "By 1987 the bulkhead had deteriorated, and the HOA asked Lot 35's owners, the Depwes, for permission to build a new bulkhead a few feet north, on Lot 35's side.",
+    "Stanley Caskey, who attended the 1987 meeting, testified that the Depwes agreed to accommodate the HOA and that it could use two, three or four feet that apparently lay on Lot 35; he testified that most members left their boats on that side because the water was calmer.",
+    "The HOA's engineer signed a Memo of Meeting, not signed by the Depwes, stating the HOA could build the new wall without resistance or obstruction from them or other owners of Lot 35, and recorded it in the Travis County property records.",
+    "The HOA built the wider peninsula as part of a $350,000 bulkhead project, maintained and improved it for about thirty years, and its members fished and launched kayaks and paddleboards from its north side without objection from the Depwes.",
+    "Caskey and HOA president James Welch testified they believed the HOA had a permanent right and would have replaced the old bulkhead in place had they known access could be revoked.",
+    "Welch testified the peninsula was widened originally for the purpose of a repair and only eventually came to be used for recreation.",
+    "No sale of land ever occurred between the owners of Lot 34 and Lot 35 or their predecessors.",
+    "West Harbour acquired Lot 35 in 2018; its owner had notice of the Memo of Meeting and had seen someone trying to launch a sailboat from the north side before buying.",
+    "The HOA's members had long used a fenced driveway and parking area partly on Lot 35; the HOA moved the fence south in 2014, and it still encroached.",
+    "The parties stipulated that the Holt Carson Survey shows the true boundary, but the judgment attached the Delta Land Survey, which places the boundary differently and does not clearly say which fence line marks the adversely possessed tract.",
+    "The HOA conceded its adverse possession claim reaches only the 2014 fence line.",
+    "The jury found an easement by estoppel for access to the strip and Lake Austin and for general recreational use, and found adverse possession of the driveway tract.",
+    "The HOA sought dismissal of West Harbour's boundary-declaration counterclaim a few months before trial, saying it did not contend for a different line; West Harbour said that was the first time the HOA had admitted the line."
+  ],
+  "issues": [
+    {
+      "id": "i1",
+      "question": "Does an easement by estoppel require a seller/purchaser (vendor/vendee) relationship between the owners of the two tracts?",
+      "holding": "No; the lack of such a relationship, by itself, does not defeat the claim.",
+      "rules": [
+        "Easement by estoppel: inputs (owner of burdened estate represented an easement would be conveyed; holder believed it; holder relied on it to its detriment) -> easement exists if all three are true.",
+        "Input (no sale of property between the servient and dominant owners or predecessors) -> does not by itself defeat an easement by estoppel."
+      ],
+      "application": "Lot 34 was never bought from Lot 35's owners; that does not bar the HOA's claim.",
+      "quote": "We hold that such a relationship is not required and disapprove of the court of appeals cases suggesting that the absence of a seller/purchaser relationship, alone, defeats a claim of easement by estoppel.",
+      "needs": ["d1"]
+    },
+    {
+      "id": "i2",
+      "question": "Is there legally sufficient evidence of an easement by estoppel over the strip of peninsula on Lot 35?",
+      "holding": "Yes, for access to Lake Austin from the north side of the peninsula.",
+      "rules": [
+        "Legal insufficiency: finding fails only if (complete absence of evidence of a vital fact) or (the only evidence cannot be given weight) or (no more than a scintilla) or (evidence conclusively establishes the opposite); otherwise it stands.",
+        "All three estoppel elements (representation, belief, detrimental reliance) -> easement by estoppel.",
+        "The elements must coexist when the representation is made.",
+        "The factfinder may consider the parties' conduct in deciding whether a representation was made."
+      ],
+      "application": "Representation: Caskey's testimony, the recorded Memo of Meeting and the Depwes' later acquiescence while the HOA built and used the land. Belief: Caskey and Welch. Detrimental reliance: the HOA paid for the $350,000 bulkhead and about thirty years of upkeep instead of repairing in place. West Harbour did not claim lack of notice or other inequity.",
+      "quote": "Viewing the evidence as a whole, we conclude that sufficient evidence supports a finding that the HOA had an easement “to use the Disputed Peninsula Strip for access to . . . Lake Austin.”",
+      "needs": ["d1", "d2", "d3"]
+    },
+    {
+      "id": "i3",
+      "question": "Does the easement by estoppel extend to general recreational use of the strip?",
+      "holding": "No; there is legally insufficient evidence of any representation conveying a general recreational easement, so awarding it was an abuse of discretion.",
+      "rules": [
+        "Scope of an easement by estoppel = the landowner's representations, narrowed by the holder's actual uses in reasonable reliance, and narrowed further, if the land has been sold, by the purchaser's notice of those representations or uses at purchase.",
+        "Use not covered by a representation made when the easement was created -> outside the easement."
+      ],
+      "application": "Caskey mentioned no use beyond access to the water, the Memo of Meeting says nothing about recreation, and Welch conceded recreational use came later.",
+      "quote": "But there is no legally sufficient evidence of any intent to convey an easement for general recreational use.",
+      "needs": ["d1", "d2", "d3"]
+    },
+    {
+      "id": "i4",
+      "question": "Does a judgment whose land description conflicts with the stipulated boundary require a new trial on adverse possession?",
+      "holding": "The description is inadequate, but no new trial is required; the trial court must modify the judgment with an accurate metes and bounds description.",
+      "rules": [
+        "A judgment sufficiently describes land only if the tract can be identified with reasonable certainty, so that an officer executing a writ of possession can locate it without exercising judicial functions.",
+        "Inadequate description + correct boundary stipulated + claimant concedes the outer line + sufficient evidence of all adverse possession elements for that tract -> remand to modify the judgment, not for new trial."
+      ],
+      "application": "The attached Delta Land Survey contradicts the stipulated Holt Carson boundary and leaves the far fence line unclear; the record supports adverse possession from the true boundary to the 2014 fence line, which the HOA concedes is the limit of its claim.",
+      "quote": "We therefore remand this claim to the trial court with instructions to modify the judgment to reflect an accurate metes and bounds description.",
+      "needs": ["d4"]
+    },
+    {
+      "id": "i5",
+      "question": "Did the trial court properly dismiss West Harbour's counterclaim for a declaration of the boundary for lack of a justiciable controversy?",
+      "holding": "No; the boundary was genuinely disputed, so the counterclaim is reinstated for decision on the merits and on fees.",
+      "rules": [
+        "Justiciable controversy requires a real and substantial controversy involving genuine conflict of tangible interests, not merely a theoretical dispute.",
+        "A declaration that would resolve uncertainty about the parties' rights in a genuinely disputed boundary -> within the Declaratory Judgments Act's purpose."
+      ],
+      "application": "The boundary's location determined whether and how far the HOA had rights north of it, and the judgment itself used the wrong line, showing the matter stayed in dispute through trial.",
+      "quote": "We agree with the court of appeals that the trial court erred by dismissing West Harbour’s counterclaim for lack of jurisdiction.",
+      "needs": ["d5", "d6"]
+    }
+  ],
+  "dependencies": [
+    {"id": "d1", "kind": "case", "cite": "Boerschig v. Rio Grande Elec. Coop., Inc., ___ S.W.3d ___, 2026 WL 1468464 (Tex. May 22, 2026)", "pin": "*4, *5, *9", "proposition": "An easement by estoppel requires a representation, belief and detrimental reliance; conduct may show the representation; and scope is limited to the representations, narrowed by reliance uses and a purchaser's notice.", "court": "Tex."},
+    {"id": "d2", "kind": "case", "cite": "Goodenberger v. Ellis, 343 S.W.3d 536 (Tex. App.—Dallas 2011, pet. denied)", "pin": "541", "proposition": "The elements of easement by estoppel must coexist at the time the representation creating the alleged easement is made.", "court": "Tex. App."},
+    {"id": "d3", "kind": "case", "cite": "Crosstex N. Tex. Pipeline, L.P. v. Gardiner, 505 S.W.3d 580 (Tex. 2016)", "pin": "613", "proposition": "Defines when evidence is legally insufficient to support a finding and requires crediting favorable evidence a reasonable factfinder could credit.", "court": "Tex."},
+    {"id": "d4", "kind": "case", "cite": "Zobel v. Slim, 576 S.W.2d 362 (Tex. 1978)", "pin": "369", "proposition": "A judgment's land description is sufficient only if an officer executing a writ of possession can locate the tract with reasonable certainty without exercising judicial functions.", "court": "Tex."},
+    {"id": "d5", "kind": "statute", "cite": "Tex. Civ. Prac. & Rem. Code § 37.002(b)", "pin": "", "proposition": "The Uniform Declaratory Judgments Act exists to settle and afford relief from uncertainty about rights, status and legal relations."},
+    {"id": "d6", "kind": "case", "cite": "Bonham State Bank v. Beadle, 907 S.W.2d 465 (Tex. 1995)", "pin": "467", "proposition": "A justiciable controversy requires a real and substantial conflict of tangible interests, not a theoretical dispute.", "court": "Tex."}
+  ],
+  "separate_opinions": [],
+  "disputed": "The opinion quotes the court of appeals' alternative no-representation holding at 736 S.W.3d at 56, while its other pins put that court's easement discussion at 46-48 and its latest other pin is 55; the pin may be wrong."
+}

@@ -1,0 +1,206 @@
+{
+  "docket": ["25-0880", "25-0932"],
+  "name": "In re Liberty County Mutual Insurance Co.",
+  "slug": "tex-2026-in-re-liberty-county-mutual",
+  "author": "Hawkins",
+  "disposition": "The Court conditionally granted mandamus relief to Liberty County Mutual and ClaimTECH and remanded with directions to vacate the order denying their Rule 91a motions and to dismiss all claims against them.",
+  "facts": [
+    "Breyani Holman and her minor child were injured in a car collision and received care at Fairfield Emergency Room.",
+    "In exchange for medical services, Holman signed for herself and her child a consent-for-treatment form that irrevocably assigned to Fairfield all rights in benefits payable for Fairfield's services under policies insuring them and in benefits payable out of any third-party action against any other person, entity or policy under which she might be entitled to recover.",
+    "The form authorized Fairfield to release records, statements and other information about the admission to facilitate payment of the medical bills.",
+    "The form's financial responsibility clause said a third party, such as an auto insurance company, would be billed, and authorized direct payment to Fairfield.",
+    "The plaintiffs sued the other driver, who was insured by Liberty.",
+    "Without first consulting the plaintiffs, Liberty used its claims administrator ClaimTECH to negotiate a substantial discount with Fairfield and pay the remaining balances; the complained-of communications occurred in January 2023, before the plaintiffs sued Liberty's insured.",
+    "The plaintiffs sued Liberty and ClaimTECH on seven theories, including tortious interference with contract and invasion of privacy.",
+    "The petition did not mention or attach the consent form; Relators attached it to their answers and invoked it in Rule 91a motions.",
+    "The plaintiffs did not, in the Court's view, raise a fact dispute about the form or challenge its accuracy or authenticity; they disputed its legal effect and argued that it required consideration of evidence.",
+    "At oral argument in the Supreme Court the plaintiffs' counsel said only the tortious interference and privacy claims remained.",
+    "The trial court denied the Rule 91a motions without explanation and the First Court of Appeals summarily denied mandamus relief."
+  ],
+  "issues": [
+    {
+      "id": "i1",
+      "question": "May a trial court ruling on a Rule 91a motion consider an undisputed written instrument that the plaintiff's petition does not mention but the defendant attached to its answer?",
+      "holding": "Yes. The court must consider and give effect to the legal import of any undisputed Rule 59 instrument presented by either party at the pleadings stage.",
+      "rules": [
+        "Rule 91a motion + document attached to petition or answer: if it is a written instrument constituting, in whole or part, the claim sued on or the matter set up in defense, and is attached or filed and referred to as such -> it is part of the pleadings for all purposes and is not 'evidence' barred by Rule 91a.6.",
+        "Such an instrument: if no party disputes its execution, terms or authenticity and only its legal effect is contested -> the court must consider and give effect to it.",
+        "Instrument is ambiguous: if the ambiguity can be resolved only by determining disputed facts -> deny the motion and let discovery proceed.",
+        "Attachment is a factual assertion or proof offered to contradict the petition's allegations (for example an affidavit) -> it may not be considered; it waits for summary judgment or trial."
+      ],
+      "application": "The consent form is a written instrument attached to the answers as matter set up in defense; the plaintiffs did not object to its consideration or dispute its authenticity, and the only debate was its legal effect.",
+      "quote": "We hold today that in considering a Rule 91a motion to dismiss, the trial court must consider and give effect to the legal import of any undisputed instrument presented by either party at the pleadings stage.",
+      "needs": ["d1", "d2", "d3", "d4"]
+    },
+    {
+      "id": "i2",
+      "question": "Does the petition state a viable claim for tortious interference with contract when Relators paid Fairfield in the way the patients' signed instruments authorized?",
+      "holding": "No. Inducing Fairfield to do what it had a right to do is not actionable interference, and Relators were also legally justified as a matter of law.",
+      "rules": [
+        "Tortious interference requires a willful and intentional act of interference with an existing contract.",
+        "Defendant only induced a contract obligor to do what it had a right to do -> no actionable interference.",
+        "Defendant shows it was privileged to interfere (legal justification or excuse) -> claim defeated.",
+        "Cause of action barred by an established legal rule and no facts pleaded showing the rule does not apply -> no basis in law; dismissal is mandatory."
+      ],
+      "application": "The instruments gave Fairfield all rights in the benefits payable for its services, the right to bill the auto insurer and to accept direct payment, and Fairfield did exactly that; nothing required it to refuse payment from the insurer, and Liberty paid the holder of the right to payment in the manner the assignor had authorized.",
+      "quote": "Even if it was “induc[ed]” to do so by Relators, our precedents foreclose a finding of actionable interference.",
+      "needs": ["d1", "d5", "d7", "d8"]
+    },
+    {
+      "id": "i3",
+      "question": "Does the petition state a viable claim for invasion of privacy (intrusion) when the insurer and its claims administrator exchanged billing information with the provider to pay the bills?",
+      "holding": "No. An exchange of billing information for payment that statutes permit without the patient's authorization, and to which the patients consented, is not shown to be highly offensive to a reasonable person.",
+      "rules": [
+        "Intrusion requires an intentional intrusion on another's solitude, seclusion or private affairs that would be highly offensive to a reasonable person (objective standard).",
+        "Covered entity discloses protected health information to another covered entity (Health & Safety Code § 181.001(b)(2) or Insurance Code § 602.001) for payment or a § 602.053 insurance function -> no separate authorization required.",
+        "Exchange of billing information specifically permitted by statute without authorization and nothing more (no deception, no excess disclosure, no other use) -> not an actionable invasion of privacy.",
+        "Patient signed authorization to release information to facilitate payment and authorized direct payment by a third-party insurer -> disclosure within that consent is not highly offensive."
+      ],
+      "application": "Fairfield, Liberty and ClaimTECH (Liberty's agent or contractor) were covered entities; Fairfield disclosed billing information to get paid, and Relators' own purpose did not matter. The plaintiffs alleged no deception, excess disclosure or other use, and had signed the release and direct-payment authorization naming Liberty as insurer.",
+      "quote": "The plaintiffs have not persuaded us that a reasonable person would regard as “highly offensive” an exchange the law permits.",
+      "needs": ["d9", "d10", "d11", "d12"]
+    },
+    {
+      "id": "i4",
+      "question": "Does the assignment deprive the plaintiffs of constitutional standing, so that the courts lack subject-matter jurisdiction?",
+      "holding": "No. The no-injury argument based on the assignment goes to the merits; the plaintiffs alleged a pocketbook injury and a present injury, so jurisdiction is secure.",
+      "rules": [
+        "Assessing standing -> accept as valid the merits of the plaintiff's legal claims.",
+        "Question is whether the plaintiff satisfied what a statute or contract requires for recovery (including the effect of a contractual assignment) -> goes to right to relief, not jurisdiction.",
+        "Alleged injury exists today -> no constitutional ripeness problem."
+      ],
+      "application": "The plaintiffs alleged a diminished ability to recover from the other driver and an invasion of privacy, both present injuries.",
+      "quote": "Under these circumstances, the Relators’ no-injury argument goes to the merits, not subject-matter jurisdiction.",
+      "needs": ["d6"]
+    },
+    {
+      "id": "i5",
+      "question": "Are Relators entitled to mandamus relief from the denial of their Rule 91a motions?",
+      "holding": "Yes. The denial was a clear error and an ordinary appeal is not an adequate remedy because the motions would dispose of the entire case and the theory of suit is novel and clearly baseless.",
+      "rules": [
+        "Mandamus requires (1) a clear abuse of discretion or clear error and (2) no adequate remedy by appeal; the second is a high bar because the remedy is exceptional.",
+        "Clearly erroneous denial of a Rule 91a motion + burden of litigating baseless claims cannot be recovered on appeal + motions would dispose of the whole case (important, not required) + novel or untested and clearly baseless theory -> appeal inadequate.",
+        "Not every denial of a Rule 91a motion warrants mandamus review."
+      ],
+      "application": "The trial court had a nondiscretionary duty to dismiss; the motions would end the whole case, and counsel could cite no case holding a party liable for paying another's medical bills.",
+      "quote": "To declare mandamus relief unavailable in these circumstances risks denigrating Rule 91a’s core function and purpose contrary to the Legislature’s clear directive.",
+      "needs": ["d13", "d14", "d4"]
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "d1",
+      "kind": "court-rule",
+      "cite": "Tex. R. Civ. P. 91a.1",
+      "pin": "",
+      "proposition": "A cause of action has no basis in law if the allegations, taken as true with reasonable inferences, do not entitle the claimant to the relief sought, and may then be dismissed on motion."
+    },
+    {
+      "id": "d2",
+      "kind": "court-rule",
+      "cite": "Tex. R. Civ. P. 91a.6",
+      "pin": "",
+      "proposition": "The court may not consider evidence and decides the motion on the pleading of the cause of action together with any pleading exhibits permitted by Rule 59."
+    },
+    {
+      "id": "d3",
+      "kind": "court-rule",
+      "cite": "Tex. R. Civ. P. 59",
+      "pin": "",
+      "proposition": "Written instruments constituting the claim sued on or the matter set up in defense may be attached to a petition or answer and are then part of the pleading for all purposes."
+    },
+    {
+      "id": "d4",
+      "kind": "case",
+      "cite": "Bethel v. Quilling, Selander, Lownds, Winslett & Moser, P.C., 595 S.W.3d 651 (Tex. 2020)",
+      "pin": "655-56",
+      "proposition": "Rule 91a limits the factual inquiry to the plaintiff's pleadings but not the legal inquiry, so the defendant's pleadings may be considered to decide an affirmative defense.",
+      "court": "Tex."
+    },
+    {
+      "id": "d5",
+      "kind": "same-day",
+      "cite": "In re Simon Property Group L.P., ___ S.W.3d ___ (Tex. Dec. 4, 2026)",
+      "pin": "",
+      "proposition": "A cause of action lacks a basis in law if it is barred by an established legal rule and the plaintiff has not pleaded facts showing the rule does not apply, and the trial court must then dismiss it.",
+      "court": "Tex."
+    },
+    {
+      "id": "d6",
+      "kind": "case",
+      "cite": "Pike v. Tex. EMC Mgmt., LLC, 610 S.W.3d 763 (Tex. 2020)",
+      "pin": "774-75",
+      "proposition": "Whether a plaintiff has satisfied what a statute or contract requires for recovery goes to the right to relief, not to the court's jurisdiction.",
+      "court": "Tex."
+    },
+    {
+      "id": "d7",
+      "kind": "case",
+      "cite": "ACS Invs., Inc. v. McLaughlin, 943 S.W.2d 426 (Tex. 1997)",
+      "pin": "430",
+      "proposition": "Merely inducing a contract obligor to do what it has a right to do is not actionable interference.",
+      "court": "Tex."
+    },
+    {
+      "id": "d8",
+      "kind": "case",
+      "cite": "Sterner v. Marathon Oil Co., 767 S.W.2d 686 (Tex. 1989)",
+      "pin": "691",
+      "proposition": "Legal justification or excuse defeats tortious interference when the defendant shows it was privileged to interfere with the contract.",
+      "court": "Tex."
+    },
+    {
+      "id": "d9",
+      "kind": "case",
+      "cite": "Valenzuela v. Aquino, 853 S.W.2d 512 (Tex. 1993)",
+      "pin": "513",
+      "proposition": "Invasion of privacy by intrusion requires an intentional intrusion on solitude, seclusion or private affairs that would be highly offensive to a reasonable person.",
+      "court": "Tex."
+    },
+    {
+      "id": "d10",
+      "kind": "statute",
+      "cite": "Tex. Health & Safety Code § 181.001(b)(2)",
+      "pin": "",
+      "proposition": "A covered entity includes any person who for gain handles protected health information, including health care providers and payers, anyone who comes into possession of it, and their agents and contractors."
+    },
+    {
+      "id": "d11",
+      "kind": "statute",
+      "cite": "Tex. Health & Safety Code § 181.154(c)",
+      "pin": "",
+      "proposition": "The separate authorization otherwise required for electronic disclosure of protected health information is not required for disclosure to another covered entity for payment or a § 602.053 insurance function, or as otherwise authorized by law."
+    },
+    {
+      "id": "d12",
+      "kind": "statute",
+      "cite": "Tex. Ins. Code § 602.053",
+      "pin": "",
+      "proposition": "A covered entity may disclose nonpublic personal health information as necessary to perform listed insurance functions, including claims administration, adjustment and management."
+    },
+    {
+      "id": "d13",
+      "kind": "case",
+      "cite": "In re Prudential Ins. Co. of Am., 148 S.W.3d 124 (Tex. 2004)",
+      "pin": "135-36",
+      "proposition": "Mandamus requires, besides clear error, the lack of an adequate remedy by appeal, judged by weighing the benefits and detriments of exceptional review.",
+      "court": "Tex."
+    },
+    {
+      "id": "d14",
+      "kind": "case",
+      "cite": "In re Home Depot U.S.A., Inc., 735 S.W.3d 719 (Tex. 2026)",
+      "pin": "721",
+      "proposition": "Mandamus is appropriate to resolve untested legal theories presented through a denied Rule 91a motion.",
+      "court": "Tex."
+    }
+  ],
+  "separate_opinions": [
+    {
+      "author": "Busby (joined by Lehrmann and Devine)",
+      "kind": "dissent",
+      "point": "Rule 91a.6 bars unauthenticated forms attached to an answer as evidence, the forms do not clearly apply to the other driver's insurer (and the release provision was never raised), and granting mandamus for this denial makes such review the norm."
+    }
+  ],
+  "disputed": "(1) Part III.B says the plaintiffs irrevocably transferred 'to Relators' the right to the benefits Liberty paid, but the quoted assignment runs to Fairfield Emergency Room; the introduction likewise says the plaintiffs assigned the claims they now assert, while the quoted text assigns benefits. (2) Part III.A.2 quotes the Rule 59 words 'constituting, in whole or in part, the claim sued on, or the matter set up in defense' and cites Rule 91a.6. (3) The form is called 'Consent for Treatment' and then 'Consent to Treatment', and the 'financial responsibility clause' is later called the 'payment and debt collection' agreement. (4) The release is quoted as 'to facilitate the payment' and later as 'to facilitate in the payment'. (5) Footnote 7 quotes Rule 194.2 with 'or, in lieu thereof, an authorization', which is not the wording of the current rule in data/derived/text/TRCP.jsonl. (6) § 181.154 governs electronic disclosure and the opinion does not say whether these communications were electronic; it also does not mention § 181.154(e), which makes the section inapplicable to an Insurance Code covered entity that is not a HIPAA covered entity. (7) The dissent says no party ever invoked the authorization-to-release provision on which the majority partly relies."
+}

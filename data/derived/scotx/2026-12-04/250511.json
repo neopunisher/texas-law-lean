@@ -1,0 +1,95 @@
+{
+  "docket": ["25-0511"],
+  "name": "Zurich American Insurance Co. v. Burlington Northern & Santa Fe Railway Co.",
+  "slug": "tex-2026-zurich-american-v-bnsf",
+  "author": "Bland",
+  "disposition": "Reversed the court of appeals in part and remanded with instructions to render judgment that BNSF exhausted the three policies' liability limits, agreeing that each policy period's emissions are one accident or occurrence and that Zurich cannot recoup defense costs, and leaving attorney's fees to the trial court.",
+  "facts": [
+    "W.R. Grace and BNSF built a vermiculite loading facility in Libby, Montana in 1950; Grace agreed to indemnify BNSF and bought three three-year Zurich policies in 1965, 1968 and 1971.",
+    "Each policy has limits of $100,000 per person and $500,000 per accident or occurrence, the $500,000 being Zurich's total liability for bodily injury to two or more persons from any one accident or occurrence.",
+    "The 1965 policy covers damages for bodily injury caused by accident and arising out of the premises hazards, and as to insurance afforded Zurich must defend any suit, with defense amounts payable in addition to the applicable limit of liability.",
+    "The 1968 and 1971 policies cover bodily injury caused by an occurrence, defined as an accident including injurious exposure to conditions, and deem all injury from continuous or repeated exposure to substantially the same general conditions one occurrence.",
+    "Libby claimants (the Lewis, Old McGarvey and New McGarvey claims) allege asbestos-contaminated vermiculite dust from BNSF's operations, including the loading facility, caused asbestosis, mesothelioma and lung cancer through exposure.",
+    "Grace filed bankruptcy in 2001; BNSF tendered claims to Zurich beginning in 2006 and Zurich agreed to defend.",
+    "In 2012 BNSF, Zurich and other insurers agreed to an $18 million fund resolving over one thousand Libby claims in exchange for releases; Zurich paid $5.4 million, which it says is $4.5 million of indemnity ($500,000 over nine policy periods) plus $900,000 of defense costs.",
+    "The settlement does not allocate payments to policies, also covered potential extra-contractual liability, and bars its use as a concession of, or proof of, any coverage theory.",
+    "Zurich told BNSF the policies were exhausted but kept defending new Libby suits, sending at least one letter reserving a right to recoup defense costs.",
+    "No policy provides a right to recoup defense costs, and BNSF did not expressly agree to repay them.",
+    "Zurich told the trial court there were no material differences between Texas and Montana law and that Texas law should apply."
+  ],
+  "issues": [
+    {
+      "id": "i1",
+      "question": "Under the 1965 policy, is each claimant's exposure a separate accident?",
+      "holding": "No; the prolonged exposure to asbestos in the environment is one accident during a policy period, so the $500,000 multiple-claimant cap applies.",
+      "rules": [
+        "Accident: a fortuitous, unexpected and unintended event; intentional torts are not accidents.",
+        "Deliberate act performed negligently whose effect is not the intended or expected result (result would differ had the act been done correctly) -> accident.",
+        "Two or more persons claim bodily injury from any one accident -> total liability capped at the per-accident limit."
+      ],
+      "application": "The loading operations were deliberate and expected; what was accidental was the unintended release of latent asbestos over a sustained period. The claimants' theory is cumulative exposure in the ambient environment. 'By accident' does not require a discrete event.",
+      "quote": "Under the 1965 policy, all Libby claimants pleaded multiple claims of bodily injury from continuous exposures arising “by accident.” The $500,000 per-accident cap applies when two or more persons claim bodily injury from “any one accident.” The accident is prolonged exposure to asbestos in the environment.",
+      "needs": ["d1"]
+    },
+    {
+      "id": "i2",
+      "question": "Under the 1968 and 1971 policies, is the claimants' exposure one occurrence?",
+      "holding": "Yes; the claims arise out of substantially the same general conditions and are one occurrence, subject to the $500,000 annual cap.",
+      "rules": [
+        "Policy deems all bodily injury from continuous or repeated exposure to substantially the same general conditions one occurrence -> one per-occurrence limit applies to all such claimants.",
+        "Differences in claimants' occupations, places and times of exposure do not create separate occurrences when the unexpected, unintended event from the insured's standpoint is the same."
+      ],
+      "application": "Every claimant alleges exposure to asbestos discharged by the loading facility's business operations, whether miner, logger, railroad worker or resident.",
+      "quote": "The Libby claims arise out of “substantially the same general conditions” and therefore “shall be considered as arising out of one occurrence” under the 1968 and 1971 policies. Thus, the $500,000 annual cap applies.",
+      "needs": []
+    },
+    {
+      "id": "i3",
+      "question": "Does the 1965 policy require Zurich to keep defending after it has paid the liability limits?",
+      "holding": "No; the duty to defend ends when the liability obligation ends through payment of the limits.",
+      "rules": [
+        "Defense duty attaches to 'such insurance as is afforded' -> duty exists only while liability coverage remains.",
+        "'In addition to the applicable limit' -> defense costs do not erode limits while the duty exists; it does not extend the duty past exhaustion."
+      ],
+      "application": "Once Zurich paid the limits, no insurance was afforded, so no further defense costs are owed; cases about tendering limits into court or applying New York law are distinguishable.",
+      "quote": "When Zurich’s liability obligation terminated due to payment of policy limits, its duty to defend terminated as well and no further defense costs are owed.",
+      "needs": []
+    },
+    {
+      "id": "i4",
+      "question": "Did Zurich prove as a matter of law that the limits were exhausted by the 2012 settlement?",
+      "holding": "Yes.",
+      "rules": [
+        "Insurer bears the burden to plead and prove policy limitations, including exhaustion of per-occurrence caps.",
+        "Insurer's settlement of claims against the insured for the limits of liability -> evidence of exhaustion.",
+        "Insurer may exhaust limits in a settlement with some but not all claimants.",
+        "No policy term requires the settlement to declare exhaustion or allocate payments, or bars the insurer from obtaining releases for itself too -> those features do not defeat the showing.",
+        "Movant meets its summary-judgment burden and the other side adduces no contrary evidence -> exhaustion established as a matter of law."
+      ],
+      "application": "BNSF does not dispute that Zurich paid $5.4 million to Libby claimants for BNSF's release; offering the settlement to prove payment is not offering it to prove coverage; BNSF received the benefit of the limits and offered no contrary evidence.",
+      "quote": "Zurich met its burden to show exhaustion and BNSF did not adduce contrary evidence.",
+      "needs": ["d2", "d3"]
+    },
+    {
+      "id": "i5",
+      "question": "May Zurich recoup the defense costs it advanced after exhaustion under a unilateral reservation of rights?",
+      "holding": "No; without policy language permitting recoupment, Zurich has no such right.",
+      "rules": [
+        "Policy gives no recoupment right + insurer sends unilateral reservation-of-rights letter -> the letter is only an offer to amend the contract.",
+        "Silence, inaction or continued acceptance of a defense is not assent to that offer -> no recoupment."
+      ],
+      "application": "Zurich points to no policy provision and relies on BNSF's continued acceptance of defense payments after the letters, which is not acceptance of a repayment condition.",
+      "quote": "Absent policy language permitting it, we hold that Zurich has no right to recoup defense costs it advanced on BNSF’s behalf.",
+      "needs": ["d4", "d5"]
+    }
+  ],
+  "dependencies": [
+    {"id": "d1", "kind": "case", "cite": "Lamar Homes, Inc. v. Mid-Continent Cas. Co., 242 S.W.3d 1 (Tex. 2007)", "pin": "8", "proposition": "An accident is a fortuitous, unexpected and unintended event, and a deliberate act performed negligently is an accident if its effect is not the intended or expected result.", "court": "Tex."},
+    {"id": "d2", "kind": "case", "cite": "Ulico Cas. Co. v. Allied Pilots Ass'n, 262 S.W.3d 773 (Tex. 2008)", "pin": "778", "proposition": "An insurer bears the burden to plead and prove policy limitations.", "court": "Tex."},
+    {"id": "d3", "kind": "case", "cite": "Tex. Farmers Ins. Co. v. Soriano, 881 S.W.2d 312 (Tex. 1994)", "pin": "315", "proposition": "An insurer may exhaust policy limits in a settlement with some but not all claimants.", "court": "Tex."},
+    {"id": "d4", "kind": "case", "cite": "Tex. Ass'n of Cntys. Cnty. Gov't Risk Mgmt. Pool v. Matagorda Cnty., 52 S.W.3d 128 (Tex. 2000)", "pin": "131-32", "proposition": "A unilateral reservation-of-rights letter is only an offer to amend the policy, and silence or inaction is not consent to it.", "court": "Tex."},
+    {"id": "d5", "kind": "case", "cite": "Excess Underwriters at Lloyd's, London v. Frank's Casing Crew & Rental Tools, Inc., 246 S.W.3d 42 (Tex. 2008)", "pin": "50-51", "proposition": "Texas does not follow the rule that a reservation-of-rights letter plus the insured's acceptance of a defense entitles the insurer to reimbursement of defense costs.", "court": "Tex."}
+  ],
+  "separate_opinions": [],
+  "disputed": "The introduction says Zurich settled for an amount exceeding the $4.5 million total, and the conclusion says it tendered more than $4.5 million, but Zurich's own breakdown of the $5.4 million is exactly $4.5 million of indemnity plus $900,000 of defense costs, which the 1965 policy puts outside the limits. Part III says the Court rejected a nearly identical 'agreement' in Matagorda County where 'argument' is evidently meant."
+}

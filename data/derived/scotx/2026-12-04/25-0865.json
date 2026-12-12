@@ -1,0 +1,173 @@
+{
+ "docket": ["25-0865"],
+ "name": "In re Ford Motor Co.",
+ "slug": "tex-2026-in-re-ford-motor",
+ "author": "Bland",
+ "disposition": "The Court conditionally granted mandamus, directing the trial court to vacate its order denying Ford's Rule 91a motion and to grant it.",
+ "facts": [
+  "The facts are those pleaded in Cweren's first amended petition; he did not amend after Ford moved to dismiss under Rule 91a.",
+  "After seeing Ford advertisements touting services at its licensed dealers, Cweren went to the Russell & Smith Ford dealer in 2024 for service on his 2012 Ford Expedition.",
+  "The dealer quoted $11,632.42 and ultimately charged $4,990.45, including $713.43 for a clock spring replacement; the steering noise returned.",
+  "A dealer technician had asked Ford about the noise and Ford said a clock spring replacement was needed; Cweren learned of this only after agreeing to and paying for the repair. He did not plead that Ford sold the part or that it malfunctioned.",
+  "Dealer employees yelled at, advanced on, and threatened Cweren; he did not allege that any of them was a Ford employee.",
+  "The only other allegations about Ford were that it advertised the benefits of Ford dealerships, including pickup and delivery, 'lured' customers, failed to take proper action against the dealership, and on its website recommended contacting a person not connected to any claim.",
+  "Cweren sued Ford, the dealer, and its employees for breach of contract, fraud, fraudulent nondisclosure, DTPA violations, and assault, and alleged Ford was vicariously liable.",
+  "Ford moved to dismiss under Rule 91a; the trial court denied the motion and the court of appeals denied mandamus."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Do the pleadings state a basis in law for holding Ford vicariously liable for the dealer's conduct?",
+   "holding": "No. No facts were pleaded showing an employment relationship or that Ford controlled, directed, authorized, or ratified the dealer's conduct, and none support a violation of the statutory ban on manufacturer control of dealers.",
+   "rules": [
+    "Inputs: allegations taken as true with reasonable inferences -> a cause of action has no basis in law if they do not entitle the claimant to the relief sought, and must then be dismissed.",
+    "Inputs: conclusory legal statement without pleaded facts (including boilerplate that acts were done with defendant's authorization or ratification) -> insufficient.",
+    "Inputs: vicarious liability claim -> plaintiff must plead facts showing the defendant exercised control over the actor with respect to the conduct at issue; advertising for, or giving requested repair advice to, a dealer does not show control.",
+    "Inputs: vehicle manufacturer, franchised dealer of its vehicle type -> the manufacturer may not operate, control, or act as the dealer (subject to statutory exceptions); no violation is inferred without supporting facts."
+   ],
+   "application": "The six allegations about Ford show advertising and advice only; nobody at the dealer is pleaded to be a Ford employee, and no facts support a conclusion that Ford violated the Occupations Code.",
+   "quote": "Without facts alleging an employment relationship or other indicia of vicarious liability, we hold the vicarious liability claim has no basis in law.",
+   "needs": ["d1", "d2", "d3", "d4", "d5"]
+  },
+  {
+   "id": "i2",
+   "question": "Do the pleadings state a breach-of-contract claim against Ford based on its advertisements?",
+   "holding": "No. The advertisements as pleaded contain no offer by Ford to do anything, so there is no contract with Ford.",
+   "rules": [
+    "Inputs: valid contract, plaintiff performed or tendered, defendant breached, damages -> all required.",
+    "Inputs: communication said to be an offer, whether it shows the speaker's intent to act in a specific way on the offeree's performance -> if not, no offer and no contract."
+   ],
+   "application": "The advertisements promote actions by dealers (pickup and delivery) and communicate no intent by Ford to perform.",
+   "quote": "Without a communication of Ford’s intent to perform, there is no offer and no contract with Ford.",
+   "needs": ["d1", "d6"]
+  },
+  {
+   "id": "i3",
+   "question": "Do the pleadings state fraud or fraud-by-nondisclosure claims against Ford?",
+   "holding": "No. Cweren pleaded no justifiable reliance on any Ford representation or omission.",
+   "rules": [
+    "Inputs: false material representation, knowledge or recklessness, intent to induce reliance, actual and justifiable reliance, resulting injury -> all required for fraud.",
+    "Inputs: information the plaintiff did not know of when he acted -> no actual reliance.",
+    "Inputs: fraud by nondisclosure without pleaded reliance on the omitted disclosure -> no basis in law."
+   ],
+   "application": "Cweren used the pickup and delivery Ford advertised, chose the dealer after interviewing its own employees and because of its mechanics, and did not know of Ford's advice when he agreed to the repair; he did not plead Ford sold him goods or services.",
+   "quote": "Without pleaded reliance on either an omitted disclosure or a representation, both fraud claims lack a basis in law.",
+   "needs": ["d1", "d7"]
+  },
+  {
+   "id": "i4",
+   "question": "Do the pleadings state a DTPA claim against Ford, an upstream manufacturer?",
+   "holding": "No. The pleadings do not show Cweren was a consumer as to Ford or that Ford's conduct occurred in connection with his consumer transaction.",
+   "rules": [
+    "Inputs: whether the plaintiff sought or acquired goods or services by purchase or lease -> consumer status (subject to the statute's business-consumer exclusion).",
+    "Inputs: upstream manufacturer, whether its misrepresentations were communicated to the consumer and its deceptive conduct occurred in connection with the consumer transaction -> if not, not liable under the DTPA; contractual privity is not required.",
+    "Inputs: DTPA claim against several defendants -> consumer must show each violated a specific provision and that the violation was a producing cause of injury."
+   ],
+   "application": "Ford did not install or manufacture the clock spring or sell repair services, and its advice to the mechanic was not relayed to Cweren until after the transaction; this is weaker than the manufacturer's involvement held insufficient in Amstadt.",
+   "quote": "Cweren’s allegations are insufficient to show his consumer status with respect to Ford.",
+   "needs": ["d1", "d8", "d9"]
+  },
+  {
+   "id": "i5",
+   "question": "Do the pleadings state an assault claim against Ford?",
+   "holding": "No. The assault alleged was by dealer employees and no facts make Ford vicariously liable for them.",
+   "rules": [
+    "Inputs: assault by another's employee -> defendant liable only if vicarious liability is pleaded with facts (and facts that overcome the statutory prohibition on manufacturer control)."
+   ],
+   "application": "Cweren pleaded threats of imminent bodily injury by dealer employees but no facts tying them to Ford.",
+   "quote": "Cweren has not pleaded facts demonstrating that Ford is vicariously liable for the conduct of the dealer’s employees or that overcome the Occupations Code’s prohibition of it.",
+   "needs": ["d3", "d4"]
+  },
+  {
+   "id": "i6",
+   "question": "Is mandamus available to correct the denial of the Rule 91a motion?",
+   "holding": "Yes. The claims against Ford lack a basis in law and the benefits of mandamus outweigh the detriments, particularly for an untested liability theory inconsistent with a statute.",
+   "rules": [
+    "Inputs: trial court denies a meritorious Rule 91a motion -> abuse of discretion.",
+    "Inputs: benefits versus detriments of continuing fatally flawed proceedings, likelihood of recurrence -> appeal is inadequate and mandamus proper when benefits outweigh detriments."
+   ],
+   "application": "The theory that a manufacturer answers for a dealer's conduct is untested, inconsistent with the Occupations Code, and worth deciding before resources are spent; Cweren had the chance to replead.",
+   "quote": "In the Rule 91a context, mandamus relief is a proper vehicle to evaluate untested new liability theories before courts expend judicial resources on a case lacking legal merit.",
+   "needs": ["d10"]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "court-rule",
+   "cite": "Tex. R. Civ. P. 91a.1",
+   "proposition": "A cause of action has no basis in law if the allegations, taken as true with reasonable inferences, do not entitle the claimant to the relief sought, and may be dismissed on motion."
+  },
+  {
+   "id": "d2",
+   "kind": "case",
+   "cite": "In re First Rsrv. Mgmt., L.P., 671 S.W.3d 653 (Tex. 2023)",
+   "pin": "663",
+   "proposition": "Legal accusations of control without factual allegations of how control was taken and exercised do not state a cause of action with a basis in law (same rule also cited to same-day In re Simon Prop. Grp.).",
+   "court": "Tex."
+  },
+  {
+   "id": "d3",
+   "kind": "case",
+   "cite": "Painter v. Amerimex Drilling I, Ltd., 561 S.W.3d 125 (Tex. 2018)",
+   "pin": "131, 138",
+   "proposition": "There is generally no duty to control another; vicarious liability is an exception that the plaintiff must prove, turning on control.",
+   "court": "Tex."
+  },
+  {
+   "id": "d4",
+   "kind": "statute",
+   "cite": "Tex. Occ. Code § 2301.476",
+   "pin": "(c)(2)(A)(i), (c)(3)(A)(i)",
+   "proposition": "Except as the section provides, a manufacturer may not directly or indirectly operate, control, or act in the capacity of a franchised dealer for its type of motor vehicle."
+  },
+  {
+   "id": "d5",
+   "kind": "case",
+   "cite": "In re Home Depot U.S.A., Inc., 735 S.W.3d 719 (Tex. 2026)",
+   "pin": "725-26",
+   "proposition": "Silence does not support an inference of unlawful conduct, and Rule 91a does not permit courts to infer misconduct without supporting factual allegations.",
+   "court": "Tex."
+  },
+  {
+   "id": "d6",
+   "kind": "case",
+   "cite": "City of Houston v. Williams, 353 S.W.3d 128 (Tex. 2011)",
+   "pin": "138",
+   "proposition": "An offer must show an intent to act in a specific way upon completion of the offeree's performance.",
+   "court": "Tex."
+  },
+  {
+   "id": "d7",
+   "kind": "case",
+   "cite": "Ernst & Young, L.L.P. v. Pac. Mut. Life Ins. Co., 51 S.W.3d 573 (Tex. 2001)",
+   "pin": "577",
+   "proposition": "Fraud requires a material false representation, scienter, intent to induce reliance, and actual and justifiable reliance causing injury.",
+   "court": "Tex."
+  },
+  {
+   "id": "d8",
+   "kind": "case",
+   "cite": "Amstadt v. U.S. Brass Corp., 919 S.W.2d 644 (Tex. 1996)",
+   "pin": "649-52",
+   "proposition": "An upstream manufacturer is not liable under the DTPA unless its deceptive conduct occurred in connection with the consumer's transaction and was communicated to the consumer.",
+   "court": "Tex."
+  },
+  {
+   "id": "d9",
+   "kind": "statute",
+   "cite": "Tex. Bus. & Com. Code § 17.45(4)",
+   "proposition": "A consumer is one who seeks or acquires goods or services by purchase or lease (excluding large business consumers)."
+  },
+  {
+   "id": "d10",
+   "kind": "case",
+   "cite": "In re Essex Ins. Co., 450 S.W.3d 524 (Tex. 2014) (per curiam)",
+   "pin": "528",
+   "proposition": "There is no adequate remedy by appeal when the benefits of mandamus outweigh the detriments of continuing fatally flawed proceedings.",
+   "court": "Tex."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": "Footnote 48 cites Occupations Code § 2301.476(c)(2)(a)(i) with a lowercase 'a'; the statute's subparagraph is (c)(2)(A)(i), as cited elsewhere in the opinion."
+}

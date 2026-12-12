@@ -31,6 +31,7 @@ finding.
 Run from the project root; needs `lake build TxLaw.Rules TxLaw.Rules.Theft TxLaw.Cases.Harness`.
 """
 import collections
+import concurrent.futures
 import json
 import os
 import pathlib
@@ -445,7 +446,8 @@ def report(slug, records, errors):
     if not claims:
         L.append("None. Add a `#claim` for each charge, ruling, amount or deadline in the case.")
     for c in claims:
-        mark = {"proved": "✓ proved", "computed": "✓ holds (computed)", "fails": "✗ **fails**"}[c["status"]]
+        mark = {"proved": "✓ proved", "computed": "✓ holds (computed)", "fails": "✗ **fails**",
+                "disputed": "≠ disputed: the text does not give what the court said"}[c["status"]]
         if c.get("rejected"):
             mark = {"proved": "✓ rejected by the court; the rules agree", "computed": "✓ rejected; the rules agree (computed)",
                     "fails": "✗ **rejected by the court, but the rules give it**"}[c["status"]]
@@ -453,9 +455,12 @@ def report(slug, records, errors):
             mark = "◌ not covered: the dated rule has no version for this day"
         elif c.get("stale"):
             mark = {"fails": "◌ stale, fails under today's text", "proved": "◌ stale, holds under today's text",
+                    "disputed": "◌ stale, disputed under today's text",
                     "computed": "◌ stale, holds under today's text"}[c["status"]]
         L.append(f"- {mark}: {c['label']}  \n  `{c['statement']}`")
-        if c["status"] == "fails" and "lhs" in c and not c.get("rejected"):
+        if c.get("disputed"):
+            L.append(f"  — why: {c['disputed']}")
+        if c["status"] in ("fails", "disputed") and "lhs" in c and not c.get("rejected"):
             L.append(f"  — the rules give `{value_short(c['lhs'])}`, the claim says `{value_short(c['rhs'])}`")
         elif "lhs" in c and c.get("rejected"):
             L.append(f"  — the rules give `{value_short(c['lhs'])}`; the rejected result was `{value_short(c['rhs'])}`")
@@ -478,6 +483,10 @@ def report(slug, records, errors):
             L += ["", "**The text gives more than one answer:**", ""]
             for name, vals in cf:
                 L.append(f"- `{short(name)}` holds for {', '.join('`.' + v + '`' for v in vals)}")
+        if b.get("invalidations"):
+            L += ["", "**Words a court has held invalid** (the rows below read the text; "
+                  "these holdings say whether it can be enforced):", ""]
+            L += [f"- {i['describe']}" for i in b["invalidations"]]
         L += ["", "| rule | result | what it is |", "|---|---|---|"]
         for r in b["rows"]:
             name = short(r["name"]).split(".", 1)[-1] if "." in short(r["name"]) else short(r["name"])
@@ -513,12 +522,14 @@ def cmd_check(args):
         paths = [p if p.suffix == ".lean" else CASES / args[0] / "Case.lean"]
     bad = 0
     catalog = load_catalog()
+    paths = [p.resolve() for p in paths]
     for path in paths:
-        path = path.resolve()
         if not path.exists():
             sys.exit(f"no {path}")
+    with concurrent.futures.ThreadPoolExecutor(min(8, os.cpu_count() or 1)) as pool:
+        ran = list(pool.map(run_case, paths))
+    for path, (records, errors) in zip(paths, ran):
         slug = path.parent.name
-        records, errors = run_case(path)
         records = attach_dates(records, catalog)
         text, summary = report(slug, records, errors)
         (path.parent / "report.md").write_text(text + "\n")
@@ -562,19 +573,22 @@ def cmd_index(_args):
          "governing date: a finding to investigate (the case's `case.md` has an analysis)",
          "- **stale**: the claim reads today's text, and a cited section was amended after the "
          "governing date; not counted until the block has a dated rule for that amendment", ""]
-    findings, uncovered = [], []
+    findings, uncovered, disputes = [], [], []
     stale_by_block, rows = collections.defaultdict(lambda: collections.defaultdict(set)), []
     for slug, title, r in cases:
         cl = [x for x in r["records"] if x["kind"] == "claim"]
-        n_ok = sum(1 for x in cl if x["status"] != "fails" and not x.get("stale"))
+        n_ok = sum(1 for x in cl if x["status"] in ("proved", "computed") and not x.get("stale"))
+        n_disp = sum(1 for x in cl if x["status"] == "disputed" and not x.get("stale"))
         n_fail = sum(1 for x in cl if x["status"] == "fails" and not x.get("stale") and not x.get("uncovered"))
         n_stale = sum(1 for x in cl if x.get("stale") or x.get("uncovered"))
         blocks = sorted({short(m) for x in r["records"] if x["kind"] == "rules" for m in [x["module"]]})
         date = next((x.get("iso") for x in r["records"] if x["kind"] == "date"), "")
         comp = "" if r["summary"]["compiled"] else " **(does not compile)**"
         rows.append(f"| [{slug}]({slug}/report.md) | {title}{comp} | {date or ''} | {', '.join(blocks)} | "
-                    f"{n_ok} | {n_fail} | {n_stale} |")
+                    f"{n_ok} | {n_fail} | {n_disp} | {n_stale} |")
         for x in cl:
+            if x["status"] == "disputed" and not x.get("stale"):
+                disputes.append(f"- [{slug}]({slug}/case.md): {x['label']}: {x['disputed']}")
             if x.get("uncovered"):
                 uncovered.append(f"- [{slug}]({slug}/case.md): {x['label']} ({date})")
             elif x["status"] == "fails" and not x.get("stale"):
@@ -586,6 +600,9 @@ def cmd_index(_args):
                 for m in x.get("modules", []):
                     stale_by_block[short(m)][(a["effective"], a["bill"] or "(act)")].add(slug)
     L += ["## Findings: claims that fail", ""] + (findings or ["None."]) + [""]
+    L += ["## Disputed: the court said one thing, the text gives another", "",
+          "Recorded with `#disputed`, with the reason. Each one fails the check if a "
+          "block starts giving the court's answer.", ""] + (disputes or ["None."]) + [""]
     L += ["## Not covered: a dated rule with no version for the day", ""] + (uncovered or ["None."]) + [""]
     L += ["## Blocks that need dated rules", "",
           "Amendments that made a claim stale, by block, with the cases they affect. "
@@ -597,8 +614,8 @@ def cmd_index(_args):
         affected = set().union(*acts.values())
         L.append(f"- **{blk}** ({len(affected)} cases): " + "; ".join(
             f"{eff} {bill} ({len(sl)})" for (eff, bill), sl in sorted(acts.items())))
-    L += ["", "## All cases", "", "| case | title | governing date | blocks | ✓ | ✗ | stale |",
-          "|---|---|---|---|---|---|---|"] + rows
+    L += ["", "## All cases", "", "| case | title | governing date | blocks | ✓ | ✗ | ≠ | stale |",
+          "|---|---|---|---|---|---|---|---|"] + rows
     tri = sorted((CASES / "triage").glob("*.md"))
     if tri:
         n = sum(max(0, len([l for l in t.read_text().splitlines() if l.startswith("|")]) - 2) for t in tri)

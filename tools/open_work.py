@@ -110,7 +110,7 @@ def main(root):
     failing = [(s, c) for s, c in claims if c.get("status") == "fails" and not c.get("stale") and not c.get("uncovered")]
     not_covered = [(s, c) for s, c in claims if c.get("uncovered")]
     stale = [(s, c) for s, c in claims if c.get("stale")]
-    holding = [(s, c) for s, c in claims if c.get("status") != "fails" and not c.get("stale")]
+    holding = [(s, c) for s, c in claims if c.get("status") in ("proved", "computed") and not c.get("stale")]
 
     L = []
     add = L.append

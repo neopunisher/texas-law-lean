@@ -1,0 +1,104 @@
+{
+ "docket": [
+  "26-0127"
+ ],
+ "name": "Canada v. Sherman",
+ "slug": "tex-2026-canada-v-sherman",
+ "author": "Lehrmann",
+ "disposition": "Answering the Fifth Circuit's certified question, the Court held that Business Organizations Code § 101.112 does not make an LLC membership interest exempt property in a federal bankruptcy proceeding.",
+ "facts": [
+  "William Canada filed a voluntary Chapter 7 bankruptcy petition.",
+  "He claimed his 70% membership interest in DAD Drilling, LLC as exempt from the estate under Tex. Bus. Orgs. Code § 101.112.",
+  "DAD Drilling has one other member, its sole asset is stock in an Irish semiconductor company, and it has never made a distribution.",
+  "The trustee, Daniel Sherman, timely objected; the bankruptcy court held the interest not exempt and the federal district court affirmed (2025).",
+  "The Fifth Circuit certified the question (167 F.4th 280, 2026)."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Does § 101.112 make an LLC membership interest exempt property in a federal bankruptcy proceeding?",
+   "holding": "No. Section 101.112 gives judgment creditors a limited remedy (the charging order) and is not itself an exemption law.",
+   "rules": [
+    "Bankruptcy filed -> estate includes all legal or equitable interests of the debtor in property; debtor may exempt property only under federal law or the law of the domicile state.",
+    "Judgment creditor seeks to satisfy a judgment from a debtor's LLC membership interest -> charging order is the exclusive remedy, giving only the right to receive distributions; the lien may not be foreclosed.",
+    "§ 101.112 may not be construed to deprive a member of exemption laws applicable to the interest -> the section presupposes exemptions come from elsewhere and is not itself one.",
+    "No statute affirmatively designates the property as exempt or not subject to process (LLC interest is not in Prop. Code § 42.002) -> the interest is not exempt, even though a judgment creditor's remedy is limited."
+   ],
+   "application": "Canada relied only on § 101.112(d)'s exclusivity; the text says nothing creating an exemption, subsection (e) points the other way, Property Code § 42.002 does not list LLC interests, and no precedent holds such an interest exempt from a bankruptcy estate.",
+   "quote": "An LLC membership interest is not exempt property in a federal bankruptcy proceeding under Section 101.112.",
+   "needs": [
+    "d1",
+    "d2",
+    "d3",
+    "d4",
+    "d6"
+   ]
+  },
+  {
+   "id": "i2",
+   "question": "Does the charging-order limit that binds a judgment creditor make the interest exempt as against a Chapter 7 trustee?",
+   "holding": "No. Nothing in § 101.112 shows an intent to equate a bankruptcy trustee with a judgment creditor or receiver; how the trustee may exercise authority over the interest was left to the federal courts.",
+   "rules": [
+    "Actor is a judgment creditor -> § 101.112 limits it to a charging order.",
+    "Actor is a bankruptcy trustee (primarily stands in the debtor's shoes) -> § 101.112's creditor-remedy limit does not turn the interest into exempt property.",
+    "Question of how the trustee may realize value from the interest -> not decided."
+   ],
+   "application": "A bankruptcy proceeding is not a lawsuit ending in a judgment for one party against another; it ends in discharge of the very debts a creditor could otherwise enforce, so the creditor-remedy statute does not transfer.",
+   "quote": "Nothing in Section 101.112 indicates the Legislature’s intent to equate a bankruptcy trustee, who primarily stands in the shoes of the debtor, with a judgment creditor or a receiver.",
+   "needs": [
+    "d1",
+    "d5"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "statute",
+   "cite": "Tex. Bus. Orgs. Code § 101.112",
+   "proposition": "A charging order is a judgment creditor's exclusive, non-foreclosable remedy against an LLC membership interest (subsections (b)-(d)), and the section may not be construed to deprive a member of applicable exemption laws (subsection (e))."
+  },
+  {
+   "id": "d2",
+   "kind": "statute",
+   "cite": "11 U.S.C. § 541(a)(1)",
+   "proposition": "The bankruptcy estate includes all legal or equitable interests of the debtor in property as of commencement."
+  },
+  {
+   "id": "d3",
+   "kind": "statute",
+   "cite": "11 U.S.C. § 522(b)",
+   "proposition": "A debtor may exempt property from the estate under federal law or the law of the domicile state."
+  },
+  {
+   "id": "d4",
+   "kind": "statute",
+   "cite": "Tex. Prop. Code § 42.001(a)",
+   "proposition": "Texas's primary personal-property exemption affirmatively withdraws listed assets (§ 42.002) from seizure, and the list does not include an LLC membership interest."
+  },
+  {
+   "id": "d5",
+   "kind": "case",
+   "cite": "In re Jim Ross Tires, Inc., 379 B.R. 670 (S.D. Tex. 2007)",
+   "pin": "674",
+   "proposition": "A bankruptcy trustee generally stands in the shoes of the debtor, with added power to avoid certain liens and transfers.",
+   "court": "other"
+  },
+  {
+   "id": "d6",
+   "kind": "case",
+   "cite": "Klinek v. LuxeYard, Inc., 672 S.W.3d 830 (Tex. App.—Houston [14th Dist.] 2023, no pet.)",
+   "pin": "839-40",
+   "proposition": "An LLC membership interest is not exempt, although exclusivity of the charging order bars turnover relief to a judgment creditor.",
+   "court": "Tex. App."
+  }
+ ],
+ "separate_opinions": [
+  {
+   "author": "Sullivan",
+   "kind": "dissent",
+   "point": "The Court answers too many certified questions from federal courts, and this answer is an advisory opinion he would not give."
+  }
+ ],
+ "disputed": ""
+}

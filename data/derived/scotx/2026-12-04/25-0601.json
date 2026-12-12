@@ -1,0 +1,76 @@
+{
+ "docket": ["25-0601"],
+ "name": "Estate of Long",
+ "slug": "tex-2026-estate-of-long",
+ "author": "Hawkins",
+ "disposition": "The Court reversed the court of appeals and remanded for it to consider the extrinsic summary-judgment evidence on whether the trusts named in the will still existed at the testator's death.",
+ "facts": [
+  "In the 1950s H.L. and Virginia Long created a trust for each of their four sons; each trust's indenture provided it would terminate, and distribute the corpus to the beneficiary, on the beneficiary's 30th birthday.",
+  "In 1976 Charles Long executed a will whose residuary clause left the residual estate to the four trusts; none of the brothers was then 30 and the trusts were operating.",
+  "Charles died in 2020, after all four brothers had passed age 30.",
+  "Charles's daughter, Barbara Ann Zazulak, sued, contending the trusts had terminated, the residuary clause had lapsed, and the residue passes by intestacy to her.",
+  "Petitioners contend each brother agreed with his trustees, first orally and then in written continuation agreements, to continue the trusts, which have since held property, signed contracts, filed tax returns, and litigated.",
+  "The trial court found the will unambiguous, concluded from the indentures that the trusts had terminated as a matter of law, and awarded Zazulak the whole residue.",
+  "The court of appeals affirmed and refused to consider competing evidence because it found no ambiguity in the will."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "When an unambiguous will devises property to a specifically named trust, is a court limited to the will and the trust's original indenture in deciding whether the trust existed at the testator's death?",
+   "holding": "No. The four-corners rule limits what may be used to construe the will, not the evidence of whether the named beneficiary exists at death; courts must consider relevant extrinsic evidence.",
+   "rules": [
+    "Inputs: unambiguous will, dispute over meaning of its words -> extrinsic evidence of a different meaning is not admitted.",
+    "Inputs: unambiguous will, dispute over whether a named beneficiary exists at the testator's death -> court must consider relevant evidence beyond the four corners.",
+    "Inputs: date for applying the will -> the will speaks at the time of the testator's death, so later facts determine what and to whom it conveys."
+   ],
+   "application": "The indentures show only when the trusts were scheduled to end, not whether something kept them going; the court of appeals had to weigh the continuation evidence on both sides.",
+   "quote": "when parties dispute whether a will’s beneficiary continues to exist upon the testator’s death, courts must consider relevant evidence beyond the four corners.",
+   "needs": ["d1"]
+  },
+  {
+   "id": "i2",
+   "question": "Does Property Code § 112.054 make a judicial decree the exclusive means of continuing a trust before it terminates?",
+   "holding": "The Court was unpersuaded: the statute's 'may' grants courts permission and does not displace other recognized mechanisms. Whether these continuation agreements were effective was not decided.",
+   "rules": [
+    "Inputs: statute says a court 'may' order modification or reformation -> creates discretionary authority or grants permission.",
+    "Inputs: statute authorizes a court to act, without more -> not read to displace other recognized mechanisms for the same result."
+   ],
+   "application": "§ 112.054(a) and (b-1) say a court 'may' modify or reform, and the briefing gave no sound reason to read them as exclusive. The application of the residuary clause and validity of the continuations were left to the court of appeals.",
+   "quote": "we are unconvinced that there exists no means short of judicial decree to continue a trust before its termination.",
+   "needs": ["d2", "d3", "d4"]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "case",
+   "cite": "San Antonio Area Found. v. Lang, 35 S.W.3d 636 (Tex. 2000)",
+   "pin": "642",
+   "proposition": "A will speaks at the testator's death, so evidence of later events may be used to determine what it conveys even though extrinsic evidence cannot change the meaning of unambiguous words.",
+   "court": "Tex."
+  },
+  {
+   "id": "d2",
+   "kind": "statute",
+   "cite": "Tex. Prop. Code § 112.054",
+   "pin": "(a), (b-1)",
+   "proposition": "A court may, on petition of a trustee or beneficiary, order a trust's terms modified or reformed on specified conditions."
+  },
+  {
+   "id": "d3",
+   "kind": "statute",
+   "cite": "Tex. Gov't Code § 311.016(1)",
+   "proposition": "'May' creates discretionary authority or grants permission or a power."
+  },
+  {
+   "id": "d4",
+   "kind": "case",
+   "cite": "S.C. v. M.B., 650 S.W.3d 428 (Tex. 2022)",
+   "pin": "443",
+   "proposition": "Absent more, a statute authorizing a court to act is not read to displace other recognized mechanisms.",
+   "court": "Tex."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": "The opinion quotes Tex. Gov't Code § 311.016(1) as 'grants permission or power'; the section reads 'grants permission or a power'. Section 112.054 was applied as quoted without saying which version governs."
+}

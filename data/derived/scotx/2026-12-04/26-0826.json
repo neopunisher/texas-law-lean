@@ -1,0 +1,108 @@
+{
+ "docket": [
+  "26-0826"
+ ],
+ "name": "In re Stidham",
+ "slug": "tex-2026-in-re-stidham",
+ "author": "per curiam",
+ "disposition": "Without oral argument, the Court conditionally granted mandamus directing the court of appeals to vacate its opinion that had ordered the trial court to vacate its order striking Weldfit's jury demand.",
+ "facts": [
+  "In 2023 Weldfit LLC signed an employment agreement with executive Bryan Stidham.",
+  "Employee (Stidham) and Employer (Weldfit) irrevocably waived jury trial on any claim or dispute arising out of the employment relationship or its termination.",
+  "Stidham left to work for STATS International; Weldfit sued him, STATS, STATS's UK affiliate and three STATS executives.",
+  "Claims against Stidham included breach of the employment agreement, breach of fiduciary duty, fraud and harmful access by computer; claims against STATS included tortious interference, aiding and abetting and knowing participation; conspiracy and trade-secret misappropriation were asserted against both.",
+  "Weldfit conceded the waiver for its claims against Stidham but not against STATS; the trial court struck the jury demand as to both.",
+  "The Fourteenth Court of Appeals conditionally granted Weldfit mandamus relief on June 2, 2026, limiting the waiver to claims against Stidham."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Do Weldfit's claims against the non-signatory STATS defendants fall within Weldfit's own promise to waive a jury?",
+   "holding": "Yes. They arise out of Weldfit's employment relationship with Stidham, and the waiver covers any such claim Weldfit brings.",
+   "rules": [
+    "Contractual jury waiver -> interpret like an arbitration clause, under ordinary contract principles.",
+    "Claim 'arising out of' a relationship -> requires only a causal connection, akin to but-for causation, not direct or proximate cause.",
+    "Waiver covers 'any claim' arising out of the employment relationship AND signatory asserts such a claim against a non-signatory -> signatory's waiver applies to it.",
+    "Claims derived from covered claims -> also arise out of the relationship.",
+    "Clear-statement rule for third-party enforcement -> applies only when a third party enforces; not to enforcement of the contracting parties' obligations to each other, even if performance benefits a non-signatory."
+   ],
+   "application": "The employment relationship is a but-for cause of the alleged interference, fiduciary participation and misappropriation, which all relate to Stidham's work at Weldfit.",
+   "quote": "Weldfit’s employment relationship with Stidham is a but-for cause of STATS’s alleged tortious interference, participation in a breach of fiduciary duty, and misappropriation of trade secrets.",
+   "needs": [
+    "d1",
+    "d2",
+    "d3"
+   ]
+  },
+  {
+   "id": "i2",
+   "question": "May Stidham enforce Weldfit's waiver as to claims against his co-defendants?",
+   "holding": "Yes. Weldfit's promise was consideration to Stidham, so he may enforce it even though the benefit flows to STATS.",
+   "rules": [
+    "Consideration = benefit to promisor or loss/detriment to promisee, and surrendering a legal right is valid consideration -> a promisee may enforce the promise even if he does not himself benefit from its performance."
+   ],
+   "application": "Weldfit gave up a jury on all claims it brings arising from Stidham's employment in exchange for his work and reciprocal waiver.",
+   "quote": "Weldfit’s promise to, in effect, waive a jury as to all claims it brings arising out of Stidham’s employment represents valid consideration in exchange for Stidham’s work at Weldfit and his corresponding promise not to demand a jury under the same circumstances. It follows that Stidham may enforce it.",
+   "needs": [
+    "d4"
+   ]
+  },
+  {
+   "id": "i3",
+   "question": "Is there an adequate remedy by appeal?",
+   "holding": "No adequate remedy by appeal exists for a legally incorrect refusal to enforce a jury waiver.",
+   "rules": [
+    "Court legally errs in refusing to enforce a contractual jury waiver -> no adequate appellate remedy -> mandamus."
+   ],
+   "application": "The court of appeals had directed the trial court to undo the order enforcing the waiver.",
+   "quote": "There is no adequate remedy by appeal for a legally incorrect refusal to enforce a jury waiver.",
+   "needs": [
+    "d5"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "case",
+   "cite": "In re Bank of Am., N.A., 278 S.W.3d 342 (Tex. 2009)",
+   "pin": "343-44",
+   "proposition": "Jury waivers are interpreted as arbitration clauses are.",
+   "court": "Tex."
+  },
+  {
+   "id": "d2",
+   "kind": "case",
+   "cite": "Utica Nat'l Ins. Co. of Tex. v. Am. Indem. Co., 141 S.W.3d 198 (Tex. 2004)",
+   "pin": "203",
+   "proposition": "'Arising out of' means a causal connection or relation, akin to but-for causation, not necessarily direct or proximate.",
+   "court": "Tex."
+  },
+  {
+   "id": "d3",
+   "kind": "case",
+   "cite": "MCI Telecomms. Corp. v. Tex. Utils. Elec. Co., 995 S.W.2d 647 (Tex. 1999)",
+   "pin": "651",
+   "proposition": "The requirement that intent to benefit a third party be clearly spelled out governs enforcement by the third party.",
+   "court": "Tex."
+  },
+  {
+   "id": "d4",
+   "kind": "case",
+   "cite": "Ulico Cas. Co. v. Allied Pilots Ass'n, 262 S.W.3d 773 (Tex. 2008)",
+   "pin": "790-91",
+   "proposition": "Consideration is a benefit to the promisor or a detriment to the promisee, including surrender of a legal right.",
+   "court": "Tex."
+  },
+  {
+   "id": "d5",
+   "kind": "case",
+   "cite": "In re Prudential Ins. Co. of Am., 148 S.W.3d 124 (Tex. 2004)",
+   "pin": "138-40",
+   "proposition": "Appeal is not an adequate remedy for a refusal to enforce a contractual jury waiver.",
+   "court": "Tex."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": "The quoted waiver ends by referring to 'any controversy involving Company and Employer', although the opinion says the agreement defines both terms as Weldfit (apparently a drafting slip in the contract, or a misquote of 'Employee'). The Court did not reach the estoppel arguments."
+}

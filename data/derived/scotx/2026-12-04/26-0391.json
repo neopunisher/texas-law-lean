@@ -1,0 +1,42 @@
+{
+ "docket": [
+  "26-0391"
+ ],
+ "name": "KamKane Enterprises, LLC v. City of Gholson",
+ "slug": "tex-2026-kamkane-v-city-of-gholson",
+ "author": "per curiam",
+ "disposition": "Without oral argument, the Court granted the petition, vacated the court of appeals' opinion and directed it to accept the permissive interlocutory appeal.",
+ "facts": [
+  "KamKane sued the City of Gholson and city officials over an ordinance it says is a zoning regulation, invalid for lack of a comprehensive zoning plan; the City says it is a non-zoning exercise of home-rule authority.",
+  "Both sides moved for summary judgment on how to characterize the ordinance, and after a hearing the trial court denied both motions.",
+  "On the parties' agreed motion the trial court permitted an appeal, identifying that controlling question of law and finding a substantial ground for difference of opinion and that an immediate appeal would materially advance the litigation; the parties agree on all of this.",
+  "The court of appeals (April 2, 2026) refused the appeal because the trial court had not made a substantive ruling on the controlling legal issue."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Does § 51.014(d) require the trial court to have made a substantive ruling on the controlling question of law before a permissive appeal may be taken?",
+   "holding": "No. The order need only 'involve' the controlling question; an unexplained denial of summary judgment sought on that question does so.",
+   "rules": [
+    "Order not otherwise appealable + written permission + order involves a controlling question of law with substantial ground for difference of opinion + immediate appeal may materially advance termination -> permissive appeal allowed (not in Family Code actions, § 51.014(d-1)).",
+    "Order must decide something that involves the question; it need not take an express position on the question.",
+    "Summary judgment sought on a controlling question of law + denied (without explanation) + trial court certifies material advancement -> order 'involves' the question."
+   ],
+   "application": "Cross-motions put the ordinance's characterization squarely before the trial court, its denial involves that question, and the court of appeals added a requirement the statute does not contain.",
+   "quote": "When summary judgment is sought on the basis of a controlling question of law, an order denying summary judgment “involves” the controlling question of law and may give rise to a permissive interlocutory appeal, assuming the other requirements of Section 51.014(d) are satisfied.",
+   "needs": [
+    "d1"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "statute",
+   "cite": "Tex. Civ. Prac. & Rem. Code § 51.014(d)",
+   "proposition": "A trial court may permit an appeal from an otherwise unappealable order that involves a controlling question of law with substantial ground for difference of opinion when immediate appeal may materially advance the litigation."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": "The introduction says 'we reverse' while the decretal paragraph says the court of appeals' opinion is 'vacated'. Section 51.014(f) says an appellate court 'may accept' a permitted appeal, but the Court directs acceptance without addressing that discretion. Justice Devine did not participate."
+}

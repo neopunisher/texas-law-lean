@@ -1,0 +1,95 @@
+{
+ "docket": [
+  "25-1028"
+ ],
+ "name": "Cantu v. Benavides",
+ "slug": "tex-2026-cantu-v-benavides",
+ "author": "per curiam",
+ "disposition": "Without oral argument, the Court held the expert report was deficient but not absent, so it vacated the court of appeals' judgment and opinion and dismissed the appeal for want of jurisdiction.",
+ "facts": [
+  "Cantu sued Dr. David R. Benavides, his professional association and others, alleging a gauze sponge was left in her abdomen during a cesarean section.",
+  "She timely served a report from Dr. Orlando J. Suris, an obstetrics and gynecology expert.",
+  "The report identified Benavides as the doctor who performed the C-section and said all items used in surgery, including sponges, must be counted and accounted for, and that the final count recorded as correct was not.",
+  "Its conclusion attributed breach of the standard of care to 'Doctors Hospital of Laredo through its employees' and attributed Cantu's complications (including sepsis, bowel rupture, multiple surgeries and a 70 cm bowel resection) to the failure to adhere to the standard of care.",
+  "Benavides did not object to the report; after the time to file a report expired, he moved to dismiss on the ground that no report at all had been served.",
+  "The trial court denied dismissal but found the report inadequate and granted 30 days to amend.",
+  "The San Antonio court of appeals held it had jurisdiction, found the report did not implicate Benavides, and ordered dismissal with prejudice plus fees and costs (2025)."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Was the report no report at all as to Benavides, or a deficient report that could be cured?",
+   "holding": "Deficient and curable: considered as a whole it implicated Benavides' conduct.",
+   "rules": [
+    "Report served by the deadline AND contains an expert's opinion that the claim has merit AND implicates the defendant's conduct -> trial court may grant one 30-day cure extension.",
+    "Report lacking that minimum -> not an expert report; dismiss on proper motion.",
+    "Whether a report implicates the defendant -> read the report in its entirety, not isolated sections.",
+    "Report names the defendant as the surgeon and states the surgical standard of care, but its breach discussion names only the hospital and its employees -> implication not negated; defect curable."
+   ],
+   "application": "The report names Benavides as the surgeon and describes the counting standard that applies during surgery; the later reference to the hospital does not negate that, though it failed to tie him directly to the violating conduct.",
+   "quote": "Read together, those statements implicate Benavides in his role as the surgeon who performed the procedure.",
+   "needs": [
+    "d1",
+    "d3",
+    "d4",
+    "d5"
+   ]
+  },
+  {
+   "id": "i2",
+   "question": "Did the court of appeals have jurisdiction over Benavides' interlocutory appeal?",
+   "holding": "No. Because the trial court was authorized to grant an extension, its order was not appealable.",
+   "rules": [
+    "Order denies dismissal under § 74.351(b) -> appealable; order granting an extension under § 74.351 -> not appealable.",
+    "Trial court had authority to grant the extension (report deficient, not absent) -> no appellate jurisdiction; dismiss the appeal."
+   ],
+   "application": "The report met the Scoresby minimum, so the extension was authorized and unreviewable.",
+   "quote": "We hold that the report qualifies for an extension and, because of that, the court of appeals had no jurisdiction to review the trial court’s order.",
+   "needs": [
+    "d1",
+    "d2",
+    "d3"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "statute",
+   "cite": "Tex. Civ. Prac. & Rem. Code § 74.351(a)-(c)",
+   "proposition": "A claimant must serve an expert report within 120 days after each defendant's original answer or face dismissal with prejudice, but the court may grant one 30-day extension to cure a report found deficient."
+  },
+  {
+   "id": "d2",
+   "kind": "statute",
+   "cite": "Tex. Civ. Prac. & Rem. Code § 51.014(a)(9)",
+   "proposition": "Denial of relief under § 74.351(b) may be appealed, but not an order granting an extension under § 74.351."
+  },
+  {
+   "id": "d3",
+   "kind": "case",
+   "cite": "Scoresby v. Santillan, 346 S.W.3d 546 (Tex. 2011)",
+   "pin": "549, 557",
+   "proposition": "A report qualifies for a cure extension if timely served, contains an expert's opinion that the claim has merit and implicates the defendant's conduct.",
+   "court": "Tex."
+  },
+  {
+   "id": "d4",
+   "kind": "case",
+   "cite": "Baty v. Futrell, 543 S.W.3d 689 (Tex. 2018)",
+   "pin": "694",
+   "proposition": "An expert report is viewed in its entirety rather than by isolated portions.",
+   "court": "Tex."
+  },
+  {
+   "id": "d5",
+   "kind": "case",
+   "cite": "Ogletree v. Matthews, 262 S.W.3d 316 (Tex. 2007)",
+   "pin": "320",
+   "proposition": "The statute distinguishes an absent report from a deficient one and does not mandate dismissal for deficient but curable reports.",
+   "court": "Tex."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": "Footnote 1 calls Dr. Benavides and his professional association 'the petitioners', but the caption makes them respondents (Cantu is petitioner). The introduction says the trial court 'may' grant a 30-day extension (matching § 74.351(c)), while the analysis says it 'must' afford time to cure a deficiency."
+}

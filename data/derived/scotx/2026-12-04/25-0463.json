@@ -1,0 +1,122 @@
+{
+ "docket": [
+  "25-0463"
+ ],
+ "name": "In re Hughey",
+ "slug": "tex-2026-in-re-hughey",
+ "author": "Blacklock",
+ "disposition": "The Court conditionally granted mandamus directing the trial court to vacate its order quashing Hughey's deposition notices and striking the non-stenographic transcript, while leaving the transcript's reliability open for the trial court under Rule 203.6.",
+ "facts": [
+  "Hughey sued Reddico Construction for wrongful termination and noticed the deposition of a Reddico corporate representative, stating it would be recorded non-stenographically through Skribe.ai, a software company offering transcription services.",
+  "Skribe creates a video recording through Zoom or a similar program and uses speech-to-text technology to make a written transcript; a human transcriptionist who is not a certified shorthand reporter assists.",
+  "Reddico did not arrange for stenographic recording although the rules gave it that option; Hughey's counsel recorded the deposition on Zoom and a notary swore in the witness, Ms. Redd.",
+  "Ms. Redd reviewed Skribe's transcript, made some corrections and otherwise certified its accuracy and trustworthiness.",
+  "When Hughey noticed three more depositions to be taken the same way, Reddico moved to quash them and to forbid use of the Redd transcript, relying mainly on Tex. Gov't Code § 154.101(f).",
+  "Neither Reddico's motion nor its reply questioned the reliability or accuracy of the transcript.",
+  "The trial court granted the motion in full; the Beaumont court of appeals denied mandamus (735 S.W.3d 810, 2025)."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Must every written transcript of a non-stenographic deposition be prepared by a certified shorthand reporter (or a statutory exception)?",
+   "holding": "No. Section 154.101(f) governs who may report a deposition in the stenographic sense, not who may transcribe one; parties may generate a transcript from an audiovisual recording by any reliable means.",
+   "rules": [
+    "Chapter 154 of the Government Code must be construed consistently with the procedures of Tex. R. Civ. P. 199.1(c) and 203.6(a) -> where the statute's meaning is in doubt, take the rules as given and conform the statute to them.",
+    "A deposition is 'reported' under § 154.101(f) iff a shorthand transcription is made using written shorthand, machine shorthand or oral stenography -> if reported, it must be reported by a certified shorthand reporter, subject to § 154.112 and Civ. Prac. & Rem. Code § 20.001.",
+    "Deposition not stenographically reported -> § 154.101(f) does not apply, and no particular method of producing a transcript is required or prohibited.",
+    "Written transcription of a non-stenographic recording of an oral deposition -> may be used to the same extent as a stenographic deposition, unless the court for good cause requires a certified court reporter's transcript."
+   ],
+   "application": "No shorthand transcription of Ms. Redd's deposition was made by Hughey's lawyers or by Skribe, so the deposition was not 'reported' and striking the transcript for noncompliance with Chapter 154 was error.",
+   "quote": "section 154.101(f) is best understood as limiting who can report a deposition in the stenographic sense—not who can transcribe a deposition in the general sense.",
+   "needs": [
+    "d1",
+    "d2",
+    "d3",
+    "d4",
+    "d5"
+   ]
+  },
+  {
+   "id": "i2",
+   "question": "What must a party objecting to a non-stenographic transcript show before the court may require a certified reporter's transcription?",
+   "holding": "The objecting party must show that the transcription method or the transcript is unreliable; that a technological service or other non-stenographic method was used is not by itself good cause. The Court did not decide whether Skribe is reliable.",
+   "rules": [
+    "Party seeking re-transcription shows the method or the transcript is unreliable or inaccurate -> court may find good cause under Rule 203.6(a) and require a complete transcript from a certified court reporter.",
+    "Only ground is that the transcript was made by a technological service or other non-stenographic method whose unreliability has not been demonstrated -> no good cause.",
+    "Party taking a non-stenographic deposition -> must assure the recording will be intelligible, accurate and trustworthy (Rule 199.1(c)); any other party may designate an additional recording method at its own expense."
+   ],
+   "application": "Reddico never questioned the reliability or accuracy of the Redd transcript; it relied only on the premise that a non-certified transcriber could not prepare it. Reliability concerns remain open on remand.",
+   "quote": "Instead, the party objecting to a deposition transcript must demonstrate the unreliability of the transcription method or of the transcript itself.",
+   "needs": [
+    "d3",
+    "d4"
+   ]
+  },
+  {
+   "id": "i3",
+   "question": "Is mandamus available to correct the order?",
+   "holding": "Yes. The order misapplied the law, and Hughey had no appellate remedy because complying with it would have mooted the dispute.",
+   "rules": [
+    "Trial court clearly fails to analyze or apply the law correctly -> abuse of discretion.",
+    "Clear abuse of discretion AND no adequate remedy by appeal -> mandamus may issue.",
+    "Order takes away a procedural right that would be irrevocably lost before appeal (compliance would moot the dispute) -> appellate remedy inadequate."
+   ],
+   "application": "The order ratified Reddico's misreading of the statute and rules; had Hughey produced stenographic transcripts as demanded, nothing would be left to appeal.",
+   "quote": "Had he complied with the Order by producing deposition transcripts as demanded by Reddico, this dispute would have been mooted and there would be nothing for Hughey to appeal.",
+   "needs": [
+    "d6",
+    "d7"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "statute",
+   "cite": "Tex. Gov't Code § 154.101(f)",
+   "proposition": "Except as provided by § 154.112 and Civ. Prac. & Rem. Code § 20.001, all depositions conducted in Texas must be reported by a certified shorthand reporter (as amended in 2023, replacing 'recorded' with 'reported')."
+  },
+  {
+   "id": "d2",
+   "kind": "statute",
+   "cite": "Tex. Gov't Code § 154.001(a)(5)",
+   "proposition": "'Shorthand reporting' means making a verbatim record using written symbols in shorthand, machine shorthand or oral stenography."
+  },
+  {
+   "id": "d3",
+   "kind": "court-rule",
+   "cite": "Tex. R. Civ. P. 199.1(c)",
+   "proposition": "Any party may have a deposition recorded by other than stenographic means and is responsible for assuring the recording is intelligible, accurate and trustworthy."
+  },
+  {
+   "id": "d4",
+   "kind": "court-rule",
+   "cite": "Tex. R. Civ. P. 203.6(a)",
+   "proposition": "A non-stenographic recording or a written transcription of it may be used like a stenographic deposition, but the court may for good cause require a certified court reporter's transcript."
+  },
+  {
+   "id": "d5",
+   "kind": "statute",
+   "cite": "Act of May 28, 2023, 88th Leg., R.S., ch. 861, § 10.010, 2023 Tex. Gen. Laws 2672, 2715",
+   "proposition": "Chapter 154 shall be construed to be consistent with the procedures in Rules 199.1(c) and 203.6(a) (the same act, § 10.008, changed 'recorded' to 'reported')."
+  },
+  {
+   "id": "d6",
+   "kind": "case",
+   "cite": "Walker v. Packer, 827 S.W.2d 833 (Tex. 1992)",
+   "pin": "840",
+   "proposition": "A trial court has no discretion in determining or applying the law, so a clear failure to do so correctly is an abuse of discretion.",
+   "court": "Tex."
+  },
+  {
+   "id": "d7",
+   "kind": "case",
+   "cite": "In re Prudential Ins. Co. of Am., 148 S.W.3d 124 (Tex. 2004)",
+   "pin": "135-36",
+   "proposition": "Mandamus may issue to correct a clear abuse of discretion for which there is no adequate remedy by appeal.",
+   "court": "Tex."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": "The opinion (part II.C) paraphrases Rule 203.6(a) as letting the court require the deposition 'to be taken by' a certified court reporter; the rule (and the opinion's own block quote) only lets it require a certified reporter's transcript made from the recording. It also says Rule 203.2 requires certification that the witness had the opportunity to review and change the transcript, without mentioning that Rule 203.1(c)(3) exempts non-stenographic recordings from presentation and signature."
+}

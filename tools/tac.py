@@ -18,7 +18,9 @@ data/raw/tac/ is split and these are rewritten from scratch:
 
     data/raw/tac/manifest.csv              one row per file in the zips
     data/derived/text/TAC-<title>.jsonl    one line per rule: label, chapter, file, heading, text,
-                                           title, part, subchapter, division, effective
+                                           title, part, subchapter, division, effective, source
+                                           ("sos", or "lii" for rules only data/raw/tac-lii has),
+                                           notes (LII's source notes)
     results/tac.json                       rules per title and chapter; statute and TAC
                                            citations in the rules, and those that name
                                            nothing in the corpus
@@ -286,6 +288,20 @@ def main(root, args):
         w = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else ["zip"])
         w.writeheader()
         w.writerows(rows)
+    for rules in by_title.values():
+        for r in rules.values():
+            r["source"], r["notes"] = "sos", ""
+
+    # rules from Cornell LII (tools/fetch_tac_lii.py), for rules no SOS request holds
+    lii = root / "data" / "raw" / "tac-lii" / "rules.jsonl"
+    if lii.exists():
+        for line in open(lii):
+            r = json.loads(line)
+            key = (r["chapter"], r["label"])
+            if key in by_title[r["title"]]:
+                continue
+            by_title[r["title"]][key] = {**r, "file": r["url"], "effective": "", "source": "lii"}
+            seen[(r["title"], r["label"])] = True
 
     def order(label):
         return tuple((int(re.match(r"\d+", p).group()), p) for p in label.split("."))
@@ -299,7 +315,7 @@ def main(root, args):
             for (_, label), r in sorted(rules.items(), key=lambda kv: order(kv[0][1])):
                 f.write(json.dumps({k: r[k] for k in ("label", "chapter", "file", "heading", "text",
                                                        "title", "part", "subchapter", "division",
-                                                       "effective")}) + "\n")
+                                                       "effective", "source", "notes")}) + "\n")
 
     # citations
     sec, chap = statute_index(text_dir)
@@ -307,7 +323,8 @@ def main(root, args):
     faults = []
     for title in sorted(by_title, key=lambda t: int(t)):
         rules = by_title[title]
-        c = collections.Counter(rules=len(rules), chapters=len({k[0] for k in rules}))
+        c = collections.Counter(rules=len(rules), chapters=len({k[0] for k in rules}),
+                                rules_from_lii=sum(r["source"] == "lii" for r in rules.values()))
         for (_, label), r in rules.items():
             flat = " ".join(r["text"].split())
             # "Government Code Chapter 552, Texas Human Resources Code §40.005": the 552 belongs

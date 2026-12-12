@@ -1,0 +1,109 @@
+{
+ "docket": ["25-0579"],
+ "name": "Quantum Plus, LLC v. Hospital Internists of Austin, P.A.",
+ "slug": "tex-2026-quantum-plus-v-hospital-internists",
+ "author": "Young",
+ "disposition": "The Court reversed the court of appeals, rendered judgment dismissing the breach-of-contract claim predicated on § 24 because lost profits beyond the termination notice period are not reasonably certain, reversed the fee and interest awards, and remanded to the trial court.",
+ "facts": [
+  "Quantum had a contract with St. David's Healthcare to staff five hospitals; Quantum and Hospital Internists of Austin, P.A. entered a services agreement for Hospital Internists to staff them (Quantum later assigned the St. David's contract to Lonestar).",
+  "The agreement took effect February 1, 2015, with a three-year initial term that renewed for successive one-year terms; after the first twelve months either party could terminate without cause on 120 days' notice.",
+  "The parties amended the agreement in 2016 to remove the early-termination penalty.",
+  "Section 24 of the agreement required both parties to comply with all federal, state, and local laws and regulations; Section 8 prohibited soliciting each other's employees.",
+  "On February 8, 2018, Hospital Internists gave notice of termination without cause and kept staffing through the 120-day notice period; termination was effective June 8, 2018.",
+  "Hospital Internists sued for breach of § 24 (interference with healthcare professionals' independent judgment) and § 8, tortious interference, and conspiracy, and sought attorney's fees.",
+  "The jury awarded $4,517,623 for breach of § 24, representing lost profits from about June 8, 2018 to February 1, 2019, that is, beyond the 120-day notice period; no past damages for breach of § 24 were claimed.",
+  "The jury awarded $438,347 for breach of § 8, $354,561 and $340,565 for tortious interference with covenants not to compete, and $700,000 and $1,200,000 for conspiracy.",
+  "The jury awarded $864,879.50 in trial-court attorney's fees for the § 8 breach and the same amount for the § 24 breach.",
+  "Hospital Internists elected to recover on § 24 (not § 8) and on conspiracy (not tortious interference); the trial court rendered judgment on § 24 and conspiracy and awarded all the fees, including those allocated to § 8.",
+  "The jury charge defined the Texas prohibition on the corporate practice of medicine to include laws prohibiting general business corporations from controlling or directing physicians' medical decisions 'in any way'.",
+  "The court of appeals affirmed the § 24 lost profits and fees, held conspiracy was not an independent tort, and rendered judgment on the tortious-interference verdict."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Can lost profits for the period after the notice period be recovered for breach of a contract that either party may terminate without cause on notice, once the contract has been terminated on that notice?",
+   "holding": "No. Such future lost profits cannot be proved with reasonable certainty as a matter of law, so the § 24 claim fails for legally insufficient evidence of damages.",
+   "rules": [
+    "Inputs: proof of the fact of lost profits, proof of the amount of lost profits -> recoverable only if both are proved with reasonable certainty.",
+    "Inputs: consequential damages, whether reasonably foreseeable at the time of contracting -> recoverable only if foreseeable at contracting; foreseeability at the time of breach is not enough.",
+    "Inputs: contract lets either party terminate without cause on N days' notice (no penalty), termination notice given and period followed, date of claimed lost profit -> if the date is after the notice period expires, lost profits are not reasonably certain and are not a permissible remedy.",
+    "Inputs: lost profits attributable to the period while the contractual relationship was still in effect -> may be sought, subject to the usual reasonable-certainty proof.",
+    "Inputs: assertion that the other side could not have replaced the terminating party and so would not have terminated -> irrelevant where the claimant itself terminated."
+   ],
+   "application": "The agreement allowed no-cause termination on 120 days' notice with no penalty, and Hospital Internists itself invoked it on February 8, 2018, performing until June 8. The entire § 24 award was future lost profits from about June 8, 2018 to February 1, 2019, so the fact of lost profits could not be reasonably certain, even assuming breach and the expert's amounts.",
+   "quote": "Future lost profits beyond the notice period in a terminable-at-will contract are not reasonably certain; the lack of such lost profits is. For that reason, Hospital Internists cannot recover on its § 24 breach-of-contract claim.",
+   "needs": ["d1", "d2", "d3"]
+  },
+  {
+   "id": "i2",
+   "question": "Is a jury charge correct when it says corporations are prohibited from controlling or directing physicians' medical decisions 'in any way'? (Guidance only; the judgment rests on damages.)",
+   "holding": "A charge like this one would be deficient to the extent it tells the jury that any exercise of direction or control is inherently a violation of state law; the Court reserved further line-drawing.",
+   "rules": [
+    "Inputs: corporate policy guides or suggests treatment paths without mandating them -> not inherently a violation of the corporate-interference prohibition.",
+    "Inputs: jury instruction makes any corporate direction or control of medical decisions a violation -> instruction is deficient."
+   ],
+   "application": "The charge's 'in any way' wording would make any direction or control enough for liability, contrary to Bush and Lugo. The Court did not order a new trial on this ground because it rendered judgment on § 24 for failure to prove damages.",
+   "quote": "a charge like this one would be deficient to the extent it tells a jury that any exercise of direction or control is inherently a violation of state law that could also constitute a breach of a contractual provision like § 24.",
+   "needs": ["d4"]
+  },
+  {
+   "id": "i3",
+   "question": "Do the attorney's fees and interest awards survive reversal of the § 24 judgment?",
+   "holding": "No. The fee award loses its only predicate in the judgment, and prejudgment and postjudgment interest fall with the reversed damages.",
+   "rules": [
+    "Inputs: fee award, whether any claim in the trial court's judgment still supports it -> if none, reverse the fee award (without reaching segregation or other collateral challenges).",
+    "Inputs: prejudgment or postjudgment interest tied to a damages award that is reversed -> interest is reversed with it."
+   ],
+   "application": "Judgment had been rendered only on § 24 among the contract claims, so no other basis for fees existed. All damages awards were reversed, so the interest tied to them fell. Fees on § 8 may be considered on remand if judgment is rendered on that claim.",
+   "quote": "we reverse the award because our decision eliminates the predicate for any award",
+   "needs": []
+  },
+  {
+   "id": "i4",
+   "question": "What happens to the § 8 and tortious-interference findings on which the trial court rendered no judgment because of election of remedies?",
+   "holding": "The Court remanded for the trial court to decide in the first instance whether judgment may be rendered on them, whether an election or partial election is required, and whether a new trial is warranted.",
+   "rules": [
+    "Inputs: alternative claim with a jury finding but no rendered judgment because of an election of remedies, elected claim reversed on appeal -> the alternative claim may be considered by the trial court on remand."
+   ],
+   "application": "§ 8 and tortious interference overlap significantly and both damages models used estimated lost profits, which may be affected by the improper lost-profits method; the trial court must sort this out.",
+   "quote": "it is premature to conclude that Hospital Internists could not recover at least some damages under that provision on remand.",
+   "needs": []
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "case",
+   "cite": "Horizon Health Corp. v. Acadia Healthcare Co., 520 S.W.3d 848 (Tex. 2017)",
+   "pin": "860",
+   "proposition": "Lost-profits damages are recoverable only when both the fact and the amount of damages are proved with reasonable certainty.",
+   "court": "Tex."
+  },
+  {
+   "id": "d2",
+   "kind": "case",
+   "cite": "Signature Indus. Servs., LLC v. Int'l Paper Co., 638 S.W.3d 179 (Tex. 2022)",
+   "pin": "190-91",
+   "proposition": "Consequential damages must be reasonably foreseeable at the time of contracting, not merely at the time of breach.",
+   "court": "Tex."
+  },
+  {
+   "id": "d3",
+   "kind": "case",
+   "cite": "Pura-Flo Corp. v. Clanton, 609 S.W.3d 320 (Tex. App.—Houston [14th Dist.] 2020) (Frost, C.J., dissenting), rev'd, 635 S.W.3d 637 (Tex. 2021)",
+   "pin": "331-32",
+   "proposition": "There can be no reasonable certainty of profit when the contract may be terminated at the option of another contracting party (a dissent's rule the Court now adopts categorically).",
+   "court": "Tex. App."
+  },
+  {
+   "id": "d4",
+   "kind": "case",
+   "cite": "Bush v. Columbia Med. Ctr. of Arlington Subsidiary, L.P., 714 S.W.3d 536 (Tex. 2025)",
+   "pin": "547",
+   "proposition": "Policies that guide or suggest treatment paths without mandating them do not inherently violate the prohibition on the corporate practice of medicine.",
+   "court": "Tex."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": "Part I says the agreement 'between Quantum and St. David's' took effect February 1, 2015, and then that its § 8 prohibited Quantum and Hospital Internists from soliciting each other's employees; the terms described belong to the Quantum–Hospital Internists services agreement, so the reference to St. David's appears to be an error. The renewal term's end is given as February 1, 2019 in one place and January 31, 2019 in another. Part V renders judgment 'dismissing' the § 24 claim although the ground is legally insufficient evidence of damages, which ordinarily yields a take-nothing rendition."
+}

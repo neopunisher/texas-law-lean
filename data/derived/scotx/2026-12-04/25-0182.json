@@ -1,0 +1,117 @@
+{
+ "docket": ["25-0182"],
+ "name": "Clark v. Rodriguez",
+ "slug": "tex-2026-clark-v-rodriguez",
+ "author": "Busby",
+ "disposition": "The Court reversed the part of the court of appeals' judgment remanding the claims against the school trustees and reinstated the trial court's summary judgment dismissing the suit for lack of standing.",
+ "facts": [
+  "IBEW Local 278 and some of its members sued Corpus Christi ISD and its trustees, seeking a declaration that the District failed to comply with Government Code chapter 2258 on construction contracts funded by voter-approved bonds, and an ultra vires injunction.",
+  "Plaintiffs alleged the District did not conduct a compliant wage survey to set prevailing wage rates but used information compiled by a third party that was not specific to the political subdivision or to similar projects.",
+  "Plaintiffs did not allege that the rates inaccurately represented prevailing wages or that a compliant survey would have produced different rates.",
+  "Plaintiffs did not allege that they had been or would imminently be employed on the District's public works at lower wages.",
+  "Plaintiffs did not challenge any tax, assessment, or bond levy collected from them.",
+  "Construction workers' wages are paid by contractors and subcontractors, not by the District; the members said they did not challenge any wage payment or the wage rates, only the process used to arrive at them.",
+  "The members acknowledged the funds spent on the contracts were a set budget approved by the voters for the bonds; no additional expenditure resulted from the wage determination.",
+  "The trial court granted the District's motion for summary judgment and dismissed all claims; the court of appeals held IBEW lacked associational standing but the members had taxpayer standing, and remanded the ultra vires claims against the trustees."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Do the members have ordinary constitutional standing to challenge the method the District used to set prevailing wage rates?",
+   "holding": "No. They alleged no injury-in-fact, because they do not claim the allegedly noncompliant survey affected or will affect them.",
+   "rules": [
+    "Inputs: standing challenge -> first apply the ordinary three-part test before considering taxpayer standing: injury-in-fact personally suffered, traceable to the defendant's conduct, likely redressed by a favorable decision; all three required.",
+    "Inputs: injury -> must be concrete and particularized, actual or imminent, not hypothetical.",
+    "Inputs: plaintiff personally forced to pay an allegedly illegal tax -> injury-in-fact sufficient for ordinary standing.",
+    "Inputs: statutory right to prevailing wage, whether the plaintiff is or will imminently be employed on the public work at a lower wage -> the right belongs to a worker employed on the public work; bare violation of the determination procedure is no injury."
+   ],
+   "application": "The members pleaded only a violation of 'rights to have prevailing wages determined' for works on which they 'may' be employed; no tax of theirs is challenged and no past or imminent underpaid employment is alleged, so injury-in-fact is missing.",
+   "quote": "the members have not alleged an injury-in-fact because they do not assert that the District’s allegedly noncompliant wage rate survey affected or will affect them.",
+   "needs": ["d1", "d2"]
+  },
+  {
+   "id": "i2",
+   "question": "Do the members have taxpayer standing to challenge the wage determination as an illegal expenditure of public funds?",
+   "holding": "No. They alleged no illegal expenditure: nothing was spent on a wrong service or wrong party, and the challenged determination did not affect spending.",
+   "rules": [
+    "Inputs: taxpayer suit -> allowed only if public funds are being expended on an allegedly illegal activity and the expenditure would not otherwise be made; pleaded strictly.",
+    "Inputs: whether the challenged activity affects spending -> merely spending tax dollars on something related to the illegal conduct is not enough; if the activity does not affect spending, no taxpayer standing.",
+    "Inputs: law requires money to be directed to a specific service, allegation it is directed and spent elsewhere -> illegal expenditure (misallocation).",
+    "Inputs: allegation that the government followed the wrong procedural steps for a project, with money spent on the authorized purpose and to the right party -> not an allegation of misallocated funds."
+   ],
+   "application": "Bond money went to school improvements as approved; the District pays no construction wages; the members conceded the budget was fixed and the determination caused no added expenditure, so Jones does not apply and Andrade and Perez foreclose standing.",
+   "quote": "Because the members brought this suit to challenge government action yet effectively concede that the challenged government action has not affected them, any taxpayer, or public spending generally, standing is lacking and the suit must be dismissed.",
+   "needs": ["d3", "d4", "d5"]
+  },
+  {
+   "id": "i3",
+   "question": "Does the District's failure to follow chapter 2258's procedure for determining wage rates make the public works contracts illegal or void, supporting a taxpayer challenge to them?",
+   "holding": "No. Chapter 2258 provides no voiding consequence for failure to follow the determination process, and the Court would not supply one.",
+   "rules": [
+    "Inputs: a party to a contract fails to comply with a statutory duty, whether the statute says the contract is void or conditions authority on compliance -> if neither, the contract is not void or unauthorized.",
+    "Inputs: required contents of the call for bids and contract -> the determined wage rates, not an explanation of the method."
+   ],
+   "application": "Chapter 2258 contains no voiding clause (unlike § 2254.110 in chapter 2254); the members challenge no contract term and no worker is alleged to have been paid less than the prevailing rate.",
+   "quote": "although Chapter 2258 requires the government to make a prevailing-wage determination in the prescribed manner and to specify those rates when calling for bids, it does not provide a consequence for the government’s failure to follow the statutory process for setting the wage rates.",
+   "needs": ["d6", "d7"]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "case",
+   "cite": "Busse v. South Texas Independent School District, 740 S.W.3d 463 (Tex. 2026)",
+   "pin": "470-72",
+   "proposition": "Courts first apply the three-part constitutional standing test (personal injury-in-fact, traceability, redressability), and a plaintiff who satisfies it, for example by paying an illegally assessed tax, needs no taxpayer standing doctrine.",
+   "court": "Tex."
+  },
+  {
+   "id": "d2",
+   "kind": "statute",
+   "cite": "Tex. Gov't Code § 2258.021",
+   "pin": "(a), (c)",
+   "proposition": "The right to be paid not less than the prevailing wage belongs to a worker employed on a public work by a contractor or subcontractor."
+  },
+  {
+   "id": "d3",
+   "kind": "case",
+   "cite": "Perez v. Turner, 653 S.W.3d 191 (Tex. 2022)",
+   "pin": "199-200",
+   "proposition": "Taxpayer standing requires that public funds be expended on an allegedly illegal activity and that the expenditures would not otherwise be made, pleaded strictly within the established rules.",
+   "court": "Tex."
+  },
+  {
+   "id": "d4",
+   "kind": "case",
+   "cite": "Andrade v. Venable, 372 S.W.3d 134 (Tex. 2012)",
+   "pin": "138-39",
+   "proposition": "Merely showing that tax dollars are spent on something related to the allegedly illegal conduct is not enough; the challenged activity must cost more or otherwise affect spending.",
+   "court": "Tex."
+  },
+  {
+   "id": "d5",
+   "kind": "case",
+   "cite": "Jones v. Turner, 646 S.W.3d 318 (Tex. 2022)",
+   "pin": "323-25",
+   "proposition": "Spending money the law requires be directed to a specific service on other services is an illegal expenditure (held not to reach a procedural defect in setting wage rates).",
+   "court": "Tex."
+  },
+  {
+   "id": "d6",
+   "kind": "case",
+   "cite": "River Creek Development Corp. v. Preston Hollow Capital, LLC, 739 S.W.3d 825 (Tex. 2026)",
+   "pin": "829-31",
+   "proposition": "A party's failure to comply with a mandatory statutory duty does not render a contract void when the statute neither provides that consequence nor conditions authorization on compliance.",
+   "court": "Tex."
+  },
+  {
+   "id": "d7",
+   "kind": "statute",
+   "cite": "Tex. Gov't Code § 2258.022",
+   "pin": "(a), (d)",
+   "proposition": "The public body must determine prevailing wage rates by survey or by the U.S. Department of Labor rate and specify the rates (not the method) in the call for bids and the contract."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": ""
+}

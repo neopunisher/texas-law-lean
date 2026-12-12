@@ -1,0 +1,106 @@
+{
+ "docket": [
+  "25-0229"
+ ],
+ "name": "In the Matter of L.H.",
+ "slug": "tex-2026-in-the-matter-of-lh",
+ "author": "Sullivan",
+ "disposition": "The Court reversed the court of appeals and reinstated the juvenile court's order transferring L.H. to adult criminal court.",
+ "facts": [
+  "L.H. had shown signs of schizophrenia; in April 2021, at sixteen, he shot his stepfather in a restaurant and the State charged him with murder.",
+  "L.H. challenged fitness and responsibility; a psychiatrist twice found him competent and sane, the juvenile court found him fit and reserved sanity for trial, and he had meanwhile turned seventeen.",
+  "In January 2022 the State sought discretionary transfer under § 54.02(a); the court ordered the required evaluation, which the psychologist conducted in March but did not complete until June 2022.",
+  "The transfer hearing, set a few weeks after the evaluation and postponed a few weeks at L.H.'s lawyer's request, was held two days before L.H.'s eighteenth birthday, and the court declined to transfer.",
+  "On L.H.'s eighteenth birthday the State amended its petition to seek adjudication; the juvenile court retained jurisdiction under § 51.0412, finding the State had exercised due diligence.",
+  "L.H. had been charged about fifteen months before turning eighteen.",
+  "Six months after that birthday L.H. sought a new fitness determination; he was found unfit and regained fitness about six months later, just before turning nineteen.",
+  "Six months after that the State sought transfer under § 54.02(j); after a hearing the juvenile court granted it, finding that for a reason beyond the State's control it was not practicable to proceed before L.H. turned eighteen.",
+  "A former prosecutor testified the case could have been resolved before L.H. turned eighteen, but also that it was not because the State was waiting for L.H.'s lack-of-responsibility evaluation.",
+  "The court of appeals reversed, reasoning that the State could 'do something' before the birthday because it had pursued a § 54.02(a) transfer."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Does 'practicable to proceed in juvenile court' in § 54.02(j)(4)(A) refer to proceeding to a transfer hearing or to adjudication?",
+   "holding": "It means proceeding toward adjudication; having held a § 54.02(a) transfer hearing does not by itself bar a later (j) transfer.",
+   "rules": [
+    "'proceed' in § 54.02(j)(4) = move toward adjudication (read with (j)(3) 'no adjudication hearing'); transfer hearings and other interim rulings do not count.",
+    "State sought transfer under § 54.02(a) before age 18 -> does not alone establish that it was practicable to proceed, and does not abandon adjudication."
+   ],
+   "application": "The court of appeals treated any action, including the (a) transfer request, as proceeding; subdivision (4)(B)(iii), which allows a (j) transfer after a reversed transfer order, and the statutory history since 1975 refute that reading.",
+   "quote": "We therefore hold that “practicable to proceed” means to proceed toward adjudication.",
+   "needs": [
+    "d1",
+    "d3"
+   ]
+  },
+  {
+   "id": "i2",
+   "question": "Did the juvenile court abuse its discretion in finding that for a reason beyond the State's control it was not practicable to proceed before L.H. turned eighteen?",
+   "holding": "No. More than a scintilla of evidence supports the finding, so the transfer was within the court's discretion.",
+   "rules": [
+    "§ 54.02(j) transfer (in part): age >= 18 AND age at offense in the listed range for the offense grade AND no adjudication hearing conducted AND preponderance finding of (4)(A) or (4)(B) AND probable cause -> court may transfer.",
+    "Under (4)(A): first ask whether proceeding toward adjudication before 18 was practicable; if not, ask whether the reason was beyond the State's control.",
+    "Review: finding supported by more than a scintilla of evidence AND no abuse of discretion -> affirm; the reasons-beyond-control inquiry is fact-specific and for the juvenile court.",
+    "Delays beyond the State's control may overcome delays attributable to it; a permitted § 54.02(a) transfer attempt is not an unreasonable State delay."
+   ],
+   "application": "Fitness and sanity proceedings, the months-long court-ordered psychological evaluation, scheduling and a postponement at L.H.'s request consumed much of the roughly fifteen months, and the juvenile court had already found the State diligent.",
+   "quote": "Taken altogether, the circumstances leading to L.H.’s eighteenth birthday amount to “more than a scintilla” that it was not practicable to proceed and that the amount and length of delays caused by L.H. were beyond the State’s control.",
+   "needs": [
+    "d1",
+    "d2",
+    "d4",
+    "d5",
+    "d6"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "statute",
+   "cite": "Tex. Fam. Code § 54.02(j)",
+   "proposition": "A juvenile court may transfer a person who is now 18 or older if, among other conditions, no adjudication hearing has been held and it was not practicable to proceed before age 18 for a reason beyond the State's control or for a listed reason despite due diligence, including reversal of a previous transfer order."
+  },
+  {
+   "id": "d2",
+   "kind": "statute",
+   "cite": "Tex. Fam. Code § 51.0412",
+   "proposition": "The juvenile court retains jurisdiction past the age limit over a timely filed adjudication or § 54.02(a) transfer proceeding if it finds the prosecutor exercised due diligence."
+  },
+  {
+   "id": "d3",
+   "kind": "case",
+   "cite": "In re N.J.A., 997 S.W.2d 554 (Tex. 1999)",
+   "pin": "556",
+   "proposition": "Once a juvenile reaches majority the juvenile court can only transfer under § 54.02(j) or dismiss.",
+   "court": "Tex."
+  },
+  {
+   "id": "d4",
+   "kind": "case",
+   "cite": "In re J.J.T., 711 S.W.3d 687 (Tex. 2025)",
+   "pin": "695-98",
+   "proposition": "Whether reasons were beyond the State's control is a fact-specific finding for the juvenile court, reviewed for evidentiary support and abuse of discretion, and delays beyond the State's control may overcome delays attributable to it.",
+   "court": "Tex."
+  },
+  {
+   "id": "d5",
+   "kind": "case",
+   "cite": "In re K.M.L., 443 S.W.3d 101 (Tex. 2014)",
+   "pin": "112",
+   "proposition": "A finding survives legal-sufficiency review if supported by more than a scintilla of evidence.",
+   "court": "Tex."
+  },
+  {
+   "id": "d6",
+   "kind": "case",
+   "cite": "Moore v. State, 532 S.W.3d 400 (Tex. Crim. App. 2017)",
+   "pin": "404",
+   "proposition": "Section 54.02(j)(4)(A) imposes no arbitrary deadline on prosecutorial action, and the State was entitled to seek a § 54.02(a) transfer.",
+   "court": "Tex. Crim. App."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": "The first statement of the rule, in Part II, reads 'practicable to procced' (typo). The conclusion speaks of delays 'caused by L.H.' although the analysis also counts delays it does not attribute to him, such as the psychologist's months-long evaluation and hearing scheduling."
+}

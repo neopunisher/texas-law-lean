@@ -1,0 +1,549 @@
+import TxLaw.Rules.Core
+
+/-!
+# Business and Commerce Code ch. 503A and § 503.001: consumer DNA testing and biometrics
+
+**Chapter 503A** (HB 2545, 2023, in force 1 September 2023) governs
+direct-to-consumer genetic testing companies: who is one, whom it covers, the
+individual's property right in the sample and results, the company's duties,
+the consents each use needs, the disclosures it may not make, and a civil
+penalty of up to $2,500 a violation.
+
+**§ 503.001** governs *biometric identifiers* captured for a commercial
+purpose: a retina or iris scan, fingerprint, voiceprint, or record of hand or
+face geometry. DNA is not on the list. Dated: HB 3186 (2009) added the
+destruction rules, SB 1343 (2017) the voiceprint exemption, and HB 149 (2025),
+in force 1 January 2026, added (b-1), the artificial intelligence exemptions
+and (f). Earlier words were read from the enrolled bills in
+`data/raw/session-laws/`.
+
+**Where the text of ch. 503A gives two answers** (both stated as theorems):
+
+* § 503A.003 says test results "may not be disclosed to another person without
+  the individual's express consent"; § 503A.007(a)(2) lets a company disclose
+  genetic data to a law enforcement body on a warrant, with no consent.
+* § 503A.006(a)(1)(A) requires separate express consent to disclose to anyone
+  "other than the company's vendors and service providers"; § 503A.003 has no
+  such exception for results.
+
+**A gap.** § 503A.006(a)(3) requires consent for the company to market to a
+person on the person's genetic data, and for a third party to market on the
+person's *ordering or purchasing* a test. It does not name third-party
+marketing on the genetic data itself (which would still need consent to
+disclose the data to the third party, (a)(1)(A)).
+
+**Not modelled.** The content of the privacy notices beyond their presence;
+federal HIPAA and research rules the chapter borrows; Business and Commerce
+Code ch. 541 (the Texas Data Privacy and Security Act), which also treats
+genetic and biometric data as sensitive; any private remedy (the chapter names
+none); whether a capture or use has a "commercial purpose". This is a reading
+aid, not legal advice.
+-/
+
+namespace TxLaw.Rules.BC.GeneticTesting
+
+def cites : List (Code × String) :=
+  [(.BC, "503A.001"), (.BC, "503A.002"), (.BC, "503A.003"), (.BC, "503A.004"),
+   (.BC, "503A.005"), (.BC, "503A.006"), (.BC, "503A.007"), (.BC, "503A.008"),
+   (.BC, "503.001")]
+
+#guard citesExist cites
+
+/-! ## 1. § 503A.001: the company and the data -/
+
+/-- What § 503A.001(3) and § 503A.002(a) ask about a business. -/
+structure Entity where
+  /-- "offers genetic testing products or services directly to individuals as
+  consumers of those products or services". (3)(A) -/
+  offersTestingToConsumers : Bool := false
+  /-- "collects, uses, or analyzes genetic data". (3)(B) -/
+  handlesGeneticData : Bool := true
+  /-- The data "results from a direct-to-consumer genetic testing product or
+  service". (3)(B)(i) -/
+  dataFromDtcProduct : Bool := false
+  /-- "an individual rather than a health care provider provides" it to the
+  entity. (3)(B)(ii) -/
+  providedByIndividual : Bool := false
+  /-- "offers its products or services to individuals who are residents of this
+  state". § 503A.002(a)(1) -/
+  offersToTexasResidents : Bool := false
+  /-- The data "results from the company's [own] products or services".
+  § 503A.002(a)(2)(A) -/
+  dataFromOwnProducts : Bool := false
+  /-- A Texas resident provided it, "rather than by or at the direction of a
+  health care provider". § 503A.002(a)(2)(B) -/
+  providedByTexasResident : Bool := false
+  deriving DecidableEq, Repr
+
+/-- § 503A.001(3): "Direct-to-consumer genetic testing company". -/
+def dtcCompany (e : Entity) : Bool :=
+  e.offersTestingToConsumers ||
+    (e.handlesGeneticData && e.dataFromDtcProduct && e.providedByIndividual)
+
+/-- § 503A.002(a)(1). -/
+def a002a1 (e : Entity) : Bool := e.offersToTexasResidents
+
+/-- § 503A.002(a)(2). -/
+def a002a2 (e : Entity) : Bool :=
+  e.handlesGeneticData && e.dataFromOwnProducts && e.providedByTexasResident
+
+/-- What a company is doing when it collects, uses or analyzes, for the
+exclusions of § 503A.002(b). -/
+structure Activity where
+  /-- "research, as defined by 45 C.F.R. Section 164.501". (b)(1) -/
+  research : Bool := false
+  /-- The research follows 45 C.F.R. Part 46, the ICH good clinical practice
+  guidelines, or 21 C.F.R. Parts 50 and 56. (b)(1)(A)–(C) -/
+  underHumanSubjectRules : Bool := false
+  /-- The genetic data is protected health information collected by a HIPAA
+  covered entity or business associate. (b)(2) -/
+  hipaaPhi : Bool := false
+  /-- The entity is an institution of higher education, public or private. (b)(3) -/
+  institutionOfHigherEducation : Bool := false
+  /-- The testing is offered "through a health care provider". (b)(4) -/
+  throughHealthCareProvider : Bool := false
+  /-- The collection, use or analysis is "by a health care provider". (b)(5) -/
+  byHealthCareProvider : Bool := false
+  deriving DecidableEq, Repr
+
+/-- § 503A.002(b). -/
+def excluded (a : Activity) : Bool :=
+  (a.research && a.underHumanSubjectRules) || a.hipaaPhi ||
+    a.institutionOfHigherEducation || a.throughHealthCareProvider || a.byHealthCareProvider
+
+/-- Does ch. 503A apply to this company doing this? -/
+def applies (e : Entity) (a : Activity) : Bool :=
+  dtcCompany e && (a002a1 e || a002a2 e) && !excluded a
+
+/-- An item of data, for § 503A.001(6). -/
+structure Datum where
+  /-- "data ... concerning an individual's genetic characteristics". -/
+  concernsGeneticCharacteristics : Bool := false
+  /-- Raw sequence data from the individual's extracted DNA. (6)(A)(i) -/
+  rawSequence : Bool := false
+  /-- Genotypic or phenotypic information from analyzing raw sequence data. (6)(A)(ii) -/
+  fromSequenceAnalysis : Bool := false
+  /-- Health information the individual self-reports to a company. (6)(A)(iii) -/
+  selfReportedHealth : Bool := false
+  /-- The company uses it "for scientific research or product development". (6)(A)(iii)(a) -/
+  usedForResearchOrProducts : Bool := false
+  /-- It is analyzed "in connection with the individual's raw sequence data". (6)(A)(iii)(b) -/
+  analyzedWithSequence : Bool := false
+  /-- "not reasonably linked to and ... cannot reasonably be used to infer
+  information about an identifiable individual". (2), (6)(B) -/
+  deidentified : Bool := false
+  deriving DecidableEq, Repr
+
+/-- § 503A.001(6): "Genetic data". The list in (6)(A) is introduced by
+"includes", so data concerning genetic characteristics counts even when off it. -/
+def geneticData (d : Datum) : Bool :=
+  (d.concernsGeneticCharacteristics || d.rawSequence || d.fromSequenceAnalysis ||
+    (d.selfReportedHealth && d.usedForResearchOrProducts && d.analyzedWithSequence))
+  && !d.deidentified
+
+/-- Deidentified data is never genetic data. (6)(B) -/
+theorem deidentified_not_genetic (d : Datum) (h : d.deidentified = true) :
+    geneticData d = false := by
+  simp [geneticData, h]
+
+/-- A lab to which residents upload another company's results reaches the
+chapter only through (a)(1): (a)(2) asks that the data result from "the
+company's products". -/
+theorem uploaded_data_needs_offer (e : Entity) (a : Activity)
+    (h : e.dataFromOwnProducts = false) (h' : e.offersToTexasResidents = false) :
+    applies e a = false := by
+  simp [applies, a002a1, a002a2, h, h']
+
+/-! ## 2. §§ 503A.003 and 503A.006: consent -/
+
+/-- The kinds of consent the chapter names. "Express consent" is "an
+individual's affirmative response to a clear and meaningful notice regarding
+the collection, use, or disclosure of genetic data for a specific purpose"
+(§ 503A.001(5)). -/
+structure Consent where
+  express : Bool := false
+  /-- A *separate* express consent for this activity. § 503A.006(a)(1) -/
+  separate : Bool := false
+  /-- Informed consent under 45 C.F.R. Part 46. § 503A.006(a)(2) -/
+  informed : Bool := false
+  /-- "written consent". § 503A.007(b) -/
+  written : Bool := false
+  deriving DecidableEq, Repr
+
+/-- The activities § 503A.006 names, with two it leaves out. -/
+inductive Activity006 where
+  /-- Transfer or disclosure of genetic data to the company's vendors and service providers. -/
+  | discloseToVendor
+  /-- Transfer or disclosure to any other person. (a)(1)(A) -/
+  | discloseToOther
+  /-- Use "for a purpose other than the primary purpose" of the product. (a)(1)(B) -/
+  | secondaryUse
+  /-- Keeping the biological sample after the initial testing service is done. (a)(1)(C) -/
+  | retainSample
+  /-- Transfer or disclosure to a third party for research. (a)(2)(A) -/
+  | discloseForResearch
+  /-- Transfer or disclosure to a third party for research under the company's
+  control, for publication or generalizable knowledge. (a)(2)(B) -/
+  | discloseForCompanyStudy
+  /-- Marketing by the company based on the individual's genetic data. (a)(3)(A) -/
+  | companyMarketingOnData
+  /-- Marketing by a third party based on the ordering or purchasing of a test. (a)(3)(B) -/
+  | thirdPartyMarketingOnPurchase
+  /-- Marketing by a third party based on the genetic data itself: not named in (a)(3). -/
+  | thirdPartyMarketingOnData
+  /-- Customized content or offers on the company's own site or app to a
+  first-party customer: "marketing" does not include it. (b) -/
+  | firstPartyContent
+  deriving DecidableEq, Repr
+
+/-- § 503A.006(a)(1): separate express consent. A disclosure for research is
+also a disclosure to a person other than vendors. -/
+def needsSeparateExpress : Activity006 → Bool
+  | .discloseToOther | .secondaryUse | .retainSample
+  | .discloseForResearch | .discloseForCompanyStudy => true
+  | _ => false
+
+/-- § 503A.006(a)(2): informed consent for research. -/
+def needsInformed : Activity006 → Bool
+  | .discloseForResearch | .discloseForCompanyStudy => true
+  | _ => false
+
+/-- § 503A.006(a)(3): express consent for marketing. -/
+def needsExpressForMarketing : Activity006 → Bool
+  | .companyMarketingOnData | .thirdPartyMarketingOnPurchase => true
+  | _ => false
+
+/-- Has the company what § 503A.006 requires for this activity? A separate
+express consent is an express consent. -/
+def consent006Met (x : Activity006) (c : Consent) : Bool :=
+  (!needsSeparateExpress x || (c.express && c.separate)) &&
+  (!needsInformed x || c.informed) &&
+  (!needsExpressForMarketing x || c.express)
+
+/-- Research disclosure needs both the separate express consent and informed consent. -/
+theorem research_needs_both (c : Consent) (h : consent006Met .discloseForResearch c = true) :
+    c.express = true ∧ c.separate = true ∧ c.informed = true := by
+  simp [consent006Met, needsSeparateExpress, needsInformed, needsExpressForMarketing] at h
+  exact ⟨h.1.1, h.1.2, h.2⟩
+
+/-- **A gap**: § 503A.006(a)(3) does not reach third-party marketing on the
+genetic data itself. -/
+theorem third_party_marketing_on_data_not_named (c : Consent) :
+    consent006Met .thirdPartyMarketingOnData c = true := by
+  simp [consent006Met, needsSeparateExpress, needsInformed, needsExpressForMarketing]
+
+/-- § 503A.003: "The results of the genetic testing of an individual's DNA are
+confidential and may not be disclosed to another person without the
+individual's express consent." -/
+def breaches003 (isTestResults : Bool) (c : Consent) : Bool := isTestResults && !c.express
+
+/-! ## 3. § 503A.007: prohibited disclosures -/
+
+/-- Who receives the data. -/
+inductive Recipient where
+  /-- "a law enforcement entity or other governmental body". (a) -/
+  | government
+  /-- "an entity that offers health insurance, life insurance, or long-term care
+  insurance". (b)(1) -/
+  | insurer
+  /-- "an employer of the individual". (b)(2) -/
+  | employer
+  | vendor
+  | otherPerson
+  deriving DecidableEq, Repr
+
+/-- One disclosure of an individual's genetic data. -/
+structure Disclosure where
+  recipient : Recipient
+  consent : Consent := {}
+  /-- "express written consent". (a)(1) -/
+  expressWritten : Bool := false
+  /-- "the entity or body obtains a warrant". (a)(2) -/
+  warrant : Bool := false
+  /-- It "complies with another valid legal process required by the company". (a)(2) -/
+  otherLegalProcess : Bool := false
+  /-- The data disclosed includes results of testing the individual's DNA. -/
+  isTestResults : Bool := true
+  deriving DecidableEq, Repr
+
+/-- § 503A.007(a)–(b). "written consent" in (b) is met by written or express
+written consent. -/
+def prohibited007 (d : Disclosure) : Bool :=
+  match d.recipient with
+  | .government => !(d.expressWritten || d.warrant || d.otherLegalProcess)
+  | .insurer | .employer => !(d.consent.written || d.expressWritten)
+  | .vendor | .otherPerson => false
+
+/-- **Two answers.** A warrant and no consent: § 503A.007(a)(2) allows the
+disclosure, § 503A.003 forbids disclosing results without express consent. -/
+theorem warrant_two_answers :
+    ∃ d : Disclosure, d.warrant = true ∧ prohibited007 d = false ∧
+      breaches003 d.isTestResults d.consent = true :=
+  ⟨{ recipient := .government, warrant := true }, rfl, rfl, rfl⟩
+
+/-- **Two answers.** Disclosure to a vendor without consent: excepted from
+§ 503A.006(a)(1)(A), forbidden for results by § 503A.003. -/
+theorem vendor_two_answers :
+    consent006Met .discloseToVendor {} = true ∧ breaches003 true {} = true := by decide
+
+/-- No warrant exception lets an insurer or employer have the data: without a
+writing the disclosure is prohibited whatever process is served. -/
+theorem insurer_needs_writing (d : Disclosure) (h : d.recipient = .insurer)
+    (w : d.consent.written = false) (e : d.expressWritten = false) :
+    prohibited007 d = true := by
+  simp [prohibited007, h, w, e]
+
+/-- How a court would put §§ 503A.003 and 503A.007 together, on the assumption
+of `CaseLaw.specificPermissionControls`: the specific rule of § 503A.007(a)
+governs disclosures to government. -/
+def unlawfulDisclosure (d : Disclosure) : Bool :=
+  match d.recipient with
+  | .government => prohibited007 d
+  | _ => prohibited007 d || breaches003 d.isTestResults d.consent
+
+/-! ## 4. §§ 503A.004, 503A.005 and 503A.008: duties and penalty -/
+
+/-- What a company has in place. -/
+structure Practices where
+  /-- "a comprehensive security program". § 503A.005(a)(1) -/
+  securityProgram : Bool := false
+  /-- A public high-level privacy policy overview. (a)(2)(A) -/
+  privacyOverview : Bool := false
+  /-- A prominent privacy notice on collection, consent, use, access,
+  disclosure, transfer, security, retention and deletion. (a)(2)(B) -/
+  privacyNotice : Bool := false
+  /-- Told each individual, before collecting, its use of the data, who has
+  access to results, and how it may share the data. (b) -/
+  priorInformation : Bool := false
+  /-- A process to access the data. (c)(1) -/
+  accessProcess : Bool := false
+  /-- A process to delete the account and data. (c)(2) -/
+  deleteProcess : Bool := false
+  /-- A process to destroy the biological sample, or require it. (c)(3) -/
+  destroyProcess : Bool := false
+  /-- It holds deidentified data. § 503A.004(a) -/
+  holdsDeidentified : Bool := false
+  /-- Technical and administrative measures against re-association. § 503A.004(a)(1) -/
+  noReassociationMeasures : Bool := false
+  /-- A public commitment not to re-identify. § 503A.004(a)(2) -/
+  publicCommitment : Bool := false
+  /-- It shares deidentified data. § 503A.004(b) -/
+  sharesDeidentified : Bool := false
+  /-- A contract binding the recipient not to re-identify. § 503A.004(b) -/
+  recipientContract : Bool := false
+  deriving DecidableEq, Repr
+
+/-- The duties of §§ 503A.004–503A.005 the company is not meeting. -/
+def missingDuties (p : Practices) : List String :=
+  [(p.securityProgram, "503A.005(a)(1) security program"),
+   (p.privacyOverview, "503A.005(a)(2)(A) privacy policy overview"),
+   (p.privacyNotice, "503A.005(a)(2)(B) privacy notice"),
+   (p.priorInformation, "503A.005(b) information before collection, use or disclosure"),
+   (p.accessProcess, "503A.005(c)(1) access to data"),
+   (p.deleteProcess, "503A.005(c)(2) deletion of account and data"),
+   (p.destroyProcess, "503A.005(c)(3) destruction of sample"),
+   (!p.holdsDeidentified || p.noReassociationMeasures, "503A.004(a)(1) keep data deidentified"),
+   (!p.holdsDeidentified || p.publicCommitment, "503A.004(a)(2) public commitment"),
+   (!p.sharesDeidentified || p.recipientContract, "503A.004(b) contract with recipient")]
+  |>.filterMap fun (met, name) => if met then none else some name
+
+/-- § 503A.008(a): the most the State can recover for `violations` violations,
+"not to exceed $2,500 for each". Attorney's fees and costs are extra (b). -/
+def maxCivilPenalty (violations : Nat) : Cents := violations * 2_500_00
+
+example : maxCivilPenalty 1 = 2_500_00 := by decide
+example : maxCivilPenalty 1000 = 2_500_000_00 := by decide
+
+/-! ## 5. § 503.001: biometric identifiers -/
+
+/-- What might be captured. Only the first four are "biometric identifiers"
+(§ 503.001(a)(2)). -/
+inductive Identifier where
+  | retinaOrIrisScan
+  | fingerprint
+  | voiceprint
+  | handOrFaceGeometry
+  | dnaSample
+  | photograph
+  deriving DecidableEq, Repr
+
+/-- § 503.001(a)(2). -/
+def biometric : Identifier → Bool
+  | .retinaOrIrisScan | .fingerprint | .voiceprint | .handOrFaceGeometry => true
+  | .dnaSample | .photograph => false
+
+/-- DNA is not a "biometric identifier"; ch. 503A, not § 503.001, speaks to it. -/
+theorem dna_not_biometric : biometric .dnaSample = false := rfl
+
+/-- The versions of § 503.001 since the destruction rules. -/
+inductive Version where
+  /-- HB 3186 (2009). -/
+  | v2009
+  /-- SB 1343 (2017) added (e), financial institutions' voiceprints. -/
+  | v2017
+  /-- HB 149 (2025): (b-1), (e)(2)–(3), (f). -/
+  | v2026
+  deriving DecidableEq, Repr
+
+/-- The version in force on `d`; `none` before 1 September 2009 (not modelled). -/
+def versionOn (d : Day) : Option Version :=
+  if date 2026 1 1 ≤ d then some .v2026
+  else if date 2017 9 1 ≤ d then some .v2017
+  else if date 2009 9 1 ≤ d then some .v2009
+  else none
+
+/-- What a person asserting an exemption under (e) is doing. -/
+structure Use where
+  /-- "voiceprint data retained by a financial institution or an affiliate". (e)(1) -/
+  financialInstitutionVoiceprint : Bool := false
+  /-- Developing, training, evaluating or offering an AI model or system. (e)(2) -/
+  aiTraining : Bool := false
+  /-- A system "used or deployed for the purpose of uniquely identifying a
+  specific individual". (e)(2) -/
+  aiIdentifiesIndividual : Bool := false
+  /-- AI developed or deployed to guard against fraud, security incidents or
+  other illegal activity, to preserve a system's integrity, or to investigate
+  or prosecute. (e)(3) -/
+  aiSecurityPurpose : Bool := false
+  deriving DecidableEq, Repr
+
+/-- § 503.001(e) in version `v`. -/
+def exempt (v : Version) (u : Use) : Bool :=
+  match v with
+  | .v2009 => false
+  | .v2017 => u.financialInstitutionVoiceprint
+  | .v2026 => u.financialInstitutionVoiceprint ||
+      (u.aiTraining && !u.aiIdentifiesIndividual) || u.aiSecurityPurpose
+
+/-- A capture of something from a person. -/
+structure Capture where
+  identifier : Identifier
+  /-- "for a commercial purpose". -/
+  commercialPurpose : Bool
+  /-- The capturer informed the individual before capturing. (b)(1) -/
+  informedBefore : Bool := false
+  /-- The capturer received the individual's consent. (b)(2) -/
+  consented : Bool := false
+  /-- The only "notice" is that an image or media with the identifier is on the
+  Internet or another public source. (b-1) -/
+  publiclyAvailableMedia : Bool := false
+  /-- The individual made that media public. (b-1) -/
+  postedByIndividual : Bool := false
+  use : Use := {}
+  deriving DecidableEq, Repr
+
+/-- Does this capture violate § 503.001(b) under version `v`? Informing and
+consent are facts about what the capturer did. Under (b-1) public media adds
+nothing; see `CaseLaw.ownPostingIsNotConsent` for media the person posted. -/
+def captureViolatesIn (v : Version) (c : Capture) : Bool :=
+  biometric c.identifier && c.commercialPurpose && !exempt v c.use &&
+    !(c.informedBefore && c.consented)
+
+/-- § 503.001(b) on the day of the capture. -/
+def captureViolates (on_ : Day) (c : Capture) : Option Bool :=
+  (versionOn on_).map (captureViolatesIn · c)
+
+/-- A photograph found online gives no consent to take face geometry from it. -/
+theorem scraped_face_geometry_violates (mine : Bool) :
+    captureViolatesIn .v2026
+      { identifier := .handOrFaceGeometry, commercialPurpose := true,
+        publiclyAvailableMedia := true, postedByIndividual := mine } = true := by
+  cases mine <;> rfl
+
+/-- A person holding a biometric identifier, asked to pass it on. (c)(1) -/
+structure Passing where
+  /-- The identifier was "captured for a commercial purpose". -/
+  capturedForCommercialPurpose : Bool := true
+  /-- The individual "consents to the disclosure for identification purposes in
+  the event of the individual's disappearance or death". (c)(1)(A) -/
+  consentForDisappearanceOrDeath : Bool := false
+  /-- Consent to the sale or disclosure for any other purpose. No exception. -/
+  otherConsent : Bool := false
+  /-- "completes a financial transaction that the individual requested or
+  authorized". (c)(1)(B) -/
+  completesTransaction : Bool := false
+  /-- "required or permitted by a federal statute or by a state statute other
+  than Chapter 552, Government Code". (c)(1)(C) -/
+  statuteRequiresOrPermits : Bool := false
+  /-- By or to a law enforcement agency, for a law enforcement purpose. (c)(1)(D) -/
+  lawEnforcement : Bool := false
+  /-- "in response to a warrant". (c)(1)(D) -/
+  warrant : Bool := false
+  deriving DecidableEq, Repr
+
+/-- § 503.001(c)(1): may the possessor "sell, lease, or otherwise disclose"? -/
+def mayDisclose (p : Passing) : Bool :=
+  !p.capturedForCommercialPurpose || p.consentForDisappearanceOrDeath ||
+    p.completesTransaction || p.statuteRequiresOrPermits || (p.lawEnforcement && p.warrant)
+
+/-- Consent to a sale is not an exception: only the consent (c)(1)(A) describes is. -/
+theorem consent_does_not_permit_sale : mayDisclose { otherConsent := true } = false := rfl
+
+/-- Handing police an identifier without a warrant is not excepted by (c)(1)(D). -/
+theorem police_need_warrant : mayDisclose { lawEnforcement := true } = false := rfl
+
+/-- Why the identifier was collected, for the destruction deadline. -/
+structure Retention where
+  /-- The day "the purpose for collecting the identifier expires". (c)(3) -/
+  purposeExpires : Option Day := none
+  /-- Collected by an employer for security purposes, and the employment ended
+  on this day: the purpose is *presumed* to expire then. (c-2) -/
+  employmentEnded : Option Day := none
+  /-- It is used with an instrument or document another law requires kept
+  longer; the day that requirement ends. (c-1) -/
+  documentNoLongerRequired : Option Day := none
+  deriving Repr
+
+/-- The same calendar day one year later (29 February falls to 1 March). -/
+def firstAnniversary (d : Day) : Day :=
+  let (y, m, dd) := d.ymd
+  date (y + 1) m dd
+
+/-- The last day to destroy the identifier under (c)(3), (c-1) and (c-2); it
+must also go "within a reasonable time", which may be sooner. `none` while the
+purpose has not expired. -/
+def destroyBy (r : Retention) : Option Day :=
+  let expiry := match r.purposeExpires with | some d => some d | none => r.employmentEnded
+  match r.documentNoLongerRequired with
+  | some d => some (firstAnniversary d)
+  | none => expiry.map firstAnniversary
+
+example : destroyBy { employmentEnded := some (date 2024 6 30) } = some (date 2025 6 30) := by decide
+
+/-- § 503.001(f) (2026): an identifier captured to train AI and later used
+commercially outside (e) is subject to the possession and destruction rules and
+the penalties. The capture-consent rule of (b) is not named. -/
+def reachedByF (capturedToTrainAi laterCommercialUse : Bool) (u : Use) : Bool :=
+  capturedToTrainAi && laterCommercialUse && !exempt .v2026 u
+
+/-- § 503.001(d): "not more than $25,000 for each violation", recovered by the
+attorney general. -/
+def maxBiometricPenalty (violations : Nat) : Cents := violations * 25_000_00
+
+/-! ## 6. Open questions -/
+
+namespace CaseLaw
+
+def specificPermissionControls : OpenQuestion where
+  sections := [(.BC, "503A.003"), (.BC, "503A.007"), (.BC, "503A.006")]
+  question := "May a genetic testing company disclose results to law enforcement on a warrant, \
+    or to its vendors, without the express consent § 503A.003 requires to disclose results \
+    \"to another person\"?"
+  assumed := "To government on the terms of § 503A.007(a), the more specific rule; to vendors \
+    only with express consent (`unlawfulDisclosure`)."
+
+theorem specificPermissionControls_settled : Settled specificPermissionControls := sorry
+
+def ownPostingIsNotConsent : OpenQuestion where
+  sections := [(.BC, "503.001")]
+  question := "§ 503.001(b-1) says public media is no notice or consent \"unless\" the \
+    individual made it public. Does a person who posts their own photograph thereby consent to \
+    capture of their face geometry?"
+  assumed := "No: (b) still asks that the capturer inform the person before capturing and \
+    receive consent."
+
+theorem ownPostingIsNotConsent_settled : Settled ownPostingIsNotConsent := sorry
+
+end CaseLaw
+
+end TxLaw.Rules.BC.GeneticTesting

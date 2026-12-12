@@ -1,0 +1,95 @@
+{
+ "docket": ["25-0340"],
+ "name": "In re Delta Equine Center, Inc.",
+ "slug": "tex-2026-in-re-delta-equine-center",
+ "author": "Blacklock",
+ "disposition": "The Court conditionally granted mandamus and directed the trial court to vacate the order sanctioning defense counsel about $126,000 for the fees of a second trial.",
+ "facts": [
+  "Herring sued Delta Equine Center, an equine reproductive services provider, over injuries to her stallion sent there in 2014.",
+  "Both sides' motions in limine sought to exclude references to insurance and the parties agreed not to mention it, but the trial court entered no oral or written order in limine and no order limiting references to insurance.",
+  "At the August 2024 jury trial Herring's counsel published portions of pre-admitted Exhibit 19 (143 pages of text messages), one of which contained the word 'insurance'; the parties dispute whether that message was published to the jury.",
+  "While examining Delta Equine's owner, Delta Equine's counsel said that in the first text message between Herring and the breeding manager 'there is talk about insurance'; no answer was given, Herring's counsel asked to approach, and the court released the jury.",
+  "Delta Equine's counsel apologized and offered to apologize to the jury; the court granted an oral motion for mistrial, saying a curative instruction would not work and noting that some jurors heard 'insurance' and some did not.",
+  "At the sanctions hearing counsel testified there was no premeditation, he referred to the text because it was in evidence, and he had read the motions in limine but not carefully.",
+  "Two months after the hearing the court ordered Delta Equine's counsel to pay $126,590.78, Herring's fees for work to be redone for the second trial, within thirty days.",
+  "The sanctions order found that counsel deliberately flouted the Court's limine, acted in bad faith, and had the goal of, or was at least reckless about, forcing a mistrial.",
+  "The order was imposed under the court's inherent power, not any statute or rule.",
+  "Delta Equine sought reconsideration, arguing the order compelled its counsel to finance Herring's litigation and chilled its legal rights, and sought severance for an immediate appeal; it did not expressly request deferral of payment or cite Braden or Casey.",
+  "The trial court found that immediate payment would not substantially restrict Delta Equine's access to courts because an insurer paid its defense costs and the sanction was against counsel.",
+  "The court of appeals denied mandamus on the ground that appeal was an adequate remedy (735 S.W.3d 802); the trial judge later retired and the successor judge declined to reconsider."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Can a finding of bad faith rest on counsel's violation of 'the Court's limine' when only an agreement of counsel existed?",
+   "holding": "No; there was no court order to violate, so that finding is unsupported and must be set aside.",
+   "rules": [
+    "sanction under inherent power -> requires a finding of bad faith",
+    "inherent-power sanction -> permissible only to the extent necessary to deter, alleviate and counteract bad-faith abuse of the judicial process",
+    "bad-faith finding lacks factual support or relies on erroneous determination of law -> set aside",
+    "bad-faith conduct violating no statute, rule or order -> may still be sanctioned",
+    "motion in limine agreement never made an order -> no court order exists to violate; sanction cannot rest on violating a non-existent order"
+   ],
+   "application": "The parties agreed not to mention insurance and told the court they had 'whittled down the limines', but the court signed and pronounced no order.",
+   "quote": "While it is true that a court may sanction counsel for bad-faith statements that violate no order of the court, an attorney cannot be sanctioned on the basis that his statements violate a non-existent court order.",
+   "needs": ["d1"]
+  },
+  {
+   "id": "i2",
+   "question": "Does the record support the finding that counsel intentionally or recklessly forced a mistrial with a single mention of insurance?",
+   "holding": "No; the lone reference did not require a mistrial because an instruction could have cured it, and nothing shows it was designed to force one.",
+   "rules": [
+    "mere mention of insurance before a jury -> not automatic mistrial or reversal",
+    "improper argument is incurable only if, by its nature, degree and extent, no instruction or retraction could remove its effect (highly prejudicial, extreme statements)",
+    "short of extreme statements -> presume the jury follows a curative instruction rather than declare a mistrial",
+    "lone, unexplained, indeterminate reference to insurance (no party, policy or payout identified) -> curable by instruction to disregard",
+    "lawyer may act in bad faith by intending to force a mistrial even if the statement falls short, but the record must support that intent"
+   ],
+   "application": "The jury heard one unanswered sentence, saying nothing about who was insured, for what or how much; the trial court's belief that such a mention is uniquely incurable was a misstatement of law, and finding intent would require a string of unsupported assumptions, including that counsel expected a mistrial after the similar Exhibit 19 mention.",
+   "quote": "The notion that counsel’s statement required a mistrial thus relied on erroneous determinations of law and must be “set aside.”",
+   "needs": ["d1", "d2", "d3", "d4"]
+  },
+  {
+   "id": "i3",
+   "question": "Was a sanction of about $126,000 in second-trial fees an abuse of discretion even assuming an intentional breach of counsel's agreement?",
+   "holding": "Yes; the sanction was excessive relative to the offense and was a clear abuse of discretion.",
+   "rules": [
+    "sanction must fit the offense; less severe offense -> less severe sanction",
+    "before imposing a sanction, court should consider less stringent sanctions and whether they would adequately serve its legitimate purposes",
+    "no showing that a far smaller sanction would be inadequate to enforce compliance -> larger sanction excessive",
+    "fee sanction for a second trial imposed for conduct that should not have caused one -> clear abuse of discretion"
+   ],
+   "application": "There was some support, on deferential review, for an intentional breach of the parties' agreement, but the harm was curable by instruction and nothing showed that much less than $126,000 would not enforce the agreement.",
+   "quote": "In sum, a sanction of approximately $126,000 in second-trial fees for conduct that should not have resulted in a second trial was a clear abuse of discretion.",
+   "needs": ["d5"]
+  },
+  {
+   "id": "i4",
+   "question": "Is appeal an adequate remedy for an immediately payable monetary sanction against counsel that funds the other party's second trial?",
+   "holding": "No; the sanction radically skews the litigation and impairs access to courts, and Delta Equine's reconsideration motion and severance request were enough to invoke Braden and Casey.",
+   "rules": [
+    "monetary sanction deferred until final judgment -> appeal generally adequate, no mandamus",
+    "monetary sanction immediately due and impairing the sanctioned party's access to courts -> appeal inadequate",
+    "party contends immediate payment would impair access to courts AND court does not promptly hold a hearing and make express written findings to the contrary -> payment must be deferred until an appealable judgment; absent or erroneous findings -> vacate or defer",
+    "impairment of access does not require proof of acute financial hardship; it includes threatening continuation of litigation, penalizing exercise of rights, skewing the case, disproportion that pressures surrender, or interfering with chosen counsel",
+    "seeking severance to appeal immediately (in these circumstances) -> functional equivalent of requesting deferral; relator need not cite Braden or Casey by name",
+    "requiring a party to advance the opponent's litigation costs in addition to its own -> appeal inadequate"
+   ],
+   "application": "Delta Equine told the trial court the order forced its counsel to finance Herring's litigation and sought severance; the findings addressed only Delta Equine's finances (insurer pays defense, sanction on counsel), while the order made lawyers prepay all of Herring's second-trial fees, as in Mayfield, and risked interfering with choice of counsel.",
+   "quote": "Although such a radical skewing of the case does not make the sanction a per se abuse of discretion, it is more than enough to satisfy the sanctioned party’s obligation to show that the sanction impairs its access to the courts to a degree that makes immediate payment followed by appeal an inadequate remedy.",
+   "needs": ["d6", "d7", "d8"]
+  }
+ ],
+ "dependencies": [
+  {"id": "d1", "kind": "case", "cite": "Brewer v. Lennox Hearth Products, LLC, 601 S.W.3d 704 (Tex. 2020)", "pin": "708, 716-18", "proposition": "Inherent-power sanctions require a finding of bad faith, which is set aside if unsupported by the record or based on an error of law, though the conduct need not violate any statute, rule or order.", "court": "Tex."},
+  {"id": "d2", "kind": "case", "cite": "Dennis v. Hulse, 362 S.W.2d 308 (Tex. 1962)", "pin": "309", "proposition": "An improper reference to insurance can be cured by instructing the jury not to consider it.", "court": "Tex."},
+  {"id": "d3", "kind": "case", "cite": "Living Centers of Texas, Inc. v. Penalver, 256 S.W.3d 678 (Tex. 2008)", "pin": "680-82", "proposition": "Improper argument is incurable only if no instruction or retraction could remove its effects, as with extreme statements that strike at the heart of the jury system.", "court": "Tex."},
+  {"id": "d4", "kind": "case", "cite": "In re Rudolph Automotive, LLC, 674 S.W.3d 289 (Tex. 2023)", "pin": "310-12", "proposition": "Absent a compelling rebuttal, courts presume that jurors follow curative instructions.", "court": "Tex."},
+  {"id": "d5", "kind": "case", "cite": "TransAmerican Natural Gas Corp. v. Powell, 811 S.W.2d 913 (Tex. 1991)", "pin": "917", "proposition": "A sanction must fit the offense, and the court should consider whether less stringent sanctions would achieve its legitimate purposes.", "court": "Tex."},
+  {"id": "d6", "kind": "case", "cite": "Braden v. Downey, 811 S.W.2d 922 (Tex. 1991)", "pin": "929", "proposition": "Appeal is inadequate for a monetary sanction that impairs access to the courts unless payment is deferred until final judgment.", "court": "Tex."},
+  {"id": "d7", "kind": "case", "cite": "In re Casey, 589 S.W.3d 850 (Tex. 2019)", "pin": "851, 855-56", "proposition": "When the sanctioned party contends immediate payment would impair access to courts, payment must be deferred unless the trial court promptly holds a hearing and makes express written findings to the contrary that are not erroneous.", "court": "Tex."},
+  {"id": "d8", "kind": "case", "cite": "Travelers Indemnity Co. of Connecticut v. Mayfield, 923 S.W.2d 590 (Tex. 1996)", "pin": "595", "proposition": "Requiring a party to advance the opposing party's litigation costs so skews the litigation that any later remedy by appeal is inadequate.", "court": "Tex."}
+ ],
+ "separate_opinions": [],
+ "disputed": ""
+}

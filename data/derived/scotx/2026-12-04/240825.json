@@ -1,0 +1,82 @@
+{
+  "docket": ["24-0825"],
+  "name": "Chamberlain, Hrdlicka, White, Williams & Aughtry, P.C. v. ESL Ventures, LLC",
+  "slug": "tex-2026-chamberlain-hrdlicka-v-esl-ventures",
+  "author": "Lehrmann",
+  "disposition": "Reversed the court of appeals and remanded to the trial court to reconsider the motion for judgment notwithstanding the verdict and render judgment consistent with a directed verdict limited to breach of the Low Fee provision.",
+  "facts": [
+    "Chamberlain contracted with consultant Expense Reduction Analysts, which later assigned the contract to ESL, to study and recommend cost savings, with early termination allowed for a fee that depends on timing.",
+    "Termination before the Baseline Report: 5% of annual expenditure or $20,000 per project, whichever is less.",
+    "Termination after the Baseline Report but before the Recommendation Report (Low Fee): 10% of annual expenditure or $40,000 per project, whichever is less.",
+    "Termination after presentation of a Successful Recommendation (High Fee): 50% of projected savings for the unbilled remainder of the review period.",
+    "Chamberlain terminated early; whether it did so before or after the Recommendation Report was presented was disputed.",
+    "ESL pleaded breach of the High Fee provision.",
+    "After the parties rested, ESL orally moved for directed verdict on liability solely on the ground that the Baseline Report had been presented and Chamberlain had not paid the $40,000 Low Fee, and the trial court granted it, confirming on request that the ruling was on that provision.",
+    "The charge told the jury Chamberlain had failed to comply as a matter of law and asked only damages; the court refused Chamberlain's requested liability question on the High Fee, to which ESL had objected.",
+    "Chamberlain objected to the omission of a liability question.",
+    "The jury awarded $700,000, consistent with the High Fee.",
+    "Chamberlain moved for judgment notwithstanding the verdict to reduce damages to $40,000 less $20,000 already paid; the trial court denied it and rendered judgment on the verdict, and the court of appeals affirmed."
+  ],
+  "issues": [
+    {
+      "id": "i1",
+      "question": "What must ESL prove to recover the High Fee?",
+      "holding": "The Low Fee and High Fee provisions are mutually exclusive promises, so ESL had to prove Chamberlain breached after the Recommendation Report was presented.",
+      "rules": [
+        "Termination alone is not breach; breach = termination AND failure to pay the fee that applies at the time of termination.",
+        "Termination after Baseline Report and before Recommendation Report -> only the Low Fee can apply; termination after Recommendation Report -> only the High Fee can apply."
+      ],
+      "application": "Liability for the High Fee therefore depends on a finding about when termination occurred.",
+      "quote": "Thus, to recover the High Fee, ESL had to prove that Chamberlain breached after the Recommendation Report was presented.",
+      "needs": []
+    },
+    {
+      "id": "i2",
+      "question": "What liability did the trial court's oral directed verdict decide?",
+      "holding": "Only Chamberlain's breach of the Low Fee provision.",
+      "rules": [
+        "A motion for directed verdict must state its specific grounds, orally or in writing.",
+        "A court may not grant a directed verdict on a ground the motion did not present.",
+        "If the record contains the motion, an ambiguous order is construed in light of it, and generally not to grant relief beyond what the motion requested; post-ruling conduct and the charge do not override it."
+      ],
+      "application": "ESL's motion referred only and repeatedly to the Baseline Report and the $40,000 Low Fee, said nothing about proof of the Recommendation Report, and nothing in the ruling suggested broader relief; the court of appeals erred by relying on the charge and closing arguments.",
+      "quote": "In short, the motion sought a directed verdict solely on Chamberlain’s liability for breaching the Low Fee provision, and that is what the trial court granted.",
+      "needs": ["d1", "d2", "d3"]
+    },
+    {
+      "id": "i3",
+      "question": "Can the $700,000 High Fee damages award stand without a liability finding on the High Fee provision?",
+      "holding": "No; ESL waived recovery under the High Fee provision.",
+      "rules": [
+        "Independent ground of recovery neither submitted to the jury nor conclusively proved -> waived.",
+        "Some elements of a ground submitted and found, others omitted: omitted elements are deemed found for the judgment only if no objection was made and some evidence supports them.",
+        "Opposing party objected to the omission -> no deemed finding, even if evidence supports one.",
+        "Broad-form breach question is generally proper, but some liability finding covering the breach must be requested and obtained."
+      ],
+      "application": "The only liability finding was the narrow directed verdict on the Low Fee; ESL opposed and never obtained a finding on breach after the Recommendation Report, and Chamberlain objected, so whether it is a ground or an element the omission is fatal.",
+      "quote": "We hold that ESL waived recovery under the High Fee provision because it did not obtain a finding that Chamberlain breached that provision.",
+      "needs": ["d4", "d5", "d6"]
+    },
+    {
+      "id": "i4",
+      "question": "Should the Supreme Court render judgment for a particular damages amount or remand?",
+      "holding": "Remand for the trial court to reconsider the JNOV motion and render judgment awarding damages consistent with the directed verdict.",
+      "rules": [
+        "Trial court erroneously rendered judgment on a verdict resting on an unsubmitted theory, and the amount involves open matters (fee segregation, credit, offsets) -> the Court may remand rather than fix damages in the first instance."
+      ],
+      "application": "Chamberlain's own JNOV motion raised attorney's-fee segregation, a $20,000 credit and Rule 167 offsets, which the trial court must address.",
+      "quote": "we remand for it to reconsider Chamberlain’s JNOV motion and to render judgment awarding damages consistent with the scope of the directed verdict.",
+      "needs": []
+    }
+  ],
+  "dependencies": [
+    {"id": "d1", "kind": "court-rule", "cite": "Tex. R. Civ. P. 268", "pin": "", "proposition": "A motion for directed verdict must state the specific grounds therefor."},
+    {"id": "d2", "kind": "case", "cite": "Fort Bend Cnty. Drainage Dist. v. Sbrusch, 818 S.W.2d 392 (Tex. 1991)", "pin": "394", "proposition": "A directed verdict may not be granted on an unpresented ground (drawn from review of a judgment notwithstanding the verdict on the grounds asserted in the motion).", "court": "Tex."},
+    {"id": "d3", "kind": "case", "cite": "Lone Star Cement Corp. v. Fair, 467 S.W.2d 402 (Tex. 1971)", "pin": "404-05", "proposition": "An ambiguous order is generally construed in light of the motion on which it was granted.", "court": "Tex."},
+    {"id": "d4", "kind": "court-rule", "cite": "Tex. R. Civ. P. 279", "pin": "", "proposition": "Independent grounds of recovery not conclusively established and with no element submitted or requested are waived, and omitted elements are deemed found only absent request or objection."},
+    {"id": "d5", "kind": "case", "cite": "Ramos v. Frito-Lay, Inc., 784 S.W.2d 667 (Tex. 1990)", "pin": "668", "proposition": "Omitted elements of a partly submitted ground are deemed found only if no objection is made and some evidence supports them.", "court": "Tex."},
+    {"id": "d6", "kind": "case", "cite": "State Dep't of Highways & Pub. Transp. v. Payne, 838 S.W.2d 235 (Tex. 1992)", "pin": "241", "proposition": "A proper objection to an omitted liability element prevents it from being deemed found in support of the judgment.", "court": "Tex."}
+  ],
+  "separate_opinions": [],
+  "disputed": "The opinion calls $40,000 the contractual maximum under the Low Fee provision, although the contract sets the cap per project and footnote 1 takes no position on whether there were one or two projects."
+}

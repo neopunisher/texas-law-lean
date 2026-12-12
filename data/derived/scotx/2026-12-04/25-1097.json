@@ -1,0 +1,117 @@
+{
+ "docket": [
+  "25-1097"
+ ],
+ "name": "Baird/Williams Construction II, Ltd. v. Martinez",
+ "slug": "tex-2026-baird-williams-v-martinez",
+ "author": "Sullivan",
+ "disposition": "The Court reversed in part, holding the subcontract gave the general contractor no contractual control over the injury-causing work, and remanded to the court of appeals to decide actual control.",
+ "facts": [
+  "Hutto ISD hired Baird as general contractor to renovate four elementary schools; Baird subcontracted the electrical work to Amos Electric Supply.",
+  "The subcontract required all of Amos's work to be done under the direction of and to the satisfaction of Baird and the architect, and required Amos to comply with further specifications, drawings or explanations to detail the work.",
+  "It made Amos furnish supervision and be explicitly and solely responsible for all aspects of safety and a safe workplace, and stated that no action by Baird would waive or eliminate Amos's sole responsibility for controlling the means and methods of its work.",
+  "Where the subcontract irreconcilably conflicts with the Contract Documents, the provision imposing the greater duty on the subcontractor governs.",
+  "Amos agreed to abide by Baird's Safety Procedure, and Baird reserved the right to stop Amos's work until corrective action if Baird believed Amos was not complying with safety laws or regulations.",
+  "Martinez, an Amos electrician, fell from a portable stepladder while replacing light fixtures at Ray Elementary School and was seriously injured.",
+  "The district court rendered a take-nothing summary judgment; the court of appeals reversed as to Baird on contractual control and did not reach actual control (735 S.W.3d 813, 2025)."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Did the subcontract give Baird a contractual right to control the manner and details of Amos's work, so that Baird owed Amos's employee a duty of care?",
+   "holding": "No. Read as a whole, the subcontract left Baird control of the general project and gave Amos control of the means and methods of its work.",
+   "rules": [
+    "Employer of independent contractor has neither contractual nor actual control over manner and details of the work -> no duty to ensure the contractor works safely.",
+    "Contract expressly gives the employer the right to control the means, methods or details of the work, so the contractor is not entirely free to do it its own way, AND that control relates to the condition or activity that caused the injury -> duty of care.",
+    "Right only to order work started or stopped, to direct when and where it is done, to set a completion time, or to control activity unrelated to the injury -> no duty.",
+    "Instructions in general terms, or a right to direct what work is done but not how -> no contractual control.",
+    "Contract interpretation -> read the entire agreement and give effect to all provisions; contractual control is a question of law."
+   ],
+   "application": "The 'under the direction of' clause reaches what is to be built, not how; other clauses make Amos solely responsible for supervision, safety, means and methods; nothing gives Baird control over how light fixtures were installed.",
+   "quote": "Because Baird didn’t retain a contractual right to control the manner of Amos’s work, Baird owed no duty of care to Martinez under a theory of contractual control.",
+   "needs": [
+    "d1",
+    "d2",
+    "d3",
+    "d4",
+    "d5"
+   ]
+  },
+  {
+   "id": "i2",
+   "question": "Do a clause requiring compliance with the general contractor's safety procedures and a right to stop work for safety violations create contractual control?",
+   "holding": "No. Neither lets Baird prescribe how Amos performs its work.",
+   "rules": [
+    "General contractor requires compliance with mandatory safety rules -> only a narrow duty that the rules not unreasonably increase the probability and severity of injury; no control over means, methods or details.",
+    "Right to stop unsafe work until it is corrected (remedial, not supervisory) -> no contractual right of control."
+   ],
+   "application": "The safety clause says nothing about control of the specific work that led to the injury; the stop-work clause lets Baird only halt work, and the contract says such action does not waive Amos's sole control of means and methods.",
+   "quote": "There’s a distinction between requiring a subcontractor to correct an unsafe condition and retaining authority to prescribe how the subcontractor actually performs its work. Our precedents require the latter to find right to control.",
+   "needs": [
+    "d2",
+    "d6",
+    "d7"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "case",
+   "cite": "Fifth Club, Inc. v. Ramirez, 196 S.W.3d 788 (Tex. 2006)",
+   "pin": "791-92",
+   "proposition": "A contractual right to control the manner of an independent contractor's work imposes a duty to see it is performed safely; directing when and where work is done does not.",
+   "court": "Tex."
+  },
+  {
+   "id": "d2",
+   "kind": "case",
+   "cite": "Koch Ref. Co. v. Chapa, 11 S.W.3d 153 (Tex. 1999)",
+   "pin": "155-56",
+   "proposition": "An employer may tell an independent contractor what to do in general terms and order work started and stopped without liability; liability needs control such that the contractor is not entirely free to do the work its own way.",
+   "court": "Tex."
+  },
+  {
+   "id": "d3",
+   "kind": "case",
+   "cite": "Dow Chem. Co. v. Bright, 89 S.W.3d 602 (Tex. 2002)",
+   "pin": "606-07",
+   "proposition": "Contractual control must cover the means, methods or details of the work, and a requirement to comply with safety rules does not confer it.",
+   "court": "Tex."
+  },
+  {
+   "id": "d4",
+   "kind": "case",
+   "cite": "Clayton W. Williams, Jr., Inc. v. Olivo, 952 S.W.2d 523 (Tex. 1997)",
+   "pin": "528",
+   "proposition": "The retained control must relate to the condition or activity that caused the injury.",
+   "court": "Tex."
+  },
+  {
+   "id": "d5",
+   "kind": "case",
+   "cite": "MCI Telecomms. Corp. v. Tex. Utils. Elec. Co., 995 S.W.2d 647 (Tex. 1999)",
+   "pin": "652",
+   "proposition": "A contract is read as a whole to harmonize and give effect to all provisions.",
+   "court": "Tex."
+  },
+  {
+   "id": "d6",
+   "kind": "case",
+   "cite": "JLB Builders, LLC v. Hernandez, 622 S.W.3d 860 (Tex. 2021)",
+   "pin": "867, 869",
+   "proposition": "A general contractor that promulgates mandatory safety rules owes only a narrow duty that they not unreasonably increase the probability and severity of injury.",
+   "court": "Tex."
+  },
+  {
+   "id": "d7",
+   "kind": "case",
+   "cite": "AEP Tex. Cent. Co. v. Arredondo, 612 S.W.3d 289 (Tex. 2020)",
+   "pin": "295-96",
+   "proposition": "A general right to order work started and stopped, or to give unspecified instructions, is not contractual control, especially where the contract makes the subcontractor solely responsible for supervision.",
+   "court": "Tex."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": "The opinion describes the third provision relied on below as Baird's right to 'take corrective action' against unsafe conditions, but the clause it quotes only lets Baird stop Amos's work until corrective action is taken by Amos."
+}

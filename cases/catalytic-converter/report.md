@@ -17,8 +17,9 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) dates = true`
   — amended since 2024-03-03 and not accounted for: 2025-09-01 S.B. 127: CR 12.02
   — other cited sections amended since: 2025-05-30 S.B. 1646: PE 71.02; 2025-09-01 H.B. 1871: PE 15.01; 2025-09-01 H.B. 1778: PE 20A.02, PE 38.17, PE 43.032, PE 43.26; 2025-09-01 H.B. 2761: PE 20A.02, PE 20A.03, PE 43.05; and 15 more
-- ✗ **fails**: Judgment for $4,300 in damages  
+- ≠ disputed: the text does not give what the court said: Judgment for $4,300 in damages  
   `CP.TheftLiabilityAct.recoveryEither suit = 430000`
+  — why: § 134.005(a)(1) allows at most $1,000 of additional damages on top of the $1,800 actual, so $2,800
   — the rules give `280000`, the claim says `430000`
   — other cited sections amended since: 2025-05-30 S.B. 1646: PE 31.03; 2025-09-01 H.B. 3463: PE 31.04; 2025-09-01 H.B. 127: PE 31.05; 2025-09-01 S.B. 1281: PE 31.20; and 1 more
 - ✓ proved: Governed by § 31.03(e)–(f-2) as in force from 29 May 2023 (version v2023)  

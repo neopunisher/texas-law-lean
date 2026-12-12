@@ -189,7 +189,20 @@ limitation on the ceilings determined by those computations is 28 percent a
 year". **A choice:** (c) is read as replacing (b)'s 24-percent maximum with
 28 percent; (a)'s 18-percent minimum still applies to business credit. (c)
 does not say whether (a) still applies; (b) is the only subsection that says
-it yields to (c). -/
+it yields to (c).
+
+(c) speaks of "the limitation on the ceilings determined by those
+computations", a limit; it does not say "the ceiling is 28 percent" as (d) says
+"the ceiling is 21 percent". So (c) does not by itself make 28 percent the
+ceiling (`business_below_28_when_computed_below`). American Pearl Group v.
+National Payment Systems (Tex. 2025) wrote "For purposes of this dispute, the
+maximum lawful interest rate is 28% per year", citing (c); the rate was not the
+question certified, and the Consumer Credit Commissioner's published quarterly,
+monthly and annualized ceilings for 2019 are 18.00 percent. The Fifth Circuit
+records that letters from two members of the bar then told the Supreme Court of
+Texas the commercial maximum is below 28 percent, and that the court dismissed
+Pearl's motion for rehearing without changing the sentence (No. 23-10804, 15
+July 2025, note 1). -/
 def s303_009c (k : Credit) (computed : Bp) : Bool := k.business && 28_00 < computed
 
 /-- § 303.009(d): for the card accounts and retail charge agreements it
@@ -371,6 +384,14 @@ theorem within_18_28 (k : Credit) (x : Nat) : 18_00 ≤ s303_009 k x ∧ s303_00
   cases b <;> cases c <;>
     simp [s303_009, s303_009a, s303_009b, s303_009c, s303_009d] <;>
     (repeat' split) <;> rate_omega
+
+/-- **28 percent is a limit on the business ceiling, not the ceiling.** While
+the computed rate is under 28 percent, so is the ceiling for business credit
+(outside (d)). -/
+theorem business_below_28_when_computed_below (x : Nat) (h : x < 28_00) :
+    s303_009 { business := true } x < 28_00 := by
+  simp [s303_009, s303_009a, s303_009b, s303_009c, s303_009d]
+  (repeat' split) <;> rate_omega
 
 /-- Credit that is not for a business, commercial, investment or similar
 purpose never has a ceiling above 24 percent. -/

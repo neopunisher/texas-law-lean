@@ -1,0 +1,169 @@
+{
+  "docket": ["25-0995"],
+  "name": "Chabot v. Frazier",
+  "slug": "tex-2026-chabot-v-frazier",
+  "author": "Hawkins",
+  "disposition": "The Court reversed the court of appeals to the extent it affirmed denial of Chabot's TCPA motion, remanded with instructions to dismiss Frazier's legal action with prejudice, and left fees and sanctions to the trial court.",
+  "facts": [
+    "Chabot and Frazier were opponents in the 2022 Republican primary for a Texas House seat; Frazier won and took office in January 2023.",
+    "In June 2022 Frazier was indicted on two third-degree felony counts of impersonating a public servant.",
+    "In December 2023 Frazier pleaded no contest to the lesser-included misdemeanor of attempted impersonation and received deferred adjudication; he also pleaded guilty to Class C criminal mischief for cutting down Chabot's campaign sign.",
+    "The docket sheet says the court found that the evidence and plea substantiated guilt 'beyond a reasonable doubt as charged in the indictment' and that adjudication of guilt was deferred with probation for one year.",
+    "In December 2023 Frazier resigned from the Dallas Police Department during an internal investigation and was dishonorably discharged; news outlets reported it.",
+    "Chabot formed a PAC in December 2023 to defeat Frazier and published posts on FireFrazier.com and social media, including 'Frazier Conviction 3' and 'Judge Finds GUILT on Frazier' with docket sheet previews.",
+    "On April 25, 2024 the trial court released Frazier from probation early and dismissed the impersonation charges.",
+    "On May 8, 2024 the discharge was redesignated from dishonorable to general in a confidential F-5 report, and on May 9 WFAA reported the dismissal and redesignation (updated May 16, still referring to a 'conviction').",
+    "On May 9, 2024 Frazier's lawyer sent Chabot a cease-and-desist letter denying any conviction or dishonorable discharge and enclosing no supporting documents.",
+    "Chabot then tried to get the F-5 report from TCOLE; on May 22, 2024 TCOLE said it could not release it because the statutory predicate for release was not established.",
+    "Chabot did not retract, placed 'CONVICTED' and 'DISHONORABLY DISCHARGED' signs at polling places on May 27, 2024, and in July 2024, after suit, posted the December 2023 news articles.",
+    "Frazier sued on June 25, 2024, identifying eight statements in his petition, which was never amended; the statements were apparently all made before the May 9 letter.",
+    "Chabot moved to dismiss under the TCPA in August 2024 and declared that his statements were true when made; Frazier did not contest that the suit was based on Chabot's exercise of free speech.",
+    "The trial court denied the motion and awarded Frazier fees; the court of appeals affirmed the denial, finding a prima facie case of actual malice from the timing of posts, and reversed the fee award."
+  ],
+  "issues": [
+    {
+      "id": "i1",
+      "question": "What must a public official show to defeat a TCPA motion to dismiss his defamation claim over political speech?",
+      "holding": "Clear and specific evidence of each essential element, including actual malice, for each pleaded statement, one by one; only the statements identified in the operative petition are before the court.",
+      "rules": [
+        "Movant shows the legal action is based on or in response to free speech (conceded here) -> plaintiff must establish by clear and specific evidence a prima facie case for each essential element, else dismiss.",
+        "Plaintiff is a public official -> must show actual malice: knowledge of falsity or reckless disregard (defendant entertained serious doubts about truth), judged at the time of publication.",
+        "Several statements alleged -> each is a separate defamation claim tested separately; acts and statements not identified in the operative petition are not separate claims before the court (they may be offered only as evidence)."
+      ],
+      "application": "Frazier is a public official and pleaded eight statements; the Court assumed falsity without deciding and resolved the case on actual malice.",
+      "quote": "Frazier must show that each alleged statement, one by one, was false, and that each was published with actual malice.",
+      "needs": ["d1", "d2", "d3"]
+    },
+    {
+      "id": "i2",
+      "question": "Does Chabot's possession and selective posting of a docket sheet showing deferred adjudication show actual malice in calling it a conviction and finding of guilt?",
+      "holding": "No. Reading a finding of guilt with deferred adjudication as a conviction is at most imprecise and does not show knowledge of falsity or serious doubt.",
+      "rules": [
+        "Speaker adopts one of several possible rational interpretations of an ambiguous document, even if mistaken -> no actual malice.",
+        "Omission shows actual malice only if the defendant knew or strongly suspected it could create a substantially false impression.",
+        "Omission that does not grossly distort or change the character of the statement -> not evidence of actual malice."
+      ],
+      "application": "The docket sheet says guilt was substantiated beyond a reasonable doubt with adjudication deferred; nothing shows Chabot, a non-lawyer, appreciated the technical difference; the posted excerpt showed deferred adjudication and the headlines did not grossly distort Frazier's criminal history.",
+      "quote": "Under these circumstances, we cannot conclude that the docket sheet shows that Chabot disbelieved the truth of his statements.",
+      "needs": ["d3", "d5", "d6"]
+    },
+    {
+      "id": "i3",
+      "question": "Does Chabot's receipt of a cease-and-desist letter and refusal to retract show actual malice?",
+      "holding": "No. The letter came months after the statements, failure to retract is not adequate evidence of malice, and a rival's unsupported denial need not be believed.",
+      "rules": [
+        "Actual malice is assessed at the time of publication; events after publication and distribution have little if any bearing.",
+        "Failure to retract on demand -> not adequate evidence of actual malice.",
+        "Public figure's mere denial, without proof -> not evidence that the defendant doubted the statement.",
+        "Continuing to leave a publication available online is not republication."
+      ],
+      "application": "The eight statements were apparently made December 2023 to February 2024; the May 9, 2024 letter from a political rival's lawyer in the closing weeks of a contest enclosed no documents, and Chabot tried to get the records.",
+      "quote": "For these reasons, the cease-and-desist letter does not support actual malice.",
+      "needs": ["d2", "d3", "d4", "d7"]
+    },
+    {
+      "id": "i4",
+      "question": "Do the May 2024 redesignation, news correction and campaign web page, and Chabot's July 2024 repost of older articles, show actual malice?",
+      "holding": "No. They postdate the statements, do not show the statements were wrong when made, and failing to find the latest article is only a failure to investigate.",
+      "rules": [
+        "Developments after the statement was made do not bear on the speaker's state of mind at publication.",
+        "Failure to investigate before publishing, even if a reasonably prudent person would have investigated -> not reckless disregard.",
+        "Plaintiff's own unsupported denial -> hardly alerts the speaker to a likelihood of error."
+      ],
+      "application": "Every identified statement was months earlier; the original WFAA article Chabot reposted remained online alongside the newer one, and even the corrected story still used the word 'conviction'.",
+      "quote": "we do not see how these particular developments in May 2024 bear on Chabot’s previous state of mind at the relevant time.",
+      "needs": ["d4", "d7", "d2"]
+    },
+    {
+      "id": "i5",
+      "question": "Does TCOLE's letter declining to release the F-5 report put Chabot on notice that his claims were false?",
+      "holding": "No. It postdates the statements, does not say whether Frazier broke the law or why he left, and Chabot's seeking the record tends to negate reckless disregard.",
+      "rules": [
+        "Evidence of developments after publication does not show state of mind at publication.",
+        "A document that does not establish X does not thereby show the speaker knew not-X.",
+        "Speaker actively seeks more information -> tends to negate avoidance of the truth and reckless disregard."
+      ],
+      "application": "The May 22, 2024 letter said only that the predicate for releasing the report was not established, and it answered Chabot's own records request.",
+      "quote": "That a document does not prove X does not necessarily render not-X true.",
+      "needs": ["d4", "d7"]
+    },
+    {
+      "id": "i6",
+      "question": "What relief follows when the plaintiff fails to carry the TCPA prima facie burden?",
+      "holding": "The action is dismissed with prejudice and the case remanded for the statutory fees and sanctions.",
+      "rules": [
+        "Court of last resort concludes plaintiff failed § 27.005(c) -> dismiss the legal action with prejudice.",
+        "Dismissal under the TCPA -> movant gets court costs and reasonable attorney's fees; sanctions as the court determines sufficient to deter."
+      ],
+      "application": "Frazier showed no clear and specific evidence of actual malice.",
+      "quote": "we reverse the court of appeals’ judgment to the extent it affirmed the denial of Chabot’s motion to dismiss and remand to the trial court with instructions to dismiss Frazier’s legal action with prejudice.",
+      "needs": ["d1", "d8"]
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "d1",
+      "kind": "statute",
+      "cite": "Tex. Civ. Prac. & Rem. Code § 27.005(c)",
+      "pin": "",
+      "proposition": "A TCPA-covered action is not dismissed only if the plaintiff establishes by clear and specific evidence a prima facie case for each essential element of the claim."
+    },
+    {
+      "id": "d2",
+      "kind": "case",
+      "cite": "N.Y. Times Co. v. Sullivan, 376 U.S. 254 (1964)",
+      "pin": "279-80, 286",
+      "proposition": "A public official must prove actual malice (knowledge of falsity or reckless disregard), and failure to retract on demand is not adequate evidence of it.",
+      "court": "U.S."
+    },
+    {
+      "id": "d3",
+      "kind": "case",
+      "cite": "Huckabee v. Time Warner Ent. Co., 19 S.W.3d 413 (Tex. 2000)",
+      "pin": "420, 426-27",
+      "proposition": "Reckless disregard requires serious doubt about truth; a denial is not evidence of such doubt, and omissions that do not grossly distort or change the character of a story do not show actual malice.",
+      "court": "Tex."
+    },
+    {
+      "id": "d4",
+      "kind": "case",
+      "cite": "Forbes Inc. v. Granada Biosciences, Inc., 124 S.W.3d 167 (Tex. 2003)",
+      "pin": "173-74",
+      "proposition": "Actual malice is judged by the defendant's state of mind at publication, so evidence of later events has little if any bearing.",
+      "court": "Tex."
+    },
+    {
+      "id": "d5",
+      "kind": "case",
+      "cite": "Time, Inc. v. Pape, 401 U.S. 279 (1971)",
+      "pin": "290",
+      "proposition": "Adopting one of several rational interpretations of an ambiguous document is not actual malice, even if it reflects a misconception.",
+      "court": "U.S."
+    },
+    {
+      "id": "d6",
+      "kind": "case",
+      "cite": "Turner v. KTRK Television, Inc., 38 S.W.3d 103 (Tex. 2000)",
+      "pin": "121",
+      "proposition": "An omission shows actual malice only if the publisher knew or strongly suspected it could create a substantially false impression.",
+      "court": "Tex."
+    },
+    {
+      "id": "d7",
+      "kind": "case",
+      "cite": "Harte-Hanks Commc'ns, Inc. v. Connaughton, 491 U.S. 657 (1989)",
+      "pin": "688, 691 n.37, 692",
+      "proposition": "Failure to investigate is not reckless disregard and mere denials hardly alert a speaker to error, though purposeful avoidance of the truth can matter.",
+      "court": "U.S."
+    },
+    {
+      "id": "d8",
+      "kind": "statute",
+      "cite": "Tex. Civ. Prac. & Rem. Code § 27.009(a)",
+      "pin": "",
+      "proposition": "On TCPA dismissal the court shall award the movant costs and reasonable attorney's fees and may award sanctions (the opinion quotes the pre-2019 wording through Youngkin v. Hines)."
+    }
+  ],
+  "separate_opinions": [],
+  "disputed": "(1) The opinion attributes to § 27.009(a) 'other expenses ... as justice and equity may require', quoting Youngkin v. Hines (2018); the current section (data/derived/text/CP.jsonl), applicable to a 2024 suit, has no such language and makes costs and fees mandatory but sanctions discretionary. (2) The introduction quotes 'unless he establishes by clear and specific evidence' as from § 27.005(c), which does not contain those words; the 'unless he' framing comes from Sullivan's 'unless he proves'. (3) Footnote 6 says Chabot produced the F-5 Report in rebuttal, although the opinion says TCOLE declined to release it to him. (4) The opinion says the Penal Code treats deferred adjudication as a conviction, but § 12.42(g)(1) does so only for purposes of subsection (c)(2), and Code Crim. Proc. art. 42A.111(c), not discussed on this point, says a dismissed deferred adjudication generally is not a conviction for disqualifications. (5) The opinion says the eight statements were apparently all made December 2023 to February 2024, while its facts say the record is unclear and mention May 3 and May 6, 2024 posts (footnote 5 treats those as not expressly identified)."
+}

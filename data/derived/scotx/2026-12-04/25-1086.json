@@ -1,0 +1,114 @@
+{
+ "docket": [
+  "25-1086"
+ ],
+ "name": "United Methodist Rio Texas Conference Board of Trustees v. First Methodist Church of Alice",
+ "slug": "tex-2026-united-methodist-rio-texas-v-first-methodist-alice",
+ "author": "Huddle",
+ "disposition": "The Court reversed the court of appeals' affirmance of a dismissal for lack of subject-matter jurisdiction and remanded to the trial court with instructions to let the Conference replead.",
+ "facts": [
+  "The Rio Texas Conference is the United Methodist Church's annual conference for South Texas; the Church is hierarchical and governed by the Book of Discipline (2016 edition plus a 2019 addendum).",
+  "In 2019 the General Conference added ¶ 2553, a limited right to disaffiliate over human-sexuality disagreements conditioned on paying unpaid apportionments, unfunded pension amounts and other liabilities, which lets the church keep its property and expired December 31, 2023.",
+  "Also in 2019 it added ¶ 1504.23: a local church that changes its relationship with the denomination for any reason owes a withdrawal liability equal to its pro rata share of unfunded pension obligations; the paragraph has no expiration date.",
+  "¶ 2549 vests title to a local church's property in the conference board of trustees if the church is closed or no longer serves its purpose; its text is not attached to the petition or in the record.",
+  "As of June 2023 more than sixty South Texas churches had disaffiliated under ¶ 2553; the defendant churches voted to disaffiliate but refused to sign the disaffiliation agreement or pay unfunded pension liability, offering some apportionments for a mutual release and quitclaim.",
+  "The Conference sued for breach and anticipatory repudiation of ¶¶ 2553, 1504.23 and 2549 and sought declaratory and injunctive relief, including pension liability, apportionments and unpaid insurance premiums.",
+  "The petition alleged generally that the Book of Discipline is a contractual agreement but did not plead who the parties to the contract are or how and when it was formed, nor which provision supports which relief.",
+  "The Conference conceded the claim premised on the expired ¶ 2553 is nonjusticiable.",
+  "The trial court dismissed for lack of subject-matter jurisdiction; the court of appeals affirmed because enforcement would require interpreting a church governance document."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Does the ecclesiastical abstention doctrine bar a contract claim solely because the obligations appear in a church's governing document?",
+   "holding": "No. Secular obligations may arise from religious constitutions; jurisdiction is decided claim by claim on the substance and nature of each claim and remedy.",
+   "rules": [
+    "Claim + remedy: substance and nature inextricably intertwined with doctrine or church governance, or court action interferes with religious autonomy / risks entanglement -> no jurisdiction, dismiss.",
+    "Claim resolvable by generally applicable neutral principles of law without inquiry into doctrine, interference with free exercise or meddling in church government -> jurisdiction, even if it turns on a governing church document or doctrinal differences prompted the suit.",
+    "Obligation merely appears in an ecclesiastical document -> not by itself a reason to dismiss.",
+    "Texas uses the neutral-principles approach, not deference to the highest church authority."
+   ],
+   "application": "The court of appeals dismissed because the provisions are in the Book of Discipline without examining each claim and remedy; that was error.",
+   "quote": "Said differently, courts may properly exercise jurisdiction to resolve, under generally applicable neutral principles of law, disputes that involve or even turn on provisions in governing church documents if the substance and nature of the claim and relief sought are secular and would not engage the court in doctrinal matters.",
+   "needs": [
+    "d1",
+    "d2",
+    "d3"
+   ]
+  },
+  {
+   "id": "i2",
+   "question": "Did the live petition affirmatively show jurisdiction over the surviving bases for relief (¶¶ 1504.23 and 2549)?",
+   "holding": "No. Its allegations were too bare to show the claims are secular or are intertwined with ecclesiastical matters.",
+   "rules": [
+    "Plaintiff must allege facts affirmatively demonstrating jurisdiction; to avoid abstention it should plead, and if necessary prove, enough about each claim and remedy (e.g., contracting parties, how and when formed) to show adjudication needs no ecclesiastical inquiry.",
+    "Petition fails to show the source of each claimed obligation or what doctrinal inquiry proof would require -> jurisdiction not affirmatively established."
+   ],
+   "application": "The pleading pleaded no contracting parties or formation, focused on the expired ¶ 2553, barely mentioned ¶¶ 1504.23 and 2549 and did not tie relief to provisions.",
+   "quote": "Here, the Conference’s petition failed to affirmatively establish the trial court’s jurisdiction because it failed to plead facts showing that the claims could be resolved based on neutral principles of law without entangling the court in ecclesiastical issues.",
+   "needs": [
+    "d3",
+    "d4"
+   ]
+  },
+  {
+   "id": "i3",
+   "question": "May the case be dismissed without an opportunity to replead?",
+   "holding": "No. The pleadings did not affirmatively negate jurisdiction, so the Conference must be allowed to amend.",
+   "rules": [
+    "Pleadings affirmatively negate jurisdiction (incurable defect) -> plea may be granted without leave to amend.",
+    "Pleadings neither demonstrate nor negate jurisdiction -> plaintiff gets an opportunity to amend."
+   ],
+   "application": "The Court could not tell from the petition whether relief under provisions other than ¶ 2553 could be resolved under neutral principles.",
+   "quote": "But its petition did not affirmatively negate jurisdiction. Accordingly, the Conference should have been afforded an opportunity to amend its petition.",
+   "needs": [
+    "d4"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "constitution",
+   "cite": "U.S. Const. amend. I",
+   "proposition": "The religion clauses, applied to the states through the Fourteenth Amendment, bar courts from deciding matters of theology, church discipline and ecclesiastical government."
+  },
+  {
+   "id": "d2",
+   "kind": "case",
+   "cite": "Masterson v. Diocese of Nw. Tex., 422 S.W.3d 594 (Tex. 2013)",
+   "pin": "601-07",
+   "proposition": "Texas courts must decide non-ecclesiastical disputes involving religious entities by neutral principles of law, may analyze church documents in doing so, and may not decline jurisdiction that exists.",
+   "court": "Tex."
+  },
+  {
+   "id": "d3",
+   "kind": "case",
+   "cite": "In re Diocese of Lubbock, 624 S.W.3d 506 (Tex. 2021)",
+   "pin": "513-14",
+   "proposition": "Abstention turns on the substance and nature of each claim and remedy: claims inextricably intertwined with doctrine or church governance must be dismissed.",
+   "court": "Tex."
+  },
+  {
+   "id": "d4",
+   "kind": "case",
+   "cite": "Tex. Dep't of Parks & Wildlife v. Miranda, 133 S.W.3d 217 (Tex. 2004)",
+   "pin": "226-27",
+   "proposition": "The plaintiff must plead facts affirmatively demonstrating jurisdiction and gets to amend unless the pleadings affirmatively negate it.",
+   "court": "Tex."
+  }
+ ],
+ "separate_opinions": [
+  {
+   "author": "Bland",
+   "kind": "concurrence",
+   "point": "A contract claim must rest on a secular law rather than a church rule of affiliation, and enforcing internal church governance documents, especially on disaffiliation, risks entanglement, so repleading does not mean the claims will prove justiciable."
+  },
+  {
+   "author": "Blacklock",
+   "kind": "dissent",
+   "point": "The Book of Discipline is a spiritual compact with no shown intent to create civilly enforceable duties, so repleading would be futile and the court of appeals should be affirmed."
+  }
+ ],
+ "disputed": "The opinion says the General Conference meets annually; from general knowledge, not the record, the United Methodist General Conference ordinarily meets every four years. The dissent quotes and attaches the preface of the 2020/2024 Book of Discipline, although the suit concerns the 2016 edition as amended in 2019."
+}

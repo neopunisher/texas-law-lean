@@ -1,0 +1,56 @@
+{
+  "docket": ["25-1068"],
+  "name": "DOC Properties, LLC v. EWC Franchise, LLC",
+  "slug": "tex-2026-doc-properties-v-ewc-franchise",
+  "author": "per curiam",
+  "disposition": "Without oral argument, granted DOC's petition and reversed the part of the court of appeals' judgment that affirmed the no-answer default judgment against DOC.",
+  "facts": [
+    "EWC domesticated a Florida money judgment against George Lohmann, Jr., who owns DOC Properties, and later sued both under the Texas Uniform Fraudulent Transfer Act.",
+    "Lohmann, DOC's registered agent, was personally served individually and on DOC's behalf.",
+    "Two weeks after EWC filed an amended petition, the trial court heard EWC's temporary-injunction application; Lohmann, not a lawyer, appeared pro se.",
+    "The trial court confirmed at the outset that Lohmann was there on behalf of DOC and the other served entities, and EWC never objected to his participation for them.",
+    "Lohmann contested the merits, objected to EWC's evidence and complained about service; the trial court told him his appearance had resolved any service issue. A temporary injunction issued.",
+    "A month later, after the answer deadline had passed, EWC obtained without a hearing a default judgment against all four defendants, jointly and severally, for $640,000 actual damages and $185,000 attorney's fees plus interest.",
+    "Neither Lohmann nor DOC received notice before the default judgment was rendered.",
+    "Lohmann timely moved for new trial for himself and DOC, arguing lack of notice; it was denied.",
+    "The court of appeals reversed as to Lohmann and the two later-added defendants but affirmed as to DOC because a non-attorney could not appear for it."
+  ],
+  "issues": [
+    {
+      "id": "i1",
+      "question": "Did Lohmann's participation in the temporary-injunction hearing entitle him to notice before a default judgment?",
+      "holding": "Yes; it was a general appearance.",
+      "rules": [
+        "General appearance = the party (invokes the court's judgment on a question other than jurisdiction) OR (recognizes by its acts that an action is properly pending) OR (seeks affirmative action from the court).",
+        "Defendant has answered or appeared -> due process requires notice of any trial setting, including a default-judgment hearing.",
+        "Required notice not given AND lack of notice not due to defendant's own fault or negligence -> default judgment cannot stand."
+      ],
+      "application": "Lohmann argued the merits and objected to evidence on relevance grounds, and got no notice of the default motion, so denying a new trial was an abuse of discretion.",
+      "quote": "Here, the court of appeals correctly held that Lohmann’s participation in the temporary injunction hearing constituted his general appearance.",
+      "needs": ["d1", "d2", "d3", "d4"]
+    },
+    {
+      "id": "i2",
+      "question": "Does a non-lawyer owner's in-person appearance for his LLC at a hearing preclude a no-answer default judgment against the LLC without notice?",
+      "holding": "Yes, under these circumstances, even if the appearance was technically defective.",
+      "rules": [
+        "A non-attorney's filing on behalf of a litigant is defective but not void and may be effective for certain purposes.",
+        "Answer filed by a non-attorney for an entity -> precludes a no-answer default judgment against the entity.",
+        "Non-attorney's personal appearance on behalf of an entity, acknowledged by the court and not objected to -> entity is entitled to notice; no default without it."
+      ],
+      "application": "The trial court acknowledged that Lohmann appeared and argued for DOC as well as himself, EWC did not object, and the court told him his physical presence resolved service, so DOC could not be defaulted without notice.",
+      "quote": "We hold that, just as a non-attorney’s written answer filed on behalf of a corporation is sufficient to avoid a no-answer default judgment, Lohmann’s personal appearance at the hearing on behalf of DOC was sufficient to preclude a default judgment under these circumstances.",
+      "needs": ["d1", "d3", "d5", "d6"]
+    }
+  ],
+  "dependencies": [
+    {"id": "d1", "kind": "case", "cite": "LBL Oil Co. v. Int'l Power Servs., Inc., 777 S.W.2d 390 (Tex. 1989)", "pin": "390-91", "proposition": "Once a defendant has appeared, due process entitles it to notice of the trial setting.", "court": "Tex."},
+    {"id": "d2", "kind": "case", "cite": "Schoendienst v. Haug, 399 S.W.3d 313 (Tex. App.—Austin 2013, no pet.)", "pin": "316", "proposition": "The notice owed to a defendant who has answered or appeared includes notice of a hearing on a motion for default judgment.", "court": "Tex. App."},
+    {"id": "d3", "kind": "case", "cite": "Mabon Ltd. v. Afri-Carib Enters., Inc., 369 S.W.3d 809 (Tex. 2012)", "pin": "813-14", "proposition": "A default judgment entered without constitutionally required notice cannot stand if the lack of notice was not the defendant's fault or negligence.", "court": "Tex."},
+    {"id": "d4", "kind": "case", "cite": "In re Guardianship of Fairley, 650 S.W.3d 372 (Tex. 2022)", "pin": "386", "proposition": "A party generally appears by invoking the court's judgment on a non-jurisdictional question, recognizing that an action is properly pending, or seeking affirmative action.", "court": "Tex."},
+    {"id": "d5", "kind": "case", "cite": "Kinder Morgan SACROC, LP v. Scurry County, 622 S.W.3d 835 (Tex. 2021)", "pin": "846", "proposition": "Court documents filed by a nonlawyer on behalf of a litigant are defective but not void and may be effective for certain purposes.", "court": "Tex."},
+    {"id": "d6", "kind": "case", "cite": "Unger Tex. Stone, LP v. Deere Credit, Inc., 735 S.W.3d 917 (Tex. App.—Eastland 2026, no pet.)", "pin": "926", "proposition": "A non-attorney's answer for an entity, though arguably defective, can prevent a default judgment against the entity.", "court": "Tex. App."}
+  ],
+  "separate_opinions": [],
+  "disputed": ""
+}

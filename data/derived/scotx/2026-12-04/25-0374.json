@@ -1,0 +1,146 @@
+{
+ "docket": [
+  "25-0374"
+ ],
+ "name": "Zody d/b/a New Millennium Construction Group v. Aran & Franklin Engineering, Inc.",
+ "slug": "tex-2026-zody-v-aran-and-franklin",
+ "author": "Young",
+ "disposition": "The Court denied the parties' joint motion to dismiss, held the certificate of merit complied with Chapter 150, reversed the court of appeals' judgment, and remanded to the trial court for further proceedings.",
+ "facts": [
+  "Hidden Oaks Association hired New Millennium (Chris Zody) as general contractor for a roofing project at a condominium complex in Rockport; New Millennium hired Goliath Building Services to repair the roof and obtain a WPI-8 windstorm certification.",
+  "Aran & Franklin Engineering, whose employees are licensed professional engineers practicing engineering, was hired as the project's appointed qualified inspector (AQI); it told New Millennium it was safe to pay Goliath because the WPI-8 certification would issue, and it never issued.",
+  "Hidden Oaks sued New Millennium, which brought third-party claims against Aran & Franklin for contribution, negligence, misrepresentation, indemnity, breach of contract and breach of express and implied warranty.",
+  "New Millennium's first third-party petition had no certificate of merit; it answered the motion to dismiss with an affidavit by Rolando Rubiano, a professional engineer and AQI. The court of appeals held a certificate was required (Dec. 22, 2022) and the trial court then dismissed without prejudice.",
+  "New Millennium filed a second original third-party petition with an attached certificate of merit from Jason P. Haisler, a Texas licensed professional engineer since 2008 experienced in windstorm investigations with an emphasis on roofing, who was not an AQI.",
+  "Haisler attested that he practiced in engineering, had investigated hundreds of buildings focusing on roofing, building envelope and structural components and storm damage, and explained his familiarity with windstorm building inspections and design.",
+  "Aran & Franklin did not dispute Haisler's competence or that his testimony rested on his expertise, and did not challenge the procedural propriety of his certificate; it conceded Rubiano's affidavit complied substantively.",
+  "The trial court denied the second motion to dismiss; the court of appeals reversed (2025), holding Rubiano's affidavit was not filed with the live petition and Haisler lacked the same license and area of practice because he was not an AQI.",
+  "After argument on September 16, 2026, the parties moved on October 9 to dismiss for settlement; an amended joint motion confirmed the underlying dispute remained pending and asked that only the Supreme Court appeal be dismissed, leaving the court of appeals' judgment and opinion in place."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Is the appeal moot because the parties settled the issues presented but not the underlying claims?",
+   "holding": "No. The parties remain adverse and the court of appeals' judgment still bars further prosecution of the claims, so the Court keeps jurisdiction.",
+   "rules": [
+    "Mootness: intervening events + impossible to grant any effectual relief to the prevailing party -> moot; the party asserting mootness bears the burden.",
+    "Entire case settled (claims abandoned) -> appeal moot; vacate the lower courts' orders and judgment and dismiss the case, with vacatur of the court of appeals' opinion left to the Supreme Court.",
+    "Parties settle only the appellate issues + underlying claims stay live + the lower judgment bars prosecuting them -> not moot."
+   ],
+   "application": "The amended motion confirmed New Millennium still seeks damages from Aran & Franklin, and the court of appeals had ordered the claims dismissed, so the trial court could not proceed unless that judgment was disturbed.",
+   "quote": "The case is not moot, however, primarily because the parties have not settled it. They affirmatively want continued access to the judicial process.",
+   "needs": [
+    "d6"
+   ]
+  },
+  {
+   "id": "i2",
+   "question": "In a non-moot case, should the Court dismiss without deciding the merits, or disturb the judgment without explanation, because the parties ask?",
+   "holding": "No. Under these circumstances, after full briefing and argument, the sound exercise of discretion is to deny the joint motion and decide the merits.",
+   "rules": [
+    "Parties cannot compel the Court's action on a petition unless they establish mootness.",
+    "Court of appeals has ruled against a party and its mandate bars the trial court from proceeding + the parties settle only the issue -> parties' agreement cannot displace the judgment; the Court may decide the merits and explain its judgment (discretionary, not jurisdictional)."
+   ],
+   "application": "Dismissing the petition would leave the court of appeals' command to dismiss in force; the parties stayed adverse through briefing and argument, and Chapter 150's dismissal command speaks to courts, not only parties.",
+   "quote": "Refusing to decide the appeal would not be a matter of restraint but a willingness to signal that parties can, simply by agreement, force courts to act in ways that they have said that the law forbids. We therefore deny the joint motion to dismiss and proceed to resolve the merits.",
+   "needs": [
+    "d7",
+    "d1"
+   ]
+  },
+  {
+   "id": "i3",
+   "question": "Must a certificate-of-merit affiant also hold the defendant's AQI designation to hold 'the same professional license or registration' under § 150.002(a)(2)?",
+   "holding": "No. The affiant needs only the license or registration that brings the defendant within Chapter 150; an AQI designation is neither a license nor a registration.",
+   "rules": [
+    "Action for damages arising out of professional services by a licensed or registered professional (incl. a firm where one practices) -> claimant must file with the complaint a qualifying third-party affidavit, else dismissal.",
+    "affiant.license == the license/registration that brings the defendant within Ch. 150 (architect, professional engineer, landscape architect, land surveyor) -> § 150.002(a)(2) met; otherwise not met.",
+    "Collateral administrative appointment or designation held by defendant (e.g., AQI) -> irrelevant to § 150.002(a)(2)."
+   ],
+   "application": "Aran & Franklin is a professional engineering firm and Haisler attested he has been a licensed professional engineer since 2008; his lack of an AQI appointment does not matter at this stage.",
+   "quote": "The “same professional license or registration” in § 150.002(a)(2) requires the certificate-of-merit affiant to have the license or registration that brings the defendant within the statute’s protection.",
+   "needs": [
+    "d1",
+    "d2",
+    "d4",
+    "d5"
+   ]
+  },
+  {
+   "id": "i4",
+   "question": "What is the 'area of practice of the defendant' under § 150.002(a)(3), and did Haisler show he practices in it?",
+   "holding": "It is the technical discipline or type of work (architecture, engineering or surveying) the defendant performed, not a narrower specialty such as AQI work; Haisler satisfied it.",
+   "rules": [
+    "area_of_practice(defendant) = the statutorily defined practice tied to its license: architecture | engineering | surveying; sub-specialties and designations (AQI) are not separate areas.",
+    "Affiant must hold the license AND be actively engaged in that practice AND attest to it, explaining how that practice supports the opinions -> (a)(3) met; license alone with only generalized knowledge -> not met.",
+    "Certificate of merit is a threshold screen; do not impose the scrutiny applied to expert testimony at summary judgment or trial."
+   ],
+   "application": "Aran & Franklin's work was engineering; Haisler attested in detail to practicing engineering, investigating hundreds of buildings and storm damage, and knowing windstorm inspection and design, which satisfies any plausible understanding of familiarity with the area.",
+   "quote": "Accordingly, the “area of practice” refers to the technical discipline or type of work—architecture, engineering, or surveying—that the defendant performed.",
+   "needs": [
+    "d1",
+    "d2",
+    "d3",
+    "d5"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "statute",
+   "cite": "Tex. Civ. Prac. & Rem. Code § 150.002(a), (b), (e)",
+   "proposition": "A claimant suing a licensed or registered professional must file with the complaint an affidavit from a competent third-party professional with the same license or registration who practices in the defendant's area and is actively engaged in architecture, engineering or surveying, or the complaint is dismissed."
+  },
+  {
+   "id": "d2",
+   "kind": "statute",
+   "cite": "Tex. Civ. Prac. & Rem. Code § 150.001(1-c), (2), (3)",
+   "proposition": "Chapter 150 covers only the enumerated licensed or registered professionals and firms where they practice, and defines the practices of architecture and engineering by cross-reference to the Occupations Code."
+  },
+  {
+   "id": "d3",
+   "kind": "statute",
+   "cite": "Tex. Occ. Code § 1001.003(c)",
+   "proposition": "The practice of engineering includes design, analysis of works or systems for use or alteration of land or water, and engineering for construction, alteration or repair of real property."
+  },
+  {
+   "id": "d4",
+   "kind": "statute",
+   "cite": "Tex. Ins. Code § 2210.254",
+   "proposition": "A qualified windstorm inspector is an appointment open to licensed professional engineers and also to non-engineers, so AQI status is not a professional license or registration."
+  },
+  {
+   "id": "d5",
+   "kind": "case",
+   "cite": "Melden & Hunt, Inc. v. E. Rio Hondo Water Supply Corp., 520 S.W.3d 887 (Tex. 2017)",
+   "pin": "890-91",
+   "proposition": "When the defendant is an engineering firm the affidavit must come from a qualified third-party engineer, and a certificate of merit is not held to the scrutiny applied to expert testimony at summary judgment or trial.",
+   "court": "Tex."
+  },
+  {
+   "id": "d6",
+   "kind": "case",
+   "cite": "Tex. Dep't of Fam. & Protective Servs. v. Grassroots Leadership, Inc., 717 S.W.3d 854 (Tex. 2025)",
+   "pin": "869-77",
+   "proposition": "Mootness requires that intervening events make any effectual relief impossible, and courts may continue to adjudicate parts of a case that remain justiciable.",
+   "court": "Tex."
+  },
+  {
+   "id": "d7",
+   "kind": "case",
+   "cite": "Young v. United States, 315 U.S. 257 (1942)",
+   "pin": "258-59",
+   "proposition": "A party's confession of error or agreement after a court of appeals ruling does not by itself dispose of the judgment and may still require decision on the merits.",
+   "court": "U.S."
+  }
+ ],
+ "separate_opinions": [
+  {
+   "author": "Bland",
+   "kind": "dissent",
+   "point": "The parties no longer present the non-jurisdictional Chapter 150 question, so the Court should vacate the court of appeals' opinion (she also says judgment) under its mootness and settlement practice and not decide the merits."
+  }
+ ],
+ "disputed": "Part IV.B refers to 'subsection (b)(3)' and 'subsection (b)(2)', but § 150.002(b) has no numbered subdivisions; the context shows (a)(3) and (a)(2) are meant. The dissent states its remedy inconsistently (vacate the opinion and remand; vacate opinion and judgment; dismiss the petition and vacate the opinion). Dissent footnote 9 uses a short form 'Carlson, 712 S.W.3d at 75' with no full citation."
+}

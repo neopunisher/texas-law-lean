@@ -1,0 +1,150 @@
+{
+ "docket": [
+  "25-0663"
+ ],
+ "name": "In re Texas Department of Family and Protective Services",
+ "slug": "tex-2026-in-re-texas-dfps",
+ "author": "Busby",
+ "disposition": "The Court conditionally granted mandamus directing the trial court to vacate the part of its order allowing a third-party forensic examiner to access and search DFPS's IMPACT database.",
+ "facts": [
+  "Kincaid, trustee of a trust left by Mildred Seaton, sued Sarah Denny and Doc's Drive-In Theatre in 2022 over loans Dr. Seaton made from the trust; Denny pleaded limitations.",
+  "Adult Protective Services, a division of nonparty DFPS, investigated reports about Dr. Seaton in 2017 and 2018.",
+  "In 2022 Denny's original counsel subpoenaed DFPS; DFPS produced some redacted records of the second investigation and said the first investigation's records had been purged under its retention policy.",
+  "In 2024 Denny moved to compel DFPS to produce all responsive documents for in camera review under Hum. Res. Code § 48.101; at the hearing she also asked to depose DFPS employees. She did not ask for a forensic examination.",
+  "The trial court raised the idea of a third-party forensic document examiner itself and ordered DFPS to let the examiner search APS files and retrieve the entire file, produce records for in camera review, and make employees available for deposition.",
+  "A DFPS witness testified that the documents had been purged and are not in IMPACT, and DFPS's unrebutted evidence was that a user's access in IMPACT cannot be limited, exposing confidential reports and reporter identities.",
+  "Copies of the previously produced second-investigation documents were found in a DFPS legal assistant's email and produced again at the reconsideration hearing.",
+  "The examiner was not appointed as a special master, and no evidence showed the examiner's familiarity with IMPACT, qualifications or methodology.",
+  "The court of appeals stayed the order and later denied mandamus without analysis."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "May a trial court order a method of discovery that no party requested?",
+   "holding": "No. Compelling an unrequested method of discovery sua sponte is an abuse of discretion.",
+   "rules": [
+    "Relief or method of discovery not requested by any party AND court orders it on its own -> clear abuse of discretion."
+   ],
+   "application": "Denny's motion sought document production and, at the hearing, depositions; a forensic examination first came up when the court asked about it, and the court ordered it without any request.",
+   "quote": "Our discovery rules do not provide a mechanism for a court to compel unrequested discovery, including an unrequested method of discovery. Thus, a court abuses its discretion by granting such relief sua sponte.",
+   "needs": [
+    "d1"
+   ]
+  },
+  {
+   "id": "i2",
+   "question": "Did letting a private examiner search IMPACT violate Hum. Res. Code § 48.101(c)?",
+   "holding": "Yes. It disclosed the confidential database to a private third party before any in camera review or finding, contrary to § 48.101(c).",
+   "rules": [
+    "Information is an abuse/neglect/exploitation report, the reporter's identity, or investigation files and working papers -> confidential.",
+    "Court orders disclosure of confidential information -> allowed only after a motion, notice and hearing, and an in camera review with a finding that disclosure is essential to the administration of justice and will not endanger anyone who is the subject of, makes, or participates in investigating a report.",
+    "Third party given access before that in camera review and finding -> statute violated -> clear abuse of discretion.",
+    "Third party not appointed special master under Rule 171 -> not an extension of the trial court."
+   ],
+   "application": "The examiner was not a special master, and because IMPACT access cannot be limited the order gave the examiner the whole database, including reports and reporter identities, with no prior in camera review.",
+   "quote": "By ordering disclosure of confidential information in violation of the statute, the trial court clearly abused its discretion.",
+   "needs": [
+    "d2",
+    "d3"
+   ]
+  },
+  {
+   "id": "i3",
+   "question": "Did the record support a forensic examination of a nonparty's database under the discovery rules?",
+   "holding": "No. Weekley Homes applies to nonparties too, and none of its required showings was made.",
+   "rules": [
+    "Request to directly access another's electronic device or system (party or nonparty) -> Weekley Homes standard applies.",
+    "Threshold: requesting party shows the responding party defaulted in its duty to search and produce (more than skepticism or bare allegations) AND should show the search could recover deleted relevant material.",
+    "Then requester must show: examiner familiar with the system AND qualified to search it AND proposed methodology reasonably likely to yield the information.",
+    "Responding party produced responsive files promptly though late -> indicates effort to comply, not default.",
+    "Less intrusive means available (e.g. depositions) and information highly sensitive -> use them before considering forensic examination."
+   ],
+   "application": "Denny did not controvert that the documents were purged; belated production of already-produced second-investigation files is not default; the order's own depositions were a less intrusive means not yet tried; there was no evidence about the examiner's familiarity, qualifications or method.",
+   "quote": "Accordingly, we apply the Weekley Homes standard, which implements the rules’ proportionality overlay.",
+   "needs": [
+    "d4",
+    "d5",
+    "d6"
+   ]
+  },
+  {
+   "id": "i4",
+   "question": "Does DFPS lack an adequate remedy by appeal?",
+   "holding": "Yes: as a nonparty it cannot appeal, and harm from revealing the confidential information could not be remedied on appeal.",
+   "rules": [
+    "Clear abuse of discretion AND no adequate remedy by appeal -> mandamus.",
+    "Relator is a nonparty with no right to appeal -> no adequate appellate remedy.",
+    "Order compels discovery beyond permissible bounds AND harm from revealing the information cannot be remedied on appeal -> no adequate appellate remedy."
+   ],
+   "application": "DFPS is a nonparty and the order exposed highly sensitive, statutorily confidential information.",
+   "quote": "We conclude it does not for two reasons. First, as a nonparty to the underlying proceeding, DFPS lacks a right to appeal.",
+   "needs": [
+    "d4",
+    "d7",
+    "d8"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "case",
+   "cite": "State v. Brown, 262 S.W.3d 365 (Tex. 2008)",
+   "pin": "370",
+   "proposition": "A party generally is not entitled to relief it does not seek.",
+   "court": "Tex."
+  },
+  {
+   "id": "d2",
+   "kind": "statute",
+   "cite": "Tex. Hum. Res. Code § 48.101(a), (c)",
+   "proposition": "Abuse reports, reporter identity and investigation files are confidential, and a court may order disclosure only after motion, notice, hearing, in camera review and a necessity-and-safety finding."
+  },
+  {
+   "id": "d3",
+   "kind": "court-rule",
+   "cite": "Tex. R. Civ. P. 171",
+   "proposition": "A court acts through a special master (master in chancery) by appointing one for good cause in exceptional cases; an unappointed third party is not an extension of the court."
+  },
+  {
+   "id": "d4",
+   "kind": "case",
+   "cite": "In re Weekley Homes, L.P., 295 S.W.3d 309 (Tex. 2009)",
+   "pin": "315-23",
+   "proposition": "Direct access to another's electronic system is intrusive and requires a showing of default, qualified and system-familiar examiner and a methodology reasonably likely to yield the information; harm from revealing such material cannot be remedied on appeal.",
+   "court": "Tex."
+  },
+  {
+   "id": "d5",
+   "kind": "court-rule",
+   "cite": "Tex. R. Civ. P. 196.4",
+   "proposition": "Electronic data must be specifically requested, and if it cannot reasonably be retrieved the court may still order production subject to the proportionality limits of Rule 192.4."
+  },
+  {
+   "id": "d6",
+   "kind": "case",
+   "cite": "In re Shipman, 540 S.W.3d 562 (Tex. 2018)",
+   "pin": "568",
+   "proposition": "Prompt albeit late production of responsive files indicates an effort to comply rather than a default, and mere skepticism does not show default.",
+   "court": "Tex."
+  },
+  {
+   "id": "d7",
+   "kind": "case",
+   "cite": "In re Tafel, 738 S.W.3d 440 (Tex. 2026)",
+   "pin": "446",
+   "proposition": "Mandamus requires a clear abuse of discretion and no adequate remedy by appeal.",
+   "court": "Tex."
+  },
+  {
+   "id": "d8",
+   "kind": "case",
+   "cite": "In re Berry, 578 S.W.3d 173 (Tex. App.—Corpus Christi–Edinburg 2019)",
+   "pin": "182",
+   "proposition": "A nonparty lacks a right to appeal.",
+   "court": "Tex. App."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": "The opinion says a court may order disclosure of only the third category in § 48.101(a) (investigation files) and that reports and reporter identities 'may not be disclosed at all', but § 48.101(c) by its text speaks of 'confidential information' generally; only subsection (a)(3) carries the words 'except as provided by this section'. Justice Devine did not participate."
+}

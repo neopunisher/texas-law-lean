@@ -1,0 +1,103 @@
+{
+ "docket": [
+  "25-0939"
+ ],
+ "name": "Ellis v. Prince",
+ "slug": "tex-2026-ellis-v-prince",
+ "author": "per curiam",
+ "disposition": "The Court dismissed the untimely petition for review as improvidently granted without deciding whether a nonattorney parent may represent a child pro se as next friend.",
+ "facts": [
+  "Eight-year-old H.D.E.'s big toe was fractured and partially amputated at a ballet class on October 18, 2024.",
+  "Her father Eric Ellis, not a licensed attorney, sued as next friend for negligence and sought to represent her pro se; the trial court granted a Rule 12 motion, struck his pleadings and dismissed.",
+  "The court of appeals rendered judgment on August 14, 2025, affirming and modifying the dismissal to be without prejudice.",
+  "Ellis filed nothing until October 9, 2025, when he filed an 'Emergency Motion to Vacate Judgment', denied October 13; he filed a motion for en banc reconsideration on October 14.",
+  "Ellis filed his petition for review on October 22, 2025, and filed no motion to extend the time.",
+  "The Court granted the petition and set argument for December 1, 2026, then removed it from the argument calendar on November 20, 2026; LVTRise had raised untimeliness in its response and merits brief."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Was the petition for review timely, given the late motions filed in the court of appeals?",
+   "holding": "No. Untimely rehearing or en banc motions do not extend the 45-day deadline, even if filed while the court of appeals retains plenary power.",
+   "rules": [
+    "Petition deadline = court of appeals judgment date + 45 days, if no motion for rehearing or en banc reconsideration is timely filed; else date of the last ruling on all timely motions + 45 days.",
+    "Motion for rehearing or en banc reconsideration timely iff filed within 15 days after judgment (absent an extension); untimely motion -> no effect on the petition deadline, regardless of plenary power.",
+    "Last day falls on Saturday, Sunday or legal holiday -> next day that is none of these.",
+    "Extension of time for the petition requires a motion no later than 15 days after the last filing day.",
+    "City of San Antonio v. Hartman's plenary-power rule does not apply under Rule 49.5 as amended in 2021."
+   ],
+   "application": "Judgment August 14, 2025; motions were due August 29 and came 41 and 46 days later; the petition was due September 29 (September 28 being a Sunday) and was filed October 22, 23 days late, with no extension motion.",
+   "quote": "Under the current rules, an untimely motion for en banc reconsideration does not extend the deadline for filing a petition for review in this Court, whether or not the motion is filed within the period of the court of appeals’ plenary power.",
+   "needs": [
+    "d1",
+    "d2",
+    "d3",
+    "d4",
+    "d5"
+   ]
+  },
+  {
+   "id": "i2",
+   "question": "May the Court excuse the untimeliness because the claim would otherwise be lost, and if not, how is the granted petition disposed of?",
+   "holding": "No, at least under these circumstances; the petition is dismissed as improvidently granted.",
+   "rules": [
+    "Filing deadline is enforced; late petition is not excused merely because a claim would be lost (at least where dismissal was without prejudice and limitations is tolled for the minor).",
+    "Review granted but later found it should not have been -> set aside the grant and dismiss the petition."
+   ],
+   "application": "The dismissal was without prejudice and H.D.E.'s minority keeps her claim from expiring as an adult's would.",
+   "quote": "At least under these circumstances, the untimeliness of a late-filed petition for review cannot be excused merely because a claim would be lost unless we disregard the rules.",
+   "needs": [
+    "d6",
+    "d7"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "court-rule",
+   "cite": "Tex. R. App. P. 53.7(a)",
+   "proposition": "A petition for review is due 45 days after the court of appeals' judgment or after its last ruling on all timely rehearing and en banc motions."
+  },
+  {
+   "id": "d2",
+   "kind": "court-rule",
+   "cite": "Tex. R. App. P. 49.5",
+   "proposition": "A motion for en banc reconsideration must be filed within the time Rule 49.1 prescribes for a motion for rehearing."
+  },
+  {
+   "id": "d3",
+   "kind": "court-rule",
+   "cite": "Tex. R. App. P. 49.1",
+   "proposition": "A motion for rehearing is filed within 15 days after the court of appeals renders judgment."
+  },
+  {
+   "id": "d4",
+   "kind": "court-rule",
+   "cite": "Tex. R. App. P. 4.1(a)",
+   "proposition": "A period ending on a Saturday, Sunday or legal holiday extends to the next day that is not one."
+  },
+  {
+   "id": "d5",
+   "kind": "court-rule",
+   "cite": "Tex. R. App. P. 53.7(f)",
+   "proposition": "The Supreme Court may extend the petition deadline only on a motion filed no later than 15 days after it, which Ellis did not file."
+  },
+  {
+   "id": "d6",
+   "kind": "case",
+   "cite": "United States v. Locke, 471 U.S. 84 (1985)",
+   "pin": "101",
+   "proposition": "A filing deadline must be enforced if it is to have any content.",
+   "court": "U.S."
+  },
+  {
+   "id": "d7",
+   "kind": "court-rule",
+   "cite": "Tex. R. App. P. 56.1(d)",
+   "proposition": "The Court may set aside an improvident grant of review and dismiss the petition."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": "The opinion says August 29 was the date to file the motion 'or to seek an extension of time', but Rule 49.9 allows an extension motion up to 15 days after the last filing date (here September 15, 2025); it does not change the result since nothing was filed until October 9. Rule 56.1(d) speaks of disposing 'without opinion', though the Court explains itself in a per curiam opinion."
+}

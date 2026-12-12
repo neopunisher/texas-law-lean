@@ -10,10 +10,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✗ **fails**: Over 400 grams of cocaine with intent to deliver is a first degree felony (§ 481.112(f))  
+- ≠ disputed: the text does not give what the court said: Over 400 grams of cocaine with intent to deliver is a first degree felony (§ 481.112(f))  
   `HS.ControlledSubstanceDelivery.gradeOn committed offense.group offense.weight = some (some Grade.first) ∧
   HS.ControlledSubstanceDelivery.subOn committed offense.group offense.weight =
     some HS.ControlledSubstanceDelivery.Sub.f`
+  — why: the 2013 text of § 481.112(f) gave a range of years and named no degree; H.B. 6 (2023) added one
   — dated rule: checked against the text in force on 2013-02-27; the 39 later amendments to its sections are accounted for
   — other cited sections amended since: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; and 14 more
 - ✓ proved: 15 years is the statutory minimum  

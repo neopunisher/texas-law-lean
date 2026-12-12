@@ -51,6 +51,10 @@ facts as formalized.
    - `#claim "<result as told>" : <statement>` for each result in case.md.
      Use the block's main function (`grade`, `punishedAs`, `timely`, ...). Write
      the claim as the case states it, even if you expect it to fail.
+   - `#disputed "<what the court said>" "<why the text does not give it>" : <statement>`
+     only after a `#claim` has failed and you have established that the block
+     reads the text rightly and the court did not (or assumed something). It
+     passes while the statement is false and fails if the block ever gives it
 5. **Check**: `python3 -I tools/case.py check <slug>`. Fix compile errors in
    Case.lean (not in the rules). Read `cases/<slug>/report.md`.
 6. **Record the formalization** in case.md under "Formalization notes": each
@@ -64,6 +68,9 @@ facts as formalized.
 
 ## Rules
 
+- Words a court struck down stay in the code. A block models what the words
+  reach and records the holding as an `Invalidation` (`TxLaw/Invalid.lean`);
+  anything that says whether conduct is punishable asks `barred` too.
 - Never edit a rules block to make a claim pass. A failing claim is a finding:
   either the case result is wrong under the text, the formalization is wrong,
   or the block reads the text differently. Say which you think and why.

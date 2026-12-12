@@ -1,0 +1,110 @@
+{
+ "docket": ["26-0023"],
+ "name": "In re Simon Property Group, L.P.",
+ "slug": "tex-2026-in-re-simon-property-group",
+ "author": "Hawkins",
+ "disposition": "The Court conditionally granted mandamus, directing the trial court to vacate its order denying Relators' Rule 91a motion and to dismiss all claims against Relators.",
+ "facts": [
+  "On May 6, 2023, a gunman drove to the Allen Premium Outlets, an outdoor shopping center in Allen, Texas, left his engine running, opened fire immediately on exiting, and in under five minutes killed eight people and wounded seven before an off-duty officer who happened to be in the area killed him.",
+  "Relators (Simon Property Group, L.P., Simon Property Group (Texas), L.P., and Allen Premium Outlets, L.P.) together own, operate, control and manage the Outlets.",
+  "The victims, estates and families pleaded negligence, gross negligence, premises liability, negligent hiring, training and supervision, and negligent undertaking, alleging Relators failed to provide adequate security such as a secure perimeter, a security system and enough trained personnel.",
+  "On the day of the shooting Relators provided one unarmed 20-year-old security guard, who was killed while trying to escort mallgoers to safety; Relators also had trained security managers and video surveillance remotely monitored from Indianapolis.",
+  "The petition alleged that the Allen Police Department received 3,066 calls pertaining to the Outlets between 2020 and 2023.",
+  "The petition alleged a 'shooting' call to the Allen Fire Department, about a week before the shooting (April 29, 2023), for an incident on the premises.",
+  "The petition alleged that in the three preceding years the Outlets and the surrounding area were subject to many crimes, including 'shooting' calls, violence and burglaries, but alleged no specific incident of violent crime at the Outlets.",
+  "The petition referred to mass shootings at other malls (including ones Relators operate) in other states, shootings in El Paso, Midland and Uvalde, and Relators' participation in active-shooter preparedness drills.",
+  "The petition alleged that Relators' undertaking of security services increased the risk of harm and/or that harm occurred because of reliance on it, without further facts showing either.",
+  "Relators moved to dismiss under Rule 91a; the trial court denied the motion and the court of appeals denied mandamus relief (735 S.W.3d 820)."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "What must a petition contain to survive a timely Rule 91a motion, and may a legal question such as duty be decided on it?",
+   "holding": "Fair notice is not enough; the petition must plead essential factual allegations that would support a judgment if proven, and a claim that fails as a matter of law, including for lack of duty, must be dismissed.",
+   "rules": [
+    "timely Rule 91a motion + allegations taken as true, with reasonable inferences, do not entitle claimant to relief sought -> cause of action has no basis in law -> court has a nondiscretionary duty to dismiss it",
+    "petition gives fair notice of a legal theory but lacks essential factual allegations sufficient to support a judgment if proven -> dismiss",
+    "allegation is a legal conclusion or recitation of elements unsupported by underlying facts -> not credited",
+    "claim barred by an established legal rule + no pleaded facts showing the rule does not apply -> no basis in law",
+    "question of law embedded in the claim (e.g. existence of a duty) -> properly decided at the Rule 91a stage; substance of the allegations, not labels, controls"
+   ],
+   "application": "The plaintiffs relied partly on fair notice; the Court tested each claim on the pleaded facts and disregarded conclusory allegations of liability.",
+   "quote": "Rather, to survive a Rule 91a motion, the pleadings must include the “essential factual allegations” supporting the asserted claims, and those allegations “must be sufficient to support a judgment if ultimately proven.”",
+   "needs": ["d1", "d2", "d3"]
+  },
+  {
+   "id": "i2",
+   "question": "Did the pleaded facts make this mass shooting foreseeable, so that the premises owners owed a duty on the negligence, gross-negligence, premises-liability and negligent-hiring claims?",
+   "holding": "No; the pleaded facts gave rise to no foreseeable risk of this crime, so the general no-duty rule applies and those claims are barred.",
+   "rules": [
+    "no legal duty on defendant -> no tort claim",
+    "injury from third party's criminal act on premises -> property owner has no duty to protect, unless an exception applies",
+    "owner knows or has reason to know of an unreasonable AND foreseeable risk of harm to invitee -> duty to use ordinary care",
+    "foreseeability (no direct knowledge of imminent crime) -> weigh holistically proximity, recency, frequency, similarity and publicity of prior crimes on or near the premises",
+    "prior crimes not sufficiently similar to place owner on notice of the specific danger -> not foreseeable",
+    "calls to police that are not actual crimes, or many calls over three years -> little weight",
+    "shootings at other venues not on or near the property, or general awareness that violence can occur anywhere -> does not establish foreseeability"
+   ],
+   "application": "No prior mass shooting or specific violent crime at the Outlets was pleaded; calls were not actual crimes and spanned three years; burglaries and unspecified violence were not similar; other malls' shootings were not at or near this mall; active-shooter drills reflected only general awareness and nothing showed Relators foresaw a shooter firing on exiting his car in a parking lot; the Court refused to adopt a more flexible mass-shooting standard.",
+   "quote": "General awareness that horrific violence can occur anywhere does not amount to legal foreseeability that it will occur here.",
+   "needs": ["d3", "d4", "d5", "d6"]
+  },
+  {
+   "id": "i3",
+   "question": "Even if the shooting were foreseeable, was the risk unreasonable so as to impose a duty?",
+   "holding": "No (alternative holding, Part III.A.2, joined by six Justices); the burden of preventing such an attack was not shown to be outweighed by the risk.",
+   "rules": [
+    "risk is unreasonable only if the risk of the foreseeable crime outweighs the burden placed on property owners and society at large to prevent it",
+    "duty would require conspicuous security at every point of contact or extraordinary measures (pervasive military presence) -> burden unacceptably high -> risk not unreasonable",
+    "owner could easily prevent the harm -> may be unreasonable not to exercise ordinary care",
+    "conclusory allegation of an unreasonably dangerous condition -> no weight",
+    "no facts showing how alternative security measures would have prevented or blunted the attack -> no unreasonable risk shown"
+   ],
+   "application": "The gunman fired on exiting his running car and finished in under five minutes; the petition alleged inadequate security but no facts showing how a perimeter, security system or more guards would have prevented or blunted the attack, and the measures implied a police-state level of deterrence.",
+   "quote": "Properly weighing the considerations our precedents identify, we hold that the plaintiffs have identified no unreasonable risk sufficient to impose a duty on Relators, and the claims against Relators cannot proceed.",
+   "needs": ["d4", "d6"]
+  },
+  {
+   "id": "i4",
+   "question": "Did the plaintiffs plead a viable negligent-undertaking claim?",
+   "holding": "No; no pleaded facts showed that Relators' security conduct increased the risk of physical harm or that harm resulted from reliance on it.",
+   "rules": [
+    "undertaking to render services defendant knows or should know are necessary for protection of another's person or things AND (failure to use reasonable care increases risk of physical harm OR harm results from reliance on the undertaking) -> duty; otherwise none",
+    "conduct only fails to reduce a risk a third party created, leaving plaintiff no worse off than if nothing had been undertaken -> no increased risk",
+    "bare recitation of 'increased the risk' or 'reliance' without facts -> not credited"
+   ],
+   "application": "Posting one unarmed guard, remote surveillance, public statements, a security contractor and active-shooter preparation did not plead that plaintiffs would have been safer with no security at all, and no facts showed detrimental reliance; the Court also rejected a theory under which basic precautions are worse than none.",
+   "quote": "We hold that this theory of a negligent-undertaking duty fails as a matter of law. First, and most critically, the plaintiffs have pleaded no facts demonstrating that Relators’ conduct “increase[d] the risk of physical harm” to the plaintiffs.",
+   "needs": ["d2", "d7"]
+  },
+  {
+   "id": "i5",
+   "question": "Do Relators lack an adequate remedy by appeal from the denial of their Rule 91a motion?",
+   "holding": "Yes; appeal could not restore the early dismissal Rule 91a promises, and the novel, expansive liability theory warranted correction at the outset.",
+   "rules": [
+    "trial court denies Rule 91a dismissal of a claim with no basis in law -> clear abuse of discretion",
+    "denial forfeits the speedy, early dismissal Rule 91a promises + mandamus would preserve substantive and procedural rights, give needed direction to the law and spare time and money on proceedings bound to be reversed (here, a novel theory that would greatly expand liability) -> no adequate remedy by appeal",
+    "exemplary damages are a remedy, not a claim; no viable claim -> all remedial relief including exemplary damages fails"
+   ],
+   "application": "No Texas case cited by plaintiffs affirmed premises-owner liability for a mass shooting, and the theory would transform public spaces statewide, so mandamus was appropriate.",
+   "quote": "Relators lack an adequate remedy by appeal, and their petition falls comfortably in the heartland of this Court’s mandamus jurisprudence.",
+   "needs": ["d8", "d9"]
+  }
+ ],
+ "dependencies": [
+  {"id": "d1", "kind": "court-rule", "cite": "Tex. R. Civ. P. 91a.1", "pin": "", "proposition": "A cause of action has no basis in law if the allegations, taken as true with reasonable inferences, do not entitle the claimant to the relief sought, and a party may move to dismiss it on that ground."},
+  {"id": "d2", "kind": "case", "cite": "In re First Reserve Management, L.P., 671 S.W.3d 653 (Tex. 2023)", "pin": "661-63", "proposition": "Surviving Rule 91a requires essential factual allegations sufficient to support a judgment if proven; fair notice and legal accusations without facts do not suffice.", "court": "Tex."},
+  {"id": "d3", "kind": "case", "cite": "In re Home Depot U.S.A., Inc., 735 S.W.3d 719 (Tex. 2026)", "pin": "721-23", "proposition": "Legal duty is a prerequisite to all tort liability, and dismissal under Rule 91a is required when the pleaded facts give rise to no duty.", "court": "Tex."},
+  {"id": "d4", "kind": "case", "cite": "UDR Texas Properties, L.P. v. Petrie, 517 S.W.3d 98 (Tex. 2017)", "pin": "100-03", "proposition": "Property owners owe no duty to protect against third-party crime unless the risk is both foreseeable and unreasonable, the latter measured by weighing the risk against the burden on owners and society of preventing it.", "court": "Tex."},
+  {"id": "d5", "kind": "case", "cite": "Timberwalk Apartments, Partners, Inc. v. Cain, 972 S.W.2d 749 (Tex. 1998)", "pin": "756-59", "proposition": "Foreseeability of criminal conduct turns on proximity, recency, frequency, similarity and publicity of prior crimes on or near the property, which must be similar enough to give notice of the specific danger.", "court": "Tex."},
+  {"id": "d6", "kind": "case", "cite": "Trammell Crow Central Texas, Ltd. v. Gutierrez, 267 S.W.3d 9 (Tex. 2008)", "pin": "16-19", "proposition": "Prior violent crimes not sufficiently frequent and similar give rise to no duty (majority), and preventing a brazen attack that would take a pervasive military presence is not a burden the law imposes (Jefferson, C.J., concurring).", "court": "Tex."},
+  {"id": "d7", "kind": "case", "cite": "Elephant Insurance Co. v. Kenyon, 644 S.W.3d 137 (Tex. 2022)", "pin": "151-52", "proposition": "A negligent-undertaking duty arises only if the failure to use reasonable care increases the risk of physical harm or harm results from reliance on the undertaking.", "court": "Tex."},
+  {"id": "d8", "kind": "case", "cite": "In re Prudential Insurance Co. of America, 148 S.W.3d 124 (Tex. 2004)", "pin": "136", "proposition": "Mandamus may issue to preserve substantive and procedural rights, give needed direction to the law and spare parties and public the time and money of proceedings that will be reversed.", "court": "Tex."},
+  {"id": "d9", "kind": "statute", "cite": "Tex. Gov't Code § 22.004(g)", "pin": "", "proposition": "The Supreme Court must adopt rules to dismiss causes of action with no basis in law or fact on motion and without evidence, so a defendant is entitled to that early exit."}
+ ],
+ "separate_opinions": [
+  {"author": "Lehrmann", "kind": "concurrence", "point": "Joins Bland and all but Part III.A.2, agreeing there is no foreseeability under current precedent but warning that the standards are ill-equipped for increasingly frequent public mass shootings and may need reevaluation."},
+  {"author": "Bland (joined by Lehrmann and Busby)", "kind": "concurrence", "point": "Lack of foreseeability disposes of the case; deciding unreasonableness at the Rule 91a stage, without evidence of the burden and effectiveness of the pleaded measures, is premature and unnecessary."}
+ ],
+ "disputed": "Bland's concurrence calls the 267 S.W.3d 9 case 'Trammel Crow Central Texas, Ltd. v. Garcia', but the majority identifies it as Trammell Crow v. Gutierrez (and Garcia v. El Paso Ltd. Partnership is a different case). The majority refers to 'prior calls to Relators about the possibility of shootings', but the pleadings as recounted describe calls to the Allen Police and Fire Departments, not to Relators."
+}

@@ -17,7 +17,8 @@ def offense : HS.ControlledSubstanceDelivery.Facts :=
 
 #rules offense committed
 
-#claim "Over 400 grams of cocaine with intent to deliver is a first degree felony (§ 481.112(f))" :
+#disputed "Over 400 grams of cocaine with intent to deliver is a first degree felony (§ 481.112(f))"
+    "the 2013 text of § 481.112(f) gave a range of years and named no degree; H.B. 6 (2023) added one" :
   HS.ControlledSubstanceDelivery.gradeOn committed offense.group offense.weight = some (some .first) ∧
   HS.ControlledSubstanceDelivery.subOn committed offense.group offense.weight = some .f
 

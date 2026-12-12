@@ -1,5 +1,5 @@
 import Lean
-import TxLaw.Rules.Core
+import TxLaw.Invalid
 
 /-!
 # Checking a case against the rules
@@ -22,6 +22,13 @@ asks two things of them:
   holds, and reported as failing, with both sides when it is an equation, when
   it does not. A failing claim is a warning, not an error, so the rest of the
   report still prints.
+* `#disputed "label" "why" : p` records a known disagreement: a court said `p`,
+  and the text, as the block reads it, does not give it. It passes while `p` is
+  false, and fails the day the block starts giving `p`, so a change of reading
+  cannot slip by. Use it only with the reason written in `case.md`.
+
+`#rules` also lists the block's `Invalidation`s: words a court struck down
+that the code still prints.
 
 The values `#rules` prints are computed, not proved; the claims are proved.
 
@@ -194,6 +201,16 @@ def openQuestions (consts : Array Name) : MetaM (Array Json) := do
     out := out.push (Json.mkObj [("name", toString n), ("question", q), ("assumed", a)])
   return out
 
+/-- The holdings a block records against words still in the code. -/
+def invalidations (consts : Array Name) : MetaM (Array Json) := do
+  let mut out := #[]
+  for n in consts do
+    let .defnInfo ci ← getConstInfo n | continue
+    unless ci.type.isConstOf ``TxLaw.Rules.Invalidation do continue
+    let d ← evalString (mkApp (mkConst ``TxLaw.Rules.Invalidation.describe) (mkConst n))
+    out := out.push (Json.mkObj [("name", toString n), ("describe", d)])
+  return out
+
 @[command_elab rulesCmd] def elabRules : CommandElab := fun stx => do
   let terms := stx[1].getArgs
   liftTermElabM do
@@ -239,9 +256,14 @@ def openQuestions (consts : Array Name) : MetaM (Array Json) := do
       for q in qs do
         text := text ++ s!"  - {(q.getObjValAs? String "question").toOption.getD ""}\n" ++
           s!"    assumed: {(q.getObjValAs? String "assumed").toOption.getD ""}\n"
+    let invs ← invalidations consts
+    unless invs.isEmpty do
+      text := text ++ s!"\nWords a court has held invalid ({invs.size}):\n"
+      for i in invs do
+        text := text ++ s!"  - {(i.getObjValAs? String "describe").toOption.getD ""}\n"
     logInfo text
     emit (Json.mkObj [("kind", "rules"), ("module", toString mod), ("facts", Json.arr facts),
-      ("rows", Json.arr rows), ("openQuestions", Json.arr qs)])
+      ("rows", Json.arr rows), ("openQuestions", Json.arr qs), ("invalidations", Json.arr invs)])
 
 /-! ## `#date` -/
 
@@ -285,7 +307,8 @@ def rulesUsed (e : Expr) : MetaM (Array String × Bool) := do
 `rejected := true` the court rejected `p` (a lower court's result it reversed,
 a party's reading it refused), so the rules agree with the court when `p` is
 false, and `¬ p` is what the kernel proves. -/
-def checkClaim (label : String) (pStx : Syntax) (rejected : Bool) : CommandElabM Unit :=
+def checkClaim (label : String) (pStx : Syntax) (rejected : Bool)
+    (disputed : Option String := none) : CommandElabM Unit :=
   liftTermElabM do
     let p ← elabType pStx
     synthesizeSyntheticMVarsNoPostponing
@@ -304,7 +327,9 @@ def checkClaim (label : String) (pStx : Syntax) (rejected : Bool) : CommandElabM
       let sb ← try showValue b catch _ => pure "?"
       sides := [("lhs", sa), ("rhs", sb)]
     let mut status := if holds then "computed" else "fails"
-    if holds then
+    -- a recorded disagreement passes only while the statement is false
+    if disputed.isSome then status := if holds then "fails" else "disputed"
+    if holds && disputed.isNone then
       -- ask the kernel: `decide q` reduces to `true`
       let pf := mkApp3 (mkConst ``of_decide_eq_true) q qInst (← mkEqRefl (mkConst ``Bool.true))
       let ns ← getCurrNamespace
@@ -321,6 +346,10 @@ def checkClaim (label : String) (pStx : Syntax) (rejected : Bool) : CommandElabM
       | [("lhs", a), ("rhs", b)] => s!"\n  left side:  {a.getStr?.toOption.getD ""}\n  right side: {b.getStr?.toOption.getD ""}"
       | _ => ""
     let msg := match status, rejected with
+      | "disputed", _ => m!"≠ {label}: the rules disagree, as recorded ({disputed.getD ""})\n  {pp}{detail}"
+      | "fails", false =>
+        if disputed.isSome then m!"✗ {label}: recorded as disputed, but the rules now give it\n  {pp}"
+        else m!"✗ {label}: does not hold under these rules\n  {pp}{detail}"
       | "proved", false => m!"✓ {label}: proved by the kernel\n  {pp}"
       | "proved", true => m!"✓ {label}: rejected, and the rules agree (the kernel proves it false)\n  {pp}{detail}"
       | "computed", _ => m!"✓ {label}: agrees (computed; the kernel could not check it)\n  {pp}"
@@ -329,7 +358,8 @@ def checkClaim (label : String) (pStx : Syntax) (rejected : Bool) : CommandElabM
     if status == "fails" then logWarning msg else logInfo msg
     emit (Json.mkObj ([("kind", Json.str "claim"), ("label", Json.str label),
       ("statement", Json.str pp), ("status", Json.str status), ("rejected", Json.bool rejected),
-      ("modules", Json.arr (mods.map Json.str)), ("dated", Json.bool dated)] ++ sides))
+      ("modules", Json.arr (mods.map Json.str)), ("dated", Json.bool dated)] ++ sides
+      ++ (match disputed with | some why => [("disputed", Json.str why)] | none => [])))
 
 /-- `#claim "what was decided" : p`: the court held `p`. Proved by `decide`,
 or reported as failing. -/
@@ -338,6 +368,12 @@ syntax (name := claimCmd) "#claim " str " : " term : command
 /-- `#rejected "what the court of appeals held" : p`: the court rejected `p`.
 The rules agree with the court when `p` is false. -/
 syntax (name := rejectedCmd) "#rejected " str " : " term : command
+
+/-- `#disputed "what the court said" "why the text does not give it" : p`. -/
+syntax (name := disputedCmd) "#disputed " str ppSpace str " : " term : command
+
+@[command_elab disputedCmd] def elabDisputed : CommandElab := fun stx =>
+  checkClaim (stx[1].isStrLit?.getD "") stx[4] false (some (stx[2].isStrLit?.getD ""))
 
 @[command_elab claimCmd] def elabClaim : CommandElab := fun stx =>
   checkClaim (stx[1].isStrLit?.getD "") stx[3] false

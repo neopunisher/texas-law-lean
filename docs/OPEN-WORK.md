@@ -4,13 +4,13 @@ Generated 2026-12-11 by `python3 -I tools/open_work.py .` from the tools' output
 
 | | |
 |---|---|
-| Case results the rules do not reproduce | 3 |
+| Case results the rules do not reproduce | 20 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 24: 3 rewrote a block, 13 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 807 |
+| Open questions (`Settled` stubs), state law | 953 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 911 |
-| Case claims (225): hold / fail / stale / no dated version | 110 / 3 / 110 / 2 |
+| Interpretive choices marked "A choice", state law | 924 |
+| Case claims (1861): hold / fail / stale / no dated version | 1251 / 20 / 573 / 5 |
 | Sections a rules block cites | 1,852 of 123,382 (1.5%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
@@ -21,9 +21,26 @@ Every block was written by a model and checked by another model. The kernel prov
 
 A real opinion's result that a block, applied to the case's facts under the text in force on the case's date, does not give. Each case's `case.md` has an analysis.
 
-- [catalytic-converter](../cases/catalytic-converter/case.md): Judgment for $4,300 in damages — the rules give `280000`, the court `430000`.
-- [tex-2025-american-pearl-v-nps](../cases/tex-2025-american-pearl-v-nps/case.md): For purposes of this dispute, the maximum lawful interest rate is 28% per year (§ 303.009(c)) — the rules give `1800`, the court `2800`.
-- [texcrimapp-2017-ex-parte-pena](../cases/texcrimapp-2017-ex-parte-pena/case.md): Over 400 grams of cocaine with intent to deliver is a first degree felony (§ 481.112(f)) — the rules give something else (a compound claim; see the case's report).
+- [tex-2016-wood-v-hsbc-5447551](../cases/tex-2016-wood-v-hsbc-5447551/case.md): The quiet-title claim filed on 9 July 2012 was not barred — the rules give `false`, the court `true`.
+- [tex-2016-wood-v-hsbc-5447551](../cases/tex-2016-wood-v-hsbc-5447551/case.md): REVERSED (court of appeals): the four-year residual statute barred the claim — the court rejected this result, but the rules give it.
+- [texcrimapp-1975-young-v-state-2376364](../cases/texcrimapp-1975-young-v-state-2376364/case.md): Arming himself and going to seek an explanation did not cut off his right of self-defense — the rules give `false`, the court `true`.
+- [texcrimapp-1978-bradley-v-state-2439735](../cases/texcrimapp-1978-bradley-v-state-2439735/case.md): Reversed: the charge omitting an element was fundamentally defective without objection — the rules give `some false`, the court `some true`.
+- [texcrimapp-1978-jordan-v-state-2457324](../cases/texcrimapp-1978-jordan-v-state-2457324/case.md): On Barnwell's account the pat-down was supported, so art. 38.23 would not exclude the pistol — the rules give `true`, the court `false`.
+- [texcrimapp-1978-jordan-v-state-2457324](../cases/texcrimapp-1978-jordan-v-state-2457324/case.md): Reversible error to refuse the art. 38.23 instruction: Pruitt's testimony raised a fact issue on the pat-down — the rules give `false`, the court `true`.
+- [texcrimapp-1980-evans-v-state-1732175](../cases/texcrimapp-1980-evans-v-state-1732175/case.md): Reversed: the charge is fundamentally defective — the rules give `some false`, the court `some true`.
+- [texcrimapp-1981-williams-v-state-1796934](../cases/texcrimapp-1981-williams-v-state-1796934/case.md): Reversed for fundamental error, with no objection — the rules give `some false`, the court `some true`.
+- [texcrimapp-1981-young-v-state-2375611](../cases/texcrimapp-1981-young-v-state-2375611/case.md): Reversed: the charge omitting an element was fundamentally defective without objection — the rules give `some false`, the court `some true`.
+- [texcrimapp-1982-hill-v-state-2418946](../cases/texcrimapp-1982-hill-v-state-2418946/case.md): Affirmed: the reversal stands, the omission being fundamental error without objection — the rules give `some false`, the court `some true`.
+- [texcrimapp-1992-davis-v-state-1575717](../cases/texcrimapp-1992-davis-v-state-1575717/case.md): There were adequate grounds to pat appellant down for weapons — the rules give `true`, the court `false`.
+- [texcrimapp-1994-autran-v-state-1756868](../cases/texcrimapp-1994-autran-v-state-1756868/case.md): The inventory did not justify opening the closed box: the cocaine is excluded — the rules give `false`, the court `true`.
+- [texcrimapp-1994-autran-v-state-1756868](../cases/texcrimapp-1994-autran-v-state-1756868/case.md): Court of appeals: the cocaine is not excluded — the court rejected this result, but the rules give it.
+- [texcrimapp-1996-hernandez-v-state-5263998](../cases/texcrimapp-1996-hernandez-v-state-5263998/case.md): Court of appeals: the robbery counts again, so § 12.42(d), 25 to 99 years or life — the court rejected this result, but the rules give it.
+- [texcrimapp-2007-ex-parte-lindsey-2165764](../cases/texcrimapp-2007-ex-parte-lindsey-2165764/case.md): On that day a habitation alone made the burglary first degree (the court's (d)(1)) — the rules give `some (TxLaw.Rules.Grade.second)`, the court `some (TxLaw.Rules.Grade.first)`.
+- [texcrimapp-2010-pelache-v-state-2942850](../cases/texcrimapp-2010-pelache-v-state-2942850/case.md): Footnote 8: with one aggravated robbery alleged, a third degree range — the rules give `some (TxLaw.Rules.PE.RepeatFelonyOffenders.Punishment.forGrade …`, the court `some (TxLaw.Rules.PE.RepeatFelonyOffenders.Punishment.forGrade …`.
+- [texcrimapp-2011-sorrells-v-state-2538822](../cases/texcrimapp-2011-sorrells-v-state-2538822/case.md): Aggravated robbery although the assault's motive was not the theft — the rules give `false`, the court `true`.
+- [texcrimapp-2011-sorrells-v-state-2538822](../cases/texcrimapp-2011-sorrells-v-state-2538822/case.md): Court of appeals: assault by threat only, not aggravated robbery — the court rejected this result, but the rules give it.
+- [texcrimapp-2012-bowen-v-state-2946495](../cases/texcrimapp-2012-bowen-v-state-2946495/case.md): Misapplying about $103,344 is a second degree felony — the rules give `TxLaw.Rules.Grade.third`, the court `TxLaw.Rules.Grade.second`.
+- [texcrimapp-2017-deen-v-state-5447704](../cases/texcrimapp-2017-deen-v-state-5447704/case.md): Punished in the third degree range — the rules give `some (TxLaw.Rules.PE.RepeatFelonyOffenders.Punishment.forGrade …`, the court `some (TxLaw.Rules.PE.RepeatFelonyOffenders.Punishment.forGrade …`.
 
 ### 1.2 A court read the text differently, and the block does not follow yet
 
@@ -205,6 +222,60 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>BC.BreachNotice</b> (6) — <code>TxLaw/Rules/BC/BreachNotice.lean</code></summary>
+
+- **maintainerTellsAg** (BC 521.053): Is a person who only maintains the data, and owes notice to its owner under (c), "a person who is required to disclose or provide notification" who must also tell the attorney general under (i)?
+  - Assumed: Yes, on the words.
+  - Search: no Texas opinion in the slice cites these sections
+- **scopeOfTheCap** (BC 521.151): Does the $250,000 per breach cap in § 521.151(a-1), worded "civil penalties under this section", also limit the per-violation penalties of (a)?
+  - Assumed: Both totals are reported (`maxTotalCapOnNoticeOnly`, `maxTotalCapOnSection`).
+  - Search: no Texas opinion in the slice cites these sections
+- **scopeExceptionAndSixtyDays** (BC 521.053): Does the exception "as necessary to determine the scope of the breach and restore the reasonable integrity of the data system" extend the 60-day outer limit, or only the "without unreasonable delay" standard?
+  - Assumed: It does not extend the 60th day (`individualNoticeBy`).
+  - Search: no Texas opinion in the slice cites these sections
+- **encryptedWithKey** (BC 521.002, BC 521.053): Is it a breach when encrypted name-and-number data is taken by someone with the key, although § 521.002(a)(2)(A) excludes encrypted data from "sensitive personal information"?
+  - Assumed: Yes: § 521.053(a)'s specific words control (`breach`).
+  - Search: no Texas opinion in the slice cites these sections
+- **whichDateGoverns** (BC 521.053): When the notice periods changed, did the new period govern by the date of the breach, the date it was determined, or the date notice was due?
+  - Assumed: The date the person determines the breach occurred.
+  - Search: no Texas opinion in the slice cites these sections
+- **oneOfNameOrItemEncrypted** (BC 521.002): "If the name and the items are not encrypted": is the data sensitive when only one of the name and the number is encrypted?
+  - Assumed: No: both must be unencrypted.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>BC.DataBrokers</b> (3) — <code>TxLaw/Rules/BC/DataBrokers.lean</code></summary>
+
+- **pre2025Individuals** (BC 510.001, BC 510.003): Before 1 September 2025, could a business whose principal source of revenue was something else be a "data broker" through the 50,000-individual test alone?
+  - Assumed: No: the definition is a condition before § 509.003(a) is reached.
+  - Search: no Texas opinion in the slice cites these sections
+- **deidentifiedWithoutSafeguards** (BC 510.001, BC 510.002): Is deidentified data whose broker has not done what § 510.002(b)(1) asks inside the chapter, when § 510.001(11) says "personal data", which the chapter applies to, does not include deidentified data?
+  - Assumed: Yes: otherwise the conditions of § 510.002(b)(1) would do nothing.
+  - Search: no Texas opinion in the slice cites these sections
+- **publiclyAvailableAloneMakesBroker** (BC 510.001, BC 510.002, BC 510.003): Do revenue and individuals counted under § 510.003(a) include publicly available information, which § 510.002(b)(3) takes out of the chapter and § 510.001(11) out of "personal data"?
+  - Assumed: No: the `indirectDataRevenue` and `individuals` facts count only personal data.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>BC.DataPrivacyAct</b> (4) — <code>TxLaw/Rules/BC/DataPrivacyAct.lean</code></summary>
+
+- **extensionAndRefusal** (BC 541.052): Does the 45-day extension of § 541.052(b) also extend the 45th-day limit for telling the consumer why the controller declines under (c)?
+  - Assumed: No: (c) states its own 45th day with no extension.
+  - Search: no Texas opinion in the slice cites these sections
+- **restrictedGovernmentRecord** (BC 541.001): In § 541.001(27), does "unless the consumer has restricted the information to a specific audience" also limit information made available through government records, or only information reasonably believed to be public through media or the consumer?
+  - Assumed: Only the second branch: a government record is publicly available whatever the consumer's audience settings.
+  - Search: no Texas opinion in the slice cites these sections
+- **chargeForUnfoundedFreeRequest** (BC 541.052): May a controller charge for a manifestly unfounded request that is one of the two a year § 541.052(d) says are free of charge?
+  - Assumed: Yes: the second sentence of (d) is read as an exception to the first.
+  - Search: no Texas opinion in the slice cites these sections
+- **whenMustCureStatementArrive** (BC 541.154): Must the written statement of § 541.154(2) reach the attorney general within the 30-day cure period, or only before the action is filed?
+  - Assumed: Not dated: the statement only has to exist; only the cure itself is tested against the 30 days.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>BC.DtpaDamagesAndNotice</b> (10) — <code>TxLaw/Rules/BC/DtpaDamagesAndNotice.lean</code></summary>
 
 - **untilSixtiethDayExclusive** (BC 17.505): Under § 17.505(e), an abatement 'continues until the 60th day after' service: may the suit proceed on that 60th day, or only on the day after?
@@ -257,6 +328,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **localProsecutorExceptions** (BC 17.47, BC 17.48): When a district or county attorney sues under § 17.48(b), may prior contact under § 17.47(a) be skipped on that attorney's own opinion of evasion, destruction or emergency, or only on the consumer protection division's?
   - Assumed: Only on the division's opinion (`a_contactExcused` ignores `localProsecutorFearsHarm`).
   - Search: No opinion addresses whether a district or county attorney suing under § 17.48(b) may excuse prior contact on that attorney's own opinion. The only file on disk that cites § 17.48 is a 15th COA filing (11130626), which does not count.
+
+</details>
+
+<details><summary><b>BC.GeneticTesting</b> (2) — <code>TxLaw/Rules/BC/GeneticTesting.lean</code></summary>
+
+- **specificPermissionControls** (BC 503A.003, BC 503A.007, BC 503A.006): May a genetic testing company disclose results to law enforcement on a warrant, or to its vendors, without the express consent § 503A.003 requires to disclose results "to another person"?
+  - Assumed: To government on the terms of § 503A.007(a), the more specific rule; to vendors only with express consent (`unlawfulDisclosure`).
+  - Search: no Texas opinion in the slice cites these sections
+- **ownPostingIsNotConsent** (BC 503.001): § 503.001(b-1) says public media is no notice or consent "unless" the individual made it public. Does a person who posts their own photograph thereby consent to capture of their face geometry?
+  - Assumed: No: (b) still asks that the capturer inform the person before capturing and receive consent.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -317,6 +399,29 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **offsetsAdd** (BC 2.718): Under § 2.718(c), may the seller offset both its damages under (c)(1) and the buyer's benefits under (c)(2), added together, against the restitution?
   - Assumed: Yes: the two offsets add (`c`).
   - Search: No relevant opinion. No opinion on disk applies the § 2.718(c) offsets (seller's other damages and buyer's benefits) against restitution, whether separately or added together. Every candidate concerns § 2.718(a) liquidated damages only.
+
+</details>
+
+<details><summary><b>BC.TelephoneSolicitation</b> (6) — <code>TxLaw/Rules/BC/TelephoneSolicitation.lean</code></summary>
+
+- **whichAppearanceStartsSixtyDays** (BC 304.052, BC 304.051): The list is republished each quarter. Do the 60 days of § 304.052 run from the number's first appearance, or afresh from each "current list" it appears on?
+  - Assumed: From the first appearance.
+  - Search: no Texas opinion in the slice cites these sections
+- **textsBeforeSb140** (BC 302.001): Before 1 September 2025, was a sales text message "a telephone call a seller or salesperson initiates"?
+  - Assumed: No.
+  - Search: no Texas opinion in the slice cites these sections
+- **serviceFirmExemptFor** (BC 302.060): Must 75 percent of the firm's contracts be for persons exempt "under this section" (other service firms), as written, or exempt under the chapter?
+  - Assumed: Exempt under the chapter.
+  - Search: no Texas opinion in the slice cites these sections
+- **whatIsChargedForThatCall** (BC 305.001): Under a plan with unlimited or bucketed minutes, is a called person "charged for that specific call"?
+  - Assumed: The charge is a fact the case supplies (`knownChargedMobile`).
+  - Search: no Texas opinion in the slice cites these sections
+- **firstViolationCounted** (BC 304.257): The suit is "based on the second or a subsequent violation". Do the damages of § 304.257(b), "for each violation", include the first call?
+  - Assumed: The caller of `maxNoCallDamages` supplies the number counted.
+  - Search: no Texas opinion in the slice cites these sections
+- **dtpaAroundNoCallPreconditions** (BC 304.2581, BC 304.257): May a consumer use the DTPA remedy of § 304.2581 for a no-call violation without meeting § 304.257(a)'s notice, complaint and waiting conditions?
+  - Assumed: Not decided by the definitions: each route is computed separately.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -394,6 +499,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>CN.BillOfRightsAndProperty</b> (1) — <code>TxLaw/Rules/CN/BillOfRightsAndProperty.lean</code></summary>
+
+- **substantiallyAdvanceSurvives** (CN 1.17): After Lingle v. Chevron (2005) dropped the 'substantially advances' test from the Fifth Amendment, is a regulation that fails it still a taking under art. I § 17?
+  - Assumed: Yes, as Sheffield (2004) stated the Texas test (`regulatoryTaking`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>CN.LegislativeVoteThresholds</b> (10) — <code>TxLaw/Rules/CN/LegislativeVoteThresholds.lean</code></summary>
 
 - **sundayAfterTenthDay** (CN 4.14): Under art. IV § 14, "within ten days (Sundays excepted)", is a return made on a Sunday that falls right after the tenth counted day in time?
@@ -426,6 +539,20 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **secondHouseOverrideBase** (CN 4.14): In art. IV § 14, is the other house's override, "approved by two-thirds of the members of that House", two-thirds of all its members or, like the originating house, two-thirds of the members present?
   - Assumed: Two-thirds of all members of that House (`art4_14_secondHouse` uses `Vote.members`).
   - Search: Only a passing remark. In Ex parte Perry, 483 S.W.3d 884 (Tex. Crim. App. 2016) (9821814), the plurality summarizes art. IV § 14 as allowing an override 'with the vote of two-thirds of the members present in each House'. That is background in a separation-of-powers holding about prosecuting a veto. …
+
+</details>
+
+<details><summary><b>CN.MarriageAndSchoolFinance</b> (3) — <code>TxLaw/Rules/CN/MarriageAndSchoolFinance.lean</code></summary>
+
+- **efficient** (CN 7.1): What does an 'efficient system of public free schools' require of the way they are financed?
+  - Assumed: Edgewood's direct and close correlation between tax effort and resources. It is not computed; only whether some district taxes more and spends less is.
+  - Search: no Texas opinion in the slice cites these sections
+- **retroactivity** (CN 1.32): Does Obergefell make § 32 unenforceable as to conduct before 26 June 2015?
+  - Assumed: Not answered here (`none`); Pidgeon expressed no view on it.
+  - Search: no Texas opinion in the slice cites these sections
+- **similarStatus** (CN 1.32): What legal status is 'similar to marriage', and does § 32(b) reach marriage itself?
+  - Assumed: It does not reach marriage; similarity is a finding taken as given.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -477,6 +604,66 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>CP.AgeVerification</b> (11) — <code>TxLaw/Rules/CP/AgeVerification.lean</code></summary>
+
+- **biometricMethods** (CP 129B.003): Does § 129B.003(b) allow biometric methods such as face scans? Texas told the Supreme Court it does; the plaintiffs said it does not.
+  - Assumed: No: (b) names only digital identification and commercial systems using government identification or transactional data (`reasonableMethod`).
+  - Search: no Texas opinion in the slice cites these sections
+- **warningsForNonParties** (CP 129B.004): Does the preliminary injunction against the health warnings protect a business that is not (or is no longer) a plaintiff in that suit?
+  - Assumed: Yes: `fscWarnings` is recorded as `facial`, barring enforcement against every site.
+  - Search: no Texas opinion in the slice cites these sections
+- **warningsWhileStayed** (CP 129B.004, CP 129B.006): May the Attorney General seek relief for missing warnings during the months the order enjoining them was stayed (from 19 September 2023 until the Fifth Circuit's ruling took effect)? A petition filed in February 2024 pleaded the warnings.
+  - Assumed: Not recorded as possible: `warningsEnforceableOn` applies the injunction to every day.
+  - Search: no Texas opinion in the slice cites these sections
+- **beforeTheStay** (CP 129B.002, CP 129B.006): May penalties be recovered for missing age verification from 1 to 18 September 2023, while the district court's order, later vacated as to age verification, was in force?
+  - Assumed: Not decided by any definition: the rules say what the words required, and `verificationOrderInForceOn` records the order.
+  - Search: no Texas opinion in the slice cites these sections
+- **sourceViolationPenalty** (CP 129B.0045, CP 129B.006): Is the source age and consent rule of § 129B.0045 one of 'the age verification requirements' that § 129B.006(b)(1) and (3) price, so that violating it carries a penalty?
+  - Assumed: No: the days and minors counted are those of §§ 129B.002–.003 (`penaltyCeiling`).
+  - Search: no Texas opinion in the slice cites these sections
+- **inHouseSystem** (CP 129B.003): Is a website's own check of government identification or transactional data a 'commercial age verification system'?
+  - Assumed: Yes, as the Supreme Court's description that the entity may verify itself suggests (`systemGovernmentID` asks nothing about who runs it).
+  - Search: no Texas opinion in the slice cites these sections
+- **oneThirdMeasure** (CP 129B.002): In what units is 'more than one-third' counted (files, pages, minutes, bytes), and does the share measure the website or the material the entity publishes?
+  - Assumed: One count of the website's material, in units the caller chooses (`moreThanOneThird`).
+  - Search: no Texas opinion in the slice cites these sections
+- **toolForCreating** (CP 129B.002, CP 129B.0045): Is a general-purpose image or video generator a tool or application 'for creating' the material because it can be made to?
+  - Assumed: Yes: capability counts (`Tool.canCreateHarmful`, `Tool.canCreateArtificial`).
+  - Search: no Texas opinion in the slice cites these sections
+- **texasVisitors** (CP 129B.002): The chapter states no territorial limit. Which visitors must be verified, and does a site that refuses every connection from Texas owe anything?
+  - Assumed: The definitions do not ask where anyone is: `Gate.routes` are the ways through open to the visitors the chapter reaches.
+  - Search: no Texas opinion in the slice cites these sections
+- **whichMinors** (CP 129B.001): Must material be harmful to all minors, including 17-year-olds, or only to some minor, however young?
+  - Assumed: Neither: the findings of § 129B.001(6) are inputs (`Material`).
+  - Search: no Texas opinion in the slice cites these sections
+- **wholeSite** (CP 129B.002): Must a covered website verify age for all its content, or may it verify only for the sexual material harmful to minors?
+  - Assumed: One gate for the website as a whole (`Gate`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>CP.AppellateJurisdiction</b> (3) — <code>TxLaw/Rules/CP/AppellateJurisdiction.lean</code></summary>
+
+- **firstImpression** (CP 51.014): Is a question of law with no appellate authority either way one on which there is a substantial ground for difference of opinion under § 51.014(d)(1)?
+  - Assumed: Yes (`d1`).
+  - Search: no Texas opinion in the slice cites these sections
+- **venueAsPrerequisite** (GV 311.034): Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).
+  - Assumed: Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+  - Search: no Texas opinion in the slice cites these sections
+- **whichPleading** (CP 51.014): When a defendant filed both an original answer and another responsive pleading, from which do the 180 days of § 51.014(c)(2) run?
+  - Assumed: From whichever was filed first (`c2_day`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>CP.CertificateOfMerit</b> (1) — <code>TxLaw/Rules/CP/CertificateOfMerit.lean</code></summary>
+
+- **landscapeArchitect** (CP 150.002): § 150.002(b) requires the affiant to be actively engaged in architecture, engineering, or surveying. Can a landscape architect who practises only landscape architecture give the certificate against a landscape architect?
+  - Assumed: No: the sentence is read as written.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>CP.CivilLimitations</b> (3) — <code>TxLaw/Rules/CP/CivilLimitations.lean</code></summary>
 
 - **aOverB0045** (CP 16.0045): When the conduct falls under both § 16.0045(a) (30 years) and § 16.0045(b) (5 years), which period governs?
@@ -488,6 +675,23 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **deathActionUnder0045** (CP 16.0045, CP 16.003): Does an action for injury resulting in death arising from conduct listed in § 16.0045(a) or (b) get the 30- or 5-year period of § 16.0045, given that (a) and (b) say "suit for personal injury", § 16.0045(c) sets that action's accrual day, and § 16.003(b) (two years) has no exception clause?
   - Assumed: Yes: § 16.0045's periods apply to it (`s0045a`, `s0045b`), and § 16.003(b) does not (`s003b`).
   - Search: No opinion on disk decides whether a death action from § 16.0045 conduct takes § 16.0045's period or § 16.003(b)'s. The 16 opinions citing § 16.0045 deal with other questions: John Doe tolling (Riston), the borrowing statute (Malone), whether the statute reaches non-perpetrators (Stephanie M.), and …
+
+</details>
+
+<details><summary><b>CP.CommonClaims</b> (4) — <code>TxLaw/Rules/CP/CommonClaims.lean</code></summary>
+
+- **oldCorporation** (CP 38.001): Before September 1, 2021, did 'individual or corporation' reach a limited liability company or a partnership?
+  - Assumed: No; several courts of appeals so held.
+  - Search: no Texas opinion in the slice cites these sections
+- **rossWeight** (CP 74.001, CP 74.351): How many of the non-exclusive Ross factors make a safety claim a health care liability claim?
+  - Assumed: Two or more; one alone, such as the place of injury, is not enough.
+  - Search: no Texas opinion in the slice cites these sections
+- **singleActEndangers** (FA 161.001): Can a single act or omission be 'conduct' that endangers under (b)(1)(E)?
+  - Assumed: No: a course of conduct, at least two acts, is required.
+  - Search: no Texas opinion in the slice cites these sections
+- **preReportDepositions** (CP 74.351): Does (u), 'not more than two depositions' notwithstanding the rest of the section, allow oral depositions that the stay of (s) does not?
+  - Assumed: No: (u) limits number and adds no kind of deposition.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -572,6 +776,28 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>CR.AppealsArrestAndStrikes</b> (3) — <code>TxLaw/Rules/CR/AppealsArrestAndStrikes.lean</code></summary>
+
+- **TxLaw.Rules.CR.AppealsArrestAndStrikes.mistrialAsNewTrial** (CR 44.01): May the State appeal an order declaring a mistrial as one granting a new trial?
+  - Assumed: No: a bare mistrial is not on the list.
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.CR.AppealsArrestAndStrikes.quietIntoxication** (CR 14.01): Is public intoxication or driving while intoxicated that threatens no one an offense against the public peace?
+  - Assumed: No: there must be violence, a threat or danger.
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.CR.AppealsArrestAndStrikes.weekendExtends** (CR 44.01): When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?
+  - Assumed: Yes, by Tex. R. App. P. 4.1(a).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>CR.CapitalSentencing</b> (1) — <code>TxLaw/Rules/CR/CapitalSentencing.lean</code></summary>
+
+- **crossExaminationIsOffering** (CR 37.071): Under art. 37.071 § 2(a)(2), is race or ethnicity evidence "offered by the state" when the State draws it out on cross-examination of a witness the defense called?
+  - Assumed: Yes (`a2`); the narrower reading is `a2OwnEvidenceOnly`.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>CR.CommunitySupervisionPeriods</b> (5) — <code>TxLaw/Rules/CR/CommunitySupervisionPeriods.lean</code></summary>
 
 - **lifeExceedsTenYears** (CR 42A.053): Does a sentence of life imprisonment count as "a term of imprisonment that exceeds 10 years" under art. 42A.053(c)(1), which does not name life?
@@ -635,6 +861,23 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>CR.DnaTesting</b> (4) — <code>TxLaw/Rules/CR/DnaTesting.lean</code></summary>
+
+- **noticeDoesNotShortenRetention** (CR 38.43): May evidence be destroyed on notice under art. 38.43(d) before the retention period of (c) has ended, if nobody objects?
+  - Assumed: No: (d) adds a condition and lifts none (`mayDestroy`).
+  - Search: no Texas opinion in the slice cites these sections
+- **faultyLabControls** (CR 64.03): Does art. 64.03(b-1) require testing of faulty-laboratory evidence although (a) allows testing "only if" the (a)(2) showing is made?
+  - Assumed: Yes: (b-1) is the later and more specific rule (`mustOrderIn`).
+  - Search: no Texas opinion in the slice cites these sections
+- **testingForPunishment** (CR 64.03): Does "would not have been convicted" let testing be ordered to show only that the person would have received a lesser sentence?
+  - Assumed: No: `percentNotConvicted` is the chance of no conviction, not of a lesser sentence.
+  - Search: no Texas opinion in the slice cites these sections
+- **fortyYearsOrLimitations** (CR 38.43): Under art. 38.43(c)(1), is evidence kept for the longer of 40 years and the limitations period, or may it go when either has ended?
+  - Assumed: The longer, as (c-1) says for sexual assault kits (`mustRetain`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>CR.ExpunctionWaitingPeriods</b> (3) — <code>TxLaw/Rules/CR/ExpunctionWaitingPeriods.lean</code></summary>
 
 - **priorUnderFormerLaw** (CR 55A.053): Does an expunction received under the former law (before Chapter 55A took effect) for completing a veterans or mental health court program count as one received 'under that paragraph'?
@@ -672,6 +915,34 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>CR.HabeasCorpus</b> (4) — <code>TxLaw/Rules/CR/HabeasCorpus.lean</code></summary>
+
+- **TxLaw.Rules.CR.HabeasCorpus.dismissedPrior** (CR 11.071): Is a capital application subsequent when the only earlier one was dismissed without any claim being decided?
+  - Assumed: No.
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.CR.HabeasCorpus.innocenceOfDegree** (CR 11.07, CR 11.071): Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?
+  - Assumed: Yes.
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.CR.HabeasCorpus.legalBasisOr** (CR 11.071, CR 11.07): Under art. 11.071 § 5(d), is a legal basis that could have been formulated, but had not been recognized, unavailable?
+  - Assumed: No: it is read as art. 11.07 § 4(b), unavailable only if neither recognized nor reasonably formulable.
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.CR.HabeasCorpus.laterAdministrationClaim** (CR 11.07): Does § 4 bar a later application that attacks only the administration of the sentence, after the conviction was attacked on the merits?
+  - Assumed: No.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>CR.JuryChargeAndPunishment</b> (2) — <code>TxLaw/Rules/CR/JuryChargeAndPunishment.lean</code></summary>
+
+- **TxLaw.Rules.CR.JuryChargeAndPunishment.stateJailGetsNoParoleCharge** (CR 37.07): Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?
+  - Assumed: No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.CR.JuryChargeAndPunishment.organizedCrimeInstruction** (CR 37.07, PE 71.02): A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?
+  - Assumed: § 4(a), the one that names § 71.02.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>CR.JurySizeAndPeremptoryChallenges</b> (2) — <code>TxLaw/Rules/CR/JurySizeAndPeremptoryChallenges.lean</code></summary>
 
 - **clerkCountDistrictMisdemeanor** (CR 35.26, CR 33.01): For a misdemeanor tried in district court, art. 35.26(a) has the clerk call the first twelve names as the jury, while art. 33.01(b) says the jury is six. Which governs?
@@ -680,6 +951,40 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **alternatesInInferiorCourts** (CR 33.011): Art. 33.011(a) lets district and county courts impanel alternates. May a justice or municipal court impanel any?
   - Assumed: No (`alt_a` is 0 for justice and municipal courts).
   - Search: No opinion found on disk decides whether a justice or municipal court may impanel alternates under art. 33.011. The candidates are Scales, Trinidad, Romero, Castillo, Halprin, Sneed, Bernal, White, Colvin and Lamon. They are about alternates in district-court felony trials: replacing jurors under …
+
+</details>
+
+<details><summary><b>CR.NewScienceAndCompetency</b> (6) — <code>TxLaw/Rules/CR/NewScienceAndCompetency.lean</code></summary>
+
+- **lateDenialReview** (CR 46.05): Does art. 46.05(l-1) bar review only of a finding under (k) that the defendant is competent, or also of a denial under (g) for want of a substantial showing, and of a finding that he is incompetent?
+  - Assumed: All three (`l`); `lIncompetencyReviewable` leaves a finding of incompetency reviewable.
+  - Search: no Texas opinion in the slice cites these sections
+- **rationalUnderstandingRequired** (CR 46.05): Does "understand" in art. 46.05(h)(2) ask for a rational understanding of the reason, or only awareness of the reason the State gives?
+  - Assumed: Rational understanding (`h`), following Panetti v. Quarterman, which holds that awareness of the State's stated reason does not end the Eighth Amendment inquiry.
+  - Search: no Texas opinion in the slice cites these sections
+- **expertsOwnChange** (CR 11.073): For an application under the 2013 words of art. 11.073(d), is one testifying expert's changed opinion a change in "scientific knowledge"?
+  - Assumed: Yes (`Reading.individual`, the answer of Ex parte Robbins, 2014, by five judges to four); since 2015 the words say so.
+  - Search: no Texas opinion in the slice cites these sections
+- **pendingIn2015** (CR 11.073): Do the 2015 words of art. 11.073(d) govern an application filed before 1 September 2015 and still pending on that day?
+  - Assumed: No: the version is that of the filing date (`versionOn`).
+  - Search: no Texas opinion in the slice cites these sections
+- **measuredFrom** (CR 11.073): In a subsequent application, is the change that shows the evidence was not ascertainable at trial measured from the trial, as (b)(1)(A) speaks, or from the day the earlier application was filed, as (d)(2) speaks?
+  - Assumed: For (b)(1)(A), from the trial; (d)(2)'s date is used for (c).
+  - Search: no Texas opinion in the slice cites these sections
+- **eitherLimb** (CR 46.05): Under art. 46.05(h), is a defendant incompetent who fails to understand either of (1) and (2), or only one who understands neither?
+  - Assumed: Either (`incompetentUnder`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>CR.PleasAndWaivers</b> (2) — <code>TxLaw/Rules/CR/PleasAndWaivers.lean</code></summary>
+
+- **swornConfessionFormalities** (CR 1.15): Must a sworn written confession put in as an exhibit meet the written waiver, court approval and filing that art. 1.15 requires for documentary evidence?
+  - Assumed: No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
+  - Search: no Texas opinion in the slice cites these sections
+- **minutesAndFiling** (CR 1.13): When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?
+  - Assumed: No (`waiverReversed`).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -703,6 +1008,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **howDaysCount** (CR 17.151, GV 311.014): Art. 17.151 Sec. 1 does not say how its days are counted. Is the period counted as Gov't Code § 311.014(a) counts (first day excluded, last day included), so that readiness on the last day (e.g. day 90 for a felony) is in time?
   - Assumed: Yes: readiness on day n is in time and the period has run only after day n (`notReadyWithin`).
   - Search: No opinion on disk decides how the art. 17.151 days are counted, or whether Gov't Code § 311.014 applies to it. The candidates (Nesbit, Reynoso, Edwards Aquifer, Garza) deal with community supervision or civil time computation under other statutes. None of the 17.151 opinions (Jones, Rowe, …
+
+</details>
+
+<details><summary><b>CR.StatementsAndSuppression</b> (2) — <code>TxLaw/Rules/CR/StatementsAndSuppression.lean</code></summary>
+
+- **usedAgainstEquivalent** (CR 38.22): When only one of the warnings of § 2(a)(1) ("used against him at his trial") and (a)(2) ("used as evidence against him in court") is given, is the other satisfied, for a written statement as for an oral one (§ 3(e)(2))?
+  - Assumed: Yes: either one serves for both (`s3822_2a`).
+  - Search: no Texas opinion in the slice cites these sections
+- **section9Impeachment** (CR 38.22): Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?
+  - Assumed: Yes: § 9 applies "notwithstanding any other provision of this article".
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -775,6 +1091,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>ED.PublicSchoolAdmission</b> (1) — <code>TxLaw/Rules/ED/PublicSchoolAdmission.lean</code></summary>
+
+- **overFive** (ED 25.001): Is a child who reached the fifth birthday on or just before 1 September 'over five' for § 25.001(b), as (a)'s 'at least five' would suggest, or must the child be older? And under former § 21.031(b), (c), was a person past the twenty-first birthday 'not over' 21?
+  - Assumed: Five whole years completed is enough; 21 whole years completed is not over 21.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>ED.SchoolAttendance</b> (6) — <code>TxLaw/Rules/ED/SchoolAttendance.lean</code></summary>
 
 - **earnedUnderA1** (ED 25.092): In § 25.092(b), has a student who qualifies under (a-1) (in the 75-90 percent band with a completed plan) but was not given credit "earned class credit or a final grade under Subsection (a-1)", so as to be barred from petitioning the committee?
@@ -812,6 +1136,20 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **proportionateRounding** (ED 21.401): Under § 21.401(c-1), when 187 days are reduced proportionately to a calendar of fewer than 180 instruction days, is the fractional result rounded up, rounded down, or left to the district?
   - Assumed: Rounded up (`propUp`), so the reduction never exceeds the proportion.
   - Search: No opinion addresses rounding under § 21.401(c-1). Nuttall v. Dallas ISD (10034614, 9968724) and Kelley (2951310) cite § 21.401 about salary, proration and the 187-day minimum, but neither the words 'proportionately' nor 'c-1' appear in any § 21.401 opinion on disk. The stub is unchanged.
+
+</details>
+
+<details><summary><b>EL.AttorneyGeneralProsecution</b> (3) — <code>TxLaw/Rules/EL/AttorneyGeneralProsecution.lean</code></summary>
+
+- **does2025ReachOutsideTheCode** (EL 273.021, GV 402.151): Since S.B. 12, does § 273.021(a) reach an election offense defined outside the Election Code, given that it says 'election laws of this state as provided by Subchapter E, Chapter 402' and that subchapter applies to offenses under the Election Code?
+  - Assumed: No: the cross-reference limits it to the Election Code (`s273_021a`).
+  - Search: no Texas opinion in the slice cites these sections
+- **electionLawsOutsideTheCode** (EL 273.021): Does 'a criminal offense prescribed by the election laws of this state' include an offense defined outside the Election Code, such as tampering with a governmental record (Penal Code § 37.10) by a false campaign report?
+  - Assumed: Yes, for offenses committed before S.B. 12 (`s273_021a_former`), as the First Court of Appeals held in Stephens.
+  - Search: no Texas opinion in the slice cites these sections
+- **doesStephensReach2025** (EL 273.021, GV 402.153, CN 2.1, CN 5.21): Does the holding of State v. Stephens bar the Attorney General from prosecuting on his own authority under the words S.B. 12 (2025) put in § 273.021 and Gov't Code § 402.153 ('has jurisdiction to prosecute and shall represent the state')?
+  - Assumed: Yes: the holding rests on the Constitution, which S.B. 12 did not amend (`aloneEnforceable`).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -858,6 +1196,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>EL.IllegalVoting</b> (2) — <code>TxLaw/Rules/EL/IllegalVoting.lean</code></summary>
+
+- **retroactiveCorroboration** (EL 64.012, CN 1.16): May § 64.012(c) be applied to an offense committed before 2 December 2021, as S.B. 1 § 9.04 directs, consistently with the retroactive-law clause of Texas Constitution art. I, § 16? (A concurring and dissenting opinion in Mason raised the question; the Court applied (c) without deciding it.)
+  - Assumed: Yes: (c) applies to every conviction not final on 2 December 2021 (`cApplies`).
+  - Search: no Texas opinion in the slice cites these sections
+- **whatIsAConvictionOfAnAttempt** (EL 64.012, PE 15.01, EL 1.018): Section 64.012(a) itself reaches 'attempts to vote', and (b) lowers the grade when 'the person is convicted of an attempt'. Is a conviction on the 'attempts to vote' words of (a) a conviction of an attempt, or only a conviction of criminal attempt under Penal Code § 15.01?
+  - Assumed: Whether the judgment is one of an attempt is an input (`ofAttempt`); conduct charged as 'attempts to vote' is not lowered by that alone.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>EL.JudicialContributionLimits</b> (5) — <code>TxLaw/Rules/EL/JudicialContributionLimits.lean</code></summary>
 
 - **lastAppeared** (EL 253.153, GV 311.021): Is 'the election in which the candidate last appeared on the ballot' in § 253.153(a)(2) fixed at the time of acceptance, or the last election of the cycle?
@@ -878,7 +1227,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>EL.MailBallotEligibility</b> (3) — <code>TxLaw/Rules/EL/MailBallotEligibility.lean</code></summary>
+<details><summary><b>EL.MailBallotEligibility</b> (4) — <code>TxLaw/Rules/EL/MailBallotEligibility.lean</code></summary>
 
 - **mailedCopyDeadline** (EL 84.007): When an application is faxed or e-mailed under § 84.007(b)(3)–(4) and received by the § 84.007(c) deadline, must the mailed copy required by (b-1) also be received by that deadline, or only within four business days after the transmission?
   - Assumed: Only within four business days; the deadline is tested on the first receipt (`timely`), not on both (`timelyBothCopies`).
@@ -886,6 +1235,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **transportationAssistance** (EL 82.002): Under § 82.002(a)(1) and (b)(1), does a voter whose only likelihood of needing 'personal assistance' to appear at the polling place comes from lacking transportation (needing a ride) have a qualifying physical condition, or is that a 'lack of transportation' that is not sufficient cause? More generally, can (b)(1) or (b)(3) defeat a voter who otherwise has an (a)(1) condition?
   - Assumed: The (a)(1) fact (`preventingCondition`) is found without counting lack of transportation or a work requirement as the reason; given such a condition, (b)(1) and (b)(3) never defeat it (`s82_002a1` does not read them).
   - Search: No opinion on disk decides it. The only highest-court candidate is In re State, opinion 10485019 (Tex. 2020). It held that a lack of immunity to COVID-19, by itself, is not a 'physical condition' under § 82.002(a). It never addresses lack of transportation, a ride, or a work requirement as a cause, …
+- **unsolicitedToThoseOver65** (EL 84.012, EL 82.003): Before S.B. 1, could an early voting clerk send an unrequested application to voters 65 or older, all of whom are eligible to vote by mail? Hollins stated its holding for any voter who had not requested one, and also said the clerk's mailing to voters 65 and older was not before the Court.
+  - Assumed: No: the holding's words reach every voter who has not requested one (`maySend`).
+  - Search: no Texas opinion in the slice cites these sections
 - **businessDayMeaning** (EL 84.007, EL 31.122): Is a 'business day' in § 84.007(b-1), and a 'regular business day' in § 84.007(c), every day that is not a Saturday, Sunday, or legal state or national holiday, or only a day on which the early voting clerk's office actually conducts regular business (the meaning § 31.122(b) gives 'regular business day' for that section only)?
   - Assumed: Every day that is not a Saturday, Sunday, or legal state or national holiday (`businessDaysBetween`, `s84_007c_lastDay`).
   - Search: No opinion on disk construes 'business day' or 'regular business day' in § 84.007(b-1)/(c), or § 31.122. De La Paz v. Gutierrez (4393047, 13th COA 2019) only repeats a trial-court order that sets an application deadline 'pursuant to' § 84.007. The other two candidates are AG opinions. Grepping the …
@@ -1214,6 +1566,23 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>FI.DigitalAssetServiceProviders</b> (4) — <code>TxLaw/Rules/FI/DigitalAssetServiceProviders.lean</code></summary>
+
+- **TxLaw.Rules.FI.DigitalAssetServiceProviders.qApplicant** (FI 160.003, FI 160.005): Must an applicant file the § 160.004(d) report when § 160.003 applies the chapter only to license holders of a certain size? Do the size thresholds limit § 160.005(a), whose first sentence makes compliance a condition of obtaining any money transmission license?
+  - Assumed: Every provider applying for a new license files it, whatever its size (`applicantMustReport`).
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.FI.DigitalAssetServiceProviders.qCarry** (FI 160.003, FI 160.005, GV 311.027): Do §§ 160.003 and 160.005, which speak of a license under chapter 151, apply to a license under chapter 152, which replaced it?
+  - Assumed: Yes (`applies`), by Gov't Code § 311.027 and the Department's practice.
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.FI.DigitalAssetServiceProviders.qOtherFunds** (FI 160.004): § 160.004(b) governs customer funds "not subject to the requirements of Chapter 151". Which funds does that leave out now?
+  - Assumed: The model asks (b) of all customer funds (`custodyBreaches`).
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.FI.DigitalAssetServiceProviders.qHouse** (FI 160.004): In § 160.004(g), is "that amount", which must exceed customer deposits before the provider may withdraw, its own contribution or the combined pot?
+  - Assumed: Not decided by the file: `houseWithdrawableByWords` takes the words literally and `houseWithdrawableAsSurplus` the combined pot.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>FI.JudgmentInterest</b> (4) — <code>TxLaw/Rules/FI/JudgmentInterest.lean</code></summary>
 
 - **periodOfExtension** (FI 304.005): Section 304.005(b) says interest does not accrue 'for the period of extension' but does not mark its ends, nor say how overlapping extensions combine. Which days does it remove?
@@ -1245,6 +1614,35 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **weekendDeadline** (FI 342.154, FI 348.506, GV 311.014): When the 30th day before expiry is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) move the fee deadline, in which direction, and alike under the 342 and 348 wordings?
   - Assumed: No extension under either chapter: `onTime` and `delinquentOn` take the 30th day before expiry as it falls; `onTimeWith` shows the alternatives.
   - Search: None of the candidate opinions mentions Finance Code §§ 342.154 or 348.506. They are Ex parte Reynoso, Edwards Aquifer Auth. v. Chemical Lime, Nesbit v. State, Garza v. TABC, Dorchester Master v. Hunt, Ex parte Vieira, Suretec v. Myrex and Carpinteyro v. Gomez. Each applies Gov't Code § 311.014 to …
+
+</details>
+
+<details><summary><b>FI.MoneyServices</b> (8) — <code>TxLaw/Rules/FI/MoneyServices.lean</code></summary>
+
+- **TxLaw.Rules.FI.MoneyServices.qCount** (FI 152.407): Are a day's transactions and the day itself separate violations, so that the counts add?
+  - Assumed: Yes: transactions plus continuing days (`maxAdminPenalty`).
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.FI.MoneyServices.qLocation** (FI 152.003): For an online request, what if the address given and the provider's records point to different states?
+  - Assumed: Either one pointing to Texas puts the person in this state.
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.FI.MoneyServices.qUnderReserved** (FI 152.003): Is a pegged, redeemable stablecoin that is not in fact fully backed money?
+  - Assumed: No: § 152.003(19)(B) says "is fully backed" (`isMoney`). The Department says it stays within the Act (`isMoneyAsDepartment`).
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.FI.MoneyServices.qServices** (FI 152.003): Chapter 152 does not define "money transmission services". What makes receiving money one of them?
+  - Assumed: A reciprocal promise to make money or monetary value available at a later time or a different location (the Department, from former § 151.301(b)(4)).
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.FI.MoneyServices.qOtherTokens** (FI 152.003, GV 311.005): "Includes" is a term of enlargement. Can a token that is not the described stablecoin, such as bitcoin, be a "claim that can be converted into currency" through an informal payment system, and so money?
+  - Assumed: No (`isMoney`); the Department says it is not a claim (memorandum 1037).
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.FI.MoneyServices.qCapBase** (FI 152.356): Are the percentage limits of § 152.356(b) taken of everything listed as permissible, or only of what counts after the limits?
+  - Assumed: Of everything permissible before the percentage limits (`Portfolio.base`).
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.FI.MoneyServices.qStoredValue** (FI 152.003): Is a redeemable stablecoin "stored value" (§ 152.003(34): a claim against the issuer evidenced by an electronic record), so that selling it, even for bitcoin, is money transmission under § 152.003(22)(A)(ii)?
+  - Assumed: Left to the facts: `sellsStoredValue` is the caller's to set, and the cases here treat a stablecoin as money (§ 152.003(19)), not as stored value.
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.FI.MoneyServices.qRefund** (FI 152.302): § 152.302(b)(3) excuses a refund when an agreement sets forwarding after the 10th day, and (c) says money "not yet been forwarded in accordance with the terms of an agreement" under (b)(3) is refunded under the other provisions. Is the refund owed before the agreed day?
+  - Assumed: Yes, while the money has not been forwarded (`refundOwed`). `refundOwedIfCMeansDefault` computes the other reading, that (c) reaches only a licensee that has missed the agreed day.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -1370,6 +1768,26 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>GV.PersonalInformationExceptions</b> (5) — <code>TxLaw/Rules/GV/PersonalInformationExceptions.lean</code></summary>
+
+- **whoIsTheJudiciary** (GV 552.003, GV 552.117, GV 552.024): Which court, clerk's-office and judicial-agency employees are in 'the judiciary' that § 552.003(1)(B)(i) leaves out of 'governmental body', so that § 552.117(a)(1) and § 552.024 do not reach them?
+  - Assumed: Judges and judges' staff only.
+  - Search: no Texas opinion in the slice cites these sections
+- **electionDate** (GV 552.024, GV 552.117): Which day's election governs a pending request: the day the request is received, the day of the response, or some other?
+  - Assumed: The caller passes the day; the cases use the day of the request.
+  - Search: no Texas opinion in the slice cites these sections
+- **formerMarshal** (GV 552.117): In § 552.117(a)(15), do the words 'current or former' reach a marshal or a United States attorney, or only the judges they stand next to?
+  - Assumed: They reach them: the position is read at any time.
+  - Search: no Texas opinion in the slice cites these sections
+- **paragraphOneWithout024** (GV 552.117, GV 552.024, GV 552.1175): For a public employee to whom § 552.1175 applies and whom § 552.117(a)(2)-(27) does not list, does (a)(1) except the information with no election, since § 552.024 does not apply to that person, or is § 552.1175(b)'s choice the only route?
+  - Assumed: The words: (a)(1) excepts, nothing being otherwise provided.
+  - Search: no Texas opinion in the slice cites these sections
+- **ordersOrDecisions** (GV 552.137): In § 552.137(c)(5), does 'or receiving orders or decisions from a governmental body' stand alone, or only in connection with a license application?
+  - Assumed: It stands alone.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>GV.PromptPaymentAct</b> (7) — <code>TxLaw/Rules/GV/PromptPaymentAct.lean</code></summary>
 
 - **accrualDayCount** (GV 2251.025, GV 311.014): Under § 2251.025(a) interest 'begins to accrue ... on the date the payment becomes overdue'. Does a payment mailed on the overdue day itself owe a day's interest, i.e. is the overdue day counted?
@@ -1445,6 +1863,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>HR.ApsConfidentiality</b> (1) — <code>TxLaw/Rules/HR/ApsConfidentiality.lean</code></summary>
+
+- **courtSearchIsNoDisclosure** (HR 48.101): Does a court, or a master in chancery it appoints, 'disclose' confidential information under § 48.101(c) by searching the agency's records itself to find what it is to review in camera?
+  - Assumed: No (`violates`). The Supreme Court of Texas assumed so for the sake of argument and did not decide it (No. 25-0663, Dec. 4, 2026).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>HR.MedicaidFraudCivilRemedies</b> (3) — <code>TxLaw/Rules/HR/MedicaidFraudCivilRemedies.lean</code></summary>
 
 - **isCMandatory** (HR 36.052, GV 311.016): On the findings in § 36.052(c), must the total be held to two times the payment, or may the trier of fact still assess the full liability under (a)?
@@ -1489,6 +1915,20 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Search: no Texas opinion in the slice cites these sections
 - **whichTierGoverns** (HR 31.0065): When a recipient meets more than one tier of § 31.0065(b) (for example an equivalency certificate with less than three years of high school and no work), which limit applies?
   - Assumed: The shortest (`limit`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>HS.Abortion</b> (3) — <code>TxLaw/Rules/HS/Abortion.lean</code></summary>
+
+- **TxLaw.Rules.HS.Abortion.q171_2011Prohibited** (HS 171.2011, HS 170A.002, CV 4512.1): In s. 171.2011(a), is an abortion 'otherwise prohibited by law' one prohibited by chapter 170A only, or also one reached by another law such as art. 4512.1?
+  - Assumed: Chapter 170A is the test (`violatesSubchapterHOn`).
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.HS.Abortion.q4512InForce** (CV 4512.1, CV 4512.6, HS 170A.002, HS 171.206): Are arts. 4512.1-4512.6 in force after Dobbs, or were they repealed by implication by the later laws regulating abortion? (McCorvey v. Hill, 385 F.3d 846 (5th Cir. 2004), a federal court, said the articles at issue in Roe 'have, at least, been repealed by implication'; S.B. 8 (2021) s. 2 and H.B. 1280 (2021) s. 4 find they were never repealed; S.B. 31 (2025) s. 16 says its amendment of art. 4512.6 takes no side.)
+  - Assumed: In force: nothing but a court holding bars them (`punishable4512_1On`).
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.HS.Abortion.qOtherUnbornChild** (HS 245.002, HS 170A.001): Does s. 245.002(1)(A), an act done with intent to save the life or preserve the health of 'an unborn child', cover an act meant to end the life of one unborn child in order to save another, as with twins?
+  - Assumed: Yes: the words are not limited to the child whose death is intended (`Purpose.helpUnbornChild`).
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -2010,6 +2450,23 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>NR.OpenBeaches</b> (4) — <code>TxLaw/Rules/NR/OpenBeaches.lean</code></summary>
+
+- **rollingEasement** (NR 61.001, NR 61.011): Does a public beach easement proven over one strip move onto ground not previously burdened when the line of vegetation moves landward?
+  - Assumed: Only with gradual erosion or accretion; not after an avulsive event, when a right over the new dry beach must be proven (`Carry.gradualOnly`).
+  - Search: no Texas opinion in the slice cites these sections
+- **c013Qualifier** (NR 61.013, NR 61.0183): In § 61.013(c), does 'to which the public has acquired a right' qualify the whole definition of 'public beach', or only the 'larger contiguous area'?
+  - Assumed: The whole definition: a right must have been acquired (`s61_013c_qualified`).
+  - Search: no Texas opinion in the slice cites these sections
+- **presumptionEffect** (NR 61.020): May the prima facie evidence of § 61.020(a) by itself support a public easement over privately owned dry beach where no prescription, dedication or custom is proven, and is the presumption constitutional? Severance says its constitutionality was not before it.
+  - Assumed: No: a public beach needs a listed ground (`s61_001_8`); `s61_020a` is evidence only.
+  - Search: no Texas opinion in the slice cites these sections
+- **lineOrder** (NR 61.0171, NR 61.016): May an order under § 61.0171(a) put privately owned ground over which no right is proven in the public beach, given Severance?
+  - Assumed: The text is read as written (`s61_0171a`); nothing here says it is enforceable.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>NR.RailroadCommissionPenalties</b> (5) — <code>TxLaw/Rules/NR/RailroadCommissionPenalties.lean</code></summary>
 
 - **continuingIsOneSeries** (NR 81.0531): When each day of a continuing pipeline-safety violation is considered a separate violation under § 81.0531(b-1), do those daily violations always form one 'related series' subject to the $2 million cap?
@@ -2093,6 +2550,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>OC.GeneticInformation</b> (2) — <code>TxLaw/Rules/OC/GeneticInformation.lean</code></summary>
+
+- **researchConditionsConjunctive** (OC 58.103, LA 21.4031): Must research information meet all three conditions of subsection (b) to be disclosed without authorization, so that de-identified information not being given to the health department is not excepted?
+  - Assumed: Yes: the three are joined by "and" (`researchException`).
+  - Search: no Texas opinion in the slice cites these sections
+- **issuerRedisclosureUnderCourtOrder** (IN 546.102, IN 546.103): May a health benefit plan issuer redisclose genetic information under a court order without the individual's authorization, when § 546.102(c) excepts only § 546.103(b)?
+  - Assumed: Not decided by the block: `mayDisclose` says yes, `issuerMayRedisclose` says no.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>OC.LemonLawPresumption</b> (5) — <code>TxLaw/Rules/OC/LemonLawPresumption.lean</code></summary>
 
 - **thirtyDaysExtendedByB** (OC 2301.605): Does § 2301.605(b), extending "a number of days ... described by Subsection (a)", raise the 30-day bar of (a)(3) by the days repair services were unavailable, or instead leave those days out of the count of days out of service?
@@ -2144,6 +2612,54 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>PE.AssaultGrading</b> (4) — <code>TxLaw/Rules/PE/AssaultGrading.lean</code></summary>
+
+- **driveByNeedsAssault** (PE 22.02): Does § 22.02(b)(3) reach a shooting from a vehicle that damages property but assaults no one?
+  - Assumed: No: (b) grades 'an offense under this section', so (a) must be met first.
+  - Search: no Texas opinion in the slice cites these sections
+- **highestGradeGoverns** (PE 22.01): When facts meet more than one clause of § 22.01 (for example (b)(1) and (b-2)), which grade applies?
+  - Assumed: The highest the facts support, which the State obtains by charging it.
+  - Search: no Texas opinion in the slice cites these sections
+- **threatNeedNotBePerceived** (PE 22.01): Must the person threatened be aware of the threat for assault under § 22.01(a)(2)?
+  - Assumed: No: the threat need only be made (`s2201a2` with `mustBePerceived := false`).
+  - Search: no Texas opinion in the slice cites these sections
+- **uniformPresumptionAndB2** (PE 22.01): Does the uniform-or-badge presumption of § 22.01(d), stated 'for purposes of Subsection (b)', also supply knowledge under (b-2)?
+  - Assumed: No: (b-2) asks for actual knowledge (`actorKnewRole`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>PE.CapitalMurder</b> (3) — <code>TxLaw/Rules/PE/CapitalMurder.lean</code></summary>
+
+- **childAgeMeasuredWhen** (PE 19.03): For § 19.03(a)(8) and (a)(9), is the age of the person murdered the age at the time of the actor's conduct or at the time of death?
+  - Assumed: At the time of the conduct (`Death.age`).
+  - Search: no Texas opinion in the slice cites these sections
+- **nineBarsDeath** (CR 37.071, PE 19.03): Under art. 37.071 § 1(b), may death be imposed for a killing that is capital under § 19.03(a)(9) and also under another subdivision?
+  - Assumed: Yes: the bar is for a case based solely on (a)(9) (`deathAvailableOn`); the other reading is `deathAvailableIfNineAlwaysBars`.
+  - Search: no Texas opinion in the slice cites these sections
+- **multipleMurders** (PE 19.03, PE 19.02): For § 19.03(a)(7), must each of the killings be a murder under § 19.02(b)(1), or is it enough that one is and the others are murder under § 19.02(b) at all?
+  - Assumed: Each must be (b)(1) (`a7`); the other reading is `a7AnyMurder`.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>PE.ChallengedOffenses</b> (4) — <code>TxLaw/Rules/PE/ChallengedOffenses.lean</code></summary>
+
+- **resignationDemand** (PE 36.03): Is a threat meant to make a public servant resign an attempt to influence a specific performance of the public servant's official duty under § 36.03(a)(1)?
+  - Assumed: Yes, as the indictment in Ex parte Perry alleged (`s3603a1` takes `resignation`).
+  - Search: no Texas opinion in the slice cites these sections
+- **promotionOfProtectedImage** (PE 21.15): Under the 2007 text, can a person be punished under (b)(3) for promoting an image whose taking (b)(1) could not constitutionally punish?
+  - Assumed: Nothing recorded here bars it (`punishable2115On`).
+  - Search: no Texas opinion in the slice cites these sections
+- **lawrenceScope** (PE 21.06): After Lawrence v. Texas, may § 21.06 still be applied to conduct involving a minor, injury, coercion or custody, public conduct or prostitution?
+  - Assumed: Nothing recorded here bars it: the holding is treated as reaching private consensual conduct of adults only (`punishable2106`).
+  - Search: no Texas opinion in the slice cites these sections
+- **jonesMentalStates** (PE 21.16): Does the pre-2019 § 21.16(b) require that the actor knew or recklessly disregarded the lack of consent, and knowingly or recklessly revealed the person's identity?
+  - Assumed: Not as a matter of the words or of binding precedent: `text2116bOn` reads the words, and `jonesConstruction` records the unpublished reading.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>PE.CriminalMischief</b> (6) — <code>TxLaw/Rules/PE/CriminalMischief.lean</code></summary>
 
 - **isWaterOtherPublicService** (PE 28.03): Is a public water supply an 'other public service' under § 28.03(b)(4)(D)(i), given that (d) defines 'public water supply' as a separate term and (b)(3)(B) deals with impairing water on its own?
@@ -2164,6 +2680,20 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **doFAndHDisplaceB** (PE 28.03, PE 28.01): § 28.03(b) applies 'Except as provided by Subsections (f) and (h)', so on the words (f) or (h) displaces a higher grade under (b), such as (b)(6)(B) for a habitation that is also a place of worship. Would a court follow the words despite the anomaly?
   - Assumed: Yes, the words govern (`gradeLiteral`). `gradeHighest` departs from them and is computed only as the reading that avoids the anomaly.
   - Search: No opinion addresses whether (f) or (h) displaces a higher (b) grade, such as a habitation that is also a place of worship. The only mention of (f) is a citation in a footnote of State v. Johnson (475 S.W.3d 860, 2015), a flag-destruction case: dicta. A grep of all opinions for 'place of worship' …
+
+</details>
+
+<details><summary><b>PE.CulpabilityAndParties</b> (3) — <code>TxLaw/Rules/PE/CulpabilityAndParties.lean</code></summary>
+
+- **conspiracyBefore2023** (PE 7.02): Did 'conspiracy' in § 7.02(b) before 1 September 2023 ask for anything the definition added then does not, such as the overt act of § 15.02?
+  - Assumed: No (`s7_02bOn`).
+  - Search: no Texas opinion in the slice cites these sections
+- **otherFeaturesDispense** (PE 6.02): When do features of a statute other than express words plainly dispense with a culpable mental state?
+  - Assumed: Only where a holding is listed in `Silent`; any other silent definition requires at least recklessness (`requiredMens`).
+  - Search: no Texas opinion in the slice cites these sections
+- **attemptOfClassC** (PE 15.01): What is the grade of an attempt to commit a Class C misdemeanor?
+  - Assumed: None: there is no category one lower (`s15_01d`).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -2227,6 +2757,22 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>PE.InsanityDefense</b> (1) — <code>TxLaw/Rules/PE/InsanityDefense.lean</code></summary>
+
+- **meaningOfWrong** (PE 8.01): In § 8.01(a), does "did not know that his conduct was wrong" mean that the actor did not know it was against the law, or that he did not know it was morally wrong?
+  - Assumed: Against the law (`a`, `insaneUnder _ .illegal`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>PE.MoneyLaundering</b> (1) — <code>TxLaw/Rules/PE/MoneyLaundering.lean</code></summary>
+
+- **agreementAsContribution** (EL 251.001, EL 253.094): A 'contribution' includes 'an agreement made ... to make a transfer'. Can an agreement between two committees to exchange corporate money for money from individuals be an unlawful corporate contribution when neither the corporations nor the candidates are parties to it? (DeLay raised both points and did not resolve them.)
+  - Assumed: Not reached: the taint is tested on a contribution a corporation or union made.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>PE.ProstitutionGrading</b> (3) — <code>TxLaw/Rules/PE/ProstitutionGrading.lean</code></summary>
 
 - **whichGrade021Governs** (PE 43.021): When an actor with a prior conviction under § 43.021(a) solicits a person described in § 43.021(b)(2) (under 18, represented or believed to be), does (b)(1) (third degree) or (b)(2) (second degree) govern?
@@ -2267,6 +2813,63 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **subsequentSameDay** (PE 12.42, PE 12.425): Under § 12.42(d) and § 12.425(b), is a second offense committed on the same day the first conviction became final one that "occurred subsequent to" it becoming final?
   - Assumed: No: time is counted in whole days and "subsequent" means a strictly later day (`sequenced`).
   - Search: No candidate decides whether an offense committed on the same day the earlier conviction became final 'occurred subsequent to' it under § 12.42(d) or § 12.425(b). Jordan v. State, 256 S.W.3d 286 (Tex. Crim. App. 2008) (2344470), only restates the sequence the State must prove and then decides harm …
+
+</details>
+
+<details><summary><b>PE.RobberyAndBurglary</b> (4) — <code>TxLaw/Rules/PE/RobberyAndBurglary.lean</code></summary>
+
+- **drugTheftInDwelling** (PE 30.02): Is a burglary to steal drugs from a commercial building that is also a habitation a third degree felony under (c-1) rather than second degree under (c)(2)?
+  - Assumed: Yes, as written: (c) applies "except as provided in Subsection (c-1)".
+  - Search: no Texas opinion in the slice cites these sections
+- **unitOfBurglary** (PE 30.02): When one unlawful entry is followed by offenses against several people, how many burglaries are there?
+  - Assumed: One for each unlawful entry (`burglaryConvictions`), as Ex parte Cavazos, 203 S.W.3d 333 (Tex. Crim. App. 2006), holds.
+  - Search: no Texas opinion in the slice cites these sections
+- **usesOrExhibits** (PE 29.03): Does an actor who has a deadly weapon, never shown, and relies on it to threaten or to facilitate the theft "use or exhibit" it?
+  - Assumed: Yes (`Weapon.usedOrExhibited`), as McCain v. State, 22 S.W.3d 497 (Tex. Crim. App. 2000), and Herring v. State, 202 S.W.3d 764 (Tex. Crim. App. 2006), read it.
+  - Search: no Texas opinion in the slice cites these sections
+- **knowledgeOfAge** (PE 29.03): Must the State prove the actor knew the other person was 65 or older, or disabled, under § 29.03(a)(3)?
+  - Assumed: No: the person's actual age or condition is enough (`s2903a3`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>PE.SelfDefense</b> (5) — <code>TxLaw/Rules/PE/SelfDefense.lean</code></summary>
+
+- **nighttimeInFleeingClause** (PE 9.42): In § 9.42(2)(B), does 'during the nighttime' limit only theft, or also burglary, robbery and aggravated robbery?
+  - Assumed: Only theft (`s9_42_2B` with its default).
+  - Search: no Texas opinion in the slice cites these sections
+- **mistakeBeyondMentalState** (PE 8.02): Does § 8.02(a) reach a mistake that negates no culpable mental state of the offense but bears on a justification, such as a mistake about whose home it was?
+  - Assumed: No: only a mistake that negates intent or knowledge counts under § 8.02 (`negatesCulpability`); other mistakes count only inside §§ 9.31–9.32, in what the actor reasonably believed.
+  - Search: no Texas opinion in the slice cites these sections
+- **whoseJustification** (PE 9.33): When only the third person (or only the actor) provoked or was committing a crime, does § 9.33(1) ask whether the actor would be justified, as it says, or whether the third person would be, as the Court of Criminal Appeals states it (Morales v. State, 357 S.W.3d 1)?
+  - Assumed: The third person, as Morales states it (`s9_33`); the actor's own provocation or crime is not counted. The words' reading is kept as `s9_33Words`.
+  - Search: no Texas opinion in the slice cites these sections
+- **mistakenPremises** (PE 9.32, PE 9.31, PE 8.02): Can a reasonable but mistaken belief that another's home is one's own give the actor 'reason to believe' that the resident had unlawfully and with force entered 'the actor's occupied habitation'?
+  - Assumed: The words ask what the actor knew or had reason to believe, so it can; whether the actor had that reason is a finding of fact (`knewForcibleEntry`).
+  - Search: no Texas opinion in the slice cites these sections
+- **mistakenRightToBePresent** (PE 9.31, PE 9.32, PE 8.02): Does a reasonable but mistaken belief that one is in one's own home give the 'right to be present at the location' of §§ 9.31(e) and 9.32(c)?
+  - Assumed: No: the words ask for a right, not a belief (`rightToBePresent` reads the place as it was).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>PE.SexualOffenses</b> (5) — <code>TxLaw/Rules/PE/SexualOffenses.lean</code></summary>
+
+- **consentListExclusive** (PE 22.011, PE 22.021, PE 1.07): Is a sexual assault of an adult "without consent" only under a circumstance listed in § 22.011(b), or also whenever there was no assent in fact (§§ 22.011(c)(1-a), 1.07)?
+  - Assumed: Only under a circumstance of § 22.011(b).
+  - Search: no Texas opinion in the slice cites these sections
+- **stateJailReach** (PE 22.011): § 22.011(f)(2) makes an (a)(1) offense a state jail felony if "the actor has not received express consent as described by Subsection (b)(12)". Which (a)(1) offenses is that?
+  - Assumed: Only one that is without consent by (b)(12) and no other circumstance.
+  - Search: no Texas opinion in the slice cites these sections
+- **registrationClauses** (PE 22.011, PE 21.11): § 22.011(e)(2)(A) and § 21.11(b)(3) join "was not required ... to register for life" and "was not a person who ... had a reportable conviction" with "or". Must the actor satisfy only one?
+  - Assumed: Yes, as written: the defense is lost only by an actor who is both.
+  - Search: no Texas opinion in the slice cites these sections
+- **childTouchesActorBefore2001** (PE 21.01, PE 21.11): Before 1 September 2001, did an actor "engage in sexual contact with the child" when the child's body touched the actor's genitals and the child's own anus, breast or genitals were not touched?
+  - Assumed: The dated rules do not decide it (`none`).
+  - Search: no Texas opinion in the slice cites these sections
+- **throughClothingBefore2001** (PE 21.01, PE 21.11): Did "any touching" in former § 21.01(2) include touching through clothing?
+  - Assumed: Yes.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -2808,6 +3411,35 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>TN.AutomatedMotorVehicles</b> (8) — <code>TxLaw/Rules/TN/AutomatedMotorVehicles.lean</code></summary>
+
+- **monitorIsHumanDriver** (TN 545.451, TN 545.455): Under § 545.451(7), is a natural person in the vehicle who only monitors the vehicle and roadway, without steering, braking or accelerating, one who "controls all or part of the dynamic driving task", so that the operation is not "without a human driver" under § 545.455(c)?
+  - Assumed: Yes: monitoring is part of the task by § 545.451(6)(A)(i), so such a person is a human driver (`humanDriver`).
+  - Search: no Texas opinion in the slice cites these sections
+- **level3Citation** (TN 545.454, TN 521.021): When a Level 3 automated driving system is engaged, § 545.454(a) makes it the operator, but § 545.454(b) and (c) speak only of automated motor vehicles (Level 4 or 5). Who is cited for a traffic violation, and must the person in the driver's seat be licensed?
+  - Assumed: This subchapter does not say (`cited454` gives `notSaid`); the license exemption of (c) does not apply (`licenseExempt454`).
+  - Search: no Texas opinion in the slice cites these sections
+- **cIncorporatesB** (TN 545.455): § 545.455(c) applies "In addition to satisfying the requirements of Subsection (b)". Is a commercial driverless operation that meets (c)(1)-(2) but fails a condition of (b) operated "in violation of Subsection (c)" under (d)?
+  - Assumed: No: (d) reaches only a failure of (c)(1) or (c)(2) (`violatesC`).
+  - Search: no Texas opinion in the slice cites these sections
+- **hearingWithoutReview** (TN 545.459, GV 2001.003): Under § 545.459(k), may an authorization holder who did not ask for review under (h), so that the decision "becomes a final determination on the 11th day", still request a contested-case hearing as one "aggrieved by an action of the department under Subsection (h)"?
+  - Assumed: Yes (`hearingAvailable`).
+  - Search: no Texas opinion in the slice cites these sections
+- **unitOfProsecution** (TN 545.455): Under § 545.455(d)-(e), when a person runs several automated motor vehicles in violation of (c) on one day, is that one offense or one per vehicle?
+  - Assumed: One per day (`offensesByDay`).
+  - Search: no Texas opinion in the slice cites these sections
+- **localCmvRules** (TN 545.452, TN 545.458): § 545.458(b) requires an automated commercial motor vehicle to operate in accordance with laws "of this state or a political subdivision of this state governing the operation of a commercial motor vehicle"; § 545.452(b) forbids a political subdivision to "impose a franchise or other regulation related to the operation of an automated motor vehicle". May a city enforce a general commercial vehicle rule, such as a truck route, against an automated truck?
+  - Assumed: Yes: § 545.452(b) bars franchises and rules aimed at automated vehicles; general commercial vehicle rules apply through § 545.458(b) (`barred452`).
+  - Search: no Texas opinion in the slice cites these sections
+- **sanctionScope** (TN 545.459, TN 545.456): A § 545.459 sanction suspends, revokes or cancels "the authorization issued under this subchapter for the vehicle". § 545.456(c) issues one authorization to an applicant for its automated motor vehicles. Does a § 545.459 sanction stop only the vehicle found not in safe condition, or the holder's whole authorization?
+  - Assumed: Only the vehicle named (`reaches459`).
+  - Search: no Texas opinion in the slice cites these sections
+- **whoOperates** (TN 545.455, TN 545.454, TN 541.001): § 545.454(a) makes the automated driving system, when engaged, "the operator of the vehicle, including for purposes of assessing compliance with applicable traffic or motor vehicle laws". Does a person "operate" an automated motor vehicle under § 545.455(c)-(d) when it runs without a human driver, and if so who: the authorization holder, the owner, or the person conducting the commercial enterprise?
+  - Assumed: Yes: (d) reaches the person who conducts the commercial operation, the one (c)(1) requires to hold the authorization; § 545.454(a) governs traffic-law compliance, not (c) and (d) (`commits`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>TN.DrivingWhileLicenseInvalid</b> (6) — <code>TxLaw/Rules/TN/DrivingWhileLicenseInvalid.lean</code></summary>
 
 - **dExclusionReading** (TN 521.457, TN 521.341): In § 521.457(d), does 'other than an offense under Section 521.341' name the offense prosecuted (so it never applies, § 521.341 defining no offense) or the offense behind the order, so that no order resulting from a conviction for a § 521.341 offense, including a revocation, supports the notice defense?
@@ -2845,6 +3477,20 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **exclusionOffLiabilityOrLimit** (TN 601.072): When a policy excludes 'the first $250 of liability' under § 601.072(b)(1) or (b)(3) (or the first $500 under (b)(2)), is that amount taken off the insured's liability before the (a-1) limit applies, or off the limit itself (so a minimum policy pays at most $29,750 for one person)?
   - Assumed: Off the liability; the limit then applies to what remains, so the full $30,000 / $60,000 / $25,000 can still be paid (`bodilyPaid`, `paysBodily`, `paysProperty`), not `paysOnePersonOffLimit`.
   - Search: No opinion on disk decides whether the 'first $250 of liability' exclusion in § 601.072(b) comes off the liability or off the limit. Each candidate cites § 601.072 only in passing, for the minimum coverage amounts ($20,000/$40,000 or $30,000), in UM/UIM, family-member-exclusion, PIP-offset or …
+
+</details>
+
+<details><summary><b>TN.MotorVehicleRecords</b> (3) — <code>TxLaw/Rules/TN/MotorVehicleRecords.lean</code></summary>
+
+- **fraudPreventionScope** (TN 730.007): Does 'any requested personal information' in § 730.007(e) override the three-item limit of § 730.007(b)?
+  - Assumed: Yes.
+  - Search: no Texas opinion in the slice cites these sections
+- **shallAndMayOverlap** (TN 730.005, TN 730.007): For a safety, theft or recall matter, must the agency disclose all personal information to any requestor under § 730.005, or may it disclose only name, address, birth date and license number, to an identified requestor, under § 730.007(a), (b)?
+  - Assumed: § 730.005 governs: it is mandatory and unqualified.
+  - Search: no Texas opinion in the slice cites these sections
+- **redisclosureByTheSubject** (TN 730.003, TN 730.013): Is a person who receives their own information an 'authorized recipient' bound by § 730.013(b)'s limit on redisclosure?
+  - Assumed: Yes, on the words of § 730.003(1-a).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -3232,6 +3878,25 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>WA.GroundwaterOwnership</b> (2) — <code>TxLaw/Rules/WA/GroundwaterOwnership.lean</code></summary>
+
+- **cAndE** (WA 36.002): Can regulation that § 36.002(e) preserves forbid production so far that it would 'deprive or divest' the owner under § 36.002(c)?
+  - Assumed: No conflict: (c) does not speak to a taking for which compensation is due, so the regulation stands and any compensation is a separate question (Day).
+  - Search: no Texas opinion in the slice cites these sections
+- **inPlaceAtCommonLaw** (WA 36.002, CN 1.17): Apart from the 2011 words, does a landowner own groundwater in place, as property that art. I § 17(a) protects?
+  - Assumed: Yes (Day). The definitions do not compute it: before 2011 they return `none`.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>WA.GroundwaterPermitFinality</b> (1) — <code>TxLaw/Rules/WA/GroundwaterPermitFinality.lean</code></summary>
+
+- **secondRequestForRehearing** (WA 36.412, WA 36.413): Is a written decision rendered after rehearing final when rendered, under § 36.413(a)(2)(B), or must a party file a further request for rehearing before suing?
+  - Assumed: Final when rendered (`finalOn` takes `renderedAfterRehearing`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>WA.IrrigationAssessmentCollectionTemplate</b> (7) — <code>TxLaw/Rules/WA/IrrigationAssessmentCollectionTemplate.lean</code></summary>
 
 - **notPaidByFirstDay** (WA 51.313, WA 51.310, WA 55.363, WA 58.313): Under § 51.313(a), is an assessment paid on the first day of the month following the due date paid "by" that day, or is it already delinquent on that day?
@@ -3291,7 +3956,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-911 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+924 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
@@ -3321,7 +3986,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 | `TxLaw/Rules/SD/HospitalDistrictNoticeAndMaturityTemplate.lean` | 9 |
 | `TxLaw/Rules/TX/FranchiseTaxThresholds.lean` | 9 |
 
-(159 blocks in all.)
+(164 blocks in all.)
 
 ### 1.7 Defects in the statutes themselves
 
@@ -3342,44 +4007,73 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: not fetched. Agency rules carry much of the detail statutes leave to them.
 - **Session laws**: 12,982 of 12,985 enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); not yet parsed or used. Missing: 88R HB02688F (not on the FTP site); 89R SB01778F (not on the FTP site); 83R HB04281F (not on the FTP site).
 - **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails on . 3 statute citations in the rules name no section. Not formalized.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 164 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 310 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
 - **Outside entities**: 10,005 places name a stub entity (the federal government, the Governor, other states, ...) whose meaning is not defined here (`results/entities/refs.csv`).
 
 ## 3. Work to do
 
 ### 3.1 Dated rules
 
-110 of 225 case claims are stale: the case is governed by an older text and the block models only today's. A dated version of the block (written from the enrolled bill that changed it, as `TxLaw/Rules/Theft.lean` § 4 does) turns them into tests. Blocks by the number of cases waiting:
+573 of 1861 case claims are stale: the case is governed by an older text and the block models only today's. A dated version of the block (written from the enrolled bill that changed it, as `TxLaw/Rules/Theft.lean` § 4 does) turns them into tests. Blocks by the number of cases waiting:
 
 | Block | Cases |
 |---|---|
-| CP.CivilLimitations | 5 |
-| HS.ControlledSubstancePossession | 5 |
-| CR.CriminalLimitations | 4 |
-| CP.ProportionateResponsibility | 3 |
-| PE.RepeatFelonyOffenders | 3 |
-| IN.InsurancePromptPayment | 2 |
-| Theft | 2 |
-| CP.ExemplaryDamagesCap | 2 |
-| CP.TcpaMotionTimeline | 2 |
-| GV.JuryServiceQualificationsAndPay | 1 |
+| PE.RepeatFelonyOffenders | 44 |
+| CR.CriminalLimitations | 31 |
+| Theft | 16 |
+| CP.CivilLimitations | 10 |
+| HS.ControlledSubstancePossession | 10 |
+| CR.JuryChargeAndPunishment | 9 |
+| GV.ComputationOfTime | 7 |
+| CP.ExemplaryDamagesCap | 7 |
+| CP.ProportionateResponsibility | 6 |
+| BC.DtpaDamagesAndNotice | 5 |
+| CR.JurySizeAndPeremptoryChallenges | 5 |
+| LA.EmploymentDiscriminationRemedies | 4 |
+| AL.FurnishingAlcoholAndDramShop | 4 |
+| CP.TcpaMotionTimeline | 4 |
+| PE.CriminalMischief | 4 |
+| PE.EvadingArrest | 4 |
+| CR.CommunitySupervisionPeriods | 4 |
+| IN.InsurancePromptPayment | 3 |
+| CR.ReleaseBecauseOfDelay | 3 |
+| PE.UnlawfulCarryingWeapons | 3 |
+| GV.JuryServiceQualificationsAndPay | 2 |
+| CP.AdversePossessionPeriods | 2 |
+| GV.HandgunLicenseEligibility | 2 |
+| BC.TelephoneSolicitation | 2 |
+| GV.PublicInformationDeadlines | 2 |
+| EL.MailBallotEligibility | 2 |
+| CR.AppealsArrestAndStrikes | 2 |
+| HS.MarihuanaGrading | 2 |
+| PE.RobberyAndBurglary | 2 |
+| PE.DwiGrading | 2 |
+| HS.ControlledSubstanceDelivery | 2 |
+| PR.HomesteadSize | 1 |
 | EL.PrimaryFilingFeeAndPetition | 1 |
 | PR.MechanicsLienDeadlines | 1 |
-| AL.FurnishingAlcoholAndDramShop | 1 |
-| BC.DtpaDamagesAndNotice | 1 |
-| GV.PublicInformationDeadlines | 1 |
-| GV.ComputationOfTime | 1 |
+| NR.OilGasProceedsTiming | 1 |
+| FA.ParentagePresumptionAndLimits | 1 |
+| BC.DtpaStateEnforcementPenalties | 1 |
+| CR.ExpunctionWaitingPeriods | 1 |
+| CP.TheftLiabilityAct | 1 |
+| ES.WillFormalitiesAndProbateDeadline | 1 |
+| EL.EarlyVotingPeriod | 1 |
 | SD.EminentDomainLetterTemplate | 1 |
 | FA.SpousalMaintenance | 1 |
-| HS.MarihuanaGrading | 1 |
-| CR.ReleaseBecauseOfDelay | 1 |
+| LG.PublicPurchasingThresholds | 1 |
+| CR.PleasAndWaivers | 1 |
+| CR.StatementsAndSuppression | 1 |
+| AL.AlcoholHoursOfSale | 1 |
 | EL.JudicialContributionLimits | 1 |
-| HS.ControlledSubstanceDelivery | 1 |
-| PE.EvadingArrest | 1 |
+| LG.ConsolidatedCourtCosts | 1 |
 
 Claims a dated rule does not reach (no version for the day):
 
 - [tex-2010-bennett-v-reynolds](../cases/tex-2010-bennett-v-reynolds/case.md): Stealing ten or more head of cattle under $100,000: a third-degree felony (§ 31.03(e)(5)(A), as in 2000) (governing date 2000-06-01)
+- [texcrimapp-1975-diamond-v-state-2376538](../cases/texcrimapp-1975-diamond-v-state-2376538/case.md): Third degree felony under former § 31.03(d)(4)(C) (governing date 1974-06-01)
+- [texcrimapp-1975-nitcholas-v-state-2407693](../cases/texcrimapp-1975-nitcholas-v-state-2407693/case.md): Theft of property worth over $200 and under $10,000 is a third degree felony (dated rule) (governing date 1974-03-09)
+- [texcrimapp-1977-tucker-v-state-1794507](../cases/texcrimapp-1977-tucker-v-state-1794507/case.md): Third degree felony theft (governing date 1976-04-10)
 - [texcrimapp-1994-thomason-v-state](../cases/texcrimapp-1994-thomason-v-state/case.md): Theft of property over $20,000, § 31.03(e)(5)(B), punished under § 12.33: a second-degree felony (dated rule) (governing date 1990-01-09)
 
 ### 3.2 Coverage
@@ -3407,5 +4101,5 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 - Extend the case-law search past the top 15 candidates per question, and to the questions added since (Houston).
 - Court rules: fix the splitter for the sets in § 2; formalize deadlines in TRCP and TRAP the way the statute blocks do.
 - Session laws: parse the enrolled bills into dated section texts, so dated rules can be checked against the bill rather than written by hand.
-- Keep `tools/check_rules.py` green: 284 of 284 rules files pass now.
+- Keep `tools/check_rules.py` green: 345 of 345 rules files pass now.
 

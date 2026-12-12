@@ -1,0 +1,71 @@
+{
+  "docket": ["25-0527"],
+  "name": "Morath v. Texas State Teachers Association",
+  "slug": "tex-2026-morath-v-texas-state-teachers-assn",
+  "author": "Busby",
+  "disposition": "Vacated for lack of jurisdiction the portions of the trial-court and court-of-appeals judgments invalidating 19 Tex. Admin. Code § 97.1075(c)(1)(C) and remanded to the trial court to give the Association a chance to demonstrate associational standing.",
+  "facts": [
+    "Education Code § 11.174 lets a school district contract with an operating partner, which must be granted a charter, to jointly operate an underperforming campus.",
+    "Rule 97.1075(c)(1)(C) gives the operating partner sole authority over assignment of district employees to the campus, including initial and final authority to approve each assignment.",
+    "The Texas State Teachers Association sued the Commissioner under Government Code § 2001.038 to declare Rule 97.1075(c)(1) facially invalid, alleging that (c)(1)(C) deprives teachers of contractual and statutory rights including grievances and appeals.",
+    "The petition alleged the Association's members are employed by public schools and that applying the rule to them threatens to impair their rights; it did not allege that every member is subject to such an assignment.",
+    "A former general counsel's affidavit said members work in schools affected by the rule but identified no member; the only member identified was the affiant, who as far as the record shows is not a teacher or at risk of assignment.",
+    "No allegation or evidence showed that any district-employed member's assignment to a charter campus was imminent or a substantial risk.",
+    "The trial court declared all of Rule 97.1075(c)(1) invalid; the court of appeals upheld (c)(1)(A), (B) and (E) and held (C) and (D) invalid (717 S.W.3d 71).",
+    "The Commissioner sought review only as to (c)(1)(C) and had not challenged standing until the Court asked for supplemental briefing.",
+    "The Association was unaware of any standing concern in the trial court, and the Commissioner agreed the record does not conclusively negate jurisdiction."
+  ],
+  "issues": [
+    {
+      "id": "i1",
+      "question": "May the Supreme Court consider the Association's standing although the Commissioner did not raise it in his petition?",
+      "holding": "Yes; standing is a component of subject-matter jurisdiction that cannot be waived and may be raised by a party or the court for the first time on appeal.",
+      "rules": [
+        "Standing is required for subject-matter jurisdiction -> it cannot be waived and may be raised for the first time on appeal by a party or the court.",
+        "Standing reviewed sua sponte: construe the petition's factual allegations for the plaintiff and, if necessary, review the entire record for any supporting evidence, resolving doubt for the plaintiff."
+      ],
+      "application": "Associational standing was not readily apparent, so the Court requested supplemental briefing and reviewed the petition and summary-judgment affidavit liberally.",
+      "quote": "standing is an essential requirement of subject-matter jurisdiction that cannot be waived and may be raised for the first time on appeal by the parties or the court.",
+      "needs": ["d6"]
+    },
+    {
+      "id": "i2",
+      "question": "Did the Association show associational standing to challenge Rule 97.1075(c)(1)(C) on behalf of its members?",
+      "holding": "No; it neither alleged nor offered evidence that the subsection threatens to impair a right of any identified member who could sue in their own right.",
+      "rules": [
+        "Associational standing = (members would have standing in their own right) AND (interests are germane to the organization's purpose) AND (neither claim nor relief requires individual members' participation).",
+        "Individual standing = injury in fact AND fairly traceable to the defendant's challenged action AND redressable.",
+        "Unless all members are affected, the association must identify at least one member who has suffered or will suffer harm; general references to members are insufficient.",
+        "Injury must be actual or imminent; a substantial risk of the harm suffices, and the plaintiff need not await enforcement.",
+        "APA rule challenge: rule or its threatened application interferes with or impairs, or threatens to, a legal right or privilege of the plaintiff; this is no higher standard than constitutional standing."
+      ],
+      "application": "Not all members face assignment to a charter campus, no affected member was named, and nothing showed any member's assignment was imminent or a substantial risk. The first prong fails; traceability was not reached.",
+      "quote": "We conclude that the Association neither alleged nor offered evidence that this subsection of the rule threatens to interfere with or impair a legal right or privilege of identified Association members who could sue in their own right.",
+      "needs": ["d1", "d2", "d3", "d4", "d7"]
+    },
+    {
+      "id": "i3",
+      "question": "Should the unsupported claim be dismissed or remanded?",
+      "holding": "Remanded, after vacating the invalidations, so the Association can try to demonstrate standing.",
+      "rules": [
+        "Jurisdictional defect first raised on appeal -> remand may afford the plaintiff a fair opportunity to address it, unless the record conclusively negates jurisdiction, OR the plaintiff already had a full and fair opportunity to develop the record and amend, OR the plaintiff would be unable to show jurisdiction even on remand; then dismiss."
+      ],
+      "application": "The Association never had notice of the concern in the trial court, the record does not conclusively negate jurisdiction (the Commissioner agrees), and amendment does not appear futile.",
+      "quote": "In his supplemental brief, the Commissioner agrees that the record does not conclusively negate jurisdiction. Accordingly, we conclude that a remand is appropriate.",
+      "needs": ["d5"]
+    }
+  ],
+  "dependencies": [
+    {"id": "d1", "kind": "statute", "cite": "Tex. Gov't Code § 2001.038(a)", "pin": "", "proposition": "A rule may be challenged by declaratory judgment if it is alleged that the rule or its threatened application interferes with or impairs, or threatens to, a legal right or privilege of the plaintiff."},
+    {"id": "d2", "kind": "case", "cite": "Tex. Ass'n of Bus. v. Tex. Air Control Bd., 852 S.W.2d 440 (Tex. 1993)", "pin": "444, 447", "proposition": "An association has standing only if its members would have standing in their own right, the interests are germane to its purpose, and neither claim nor relief requires individual members' participation.", "court": "Tex."},
+    {"id": "d3", "kind": "case", "cite": "Abbott v. Mexican Am. Legis. Caucus, 647 S.W.3d 681 (Tex. 2022)", "pin": "690-93", "proposition": "Standing requires a traceable, redressable injury in fact, and an association must identify an affected member unless all members are affected.", "court": "Tex."},
+    {"id": "d4", "kind": "case", "cite": "Tex. Propane Gas Ass'n v. City of Houston, 622 S.W.3d 791 (Tex. 2021)", "pin": "799", "proposition": "An injury must be actual or imminent to support standing.", "court": "Tex."},
+    {"id": "d5", "kind": "case", "cite": "Harris County v. Annab, 547 S.W.3d 609 (Tex. 2018)", "pin": "616", "proposition": "When jurisdiction is first challenged on appeal, remand is appropriate unless jurisdiction is conclusively negated, the plaintiff had a full and fair opportunity to replead, or could not show jurisdiction on remand.", "court": "Tex."},
+    {"id": "d6", "kind": "case", "cite": "Leibman v. Waldroup, 715 S.W.3d 367 (Tex. 2025)", "pin": "371", "proposition": "Standing may be raised for the first time on appeal, and an appellate court reviewing it sua sponte construes the petition for the plaintiff and may search the whole record for supporting evidence.", "court": "Tex."},
+    {"id": "d7", "kind": "case", "cite": "Fin. Comm'n of Tex. v. Norwood, 418 S.W.3d 566 (Tex. 2013)", "pin": "582 n.83", "proposition": "Government Code § 2001.038 sets no higher standard than constitutional standing.", "court": "Tex."}
+  ],
+  "separate_opinions": [
+    {"author": "Hawkins (joined by Young and Sullivan)", "kind": "concurrence", "point": "The record shows none of injury in fact, traceability or redressability (any harm would flow from districts' and operating partners' independent choices), and the facial challenge appears untenable compared with an as-applied one."}
+  ],
+  "disputed": "For the substantial-risk standard the opinion uses 'Id. at 806 n.62' directly after a cite to Government Code § 2001.038(a); the intended source is evidently Tex. Propane, and the support is a footnote in a separate opinion (Blacklock, J., concurring in part) quoting Tex. Ass'n of Business."
+}

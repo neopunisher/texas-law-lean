@@ -1,0 +1,79 @@
+{
+ "docket": ["24-0958"],
+ "name": "Lower Colorado River Authority v. Lost Pines Groundwater Conservation District",
+ "slug": "tex-2026-lcra-v-lost-pines-gcd",
+ "author": "Devine",
+ "disposition": "The Court reversed the court of appeals' dismissal for want of jurisdiction, holding the Water Code rather than the APA governs finality, and remanded for the court of appeals to decide the unaddressed issues.",
+ "facts": [
+  "LCRA applied to the Lost Pines Groundwater Conservation District for permits to operate wells and transport groundwater out of the district.",
+  "The District contracted with SOAH to conduct the contested case hearing; two ALJs heard it and submitted a proposal for decision to the District's board.",
+  "On November 15, 2021, the board issued a final written decision granting the permits with modifications.",
+  "LCRA timely moved for rehearing and the board granted the motion on February 16, 2022, which was timely under the Water Code's 91-day deadline but a nullity under the APA's 55-day deadline.",
+  "The board issued a modified final decision on May 18, 2022, and LCRA filed a second motion for rehearing.",
+  "LCRA filed suit for judicial review on July 8, 2022, while the second motion was pending, and filed an amended petition within 60 days after that motion was overruled by operation of law under the Water Code.",
+  "LCRA did not dispute that its suit would be untimely if the APA governed finality.",
+  "The trial court denied the District's plea to the jurisdiction; the court of appeals reversed and dismissed, applying the APA's 55-day deadline under its End Op precedent."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "When SOAH conducts a contested case hearing on a groundwater permit application, do the APA's finality and rehearing deadlines or the Water Code's govern the district board's later decision?",
+   "holding": "The Water Code governs. § 36.416(a) incorporates APA subchapters C, D, and F only for the hearing SOAH conducts, which ends when the proposal for decision issues.",
+   "rules": [
+    "Inputs: district contracts with SOAH, stage of proceeding -> APA subchapters C, D, and F apply to the SOAH hearing through issuance of the proposal for decision; they do not apply to the board's consideration of the proposal, its final decision, or motions for rehearing.",
+    "Inputs: board action on a request for rehearing, days since request submitted -> failure to grant or deny before the 91st day is a denial (not the APA's 55-day rule).",
+    "Inputs: suit to appeal a board decision, finality date, filing date, whether administrative appeals are final -> suit only after all administrative appeals are final and not later than the 60th day after the decision becomes final; otherwise immunity is not waived.",
+    "Inputs: incorporating clause tied to 'the hearing' that SOAH is contracted to conduct -> incorporation limited to that hearing, even though subchapter F mostly concerns post-hearing matters (§ 2001.141(c), (d) still constrain the ALJ's fact findings)."
+   ],
+   "application": "The hearing SOAH was retained to conduct ended with the proposal for decision, so the board's handling of LCRA's first rehearing motion was governed by the Water Code's 91-day deadline and the court of appeals erred in applying the APA's 55 days. Whether LCRA's suit was timely under the Water Code, and whether the amended petition cured any defect, was left to the court of appeals. End Op's contrary holding is disapproved.",
+   "quote": "Section 36.416(a) does not make the APA’s finality provisions applicable to those later board proceedings, so the Water Code’s finality provisions remain controlling.",
+   "needs": ["d1", "d2", "d3", "d4", "d5", "d6"]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "statute",
+   "cite": "Tex. Water Code § 36.416",
+   "pin": "(a), (b)",
+   "proposition": "If a district contracts with SOAH to conduct a hearing, the hearing is conducted as provided by APA subchapters C, D, and F."
+  },
+  {
+   "id": "d2",
+   "kind": "statute",
+   "cite": "Tex. Water Code § 36.418",
+   "pin": "(b)",
+   "proposition": "Except as provided by §§ 36.416, 36.418, and 36.4165, the APA does not apply to a hearing under the subchapter."
+  },
+  {
+   "id": "d3",
+   "kind": "statute",
+   "cite": "Tex. Water Code § 36.4165",
+   "pin": "(a)",
+   "proposition": "After a SOAH hearing, the district's board, not SOAH, makes the final decision on the proposal for decision."
+  },
+  {
+   "id": "d4",
+   "kind": "statute",
+   "cite": "Tex. Water Code § 36.412",
+   "pin": "(e)",
+   "proposition": "A request for rehearing is denied if the board does not grant or deny it before the 91st day after it is submitted."
+  },
+  {
+   "id": "d5",
+   "kind": "statute",
+   "cite": "Tex. Water Code § 36.413",
+   "pin": "(a), (b)",
+   "proposition": "A board decision becomes final on the events the section lists, and suit must be filed not later than the 60th day after finality."
+  },
+  {
+   "id": "d6",
+   "kind": "statute",
+   "cite": "Tex. Water Code § 36.251",
+   "pin": "(c)",
+   "proposition": "Suit may be filed only after all administrative appeals to the district are final."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": "Tex. Water Code § 36.4165(e) says that when a board grants rehearing it must make a final decision not later than the 90th day after the decision that was subject to the motion. The modified decision of May 18, 2022 came 184 days after the November 15, 2021 decision. The opinion cites § 36.4165(e) (footnote 28, in discussing the district-examiner path, although § 36.4165 concerns SOAH-referred cases) but does not address that deadline."
+}

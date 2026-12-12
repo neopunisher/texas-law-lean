@@ -1,0 +1,131 @@
+{
+ "docket": [
+  "26-0099"
+ ],
+ "name": "Texas Right to Life v. Van Stean",
+ "slug": "tex-2026-texas-right-to-life-v-van-stean",
+ "author": "per curiam",
+ "disposition": "In a per curiam opinion issued November 20, 2026 and corrected December 4, 2026 (when rehearing was denied; the corrected text does not show what was changed), the Court, without oral argument or reaching the merits, vacated the court of appeals' judgment and opinion and the trial court's order and dismissed the case for want of jurisdiction.",
+ "facts": [
+  "The Texas Heartbeat Act (2021) is enforced exclusively through private civil actions, with injunctive relief, statutory damages of at least $10,000 per violation, and costs and fees for a prevailing claimant.",
+  "Shortly after it took effect (September 1, 2021), fourteen suits were filed against Texas Right to Life, John Seago and others seeking declarations under the UDJA that parts of the Act are unconstitutional and anti-suit injunctions; they were consolidated in multidistrict litigation.",
+  "TRTL and Seago filed a plea to the jurisdiction and TCPA motions to dismiss, arguing plaintiffs lacked standing because every Texas abortion provider had complied with the Act since it took effect.",
+  "The trial court denied both and granted plaintiffs partial summary judgment; TRTL and Seago took an interlocutory appeal of the TCPA denial.",
+  "Dobbs (2022) triggered the Human Life Protection Act, effective August 2022; according to plaintiffs, consistent with TRTL's earlier position, no Texas physician has performed a prohibited abortion since.",
+  "After a 2024 remand on standing, the court of appeals held plaintiffs had standing, the claims were ripe and not moot, and the TCPA did not apply (729 S.W.3d 896, 2026).",
+  "In this Court plaintiffs moved to dismiss as moot, conceding limitations bars any suit against them under the four-year period, and withdrew their claims for attorney's fees.",
+  "Only after that did TRTL and Seago request UDJA attorney's fees, for the first time, in at least one underlying suit."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Does a justiciable controversy remain?",
+   "holding": "No. Either the plaintiffs never had standing (defendants' position) or their claims are now moot (plaintiffs' position), so nothing remains to resolve.",
+   "rules": [
+    "Plaintiff has no concrete injury that the requested relief would remedy -> no standing or claim moot -> dismiss for lack of jurisdiction.",
+    "Limitations (four years) bars any enforcement suit AND no prohibited conduct since a later law took effect -> no threat of suit -> no concrete injury.",
+    "Either there never was a controversy or it has since evaporated -> dismiss, without deciding which."
+   ],
+   "application": "Plaintiffs concede they face no threat of a Heartbeat Act suit; defendants' argument that plaintiffs never had standing leads to the same dismissal.",
+   "quote": "Whether there was never a justiciable controversy at all or there used to be one that has since evaporated, nothing remains in this case for the judiciary to resolve.",
+   "needs": [
+    "d1",
+    "d2",
+    "d8"
+   ]
+  },
+  {
+   "id": "i2",
+   "question": "Does any attorney's-fee claim keep the case alive?",
+   "holding": "No. Plaintiffs withdrew their fee claims, defendants' belated UDJA request cannot revive a moot case, and the TCPA and Heartbeat Act fee provisions require that defendants have prevailed before mootness.",
+   "rules": [
+    "Fee statute authorizes an award on equitable principles regardless of who prevails AND a live fee claim requires weighing the merits -> claim may keep the appeal from being moot.",
+    "Plaintiff affirmatively withdraws its fee claim (substance controls over the label 'nonsuit') -> it cannot keep the case alive.",
+    "Fee claim first raised after the underlying claims became moot -> does not revive the case.",
+    "Fee statute awards only to a prevailing party AND the claimant had not prevailed before mootness -> fee claim does not breathe life into the suit."
+   ],
+   "application": "All plaintiffs withdrew their UDJA fee claims; TRTL and Seago asked for UDJA fees only afterward and had always said the courts lacked jurisdiction; they had not prevailed under § 27.009 or § 30.022. The Court expressed no view on a separate fee action under § 30.022(c).",
+   "quote": "TRTL and Seago’s belated claim for attorney’s fees under the UDJA cannot revive an already moot case.",
+   "needs": [
+    "d3",
+    "d4",
+    "d5",
+    "d6"
+   ]
+  },
+  {
+   "id": "i3",
+   "question": "On dismissal for mootness, should the court of appeals' opinion be vacated along with its judgment?",
+   "holding": "Yes, vacated.",
+   "rules": [
+    "Party who prevailed below is the one seeking dismissal as moot AND case involves questions of public importance -> vacate the court of appeals' opinion as well as its judgment."
+   ],
+   "application": "Plaintiffs won in the court of appeals, they asked for dismissal, and the questions are of public importance.",
+   "quote": "Plaintiffs prevailed in the court of appeals, and they are the parties now asking us to dismiss the case as moot. And this case involves questions of public importance. Accordingly, we vacate the court of appeals’ opinion.",
+   "needs": [
+    "d7",
+    "d8"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "statute",
+   "cite": "Tex. Health & Safety Code § 171.208(d)",
+   "proposition": "A Heartbeat Act civil action must be brought not later than the fourth anniversary of the date the cause of action accrues (the opinion says within four years of the violation)."
+  },
+  {
+   "id": "d2",
+   "kind": "case",
+   "cite": "Grassroots Leadership, Inc. v. Tex. Dep't of Fam. & Protective Servs., 646 S.W.3d 815 (Tex. 2022)",
+   "pin": "820",
+   "proposition": "Standing requires a concrete injury.",
+   "court": "Tex."
+  },
+  {
+   "id": "d3",
+   "kind": "case",
+   "cite": "State ex rel. Best v. Harper, 562 S.W.3d 1 (Tex. 2018)",
+   "pin": "7-8",
+   "proposition": "A fee claim can keep an otherwise moot case alive when the statute authorizes fees on equitable principles regardless of who prevails.",
+   "court": "Tex."
+  },
+  {
+   "id": "d4",
+   "kind": "case",
+   "cite": "In re J.Z.P., 484 S.W.3d 924 (Tex. 2016)",
+   "pin": "925",
+   "proposition": "Courts give effect to the substance of relief sought despite a pleading's formal styling.",
+   "court": "Tex."
+  },
+  {
+   "id": "d5",
+   "kind": "statute",
+   "cite": "Tex. Civ. Prac. & Rem. Code § 27.009(a)(1)",
+   "proposition": "A movant whose TCPA motion results in dismissal recovers court costs and reasonable attorney's fees."
+  },
+  {
+   "id": "d6",
+   "kind": "statute",
+   "cite": "Tex. Civ. Prac. & Rem. Code § 30.022(a)-(c)",
+   "proposition": "One who seeks declaratory or injunctive relief against an abortion regulation is liable for the prevailing party's fees, which may be sought in a separate action."
+  },
+  {
+   "id": "d7",
+   "kind": "case",
+   "cite": "Morath v. Lewis, 601 S.W.3d 785 (Tex. 2020)",
+   "pin": "790-92",
+   "proposition": "When a case is dismissed as moot, whether to vacate the court of appeals' opinion turns on the circumstances, including who sought dismissal and the public importance of the questions.",
+   "court": "Tex."
+  },
+  {
+   "id": "d8",
+   "kind": "court-rule",
+   "cite": "Tex. R. App. P. 56.2",
+   "proposition": "If a case is moot, the Supreme Court may after notice grant the petition and dismiss without argument or reaching the merits."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": "The opinion says a Heartbeat Act action must be brought within four years 'of the violation'; the current text of § 171.208(d) runs from the date the cause of action accrues. The orders of December 4, 2026 say the November 20 opinion 'is corrected', but neither the orders nor the corrected text says what changed."
+}

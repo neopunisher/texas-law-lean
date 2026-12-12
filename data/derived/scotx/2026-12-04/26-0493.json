@@ -1,0 +1,58 @@
+{
+ "docket": [
+  "26-0493"
+ ],
+ "name": "Burns v. Burns Surveying, LLC",
+ "slug": "tex-2026-burns-v-burns-surveying",
+ "author": "per curiam",
+ "disposition": "Without oral argument, the Court granted the petition, reversed the court of appeals' judgment dismissing the claims against Burns Surveying, and remanded to the trial court.",
+ "facts": [
+  "Robert Burns and Jacob Pleasant sued multiple defendants, including Burns Surveying, LLC, a registered professional land surveyor covered by § 150.002, without a certificate of merit.",
+  "On Burns Surveying's motion the trial court dismissed the claims against it without prejudice, while claims against other defendants remained pending.",
+  "Plaintiffs amended to remove Burns Surveying; three weeks later a second amended petition added it back with a certificate of merit attached.",
+  "The trial court denied Burns Surveying's second motion to dismiss; the court of appeals (March 20, 2026) reversed, holding the original petition was the only first-filed petition against it."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "After claims are dismissed without prejudice for lack of a certificate of merit, may the plaintiff reassert them with a certificate in an amended petition in the same suit?",
+   "holding": "Yes, where claims against other defendants remain pending; no new lawsuit is needed.",
+   "rules": [
+    "Professional-services damages claim without a required certificate filed with the complaint -> dismissal, with or without prejudice.",
+    "Dismissal without prejudice -> plaintiff is as if the claims were never brought, so the reasserting amended petition is functionally the first 'complaint' against that defendant.",
+    "Dismissed without prejudice AND claims against other defendants still pending AND amended petition reasserts them with a certificate of merit -> contemporaneous-filing requirement satisfied; no new suit required."
+   ],
+   "application": "The claims against Burns Surveying were dismissed without prejudice, other defendants remained, and the second amended petition reasserted the claims with a certificate attached.",
+   "quote": "Accordingly, Plaintiffs did not need to file a new lawsuit to pursue claims against Burns Surveying subject to Section 150.002. Instead, they properly amended their petition in the existing suit to assert the dismissed claims and appended the certificate of merit.",
+   "needs": [
+    "d1",
+    "d2",
+    "d3"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "statute",
+   "cite": "Tex. Civ. Prac. & Rem. Code § 150.002(a), (e)",
+   "proposition": "A claimant must file a qualifying certificate of merit with the complaint or the complaint is dismissed, possibly with prejudice."
+  },
+  {
+   "id": "d2",
+   "kind": "statute",
+   "cite": "Tex. Civ. Prac. & Rem. Code § 150.001(1-b)",
+   "proposition": "A 'complaint' is the petition or pleading that for the first time raises a professional-services damages claim against the licensed or registered professional."
+  },
+  {
+   "id": "d3",
+   "kind": "case",
+   "cite": "Studio E. Architecture & Interiors, Inc. v. Lehmberg, 741 S.W.3d 67 (Tex. 2026)",
+   "pin": "72-73",
+   "proposition": "After a without-prejudice dismissal, with claims against others still pending, the plaintiff may amend to reassert the claims with a certificate of merit without filing a new suit.",
+   "court": "Tex."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": ""
+}

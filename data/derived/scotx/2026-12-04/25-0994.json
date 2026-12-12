@@ -1,0 +1,85 @@
+{
+ "docket": [
+  "25-0994"
+ ],
+ "name": "Child Advocates, Inc. v. Brown",
+ "slug": "tex-2026-child-advocates-v-brown",
+ "author": "per curiam",
+ "disposition": "Without oral argument, the Court held the employee raised no fact issue about her electronic signature on an arbitration agreement, reversed the court of appeals, and remanded to it to address her other challenges.",
+ "facts": [
+  "Chiffon Brown sued her former employer, Child Advocates, for wrongful termination.",
+  "Child Advocates moved to compel arbitration with a copy of an agreement showing Brown's electronically typed name, what appears to be her employee username, a date and time stamp, and the last four digits of her social security number.",
+  "Its CEO declared that when Child Advocates contracted with Insperity for HR services, all existing employees, including Brown, were required to execute the agreement electronically, through Insperity's secure website or mobile app with a unique username and password.",
+  "Brown declared that she could not confirm the electronic signature was hers and had no recollection of signing or ever accessing the agreement.",
+  "The trial court compelled arbitration, the arbitration ended in a take-nothing award, and the court confirmed it.",
+  "A divided court of appeals reversed on April 15, 2025 and remanded for an evidentiary hearing."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Did Child Advocates meet its initial burden to prove Brown signed the arbitration agreement, and did it have to prove that conclusively?",
+   "holding": "It met the burden; it did not have to show conclusively the efficacy of its security procedures.",
+   "rules": [
+    "Party moving to compel arbitration -> must prove a valid arbitration agreement exists, including both parties' consent; producing the agreement bearing the other party's signature does this.",
+    "Electronic signature -> attributable to a person if it was the person's act, which may be shown in any manner, including the efficacy of a security procedure.",
+    "Movant shows the integrity and effectiveness of the signing process (e.g. secure site with unique username and password, timestamp, typed name, last four SSN digits) -> initial burden met; burden shifts to the resisting party.",
+    "Trial court compelled arbitration (implied finding of signature) -> appellate court may not require movant to have proved attribution conclusively."
+   ],
+   "application": "The signature block and Insperity username-and-password process were similar to the evidence held conclusive in Aerotek and sufficed to attribute the signature to Brown.",
+   "quote": "Thus, the court of appeals should not have required Child Advocates to conclusively prove the efficacy of its security procedures.",
+   "needs": [
+    "d1",
+    "d2",
+    "d3",
+    "d4"
+   ]
+  },
+  {
+   "id": "i2",
+   "question": "Does an employee's statement that she does not recall signing raise a fact issue?",
+   "holding": "No. A memory lapse, without more, does not show the electronic signature is not hers.",
+   "rules": [
+    "Resisting party adduces evidence calling into question the efficacy of the signing process or otherwise showing the signature is not hers -> fact issue.",
+    "Mere denial of having signed electronically -> no fact issue.",
+    "Mere lack of recollection of signing and no intent to arbitrate -> a fortiori no fact issue."
+   ],
+   "application": "Brown never asserted she did not sign, did not dispute the unique username and password requirement or the site's security, and gave no explanation for how her name and social security number got on the signature page.",
+   "quote": "Brown’s assertions that she does not recall signing the agreement and did not intend to agree to arbitration are insufficient to demonstrate that the electronic signature is not hers.",
+   "needs": [
+    "d1"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "case",
+   "cite": "Aerotek, Inc. v. Boyd, 624 S.W.3d 199 (Tex. 2021)",
+   "pin": "204-10",
+   "proposition": "A movant shows attribution of an electronic signature by proving the integrity and effectiveness of the signing process, after which the opponent must raise a fact issue, and mere denials do not suffice.",
+   "court": "Tex."
+  },
+  {
+   "id": "d2",
+   "kind": "statute",
+   "cite": "Tex. Bus. & Com. Code § 322.009(a)",
+   "proposition": "An electronic signature is attributable to a person if it was the person's act, shown in any manner, including the efficacy of a security procedure."
+  },
+  {
+   "id": "d3",
+   "kind": "statute",
+   "cite": "Tex. Bus. & Com. Code § 322.002(13)",
+   "proposition": "A security procedure is one used to verify that an electronic signature is that of a specific person, including identifying words or numbers, codes, encryption or acknowledgment procedures."
+  },
+  {
+   "id": "d4",
+   "kind": "case",
+   "cite": "Ridge Nat. Res., L.L.C. v. Double Eagle Royalty, L.P., 564 S.W.3d 105 (Tex. App.—El Paso 2018, no pet.)",
+   "pin": "117-18",
+   "proposition": "A signed contract creates a strong presumption of assent, shifting to the opponent the burden to raise a genuine fact dispute about validity.",
+   "court": "Tex. App."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": ""
+}

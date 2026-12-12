@@ -1,0 +1,86 @@
+{
+ "docket": ["26-0025"],
+ "name": "In re Whaley",
+ "slug": "tex-2026-in-re-whaley",
+ "author": "per curiam",
+ "disposition": "The Court conditionally granted mandamus and directed the trial court to withdraw its new-trial order and render judgment on the jury's verdict for the defendant physician.",
+ "facts": [
+  "On August 2, 2022, Dr. Whaley performed a total right hip replacement on Lilia Zuniga, fractured her femur (which he repaired and disclosed), and did not identify a fracture of the greater trochanter.",
+  "Dr. Whaley read the radiologist's report of the August 2 x-ray, which did not mention the trochanter fracture, but did not review the x-ray; he missed the fracture on later x-rays and found it on a CT scan in January 2023.",
+  "Zuniga declined corrective surgery and sued Dr. Whaley and his practice for negligence.",
+  "Zuniga's expert, Dr. Halawi, testified that a prudent surgeon seeing the fracture on August 10 would have recommended additional surgery and that the delay left the bone healed in the wrong position.",
+  "Dr. Parvizi testified for the defense that Dr. Whaley met the standard of care, that there is no medical consensus on surgery versus letting such a fracture heal, and that he would have recommended against surgical correction.",
+  "Dr. Morrey testified that Dr. Whaley acted as a reasonably prudent surgeon and agreed with non-operative management given the high complication rate.",
+  "Dr. Whaley accepted responsibility as 'captain of the ship', said he should have been suspicious of the fracture and would have discussed surgery as an option, and testified that no clear consensus exists on treating such fractures.",
+  "In a 10-2 verdict the jury answered 'no' to whether Dr. Whaley's negligence, if any, proximately caused Zuniga's injury.",
+  "The trial court granted a new trial, finding the verdict ignored undisputed facts and was against the great weight and preponderance of the evidence; the order did not address the controverting defense evidence.",
+  "The court of appeals denied mandamus relief."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "Did the trial court abuse its discretion by setting aside a jury verdict on the ground that undisputed evidence established negligence and proximate cause?",
+   "holding": "Yes. The record does not support the stated reasons because the supposedly undisputed evidence was hotly disputed, so the court substituted its views for the jury's; mandamus lies.",
+   "rules": [
+    "Inputs: new-trial order after a jury verdict, stated reasons, whether the record supports them -> if a reason lacks record support, abuse of discretion and mandamus to withdraw the order.",
+    "Inputs: new-trial order's explanation -> must show, on the evidence and consistent with the record, why no rational jury could have decided as this jury did.",
+    "Inputs: conflicting expert testimony -> the jury alone judges credibility and weight; the trial court may not substitute its judgment.",
+    "Inputs: negligence claim -> plaintiff must prove legal duty, breach, and damages proximately caused by the breach (cause in fact as substantial factor, and foreseeability); jury 'no' stands if a reasonable jury could find the burden not met.",
+    "Inputs: facial validity of the order assumed -> the order still fails if it cannot withstand merits review."
+   ],
+   "application": "Dr. Parvizi and Dr. Morrey testified that non-operative management was proper, contradicting both the breach theory and the causal premise that timely surgery would have been performed and would have helped. The jury could have found either no breach or no causation, and the order explained neither away.",
+   "quote": "the record does not support those conclusions because the “undisputed” evidence on which the trial court relied was in fact hotly disputed and thus properly left to the jury to resolve. The trial court therefore abused its discretion in setting aside the verdict.",
+   "needs": ["d1", "d2", "d3", "d4"]
+  },
+  {
+   "id": "i2",
+   "question": "Did Dr. Whaley's and the defense experts' testimony amount to admissions conclusively establishing negligence and causation?",
+   "holding": "No. A general acceptance of responsibility, a statement that he would have offered surgery as an option, and recognition that the fracture had not healed are not admissions of breach or proximate cause.",
+   "rules": [
+    "Inputs: physician's general statement of responsibility -> not by itself an admission of legal liability.",
+    "Inputs: statement that the physician would have offered surgery, plus testimony that there is no consensus on treatment -> not an admission that non-operative management fell below the standard of care.",
+    "Inputs: recognition that an injury had not healed -> not an admission that the earlier failure to treat proximately caused it.",
+    "Inputs: admission that the physician would have acted differently with earlier knowledge, plus controverting expert evidence -> not conclusive proof of proximate cause."
+   ],
+   "application": "The trial court's description of the testimony mischaracterized it and omitted Dr. Whaley's and the experts' controverting testimony.",
+   "quote": "Dr. Whaley’s general admission of responsibility as “the captain of the ship” is not an admission of legal liability",
+   "needs": ["d4"]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "d1",
+   "kind": "case",
+   "cite": "In re Rudolph Auto., LLC, 674 S.W.3d 289 (Tex. 2023)",
+   "pin": "299-305",
+   "proposition": "A new-trial order after a verdict must state reasons the record supports and show why no rational jury could have decided as this one did; if it lacks record support, mandamus should issue to require its withdrawal.",
+   "court": "Tex."
+  },
+  {
+   "id": "d2",
+   "kind": "case",
+   "cite": "In re Columbia Med. Ctr. of Las Colinas, Subsidiary, L.P., 290 S.W.3d 204 (Tex. 2009)",
+   "pin": "212-13",
+   "proposition": "A trial judge's discretion to grant a new trial does not permit substituting the judge's views for the jury's without a valid basis.",
+   "court": "Tex."
+  },
+  {
+   "id": "d3",
+   "kind": "case",
+   "cite": "Golden Eagle Archery, Inc. v. Jackson, 116 S.W.3d 757 (Tex. 2003)",
+   "pin": "761",
+   "proposition": "The jury is the sole judge of the credibility of witnesses and the weight of their testimony.",
+   "court": "Tex."
+  },
+  {
+   "id": "d4",
+   "kind": "case",
+   "cite": "Bustamante v. Ponte, 529 S.W.3d 447 (Tex. 2017)",
+   "pin": "456-57",
+   "proposition": "Negligence requires duty, breach, and damages proximately caused, with cause in fact meaning a substantial factor without which the injury would not have occurred.",
+   "court": "Tex."
+  }
+ ],
+ "separate_opinions": [],
+ "disputed": "Footnote 3 reports displacement of 2.5 centimeters on the August 2, 2022 x-ray, 12.7 millimeters in January 2023, and 13 millimeters in June 2023, a decrease that sits oddly with Dr. Newberry's testimony that the fragment 'had moved' (the opinion does not explain it). The jury question asked only whether negligence, if any, proximately caused the injury, yet the opinion also calls it 'the negligence question'."
+}

@@ -1,0 +1,119 @@
+{
+  "docket": ["25-0897", "25-0948"],
+  "name": "Minns v. Hettinger; Hettinger v. Hettinger",
+  "slug": "tex-2026-minns-v-hettinger",
+  "author": "per curiam",
+  "disposition": "Without oral argument the Court granted the petitions, held the TCPA applies to the defamation claims, reversed the court of appeals' judgments and remanded both cases to that court.",
+  "facts": [
+    "During the COVID-19 pandemic Congress made emergency loans available to private businesses through the SBA.",
+    "Kelly Hettinger alleges that her ex-husband Andrew used her personal identifying information without her knowledge to obtain SBA loans against several of her businesses.",
+    "Kelly retained attorney Michael Minns, who contacted the SBA on her behalf.",
+    "Andrew sued Kelly and Minns for defamation, alleging they made false statements to an SBA employee indicating he was filing false or fraudulent SBA loan applications for companies he managed.",
+    "Andrew alleged that as a result of the statements the SBA black-listed him from obtaining loans.",
+    "Kelly and Minns separately moved to dismiss under the TCPA, invoking free speech and petition; Andrew argued their affidavits were incompetent evidence and that Kelly's motive was solely to harm him.",
+    "The trial court denied both motions and the court of appeals affirmed, holding that neither movant showed the TCPA applies."
+  ],
+  "issues": [
+    {
+      "id": "i1",
+      "question": "Is a report to the SBA that someone defrauded a federal loan program an exercise of the right of free speech under the TCPA, so that a defamation suit over it is covered?",
+      "holding": "Yes. It is a communication made in connection with a matter of public concern, and the suit is based on or in response to it.",
+      "rules": [
+        "Exercise of free speech = a communication (any statement or document in any form or medium) made in connection with a matter of public concern.",
+        "Report to the government that someone defrauded the government, implicating public funds -> matter of public concern, not a private dispute; the communication need not be public.",
+        "Speaker's intent or motive (even solely to harm) -> irrelevant at the applicability step.",
+        "The very communication is what the suit asserts to be tortious -> the legal action is based on or in response to it."
+      ],
+      "application": "Kelly and Minns made statements to an SBA employee about alleged fraud on the SBA loan program, the agency that administers the funds; Andrew's petition identifies those statements as the tort.",
+      "quote": "A report to the government that someone has defrauded the government, such as the report that Kelly and Minns made to the SBA, is almost by definition a matter of public concern.",
+      "needs": ["d1", "d2", "d3", "d4", "d5"]
+    },
+    {
+      "id": "i2",
+      "question": "Are the same reports also an exercise of the right to petition under the TCPA?",
+      "holding": "Yes. They were reasonably likely to encourage the SBA to consider or review the fraud allegations.",
+      "rules": [
+        "Exercise of the right to petition includes a communication reasonably likely to encourage consideration or review of an issue by a legislative, executive, judicial or other governmental body -> TCPA applies to a suit based on it."
+      ],
+      "application": "The statements went to the agency that issued the loans, some for businesses then Kelly's; ignoring fraud allegations would be contrary to its objectives, and Andrew pleaded that the SBA in fact responded by black-listing him.",
+      "quote": "We conclude that Kelly’s and Minns’s communications thus fall comfortably within the right to petition.",
+      "needs": ["d1", "d6"]
+    },
+    {
+      "id": "i3",
+      "question": "Can the TCPA apply when the movants' affidavits are challenged as incompetent evidence?",
+      "holding": "Yes. The plaintiff's own petition on its face shows the suit is covered, so the movants needed to show no more.",
+      "rules": [
+        "Court considers the pleadings, evidence allowed under Rule 166a and affidavits in deciding whether the action is subject to the TCPA.",
+        "Clear from the plaintiff's pleadings that the action is covered -> movant need show nothing more, whatever the standard of proof for applicability."
+      ],
+      "application": "Andrew's original petition alone shows that he sued over Kelly's and Minns's statements to the SBA.",
+      "quote": "Andrew’s pleadings alone and on their face demonstrate that Kelly and Minns exercised their right of free speech and right to petition.",
+      "needs": ["d7", "d8"]
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "d1",
+      "kind": "statute",
+      "cite": "Tex. Civ. Prac. & Rem. Code § 27.005(b)",
+      "pin": "",
+      "proposition": "Subject to exceptions, the court shall dismiss a legal action if the movant demonstrates it is based on or in response to the movant's exercise of free speech, petition or association (subject to subsection (c))."
+    },
+    {
+      "id": "d2",
+      "kind": "statute",
+      "cite": "Tex. Civ. Prac. & Rem. Code § 27.001(3)",
+      "pin": "",
+      "proposition": "Exercise of the right of free speech means a communication made in connection with a matter of public concern, with 'communication' defined in § 27.001(1) to include statements in any form or medium."
+    },
+    {
+      "id": "d3",
+      "kind": "case",
+      "cite": "D Mag. Partners, L.P. v. Rosenthal, 529 S.W.3d 429 (Tex. 2017)",
+      "pin": "441",
+      "proposition": "Communications accusing a person of fraud on a government benefit program concern a matter of public concern under the TCPA.",
+      "court": "Tex."
+    },
+    {
+      "id": "d4",
+      "kind": "case",
+      "cite": "Lippincott v. Whisenhunt, 462 S.W.3d 507 (Tex. 2015)",
+      "pin": "508-09",
+      "proposition": "Courts may not add words to the TCPA, so it imposes no intent requirement and no requirement that the communication be public.",
+      "court": "Tex."
+    },
+    {
+      "id": "d5",
+      "kind": "case",
+      "cite": "Weldon v. Lilith Fund for Reprod. Equity, 735 S.W.3d 702 (Tex. 2026)",
+      "pin": "708",
+      "proposition": "When protected activity is itself what the legal action targets, the action is based on or in response to that activity.",
+      "court": "Tex."
+    },
+    {
+      "id": "d6",
+      "kind": "statute",
+      "cite": "Tex. Civ. Prac. & Rem. Code § 27.001(4)(C)",
+      "pin": "",
+      "proposition": "The right to petition includes a communication reasonably likely to encourage consideration or review of an issue by a governmental body."
+    },
+    {
+      "id": "d7",
+      "kind": "statute",
+      "cite": "Tex. Civ. Prac. & Rem. Code § 27.006(a)",
+      "pin": "",
+      "proposition": "In deciding whether an action is subject to the TCPA the court shall consider the pleadings, Rule 166a evidence and affidavits."
+    },
+    {
+      "id": "d8",
+      "kind": "case",
+      "cite": "Hersh v. Tatum, 526 S.W.3d 462 (Tex. 2017)",
+      "pin": "467",
+      "proposition": "When the plaintiff's pleadings make clear the action is covered by the TCPA, the defendant need show no more.",
+      "court": "Tex."
+    }
+  ],
+  "separate_opinions": [],
+  "disputed": "The opinion applies 'matter of public concern' without quoting or citing the current definition in § 27.001(7), and supports it with D Magazine (2017) and ExxonMobil v. Coleman (2017, 'tangential relationship'), which were decided under the statute before its 2019 amendment; the opinion does not discuss the amendment."
+}

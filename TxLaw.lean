@@ -7,3 +7,4 @@ import TxLaw.Houston.Check
 import TxLaw.Houston.DefsCheck
 import TxLaw.Harris
 import TxLaw.Cases.Harness
+import TxLaw.Authorities

@@ -256,6 +256,12 @@ as values of the rules blocks' types (`Case.lean`). Two commands from
   rules give instead if it does not.
 - `#rejected "Court of appeals (reversed): ..." : p` is a result the court
   rejected; the rules agree with the court when `p` is false.
+- `#disputed "what the court said" "why" : p` records a disagreement that has
+  been looked into: the text, as the block reads it, does not give what the
+  court said. It passes while `p` is false and fails if a block starts giving it.
+
+`TxLaw/Invalid.lean` records words a court struck down that the code still
+prints, so that what a section says stays separate from what can be enforced.
 
 ```sh
 lake build TxLaw.Rules TxLaw.Rules.Theft TxLaw.Cases.Harness
@@ -329,6 +335,29 @@ pieces handle that:
   primary sections were amended after the governing date, is reported as stale
   rather than as passing or failing. `cases/INDEX.md` totals the amendments
   behind stale claims by block: the list of dated rules worth writing next.
+
+### New Supreme Court of Texas opinions, in dependency order
+
+The 33 decisions of 4 December 2026 are formalized as cases
+(`cases/tex-2026-*`), after what they rest on: statute blocks, court rules
+(`TxLaw/CourtRules/`) and precedent rules (`TxLaw/Precedent/`). Each authority
+is a `Node` (`TxLaw/Authority.lean`) naming its source, the source's own words
+and the nodes it is built on. `tools/authority_graph.py` sorts them, checks
+that the words occur in the source, and writes `TxLaw/Graph.lean`, where the
+kernel checks the order. [docs/SCOTX-2026-12-04.md](docs/SCOTX-2026-12-04.md)
+lists the decisions, the order, and the authorities where the graph stops.
+
+The graph holds what the holdings rest on, not every citation: an authority
+that a precedent relies on in turn is named (`alsoRelies`) but usually not
+formalized. These files were written by agents and have had no independent
+review.
+
+```sh
+python3 -I tools/fetch_scotx.py . 2026-12-04   # the opinions, from txcourts.gov
+python3 -I tools/fetch_precedents.py --want 2026-12-04 want.json   # then on gputy; see the script
+lake build
+python3 -I tools/authority_graph.py .
+```
 
 ## The City of Houston: Charter and Code of Ordinances
 

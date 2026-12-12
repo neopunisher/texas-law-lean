@@ -1,0 +1,652 @@
+import TxLaw.Rules.Core
+
+/-!
+# Code of Criminal Procedure arts. 11.07 and 11.071: habeas corpus after conviction
+
+From the official text, current through 2025, with the older words read from the
+enrolled bills and from opinions that quote them.
+
+**What it computes.**
+
+* Which article an applicant must use (`vehicle`), and which court may grant
+  relief.
+* What becomes of one ground in an application (`screen1107`, `screen11071`):
+  wrong article, no final conviction, no confinement, barred as subsequent,
+  not cognizable, or open to a decision on the merits. Run it once per ground:
+  the Court of Criminal Appeals dismisses some grounds and decides others.
+* The § 4 and § 5 bars on subsequent applications and their exceptions.
+* The filing date in a death case, the one 90-day extension, lateness and
+  waiver (§§ 4, 4A), and the dates for the State's answer, findings and hearing.
+* Counsel, expenses and the state's reimbursement cap (§§ 2, 2A, 3).
+
+**Case law followed.** *Ex parte McPherson*, 32 S.W.3d 860, and *Ex parte
+Torres*, 943 S.W.2d 469 (which earlier applications count); *Ex parte Brooks*,
+219 S.W.3d 396 (the innocence exception); *Ex parte Sledge*, 391 S.W.3d 104
+(the bar reaches jurisdictional claims); *Ex parte Townsend*, 137 S.W.3d 79,
+*Ex parte Carter* (2017), *Ex parte Rich*, 194 S.W.3d 508 (what may be raised);
+*Ex parte Renier*, 734 S.W.2d 349 (confinement before 1995).
+
+**Dates.** Functions that take a filing day follow the text for that day.
+The § 4 and § 5 bars reach applications filed on or after 1 September 1995.
+The State's time to answer under art. 11.07 is modelled from 1 September 1999,
+and art. 11.071's time limits from 1 September 1999; before that they are
+`none`. The case law on cognizability is applied as it now stands, whatever
+the date.
+
+**Judgments the courts must make** are entered as facts about what was pleaded
+or when something could first have been found: the day a factual basis was
+ascertainable with reasonable diligence, the day a legal basis was recognized
+or could be formulated, whether the application pleads specific facts of a
+constitutional violation and of innocence.
+
+**Art. 11.073** makes a claim on new science cognizable (`Ground.newScience`),
+and its (c) says such a claim on evidence not then ascertainable could not have
+been presented before: enter that day as `factAscertainable`.
+
+**Not modelled.** Whether any ground is true, or relief granted; laches, which
+is equitable discretion; deference to findings; art. 11.072, Chapter 64 and
+art. 11.073(b)'s test for granting relief; the form of the application (Tex. R. App. P. 73); exhaustion of
+time-credit claims (Gov't Code § 501.0081); §§ 6 and 7 of art. 11.07 (notice);
+weekends and holidays at the end of a period. This is a reading aid, not legal
+advice.
+-/
+
+namespace TxLaw.Rules.CR.HabeasCorpus
+
+def cites : List (Code × String) := [(.CR, "11.07"), (.CR, "11.071"), (.CR, "11.073")]
+
+#guard citesExist cites
+
+/-- `n` days after `d`. -/
+def after (d : Day) (n : Nat) : Day := ⟨d.n + n⟩
+
+/-! ## 1. Which article, and which court -/
+
+/-- What the trial court did. -/
+inductive Disposition where
+  /-- No conviction or deferral: pretrial, bail, extradition. -/
+  | noJudgment
+  | deferredAdjudication
+  /-- A conviction with the sentence suspended and the defendant on community supervision. -/
+  | communitySupervision
+  /-- A sentence put into effect (prison, state jail, jail or fine), including
+  after community supervision is revoked, or a death sentence commuted. -/
+  | sentence
+  | death
+  deriving DecidableEq, Repr
+
+structure Judgment where
+  felony : Bool := true
+  disposition : Disposition := .sentence
+  /-- The time to appeal is still running, or an appeal is pending and mandate has not issued. -/
+  appealOpen : Bool := false
+
+inductive Vehicle where
+  | art1107 | art11071 | art11072
+  /-- Neither: no conviction, or a misdemeanor without community supervision. -/
+  | other
+  deriving DecidableEq, Repr
+
+/-- Art. 11.07 § 1: "a felony judgment imposing a penalty other than death".
+Art. 11.071 § 1: "a judgment imposing a penalty of death", "Notwithstanding any
+other provision of this chapter". Community supervision and deferred
+adjudication go to art. 11.072 (enacted 2003; before it, too, they were outside
+art. 11.07, there being no final conviction: *Renier*). -/
+def vehicle (j : Judgment) : Vehicle :=
+  match j.disposition with
+  | .death => .art11071
+  | .communitySupervision | .deferredAdjudication => .art11072
+  | .sentence => if j.felony then .art1107 else .other
+  | .noJudgment => .other
+
+inductive Forum where
+  | convictingCourt | courtOfAppeals | courtOfCriminalAppeals
+  deriving DecidableEq, Repr
+
+/-- § 3(a): "After final conviction in any felony case, the writ must be made
+returnable to the Court of Criminal Appeals"; § 5: that procedure "shall be
+exclusive and any other proceeding shall be void". Says `true` only of that
+case; other writs are outside this block. -/
+def onlyCCAMayGrant (j : Judgment) : Bool :=
+  (vehicle j == .art1107 && !j.appealOpen) || vehicle j == .art11071
+
+def mayGrantRelief (j : Judgment) (f : Forum) : Bool :=
+  !onlyCCAMayGrant j || f == .courtOfCriminalAppeals
+
+/-- A court of appeals may hear a mandamus about material for a future art. 11.07
+application only when none is pending (*Padieu v. Court of Appeals*, Tex. Crim.
+App., 9 January 2013). -/
+def appealsCourtMayHearMandamus (applicationPending : Bool) : Bool := !applicationPending
+
+/-! ## 2. Confinement, art. 11.07 § 3(c)
+
+"Confinement means confinement for any offense or any collateral consequence
+resulting from the conviction that is the basis of the instant habeas corpus."
+The words date from 1995. Before them, art. 11.07 was "reserved for an
+applicant in 'confinement'", which a discharged conviction's lingering effects
+were not (*Ex parte Renier*). -/
+
+def confined (filed : Day) (inCustody collateralConsequence : Bool) : Bool :=
+  inCustody || (decide (date 1995 9 1 ≤ filed) && collateralConsequence)
+
+/-! ## 3. Earlier applications -/
+
+/-- What an application or ground attacks. -/
+inductive Attacks where
+  /-- "the validity of the prosecution or the judgment of guilt", or the sentence in the judgment. -/
+  | judgment
+  /-- Only a lost appeal or petition for discretionary review. -/
+  | outOfTimeAppeal
+  /-- How the sentence is being carried out: time credit, parole, discipline. -/
+  | sentenceAdministration
+  deriving DecidableEq, Repr
+
+inductive Result where
+  | pending
+  /-- Every claim raised was decided on its merits (granted or denied). -/
+  | merits
+  /-- Dismissed, or claims left undecided: non-compliance, no jurisdiction, or
+  an out-of-time appeal granted with the other claims dismissed. -/
+  | dismissed
+  deriving DecidableEq, Repr
+
+structure Prior where
+  filed : Day
+  /-- The same cause number. -/
+  sameConviction : Bool := true
+  attacks : Attacks := .judgment
+  result : Result := .merits
+
+/-- § 4(a): "final disposition of an initial application challenging the same
+conviction". *McPherson*: the bar "is limited to instances in which the initial
+application raises claims regarding the validity of the prosecution or the
+judgment of guilt". *Torres*, as read in *Rawlinson*: final disposition is one
+"relating to the merits of all the claims raised". -/
+def Prior.closes1107 (p : Prior) : Bool :=
+  p.sameConviction && p.attacks == .judgment && p.result == .merits
+
+/-- Art. 11.071 § 5(a): "filed after filing an initial application". No final
+disposition is needed. A dismissed filing is not counted (`dismissedPrior`). -/
+def Prior.closes11071 (p : Prior) : Bool :=
+  p.sameConviction && p.attacks == .judgment && p.result != .dismissed
+
+/-! ## 4. One ground for relief -/
+
+inductive Ground where
+  /-- The court had no jurisdiction. -/
+  | jurisdiction
+  /-- A violation of a constitutional or fundamental right, including errors in
+  time credit or parole that the court treats as denying due process. -/
+  | constitutional
+  /-- Scientific evidence not available at trial, or contradicting the State's
+  (art. 11.073(a)–(b), applications filed from 1 September 2013). -/
+  | newScience
+  /-- Innocence shown by new evidence (*Ex parte Elizondo*). -/
+  | actualInnocence
+  /-- A sentence outside the range the law allows. -/
+  | illegalSentence
+  /-- A violation of a statute or procedural rule, and no more. -/
+  | statutoryOnly
+  /-- The evidence was legally insufficient (some evidence existed). -/
+  | sufficiency
+  deriving DecidableEq, Repr
+
+/-- A new legal basis: the day of the first final decision of the courts named
+in § 4(b) that recognized it, and of the first from which it "could ... have
+been reasonably formulated". `none`: there was none before the new decision. -/
+structure LegalBasis where
+  recognized : Option Day := none
+  formulable : Option Day := none
+
+structure Claim where
+  attacks : Attacks := .judgment
+  ground : Ground := .constitutional
+  /-- The trial record allowed it to be raised on direct appeal. -/
+  couldHaveAppealed : Bool := false
+  /-- Raised and rejected on direct appeal. -/
+  rejectedOnAppeal : Bool := false
+  /-- Rests on evidence that is not in the direct appeal record. -/
+  newEvidence : Bool := false
+  /-- Presented in an earlier application. -/
+  presentedBefore : Bool := false
+  /-- The new law relied on, if the application relies on any. -/
+  legalBasis : Option LegalBasis := none
+  /-- If the application relies on new facts: the first day they could have been
+  ascertained "through the exercise of reasonable diligence". -/
+  factAscertainable : Option Day := none
+  /-- Pleads specific facts of a violation of the United States Constitution. -/
+  pleadsViolation : Bool := false
+  /-- Pleads specific facts on which no rational juror could have found guilt. -/
+  pleadsInnocence : Bool := false
+  /-- Pleads such facts only as to a greater degree of the offense. -/
+  pleadsInnocenceOfDegree : Bool := false
+  /-- Art. 11.071 only: pleads clear and convincing facts that no rational juror
+  would have answered a special issue for the State. -/
+  pleadsSpecialIssue : Bool := false
+
+structure Application where
+  judgment : Judgment := {}
+  filed : Day
+  /-- In prison or jail, or on parole or mandatory supervision, under the judgment. -/
+  inCustody : Bool := true
+  collateralConsequence : Bool := false
+  priors : List Prior := []
+  claim : Claim := {}
+
+/-! ### What may be raised
+
+*Ex parte Carter*: habeas corpus "is available only for relief from
+jurisdictional defects and violations of constitutional or fundamental rights".
+*Townsend*: a claim that could have been raised on appeal is forfeited, though
+not a lack of jurisdiction (*Ex parte Moss*) or an illegal sentence (*Rich*).
+*Torres*: a claim raised and rejected on appeal is not heard again unless new
+evidence supports it. Sufficiency of the evidence is not cognizable (*Ex parte
+Perales*, 215 S.W.3d 418). -/
+
+def cognizable (filed : Day) (c : Claim) : Bool :=
+  match c.ground with
+  | .newScience => decide (date 2013 9 1 ≤ filed)
+  | .statutoryOnly | .sufficiency => false
+  | .jurisdiction | .illegalSentence | .actualInnocence => true
+  | .constitutional => (!c.couldHaveAppealed && !c.rejectedOnAppeal) || c.newEvidence
+
+/-! ### The exceptions to the bar -/
+
+/-- § 4(c), § 5(e): "a factual basis of a claim is unavailable on or before a
+date ... if the factual basis was not ascertainable through the exercise of
+reasonable diligence on or before that date". -/
+def factUnavailable (c : Claim) (d : Day) : Bool :=
+  c.factAscertainable.any fun a => decide (d < a)
+
+/-- § 4(b): unavailable if "not recognized by and could not have been reasonably
+formulated from" a final decision on or before the date. Art. 11.071 § 5(d)
+says "or"; it is read the same way here (`legalBasisOr`). -/
+def legalUnavailable (c : Claim) (d : Day) : Bool :=
+  c.legalBasis.any fun l =>
+    (l.recognized.all fun r => decide (d < r)) && (l.formulable.all fun f => decide (d < f))
+
+/-- § 4(a)(1), § 5(a)(1): "the current claims and issues have not been and could
+not have been presented previously ... because the factual or legal basis for
+the claim was unavailable on the date the applicant filed the previous
+application". -/
+def newBasis (c : Claim) (previous : Day) : Bool :=
+  !c.presentedBefore && (factUnavailable c previous || legalUnavailable c previous)
+
+/-- § 4(a)(2), § 5(a)(2): "by a preponderance of the evidence, but for a
+violation of the United States Constitution no rational juror could have found
+the applicant guilty". *Brooks*: both the violation and innocence must be
+pleaded. Innocence of the degree only is counted (`innocenceOfDegree`). -/
+def innocenceException (c : Claim) : Bool :=
+  c.pleadsViolation && (c.pleadsInnocence || c.pleadsInnocenceOfDegree)
+
+/-- Art. 11.071 § 5(a)(3): the special issues. -/
+def specialIssueException (c : Claim) : Bool := c.pleadsViolation && c.pleadsSpecialIssue
+
+/-- The filing day of the latest earlier application that counts. -/
+def lastFiled (counts : Prior → Bool) (ps : List Prior) : Day :=
+  ps.foldl (fun d p => if counts p && decide (d < p.filed) then p.filed else d) ⟨0⟩
+
+/-- Is this a "subsequent application" under art. 11.07 § 4? The section reaches
+applications filed on or after 1 September 1995 (*Rawlinson*). A later ground
+about only the administration of the sentence is not barred
+(`laterAdministrationClaim`). -/
+def subsequent1107 (a : Application) : Bool :=
+  decide (date 1995 9 1 ≤ a.filed) && a.priors.any Prior.closes1107 &&
+    a.claim.attacks != .sentenceAdministration
+
+/-- § 4(a): "a court may not consider the merits of or grant relief" on it unless
+(1) or (2). -/
+def barred1107 (a : Application) : Bool :=
+  subsequent1107 a &&
+    !(newBasis a.claim (lastFiled Prior.closes1107 a.priors) || innocenceException a.claim)
+
+def subsequent11071 (a : Application) : Bool :=
+  decide (date 1995 9 1 ≤ a.filed) && a.priors.any Prior.closes11071
+
+/-- Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals
+"shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). -/
+def barred11071 (a : Application) : Bool :=
+  subsequent11071 a &&
+    !(newBasis a.claim (lastFiled Prior.closes11071 a.priors) || innocenceException a.claim
+      || specialIssueException a.claim)
+
+/-! ### The result for one ground -/
+
+inductive Screen where
+  | wrongArticle | noFinalConviction | noConfinement
+  /-- Dismissed as subsequent (abuse of the writ). -/
+  | barred
+  | notCognizable
+  /-- The court may consider the merits. -/
+  | merits
+  deriving DecidableEq, Repr
+
+/-- The application is dismissed. A ground that is not cognizable is denied. -/
+def Screen.dismisses : Screen → Bool
+  | .wrongArticle | .noFinalConviction | .noConfinement | .barred => true
+  | .notCognizable | .merits => false
+
+def screen1107 (a : Application) : Screen :=
+  if vehicle a.judgment != .art1107 then .wrongArticle
+  else if a.judgment.appealOpen then .noFinalConviction
+  else if !confined a.filed a.inCustody a.collateralConsequence then .noConfinement
+  else if barred1107 a then .barred
+  else if !cognizable a.filed a.claim then .notCognizable
+  else .merits
+
+/-- Art. 11.071 needs no final conviction: the application may be due while the
+direct appeal is pending. -/
+def screen11071 (a : Application) : Screen :=
+  if vehicle a.judgment != .art11071 then .wrongArticle
+  else if barred11071 a then .barred
+  else if !cognizable a.filed a.claim then .notCognizable
+  else .merits
+
+/-! ## 5. Art. 11.07 § 3: answer and findings -/
+
+/-- § 3(b): the State answers "not later than the 30th day after the date the
+copy of the application is received"; 15th before 1 September 2021 (HB 3774
+§ 8.01). -/
+def stateAnswerDays (filed : Day) : Option Nat :=
+  if date 2021 9 1 ≤ filed then some 30
+  else if date 1999 9 1 ≤ filed then some 15
+  else none
+
+def stateAnswerDue (filed received : Day) : Option Day :=
+  (stateAnswerDays filed).map (after received)
+
+/-- § 3(c): within 20 days after the answer period the convicting court decides
+whether there are unresolved facts; "Failure of the court to act within the
+allowed 20 days shall constitute such a finding" (that there are none). -/
+def deemedNoFactIssues (answerDue today : Day) (courtActed : Bool) : Bool :=
+  !courtActed && decide (after answerDue 20 < today)
+
+/-- § 3(d), since 1 September 2007: the State pays for additional forensic
+testing, "except that the applicant shall pay ... if the applicant retains
+counsel". -/
+def applicantPaysTesting (filed : Day) (retainedCounsel : Bool) : Bool :=
+  retainedCounsel && decide (date 2007 9 1 ≤ filed)
+
+/-! ## 6. Art. 11.071: counsel and expenses -/
+
+/-- § 2(a): competent counsel unless the applicant elected to proceed pro se and
+the court found, after a hearing, the election intelligent and voluntary. -/
+def representationProper (competentCounsel electedProSe electionFoundVoluntary : Bool) : Bool :=
+  competentCounsel || (electedProSe && electionFoundVoluntary)
+
+/-- § 2(c): appointment "in no event later than 30 days" after the findings. -/
+def appointmentTimely (findings appointed : Day) : Bool := decide (appointed ≤ after findings 30)
+
+/-- § 2(e): after relief is denied, counsel moves for federal habeas counsel
+"not later than the 15th day". -/
+def federalMotionTimely (denied moved : Day) : Bool := decide (moved ≤ after denied 15)
+
+/-- § 2A(a): the state reimburses the county no more than $25,000; the rest is
+"the obligation of the county". -/
+def stateReimbursement (cost : Cents) : Cents := min cost 25_000_00
+def countyShare (cost : Cents) : Cents := cost - stateReimbursement cost
+
+/-- § 3(b): a request for prepayment is made "Not later than the 30th day before
+the date the application ... is filed". -/
+def expenseRequestTimely (requested filed : Day) : Bool := decide (after requested 30 ≤ filed)
+
+/-- § 3(c): "shall grant a request for expenses in whole or in part if the
+request for expenses is timely and reasonable". -/
+def mustGrantExpenses (timely reasonable : Bool) : Bool := timely && reasonable
+
+/-- What counsel may ask the convicting court for without notice to the State. -/
+inductive ExParteRequest where
+  | prepayment | reimbursement
+  /-- An order to a non-party: records, access, removal of restraints. -/
+  | orderToNonparty
+  deriving DecidableEq, Repr
+
+/-- "The only ex parte communications expressly authorized by Article 11.071
+relate to the prepayment or reimbursement of expenses" (*In re TDCJ* (2026),
+following *In re UTMB*, 677 S.W.3d 697). -/
+def exParteAuthorized : ExParteRequest → Bool
+  | .prepayment | .reimbursement => true
+  | .orderToNonparty => false
+
+/-! ## 7. Art. 11.071 §§ 4 and 4A: the filing date -/
+
+structure CapitalFiling where
+  /-- The convicting court appoints counsel under § 2. -/
+  appointed : Day
+  /-- The State's original brief on direct appeal is filed. -/
+  stateBrief : Option Day := none
+  /-- Day the convicting court ordered the 90-day extension, if it did. -/
+  extensionOrdered : Option Day := none
+  /-- A new filing date set by the Court of Criminal Appeals under § 4A. -/
+  newDate : Option Day := none
+
+/-- § 4(a): "not later than the 180th day after ... appoints counsel ... or not
+later than the 45th day after the date the state's original brief is filed ...
+whichever date is later". This text took effect 1 September 1999. -/
+def originalDate (f : CapitalFiling) : Option Day :=
+  if date 1999 9 1 ≤ f.appointed then
+    let a := after f.appointed 180
+    let b := (f.stateBrief.map (after · 45)).getD a
+    some (if a < b then b else a)
+  else none
+
+/-- § 4(b): the court may, "before the filing date", "grant one 90-day extension
+that begins on the filing date". A § 4A date replaces both. -/
+def filingDate (f : CapitalFiling) : Option Day :=
+  match f.newDate with
+  | some d => some d
+  | none =>
+    (originalDate f).map fun d =>
+      if f.extensionOrdered.any (fun o => decide (o < d)) then after d 90 else d
+
+/-- § 4(c): "An application filed after the filing date ... is untimely." -/
+def untimely (f : CapitalFiling) (filed : Day) : Option Bool :=
+  (filingDate f).map fun d => decide (d < filed)
+
+/-- § 4(e): failure to file in time waives "all grounds for relief that were
+available to the applicant before the last date on which an application could be
+timely filed, except as provided by Section 4A". -/
+def waived (f : CapitalFiling) (filed available : Day) : Option Bool :=
+  (filingDate f).map fun d => decide (d < filed) && decide (available < d)
+
+/-- What the Court of Criminal Appeals may do with late counsel, § 4A(b) and (f). -/
+inductive LateRemedy where
+  /-- (b)(2): the same counsel continues. -/
+  | continueCounsel
+  /-- (b)(3): new counsel is appointed. -/
+  | newCounsel
+  deriving DecidableEq, Repr
+
+/-- The latest new filing date: "not more than 180 days from the date the court
+permits the counsel to continue", or "270 days after the date the court appoints
+new counsel". -/
+def latestNewDate : LateRemedy → Day → Day
+  | .continueCounsel, permitted => after permitted 180
+  | .newCounsel, appointed => after appointed 270
+
+/-- § 5(f): an amended or supplemental application not filed in time is treated
+as a subsequent application. -/
+def amendmentIsSubsequent (f : CapitalFiling) (filed : Day) : Option Bool := untimely f filed
+
+/-! ## 8. Art. 11.071 §§ 7–9: answer, findings, hearing -/
+
+/-- § 7(a): 120 days from notice that the writ issued, extended to no later than
+the 180th. -/
+def capitalAnswerTimely (notice answered : Day) (extended : Bool) : Bool :=
+  decide (answered ≤ after notice (if extended then 180 else 120))
+
+/-- §§ 8(a), 9(a): the order saying whether fact issues exist is due "not later
+than the 20th day after the last date the state answers". -/
+def issuesOrderDue (answered : Day) : Day := after answered 20
+
+/-- § 8(c): findings are due 15 days after proposed findings or 45 days after
+the determination, "whichever occurs first". -/
+def findingsDue (determined proposed : Day) : Day :=
+  if after proposed 15 < after determined 45 then after proposed 15 else after determined 45
+
+/-- § 9(b): the hearing within 30 days of the order, postponed "not more than 30 days". -/
+def hearingDeadline (order : Day) (postponed : Bool) : Day :=
+  after order (if postponed then 60 else 30)
+
+/-- The dated rules above account for the amendments to these sections. -/
+def versioned : List (Code × String) := cites
+
+/-! ## 9. Statements -/
+
+/-- A death sentence is never an art. 11.07 case. -/
+theorem death_is_never_1107 (j : Judgment) (h : j.disposition = .death) :
+    vehicle j = .art11071 := by
+  simp [vehicle, h]
+
+/-- A first application is not barred, whatever it pleads. -/
+theorem first_application_not_barred (a : Application) (h : a.priors = []) :
+    barred1107 a = false ∧ barred11071 a = false := by
+  simp [barred1107, barred11071, subsequent1107, subsequent11071, h]
+
+/-- Before the 1995 amendment there was no statutory bar. -/
+theorem no_bar_before_1995 (a : Application) (h : ¬ date 1995 9 1 ≤ a.filed) :
+    barred1107 a = false := by
+  simp [barred1107, subsequent1107, h]
+
+/-- *Sledge*: with no new basis and no innocence, a subsequent application is
+barred whatever the ground, lack of jurisdiction included. -/
+theorem bar_ignores_the_ground (a : Application) (g : Ground) :
+    barred1107 { a with claim := { a.claim with ground := g } } = barred1107 a := by
+  rfl
+
+/-- The bar is met only by the exceptions: a subsequent ground that may be
+decided pleads a new basis or innocence. -/
+theorem merits_needs_an_exception (a : Application) (h : screen1107 a = .merits)
+    (s : subsequent1107 a = true) :
+    newBasis a.claim (lastFiled Prior.closes1107 a.priors) = true
+      ∨ innocenceException a.claim = true := by
+  have hb : barred1107 a = false := by
+    cases hb : barred1107 a with
+    | false => rfl
+    | true =>
+      unfold screen1107 at h
+      rw [hb] at h
+      repeat' split at h
+      all_goals simp_all
+  simp [barred1107, s] at hb
+  cases hn : newBasis a.claim (lastFiled Prior.closes1107 a.priors)
+  · exact Or.inr (hb hn)
+  · exact Or.inl rfl
+
+/-- What was presented before never comes back as a new basis. -/
+theorem presented_before_is_not_new (c : Claim) (d : Day) (h : c.presentedBefore = true) :
+    newBasis c d = false := by
+  simp [newBasis, h]
+
+/-- The state never reimburses more than the cap, and nothing is lost. -/
+theorem reimbursement_split (cost : Nat) :
+    stateReimbursement cost ≤ 25_000_00 ∧ stateReimbursement cost + countyShare cost = cost := by
+  exact ⟨Nat.min_le_right _ _, Nat.add_sub_cancel' (Nat.min_le_left _ _)⟩
+
+/-! ### Worked cases -/
+
+private def denied2007 : Prior := { filed := date 2007 1 10 }
+
+-- A first application alleging ineffective assistance is heard.
+example : screen1107 { filed := date 2010 2 1 } = .merits := by decide
+-- The same after a merits denial, with nothing new: dismissed.
+example : screen1107 { filed := date 2010 2 1, priors := [denied2007] } = .barred := by decide
+-- *Akin*, *Marin*: the earlier writ sought only an out-of-time petition.
+example : screen1107
+    { filed := date 2010 6 16,
+      priors := [{ denied2007 with attacks := .outOfTimeAppeal }] } = .merits := by decide
+-- *Torres*: an earlier application that was dismissed does not count.
+example : screen1107
+    { filed := date 2010 2 1,
+      priors := [{ denied2007 with result := .dismissed }] } = .merits := by decide
+-- *Arreaga*: twenty years for a third-degree felony passes through § 4(a)(2).
+example : screen1107
+    { filed := date 2008 6 1, priors := [denied2007],
+      claim :=
+        { ground := .illegalSentence, pleadsViolation := true, pleadsInnocenceOfDegree := true } } = .merits := by decide
+-- *Sledge*: a jurisdictional complaint alone does not.
+example : screen1107
+    { filed := date 2012 7 1, priors := [denied2007],
+      claim := { ground := .jurisdiction } } = .barred := by decide
+-- *Gossett*: the sentence has discharged and no collateral consequence is raised.
+example : screen1107 { filed := date 2014 1 1, inCustody := false } = .noConfinement := by decide
+-- With a collateral consequence it is heard since 1995, not before.
+example : screen1107
+    { filed := date 2014 1 1, inCustody := false,
+      collateralConsequence := true } = .merits := by decide
+example : screen1107
+    { filed := date 1990 1 1, inCustody := false,
+      collateralConsequence := true } = .noConfinement := by decide
+-- Probation and deferred adjudication are art. 11.072 matters.
+example : screen1107
+    { filed := date 2014 1 1,
+      judgment := { disposition := .communitySupervision } } = .wrongArticle := by decide
+-- No mandate yet: no final conviction.
+example : screen1107 { filed := date 2014 1 1, judgment := { appealOpen := true } }
+    = .noFinalConviction := by decide
+-- *Carter*: an improper cumulation order, a statutory violation, is not cognizable.
+example : screen1107 { filed := date 2015 1 1, claim := { ground := .statutoryOnly } }
+    = .notCognizable := by decide
+-- *Lave*: a second capital writ relying on no new law or fact is an abuse.
+example : screen11071
+    { judgment := { disposition := .death }, filed := date 2007 3 1,
+      priors := [{ filed := date 1998 1 26 }] } = .barred := by decide
+-- A new Supreme Court rule, decided after the first writ, opens the door.
+example : screen11071
+    { judgment := { disposition := .death }, filed := date 2003 3 1,
+      priors := [{ filed := date 1998 1 26 }],
+      claim :=
+        { legalBasis := some ⟨some (date 2002 6 20), some (date 2002 6 20)⟩ } }
+    = .merits := by decide
+
+-- Counsel appointed 1 March 2010, no State's brief yet: 180 days is 28 August.
+example : filingDate { appointed := date 2010 3 1 } = some (date 2010 8 28) := by decide
+-- A brief filed 1 August moves it to 15 September; an extension adds 90 days.
+example : filingDate { appointed := date 2010 3 1, stateBrief := some (date 2010 8 1) }
+    = some (date 2010 9 15) := by decide
+example : filingDate { appointed := date 2010 3 1, extensionOrdered := some (date 2010 8 1) }
+    = some (date 2010 11 26) := by decide
+-- An extension ordered after the date has passed does nothing.
+example : untimely { appointed := date 2010 3 1, extensionOrdered := some (date 2010 9 1) }
+    (date 2010 10 1) = some true := by decide
+-- A State's answer: 15 days for a 2020 filing, 30 for a 2022 filing.
+example : stateAnswerDue (date 2020 1 1) (date 2020 1 1) = some (date 2020 1 16) ∧
+    stateAnswerDue (date 2022 1 1) (date 2022 1 1) = some (date 2022 1 31) := by decide
+
+/-! ## 10. Questions only case law can settle -/
+
+/-- Art. 11.071 § 5(d) says a legal basis is unavailable if "not recognized by
+**or** could not have been reasonably formulated from"; art. 11.07 § 4(b) says
+"**and**". -/
+def legalBasisOr : OpenQuestion where
+  sections := [(.CR, "11.071"), (.CR, "11.07")]
+  question := "Under art. 11.071 § 5(d), is a legal basis that could have been formulated, but had not been recognized, unavailable?"
+  assumed := "No: it is read as art. 11.07 § 4(b), unavailable only if neither recognized nor reasonably formulable."
+
+def dismissedPrior : OpenQuestion where
+  sections := [(.CR, "11.071")]
+  question := "Is a capital application subsequent when the only earlier one was dismissed without any claim being decided?"
+  assumed := "No."
+
+def laterAdministrationClaim : OpenQuestion where
+  sections := [(.CR, "11.07")]
+  question := "Does § 4 bar a later application that attacks only the administration of the sentence, after the conviction was attacked on the merits?"
+  assumed := "No."
+
+/-- *Ex parte Arreaga* (Tex. Crim. App. 2009), not designated for publication,
+said yes; *Brooks* speaks of actual innocence. -/
+def innocenceOfDegree : OpenQuestion where
+  sections := [(.CR, "11.07"), (.CR, "11.071")]
+  question := "Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?"
+  assumed := "Yes."
+
+namespace CaseLaw
+
+theorem legalBasisOr_settled : Settled legalBasisOr := sorry
+theorem dismissedPrior_settled : Settled dismissedPrior := sorry
+theorem laterAdministrationClaim_settled : Settled laterAdministrationClaim := sorry
+theorem innocenceOfDegree_settled : Settled innocenceOfDegree := sorry
+
+end CaseLaw
+
+end TxLaw.Rules.CR.HabeasCorpus

@@ -1,0 +1,95 @@
+{
+ "docket": ["26-0153", "26-0157"],
+ "name": "San Patricio County Appraisal District v. Devon Gas Services, L.P.",
+ "slug": "tex-2026-san-patricio-cad-v-devon-gas",
+ "author": "Huddle",
+ "disposition": "The Court affirmed the court of appeals' judgments that the oil in San Patricio County storage tanks was in the stream of export and exempt from ad valorem tax under the Import-Export Clause.",
+ "facts": [
+  "Devon Gas Services (as agent for Glencore Ltd.) and Gunvor USA moved oil from West Texas or New Mexico through common carrier pipelines to storage tanks in San Patricio County for export by ship through the Corpus Christi Ship Channel.",
+  "Devon stored oil at the Pin Oak Taft Terminal before moving it to an export terminal in Nueces County for loading; Gunvor stored oil at the South Texas Gateway Terminal awaiting international transport.",
+  "For tax year 2023 the District assessed Devon on 219,546 barrels at the Pin Oak Taft Terminal on January 1, 2023, valued at over $17 million.",
+  "For tax year 2023 the District assessed Gunvor, which elected September 1 inventory appraisal (September 1, 2022), on 428,576 barrels valued at over $38 million.",
+  "Affiants for both taxpayers averred that all the relevant oil was sold to be delivered to foreign destinations and was produced or purchased and transported exclusively to fill orders received from buyers.",
+  "Devon's December 2022 sales confirmations called for 1,355,000 barrels to be loaded in January 2023 for foreign destinations, and bills of lading showed about 1,371,000 barrels shipped that January to Canada and Denmark.",
+  "Gunvor contracted on July 14, 2022 to sell 1,180,000 barrels to a foreign entity for loading in early September 2022, and about 1,169,000 barrels left for India on September 8, 2022.",
+  "Gunvor's affiant stated that the vast majority (not all) of the oil was sold for foreign delivery before entering the pipelines, and that Gunvor always had unfulfilled orders exceeding the quantities staged in the tanks.",
+  "Tank storage was necessary because oil cannot feasibly be loaded onto ships directly from the pipeline, and a ship is brought to port only when there is enough volume to fill it.",
+  "Over three years Devon always stored at least 90,000 barrels at the Pin Oak Taft Terminal and Gunvor never had fewer than 1,860,000 barrels at the South Texas Gateway Terminal.",
+  "The taxpayers retained the ability to divert the oil to domestic buyers, and the oil did not cross state lines before being taxed.",
+  "Both trial courts granted summary judgment for the taxpayers and the court of appeals affirmed (731 S.W.3d 908)."
+ ],
+ "issues": [
+  {
+   "id": "i1",
+   "question": "What test decides whether goods in export transit are exempt from a nondiscriminatory county ad valorem tax: Michelin's policy analysis or the stream of export doctrine?",
+   "holding": "The bright-line stream of export doctrine governs goods in transit, not Michelin.",
+   "rules": [
+    "property exempt from ad valorem taxation by federal law -> exempt from Texas taxation",
+    "state lays impost or duty on imports or exports without consent of Congress (and not absolutely necessary for inspection laws) -> prohibited",
+    "goods in the stream of export -> exempt from ad valorem tax, whether or not Michelin's three policies are infringed",
+    "in the stream of export = (movement toward foreign destination has begun) AND (any temporary stop is due to necessities of the journey, not the owner's business purpose)",
+    "taxpayer moving for summary judgment -> must prove no genuine fact issue and entitlement to judgment as a matter of law"
+   ],
+   "application": "The oil was tangible personal property awaiting export, so the taxpayers' summary judgment evidence was tested against the two-part stream of export test.",
+   "quote": "In sum, cases involving goods in transit are governed by the bright-line stream of export doctrine, not Michelin.",
+   "needs": ["d1", "d2", "d3"]
+  },
+  {
+   "id": "i2",
+   "question": "Had the oil begun actual movement in the stream of export, despite the taxpayers' ability to divert it and its not having crossed state lines?",
+   "holding": "Yes; delivery into common carrier pipelines followed by ultimate exportation established actual movement, and a theoretical right to divert or the lack of a state-line crossing did not defeat it.",
+   "rules": [
+    "goods delivered to a common carrier -> best evidence that physical exportation has commenced",
+    "delivery to common carrier AND ultimate exportation proved -> retained ability to divert to the domestic market, alone, has no legal significance",
+    "no common carrier delivery proved -> a right to divert may be relevant to whether goods entered the export stream",
+    "goods need not cross state lines to enter the stream of export"
+   ],
+   "application": "Both taxpayers shipped by common carrier pipeline to the tanks and the oil was later loaded and exported; the District did not contest that movement began, only its effect given diversion rights.",
+   "quote": "Because the evidence in this case conclusively establishes delivery to a common carrier and ultimate exportation, the taxpayers’ alleged ability to divert the oil after it entered the pipeline, alone, carries no legal significance.",
+   "needs": ["d3", "d4", "d6"]
+  },
+  {
+   "id": "i3",
+   "question": "Was the taxed volume precommitted to a foreign destination, though individual barrels could not be traced to particular cargoes?",
+   "holding": "Yes; the summary judgment evidence conclusively established precommitment of the assessed volumes to foreign destinations.",
+   "rules": [
+    "goods are exempt only once movement to a precommitted foreign destination has begun",
+    "fungible commingled oil -> no need to trace barrels to cargoes; proportionate allocation or volume measurement may show a defined volume was precommitted",
+    "oil delivered into storage to fill orders already received from foreign buyers -> precommitted; gathering in anticipation of future orders -> not precommitted",
+    "commitment need exist before storage in the tanks, not at extraction or entry into the pipeline; less than 100% committed before entry creates no fact issue",
+    "uncontroverted affidavit of an interested witness that is clear, positive, direct, credible, free from contradictions and readily controvertible -> may support summary judgment"
+   ],
+   "application": "Devon's and Gunvor's affidavits said all the oil was moved or bought to fill foreign orders; contracts covered volumes far above those assessed (for Devon, two late-2022 transactions over six times the tank volume) and bills of lading confirmed export; Gunvor's 'vast majority before entering the pipelines' statement raised no fact issue.",
+   "quote": "We hold that Devon and Gunvor established that the assessed volumes of oil had begun actual movement to precommitted foreign destinations and therefore were in the stream of export when the District assessed the disputed tax.",
+   "needs": ["d3", "d5", "d7", "d8"]
+  },
+  {
+   "id": "i4",
+   "question": "Did the stop in the storage tanks, with oil constantly present year-round, break continuity of transit so as to make the oil taxable?",
+   "holding": "No; the stop was a necessity of transport that facilitated loading onto vessels, not a business purpose, so the oil kept its exempt character.",
+   "rules": [
+    "stoppage attributable to the owner's business purpose (e.g. further processing, storage pending orders, timing the market) -> exportation terminated; goods taxable where stopped",
+    "stoppage due to necessities of the journey, safety, convenience, or a necessary change in mode of transportation -> continuity of transit not interrupted",
+    "temporary tank storage awaiting ships, needed by practical constraints of shipping -> furthers continuity of transit",
+    "intent to export shown and export actually occurred -> continuity is judged liberally",
+    "continuity depends on all evidential circumstances; mere power to divert does not defeat it",
+    "constant presence of goods or duration of stop is not the test; purpose of the stop is"
+   ],
+   "application": "Oil cannot go from pipeline straight onto ships, the District conceded the stop was a pragmatic necessity for loading, the oil was committed before the stop and waited only for the next laycan window; unlike ETC Marketing's gas, held to await better demand with no committed destination. Diamond Shamrock, an import case under Michelin, did not control.",
+   "quote": "In sum, the taxpayers conclusively showed that the oil was held in tanks “due to the necessities of the journey or for the purpose of safety and convenience in the course of the movement” rather than for a business purpose.",
+   "needs": ["d3", "d5", "d6"]
+  }
+ ],
+ "dependencies": [
+  {"id": "d1", "kind": "constitution", "cite": "U.S. Const. art. I, § 10, cl. 2", "pin": "", "proposition": "No state may, without congressional consent, lay imposts or duties on imports or exports except as absolutely necessary to execute its inspection laws."},
+  {"id": "d2", "kind": "statute", "cite": "Tex. Tax Code § 11.12", "pin": "", "proposition": "Property exempt from ad valorem taxation by federal law is exempt from taxation."},
+  {"id": "d3", "kind": "case", "cite": "Virginia Indonesia Co. v. Harris County Appraisal District, 910 S.W.2d 905 (Tex. 1995)", "pin": "910-15", "proposition": "Goods that have begun moving to a precommitted foreign destination are exempt from tax under the Import-Export Clause, notwithstanding Michelin, unless a stop attributable to the owner's business purpose rather than transportation breaks continuity of transit.", "court": "Tex."},
+  {"id": "d4", "kind": "case", "cite": "Richfield Oil Corp. v. State Board of Equalization, 329 U.S. 69 (1946)", "pin": "82-83", "proposition": "Delivery to a common carrier is the best evidence that exportation has begun, and it can begin and be protected without the goods crossing state lines.", "court": "U.S."},
+  {"id": "d5", "kind": "case", "cite": "Carson Petroleum Co. v. Vial, 279 U.S. 95 (1929)", "pin": "99-109", "proposition": "Oil bought to fill foreign orders already received and temporarily held in tanks awaiting ships remains in continuous export transit, without segregating or matching particular shipments.", "court": "U.S."},
+  {"id": "d6", "kind": "case", "cite": "ETC Marketing, Ltd. v. Harris County Appraisal District, 528 S.W.3d 70 (Tex. 2017)", "pin": "79-85", "proposition": "Pipelines are common carriers, a stop for a business purpose such as storing surplus to time the market breaks continuity of transit, and mere presence over time on the tax day does not make goods taxable.", "court": "Tex."},
+  {"id": "d7", "kind": "case", "cite": "Humble Oil & Refining Co. v. Texas & Pacific Railway Co., 289 S.W.2d 547 (Tex. 1955)", "pin": "551-52", "proposition": "Shippers of commingled oil are accounted for by equivalent volumes, so individual barrels need not be traced.", "court": "Tex."},
+  {"id": "d8", "kind": "case", "cite": "Trico Technologies Corp. v. Montiel, 949 S.W.2d 308 (Tex. 1997)", "pin": "310", "proposition": "An interested witness's uncontroverted affidavit supports summary judgment if clear, positive, direct, credible, free from contradictions and readily controvertible.", "court": "Tex."}
+ ],
+ "separate_opinions": [],
+ "disputed": "The opinion pins the Carson Petroleum quotation 'fill[] orders already received' to 279 U.S. at 293, which cannot be right for a case beginning at page 95 whose other pins run from 99 to 109. It reports that Gunvor never had fewer than 1,860,000 barrels at the South Texas Gateway Terminal over three years, yet the assessed volume on September 1, 2022 was 428,576 barrels and the September contracts (1,180,000) are less than that stated minimum; the opinion does not reconcile these while holding that all the oil in the tanks was precommitted."
+}

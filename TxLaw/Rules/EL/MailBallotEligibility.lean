@@ -3,7 +3,11 @@ import TxLaw.Rules.Core
 /-!
 # Election Code §§ 82.001–82.004, 84.007: who may vote by mail, and by when to apply
 
-Written from the official text as downloaded (current through 2025).
+Written from the official text as downloaded (current through 2025). §§ 5–6
+add the text of § 82.002 before H.B. 3920 (2021), the meaning of "physical
+condition" that *In re State*, 602 S.W.3d 549 (Tex. 2020), gave it, and who may
+send an application form (§§ 84.012, 84.0111, 276.016; *State v. Hollins*, 620
+S.W.3d 400 (Tex. 2020)).
 
 * § 82.001 – absence from the county of residence, stricter once early voting by
   personal appearance has begun ((b)).
@@ -113,6 +117,9 @@ structure Voter where
   confinedInJail : Bool := false
   /-- § 82.004(a)(1)–(4). -/
   jailBasis : JailBasis := .other
+  /-- Former § 82.002(b) (until 1 September 2021): "Expected or likely
+  confinement for childbirth on election day". Read only by the dated rules of § 5. -/
+  likelyConfinedElectionDay : Bool := false
   deriving DecidableEq, Repr
 
 /-- § 84.007(b): how the application reaches the early voting clerk. -/
@@ -349,7 +356,9 @@ def cites : List (Code × String) :=
   [(.EL, "82.001"), (.EL, "82.002"), (.EL, "82.003"), (.EL, "82.004"), (.EL, "84.007"),
    (.EL, "84.002"), (.EL, "84.008"), (.EL, "84.009"), (.EL, "86.0015"), (.EL, "85.001"),
    (.EL, "1.006"), (.EL, "11.002"), (.EL, "82.005"), (.EL, "82.007"), (.EL, "82.008"),
-   (.EL, "1.003"), (.EL, "31.122"), (.GV, "311.005"), (.GV, "311.014")]
+   (.EL, "1.003"), (.EL, "31.122"), (.GV, "311.005"), (.GV, "311.014"),
+   (.EL, "84.012"), (.EL, "84.0111"), (.EL, "84.0121"), (.EL, "84.013"), (.EL, "276.016"), (.EL, "1.010"),
+   (.EL, "83.001")]
 
 #guard citesExist cites
 
@@ -618,6 +627,218 @@ example : timely (weekCalendar []) { day := 22, date := ⟨2026, 11, 3⟩, evSta
 example : timely (weekCalendar []) { day := 22, date := ⟨2026, 11, 3⟩, evStart := 10 } 0 (17 * 60)
     .mail { day := 11, minute := 17 * 60 + 1 } none = false := by decide
 
+/-! ## 5. § 82.002 as of the day, and what a "physical condition" is
+
+**The text before 1 September 2021** (in force from 1 September 1997; the words
+H.B. 3920 struck): "(a) A qualified voter is eligible for early voting by mail
+if the voter has a sickness or physical condition that prevents the voter from
+appearing at the polling place on election day without a likelihood of needing
+personal assistance or of injuring the voter's health. (b) Expected or likely
+confinement for childbirth on election day is sufficient cause to entitle a
+voter to vote under Subsection (a)." There was no statement to agree to.
+
+**"Physical condition"** is not defined. *In re State* held that "a lack of
+immunity to COVID-19 is not itself a 'physical condition'", reading "condition"
+as "an abnormal or at least distinguishing state of being"; fear of a disease was
+agreed not to be physical; "likelihood" means a probability. Two Justices,
+concurring in the judgment, would have held that lack of immunity can be (Boyd)
+or is (Bland) a physical condition, while still requiring a probable injury.
+The fields below are facts about a voter, so that the reading is applied here
+and not by whoever fills them in. -/
+
+/-- A voter's state, as facts. -/
+structure Health where
+  /-- The voter has an illness. -/
+  sickness : Bool := false
+  /-- An ailment, injury, disorder or limitation of the voter's body that sets
+  them apart from people generally (heart disease, a broken leg). -/
+  bodilyAilment : Bool := false
+  /-- No immunity to a contagious disease in general circulation. -/
+  lacksImmunity : Bool := false
+  /-- Fears catching a disease at the polling place. -/
+  fearsInfection : Bool := false
+  /-- **A finding of fact** (the voter decides it in the first place): appearing
+  at the polling place on election day would probably injure the voter's health. -/
+  probablyInjured : Bool := false
+  /-- **A finding of fact:** the voter would probably need personal assistance
+  to appear. -/
+  probablyNeedsAssistance : Bool := false
+  deriving DecidableEq, Repr
+
+/-- "physical condition" as *In re State* read it: a distinguishing state of the
+body. Lack of immunity alone is not one, and fear is not physical. -/
+def physicalCondition (h : Health) : Bool := h.bodilyAilment
+
+/-- The concurring reading (Boyd and Bland): lack of immunity can be one. -/
+def physicalConditionBroad (h : Health) : Bool := h.bodilyAilment || h.lacksImmunity
+
+/-- The (a)(1) fact, "a sickness or physical condition that prevents the voter
+from appearing ... without a likelihood of needing personal assistance or of
+injuring the voter's health", from the facts. -/
+def preventingConditionOf (h : Health) : Bool :=
+  (h.sickness || physicalCondition h) && (h.probablyNeedsAssistance || h.probablyInjured)
+
+/-- The same on the concurring reading of "physical condition". -/
+def preventingConditionBroad (h : Health) : Bool :=
+  (h.sickness || physicalConditionBroad h) && (h.probablyNeedsAssistance || h.probablyInjured)
+
+/-- The voter `v` with the (a)(1) fact read from `h`. -/
+def withHealth (h : Health) (v : Voter) : Voter :=
+  { v with preventingCondition := preventingConditionOf h }
+
+/-- § 82.002 as in force on `d`: (a) with former (b) before 1 September 2021;
+(a)(1) with (c), or (a)(2), since. `none` before 1 September 1997 (not modelled). -/
+def s82_002On (d : Day) (e : Election) (v : Voter) : Option Bool :=
+  if d < date 1997 9 1 then none
+  else if d < date 2021 9 1 then some (s82_002a1 v || v.likelyConfinedElectionDay)
+  else some ((s82_002a1 v && s82_002c v) || s82_002a2 e v)
+
+/-- `eligible` under the text of § 82.002 in force on `d`. The other grounds it
+reads (§§ 82.001, 82.003, 82.004) were last amended by 1997. -/
+def eligibleOn (d : Day) (e : Election) (v : Voter) : Option Bool :=
+  (s82_002On d e v).map fun s2 =>
+    v.qualified && (s82_001 e v || s2 || s82_003 e v || s82_004a e v)
+
+/-- From 1 September 2021, `eligibleOn` is `eligible`. -/
+theorem eligibleOn_current (d : Day) (e : Election) (v : Voter) (h : date 2021 9 1 ≤ d) :
+    eligibleOn d e v = some (eligible e v) := by
+  have h1 : ¬ d < date 2021 9 1 := Nat.not_lt.mpr h
+  have h2 : ¬ d < date 1997 9 1 := fun hd =>
+    h1 (Nat.lt_trans hd (by decide : (date 1997 9 1).n < (date 2021 9 1).n))
+  simp only [eligibleOn, s82_002On, ite_eq_right h1, ite_eq_right h2, Option.map_some, eligible,
+    Bool.or_assoc]
+
+/-- A voter whose only bodily fact is lack of immunity has no (a)(1) condition on
+the Court's reading, however the likelihood is found; the concurring reading
+gives one when injury is probable. -/
+theorem lack_of_immunity_alone (injured help feared : Bool) :
+    preventingConditionOf
+        { lacksImmunity := true, probablyInjured := injured,
+          probablyNeedsAssistance := help, fearsInfection := feared } = false ∧
+    preventingConditionBroad { lacksImmunity := true, probablyInjured := true } = true :=
+  ⟨rfl, rfl⟩
+
+/-- Fear is in neither reading. -/
+theorem fear_alone (p : Bool) :
+    preventingConditionOf { fearsInfection := true, probablyInjured := p } = false ∧
+    preventingConditionBroad { fearsInfection := true, probablyInjured := p } = false :=
+  ⟨rfl, rfl⟩
+
+-- A condition without a probability of injury or need for help is not enough.
+example : preventingConditionOf { bodilyAilment := true } = false := by decide
+-- Before 2021 no statement had to be agreed to; since, it must.
+example :
+    let e : Election := { day := 100, date := ⟨2020, 11, 3⟩, evStart := 88 }
+    let v : Voter := { preventingCondition := true }
+    eligibleOn (date 2020 11 3) e v = some true ∧ eligibleOn (date 2022 11 8) e v = some false := by
+  decide
+-- Former (b): likely confinement on election day itself qualified in 2020.
+example :
+    let e : Election := { day := 100, date := ⟨2020, 11, 3⟩, evStart := 88 }
+    s82_002On (date 2020 11 3) e { likelyConfinedElectionDay := true } = some true := by decide
+
+/-! ## 6. Who may send the application form: §§ 84.012, 84.0111, 84.0121, 276.016
+
+§ 84.012 has the early voting clerk mail a form "to each applicant requesting
+the clerk to send" one. Until S.B. 1 (2021) the code did not say whether an
+official could send one unasked. *State v. Hollins* held that an early voting
+clerk had no such authority, express or implied: "We hold that the Election Code
+does not authorize an early-voting clerk to send an application to vote by mail
+to a voter who has not requested one". From 2 December 2021 § 84.0111 forbids it
+in words, "[e]xcept as provided by Subsection (c) or as otherwise authorized by
+this code", and § 276.016 makes it a state jail felony. From 18 June 2023 §
+84.0121 has a clerk with a website post the form there.
+
+**Not modelled.** § 84.0111(b) (public funds used to help another person send
+unrequested forms) and § 276.016(a)(1), (3), (4). -/
+
+/-- One sending of an application form for an early voting ballot by mail. -/
+structure Sending where
+  /-- The sender is an officer or employee of the state or a political
+  subdivision (an early voting clerk is), or a public or election official. -/
+  official : Bool := true
+  /-- The sender is the early voting clerk. -/
+  earlyVotingClerk : Bool := true
+  /-- The sender acts as a candidate for office or for a political party. -/
+  asCandidateOrParty : Bool := false
+  /-- The person it goes to asked for it. -/
+  requested : Bool := false
+  /-- The person it goes to is 65 or older on election day. -/
+  recipientAtLeast65 : Bool := false
+  /-- The sender knew what they were doing. (§ 276.016(a)) -/
+  knowingly : Bool := true
+  /-- The "distribution" is access to the form on a publicly accessible
+  website. (§ 276.016(c)) -/
+  byWebsite : Bool := false
+  deriving DecidableEq, Repr
+
+/-- What the words themselves say about sending on `d`: `some true`, the sender
+must (§ 84.012; § 84.0121 for the clerk's website from 18 June 2023) or may
+(§ 84.0111(c)); `some false`, forbidden (§ 84.0111(a), from 2 December 2021);
+`none`, the code is silent. Access on a public website is not treated as sending
+the form to a person. -/
+def textOnSending (d : Day) (s : Sending) : Option Bool :=
+  if s.earlyVotingClerk && s.requested then some true
+  else if s.byWebsite then
+    if s.earlyVotingClerk && date 2023 6 18 ≤ d then some true else none
+  else if date 2021 12 2 ≤ d then
+    if s.asCandidateOrParty then some true
+    else if s.official && !s.requested then some false
+    else none
+  else none
+
+/-- May the form be sent? Where the words are silent: an official may not without
+a request (*Hollins*, for an early voting clerk, whose authority must be express
+or necessarily implied; taken here to hold for other officials too), and a
+private sender, party or candidate may (§ 84.013 contemplates it). Website
+access is assumed to be outside *Hollins*, which spoke of sending. -/
+def maySend (d : Day) (s : Sending) : Bool :=
+  (textOnSending d s).getD (s.asCandidateOrParty || !s.official || s.requested || s.byWebsite)
+
+/-- § 276.016(a)(2), from 2 December 2021: an official "distributes an
+application to vote by mail to a person who did not request the application
+unless the distribution is expressly authorized by another provision of this
+code", "knowingly" and "while acting in an official capacity", subject to (c) (a
+public website) and (e)(2) (acting as a candidate). A state jail felony ((b)).
+The "unless" clause is carried by `requested` (§ 84.012) and by
+`asCandidateOrParty` (§ 84.0111(c), which covers a party as well as a
+candidate). -/
+def s276_016a2 (d : Day) (s : Sending) : Bool :=
+  date 2021 12 2 ≤ d && s.official && !s.asCandidateOrParty && s.knowingly
+    && !s.requested && !s.byWebsite
+
+/-- Before S.B. 1 the text is silent about an unrequested form; the answer
+*Hollins* gave does not come from any words forbidding it. -/
+theorem silent_before_sb1 :
+    textOnSending (date 2020 8 25) {} = none ∧ maySend (date 2020 8 25) {} = false := by decide
+
+/-- **What *Hollins* did not decide, the text now does.** The clerk's earlier
+mailing to voters 65 and older was "not before us"; since S.B. 1 an unrequested
+form to them is forbidden like any other. -/
+theorem sb1_reaches_the_over_65_mailing :
+    let s : Sending := { recipientAtLeast65 := true }
+    textOnSending (date 2022 1 3) s = some false ∧ s276_016a2 (date 2022 1 3) s = true := by
+  decide
+
+/-- The mailing *Hollins* enjoined would now be a felony; a mailing on request, a
+candidate's mailing and a website posting are not. -/
+theorem hollins_plan_after_sb1 :
+    s276_016a2 (date 2022 1 3) {} = true ∧
+    s276_016a2 (date 2022 1 3) { requested := true } = false ∧
+    s276_016a2 (date 2022 1 3) { asCandidateOrParty := true } = false ∧
+    s276_016a2 (date 2022 1 3) { byWebsite := true } = false ∧
+    s276_016a2 (date 2020 8 25) {} = false := by decide
+
+/-- The clerk's website posting is required by words added in 2023, and was not
+treated as sending before them. -/
+theorem website_posting :
+    textOnSending (date 2022 1 3) { byWebsite := true } = none ∧
+    textOnSending (date 2024 1 3) { byWebsite := true } = some true ∧
+    maySend (date 2024 1 3) { byWebsite := true } = true := by decide
+
+/-- The sections whose amendments since 1997 the dated rules account for. -/
+def versioned : List (Code × String) := [(.EL, "82.002")]
+
 /-! ### Questions for case law -/
 
 namespace CaseLaw
@@ -655,6 +876,16 @@ def mailedCopyDeadline : OpenQuestion where
   assumed := "Only within four business days; the deadline is tested on the first \
     receipt (`timely`), not on both (`timelyBothCopies`)."
 
+/-- `maySend`, for `recipientAtLeast65` and no request, before 2 December 2021. -/
+def unsolicitedToThoseOver65 : OpenQuestion where
+  sections := [(.EL, "84.012"), (.EL, "82.003")]
+  question := "Before S.B. 1, could an early voting clerk send an unrequested application \
+    to voters 65 or older, all of whom are eligible to vote by mail? Hollins stated its \
+    holding for any voter who had not requested one, and also said the clerk's mailing to \
+    voters 65 and older was not before the Court."
+  assumed := "No: the holding's words reach every voter who has not requested one (`maySend`)."
+
+theorem unsolicitedToThoseOver65_settled : Settled unsolicitedToThoseOver65 := sorry
 theorem transportationAssistance_settled : Settled transportationAssistance := sorry
 theorem businessDayMeaning_settled : Settled businessDayMeaning := sorry
 theorem mailedCopyDeadline_settled : Settled mailedCopyDeadline := sorry

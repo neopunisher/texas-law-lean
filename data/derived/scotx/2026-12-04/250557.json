@@ -1,0 +1,57 @@
+{
+  "docket": ["25-0557"],
+  "name": "In re MorningStar Oil & Gas, LLC",
+  "slug": "tex-2026-in-re-morningstar-oil-and-gas",
+  "author": "Busby",
+  "disposition": "Certified to the Delaware Supreme Court the question whether demand futility must be pleaded as to the general-partner entity or director by director, and abated the mandamus proceeding while retaining jurisdiction.",
+  "facts": [
+    "TXO Partners, L.P. is a Delaware limited partnership with operations in Fort Worth; after a 2023 initial public offering TXO Partners GP, LLC became its general partner.",
+    "The limited partnership agreement delegated management powers to TXO GP, whose LLC agreement conferred all power and authority to manage and control the business on its board.",
+    "TXO GP's board was selected by its sole member, MorningStar Oil & Gas, LLC, the former general partner, owned by Bob Simpson (40%), TXO chief financial officer Brent Clum (20%) and five others.",
+    "Vaughn Vennerberg, removed as president and board member months before the 2023 offering, brought derivative counterclaims on behalf of TXO LP against Simpson and MorningStar.",
+    "Vennerberg alleged Simpson diverted a partnership opportunity to his children's trusts and gave Clum a significant partnership interest without the usual capital contribution in exchange for help in Simpson's divorce.",
+    "Vennerberg made no litigation demand on TXO GP, pleading futility because of Simpson's and Clum's majority ownership of and influence over its sole member.",
+    "The parties apparently do not dispute that futility was adequately pleaded as to TXO GP as an entity.",
+    "The trial court overruled TXO's special exceptions to the amended futility pleading, and the court of appeals denied mandamus without reaching the merits (738 S.W.3d 544)."
+  ],
+  "issues": [
+    {
+      "id": "i1",
+      "question": "What law governs the demand requirement for this derivative suit?",
+      "holding": "Delaware law, including 6 Del. C. §§ 17-1001 and 17-1003, applies to a Texas derivative suit brought in the right of a Delaware limited partnership.",
+      "rules": [
+        "Derivative proceeding in the right of a foreign limited partnership -> the law of the jurisdiction of formation governs the subchapter's matters, except the listed procedural sections.",
+        "Delaware: limited partner may sue derivatively without demand if general partners with authority refused or an effort to cause them to sue is not likely to succeed.",
+        "Delaware: the complaint must set forth with particularity the effort to secure action by a general partner or the reasons for not making it."
+      ],
+      "application": "TXO LP is a Delaware limited partnership, so Vennerberg's futility pleading is measured by Delaware law, tested through Texas special exceptions.",
+      "quote": "These requirements apply to a Texas derivative suit brought in the right of a Delaware limited partnership.",
+      "needs": ["d1", "d2", "d3"]
+    },
+    {
+      "id": "i2",
+      "question": "When the general partner is an entity that has delegated management to its board, must demand futility be pleaded as to the entity or director by director, and should Delaware's highest court answer that question?",
+      "holding": "Delaware law is unsettled on the question, so the Court certifies it to the Delaware Supreme Court instead of deciding it.",
+      "rules": [
+        "Highest appellate court of another state may certify a question of Delaware law arising in a matter before it, before deciding, if there is an important and urgent reason for immediate determination.",
+        "An important reason includes a question about construction or application of a Delaware statute that has not been but should be settled by the Delaware Supreme Court.",
+        "Texas Supreme Court may certify an unsettled, disposition-central question of another state's law to that state's supreme court."
+      ],
+      "application": "Delaware decisions apply an entity-level test but apparently none involved a § 17-403(c) delegation; YWCA says the analysis can shift to individual decision-makers with corporate-style governance; TXO relies on the 2017/2021 amendments and Zuckerberg. The answer is central: entity-level means the pleading is adequate, director-level means the Court applies that standard. Courts across the country face the question.",
+      "quote": "Pursuant to Rule 41 of the Delaware Supreme Court, we ask that Court to accept certification of this unsettled legal question because the answer has important implications for businesses and courts in Texas and other jurisdictions.",
+      "needs": ["d4", "d5", "d6", "d7", "d8"]
+    }
+  ],
+  "dependencies": [
+    {"id": "d1", "kind": "statute", "cite": "Tex. Bus. Orgs. Code § 153.412(a)", "pin": "", "proposition": "In a derivative proceeding in the right of a foreign limited partnership, the subchapter's matters are governed by the law of the jurisdiction of formation, except listed procedural sections."},
+    {"id": "d2", "kind": "statute", "cite": "Del. Code Ann. tit. 6, § 17-1001", "pin": "", "proposition": "A limited partner may sue derivatively if general partners with authority refused to sue or an effort to cause them to sue is not likely to succeed."},
+    {"id": "d3", "kind": "statute", "cite": "Del. Code Ann. tit. 6, § 17-1003", "pin": "", "proposition": "A derivative complaint must plead with particularity the effort to secure action by a general partner or the reasons for not making it."},
+    {"id": "d4", "kind": "statute", "cite": "Del. Code Ann. tit. 6, § 17-403(c)", "pin": "", "proposition": "A general partner may delegate its management powers, and delegates are not deemed conflicted solely because the general partner is."},
+    {"id": "d5", "kind": "court-rule", "cite": "Del. Sup. Ct. R. 41(a)(ii), (b)(iii)", "pin": "", "proposition": "The Delaware Supreme Court may accept a certified question from another state's highest appellate court when there is an important and urgent reason, such as an unsettled question of Delaware statutory application."},
+    {"id": "d6", "kind": "case", "cite": "Minn. Mining & Mfg. Co. v. Nishika Ltd., 955 S.W.2d 853 (Tex. 1996)", "pin": "", "proposition": "The Texas Supreme Court may certify an unsettled question of another state's law central to a case to that state's supreme court.", "court": "Tex."},
+    {"id": "d7", "kind": "case", "cite": "Inter-Mktg. Grp. USA, Inc. v. Armstrong, C.A. No. 2017-0030-TMR, 2020 WL 756965 (Del. Ch. Jan. 31, 2020)", "pin": "*9", "proposition": "Demand-futility inquiry for a limited partnership generally focuses on the general partner as an entity rather than its board.", "court": "other"},
+    {"id": "d8", "kind": "case", "cite": "Young Women's Christian Ass'n of Rochester & Monroe Cnty. v. Hatteras Funds, LP, C.A. No. 2024-1264-JTL, 2026 WL 874818 (Del. Ch. Mar. 31, 2026)", "pin": "*18-19", "proposition": "The analysis can shift to a director-by-director test when the limited partnership has adopted corporation-like governance that calls for it.", "court": "other"}
+  ],
+  "separate_opinions": [],
+  "disputed": "The opinion shows argument on December 1, 2026 and delivery on December 4, 2026, an unusually short interval that may be a misprint or an expedited handling; the text does not say which."
+}

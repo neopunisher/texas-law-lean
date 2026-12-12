@@ -42,7 +42,8 @@ def suit : CP.TheftLiabilityAct.Facts :=
 
 #rules suit
 
-#claim "Judgment for $4,300 in damages" :
+#disputed "Judgment for $4,300 in damages"
+    "§ 134.005(a)(1) allows at most $1,000 of additional damages on top of the $1,800 actual, so $2,800" :
   CP.TheftLiabilityAct.recoveryEither suit = 4_300_00
 
 -- Version in force on the governing date (a test of `versionOn` against the effective
