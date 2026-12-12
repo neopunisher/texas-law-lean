@@ -27,7 +27,7 @@ marked * are also recomputed from the Lean data by `#guard` in `TxLaw/Check.lean
 | Codes (the Constitution, Vernon's Civil Statutes, and 29 codes and collections) | 31 |
 | Chapters * | 4,984 |
 | Sections and articles * | 123,382 |
-| Lettered or numbered paragraphs inside them * | 477,974 |
+| Lettered or numbered paragraphs inside them * | 478,151 |
 | Tagged cross-references | 125,760 |
 | ...checked * | 125,739 |
 | ...whose link names nothing at all (not checkable) | 21 |
@@ -233,10 +233,10 @@ uses. So these are upper bounds on what is encoded.
 
 | | Covered | Of | |
 |---|---|---|---|
-| Sections | 1,852 | 123,382 | 1.50% |
-| Lines of text | 19,530 | 661,542 | 2.95% |
+| Sections | 2,090 | 123,382 | 1.69% |
+| Lines of text | 20,282 | 613,849 | 3.30% |
 
-The Penal Code is furthest along (41.7% of its lines); the Special District
+The Penal Code is furthest along (43.4% of its lines); the Special District
 Local Laws Code, the largest, is at 0.7%. Per-code figures are in
 `results/coverage.csv`.
 
@@ -629,6 +629,8 @@ agent. Read a file's findings against the text before relying on them.
 ```sh
 tools/fetch.sh                      # 31 zips and chapter lists, about 42 MB
 python3 -I tools/generate.py .      # writes TxLaw/Gen, TxLaw/Check, results/
+python3 -I tools/inventory.py .     # data/derived/text/, one line per section
+python3 -I tools/check_schedule_rows.py .  # fee schedule rows and tables are in that text
 lake build                          # about a minute on a 16-core Mac
 ```
 

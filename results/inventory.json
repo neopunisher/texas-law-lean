@@ -1,9 +1,9 @@
 {
   "sections": 123382,
-  "distinct_wordings": 106485,
-  "distinct_templates": 101704,
-  "sections_in_a_repeated_template": 25701,
-  "repeated_templates": 4023,
+  "distinct_wordings": 106493,
+  "distinct_templates": 101720,
+  "sections_in_a_repeated_template": 25681,
+  "repeated_templates": 4019,
   "by_kind": {
     "other": 47058,
     "prohibition": 11791,
@@ -23,15 +23,15 @@
   "signals": {
     "offense": 2175,
     "grade": 1673,
-    "dollars": 5643,
-    "days": 11530,
-    "percent": 4030,
+    "dollars": 5653,
+    "days": 11531,
+    "percent": 4040,
     "age": 1209,
     "means": 9840,
     "may_not": 23136,
     "civil_penalty": 1462
   },
-  "sections_with_a_number_to_compute": 20051,
+  "sections_with_a_number_to_compute": 20061,
   "by_code": {
     "CN": {
       "other": 258,

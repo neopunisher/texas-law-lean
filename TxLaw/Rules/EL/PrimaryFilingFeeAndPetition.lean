@@ -8,11 +8,6 @@ A candidate for a place on the general primary ballot must file an application
 fee" (§ 172.021(b)). § 172.024(a) is the fee schedule; § 172.025 sets the
 minimum number of signatures on the petition in lieu.
 
-**Source text.** The fee table in § 172.024(a)(1)–(12), (16) and (17) is
-missing from this project's derived text of the section (`tools/show.py`
-prints only (13)–(15) and (b)). The rows were read from the official HTML on
-disk, `data/raw/html/EL/el.172.htm`, which has all seventeen.
-
 Modelled:
 * § 172.024(a)(1)–(17), one definition per subdivision, money in cents.
 * § 172.025(1)–(2), the minimum in hundredths of a signature, so that "two

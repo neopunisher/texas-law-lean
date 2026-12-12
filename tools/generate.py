@@ -77,10 +77,27 @@ OTHER_LINK = re.compile(r'href="([^"]*)"')
 PLAIN_HEAD = re.compile(r"\s*(?:</p>\s*)?(?:<p[^>]*>[^<]*</p>\s*(?:<br\s*/?>\s*)*)*<p[^>]*>\s*((?:Sec|Art)\.\s*([^\s<]+?)\.\s[^<]*)", re.S)
 CENTER_NOTE = re.compile(r'<p class="center"[^>]*>(.*?)</p>', re.S)
 SUBDIVISION = re.compile(r'<p style="text-indent:\d+ex;"[^>]*>\s*\([0-9A-Za-z\-]+\)')
+# The same, for the item of a schedule row. Only short labels: a row of a printed
+# form can begin "(Signed)" or "(SEAL)".
+ROW_SUBDIVISION = re.compile(
+    r'<div style="text-indent:\d+ex;[^"]*" class="left">\s*\((?:\d{1,3}|[A-Za-z]{1,2}|[ivx]{1,4})(?:-[0-9A-Za-z]{1,3})?\)'
+)
 TITLE = re.compile(r"<title>(.*?)</title>", re.S | re.I)
 
 
-P_ANY = re.compile(r"<p([^>]*)>(.*?)</p>", re.S)
+# A block of a section: a <p>; a row of a fee schedule or printed form, which the
+# site lays out as two <div>s side by side (the item, then its amount); or a <table>.
+BLOCK = re.compile(
+    r"<p(?P<attrs>[^>]*)>(?P<inner>.*?)</p>"
+    r'|<div class="full"><div(?P<row_attrs>[^>]*)class="left">(?P<left>.*?)</div>\s*'
+    r'<div class="right">(?P<right>.*?)</div>\s*</div>'
+    r"|<table\b[^>]*>(?P<table>.*?)</table>",
+    re.S,
+)
+# Matches after a centred paragraph that heads a table: only more such lines between.
+BEFORE_TABLE = re.compile(r'(?:\s|<br\s*/?>|<p class="center"[^>]*>(?:(?!<p[ >]).)*?</p>)*<table\b', re.S)
+TABLE_ROW = re.compile(r"<tr\b[^>]*>(.*?)</tr>", re.S)
+TABLE_CELL = re.compile(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", re.S)
 P_INDENT = re.compile(r"text-indent:\s*(\d+)ex")
 P_SOURCE = re.compile(
     r"\bActs \d{4}\b|\b\d+(?:st|nd|rd|th) Leg\."
@@ -95,16 +112,35 @@ def paragraphs(span: str):
     """Split a section's HTML into body paragraphs [(indent in ex, inner html)]
     and source-note paragraphs [inner html].
 
+    A schedule row is one body paragraph, the amount after its item. A row with
+    no indent that only finishes a wrapped item ("day ... 80 percent") is joined
+    to that item. Each row of a table is one body paragraph.
+
     Most body paragraphs carry a text-indent style. Some do not: a plain
     left-aligned paragraph is body text unless it reads like a source note
     ("Added by Acts 2011, 82nd Leg., ..."). Centered paragraphs are headings
-    and version notes, and are left out.
+    and version notes, and are left out unless they stand directly above a table.
     """
     body, notes = [], []
-    for attrs, inner in P_ANY.findall(span):
-        if "center" in attrs or "right" in attrs:
+    for block in BLOCK.finditer(span):
+        if block["table"] is not None:
+            body += [(7, row) for row in table_rows(block["table"])]
             continue
-        plain = " ".join(html.unescape(re.sub(r"<[^>]+>", "", inner)).split())
+        if block["left"] is not None:
+            inner = block["left"] + " " + block["right"]
+            plain = text_of(inner)
+            if not plain:
+                continue  # a signature line drawn with underlined spaces
+            m = P_INDENT.search(block["row_attrs"])
+            if not m and body and plain[0].islower() and unfinished_item(body[-1][1]):
+                body[-1] = (body[-1][0], body[-1][1] + " " + inner)
+            else:
+                body.append((int(m.group(1)) if m else 7, inner))
+            continue
+        attrs, inner = block["attrs"], block["inner"]
+        if "right" in attrs or ("center" in attrs and not BEFORE_TABLE.match(span, block.end())):
+            continue
+        plain = text_of(inner)
         if not plain:
             continue
         m = P_INDENT.search(attrs)
@@ -119,6 +155,32 @@ def paragraphs(span: str):
         else:
             body.append((7, inner))
     return body, notes
+
+
+def table_rows(table: str) -> list:
+    """A table's rows as printed, the inner html of their cells separated by " | ".
+
+    A column that is empty in every row is the site's spacing and is left out.
+    Other empty cells are kept, so that a value stays in its column, except at
+    the end of a row. A row with nothing in it is left out.
+    """
+    grid = [[c if text_of(c) else "" for c in TABLE_CELL.findall(row)] for row in TABLE_ROW.findall(table)]
+    width = max(map(len, grid), default=0)
+    used = [i for i in range(width) if any(row[i : i + 1] not in ([], [""]) for row in grid)]
+    rows = []
+    for row in grid:
+        cells = [row[i] if i < len(row) else "" for i in used]
+        while cells and not cells[-1]:
+            cells.pop()
+        if cells:
+            rows.append(" | ".join(cells))
+    return rows
+
+
+def unfinished_item(inner: str) -> bool:
+    """A lettered or numbered paragraph that stops without punctuation."""
+    text = text_of(inner)
+    return text.startswith("(") and not text.endswith((".", ";", ":"))
 
 
 def key_of(label: str) -> int:
@@ -230,7 +292,7 @@ def parse_chapter(code: str, path: pathlib.Path, anomalies: list, listed_title: 
             raw_head = html.unescape(plain.group(1))
             before, after = span[: plain.start(1)], span[plain.end(1) :]
         s.heading = split_heading(raw_head, s.label)
-        s.subs = len(SUBDIVISION.findall(span))
+        s.subs = len(SUBDIVISION.findall(span)) + len(ROW_SUBDIVISION.findall(span))
         # "Text of section as amended by Acts ..." sits between the anchor and the heading.
         s.note = " | ".join(text_of(n) for n in CENTER_NOTE.findall(before) if text_of(n))
         s.refs = links_in(after)
