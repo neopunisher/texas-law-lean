@@ -13,9 +13,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: A presuit deposition order is not appealable under § 51.014(a)  
   `appealableByRight (depositionOrder signed) = false`
   — dated rule: checked against the text in force on 2005-06-01; the 22 later amendments to its sections are accounted for
-- ✗ **fails**: The split alone does not invoke the Court's conflicts jurisdiction  
+- ✓ proved: The split alone does not invoke the Court's conflicts jurisdiction  
   `supremeCourtHasJurisdiction (review signed) = false`
-  — the rules give `true`, the claim says `false`
   — dated rule: checked against the text in force on 2005-06-01; the 22 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
@@ -112,7 +111,7 @@ Facts as formalized:
   validityQuestioned := false,
   anotherStatuteGrants := false,
   anotherStatuteMakesFinal := false,
-  appealableOrder := true,
+  appealableOrder := false,
   petitionFiled := none }
 ```
 
@@ -126,7 +125,7 @@ Facts as formalized:
 | `AppellateJurisdiction.b_electionFinal` | `false` | Former § 22.225(b), contested elections (*Hill v. Miller*, 714 S.W.2d 313 (Tex. 1986)). |
 | `AppellateJurisdiction.finalInCourtOfAppeals` | `false` | Is the court of appeals' judgment final, so no petition for review lies? |
 | `AppellateJurisdiction.a_formerGrounds` | `true` | Former § 22.001(a)(1)–(6). |
-| `AppellateJurisdiction.supremeCourtHasJurisdiction` | `true` | § 22.001(a): appellate jurisdiction by petition for review, "except in criminal law matters", "of an appealable order or judgment of the trial courts" (before 2017, cases brought to the courts of appeals "from appealable judgment of the trial courts"). For orders signed from September 1, 2017, the one test is then an important question of law; before, the six grounds, subject to § 22.225. |
+| `AppellateJurisdiction.supremeCourtHasJurisdiction` | `false` | § 22.001(a): appellate jurisdiction by petition for review, "except in criminal law matters", "of an appealable order or judgment of the trial courts" (before 2017, cases brought to the courts of appeals "from appealable judgment of the trial courts"). For orders signed from September 1, 2017, the one test is then an important question of law; before, the six grounds, subject to § 22.225. |
 
 **Amended since 2005-06-01** (the trial court refused leave to depose (placeholder day)); rows that take no date read today's text: 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 S.B. 15: CP 51.014, GV 22.225; 2005-09-01 H.B. 2988: GV 311.034; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; and 7 more
 

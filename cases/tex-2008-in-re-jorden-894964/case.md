@@ -42,10 +42,8 @@ Results checked:
 
 ## Analysis
 
-Claim 2 fails. **Suspected block omission.** Former § 22.001(a), which the
-opinion quotes, gave appellate jurisdiction in the listed cases "when they have
-been brought to the courts of appeals from appealable judgment of the trial
-courts". Today's § 22.001(a) likewise reaches only "an appealable order or
-judgment of the trial courts". `Review` has no field for this condition and
-`supremeCourtHasJurisdiction` does not ask it, so a conflict over an order that
-cannot be appealed at all is reported as within the Court's jurisdiction.
+Claim 2 failed at first because `Review` had no field for former § 22.001(a)'s
+condition that the case come "from appealable judgment of the trial courts". The
+block now has `appealableOrder`, set to false here on the court's statement that
+the order is "neither final nor appealable". The claim therefore rests on that
+one fact; the block does not work it out from the order.

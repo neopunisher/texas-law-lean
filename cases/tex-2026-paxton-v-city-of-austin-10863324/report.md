@@ -19,7 +19,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       ordersDemandedRelief := __src.ordersDemandedRelief, operatesPendingSuit := __src.operatesPendingSuit }) =
   false`
   — dated rule: checked against the text in force on 2024-06-01; the 2 later amendments to its sections are accounted for
-- ✗ **rejected by the court, but the rules give it**: City and ATP: the 'issuer' point is a merits argument, so even a denial would not be appealable  
+- ✓ rejected by the court; the rules agree: City and ATP: the 'issuer' point is a merits argument, so even a denial would not be appealable  
   `appealableByRight
     (let __src := pleaDenied;
     { signed := signed, actionFiled := __src.actionFiled, court := __src.court, familyCode := __src.familyCode,
@@ -27,7 +27,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       reportServed := __src.reportServed, extensionGranted := __src.extensionGranted,
       ordersDemandedRelief := __src.ordersDemandedRelief, operatesPendingSuit := __src.operatesPendingSuit }) =
   false`
-  — the rules give `false`; the rejected result was `false`
+  — the rules give `true`; the rejected result was `false`
   — dated rule: checked against the text in force on 2024-06-01; the 2 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
@@ -50,7 +50,7 @@ Facts as formalized:
                mediaFreeSpeech := false,
                section97002 := false,
                section75_0022 := false,
-               otherJurisdictional := false },
+               otherJurisdictional := true },
   outcome := TxLaw.Rules.CP.AppellateJurisdiction.Outcome.notRuled,
   reportServed := false,
   extensionGranted := false,
@@ -63,7 +63,7 @@ Facts as formalized:
 | `AppellateJurisdiction.Order.ruled` | `false` |  |
 | `AppellateJurisdiction.Order.denies` | `false` |  |
 | `AppellateJurisdiction.Order.grants` | `false` |  |
-| `AppellateJurisdiction.challengesJurisdiction` | `false` | Does the motion challenge the court's jurisdiction over a governmental unit? |
+| `AppellateJurisdiction.challengesJurisdiction` | `true` | Does the motion challenge the court's jurisdiction over a governmental unit? |
 | `AppellateJurisdiction.a1` | `false` | "(1) appoints a receiver or trustee" |
 | `AppellateJurisdiction.a2` | `false` | "(2) overrules a motion to vacate an order that appoints a receiver or trustee" |
 | `AppellateJurisdiction.a3` | `false` | "(3) certifies or refuses to certify a class in a suit brought under Rule 42" |

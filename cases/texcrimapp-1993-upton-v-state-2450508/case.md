@@ -50,15 +50,14 @@ Results checked:
 - The warnings are recorded only as art. 15.17 rights read by a magistrate who
   "arraigned" him for a named offense, so `accusationAndAffidavit` is included.
 
-## Analysis (claims 3 and 4 fail)
+## Analysis
 
-The block is incomplete, not the court wrong on the law of its day.
-`policeMayApproach` has no input for representation by counsel. Its only bar
-before 26 May 2009 is *Michigan v. Jackson* (a request to the magistrate).
-*Upton* applied a second bar, from *Holloway v. State*, 780 S.W.2d 787 (Tex.
-Crim. App. 1989): once an attorney-client relationship exists after the right
-attaches, police may initiate only through counsel. On these facts the block
-answers that police may approach.
+Results 3 and 4 failed at first because `policeMayApproach` had no input for
+representation by counsel. It now has `representedByCounsel`, the second bar
+*Upton* took from *Holloway v. State*, 780 S.W.2d 787 (Tex. Crim. App. 1989):
+once an attorney-client relationship exists after the right attaches, police may
+initiate only through counsel. Both questionings are alike in every fact the
+rule reads, so one claim covers them.
 
 The extension of attachment to the uncharged capital murder was later
 displaced by *Texas v. Cobb*, 532 U.S. 162 (2001); the block does not reach that

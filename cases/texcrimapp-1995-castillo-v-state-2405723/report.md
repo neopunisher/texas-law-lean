@@ -10,9 +10,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✗ **fails**: A higher reasonable-doubt threshold alone does not let the State challenge him  
+- ✓ proved: A higher reasonable-doubt threshold alone does not let the State challenge him  
   `challengeableOn ruled trial blaydes Side.state = some false`
-  — the rules give `some true`, the claim says `some false`
   — dated rule: checked against the text in force on 1992-07-01; the 20 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes
@@ -40,7 +39,7 @@ Facts as formalized:
   canReadAndWrite := true,
   kinToDefendant := none,
   kinToInjuredOrProsecutor := none,
-  stances := [TxLaw.Rules.CR.AppealsArrestAndStrikes.Stance.neverConvictOnKindOfEvidence],
+  stances := [TxLaw.Rules.CR.AppealsArrestAndStrikes.Stance.ownThresholdOfReasonableDoubt],
   vacillates := false,
   clearOnWholeRecord := false,
   preoccupied := false }
@@ -67,10 +66,10 @@ Facts as formalized:
 | `AppealsArrestAndStrikes.groundApplies .a11` | `false` | Do the juror's facts meet the ground? |
 | `AppealsArrestAndStrikes.groundApplies .b1` | `false` | Do the juror's facts meet the ground? |
 | `AppealsArrestAndStrikes.groundApplies .b2` | `false` | Do the juror's facts meet the ground? |
-| `AppealsArrestAndStrikes.groundApplies .b3` | `true` | Do the juror's facts meet the ground? |
+| `AppealsArrestAndStrikes.groundApplies .b3` | `false` | Do the juror's facts meet the ground? |
 | `AppealsArrestAndStrikes.groundApplies .c1` | `false` | Do the juror's facts meet the ground? |
 | `AppealsArrestAndStrikes.groundApplies .c2` | `false` | Do the juror's facts meet the ground? |
-| `AppealsArrestAndStrikes.challengeable .state` | `true` | May this side challenge the juror for cause? Art. 35.16 is "a complete list of challenges for cause" (*Butler v. State*, 830 S.W.2d 125). |
+| `AppealsArrestAndStrikes.challengeable .state` | `false` | May this side challenge the juror for cause? Art. 35.16 is "a complete list of challenges for cause" (*Butler v. State*, 830 S.W.2d 125). |
 | `AppealsArrestAndStrikes.challengeable .defense` | `false` | May this side challenge the juror for cause? Art. 35.16 is "a complete list of challenges for cause" (*Butler v. State*, 830 S.W.2d 125). |
 | `AppealsArrestAndStrikes.absolutelyDisqualified` | `false` | May the juror not sit even if both sides consent? Also the only case in which the court should excuse a juror nobody challenged (*Esquivel v. State*, 595 S.W.2d 516). |
 | `AppealsArrestAndStrikes.defersToTrialCourt` | `false` | The answers leave the matter in doubt, so the reviewing court defers. |

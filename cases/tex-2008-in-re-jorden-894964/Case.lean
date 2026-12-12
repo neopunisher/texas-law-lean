@@ -21,6 +21,7 @@ def depositionOrder (d : Day) : Order :=
 order that is neither final nor appealable. -/
 def review (d : Day) : Review :=
   { orderSigned := d, actionFiled := filed, interlocutory := true,
+    appealableOrder := false,
     conflict := some { inconsistent := true, wouldOverrule := true } }
 
 #rules (depositionOrder signed)

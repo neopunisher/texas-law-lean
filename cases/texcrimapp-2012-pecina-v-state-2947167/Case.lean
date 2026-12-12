@@ -8,7 +8,8 @@ open TxLaw.Rules.CR.AppealsArrestAndStrikes
 namespace Cases.C2947167
 
 #date "the questioning (day not given; a day before trial stands in)" (date 2005 1 1)
-def questioned : Day := date 2005 1 1
+/-- `policeMayApproach` takes the day of the decision applying the law. -/
+def decided : Day := date 2012 1 25
 
 /-- In the hospital room: art. 15.17 rights read for the murder. -/
 def magistration : Magistration :=
@@ -22,9 +23,9 @@ def magistration : Magistration :=
   sixthAmendmentAttaches magistration = true
 
 #claim "His request to the magistrate did not bar the police questioning" :
-  policeMayApproach questioned true true false false = true
+  policeMayApproach decided true true false false = true
 
 #rejected "Court of appeals: police could not question him after that request" :
-  policeMayApproach questioned true true false false = false
+  policeMayApproach decided true true false false = false
 
 end Cases.C2947167

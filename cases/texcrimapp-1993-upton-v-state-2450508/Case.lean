@@ -8,8 +8,8 @@ open TxLaw.Rules.CR.AppealsArrestAndStrikes
 namespace Cases.C2450508
 
 #date "the offense was committed" (date 1985 6 19)
-def june25 : Day := date 1985 6 25
-def july4 : Day := date 1985 7 4
+/-- `policeMayApproach` takes the day of the decision applying the law. -/
+def decided : Day := date 1993 4 7
 
 /-- 24 June 1985: arraigned for theft of the car and read art. 15.17 rights. -/
 def theftMagistration : Magistration :=
@@ -29,10 +29,9 @@ def burglaryMagistration : Magistration :=
 #claim "The Sixth Amendment right attached at the burglary magistration" :
   sixthAmendmentAttaches burglaryMagistration = true
 
-#claim "25 June statement: police could not initiate with a represented defendant" :
-  policeMayApproach june25 false true false false = false
-
-#claim "4 July statement: police could not initiate with a represented defendant" :
-  policeMayApproach july4 false true false false = false
+/- The 25 June and 4 July questionings are alike in every fact the rule reads, so
+one claim covers both. -/
+#claim "25 June and 4 July statements: police could not initiate with a represented defendant" :
+  policeMayApproach decided false true false false (representedByCounsel := true) = false
 
 end Cases.C2450508

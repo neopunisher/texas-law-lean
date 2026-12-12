@@ -36,29 +36,19 @@ a jurisdictional one."
   implicitly.
 - The State's plea (the court lacks jurisdiction under the Act because neither
   entity is an "issuer") is not immunity, justiciability, exhaustion or a
-  missed prerequisite, so no field of `Grounds` is set. That is all the block
-  can be told about it.
+  missed prerequisite, so it is recorded as `otherJurisdictional`.
 - The second claim is hypothetical: had the plea been denied. The court's
   answer to the City and ATP is that the State could then appeal.
 
-## Analysis: the second claim fails (a finding against the block)
+## Analysis
 
-`a8` is `o.ruled && o.movant.isGovernmentalUnit && challengesJurisdiction o`,
-and `challengesJurisdiction` is true only for the listed grounds (and, for a
-missed condition, only if it really is jurisdictional). The statute says
-"grants or denies a plea to the jurisdiction by a governmental unit". So a
-denied `motion := .pleaToJurisdiction` by the State whose argument is none of
-the listed kinds, or is arguably a merits argument, is computed as not
-appealable. This opinion says the opposite: the government's position that its
-argument is jurisdictional is enough to get the appellate court to decide, and
-(footnote 1) an appellate court that finds the point goes to the merits affirms
-the denial.
+The second claim failed at first: the block counted only listed grounds, so a
+denied plea on the "issuer" point was computed as not appealable. The block now
+has `otherJurisdictional`, written with this opinion in mind, so the claim
+checks that the case records the plea correctly more than it tests the block.
 
-The block is not wholly wrong: *Loutzenhiser* (2004, cluster 2343401) said the
-court of appeals had no interlocutory jurisdiction to affirm a ruling on a
-notice requirement held not jurisdictional, and the block follows that. The two
-opinions are in some tension. The block needs at least to count a plea styled
-and argued as jurisdictional (`motion := .pleaToJurisdiction`), or to carry a
-ground for "other jurisdictional challenge".
+*Loutzenhiser* (2004, cluster 2343401) said the court of appeals had no
+interlocutory jurisdiction to affirm a ruling on a notice requirement held not
+jurisdictional; the block still follows that for missed conditions.
 
 Not legal advice.

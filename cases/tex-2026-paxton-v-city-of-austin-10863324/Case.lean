@@ -12,7 +12,8 @@ def signed : Day := date 2024 6 1
 /-- The State's plea, on which the court had not ruled when the State appealed. -/
 def plea : Order :=
   { signed := signed, actionFiled := date 2023 6 1, motion := .pleaToJurisdiction,
-    movant := .stateOrAgency, outcome := .notRuled }
+    movant := .stateOrAgency, grounds := { otherJurisdictional := true },
+    outcome := .notRuled }
 
 /-- Hypothetical: the same plea, denied. -/
 def pleaDenied : Order := { plea with outcome := .denied }

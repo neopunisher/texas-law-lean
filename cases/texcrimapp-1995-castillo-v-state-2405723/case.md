@@ -29,25 +29,20 @@ matter of his own reasonable doubt is not challengeable by the State.
 
 ## Formalization notes
 
-- The juror: stance `neverConvictOnKindOfEvidence`, the nearest the block has to
-  "would never convict on one officer's testimony alone". The court's remanded
-  question (prejudging police credibility) is not encoded.
+- The juror: stance `ownThresholdOfReasonableDoubt`, which is how the court
+  characterized his answers. The court's remanded question (prejudging police
+  credibility) is not encoded.
 - Dated rule `challengeableOn`, ruling in July 1992.
 
-## Analysis: the claim fails
+## Analysis
 
-The block has no stance for a higher threshold of reasonable doubt about guilt.
-Its stance for wanting more than the legal minimum,
-`wantsMoreProofOfDangerousness`, is limited to the punishment question, and
-*Castillo* calls the split between guilt and punishment on this point a
-"distinction without a difference". Using that stance would make the
-claim hold, but it is not what Blaydes said. The nearest stance on the facts,
-`neverConvictOnKindOfEvidence`, makes him challengeable, which is the
-*Caldwell* reading this court refused for a 1992 ruling. The statute says only
-"bias or prejudice against any phase of the law upon which the State is
-entitled to rely". From background knowledge, not checked here: *Lee v. State*,
-206 S.W.3d 620 (2006), later held such a venire member challengeable, so the
-block's answer may be right today and wrong for 1995 to 2006. Suspected gap for
-the block's author: a stance for this, dated by the change in case law.
+The claim failed at first because the block had no stance for a higher threshold
+of reasonable doubt about guilt. It now has one, added for this holding, so the
+claim checks that the block states the holding more than it tests an independent
+reading of art. 35.16(b)(3).
+
+From background knowledge, not checked here: *Lee v. State*, 206 S.W.3d 620
+(2006), later held such a venire member challengeable, so the stance may need a
+second date.
 
 Not legal advice.

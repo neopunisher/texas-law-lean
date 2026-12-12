@@ -8,7 +8,7 @@ namespace Cases.C2834258
 
 open TxLaw.Rules.CP.ProportionateResponsibility
 
-#date "the death (the cause of action accrued)" (date 1999 11 15)
+#date "the death (the cause of action accrued)" (date 1999 11 16)
 
 def city : Defendant := { pct := 25 }
 def jcw : Defendant := { pct := 15 }

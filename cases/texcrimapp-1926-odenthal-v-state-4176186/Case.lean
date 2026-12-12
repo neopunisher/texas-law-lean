@@ -8,18 +8,21 @@ namespace Cases.C4176186
 
 open TxLaw.Rules.CR.StatementsAndSuppression
 
-#date "the car was searched" (date 1923 3 13)
-def obtained : Day := date 1923 3 13
+#date "the car was searched" (date 1925 3 13)
+def obtained : Day := date 1925 3 13
 
 /-- Stopped on suspicion; the back of the car opened without warrant or reply. -/
--- tried after art. 727a took effect on 7 June 1925; the trial day is a stand-in
-def carSearch : Evidence := { act := .vehicleSearch, trialBegan := some (date 1925 6 8) }
+-- tried in October 1925, after art. 727a took effect; the day of the month is a stand-in
+def carSearch : Evidence := { act := .vehicleSearch, trialBegan := some (date 1925 10 1) }
 
 #rules carSearch obtained
 
 #claim "The whisky should have been excluded (on rehearing)" : excludedOn obtained carSearch = true
 
-#rejected "Admissible: the statute was not in force when the car was searched (original opinion)" :
+/- The original opinion held the evidence admissible because it took the search
+to be authorized, and expressly did not decide which day's law governed. Only its
+result is recorded here; the block has no probable-cause field to test its reason. -/
+#rejected "Admissible: the original affirmance, withdrawn on rehearing" :
   excludedOn obtained carSearch = false
 
 end Cases.C4176186

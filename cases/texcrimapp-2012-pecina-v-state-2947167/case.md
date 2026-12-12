@@ -40,14 +40,12 @@ Results checked:
 - Art. 15.17 warnings quoted in the opinion's footnote 4 are not tested; no
   one complained they were short.
 
-## Analysis (claims 2 and 3 fail)
+## Analysis
 
-The block is off, not the court. `policeMayApproach` applies *Michigan v.
-Jackson* to every questioning dated before 26 May 2009. *Pecina* (2012), which
-the block cites, applied *Montejo* to questioning that happened years before
-that day, in a case still on appeal when *Montejo* was decided. The dividing
-line is not the day of questioning. A court deciding after *Montejo* no longer
-applies the bar; the 2008 opinion, decided before it, did (cluster 1488320).
-The function would need the day of decision, or to drop the date.
+Results 2 and 3 failed at first because `policeMayApproach` keyed *Michigan v.
+Jackson* to the day of questioning. It now takes the day of decision: *Pecina*
+(2012) applied *Montejo* to questioning from years before it, in a case still on
+appeal, while the 2008 opinion, decided before *Montejo*, applied the bar
+(cluster 1488320).
 
 Not legal advice.

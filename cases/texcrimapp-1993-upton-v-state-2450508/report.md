@@ -16,13 +16,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The Sixth Amendment right attached at the burglary magistration  
   `sixthAmendmentAttaches burglaryMagistration = true`
   — amended since 1985-06-19 and not accounted for: 1987 (act): CR 44.01; 1987-08-31 (act): CR 15.17; 1989-08-28 (act): CR 15.17; 1991-08-26 (act): CR 15.17, CR 35.16; 1995-09-01 (act): CR 35.16; 2001-09-01 (act): CR 15.17; and 18 more
-- ✗ **fails**: 25 June statement: police could not initiate with a represented defendant  
-  `policeMayApproach june25 false true false false = false`
-  — the rules give `true`, the claim says `false`
-  — dated rule: checked against the text in force on 1985-06-19; the 25 later amendments to its sections are accounted for
-- ✗ **fails**: 4 July statement: police could not initiate with a represented defendant  
-  `policeMayApproach july4 false true false false = false`
-  — the rules give `true`, the claim says `false`
+- ✓ proved: 25 June and 4 July statements: police could not initiate with a represented defendant  
+  `policeMayApproach decided false true false false true = false`
   — dated rule: checked against the text in force on 1985-06-19; the 25 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes

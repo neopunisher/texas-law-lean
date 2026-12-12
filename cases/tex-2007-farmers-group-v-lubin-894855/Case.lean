@@ -15,10 +15,12 @@ def filed : Day := date 2002 12 1
 def certification : Order :=
   { signed := signed, actionFiled := filed, motion := .classCertification, outcome := .granted }
 
-/-- Petitions filed March 2005; no dissent or conflict relied on. -/
+/-- Petitions filed March 2005 (the 1st stands in); no dissent or conflict relied
+on. The appeal turns on construing Insurance Code art. 21.21. -/
 def review : Review :=
   { orderSigned := signed, actionFiled := filed, interlocutory := true,
-    under51_014a := subdivisions certification }
+    under51_014a := subdivisions certification, statuteConstruction := true,
+    petitionFiled := some (date 2005 3 1) }
 
 #rules certification
 #rules review

@@ -4,13 +4,13 @@ Generated 2026-12-11 by `python3 -I tools/open_work.py .` from the tools' output
 
 | | |
 |---|---|
-| Case results the rules do not reproduce | 10 |
+| Case results the rules do not reproduce | 1 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 24: 3 rewrote a block, 13 rest on a court of appeals |
 | Open questions (`Settled` stubs), state law | 953 |
 | Open questions, Houston ordinances | 256 |
 | Interpretive choices marked "A choice", state law | 928 |
-| Case claims (3599): hold / fail / stale / no dated version | 2161 / 10 / 1383 / 7 |
+| Case claims (3598): hold / fail / stale / no dated version | 2169 / 1 / 1383 / 7 |
 | Sections a rules block cites | 1,852 of 123,382 (1.5%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
@@ -22,15 +22,6 @@ Every block was written by a model and checked by another model. The kernel prov
 A real opinion's result that a block, applied to the case's facts under the text in force on the case's date, does not give. Each case's `case.md` has an analysis.
 
 - [tex-1941-state-v-hale-4190509](../cases/tex-1941-state-v-hale-4190509/case.md): The overflow damage is compensable under art. I § 17 — the rules give `false`, the court `true`.
-- [tex-2007-farmers-group-v-lubin-894855](../cases/tex-2007-farmers-group-v-lubin-894855/case.md): § 22.225(d) allows the petition for review filed in March 2005 — the rules give `false`, the court `true`.
-- [tex-2007-farmers-group-v-lubin-894855](../cases/tex-2007-farmers-group-v-lubin-894855/case.md): The Supreme Court has jurisdiction over the certification appeal — the rules give `false`, the court `true`.
-- [tex-2008-in-re-jorden-894964](../cases/tex-2008-in-re-jorden-894964/case.md): The split alone does not invoke the Court's conflicts jurisdiction — the rules give `true`, the court `false`.
-- [tex-2026-paxton-v-city-of-austin-10863324](../cases/tex-2026-paxton-v-city-of-austin-10863324/case.md): City and ATP: the 'issuer' point is a merits argument, so even a denial would not be appealable — the court rejected this result, but the rules give it.
-- [texcrimapp-1993-upton-v-state-2450508](../cases/texcrimapp-1993-upton-v-state-2450508/case.md): 25 June statement: police could not initiate with a represented defendant — the rules give `true`, the court `false`.
-- [texcrimapp-1993-upton-v-state-2450508](../cases/texcrimapp-1993-upton-v-state-2450508/case.md): 4 July statement: police could not initiate with a represented defendant — the rules give `true`, the court `false`.
-- [texcrimapp-1995-castillo-v-state-2405723](../cases/texcrimapp-1995-castillo-v-state-2405723/case.md): A higher reasonable-doubt threshold alone does not let the State challenge him — the rules give `some true`, the court `some false`.
-- [texcrimapp-2012-pecina-v-state-2947167](../cases/texcrimapp-2012-pecina-v-state-2947167/case.md): His request to the magistrate did not bar the police questioning — the rules give `false`, the court `true`.
-- [texcrimapp-2012-pecina-v-state-2947167](../cases/texcrimapp-2012-pecina-v-state-2947167/case.md): Court of appeals: police could not question him after that request — the court rejected this result, but the rules give it.
 
 ### 1.2 A court read the text differently, and the block does not follow yet
 
@@ -4004,7 +3995,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 
 ### 3.1 Dated rules
 
-1383 of 3599 case claims are stale: the case is governed by an older text and the block models only today's. A dated version of the block (written from the enrolled bill that changed it, as `TxLaw/Rules/Theft.lean` § 4 does) turns them into tests. Blocks by the number of cases waiting:
+1383 of 3598 case claims are stale: the case is governed by an older text and the block models only today's. A dated version of the block (written from the enrolled bill that changed it, as `TxLaw/Rules/Theft.lean` § 4 does) turns them into tests. Blocks by the number of cases waiting:
 
 | Block | Cases |
 |---|---|

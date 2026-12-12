@@ -33,20 +33,14 @@ ch. 204, § 1.05(a).
 
 Not legal advice.
 
-## Analysis of the failing claims
+## Analysis
 
-The two claims on § 22.225(d) fail. `d_petitionAllowed` gives the (a)(3) route
-only where the **action** was filed on or after 1 September 2003. This action
-was filed earlier, so the block treats the appeal as final below. The court
-keyed the same amendment to the day the **petition for review** was filed
-("petitions for review filed after September 1, 2003", citing ch. 204,
-§ 1.05(a)), and took the case on petitions filed in March 2005.
+The two claims on § 22.225(d) failed at first: the block keyed the (a)(3) route
+to the day the **action** was filed. It now uses the day the **petition for
+review** was filed, as footnote 6 does, and the case supplies that day (March
+2005; the 1st stands in). The text of H.B. 4 (78th Leg., ch. 204) § 1.05 is not
+in `data/`, so the transition clause rests on the opinion's account of it.
 
-The text of H.B. 4 (78th Leg., ch. 204) is not in `data/`, so § 1.05 could not
-be read. The block's author appears to have followed the Act's general
-transition rule (§ 23.02(d), "action filed"), which footnote 5 of *State Farm v.
-Lopez* (156 S.W.3d 550) also cites for the (b) change; § 23.02(d) yields to "a
-specific provision in an article", which is what *Farmers* cites. This looks like
-a block error in `d_petitionAllowed` for (a)(3) and (6) (and perhaps in how
-§ 22.225(e) and § 22.001(e) are dated), to be confirmed against the enrolled
-bill. The claims are left failing.
+`statuteConstruction := true` is a reading, not a holding: the appeal turned on
+Insurance Code art. 21.21, but the opinion rests on § 22.225(d) and names no
+ground under former § 22.001(a). The third claim depends on it.

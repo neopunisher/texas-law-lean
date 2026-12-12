@@ -13,13 +13,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The Sixth Amendment right attached at the magistration  
   `sixthAmendmentAttaches magistration = true`
   — amended since 2005-01-01 and not accounted for: 2005-09-01 H.B. 2120: CR 15.17; 2005-09-01 S.B. 451: CR 35.16; 2005-09-01 H.B. 867: CR 44.01; 2007-09-01 H.B. 2391: CR 15.17; 2007-09-01 H.B. 1801: CR 44.01; 2009-09-01 S.B. 415: CR 15.17; and 9 more
-- ✗ **fails**: His request to the magistrate did not bar the police questioning  
-  `policeMayApproach questioned true true false false = true`
-  — the rules give `false`, the claim says `true`
+- ✓ proved: His request to the magistrate did not bar the police questioning  
+  `policeMayApproach decided true true false false = true`
   — dated rule: checked against the text in force on 2005-01-01; the 15 later amendments to its sections are accounted for
-- ✗ **rejected by the court, but the rules give it**: Court of appeals: police could not question him after that request  
-  `policeMayApproach questioned true true false false = false`
-  — the rules give `false`; the rejected result was `false`
+- ✓ rejected by the court; the rules agree: Court of appeals: police could not question him after that request  
+  `policeMayApproach decided true true false false = false`
+  — the rules give `true`; the rejected result was `false`
   — dated rule: checked against the text in force on 2005-01-01; the 15 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes

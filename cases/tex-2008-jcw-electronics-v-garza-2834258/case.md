@@ -31,8 +31,7 @@ recovery. Reversed; judgment that the claimants take nothing.
 
 ## Formalization notes
 
-- Governing date: the death, November 1999 (the opinion dates the arrest to
-  14 November and the death to a later day; 15 November is used).
+- Governing date: the death, 16 November 1999 (the arrest was on 14 November).
 - `claimant := 60` is the jury's finding for the decedent, who counts as the
   claimant by § 33.011(1).
 - The City and JCW are entered as two liable defendants. No settlement.
