@@ -42,6 +42,7 @@ import pathlib
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
@@ -162,9 +163,18 @@ def block_cites(root):
 def allowed(url):
     """robots.txt for the URL's host; a ClaudeBot-specific Disallow counts (docs/SOURCES.md)."""
     u = urllib.parse.urlsplit(url)
-    rp = urllib.robotparser.RobotFileParser(f"{u.scheme}://{u.netloc}/robots.txt")
+    robots = f"{u.scheme}://{u.netloc}/robots.txt"
+    rp = urllib.robotparser.RobotFileParser(robots)
+    # Read robots.txt with our own User-Agent: RobotFileParser.read() sends Python's default one,
+    # which some CDNs answer with 403, and it takes any 403 as "disallow all".
+    req = urllib.request.Request(robots, headers={"User-Agent": UA})
     try:
-        rp.read()
+        with urllib.request.urlopen(req, timeout=30) as r:
+            rp.parse(r.read().decode("utf-8", "replace").splitlines())
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            return False  # robots.txt itself refused to us: treat as disallowed
+        return True  # 404 and other 4xx/5xx: no robots.txt, nothing forbids it
     except Exception:
         return True  # no robots.txt reachable: nothing forbids it
     return rp.can_fetch("ClaudeBot", url) and rp.can_fetch(UA, url)
