@@ -466,10 +466,12 @@ nine are two sections under one number.
 
 **Measured error rate.** Five random samples, 680 quantity rows and 340
 definition rows, were read against the text and the parser was fixed after
-each. In the last two samples 16 of 320 quantity rows (5.0%) and 7 of 160
-definition rows (4.4%) had a fault; 3 of the 320 (0.9%) had a wrong value or
-kind, the rest a comparator, anchor or note. All but two are repaired in the
-parser as committed, which has not been sampled again since.
+each. A sixth sample was then drawn from the parser as committed and nothing
+was fixed after it: 15 of 200 quantity rows (7.5%; 95% interval 4.6% to 12.0%)
+and 0 of 100 definition rows (95% upper bound 3.7%) had a fault. No value was
+wrong. Eight rows lack a comparator the text states, three give a population as
+a count, two do not note a negation, one drops "each day" and one has the wrong
+paragraph.
 `results/quantities/SAMPLE-CHECK.md` has every round, every verdict and what the
 parser still misses: negation of a whole clause is noted and not applied, fee
 tables are not in the derived text, and dates without a year, clock times and

@@ -9,8 +9,9 @@ term, scope, scope words, paragraph or the extent of the quoted definition is
 wrong. The quoted words themselves cannot be wrong: the tool asserts that every
 quote is the section text at the recorded offset.
 
-Each round's faults were fixed in the parser before the next round was drawn,
-so each rate is that of the parser as it stood when the round was drawn.
+The faults of rounds 1 to 5 were fixed in the parser before the next round was
+drawn, so each rate is that of the parser as it stood when the round was drawn.
+Round 6 was drawn from the parser as committed.
 
 | Round | Quantity rows | Faults | Rate | Definition rows | Faults | Rate |
 |---|---|---|---|---|---|---|
@@ -19,16 +20,70 @@ so each rate is that of the parser as it stood when the round was drawn.
 | seed 3 | 120 | 5 | 4.2% | 60 | 2 | 3.3% |
 | seed 4 | 200 | 8 | 4.0% | 100 | 6 | 6.0% |
 | seed 5 | 120 | 8 | 6.7% | 60 | 1 | 1.7% |
-| all | 680 | 32 | 4.7% | 340 | 13 | 3.8% |
+| seed 6 (final parser, nothing fixed after) | 200 | 15 | 7.5% | 100 | 0 | 0.0% |
+| all | 880 | 47 | 5.3% | 440 | 13 | 3.0% |
 
-The rate to quote is the last two rounds together: **16 of 320 quantity rows
-(5.0%) and 7 of 160 definition rows (4.4%)**. The verdict on every row of those
-two rounds is in the `verdict` column of `sample-quantities-seed4.csv`,
-`sample-quantities-seed5.csv`, `sample-definitions-seed4.csv` and
-`sample-definitions-seed5.csv`. Rounds 1 to 3 were read the same way; their
-files are the rows as drawn, without a verdict column.
+The rate to quote is the last round, seed 6, drawn from the parser as
+committed and read with nothing fixed afterwards: **15 of 200 quantity rows
+(7.5%; 95% interval 4.6% to 12.0%) and 0 of 100 definition rows (95% upper
+bound 3.7%)**. Rounds 1 to 5 each measured the parser before that round's
+repairs; their last two together gave 16 of 320 quantity rows (5.0%) and 7 of
+160 definition rows (4.4%). The verdict on every row of rounds 4, 5 and 6 is in
+the `verdict` column of the `sample-quantities-seed*.csv` and
+`sample-definitions-seed*.csv` files of those rounds. Rounds 1 to 3 were read
+the same way; their files are the rows as drawn, without a verdict column.
 
-The 16 quantity faults of the last two rounds, by what was wrong:
+## The final parser: seed 6
+
+The 15 quantity faults, by what was wrong:
+
+| What | Rows | Of 200 |
+|---|---|---|
+| Kind: a population read as a count (a bracket under "a population of:" with two figures on a line; "nor more than 13,938 according to the last preceding Federal Census") | 3 | 1.5% |
+| Unit: "costs $2 or more each day" kept as dollars | 1 | 0.5% |
+| Paragraph: (4)(A) recorded as (3)(4)(A), where the source prints "(3)" flush left | 1 | 0.5% |
+| A lead-in "may not ... of more than:" or "may not ... in excess of:" read as `>` with no note of the negation | 2 | 1.0% |
+| A comparator in the text that the row lacks | 8 | 4.0% |
+
+No row had a wrong value. The eight missing comparators are: "500 feet or
+nearer"; "with a maximum refund of $2,500,000"; a lead-in "not to exceed the
+following aggregate principal amounts for the projects specified, as follows:"
+above a list of bond amounts (2 rows); and four said less directly, "at least
+7.6 centimeters or three inches" (the second figure), "dated not earlier than
+the date one year before", "a population of 350,001 to 449,999" and "limited to
+an amount equal to the lesser of ... or $2 million". Without those four the
+count is 11 of 200 (5.5%; 3.1% to 9.6%).
+
+Two of the patterns repeat. The bond lead-in is the wording of the tuition
+revenue bond sections of the Education Code: 275 amounts in 37 sections
+(§§ 55.1713 to 55.17991, and § 61.538) stand under a line "not to exceed the
+following ...:" with no comparator. A unitless count of 1,000 or more stands
+under a line ending "population of:" in 27 rows, and after the word
+"population" within 200 characters in 57 more; those 84 are the most that
+share the population fault.
+
+Passed with a remark: three amounts ("per trip", "per megawatt", "for each
+regular semester") are plain dollars, as in earlier rounds, because the parser
+reads a rate only for a fixed list of units. Four more rows are borderline and
+were passed: one carries the negation note where the "not" does not govern the
+day ("still is not in compliance ... on the 90th day after"), and three bound
+the figure with no comparator recorded ("disabled before earning five years",
+"at least once every five years" twice). Counting those four as faults would
+give 19 of 200 (9.5%).
+
+The paragraph of every sampled row was also recomputed by a second, separate
+walk up the indentation; all 300 agreed. That walk shares the parser's trust in
+the printed indentation, which is the one paragraph fault found.
+
+All 100 definition rows were right in term, scope, scope words, paragraph and
+extent: 85 "means", 9 "includes", 5 "has the meaning", 1 "does not include".
+
+None of the seed 6 faults is repaired; the parser is unchanged since the round
+was drawn.
+
+## Rounds 4 and 5
+
+The 16 quantity faults of rounds 4 and 5, by what was wrong:
 
 | What | Rows | Of 320 |
 |---|---|---|
@@ -38,12 +93,10 @@ The 16 quantity faults of the last two rounds, by what was wrong:
 | A "may not ... more than" with no note of the negation | 5 | 1.6% |
 | A comparator in the text that the row lacks | 4 | 1.3% |
 
-Fourteen of the 16 are repaired in the parser as committed, and all 7
-definition faults are. Two are not: "from November 2 of one year to July 31" is
-still read as one year, and a rate such as "milligrams per liter" is still
-recorded as a weight. **The parser as committed has not been sampled again
-after the last repairs**, so 5.0% and 4.4% are the measured rates, not a claim
-about the final version. Two of the last repairs were read on their own rows:
+Fourteen of the 16 were repaired before seed 6 was drawn, and all 7
+definition faults were. Two were not: "from November 2 of one year to July 31"
+is still read as one year, and a rate such as "milligrams per liter" is still
+recorded as a weight. Two of the last repairs were read on their own rows:
 
 - The comparator taken from a lead-in line ("not more than:" above a list of
   figures) now gives 1,073 rows a comparator. Of 14 read, 12 were right; the two
@@ -138,7 +191,19 @@ verdicts of "confirmed" re-read, one was wrong (2%).
 - Rates other than money per time: "milligrams per liter" is a weight.
 - The unit of a count is the next one or two words and sometimes catches an
   adjective ("one or more intermediate holding").
-- "X to Y" and "X through Y" carry a note and no comparator.
+- "X to Y" and "X through Y" carry a note and no comparator; "a population of
+  350,001 to 449,999" has neither.
+- A comparator on a lead-in line is read only for a short list of wordings;
+  "not to exceed the following aggregate principal amounts ..., as follows:" is
+  not one (275 amounts in 37 sections of the Education Code), and a negated
+  lead-in ("may not ... of more than:") is not noted as negated.
+- A population bracket under "a population of:" is a count where two figures
+  share a line.
+- A comparator after the figure ("500 feet or nearer"), around a noun ("a
+  maximum refund of $2,500,000") or on the first of two equivalent figures
+  ("at least 7.6 centimeters or three inches").
+- A paragraph follows the printed indentation, so a mark the source prints
+  flush left pulls the marks after it under it.
 - A ladder is found only where two or more two-sided bands share an end, and
   only where both ends are figures the parser reads. Population brackets and
   punishment ranges are left out on purpose.
