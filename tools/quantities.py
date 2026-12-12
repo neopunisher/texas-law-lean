@@ -171,14 +171,15 @@ UNITS = [
     ("percent", re.compile(POST_IN + r"(?: of (?:one|1|a))? ?(?P<u>percentage points?|percent\b|per cent\b|per centum\b|%)", re.I), None),
     ("volume", re.compile(POST_IN + r"[- ](?P<u>acre[- ]f(?:ee|oo)t|cubic (?:feet|foot|yards?|meters?|inch(?:es)?)|"
                           r"fluid ounces?|gallons?|barrels?|milliliters?|liters?|quarts?|pints?|bushels?)\b", re.I), "raw"),
-    ("area", re.compile(POST_IN + r"[- ](?P<u>square (?:feet|foot|miles?|yards?|meters?|inch(?:es)?|kilometers?)|acres?|hectares?)\b", re.I), "raw"),
+    ("area", re.compile(POST_IN + r"[- ](?P<u>square (?:feet|foot|miles?|yards?|meters?|inch(?:es)?|kilometers?|centimeters?)|acres?|hectares?)\b", re.I), "raw"),
     ("distance", re.compile(POST_IN + r"[- ](?:(?:linear|lineal|nautical|statute|air|road|running|front) )?"
-                            r"(?P<u>feet|foot|miles?|yards?|inch(?:es)?|meters?|kilometers?)\b", re.I), "raw"),
+                            r"(?P<u>feet|foot|miles?|yards?|inch(?:es)?|meters?|kilometers?|centimeters?|millimeters?)\b", re.I), "raw"),
     ("weight", re.compile(POST_IN + r"[- ](?:(?:metric|short|long|gross|net|troy) )?"
                           r"(?P<u>milligrams?|micrograms?|kilograms?|grams?|pounds?|ounces?|tons?)\b", re.I), "raw"),
 ]
 PLURAL = {"day": "days", "week": "weeks", "month": "months", "year": "years", "hour": "hours", "foot": "feet",
           "inch": "inches", "mile": "miles", "yard": "yards", "meter": "meters", "kilometer": "kilometers",
+          "centimeter": "centimeters", "millimeter": "millimeters", "square centimeter": "square centimeters",
           "gram": "grams", "kilogram": "kilograms", "milligram": "milligrams", "microgram": "micrograms",
           "pound": "pounds", "ounce": "ounces", "ton": "tons", "acre": "acres", "hectare": "hectares",
           "gallon": "gallons", "barrel": "barrels", "liter": "liters", "milliliter": "milliliters",
@@ -268,6 +269,18 @@ POST = re.compile(r",? (?:or|and) (?P<w>more|greater|older|over|above|longer|lat
                   r"below|shorter|earlier|lower)\b(?! than| (?:the )?age\b)", re.I)
 POST_OP = {**{w: ">=" for w in "more greater older over above longer later higher".split()},
            **{w: "<=" for w in "fewer less younger under below shorter earlier lower".split()}}
+POST_DIST = re.compile(r",? (?:or|and) (?P<w>nearer|closer|farther|further)\b(?! than)", re.I)
+POST_OP.update({"nearer": "<=", "closer": "<=", "farther": ">=", "further": ">="})
+MAXMIN = re.compile(r"\b(?:(?:an?|the) )?(?P<mm>maximum|minimum)(?: [a-z-]+){1,3} of $", re.I)
+DATE_OF = re.compile(r" the (?:date|day)(?: that is| which is)? ?$", re.I)
+ANCHOR_BA = re.compile(r",? (?:after|following|before|preceding|prior to)\b", re.I)
+LESSER = re.compile(r"\bthe (?P<w>lesser|lower|smaller|greater|higher|larger) of (?:(?P<mid>[^.;:\n]*?),? or )?$", re.I)
+FOLLOWING = re.compile(r" (?:any of )?the following(?P<what>(?:(?! the following)[^.;:\n]){0,140}):$", re.I)
+AMOUNT_EQ = re.compile(r"(?: (?:an?|the|any)(?: [a-z-]+){0,2})? (?:amounts?|sums?|rates?|charges?|percentages?|values?|fees?)"
+                       r"(?: that (?:is|are))? $", re.I)
+SUM_TERM = re.compile(r"(?:[;,] less|\bplus|\bminus|\bmultiplied by|\btimes)[:;,]?$", re.I)
+LEAD_NEG = re.compile(r"\b(?:(?:may|shall|must|can|will|does|do|is|are|could|would|should) not|cannot|may no|shall no)\b"
+                      r"(?P<rest>[^;:.\n]*)$", re.I)
 OFFSET = re.compile(r" (?:less|more|greater|fewer|lower|higher) than\b", re.I)
 ANCHOR = re.compile(r",? (after|following|from|before|preceding|prior to|of)\b", re.I)
 OF_EVENT = re.compile(r" (?:the )?(?:date|day|time|receipt|receiving|notice|filing|effective|end|close|beginning|"
@@ -303,6 +316,10 @@ def pre_comparator(text, line_start, start, klass):
     left = text[max(line_start, start - 90):start]
     m = PRE.search(left)
     if not m:
+        mm = MAXMIN.search(left)  # "with a maximum refund of $2,500,000"
+        if mm and "M" in ALLOWED[klass]:
+            return (left[mm.start():].rstrip(), "<=" if mm.group("mm").lower() == "maximum" else ">=",
+                    start - (len(left) - mm.start()), "")
         return None
     core = m.group("core").lower()
     op, cls = CORES[core]
@@ -319,6 +336,14 @@ def pre_comparator(text, line_start, start, klass):
     if neg:
         op = FLIP[op]
     note = (m.group("of") or "").lower()
+    if cls == "E" and not neg and not m.group("of") and not re.search(r"\b(?:sum|total|aggregate) of$", fill):
+        # "may not exceed an amount equal to 10 percent of ...": the bound is the one before "an amount equal to"
+        amt = AMOUNT_EQ.search(left[:m.start()])
+        outer = PRE.search(left[:amt.start()] + " ") if amt else None
+        if outer and CORES[outer.group("core").lower()][1] == "M" and not outer.group("fill") and not outer.group("of"):
+            op = CORES[outer.group("core").lower()][0]
+            return (left[outer.start():].rstrip(), FLIP[op] if outer.group("neg") else op,
+                    start - (len(left) - outer.start()), note)
     return left[m.start():].rstrip(), op, start - (len(left) - m.start()), note
 
 
@@ -343,6 +368,54 @@ def body_start(text, heading):
     return pos
 
 
+ROMAN = {r: n for n, r in enumerate("i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi xvii xviii xix xx".split(), 1)}
+
+
+def _mark_key(k):
+    """The kind, rank and suffix of a paragraph mark: "(3-a)" is ("n", 3, "a"), "(B)" is ("U", 66, "")."""
+    body, _, suffix = k[1:-1].partition("-")
+    if body.isdigit():
+        return "n", int(body), suffix
+    return ("U" if body.isupper() else "l"), (ord(body) if len(body) == 1 else None), suffix
+
+
+def place(stack, mark, indent):
+    """Where a mark belongs when the printed indent cannot be trusted: (indent to use, the stack above it).
+    Some sections print every line flush left, or an old list flush left and its newer entries indented.
+    The marks still say where a line stands: "(3)" follows "(2-a)" as its sibling whatever the indent, a flush
+    "(1)" after a flush "(b)" is under it, a flush "(A)" is under the number before it and a flush "(i)" under
+    the capital before it. ("(1)" five levels under "(1-a)" does not follow it in the count: a real child.)"""
+    kind, rank, suffix = _mark_key(mark)
+    last = stack[-1] if stack else None
+    if kind == "l":
+        value = ROMAN.get(mark[1:-1])
+        if indent or not value or not last:
+            return indent, stack
+        if value == 1:
+            sub_h = stack[0][0] == 0 and stack[0][1] == "(h)"
+            return (last[0] + 2, stack) if _mark_key(last[1])[0] == "U" and not sub_h else (indent, stack)
+        j = next((j for j in range(len(stack) - 1, -1, -1) if _mark_key(stack[j][1])[0] == "l"), None)
+        if j is not None and stack[j][0] and ROMAN.get(stack[j][1][1:-1]) == value - 1:
+            return stack[j][0], stack[:j]
+        return indent, stack
+    if rank is None:
+        return indent, stack
+    j = next((j for j in range(len(stack) - 1, -1, -1) if _mark_key(stack[j][1])[0] == kind), None)
+    if j is not None:
+        _, rank2, suffix2 = _mark_key(stack[j][1])
+        if rank2 is not None and (rank - rank2 == 1 or (rank == rank2 and suffix > suffix2)) and stack[j][0] != indent:
+            return indent or stack[j][0], stack[:j]
+        return indent, stack
+    if indent == 0 and last:
+        if kind == "n" and rank == 1 and last[0] == 0 and _mark_key(last[1])[0] == "l" and len(last[1]) == 3:
+            return 2, stack
+        if kind == "U" and rank == ord("A"):
+            num = next((j for j in range(len(stack) - 1, -1, -1) if _mark_key(stack[j][1])[0] == "n"), None)
+            if num is not None:
+                return stack[num][0] + 2, stack[:num + 1]
+    return indent, stack
+
+
 def paragraphs(text, start):
     """The lines of a section: (offset of the line's first word, indent, path such as "(e)(4)(A)", end of
     the line, the "Sec. 1D " an old article's line stands under, the indent its last mark stands for)."""
@@ -364,6 +437,8 @@ def paragraphs(text, start):
                 break
             marks.append(m.group(0))
             q = m.end() + (1 if text[m.end():m.end() + 2] == " (" else 0)
+        if n and marks:
+            indent, stack = place(stack, marks[0], indent)
         stack = [(i, k) for i, k in stack if i < indent]
         for j, k in enumerate(marks):
             stack.append((indent + 2 * j, k))
@@ -403,15 +478,25 @@ def finish(q, text, line_start, post_in="", hyphen=False):
     pre = pre_comparator(text, line_start, q.start, q.klass)
     if pre and hyphen and _core_of(pre[0]) == "within":
         pre = None  # "within an 18-month period" names a window, it does not bound the 18 months
+    if not pre and q.kind in TIME and q.klass != "ordinal":
+        # "dated not earlier than the date one year before": the comparator bounds the day the period ends on
+        dm = DATE_OF.search(text[max(line_start, q.start - 30):q.start])
+        if dm and ANCHOR_BA.match(text, q.end):
+            at = q.start - len(dm.group(0)) + 1
+            p2 = pre_comparator(text, line_start, at, "ordinal")
+            if p2 and p2[1] and CORES[_core_of(p2[0])][1] in "TC":
+                pre = (text[p2[2]:q.start].rstrip(), p2[1], p2[2], "the comparator bounds the day the period ends on")
     if pre:
         q.cmp, q.op, q.start, note = pre
         add_note(q, note)
-        m = PRE.search(q.cmp + " ")
-        if q.op and m and not m.group("neg"):
+        m = PRE.search(DATE_OF.sub("", q.cmp) + " ")
+        if q.op and not (m and m.group("neg")):
             neg = NEGATED.search(text[max(line_start, q.start - 90):q.start])
             if neg and not CLAUSE.search(neg.group("rest")):
                 add_note(q, "the clause is negated before the comparator")
     post = POST.match(text, q.end) if q.klass != "date" else None
+    if not post and q.kind == "distance":
+        post = POST_DIST.match(text, q.end)  # "500 feet or nearer"
     word = post.group("w").lower() if post else post_in.split(" ")[-1] if post_in else ""
     if post:
         q.end = post.end()
@@ -542,6 +627,8 @@ def section_quantities(text, heading):
             if r and not pin:
                 q.unit, q.end = "dollars per " + r.group(1).lower(), r.end()
             finish(q, text, ls)
+            if r and pin and q.end == pin.end():  # "$2 or more each day"
+                q.unit, q.end = "dollars per " + r.group(1).lower(), r.end()
         elif um:
             kind, unit, end, pin = um
             if kind == "years" and m.group("d_main") and "," not in m.group(0) and 1700 <= value <= 2200 \
@@ -584,23 +671,92 @@ def section_quantities(text, heading):
     for q in out:
         ln = line_of(q.num)
         q.para = ln[4] + ln[2]
-        if not q.cmp and ln[1] and ITEM.fullmatch(text[ln[0]:q.start]):
-            # "an amount that is not more than: (i) $3 a month if ...": the comparator stands on the line above
-            i = bisect.bisect_right(starts, q.num) - 1
-            up = next((p for p in reversed(paras[:i]) if p[1] < ln[1]), None)
-            words = text[up[0]:up[3]].rstrip() if up else ""
-            pre = pre_comparator(words[:-1] + " ", 0, len(words), q.klass) if words.endswith(":") else None
-            if pre and pre[1] and _core_of(pre[0]) != "between" \
-                    and not re.search(r"\b(?:sum|total|aggregate|product|difference) of$", pre[0]):
-                # not "the sum of:" or "the difference between:", where the lines below are terms of one figure
-                q.cmp, q.op = pre[0] + ": ...", pre[1]
-                add_note(q, "comparator from the lead-in line above")
+        if not q.cmp and not q.op and ln[1]:
+            lead_in(q, text, paras, bisect.bisect_right(starts, q.num) - 1)
     pair_up(out, text)
+    for q in out:
+        if not q.cmp and not q.op and q.kind != "date":
+            lesser_of(q, text, line_of(q.num)[0])
     return out, paras, start
 
 
+def lead_in(q, text, paras, i):
+    """A comparator that stands on a line above the figure's own.
+    "an amount that is not more than: (i) $3 a month if ...": the figure opens its line, under the comparator.
+    "not to exceed the following amounts: (1) for the first year, $30,000;": any amount on a line under it."""
+    ln = paras[i]
+    level, direct = ln[1], True
+    own = text[ln[0]:ln[3]]
+    if SUM_TERM.search(own.rstrip()) or (i and paras[i - 1][1] >= ln[1] and SUM_TERM.search(text[paras[i - 1][0]:paras[i - 1][3]].rstrip())):
+        return  # "(A) 1.35 percent of ...; plus": a term of a sum, not the figure the line above bounds
+    for p in reversed(paras[:i]):
+        if p[1] >= level:
+            continue
+        level = p[1]
+        words = text[p[0]:p[3]].rstrip()
+        if not words.endswith(":"):
+            return
+        head = pre = None
+        if direct and ITEM.fullmatch(text[ln[0]:q.start]):
+            head, tail = words[:-1], ": ..."
+            pre = pre_comparator(head + " ", 0, len(head) + 1, q.klass)
+        f = FOLLOWING.search(words) if not pre else None
+        if f:
+            what = f.group("what").lower()
+            kinds = ("money",) if re.search(r"\b(?:amounts?|sums?|fees?)\b", what) else \
+                ("percent",) if re.search(r"\b(?:percentages?|rates?)\b", what) else \
+                ("money", "percent") if not what.strip(" ,") else ()
+            if q.kind in kinds and not re.search(r"\bwhichever is\b|\bthe (?:greater|lesser|lower|higher) of\b", own):
+                head, tail = words[:f.start()], " the following ...: ..."
+                pre = pre_comparator(head + " ", 0, len(head) + 1, q.klass)
+        if pre and pre[1] and _core_of(pre[0]) != "between" \
+                and not re.search(r"\b(?:sum|total|aggregate|product|difference) of$", pre[0]):
+            # not "the sum of:" or "the difference between:", where the lines below are terms of one figure
+            q.cmp, q.op = pre[0] + tail, pre[1]
+            add_note(q, "comparator from the lead-in line above")
+            m = PRE.search(pre[0] + " ")
+            if not (m and m.group("neg")):
+                before = head[:pre[2]]
+                neg = NEGATED.search(before[-90:])
+                if not (neg and not CLAUSE.search(neg.group("rest"))):
+                    neg = LEAD_NEG.search(before)
+                    if neg and re.search(r"\b(?:shall|may|must|will|is entitled)\b", neg.group("rest")):
+                        neg = None  # "An employer who does not file a report ... shall pay a penalty equal to:"
+                if neg and not CLAUSE.search(neg.group("rest")):
+                    add_note(q, "the clause is negated before the comparator")
+            return
+        if re.search(r"\bof:$", words):
+            return  # "the greater of:", "the sum of:": the lines below are terms of one figure
+        direct = False  # "(1) Prairie View A&M University:" is a heading; the comparator may stand further up
+
+
+def lesser_of(q, text, line_start):
+    """"limited to the lesser of the amount contributed or $2 million": the result is at most the figure."""
+    left = text[max(line_start, q.start - 320):q.start]
+    m = LESSER.search(left)
+    if not m or text[q.end:q.end + 2] == "'s":  # "the greater of one month's rent or $500"
+        return
+    at = q.start - (len(left) - m.start())
+    low = m.group("w").lower() in ("lesser", "lower", "smaller")
+    pre = pre_comparator(text, line_start, at, q.klass)
+    if pre and pre[1] and pre[1] != "=":
+        # "may not exceed the lesser of the amount contributed or $2 million": that comparator governs both terms
+        q.op = pre[1]
+        q.cmp = f"{pre[0]} the {m.group('w').lower()} of ..."
+        mm = PRE.search(pre[0] + " ")
+        if not (mm and mm.group("neg")):
+            neg = NEGATED.search(text[max(line_start, pre[2] - 90):pre[2]])
+            if neg and not CLAUSE.search(neg.group("rest")):
+                add_note(q, "the clause is negated before the comparator")
+    else:
+        q.op = "<=" if low else ">="
+        q.cmp = f"the {m.group('w').lower()} of ..."
+    add_note(q, f"a term of 'the {m.group('w').lower()} of': the result is at {'most' if low else 'least'} this figure"
+             if not (pre and pre[1] and pre[1] != "=") else f"a term of 'the {m.group('w').lower()} of'")
+
+
 def _core_of(words):
-    m = PRE.search(words + " ")
+    m = PRE.search(DATE_OF.sub("", words) + " ")
     return m.group("core").lower() if m else "more than"
 
 
@@ -644,12 +800,19 @@ def bare_number(text, m, value, s, e, ls, force):
         # the number opens its paragraph: "a county with a population of:" may be the line above
         up = text[:ls].rstrip(" \n")
         up = up[up.rfind("\n") + 1:]
-        if re.search(r"\bpopulations? of:$", up):
+        if re.search(r"\bpopulations? of:$", up) or re.search(r"\bpopulations? of:$", line_above(text, ls)):
             pop = re.match("", "")
     if pop and not is_frac:
         q = Q("population", value, "", s, e)
         finish(q, text, ls)
         q.start = min(q.start, cstart - len(pop.group(0)))
+        rng = re.match(r" (to|through) ", text[q.end:q.end + 9])
+        nxt = NUM.match(text, q.end + rng.end()) if rng and not q.op else None
+        if nxt and not nxt.group("dollar") and not match_unit(text, nxt.end()):
+            # "a population of 350,001 to 449,999": whole numbers, both ends in the bracket
+            q.cmp, q.op = f"X {rng.group(1)} Y", ">="
+            add_note(q, f"low end of 'X {rng.group(1)} Y'")
+            return q, (nxt.start(), "population", "", f"X {rng.group(1)} Y", "<=", f"high end of 'X {rng.group(1)} Y'")
         return q, None
     # the unit printed once, after the second number: "not less than two nor more than 10 years"
     el = ELIDED.match(text, e)
@@ -682,6 +845,19 @@ def bare_number(text, m, value, s, e, ls, force):
         q.unit = " ".join(words)
         q.end = u.start(1) + len(q.unit)
     return q, None
+
+
+def line_above(text, ls):
+    """The nearest line above that is indented less than the line `ls` stands on: its lead-in."""
+    b = text.rfind("\n", 0, ls) + 1
+    indent = len(text[b:ls]) - len(text[b:ls].lstrip(" "))
+    while b > 0 and indent:
+        pb = text.rfind("\n", 0, b - 1) + 1
+        line = text[pb:b - 1]
+        if line.strip() and len(line) - len(line.lstrip(" ")) < indent:
+            return line.rstrip()
+        b = pb
+    return ""
 
 
 BETWEEN_AND = re.compile(r"[^.;:\n]{0,60}? and (?=\$?\d|[a-z])")
@@ -726,11 +902,23 @@ def pair_up(qs, text):
         if OR.fullmatch(gap) and "clause is negated" in a.note and b.op and "negated" not in b.note \
                 and "carried" not in b.note:
             add_note(b, "the clause is negated before the comparator")
+        if gap == " or " and a.kind == b.kind and a.kind in ("distance", "weight", "volume", "area") \
+                and a.unit != b.unit and a.op and a.cmp and not b.cmp and not b.op:
+            # "at least 7.6 centimeters or three inches": one measure in two units
+            b.op = a.op
+            add_note(b, f"the same measure in another unit: '{a.cmp}' carried")
+            if "clause is negated" in a.note:
+                add_note(b, "the clause is negated before the comparator")
         joined = CONJ.fullmatch(gap) or OR.fullmatch(gap) or (
-            gap == " " and re.match(r"(?:nor|or|and|but) ", b.cmp, re.I))
+            gap in (" ", ", ") and re.match(r"(?:nor|or|and|but) ", b.cmp, re.I))
         if a.kind == "population" and b.kind == "count" and joined and b.cmp \
                 and (not b.unit or b.value >= 1000 or b.unit.startswith("inhabitants")):
             b.kind = b.klass = "population"
+            keep = "inhabitants" if b.unit.startswith("inhabitants") else ""
+            if b.unit != keep and text[b.end - len(b.unit):b.end] == b.unit:
+                # "nor more than 13,938 according to the last preceding Federal Census"
+                b.end -= len(b.unit) - len(keep) + (0 if keep else 1)
+                b.unit = keep
 
 
 # ---------------------------------------------------------------- reports

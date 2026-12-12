@@ -378,13 +378,13 @@ Lean data by `#guard` in `TxLaw/Quantities/Check.lean`.
 
 | | |
 |---|---|
-| Quantities * | 88,639 |
-| Sections with at least one | 36,414 of 123,382 |
-| ...days 16,789 · years 13,201 · counts 12,285 · money 11,360 · dates 11,178 · percent 7,329 * | |
-| ...population 3,188 · months 2,820 · ages 2,654 · distance 2,314 · hours 1,662 · fractions 1,551 · other 2,308 * | |
-| With a comparator (`<=` 23,086 · `>=` 20,984 · `>` 8,036 · `<` 6,860 · `=` 2,244) * | 61,210 |
+| Quantities * | 88,712 |
+| Sections with at least one | 36,415 of 123,382 |
+| ...days 16,789 · years 13,201 · counts 12,240 · money 11,360 · dates 11,178 · percent 7,329 * | |
+| ...population 3,290 · months 2,820 · ages 2,654 · distance 2,327 · hours 1,662 · fractions 1,551 · other 2,311 * | |
+| With a comparator (`<=` 23,609 · `>=` 21,182 · `>` 8,060 · `<` 6,869 · `=` 2,169) * | 61,889 |
 | Defined terms ("In this chapter, X means ...") | 31,923 in 10,021 sections |
-| ...scoped to a chapter 16,457 · section 6,871 · subchapter 5,017 · other 2,835 · unstated 743 | |
+| ...scoped to a chapter 16,457 · section 6,874 · subchapter 5,017 · other 2,843 · unstated 732 | |
 
 The Lean data (`TxLaw/Quantities/<CODE>.lean`, all 31 codes, 6.9 MB) holds each
 quantity with its chapter, section, kind, value as a fraction, comparator and
@@ -401,9 +401,9 @@ below is reported that was not read against the text
 | Ladders of bands with a gap or overlap (`ladder-faults.csv`; 106 ladders checked) | 12 | 12 | 8, in 4 sections |
 | Ranges no value can satisfy (`impossible-ranges.csv`) | 1 | 1 | 0 |
 | One figure, comparators that leave it on neither side (`comparator-conflicts.csv`) | 100 | 100 | 48, and 2 that turn on how an age is counted |
-| One figure, comparators that put it on both sides | 127 | 127 | 10, in 8 sections |
-| One figure, inclusive in one place and exclusive in another | 167 | 167 | 20 |
-| One figure, three or more comparators | 53 | 53 | 6 |
+| One figure, comparators that put it on both sides | 133 | 133 | 15, in 10 sections |
+| One figure, inclusive in one place and exclusive in another | 168 | 168 | 20 |
+| One figure, three or more comparators | 54 | 54 | 7 |
 | One term, two wordings, one scope (`definition-clashes.csv`) | 21 | 21 | 19 |
 
 The four ladders:
@@ -430,18 +430,21 @@ exactly 1,000 cubic feet per second in the Red River Compact, Water Code
 § 46.013) and 20 dates, where one rule runs "before" a day and the other
 "after" it.
 
-Most of the 10 "both sides" rows are bands that share an end: a license expired
+Most of the 15 "both sides" rows are bands that share an end: a license expired
 exactly 90 days, or exactly 180, is under two renewal rules in Water Code
 § 37.006; recent work experience of exactly 18 months gives a 12-month and a
 24-month limit on assistance in Human Resources Code § 31.0065; a credential
 requiring exactly 50 hours of training pays $250 and $500 in Labor Code
-§ 317.006. One is of another kind: Occupations Code § 1201.206(h) lets the
+§ 317.006; a cemetery may not stand within one mile of a municipality of "5,000
+to 25,000" or two miles of one of "25,000 to 50,000", and so on up to 200,000
+(Health and Safety Code § 711.008(a), four rows; the wider ban governs). One is
+of another kind: Occupations Code § 1201.206(h) lets the
 department assess a late fee of "at least $100" and prescribes a legend that
-says the fee is "up to one hundred dollars". Of the 117 rows that are not a
-fault, 102 set figures for different things and 15 are one measure where the two
+says the fee is "up to one hundred dollars". Of the 118 rows that are not a
+fault, 103 set figures for different things and 15 are one measure where the two
 rules agree at the figure.
 
-The 26 confirmed rows of the last two reports are places where one rule states
+The 27 confirmed rows of the last two reports are places where one rule states
 its own figure two ways. Twelve are a deadline "not later than" a day whose
 consequence falls on what is not done "before" that day: under Government Code
 § 2001.142 an agency may rule on a motion "not later than the 10th day", and the
@@ -453,7 +456,9 @@ are a definition and its use: an "electric bicycle" has a top assisted speed of
 28 it is an electric bicycle of no class (Transportation Code § 664.001). And
 some are bands that leave the figure out: an exemption for a holder of "more
 than 50 percent" of an insurer and another for a holder of "less than 50
-percent" (Insurance Code § 823.164). A further 35 rows are one measure worded
+percent" (Insurance Code § 823.164), or a chapter that applies in a county of
+"less than 100,000" and of "more than 100,000 and less than 150,000" (Health
+and Safety Code § 314A.002). A further 35 rows are one measure worded
 inclusively in one rule and exclusively in another, such as a dependent child
 "younger than 26" and a ward "26 years of age or younger" (Insurance Code
 § 1551.004); they are marked as worded differently, not as faults.
@@ -464,14 +469,15 @@ one is a term defined twice in one list (Government Code § 466.002,
 "director"), nine are a subdivision printed twice with different words, and
 nine are two sections under one number.
 
-**Measured error rate.** Five random samples, 680 quantity rows and 340
+**Measured error rate.** Six random samples, 880 quantity rows and 440
 definition rows, were read against the text and the parser was fixed after
-each. A sixth sample was then drawn from the parser as committed and nothing
-was fixed after it: 15 of 200 quantity rows (7.5%; 95% interval 4.6% to 12.0%)
-and 0 of 100 definition rows (95% upper bound 3.7%) had a fault. No value was
-wrong. Eight rows lack a comparator the text states, three give a population as
-a count, two do not note a negation, one drops "each day" and one has the wrong
-paragraph.
+each; the sixth found 15 faults in 200 quantity rows (7.5%). A seventh sample
+was then drawn from the parser as it stands and nothing was fixed after it: 4
+of 200 quantity rows (2.0%; 95% interval 0.8% to 5.0%) and 2 of 100 definition
+rows (2.0%; 0.6% to 7.0%) had a fault. One value is wrong ("Four Thousand, Two
+Hundred Dollars" read as $200), three rows lack a comparator the text states,
+and two definitions have the wrong scope. Counting seven borderline rows as
+faults would give 11 of 200 (5.5%).
 `results/quantities/SAMPLE-CHECK.md` has every round, every verdict and what the
 parser still misses: negation of a whole clause is noted and not applied, fee
 tables are not in the derived text, and dates without a year, clock times and

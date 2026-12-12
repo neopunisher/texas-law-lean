@@ -557,7 +557,7 @@ def q1 : List Quantity := [
   ⟨103, 1, 0x313135352e303032, .percent, 5, 1, .le, "five percent"⟩,
   ⟨103, 2, 0x313135352e303033, .percent, 5, 1, .none, "five percent"⟩,
   ⟨103, 2, 0x313135352e303033, .percent, 5, 1, .none, "five percent"⟩,
-  ⟨103, 4, 0x313135352e303035, .percent, 5, 1, .eq, "equal to five percent"⟩,
+  ⟨103, 4, 0x313135352e303035, .percent, 5, 1, .le, "not exceed an amount equal to five percent"⟩,
   ⟨103, 4, 0x313135352e303035, .percent, 5, 1, .none, "five percent"⟩,
   ⟨103, 9, 0x313135352e303533, .fraction, 1, 3, .le, "not to exceed one-third"⟩,
   ⟨103, 9, 0x313135352e303533, .fraction, 1, 3, .gt, "exceeds one-third"⟩,
