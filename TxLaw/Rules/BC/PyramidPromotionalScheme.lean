@@ -39,25 +39,17 @@ namespace TxLaw.Rules.BC.PyramidPromotionalScheme
 
 /-! ## 1. Types -/
 
-/-- A calendar date. Valid when `1 ≤ month ≤ 12` and `1 ≤ day ≤ 31`. -/
-structure Date where
-  year : Nat
-  month : Nat
-  day : Nat
+/-- What a product may be "clearly disclosed" to be "sold as". (b), second sentence -/
+inductive SpecialItem where
+  | nonreturnable | discontinued | seasonal | specialPromotion
   deriving DecidableEq, Repr
-
-/-- Order key: later valid dates have larger keys. -/
-def Date.key (d : Date) : Nat := (d.year * 13 + d.month) * 32 + d.day
-
-/-- `a` is on or before `b`. -/
-def onOrBefore (a b : Date) : Bool := a.key ≤ b.key
 
 /-- A seller's agreement to buy back what a purchaser bought. (b) -/
 structure Agreement where
   /-- (b): "an enforceable agreement" -/ enforceable : Bool := true
   /-- (b): "by the seller" -/ bySeller : Bool := true
   /-- (b): "on written request of the purchaser" -/ onWrittenRequest : Bool := true
-  /-- (b): the last date on which the seller is still bound to repurchase -/ lastDay : Date
+  /-- (b): the last date on which the seller is still bound to repurchase -/ lastDay : Day
   /-- (b): the repurchase price, in cents, for the products of this purchase -/ price : Nat
   /-- (b): covers "all unencumbered products" in unused resalable condition still marketed -/
   coversMarketed : Bool := true
@@ -67,16 +59,18 @@ structure Agreement where
 
 /-- A purchase of a product by a participant. (a)(2)(A)–(B), (b) -/
 structure Purchase where
-  /-- (b): "the purchaser's date of purchase" -/ date : Date
+  /-- (b): "the purchaser's date of purchase" -/ date : Day
   /-- (b): "the amount actually paid by the purchaser", in cents -/ paid : Nat
   /-- (b): "any consideration received by the purchaser for purchase of the products", cents -/
   receivedForPurchase : Nat := 0
   /-- (a)(2)(A): "furnished at cost" -/ atCost : Bool := false
   /-- (a)(2)(A): "to be used in making a sale" -/ usedInMakingSale : Bool := false
   /-- (a)(2)(A): bought for resale -/ forResale : Bool := true
-  /-- (b), second sentence: "clearly disclosed" as a nonreturnable, discontinued,
-  seasonal, or special promotion item -/
-  disclosedSpecial : Bool := false
+  /-- (b), second sentence: what, "before the purchaser purchased the product it
+  was clearly disclosed to the purchaser that the product was sold as": "a
+  nonreturnable, discontinued, seasonal, or special promotion item". `none` if
+  nothing was. -/
+  disclosedAs : Option SpecialItem := none
   /-- (a)(2)(B): the repurchase agreement, if any -/ agreement : Option Agreement := none
   deriving DecidableEq, Repr
 
@@ -142,12 +136,11 @@ The section is silent. Government Code § 311.005(12) defines "year" as "12
 consecutive months", and § 311.014(c) ends a period of months on the last day of
 a short month; this follows them by analogy ("anniversary" is not "year"). The
 other reading, March 1, is `anniversaryMarch1`. -/
-def anniversary (d : Date) : Date :=
-  if d.month = 2 ∧ d.day = 29 then ⟨d.year + 1, 2, 28⟩ else ⟨d.year + 1, d.month, d.day⟩
+def anniversary (d : Day) : Day := plusYears d 1
 
 /-- The other reading of the anniversary of February 29: March 1. -/
-def anniversaryMarch1 (d : Date) : Date :=
-  if d.month = 2 ∧ d.day = 29 then ⟨d.year + 1, 3, 1⟩ else ⟨d.year + 1, d.month, d.day⟩
+def anniversaryMarch1 (d : Day) : Day :=
+  if d.ymd.2 = (2, 29) then date (d.ymd.1 + 1) 3 1 else plusYears d 1
 
 /-- (a)(1): "Compensation" means "payment of money, a financial benefit, or
 another thing of value", but "does not include payment based on sale of a product
@@ -161,7 +154,7 @@ def bForm (a : Agreement) : Bool := a.enforceable && a.bySeller && a.onWrittenRe
 
 /-- (b): the seller repurchases "not later than the first anniversary of the
 purchaser's date of purchase", so the agreement must still bind on that day. -/
-def bWindow (a : Agreement) (p : Purchase) : Bool := onOrBefore (anniversary p.date) a.lastDay
+def bWindow (a : Agreement) (p : Purchase) : Bool := anniversary p.date ≤ a.lastDay
 
 /-- (b): "not less than 90 percent of the amount actually paid ..., less any
 consideration received by the purchaser for purchase of the products".
@@ -180,7 +173,7 @@ def priceOkNet (a : Agreement) (p : Purchase) : Bool :=
 condition", and by the second sentence also products "no longer marketed by the
 seller", unless "clearly disclosed" as nonreturnable or special. -/
 def bScope (a : Agreement) (p : Purchase) : Bool :=
-  a.coversMarketed && (a.coversDiscontinued || p.disclosedSpecial)
+  a.coversMarketed && (a.coversDiscontinued || p.disclosedAs.isSome)
 
 /-- (b): the agreement qualifies as a repurchase agreement for (a)(2)(B). -/
 def b (a : Agreement) (p : Purchase) : Bool :=
@@ -192,9 +185,10 @@ structure Item where
   /-- (b): "in an unused, commercially resalable condition" ("otherwise", if discontinued) -/
   unusedResalable : Bool := true
   /-- (b): the seller still markets the product -/ stillMarketed : Bool := true
-  /-- (b): clearly disclosed before purchase as a special item -/ disclosedSpecial : Bool := false
-  /-- (b): date of purchase -/ purchasedOn : Date
-  /-- (b): date of the written request and return -/ returnedOn : Date
+  /-- (b): what it was clearly disclosed before purchase to be sold as -/
+  disclosedAs : Option SpecialItem := none
+  /-- (b): date of purchase -/ purchasedOn : Day
+  /-- (b): date of the written request and return -/ returnedOn : Day
   deriving DecidableEq, Repr
 
 /-- (b), second sentence: a product "no longer marketed by the seller is
@@ -202,7 +196,7 @@ considered resalable if" otherwise unused and resalable "and is returned ... not
 later than the first anniversary", "except" if clearly disclosed as special. -/
 def b2Resalable (i : Item) : Bool :=
   i.unusedResalable &&
-    (i.stillMarketed || (onOrBefore i.returnedOn (anniversary i.purchasedOn) && !i.disclosedSpecial))
+    (i.stillMarketed || (i.returnedOn ≤ anniversary i.purchasedOn && i.disclosedAs.isNone))
 
 /-- (a)(2)(A): "a purchase of a product furnished at cost to be used in making a
 sale and not for resale". -/
@@ -310,8 +304,8 @@ for the purchase: 90 percent then less is $800; 90 percent of the net is $810.
 A promise of $805 meets the first and not the second. -/
 theorem price_readings_differ :
     ∃ (a : Agreement) (p : Purchase), bPrice a p = true ∧ priceOkNet a p = false :=
-  ⟨{ lastDay := ⟨2026, 1, 1⟩, price := 805_00 },
-   { date := ⟨2025, 1, 1⟩, paid := 1_000_00, receivedForPurchase := 100_00 },
+  ⟨{ lastDay := date 2026 1 1, price := 805_00 },
+   { date := date 2025 1 1, paid := 1_000_00, receivedForPurchase := 100_00 },
    by simp [bPrice, priceOkNet]⟩
 
 /-- The net reading is the stricter: any price it accepts, the chosen reading accepts. -/
@@ -325,20 +319,24 @@ bought March 15, 2025, an agreement ending March 14, 2026 fails the window and
 one ending March 15, 2026 meets it; bought March 1, 2025, an agreement ending
 February 28, 2026 fails and one ending March 1, 2026 meets it. -/
 theorem window_exact_at_anniversary (a : Agreement) (p q : Purchase)
-    (hp : p.date = ⟨2025, 3, 15⟩) (hq : q.date = ⟨2025, 3, 1⟩) :
-    bWindow { a with lastDay := ⟨2026, 3, 14⟩ } p = false ∧
-    bWindow { a with lastDay := ⟨2026, 3, 15⟩ } p = true ∧
-    bWindow { a with lastDay := ⟨2026, 2, 28⟩ } q = false ∧
-    bWindow { a with lastDay := ⟨2026, 3, 1⟩ } q = true := by
+    (hp : p.date = date 2025 3 15) (hq : q.date = date 2025 3 1) :
+    bWindow { a with lastDay := date 2026 3 14 } p = false ∧
+    bWindow { a with lastDay := date 2026 3 15 } p = true ∧
+    bWindow { a with lastDay := date 2026 2 28 } q = false ∧
+    bWindow { a with lastDay := date 2026 3 1 } q = true := by
   simp only [bWindow, hp, hq]
   decide
 
 /-- **The two readings of a leap-day anniversary differ.** Bought February 29,
 2024, under an agreement that binds through February 28, 2025. -/
 theorem leap_day_anniversaries_differ :
-    onOrBefore (anniversary ⟨2024, 2, 29⟩) ⟨2025, 2, 28⟩ = true ∧
-    onOrBefore (anniversaryMarch1 ⟨2024, 2, 29⟩) ⟨2025, 2, 28⟩ = false := by
-  simp [onOrBefore, anniversary, anniversaryMarch1, Date.key]
+    anniversary (date 2024 2 29) ≤ date 2025 2 28 ∧
+    ¬ anniversaryMarch1 (date 2024 2 29) ≤ date 2025 2 28 := by
+  decide
+
+-- On any other day the two readings name the same day.
+example : anniversary (date 2024 2 28) = anniversaryMarch1 (date 2024 2 28) ∧
+    anniversary (date 2024 3 1) = anniversaryMarch1 (date 2024 3 1) := by decide
 
 /-- **Sales aids bought at cost are not consideration** under (a)(2)(A), with or
 without a repurchase agreement. -/
@@ -356,25 +354,38 @@ theorem inventory_is_consideration (p : Purchase) (h1 : p.forResale = true)
 /-- $1,000 of inventory bought March 15, 2025, under an agreement binding through
 March 15, 2026, at a repurchase price of `price` cents. -/
 def stock (price : Nat) : Purchase :=
-  { date := ⟨2025, 3, 15⟩, paid := 1_000_00, agreement := some { lastDay := ⟨2026, 3, 15⟩, price := price } }
+  { date := date 2025 3 15, paid := 1_000_00,
+    agreement := some { lastDay := date 2026 3 15, price := price } }
 
 -- **90 percent is exact.** At $900 the inventory is not consideration; at $899.99 it is.
 example : a2 (.purchase (stock 900_00)) = false ∧ a2 (.purchase (stock 899_99)) = true := by
-  simp [stock, a2, a2A, a2B, b, bForm, bWindow, bPrice, bScope, onOrBefore, anniversary, Date.key]
+  decide
 
 /-- An agreement that drops discontinued products fails (b) unless the purchaser
 was told before buying that the item was nonreturnable or special. -/
-example : b { lastDay := ⟨2026, 3, 15⟩, price := 900_00, coversDiscontinued := false }
-      { date := ⟨2025, 3, 15⟩, paid := 1_000_00 } = false ∧
-    b { lastDay := ⟨2026, 3, 15⟩, price := 900_00, coversDiscontinued := false }
-      { date := ⟨2025, 3, 15⟩, paid := 1_000_00, disclosedSpecial := true } = true := by
-  simp [b, bForm, bWindow, bPrice, bScope, onOrBefore, anniversary, Date.key]
+example : b { lastDay := date 2026 3 15, price := 900_00, coversDiscontinued := false }
+      { date := date 2025 3 15, paid := 1_000_00 } = false ∧
+    b { lastDay := date 2026 3 15, price := 900_00, coversDiscontinued := false }
+      { date := date 2025 3 15, paid := 1_000_00, disclosedAs := some .seasonal } = true := by
+  decide
+
+/-- A discontinued product returned on the first anniversary is resalable; a day
+later it is not; nor if it was disclosed as nonreturnable. -/
+example :
+    b2Resalable { stillMarketed := false, purchasedOn := date 2025 3 15,
+                  returnedOn := date 2026 3 15 } = true ∧
+    b2Resalable { stillMarketed := false, purchasedOn := date 2025 3 15,
+                  returnedOn := date 2026 3 16 } = false ∧
+    b2Resalable { stillMarketed := false, purchasedOn := date 2025 3 15,
+                  returnedOn := date 2026 3 15, disclosedAs := some .nonreturnable } = false := by
+  decide
 
 /-- The disclosure exception in (b)'s second sentence reaches only products the
 seller no longer markets: a product still marketed is resalable whatever was
 disclosed. -/
-theorem disclosure_only_for_discontinued (i : Item) (h : i.stillMarketed = true) :
-    b2Resalable i = b2Resalable { i with disclosedSpecial := !i.disclosedSpecial } := by
+theorem disclosure_only_for_discontinued (i : Item) (h : i.stillMarketed = true)
+    (x : Option SpecialItem) :
+    b2Resalable i = b2Resalable { i with disclosedAs := x } := by
   simp [b2Resalable, h]
 
 /-- **Time and effort alone never make a pyramid** (a)(2)(C): a plan where

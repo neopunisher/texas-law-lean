@@ -25,6 +25,8 @@ What the text leaves open is stated, not settled quietly:
   (d) loses (a) as well (`g_eligibility_not_claim`). Whether (a) comes back when
   (i) lets (d) be disregarded is not said; it does not here (`i_with_g`).
 * (b) and (c) say "adult"; (d) and (n) say "individual" (`individual_is_not_adult`).
+  The section does not define "adult"; it is computed from age, 18 or older
+  (`Claimant.adult`, `CaseLaw.adultIsEighteen`).
 * The dollar amounts can exceed the value of the home
   (`deduction_can_go_below_zero`).
 * (b) names six former Education Code chapters; Education Code § 11.301, which
@@ -81,27 +83,35 @@ structure TaxingUnit where
 
 /-- What (q) asks about a surviving spouse, for one property and one taxing unit. -/
 structure Survivor where
-  /-- (q): the deceased spouse qualified "for an exemption under Subsection (d)
-  for the residence homestead of a person 65 or older" from this unit. -/
-  deceasedQualifiedElderly : Bool := true
+  /-- (q): the deceased spouse's age at death, in completed years. (q) carries
+  over only the exemption "under Subsection (d) for the residence homestead of
+  a person 65 or older", not the one (d) gives a disabled individual. -/
+  deceasedAge : Nat
   /-- (q): the amount "of the exemption for which the deceased spouse qualified". -/
   deceasedAmount : Cents
-  /-- (q)(1): "died in a year in which the deceased spouse qualified for the exemption" -/
+  /-- (q)(1): "died in a year in which the deceased spouse qualified for the
+  exemption": age apart, the unit had adopted it and the property was the
+  deceased's residence homestead that year. -/
   diedInQualifyingYear : Bool := true
   /-- (q)(2): the surviving spouse's age "when the deceased spouse died". -/
   ageAtDeath : Nat
-  /-- (q)(3): the property was the survivor's residence homestead at the death
-  "and remains" so. -/
-  homesteadThenAndNow : Bool := true
+  /-- (q)(3): "the property was the residence homestead of the surviving spouse
+  when the deceased spouse died". -/
+  homesteadAtDeath : Bool := true
+  /-- (q)(3): "and remains the residence homestead of the surviving spouse". -/
+  remainsHomestead : Bool := true
   deriving DecidableEq, Repr
 
 /-- The person claiming, for one residence homestead in one year. -/
 structure Claimant where
-  /-- (a) "a family or single adult"; (b), (c) "an adult". -/
-  adult : Bool := true
+  /-- (a): the claim is that of "a family". (a) gives its exemption to "a
+  family or single adult", so this matters only where the claimant is not an
+  adult. -/
+  family : Bool := false
   /-- (m)(1): under a disability for purposes of federal disability insurance benefits. -/
   disabled : Bool := false
-  /-- Age in whole years, as of whatever date eligibility is tested. (c), (d) -/
+  /-- Age in completed years, as of whatever date eligibility is tested.
+  (a)–(d) -/
   age : Nat := 40
   /-- (h), second sentence: which exemption a disabled person 65 or older
   chooses "if a taxing unit has adopted both". -/
@@ -123,10 +133,20 @@ structure Claimant where
 Amounts are in cents. Results are typed `Nat`, which is what Core's `Cents`
 abbreviates, so that `omega` can read them. -/
 
+/-- "An adult", (b) and (c); "single adult", (a). **A choice:** § 11.13 does
+not define the word. It is read as a person who has reached "the age of
+majority in this state", which "is 18 years" (Civil Practice and Remedies Code
+§ 129.001); a younger person who is married or whose disabilities of minority
+were removed is not counted (`CaseLaw.adultIsEighteen`). -/
+def Claimant.adult (p : Claimant) : Bool := 18 ≤ p.age
+
+/-- (a): "A family or single adult". An adult is one or belongs to the other. -/
+def familyOrSingleAdult (p : Claimant) : Bool := p.family || p.adult
+
 /-- (a): "A family or single adult is entitled to an exemption from taxation
 for the county purposes authorized in Article VIII, Section 1-a ... of $3,000". -/
 def a (l : Levy) (p : Claimant) : Nat :=
-  if l = .countyRoadFlood && p.adult then 3_000_00 else 0
+  if l = .countyRoadFlood && familyOrSingleAdult p then 3_000_00 else 0
 
 /-- The former Education Code chapters named in (b). -/
 def formerChaptersInB : List Nat := [17, 18, 25, 26, 27, 28]
@@ -196,7 +216,7 @@ def d (u : TaxingUnit) (p : Claimant) : Nat :=
 entitled to take only the exemption authorized as provided by Subsection (d)".
 True when (a) is displaced. The test is eligibility, not whether (d) is claimed. -/
 def g (u : TaxingUnit) (p : Claimant) : Bool :=
-  u.levy = .countyRoadFlood && p.adult && dEligible u p
+  u.levy = .countyRoadFlood && familyOrSingleAdult p && dEligible u p
 
 /-- (n): "a percentage of the appraised value ... If the percentage set by the
 taxing unit produces an exemption in a tax year of less than $5,000 when
@@ -214,10 +234,14 @@ def nLawful (u : TaxingUnit) : Bool :=
   | none => true
   | some pct => pct ≤ 20
 
+/-- (q), opening words: the deceased spouse's exemption was the one (d) gives
+"for the residence homestead of a person 65 or older". -/
+def deceasedQualifiedElderly (s : Survivor) : Bool := 65 ≤ s.deceasedAge
+
 /-- (q)(1)–(3), with the opening words of (q). -/
 def qConditions (s : Survivor) : Bool :=
-  s.deceasedQualifiedElderly && s.diedInQualifyingYear && 55 ≤ s.ageAtDeath
-    && s.homesteadThenAndNow
+  deceasedQualifiedElderly s && s.diedInQualifyingYear && 55 ≤ s.ageAtDeath
+    && s.homesteadAtDeath && s.remainsHomestead
 
 /-- (r): "An individual who receives an exemption under Subsection (d) is not
 entitled to an exemption under Subsection (q)." True when (q) is barred.
@@ -255,21 +279,25 @@ def total (u : TaxingUnit) (p : Claimant) (value : Nat) : Nat :=
 /-- (i): the assessor and collector "may disregard the exemptions authorized by
 Subsection (b), (c), (d), or (n)" for a tax pledged to a debt, if (1) "prior to
 adoption of the exemption, the unit pledged the taxes for the payment of a debt"
-and (2) "granting the exemption would impair the obligation of the contract". -/
-def i (pledgedBeforeAdoption wouldImpairContract : Bool) : Bool :=
-  pledgedBeforeAdoption && wouldImpairContract
+and (2) "granting the exemption would impair the obligation of the contract".
+`pledged` is the day the unit pledged the taxes, `adopted` the day the
+exemption was adopted. -/
+def i (pledged adopted : Day) (wouldImpairContract : Bool) : Bool :=
+  pledged < adopted && wouldImpairContract
 
 /-- The exemptions from a tax pledged for payment of debt. When (i) holds, the
 assessor is taken to use it, and only what (i) does not name is left: (a) and
-(q). Otherwise this is `total`.
+(q). Otherwise this is `total`. One day of adoption and one finding of
+impairment stand for all four exemptions (i) names; where they were adopted on
+different days, `i` answers for each.
 **A choice:** (g) still displaces (a) when (d) is disregarded. (g) tests
 eligibility for both, and the assessor's disregard of (d) does not change
 eligibility, so a person eligible for (d) has nothing left under (a) either.
 The other reading, that (a) revives because (d) is not deducted, would give
 `a u.levy p` in that case; the section does not say which (`i_with_g`). -/
 def totalIfDisregarded (u : TaxingUnit) (p : Claimant) (value : Nat)
-    (pledgedBeforeAdoption wouldImpairContract : Bool) : Nat :=
-  if i pledgedBeforeAdoption wouldImpairContract then
+    (pledged adopted : Day) (wouldImpairContract : Bool) : Nat :=
+  if i pledged adopted wouldImpairContract then
     (if p.otherHomesteadThisYear then 0 else (if g u p then 0 else a u.levy p) + q u p)
   else total u p value
 
@@ -284,7 +312,7 @@ def taxable (u : TaxingUnit) (p : Claimant) (value : Nat) : Nat := value - total
 def cites : List (Code × String) :=
   [(.TX, "11.13"), (.TX, "1.04"), (.TX, "11.42"), (.TX, "11.43"), (.TX, "23.19"),
    (.ED, "11.301"), (.CN, "8.1-a"), (.CN, "8.1-b"), (.GV, "311.027"), (.BO, "1.052"),
-   (.BO, "251.001"), (.BO, "251.003")]
+   (.BO, "251.001"), (.BO, "251.003"), (.CP, "129.001"), (.FA, "1.104")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -322,7 +350,7 @@ theorem school_total_200000 (p : Claimant) (ha : p.adult = true)
 for someone 65 or older, being disabled as well changes nothing under (c). -/
 theorem c_once (l : Levy) (p : Claimant) (h : 65 ≤ p.age) :
     c l { p with disabled := true } = c l { p with disabled := false } := by
-  cases l <;> simp [c, disabledOr65, h]
+  cases l <;> simp [c, disabledOr65, Claimant.adult, h]
 
 /-- The amount (e) fixes is never below $3,000 and never below what was specified. -/
 theorem e_floor (s : Nat) : 3_000_00 ≤ e s ∧ s ≤ e s := by
@@ -469,7 +497,13 @@ theorem individual_is_not_adult :
     ∃ (u : TaxingUnit) (p : Claimant), p.adult = false ∧ b u.levy p + c u.levy p = 0
       ∧ d u p = 10_000_00 ∧ n u 300_000_00 = 60_000_00 :=
   ⟨{ levy := .school none, disabled := some 10_000_00, percent := some 20 },
-   { adult := false, disabled := true, age := 16 }, by decide⟩
+   { disabled := true, age := 16 }, by decide⟩
+
+/-- **"Adult" is an age.** At 17 nothing under (b); at 18, $140,000. A family's
+claim reaches (a) whatever the claimant's age; (b) has no such words. -/
+example : b (.school none) { age := 17 } = 0 ∧ b (.school none) { age := 18 } = 140_000_00 ∧
+    a .countyRoadFlood { age := 17 } = 0 ∧ a .countyRoadFlood { age := 17, family := true } = 3_000_00 ∧
+    b (.school none) { age := 17, family := true } = 0 := by decide
 
 /-- (q) carries over only the local exemption under (d), not (c); the tax
 ceiling of § 11.26 is a separate matter and not modelled. A couple in a
@@ -478,12 +512,24 @@ $210,000 exempt; the 60-year-old surviving spouse has $150,000. -/
 theorem q_carries_d_not_c :
     let u : TaxingUnit := { levy := .school none, elderly := some 10_000_00 }
     fixedPart u { age := 70 } = 210_000_00 ∧
-    fixedPart u { age := 60, survivor := some { deceasedAmount := 10_000_00, ageAtDeath := 60 } }
+    fixedPart u { age := 60, survivor := some { deceasedAge := 72, deceasedAmount := 10_000_00, ageAtDeath := 60 } }
       = 150_000_00 := by decide
 
 /-- (q)(2): a surviving spouse who was 54 at the death gets nothing under (q). -/
 example : q { elderly := some 10_000_00 }
-    { age := 60, survivor := some { deceasedAmount := 10_000_00, ageAtDeath := 54 } } = 0 := by
+    { age := 60, survivor := some { deceasedAge := 72, deceasedAmount := 10_000_00, ageAtDeath := 54 } }
+      = 0 := by
+  decide
+
+/-- (q), opening words: the exemption carried over is the one for "a person 65
+or older". A spouse who died at 64, having had the unit's exemption as a
+disabled individual, leaves nothing under (q); one who died at 65 does. -/
+example :
+    let u : TaxingUnit := { elderly := some 10_000_00, disabled := some 10_000_00 }
+    q u { age := 60, survivor := some { deceasedAge := 64, deceasedAmount := 10_000_00, ageAtDeath := 60 } }
+      = 0 ∧
+    q u { age := 60, survivor := some { deceasedAge := 65, deceasedAmount := 10_000_00, ageAtDeath := 60 } }
+      = 10_000_00 := by
   decide
 
 /-- **(g) names (a) and (d), not (q).** In a county that adopted $10,000 for the
@@ -495,7 +541,7 @@ them as different exemptions. -/
 theorem g_does_not_name_q :
     let u : TaxingUnit := { levy := .countyRoadFlood, elderly := some 10_000_00 }
     fixedPart u { age := 70 } = 10_000_00 ∧
-    fixedPart u { age := 60, survivor := some { deceasedAmount := 10_000_00, ageAtDeath := 60 } }
+    fixedPart u { age := 60, survivor := some { deceasedAge := 72, deceasedAmount := 10_000_00, ageAtDeath := 60 } }
       = 13_000_00 := by decide
 
 /-- **(i) names (b), (c), (d) and (n), not (q).** For a tax pledged to an older
@@ -503,12 +549,22 @@ debt, the 70-year-old owner's $10,000 under (d) may be disregarded; the
 surviving spouse's equal exemption under (q) is not on the list. -/
 theorem i_does_not_name_q :
     let u : TaxingUnit := { elderly := some 10_000_00 }
-    totalIfDisregarded u { age := 70 } 200_000_00 true true = 0 ∧
-    totalIfDisregarded u { age := 70 } 200_000_00 true false = 10_000_00 ∧
+    let pledged := date 1995 6 1
+    let adopted := date 2003 1 1
+    totalIfDisregarded u { age := 70 } 200_000_00 pledged adopted true = 0 ∧
+    totalIfDisregarded u { age := 70 } 200_000_00 pledged adopted false = 10_000_00 ∧
     totalIfDisregarded u
-      { age := 60, survivor := some { deceasedAmount := 10_000_00, ageAtDeath := 60 } }
-      200_000_00 true true
+      { age := 60, survivor := some { deceasedAge := 72, deceasedAmount := 10_000_00, ageAtDeath := 60 } }
+      200_000_00 pledged adopted true
       = 10_000_00 := by decide
+
+/-- (i)(1): "prior to adoption of the exemption". Taxes pledged the day before
+the exemption was adopted may be collected without it; taxes pledged on the day
+of adoption, or after, may not. -/
+example : i (date 2002 12 31) (date 2003 1 1) true = true ∧
+    i (date 2003 1 1) (date 2003 1 1) true = false ∧
+    totalIfDisregarded { elderly := some 10_000_00 } { age := 70 } 200_000_00
+      (date 2003 1 1) (date 2003 1 1) true = 10_000_00 := by decide
 
 /-- (i) with (g), the recorded choice in `totalIfDisregarded`. For a § 1-a county
 tax pledged to an older debt, a 70-year-old in a county with $10,000 for the
@@ -516,8 +572,9 @@ elderly has nothing exempt when (d) is disregarded, not the $3,000 under (a);
 someone under 65 keeps the $3,000. -/
 theorem i_with_g :
     let u : TaxingUnit := { levy := .countyRoadFlood, elderly := some 10_000_00 }
-    totalIfDisregarded u { age := 70 } 200_000_00 true true = 0 ∧
-    totalIfDisregarded u { age := 50 } 200_000_00 true true = 3_000_00 := by decide
+    totalIfDisregarded u { age := 70 } 200_000_00 (date 1995 6 1) (date 2003 1 1) true = 0 ∧
+    totalIfDisregarded u { age := 50 } 200_000_00 (date 1995 6 1) (date 2003 1 1) true
+      = 3_000_00 := by decide
 
 /-- (g) tests eligibility, not claiming: "An individual who is eligible for both
 exemptions is entitled to take only the exemption authorized as provided by
@@ -536,7 +593,7 @@ disabled-person exemption under (d) from a city. The county adopted $10,000 unde
 (`rAnyUnit`) it is barred. -/
 theorem r_readings_differ :
     let u : TaxingUnit := { elderly := some 10_000_00 }
-    let s : Survivor := { deceasedAmount := 10_000_00, ageAtDeath := 60 }
+    let s : Survivor := { deceasedAge := 72, deceasedAmount := 10_000_00, ageAtDeath := 60 }
     let p : Claimant :=
       { age := 60, disabled := true, receivesDElsewhere := true, survivor := some s }
     r u p = false ∧ rAnyUnit u p = true ∧ q u p = 10_000_00 := by decide
@@ -546,7 +603,7 @@ a unit with $3,000 for the disabled and $20,000 for the elderly, has $3,000 if
 the (d) exemption is claimed and $20,000 under (q) if it is not. -/
 theorem r_claiming_d_can_cost :
     let u : TaxingUnit := { disabled := some 0, elderly := some 20_000_00 }
-    let s : Survivor := { deceasedAmount := 20_000_00, ageAtDeath := 60 }
+    let s : Survivor := { deceasedAge := 72, deceasedAmount := 20_000_00, ageAtDeath := 60 }
     fixedPart u { disabled := true, age := 60, survivor := some s } = 3_000_00 ∧
     fixedPart u { disabled := true, age := 60, survivor := some s, claimsD := false }
       = 20_000_00 := by decide
@@ -571,6 +628,15 @@ example : total { levy := .school none } { otherHomesteadThisYear := true } 350_
   decide
 
 namespace CaseLaw
+
+/-- `Claimant.adult`, and `a`, `b`, `c`, `g` through it. -/
+def adultIsEighteen : OpenQuestion where
+  sections := [(.TX, "11.13"), (.CP, "129.001"), (.FA, "1.104")]
+  question := "§ 11.13(a)-(c) give exemptions to an 'adult' without defining the word. Is an \
+    adult a person 18 or older (the age of majority, Civil Practice and Remedies Code § 129.001), \
+    and is a younger person who is married (Family Code § 1.104, 'the capacity and power of an \
+    adult') or whose disabilities of minority were removed an adult for this section?"
+  assumed := "An adult is a person 18 or older, and no one younger is (`Claimant.adult`)."
 
 /-- `c`: the $60,000 is given in full by a former-chapter entity. -/
 def cAtFormerChapterEntity : OpenQuestion where
@@ -634,6 +700,7 @@ def exemptionAboveValue : OpenQuestion where
     exemption?"
   assumed := "Taxable value stops at zero and the excess is lost (`taxable`)."
 
+theorem adultIsEighteen_settled : Settled adultIsEighteen := sorry
 theorem cAtFormerChapterEntity_settled : Settled cAtFormerChapterEntity := sorry
 theorem formerChapter22_settled : Settled formerChapter22 := sorry
 theorem nFractionOfCent_settled : Settled nFractionOfCent := sorry

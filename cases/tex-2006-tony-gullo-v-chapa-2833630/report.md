@@ -123,10 +123,7 @@ Facts as formalized:
 
 ```lean
 -- state : BC.DtpaStateEnforcementPenalties.PenaltyFacts
-{ violations := 1,
-  calculatedAgainstConsumer := false,
-  consumerBorn := { year := 1900, month := 1, day := 1 },
-  actDate := { year := 1900, month := 1, day := 1 } }
+{ violations := 1, calculatedAgainstConsumer := false, consumerBorn := date 1900 1 1, actDate := date 1900 1 1 }
 ```
 
 | rule | result | what it is |
@@ -150,7 +147,7 @@ Open questions these results assume an answer to:
 - When a district or county attorney sues under § 17.48(b), may prior contact under § 17.47(a) be skipped on that attorney's own opinion of evasion, destruction or emergency, or only on the consumer protection division's?  
   *Assumed:* Only on the division's opinion (`a_contactExcused` ignores `localProsecutorFearsHarm`).
 - Are the two years and three months of § 17.47(d), and the 65 years of age of (c)(2), counted by Gov't Code §§ 311.005(12) and 311.014(c), so that a period ending in a shorter month ends on its last day and a person born on 29 February is 65 on 28 February?  
-  *Assumed:* Yes, for all three (`d_lookbackPoint`, `Date.addMonths`, `ageAtLeast`).
+  *Assumed:* Yes, for all three (`d_lookbackPoint`, `plusMonths`, `ageAtLeast`).
 - Is § 17.47(a)'s contact 'at least seven days prior to instituting such court action' counted by Gov't Code § 311.014(a), so that contact on one day allows suit seven days later, or must seven clear days pass between contact and suit?  
   *Assumed:* Counted by § 311.014(a): contact on day c allows filing on day c + 7 (`a_contactTimely`), not c + 8 (`a_contactTimelyClearDays`).
 

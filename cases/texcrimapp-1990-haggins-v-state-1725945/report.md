@@ -26,12 +26,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1990-03-21 and not accounted for: 1994-09-01 (act): PE 15.01, PE 6.02, PE 6.03, PE 7.01, PE 7.02; 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 1.03, PE 12.23, PE 15.05, PE 19.02, PE 19.03; 1995-04-20 (act): FA 151.001; and 12 more
 - ◌ stale, holds under today's text: Knowingly as to circumstances did not belong in the charge  
-  `chargeDefinitionProper injuryToChild Mens.knowing Element.circumstances = false`
+  `chargeDefinitionProper injuryToChild Culpability.knowing Element.circumstances = false`
   — amended since 1990-03-21 and not accounted for: 1994-09-01 (act): PE 15.01, PE 6.02, PE 6.03, PE 7.01, PE 7.02; 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 1.03, PE 12.23, PE 15.05, PE 19.02, PE 19.03; 1995-04-20 (act): FA 151.001; and 12 more
 - ◌ stale, holds under today's text: Awareness of circumstances is not knowledge as to the result  
-  `meets Mens.knowing Element.circumstances awareOfCircumstancesOnly = true ∧
-  meets Mens.knowing Element.result awareOfCircumstancesOnly = false`
+  `meets Culpability.knowing Element.circumstances awareOfCircumstancesOnly = true ∧
+  meets Culpability.knowing Element.result awareOfCircumstancesOnly = false`
   — amended since 1990-03-21 and not accounted for: 1994-09-01 (act): PE 15.01, PE 6.02, PE 6.03, PE 7.01, PE 7.02; 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 1.03, PE 12.23, PE 15.05, PE 19.02, PE 19.03; 1995-04-20 (act): FA 151.001; and 12 more
 

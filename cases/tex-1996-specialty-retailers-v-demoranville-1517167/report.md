@@ -20,7 +20,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 1993-09-01 (act): LA 1.002, LA 21.002, LA 21.201, LA 21.208, LA 21.252, LA 21.254, LA 21.258, LA 21.259; 1995-09-01 (act): LA 21.002, LA 21.201, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; and 5 more
 - ◌ stale, holds under today's text: Court of appeals: the age claim is not shown to be time-barred (notice date)  
   `s202b fromNotice = []`
-  — the rules give `[{ kind := LA.EmploymentDiscriminationRemedies.Kind.otherPractice, occurred := 7799 }]`; the rejected result was `[]`
+  — the rules give `[{ kind := LA.EmploymentDiscriminationRemedies.Kind.otherPractice, occurred := date 1991 5 10 }]`; the rejected result was `[]`
   — amended since 1992-06-02 and not accounted for: 1993 (act): LA 21.202; 1993-09-01 (act): LA 21.256; 1995-09-01 (act): LA 21.256, LA 21.2585; 1999-09-01 (act): LA 21.2585; 2021-09-01 H.B. 21: LA 21.202
   — other cited sections amended since: 1993-09-01 (act): LA 1.002, LA 21.002, LA 21.201, LA 21.208, LA 21.252, LA 21.254, LA 21.258, LA 21.259; 1995-09-01 (act): LA 21.002, LA 21.201, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; and 5 more
 
@@ -30,13 +30,14 @@ Facts as formalized:
 
 ```lean
 -- fromNotice : Complaint
-{ filed := 8188,
-  allegations := [{ kind := TxLaw.Rules.LA.EmploymentDiscriminationRemedies.Kind.otherPractice, occurred := 7799 }] }
+{ filed := date 1992 6 2,
+  allegations := [{ kind := TxLaw.Rules.LA.EmploymentDiscriminationRemedies.Kind.otherPractice,
+                    occurred := date 1991 5 10 }] }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `EmploymentDiscriminationRemedies.s202b` | `[{ kind := LA.EmploymentDiscriminationRemedies.Kind.otherPractice, occurred := 7799 }]` | § 21.202(b): "The commission shall dismiss an untimely complaint." **A choice:** the allegations to dismiss are those late on their own clock, so a complaint alleging sexual harassment does not lend its 300 days to another practice. (a-1) measures from "the date the alleged sexual harassment occurred", which says nothing about the other practice's date. The other reading is `s202bWhole`; see `dismissal_readings_differ`. |
+| `EmploymentDiscriminationRemedies.s202b` | `[{ kind := LA.EmploymentDiscriminationRemedies.Kind.otherPractice, occurred := date 1991 5 10 }]` | § 21.202(b): "The commission shall dismiss an untimely complaint." **A choice:** the allegations to dismiss are those late on their own clock, so a complaint alleging sexual harassment does not lend its 300 days to another practice. (a-1) measures from "the date the alleged sexual harassment occurred", which says nothing about the other practice's date. The other reading is `s202bWhole`; see `dismissal_readings_differ`. |
 | `EmploymentDiscriminationRemedies.allegesSexualHarassment` | `false` | Does the complaint allege sexual harassment? (a-1) |
 | `EmploymentDiscriminationRemedies.s202bWhole` | `true` | The other reading of (a), (a-1) and (b): the unit is the complaint. A complaint alleging sexual harassment is "except[ed]" from (a) and is timely if filed within 300 days of the harassment it alleges; any other complaint must meet (a). `true` means the whole complaint is dismissed. |
 

@@ -100,14 +100,10 @@ def Version.since : Version → Day
   | .v1995 => date 1995 9 1 | .v2001 => date 2001 9 1 | .v2005 => date 2005 9 1
   | .v2011 => date 2011 9 1 | .v2015 => date 2015 6 16
 
-/-- The text in force on `d`; `none` before § 36.002 existed. -/
-def versionOn (d : Day) : Option Version :=
-  if Version.v2015.since ≤ d then some .v2015
-  else if Version.v2011.since ≤ d then some .v2011
-  else if Version.v2005.since ≤ d then some .v2005
-  else if Version.v2001.since ≤ d then some .v2001
-  else if Version.v1995.since ≤ d then some .v1995
-  else none
+def Version.all : List Version := [.v1995, .v2001, .v2005, .v2011, .v2015]
+
+/-- The version in force on day `d`: the latest that took effect on or before it. -/
+def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all d
 
 /-- § 36.002(a) (from 2011): "The legislature recognizes that a landowner owns
 the groundwater below the surface of the landowner's land as real property."

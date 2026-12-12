@@ -17,7 +17,7 @@ def lastDay : Date := ⟨1968, 2, 4⟩
 def filedDay : Date := ⟨1968, 2, 5⟩
 
 /-- No legal holiday fell on these days. -/
-def noHoliday : Nat → Bool := fun _ => false
+def noHoliday : Day → Bool := fun _ => false
 
 #rules lastDay
 

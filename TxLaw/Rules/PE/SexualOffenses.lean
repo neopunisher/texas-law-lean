@@ -431,10 +431,11 @@ def s22021a2A (x : Facts) : Bool :=
   s22021a2Ai x || s22021a2Aii x || s22021a2Aiii x || s22021a2Aiv x || s22021a2Av x || s22021a2Avi x
 /-- (a)(2)(B): "the victim is younger than 14 years of age". -/
 def s22021a2B (x : Facts) : Bool := x.victimAge < 14
-/-- (a)(2)(C): "an elderly individual" (65 or older, § 22.04(c)) "or a disabled
+/-- (a)(2)(C): "an elderly individual" ("a person 65 years of age or older",
+§ 22.04(c)(2), which § 22.021(b)(2) adopts: Core's `isElderly`) "or a disabled
 individual" (older than 13 and substantially unable, § 22.021(b)(3)). -/
 def s22021a2C (x : Facts) : Bool :=
-  decide (65 ≤ x.victimAge) || (decide (13 < x.victimAge) && x.unableToProtectSelf)
+  isElderly x.victimAge || (decide (13 < x.victimAge) && x.unableToProtectSelf)
 
 /-- **Aggravated sexual assault, current text.** -/
 def aggravated (x : Facts) : Bool :=
@@ -531,6 +532,14 @@ example : grade22011 { victimAge := 15, penetratedSexualOrgan := true,
 -- A five-year-old: 25 years at least. A twelve-year-old with no (a)(2)(A) manner: 5.
 example : minYears22021 { victimAge := 5, penetratedAnus := true } = some 25 ∧
     minYears22021 { victimAge := 12, penetratedAnus := true } = some 5 := by decide
+-- The same assault on a victim of 64 is sexual assault, second degree; on a victim of 65
+-- it is aggravated, first degree: (a)(2)(C). A disabled victim counts from 14, not at 13.
+example : grade22021 { victimAge := 64, penetratedSexualOrgan := true, usedForceOrViolence := true }
+      = none ∧
+    grade22021 { victimAge := 65, penetratedSexualOrgan := true, usedForceOrViolence := true }
+      = some .first ∧
+    s22021a2C { victimAge := 14, unableToProtectSelf := true } = true ∧
+    s22021a2C { victimAge := 13, unableToProtectSelf := true } = false := by decide
 -- A digital examination as medical care is not an offense; with oral contact it is.
 example : aggravated { victimAge := 8, penetratedSexualOrgan := true, medicalCare := true } = false ∧
     aggravated { victimAge := 8, penetratedSexualOrgan := true, medicalCare := true,
@@ -681,7 +690,7 @@ def substanceOn (d : Day) (x : Facts) : Option Bool :=
 Before 1 September 2015 the definition was § 22.04's, which began after age 14. -/
 def vulnerableOn (d : Day) (x : Facts) : Option Bool :=
   anyOf
-    [addedOn (date 1995 9 1) d (decide (65 ≤ x.victimAge)),
+    [addedOn (date 1995 9 1) d (isElderly x.victimAge),
      if date 2015 9 1 ≤ d then some (decide (13 < x.victimAge) && x.unableToProtectSelf)
      else if x.victimAge == 14 && x.unableToProtectSelf && date 1995 9 1 ≤ d then none
      else addedBetween (date 1995 9 1) (date 2003 9 1) d

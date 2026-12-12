@@ -12,8 +12,8 @@ mature within 40 years (34–44 copies), a tax rate capped by the voters and by
 dissolution election (about 20). This file reads them once, in chapter 1038,
 from the official text as downloaded (current through 2025):
 
-1. **Types** – a board vote, a tax rate setting, a calendar date, an
-   election tally.
+1. **Types** – a board vote, a tax rate setting, an election tally. Dates are
+   Core's `Day`.
 2. **The text, clause by clause** – one test per subdivision, named after it.
 3. **Statements and proofs** – what follows from the words as written.
 
@@ -91,14 +91,6 @@ structure TaxSetting where
   consideredOtherIncome : Bool := false
   deriving DecidableEq, Repr
 
-/-- A calendar date. Used for bond issuance and maturity (§§ 1038.204,
-1038.207(c)) and for dissolution elections (§ 1038.304(b)). -/
-structure Date where
-  y : Nat
-  m : Nat
-  d : Nat
-  deriving DecidableEq, Repr
-
 /-- The votes at a dissolution election. § 1038.303's ballot is "for or against
 the proposition". -/
 structure Tally where
@@ -110,39 +102,23 @@ structure Tally where
   blank : Nat := 0
   deriving DecidableEq, Repr
 
-/-! ### Calendar arithmetic (Government Code §§ 311.005(12), 311.014(c)) -/
+/-! ### Counting years (Government Code §§ 311.005(12), 311.014(c))
 
-def isLeap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-def daysIn (y m : Nat) : Nat :=
-  match m with
-  | 2 => if isLeap y then 29 else 28
-  | 4 | 6 | 9 | 11 => 30
-  | _ => 31
-
-/-- A real day of the calendar. -/
-def Date.valid (x : Date) : Bool := 1 ≤ x.m && x.m ≤ 12 && 1 ≤ x.d && x.d ≤ daysIn x.y x.m
-
-/-- Order key; for valid dates it orders by year, then month, then day. -/
-def Date.key (x : Date) : Nat := x.y * 10000 + x.m * 100 + x.d
-
-/-- "On or before". -/
-def Date.le (a b : Date) : Bool := a.key ≤ b.key
+Dates of issuance, maturity and election are Core's `Day` (`date 2026 6 15`). -/
 
 /-- `n` years after `x`. A year is "12 consecutive months" (§ 311.005(12)), and
 a count of months "ends on the same numerical day ... unless there are not that
 many days in the concluding month, in which case the period ends on the last
-day of that month" (§ 311.014(c)). So February 29 runs to February 28 in a
-year that has no 29th. -/
-def Date.addYears (x : Date) (n : Nat) : Date :=
-  { y := x.y + n, m := x.m, d := min x.d (daysIn (x.y + n) x.m) }
+day of that month" (§ 311.014(c)), which is Core's `plusMonths`. So February 29
+runs to February 28 in a year that has no 29th. -/
+def yearsAfter (x : Day) (n : Nat) : Day := plusMonths x (12 * n)
 
 /-- The other way to place the anniversary of a day the later year lacks:
 the day after the last day of the month (February 29 → March 1). Used only to
 show where the readings part. -/
-def Date.addYearsRollForward (x : Date) (n : Nat) : Date :=
-  if x.d ≤ daysIn (x.y + n) x.m then { y := x.y + n, m := x.m, d := x.d }
-  else { y := x.y + n, m := x.m + 1, d := 1 }
+def yearsAfterRollForward (x : Day) (n : Nat) : Day :=
+  let a := yearsAfter x n
+  if a.ymd.2.2 < x.ymd.2.2 then a.plus 1 else a
 
 /-! ## 2. The text, clause by clause -/
 
@@ -169,8 +145,8 @@ def majorityOfThoseVoting (v : BoardVote) : Bool := v.concur + v.oppose < 2 * v.
 
 /-- § 1038.204: general obligation bonds "must mature not later than 40 years
 after the date of issuance". "Years" brings in § 311.005(12) and so
-§ 311.014(c); see `Date.addYears`. -/
-def s204 (issued matures : Date) : Bool := matures.le (issued.addYears 40)
+§ 311.014(c); see `yearsAfter`. -/
+def s204 (issued matures : Day) : Bool := matures ≤ yearsAfter issued 40
 
 /-- § 1038.207(c): a refunding bond "must mature not later than the 40th
 anniversary of the date of issuance". **A choice:** an "anniversary" is not a
@@ -178,7 +154,7 @@ anniversary of the date of issuance". **A choice:** an "anniversary" is not a
 months each, computed under § 311.014(c), which makes it agree with § 1038.204.
 For an issue dated February 29 the 40th anniversary could equally be read as
 March 1 (`leap_day_anniversary_two_readings`). -/
-def c207 (issued matures : Date) : Bool := matures.le (issued.addYears 40)
+def c207 (issued matures : Day) : Bool := s204 issued matures
 
 /-- The rate "for all purposes": operations and debt service together.
 § 1038.252(b); § 1038.202(b) likewise adds the bond tax to "any other ad
@@ -230,11 +206,11 @@ most recent election". **A choice:** as with § 1038.207(c), an "anniversary"
 is not a "year" and § 311.005(12) does not reach it; it is read as 12 months
 computed under § 311.014(c), so February 29 runs to February 28. The other
 reading (March 1) is `b304MayHoldAgainRollForward`. -/
-def b304MayHoldAgain (last next : Date) : Bool := (last.addYears 1).le next
+def b304MayHoldAgain (last next : Day) : Bool := yearsAfter last 1 ≤ next
 
 /-- The March 1 reading of the first anniversary of February 29. -/
-def b304MayHoldAgainRollForward (last next : Date) : Bool :=
-  (last.addYearsRollForward 1).le next
+def b304MayHoldAgainRollForward (last next : Day) : Bool :=
+  yearsAfterRollForward last 1 ≤ next
 
 /-- § 1038.301(a): "only on approval of a majority of the district voters
 voting in an election held for that purpose". **A choice:** voters who
@@ -311,21 +287,46 @@ theorem small_board_cannot_act (v : BoardVote) (hs : v.sitting ≤ 3)
 
 /-! ### §§ 1038.204, 1038.207(c): forty years -/
 
+/-- A `Day`'s month is one of the twelve, and its day of the month is at least 1. -/
+private theorem ymd_range (x : Day) : 1 ≤ x.ymd.2.1 ∧ x.ymd.2.1 ≤ 12 ∧ 1 ≤ x.ymd.2.2 := by
+  simp only [Day.ymd]
+  split <;> omega
+
+private theorem daysInMonth_ge (y m : Nat) : 28 ≤ daysInMonth y m := by
+  unfold daysInMonth
+  split <;> (try split) <;> omega
+
+/-- `n` years after a day is in the same month `n` calendar years on, on the
+same day of the month or the month's last. -/
+private theorem yearsAfter_eq (x : Day) (y m d n : Nat) (h : x.ymd = (y, m, d)) :
+    yearsAfter x n = date (y + n) m (min d (daysInMonth (y + n) m)) := by
+  have hm := ymd_range x
+  simp only [h] at hm
+  have e1 : (y * 12 + (m - 1) + 12 * n) / 12 = y + n := by omega
+  have e2 : (y * 12 + (m - 1) + 12 * n) % 12 + 1 = m := by omega
+  simp only [yearsAfter, plusMonths, h, e1, e2]
+
+/-- 31 December of one year is before every day of the next. -/
+private theorem year_end_lt (y m d : Nat) (hm : 1 ≤ m ∧ m ≤ 12) (hd : 1 ≤ d) :
+    date y 12 31 < date (y + 1) m d := by
+  simp only [Day.lt_def, date]
+  split <;> split <;> omega
+
 /-- For an issue dated on or before the 28th, the deadline is the same month
 and day forty years on; § 311.014(c) only matters at the end of a month. -/
-theorem deadline_same_day (x : Date) (hd : x.d ≤ 28) :
-    x.addYears 40 = { x with y := x.y + 40 } := by
-  have h28 : 28 ≤ daysIn (x.y + 40) x.m := by
-    unfold daysIn; split <;> (try split) <;> omega
-  simp [Date.addYears]; omega
+theorem deadline_same_day (x : Day) (y m d : Nat) (h : x.ymd = (y, m, d)) (hd : d ≤ 28) :
+    yearsAfter x 40 = date (y + 40) m d := by
+  have h28 := daysInMonth_ge (y + 40) m
+  rw [yearsAfter_eq x y m d 40 h, Nat.min_eq_left (by omega)]
 
 /-- **Settled by rules of construction, for § 1038.204's wording.** Bonds
 issued on February 29, 2060 have no "same day" in 2100, which is not a leap
 year. "40 years" is 480 months (§ 311.005(12)), and § 311.014(c) ends the
 period on the last day of February. -/
 theorem leap_day_issue :
-    (Date.mk 2060 2 29).valid = true ∧ (Date.mk 2100 2 29).valid = false ∧
-    s204 ⟨2060, 2, 29⟩ ⟨2100, 2, 28⟩ = true ∧ s204 ⟨2060, 2, 29⟩ ⟨2100, 3, 1⟩ = false := by
+    daysInMonth 2060 2 = 29 ∧ daysInMonth 2100 2 = 28 ∧
+    s204 (date 2060 2 29) (date 2100 2 28) = true ∧
+    s204 (date 2060 2 29) (date 2100 3 1) = false := by
   decide
 
 /-- **An anniversary of February 29 has two readings.** § 1038.207(c) and
@@ -336,16 +337,17 @@ followed by another on February 28, 2029, and a refunding bond issued
 February 29, 2060 may not mature on March 1, 2100. Read as the day after
 February 28, the answers flip. -/
 theorem leap_day_anniversary_two_readings :
-    b304MayHoldAgain ⟨2028, 2, 29⟩ ⟨2029, 2, 28⟩ = true ∧
-    b304MayHoldAgainRollForward ⟨2028, 2, 29⟩ ⟨2029, 2, 28⟩ = false ∧
-    c207 ⟨2060, 2, 29⟩ ⟨2100, 3, 1⟩ = false ∧
-    (Date.mk 2100 3 1).le ((Date.mk 2060 2 29).addYearsRollForward 40) = true := by
+    b304MayHoldAgain (date 2028 2 29) (date 2029 2 28) = true ∧
+    b304MayHoldAgainRollForward (date 2028 2 29) (date 2029 2 28) = false ∧
+    c207 (date 2060 2 29) (date 2100 3 1) = false ∧
+    date 2100 3 1 ≤ yearsAfterRollForward (date 2060 2 29) 40 := by
   decide
 
 /-- An earlier maturity never breaks the limit. -/
-theorem s204_earlier_ok (i m m' : Date) (h : s204 i m = true) (hm : m'.le m = true) :
+theorem s204_earlier_ok (i m m' : Day) (h : s204 i m = true) (hm : m' ≤ m) :
     s204 i m' = true := by
-  simp [s204, Date.le] at *; omega
+  simp only [s204, decide_eq_true_eq, Day.le_def] at *
+  omega
 
 /-! ### § 1038.252: the tax rate -/
 
@@ -429,11 +431,16 @@ theorem blank_ballots_split_301_and_304 :
 theorem no_blanks_same_answer (t : Tally) (h : t.blank = 0) : a301 t = a304 t := by
   simp [a301, a304, h]
 
-/-- Another election may not be held in the same calendar year as the last one. -/
-theorem not_same_year (last next : Date) (hy : next.y = last.y)
-    (hm : next.m ≤ 12) (hd : next.d ≤ 31) : b304MayHoldAgain last next = false := by
-  simp only [b304MayHoldAgain, Date.le, decide_eq_false_iff_not]
-  simp only [Date.key, Date.addYears]
+/-- Another election may not be held in the same calendar year as the last
+one: not on or before 31 December of the year `y` in which it was held. -/
+theorem not_same_year (last next : Day) (y m d : Nat) (h : last.ymd = (y, m, d))
+    (hn : next ≤ date y 12 31) : b304MayHoldAgain last next = false := by
+  have hr := ymd_range last
+  simp only [h] at hr
+  have h28 := daysInMonth_ge (y + 1) m
+  have hlt := year_end_lt y m (min d (daysInMonth (y + 1) m)) ⟨hr.1, hr.2.1⟩ (by omega)
+  simp only [b304MayHoldAgain, yearsAfter_eq last y m d 1 h, decide_eq_false_iff_not,
+    Day.le_def, Day.lt_def] at *
   omega
 
 /-! ### Worked cases -/
@@ -442,8 +449,8 @@ theorem not_same_year (last next : Date) (hy : next.y = last.y)
 example : s058 { concur := 4, oppose := 3 } = true ∧
     a311_013 { concur := 4, oppose := 3 } = true := by decide
 -- Bonds issued June 15, 2026 may mature June 15, 2066, not a day later.
-example : s204 ⟨2026, 6, 15⟩ ⟨2066, 6, 15⟩ = true := by decide
-example : s204 ⟨2026, 6, 15⟩ ⟨2066, 6, 16⟩ = false := by decide
+example : s204 (date 2026 6 15) (date 2066 6 15) = true := by decide
+example : s204 (date 2026 6 15) (date 2066 6 16) = false := by decide
 -- Voters approved 60 cents: 55 cents for operations and 5 for bonds is within both limits.
 example : lawfulRate
     { voterLimit := 60_00, moRate := 55_00, debtRate := 5_00, consideredOtherIncome := true }
@@ -454,8 +461,8 @@ example : lawfulRate
 -- 75 cents on a $250,000 homestead valuation is $1,875.
 example : taxOn 250_000_00 75_00 = 1_875_00 := by decide
 -- A failed election on May 2, 2026: the next may be held May 2, 2027, not May 1.
-example : b304MayHoldAgain ⟨2026, 5, 2⟩ ⟨2027, 5, 2⟩ = true := by decide
-example : b304MayHoldAgain ⟨2026, 5, 2⟩ ⟨2027, 5, 1⟩ = false := by decide
+example : b304MayHoldAgain (date 2026 5 2) (date 2027 5 2) = true := by decide
+example : b304MayHoldAgain (date 2026 5 2) (date 2027 5 1) = false := by decide
 
 namespace CaseLaw
 
@@ -498,7 +505,7 @@ def leapDayAnniversary : OpenQuestion where
     and 1038.304(b) in a non-leap year February 28 (as § 311.014(c) computes years) or \
     March 1?"
   assumed := "February 28: an anniversary is 12 months per year computed under \
-    § 311.014(c) (`Date.addYears` in `c207` and `b304MayHoldAgain`), not March 1 \
+    § 311.014(c) (`yearsAfter` in `c207` and `b304MayHoldAgain`), not March 1 \
     (`b304MayHoldAgainRollForward`)."
 
 /-- The docstring of `small_board_cannot_act` (vacancy filling is not modelled). -/

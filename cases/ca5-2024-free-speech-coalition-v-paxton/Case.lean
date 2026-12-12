@@ -17,7 +17,7 @@ def coveredSite : Site :=
     harmfulUnits := 2
     totalUnits := 3 }
 
-def noGate : Gate := { routes := [], refusesUnder18 := false }
+def noGate : Gate := { routes := [], admitsFromAge := 0 }
 
 def noNotices : Notices := { landingPagePoint := 0, everyPagePoint := 0 }
 

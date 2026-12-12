@@ -11,17 +11,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ◌ not covered: the dated rule has no version for this day: The offense requires intent, knowledge or recklessness  
-  `requiredMensOn committed unregisteredSale = some Mens.reckless`
-  — the rules give `none`, the claim says `some (PE.CulpabilityAndParties.Mens.reckless)`
+  `requiredMensOn committed unregisteredSale = some Culpability.reckless`
+  — the rules give `none`, the claim says `some (Culpability.reckless)`
   — amended since 1973-06-30 and not accounted for: 1974-01-01 (act): PE 6.03, PE 7.01; 1994-09-01 (act): PE 6.03, PE 7.01
   — other cited sections amended since: 1974-01-01 (act): PE 1.03, PE 12.23, PE 15.05, PE 19.02, PE 19.03; 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; and 15 more
 - ◌ stale, holds under today's text: An indictment alleging intent charges a sufficient culpable mental state  
-  `s6_02a (requiredMensOn committed unregisteredSale) (some Mens.intentional) = true`
+  `s6_02a (requiredMensOn committed unregisteredSale) (some Culpability.intentional) = true`
   — amended since 1973-06-30 and not accounted for: 1974-01-01 (act): PE 6.03, PE 7.01; 1994-09-01 (act): PE 6.03, PE 7.01
   — other cited sections amended since: 1974-01-01 (act): PE 1.03, PE 12.23, PE 15.05, PE 19.02, PE 19.03; 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; and 15 more
 - ◌ stale, holds under today's text: Appellant: the proper culpable mental state is 'knowingly'  
-  `requiredMensOn committed unregisteredSale = some Mens.knowing`
-  — the rules give `none`; the rejected result was `some (PE.CulpabilityAndParties.Mens.knowing)`
+  `requiredMensOn committed unregisteredSale = some Culpability.knowing`
+  — the rules give `none`; the rejected result was `some (Culpability.knowing)`
   — amended since 1973-06-30 and not accounted for: 1974-01-01 (act): PE 6.03, PE 7.01; 1994-09-01 (act): PE 6.03, PE 7.01
   — other cited sections amended since: 1974-01-01 (act): PE 1.03, PE 12.23, PE 15.05, PE 19.02, PE 19.03; 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; and 15 more
 
@@ -48,7 +48,7 @@ date 1973 6 30
 | `CulpabilityAndParties.s6_02b` | `false` | § 6.02(b): the definition prescribes none and one "is nevertheless required". Nothing is required by it before `codeEffective`. |
 | `CulpabilityAndParties.s6_02c` | `none` | § 6.02(c): where (b) requires one, "intent, knowledge, or recklessness suffices", so the least that will do is recklessness. |
 | `CulpabilityAndParties.requiredMensOn` | `none` | The least culpable mental state the offense requires on day `d`; `none` if it requires none. Before `codeEffective` there was no § 6.02, so `none` for a silent definition then means this block has no answer, not that none was required. |
-| `CulpabilityAndParties.requiredMens` | `some (PE.CulpabilityAndParties.Mens.reckless)` | `requiredMensOn` under the current text. |
+| `CulpabilityAndParties.requiredMens` | `some (Culpability.reckless)` | `requiredMensOn` under the current text. |
 | `CulpabilityAndParties.s15_01d .classC` | `none` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |
 | `CulpabilityAndParties.s15_01d .classB` | `some (Grade.classC)` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |
 | `CulpabilityAndParties.s15_01d .classA` | `some (Grade.classB)` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |

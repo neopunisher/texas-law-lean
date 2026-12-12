@@ -575,13 +575,10 @@ def Version.since : Version → Day
   | .v1994 => date 1994 9 1 | .v2007 => date 2007 9 1
   | .v2011 => date 2011 9 1 | .v2023 => date 2023 9 1
 
+def Version.all : List Version := [.v1994, .v2007, .v2011, .v2023]
+
 /-- The version in force on day `d`: the latest that took effect on or before it. -/
-def versionOn (d : Day) : Option Version :=
-  if Version.v2023.since ≤ d then some .v2023
-  else if Version.v2011.since ≤ d then some .v2011
-  else if Version.v2007.since ≤ d then some .v2007
-  else if Version.v1994.since ≤ d then some .v1994
-  else none
+def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all d
 
 /-- **Boundaries.** Each version is the one in force on the day it took effect, and
 not on the day before; before the first, no version is modelled. Checked against

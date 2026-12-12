@@ -109,7 +109,10 @@ over, and listing § 31.03 as dangling, both made the build fail.
 
 `TxLaw/Rules/Theft.lean` goes past structure, for one section: how Penal Code
 § 31.03(e)–(f-2) grades a theft. Each subdivision of (e) is its own definition,
-named after the subdivision. Proved from them:
+named after the subdivision. The facts are what the text asks, not conclusions
+about it: the owner's age rather than "elderly", a device tested against
+§ 46.01(3) rather than "a firearm", a facility tested against § 31.01(15)
+rather than "critical infrastructure". Proved from them:
 
 - the seven dollar bands leave no gap and do not overlap (`value_alone_gives_one_grade`)
 - every theft gets some grade (`some_grade_applies`)
@@ -119,6 +122,9 @@ named after the subdivision. Proved from them:
 - **(f) and (f-1) do not say whether their increases add up**
   (`increases_can_differ`): the same facts are a third degree felony on one
   reading and second degree on the other
+- a public servant's position raises nothing unless the property came to the
+  actor by virtue of it (`position_needs_custody`); (f)(3)(A) turns on the
+  owner's 65th birthday (`elderly_at_65`)
 
 Where an answer needs a choice (the higher grade governs; one increase, not
 two), the choice is named in the definition's comment. These statements should

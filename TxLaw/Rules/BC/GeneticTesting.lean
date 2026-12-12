@@ -414,12 +414,16 @@ inductive Version where
   | v2026
   deriving DecidableEq, Repr
 
+/-- The day each version took effect. -/
+def Version.since : Version → Day
+  | .v2009 => date 2009 9 1
+  | .v2017 => date 2017 9 1
+  | .v2026 => date 2026 1 1
+
+def Version.all : List Version := [.v2009, .v2017, .v2026]
+
 /-- The version in force on `d`; `none` before 1 September 2009 (not modelled). -/
-def versionOn (d : Day) : Option Version :=
-  if date 2026 1 1 ≤ d then some .v2026
-  else if date 2017 9 1 ≤ d then some .v2017
-  else if date 2009 9 1 ≤ d then some .v2009
-  else none
+def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all d
 
 /-- What a person asserting an exemption under (e) is doing. -/
 structure Use where

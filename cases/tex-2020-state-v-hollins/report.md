@@ -42,11 +42,10 @@ Facts as formalized:
 
 ```lean
 -- unrequested : Sending
-{ official := true,
-  earlyVotingClerk := true,
+{ sender := TxLaw.Rules.EL.MailBallotEligibility.Sender.earlyVotingClerk,
   asCandidateOrParty := false,
   requested := false,
-  recipientAtLeast65 := false,
+  recipientAge := none,
   knowingly := true,
   byWebsite := false }
 ```
@@ -57,6 +56,8 @@ date 2020 8 25
 
 | rule | result | what it is |
 |---|---|---|
+| `MailBallotEligibility.versionOn` | `some (EL.MailBallotEligibility.Version.v1997)` | The text of § 82.002 in force on `d`; `none` before 1 September 1997 (not modelled). |
+| `MailBallotEligibility.Sending.toVoter65OrOlder` | `false` | The person it goes to is eligible by age under § 82.003: "65 years of age or older on election day". The mailing *Hollins* left aside went to these voters (`CaseLaw.unsolicitedToThoseOver65`); no rule below turns on it. |
 | `MailBallotEligibility.textOnSending` | `none` | What the words themselves say about sending on `d`: `some true`, the sender must (§ 84.012; § 84.0121 for the clerk's website from 18 June 2023) or may (§ 84.0111(c)); `some false`, forbidden (§ 84.0111(a), from 2 December 2021); `none`, the code is silent. Access on a public website is not treated as sending the form to a person. |
 | `MailBallotEligibility.maySend` | `false` | May the form be sent? Where the words are silent: an official may not without a request (*Hollins*, for an early voting clerk, whose authority must be express or necessarily implied; taken here to hold for other officials too), and a private sender, party or candidate may (§ 84.013 contemplates it). Website access is assumed to be outside *Hollins*, which spoke of sending. |
 | `MailBallotEligibility.s276_016a2` | `false` | § 276.016(a)(2), from 2 December 2021: an official "distributes an application to vote by mail to a person who did not request the application unless the distribution is expressly authorized by another provision of this code", "knowingly" and "while acting in an official capacity", subject to (c) (a public website) and (e)(2) (acting as a candidate). A state jail felony ((b)). The "unless" clause is carried by `requested` (§ 84.012) and by `asCandidateOrParty` (§ 84.0111(c), which covers a party as well as a candidate). |
@@ -68,7 +69,7 @@ Open questions these results assume an answer to:
 - Under § 82.002(a)(1) and (b)(1), does a voter whose only likelihood of needing 'personal assistance' to appear at the polling place comes from lacking transportation (needing a ride) have a qualifying physical condition, or is that a 'lack of transportation' that is not sufficient cause? More generally, can (b)(1) or (b)(3) defeat a voter who otherwise has an (a)(1) condition?  
   *Assumed:* The (a)(1) fact (`preventingCondition`) is found without counting lack of transportation or a work requirement as the reason; given such a condition, (b)(1) and (b)(3) never defeat it (`s82_002a1` does not read them).
 - Is a 'business day' in § 84.007(b-1), and a 'regular business day' in § 84.007(c), every day that is not a Saturday, Sunday, or legal state or national holiday, or only a day on which the early voting clerk's office actually conducts regular business (the meaning § 31.122(b) gives 'regular business day' for that section only)?  
-  *Assumed:* Every day that is not a Saturday, Sunday, or legal state or national holiday (`businessDaysBetween`, `s84_007c_lastDay`).
+  *Assumed:* Every day that is not a Saturday, Sunday, or legal state or national holiday (`closed`: Core's `isBusinessDay`, used by `s84_007b1` and `s84_007c_lastDay`).
 - When an application is faxed or e-mailed under § 84.007(b)(3)–(4) and received by the § 84.007(c) deadline, must the mailed copy required by (b-1) also be received by that deadline, or only within four business days after the transmission?  
   *Assumed:* Only within four business days; the deadline is tested on the first receipt (`timely`), not on both (`timelyBothCopies`).
 - Before S.B. 1, could an early voting clerk send an unrequested application to voters 65 or older, all of whom are eligible to vote by mail? Hollins stated its holding for any voter who had not requested one, and also said the clerk's mailing to voters 65 and older was not before the Court.  
@@ -80,11 +81,10 @@ Facts as formalized:
 
 ```lean
 -- onRequest : Sending
-{ official := true,
-  earlyVotingClerk := true,
+{ sender := TxLaw.Rules.EL.MailBallotEligibility.Sender.earlyVotingClerk,
   asCandidateOrParty := false,
   requested := true,
-  recipientAtLeast65 := false,
+  recipientAge := none,
   knowingly := true,
   byWebsite := false }
 ```
@@ -95,6 +95,8 @@ date 2020 8 25
 
 | rule | result | what it is |
 |---|---|---|
+| `MailBallotEligibility.versionOn` | `some (EL.MailBallotEligibility.Version.v1997)` | The text of § 82.002 in force on `d`; `none` before 1 September 1997 (not modelled). |
+| `MailBallotEligibility.Sending.toVoter65OrOlder` | `false` | The person it goes to is eligible by age under § 82.003: "65 years of age or older on election day". The mailing *Hollins* left aside went to these voters (`CaseLaw.unsolicitedToThoseOver65`); no rule below turns on it. |
 | `MailBallotEligibility.textOnSending` | `some true` | What the words themselves say about sending on `d`: `some true`, the sender must (§ 84.012; § 84.0121 for the clerk's website from 18 June 2023) or may (§ 84.0111(c)); `some false`, forbidden (§ 84.0111(a), from 2 December 2021); `none`, the code is silent. Access on a public website is not treated as sending the form to a person. |
 | `MailBallotEligibility.maySend` | `true` | May the form be sent? Where the words are silent: an official may not without a request (*Hollins*, for an early voting clerk, whose authority must be express or necessarily implied; taken here to hold for other officials too), and a private sender, party or candidate may (§ 84.013 contemplates it). Website access is assumed to be outside *Hollins*, which spoke of sending. |
 | `MailBallotEligibility.s276_016a2` | `false` | § 276.016(a)(2), from 2 December 2021: an official "distributes an application to vote by mail to a person who did not request the application unless the distribution is expressly authorized by another provision of this code", "knowingly" and "while acting in an official capacity", subject to (c) (a public website) and (e)(2) (acting as a candidate). A state jail felony ((b)). The "unless" clause is carried by `requested` (§ 84.012) and by `asCandidateOrParty` (§ 84.0111(c), which covers a party as well as a candidate). |
@@ -106,7 +108,7 @@ Open questions these results assume an answer to:
 - Under § 82.002(a)(1) and (b)(1), does a voter whose only likelihood of needing 'personal assistance' to appear at the polling place comes from lacking transportation (needing a ride) have a qualifying physical condition, or is that a 'lack of transportation' that is not sufficient cause? More generally, can (b)(1) or (b)(3) defeat a voter who otherwise has an (a)(1) condition?  
   *Assumed:* The (a)(1) fact (`preventingCondition`) is found without counting lack of transportation or a work requirement as the reason; given such a condition, (b)(1) and (b)(3) never defeat it (`s82_002a1` does not read them).
 - Is a 'business day' in § 84.007(b-1), and a 'regular business day' in § 84.007(c), every day that is not a Saturday, Sunday, or legal state or national holiday, or only a day on which the early voting clerk's office actually conducts regular business (the meaning § 31.122(b) gives 'regular business day' for that section only)?  
-  *Assumed:* Every day that is not a Saturday, Sunday, or legal state or national holiday (`businessDaysBetween`, `s84_007c_lastDay`).
+  *Assumed:* Every day that is not a Saturday, Sunday, or legal state or national holiday (`closed`: Core's `isBusinessDay`, used by `s84_007b1` and `s84_007c_lastDay`).
 - When an application is faxed or e-mailed under § 84.007(b)(3)–(4) and received by the § 84.007(c) deadline, must the mailed copy required by (b-1) also be received by that deadline, or only within four business days after the transmission?  
   *Assumed:* Only within four business days; the deadline is tested on the first receipt (`timely`), not on both (`timelyBothCopies`).
 - Before S.B. 1, could an early voting clerk send an unrequested application to voters 65 or older, all of whom are eligible to vote by mail? Hollins stated its holding for any voter who had not requested one, and also said the clerk's mailing to voters 65 and older was not before the Court.  

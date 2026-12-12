@@ -39,8 +39,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `UpstreamDtpa.reaches advertisingLink = false`
 - ✓ proved: The DTPA claim must be dismissed  
   `Rule91a.mustDismiss motion dtpaClaim = true`
-- ✓ proved: The threats pleaded are an assault by the employees  
+- ◌ stale, holds under today's text: The threats pleaded are an assault by the employees  
   `AssaultGrading.assaults threat = true`
+  — amended since 2024-01-01 and not accounted for: 2024-02-06 S.B. 4: PE 22.01; 2025-09-01 S.B. 1610: PE 22.01, PE 22.02; 2025-09-01 S.B. 482: PE 22.01; 2025-09-01 S.B. 3031: PE 22.02
+  — other cited sections amended since: 2024-02-06 S.B. 4: PE 20.05; 2025-01-01 H.B. 4504: PE 1.07; 2025-09-01 H.B. 2073: PE 25.07, PE 25.072
 - ✓ proved: Yet the assault claim against Ford must be dismissed  
   `Rule91a.mustDismiss motion assaultClaim = true`
 - ✓ proved: No claim against Ford survives  

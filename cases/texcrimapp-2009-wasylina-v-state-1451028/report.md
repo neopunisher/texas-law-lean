@@ -15,11 +15,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2009-01-28 and not accounted for: 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
   — other cited sections amended since: 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; 2009-09-01 S.B. 2225: PE 71.02; 2009-09-01 S.B. 554: PE 71.02; and 41 more
 - ◌ stale, holds under today's text: Proof of recklessness proves criminal negligence  
-  `CulpabilityAndParties.s6_02e CulpabilityAndParties.Mens.reckless CulpabilityAndParties.Mens.criminalNegligence = true`
+  `CulpabilityAndParties.s6_02e Culpability.reckless Culpability.criminalNegligence = true`
   — amended since 2009-01-28 and not accounted for: 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2011-09-01 S.B. 377: PE 19.03; 2019-09-01 S.B. 719: PE 19.03; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; and 1 more
 - ◌ stale, holds under today's text: Proof of recklessness is no proof of criminal negligence (court of appeals)  
-  `CulpabilityAndParties.s6_02e CulpabilityAndParties.Mens.reckless CulpabilityAndParties.Mens.criminalNegligence = false`
+  `CulpabilityAndParties.s6_02e Culpability.reckless Culpability.criminalNegligence = false`
   — the rules give `true`; the rejected result was `false`
   — amended since 2009-01-28 and not accounted for: 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2011-09-01 S.B. 377: PE 19.03; 2019-09-01 S.B. 719: PE 19.03; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; and 1 more

@@ -7,9 +7,9 @@ How large a homestead may be (§ 41.002) and when it is urban (§ 41.002(c)),
 set against Constitution art. XVI, § 51; what may be enforced against it
 (§ 41.001(a)–(b)); the six-month protection of sale proceeds (§ 41.001(c));
 temporary renting (§ 41.003); abandonment (§ 41.004). From the official text
-(current through 2025). Area is in hundredths of an acre (`10_00` is 10 acres).
-The six months of § 41.001(c) are counted under Gov't Code § 311.014(c), made
-part of the Property Code by § 1.002.
+(current through 2025). Area is in hundredths of an acre (`10_00` is 10 acres);
+dates are `Day`s. The six months of § 41.001(c) are counted under Gov't Code
+§ 311.014(c) (`plusMonths`), made part of the Property Code by § 1.002.
 
 Section 41.002(a)–(b) turn on *use* ("for the purposes of an urban home", "of a
 rural home"), so use is an input (`s41002`); reading (c) as the whole test is a
@@ -25,7 +25,7 @@ village"; tying it to municipal limits is a named reading (`limitsReading`).
   limits with two services get 200 acres against § 51's 10
   (`city_limits_home_rural_under_c_only_reading`); not shown to be a conflict.
 * A lien that had attached before the property became homestead is enforced
-  whatever it secures (`s41001a`'s `attachedBeforeHomestead`). Neither
+  whatever it secures (`s41001a`'s `Timing`). Neither
   § 41.001(a) nor § 50 mentions such a lien; the rule followed is *Inwood North
   Homeowners' Ass'n v. Harris*, 736 S.W.2d 632 (Tex. 1987).
 * The statute's figure is lower than § 51's ceiling for a single adult's rural
@@ -40,8 +40,10 @@ read only for where "not otherwise entitled" attaches); art. XVI, § 50(a)(6)
 and (k)–(p), taken as given; § 53.254(d)–(g); § 311.014(b) extensions;
 reinvestment of proceeds; what amounts to abandonment; when a lien attaches,
 when property becomes homestead, and whether a prior lien is otherwise valid
-(all taken as given); a prior lien on a burial lot (`s41001aBurial` takes no
-timing input); Property Code ch. 209's limits on a property owners'
+(the two days are given and compared); the order of events within one day (a
+contract executed on the day work begins, or a lien attaching on the day the
+property becomes homestead, is not "before"); a prior lien on a burial lot
+(`s41001aBurial` takes no timing input); Property Code ch. 209's limits on a property owners'
 association's foreclosure. Not legal advice.
 -/
 
@@ -117,9 +119,11 @@ inductive Encumbrance where
   /-- (b)(2) -/
   | taxes
   /-- (b)(3), with the § 53.254 facts: a written contract between the owner and
-  the person furnishing work or material (53.254(a)), executed before the work
-  (53.254(b)), signed by both spouses if the owner is married (53.254(c)). -/
-  | improvements (written executedBefore ownerMarried bothSpousesSigned : Bool)
+  the person furnishing work or material (53.254(a)); the day it was executed
+  and the day material was first furnished or labor first performed
+  (53.254(b)); signed by both spouses if the owner is married (53.254(c)). -/
+  | improvements (written : Bool) (executed workBegan : Day)
+      (ownerMarried bothSpousesSigned : Bool)
   /-- (b)(4): imposed "against the entirety of the property" by court order or
   written agreement of the parties. -/
   | owelty (againstEntirety byCourtOrder byWrittenAgreement : Bool)
@@ -134,11 +138,11 @@ inductive Encumbrance where
   | other
   deriving DecidableEq, Repr
 
-/-- A calendar date. -/
-structure Date where
-  y : Nat
-  m : Nat
-  d : Nat
+/-- When a lien attached and when the property became the claimant's homestead
+(both given). -/
+structure Timing where
+  lienAttached : Day
+  becameHomestead : Day
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -219,9 +223,12 @@ def constCeiling (l : ConstLoc) : Nat :=
   | none, some y => y
   | none, none => 0
 
-/-- § 41.001(b)(3) with § 53.254(a)–(c). -/
-def s41001b3 (written executedBefore ownerMarried bothSpousesSigned : Bool) : Bool :=
-  written && executedBefore && (!ownerMarried || bothSpousesSigned)
+/-- § 41.001(b)(3) with § 53.254(a)–(c): "a written contract"; "executed before
+the material is furnished or the labor is performed"; "If the owner is married,
+the contract must be signed by both spouses." -/
+def s41001b3 (written : Bool) (executed workBegan : Day)
+    (ownerMarried bothSpousesSigned : Bool) : Bool :=
+  written && executed < workBegan && (!ownerMarried || bothSpousesSigned)
 
 /-- § 41.001(b)(4) -/
 def s41001b4 (againstEntirety byCourtOrder byWrittenAgreement : Bool) : Bool :=
@@ -231,25 +238,30 @@ def s41001b4 (againstEntirety byCourtOrder byWrittenAgreement : Bool) : Bool :=
 (1)–(7). -/
 def s41001b : Encumbrance → Bool
   | .purchaseMoney | .taxes => true
-  | .improvements w e m s => s41001b3 w e m s
+  | .improvements w ex wb m s => s41001b3 w ex wb m s
   | .owelty ent co wa => s41001b4 ent co wa
   | .refinance l => l
   | .homeEquity ok | .reverseMortgage ok => ok
   | .other => false
 
+/-- The lien had attached before the property became the claimant's homestead:
+"the property has not become a homestead at the execution of the mortgage,
+deed of trust or other lien" (`CaseLaw.priorEncumbrance_ruling`). A lien
+arising at the same time as the homestead right is not "before". -/
+def Timing.attachedBeforeHomestead (t : Timing) : Bool := t.lienAttached < t.becameHomestead
+
 /-- § 41.001(a): a homestead is "exempt from seizure for the claims of
 creditors except for encumbrances properly fixed on homestead property".
 `true`: the claim may be enforced against the homestead. `none` is an unsecured
-claim, which never may, however old. `attachedBeforeHomestead`: the lien had
-attached before the property became the claimant's homestead; a lien arising at
-the same time as the homestead right is not "before". The words speak of
+claim, which never may, however old. `timing`, where shown, says when the lien
+attached and when the property became homestead. The words speak of
 encumbrances fixed "on homestead property" and say nothing of one fixed earlier;
-following `CaseLaw.priorEncumbrance_ruling`, the exemption does not reach it,
-whether or not (b) lists what it secures. -/
-def s41001a (e : Option Encumbrance) (attachedBeforeHomestead : Bool := false) : Bool :=
+following `CaseLaw.priorEncumbrance_ruling`, the exemption does not reach a
+lien that attached before, whether or not (b) lists what it secures. -/
+def s41001a (e : Option Encumbrance) (timing : Option Timing := none) : Bool :=
   match e with
   | none => false
-  | some e => attachedBeforeHomestead || s41001b e
+  | some e => timing.any (·.attachedBeforeHomestead) || s41001b e
 
 /-- § 41.001(a): burial lots are exempt on the same terms. The exception
 reaches "encumbrances properly fixed on homestead property". **A choice** for a
@@ -258,37 +270,13 @@ exception, so it is exempt from every creditor's claim. -/
 def s41001aBurial (lotIsHomesteadProperty : Bool) (e : Option Encumbrance) : Bool :=
   lotIsHomesteadProperty && s41001a e
 
-/-- Gregorian leap year. -/
-def leap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-def daysInMonth (y m : Nat) : Nat :=
-  if m == 2 then (if leap y then 29 else 28)
-  else if m == 4 || m == 6 || m == 9 || m == 11 then 30 else 31
-
-def Date.valid (t : Date) : Bool := 1 ≤ t.m && t.m ≤ 12 && 1 ≤ t.d && t.d ≤ daysInMonth t.y t.m
-
-/-- Order on valid dates. -/
-def Date.key (t : Date) : Nat := (t.y * 12 + (t.m - 1)) * 32 + t.d
-
-/-- Gov't Code § 311.014(c): a period of months counted from a day "ends on the
-same numerical day in the concluding month ..., unless there are not that many
-days in the concluding month, in which case the period ends on the last day of
-that month". -/
-def addMonths (t : Date) (k : Nat) : Date :=
-  let i := t.y * 12 + (t.m - 1) + k
-  let y := i / 12
-  let m := i % 12 + 1
-  { y, m, d := min t.d (daysInMonth y m) }
-
-/-- The same, without § 311.014(c)'s last-day rule. -/
-def addMonthsNaive (t : Date) (k : Nat) : Date :=
-  let i := t.y * 12 + (t.m - 1) + k
-  { y := i / 12, m := i % 12 + 1, d := t.d }
-
 /-- § 41.001(c): proceeds "are not subject to seizure for a creditor's claim for
-six months after the date of sale". **A choice:** protected from the date of
-sale through the last day of the period, inclusive. -/
-def s41001c (sale t : Date) : Bool := sale.key ≤ t.key && t.key ≤ (addMonths sale 6).key
+six months after the date of sale". Gov't Code § 311.014(c): a period of months
+counted from a day "ends on the same numerical day in the concluding month ...,
+unless there are not that many days in the concluding month, in which case the
+period ends on the last day of that month" (`plusMonths`). **A choice:**
+protected from the date of sale through the last day of the period, inclusive. -/
+def s41001c (sale t : Day) : Bool := sale ≤ t && t ≤ plusMonths sale 6
 
 /-- § 41.003: temporary renting "does not change its homestead character if the
 homestead claimant has not acquired another homestead". `some true`: character
@@ -434,27 +422,76 @@ theorem third_service_flips :
 by both spouses is not an encumbrance properly fixed under § 41.001(b)(3),
 however else it complies, so § 41.001(a) does not let it reach property that is
 already homestead. -/
-theorem improvements_need_both_spouses (w e : Bool) :
-    s41001a (some (.improvements w e true false)) = false := by
-  cases w <;> cases e <;> decide
+theorem improvements_need_both_spouses (w : Bool) (executed workBegan : Day) :
+    s41001a (some (.improvements w executed workBegan true false)) = false := by
+  simp [s41001a, s41001b, s41001b3]
+
+/-- § 53.254(b): "executed before the material is furnished or the labor is
+performed". A contract signed the day before work begins fixes the lien; one
+signed the day work begins, or later, does not. -/
+example :
+    s41001a (some (.improvements true (date 2026 3 1) (date 2026 3 2) false false)) = true ∧
+    s41001a (some (.improvements true (date 2026 3 2) (date 2026 3 2) false false)) = false ∧
+    s41001a (some (.improvements true (date 2026 3 3) (date 2026 3 2) false false)) = false := by
+  decide
 
 /-- A lien that attached before the property was homestead reaches it whatever
 it secures. -/
-theorem prior_lien_reaches (e : Encumbrance) : s41001a (some e) true = true := by
-  simp [s41001a]
+theorem prior_lien_reaches (e : Encumbrance) (t : Timing)
+    (h : t.lienAttached < t.becameHomestead) : s41001a (some e) (some t) = true := by
+  simp [s41001a, Timing.attachedBeforeHomestead, h]
 
 /-- An unsecured claim never reaches the homestead, however old the debt. -/
-theorem unsecured_never_reaches (before : Bool) : s41001a none before = false := rfl
+theorem unsecured_never_reaches (t : Option Timing) : s41001a none t = false := rfl
 
-/-- A lien outside (b)'s list: the time it attached decides. -/
-example : s41001a (some .other) = false ∧ s41001a (some .other) true = true := by decide
+/-- A lien outside (b)'s list: the time it attached decides. Attached the day
+before the property became homestead, it reaches it; the same day or later, or
+with no timing shown, it does not. -/
+example : s41001a (some .other) = false ∧
+    s41001a (some .other) (some ⟨date 1980 12 31, date 1981 1 1⟩) = true ∧
+    s41001a (some .other) (some ⟨date 1981 1 1, date 1981 1 1⟩) = false ∧
+    s41001a (some .other) (some ⟨date 1981 1 2, date 1981 1 1⟩) = false := by decide
 
 /-- A purchase-money claim reaches a burial lot that is homestead property and,
 under the choice in `s41001aBurial`, not one that is not. -/
 example : s41001aBurial true (some .purchaseMoney) = true ∧
     s41001aBurial false (some .purchaseMoney) = false := by decide
 
-/-! ### Sale proceeds, § 41.001(c) with Gov't Code § 311.014(c) -/
+/-! ### Sale proceeds, § 41.001(c) with Gov't Code § 311.014(c)
+
+`plusMonths` works on a day's year, month and day. The two statements about
+every sale date (`addMonths_valid`, `period_ends_after_sale`) are made on that
+arithmetic, written out here as `addMonths` over a year-month-day `Date`, with
+`plusMonths_is_addMonths` tying the two together. -/
+
+/-- A year, month and day, as `Day.ymd` gives them. -/
+structure Date where
+  y : Nat
+  m : Nat
+  d : Nat
+  deriving DecidableEq, Repr
+
+def Date.valid (t : Date) : Bool := 1 ≤ t.m && t.m ≤ 12 && 1 ≤ t.d && t.d ≤ daysInMonth t.y t.m
+
+/-- Order on valid dates. -/
+def Date.key (t : Date) : Nat := (t.y * 12 + (t.m - 1)) * 32 + t.d
+
+/-- Gov't Code § 311.014(c) on year, month and day: what `plusMonths` computes. -/
+def addMonths (t : Date) (k : Nat) : Date :=
+  let i := t.y * 12 + (t.m - 1) + k
+  let y := i / 12
+  let m := i % 12 + 1
+  { y, m, d := min t.d (daysInMonth y m) }
+
+/-- The same, without § 311.014(c)'s last-day rule. -/
+def addMonthsNaive (t : Date) (k : Nat) : Date :=
+  let i := t.y * 12 + (t.m - 1) + k
+  { y := i / 12, m := i % 12 + 1, d := t.d }
+
+/-- `plusMonths` is `addMonths` on the day's year, month and day. -/
+theorem plusMonths_is_addMonths (x : Day) (k : Nat) :
+    plusMonths x k =
+      (let t := addMonths ⟨x.ymd.1, x.ymd.2.1, x.ymd.2.2⟩ k; date t.y t.m t.d) := rfl
 
 theorem daysInMonth_bounds (y m : Nat) : 28 ≤ daysInMonth y m ∧ daysInMonth y m ≤ 31 := by
   unfold daysInMonth
@@ -485,11 +522,16 @@ resolves it (the last day of February), so this is a rule of construction at
 work, not a gap. -/
 theorem naive_six_months_is_not_a_date :
     (addMonthsNaive ⟨2025, 8, 31⟩ 6).valid = false ∧
-    addMonths ⟨2025, 8, 31⟩ 6 = ⟨2026, 2, 28⟩ := by decide
+    addMonths ⟨2025, 8, 31⟩ 6 = ⟨2026, 2, 28⟩ ∧
+    plusMonths (date 2025 8 31) 6 = date 2026 2 28 := by decide
 
 -- Across a year end: sold November 15, 2025, protected through May 15, 2026 but not May 16.
-example : s41001c ⟨2025, 11, 15⟩ ⟨2026, 5, 15⟩ = true ∧
-    s41001c ⟨2025, 11, 15⟩ ⟨2026, 5, 16⟩ = false := by decide
+example : s41001c (date 2025 11 15) (date 2026 5 15) = true ∧
+    s41001c (date 2025 11 15) (date 2026 5 16) = false := by decide
+-- Sold August 31, 2025: protected through February 28, 2026, and on the day of sale.
+example : s41001c (date 2025 8 31) (date 2025 8 31) = true ∧
+    s41001c (date 2025 8 31) (date 2026 2 28) = true ∧
+    s41001c (date 2025 8 31) (date 2026 3 1) = false := by decide
 
 /-! ### Renting and abandonment, § 41.003, § 41.004 -/
 
@@ -543,14 +585,14 @@ def proceedsPeriodBounds : OpenQuestion where
     date of sale itself and the last day of the six-month period computed under § 311.014(c)?"
   assumed := "Both, inclusive: protected from the date of sale through the period's last day (`s41001c`)."
 
-/-- `s41001a`'s `attachedBeforeHomestead`. -/
+/-- `s41001a`'s `timing` (`Timing.attachedBeforeHomestead`). -/
 def priorEncumbrance : OpenQuestion where
   sections := [(.PR, "41.001"), (.CN, "16.50")]
   question := "Does the homestead exemption of § 41.001(a), which excepts 'encumbrances \
     properly fixed on homestead property', reach a lien that had attached before the property \
     became homestead?"
   assumed := "No: such a lien may be enforced whether or not § 41.001(b) lists what it secures \
-    (`s41001a` with `attachedBeforeHomestead := true`)."
+    (`s41001a` with a `Timing` whose lien attached first)."
 
 def priorEncumbrance_ruling : Ruling priorEncumbrance where
   citation := "Inwood North Homeowners' Ass'n v. Harris, 736 S.W.2d 632, 635 (Tex. 1987)"

@@ -11,7 +11,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ◌ stale, holds under today's text: 38 items: second degree felony  
-  `punishedAs items false false = Grade.second`
+  `punishedAs items none false = Grade.second`
   — amended since 2014-03-05 and not accounted for: 2019-09-01 H.B. 2697: PE 32.51
   — other cited sections amended since: 2015-09-01 H.B. 1286: PE 22.04; 2017-09-01 H.B. 3019: PE 22.04; 2021-09-01 S.B. 1354: PE 22.04; 2025-09-01 H.B. 2407: CR 62.102
 - ◌ stale, holds under today's text: 44 items (only the double count removed): still second degree  
@@ -19,7 +19,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2014-03-05 and not accounted for: 2019-09-01 H.B. 2697: PE 32.51
   — other cited sections amended since: 2015-09-01 H.B. 1286: PE 22.04; 2017-09-01 H.B. 3019: PE 22.04; 2021-09-01 S.B. 1354: PE 22.04; 2025-09-01 H.B. 2407: CR 62.102
 - ◌ stale, holds under today's text: First degree felony, 50 or more items (the conviction)  
-  `punishedAs items false false = Grade.first`
+  `punishedAs items none false = Grade.first`
   — the rules give `Grade.second`; the rejected result was `Grade.first`
   — amended since 2014-03-05 and not accounted for: 2019-09-01 H.B. 2697: PE 32.51
   — other cited sections amended since: 2015-09-01 H.B. 1286: PE 22.04; 2017-09-01 H.B. 3019: PE 22.04; 2021-09-01 S.B. 1354: PE 22.04; 2025-09-01 H.B. 2407: CR 62.102
@@ -41,7 +41,6 @@ Facts as formalized:
 |---|---|---|
 | `IdentityAndCardFraud.Method.ofNat` | `PE.IdentityAndCardFraud.Method.other` |  |
 | `IdentityAndCardFraud.Victim.ofNat` | `PE.IdentityAndCardFraud.Victim.personHarmed` |  |
-| `IdentityAndCardFraud.elderly` | `false` | § 22.04(c)(2): "'Elderly individual' means a person 65 years of age or older." |
 | `IdentityAndCardFraud.b1_1` | `true` | § 32.51(b-1)(1): "the identifying information of three or more other persons". |
 | `IdentityAndCardFraud.b1_2` | `false` | § 32.51(b-1)(2): "information described by Subsection (b)(2) concerning three or more deceased persons". |
 | `IdentityAndCardFraud.b1_3` | `true` | § 32.51(b-1)(3): information under (1) or (2) "concerning three or more persons or deceased persons" taken together. |

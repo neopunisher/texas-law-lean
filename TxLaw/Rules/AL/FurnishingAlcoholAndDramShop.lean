@@ -65,13 +65,58 @@ inductive Relation where
   | courtCustodian
   deriving DecidableEq, Repr
 
+/-- Where a minor is "enrolled ... as a student". § 106.16(b)(1)(B)(i) -/
+inductive School where
+  /-- "a public or private institution of higher education" -/
+  | higherEducation
+  /-- "a career school or college", as Education Code § 132.001 defines it
+  (§ 106.16(a)(1)); which schools are is given as a finding. -/
+  | careerSchool
+  /-- Any other school (a high school, a private academy, ...). -/
+  | other
+  deriving DecidableEq, Repr
+
+/-- The programs § 106.16(b)(1)(B)(i) lists: "a program in culinary arts,
+viticulture, enology or wine technology, brewing or malt beverage technology,
+or distilled spirits production or technology". -/
+inductive Program where
+  | culinaryArts
+  | viticulture
+  | enologyOrWineTechnology
+  | brewingOrMaltBeverageTechnology
+  | distilledSpiritsProductionOrTechnology
+  deriving DecidableEq, Repr
+
+/-- How the actor held the place where he allowed a minor to be served.
+§ 2.02(c)(2)(B) -/
+inductive Premises where
+  | owned
+  | leased
+  /-- Someone else's premises, held neither way (a friend's house, a park). -/
+  | other
+  deriving DecidableEq, Repr
+
+/-- The two alternatives of § 2.01(1)'s "provider", and neither. "Otherwise"
+makes them exclusive. -/
+inductive Trade where
+  /-- "sells or serves an alcoholic beverage under authority of a license or
+  permit issued under the terms of this code" -/
+  | licensee
+  /-- "otherwise sells an alcoholic beverage to an individual" -/
+  | otherSeller
+  /-- Neither: a social host, say. -/
+  | neither
+  deriving DecidableEq, Repr
+
 /-- The facts § 106.16(b) asks about a minor's tasting. -/
 structure Tasting where
-  /-- Enrolled as a student at an institution of higher education or a career
-  school or college offering a listed program. § 106.16(b)(1)(B)(i) -/
-  enrolledAtSchool : Bool := false
-  /-- Enrolled in a course that is part of such a program. § 106.16(b)(1)(B)(ii) -/
-  enrolledInCourse : Bool := false
+  /-- The school at which the minor is "enrolled ... as a student"; `none` if
+  enrolled at none. § 106.16(b)(1)(B)(i) -/
+  school : Option School := none
+  /-- The listed program, offered by that school, of which the course the minor
+  is enrolled in is "part"; `none` if the course is part of none of them (a
+  hospitality or chemistry course, say). § 106.16(b)(1)(B)(i)–(ii) -/
+  courseProgram : Option Program := none
   /-- Tasted "for educational purposes as part of the curriculum" for that course. § 106.16(b)(2) -/
   forCurriculum : Bool := false
   /-- The beverage was purchased by the minor. § 106.16(b)(3) -/
@@ -112,17 +157,17 @@ structure Facts where
   injuredAnother : Bool := false
   /-- The actor acted "knowingly". § 2.02(c)(2) -/
   knowingly : Bool := true
-  /-- The actor allowed the minor to be served or provided a beverage "on the
-  premises owned or leased by the adult". § 2.02(c)(2)(B) -/
-  allowedOnOwnPremises : Bool := false
+  /-- The actor "allowed the minor to be served or provided" a beverage, and
+  how the actor held the premises where it happened; `none` if he allowed no
+  such thing. § 2.02(c)(2)(B) reaches only "the premises owned or leased by the
+  adult". -/
+  allowedServiceOn : Option Premises := none
   /-- The beverages furnished "contributed to the minor's intoxication". § 2.02(c)(2) -/
   contributed : Bool := true
   /-- The recipient's intoxication proximately caused the damages. § 2.02(b)(2), (c) -/
   intoxicationCausedDamages : Bool := true
-  /-- Sells or serves "under authority of a license or permit". § 2.01(1) -/
-  licensedServer : Bool := false
-  /-- "otherwise sells an alcoholic beverage to an individual". § 2.01(1) -/
-  otherwiseSold : Bool := false
+  /-- Whether, and how, the actor sells or serves alcoholic beverages. § 2.01(1) -/
+  trade : Trade := .neither
   /-- "it was apparent to the provider that the individual ... was obviously
   intoxicated". § 2.02(b)(1) -/
   apparentlyObviouslyIntoxicated : Bool := false
@@ -149,12 +194,18 @@ def b4_16 (t : Tasting) : Bool :=
   | some a => 21 ≤ a
   | none => false
 
+/-- § 106.16(b)(1)(B): "enrolled: (i) as a student at a public or private
+institution of higher education or a career school or college that offers a
+program in" a listed field, "and (ii) in a course that is part of a program
+described by Subparagraph (i)". -/
+def b1B_16 (t : Tasting) : Bool :=
+  t.school.any (· != .other) && t.courseProgram.isSome
+
 /-- § 106.16(b)(1)–(4), the conditions alone: (1)(A) "at least 18 years old",
 (1)(B) enrolled at the school and in the course, (2) for the curriculum,
 (3) "not purchased by the minor", (4) supervised by someone 21 or older. -/
 def b1to4_16 (age : Nat) (t : Tasting) : Bool :=
-  18 ≤ age && t.enrolledAtSchool && t.enrolledInCourse && t.forCurriculum
-    && !t.purchasedByMinor && b4_16 t
+  18 ≤ age && b1B_16 t && t.forCurriculum && !t.purchasedByMinor && b4_16 t
 
 /-- § 106.16(b): "a minor may taste an alcoholic beverage if" (1)–(4).
 "Taste" is § 106.16(a)(2): "without swallowing or otherwise consuming". -/
@@ -202,7 +253,7 @@ def d1A (hours : Nat) : Bool := 20 ≤ hours && hours ≤ 40
 
 /-- § 2.01(1): a "provider" sells or serves "under authority of a license or
 permit", or "otherwise sells an alcoholic beverage to an individual". -/
-def provider (f : Facts) : Bool := f.licensedServer || f.otherwiseSold
+def provider (f : Facts) : Bool := f.trade != .neither
 
 /-- § 2.02(b)(1), the danger clause, read literally: "a clear danger to himself
 and others". **A choice:** both. See `danger_clause_readings_differ`. -/
@@ -226,11 +277,14 @@ spouse; or (B) an adult in whose custody the minor has been committed by a
 court". No presence condition. -/
 def c1_02 (f : Facts) : Bool := f.relation == .stranger
 
+/-- § 2.02(c)(2)(B)'s place: "the premises owned or leased by the adult". -/
+def ownOrLeased (p : Premises) : Bool := p != .other
+
 /-- § 2.02(c)(2): "knowingly (A) served or provided to the minor" a
 contributing beverage, or "(B) allowed the minor to be served or provided" one
 "on the premises owned or leased by the adult". -/
 def c2_02 (f : Facts) : Bool :=
-  f.knowingly && f.contributed && (f.gave || f.allowedOnOwnPremises)
+  f.knowingly && f.contributed && (f.gave || f.allowedServiceOn.any ownOrLeased)
 
 /-- § 2.02(c): "An adult 21 years of age or older is liable for damages
 proximately caused by the intoxication of a minor under the age of 18 if" (1)
@@ -349,8 +403,16 @@ assist" criminally responsible for it. Party liability is not modelled. -/
 theorem allowing_outside_106_06a_words :
     let f : Facts :=
       { actorAge := 35, recipientAge := 16, gave := false,
-        allowedOnOwnPremises := true }
+        allowedServiceOn := some .owned }
     c02 f = true ∧ a06 f = false := by decide
+
+/-- (c)(2)(B) reaches premises the adult owns or leases, not others: the same
+host who lets the 16-year-old be served at a friend's house is not liable. -/
+example :
+    c02 { actorAge := 35, recipientAge := 16, gave := false, allowedServiceOn := some .leased }
+      = true ∧
+    c02 { actorAge := 35, recipientAge := 16, gave := false, allowedServiceOn := some .other }
+      = false := by decide
 
 /-- **On the reading chosen for `gave`:** a 30-year-old who buys a
 16-year-old a beer that a bartender then hands over commits the § 106.06
@@ -366,7 +428,7 @@ intoxicated: no (b) claim, but a (c) claim. The two are separate grounds;
 § 2.03(b) limits providers to obligations "expressly stated in this chapter",
 and (c) is one. -/
 theorem c_reaches_provider_b_does_not :
-    let f : Facts := { actorAge := 25, recipientAge := 17, licensedServer := true }
+    let f : Facts := { actorAge := 25, recipientAge := 17, trade := .licensee }
     b02 f = false ∧ c02 f = true := by decide
 
 /-- § 2.02(b) is for providers only: someone who neither serves under a
@@ -411,7 +473,7 @@ is an offense on the reading chosen in `b2` ("taste" in § 106.16(a)(2) excludes
 swallowing) and none on the reading `b2Provision`. -/
 theorem tasting_readings_differ :
     let t : Tasting :=
-      { enrolledAtSchool := true, enrolledInCourse := true,
+      { school := some .higherEducation, courseProgram := some .enologyOrWineTechnology,
         forCurriculum := true, supervisorAge := some 40, onlyTasted := true }
     let f : Facts := { actorAge := 40, recipientAge := 19, tasting := t }
     let g : Facts := { f with tasting := { t with onlyTasted := false } }
@@ -431,16 +493,41 @@ example :
     let f : Facts :=
       { actorAge := 20, recipientAge := 19,
         tasting :=
-          { enrolledAtSchool := true, enrolledInCourse := true, forCurriculum := true,
-            supervisorAge := some 20, onlyTasted := true } }
+          { school := some .careerSchool, courseProgram := some .culinaryArts,
+            forCurriculum := true, supervisorAge := some 20, onlyTasted := true } }
     offenseWith b2 f = true ∧ offenseWith b2Provision f = true := by decide
+
+/-- The tasting conditions turn on the numbers and lists the text gives: a
+student of 18 qualifies and one of 17 does not; a supervisor of 21 qualifies
+and one of 20 does not; a course in a listed program at a college or career
+school qualifies, a course in no listed program, or one at another kind of
+school, does not. -/
+example :
+    let t : Tasting :=
+      { school := some .higherEducation, courseProgram := some .brewingOrMaltBeverageTechnology,
+        forCurriculum := true, supervisorAge := some 21, onlyTasted := true }
+    b16 18 t = true ∧ b16 17 t = false ∧
+    b16 18 { t with supervisorAge := some 20 } = false ∧
+    b16 18 { t with school := some .careerSchool } = true ∧
+    b16 18 { t with school := some .other } = false ∧
+    b16 18 { t with courseProgram := none } = false ∧
+    b16 18 { t with purchasedByMinor := true } = false := by decide
+
+/-- § 2.01(1): a licensee and an unlicensed seller are providers; a social
+host is not, so § 2.02(b) cannot reach him. -/
+example :
+    let f : Facts :=
+      { actorAge := 25, recipientAge := 30, apparentlyObviouslyIntoxicated := true,
+        dangerToSelf := true, dangerToOthers := true }
+    b02 { f with trade := .licensee } = true ∧ b02 { f with trade := .otherSeller } = true ∧
+    b02 f = false := by decide
 
 /-- **"Himself and others" changes the answer.** A licensed server serves an
 obviously intoxicated 30-year-old who is a danger to others but not to
 himself: no (b) claim on the literal "and", a claim on an "or" reading. -/
 theorem danger_clause_readings_differ :
     let f : Facts :=
-      { actorAge := 25, recipientAge := 30, licensedServer := true,
+      { actorAge := 25, recipientAge := 30, trade := .licensee,
         apparentlyObviouslyIntoxicated := true, dangerToOthers := true }
     b02With dangerAnd f = false ∧ b02With dangerOr f = true := by decide
 

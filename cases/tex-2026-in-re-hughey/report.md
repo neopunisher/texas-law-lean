@@ -12,11 +12,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The deposition was not "reported"  
   `GV.DepositionReporting.reported redd = false`
+  — other cited sections amended since: 2025-09-01 H.B. 40: CP 20.001
 - ✓ proved: So § 154.101(f) does not bar its transcript  
   `GV.DepositionReporting.s101f redd = true`
+  — other cited sections amended since: 2025-09-01 H.B. 40: CP 20.001
 - ✓ rejected by the court; the rules agree: Reddico and the trial court: the transcript did not comply with chapter 154  
   `GV.DepositionReporting.s101f redd = false`
   — the rules give `true`; the rejected result was `false`
+  — other cited sections amended since: 2025-09-01 H.B. 40: CP 20.001
 - ✓ proved: That the transcriber is not a certified reporter is not good cause  
   `DepositionRecording.goodCause objection = false`
 - ✓ rejected by the court; the rules agree: The order quashing the notices and forbidding use of the Redd transcript  
@@ -49,6 +52,8 @@ Facts as formalized:
 | `DepositionReporting.excepted` | `false` | The exceptions to subsection (f). |
 | `DepositionReporting.s101f_readAlone` | `false` | § 154.101(f) read in isolation: whether the deposition satisfies it. |
 | `DepositionReporting.s101f` | `true` | § 154.101(f) as construed: a deposition that is not reported is outside it. |
+
+**Amended since 2024-01-01** (the deposition of Ms. Redd); rows that take no date read today's text: 2025-09-01 H.B. 40: CP 20.001
 
 ## TxLaw.CourtRules.DepositionRecording
 

@@ -106,7 +106,7 @@ date 2012 6 19
 
 | rule | result | what it is |
 |---|---|---|
-| `CapitalMurder.versionOn` | `some (PE.CapitalMurder.Version.v2011)` |  |
+| `CapitalMurder.versionOn` | `some (PE.CapitalMurder.Version.v2011)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `CapitalMurder.a3` | `false` | (a)(3) |
 | `CapitalMurder.a4` | `false` | (a)(4) |
 | `CapitalMurder.a6` | `false` | (a)(6) |

@@ -17,7 +17,7 @@ def robbery : CR.CriminalLimitations.Facts := { kind := .robbery, grade := .seco
 /-- A witness date the record does not exclude: the robbery committed 1 July 1961,
 presented no later than the conviction of 27 June 1966. -/
 def possible : CR.CriminalLimitations.Dates :=
-  { committed := day 1961 7 1, presented := day 1966 6 27 }
+  { committed := date 1961 7 1, presented := date 1966 6 27 }
 
 /-- Burglary, final on conviction 25 March 1963 (its offense date does not matter). -/
 def burglaryPrior : Prior :=

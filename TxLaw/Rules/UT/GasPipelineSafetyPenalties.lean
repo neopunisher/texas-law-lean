@@ -19,7 +19,10 @@ downloaded (current through 2025):
   related to pipeline safety, up to $2 million for one that is, optional jail of
   10 days to six months, and (c)'s cap on cumulative safety fines.
 
-Money is in cents (`100_00` is $100). Time is in whole days after a due date.
+Money is in cents (`100_00` is $100). Time is in calendar days (`Day`), counted
+as Government Code § 311.014 says, which § 1.002 applies to this code: the first
+day excluded, a last day on a weekend or holiday carried to the next day that is
+neither, and months counted to the same numerical day.
 
 Open points are stated, not settled quietly: whether (b)'s $2 million series cap
 survives "notwithstanding Subsection (b)" in (b-1) (`b1_readings_differ`);
@@ -36,10 +39,9 @@ Not modelled: whether a violation or offense occurred (§§ 121.201, 121.2015,
 Chapter 122); the guideline factors of § 121.206(d)(1)–(6) and how the amount is
 chosen within the cap; a related series mixing (a)(3) and other violations;
 § 121.211(a)–(b) fee structure, (g) surcharge recovery and tax treatment, and
-(h) deposit; the calendar due dates in (d) and (e) (time is counted in days after
-whichever applies); partial payment of an assessment (the late penalty is taken
-on the full total, i.e. nothing was paid within 30 days); whether § 121.310 confinement is measured in calendar months (six
-months is taken as a fact about the calendar, not a day count); how Penal Code
+(h) deposit; an assessment never paid, and partial payment of one (the late
+penalty is taken on the full total, i.e. nothing was paid within 30 days); credit
+against a jail term (the term is counted from the day it begins); how Penal Code
 § 3.03 treats fines for offenses not related to pipeline safety.
 This is a reading aid, not legal advice.
 -/
@@ -90,8 +92,11 @@ structure Assessment where
   units : Nat
   /-- The fee per unit set by the commission, in cents. -/
   rate : Cents
-  /-- (f): days after the annual due date on which the assessment was paid. -/
-  paidDaysAfterDue : Nat := 0
+  /-- The year of the assessment: (d) "The fee is due March 15 of each year",
+  (e) "The fee is due June 30 of each year". -/
+  year : Nat
+  /-- (f): the day the assessment was paid. -/
+  paid : Day
   deriving DecidableEq, Repr
 
 /-- The roles listed in § 121.310(a)(1). -/
@@ -118,9 +123,10 @@ structure Offense where
   fine : Cents
   /-- (b): days of jail confinement imposed; 0 if none. -/
   jailDays : Nat := 0
-  /-- (b): the term is no more than six months (a fact about the calendar, to
-  be supplied; it defaults to `false`). -/
-  jailWithinSixMonths : Bool := false
+  /-- (b): the day the term of confinement is counted from. Whether a term in
+  days is "more than six months" depends on which months they are, so no term
+  passes without it. -/
+  jailBegins : Option Day := none
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -193,16 +199,30 @@ def rateOk (a : Assessment) : Bool :=
 /-- "The total assessment due under Subsection (d) or (e)". -/
 def total (a : Assessment) : Cents := a.units * a.rate
 
+/-- "the annual due date established by the applicable subsection": 15 March
+under (d), 30 June under (e). -/
+def dueDate (a : Assessment) : Day :=
+  match a.sub with
+  | .d => date a.year 3 15
+  | .e => date a.year 6 30
+
+/-- The last day to pay "within 30 days after the annual due date": the 30th
+day after it, the due date itself not counted, and if that day "is a Saturday,
+Sunday, or legal holiday" then "the next day that is not" (Government Code
+§ 311.014(a), (b)). -/
+def fLastDay (holiday : Holidays) (a : Assessment) : Day :=
+  ((dueDate a).plus 30).rollPast fun d => isWeekend d || holiday d
+
 /-- § 121.211(f): the assessment is "not paid within 30 days after the annual
 due date". Paying on day 30 is within 30 days. -/
-def fLate (a : Assessment) : Bool := 30 < a.paidDaysAfterDue
+def fLate (holiday : Holidays) (a : Assessment) : Bool := fLastDay holiday a < a.paid
 
 /-- § 121.211(f): `p` is "a late payment penalty of 10 percent of the total
 assessment due" that may be assessed. Stated as `10 * p = total`, so no
 rounding is assumed. The penalty is taken on the full total: this assumes
 nothing was paid within the 30 days (partial payment is not modelled). -/
-def fPenaltyIs (a : Assessment) (p : Cents) : Bool :=
-  fLate a && 10 * p == total a
+def fPenaltyIs (holiday : Holidays) (a : Assessment) (p : Cents) : Bool :=
+  fLate holiday a && 10 * p == total a
 
 /-- § 121.211(c): estimated fee collections "may not exceed" the estimated cost
 of the program, "excluding costs that are fully funded by federal sources".
@@ -223,12 +243,20 @@ not more than $1,000"; related to pipeline safety, "not more than $2 million". -
 def bFine (o : Offense) : Bool :=
   if o.safety then o.fine ≤ 2_000_000_00 else 50_00 ≤ o.fine && o.fine ≤ 1_000_00
 
+/-- "nor more than six months": the term, counted from the day it begins, ends
+no later than six months from that day, which is "the same numerical day in the
+concluding month", or that month's last day if it is shorter (Government Code
+§ 311.014(c), which `plusMonths` computes). -/
+def jailWithinSixMonths (o : Offense) : Bool :=
+  o.jailBegins.any fun b => b.plus o.jailDays ≤ plusMonths b 6
+
 /-- § 121.310(b), confinement: none, or "not less than 10 days nor more than six
-months". Whether a term fits in six months is the calendar fact
-`jailWithinSixMonths`; as a necessary check, the term must also be at most 184
-days, since no six consecutive calendar months are longer (July–December). -/
+months". The term must also be at most 184 days: no six consecutive calendar
+months are longer (July–December), so the test is implied by
+`jailWithinSixMonths`, but it is kept so that `jail_ceiling` holds without
+reasoning about the calendar. -/
 def bJail (o : Offense) : Bool :=
-  o.jailDays == 0 || (10 ≤ o.jailDays && o.jailDays ≤ 184 && o.jailWithinSixMonths)
+  o.jailDays == 0 || (10 ≤ o.jailDays && o.jailDays ≤ 184 && jailWithinSixMonths o)
 
 /-- "The maximum amount imposed on conviction of a single offense under this
 section": the larger of (b)'s two maxima, $2 million. -/
@@ -262,7 +290,7 @@ def concurrentJail (os : List Offense) : Nat :=
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.UT, "121.206"), (.UT, "121.211"), (.UT, "121.310"), (.UT, "121.201"),
-   (.UT, "121.2015"), (.PE, "3.03")]
+   (.UT, "121.2015"), (.PE, "3.03"), (.UT, "1.002"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -366,8 +394,9 @@ theorem total_le_cap (x : Assessment) (h : rateOk x = true) :
 
 /-- At the cap, the 10 percent late penalty is a whole number of cents:
 10 cents a service line, $10 a master metered system. -/
-theorem penalty_at_cap (x : Assessment) (hl : fLate x = true) (hr : x.rate = capPerUnit x.sub) :
-    fPenaltyIs x (x.units * (capPerUnit x.sub / 10)) = true := by
+theorem penalty_at_cap (hol : Holidays) (x : Assessment) (hl : fLate hol x = true)
+    (hr : x.rate = capPerUnit x.sub) :
+    fPenaltyIs hol x (x.units * (capPerUnit x.sub / 10)) = true := by
   simp only [fPenaltyIs, hl, total, hr, Bool.true_and, beq_iff_eq]
   cases x.sub <;> simp only [capPerUnit] <;> unfold Cents at * <;> omega
 
@@ -376,9 +405,11 @@ a line on one line, paid late: (f)'s penalty is 5.5 cents, a well-defined
 amount, but no whole number of cents is 10 percent of it, so `fPenaltyIs` holds
 for no `p`. -/
 theorem penalty_not_representable_in_whole_cents :
-    ∃ x : Assessment, rateOk x = true ∧ fLate x = true ∧ ∀ p, fPenaltyIs x p = false :=
-  ⟨{ sub := .d, units := 1, rate := 55, paidDaysAfterDue := 31 }, by decide, by decide, by
-    intro p
+    ∃ x : Assessment, rateOk x = true ∧ fLate noHolidays x = true ∧
+      ∀ hol p, fPenaltyIs hol x p = false :=
+  ⟨{ sub := .d, units := 1, rate := 55, year := 2025, paid := date 2025 4 15 },
+    by decide, by decide, by
+    intro hol p
     simp only [fPenaltyIs, fLate, total, Bool.and_eq_false_iff, beq_eq_false_iff_ne]
     right
     unfold Cents at *
@@ -396,14 +427,28 @@ theorem c'_federal_antitone (fees costs fed fed' : Cents) (h : fed' ≤ fed)
   unfold Cents at *
   omega
 
--- Paid on day 30 after the due date: no penalty. Day 31: penalty.
-example : fLate { sub := .d, units := 1, rate := 1_00, paidDaysAfterDue := 30 } = false := by decide
-example : fLate { sub := .d, units := 1, rate := 1_00, paidDaysAfterDue := 31 } = true := by decide
+/-- The (d) fee for 2025 is due Saturday 15 March; the 30th day after is Monday
+14 April. Paid that day: no penalty. Paid on the 15th: penalty. -/
+example :
+    let x : Assessment := { sub := .d, units := 1, rate := 1_00, year := 2025, paid := date 2025 4 14 }
+    dueDate x = date 2025 3 15 ∧ fLate noHolidays x = false ∧
+    fLate noHolidays { x with paid := date 2025 4 15 } = true := by decide
+
+/-- **The weekend rule matters.** For 2024 the 30th day after 15 March is Sunday
+14 April, so payment on Monday the 15th is within the 30 days; were that Monday
+a legal holiday, Tuesday the 16th would be. The (e) fee, due 30 June, runs to
+30 July. -/
+example :
+    let x : Assessment := { sub := .d, units := 1, rate := 1_00, year := 2024, paid := date 2024 4 15 }
+    fLate noHolidays x = false ∧ fLate noHolidays { x with paid := date 2024 4 16 } = true ∧
+    fLate (· == date 2024 4 15) { x with paid := date 2024 4 16 } = false ∧
+    fLastDay noHolidays { x with sub := .e } = date 2024 7 30 := by decide
 
 -- 50,000 service lines at $1, paid 45 days late: fee $50,000, penalty $5,000.
-example : total { sub := .d, units := 50_000, rate := 1_00, paidDaysAfterDue := 45 } = 50_000_00 ∧
-    fPenaltyIs { sub := .d, units := 50_000, rate := 1_00, paidDaysAfterDue := 45 } 5_000_00 = true := by
-  simp [total, fPenaltyIs, fLate]
+example :
+    let x : Assessment :=
+      { sub := .d, units := 50_000, rate := 1_00, year := 2025, paid := date 2025 4 29 }
+    total x = 50_000_00 ∧ fPenaltyIs noHolidays x 5_000_00 = true := by decide
 
 /-! ### Criminal penalty, § 121.310 -/
 
@@ -423,16 +468,30 @@ example : bFine { safety := true, fine := 10_00 } = true ∧
 /-- Jail of 1 to 9 days is never allowed; 10 days within six months is. -/
 theorem jail_floor (o : Offense) (h₁ : 0 < o.jailDays) (h₂ : o.jailDays < 10) :
     bJail o = false ∧
-      bJail { o with jailDays := 10, jailWithinSixMonths := true } = true := by
+      ∀ b : Day, b.plus 10 ≤ plusMonths b 6 →
+        bJail { o with jailDays := 10, jailBegins := some b } = true := by
   constructor
   · simp [bJail]
     omega
-  · simp [bJail]
+  · intro b hb
+    simp [bJail, jailWithinSixMonths, hb]
 
-/-- No term over 184 days passes, whatever the calendar fact says. -/
+/-- No term over 184 days passes, whenever it begins. -/
 theorem jail_ceiling (o : Offense) (h : 184 < o.jailDays) : bJail o = false := by
   simp [bJail]
   omega
+
+/-- **"Six months" depends on the months.** A term of 182 days is within six
+months counted from 1 July 2025 (to 1 January 2026, 184 days) and more than six
+months counted from 1 February 2025 (to 1 August, 181 days). Ten days pass
+from either day; no term passes without the day it begins. -/
+example :
+    let o : Offense := { safety := true, fine := 0, jailDays := 182 }
+    bJail { o with jailBegins := some (date 2025 7 1) } = true ∧
+    bJail { o with jailBegins := some (date 2025 2 1) } = false ∧
+    bJail { o with jailBegins := some (date 2025 2 1), jailDays := 181 } = true ∧
+    bJail { o with jailBegins := some (date 2025 2 1), jailDays := 10 } = true ∧
+    bJail o = false := by decide
 
 theorem fines_split (os : List Offense) :
     (os.map (·.fine)).sum = (safetyFines os).sum + (otherFines os).sum := by

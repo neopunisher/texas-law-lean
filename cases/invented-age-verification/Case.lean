@@ -18,9 +18,9 @@ def videoSite : Site :=
 
 def forum : Site := { videoSite with harmfulUnits := 2_000 }
 
-def buttonGate : Gate := { routes := [.selfDeclaration], refusesUnder18 := true }
+def buttonGate : Gate := { routes := [.selfDeclaration], admitsFromAge := 18 }
 
-def vendorGate : Gate := { routes := [.systemGovernmentID], refusesUnder18 := true }
+def vendorGate : Gate := { routes := [.systemGovernmentID], admitsFromAge := 18 }
 
 def vendorKeeps : Retention :=
   { verifier := .thirdParty, retainsIdentifyingInformation := true, instances := 12 }

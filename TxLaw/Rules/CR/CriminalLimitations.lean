@@ -11,7 +11,8 @@ subdivisions of art. 12.01, each paragraph its own test. Misdemeanors: art.
 12.02(a)–(c). Attempt, conspiracy, organized criminal activity, solicitation
 and "aggravated" offenses: art. 12.03. Whether an instrument is in time:
 art. 12.04 (which days count) and art. 12.05 (absence and pendency). Years
-are calendar years (`yearsAfter`).
+are calendar years (`yearsAfter`). Ages are facts (`victimAge`, `partnerAge`):
+"younger than 17", "child" and "elderly individual" are computed from them.
 
 **Earlier text** (`periodOn`, § 4 below): 1 September 1975 to 25 August 1985
 (the article as Lindsey v. State, 760 S.W.2d 649, quotes it, with the two 1983
@@ -111,17 +112,18 @@ structure Facts where
   estateFiduciary : Bool := false
   /-- Theft by a public servant of government property in the servant's official control. (2)(B) -/
   publicServant : Bool := false
-  /-- The victim is a child, as the offense's own section defines one. (6)(A), (7)(A), (7)(C) -/
-  victimChild : Bool := false
-  /-- The victim is an elderly individual. (2)(D), (4)(D), (4)(E). Under § 22.04(c)(1)–(2),
-  adopted by § 22.041(a)(2), no one is both this and a child (14 or younger, 65 or older). -/
-  victimElderly : Bool := false
+  /-- The victim's age in completed years "at the time the offense is committed", as the
+  investigation or the charge shows it; `none` if it is not shown. (5) asks whether it is
+  "younger than 17"; "child" in (6)(A), (7)(A), (7)(C) and "elderly individual" in (2)(D),
+  (4)(D), (4)(E) are ages too (`under17`, `traffickedChild`, `child`, `elderly`). -/
+  victimAge : Option Nat := none
   /-- The victim is a disabled individual. (2)(D), (4)(D), (4)(E), (8) -/
   victimDisabled : Bool := false
-  /-- The investigation shows the victim was younger than 17 at the time of the offense. (5) -/
-  victimUnder17 : Bool := false
-  /-- The investigation shows the person married, not the legal spouse, was under 18. (7)(B) -/
-  partnerUnder18 : Bool := false
+  /-- The age in completed years, "at the time the offense is committed", of "the person,
+  other than the legal spouse of the defendant, whom the defendant marries or purports to
+  marry or with whom the defendant lives under the appearance of being married", as the
+  investigation shows it. (7)(B) -/
+  partnerAge : Option Nat := none
   /-- Victim described by Family Code § 71.0021(b), 71.003 or 71.005. 12.01(4)(G), 12.02(b) -/
   familyOrDating : Bool := false
   /-- The failure to report is punishable under Family Code § 261.109(c). 12.01(9), 12.02(c) -/
@@ -142,16 +144,17 @@ inductive Sub where
   | s1 | s2 | s3 | s4 | s5 | s6 | s7 | s8 | s9 | s10 | s11
   deriving DecidableEq, Repr
 
-/-- The dates and day counts arts. 12.04 and 12.05 need, as day numbers. -/
+/-- The dates and day counts arts. 12.04 and 12.05 need. -/
 structure Dates where
   /-- The day the offense was committed. -/
-  committed : Nat
-  /-- The victim's 18th birthday. 12.01(5)–(7) -/
-  victim18 : Nat := 0
+  committed : Day
+  /-- The victim's 18th birthday. 12.01(5)–(7). Left out, a period counted from it
+  has long run. -/
+  victim18 : Day := ⟨0⟩
   /-- The day the offense was discovered. 12.01(8)–(10), 12.02(c) -/
-  discovered : Nat := committed
+  discovered : Day := committed
   /-- The day the indictment or information is presented. 12.04 -/
-  presented : Nat
+  presented : Day
   /-- Days within the running period (after its start, before presentment) on which the
   person was absent from the state. 12.05(a) -/
   absentDays : Nat := 0
@@ -173,6 +176,43 @@ structure Dates where
 `s1A` is art. 12.01(1)(A); `m_a` is art. 12.02(a); `d_a` is art. 12.03(a);
 `excluded` is art. 12.05(a)–(b) and `t_c` art. 12.05(c). Subdivisions (10), (5)
 and (7) of art. 12.01 come before (2)–(4), which say "except as provided by" them. -/
+
+/-- 12.01(5): "the investigation of the offense shows that the victim is younger than 17
+years of age at the time the offense is committed". -/
+def under17 (f : Facts) : Bool := f.victimAge.any (· < 17)
+/-- "Child" in "injury to a child under Section 22.04" and "abandoning or endangering a
+child": "a person 14 years of age or younger", Penal Code § 22.04(c)(1), which
+§ 22.041(a)(2) adopts. 12.01(7)(A), (7)(C) -/
+def child (f : Facts) : Bool := f.victimAge.any (· ≤ 14)
+/-- "Child" in "trafficking of a child under Section 20A.02(a)(5) or (6)": "a person
+younger than 18 years of age", Penal Code § 20A.01(1). 12.01(6)(A) -/
+def traffickedChild (f : Facts) : Bool := f.victimAge.any (· < 18)
+/-- "Elderly individual": "a person 65 years of age or older", Penal Code § 22.04(c)(2),
+which § 22.041(a)(2) adopts. 12.01(2)(D), (4)(D), (4)(E) -/
+def elderly (f : Facts) : Bool := f.victimAge.any isElderly
+/-- 12.01(7)(B): the investigation shows the person married "is younger than 18 years of
+age at the time the offense is committed". -/
+def partnerUnder18 (f : Facts) : Bool := f.partnerAge.any (· < 18)
+
+/-- Each age test turns at the year the text names: 16 and 17 for (5); 14 and 15 for a
+child under § 22.04, 17 and 18 for a trafficked child; 64 and 65 for an elderly
+individual; 17 and 18 for the person married. An age not shown meets none. -/
+example : under17 { kind := .kidnapping, victimAge := some 16 } = true ∧
+    under17 { kind := .kidnapping, victimAge := some 17 } = false ∧
+    child { kind := .injury, victimAge := some 14 } = true ∧
+    child { kind := .injury, victimAge := some 15 } = false ∧
+    traffickedChild { kind := .trafficking, victimAge := some 17 } = true ∧
+    traffickedChild { kind := .trafficking, victimAge := some 18 } = false ∧
+    elderly { kind := .injury, victimAge := some 64 } = false ∧
+    elderly { kind := .injury, victimAge := some 65 } = true ∧
+    partnerUnder18 { kind := .bigamy, partnerAge := some 17 } = true ∧
+    partnerUnder18 { kind := .bigamy, partnerAge := some 18 } = false ∧
+    under17 { kind := .kidnapping } = false := by decide
+
+/-- No one is both a child and an elderly individual under § 22.04(c): one age cannot
+be 14 or younger and 65 or older. -/
+theorem child_not_elderly (f : Facts) (h : child f = true) : elderly f = false := by
+  cases hv : f.victimAge <;> simp_all [child, elderly, isElderly]; omega
 
 /-- 12.01(1)(A): "murder and manslaughter". **A choice:** capital murder is
 counted, because Penal Code § 19.03(a) defines it as committing murder plus more. -/
@@ -221,24 +261,22 @@ def s10 (f : Facts) : Bool :=
   f.kind == .sexualAssault && !f.childVictim && f.noDonorConsent && f.grade == .stateJail
 
 /-- 12.01(5)(A): victim younger than 17; kidnapping under § 20.03 or aggravated under § 20.04. -/
-def s5A (f : Facts) : Bool := (f.kind == .kidnapping || f.kind == .aggKidnapping) && f.victimUnder17
+def s5A (f : Facts) : Bool := (f.kind == .kidnapping || f.kind == .aggKidnapping) && under17 f
 /-- 12.01(5)(B): victim younger than 17; "subject to Subdivision (1)(L), burglary" with
 intent to commit an offense described by (1)(B), (1)(D) or (5)(A). -/
 def s5B (f : Facts) : Bool :=
-  f.kind == .burglary && f.victimUnder17 && !s1L f &&
+  f.kind == .burglary && under17 f && !s1L f &&
     (f.burglaryIntent == .childSexOffense || f.burglaryIntent == .continuousAbuse
       || f.burglaryIntent == .kidnapping)
 /-- 12.01(5): either paragraph. -/
 def sub5 (f : Facts) : Bool := s5A f || s5B f
 
-/-- 12.01(7)(A): "injury to a child under Section 22.04". `!f.victimElderly` excludes
-only facts § 22.04(c) makes impossible (a child who is also elderly). -/
-def s7A (f : Facts) : Bool := f.kind == .injury && f.victimChild && !f.victimElderly
+/-- 12.01(7)(A): "injury to a child under Section 22.04". -/
+def s7A (f : Facts) : Bool := f.kind == .injury && child f
 /-- 12.01(7)(B): bigamy, if the person married is "younger than 18 years of age". -/
-def s7B (f : Facts) : Bool := f.kind == .bigamy && f.partnerUnder18
-/-- 12.01(7)(C): "abandoning or endangering a child" (§ 22.041, whose title it repeats);
-`!f.victimElderly` as in `s7A`. -/
-def s7C (f : Facts) : Bool := f.kind == .abandonEndanger && f.victimChild && !f.victimElderly
+def s7B (f : Facts) : Bool := f.kind == .bigamy && partnerUnder18 f
+/-- 12.01(7)(C): "abandoning or endangering a child" (§ 22.041, whose title it repeats). -/
+def s7C (f : Facts) : Bool := f.kind == .abandonEndanger && child f
 /-- 12.01(7): any of (A)–(C). -/
 def sub7 (f : Facts) : Bool := s7A f || s7B f || s7C f
 
@@ -250,7 +288,7 @@ def s2B (f : Facts) : Bool := f.kind == .theft && f.publicServant
 def s2C (f : Facts) : Bool := f.kind == .forgery
 /-- 12.01(2)(D): injury to an elderly or disabled individual, "a felony of the first degree". -/
 def s2D (f : Facts) : Bool :=
-  f.kind == .injury && (f.victimElderly || f.victimDisabled) && f.grade == .first
+  f.kind == .injury && (elderly f || f.victimDisabled) && f.grade == .first
 /-- 12.01(2)(E): "sexual assault, except as provided by Subdivision (1) or (10)". -/
 def s2E (f : Facts) : Bool := f.kind == .sexualAssault && !sub1 f && !s10 f
 /-- 12.01(2)(F): arson. -/
@@ -293,9 +331,9 @@ def s4B (f : Facts) : Bool := f.kind == .kidnapping && !sub5 f
 def s4C (f : Facts) : Bool := f.kind == .burglary && !sub1 f && !sub5 f
 /-- 12.01(4)(D): the same injury "not punishable as a felony of the first degree". -/
 def s4D (f : Facts) : Bool :=
-  f.kind == .injury && (f.victimElderly || f.victimDisabled) && f.grade != .first
+  f.kind == .injury && (elderly f || f.victimDisabled) && f.grade != .first
 /-- 12.01(4)(E): "abandoning or endangering an elderly or disabled individual". -/
-def s4E (f : Facts) : Bool := f.kind == .abandonEndanger && (f.victimElderly || f.victimDisabled)
+def s4E (f : Facts) : Bool := f.kind == .abandonEndanger && (elderly f || f.victimDisabled)
 /-- 12.01(4)(F): insurance fraud. -/
 def s4F (f : Facts) : Bool := f.kind == .insuranceFraud
 /-- 12.01(4)(G): assault under § 22.01 against a family, household or dating victim. -/
@@ -309,7 +347,8 @@ def sub4 (f : Facts) : Bool :=
   s4A f || s4B f || s4C f || s4D f || s4E f || s4F f || s4G f || s4H f || s4I f
 
 /-- 12.01(6)(A): "trafficking of a child under Section 20A.02(a)(5) or (6)". -/
-def s6A (f : Facts) : Bool := f.kind == .trafficking && (f.sub == 5 || f.sub == 6) && f.victimChild
+def s6A (f : Facts) : Bool :=
+  f.kind == .trafficking && (f.sub == 5 || f.sub == 6) && traffickedChild f
 /-- 12.01(6)(B): sexual performance by a child under § 43.25. -/
 def s6B (f : Facts) : Bool := f.kind == .sexualPerformance
 /-- 12.01(8): "trafficking of a disabled individual under Section 20A.02(a)(5) or (6)". -/
@@ -414,17 +453,23 @@ information, or complaint is filed in a court of competent jurisdiction, and
 ending with the day such accusation is, by an order of a trial court having
 jurisdiction thereof, determined to be invalid for any reason": both days in.
 A charge filed in a court without competent jurisdiction has no pendency. -/
-def t_c (filed invalidated : Nat) (competentCourt : Bool := true) : Nat :=
-  if competentCourt then invalidated + 1 - filed else 0
+def t_c (filed invalidated : Day) (competentCourt : Bool := true) : Nat :=
+  if competentCourt then daysBetween filed (invalidated.plus 1) else 0
 
 /-- Where a period starts. -/
-def Period.start : Period → Dates → Option Nat
+def Period.start : Period → Dates → Option Day
   | .noLimit, _ => none
   | .fromCommission _, d => some d.committed
   | .fromVictim18 _, d => some d.victim18
   | .fromDiscovery _, d => some d.discovered
 
-/-- Days from 1 March of year 0 to 1 March of year `y`, the numbering of `date`. -/
+/-! Calendar years. Core's `plusYears` is the same day (the `example` after
+`le_yearsAfter` checks it at the leap days), but it goes through year, month and day,
+and `later_start_never_shortens` needs that a later day or more years never give an
+earlier anniversary (`yearsAfter_mono`). So the anniversary is computed here on the
+day number, where that can be proved. -/
+
+/-- Days from 1 March of year 0 to 1 March of year `y`, the numbering of `Day`. -/
 def yearStart (y : Nat) : Nat := 365 * y + y / 4 - y / 100 + y / 400
 
 /-- The year, counted from March, in which day `n` falls. -/
@@ -432,28 +477,28 @@ def marchYear (n : Nat) : Nat :=
   let y := 400 * n / 146097
   if n < yearStart y then y - 1 else if yearStart (y + 1) ≤ n then y + 1 else y
 
-/-- The same month and day `k` calendar years after day `n`: "'Year' means 12
+/-- The same month and day `k` calendar years after `d`: "'Year' means 12
 consecutive months", Gov't Code § 311.005(12). From 29 February, in a year with
 none, it is the 28th, "the last day of that month", § 311.014(c). -/
-def yearsAfter (k n : Nat) : Nat :=
-  let y := marchYear n
-  min (yearStart (y + k) + (n - yearStart y)) (yearStart (y + k + 1) - 1)
+def yearsAfter (k : Nat) (d : Day) : Day :=
+  let y := marchYear d.n
+  ⟨min (yearStart (y + k) + (d.n - yearStart y)) (yearStart (y + k + 1) - 1)⟩
 
 /-- The length in days of a period counted from day `start`, in calendar years
 (`CaseLaw.calendarYears_ruling`). With no `start`, the nominal 365 days a year. -/
-def Period.days (p : Period) (start : Option Nat := none) : Nat :=
+def Period.days (p : Period) (start : Option Day := none) : Nat :=
   match p with
   | .noLimit => 0
   | .fromCommission y | .fromVictim18 y | .fromDiscovery y =>
     match start with
     | none => 365 * y
-    | some s => yearsAfter y s - s
+    | some s => daysBetween s (yearsAfter y s)
 
 /-- Days computed in the period. Art. 12.04 excludes the day of commission and
 the day of presentment; art. 12.05 takes out `excluded`. **A choice:** a period
 running from a birthday or from discovery excludes its first day the same way;
 art. 12.04 speaks only of the day "the offense was committed". -/
-def counted (start : Nat) (d : Dates) : Nat := d.presented - start - 1 - excluded d
+def counted (start : Day) (d : Dates) : Nat := daysBetween start d.presented - 1 - excluded d
 
 /-- "May be presented within" the period, "and not afterward". -/
 def timely (p : Period) (d : Dates) : Bool :=
@@ -462,8 +507,8 @@ def timely (p : Period) (d : Dates) : Bool :=
   | some s => counted s d ≤ p.days (some s)
 
 /-- The last day on which presentment is in time, if there is one. -/
-def lastDay (p : Period) (d : Dates) : Option Nat :=
-  (p.start d).map fun s => s + p.days (some s) + excluded d + 1
+def lastDay (p : Period) (d : Dates) : Option Day :=
+  (p.start d).map fun s => s.plus (p.days (some s) + excluded d + 1)
 
 /-! ## 3. Statements and proofs -/
 
@@ -509,17 +554,18 @@ fiduciary or public servant. -/
 def overlapCase (f : Facts) : Bool :=
   (f.kind == .sexualAssault && !f.childVictim && f.noDonorConsent && f.grade == .stateJail
       && (f.dna || f.fiveVictims))
-    || (f.kind == .trafficking && (f.sub == 5 || f.sub == 6) && f.victimChild && f.victimDisabled)
-    || ((f.kind == .injury || f.kind == .abandonEndanger) && f.victimChild && !f.victimElderly
+    || (f.kind == .trafficking && (f.sub == 5 || f.sub == 6) && traffickedChild f
           && f.victimDisabled)
+    || ((f.kind == .injury || f.kind == .abandonEndanger) && child f && f.victimDisabled)
     || (f.kind == .theft && (f.estateFiduciary || f.publicServant))
 
 /-- **Where art. 12.01 gives two answers.** Two different subdivisions name one
 offense in the four situations of `overlapCase`, and in no other. Everywhere
 else the "except as provided by" and "subject to" clauses do their work. The
-`Facts` fields are independent, but the only pairs the cited sections make
-impossible (a child who is elderly; § 22.011(a)(2) with § 22.011(f)(2)) are
-kept out by `s7A`, `s7C` and `s10`, so every case listed can occur. -/
+`Facts` fields are independent, but the pairs the cited sections make
+impossible are kept out: a child who is elderly by `victimAge` being one age
+(`child_not_elderly`), § 22.011(a)(2) with § 22.011(f)(2) by `s10`. So every
+case listed can occur. -/
 theorem overlaps_are_exactly_these (f : Facts) :
     (∃ s t, s ≠ t ∧ fits f s = true ∧ fits f t = true) ↔ overlapCase f = true := by
   constructor
@@ -528,6 +574,7 @@ theorem overlaps_are_exactly_these (f : Facts) :
     · subst h1; exact absurd (s11_stands_alone f t hs ht).symm hne
     by_cases h2 : t = .s11
     · subst h2; exact absurd (s11_stands_alone f s ht hs) hne
+    have hce := child_not_elderly f
     obtain ⟨k, _⟩ := f
     cases k <;> cases s <;> first | exact absurd rfl h1 | cases (show false = true from hs) | skip
     all_goals cases t <;>
@@ -538,12 +585,12 @@ theorem overlaps_are_exactly_these (f : Facts) :
     obtain ⟨k, g, _⟩ := f
     cases k <;> simp [overlapCase] at h
     · exact ⟨.s1, .s10, by decide, by simp; grind, by simp; grind⟩
-    · exact ⟨.s6, .s8, by decide, by simp [h], by simp [h]⟩
+    · exact ⟨.s6, .s8, by decide, by simp [h] <;> grind, by simp [h]⟩
     · exact ⟨.s2, .s4, by decide, by simpa using h, by simp⟩
     · by_cases e : g = .first
-      · exact ⟨.s7, .s2, by decide, by simp [h], by simp [h, e]⟩
-      · exact ⟨.s7, .s4, by decide, by simp [h], by simp [h, e]⟩
-    · exact ⟨.s7, .s4, by decide, by simp [h], by simp [h]⟩
+      · exact ⟨.s7, .s2, by decide, by simp [h] <;> grind, by simp [h, e]⟩
+      · exact ⟨.s7, .s4, by decide, by simp [h] <;> grind, by simp [h, e]⟩
+    · exact ⟨.s7, .s4, by decide, by simp [h] <;> grind, by simp [h]⟩
 
 /-- Outside those four situations exactly one subdivision fits, and it is the
 one applied: the article leaves no gap and no overlap. -/
@@ -574,8 +621,8 @@ under § 22.04: ten years from the 18th birthday, or five from commission. The
 answer may turn on which status the indictment alleges; the article does not say. -/
 theorem disabled_child_two_periods : ∃ f g : Facts,
     fits f .s6 = true ∧ fits f .s8 = true ∧ fits g .s7 = true ∧ fits g .s4 = true :=
-  ⟨{ kind := .trafficking, sub := 5, victimChild := true, victimDisabled := true },
-   { kind := .injury, victimChild := true, victimDisabled := true }, by decide⟩
+  ⟨{ kind := .trafficking, sub := 5, victimAge := some 16, victimDisabled := true },
+   { kind := .injury, victimAge := some 10, victimDisabled := true }, by decide⟩
 
 /-- (2)(A) against (4)(A): an executor's theft from the estate is "theft",
 five years, and also the ten-year offense of (2)(A). Unlike (4)(B) and (4)(C),
@@ -632,8 +679,11 @@ theorem marchYear_spec (n : Nat) :
   all_goals (unfold yearStart at *; omega)
 
 /-- A later day, or more years, never gives an earlier anniversary. -/
-theorem yearsAfter_mono {k k' n n' : Nat} (hk : k ≤ k') (hn : n ≤ n') :
-    yearsAfter k n ≤ yearsAfter k' n' := by
+theorem yearsAfter_mono {k k' : Nat} {d d' : Day} (hk : k ≤ k') (hd : d ≤ d') :
+    yearsAfter k d ≤ yearsAfter k' d' := by
+  obtain ⟨n⟩ := d
+  obtain ⟨n'⟩ := d'
+  have hn : n ≤ n' := hd
   have a := marchYear_spec n
   have b := marchYear_spec n'
   have hy : marchYear n ≤ marchYear n' := by
@@ -641,6 +691,7 @@ theorem yearsAfter_mono {k k' n n' : Nat} (hk : k ≤ k') (hn : n ≤ n') :
     have := yearStart_le (Nat.succ_le_of_lt h)
     simp only [Nat.succ_eq_add_one] at this
     omega
+  rw [Day.le_def]
   unfold yearsAfter
   simp only
   have c1 := yearStart_le (Nat.add_le_add_left hk (marchYear n))
@@ -653,26 +704,40 @@ theorem yearsAfter_mono {k k' n n' : Nat} (hk : k ≤ k') (hn : n ≤ n') :
     rw [e] at b ⊢
     omega
 
-theorem le_yearsAfter (k n : Nat) : n ≤ yearsAfter k n := by
-  have h0 : yearsAfter 0 n = n := by
-    have a := marchYear_spec n
+theorem le_yearsAfter (k : Nat) (d : Day) : d ≤ yearsAfter k d := by
+  have h0 : (yearsAfter 0 d).n = d.n := by
+    have a := marchYear_spec d.n
     unfold yearsAfter
     simp only [Nat.add_zero]
     omega
-  have h := yearsAfter_mono (Nat.zero_le k) (Nat.le_refl n)
+  have h := yearsAfter_mono (Nat.zero_le k) (Nat.le_refl d.n : d ≤ d)
+  rw [Day.le_def] at h ⊢
   omega
+
+/-- The anniversary is Core's `plusYears`, checked where the two could part: from 29
+February to a year without one and to a year with one, from 28 February and 1 March,
+and across the century years 1900 (not a leap year) and 2000 (one). -/
+example : yearsAfter 1 (date 2020 2 29) = plusYears (date 2020 2 29) 1 ∧
+    yearsAfter 4 (date 2020 2 29) = plusYears (date 2020 2 29) 4 ∧
+    yearsAfter 3 (date 2021 2 28) = plusYears (date 2021 2 28) 3 ∧
+    yearsAfter 7 (date 2017 3 1) = plusYears (date 2017 3 1) 7 ∧
+    yearsAfter 20 (date 1896 2 29) = plusYears (date 1896 2 29) 20 ∧
+    yearsAfter 4 (date 1896 2 29) = plusYears (date 1896 2 29) 4 ∧
+    yearsAfter 10 (date 1990 12 31) = plusYears (date 1990 12 31) 10 := by decide +kernel
 
 /-- Counting the days computed and comparing with a last day agree. -/
 theorem timely_iff_by_last_day (p : Period) (d : Dates) :
     timely p d = true ↔ ∀ last, lastDay p d = some last → d.presented ≤ last := by
-  cases p <;> simp [timely, lastDay, Period.start, Period.days, counted] <;> omega
+  cases p <;>
+    simp [timely, lastDay, Period.start, Period.days, counted, daysBetween, Day.plus, Day.le_def]
+    <;> omega
 
 /-- Art. 12.05 only extends: an instrument in time with no absence and no
 pendency is in time with any. -/
 theorem tolling_only_extends (p : Period) (d : Dates)
     (h : timely p { d with absentDays := 0, pendingDays := 0, bothDays := 0 } = true) :
     timely p d = true := by
-  cases p <;> simp_all [timely, Period.start, Period.days, counted, excluded] <;> omega
+  cases p <;> simp_all [timely, Period.start, Period.days, counted, excluded, daysBetween] <;> omega
 
 /-- A period that starts later and is no shorter never bars what the earlier
 one allows. So (5)–(7), from the 18th birthday, outlast the (2)–(4) periods
@@ -681,15 +746,17 @@ theorem later_start_never_shortens (d : Dates) (y z : Nat) (hyz : y ≤ z)
     (h : timely (.fromCommission y) d = true) :
     (d.committed ≤ d.victim18 → timely (.fromVictim18 z) d = true) ∧
     (d.committed ≤ d.discovered → timely (.fromDiscovery z) d = true) := by
-  have key : ∀ v, d.committed ≤ v → d.presented - v - 1 - excluded d ≤ yearsAfter z v - v := by
+  have key : ∀ v : Day, d.committed ≤ v →
+      d.presented.n - v.n - 1 - excluded d ≤ (yearsAfter z v).n - v.n := by
     intro v hv
     have h1 := yearsAfter_mono hyz hv
     have h2 := le_yearsAfter y d.committed
     have h3 := le_yearsAfter z v
-    simp [timely, Period.start, Period.days, counted] at h
+    simp [timely, Period.start, Period.days, counted, daysBetween] at h
+    rw [Day.le_def] at hv h1 h2 h3
     omega
   refine ⟨fun hv => ?_, fun hv => ?_⟩ <;>
-    simpa [timely, Period.start, Period.days, counted] using key _ hv
+    simpa [timely, Period.start, Period.days, counted, daysBetween] using key _ hv
 
 /-- **A misdemeanor can outlast a felony.** Failure to report child abuse as a
 state jail felony under Family Code § 261.109(b) is not in 12.01(9), which
@@ -699,7 +766,7 @@ theorem misdemeanor_can_outlast_felony : ∃ d : Dates,
     timely (periodOf { kind := .failureToReport, grade := .stateJail }) d = false ∧
     timely (periodOf { kind := .failureToReport, grade := .classA, professional := true }) d
       = true :=
-  ⟨{ committed := 0, discovered := 2000, presented := 2500 }, by decide⟩
+  ⟨{ committed := ⟨0⟩, discovered := ⟨2000⟩, presented := ⟨2500⟩ }, by decide⟩
 
 /-! ### Worked cases -/
 
@@ -711,17 +778,29 @@ example : periodOf { kind := .capitalMurder, grade := .capital } = .noLimit ∧
     periodOf { kind := .aggSexualAssault, grade := .first } = .fromCommission 10 := by decide
 -- Kidnapping: a victim of 16 gives 20 years from the 18th birthday; of 17, five years.
 -- Assault on a household member: three years as a misdemeanor, five as a felony.
-example : periodOf { kind := .kidnapping, victimUnder17 := true } = .fromVictim18 20 ∧
-    periodOf { kind := .kidnapping } = .fromCommission 5 ∧
+example : periodOf { kind := .kidnapping, victimAge := some 16 } = .fromVictim18 20 ∧
+    periodOf { kind := .kidnapping, victimAge := some 17 } = .fromCommission 5 ∧
     periodOf { kind := .assault, grade := .classA, familyOrDating := true } = .fromCommission 3 ∧
     periodOf { kind := .assault, familyOrDating := true } = .fromCommission 5 := by decide
+-- The age decides the period. Injury (§ 22.04), first degree: to a child of 14, ten years
+-- from the 18th birthday; at 15, the residual three years; at 64 the same, at 65 ten
+-- years. Trafficking under § 20A.02(a)(5): at 17, 20 years from the 18th birthday; at 18,
+-- three years. Bigamy: with a person of 17, ten years from the 18th birthday; of 18, seven.
+example : periodOf { kind := .injury, grade := .first, victimAge := some 14 } = .fromVictim18 10 ∧
+    periodOf { kind := .injury, grade := .first, victimAge := some 15 } = .fromCommission 3 ∧
+    periodOf { kind := .injury, grade := .first, victimAge := some 64 } = .fromCommission 3 ∧
+    periodOf { kind := .injury, grade := .first, victimAge := some 65 } = .fromCommission 10 ∧
+    periodOf { kind := .trafficking, sub := 5, victimAge := some 17 } = .fromVictim18 20 ∧
+    periodOf { kind := .trafficking, sub := 5, victimAge := some 18 } = .fromCommission 3 ∧
+    periodOf { kind := .bigamy, partnerAge := some 17 } = .fromVictim18 10 ∧
+    periodOf { kind := .bigamy, partnerAge := some 18 } = .fromCommission 7 := by decide
 -- Burglary of a habitation to sexually assault a child of 15, no DNA: (5)(B), 20 years
 -- from the 18th birthday; with untested DNA, (1)(L) takes it: no limitation.
 example : periodOf
-      { kind := .burglary, grade := .first, victimUnder17 := true,
+      { kind := .burglary, grade := .first, victimAge := some 15,
         burglaryIntent := .childSexOffense } = .fromVictim18 20 ∧
     periodOf
-      { kind := .burglary, grade := .first, victimUnder17 := true, dna := true,
+      { kind := .burglary, grade := .first, victimAge := some 15, dna := true,
         burglaryIntent := .childSexOffense } = .noLimit := by decide
 -- The most serious object need not carry the longest period: a conspiracy to
 -- compel prostitution (first degree, ten years) and to commit indecency with a
@@ -734,12 +813,12 @@ example : d_b [{ kind := .compellingProstitution, grade := .first, sub := 1 },
 -- commission and the day of presentment being left out (art. 12.04). With the
 -- accused out of state for the 100 days an indictment filed on day 200 and held
 -- invalid on day 299 was pending, 100 days come off, not 200.
-example : timely (.fromCommission 2) { committed := 0, presented := 731 } = true ∧
-    timely (.fromCommission 2) { committed := 0, presented := 732 } = false ∧
-    t_c 200 299 = 100 ∧
+example : timely (.fromCommission 2) { committed := ⟨0⟩, presented := ⟨731⟩ } = true ∧
+    timely (.fromCommission 2) { committed := ⟨0⟩, presented := ⟨732⟩ } = false ∧
+    t_c ⟨200⟩ ⟨299⟩ = 100 ∧
     lastDay (.fromCommission 2)
-      { committed := 0, presented := 0, absentDays := 100,
-        pendingDays := t_c 200 299, bothDays := 100 } = some 831 := by decide
+      { committed := ⟨0⟩, presented := ⟨0⟩, absentDays := 100,
+        pendingDays := t_c ⟨200⟩ ⟨299⟩, bothDays := 100 } = some ⟨831⟩ := by decide
 
 /-! ## 4. Earlier text, and the savings clauses -/
 
@@ -748,18 +827,17 @@ inductive Version where
   | v1975 | v1983 | v2015 | v2025
   deriving DecidableEq, Repr
 
+/-- Each day the text modelled changes, with the text from that day on (`none`: a
+text that is not modelled). -/
+def changes : List (Day × Option Version) :=
+  [(date 1975 9 1, some .v1975), (date 1983 9 1, some .v1983), (date 1985 8 26, none),
+   (date 2015 9 1, some .v2015), (date 2017 9 1, none), (date 2025 12 4, some .v2025)]
+
 /-- The modelled text in force on day `d`: 1 September 1975 (Acts 1975, ch. 203),
 1 September 1983 (Acts 1983, chs. 85 and 977) until 26 August 1985 (ch. 330, whose
 words are not at hand); 1 September 2015 (H.B. 10, H.B. 189) until 1 September 2017
 (S.B. 998); and 4 December 2025 (S.B. 16) on. `none`: not modelled. -/
-def versionOn (d : Day) : Option Version :=
-  if date 2025 12 4 ≤ d then some .v2025
-  else if date 2017 9 1 ≤ d then none
-  else if date 2015 9 1 ≤ d then some .v2015
-  else if date 1985 8 26 ≤ d then none
-  else if date 1983 9 1 ≤ d then some .v1983
-  else if date 1975 9 1 ≤ d then some .v1975
-  else none
+def versionOn (d : Day) : Option Version := (inForceOn (·.1) changes d).bind (·.2)
 
 /-- 1975 and 1983 texts. Art. 12.01: "(1) no limitation: murder and manslaughter;
 (2) ten years ...: (A) theft of any estate ... by an executor, administrator,
@@ -783,13 +861,13 @@ private def named2015 (f : Facts) : Option Period :=
   if s1A f || s1B f || (f.kind == .sexualAssault && f.fiveVictims) || s1D f || s1E f || s1F f
       || s1G f || s1H f || (f.kind == .compellingProstitution && f.sub == 2) then
     some .noLimit
-  else if f.victimUnder17 && (f.kind == .sexualPerformance || (f.kind == .burglary
+  else if under17 f && (f.kind == .sexualPerformance || (f.kind == .burglary
       && (f.burglaryIntent == .childSexOffense || f.burglaryIntent == .continuousAbuse))) then
     some (.fromVictim18 20)
   else if s2A f || s2B f || s2C f || s2D f || f.kind == .sexualAssault || s2F f || s2G f
       || s2H f then
     some (.fromCommission 10)
-  else if s3B f || s3C f || s3D f || (f.kind == .bigamy && !f.partnerUnder18) then
+  else if s3B f || s3C f || s3D f || (f.kind == .bigamy && !partnerUnder18 f) then
     some (.fromCommission 7)
   else if f.kind == .theft || f.kind == .robbery || f.kind == .kidnapping || f.kind == .burglary
       || s4D f || s7C f || s4F f then
@@ -805,8 +883,8 @@ aggravated kidnapping only under § 20.04(a)(4) with intent to violate or abuse 
 sexually, and (5)(C) burglary with that intent. -/
 private def undecided2015 (f : Facts) : Bool :=
   (f.kind == .sexualAssault && f.dna && !f.childVictim && !f.fiveVictims) || f.kind == .otherCh32
-    || (f.kind == .aggKidnapping && f.victimUnder17)
-    || (f.kind == .burglary && f.victimUnder17 && f.burglaryIntent == .kidnapping)
+    || (f.kind == .aggKidnapping && under17 f)
+    || (f.kind == .burglary && under17 f && f.burglaryIntent == .kidnapping)
 
 private def base2015 (f : Facts) : Period :=
   if f.grade.isFelony then (named2015 f).getD (.fromCommission 3) else .fromCommission 2
@@ -835,7 +913,7 @@ def periodOn (inForce : Day) (f : Facts) : Option Period :=
 act: the first day too late (the day after `lastDay`) is before that day. The
 days excluded in `d` should be days before it. -/
 def barredBefore (p : Period) (d : Dates) (effective : Day) : Bool :=
-  (lastDay p d).any fun l => l + 1 < effective.n
+  (lastDay p d).any fun l => l.plus 1 < effective
 
 /-- The period after later acts that lengthen it, listed oldest first as
 (effective date, new period). Each carries the savings clause, in the words of
@@ -847,7 +925,7 @@ act that took effect on or after the day of presentment is not applied. -/
 def extended (original : Period) (d : Dates) : List (Day × Period) → Period
   | [] => original
   | (effective, new) :: later =>
-    extended (if effective.n ≤ d.presented && !barredBefore original d effective then new
+    extended (if effective ≤ d.presented && !barredBefore original d effective then new
       else original) d later
 
 /-- The cited sections whose amendments a dated claim accounts for: `periodOn`
@@ -866,10 +944,10 @@ theorem versionOn_boundaries :
 -- Calendar years. Two years from 7 July 2019 include 29 February 2020: the last
 -- day is 8 July 2021. A year from 29 February ends on 28 February.
 example : lastDay (.fromCommission 2)
-      { committed := (date 2019 7 7).n, presented := (date 2021 7 9).n }
-        = some (date 2021 7 8).n ∧
-    yearsAfter 1 (date 2020 2 29).n = (date 2021 2 28).n ∧
-    yearsAfter 4 (date 2020 2 29).n = (date 2024 2 29).n := by decide
+      { committed := date 2019 7 7, presented := date 2021 7 9 }
+        = some (date 2021 7 8) ∧
+    yearsAfter 1 (date 2020 2 29) = date 2021 2 28 ∧
+    yearsAfter 4 (date 2020 2 29) = date 2024 2 29 := by decide +kernel
 
 -- Former aggravated rape of 25 August 1981: three years; the 1983 act made it
 -- five before it had run (Lindsey v. State).
@@ -878,9 +956,9 @@ example : periodOn (date 1981 8 25) { kind := .other, grade := .first, formerSex
     periodOn (date 1983 9 1) { kind := .other, grade := .first, formerSexOffense := true }
       = some (.fromCommission 5) ∧
     timely (extended (.fromCommission 3)
-        { committed := (date 1981 8 25).n, presented := (date 1985 5 23).n }
+        { committed := date 1981 8 25, presented := date 1985 5 23 }
         [(date 1983 9 1, .fromCommission 5)])
-      { committed := (date 1981 8 25).n, presented := (date 1985 5 23).n } = true := by decide
+      { committed := date 1981 8 25, presented := date 1985 5 23 } = true := by decide
 
 -- Aggravated sexual assault of 1 November 1983: five years. Ten years (the period
 -- Phillips v. State reports from later acts) had run before 1 September 1997, so
@@ -889,7 +967,7 @@ example : periodOn (date 1983 11 1)
       { kind := .aggSexualAssault, grade := .first, childVictim := true }
         = some (.fromCommission 5) ∧
     extended (.fromCommission 10)
-      { committed := (date 1983 11 1).n, presented := (date 2007 1 10).n }
+      { committed := date 1983 11 1, presented := date 2007 1 10 }
       [(date 1997 9 1, .fromVictim18 10), (date 2007 9 1, .noLimit)] = .fromCommission 10 := by
   decide
 

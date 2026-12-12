@@ -23,6 +23,7 @@ The Supreme Court reviewed only age verification. The case went back to the dist
 ## Formalization notes
 
 - Block: `TxLaw.Rules.CP.AgeVerification`. The holding on the warnings is `fscWarnings`.
+- `noGate` is a site with no check: it lets every age through (`Gate.admitsFromAge` 0).
 - `coveredSite` is an invented stand-in for the class of site the statute reaches, not a party's site.
 - The rules say what the words require and what `fscWarnings` bars. The court's decision to vacate the injunction against age verification is not something a claim can test.
 - `#date` is 1 September 2023. `warningsEnforceableOn` applies the injunction to every day, including the months the district court's order was stayed; that is the open question `warningsWhileStayed`.

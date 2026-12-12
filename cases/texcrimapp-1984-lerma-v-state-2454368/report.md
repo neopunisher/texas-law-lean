@@ -31,7 +31,7 @@ Facts as formalized:
 -- party : Party
 { ownConduct := false,
   complicity := some { offenseCommitted := true,
-                  required := some (TxLaw.Rules.PE.CulpabilityAndParties.Mens.reckless),
+                  required := some (TxLaw.Rules.Culpability.reckless),
                   element := TxLaw.Rules.PE.CulpabilityAndParties.Element.result,
                   mind := { consciousObjective := false,
                             aware := false,
@@ -74,7 +74,7 @@ Facts as formalized:
 ```lean
 -- guadalupe : Complicity
 { offenseCommitted := true,
-  required := some (TxLaw.Rules.PE.CulpabilityAndParties.Mens.reckless),
+  required := some (TxLaw.Rules.Culpability.reckless),
   element := TxLaw.Rules.PE.CulpabilityAndParties.Element.result,
   mind := { consciousObjective := false,
             aware := false,

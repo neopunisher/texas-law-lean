@@ -15,7 +15,7 @@ def onItsFace : CR.CriminalLimitations.Facts := { kind := .aggSexualAssault, gra
 def withDna : CR.CriminalLimitations.Facts := { onItsFace with dna := true }
 
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 2003 12 31, presented := day 2017 1 1 }
+  { committed := date 2003 12 31, presented := date 2017 1 1 }
 
 #rules onItsFace dates (CR.CriminalLimitations.periodOf onItsFace)
 

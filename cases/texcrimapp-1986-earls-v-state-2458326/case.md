@@ -36,7 +36,7 @@ Results checked:
 
 - Governing date: the offense, 14 February 1981. The theft block has no dated
   rule before 2011.
-- `fromPersonCorpseOrGrave := true`: she handed him the money. That no touching
+- `takenFrom := .personOfAnother`: she handed him the money. That no touching
   is needed is the court's reading of the words, which the block does not
   compute; it takes the fact as a Boolean, so claim 1 tests only that the grade
   does not turn on value.

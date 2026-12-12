@@ -133,12 +133,10 @@ inductive Version where
 def Version.since : Version → Day
   | .v1993 => date 1993 9 1 | .v2005 => date 2005 9 1 | .v2015 => date 2015 9 1
 
-/-- The text of (e) in force on `d`; `none` before § 34.02 took effect. -/
-def versionOn (d : Day) : Option Version :=
-  if Version.v2015.since ≤ d then some .v2015
-  else if Version.v2005.since ≤ d then some .v2005
-  else if Version.v1993.since ≤ d then some .v1993
-  else none
+def Version.all : List Version := [.v1993, .v2005, .v2015]
+
+/-- The version in force on day `d`: the latest that took effect on or before it. -/
+def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all d
 
 /-- § 34.02(e): the grade by the value of the funds. `none`: below the lowest
 amount the subsection grades. -/

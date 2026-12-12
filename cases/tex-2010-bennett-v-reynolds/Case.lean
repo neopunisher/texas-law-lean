@@ -12,7 +12,7 @@ def committed : Day := date 2000 6 1
 
 /-- Thirteen head of cattle sold in one transaction, netting $5,327.11. -/
 def theft : Theft.Facts :=
-  { value := 5_327_11, cattleHorsesExotic := true, singleTransaction := true }
+  { value := 5_327_11, livestock := some { kind := .cattle, head := 13, singleTransaction := true } }
 
 #rules theft committed
 

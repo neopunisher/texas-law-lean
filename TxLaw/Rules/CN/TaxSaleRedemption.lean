@@ -69,14 +69,6 @@ structure Date where
   d : Nat
   deriving DecidableEq, Repr
 
-/-- Gregorian leap year. -/
-def isLeap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-/-- Days in month `m`. -/
-def monthLen (leap : Bool) : Nat → Nat
-  | 1 => 31 | 2 => if leap then 29 else 28 | 3 => 31 | 4 => 30 | 5 => 31 | 6 => 30
-  | 7 => 31 | 8 => 31 | 9 => 30 | 10 => 31 | 11 => 30 | 12 => 31 | _ => 0
-
 /-- Days in the year before month `m` begins. -/
 def daysBefore (leap : Bool) (m : Nat) : Nat :=
   let l := if leap then 1 else 0
@@ -89,7 +81,7 @@ def daysBefore (leap : Bool) (m : Nat) : Nat :=
 def daysBeforeYear (y : Nat) : Nat := 365 * (y - 1) + (y - 1) / 4 - (y - 1) / 100 + (y - 1) / 400
 
 /-- Day number: consecutive dates have consecutive numbers. -/
-def ord (t : Date) : Nat := daysBeforeYear t.y + daysBefore (isLeap t.y) t.m + t.d
+def ord (t : Date) : Nat := daysBeforeYear t.y + daysBefore (isLeapYear t.y) t.m + t.d
 
 /-- Day of the week of day number `n`: 0 Sunday, 1 Monday, …, 6 Saturday
 (day 1, 1 January of year 1, proleptic Gregorian, was a Monday). -/
@@ -103,7 +95,8 @@ def weekendExtend (n : Nat) : Nat :=
   if weekdayOf n = 6 then n + 2 else if weekdayOf n = 0 then n + 1 else n
 
 /-- The date exists. -/
-def Date.valid (t : Date) : Prop := 1 ≤ t.y ∧ 1 ≤ t.m ∧ t.m ≤ 12 ∧ 1 ≤ t.d ∧ t.d ≤ monthLen (isLeap t.y) t.m
+def Date.valid (t : Date) : Prop :=
+  1 ≤ t.y ∧ 1 ≤ t.m ∧ t.m ≤ 12 ∧ 1 ≤ t.d ∧ t.d ≤ daysInMonth t.y t.m
 
 /-- `k` months after `t`, by Government Code § 311.014(c): "the same numerical
 day in the concluding month ... unless there are not that many days in the
@@ -112,7 +105,7 @@ def addMonths (t : Date) (k : Nat) : Date :=
   let i := (t.m - 1) + k
   let y' := t.y + i / 12
   let m' := i % 12 + 1
-  ⟨y', m', min t.d (monthLen (isLeap y') m')⟩
+  ⟨y', m', min t.d (daysInMonth y' m')⟩
 
 /-- How the property came to be sold. -/
 inductive SaleBasis where
@@ -223,7 +216,7 @@ def aTimely (filed redeem : Date) : Bool := ord redeem ≤ ord (addMonths filed 
 anniversary is 1 March. Kept only to show that the choice in `aTimely` can
 decide a case. -/
 def anniversaryMar1 (filed : Date) (k : Nat) : Date :=
-  if filed.m == 2 && filed.d == 29 && !isLeap (filed.y + k) then ⟨filed.y + k, 3, 1⟩
+  if filed.m == 2 && filed.d == 29 && !isLeapYear (filed.y + k) then ⟨filed.y + k, 3, 1⟩
   else addMonths filed (12 * k)
 
 /-- § 34.21(a) on the 1-March reading. -/
@@ -292,7 +285,7 @@ def cites : List (Code × String) :=
 
 /-- A year has 365 days, or 366 if it is a leap year. -/
 theorem daysBeforeYear_succ (y : Nat) (hy : 1 ≤ y) :
-    daysBeforeYear (y + 1) = daysBeforeYear y + (if isLeap y then 366 else 365) := by
+    daysBeforeYear (y + 1) = daysBeforeYear y + (if isLeapYear y then 366 else 365) := by
   obtain ⟨k, rfl⟩ : ∃ k, y = k + 1 := ⟨y - 1, by omega⟩
   unfold daysBeforeYear
   simp only [Nat.add_sub_cancel]
@@ -307,7 +300,7 @@ theorem daysBeforeYear_succ (y : Nat) (hy : 1 ≤ y) :
   generalize k / 100 = b at *
   generalize k / 400 = c at *
   by_cases h4 : (k + 1) % 4 = 0 <;> by_cases h100 : (k + 1) % 100 = 0 <;>
-    by_cases h400 : (k + 1) % 400 = 0 <;> simp [isLeap, h4, h100, h400] at * <;> omega
+    by_cases h400 : (k + 1) % 400 = 0 <;> simp [isLeapYear, h4, h100, h400] at * <;> omega
 
 /-- **Six calendar months are 181 to 184 days.** From any date, the day six
 months later (§ 311.014(c)) is at least 181 and at most 184 days on. -/
@@ -322,8 +315,9 @@ theorem six_months_is_181_to_184_days (t : Date) (hv : t.valid) :
   rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
   simp only [addMonths, ord, Nat.reduceAdd, Nat.reduceSub, Nat.reduceDiv, Nat.reduceMod,
     Nat.add_zero, hstep] <;>
-  generalize isLeap y = a at * <;> generalize isLeap (y + 1) = b at * <;>
-  cases a <;> cases b <;> simp [monthLen, daysBefore] at * <;> omega
+  rcases Bool.eq_false_or_eq_true (isLeapYear y) with ha | ha <;>
+  rcases Bool.eq_false_or_eq_true (isLeapYear (y + 1)) with hb | hb <;>
+  simp [daysInMonth, daysBefore, ha, hb] at * <;> omega
 
 /-- A year of the redemption period (12 months) is 365 or 366 days. -/
 theorem first_year_is_365_or_366_days (t : Date) (hv : t.valid) :
@@ -337,8 +331,9 @@ theorem first_year_is_365_or_366_days (t : Date) (hv : t.valid) :
   rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
   simp only [addMonths, ord, Nat.reduceAdd, Nat.reduceSub, Nat.reduceDiv, Nat.reduceMod,
     hstep] <;>
-  generalize isLeap y = a at * <;> generalize isLeap (y + 1) = b at * <;>
-  cases a <;> cases b <;> simp [monthLen, daysBefore] at * <;> omega
+  rcases Bool.eq_false_or_eq_true (isLeapYear y) with ha | ha <;>
+  rcases Bool.eq_false_or_eq_true (isLeapYear (y + 1)) with hb | hb <;>
+  simp [daysInMonth, daysBefore, ha, hb] at * <;> omega
 
 /-- **Ignoring § 311.014(b), the statute's 180 days end before the
 Constitution's six months.** Every redemption timely under § 34.21(e)(1),

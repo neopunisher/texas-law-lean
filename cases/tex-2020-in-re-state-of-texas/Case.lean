@@ -11,10 +11,11 @@ namespace Cases.InReStateOfTexas
 #date "the July 2020 primary runoff election" (date 2020 7 14)
 def electionDay : Day := date 2020 7 14
 
-def runoff : Election := { day := 100, date := ⟨2020, 7, 14⟩, evStart := 86 }
+def runoff : Election :=
+  { day := electionDay, evStart := date 2020 6 30, evEnd := date 2020 7 10 }
 
 /-- Under 65, at home, not in jail, with nothing but the voter's body to rely on. -/
-def voter : Voter := { birthDate := ⟨1985, 1, 1⟩ }
+def voter : Voter := { born := date 1985 1 1 }
 
 /-- A healthy voter who has no immunity to COVID-19, with no finding that
 voting in person would probably injure him. -/

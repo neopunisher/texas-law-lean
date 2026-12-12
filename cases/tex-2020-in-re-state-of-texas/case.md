@@ -50,6 +50,9 @@ the July 2020 primary runoff and the November 2020 general election.
   decide it. `noImmunity` leaves it false.
 - Under-65 birth date, at home and not in jail, so that only § 82.002 can
   qualify the voter.
+- The early voting period is not in the opinion and decides nothing here; the
+  runoff is given 30 June through 10 July 2020 (from the 14th through the fourth
+  day before election day).
 - The report marks every claim stale because `MailBallotEligibility` also heads
   § 84.007, amended on 1 September 2021 (H.B. 3107, only subsection (e), an
   e-mail address the block does not model). The claims use the dated rule for

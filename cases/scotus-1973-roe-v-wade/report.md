@@ -89,7 +89,7 @@ date 1970 3 1
 
 | rule | result | what it is |
 |---|---|---|
-| `Abortion.versionOn` | `none` | The text of chapter 170A in force on `d`; `none` before it took effect. |
+| `Abortion.versionOn` | `none` | The version in force on day `d`: the latest that took effect on or before it. |
 | `Abortion.s170A002b2` | `false` | § 170A.002(b)(2): "in the exercise of reasonable medical judgment, the pregnant female ... has a life-threatening physical condition aggravated by, caused by, or arising from a pregnancy that places the female at risk of death or poses a serious risk of substantial impairment of a major bodily function unless the abortion is performed or induced." **Reading** (*Zurawski*): met if some reasonably prudent physician could so conclude. |
 | `Abortion.mayBringSuitOn .privatePerson` | `false` | § 171.208(a), (j): who may bring the civil action. |
 | `Abortion.mayBringSuitOn .impregnatorByCrime` | `false` | § 171.208(a), (j): who may bring the civil action. |

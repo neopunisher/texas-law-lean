@@ -92,4 +92,7 @@ date 2004 12 6
 |---|---|---|
 | `ymd` | `(2004, 12, 6)` | Year, month and day of a `Day` (civil-from-days, the inverse of `date`). |
 | `weekday` | `0` | Day of the week, Monday `0` to Sunday `6`. (1 March of year 0 was a Wednesday.) |
+| `isSaturday` | `false` |  |
+| `isSunday` | `false` |  |
+| `isWeekend` | `false` |  |
 

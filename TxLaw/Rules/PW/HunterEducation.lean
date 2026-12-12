@@ -29,7 +29,12 @@ and "accompanied by" in (d) read as one fact. That (n) also lifts (d)'s duty to
 carry a certificate is not a choice: (d) imposes that duty only "If the
 certificate is so required".
 
-Not modelled: the program's content, instructors, county offerings, gifts and
+Dates are `Day`s (`date 2025 11 8`). Ages, and "whichever is later", are read
+on a day's year, month and day (`Day.ymd`, `ymdLe`), which is what lets the
+statements about every date of birth be proved.
+
+Not modelled: the order of events within one day (a course completed on the
+day of the charge is not "after being charged"); the program's content, instructors, county offerings, gifts and
 incentives (§ 62.014(b), (c), (f)–(i)); the disposition of fees under (e);
 whether a device is a "firearm" under (a)(1) (a fact supplied here); violations
 of commission rules other than the certificate and companion rules; § 61.902
@@ -41,23 +46,18 @@ namespace TxLaw.Rules.PW.HunterEducation
 
 /-! ## 1. Types -/
 
-/-- A calendar date. Not checked for validity; the theorems below do not need it. -/
-structure Date where
-  y : Nat
-  m : Nat
-  d : Nat
-  deriving DecidableEq, Repr
+/-- `a` is on or before `b`, each a year, month and day as `Day.ymd` gives them. -/
+def ymdLe (a b : Nat × Nat × Nat) : Bool :=
+  a.1 < b.1 || (a.1 == b.1 && (a.2.1 < b.2.1 || (a.2.1 == b.2.1 && a.2.2 ≤ b.2.2)))
 
-/-- `a` is on or before `b`. -/
-def Date.le (a b : Date) : Bool :=
-  a.y < b.y || (a.y == b.y && (a.m < b.m || (a.m == b.m && a.d ≤ b.d)))
+theorem ymdLe_iff (a b : Nat × Nat × Nat) :
+    ymdLe a b = true ↔
+      (a.1 < b.1 ∨ (a.1 = b.1 ∧ (a.2.1 < b.2.1 ∨ (a.2.1 = b.2.1 ∧ a.2.2 ≤ b.2.2)))) := by
+  simp [ymdLe]
 
-theorem Date.le_iff (a b : Date) :
-    a.le b = true ↔ (a.y < b.y ∨ (a.y = b.y ∧ (a.m < b.m ∨ (a.m = b.m ∧ a.d ≤ b.d)))) := by
-  simp [Date.le]
-
-/-- The later of two dates ("whichever is later", § 62.014(d)). -/
-def later (a b : Date) : Date := if a.le b then b else a
+/-- The later of two dates ("whichever is later", § 62.014(d)), compared as
+year, month and day. -/
+def later (a b : Day) : Day := if ymdLe a.ymd b.ymd then b else a
 
 /-- What a person hunts with. Whether a device is a firearm under (a)(1) is
 supplied as a fact, not decided here. -/
@@ -93,7 +93,7 @@ structure Program where
   If the program was implemented by age group, the reader supplies the date
   that applies to the person; this file does not choose. The default is a
   placeholder, not a date found in the text. -/
-  implemented : Date := ⟨1988, 9, 1⟩
+  implemented : Day := date 1988 9 1
   /-- The minimum age for participation, if one is set. (d) -/
   minAge : Option Nat := none
   /-- The commission has provided that a same or comparable course satisfies (d). -/
@@ -103,7 +103,7 @@ structure Program where
 /-- The hunter. -/
 structure Person where
   /-- Date of birth. (d), the 1988 exemption and the under-17 rules. -/
-  born : Date
+  born : Day
   /-- Meets the commission's "other requirements" for participation. (d) -/
   meetsOtherRequirements : Bool := true
   /-- An honorably discharged veteran of the United States armed forces. (n)(1) -/
@@ -125,36 +125,46 @@ structure Person where
 /-- One hunt. -/
 structure Hunt where
   /-- The day of the hunt. -/
-  on : Date
+  on : Day
   /-- What the person hunts with. (a), (d) -/
   weapon : Weapon
   /-- The person the hunter is with, if any. (d) -/
   companion : Option Companion := none
   deriving DecidableEq, Repr
 
-/-- A prosecution for failing to possess the certificate. Days are day numbers. -/
+/-- A certificate produced in court. (m) -/
+structure Produced where
+  /-- "issued to that person" -/
+  issuedToPerson : Bool := true
+  /-- "valid on the date of the alleged offense" (the section does not say
+  when a certificate stops being valid; a finding). -/
+  validOnOffenseDate : Bool := true
+  deriving DecidableEq, Repr
+
+/-- A prosecution for failing to possess the certificate. -/
 structure Case where
   /-- Day of the alleged offense. (k), (m) -/
-  offense : Nat
+  offense : Day
   /-- Day the person was charged. (l) -/
-  charged : Nat
+  charged : Day
   /-- Charged with a Class C Parks and Wildlife Code misdemeanor for failing to
   possess the required certificate. (k) -/
   classCFailureToPossess : Bool := true
   /-- Day the oral request or written motion was presented to the court, if any. (k) -/
-  request : Option Nat := none
-  /-- Day the court deferred proceedings. (l) -/
-  deferred : Nat := 0
+  request : Option Day := none
+  /-- Day the court deferred proceedings, if it did. (l) -/
+  deferred : Option Day := none
   /-- Day the written evidence of completion was presented, if any. (l) -/
-  evidence : Option Nat := none
-  /-- The course was completed after the person was charged. (l) -/
-  completedAfterCharge : Bool := false
+  evidence : Option Day := none
+  /-- Day the person "successfully completed a hunter safety training course",
+  if the person did. (l) -/
+  completed : Option Day := none
   /-- The course was approved by the department. (l) -/
   courseApproved : Bool := true
   /-- The court accepted the evidence. (l) -/
   evidenceAccepted : Bool := false
-  /-- Produces in court a certificate issued to the person, valid on the day of the offense. (m) -/
-  producesValidCertificate : Bool := false
+  /-- The certificate the person "produces in court", if any. (m) -/
+  producedCertificate : Option Produced := none
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -162,10 +172,13 @@ structure Case where
 /-- **A choice:** a person is `n` years of age on the `n`th anniversary of
 birth (one born February 29 reaches it on March 1 in a common year), not on
 the day before it as under the old common-law rule. The text does not say. -/
-def reached (n : Nat) (born on : Date) : Bool := Date.le ⟨born.y + n, born.m, born.d⟩ on
+def reached (n : Nat) (born on : Day) : Bool :=
+  ymdLe (born.ymd.1 + n, born.ymd.2.1, born.ymd.2.2) on.ymd
 
 /-- September 1, 1988, named in (d). -/
-def sept1988 : Date := ⟨1988, 9, 1⟩
+def sept1988 : Day := date 1988 9 1
+
+theorem sept1988_ymd : sept1988.ymd = (1988, 9, 1) := by decide
 
 /-- (a)(2): "'Archery equipment' means a long bow, recurved bow, or compound bow." -/
 def a2 : Weapon → Bool
@@ -264,7 +277,7 @@ counts only if presented on or after the day of the charge (`c.charged ≤ r`). 
 def k (prog : Program) (c : Case) : Bool :=
   prog.mandatory && c.classCFailureToPossess &&
     match c.request with
-    | some r => c.charged ≤ r && r ≤ c.offense + 10
+    | some r => c.charged ≤ r && r ≤ c.offense.plus 10
     | none => false
 
 /-- (l): "If a person requests a hunter safety training course as provided by
@@ -275,35 +288,41 @@ only "request" is residents requesting a class in a county); the court request
 is in (k), so (l) is read as referring to (k). -/
 def lDefer (prog : Program) (c : Case) : Bool := k prog c
 
+/-- (l): "after being charged with failure to possess the certificate, the
+person has successfully completed" the course: completed on a day after the
+day of the charge. -/
+def completedAfterCharge (c : Case) : Bool := c.completed.any (c.charged < ·)
+
 /-- (l): the court shall "allow the person 90 days to present written evidence"
 of an approved course completed after the charge, and "shall dismiss the
 charge" if it accepts the evidence.
 
 **A choice:** the 90 days run from the day the court defers, not from the request. -/
 def lDismiss (prog : Program) (c : Case) : Bool :=
-  lDefer prog c && c.completedAfterCharge && c.courseApproved && c.evidenceAccepted &&
-    match c.evidence with
-    | some d => d ≤ c.deferred + 90
-    | none => false
+  lDefer prog c && completedAfterCharge c && c.courseApproved && c.evidenceAccepted &&
+    match c.evidence, c.deferred with
+    | some d, some f => d ≤ f.plus 90
+    | _, _ => false
 
 /-- The other reading of (l): the 90 days run from the request. -/
 def lDismissFromRequest (prog : Program) (c : Case) : Bool :=
-  lDefer prog c && c.completedAfterCharge && c.courseApproved && c.evidenceAccepted &&
+  lDefer prog c && completedAfterCharge c && c.courseApproved && c.evidenceAccepted &&
     match c.evidence, c.request with
-    | some d, some r => d ≤ r + 90
+    | some d, some r => d ≤ r.plus 90
     | _, _ => false
 
 /-- (m): a defense if "the person charged produces in court a certificate issued
 to that person that was valid on the date of the alleged offense". -/
-def m (c : Case) : Bool := c.producesValidCertificate
+def m (c : Case) : Bool :=
+  c.producedCertificate.any fun x => x.issuedToPerson && x.validOnOffenseDate
 
 /-! ## 3. Statements and proofs -/
 
 /-- Being 17 on a date is being born on or before the same calendar day 17 years
 earlier. -/
-theorem reached_iff_born_by (born on : Date) (h : 17 ≤ on.y) :
-    reached 17 born on = born.le ⟨on.y - 17, on.m, on.d⟩ := by
-  rw [Bool.eq_iff_iff, reached, Date.le_iff, Date.le_iff]
+theorem reached_iff_born_by (born on : Day) (h : 17 ≤ on.ymd.1) :
+    reached 17 born on = ymdLe born.ymd (on.ymd.1 - 17, on.ymd.2.1, on.ymd.2.2) := by
+  rw [Bool.eq_iff_iff, reached, ymdLe_iff, ymdLe_iff]
   dsimp only
   omega
 
@@ -312,29 +331,29 @@ theorem later_is_either (prog : Program) (p : Person) :
     dExempt1988 prog p = (reached 17 p.born sept1988 || reached 17 p.born prog.implemented) := by
   unfold dExempt1988 later
   rw [Bool.eq_iff_iff]
-  split <;> rename_i hle <;> rw [Date.le_iff] at hle <;>
-    simp only [Bool.or_eq_true, reached, Date.le_iff, sept1988] at hle ⊢ <;> omega
+  split <;> rename_i hle <;> rw [ymdLe_iff, sept1988_ymd] at hle <;>
+    simp only [Bool.or_eq_true, reached, ymdLe_iff, sept1988_ymd] at hle ⊢ <;> omega
 
 /-- **The 1988 cutoff.** If the course was implemented on or before September 1,
 1988, the age exemption reaches exactly those born on or before September 1, 1971. -/
-theorem cutoff_1971 (prog : Program) (p : Person) (hi : prog.implemented.le sept1988 = true) :
-    dExempt1988 prog p = p.born.le ⟨1971, 9, 1⟩ := by
+theorem cutoff_1971 (prog : Program) (p : Person)
+    (hi : ymdLe prog.implemented.ymd sept1988.ymd = true) :
+    dExempt1988 prog p = ymdLe p.born.ymd (1971, 9, 1) := by
   rw [later_is_either, Bool.eq_iff_iff]
-  rw [Date.le_iff] at hi
-  simp only [Bool.or_eq_true, reached, Date.le_iff, sept1988] at hi ⊢
+  rw [ymdLe_iff, sept1988_ymd] at hi
+  simp only [Bool.or_eq_true, reached, ymdLe_iff, sept1988_ymd] at hi ⊢
   omega
 
 /-- A later implementation date never takes the age exemption away from anyone. -/
-theorem later_implementation_widens (prog : Program) (d : Date) (p : Person)
-    (hd : prog.implemented.le d = true) (hx : dExempt1988 prog p = true) :
+theorem later_implementation_widens (prog : Program) (d : Day) (p : Person)
+    (hd : ymdLe prog.implemented.ymd d.ymd = true) (hx : dExempt1988 prog p = true) :
     dExempt1988 { prog with implemented := d } p = true := by
   rw [later_is_either] at hx ⊢
   simp only [Bool.or_eq_true] at hx ⊢
   rcases hx with hx | hx
   · exact Or.inl hx
   · right
-    simp only [reached, Date.le] at hx hd ⊢
-    simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hx hd ⊢
+    simp only [reached, ymdLe_iff] at hx hd ⊢
     omega
 
 /-- **The (n) exemptions reach persons too young for the 1988 exemption.** A
@@ -348,28 +367,28 @@ theorem exemptions_independent :
     (∃ p : Person, ¬ dExempt1988 prog p ∧ n1 p ∧ ¬ n2 p ∧ ¬ n3 p) ∧
     (∃ p : Person, ¬ dExempt1988 prog p ∧ ¬ n1 p ∧ n2 p ∧ ¬ n3 p) ∧
     (∃ p : Person, ¬ dExempt1988 prog p ∧ ¬ n1 p ∧ ¬ n2 p ∧ n3 p) :=
-  ⟨⟨{ born := ⟨1960, 1, 1⟩ }, by decide⟩,
-   ⟨{ born := ⟨2000, 1, 1⟩, activeDuty := true }, by decide⟩,
-   ⟨{ born := ⟨2000, 1, 1⟩, texasGuard := true }, by decide⟩,
-   ⟨{ born := ⟨2000, 1, 1⟩, peaceOfficerUnder := [3] }, by decide⟩⟩
+  ⟨⟨{ born := date 1960 1 1 }, by decide⟩,
+   ⟨{ born := date 2000 1 1, activeDuty := true }, by decide⟩,
+   ⟨{ born := date 2000 1 1, texasGuard := true }, by decide⟩,
+   ⟨{ born := date 2000 1 1, peaceOfficerUnder := [3] }, by decide⟩⟩
 
 /-- **Where (n)(3) stops.** A DPS trooper (art. 2A.001(4)) is exempt; a game
 warden (a Parks and Wildlife officer, art. 2A.001(10)) is not, and neither is
 a district attorney's investigator (art. 2A.001(5)), the first one past the line. -/
 theorem n3_boundary :
-    n3 { born := ⟨1990, 1, 1⟩, peaceOfficerUnder := [4] } = true ∧
-    n3 { born := ⟨1990, 1, 1⟩, peaceOfficerUnder := [5] } = false ∧
-    n3 { born := ⟨1990, 1, 1⟩, peaceOfficerUnder := [10] } = false := by
+    n3 { born := date 1990 1 1, peaceOfficerUnder := [4] } = true ∧
+    n3 { born := date 1990 1 1, peaceOfficerUnder := [5] } = false ∧
+    n3 { born := date 1990 1 1, peaceOfficerUnder := [10] } = false := by
   decide
 
 /-- The companion exemption ends on the 17th birthday: the same youth, with the
 same licensed adult, needs no certificate the day before and needs one that day. -/
 example :
     let prog : Program := {}
-    let p : Person := { born := ⟨2008, 10, 15⟩ }
+    let p : Person := { born := date 2008 10 15 }
     let c : Option Companion := some ⟨40, true⟩
-    dMustCarry prog p ⟨⟨2025, 10, 14⟩, .firearm, c⟩ = false ∧
-    dMustCarry prog p ⟨⟨2025, 10, 15⟩, .firearm, c⟩ = true := by decide
+    dMustCarry prog p ⟨date 2025 10 14, .firearm, c⟩ = false ∧
+    dMustCarry prog p ⟨date 2025 10 15, .firearm, c⟩ = true := by decide
 
 /-- Under the choice `withMeansAccompanied`, a youth under 17 who keeps the
 minimum-age companion rule needs no certificate. -/
@@ -392,8 +411,8 @@ theorem companion_rule_kept_no_certificate (prog : Program) (p : Person) (h : Hu
 
 /-- Without a mandatory program there is no minimum-age companion rule to break:
 a child hunting alone with a rifle commits no offense under (j). -/
-example : j { mandatory := false, minAge := some 9 } { born := ⟨2020, 1, 1⟩ }
-    ⟨⟨2025, 11, 8⟩, .firearm, none⟩ = false := by decide
+example : j { mandatory := false, minAge := some 9 } { born := date 2020 1 1 }
+    ⟨date 2025 11 8, .firearm, none⟩ = false := by decide
 
 /-- (a)(2) is closed: a crossbow is not "archery equipment", but (d) names it
 separately; an air gun or other device is reached by neither. -/
@@ -405,33 +424,51 @@ theorem weapons_reached : a2 .crossbow = false ∧ dWeapon .crossbow = true ∧ 
 charged more than 10 days after the alleged offense cannot make a timely (k)
 request. -/
 theorem late_charge_forecloses_request (prog : Program) (c : Case)
-    (hlate : c.offense + 10 < c.charged) : k prog c = false := by
+    (hlate : c.offense.plus 10 < c.charged) : k prog c = false := by
   unfold k
   cases hr : c.request with
   | none => simp
   | some r =>
-    simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not, Nat.not_le]
+    simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not, Day.le_def, Day.lt_def, Day.plus,
+      Nat.not_le] at *
     omega
 
-/-- **When the 90 days of (l) start matters.** Request on day 5, deferral on day
-30, evidence on day 100: dismissal if they run from the deferral, not if from
-the request. -/
+/-- **When the 90 days of (l) start matters.** Charged on the day of the offense,
+November 8, 2025 (day 0); request on day 5, deferral on day 30, course
+completed on day 60, evidence on day 100: dismissal if they run from the
+deferral, not if from the request. -/
 theorem ninety_day_start_matters :
     ∃ c : Case, lDismiss {} c = true ∧ lDismissFromRequest {} c = false :=
-  ⟨{ offense := 0, charged := 0, request := some 5, deferred := 30, evidence := some 100,
-     completedAfterCharge := true, evidenceAccepted := true }, by decide⟩
+  ⟨{ offense := date 2025 11 8, charged := date 2025 11 8,
+     request := some ((date 2025 11 8).plus 5), deferred := some ((date 2025 11 8).plus 30),
+     completed := some ((date 2025 11 8).plus 60), evidence := some ((date 2025 11 8).plus 100),
+     evidenceAccepted := true }, by decide⟩
+
+/-- (l) asks for a course completed "after being charged": one finished the day
+before the charge does not count, however timely the evidence; and evidence on
+the 90th day after the deferral is in time, on the 91st it is not. -/
+example :
+    let d := date 2025 11 8
+    let c : Case := { offense := d, charged := d.plus 2, request := some (d.plus 5),
+                      deferred := some (d.plus 30), completed := some (d.plus 60),
+                      evidence := some (d.plus 120), evidenceAccepted := true }
+    lDismiss {} c = true ∧
+    lDismiss {} { c with completed := some (d.plus 1) } = false ∧
+    lDismiss {} { c with evidence := some (d.plus 121) } = false := by decide
 
 /-- Counting from the request is never more generous when the court defers on or
 after the request. -/
-theorem from_request_is_stricter (prog : Program) (c : Case) (r : Nat) (hr : c.request = some r)
-    (hord : r ≤ c.deferred) (h : lDismissFromRequest prog c = true) : lDismiss prog c = true := by
+theorem from_request_is_stricter (prog : Program) (c : Case) (r f : Day)
+    (hr : c.request = some r) (hf : c.deferred = some f)
+    (hord : r ≤ f) (h : lDismissFromRequest prog c = true) : lDismiss prog c = true := by
   unfold lDismissFromRequest at h
   unfold lDismiss
   rw [hr] at h
+  rw [hf]
   cases he : c.evidence with
   | none => simp [he] at h
   | some d =>
-    simp only [he, Bool.and_eq_true, decide_eq_true_eq] at h ⊢
+    simp only [he, Bool.and_eq_true, decide_eq_true_eq, Day.le_def, Day.plus] at h hord ⊢
     exact ⟨h.1, by omega⟩
 
 /-- The fee cap is exact to the cent. -/
@@ -449,21 +486,36 @@ course, so has no deferral and no dismissal under (l), still has the defense of
 producing in court a certificate valid on the day of the offense. -/
 theorem m_without_request :
     ∃ c : Case, m c = true ∧ k {} c = false ∧ lDismiss {} c = false :=
-  ⟨{ offense := 0, charged := 0, producesValidCertificate := true }, by decide⟩
+  ⟨{ offense := date 2025 11 8, charged := date 2025 11 8, producedCertificate := some {} },
+    by decide⟩
+
+/-- (m) asks for "a certificate issued to that person that was valid on the
+date of the alleged offense": another person's certificate, or one not valid
+that day, is no defense. -/
+example :
+    m { offense := date 2025 11 8, charged := date 2025 11 8,
+        producedCertificate := some { issuedToPerson := false } } = false ∧
+    m { offense := date 2025 11 8, charged := date 2025 11 8,
+        producedCertificate := some { validOnOffenseDate := false } } = false := by decide
 
 -- A deer hunter born 1980 with a rifle and no certificate, under a program implemented in 1988: an offense.
-example : j {} { born := ⟨1980, 5, 1⟩ } ⟨⟨2025, 11, 8⟩, .firearm, none⟩ = true := by decide
+example : j {} { born := date 1980 5 1 } ⟨date 2025 11 8, .firearm, none⟩ = true := by decide
 -- The same hunter, if an honorably discharged veteran: no offense.
-example : j {} { born := ⟨1980, 5, 1⟩, veteran := true } ⟨⟨2025, 11, 8⟩, .firearm, none⟩ = false := by
+example : j {} { born := date 1980 5 1, veteran := true } ⟨date 2025 11 8, .firearm, none⟩ = false := by
   decide
 -- Born September 1, 1971: 17 on September 1, 1988, so exempt; one day later, not.
-example : dExempt1988 {} { born := ⟨1971, 9, 1⟩ } = true ∧
-    dExempt1988 {} { born := ⟨1971, 9, 2⟩ } = false := by decide
--- A request on day 10 after the offense is timely; day 11 is not.
-example : k {} { offense := 0, charged := 0, request := some 10 } = true ∧
-    k {} { offense := 0, charged := 0, request := some 11 } = false := by decide
+example : dExempt1988 {} { born := date 1971 9 1 } = true ∧
+    dExempt1988 {} { born := date 1971 9 2 } = false := by decide
+-- Offense and charge on November 8, 2025: a request on November 18 (day 10) is timely;
+-- on November 19 it is not.
+example :
+    k {} { offense := date 2025 11 8, charged := date 2025 11 8,
+           request := some (date 2025 11 18) } = true ∧
+    k {} { offense := date 2025 11 8, charged := date 2025 11 8,
+           request := some (date 2025 11 19) } = false := by decide
 -- No (k) request where the commission has not required the certificate.
-example : k { mandatory := false } { offense := 0, charged := 0, request := some 3 } = false := by
+example : k { mandatory := false } { offense := date 2025 11 8, charged := date 2025 11 8,
+                                     request := some (date 2025 11 11) } = false := by
   decide
 
 def cites : List (Code × String) :=

@@ -11,7 +11,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ◌ stale, holds under today's text: § 46.05 requires a culpable mental state (recklessness or higher)  
-  `requiredMensOn committed felonPossession = some Mens.reckless`
+  `requiredMensOn committed felonPossession = some Culpability.reckless`
   — amended since 1975-05-27 and not accounted for: 1994-09-01 (act): PE 6.03, PE 7.01
   — other cited sections amended since: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; and 14 more
 - ◌ stale, holds under today's text: Possession with no culpable mental state is not enough  
@@ -20,7 +20,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; and 14 more
 - ◌ stale, holds under today's text: § 46.05 plainly dispenses with any mental element  
   `requiredMensOn committed felonPossession = none`
-  — the rules give `some (PE.CulpabilityAndParties.Mens.reckless)`; the rejected result was `none`
+  — the rules give `some (Culpability.reckless)`; the rejected result was `none`
   — amended since 1975-05-27 and not accounted for: 1994-09-01 (act): PE 6.03, PE 7.01
   — other cited sections amended since: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; and 14 more
 
@@ -45,9 +45,9 @@ date 1975 5 27
 | `CulpabilityAndParties.s6_02f` | `false` | § 6.02(f), from 1 September 2005: a local law whose fine exceeds the amount of § 12.23 "may not dispense with the requirement of a culpable mental state". |
 | `CulpabilityAndParties.dispenses` | `false` | "unless the definition plainly dispenses with any mental element": by its words, by § 49.11, or as a court has held; never for a local law caught by (f). |
 | `CulpabilityAndParties.s6_02b` | `true` | § 6.02(b): the definition prescribes none and one "is nevertheless required". Nothing is required by it before `codeEffective`. |
-| `CulpabilityAndParties.s6_02c` | `some (PE.CulpabilityAndParties.Mens.reckless)` | § 6.02(c): where (b) requires one, "intent, knowledge, or recklessness suffices", so the least that will do is recklessness. |
-| `CulpabilityAndParties.requiredMensOn` | `some (PE.CulpabilityAndParties.Mens.reckless)` | The least culpable mental state the offense requires on day `d`; `none` if it requires none. Before `codeEffective` there was no § 6.02, so `none` for a silent definition then means this block has no answer, not that none was required. |
-| `CulpabilityAndParties.requiredMens` | `some (PE.CulpabilityAndParties.Mens.reckless)` | `requiredMensOn` under the current text. |
+| `CulpabilityAndParties.s6_02c` | `some (Culpability.reckless)` | § 6.02(c): where (b) requires one, "intent, knowledge, or recklessness suffices", so the least that will do is recklessness. |
+| `CulpabilityAndParties.requiredMensOn` | `some (Culpability.reckless)` | The least culpable mental state the offense requires on day `d`; `none` if it requires none. Before `codeEffective` there was no § 6.02, so `none` for a silent definition then means this block has no answer, not that none was required. |
+| `CulpabilityAndParties.requiredMens` | `some (Culpability.reckless)` | `requiredMensOn` under the current text. |
 | `CulpabilityAndParties.s15_01d .classC` | `none` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |
 | `CulpabilityAndParties.s15_01d .classB` | `some (Grade.classC)` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |
 | `CulpabilityAndParties.s15_01d .classA` | `some (Grade.classB)` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |

@@ -51,7 +51,7 @@ date 2012 2 24
 
 | rule | result | what it is |
 |---|---|---|
-| `GroundwaterOwnership.versionOn` | `some (WA.GroundwaterOwnership.Version.v2011)` | The text in force on `d`; `none` before § 36.002 existed. |
+| `GroundwaterOwnership.versionOn` | `some (WA.GroundwaterOwnership.Version.v2011)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `GroundwaterOwnership.statesInPlaceOn` | `some true` | Does the section in force on `d` say the landowner owns the water in place, as real property? |
 | `GroundwaterOwnership.specificAmountOn` | `some false` | Does the section in force on `d` give an entitlement to a specific amount? `none`: it says nothing, or did not exist. |
 | `GroundwaterOwnership.preservesOn .spacingOrTractSize` | `some true` | Does the section in force on `d` leave this regulation standing? |

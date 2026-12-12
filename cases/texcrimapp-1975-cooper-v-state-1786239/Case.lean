@@ -13,7 +13,7 @@ def offense : CR.CriminalLimitations.Facts := { kind := .other, grade := .third 
 
 /-- No pendency of an earlier indictment was proved. -/
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 1968 7 10, presented := day 1973 11 21 }
+  { committed := date 1968 7 10, presented := date 1973 11 21 }
 
 #rules offense dates (CR.CriminalLimitations.periodOf offense)
 

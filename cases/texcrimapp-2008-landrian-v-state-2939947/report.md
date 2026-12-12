@@ -21,7 +21,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: The mental states are equivalent for the bodily injury: reckless also suffices with the bottle  
   `aggravatedGradeOn committed
     (let __src := knowingWithBottle;
-    { injury := __src.injury, injuryMens := some Mens.reckless, threatened := __src.threatened,
+    { injury := __src.injury, injuryMens := some Culpability.reckless, threatened := __src.threatened,
       threatMens := __src.threatMens, threatPerceived := __src.threatPerceived, contact := __src.contact,
       contactMens := __src.contactMens, knewContactOffensive := __src.knewContactOffensive, weapon := __src.weapon,
       victim := __src.victim, actor := __src.actor, priors := __src.priors, driveBy := __src.driveBy,
@@ -58,7 +58,7 @@ Facts as formalized:
               disfigurement := false,
               brainOrSpineInjury := false,
               vegetativeOrParalysis := false },
-  injuryMens := some (TxLaw.Rules.PE.AssaultGrading.Mens.reckless),
+  injuryMens := some (TxLaw.Rules.Culpability.reckless),
   threatened := false,
   threatMens := none,
   threatPerceived := true,

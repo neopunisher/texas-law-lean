@@ -14,11 +14,11 @@ def offense : CR.CriminalLimitations.Facts := { kind := .other, grade := .first 
 /-- First indictment filed 26 January 1972 and still pending when the second
 was presented on 19 February 1975. -/
 def sale8 : CR.CriminalLimitations.Dates :=
-  { committed := day 1971 6 8,
+  { committed := date 1971 6 8,
     pendingDays := day 1975 2 19 - day 1972 1 26,
-    presented := day 1975 2 19 }
+    presented := date 1975 2 19 }
 
-def sale9 : CR.CriminalLimitations.Dates := { sale8 with committed := day 1971 6 9 }
+def sale9 : CR.CriminalLimitations.Dates := { sale8 with committed := date 1971 6 9 }
 
 #rules offense sale8 (CR.CriminalLimitations.periodOf offense)
 

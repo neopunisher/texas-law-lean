@@ -13,7 +13,7 @@ def offense : CR.CriminalLimitations.Facts := { kind := .forgery, grade := .thir
 
 /-- Indictment presented 15 April 1968. -/
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 1968 2 29, presented := day 1968 4 15 }
+  { committed := date 1968 2 29, presented := date 1968 4 15 }
 
 #rules offense dates (CR.CriminalLimitations.periodOf offense)
 

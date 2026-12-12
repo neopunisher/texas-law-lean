@@ -87,11 +87,13 @@ inductive Version where
   | hb581
   deriving DecidableEq, Repr
 
+/-- The day each text took effect. -/
+def Version.since : Version → Day
+  | .hb1181 => date 2023 9 1
+  | .hb581 => date 2025 9 1
+
 /-- The text in force on `d`; `none` before the chapter existed. -/
-def versionOn (d : Day) : Option Version :=
-  if date 2025 9 1 ≤ d then some .hb581
-  else if date 2023 9 1 ≤ d then some .hb1181
-  else none
+def versionOn (d : Day) : Option Version := inForceOn Version.since [.hb1181, .hb581] d
 
 example : versionOn (date 2023 8 31) = none := by decide
 example : versionOn (date 2023 9 1) = some .hb1181 := by decide
@@ -430,15 +432,28 @@ def reasonableMethod : Method → Bool
 structure Gate where
   /-- Every way through that is open to a visitor; empty when there is no check. -/
   routes : List Method
-  /-- Whoever the check shows to be under 18, or cannot show to be 18, is kept out. -/
-  refusesUnder18 : Bool
+  /-- The age, in completed years, from which the check lets a person through:
+  whoever it shows to be younger, or cannot show to be that old, is kept out.
+  0 if it keeps no one out. -/
+  admitsFromAge : Nat
   deriving DecidableEq, Repr
+
+/-- § 129B.002(a), (a-1): the methods are used "to verify that an individual
+attempting to access the material is 18 years of age or older". -/
+def Gate.refusesUnder18 (g : Gate) : Bool := 18 ≤ g.admitsFromAge
 
 /-- The entity "shall require an individual to" do (b)(1) or (b)(2), and verify
 that the individual is 18 or older. One unlisted way through means the
 individual is not required to use a listed one. -/
 def complies (g : Gate) : Bool :=
   !g.routes.isEmpty && g.routes.all reasonableMethod && g.refusesUnder18
+
+/-- **The age the check is set to matters.** Government identification checked
+for 17 does not verify that the individual "is 18 years of age or older";
+checked for 18, or for 21, it does. -/
+example : complies { routes := [.systemGovernmentID], admitsFromAge := 17 } = false ∧
+    complies { routes := [.systemGovernmentID], admitsFromAge := 18 } = true ∧
+    complies { routes := [.systemGovernmentID], admitsFromAge := 21 } = true := by decide
 
 /-- A self-declaration route defeats the gate, whatever else is offered. -/
 theorem self_declaration_never_complies (g : Gate) (h : Method.selfDeclaration ∈ g.routes) :

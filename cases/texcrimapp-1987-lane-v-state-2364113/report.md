@@ -11,11 +11,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ◌ stale, holds under today's text: Intending to pull the trigger is intent as to the conduct  
-  `meets Mens.intentional Element.nature trigger = true`
+  `meets Culpability.intentional Element.nature trigger = true`
   — amended since 1982-11-20 and not accounted for: 1994-09-01 (act): PE 15.01, PE 6.02, PE 6.03, PE 7.01, PE 7.02; 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; and 14 more
 - ◌ stale, holds under today's text: It is not intent as to the result, the death  
-  `meets Mens.intentional Element.result aboutDeath = false`
+  `meets Culpability.intentional Element.result aboutDeath = false`
   — amended since 1982-11-20 and not accounted for: 1994-09-01 (act): PE 15.01, PE 6.02, PE 6.03, PE 7.01, PE 7.02; 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; and 14 more
 - ◌ stale, holds under today's text: the prosecutor: the warning shot that kills may be capital murder  

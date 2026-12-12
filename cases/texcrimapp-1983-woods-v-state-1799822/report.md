@@ -70,7 +70,7 @@ date 1977 6 13
 | `RobberyAndBurglary.s2903a3` | `false` | § 29.03(a)(3): "causes bodily injury to another person or threatens or places another person in fear ..., if the other person is: (A) 65 years of age or older; or (B) a disabled person". In force from 1 September 1989. The actor's knowledge of the age or disability is not asked (`CaseLaw.knowledgeOfAge`). |
 | `RobberyAndBurglary.aggravatedRobbery` | `true` | § 29.03(a), current text. |
 | `RobberyAndBurglary.robberyGrade` | `some (Grade.first)` | § 29.03(b): first degree felony; § 29.02(b): second degree felony; `none` if the facts are not robbery. Current text. |
-| `RobberyAndBurglary.versionOn` | `some (PE.RobberyAndBurglary.Version.v1974)` | The version of § 30.02 in force on day `d`. |
+| `RobberyAndBurglary.versionOn` | `some (PE.RobberyAndBurglary.Version.v1974)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `RobberyAndBurglary.aggravatedRobberyOn` | `true` | § 29.03(a) as it stood on day `d`: (a)(3) from 1 September 1989. |
 | `RobberyAndBurglary.robberyOn` | `true` | § 29.02(a) on day `d`; the words have not changed since 1974. |
 | `RobberyAndBurglary.robberyGradeOn` | `some (Grade.first)` | The robbery grade on day `d`; `none` if not robbery, or before 1974. |

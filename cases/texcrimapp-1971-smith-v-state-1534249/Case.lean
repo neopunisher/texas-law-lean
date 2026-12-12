@@ -12,7 +12,7 @@ namespace Cases.C1534249
 def offense : CR.CriminalLimitations.Facts := { kind := .theft, grade := .classB }
 
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 1969 6 27, presented := day 1969 7 2 }
+  { committed := date 1969 6 27, presented := date 1969 7 2 }
 
 #rules offense dates (CR.CriminalLimitations.periodOf offense)
 

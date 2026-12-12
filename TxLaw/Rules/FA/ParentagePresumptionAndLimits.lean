@@ -23,12 +23,11 @@ father (§ 160.607(b)); § 160.308's window for a signatory of an acknowledgment
 or denial (§ 160.609(a)); the fourth anniversary of the acknowledgment or
 adjudication for anyone else but the child (§ 160.609(b)).
 
-Time: § 160.204 counts days, so its facts are day numbers on one line. The
-limitation sections count anniversaries, so their facts are calendar dates
-written as one number, `2024_03_15` for 15 March 2024; real dates written this
-way compare in calendar order, and the fourth anniversary is `+ 4_00_00`. Days
-are whole: a marriage on the day of the birth is taken to come first. The text
-turns on which event came first, which a day count cannot show.
+Time: every date is a `Day` from `TxLaw.Rules.Core`. § 160.204 counts days
+(`Day.plus`) and, in (a)(5), two years of the child's life; the limitation
+sections count anniversaries (`plusYears`). Days are whole: a marriage on the
+day of the birth is taken to come first. The text turns on which event came
+first, which a day count cannot show.
 
 Proved below: the day-300/day-301 boundary (`born_day_300_vs_301`); (a)(1) and
 (a)(2) together cover exactly the days from the wedding to the 300th day after
@@ -55,8 +54,8 @@ Not modelled: whether a marriage is valid, void or voidable (an input); what
 and the grounds of § 160.308(a) (fraud, duress, material mistake), beyond its
 "before the issuance of an order" window; standing (§ 160.602); the effect of
 an adjudication or a denial (§§ 160.305, 160.637); assisted reproduction
-(Subchapter H); the anniversary of 29 February when the fourth year after has
-none (2096 → 2100); the extension of a period whose last day is a Saturday,
+(Subchapter H); what a man must do to have "continuously resided" in the
+child's household (his stay is given as its first and last day); the extension of a period whose last day is a Saturday,
 Sunday or legal holiday to the next day that is not (Gov't Code § 311.014(b)),
 so a fourth anniversary on a weekend or holiday is not moved. This is a reading
 aid, not legal advice.
@@ -66,20 +65,26 @@ namespace TxLaw.Rules.FA.ParentagePresumptionAndLimits
 
 /-! ## 1. Types -/
 
-/-- A marriage, or attempted marriage, between a man and the child's mother.
-Days are day numbers. -/
+/-- A marriage, or attempted marriage, between a man and the child's mother. -/
 structure Marriage where
   /-- The day of the marriage. (a)(1)–(4) -/
-  start : Nat
+  start : Day
   /-- The day the marriage "is terminated by death, annulment, declaration of
   invalidity, or divorce"; `none` while it lasts. (a)(2), (a)(3) -/
-  ended : Option Nat := none
+  ended : Option Day := none
   /-- The marriage is valid: not one that "is or could be declared invalid"
   (so `false` covers both void and voidable marriages). (a)(1)–(3); see the
   choice in `a1` and `a2`. -/
   valid : Bool := true
   /-- Entered "in apparent compliance with law". (a)(3), (a)(4) -/
   apparentCompliance : Bool := true
+  deriving DecidableEq, Repr
+
+/-- A stay during which "he continuously resided in the household in which the
+child resided": its first and last day. (a)(5) -/
+structure Residence where
+  first : Day
+  last : Day
   deriving DecidableEq, Repr
 
 /-- What § 160.204 asks about one man and one child. -/
@@ -94,9 +99,9 @@ structure Man where
   namedOnCertificate : Bool := false
   /-- "He promised in a record to support the child as his own." (a)(4)(C) -/
   promisedSupport : Bool := false
-  /-- "During the first two years of the child's life, he continuously resided
-  in the household in which the child resided." (a)(5) -/
-  residedFirstTwoYears : Bool := false
+  /-- His stay in the child's household, if any; `a5` tests it against "the
+  first two years of the child's life". (a)(5) -/
+  resided : Option Residence := none
   /-- In those two years "he represented to others that the child was his own".
   The text does not say for how long. (a)(5) -/
   heldOut : Bool := false
@@ -111,14 +116,12 @@ structure Man where
   confirmed : Bool := false
   deriving DecidableEq, Repr
 
-/-- A calendar date as one number: 15 March 2024 is `2024_03_15`. -/
-abbrev Date := Nat
-
-/-- "The fourth anniversary" of a date: same month and day, four years on. The
-date is not moved to the next business day when it falls on a Saturday, Sunday
-or legal holiday, as Gov't Code § 311.014(b) would extend the period; that
-extension is not modelled. -/
-def fourthAnniversary (d : Date) : Date := d + 4_00_00
+/-- "The fourth anniversary" of a date: same month and day, four years on (of
+29 February, 28 February when the fourth year after has none: 2096 → 2100).
+The date is not moved to the next business day when it falls on a Saturday,
+Sunday or legal holiday, as Gov't Code § 311.014(b) would extend the period;
+that extension is not modelled. -/
+def fourthAnniversary (d : Day) : Day := plusYears d 4
 
 /-- Who brings the proceeding. § 160.607(a) names "a presumed father, the
 mother, or another individual"; § 160.602(a)(4)–(5) also gives standing to
@@ -149,23 +152,23 @@ inductive Recognition where
 /-- The child's status when the proceeding is commenced. -/
 structure Status where
   /-- "The date of the birth of the child." § 160.607(a) -/
-  birth : Date
+  birth : Day
   /-- One entry per presumed father (§ 160.102(13): presumed, not yet rebutted
   or confirmed in a judicial proceeding). -/
   presumed : List PresumedFacts := []
   /-- An acknowledged or adjudicated father, with "the effective date of the
   acknowledgment or adjudication". § 160.609 -/
-  recognized : Option (Recognition × Date) := none
+  recognized : Option (Recognition × Day) := none
   /-- The date of "an order affecting the child identified in the
   acknowledgment or denial". § 160.308(a), through § 160.609(a) -/
-  orderIssued : Option Date := none
+  orderIssued : Option Day := none
   deriving DecidableEq, Repr
 
 /-- The proceeding and the person who commences it. -/
 structure Proceeding where
   who : Who
   /-- The day the initial pleading is filed ("commence", § 160.102(4)). -/
-  commenced : Date
+  commenced : Day
   /-- A signatory to the acknowledgment. § 160.609(a), (b) -/
   signedAck : Bool := false
   /-- A signatory to the denial of paternity. § 160.609(a) -/
@@ -179,12 +182,12 @@ inductive Limit where
   /-- "At any time". -/
   | anyTime
   /-- "Not later than" the date: the date itself is in time. -/
-  | notLaterThan (d : Date)
+  | notLaterThan (d : Day)
   /-- "Before" the date: the date itself is too late. -/
-  | before (d : Date)
+  | before (d : Day)
   deriving DecidableEq, Repr
 
-def Limit.allows : Limit → Date → Bool
+def Limit.allows : Limit → Day → Bool
   | .anyTime, _ => true
   | .notLaterThan d, c => c ≤ d
   | .before d, c => c < d
@@ -196,15 +199,15 @@ def Limit.allows : Limit → Date → Bool
 /-- "The child is born during the marriage": from the day of the marriage
 through the day it ends. Whether the last day is "during" makes no difference;
 (a)(2) covers it (`a1_a2_cover_exactly`). -/
-def during (m : Marriage) (born : Nat) : Bool :=
+def during (m : Marriage) (born : Day) : Bool :=
   m.start ≤ born && (match m.ended with | none => true | some e => born ≤ e)
 
 /-- "Born before the 301st day after the date the marriage is terminated": on or
 before the 300th day after. A marriage that has not ended has no such day. -/
-def before301st (m : Marriage) (born : Nat) : Bool :=
+def before301st (m : Marriage) (born : Day) : Bool :=
   match m.ended with
   | none => false
-  | some e => born < e + 301
+  | some e => born < e.plus 301
 
 /-- (a)(1): "he is married to the mother of the child and the child is born
 during the marriage". **A choice:** "is married" is read as a valid marriage
@@ -214,7 +217,7 @@ and "declaration of invalidity" among the ways the marriage ends, which suggests
 (a)(1)–(2) also reach an invalid marriage. The reading matters only for an
 invalid marriage not entered "in apparent compliance with law", which (a)(3)
 does not reach. -/
-def a1 (born : Nat) (x : Man) : Bool :=
+def a1 (born : Day) (x : Man) : Bool :=
   match x.marriage with
   | none => false
   | some m => m.valid && during m born
@@ -229,14 +232,14 @@ reaches a man who married the mother after the birth and then divorced her
 further conditions. The choice follows the rule that the specific provision,
 (a)(4), governs marriages after the birth. It also carries the choice in `a1`:
 "is married" read as a valid marriage (`m.valid`). -/
-def a2 (born : Nat) (x : Man) : Bool :=
+def a2 (born : Day) (x : Man) : Bool :=
   match x.marriage with
   | none => false
   | some m => m.valid && m.start ≤ born && before301st m born
 
 /-- (a)(2) without `a2`'s choice that the marriage began on or before the birth.
 It keeps the other choice in `a1` and `a2`, a valid marriage (`m.valid`). -/
-def a2Literal (born : Nat) (x : Man) : Bool :=
+def a2Literal (born : Day) (x : Man) : Bool :=
   match x.marriage with
   | none => false
   | some m => m.valid && before301st m born
@@ -245,7 +248,7 @@ def a2Literal (born : Nat) (x : Man) : Bool :=
 apparent compliance with law, even if the attempted marriage is or could be
 declared invalid, and the child is born during the invalid marriage or before
 the 301st day after" it ends. -/
-def a3 (born : Nat) (x : Man) : Bool :=
+def a3 (born : Day) (x : Man) : Bool :=
   match x.marriage with
   | none => false
   | some m => m.apparentCompliance && m.start ≤ born && (during m born || before301st m born)
@@ -263,17 +266,35 @@ def a4C (x : Man) : Bool := x.promisedSupport
 apparent compliance with law, regardless of whether the marriage is or could be
 declared invalid, he voluntarily asserted his paternity of the child, and" one
 of (A)–(C). -/
-def a4 (born : Nat) (x : Man) : Bool :=
+def a4 (born : Day) (x : Man) : Bool :=
   match x.marriage with
   | none => false
   | some m => m.apparentCompliance && born < m.start && x.asserted && (a4A x || a4B x || a4C x)
 
-/-- (a)(5): two years of residence in the child's household, and holding out. -/
-def a5 (x : Man) : Bool := x.residedFirstTwoYears && x.heldOut
+/-- "During the first two years of the child's life": the stay runs from the
+birth, or earlier, through the day before the second anniversary of the birth,
+or later. -/
+def Residence.coversFirstTwoYears (r : Residence) (born : Day) : Bool :=
+  r.first ≤ born && plusYears born 2 ≤ r.last.plus 1
+
+/-- (a)(5): "during the first two years of the child's life, he continuously
+resided in the household in which the child resided and he represented to
+others that the child was his own". -/
+def a5 (born : Day) (x : Man) : Bool :=
+  x.resided.any (·.coversFirstTwoYears born) && x.heldOut
+
+/-- Born 10 May 2020: a stay through 9 May 2022 covers the first two years,
+one that ends on 8 May does not, and neither does one that began the day after
+the birth. -/
+example :
+    a5 (date 2020 5 10) { resided := some ⟨date 2020 5 10, date 2022 5 9⟩, heldOut := true } = true ∧
+    a5 (date 2020 5 10) { resided := some ⟨date 2020 5 10, date 2022 5 8⟩, heldOut := true } = false ∧
+    a5 (date 2020 5 10) { resided := some ⟨date 2020 5 11, date 2023 1 1⟩, heldOut := true } = false := by
+  decide
 
 /-- (a): "A man is presumed to be the father of a child if" any of (1)–(5). -/
-def a (born : Nat) (x : Man) : Bool :=
-  a1 born x || a2 born x || a3 born x || a4 born x || a5 x
+def a (born : Day) (x : Man) : Bool :=
+  a1 born x || a2 born x || a3 born x || a4 born x || a5 born x
 
 /-- (b)(1): "an adjudication under Subchapter G". -/
 def b1 (x : Man) : Bool := x.adjudicatedNotFather
@@ -287,7 +308,7 @@ def b (x : Man) : Bool := b1 x || b2 x
 
 /-- § 160.102(13): a presumed father is recognized as the father "until that
 status is rebutted or confirmed in a judicial proceeding". -/
-def presumedFather (born : Nat) (x : Man) : Bool := a born x && !b x && !x.confirmed
+def presumedFather (born : Day) (x : Man) : Bool := a born x && !b x && !x.confirmed
 
 /-! ### §§ 160.606, 160.607, 160.609 -/
 
@@ -373,23 +394,23 @@ def cites : List (Code × String) :=
 /-- **The 300-day boundary.** Whatever day a marriage ends, a child born on the
 300th day after is presumed the former husband's; one born on the 301st day is
 not, absent (a)(4) or (a)(5). -/
-theorem born_day_300_vs_301 (s e : Nat) (h : s ≤ e) :
+theorem born_day_300_vs_301 (s e : Day) (h : s ≤ e) :
     let x : Man := { marriage := some { start := s, ended := some e } }
-    a (e + 300) x = true ∧ a (e + 301) x = false := by
+    a (e.plus 300) x = true ∧ a (e.plus 301) x = false := by
   simp only [a, a1, a2, a3, a4, a5, during, before301st]
-  constructor <;> (simp; try omega)
+  constructor <;> (simp [Day.le_def, Day.lt_def, Day.plus] at h ⊢; try omega)
 
 /-- (a)(1) and (a)(2) together cover exactly the days from the marriage through
 the 300th day after it ends, with no gap at the day it ends. -/
-theorem a1_a2_cover_exactly (m : Marriage) (born e : Nat) (hv : m.valid = true)
+theorem a1_a2_cover_exactly (m : Marriage) (born e : Day) (hv : m.valid = true)
     (he : m.ended = some e) (hs : m.start ≤ born) :
-    (a1 born { marriage := some m } || a2 born { marriage := some m }) = true ↔ born ≤ e + 300 := by
+    (a1 born { marriage := some m } || a2 born { marriage := some m }) = true ↔ born ≤ e.plus 300 := by
   simp only [a1, a2, during, before301st, hv, he]
-  simp
+  simp [Day.le_def, Day.lt_def, Day.plus] at hs ⊢
   omega
 
 /-- (a)(3) adds nothing for a valid marriage: it matters only for an invalid one. -/
-theorem a3_adds_nothing_when_valid (m : Marriage) (born : Nat) (hv : m.valid = true)
+theorem a3_adds_nothing_when_valid (m : Marriage) (born : Day) (hv : m.valid = true)
     (h3 : a3 born { marriage := some m } = true) :
     (a1 born { marriage := some m } || a2 born { marriage := some m }) = true := by
   simp only [a3, a1, a2, hv, Bool.true_and, Bool.and_eq_true, Bool.or_eq_true] at *
@@ -400,9 +421,10 @@ theorem a3_adds_nothing_when_valid (m : Marriage) (born : Nat) (hv : m.valid = t
 /-- Under the reading in `a1`/`a2` ("is married" means a valid marriage), (a)(3)
 reaches an invalid marriage that (a)(1) and (a)(2) do not. -/
 theorem a3_reaches_invalid_marriage :
-    ∃ (m : Marriage) (born : Nat), a3 born { marriage := some m } = true ∧
+    ∃ (m : Marriage) (born : Day), a3 born { marriage := some m } = true ∧
       a1 born { marriage := some m } = false ∧ a2 born { marriage := some m } = false :=
-  ⟨{ start := 0, ended := some 100, valid := false }, 50, by decide⟩
+  ⟨{ start := date 2020 1 1, ended := some (date 2020 4 10), valid := false }, date 2020 2 20,
+    by decide⟩
 
 /-- **Two presumed fathers.** A child born 200 days after the mother's divorce
 from H1, who then marries H2, and H2 asserts paternity and is voluntarily named
@@ -410,9 +432,10 @@ on the birth certificate. H1 is presumed under (a)(2), H2 under (a)(4)(B).
 § 160.204 has no rule choosing between them; under (b) either presumption
 yields only to an adjudication or a denial with another's acknowledgment. -/
 theorem two_presumed_fathers :
-    let born := 1200
-    let h1 : Man := { marriage := some { start := 0, ended := some 1000 } }
-    let h2 : Man := { marriage := some { start := 1300 }, asserted := true,
+    let divorced := date 2020 1 10
+    let born := divorced.plus 200
+    let h1 : Man := { marriage := some { start := date 2017 6 1, ended := some divorced } }
+    let h2 : Man := { marriage := some { start := born.plus 100 }, asserted := true,
                       namedOnCertificate := true }
     presumedFather born h1 = true ∧ presumedFather born h2 = true ∧
       a2 born h1 = true ∧ a1 born h1 = false ∧ a4 born h2 = true ∧ a4 born h1 = false := by
@@ -421,19 +444,23 @@ theorem two_presumed_fathers :
 /-- Under (b), H1's denial alone does not rebut his presumption; with another
 man's acknowledgment it does. -/
 theorem denial_needs_acknowledgment :
-    let h1 : Man := { marriage := some { start := 0, ended := some 1000 }, filedDenial := true }
-    presumedFather 1200 h1 = true ∧ presumedFather 1200 { h1 with otherAcknowledged := true } = false := by
+    let divorced := date 2020 1 10
+    let born := divorced.plus 200
+    let h1 : Man := { marriage := some { start := date 2017 6 1, ended := some divorced },
+                      filedDenial := true }
+    presumedFather born h1 = true ∧ presumedFather born { h1 with otherAcknowledged := true } = false := by
   decide
 
 /-- **(a)(2) read literally reaches a later marriage.** A man marries the
-mother 50 days after the birth, asserts nothing, and is divorced on day 400.
+mother 50 days after the birth, asserts nothing, and is divorced 300 days later.
 Literal (a)(2) presumes him (the child was born before the 301st day after the
 divorce); (a)(4) does not, nor does `a2`. While still married he was presumed
 under neither. -/
 theorem a2_literal_reaches_later_marriage :
-    let x : Man := { marriage := some { start := 100, ended := some 400 } }
-    a2Literal 50 x = true ∧ a 50 x = false ∧
-      a 50 { x with marriage := some { start := 100 } } = false := by
+    let born := date 2020 1 10
+    let x : Man := { marriage := some { start := born.plus 50, ended := some (born.plus 350) } }
+    a2Literal born x = true ∧ a born x = false ∧
+      a born { x with marriage := some { start := born.plus 50 } } = false := by
   decide
 
 /-! ### The time limits -/
@@ -441,14 +468,14 @@ theorem a2_literal_reaches_later_marriage :
 /-- **The four-year boundary.** The mother may sue a child with a presumed
 father on the fourth anniversary of the birth, not the day after. -/
 theorem four_year_boundary :
-    let s : Status := { birth := 2020_03_15, presumed := [{}] }
-    verdict s { who := .mother, commenced := 2024_03_15 } = some true ∧
-      verdict s { who := .mother, commenced := 2024_03_16 } = some false := by
+    let s : Status := { birth := date 2020 3 15, presumed := [{}] }
+    verdict s { who := .mother, commenced := date 2024 3 15 } = some true ∧
+      verdict s { who := .mother, commenced := date 2024 3 16 } = some false := by
   decide
 
 /-- § 160.606: with no presumed, acknowledged or adjudicated father, any
 petitioner is in time on any date, adult child or not. -/
-theorem no_father_no_limit (birth : Date) (p : Proceeding) :
+theorem no_father_no_limit (birth : Day) (p : Proceeding) :
     verdict { birth } p = some true := by
   simp [verdict, s606]
 
@@ -514,9 +541,9 @@ court finds non-access for one only; the mother sues after the fourth
 anniversary. If (b) must be met for each presumed father (`b607`, as chosen)
 the proceeding is late; if for any one (`b607Any`) it is in time. -/
 theorem exception_with_two_presumed_fathers :
-    let s : Status := { birth := 2020_01_01, presumed := [{ noAccess := true }, {}] }
+    let s : Status := { birth := date 2020 1 1, presumed := [{ noAccess := true }, {}] }
     b607 s = false ∧ b607Any s = true ∧
-      verdict s { who := .mother, commenced := 2025_01_01 } = some false := by
+      verdict s { who := .mother, commenced := date 2025 1 1 } = some false := by
   decide
 
 /-- **Two deadlines.** The husband, presumed under § 160.204(a)(1), signs an
@@ -526,9 +553,9 @@ that status only when it is "rebutted or confirmed in a judicial proceeding".
 Another man sues when the child is five. § 160.607(a) has run; § 160.609(b) has
 not. Under `verdict` both apply and he is late. -/
 theorem presumed_and_acknowledged_two_deadlines :
-    let s : Status := { birth := 2020_01_01, presumed := [{}],
-                        recognized := some (.acknowledged, 2023_01_01) }
-    let p : Proceeding := { who := .otherIndividual, commenced := 2025_01_01 }
+    let s : Status := { birth := date 2020 1 1, presumed := [{}],
+                        recognized := some (.acknowledged, date 2023 1 1) }
+    let p : Proceeding := { who := .otherIndividual, commenced := date 2025 1 1 }
     (s607 s p).map (·.allows p.commenced) = some false ∧
       (b609 s p).map (·.allows p.commenced) = some true ∧ verdict s p = some false := by
   decide
@@ -539,9 +566,9 @@ child he is late under (a) though in time under (b). He is the former presumed
 father, rebutted by his denial with the acknowledgment (§ 160.204(b)(2)), so the
 child has no presumed father left and he sues as another individual. -/
 theorem denial_signatory_two_limits :
-    let s : Status := { birth := 2020_01_01, recognized := some (.acknowledged, 2021_01_01),
-                        orderIssued := some 2021_06_01 }
-    let p : Proceeding := { who := .otherIndividual, commenced := 2022_01_01, signedDenial := true }
+    let s : Status := { birth := date 2020 1 1, recognized := some (.acknowledged, date 2021 1 1),
+                        orderIssued := some (date 2021 6 1) }
+    let p : Proceeding := { who := .otherIndividual, commenced := date 2022 1 1, signedDenial := true }
     (a609 s p).map (·.allows p.commenced) = some false ∧
       (b609 s p).map (·.allows p.commenced) = some true := by
   decide
@@ -554,24 +581,26 @@ individuals; § 160.602(a) makes an agency's standing "subject to" § 160.607,
 which a court might read as binding it, but § 160.607(a)'s own words do not
 name it). Other law may set a period; these sections do not. -/
 theorem no_period_stated :
-    verdict { birth := 2020_01_01, recognized := some (.acknowledged, 2020_02_01) }
-        { who := .child, commenced := 2040_01_01 } = none ∧
-      verdict { birth := 2020_01_01, presumed := [{}] }
-        { who := .agency, commenced := 2030_01_01 } = none := by
+    verdict { birth := date 2020 1 1, recognized := some (.acknowledged, date 2020 2 1) }
+        { who := .child, commenced := date 2040 1 1 } = none ∧
+      verdict { birth := date 2020 1 1, presumed := [{}] }
+        { who := .agency, commenced := date 2030 1 1 } = none := by
   decide
 
 /-! ### Worked cases -/
 
 -- Married after the birth and named on the certificate, but never asserted paternity: not (a)(4).
-example : a4 10 { marriage := some { start := 20 }, namedOnCertificate := true } = false := by decide
+example : a4 (date 2020 5 10)
+    { marriage := some { start := date 2020 5 20 }, namedOnCertificate := true } = false := by decide
 -- Two years in the household, holding the child out: (a)(5), no marriage needed.
-example : presumedFather 0 { residedFirstTwoYears := true, heldOut := true } = true := by decide
+example : presumedFather (date 2020 5 10)
+    { resided := some ⟨date 2019 1 1, date 2022 12 31⟩, heldOut := true } = true := by decide
 -- A non-signatory sues within four years of the acknowledgment: in time.
-example : verdict { birth := 2020_01_01, recognized := some (.acknowledged, 2021_01_01) }
-    { who := .otherIndividual, commenced := 2024_12_31 } = some true := by decide
+example : verdict { birth := date 2020 1 1, recognized := some (.acknowledged, date 2021 1 1) }
+    { who := .otherIndividual, commenced := date 2024 12 31 } = some true := by decide
 -- The mother signed the acknowledgment; no order yet: § 160.308's window is open.
-example : verdict { birth := 2020_01_01, recognized := some (.acknowledged, 2021_01_01) }
-    { who := .mother, commenced := 2030_01_01, signedAck := true } = some true := by decide
+example : verdict { birth := date 2020 1 1, recognized := some (.acknowledged, date 2021 1 1) }
+    { who := .mother, commenced := date 2030 1 1, signedAck := true } = some true := by decide
 
 /-! ### Questions for case law
 

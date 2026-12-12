@@ -43,24 +43,31 @@ namespace TxLaw.Rules.AL.MinorAlcoholOffenses
 
 /-! ## 1. Types -/
 
+/-- A proof of identification displayed to the seller, as § 106.03(b) asks about it. -/
+structure Proof where
+  /-- The proof was "apparently valid". -/
+  apparentlyValid : Bool := false
+  /-- The proof "contains a physical description and photograph consistent with
+  the minor's appearance". -/
+  photoAndDescriptionConsistent : Bool := false
+  /-- The age in whole years the proof "purports to establish" for the person it
+  names, on the day of the sale (from the date of birth it shows). (b) asks
+  whether that is "21 years of age or older". -/
+  purportedAge : Nat
+  /-- The proof "was issued by a governmental agency" (a DPS license or card, a
+  passport, a military ID). -/
+  governmentIssued : Bool := false
+  deriving DecidableEq, Repr
+
 /-- A sale of an alcoholic beverage, as § 106.03 asks about it. -/
 structure Sale where
   /-- The buyer's age in whole years. § 106.01, § 106.03(a) -/
   buyerAge : Nat
   /-- The seller sold "with criminal negligence". § 106.03(a) -/
   criminalNegligence : Bool := true
-  /-- The minor displayed a proof of identification (not merely said he was 21). § 106.03(b) -/
-  displayedId : Bool := false
-  /-- The proof displayed was "apparently valid". § 106.03(b) -/
-  apparentlyValid : Bool := false
-  /-- The proof "contains a physical description and photograph consistent with
-  the minor's appearance". § 106.03(b) -/
-  photoAndDescriptionConsistent : Bool := false
-  /-- The proof "purports to establish that the minor is 21 years of age or older". § 106.03(b) -/
-  purports21 : Bool := false
-  /-- The proof "was issued by a governmental agency" (a DPS license or card, a
-  passport, a military ID). § 106.03(b) -/
-  governmentIssued : Bool := false
+  /-- The proof of identification the minor displayed; `none` if he displayed
+  none (he merely said he was 21). § 106.03(b) -/
+  proof : Option Proof := none
   /-- The seller accessed electronically readable information under § 109.61
   that identifies the license or certificate as invalid. § 106.03(d) -/
   scanShowsInvalid : Bool := false
@@ -129,9 +136,12 @@ structure Defendant where
   /-- Age in whole years when the offense was committed. Used only by the
   alternative reading `c071AtOffense`. -/
   ageAtOffense : Nat := ageAtTrial
-  /-- Alleged or found to have engaged in delinquent conduct or conduct indicating
-  a need for supervision for acts committed before 17. Family Code § 51.02(2)(B) -/
-  conductBefore17 : Bool := false
+  /-- The defendant's age in whole years when he committed the acts for which he
+  "is alleged or found to have engaged in delinquent conduct or conduct
+  indicating a need for supervision"; `none` if there is no such allegation or
+  finding. Family Code § 51.02(2)(B) asks whether the acts were "committed
+  before becoming 17 years of age". -/
+  juvenileConductAge : Option Nat := none
   /-- Prior cases, of any section and disposition. § 106.071(c), (d), (f), (i) -/
   priors : List Prior := []
   deriving DecidableEq, Repr
@@ -162,8 +172,9 @@ displaying an apparently valid proof of identification" with photograph and
 description, purporting 21 or older, "issued by a governmental agency". The
 falsity follows from his being a minor. -/
 def b03 (s : Sale) : Bool :=
-  minor s.buyerAge && s.displayedId && s.apparentlyValid && s.photoAndDescriptionConsistent
-    && s.purports21 && s.governmentIssued
+  minor s.buyerAge && s.proof.any fun p =>
+    p.apparentlyValid && p.photoAndDescriptionConsistent && decide (21 ≤ p.purportedAge)
+      && p.governmentIssued
 
 /-- (d): "Subsection (b) does not apply" where electronically readable
 information under § 109.61 identifies the license or certificate as invalid. -/
@@ -249,24 +260,34 @@ def f071 (p : Prior) : Bool := a071 p.section_
 /-- Prior convictions, as (f) counts them, of offenses to which the section applies. -/
 def priorCount (ps : List Prior) : Nat := (ps.filter f071).length
 
-/-- (g) and Family Code § 51.02(2): a "child" is (A) 10 or older and under 17,
-or (B) 17 and alleged or found to have engaged in delinquent conduct or CINS
-for acts committed before 17. Literally, a person under 10 is not a child, so
-(c) reaches a 9-year-old with two priors (see the worked case at the end);
-Penal Code § 8.07(a), (d) bars prosecuting him. Not modelled. -/
-def child (age : Nat) (before17 : Bool) : Bool :=
-  (10 ≤ age && age < 17) || (age == 17 && before17)
+/-- (g) and Family Code § 51.02(2): a "child" is a person who is "(A) ten years
+of age or older and under 17 years of age; or (B) seventeen years of age or
+older and under 18 years of age who is alleged or found to have engaged in
+delinquent conduct or conduct indicating a need for supervision as a result of
+acts committed before becoming 17 years of age". `conductAge` is the age at
+those acts, if there is such an allegation or finding. Literally, a person
+under 10 is not a child, so (c) reaches a 9-year-old with two priors (see the
+worked case at the end); Penal Code § 8.07(a), (d) bars prosecuting him. Not
+modelled. -/
+def child (age : Nat) (conductAge : Option Nat) : Bool :=
+  (10 ≤ age && age < 17) || (age == 17 && conductAge.any (· < 17))
+
+/-- 16 is a child and 17 is not, unless the acts alleged were done at 16; at 18
+no one is; nor at 9. -/
+example : child 16 none = true ∧ child 17 none = false ∧ child 17 (some 16) = true ∧
+    child 17 (some 17) = false ∧ child 18 (some 16) = false ∧ child 9 none = false ∧
+    child 10 none = true := by decide
 
 /-- (c): "shown at the trial ... that the defendant is a minor who is not a
 child and who has been previously convicted at least twice". **A choice:** age
 is measured at trial, as "is shown at the trial ... is a minor" reads; see
 `age_at_trial_or_at_offense`. -/
 def c071 (d : Defendant) : Bool :=
-  minor d.ageAtTrial && !child d.ageAtTrial d.conductBefore17 && 2 ≤ priorCount d.priors
+  minor d.ageAtTrial && !child d.ageAtTrial d.juvenileConductAge && 2 ≤ priorCount d.priors
 
 /-- The other reading of (c): age measured when the offense was committed. -/
 def c071AtOffense (d : Defendant) : Bool :=
-  minor d.ageAtOffense && !child d.ageAtOffense d.conductBefore17 && 2 ≤ priorCount d.priors
+  minor d.ageAtOffense && !child d.ageAtOffense d.juvenileConductAge && 2 ≤ priorCount d.priors
 
 /-- (b): "Except as provided by Subsection (c), ... a Class C misdemeanor." -/
 def b071 (d : Defendant) : Range := if c071 d then .enhanced else .classC
@@ -315,25 +336,25 @@ def d2Days (o : Outcome) (n : Nat) : Nat :=
   | .convicted => if d2A n then 30 else if d2B n then 60 else 180
 
 /-- (h): "A driver's license suspension ... takes effect on the 11th day after
-the date the minor is convicted". Days are numbered; the first day is excluded
-(Gov't Code § 311.014(a), applied by § 1.02), so it starts on day
-`convictedOn + 11`. Is the license (or permit — (d)(2) suspends either, (h)
-names only a license) suspended on day `t`? **A choice:** a suspension "for 30
-days" covers the 30 days beginning the day it takes effect. -/
-def suspendedOn (convictedOn len t : Nat) : Bool :=
-  convictedOn + 11 ≤ t && t < convictedOn + 11 + len
+the date the minor is convicted". The first day is excluded (Gov't Code
+§ 311.014(a), applied by § 1.02), so it starts 11 days after `convictedOn`. Is
+the license (or permit — (d)(2) suspends either, (h) names only a license)
+suspended on day `t`? **A choice:** a suspension "for 30 days" covers the 30
+days beginning the day it takes effect. -/
+def suspendedOn (convictedOn : Day) (len : Nat) (t : Day) : Bool :=
+  convictedOn.plus 11 ≤ t && t < convictedOn.plus (11 + len)
 
 /-- A denial of issuance under (d)(2), on one reading of (h)'s silence: it runs
 from the day of conviction. The other reading carries (h) over to denials, which
 is `suspendedOn`. The text of § 106.071 fixes no start for a denial. -/
-def deniedOnFromConviction (convictedOn len t : Nat) : Bool :=
-  convictedOn ≤ t && t < convictedOn + len
+def deniedOnFromConviction (convictedOn : Day) (len : Nat) (t : Day) : Bool :=
+  convictedOn ≤ t && t < convictedOn.plus len
 
 /-- (i): "A defendant who is not a child and who has been previously convicted
 at least twice ... is not eligible to receive a deferred disposition or deferred
 adjudication." Unlike (c), (i) does not say "minor". -/
 def i071 (d : Defendant) : Bool :=
-  !child d.ageAtTrial d.conductBefore17 && 2 ≤ priorCount d.priors
+  !child d.ageAtTrial d.juvenileConductAge && 2 ≤ priorCount d.priors
 
 /-- Deferred disposition is barred for a § 106.04 offense by § 106.04(d) or by § 106.071(i). -/
 def deferredBarred04 (d : Defendant) : Bool := d04 d.priors || i071 d
@@ -368,10 +389,23 @@ theorem scan_never_helps_seller (s : Sale) (h : offense03 s = true) :
 word alone is no defence, nor is a convincing private-issue card. -/
 theorem word_or_private_card_is_no_defence :
     offense03 { buyerAge := 19 } = true ∧
-    offense03 { buyerAge := 19, displayedId := true, apparentlyValid := true,
-                photoAndDescriptionConsistent := true, purports21 := true } = true ∧
-    offense03 { buyerAge := 19, displayedId := true, photoAndDescriptionConsistent := true,
-                apparentlyValid := true, purports21 := true, governmentIssued := true } = false := by
+    offense03 { buyerAge := 19,
+                proof := some { apparentlyValid := true, photoAndDescriptionConsistent := true,
+                                purportedAge := 22 } } = true ∧
+    offense03 { buyerAge := 19,
+                proof := some { apparentlyValid := true, photoAndDescriptionConsistent := true,
+                                purportedAge := 22, governmentIssued := true } } = false := by
+  decide
+
+/-- The proof must purport "21 years of age or older": a good government card
+that makes its holder 20 is no defence; one that makes him 21 is. -/
+example :
+    offense03 { buyerAge := 19,
+                proof := some { apparentlyValid := true, photoAndDescriptionConsistent := true,
+                                purportedAge := 20, governmentIssued := true } } = true ∧
+    offense03 { buyerAge := 19,
+                proof := some { apparentlyValid := true, photoAndDescriptionConsistent := true,
+                                purportedAge := 21, governmentIssued := true } } = false := by
   decide
 
 /-- The seller faces more than the minor ever does under § 106.071: Class A's
@@ -480,7 +514,7 @@ theorem age_at_trial_or_at_offense :
 /-- For a defendant who is not a child, § 106.04(d) adds nothing to § 106.071(i):
 deferred disposition for consumption is barred exactly at two counted priors. -/
 theorem deferred_barred_exactly_at_two (d : Defendant)
-    (hc : child d.ageAtTrial d.conductBefore17 = false) :
+    (hc : child d.ageAtTrial d.juvenileConductAge = false) :
     deferredBarred04 d = true ↔ 2 ≤ priorCount d.priors := by
   have hsub : priors04 d.priors ≤ priorCount d.priors := by
     simp only [priors04, priorCount]
@@ -499,55 +533,68 @@ priors: a 16-year-old with a prior consumption deferral and a prior Title 3
 adjudication for consumption is barred, one with two prior possession
 convictions is not. -/
 theorem child_barred_only_by_106_04_d :
-    deferredBarred04 ⟨16, 16, false, [⟨.s106_04, .deferredOrder⟩, ⟨.s106_04, .title3Adjudication⟩]⟩
+    deferredBarred04 ⟨16, 16, none, [⟨.s106_04, .deferredOrder⟩, ⟨.s106_04, .title3Adjudication⟩]⟩
       = true ∧
-    deferredBarred04 ⟨16, 16, false, [⟨.s106_05, .conviction⟩, ⟨.s106_05, .conviction⟩]⟩
+    deferredBarred04 ⟨16, 16, none, [⟨.s106_05, .conviction⟩, ⟨.s106_05, .conviction⟩]⟩
       = false := by decide
 
 /-! ### § 106.071(h): when the suspension runs -/
 
 /-- The last day of a suspension, computed two ways: as the last day on which
 `suspendedOn` holds, and as conviction day + 10 + length. -/
-theorem last_day_two_ways (c len t : Nat) (hl : 0 < len) :
-    (suspendedOn c len t = true ∧ suspendedOn c len (t + 1) = false) ↔ t = c + 10 + len := by
-  simp only [suspendedOn, Bool.and_eq_true, decide_eq_true_eq, Bool.and_eq_false_iff,
-    decide_eq_false_iff_not]
+theorem last_day_two_ways (c : Day) (len : Nat) (t : Day) (hl : 0 < len) :
+    (suspendedOn c len t = true ∧ suspendedOn c len (t.plus 1) = false) ↔
+      t = c.plus (10 + len) := by
+  obtain ⟨c⟩ := c
+  obtain ⟨t⟩ := t
+  simp only [suspendedOn, Day.plus, Day.le_def, Day.lt_def, Bool.and_eq_true, decide_eq_true_eq,
+    Bool.and_eq_false_iff, decide_eq_false_iff_not, Day.mk.injEq]
   omega
 
 /-- Nothing is suspended in the ten days after conviction; the suspension is in
 force on the 11th. -/
-theorem first_ten_days_free (c len k : Nat) (hk : k ≤ 10) (hl : 0 < len) :
-    suspendedOn c len (c + k) = false ∧ suspendedOn c len (c + 11) = true := by
-  simp [suspendedOn]; omega
+theorem first_ten_days_free (c : Day) (len k : Nat) (hk : k ≤ 10) (hl : 0 < len) :
+    suspendedOn c len (c.plus k) = false ∧ suspendedOn c len (c.plus 11) = true := by
+  simp [suspendedOn, Day.plus, Day.le_def, Day.lt_def]; omega
 
 /-- **(h) is silent on denial, and the silence matters.** (d)(2) orders a
 denial of issuance for a minor with no license, but (h) fixes a start only for
 "a driver's license suspension". On every conviction (any count of priors) the
 two readings disagree about the day of conviction itself: under (h) carried
 over, he may still be issued a license that day; from conviction, he may not. -/
-theorem denial_readings_differ (c n : Nat) :
+theorem denial_readings_differ (c : Day) (n : Nat) :
     suspendedOn c (d2Days .convicted n) c = false ∧
     deniedOnFromConviction c (d2Days .convicted n) c = true := by
   have : 0 < d2Days .convicted n := by
     simp only [d2Days]; repeat' split
     all_goals decide
-  simp [suspendedOn, deniedOnFromConviction]; omega
+  simp [suspendedOn, deniedOnFromConviction, Day.plus, Day.le_def, Day.lt_def]; omega
 
 /-! ### Worked cases -/
 
 -- A 19-year-old, third case: a prior possession conviction and a prior
 -- consumption deferral. Enhanced range, 180 days, no (d)(1) hours, no deferral.
 def thirdCase (age : Nat) : Defendant :=
-  ⟨age, age, false, [⟨.s106_05, .conviction⟩, ⟨.s106_04, .deferredOrder⟩]⟩
+  ⟨age, age, none, [⟨.s106_05, .conviction⟩, ⟨.s106_04, .deferredOrder⟩]⟩
 example : b071 (thirdCase 19) = .enhanced ∧ deferredBarred04 (thirdCase 19) = true ∧
     d2Days .convicted (priorCount (thirdCase 19).priors) = 180 ∧
     d1Hours (priorCount (thirdCase 19).priors) = none := by decide
 -- The same record at 16: Class C and deferral open, but the suspension is 180 days all the same.
 example : b071 (thirdCase 16) = .classC ∧ deferredBarred04 (thirdCase 16) = false ∧
     d2Days .convicted (priorCount (thirdCase 16).priors) = 180 := by decide
--- First offense, convicted on day 100: 30 days, in force days 111 through 140.
-example : d2Days .convicted 0 = 30 ∧ suspendedOn 100 30 111 = true ∧
-    suspendedOn 100 30 140 = true ∧ suspendedOn 100 30 141 = false := by decide
+-- First offense, convicted on 3 March 2025: 30 days, in force from 14 March (not the
+-- 13th) through 12 April.
+example : d2Days .convicted 0 = 30 ∧
+    suspendedOn (date 2025 3 3) 30 (date 2025 3 13) = false ∧
+    suspendedOn (date 2025 3 3) 30 (date 2025 3 14) = true ∧
+    suspendedOn (date 2025 3 3) 30 (date 2025 4 12) = true ∧
+    suspendedOn (date 2025 3 3) 30 (date 2025 4 13) = false := by decide
+-- The same record tried at 17: a child if the earlier acts were done at 16 (Class C,
+-- deferral open), not if they were done at 17 (enhanced, no deferral).
+example : b071 { thirdCase 17 with juvenileConductAge := some 16 } = .classC ∧
+    b071 { thirdCase 17 with juvenileConductAge := some 17 } = .enhanced ∧
+    deferredBarred04 { thirdCase 17 with juvenileConductAge := some 16 } = false ∧
+    deferredBarred04 { thirdCase 17 with juvenileConductAge := some 17 } = true := by decide
 -- Literally, a 9-year-old is not a "child" (Family Code § 51.02(2)), so (c)'s
 -- enhanced range reaches him; Penal Code § 8.07(a), (d) bars the prosecution.
 example : b071 (thirdCase 9) = .enhanced := by decide

@@ -17,6 +17,13 @@ month is what counts (`Date.monthIdx`, months since year 0). The retainage
 notice counts days ("the 30th day after the date"), so days are stepped one at
 a time through a Gregorian calendar (`next`, `addDays`).
 
+Dates here are year, month and day (`Date`), not `TxLaw.Rules.Day`s: the
+statements below about every date (`residential_never_later`,
+`retainage_notice_before_affidavit_on_termination`, `anniv_mono`,
+`extension_at_most_one_more_year`) are proved on that form, by the month index
+and by stepping days. Month lengths, weekdays and holidays are
+`TxLaw.Rules.Core`'s (`daysInMonth`, `Date.toDay`, `Holidays`).
+
 Stated as theorems rather than settled quietly:
 * § 53.052(c) and (d) give two deadlines to a residential retainage claimant
   (`c_and_d_give_two_deadlines`); `S052.derivative` takes (d).
@@ -33,7 +40,7 @@ Not modelled: whether a lien exists at all (§§ 53.021–53.026); the place and
 indexing of filing (§ 53.052(e)); notice forms and delivery (§ 53.056(a-2)–(a-4),
 § 53.057(a-2)–(a-3), § 53.003(b)–(d)); § 53.057(f) (lien on reserved funds);
 § 53.158(a-1) and recording under (a-2); which days are legal holidays (a
-parameter here). A reading aid, not legal advice.
+parameter here, `Holidays`). A reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.PR.MechanicsLienDeadlines
@@ -49,16 +56,11 @@ structure Date where
   day : Nat
   deriving DecidableEq, Repr
 
-/-- Gregorian leap year. -/
-def leap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-/-- Days in month `m` of year `y`. -/
-def daysIn (y m : Nat) : Nat :=
-  if m == 2 then (if leap y then 29 else 28)
-  else if m == 4 || m == 6 || m == 9 || m == 11 then 30 else 31
+/-- The same day as a `Day`: for the weekday, and for a case's holidays. -/
+def Date.toDay (d : Date) : Day := date d.year d.month d.day
 
 def Date.valid (d : Date) : Bool :=
-  1 ≤ d.month && d.month ≤ 12 && 1 ≤ d.day && d.day ≤ daysIn d.year d.month
+  1 ≤ d.month && d.month ≤ 12 && 1 ≤ d.day && d.day ≤ daysInMonth d.year d.month
 
 /-- Months since January of year 0: what "the month in which" a thing happened picks out. -/
 def Date.monthIdx (d : Date) : Nat := d.year * 12 + (d.month - 1)
@@ -82,7 +84,7 @@ def fifteenthAfter (n : Nat) (d : Date) : Date := fifteenth (d.monthIdx + n)
 
 /-- The next calendar day. -/
 def next (d : Date) : Date :=
-  if d.day < daysIn d.year d.month then { d with day := d.day + 1 }
+  if d.day < daysInMonth d.year d.month then { d with day := d.day + 1 }
   else if d.month < 12 then ⟨d.year, d.month + 1, 1⟩
   else ⟨d.year + 1, 1, 1⟩
 
@@ -97,23 +99,11 @@ months from `d`, Gov't Code § 311.014(c) (applied to this code by Prop. Code
 § 1.002) ends it on "the last day of that month", February 28; § 53.158 does
 not say whether it is such a count (see `CaseLaw.leapDayAnniversary`). -/
 def anniv (k : Nat) (d : Date) : Date :=
-  ⟨d.year + k, d.month, min d.day (daysIn (d.year + k) d.month)⟩
+  ⟨d.year + k, d.month, min d.day (daysInMonth (d.year + k) d.month)⟩
 
-/-- Day of the week, 0 = Sunday … 6 = Saturday (Sakamoto's method). -/
-def weekday (d : Date) : Nat :=
-  let t : Nat := match d.month with
-    | 1 => 0 | 2 => 3 | 3 => 2 | 4 => 5 | 5 => 0 | 6 => 3
-    | 7 => 5 | 8 => 1 | 9 => 4 | 10 => 6 | 11 => 2 | _ => 4
-  let y := if d.month < 3 then d.year - 1 else d.year
-  (y + y / 4 - y / 100 + y / 400 + t + d.day) % 7
-
-/-- Which days are legal holidays. § 53.003(e) does not list them; a parameter. -/
-abbrev Holidays := Date → Bool
-
-def noHolidays : Holidays := fun _ => false
-
-/-- "a Saturday, Sunday, or legal holiday" (§ 53.003(e)). -/
-def closed (hol : Holidays) (d : Date) : Bool := weekday d == 0 || weekday d == 6 || hol d
+/-- "a Saturday, Sunday, or legal holiday" (§ 53.003(e)). Which days are legal
+holidays the section does not list; a parameter (`Holidays`). -/
+def closed (hol : Holidays) (d : Date) : Bool := isWeekend d.toDay || hol d.toDay
 
 /-- Step forward past closed days, at most `fuel` of them. -/
 def rollForward (hol : Holidays) : Nat → Date → Date
@@ -335,7 +325,7 @@ theorem Date.le_iff (a b : Date) : a.le b = true ↔
   simp [Date.le]
 
 theorem Date.valid_iff (d : Date) : d.valid = true ↔
-    1 ≤ d.month ∧ d.month ≤ 12 ∧ 1 ≤ d.day ∧ d.day ≤ daysIn d.year d.month := by
+    1 ≤ d.month ∧ d.month ≤ 12 ∧ 1 ≤ d.day ∧ d.day ≤ daysInMonth d.year d.month := by
   simp [Date.valid, and_assoc]
 
 theorem fifteenth_lt {i j : Nat} (h : i < j) : (fifteenth i).lt (fifteenth j) = true := by
@@ -356,8 +346,8 @@ theorem later_le {a b c : Date} (ha : a.le c = true) (hb : b.le c = true) :
     (later a b).le c = true := by
   unfold later; split <;> assumption
 
-theorem daysIn_bounds (y m : Nat) : 28 ≤ daysIn y m ∧ daysIn y m ≤ 31 := by
-  unfold daysIn; split <;> (try split) <;> omega
+theorem daysIn_bounds (y m : Nat) : 28 ≤ daysInMonth y m ∧ daysInMonth y m ≤ 31 := by
+  unfold daysInMonth; split <;> (try split) <;> omega
 
 /-- Anniversaries keep calendar order. -/
 theorem anniv_mono (k : Nat) {a b : Date} (h : a.le b = true) : (anniv k a).le (anniv k b) = true := by
@@ -371,7 +361,7 @@ theorem anniv_mono (k : Nat) {a b : Date} (h : a.le b = true) : (anniv k a).le (
   · right; refine ⟨rfl, Or.inr ⟨rfl, ?_⟩⟩; omega
 
 /-- Days in the month with index `mi`. -/
-def dimIdx (mi : Nat) : Nat := daysIn (mi / 12) (mi % 12 + 1)
+def dimIdx (mi : Nat) : Nat := daysInMonth (mi / 12) (mi % 12 + 1)
 
 /-- Proof device, never evaluated: days from year 0 to the first of month `mi`. -/
 def firstDay : Nat → Nat

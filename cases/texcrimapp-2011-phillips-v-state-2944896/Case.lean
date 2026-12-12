@@ -10,23 +10,23 @@ namespace Cases.C2944896
 
 /-- Former aggravated rape of a child or aggravated sexual abuse. -/
 def former : CR.CriminalLimitations.Facts :=
-  { kind := .other, grade := .first, victimChild := true, victimUnder17 := true }
+  { kind := .other, grade := .first, victimAge := some 3 }
 
 /-- Count 12: aggravated sexual assault of a child. -/
 def count12 : CR.CriminalLimitations.Facts :=
-  { kind := .aggSexualAssault, grade := .first, childVictim := true, victimUnder17 := true }
+  { kind := .aggSexualAssault, grade := .first, childVictim := true, victimAge := some 4 }
 
 /-- Indecency with a child. -/
 def indecency : CR.CriminalLimitations.Facts :=
-  { kind := .indecency, grade := .second, victimChild := true, victimUnder17 := true }
+  { kind := .indecency, grade := .second, victimAge := some 4 }
 
 /-- A count dated the last day before 1 September 1983, indicted 10 January 2007. -/
 def formerDates : CR.CriminalLimitations.Dates :=
-  { committed := day 1983 8 31, presented := day 2007 1 10 }
+  { committed := date 1983 8 31, presented := date 2007 1 10 }
 
 /-- 1 November 1983, indicted 10 January 2007. -/
 def latestDates : CR.CriminalLimitations.Dates :=
-  { committed := day 1983 11 1, presented := day 2007 1 10 }
+  { committed := date 1983 11 1, presented := date 2007 1 10 }
 
 #rules count12 latestDates (CR.CriminalLimitations.periodOf count12)
 

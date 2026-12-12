@@ -135,12 +135,10 @@ inductive Version where
 def Version.since : Version → Day
   | .v2012 => date 2012 9 1 | .v2020 => date 2020 1 1 | .v2023 => date 2023 9 1
 
-/-- The version in force on day `d`; `none` before 1 September 2012. -/
-def versionOn (d : Day) : Option Version :=
-  if Version.v2023.since ≤ d then some .v2023
-  else if Version.v2020.since ≤ d then some .v2020
-  else if Version.v2012.since ≤ d then some .v2012
-  else none
+def Version.all : List Version := [.v2012, .v2020, .v2023]
+
+/-- The version in force on day `d`: the latest that took effect on or before it. -/
+def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all d
 
 /-- What a notice to the attorney general contains. § 521.053(i)(1)–(6) -/
 structure AgNotice where

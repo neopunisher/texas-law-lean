@@ -17,11 +17,11 @@ def primary : CR.CriminalLimitations.Facts := { kind := .assault, grade := .clas
 
 /-- Offense 7 July 2019, indictment 9 July 2021, nothing excluded. -/
 def asIndicted : CR.CriminalLimitations.Dates :=
-  { committed := day 2019 7 7, presented := day 2021 7 9 }
+  { committed := date 2019 7 7, presented := date 2021 7 9 }
 
 /-- The same, presented on 8 July 2021, the day the court named as the last. -/
 def onLastDay : CR.CriminalLimitations.Dates :=
-  { committed := day 2019 7 7, presented := day 2021 7 8 }
+  { committed := date 2019 7 7, presented := date 2021 7 8 }
 
 #rules primary asIndicted (CR.CriminalLimitations.periodOf primary)
 
@@ -35,8 +35,8 @@ def onLastDay : CR.CriminalLimitations.Dates :=
   CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf primary) asIndicted = true
 
 #claim "The last day to present the indictment was 8 July 2021" :
-  CR.CriminalLimitations.lastDay (CR.CriminalLimitations.periodOf primary) asIndicted =
-    some (day 2021 7 8)
+  (CR.CriminalLimitations.lastDay (CR.CriminalLimitations.periodOf primary) asIndicted).map
+    Day.ymd = some (2021, 7, 8)
 
 #claim "An indictment presented on 8 July 2021 would have been in time" :
   CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf primary) onLastDay = true

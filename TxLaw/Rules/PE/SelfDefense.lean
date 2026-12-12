@@ -459,11 +459,6 @@ def mistakeRaisedOn (committed : Day) (m : Mistake) : Option Bool :=
 def s8_02aOn (committed : Day) (m : Mistake) : Option Bool :=
   if date 1994 9 1 ≤ committed then some (s8_02a m) else Option.none
 
-/-- The mental state found as to the death. § 6.03 -/
-inductive Culpability where
-  | intentional | knowing | reckless | criminallyNegligent
-  deriving DecidableEq, Repr
-
 inductive Homicide where
   | murder | manslaughter | criminallyNegligentHomicide
   deriving DecidableEq, Repr
@@ -472,7 +467,7 @@ inductive Homicide where
 def homicideOf : Culpability → Homicide
   | .intentional | .knowing => .murder
   | .reckless => .manslaughter
-  | .criminallyNegligent => .criminallyNegligentHomicide
+  | .criminalNegligence => .criminallyNegligentHomicide
 
 /-- The homicide left after a § 8.02 claim, with the culpability found: none of
 that kind if the mistake is a defense. -/
@@ -507,15 +502,10 @@ def Version.since : Version → Day
   | .v1995 => date 1995 9 1
   | .v2007 => date 2007 9 1
 
-/-- S.B. 378 § 5(a): an offense is committed before the effective date "if any
-element of the offense occurs before the effective date", so `d` is the day of
-the first element. -/
-def versionOn (d : Day) : Option Version :=
-  if Version.v2007.since ≤ d then some .v2007
-  else if Version.v1995.since ≤ d then some .v1995
-  else if Version.v1994.since ≤ d then some .v1994
-  else if Version.v1974.since ≤ d then some .v1974
-  else Option.none
+def Version.all : List Version := [.v1974, .v1994, .v1995, .v2007]
+
+/-- The version in force on day `d`: the latest that took effect on or before it. -/
+def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all d
 
 /-- Former § 9.31(a): no presumption. (b)–(d) read as now. -/
 def s9_31a_1995 (f : Encounter) : Bool :=

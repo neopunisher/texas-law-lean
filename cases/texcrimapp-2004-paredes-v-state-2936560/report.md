@@ -135,7 +135,7 @@ Facts as formalized:
 -- helpedAfterward : Party
 { ownConduct := false,
   complicity := some { offenseCommitted := true,
-                  required := some (TxLaw.Rules.PE.CulpabilityAndParties.Mens.intentional),
+                  required := some (TxLaw.Rules.Culpability.intentional),
                   element := TxLaw.Rules.PE.CulpabilityAndParties.Element.result,
                   mind := { consciousObjective := false,
                             aware := false,

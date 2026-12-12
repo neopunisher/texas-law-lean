@@ -71,6 +71,114 @@ example : (date 1900 3 1).ymd = (1900, 3, 1) := by decide
 example : (date 2015 9 1).ymd = (2015, 9, 1) := by decide
 example : (date 2024 2 29).ymd = (2024, 2, 29) := by decide
 
+/-! ### Calendar arithmetic
+
+Arithmetic the deadlines need, not law: a rules file uses these rather than a
+calendar of its own. What a statute says about counting (which day is the
+first, whether a weekend extends a period, what "a month" is) stays in the
+file that reads that statute. -/
+
+theorem Day.le_def (a b : Day) : a ≤ b ↔ a.n ≤ b.n := Iff.rfl
+theorem Day.lt_def (a b : Day) : a < b ↔ a.n < b.n := Iff.rfl
+
+/-- The day `k` days after `d`. -/
+def Day.plus (d : Day) (k : Nat) : Day := ⟨d.n + k⟩
+
+/-- The day `k` days before `d`. -/
+def Day.minus (d : Day) (k : Nat) : Day := ⟨d.n - k⟩
+
+/-- Days from `a` to `b`; `0` if `b` is not after `a`. -/
+def daysBetween (a b : Day) : Nat := b.n - a.n
+
+def isSaturday (d : Day) : Bool := d.weekday == 5
+def isSunday (d : Day) : Bool := d.weekday == 6
+def isWeekend (d : Day) : Bool := 5 ≤ d.weekday
+
+/-- `holiday d`: a legal holiday. Which days are is rarely in the text a rules
+file reads; a case supplies them. -/
+abbrev Holidays := Day → Bool
+
+def noHolidays : Holidays := fun _ => false
+
+/-- A business day: Monday to Friday, and not a holiday. -/
+def isBusinessDay (holiday : Holidays) (d : Day) : Bool := !isWeekend d && !holiday d
+
+/-- Business days after `a`, up to and including `b`. -/
+def businessDaysBetween (holiday : Holidays) (a b : Day) : Nat :=
+  ((List.range (daysBetween a b)).filter fun i => isBusinessDay holiday (a.plus (i + 1))).length
+
+/-- The day on which `k` business days after `a` have passed. -/
+def plusBusinessDays (holiday : Holidays) (a : Day) (k : Nat) : Day :=
+  go a k (7 * k + 31)
+where
+  go (d : Day) : Nat → Nat → Day
+    | 0, _ => d
+    | _, 0 => d
+    | k + 1, fuel + 1 =>
+      if isBusinessDay holiday (d.plus 1) then go (d.plus 1) k fuel else go (d.plus 1) (k + 1) fuel
+
+/-- The first day from `d` on that is not `closed`, looking at most `fuel` days
+ahead. With `closed` a weekend or holiday this is the usual "extended to
+include the next day that is not a Saturday, Sunday, or legal holiday". -/
+def Day.rollPast (closed : Day → Bool) (d : Day) : (fuel : Nat := 31) → Day
+  | 0 => d
+  | k + 1 => if closed d then Day.rollPast closed (d.plus 1) k else d
+
+/-- Rolling forward never moves a day back. -/
+theorem Day.le_rollPast (closed : Day → Bool) (d : Day) (fuel : Nat) :
+    d ≤ d.rollPast closed fuel := by
+  induction fuel generalizing d with
+  | zero => exact Nat.le_refl _
+  | succ k ih =>
+    simp only [Day.rollPast]
+    split
+    · exact Nat.le_trans (Nat.le_succ d.n) (ih (d.plus 1))
+    · exact Nat.le_refl _
+
+def isLeapYear (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
+
+def daysInMonth (y m : Nat) : Nat :=
+  if m == 2 then (if isLeapYear y then 29 else 28)
+  else if m == 4 || m == 6 || m == 9 || m == 11 then 30 else 31
+
+/-- The same date `k` calendar months later, or the month's last day when that
+month is shorter (31 January plus one month is 28 or 29 February). -/
+def plusMonths (d : Day) (k : Nat) : Day :=
+  let (y, m, dd) := d.ymd
+  let t := y * 12 + (m - 1) + k
+  let y' := t / 12
+  let m' := t % 12 + 1
+  date y' m' (min dd (daysInMonth y' m'))
+
+/-- The same date `k` calendar years later; 29 February lands on 28 February
+in a year without one. -/
+def plusYears (d : Day) (k : Nat) : Day := plusMonths d (12 * k)
+
+example : plusMonths (date 2026 1 31) 1 = date 2026 2 28 := by decide
+example : plusYears (date 2024 2 29) 1 = date 2025 2 28 := by decide
+example : plusMonths (date 2026 12 11) 1 = date 2027 1 11 := by decide
+/-- Friday 11 December 2026 plus 3 business days is Wednesday the 16th. -/
+example : plusBusinessDays noHolidays (date 2026 12 11) 3 = date 2026 12 16 := by decide
+example : businessDaysBetween noHolidays (date 2026 12 11) (date 2026 12 16) = 3 := by decide
+/-- Saturday 12 December 2026 rolls to Monday the 14th. -/
+example : (date 2026 12 12).rollPast isWeekend = date 2026 12 14 := by decide
+
+/-! ### Versions of a text
+
+The law changes, and a rules file with dated rules has one constructor per
+version of the text and the day each took effect. -/
+
+/-- The member of `versions` in force on day `d`: the one that took effect
+latest among those in effect on or before `d`, and `none` before all of them.
+The order of `versions` does not matter. -/
+def inForceOn {α : Type} (since : α → Day) (versions : List α) (d : Day) : Option α :=
+  versions.foldl (fun best v =>
+    if since v ≤ d then
+      match best with
+      | some b => if since b ≤ since v then some v else best
+      | none => some v
+    else best) none
+
 /-- Offense grades, lowest first. Penal Code §§ 12.03–12.04. -/
 inductive Grade where
   | classC | classB | classA | stateJail | third | second | first | capital
@@ -86,6 +194,18 @@ instance (a b : Grade) : Decidable (a ≤ b) := inferInstanceAs (Decidable (a.ra
 
 def Grade.isFelony (g : Grade) : Bool := 3 ≤ g.rank
 def Grade.isMisdemeanor (g : Grade) : Bool := g.rank < 3
+
+/-- "The next higher category of offense", the words the Penal Code uses when
+a fact shown at trial increases a grade. A first degree felony stays one: no
+such provision reaches a capital felony. -/
+def Grade.next : Grade → Grade
+  | .classC => .classB | .classB => .classA | .classA => .stateJail
+  | .stateJail => .third | .third => .second | .second => .first
+  | .first => .first | .capital => .capital
+
+/-- The next higher category is never lower. -/
+theorem Grade.le_next (g : Grade) : g ≤ g.next := by
+  cases g <;> decide
 
 /-- Highest fine for an individual, in dollars. §§ 12.21(1), 12.22(1), 12.23,
 12.32(b)–12.35(b). § 12.31 sets no fine for a capital felony. -/
@@ -125,6 +245,30 @@ theorem maxFine_monotone (a b : Grade) (h : a ≤ b) (hb : b ≠ .capital) : max
 theorem only_class_C_has_no_confinement (g : Grade) :
     maxConfinement g = .none ↔ g = .classC := by
   cases g <;> simp [maxConfinement]
+
+/-! ## Terms many offenses turn on -/
+
+/-- Culpable mental states, "from highest to lowest". Penal Code § 6.02(d). -/
+inductive Culpability where
+  | intentional | knowing | reckless | criminalNegligence
+  deriving DecidableEq, Repr
+
+def Culpability.rank : Culpability → Nat
+  | .intentional => 3 | .knowing => 2 | .reckless => 1 | .criminalNegligence => 0
+
+/-- § 6.02(e): "Proof of a higher degree of culpability than that charged
+constitutes proof of the culpability charged." `m.proves c`: a finding of `m`
+proves a charge that asks for `c`. -/
+def Culpability.proves (m c : Culpability) : Bool := c.rank ≤ m.rank
+
+/-- "Intentionally, knowingly, or recklessly": at least reckless. -/
+example : Culpability.knowing.proves .reckless = true ∧
+    Culpability.criminalNegligence.proves .reckless = false := by decide
+
+/-- "Elderly individual": "a person 65 years of age or older". Penal Code
+§ 22.04(c)(2), which §§ 31.01(10), 32.53 and others adopt. Age is in completed
+years. -/
+def isElderly (age : Nat) : Bool := 65 ≤ age
 
 /-- Is every cited section in the corpus? Use with `#guard` in a rules file. -/
 def citesExist (cites : List (Code × String)) : Bool :=

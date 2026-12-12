@@ -32,7 +32,7 @@ Facts as formalized:
 -- ortiz : Party
 { ownConduct := false,
   complicity := some { offenseCommitted := true,
-                  required := some (TxLaw.Rules.PE.CulpabilityAndParties.Mens.knowing),
+                  required := some (TxLaw.Rules.Culpability.knowing),
                   element := TxLaw.Rules.PE.CulpabilityAndParties.Element.result,
                   mind := { consciousObjective := false,
                             aware := false,
@@ -54,7 +54,7 @@ Facts as formalized:
 ```lean
 -- presentOnly : Complicity
 { offenseCommitted := true,
-  required := some (TxLaw.Rules.PE.CulpabilityAndParties.Mens.knowing),
+  required := some (TxLaw.Rules.Culpability.knowing),
   element := TxLaw.Rules.PE.CulpabilityAndParties.Element.result,
   mind := { consciousObjective := false,
             aware := false,

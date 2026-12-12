@@ -72,7 +72,7 @@ Facts as formalized:
 
 ```lean
 -- assaultMens : Definition
-{ prescribes := some (TxLaw.Rules.PE.CulpabilityAndParties.Mens.reckless),
+{ prescribes := some (TxLaw.Rules.Culpability.reckless),
   saysNoneRequired := false,
   offense := TxLaw.Rules.PE.CulpabilityAndParties.Silent.other,
   localFine := none }
@@ -88,8 +88,8 @@ date 1974 7 27
 | `CulpabilityAndParties.dispenses` | `false` | "unless the definition plainly dispenses with any mental element": by its words, by § 49.11, or as a court has held; never for a local law caught by (f). |
 | `CulpabilityAndParties.s6_02b` | `false` | § 6.02(b): the definition prescribes none and one "is nevertheless required". Nothing is required by it before `codeEffective`. |
 | `CulpabilityAndParties.s6_02c` | `none` | § 6.02(c): where (b) requires one, "intent, knowledge, or recklessness suffices", so the least that will do is recklessness. |
-| `CulpabilityAndParties.requiredMensOn` | `some (PE.CulpabilityAndParties.Mens.reckless)` | The least culpable mental state the offense requires on day `d`; `none` if it requires none. Before `codeEffective` there was no § 6.02, so `none` for a silent definition then means this block has no answer, not that none was required. |
-| `CulpabilityAndParties.requiredMens` | `some (PE.CulpabilityAndParties.Mens.reckless)` | `requiredMensOn` under the current text. |
+| `CulpabilityAndParties.requiredMensOn` | `some (Culpability.reckless)` | The least culpable mental state the offense requires on day `d`; `none` if it requires none. Before `codeEffective` there was no § 6.02, so `none` for a silent definition then means this block has no answer, not that none was required. |
+| `CulpabilityAndParties.requiredMens` | `some (Culpability.reckless)` | `requiredMensOn` under the current text. |
 | `CulpabilityAndParties.s15_01d .classC` | `none` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |
 | `CulpabilityAndParties.s15_01d .classB` | `some (Grade.classC)` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |
 | `CulpabilityAndParties.s15_01d .classA` | `some (Grade.classB)` | § 15.01(d), "one category lower than the offense attempted", on day `d`. The text names no category below Class C. |

@@ -13,7 +13,7 @@ def committed : Day := date 1981 2 14
 #date "the offense was committed" committed
 
 /-- Money handed over by the cashier; the amount is not stated. -/
-def taking : Theft.Facts := { value := 50_00, fromPersonCorpseOrGrave := true }
+def taking : Theft.Facts := { value := 50_00, takenFrom := .personOfAnother }
 
 #rules taking
 

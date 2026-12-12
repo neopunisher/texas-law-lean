@@ -86,8 +86,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `ComputationOfTime.Date.valid` | `true` | A date that exists on the calendar. |
-| `ComputationOfTime.Date.serial` | `737388` | The day number of a date (see `Day`). `serial_next` proves that the day after a date has the next number; the weekday anchor is checked below against 1 January 1970, a Thursday. |
+| `ComputationOfTime.Date.valid` | `true` | A date that exists on the calendar. `daysInMonth` (leap years included) is not in the Texas text; (c) presupposes it when it asks whether "there are not that many days in the concluding month". |
+| `ComputationOfTime.Date.serial` | `date 2019 1 22` | The `Day` of a date. `serial_next` proves that the day after a date is the next `Day`. |
 | `ComputationOfTime.Date.next` | `{ year := 2019, month := 1, day := 23 }` | The day after a date. |
 | `ComputationOfTime.Date.ord` | `775350` | A date's place in calendar order: later dates have larger values. Used only to say "not earlier" about two dates. |
 

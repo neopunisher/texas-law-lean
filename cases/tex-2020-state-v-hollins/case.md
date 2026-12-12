@@ -38,7 +38,7 @@ affirmed on 18 September, holding that irreparable injury had not been shown.
   unrequested mailing before S.B. 1: the words neither authorized nor forbade
   it, and `maySend` then applies the holding that a clerk needs authority.
 - `Sending` records who sends, whether the voter asked, and the voter's age
-  band. No fact says whether the clerk had authority.
+  if shown (not set here: the plan reached voters under 65). No fact says whether the clerk had authority.
 - A private sender, a party or a candidate is treated as free to send. The Court
   relied on the Code's "express recognition of private distribution of ballot
   applications" (§ 84.013) to conclude that official distribution is

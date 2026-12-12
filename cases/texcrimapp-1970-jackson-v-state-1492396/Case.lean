@@ -14,7 +14,7 @@ def burglary : CR.CriminalLimitations.Facts :=
 /-- Committed before the conviction of 23 September 1960, charged as late as the
 conviction of 5 April 1963. -/
 def beforeFirst : CR.CriminalLimitations.Dates :=
-  { committed := day 1960 9 1, presented := day 1963 4 5 }
+  { committed := date 1960 9 1, presented := date 1963 4 5 }
 
 #rules burglary beforeFirst (CR.CriminalLimitations.periodOf burglary)
 

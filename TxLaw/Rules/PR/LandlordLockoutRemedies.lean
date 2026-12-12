@@ -13,9 +13,8 @@ text as downloaded (current through 2025), in three passes:
    it (`d3`, `e`, `k2`, `h2` ...). Subsection (e-1) is `e_1`.
 3. **Statements and proofs** – what follows from the text as written.
 
-Money is in cents (`1_000_00` is $1,000). Days are calendar days numbered in
-order (day 5 is the day after day 4); the key-delivery time of (c)(1) is in
-minutes.
+Money is in cents (`1_000_00` is $1,000). Days are calendar days (Core's
+`Day`, written `date 2026 3 2`); the key-delivery time of (c)(1) is in minutes.
 
 Modelled: (a) as a single test; (b) as a test of whether an exclusion is
 excused; for a lock change under (b)(3), the notice timing and content of
@@ -71,10 +70,10 @@ structure AdvanceNotice where
   /-- How it was given. (d)(3) -/
   method : Method
   /-- The day it was mailed, hand-delivered or posted. (d)(3) -/
-  sentDay : Nat
+  sentDay : Day
   /-- "the earliest date that the landlord proposes to change the door locks",
   if the notice states one. (d)(3)(A) -/
-  statedEarliestDay : Option Nat := none
+  statedEarliestDay : Option Day := none
   /-- "the amount of rent the tenant must pay to prevent changing of the door locks". (d)(3)(B) -/
   statesAmount : Bool := true
   /-- The name and street address of the individual, or the location of the
@@ -137,7 +136,7 @@ defaults have neither the (d)(3) advance notice nor the (c) door notice; in
 every other respect nothing is wrong with them. -/
 structure Lockout where
   /-- The day the locks were changed. (d)(3), (e) -/
-  day : Nat
+  day : Day
   /-- Rent the tenant is delinquent in, in cents. (b)(3), (d)(2) -/
   delinquentRent : Cents
   /-- The lock changed is on "the door to the tenant's individual unit". (b)(3) -/
@@ -148,7 +147,7 @@ structure Lockout where
   /-- The advance notice, if any. (d)(3) -/
   notice : Option AdvanceNotice := none
   /-- The landlord's and office's availability, day by day. (e) -/
-  schedule : Nat → DayStatus := fun _ => {}
+  schedule : Day → DayStatus := fun _ => {}
   /-- "the tenant or any other legal occupant is in the dwelling". (k)(1) -/
   occupantInside : Bool := false
   /-- Earlier lock changes under (b)(3) in the same rental payment period. (k)(2) -/
@@ -198,12 +197,13 @@ def lead : Method → Nat
   | .mailed => 5
   | .handDelivered | .postedInside => 3
 
-/-- "the `n`th calendar day before" day `L`; none if it falls before day 0. -/
-def dayBefore (n L : Nat) : Option Nat := if n ≤ L then some (L - n) else none
+/-- "the `n`th calendar day before" day `L`; none if the calendar does not reach
+back that far. -/
+def dayBefore (n : Nat) (L : Day) : Option Day := if n ≤ L.n then some (L.minus n) else none
 
 /-- (d)(3), timing: the notice was given "not later than" the `lead` day before
 the date on which the door locks are changed. -/
-def d3Timely (m : Method) (sent L : Nat) : Bool :=
+def d3Timely (m : Method) (sent L : Day) : Bool :=
   match dayBefore (lead m) L with
   | some d => sent ≤ d
   | none => false
@@ -214,7 +214,7 @@ before the stated date is read as showing that the notice did not state the
 earliest proposed date, so (A) is not met. This is the reasoning `c1` applies to
 the (c)(1) statement: a statement the landlord's own conduct makes untrue does
 not satisfy the subdivision that requires it. `d3ALoose` is the other reading. -/
-def d3A (n : AdvanceNotice) (L : Nat) : Bool :=
+def d3A (n : AdvanceNotice) (L : Day) : Bool :=
   match n.statedEarliestDay with
   | some s => s ≤ L
   | none => false
@@ -245,7 +245,8 @@ def DayStatus.closed (s : DayStatus) : Bool := s.noOneToTender || s.officeClosed
 /-- (e): no lock change "on a day, or on a day immediately before a day," on
 which no one is available or an on-site office is not open for the tenant to
 tender the rent. True when day `L` is allowed. -/
-def e (sched : Nat → DayStatus) (L : Nat) : Bool := !(sched L).closed && !(sched (L + 1)).closed
+def e (sched : Day → DayStatus) (L : Day) : Bool :=
+  !(sched L).closed && !(sched (L.plus 1)).closed
 
 /-- (e-1): the landlord "may not ... prevent a tenant from entering a common area". -/
 def e_1 (x : Lockout) : Bool := !x.commonAreaExcluded
@@ -337,14 +338,15 @@ def recovery (cl : Claim) (sectionViolated fViolated : Bool) : Cents :=
 def recoveryOffsetAll (cl : Claim) (sectionViolated fViolated : Bool) : Cents :=
   if sectionViolated || fViolated then (h2Gross cl + i cl fViolated) - cl.owedToLandlord else 0
 
-/-- First day `≥ start` (looking at most `fuel` days) on which `p` holds. -/
-def firstFrom (p : Nat → Bool) (start : Nat) : Nat → Option Nat
-  | 0 => none
-  | fuel + 1 => if p start then some start else firstFrom p (start + 1) fuel
+/-- First day from `start` on (looking at most `fuel` days ahead) on which `p`
+holds; `none` if there is none. The search is Core's `Day.rollPast`. -/
+def firstFrom (p : Day → Bool) (start : Day) (fuel : Nat) : Option Day :=
+  let d := start.rollPast (fun x => !p x) fuel
+  if p d then some d else none
 
 /-- The earliest day the locks may be changed after a notice given by `m` on
 day `sent`, as far as (d)(3) and (e) go, looking two weeks ahead. -/
-def earliestLockout (sched : Nat → DayStatus) (m : Method) (sent : Nat) : Option Nat :=
+def earliestLockout (sched : Day → DayStatus) (m : Method) (sent : Day) : Option Day :=
   firstFrom (fun L => d3Timely m sent L && e sched L) sent 14
 
 /-! ## 3. Statements and proofs -/
@@ -357,23 +359,32 @@ def cites : List (Code × String) := [(.PR, "92.0081"), (.PR, "92.001"), (.GV, "
 /-- (d)(3) read off the words "not later than the fifth (third) calendar day
 before" is the same as: the lock change comes at least five (three) days after
 the notice. -/
-theorem d3Timely_iff (m : Method) (sent L : Nat) :
-    d3Timely m sent L = true ↔ sent + lead m ≤ L := by
-  unfold d3Timely dayBefore
-  split <;> rename_i h <;> split at h <;> simp_all <;> omega
+theorem d3Timely_iff (m : Method) (sent L : Day) :
+    d3Timely m sent L = true ↔ sent.plus (lead m) ≤ L := by
+  have hm : (L.minus (lead m)).n = L.n - lead m := rfl
+  have hp : (sent.plus (lead m)).n = sent.n + lead m := rfl
+  simp only [d3Timely, dayBefore]
+  by_cases h : lead m ≤ L.n
+  · simp only [h, ↓reduceIte, decide_eq_true_eq, Day.le_def, hm, hp]
+    omega
+  · simp only [h, ↓reduceIte, Day.le_def, hp]
+    constructor
+    · intro h'; cases h'
+    · intro h'; omega
 
 /-- A mailed notice needs exactly two more days than a hand-delivered or posted
 one: a mailed notice permits a lock change on day `L` just when a notice handed
 over on the same day permits one on day `L - 2`. -/
-theorem mailing_costs_two_days (sent L : Nat) :
-    d3Timely .mailed sent (L + 2) = d3Timely .handDelivered sent L := by
+theorem mailing_costs_two_days (sent L : Day) :
+    d3Timely .mailed sent (L.plus 2) = d3Timely .handDelivered sent L := by
   apply Bool.eq_iff_iff.mpr
   rw [d3Timely_iff, d3Timely_iff]
-  simp [lead]
+  simp only [lead, Day.le_def, Day.plus]
+  omega
 
 /-- (e) bars two days for each closure: the closed day and the day before it. -/
-theorem e_bars_day_before (sched : Nat → DayStatus) (L : Nat)
-    (h : (sched (L + 1)).closed = true) : e sched L = false ∧ e sched (L + 1) = false := by
+theorem e_bars_day_before (sched : Day → DayStatus) (L : Day)
+    (h : (sched (L.plus 1)).closed = true) : e sched L = false ∧ e sched (L.plus 1) = false := by
   simp [e, h]
 
 /-- (k)(2): a second lock change in a rental payment period is never permitted,
@@ -386,13 +397,15 @@ theorem second_lockout_barred (x : Lockout) (h : 1 ≤ x.earlierThisPeriod) : la
 /-- The (b)(3) exception is narrower than it reads alone: a tenant $1 behind,
 given no notice, meets (b)(3) and still may not be locked out, by (d)(3). -/
 theorem b3_not_enough : ∃ x : Lockout, b3 x = true ∧ lawful x = false :=
-  ⟨{ day := 10, delinquentRent := 1_00 }, by decide⟩
+  ⟨{ day := date 2026 3 12, delinquentRent := 1_00 }, by decide⟩
 
-/-- Mailed notice on day 0, locks changed day 5, key given only on payment. -/
+/-- Notice mailed 2 March 2026, locks changed on the 7th, the fifth day after;
+key given only on payment. -/
 def keyOnPaymentCase : Lockout where
-  day := 5
+  day := date 2026 3 7
   delinquentRent := 1_200_00
-  notice := some { method := .mailed, sentDay := 0, statedEarliestDay := some 5 }
+  notice := some { method := .mailed, sentDay := date 2026 3 2
+                   statedEarliestDay := some (date 2026 3 7) }
   doorNotice := some { access := .onSite }
   key := { onlyAfterPayment := true }
 
@@ -442,15 +455,16 @@ theorem offset_scope_differs :
   ⟨{ monthlyRent := 1_000_00, owedToLandlord := 3_000_00 },
    by simp [recovery, recoveryOffsetAll, h2, h2Gross, h2Penalty, i]⟩
 
-/-- Notice posted on day 0 naming day 10; locks changed on day 3. -/
+/-- Notice posted on 2 March 2026 naming the 12th; locks changed on the 5th. -/
 def earlyCase : Lockout where
-  day := 3
+  day := date 2026 3 5
   delinquentRent := 500_00
-  notice := some { method := .postedInside, sentDay := 0, statedEarliestDay := some 10 }
+  notice := some { method := .postedInside, sentDay := date 2026 3 2
+                   statedEarliestDay := some (date 2026 3 12) }
 
 /-- **(d)(3)(A) gives two answers for a change before the stated date.** A
-notice posted on day 0 stating day 10 as the earliest date, followed by a lock
-change on day 3 (after the three-day lead time): permitted if (A) asks only that
+notice posted on 2 March stating the 12th as the earliest date, followed by a
+lock change on the 5th (after the three-day lead time): permitted if (A) asks only that
 a date be stated, not permitted if a change before it shows the notice did not
 state the earliest proposed date. -/
 theorem stated_date_two_readings :
@@ -471,9 +485,10 @@ theorem lawful_le_loose (x : Lockout) (h : lawful x = true) : lawfulLoose x = tr
 
 /-- A permitted lock change; the key arrives 180 minutes after the tenant's call. -/
 def lateKeyCase : Lockout where
-  day := 5
+  day := date 2026 3 7
   delinquentRent := 800_00
-  notice := some { method := .mailed, sentDay := 0, statedEarliestDay := some 5 }
+  notice := some { method := .mailed, sentDay := date 2026 3 2
+                   statedEarliestDay := some (date 2026 3 7) }
   doorNotice := some { access := .phone }
   key := { minutesAfterCall := 180 }
 
@@ -493,64 +508,86 @@ theorem late_key_two_readings :
     simp [recovery, h2, h2Gross, h2Penalty, i, hv, hf, hs]
 
 /-- If `firstFrom` finds a day, `p` holds on it and it is no earlier than the start. -/
-theorem firstFrom_sound (p : Nat → Bool) (start fuel L : Nat)
+theorem firstFrom_sound (p : Day → Bool) (start : Day) (fuel : Nat) (L : Day)
     (h : firstFrom p start fuel = some L) : p L = true ∧ start ≤ L := by
-  induction fuel generalizing start with
-  | zero => simp [firstFrom] at h
-  | succ n ih =>
-    simp only [firstFrom] at h
-    split at h
-    · simp_all
-    · have := ih (start + 1) h; exact ⟨this.1, by omega⟩
+  simp only [firstFrom] at h
+  split at h
+  · rename_i hp
+    cases h
+    exact ⟨hp, Day.le_rollPast _ _ _⟩
+  · cases h
 
 /-- The day `earliestLockout` gives meets both (d)(3) and (e). -/
-theorem earliestLockout_lawful (sched : Nat → DayStatus) (m : Method) (sent L : Nat)
+theorem earliestLockout_lawful (sched : Day → DayStatus) (m : Method) (sent L : Day)
     (h : earliestLockout sched m sent = some L) :
-    sent + lead m ≤ L ∧ e sched L = true := by
+    sent.plus (lead m) ≤ L ∧ e sched L = true := by
   have := (firstFrom_sound _ _ _ _ h).1
   simp only [Bool.and_eq_true] at this
   exact ⟨(d3Timely_iff m sent L).mp this.1, this.2⟩
 
+/-- Every day `Day.rollPast` passes over is closed. -/
+theorem rollPast_skips_closed (closed : Day → Bool) (fuel : Nat) (d x : Day)
+    (h1 : d ≤ x) (h2 : x < d.rollPast closed fuel) : closed x = true := by
+  induction fuel generalizing d with
+  | zero =>
+    simp only [Day.rollPast, Day.le_def, Day.lt_def] at h1 h2
+    omega
+  | succ k ih =>
+    simp only [Day.rollPast] at h2
+    split at h2
+    · rename_i hc
+      by_cases hx : x = d
+      · subst hx; exact hc
+      · refine ih (d.plus 1) ?_ h2
+        have hn : x.n ≠ d.n := fun hn => hx (by cases x; cases d; simp_all)
+        simp only [Day.le_def, Day.plus] at h1 ⊢
+        omega
+    · simp only [Day.le_def, Day.lt_def] at h1 h2
+      omega
+
 /-- If `firstFrom` finds day `L`, `p` fails on every day from the start up to `L`. -/
-theorem firstFrom_least (p : Nat → Bool) (start fuel L L' : Nat)
+theorem firstFrom_least (p : Day → Bool) (start : Day) (fuel : Nat) (L L' : Day)
     (h : firstFrom p start fuel = some L) (h1 : start ≤ L') (h2 : L' < L) : p L' = false := by
-  induction fuel generalizing start with
-  | zero => simp [firstFrom] at h
-  | succ n ih =>
-    simp only [firstFrom] at h
-    split at h
-    · simp at h; omega
-    · rename_i hp
-      by_cases hs : L' = start
-      · subst hs; simpa using hp
-      · exact ih (start + 1) h (by omega)
+  simp only [firstFrom] at h
+  split at h
+  · cases h
+    simpa using rollPast_skips_closed (fun x => !p x) fuel start L' h1 h2
+  · cases h
 
 /-- No day between the notice and the day `earliestLockout` gives meets both
 (d)(3) and (e): it is the earliest. -/
-theorem earliestLockout_least (sched : Nat → DayStatus) (m : Method) (sent L L' : Nat)
+theorem earliestLockout_least (sched : Day → DayStatus) (m : Method) (sent L L' : Day)
     (h : earliestLockout sched m sent = some L) (h1 : sent ≤ L') (h2 : L' < L) :
     (d3Timely m sent L' && e sched L') = false :=
   firstFrom_least _ _ _ _ _ h h1 h2
 
 /-! ### Worked cases
 
-Day 0 is a Monday; the office is closed on Saturdays and Sundays. -/
+2 March 2026 is a Monday; the office is closed on Saturdays and Sundays. -/
 
 /-- An office closed on weekends. -/
-def weekendClosed (d : Nat) : DayStatus := { officeClosed := d % 7 == 5 || d % 7 == 6 }
+def weekendClosed (d : Day) : DayStatus := { officeClosed := isWeekend d }
 
+example : (date 2026 3 2).weekday = 0 := by decide
 -- Friday, Saturday and Sunday are all barred by (e); Thursday is not.
-example : e weekendClosed 3 = true ∧ e weekendClosed 4 = false ∧
-    e weekendClosed 5 = false ∧ e weekendClosed 6 = false := by decide
--- Notice posted Monday: earliest lock change Thursday (day 3).
-example : earliestLockout weekendClosed .postedInside 0 = some 3 := by decide
--- Notice mailed Monday: day 5 is a Saturday, so the next Monday (day 7).
-example : earliestLockout weekendClosed .mailed 0 = some 7 := by decide
--- Notice posted Tuesday: day 4 is a Friday before a closed Saturday, so Monday too.
-example : earliestLockout weekendClosed .postedInside 1 = some 7 := by decide
+example : e weekendClosed (date 2026 3 5) = true ∧ e weekendClosed (date 2026 3 6) = false ∧
+    e weekendClosed (date 2026 3 7) = false ∧ e weekendClosed (date 2026 3 8) = false := by decide
+-- Notice posted Monday: earliest lock change Thursday the 5th.
+example : earliestLockout weekendClosed .postedInside (date 2026 3 2) = some (date 2026 3 5) := by
+  decide
+-- The lead time to the day: posted Monday, a change on Wednesday is a day early.
+example : d3Timely .postedInside (date 2026 3 2) (date 2026 3 4) = false ∧
+    d3Timely .postedInside (date 2026 3 2) (date 2026 3 5) = true ∧
+    d3Timely .mailed (date 2026 3 2) (date 2026 3 6) = false ∧
+    d3Timely .mailed (date 2026 3 2) (date 2026 3 7) = true := by decide
+-- Notice mailed Monday: the fifth day is a Saturday, so the next Monday, the 9th.
+example : earliestLockout weekendClosed .mailed (date 2026 3 2) = some (date 2026 3 9) := by decide
+-- Notice posted Tuesday: the third day is a Friday before a closed Saturday, so Monday too.
+example : earliestLockout weekendClosed .postedInside (date 2026 3 3) = some (date 2026 3 9) := by
+  decide
 -- With an office open every day, the bare lead times: 5 and 3 days.
-example : earliestLockout (fun _ => {}) .mailed 2 = some 7 ∧
-    earliestLockout (fun _ => {}) .handDelivered 2 = some 5 := by decide
+example : earliestLockout (fun _ => {}) .mailed (date 2026 3 4) = some (date 2026 3 9) ∧
+    earliestLockout (fun _ => {}) .handDelivered (date 2026 3 4) = some (date 2026 3 7) := by decide
 -- (a): a lock removed for a bona fide repair that is not promptly performed.
 example : a true true false = true := by decide
 -- (b): an exclusion for an emergency under (b)(1) is excused.

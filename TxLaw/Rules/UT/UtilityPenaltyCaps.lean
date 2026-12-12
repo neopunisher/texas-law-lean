@@ -115,13 +115,21 @@ structure Violation where
   days : Nat := 1
   deriving DecidableEq, Repr
 
+/-- The violations § 15.023(e) tells apart. -/
+inductive MarketViolation where
+  /-- "a violation of Section 39.157". (e), first sentence -/
+  | s39_157
+  /-- "any other violation of the statutes, rules, or protocols relating to
+  wholesale electric markets". (e), second sentence -/
+  | otherWholesale
+  /-- A violation of neither kind. -/
+  | notWholesale
+  deriving DecidableEq, Repr
+
 /-- Facts for disgorgement. § 15.023(e), (g) -/
 structure Market where
-  /-- "a violation of Section 39.157". (e), first sentence -/
-  violates39_157 : Bool := false
-  /-- A violation of "the statutes, rules, or protocols relating to wholesale
-  electric markets". (e), second sentence -/
-  wholesaleMarket : Bool := false
+  /-- (e) -/
+  violation : MarketViolation := .notWholesale
   /-- Revenue actually received, in cents. (g) -/
   revenue : Nat := 0
   /-- Revenue "that would have occurred absent a violation", in cents. (g) -/
@@ -176,9 +184,12 @@ structure Civil where
   provider : Bool := false
   /-- The conduct is a violation of § 55.178 or a rule or order under it. § 55.178(c) -/
   under55_178 : Bool := false
-  /-- Corrective action "not later than the 14th day after the date the provider
-  receives written notice". § 55.178(c) -/
-  curedWithin14 : Bool := false
+  /-- "the date the provider receives written notice of the violation";
+  `none` if it has received none. § 55.178(c) -/
+  noticeReceived : Option Day := none
+  /-- The day "the provider takes corrective action to comply with this section
+  or the rule or order"; `none` if it has not. § 55.178(c) -/
+  corrected : Option Day := none
   /-- Days the conduct continues. § 15.028(c) -/
   days : Nat := 1
   deriving DecidableEq, Repr
@@ -286,9 +297,10 @@ for "any other violation" relating to wholesale electric markets it "may".
 found; § 15.024(f) lets the commission "impose a penalty or disgorgement order",
 so it is not read as conditional on a penalty also being assessed. -/
 def e (m : Market) : Disgorgement :=
-  if m.violates39_157 then .required
-  else if m.wholesaleMarket then .permitted
-  else .notUnderE
+  match m.violation with
+  | .s39_157 => .required
+  | .otherWholesale => .permitted
+  | .notWholesale => .notUnderE
 
 /-- § 15.023(g): "revenue in excess of revenue that would have occurred absent
 a violation". Zero if there is none. -/
@@ -303,20 +315,30 @@ def minDisgorgement (m : Market) : Cents :=
 
 /-- § 15.023(f): the plan "must be reviewed at least once every two years and
 not later than the 90th day after the implementation date of a wholesale market
-design change". Days are counted on one line; `twoYears` is the length in days
-of the two years after `lastReview` (730 or 731), supplied by the caller since
-the text counts in years. **A choice:** a design change implemented on or before
-the last review is taken as answered by that review. -/
-def fReviewDue (lastReview twoYears : Nat) (change : Option Nat) : Nat :=
+design change". The last day for the next review, given the last one: the same
+date two years on (`plusYears`), or the 90th day after the change if that comes
+first. **A choice:** a design change implemented on or before the last review
+is taken as answered by that review. -/
+def fReviewDue (lastReview : Day) (change : Option Day) : Day :=
+  let twoYears := plusYears lastReview 2
   match change with
-  | some c =>
-    if lastReview < c then min (lastReview + twoYears) (c + 90) else lastReview + twoYears
-  | none => lastReview + twoYears
+  | some c => if lastReview < c ∧ c.plus 90 < twoYears then c.plus 90 else twoYears
+  | none => twoYears
+
+/-- § 55.178(c): the provider took corrective action "not later than the 14th
+day after the date the provider receives written notice of the violation". The
+day of notice is not counted, so the 14th day is `notice.plus 14`; action taken
+before any notice has come is not later than that day either. -/
+def curedWithin14 (c : Civil) : Bool :=
+  match c.corrected, c.noticeReceived with
+  | some x, some n => x ≤ n.plus 14
+  | some _, none => true
+  | none, _ => false
 
 /-- § 55.178(c): "unless the provider takes corrective action ... not later
 than the 14th day after the date the provider receives written notice". Only a
 § 55.171 provider's violation of § 55.178 can be cured this way. -/
-def cured55 (c : Civil) : Bool := c.provider && c.under55_178 && c.curedWithin14
+def cured55 (c : Civil) : Bool := c.provider && c.under55_178 && curedWithin14 c
 
 /-- § 15.028(a): a public utility, pay telephone provider or affiliate "is
 subject to a civil penalty if [it] knowingly violates this title, fails to
@@ -337,7 +359,7 @@ nothing to `a28`. -/
 def c55 (p : PayPhoneReading) (c : Civil) : Bool :=
   match p with
   | .cureOnly => false
-  | .ownGround => c.provider && c.under55_178 && !c.curedWithin14
+  | .ownGround => c.provider && c.under55_178 && !curedWithin14 c
 
 /-- Subject to a civil penalty under § 15.028(a) or § 55.178(c). -/
 def subject (p : PayPhoneReading) (k : KnowinglyReading) (c : Civil) : Bool :=
@@ -500,40 +522,45 @@ describe one violation is a hypothesis of the example, not enforced. -/
 theorem disgorgement_beyond_cap :
     ∃ (v : Violation) (m : Market),
       exposure v ≤ 5_000_00 ∧ minDisgorgement m = 2_000_000_00 :=
-  ⟨{}, { violates39_157 := true, revenue := 3_000_000_00,
+  ⟨{}, { violation := .s39_157, revenue := 3_000_000_00,
          revenueAbsentViolation := 1_000_000_00 }, by decide, rfl⟩
 
 /-- For a wholesale-market violation other than § 39.157 nothing must be
 disgorged, however large the excess revenue: (e) says only "may". -/
-theorem other_wholesale_discretionary (m : Market) (h : m.violates39_157 = false) :
+theorem other_wholesale_discretionary (m : Market) (h : m.violation ≠ .s39_157) :
     minDisgorgement m = 0 := by
-  unfold minDisgorgement e; simp only [h, Bool.false_eq_true, ite_false]
-  cases m.wholesaleMarket <;> rfl
+  unfold minDisgorgement e
+  cases hv : m.violation <;> simp_all
 
 /-! ### Voluntary mitigation plans -/
 
 /-- A design change can only bring the review date forward, never past two years. -/
-theorem review_never_later_than_two_years (l t : Nat) (ch : Option Nat) :
-    fReviewDue l t ch ≤ l + t := by
-  unfold fReviewDue; split
-  · split <;> omega
-  · omega
+theorem review_never_later_than_two_years (l : Day) (ch : Option Day) :
+    fReviewDue l ch ≤ plusYears l 2 := by
+  unfold fReviewDue; simp only; split
+  · split
+    · next h => exact Nat.le_of_lt h.2
+    · exact Nat.le_refl _
+  · exact Nat.le_refl _
 
 /-- **The deadline computed two ways agrees.** A review on day `r` is timely by
 `fReviewDue` exactly when it meets both limits of (f) separately: within two
 years, and within 90 days of a design change implemented after the last review. -/
-theorem review_timely_iff (l t r : Nat) (ch : Option Nat) :
-    r ≤ fReviewDue l t ch ↔
-      (r ≤ l + t ∧ ∀ c, ch = some c → l < c → r ≤ c + 90) := by
+theorem review_timely_iff (l r : Day) (ch : Option Day) :
+    r ≤ fReviewDue l ch ↔
+      (r ≤ plusYears l 2 ∧ ∀ c, ch = some c → l < c → r ≤ c.plus 90) := by
   unfold fReviewDue
+  generalize plusYears l 2 = t
   cases ch with
   | none => simp
   | some c =>
-    simp only
+    have hp (d : Day) : (d.plus 90).n = d.n + 90 := rfl
+    have h90 := hp c
+    simp only [Day.le_def, Day.lt_def, hp]
     split
     · constructor
       · intro h; refine ⟨by omega, ?_⟩; intro c' hc _; cases hc; omega
-      · intro ⟨h1, h2⟩; have := h2 c rfl (by assumption); omega
+      · intro ⟨h1, h2⟩; have := h2 c rfl (by omega); omega
     · constructor
       · intro h; refine ⟨h, ?_⟩; intro c' hc hl; cases hc; omega
       · intro ⟨h1, _⟩; exact h1
@@ -564,7 +591,7 @@ theorem pay_phone_two_answers :
 notice carries no civil penalty, however knowing, under every reading. -/
 theorem cured_pay_phone_no_penalty (p : PayPhoneReading) (k : KnowinglyReading)
     (dr : DayReading) (c : Civil) (h0 : c.provider = true) (h1 : c.under55_178 = true)
-    (h2 : c.curedWithin14 = true) : civilMax p k dr c = 0 := by
+    (h2 : curedWithin14 c = true) : civilMax p k dr c = 0 := by
   cases p <;> simp [civilMax, subject, a28, c55, cured55, h0, h1, h2]
 
 /-- **(c) is silent on pay telephone providers.** (a) and (b) reach them, but
@@ -652,9 +679,22 @@ example : exposure { kind := .mitigationPlan, highestClass := true, days := 3 } 
 -- administrative plus $150,000 civil, cumulative under § 15.032.
 example : combinedMax { highestClass := true, days := 30 }
     { violatesTitle := true, knowing := true, days := 30 } = 900_000_00 := rfl
--- A review due two years after a review on day 0, pulled forward by a design
--- change on day 400 to day 490.
-example : fReviewDue 0 730 (some 400) = 490 := by decide
+-- A plan last reviewed on 1 January 2025 is due for review by 1 January 2027; a
+-- design change implemented on 5 February 2026 pulls that forward to 6 May 2026,
+-- its 90th day. A change implemented within the last 90 days of the two years
+-- moves nothing, and neither does one implemented before the last review.
+example : fReviewDue (date 2025 1 1) none = date 2027 1 1 ∧
+    fReviewDue (date 2025 1 1) (some (date 2026 2 5)) = date 2026 5 6 ∧
+    fReviewDue (date 2025 1 1) (some (date 2026 11 1)) = date 2027 1 1 ∧
+    fReviewDue (date 2025 1 1) (some (date 2024 12 1)) = date 2027 1 1 := by decide
+-- § 55.178(c): written notice on 3 March 2025. Corrective action on the 17th,
+-- the 14th day after, cures; on the 18th it does not.
+example :
+    let c : Civil := { actor := .payPhoneProvider, failsDuty := true, provider := true
+                       under55_178 := true, noticeReceived := some (date 2025 3 3) }
+    civilMax .ownGround .firstVerbOnly .perDay { c with corrected := some (date 2025 3 17) } = 0 ∧
+    civilMax .ownGround .firstVerbOnly .perDay { c with corrected := some (date 2025 3 18) }
+      = 5_000_00 := by decide
 
 namespace CaseLaw
 

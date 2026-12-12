@@ -19,14 +19,14 @@ def filed : GV.ComputationOfTime.Date := ⟨1997, 1, 17⟩
 
 #claim "Six months from 28 June 1996 ends Saturday, 28 December 1996" :
   GV.ComputationOfTime.c began 6 = ⟨1996, 12, 28⟩ ∧
-  GV.ComputationOfTime.isSaturday (GV.ComputationOfTime.c began 6).serial = true
+  isSaturday (GV.ComputationOfTime.c began 6).serial = true
 
 #claim "The filing deadline was Monday, 30 December 1996" :
-  GV.ComputationOfTime.monthsDeadline GV.ComputationOfTime.noHolidays began 6 =
+  GV.ComputationOfTime.monthsDeadline noHolidays began 6 =
     some (GV.ComputationOfTime.Date.serial ⟨1996, 12, 30⟩)
 
 #claim "The filing of 17 January 1997 was late" :
-  (GV.ComputationOfTime.monthsDeadline GV.ComputationOfTime.noHolidays began 6).map
+  (GV.ComputationOfTime.monthsDeadline noHolidays began 6).map
     (fun last => decide (last < filed.serial)) = some true
 
 end Cases.C895141

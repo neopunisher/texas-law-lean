@@ -93,11 +93,6 @@ namespace TxLaw.Rules.PE.CulpabilityAndParties
 
 /-! ## 1. Types -/
 
-/-- The culpable mental states of § 6.02(d). -/
-inductive Mens where
-  | criminalNegligence | reckless | knowing | intentional
-  deriving DecidableEq, Repr
-
 /-- The three kinds of conduct element § 6.03 speaks of. -/
 inductive Element where
   /-- "the nature of his conduct" -/
@@ -157,7 +152,7 @@ def s6_03d (e : Element) (m : Mind) : Bool :=
   e != .nature && m.oughtToBeAware && m.riskSubstantialUnjustifiable && m.grossDeviation
 
 /-- Is the definition of `c` met for element `e`? -/
-def meets (c : Mens) (e : Element) (m : Mind) : Bool :=
+def meets (c : Culpability) (e : Element) (m : Mind) : Bool :=
   match c with
   | .intentional => s6_03a e m
   | .knowing => s6_03b e m
@@ -165,7 +160,7 @@ def meets (c : Mens) (e : Element) (m : Mind) : Bool :=
   | .criminalNegligence => s6_03d e m
 
 /-- Does § 6.03 define `c` for element `e` at all? -/
-def defines (c : Mens) (e : Element) : Bool :=
+def defines (c : Culpability) (e : Element) : Bool :=
   match c, e with
   | .intentional, .circumstances => false
   | .reckless, .nature => false
@@ -174,22 +169,18 @@ def defines (c : Mens) (e : Element) : Bool :=
 
 /-- A jury definition of `c` as to element `e` belongs in the charge only if
 § 6.03 has one and the offense has that element (*Cook v. State*). -/
-def chargeDefinitionProper (offenseElements : List Element) (c : Mens) (e : Element) : Bool :=
+def chargeDefinitionProper (offenseElements : List Element) (c : Culpability) (e : Element) : Bool :=
   defines c e && offenseElements.contains e
 
 /-! ## 3. § 6.02: the requirement of culpability -/
 
-/-- § 6.02(d), highest first. -/
-def Mens.rank : Mens → Nat
-  | .criminalNegligence => 0 | .reckless => 1 | .knowing => 2 | .intentional => 3
-
 /-- § 6.02(e): "Proof of a higher degree of culpability than that charged
 constitutes proof of the culpability charged." -/
-def s6_02e (proved charged : Mens) : Bool := charged.rank ≤ proved.rank
+def s6_02e (proved charged : Culpability) : Bool := proved.proves charged
 
 /-- Did the actor act with `charged`, or something higher, as to element `e`? -/
-def actsWith (charged : Mens) (e : Element) (m : Mind) : Bool :=
-  [Mens.intentional, .knowing, .reckless, .criminalNegligence].any fun p =>
+def actsWith (charged : Culpability) (e : Element) (m : Mind) : Bool :=
+  [Culpability.intentional, .knowing, .reckless, .criminalNegligence].any fun p =>
     s6_02e p charged && meets p e m
 
 /-- Definitions courts have held to need no culpable mental state, by section
@@ -210,7 +201,7 @@ inductive Silent where
 structure Definition where
   /-- The lowest culpable mental state the definition's words prescribe
   ("intentionally or knowingly" is `some .knowing`); `none` if it names none. -/
-  prescribes : Option Mens := none
+  prescribes : Option Culpability := none
   /-- The words expressly say no culpable mental state is required. -/
   saysNoneRequired : Bool := false
   /-- Which silent definition this is. -/
@@ -244,24 +235,24 @@ def s6_02b (d : Day) (f : Definition) : Bool :=
 
 /-- § 6.02(c): where (b) requires one, "intent, knowledge, or recklessness
 suffices", so the least that will do is recklessness. -/
-def s6_02c (d : Day) (f : Definition) : Option Mens :=
+def s6_02c (d : Day) (f : Definition) : Option Culpability :=
   if s6_02b d f then some .reckless else none
 
 /-- The least culpable mental state the offense requires on day `d`; `none` if
 it requires none. Before `codeEffective` there was no § 6.02, so `none` for a
 silent definition then means this block has no answer, not that none was
 required. -/
-def requiredMensOn (d : Day) (f : Definition) : Option Mens :=
+def requiredMensOn (d : Day) (f : Definition) : Option Culpability :=
   match f.prescribes with
   | some m => some m
   | none => s6_02c d f
 
 /-- `requiredMensOn` under the current text. -/
-def requiredMens (f : Definition) : Option Mens := requiredMensOn (date 2025 9 1) f
+def requiredMens (f : Definition) : Option Culpability := requiredMensOn (date 2025 9 1) f
 
 /-- § 6.02(a): culpability is enough if nothing is required, or the highest
 state proved is at least what is required. -/
-def s6_02a (required proved : Option Mens) : Bool :=
+def s6_02a (required proved : Option Culpability) : Bool :=
   match required with
   | none => true
   | some r => proved.any fun p => s6_02e p r
@@ -287,7 +278,7 @@ structure Complicity where
   the other person. -/
   offenseCommitted : Bool := true
   /-- The culpability the offense requires (`requiredMens`). -/
-  required : Option Mens := some .knowing
+  required : Option Culpability := some .knowing
   /-- The conduct element that culpability goes to. -/
   element : Element := .result
   /-- The actor's own state of mind about that element. -/
@@ -497,17 +488,17 @@ def versioned : List (Code × String) :=
 
 /-- "Proof of a higher degree of culpability": whatever is enough for a higher
 charge is enough for a lower one. -/
-theorem higher_proves_lower (lo hi : Mens) (h : lo.rank ≤ hi.rank) (e : Element) (m : Mind)
+theorem higher_proves_lower (lo hi : Culpability) (h : lo.rank ≤ hi.rank) (e : Element) (m : Mind)
     (hm : actsWith hi e m = true) : actsWith lo e m = true := by
   simp only [actsWith, List.any_eq_true, Bool.and_eq_true] at hm ⊢
   obtain ⟨p, hp, hr, hmeet⟩ := hm
   refine ⟨p, hp, ?_, hmeet⟩
-  simp only [s6_02e, decide_eq_true_eq] at hr ⊢
+  simp only [s6_02e, Culpability.proves, decide_eq_true_eq] at hr ⊢
   omega
 
 /-- § 6.03 has no recklessness or criminal negligence about the nature of
 conduct, and no "intentionally" about circumstances. -/
-theorem undefined_is_never_met (c : Mens) (e : Element) (m : Mind) (h : defines c e = false) :
+theorem undefined_is_never_met (c : Culpability) (e : Element) (m : Mind) (h : defines c e = false) :
     meets c e m = false := by
   cases c <;> cases e <;> simp_all [defines, meets, s6_03a, s6_03c, s6_03d]
 

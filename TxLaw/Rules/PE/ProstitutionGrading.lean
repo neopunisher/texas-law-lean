@@ -12,7 +12,8 @@ fact. § 43.02(e) and § 43.021(c): what counts as "previously convicted"
 (deferred adjudication on a plea counts) and the rule that a conviction is used
 here or under Subchapter D, Chapter 12, not both. § 43.021(b): state jail
 felony; third degree with a prior; second degree if the other person is under
-18, represented as under 18, or believed to be. § 43.021(b-1): one step up for
+18, represented as under 18, or believed to be (each an age, tested against
+18). § 43.021(b-1): one step up for
 a school, school function or UIL event zone. "School" and "premises" come from
 § 43.01(1-f), (2-a).
 
@@ -70,13 +71,17 @@ structure Prior where
 structure Solicitation where
   /-- Earlier cases. (b)(1), (c) -/
   priors : List Prior := []
-  /-- (b)(2)(A): the other person is "younger than 18 years of age, regardless
-  of whether the actor knows the age". -/
-  otherUnder18 : Bool := false
-  /-- (b)(2)(B): "represented to the actor as being younger than 18". -/
-  representedUnder18 : Bool := false
-  /-- (b)(2)(C): "believed by the actor to be younger than 18". -/
-  believedUnder18 : Bool := false
+  /-- (b)(2)(A): the age in completed years, "at the time of the offense", of
+  "the person with respect to whom the actor offers or agrees to engage in sexual
+  conduct"; `none` if it is not shown. -/
+  otherAge : Option Nat := none
+  /-- (b)(2)(B): the age that person was "represented to the actor as being";
+  `none` if no age was represented. -/
+  representedAge : Option Nat := none
+  /-- (b)(2)(C): the age that person was "believed by the actor to be"; `none`
+  if no belief about the age is shown. A belief only that the person was a
+  minor, with no number, is a belief in some age under 18. -/
+  believedAge : Option Nat := none
   /-- (b-1)(1): distance in feet shown on the trial from the premises of a
   school (0 = on the premises); `none` if none was shown. -/
   feetFromSchool : Option Nat := none
@@ -85,14 +90,6 @@ structure Solicitation where
   /-- (b-1)(2)(B): the same, from premises where a UIL-sponsored or sanctioned event was taking place. -/
   feetFromUILEvent : Option Nat := none
   deriving DecidableEq, Repr
-
-/-- "The next highest category of offense", § 43.021(b-1). The grades of
-§ 43.021(b) run from state jail to second degree, so the first-degree and
-capital lines are never reached (`bump_is_one_step`). -/
-def nextHigher : Grade → Grade
-  | .classC => .classB | .classB => .classA | .classA => .stateJail
-  | .stateJail => .third | .third => .second | .second => .first
-  | .first => .first | .capital => .capital
 
 /-! ## 2. The text, clause by clause -/
 
@@ -155,13 +152,13 @@ def d (victimOf20A02or43_05 : Bool) (ps : List Prior) : Option Grade :=
 def b1 (s : Solicitation) : Bool := 1 ≤ s.priors.countP counts021
 
 /-- § 43.021(b)(2)(A): "younger than 18 years of age, regardless of whether the actor knows". -/
-def b2A (s : Solicitation) : Bool := s.otherUnder18
+def b2A (s : Solicitation) : Bool := s.otherAge.any (· < 18)
 
 /-- § 43.021(b)(2)(B): "represented to the actor as being younger than 18". -/
-def b2B (s : Solicitation) : Bool := s.representedUnder18
+def b2B (s : Solicitation) : Bool := s.representedAge.any (· < 18)
 
 /-- § 43.021(b)(2)(C): "believed by the actor to be younger than 18". -/
-def b2C (s : Solicitation) : Bool := s.believedUnder18
+def b2C (s : Solicitation) : Bool := s.believedAge.any (· < 18)
 
 /-- § 43.021(b)(2): any of (A)–(C). -/
 def b2 (s : Solicitation) : Bool := b2A s || b2B s || b2C s
@@ -194,7 +191,7 @@ def bb1 (s : Solicitation) : Bool := bb1_1 s || bb1_2A s || bb1_2B s
 /-- § 43.021(b-1): the punishment "is increased to the punishment prescribed for
 the next highest category of offense". -/
 def punished021 (s : Solicitation) : Grade :=
-  if bb1 s then nextHigher (grade021 s) else grade021 s
+  if bb1 s then Grade.next (grade021 s) else grade021 s
 
 /-! ## 3. Statements and proofs -/
 
@@ -294,7 +291,7 @@ solicits a 16-year-old is third degree under (b)(1) and second degree under
 (b)(2); (b) does not say which governs. `grade021` takes the higher. -/
 theorem b_gives_two_grades :
     ∃ s : Solicitation, b1 s = true ∧ b2 s = true ∧ grade021 s = .second :=
-  ⟨{ priors := [{ offense := .solicitation }], otherUnder18 := true }, by decide⟩
+  ⟨{ priors := [{ offense := .solicitation }], otherAge := some 16 }, by decide⟩
 
 /-- The (b) grades run from state jail to second degree. -/
 theorem grade021_range (s : Solicitation) :
@@ -315,15 +312,15 @@ theorem bump_is_one_step (s : Solicitation) (h : bb1 s = true) :
   have h1' : 3 ≤ g.rank := h1
   have h2' : g.rank ≤ 5 := h2
   constructor
-  · cases g <;> simp_all [nextHigher, Grade.rank]
-  · cases g <;> simp_all [nextHigher, Grade.rank] <;> decide
+  · cases g <;> simp_all [Grade.next, Grade.rank]
+  · cases g <;> simp_all [Grade.next, Grade.rank] <;> decide
 
 /-- Solicitation of a minor in a school zone stays a second-degree offense but
 is punished as a first-degree felony, with life as the top of the range. -/
 theorem school_zone_reaches_first :
     ∃ s : Solicitation, grade021 s = .second ∧ punished021 s = .first
       ∧ maxConfinement (punished021 s) = .life :=
-  ⟨{ believedUnder18 := true, feetFromSchool := some 900 }, by decide⟩
+  ⟨{ believedAge := some 16, feetFromSchool := some 900 }, by decide⟩
 
 /-- Adding a prior never lowers the § 43.021 grade, with or without (b-1). -/
 theorem punished021_monotone_in_priors (s : Solicitation) (p : Prior) :
@@ -337,7 +334,7 @@ theorem punished021_monotone_in_priors (s : Solicitation) (p : Prior) :
   simp only [punished021, grade021, hz, h2]
   revert hb
   cases b1 s <;> cases b1 { s with priors := p :: s.priors } <;> cases b2 s <;> cases bb1 s <;>
-    simp [nextHigher, Grade.rank]
+    simp [Grade.next, Grade.rank]
 
 /-- The ladders do not cross: a prior for prostitution does not raise a
 solicitation, and a prior for solicitation does not raise a prostitution. -/
@@ -355,8 +352,18 @@ example : grade021 { priors := [{ offense := .formerB, disposition := .deferredO
 example : grade021 { priors := [{ offense := .formerB, usedUnderCh12D := true }] }
     = .stateJail := by decide
 
-/-- (b)(2)(A) applies "regardless of whether the actor knows the age". -/
-example : grade021 { otherUnder18 := true } = .second := by decide
+/-- (b)(2)(A) applies "regardless of whether the actor knows the age": a person of
+17 whom the actor believed to be 21 makes it second degree. 18 is the line. -/
+example : grade021 { otherAge := some 17, believedAge := some 21 } = .second ∧
+    grade021 { otherAge := some 18, believedAge := some 21 } = .stateJail := by decide
+
+/-- (b)(2)(B) and (C) look to the age represented or believed, not the true one:
+an officer of 30 posing as 17 or taken to be 17 makes it second degree; posing
+as 18, or taken to be 18, does not. -/
+example : grade021 { otherAge := some 30, representedAge := some 17 } = .second ∧
+    grade021 { otherAge := some 30, representedAge := some 18 } = .stateJail ∧
+    grade021 { otherAge := some 30, believedAge := some 17 } = .second ∧
+    grade021 { otherAge := some 30, believedAge := some 18 } = .stateJail := by decide
 
 /-- 1,000 feet is inside (b-1); 1,001 is not. -/
 example : punished021 { feetFromUILEvent := some 1_000 } = .third ∧

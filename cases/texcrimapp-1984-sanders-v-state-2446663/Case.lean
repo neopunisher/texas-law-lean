@@ -30,7 +30,7 @@ the bank and did not take it from anyone's person. -/
 def foundOnSteps : Account := { denies := ["the property is stolen from the person of another"] }
 
 /-- About $19, taken (on the State's evidence) from the complainant's person. -/
-def sanders : Theft.Facts := { value := 19_00, fromPersonCorpseOrGrave := true }
+def sanders : Theft.Facts := { value := 19_00, takenFrom := .personOfAnother }
 
 #rules theftByValue fromPerson foundOnSteps
 #rules sanders

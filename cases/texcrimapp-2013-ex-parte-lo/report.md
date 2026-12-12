@@ -40,9 +40,8 @@ Facts as formalized:
 -- charged : OnlineFacts
 { actorAge := 18,
   otherAge := 17,
-  representsUnder17 := false,
-  believesUnder17 := true,
-  believesUnder14 := false,
+  representedAge := none,
+  believedAge := some 16,
   electronic := true,
   intentional := true,
   sexuallyExplicit := true,
@@ -75,6 +74,9 @@ date 2009 10 31
 | `ChallengedOffenses.recordingVersionOn` | `some (PE.ChallengedOffenses.RecordingVersion.v2007)` |  |
 | `ChallengedOffenses.grade2115On` | `some (Grade.stateJail)` |  |
 | `ChallengedOffenses.grade2116On` | `none` | § 21.16(g): a Class A misdemeanor as enacted; "state jail felony" from 1 September 2017 (HB 2552). |
+| `ChallengedOffenses.representsUnder17` | `false` | § 33.021(a)(1)(A) before 1 September 2015: "an individual who represents himself or herself to be younger than 17 years of age". |
+| `ChallengedOffenses.believesUnder17` | `true` | § 33.021(a)(1)(B): "an individual whom the actor believes to be younger than 17 years of age". |
+| `ChallengedOffenses.believesUnder14` | `false` | § 33.021(f): "an individual whom the actor believes to be younger than 14 years of age at the time of the commission of the offense". |
 | `ChallengedOffenses.minorOn` | `true` | § 33.021(a)(1), "Minor". Before 1 September 2015, clause (A) was a person who *represents* himself to be under 17; since, one who *is* under 17. |
 | `ChallengedOffenses.former33021b` | `true` | § 33.021(b) (2007): "A person who is 17 years of age or older commits an offense if, with the intent to arouse or gratify the sexual desire of any person, the person, over the Internet ..., intentionally" (1) or (2). |
 | `ChallengedOffenses.s33021b` | `false` | § 33.021(b) from 1 September 2015. |

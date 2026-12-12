@@ -10,8 +10,9 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: No Heartbeat Act suit on anything done up to August 2022 can now be timely  
+- ◌ stale, holds under today's text: No Heartbeat Act suit on anything done up to August 2022 can now be timely  
   `s208d lastAccrual decided = false`
+  — amended since 2021-09-01 and not accounted for: 2025-12-04 H.B. 16: HS 171.208
 - ✓ proved: Whether or not the plaintiffs ever had standing, no justiciable controversy remains  
   `justiciable (controversy true) = false ∧
   justiciable (controversy false) = false ∧ justiciable { hadStanding := false, concreteInjuryNow := true } = false`
@@ -21,6 +22,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `s022b challengeToAct Outcome.pending = false`
 - ✓ proved: They had not prevailed under the TCPA, so it gives them no fees in this case  
   `TcpaMotionTimeline.movantFees false { } = TcpaMotionTimeline.Award.unavailable ∧ keepsAlive defendantsTcpa = false`
+  — other cited sections amended since: 2023-09-01 H.B. 527: CP 27.010
 - ✓ proved: The case is dismissed without argument or reaching the merits  
   `mayDismissWithoutMerits { moot := !live (controversy true) feeClaims, noticeToParties := true } = true`
 - ✓ proved: The court of appeals' opinion is vacated along with its judgment  

@@ -43,6 +43,13 @@ Results checked:
 
 - The offense day is not stated; 1 April 2021 stands in. L.H.'s age at the
   hearing is taken as 19.
+- The opinion dates nothing to the day. The eighteenth birthday is taken as
+  15 July 2022: the charge came "about fifteen months before he turned
+  eighteen", and the hearing two days before the birthday followed the June
+  2022 evaluation by "a few weeks". The January 2022 request for transfer under
+  § 54.02(a) is taken as 15 January 2022 and the original charge as 15 April
+  2021. The juvenile court found no day before the birthday on which the case
+  could have moved toward adjudication.
 - That the reason was beyond the State's control is the juvenile court's finding
   and is an input. The diligence finding the opinion reports was made to retain
   jurisdiction under § 51.0412, not under (j)(4). The opinion mentions no

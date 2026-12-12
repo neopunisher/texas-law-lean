@@ -14,7 +14,7 @@ def offense : CR.CriminalLimitations.Facts := { kind := .other, grade := .classB
 /-- Charged again when severed on 25 May 2000; the district court pendency is
 in a court without jurisdiction of the misdemeanor. -/
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 1998 3 1, presented := day 2000 5 25 }
+  { committed := date 1998 3 1, presented := date 2000 5 25 }
 
 #rules offense dates (CR.CriminalLimitations.periodOf offense)
 
@@ -22,8 +22,8 @@ def dates : CR.CriminalLimitations.Dates :=
   CR.CriminalLimitations.periodOf offense = .fromCommission 2
 
 #claim "Limitations ran on 1 March 2000" :
-  CR.CriminalLimitations.lastDay (CR.CriminalLimitations.periodOf offense) dates
-    = some (day 2000 3 1)
+  (CR.CriminalLimitations.lastDay (CR.CriminalLimitations.periodOf offense) dates).map Day.ymd
+    = some (2000, 3, 1)
 
 #claim "By 25 May 2000 the misdemeanors could not be prosecuted" :
   CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) dates = false

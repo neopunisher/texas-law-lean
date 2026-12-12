@@ -19,7 +19,7 @@ def onRequest : Sending := { requested := true }
 
 /-- A private individual or organization handing a form to a voter who did not
 ask for one. -/
-def privateDistributor : Sending := { official := false, earlyVotingClerk := false }
+def privateDistributor : Sending := { sender := .privatePerson }
 
 #rules unrequested announced
 #rules onRequest announced

@@ -11,11 +11,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ◌ stale, holds under today's text: The pre-existing assessment lien may be foreclosed against the homestead  
-  `PR.HomesteadSize.s41001a (some assessmentLien) attachedBeforeHomestead = true`
+  `PR.HomesteadSize.s41001a (some assessmentLien) (some timing) = true`
   — amended since 1987-07-15 and not accounted for: 1989-08-28 (act): PR 41.002; 1993-09-01 (act): PR 41.001; 1995 (act): PR 41.001; 1995-05-17 (act): PR 41.001; 1997-09-01 (act): PR 41.001; 1999-09-01 (act): PR 41.002; and 2 more
   — other cited sections amended since: 1987-08-31 (act): PR 41.005; 1989-08-28 (act): GV 311.005; 1993-08-01 (act): PR 41.005; 1993-09-01 (act): PR 41.005; and 4 more
 - ◌ stale, holds under today's text: Court of appeals: the homestead laws preclude foreclosure  
-  `PR.HomesteadSize.s41001a (some assessmentLien) attachedBeforeHomestead = false`
+  `PR.HomesteadSize.s41001a (some assessmentLien) (some timing) = false`
   — the rules give `true`; the rejected result was `false`
   — amended since 1987-07-15 and not accounted for: 1989-08-28 (act): PR 41.002; 1993-09-01 (act): PR 41.001; 1995 (act): PR 41.001; 1995-05-17 (act): PR 41.001; 1997-09-01 (act): PR 41.001; 1999-09-01 (act): PR 41.002; and 2 more
   — other cited sections amended since: 1987-08-31 (act): PR 41.005; 1989-08-28 (act): GV 311.005; 1993-08-01 (act): PR 41.005; 1993-09-01 (act): PR 41.005; and 4 more
@@ -62,5 +62,5 @@ Open questions these results assume an answer to:
 - Does § 41.001(c)'s protection 'for six months after the date of sale' cover the date of sale itself and the last day of the six-month period computed under § 311.014(c)?  
   *Assumed:* Both, inclusive: protected from the date of sale through the period's last day (`s41001c`).
 - Does the homestead exemption of § 41.001(a), which excepts 'encumbrances properly fixed on homestead property', reach a lien that had attached before the property became homestead?  
-  *Assumed:* No: such a lien may be enforced whether or not § 41.001(b) lists what it secures (`s41001a` with `attachedBeforeHomestead := true`).
+  *Assumed:* No: such a lien may be enforced whether or not § 41.001(b) lists what it secures (`s41001a` with a `Timing` whose lien attached first).
 

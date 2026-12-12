@@ -46,11 +46,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `ComputationOfTime.isSaturday` | `false` | "a Saturday", § 311.014(b). |
-| `ComputationOfTime.isSunday` | `false` | "Sunday", § 311.014(b). |
-| `ComputationOfTime.isLeap` | `false` | Gregorian leap years. Not in the Texas text; (c) presupposes it when it asks whether "there are not that many days in the concluding month". |
-| `ComputationOfTime.Date.valid` | `true` | A date that exists on the calendar. |
-| `ComputationOfTime.Date.serial` | `732984` | The day number of a date (see `Day`). `serial_next` proves that the day after a date has the next number; the weekday anchor is checked below against 1 January 1970, a Thursday. |
+| `ComputationOfTime.Date.valid` | `true` | A date that exists on the calendar. `daysInMonth` (leap years included) is not in the Texas text; (c) presupposes it when it asks whether "there are not that many days in the concluding month". |
+| `ComputationOfTime.Date.serial` | `date 2007 1 1` | The `Day` of a date. `serial_next` proves that the day after a date is the next `Day`. |
 | `ComputationOfTime.Date.next` | `{ year := 2007, month := 1, day := 2 }` | The day after a date. |
 | `ComputationOfTime.Date.after` | `{ year := 2007, month := 1, day := 4 }` | The date `n` calendar days after a date, one `next` at a time. |
 | `ComputationOfTime.Date.ord` | `770721` | A date's place in calendar order: later dates have larger values. Used only to say "not earlier" about two dates. |
@@ -58,9 +55,6 @@ Facts as formalized:
 | `ComputationOfTime.def12` | `36` | § 311.005(12): "'Year' means 12 consecutive months." A number of years, in months. Section 311.005 does not define "month". |
 | `ComputationOfTime.c` | `{ year := 2007, month := 4, day := 1 }` | § 311.014(c): "If a number of months is to be computed by counting the months from a particular day, the period ends on the same numerical day in the concluding month as the day of the month from which the computation is begun, unless there are not that many days in the concluding month, in which case the period ends on the last day of that month." |
 | `ComputationOfTime.yearsEnd` | `{ year := 2010, month := 1, day := 1 }` | A period of years, by (c) through § 311.005(12). § 311.014 has no rule for years by name; "12 consecutive months" counted from a particular day are counted as (c) counts months. This was first a choice; a published court of appeals opinion has since counted years this way (`CaseLaw.yearsCountedAsMonths_ruling`). Not the last day of a sentence or of community supervision, which *Nesbit v. State* (Tex. Crim. App. 2007) puts a day earlier. |
-| `ComputationOfTime.legalHolidays662` | `false` | Christmas week 2026 under § 662.021, which lists as legal holidays the national holidays and the state holidays of § 662.003(b)(1)–(6): 25 December only. |
-| `ComputationOfTime.allStateHolidays` | `false` | The same week if "legal holiday" took in every state holiday of § 662.003(b), including (7) "the 24th day of December" and (8) "the 26th day of December". |
-| `ComputationOfTime.noHolidays` | `false` | No legal holidays near the dates in question. |
 
 **Amended since 2007-01-01** (the lease took effect); rows that take no date read today's text: 2009-09-01 H.B. 2730: GV 662.005; 2011-05-19 H.B. 46: GV 662.005; 2023-09-01 S.B. 1727: GV 662.005; 2023-09-01 S.B. 2214: GV 662.005; 2025-01-01 H.B. 4504: GV 662.005; 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 1620: GV 662.005
 

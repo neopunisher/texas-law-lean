@@ -333,11 +333,21 @@ inductive RecordingVersion where
   | v2007 | v2015 | v2025
   deriving DecidableEq, Repr
 
+/-- The day each took effect (80R HB 1804; 84R SB 1317; 89R HB 1465). -/
+def RecordingVersion.since : RecordingVersion → Day
+  | .v2007 => date 2007 9 1 | .v2015 => date 2015 6 18 | .v2025 => date 2025 9 1
+
 def recordingVersionOn (d : Day) : Option RecordingVersion :=
-  if date 2025 9 1 ≤ d then some .v2025
-  else if date 2015 6 18 ≤ d then some .v2015
-  else if date 2007 9 1 ≤ d then some .v2007
-  else none
+  inForceOn RecordingVersion.since [.v2007, .v2015, .v2025] d
+
+/-- Each version starts on its day and not the day before; before 1 September
+2007 none is modelled. -/
+example : recordingVersionOn (date 2007 8 31) = none ∧
+    recordingVersionOn (date 2007 9 1) = some .v2007 ∧
+    recordingVersionOn (date 2015 6 17) = some .v2007 ∧
+    recordingVersionOn (date 2015 6 18) = some .v2015 ∧
+    recordingVersionOn (date 2025 8 31) = some .v2015 ∧
+    recordingVersionOn (date 2025 9 1) = some .v2025 := by decide
 
 def bathroomOrDressing (p : Place) : Bool := p == .bathroom || p == .privateDressingRoom
 
@@ -582,10 +592,16 @@ structure OnlineFacts where
   actorAge : Nat
   /-- The other person's true age. -/
   otherAge : Nat
-  /-- "represents himself or herself to be younger than 17" ((a)(1)(A) before 2015). -/
-  representsUnder17 : Bool := false
-  believesUnder17 : Bool
-  believesUnder14 : Bool := false
+  /-- The age the other person "represents himself or herself to be"; `none` if
+  the person represented none. Read by (a)(1)(A) as it stood before 1 September
+  2015: "represents himself or herself to be younger than 17 years of age". -/
+  representedAge : Option Nat := none
+  /-- The age "the actor believes" the other person "to be" "at the time of the
+  commission of the offense"; `none` if no belief about the age is shown. (a)(1)(B)
+  asks whether it is "younger than 17 years of age", (f) whether "younger than
+  14". A belief with no number (only "under 17") is entered as an age that meets
+  what was believed and no more: 16. -/
+  believedAge : Option Nat := none
   /-- "over the Internet, by electronic mail or text message ..." -/
   electronic : Bool
   intentional : Bool
@@ -606,23 +622,35 @@ structure OnlineFacts where
   otherConsented : Bool := false
   deriving DecidableEq, Repr
 
+/-- § 33.021(a)(1)(A) before 1 September 2015: "an individual who represents
+himself or herself to be younger than 17 years of age". -/
+def representsUnder17 (x : OnlineFacts) : Bool := x.representedAge.any (· < 17)
+
+/-- § 33.021(a)(1)(B): "an individual whom the actor believes to be younger than
+17 years of age". -/
+def believesUnder17 (x : OnlineFacts) : Bool := x.believedAge.any (· < 17)
+
+/-- § 33.021(f): "an individual whom the actor believes to be younger than 14
+years of age at the time of the commission of the offense". -/
+def believesUnder14 (x : OnlineFacts) : Bool := x.believedAge.any (· < 14)
+
 /-- § 33.021(a)(1), "Minor". Before 1 September 2015, clause (A) was a person
 who *represents* himself to be under 17; since, one who *is* under 17. -/
 def minorOn (d : Day) (x : OnlineFacts) : Bool :=
-  if date 2015 9 1 ≤ d then x.otherAge < 17 || x.believesUnder17
-  else x.representsUnder17 || x.believesUnder17
+  if date 2015 9 1 ≤ d then x.otherAge < 17 || believesUnder17 x
+  else representsUnder17 x || believesUnder17 x
 
 /-- § 33.021(b) (2007): "A person who is 17 years of age or older commits an
 offense if, with the intent to arouse or gratify the sexual desire of any
 person, the person, over the Internet ..., intentionally" (1) or (2). -/
 def former33021b (x : OnlineFacts) : Bool :=
   17 ≤ x.actorAge && x.intentToArouse && x.electronic && x.intentional && x.sexuallyExplicit
-    && (x.representsUnder17 || x.believesUnder17)
+    && (representsUnder17 x || believesUnder17 x)
 
 /-- § 33.021(b) from 1 September 2015. -/
 def s33021b (x : OnlineFacts) : Bool :=
   17 ≤ x.actorAge && x.intentToCommitListedOffense && x.electronic && x.intentional
-    && x.sexuallyExplicit && (x.otherAge < 17 || x.believesUnder17)
+    && x.sexuallyExplicit && (x.otherAge < 17 || believesUnder17 x)
 
 /-- § 33.021(e), a defense: married, or "not more than three years older than
 the minor and the minor consented". It covered (b) and (c) before 1 September
@@ -641,13 +669,13 @@ def text33021bOn (d : Day) (x : OnlineFacts) : Option Bool :=
 
 /-- § 33.021(c), solicitation to meet; read with the current text. -/
 def s33021c (x : OnlineFacts) : Bool :=
-  x.electronic && x.solicitsMeeting && x.intendsSexualAct && (x.otherAge < 17 || x.believesUnder17)
+  x.electronic && x.solicitsMeeting && x.intendsSexualAct && (x.otherAge < 17 || believesUnder17 x)
     && !s33021e x
 
 /-- § 33.021(f), from 1 September 2007: a (b) offense is "a felony of the third
 degree", second degree if the minor is, or is believed to be, under 14. -/
 def grade33021bf (x : OnlineFacts) : Grade :=
-  if x.otherAge < 14 || x.believesUnder14 then .second else .third
+  if x.otherAge < 14 || believesUnder14 x then .second else .third
 
 def grade33021bOn (d : Day) (x : OnlineFacts) : Option Grade :=
   if date 2007 9 1 ≤ d then some (grade33021bf x) else none
@@ -678,6 +706,30 @@ theorem former33021b_never_punishable (x : OnlineFacts) (d : Day)
     simp [barred, lo, Invalidation.bars, h]
   simp [punishable33021bOn, hbar] at hb
   exact hb.2
+
+/-- The ages believed and represented decide it, not the true age alone. An
+officer of 30 whom the actor believes to be 16 is a "minor"; believed to be 17,
+not. Before 1 September 2015 one who represented being 16 was a minor whatever
+the actor believed; since then the representation counts for nothing. -/
+example :
+    let x : OnlineFacts := { actorAge := 40, otherAge := 30, electronic := true, intentional := true,
+                             sexuallyExplicit := true, intentToArouse := true }
+    minorOn (date 2016 1 1) { x with believedAge := some 16 } = true ∧
+    minorOn (date 2016 1 1) { x with believedAge := some 17 } = false ∧
+    minorOn (date 2012 1 1) { x with representedAge := some 16, believedAge := some 30 } = true ∧
+    minorOn (date 2012 1 1) { x with representedAge := some 17, believedAge := some 30 } = false ∧
+    minorOn (date 2016 1 1) { x with representedAge := some 16, believedAge := some 30 } = false := by
+  decide
+
+/-- § 33.021(f): second degree if the minor is, or is believed to be, under 14.
+Believed to be 13: second degree; 14: third. -/
+example :
+    let x : OnlineFacts := { actorAge := 40, otherAge := 30, electronic := true, intentional := true,
+                             sexuallyExplicit := true, intentToArouse := true }
+    grade33021bf { x with believedAge := some 13 } = .second ∧
+    grade33021bf { x with believedAge := some 14 } = .third ∧
+    grade33021bf { x with otherAge := 13 } = .second ∧
+    grade33021bf { x with otherAge := 14 } = .third := by decide
 
 /-! ## § 36.03: coercion of a public servant or voter -/
 

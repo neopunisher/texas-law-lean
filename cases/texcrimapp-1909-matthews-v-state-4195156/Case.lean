@@ -18,10 +18,10 @@ def sale : Facts := { kind := .other, grade := .classB }
 /-- The earliest day the charge let the jury convict on: "any time during the
 year 1908 and before the 11th day of December". Indictment returned
 11 December 1908. -/
-def earliestCharged : Dates := { committed := day 1908 1 1, presented := day 1908 12 11 }
+def earliestCharged : Dates := { committed := date 1908 1 1, presented := date 1908 12 11 }
 
 /-- A sale in the summer of 1908, as the witness Bailey testified. -/
-def summerSale : Dates := { committed := day 1908 6 21, presented := day 1908 12 11 }
+def summerSale : Dates := { committed := date 1908 6 21, presented := date 1908 12 11 }
 
 #rules sale earliestCharged (periodOf sale)
 

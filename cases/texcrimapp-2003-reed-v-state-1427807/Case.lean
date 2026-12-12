@@ -12,10 +12,10 @@ open PE.CulpabilityAndParties
 #date "the offense was committed" (date 1999 6 20)
 
 /-- The indictment: "intentionally and knowingly" cause bodily injury. -/
-def alleged : List Mens := [.intentional, .knowing]
+def alleged : List Culpability := [.intentional, .knowing]
 
 /-- The charge: "intentionally or knowingly or recklessly". -/
-def submitted : List Mens := [.intentional, .knowing, .reckless]
+def submitted : List Culpability := [.intentional, .knowing, .reckless]
 
 /-- The route the charge opened: consciously disregarding the risk that a shot
 fired at Robinson would hit someone else. -/

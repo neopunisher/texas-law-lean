@@ -38,7 +38,7 @@ Facts as formalized:
               vegetativeOrParalysis := false },
   injuryMens := none,
   threatened := true,
-  threatMens := some (TxLaw.Rules.PE.AssaultGrading.Mens.intentional),
+  threatMens := some (TxLaw.Rules.Culpability.intentional),
   threatPerceived := true,
   contact := false,
   contactMens := none,

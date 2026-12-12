@@ -11,7 +11,7 @@ Modelled:
 * the tax: one-half of one percent of gross income, gross income being gross
   receipts less the costs § 122.052 lets the utility deduct (§§ 122.001(2),
   122.051, 122.052);
-* the due date of § 122.103, as a calendar date and as a day count from the end
+* the due date of § 122.103, as a calendar `Day` and as a day count from the end
   of the quarter;
 * when a report counts as made: § 122.102(a) has it included "with the tax
   payment", so a report counts as made only once a payment accompanies it;
@@ -21,8 +21,8 @@ Modelled:
 * interest at 12 percent a year from the 60th day after delinquency (§ 122.205).
 
 Money is in cents (`100_00` is $100). Report and payment dates are counted in
-whole days after the due date: `some 0` means on or before the due date, `none`
-means not (yet) made.
+whole days after the due date (`daysAfterDue` turns a `Day` into that count):
+`some 0` means on or before the due date, `none` means not (yet) made.
 
 Choices needed to compute are marked "**A choice:**". Two of them change
 outcomes and are worth reading first: the pairing of report and payment
@@ -63,23 +63,6 @@ def Quarter.lastMonth (q : Quarter) : Nat := q.firstMonth + 2
 def Quarter.next : Quarter → Quarter
   | .q1 => .q2 | .q2 => .q3 | .q3 => .q4 | .q4 => .q1
 
-/-- A calendar date. -/
-structure Date where
-  year : Nat
-  month : Nat
-  day : Nat
-  deriving DecidableEq, Repr
-
-/-- Gregorian leap years. -/
-def leap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-/-- Days in month `m` of year `y`. -/
-def monthLength (y m : Nat) : Nat :=
-  match m with
-  | 2 => if leap y then 29 else 28
-  | 4 | 6 | 9 | 11 => 30
-  | _ => 31
-
 /-- One gas utility's tax for one calendar quarter, and when it reported and paid. -/
 structure Period where
   /-- Gross receipts from the activities that count. § 122.001(2), § 122.052 -/
@@ -115,15 +98,29 @@ def s122_051b (p : Period) : Nat := s122_052 p / 200
 /-- The tax for the quarter. -/
 abbrev tax (p : Period) : Nat := s122_051b p
 
+/-- The year of "the succeeding quarter" (§ 122.103): the fourth quarter's
+succeeds into the next year. -/
+def dueYear (year : Nat) (q : Quarter) : Nat := if q = .q4 then year + 1 else year
+
+/-- "The second month of the succeeding quarter" (§ 122.103). -/
+def dueMonth (q : Quarter) : Nat := q.next.firstMonth + 1
+
 /-- § 122.103: due "on or before the 20th day of the second month of the
 succeeding quarter". The fourth quarter's tax is due in the next year. -/
-def s122_103 (year : Nat) (q : Quarter) : Date :=
-  ⟨if q = .q4 then year + 1 else year, q.next.firstMonth + 1, 20⟩
+def s122_103 (year : Nat) (q : Quarter) : Day := date (dueYear year q) (dueMonth q) 20
+
+/-- The last day of the quarter. -/
+def quarterEnd (year : Nat) (q : Quarter) : Day :=
+  date year q.lastMonth (daysInMonth year q.lastMonth)
 
 /-- Days from the last day of the quarter to the due date: the whole first month
 of the succeeding quarter, then 20 days. -/
 def daysQuarterEndToDue (year : Nat) (q : Quarter) : Nat :=
-  monthLength (if q = .q4 then year + 1 else year) q.next.firstMonth + 20
+  daysInMonth (dueYear year q) q.next.firstMonth + 20
+
+/-- A report or payment made on day `d`, as the `Period` counts it: whole days
+after the § 122.103 due date, `0` if on or before it. -/
+def daysAfterDue (year : Nat) (q : Quarter) (d : Day) : Nat := daysBetween (s122_103 year q) d
 
 /-- Made on or before the due date. § 122.103 -/
 def onTime : Option Nat → Bool
@@ -272,24 +269,37 @@ def cites : List (Code × String) :=
 /-! ### The tax and the due date -/
 
 /-- The due date falls in the succeeding quarter, after the quarter ends, and
-never more than one calendar year on. -/
+never more than one calendar year on. Stated over the year and month the due
+date is built from (`s122_103` is `date (dueYear y q) (dueMonth q) 20`):
+reading them back out of a `Day` for every year is beyond `decide`. -/
 theorem due_in_succeeding_quarter (y : Nat) (q : Quarter) :
-    q.next.firstMonth ≤ (s122_103 y q).month ∧ (s122_103 y q).month ≤ q.next.lastMonth ∧
-    (y < (s122_103 y q).year ∨ ((s122_103 y q).year = y ∧ q.lastMonth < (s122_103 y q).month)) ∧
-    (s122_103 y q).year ≤ y + 1 := by
-  cases q <;> simp [s122_103, Quarter.next, Quarter.firstMonth, Quarter.lastMonth]
+    s122_103 y q = date (dueYear y q) (dueMonth q) 20 ∧
+    q.next.firstMonth ≤ dueMonth q ∧ dueMonth q ≤ q.next.lastMonth ∧
+    (y < dueYear y q ∨ (dueYear y q = y ∧ q.lastMonth < dueMonth q)) ∧
+    dueYear y q ≤ y + 1 := by
+  cases q <;> simp [s122_103, dueYear, dueMonth, Quarter.next, Quarter.firstMonth,
+    Quarter.lastMonth]
 
 /-- The tax is always due on February, May, August or November 20. -/
 theorem due_months (y : Nat) (q : Quarter) :
-    (s122_103 y q).month ∈ [2, 5, 8, 11] ∧ (s122_103 y q).day = 20 := by
-  cases q <;> simp [s122_103, Quarter.next, Quarter.firstMonth]
+    dueMonth q ∈ [2, 5, 8, 11] ∧ s122_103 y q = date (dueYear y q) (dueMonth q) 20 := by
+  cases q <;> simp [s122_103, dueMonth, Quarter.next, Quarter.firstMonth]
 
 /-- From the end of the quarter to the due date is 50 days (first quarter) or
 51 days (the others), in every year: February is never counted, so leap years
 do not matter. -/
 theorem due_50_or_51_days_after_quarter_end (y : Nat) (q : Quarter) :
     daysQuarterEndToDue y q = if q = .q1 then 50 else 51 := by
-  cases q <;> simp [daysQuarterEndToDue, monthLength, Quarter.next, Quarter.firstMonth]
+  cases q <;> simp [daysQuarterEndToDue, daysInMonth, Quarter.next, Quarter.firstMonth]
+
+/-- The count agrees with the calendar: from 31 March, 30 June, 30 September and
+31 December to the due date, in a leap year and the year before one. -/
+example : daysBetween (quarterEnd 2024 .q1) (s122_103 2024 .q1) = daysQuarterEndToDue 2024 .q1 ∧
+    daysBetween (quarterEnd 2024 .q2) (s122_103 2024 .q2) = daysQuarterEndToDue 2024 .q2 ∧
+    daysBetween (quarterEnd 2024 .q3) (s122_103 2024 .q3) = daysQuarterEndToDue 2024 .q3 ∧
+    daysBetween (quarterEnd 2023 .q4) (s122_103 2023 .q4) = daysQuarterEndToDue 2023 .q4 ∧
+    daysBetween (quarterEnd 2023 .q4) (s122_103 2023 .q4) = 51 := by
+  decide
 
 /-- The § 122.052 deduction never raises the tax. -/
 theorem deduction_never_raises (p : Period) (c : Nat) :
@@ -461,8 +471,14 @@ theorem interest_after_additional_penalty (p : Period) (h : 0 < interest p) :
 example : tax { grossReceipts := 1_000_000_00, deductibleCosts := 400_000_00 } = 3_000_00 := by
   decide
 -- Third-quarter 2025 tax is due November 20, 2025; fourth-quarter, February 20, 2026.
-example : s122_103 2025 .q3 = ⟨2025, 11, 20⟩ := by decide
-example : s122_103 2025 .q4 = ⟨2026, 2, 20⟩ := by decide
+example : s122_103 2025 .q3 = date 2025 11 20 := by decide
+example : s122_103 2025 .q4 = date 2026 2 20 := by decide
+example : (s122_103 2025 .q4).ymd = (2026, 2, 20) := by decide
+-- A third-quarter 2025 payment on December 20, 2025 is 30 days late, still before
+-- the 31st day; on December 21 it is 31 days late.
+example : daysAfterDue 2025 .q3 (date 2025 12 20) = 30 ∧
+    daysAfterDue 2025 .q3 (date 2025 12 21) = 31 ∧
+    daysAfterDue 2025 .q3 (date 2025 11 14) = 0 := by decide
 -- $3,000 of tax, $1,000 paid with the report on time, the rest 30 days late:
 -- 5 percent of $2,000, $100.
 example :

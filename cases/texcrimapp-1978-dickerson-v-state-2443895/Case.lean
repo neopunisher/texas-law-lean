@@ -12,12 +12,12 @@ def burglary : CR.CriminalLimitations.Facts :=
   { kind := .burglary, grade := .second }
 
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 1971 1 29, presented := day 1977 6 8 }
+  { committed := date 1971 1 29, presented := date 1977 6 8 }
 
 /-- With the pendency of the district court indictment of 12 February 1976. -/
 def datesWithIndictment : CR.CriminalLimitations.Dates :=
   { dates with
-    pendingDays := CR.CriminalLimitations.t_c (day 1976 2 12) (day 1977 4 13) }
+    pendingDays := CR.CriminalLimitations.t_c (date 1976 2 12) (date 1977 4 13) }
 
 #rules burglary dates (CR.CriminalLimitations.periodOf burglary)
 

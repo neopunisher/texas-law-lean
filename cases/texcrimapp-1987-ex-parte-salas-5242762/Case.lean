@@ -21,7 +21,7 @@ def handgun : CR.CriminalLimitations.Facts := { kind := .other, grade := .third 
 /-- An offense committed the day the first prior became final, indicted
 6 May 1975. -/
 def atFinality : CR.CriminalLimitations.Dates :=
-  { committed := day 1971 1 15, presented := day 1975 5 6 }
+  { committed := date 1971 1 15, presented := date 1975 5 6 }
 
 /-- The first prior conviction, final 15 January 1971. -/
 def first : PE.RepeatFelonyOffenders.Prior := { offenseDay := day 1971 1 15, daysToFinal := 0 }

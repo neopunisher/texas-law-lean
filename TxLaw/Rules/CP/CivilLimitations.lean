@@ -72,15 +72,13 @@ theorem Date.lt_def (a b : Date) : a < b ↔ ¬ b ≤ a := Iff.rfl
 instance (a b : Date) : Decidable (a ≤ b) := decidable_of_iff _ (Date.le_def a b).symm
 instance (a b : Date) : Decidable (a < b) := inferInstanceAs (Decidable (¬ b ≤ a))
 
-def leapYear (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
 /-- The day a period of `n` years ends, counted from `d`. Gov't Code
 § 311.014(c): "the period ends on the same numerical day in the concluding
 month ... unless there are not that many days in the concluding month, in
 which case the period ends on the last day of that month". Only February 29
 can lack its day. Applies here by § 1.002. -/
 def yearsAfter (d : Date) (n : Nat) : Date :=
-  if d.month = 2 ∧ d.day = 29 ∧ leapYear (d.year + n) = false
+  if d.month = 2 ∧ d.day = 29 ∧ isLeapYear (d.year + n) = false
   then { year := d.year + n, month := 2, day := 28 }
   else { d with year := d.year + n }
 
@@ -119,16 +117,54 @@ inductive Action where
   | quietTitleInvalidHomesteadLien
   deriving DecidableEq, Repr
 
+/-- The provisions § 16.0045 lists, one constructor per item of (a) and (b). -/
+inductive ListedOffense where
+  /-- (a)(1): "Section 22.011(a)(2), Penal Code (sexual assault of a child)" -/
+  | sexualAssaultOfChild
+  /-- (a)(2): "Section 22.021(a)(1)(B), Penal Code (aggravated sexual assault of a child)" -/
+  | aggravatedSexualAssaultOfChild
+  /-- (a)(3): "Section 21.02, Penal Code (continuous sexual abuse of young child
+  or disabled individual)" -/
+  | continuousSexualAbuse
+  /-- (a)(4): "Section 20A.02(a)(7)(A), (B), (C), (D), or (H) or Section
+  20A.02(a)(8), Penal Code ... (certain sexual trafficking)" -/
+  | certainSexualTrafficking
+  /-- (a)(5): "Section 43.05(a)(2) or (3), Penal Code (compelling prostitution
+  by a child or disabled individual)" -/
+  | compellingProstitutionByChild
+  /-- (a)(6): "Section 21.11, Penal Code (indecency with a child)" -/
+  | indecencyWithChild
+  /-- (b)(1): "Section 22.011(a)(1), Penal Code (sexual assault)" -/
+  | sexualAssault
+  /-- (b)(2): "Section 22.021(a)(1)(A), Penal Code (aggravated sexual assault)" -/
+  | aggravatedSexualAssault
+  /-- (b)(3): "Section 20A.02, Penal Code (trafficking of persons), other than
+  conduct described by Subsection (a)(4)" -/
+  | otherTrafficking
+  /-- (b)(4): "Section 43.05(a)(1), Penal Code (compelling prostitution)" -/
+  | compellingProstitution
+  deriving DecidableEq, Repr
+
+/-- Is the provision one of § 16.0045(a)(1)–(6)? The rest are (b)(1)–(4). -/
+def ListedOffense.inA : ListedOffense → Bool
+  | .sexualAssaultOfChild | .aggravatedSexualAssaultOfChild | .continuousSexualAbuse
+  | .certainSexualTrafficking | .compellingProstitutionByChild | .indecencyWithChild => true
+  | _ => false
+
+/-- § 16.0045(a): the conduct "violates" a provision listed in (a)(1)–(6). -/
+def conductInA (violated : List ListedOffense) : Bool := violated.any (·.inA)
+
+/-- § 16.0045(b): the conduct "violates" a provision listed in (b)(1)–(4). -/
+def conductInB (violated : List ListedOffense) : Bool := violated.any (!·.inA)
+
 /-- One cause of action. -/
 structure Claim where
   action : Action
-  /-- § 16.0045(a): the injury "arises as a result of conduct that violates"
-  a provision listed in (a)(1)–(6); for a death action, § 16.0045(c)
-  "conduct described by Subsection (a)". -/
-  conductInA : Bool := false
-  /-- § 16.0045(b): the same for (b)(1)–(4). For (b)(3) this means trafficking
-  "other than conduct described by Subsection (a)(4)". -/
-  conductInB : Bool := false
+  /-- § 16.0045(a)–(b): the listed provisions violated by the conduct the
+  injury "arises as a result of"; for a death action, § 16.0045(c) "conduct
+  described by Subsection (a) or (b)". Empty if none. One act can violate a
+  provision of each list (`s0045_a_and_b_both_apply`). -/
+  conduct : List ListedOffense := []
   deriving DecidableEq, Repr
 
 /-- The day a period is counted from. -/
@@ -210,11 +246,11 @@ already fixes the same accrual day, so on that reading (c) would do nothing;
 Gov't Code § 311.021(2) (applied by § 1.002) presumes "the entire statute is
 intended to be effective", and § 16.0045(d) speaks of "a limitations period
 under this section" for that action as for any other. -/
-def s0045a (c : Claim) : Bool := injuryOrDeath c && c.conductInA
+def s0045a (c : Claim) : Bool := injuryOrDeath c && conductInA c.conduct
 
 /-- § 16.0045(b): the same for its own list – five years after accrual. The
 death action is read in as for (a). -/
-def s0045b (c : Claim) : Bool := injuryOrDeath c && c.conductInB
+def s0045b (c : Claim) : Bool := injuryOrDeath c && conductInB c.conduct
 
 /-- § 16.010(a): "misappropriation of trade secrets" – three years from
 discovery. In this model it is its own kind of action, so the "except as
@@ -394,8 +430,8 @@ as § 16.0045(a) and (b) do not both cover it. No kind of action is named in
 two of the lists of §§ 16.002–16.004, and § 16.051 takes only what they leave. -/
 theorem one_period (c : Claim) (p : Period) (h : (s0045a c && s0045b c) = false) :
     applies c p = true ↔ period c = some p := by
-  obtain ⟨a, x, y⟩ := c
-  cases a <;> cases x <;> cases y <;>
+  obtain ⟨a, l⟩ := c
+  cases a <;> cases hx : conductInA l <;> cases hy : conductInB l <;>
     simp_all [applies, period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
       s0045a, s0045b, injuryOrDeath, s50c, s051, expressPeriod] <;>
     exact eq_comm
@@ -408,10 +444,10 @@ theorem no_period_only_for (c : Claim) :
     period c = none ↔
       c.action = .recoveryOfRealProperty ∨ c.action = .otherWithExpressPeriod ∨
         c.action = .quietTitleInvalidHomesteadLien := by
-  obtain ⟨a, x, y⟩ := c
-  cases a <;> cases x <;> cases y <;>
+  obtain ⟨a, l⟩ := c
+  cases a <;> cases hx : conductInA l <;> cases hy : conductInB l <;>
     simp [period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
-      s0045a, s0045b, injuryOrDeath, s50c, s051, expressPeriod]
+      s0045a, s0045b, injuryOrDeath, s50c, s051, expressPeriod, hx, hy]
 
 /-- **The § 50(c) suit is never late**, whenever filed and whenever the lien
 was made. -/
@@ -427,12 +463,23 @@ years" and "not later than five years". Only (b)(3) is worded to stay clear
 of (a). `period` records the choice made. -/
 theorem s0045_a_and_b_both_apply :
     ∃ c : Claim, applies c ⟨30, .accrual⟩ = true ∧ applies c ⟨5, .accrual⟩ = true :=
-  ⟨{ action := .personalInjury, conductInA := true, conductInB := true }, by decide⟩
+  ⟨{ action := .personalInjury, conduct := [.sexualAssaultOfChild, .sexualAssault] }, by decide⟩
 
 -- The choice at `s0045a`: a death from conduct in § 16.0045(a) takes 30 years
 -- (accruing at death, § 16.0045(c)); a death from other conduct, § 16.003(b)'s two.
-example : period { action := .injuryResultingInDeath, conductInA := true } = some ⟨30, .accrual⟩ ∧
+example :
+    period { action := .injuryResultingInDeath, conduct := [.indecencyWithChild] }
+      = some ⟨30, .accrual⟩ ∧
     period { action := .injuryResultingInDeath } = some ⟨2, .accrual⟩ := by
+  decide
+
+-- Which list the provision is on decides the period: trafficking of the kinds
+-- (a)(4) names takes 30 years, other trafficking under (b)(3) five.
+example :
+    period { action := .personalInjury, conduct := [.certainSexualTrafficking] }
+      = some ⟨30, .accrual⟩ ∧
+    period { action := .personalInjury, conduct := [.otherTrafficking] } = some ⟨5, .accrual⟩ ∧
+    period { action := .personalInjury } = some ⟨2, .accrual⟩ := by
   decide
 
 /-- Only § 16.0045 gives more years than the residual four. Being named in
@@ -441,17 +488,17 @@ change the day they are counted from. -/
 theorem only_0045_outlasts_residual (c : Claim) (p : Period)
     (h : period c = some p) (h4 : 4 < p.years) :
     (c.action = .personalInjury ∨ c.action = .injuryResultingInDeath) ∧
-      (c.conductInA = true ∨ c.conductInB = true) := by
-  obtain ⟨a, x, y⟩ := c
-  cases a <;> cases x <;> cases y <;>
+      (conductInA c.conduct = true ∨ conductInB c.conduct = true) := by
+  obtain ⟨a, l⟩ := c
+  cases a <;> cases hx : conductInA l <;> cases hy : conductInB l <;>
     simp [period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
-      s0045a, s0045b, injuryOrDeath, s50c, s051, expressPeriod] at h ⊢ <;>
+      s0045a, s0045b, injuryOrDeath, s50c, s051, expressPeriod, hx, hy] at h ⊢ <;>
     (subst h; simp at h4)
 
 /-- The residual period is four years from accrual (§ 16.051). -/
 theorem residual_is_four (c : Claim) (h : s051 c = true) : period c = some ⟨4, .accrual⟩ := by
-  obtain ⟨a, x, y⟩ := c
-  cases a <;> cases x <;> cases y <;>
+  obtain ⟨a, l⟩ := c
+  cases a <;> cases hx : conductInA l <;> cases hy : conductInB l <;>
     simp_all [period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
       s0045a, s0045b, injuryOrDeath, s50c, s051, expressPeriod]
 
@@ -459,8 +506,8 @@ theorem residual_is_four (c : Claim) (h : s051 c = true) : period c = some ⟨4,
 by another clause. -/
 theorem four_year_list_is_four (c : Claim) (h : (s004a c || s004b c || s004c c) = true) :
     (period c).map Period.years = some 4 := by
-  obtain ⟨a, x, y⟩ := c
-  cases a <;> cases x <;> cases y <;>
+  obtain ⟨a, l⟩ := c
+  cases a <;> cases hx : conductInA l <;> cases hy : conductInB l <;>
     simp_all [period, s002a, s002b, s003a, s003b, s004a, s004b, s004c, s010a,
       s0045a, s0045b, injuryOrDeath, s50c, s051, expressPeriod]
 
@@ -492,7 +539,7 @@ theorem yearsAfter_mono (a b : Date) (n : Nat) (h : a ≤ b) :
   by_cases hy : a.year = b.year
   · unfold yearsAfter
     rw [hy]
-    cases leapYear (b.year + n) <;> simp only [Date.le_def] <;>
+    cases isLeapYear (b.year + n) <;> simp only [Date.le_def] <;>
       split <;> split <;> simp_all <;> omega
   · unfold yearsAfter
     split <;> split <;> simp only [Date.le_def] <;> omega

@@ -66,7 +66,7 @@ date 2026 2 2
 
 | rule | result | what it is |
 |---|---|---|
-| `BreachNotice.versionOn` | `some (BC.BreachNotice.Version.v2023)` | The version in force on day `d`; `none` before 1 September 2012. |
+| `BreachNotice.versionOn` | `some (BC.BreachNotice.Version.v2023)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `BreachNotice.spiA` | `true` | § 521.002(a)(2)(A): name with a number, "if the name and the items are not encrypted". Read as requiring both to be unencrypted. |
 | `BreachNotice.sensitivePersonalInformation` | `true` | § 521.002(a)(2)–(b): "sensitive personal information". (B), health information, has no encryption condition. |
 | `BreachNotice.asSeenBy` | `{ name := true, ssn := true, governmentId := false, accountOrCardNumber := false, accessCode := false, codeRequired := true, healthInformation := false, nameEncrypted := false, itemsEncrypted := false, publicFromGovernment := false }` | § 521.053(a) says a breach includes "data that is encrypted if the person accessing the data has the key". To give those words effect, data whose key the intruder holds is tested as if unencrypted. |

@@ -74,16 +74,11 @@ def current : Day := date 2025 9 1
 /-- Had the text that took effect on `start` done so by day `d`? -/
 def since (start d : Day) : Bool := decide (start ≤ d)
 
-/-- The culpable mental states of § 6.03. -/
-inductive Mens where
-  | intentional | knowing | reckless | criminalNegligence
-  deriving DecidableEq, Repr
-
 /-- "Intentionally or knowingly". -/
-def intentOrKnow (m : Option Mens) : Bool := m == some .intentional || m == some .knowing
+def intentOrKnow (m : Option Culpability) : Bool := m == some .intentional || m == some .knowing
 
 /-- "Intentionally, knowingly, or recklessly". -/
-def atLeastReckless (m : Option Mens) : Bool := intentOrKnow m || m == some .reckless
+def atLeastReckless (m : Option Culpability) : Bool := intentOrKnow m || m == some .reckless
 
 /-- What the person hurt suffered. -/
 structure Injury where
@@ -231,15 +226,15 @@ structure DriveBy where
 structure Facts where
   injury : Injury := {}
   /-- Mental state as to causing the injury. -/
-  injuryMens : Option Mens := none
+  injuryMens : Option Culpability := none
   /-- By words or conduct threatened the other with bodily injury about to happen. -/
   threatened : Bool := false
-  threatMens : Option Mens := none
+  threatMens : Option Culpability := none
   /-- The person threatened was aware of the threat. -/
   threatPerceived : Bool := true
   /-- Caused physical contact with the other. -/
   contact : Bool := false
-  contactMens : Option Mens := none
+  contactMens : Option Culpability := none
   /-- "Knows or should reasonably believe that the other will regard the contact
   as offensive or provocative". -/
   knewContactOffensive : Bool := false

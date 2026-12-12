@@ -76,4 +76,7 @@ date 1967 9 13
 |---|---|---|
 | `ymd` | `(1967, 9, 13)` | Year, month and day of a `Day` (civil-from-days, the inverse of `date`). |
 | `weekday` | `2` | Day of the week, Monday `0` to Sunday `6`. (1 March of year 0 was a Wednesday.) |
+| `isSaturday` | `false` |  |
+| `isSunday` | `false` |  |
+| `isWeekend` | `false` |  |
 

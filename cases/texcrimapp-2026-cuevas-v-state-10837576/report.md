@@ -100,7 +100,7 @@ date 2017 7 1
 | `SelfDefense.selfDefenseRaised` | `true` | Does the defendant's own account raise the defense, so that the jury must be charged on it? Reasonableness is the jury's to decide (*Hayes v. State*, 728 S.W.2d 804, 808), so it is taken as found. |
 | `SelfDefense.noRetreatRequired` | `false` | §§ 9.31(e) and 9.32(c): "A person who has a right to be present at the location ..., who has not provoked the person ..., and who is not engaged in criminal activity ... is not required to retreat". Note: no exception here for a traffic offense. |
 | `SelfDefense.retreatMayBeConsidered` | `true` | §§ 9.31(f) and 9.32(d): when `noRetreatRequired`, "a finder of fact may not consider whether the actor failed to retreat". Otherwise it may, as evidence on reasonableness; the jury is not instructed on a duty to retreat (*Morales*). |
-| `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v2007)` | S.B. 378 § 5(a): an offense is committed before the effective date "if any element of the offense occurs before the effective date", so `d` is the day of the first element. |
+| `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v2007)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `SelfDefense.s9_31a_1995` | `false` | Former § 9.31(a): no presumption. (b)–(d) read as now. |
 | `SelfDefense.s9_32a_1995` | `false` | Former § 9.32: (a)(2) "if a reasonable person in the actor's situation would not have retreated", not applied, by former (b), against one committing unlawful entry in the actor's habitation. |
 | `SelfDefense.justified_1995` | `false` | §§ 9.31 and 9.32 as the 1995 acts left them. |

@@ -62,11 +62,6 @@ inductive Prior where
   | livestock (s : Sub09)
   deriving DecidableEq, Repr
 
-/-- The culpable mental state proved. § 42.092(b), (d-1); § 42.09(a). -/
-inductive Mental where
-  | intentional | knowing | reckless | negligent
-  deriving DecidableEq, Repr
-
 /-- What kind of creature the conduct was toward. -/
 inductive Creature where
   /-- A "livestock animal", § 42.09(b)(5)(A)–(D). -/
@@ -98,7 +93,7 @@ structure Case092 where
   /-- The subdivision of (b) charged. -/
   sub : Sub092
   /-- (b): the culpable mental state proved. -/
-  mental : Mental
+  mental : Culpability
   /-- (a)(2): the creature. -/
   creature : Creature
   /-- (c), (c-1), (c-2): prior convictions under § 42.092 or § 42.09. -/
@@ -132,7 +127,7 @@ structure Case09 where
   /-- The subdivision of (a) charged. -/
   sub : Sub09
   /-- (a): the culpable mental state proved. -/
-  mental : Mental
+  mental : Culpability
   /-- (b)(5): the creature. -/
   creature : Creature
   /-- (c): prior convictions under § 42.09 or § 42.092. -/
@@ -178,8 +173,8 @@ def a2 : Creature → Bool
   | .livestock | .uncapturedWild => false
 
 /-- (b): "intentionally, knowingly, recklessly, or with criminal negligence" —
-all four culpable mental states `Mental` names. -/
-def b (_ : Mental) : Bool := true
+all four culpable mental states `Culpability` names. -/
+def b (_ : Culpability) : Bool := true
 
 /-- (c), the priors clause: "previously been convicted two times under this
 section, two times under Section 42.09, or one time under this section and one
@@ -228,7 +223,7 @@ def grade (s : Sub092) (ps : List Prior) : Grade :=
 def d (k : Case092) : Bool := k.fearOfDangerousWildAnimal || k.scientificResearch
 
 /-- (d-1): a defense "to prosecution for alleged criminal negligence" only. -/
-def d1 (k : Case092) : Bool := k.mental == .negligent && k.veterinaryDuties
+def d1 (k : Case092) : Bool := k.mental == .criminalNegligence && k.veterinaryDuties
 
 /-- (e): a defense "to prosecution under Subsection (b)(2) or (6)" only. -/
 def e (k : Case092) : Bool :=
@@ -262,9 +257,9 @@ def b5 : Creature → Bool
   | _ => false
 
 /-- (a): "intentionally or knowingly" only. -/
-def a : Mental → Bool
+def a : Culpability → Bool
   | .intentional | .knowing => true
-  | .reckless | .negligent => false
+  | .reckless | .criminalNegligence => false
 
 /-- (c), the priors clause of both sentences: "previously been convicted two
 times under this section, two times under Section 42.092, or one time under this
@@ -485,7 +480,7 @@ theorem e_reaches_b2_not_b1 :
 
 /-- (d-1) shelters a veterinarian's negligence, not recklessness. -/
 theorem d1_negligence_only :
-    S42092.outcome { sub := .b6, mental := .negligent, creature := .domestic,
+    S42092.outcome { sub := .b6, mental := .criminalNegligence, creature := .domestic,
                      veterinaryDuties := true } = none ∧
     S42092.outcome { sub := .b6, mental := .reckless, creature := .domestic,
                      veterinaryDuties := true } = some .classA := by

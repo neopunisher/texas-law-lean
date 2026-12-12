@@ -25,9 +25,10 @@ def node : TxLaw.Authority.Node :=
 /-- L.H. at the (j) transfer hearing: 19, charged with a murder alleged at 16. -/
 def lh : Respondent :=
   { ageNow := 19, ageAtOffense := 16, offense := .murder
+    birthday18 := date 2022 7 15
     adjudicationMadeOrHeld := false
-    couldHaveAdjudicatedBefore18 := false
-    otherStepBefore18 := true
+    practicableToAdjudicateFrom := none
+    otherStep := some (date 2022 1 15)
     reasonBeyondStateControl := true
     dueDiligence := true
     probableCause := true }
@@ -44,7 +45,7 @@ def lh : Respondent :=
   mayTransfer lh .anyStep = false
 
 #claim "Having sought transfer under § 54.02(a) first does not by itself make it practicable to proceed" :
-  mayTransfer lh .adjudication = mayTransfer { lh with otherStepBefore18 := false } .adjudication
+  mayTransfer lh .adjudication = mayTransfer { lh with otherStep := none } .adjudication
 
 /-- The court's hypothetical: a § 54.02(a) transfer reversed after the 18th
 birthday. -/
@@ -57,7 +58,8 @@ def reversed : Respondent := { lh with previousTransferReversed := true, reasonB
 supports the finding is the Court's judgment and is not computed. -/
 
 def pending : Pending :=
-  { proceeding := .adjudication, filedBeforeAge := true, diligenceFound := true }
+  { proceeding := .adjudication, birthday := date 2022 7 15, filed := date 2021 4 15
+    diligenceFound := true }
 
 #rules pending
 

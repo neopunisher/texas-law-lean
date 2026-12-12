@@ -95,7 +95,7 @@ date 2018 9 6
 | `SelfDefense.selfDefenseRaised` | `true` | Does the defendant's own account raise the defense, so that the jury must be charged on it? Reasonableness is the jury's to decide (*Hayes v. State*, 728 S.W.2d 804, 808), so it is taken as found. |
 | `SelfDefense.noRetreatRequired` | `false` | §§ 9.31(e) and 9.32(c): "A person who has a right to be present at the location ..., who has not provoked the person ..., and who is not engaged in criminal activity ... is not required to retreat". Note: no exception here for a traffic offense. |
 | `SelfDefense.retreatMayBeConsidered` | `true` | §§ 9.31(f) and 9.32(d): when `noRetreatRequired`, "a finder of fact may not consider whether the actor failed to retreat". Otherwise it may, as evidence on reasonableness; the jury is not instructed on a duty to retreat (*Morales*). |
-| `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v2007)` | S.B. 378 § 5(a): an offense is committed before the effective date "if any element of the offense occurs before the effective date", so `d` is the day of the first element. |
+| `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v2007)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `SelfDefense.s9_31a_1995` | `false` | Former § 9.31(a): no presumption. (b)–(d) read as now. |
 | `SelfDefense.s9_32a_1995` | `false` | Former § 9.32: (a)(2) "if a reasonable person in the actor's situation would not have retreated", not applied, by former (b), against one committing unlawful entry in the actor's habitation. |
 | `SelfDefense.justified_1995` | `false` | §§ 9.31 and 9.32 as the 1995 acts left them. |
@@ -138,7 +138,7 @@ date 2018 9 6
 | `SelfDefense.s8_02a` | `false` | § 8.02(a): "formed a reasonable belief about a matter of fact if his mistaken belief negated the kind of culpability required". |
 | `SelfDefense.mistakeRaisedOn` | `some false` | § 8.02 as it has read since 1 September 1994; `none` before. |
 | `SelfDefense.s8_02aOn` | `some false` | Whether the defense is made out, under § 8.02 as it read on the day. |
-| `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v2007)` | S.B. 378 § 5(a): an offense is committed before the effective date "if any element of the offense occurs before the effective date", so `d` is the day of the first element. |
+| `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v2007)` | The version in force on day `d`: the latest that took effect on or before it. |
 
 **Amended since 2018-09-06** (the shooting); rows that take no date read today's text: 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 446: PE 46.02, PE 46.05; 2019-09-01 H.B. 4170: PE 46.05; 2021-09-01 H.B. 1927: PE 46.02; 2021-09-01 H.B. 2112: PE 46.02; 2021-09-01 S.B. 550: PE 46.02; 2021-09-01 H.B. 957: PE 46.05; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 947: PE 19.04; 2025-01-01 H.B. 4504: PE 1.07; 2025-09-01 S.B. 1596: PE 46.05
 

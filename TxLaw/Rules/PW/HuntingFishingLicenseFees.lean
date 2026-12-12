@@ -39,7 +39,13 @@ Recorded choices, marked **A choice:** and listed in `CaseLaw`: a § 42.012(b) o
 reach the annual resident and nonresident fees but not the lifetime fee of (d);
 "United States military forces" read as the "United States armed forces" of the
 residency definitions; the compensation condition of § 42.012(c) governs both
-prongs; age in whole years, reached on the birthday.
+prongs; age in whole years, reached on the birthday; "more than six months" of
+residence counted forward from the day residence began (Government Code
+§ 311.014(c)).
+
+Dates are `Day`s (`date 2025 8 15`). The year in which a license expires is
+read off the year and month of issuance (`expiryYear`), so the statements about
+every date of issuance are made on those.
 
 Not modelled: commission-set dates other than September 1 / August 31 and the
 transition-period fees and terms of § 42.0175(a); the lifetime resident hunting
@@ -57,17 +63,9 @@ namespace TxLaw.Rules.PW.HuntingFishingLicenseFees
 
 /-! ## 1. Types -/
 
-/-- A calendar date. Not checked for validity; theorems that need a valid
-month or day say so. -/
-structure Date where
-  y : Nat
-  m : Nat
-  d : Nat
-  deriving DecidableEq, Repr
-
-/-- `a` is on or before `b`. -/
-def Date.le (a b : Date) : Bool :=
-  a.y < b.y || (a.y == b.y && (a.m < b.m || (a.m == b.m && a.d ≤ b.d)))
+/-- `a` is on or before `b`, each a year, month and day as `Day.ymd` gives them. -/
+def ymdLe (a b : Nat × Nat × Nat) : Bool :=
+  a.1 < b.1 || (a.1 == b.1 && (a.2.1 < b.2.1 || (a.2.1 == b.2.1 && a.2.2 ≤ b.2.2)))
 
 /-- The forces named in § 42.012(b) and § 46.004(c): "the United States military
 forces, the Texas Army National Guard, the Texas Air National Guard, or the
@@ -106,18 +104,29 @@ inductive Discretion where
 structure Person where
   /-- Age in whole years when the license is issued. §§ 42.012(b), 46.004(b)(3)–(4) -/
   age : Nat := 30
-  /-- "resided continuously in this state for more than six months immediately
-  before applying". §§ 42.001(1)(A), 46.0011(1)(A) -/
-  residedMoreThanSixMonths : Bool := true
+  /-- The day of "applying for a hunting license" or "a fishing license".
+  §§ 42.001(1)(A), 46.0011(1)(A) -/
+  applied : Day := date 2025 9 1
+  /-- The day since which the individual "has resided continuously in this
+  state", up to applying; `none` for one who does not reside here.
+  §§ 42.001(1)(A), 46.0011(1)(A) -/
+  residedSince : Option Day := some (date 2000 1 1)
   /-- "a dependent of a member of the United States armed forces on active duty".
   §§ 42.001(1)(C), 46.0011(1)(C) -/
   dependentOfActiveDuty : Bool := false
-  /-- A terminally ill individual in a charitable event, approved by the director.
-  § 42.001(1)(D) (hunting only) -/
-  terminallyIllInCharityEvent : Bool := false
-  /-- A documented member of the Kickapoo Traditional Tribe of Texas.
-  § 42.001(1)(E) (hunting only) -/
-  kickapoo : Bool := false
+  /-- "a terminally ill individual". § 42.001(1)(D) (hunting only) -/
+  terminallyIll : Bool := false
+  /-- "participating in an event sponsored by a charitable nonprofit
+  organization". § 42.001(1)(D) -/
+  inCharitableNonprofitEvent : Bool := false
+  /-- "if approved by the director". § 42.001(1)(D) -/
+  directorApproved : Bool := false
+  /-- "a member of the Kickapoo Traditional Tribe of Texas". § 42.001(1)(E)
+  (hunting only) -/
+  kickapooMember : Bool := false
+  /-- "possesses documentation of membership sanctioned by the Bureau of Indian
+  Affairs". § 42.001(1)(E) -/
+  hasBiaSanctionedDocumentation : Bool := false
   /-- In a category the commission designates as residents. §§ 42.001(1)(F), 46.0011(1)(D) -/
   designatedResident : Bool := false
   /-- On active duty as a member of the named force, if any.
@@ -144,7 +153,7 @@ structure Person where
 /-- How a license was issued, for § 42.0175(a). -/
 structure Issue where
   /-- The date of issuance. -/
-  on : Date
+  on : Day
   /-- Issued before September 1 for the yearly period that begins that September 1
   (the third sentence of § 42.0175(a)). Ignored for licenses issued on or after
   September 1. -/
@@ -153,18 +162,40 @@ structure Issue where
 
 /-! ## 2. The text, clause by clause -/
 
+/-- §§ 42.001(1)(A), 46.0011(1)(A): "an individual who has resided continuously
+in this state for more than six months immediately before applying".
+
+**A choice:** the six months are counted forward from the day residence began,
+as Government Code § 311.014(c) counts months ("the period ends on the same
+numerical day in the concluding month ... unless there are not that many days",
+which is `plusMonths`), and "more than" six months means applying after the day
+that period ends. Counting back from the day of applying gives a different
+answer only around the ends of months. See `CaseLaw.sixMonthsResidence`. -/
+def residedMoreThanSixMonths (p : Person) : Bool :=
+  p.residedSince.any fun since => plusMonths since 6 < p.applied
+
+/-- § 42.001(1)(D): "if approved by the director, a terminally ill individual
+who is participating in an event sponsored by a charitable nonprofit
+organization". -/
+def sec42_001_1D (p : Person) : Bool :=
+  p.directorApproved && p.terminallyIll && p.inCharitableNonprofitEvent
+
+/-- § 42.001(1)(E): "a member of the Kickapoo Traditional Tribe of Texas who
+possesses documentation of membership sanctioned by the Bureau of Indian Affairs". -/
+def sec42_001_1E (p : Person) : Bool := p.kickapooMember && p.hasBiaSanctionedDocumentation
+
 /-- § 42.001(1)(A)–(F): "Resident" for chapter 42 (hunting).
 
 **A choice:** (B) says "United States armed forces"; §§ 42.012(b) and 46.004(c)
 say "United States military forces". Both are read as `Force.usMilitary`. -/
 def sec42_001_1 (p : Person) : Bool :=
-  p.residedMoreThanSixMonths || p.activeDuty == some .usMilitary || p.dependentOfActiveDuty
-    || p.terminallyIllInCharityEvent || p.kickapoo || p.designatedResident
+  residedMoreThanSixMonths p || p.activeDuty == some .usMilitary || p.dependentOfActiveDuty
+    || sec42_001_1D p || sec42_001_1E p || p.designatedResident
 
 /-- § 46.0011(1)(A)–(D): "Resident" for chapter 46 (fishing). It has no
 counterpart to § 42.001(1)(D) or (E). Same choice as `sec42_001_1`. -/
 def sec46_0011_1 (p : Person) : Bool :=
-  p.residedMoreThanSixMonths || p.activeDuty == some .usMilitary || p.dependentOfActiveDuty
+  residedMoreThanSixMonths p || p.activeDuty == some .usMilitary || p.dependentOfActiveDuty
     || p.designatedResident
 
 /-- § 42.012(a): "$8 or an amount set by the commission, whichever amount is more". -/
@@ -301,26 +332,33 @@ def lifetimeFeeIfCReachesD (p : Person) (commission : Cents) : Cents :=
 each yearly period runs September 1 through August 31 of the next year. A
 license issued on or after September 1 expires the next August 31; one issued
 before September 1 for the coming period is "valid from the date of issuance
-through August 31 of the following year"; any other expires this August 31. -/
-def sec42_0175a_expiry (i : Issue) : Date :=
-  if 9 ≤ i.on.m || i.forComingYear then ⟨i.on.y + 1, 8, 31⟩ else ⟨i.on.y, 8, 31⟩
+through August 31 of the following year"; any other expires this August 31.
+This is the year of that August 31, from the year and month of issuance. -/
+def expiryYear (y m : Nat) (forComingYear : Bool) : Nat :=
+  if 9 ≤ m || forComingYear then y + 1 else y
+
+/-- § 42.0175(a): the last day of validity, August 31 of `expiryYear`. -/
+def sec42_0175a_expiry (i : Issue) : Day :=
+  date (expiryYear i.on.ymd.1 i.on.ymd.2.1 i.forComingYear) 8 31
 
 /-- § 42.0175(a): valid on date `x` — from issuance through expiry. -/
-def validOn (i : Issue) (x : Date) : Bool := i.on.le x && x.le (sec42_0175a_expiry i)
+def validOn (i : Issue) (x : Day) : Bool := i.on ≤ x && x ≤ sec42_0175a_expiry i
 
 /-- Age in whole years on a date.
 
 **A choice:** a person is `n` years of age on the `n`th anniversary of birth
 (not on the day before). -/
-def ageOn (birth x : Date) : Nat :=
-  x.y - birth.y - (if x.m < birth.m || (x.m == birth.m && x.d < birth.d) then 1 else 0)
+def ageOn (birth x : Day) : Nat :=
+  x.ymd.1 - birth.ymd.1 -
+    (if x.ymd.2.1 < birth.ymd.2.1 || (x.ymd.2.1 == birth.ymd.2.1 && x.ymd.2.2 < birth.ymd.2.2)
+     then 1 else 0)
 
 /-- § 42.0175(b): "A license issued under Section 42.012(b) ... to a person who is
 16 years of age at the time the license is issued, but reaches the age of 17
 during the term of the license, is valid for the entire term". True when (b)
 applies: issued under § 42.012(b), 16 at issuance, and 17 on or before the last
 day of the term (`sec42_0175a_expiry`). -/
-def sec42_0175b (birth : Date) (i : Issue) (issuedUnder42012b : Bool) : Bool :=
+def sec42_0175b (birth : Day) (i : Issue) (issuedUnder42012b : Bool) : Bool :=
   issuedUnder42012b && ageOn birth i.on == 16 && 17 ≤ ageOn birth (sec42_0175a_expiry i)
 
 /-! ## 3. Statements and proofs -/
@@ -331,7 +369,7 @@ year, fishing license terms) and are not modelled. -/
 def cites : List (Code × String) :=
   [(.PW, "42.012"), (.PW, "42.0175"), (.PW, "46.004"), (.PW, "42.001"), (.PW, "46.0011"),
    (.PW, "42.0121"), (.PW, "42.002"), (.PW, "42.022"), (.PW, "46.002"), (.PW, "46.007"),
-   (.PW, "1.002"), (.GV, "311.026")]
+   (.PW, "1.002"), (.GV, "311.026"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -446,12 +484,37 @@ theorem us_active_duty_always_waived (p : Person) (h : p.activeDuty = some .usMi
 
 /-- A Texas State Guard member on active duty is not made a resident by
 § 42.001(1) or § 46.0011(1); without six months' residence (or another prong) the
-mandatory waiver does not reach the member. -/
+mandatory waiver does not reach the member. Here the member moved to Texas on
+June 1, 2025 and applies on September 1, 2025; a year later the waiver applies. -/
 theorem state_guard_needs_residence :
-    let newcomer : Person := { activeDuty := some .texasStateGuard, residedMoreThanSixMonths := false }
+    let newcomer : Person := { activeDuty := some .texasStateGuard,
+                               residedSince := some (date 2025 6 1), applied := date 2025 9 1 }
     mandatory .residentHunting newcomer = false ∧ mandatory .residentFishing newcomer = false ∧
-    mandatory .residentHunting { newcomer with residedMoreThanSixMonths := true } = true := by
+    mandatory .residentHunting { newcomer with applied := date 2026 9 1 } = true := by
   decide
+
+/-- "More than six months": residence begun March 1, 2025 is six months old on
+September 1 and more than six months old on September 2. Begun August 31, the
+six months end on the last day of February (Government Code § 311.014(c)). One
+who does not reside here is not a resident under (A). -/
+example :
+    residedMoreThanSixMonths { residedSince := some (date 2025 3 1), applied := date 2025 9 1 } = false ∧
+    residedMoreThanSixMonths { residedSince := some (date 2025 3 1), applied := date 2025 9 2 } = true ∧
+    residedMoreThanSixMonths { residedSince := some (date 2025 8 31), applied := date 2026 2 28 } = false ∧
+    residedMoreThanSixMonths { residedSince := some (date 2025 8 31), applied := date 2026 3 1 } = true ∧
+    residedMoreThanSixMonths { residedSince := none } = false := by decide
+
+/-- § 42.001(1)(D) and (E) each need every element: a terminally ill individual
+in a charitable event is a resident for hunting only "if approved by the
+director", and a Kickapoo member only with the documentation. Neither is a
+resident for fishing. -/
+example :
+    let p : Person := { residedSince := none, terminallyIll := true, inCharitableNonprofitEvent := true }
+    let k : Person := { residedSince := none, kickapooMember := true }
+    sec42_001_1 p = false ∧ sec42_001_1 { p with directorApproved := true } = true ∧
+    sec46_0011_1 { p with directorApproved := true } = false ∧
+    sec42_001_1 k = false ∧ sec42_001_1 { k with hasBiaSanctionedDocumentation := true } = true ∧
+    sec46_0011_1 { k with hasBiaSanctionedDocumentation := true } = false := by decide
 
 /-- § 46.004(c)'s veteran clause has no residence condition: a nonresident
 qualified veteran pays no nonresident fishing fee (under the choice recorded on
@@ -459,10 +522,10 @@ qualified veteran pays no nonresident fishing fee (under the choice recorded on
 State Guard does pay it. -/
 theorem nonresident_veteran_fishing :
     fee .nonresidentFishing
-      { residedMoreThanSixMonths := false, serviceConnectedDisability := true,
+      { residedSince := none, serviceConnectedDisability := true,
         receivingCompensation := true, disabilityRating := 50 } 0 .none = 0 ∧
     fee .nonresidentFishing
-      { residedMoreThanSixMonths := false, activeDuty := some .texasStateGuard } 0 .none
+      { residedSince := none, activeDuty := some .texasStateGuard } 0 .none
       = 15_00 := by
   decide
 
@@ -472,7 +535,8 @@ theorem nonresident_veteran_fishing :
 those under 17 or 65 and over: no gap at 17 or at 65. -/
 theorem hunting_age_band (a : Nat) :
     discretionary .residentHunting { age := a } = true ↔ (a < 17 ∨ 65 ≤ a) := by
-  simp [discretionary, sec42_012b_may, sec42_001_1]
+  have h : plusMonths (date 2000 1 1) 6 < date 2025 9 1 := by decide
+  simp [discretionary, sec42_012b_may, sec42_001_1, residedMoreThanSixMonths, h]
 
 /-- The two discretionary lists differ. A blind resident or a resident commercial
 fisherman, aged 30, may be relieved for fishing but not for hunting; a resident
@@ -488,8 +552,8 @@ theorem hunting_and_fishing_classes_differ :
 
 /-- Age reaches nonresidents under § 46.004(b)(3)–(4); blindness does not. -/
 theorem nonresident_age_not_blindness :
-    discretionary .nonresidentFishing { age := 10, residedMoreThanSixMonths := false } = true ∧
-    discretionary .nonresidentFishing { blind := true, residedMoreThanSixMonths := false } = false := by
+    discretionary .nonresidentFishing { age := 10, residedSince := none } = true ∧
+    discretionary .nonresidentFishing { blind := true, residedSince := none } = false := by
   decide
 
 /-- **Where the waivers reach matters.** If § 46.004(c) also reached the lifetime
@@ -501,38 +565,53 @@ theorem lifetime_reach_matters :
 
 /-! ### The license year -/
 
-/-- A license is never issued after its own expiry, for any valid month and day. -/
-theorem issued_before_expiry (i : Issue) (hd : i.on.d ≤ 31) :
-    i.on.le (sec42_0175a_expiry i) = true := by
-  unfold sec42_0175a_expiry Date.le
+/-- The expiry is August 31 of `expiryYear`, read off the day of issuance. -/
+theorem expiry_is_august_31 (i : Issue) :
+    sec42_0175a_expiry i = date (expiryYear i.on.ymd.1 i.on.ymd.2.1 i.forComingYear) 8 31 := rfl
+
+/-- A license is never issued after its own expiry, for any valid month and day:
+the year, month and day of issuance are on or before August 31 of `expiryYear`. -/
+theorem issued_before_expiry (i : Issue) (hd : i.on.ymd.2.2 ≤ 31) :
+    ymdLe i.on.ymd (expiryYear i.on.ymd.1 i.on.ymd.2.1 i.forComingYear, 8, 31) = true := by
+  unfold expiryYear ymdLe
   split <;> simp_all <;> omega
+
+-- The same on dated licenses: issued August 31, 2025 (its last day), September 1,
+-- 2025, and August 15, 2025 for the coming year.
+example :
+    date 2025 8 31 ≤ sec42_0175a_expiry { on := date 2025 8 31 } ∧
+    sec42_0175a_expiry { on := date 2025 8 31 } = date 2025 8 31 ∧
+    sec42_0175a_expiry { on := date 2025 9 1 } = date 2026 8 31 ∧
+    sec42_0175a_expiry { on := date 2025 8 15, forComingYear := true } = date 2026 8 31 := by
+  decide
 
 /-- "Without regard to the date on which a license is acquired": a license
 bought in the September of year `Y` and one bought (not for the coming year) in
 the August of `Y + 1` belong to the same yearly period and expire together. -/
 theorem same_period_same_expiry (i j : Issue) (Y : Nat)
-    (hi : i.on.y = Y ∧ 9 ≤ i.on.m) (hj : j.on.y = Y + 1 ∧ j.on.m < 9 ∧ j.forComingYear = false) :
+    (hi : i.on.ymd.1 = Y ∧ 9 ≤ i.on.ymd.2.1)
+    (hj : j.on.ymd.1 = Y + 1 ∧ j.on.ymd.2.1 < 9 ∧ j.forComingYear = false) :
     sec42_0175a_expiry i = sec42_0175a_expiry j := by
   obtain ⟨hy, hm⟩ := hi
   obtain ⟨hy', hm', hf⟩ := hj
-  have h2 : ¬ 9 ≤ j.on.m := by omega
-  simp [sec42_0175a_expiry, hm, h2, hf, hy, hy']
+  have h2 : ¬ 9 ≤ j.on.ymd.2.1 := by omega
+  simp [sec42_0175a_expiry, expiryYear, hm, h2, hf, hy, hy']
 
 /-- A license issued on August 15, 2025 for the coming period is valid on that
 day and through August 31, 2026: its term is longer than a year. -/
-example : validOn { on := ⟨2025, 8, 15⟩, forComingYear := true } ⟨2025, 8, 15⟩ = true ∧
-    validOn { on := ⟨2025, 8, 15⟩, forComingYear := true } ⟨2026, 8, 31⟩ = true ∧
-    validOn { on := ⟨2025, 8, 15⟩, forComingYear := true } ⟨2026, 9, 1⟩ = false := by decide
+example : validOn { on := date 2025 8 15, forComingYear := true } (date 2025 8 15) = true ∧
+    validOn { on := date 2025 8 15, forComingYear := true } (date 2026 8 31) = true ∧
+    validOn { on := date 2025 8 15, forComingYear := true } (date 2026 9 1) = false := by decide
 
 /-- § 42.0175(b) covers a 16-year-old: born August 14, 2009, issued a youth
 license August 15, 2025. -/
-example : sec42_0175b ⟨2009, 8, 14⟩ { on := ⟨2025, 8, 15⟩, forComingYear := true } true = true := by
+example : sec42_0175b (date 2009 8 14) { on := date 2025 8 15, forComingYear := true } true = true := by
   decide
 
 /-- § 42.0175(b) needs the holder to reach 17 within the term: born September 10,
 2008, issued a youth license September 12, 2024, the holder is 16 at issuance
 and still 16 on August 31, 2025, when the license expires. -/
-example : sec42_0175b ⟨2008, 9, 10⟩ { on := ⟨2024, 9, 12⟩ } true = false := by
+example : sec42_0175b (date 2008 9 10) { on := date 2024 9 12 } true = false := by
   decide
 
 /-- **§ 42.0175(b) stops at 16, but the early-issue rule lets a 15-year-old reach
@@ -544,10 +623,10 @@ model validity (`validOn`) does not depend on age at all, so "(a) keeps it
 valid" is partly by construction: nothing in these sections says a § 42.012(b)
 license ends at 17, and what (b) protects 16-year-olds against is not found here. -/
 theorem fifteen_reaches_17_outside_b :
-    ∃ (birth : Date) (i : Issue) (x : Date),
+    ∃ (birth : Day) (i : Issue) (x : Day),
       ageOn birth i.on = 15 ∧ validOn i x = true ∧ ageOn birth x = 17 ∧
       sec42_0175b birth i true = false :=
-  ⟨⟨2009, 8, 17⟩, { on := ⟨2025, 8, 15⟩, forComingYear := true }, ⟨2026, 8, 17⟩, by decide⟩
+  ⟨date 2009 8 17, { on := date 2025 8 15, forComingYear := true }, date 2026 8 17, by decide⟩
 
 /-! ### Worked cases -/
 
@@ -561,7 +640,7 @@ example : fee .residentFishing
       receivingCompensation := true, lostUseOfLowerExtremity := true } 30_00 (.lower 7_00) = 0 := by
   decide
 -- A 30-year-old nonresident, commission silent: $15.
-example : fee .nonresidentFishing { residedMoreThanSixMonths := false } 0 .none = 15_00 := by decide
+example : fee .nonresidentFishing { residedSince := none } 0 .none = 15_00 := by decide
 
 /-! ### Questions for case law
 
@@ -612,11 +691,22 @@ def ageReckoning : OpenQuestion where
     and 46.004(b): on the birthday or on the day before?"
   assumed := "On the birthday (`ageOn`)."
 
+/-- `residedMoreThanSixMonths`. -/
+def sixMonthsResidence : OpenQuestion where
+  sections := [(.PW, "42.001"), (.PW, "46.0011"), (.GV, "311.014")]
+  question := "How are the 'more than six months immediately before applying' of \
+    §§ 42.001(1)(A) and 46.0011(1)(A) counted: forward from the day residence began, as \
+    Gov't Code § 311.014(c) counts months, or back from the day of applying? The two differ \
+    around the ends of months."
+  assumed := "Forward from the day residence began; the individual is a resident when \
+    applying after the day the six months end (`residedMoreThanSixMonths`)."
+
 theorem lowerFeeBelowFloor_settled : Settled lowerFeeBelowFloor := sorry
 theorem fishingWaiverReach_settled : Settled fishingWaiverReach := sorry
 theorem militaryForcesMeaning_settled : Settled militaryForcesMeaning := sorry
 theorem compensationReach_settled : Settled compensationReach := sorry
 theorem ageReckoning_settled : Settled ageReckoning := sorry
+theorem sixMonthsResidence_settled : Settled sixMonthsResidence := sorry
 
 end CaseLaw
 

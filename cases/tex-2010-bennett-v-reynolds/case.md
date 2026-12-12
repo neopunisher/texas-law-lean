@@ -35,7 +35,7 @@ Results checked:
 
 - Governing date: the conversion, "summer and fall of 2000"; 1 June 2000 is
   used. The 2000 text is the 1995 version (Acts 1995, 74th Leg., ch. 318, § 9).
-- `cattleHorsesExotic := true`, `singleTransaction := true` (one sale of
+- `livestock := some { kind := .cattle, head := 13, singleTransaction := true }` (one sale of
   thirteen head), `value := 5_327_11` (the sale proceeds, the jury's market
   value).
 - The block's dated rules begin 1 September 2011; before that `gradeOn` gives

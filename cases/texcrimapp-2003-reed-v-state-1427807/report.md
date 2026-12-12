@@ -11,9 +11,9 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ◌ stale, holds under today's text: The reckless route is neither intentional nor knowing conduct  
-  `actsWith Mens.reckless Element.result recklessShot = true ∧
-  actsWith Mens.knowing Element.result recklessShot = false ∧
-    actsWith Mens.intentional Element.result recklessShot = false`
+  `actsWith Culpability.reckless Element.result recklessShot = true ∧
+  actsWith Culpability.knowing Element.result recklessShot = false ∧
+    actsWith Culpability.intentional Element.result recklessShot = false`
   — amended since 1999-06-20 and not accounted for: 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2001-06-14 (act): FA 151.001; 2001-09-01 (act): FA 151.001, PE 49.031, PE 49.11; 2003-09-01 (act): FA 151.001, PE 19.03; 2005-09-01 H.B. 383: FA 151.001; and 7 more
 - ◌ stale, holds under today's text: The charge submitted a state that proves neither state alleged  
@@ -21,7 +21,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1999-06-20 and not accounted for: 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2001-06-14 (act): FA 151.001; 2001-09-01 (act): FA 151.001, PE 49.031, PE 49.11; 2003-09-01 (act): FA 151.001, PE 19.03; 2005-09-01 H.B. 383: FA 151.001; and 7 more
 - ◌ stale, holds under today's text: court of appeals: recklessly is included in knowingly, so reckless conduct proves what was charged  
-  `s6_02e Mens.reckless Mens.knowing = true`
+  `s6_02e Culpability.reckless Culpability.knowing = true`
   — the rules give `false`; the rejected result was `true`
   — amended since 1999-06-20 and not accounted for: 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2001-06-14 (act): FA 151.001; 2001-09-01 (act): FA 151.001, PE 49.031, PE 49.11; 2003-09-01 (act): FA 151.001, PE 19.03; 2005-09-01 H.B. 383: FA 151.001; and 7 more

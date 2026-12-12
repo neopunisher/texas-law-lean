@@ -5,7 +5,7 @@ import TxLaw.Rules.Core
 
 Written from the official text as downloaded (current through 2025), in three parts:
 
-1. **Types** – volumes, a wine, a calendar date, a payment.
+1. **Types** – volumes, a wine, a payment.
 2. **The text, clause by clause** – the distilled spirits rate and its two
    per-package minimums (§ 201.03(a)–(c)), the three wine rates (§ 201.04(a)–(c)),
    the beer rate (§ 203.01), the 2% discount (§ 201.06(b), and its twin § 203.10),
@@ -79,24 +79,22 @@ structure Wine where
   sparkling : Bool := false
   deriving DecidableEq, Repr
 
-/-- A calendar date. Valid when `1 ≤ month ≤ 12` and `1 ≤ day ≤ 31`. -/
-structure Date where
-  year : Nat
-  month : Nat
-  day : Nat
-  deriving DecidableEq, Repr
-
-/-- Order key: later dates have larger keys, for valid dates. -/
-def Date.key (d : Date) : Nat := (d.year * 13 + d.month) * 32 + d.day
-
 /-- A payment of tax. -/
 structure Payment where
   /-- When it was paid. § 201.06(a)–(b), § 203.10. -/
-  paid : Date
-  /-- The person "exercised reasonable diligence to comply" and the late payment
-  "is not the fault of the person". § 201.011. -/
-  diligentNotAtFault : Bool := false
+  paid : Day
+  /-- "the person exercised reasonable diligence to comply with the filing
+  requirements". § 201.011. -/
+  reasonableDiligence : Bool := false
+  /-- "the making of a late payment is not the fault of the person". § 201.011. -/
+  notAtFault : Bool := false
   deriving DecidableEq, Repr
+
+/-- § 201.011: a payment "not made on time" still "complies with the filing
+requirements for timeliness ... if the person exercised reasonable diligence
+... and ... the making of a late payment is not the fault of the person". Both
+are asked. -/
+def Payment.excused (p : Payment) : Bool := p.reasonableDiligence && p.notAtFault
 
 /-! ## 2. The text, clause by clause -/
 
@@ -204,17 +202,25 @@ end Beer
 
 namespace Due
 
+/-- § 201.07(a): "the month following the first sale", for a sale in month `m`
+of year `y`. -/
+def liquorMonth (y m : Nat) : Nat × Nat := if m = 12 then (y + 1, 1) else (y, m + 1)
+
+/-- § 203.03(b): "the month following the month in which the taxable first sale
+occurs". Computed by counting months from year zero. -/
+def beerMonth (y m : Nat) : Nat × Nat :=
+  let next := y * 12 + (m - 1) + 1
+  (next / 12, next % 12 + 1)
+
 /-- § 201.07(a): liquor tax "is due and payable on the 15th of the month following
 the first sale". -/
-def liquor (sale : Date) : Date :=
-  if sale.month = 12 then ⟨sale.year + 1, 1, 15⟩ else ⟨sale.year, sale.month + 1, 15⟩
+def liquor (sale : Day) : Day :=
+  date (liquorMonth sale.ymd.1 sale.ymd.2.1).1 (liquorMonth sale.ymd.1 sale.ymd.2.1).2 15
 
 /-- § 203.03(b): malt beverage tax "is due and payable on the 15th day of the
-month following the month in which the taxable first sale occurs". Computed by
-counting months from year zero. -/
-def beer (sale : Date) : Date :=
-  let next := sale.year * 12 + (sale.month - 1) + 1
-  ⟨next / 12, next % 12 + 1, 15⟩
+month following the month in which the taxable first sale occurs". -/
+def beer (sale : Day) : Day :=
+  date (beerMonth sale.ymd.1 sale.ymd.2.1).1 (beerMonth sale.ymd.1 sale.ymd.2.1).2 15
 
 end Due
 
@@ -222,7 +228,7 @@ namespace Discount
 
 /-- Paid after the due date. § 201.06(a): "on or before the date it is due";
 § 203.10: "on or before the due date". -/
-def late (due paid : Date) : Bool := due.key < paid.key
+def late (due paid : Day) : Bool := due < paid
 
 /-- § 201.06(b), § 203.10: "No discount is permitted if the tax is delinquent at
 the time of payment."
@@ -231,19 +237,19 @@ the time of payment."
 requirements for timeliness" is not delinquent. The same reading is used for
 liquor and for beer: § 201.011 names no chapter and speaks of "a tax payment",
 though it sits in chapter 201. The other reading is `delinquentByDate`. -/
-def delinquent (due : Date) (p : Payment) : Bool :=
-  late due p.paid && !p.diligentNotAtFault
+def delinquent (due : Day) (p : Payment) : Bool :=
+  late due p.paid && !p.excused
 
 /-- The other reading: delinquent means paid after the due date, § 201.011 aside. -/
-def delinquentByDate (due : Date) (p : Payment) : Bool :=
+def delinquentByDate (due : Day) (p : Payment) : Bool :=
   late due p.paid
 
 /-- § 201.06(b), for the tax on liquor (due under § 201.07(a)). -/
-def liquorDelinquent (sale : Date) (p : Payment) : Bool :=
+def liquorDelinquent (sale : Day) (p : Payment) : Bool :=
   delinquent (Due.liquor sale) p
 
 /-- § 203.10, for the tax on malt beverages (due under § 203.03(b)). -/
-def beerDelinquent (sale : Date) (p : Payment) : Bool :=
+def beerDelinquent (sale : Day) (p : Payment) : Bool :=
   delinquent (Due.beer sale) p
 
 /-- § 201.06(b), § 203.10: "A discount of two percent of the amount due shall be
@@ -449,56 +455,64 @@ theorem barrel_pays_six_dollars :
 
 /-- **The two due-date wordings agree.** § 201.07(a) ("the month following the
 first sale") and § 203.03(b) ("the month following the month in which the
-taxable first sale occurs"), computed differently, give the same date for every
-valid month, December included. -/
-theorem due_dates_agree (s : Date) (h1 : 1 ≤ s.month) (h2 : s.month ≤ 12) :
-    Due.liquor s = Due.beer s := by
-  obtain ⟨y, m, d⟩ := s
-  simp only at h1 h2
-  simp only [Due.liquor, Due.beer]
+taxable first sale occurs"), computed differently, name the same month for
+every month of the calendar, December included. -/
+theorem due_months_agree (y m : Nat) (h1 : 1 ≤ m) (h2 : m ≤ 12) :
+    Due.liquorMonth y m = Due.beerMonth y m := by
+  simp only [Due.liquorMonth, Due.beerMonth]
   split
   · subst_vars
-    simp only [Date.mk.injEq, and_true]
+    simp only [Prod.mk.injEq]
     omega
-  · simp only [Date.mk.injEq, and_true]
+  · simp only [Prod.mk.injEq]
     omega
 
-/-- The due date is always after the sale. -/
-theorem due_after_sale (s : Date) (h2 : s.month ≤ 12) (h3 : s.day ≤ 31) :
-    s.key < (Due.liquor s).key := by
-  obtain ⟨y, m, d⟩ := s
-  simp only at h2 h3
-  simp only [Due.liquor]
-  split <;> simp only [Date.key] <;> omega
+/-- So the two give the same due date for a sale on any day. -/
+theorem due_dates_agree (s : Day) : Due.liquor s = Due.beer s := by
+  have hm : 1 ≤ s.ymd.2.1 ∧ s.ymd.2.1 ≤ 12 := by
+    simp only [Day.ymd]
+    split <;> omega
+  simp only [Due.liquor, Due.beer, due_months_agree _ _ hm.1 hm.2]
+
+/-- The due date is always after the sale: it falls in a later month than the
+sale's month, whatever the day of the sale. -/
+theorem due_after_sale (y m : Nat) :
+    y * 12 + m < (Due.liquorMonth y m).1 * 12 + (Due.liquorMonth y m).2 := by
+  simp only [Due.liquorMonth]
+  split <;> simp only <;> omega
+
+-- A sale on the last day of a month is still before its due date.
+example : date 2025 12 31 < Due.liquor (date 2025 12 31) ∧
+    date 2026 1 31 < Due.liquor (date 2026 1 31) := by decide
 
 /-- **No discount when delinquent (liquor).** A payment made after the
 § 201.07(a) due date, and not excused under § 201.011, remits the full amount
 due; one made on or before the due date remits 98%. -/
-theorem liquor_discount_only_if_timely (due : Nat) (s : Date) (p : Payment) :
-    ((Due.liquor s).key < p.paid.key → p.diligentNotAtFault = false →
+theorem liquor_discount_only_if_timely (due : Nat) (s : Day) (p : Payment) :
+    (Due.liquor s < p.paid → p.excused = false →
       Discount.remit100 due (Discount.liquorDelinquent s p) = 100 * due) ∧
-    (p.paid.key ≤ (Due.liquor s).key →
+    (p.paid ≤ Due.liquor s →
       Discount.remit100 due (Discount.liquorDelinquent s p) = 98 * due) := by
   constructor
   · intro h1 h2
     simp [Discount.liquorDelinquent, Discount.delinquent, Discount.late, Discount.remit100, h1, h2]
   · intro h
     simp [Discount.liquorDelinquent, Discount.delinquent, Discount.late, Discount.remit100,
-      Nat.not_lt.mpr h]
+      Nat.not_lt.mpr ((Day.le_def _ _).mp h), Day.lt_def]
 
 /-- **No discount when delinquent (beer).** The same under § 203.10, with the
 § 203.03(b) due date. -/
-theorem beer_discount_only_if_timely (due : Nat) (s : Date) (p : Payment) :
-    ((Due.beer s).key < p.paid.key → p.diligentNotAtFault = false →
+theorem beer_discount_only_if_timely (due : Nat) (s : Day) (p : Payment) :
+    (Due.beer s < p.paid → p.excused = false →
       Discount.remit100 due (Discount.beerDelinquent s p) = 100 * due) ∧
-    (p.paid.key ≤ (Due.beer s).key →
+    (p.paid ≤ Due.beer s →
       Discount.remit100 due (Discount.beerDelinquent s p) = 98 * due) := by
   constructor
   · intro h1 h2
     simp [Discount.beerDelinquent, Discount.delinquent, Discount.late, Discount.remit100, h1, h2]
   · intro h
     simp [Discount.beerDelinquent, Discount.delinquent, Discount.late, Discount.remit100,
-      Nat.not_lt.mpr h]
+      Nat.not_lt.mpr ((Day.le_def _ _).mp h), Day.lt_def]
 
 /-- **Whether a diligent late payment is "delinquent" is open, for liquor and for
 beer.** A permittee sells liquor and beer on 20 December 2025 and pays both on
@@ -510,8 +524,8 @@ if the tax "is delinquent at the time of payment", without saying whether
 § 201.011 in, the payment is not delinquent; reading by date, it is — under
 each section separately. -/
 theorem diligence_delinquency_open :
-    let s : Date := ⟨2025, 12, 20⟩
-    let p : Payment := ⟨⟨2026, 1, 16⟩, true⟩
+    let s := date 2025 12 20
+    let p : Payment := { paid := date 2026 1 16, reasonableDiligence := true, notAtFault := true }
     (Discount.late (Due.liquor s) p.paid = true ∧
       Discount.delinquent (Due.liquor s) p = false ∧
       Discount.delinquentByDate (Due.liquor s) p = true) ∧
@@ -520,18 +534,29 @@ theorem diligence_delinquency_open :
       Discount.delinquentByDate (Due.beer s) p = true) := by
   decide
 
+/-- § 201.011 asks both things: diligence without freedom from fault, or the
+reverse, leaves a late payment delinquent. -/
+example :
+    Discount.liquorDelinquent (date 2025 12 20)
+      { paid := date 2026 1 16, reasonableDiligence := true } = true ∧
+    Discount.liquorDelinquent (date 2025 12 20)
+      { paid := date 2026 1 16, notAtFault := true } = true ∧
+    Discount.liquorDelinquent (date 2025 12 20)
+      { paid := date 2026 1 16, reasonableDiligence := true, notAtFault := true } = false := by
+  decide
+
 /-- Paying on the due date itself keeps the discount: "on or before the date it is due". -/
-theorem paying_on_due_date_keeps_discount (s : Date) (p : Payment) (h : p.paid = Due.liquor s) :
+theorem paying_on_due_date_keeps_discount (s : Day) (p : Payment) (h : p.paid = Due.liquor s) :
     Discount.liquorDelinquent s p = false := by
-  simp [Discount.liquorDelinquent, Discount.delinquent, Discount.late, h]
+  simp [Discount.liquorDelinquent, Discount.delinquent, Discount.late, h, Day.lt_def]
 
 -- A December sale is due 15 January of the next year.
-example : Due.liquor ⟨2025, 12, 20⟩ = ⟨2026, 1, 15⟩ := by decide
+example : Due.liquor (date 2025 12 20) = date 2026 1 15 := by decide
 -- Sales on 1 and 31 January are both due 15 February.
-example : Due.liquor ⟨2026, 1, 1⟩ = Due.liquor ⟨2026, 1, 31⟩ := by decide
+example : Due.liquor (date 2026 1 1) = Due.liquor (date 2026 1 31) := by decide
 -- Paid 15 January: timely. Paid 16 January without excuse: delinquent.
-example : Discount.liquorDelinquent ⟨2025, 12, 20⟩ ⟨⟨2026, 1, 15⟩, false⟩ = false := by decide
-example : Discount.liquorDelinquent ⟨2025, 12, 20⟩ ⟨⟨2026, 1, 16⟩, false⟩ = true := by decide
+example : Discount.liquorDelinquent (date 2025 12 20) { paid := date 2026 1 15 } = false := by decide
+example : Discount.liquorDelinquent (date 2025 12 20) { paid := date 2026 1 16 } = true := by decide
 
 /-! ### Questions for case law
 

@@ -159,7 +159,7 @@ date 2000 1 1
 | `SexualOffenses.s22021a2Avi` | `false` | (a)(2)(A)(vi). |
 | `SexualOffenses.s22021a2A` | `false` | § 22.021(a)(2)(A), any of (i)–(vi). |
 | `SexualOffenses.s22021a2B` | `true` | (a)(2)(B): "the victim is younger than 14 years of age". |
-| `SexualOffenses.s22021a2C` | `false` | (a)(2)(C): "an elderly individual" (65 or older, § 22.04(c)) "or a disabled individual" (older than 13 and substantially unable, § 22.021(b)(3)). |
+| `SexualOffenses.s22021a2C` | `false` | (a)(2)(C): "an elderly individual" ("a person 65 years of age or older", § 22.04(c)(2), which § 22.021(b)(2) adopts: Core's `isElderly`) "or a disabled individual" (older than 13 and substantially unable, § 22.021(b)(3)). |
 | `SexualOffenses.aggravated` | `true` | **Aggravated sexual assault, current text.** |
 | `SexualOffenses.grade22021` | `some (Grade.first)` | § 22.021(e): "a felony of the first degree". |
 | `SexualOffenses.s22021f` | `false` | § 22.021(f): is the minimum term 25 years? Under 10, or under 14 and committed in a manner of (a)(2)(A). |
@@ -335,7 +335,7 @@ date 2000 1 1
 | `SexualOffenses.s22021a2Avi` | `false` | (a)(2)(A)(vi). |
 | `SexualOffenses.s22021a2A` | `false` | § 22.021(a)(2)(A), any of (i)–(vi). |
 | `SexualOffenses.s22021a2B` | `true` | (a)(2)(B): "the victim is younger than 14 years of age". |
-| `SexualOffenses.s22021a2C` | `false` | (a)(2)(C): "an elderly individual" (65 or older, § 22.04(c)) "or a disabled individual" (older than 13 and substantially unable, § 22.021(b)(3)). |
+| `SexualOffenses.s22021a2C` | `false` | (a)(2)(C): "an elderly individual" ("a person 65 years of age or older", § 22.04(c)(2), which § 22.021(b)(2) adopts: Core's `isElderly`) "or a disabled individual" (older than 13 and substantially unable, § 22.021(b)(3)). |
 | `SexualOffenses.aggravated` | `false` | **Aggravated sexual assault, current text.** |
 | `SexualOffenses.grade22021` | `none` | § 22.021(e): "a felony of the first degree". |
 | `SexualOffenses.s22021f` | `false` | § 22.021(f): is the minimum term 25 years? Under 10, or under 14 and committed in a manner of (a)(2)(A). |

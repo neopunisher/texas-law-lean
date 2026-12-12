@@ -14,11 +14,11 @@ def offense : CR.CriminalLimitations.Facts := { kind := .other, grade := .first 
 
 /-- The last day before the 1983 extension took effect. -/
 def beforeExtension : CR.CriminalLimitations.Dates :=
-  { committed := day 1981 8 25, presented := day 1983 8 31 }
+  { committed := date 1981 8 25, presented := date 1983 8 31 }
 
 /-- The third indictment, on its face (no tolling). -/
 def thirdIndictment : CR.CriminalLimitations.Dates :=
-  { committed := day 1981 8 25, presented := day 1985 5 23 }
+  { committed := date 1981 8 25, presented := date 1985 5 23 }
 
 #rules offense thirdIndictment (CR.CriminalLimitations.periodOf offense)
 

@@ -84,13 +84,17 @@ inductive Version where
   | v2003 | v2011 | v2015 | v2017
   deriving DecidableEq, Repr
 
+/-- The day each version took effect. -/
+def Version.since : Version → Day
+  | .v2003 => date 2003 9 1
+  | .v2011 => date 2011 9 1
+  | .v2015 => date 2015 9 1
+  | .v2017 => date 2017 6 15
+
+def Version.all : List Version := [.v2003, .v2011, .v2015, .v2017]
+
 /-- The version for a motion filed on `filed`; `none` before 1 September 2003. -/
-def versionOn (filed : Day) : Option Version :=
-  if date 2017 6 15 ≤ filed then some .v2017
-  else if date 2015 9 1 ≤ filed then some .v2015
-  else if date 2011 9 1 ≤ filed then some .v2011
-  else if date 2003 9 1 ≤ filed then some .v2003
-  else none
+def versionOn (filed : Day) : Option Version := inForceOn Version.since Version.all filed
 
 example : versionOn (date 2017 6 15) = some .v2017 := by decide
 example : versionOn (date 2015 8 31) = some .v2011 := by decide

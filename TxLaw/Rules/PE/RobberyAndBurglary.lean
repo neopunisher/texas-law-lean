@@ -334,15 +334,10 @@ def Version.since : Version → Day
 /-- Is version `v` at least as late as `w`? -/
 def Version.atLeast (v w : Version) : Bool := w.rank ≤ v.rank
 
-/-- The version of § 30.02 in force on day `d`. -/
-def versionOn (d : Day) : Option Version :=
-  if Version.v2024.since ≤ d then some .v2024
-  else if Version.v2017.since ≤ d then some .v2017
-  else if Version.v1999.since ≤ d then some .v1999
-  else if Version.v1995.since ≤ d then some .v1995
-  else if Version.v1994.since ≤ d then some .v1994
-  else if Version.v1974.since ≤ d then some .v1974
-  else none
+def Version.all : List Version := [.v1974, .v1994, .v1995, .v1999, .v2017, .v2024]
+
+/-- The version in force on day `d`: the latest that took effect on or before it. -/
+def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all d
 
 /-- "without the effective consent of the owner". §§ 1.07(a)(19), 30.02(a) -/
 def withoutConsent (f : BurglaryFacts) : Bool :=

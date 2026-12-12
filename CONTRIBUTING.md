@@ -71,6 +71,18 @@ the model block. Show a section's text with `python3 -I tools/show.py PE 31.03`.
 
 - One definition per subdivision of the text, named after it, with a comment
   quoting the words it models.
+- Facts, not conclusions. A field holds what the text asks about: an age in
+  completed years, not `elderly : Bool`; the two `Day`s, not `timely : Bool`;
+  the amount, not `overThreshold : Bool`; one `inductive` for "A, B or C", not
+  three flags; both elements of "was a public servant and the property came to
+  him by virtue of that status", not one flag. The definition then states the
+  condition in the statute's terms (`isElderly age`, `filed ≤ deadline`). A
+  term the text leaves undefined stays a `Bool` finding. `TxLaw/Rules/Theft.lean`
+  §§ 1–2 are the model.
+- Shared vocabulary comes from `TxLaw/Rules/Core.lean`: `Day` and its calendar
+  arithmetic, `Cents`, `Grade` and `Grade.next`, `Culpability`, `isElderly`,
+  `inForceOn`. A block does not define its own calendar, grade ladder or
+  mental-state type.
 - A `cites` list of every section the block reads, checked by
   `#guard citesExist cites`.
 - Worked examples (`#guard` or `example`) for each definition.
@@ -81,7 +93,8 @@ the model block. Show a section's text with `python3 -I tools/show.py PE 31.03`.
   block with a stub `theorem <name>_settled : Settled <name> := sorry`. A court's
   answer replaces the stub with a `Ruling` quoting the opinion.
 - An older text that a case needs goes in as a dated version, the way
-  `TxLaw/Rules/Theft.lean` § 4 does: one definition per version, chosen by date.
+  `TxLaw/Rules/Theft.lean` § 4 does: one definition per version, chosen by date
+  with `inForceOn`.
 
 Never use `sorry` outside the `Settled` stub shape, `axiom`, `native_decide`,
 `unsafe` or Mathlib. Never weaken a check to make it pass.

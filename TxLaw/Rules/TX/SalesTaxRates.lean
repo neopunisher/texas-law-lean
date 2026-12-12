@@ -50,11 +50,18 @@ def twoPercent : Nat := 2_000
 structure Other where
   /-- The rate of its sales and use tax. § 321.101(f) -/
   rate : Nat
-  /-- Every part of its area inside the municipality is "covered by water" and
-  one "in which no person has a place of business to which a sales tax permit
-  ... applies". § 321.101(g) -/
-  onlyOpenWater : Bool := false
+  /-- Every part of its area inside the municipality is "covered by water".
+  § 321.101(g) -/
+  overWaterOnly : Bool := false
+  /-- Some person has, in that area, "a place of business to which a sales tax
+  permit issued under Subchapter F of Chapter 151 applies". § 321.101(g) -/
+  permittedBusinessThere : Bool := false
   deriving DecidableEq, Repr
+
+/-- § 321.101(g): the subdivision is in the municipality only over an "area
+covered by water and in which no person has a place of business to which a
+sales tax permit ... applies". -/
+def Other.onlyOpenWater (o : Other) : Bool := o.overWaterOnly && !o.permittedBusinessThere
 
 /-- One "location in the municipality", § 321.101(f): the other subdivisions
 whose taxes reach it. A place reached by none is `{}`. -/
@@ -90,9 +97,10 @@ structure Rta where
   included : Bool := false
   /-- The municipality was included within its boundaries "on January 1, 1993". (b)(3)(C) -/
   includedJan1993 : Bool := included
-  /-- The municipality is in a county "in which fewer than 250 persons are
-  residents of both the county and the authority". (b)(3)(B) -/
-  fewerThan250 : Bool := false
+  /-- The "persons [who] are residents of both the county and the authority
+  according to the most recent federal census", for the county the municipality
+  is wholly or partly in. (b)(3)(B) asks for "fewer than 250". -/
+  commonResidents : Nat := 250
   deriving DecidableEq, Repr
 
 /-- What § 321.101(b) asks about a municipality that wants the additional tax. -/
@@ -108,10 +116,19 @@ structure Transit where
   (b)(2) and (b)(3) could apply through different authorities at once; that
   is not modelled. -/
   rta : Option Rta := none
-  /-- "located in more than one county". (b)(2) -/
-  moreThanOneCounty : Bool := false
-  /-- "a contiguous municipality", Transportation Code § 452.001(3). (b)(3)(A) -/
-  contiguous : Bool := false
+  /-- The counties the municipality is located in. (b)(2) asks whether it "is
+  located in more than one county". -/
+  counties : Nat := 1
+  /-- It "has a boundary contiguous with a principal municipality".
+  Transportation Code § 452.001(3) -/
+  bordersPrincipal : Bool := false
+  /-- Its population "according to the most recent population estimate of the
+  appropriate metropolitan planning organization", which is not the census
+  figure (b)(2) uses. § 452.001(3)(A) -/
+  mpoPopulation : Nat := 0
+  /-- It has "boundaries extending into two or more adjacent counties, two of
+  which counties include a principal municipality". § 452.001(3)(B) -/
+  spansCountiesOfPrincipal : Bool := false
   /-- "imposes a tax authorized by Chapter 453, Transportation Code". (b)(4) -/
   imposes453 : Bool := false
   deriving DecidableEq, Repr
@@ -147,6 +164,14 @@ def majorityOfQualified (qualified votedFor : Nat) : Bool := qualified < 2 * vot
 municipality voting at an election held for that purpose". -/
 def majorityOfVoting (votedFor votedAgainst : Nat) : Bool := votedAgainst < votedFor
 
+/-- "Contiguous municipality", Transportation Code § 452.001(3), which
+§ 321.101(c) adopts: one "that has a boundary contiguous with a principal
+municipality and having: (A) a population of more than 250,000 ...; or (B)
+boundaries extending into two or more adjacent counties, two of which counties
+include a principal municipality". -/
+def Transit.contiguous (t : Transit) : Bool :=
+  t.bordersPrincipal && (250_000 < t.mpoPopulation || t.spansCountiesOfPrincipal)
+
 /-- § 321.101(b)(1): inside a Chapter 451 rapid transit authority. -/
 def b1 (t : Transit) : Bool := t.inRapidTransit
 
@@ -158,14 +183,14 @@ def b2 (t : Transit) : Bool :=
   match t.rta with
   | none => false
   | some r => r.included && r.principalPop < 1_100_000
-      && !(400_000 ≤ t.population && t.moreThanOneCounty)
+      && !(400_000 ≤ t.population && 1 < t.counties)
 
 /-- § 321.101(b)(3)(A): "the municipality is a contiguous municipality" -/
 def b3A (t : Transit) : Bool := t.contiguous
 
 /-- § 321.101(b)(3)(B): "not included within the boundaries of the authority"
 and in a county with "fewer than 250" common residents. -/
-def b3B (r : Rta) : Bool := !r.included && r.fewerThan250
+def b3B (r : Rta) : Bool := !r.included && r.commonResidents < 250
 
 /-- § 321.101(b)(3)(C): "is not and on January 1, 1993, was not included" -/
 def b3C (r : Rta) : Bool := !r.included && !r.includedJan1993
@@ -387,8 +412,19 @@ is within the cap; the same facts with 6,000 people are not. -/
 example :
     let town (pop : Nat) : Municipality :=
       { general := 1_500, population := pop, bordersGulf := true,
-        locations := [{}, { others := [{ rate := 750, onlyOpenWater := true }] }] }
+        locations := [{}, { others := [{ rate := 750, overWaterOnly := true }] }] }
     withinCap (town 4_000) = true ∧ withinCap (town 6_000) = false := by decide
+
+/-- (g) asks two things of the water. With a permitted place of business on it
+(a marina, say) the district has "territory" in the town, and the same town of
+4,000 is over the cap; at exactly 5,000 people (g) still applies. -/
+example :
+    let town (pop : Nat) (permit : Bool) : Municipality :=
+      { general := 1_500, population := pop, bordersGulf := true,
+        locations := [{}, { others := [{ rate := 750, overWaterOnly := true,
+                                         permittedBusinessThere := permit }] }] }
+    withinCap (town 4_000 true) = false ∧ withinCap (town 5_000 false) = true ∧
+      withinCap (town 5_001 false) = false := by decide
 
 /-- The same town shows why `total_at_most_8_25` speaks only of the taxes (f)
 counts: within the cap, yet at the open-water location the state rate, the
@@ -396,7 +432,7 @@ town's 1.5 percent and the district's 0.75 percent sum to 8.5 percent
 (`counted false` counts every overlapping tax). Whether any taxable sale
 happens there, where no permitted place of business exists, is another matter. -/
 theorem open_water_above_8_25 :
-    let l : Location := { others := [{ rate := 750, onlyOpenWater := true }] }
+    let l : Location := { others := [{ rate := 750, overWaterOnly := true }] }
     let m : Municipality :=
       { general := 1_500, population := 4_000, bordersGulf := true, locations := [{}, l] }
     withinCap m = true ∧ stateRate + own m + counted false l.others = 8_500 := by decide
@@ -412,7 +448,7 @@ has "at least 350,000" people, Transportation Code § 452.001(8), hence `_hp`; t
 theorem b_gap_at_1_1_million (p : Nat) (_hp : 350_000 ≤ p) :
     disqualified { population := 50_000, rta := some { principalPop := p, included := true } } = true
       ↔ p ≠ 1_100_000 := by
-  simp [disqualified, b1, b2, b3, b3A, b3B, b3C, b4]
+  simp [disqualified, b1, b2, b3, b3A, b3B, b3C, b4, Transit.contiguous]
   omega
 
 /-- The exceptions (b)(3)(B) and (C) both start from "not included within the
@@ -422,6 +458,28 @@ theorem b3_inside_needs_contiguous (t : Transit) (r : Rta) (hr : t.rta = some r)
     (hin : r.included = true) (hp : 1_100_000 < r.principalPop) :
     b3 t = !t.contiguous := by
   simp [b3, b3A, b3B, b3C, hr, hin, hp]
+
+/-- (b)(3)(B) counts heads: a town outside a large authority, in a county with
+249 residents who are also residents of the authority, may adopt the
+additional tax; with 250 it may not. (It was inside the authority on
+1 January 1993, so (C) does not help it.) -/
+example :
+    let t (n : Nat) : Transit :=
+      { population := 50_000
+        rta := some { principalPop := 1_300_000, includedJan1993 := true, commonResidents := n } }
+    disqualified (t 249) = false ∧ disqualified (t 250) = true := by decide
+
+/-- (b)(3)(A), through Transportation Code § 452.001(3): a municipality inside a
+large authority and bordering its principal municipality is "contiguous" with
+an estimated population of 250,001, and not with 250,000; without the shared
+boundary no population is enough. -/
+example :
+    let t (n : Nat) (borders : Bool) : Transit :=
+      { population := 240_000, bordersPrincipal := borders, mpoPopulation := n
+        rta := some { principalPop := 1_300_000, included := true } }
+    disqualified (t 250_001 true) = false ∧ disqualified (t 250_000 true) = true ∧
+      disqualified (t 400_000 false) = true ∧
+      disqualified { t 250_000 true with spansCountiesOfPrincipal := true } = false := by decide
 
 /-- **§ 321.101(a) and (b) word the majority differently.** With 1,000
 qualified voters and a vote of 200 to 100, the proposition has "a majority
@@ -495,9 +553,9 @@ example :
     f m 875 625 = true ∧ f m 1_000 625 = false := by decide
 -- (b)(2)'s exception: a city of 400,000 in two counties, inside a small authority.
 example :
-    let t : Transit := { population := 400_000, moreThanOneCounty := true,
+    let t : Transit := { population := 400_000, counties := 2,
                          rta := some { principalPop := 900_000, included := true } }
-    b2 t = false ∧ disqualified t = false ∧ b2 { t with moreThanOneCounty := false } = true := by
+    b2 t = false ∧ disqualified t = false ∧ b2 { t with counties := 1 } = true := by
   decide
 
 namespace CaseLaw

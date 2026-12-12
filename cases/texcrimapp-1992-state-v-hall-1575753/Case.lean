@@ -15,7 +15,7 @@ def offense : CR.CriminalLimitations.Facts :=
 /-- Information filed in county court on 23 August 1989. The district court
 indictments are not counted: art. 12.05(c) needs a court of competent jurisdiction. -/
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 1985 6 27, presented := day 1989 8 23 }
+  { committed := date 1985 6 27, presented := date 1989 8 23 }
 
 #rules offense dates (CR.CriminalLimitations.periodOf offense)
 

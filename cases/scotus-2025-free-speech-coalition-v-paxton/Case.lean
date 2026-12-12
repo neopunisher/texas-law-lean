@@ -21,9 +21,9 @@ def coveredSite : Site :=
 /-- The methods the Court called legitimate. -/
 def idGate : Gate :=
   { routes := [.systemGovernmentID, .systemTransactionalData .otherExchangeRecords true]
-    refusesUnder18 := true }
+    admitsFromAge := 18 }
 
-def noGate : Gate := { routes := [], refusesUnder18 := false }
+def noGate : Gate := { routes := [], admitsFromAge := 0 }
 
 def searchEngine : Access :=
   { role := .searchEngine, solelyProvidesAccess := true, responsibleForCreation := false }

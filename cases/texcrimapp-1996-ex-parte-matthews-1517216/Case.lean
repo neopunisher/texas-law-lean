@@ -13,14 +13,14 @@ def offense : CR.CriminalLimitations.Facts := { kind := .aggPerjury, grade := .t
 
 /-- No tolling; presented just after the date the court names. -/
 def lateNoTolling : CR.CriminalLimitations.Dates :=
-  { committed := day 1981 6 12, presented := day 1983 6 15 }
+  { committed := date 1981 6 12, presented := date 1983 6 15 }
 
 /-- The indictment of 8 January 1991, with her absence from Texas for the whole
 time between. -/
 def indicted : CR.CriminalLimitations.Dates :=
-  { committed := day 1981 6 12,
+  { committed := date 1981 6 12,
     absentDays := day 1991 1 8 - day 1981 6 12 - 1,
-    presented := day 1991 1 8 }
+    presented := date 1991 1 8 }
 
 #rules offense indicted (CR.CriminalLimitations.periodOf offense)
 

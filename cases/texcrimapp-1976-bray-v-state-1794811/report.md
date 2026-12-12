@@ -62,7 +62,7 @@ date 1974 8 2
 
 | rule | result | what it is |
 |---|---|---|
-| `RobberyAndBurglary.versionOn` | `some (PE.RobberyAndBurglary.Version.v1974)` | The version of § 30.02 in force on day `d`. |
+| `RobberyAndBurglary.versionOn` | `some (PE.RobberyAndBurglary.Version.v1974)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `RobberyAndBurglary.withoutConsent` | `true` | "without the effective consent of the owner". §§ 1.07(a)(19), 30.02(a) |
 | `RobberyAndBurglary.entered` | `true` | § 30.02(b): "enter" means to intrude any part of the body, or any physical object connected with the body. |
 | `RobberyAndBurglary.s3002a1` | `true` | § 30.02(a)(1): "enters a habitation, or a building (or any portion of a building) not then open to the public, with intent to commit a felony, theft, or an assault". |

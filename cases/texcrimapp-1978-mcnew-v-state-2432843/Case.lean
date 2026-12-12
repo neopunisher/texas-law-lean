@@ -12,7 +12,7 @@ open Theft
 
 /-- One head of cattle. The value is not stated; see the formalization notes. -/
 def cow : Theft.Facts :=
-  { value := 500_00, cattleHorsesExotic := true, singleTransaction := true }
+  { value := 500_00, livestock := some { kind := .cattle, head := 1, singleTransaction := true } }
 
 #rules cow
 

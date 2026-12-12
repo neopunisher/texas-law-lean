@@ -11,24 +11,24 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ◌ stale, holds under today's text: Court of appeals: the verdict decided he was not reckless as to the conduct that caused the collision (so one can be reckless as to the nature of conduct)  
-  `meets Mens.reckless Element.nature reckless = true`
+  `meets Culpability.reckless Element.nature reckless = true`
   — the rules give `false`; the rejected result was `true`
   — amended since 2015-08-01 and not accounted for: 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; 2025-09-01 H.B. 2495: FA 151.001
 - ◌ stale, holds under today's text: § 6.03(a)-(b): intent and knowledge do attach to the nature of conduct  
-  `(meets Mens.intentional Element.nature deliberate && meets Mens.knowing Element.nature deliberate) = true`
+  `(meets Culpability.intentional Element.nature deliberate && meets Culpability.knowing Element.nature deliberate) = true`
   — amended since 2015-08-01 and not accounted for: 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; 2025-09-01 H.B. 2495: FA 151.001
 - ◌ stale, holds under today's text: Recklessness attaches to a result of conduct  
-  `meets Mens.reckless Element.result reckless = true`
+  `meets Culpability.reckless Element.result reckless = true`
   — amended since 2015-08-01 and not accounted for: 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; 2025-09-01 H.B. 2495: FA 151.001
 - ◌ stale, holds under today's text: Not aware of the risk of death, he was not reckless as to the death  
-  `actsWith Mens.reckless Element.result acquittedOfDeath = false`
+  `actsWith Culpability.reckless Element.result acquittedOfDeath = false`
   — amended since 2015-08-01 and not accounted for: 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; 2025-09-01 H.B. 2495: FA 151.001
 - ◌ stale, holds under today's text: A recklessness definition about the nature of conduct does not belong in a charge for a result-of-conduct offense  
-  `chargeDefinitionProper [Element.result] Mens.reckless Element.nature = false`
+  `chargeDefinitionProper [Element.result] Culpability.reckless Element.nature = false`
   — amended since 2015-08-01 and not accounted for: 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; 2025-09-01 H.B. 2495: FA 151.001
 

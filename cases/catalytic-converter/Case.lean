@@ -16,7 +16,7 @@ def committed : Day := date 2024 3 3
 def theft : Theft.Facts :=
   { value := 300_00, replacementCost := 1_800_00, catalyticConverter := true,
     priorTheftConvictions := 1 }
-def shown : Theft.Shown := { ownerElderly := true, possessedFirearm := true }
+def shown : Theft.Shown := { owner := .individual 71, possessed := some {} }
 
 #rules theft shown committed
 
@@ -26,9 +26,9 @@ def shown : Theft.Shown := { ownerElderly := true, possessedFirearm := true }
 /-! ### Limitations (Code of Criminal Procedure arts. 12.01–12.05) -/
 
 def offense : CR.CriminalLimitations.Facts :=
-  { kind := .theft, grade := Theft.punishedAs theft shown, victimElderly := true }
+  { kind := .theft, grade := Theft.punishedAs theft shown, victimAge := some 71 }
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 2024 3 3, presented := day 2027 4 1 }
+  { committed := date 2024 3 3, presented := date 2027 4 1 }
 
 #rules offense dates (CR.CriminalLimitations.periodOf offense)
 

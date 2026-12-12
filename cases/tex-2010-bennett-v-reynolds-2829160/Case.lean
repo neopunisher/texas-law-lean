@@ -12,7 +12,7 @@ namespace Cases.C2829160
 
 /-- Thirteen head of cattle sold in one transaction for $5,327.11. -/
 def cattle : TxLaw.Rules.Theft.Facts :=
-  { value := 5_327_11, cattleHorsesExotic := true, singleTransaction := true }
+  { value := 5_327_11, livestock := some { kind := .cattle, head := 13, singleTransaction := true } }
 
 /-- The conversion claim: $5,327.11 economic damages, conduct described in
 Chapter 31 at the grade the theft rules give, committed intentionally. -/
@@ -37,7 +37,7 @@ def claim : Claim :=
   limit { claim with conduct := none } = some 200_000_00
 
 -- Not a holding: shows that the result turns on the cattle provision of § 31.03(e)(5)(A).
-def otherProperty : TxLaw.Rules.Theft.Facts := { cattle with cattleHorsesExotic := false }
+def otherProperty : TxLaw.Rules.Theft.Facts := { cattle with livestock := none }
 
 def otherClaim : Claim :=
   { findings := { economic := 5_327_11 },

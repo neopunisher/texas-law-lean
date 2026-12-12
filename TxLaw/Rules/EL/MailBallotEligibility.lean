@@ -23,9 +23,8 @@ S.W.3d 400 (Tex. 2020)).
   e-mail ((b-1)), the 11th-day deadline rolled back to the preceding business day
   ((c)), and when an application counts as submitted ((d)).
 
-Days are whole numbers on one running count; a calendar says which days are a
-Saturday, Sunday or legal holiday. Times of day are minutes after midnight.
-Calendar dates (`Date`) are not validated.
+Days are `Day`s; Core's calendar says which are Saturdays and Sundays, and a case
+supplies the legal holidays (`Holidays`). Times of day are minutes after midnight.
 
 Not modelled: what makes a "qualified voter" (§ 11.002, taken as a fact); the
 other mail grounds (§ 82.007 address confidentiality, § 82.008 civil commitment);
@@ -36,7 +35,8 @@ how § 85.001 fixes the first and last days of early voting (taken as facts; the
 corpus prints two versions of § 85.001(a), 17th and 12th day before election day);
 which days of that period have regular early voting hours (every day of it is
 treated as having some), the hours left on the day an application is received, and
-an expected absence in more than one stretch (one stretch `awayFrom`–`awayUntil`).
+an expected absence in more than one stretch (one `Stretch` of days); whether the
+voter was in fact absent on the day the application was submitted (a finding).
 
 This is a reading aid, not legal advice.
 -/
@@ -45,32 +45,29 @@ namespace TxLaw.Rules.EL.MailBallotEligibility
 
 /-! ## 1. Types -/
 
-/-- A calendar date, used only for age under § 82.003. Months 1–12, days 1–31
-(not checked). -/
-structure Date where
-  year : Nat
-  month : Nat
-  day : Nat
-  deriving DecidableEq, Repr
-
-/-- The election. `day` and `date` name the same day on two scales; nothing ties
-them together, and no theorem relies on their agreeing. -/
+/-- The election. -/
 structure Election where
-  /-- Election day on the running day count (§§ 82.002(a)(2), 82.004(a), 84.007(c)). -/
-  day : Nat
-  /-- Election day as a calendar date (§ 82.003). -/
-  date : Date
+  /-- Election day (§§ 82.001–82.004, 84.007(c)). -/
+  day : Day
   /-- "The first day of the period for early voting by personal appearance"
   (§ 82.001(b)), as fixed by § 85.001. -/
-  evStart : Nat
+  evStart : Day
   /-- The last day of that period (§ 82.001(a), "remaining after"), as fixed by § 85.001. -/
-  evEnd : Nat := 0
+  evEnd : Day
   deriving DecidableEq, Repr
+
+/-- The days `first` through `last`, both included. -/
+structure Stretch where
+  first : Day
+  last : Day
+  deriving DecidableEq, Repr
+
+def Stretch.covers (s : Stretch) (d : Day) : Bool := s.first ≤ d && d ≤ s.last
 
 /-- Why a jailed voter is confined, for § 82.004(a). -/
 inductive JailBasis where
   /-- (a)(1): serving a misdemeanor sentence for a term that ends on this day. -/
-  | misdemeanorSentence (endsOn : Nat)
+  | misdemeanorSentence (endsOn : Day)
   /-- (a)(2): pending trial after denial of bail. -/
   | pendingTrialBailDenied
   /-- (a)(3): without bail pending an appeal of a felony conviction. -/
@@ -87,15 +84,12 @@ structure Voter where
   /-- "A qualified voter" (every section of ch. 82; § 11.002, not modelled). -/
   qualified : Bool := true
   /-- Day the application is received by the clerk, which is when it is
-  "submitted" (§ 84.007(d)); used by §§ 82.001 and 82.004. -/
-  submittedOn : Nat := 0
-  /-- § 82.001(a): expects to be absent from the county of residence on election day. -/
-  expectsAbsentElectionDay : Bool := false
-  /-- § 82.001(a): first day of an expected absence from the county (absent during
-  the regular early voting hours of every day from this day ...). -/
-  awayFrom : Nat := 0
-  /-- § 82.001(a): ... through this day). -/
-  awayUntil : Nat := 0
+  "submitted" (§ 84.007(d)); used by §§ 82.001 and 82.004. The default, day 0,
+  is before any election. -/
+  submittedOn : Day := ⟨0⟩
+  /-- § 82.001(a): the days on which the voter "expects to be absent from the
+  county of the voter's residence", if any. -/
+  expectedAbsence : Option Stretch := none
   /-- § 82.001(b): "is absent from the county when the application is submitted". -/
   absentWhenSubmitted : Bool := false
   /-- § 82.002(a)(1): a sickness or physical condition that prevents appearing at the
@@ -110,9 +104,9 @@ structure Voter where
   /-- § 82.002(c): the applicant affirmatively indicated agreement with the § 84.002(c) statement. -/
   agreedToStatement : Bool := false
   /-- § 82.002(a)(2): the day the voter expects to give birth, if expecting. -/
-  expectedBirth : Option Nat := none
+  expectedBirth : Option Day := none
   /-- § 82.003: date of birth. -/
-  birthDate : Date := ⟨2000, 1, 1⟩
+  born : Day := date 2000 1 1
   /-- § 82.004(a): confined in jail at the time the application is submitted. -/
   confinedInJail : Bool := false
   /-- § 82.004(a)(1)–(4). -/
@@ -137,7 +131,7 @@ inductive Method where
 
 /-- When something reaches the clerk: a day and a minute of that day. -/
 structure Receipt where
-  day : Nat
+  day : Day
   minute : Nat := 0
   deriving DecidableEq, Repr
 
@@ -148,19 +142,24 @@ structure Receipt where
 /-- The first day of early voting "remaining after" an application received on
 `v.submittedOn`. **Simplification:** whole days after the day of receipt; any regular
 hours left on the day of receipt itself are not tested. -/
-def remainingFrom (e : Election) (v : Voter) : Nat := max (v.submittedOn + 1) e.evStart
+def remainingFrom (e : Election) (v : Voter) : Day := ⟨max (v.submittedOn.n + 1) e.evStart.n⟩
+
+/-- § 82.001(a), election-day part: "expects to be absent from the county ... on
+election day". -/
+def s82_001a_day (e : Election) (v : Voter) : Bool := v.expectedAbsence.any (·.covers e.day)
 
 /-- § 82.001(a), early voting part: absent "during the regular hours for conducting early
 voting at the main early voting polling place for that part of the period for early
 voting by personal appearance remaining after the voter's early voting ballot application
 is submitted". Vacuous when no part remains. -/
 def s82_001a_rest (e : Election) (v : Voter) : Bool :=
-  e.evEnd < remainingFrom e v || (v.awayFrom ≤ remainingFrom e v && e.evEnd ≤ v.awayUntil)
+  e.evEnd < remainingFrom e v ||
+    v.expectedAbsence.any fun s => s.first ≤ remainingFrom e v && e.evEnd ≤ s.last
 
 /-- § 82.001(a): "expects to be absent from the county ... on election day and during
 the regular hours for conducting early voting ... for that part of the period ...
 remaining after the ... application is submitted". -/
-def s82_001a (e : Election) (v : Voter) : Bool := v.expectsAbsentElectionDay && s82_001a_rest e v
+def s82_001a (e : Election) (v : Voter) : Bool := s82_001a_day e v && s82_001a_rest e v
 
 /-- § 82.001(b): an application "submitted on or after the first day of the period for
 early voting by personal appearance" is ineligible "unless the voter is absent from the
@@ -200,38 +199,47 @@ def threeWeeks : Nat := 21
 election day". -/
 def s82_002a2 (e : Election) (v : Voter) : Bool :=
   match v.expectedBirth with
-  | some b => e.day ≤ b + threeWeeks && b ≤ e.day + threeWeeks
+  | some b => e.day ≤ b.plus threeWeeks && b ≤ e.day.plus threeWeeks
   | none => false
 
-/-! ### § 82.003: age -/
+/-! ### § 82.003: age
 
-/-- `a` is on or before `b`. -/
-def Date.onOrBefore (a b : Date) : Bool :=
-  a.year < b.year || (a.year == b.year && (a.month < b.month || (a.month == b.month && a.day ≤ b.day)))
+The age test compares year, month and day, as `Day.ymd` gives them. It computes
+what Core's `plusYears` does (see the examples below), but on the three numbers,
+because the theorems about age (`turns_65_on_election_day`, `one_day_short`,
+`age_monotone`) range over every birth date and Core has no lemma tying the order
+of `Day`s to the order of their years, months and days. -/
 
-/-- A Gregorian leap year. -/
-def isLeap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
+/-- `a` is on or before `b`, each a year, month and day. -/
+def ymdLe (a b : Nat × Nat × Nat) : Bool :=
+  a.1 < b.1 || (a.1 == b.1 && (a.2.1 < b.2.1 || (a.2.1 == b.2.1 && a.2.2 ≤ b.2.2)))
 
-/-- The date the voter turns 65. EL § 1.003(a) applies the Code Construction Act: a
-"year" is "12 consecutive months" (GV § 311.005(12)), and a period of months counted from
-a day "ends on the same numerical day in the concluding month ..., unless there are not
-that many days in the concluding month, in which case the period ends on the last day of
-that month" (GV § 311.014(c)). So 780 months from a birth date ends on the same month and
-day, except that February 29 becomes February 28 in a common year. (GV § 311.005 yields
-where "the statute or context ... requires a different definition"; nothing in § 82.003
-does.) -/
-def turns65 (b : Date) : Date :=
-  if b.month == 2 && b.day == 29 && !isLeap (b.year + 65) then ⟨b.year + 65, 2, 28⟩
-  else ⟨b.year + 65, b.month, b.day⟩
+/-- The day the voter turns 65, as year, month and day. EL § 1.003(a) applies the
+Code Construction Act: a "year" is "12 consecutive months" (GV § 311.005(12)), and a
+period of months counted from a day "ends on the same numerical day in the concluding
+month ..., unless there are not that many days in the concluding month, in which case
+the period ends on the last day of that month" (GV § 311.014(c)). So 780 months from a
+birth date ends on the same month and day, except that February 29 becomes February 28
+in a common year. (GV § 311.005 yields where "the statute or context ... requires a
+different definition"; nothing in § 82.003 does.) -/
+def turns65 (b : Nat × Nat × Nat) : Nat × Nat × Nat :=
+  if b.2.1 == 2 && b.2.2 == 29 && !isLeapYear (b.1 + 65) then (b.1 + 65, 2, 28)
+  else (b.1 + 65, b.2.1, b.2.2)
 
 /-- § 82.003: "65 years of age or older on election day". -/
-def s82_003 (e : Election) (v : Voter) : Bool := (turns65 v.birthDate).onOrBefore e.date
+def s82_003 (e : Election) (v : Voter) : Bool := ymdLe (turns65 v.born.ymd) e.day.ymd
+
+/-- `turns65` is Core's `plusYears` by 65 years. -/
+example : (date 1960 2 29).ymd = (1960, 2, 29) ∧ turns65 (1960, 2, 29) = (2025, 2, 28) ∧
+    plusYears (date 1960 2 29) 65 = date 2025 2 28 ∧
+    turns65 (1961, 11, 3) = (2026, 11, 3) ∧ plusYears (date 1961 11 3) 65 = date 2026 11 3 := by
+  decide
 
 /-- The reading GV § 311.014(c) rejects, for contrast only: the same month and day 65
 years on, so that a February 29 birthday, having no date in a common year, reaches 65 only
 after February 28 (in effect March 1). See `leap_day_construction_matters`. -/
 def s82_003_sameDay (e : Election) (v : Voter) : Bool :=
-  (⟨v.birthDate.year + 65, v.birthDate.month, v.birthDate.day⟩ : Date).onOrBefore e.date
+  ymdLe (v.born.ymd.1 + 65, v.born.ymd.2.1, v.born.ymd.2.2) e.day.ymd
 
 /-! ### § 82.004: jail -/
 
@@ -277,30 +285,32 @@ def needsMailedCopy : Method → Bool
   | .fax _ | .email _ => true
   | _ => false
 
-/-- Business days strictly after day `a` and strictly before day `b`. `closed d` means
-day `d` is a Saturday, Sunday or legal state or national holiday, the last two as
-defined for this code by EL § 1.006(f). **A choice:** a "business day" (b-1) and a
-"regular business day" (c) are taken to be any day that is not `closed`; neither phrase is
-defined for § 84.007 (EL § 31.122(b) defines "regular business day" only "in this
-section", as a day the main business office is regularly open). -/
-def businessDaysBetween (closed : Nat → Bool) (a b : Nat) : Nat :=
-  ((List.range' (a + 1) (b - a - 1)).filter (fun d => !closed d)).length
+/-- A day that is a Saturday, Sunday or legal state or national holiday, the last two
+as defined for this code by EL § 1.006(f) and supplied by a case as `holiday`.
+**A choice:** a "business day" (b-1) and a "regular business day" (c) are taken to be
+any other day (Core's `isBusinessDay`); neither phrase is defined for § 84.007 (EL
+§ 31.122(b) defines "regular business day" only "in this section", as a day the main
+business office is regularly open). -/
+def closed (holiday : Holidays) (d : Day) : Bool := !isBusinessDay holiday d
 
 /-- § 84.007(b-1): the mailed copy must be "received ... not later than the fourth
 business day after the transmission ... is received". Received on day `m` after a fax
 or e-mail received on day `t`: in time exactly when fewer than four business days lie
-strictly between them. -/
-def s84_007b1 (closed : Nat → Bool) (t m : Nat) : Bool := businessDaysBetween closed t m < 4
+strictly between them (after `t`, up to the day before `m`). -/
+def s84_007b1 (holiday : Holidays) (t m : Day) : Bool :=
+  businessDaysBetween holiday t (m.minus 1) < 4
 
-/-- The latest day on or before `n` that is not `closed`, if any. -/
-def backTo (closed : Nat → Bool) : Nat → Option Nat
-  | 0 => if closed 0 then none else some 0
-  | n + 1 => if closed (n + 1) then backTo closed n else some (n + 1)
+/-- The latest day on or before `d` that is not `closed`, looking at most `fuel` days
+back; `none` if there is none. Core rolls only forward (`Day.rollPast`). -/
+def backTo (closed : Day → Bool) (d : Day) : (fuel : Nat := 31) → Option Day
+  | 0 => none
+  | k + 1 => if closed d then backTo closed (d.minus 1) k else some d
 
 /-- § 84.007(c): the last day is "the 11th day before election day unless that day is a
 Saturday, Sunday, or legal state or national holiday, in which case the last day is the
 first preceding regular business day". -/
-def s84_007c_lastDay (closed : Nat → Bool) (e : Election) : Option Nat := backTo closed (e.day - 11)
+def s84_007c_lastDay (holiday : Holidays) (e : Election) : Option Day :=
+  backTo (closed holiday) (e.day.minus 11)
 
 /-- 12 noon, in minutes after midnight. -/
 def noon : Nat := 12 * 60
@@ -308,9 +318,9 @@ def noon : Nat := 12 * 60
 /-- § 84.007(c): "not later than the close of regular business in the early voting
 clerk's office or 12 noon, whichever is later", on the last day. `yearStart` is the
 first day of "the year of the election". -/
-def s84_007c (closed : Nat → Bool) (e : Election) (yearStart closeOfBusiness : Nat)
+def s84_007c (holiday : Holidays) (e : Election) (yearStart : Day) (closeOfBusiness : Nat)
     (r : Receipt) : Bool :=
-  match s84_007c_lastDay closed e with
+  match s84_007c_lastDay holiday e with
   | some k => yearStart ≤ r.day && (r.day < k || (r.day == k && r.minute ≤ max closeOfBusiness noon))
   | none => false
 
@@ -319,35 +329,23 @@ def s84_007c (closed : Nat → Bool) (e : Election) (yearStart closeOfBusiness :
 that receipt, and a fax or e-mail is then made effective by a mailed copy received within
 (b-1)'s four business days, even after the last day. **A choice**; see
 `mailed_copy_readings_differ` and `timelyBothCopies`. -/
-def timely (closed : Nat → Bool) (e : Election) (yearStart closeOfBusiness : Nat)
+def timely (holiday : Holidays) (e : Election) (yearStart : Day) (closeOfBusiness : Nat)
     (m : Method) (first : Receipt) (mailedCopy : Option Receipt) : Bool :=
-  s84_007b m && s84_007c closed e yearStart closeOfBusiness first &&
+  s84_007b m && s84_007c holiday e yearStart closeOfBusiness first &&
     (!needsMailedCopy m ||
       match mailedCopy with
-      | some c => s84_007b1 closed first.day c.day
+      | some c => s84_007b1 holiday first.day c.day
       | none => false)
 
 /-- The other reading: the mailed copy is itself "an application" that "must be
 submitted" by the deadline of (c). -/
-def timelyBothCopies (closed : Nat → Bool) (e : Election) (yearStart closeOfBusiness : Nat)
+def timelyBothCopies (holiday : Holidays) (e : Election) (yearStart : Day) (closeOfBusiness : Nat)
     (m : Method) (first : Receipt) (mailedCopy : Option Receipt) : Bool :=
-  timely closed e yearStart closeOfBusiness m first mailedCopy &&
+  timely holiday e yearStart closeOfBusiness m first mailedCopy &&
     (!needsMailedCopy m ||
       match mailedCopy with
-      | some c => s84_007c closed e yearStart closeOfBusiness c
+      | some c => s84_007c holiday e yearStart closeOfBusiness c
       | none => false)
-
-/-- § 1.006(a), for contrast: a last day that is a weekend or holiday moves to "the next
-regular business day, except as otherwise provided by this code". Searches up to `fuel`
-days ahead. -/
-def forwardTo (closed : Nat → Bool) (d : Nat) : (fuel : Nat) → Option Nat
-  | 0 => none
-  | fuel + 1 => if closed d then forwardTo closed (d + 1) fuel else some d
-
-/-- A sample calendar: day 0 is a Monday; days 5 and 6 of each week are Saturday and
-Sunday; `holidays` lists legal holidays. -/
-def weekCalendar (holidays : List Nat) (d : Nat) : Bool :=
-  d % 7 == 5 || d % 7 == 6 || holidays.contains d
 
 /-! ## 3. Statements and proofs -/
 
@@ -362,46 +360,62 @@ def cites : List (Code × String) :=
 
 #guard citesExist cites
 
+/-- Election day, Tuesday 3 November 2026, with early voting from Saturday
+17 October through Friday 30 October (§ 85.001(a) as it read before 1 September
+2025: the 17th through the fourth day before). -/
+def nov2026 : Election := { day := date 2026 11 3, evStart := date 2026 10 17, evEnd := date 2026 10 30 }
+
 /-! ### Age -/
 
-/-- A voter who turns 65 on election day qualifies under § 82.003. (`Date` is not
-validated; for a February 29 birthday in a common year the hypothesis names a date that
-does not exist, and the theorem still holds because February 28 comes first.) -/
+/-- A voter who turns 65 on election day qualifies under § 82.003. (For a February 29
+birthday in a common year the hypothesis names a date that does not exist, and this
+still holds because February 28 comes first.) -/
 theorem turns_65_on_election_day (e : Election) (v : Voter)
-    (h : e.date = ⟨v.birthDate.year + 65, v.birthDate.month, v.birthDate.day⟩) :
+    (h : e.day.ymd = (v.born.ymd.1 + 65, v.born.ymd.2.1, v.born.ymd.2.2)) :
     s82_003 e v = true := by
   simp only [s82_003, turns65, h]
-  split <;> simp_all [Date.onOrBefore]
+  generalize v.born.ymd = b
+  obtain ⟨y, m, d⟩ := b
+  split <;> simp_all [ymdLe]
 
 /-- One day short is not enough: on the day before the 65th birthday the voter is not yet
 65. February 29 birthdays are excluded (they are handled by `turns65`'s roll-back and by
 `leap_day_construction_matters`), and the birthday must be on day 2 or later of its month
 so that the day before is a date in the same month. -/
 theorem one_day_short (e : Election) (v : Voter)
-    (h : e.date = ⟨v.birthDate.year + 65, v.birthDate.month, v.birthDate.day - 1⟩)
-    (hd : 2 ≤ v.birthDate.day) (hl : ¬ (v.birthDate.month = 2 ∧ v.birthDate.day = 29)) :
+    (h : e.day.ymd = (v.born.ymd.1 + 65, v.born.ymd.2.1, v.born.ymd.2.2 - 1))
+    (hd : 2 ≤ v.born.ymd.2.2) (hl : ¬ (v.born.ymd.2.1 = 2 ∧ v.born.ymd.2.2 = 29)) :
     s82_003 e v = false := by
   simp only [s82_003, turns65, h]
+  generalize v.born.ymd = b at *
+  obtain ⟨y, m, d⟩ := b
+  dsimp only at *
   split
   · simp_all
-  · simp [Date.onOrBefore]
+  · simp [ymdLe]
     omega
 
 /-- An older voter (born on or before a qualifying voter) also qualifies. -/
 theorem age_monotone (e : Election) (v w : Voter)
-    (hold : w.birthDate.onOrBefore v.birthDate = true) (hv : s82_003 e v = true) :
+    (hold : ymdLe w.born.ymd v.born.ymd = true) (hv : s82_003 e v = true) :
     s82_003 e w = true := by
   simp only [s82_003, turns65] at *
+  generalize w.born.ymd = a at *
+  generalize v.born.ymd = b at *
+  generalize e.day.ymd = c at *
+  obtain ⟨ay, am, ad⟩ := a
+  obtain ⟨by', bm, bd⟩ := b
+  obtain ⟨cy, cm, cd⟩ := c
   split at hv <;> split <;>
-    simp only [Date.onOrBefore, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq,
-      beq_iff_eq, Bool.not_eq_true', isLeap, Bool.and_eq_false_iff, Bool.or_eq_false_iff,
+    simp only [ymdLe, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+      beq_iff_eq, Bool.not_eq_true', isLeapYear, Bool.and_eq_false_iff, Bool.or_eq_false_iff,
       ne_eq, beq_eq_false_iff_ne, bne_eq_false_iff_eq] at * <;> omega
 
 /-- A real February 29 birthday falls in a leap year, and 65 years later is never a leap
 year (65 is odd), so `turns65` always rolls such a birthday back to February 28. -/
-theorem leap_birth_never_leap_at_65 (y : Nat) (h : isLeap y = true) :
-    isLeap (y + 65) = false := by
-  simp only [isLeap, Bool.and_eq_true, beq_iff_eq] at *
+theorem leap_birth_never_leap_at_65 (y : Nat) (h : isLeapYear y = true) :
+    isLeapYear (y + 65) = false := by
+  simp only [isLeapYear, Bool.and_eq_true, beq_iff_eq] at *
   have : (y + 65) % 4 ≠ 0 := by omega
   simp [this]
 
@@ -409,223 +423,254 @@ theorem leap_birth_never_leap_at_65 (y : Nat) (h : isLeap y = true) :
 is 65 on February 28, 2025 under § 82.003 as construed (`s82_003`); under the rejected
 same-day reading (`s82_003_sameDay`) the voter would not be. -/
 theorem leap_day_construction_matters :
-    let e : Election := { day := 0, date := ⟨2025, 2, 28⟩, evStart := 0 }
-    let v : Voter := { birthDate := ⟨1960, 2, 29⟩ }
+    let e : Election := { day := date 2025 2 28, evStart := date 2025 2 11, evEnd := date 2025 2 24 }
+    let v : Voter := { born := date 1960 2 29 }
     s82_003 e v = true ∧ s82_003_sameDay e v = false := by decide
+
+/-- **The age is reckoned on election day.** Born 4 November 1961, the voter is 64 on
+3 November 2026 and does not qualify; born a day earlier, the voter is 65 and does. -/
+example : s82_003 nov2026 { born := date 1961 11 4 } = false ∧
+    s82_003 nov2026 { born := date 1961 11 3 } = true := by decide
 
 /-! ### Childbirth -/
 
 /-- A sanity check on the encoding of § 82.002(a)(2): expecting to give birth `k` days
 before election day qualifies exactly when `k` days after does. (This follows from the
 encoding, not from how the 21st day is counted.) -/
-theorem birth_window_symmetric (e : Election) (v : Voter) (k : Nat) (hk : k ≤ e.day) :
-    s82_002a2 e { v with expectedBirth := some (e.day - k) } =
-      s82_002a2 e { v with expectedBirth := some (e.day + k) } := by
-  simp only [s82_002a2, threeWeeks]
+theorem birth_window_symmetric (e : Election) (v : Voter) (k : Nat) (hk : k ≤ e.day.n) :
+    s82_002a2 e { v with expectedBirth := some (e.day.minus k) } =
+      s82_002a2 e { v with expectedBirth := some (e.day.plus k) } := by
+  simp only [s82_002a2, threeWeeks, Day.plus, Day.minus, Day.le_def]
   by_cases h : k ≤ 21
-  · have h1 : e.day ≤ e.day - k + 21 := by omega
-    have h2 : e.day - k ≤ e.day + 21 := by omega
-    have h3 : e.day ≤ e.day + k + 21 := by omega
-    have h4 : e.day + k ≤ e.day + 21 := by omega
+  · have h1 : e.day.n ≤ e.day.n - k + 21 := by omega
+    have h2 : e.day.n - k ≤ e.day.n + 21 := by omega
+    have h3 : e.day.n ≤ e.day.n + k + 21 := by omega
+    have h4 : e.day.n + k ≤ e.day.n + 21 := by omega
     simp [h1, h2, h3, h4]
-  · have h1 : ¬ e.day ≤ e.day - k + 21 := by omega
-    have h4 : ¬ e.day + k ≤ e.day + 21 := by omega
+  · have h1 : ¬ e.day.n ≤ e.day.n - k + 21 := by omega
+    have h4 : ¬ e.day.n + k ≤ e.day.n + 21 := by omega
     simp [h1, h4]
 
--- Under GV § 311.014(a) the 21st day after election day is inside the window; the 22nd
--- is not. Likewise before.
-example : s82_002a2 { day := 100, date := ⟨2026, 11, 3⟩, evStart := 88 }
-    { expectedBirth := some 121 } = true := by decide
-example : s82_002a2 { day := 100, date := ⟨2026, 11, 3⟩, evStart := 88 }
-    { expectedBirth := some 122 } = false := by decide
-example : s82_002a2 { day := 100, date := ⟨2026, 11, 3⟩, evStart := 88 }
-    { expectedBirth := some 79 } = true := by decide
+-- Under GV § 311.014(a) the 21st day after election day (3 November 2026) is inside the
+-- window; the 22nd is not. Likewise before.
+example : s82_002a2 nov2026 { expectedBirth := some (date 2026 11 24) } = true := by decide
+example : s82_002a2 nov2026 { expectedBirth := some (date 2026 11 25) } = false := by decide
+example : s82_002a2 nov2026 { expectedBirth := some (date 2026 10 13) } = true := by decide
+example : s82_002a2 nov2026 { expectedBirth := some (date 2026 10 12) } = false := by decide
 
 /-! ### Absence -/
 
 /-- Under (a) alone, a later application asks about a shorter part of early voting, so
 an absent voter who qualifies under (a) still does if the application arrives later. -/
-theorem absence_a_later_no_harder (e : Election) (v : Voter) (d : Nat) (hd : v.submittedOn ≤ d)
+theorem absence_a_later_no_harder (e : Election) (v : Voter) (d : Day) (hd : v.submittedOn ≤ d)
     (h : s82_001a e v = true) : s82_001a e { v with submittedOn := d } = true := by
-  have hm : remainingFrom e v ≤ remainingFrom e { v with submittedOn := d } := by
+  have hd' : v.submittedOn.n ≤ d.n := hd
+  have hm : (remainingFrom e v).n ≤ (remainingFrom e { v with submittedOn := d }).n := by
     simp only [remainingFrom]
     omega
-  simp only [s82_001a, s82_001a_rest, Bool.and_eq_true, Bool.or_eq_true,
+  simp only [s82_001a, s82_001a_day, s82_001a_rest, Bool.and_eq_true, Bool.or_eq_true,
     decide_eq_true_eq] at *
-  obtain ⟨he, hr | ⟨hf, hu⟩⟩ := h
-  · exact ⟨he, Or.inl (by omega)⟩
-  · exact ⟨he, Or.inr ⟨by omega, hu⟩⟩
+  obtain ⟨he, hr | hr⟩ := h
+  · exact ⟨he, Or.inl (Nat.lt_of_lt_of_le hr hm)⟩
+  · refine ⟨he, Or.inr ?_⟩
+    cases hs : v.expectedAbsence with
+    | none => simp [hs] at hr
+    | some s =>
+      simp only [hs, Option.any_some, Bool.and_eq_true, decide_eq_true_eq, Day.le_def] at hr ⊢
+      exact ⟨Nat.le_trans hr.1 hm, hr.2⟩
 
-/-- **Applying earlier can hurt under (a).** Early voting runs from day 83 to day 96,
-election day is day 100. The voter is home on days 83–88 and away from day 89 through
-election day. Received on day 89 while the voter is away, the application satisfies (a)
-and (b); received on day 82, before early voting, it fails (a), because the voter does not
-expect to be away on days 83–88. -/
-theorem absence_earlier_can_hurt :
-    let e : Election := { day := 100, date := ⟨2026, 11, 3⟩, evStart := 83, evEnd := 96 }
-    let v : Voter := { submittedOn := 89, absentWhenSubmitted := true,
-                       expectsAbsentElectionDay := true, awayFrom := 89, awayUntil := 100 }
-    s82_001 e v = true ∧ s82_001 e { v with submittedOn := 82, absentWhenSubmitted := false } = false := by
+/-- **The election-day absence is part of the test.** Away 18 October through
+2 November, back home on election day: (a) fails, though the voter is away for all
+the early voting that remains. Away through election day, it holds. -/
+example :
+    let v : Voter := { submittedOn := date 2026 10 16,
+                       expectedAbsence := some ⟨date 2026 10 17, date 2026 11 2⟩ }
+    s82_001a_rest nov2026 v = true ∧ s82_001a nov2026 v = false ∧
+      s82_001a nov2026 { v with expectedAbsence := some ⟨date 2026 10 17, date 2026 11 3⟩ } = true := by
   decide
 
-/-- **(b) is stricter than (a).** A voter who expects to be away from day 90 through
-election day satisfies (a) with an application received on day 89, but is home that day,
-so (b) bars it; the same expected absence from day 83 qualifies with an application
-received on day 82, before early voting starts. -/
+/-- **Applying earlier can hurt under (a).** Early voting runs from 17 to 30 October,
+election day is 3 November. The voter is home 17–22 October and away from 23 October
+through election day. Received on 23 October while the voter is away, the application
+satisfies (a) and (b); received on 16 October, before early voting, it fails (a), because
+the voter does not expect to be away on 17–22 October. -/
+theorem absence_earlier_can_hurt :
+    let v : Voter := { submittedOn := date 2026 10 23, absentWhenSubmitted := true,
+                       expectedAbsence := some ⟨date 2026 10 23, date 2026 11 3⟩ }
+    s82_001 nov2026 v = true ∧
+      s82_001 nov2026 { v with submittedOn := date 2026 10 16, absentWhenSubmitted := false } = false := by
+  decide
+
+/-- **(b) is stricter than (a).** A voter who expects to be away from 24 October through
+election day satisfies (a) with an application received on 23 October, but is home that
+day, so (b) bars it; the same expected absence from 17 October qualifies with an
+application received on 16 October, before early voting starts. -/
 theorem absence_b_bites :
-    let e : Election := { day := 100, date := ⟨2026, 11, 3⟩, evStart := 83, evEnd := 96 }
-    let v : Voter := { submittedOn := 89, expectsAbsentElectionDay := true,
-                       awayFrom := 90, awayUntil := 100 }
-    s82_001a e v = true ∧ eligible e v = false ∧
-      eligible e { v with submittedOn := 82, awayFrom := 83 } = true := by decide
+    let v : Voter := { submittedOn := date 2026 10 23,
+                       expectedAbsence := some ⟨date 2026 10 24, date 2026 11 3⟩ }
+    s82_001a nov2026 v = true ∧ eligible nov2026 v = false ∧
+      eligible nov2026 { v with submittedOn := date 2026 10 16,
+                                 expectedAbsence := some ⟨date 2026 10 17, date 2026 11 3⟩ } = true := by
+  decide
 
 /-- § 82.001(b) restricts only the absence ground: the same voter, at home after early
 voting starts, still qualifies if 65 on election day. -/
 theorem b_restricts_only_absence :
-    let e : Election := { day := 100, date := ⟨2026, 11, 3⟩, evStart := 83, evEnd := 96 }
-    let v : Voter := { submittedOn := 89, expectsAbsentElectionDay := true,
-                       awayFrom := 90, awayUntil := 100, birthDate := ⟨1961, 11, 3⟩ }
-    s82_001 e v = false ∧ eligible e v = true := by decide
+    let v : Voter := { submittedOn := date 2026 10 23,
+                       expectedAbsence := some ⟨date 2026 10 24, date 2026 11 3⟩,
+                       born := date 1961 11 3 }
+    s82_001 nov2026 v = false ∧ eligible nov2026 v = true := by decide
 
 /-! ### Disability -/
 
 -- A preventing condition qualifies under (a)(1) only with the (c) statement.
-example : eligible { day := 100, date := ⟨2026, 11, 3⟩, evStart := 88 }
-    { preventingCondition := true } = false := by decide
-example : eligible { day := 100, date := ⟨2026, 11, 3⟩, evStart := 88 }
-    { preventingCondition := true, agreedToStatement := true } = true := by decide
+example : eligible nov2026 { preventingCondition := true } = false := by decide
+example : eligible nov2026 { preventingCondition := true, agreedToStatement := true } = true := by decide
 
 /-! ### Jail -/
 
 /-- § 82.004(a)(1): a misdemeanor term ending on election day qualifies; one ending the
 day before does not. -/
 theorem misdemeanor_term_edge (e : Election) (v : Voter) (h : v.confinedInJail = true)
-    (hd : 1 ≤ e.day) :
+    (hd : 1 ≤ e.day.n) :
     s82_004a e { v with jailBasis := .misdemeanorSentence e.day } = true ∧
-    s82_004a e { v with jailBasis := .misdemeanorSentence (e.day - 1) } = false := by
-  simp [s82_004a, s82_004basis, h]
+    s82_004a e { v with jailBasis := .misdemeanorSentence (e.day.minus 1) } = false := by
+  simp [s82_004a, s82_004basis, h, Day.minus, Day.le_def]
   omega
 
 -- § 82.004(b): a jailed voter eligible under (a)(2) may vote in person only if the jail
 -- authority permits.
 example :
-    let e : Election := { day := 100, date := ⟨2026, 11, 3⟩, evStart := 88 }
     let v : Voter := { confinedInJail := true, jailBasis := .pendingTrialBailDenied }
-    s82_004b (s82_004a e v) false = false ∧ s82_004b (s82_004a e v) true = true := by decide
+    s82_004b (s82_004a nov2026 v) false = false ∧ s82_004b (s82_004a nov2026 v) true = true := by
+  decide
 
 /-! ### The deadline -/
 
-theorem backTo_le (c : Nat → Bool) : ∀ n k, backTo c n = some k → k ≤ n
-  | 0, k, h => by
-    simp only [backTo] at h
-    split at h <;> simp_all
-  | n + 1, k, h => by
+theorem backTo_le (c : Day → Bool) : ∀ (fuel : Nat) (d k : Day), backTo c d fuel = some k → k ≤ d
+  | 0, d, k, h => by simp [backTo] at h
+  | f + 1, d, k, h => by
     simp only [backTo] at h
     split at h
-    · have := backTo_le c n k h
+    · have := backTo_le c f _ k h
+      simp only [Day.le_def, Day.minus] at *
       omega
-    · simp_all
+    · cases h
+      exact Nat.le_refl _
 
-theorem backTo_open (c : Nat → Bool) : ∀ n k, backTo c n = some k → c k = false
-  | 0, k, h => by
-    simp only [backTo] at h
-    split at h <;> simp_all
-  | n + 1, k, h => by
+theorem backTo_open (c : Day → Bool) : ∀ (fuel : Nat) (d k : Day), backTo c d fuel = some k → c k = false
+  | 0, d, k, h => by simp [backTo] at h
+  | f + 1, d, k, h => by
     simp only [backTo] at h
     split at h
-    · exact backTo_open c n k h
-    · simp_all
+    · exact backTo_open c f _ k h
+    · cases h
+      simp_all
 
-theorem backTo_latest (c : Nat → Bool) :
-    ∀ n k, backTo c n = some k → ∀ j, k < j → j ≤ n → c j = true
-  | 0, k, h, j, hkj, hjn => by omega
-  | n + 1, k, h, j, hkj, hjn => by
+theorem backTo_latest (c : Day → Bool) :
+    ∀ (fuel : Nat) (d k : Day), backTo c d fuel = some k → ∀ j : Day, k < j → j ≤ d → c j = true
+  | 0, d, k, h, _, _, _ => by simp [backTo] at h
+  | f + 1, d, k, h, j, hkj, hjd => by
     simp only [backTo] at h
     split at h
     · rename_i hc
-      by_cases hj : j = n + 1
+      by_cases hj : j = d
       · subst hj; exact hc
-      · exact backTo_latest c n k h j hkj (by omega)
-    · simp at h
+      · have hn : j.n ≠ d.n := fun e => hj (by cases j; cases d; simp_all)
+        exact backTo_latest c f _ k h j hkj (by simp only [Day.le_def, Day.lt_def, Day.minus] at *; omega)
+    · cases h
+      simp only [Day.le_def, Day.lt_def] at *
       omega
 
-theorem backTo_self (c : Nat → Bool) (n : Nat) (h : c n = false) : backTo c n = some n := by
-  cases n <;> simp [backTo, h]
+theorem backTo_self (c : Day → Bool) (d : Day) (f : Nat) (h : c d = false) :
+    backTo c d (f + 1) = some d := by
+  simp [backTo, h]
 
 /-- After the roll-back of § 84.007(c), the last day is never later than the 11th day
 before election day, is itself a business day, and is the latest business day on or
 before the 11th day. -/
-theorem lastDay_characterized (c : Nat → Bool) (e : Election) (k : Nat) (h11 : 11 ≤ e.day)
-    (h : s84_007c_lastDay c e = some k) :
-    k + 11 ≤ e.day ∧ c k = false ∧ ∀ j, k < j → j + 11 ≤ e.day → c j = true := by
+theorem lastDay_characterized (hol : Holidays) (e : Election) (k : Day) (h11 : 11 ≤ e.day.n)
+    (h : s84_007c_lastDay hol e = some k) :
+    k.plus 11 ≤ e.day ∧ isBusinessDay hol k = true ∧
+      ∀ j : Day, k < j → j.plus 11 ≤ e.day → isBusinessDay hol j = false := by
   simp only [s84_007c_lastDay] at h
-  refine ⟨?_, backTo_open c _ k h, fun j hkj hj => backTo_latest c _ k h j hkj (by omega)⟩
-  have := backTo_le c _ k h
-  omega
+  refine ⟨?_, ?_, fun j hkj hj => ?_⟩
+  · have := backTo_le _ _ _ k h
+    simp only [Day.le_def, Day.plus, Day.minus] at *
+    omega
+  · simpa [closed] using backTo_open _ _ _ k h
+  · have := backTo_latest _ _ _ k h j hkj (by simp only [Day.le_def, Day.plus, Day.minus] at *; omega)
+    simpa [closed] using this
 
 /-- No roll-back when the 11th day is open for business. -/
-theorem no_rollback_on_business_day (c : Nat → Bool) (e : Election)
-    (h : c (e.day - 11) = false) : s84_007c_lastDay c e = some (e.day - 11) :=
-  backTo_self c _ h
+theorem no_rollback_on_business_day (hol : Holidays) (e : Election)
+    (h : isBusinessDay hol (e.day.minus 11) = true) :
+    s84_007c_lastDay hol e = some (e.day.minus 11) :=
+  backTo_self _ _ 30 (by simp [closed, h])
 
 /-- 12 noon on the last day is always in time, whenever the clerk's office closes. -/
-theorem noon_always_in_time (c : Nat → Bool) (e : Election) (ys cob k : Nat)
-    (h : s84_007c_lastDay c e = some k) (hy : ys ≤ k) :
-    s84_007c c e ys cob { day := k, minute := noon } = true := by
+theorem noon_always_in_time (hol : Holidays) (e : Election) (ys : Day) (cob : Nat) (k : Day)
+    (h : s84_007c_lastDay hol e = some k) (hy : ys ≤ k) :
+    s84_007c hol e ys cob { day := k, minute := noon } = true := by
   simp [s84_007c, h, hy]
   omega
 
 /-- **§ 84.007(c) rolls back where § 1.006(a) would roll forward.** With election day on
-a Tuesday (day 22) and the 11th day before it (Friday, day 11) a holiday, the last day
-under (c) is Thursday, day 10; § 1.006(a) would give Monday, day 14. Not a conflict:
-§ 1.006(a) yields "except as otherwise provided by this code", and (c) so provides. -/
+Tuesday 3 November 2026 and the 11th day before it, Friday 23 October, a holiday, the last
+day under (c) is Thursday 22 October; § 1.006(a)'s "next regular business day" (Core's
+`Day.rollPast`) would give Monday 26 October. Not a conflict: § 1.006(a) yields "except as
+otherwise provided by this code", and (c) so provides. -/
 theorem rollback_not_forward :
-    let cal := weekCalendar [11]
-    s84_007c_lastDay cal { day := 22, date := ⟨2026, 11, 3⟩, evStart := 10 } = some 10 ∧
-    forwardTo cal 11 7 = some 14 := by decide
+    let hol : Holidays := fun d => d == date 2026 10 23
+    (date 2026 10 23).weekday = 4 ∧
+    s84_007c_lastDay hol nov2026 = some (date 2026 10 22) ∧
+    (date 2026 10 23).rollPast (closed hol) = date 2026 10 26 := by decide
 
 /-! ### The mailed copy of a fax or e-mail -/
 
-theorem businessDaysBetween_mono (c : Nat → Bool) (a m m' : Nat) (h : m ≤ m') :
-    businessDaysBetween c a m ≤ businessDaysBetween c a m' := by
-  unfold businessDaysBetween
-  obtain ⟨n, hn⟩ : ∃ n, m' - a - 1 = (m - a - 1) + n := ⟨(m' - a - 1) - (m - a - 1), by omega⟩
-  rw [hn, ← List.range'_append_1, List.filter_append, List.length_append]
+/-- Core's `businessDaysBetween` never falls as the later day moves later. -/
+theorem businessDaysBetween_mono (hol : Holidays) (a b b' : Day) (h : b ≤ b') :
+    businessDaysBetween hol a b ≤ businessDaysBetween hol a b' := by
+  have h' : b.n ≤ b'.n := h
+  unfold businessDaysBetween daysBetween
+  obtain ⟨n, hn⟩ : ∃ n, b'.n - a.n = (b.n - a.n) + n := ⟨(b'.n - a.n) - (b.n - a.n), by omega⟩
+  rw [hn, List.range_add, List.filter_append, List.length_append]
   omega
 
 /-- A mailed copy that arrives earlier is never worse under (b-1). -/
-theorem mailed_copy_earlier_never_worse (c : Nat → Bool) (t m m' : Nat) (h : m ≤ m')
-    (h' : s84_007b1 c t m' = true) : s84_007b1 c t m = true := by
+theorem mailed_copy_earlier_never_worse (hol : Holidays) (t m m' : Day) (h : m ≤ m')
+    (h' : s84_007b1 hol t m' = true) : s84_007b1 hol t m = true := by
   simp only [s84_007b1, decide_eq_true_eq] at *
-  have := businessDaysBetween_mono c t m m' h
+  have := businessDaysBetween_mono hol t (m.minus 1) (m'.minus 1)
+    (by simp only [Day.le_def, Day.minus] at *; omega)
   omega
 
--- A fax received on Thursday (day 3): business days after are Friday 4, Monday 7,
--- Tuesday 8, Wednesday 9. A mailed copy is in time on Wednesday, not on Thursday.
-example : s84_007b1 (weekCalendar []) 3 9 = true := by decide
-example : s84_007b1 (weekCalendar []) 3 10 = false := by decide
+-- A fax received on Thursday 22 October 2026: the business days after are Friday 23,
+-- Monday 26, Tuesday 27, Wednesday 28. A mailed copy is in time on Wednesday, not on Thursday.
+example : s84_007b1 noHolidays (date 2026 10 22) (date 2026 10 28) = true := by decide
+example : s84_007b1 noHolidays (date 2026 10 22) (date 2026 10 29) = false := by decide
 
 /-- **(b-1) and (c) do not say whether the mailed copy must also beat the deadline.** A
-fax received at 9:00 on the last day (day 11, before a Tuesday election on day 22),
-with the mailed copy received the next Monday (day 14, the first business day after):
-timely if (c) is tested on the fax alone, untimely if the mailed copy must also arrive
-by the last day. -/
+fax received at 9:00 on the last day (Friday 23 October 2026, before the Tuesday
+3 November election), with the mailed copy received the next Monday (26 October, the
+first business day after): timely if (c) is tested on the fax alone, untimely if the
+mailed copy must also arrive by the last day. -/
 theorem mailed_copy_readings_differ :
-    let cal := weekCalendar []
-    let e : Election := { day := 22, date := ⟨2026, 11, 3⟩, evStart := 10 }
-    timely cal e 0 (17 * 60) (.fax true) { day := 11, minute := 9 * 60 } (some { day := 14 }) = true ∧
-    timelyBothCopies cal e 0 (17 * 60) (.fax true) { day := 11, minute := 9 * 60 }
-      (some { day := 14 }) = false := by decide
+    timely noHolidays nov2026 (date 2026 1 1) (17 * 60) (.fax true)
+      { day := date 2026 10 23, minute := 9 * 60 } (some { day := date 2026 10 26 }) = true ∧
+    timelyBothCopies noHolidays nov2026 (date 2026 1 1) (17 * 60) (.fax true)
+      { day := date 2026 10 23, minute := 9 * 60 } (some { day := date 2026 10 26 }) = false := by
+  decide
 
 -- A fax with no mailed copy is never effective.
-example : timely (weekCalendar []) { day := 22, date := ⟨2026, 11, 3⟩, evStart := 10 } 0 (17 * 60)
-    (.fax true) { day := 5 } none = false := by decide
+example : timely noHolidays nov2026 (date 2026 1 1) (17 * 60)
+    (.fax true) { day := date 2026 10 9 } none = false := by decide
 -- A mailed application received at 4:30 p.m. on the last day, office closing at 5:00, is in time;
 -- at 5:01 it is late.
-example : timely (weekCalendar []) { day := 22, date := ⟨2026, 11, 3⟩, evStart := 10 } 0 (17 * 60)
-    .mail { day := 11, minute := 16 * 60 + 30 } none = true := by decide
-example : timely (weekCalendar []) { day := 22, date := ⟨2026, 11, 3⟩, evStart := 10 } 0 (17 * 60)
-    .mail { day := 11, minute := 17 * 60 + 1 } none = false := by decide
+example : timely noHolidays nov2026 (date 2026 1 1) (17 * 60)
+    .mail { day := date 2026 10 23, minute := 16 * 60 + 30 } none = true := by decide
+example : timely noHolidays nov2026 (date 2026 1 1) (17 * 60)
+    .mail { day := date 2026 10 23, minute := 17 * 60 + 1 } none = false := by decide
 
 /-! ## 5. § 82.002 as of the day, and what a "physical condition" is
 
@@ -686,12 +731,28 @@ def preventingConditionBroad (h : Health) : Bool :=
 def withHealth (h : Health) (v : Voter) : Voter :=
   { v with preventingCondition := preventingConditionOf h }
 
+/-- The texts of § 82.002 modelled. -/
+inductive Version where
+  /-- In force from 1 September 1997: (a), and former (b) on childbirth. -/
+  | v1997
+  /-- H.B. 3920, from 1 September 2021: (a)(1) with (c), and (a)(2). -/
+  | hb3920
+  deriving DecidableEq, Repr
+
+/-- The day each text took effect. -/
+def Version.since : Version → Day
+  | .v1997 => date 1997 9 1
+  | .hb3920 => date 2021 9 1
+
+/-- The text of § 82.002 in force on `d`; `none` before 1 September 1997 (not modelled). -/
+def versionOn (d : Day) : Option Version := inForceOn Version.since [.v1997, .hb3920] d
+
 /-- § 82.002 as in force on `d`: (a) with former (b) before 1 September 2021;
 (a)(1) with (c), or (a)(2), since. `none` before 1 September 1997 (not modelled). -/
 def s82_002On (d : Day) (e : Election) (v : Voter) : Option Bool :=
-  if d < date 1997 9 1 then none
-  else if d < date 2021 9 1 then some (s82_002a1 v || v.likelyConfinedElectionDay)
-  else some ((s82_002a1 v && s82_002c v) || s82_002a2 e v)
+  (versionOn d).map fun
+    | .v1997 => s82_002a1 v || v.likelyConfinedElectionDay
+    | .hb3920 => (s82_002a1 v && s82_002c v) || s82_002a2 e v
 
 /-- `eligible` under the text of § 82.002 in force on `d`. The other grounds it
 reads (§§ 82.001, 82.003, 82.004) were last amended by 1997. -/
@@ -699,14 +760,19 @@ def eligibleOn (d : Day) (e : Election) (v : Voter) : Option Bool :=
   (s82_002On d e v).map fun s2 =>
     v.qualified && (s82_001 e v || s2 || s82_003 e v || s82_004a e v)
 
+example : versionOn (date 1997 8 31) = none ∧ versionOn (date 1997 9 1) = some .v1997 ∧
+    versionOn (date 2021 8 31) = some .v1997 ∧ versionOn (date 2021 9 1) = some .hb3920 := by
+  decide
+
 /-- From 1 September 2021, `eligibleOn` is `eligible`. -/
 theorem eligibleOn_current (d : Day) (e : Election) (v : Voter) (h : date 2021 9 1 ≤ d) :
     eligibleOn d e v = some (eligible e v) := by
-  have h1 : ¬ d < date 2021 9 1 := Nat.not_lt.mpr h
-  have h2 : ¬ d < date 1997 9 1 := fun hd =>
-    h1 (Nat.lt_trans hd (by decide : (date 1997 9 1).n < (date 2021 9 1).n))
-  simp only [eligibleOn, s82_002On, ite_eq_right h1, ite_eq_right h2, Option.map_some, eligible,
-    Bool.or_assoc]
+  have h2 : date 1997 9 1 ≤ d :=
+    Nat.le_trans (by decide : (date 1997 9 1).n ≤ (date 2021 9 1).n) h
+  have hv : versionOn d = some .hb3920 := by
+    simp only [versionOn, inForceOn, List.foldl, Version.since, h, h2, ite_true]
+    decide
+  simp only [eligibleOn, s82_002On, hv, Option.map_some, eligible, Bool.or_assoc]
 
 /-- A voter whose only bodily fact is lack of immunity has no (a)(1) condition on
 the Court's reading, however the likelihood is found; the concurring reading
@@ -728,13 +794,13 @@ theorem fear_alone (p : Bool) :
 example : preventingConditionOf { bodilyAilment := true } = false := by decide
 -- Before 2021 no statement had to be agreed to; since, it must.
 example :
-    let e : Election := { day := 100, date := ⟨2020, 11, 3⟩, evStart := 88 }
+    let e : Election := { day := date 2020 11 3, evStart := date 2020 10 13, evEnd := date 2020 10 30 }
     let v : Voter := { preventingCondition := true }
     eligibleOn (date 2020 11 3) e v = some true ∧ eligibleOn (date 2022 11 8) e v = some false := by
   decide
 -- Former (b): likely confinement on election day itself qualified in 2020.
 example :
-    let e : Election := { day := 100, date := ⟨2020, 11, 3⟩, evStart := 88 }
+    let e : Election := { day := date 2020 11 3, evStart := date 2020 10 13, evEnd := date 2020 10 30 }
     s82_002On (date 2020 11 3) e { likelyConfinedElectionDay := true } = some true := by decide
 
 /-! ## 6. Who may send the application form: §§ 84.012, 84.0111, 84.0121, 276.016
@@ -752,19 +818,29 @@ this code", and § 276.016 makes it a state jail felony. From 18 June 2023 §
 **Not modelled.** § 84.0111(b) (public funds used to help another person send
 unrequested forms) and § 276.016(a)(1), (3), (4). -/
 
+/-- Who sends the form. -/
+inductive Sender where
+  /-- The early voting clerk (§§ 84.012, 84.0121), an officer of a political subdivision. -/
+  | earlyVotingClerk
+  /-- Another "officer or employee of this state or of a political subdivision of this
+  state" (§ 84.0111(a)), or a "public official or election official" (§ 276.016(a)). -/
+  | otherOfficial
+  /-- Anyone else: a private person or organization. -/
+  | privatePerson
+  deriving DecidableEq, Repr
+
+/-- The sender is an officer, employee or official, as §§ 84.0111(a) and 276.016(a) ask. -/
+def Sender.isOfficial (s : Sender) : Bool := s != .privatePerson
+
 /-- One sending of an application form for an early voting ballot by mail. -/
 structure Sending where
-  /-- The sender is an officer or employee of the state or a political
-  subdivision (an early voting clerk is), or a public or election official. -/
-  official : Bool := true
-  /-- The sender is the early voting clerk. -/
-  earlyVotingClerk : Bool := true
+  sender : Sender := .earlyVotingClerk
   /-- The sender acts as a candidate for office or for a political party. -/
   asCandidateOrParty : Bool := false
   /-- The person it goes to asked for it. -/
   requested : Bool := false
-  /-- The person it goes to is 65 or older on election day. -/
-  recipientAtLeast65 : Bool := false
+  /-- The age, in completed years on election day, of the person it goes to, if shown. -/
+  recipientAge : Option Nat := none
   /-- The sender knew what they were doing. (§ 276.016(a)) -/
   knowingly : Bool := true
   /-- The "distribution" is access to the form on a publicly accessible
@@ -772,18 +848,27 @@ structure Sending where
   byWebsite : Bool := false
   deriving DecidableEq, Repr
 
+/-- The person it goes to is eligible by age under § 82.003: "65 years of age or older
+on election day". The mailing *Hollins* left aside went to these voters
+(`CaseLaw.unsolicitedToThoseOver65`); no rule below turns on it. -/
+def Sending.toVoter65OrOlder (s : Sending) : Bool := s.recipientAge.any (65 ≤ ·)
+
+example : Sending.toVoter65OrOlder { recipientAge := some 64 } = false ∧
+    Sending.toVoter65OrOlder { recipientAge := some 65 } = true ∧
+    Sending.toVoter65OrOlder {} = false := by decide
+
 /-- What the words themselves say about sending on `d`: `some true`, the sender
 must (§ 84.012; § 84.0121 for the clerk's website from 18 June 2023) or may
 (§ 84.0111(c)); `some false`, forbidden (§ 84.0111(a), from 2 December 2021);
 `none`, the code is silent. Access on a public website is not treated as sending
 the form to a person. -/
 def textOnSending (d : Day) (s : Sending) : Option Bool :=
-  if s.earlyVotingClerk && s.requested then some true
+  if s.sender == .earlyVotingClerk && s.requested then some true
   else if s.byWebsite then
-    if s.earlyVotingClerk && date 2023 6 18 ≤ d then some true else none
+    if s.sender == .earlyVotingClerk && date 2023 6 18 ≤ d then some true else none
   else if date 2021 12 2 ≤ d then
     if s.asCandidateOrParty then some true
-    else if s.official && !s.requested then some false
+    else if s.sender.isOfficial && !s.requested then some false
     else none
   else none
 
@@ -793,7 +878,7 @@ or necessarily implied; taken here to hold for other officials too), and a
 private sender, party or candidate may (§ 84.013 contemplates it). Website
 access is assumed to be outside *Hollins*, which spoke of sending. -/
 def maySend (d : Day) (s : Sending) : Bool :=
-  (textOnSending d s).getD (s.asCandidateOrParty || !s.official || s.requested || s.byWebsite)
+  (textOnSending d s).getD (s.asCandidateOrParty || !s.sender.isOfficial || s.requested || s.byWebsite)
 
 /-- § 276.016(a)(2), from 2 December 2021: an official "distributes an
 application to vote by mail to a person who did not request the application
@@ -804,7 +889,7 @@ The "unless" clause is carried by `requested` (§ 84.012) and by
 `asCandidateOrParty` (§ 84.0111(c), which covers a party as well as a
 candidate). -/
 def s276_016a2 (d : Day) (s : Sending) : Bool :=
-  date 2021 12 2 ≤ d && s.official && !s.asCandidateOrParty && s.knowingly
+  date 2021 12 2 ≤ d && s.sender.isOfficial && !s.asCandidateOrParty && s.knowingly
     && !s.requested && !s.byWebsite
 
 /-- Before S.B. 1 the text is silent about an unrequested form; the answer
@@ -816,7 +901,8 @@ theorem silent_before_sb1 :
 mailing to voters 65 and older was "not before us"; since S.B. 1 an unrequested
 form to them is forbidden like any other. -/
 theorem sb1_reaches_the_over_65_mailing :
-    let s : Sending := { recipientAtLeast65 := true }
+    let s : Sending := { recipientAge := some 70 }
+    s.toVoter65OrOlder = true ∧
     textOnSending (date 2022 1 3) s = some false ∧ s276_016a2 (date 2022 1 3) s = true := by
   decide
 
@@ -855,7 +941,7 @@ def transportationAssistance : OpenQuestion where
     of transportation or a work requirement as the reason; given such a condition, \
     (b)(1) and (b)(3) never defeat it (`s82_002a1` does not read them)."
 
-/-- `businessDaysBetween`, `s84_007b1`, `s84_007c_lastDay`. -/
+/-- `closed`, and through it `s84_007b1` and `s84_007c_lastDay`. -/
 def businessDayMeaning : OpenQuestion where
   sections := [(.EL, "84.007"), (.EL, "31.122")]
   question := "Is a 'business day' in § 84.007(b-1), and a 'regular business day' in \
@@ -864,7 +950,7 @@ def businessDayMeaning : OpenQuestion where
     regular business (the meaning § 31.122(b) gives 'regular business day' for that \
     section only)?"
   assumed := "Every day that is not a Saturday, Sunday, or legal state or national \
-    holiday (`businessDaysBetween`, `s84_007c_lastDay`)."
+    holiday (`closed`: Core's `isBusinessDay`, used by `s84_007b1` and `s84_007c_lastDay`)."
 
 /-- `timely`, `timelyBothCopies`, `mailed_copy_readings_differ`. -/
 def mailedCopyDeadline : OpenQuestion where
@@ -876,7 +962,7 @@ def mailedCopyDeadline : OpenQuestion where
   assumed := "Only within four business days; the deadline is tested on the first \
     receipt (`timely`), not on both (`timelyBothCopies`)."
 
-/-- `maySend`, for `recipientAtLeast65` and no request, before 2 December 2021. -/
+/-- `maySend`, for a `Sending` with `toVoter65OrOlder` and no request, before 2 December 2021. -/
 def unsolicitedToThoseOver65 : OpenQuestion where
   sections := [(.EL, "84.012"), (.EL, "82.003")]
   question := "Before S.B. 1, could an early voting clerk send an unrequested application \

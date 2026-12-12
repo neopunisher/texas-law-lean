@@ -63,7 +63,11 @@ namespace TxLaw.Rules.FA.ProtectiveOrderDuration
 
 /-! ## 1. Types -/
 
-/-- A calendar date. Only the order of dates and anniversaries matter here. -/
+/-- A calendar date. Only the order of dates and anniversaries matter here,
+and both are exact on year, month and day, so this file keeps them in that
+form and not as a `Day` of `TxLaw.Rules.Core`: the statements below hold for
+every date, and `plusYears`, which goes through day numbers, does not let
+them be proved. -/
 structure Date where
   year : Nat
   month : Nat
@@ -84,8 +88,27 @@ def Date.later (a b : Date) : Date := if a.le b then b else a
 def Date.earlier (a b : Date) : Date := if a.le b then a else b
 
 /-- The `n`-th anniversary of `d`: in the ordinary sense, the same month and
-day `n` years on. February 29 is not modelled. -/
+day `n` years on. February 29 is not modelled: unlike `plusYears`, this does
+not move its anniversary to the 28th. -/
 def anniv (d : Date) (n : Nat) : Date := { d with year := d.year + n }
+
+/-- A previous protective order against the respondent. (a-1)(3) -/
+structure PriorOrder where
+  /-- (A): rendered "to protect the person on whose behalf the current
+  protective order is sought". -/
+  protectedSamePerson : Bool := true
+  /-- (B): rendered "after a finding by the court that the subject of the
+  protective order has committed family violence". -/
+  afterFamilyViolenceFinding : Bool := true
+  deriving DecidableEq, Repr
+
+/-- The charges (a-4) names. -/
+inductive Charge where
+  /-- "a criminal offense involving family violence under Title 5, Penal Code" -/
+  | title5FamilyViolence
+  /-- "an offense under Section 25.11, Penal Code" -/
+  | section2511
+  deriving DecidableEq, Repr
 
 /-- The protective order and the facts § 85.025(a)–(a-4) and (b)–(b-3) ask about. -/
 structure Order where
@@ -100,9 +123,9 @@ structure Order where
   felonyFamilyViolence : Bool := false
   /-- Finding that the respondent caused serious bodily injury. (a-1)(2) -/
   seriousBodilyInjury : Bool := false
-  /-- Previous protective orders against the respondent that were both rendered
-  to protect the same person (A) and after a family-violence finding (B). (a-1)(3) -/
-  qualifyingPriorOrders : Nat := 0
+  /-- Previous protective orders of which the respondent "was the subject".
+  (a-1)(3) counts those that meet both (A) and (B). -/
+  priorOrders : List PriorOrder := []
   /-- The respondent is a party to a suit for dissolution of marriage in which
   the applicant or a family or household member is the other party. (a-2) -/
   dissolutionSuit : Bool := false
@@ -118,9 +141,8 @@ structure Order where
   sapcr : Bool := false
   /-- The date the final order in that suit is rendered; `none` if not yet. (a-3) -/
   sapcrFinalOrder : Option Date := none
-  /-- The respondent is charged with a family-violence offense under Penal Code
-  Title 5, or an offense under Penal Code § 25.11. (a-4) -/
-  criminalCharge : Bool := false
+  /-- What the respondent "is charged with", if it is a charge (a-4) names. -/
+  criminalCharge : Option Charge := none
   /-- The date of final disposition of the criminal case; `none` if not yet. (a-4) -/
   criminalDisposition : Option Date := none
   /-- The order was issued under Code of Criminal Procedure Chapter 7B,
@@ -155,7 +177,15 @@ constituting a felony offense involving family violence", "caused serious
 bodily injury", or "was the subject of two or more previous protective orders"
 meeting (A) and (B). § 85.001(d) requires the finding to be in the order. -/
 def a1 (o : Order) : Bool :=
-  o.felonyFamilyViolence || o.seriousBodilyInjury || 2 ≤ o.qualifyingPriorOrders
+  o.felonyFamilyViolence || o.seriousBodilyInjury
+    || 2 ≤ o.priorOrders.countP fun p => p.protectedSamePerson && p.afterFamilyViolenceFinding
+
+/-- (a-1)(3) needs two previous orders that each meet (A) and (B): one such
+order is not enough, and neither are two when one protected someone else. -/
+example (r : Date) : a1 { rendered := r, priorOrders := [{}, {}] } = true ∧
+    a1 { rendered := r, priorOrders := [{}] } = false ∧
+    a1 { rendered := r, priorOrders := [{}, { protectedSamePerson := false }] } = false := by
+  simp [a1]
 
 /-- (a-1): with such a finding the order may be "effective for a period that
 exceeds two years"; the stated date, if it is past the second anniversary of
@@ -189,7 +219,7 @@ whether (a-2) is taken to apply. -/
 def exceptionsWith (o : Order) (a2on : Bool) : List (Option Date) :=
   (match a_1 o with | some d => [some d] | none => [])
     ++ (if a2on then [a2 o] else []) ++ (if o.sapcr then [a3 o] else [])
-    ++ (if o.criminalCharge then [a4 o] else [])
+    ++ (if o.criminalCharge.isSome then [a4 o] else [])
 
 /-- The dates (a-1)–(a-4) supply for this order. -/
 def exceptions (o : Order) : List (Option Date) := exceptionsWith o (a2Applies o)
@@ -283,7 +313,7 @@ period the order was "issued under" (a-1)–(a-4), `expires` to count (c)). -/
 def b1 (o : Order) (expiry : Date) (firstMotionFiled : Bool) (subsequentFiled : Nat)
     (previousRuling filed : Date) : Bool :=
   firstMotionFiled && !o.ccp7BSubchapterA
-    && (a1 o || o.dissolutionSuit || o.sapcr || o.criminalCharge)
+    && (a1 o || o.dissolutionSuit || o.sapcr || o.criminalCharge.isSome)
     && (anniv o.rendered 2).lt expiry
     && subsequentFiled == 0
     && (anniv previousRuling 1).le filed
@@ -337,7 +367,7 @@ theorem anniv_le_anniv (d : Date) {m n : Nat} (h : m ≤ n) : (anniv d m).le (an
 /-- **With no (a-1) finding and none of (a-2)–(a-4), the order never runs
 past two years** from issuance, whatever period it states. -/
 theorem plain_order_two_year_cap (o : Order) (h : a1 o = false) (hd : o.dissolutionSuit = false)
-    (hs : o.sapcr = false) (hc : o.criminalCharge = false) :
+    (hs : o.sapcr = false) (hc : o.criminalCharge = none) :
     ∃ d, expiryA o = some d ∧ d.le (anniv o.issued 2) = true := by
   refine ⟨a o, ?_, ?_⟩
   · cases hst : o.statedUntil <;>
@@ -361,10 +391,10 @@ divorce (decree signed 2027) who is charged with assault on the applicant
 (case disposed of in 2029) falls under both (a-2) and (a-4), which say the
 order is effective until 2029 and until 2031. The adopted reading takes 2031. -/
 theorem case_linked_two_answers :
-    ∃ o : Order, o.dissolutionSuit = true ∧ o.criminalCharge = true
+    ∃ o : Order, o.dissolutionSuit = true ∧ o.criminalCharge = some .title5FamilyViolence
       ∧ a2 o = some ⟨2029, 5, 1⟩ ∧ a4 o = some ⟨2031, 9, 1⟩ ∧ expiryA o = some ⟨2031, 9, 1⟩ :=
   ⟨{ rendered := ⟨2026, 1, 1⟩, dissolutionSuit := true, decreeSigned := some ⟨2027, 5, 1⟩,
-     criminalCharge := true, criminalDisposition := some ⟨2029, 9, 1⟩ }, by decide⟩
+     criminalCharge := some .title5FamilyViolence, criminalDisposition := some ⟨2029, 9, 1⟩ }, by decide⟩
 
 /-- **Whether (a) yields to (a-3) matters.** A respondent who is a party to a
 SAPCR whose final order was rendered in 2020 is put under a protective order
@@ -486,7 +516,7 @@ theorem second_review_not_before_second_anniversary (o : Order) (expiry first ru
 (b-1) motion, whatever its expiry: (b-1) requires one of those bases. -/
 theorem plain_order_one_review (o : Order) (expiry ruling filed : Date) (n : Nat)
     (ha : a1 o = false) (hd : o.dissolutionSuit = false) (hs : o.sapcr = false)
-    (hc : o.criminalCharge = false) : b1 o expiry true n ruling filed = false := by
+    (hc : o.criminalCharge = none) : b1 o expiry true n ruling filed = false := by
   simp [b1, ha, hd, hs, hc]
 
 /-- (b-3): an order under Code of Criminal Procedure Chapter 7B, Subchapter A

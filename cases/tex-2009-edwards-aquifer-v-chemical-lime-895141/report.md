@@ -12,17 +12,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Six months from 28 June 1996 ends Saturday, 28 December 1996  
   `GV.ComputationOfTime.c began 6 = { year := 1996, month := 12, day := 28 } ∧
-  GV.ComputationOfTime.isSaturday (GV.ComputationOfTime.c began 6).serial = true`
+  isSaturday (GV.ComputationOfTime.c began 6).serial = true`
   — amended since 1996-06-28 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 1997-05-23 (act): GV 311.016; 1997-06-19 (act): GV 662.001, GV 662.005; 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; and 8 more
 - ◌ stale, holds under today's text: The filing deadline was Monday, 30 December 1996  
-  `GV.ComputationOfTime.monthsDeadline GV.ComputationOfTime.noHolidays began 6 =
-  some { year := 1996, month := 12, day := 30 }.serial`
+  `GV.ComputationOfTime.monthsDeadline noHolidays began 6 = some { year := 1996, month := 12, day := 30 }.serial`
   — amended since 1996-06-28 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 1997-05-23 (act): GV 311.016; 1997-06-19 (act): GV 662.001, GV 662.005; 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; and 8 more
 - ◌ stale, holds under today's text: The filing of 17 January 1997 was late  
-  `Option.map (fun last => decide (last < filed.serial))
-    (GV.ComputationOfTime.monthsDeadline GV.ComputationOfTime.noHolidays began 6) =
+  `Option.map (fun last => decide (last < filed.serial)) (GV.ComputationOfTime.monthsDeadline noHolidays began 6) =
   some true`
   — amended since 1996-06-28 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 1997-05-23 (act): GV 311.016; 1997-06-19 (act): GV 662.001, GV 662.005; 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; and 8 more
@@ -42,11 +40,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `ComputationOfTime.isSaturday` | `false` | "a Saturday", § 311.014(b). |
-| `ComputationOfTime.isSunday` | `true` | "Sunday", § 311.014(b). |
-| `ComputationOfTime.isLeap` | `false` | Gregorian leap years. Not in the Texas text; (c) presupposes it when it asks whether "there are not that many days in the concluding month". |
-| `ComputationOfTime.Date.valid` | `true` | A date that exists on the calendar. |
-| `ComputationOfTime.Date.serial` | `729145` | The day number of a date (see `Day`). `serial_next` proves that the day after a date has the next number; the weekday anchor is checked below against 1 January 1970, a Thursday. |
+| `ComputationOfTime.Date.valid` | `true` | A date that exists on the calendar. `daysInMonth` (leap years included) is not in the Texas text; (c) presupposes it when it asks whether "there are not that many days in the concluding month". |
+| `ComputationOfTime.Date.serial` | `date 1996 6 28` | The `Day` of a date. `serial_next` proves that the day after a date is the next `Day`. |
 | `ComputationOfTime.Date.next` | `{ year := 1996, month := 6, day := 29 }` | The day after a date. |
 | `ComputationOfTime.Date.after` | `{ year := 1996, month := 7, day := 4 }` | The date `n` calendar days after a date, one `next` at a time. |
 | `ComputationOfTime.Date.ord` | `766684` | A date's place in calendar order: later dates have larger values. Used only to say "not earlier" about two dates. |
@@ -54,9 +49,6 @@ Facts as formalized:
 | `ComputationOfTime.def12` | `72` | § 311.005(12): "'Year' means 12 consecutive months." A number of years, in months. Section 311.005 does not define "month". |
 | `ComputationOfTime.c` | `{ year := 1996, month := 12, day := 28 }` | § 311.014(c): "If a number of months is to be computed by counting the months from a particular day, the period ends on the same numerical day in the concluding month as the day of the month from which the computation is begun, unless there are not that many days in the concluding month, in which case the period ends on the last day of that month." |
 | `ComputationOfTime.yearsEnd` | `{ year := 2002, month := 6, day := 28 }` | A period of years, by (c) through § 311.005(12). § 311.014 has no rule for years by name; "12 consecutive months" counted from a particular day are counted as (c) counts months. This was first a choice; a published court of appeals opinion has since counted years this way (`CaseLaw.yearsCountedAsMonths_ruling`). Not the last day of a sentence or of community supervision, which *Nesbit v. State* (Tex. Crim. App. 2007) puts a day earlier. |
-| `ComputationOfTime.legalHolidays662` | `false` | Christmas week 2026 under § 662.021, which lists as legal holidays the national holidays and the state holidays of § 662.003(b)(1)–(6): 25 December only. |
-| `ComputationOfTime.allStateHolidays` | `false` | The same week if "legal holiday" took in every state holiday of § 662.003(b), including (7) "the 24th day of December" and (8) "the 26th day of December". |
-| `ComputationOfTime.noHolidays` | `false` | No legal holidays near the dates in question. |
 
 **Amended since 1996-06-28** (the period began to run); rows that take no date read today's text: 1997-05-23 (act): GV 311.016; 1997-06-19 (act): GV 662.001, GV 662.005; 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; 2003-06-20 (act): GV 662.005; 2003-09-01 (act): GV 662.005; 2009-09-01 H.B. 2730: GV 662.005; 2011-05-19 H.B. 46: GV 662.005; 2023-09-01 S.B. 1727: GV 662.005; 2023-09-01 S.B. 2214: GV 662.005; 2025-01-01 H.B. 4504: GV 662.005; 2025-09-01 H.B. 229: GV 311.005; and 1 more
 

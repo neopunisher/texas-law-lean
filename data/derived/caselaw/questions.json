@@ -5,6 +5,14 @@
   "module": "TxLaw.Rules.HR.TanfTimeLimits",
   "assumed":
   "(c) governs as the specific provision; before completion the period has not begun (`start` is `none`)."},
+ {"sections":
+  [["LG", "134.101"], ["LG", "134.102"], ["LG", "134.103"], ["GV", "51.608"]],
+  "question":
+  "Does Government Code § 51.608 make a defendant convicted in a district or county court on or after January 1, 2020, of an offense committed before that date, pay the local consolidated fee of Chapter 134, a cost that did not exist when the offense was committed?",
+  "name": "TxLaw.Rules.LG.ConsolidatedCourtCosts.CaseLaw.localFeeOldOffense",
+  "module": "TxLaw.Rules.LG.ConsolidatedCourtCosts",
+  "assumed":
+  "Yes: Chapter 134 is law in effect on the date of conviction (`localFeeOn`). Bradshaw v. State (Tex. Crim. App. 2024) decides the point for the state fee of § 133.102 only, and reports an earlier court of appeals decision (Hayes v. State, Tyler 2021) applying the local fee only to offenses committed on or after January 1, 2020."},
  {"sections": [["FA", "153.313"]],
   "question":
   "Under § 153.313(1), to what day are the \"14 days' written or telephonic notice preceding a designated weekend\" counted?",
@@ -230,6 +238,13 @@
   "module": "TxLaw.Rules.Houston.Ch02Administration",
   "assumed":
   "Both readings are modelled (`feeFrozenFirst`, `feeFrozenSecond`)."},
+ {"sections": [["CR", "12.05"]],
+  "question":
+  "Does time \"the accused is absent from the state\" (art. 12.05(a)) toll limitations before the person has been accused of the offense?",
+  "name": "TxLaw.Rules.CR.CriminalLimitations.CaseLaw.absenceBeforeAccusation",
+  "module": "TxLaw.Rules.CR.CriminalLimitations",
+  "assumed":
+  "No: absence before the person is effectively accused is still computed (`Dates.absentUnaccused`, `excluded`)."},
  {"sections": [["FA", "2.204"], ["FA", "2.013"]],
   "question":
   "Is the 'at least eight hours' of § 2.013(a), a sentence that only 'encourage[s]' attendance, part of 'a premarital education course described by Section 2.013' for the exemption in § 2.204(b)(4)?",
@@ -359,6 +374,13 @@
   "module": "TxLaw.Rules.SD.ManagementDistrictAssessments",
   "assumed":
   "LG § 375.071(a) controls (`hasQuorum`, `quorumLG`), not Water Code § 49.053 (`quorumWA`)."},
+ {"sections": [["BC", "503.001"]],
+  "question":
+  "§ 503.001(e)(2) exempts the \"training, processing, or storage\" of biometric identifiers involved in AI, and does not say capture. Is capturing them to train AI exempt from the notice and consent of (b)?",
+  "name": "TxLaw.Rules.BC.GeneticTesting.CaseLaw.captureForTrainingExempt",
+  "module": "TxLaw.Rules.BC.GeneticTesting",
+  "assumed":
+  "Yes: (f) speaks of an identifier \"captured for the purpose of training\" and brings it back only on later commercial use, and only for possession, destruction and penalties (`exempt`)."},
  {"sections": [["CP", "134.005"]],
   "question":
   "Under the § 134.005(a) lead-in, has a person 'sustained damages resulting from theft' only when the trier of fact finds actual damages above zero, so that the additional damages of (a)(1) cannot be recovered without actual damages?",
@@ -409,12 +431,6 @@
   "module": "TxLaw.Rules.AL.AlcoholHoursOfSale",
   "assumed":
   "Yes: the Sunday 'sell' carries the other verbs (`Malt.permitted`, `Mixed.permitted`), not verb by verb (`Malt.permittedLiteral`, `Mixed.permittedLiteral`)."},
- {"sections": [["CR", "12.01"], ["CR", "12.02"]],
-  "question":
-  "Are the years of arts. 12.01 and 12.02 counted as calendar years (so leap days count) or as a fixed number of days?",
-  "name": "TxLaw.Rules.CR.CriminalLimitations.CaseLaw.yearIs365Days",
-  "module": "TxLaw.Rules.CR.CriminalLimitations",
-  "assumed": "365 days to the year (`Period.days`)."},
  {"sections": [["NR", "40.251"]],
   "question":
   "Does § 40.251(f)'s 'not to exceed a maximum of $125,000' cap each violation's accumulated daily penalties, or all of a person's (f) penalties together?",
@@ -429,6 +445,12 @@
   "module": "TxLaw.Rules.CN.LegislativeVoteThresholds",
   "assumed":
   "Neither is a veto: where return is prevented a return counts as no action, and where return is possible a filing is not a return, so the bill becomes law (`art4_14_law`)."},
+ {"sections": [["CR", "38.23"]],
+  "question":
+  "Since United States v. Ross (1 June 1982), does contraband seen or smelled in the passenger compartment alone justify searching the trunk?",
+  "name": "TxLaw.Rules.CR.StatementsAndSuppression.CaseLaw.trunkAfterRoss",
+  "module": "TxLaw.Rules.CR.StatementsAndSuppression",
+  "assumed": "Yes; before that day, no (Gill v. State)."},
  {"sections": [["CN", "3.5"]],
   "question":
   "Does art. III § 5(b) forbid a house to act on (pass) a non-emergency bill during the first sixty days unless four-fifths of its membership vote otherwise under § 5(c), although (b) does not say \"only\"?",
@@ -697,6 +719,13 @@
   "module": "TxLaw.Rules.IN.InsurancePromptPayment",
   "assumed":
   "Simple interest for both (a) and (c), a 365-day year, fractions of a cent dropped (`interest`, `s060_a`)."},
+ {"sections": [["HS", "174.005"], ["HS", "174.006"]],
+  "question":
+  "In \"an owned or controlled subsidiary or affiliate of\", must an affiliate be owned or controlled by the listed-country organization, or is any affiliate enough?",
+  "name":
+  "TxLaw.Rules.HS.GenomicAct.CaseLaw.ownedOrControlledModifiesAffiliate",
+  "module": "TxLaw.Rules.HS.GenomicAct",
+  "assumed": "It must be owned or controlled (`listed4`)."},
  {"sections": [["GV", "551.045"]],
   "question":
   "If a notice under § 551.045(a) does not clearly identify the emergency or urgent public necessity as (c) requires, is the notice still \"sufficient\" under (a)?",
@@ -943,6 +972,12 @@
   "module": "TxLaw.Rules.Houston.Ch09LandUse",
   "assumed":
   "Both readings are modelled (`mayResume`, `mayResumeHarmonized`); the literal conflict is stated in `discontinued_swallows_twelve_months`."},
+ {"sections": [["CR", "64.01"], ["CR", "64.03"]],
+  "question":
+  "HB 3872 (2017) has no clause saying which motions it applies to. Do its faulty-laboratory rules reach a motion filed before 15 June 2017 and still pending?",
+  "name": "TxLaw.Rules.CR.DnaTesting.CaseLaw.pendingMotions2017",
+  "module": "TxLaw.Rules.CR.DnaTesting",
+  "assumed": "No: like the earlier acts, by the day of filing (`versionOn`)."},
  {"sections": [["LG", "252.0215"]],
   "question":
   "Houston Code §§ 15-82, 15-84(b)(8)d.(i): does an MWSBE that performs exactly half of its work, subcontracting the other half, perform a commercially useful function?",
@@ -1000,6 +1035,13 @@
   "module": "TxLaw.Rules.Houston.Ch17FairHousing",
   "assumed":
   "Both readings are modelled (`exemptLiteral`, `exemptStateReading`)."},
+ {"sections": [["CR", "35.16"]],
+  "question":
+  "After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?",
+  "name": "TxLaw.Rules.CR.AppealsArrestAndStrikes.unlistedUnfitness",
+  "module": "TxLaw.Rules.CR.AppealsArrestAndStrikes",
+  "assumed":
+  "No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992."},
  {"sections": [["BC", "302.060"]],
   "question":
   "Must 75 percent of the firm's contracts be for persons exempt \"under this section\" (other service firms), as written, or exempt under the chapter?",
@@ -1050,6 +1092,13 @@
   "module": "TxLaw.Rules.GV.PromptPaymentAct",
   "assumed":
   "Only a political subdivision's (`S002.a1`, used by `S002.a`); `S002.a1Broad` is the other reading."},
+ {"sections": [["CR", "12.01"], ["CR", "12.02"], ["GV", "311.005"]],
+  "question":
+  "Are the years of arts. 12.01 and 12.02 counted as calendar years (so leap days count) or as a fixed number of days?",
+  "name": "TxLaw.Rules.CR.CriminalLimitations.CaseLaw.calendarYears",
+  "module": "TxLaw.Rules.CR.CriminalLimitations",
+  "assumed":
+  "Calendar years: a period ends on the anniversary, and the next day is the last for presentment (`yearsAfter`, `lastDay`)."},
  {"sections": [["BC", "17.47"]],
   "question":
   "Does the $50,000 limit in § 17.47(e) apply to each penalty order, renewed for violations after an order under (f), or to all violations of one injunction?",
@@ -1203,6 +1252,12 @@
   "module": "TxLaw.Rules.ED.SchoolAttendance",
   "assumed":
   "No: `s92_b` reads \"earned\" as credit actually given (`a1CreditGiven`), so such a student may petition."},
+ {"sections": [["CR", "38.23"]],
+  "question":
+  "May an inventory open a closed container where department policy provides for it? Florida v. Wells allows it under the Fourth Amendment; the plurality in Autran v. State does not under art. I, § 9.",
+  "name": "TxLaw.Rules.CR.StatementsAndSuppression.CaseLaw.inventoryContainers",
+  "module": "TxLaw.Rules.CR.StatementsAndSuppression",
+  "assumed": "No: an inventory never justifies opening a closed container."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 47-61(f)(3): does 'all water supplied under an untreated water supply contract', in the subsection on contract treated water, mean treated water?",
@@ -1372,6 +1427,13 @@
   "name": "TxLaw.Rules.PW.HuntingFishingLicenseFees.CaseLaw.ageReckoning",
   "module": "TxLaw.Rules.PW.HuntingFishingLicenseFees",
   "assumed": "On the birthday (`ageOn`)."},
+ {"sections": [["CP", "129B.001"]],
+  "question":
+  "§ 129B.001(1-a), (4) and (6) each say 'includes', which Gov't Code § 311.005(13) makes a term of enlargement. What outside the listed items is a 'commercial entity' (a government body, a person not doing business), a 'news-gathering organization', or 'sexual material harmful to minors'?",
+  "name": "TxLaw.Rules.CP.AgeVerification.CaseLaw.listsNotClosed",
+  "module": "TxLaw.Rules.CP.AgeVerification",
+  "assumed":
+  "Nothing: `commercialEntity`, `newsGatheringOrganization` and `harmfulToMinors` answer yes only for what is listed."},
  {"sections": [["FI", "342.201"]],
   "question":
   "§ 342.201(a) computes add-on interest 'for the full term of the contract' at so much 'per year'. Is the term measured in whole months (twelfths of a year), and is a fractional cent in the maximum rounded down?",
@@ -1502,7 +1564,8 @@
   "Before September 1, 2021, did 'individual or corporation' reach a limited liability company or a partnership?",
   "name": "TxLaw.Rules.CP.CommonClaims.CaseLaw.oldCorporation",
   "module": "TxLaw.Rules.CP.CommonClaims",
-  "assumed": "No; several courts of appeals so held."},
+  "assumed":
+  "No; several courts of appeals so held. Bohatch v. Butler & Binion, 977 S.W.2d 543 (Tex. 1998), affirmed a § 38.001(8) award against a law firm partnership without discussing the point."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 38-11(c): does each ten days after the deadline count when begun or only when completed?",
@@ -1995,7 +2058,7 @@
   "No: no subdivision applies and `stateFee` and `localFee` return 0."},
  {"sections": [["BC", "503A.003"], ["BC", "503A.007"], ["BC", "503A.006"]],
   "question":
-  "May a genetic testing company disclose results to law enforcement on a warrant, or to its vendors, without the express consent § 503A.003 requires to disclose results \"to another person\"?",
+  "May a genetic testing company disclose results to law enforcement on a warrant, or to its vendors, without the express consent § 503A.003 requires to disclose results \"to another person\"? (§ 503A.001(8)'s \"person\" lists no governmental body, so § 503A.003 may not reach a disclosure to one at all.)",
   "name": "TxLaw.Rules.BC.GeneticTesting.CaseLaw.specificPermissionControls",
   "module": "TxLaw.Rules.BC.GeneticTesting",
   "assumed":
@@ -2218,6 +2281,13 @@
   "module": "TxLaw.Rules.Houston.Ch28MiscOffenses",
   "assumed":
   "A maximum gap: signs no more than 50 feet apart (`fenceStandardsMet`)."},
+ {"sections": [["CR", "38.22"]],
+  "question":
+  "Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?",
+  "name":
+  "TxLaw.Rules.CR.StatementsAndSuppression.CaseLaw.equivocalBeforeDavis",
+  "module": "TxLaw.Rules.CR.StatementsAndSuppression",
+  "assumed": "It stopped questioning, as in Ochoa v. State (1978)."},
  {"sections": [["FA", "85.025"]],
   "question":
   "Given 'Except as otherwise provided by this section' in § 85.025(a), does a date under (a-1)–(a-4) displace (a)'s date even when (a)'s is later (for example an (a-3) date fixed by a SAPCR final order rendered years before the protective order), or does (a)'s date remain a floor?",
@@ -2312,6 +2382,13 @@
   "module": "TxLaw.Rules.LA.ChildLaborHours",
   "assumed":
   "The calendar day the hour falls on, in both (b)(1) and (b)(2) (`s013b1`, `s013b2`, not `s013b1Night`, `s013b2Night`)."},
+ {"sections": [["HS", "174.007"]],
+  "question":
+  "What are \"reasonable encryption methods\" and \"other cybersecurity best practices\", and is \"ensure ... inaccessible\" met by reasonable blocking or only by actual inaccessibility?",
+  "name": "TxLaw.Rules.HS.GenomicAct.CaseLaw.reasonableSecurity",
+  "module": "TxLaw.Rules.HS.GenomicAct",
+  "assumed":
+  "Encryption, an access restriction and some other practice, if present, are not counted as broken; access is judged by what a person abroad can in fact do (`a007b`, `a007c`)."},
  {"sections": [["TN", "541.201"], ["TN", "551.351"]],
   "question":
   "Houston Code § 45-44(d): must the vulnerable road user's traffic violation bear on the incident, or does any violation excuse every § 45-44 offense?",
@@ -2561,6 +2638,13 @@
   "name": "TxLaw.Rules.LG.MunicipalPlatShotClock.CaseLaw.actionBeforeClock",
   "module": "TxLaw.Rules.LG.MunicipalPlatShotClock",
   "assumed": "Yes: `timely` treats any action as in time while no clock runs."},
+ {"sections": [["FA", "54.02"]],
+  "question":
+  "In § 54.02(j)(4)(B)(i), 'new evidence has been found since the 18th birthday of the person': does evidence found on the birthday itself count?",
+  "name": "TxLaw.Rules.FA.JuvenileTransfer.CaseLaw.sinceThe18thBirthday",
+  "module": "TxLaw.Rules.FA.JuvenileTransfer",
+  "assumed":
+  "Yes (`newEvidenceSince18`): 'since the 18th birthday' is every day that is not 'before the 18th birthday', so the birthday and each day after it."},
  {"sections": [["AL", "106.071"], ["GV", "311.014"], ["AL", "1.02"]],
   "question":
   "§ 106.071(h) has a suspension take effect \"on the 11th day after the date the minor is convicted\", and (d)(2) sets its length (\"30 days\" and so on). Is the 11th day itself the first day of the suspension, so that a 30-day suspension after conviction on day c runs from day c + 11 through day c + 40?",
@@ -2765,12 +2849,26 @@
   "module": "TxLaw.Rules.Houston.Ch26Meters",
   "assumed":
   "Not settled; the conflict is stated (`suspension_refund_conflict`)."},
+ {"sections": [["HS", "174.004"], ["HS", "174.010"]],
+  "question":
+  "Is it a violation of the chapter to give a foreign adversary access to Texans' genetic information in a way no operative section names (such as a sale outside bankruptcy to a listed company), given the purpose stated in § 174.004(a)?",
+  "name": "TxLaw.Rules.HS.GenomicAct.CaseLaw.purposeIsNotADuty",
+  "module": "TxLaw.Rules.HS.GenomicAct",
+  "assumed": "No: only §§ 174.005–174.008 can be violated (`violations`)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code §§ 12-6, 12-7: from what date do the August 1 increases run for the fee-schedule amounts of Jones Hall and the Brown Theater, § 12-7(b) naming July 31, 2009 only for the Cullen Theater?",
   "name": "TxLaw.Rules.Houston.Ch12ConventionFacilities.CaseLaw.baseDate",
   "module": "TxLaw.Rules.Houston.Ch12ConventionFacilities",
   "assumed": "The base is an input (`feeAtExecution`)."},
+ {"sections":
+  [["HS", "174.002"], ["HS", "174.005"], ["HS", "174.006"], ["HS", "174.007"]],
+  "question":
+  "15 C.F.R. § 791.4(a)(6) lists a person, the Maduro Regime, not a country. Is Venezuela \"a country that is a foreign adversary\" for domicile, storage and access?",
+  "name": "TxLaw.Rules.HS.GenomicAct.CaseLaw.maduroRegimeNotACountry",
+  "module": "TxLaw.Rules.HS.GenomicAct",
+  "assumed":
+  "No (`adversaryCountry`); the regime itself is \"a foreign adversary\" (`listed1`)."},
  {"sections": [["ED", "25.001"]],
   "question":
   "Is a child who reached the fifth birthday on or just before 1 September 'over five' for § 25.001(b), as (a)'s 'at least five' would suggest, or must the child be older? And under former § 21.031(b), (c), was a person past the twenty-first birthday 'not over' 21?",
@@ -3061,7 +3159,7 @@
   "TxLaw.Rules.BC.DtpaStateEnforcementPenalties.CaseLaw.calendarReckoning",
   "module": "TxLaw.Rules.BC.DtpaStateEnforcementPenalties",
   "assumed":
-  "Yes, for all three (`d_lookbackPoint`, `Date.addMonths`, `ageAtLeast`)."},
+  "Yes, for all three (`d_lookbackPoint`, `plusMonths`, `ageAtLeast`)."},
  {"sections": [["CR", "12.01"]],
   "question":
   "Theft of an estate by its fiduciary, or of government property by a public servant, is named by art. 12.01(2)(A)-(B) (ten years) and is also \"theft\" in (4)(A) (five years), which has no \"except as provided by Subdivision (2)\". Which applies?",
@@ -3077,6 +3175,13 @@
   "module": "TxLaw.Rules.PR.RepairAndDeductRemedies",
   "assumed":
   "The (c) monthly cap less what was already deducted this month (`S0561.i`)."},
+ {"sections": [["CP", "129B.002"], ["CP", "129B.006"]],
+  "question":
+  "§ 129B.006(b)(2) sets the amount for instances 'when the entity retains identifying information'. Do copies kept by a website's verification vendor count against the website, or only against the vendor?",
+  "name": "TxLaw.Rules.CP.AgeVerification.CaseLaw.vendorRetentionPenalty",
+  "module": "TxLaw.Rules.CP.AgeVerification",
+  "assumed":
+  "Not decided by any definition: `penaltyCeiling` adds whatever count the caller attributes to the entity (`PenaltyFacts.retentionInstances`)."},
  {"sections": [["CR", "35.26"], ["CR", "33.01"]],
   "question":
   "For a misdemeanor tried in district court, art. 35.26(a) has the clerk call the first twelve names as the jury, while art. 33.01(b) says the jury is six. Which governs?",
@@ -3402,6 +3507,13 @@
   "module": "TxLaw.Rules.Houston.Ch25ParadesMusicEvents",
   "assumed":
   "No row applies (`exitRow 3000 = none`); a court would likely read the last row as '3,000 and over'."},
+ {"sections": [["PE", "46.01"], ["PE", "31.03"]],
+  "question":
+  "In § 46.01(3)(B), 'a replica of an antique or curio firearm manufactured before 1899', does 'manufactured before 1899' describe the firearm that is copied, or the replica?",
+  "name": "TxLaw.Rules.Theft.CaseLaw.replicaManufacturedBefore1899",
+  "module": "TxLaw.Rules.Theft",
+  "assumed":
+  "The firearm that is copied (`Device.replicaOfOneMade`, `Device.isFirearm`): a modern replica of a pre-1899 firearm is not a firearm unless it uses rim fire or center fire ammunition."},
  {"sections": [["EL", "273.021"], ["GV", "402.151"]],
   "question":
   "Since S.B. 12, does § 273.021(a) reach an election offense defined outside the Election Code, given that it says 'election laws of this state as provided by Subchapter E, Chapter 402' and that subchapter applies to offenses under the Election Code?",
@@ -3445,6 +3557,13 @@
   "module": "TxLaw.Rules.CN.LegislativeVoteThresholds",
   "assumed":
   "One number (`Vote.members`) for all of them, which with no vacancies is the art. III § 2 size, 31 or 150 (`seats`, `full`)."},
+ {"sections": [["PR", "41.001"], ["CN", "16.50"]],
+  "question":
+  "Does the homestead exemption of § 41.001(a), which excepts 'encumbrances properly fixed on homestead property', reach a lien that had attached before the property became homestead?",
+  "name": "TxLaw.Rules.PR.HomesteadSize.CaseLaw.priorEncumbrance",
+  "module": "TxLaw.Rules.PR.HomesteadSize",
+  "assumed":
+  "No: such a lien may be enforced whether or not § 41.001(b) lists what it secures (`s41001a` with a `Timing` whose lien attached first)."},
  {"sections": [["ED", "25.112"]],
   "question":
   "For § 25.112(e)(2), is a school day in the (a)(1) or (a)(2) window, when the limit 'does not apply', a day the district 'exceeds the limit in Subsection (a)'?",
@@ -3614,6 +3733,12 @@
   "module": "TxLaw.Rules.PR.HomesteadSize",
   "assumed":
   "Only (A)-(E); police and fire protection may come from any provider (`s41002c2`)."},
+ {"sections": [["HS", "174.003"]],
+  "question":
+  "Does \"in this state\" ask that the research or testing be done in Texas, or does an out-of-state laboratory that sells tests to Texans and sequences their samples elsewhere conduct testing \"in this state\"?",
+  "name": "TxLaw.Rules.HS.GenomicAct.CaseLaw.workMustBeInTexas",
+  "module": "TxLaw.Rules.HS.GenomicAct",
+  "assumed": "The work must be done in Texas (`Entity.genomeWorkInTexas`)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code §§ 40-46(c), 40-344: what does § 40-55 ('Required'), the private street work permit requirement, say, and is its violation punished under § 1-6?",
@@ -3737,6 +3862,12 @@
   "module": "TxLaw.Rules.TN.DrivingWhileLicenseInvalid",
   "assumed":
   "The offense prosecuted; only (c)'s carve-out for suspensions applies (`d`)."},
+ {"sections": [["PW", "31.106"]],
+  "question":
+  "Under § 31.106(a)(4), is a personal watercraft exactly 50 feet from another vessel, person, object or shore 'within 50 feet' of it?",
+  "name": "TxLaw.Rules.PW.BoatOperatorAgeAndEducation.CaseLaw.within50Feet",
+  "module": "TxLaw.Rules.PW.BoatOperatorAgeAndEducation",
+  "assumed": "Yes: exactly 50 feet is within (`within50ft`)."},
  {"sections": [["PE", "12.42"], ["PE", "12.04"]],
   "question":
   "In former § 12.42(a) (1996–2011), does \"felony\" in (a)(2) and (a)(3) include a state jail felony, which § 12.04 classifies as a felony and former (e) did not bar from (a)?",
@@ -3931,6 +4062,13 @@
   "module": "TxLaw.Rules.PW.OysterLocationLeases",
   "assumed":
   "From the due date of the fee the penalty is charged on (`d17_terminated`)."},
+ {"sections": [["HS", "174.010"], ["HS", "174.011"]],
+  "question":
+  "What is \"each violation\": each product, dataset, resident, record, access or day?",
+  "name": "TxLaw.Rules.HS.GenomicAct.CaseLaw.countingViolations",
+  "module": "TxLaw.Rules.HS.GenomicAct",
+  "assumed":
+  "One for each forbidden product, each duty broken for each holding, each forbidden transfer and each uncertified year (`violations`)."},
  {"sections": [["EL", "84.012"], ["EL", "82.003"]],
   "question":
   "Before S.B. 1, could an early voting clerk send an unrequested application to voters 65 or older, all of whom are eligible to vote by mail? Hollins stated its holding for any voter who had not requested one, and also said the clerk's mailing to voters 65 and older was not before the Court.",
@@ -4066,6 +4204,14 @@
   "module": "TxLaw.Rules.CR.FineDischargeCredits",
   "assumed":
   "Two credits: $150 toward the fine and $150 toward the costs (`bOwed`), as the words name two credits and Gov't Code 311.021(2) presumes every provision effective."},
+ {"sections": [["BC", "17.50"]],
+  "question":
+  "In § 17.50(b)(1), is 'not more than three times the amount of' damages a ceiling on the whole award, or on damages added on top of the actual damages? Tony Gullo v. Chapa (Tex. 2006) capped additional damages at three times economic damages; Valencia (Tex. 1985, on the 1979 text) and Gunn Infiniti v. O'Byrne (Tex. 1999) treated three times as the total.",
+  "name":
+  "TxLaw.Rules.BC.DtpaDamagesAndNotice.CaseLaw.multipleIsTotalOrAdditional",
+  "module": "TxLaw.Rules.BC.DtpaDamagesAndNotice",
+  "assumed":
+  "The total, under both texts (`maxAward`, `discretionary1979`); `maxAwardAdditive` is today's text on the other reading."},
  {"sections": [["TX", "312.204"]],
   "question":
   "Houston Code § 44-127(g)–(k): when a project falls under more than one of the special economic qualifications (enterprise zone, complete community, qualifying census tract, research and development), must it meet all of them or any one?",
@@ -4343,6 +4489,12 @@
   "name": "TxLaw.Rules.TN.DrivingWhileLicenseInvalid.CaseLaw.fOrF2Governs",
   "module": "TxLaw.Rules.TN.DrivingWhileLicenseInvalid",
   "assumed": "(f-2), the specific provision: Class A (`grade`)."},
+ {"sections": [["HS", "174.007"]],
+  "question":
+  "§ 174.007(d) says \"this section does not apply to the storage of\" study data under 28 C.F.R. Part 202. Does that lift the access duty of (c), or only the storage rules of (a) and (b)?",
+  "name": "TxLaw.Rules.HS.GenomicAct.CaseLaw.studyExceptionLiftsAccessDuty",
+  "module": "TxLaw.Rules.HS.GenomicAct",
+  "assumed": "All of the section, (c) included (`breaches007`)."},
  {"sections": [["PE", "21.15"]],
   "question":
   "Under the 2007 text, can a person be punished under (b)(3) for promoting an image whose taking (b)(1) could not constitutionally punish?",
@@ -4652,6 +4804,13 @@
   "module": "TxLaw.Rules.PE.RepeatFelonyOffenders",
   "assumed":
   "(d) gives way whenever (c)(2)'s conditions are met, but to (c)(4) only where (c)(4) itself governs (`S42.d`)."},
+ {"sections": [["PE", "29.02"]],
+  "question":
+  "Must the violence or threat be for the purpose of the theft, or is it enough that it happens in the course of the theft while the actor intends to obtain or keep the property?",
+  "name": "TxLaw.Rules.PE.RobberyAndBurglary.CaseLaw.violenceForTheTheft",
+  "module": "TxLaw.Rules.PE.RobberyAndBurglary",
+  "assumed":
+  "It is enough (`theftNexus`): the words of § 29.02(a) name no purpose for the violence, and Sorrells v. State, 343 S.W.3d 152 (Tex. Crim. App. 2011), holds that whether the assault was meant to facilitate the theft is not itself an element."},
  {"sections": [["CN", "1.32"]],
   "question":
   "Does Obergefell make § 32 unenforceable as to conduct before 26 June 2015?",
@@ -4756,6 +4915,13 @@
   "name": "TxLaw.Rules.TN.AutomatedMotorVehicles.CaseLaw.hearingWithoutReview",
   "module": "TxLaw.Rules.TN.AutomatedMotorVehicles",
   "assumed": "Yes (`hearingAvailable`)."},
+ {"sections": [["HS", "174.005"]],
+  "question":
+  "Does an entity \"use\" a genome sequencer or software when a contract laboratory or cloud service runs it on the entity's samples or data? (§ 174.007(b) names storage through a contractor; § 174.005 says nothing about one.)",
+  "name": "TxLaw.Rules.HS.GenomicAct.CaseLaw.useThroughContractor",
+  "module": "TxLaw.Rules.HS.GenomicAct",
+  "assumed":
+  "No: only the entity's own use (`Conduct.products`); a contractor that does the work in Texas is covered in its own right."},
  {"sections": [["UT", "121.206"]],
   "question":
   "Does § 121.206(b-1), 'notwithstanding Subsection (b)', displace (b)'s $2 million cap on a related series of violations for rules adopted under § 121.2015(a)(3), or only (b)'s $200,000 per-violation cap?",
@@ -4943,6 +5109,12 @@
   "module": "TxLaw.Rules.CR.HabeasCorpus",
   "assumed":
   "No: it is read as art. 11.07 § 4(b), unavailable only if neither recognized nor reasonably formulable."},
+ {"sections": [["HS", "174.011"], ["HS", "174.006"]],
+  "question":
+  "Is a person harmed by a sale of her data in bankruptcy harmed by its \"storage or use\", so that she may sue under § 174.011?",
+  "name": "TxLaw.Rules.HS.GenomicAct.CaseLaw.transferIsUse",
+  "module": "TxLaw.Rules.HS.GenomicAct",
+  "assumed": "Yes (`storageOrUse`)."},
  {"sections": [["PW", "31.106"], ["PW", "31.107"]],
   "question":
   "Under §§ 31.106(a)(5) and 31.107, when does a person born on February 29 reach a given age in a common year: on February 28 or on March 1?",
@@ -5263,7 +5435,7 @@
   "name": "TxLaw.Rules.EL.MailBallotEligibility.CaseLaw.businessDayMeaning",
   "module": "TxLaw.Rules.EL.MailBallotEligibility",
   "assumed":
-  "Every day that is not a Saturday, Sunday, or legal state or national holiday (`businessDaysBetween`, `s84_007c_lastDay`)."},
+  "Every day that is not a Saturday, Sunday, or legal state or national holiday (`closed`: Core's `isBusinessDay`, used by `s84_007b1` and `s84_007c_lastDay`)."},
  {"sections": [["LA", "207.021"]],
   "question":
   "Is the 'waiting period of at least seven consecutive days' of § 207.021(a)(8) met by one 'waiting period week' that (b) lets count, or can it require more than one week, each tested under (b)?",
@@ -5545,7 +5717,8 @@
   "name":
   "TxLaw.Rules.SD.HospitalDistrictNoticeAndMaturityTemplate.CaseLaw.effectiveOnAdoptionDay",
   "module": "TxLaw.Rules.SD.HospitalDistrictNoticeAndMaturityTemplate",
-  "assumed": "On the day of adoption (`e1005` allows `adoptionDay ≤ day`)."},
+  "assumed":
+  "On the day of adoption (`e1005` allows a day of adoption `≤ day`)."},
  {"sections":
   [["PE", "31.04"], ["PE", "1.05"], ["GV", "311.014"], ["GV", "311.026"]],
   "question":
@@ -5737,6 +5910,13 @@
   "module": "TxLaw.Rules.PE.RepeatFelonyOffenders",
   "assumed":
   "Yes, by the words \"punished under\" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e)."},
+ {"sections": [["CR", "38.23"], ["CR", "18.16"]],
+  "question":
+  "Art. 18.16 speaks of seizing stolen property. Does it also let an officer open a vehicle he has reasonable ground to believe stolen?",
+  "name":
+  "TxLaw.Rules.CR.StatementsAndSuppression.CaseLaw.stolenPropertySearch",
+  "module": "TxLaw.Rules.CR.StatementsAndSuppression",
+  "assumed": "Yes, as in Taylor v. State (1967)."},
  {"sections": [["UT", "122.205"]],
   "question":
   "Is the § 122.205 interest at '12 percent a year' simple or compound, on what day-count basis, and does it run on penalties as well as on the tax?",
@@ -5751,6 +5931,13 @@
   "TxLaw.Rules.FA.ProtectiveOrderDuration.CaseLaw.statedOverTwoYearsWithoutFinding",
   "module": "TxLaw.Rules.FA.ProtectiveOrderDuration",
   "assumed": "It is effective for two years from issuance (`a`)."},
+ {"sections": [["CR", "38.23"]],
+  "question":
+  "From what day does a failure of Miranda warnings alone stop excluding, under art. 38.23, what was got by the questioning?",
+  "name": "TxLaw.Rules.CR.StatementsAndSuppression.CaseLaw.unwarnedBeforeBaker",
+  "module": "TxLaw.Rules.CR.StatementsAndSuppression",
+  "assumed":
+  "From 1997, the year of Baker v. State (its day is not used; 1 January stands for it); before, such evidence is excluded, as in Ancira v. State (1974)."},
  {"sections": [["BC", "17.505"]],
   "question":
   "In § 17.505(e), does notice 'served in compliance with Subsection (a)' mean a notice with (a)'s contents (written, reasonable detail, amounts), since (a)'s 60-days-before-suit timing cannot be met after suit is filed; and can a pre-suit notice that met (a) serve as that notice?",
@@ -5982,7 +6169,7 @@
   "TxLaw.Rules.CR.CommunitySupervisionPeriods.CaseLaw.juryCaseFiveYearFloor",
   "module": "TxLaw.Rules.CR.CommunitySupervisionPeriods",
   "assumed":
-  "No: `minJury` is the (d)(1) minimum alone, so a third degree felony described by 42A.453(b) has a two-year floor on a jury recommendation."},
+  "No: `minJury` is the (d)(1) minimum alone, so a third degree felony described by 42A.453(b) has a two-year floor on a jury recommendation. Against it: Mayes v. State (Tex. Crim. App. 2011), applying former art. 42.12, stated a five-year minimum for a jury recommendation without discussing this point."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 28-1: is obstructing a ditch 'the dumping of refuse' under Local Government Code § 54.001(b)(2), so that the $4,000 maximum may stand?",
@@ -6519,6 +6706,14 @@
   "module": "TxLaw.Rules.Houston.Ch42LotsReserves",
   "assumed":
   "Both readings are modelled (`specialMinListed`, `specialMinAllLots`)."},
+ {"sections":
+  [["PE", "12.42"], ["PE", "12.425"], ["PE", "12.35"], ["PE", "12.46"]],
+  "question":
+  "May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?",
+  "name": "TxLaw.Rules.PE.RepeatFelonyOffenders.CaseLaw.oneConvictionTwoUses",
+  "module": "TxLaw.Rules.PE.RepeatFelonyOffenders",
+  "assumed":
+  "No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken."},
  {"sections": [["AG", "134.023"], ["AG", "134.020"]],
   "question":
   "Is violating a rule adopted under § 134.020(a) a violation \"of Section 134.020\" made Class B by § 134.023(b), or a rule violation left at Class C by § 134.023(a)?",
@@ -6623,6 +6818,13 @@
   "module": "TxLaw.Rules.Houston.Ch33Trees",
   "assumed":
   "From the first certificate issued (`deathDefense`), which can open the defense before § 33-138(a)'s duty ends."},
+ {"sections": [["CR", "11.071"], ["CR", "11.07"]],
+  "question":
+  "May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?",
+  "name": "TxLaw.Rules.CR.HabeasCorpus.representedOnNewBasis",
+  "module": "TxLaw.Rules.CR.HabeasCorpus",
+  "assumed":
+  "No: a claim that has been presented is not one that \"ha[s] not been\" presented."},
  {"sections": [["IN", "542A.007"], ["IN", "542A.003"], ["IN", "542A.005"]],
   "question":
   "Does the § 542A.007(a)(3)(A) divisor, the amount alleged 'in a notice given under this chapter', include an amount stated in a notice given late (fewer than 61 days before suit under § 542A.003(a), or after suit is filed)?",
@@ -6639,6 +6841,12 @@
   "module": "TxLaw.Rules.FI.LicenseFeeLapseTemplate",
   "assumed":
   "Delinquency means unpaid after the 30th day before expiry, beginning the next day; a notice given earlier, or after payment, does not start the 16 days (`noticeEffective`)."},
+ {"sections": [["PE", "30.02"], ["PE", "6.02"]],
+  "question": "In a burglary under § 30.02(a)(3), is a reckless entry enough?",
+  "name": "TxLaw.Rules.PE.RobberyAndBurglary.CaseLaw.mentalStateForEntry",
+  "module": "TxLaw.Rules.PE.RobberyAndBurglary",
+  "assumed":
+  "Yes, as § 6.02(c) is written (`s3002a3`). Day v. State, 532 S.W.2d 302 (Tex. Crim. App. 1976), n.1, says the entry must be knowing or intentional. Later authority was not checked."},
  {"sections": [["TN", "541.201"]],
   "question":
   "Houston Code § 45-38(a): does 'in a business district' qualify a vehicle emerging from an alley or driveway onto a two-way street, or only one turning in?",
@@ -6908,6 +7116,13 @@
   "module": "TxLaw.Rules.Houston.Ch19Floodplain",
   "assumed":
   "The $2,000 ceiling is modelled as written (`fineRange`); its validity is not decided."},
+ {"sections": [["PW", "42.001"], ["PW", "46.0011"], ["GV", "311.014"]],
+  "question":
+  "How are the 'more than six months immediately before applying' of §§ 42.001(1)(A) and 46.0011(1)(A) counted: forward from the day residence began, as Gov't Code § 311.014(c) counts months, or back from the day of applying? The two differ around the ends of months.",
+  "name": "TxLaw.Rules.PW.HuntingFishingLicenseFees.CaseLaw.sixMonthsResidence",
+  "module": "TxLaw.Rules.PW.HuntingFishingLicenseFees",
+  "assumed":
+  "Forward from the day residence began; the individual is a resident when applying after the day the six months end (`residedMoreThanSixMonths`)."},
  {"sections": [["ES", "201.002"]],
   "question":
   "In § 201.002(b)(3), the spouse takes \"a life estate in one-third of the person's land, with the remainder descending to the person's child or children\": is \"the remainder\" the rest of the land (the other two-thirds in fee, plus the remainder after the life estate), or only the remainder interest following the life estate in that third?",
@@ -7189,6 +7404,13 @@
   "module": "TxLaw.Rules.SD.DistrictBondPreconditionsTemplate",
   "assumed":
   "Yes: `s905_1Biii` fails when the analysis has fewer years than `bondLife`."},
+ {"sections": [["BC", "503A.006"]],
+  "question":
+  "Is marketing on a person's genetic data a use \"for a purpose other than the primary purpose\" of the testing product, so that § 503A.006(a)(1)(B) asks a separate express consent, whether the company or a third party markets? And are the customized offers that subsection (b) takes out of \"marketing\" such a use too?",
+  "name": "TxLaw.Rules.BC.GeneticTesting.CaseLaw.marketingIsSecondaryUse",
+  "module": "TxLaw.Rules.BC.GeneticTesting",
+  "assumed":
+  "Marketing on the data is such a use (`needsSeparateExpress`); the first-party content of (b) is not."},
  {"sections":
   [["LA", "51.031"], ["LA", "51.014"], ["LA", "51.011"], ["GV", "311.021"]],
   "question":
@@ -7433,7 +7655,8 @@
   "Can a single act or omission be 'conduct' that endangers under (b)(1)(E)?",
   "name": "TxLaw.Rules.CP.CommonClaims.CaseLaw.singleActEndangers",
   "module": "TxLaw.Rules.CP.CommonClaims",
-  "assumed": "No: a course of conduct, at least two acts, is required."},
+  "assumed":
+  "No: a course of conduct, at least two acts, is required. The words 'engaged in conduct' state no number; this is a gloss. In re C.E. (Tex. 2024) upheld (E) on an inflicted skull fracture with surrounding evidence, including later rough handling, and did not say that one act is enough."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 47-136: does 'the same as provided in sections 47-70(e) and 47-70(f)' mean the § 47-70(d) restoration fee, or the reclosing fee and penalties for unauthorized restoration in § 47-70(e)?",
@@ -7750,6 +7973,13 @@
   "module": "TxLaw.Rules.EL.VoterEligibility",
   "assumed":
   "Yes: the registrar asks about eligibility on the § 13.143(a) effective date (the reading recorded at `b_admits_whom_a_excludes`)."},
+ {"sections": [["TX", "11.13"], ["CP", "129.001"], ["FA", "1.104"]],
+  "question":
+  "§ 11.13(a)-(c) give exemptions to an 'adult' without defining the word. Is an adult a person 18 or older (the age of majority, Civil Practice and Remedies Code § 129.001), and is a younger person who is married (Family Code § 1.104, 'the capacity and power of an adult') or whose disabilities of minority were removed an adult for this section?",
+  "name": "TxLaw.Rules.TX.ResidenceHomesteadExemption.CaseLaw.adultIsEighteen",
+  "module": "TxLaw.Rules.TX.ResidenceHomesteadExemption",
+  "assumed":
+  "An adult is a person 18 or older, and no one younger is (`Claimant.adult`)."},
  {"sections": [["FI", "341.203"]],
   "question":
   "§ 341.203(a)(2) says to compute 'the percentage of change' of the quotient in (a)(1), and (a)(4) multiplies the reference amount by the result. Is that the quotient expressed in percent (an index at 7.234 times the base gives 720 percent), or the literal percentage of change (620 percent, which would put a bracket below its reference amount)?",
@@ -8658,7 +8888,7 @@
   "name": "TxLaw.Rules.SD.HospitalDistrictLimits.CaseLaw.leapDayAnniversary",
   "module": "TxLaw.Rules.SD.HospitalDistrictLimits",
   "assumed":
-  "February 28: an anniversary is 12 months per year computed under § 311.014(c) (`Date.addYears` in `c207` and `b304MayHoldAgain`), not March 1 (`b304MayHoldAgainRollForward`)."},
+  "February 28: an anniversary is 12 months per year computed under § 311.014(c) (`yearsAfter` in `c207` and `b304MayHoldAgain`), not March 1 (`b304MayHoldAgainRollForward`)."},
  {"sections": [["TN", "601.072"]],
   "question":
   "When a policy excludes 'the first $250 of liability' under § 601.072(b)(1) or (b)(3) (or the first $500 under (b)(2)), is that amount taken off the insured's liability before the (a-1) limit applies, or off the limit itself (so a minimum policy pays at most $29,750 for one person)?",
@@ -8732,6 +8962,12 @@
   "module": "TxLaw.Rules.LA.PaydayLawDeadlines",
   "assumed":
   "No: (b) names a payday, not a period of days, so the payday itself is the deadline (`s014b`)."},
+ {"sections": [["HS", "174.002"]],
+  "question":
+  "\"formed, incorporated, or registered and headquartered\": must an organization be headquartered in the country where it is formed or incorporated, or does formation or incorporation alone give a domicile?",
+  "name": "TxLaw.Rules.HS.GenomicAct.CaseLaw.domicileClauseA",
+  "module": "TxLaw.Rules.HS.GenomicAct",
+  "assumed": "Headquarters must be there too (`d002_2A`)."},
  {"sections": [["FA", "8.055"]],
   "question":
   "When operating expenses and mortgage payments exceed rent, does the negative 'net rental income' of § 8.055(a-1)(1)(D) reduce the obligor's other gross income?",

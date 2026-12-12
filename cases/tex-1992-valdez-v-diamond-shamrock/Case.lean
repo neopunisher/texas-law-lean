@@ -22,7 +22,7 @@ def filed : PR.MechanicsLienDeadlines.Date := { year := 1986, month := 9, day :=
 #rules valdez
 
 #claim "Valdez timely filed a mechanic's lien affidavit to perfect his lien on September 16, 1986" :
-  filed.le (PR.MechanicsLienDeadlines.S003.e PR.MechanicsLienDeadlines.noHolidays
+  filed.le (PR.MechanicsLienDeadlines.S003.e noHolidays
     (PR.MechanicsLienDeadlines.S052.derivative valdez)) = true
 
 end Cases.ValdezVDiamondShamrock

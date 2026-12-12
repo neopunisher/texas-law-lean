@@ -42,7 +42,7 @@ Results checked:
   collision (before 1997). `Day` cannot express days before 2000, so the
   `#date` is 1 January 2000; the amendment list therefore omits any change
   between the collision and 2000.
-- `licensedServer := true`: the opinion says 7-Eleven "is a provider of
+- `trade := .licensee`: the opinion says 7-Eleven "is a provider of
   alcohol, as defined in section 2.01" (a licensed retailer).
 - `actorAge := 21`: 7-Eleven is a corporation; the field matters only to
   §§ 106.06 and 2.02(c), which concern minors and do not apply (recipient 25).

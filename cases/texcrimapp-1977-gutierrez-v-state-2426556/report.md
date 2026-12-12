@@ -43,11 +43,9 @@ Facts as formalized:
   burglaryIntent := TxLaw.Rules.CR.CriminalLimitations.BurglaryIntent.other,
   estateFiduciary := false,
   publicServant := false,
-  victimChild := false,
-  victimElderly := false,
+  victimAge := none,
   victimDisabled := false,
-  victimUnder17 := false,
-  partnerUnder18 := false,
+  partnerAge := none,
   familyOrDating := false,
   professional := false,
   formerSexOffense := false,
@@ -55,10 +53,10 @@ Facts as formalized:
 ```
 ```lean
 -- possible : CR.CriminalLimitations.Dates
-{ committed := 716362,
-  victim18 := 0,
-  discovered := 716362,
-  presented := 718184,
+{ committed := date 1961 7 1,
+  victim18 := date 0 3 1,
+  discovered := date 1961 7 1,
+  presented := date 1966 6 27,
   absentDays := 0,
   pendingDays := 0,
   bothDays := 0,
@@ -67,6 +65,11 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
+| `CriminalLimitations.under17` | `false` | 12.01(5): "the investigation of the offense shows that the victim is younger than 17 years of age at the time the offense is committed". |
+| `CriminalLimitations.child` | `false` | "Child" in "injury to a child under Section 22.04" and "abandoning or endangering a child": "a person 14 years of age or younger", Penal Code § 22.04(c)(1), which § 22.041(a)(2) adopts. 12.01(7)(A), (7)(C) |
+| `CriminalLimitations.traffickedChild` | `false` | "Child" in "trafficking of a child under Section 20A.02(a)(5) or (6)": "a person younger than 18 years of age", Penal Code § 20A.01(1). 12.01(6)(A) |
+| `CriminalLimitations.elderly` | `false` | "Elderly individual": "a person 65 years of age or older", Penal Code § 22.04(c)(2), which § 22.041(a)(2) adopts. 12.01(2)(D), (4)(D), (4)(E) |
+| `CriminalLimitations.partnerUnder18` | `false` | 12.01(7)(B): the investigation shows the person married "is younger than 18 years of age at the time the offense is committed". |
 | `CriminalLimitations.s1A` | `false` | 12.01(1)(A): "murder and manslaughter". **A choice:** capital murder is counted, because Penal Code § 19.03(a) defines it as committing murder plus more. |
 | `CriminalLimitations.s1B` | `false` | 12.01(1)(B): sexual assault under § 22.011(a)(2), aggravated under § 22.021(a)(1)(B). |
 | `CriminalLimitations.s1C` | `false` | 12.01(1)(C): "sexual assault, if" the DNA condition of (i) or the five victims of (ii). |
@@ -86,9 +89,9 @@ Facts as formalized:
 | `CriminalLimitations.s5A` | `false` | 12.01(5)(A): victim younger than 17; kidnapping under § 20.03 or aggravated under § 20.04. |
 | `CriminalLimitations.s5B` | `false` | 12.01(5)(B): victim younger than 17; "subject to Subdivision (1)(L), burglary" with intent to commit an offense described by (1)(B), (1)(D) or (5)(A). |
 | `CriminalLimitations.sub5` | `false` | 12.01(5): either paragraph. |
-| `CriminalLimitations.s7A` | `false` | 12.01(7)(A): "injury to a child under Section 22.04". `!f.victimElderly` excludes only facts § 22.04(c) makes impossible (a child who is also elderly). |
+| `CriminalLimitations.s7A` | `false` | 12.01(7)(A): "injury to a child under Section 22.04". |
 | `CriminalLimitations.s7B` | `false` | 12.01(7)(B): bigamy, if the person married is "younger than 18 years of age". |
-| `CriminalLimitations.s7C` | `false` | 12.01(7)(C): "abandoning or endangering a child" (§ 22.041, whose title it repeats); `!f.victimElderly` as in `s7A`. |
+| `CriminalLimitations.s7C` | `false` | 12.01(7)(C): "abandoning or endangering a child" (§ 22.041, whose title it repeats). |
 | `CriminalLimitations.sub7` | `false` | 12.01(7): any of (A)–(C). |
 | `CriminalLimitations.s2A` | `false` | 12.01(2)(A): theft of an estate by its fiduciary. |
 | `CriminalLimitations.s2B` | `false` | 12.01(2)(B): theft by a public servant of government property. |

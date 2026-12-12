@@ -9,8 +9,8 @@ other prohibitions of § 2154.251(a), with the grade § 2154.303 gives a
 violation of them. Written from the official text as downloaded (current
 through 2025): types, then the text clause by clause, then statements and proofs.
 
-Dates are year, month, day. A sale also carries the minute of the day, which
-only (g-1) needs. Distances are in whole feet and miles; money in cents.
+Dates are `Day`s (`date 2026 7 4`). A sale also carries the minute of the day,
+which only (g-1) needs. Distances are in whole feet and miles; money in cents.
 
 **The printed § 2154.202 has two subsections (g).** Both list June 24 – July 4,
 December 20 – January 1 and the May 1 – 5 border period. The first also lists
@@ -55,37 +55,16 @@ open TxLaw.Rules
 
 /-! ## 1. Types -/
 
-/-- A calendar date. Nothing here checks that the day exists in the month;
-theorems that need it say so. -/
-structure Date where
-  year : Nat
-  month : Nat
-  day : Nat
-  deriving DecidableEq, Repr
-
-/-- Month and day as one number, `MMDD`: orders dates within a year. -/
-def Date.md (d : Date) : Nat := d.month * 100 + d.day
-
-/-- Year, month and day as one number, `YYYYMMDD`: orders dates when month ≤ 12 and day ≤ 31. -/
-def Date.key (d : Date) : Nat := d.year * 10000 + d.month * 100 + d.day
-
-/-- Day count (proleptic Gregorian; day 0 is 1 March of year 0). Needed only
-where the text counts days ("five days before"). The civil-from-days count of
-H. Hinnant without the 1970 offset. -/
-def Date.ord (d : Date) : Nat :=
-  let y := if d.month ≤ 2 then d.year - 1 else d.year
-  let yoe := y % 400
-  let mp := if d.month ≤ 2 then d.month + 9 else d.month - 3
-  let doy := (153 * mp + 2) / 5 + d.day - 1
-  (y / 400) * 146097 + (yoe * 365 + yoe / 4 - yoe / 100 + doy)
-
-/-- Day of the week, 0 = Sunday, 1 = Monday, …, 6 = Saturday. Day 0 of `ord` was a Wednesday. -/
-def Date.weekday (d : Date) : Nat := (d.ord + 3) % 7
+/-- Month and day as one number, `MMDD`: orders days within a year. The periods
+of (g) and (h) are named by month and day and recur every year. -/
+def md (d : Day) : Nat :=
+  let (_, m, dd) := d.ymd
+  m * 100 + dd
 
 /-- One sale. -/
 structure Sale where
   /-- The day of the sale. § 2154.202(g), (g-1), (h) -/
-  date : Date
+  date : Day
   /-- Minutes after midnight, 0–1439; minute `m` is the minute starting at `m`.
   Only (g-1) states times of day. -/
   minute : Nat := 720
@@ -117,9 +96,9 @@ structure Place where
 they are fixed; they are facts here. `none` means not given. -/
 structure Calendar where
   /-- "Lunar New Year". (g)(4) of the second (g) -/
-  lunarNewYear : Option Date := none
+  lunarNewYear : Option Day := none
   /-- "the first day of Diwali" and "the last day of Diwali". (h)(4) -/
-  diwali : Option (Date × Date) := none
+  diwali : Option (Day × Day) := none
   deriving DecidableEq, Repr
 
 /-- Two readings of "ending at midnight on D". -/
@@ -131,7 +110,7 @@ inductive Midnight where
   deriving DecidableEq, Repr
 
 /-- A period "beginning" on `start` and "ending at midnight on" `stop`, in any
-day numbering (`md` within a year, or `ord`). -/
+day numbering (`md` within a year, or `Day.n`). -/
 def through (r : Midnight) (start stop x : Nat) : Bool :=
   start ≤ x && match r with
     | .endOfDay => x ≤ stop
@@ -142,33 +121,39 @@ def through (r : Midnight) (start stop x : Nat) : Bool :=
 /-- (b): "a retail fireworks permit fee in an amount not to exceed $20". -/
 def b (feeCents : Nat) : Bool := feeCents ≤ 20_00
 
-/-- (e): "A retail fireworks permit expires on January 31 each year".
+/-- (e): "A retail fireworks permit expires on January 31 each year": the year
+of that January 31, from the year and month of issue.
 **A choice:** a permit expires on the first January 31 on or after the day of
 issue, so one issued on January 31 expires that same day. Whether a permit is
 still good during January 31 itself is not decided here. -/
-def e (issued : Date) : Date :=
-  if issued.month = 1 then ⟨issued.year, 1, 31⟩ else ⟨issued.year + 1, 1, 31⟩
+def expiryYear (issuedYear issuedMonth : Nat) : Nat :=
+  if issuedMonth = 1 then issuedYear else issuedYear + 1
+
+/-- (e): the day a permit issued on `issued` expires: January 31 of `expiryYear`. -/
+def e (issued : Day) : Day :=
+  let (y, m, _) := issued.ymd
+  date (expiryYear y m) 1 31
 
 /-! ### The first subsection (g): June 14–19 -/
 
 /-- First (g)(1): "beginning June 14 and ending at midnight on June 19 in a
 county in which the commissioners court … has approved the sale". -/
 def gA1 (r : Midnight) (p : Place) (s : Sale) : Bool :=
-  p.approvedJune && through r 614 619 s.date.md
+  p.approvedJune && through r 614 619 (md s.date)
 
 /-- First (g)(2): "beginning June 24 and ending at midnight on July 4". -/
-def gA2 (r : Midnight) (s : Sale) : Bool := through r 624 704 s.date.md
+def gA2 (r : Midnight) (s : Sale) : Bool := through r 624 704 (md s.date)
 
 /-- First (g)(3): "beginning December 20 and ending at midnight on January 1
 of the following year". -/
 def gA3 (r : Midnight) (s : Sale) : Bool :=
-  1220 ≤ s.date.md || through r 101 101 s.date.md
+  1220 ≤ md s.date || through r 101 101 (md s.date)
 
 /-- First (g)(4): "beginning May 1 and ending at midnight on May 5 if … not
 more than 150 miles from the Texas-Mexico border and … in a county in which the
 commissioners court … has approved the sale". -/
 def gA4 (r : Midnight) (p : Place) (s : Sale) : Bool :=
-  p.milesFromBorder ≤ 150 && p.approvedMay && through r 501 505 s.date.md
+  p.milesFromBorder ≤ 150 && p.approvedMay && through r 501 505 (md s.date)
 
 /-- The first (g): "may sell fireworks only to the public, and only during"
 (g)(1)–(4). -/
@@ -178,24 +163,24 @@ def gA (r : Midnight) (p : Place) (s : Sale) : Bool :=
 /-! ### The second subsection (g): Lunar New Year -/
 
 /-- Second (g)(1): "beginning June 24 and ending at midnight on July 4". -/
-def gB1 (r : Midnight) (s : Sale) : Bool := through r 624 704 s.date.md
+def gB1 (r : Midnight) (s : Sale) : Bool := through r 624 704 (md s.date)
 
 /-- Second (g)(2): "beginning December 20 and ending at midnight on January 1
 of the following year". -/
 def gB2 (r : Midnight) (s : Sale) : Bool :=
-  1220 ≤ s.date.md || through r 101 101 s.date.md
+  1220 ≤ md s.date || through r 101 101 (md s.date)
 
 /-- Second (g)(3): May 1 – 5, "not more than 150 miles from the Texas-Mexico
 border" and county approval. -/
 def gB3 (r : Midnight) (p : Place) (s : Sale) : Bool :=
-  p.milesFromBorder ≤ 150 && p.approvedMay && through r 501 505 s.date.md
+  p.milesFromBorder ≤ 150 && p.approvedMay && through r 501 505 (md s.date)
 
 /-- Second (g)(4): "beginning five days before Lunar New Year and ending at
 midnight on Lunar New Year in a county in which the commissioners court … has
 approved the sale". -/
 def gB4 (r : Midnight) (p : Place) (c : Calendar) (s : Sale) : Bool :=
   p.approvedLunar && match c.lunarNewYear with
-    | some l => through r (l.ord - 5) l.ord s.date.ord
+    | some l => through r (l.minus 5).n l.n s.date.n
     | none => false
 
 /-- The second (g): "only to the public, and only during" (g)(1)–(4). -/
@@ -211,24 +196,25 @@ period runs from the minute labelled 12:01 a.m. through the minute labelled
 11:59 p.m. (minutes 1 to 1439), the usual way of writing "the whole day" while
 leaving the midnight minute out. `g_1Instant` reads them as instants instead. -/
 def g_1 (s : Sale) : Bool :=
-  s.toPublic && s.date == ⟨2026, 7, 5⟩ && 1 ≤ s.minute && s.minute ≤ 1439
+  s.toPublic && s.date == date 2026 7 5 && 1 ≤ s.minute && s.minute ≤ 1439
 
 /-- (g-1) with its clock times read as instants: from the instant 12:01 a.m. to
 the instant 11:59 p.m., so the minute starting at 11:59 p.m. is outside it
 (minutes 1 to 1438). Not used by `allowed`. -/
 def g_1Instant (s : Sale) : Bool :=
-  s.toPublic && s.date == ⟨2026, 7, 5⟩ && 1 ≤ s.minute && s.minute < 1439
+  s.toPublic && s.date == date 2026 7 5 && 1 ≤ s.minute && s.minute < 1439
 
 /-- (h)(1): "beginning February 25 and ending at midnight on March 2". -/
 def h1 (r : Midnight) (p : Place) (s : Sale) : Bool :=
-  p.orderFeb && through r 225 302 s.date.md
+  p.orderFeb && through r 225 302 (md s.date)
 
 /-- (h)(2): "beginning April 16 and ending at midnight on April 21". -/
 def h2 (r : Midnight) (p : Place) (s : Sale) : Bool :=
-  p.orderApr && through r 416 421 s.date.md
+  p.orderApr && through r 416 421 (md s.date)
 
-/-- The last Monday in May of year `y`, as a day of May (25–31). -/
-def lastMondayOfMay (y : Nat) : Nat := 31 - ((Date.weekday ⟨y, 5, 31⟩) + 6) % 7
+/-- The last Monday in May of year `y`, as a day of May (25–31): May 31 less
+the days since Monday (`Day.weekday` counts them, Monday `0`). -/
+def lastMondayOfMay (y : Nat) : Nat := 31 - (date y 5 31).weekday
 
 /-- (h)(3): "beginning the Wednesday before the last Monday in May and ending
 at midnight on the last Monday in May". Read as the Wednesday immediately
@@ -236,14 +222,14 @@ before, five days earlier: the only Wednesday the definite article can pick
 out without further words (an earlier Wednesday would need "the second
 Wednesday before" or similar). -/
 def h3 (r : Midnight) (p : Place) (s : Sale) : Bool :=
-  p.orderMemorial && s.date.month == 5 &&
-    through r (lastMondayOfMay s.date.year - 5) (lastMondayOfMay s.date.year) s.date.day
+  let (y, m, d) := s.date.ymd
+  p.orderMemorial && m == 5 && through r (lastMondayOfMay y - 5) (lastMondayOfMay y) d
 
 /-- (h)(4): "beginning five days before the first day of Diwali and ending at
 midnight on the last day of Diwali". -/
 def h4 (r : Midnight) (p : Place) (c : Calendar) (s : Sale) : Bool :=
   p.orderDiwali && match c.diwali with
-    | some (first, last) => through r (first.ord - 5) last.ord s.date.ord
+    | some (first, last) => through r (first.minus 5).n last.n s.date.n
     | none => false
 
 /-- (h): "In addition to the periods … under Subsection (g), the commissioners
@@ -391,12 +377,6 @@ def cites : List (Code × String) :=
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
 
--- The day count agrees with the calendar: 1 January 1970 was a Thursday,
--- 31 May 2026 a Sunday, 11 December 2026 a Friday.
-example : Date.weekday ⟨1970, 1, 1⟩ = 4 := by decide
-example : Date.weekday ⟨2026, 5, 31⟩ = 0 := by decide
-example : Date.weekday ⟨2026, 12, 11⟩ = 5 := by decide
-
 /-! ### The two subsections (g) -/
 
 /-- **The two (g)s disagree on June 15.** In a county far from the border
@@ -406,7 +386,7 @@ list), with no (h) order in place. -/
 theorem two_gs_disagree_june :
     ∃ (p : Place) (s : Sale),
       allowedA .endOfDay p {} s = true ∧ allowedB .endOfDay p {} s = false :=
-  ⟨{ approvedJune := true }, { date := ⟨2026, 6, 15⟩ }, by decide⟩
+  ⟨{ approvedJune := true }, { date := date 2026 6 15 }, by decide⟩
 
 /-- **And on the days before Lunar New Year.** Taking Lunar New Year as
 February 17 (a calendar fact, not given by the statute), in a county that
@@ -415,8 +395,8 @@ approved Lunar New Year sales, a sale on February 14 is allowed by the second
 theorem two_gs_disagree_lunar :
     ∃ (p : Place) (c : Calendar) (s : Sale),
       allowedA .endOfDay p c s = false ∧ allowedB .endOfDay p c s = true :=
-  ⟨{ approvedLunar := true }, { lunarNewYear := some ⟨2026, 2, 17⟩ },
-   { date := ⟨2026, 2, 14⟩ }, by decide⟩
+  ⟨{ approvedLunar := true }, { lunarNewYear := some (date 2026 2 17) },
+   { date := date 2026 2 14 }, by decide⟩
 
 /-- Outside the June 14–19 clause of the first (g) and the Lunar New Year
 clause of the second, the two (g)s give the same answer. This records that their
@@ -439,7 +419,7 @@ theorem harmonized_differs_only_on_added_periods (r : Midnight) (p : Place) (c :
     simp only [allowedHarmonized, allowedA, allowedB, gA, gB, hx, gA2, gB1, gA3, gB2,
       gA4, gB3] <;>
     cases s.toPublic <;> cases gA1 r p s <;> cases gB4 r p c s <;>
-    cases through r 624 704 s.date.md <;> cases g_1 s <;> cases h r p c s <;> simp_all
+    cases through r 624 704 (md s.date) <;> cases g_1 s <;> cases h r p c s <;> simp_all
 
 /-! ### Midnight and July 5, 2026 -/
 
@@ -450,12 +430,17 @@ January 1, 2027 falls outside both versions of (g) (no county orders), although
 "at 12:01 a.m. on July 5, 2026", which follows on only if the midnight ending
 (g)(2) is the one that closes July 4. `allowed` uses `Midnight.endOfDay`. -/
 theorem startOfDay_would_drop_named_days (m : Nat) :
-    allowedHarmonized .endOfDay {} {} { date := ⟨2026, 7, 4⟩, minute := m } = true ∧
-    allowedHarmonized .startOfDay {} {} { date := ⟨2026, 7, 4⟩, minute := m } = false ∧
-    allowedHarmonized .endOfDay {} {} { date := ⟨2027, 1, 1⟩, minute := m } = true ∧
-    allowedHarmonized .startOfDay {} {} { date := ⟨2027, 1, 1⟩, minute := m } = false := by
+    allowedHarmonized .endOfDay {} {} { date := date 2026 7 4, minute := m } = true ∧
+    allowedHarmonized .startOfDay {} {} { date := date 2026 7 4, minute := m } = false ∧
+    allowedHarmonized .endOfDay {} {} { date := date 2027 1 1, minute := m } = true ∧
+    allowedHarmonized .startOfDay {} {} { date := date 2027 1 1, minute := m } = false := by
+  have hJul : md (date 2026 7 4) = 704 := by decide
+  have hJan : md (date 2027 1 1) = 101 := by decide
+  have h1 : (date 2026 7 4 == date 2026 7 5) = false := by decide
+  have h2 : (date 2027 1 1 == date 2026 7 5) = false := by decide
   simp [allowedHarmonized, allowedA, allowedB, gA, gB, gA1, gA2, gA3, gA4, gB1, gB2, gB3,
-    gB4, g_1, h, h1, h2, h3, h4, through, Date.md]
+    gB4, g_1, h, TxLaw.Rules.OC.FireworksSalePeriods.h1, TxLaw.Rules.OC.FireworksSalePeriods.h2,
+    h3, h4, through, hJul, hJan, h1, h2]
 
 /-- **The 11:59 p.m. minute of July 5, 2026 turns on how (g-1)'s clock times
 are read.** As minute labels (`g_1`, the reading `allowed` uses) "ending at
@@ -464,11 +449,11 @@ period stops as that minute begins. Both readings agree on the rest of the day
 from 12:01 a.m. on. No period follows (g-1), so this is where its period ends,
 not a gap between periods. -/
 theorem g_1_two_readings_of_1159 :
-    g_1 { date := ⟨2026, 7, 5⟩, minute := 1439 } = true ∧
-    g_1Instant { date := ⟨2026, 7, 5⟩, minute := 1439 } = false ∧
+    g_1 { date := date 2026 7 5, minute := 1439 } = true ∧
+    g_1Instant { date := date 2026 7 5, minute := 1439 } = false ∧
     (∀ m, 1 ≤ m → m < 1439 →
-      g_1 { date := ⟨2026, 7, 5⟩, minute := m } =
-        g_1Instant { date := ⟨2026, 7, 5⟩, minute := m }) := by
+      g_1 { date := date 2026 7 5, minute := m } =
+        g_1Instant { date := date 2026 7 5, minute := m }) := by
   refine ⟨by decide, by decide, ?_⟩
   intro m h1 h2
   simp [g_1, g_1Instant, h1, h2]
@@ -481,41 +466,49 @@ days, ending on a Monday between May 25 and May 31. -/
 theorem h3_window_in_late_may (y : Nat) :
     25 ≤ lastMondayOfMay y ∧ lastMondayOfMay y ≤ 31 ∧
     20 ≤ lastMondayOfMay y - 5 ∧ lastMondayOfMay y - 5 ≤ 26 := by
-  simp only [lastMondayOfMay]
-  generalize Date.weekday ⟨y, 5, 31⟩ = w
+  simp only [lastMondayOfMay, Day.weekday]
   omega
 
 /-- The day `lastMondayOfMay` picks is a Monday, in every year. -/
 theorem lastMondayOfMay_is_monday (y : Nat) :
-    Date.weekday ⟨y, 5, lastMondayOfMay y⟩ = 1 := by
-  simp only [lastMondayOfMay, Date.weekday, Date.ord]
+    (date y 5 (lastMondayOfMay y)).weekday = 0 := by
+  simp only [lastMondayOfMay, Day.weekday, date]
   simp only [show ¬ (5 ≤ 2) from by decide, ite_false]
   omega
 
 -- 2026: the last Monday in May is May 25, so (h)(3) runs May 20–25.
 example : lastMondayOfMay 2026 = 25 := by decide
-example : h3 .endOfDay { orderMemorial := true } { date := ⟨2026, 5, 20⟩ } = true := by decide
-example : h3 .endOfDay { orderMemorial := true } { date := ⟨2026, 5, 26⟩ } = false := by decide
+example : h3 .endOfDay { orderMemorial := true } { date := date 2026 5 20 } = true := by decide
+example : h3 .endOfDay { orderMemorial := true } { date := date 2026 5 26 } = false := by decide
 
 /-! ### The permit: fee and expiry -/
 
-/-- No permit expires between December 20 and January 1: a permit whose
-expiry date is no earlier than December 20 of year `Y` expires after January 1
-of `Y + 1`, since every expiry under (e) is a January 31. So the winter period
-of (g) never outlasts a permit that was good when it began. -/
-theorem e_never_cuts_winter (i : Date) (Y : Nat)
-    (hlive : (⟨Y, 12, 20⟩ : Date).key ≤ (e i).key) :
-    (⟨Y + 1, 1, 1⟩ : Date).key < (e i).key := by
-  by_cases h1 : i.month = 1 <;> simp only [e, h1, ite_true, ite_false, Date.key] at * <;> omega
+/-- Year, month and day as one number, `YYYYMMDD`: orders dates when month ≤ 12
+and day ≤ 31. The three statements below are about every year, and are made on
+the year and month `e` reads, in this order, not on `Day`s. -/
+def key (y m d : Nat) : Nat := y * 10000 + m * 100 + d
 
-/-- Every permit issued on or before January 28 of year `Y` (in a real month)
-expires on or before January 31 of `Y` under (e). -/
-theorem e_issued_by_jan28 (i : Date) (Y : Nat)
-    (hm : 1 ≤ i.month ∧ i.month ≤ 12) (hi : i.key ≤ (⟨Y, 1, 28⟩ : Date).key) :
-    (e i).key ≤ (⟨Y, 1, 31⟩ : Date).key := by
-  obtain ⟨y, m, d⟩ := i
-  simp only at hm
-  by_cases h1 : m = 1 <;> simp only [e, h1, ite_true, ite_false, Date.key] at hi ⊢
+/-- Every expiry under (e) is January 31 of `expiryYear`. -/
+theorem e_is_january_31 (issued : Day) :
+    e issued = date (expiryYear issued.ymd.1 issued.ymd.2.1) 1 31 := rfl
+
+/-- No permit expires between December 20 and January 1: a permit (issued in
+month `m` of year `y`) whose expiry date is no earlier than December 20 of year
+`Y` expires after January 1 of `Y + 1`, since every expiry under (e) is a
+January 31. So the winter period of (g) never outlasts a permit that was good
+when it began. -/
+theorem e_never_cuts_winter (y m Y : Nat)
+    (hlive : key Y 12 20 ≤ key (expiryYear y m) 1 31) :
+    key (Y + 1) 1 1 < key (expiryYear y m) 1 31 := by
+  simp only [key] at *
+  omega
+
+/-- Every permit issued on or before January 28 of year `Y` (on day `d` of a
+real month `m` of year `y`) expires on or before January 31 of `Y` under (e). -/
+theorem e_issued_by_jan28 (y m d Y : Nat)
+    (hm : 1 ≤ m ∧ m ≤ 12) (hi : key y m d ≤ key Y 1 28) :
+    key (expiryYear y m) 1 31 ≤ key Y 1 31 := by
+  by_cases h1 : m = 1 <;> simp only [expiryYear, h1, ite_true, ite_false, key] at hi ⊢
   · -- issued in January of year `y`: then `y ≤ Y`
     have hy : y ≤ Y := by
       apply Nat.le_of_not_lt
@@ -538,21 +531,23 @@ January 28 and runs into February, while every permit good on January 28, 2027
 (issued on or before it, in a real month) expires on or before January 31, 2027
 (`e_issued_by_jan28`). So a holder who sells from the first day needs a second
 permit to finish the period. -/
-theorem lunar_period_can_straddle_expiry (i : Date)
-    (hm : 1 ≤ i.month ∧ i.month ≤ 12) (hi : i.key ≤ (⟨2027, 1, 28⟩ : Date).key) :
-    gB4 .endOfDay { approvedLunar := true } { lunarNewYear := some ⟨2027, 2, 2⟩ }
-        { date := ⟨2027, 1, 28⟩ } = true ∧
-    gB4 .endOfDay { approvedLunar := true } { lunarNewYear := some ⟨2027, 2, 2⟩ }
-        { date := ⟨2027, 2, 1⟩ } = true ∧
-    (e i).key ≤ (⟨2027, 1, 31⟩ : Date).key :=
-  ⟨by decide, by decide, e_issued_by_jan28 i 2027 hm hi⟩
+theorem lunar_period_can_straddle_expiry (y m d : Nat)
+    (hm : 1 ≤ m ∧ m ≤ 12) (hi : key y m d ≤ key 2027 1 28) :
+    gB4 .endOfDay { approvedLunar := true } { lunarNewYear := some (date 2027 2 2) }
+        { date := date 2027 1 28 } = true ∧
+    gB4 .endOfDay { approvedLunar := true } { lunarNewYear := some (date 2027 2 2) }
+        { date := date 2027 2 1 } = true ∧
+    key (expiryYear y m) 1 31 ≤ key 2027 1 31 :=
+  ⟨by decide, by decide, e_issued_by_jan28 y m d 2027 hm hi⟩
 
 -- A $20 fee is within (b); $20.01 is not.
 example : b 20_00 = true ∧ b 20_01 = false := by decide
 -- Bought February 1, 2026: good until January 31, 2027. Bought January 2, 2027:
 -- expires 29 days later.
-example : e ⟨2026, 2, 1⟩ = ⟨2027, 1, 31⟩ := by decide
-example : e ⟨2027, 1, 2⟩ = ⟨2027, 1, 31⟩ := by decide
+example : e (date 2026 2 1) = date 2027 1 31 := by decide
+example : e (date 2027 1 2) = date 2027 1 31 := by decide
+-- Issued on January 28, 2027: expires January 31, 2027, during the Lunar New Year period above.
+example : e (date 2027 1 28) = date 2027 1 31 := by decide
 
 /-! ### § 2154.251(a) and its grade -/
 
@@ -608,11 +603,11 @@ example : grade303 .a3 199_99 false = .classC := by decide
 example : grade303 .a3 200_00 false = .classB := by decide
 example : grade303 .a6 0 false = .classB := by decide
 -- New Year's Day statewide, harmonized reading; and May 3 needs the border and approval.
-example : allowed {} {} { date := ⟨2027, 1, 1⟩ } = true := by decide
-example : allowed { milesFromBorder := 120, approvedMay := true } {} { date := ⟨2026, 5, 3⟩ } = true := by decide
-example : allowed { milesFromBorder := 151, approvedMay := true } {} { date := ⟨2026, 5, 3⟩ } = false := by decide
+example : allowed {} {} { date := date 2027 1 1 } = true := by decide
+example : allowed { milesFromBorder := 120, approvedMay := true } {} { date := date 2026 5 3 } = true := by decide
+example : allowed { milesFromBorder := 151, approvedMay := true } {} { date := date 2026 5 3 } = false := by decide
 -- Not to the public: no period helps.
-example : allowed { approvedJune := true } {} { date := ⟨2026, 7, 1⟩, toPublic := false } = false := by decide
+example : allowed { approvedJune := true } {} { date := date 2026 7 1, toPublic := false } = false := by decide
 
 /-! ### Questions for case law -/
 

@@ -10,26 +10,32 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: The § 54.02(j) transfer was within the statute  
+- ◌ stale, holds under today's text: The § 54.02(j) transfer was within the statute  
   `mayTransfer lh ProceedTo.adjudication = true`
-- ✓ rejected by the court; the rules agree: Court of appeals: the transfer was unlawful because the State could 'do something' before the 18th birthday  
+  — amended since 2021-04-01 and not accounted for: 2021-09-01 S.B. 2049: FA 54.02
+- ◌ stale, holds under today's text: Court of appeals: the transfer was unlawful because the State could 'do something' before the 18th birthday  
   `mayTransfer lh ProceedTo.adjudication = false`
   — the rules give `true`; the rejected result was `false`
-- ✓ proved: On the court of appeals' reading the same facts would not allow it  
+  — amended since 2021-04-01 and not accounted for: 2021-09-01 S.B. 2049: FA 54.02
+- ◌ stale, holds under today's text: On the court of appeals' reading the same facts would not allow it  
   `mayTransfer lh ProceedTo.anyStep = false`
-- ✓ proved: Having sought transfer under § 54.02(a) first does not by itself make it practicable to proceed  
+  — amended since 2021-04-01 and not accounted for: 2021-09-01 S.B. 2049: FA 54.02
+- ◌ stale, holds under today's text: Having sought transfer under § 54.02(a) first does not by itself make it practicable to proceed  
   `mayTransfer lh ProceedTo.adjudication =
   mayTransfer
     (let __src := lh;
     { ageNow := __src.ageNow, ageAtOffense := __src.ageAtOffense, offense := __src.offense,
-      adjudicationMadeOrHeld := __src.adjudicationMadeOrHeld,
-      couldHaveAdjudicatedBefore18 := __src.couldHaveAdjudicatedBefore18,
+      birthday18 := __src.birthday18, adjudicationMadeOrHeld := __src.adjudicationMadeOrHeld,
+      practicableToAdjudicateFrom := __src.practicableToAdjudicateFrom,
       reasonBeyondStateControl := __src.reasonBeyondStateControl, dueDiligence := __src.dueDiligence,
-      newEvidenceAfter18 := __src.newEvidenceAfter18, couldNotBeFound := __src.couldNotBeFound,
-      previousTransferReversed := __src.previousTransferReversed, probableCause := __src.probableCause })
+      lackedProbableCause := __src.lackedProbableCause, newEvidenceFound := __src.newEvidenceFound,
+      couldNotBeFound := __src.couldNotBeFound, previousTransferReversed := __src.previousTransferReversed,
+      probableCause := __src.probableCause })
     ProceedTo.adjudication`
-- ✓ proved: Only the adjudication reading lets (j)(4)(B)(iii) reach a § 54.02(a) transfer reversed after the 18th birthday  
+  — amended since 2021-04-01 and not accounted for: 2021-09-01 S.B. 2049: FA 54.02
+- ◌ stale, holds under today's text: Only the adjudication reading lets (j)(4)(B)(iii) reach a § 54.02(a) transfer reversed after the 18th birthday  
   `mayTransfer reversed ProceedTo.adjudication = true ∧ mayTransfer reversed ProceedTo.anyStep = false`
+  — amended since 2021-04-01 and not accounted for: 2021-09-01 S.B. 2049: FA 54.02
 
 ## TxLaw.Rules.FA.JuvenileTransfer
 
@@ -40,12 +46,14 @@ Facts as formalized:
 { ageNow := 19,
   ageAtOffense := 16,
   offense := TxLaw.Rules.FA.JuvenileTransfer.OffenseClass.murder,
+  birthday18 := date 2022 7 15,
   adjudicationMadeOrHeld := false,
-  couldHaveAdjudicatedBefore18 := false,
-  otherStepBefore18 := true,
+  practicableToAdjudicateFrom := none,
+  otherStep := some date 2022 1 15,
   reasonBeyondStateControl := true,
   dueDiligence := true,
-  newEvidenceAfter18 := false,
+  lackedProbableCause := false,
+  newEvidenceFound := none,
   couldNotBeFound := false,
   previousTransferReversed := false,
   probableCause := true }
@@ -58,10 +66,18 @@ Facts as formalized:
 | `JuvenileTransfer.practicable .anyStep` | `true` | Whether it was practicable to proceed before 18. |
 | `JuvenileTransfer.groundBeyondControl .adjudication` | `true` | (j)(4)(A). |
 | `JuvenileTransfer.groundBeyondControl .anyStep` | `false` | (j)(4)(A). |
+| `JuvenileTransfer.newEvidenceSince18` | `false` | (j)(4)(B)(i): "the state did not have probable cause to proceed in juvenile court and new evidence has been found since the 18th birthday of the person". **A choice:** "since the 18th birthday" is read as on or after it, the days that are not "before the 18th birthday" (`CaseLaw.sinceThe18thBirthday`). |
 | `JuvenileTransfer.groundDiligence .adjudication` | `false` | (j)(4)(B). |
 | `JuvenileTransfer.groundDiligence .anyStep` | `false` | (j)(4)(B). |
 | `JuvenileTransfer.mayTransfer .adjudication` | `true` | § 54.02(j): the court may transfer. |
 | `JuvenileTransfer.mayTransfer .anyStep` | `false` | § 54.02(j): the court may transfer. |
+
+**Amended since 2021-04-01** (the alleged offense (April 2021; day not stated)); rows that take no date read today's text: 2021-09-01 S.B. 2049: FA 54.02
+
+Open questions these results assume an answer to:
+
+- In § 54.02(j)(4)(B)(i), 'new evidence has been found since the 18th birthday of the person': does evidence found on the birthday itself count?  
+  *Assumed:* Yes (`newEvidenceSince18`): 'since the 18th birthday' is every day that is not 'before the 18th birthday', so the birthday and each day after it.
 
 ## TxLaw.Rules.FA.JuvenileTransfer
 
@@ -70,12 +86,22 @@ Facts as formalized:
 ```lean
 -- pending : Pending
 { proceeding := TxLaw.Rules.FA.JuvenileTransfer.Proceeding.adjudication,
-  filedBeforeAge := true,
-  completeBeforeAge := false,
+  birthday := date 2022 7 15,
+  filed := date 2021 4 15,
+  completed := none,
   diligenceFound := true }
 ```
 
 | rule | result | what it is |
 |---|---|---|
+| `JuvenileTransfer.filedBeforeAge` | `true` | (1): "filed while the respondent was younger than 18 or 19 years of age, as applicable". |
+| `JuvenileTransfer.completeBeforeAge` | `false` | The proceeding was complete "before the respondent becomes 18 or 19 years of age, as applicable"; (2) asks that it was not. |
 | `JuvenileTransfer.retained` | `true` | § 51.0412: jurisdiction is retained. A § 54.02(j) proceeding is not on the list; it needs no retention. |
+
+**Amended since 2021-04-01** (the alleged offense (April 2021; day not stated)); rows that take no date read today's text: 2021-09-01 S.B. 2049: FA 54.02
+
+Open questions these results assume an answer to:
+
+- In § 54.02(j)(4)(B)(i), 'new evidence has been found since the 18th birthday of the person': does evidence found on the birthday itself count?  
+  *Assumed:* Yes (`newEvidenceSince18`): 'since the 18th birthday' is every day that is not 'before the 18th birthday', so the birthday and each day after it.
 

@@ -32,6 +32,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
           petition := __src.petition, association := __src.association, act27010b := __src.act27010b,
           primaFacie := true, defenseAsMatterOfLaw := true }) =
       true`
+  — other cited sections amended since: 2021-09-01 H.B. 3607: CP 27.010; 2023-09-01 H.B. 527: CP 27.010
 - ✓ rejected by the court; the rules agree: Court of appeals (reversed): neither Kelly nor Minns showed that the TCPA applies  
   `applicabilityShown (pleadingsShowCovered report suit) true false = false`
   — the rules give `true`; the rejected result was `false`

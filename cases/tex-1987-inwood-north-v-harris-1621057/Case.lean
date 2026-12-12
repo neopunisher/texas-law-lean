@@ -18,14 +18,15 @@ def assessmentLien : PR.HomesteadSize.Encumbrance := .other
 
 /-- The declaration was recorded in December 1980; the homeowners bought in
 1981-83, so the lien attached before any of the homes was a homestead. -/
-def attachedBeforeHomestead : Bool := true
+def timing : PR.HomesteadSize.Timing :=
+  { lienAttached := date 1980 12 31, becameHomestead := date 1981 1 1 }
 
 #rules home
 
 #claim "The pre-existing assessment lien may be foreclosed against the homestead" :
-  PR.HomesteadSize.s41001a (some assessmentLien) attachedBeforeHomestead = true
+  PR.HomesteadSize.s41001a (some assessmentLien) (some timing) = true
 
 #rejected "Court of appeals: the homestead laws preclude foreclosure" :
-  PR.HomesteadSize.s41001a (some assessmentLien) attachedBeforeHomestead = false
+  PR.HomesteadSize.s41001a (some assessmentLien) (some timing) = false
 
 end Cases.C1621057

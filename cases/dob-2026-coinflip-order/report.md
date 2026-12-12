@@ -18,7 +18,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2024-02-13 and not accounted for: 2025-09-01 H.B. 3833: FI 152.203, FI 152.351, FI 152.353, FI 152.356, FI 152.403; 2025-09-01 S.B. 512: FI 152.305
   — other cited sections amended since: 2025-09-01 H.B. 229: GV 311.005
 - ✓ proved: The sales were unlicensed money transmission  
-  `unlicensed affiliate orderDeskSale = true ∧ inForceOn committed = true`
+  `unlicensed affiliate orderDeskSale = true ∧ FI.MoneyServices.inForceOn committed = true`
   — dated rule: checked against the text in force on 2024-02-13; the 7 later amendments to its sections are accounted for
 - ✓ proved: Selling non-stablecoin virtual currency from stock is not money transmission (memorandum 1037; not decided in this order)  
   `needsTransmissionLicenseOn committed affiliate boughtBitcoin = some false`

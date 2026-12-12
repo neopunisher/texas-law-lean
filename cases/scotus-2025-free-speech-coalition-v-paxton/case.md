@@ -26,6 +26,7 @@ the first holding itself is not something a claim can test.
 ## Formalization notes
 
 - Block: `TxLaw.Rules.CP.AgeVerification`.
+- `idGate` checks for 18, the age § 129B.002(a) names; `noGate`, a site with no check, lets every age through (`Gate.admitsFromAge` 0).
 - `coveredSite` is not a party's site. It is an invented stand-in for the class the statute reaches: a company knowingly publishing, with two of every three units harmful to minors.
 - `#date` is 1 September 2023, the day H.B. 1181 took effect. The Court read the text as enacted in 2023; the age-verification words of § 129B.002(a) have not changed.
 - "Knowing violations" subject entities to suit: `knowingAndIntentional` and the Attorney General's belief are entered as given.

@@ -15,10 +15,10 @@ def offense : CR.CriminalLimitations.Facts :=
 
 /-- As if an information were presented on the day of the expunction petition. -/
 def atPetition : CR.CriminalLimitations.Dates :=
-  { committed := day 2005 6 20, presented := day 2006 2 16 }
+  { committed := date 2005 6 20, presented := date 2006 2 16 }
 
 def onStatedExpiry : CR.CriminalLimitations.Dates :=
-  { committed := day 2005 6 20, presented := day 2007 6 20 }
+  { committed := date 2005 6 20, presented := date 2007 6 20 }
 
 /-- The arrest of 20 June 2005 as it stood on 16 February 2006, with an
 information presented and dismissed. -/

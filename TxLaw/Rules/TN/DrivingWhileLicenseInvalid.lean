@@ -54,18 +54,6 @@ namespace TxLaw.Rules.TN.DrivingWhileLicenseInvalid
 
 /-! ## 1. Types -/
 
-/-- A calendar date, used only for (g). Core's `Day` counts from 1 January 2000
-and cannot express the 1987 dates (g) turns on, so (g) keeps its own date; (h)
-uses `Day`. -/
-structure Date where
-  y : Nat
-  m : Nat
-  d : Nat
-  deriving DecidableEq, Repr
-
-/-- The date as one number, `yyyymmdd`, so dates compare as numbers. -/
-def Date.key (t : Date) : Nat := t.y * 10000 + t.m * 100 + t.d
-
 /-- What (a) and (b) ask about the driver and the license. -/
 structure Conduct where
   /-- "operates a motor vehicle on a highway" — (a), (b) -/
@@ -155,9 +143,12 @@ structure Late where
   /-- The license the department would suspend, or whose suspension it would
   extend, is "a commercial driver's license issued under Chapter 522". (i)(1) -/
   cdl : Bool := false
-  /-- The person "was transporting hazardous materials or operating a commercial
-  motor vehicle at the time of the offense". (i)(2) -/
-  hazmatOrCMV : Bool := false
+  /-- The person "was transporting hazardous materials ... at the time of the
+  offense" (§ 522.003(19)). (i)(2) -/
+  transportingHazmat : Bool := false
+  /-- The person was "operating a commercial motor vehicle at the time of the
+  offense" (§ 522.003(5)). (i)(2) -/
+  operatingCMV : Bool := false
   deriving DecidableEq, Repr
 
 /-- A prior conviction, for (g). -/
@@ -165,9 +156,9 @@ structure Conviction where
   /-- The offense "involves operation of a motor vehicle". -/
   motorVehicle : Bool
   /-- When the vehicle was operated. -/
-  operatedOn : Date
+  operatedOn : Day
   /-- When the person was convicted. -/
-  convictedOn : Date
+  convictedOn : Day
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -273,10 +264,11 @@ def grade (s : Shown) : Grade :=
 after August 31, 1987, is a final conviction, regardless of whether the sentence
 ... is probated". **A choice:** "after August 31, 1987" is read with the nearest
 words, "operation of a motor vehicle", so the date tested is the driving. -/
-def g (k : Conviction) : Bool := k.motorVehicle && 19870831 < k.operatedOn.key
+def g (k : Conviction) : Bool := k.motorVehicle && date 1987 8 31 < k.operatedOn
 
 /-- (g), the other reading: the date tested is the conviction's. -/
-def gByConvictionDate (k : Conviction) : Bool := k.motorVehicle && 19870831 < k.convictedOn.key
+def gByConvictionDate (k : Conviction) : Bool :=
+  k.motorVehicle && date 1987 8 31 < k.convictedOn
 
 /-- (h)(1): "the offense was committed before September 1, 2019" -/
 def h1 (l : Late) : Bool := l.offenseDate < date 2019 9 1
@@ -295,7 +287,7 @@ materials or operating a commercial motor vehicle at the time of the offense".
 license the department would suspend or extend is a Chapter 522 CDL. The other
 reading, that holding a CDL takes the person out of (h) for every license, is
 not taken. -/
-def i (l : Late) : Bool := l.cdl || l.hazmatOrCMV
+def i (l : Late) : Bool := l.cdl || l.transportingHazmat || l.operatingCMV
 
 /-- (h): "Except as provided by Subsection (i), the department may not suspend"
 or extend "if" (h)(1)–(3) all hold. -/
@@ -447,8 +439,15 @@ the person "has previously been convicted". The file does not connect (g) to
 `f1` (see "Not modelled"), so this difference is shown for (g) alone. -/
 theorem g_readings_differ :
     ∃ k : Conviction, g k = false ∧ gByConvictionDate k = true :=
-  ⟨{ motorVehicle := true, operatedOn := ⟨1987, 7, 1⟩, convictedOn := ⟨1988, 1, 15⟩ },
-   by simp [g, gByConvictionDate, Date.key]⟩
+  ⟨{ motorVehicle := true, operatedOn := date 1987 7 1, convictedOn := date 1988 1 15 },
+   by decide⟩
+
+/-- The line (g) draws: driving on 31 August 1987 is not reached, driving the
+next day is. -/
+example : g { motorVehicle := true, operatedOn := date 1987 8 31, convictedOn := date 1988 1 15 }
+      = false ∧
+    g { motorVehicle := true, operatedOn := date 1987 9 1, convictedOn := date 1988 1 15 }
+      = true := by decide
 
 /-! ### The carve-out: (h) and (i) -/
 

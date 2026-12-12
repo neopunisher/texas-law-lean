@@ -12,7 +12,7 @@ def robbery : CR.CriminalLimitations.Facts :=
   { kind := .robbery, grade := .second }
 
 def beforeFirst : CR.CriminalLimitations.Dates :=
-  { committed := day 1966 4 14, presented := day 1971 3 18 }
+  { committed := date 1966 4 14, presented := date 1971 3 18 }
 
 #rules robbery beforeFirst (CR.CriminalLimitations.periodOf robbery)
 

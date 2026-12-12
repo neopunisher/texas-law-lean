@@ -18,7 +18,7 @@ def indictment : Charging :=
 def theft : CR.CriminalLimitations.Facts := { kind := .theft }
 
 def alleged : CR.CriminalLimitations.Dates :=
-  { committed := day 1987 8 29, presented := day 1993 1 11 }
+  { committed := date 1987 8 29, presented := date 1993 1 11 }
 
 /-- Art. 1.14(b) keys on the day of presentment. Naming it in each claim tells the
 checker that the claim reads the text for that day. -/

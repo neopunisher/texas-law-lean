@@ -68,7 +68,7 @@ date 2007 11 14
 | `SelfDefense.s9_43_1or2` | `true` | § 9.43(1) or (2): when a third person's property may be protected. |
 | `SelfDefense.justifiedForProperty` | `true` | Force to protect the property: § 9.41 for one's own, § 9.43 for a third person's. |
 | `SelfDefense.justifiedDeadlyForProperty` | `true` | Deadly force to protect the property: § 9.42 for one's own, § 9.43 for a third person's. |
-| `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v2007)` | S.B. 378 § 5(a): an offense is committed before the effective date "if any element of the offense occurs before the effective date", so `d` is the day of the first element. |
+| `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v2007)` | The version in force on day `d`: the latest that took effect on or before it. |
 
 **Amended since 2007-11-14** (the shooting); rows that take no date read today's text: 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 25: PE 46.02; 2011-09-01 S.B. 1416: PE 46.05; 2013-05-18 S.B. 686: PE 46.05; 2013-09-01 H.B. 1862: PE 46.05; 2015-09-01 (act): PE 46.05; 2015-09-01 S.B. 473: PE 46.05; 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 S.B. 1576: PE 1.07; and 16 more
 

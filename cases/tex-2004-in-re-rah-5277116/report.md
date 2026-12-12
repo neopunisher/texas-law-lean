@@ -30,15 +30,15 @@ Facts as formalized:
 
 ```lean
 -- decree : Status
-{ birth := 19950101,
+{ birth := date 1995 1 1,
   presumed := [],
-  recognized := some (TxLaw.Rules.FA.ParentagePresumptionAndLimits.Recognition.adjudicated, 19970926),
+  recognized := some (TxLaw.Rules.FA.ParentagePresumptionAndLimits.Recognition.adjudicated, date 1997 9 26),
   orderIssued := none }
 ```
 ```lean
 -- jojola : Proceeding
 { who := TxLaw.Rules.FA.ParentagePresumptionAndLimits.Who.otherIndividual,
-  commenced := 20010926,
+  commenced := date 2001 9 26,
   signedAck := false,
   signedDenial := false,
   partyToAdjudication := false }
@@ -52,8 +52,8 @@ Facts as formalized:
 | `ParentagePresumptionAndLimits.a607` | `none` | § 160.607(a): "a proceeding brought by a presumed father, the mother, or another individual ... shall be commenced not later than the fourth anniversary of the date of the birth of the child". An agency is not an individual. |
 | `ParentagePresumptionAndLimits.s607` | `none` | § 160.607 as a whole: (a) "except as otherwise provided by Subsection (b)", which allows the proceeding "at any time". |
 | `ParentagePresumptionAndLimits.a609` | `none` | § 160.609(a): "if a child has an acknowledged father, a signatory to the acknowledgment or denial of paternity may commence a proceeding ... only within the time allowed under Section 160.308", which is "at any time before the issuance of an order affecting the child" (§ 160.308(a)). |
-| `ParentagePresumptionAndLimits.b609` | `some (FA.ParentagePresumptionAndLimits.Limit.notLaterThan 20010926)` | § 160.609(b): "an individual, other than the child, who is not a signatory to the acknowledgment or a party to the adjudication ... must commence a proceeding not later than the fourth anniversary of the effective date of the acknowledgment or adjudication". |
-| `ParentagePresumptionAndLimits.limits` | `[FA.ParentagePresumptionAndLimits.Limit.notLaterThan 20010926]` | The limits of §§ 160.607 and 160.609 that reach this proceeding. |
+| `ParentagePresumptionAndLimits.b609` | `some (FA.ParentagePresumptionAndLimits.Limit.notLaterThan date 2001 9 26)` | § 160.609(b): "an individual, other than the child, who is not a signatory to the acknowledgment or a party to the adjudication ... must commence a proceeding not later than the fourth anniversary of the effective date of the acknowledgment or adjudication". |
+| `ParentagePresumptionAndLimits.limits` | `[FA.ParentagePresumptionAndLimits.Limit.notLaterThan date 2001 9 26]` | The limits of §§ 160.607 and 160.609 that reach this proceeding. |
 | `ParentagePresumptionAndLimits.verdict` | `some true` | Is the proceeding in time? `none` when §§ 160.606–160.609 set no period for it at all. **A choice:** when more than one limit reaches the proceeding, it must meet each, since each is worded as a restriction ("shall", "must", "only"); see `presumed_and_acknowledged_two_deadlines`. |
 
 **Amended since 2001-09-26** (the petition to contest paternity was filed); rows that take no date read today's text: 2003-09-01 (act): FA 160.204, FA 160.602, FA 160.607, FA 160.608; 2005-09-01 H.B. 209: FA 160.308; 2005-09-01 H.B. 307: FA 160.608; 2007-09-01 S.B. 228: FA 160.102; 2011-09-01 S.B. 502: FA 160.302, FA 160.307, FA 160.308, FA 160.607, FA 160.608, FA 160.609; 2015-04-02 S.B. 219: FA 160.204, FA 160.302, FA 160.305, FA 160.307; 2015-09-01 S.B. 1726: FA 160.302

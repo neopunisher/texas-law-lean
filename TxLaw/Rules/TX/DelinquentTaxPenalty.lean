@@ -8,7 +8,7 @@ Legislature, 2025): the facts asked about, the text clause by clause, what follo
 
 Modelled: the delinquency date of § 31.02(a) and (a-1); the military deferral
 of § 31.02(b), (c), (f); the penalty of § 33.01(a), (b), (d), (e); the interest
-of § 33.01(c); and § 33.01(f). Every date is a calendar date, and one calendar
+of § 33.01(c); and § 33.01(f). Every date is Core's `Day`, and one calendar
 serves both clocks: penalty and interest count calendar months (every
 delinquency date in the sections read is the first day of a month, and § 33.01
 counts "month or portion of a month"), while the deferral deadline of
@@ -43,84 +43,82 @@ def ym (year month : Nat) : Nat := 12 * year + (month - 1)
 year in which it becomes delinquent". -/
 def julyOf (m : Nat) : Nat := 12 * (m / 12) + 6
 
-/-- A calendar date (Gregorian). -/
-structure Date where
-  year : Nat
-  month : Nat
-  day : Nat
-  deriving DecidableEq, Repr
-
-/-- Gregorian leap years. -/
-def leap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-/-- Days in month `m` of year `y`. -/
-def monthLength (y m : Nat) : Nat :=
-  match m with
-  | 2 => if leap y then 29 else 28
-  | 4 | 6 | 9 | 11 => 30
-  | _ => 31
-
-/-- A real date: month 1–12, day within the month. -/
-def Date.valid (d : Date) : Bool :=
-  1 ≤ d.month && d.month ≤ 12 && 1 ≤ d.day && d.day ≤ monthLength d.year d.month
-
-/-- Days in the years before year `y` (year 0 counted as a leap year). -/
-def daysBeforeYear (y : Nat) : Nat := 365 * y + (y + 3) / 4 - (y + 99) / 100 + (y + 399) / 400
-
-/-- Days in the months of year `y` before month `m`. -/
-def daysBeforeMonth (y m : Nat) : Nat :=
-  [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334].getD (m - 1) 0 +
-    (if leap y && 2 < m then 1 else 0)
-
-/-- The day count used for § 31.02(b): days since January 1 of year 0. -/
-def Date.toDay (d : Date) : Nat := daysBeforeYear d.year + daysBeforeMonth d.year d.month + (d.day - 1)
-
-/-- The calendar month a date falls in, as `ym`. -/
-def Date.calMonth (d : Date) : Nat := ym d.year d.month
+/-- The calendar month a day falls in, as `ym`. -/
+def calMonth (d : Day) : Nat := ym d.ymd.1 d.ymd.2.1
 
 /-- The first day of calendar month `m` (as `ym`). -/
-def firstOf (m : Nat) : Date := ⟨m / 12, m % 12 + 1, 1⟩
+def firstOf (m : Nat) : Day := date (m / 12) (m % 12 + 1) 1
+
+/-- Why "the chief appraiser subsequently cancels the exemption". § 33.01(d)(1)–(3) -/
+inductive Cancellation where
+  /-- (d)(1): a § 11.13 exemption, "because the residence was not the principal
+  residence of the property owner". -/
+  | notPrincipalResidence
+  /-- (d)(2): a § 11.13(c) or (d) exemption "for a person who is 65 years of age
+  or older", "because the property owner was younger than 65 years of age". -/
+  | under65
+  /-- (d)(3): a § 11.13(q) exemption, "because the property owner was younger
+  than 55 years of age when the property owner's spouse died". -/
+  | under55AtSpouseDeath
+  deriving DecidableEq, Repr
 
 /-- What § 33.01(d)–(e) ask about a cancelled residence homestead exemption. -/
 structure Homestead where
   /-- (d): "the tax is delinquent because the property owner received an exemption". -/
   delinquentBecauseOfExemption : Bool := false
-  /-- (d)(1): a § 11.13 exemption cancelled as "not the principal residence of the property owner" -/
-  cancelledNotPrincipalResidence : Bool := false
+  /-- (d)(1)–(3): the grounds on which the exemption was cancelled. -/
+  cancelled : List Cancellation := []
   /-- (d)(1): "additional residence homesteads" exempted for the owner that tax year. -/
   additionalHomesteads : Nat := 0
-  /-- (d)(2): a § 11.13(c) or (d) exemption "for a person who is 65 years of age
-  or older", cancelled "because the property owner was younger than 65". -/
-  cancelledUnder65 : Bool := false
-  /-- (d)(3): a § 11.13(q) exemption cancelled as "younger than 55 ... when the ... spouse died". -/
-  cancelledUnder55AtSpouseDeath : Bool := false
   /-- (e)(1): granted by the district or board, "not at the request or application" of the owner. -/
   grantedWithoutRequest : Bool := false
-  /-- (e)(2): written notice of disqualifying circumstances given to the chief
-  appraiser "at any time before the date the tax becomes delinquent". -/
-  noticeBeforeDelinquency : Bool := false
+  /-- (e)(2): the day "the property owner gives to the chief appraiser ... written
+  notice of circumstances that would disqualify the owner for the exemption";
+  `none` if no such notice was given. -/
+  disqualifyingNotice : Option Day := none
+  deriving DecidableEq, Repr
+
+/-- The two kinds of "eligible person". § 31.02(c) -/
+inductive Eligible where
+  /-- "a person on active military duty in this state who was transferred out of this state" -/
+  | activeDutyTransferredOut
+  /-- "a person in the reserve forces who was placed on active military duty and
+  transferred out of this state" -/
+  | reservistActivatedTransferredOut
+  deriving DecidableEq, Repr
+
+/-- How the person holds the interest in the property. § 31.02(f) -/
+inductive Interest where
+  /-- "owned an interest on the date the person was transferred out of this state" -/
+  | ownedOnTransferDate
+  /-- "acquired the interest by gift, devise, or inheritance after that date" -/
+  | laterByGiftDeviseOrInheritance
+  /-- Acquired after that date in another way, such as a purchase: outside (f). -/
+  | laterOtherwise
+  deriving DecidableEq, Repr
+
+/-- A return to the state. § 31.02(b)(2) -/
+structure Return where
+  /-- The day "the person returns to the state". -/
+  on : Day
+  /-- How many days the person then stays: (b)(2) counts a return "for more than 10 days". -/
+  days : Nat
   deriving DecidableEq, Repr
 
 /-- What § 31.02(b), (c), (f) ask about a person in military service. Each
 event is the date it occurred in the current period of service, `none` if it
 has not occurred. -/
 structure Service where
-  /-- § 31.02(c): "on active military duty in this state who was transferred out of this state". -/
-  activeDutyTransferredOut : Bool := false
-  /-- § 31.02(c): "in the reserve forces who was placed on active military duty
-  and transferred out of this state". -/
-  reservistActivatedTransferredOut : Bool := false
-  /-- § 31.02(f): owned an interest in the property on the date of that transfer. -/
-  ownedOnTransferDate : Bool := false
-  /-- § 31.02(f): acquired the interest "by gift, devise, or inheritance after that date". -/
-  acquiredLaterByGiftDeviseInheritance : Bool := false
+  /-- § 31.02(c): which kind of "eligible person", if either. -/
+  eligible : Option Eligible := none
+  /-- § 31.02(f) -/
+  interest : Interest := .laterOtherwise
   /-- § 31.02(b)(1): the date "the person is discharged from active military service". -/
-  discharged : Option Date := none
-  /-- § 31.02(b)(2): the date "the person returns to the state", for a return
-  that lasts "more than 10 days". -/
-  returned : Option Date := none
+  discharged : Option Day := none
+  /-- § 31.02(b)(2): "the person returns to the state for more than 10 days". -/
+  returned : Option Return := none
   /-- § 31.02(b)(3): the date "the person returns to non-active duty status in the reserves". -/
-  nonActive : Option Date := none
+  nonActive : Option Day := none
   deriving DecidableEq, Repr
 
 /-- The facts about one tax and its payment. -/
@@ -137,7 +135,7 @@ structure Facts where
   date other than § 31.02's; `none` otherwise. Those sections are not computed here. -/
   otherDelinquencyMonth : Option Nat := none
   /-- The date the tax is paid. Both clocks read this one date. -/
-  paid : Date
+  paid : Day
   /-- § 33.01(d)–(e) -/
   homestead : Homestead := {}
   /-- § 31.02(b), § 33.01(f): `none` if no one claims the military deferral. -/
@@ -166,30 +164,32 @@ def delinquencyMonth (f : Facts) : Nat :=
   | none => if f.supplementalBill && f.taxYear == 2025 then s3102_a1 f else s3102_a f
 
 /-- "delinquent if not paid before" the first of that month: paid in it or later. -/
-def delinquent (f : Facts) : Bool := delinquencyMonth f ≤ f.paid.calMonth
+def delinquent (f : Facts) : Bool := delinquencyMonth f ≤ calMonth f.paid
 
 /-- The earlier of two days that may not have come yet. -/
-def earlier : Option Nat → Option Nat → Option Nat
-  | some x, some y => some (min x y)
+def earlier : Option Day → Option Day → Option Day
+  | some x, some y => some (if x ≤ y then x else y)
   | some x, none => some x
   | none, y => y
+
+/-- § 31.02(b)(2): the day of a return "to the state for more than 10 days";
+a shorter visit starts nothing. -/
+def s3102_b2 (sv : Service) : Option Day :=
+  sv.returned.bind fun r => if 10 < r.days then some r.on else none
 
 /-- § 31.02(b): the last day to pay "without penalty or interest", "the 60th day after the
 date on which the earliest of the following occurs": (1) discharge, (2) return to the state,
 (3) return to non-active status. `none` while none of the three has happened. The day of
 the event is not counted and the 60th is (Gov't Code § 311.014(a)). -/
-def s3102_b (sv : Service) : Option Nat :=
-  (earlier (sv.discharged.map Date.toDay)
-    (earlier (sv.returned.map Date.toDay) (sv.nonActive.map Date.toDay))).map (· + 60)
+def s3102_b (sv : Service) : Option Day :=
+  (earlier sv.discharged (earlier (s3102_b2 sv) sv.nonActive)).map (·.plus 60)
 
 /-- § 31.02(c): "Eligible person". -/
-def s3102_c (sv : Service) : Bool :=
-  sv.activeDutyTransferredOut || sv.reservistActivatedTransferredOut
+def s3102_c (sv : Service) : Bool := sv.eligible.isSome
 
 /-- § 31.02(f): only property in which the person "owned an interest on the date the person
 was transferred out of this state" or acquired one later "by gift, devise, or inheritance". -/
-def s3102_f (sv : Service) : Bool :=
-  sv.ownedOnTransferDate || sv.acquiredLaterByGiftDeviseInheritance
+def s3102_f (sv : Service) : Bool := sv.interest != .laterOtherwise
 
 /-- § 33.01(f) reaches "a delinquent tax for which a person defers payment under
 Section 31.02(b)", and (b) lets the person pay "delinquent property taxes" late
@@ -201,14 +201,14 @@ the discharge or return that started the 60 days. -/
 def s3301_f_deferred (f : Facts) (sv : Service) : Bool :=
   match s3102_b sv with
   | none => true
-  | some last => (firstOf (delinquencyMonth f)).toDay ≤ last
+  | some last => firstOf (delinquencyMonth f) ≤ last
 
 /-- § 33.01(f): paid "on or before the date the deferral period prescribed by
 [§ 31.02(b)] expires". With no (b)(1)–(3) event yet, the period is still running. -/
 def paidWithinDeferral (f : Facts) (sv : Service) : Bool :=
   match s3102_b sv with
   | none => true
-  | some last => f.paid.toDay ≤ last
+  | some last => f.paid ≤ last
 
 /-- § 33.01(a), first sentence: "six percent of the amount of the tax for the first calendar
 month it is delinquent plus one percent for each additional month or portion of a month the
@@ -249,14 +249,14 @@ def s3301_c (dq paid : Nat) : Nat := paid - dq + 1
 /-- § 33.01(d)(1): cancelled as not the principal residence, "and the property
 owner received an exemption for two or more additional residence homesteads". -/
 def s3301_d1 (h : Homestead) : Bool :=
-  h.cancelledNotPrincipalResidence && 2 ≤ h.additionalHomesteads
+  h.cancelled.contains .notPrincipalResidence && 2 ≤ h.additionalHomesteads
 
 /-- § 33.01(d)(2): cancelled "because the property owner was younger than 65". -/
-def s3301_d2 (h : Homestead) : Bool := h.cancelledUnder65
+def s3301_d2 (h : Homestead) : Bool := h.cancelled.contains .under65
 
 /-- § 33.01(d)(3): cancelled because the owner was "younger than 55 years of
 age when the property owner's spouse died". -/
-def s3301_d3 (h : Homestead) : Bool := h.cancelledUnder55AtSpouseDeath
+def s3301_d3 (h : Homestead) : Bool := h.cancelled.contains .under55AtSpouseDeath
 
 /-- § 33.01(d): "In lieu of the penalty imposed under Subsection (a), ... a
 penalty of 50 percent of the amount of the tax without regard to the number of
@@ -267,11 +267,12 @@ def s3301_d (h : Homestead) : Bool :=
 /-- § 33.01(e)(1): granted "not at the request or application of the property owner". -/
 def s3301_e1 (h : Homestead) : Bool := h.grantedWithoutRequest
 
-/-- § 33.01(e)(2): written notice "before the date the tax becomes delinquent". -/
-def s3301_e2 (h : Homestead) : Bool := h.noticeBeforeDelinquency
+/-- § 33.01(e)(2): written notice "at any time before the date the tax becomes
+delinquent", the first day of month `dq`. -/
+def s3301_e2 (h : Homestead) (dq : Nat) : Bool := h.disqualifyingNotice.any (· < firstOf dq)
 
 /-- § 33.01(e): "A penalty imposed under Subsection (d) does not apply if" (1) or (2). -/
-def s3301_e (h : Homestead) : Bool := s3301_e1 h || s3301_e2 h
+def s3301_e (h : Homestead) (dq : Nat) : Bool := s3301_e1 h || s3301_e2 h dq
 
 /-- § 33.01(f)(1): "interest at a rate of six percent for each year or portion
 of a year the tax remains unpaid". -/
@@ -304,7 +305,8 @@ on every "delinquent tax"; (d) displaces it only by imposing its own penalty
 "In lieu of" it. When (e) says that penalty "does not apply", nothing stands in
 lieu of (a), so (a) applies on its own terms. -/
 def unDeferred (f : Facts) : Regime :=
-  if s3301_d f.homestead && !s3301_e f.homestead then .homestead else .ordinary
+  if s3301_d f.homestead && !s3301_e f.homestead (delinquencyMonth f) then .homestead
+  else .ordinary
 
 /-- § 33.01(f) applies "Notwithstanding the other provisions of this section",
 so a tax deferred under § 31.02(b) is tested first; any other tax goes to
@@ -324,15 +326,15 @@ def penaltyPct (f : Facts) : Nat :=
   | .notDelinquent | .withinDeferral => 0
   | .afterDeferral => s3301_f2
   | .homestead => 50
-  | .ordinary => s3301_a (delinquencyMonth f) f.paid.calMonth
+  | .ordinary => s3301_a (delinquencyMonth f) (calMonth f.paid)
 
 /-- The interest, in percent of the tax. (d) replaces only "the penalty imposed
 under Subsection (a)", so (c) still runs on a (d) tax. -/
 def interestPct (f : Facts) : Nat :=
   match regime f with
   | .notDelinquent | .withinDeferral => 0
-  | .afterDeferral => s3301_f1 (yearsUnpaid (delinquencyMonth f) f.paid.calMonth)
-  | .homestead | .ordinary => s3301_c (delinquencyMonth f) f.paid.calMonth
+  | .afterDeferral => s3301_f1 (yearsUnpaid (delinquencyMonth f) (calMonth f.paid))
+  | .homestead | .ordinary => s3301_c (delinquencyMonth f) (calMonth f.paid)
 
 /-- Tax, penalty and interest together. **A choice:** interest is simple
 interest on the tax alone. (c) gives a rate for "A delinquent tax" and names no
@@ -443,34 +445,56 @@ theorem rounding_can_move_a_cent :
 no penalty and no interest, however long it stays unpaid: the 60 days have not
 begun, so the deferral period of § 33.01(f) has not expired. -/
 theorem no_event_no_charge (f : Facts) (sv : Service) (hc : covered f = some sv)
-    (h1 : sv.discharged = none) (h2 : sv.returned = none) (h3 : sv.nonActive = none) :
+    (h1 : sv.discharged = none) (h2 : s3102_b2 sv = none) (h3 : sv.nonActive = none) :
     penaltyPct f = 0 ∧ interestPct f = 0 := by
   have hb : s3102_b sv = none := by simp [s3102_b, earlier, h1, h2, h3]
   unfold penaltyPct interestPct regime s3301_f_deferred paidWithinDeferral
   simp only [hc, hb]
   cases delinquent f <;> simp
 
+/-- The earlier of two days is one that has come, no later than either. -/
+theorem earlier_le (a b : Option Day) (d : Day) (h : a = some d ∨ b = some d) :
+    ∃ e, earlier a b = some e ∧ e ≤ d := by
+  cases a <;> cases b <;> simp only [earlier, Option.some.injEq, reduceCtorEq, or_false,
+    false_or, or_self] at h ⊢
+  · exact ⟨d, by rw [h], Nat.le_refl _⟩
+  · exact ⟨d, by rw [h], Nat.le_refl _⟩
+  · rename_i x y
+    by_cases hxy : x ≤ y
+    · refine ⟨x, by simp [hxy], ?_⟩
+      rcases h with rfl | rfl
+      · exact Nat.le_refl _
+      · exact hxy
+    · refine ⟨y, by simp [hxy], ?_⟩
+      rcases h with rfl | rfl
+      · exact Nat.le_of_lt (Nat.lt_of_not_le hxy)
+      · exact Nat.le_refl _
+
 /-- "The earliest" governs: once any one of the three has happened on day `d`,
 the deadline is fixed no later than day `d + 60`, whatever happens afterwards. -/
-theorem earliest_event_governs (sv : Service) (d : Date)
-    (h : sv.discharged = some d ∨ sv.returned = some d ∨ sv.nonActive = some d) :
-    ∃ last, s3102_b sv = some last ∧ last ≤ d.toDay + 60 := by
-  unfold s3102_b
-  generalize ha : sv.discharged.map Date.toDay = a
-  generalize hb : sv.returned.map Date.toDay = b
-  generalize hc : sv.nonActive.map Date.toDay = c
-  have : a = some d.toDay ∨ b = some d.toDay ∨ c = some d.toDay := by
-    rcases h with h | h | h <;> simp [h, ← ha, ← hb, ← hc]
-  cases a <;> cases b <;> cases c <;> simp_all [earlier] <;> omega
+theorem earliest_event_governs (sv : Service) (d : Day)
+    (h : sv.discharged = some d ∨ s3102_b2 sv = some d ∨ sv.nonActive = some d) :
+    ∃ last, s3102_b sv = some last ∧ last ≤ d.plus 60 := by
+  have key : ∃ e, earlier sv.discharged (earlier (s3102_b2 sv) sv.nonActive) = some e ∧ e ≤ d := by
+    rcases h with h | h
+    · exact earlier_le _ _ d (Or.inl h)
+    · obtain ⟨e, he, hed⟩ := earlier_le _ _ d h
+      obtain ⟨e', he', hee⟩ := earlier_le sv.discharged _ e (Or.inr he)
+      exact ⟨e', he', Nat.le_trans hee hed⟩
+  obtain ⟨e, he, hed⟩ := key
+  refine ⟨e.plus 60, by simp [s3102_b, he], ?_⟩
+  simp only [Day.le_def, Day.plus] at *
+  omega
 
 /-- A tax that first becomes delinquent after the 60th day was never deferred
 under § 31.02(b): it is charged exactly as if no one had claimed the deferral. -/
-theorem late_delinquency_not_deferred (f : Facts) (sv : Service) (last : Nat)
+theorem late_delinquency_not_deferred (f : Facts) (sv : Service) (last : Day)
     (hc : covered f = some sv) (hb : s3102_b sv = some last)
-    (hlate : last < (firstOf (delinquencyMonth f)).toDay) :
+    (hlate : last < firstOf (delinquencyMonth f)) :
     regime f = regime { f with service := none } := by
   have hnot : s3301_f_deferred f sv = false := by
-    simp [s3301_f_deferred, hb]; omega
+    simp only [s3301_f_deferred, hb, decide_eq_false_iff_not, Day.le_def, Day.lt_def] at *
+    omega
   have hc' : covered { f with service := none } = none := rfl
   simp only [regime, hc, hc', hnot]
   rfl
@@ -488,72 +512,76 @@ theorem missed_deferral_still_cheaper (dq paid : Nat) :
 
 /-! ### Worked cases -/
 
--- The calendar: month ends, a leap day, a year end; and both clocks agree on a first of the month.
-example : (⟨2028, 2, 29⟩ : Date).toDay + 1 = (⟨2028, 3, 1⟩ : Date).toDay ∧
-    (⟨2027, 2, 28⟩ : Date).toDay + 1 = (⟨2027, 3, 1⟩ : Date).toDay ∧
-    (⟨2100, 2, 28⟩ : Date).toDay + 1 = (⟨2100, 3, 1⟩ : Date).toDay ∧
-    (⟨2026, 12, 31⟩ : Date).toDay + 1 = (⟨2027, 1, 1⟩ : Date).toDay ∧
-    firstOf (ym 2026 2) = ⟨2026, 2, 1⟩ ∧ (⟨2026, 2, 1⟩ : Date).valid := by decide
+-- Both clocks agree on a first of the month, and on the last day of the month before.
+example : firstOf (ym 2026 2) = date 2026 2 1 ∧ calMonth (date 2026 2 1) = ym 2026 2 ∧
+    calMonth (date 2026 1 31) + 1 = ym 2026 2 := by decide
 -- Discharged January 5, 2023: the 60th day is March 6, 2023 (March 5 in leap 2024).
-example : s3102_b { discharged := some ⟨2023, 1, 5⟩ } = some (Date.toDay ⟨2023, 3, 6⟩) ∧
-    s3102_b { discharged := some ⟨2024, 1, 5⟩ } = some (Date.toDay ⟨2024, 3, 5⟩) := by decide
-
+example : s3102_b { discharged := some (date 2023 1 5) } = some (date 2023 3 6) ∧
+    s3102_b { discharged := some (date 2024 1 5) } = some (date 2024 3 5) := by decide
+-- (b)(2): a return "for more than 10 days". Ten days starts nothing; eleven starts the 60.
+example : s3102_b { returned := some { on := date 2023 1 5, days := 10 } } = none ∧
+    s3102_b { returned := some { on := date 2023 1 5, days := 11 } } = some (date 2023 3 6) := by
+  decide
 -- A 2025 tax of $2,000 paid January 15, 2026 is not delinquent; nothing is added.
-example : totalDue { tax := 2_000_00, taxYear := 2025, paid := ⟨2026, 1, 15⟩ } = 2_000_00 := by
+example : totalDue { tax := 2_000_00, taxYear := 2025, paid := (date 2026 1 15) } = 2_000_00 := by
   decide
 -- Paid in April 2026: 8 percent penalty, 3 percent interest.
-example : totalDue { tax := 2_000_00, taxYear := 2025, paid := ⟨2026, 4, 10⟩ } = 2_220_00 := by
+example : totalDue { tax := 2_000_00, taxYear := 2025, paid := (date 2026 4 10) } = 2_220_00 := by
   decide
 -- February through August 2026, penalty only.
 example : (List.range 7).map (fun n => s3301_a (ym 2026 2) (ym 2026 2 + n))
     = [6, 7, 8, 9, 10, 12, 12] := by decide
 -- A 2025 supplemental bill under (a-1) paid in February 2026 is in time; in March it is
 -- 6 percent. The same flag on a 2024 bill changes nothing: delinquent in February 2025.
-def supplemental (taxYear : Nat) (paid : Date) : Facts :=
+def supplemental (taxYear : Nat) (paid : Day) : Facts :=
   { tax := 300_00, taxYear := taxYear, supplementalBill := true, paid := paid }
-example : penaltyPct (supplemental 2025 ⟨2026, 2, 20⟩) = 0 ∧
-    penaltyPct (supplemental 2025 ⟨2026, 3, 2⟩) = 6 ∧
-    penaltyPct (supplemental 2024 ⟨2025, 2, 20⟩) = 6 := by decide
+example : penaltyPct (supplemental 2025 (date 2026 2 20)) = 0 ∧
+    penaltyPct (supplemental 2025 (date 2026 3 2)) = 6 ∧
+    penaltyPct (supplemental 2024 (date 2025 2 20)) = 6 := by decide
 -- A bill postponed by § 31.04 to June 1: 6 percent in June, 12 a month later.
 example : s3301_a (ym 2026 6) (ym 2026 6) = 6 ∧ s3301_a (ym 2026 6) (ym 2026 7) = 12 := by decide
 -- (d)(1) needs "two or more additional" homesteads. Paid in March with one extra: the
 -- ordinary 7 percent. With two: 50 percent, and 2 percent interest under (c) either way.
 example : (List.range 3).map (fun n => penaltyPct
-    { tax := 1_000_00, taxYear := 2025, paid := ⟨2026, 3, 10⟩,
+    { tax := 1_000_00, taxYear := 2025, paid := (date 2026 3 10),
       homestead := { delinquentBecauseOfExemption := true,
-                     cancelledNotPrincipalResidence := true, additionalHomesteads := n } })
+                     cancelled := [.notPrincipalResidence], additionalHomesteads := n } })
     = [7, 7, 50] := by decide
 -- (d)(2) with notice under (e)(2): the 50 percent "does not apply", and (a) does on its own
--- terms: 7 percent in March. Without the notice: 50.
-def over65 (notice : Bool) : Facts :=
-  { tax := 1_000_00, taxYear := 2025, paid := ⟨2026, 3, 10⟩,
-    homestead := { delinquentBecauseOfExemption := true, cancelledUnder65 := true,
-                   noticeBeforeDelinquency := notice } }
-example : penaltyPct (over65 true) = 7 ∧ penaltyPct (over65 false) = 50 := by decide
+-- terms: 7 percent in March. Notice must come "before the date the tax becomes
+-- delinquent", 1 February 2026: on 31 January it counts, on 1 February it is too late.
+-- Without notice: 50.
+def over65 (notice : Option Day) : Facts :=
+  { tax := 1_000_00, taxYear := 2025, paid := date 2026 3 10,
+    homestead := { delinquentBecauseOfExemption := true, cancelled := [.under65],
+                   disqualifyingNotice := notice } }
+example : penaltyPct (over65 (some (date 2026 1 31))) = 7 ∧
+    penaltyPct (over65 (some (date 2026 2 1))) = 50 ∧ penaltyPct (over65 none) = 50 := by decide
 
 /-- A reservist sent out of state, with a 2019 tax (delinquent February 1, 2020),
 discharged January 5, 2023 (so the 60th day is March 6, 2023). `owned`: § 31.02(f). -/
-def reservist (paid : Date) (owned : Bool := true) (taxYear : Nat := 2019) : Facts :=
+def reservist (paid : Day) (owned : Bool := true) (taxYear : Nat := 2019) : Facts :=
   { tax := 1_000_00, taxYear := taxYear, paid := paid,
-    service := some { reservistActivatedTransferredOut := true, ownedOnTransferDate := owned,
-                      discharged := some ⟨2023, 1, 5⟩ } }
+    service := some { eligible := some .reservistActivatedTransferredOut,
+                      interest := if owned then .ownedOnTransferDate else .laterOtherwise,
+                      discharged := some (date 2023 1 5) } }
 
 -- Paying February 19, 2023, 45 days after discharge: the tax and nothing more.
-example : totalDue (reservist ⟨2023, 2, 19⟩) = 1_000_00 := by decide
+example : totalDue (reservist (date 2023 2 19)) = 1_000_00 := by decide
 -- Paying March 10, 2023, after the deferral period: § 33.01(f), no penalty, and 6 percent for
 -- each year or part of a year since February 1, 2020 (four), so 24 percent.
-example : regime (reservist ⟨2023, 3, 10⟩) = .afterDeferral ∧
-    totalDue (reservist ⟨2023, 3, 10⟩) = 1_240_00 := by decide
+example : regime (reservist (date 2023 3 10)) = .afterDeferral ∧
+    totalDue (reservist (date 2023 3 10)) = 1_240_00 := by decide
 -- The same dates for property bought after the transfer: § 31.02(f) leaves it out, and
 -- it is 12 percent penalty and 37 percent interest.
-example : totalDue (reservist ⟨2023, 2, 19⟩ false) = 1_490_00 := by decide
+example : totalDue (reservist (date 2023 2 19) false) = 1_490_00 := by decide
 -- A 2022 tax, delinquent February 1, 2023, after the discharge but before the 60th day:
 -- deferred, so paying March 1, 2023 costs nothing.
-example : totalDue (reservist ⟨2023, 3, 1⟩ (taxYear := 2022)) = 1_000_00 := by decide
+example : totalDue (reservist (date 2023 3 1) (taxYear := 2022)) = 1_000_00 := by decide
 -- A 2030 tax, delinquent February 1, 2031, years after the deferral period ended: never
 -- deferred, so (a) and (c) apply as to anyone. Paid March 2033: 12 + 26 percent.
-example : regime (reservist ⟨2033, 3, 15⟩ (taxYear := 2030)) = .ordinary ∧
-    totalDue (reservist ⟨2033, 3, 15⟩ (taxYear := 2030)) = 1_380_00 := by decide
+example : regime (reservist (date 2033 3 15) (taxYear := 2030)) = .ordinary ∧
+    totalDue (reservist (date 2033 3 15) (taxYear := 2030)) = 1_380_00 := by decide
 
 namespace CaseLaw
 

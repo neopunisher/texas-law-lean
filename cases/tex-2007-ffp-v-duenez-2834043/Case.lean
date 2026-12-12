@@ -14,7 +14,7 @@ open TxLaw.Rules.AL TxLaw.Rules.CP
 /-- The sale of the twelve-pack to Ruiz, with the jury's findings. The two ages
 are placeholders: § 2.02(b) does not read them. -/
 def sale : FurnishingAlcoholAndDramShop.Facts :=
-  { actorAge := 21, recipientAge := 21, gave := true, otherwiseSold := true,
+  { actorAge := 21, recipientAge := 21, gave := true, trade := .otherSeller,
     apparentlyObviouslyIntoxicated := true, dangerToSelf := true, dangerToOthers := true,
     intoxicationCausedDamages := true }
 

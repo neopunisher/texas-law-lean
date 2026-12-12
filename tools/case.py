@@ -296,7 +296,7 @@ open TxLaw.Rules
 
 namespace Cases.{ns}
 
--- def facts : Theft.Facts := {{ value := 50_00, firearm := true }}
+-- def facts : Theft.Facts := {{ value := 50_00, device := some {{}} }}
 -- #rules facts
 -- #claim "Charged as a state jail felony" : Theft.grade facts = .stateJail
 

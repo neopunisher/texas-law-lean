@@ -10,9 +10,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: The board's 16 February grant of rehearing was in time  
+- ◌ stale, holds under today's text: The board's 16 February grant of rehearing was in time  
   `actionInTime lcra ApaReach.theHearingOnly = true`
-- ✓ proved: That holds for any request day from 18 November 2021 to the day of the grant  
+  — amended since 2021-11-15 and not accounted for: 2023-06-09 H.B. 1971: WA 36.412, WA 36.4165
+- ◌ stale, holds under today's text: That holds for any request day from 18 November 2021 to the day of the grant  
   `((List.range 91).all fun k =>
     actionInTime
       (let __src := lcra;
@@ -22,13 +23,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
         renderedAfterRehearing := __src.renderedAfterRehearing })
       ApaReach.theHearingOnly) =
   true`
-- ✓ proved: The first decision did not become final at the APA's 55th day  
+  — amended since 2021-11-15 and not accounted for: 2023-06-09 H.B. 1971: WA 36.412, WA 36.4165
+- ◌ stale, holds under today's text: The first decision did not become final at the APA's 55th day  
   `finalOn lcra ApaReach.theHearingOnly ≠ some (lcra.signed.n + 55)`
-- ✓ rejected by the court; the rules agree: Court of appeals: the suit was filed after the 60-day window had closed  
+  — amended since 2021-11-15 and not accounted for: 2023-06-09 H.B. 1971: WA 36.412, WA 36.4165
+- ◌ stale, holds under today's text: Court of appeals: the suit was filed after the 60-day window had closed  
   `suitTiming lcra suit ApaReach.theHearingOnly = SuitTiming.late`
   — the rules give `WA.GroundwaterPermitFinality.SuitTiming.timely`; the rejected result was `WA.GroundwaterPermitFinality.SuitTiming.late`
-- ✓ proved: On the court of appeals' reading it would have been late, as LCRA did not dispute  
+  — amended since 2021-11-15 and not accounted for: 2023-06-09 H.B. 1971: WA 36.412, WA 36.4165
+- ◌ stale, holds under today's text: On the court of appeals' reading it would have been late, as LCRA did not dispute  
   `suitTiming lcra suit ApaReach.wholeProceeding = SuitTiming.late`
+  — amended since 2021-11-15 and not accounted for: 2023-06-09 H.B. 1971: WA 36.412, WA 36.4165
 
 ## TxLaw.Rules.WA.GroundwaterPermitFinality
 
@@ -60,6 +65,8 @@ date 2022 7 8
 | `GroundwaterPermitFinality.suitTiming .theHearingOnly` | `WA.GroundwaterPermitFinality.SuitTiming.timely` | Where a petition filed on `filed` stands. |
 | `GroundwaterPermitFinality.suitTiming .wholeProceeding` | `WA.GroundwaterPermitFinality.SuitTiming.late` | Where a petition filed on `filed` stands. |
 | `GroundwaterPermitFinality.rehearingDecisionDeadline` | `none` | § 36.4165(e), only for applications submitted on or after 9 June 2023: the day by which a board that granted rehearing must decide again. |
+
+**Amended since 2021-11-15** (the board's first decision); rows that take no date read today's text: 2023-06-09 H.B. 1971: WA 36.412, WA 36.4165
 
 Open questions these results assume an answer to:
 

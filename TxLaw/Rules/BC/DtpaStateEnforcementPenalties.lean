@@ -11,7 +11,7 @@ Written from the official text as downloaded (current through 2025), read with
 §§ 17.45 (definitions), 17.43 (cumulative remedies), 17.44 (construction) and
 17.48 (district and county attorneys). Three passes:
 
-1. **Types** – calendar dates, the suit, the facts behind a (c) penalty.
+1. **Types** – the suit, the facts behind a (c) penalty.
 2. **The text, clause by clause** – § 17.47(a), (c)(1)–(2), (d), (e), (f), and
    the earlier (c)(1) (`c1MaxOn`): $20,000 per violation for an action the
    division filed from September 1, 2003 through August 31, 2019.
@@ -20,9 +20,8 @@ Written from the official text as downloaded (current through 2025), read with
    birthday as of the act; the two-year look-back computed two ways agrees and
    never reaches further back for a later suit.
 
-Money is in cents (`100_00` is $100). The seven-day prior contact is counted in
-whole days from any fixed origin. Periods of months and years are counted on the
-calendar.
+Money is in cents (`100_00` is $100). Every date is a `Day`. Periods of months
+and years are counted on the calendar.
 
 Readings recorded rather than settled quietly (each also in `CaseLaw` below):
 
@@ -62,44 +61,23 @@ open TxLaw.Rules
 
 /-! ## 1. Types -/
 
-/-- A calendar date. Only `validMonth` is assumed where a proof needs it. -/
-structure Date where
-  year : Nat
-  month : Nat
-  day : Nat
-  deriving DecidableEq, Repr
-
-/-- Strictly earlier on the calendar. -/
-def Date.before (a b : Date) : Bool :=
-  a.year < b.year || (a.year == b.year && (a.month < b.month || (a.month == b.month && a.day < b.day)))
-
-/-- `before` as a statement about numbers. -/
-theorem Date.before_iff (a b : Date) : a.before b = true ↔
-    a.year < b.year ∨ (a.year = b.year ∧ (a.month < b.month ∨ (a.month = b.month ∧ a.day < b.day))) := by
-  simp [Date.before]
-
-/-- Gregorian leap year. -/
-def leapYear (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-/-- Days in month `m` of year `y`. -/
-def daysInMonth (y m : Nat) : Nat :=
-  if m == 2 then (if leapYear y then 29 else 28)
-  else if m == 4 || m == 6 || m == 9 || m == 11 then 30 else 31
-
-/-- A real month (the day is not checked: the computations below clamp it). -/
-def Date.validMonth (d : Date) : Prop := 1 ≤ d.month ∧ d.month ≤ 12
-
-/-- Gov't Code § 311.014(c), counting forward: "the same numerical day in the
+/-- Gov't Code § 311.014(c), counting backward: "the same numerical day in the
 concluding month ... unless there are not that many days in the concluding
-month, in which case the period ends on the last day of that month". -/
-def Date.addMonths (d : Date) (k : Nat) : Date :=
-  let t := d.year * 12 + (d.month - 1) + k
-  { year := t / 12, month := t % 12 + 1, day := min d.day (daysInMonth (t / 12) (t % 12 + 1)) }
+month, in which case the period ends on the last day of that month". `(y, m, d)`
+is a year, month and day; Core's `plusMonths` counts forward by the same rule. -/
+def ymdMonthsBefore (y m d k : Nat) : Nat × Nat × Nat :=
+  let t := y * 12 + (m - 1) - k
+  (t / 12, t % 12 + 1, min d (daysInMonth (t / 12) (t % 12 + 1)))
 
-/-- § 311.014(c), counting backward by the same rule. -/
-def Date.subMonths (d : Date) (k : Nat) : Date :=
-  let t := d.year * 12 + (d.month - 1) - k
-  { year := t / 12, month := t % 12 + 1, day := min d.day (daysInMonth (t / 12) (t % 12 + 1)) }
+/-- Strictly earlier on the calendar, for a year, month and day. The order of
+`Day`s, written on the numbers `d_lookbackYmd` works with. -/
+def ymdBefore (a b : Nat × Nat × Nat) : Bool :=
+  a.1 < b.1 || (a.1 == b.1 && (a.2.1 < b.2.1 || (a.2.1 == b.2.1 && a.2.2 < b.2.2)))
+
+/-- `ymdBefore` as a statement about numbers. -/
+theorem ymdBefore_iff (a b : Nat × Nat × Nat) : ymdBefore a b = true ↔
+    a.1 < b.1 ∨ (a.1 = b.1 ∧ (a.2.1 < b.2.1 ∨ (a.2.1 = b.2.1 ∧ a.2.2 < b.2.2))) := by
+  simp [ymdBefore]
 
 /-- Who brings the action under (a): the division, or a district or county
 attorney under § 17.48(b). -/
@@ -107,15 +85,15 @@ inductive Plaintiff where
   | division | localProsecutor
   deriving DecidableEq, Repr
 
-/-- The suit, as (a) asks about it. Days are counted from any fixed origin. -/
+/-- The suit, as (a) asks about it. -/
 structure Suit where
   /-- (a); § 17.48(b) -/
   plaintiff : Plaintiff := .division
   /-- The day the defendant was contacted "to inform him in general of the
   alleged unlawful conduct", if ever. (a) -/
-  contactDay : Option Nat := none
+  contactDay : Option Day := none
   /-- The day the court action is instituted. (a) -/
-  filingDay : Nat := 0
+  filingDay : Day := date 1900 1 1
   /-- The division's opinion: good cause to believe the person "would evade
   service of process if prior contact were made". (a) -/
   divisionFearsEvasion : Bool := false
@@ -141,9 +119,9 @@ structure PenaltyFacts where
   property from a consumer" (§ 17.45(4)). (c)(2) -/
   calculatedAgainstConsumer : Bool := false
   /-- That consumer's date of birth. (c)(2) -/
-  consumerBorn : Date := ⟨1900, 1, 1⟩
+  consumerBorn : Day := date 1900 1 1
   /-- When the act or practice occurred. (c)(2) -/
-  actDate : Date := ⟨1900, 1, 1⟩
+  actDate : Day := date 1900 1 1
   deriving DecidableEq, Repr
 
 /-- What restitution under (d) is for. -/
@@ -158,19 +136,19 @@ inductive Relief where
 
 /-- (a): the division "shall, at least seven days prior to instituting such
 court action, contact such person". Counting by § 311.014(a) (first day
-excluded, last included): contact on day `c` allows filing on day `c + 7`.
+excluded, last included): contact on day `c` allows filing on day `c.plus 7`.
 **A choice:** § 311.014(a) governs; a "seven clear days" reading would instead
 first allow filing on day `c + 8` (`a_contactTimelyClearDays`). -/
 def a_contactTimely (s : Suit) : Bool :=
   match s.contactDay with
-  | some c => c + 7 ≤ s.filingDay
+  | some c => c.plus 7 ≤ s.filingDay
   | none => false
 
 /-- The rejected reading of (a): seven whole days must pass between the day of
 contact and the day of filing, neither counted. -/
 def a_contactTimelyClearDays (s : Suit) : Bool :=
   match s.contactDay with
-  | some c => c + 8 ≤ s.filingDay
+  | some c => c.plus 8 ≤ s.filingDay
   | none => false
 
 /-- (a): "Such prior contact shall not be required if, in the opinion of the
@@ -193,8 +171,7 @@ def c1Max (p : PenaltyFacts) : Cents := 10_000_00 * p.violations
 
 /-- Age `n` reached by date `on`: on or after the day that ends `12 * n`
 months from birth (§§ 311.005(12), 311.014(c)). **A choice**, see `CaseLaw`. -/
-def ageAtLeast (born on : Date) (n : Nat) : Bool :=
-  !(on.before (born.addMonths (12 * n)))
+def ageAtLeast (born on : Day) (n : Nat) : Bool := plusYears born n ≤ on
 
 /-- (c)(2): "calculated to acquire or deprive money or other property from a
 consumer who was 65 years of age or older when the act or practice occurred". -/
@@ -238,20 +215,25 @@ def cMaxOn (filed : Day) (p : PenaltyFacts) : Option Cents :=
 /-- The section the dated rules account for. Its 2019 amendment changed only (c). -/
 def versioned : List (Code × String) := [(.BC, "17.47")]
 
+/-- (d)'s point for an action instituted on day `d` of month `m` of year `y`:
+the same month two years back, the day clamped to that month's length. -/
+def d_lookbackYmd (y m d : Nat) : Nat × Nat × Nat :=
+  (y - 2, m, min d (daysInMonth (y - 2) m))
+
 /-- (d): "a point two years prior to the institution of the action", with
 "year" as 12 consecutive months (§ 311.005(12)) counted back by § 311.014(c). -/
-def d_lookbackPoint (filed : Date) : Date :=
-  { year := filed.year - 2, month := filed.month,
-    day := min filed.day (daysInMonth (filed.year - 2) filed.month) }
+def d_lookbackPoint (filed : Day) : Day :=
+  let p := d_lookbackYmd filed.ymd.1 filed.ymd.2.1 filed.ymd.2.2
+  date p.1 p.2.1 p.2.2
 
 /-- (d): "Damages may not include any damages incurred beyond a point two years
 prior to the institution of the action". Loss on the point itself is not
 "beyond" it. The limit is on "Damages" only (as *Thomas v. State* held, see
 `CaseLaw.restorationLookback_ruling`); restoring money or
 property acquired earlier is not limited. -/
-def d_recoverable (r : Relief) (incurred filed : Date) : Bool :=
+def d_recoverable (r : Relief) (incurred filed : Day) : Bool :=
   match r with
-  | .damages => !(incurred.before (d_lookbackPoint filed))
+  | .damages => d_lookbackPoint filed ≤ incurred
   | .restoration => true
 
 /-- (d): a receiver or sequestration is available if the person "has failed to
@@ -260,12 +242,12 @@ become final and nonappealable". `paid` is the day restitution was made, if it
 was; `today` is when relief is sought. The end of the three months is computed by
 § 311.014(c) only: the § 311.014(b) extension past a Saturday, Sunday or legal
 holiday is not modelled, so this is right only when that day is a business day. -/
-def d_receiverAvailable (final today : Date) (paid : Option Date) : Bool :=
-  let deadline := final.addMonths 3
-  deadline.before today &&
+def d_receiverAvailable (final today : Day) (paid : Option Day) : Bool :=
+  let deadline := plusMonths final 3
+  deadline < today &&
     match paid with
     | none => true
-    | some p => deadline.before p
+    | some p => deadline < p
 
 /-- (e): "a civil penalty of not more than $10,000 per violation, not to exceed
 $50,000", for the violations one penalty order covers. -/
@@ -294,12 +276,12 @@ def cites : List (Code × String) :=
 
 /-- Seven days is a floor: contact that was timely for one filing day is timely
 for any later one. -/
-theorem contact_timely_later (s : Suit) (d : Nat) (h : a_contactTimely s = true)
+theorem contact_timely_later (s : Suit) (d : Day) (h : a_contactTimely s = true)
     (hd : s.filingDay ≤ d) : a_contactTimely { s with filingDay := d } = true := by
   unfold a_contactTimely at *
   cases hc : s.contactDay with
   | none => simp [hc] at h
-  | some c => simp [hc] at h ⊢; omega
+  | some c => simp [hc, Day.le_def] at h hd ⊢; omega
 
 /-- Without contact, a suit meets (a) only through one of the three exceptions. -/
 theorem no_contact_needs_exception (s : Suit) (h : s.contactDay = none)
@@ -308,14 +290,16 @@ theorem no_contact_needs_exception (s : Suit) (h : s.contactDay = none)
       (s.divisionSeesEmergency ∧ s.seeksTRO) := by
   simpa [a_priorContactMet, a_contactTimely, a_contactExcused, h, Bool.or_eq_true, or_assoc] using hm
 
--- Contact on day 10: suit on day 16 is too early, on day 17 it is not.
-example : a_priorContactMet { contactDay := some 10, filingDay := 16 } = false := by decide
-example : a_priorContactMet { contactDay := some 10, filingDay := 17 } = true := by decide
+-- Contact on 10 March 2025: suit on the 16th is too early, on the 17th it is not.
+example : a_priorContactMet
+    { contactDay := some (date 2025 3 10), filingDay := date 2025 3 16 } = false := by decide
+example : a_priorContactMet
+    { contactDay := some (date 2025 3 10), filingDay := date 2025 3 17 } = true := by decide
 
-/-- **The counting of "seven days" matters.** Contact on day 10, suit on day 17:
-timely under § 311.014(a), too early if seven clear days must pass. -/
+/-- **The counting of "seven days" matters.** Contact on 10 March 2025, suit on
+the 17th: timely under § 311.014(a), too early if seven clear days must pass. -/
 theorem seven_day_counting_matters :
-    let s : Suit := { contactDay := some 10, filingDay := 17 }
+    let s : Suit := { contactDay := some (date 2025 3 10), filingDay := date 2025 3 17 }
     a_contactTimely s = true ∧ a_contactTimelyClearDays s = false := by decide
 
 -- An emergency excuses contact for an action seeking a TRO, not for one seeking
@@ -341,41 +325,42 @@ theorem cMax_monotone (p : PenaltyFacts) (n : Nat) (h : p.violations ≤ n) :
 /-- The elderly add-on looks at the consumer's age when the act occurred: it
 applies to an act on the 65th birthday and not to one the day before. -/
 example : c2Applies
-    { calculatedAgainstConsumer := true, consumerBorn := ⟨1960, 7, 15⟩, actDate := ⟨2025, 7, 15⟩ }
+    { calculatedAgainstConsumer := true, consumerBorn := date 1960 7 15, actDate := date 2025 7 15 }
     = true := by decide
 example : c2Applies
-    { calculatedAgainstConsumer := true, consumerBorn := ⟨1960, 7, 15⟩, actDate := ⟨2025, 7, 14⟩ }
+    { calculatedAgainstConsumer := true, consumerBorn := date 1960 7 15, actDate := date 2025 7 14 }
     = false := by decide
 
 /-- Not before 65: when the act precedes the end of 780 months from birth, the
 add-on is $0, whatever the number of violations. -/
 theorem no_addon_before_65 (p : PenaltyFacts)
-    (h : p.actDate.before (p.consumerBorn.addMonths (12 * 65)) = true) :
+    (h : p.actDate < plusMonths p.consumerBorn (12 * 65)) :
     cMax p = 10_000_00 * p.violations := by
-  simp [cMax, c1Max, c2Max, c2Applies, ageAtLeast, h]
+  have h' : ¬ plusYears p.consumerBorn 65 ≤ p.actDate := Nat.not_le.mpr h
+  simp [cMax, c1Max, c2Max, c2Applies, ageAtLeast, h']
 
 /-- **Two readings of (c)(2).** Three violations against a 70-year-old: up to
 $280,000 if the $250,000 is once per proceeding, $780,000 if per violation. -/
 theorem elderly_addon_readings_differ :
     let p : PenaltyFacts :=
-      { violations := 3, calculatedAgainstConsumer := true, consumerBorn := ⟨1950, 1, 1⟩,
-        actDate := ⟨2020, 1, 1⟩ }
+      { violations := 3, calculatedAgainstConsumer := true, consumerBorn := date 1950 1 1,
+        actDate := date 2020 1 1 }
     cMax p = 280_000_00 ∧ cMaxPerViolation p = 780_000_00 := by
   decide
 
 /-- Age in whole years by the conventional reckoning by birthdays: the years
 between, less one if this year's month and day have not been reached. No printed
 text states it; it is here only to show what the choice in `ageAtLeast` decides. -/
-def ageByBirthdays (born on : Date) : Nat :=
-  on.year - born.year - (if Date.before ⟨0, on.month, on.day⟩ ⟨0, born.month, born.day⟩ then 1 else 0)
+def ageByBirthdays (born on : Day) : Nat :=
+  on.ymd.1 - born.ymd.1 - (if ymdBefore (0, on.ymd.2) (0, born.ymd.2) then 1 else 0)
 
 /-- **The choice of age reckoning matters**, but only for a February 29 birth.
 A consumer born on 29 February 1960, on 28 February 2025: 780 months counted by
 § 311.014(c) end that day, so `ageAtLeast` makes her 65; reckoned by birthdays she
 is 64 until 1 March. -/
 theorem leap_day_age_choice_matters :
-    let born : Date := ⟨1960, 2, 29⟩
-    let on : Date := ⟨2025, 2, 28⟩
+    let born := date 1960 2 29
+    let on := date 2025 2 28
     ageAtLeast born on 65 = true ∧ ageByBirthdays born on = 64 := by
   decide
 
@@ -394,22 +379,21 @@ example : c1MaxOn (date 2003 8 31) { violations := 1 } = none := by decide
 
 /-- The look-back point computed two ways agrees: the direct form (same month,
 two years back, day clamped) is 24 months counted back by § 311.014(c). -/
-theorem lookback_is_24_months (f : Date) (hm : f.validMonth) (hy : 2 ≤ f.year) :
-    d_lookbackPoint f = f.subMonths 24 := by
-  obtain ⟨y, m, d⟩ := f
-  simp only [Date.validMonth] at hm hy
+theorem lookback_is_24_months (y m d : Nat) (hm : 1 ≤ m ∧ m ≤ 12) (hy : 2 ≤ y) :
+    d_lookbackYmd y m d = ymdMonthsBefore y m d 24 := by
   have h1 : (y * 12 + (m - 1) - 24) / 12 = y - 2 := by omega
   have h2 : (y * 12 + (m - 1) - 24) % 12 + 1 = m := by omega
-  simp only [d_lookbackPoint, Date.subMonths, h1, h2]
+  simp only [d_lookbackYmd, ymdMonthsBefore, h1, h2]
 
-/-- The look-back never reaches further back for a later suit. -/
-theorem lookback_monotone (f g : Date) (hy : 2 ≤ f.year) (h : f.before g = true) :
-    (d_lookbackPoint g).before (d_lookbackPoint f) = false := by
+/-- The look-back never reaches further back for a later suit. Stated on years,
+months and days, the numbers the point is computed from. -/
+theorem lookback_monotone (f g : Nat × Nat × Nat) (hy : 2 ≤ f.1) (h : ymdBefore f g = true) :
+    ymdBefore (d_lookbackYmd g.1 g.2.1 g.2.2) (d_lookbackYmd f.1 f.2.1 f.2.2) = false := by
   obtain ⟨fy, fm, fd⟩ := f
   obtain ⟨gy, gm, gd⟩ := g
-  rw [Bool.eq_false_iff, ne_eq, Date.before_iff]
-  rw [Date.before_iff] at h
-  simp only [d_lookbackPoint] at h hy ⊢
+  rw [Bool.eq_false_iff, ne_eq, ymdBefore_iff]
+  rw [ymdBefore_iff] at h
+  simp only [d_lookbackYmd] at h hy ⊢
   intro hc
   rcases h with h | ⟨rfl, h | ⟨rfl, h⟩⟩
   · omega
@@ -419,34 +403,33 @@ theorem lookback_monotone (f g : Date) (hy : 2 ≤ f.year) (h : f.before g = tru
     split at hc <;> split at hc <;> omega
 
 /-- Damages incurred later are never more barred than damages incurred earlier. -/
-theorem damages_later_ok (a b filed : Date)
-    (ha : d_recoverable .damages a filed = true) (hab : b.before a = false) :
+theorem damages_later_ok (a b filed : Day)
+    (ha : d_recoverable .damages a filed = true) (hab : a ≤ b) :
     d_recoverable .damages b filed = true := by
-  simp only [d_recoverable, Bool.not_eq_true'] at ha ⊢
-  generalize d_lookbackPoint filed = L at ha ⊢
-  rw [Bool.eq_false_iff, ne_eq, Date.before_iff] at ha hab ⊢
+  simp only [d_recoverable, decide_eq_true_eq, Day.le_def] at ha hab ⊢
   omega
 
 -- Suit filed 15 June 2025: loss on 15 June 2023 counts, on 14 June 2023 it does not.
-example : d_recoverable .damages ⟨2023, 6, 15⟩ ⟨2025, 6, 15⟩ = true := by decide
-example : d_recoverable .damages ⟨2023, 6, 14⟩ ⟨2025, 6, 15⟩ = false := by decide
+example : d_recoverable .damages (date 2023 6 15) (date 2025 6 15) = true := by decide
+example : d_recoverable .damages (date 2023 6 14) (date 2025 6 15) = false := by decide
 -- Suit filed 29 February 2024: the point is 28 February 2022 (§ 311.014(c)).
-example : d_lookbackPoint ⟨2024, 2, 29⟩ = ⟨2022, 2, 28⟩ := by decide
-example : d_recoverable .damages ⟨2022, 2, 28⟩ ⟨2024, 2, 29⟩ = true := by decide
+example : d_lookbackPoint (date 2024 2 29) = date 2022 2 28 := by decide
+example : d_recoverable .damages (date 2022 2 28) (date 2024 2 29) = true := by decide
 
 /-- Under the reading chosen, money taken three years before suit may still be
 restored, though actual damages from the same day are out of reach. -/
 theorem restoration_has_no_lookback :
-    d_recoverable .restoration ⟨2022, 1, 1⟩ ⟨2025, 1, 1⟩ = true ∧
-    d_recoverable .damages ⟨2022, 1, 1⟩ ⟨2025, 1, 1⟩ = false := by decide
+    d_recoverable .restoration (date 2022 1 1) (date 2025 1 1) = true ∧
+    d_recoverable .damages (date 2022 1 1) (date 2025 1 1) = false := by decide
 
 -- Order final Thursday 30 November 2028: three months end Wednesday 28 February
 -- 2029 (§ 311.014(c); a weekday, so (b) does not extend it). Unpaid, a receiver
 -- is available on 1 March 2029 but not on 28 February.
-example : d_receiverAvailable ⟨2028, 11, 30⟩ ⟨2029, 3, 1⟩ none = true := by decide
-example : d_receiverAvailable ⟨2028, 11, 30⟩ ⟨2029, 2, 28⟩ none = false := by decide
+example : d_receiverAvailable (date 2028 11 30) (date 2029 3 1) none = true := by decide
+example : d_receiverAvailable (date 2028 11 30) (date 2029 2 28) none = false := by decide
 -- Paid on the last day of the period: not a failure.
-example : d_receiverAvailable ⟨2028, 11, 30⟩ ⟨2029, 6, 1⟩ (some ⟨2029, 2, 28⟩) = false := by decide
+example : d_receiverAvailable (date 2028 11 30) (date 2029 6 1) (some (date 2029 2 28)) = false := by
+  decide
 
 /-! ### Injunction violations, (e) and (f) -/
 
@@ -543,7 +526,7 @@ def calendarReckoning : OpenQuestion where
   question := "Are the two years and three months of § 17.47(d), and the 65 years of age of \
     (c)(2), counted by Gov't Code §§ 311.005(12) and 311.014(c), so that a period ending in a \
     shorter month ends on its last day and a person born on 29 February is 65 on 28 February?"
-  assumed := "Yes, for all three (`d_lookbackPoint`, `Date.addMonths`, `ageAtLeast`)."
+  assumed := "Yes, for all three (`d_lookbackPoint`, `plusMonths`, `ageAtLeast`)."
 
 /-- `a_contactTimely`; `seven_day_counting_matters`. -/
 def sevenDayCounting : OpenQuestion where

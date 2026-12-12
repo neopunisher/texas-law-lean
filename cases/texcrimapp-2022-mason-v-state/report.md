@@ -112,7 +112,7 @@ date 2016 11 8
 
 | rule | result | what it is |
 |---|---|---|
-| `IllegalVoting.versionOn` | `some (EL.IllegalVoting.Version.v2012)` | The text in force on `d`; `none` before 1 January 2012. |
+| `IllegalVoting.versionOn` | `some (EL.IllegalVoting.Version.v2012)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `IllegalVoting.eligible` | `false` | § 11.001(a)(1)–(3): a qualified voter on the day, resident of the territory, meeting the other requirements. |
 | `IllegalVoting.voted` | `true` | "votes": casts a ballot, counted or not (*Mason*: the statute requires no count, and provides no defense if the ineligibility is found before counting). |
 | `IllegalVoting.votedIfCounted` | `false` | The reading of the concurring and dissenting opinion in *Mason*: a provisional ballot that is never counted is not a vote. |
@@ -179,7 +179,7 @@ date 2016 11 8
 
 | rule | result | what it is |
 |---|---|---|
-| `IllegalVoting.versionOn` | `some (EL.IllegalVoting.Version.v2012)` | The text in force on `d`; `none` before 1 January 2012. |
+| `IllegalVoting.versionOn` | `some (EL.IllegalVoting.Version.v2012)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `IllegalVoting.eligible` | `false` | § 11.001(a)(1)–(3): a qualified voter on the day, resident of the territory, meeting the other requirements. |
 | `IllegalVoting.voted` | `true` | "votes": casts a ballot, counted or not (*Mason*: the statute requires no count, and provides no defense if the ineligibility is found before counting). |
 | `IllegalVoting.votedIfCounted` | `false` | The reading of the concurring and dissenting opinion in *Mason*: a provisional ballot that is never counted is not a vote. |

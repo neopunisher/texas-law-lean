@@ -24,7 +24,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 1985-09-01 (act): GV 311.002, GV 311.003, GV 311.011, GV 311.026, GV 312.001, GV 312.011; 1989-08-28 (act): GV 312.011; 1993-05-11 (act): GV 312.011; 1993-09-01 (act): GV 662.001, GV 662.003, GV 662.004, GV 662.005, GV 662.021, GV 662.022; and 12 more
 - ◌ stale, holds under today's text: Original submission (Bichon): the last day stayed Sunday, 4 February  
   `b noHoliday lastDay.serial 14 = some lastDay.serial`
-  — the rules give `some 718774`; the rejected result was `some 718773`
+  — the rules give `some date 1968 2 5`; the rejected result was `some date 1968 2 4`
   — amended since 1968-02-04 and not accounted for: 1985-09-01 (act): GV 311.005, GV 311.014; 1989-08-28 (act): GV 311.005; 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 1985-09-01 (act): GV 311.002, GV 311.003, GV 311.011, GV 311.026, GV 312.001, GV 312.011; 1989-08-28 (act): GV 312.011; 1993-05-11 (act): GV 312.011; 1993-09-01 (act): GV 662.001, GV 662.003, GV 662.004, GV 662.005, GV 662.021, GV 662.022; and 12 more
 
@@ -39,8 +39,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `ComputationOfTime.Date.valid` | `true` | A date that exists on the calendar. |
-| `ComputationOfTime.Date.serial` | `718773` | The day number of a date (see `Day`). `serial_next` proves that the day after a date has the next number; the weekday anchor is checked below against 1 January 1970, a Thursday. |
+| `ComputationOfTime.Date.valid` | `true` | A date that exists on the calendar. `daysInMonth` (leap years included) is not in the Texas text; (c) presupposes it when it asks whether "there are not that many days in the concluding month". |
+| `ComputationOfTime.Date.serial` | `date 1968 2 4` | The `Day` of a date. `serial_next` proves that the day after a date is the next `Day`. |
 | `ComputationOfTime.Date.next` | `{ year := 1968, month := 2, day := 5 }` | The day after a date. |
 | `ComputationOfTime.Date.ord` | `755780` | A date's place in calendar order: later dates have larger values. Used only to say "not earlier" about two dates. |
 

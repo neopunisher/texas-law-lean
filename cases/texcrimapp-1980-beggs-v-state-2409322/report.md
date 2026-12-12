@@ -11,11 +11,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ◌ stale, holds under today's text: Her account has neither intent nor knowledge as to the injury  
-  `actsWith Mens.intentional Element.result aboutInjury = false ∧ actsWith Mens.knowing Element.result aboutInjury = false`
+  `actsWith Culpability.intentional Element.result aboutInjury = false ∧
+  actsWith Culpability.knowing Element.result aboutInjury = false`
   — amended since 1978-01-01 and not accounted for: 1994-09-01 (act): PE 15.01, PE 6.02, PE 6.03, PE 7.01, PE 7.02; 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; and 14 more
 - ◌ stale, holds under today's text: Read as nature of conduct (the State), her act would be intentional  
-  `actsWith Mens.intentional Element.nature aboutBathing = true`
+  `actsWith Culpability.intentional Element.nature aboutBathing = true`
   — amended since 1978-01-01 and not accounted for: 1994-09-01 (act): PE 15.01, PE 6.02, PE 6.03, PE 7.01, PE 7.02; 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; and 14 more
 - ◌ stale, holds under today's text: Refusing the requested mistake instruction was error  

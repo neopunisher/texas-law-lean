@@ -399,7 +399,7 @@ def s3245d (m : Misapplication) : Bool :=
 
 /-- The grade for punishment. -/
 def punishedAs (m : Misapplication) : Grade :=
-  if s3245d m then Theft.raise (gradeC m.value) else gradeC m.value
+  if s3245d m then Grade.next (gradeC m.value) else gradeC m.value
 
 /-! ## 3. Statements and proofs -/
 
@@ -453,7 +453,7 @@ theorem elderly_one_step (m : Misapplication) (h : elderly m.victimAge = true)
 /-- (d) reaches only "Subsections (c)(1)-(6)": at $300,000 or more the increase is
 not available at all, and the grade is the (c)(7) first degree whatever the victim's
 age. (That nothing passes first degree is not shown here as a consequence of the
-guard: `Theft.raise` already maps first degree to itself.) -/
+guard: `Grade.next` already maps first degree to itself.) -/
 theorem c7_not_increased (m : Misapplication) (hv : 300_000_00 ≤ m.value) :
     s3245d m = false ∧ punishedAs m = gradeC m.value ∧ gradeC m.value = .first := by
   have hd : s3245d m = false := by simp [s3245d, s3245c7, hv]
@@ -469,7 +469,7 @@ theorem elderly_second_becomes_first :
     punishedAs { value := 300_000_00, victimAge := some 65 } = .first ∧
     punishedAs { value := 299_999_99, victimAge := some 64 } = .second := by
   simp [punishedAs, s3245d, elderly, s3245c7, gradeC, s3245c1, s3245c2, s3245c3,
-    s3245c4, s3245c5, s3245c6, Theft.raise]
+    s3245c4, s3245c5, s3245c6, Grade.next]
 
 /-- § 31.04 has no counterpart to § 32.45(d): for the same value, misapplication
 against an elderly individual is graded one step above theft of service. -/
@@ -668,7 +668,7 @@ example : presumed .excludesRentToOwn
 example : punishedAs { value := 40_000_00 } = .third ∧
     punishedAs { value := 40_000_00, victimAge := some 70 } = .second := by
   simp [punishedAs, s3245d, elderly, s3245c7, gradeC, s3245c1, s3245c2, s3245c3,
-    s3245c4, s3245c5, Theft.raise]
+    s3245c4, s3245c5, Grade.next]
 
 namespace CaseLaw
 

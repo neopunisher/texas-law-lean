@@ -14,7 +14,7 @@ open TxLaw.Rules.ES
 are not stated; these are the closest the two dates can be. No proof that
 Norman was not in default. -/
 def asExecutor : WillFormalitiesAndProbateDeadline.Probate :=
-  { death := ⟨2006, 12, 31⟩, filed := ⟨2015, 1, 1⟩, admitted := ⟨2015, 1, 1⟩,
+  { death := date 2006 12 31, filed := date 2015 1 1, admitted := date 2015 1 1,
     notInDefaultShown := false }
 
 #rules asExecutor

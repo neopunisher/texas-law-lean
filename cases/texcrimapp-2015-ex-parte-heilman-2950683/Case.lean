@@ -13,7 +13,13 @@ def offense : CR.CriminalLimitations.Facts :=
   { kind := .other, grade := .classA }
 
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 2008 10 13, presented := day 2010 12 22 }
+  { committed := date 2008 10 13, presented := date 2010 12 22 }
+
+/-- The same offense, an information presented on 1 October 2010. -/
+def onOct1 : CR.CriminalLimitations.Dates := { dates with presented := date 2010 10 1 }
+
+/-- The same offense, an information presented on 31 October 2010. -/
+def onOct31 : CR.CriminalLimitations.Dates := { dates with presented := date 2010 10 31 }
 
 #rules offense dates (CR.CriminalLimitations.periodOf offense)
 
@@ -21,12 +27,10 @@ def dates : CR.CriminalLimitations.Dates :=
   CR.CriminalLimitations.periodOf offense = .fromCommission 2
 
 #claim "Expiry fell in October 2010: an information was still in time on 1 October" :
-  CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense)
-    { dates with presented := day 2010 10 1 } = true
+  CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) onOct1 = true
 
 #claim "Expiry fell in October 2010: an information was late on 31 October" :
-  CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense)
-    { dates with presented := day 2010 10 31 } = false
+  CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) onOct31 = false
 
 #claim "The misdemeanor information of 22 December 2010 was time-barred" :
   CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) dates = false

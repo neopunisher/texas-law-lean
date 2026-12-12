@@ -21,13 +21,14 @@ Facts as formalized:
 
 ```lean
 -- lateComplaint : Complaint
-{ filed := 14071,
-  allegations := [{ kind := TxLaw.Rules.LA.EmploymentDiscriminationRemedies.Kind.otherPractice, occurred := 11600 }] }
+{ filed := date 2008 7 11,
+  allegations := [{ kind := TxLaw.Rules.LA.EmploymentDiscriminationRemedies.Kind.otherPractice,
+                    occurred := date 2001 10 5 }] }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `EmploymentDiscriminationRemedies.s202b` | `[{ kind := LA.EmploymentDiscriminationRemedies.Kind.otherPractice, occurred := 11600 }]` | § 21.202(b): "The commission shall dismiss an untimely complaint." **A choice:** the allegations to dismiss are those late on their own clock, so a complaint alleging sexual harassment does not lend its 300 days to another practice. (a-1) measures from "the date the alleged sexual harassment occurred", which says nothing about the other practice's date. The other reading is `s202bWhole`; see `dismissal_readings_differ`. |
+| `EmploymentDiscriminationRemedies.s202b` | `[{ kind := LA.EmploymentDiscriminationRemedies.Kind.otherPractice, occurred := date 2001 10 5 }]` | § 21.202(b): "The commission shall dismiss an untimely complaint." **A choice:** the allegations to dismiss are those late on their own clock, so a complaint alleging sexual harassment does not lend its 300 days to another practice. (a-1) measures from "the date the alleged sexual harassment occurred", which says nothing about the other practice's date. The other reading is `s202bWhole`; see `dismissal_readings_differ`. |
 | `EmploymentDiscriminationRemedies.allegesSexualHarassment` | `false` | Does the complaint allege sexual harassment? (a-1) |
 | `EmploymentDiscriminationRemedies.s202bWhole` | `true` | The other reading of (a), (a-1) and (b): the unit is the complaint. A complaint alleging sexual harassment is "except[ed]" from (a) and is timely if filed within 300 days of the harassment it alleges; any other complaint must meet (a). `true` means the whole complaint is dismissed. |
 

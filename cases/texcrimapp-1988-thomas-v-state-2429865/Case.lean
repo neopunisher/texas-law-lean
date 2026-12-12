@@ -12,11 +12,11 @@ namespace Cases.C2429865
 def offense : CR.CriminalLimitations.Facts := { kind := .theft, grade := .third }
 
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 1984 12 15, presented := day 1985 2 28 }
+  { committed := date 1984 12 15, presented := date 1985 2 28 }
 
 /-- A date earlier in the five years before the indictment. -/
 def earlier : CR.CriminalLimitations.Dates :=
-  { committed := day 1980 3 1, presented := day 1985 2 28 }
+  { committed := date 1980 3 1, presented := date 1985 2 28 }
 
 #rules offense dates (CR.CriminalLimitations.periodOf offense)
 

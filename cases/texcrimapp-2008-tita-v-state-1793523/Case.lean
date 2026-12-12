@@ -18,7 +18,7 @@ def theft : CriminalLimitations.Facts := { kind := .theft, grade := .first }
 /-- The indictment of 3 July 2006 read on its face: it pleaded no tolling fact,
 so no days of absence or pendency are counted. -/
 def onItsFace : CriminalLimitations.Dates :=
-  { committed := day 2000 10 31, presented := day 2006 7 3 }
+  { committed := date 2000 10 31, presented := date 2006 7 3 }
 
 #rules theft onItsFace (CriminalLimitations.periodOf theft)
 

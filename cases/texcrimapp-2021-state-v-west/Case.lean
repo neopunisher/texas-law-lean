@@ -19,16 +19,16 @@ Art. 12.05(b) as written: every pending indictment counts. The Tramadol
 indictment was pending 13 September 2016 to 13 June 2018, the first Oxycodone
 indictment 5 to 21 June 2018; together, 13 September 2016 to 21 June 2018. -/
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 2015 6 5,
+  { committed := date 2015 6 5,
     pendingDays := day 2018 6 21 - day 2016 9 13,
-    presented := day 2018 6 26 }
+    presented := date 2018 6 26 }
 
 /-- The court's reading (Hernandez): the Tramadol indictment does not toll.
 At most the first Oxycodone indictment (5–21 June 2018) does. -/
 def datesCourt : CR.CriminalLimitations.Dates :=
-  { committed := day 2015 6 5,
+  { committed := date 2015 6 5,
     pendingDays := day 2018 6 21 - day 2018 6 5,
-    presented := day 2018 6 26 }
+    presented := date 2018 6 26 }
 
 #rules offense dates (CR.CriminalLimitations.periodOf offense)
 

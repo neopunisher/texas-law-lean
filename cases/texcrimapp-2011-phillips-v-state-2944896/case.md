@@ -38,6 +38,10 @@ Results checked:
 ## Formalization notes
 
 - Governing date: the latest count, 1 November 1983.
+- The victim's age: the opinion says "two to four years old" across the dates
+  alleged and gives no birth date. The counts dated 1 November 1983, the latest,
+  are given 4; the count dated 31 August 1983 is given 3. Either is "younger than
+  17" and a "child", so no result here turns on the choice.
 - The former offenses are `kind := .other`. The last day used for them is
   31 August 1983, the day before the 1983 code change.
 - Count 12 is `kind := .aggSexualAssault`, `childVictim := true`. Which date

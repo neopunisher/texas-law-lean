@@ -11,11 +11,12 @@ Written from the official text as downloaded (current through 2025), in three pa
    `s2003_a`, `s2204_b1`, `s6702_c2` … after the section and subdivision.
 3. **Statements and proofs** – what follows from the text as written.
 
-Time: the license's issuance and the ceremony are minutes counted from a
-midnight (the clerk records "the time at which the license was issued",
-§ 2.009(c)(3)), so a day is `minute / 1440`. Divorce filing and decree are
-whole days. The one-year look-back of § 2.204(b)(4) uses calendar dates,
-because Gov't Code § 311.005(12) makes a "year" 12 consecutive months.
+Time: the license's issuance and the ceremony are minutes (the clerk records
+"the time at which the license was issued", § 2.009(c)(3)), counted so that
+minute `m` falls on day `m / 1440`; `minuteOn` writes one from a `Day` and a
+time of day. Every other date is a `Day` from `TxLaw.Rules.Core`. The one-year
+look-back of § 2.204(b)(4) counts a calendar year, because Gov't Code
+§ 311.005(12) makes a "year" 12 consecutive months.
 
 What follows from the text, proved below:
 
@@ -85,46 +86,54 @@ inductive Origin where
   | otherNation
   deriving DecidableEq, Repr
 
-/-- A calendar date, used only for the one-year look-back of § 2.204(b)(4). -/
-structure Date where
-  year : Nat
-  /-- 1 to 12 -/
-  month : Nat
-  day : Nat
-  deriving DecidableEq, Repr
+/-- Days in the year that ends on `d`: 366 when that year holds a 29 February
+(`d` is 29 February or later in a leap year, or earlier than that in the year
+after one), else 365. -/
+def daysInYearEndingOn (d : Day) : Nat :=
+  let (y, m, dd) := d.ymd
+  if isLeapYear (if m < 2 || (m == 2 && dd < 29) then y - 1 else y) then 366 else 365
 
-/-- `a` is on or before `b`. -/
-def Date.le (a b : Date) : Bool :=
-  a.year < b.year || (a.year == b.year && (a.month < b.month || (a.month == b.month && a.day ≤ b.day)))
-
-/-- Gregorian leap year. -/
-def leap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-/-- Days in month `m` of year `y`. -/
-def daysIn (y m : Nat) : Nat :=
-  match m with
-  | 2 => if leap y then 29 else 28
-  | 4 | 6 | 9 | 11 => 30
-  | _ => 31
-
-/-- The date one year before `d`. Gov't Code § 311.005(12): "Year" means 12
+/-- The day one year before `d`. Gov't Code § 311.005(12): "Year" means 12
 consecutive months; § 311.014(c): a count of months ends on the same
 numerical day, or the last day of the month if it has fewer days. So one year
 before 29 February 2028 is 28 February 2027. -/
-def Date.yearBefore (d : Date) : Date :=
-  { year := d.year - 1, month := d.month, day := min d.day (daysIn (d.year - 1) d.month) }
+def yearBefore (d : Day) : Day := d.minus (daysInYearEndingOn d)
+
+example : yearBefore (date 2026 3 15) = date 2025 3 15 ∧
+    yearBefore (date 2028 2 29) = date 2027 2 28 ∧
+    yearBefore (date 2028 3 1) = date 2027 3 1 ∧
+    yearBefore (date 2029 2 28) = date 2028 2 28 ∧
+    yearBefore (date 2029 1 1) = date 2028 1 1 := by decide
+
+theorem yearBefore_le (d : Day) : yearBefore d ≤ d := Nat.sub_le _ _
 
 /-- A premarital education course an applicant completed. § 2.013 -/
 structure Course where
   /-- Length in hours. § 2.013(a): "at least eight hours" -/
   hours : Nat
-  /-- Includes conflict management, communication skills, and the key
-  components of a successful marriage. § 2.013(b)(1)–(3) -/
-  requiredTopics : Bool := true
+  /-- § 2.013(b): "must include instruction in: (1) conflict management;" -/
+  conflictManagement : Bool := true
+  /-- "(2) communication skills; and" -/
+  communicationSkills : Bool := true
+  /-- "(3) the key components of a successful marriage." -/
+  keyComponents : Bool := true
   /-- Curricula meet § 2.013(d). -/
   curriculaPerD : Bool := true
   /-- The completion date on the certificate. § 2.013(f) -/
-  completed : Date
+  completed : Day
+  deriving DecidableEq, Repr
+
+/-- § 2.013(b): the course "must include instruction in" all three. -/
+def Course.requiredTopics (c : Course) : Bool :=
+  c.conflictManagement && c.communicationSkills && c.keyComponents
+
+/-- How an applicant who is not a member of the armed forces "performs work
+for the United States Department of Defense". § 2.204(b)(2) -/
+inductive DodWork where
+  /-- "as a department employee" -/
+  | employee
+  /-- "under a contract with the department" -/
+  | underContract
   deriving DecidableEq, Repr
 
 /-- What §§ 2.003, 2.101 and 2.204(b) ask about one applicant. -/
@@ -143,9 +152,9 @@ structure Applicant where
   armedForces : Bool := false
   /-- On active duty. § 2.204(b)(1) -/
   activeDuty : Bool := false
-  /-- Performs work for the U.S. Department of Defense as an employee or
-  under a contract with it. § 2.204(b)(2) -/
-  dodWork : Bool := false
+  /-- Work the applicant performs for the U.S. Department of Defense, if any.
+  § 2.204(b)(2) -/
+  dodWork : Option DodWork := none
   /-- Obtained a written waiver signed under § 2.204(c). § 2.204(b)(3) -/
   waiver : Bool := false
   /-- A premarital education course the applicant completed. § 2.204(b)(4) -/
@@ -160,24 +169,49 @@ def minutesPerDay : Nat := 1440
 /-- 72 hours, in minutes. § 2.204(a) -/
 def waitMinutes : Nat := 72 * 60
 
-/-- The day a minute falls on. -/
+/-- The number of the day a minute falls on (`Day.n`). -/
 def dayOf (m : Nat) : Nat := m / minutesPerDay
 
-/-- What § 6.702 asks about a suit for divorce. Days are whole days. -/
+/-- The minute `hour`:`minute` on day `d`. -/
+def minuteOn (d : Day) (hour minute : Nat := 0) : Nat := d.n * minutesPerDay + hour * 60 + minute
+
+/-- A minute written with `minuteOn` falls on the day it names. -/
+theorem dayOf_minuteOn (d : Day) (h m : Nat) (hlt : h * 60 + m < 1440) :
+    dayOf (minuteOn d h m) = d.n := by
+  simp only [dayOf, minuteOn, minutesPerDay]
+  omega
+
+/-- How the respondent's prosecution ended. § 6.702(c)(1) -/
+inductive Disposition where
+  /-- "has been finally convicted of" -/
+  | finalConviction
+  /-- "or received deferred adjudication for" -/
+  | deferredAdjudication
+  deriving DecidableEq, Repr
+
+/-- The orders § 6.702(c)(2) names. -/
+inductive OrderKind where
+  /-- "a protective order under Title 4" -/
+  | title4ProtectiveOrder
+  /-- "a magistrate's order for emergency protection under Article 17.292,
+  Code of Criminal Procedure" -/
+  | magistrateEmergencyOrder
+  deriving DecidableEq, Repr
+
+/-- What § 6.702 asks about a suit for divorce. -/
 structure DivorceSuit where
   /-- "the date the suit was filed". § 6.702(a) -/
-  filedDay : Nat
+  filed : Day
   /-- The respondent "has been finally convicted of or received deferred
-  adjudication for" an offense. § 6.702(c)(1) -/
-  respondentConvictedOrDeferred : Bool := false
+  adjudication for" an offense: which, if either. § 6.702(c)(1) -/
+  respondentDisposition : Option Disposition := none
   /-- The offense involves family violence as defined by § 71.004. § 6.702(c)(1) -/
   offenseFamilyViolence : Bool := false
   /-- Against the petitioner or a member of the petitioner's household. § 6.702(c)(1) -/
   againstPetitionerOrHousehold : Bool := false
-  /-- The petitioner has an active protective order under Title 4 or an
-  active magistrate's order for emergency protection under CCP art. 17.292,
-  against the respondent. § 6.702(c)(2) -/
-  activeOrderAgainstRespondent : Bool := false
+  /-- An "active" order the petitioner has "against the respondent", if any.
+  The text does not say when an order is active. § 6.702(c)(2) -/
+  activeOrderAgainstRespondent : Option OrderKind := none
   /-- The order is "based on a finding of family violence". § 6.702(c)(2) -/
   orderOnFamilyViolenceFinding : Bool := false
   /-- "because of family violence committed during the marriage". § 6.702(c)(2) -/
@@ -252,6 +286,12 @@ trained instructors, and nothing makes the list exclusive. -/
 def describedBy2013 (c : Course) : Bool :=
   8 ≤ c.hours && c.requiredTopics && c.curriculaPerD
 
+/-- Each topic of § 2.013(b) matters: an eight-hour course that leaves out
+conflict management is not one "described by Section 2.013". -/
+example (d : Day) : describedBy2013 { hours := 8, completed := d } = true ∧
+    describedBy2013 { hours := 8, completed := d, conflictManagement := false } = false := by
+  simp [describedBy2013, Course.requiredTopics]
+
 /-- The other reading: only the "must" requirements of § 2.013(b) and (d)
 (§ 2.013(c) has none). -/
 def describedBy2013NoHours (c : Course) : Bool :=
@@ -262,7 +302,7 @@ def s2204_b1 (a : Applicant) : Bool := a.armedForces && a.activeDuty
 
 /-- § 2.204(b)(2): "is not a member of the armed forces ... but performs work
 for the United States Department of Defense". -/
-def s2204_b2 (a : Applicant) : Bool := !a.armedForces && a.dodWork
+def s2204_b2 (a : Applicant) : Bool := !a.armedForces && a.dodWork.isSome
 
 /-- § 2.204(b)(3): "obtains a written waiver under Subsection (c)". -/
 def s2204_b3 (a : Applicant) : Bool := a.waiver
@@ -272,17 +312,17 @@ completes such a course and provides a certificate "indicating completion ...
 not more than one year before the date the marriage license application is
 filed". **A choice:** a completion date after the filing date does not count;
 it is not "before" the filing date. -/
-def s2204_b4With (desc : Course → Bool) (filed : Date) (a : Applicant) : Bool :=
+def s2204_b4With (desc : Course → Bool) (filed : Day) (a : Applicant) : Bool :=
   match a.course with
   | none => false
   | some c => desc c && a.certificateProvided
-      && filed.yearBefore.le c.completed && c.completed.le filed
+      && yearBefore filed ≤ c.completed && c.completed ≤ filed
 
 /-- § 2.204(b)(4) on the chosen reading `describedBy2013`. -/
-def s2204_b4 (filed : Date) (a : Applicant) : Bool := s2204_b4With describedBy2013 filed a
+def s2204_b4 (filed : Day) (a : Applicant) : Bool := s2204_b4With describedBy2013 filed a
 
 /-- § 2.204(b): "The 72-hour waiting period ... does not apply to an applicant who" meets (1)–(4). -/
-def s2204_b (filed : Date) (a : Applicant) : Bool :=
+def s2204_b (filed : Day) (a : Applicant) : Bool :=
   s2204_b1 a || s2204_b2 a || s2204_b3 a || s2204_b4 filed a
 
 /-- A license: the two applicants, when the application was filed, and the
@@ -291,8 +331,8 @@ structure License where
   a₁ : Applicant
   a₂ : Applicant
   /-- "the date the marriage license application is filed". § 2.204(b)(4) -/
-  filed : Date
-  /-- Minute of issuance. § 2.009(c)(3) -/
+  filed : Day
+  /-- Minute of issuance (`minuteOn`). § 2.009(c)(3) -/
   issuedAt : Nat
   deriving DecidableEq, Repr
 
@@ -326,30 +366,30 @@ def ceremonyOk (lifted : Bool) (t c : Nat) : Bool :=
 /-- § 6.110(a)–(b): annulment of a marriage whose ceremony "took place in
 violation of Section 2.204 during the 72-hour period", in a suit brought no
 later than "the 30th day after the date of the marriage". -/
-def s6110 (lifted : Bool) (t c suitDay : Nat) : Bool :=
-  !lifted && inWaitingPeriod t c && suitDay ≤ dayOf c + 30
+def s6110 (lifted : Bool) (t c : Nat) (suit : Day) : Bool :=
+  !lifted && inWaitingPeriod t c && suit.n ≤ dayOf c + 30
 
 /-- § 6.702(c)(1): the respondent was finally convicted of or received
 deferred adjudication for a family-violence offense "against the petitioner
 or a member of the petitioner's household". -/
 def s6702_c1 (s : DivorceSuit) : Bool :=
-  s.respondentConvictedOrDeferred && s.offenseFamilyViolence && s.againstPetitionerOrHousehold
+  s.respondentDisposition.isSome && s.offenseFamilyViolence && s.againstPetitionerOrHousehold
 
 /-- § 6.702(c)(2): an active protective or emergency-protection order
 "based on a finding of family violence, against the respondent because of
 family violence committed during the marriage". -/
 def s6702_c2 (s : DivorceSuit) : Bool :=
-  s.activeOrderAgainstRespondent && s.orderOnFamilyViolenceFinding && s.violenceDuringMarriage
+  s.activeOrderAgainstRespondent.isSome && s.orderOnFamilyViolenceFinding && s.violenceDuringMarriage
 
 /-- § 6.702(c): "A waiting period is not required under Subsection (a)". -/
 def s6702_c (s : DivorceSuit) : Bool := s6702_c1 s || s6702_c2 s
 
 /-- § 6.702(a): "Except as provided by Subsection (c), the court may not grant
 a divorce before the 60th day after the date the suit was filed." `true` = not barred on day `g`. -/
-def s6702_a (s : DivorceSuit) (g : Nat) : Bool := s6702_c s || s.filedDay + 60 ≤ g
+def s6702_a (s : DivorceSuit) (g : Day) : Bool := s6702_c s || s.filed.plus 60 ≤ g
 
-/-- The earliest day a divorce may be granted, as a date. -/
-def earliestDivorceDay (s : DivorceSuit) : Nat := if s6702_c s then s.filedDay else s.filedDay + 60
+/-- The earliest day a divorce may be granted. -/
+def earliestDivorceDay (s : DivorceSuit) : Day := if s6702_c s then s.filed else s.filed.plus 60
 
 /-- The kinds of "suit for dissolution of a marriage" (§ 1.003). -/
 inductive Dissolution where
@@ -454,12 +494,12 @@ barred, and § 6.110 would let either spouse seek annulment. -/
 theorem one_exempt_applicant_two_answers :
     ∃ l : License, ceremonyOk (liftedAny l) l.issuedAt (l.issuedAt + 60) = true ∧
       ceremonyOk (liftedBoth l) l.issuedAt (l.issuedAt + 60) = false ∧
-      s6110 (liftedBoth l) l.issuedAt (l.issuedAt + 60) 10 = true :=
+      s6110 (liftedBoth l) l.issuedAt (l.issuedAt + 60) (date 2026 6 11) = true :=
   ⟨{ a₁ := { age := 25 }, a₂ := { age := 25, armedForces := true, activeDuty := true },
-     filed := ⟨2026, 6, 1⟩, issuedAt := 0 }, by decide⟩
+     filed := date 2026 6 1, issuedAt := minuteOn (date 2026 6 1) 9 }, by decide⟩
 
 /-- A § 6.110 annulment is open only where § 2.204 actually barred the ceremony. -/
-theorem s6110_needs_a_barred_ceremony (lifted : Bool) (t c d : Nat)
+theorem s6110_needs_a_barred_ceremony (lifted : Bool) (t c : Nat) (d : Day)
     (h : s6110 lifted t c d = true) : ceremonyOk lifted t c = false := by
   cases lifted <;> simp_all [s6110, ceremonyOk, s2204_a]
 
@@ -469,8 +509,9 @@ theorem s6110_needs_a_barred_ceremony (lifted : Bool) (t c d : Nat)
 is exempt under neither (b)(1) (not "on active duty") nor (b)(2) ("is not a
 member of the armed forces"), while a non-member co-worker is. -/
 theorem reservist_dod_worker_not_exempt :
-    s2204_b ⟨2026, 6, 1⟩ { age := 30, armedForces := true, dodWork := true } = false ∧
-    s2204_b ⟨2026, 6, 1⟩ { age := 30, dodWork := true } = true := by decide
+    s2204_b (date 2026 6 1) { age := 30, armedForces := true, dodWork := some .employee } = false ∧
+    s2204_b (date 2026 6 1) { age := 30, dodWork := some .employee } = true ∧
+    s2204_b (date 2026 6 1) { age := 30, dodWork := some .underContract } = true := by decide
 
 /-- **Whether "at least eight hours" is part of the description.** An
 applicant who completed a six-hour course meeting the "must" requirements of
@@ -478,44 +519,45 @@ applicant who completed a six-hour course meeting the "must" requirements of
 clerk, is exempt under § 2.204(b)(4) on one reading of "described by Section
 2.013" and not on the other. -/
 theorem eight_hours_two_answers :
-    ∃ (filed : Date) (a : Applicant),
+    ∃ (filed : Day) (a : Applicant),
       s2204_b4With describedBy2013 filed a = false ∧
       s2204_b4With describedBy2013NoHours filed a = true :=
-  ⟨⟨2026, 6, 1⟩,
-   { age := 30, certificateProvided := true, course := some { hours := 6, completed := ⟨2026, 5, 1⟩ } },
+  ⟨date 2026 6 1,
+   { age := 30, certificateProvided := true, course := some { hours := 6, completed := date 2026 5 1 } },
    by decide⟩
 
 /-- An applicant who completed a qualifying course on the very day the
 application is filed, and gave the certificate to the clerk, is exempt from
 the 72-hour wait, whatever the date. -/
-theorem same_day_course_exempts (filed : Date) (h : 1 ≤ filed.year) (c : Course)
+theorem same_day_course_exempts (filed : Day) (c : Course)
     (hc : describedBy2013 c = true) (hd : c.completed = filed) :
     s2204_b filed { age := 30, course := some c, certificateProvided := true } = true := by
   subst hd
-  have hy : c.completed.year - 1 < c.completed.year := by omega
-  simp [s2204_b, s2204_b4, s2204_b4With, hc, Date.le, Date.yearBefore, hy]
+  have hy : yearBefore c.completed ≤ c.completed := yearBefore_le _
+  have hr : c.completed ≤ c.completed := Nat.le_refl _
+  simp [s2204_b, s2204_b4, s2204_b4With, hc, hy, hr]
 
 /-- An applicant who finished an eight-hour course on `done`; `cert` says
 whether the certificate was handed to the clerk. For the examples below. -/
-def graduate (done : Date) (cert : Bool := true) : Applicant :=
+def graduate (done : Day) (cert : Bool := true) : Applicant :=
   { age := 30, certificateProvided := cert, course := some { hours := 8, completed := done } }
 
 /-- The look-back to the day: filed 15 March 2026, a course finished
 15 March 2025 counts and one finished 14 March 2025 does not. -/
 example :
-    s2204_b4 ⟨2026, 3, 15⟩ (graduate ⟨2025, 3, 15⟩) = true ∧
-    s2204_b4 ⟨2026, 3, 15⟩ (graduate ⟨2025, 3, 14⟩) = false := by decide
+    s2204_b4 (date 2026 3 15) (graduate (date 2025 3 15)) = true ∧
+    s2204_b4 (date 2026 3 15) (graduate (date 2025 3 14)) = false := by decide
 
 /-- Filed on a leap day: one year back is 28 February 2027. -/
 example :
-    s2204_b4 ⟨2028, 2, 29⟩ (graduate ⟨2027, 2, 28⟩) = true ∧
-    s2204_b4 ⟨2028, 2, 29⟩ (graduate ⟨2027, 2, 27⟩) = false := by decide
+    s2204_b4 (date 2028 2 29) (graduate (date 2027 2 28)) = true ∧
+    s2204_b4 (date 2028 2 29) (graduate (date 2027 2 27)) = false := by decide
 
 /-- A course finished after the application was filed does not count (a choice; see `s2204_b4`). -/
-example : s2204_b4 ⟨2026, 3, 15⟩ (graduate ⟨2026, 3, 16⟩) = false := by decide
+example : s2204_b4 (date 2026 3 15) (graduate (date 2026 3 16)) = false := by decide
 
 /-- Completing the course without handing the certificate to the clerk does not exempt. -/
-example : s2204_b4 ⟨2026, 3, 15⟩ (graduate ⟨2026, 1, 15⟩ false) = false := by decide
+example : s2204_b4 (date 2026 3 15) (graduate (date 2026 1 15) false) = false := by decide
 
 /-! ### Age -/
 
@@ -572,40 +614,48 @@ example : s2101 { age := 30 } { age := 17 } = false := by decide
 /-- The 60-day wait computed two ways agrees: the day-by-day bar of
 § 6.702(a) with (c), and the earliest day. (A decree before filing is not
 considered.) -/
-theorem divorce_two_ways_agree (s : DivorceSuit) (g : Nat) (hg : s.filedDay ≤ g) :
+theorem divorce_two_ways_agree (s : DivorceSuit) (g : Day) (hg : s.filed ≤ g) :
     s6702_a s g = true ↔ earliestDivorceDay s ≤ g := by
   unfold s6702_a earliestDivorceDay
-  cases s6702_c s <;> simp <;> omega
+  cases s6702_c s <;> simp [Day.le_def, Day.plus] at hg ⊢ <;> omega
 
-/-- Day 59 is too early; day 60 is not. -/
-example : s6702_a { filedDay := 100 } 159 = false ∧ s6702_a { filedDay := 100 } 160 = true := by
+/-- Day 59 is too early; day 60 is not: filed 2 March 2026, 30 April is too
+early and 1 May is not. -/
+example : s6702_a { filed := date 2026 3 2 } (date 2026 4 30) = false ∧
+    s6702_a { filed := date 2026 3 2 } (date 2026 5 1) = true := by
   decide
 
 /-- Each element of (c)(2) matters: a protective order for violence before
 the marriage does not remove the wait. -/
 example :
-    s6702_c { filedDay := 0, activeOrderAgainstRespondent := true,
+    s6702_c { filed := date 2026 3 2, activeOrderAgainstRespondent := some .title4ProtectiveOrder,
               orderOnFamilyViolenceFinding := true, violenceDuringMarriage := false } = false ∧
-    s6702_c { filedDay := 0, activeOrderAgainstRespondent := true,
+    s6702_c { filed := date 2026 3 2, activeOrderAgainstRespondent := some .magistrateEmergencyOrder,
               orderOnFamilyViolenceFinding := true, violenceDuringMarriage := true } = true := by
   decide
 
 /-- (c)(1) carries no "during the marriage" limit: a deferred adjudication for
 family violence against the petitioner removes the wait whenever it happened. -/
 example :
-    earliestDivorceDay { filedDay := 10, respondentConvictedOrDeferred := true,
-                         offenseFamilyViolence := true, againstPetitionerOrHousehold := true } = 10 := by
+    earliestDivorceDay { filed := date 2026 3 2, respondentDisposition := some .deferredAdjudication,
+                         offenseFamilyViolence := true, againstPetitionerOrHousehold := true }
+      = date 2026 3 2 := by
   decide
 
-/-- A marriage celebrated 1 hour after the license issued, with no exemption:
-an annulment suit on day 10 is in time under § 6.110 and § 6.702 imposes no
-wait on it, while a divorce filed the same day waits until day 70. -/
+/-- A marriage celebrated 1 hour after the license issued at 9:00 on 1 June
+2026, with no exemption: an annulment suit on 11 June is in time under § 6.110
+and § 6.702 imposes no wait on it, while a divorce filed the same day waits
+until 10 August. -/
 example :
-    s6110 false 0 60 10 = true ∧ s6702_b_wait { filedDay := 10 } .annulment = 0 ∧
-    earliestDivorceDay { filedDay := 10 } = 70 := by decide
+    s6110 false (minuteOn (date 2026 6 1) 9) (minuteOn (date 2026 6 1) 10) (date 2026 6 11) = true ∧
+    s6702_b_wait { filed := date 2026 6 11 } .annulment = 0 ∧
+    earliestDivorceDay { filed := date 2026 6 11 } = date 2026 8 10 := by decide
 
 /-- § 6.110(b): day 31 after the marriage is too late. -/
-example : s6110 false 0 60 30 = true ∧ s6110 false 0 60 31 = false := by decide
+example :
+    s6110 false (minuteOn (date 2026 6 1) 9) (minuteOn (date 2026 6 1) 10) (date 2026 7 1) = true ∧
+    s6110 false (minuteOn (date 2026 6 1) 9) (minuteOn (date 2026 6 1) 10) (date 2026 7 2) = false := by
+  decide
 
 namespace CaseLaw
 

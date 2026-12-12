@@ -97,7 +97,7 @@ Facts as formalized:
 ```lean
 -- driver : Complicity
 { offenseCommitted := true,
-  required := some (TxLaw.Rules.PE.CulpabilityAndParties.Mens.knowing),
+  required := some (TxLaw.Rules.Culpability.knowing),
   element := TxLaw.Rules.PE.CulpabilityAndParties.Element.result,
   mind := { consciousObjective := false,
             aware := false,

@@ -9,15 +9,15 @@ namespace Cases.C1517167
 
 #date "the complaint was filed" (date 1992 6 2)
 
-def filed : Nat := (⟨1992, 6, 2⟩ : Date).toDay
+def filed : Day := date 1992 6 2
 
 /-- Measured from the 10 May 1991 notice of the decision. -/
 def fromNotice : Complaint :=
-  { filed := filed, allegations := [{ occurred := (⟨1991, 5, 10⟩ : Date).toDay }] }
+  { filed := filed, allegations := [{ occurred := date 1991 5 10 }] }
 
 /-- Measured from her last day at work, 8 April 1991. -/
 def fromLastDayWorked : Complaint :=
-  { filed := filed, allegations := [{ occurred := (⟨1991, 4, 8⟩ : Date).toDay }] }
+  { filed := filed, allegations := [{ occurred := date 1991 4 8 }] }
 
 #rules fromNotice
 

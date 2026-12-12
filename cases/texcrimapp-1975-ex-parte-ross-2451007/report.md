@@ -19,8 +19,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1974-09-01 and not accounted for: 1994-09-01 (act): PE 6.03, PE 7.01
   — other cited sections amended since: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; and 14 more
 - ◌ stale, holds under today's text: Petitioner: § 6.02 requires at least recklessness  
-  `requiredMensOn committed dwi = some Mens.reckless`
-  — the rules give `none`; the rejected result was `some (PE.CulpabilityAndParties.Mens.reckless)`
+  `requiredMensOn committed dwi = some Culpability.reckless`
+  — the rules give `none`; the rejected result was `some (Culpability.reckless)`
   — amended since 1974-09-01 and not accounted for: 1994-09-01 (act): PE 6.03, PE 7.01
   — other cited sections amended since: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; 1993-09-01 (act): PE 19.03; and 14 more
 

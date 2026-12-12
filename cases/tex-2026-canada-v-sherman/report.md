@@ -17,11 +17,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ rejected by the court; the rules agree: Canada: the exclusivity of the charging order makes the interest exempt, taking it out of the estate  
   `withdrawn canadasClaim = true`
   — the rules give `false`; the rejected result was `true`
-- ✓ proved: A judgment creditor may have a charging order, not turnover of the interest  
+- ◌ stale, holds under today's text: A judgment creditor may have a charging order, not turnover of the interest  
   `permits Collector.judgmentCreditor Process.chargingOrder = some true ∧
   permits Collector.judgmentCreditor Process.turnoverOrSale = some false`
-- ✓ proved: The section says nothing of what a bankruptcy trustee may do  
+  — amended since 2023-06-01 and not accounted for: 2023-09-01 S.B. 2314: BO 101.112
+- ◌ stale, holds under today's text: The section says nothing of what a bankruptcy trustee may do  
   `permits Collector.bankruptcyTrustee Process.turnoverOrSale = none`
+  — amended since 2023-06-01 and not accounted for: 2023-09-01 S.B. 2314: BO 101.112
 
 ## TxLaw.Precedent.BankruptcyExemption
 

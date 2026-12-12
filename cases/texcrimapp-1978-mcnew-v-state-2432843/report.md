@@ -18,13 +18,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `grade
     (let __src := cow;
     { value := 14999999, replacementCost := __src.replacementCost, priorTheftConvictions := __src.priorTheftConvictions,
-      idDocument := __src.idDocument, sheepSwineGoats := __src.sheepSwineGoats,
-      cattleHorsesExotic := __src.cattleHorsesExotic, singleTransaction := __src.singleTransaction,
-      fromPersonCorpseOrGrave := __src.fromPersonCorpseOrGrave, firearm := __src.firearm, ballot := __src.ballot,
-      metal := __src.metal, catalyticConverter := __src.catalyticConverter,
-      disasterVolunteer := __src.disasterVolunteer,
-      controlledSubstanceFromStorage := __src.controlledSubstanceFromStorage, atm := __src.atm,
-      byCheck := __src.byCheck }) =
+      idDocument := __src.idDocument, livestock := __src.livestock, takenFrom := __src.takenFrom,
+      device := __src.device, electionPaper := __src.electionPaper, metal := __src.metal,
+      catalyticConverter := __src.catalyticConverter, stolenIn := __src.stolenIn,
+      custodyAsDisasterVolunteer := __src.custodyAsDisasterVolunteer,
+      controlledSubstanceFrom := __src.controlledSubstanceFrom, atm := __src.atm, byCheck := __src.byCheck }) =
   Grade.third`
   — amended since 1976-05-20 and not accounted for: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; and 23 more
   — other cited sections amended since: 1979-09-01 (act): PE 12.32; 1983-09-01 (act): PE 31.08; 1989-09-01 (act): PE 12.34; 1990-06-18 (act): PE 12.34; and 10 more
@@ -42,18 +40,20 @@ Facts as formalized:
 { value := 50000,
   replacementCost := 50000,
   priorTheftConvictions := 0,
-  idDocument := false,
-  sheepSwineGoats := 0,
-  cattleHorsesExotic := true,
-  singleTransaction := true,
-  fromPersonCorpseOrGrave := false,
-  firearm := false,
-  ballot := false,
+  idDocument := none,
+  livestock := some { kind := TxLaw.Rules.Theft.LivestockKind.cattle, head := 1, singleTransaction := true },
+  takenFrom := TxLaw.Rules.Theft.TakenFrom.elsewhere,
+  device := none,
+  electionPaper := none,
   metal := none,
   catalyticConverter := false,
-  disasterVolunteer := false,
-  controlledSubstanceFromStorage := false,
-  atm := false,
+  stolenIn := { presidentialDeclaration := false,
+                governorDeclaration := false,
+                localDeclaration := false,
+                evacuationOrder := false },
+  custodyAsDisasterVolunteer := false,
+  controlledSubstanceFrom := none,
+  atm := none,
   byCheck := false }
 ```
 
@@ -66,20 +66,23 @@ Facts as formalized:
 | `e1` | `false` | (e)(1): "the value of the property stolen is less than $100" |
 | `e2A` | `true` | (e)(2)(A): "$100 or more but less than $750" |
 | `e2B` | `false` | (e)(2)(B): "less than $100 and the defendant has previously been convicted of any grade of theft" |
-| `e2C` | `false` | (e)(2)(C): a driver's license or identification certificate |
+| `e2C` | `false` | (e)(2)(C): "a driver's license, commercial driver's license, or personal identification certificate issued by this state or another state" |
 | `e3` | `false` | (e)(3): "$750 or more but less than $2,500" |
+| `fewSheepSwineGoats` | `false` | "less than 10 head of sheep, swine, or goats or any part thereof". (e)(4)(A) |
 | `e4A` | `false` | (e)(4)(A): "$2,500 or more but less than $30,000, or the property is less than 10 head of sheep, swine, or goats or any part thereof under the value of $30,000" |
-| `e4B` | `false` | (e)(4)(B): "regardless of value", from a person, corpse or grave |
+| `e4B` | `false` | (e)(4)(B): "regardless of value, the property is stolen from the person of another or from a human corpse or grave" |
 | `e4C` | `false` | (e)(4)(C): "the property stolen is a firearm" |
 | `e4D` | `false` | (e)(4)(D): "less than $2,500 and the defendant has been previously convicted two or more times of any grade of theft" |
-| `e4E` | `false` | (e)(4)(E): an official ballot or carrier envelope |
+| `e4E` | `false` | (e)(4)(E): "an official ballot or official carrier envelope for an election" |
 | `e4F` | `false` | (e)(4)(F): "less than $20,000 and the property stolen is" aluminum, bronze, copper or brass |
 | `e4G` | `false` | (e)(4)(G): "the cost of replacing the property stolen is less than $30,000 and the property stolen is a catalytic converter" |
-| `e4H` | `false` | (e)(4)(H): "less than $30,000" and stolen in a disaster area by a disaster volunteer |
+| `e4H` | `false` | (e)(4)(H): "less than $30,000 and the property was stolen in a disaster area and came into the actor's custody, possession, or control by virtue of the actor's status or purported status as a disaster volunteer" |
 | `e5` | `false` | (e)(5), opening words: "$30,000 or more but less than $150,000" |
+| `cattleHorsesExoticAtOnce` | `true` | "cattle, horses, or exotic livestock or exotic fowl ... stolen during a single transaction". (e)(5)(A) |
+| `manySheepSwineGoatsAtOnce` | `false` | "10 or more head of sheep, swine, or goats stolen during a single transaction". (e)(5)(B) |
 | `e5A` | `true` | (e)(5)(A): cattle, horses or exotic livestock or fowl "stolen during a single transaction and having an aggregate value of less than $150,000" |
 | `e5B` | `false` | (e)(5)(B): "10 or more head of sheep, swine, or goats stolen during a single transaction and having an aggregate value of less than $150,000" |
-| `e5C` | `false` | (e)(5)(C): a controlled substance "having a value of less than $150,000", stolen from a listed place |
+| `e5C` | `false` | (e)(5)(C): a controlled substance "having a value of less than $150,000, if stolen from" a place in (i) or (ii) |
 | `e6A` | `false` | (e)(6)(A): "$150,000 or more but less than $300,000" |
 | `e6B` | `false` | (e)(6)(B): "less than $300,000 and the property stolen is an automated teller machine or the contents or components" of one |
 | `e7` | `false` | (e)(7): "$300,000 or more" |
@@ -109,4 +112,6 @@ Open questions these results assume an answer to:
   *Assumed:* The one the State charges and proves: the State may charge under any subdivision the facts meet (`gradeAsCharged`). `grade` is the highest of these, what the State obtains by charging the highest (`grade_is_highest`, `grade_is_chargeable`).
 - When more than one of § 31.03(f), (f-1) and (f-2) is shown, is the offense increased once, or once for each?  
   *Assumed:* Once (`punishedAs`), not once for each (`punishedAsStacked`).
+- In § 46.01(3)(B), 'a replica of an antique or curio firearm manufactured before 1899', does 'manufactured before 1899' describe the firearm that is copied, or the replica?  
+  *Assumed:* The firearm that is copied (`Device.replicaOfOneMade`, `Device.isFirearm`): a modern replica of a pre-1899 firearm is not a firearm unless it uses rim fire or center fire ammunition.
 

@@ -16,12 +16,12 @@ opinion restates them). -/
 def injuryToChild : List Element := [.result]
 
 /-- What the charge given let the jury use: all of § 6.03(a) and (b). -/
-def given : List (Mens × Element) :=
+def given : List (Culpability × Element) :=
   [(.intentional, .nature), (.intentional, .result),
    (.knowing, .nature), (.knowing, .circumstances), (.knowing, .result)]
 
 /-- What Haggins asked for: the result only. -/
-def requested : List (Mens × Element) := [(.intentional, .result), (.knowing, .result)]
+def requested : List (Culpability × Element) := [(.intentional, .result), (.knowing, .result)]
 
 /-- The route the opinion singles out: aware that circumstances exist, not that
 the injury was reasonably certain. -/

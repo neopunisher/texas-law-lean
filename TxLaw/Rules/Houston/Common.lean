@@ -85,39 +85,13 @@ theorem minute_windows_leave_seconds :
     inWindow (hms 8 0 0) (hms 22 0 0) (hms 22 0 30) = false ∧
     inWindow (hms 22 1 0) (hms 7 59 0) (hms 22 0 30) = false := by decide
 
-/-! ## 3. Days -/
+/-! ## 3. Days
 
-/-- The day `k` days after `d`. -/
-def _root_.TxLaw.Rules.Day.plus (d : Day) (k : Nat) : Day := ⟨d.n + k⟩
-
-/-- Days from `a` to `b`; `0` if `b` is not after `a`. -/
-def daysBetween (a b : Day) : Nat := b.n - a.n
-
-def isSunday (d : Day) : Bool := d.weekday == 6
-def isWeekend (d : Day) : Bool := 5 ≤ d.weekday
-
-/-- `holiday d`: a legal holiday on which city offices are closed. The Code
-does not list them; a case supplies them. -/
-abbrev Holidays := Day → Bool
-
-def noHolidays : Holidays := fun _ => false
-
-/-- A business day: Monday to Friday, and not a holiday. -/
-def isBusinessDay (holiday : Holidays) (d : Day) : Bool := !isWeekend d && !holiday d
-
-/-- Business days after `a`, up to and including `b`. -/
-def businessDaysBetween (holiday : Holidays) (a b : Day) : Nat :=
-  ((List.range (daysBetween a b)).filter fun i => isBusinessDay holiday (a.plus (i + 1))).length
-
-/-- The day on which `k` business days after `a` have passed. -/
-def plusBusinessDays (holiday : Holidays) (a : Day) (k : Nat) : Day :=
-  go a k (7 * k + 31)
-where
-  go (d : Day) : Nat → Nat → Day
-    | 0, _ => d
-    | _, 0 => d
-    | k + 1, fuel + 1 =>
-      if isBusinessDay holiday (d.plus 1) then go (d.plus 1) k fuel else go (d.plus 1) (k + 1) fuel
+Day arithmetic that is not law (`Day.plus`, `daysBetween`, weekends, business
+days, `plusMonths`, `plusYears`) is in `TxLaw.Rules.Core`, shared with the
+state blocks. § 1-2 "Year, month" makes a year a calendar year and a month a
+calendar month, which is what `plusMonths` and `plusYears` count. What follows
+is § 1-2's own rule for the last day of a period. -/
 
 /-- § 1-2 "Computation of time": if the last day is "a Sunday or a legal
 holiday on which city offices are closed, ... the period runs until the end of
@@ -172,32 +146,6 @@ example : (date 2026 11 6).weekday = 4 ∧ periodEndStrict (date 2026 11 6) 30 =
 
 /-- A Monday holiday after the Sunday carries it to Tuesday. -/
 example : periodEnd (fun d => d == date 2026 12 7) (date 2026 11 6) 30 = date 2026 12 8 := by decide
-
-/-- Friday 11 December 2026 plus 3 business days is Wednesday the 16th. -/
-example : plusBusinessDays noHolidays (date 2026 12 11) 3 = date 2026 12 16 := by decide
-example : businessDaysBetween noHolidays (date 2026 12 11) (date 2026 12 16) = 3 := by decide
-
-def isLeapYear (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-def daysInMonth (y m : Nat) : Nat :=
-  if m == 2 then (if isLeapYear y then 29 else 28)
-  else if m == 4 || m == 6 || m == 9 || m == 11 then 30 else 31
-
-/-- § 1-2 "Year, month": "the word 'year' shall be construed to mean a calendar
-year, and the word 'month' ... a calendar month". The same date `k` calendar
-months later, or the month's last day when it is shorter. -/
-def plusMonths (d : Day) (k : Nat) : Day :=
-  let (y, m, dd) := d.ymd
-  let t := y * 12 + (m - 1) + k
-  let y' := t / 12
-  let m' := t % 12 + 1
-  date y' m' (min dd (daysInMonth y' m'))
-
-def plusYears (d : Day) (k : Nat) : Day := plusMonths d (12 * k)
-
-example : plusMonths (date 2026 1 31) 1 = date 2026 2 28 := by decide
-example : plusYears (date 2024 2 29) 1 = date 2025 2 28 := by decide
-example : plusMonths (date 2026 12 11) 1 = date 2027 1 11 := by decide
 
 /-! ## 4. Penalties -/
 

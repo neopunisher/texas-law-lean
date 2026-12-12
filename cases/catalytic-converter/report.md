@@ -35,30 +35,33 @@ Facts as formalized:
 { value := 30000,
   replacementCost := 180000,
   priorTheftConvictions := 1,
-  idDocument := false,
-  sheepSwineGoats := 0,
-  cattleHorsesExotic := false,
-  singleTransaction := false,
-  fromPersonCorpseOrGrave := false,
-  firearm := false,
-  ballot := false,
+  idDocument := none,
+  livestock := none,
+  takenFrom := TxLaw.Rules.Theft.TakenFrom.elsewhere,
+  device := none,
+  electionPaper := none,
   metal := none,
   catalyticConverter := true,
-  disasterVolunteer := false,
-  controlledSubstanceFromStorage := false,
-  atm := false,
+  stolenIn := { presidentialDeclaration := false,
+                governorDeclaration := false,
+                localDeclaration := false,
+                evacuationOrder := false },
+  custodyAsDisasterVolunteer := false,
+  controlledSubstanceFrom := none,
+  atm := none,
   byCheck := false }
 ```
 ```lean
 -- shown : Theft.Shown
-{ publicServant := false,
-  governmentContractor := false,
-  ownerElderly := true,
-  ownerNonprofit := false,
-  medicareProvider := false,
-  alarmOrDetector := false,
-  possessedFirearm := true,
-  fromCriticalInfrastructure := false }
+{ actor := none,
+  owner := TxLaw.Rules.Theft.Owner.individual 71,
+  alarm := none,
+  possessed := some { expelsProjectileByExplosion := true,
+                 readilyConvertible := false,
+                 antiqueOrCurioMade := none,
+                 replicaOfOneMade := none,
+                 usesRimOrCenterFire := false },
+  takenFromFacility := none }
 ```
 ```lean
 -- committed : Day
@@ -74,20 +77,23 @@ date 2024 3 3
 | `e1` | `false` | (e)(1): "the value of the property stolen is less than $100" |
 | `e2A` | `true` | (e)(2)(A): "$100 or more but less than $750" |
 | `e2B` | `false` | (e)(2)(B): "less than $100 and the defendant has previously been convicted of any grade of theft" |
-| `e2C` | `false` | (e)(2)(C): a driver's license or identification certificate |
+| `e2C` | `false` | (e)(2)(C): "a driver's license, commercial driver's license, or personal identification certificate issued by this state or another state" |
 | `e3` | `false` | (e)(3): "$750 or more but less than $2,500" |
+| `fewSheepSwineGoats` | `false` | "less than 10 head of sheep, swine, or goats or any part thereof". (e)(4)(A) |
 | `e4A` | `false` | (e)(4)(A): "$2,500 or more but less than $30,000, or the property is less than 10 head of sheep, swine, or goats or any part thereof under the value of $30,000" |
-| `e4B` | `false` | (e)(4)(B): "regardless of value", from a person, corpse or grave |
+| `e4B` | `false` | (e)(4)(B): "regardless of value, the property is stolen from the person of another or from a human corpse or grave" |
 | `e4C` | `false` | (e)(4)(C): "the property stolen is a firearm" |
 | `e4D` | `false` | (e)(4)(D): "less than $2,500 and the defendant has been previously convicted two or more times of any grade of theft" |
-| `e4E` | `false` | (e)(4)(E): an official ballot or carrier envelope |
+| `e4E` | `false` | (e)(4)(E): "an official ballot or official carrier envelope for an election" |
 | `e4F` | `false` | (e)(4)(F): "less than $20,000 and the property stolen is" aluminum, bronze, copper or brass |
 | `e4G` | `true` | (e)(4)(G): "the cost of replacing the property stolen is less than $30,000 and the property stolen is a catalytic converter" |
-| `e4H` | `false` | (e)(4)(H): "less than $30,000" and stolen in a disaster area by a disaster volunteer |
+| `e4H` | `false` | (e)(4)(H): "less than $30,000 and the property was stolen in a disaster area and came into the actor's custody, possession, or control by virtue of the actor's status or purported status as a disaster volunteer" |
 | `e5` | `false` | (e)(5), opening words: "$30,000 or more but less than $150,000" |
+| `cattleHorsesExoticAtOnce` | `false` | "cattle, horses, or exotic livestock or exotic fowl ... stolen during a single transaction". (e)(5)(A) |
+| `manySheepSwineGoatsAtOnce` | `false` | "10 or more head of sheep, swine, or goats stolen during a single transaction". (e)(5)(B) |
 | `e5A` | `false` | (e)(5)(A): cattle, horses or exotic livestock or fowl "stolen during a single transaction and having an aggregate value of less than $150,000" |
 | `e5B` | `false` | (e)(5)(B): "10 or more head of sheep, swine, or goats stolen during a single transaction and having an aggregate value of less than $150,000" |
-| `e5C` | `false` | (e)(5)(C): a controlled substance "having a value of less than $150,000", stolen from a listed place |
+| `e5C` | `false` | (e)(5)(C): a controlled substance "having a value of less than $150,000, if stolen from" a place in (i) or (ii) |
 | `e6A` | `false` | (e)(6)(A): "$150,000 or more but less than $300,000" |
 | `e6B` | `false` | (e)(6)(B): "less than $300,000 and the property stolen is an automated teller machine or the contents or components" of one |
 | `e7` | `false` | (e)(7): "$300,000 or more" |
@@ -108,9 +114,13 @@ date 2024 3 3
 | `gradeAsCharged .first` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
 | `gradeAsCharged .capital` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
 | `grade` | `Grade.stateJail (max Term.years 2, fine ≤ $10000)` | The highest grade the State can charge under (e): what it obtains by charging the highest subdivision the facts meet (`grade_is_highest`, `grade_is_chargeable`). The State may charge a lower one instead (`gradeAsCharged`, `state_may_charge_either`). |
+| `f124` | `false` | (f)(1), (2), (4): the actor held one of the three positions, and the property came to the actor by virtue of it. |
+| `f3A` | `true` | (f)(3)(A): the owner was "an elderly individual", 65 or older (§ 31.01(10), § 22.04(c)(2)). |
+| `f3B` | `false` | (f)(3)(B): the owner was "a nonprofit organization", (h)(3). |
+| `f5` | `false` | (f)(5): one of (A)–(C), done "intentionally, knowingly, or recklessly". |
 | `fShown` | `true` | (f): any one of (f)(1)–(5) is shown. |
 | `f1Shown` | `true` | (f-1): a catalytic converter, and the actor possessed a firearm. |
-| `f2Shown` | `false` | (f-2): copper or brass, taken from a critical infrastructure facility. |
+| `f2Shown` | `false` | (f-2): copper or brass, taken from a critical infrastructure facility or its equipment or wires. |
 | `punishedAs` | `Grade.third (max Term.years 10, fine ≤ $10000)` | Grade for punishment, reading (f), (f-1) and (f-2) as **one** increase however many of them are shown. **A choice**; see `increases_can_differ`. This is for the highest grade the State can charge (`grade`); for the grade actually charged, see `punishedAsCharged`. |
 | `punishedAsCharged .classC` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
 | `punishedAsCharged .classB` | `some (Grade.classA)` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
@@ -120,7 +130,7 @@ date 2024 3 3
 | `punishedAsCharged .second` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
 | `punishedAsCharged .first` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
 | `punishedAsCharged .capital` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
-| `punishedAsStacked` | `Grade.second (max Term.years 20, fine ≤ $10000)` | The other reading: each of (f), (f-1), (f-2) that is shown raises the grade once, each tested against the grade under (e). |
+| `punishedAsStacked` | `Grade.second (max Term.years 20, fine ≤ $10000)` | The other reading: each of (f), (f-1), (f-2) that is shown raises the grade once. |
 | `versionOn` | `some (Theft.Version.v2023)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `versionOfOffense` | `some (Theft.Version.v2023)` | The version in force on the day of the offense, if one is modelled. |
 | `gradeOn` | `some (Grade.stateJail)` | The grade under (e) as the text stood on the day of the offense. `none` before 1 September 2011, which is not modelled. |
@@ -135,6 +145,8 @@ Open questions these results assume an answer to:
   *Assumed:* The one the State charges and proves: the State may charge under any subdivision the facts meet (`gradeAsCharged`). `grade` is the highest of these, what the State obtains by charging the highest (`grade_is_highest`, `grade_is_chargeable`).
 - When more than one of § 31.03(f), (f-1) and (f-2) is shown, is the offense increased once, or once for each?  
   *Assumed:* Once (`punishedAs`), not once for each (`punishedAsStacked`).
+- In § 46.01(3)(B), 'a replica of an antique or curio firearm manufactured before 1899', does 'manufactured before 1899' describe the firearm that is copied, or the replica?  
+  *Assumed:* The firearm that is copied (`Device.replicaOfOneMade`, `Device.isFirearm`): a modern replica of a pre-1899 firearm is not a firearm unless it uses rim fire or center fire ammunition.
 
 ## TxLaw.Rules.CR.CriminalLimitations
 
@@ -156,11 +168,9 @@ Facts as formalized:
   burglaryIntent := TxLaw.Rules.CR.CriminalLimitations.BurglaryIntent.other,
   estateFiduciary := false,
   publicServant := false,
-  victimChild := false,
-  victimElderly := true,
+  victimAge := some 71,
   victimDisabled := false,
-  victimUnder17 := false,
-  partnerUnder18 := false,
+  partnerAge := none,
   familyOrDating := false,
   professional := false,
   formerSexOffense := false,
@@ -168,10 +178,10 @@ Facts as formalized:
 ```
 ```lean
 -- dates : CR.CriminalLimitations.Dates
-{ committed := 739253,
-  victim18 := 0,
-  discovered := 739253,
-  presented := 740377,
+{ committed := date 2024 3 3,
+  victim18 := date 0 3 1,
+  discovered := date 2024 3 3,
+  presented := date 2027 4 1,
   absentDays := 0,
   pendingDays := 0,
   bothDays := 0,
@@ -184,6 +194,11 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 5
 
 | rule | result | what it is |
 |---|---|---|
+| `CriminalLimitations.under17` | `false` | 12.01(5): "the investigation of the offense shows that the victim is younger than 17 years of age at the time the offense is committed". |
+| `CriminalLimitations.child` | `false` | "Child" in "injury to a child under Section 22.04" and "abandoning or endangering a child": "a person 14 years of age or younger", Penal Code § 22.04(c)(1), which § 22.041(a)(2) adopts. 12.01(7)(A), (7)(C) |
+| `CriminalLimitations.traffickedChild` | `false` | "Child" in "trafficking of a child under Section 20A.02(a)(5) or (6)": "a person younger than 18 years of age", Penal Code § 20A.01(1). 12.01(6)(A) |
+| `CriminalLimitations.elderly` | `true` | "Elderly individual": "a person 65 years of age or older", Penal Code § 22.04(c)(2), which § 22.041(a)(2) adopts. 12.01(2)(D), (4)(D), (4)(E) |
+| `CriminalLimitations.partnerUnder18` | `false` | 12.01(7)(B): the investigation shows the person married "is younger than 18 years of age at the time the offense is committed". |
 | `CriminalLimitations.s1A` | `false` | 12.01(1)(A): "murder and manslaughter". **A choice:** capital murder is counted, because Penal Code § 19.03(a) defines it as committing murder plus more. |
 | `CriminalLimitations.s1B` | `false` | 12.01(1)(B): sexual assault under § 22.011(a)(2), aggravated under § 22.021(a)(1)(B). |
 | `CriminalLimitations.s1C` | `false` | 12.01(1)(C): "sexual assault, if" the DNA condition of (i) or the five victims of (ii). |
@@ -203,9 +218,9 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 5
 | `CriminalLimitations.s5A` | `false` | 12.01(5)(A): victim younger than 17; kidnapping under § 20.03 or aggravated under § 20.04. |
 | `CriminalLimitations.s5B` | `false` | 12.01(5)(B): victim younger than 17; "subject to Subdivision (1)(L), burglary" with intent to commit an offense described by (1)(B), (1)(D) or (5)(A). |
 | `CriminalLimitations.sub5` | `false` | 12.01(5): either paragraph. |
-| `CriminalLimitations.s7A` | `false` | 12.01(7)(A): "injury to a child under Section 22.04". `!f.victimElderly` excludes only facts § 22.04(c) makes impossible (a child who is also elderly). |
+| `CriminalLimitations.s7A` | `false` | 12.01(7)(A): "injury to a child under Section 22.04". |
 | `CriminalLimitations.s7B` | `false` | 12.01(7)(B): bigamy, if the person married is "younger than 18 years of age". |
-| `CriminalLimitations.s7C` | `false` | 12.01(7)(C): "abandoning or endangering a child" (§ 22.041, whose title it repeats); `!f.victimElderly` as in `s7A`. |
+| `CriminalLimitations.s7C` | `false` | 12.01(7)(C): "abandoning or endangering a child" (§ 22.041, whose title it repeats). |
 | `CriminalLimitations.sub7` | `false` | 12.01(7): any of (A)–(C). |
 | `CriminalLimitations.s2A` | `false` | 12.01(2)(A): theft of an estate by its fiduciary. |
 | `CriminalLimitations.s2B` | `false` | 12.01(2)(B): theft by a public servant of government property. |
@@ -261,10 +276,10 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 5
 | `CriminalLimitations.d_a` | `CR.CriminalLimitations.Period.fromCommission 5` | 12.03(a): attempt, "the same as that of the offense attempted". |
 | `CriminalLimitations.d_c` | `some (CR.CriminalLimitations.Period.fromCommission 5)` | 12.03(c): solicitation, "the same as that of the felony solicited". Solicitation (§ 15.03) is of a felony only, so a misdemeanor object gives `none`. |
 | `CriminalLimitations.excluded` | `0` | 12.05(a)–(b): the time "the accused is absent from the state" and the time during pendency "shall not be computed in the period of limitation". Absence before the person was "the accused" is not such time. A day that is both is one day, so it comes off once. |
-| `CriminalLimitations.Period.start` | `some 739253` | Where a period starts. |
+| `CriminalLimitations.Period.start` | `some date 2024 3 3` | Where a period starts. |
 | `CriminalLimitations.Period.days` | `1825` | The length in days of a period counted from day `start`, in calendar years (`CaseLaw.calendarYears_ruling`). With no `start`, the nominal 365 days a year. |
 | `CriminalLimitations.timely` | `true` | "May be presented within" the period, "and not afterward". |
-| `CriminalLimitations.lastDay` | `some 741080` | The last day on which presentment is in time, if there is one. |
+| `CriminalLimitations.lastDay` | `some date 2029 3 4` | The last day on which presentment is in time, if there is one. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
 **Amended since 2024-03-03** (the offense was committed); rows that take no date read today's text: 2025-05-30 S.B. 1646: PE 71.02; 2025-09-01 H.B. 1778: CR 12.01, PE 20A.02, PE 38.17, PE 43.032, PE 43.26; 2025-09-01 S.B. 127: CR 12.01, CR 12.02; 2025-09-01 S.B. 2798: CR 12.01; 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 1871: PE 15.01; 2025-09-01 H.B. 2761: PE 20A.02, PE 20A.03, PE 43.05; 2025-09-01 S.B. 1212: PE 20A.02; 2025-09-01 S.B. 955: PE 20A.02; 2025-09-01 S.B. 1610: PE 22.01, PE 22.02; 2025-09-01 S.B. 482: PE 22.01; 2025-09-01 H.B. 3073: PE 22.011; and 10 more

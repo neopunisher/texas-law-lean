@@ -39,7 +39,7 @@ definitions borrowed from other codes in § 545.157(a)(4)–(7) and (e); causati
 ("causes" in § 545.066(c)(2), "results in" in § 545.157(c)(2)), taken as one
 fact; § 545.066(e) and § 545.157(d-2) (community service); § 545.157(d)
 (prosecution under both sections); Penal Code § 12.35(c); when a prior
-conviction became final; which days are legal holidays (a list is supplied);
+conviction became final; which days are legal holidays (a case supplies them);
 the order of two offenses committed on the same day. This is a reading aid,
 not legal advice.
 -/
@@ -48,13 +48,22 @@ namespace TxLaw.Rules.TN.SchoolBusAndMoveOver
 
 /-! ## 1. Types -/
 
-/-- A calendar date. Fields are not constrained; a theorem that needs a real
-month says so with a hypothesis. -/
+/-- A day as year, month and day. Facts are `Day`s; the five-year lookback and the
+order of offenses are worked on their year, month and day (`Date.ofDay`), because
+`c1_iff_some_within` needs the lookback's end to move with its start
+(`fiveYearsAfter_mono`), and Core has no lemma tying the order of `Day`s to the
+order of their years, months and days. -/
 structure Date where
   y : Nat
   m : Nat
   d : Nat
   deriving DecidableEq, Repr
+
+/-- The year, month and day of a `Day`. -/
+def Date.ofDay (x : Day) : Date := ⟨x.ymd.1, x.ymd.2.1, x.ymd.2.2⟩
+
+/-- The `Day` a year, month and day name. -/
+def Date.toDay (x : Date) : Day := date x.y x.m x.d
 
 /-- `a` is on or before `b`: by year, then month, then day. -/
 def Date.le (a b : Date) : Bool :=
@@ -62,16 +71,6 @@ def Date.le (a b : Date) : Bool :=
 
 /-- `a` is strictly before `b`. -/
 def Date.lt (a b : Date) : Bool := !b.le a
-
-/-- Gregorian leap year. -/
-def leap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-/-- Days in month `m` of year `y`. -/
-def daysInMonth (y m : Nat) : Nat :=
-  match m with
-  | 2 => if leap y then 29 else 28
-  | 4 | 6 | 9 | 11 => 30
-  | _ => 31
 
 /-- Harm to another. Penal Code § 1.07(a)(8), (46), applied to these offenses by
 § 1.03(b): serious bodily injury "means bodily injury that" is serious, so
@@ -82,28 +81,47 @@ inductive Injury where
 
 /-- An earlier offense under the same section. -/
 structure Prior where
-  /-- The date the offense was committed. (c)(1) of each section, § 545.066(d),
+  /-- The day the offense was committed. (c)(1) of each section, § 545.066(d),
   § 545.157(c)(3) -/
-  date : Date
-  /-- The offense was one punishable under (c)(2) of its section. § 545.066(c)(3),
-  § 545.157(c)(3) -/
-  under2 : Bool := false
-  /-- The person was convicted of it before the trial of the present offense.
-  § 545.066(c)(3) "has been previously convicted"; § 545.157(d-1) "shown on the
-  trial ... has previously been convicted". Not tied to `date`: the text asks
-  when the conviction came, not when the earlier offense was committed. -/
-  convicted : Bool := false
+  committed : Day
+  /-- Injury to another caused by, or resulting from, that offense, which decides
+  whether it was punishable under (c)(2) of its section (`Prior.under2_066`,
+  `Prior.under2_157`). § 545.066(c)(3), § 545.157(c)(3) -/
+  injury : Injury := .none
+  /-- The day the person was convicted of it, if convicted. § 545.066(c)(3) "has been
+  previously convicted"; § 545.157(d-1) "shown on the trial ... has previously been
+  convicted". Not tied to `committed`: the text asks when the conviction came, not
+  when the earlier offense was committed. -/
+  convicted : Option Day := none
   deriving DecidableEq, Repr
 
 /-- The offense being punished, under either section. -/
 structure Case where
-  /-- The date it was committed. (c)(1) -/
-  date : Date
+  /-- The day it was committed. (c)(1) -/
+  committed : Day
+  /-- The day of its trial, against which "previously convicted" is measured
+  (`CaseLaw.previouslyConvictedWhen`). The default is the day of the offense; set it
+  when a conviction came between the offense and the trial. -/
+  trial : Day := committed
   /-- Earlier offenses under the same section. (c)(1), (c)(3) -/
   priors : List Prior := []
   /-- Injury to another caused by, or resulting from, the offense. (c)(2) -/
   injury : Injury := .none
   deriving DecidableEq, Repr
+
+/-- The year, month and day an earlier offense was committed. -/
+def Prior.at (p : Prior) : Date := Date.ofDay p.committed
+
+/-- § 545.066(c)(2): the earlier offense was punishable under it, "if the person
+causes serious bodily injury to another". -/
+def Prior.under2_066 (p : Prior) : Bool := p.injury == .serious
+
+/-- § 545.157(c)(2): the earlier offense was punishable under it, "if the offense
+results in bodily injury to another". -/
+def Prior.under2_157 (p : Prior) : Bool := p.injury != .none
+
+/-- Convicted of the earlier offense before the trial of the present one. -/
+def Prior.convictedBefore (p : Prior) (trial : Day) : Bool := p.convicted.any (· < trial)
 
 /-- What a subdivision of (c) sets: a fine range in cents, or a Penal Code grade. -/
 inductive Punishment where
@@ -208,17 +226,15 @@ preceding offense was committed". The last day is inside the period: under
 a weekend or holiday is not applied here (see `within5b`): its words reach "any
 period", but it is shaped for a last day on which something is to be done, and
 the lookback is not such a period. Recorded in `CaseLaw.holidayExtension`. -/
-def within5 (earlier later : Date) : Bool := later.le (fiveYearsAfter earlier)
+def within5 (earlier later : Day) : Bool :=
+  (Date.ofDay later).le (fiveYearsAfter (Date.ofDay earlier))
 
-/-- Day number from 1 January of year 1 (proleptic Gregorian). -/
-def dayNumber (x : Date) : Nat :=
-  let p := x.y - 1
-  let before := [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334].getD (x.m - 1) 0
-  365 * p + p / 4 - p / 100 + p / 400 + before + (if leap x.y && 2 < x.m then 1 else 0) + x.d
+/-- `fiveYearsAfter` is Core's `plusYears` by five, on year, month and day. -/
+example : (fiveYearsAfter (Date.ofDay (date 2024 2 29))).toDay = plusYears (date 2024 2 29) 5 ∧
+    (fiveYearsAfter (Date.ofDay (date 2021 6 2))).toDay = plusYears (date 2021 6 2) 5 := by decide
 
-/-- Saturday or Sunday. Day 1 (1 January of year 1) was a Monday, so day numbers
-≡ 6 and ≡ 0 (mod 7) are Saturday and Sunday. -/
-def weekend (x : Date) : Bool := dayNumber x % 7 == 6 || dayNumber x % 7 == 0
+/-- Saturday or Sunday (Core's `isWeekend`). -/
+def weekend (x : Date) : Bool := isWeekend x.toDay
 
 /-- The calendar day after `x`. -/
 def nextDay (x : Date) : Date :=
@@ -228,31 +244,32 @@ def nextDay (x : Date) : Date :=
 
 /-- Gov't Code § 311.014(b): "If the last day of any period is a Saturday, Sunday,
 or legal holiday, the period is extended to include the next day that is not".
-`hol` lists the legal holidays; `fuel` bounds the search. -/
-def extendEnd (hol : List Date) : Nat → Date → Date
+`hol` says which days are legal holidays; `fuel` bounds the search. Core's
+`Day.rollPast` does the same on `Day`s; this one works on year, month and day so
+that `within5_imp_within5b` can compare its result with `within5`'s. -/
+def extendEnd (hol : Holidays) : Nat → Date → Date
   | 0, x => x
-  | n + 1, x => if weekend x || hol.contains x then extendEnd hol n (nextDay x) else x
+  | n + 1, x => if weekend x || hol x.toDay then extendEnd hol n (nextDay x) else x
 
-/-- The lookback with § 311.014(b) applied. The fuel `3 * |hol| + 3` covers any
-run of weekend days and listed holidays. -/
-def within5b (hol : List Date) (earlier later : Date) : Bool :=
-  later.le (extendEnd hol (3 * hol.length + 3) (fiveYearsAfter earlier))
+/-- The lookback with § 311.014(b) applied, looking up to 31 days past its end. -/
+def within5b (hol : Holidays) (earlier later : Day) : Bool :=
+  (Date.ofDay later).le (extendEnd hol 31 (fiveYearsAfter (Date.ofDay earlier)))
 
 /-- A prior offense "preceding" this one: committed on an earlier date.
 **A choice** of model, not of reading: dates are kept to the day, so of two
 offenses on the same day neither precedes the other, though the words would
 count the earlier one. Listed under Not modelled; no question for the courts. -/
-def preceding (k : Case) (p : Prior) : Bool := p.date.lt k.date
+def preceding (k : Case) (p : Prior) : Bool := p.at.lt (Date.ofDay k.committed)
 
 /-- (c)(1): "the most recent preceding offense". -/
 def mostRecent (cur : Date) : List Prior → Option Prior
   | [] => none
   | p :: ps =>
     let r := mostRecent cur ps
-    if p.date.lt cur then
+    if p.at.lt cur then
       match r with
       | none => some p
-      | some q => if p.date.le q.date then some q else some p
+      | some q => if p.at.le q.at then some q else some p
     else r
 
 /-- (c)(1) of both sections: "a second or subsequent offense ... committed within
@@ -263,9 +280,9 @@ too, the preceding offense is one under that section, since (c) opens "An offens
 under this section is" and its exceptions describe that offense. Recorded in
 `CaseLaw.priorsSameSection`. -/
 def c1 (k : Case) : Bool :=
-  match mostRecent k.date k.priors with
+  match mostRecent (Date.ofDay k.committed) k.priors with
   | none => false
-  | some q => within5 q.date k.date
+  | some q => within5 q.committed k.committed
 
 /-! ### § 545.066: passing a school bus -/
 
@@ -309,8 +326,9 @@ def c066_2 (k : Case) : Bool := k.injury == .serious
 convicted under Subdivision (2)". Nothing about the present offense is asked.
 **A choice:** "previously" is measured at the trial of the present offense
 (`Prior.convicted`), as § 545.157(d-1) says expressly, not at the date the present
-offense was committed. Recorded in `CaseLaw.previouslyConvictedWhen`. -/
-def c066_3 (k : Case) : Bool := k.priors.any fun p => p.convicted && p.under2
+offense was committed. Recorded in `CaseLaw.previouslyConvictedWhen`. "Under
+Subdivision (2)": the earlier offense caused serious bodily injury (`Prior.under2_066`). -/
+def c066_3 (k : Case) : Bool := k.priors.any fun p => p.convictedBefore k.trial && p.under2_066
 
 /-- The punishment under § 545.066(c). **A choice:** where more than one of
 (c)(1)–(3) applies, the most serious governs. -/
@@ -369,7 +387,7 @@ def c157_3 (k : Case) : Bool := c157_2 k && k.priors.any (preceding k)
 /-- The other reading of (c)(3): an earlier offense must also have been
 punishable under (2). -/
 def c157_3both (k : Case) : Bool :=
-  c157_2 k && k.priors.any fun p => preceding k p && p.under2
+  c157_2 k && k.priors.any fun p => preceding k p && p.under2_157
 
 /-- The punishment under § 545.157(c), with the same choice as `punish066`. -/
 def punish157 (k : Case) : Punishment :=
@@ -380,9 +398,9 @@ def punish157 (k : Case) : Punishment :=
 
 /-- § 545.157(d-1): suspension, "not to exceed six months", if "it is shown on the
 trial of the offense that the person has previously been convicted of an offense
-under this section". Timing is that of the conviction (`Prior.convicted`), as for
+under this section". Timing is that of the conviction (`Prior.convictedBefore`), as for
 `c066_3`. -/
-def d1_157 (k : Case) : Bool := k.priors.any fun p => p.convicted
+def d1_157 (k : Case) : Bool := k.priors.any fun p => p.convictedBefore k.trial
 
 /-! ## 3. Statements and proofs -/
 
@@ -410,7 +428,8 @@ theorem fiveYearsAfter_eq (x : Date) (h₁ : 1 ≤ x.m) (h₂ : x.m ≤ 12) :
 within five years; one on March 1 is not. -/
 theorem leap_day_lookback :
     fiveYearsAfter ⟨2024, 2, 29⟩ = ⟨2029, 2, 28⟩ ∧
-    within5 ⟨2024, 2, 29⟩ ⟨2029, 2, 28⟩ = true ∧ within5 ⟨2024, 2, 29⟩ ⟨2029, 3, 1⟩ = false := by
+    within5 (date 2024 2 29) (date 2029 2 28) = true ∧
+    within5 (date 2024 2 29) (date 2029 3 1) = false := by
   decide
 
 theorem Date.le_refl (a : Date) : a.le a = true := by simp [Date.le]
@@ -435,7 +454,7 @@ theorem nextDay_ge (x : Date) : x.le (nextDay x) = true := by
   · simp [Date.le]
   · split <;> simp [Date.le] <;> omega
 
-theorem extendEnd_ge (hol : List Date) (n : Nat) (x : Date) : x.le (extendEnd hol n x) = true := by
+theorem extendEnd_ge (hol : Holidays) (n : Nat) (x : Date) : x.le (extendEnd hol n x) = true := by
   induction n generalizing x with
   | zero => exact Date.le_refl x
   | succ n ih =>
@@ -446,7 +465,7 @@ theorem extendEnd_ge (hol : List Date) (n : Nat) (x : Date) : x.le (extendEnd ho
 
 /-- § 311.014(b) only ever lengthens the lookback: whatever holidays are listed,
 an offense within five years under `within5` is within them under `within5b`. -/
-theorem within5_imp_within5b (hol : List Date) (a b : Date) (h : within5 a b = true) :
+theorem within5_imp_within5b (hol : Holidays) (a b : Day) (h : within5 a b = true) :
     within5b hol a b = true :=
   Date.le_trans _ _ _ h (extendEnd_ge _ _ _)
 
@@ -457,10 +476,10 @@ it if (b) extends the period past the weekend (`within5b`); Tuesday is outside
 either way, unless Monday is a legal holiday. -/
 theorem weekend_extends_lookback :
     weekend ⟨2029, 6, 2⟩ = true ∧ weekend ⟨2029, 6, 4⟩ = false ∧
-    within5 ⟨2024, 6, 2⟩ ⟨2029, 6, 4⟩ = false ∧
-    within5b [] ⟨2024, 6, 2⟩ ⟨2029, 6, 4⟩ = true ∧
-    within5b [] ⟨2024, 6, 2⟩ ⟨2029, 6, 5⟩ = false ∧
-    within5b [⟨2029, 6, 4⟩] ⟨2024, 6, 2⟩ ⟨2029, 6, 5⟩ = true := by
+    within5 (date 2024 6 2) (date 2029 6 4) = false ∧
+    within5b noHolidays (date 2024 6 2) (date 2029 6 4) = true ∧
+    within5b noHolidays (date 2024 6 2) (date 2029 6 5) = false ∧
+    within5b (· == date 2029 6 4) (date 2024 6 2) (date 2029 6 5) = true := by
   decide
 
 /-- A later offense never has an earlier lookback end. -/
@@ -482,7 +501,7 @@ theorem fiveYearsAfter_mono (a b : Date) (ha₁ : 1 ≤ a.m) (ha₂ : a.m ≤ 12
     omega
 
 theorem mostRecent_none (cur : Date) (ps : List Prior) (h : mostRecent cur ps = none) :
-    ∀ p ∈ ps, p.date.lt cur = false := by
+    ∀ p ∈ ps, p.at.lt cur = false := by
   induction ps with
   | nil => simp
   | cons p ps ih =>
@@ -499,7 +518,7 @@ theorem mostRecent_none (cur : Date) (ps : List Prior) (h : mostRecent cur ps = 
 
 theorem mostRecent_spec (cur : Date) (ps : List Prior) (q : Prior)
     (h : mostRecent cur ps = some q) :
-    q ∈ ps ∧ q.date.lt cur = true ∧ ∀ p ∈ ps, p.date.lt cur = true → p.date.le q.date = true := by
+    q ∈ ps ∧ q.at.lt cur = true ∧ ∀ p ∈ ps, p.at.lt cur = true → p.at.le q.at = true := by
   induction ps generalizing q with
   | nil => simp [mostRecent] at h
   | cons p ps ih =>
@@ -543,10 +562,12 @@ theorem mostRecent_spec (cur : Date) (ps : List Prior) (q : Prior)
 
 /-- **Only the most recent preceding offense matters, and that is no
 restriction.** (c)(1) looks only at the most recent earlier offense; it holds
-exactly when some earlier offense lies within five years. (Months are assumed
-to be 1–12.) -/
-theorem c1_iff_some_within (k : Case) (hm : ∀ p ∈ k.priors, 1 ≤ p.date.m ∧ p.date.m ≤ 12) :
-    c1 k = true ↔ ∃ p ∈ k.priors, preceding k p = true ∧ within5 p.date k.date = true := by
+exactly when some earlier offense lies within five years. -/
+theorem c1_iff_some_within (k : Case) :
+    c1 k = true ↔ ∃ p ∈ k.priors, preceding k p = true ∧ within5 p.committed k.committed = true := by
+  have hm : ∀ p : Prior, 1 ≤ p.at.m ∧ p.at.m ≤ 12 := fun p => by
+    simp only [Prior.at, Date.ofDay, Day.ymd]
+    split <;> omega
   unfold c1
   constructor
   · intro h
@@ -563,7 +584,7 @@ theorem c1_iff_some_within (k : Case) (hm : ∀ p ∈ k.priors, 1 ≤ p.date.m �
       obtain ⟨mq, _, all⟩ := mostRecent_spec _ _ _ hq
       have hpq := all p mp hp
       exact Date.le_trans _ _ _ hw
-        (fiveYearsAfter_mono _ _ (hm p mp).1 (hm p mp).2 (hm q mq).1 (hm q mq).2 hpq)
+        (fiveYearsAfter_mono _ _ (hm p).1 (hm p).2 (hm q).1 (hm q).2 hpq)
 
 /-! ### Punishment: what the two sections share and where they part -/
 
@@ -593,7 +614,7 @@ school-bus offense within five years that causes serious bodily injury meets
 governs; `punish066` takes the more serious. -/
 theorem school_bus_gives_two_punishments :
     ∃ k : Case, c1 k = true ∧ c066_2 k = true ∧ punish066 k = .grade .classA :=
-  ⟨{ date := ⟨2025, 6, 1⟩, priors := [{ date := ⟨2023, 6, 1⟩ }], injury := .serious },
+  ⟨{ committed := date 2025 6 1, priors := [{ committed := date 2023 6 1 }], injury := .serious },
    by decide⟩
 
 /-- **§ 545.157(c) gives three punishments for one offense.** Under the reading of
@@ -602,7 +623,7 @@ injury meets (c)(1), (c)(2) and (c)(3) at once; `punish157` takes (c)(3). -/
 theorem move_over_gives_two_punishments :
     ∃ k : Case, c1 k = true ∧ c157_2 k = true ∧ c157_3 k = true ∧
       punish157 k = .grade .stateJail :=
-  ⟨{ date := ⟨2025, 6, 1⟩, priors := [{ date := ⟨2023, 6, 1⟩ }], injury := .bodily },
+  ⟨{ committed := date 2025 6 1, priors := [{ committed := date 2023 6 1 }], injury := .bodily },
    by decide⟩
 
 /-- Under the chosen reading, § 545.157(c)(1) and (c)(2) never meet without
@@ -622,7 +643,7 @@ is not serious is a Class A misdemeanor under § 545.157(c)(2), but under
 § 545.066 it carries only the $500–$1,250 fine. -/
 theorem injury_thresholds_differ :
     ∃ k : Case, punish157 k = .grade .classA ∧ punish066 k = baseFine :=
-  ⟨{ date := ⟨2025, 6, 1⟩, injury := .bodily }, by decide⟩
+  ⟨{ committed := date 2025 6 1, injury := .bodily }, by decide⟩
 
 /-- Serious bodily injury makes both sections Class A at least. -/
 theorem serious_injury_is_class_A_in_both (k : Case) (h : k.injury = .serious) :
@@ -637,7 +658,8 @@ jail felony; under § 545.157(c)(3) it is not "punishable under Subdivision
 (2)", and, outside the five years, carries the first-offense fine. -/
 theorem felony_triggers_differ :
     ∃ k : Case, punish066 k = .grade .stateJail ∧ punish157 k = baseFine :=
-  ⟨{ date := ⟨2025, 6, 1⟩, priors := [{ date := ⟨2015, 6, 1⟩, under2 := true, convicted := true }] },
+  ⟨{ committed := date 2025 6 1,
+     priors := [{ committed := date 2015 6 1, injury := .serious, convicted := some (date 2016 1 4) }] },
    by decide⟩
 
 /-- **§ 545.157(c)(3) can be read two ways.** An earlier offense that hurt no
@@ -646,7 +668,7 @@ one, then one that causes bodily injury: if only the present offense must be
 jail felony; if the earlier one must be too (`c157_3both`), it is Class A. -/
 theorem c3_readings_differ :
     ∃ k : Case, c157_3 k = true ∧ c157_3both k = false ∧ punish157 k = .grade .stateJail :=
-  ⟨{ date := ⟨2025, 6, 1⟩, priors := [{ date := ⟨2015, 6, 1⟩ }], injury := .bodily },
+  ⟨{ committed := date 2025 6 1, priors := [{ committed := date 2015 6 1 }], injury := .bodily },
    by decide⟩
 
 /-- The other reading of § 545.157(c)(3) is the narrower one: whenever it
@@ -683,7 +705,7 @@ theorem punish157_injury_mono (k : Case) (i : Injury) :
 conviction meets the first and not the second. -/
 theorem suspension_triggers_differ :
     ∃ k : Case, d066 k = true ∧ d1_157 k = false :=
-  ⟨{ date := ⟨2025, 6, 1⟩, priors := [{ date := ⟨2024, 6, 1⟩ }] }, by decide⟩
+  ⟨{ committed := date 2025 6 1, priors := [{ committed := date 2024 6 1 }] }, by decide⟩
 
 /-! ### The move-over duty -/
 
@@ -750,21 +772,35 @@ example : complies { lanes := 2, limit := 70, speed := 50 } = true ∧
     complies { lanes := 2, vacated := true, limit := 70, speed := 70 } = true ∧
     complies { lanes := 2, limit := 70, speed := 55 } = false := by decide
 -- Second school-bus offense four years after the first, no injury: $1,000–$2,000.
-example : punish066 { date := ⟨2025, 6, 1⟩, priors := [{ date := ⟨2021, 6, 2⟩ }] } = repeatFine := by
+example : punish066 { committed := date 2025 6 1, priors := [{ committed := date 2021 6 2 }] } = repeatFine := by
   decide
 -- The same, six years after: the first-offense fine again.
-example : punish066 { date := ⟨2025, 6, 1⟩, priors := [{ date := ⟨2019, 5, 31⟩ }] } = baseFine := by
+example : punish066 { committed := date 2025 6 1, priors := [{ committed := date 2019 5 31 }] } = baseFine := by
   decide
 -- Two earlier offenses, both more than five years back: the first-offense fine.
 -- By `c1_iff_some_within`, all that matters is whether some earlier offense is within five years.
 example : punish157
-    { date := ⟨2025, 6, 1⟩, priors := [{ date := ⟨2016, 1, 1⟩ }, { date := ⟨2019, 1, 1⟩ }] }
+    { committed := date 2025 6 1, priors := [{ committed := date 2016 1 1 }, { committed := date 2019 1 1 }] }
     = baseFine := by decide
 -- The conviction, not the earlier offense's date, triggers § 545.066(c)(3): an
 -- offense committed later but tried first counts if it was a (c)(2) conviction.
 example : punish066
-    { date := ⟨2025, 6, 1⟩, priors := [{ date := ⟨2025, 7, 1⟩, under2 := true, convicted := true }] }
+    { committed := date 2025 6 1, trial := date 2025 11 3,
+      priors := [{ committed := date 2025 7 1, injury := .serious, convicted := some (date 2025 9 2) }] }
     = .grade .stateJail := by decide
+-- Convicted only after the trial of the present offense, it does not count.
+example : punish066
+    { committed := date 2025 6 1, trial := date 2025 8 4,
+      priors := [{ committed := date 2025 7 1, injury := .serious, convicted := some (date 2025 9 2) }] }
+    = baseFine := by decide
+-- "Convicted under Subdivision (2)" of § 545.066 asks for serious bodily injury: an
+-- earlier conviction for an offense that caused only bodily injury does not make the
+-- new offense a felony.
+example :
+    let k (i : Injury) : Case :=
+      { committed := date 2025 6 1,
+        priors := [{ committed := date 2015 6 1, injury := i, convicted := some (date 2016 1 4) }] }
+    punish066 (k .serious) = .grade .stateJail ∧ punish066 (k .bodily) = baseFine := by decide
 
 /-! ### Questions for case law
 

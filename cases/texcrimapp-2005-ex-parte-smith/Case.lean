@@ -24,9 +24,9 @@ def offense : CR.CriminalLimitations.Facts :=
 pending 30 July 1998 to 21 March 2002; information presented at the January
 Term 2003 (last day of January used). -/
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 2398 6 1,
+  { committed := date 2398 6 1,
     pendingDays := day 2402 3 21 - day 2398 7 30,
-    presented := day 2403 1 31 }
+    presented := date 2403 1 31 }
 
 #rules offense dates (CR.CriminalLimitations.periodOf offense)
 

@@ -13,13 +13,13 @@ namespace Cases.SouthlandCorpVLewis
 he was obviously intoxicated, or that his intoxication caused the collision
 (he did not interfere with the driving). -/
 def saleToErnemann : AL.FurnishingAlcoholAndDramShop.Facts :=
-  { actorAge := 21, recipientAge := 25, gave := true, licensedServer := true,
+  { actorAge := 21, recipientAge := 25, gave := true, trade := .licensee,
     apparentlyObviouslyIntoxicated := false, intoxicationCausedDamages := false,
     knowingly := false, contributed := false }
 
 /-- The driver, Bulaich (21): 7-Eleven sold or served him nothing. -/
 def driverBulaich : AL.FurnishingAlcoholAndDramShop.Facts :=
-  { actorAge := 21, recipientAge := 21, gave := false, licensedServer := true,
+  { actorAge := 21, recipientAge := 21, gave := false, trade := .licensee,
     apparentlyObviouslyIntoxicated := false, intoxicationCausedDamages := true,
     knowingly := false, contributed := false }
 

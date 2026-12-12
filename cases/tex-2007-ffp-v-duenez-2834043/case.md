@@ -44,7 +44,7 @@ Results checked:
 
 - Governing date: the collision, July 1997; the day of the month is not given,
   so 1 July stands in. The court says the 1995 version of chapter 33 applies.
-- Dram shop facts: a sale (`otherwiseSold`, `gave`); both dangers and causation
+- Dram shop facts: a sale (`trade := .otherSeller`, `gave`); both dangers and causation
   as the jury found. The ages of Ruiz and the seller are not given; 21 is a
   placeholder that § 2.02(b) does not read.
 - No percentages were ever found, so none is invented: claims 2 to 4 range over

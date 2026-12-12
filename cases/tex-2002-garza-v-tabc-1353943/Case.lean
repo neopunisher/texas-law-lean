@@ -15,7 +15,7 @@ def filed : GV.ComputationOfTime.Date := ⟨1998, 1, 9⟩
 def tenDays : Nat := 10
 
 /-- The legal holiday in the window: 19 January 1998, Martin Luther King, Jr., Day. -/
-def holidays (d : Nat) : Bool := d == GV.ComputationOfTime.Date.serial ⟨1998, 1, 19⟩
+def holidays (d : Day) : Bool := d == GV.ComputationOfTime.Date.serial ⟨1998, 1, 19⟩
 
 #rules filed tenDays holidays
 

@@ -12,6 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Delaware law governs the demand requirement  
   `lawFor txo Matter.demand = GoverningLaw.jurisdictionOfFormation`
+  — other cited sections amended since: 2025-05-14 S.B. 29: BO 153.411
 - ✓ proved: On an entity-level test the plaintiff may proceed, adequacy being apparently undisputed  
   `excused Test.entity pleading = some true`
 - ✓ proved: On a director-by-director test the result is not yet known  
@@ -42,6 +43,8 @@ Facts as formalized:
 | `ForeignLimitedPartnershipDerivative.lawFor .allegationsAfterRejection` | `BO.ForeignLimitedPartnershipDerivative.GoverningLaw.jurisdictionOfFormation` | § 153.412(a). |
 | `ForeignLimitedPartnershipDerivative.lawFor .settlement` | `BO.ForeignLimitedPartnershipDerivative.GoverningLaw.texas` | § 153.412(a). |
 | `ForeignLimitedPartnershipDerivative.lawFor .expenses` | `BO.ForeignLimitedPartnershipDerivative.GoverningLaw.texas` | § 153.412(a). |
+
+**Amended since 2024-01-01** (the derivative counterclaim (after the 2023 offering; no date given)); rows that take no date read today's text: 2025-05-14 S.B. 29: BO 153.411
 
 ## TxLaw.Precedent.Certification
 

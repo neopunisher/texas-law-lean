@@ -47,22 +47,20 @@ Facts as formalized:
 
 ```lean
 -- runoff : Election
-{ day := 100, date := { year := 2020, month := 7, day := 14 }, evStart := 86, evEnd := 0 }
+{ day := date 2020 7 14, evStart := date 2020 6 30, evEnd := date 2020 7 10 }
 ```
 ```lean
 -- (withHealth immunityOnly voter) : Voter
 { qualified := true,
-  submittedOn := 0,
-  expectsAbsentElectionDay := false,
-  awayFrom := 0,
-  awayUntil := 0,
+  submittedOn := date 0 3 1,
+  expectedAbsence := none,
   absentWhenSubmitted := false,
   preventingCondition := false,
   lackOfTransportation := false,
   mustAppearAtWork := false,
   agreedToStatement := false,
   expectedBirth := none,
-  birthDate := { year := 1985, month := 1, day := 1 },
+  born := date 1985 1 1,
   confinedInJail := false,
   jailBasis := TxLaw.Rules.EL.MailBallotEligibility.JailBasis.other,
   likelyConfinedElectionDay := false }
@@ -70,8 +68,9 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `MailBallotEligibility.remainingFrom` | `86` | The first day of early voting "remaining after" an application received on `v.submittedOn`. **Simplification:** whole days after the day of receipt; any regular hours left on the day of receipt itself are not tested. |
-| `MailBallotEligibility.s82_001a_rest` | `true` | § 82.001(a), early voting part: absent "during the regular hours for conducting early voting at the main early voting polling place for that part of the period for early voting by personal appearance remaining after the voter's early voting ballot application is submitted". Vacuous when no part remains. |
+| `MailBallotEligibility.remainingFrom` | `date 2020 6 30` | The first day of early voting "remaining after" an application received on `v.submittedOn`. **Simplification:** whole days after the day of receipt; any regular hours left on the day of receipt itself are not tested. |
+| `MailBallotEligibility.s82_001a_day` | `false` | § 82.001(a), election-day part: "expects to be absent from the county ... on election day". |
+| `MailBallotEligibility.s82_001a_rest` | `false` | § 82.001(a), early voting part: absent "during the regular hours for conducting early voting at the main early voting polling place for that part of the period for early voting by personal appearance remaining after the voter's early voting ballot application is submitted". Vacuous when no part remains. |
 | `MailBallotEligibility.s82_001a` | `false` | § 82.001(a): "expects to be absent from the county ... on election day and during the regular hours for conducting early voting ... for that part of the period ... remaining after the ... application is submitted". |
 | `MailBallotEligibility.s82_001b` | `true` | § 82.001(b): an application "submitted on or after the first day of the period for early voting by personal appearance" is ineligible "unless the voter is absent from the county when the application is submitted". `true` when (b) does not bar the voter. |
 | `MailBallotEligibility.s82_001` | `false` | § 82.001 as a whole: (a), "subject to Subsection (b)". |
@@ -90,7 +89,7 @@ Open questions these results assume an answer to:
 - Under § 82.002(a)(1) and (b)(1), does a voter whose only likelihood of needing 'personal assistance' to appear at the polling place comes from lacking transportation (needing a ride) have a qualifying physical condition, or is that a 'lack of transportation' that is not sufficient cause? More generally, can (b)(1) or (b)(3) defeat a voter who otherwise has an (a)(1) condition?  
   *Assumed:* The (a)(1) fact (`preventingCondition`) is found without counting lack of transportation or a work requirement as the reason; given such a condition, (b)(1) and (b)(3) never defeat it (`s82_002a1` does not read them).
 - Is a 'business day' in § 84.007(b-1), and a 'regular business day' in § 84.007(c), every day that is not a Saturday, Sunday, or legal state or national holiday, or only a day on which the early voting clerk's office actually conducts regular business (the meaning § 31.122(b) gives 'regular business day' for that section only)?  
-  *Assumed:* Every day that is not a Saturday, Sunday, or legal state or national holiday (`businessDaysBetween`, `s84_007c_lastDay`).
+  *Assumed:* Every day that is not a Saturday, Sunday, or legal state or national holiday (`closed`: Core's `isBusinessDay`, used by `s84_007b1` and `s84_007c_lastDay`).
 - When an application is faxed or e-mailed under § 84.007(b)(3)–(4) and received by the § 84.007(c) deadline, must the mailed copy required by (b-1) also be received by that deadline, or only within four business days after the transmission?  
   *Assumed:* Only within four business days; the deadline is tested on the first receipt (`timely`), not on both (`timelyBothCopies`).
 - Before S.B. 1, could an early voting clerk send an unrequested application to voters 65 or older, all of whom are eligible to vote by mail? Hollins stated its holding for any voter who had not requested one, and also said the clerk's mailing to voters 65 and older was not before the Court.  
@@ -102,22 +101,20 @@ Facts as formalized:
 
 ```lean
 -- runoff : Election
-{ day := 100, date := { year := 2020, month := 7, day := 14 }, evStart := 86, evEnd := 0 }
+{ day := date 2020 7 14, evStart := date 2020 6 30, evEnd := date 2020 7 10 }
 ```
 ```lean
 -- (withHealth atRisk voter) : Voter
 { qualified := true,
-  submittedOn := 0,
-  expectsAbsentElectionDay := false,
-  awayFrom := 0,
-  awayUntil := 0,
+  submittedOn := date 0 3 1,
+  expectedAbsence := none,
   absentWhenSubmitted := false,
   preventingCondition := true,
   lackOfTransportation := false,
   mustAppearAtWork := false,
   agreedToStatement := false,
   expectedBirth := none,
-  birthDate := { year := 1985, month := 1, day := 1 },
+  born := date 1985 1 1,
   confinedInJail := false,
   jailBasis := TxLaw.Rules.EL.MailBallotEligibility.JailBasis.other,
   likelyConfinedElectionDay := false }
@@ -125,8 +122,9 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `MailBallotEligibility.remainingFrom` | `86` | The first day of early voting "remaining after" an application received on `v.submittedOn`. **Simplification:** whole days after the day of receipt; any regular hours left on the day of receipt itself are not tested. |
-| `MailBallotEligibility.s82_001a_rest` | `true` | § 82.001(a), early voting part: absent "during the regular hours for conducting early voting at the main early voting polling place for that part of the period for early voting by personal appearance remaining after the voter's early voting ballot application is submitted". Vacuous when no part remains. |
+| `MailBallotEligibility.remainingFrom` | `date 2020 6 30` | The first day of early voting "remaining after" an application received on `v.submittedOn`. **Simplification:** whole days after the day of receipt; any regular hours left on the day of receipt itself are not tested. |
+| `MailBallotEligibility.s82_001a_day` | `false` | § 82.001(a), election-day part: "expects to be absent from the county ... on election day". |
+| `MailBallotEligibility.s82_001a_rest` | `false` | § 82.001(a), early voting part: absent "during the regular hours for conducting early voting at the main early voting polling place for that part of the period for early voting by personal appearance remaining after the voter's early voting ballot application is submitted". Vacuous when no part remains. |
 | `MailBallotEligibility.s82_001a` | `false` | § 82.001(a): "expects to be absent from the county ... on election day and during the regular hours for conducting early voting ... for that part of the period ... remaining after the ... application is submitted". |
 | `MailBallotEligibility.s82_001b` | `true` | § 82.001(b): an application "submitted on or after the first day of the period for early voting by personal appearance" is ineligible "unless the voter is absent from the county when the application is submitted". `true` when (b) does not bar the voter. |
 | `MailBallotEligibility.s82_001` | `false` | § 82.001 as a whole: (a), "subject to Subsection (b)". |
@@ -145,7 +143,7 @@ Open questions these results assume an answer to:
 - Under § 82.002(a)(1) and (b)(1), does a voter whose only likelihood of needing 'personal assistance' to appear at the polling place comes from lacking transportation (needing a ride) have a qualifying physical condition, or is that a 'lack of transportation' that is not sufficient cause? More generally, can (b)(1) or (b)(3) defeat a voter who otherwise has an (a)(1) condition?  
   *Assumed:* The (a)(1) fact (`preventingCondition`) is found without counting lack of transportation or a work requirement as the reason; given such a condition, (b)(1) and (b)(3) never defeat it (`s82_002a1` does not read them).
 - Is a 'business day' in § 84.007(b-1), and a 'regular business day' in § 84.007(c), every day that is not a Saturday, Sunday, or legal state or national holiday, or only a day on which the early voting clerk's office actually conducts regular business (the meaning § 31.122(b) gives 'regular business day' for that section only)?  
-  *Assumed:* Every day that is not a Saturday, Sunday, or legal state or national holiday (`businessDaysBetween`, `s84_007c_lastDay`).
+  *Assumed:* Every day that is not a Saturday, Sunday, or legal state or national holiday (`closed`: Core's `isBusinessDay`, used by `s84_007b1` and `s84_007c_lastDay`).
 - When an application is faxed or e-mailed under § 84.007(b)(3)–(4) and received by the § 84.007(c) deadline, must the mailed copy required by (b-1) also be received by that deadline, or only within four business days after the transmission?  
   *Assumed:* Only within four business days; the deadline is tested on the first receipt (`timely`), not on both (`timelyBothCopies`).
 - Before S.B. 1, could an early voting clerk send an unrequested application to voters 65 or older, all of whom are eligible to vote by mail? Hollins stated its holding for any voter who had not requested one, and also said the clerk's mailing to voters 65 and older was not before the Court.  

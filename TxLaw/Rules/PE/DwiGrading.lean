@@ -619,19 +619,10 @@ def Version.since : Version → Day
   | .v2017 => date 2017 9 1 | .v2019 => date 2019 9 1 | .v2023 => date 2023 9 1
   | .v2025 => date 2025 9 1
 
+def Version.all : List Version := [.v2000, .v2001, .v2003, .v2005, .v2007, .v2011, .v2017, .v2019, .v2023, .v2025]
+
 /-- The version in force on day `d`: the latest that took effect on or before it. -/
-def versionOn (d : Day) : Option Version :=
-  if Version.v2025.since ≤ d then some .v2025
-  else if Version.v2023.since ≤ d then some .v2023
-  else if Version.v2019.since ≤ d then some .v2019
-  else if Version.v2017.since ≤ d then some .v2017
-  else if Version.v2011.since ≤ d then some .v2011
-  else if Version.v2007.since ≤ d then some .v2007
-  else if Version.v2005.since ≤ d then some .v2005
-  else if Version.v2003.since ≤ d then some .v2003
-  else if Version.v2001.since ≤ d then some .v2001
-  else if Version.v2000.since ≤ d then some .v2000
-  else none
+def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all d
 
 /-- **Boundaries.** Each version is the one in force on the day it took effect, and
 not on the day before; before the first, no version is modelled. Checked against

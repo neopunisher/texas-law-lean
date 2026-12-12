@@ -21,14 +21,14 @@ def offense : CR.CriminalLimitations.Facts :=
 /-- Arrest 19 July 1997; first indictment (amphetamine) 24 July 1997, still
 pending when the second (methamphetamine) was presented on 27 September 2000. -/
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 2397 7 19,
+  { committed := date 2397 7 19,
     pendingDays := day 2400 9 27 - day 2397 7 24,
-    presented := day 2400 9 27 }
+    presented := date 2400 9 27 }
 
 /-- The court of appeals' view: the first indictment, for a different statutory
 offense, does not toll. -/
 def datesNoTolling : CR.CriminalLimitations.Dates :=
-  { committed := day 2397 7 19, presented := day 2400 9 27 }
+  { committed := date 2397 7 19, presented := date 2400 9 27 }
 
 #rules offense dates (CR.CriminalLimitations.periodOf offense)
 

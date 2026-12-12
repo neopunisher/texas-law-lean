@@ -12,9 +12,9 @@ Written from the official text as downloaded (current through 2025), in three pa
 3. **Statements and proofs** – what follows from the text as written.
 
 Time. Almost every period here begins and ends "at 6 p.m.", so a period is a
-pair of day numbers `[start, stop)` and lasts `stop - start` days. Day numbers
-are days of the year (January 1 is day 1), computed for leap and common years.
-Hours appear only for the Thursday and weekend periods.
+pair of days `[start, stop)` and lasts the days between them. Days are `Day`s
+from `TxLaw.Rules.Core`, written `date 2026 7 1`. Hours appear only for the
+Thursday and weekend periods.
 
 What follows from the text, proved below:
 
@@ -89,20 +89,20 @@ structure Month where
 6 p.m. on day `stop`. §§ 153.312(b)(2)(A), 153.313(3)(A), (5): "each period of
 possession beginning and ending at 6 p.m. on each applicable day". -/
 structure Period where
-  start : Nat
-  stop : Nat
+  start : Day
+  stop : Day
   deriving DecidableEq, Repr
 
 /-- Length in days. -/
-def Period.days (p : Period) : Nat := p.stop - p.start
+def Period.days (p : Period) : Nat := daysBetween p.start p.stop
 
-/-- The child's summer vacation, as days of the year. §§ 153.312(b)(2)(A),
-153.313(3)(A), (5). "School" is as § 153.3101 defines it. -/
+/-- The child's summer vacation. §§ 153.312(b)(2)(A), 153.313(3)(A), (5).
+"School" is as § 153.3101 defines it. -/
 structure Summer where
   /-- The day "the child's school is dismissed for the summer vacation". -/
-  dismissed : Nat
+  dismissed : Day
   /-- The day "school resumes at the end of the summer vacation". -/
-  resumes : Nat
+  resumes : Day
   deriving DecidableEq, Repr
 
 /-- A summer election: "not more than two separate periods". §§ 153.312(b)(2)(A),
@@ -118,36 +118,14 @@ def Election.periods (e : Election) : List Period := e.first :: e.second.toList
 
 /-! ### Calendar -/
 
-/-- Gregorian leap year. -/
-def isLeap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-def monthLength (leap : Bool) : Nat → Nat
-  | 1 => 31 | 2 => if leap then 29 else 28 | 3 => 31 | 4 => 30 | 5 => 31 | 6 => 30
-  | 7 => 31 | 8 => 31 | 9 => 30 | 10 => 31 | 11 => 30 | 12 => 31 | _ => 0
-
-/-- Days in the months before month `m`. -/
-def daysBefore (leap : Bool) : Nat → Nat
-  | 0 => 0
-  | m + 1 => daysBefore leap m + monthLength leap m
-
-/-- Day of the year of month `m`, day `d`. -/
-def dayOfYear (y m d : Nat) : Nat := daysBefore (isLeap y) m + d
-
 /-- 6 p.m. is hour 18. -/
 def sixPM : Nat := 18
 
-/-- Weekday of January 1 of year `y` (0 Monday … 6 Sunday), proleptic Gregorian,
-for `y ≥ 1`: January 1 of year 1 is a Monday and a 365-day year shifts by one. -/
-def jan1Weekday (y : Nat) : Nat :=
-  let p := y - 1
-  (p + p / 4 - p / 100 + p / 400) % 7
-
 /-- Month `mo` of year `y` as a `Month`. -/
-def calMonth (y mo : Nat) : Month :=
-  ⟨monthLength (isLeap y) mo, (jan1Weekday y + daysBefore (isLeap y) mo) % 7⟩
+def calMonth (y mo : Nat) : Month := ⟨daysInMonth y mo, (date y mo 1).weekday⟩
 
 /-- An instant, in hours. -/
-def at_ (day hour : Nat) : Nat := day * 24 + hour
+def at_ (day : Day) (hour : Nat) : Nat := day.n * 24 + hour
 
 /-! ### The threshold -/
 
@@ -176,7 +154,7 @@ def s312_a1 (m : Month) : List Nat :=
 
 /-- § 153.312(a)(1): the weekend runs from 6 p.m. Friday to "6 p.m. on the
 following Sunday", two days later. -/
-def s312_a1_period (friday : Nat) : Period := ⟨friday, friday + 2⟩
+def s312_a1_period (friday : Day) : Period := ⟨friday, friday.plus 2⟩
 
 /-- § 153.312(a)(2): "on Thursdays of each week during the regular school term
 beginning at 6 p.m. and ending at 8 p.m., unless the court finds that
@@ -194,14 +172,14 @@ def s313_1_weekends (monthly : Bool) (m : Month) : Nat :=
 **A choice:** the 14 days are counted to the day school recesses for that
 weekend, because that is when the alternative weekend begins ("beginning at
 6 p.m. on the day school recesses for the weekend"). -/
-def s313_1_notice (noticeDay recessDay : Nat) : Bool := noticeDay + 14 ≤ recessDay
+def s313_1_notice (noticeDay recessDay : Day) : Bool := noticeDay.plus 14 ≤ recessDay
 
 /-- § 153.313(1): the election of the alternative is "by written notice given to
 the managing conservator within 90 days after the parties begin to reside more
 than 100 miles apart". **A choice:** "within 90 days after" is read as on or
 after the day they begin to reside apart and no later than 90 days after it. -/
-def s313_1_election (movedApart electionDay : Nat) : Bool :=
-  movedApart ≤ electionDay && electionDay ≤ movedApart + 90
+def s313_1_election (movedApart electionDay : Day) : Bool :=
+  movedApart ≤ electionDay && electionDay ≤ movedApart.plus 90
 
 /-! ### Spring break -/
 
@@ -219,10 +197,10 @@ def s313_2 (_year : Nat) : Conservator := .possessory
 the summer vacation and ending not later than seven days before school resumes".
 §§ 153.312(b)(2)(A), (b)(4); 153.313(3)(A), (5). -/
 def withinSummer (s : Summer) (p : Period) : Bool :=
-  s.dismissed + 1 ≤ p.start && p.stop + 7 ≤ s.resumes
+  s.dismissed.plus 1 ≤ p.start && p.stop.plus 7 ≤ s.resumes
 
 /-- "at least seven consecutive days". -/
-def atLeastSeven (p : Period) : Bool := p.start + 7 ≤ p.stop
+def atLeastSeven (p : Period) : Bool := p.start.plus 7 ≤ p.stop
 
 /-- "separate periods". **A choice:** the second begins after the first ends; two
 periods that meet at the same 6 p.m. would be one period. -/
@@ -244,64 +222,67 @@ def s312_b2A (s : Summer) (e : Election) : Bool := extendedOk 30 s e
 
 /-- § 153.312(b)(2)(B): without notice, "30 consecutive days beginning at 6 p.m. on
 July 1 and ending at 6 p.m. on July 31". -/
-def s312_b2B (y : Nat) : Period := ⟨dayOfYear y 7 1, dayOfYear y 7 31⟩
+def s312_b2B (y : Nat) : Period := ⟨date y 7 1, date y 7 31⟩
 
 /-- § 153.313(3)(A): with notice by April 1, "42 days" as elected. -/
 def s313_3A (s : Summer) (e : Election) : Bool := extendedOk 42 s e
 
 /-- § 153.313(3)(B): without notice, "42 consecutive days beginning at 6 p.m. on
 June 15 and ending at 6 p.m. on July 27". -/
-def s313_3B (y : Nat) : Period := ⟨dayOfYear y 6 15, dayOfYear y 7 27⟩
+def s313_3B (y : Nat) : Period := ⟨date y 6 15, date y 7 27⟩
 
-/-- "by April 1" (§§ 153.312(b)(2), 153.313(3)). `noticeDay` is a day of the
-summer's own calendar year `y`; a notice given in an earlier calendar year is not
-modelled (its day number would wrongly read as late). -/
-def byApril1 (y noticeDay : Nat) : Bool := noticeDay ≤ dayOfYear y 4 1
+/-- "by April 1" (§§ 153.312(b)(2), 153.313(3)) of `y`, the summer's calendar year. -/
+def byApril1 (y : Nat) (noticeDay : Day) : Bool := noticeDay ≤ date y 4 1
 
-/-- "by April 15" (§§ 153.312(b)(3)–(4), 153.313(4)–(5)). As for `byApril1`, the
-notice day is a day of the same calendar year `y`. -/
-def byApril15 (y noticeDay : Nat) : Bool := noticeDay ≤ dayOfYear y 4 15
+/-- "by April 15" (§§ 153.312(b)(3)–(4), 153.313(4)–(5)) of the summer's year `y`. -/
+def byApril15 (y : Nat) (noticeDay : Day) : Bool := noticeDay ≤ date y 4 15
+
+/-- A notice given the December before is in time; one given on 16 April is not. -/
+example : byApril15 2026 (date 2025 12 20) = true ∧ byApril15 2026 (date 2026 4 15) = true ∧
+    byApril15 2026 (date 2026 4 16) = false ∧ byApril1 2026 (date 2026 4 2) = false := by decide
 
 /-- Two periods share some time. -/
 def overlaps (p q : Period) : Bool := p.start < q.stop && q.start < p.stop
 
 /-- § 153.314(5): Father's Day possession runs "beginning at 6 p.m. on the
 Friday preceding Father's Day and ending on Father's Day at 6 p.m.".
-`fathersDay` is the day of the year of that Sunday. The § 153.317(a)(6) election
+`fathersDay` is that Sunday. The § 153.317(a)(6) election
 (ending "at 8 a.m. on the Monday after Father's Day weekend"), which would widen
 this window for the "interfere" test, is not modelled. -/
-def fathersDayPeriod (fathersDay : Nat) : Period := ⟨fathersDay - 2, fathersDay⟩
+def fathersDayPeriod (fathersDay : Day) : Period := ⟨fathersDay.minus 2, fathersDay⟩
 
 /-- The proviso of §§ 153.312(b)(4) and 153.313(5): the managing conservator's
 time must "not interfere with the possessory conservator's period or periods of
 extended summer possession or with Father's Day if the possessory conservator is
 the father". **A choice:** "interfere" is read as overlap in time. -/
-def noInterference (p : Period) (pc : List Period) (pcIsFather : Bool) (fathersDay : Nat) : Bool :=
+def noInterference (p : Period) (pc : List Period) (pcIsFather : Bool) (fathersDay : Day) : Bool :=
   !(pc.any (overlaps p)) && !(pcIsFather && overlaps p (fathersDayPeriod fathersDay))
 
-/-- § 153.312(b)(3): with notice by April 15, the managing conservator has "any
-one weekend" "during one period of possession by the possessory conservator
-under Subdivision (2)". How many weekends; unlike § 153.313(4) there is no
+/-- § 153.312(b)(3): "if the managing conservator gives the possessory
+conservator written notice by April 15 of each year", the managing conservator
+has "any one weekend" "during one period of possession by the possessory
+conservator under Subdivision (2)". How many weekends, given the day the notice
+for the summer of `y` was given, if one was; unlike § 153.313(4) there is no
 proviso for a second one. -/
-def s312_b3 (noticeByApril15 : Bool) : Nat := if noticeByApril15 then 1 else 0
+def s312_b3 (y : Nat) (notice : Option Day) : Nat := if notice.any (byApril15 y) then 1 else 0
 
 /-- § 153.312(b)(4) notice: "by April 15" or "14 days' written notice on or after
-April 16". `friday` (day of the year) begins the designated weekend.
+April 16". `friday` begins the designated weekend.
 **A choice:** the 14 days are counted to that Friday, the day the designated
 weekend begins; § 153.312(c) likewise counts its notice period to "the Friday that
 begins that designated weekend". -/
-def s312_b4_notice (y noticeDay friday : Nat) : Bool :=
-  byApril15 y noticeDay || (dayOfYear y 4 16 ≤ noticeDay && noticeDay + 14 ≤ friday)
+def s312_b4_notice (y : Nat) (noticeDay friday : Day) : Bool :=
+  byApril15 y noticeDay || (date y 4 16 ≤ noticeDay && noticeDay.plus 14 ≤ friday)
 
 /-- § 153.312(b)(4): the managing conservator may designate one weekend in the
 summer window "during which an otherwise scheduled weekend period of possession by
 the possessory conservator will not take place", not interfering with extended
-summer possession or Father's Day. The designated weekend begins on day `d` of
-month `mo`, which must be a first, third or fifth Friday under § 153.312(a)(1).
+summer possession or Father's Day. The designated weekend begins on `friday`,
+which must be a first, third or fifth Friday of its month under § 153.312(a)(1).
 Holiday periods that might displace that weekend are not checked. -/
-def s312_b4 (y : Nat) (s : Summer) (pc : List Period) (pcIsFather : Bool)
-    (fathersDay noticeDay mo d : Nat) : Bool :=
-  let friday := dayOfYear y mo d
+def s312_b4 (s : Summer) (pc : List Period) (pcIsFather : Bool)
+    (fathersDay noticeDay friday : Day) : Bool :=
+  let (y, mo, d) := friday.ymd
   (s312_a1 (calMonth y mo)).contains d
     && s312_b4_notice y noticeDay friday && withinSummer s (s312_a1_period friday)
     && noInterference (s312_a1_period friday) pc pcIsFather fathersDay
@@ -311,11 +292,11 @@ def s312_b4 (y : Nat) (s : Summer) (pc : List Period) (pcIsFather : Bool)
 The rejected reading, kept only for `c_notice_choice`: it assumes both that the
 "notwithstanding" displaces § 153.316(8) and that "must give … written notice"
 means the notice is received by the due day. -/
-def s312_c_received (received friday : Nat) : Bool := received + 15 ≤ friday
+def s312_c_received (received friday : Day) : Bool := received.plus 15 ≤ friday
 
 /-- § 153.316(8): written notice "shall be deemed to have been timely made if
 received or, if applicable, postmarked before or at the time that notice is due". -/
-def s316_8 (received : Nat) (postmarked : Option Nat) (due : Nat) : Bool :=
+def s316_8 (received : Day) (postmarked : Option Day) (due : Day) : Bool :=
   received ≤ due || postmarked.any (· ≤ due)
 
 /-- § 153.312(c) with § 153.316(8). **A choice:** "Notwithstanding Section 153.316"
@@ -325,21 +306,22 @@ place; that conflicts with the exchange-place terms of § 153.316(1)–(4), not 
 (8), which only says how timeliness is measured. GV § 311.026(a) ("construed, if
 possible, so that effect is given to both") points the same way. See
 `c_notice_choice`. -/
-def s312_c (received : Nat) (postmarked : Option Nat) (friday : Nat) : Bool :=
-  friday ≥ 15 && s316_8 received postmarked (friday - 15)
+def s312_c (received : Day) (postmarked : Option Day) (friday : Day) : Bool :=
+  s316_8 received postmarked (friday.minus 15)
 
-/-- § 153.313(4): with notice by April 15, one weekend "during one period of
-possession" under (3), but "two nonconsecutive weekends" if "a period of
-possession by the possessory conservator exceeds 30 days". -/
-def s313_4 (noticeByApril15 : Bool) (pc : List Period) : Nat :=
-  if !noticeByApril15 then 0 else if pc.any (30 < ·.days) then 2 else 1
+/-- § 153.313(4): with "written notice by April 15 of each year", one weekend
+"during one period of possession" under (3), but "two nonconsecutive weekends"
+if "a period of possession by the possessory conservator exceeds 30 days".
+`notice` is the day the notice for the summer of `y` was given, if one was. -/
+def s313_4 (y : Nat) (notice : Option Day) (pc : List Period) : Nat :=
+  if !notice.any (byApril15 y) then 0 else if pc.any (30 < ·.days) then 2 else 1
 
 /-- § 153.313(5): with notice by April 15, the managing conservator "may designate
 21 days" in the summer window, in "not more than two separate periods of at least
 seven consecutive days each", not interfering with the possessory conservator's
 extended summer possession or Father's Day. -/
 def s313_5 (y : Nat) (s : Summer) (pc : List Period) (pcIsFather : Bool)
-    (fathersDay noticeDay : Nat) (mc : Election) : Bool :=
+    (fathersDay noticeDay : Day) (mc : Election) : Bool :=
   byApril15 y noticeDay && extendedOk 21 s mc
     && mc.periods.all fun p => noInterference p pc pcIsFather fathersDay
 
@@ -358,28 +340,27 @@ def cites : List (Code × String) :=
 /-- July 1 at 6 p.m. to July 31 at 6 p.m. is the "30 consecutive days" of
 § 153.312(b)(2)(B), in every year. -/
 theorem s312_b2B_is_30_days (y : Nat) : (s312_b2B y).days = 30 := by
-  simp only [s312_b2B, Period.days, dayOfYear]
-  cases isLeap y <;> decide
+  simp [s312_b2B, Period.days, daysBetween, date]
+  omega
 
 /-- June 15 at 6 p.m. to July 27 at 6 p.m. is the "42 consecutive days" of
 § 153.313(3)(B), in every year. -/
 theorem s313_3B_is_42_days (y : Nat) : (s313_3B y).days = 42 := by
-  simp only [s313_3B, Period.days, dayOfYear]
-  cases isLeap y <;> decide
+  simp [s313_3B, Period.days, daysBetween, date]
+  omega
 
 /-- Counted in hours, the same: 720 and 1,008 hours from 6 p.m. to 6 p.m. -/
 theorem default_hours (y : Nat) :
     at_ (s312_b2B y).stop sixPM - at_ (s312_b2B y).start sixPM = 30 * 24 ∧
     at_ (s313_3B y).stop sixPM - at_ (s313_3B y).start sixPM = 42 * 24 := by
-  simp only [s312_b2B, s313_3B, at_, sixPM, dayOfYear]
-  cases isLeap y <;> decide
+  simp [s312_b2B, s313_3B, at_, sixPM, date]
+  omega
 
 /-- The farther parent's default starts earlier but also ends earlier: July 28–31
 fall in the default of § 153.312(b)(2)(B) and not in that of § 153.313(3)(B). -/
 theorem farther_default_ends_earlier (y : Nat) :
     (s313_3B y).start < (s312_b2B y).start ∧ (s313_3B y).stop < (s312_b2B y).stop := by
-  simp only [s312_b2B, s313_3B, dayOfYear]
-  cases isLeap y <;> decide
+  simp [s312_b2B, s313_3B, date, Day.lt_def]
 
 /-! ### The 100-mile threshold -/
 
@@ -427,8 +408,8 @@ theorem fifth_friday_then_first :
   decide
 
 /-- Friday 6 p.m. to Sunday 6 p.m. is 48 hours; Thursday 6 to 8 p.m. is 2. -/
-example (f : Nat) : at_ (s312_a1_period f).stop sixPM - at_ (s312_a1_period f).start sixPM = 48 := by
-  simp only [s312_a1_period, at_, sixPM]; omega
+example (f : Day) : at_ (s312_a1_period f).stop sixPM - at_ (s312_a1_period f).start sixPM = 48 := by
+  simp only [s312_a1_period, at_, sixPM, Day.plus]; omega
 
 /-! ### Spring break -/
 
@@ -443,22 +424,23 @@ theorem spring_break_differs_iff_odd (y : Nat) : s312_b1 y ≠ s313_2 y ↔ y % 
 and the summer window — from the day after dismissal to seven days before school
 resumes — holds `n` days. -/
 theorem noticed_election_exists_iff (n : Nat) (s : Summer) :
-    (∃ e, extendedOk n s e = true) ↔ 7 ≤ n ∧ s.dismissed + 1 + n + 7 ≤ s.resumes := by
+    (∃ e, extendedOk n s e = true) ↔ 7 ≤ n ∧ s.dismissed.plus (1 + n + 7) ≤ s.resumes := by
   constructor
   · rintro ⟨⟨p, q⟩, h⟩
     cases q with
     | none =>
       simp only [extendedOk, withinSummer, atLeastSeven, Period.days, Bool.and_eq_true,
-        decide_eq_true_eq, beq_iff_eq] at h
+        decide_eq_true_eq, beq_iff_eq, Day.le_def, Day.plus, daysBetween] at h ⊢
       omega
     | some q =>
       simp only [extendedOk, withinSummer, atLeastSeven, separate, Period.days,
-        Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
+        Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Day.le_def, Day.lt_def, Day.plus,
+        daysBetween] at h ⊢
       omega
   · rintro ⟨h1, h2⟩
-    refine ⟨{ first := ⟨s.dismissed + 1, s.dismissed + 1 + n⟩ }, ?_⟩
+    refine ⟨{ first := ⟨s.dismissed.plus 1, s.dismissed.plus (1 + n)⟩ }, ?_⟩
     simp only [extendedOk, withinSummer, atLeastSeven, Period.days, Bool.and_eq_true,
-      decide_eq_true_eq, beq_iff_eq]
+      decide_eq_true_eq, beq_iff_eq, Day.le_def, Day.plus, daysBetween] at h2 ⊢
     omega
 
 /-- **Silent.** If the summer is short — dismissed on June 20, resuming July 20,
@@ -466,10 +448,9 @@ a 22-day window — a possessory conservator who gives the April 1 notice cannot
 meet § 153.312(b)(2)(A), and (b)(2)(B) applies only to one who "does not give"
 notice. The text does not say what the noticed conservator then has. -/
 theorem short_summer_no_election :
-    ¬ ∃ e, s312_b2A ⟨dayOfYear 2025 6 20, dayOfYear 2025 7 20⟩ e = true := by
+    ¬ ∃ e, s312_b2A ⟨date 2025 6 20, date 2025 7 20⟩ e = true := by
   intro h
-  have := (noticed_election_exists_iff 30 _).mp h
-  simp [dayOfYear, daysBefore, monthLength, isLeap] at this
+  exact absurd ((noticed_election_exists_iff 30 _).mp h).2 (by decide)
 
 /-- The default is fixed by date; unlike (A) it carries no school-calendar bound.
 The noticed periods of § 153.312(b)(2)(A) must end seven days before school
@@ -478,7 +459,7 @@ With school resuming July 27, 2026, the default runs past it. -/
 theorem default_can_run_past_school :
     ∃ s : Summer, s.dismissed < (s312_b2B 2026).start ∧ s.resumes < (s312_b2B 2026).stop ∧
       withinSummer s (s312_b2B 2026) = false :=
-  ⟨⟨dayOfYear 2026 5 22, dayOfYear 2026 7 27⟩, by decide⟩
+  ⟨⟨date 2026 5 22, date 2026 7 27⟩, by decide⟩
 
 /-- No § 153.312 summer period, noticed under (b)(2)(A) or default under
 (b)(2)(B), exceeds 30 days; § 153.312(b)(3) has no two-weekend proviso like the
@@ -489,33 +470,35 @@ theorem s312_b2_periods_at_most_30 (s : Summer) (e : Election) (h : s312_b2A s e
   intro p hp
   rcases e with ⟨a, _ | b⟩ <;>
     simp only [s312_b2A, extendedOk, withinSummer, atLeastSeven, separate, Period.days,
-      Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h <;>
+      Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Day.le_def, Day.lt_def, Day.plus,
+      daysBetween] at h <;>
     simp [Election.periods] at hp <;>
-    rcases hp with rfl | rfl <;> simp only [Period.days] <;> omega
+    rcases hp with rfl | rfl <;> simp only [Period.days, daysBetween] <;> omega
 
 /-- Under § 153.313(4) the managing conservator's weekends depend on how the
 possessory conservator splits the 42 days. The default 42 consecutive days give
 two weekends; the same 42 days elected as 21 + 21 give one. -/
 theorem splitting_changes_mc_weekends :
-    let s : Summer := ⟨dayOfYear 2026 5 22, dayOfYear 2026 8 17⟩
-    let split : Election := { first := ⟨dayOfYear 2026 6 1, dayOfYear 2026 6 22⟩,
-                              second := some ⟨dayOfYear 2026 7 6, dayOfYear 2026 7 27⟩ }
+    let s : Summer := ⟨date 2026 5 22, date 2026 8 17⟩
+    let split : Election := { first := ⟨date 2026 6 1, date 2026 6 22⟩,
+                              second := some ⟨date 2026 7 6, date 2026 7 27⟩ }
     s313_3A s split = true ∧ (s313_3B 2026).days = 42 ∧
-    s313_4 true [s313_3B 2026] = 2 ∧ s313_4 true split.periods = 1 := by
+    s313_4 2026 (some (date 2026 4 15)) [s313_3B 2026] = 2 ∧
+    s313_4 2026 (some (date 2026 4 15)) split.periods = 1 := by
   decide
 
 /-! ### Notices -/
 
 /-- Earlier notice never hurts under § 153.312(b)(4): if a notice day works for a
 weekend, any earlier day does. -/
-theorem b4_earlier_notice_never_hurts (y n n' f : Nat) (hle : n' ≤ n)
+theorem b4_earlier_notice_never_hurts (y : Nat) (n n' f : Day) (hle : n' ≤ n)
     (h : s312_b4_notice y n f = true) : s312_b4_notice y n' f = true := by
+  have h16 : (date y 4 16).n = (date y 4 15).n + 1 := by simp [date]; omega
   simp only [s312_b4_notice, byApril15, Bool.or_eq_true, Bool.and_eq_true,
-    decide_eq_true_eq] at *
-  have h16 : dayOfYear y 4 16 = dayOfYear y 4 15 + 1 := by simp only [dayOfYear]
+    decide_eq_true_eq, Day.le_def, Day.plus] at *
   rw [h16] at *
-  generalize dayOfYear y 4 15 = a15 at *
-  by_cases hc : n' ≤ a15
+  generalize (date y 4 15).n = a15 at *
+  by_cases hc : n'.n ≤ a15
   · exact Or.inl hc
   · rcases h with h | ⟨h1, h2⟩
     · omega
@@ -523,8 +506,8 @@ theorem b4_earlier_notice_never_hurts (y n n' f : Nat) (hle : n' ≤ n)
 
 /-- On or after April 16 the § 153.312(b)(4) notice needs 14 days: notice given on
 April 16, 2026 is enough for a weekend that begins 14 days later, not 13. -/
-example : s312_b4_notice 2026 (dayOfYear 2026 4 16) (dayOfYear 2026 4 30) = true ∧
-    s312_b4_notice 2026 (dayOfYear 2026 4 16) (dayOfYear 2026 4 29) = false := by decide
+example : s312_b4_notice 2026 (date 2026 4 16) (date 2026 4 30) = true ∧
+    s312_b4_notice 2026 (date 2026 4 16) (date 2026 4 29) = false := by decide
 
 /-- **The choice made in `s312_c` changes outcomes.** A location notice under
 § 153.312(c) postmarked on the due day but received three days later is timely
@@ -534,19 +517,21 @@ the rejected reading `s312_c_received`, which needs two further steps: that the
 give … written notice" means received. Neither step is supported by the printed
 text, so this records a construction choice, not two answers. -/
 theorem c_notice_choice :
-    let friday := dayOfYear 2026 6 26
-    s312_c_received (friday - 12) friday = false ∧
-    s312_c (friday - 12) (some (friday - 15)) friday = true := by
+    let friday := date 2026 6 26
+    s312_c_received (friday.minus 12) friday = false ∧
+    s312_c (friday.minus 12) (some (friday.minus 15)) friday = true := by
   decide
 
 /-- The election of the § 153.313(1) alternative: 90 days after moving apart is
 in time, 91 is not. -/
-example : s313_1_election 100 190 = true ∧ s313_1_election 100 191 = false := by decide
+example : s313_1_election (date 2026 1 10) ((date 2026 1 10).plus 90) = true ∧
+    s313_1_election (date 2026 1 10) ((date 2026 1 10).plus 91) = false := by decide
 
 /-! ### Worked cases -/
 
--- 2025 is a common year: July 1 is day 182; 2024 is leap: July 1 is day 183.
-example : dayOfYear 2025 7 1 = 182 ∧ dayOfYear 2024 7 1 = 183 := by decide
+-- 2025 is a common year: July 1 is 181 days after January 1; 2024 is leap: 182.
+example : daysBetween (date 2025 1 1) (date 2025 7 1) = 181 ∧
+    daysBetween (date 2024 1 1) (date 2024 7 1) = 182 := by decide
 -- August 2025 begins on a Friday: Fridays 1, 8, 15, 22, 29; weekends begin 1, 15, 29.
 example : fridays ⟨31, 4⟩ = [1, 8, 15, 22, 29] ∧ s312_a1 ⟨31, 4⟩ = [1, 15, 29] := by decide
 -- September 2025 begins on Monday; its first Friday, the 5th, follows the 29th by a week.
@@ -561,7 +546,7 @@ example : s312_b1 2026 = .possessory ∧ s312_b1 2027 = .managing ∧ s313_2 202
   decide
 -- The calendar: January 1, 2026 is a Thursday; August 2025 begins on a Friday,
 -- February 2026 on a Sunday, June 2026 on a Monday.
-example : jan1Weekday 2026 = 3 ∧ calMonth 2025 8 = ⟨31, 4⟩ ∧ calMonth 2026 2 = ⟨28, 6⟩ ∧
+example : (date 2026 1 1).weekday = 3 ∧ calMonth 2025 8 = ⟨31, 4⟩ ∧ calMonth 2026 2 = ⟨28, 6⟩ ∧
     calMonth 2026 6 = ⟨30, 0⟩ := by decide
 -- June 2026: Fridays 5, 12, 19, 26; the possessory conservator's weekends begin 5 and 19.
 example : s312_a1 (calMonth 2026 6) = [5, 19] := by decide
@@ -569,15 +554,19 @@ example : s312_a1 (calMonth 2026 6) = [5, 19] := by decide
 -- weekend) is barred when the possessory conservator is the father, allowed when not.
 -- June 12 is a second Friday, so no weekend of his is "otherwise scheduled" then.
 example :
-    let s : Summer := ⟨dayOfYear 2026 5 22, dayOfYear 2026 8 17⟩
+    let s : Summer := ⟨date 2026 5 22, date 2026 8 17⟩
     let pc := [s312_b2B 2026]
-    s312_b4 2026 s pc true (dayOfYear 2026 6 21) (dayOfYear 2026 4 10) 6 19 = false ∧
-    s312_b4 2026 s pc false (dayOfYear 2026 6 21) (dayOfYear 2026 4 10) 6 19 = true ∧
-    s312_b4 2026 s pc false (dayOfYear 2026 6 21) (dayOfYear 2026 4 10) 6 12 = false := by
+    s312_b4 s pc true (date 2026 6 21) (date 2026 4 10) (date 2026 6 19) = false ∧
+    s312_b4 s pc false (date 2026 6 21) (date 2026 4 10) (date 2026 6 19) = true ∧
+    s312_b4 s pc false (date 2026 6 21) (date 2026 4 10) (date 2026 6 12) = false := by
   decide
 -- With April 15 notice, the nearer managing conservator gets one weekend under
 -- § 153.312(b)(3); the farther one, facing the 42-day default, gets two under § 153.313(4).
-example : s312_b3 true = 1 ∧ s313_4 true [s313_3B 2026] = 2 ∧ s312_b3 false = 0 := by decide
+-- Notice on April 16, or none, gets neither anything.
+example : s312_b3 2026 (some (date 2026 4 15)) = 1 ∧
+    s313_4 2026 (some (date 2026 4 15)) [s313_3B 2026] = 2 ∧
+    s312_b3 2026 (some (date 2026 4 16)) = 0 ∧ s312_b3 2026 none = 0 ∧
+    s313_4 2026 (some (date 2026 4 16)) [s313_3B 2026] = 0 := by decide
 
 namespace CaseLaw
 

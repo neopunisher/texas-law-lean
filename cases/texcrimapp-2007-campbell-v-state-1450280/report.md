@@ -147,10 +147,12 @@ TxLaw.Rules.HS.ControlledSubstancePossession.Group.pg1
 
 | rule | result | what it is |
 |---|---|---|
+| `ControlledSubstancePossession.Disposition.ofNat` | `HS.ControlledSubstancePossession.Disposition.deferredAdjudication` |  |
 | `ControlledSubstancePossession.Group.ofNat` | `HS.ControlledSubstancePossession.Group.pg3` |  |
+| `ControlledSubstancePossession.OffenseChapter.ofNat` | `HS.ControlledSubstancePossession.OffenseChapter.other` |  |
+| `ControlledSubstancePossession.OfficerAct.ofNat` | `HS.ControlledSubstancePossession.OfficerAct.warrantDescribingPlace` |  |
 | `ControlledSubstancePossession.Sub.ofNat` | `HS.ControlledSubstancePossession.Sub.f` |  |
 | `ControlledSubstancePossession.grams` | `500000` | `n` grams, in milligrams. Weights are "by aggregate weight, including adulterants or dilutants" (each (b)–(f)); see § 481.002(5), (49). |
-| `ControlledSubstancePossession.leap` | `false` | Gregorian leap year. A calendar fact, not from the statutes. |
 | `ControlledSubstancePossession.S115.b` | `true` | (b): "less than one gram" — state jail felony. |
 | `ControlledSubstancePossession.S115.c` | `false` | (c): "one gram or more but less than four grams" — third degree. |
 | `ControlledSubstancePossession.S115.d` | `false` | (d): "four grams or more but less than 200 grams" — second degree. |

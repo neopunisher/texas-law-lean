@@ -10,21 +10,28 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: A certificate of merit was required  
+- ◌ stale, holds under today's text: A certificate of merit was required  
   `required claim = true`
-- ✓ proved: Haisler holds the license that brings Aran & Franklin within Chapter 150  
+  — amended since 2020-01-02 and not accounted for: 2023-09-01 H.B. 2007: CP 150.002
+- ◌ stale, holds under today's text: Haisler holds the license that brings Aran & Franklin within Chapter 150  
   `sameLicense claim haisler = true`
-- ✓ proved: Haisler practises in the defendant's area: engineering  
+  — amended since 2020-01-02 and not accounted for: 2023-09-01 H.B. 2007: CP 150.002
+- ◌ stale, holds under today's text: Haisler practises in the defendant's area: engineering  
   `practicesInArea claim haisler = true`
-- ✓ proved: Haisler's certificate complies, so the trial court rightly denied the motion  
+  — amended since 2020-01-02 and not accounted for: 2023-09-01 H.B. 2007: CP 150.002
+- ◌ stale, holds under today's text: Haisler's certificate complies, so the trial court rightly denied the motion  
   `test claim haislerAffidavit.fst haislerAffidavit.snd = Result.survives ∧ motion claim offered = Result.survives`
-- ✓ rejected by the court; the rules agree: Court of appeals: Haisler is not a qualified affiant because he is not an AQI  
+  — amended since 2020-01-02 and not accounted for: 2023-09-01 H.B. 2007: CP 150.002
+- ◌ stale, holds under today's text: Court of appeals: Haisler is not a qualified affiant because he is not an AQI  
   `qualified claim haisler = false`
   — the rules give `true`; the rejected result was `false`
-- ✓ proved: The court of appeals' designation test would have failed him, which the statute's test does not  
+  — amended since 2020-01-02 and not accounted for: 2023-09-01 H.B. 2007: CP 150.002
+- ◌ stale, holds under today's text: The court of appeals' designation test would have failed him, which the statute's test does not  
   `designationReading claim haisler = false ∧ qualified claim haisler = true`
-- ✓ proved: Whether Rubiano's affidavit on file counted need not be decided  
+  — amended since 2020-01-02 and not accounted for: 2023-09-01 H.B. 2007: CP 150.002
+- ◌ stale, holds under today's text: Whether Rubiano's affidavit on file counted need not be decided  
   `motion claim [rubianoAffidavit] = Result.undecided`
+  — amended since 2020-01-02 and not accounted for: 2023-09-01 H.B. 2007: CP 150.002
 - ✓ proved: The appeal is not moot  
   `moot posture = some false`
 - ✓ rejected by the court; the rules agree: The parties: the proceeding is moot  
@@ -87,6 +94,8 @@ Facts as formalized:
 |---|---|---|
 | `CertificateOfMerit.required` | `true` | (a), (h), (i): is a certificate required? (i) applies only to actions commenced on or after September 1, 2023. |
 | `CertificateOfMerit.motion` | `CP.CertificateOfMerit.Result.survives` | A motion against a pleading with the affidavits offered: one good one is enough. With none offered the pleading fails. |
+
+**Amended since 2020-01-02** (the third-party claim was commenced (assumed)); rows that take no date read today's text: 2023-09-01 H.B. 2007: CP 150.002
 
 Open questions these results assume an answer to:
 

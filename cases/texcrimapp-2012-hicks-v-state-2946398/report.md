@@ -41,14 +41,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2008-08-23 and not accounted for: 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
   — other cited sections amended since: 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; 2009-09-01 S.B. 2225: PE 71.02; 2009-09-01 S.B. 554: PE 71.02; and 41 more
 - ◌ stale, holds under today's text: § 6.02(e): proof of intent or knowledge proves recklessness  
-  `(PE.CulpabilityAndParties.s6_02e PE.CulpabilityAndParties.Mens.intentional PE.CulpabilityAndParties.Mens.reckless &&
-    PE.CulpabilityAndParties.s6_02e PE.CulpabilityAndParties.Mens.knowing PE.CulpabilityAndParties.Mens.reckless) =
+  `(PE.CulpabilityAndParties.s6_02e Culpability.intentional Culpability.reckless &&
+    PE.CulpabilityAndParties.s6_02e Culpability.knowing Culpability.reckless) =
   true`
   — amended since 2008-08-23 and not accounted for: 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2011-09-01 S.B. 377: PE 19.03; 2019-09-01 S.B. 719: PE 19.03; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; and 1 more
 - ◌ stale, holds under today's text: § 6.02(d): recklessness is lower than knowledge, which is lower than intent  
-  `(PE.CulpabilityAndParties.s6_02e PE.CulpabilityAndParties.Mens.reckless PE.CulpabilityAndParties.Mens.knowing ||
-    PE.CulpabilityAndParties.s6_02e PE.CulpabilityAndParties.Mens.knowing PE.CulpabilityAndParties.Mens.intentional) =
+  `(PE.CulpabilityAndParties.s6_02e Culpability.reckless Culpability.knowing ||
+    PE.CulpabilityAndParties.s6_02e Culpability.knowing Culpability.intentional) =
   false`
   — amended since 2008-08-23 and not accounted for: 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2011-09-01 S.B. 377: PE 19.03; 2019-09-01 S.B. 719: PE 19.03; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; and 1 more

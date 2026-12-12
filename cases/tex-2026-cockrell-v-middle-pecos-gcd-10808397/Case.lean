@@ -21,7 +21,7 @@ def rule49Days : Nat := 45
 def requestDays : Nat := 20
 
 /-- Independence Day and Labor Day of 2017 and 2020. -/
-def holidays (d : Nat) : Bool :=
+def holidays (d : Day) : Bool :=
   d == GV.ComputationOfTime.Date.serial ⟨2017, 7, 4⟩ ||
   d == GV.ComputationOfTime.Date.serial ⟨2017, 9, 4⟩ ||
   d == GV.ComputationOfTime.Date.serial ⟨2020, 7, 3⟩ ||
@@ -39,7 +39,7 @@ def holidays (d : Nat) : Bool :=
 
 #claim "The first suit, 74 days after the request, was filed after the denial" :
   (GV.ComputationOfTime.daysDeadline holidays requested2017 rule49Days).any
-    (fun last => decide (last < requested2017.serial + 74)) = true
+    (fun last => decide (last < requested2017.serial.plus 74)) = true
 
 #date "the District granted the 2020 permit" (date 2020 6 16)
 
@@ -53,6 +53,6 @@ def holidays (d : Nat) : Bool :=
 
 #claim "The second suit, 67 days after the request, was filed after the denial" :
   (GV.ComputationOfTime.daysDeadline holidays requested2020 rule49Days).any
-    (fun last => decide (last < requested2020.serial + 67)) = true
+    (fun last => decide (last < requested2020.serial.plus 67)) = true
 
 end Cases.C10808397

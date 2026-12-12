@@ -12,11 +12,11 @@ def offense : CR.CriminalLimitations.Facts := { kind := .aggRobbery, grade := .f
 
 /-- The reindictment of 7 August 1992, on its face. -/
 def reindictment : CR.CriminalLimitations.Dates :=
-  { committed := day 1986 1 29, presented := day 1992 8 7 }
+  { committed := date 1986 1 29, presented := date 1992 8 7 }
 
 /-- The first indictment, 21 August 1990. -/
 def firstIndictment : CR.CriminalLimitations.Dates :=
-  { committed := day 1986 1 29, presented := day 1990 8 21 }
+  { committed := date 1986 1 29, presented := date 1990 8 21 }
 
 #rules offense reindictment (CR.CriminalLimitations.periodOf offense)
 

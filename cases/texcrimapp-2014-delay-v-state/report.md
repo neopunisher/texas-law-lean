@@ -83,7 +83,7 @@ date 2002 9 13
 | rule | result | what it is |
 |---|---|---|
 | `MoneyLaundering.s34_02a2` | `false` | § 34.02(a)(2): "knowingly ... conducts, supervises, or facilitates a transaction involving the proceeds of criminal activity". *DeLay*: the knowledge reaches the fact that the money is proceeds. |
-| `MoneyLaundering.versionOn` | `some (PE.MoneyLaundering.Version.v1993)` | The text of (e) in force on `d`; `none` before § 34.02 took effect. |
+| `MoneyLaundering.versionOn` | `some (PE.MoneyLaundering.Version.v1993)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `MoneyLaundering.gradeOn` | `none` | The grade of laundering by a transaction on `committed`; `none` if no offense. |
 
 **Amended since 2002-09-13** (the $190,000 check to the national committee); rows that take no date read today's text: 2003-09-01 (act): EL 251.001, EL 253.100; 2005-09-01 H.B. 3376: PE 34.01, PE 34.02; 2005-09-01 H.B. 970: PE 6.02; 2009-06-19 H.B. 2525: EL 253.100; 2011-06-17 H.B. 2359: EL 253.094; 2011-09-01 S.B. 934: PE 34.01; 2013-09-01 H.B. 1523: PE 34.01; 2013-09-01 S.B. 1451: PE 34.01; 2015-09-01 H.B. 1396: PE 34.02; 2019-09-01 H.B. 2586: EL 251.001, EL 253.100; 2019-09-01 H.B. 3044: EL 253.100; 2019-09-01 S.B. 207: PE 34.01; and 1 more
@@ -109,7 +109,7 @@ date 2002 9 13
 | rule | result | what it is |
 |---|---|---|
 | `MoneyLaundering.s34_02a2` | `false` | § 34.02(a)(2): "knowingly ... conducts, supervises, or facilitates a transaction involving the proceeds of criminal activity". *DeLay*: the knowledge reaches the fact that the money is proceeds. |
-| `MoneyLaundering.versionOn` | `some (PE.MoneyLaundering.Version.v1993)` | The text of (e) in force on `d`; `none` before § 34.02 took effect. |
+| `MoneyLaundering.versionOn` | `some (PE.MoneyLaundering.Version.v1993)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `MoneyLaundering.gradeOn` | `none` | The grade of laundering by a transaction on `committed`; `none` if no offense. |
 
 **Amended since 2002-09-13** (the $190,000 check to the national committee); rows that take no date read today's text: 2003-09-01 (act): EL 251.001, EL 253.100; 2005-09-01 H.B. 3376: PE 34.01, PE 34.02; 2005-09-01 H.B. 970: PE 6.02; 2009-06-19 H.B. 2525: EL 253.100; 2011-06-17 H.B. 2359: EL 253.094; 2011-09-01 S.B. 934: PE 34.01; 2013-09-01 H.B. 1523: PE 34.01; 2013-09-01 S.B. 1451: PE 34.01; 2015-09-01 H.B. 1396: PE 34.02; 2019-09-01 H.B. 2586: EL 251.001, EL 253.100; 2019-09-01 H.B. 3044: EL 253.100; 2019-09-01 S.B. 207: PE 34.01; and 1 more

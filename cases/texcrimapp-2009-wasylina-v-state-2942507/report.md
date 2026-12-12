@@ -11,11 +11,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ◌ stale, holds under today's text: Proof of recklessness proves the lesser state of criminal negligence  
-  `s6_02e Mens.reckless Mens.criminalNegligence = true ∧ s6_02a (some Mens.criminalNegligence) (some Mens.reckless) = true`
+  `s6_02e Culpability.reckless Culpability.criminalNegligence = true ∧
+  s6_02a (some Culpability.criminalNegligence) (some Culpability.reckless) = true`
   — amended since 2006-01-01 and not accounted for: 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2007-09-01 S.B. 228: FA 151.001; 2011-09-01 S.B. 377: PE 19.03; 2019-09-01 S.B. 719: PE 19.03; 2023-09-01 H.B. 6: PE 19.02; and 2 more
 - ◌ stale, holds under today's text: Conscious disregard of the risk is enough for criminally negligent homicide  
-  `actsWith Mens.criminalNegligence Element.result recklessMind = true`
+  `actsWith Culpability.criminalNegligence Element.result recklessMind = true`
   — amended since 2006-01-01 and not accounted for: 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2007-09-01 S.B. 228: FA 151.001; 2011-09-01 S.B. 377: PE 19.03; 2019-09-01 S.B. 719: PE 19.03; 2023-09-01 H.B. 6: PE 19.02; and 2 more
 - ◌ stale, holds under today's text: Criminally negligent homicide is a lesser-included offense of manslaughter  
@@ -23,7 +24,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2006-01-01 and not accounted for: 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
   — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 44 more
 - ◌ stale, holds under today's text: Court of appeals: proof of only recklessness is no proof of criminal negligence  
-  `actsWith Mens.criminalNegligence Element.result recklessMind = false`
+  `actsWith Culpability.criminalNegligence Element.result recklessMind = false`
   — the rules give `true`; the rejected result was `false`
   — amended since 2006-01-01 and not accounted for: 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2007-09-01 S.B. 228: FA 151.001; 2011-09-01 S.B. 377: PE 19.03; 2019-09-01 S.B. 719: PE 19.03; 2023-09-01 H.B. 6: PE 19.02; and 2 more

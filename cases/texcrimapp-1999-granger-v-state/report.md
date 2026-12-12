@@ -54,7 +54,7 @@ date 1995 2 4
 | `SelfDefense.s8_02a` | `false` | § 8.02(a): "formed a reasonable belief about a matter of fact if his mistaken belief negated the kind of culpability required". |
 | `SelfDefense.mistakeRaisedOn` | `some true` | § 8.02 as it has read since 1 September 1994; `none` before. |
 | `SelfDefense.s8_02aOn` | `some false` | Whether the defense is made out, under § 8.02 as it read on the day. |
-| `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v1994)` | S.B. 378 § 5(a): an offense is committed before the effective date "if any element of the offense occurs before the effective date", so `d` is the day of the first element. |
+| `SelfDefense.versionOn` | `some (PE.SelfDefense.Version.v1994)` | The version in force on day `d`: the latest that took effect on or before it. |
 
 **Amended since 1995-02-04** (the shooting); rows that take no date read today's text: 1995-09-01 (act): PE 46.02, PE 9.31, PE 9.32; 1997-06-20 (act): PE 46.02; 1997-09-01 (act): PE 46.02, PE 9.01; 2003-09-01 (act): PE 1.07, PE 46.05; 2005-09-01 H.B. 823: PE 2.05; 2005-09-01 H.B. 1132: PE 46.05; 2005-09-01 H.B. 2303: PE 46.05; 2007-09-01 H.B. 1815: PE 46.02; 2007-09-01 S.B. 378: PE 9.01, PE 9.31, PE 9.32; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; and 25 more
 

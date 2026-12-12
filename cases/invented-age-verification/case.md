@@ -25,6 +25,7 @@
 ## Formalization notes
 
 - Block: `TxLaw.Rules.CP.AgeVerification`.
+- Both gates are set to 18 (`Gate.admitsFromAge`): the button says "18 or older", and the vendor's check is taken to use the statute's age. The button fails on its method, not its age.
 - Videos are the unit for "more than one-third". The statute names no unit (`oneThirdMeasure`).
 - "Harmful to minors" is taken as found for the stated items.
 - The LLC knows what it publishes (`knowingAndIntentional`).

@@ -14,8 +14,8 @@ reach all of § 161.082. § 161.252(a)(1)–(2) (possession, purchase,
 consumption, acceptance, and false proof of age by someone under 21), the
 exceptions of (b), (c) and (c-1), the $100 fine of (d), and expunction from the
 21st birthday under (e) and § 161.255(a), with its $30 fee (§ 161.255(b)).
-Section 161.0815 (approved cessation products) is modelled only so far as the
-e-cigarette witness must avoid it.
+Section 161.0815 (approved cessation products), which takes such a product out
+of subchapter H (§ 161.082) but not out of subchapter N (§ 161.252).
 
 **Shown.** Every age line in the three sections, § 161.251 and § 161.255 is
 drawn at 21 and they agree (`age_cutoffs_agree`, `expunction_exactly_when_out_of_class`).
@@ -28,7 +28,9 @@ are excepted by neither (`military_card_needs_a_purchase`). (f) changes the
 outcome only for buyers aged 18, 19 or 20 (`military_exception_ages`). The
 employment exception of § 161.252(b) needs actual possession
 (`employer_exception_needs_possession`). The possession fine is below the
-Class C maximum (`possession_fine_below_class_C`).
+Class C maximum (`possession_fine_below_class_C`). § 161.0815 can excuse the
+seller of an approved cessation e-cigarette while its buyer under 21 still
+commits an offense (`cessation_product_seller_and_buyer_differ`).
 
 **Stated as theorems rather than settled quietly.** Whether § 161.082(d) asks
 for any apparently valid identification or one that shows the buyer is 21
@@ -55,16 +57,24 @@ inductive Rx where
   | none | medicalDevice | medication | otherSubstance
   deriving DecidableEq, Repr
 
+/-- The three kinds of thing § 161.081(1-a)(A) and (C)(ii) call an e-cigarette. -/
+inductive EcigKind where
+  /-- (1-a)(A)(i): "an electronic cigarette or any other device that simulates
+  smoking by using a mechanical heating element, battery, or electronic circuit
+  to deliver nicotine or other substances". -/
+  | device
+  /-- (1-a)(A)(ii): "a consumable liquid solution or other material aerosolized
+  or vaporized during the use of" such a device, "regardless of whether" it
+  contains nicotine. -/
+  | consumable
+  /-- (1-a)(C)(ii): "a component, part, or accessory for the device". -/
+  | componentOrAccessory
+  deriving DecidableEq, Repr
+
 /-- What § 161.081(1-a) and § 161.0815 ask about an item. -/
 structure Item where
-  /-- (1-a)(A)(i): a device that "simulates smoking by using a mechanical heating
-  element, battery, or electronic circuit to deliver nicotine or other substances". -/
-  simulatesSmokingDevice : Bool := false
-  /-- (1-a)(A)(ii): a consumable liquid or material aerosolized or vaporized in
-  such a device, "regardless of whether" it contains nicotine. -/
-  consumableForDevice : Bool := false
-  /-- (1-a)(C)(ii): "a component, part, or accessory for the device". -/
-  componentOrAccessory : Bool := false
+  /-- (1-a)(A), (C)(ii): which of the three the item is; `none` if none. -/
+  kind : Option EcigKind := none
   /-- (1-a)(B): whether, and as what, the item is prescribed. -/
   rx : Rx := .none
   /-- (1-a)(B): the prescription is related to the cessation of smoking. -/
@@ -73,6 +83,16 @@ structure Item where
   fdaApprovedCessation : Bool := false
   /-- § 161.0815(2): labeled with a "Drug Facts" panel. -/
   drugFactsPanel : Bool := false
+  deriving DecidableEq, Repr
+
+/-- "A cigarette, e-cigarette, or tobacco product", § 161.082(a) and
+§ 161.252(a). What a cigarette or a tobacco product is (Tax Code §§ 154.001,
+155.001) is given as a finding; anything else is tested against § 161.081(1-a). -/
+inductive Product where
+  | cigarette
+  | tobaccoProduct
+  /-- Anything else: covered only if § 161.081(1-a) makes it an e-cigarette. -/
+  | other (i : Item)
   deriving DecidableEq, Repr
 
 /-- Whether the item was purchased, and whether a military card was shown at
@@ -95,8 +115,10 @@ structure IdShown where
   apparentlyValid : Bool := true
   /-- (e): "a physical description and photograph consistent with the person's appearance". -/
   consistentPhoto : Bool := true
-  /-- (e): "purports to establish that the person is 21 years of age or older". -/
-  purports21 : Bool := true
+  /-- The age in completed years that the identification "purports to
+  establish" for the person (from the birth date it shows), on the day of the
+  sale. (e) asks whether that is "21 years of age or older". -/
+  purportedAge : Nat
   /-- (e): "issued by a governmental agency". -/
   governmentIssued : Bool := true
   deriving DecidableEq, Repr
@@ -106,30 +128,44 @@ structure Transfer where
   /-- (a): "sells, gives, or causes to be sold or given" (`.none` is a gift);
   (f): the item "was sold" and the card "presented at the time of purchase". -/
   purchase : Purchase := .plain
-  /-- (a): the thing is "a cigarette, e-cigarette, or tobacco product". -/
-  covered : Bool := true
+  /-- (a): what was sold or given. -/
+  product : Product := .cigarette
   /-- (a): the actor acted "with criminal negligence". -/
   negligent : Bool := true
   /-- (a)(1), (f)(1): age in completed years of the person sold or given to. -/
   recipientAge : Nat
-  /-- (a)(2): that person "intends to deliver it to someone who is younger than 21". -/
-  intendsDeliveryToUnder21 : Bool := false
+  /-- (a)(2): the age in completed years of the someone to whom that person
+  "intends to deliver it"; `none` if he means to deliver it to no one. (a)(2)
+  asks whether that someone "is younger than 21 years of age". -/
+  deliverToAge : Option Nat := none
   /-- (d)–(e): the identification that person presented, if any. -/
   idShown : Option IdShown := none
-  /-- § 161.0825(e)(1): a transaction scan device read the license as valid and
-  the defendant relied on it in good faith. -/
-  scanRelied : Bool := false
-  /-- § 161.0825(e)(2): the defendant is the store owner, the sale was by an
-  employee, and the owner supplied a working scan device and adequate training. -/
-  ownerScanAndTraining : Bool := false
+  /-- § 161.0825(e)(1): "a transaction scan device identified a license or
+  certificate as valid". -/
+  scanShowedValid : Bool := false
+  /-- § 161.0825(e)(1): "the defendant accessed the information and relied on the
+  results in good faith". -/
+  reliedOnScan : Bool := false
+  /-- § 161.0825(e)(2): "the defendant is the owner of a store in which
+  cigarettes, e-cigarettes, or tobacco products are sold at retail". -/
+  defendantOwnsStore : Bool := false
+  /-- § 161.0825(e)(2): "the offense ... occurs in connection with a sale by an
+  employee of the owner". -/
+  saleByEmployee : Bool := false
+  /-- § 161.0825(e)(2)(A): the owner had provided the employee with "a
+  transaction scan device in working condition". -/
+  providedWorkingScanDevice : Bool := false
+  /-- § 161.0825(e)(2)(B): the owner had provided the employee with "adequate
+  training in the use of the transaction scan device". -/
+  providedScanTraining : Bool := false
   deriving DecidableEq, Repr
 
 /-- An individual, as § 161.252 asks about them. -/
 structure Holder where
   /-- (a): age in completed years. -/
   age : Nat
-  /-- (a): the thing is "a cigarette, e-cigarette, or tobacco product". -/
-  covered : Bool := true
+  /-- (a): what the individual possessed, purchased, consumed or accepted. -/
+  product : Product := .cigarette
   /-- (a)(1) "possesses"; (b) "possessed ... in the presence of an employer". -/
   possessed : Bool := true
   /-- (a)(1): "consumes, or accepts" it. -/
@@ -137,9 +173,13 @@ structure Holder where
   /-- (a)(1) "purchases"; (c-1)(2): "presents at the time of purchase a valid
   military identification card". -/
   purchase : Purchase := .none
-  /-- (a)(2): displayed false proof of age "in order to obtain possession of,
-  purchase, or receive" it. -/
-  falseProofOfAge : Bool := false
+  /-- (a)(2): the age in completed years that a proof of age the individual
+  displayed "in order to obtain possession of, purchase, or receive" the item
+  represented him or her to be; `none` if none was displayed. (a)(2) asks
+  whether it represented "21 years of age or older"; for an individual younger
+  than 21 such a proof is necessarily "false, fraudulent, or not actually proof
+  of the individual's own age", so the age it shows is all that needs recording. -/
+  proofAgeShown : Option Nat := none
   /-- (b): "in the presence of an employer of the individual". -/
   inPresenceOfEmployer : Bool := false
   /-- (b): "possession or receipt ... is required in the performance of the employee's duties". -/
@@ -158,8 +198,7 @@ def minor (age : Nat) : Bool := age < 21
 
 /-- § 161.081(1-a)(A) and (C)(ii): a device, its consumable, or a component,
 part or accessory for it. -/
-def ecigA (i : Item) : Bool :=
-  i.simulatesSmokingDevice || i.consumableForDevice || i.componentOrAccessory
+def ecigA (i : Item) : Bool := i.kind.isSome
 
 /-- § 161.081(1-a)(B), "unrelated to the cessation of smoking" read as
 qualifying only the last item, "other prescribed substance". -/
@@ -185,20 +224,35 @@ product both FDA-approved for treating nicotine or smoking addiction and
 labeled with a "Drug Facts" panel. -/
 def outside0815 (i : Item) : Bool := i.fdaApprovedCessation && i.drugFactsPanel
 
+/-- § 161.082(a): "a cigarette, e-cigarette, or tobacco product", within the
+subchapter (§ 161.0815 takes approved cessation products out of it). -/
+def Product.covered082 : Product → Bool
+  | .cigarette | .tobaccoProduct => true
+  | .other i => eCigarette i && !outside0815 i
+
+/-- § 161.252(a): the same words, in subchapter N. § 161.251(1-a) gives
+"e-cigarette" "the meaning assigned by Section 161.081", but § 161.0815 speaks
+only of "this subchapter" (H), so it does not take anything out of § 161.252.
+See `cessation_product_seller_and_buyer_differ`. -/
+def Product.covered252 : Product → Bool
+  | .cigarette | .tobaccoProduct => true
+  | .other i => eCigarette i
+
 /-! ### § 161.082 -/
 
 /-- (a)(1): with criminal negligence, sells or gives a cigarette, e-cigarette
 or tobacco product "to someone who is younger than 21 years of age". -/
-def a1 (t : Transfer) : Bool := t.negligent && t.covered && t.recipientAge < 21
+def a1 (t : Transfer) : Bool := t.negligent && t.product.covered082 && t.recipientAge < 21
 
 /-- (a)(2): the same "to another person who intends to deliver it to someone
 who is younger than 21 years of age". -/
-def a2 (t : Transfer) : Bool := t.negligent && t.covered && t.intendsDeliveryToUnder21
+def a2 (t : Transfer) : Bool :=
+  t.negligent && t.product.covered082 && t.deliverToAge.any (· < 21)
 
 /-- (e): an identification "satisfies the requirements of Subsection (d)" if it
 has a consistent description and photograph, purports to show 21 or older, and
 was issued by a governmental agency. -/
-def e (i : IdShown) : Bool := i.consistentPhoto && i.purports21 && i.governmentIssued
+def e (i : IdShown) : Bool := i.consistentPhoto && 21 ≤ i.purportedAge && i.governmentIssued
 
 /-- (d): a defense to (a)(1) that the person "presented to the defendant
 apparently valid proof of identification". **A choice:** satisfied only by an
@@ -220,9 +274,19 @@ is at least 18 years of age; and (2) presented at the time of purchase a valid
 military identification card". -/
 def f (t : Transfer) : Bool := 18 ≤ t.recipientAge && t.purchase == .showingMilitaryId
 
+/-- § 161.0825(e)(1): the scan identified the license as valid and the
+defendant relied on it in good faith. -/
+def scanE1 (t : Transfer) : Bool := t.scanShowedValid && t.reliedOnScan
+
+/-- § 161.0825(e)(2): a store owner whose employee made the sale, having
+provided "(A) a transaction scan device in working condition; and (B) adequate
+training in the use of" it. -/
+def scanE2 (t : Transfer) : Bool :=
+  t.defendantOwnsStore && t.saleByEmployee && t.providedWorkingScanDevice && t.providedScanTraining
+
 /-- § 161.0825(e): affirmative defenses "to prosecution under Section 161.082",
 the whole section. -/
-def scanDefense (t : Transfer) : Bool := t.scanRelied || t.ownerScanAndTraining
+def scanDefense (t : Transfer) : Bool := scanE1 t || scanE2 t
 
 /-- An offense under § 161.082 with no exception or defense made out. (d) and
 (f) reach (a)(1) only; § 161.0825(e) reaches both. -/
@@ -241,11 +305,11 @@ def grade082 : Grade := .classC
 /-- (a)(1): "An individual who is younger than 21 years of age ... possesses,
 purchases, consumes, or accepts" a covered item. -/
 def pa1 (h : Holder) : Bool :=
-  h.age < 21 && h.covered && (h.possessed || h.consumedOrAccepted || h.purchase != .none)
+  h.age < 21 && h.product.covered252 && (h.possessed || h.consumedOrAccepted || h.purchase != .none)
 
 /-- (a)(2): the same individual "falsely represents himself or herself to be 21
 years of age or older by displaying proof of age that is false". -/
-def pa2 (h : Holder) : Bool := h.age < 21 && h.covered && h.falseProofOfAge
+def pa2 (h : Holder) : Bool := h.age < 21 && h.product.covered252 && h.proofAgeShown.any (21 ≤ ·)
 
 /-- (b): the individual "possessed the cigarette, e-cigarette, or tobacco
 product in the presence of an employer", if possession or receipt "is required
@@ -300,8 +364,8 @@ theorem age_cutoffs_agree (n : Nat) :
     (minor n = true ↔ offense082 (plainSale n) = true) ∧
     (minor n = true ↔ offense252 (plainBuyer n) = true) ∧
     (minor n = true ↔ expungeEligible n = false) := by
-  simp [minor, offense082, plainSale, a1, a2, d, f, scanDefense, offense252, plainBuyer,
-    pa1, pa2, pb, pc, pc1, expungeEligible]
+  simp [minor, offense082, plainSale, a1, a2, d, f, scanDefense, scanE1, scanE2, offense252,
+    plainBuyer, pa1, pa2, pb, pc, pc1, expungeEligible, Product.covered082, Product.covered252]
   constructor <;> exact ⟨decide_eq_true, of_decide_eq_true⟩
 
 /-- **Expunction opens exactly when the offense closes.** An individual may
@@ -316,7 +380,7 @@ theorem expunction_exactly_when_out_of_class (n : Nat) :
     omega
   · intro hall
     have := hall { age := n } rfl
-    simp [offense252, pa1, pa2, pb, pc, pc1] at this
+    simp [offense252, pa1, pa2, pb, pc, pc1, Product.covered252] at this
     simp [expungeEligible]
     omega
 
@@ -343,7 +407,7 @@ for a 17-year-old, because (f) excepts only (a)(1). -/
 theorem soldier_cases :
     offense082 { recipientAge := 19, purchase := .showingMilitaryId } = false ∧
     offense082 { recipientAge := 19, purchase := .showingMilitaryId,
-                 intendsDeliveryToUnder21 := true } = true := by
+                 deliverToAge := some 17 } = true := by
   decide
 
 /-- **A military card needs a purchase, on both sides.** For anyone aged 18 to
@@ -356,7 +420,8 @@ theorem military_card_needs_a_purchase (n : Nat) (h18 : 18 ≤ n) (h21 : n < 21)
      offense252 { age := n, purchase := .none } = true) ∧
     (offense082 { recipientAge := n, purchase := .showingMilitaryId } = false ∧
      offense252 { age := n, purchase := .showingMilitaryId } = false) := by
-  simp [offense082, a1, a2, d, f, scanDefense, offense252, pa1, pa2, pb, pc, pc1]
+  simp [offense082, a1, a2, d, f, scanDefense, scanE1, scanE2, offense252, pa1, pa2, pb, pc, pc1,
+    Product.covered082, Product.covered252]
   omega
 
 /-- (f) changes the outcome only for buyers aged 18, 19 or 20: below 18 it
@@ -380,9 +445,9 @@ it reaches (a)(2) as well: a purchase by a 19-year-old who showed a false
 license and also presented a military card is no offense under § 161.252. -/
 theorem c1_reaches_a2 :
     pa2 { age := 19, purchase := .showingMilitaryId,
-          falseProofOfAge := true, possessed := false } = true ∧
+          proofAgeShown := some 21, possessed := false } = true ∧
     offense252 { age := 19, purchase := .showingMilitaryId,
-                 falseProofOfAge := true, possessed := false } = false := by
+                 proofAgeShown := some 21, possessed := false } = false := by
   decide
 
 /-- **(d) admits two readings.** A 19-year-old shows a genuine, government-issued
@@ -398,7 +463,7 @@ who sees a license showing the buyer is 19 and sells anyway has a defense.
 It remains a recorded choice. -/
 theorem d_two_readings :
     ∃ t : Transfer, offense082 t = true ∧ offense082Literal t = false :=
-  ⟨{ recipientAge := 19, idShown := some { purports21 := false } }, by decide⟩
+  ⟨{ recipientAge := 19, idShown := some { purportedAge := 19 } }, by decide⟩
 
 /-- A license that meets (e) is a defense under both readings: the readings
 differ only for identification outside (e). -/
@@ -415,7 +480,7 @@ substance", it is excluded from (1-a) as a "prescription medical device"; if
 it qualifies the whole list, it is an e-cigarette. -/
 theorem ecig_two_readings :
     ∃ i : Item, outside0815 i = false ∧ eCigarette i = false ∧ eCigaretteEvery i = true :=
-  ⟨{ simulatesSmokingDevice := true, rx := .medicalDevice, rxForCessation := true }, by decide⟩
+  ⟨{ kind := some .device, rx := .medicalDevice, rxForCessation := true }, by decide⟩
 
 /-- The exclusion is narrower under the reading that qualifies every item: an
 item that is an e-cigarette under the chosen reading is one under the other. -/
@@ -427,7 +492,26 @@ theorem ecig_choice_is_narrower (i : Item) (h : eCigarette i = true) :
 
 /-- A refill liquid with no nicotine is an e-cigarette: (1-a)(A)(ii) says
 "regardless of whether the liquid solution or material contains nicotine". -/
-example : eCigarette { consumableForDevice := true } = true := by decide
+example : eCigarette { kind := some .consumable } = true := by decide
+
+/-- **§ 161.0815 reaches the seller, not the buyer.** A battery-powered
+nicotine device sold over the counter, FDA-approved for treating nicotine
+addiction and labeled with a "Drug Facts" panel, is an e-cigarette under
+§ 161.081(1-a) (it is no prescription item). § 161.0815 takes it out of subchapter H, so selling it to a
+19-year-old is no offense under § 161.082; § 161.252 is in subchapter N, which
+borrows § 161.081's definition (§ 161.251(1-a)) but not § 161.0815, so the
+19-year-old who buys it commits one. -/
+theorem cessation_product_seller_and_buyer_differ :
+    let inhaler : Product :=
+      .other { kind := some .device, fdaApprovedCessation := true, drugFactsPanel := true }
+    offense082 { recipientAge := 19, product := inhaler } = false ∧
+    offense252 { age := 19, product := inhaler, purchase := .plain } = true := by
+  decide
+
+/-- A product that is no e-cigarette is covered by neither section: a nicotine
+patch (no device, liquid or part) sold to a 17-year-old. -/
+example : offense082 { recipientAge := 17, product := .other {} } = false ∧
+    offense252 { age := 17, product := .other {} } = false := by decide
 
 /-- § 161.252(d): the possession fine tops out below the Class C maximum of
 Penal Code § 12.23, the grade § 161.082(c) gives the seller. -/
@@ -445,25 +529,50 @@ in front of an employer. A 17-year-old who shows a false license in front of the
 employer, in a job that requires handling tobacco, but never comes to possess
 anything, still commits the (a)(2) offense. -/
 theorem employer_exception_needs_possession :
-    offense252 { age := 17, possessed := false, falseProofOfAge := true,
+    offense252 { age := 17, possessed := false, proofAgeShown := some 22,
                  inPresenceOfEmployer := true, requiredByDuties := true } = true := by
   decide
 
 /-- A decoy in a compliance test is excepted, whatever the act. -/
-example : offense252 { age := 16, complianceTest := true, falseProofOfAge := true } = false := by
+example : offense252 { age := 16, complianceTest := true, proofAgeShown := some 21 } = false := by
   decide
+
+/-- (a)(2) turns on the age the proof shows: a 19-year-old who shows a license
+making him 21 commits it; one who shows a license making him 20 (or his own,
+showing 19) does not, though he may still commit (a)(1) by buying. -/
+example :
+    pa2 { age := 19, possessed := false, proofAgeShown := some 21 } = true ∧
+    pa2 { age := 19, possessed := false, proofAgeShown := some 20 } = false ∧
+    pa2 { age := 19, possessed := false, proofAgeShown := some 19 } = false := by decide
 
 /-! ### Worked cases -/
 
 -- A clerk who sells to a 20-year-old with no ID: Class C offense.
 example : offense082 (plainSale 20) = true ∧ grade082 = .classC := by decide
 -- The same buyer showed a state license saying 22, with her photo: (d) via (e).
-example : offense082 { recipientAge := 20, idShown := some {} } = false := by decide
+example : offense082 { recipientAge := 20, idShown := some { purportedAge := 22 } } = false := by
+  decide
+-- (e) draws the line at 21: a license making her 21 is a defense, one making her 20 is not.
+example : offense082 { recipientAge := 20, idShown := some { purportedAge := 21 } } = false ∧
+    offense082 { recipientAge := 20, idShown := some { purportedAge := 20 } } = true := by decide
+-- (a)(2) draws it at the age of the person the buyer means to supply: a 25-year-old
+-- buying for a 20-year-old friend commits it; buying for a 21-year-old, not.
+example : offense082 { recipientAge := 25, deliverToAge := some 20 } = true ∧
+    offense082 { recipientAge := 25, deliverToAge := some 21 } = false := by decide
 -- A 17-year-old with a military card: (f)(1) fails.
 example : offense082 { recipientAge := 17, purchase := .showingMilitaryId } = true := by decide
 -- The clerk relied in good faith on a scan device: § 161.0825(e)(1), even under (a)(2).
 example : offense082
-    { recipientAge := 25, intendsDeliveryToUnder21 := true, scanRelied := true } = false := by
+    { recipientAge := 25, deliverToAge := some 17, scanShowedValid := true,
+      reliedOnScan := true } = false := by
+  decide
+-- Each element of (e)(2) is needed: an owner whose clerk sold to a 19-year-old has
+-- the defense with a working device and training, not without the training.
+example :
+    let t : Transfer :=
+      { recipientAge := 19, defendantOwnsStore := true, saleByEmployee := true,
+        providedWorkingScanDevice := true, providedScanTraining := true }
+    offense082 t = false ∧ offense082 { t with providedScanTraining := false } = true := by
   decide
 -- A 20-year-old convicted under § 161.252 can apply a year later, for $30.
 example : expungeEligible 20 = false ∧ expungeEligible 21 = true ∧ expungeFee = 30_00 := by

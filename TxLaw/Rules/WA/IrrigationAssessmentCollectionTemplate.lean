@@ -67,49 +67,6 @@ inductive Chapter where
   | ch51 | ch55 | ch58
   deriving DecidableEq, Repr
 
-/-- A calendar date (proleptic Gregorian). -/
-structure Date where
-  year : Nat
-  month : Nat
-  day : Nat
-  deriving DecidableEq, Repr
-
-def isLeap (y : Nat) : Bool := (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
-
-def daysInMonth (y m : Nat) : Nat :=
-  match m with
-  | 2 => if isLeap y then 29 else 28
-  | 4 | 6 | 9 | 11 => 30
-  | _ => 31
-
-/-- A real date. -/
-def Date.valid (d : Date) : Bool :=
-  1 ≤ d.year && 1 ≤ d.month && d.month ≤ 12 && 1 ≤ d.day && d.day ≤ daysInMonth d.year d.month
-
-/-- Day number: days since 1 March of year 0. Used to count "days" under § 311.014(a). -/
-def Date.num (d : Date) : Nat :=
-  let y := if d.month ≤ 2 then d.year - 1 else d.year
-  let yoe := y % 400
-  let mp := (d.month + 9) % 12
-  let doy := (153 * mp + 2) / 5 + d.day - 1
-  (y / 400) * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy
-
-/-- The date with a given day number (inverse of `Date.num`; checked below by `#guard`). -/
-def ofNum (z : Nat) : Date :=
-  let era := z / 146097
-  let doe := z % 146097
-  let yoe := (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
-  let doy := doe - (365 * yoe + yoe / 4 - yoe / 100)
-  let mp := (5 * doy + 2) / 153
-  let m := if mp < 10 then mp + 3 else mp - 9
-  let y := yoe + era * 400
-  { year := if m ≤ 2 then y + 1 else y, month := m, day := doy - (153 * mp + 2) / 5 + 1 }
-
-def Date.addDays (d : Date) (n : Nat) : Date := ofNum (d.num + n)
-
-/-- Calendar order as one number (for valid dates: month ≤ 12, day ≤ 31). -/
-def Date.key (d : Date) : Nat := d.year * 416 + d.month * 32 + d.day
-
 /-- The numbers each chapter's text sets. Rates in basis points (1500 = 15%). -/
 structure Params where
   /-- "not later than the fifth day before the date on which the assessment is due" -/
@@ -134,7 +91,7 @@ structure Assessment where
   /-- The unpaid amount, in cents. -/
   amount : Cents
   /-- "the date payment is due" (§ 51.313(a)); fixed by the board (§ 51.307(a)). -/
-  due : Date
+  due : Day
   /-- The penalty rate the district applies, in basis points. § 51.313(a): "up to 15 percent". -/
   penaltyBp : Nat := 1500
   /-- § 51.313(b): "suit is filed to foreclose a lien on crops". -/
@@ -145,7 +102,7 @@ structure Assessment where
 
 /-- One installment fixed by the board (§ 51.307(a)). -/
 structure Installment where
-  due : Date
+  due : Day
   amount : Cents
   deriving DecidableEq, Repr
 
@@ -173,16 +130,16 @@ namespace S306
 
 /-- § 51.306(b): "Not later than the fifth day before the date on which the
 assessment is due, notice shall be mailed to each landowner". -/
-def b (p : Params) (mailed due : Date) : Bool := mailed.num + p.noticeDaysBefore ≤ due.num
+def b (p : Params) (mailed due : Day) : Bool := mailed.plus p.noticeDaysBefore ≤ due
 
 /-- § 51.306(c): "Notice of special assessments shall be given within 10 days
 after the assessment is levied." **A choice:** notice on the day of the levy is
 in time; the 10th day after is the last day (§ 311.014(a)). -/
-def c (p : Params) (levied noticed : Date) : Bool :=
-  levied.num ≤ noticed.num && noticed.num ≤ levied.num + p.specialNoticeDays
+def c (p : Params) (levied noticed : Day) : Bool :=
+  levied ≤ noticed && noticed ≤ levied.plus p.specialNoticeDays
 
 /-- The last day to mail under (b). -/
-def bLastDay (p : Params) (due : Date) : Date := ofNum (due.num - p.noticeDaysBefore)
+def bLastDay (p : Params) (due : Day) : Day := due.minus p.noticeDaysBefore
 
 end S306
 
@@ -191,8 +148,8 @@ namespace S307
 /-- § 51.307(b), trigger: "a crop for which water was furnished by the district
 is harvested before the due date of any installment payment". `waterFurnished`
 is the first condition (the district furnished water for this crop). -/
-def bTriggered (waterFurnished : Bool) (harvest : Date) (unpaid : List Installment) : Bool :=
-  waterFurnished && unpaid.any fun i => harvest.num < i.due.num
+def bTriggered (waterFurnished : Bool) (harvest : Day) (unpaid : List Installment) : Bool :=
+  waterFurnished && unpaid.any fun i => harvest < i.due
 
 /-- § 51.307(b): "the entire unpaid assessment becomes due at once". -/
 def bEntireUnpaid (unpaid : List Installment) : Nat :=
@@ -201,17 +158,23 @@ def bEntireUnpaid (unpaid : List Installment) : Nat :=
 /-- § 51.307(b): "shall be paid within 10 days after the crop is harvested and
 before the crop is removed from the county". **A choice:** payment on the day
 of removal counts as before it (day-granularity cannot order events within a day). -/
-def bTimely (p : Params) (harvest paid : Date) (removed : Option Date) : Bool :=
-  paid.num ≤ harvest.num + p.harvestPayDays &&
+def bTimely (p : Params) (harvest paid : Day) (removed : Option Day) : Bool :=
+  paid ≤ harvest.plus p.harvestPayDays &&
     match removed with
     | none => true
-    | some r => paid.num ≤ r.num
+    | some r => paid ≤ r
 
 end S307
 
-/-- "the first day of the month following" a date. -/
-def firstOfNextMonth (d : Date) : Date :=
-  if d.month = 12 then ⟨d.year + 1, 1, 1⟩ else ⟨d.year, d.month + 1, 1⟩
+/-- The first `j` from `k` on, trying `fuel` of them, for which the day `j`
+days after `d` is the first of a month; `k + fuel` if none is. -/
+def firstOffset (d : Day) (k : Nat) : Nat → Nat
+  | 0 => k
+  | fuel + 1 => if (d.plus k).ymd.2.2 = 1 then k else firstOffset d (k + 1) fuel
+
+/-- "the first day of the month following" a date: the first day after it that
+is the first of a month. No month is longer than 31 days, so 31 tries find it. -/
+def firstOfNextMonth (d : Day) : Day := d.plus (firstOffset d 1 31)
 
 namespace S313
 
@@ -221,11 +184,11 @@ so the assessment is delinquent on the first day itself. This is the reading
 under which § 51.313(a) agrees with § 51.310 ("shall become delinquent on the
 first day"), a section of the same subchapter amended by the same act (Acts 1997,
 ch. 789); reading sections together favours it. -/
-def aDelinquent (due asOf : Date) : Bool := (firstOfNextMonth due).num ≤ asOf.num
+def aDelinquent (due asOf : Day) : Bool := firstOfNextMonth due ≤ asOf
 
 /-- The other reading of "by" in § 51.313(a), for contrast only: paying on the
 first day itself is in time, so delinquency starts the day after. -/
-def aDelinquentInclusive (due asOf : Date) : Bool := (firstOfNextMonth due).num < asOf.num
+def aDelinquentInclusive (due asOf : Day) : Bool := firstOfNextMonth due < asOf
 
 /-- § 51.313(a): "shall bear interest from the date payment is due at the rate of
 15 percent a year". **A choice:** simple interest on the unpaid assessment only,
@@ -256,7 +219,7 @@ namespace S310
 
 /-- § 51.310: assessments "not paid when due shall become delinquent on the first
 day of the month following the date payment is due". -/
-def delinquent (due asOf : Date) : Bool := (firstOfNextMonth due).num ≤ asOf.num
+def delinquent (due asOf : Day) : Bool := firstOfNextMonth due ≤ asOf
 
 end S310
 
@@ -270,20 +233,20 @@ def stack (p : Params) (amount bp days : Nat) (delinquent feeOn : Bool) : Nat :=
 `fee_base_day_matters`): the fee's base is measured on the same day. A charge
 not imposed under § 51.305(a) (e.g. a water-use charge under § 51.305(c)) is
 outside § 51.313 and is left at its face amount here; other law may add to it. -/
-def owed (c : Chapter) (a : Assessment) (asOf : Date) : Nat :=
+def owed (c : Chapter) (a : Assessment) (asOf : Day) : Nat :=
   let del := S313.aDelinquent a.due asOf
   if a.underA then
-    stack (params c) a.amount a.penaltyBp (asOf.num - a.due.num) del
+    stack (params c) a.amount a.penaltyBp (daysBetween a.due asOf) del
       (S313.bApplies a.suitToForecloseCropLien a.collectedByAttorney del)
   else a.amount
 
 /-- The other reading of § 51.313(b): the fee's base is fixed on the day suit is filed. -/
-def owedFeeFixedAtSuit (c : Chapter) (a : Assessment) (suit asOf : Date) : Nat :=
+def owedFeeFixedAtSuit (c : Chapter) (a : Assessment) (suit asOf : Day) : Nat :=
   let p := params c
   let delS := S313.aDelinquent a.due suit
   let del := S313.aDelinquent a.due asOf
-  a.amount + S313.aInterest p a.amount (asOf.num - a.due.num) + S313.aPenalty p a.amount a.penaltyBp del
-    + S313.bFee p (a.amount + S313.aInterest p a.amount (suit.num - a.due.num)
+  a.amount + S313.aInterest p a.amount (daysBetween a.due asOf) + S313.aPenalty p a.amount a.penaltyBp del
+    + S313.bFee p (a.amount + S313.aInterest p a.amount (daysBetween a.due suit)
         + S313.aPenalty p a.amount a.penaltyBp delS) true
 
 /-- § 51.309(a): the crop lien secures "an assessment ..., interest, and
@@ -291,17 +254,17 @@ collection or attorney's fees". **A choice** (one of two readings, compared in
 `lien_penalty_readings_differ`): the penalty is outside the listed items, since
 the list does not name it. The fee keeps its § 51.313(b) base, which includes the
 penalty, because the list names the fee as such. -/
-def lienPenaltyOut (c : Chapter) (a : Assessment) (asOf : Date) : Nat :=
+def lienPenaltyOut (c : Chapter) (a : Assessment) (asOf : Day) : Nat :=
   let p := params c
   let del := S313.aDelinquent a.due asOf
-  let i := S313.aInterest p a.amount (asOf.num - a.due.num)
+  let i := S313.aInterest p a.amount (daysBetween a.due asOf)
   let base := a.amount + i + S313.aPenalty p a.amount a.penaltyBp del
   a.amount + i + S313.bFee p base (S313.bApplies a.suitToForecloseCropLien a.collectedByAttorney del)
 
 /-- The other reading of § 51.309(a): a penalty "added to the amount due"
 (§ 51.313(a)) becomes part of the "assessment" the lien secures, so the lien
 covers everything § 51.313 makes owing. -/
-def lienPenaltyIn (c : Chapter) (a : Assessment) (asOf : Date) : Nat := owed c a asOf
+def lienPenaltyIn (c : Chapter) (a : Assessment) (asOf : Day) : Nat := owed c a asOf
 
 /-! ## 3. Statements and proofs -/
 
@@ -318,11 +281,6 @@ def cites : List (Code × String) :=
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
 
--- Executable check: `ofNum` inverts `Date.num`, and gives valid dates, over 2024–2031.
-#guard (List.range 2922).all fun i =>
-  let z := Date.num ⟨2024, 1, 1⟩ + i
-  (ofNum z).num == z && (ofNum z).valid
-
 /-- Transcription check, not a result about the law: the numbers copied into
 `ch51`, `ch55`, `ch58` are equal. That the three texts match word for word (but
 for cross-references) was checked by reading them, not by Lean. -/
@@ -330,7 +288,7 @@ theorem chapters_agree : ch51 = ch55 ∧ ch55 = ch58 := by decide +kernel
 
 /-- Transcription check: hence the model gives the same amount owed in every
 chapter. -/
-theorem owed_same_in_every_chapter (c c' : Chapter) (a : Assessment) (d : Date) :
+theorem owed_same_in_every_chapter (c c' : Chapter) (a : Assessment) (d : Day) :
     owed c a d = owed c' a d := by
   cases c <;> cases c' <;> rfl
 
@@ -358,16 +316,17 @@ theorem stack_mono (p : Params) (amount bp : Nat) {d d' : Nat} {del del' f f' : 
 
 /-- Waiting never lowers what is owed: the amount on a later day is at least the
 amount on an earlier day, in every chapter. -/
-theorem owed_mono (c : Chapter) (a : Assessment) {d d' : Date} (h : d.num ≤ d'.num) :
+theorem owed_mono (c : Chapter) (a : Assessment) {d d' : Day} (h : d ≤ d') :
     owed c a d ≤ owed c a d' := by
+  rw [Day.le_def] at h
   have hdel : S313.aDelinquent a.due d = true → S313.aDelinquent a.due d' = true := by
-    simp only [S313.aDelinquent, decide_eq_true_eq]; omega
+    simp only [S313.aDelinquent, Day.le_def, decide_eq_true_eq]; omega
   have hf : S313.bApplies a.suitToForecloseCropLien a.collectedByAttorney (S313.aDelinquent a.due d) = true →
       S313.bApplies a.suitToForecloseCropLien a.collectedByAttorney (S313.aDelinquent a.due d') = true := by
     cases h1 : S313.aDelinquent a.due d <;> cases h2 : S313.aDelinquent a.due d' <;> simp_all [S313.bApplies]
   simp only [owed]
   split
-  · exact stack_mono _ _ _ (by omega) hdel hf
+  · exact stack_mono _ _ _ (by simp only [daysBetween]; omega) hdel hf
   · exact Nat.le_refl _
 
 /-- **The stacked maximum.** Within a year of the due date the total of
@@ -407,63 +366,110 @@ theorem fee_reaches_penalty :
     S313.bFee ch51 (1_000_00 + S313.aInterest ch51 1_000_00 365) true = 172_50 := by decide +kernel
 
 theorem daysInMonth_le (y m : Nat) : daysInMonth y m ≤ 31 := by
-  unfold daysInMonth; split <;> (try split) <;> omega
+  unfold daysInMonth; split <;> (try split) <;> (try split) <;> omega
 
-/-- The delinquency date comes after the due date (valid dates). -/
-theorem delinquency_after_due (d : Date) (hd : d.valid = true) :
-    d.key < (firstOfNextMonth d).key := by
-  have := daysInMonth_le d.year d.month
-  simp [Date.valid] at hd
-  unfold firstOfNextMonth Date.key
-  split <;> simp <;> omega
+/-- Helper: the search starts at `k` and tries at most `fuel` days. -/
+theorem firstOffset_bounds (d : Day) (k fuel : Nat) :
+    k ≤ firstOffset d k fuel ∧ firstOffset d k fuel ≤ k + fuel := by
+  induction fuel generalizing k with
+  | zero => simp [firstOffset]
+  | succ n ih =>
+    simp only [firstOffset]
+    split
+    · omega
+    · have := ih (k + 1); omega
+
+/-- Helper: no day the search passed over is the first of a month. -/
+theorem firstOffset_skips (d : Day) (k fuel j : Nat) (hk : k ≤ j)
+    (hj : j < firstOffset d k fuel) : (d.plus j).ymd.2.2 ≠ 1 := by
+  induction fuel generalizing k with
+  | zero => simp [firstOffset] at hj; omega
+  | succ n ih =>
+    simp only [firstOffset] at hj
+    split at hj
+    · omega
+    · rename_i hne
+      by_cases hjk : j = k
+      · subst hjk; exact hne
+      · exact ih (k + 1) (by omega) hj
+
+/-- Helper: a search that stopped early stopped on the first of a month. -/
+theorem firstOffset_found (d : Day) (k fuel : Nat) (h : firstOffset d k fuel < k + fuel) :
+    (d.plus (firstOffset d k fuel)).ymd.2.2 = 1 := by
+  induction fuel generalizing k with
+  | zero => simp [firstOffset] at h
+  | succ n ih =>
+    simp only [firstOffset] at h ⊢
+    split
+    · assumption
+    · rename_i hne
+      simp only [hne, ↓reduceIte] at h
+      exact ih (k + 1) (by omega)
+
+/-- The delinquency date comes after the due date. -/
+theorem delinquency_after_due (d : Day) : d < firstOfNextMonth d := by
+  have := (firstOffset_bounds d 1 31).1
+  simp only [firstOfNextMonth, Day.plus, Day.lt_def]
+  omega
 
 /-- **The delinquency date is monotone in the due date**: a later due date never
 gives an earlier "first day of the month following". -/
-theorem delinquency_date_monotone (d e : Date) (hd : d.valid = true) (he : e.valid = true)
-    (h : d.key ≤ e.key) : (firstOfNextMonth d).key ≤ (firstOfNextMonth e).key := by
-  have h1 := daysInMonth_le d.year d.month
-  have h2 := daysInMonth_le e.year e.month
-  simp only [Date.valid, Bool.and_eq_true, decide_eq_true_eq] at hd he
-  obtain ⟨⟨⟨⟨_, hd1⟩, hd2⟩, hd3⟩, hd4⟩ := hd
-  obtain ⟨⟨⟨⟨_, he1⟩, he2⟩, he3⟩, he4⟩ := he
-  obtain ⟨dy, dm, dd⟩ := d
-  obtain ⟨ey, em, ed⟩ := e
-  simp only [Date.key] at h hd1 hd2 hd3 hd4 he1 he2 he3 he4 h1 h2 ⊢
-  have lex : dy < ey ∨ (dy = ey ∧ dm ≤ em) := by omega
-  clear h
-  unfold firstOfNextMonth
-  by_cases hm : dm = 12 <;> by_cases hn : em = 12 <;> simp only [hm, hn, ↓reduceIte] <;>
-    omega
+theorem delinquency_date_monotone (d e : Day) (h : d ≤ e) :
+    firstOfNextMonth d ≤ firstOfNextMonth e := by
+  rw [Day.le_def] at h
+  have ha := firstOffset_bounds d 1 31
+  have hb := firstOffset_bounds e 1 31
+  simp only [firstOfNextMonth, Day.plus, Day.le_def]
+  apply Nat.le_of_not_lt
+  intro hlt
+  -- The first of the month after `e` lies strictly between `d` and the first after `d`.
+  have hskip := firstOffset_skips d 1 31 (e.n + firstOffset e 1 31 - d.n) (by omega) (by omega)
+  have hfound := firstOffset_found e 1 31 (by omega)
+  have heq : d.plus (e.n + firstOffset e 1 31 - d.n) = e.plus (firstOffset e 1 31) := by
+    simp only [Day.plus, Day.mk.injEq]; omega
+  exact hskip (heq ▸ hfound)
+
+/-- The search lands on the first of the month after: the last day of a month,
+the first, mid-month, the turn of the year and a leap February. -/
+example : firstOfNextMonth (date 2025 1 31) = date 2025 2 1 ∧
+    firstOfNextMonth (date 2025 1 1) = date 2025 2 1 ∧
+    firstOfNextMonth (date 2025 6 15) = date 2025 7 1 ∧
+    firstOfNextMonth (date 2025 12 31) = date 2026 1 1 ∧
+    firstOfNextMonth (date 2024 2 1) = date 2024 3 1 := by decide
 
 /-- The grace before delinquency depends on where in the month the due date
 falls: one day for a due date of January 31, thirty-one for January 1. -/
 theorem grace_varies :
-    (firstOfNextMonth ⟨2025, 1, 31⟩).num - (Date.num ⟨2025, 1, 31⟩) = 1 ∧
-    (firstOfNextMonth ⟨2025, 1, 1⟩).num - (Date.num ⟨2025, 1, 1⟩) = 31 := by decide +kernel
+    daysBetween (date 2025 1 31) (firstOfNextMonth (date 2025 1 31)) = 1 ∧
+    daysBetween (date 2025 1 1) (firstOfNextMonth (date 2025 1 1)) = 31 := by decide +kernel
 
 /-- Interest runs before the penalty: paid on January 20 an assessment due
 January 10 carries interest but no penalty and no fee. $10,000: 10 days at 15%
 is $41.09. -/
 theorem interest_without_penalty :
-    owed .ch51 { amount := 10_000_00, due := ⟨2025, 1, 10⟩, collectedByAttorney := true }
-      ⟨2025, 1, 20⟩ = 10_041_09 := by decide +kernel
+    owed .ch51 { amount := 10_000_00, due := date 2025 1 10, collectedByAttorney := true }
+      (date 2025 1 20) = 10_041_09 := by decide +kernel
 
 /-- **An ambiguity in "by", which § 51.310 resolves.** The two readings of
 § 51.313(a)'s "not paid by the first day" disagree on exactly one day: the first
 of the month following the due date. On every other day they give the same
 answer, so the choice in `S313.aDelinquent` (agreeing with § 51.310) moves the
 penalty by at most one day. -/
-theorem by_readings_differ_only_on_first_day (due d : Date) :
+theorem by_readings_differ_only_on_first_day (due d : Day) :
     S313.aDelinquent due d ≠ S313.aDelinquentInclusive due d ↔
-      d.num = (firstOfNextMonth due).num := by
-  simp only [S313.aDelinquent, S313.aDelinquentInclusive, ne_eq, decide_eq_decide]
+      d = firstOfNextMonth due := by
+  simp only [S313.aDelinquent, S313.aDelinquentInclusive]
+  generalize firstOfNextMonth due = f
+  obtain ⟨n⟩ := d
+  obtain ⟨m⟩ := f
+  simp only [Day.le_def, Day.lt_def, ne_eq, decide_eq_decide, Day.mk.injEq]
   omega
 
 /-- The witness: due January 10, on February 1 the chosen reading (and
 § 51.310) says delinquent; the inclusive reading of "by" would not. -/
-example : S313.aDelinquent ⟨2025, 1, 10⟩ ⟨2025, 2, 1⟩ = true ∧
-    S310.delinquent ⟨2025, 1, 10⟩ ⟨2025, 2, 1⟩ = true ∧
-    S313.aDelinquentInclusive ⟨2025, 1, 10⟩ ⟨2025, 2, 1⟩ = false := by decide +kernel
+example : S313.aDelinquent (date 2025 1 10) (date 2025 2 1) = true ∧
+    S310.delinquent (date 2025 1 10) (date 2025 2 1) = true ∧
+    S313.aDelinquentInclusive (date 2025 1 10) (date 2025 2 1) = false := by decide +kernel
 
 /-- **A payment on time under § 51.307(b) can still draw the penalty.** A crop the
 district watered is harvested January 25; the next installment was due June 1.
@@ -472,9 +478,9 @@ payment is due" for § 51.313(a). Payment on February 3 meets § 51.307(b)'s
 10-day deadline, but February 1 has passed, so the $500 is delinquent and owes
 the 15% penalty ($75) and 9 days' interest ($1.84). -/
 theorem timely_harvest_payment_can_be_delinquent :
-    let harvest : Date := ⟨2025, 1, 25⟩
-    let paid : Date := ⟨2025, 2, 3⟩
-    S307.bTriggered true harvest [⟨⟨2025, 6, 1⟩, 500_00⟩] = true ∧
+    let harvest : Day := date 2025 1 25
+    let paid : Day := date 2025 2 3
+    S307.bTriggered true harvest [⟨date 2025 6 1, 500_00⟩] = true ∧
     S307.bTimely ch51 harvest paid none = true ∧
     S313.aDelinquent harvest paid = true ∧
     owed .ch51 { amount := 500_00, due := harvest } paid = 576_84 := by decide +kernel
@@ -484,16 +490,16 @@ unpaid assessment, penalty, and interest", and interest keeps running. $1,000 du
 January 15, 2025, suit filed March 1, 2025, paid March 1, 2026: measuring the
 base on the day of payment and on the day of suit give different totals. -/
 theorem fee_base_day_matters :
-    let a : Assessment := { amount := 1_000_00, due := ⟨2025, 1, 15⟩, suitToForecloseCropLien := true }
-    owed .ch51 a ⟨2026, 3, 1⟩ = 1_516_26 ∧
-    owedFeeFixedAtSuit .ch51 a ⟨2025, 3, 1⟩ ⟨2026, 3, 1⟩ = 1_493_76 := by decide +kernel
+    let a : Assessment := { amount := 1_000_00, due := date 2025 1 15, suitToForecloseCropLien := true }
+    owed .ch51 a (date 2026 3 1) = 1_516_26 ∧
+    owedFeeFixedAtSuit .ch51 a (date 2025 3 1) (date 2026 3 1) = 1_493_76 := by decide +kernel
 
 /-- **Two readings of the lien, and where they part.** § 51.309(a) secures the
 assessment, interest and fees; § 51.313(a) adds a penalty "to the amount due".
 Whether that penalty is part of the secured "assessment" is not said. The two
 readings agree on every day before delinquency (no penalty yet), so the question
 only arises once an assessment is delinquent. -/
-theorem lien_readings_agree_before_delinquency (c : Chapter) (a : Assessment) (d : Date)
+theorem lien_readings_agree_before_delinquency (c : Chapter) (a : Assessment) (d : Day)
     (hA : a.underA = true) (h : S313.aDelinquent a.due d = false) :
     lienPenaltyOut c a d = lienPenaltyIn c a d := by
   simp only [lienPenaltyOut, lienPenaltyIn, owed, stack, hA, h, S313.aPenalty, ↓reduceIte,
@@ -503,41 +509,41 @@ theorem lien_readings_agree_before_delinquency (c : Chapter) (a : Assessment) (d
 March 1 under suit, the penalty-out reading secures $150 less than the
 penalty-in reading. This is recorded, not called a defect. -/
 theorem lien_penalty_readings_differ :
-    let a : Assessment := { amount := 1_000_00, due := ⟨2025, 1, 15⟩, suitToForecloseCropLien := true }
-    lienPenaltyIn .ch51 a ⟨2025, 3, 1⟩ - lienPenaltyOut .ch51 a ⟨2025, 3, 1⟩ = 150_00 := by
+    let a : Assessment := { amount := 1_000_00, due := date 2025 1 15, suitToForecloseCropLien := true }
+    lienPenaltyIn .ch51 a (date 2025 3 1) - lienPenaltyOut .ch51 a (date 2025 3 1) = 150_00 := by
   decide +kernel
 
 /-! ### Worked cases -/
 
 -- Notice for an assessment due March 1 must be mailed by February 24 in 2025
 -- and by February 25 in the leap year 2024.
-example : S306.bLastDay ch51 ⟨2025, 3, 1⟩ = ⟨2025, 2, 24⟩ := by decide +kernel
-example : S306.bLastDay ch51 ⟨2024, 3, 1⟩ = ⟨2024, 2, 25⟩ := by decide +kernel
-example : S306.b ch51 ⟨2025, 2, 24⟩ ⟨2025, 3, 1⟩ = true := by decide +kernel
-example : S306.b ch51 ⟨2025, 2, 25⟩ ⟨2025, 3, 1⟩ = false := by decide +kernel
+example : S306.bLastDay ch51 (date 2025 3 1) = date 2025 2 24 := by decide +kernel
+example : S306.bLastDay ch51 (date 2024 3 1) = date 2024 2 25 := by decide +kernel
+example : S306.b ch51 (date 2025 2 24) (date 2025 3 1) = true := by decide +kernel
+example : S306.b ch51 (date 2025 2 25) (date 2025 3 1) = false := by decide +kernel
 -- Special assessment levied June 1: notice June 11 is in time, June 12 is not.
-example : S306.c ch51 ⟨2025, 6, 1⟩ ⟨2025, 6, 11⟩ = true := by decide +kernel
-example : S306.c ch51 ⟨2025, 6, 1⟩ ⟨2025, 6, 12⟩ = false := by decide +kernel
+example : S306.c ch51 (date 2025 6 1) (date 2025 6 11) = true := by decide +kernel
+example : S306.c ch51 (date 2025 6 1) (date 2025 6 12) = false := by decide +kernel
 -- Harvest July 20 before installments due September 1 and December 1: the whole
 -- $900 is due; payment July 30 is in time, July 31 is not, nor July 28 if the
 -- crop left the county July 27.
-example : S307.bTriggered true ⟨2025, 7, 20⟩ [⟨⟨2025, 9, 1⟩, 400_00⟩, ⟨⟨2025, 12, 1⟩, 500_00⟩] = true := by decide +kernel
+example : S307.bTriggered true (date 2025 7 20) [⟨date 2025 9 1, 400_00⟩, ⟨date 2025 12 1, 500_00⟩] = true := by decide +kernel
 -- The same harvest of a crop the district did not water: no acceleration.
-example : S307.bTriggered false ⟨2025, 7, 20⟩ [⟨⟨2025, 9, 1⟩, 400_00⟩] = false := by decide +kernel
-example : S307.bEntireUnpaid [⟨⟨2025, 9, 1⟩, 400_00⟩, ⟨⟨2025, 12, 1⟩, 500_00⟩] = 900_00 := by decide +kernel
-example : S307.bTimely ch51 ⟨2025, 7, 20⟩ ⟨2025, 7, 30⟩ none = true := by decide +kernel
-example : S307.bTimely ch51 ⟨2025, 7, 20⟩ ⟨2025, 7, 31⟩ none = false := by decide +kernel
-example : S307.bTimely ch51 ⟨2025, 7, 20⟩ ⟨2025, 7, 28⟩ (some ⟨2025, 7, 27⟩) = false := by decide +kernel
+example : S307.bTriggered false (date 2025 7 20) [⟨date 2025 9 1, 400_00⟩] = false := by decide +kernel
+example : S307.bEntireUnpaid [⟨date 2025 9 1, 400_00⟩, ⟨date 2025 12 1, 500_00⟩] = 900_00 := by decide +kernel
+example : S307.bTimely ch51 (date 2025 7 20) (date 2025 7 30) none = true := by decide +kernel
+example : S307.bTimely ch51 (date 2025 7 20) (date 2025 7 31) none = false := by decide +kernel
+example : S307.bTimely ch51 (date 2025 7 20) (date 2025 7 28) (some (date 2025 7 27)) = false := by decide +kernel
 -- Harvest after every installment's due date: no acceleration.
-example : S307.bTriggered true ⟨2025, 12, 5⟩ [⟨⟨2025, 12, 1⟩, 500_00⟩] = false := by decide +kernel
+example : S307.bTriggered true (date 2025 12 5) [⟨date 2025 12 1, 500_00⟩] = false := by decide +kernel
 -- Due December 10: delinquent if not paid by January 1 of the next year.
-example : firstOfNextMonth ⟨2025, 12, 10⟩ = ⟨2026, 1, 1⟩ := by decide +kernel
+example : firstOfNextMonth (date 2025 12 10) = date 2026 1 1 := by decide +kernel
 -- $2,000 due April 15, collected by an attorney, paid October 12 (180 days):
 -- interest $147.94, penalty (10% rate) $200, fee 15% of $2,347.94 = $352.19.
 example :
     owed .ch58
-      { amount := 2_000_00, due := ⟨2025, 4, 15⟩, penaltyBp := 1000, collectedByAttorney := true }
-      ⟨2025, 10, 12⟩ = 2_700_13 := by decide +kernel
+      { amount := 2_000_00, due := date 2025 4 15, penaltyBp := 1000, collectedByAttorney := true }
+      (date 2025 10 12) = 2_700_13 := by decide +kernel
 
 namespace CaseLaw
 

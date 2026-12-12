@@ -12,7 +12,7 @@ def burglary : CR.CriminalLimitations.Facts :=
   { kind := .burglary, grade := .second }
 
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 1971 1 29, presented := day 1976 2 12 }
+  { committed := date 1971 1 29, presented := date 1976 2 12 }
 
 #rules burglary dates (CR.CriminalLimitations.periodOf burglary)
 

@@ -11,13 +11,13 @@ namespace Cases.C5277116
 
 /-- Adjudicated father, the decree signed 26 September 1997. Only the year of
 birth (1995) is given. -/
-def decree : Status := { birth := 1995_01_01, recognized := some (.adjudicated, 1997_09_26) }
+def decree : Status := { birth := date 1995 1 1, recognized := some (.adjudicated, date 1997 9 26) }
 
 /-- The same, dated from the hearing of 27 August 1997 (the court of appeals). -/
-def hearing : Status := { birth := 1995_01_01, recognized := some (.adjudicated, 1997_08_27) }
+def hearing : Status := { birth := date 1995 1 1, recognized := some (.adjudicated, date 1997 8 27) }
 
 /-- Jojola, not a party to the 1997 suit, files on 26 September 2001. -/
-def jojola : Proceeding := { who := .otherIndividual, commenced := 2001_09_26 }
+def jojola : Proceeding := { who := .otherIndividual, commenced := date 2001 9 26 }
 
 #rules decree jojola
 

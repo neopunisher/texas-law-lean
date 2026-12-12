@@ -16,7 +16,7 @@ years of age, by text message", the defendant being "more than 17 years of age".
 The other person's true age is not alleged (17 is a placeholder that does not
 make the person a minor), nor that the person represented an age. -/
 def charged : OnlineFacts :=
-  { actorAge := 18, otherAge := 17, believesUnder17 := true, electronic := true,
+  { actorAge := 18, otherAge := 17, believedAge := some 16, electronic := true,
     intentional := true, sexuallyExplicit := true, intentToArouse := true,
     intentToCommitListedOffense := false }
 

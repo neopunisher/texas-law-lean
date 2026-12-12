@@ -26,8 +26,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `PE.CapitalMurder.gradeOn committed charge = some Grade.first`
   — dated rule: checked against the text in force on 2002-01-01; the 21 later amendments to its sections are accounted for
 - ✓ rejected by the court; the rules agree: Appellant: § 19.02(b)(3) requires intent, knowledge or recklessness  
-  `requiredMensOn committed felonyMurderDef = some Mens.reckless`
-  — the rules give `none`; the rejected result was `some (PE.CulpabilityAndParties.Mens.reckless)`
+  `requiredMensOn committed felonyMurderDef = some Culpability.reckless`
+  — the rules give `none`; the rejected result was `some (Culpability.reckless)`
   — dated rule: checked against the text in force on 2002-01-01; the 13 later amendments to its sections are accounted for
   — other cited sections amended since: 2003-09-01 (act): FA 151.001, PE 19.03; 2005-09-01 H.B. 383: FA 151.001; 2005-09-01 S.B. 1791: PE 19.03; 2007-09-01 S.B. 228: FA 151.001; and 5 more
 
@@ -110,7 +110,7 @@ date 2002 1 1
 
 | rule | result | what it is |
 |---|---|---|
-| `CapitalMurder.versionOn` | `some (PE.CapitalMurder.Version.v1994)` |  |
+| `CapitalMurder.versionOn` | `some (PE.CapitalMurder.Version.v1994)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `CapitalMurder.a3` | `false` | (a)(3) |
 | `CapitalMurder.a4` | `false` | (a)(4) |
 | `CapitalMurder.a6` | `false` | (a)(6) |

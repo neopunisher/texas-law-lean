@@ -190,11 +190,10 @@ def Version.since : Version → Day
   | .v2022 => date 2022 8 25
   | .v2025 => date 2025 6 20
 
-/-- The text of chapter 170A in force on `d`; `none` before it took effect. -/
-def versionOn (d : Day) : Option Version :=
-  if Version.v2025.since ≤ d then some .v2025
-  else if Version.v2022.since ≤ d then some .v2022
-  else none
+def Version.all : List Version := [.v2022, .v2025]
+
+/-- The version in force on day `d`: the latest that took effect on or before it. -/
+def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all d
 
 /-- The findings (b)(2) asks for, in one physician's judgment. -/
 def Judgment.meets (j : Judgment) : Bool :=

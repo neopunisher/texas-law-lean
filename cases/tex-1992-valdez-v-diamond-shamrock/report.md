@@ -11,10 +11,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ◌ stale, holds under today's text: Valdez timely filed a mechanic's lien affidavit to perfect his lien on September 16, 1986  
-  `filed.le
-    (PR.MechanicsLienDeadlines.S003.e PR.MechanicsLienDeadlines.noHolidays
-      (PR.MechanicsLienDeadlines.S052.derivative valdez)) =
-  true`
+  `filed.le (PR.MechanicsLienDeadlines.S003.e noHolidays (PR.MechanicsLienDeadlines.S052.derivative valdez)) = true`
   — amended since 1986-08-31 and not accounted for: 1989-09-01 (act): PR 53.052, PR 53.056, PR 53.057, PR 53.158; 1997-09-01 (act): PR 53.052, PR 53.056, PR 53.057, PR 53.158; 1999-09-01 (act): PR 53.057, PR 53.158; 2011-09-01 H.B. 1390: PR 53.057; 2022-01-01 H.B. 2237: PR 53.052, PR 53.056, PR 53.057, PR 53.158
   — other cited sections amended since: 1989-09-01 (act): PR 53.055; 1993-09-01 (act): PR 53.055; 1997-09-01 (act): PR 53.001, PR 53.003, PR 53.055; 1999-09-01 (act): PR 53.001, PR 53.055; and 2 more
 

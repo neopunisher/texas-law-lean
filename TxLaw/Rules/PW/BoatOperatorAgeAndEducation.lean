@@ -18,12 +18,17 @@ sanctioned races from "this section" only (`race_exemption_does_not_reach_107`);
 **A choice:** below: the parse of § 31.110(a)(2) (`a2_parse_readings_differ`);
 § 31.109(e) read, under PW § 1.002 and Gov't Code § 311.021, as requiring the
 missing document (`e_literal_wider_than_construed`); the equivalency
-examination not counted as a § 31.109(f) course (`f_exam_readings`).
+examination not counted as a § 31.109(f) course (`f_exam_readings`); exactly
+50 feet counted as "within 50 feet" (`within50ft`).
+
+Dates are `Day`s (`date 2025 7 4`). Ages and the date-of-birth line of
+§ 31.109(a)(1) are read on a day's year, month and day (`Day.ymd`), which is
+what lets `minor_is_covered` be proved for every date.
 
 Not modelled: § 31.106(e) ("accompanying" appears nowhere else in § 31.106);
 the motorboat-ban area of § 31.106(a)(6), what "can lawfully operate"
-requires, and when a photo identification or Coast Guard proof lapses (all
-yes/no facts); commission rules under §§ 31.108 and 31.110(a)(4)–(5), (c)–(d);
+requires, "between sunset and sunrise", and when a photo identification or
+Coast Guard proof lapses (all yes/no facts); commission rules under §§ 31.108 and 31.110(a)(4)–(5), (c)–(d);
 § 31.109(c); revocation of cards; § 31.1071; the 2028 text of § 31.003.
 This is a reading aid, not legal advice.
 -/
@@ -32,17 +37,25 @@ namespace TxLaw.Rules.PW.BoatOperatorAgeAndEducation
 
 /-! ## 1. Types -/
 
-/-- A calendar date. Not checked for validity (month 1–12 and so on); the
-theorems below that use dates do not need it. -/
-structure Date where
-  y : Nat
-  m : Nat
-  d : Nat
-  deriving DecidableEq, Repr
+/-- `a` is on or before `b`, each a year, month and day as `Day.ymd` gives them. -/
+def ymdLe (a b : Nat × Nat × Nat) : Bool :=
+  a.1 < b.1 || (a.1 == b.1 && (a.2.1 < b.2.1 || (a.2.1 == b.2.1 && a.2.2 ≤ b.2.2)))
 
-/-- `a` is on or before `b`. -/
-def Date.le (a b : Date) : Bool :=
-  a.y < b.y || (a.y == b.y && (a.m < b.m || (a.m == b.m && a.d ≤ b.d)))
+/-- The exemptions of § 31.110(a) a supervisor can hold in his or her own
+right: (a)(1), (3), (4), (5). -/
+inductive OwnExemption where
+  /-- (a)(1): "holds a master's, mate's, or operator's license issued by the
+  United States Coast Guard". -/
+  | uscgLicense
+  /-- (a)(3): "is not a resident of this state and has proof" of an approved
+  course or equivalency examination in another state. -/
+  | nonresidentWithCourse
+  /-- (a)(4): "exempt by rule of the commission as a customer of a business
+  engaged in renting, showing, demonstrating, or testing boats". -/
+  | customerByRule
+  /-- (a)(5): "exempt by rule of the commission". -/
+  | byRule
+  deriving DecidableEq, Repr
 
 /-- A person on board who may be supervising: § 31.106(a)(5), § 31.107 and § 31.110(a)(2). -/
 structure Supervisor where
@@ -52,8 +65,8 @@ structure Supervisor where
   canLawfullyOperate : Bool := true
   /-- "On board ... when under way." § 31.106(a)(5)(C), § 31.107(3), § 31.110(b). -/
   onBoardUnderWay : Bool := true
-  /-- Holds an exemption of its own under § 31.110(a)(1), (3), (4) or (5). § 31.110(a)(2). -/
-  ownExemption : Bool := false
+  /-- The exemption the supervisor holds in his or her own right, if any. § 31.110(a)(2). -/
+  ownExemption : Option OwnExemption := none
   /-- § 31.109(a) does not reach the supervisor at all (for example, born before
   September 1, 1993). Used only by the broad reading of § 31.110(a)(2). -/
   outsideSection109 : Bool := false
@@ -64,10 +77,10 @@ structure Supervisor where
 /-- One outing: the operator, the vessel, and what happened. -/
 structure Operation where
   /-- The day of operation. -/
-  on : Date
+  on : Day
   /-- The operator's date of birth. § 31.109(a)(1); also gives the age for
   § 31.106(a)(5) and § 31.107. -/
-  born : Date
+  born : Day
   /-- A personal watercraft, "a type of motorboat" (§ 31.003(14)). § 31.106. -/
   pwc : Bool := false
   /-- Manufacturer's horsepower rating of the motor; 0 if none. § 31.107, § 31.109(a)(2)(A). -/
@@ -86,18 +99,19 @@ structure Operation where
   lanyardAttached : Bool := true
   /-- Between sunset and sunrise. § 31.106(a)(3). -/
   night : Bool := false
-  /-- Within 50 feet of a vessel, person, platform, object or shore. § 31.106(a)(4). -/
-  within50ft : Bool := false
+  /-- Feet to the nearest "other vessel, person, stationary platform or other
+  object, or shore"; `none` if nothing is near. § 31.106(a)(4). -/
+  nearestFt : Option Nat := none
   /-- At headway speed. § 31.106(a)(4). -/
   headwaySpeed : Bool := false
-  /-- A body of water less than 100 feet wide. § 31.106(c). -/
-  narrowWater : Bool := false
+  /-- Width of the body of water in feet, where it matters. § 31.106(c). -/
+  waterWidthFt : Option Nat := none
   /-- In an area where motorboats are prohibited. § 31.106(a)(6). -/
   motorboatBanArea : Bool := false
   /-- Towing skis, an aquaplane, a surfboard, a tube or the like. § 31.106(a)(7). -/
   towing : Bool := false
-  /-- The towing vessel is designed to carry at least two. § 31.106(a)(7). -/
-  seatsTwo : Bool := false
+  /-- How many persons the towing vessel "is designed to carry on board". § 31.106(a)(7). -/
+  designedToCarry : Nat := 1
   /-- Jumping another vessel's wake recklessly or unnecessarily close. § 31.106(a)(8). -/
   wakeJump : Bool := false
   /-- Operating so as to need a last-moment swerve. § 31.106(a)(9). -/
@@ -136,19 +150,20 @@ inductive Missing where
   | photoId | cardOrProof
   deriving DecidableEq, Repr
 
-/-- A document produced under § 31.109(e). Days are day numbers. -/
+/-- A document produced under § 31.109(e). -/
 structure Production where
   doc : Doc
   /-- "Issued to the person". § 31.109(e). -/
   issuedToPerson : Bool := true
   /-- The day the document was issued. § 31.109(d), (e). -/
-  issuedDay : Nat := 0
+  issuedDay : Day
   /-- A photo identification or Coast Guard proof had not lapsed by the offense
   day; these sections do not say when those lapse. Ignored for a boater card,
   which by § 31.109(d) "does not expire". § 31.109(e). -/
   otherwiseValid : Bool := true
-  /-- Produced "on or before the trial". § 31.109(e). -/
-  onOrBeforeTrial : Bool := true
+  /-- The day the person "produces [it] for the court or the prosecuting
+  attorney". § 31.109(e). -/
+  producedDay : Day
   deriving DecidableEq, Repr
 
 /-- What a person charged under § 31.109(b) goes on to complete, for (f). -/
@@ -156,30 +171,31 @@ inductive Course where
   | departmentCourse | uscgLicensingCourse | equivalencyExam
   deriving DecidableEq, Repr
 
-/-- The (f) motion and what follows it. Days are day numbers. -/
+/-- The (f) motion and what follows it. -/
 structure Motion where
-  offenseDay : Nat
-  motionDay : Nat
+  offenseDay : Day
+  motionDay : Day
   /-- The day the court defers the proceedings. -/
-  deferralDay : Nat
+  deferralDay : Day
   course : Course
   /-- The day written evidence of completion is presented. -/
-  evidenceDay : Nat
+  evidenceDay : Day
   courtAccepts : Bool := true
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
 
-/-- The birthday has not yet come round in the year of `on`. -/
-def beforeBirthday (birth on : Date) : Bool :=
-  on.m < birth.m || (on.m == birth.m && on.d < birth.d)
+/-- The birthday has not yet come round in the year of `on` (each a year,
+month and day). -/
+def beforeBirthday (birth on : Nat × Nat × Nat) : Bool :=
+  on.2.1 < birth.2.1 || (on.2.1 == birth.2.1 && on.2.2 < birth.2.2)
 
 /-- Age in whole years on a date. **A choice:** the sections say "years of
 age" without saying how age is counted; this counts a year on each
 anniversary of birth, so someone born on February 29 turns a year older on
 March 1 in a common year (`feb29_birthday`). -/
-def ageOn (birth on : Date) : Nat :=
-  on.y - birth.y - (if beforeBirthday birth on then 1 else 0)
+def ageOn (birth on : Day) : Nat :=
+  on.ymd.1 - birth.ymd.1 - (if beforeBirthday birth.ymd on.ymd then 1 else 0)
 
 def age (o : Operation) : Nat := ageOn o.born o.on
 
@@ -195,13 +211,18 @@ def s106_a2 (o : Operation) : Bool := o.pwc && o.lanyardSwitch && !o.lanyardAtta
 /-- § 31.106(a)(3): "between sunset and sunrise". -/
 def s106_a3 (o : Operation) : Bool := o.pwc && o.night
 
-/-- § 31.106(c): (a)(4) "does not prohibit" operation on water "less than 100 feet in width". -/
-def s106_c (o : Operation) : Bool := o.narrowWater
+/-- § 31.106(c): (a)(4) "does not prohibit" operation "on bodies of water less
+than 100 feet in width". -/
+def s106_c (o : Operation) : Bool := o.waterWidthFt.any (· < 100)
+
+/-- "within 50 feet". **A choice:** exactly 50 feet is within
+(`CaseLaw.within50Feet`). -/
+def within50ft (o : Operation) : Bool := o.nearestFt.any (· ≤ 50)
 
 /-- § 31.106(a)(4): "within 50 feet of any other vessel, person, stationary
 platform or other object, or shore, except at headway speed", less (c). -/
 def s106_a4 (o : Operation) : Bool :=
-  o.pwc && o.within50ft && !o.headwaySpeed && !s106_c o
+  o.pwc && within50ft o && !o.headwaySpeed && !s106_c o
 
 /-- § 31.106(a)(5)(A)–(C): the supervisor "is at least 18 years of age", "can
 lawfully operate the watercraft", and "is on board the watercraft when under way". -/
@@ -218,8 +239,9 @@ def s106_a5 (o : Operation) : Bool :=
 words "if the personal watercraft is a motorboat" add no condition. -/
 def s106_a6 (o : Operation) : Bool := o.pwc && o.motorboatBanArea
 
-/-- § 31.106(a)(7): towing, "unless the towing vessel is designed to carry ... two persons". -/
-def s106_a7 (o : Operation) : Bool := o.pwc && o.towing && !o.seatsTwo
+/-- § 31.106(a)(7): towing, "unless the towing vessel is designed to carry on
+board a minimum of two persons". -/
+def s106_a7 (o : Operation) : Bool := o.pwc && o.towing && o.designedToCarry < 2
 
 /-- § 31.106(a)(8): "jumping the wake of another vessel recklessly or unnecessarily close". -/
 def s106_a8 (o : Operation) : Bool := o.pwc && o.wakeJump
@@ -252,8 +274,10 @@ or is supervised". -/
 def s107 (o : Operation) : Bool :=
   15 < o.hp && o.publicWater && !(13 ≤ age o || supervised s107_123 o)
 
-/-- § 31.109(a)(1): "born on or after September 1, 1993". -/
-def s109_a1 (born : Date) : Bool := Date.le ⟨1993, 9, 1⟩ born
+/-- § 31.109(a)(1): "born on or after September 1, 1993", read on the year,
+month and day of birth; for a real day this is `date 1993 9 1 ≤ born`
+(`birth_line`). -/
+def s109_a1 (born : Day) : Bool := ymdLe (1993, 9, 1) born.ymd
 
 /-- § 31.109(a)(2)(A): on the public water, "a manufacturer's rating of more than 15 horsepower". -/
 def s109_a2A (o : Operation) : Bool := o.publicWater && 15 < o.hp
@@ -271,7 +295,7 @@ def s109_b (o : Operation) : Bool := o.photoId && (o.boaterCard || o.uscgProof)
 /-- § 31.109(d): a card "does not expire", so it is valid on every day from the
 day it issued. **A choice:** a card issued on the offense day counts as valid
 on that day (times of day are not modelled). -/
-def s109_d (issuedDay day : Nat) : Bool := issuedDay ≤ day
+def s109_d (issuedDay day : Day) : Bool := issuedDay ≤ day
 
 /-- § 31.110(a)(1): "holds a master's, mate's, or operator's license" from the Coast Guard. -/
 def s110_a1 (o : Operation) : Bool := o.uscgLicense
@@ -286,12 +310,12 @@ the supervisor ("who is otherwise exempt ... or possesses"), so the supervisor
 must be 18 and (exempt or a card holder). The words could also be attached to
 the operator; see `s110_a2OperatorParse`. -/
 def s110_a2Sup (s : Supervisor) : Bool :=
-  18 ≤ s.age && (s.ownExemption || s.boaterCard) && s.onBoardUnderWay
+  18 ≤ s.age && (s.ownExemption.isSome || s.boaterCard) && s.onBoardUnderWay
 
 /-- The broader reading: a supervisor whom § 31.109 never reached is also
 "exempt from the requirements" of it. -/
 def s110_a2SupBroad (s : Supervisor) : Bool :=
-  18 ≤ s.age && (s.ownExemption || s.outsideSection109 || s.boaterCard) && s.onBoardUnderWay
+  18 ≤ s.age && (s.ownExemption.isSome || s.outsideSection109 || s.boaterCard) && s.onBoardUnderWay
 
 def s110_a2 (o : Operation) : Bool := supervised s110_a2Sup o
 def s110_a2Broad (o : Operation) : Bool := supervised s110_a2SupBroad o
@@ -304,7 +328,7 @@ photographic identification that § 31.109(b) demands alongside the card could
 never be required of one (Gov't Code § 311.021(2), made applicable by PW
 § 1.002, presumes "the entire statute is intended to be effective"). -/
 def s110_a2OperatorParse (o : Operation) : Bool :=
-  supervised (fun s => 18 ≤ s.age && s.ownExemption && s.onBoardUnderWay) o || o.boaterCard
+  supervised (fun s => 18 ≤ s.age && s.ownExemption.isSome && s.onBoardUnderWay) o || o.boaterCard
 
 /-- § 31.110(a)(3): a nonresident with proof of an approved out-of-state course or examination. -/
 def s110_a3 (o : Operation) : Bool := o.nonresident && o.outOfStateCourse
@@ -329,14 +353,15 @@ def s109 (o : Operation) : Bool := s109With s110_a2 o
 
 /-- "Valid at the time of the offense" (§ 31.109(e)): issued by the offense
 day, as (d) has it for a card, and, for the other documents, not lapsed. -/
-def validAtOffense (offenseDay : Nat) (p : Production) : Bool :=
+def validAtOffense (offenseDay : Day) (p : Production) : Bool :=
   s109_d p.issuedDay offenseDay && (p.doc == .boaterCard || p.otherwiseValid)
 
-/-- § 31.109(e), literally: producing "a document required by Subsection (b)
-that was issued to the person and was valid at the time of the offense". Any
-of the three documents fits these words. -/
-def s109_eLiteral (offenseDay : Nat) (p : Production) : Bool :=
-  p.onOrBeforeTrial && p.issuedToPerson && validAtOffense offenseDay p
+/-- § 31.109(e), literally: "on or before the trial" producing "a document
+required by Subsection (b) that was issued to the person and was valid at the
+time of the offense". Any of the three documents fits these words. `trialDay`
+is the day of trial. -/
+def s109_eLiteral (offenseDay trialDay : Day) (p : Production) : Bool :=
+  p.producedDay ≤ trialDay && p.issuedToPerson && validAtOffense offenseDay p
 
 /-- The document fills what was missing. -/
 def fills : Missing → Doc → Bool
@@ -350,13 +375,13 @@ would leave § 31.109(b)(1)–(2) without effect; PW § 1.002 applies the Code
 Construction Act, whose § 311.021(2)–(3) presume "the entire statute is
 intended to be effective" and "a just and reasonable result", and § 311.023(5)
 lets a court weigh the "consequences of a particular construction". -/
-def s109_eMissing (m : Missing) (offenseDay : Nat) (p : Production) : Bool :=
-  s109_eLiteral offenseDay p && fills m p.doc
+def s109_eMissing (m : Missing) (offenseDay trialDay : Day) (p : Production) : Bool :=
+  s109_eLiteral offenseDay trialDay p && fills m p.doc
 
 /-- § 31.109(f), the motion: made "not later than the 10th day after the date
 of the alleged offense". (f) reaches a "Class C Parks and Wildlife Code
 misdemeanor", which § 31.127(a) makes every failure to comply with the chapter. -/
-def s109_fTimely (x : Motion) : Bool := x.motionDay ≤ x.offenseDay + 10
+def s109_fTimely (x : Motion) : Bool := x.motionDay ≤ x.offenseDay.plus 10
 
 /-- Whether what was completed is "a boater education course approved by the
 department or a vessel operator's licensing course provided by the United
@@ -369,8 +394,8 @@ def courseCounts (examCounts : Bool) : Course → Bool
 
 /-- § 31.109(f): dismissal after the course, with evidence within "90 days"
 counted from `start`. The subsection does not say from when; see `f_start_matters`. -/
-def s109_f (examCounts : Bool) (start : Nat) (x : Motion) : Bool :=
-  s109_fTimely x && courseCounts examCounts x.course && x.evidenceDay ≤ start + 90 &&
+def s109_f (examCounts : Bool) (start : Day) (x : Motion) : Bool :=
+  s109_fTimely x && courseCounts examCounts x.course && x.evidenceDay ≤ start.plus 90 &&
     x.courtAccepts
 
 /-- **A choice:** the 90 days run from the day the court defers, which is
@@ -410,7 +435,7 @@ water breaks no rule of § 31.106 and does break § 31.107, which has no such
 exception. -/
 theorem race_exemption_does_not_reach_107 :
     ∃ o : Operation, s106 o = false ∧ s107 o = true :=
-  ⟨{ on := ⟨2025, 7, 4⟩, born := ⟨2013, 1, 1⟩, pwc := true, hp := 90,
+  ⟨{ on := date 2025 7 4, born := date 2013 1 1, pwc := true, hp := 90,
      sanctionedEvent := true }, by decide⟩
 
 /-- § 31.106(a)(5) is the wider age rule: it has no horsepower floor. A
@@ -418,39 +443,46 @@ theorem race_exemption_does_not_reach_107 :
 not § 31.107. -/
 theorem s106_age_rule_has_no_hp_floor :
     ∃ o : Operation, s106 o = true ∧ s107 o = false :=
-  ⟨{ on := ⟨2025, 7, 4⟩, born := ⟨2013, 1, 1⟩, pwc := true, hp := 10 }, by decide⟩
+  ⟨{ on := date 2025 7 4, born := date 2013 1 1, pwc := true, hp := 10 }, by decide⟩
 
 /-- **Everyone under 18 on or after September 1, 2011 was born on or after
 September 1, 1993**, so on any date since then every minor who operates a
 vessel of the kind § 31.109(a)(2) describes is within § 31.109. -/
-theorem minor_is_covered (b on : Date) (hon : Date.le ⟨2011, 9, 1⟩ on = true)
+theorem minor_is_covered (b on : Day) (hon : ymdLe (2011, 9, 1) on.ymd = true)
     (h : ageOn b on < 18) : s109_a1 b = true := by
   unfold ageOn at h
-  cases hc : beforeBirthday b on <;> simp only [hc] at h <;>
-    simp [s109_a1, Date.le, beforeBirthday] at * <;> omega
+  unfold s109_a1
+  generalize b.ymd = bb at *
+  generalize on.ymd = oo at *
+  obtain ⟨y₁, m₁, d₁⟩ := bb
+  obtain ⟨y₂, m₂, d₂⟩ := oo
+  cases hc : beforeBirthday (y₁, m₁, d₁) (y₂, m₂, d₂) <;> simp only [hc] at h <;>
+    simp [ymdLe, beforeBirthday] at * <;> omega
 
-/-- The date-of-birth line is exact: August 31, 1993 is outside, September 1 inside. -/
+/-- The date-of-birth line is exact: August 31, 1993 is outside, September 1
+inside, and the two are consecutive days. -/
 theorem birth_line :
-    s109_a1 ⟨1993, 8, 31⟩ = false ∧ s109_a1 ⟨1993, 9, 1⟩ = true := by decide
+    s109_a1 (date 1993 8 31) = false ∧ s109_a1 (date 1993 9 1) = true ∧
+    (date 1993 9 1).minus 1 = date 1993 8 31 := by decide
 
 /-- The choice in `ageOn`: a child born February 29, 2012 is 12 on February
 28, 2025 and 13 on March 1, 2025. -/
 theorem feb29_birthday :
-    ageOn ⟨2012, 2, 29⟩ ⟨2025, 2, 28⟩ = 12 ∧ ageOn ⟨2012, 2, 29⟩ ⟨2025, 3, 1⟩ = 13 := by decide
+    ageOn (date 2012 2 29) (date 2025 2 28) = 12 ∧ ageOn (date 2012 2 29) (date 2025 3 1) = 13 := by decide
 
 /-- The age rule and the education rule are separate. A 13-year-old born in
 2012 may operate a 16-horsepower boat alone under § 31.107, but without a
 boater card fails § 31.109. -/
 theorem thirteen_alone_needs_card :
     ∃ o : Operation, s107 o = false ∧ s109 o = true :=
-  ⟨{ on := ⟨2025, 7, 4⟩, born := ⟨2012, 1, 1⟩, hp := 16, photoId := true }, by decide⟩
+  ⟨{ on := date 2025 7 4, born := date 2012 1 1, hp := 16, photoId := true }, by decide⟩
 
 /-- A Coast Guard license holder needs none of the papers § 31.109(b)
 requires, by § 31.110(a)(1), while one with only proof of completing the
 license requirements must also carry photo identification under § 31.109(b). -/
 theorem license_holder_vs_requirements_proof :
-    s109 { on := ⟨2025, 7, 4⟩, born := ⟨1995, 1, 1⟩, hp := 50, uscgLicense := true } = false ∧
-    s109 { on := ⟨2025, 7, 4⟩, born := ⟨1995, 1, 1⟩, hp := 50, uscgProof := true } = true := by
+    s109 { on := date 2025 7 4, born := date 1995 1 1, hp := 50, uscgLicense := true } = false ∧
+    s109 { on := date 2025 7 4, born := date 1995 1 1, hp := 50, uscgProof := true } = true := by
   decide
 
 /-- **The supervision tests of § 31.107 and § 31.110(a)(2) are different
@@ -472,7 +504,7 @@ second § 31.109. -/
 theorem two_supervisors :
     let dad : Supervisor := { age := 40, outsideSection109 := true }
     let aunt : Supervisor := { age := 30, canLawfullyOperate := false, boaterCard := true }
-    let o : Operation := { on := ⟨2025, 7, 4⟩, born := ⟨2013, 1, 1⟩, hp := 50, photoId := true }
+    let o : Operation := { on := date 2025 7 4, born := date 2013 1 1, hp := 50, photoId := true }
     (s107 { o with supervisors := [dad, aunt] } = false ∧
       s109 { o with supervisors := [dad, aunt] } = false) ∧
     s107 { o with supervisors := [aunt] } = true ∧
@@ -487,7 +519,7 @@ exempt; if it means an exemption under § 31.110, she is not, and fails
 § 31.109 without a card. -/
 theorem a2_exempt_readings_differ :
     ∃ o : Operation, s110_a2 o = false ∧ s110_a2Broad o = true ∧ s109 o = true :=
-  ⟨{ on := ⟨2025, 7, 4⟩, born := ⟨2005, 1, 1⟩, hp := 50, photoId := true,
+  ⟨{ on := date 2025 7 4, born := date 2005 1 1, hp := 50, photoId := true,
      supervisors := [{ age := 40, outsideSection109 := true }] }, by decide⟩
 
 /-- **The recorded choice on the parse of § 31.110(a)(2) matters.** A
@@ -496,7 +528,7 @@ identification fails § 31.109 as this file reads (a)(2), but is exempt if
 "possesses a boater identification card" is attached to the operator. -/
 theorem a2_parse_readings_differ :
     ∃ o : Operation, s109 o = true ∧ s109With s110_a2OperatorParse o = false :=
-  ⟨{ on := ⟨2025, 7, 4⟩, born := ⟨2005, 1, 1⟩, hp := 50, boaterCard := true }, by decide⟩
+  ⟨{ on := date 2025 7 4, born := date 2005 1 1, hp := 50, boaterCard := true }, by decide⟩
 
 /-- **The literal words of § 31.109(e) reach further than the construed
 rule.** Charged with having no boater card, the person produces the photo
@@ -505,27 +537,53 @@ Subsection (b) that was issued to the person and was valid at the time of the
 offense", but not the document whose absence was charged. `s109_eMissing`
 records the construction adopted. -/
 theorem e_literal_wider_than_construed :
-    ∃ p : Production, s109_eLiteral 0 p = true ∧ s109_eMissing .cardOrProof 0 p = false :=
-  ⟨{ doc := .photoId }, by decide⟩
+    ∃ p : Production, s109_eLiteral (date 2025 7 4) (date 2025 9 1) p = true ∧
+      s109_eMissing .cardOrProof (date 2025 7 4) (date 2025 9 1) p = false :=
+  ⟨{ doc := .photoId, issuedDay := date 2024 1 15, producedDay := date 2025 8 20 }, by decide⟩
 
 /-- **§ 31.109(e) cannot be satisfied by a document issued after the
 offense**, on either reading and however a card was earned: it was not "valid
 at the time of the offense". -/
-theorem e_late_document_never_dismisses (offenseDay : Nat) (p : Production)
-    (h : offenseDay < p.issuedDay) : s109_eLiteral offenseDay p = false := by
+theorem e_late_document_never_dismisses (offenseDay trialDay : Day) (p : Production)
+    (h : offenseDay < p.issuedDay) : s109_eLiteral offenseDay trialDay p = false := by
   simp only [s109_eLiteral, validAtOffense, s109_d]
-  have : decide (p.issuedDay ≤ offenseDay) = false := by simp; omega
+  have : decide (p.issuedDay ≤ offenseDay) = false := by
+    simp only [Day.le_def, Day.lt_def, decide_eq_false_iff_not] at *; omega
   simp [this]
 
-/-- That is what (f) is for. Charged on day 0 with no card, the person moves
-on day 5, the court defers on day 10, the department course yields a card on
-day 50, and the evidence comes in on day 60: (e) does not dismiss, (f) does. -/
+/-- "On or before the trial": a card held since 2024 and produced on the day of
+trial, September 1, 2025, dismisses the charge; produced the day after, it does not. -/
 example :
-    s109_eMissing .cardOrProof 0 { doc := .boaterCard, issuedDay := 50 } = false ∧
-    s109_fDeferral { offenseDay := 0, motionDay := 5, deferralDay := 10,
-                     course := .departmentCourse, evidenceDay := 60 } = true := by decide
+    s109_eMissing .cardOrProof (date 2025 7 4) (date 2025 9 1)
+      { doc := .boaterCard, issuedDay := date 2024 1 15, producedDay := date 2025 9 1 } = true ∧
+    s109_eMissing .cardOrProof (date 2025 7 4) (date 2025 9 1)
+      { doc := .boaterCard, issuedDay := date 2024 1 15, producedDay := date 2025 9 2 } = false := by
+  decide
 
-/-- **§ 31.109(f) does not say when the 90 days start.** Offense on day 0,
+/-- That is what (f) is for. Charged on July 4, 2025 (day 0) with no card, the
+person moves on day 5, the court defers on day 10, the department course yields
+a card on day 50, and the evidence comes in on day 60, before a trial set for
+day 100: (e) does not dismiss, (f) does. -/
+example :
+    let d := date 2025 7 4
+    s109_eMissing .cardOrProof d (d.plus 100)
+      { doc := .boaterCard, issuedDay := d.plus 50, producedDay := d.plus 60 } = false ∧
+    s109_fDeferral { offenseDay := d, motionDay := d.plus 5, deferralDay := d.plus 10,
+                     course := .departmentCourse, evidenceDay := d.plus 60 } = true := by decide
+
+/-- (f), at its edges: a motion on the 10th day after the offense is in time, on
+the 11th it is not; evidence on the 90th day after the deferral is in time, on
+the 91st it is not. -/
+example :
+    let d := date 2025 7 4
+    s109_fDeferral { offenseDay := d, motionDay := d.plus 10, deferralDay := d.plus 20,
+                     course := .departmentCourse, evidenceDay := d.plus 110 } = true ∧
+    s109_fDeferral { offenseDay := d, motionDay := d.plus 11, deferralDay := d.plus 20,
+                     course := .departmentCourse, evidenceDay := d.plus 110 } = false ∧
+    s109_fDeferral { offenseDay := d, motionDay := d.plus 10, deferralDay := d.plus 20,
+                     course := .departmentCourse, evidenceDay := d.plus 111 } = false := by decide
+
+/-- **§ 31.109(f) does not say when the 90 days start.** Offense on July 4, 2025 (day 0),
 motion on day 10, deferral on day 40, evidence on day 120: counted from the
 deferral the charge is dismissed, counted from the motion it is not. And with
 deferral on day 30 and evidence on day 95, the motion and deferral readings
@@ -533,15 +591,17 @@ dismiss while counting from the offense does not. -/
 theorem f_start_matters :
     (∃ x : Motion, s109_f false x.deferralDay x = true ∧ s109_f false x.motionDay x = false) ∧
     (∃ x : Motion, s109_f false x.motionDay x = true ∧ s109_f false x.offenseDay x = false) :=
-  ⟨⟨{ offenseDay := 0, motionDay := 10, deferralDay := 40,
-      course := .departmentCourse, evidenceDay := 120 }, by decide⟩,
-   ⟨{ offenseDay := 0, motionDay := 10, deferralDay := 30,
-      course := .departmentCourse, evidenceDay := 95 }, by decide⟩⟩
+  ⟨⟨{ offenseDay := date 2025 7 4, motionDay := (date 2025 7 4).plus 10,
+      deferralDay := (date 2025 7 4).plus 40,
+      course := .departmentCourse, evidenceDay := (date 2025 7 4).plus 120 }, by decide⟩,
+   ⟨{ offenseDay := date 2025 7 4, motionDay := (date 2025 7 4).plus 10,
+      deferralDay := (date 2025 7 4).plus 30,
+      course := .departmentCourse, evidenceDay := (date 2025 7 4).plus 95 }, by decide⟩⟩
 
 /-- **The two readings of (f) on the equivalency examination part exactly
 where expected**: they give different answers just when the person took the
 examination and, counting it, would otherwise have had the charge dismissed. -/
-theorem f_exam_readings (start : Nat) (x : Motion) :
+theorem f_exam_readings (start : Day) (x : Motion) :
     s109_f true start x ≠ s109_f false start x ↔
       (x.course = .equivalencyExam ∧ s109_f true start x = true) := by
   cases x with
@@ -551,16 +611,31 @@ theorem f_exam_readings (start : Nat) (x : Motion) :
 /-! ### Worked cases -/
 
 /-- A 12-year-old on a personal watercraft on July 4, 2025. -/
-def kid : Operation := { on := ⟨2025, 7, 4⟩, born := ⟨2013, 1, 1⟩, pwc := true, hp := 90 }
+def kid : Operation := { on := date 2025 7 4, born := date 2013 1 1, pwc := true, hp := 90 }
 
 -- With her 18-year-old brother on board she is lawful; with him on the dock, (a)(5)(C) fails.
 example : s106_a5 { kid with supervisors := [{ age := 18 }] } = false ∧
     s106_a5 { kid with supervisors := [{ age := 18, onBoardUnderWay := false }] } = true := by
   decide
 
+-- (a)(4) and (c): alone at speed 50 feet from a dock she breaks (a)(4), at 51 feet she does not;
+-- on water 99 feet wide (c) lifts (a)(4), on water 100 feet wide it does not.
+example : s106_a4 { kid with nearestFt := some 50 } = true ∧
+    s106_a4 { kid with nearestFt := some 51 } = false ∧
+    s106_a4 { kid with nearestFt := some 50, waterWidthFt := some 99 } = false ∧
+    s106_a4 { kid with nearestFt := some 50, waterWidthFt := some 100 } = true := by decide
+-- (a)(7): towing a tube with a craft designed for one breaks it; designed for two does not.
+example : s106_a7 { kid with towing := true } = true ∧
+    s106_a7 { kid with towing := true, designedToCarry := 2 } = false := by decide
+-- Ages at their edges: 12 the day before her 13th birthday, 13 on it; a supervisor of 17 does
+-- not do, one of 18 does.
+example : age { kid with on := date 2025 12 31 } = 12 ∧ age { kid with on := date 2026 1 1 } = 13 ∧
+    s106_a5 { kid with supervisors := [{ age := 17 }] } = true ∧
+    s106_a5 { kid with supervisors := [{ age := 18 }] } = false := by decide
+
 /-- A sailor born March 3, 1996, in a 16-foot sailboat, with photo ID and a card. -/
 def sailor : Operation :=
-  { on := ⟨2026, 6, 1⟩, born := ⟨1996, 3, 3⟩, windblown := true, lengthIn := 192,
+  { on := date 2026 6 1, born := date 1996 3 3, windblown := true, lengthIn := 192,
     photoId := true, boaterCard := true }
 
 -- Complies with § 31.109 at age 30: the date test, not age, decides.
@@ -568,7 +643,7 @@ example : s109_a sailor = true ∧ s109 sailor = false := by decide
 -- In a 14-foot sailboat § 31.109 does not apply ("over 14 feet").
 example : s109_a { sailor with lengthIn := 168 } = false := by decide
 -- A 19-year-old without a card, supervised on board by her card-holding mother: § 31.110(a)(2).
-example : s109 { sailor with born := ⟨2007, 1, 1⟩, boaterCard := false,
+example : s109 { sailor with born := date 2007 1 1, boaterCard := false,
                               supervisors := [{ age := 45, boaterCard := true }] } = false := by
   decide
 
@@ -580,6 +655,13 @@ def leapDayBirthday : OpenQuestion where
   question := "Under §§ 31.106(a)(5) and 31.107, when does a person born on February 29 \
     reach a given age in a common year: on February 28 or on March 1?"
   assumed := "On March 1: a year is counted on each anniversary of birth (`ageOn`)."
+
+/-- `within50ft`, `s106_a4`. -/
+def within50Feet : OpenQuestion where
+  sections := [(.PW, "31.106")]
+  question := "Under § 31.106(a)(4), is a personal watercraft exactly 50 feet from another \
+    vessel, person, object or shore 'within 50 feet' of it?"
+  assumed := "Yes: exactly 50 feet is within (`within50ft`)."
 
 /-- `s110_a2Sup`, `s110_a2`, `s110_a`, `s109`; see `a2_exempt_readings_differ`. -/
 def otherwiseExempt : OpenQuestion where
@@ -633,6 +715,7 @@ def fEquivalencyExam : OpenQuestion where
     `courseCounts false`)."
 
 theorem leapDayBirthday_settled : Settled leapDayBirthday := sorry
+theorem within50Feet_settled : Settled within50Feet := sorry
 theorem otherwiseExempt_settled : Settled otherwiseExempt := sorry
 theorem possessesCardParse_settled : Settled possessesCardParse := sorry
 theorem eWhichDocument_settled : Settled eWhichDocument := sorry

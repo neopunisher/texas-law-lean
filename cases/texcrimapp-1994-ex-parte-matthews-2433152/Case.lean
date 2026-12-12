@@ -12,7 +12,7 @@ def offense : CR.CriminalLimitations.Facts := { kind := .aggPerjury, grade := .t
 
 /-- Presented 28 January 1993; no tolling counted. -/
 def dates : CR.CriminalLimitations.Dates :=
-  { committed := day 1981 6 12, presented := day 1993 1 28 }
+  { committed := date 1981 6 12, presented := date 1993 1 28 }
 
 #rules offense dates (CR.CriminalLimitations.periodOf offense)
 

@@ -89,15 +89,36 @@ structure Range where
 /-- The punishment Penal Code ch. 12 attaches to a grade. §§ 12.21, 12.32–12.35 -/
 def ordinary (g : Grade) : Range := ⟨minConfinement g, maxConfinement g, maxFine g⟩
 
-/-- A calendar date. Meaningful only when `1 ≤ m ≤ 12` and `1 ≤ d ≤` the days
-in that month (`Date.valid`); the fields do not enforce it. -/
-structure Date where
-  /-- Year. -/
-  y : Nat
-  /-- Month, 1–12. -/
-  m : Nat
-  /-- Day of the month. -/
-  d : Nat
+/-- What "a peace officer was in the process of" when the request was made.
+(h)(1)(A) -/
+inductive OfficerAct where
+  /-- "arresting the actor" -/
+  | arrestingActor
+  /-- "executing a search warrant describing the actor" -/
+  | warrantDescribingActor
+  /-- "executing a search warrant describing ... the place from which the
+  request for medical assistance was made" -/
+  | warrantDescribingPlace
+  deriving DecidableEq, Repr
+
+/-- How an earlier prosecution of the actor ended. (h)(2) -/
+inductive Disposition where
+  /-- "previously convicted of" -/
+  | convicted
+  /-- "placed on deferred adjudication community supervision for" -/
+  | deferredAdjudication
+  deriving DecidableEq, Repr
+
+/-- Where the earlier offense is defined. (h)(2) reaches "an offense under this
+chapter or Chapter 483 or 485" of the Health and Safety Code. -/
+inductive OffenseChapter where
+  | hs481 | hs483 | hs485 | other
+  deriving DecidableEq, Repr
+
+/-- An earlier conviction or deferred adjudication of the actor. (h)(2) -/
+structure Prior where
+  disposition : Disposition := .convicted
+  chapter : OffenseChapter
   deriving DecidableEq, Repr
 
 /-- A pinpoint reference, section and subdivision, as printed: `("481.116", "(b)")`. -/
@@ -118,16 +139,16 @@ structure Emergency where
   /-- "the victim of a possible overdose for which emergency medical assistance
   was requested, by the actor or by another person". (g)(2) -/
   victimForWhomHelpRequested : Bool := false
-  /-- A peace officer was arresting the actor or executing a search warrant
-  describing the actor or the place the request came from. (h)(1)(A) -/
-  arrestOrWarrantUnderWay : Bool := false
+  /-- What a peace officer was in the process of "at the time the request for
+  emergency medical assistance was made", if any of the three. (h)(1)(A) -/
+  officerAct : Option OfficerAct := none
   /-- The other offenses the actor "is committing" when the request is made,
   by pinpoint. An offense outside chapters 481, 483, 485 may be given by any
   reference the lists do not contain. (h)(1)(B) -/
   otherOffenses : List Ref := []
-  /-- Convicted of, or on deferred adjudication for, an offense "under this
-  chapter or Chapter 483 or 485". (h)(2) -/
-  priorDrugOffense : Bool := false
+  /-- The actor's earlier convictions and deferred adjudications; (h)(2) asks
+  whether one is for an offense "under this chapter or Chapter 483 or 485". -/
+  priors : List Prior := []
   /-- Defenses the actor "successfully established" in a previous proceeding
   ending in acquittal, by pinpoint. (h)(3) -/
   priorAcquittals : List Ref := []
@@ -135,7 +156,7 @@ structure Emergency where
   **A choice:** the default 1 January 2025 is a placeholder so that literals stay
   short; it means nothing. (h)(4) is meaningful only when this is set
   explicitly (with no `priorRequests` the date is never consulted). -/
-  offenseDate : Date := ⟨2025, 1, 1⟩
+  offenseDate : Day := date 2025 1 1
   /-- Dates of the actor's other requests for "emergency medical assistance in
   response to the possible overdose of the actor or another person". (h)(4)
   **A choice:** the request on which the instant defense rests is left out of
@@ -143,57 +164,36 @@ structure Emergency where
   every other request goes in, whatever its date. `inLookback` then decides
   which fall "during the 18-month period preceding" the offense date. See
   `literal_h4_reaches_the_instant_request` for what the literal reading does. -/
-  priorRequests : List Date := []
+  priorRequests : List Day := []
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
 
 /-! ### Counting 18 months (for (h)(4) and (g)(4)) -/
 
-/-- Gregorian leap year. A calendar fact, not from the statutes. -/
-def leap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-/-- Days in month `m` of year `y`. -/
-def daysInMonth (y m : Nat) : Nat :=
-  match m with
-  | 2 => if leap y then 29 else 28
-  | 4 | 6 | 9 | 11 => 30
-  | _ => 31
-
-/-- A real calendar date: month 1–12, day within the month. -/
-def Date.valid (x : Date) : Bool :=
-  1 ≤ x.m && x.m ≤ 12 && 1 ≤ x.d && x.d ≤ daysInMonth x.y x.m
-
-/-- `a` is an earlier date than `b`. -/
-def Date.before (a b : Date) : Bool :=
-  a.y < b.y || (a.y == b.y && (a.m < b.m || (a.m == b.m && a.d < b.d)))
-
 /-- `n` months before `o`. Government Code § 311.014(c): "the period ends on the
 same numerical day in the concluding month ... unless there are not that many
 days in the concluding month, in which case the period ends on the last day of
 that month." -/
-def monthsBack (n : Nat) (o : Date) : Date :=
-  let i := o.y * 12 + (o.m - 1) - n
-  let y := i / 12
-  let m := i % 12 + 1
-  ⟨y, m, min o.d (daysInMonth y m)⟩
+def monthsBack (n : Nat) (o : Day) : Day :=
+  let (y, m, d) := o.ymd
+  let i := y * 12 + (m - 1) - n
+  date (i / 12) (i % 12 + 1) (min d (daysInMonth (i / 12) (i % 12 + 1)))
 
 /-- A competing reading, not the law: when the concluding month is too short,
 roll the surplus days over into the next month (as many date libraries do), so
 "31 February" becomes 2 or 3 March. Used only to show what the last clause of
-§ 311.014(c) decides. (The overflow branch never meets December, which has 31
-days, for a valid `o`.) -/
-def monthsBackRollover (n : Nat) (o : Date) : Date :=
-  let i := o.y * 12 + (o.m - 1) - n
-  let y := i / 12
-  let m := i % 12 + 1
-  if o.d ≤ daysInMonth y m then ⟨y, m, o.d⟩ else ⟨y, m + 1, o.d - daysInMonth y m⟩
+§ 311.014(c) decides. -/
+def monthsBackRollover (n : Nat) (o : Day) : Day :=
+  let (y, m, d) := o.ymd
+  let i := y * 12 + (m - 1) - n
+  (date (i / 12) (i % 12 + 1) 1).plus (d - 1)
 
-/-- A request on date `r` falls "during the 18-month period preceding the date
+/-- A request on day `r` falls "during the 18-month period preceding the date
 of the commission of the instant offense" `o`. **A choice:** the period runs
 from the day § 311.014(c) gives (included, since the period "ends on" it) up to
 but not including the offense date ("preceding the date"). -/
-def inLookback (o r : Date) : Bool := !(r.before (monthsBack 18 o)) && r.before o
+def inLookback (o r : Day) : Bool := monthsBack 18 o ≤ r && r < o
 
 /-! ### § 481.115, Penalty Group 1 or 1-B -/
 
@@ -242,8 +242,10 @@ def g1 (em : Emergency) : Bool :=
 assistance was requested ... during an ongoing medical emergency" -/
 def g2 (em : Emergency) : Bool := em.victimForWhomHelpRequested && em.duringOngoingEmergency
 
-/-- (h)(1)(A): an arrest or a search warrant under way when the request was made. -/
-def h1A (em : Emergency) : Bool := em.arrestOrWarrantUnderWay
+/-- (h)(1)(A): "a peace officer was in the process of arresting the actor or
+executing a search warrant describing the actor or the place from which the
+request for medical assistance was made". -/
+def h1A (em : Emergency) : Bool := em.officerAct.isSome
 
 /-- The offenses (h)(1)(B) excepts, as printed: "481.1151(b)(1), 481.116(b),
 481.1161(b)(1) or (2), 481.117(b), 481.118(b), or 481.121(b)(1) or (2), or ...
@@ -256,8 +258,9 @@ def h1BExcepted : List Ref :=
 /-- (h)(1)(B): "the actor is committing another offense, other than" those excepted. -/
 def h1B (em : Emergency) : Bool := em.otherOffenses.any fun r => !h1BExcepted.contains r
 
-/-- (h)(2): a prior conviction or deferred adjudication under ch. 481, 483 or 485. -/
-def h2 (em : Emergency) : Bool := em.priorDrugOffense
+/-- (h)(2): "previously convicted of or placed on deferred adjudication
+community supervision for an offense under this chapter or Chapter 483 or 485". -/
+def h2 (em : Emergency) : Bool := em.priors.any (·.chapter != .other)
 
 /-- The defenses (h)(3) names: "that subsection", and "481.1151(c), 481.116(f),
 481.1161(c), 481.117(f), 481.118(f), 481.119(c), 481.121(c), 481.125(g),
@@ -281,6 +284,12 @@ def h (em : Emergency) : Bool := h1A em || h1B em || h2 em || h3 em || h4 em
 
 /-- The defense of (g) as limited by (h). -/
 def defense (s : Sub) (em : Emergency) : Bool := gReach s && (g1 em || g2 em) && !h em
+
+/-- (h) with another section's two lists in place of `h1BExcepted` and
+`h3Refs`: the bars of §§ 481.116(g) and 481.117(g), whose other words are these. -/
+def barsWith (excepted defenses : List Ref) (em : Emergency) : Bool :=
+  h1A em || em.otherOffenses.any (fun r => !excepted.contains r) || h2 em
+    || em.priorAcquittals.any defenses.contains || h4 em
 
 end S115
 
@@ -336,9 +345,7 @@ def g3Refs : List Ref :=
    ("481.125", "(g)"), ("483.041", "(e)"), ("485.031", "(c)")]
 
 /-- (g): the bars, (1)(A), (2) and (4) in the words of § 481.115(h). -/
-def g (em : Emergency) : Bool :=
-  S115.h1A em || em.otherOffenses.any (fun r => !g1BExcepted.contains r) || S115.h2 em
-    || em.priorAcquittals.any g3Refs.contains || S115.h4 em
+def g (em : Emergency) : Bool := S115.barsWith g1BExcepted g3Refs em
 
 /-- (f), limited by (g): a defense "for an offense punishable under Subsection (b)". -/
 def defense (s : Sub) (em : Emergency) : Bool :=
@@ -394,9 +401,7 @@ def g3Refs : List Ref :=
    ("481.125", "(g)"), ("483.041", "(e)"), ("485.031", "(c)")]
 
 /-- (g): the bars. -/
-def g (em : Emergency) : Bool :=
-  S115.h1A em || em.otherOffenses.any (fun r => !g1BExcepted.contains r) || S115.h2 em
-    || em.priorAcquittals.any g3Refs.contains || S115.h4 em
+def g (em : Emergency) : Bool := S115.barsWith g1BExcepted g3Refs em
 
 /-- (f), limited by (g). -/
 def defense (s : Sub) (em : Emergency) : Bool :=
@@ -580,20 +585,26 @@ theorem own_band_not_excepted :
     S116.g { otherOffenses := [("481.116", "(b)")] } = true := by
   decide
 
+/-- Each alternative of (h)(1)(A) bars the defense; under (h)(2) a deferred
+adjudication under chapter 483 bars it and a conviction under another chapter
+does not. -/
+example : defense .pg1 500 { caller with officerAct := some .warrantDescribingPlace } = false ∧
+    defense .pg1 500 { caller with officerAct := some .arrestingActor } = false ∧
+    defense .pg1 500 { caller with priors := [⟨.deferredAdjudication, .hs483⟩] } = false ∧
+    defense .pg1 500 { caller with priors := [⟨.convicted, .other⟩] } = true := by decide
+
 /-! ### The 18-month lookback -/
 
 /-- **What § 311.014(c)'s month-end clause decides.** For an offense on
 31 August 2025, § 311.014(c) starts the period on 29 February 2024, "the last
 day of that month", and a request that day is inside it. Rolling the missing
-days over instead starts it on 2 March 2024, a real date too, and the same
-request falls outside. -/
+days over instead starts it on 2 March 2024, and the same request falls
+outside. -/
 theorem month_end_clamp_matters :
-    monthsBack 18 ⟨2025, 8, 31⟩ = ⟨2024, 2, 29⟩ ∧
-    monthsBackRollover 18 ⟨2025, 8, 31⟩ = ⟨2024, 3, 2⟩ ∧
-    (monthsBack 18 ⟨2025, 8, 31⟩).valid = true ∧
-    (monthsBackRollover 18 ⟨2025, 8, 31⟩).valid = true ∧
-    inLookback ⟨2025, 8, 31⟩ ⟨2024, 2, 29⟩ = true ∧
-    (⟨2024, 2, 29⟩ : Date).before (monthsBackRollover 18 ⟨2025, 8, 31⟩) = true := by decide
+    monthsBack 18 (date 2025 8 31) = date 2024 2 29 ∧
+    monthsBackRollover 18 (date 2025 8 31) = date 2024 3 2 ∧
+    inLookback (date 2025 8 31) (date 2024 2 29) = true ∧
+    date 2024 2 29 < monthsBackRollover 18 (date 2025 8 31) := by decide
 
 /-- **Read literally, (h)(4) can reach the request the defense rests on.** A
 request on the offense date itself never "precedes" it; but a request late on
@@ -601,23 +612,17 @@ request on the offense date itself never "precedes" it; but a request late on
 in `priorRequests`, as the literal words would, it bars the defense the caller
 otherwise has. The model's choice is to leave it out. -/
 theorem literal_h4_reaches_the_instant_request :
-    inLookback ⟨2025, 6, 11⟩ ⟨2025, 6, 11⟩ = false ∧
-    defense .pg1 500 { caller with offenseDate := ⟨2025, 6, 11⟩ } = true ∧
+    inLookback (date 2025 6 11) (date 2025 6 11) = false ∧
+    defense .pg1 500 { caller with offenseDate := date 2025 6 11 } = true ∧
     defense .pg1 500
-      { caller with offenseDate := ⟨2025, 6, 11⟩, priorRequests := [⟨2025, 6, 10⟩] } = false := by
+      { caller with offenseDate := date 2025 6 11, priorRequests := [date 2025 6 10] } = false := by
   decide
-
-/-- Days since a fixed origin (proleptic Gregorian). -/
-def dayNum (x : Date) : Nat :=
-  let p := x.y - 1
-  365 * p + p / 4 - p / 100 + p / 400
-    + ((List.range (x.m - 1)).map (fun i => daysInMonth x.y (i + 1))).sum + x.d
 
 /-- **"18-month period" is not a fixed number of days.** For an offense on
 1 March 2025 it covers 547 days; for one on 31 August 2025, 549. -/
 theorem lookback_is_not_a_fixed_day_count :
-    dayNum ⟨2025, 3, 1⟩ - dayNum (monthsBack 18 ⟨2025, 3, 1⟩) = 547 ∧
-    dayNum ⟨2025, 8, 31⟩ - dayNum (monthsBack 18 ⟨2025, 8, 31⟩) = 549 := by decide
+    daysBetween (monthsBack 18 (date 2025 3 1)) (date 2025 3 1) = 547 ∧
+    daysBetween (monthsBack 18 (date 2025 8 31)) (date 2025 8 31) = 549 := by decide
 
 /-! ### Worked cases -/
 
@@ -634,10 +639,10 @@ example : punishment .pg1B (grams 400) = ⟨.years 10, .life, 100_000⟩ := by d
 -- An earlier request on 10 December 2023 is inside the 18 months and bars the
 -- defense; one on 9 December 2023 is not.
 example : defense .pg1 500
-    { caller with offenseDate := ⟨2025, 6, 10⟩, priorRequests := [⟨2023, 12, 10⟩] } = false := by
+    { caller with offenseDate := date 2025 6 10, priorRequests := [date 2023 12 10] } = false := by
   decide
 example : defense .pg1 500
-    { caller with offenseDate := ⟨2025, 6, 10⟩, priorRequests := [⟨2023, 12, 9⟩] } = true := by
+    { caller with offenseDate := date 2025 6 10, priorRequests := [date 2023 12 9] } = true := by
   decide
 -- (g)(2) asks less than (g)(1): an overdose victim has the defense without staying or cooperating.
 example : defense .pg2 300

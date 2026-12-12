@@ -48,7 +48,9 @@ namespace TxLaw.Rules.SD.MudBoardAndDirectors
 /-! ## 1. Types -/
 
 /-- A calendar date written as year, month, day in one number: 7 June 2019 is
-`2019_06_07`. Real dates written this way compare in calendar order. -/
+`2019_06_07`. Real dates written this way compare in calendar order. Kept in
+place of Core's `Day`: the theorems on terms need only that an anniversary is
+later and that a later date has a later anniversary, which is plain here. -/
 abbrev Date := Nat
 
 /-- "The fourth anniversary" of a date (§ 7887.0202(b)(2), (c)(2)): the same
@@ -95,14 +97,21 @@ structure Board where
   appointed : Nat := 0
   deriving DecidableEq, Repr
 
-/-- A uniform election date (Election Code § 41.001(a)): the first Saturday in
-May, or the first Tuesday after the first Monday in November, of a year.
-Water Code § 49.102(a) puts the confirmation election on such a date. -/
+/-- The two uniform election dates of a year. Election Code § 41.001(a). -/
+inductive UniformDate where
+  /-- (a)(1)–(2): "the first Saturday in May". -/
+  | may
+  /-- (a)(3): "the first Tuesday after the first Monday in November". -/
+  | november
+  deriving DecidableEq, Repr
+
+/-- A uniform election date (Election Code § 41.001(a)) of a year. Water Code
+§ 49.102(a) puts the confirmation election on such a date. -/
 structure Uniform where
   /-- The calendar year. -/
   year : Nat
-  /-- The November date rather than the May date. -/
-  november : Bool := false
+  /-- Which of the year's two dates. -/
+  on : UniformDate := .may
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -179,7 +188,7 @@ def backToBack (start : Date) : Nat → List Date
 
 /-- Water Code § 49.103(b): after confirmation, directors are elected "on the
 uniform election date ... in May of each even-numbered year". -/
-def wa49_103b (u : Uniform) : Bool := !u.november && u.year % 2 == 0
+def wa49_103b (u : Uniform) : Bool := u.on == .may && u.year % 2 == 0
 
 /-- The year of "the next directors election" after a confirmation election
 held on `u`: the first May of an even-numbered year that comes after it.
@@ -190,7 +199,7 @@ def nextDirectorsElection (u : Uniform) : Nat :=
 /-- Water Code § 49.102(h), the shorter initial term: "the remaining elected
 directors serving until the next directors election". In months. -/
 def wa49_102h_next (u : Uniform) : Nat :=
-  12 * (nextDirectorsElection u - u.year) - (if u.november then 6 else 0)
+  12 * (nextDirectorsElection u - u.year) - (if u.on = .november then 6 else 0)
 
 /-- Water Code § 49.102(h), the longer initial term: "serving until the second
 succeeding directors election", two years after the next one. In months. -/
@@ -398,8 +407,8 @@ theorem first_term_lengths (u : Uniform) :
     6 ≤ wa49_102h_next u ∧ wa49_102h_next u ≤ 24 ∧ wa49_102h_second u ≤ s0201bTerm ∧
       (wa49_102h_second u = s0201bTerm ↔ wa49_103b u = true) := by
   cases u with
-  | mk year november =>
-    cases november <;>
+  | mk year on =>
+    cases on <;>
       simp only [wa49_102h_second, wa49_102h_next, nextDirectorsElection, wa49_103b,
         s0201bTerm] <;>
       split <;> simp <;> omega
@@ -509,7 +518,7 @@ example : s0202c ch7887 (s0202b ch7887) 2023_08_01 = true ∧
     s0202c ch7887 (s0202b ch7887) 2023_05_01 = false := by decide
 -- Confirmed in November 2021 with three long terms: three directors serve
 -- thirty months, to May 2024, and two serve six, to May 2022.
-example : firstTerms { year := 2021, november := true } 3 = [30, 30, 30, 6, 6] := by decide
+example : firstTerms { year := 2021, on := .november } 3 = [30, 30, 30, 6, 6] := by decide
 -- Confirmed in May 2022: four years and two years.
 example : firstTerms { year := 2022 } 3 = [48, 48, 48, 24, 24] := by decide
 -- Five four-year terms from one election are not staggered.

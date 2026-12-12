@@ -23,12 +23,12 @@ def possession : Possession := { livingPersons := 16 }
 
 #rules possession items
 
-#claim "38 items: second degree felony" : punishedAs items false false = .second
+#claim "38 items: second degree felony" : punishedAs items none false = .second
 
 #claim "44 items (only the double count removed): still second degree" :
   gradeC itemsOneErrorOnly = .second
 
 #rejected "First degree felony, 50 or more items (the conviction)" :
-  punishedAs items false false = .first
+  punishedAs items none false = .first
 
 end Cases.C10302958

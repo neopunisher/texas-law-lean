@@ -23,7 +23,7 @@ statements are untrue), § 205.009 ("homestead" and "exempt property" mean only
 what could be set aside under § 353.051), § 353.051 (set-aside), § 353.052
 (delivery of the homestead), § 101.001 and § 255.152 and § 202.002 (how the
 Code uses "dies intestate"), and the definitions in §§ 22.010, 22.012, 22.013,
-22.015, 22.018, 22.031 and 22.034.
+22.015, 22.018, 22.022 ("minor"), 22.031 and 22.034.
 
 **Modelled.** Eligibility as a Bool, clause by clause; the value tested by the
 $75,000 cap and the measure of the entitlement, both with § 205.009 applied;
@@ -49,7 +49,10 @@ requirements of this chapter" in § 205.006(a) requires; whether the last
 sentence of § 205.006(b) is the only source of constructive notice.
 
 **Not modelled.** What property is a homestead or exempt (Constitution art. XVI,
-Property Code ch. 41–42) or how it is valued; who is "disinterested"; which
+Property Code ch. 41–42) or how it is valued; who is "disinterested"; who is an
+"adult" child (the Code defines "minor", not "adult", so the two kinds of adult
+child in § 353.051(a)(2)(B)–(C) are given as findings); whether Government Code
+§ 311.014(b) carries the 30 days of § 205.001(1) past a weekend or holiday; which
 court has jurisdiction and venue; § 205.004's list of persons (one flag);
 § 205.005 (keeping the record); § 205.007 (liability of payors and
 distributees); creditors' rights beyond the words "remains subject to". This is
@@ -85,20 +88,57 @@ structure Distributee where
   representativeSwore : Bool := false
   deriving DecidableEq, Repr
 
+/-- A child of the decedent (§ 22.004), as § 22.022 asks about one. -/
+structure Child where
+  /-- Age in completed years. -/
+  age : Nat
+  /-- Has been married. § 22.022(1) -/
+  everMarried : Bool := false
+  /-- "has ... had the disabilities of minority removed for general purposes".
+  § 22.022(2) -/
+  disabilitiesRemoved : Bool := false
+  deriving DecidableEq, Repr
+
+/-- § 22.022: "'Minor' means a person younger than 18 years of age who: (1) has
+never been married; and (2) has not had the disabilities of minority removed
+for general purposes." -/
+def Child.isMinor (c : Child) : Bool := c.age < 18 && !c.everMarried && !c.disabilitiesRemoved
+
+/-- An unmarried 17-year-old is a minor; at 18, or once married, or with the
+disabilities of minority removed, not. -/
+example : Child.isMinor { age := 17 } = true ∧ Child.isMinor { age := 18 } = false ∧
+    Child.isMinor { age := 17, everMarried := true } = false ∧
+    Child.isMinor { age := 16, disabilitiesRemoved := true } = false := by decide
+
+/-- Where a petition for the appointment of a personal representative (§ 22.031)
+stands. § 205.001(2) -/
+inductive Petition where
+  | noneFiled
+  /-- "is pending" -/
+  | pending
+  /-- "has been granted" -/
+  | granted
+  /-- Denied, dismissed or withdrawn: neither pending nor granted. -/
+  | ended
+  deriving DecidableEq, Repr
+
 /-- The estate, the family, the affidavit and the proceedings. Money in cents.
 Every fact is taken as of the date of the affidavit (see `s001_1`). -/
 structure Facts where
   /-- § 205.001 opening words; § 205.008(a). -/
   will : Will := .none
-  /-- Days from the decedent's death to the date of the affidavit. § 205.001(1) -/
-  daysSinceDeath : Nat := 0
-  /-- A petition for appointment of a personal representative (§ 22.031) is
-  pending or has been granted. § 205.001(2) -/
-  petitionPendingOrGranted : Bool := false
+  /-- "the date of the decedent's death". § 205.001(1) -/
+  died : Day
+  /-- "the date of the affidavit". § 205.001(3) -/
+  affidavitDate : Day
+  /-- § 205.001(2) -/
+  petition : Petition := .noneFiled
   /-- A surviving spouse. § 353.051(a)(1), (a)(2)(A), via § 205.009 -/
   survivingSpouse : Bool := false
-  /-- Minor children. § 353.051(a)(1), (a)(2)(A), via § 205.009 -/
-  minorChildren : Bool := false
+  /-- The decedent's children, so far as their minority is in question.
+  § 353.051(a)(1), (a)(2)(A) set property aside for "minor children", via
+  § 205.009; § 22.022 says who is one. -/
+  children : List Child := []
   /-- An unmarried adult child remaining with the decedent's family.
   § 353.051(a)(2)(B), via § 205.009 -/
   unmarriedAdultChildAtHome : Bool := false
@@ -168,6 +208,10 @@ inductive Parcel where
 
 /-! ## 2. The text, clause by clause -/
 
+/-- "minor children", § 353.051(a)(1), (a)(2)(A): the decedent left a child who
+is a minor under § 22.022. -/
+def minorChildren (f : Facts) : Bool := f.children.any (·.isMinor)
+
 /-- § 205.009 with § 353.051(a)(1): the homestead is set aside "for the use
 and benefit of the decedent's surviving spouse and minor children".
 **A choice:** with neither, the homestead is not "eligible to be set aside".
@@ -177,13 +221,13 @@ the spouse or a person acting for minor children apply for the homestead
 only to "the decedent's surviving spouse" or "the guardian of the decedent's
 minor children". (§ 205.009 also excludes property that is merely claimed as
 homestead but would not be set aside; that is not modelled.) -/
-def homesteadFamily (f : Facts) : Bool := f.survivingSpouse || f.minorChildren
+def homesteadFamily (f : Facts) : Bool := f.survivingSpouse || minorChildren f
 
 /-- § 205.009 with § 353.051(a)(2): other exempt property is set aside for the
 spouse, minor children, unmarried adult children remaining with the family, and
 incapacitated adult children. **A choice**, as for `homesteadFamily`. -/
 def exemptFamily (f : Facts) : Bool :=
-  f.survivingSpouse || f.minorChildren || f.unmarriedAdultChildAtHome || f.incapacitatedAdultChild
+  f.survivingSpouse || minorChildren f || f.unmarriedAdultChildAtHome || f.incapacitatedAdultChild
 
 /-- § 205.009: the estate has a "homestead" in the sense of this chapter. -/
 def s009Homestead (f : Facts) : Bool := f.homestead.isSome && homesteadFamily f
@@ -217,13 +261,15 @@ chapter in any case. -/
 def intestate (f : Facts) : Bool := f.will == .none
 
 /-- § 205.001(1): "30 days have elapsed since the date of the decedent's death".
+The day of death is not counted (Government Code § 311.014(a), which § 21.002
+applies to this code), so the 30th day is `died.plus 30`.
 **A choice:** (1) and (2) carry no date of their own; they are tested, as (3)
 is, on the date of the affidavit, which § 205.002(a)(2) requires to show them. -/
-def s001_1 (f : Facts) : Bool := 30 ≤ f.daysSinceDeath
+def s001_1 (f : Facts) : Bool := f.died.plus 30 ≤ f.affidavitDate
 
 /-- § 205.001(2): "no petition for the appointment of a personal representative
 is pending or has been granted" -/
-def s001_2 (f : Facts) : Bool := !f.petitionPendingOrGranted
+def s001_2 (f : Facts) : Bool := f.petition != .pending && f.petition != .granted
 
 /-- § 205.001(3): the value of the estate assets on the date of the affidavit,
 "excluding homestead and exempt property, does not exceed $75,000" -/
@@ -355,15 +401,18 @@ def cites : List (Code × String) :=
    (.ES, "205.006"), (.ES, "205.007"), (.ES, "205.008"), (.ES, "205.009"), (.ES, "353.051"),
    (.ES, "353.052"), (.ES, "101.001"), (.ES, "255.152"), (.ES, "202.002"),
    (.ES, "22.010"), (.ES, "22.012"), (.ES, "22.013"), (.ES, "22.015"), (.ES, "22.018"),
-   (.ES, "22.031"), (.ES, "22.034")]
+   (.ES, "22.022"), (.ES, "22.004"), (.ES, "22.031"), (.ES, "22.034"), (.ES, "21.002"),
+   (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
 
 /-- A widow's estate that meets every condition: $20,000 in the bank and a
-$180,000 house; two distributees of full capacity, both of whom swore. -/
+$180,000 house; two distributees of full capacity, both of whom swore; the
+affidavit dated 45 days after the death. -/
 def base : Facts where
-  daysSinceDeath := 45
+  died := date 2025 3 3
+  affidavitDate := date 2025 4 17
   survivingSpouse := true
   homestead := some 180_000_00
   otherAssets := 20_000_00
@@ -400,7 +449,8 @@ theorem homestead_counts_without_spouse_or_minor :
 /-- § 205.006 can pass title only to a homestead of a surviving spouse or minor
 child, whatever else is true. -/
 theorem homestead_title_needs_spouse_or_minor (f : Facts)
-    (h : titleTransferable f .homestead = true) : f.survivingSpouse = true ∨ f.minorChildren = true := by
+    (h : titleTransferable f .homestead = true) :
+    f.survivingSpouse = true ∨ minorChildren f = true := by
   simp [titleTransferable, s006a, s009Homestead, homesteadFamily] at h
   simp_all
 
@@ -516,9 +566,28 @@ theorem no_guardian_blocks_affidavit :
     let f := { base with distributees := [{ swore := true }, { hasCapacity := false }] }
     s002a1C f = false ∧ entitled f = false ∧ titleTransferable f .homestead = false := by decide
 
--- 29 days after death is too soon; 30 is enough.
-example : entitled { base with daysSinceDeath := 29 } = false := by decide
-example : entitled { base with daysSinceDeath := 30 } = true := by decide
+-- The death was on 3 March 2025. An affidavit dated 1 April, 29 days after, is
+-- too soon; one dated 2 April, the 30th day, is not.
+example : daysBetween base.died (date 2025 4 1) = 29 ∧
+    entitled { base with affidavitDate := date 2025 4 1 } = false ∧
+    entitled { base with affidavitDate := date 2025 4 2 } = true := by decide
+
+/-- **"Minor children" is the definition of § 22.022, not a finding.** The
+$180,000 house left to no spouse and one child: with an unmarried child of 17
+it is a homestead outside the cap and its title may pass; with a child of 18,
+or a married child of 17, it counts toward the $75,000 and nothing passes. -/
+example :
+    let f (c : Child) : Facts := { base with survivingSpouse := false, children := [c] }
+    entitled (f { age := 17 }) = true ∧ titleTransferable (f { age := 17 }) .homestead = true ∧
+    entitled (f { age := 18 }) = false ∧
+    entitled (f { age := 17, everMarried := true }) = false ∧
+    titleTransferable (f { age := 17, everMarried := true }) .homestead = false := by decide
+
+/-- § 205.001(2): a petition that is pending or was granted bars the affidavit;
+one that was denied or withdrawn is neither. -/
+example : entitled { base with petition := .pending } = false ∧
+    entitled { base with petition := .granted } = false ∧
+    entitled { base with petition := .ended } = true := by decide
 
 /-! ### Questions for case law
 

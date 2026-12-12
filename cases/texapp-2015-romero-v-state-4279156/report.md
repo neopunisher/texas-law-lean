@@ -15,13 +15,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2001-09-09 and not accounted for: 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; and 2 more
   — other cited sections amended since: 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; and 50 more
 - ◌ stale, holds under today's text: Intent as to the nature of conduct did not belong in the charge  
-  `CulpabilityAndParties.chargeDefinitionProper offenseElements CulpabilityAndParties.Mens.intentional
+  `CulpabilityAndParties.chargeDefinitionProper offenseElements Culpability.intentional
     CulpabilityAndParties.Element.nature =
   false`
   — amended since 2001-09-09 and not accounted for: 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2003-09-01 (act): FA 151.001, PE 19.03; 2005-09-01 H.B. 383: FA 151.001; 2005-09-01 S.B. 1791: PE 19.03; 2007-09-01 S.B. 228: FA 151.001; and 5 more
 - ◌ stale, holds under today's text: Intent as to the result did  
-  `CulpabilityAndParties.chargeDefinitionProper offenseElements CulpabilityAndParties.Mens.intentional
+  `CulpabilityAndParties.chargeDefinitionProper offenseElements Culpability.intentional
     CulpabilityAndParties.Element.result =
   true`
   — amended since 2001-09-09 and not accounted for: 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01

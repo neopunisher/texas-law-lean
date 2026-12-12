@@ -42,7 +42,7 @@ date 2009 10 1
 
 | rule | result | what it is |
 |---|---|---|
-| `CapitalMurder.versionOn` | `some (PE.CapitalMurder.Version.v2005)` |  |
+| `CapitalMurder.versionOn` | `some (PE.CapitalMurder.Version.v2005)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `CapitalMurder.a3` | `false` | (a)(3) |
 | `CapitalMurder.a4` | `false` | (a)(4) |
 | `CapitalMurder.a6` | `false` | (a)(6) |

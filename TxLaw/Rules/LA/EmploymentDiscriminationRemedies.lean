@@ -11,8 +11,8 @@ harassment as an unlawful employment practice), § 21.201 (filing a complaint),
 other equitable relief), Labor Code § 1.002 and Government Code §§ 311.005(12)
 ("year" means 12 consecutive months) and 311.014 (computation of time).
 
-1. **Types** – the facts the sections ask about. Days are numbered from
-   1 January 1970 (day 0); money is in cents (`50_000_00` is $50,000).
+1. **Types** – the facts the sections ask about. Dates are `Day`s
+   (`date 2025 6 15`); money is in cents (`50_000_00` is $50,000).
 2. **The text, clause by clause** – one definition per subdivision, named
    `s202a`, `s202a1`, `s2585d3` … after the section (last three or four
    digits) and subdivision.
@@ -58,24 +58,15 @@ structure Allegation where
   kind : Kind := .otherPractice
   /-- (a): "the date the alleged unlawful employment practice occurred"; for
   sexual harassment, (a-1): "the date the alleged sexual harassment occurred". -/
-  occurred : Nat
+  occurred : Day
   deriving DecidableEq, Repr
 
 /-- A complaint filed with the commission. § 21.201. -/
 structure Complaint where
   /-- The day the complaint is filed. § 21.202(a), (a-1). -/
-  filed : Nat
+  filed : Day
   /-- The practices it alleges. § 21.201(c)(1)–(2). -/
   allegations : List Allegation
-  deriving DecidableEq, Repr
-
-/-- A calendar date, for "the second anniversary" in § 21.256. -/
-structure Date where
-  year : Nat
-  /-- 1 to 12. -/
-  month : Nat
-  /-- 1 to the length of the month. -/
-  day : Nat
   deriving DecidableEq, Repr
 
 /-- Employees on the respondent's payroll, week by week. § 21.2585(e). -/
@@ -130,14 +121,14 @@ structure Award where
 /-- § 21.202(a): "not later than the 180th day after the date the alleged
 unlawful employment practice occurred". Gov't Code § 311.014(a): the first day
 is excluded and the last included. -/
-def s202a (occurred filed : Nat) : Bool := filed ≤ occurred + 180
+def s202a (occurred filed : Day) : Bool := filed ≤ occurred.plus 180
 
 /-- § 21.202(a-1): "alleging sexual harassment must be filed not later than the
 300th day after the date the alleged sexual harassment occurred". -/
-def s202a1 (occurred filed : Nat) : Bool := filed ≤ occurred + 300
+def s202a1 (occurred filed : Day) : Bool := filed ≤ occurred.plus 300
 
 /-- Each allegation on its own clock: (a-1) for sexual harassment, (a) otherwise. -/
-def Allegation.onTime (al : Allegation) (filed : Nat) : Bool :=
+def Allegation.onTime (al : Allegation) (filed : Day) : Bool :=
   match al.kind with
   | .sexualHarassment => s202a1 al.occurred filed
   | .otherPractice => s202a al.occurred filed
@@ -165,43 +156,28 @@ def s202bWhole (c : Complaint) : Bool :=
   else
     !c.allegations.all fun al => s202a al.occurred c.filed
 
-/-- Leap years (Gregorian calendar). -/
-def isLeap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-def daysInMonth (y m : Nat) : Nat :=
-  if m == 2 then (if isLeap y then 29 else 28)
-  else if m == 4 || m == 6 || m == 9 || m == 11 then 30 else 31
-
-/-- Days from 1 January 1970, for dates in 1970 or later. -/
-def Date.toDay (d : Date) : Nat :=
-  let n := d.year - 1
-  365 * (d.year - 1970) + (n / 4 - n / 100 + n / 400) - 477
-    + ((List.range (d.month - 1)).map fun i => daysInMonth d.year (i + 1)).sum + (d.day - 1)
-
-/-- Order on valid dates: year, then month, then day. -/
-def Date.key (d : Date) : Nat := d.year * 10000 + d.month * 100 + d.day
-
 /-- "The second anniversary of the date": the same month and day two years on
 (Gov't Code § 311.005(12): a year is 12 consecutive months).
-**A choice:** the second anniversary of 29 February is 28 February, by analogy
-with Gov't Code § 311.014(c), under which a count of months that ends in a
-month too short "ends on the last day of that month". § 311.014(c) speaks of
-months, not anniversaries; see `feb29_two_readings`. -/
-def secondAnniversary (d : Date) : Date :=
-  if d.month == 2 && d.day == 29 then ⟨d.year + 2, 2, 28⟩ else ⟨d.year + 2, d.month, d.day⟩
+**A choice:** the second anniversary of 29 February is 28 February (what
+`plusYears` gives), by analogy with Gov't Code § 311.014(c), under which a
+count of months that ends in a month too short "ends on the last day of that
+month". § 311.014(c) speaks of months, not anniversaries; see
+`feb29_two_readings`. -/
+def secondAnniversary (d : Day) : Day := plusYears d 2
 
 /-- The other reading for 29 February: the day after 28 February. -/
-def secondAnniversaryMarch1 (d : Date) : Date :=
-  if d.month == 2 && d.day == 29 then ⟨d.year + 2, 3, 1⟩ else ⟨d.year + 2, d.month, d.day⟩
+def secondAnniversaryMarch1 (d : Day) : Day :=
+  let (y, m, dd) := d.ymd
+  if m == 2 && dd == 29 then date (y + 2) 3 1 else plusYears d 2
 
 /-- § 21.256: "A civil action may not be brought ... later than the second
 anniversary of the date the complaint relating to the action is filed." -/
-def s256 (complaintFiled actionBrought : Date) : Bool :=
-  actionBrought.key ≤ (secondAnniversary complaintFiled).key
+def s256 (complaintFiled actionBrought : Day) : Bool :=
+  actionBrought ≤ secondAnniversary complaintFiled
 
 /-- § 21.254: "Within 60 days after the date a notice of the right to file a
 civil action is received, the complainant may bring a civil action". -/
-def s254 (noticeReceived actionBrought : Nat) : Bool := actionBrought ≤ noticeReceived + 60
+def s254 (noticeReceived actionBrought : Day) : Bool := actionBrought ≤ noticeReceived.plus 60
 
 /-- § 21.2585(a): compensatory and punitive damages only "on finding that a
 respondent engaged in an unlawful intentional employment practice". -/
@@ -299,31 +275,34 @@ def cites : List (Code × String) :=
 
 /-- Counted from the same day, the sexual harassment deadline is never the
 shorter: whatever is on time under (a) is on time under (a-1). -/
-theorem harassment_deadline_never_shorter (d filed : Nat) (h : s202a d filed = true) :
+theorem harassment_deadline_never_shorter (d filed : Day) (h : s202a d filed = true) :
     s202a1 d filed = true := by
-  simp [s202a, s202a1] at *
+  simp [s202a, s202a1, Day.le_def, Day.plus] at *
   omega
 
 /-- …but the two clocks start at different events: (a) at "the alleged
 unlawful employment practice", (a-1) at "the alleged sexual harassment". Under
 § 21.142 the practice is the employer's failure to act on harassment, which can
-come later. Harassment on day 0 and a failure to act on day 150: day 320 would
-be within 180 days of the practice but is past 300 days from the harassment.
+come later. Harassment on 1 January 2025 and a failure to act on 31 May (day
+150): 17 November (day 320) would be within 180 days of the practice but is
+past 300 days from the harassment.
 Not a conflict, since (a) yields to (a-1), but "300 is longer than 180" holds
 only when the start days agree. -/
 theorem harassment_clock_starts_elsewhere :
-    ∃ practice harassment filed : Nat, harassment ≤ practice ∧
+    ∃ practice harassment filed : Day, harassment ≤ practice ∧
       s202a practice filed = true ∧ s202a1 harassment filed = false :=
-  ⟨150, 0, 320, by decide⟩
+  ⟨date 2025 5 31, date 2025 1 1, date 2025 11 17, by decide⟩
 
 /-- **Two readings of (a-1) for a mixed complaint.** Sexual harassment and
-race discrimination both on day 0, complaint filed on day 250. Allegation by
+race discrimination both on 1 January 2025, complaint filed on 8 September
+(day 250). Allegation by
 allegation (`s202b`), the race allegation is late under (a) and is dismissed;
 reading the complaint as a unit (`s202bWhole`), it alleges sexual harassment,
 is within 300 days of it, and nothing is dismissed. -/
 theorem dismissal_readings_differ :
     ∃ c : Complaint, s202b c ≠ [] ∧ s202bWhole c = false :=
-  ⟨⟨250, [⟨.sexualHarassment, 0⟩, ⟨.otherPractice, 0⟩]⟩, by decide⟩
+  ⟨⟨date 2025 9 8, [⟨.sexualHarassment, date 2025 1 1⟩, ⟨.otherPractice, date 2025 1 1⟩]⟩,
+    by decide⟩
 
 /-- The question arises only for complaints that allege sexual harassment:
 otherwise the two readings dismiss the same complaints. -/
@@ -348,31 +327,32 @@ theorem readings_agree_without_harassment (c : Complaint)
 
 /-- **29 February has no second anniversary**: two years after a leap year is
 never a leap year. -/
-theorem feb29_has_no_second_anniversary (y : Nat) (h : isLeap y = true) :
-    isLeap (y + 2) = false := by
-  simp [isLeap] at *
+theorem feb29_has_no_second_anniversary (y : Nat) (h : isLeapYear y = true) :
+    isLeapYear (y + 2) = false := by
+  simp [isLeapYear] at *
   omega
 
 /-- So "the second anniversary" of a complaint filed on 29 February 2024 needs
 a reading. An action brought on 1 March 2026 is timely if the anniversary is
 1 March, late if it is 28 February (`s256`'s choice). -/
 theorem feb29_two_readings :
-    s256 ⟨2024, 2, 29⟩ ⟨2026, 3, 1⟩ = false ∧
-    (⟨2026, 3, 1⟩ : Date).key ≤ (secondAnniversaryMarch1 ⟨2024, 2, 29⟩).key := by decide
+    secondAnniversary (date 2024 2 29) = date 2026 2 28 ∧
+    s256 (date 2024 2 29) (date 2026 3 1) = false ∧
+    date 2026 3 1 ≤ secondAnniversaryMarch1 (date 2024 2 29) := by decide
 
 /-- "The second anniversary" is not 730 days: from 1 March 2023 it is 731
 days (29 February 2024 falls between), from 1 March 2024 it is 730. -/
 theorem two_years_is_not_730_days :
-    (secondAnniversary ⟨2023, 3, 1⟩).toDay - (⟨2023, 3, 1⟩ : Date).toDay = 731 ∧
-    (secondAnniversary ⟨2024, 3, 1⟩).toDay - (⟨2024, 3, 1⟩ : Date).toDay = 730 := by decide
+    daysBetween (date 2023 3 1) (secondAnniversary (date 2023 3 1)) = 731 ∧
+    daysBetween (date 2024 3 1) (secondAnniversary (date 2024 3 1)) = 730 := by decide
 
 /-- § 21.254's 60 days after notice and § 21.256's two years both apply, and
 the second can cut the first short. Complaint filed 10 January 2024, notice
 received 20 December 2025, suit on 1 February 2026: 43 days after notice, but
 after 10 January 2026. -/
 theorem sixty_day_window_can_outrun_two_years :
-    s254 (⟨2025, 12, 20⟩ : Date).toDay (⟨2026, 2, 1⟩ : Date).toDay = true ∧
-    s256 ⟨2024, 1, 10⟩ ⟨2026, 2, 1⟩ = false := by decide
+    s254 (date 2025 12 20) (date 2026 2 1) = true ∧
+    s256 (date 2024 1 10) (date 2026 2 1) = false := by decide
 
 /-! ### § 21.2585(d)–(e): the bands and the cap -/
 
@@ -531,13 +511,16 @@ example : totalMoney { governmental := true, workforce := ⟨List.replicate 52 3
     { maliceOrRecklessIndifference := true }
     { backPay := 40_000_00, nonpecuniary := 150_000_00, punitive := 250_000_00 }
     = 190_000_00 := by decide
--- Race discrimination on day 0: a complaint on day 180 is on time, on day 181 it is not;
--- for sexual harassment on day 0, day 300 is on time.
-example : s202b ⟨180, [⟨.otherPractice, 0⟩]⟩ = [] ∧ s202b ⟨181, [⟨.otherPractice, 0⟩]⟩ ≠ [] ∧
-    s202b ⟨300, [⟨.sexualHarassment, 0⟩]⟩ = [] := by decide
+-- Race discrimination on 1 January 2025: a complaint on 30 June (day 180) is on time, on
+-- 1 July it is not; for sexual harassment on 1 January, 28 October (day 300) is on time
+-- and 29 October is not.
+example : s202b ⟨date 2025 6 30, [⟨.otherPractice, date 2025 1 1⟩]⟩ = [] ∧
+    s202b ⟨date 2025 7 1, [⟨.otherPractice, date 2025 1 1⟩]⟩ ≠ [] ∧
+    s202b ⟨date 2025 10 28, [⟨.sexualHarassment, date 2025 1 1⟩]⟩ = [] ∧
+    s202b ⟨date 2025 10 29, [⟨.sexualHarassment, date 2025 1 1⟩]⟩ ≠ [] := by decide
 -- Complaint filed 15 June 2025: suit by 15 June 2027 is in time, 16 June is not.
-example : s256 ⟨2025, 6, 15⟩ ⟨2027, 6, 15⟩ = true ∧ s256 ⟨2025, 6, 15⟩ ⟨2027, 6, 16⟩ = false := by
-  decide
+example : s256 (date 2025 6 15) (date 2027 6 15) = true ∧
+    s256 (date 2025 6 15) (date 2027 6 16) = false := by decide
 
 /-! ### Questions for case law
 

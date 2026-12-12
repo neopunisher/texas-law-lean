@@ -15,21 +15,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1959-08-05 and not accounted for: 1965 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.05; 1974-01-01 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.05; 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01, CR 12.03; and 44 more
   — other cited sections amended since: 1965 (act): CR 12.04; 1974-01-01 (act): CR 12.04, PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.02, PE 22.04, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05; 1975-09-01 (act): PE 15.01; 1977-06-10 (act): PE 43.25, PE 71.02; and 163 more
 - ◌ stale, holds under today's text: The window reaches back to 5 August 1954  
-  `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf burglary)
-    (let __src := alleged;
-    { committed := day 1954 8 5, victim18 := __src.victim18, discovered := __src.discovered,
-      presented := __src.presented, absentDays := __src.absentDays, pendingDays := __src.pendingDays,
-      bothDays := __src.bothDays, absentUnaccused := __src.absentUnaccused }) =
-  true`
+  `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf burglary) fiveYearsBack = true`
   — amended since 1959-08-05 and not accounted for: 1965 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.05; 1974-01-01 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.05; 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01, CR 12.03; and 44 more
   — other cited sections amended since: 1965 (act): CR 12.04; 1974-01-01 (act): CR 12.04, PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.02, PE 22.04, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05; 1975-09-01 (act): PE 15.01; 1977-06-10 (act): PE 43.25, PE 71.02; and 163 more
 - ◌ stale, holds under today's text: Limitation alone does not exclude a burglary before the first conviction was final  
-  `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf burglary)
-    (let __src := alleged;
-    { committed := day 1954 8 30, victim18 := __src.victim18, discovered := __src.discovered,
-      presented := __src.presented, absentDays := __src.absentDays, pendingDays := __src.pendingDays,
-      bothDays := __src.bothDays, absentUnaccused := __src.absentUnaccused }) =
-  true`
+  `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf burglary) beforeFinal = true`
   — amended since 1959-08-05 and not accounted for: 1965 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.05; 1974-01-01 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.05; 1975-09-01 (act): CR 12.01; 1983-09-01 (act): CR 12.01; 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01, CR 12.03; and 44 more
   — other cited sections amended since: 1965 (act): CR 12.04; 1974-01-01 (act): CR 12.04, PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.02, PE 22.04, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05; 1975-09-01 (act): PE 15.01; 1977-06-10 (act): PE 43.25, PE 71.02; and 163 more
 - ◌ stale, holds under today's text: The alleged burglary of 5 June 1959 was in time  
@@ -57,11 +47,9 @@ Facts as formalized:
   burglaryIntent := TxLaw.Rules.CR.CriminalLimitations.BurglaryIntent.other,
   estateFiduciary := false,
   publicServant := false,
-  victimChild := false,
-  victimElderly := false,
+  victimAge := none,
   victimDisabled := false,
-  victimUnder17 := false,
-  partnerUnder18 := false,
+  partnerAge := none,
   familyOrDating := false,
   professional := false,
   formerSexOffense := false,
@@ -69,10 +57,10 @@ Facts as formalized:
 ```
 ```lean
 -- alleged : CR.CriminalLimitations.Dates
-{ committed := 715605,
-  victim18 := 0,
-  discovered := 715605,
-  presented := 715666,
+{ committed := date 1959 6 5,
+  victim18 := date 0 3 1,
+  discovered := date 1959 6 5,
+  presented := date 1959 8 5,
   absentDays := 0,
   pendingDays := 0,
   bothDays := 0,
@@ -85,6 +73,11 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 5
 
 | rule | result | what it is |
 |---|---|---|
+| `CriminalLimitations.under17` | `false` | 12.01(5): "the investigation of the offense shows that the victim is younger than 17 years of age at the time the offense is committed". |
+| `CriminalLimitations.child` | `false` | "Child" in "injury to a child under Section 22.04" and "abandoning or endangering a child": "a person 14 years of age or younger", Penal Code § 22.04(c)(1), which § 22.041(a)(2) adopts. 12.01(7)(A), (7)(C) |
+| `CriminalLimitations.traffickedChild` | `false` | "Child" in "trafficking of a child under Section 20A.02(a)(5) or (6)": "a person younger than 18 years of age", Penal Code § 20A.01(1). 12.01(6)(A) |
+| `CriminalLimitations.elderly` | `false` | "Elderly individual": "a person 65 years of age or older", Penal Code § 22.04(c)(2), which § 22.041(a)(2) adopts. 12.01(2)(D), (4)(D), (4)(E) |
+| `CriminalLimitations.partnerUnder18` | `false` | 12.01(7)(B): the investigation shows the person married "is younger than 18 years of age at the time the offense is committed". |
 | `CriminalLimitations.s1A` | `false` | 12.01(1)(A): "murder and manslaughter". **A choice:** capital murder is counted, because Penal Code § 19.03(a) defines it as committing murder plus more. |
 | `CriminalLimitations.s1B` | `false` | 12.01(1)(B): sexual assault under § 22.011(a)(2), aggravated under § 22.021(a)(1)(B). |
 | `CriminalLimitations.s1C` | `false` | 12.01(1)(C): "sexual assault, if" the DNA condition of (i) or the five victims of (ii). |
@@ -104,9 +97,9 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 5
 | `CriminalLimitations.s5A` | `false` | 12.01(5)(A): victim younger than 17; kidnapping under § 20.03 or aggravated under § 20.04. |
 | `CriminalLimitations.s5B` | `false` | 12.01(5)(B): victim younger than 17; "subject to Subdivision (1)(L), burglary" with intent to commit an offense described by (1)(B), (1)(D) or (5)(A). |
 | `CriminalLimitations.sub5` | `false` | 12.01(5): either paragraph. |
-| `CriminalLimitations.s7A` | `false` | 12.01(7)(A): "injury to a child under Section 22.04". `!f.victimElderly` excludes only facts § 22.04(c) makes impossible (a child who is also elderly). |
+| `CriminalLimitations.s7A` | `false` | 12.01(7)(A): "injury to a child under Section 22.04". |
 | `CriminalLimitations.s7B` | `false` | 12.01(7)(B): bigamy, if the person married is "younger than 18 years of age". |
-| `CriminalLimitations.s7C` | `false` | 12.01(7)(C): "abandoning or endangering a child" (§ 22.041, whose title it repeats); `!f.victimElderly` as in `s7A`. |
+| `CriminalLimitations.s7C` | `false` | 12.01(7)(C): "abandoning or endangering a child" (§ 22.041, whose title it repeats). |
 | `CriminalLimitations.sub7` | `false` | 12.01(7): any of (A)–(C). |
 | `CriminalLimitations.s2A` | `false` | 12.01(2)(A): theft of an estate by its fiduciary. |
 | `CriminalLimitations.s2B` | `false` | 12.01(2)(B): theft by a public servant of government property. |
@@ -162,10 +155,10 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 5
 | `CriminalLimitations.d_a` | `CR.CriminalLimitations.Period.fromCommission 5` | 12.03(a): attempt, "the same as that of the offense attempted". |
 | `CriminalLimitations.d_c` | `some (CR.CriminalLimitations.Period.fromCommission 5)` | 12.03(c): solicitation, "the same as that of the felony solicited". Solicitation (§ 15.03) is of a felony only, so a misdemeanor object gives `none`. |
 | `CriminalLimitations.excluded` | `0` | 12.05(a)–(b): the time "the accused is absent from the state" and the time during pendency "shall not be computed in the period of limitation". Absence before the person was "the accused" is not such time. A day that is both is one day, so it comes off once. |
-| `CriminalLimitations.Period.start` | `some 715605` | Where a period starts. |
+| `CriminalLimitations.Period.start` | `some date 1959 6 5` | Where a period starts. |
 | `CriminalLimitations.Period.days` | `1825` | The length in days of a period counted from day `start`, in calendar years (`CaseLaw.calendarYears_ruling`). With no `start`, the nominal 365 days a year. |
 | `CriminalLimitations.timely` | `true` | "May be presented within" the period, "and not afterward". |
-| `CriminalLimitations.lastDay` | `some 717433` | The last day on which presentment is in time, if there is one. |
+| `CriminalLimitations.lastDay` | `some date 1964 6 6` | The last day on which presentment is in time, if there is one. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
 **Amended since 1959-08-05** (the Harrison County burglary indictment was presented (5 August 1959)); rows that take no date read today's text: 1965 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.04, CR 12.05; 1974-01-01 (act): CR 12.01, CR 12.02, CR 12.03, CR 12.04, CR 12.05, PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.02, PE 22.04, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05; 1975-09-01 (act): CR 12.01, PE 15.01; 1977-06-10 (act): PE 43.25, PE 71.02; 1977-07-22 (act): PE 22.01; 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.01, PE 22.04, PE 25.03; 1979-09-01 (act): PE 22.01, PE 22.02, PE 28.02, PE 43.25; 1981-09-01 (act): PE 21.11, PE 22.04, PE 28.02, PE 71.02; 1983-09-01 (act): CR 12.01, PE 19.03, PE 22.01, PE 22.011, PE 22.02, PE 22.021; 1985-08-26 (act): CR 12.01; 1985-09-01 (act): GV 311.005, GV 311.014, PE 19.03, PE 22.011, PE 22.02, PE 22.041, PE 43.25, PE 43.26; and 174 more

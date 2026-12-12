@@ -110,13 +110,10 @@ def Version.since : Version → Day
   | .v2012 => date 2012 1 1 | .v2017 => date 2017 12 1
   | .v2021 => date 2021 12 2 | .v2023 => date 2023 9 1
 
-/-- The text in force on `d`; `none` before 1 January 2012. -/
-def versionOn (d : Day) : Option Version :=
-  if Version.v2023.since ≤ d then some .v2023
-  else if Version.v2021.since ≤ d then some .v2021
-  else if Version.v2017.since ≤ d then some .v2017
-  else if Version.v2012.since ≤ d then some .v2012
-  else none
+def Version.all : List Version := [.v2012, .v2017, .v2021, .v2023]
+
+/-- The version in force on day `d`: the latest that took effect on or before it. -/
+def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all d
 
 /-- § 11.001(a)(1)–(3): a qualified voter on the day, resident of the territory,
 meeting the other requirements. -/

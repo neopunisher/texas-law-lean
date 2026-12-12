@@ -36,7 +36,6 @@ Facts as formalized:
 |---|---|---|
 | `IdentityAndCardFraud.Method.ofNat` | `PE.IdentityAndCardFraud.Method.other` |  |
 | `IdentityAndCardFraud.Victim.ofNat` | `PE.IdentityAndCardFraud.Victim.personHarmed` |  |
-| `IdentityAndCardFraud.elderly` | `false` | § 22.04(c)(2): "'Elderly individual' means a person 65 years of age or older." |
 | `IdentityAndCardFraud.b1_1` | `true` | § 32.51(b-1)(1): "the identifying information of three or more other persons". |
 | `IdentityAndCardFraud.b1_2` | `false` | § 32.51(b-1)(2): "information described by Subsection (b)(2) concerning three or more deceased persons". |
 | `IdentityAndCardFraud.b1_3` | `true` | § 32.51(b-1)(3): information under (1) or (2) "concerning three or more persons or deceased persons" taken together. |

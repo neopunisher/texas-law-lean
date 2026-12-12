@@ -18,9 +18,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `([{ substantialRiskOfDeath := true }, { seriousPhysicalDeficiency := true }, { seriousMental := true },
         { deformity := true }].any
     fun i =>
-    [PE.AssaultGrading.Mens.intentional, PE.AssaultGrading.Mens.knowing, PE.AssaultGrading.Mens.reckless,
-          PE.AssaultGrading.Mens.criminalNegligence].any
-      fun m =>
+    [Culpability.intentional, Culpability.knowing, Culpability.reckless, Culpability.criminalNegligence].any fun m =>
       match
         PE.AssaultGrading.injuryGradeOn committed
           (let __src := intended;
@@ -60,7 +58,7 @@ Facts as formalized:
               disfigurement := false,
               brainOrSpineInjury := false,
               vegetativeOrParalysis := false },
-  injuryMens := some (TxLaw.Rules.PE.AssaultGrading.Mens.intentional),
+  injuryMens := some (TxLaw.Rules.Culpability.intentional),
   threatened := false,
   threatMens := none,
   threatPerceived := true,
@@ -214,7 +212,7 @@ date 1974 6 30
 
 | rule | result | what it is |
 |---|---|---|
-| `RobberyAndBurglary.versionOn` | `some (PE.RobberyAndBurglary.Version.v1974)` | The version of § 30.02 in force on day `d`. |
+| `RobberyAndBurglary.versionOn` | `some (PE.RobberyAndBurglary.Version.v1974)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `RobberyAndBurglary.withoutConsent` | `true` | "without the effective consent of the owner". §§ 1.07(a)(19), 30.02(a) |
 | `RobberyAndBurglary.entered` | `true` | § 30.02(b): "enter" means to intrude any part of the body, or any physical object connected with the body. |
 | `RobberyAndBurglary.s3002a1` | `true` | § 30.02(a)(1): "enters a habitation, or a building (or any portion of a building) not then open to the public, with intent to commit a felony, theft, or an assault". |

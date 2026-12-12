@@ -25,7 +25,7 @@ Facts as formalized:
 -- fogo : Party
 { ownConduct := false,
   complicity := some { offenseCommitted := true,
-                  required := some (TxLaw.Rules.PE.CulpabilityAndParties.Mens.knowing),
+                  required := some (TxLaw.Rules.Culpability.knowing),
                   element := TxLaw.Rules.PE.CulpabilityAndParties.Element.nature,
                   mind := { consciousObjective := true,
                             aware := true,
@@ -47,7 +47,7 @@ Facts as formalized:
 ```lean
 -- giving : Complicity
 { offenseCommitted := true,
-  required := some (TxLaw.Rules.PE.CulpabilityAndParties.Mens.knowing),
+  required := some (TxLaw.Rules.Culpability.knowing),
   element := TxLaw.Rules.PE.CulpabilityAndParties.Element.nature,
   mind := { consciousObjective := true,
             aware := true,

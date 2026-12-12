@@ -21,28 +21,29 @@ Facts as formalized:
 
 ```lean
 -- asExecutor : WillFormalitiesAndProbateDeadline.Probate
-{ death := { year := 2006, month := 12, day := 31 },
-  filed := { year := 2015, month := 1, day := 1 },
-  admitted := { year := 2015, month := 1, day := 1 },
+{ death := date 2006 12 31,
+  filed := date 2015 1 1,
+  admitted := date 2015 1 1,
   willProduced := true,
   notInDefaultShown := false,
   notDomiciled := false,
   affectsTexasProperty := false,
   probatedElsewhere := false,
-  executorQualified := false,
+  executorQualifiedElsewhere := false,
+  executorDisqualifiedHere := false,
   executorContinuesToServe := false }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `WillFormalitiesAndProbateDeadline.Probate.anniv` | `{ year := 2010, month := 12, day := 31 }` | The fourth anniversary of this testator's death. |
-| `WillFormalitiesAndProbateDeadline.Probate.deadline` | `{ year := 2010, month := 12, day := 31 }` | The last day of the period, in (a) and (b), "on or before the fourth anniversary": the anniversary, extended past a weekend by § 311.014(b), which § 21.002(a) applies to this code as it does § 311.014(c). |
+| `WillFormalitiesAndProbateDeadline.Probate.anniv` | `date 2010 12 31` | The fourth anniversary of this testator's death. |
+| `WillFormalitiesAndProbateDeadline.Probate.deadline` | `date 2010 12 31` | The last day of the period, in (a) and (b), "on or before the fourth anniversary": the anniversary, extended by Gov't Code § 311.014(b), which § 21.002(a) applies to this code as it does § 311.014(c): "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is extended to include the next day that is not". Legal holidays are not modelled, so only weekends extend. |
 | `WillFormalitiesAndProbateDeadline.presentedInTime` | `false` | (a): the applicant presented the will for probate "on or before the fourth anniversary", i.e. filed the application by the deadline (§ 256.053(a) has the will filed with it). **A choice:** filing counts as presenting even when the applicant cannot "produce the will in court" (§ 256.054). See `lost_will_readings_differ`. |
 | `WillFormalitiesAndProbateDeadline.presentedInTimeStrict` | `false` | The other reading: a will not produced was not presented. |
 | `WillFormalitiesAndProbateDeadline.foreign501_001` | `false` | § 501.001, the exception to (a): a foreign will "may be admitted to probate at any time" if (1) and (2) are met. |
 | `WillFormalitiesAndProbateDeadline.s003a` | `false` | § 256.003(a): no admission "after the fourth anniversary ... unless it is shown by proof that the applicant ... was not in default in failing to present the will for probate on or before the fourth anniversary". An applicant who presented the will in time did not fail to present it, and the filing date on the record shows it, so timely presentment satisfies the exception without a further showing. |
 | `WillFormalitiesAndProbateDeadline.s003b` | `false` | § 256.003(b): letters testamentary may not be issued on a will admitted "after the fourth anniversary ... unless it is shown that the application for probate was filed on or before the fourth anniversary". |
-| `WillFormalitiesAndProbateDeadline.foreign501_006` | `false` | § 501.006(a), the exception to (b): ancillary letters for the executor of a foreign will admitted under § 501.001, needing, if admitted "after the fourth anniversary", that "the executor continues to serve" in the other jurisdiction. **A choice:** the unextended anniversary, since (a)(3) sets no period for anyone to act. |
+| `WillFormalitiesAndProbateDeadline.foreign501_006` | `false` | § 501.006(a), the exception to (b): ancillary letters for the executor of a foreign will admitted under § 501.001, on proof that (1) the executor qualified in the other jurisdiction, (2) is not disqualified here, and (3) if the will is admitted "after the fourth anniversary", that "the executor continues to serve" there. **A choice:** the unextended anniversary, since (a)(3) sets no period for anyone to act. |
 | `WillFormalitiesAndProbateDeadline.s003bAllowsLetters` | `false` | The § 256.003 gate on letters: the will is admissible under (a), and (b) or § 501.006 allows letters. Not sufficient for letters: § 301.002's own deadline for the application for letters, and everything else in the Code, is not modelled. |
 
 **Amended since 2015-01-01** (the application for probate was filed); rows that take no date read today's text: 2015-05-28 H.B. 2419: ES 21.002; 2015-09-01 S.B. 995: ES 251.053, ES 256.003, ES 256.054, ES 301.002, ES 501.001, ES 501.006; 2015-09-01 H.B. 3160: ES 301.002; 2017-09-01 H.B. 2271: ES 251.001, ES 251.051, ES 251.104, ES 251.107, ES 256.003; 2019-09-01 H.B. 2782: ES 256.053; 2023-09-01 S.B. 1373: ES 251.053; 2025-09-01 H.B. 229: GV 311.005

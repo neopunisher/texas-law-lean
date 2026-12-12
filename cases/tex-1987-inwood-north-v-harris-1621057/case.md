@@ -37,6 +37,10 @@ Results checked:
 - `home` is given only so `#rules` can run; no acreage or location is stated and
   none matters.
 - Suit date not given; the decision date is the governing date.
+- The opinion gives only "December 1980" for the declaration and 1981-83 for
+  the purchases. `timing` uses 31 December 1980 for the lien and 1 January 1981
+  for the homestead, the closest days consistent with that; only their order
+  matters.
 - The holding that the covenant runs with the land is property common law that
   no block models.
 
@@ -49,8 +53,9 @@ to the claimed homestead right and the lien is an obligation that would run with
 the land, there would be a right to foreclose."
 
 The block at first had no input for when the lien attached and answered
-"protected" for this one, so both claims failed. `s41001a` now takes
-`attachedBeforeHomestead`, with the court's answer recorded as
+"protected" for this one, so both claims failed. `s41001a` now takes the days
+the lien attached and the property became homestead (`Timing`), with the
+court's answer recorded as
 `CaseLaw.priorEncumbrance_ruling`. The dissent (Mauzy, J.) read the
 constitution's list of debts as exclusive, whenever the lien arose.
 

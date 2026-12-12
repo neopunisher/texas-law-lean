@@ -19,8 +19,9 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2003-11-28 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
   — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
 - ◌ stale, holds under today's text: Proof of intent, knowledge or recklessness proves criminal negligence  
-  `s6_02e Mens.intentional Mens.criminalNegligence = true ∧
-  s6_02e Mens.knowing Mens.criminalNegligence = true ∧ s6_02e Mens.reckless Mens.criminalNegligence = true`
+  `s6_02e Culpability.intentional Culpability.criminalNegligence = true ∧
+  s6_02e Culpability.knowing Culpability.criminalNegligence = true ∧
+    s6_02e Culpability.reckless Culpability.criminalNegligence = true`
   — amended since 2003-11-28 and not accounted for: 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2005-09-01 H.B. 383: FA 151.001; 2005-09-01 S.B. 1791: PE 19.03; 2007-09-01 S.B. 228: FA 151.001; 2011-09-01 S.B. 377: PE 19.03; and 4 more
 - ◌ stale, holds under today's text: Negligent injury to a child is included in each of the graver three  
@@ -208,7 +209,7 @@ date 2003 11 28
 
 | rule | result | what it is |
 |---|---|---|
-| `CapitalMurder.versionOn` | `some (PE.CapitalMurder.Version.v2003)` |  |
+| `CapitalMurder.versionOn` | `some (PE.CapitalMurder.Version.v2003)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `CapitalMurder.a3` | `false` | (a)(3) |
 | `CapitalMurder.a4` | `false` | (a)(4) |
 | `CapitalMurder.a6` | `false` | (a)(6) |

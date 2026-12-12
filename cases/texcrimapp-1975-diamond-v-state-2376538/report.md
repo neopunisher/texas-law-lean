@@ -37,18 +37,20 @@ Facts as formalized:
 { value := 10000,
   replacementCost := 10000,
   priorTheftConvictions := 2,
-  idDocument := false,
-  sheepSwineGoats := 0,
-  cattleHorsesExotic := false,
-  singleTransaction := false,
-  fromPersonCorpseOrGrave := false,
-  firearm := false,
-  ballot := false,
+  idDocument := none,
+  livestock := none,
+  takenFrom := TxLaw.Rules.Theft.TakenFrom.elsewhere,
+  device := none,
+  electionPaper := none,
   metal := none,
   catalyticConverter := false,
-  disasterVolunteer := false,
-  controlledSubstanceFromStorage := false,
-  atm := false,
+  stolenIn := { presidentialDeclaration := false,
+                governorDeclaration := false,
+                localDeclaration := false,
+                evacuationOrder := false },
+  custodyAsDisasterVolunteer := false,
+  controlledSubstanceFrom := none,
+  atm := none,
   byCheck := false }
 ```
 ```lean
@@ -65,20 +67,23 @@ date 1974 6 1
 | `e1` | `false` | (e)(1): "the value of the property stolen is less than $100" |
 | `e2A` | `true` | (e)(2)(A): "$100 or more but less than $750" |
 | `e2B` | `false` | (e)(2)(B): "less than $100 and the defendant has previously been convicted of any grade of theft" |
-| `e2C` | `false` | (e)(2)(C): a driver's license or identification certificate |
+| `e2C` | `false` | (e)(2)(C): "a driver's license, commercial driver's license, or personal identification certificate issued by this state or another state" |
 | `e3` | `false` | (e)(3): "$750 or more but less than $2,500" |
+| `fewSheepSwineGoats` | `false` | "less than 10 head of sheep, swine, or goats or any part thereof". (e)(4)(A) |
 | `e4A` | `false` | (e)(4)(A): "$2,500 or more but less than $30,000, or the property is less than 10 head of sheep, swine, or goats or any part thereof under the value of $30,000" |
-| `e4B` | `false` | (e)(4)(B): "regardless of value", from a person, corpse or grave |
+| `e4B` | `false` | (e)(4)(B): "regardless of value, the property is stolen from the person of another or from a human corpse or grave" |
 | `e4C` | `false` | (e)(4)(C): "the property stolen is a firearm" |
 | `e4D` | `true` | (e)(4)(D): "less than $2,500 and the defendant has been previously convicted two or more times of any grade of theft" |
-| `e4E` | `false` | (e)(4)(E): an official ballot or carrier envelope |
+| `e4E` | `false` | (e)(4)(E): "an official ballot or official carrier envelope for an election" |
 | `e4F` | `false` | (e)(4)(F): "less than $20,000 and the property stolen is" aluminum, bronze, copper or brass |
 | `e4G` | `false` | (e)(4)(G): "the cost of replacing the property stolen is less than $30,000 and the property stolen is a catalytic converter" |
-| `e4H` | `false` | (e)(4)(H): "less than $30,000" and stolen in a disaster area by a disaster volunteer |
+| `e4H` | `false` | (e)(4)(H): "less than $30,000 and the property was stolen in a disaster area and came into the actor's custody, possession, or control by virtue of the actor's status or purported status as a disaster volunteer" |
 | `e5` | `false` | (e)(5), opening words: "$30,000 or more but less than $150,000" |
+| `cattleHorsesExoticAtOnce` | `false` | "cattle, horses, or exotic livestock or exotic fowl ... stolen during a single transaction". (e)(5)(A) |
+| `manySheepSwineGoatsAtOnce` | `false` | "10 or more head of sheep, swine, or goats stolen during a single transaction". (e)(5)(B) |
 | `e5A` | `false` | (e)(5)(A): cattle, horses or exotic livestock or fowl "stolen during a single transaction and having an aggregate value of less than $150,000" |
 | `e5B` | `false` | (e)(5)(B): "10 or more head of sheep, swine, or goats stolen during a single transaction and having an aggregate value of less than $150,000" |
-| `e5C` | `false` | (e)(5)(C): a controlled substance "having a value of less than $150,000", stolen from a listed place |
+| `e5C` | `false` | (e)(5)(C): a controlled substance "having a value of less than $150,000, if stolen from" a place in (i) or (ii) |
 | `e6A` | `false` | (e)(6)(A): "$150,000 or more but less than $300,000" |
 | `e6B` | `false` | (e)(6)(B): "less than $300,000 and the property stolen is an automated teller machine or the contents or components" of one |
 | `e7` | `false` | (e)(7): "$300,000 or more" |
@@ -111,4 +116,6 @@ Open questions these results assume an answer to:
   *Assumed:* The one the State charges and proves: the State may charge under any subdivision the facts meet (`gradeAsCharged`). `grade` is the highest of these, what the State obtains by charging the highest (`grade_is_highest`, `grade_is_chargeable`).
 - When more than one of § 31.03(f), (f-1) and (f-2) is shown, is the offense increased once, or once for each?  
   *Assumed:* Once (`punishedAs`), not once for each (`punishedAsStacked`).
+- In § 46.01(3)(B), 'a replica of an antique or curio firearm manufactured before 1899', does 'manufactured before 1899' describe the firearm that is copied, or the replica?  
+  *Assumed:* The firearm that is copied (`Device.replicaOfOneMade`, `Device.isFirearm`): a modern replica of a pre-1899 firearm is not a firearm unless it uses rim fire or center fire ammunition.
 

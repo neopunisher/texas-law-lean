@@ -23,7 +23,7 @@ Subsection (c), solicitation to meet, was not at issue.
 
 - **Texts.** (b) as the opinion quotes it matches 80R H.B. 401 (effective 1 September 2007). The rewrite is 84R S.B. 344 (effective 1 September 2015), which replaced "arouse or gratify the sexual desire of any person" with intent to commit an offense listed in Code of Criminal Procedure art. 62.001(5)(A), (B) or (K), and changed clause (A) of "Minor" from one who "represents himself or herself to be younger than 17" to one who "is younger than 17". The grade is from 80R S.B. 6, § 7.
 - `actorAge := 18` stands for "more than 17 years of age". `otherAge` is not alleged.
-- `believesUnder14` is false: not alleged, and the charge was third degree.
+- `believedAge := some 16` stands for "believed to be younger than 17 years of age": the indictment gives no number. Under 14 was not alleged and the charge was third degree, so the age is one from 14 to 16; none of the results turns on which.
 - Claim 5 is not a holding. It tests that the rewritten text, on the same allegations, does not give an offense; the court did not decide anything about the 2015 words, which did not exist.
 - **Not modelled.** The marriage and age-gap defense is modelled but not raised here; § 33.021(f-1) (school hours, later added); the dormant commerce clause and vagueness claims, which the court did not reach.
 

@@ -36,7 +36,7 @@ def entry : PE.RobberyAndBurglary.BurglaryFacts :=
 #rejected "dissent: injury to a child may be only a misdemeanor, so no felony intent is alleged" :
   ([({ substantialRiskOfDeath := true } : PE.AssaultGrading.Injury),
     { seriousPhysicalDeficiency := true }, { seriousMental := true }, { deformity := true }].any
-    fun i => [PE.AssaultGrading.Mens.intentional, .knowing, .reckless, .criminalNegligence].any
+    fun i => [Culpability.intentional, .knowing, .reckless, .criminalNegligence].any
       fun m =>
         match PE.AssaultGrading.injuryGradeOn committed
             { intended with injury := i, injuryMens := some m } with

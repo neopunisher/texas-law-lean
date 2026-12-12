@@ -21,7 +21,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: Recklessly, by act or omission: second degree  
   `PE.AssaultGrading.injuryGradeOn committed
       (let __src := shaken;
-      { injury := __src.injury, injuryMens := some PE.AssaultGrading.Mens.reckless, threatened := __src.threatened,
+      { injury := __src.injury, injuryMens := some Culpability.reckless, threatened := __src.threatened,
         threatMens := __src.threatMens, threatPerceived := __src.threatPerceived, contact := __src.contact,
         contactMens := __src.contactMens, knewContactOffensive := __src.knewContactOffensive, weapon := __src.weapon,
         victim := __src.victim, actor := __src.actor, priors := __src.priors, driveBy := __src.driveBy,
@@ -29,7 +29,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
     PE.AssaultGrading.Outcome.offense Grade.second ∧
   PE.AssaultGrading.injuryGradeOn committed
       (let __src := shaken;
-      { injury := __src.injury, injuryMens := some PE.AssaultGrading.Mens.reckless, threatened := __src.threatened,
+      { injury := __src.injury, injuryMens := some Culpability.reckless, threatened := __src.threatened,
         threatMens := __src.threatMens, threatPerceived := __src.threatPerceived, contact := __src.contact,
         contactMens := __src.contactMens, knewContactOffensive := __src.knewContactOffensive, weapon := __src.weapon,
         victim := __src.victim, actor := __src.actor, priors := __src.priors, driveBy := __src.driveBy,
@@ -41,22 +41,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: Criminal negligence: no offense by omission, state jail felony by act  
   `PE.AssaultGrading.injuryGradeOn committed
       (let __src := shaken;
-      { injury := __src.injury, injuryMens := some PE.AssaultGrading.Mens.criminalNegligence,
-        threatened := __src.threatened, threatMens := __src.threatMens, threatPerceived := __src.threatPerceived,
-        contact := __src.contact, contactMens := __src.contactMens, knewContactOffensive := __src.knewContactOffensive,
-        weapon := __src.weapon, victim := __src.victim, actor := __src.actor, priors := __src.priors,
-        driveBy := __src.driveBy, shotAtPersons := __src.shotAtPersons,
-        sameTransactionOrScheme := __src.sameTransactionOrScheme })
+      { injury := __src.injury, injuryMens := some Culpability.criminalNegligence, threatened := __src.threatened,
+        threatMens := __src.threatMens, threatPerceived := __src.threatPerceived, contact := __src.contact,
+        contactMens := __src.contactMens, knewContactOffensive := __src.knewContactOffensive, weapon := __src.weapon,
+        victim := __src.victim, actor := __src.actor, priors := __src.priors, driveBy := __src.driveBy,
+        shotAtPersons := __src.shotAtPersons, sameTransactionOrScheme := __src.sameTransactionOrScheme })
       noCare =
     PE.AssaultGrading.Outcome.noOffense ∧
   PE.AssaultGrading.injuryGradeOn committed
       (let __src := shaken;
-      { injury := __src.injury, injuryMens := some PE.AssaultGrading.Mens.criminalNegligence,
-        threatened := __src.threatened, threatMens := __src.threatMens, threatPerceived := __src.threatPerceived,
-        contact := __src.contact, contactMens := __src.contactMens, knewContactOffensive := __src.knewContactOffensive,
-        weapon := __src.weapon, victim := __src.victim, actor := __src.actor, priors := __src.priors,
-        driveBy := __src.driveBy, shotAtPersons := __src.shotAtPersons,
-        sameTransactionOrScheme := __src.sameTransactionOrScheme }) =
+      { injury := __src.injury, injuryMens := some Culpability.criminalNegligence, threatened := __src.threatened,
+        threatMens := __src.threatMens, threatPerceived := __src.threatPerceived, contact := __src.contact,
+        contactMens := __src.contactMens, knewContactOffensive := __src.knewContactOffensive, weapon := __src.weapon,
+        victim := __src.victim, actor := __src.actor, priors := __src.priors, driveBy := __src.driveBy,
+        shotAtPersons := __src.shotAtPersons, sameTransactionOrScheme := __src.sameTransactionOrScheme }) =
     PE.AssaultGrading.Outcome.offense Grade.stateJail`
   — dated rule: checked against the text in force on 2003-07-29; the 73 later amendments to its sections are accounted for
   — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 25.07; 2007-05-11 S.B. 584: PE 25.07; 2007-09-01 H.B. 184: PE 22.06; 2008-01-01 H.B. 3692: PE 25.07; and 29 more
@@ -81,7 +79,7 @@ Facts as formalized:
               disfigurement := false,
               brainOrSpineInjury := false,
               vegetativeOrParalysis := false },
-  injuryMens := some (TxLaw.Rules.PE.AssaultGrading.Mens.intentional),
+  injuryMens := some (TxLaw.Rules.Culpability.intentional),
   threatened := false,
   threatMens := none,
   threatPerceived := true,

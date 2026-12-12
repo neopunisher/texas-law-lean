@@ -39,7 +39,7 @@ Facts as formalized:
               disfigurement := false,
               brainOrSpineInjury := false,
               vegetativeOrParalysis := false },
-  injuryMens := some (TxLaw.Rules.PE.AssaultGrading.Mens.intentional),
+  injuryMens := some (TxLaw.Rules.Culpability.intentional),
   threatened := false,
   threatMens := none,
   threatPerceived := true,

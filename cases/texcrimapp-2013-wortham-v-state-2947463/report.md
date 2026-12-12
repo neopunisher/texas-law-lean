@@ -106,7 +106,7 @@ Facts as formalized:
               disfigurement := false,
               brainOrSpineInjury := false,
               vegetativeOrParalysis := false },
-  injuryMens := some (TxLaw.Rules.PE.AssaultGrading.Mens.knowing),
+  injuryMens := some (TxLaw.Rules.Culpability.knowing),
   threatened := false,
   threatMens := none,
   threatPerceived := true,

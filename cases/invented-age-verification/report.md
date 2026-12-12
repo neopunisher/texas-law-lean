@@ -55,7 +55,7 @@ Facts as formalized:
 ```
 ```lean
 -- buttonGate : Gate
-{ routes := [TxLaw.Rules.CP.AgeVerification.Method.selfDeclaration], refusesUnder18 := true }
+{ routes := [TxLaw.Rules.CP.AgeVerification.Method.selfDeclaration], admitsFromAge := 18 }
 ```
 ```lean
 -- committed : Day
@@ -73,6 +73,7 @@ date 2025 10 1
 | `AgeVerification.siteExempt` | `false` | § 129B.005(a)–(b). |
 | `AgeVerification.s129B002a` | `true` | § 129B.002(a): the website "shall use reasonable age verification methods". |
 | `AgeVerification.siteMustVerifyOn` | `some true` | Does the website have to verify age on `d`? (a) reads the same in both texts. |
+| `AgeVerification.Gate.refusesUnder18` | `true` | § 129B.002(a), (a-1): the methods are used "to verify that an individual attempting to access the material is 18 years of age or older". |
 | `AgeVerification.complies` | `false` | The entity "shall require an individual to" do (b)(1) or (b)(2), and verify that the individual is 18 or older. One unlisted way through means the individual is not required to use a listed one. |
 | `AgeVerification.s129B003bSiteOn` | `some true` | § 129B.003(b)'s own reach on `d`. |
 | `AgeVerification.siteViolatesOn` | `some true` | Is the website operating in violation of the verification requirement on `d`? |

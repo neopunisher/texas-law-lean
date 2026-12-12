@@ -17,12 +17,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — the rules give `some true`; the rejected result was `some false`
 - ✓ proved: The court of appeals' part-by-part test comes out the other way on the same report  
   `partByPart report = false ∧ implicates report = some true`
-- ✓ proved: It is a report: it qualifies to be cured  
+- ◌ stale, holds under today's text: It is a report: it qualifies to be cured  
   `isHealthCareLiabilityClaim cantu.claim = true ∧ curableReports cantu = [served]`
-  — other cited sections amended since: 2021-09-01 S.B. 232: CP 74.353
-- ✓ proved: Taken as tying no breach to him (the Court: "perhaps"), it is not yet adequate  
+  — amended since 2020-01-02 and not accounted for: 2021-05-15 H.B. 2536: FA 161.001; 2021-09-01 H.B. 1578: CP 38.001; 2021-09-01 S.B. 232: CP 74.351; 2021-09-01 H.B. 2924: FA 161.001; 2021-09-01 H.B. 375: FA 161.001; 2021-09-01 H.B. 567: FA 161.001; and 7 more
+  — other cited sections amended since: 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014, CP 74.353; 2023-09-01 H.B. 4595: CP 51.014; and 4 more
+- ◌ stale, holds under today's text: Taken as tying no breach to him (the Court: "perhaps"), it is not yet adequate  
   `isAdequate cantu = false`
-  — other cited sections amended since: 2021-09-01 S.B. 232: CP 74.353
+  — amended since 2020-01-02 and not accounted for: 2021-05-15 H.B. 2536: FA 161.001; 2021-09-01 H.B. 1578: CP 38.001; 2021-09-01 S.B. 232: CP 74.351; 2021-09-01 H.B. 2924: FA 161.001; 2021-09-01 H.B. 375: FA 161.001; 2021-09-01 H.B. 567: FA 161.001; and 7 more
+  — other cited sections amended since: 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014, CP 74.353; 2023-09-01 H.B. 4595: CP 51.014; and 4 more
 - ✓ proved: Had he objected in time, a thirty-day extension was available  
   `dispose
     (let __src := cantu;
@@ -31,21 +33,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       defendantIs := __src.defendantIs, reports := __src.reports, objected := some (date 2020 3 9),
       cureDeadline := __src.cureDeadline, decided := __src.decided }) =
   Disposition.extensionAvailable`
-  — dated rule: checked against the text in force on 2020-01-02; the 1 later amendments to its sections are accounted for
-  — other cited sections amended since: 2021-09-01 S.B. 232: CP 74.353
-- ✓ proved: He did not object, so on the statute's waiver clause the motion had to be denied anyway  
+  — dated rule: checked against the text in force on 2020-01-02; the 22 later amendments to its sections are accounted for
+  — other cited sections amended since: 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014, CP 74.353; 2023-09-01 H.B. 4595: CP 51.014; and 3 more
+- ◌ stale, holds under today's text: He did not object, so on the statute's waiver clause the motion had to be denied anyway  
   `objectionsWaived cantu = true ∧ dispose cantu = Disposition.motionDenied`
-  — other cited sections amended since: 2021-09-01 S.B. 232: CP 74.353
-- ✓ rejected by the court; the rules agree: Court of appeals: dismissal with prejudice, with fees  
+  — amended since 2020-01-02 and not accounted for: 2021-05-15 H.B. 2536: FA 161.001; 2021-09-01 H.B. 1578: CP 38.001; 2021-09-01 S.B. 232: CP 74.351; 2021-09-01 H.B. 2924: FA 161.001; 2021-09-01 H.B. 375: FA 161.001; 2021-09-01 H.B. 567: FA 161.001; and 7 more
+  — other cited sections amended since: 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014, CP 74.353; 2023-09-01 H.B. 4595: CP 51.014; and 4 more
+- ◌ stale, holds under today's text: Court of appeals: dismissal with prejudice, with fees  
   `dispose cantu = Disposition.dismissedWithFees`
   — the rules give `CP.CommonClaims.Disposition.motionDenied`; the rejected result was `CP.CommonClaims.Disposition.dismissedWithFees`
-  — other cited sections amended since: 2021-09-01 S.B. 232: CP 74.353
-- ✓ proved: The order granting an extension for a served report is not appealable  
+  — amended since 2020-01-02 and not accounted for: 2021-05-15 H.B. 2536: FA 161.001; 2021-09-01 H.B. 1578: CP 38.001; 2021-09-01 S.B. 232: CP 74.351; 2021-09-01 H.B. 2924: FA 161.001; 2021-09-01 H.B. 375: FA 161.001; 2021-09-01 H.B. 567: FA 161.001; and 7 more
+  — other cited sections amended since: 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014, CP 74.353; 2023-09-01 H.B. 4595: CP 51.014; and 4 more
+- ◌ stale, holds under today's text: The order granting an extension for a served report is not appealable  
   `appealableByRight order = false`
-- ✓ rejected by the court; the rules agree: Court of appeals: it had jurisdiction of the appeal  
+  — amended since 2020-01-02 and not accounted for: 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; 2023-09-01 H.B. 4595: CP 51.014; 2023-09-01 S.B. 1603: CP 51.014; 2025-09-01 H.B. 40: CP 51.014; and 1 more
+- ◌ stale, holds under today's text: Court of appeals: it had jurisdiction of the appeal  
   `appealableByRight order = true`
   — the rules give `false`; the rejected result was `true`
-- ✓ proved: Had no report been served at all, the denial would have been appealable  
+  — amended since 2020-01-02 and not accounted for: 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; 2023-09-01 H.B. 4595: CP 51.014; 2023-09-01 S.B. 1603: CP 51.014; 2025-09-01 H.B. 40: CP 51.014; and 1 more
+- ◌ stale, holds under today's text: Had no report been served at all, the denial would have been appealable  
   `appealableByRight
     (let __src := order;
     { signed := __src.signed, actionFiled := __src.actionFiled, court := __src.court, familyCode := __src.familyCode,
@@ -53,6 +59,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       extensionGranted := __src.extensionGranted, ordersDemandedRelief := __src.ordersDemandedRelief,
       operatesPendingSuit := __src.operatesPendingSuit }) =
   true`
+  — amended since 2020-01-02 and not accounted for: 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; 2023-09-01 H.B. 4595: CP 51.014; 2023-09-01 S.B. 1603: CP 51.014; 2025-09-01 H.B. 40: CP 51.014; and 1 more
 
 ## TxLaw.Precedent.ExpertReport
 
@@ -110,7 +117,7 @@ Facts as formalized:
 | `CommonClaims.dispose` | `CP.CommonClaims.Disposition.motionDenied` | What the court must or may do with a motion under (b), (c) and (l). |
 | `CommonClaims.feesToDefendant` | `false` | (b): the court "shall, subject to Subsection (c), enter an order that" both "awards ... reasonable attorney's fees and costs" (1) and "dismisses the claim" with prejudice (2): fees are mandatory with dismissal. |
 
-**Amended since 2020-01-02** (the claim was filed (assumed)); rows that take no date read today's text: 2021-09-01 S.B. 232: CP 74.353
+**Amended since 2020-01-02** (the claim was filed (assumed)); rows that take no date read today's text: 2021-05-15 H.B. 2536: FA 161.001; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 H.B. 1578: CP 38.001; 2021-09-01 S.B. 232: CP 51.014, CP 74.351, CP 74.353; 2021-09-01 H.B. 2924: FA 161.001; 2021-09-01 H.B. 375: FA 161.001; 2021-09-01 H.B. 567: FA 161.001; 2023-09-01 H.B. 4595: CP 51.014, FA 161.001; 2023-09-01 S.B. 1603: CP 51.014; 2023-09-01 H.B. 446: CP 74.001; 2023-09-01 S.B. 2171: CP 74.351; and 7 more
 
 Open questions these results assume an answer to:
 
@@ -181,6 +188,8 @@ Facts as formalized:
 | `AppellateJurisdiction.b_staysTrial` | `false` | (b), first sentence: an appeal under (a), "other than an appeal under Subsection (a)(4) or in a suit brought under the Family Code, stays the commencement of a trial". There was no stay before June 20, 1997; the (a)(4) exception dates from September 1, 2001 and the Family Code one from 2013. |
 | `AppellateJurisdiction.b_staysAll` | `false` | (b), second sentence: "An interlocutory appeal under Subsection (a)(3), (5), (8), or (12) also stays all other proceedings". |
 | `AppellateJurisdiction.b_appealsCourtMayLiftStay` | `false` | May the court of appeals lift the statutory stay so the trial court can act? No (*In re Geomet Recycling*, 578 S.W.3d 82 (Tex. 2019)). |
+
+**Amended since 2020-01-02** (the claim was filed (assumed)); rows that take no date read today's text: 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; 2023-09-01 H.B. 4595: CP 51.014; 2023-09-01 S.B. 1603: CP 51.014; 2025-09-01 H.B. 40: CP 51.014; 2025-09-01 H.B. 45: CP 51.014
 
 Open questions these results assume an answer to:
 
