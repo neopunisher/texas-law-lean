@@ -198,7 +198,7 @@ the next 1 January. -/
 theorem year_is_365_or_366_days (y : Nat) (hy : 1 ≤ y) :
     date (y + 1) 1 1 = (date y 1 1).plus (365 + if isLeapYear y then 1 else 0) := by
   obtain ⟨k, rfl⟩ : ∃ k, y = k + 1 := ⟨y - 1, by omega⟩
-  simp only [date, Day.plus, isLeapYear, Day.mk.injEq]
+  simp only [date, Day.plus, isLeapYear, LawCore.Day.mk.injEq]
   by_cases h400 : (k + 1) % 400 = 0
   · have : (k + 1) % 100 = 0 ∧ (k + 1) % 4 = 0 := by omega
     simp [h400, this]
@@ -213,7 +213,7 @@ theorem year_is_365_or_366_days (y : Nat) (hy : 1 ≤ y) :
 every year, leap or not: June 30 to July 15, December 31 to January 15. -/
 theorem semiannual_due_15_days_after_close (y : Nat) (p : Prior) :
     (s063b y p).due = (s063b y p).last.plus 15 ∧ (s063c y p).due = (s063c y p).last.plus 15 := by
-  simp only [s063b, s063c, date, Day.plus, Day.mk.injEq]
+  simp only [s063b, s063c, date, Day.plus, LawCore.Day.mk.injEq]
   constructor <;> simp <;> omega
 
 /-- The two named periods meet: July 1 is the day after June 30, and January 1
@@ -229,7 +229,7 @@ theorem semiannual_periods_meet (y : Nat) (t : Day) :
       (s063b (y + 1) { treasurerFiled := t, lastCovered := some (s063c y {}).last }).first
         = (s063c y {}).last.plus 1) := by
   simp only [s063b, s063c, asApplicable, Prior.dayAfterLast, date, Day.plus, Day.le_def,
-    Day.mk.injEq]
+    LawCore.Day.mk.injEq]
   constructor <;> intro ht <;> simp at ht ⊢ <;> omega
 
 /-- **"January 15" names no year.** Read as January 15 of the same year, the
@@ -238,7 +238,7 @@ why `s063c` takes the next year. (Years from 1: a `Day` cannot name a January
 before 1 March of year 0.) -/
 theorem jan15_same_year_is_too_early (y : Nat) (hy : 1 ≤ y) : date y 1 15 < date y 7 1 := by
   have h := year_is_365_or_366_days y hy
-  simp only [date, Day.plus, Day.lt_def, Day.mk.injEq] at h ⊢
+  simp only [date, Day.plus, Day.lt_def, LawCore.Day.mk.injEq] at h ⊢
   simp at h ⊢
   omega
 
@@ -292,7 +292,7 @@ only 2 days after under (c) and (e). -/
 theorem due_after_close (e : Election) (runoff : Day) (h : 40 ≤ e.day.n) (hr : 10 ≤ runoff.n) :
     (s064b e).due = (s064b e).last.plus 10 ∧ (s064c e).due = (s064c e).last.plus 2 ∧
     (s064e e.day runoff).due = (s064e e.day runoff).last.plus 2 := by
-  simp only [s064b, s064c, s064e, Day.minus, Day.plus, Day.mk.injEq]
+  simp only [s064b, s064c, s064e, Day.minus, Day.plus, LawCore.Day.mk.injEq]
   omega
 
 /-- **The runoff period does not overlap the eight-day period; it begins the next

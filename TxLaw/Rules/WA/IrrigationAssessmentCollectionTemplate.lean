@@ -426,7 +426,7 @@ theorem delinquency_date_monotone (d e : Day) (h : d ≤ e) :
   have hskip := firstOffset_skips d 1 31 (e.n + firstOffset e 1 31 - d.n) (by omega) (by omega)
   have hfound := firstOffset_found e 1 31 (by omega)
   have heq : d.plus (e.n + firstOffset e 1 31 - d.n) = e.plus (firstOffset e 1 31) := by
-    simp only [Day.plus, Day.mk.injEq]; omega
+    simp only [Day.plus, LawCore.Day.mk.injEq]; omega
   exact hskip (heq ▸ hfound)
 
 /-- The search lands on the first of the month after: the last day of a month,
@@ -462,7 +462,7 @@ theorem by_readings_differ_only_on_first_day (due d : Day) :
   generalize firstOfNextMonth due = f
   obtain ⟨n⟩ := d
   obtain ⟨m⟩ := f
-  simp only [Day.le_def, Day.lt_def, ne_eq, decide_eq_decide, Day.mk.injEq]
+  simp only [Day.le_def, Day.lt_def, ne_eq, decide_eq_decide, LawCore.Day.mk.injEq]
   omega
 
 /-- The witness: due January 10, on February 1 the chosen reading (and

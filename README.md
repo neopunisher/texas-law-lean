@@ -11,6 +11,11 @@ turn every section into structural data, then prove that each cross-reference
 points at something that exists, and list the ones that do not. This is
 independent work from the Texas Legislature's own files.
 
+The definitions this shares with those projects (lookup by position, label
+keys, dates, cents, open questions of case law) come from
+[lean-law-core](https://github.com/CarterCole/lean-law-core), and the main
+results are also stated in its terms (`*_core` in `TxLaw/Check.lean`).
+
 Not legal advice. Check the official text.
 
 Everything ambiguous, missing or left to do, including what a lawyer should

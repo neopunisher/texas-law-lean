@@ -2,5 +2,10 @@ name = "TxLaw"
 version = "0.1.0"
 defaultTargets = ["TxLaw"]
 
+[[require]]
+name = "lean-law-core"
+git = "https://github.com/CarterCole/lean-law-core"
+rev = "main"
+
 [[lean_lib]]
 name = "TxLaw"

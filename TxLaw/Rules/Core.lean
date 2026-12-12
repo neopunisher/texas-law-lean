@@ -11,8 +11,9 @@ than define its own.
 
 namespace TxLaw.Rules
 
-/-- Money in cents, so "$100 or more" and "less than $100" meet exactly. `$100` is `100_00`. -/
-abbrev Cents := Nat
+-- Money in cents, so "$100 or more" and "less than $100" meet exactly.
+-- `$100` is `100_00`. From `lean-law-core`.
+export LawCore (Cents)
 
 /-! ## Dates
 
@@ -20,55 +21,18 @@ The law changes, and a case is governed by the text in force on some date
 (for an offense, usually the day it was committed). A `Day` is a calendar day,
 so a rule can take one and pick the version of the text in force on it. -/
 
-/-- A calendar day, numbered from 1 March of year 0 (proleptic Gregorian), so
-every date a statute or case names is one. Only differences and order matter;
-write one as `date 2015 9 1`. -/
-structure Day where
-  n : Nat
-  deriving DecidableEq
+-- `Day`, `date y m d`, `Day.ymd` and `Day.weekday` come from `lean-law-core`:
+-- a calendar day numbered from 1 March of year 0, which the kernel computes with.
+export LawCore (Day date)
 
-instance : LE Day := ⟨fun a b => a.n ≤ b.n⟩
-instance : LT Day := ⟨fun a b => a.n < b.n⟩
-instance (a b : Day) : Decidable (a ≤ b) := inferInstanceAs (Decidable (a.n ≤ b.n))
-instance (a b : Day) : Decidable (a < b) := inferInstanceAs (Decidable (a.n < b.n))
-
-/-- The day `y`-`m`-`d` (days-from-civil, H. Hinnant, with the year starting in March). -/
-def date (y m d : Nat) : Day :=
-  let y' := if m ≤ 2 then y - 1 else y
-  let era := y' / 400
-  let yoe := y' - era * 400
-  let mp := (m + 9) % 12
-  let doy := (153 * mp + 2) / 5 + d - 1
-  let doe := yoe * 365 + yoe / 4 - yoe / 100 + doy
-  ⟨era * 146097 + doe⟩
-
-/-- Year, month and day of a `Day` (civil-from-days, the inverse of `date`). -/
-def Day.ymd (x : Day) : Nat × Nat × Nat :=
-  let z := x.n
-  let era := z / 146097
-  let doe := z - era * 146097
-  let yoe := (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
-  let doy := doe - (365 * yoe + yoe / 4 - yoe / 100)
-  let mp := (5 * doy + 2) / 153
-  let d := doy - (153 * mp + 2) / 5 + 1
-  let m := if mp < 10 then mp + 3 else mp - 9
-  let y := yoe + era * 400 + (if m ≤ 2 then 1 else 0)
-  (y, m, d)
-
-/-- Day of the week, Monday `0` to Sunday `6`. (1 March of year 0 was a Wednesday.) -/
-def Day.weekday (x : Day) : Nat := (x.n + 2) % 7
+-- So a rules file can still name `Day.weekday` and `Day.ymd` (in `simp only [...]`,
+-- say): `Day` alone is an alias, and Lean does not look through it for a longer name.
+namespace Day
+export LawCore.Day (weekday ymd)
+end Day
 
 example : (date 2000 1 1).weekday = 5 := by decide   -- a Saturday
-example : (date 2026 12 11).weekday = 4 := by decide -- a Friday
-
-/-- Shown as the expression that makes it: `date 2015 9 1`. -/
-instance : Repr Day where
-  reprPrec x _ := let (y, m, d) := x.ymd; s!"date {y} {m} {d}"
-
 example : (date 2015 9 1).n - (date 2000 1 1).n = 5722 := by decide
-example : (date 1974 1 1).ymd = (1974, 1, 1) := by decide
-example : (date 1900 3 1).ymd = (1900, 3, 1) := by decide
-example : (date 2015 9 1).ymd = (2015, 9, 1) := by decide
 example : (date 2024 2 29).ymd = (2024, 2, 29) := by decide
 
 /-! ### Calendar arithmetic
@@ -78,14 +42,20 @@ calendar of its own. What a statute says about counting (which day is the
 first, whether a weekend extends a period, what "a month" is) stays in the
 file that reads that statute. -/
 
-theorem Day.le_def (a b : Day) : a ≤ b ↔ a.n ≤ b.n := Iff.rfl
-theorem Day.lt_def (a b : Day) : a < b ↔ a.n < b.n := Iff.rfl
+theorem _root_.LawCore.Day.le_def (a b : Day) : a ≤ b ↔ a.n ≤ b.n := Iff.rfl
+theorem _root_.LawCore.Day.lt_def (a b : Day) : a < b ↔ a.n < b.n := Iff.rfl
 
 /-- The day `k` days after `d`. -/
-def Day.plus (d : Day) (k : Nat) : Day := ⟨d.n + k⟩
+def _root_.LawCore.Day.plus (d : Day) (k : Nat) : Day := ⟨d.n + k⟩
 
 /-- The day `k` days before `d`. -/
-def Day.minus (d : Day) (k : Nat) : Day := ⟨d.n - k⟩
+def _root_.LawCore.Day.minus (d : Day) (k : Nat) : Day := ⟨d.n - k⟩
+
+-- `Day` is `LawCore.Day`, so these are declared in its namespace, where `d.plus 3`
+-- looks. The aliases let a rules file still name them `Day.plus`, `Day.le_def`.
+namespace Day
+export LawCore.Day (le_def lt_def plus minus)
+end Day
 
 /-- Days from `a` to `b`; `0` if `b` is not after `a`. -/
 def daysBetween (a b : Day) : Nat := b.n - a.n
@@ -120,20 +90,24 @@ where
 /-- The first day from `d` on that is not `closed`, looking at most `fuel` days
 ahead. With `closed` a weekend or holiday this is the usual "extended to
 include the next day that is not a Saturday, Sunday, or legal holiday". -/
-def Day.rollPast (closed : Day → Bool) (d : Day) : (fuel : Nat := 31) → Day
+def _root_.LawCore.Day.rollPast (closed : Day → Bool) (d : Day) : (fuel : Nat := 31) → Day
   | 0 => d
-  | k + 1 => if closed d then Day.rollPast closed (d.plus 1) k else d
+  | k + 1 => if closed d then LawCore.Day.rollPast closed (d.plus 1) k else d
 
 /-- Rolling forward never moves a day back. -/
-theorem Day.le_rollPast (closed : Day → Bool) (d : Day) (fuel : Nat) :
+theorem _root_.LawCore.Day.le_rollPast (closed : Day → Bool) (d : Day) (fuel : Nat) :
     d ≤ d.rollPast closed fuel := by
   induction fuel generalizing d with
   | zero => exact Nat.le_refl _
   | succ k ih =>
-    simp only [Day.rollPast]
+    simp only [LawCore.Day.rollPast]
     split
     · exact Nat.le_trans (Nat.le_succ d.n) (ih (d.plus 1))
     · exact Nat.le_refl _
+
+namespace Day
+export LawCore.Day (rollPast le_rollPast)
+end Day
 
 def isLeapYear (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
 
@@ -292,19 +266,14 @@ and no other theorem may use one of these.
 here depends on it. When case law comes in, each stub is replaced by a citation
 and either kept as the reading the courts adopted or rewritten. -/
 
-/-- A question of interpretation the text does not settle. -/
-structure OpenQuestion where
-  /-- The sections the question is about. -/
-  sections : List (Code × String)
-  /-- The question, in plain words. -/
-  question : String
-  /-- The answer the file's definitions assume. -/
-  assumed : String
+/-- A question of interpretation the text does not settle: the sections it
+is about, the question in plain words, and the answer the file's definitions
+assume. `lean-law-core`'s `OpenQuestion`, over Texas citations. -/
+abbrev OpenQuestion := LawCore.OpenQuestion (Code × String)
 
-/-- `Settled q`: Texas courts have answered `q` the way `q.assumed` says.
-Opaque: it can only be proved by citing case law, which this project does not
-have yet. -/
-opaque Settled : OpenQuestion → Prop
+-- `Settled q`: Texas courts have answered `q` the way `q.assumed` says.
+-- Opaque (`LawCore.Settled`): it can only be proved by citing case law.
+export LawCore (Settled)
 
 /-! ### Answers from Texas courts
 

@@ -355,7 +355,7 @@ def Weekday.next : Weekday → Weekday
 theorem Weekday.prev_next (w : Weekday) : w.next.prev = w := by cases w <;> rfl
 
 /-- The weekday of a calendar day (`Day.weekday`: Monday `0` to Sunday `6`). -/
-def _root_.TxLaw.Rules.Day.toWeekday (d : Day) : Weekday :=
+def _root_.LawCore.Day.toWeekday (d : Day) : Weekday :=
   match d.weekday with
   | 0 => .monday | 1 => .tuesday | 2 => .wednesday | 3 => .thursday
   | 4 => .friday | 5 => .saturday | _ => .sunday

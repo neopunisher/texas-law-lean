@@ -548,7 +548,7 @@ theorem last_day_two_ways (c : Day) (len : Nat) (t : Day) (hl : 0 < len) :
   obtain ⟨c⟩ := c
   obtain ⟨t⟩ := t
   simp only [suspendedOn, Day.plus, Day.le_def, Day.lt_def, Bool.and_eq_true, decide_eq_true_eq,
-    Bool.and_eq_false_iff, decide_eq_false_iff_not, Day.mk.injEq]
+    Bool.and_eq_false_iff, decide_eq_false_iff_not, LawCore.Day.mk.injEq]
   omega
 
 /-- Nothing is suspended in the ten days after conviction; the suspension is in

@@ -69,8 +69,8 @@ unsafe def dumpCaseLaw : CommandElabM Unit := do
       ags := ags.push <| Json.mkObj [("name", n.toString), ("question", qn.toString),
         ("module", moduleOf env n), ("citation", citation), ("opinion", opinion),
         ("words", words), ("holding", holding), ("agrees", agrees), ("currency", currency)]
-    else if ty.isAppOfArity ``Settled 1 then
-      let qn := (ty.getArg! 0).constName?.getD .anonymous
+    else if ty.isAppOfArity ``Settled 2 then  -- `LawCore.Settled {R} q`
+      let qn := (ty.getArg! 1).constName?.getD .anonymous
       stubs := stubs.push <| Json.mkObj [("name", n.toString), ("question", qn.toString),
         ("module", moduleOf env n)]
   IO.FS.createDirAll "data/derived/caselaw"

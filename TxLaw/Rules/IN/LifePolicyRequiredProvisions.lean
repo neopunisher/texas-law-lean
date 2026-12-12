@@ -604,7 +604,7 @@ theorem conjunction_matters (d₀ : Day) (h₀ : (Date.ofDay d₀).valid = true)
   have h1 := (calendar_bounds _ h₀).2.2.1
   have h2 := (calendar_bounds _ h₂₀).2.1
   have hc : a_clock d₀ (d₀.plus 20) = d₀.plus 20 := by
-    simp only [a_clock, Day.plus, Day.mk.injEq]; omega
+    simp only [a_clock, Day.plus, LawCore.Day.mk.injEq]; omega
   rw [hc]
   simp only [a_timely, a_lastDay, decide_eq_false_iff_not, decide_eq_true_eq, Day.le_def]
   simp only [Day.plus] at *

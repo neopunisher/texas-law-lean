@@ -68,8 +68,8 @@ unsafe def catalog : MetaM Unit := do
       let .defnInfo ci ← getConstInfo n | continue
       if ci.type.isConstOf ``TxLaw.Rules.OpenQuestion then
         qs := qs.push (Json.mkObj [("name", n.toString),
-          ("question", ← evalStr (mkApp (mkConst ``TxLaw.Rules.OpenQuestion.question) (mkConst n))),
-          ("assumed", ← evalStr (mkApp (mkConst ``TxLaw.Rules.OpenQuestion.assumed) (mkConst n)))])
+          ("question", ← evalStr (← mkAppM ``LawCore.OpenQuestion.question #[mkConst n])),
+          ("assumed", ← evalStr (← mkAppM ``LawCore.OpenQuestion.assumed #[mkConst n]))])
         continue
       if lastString n == "cites" || lastString n == "versioned" then
         let s ← evalStr (← mkAppM ``reprStr #[mkConst n])
