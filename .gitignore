@@ -10,3 +10,4 @@ __pycache__/
 /video/noise/thumb-*.png
 /tools/workbench/.venv/
 /data/derived/rdf/
+/site/

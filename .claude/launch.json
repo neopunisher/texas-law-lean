@@ -22,6 +22,18 @@
         "8770"
       ],
       "port": 8770
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "-d",
+        "site"
+      ],
+      "port": 8766
     }
   ]
 }
