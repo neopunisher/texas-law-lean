@@ -92,9 +92,10 @@ Every verdict is in `reviewed-candidates.csv`.
 |---|---|---|---|---|
 | Ladder faults | 12 | 12 | 8, in 4 sections | 4 |
 | Impossible ranges | 1 | 1 | 0 | 1 |
-| Comparator conflicts: gap at the figure | 100 | 100 | 49, and 2 open | 49 |
+| Comparator conflicts: gap at the figure | 100 | 100 | 48, and 2 open | 50 |
 | Comparator conflicts: both sides include the figure | 127 | 127 | 10, in 8 sections | 117 |
-| Comparator conflicts: same side, or mixed | 220 | 0 | not read, not reported | |
+| Comparator conflicts: same side, inclusive and exclusive | 167 | 167 | 20 | 147, of which 32 worded differently |
+| Comparator conflicts: mixed (three or more comparators) | 53 | 53 | 6 | 47, of which 3 worded differently |
 | Definitions: one term, two wordings, one scope | 21 | 21 | 19 | 2 |
 
 The "both sides" rows were read in two passes: a random 30 first (4 confirmed;
@@ -104,6 +105,26 @@ figures for different things (the fine for a first offense "not more than
 $500" and for a second "not less than $500") and 15 are one measure where the
 two rules agree at the figure (a due date "not later than the 30th day" and an
 alternative date "no earlier than the 30th day").
+
+The "same side" rows pair an inclusive wording with an exclusive one ("not
+later than the 30th day" and "before the 30th day"). All 167 and all 53 "mixed"
+rows were read, the mixed ones occurrence by occurrence. A row is confirmed
+only where the two wordings are two parts of one rule, so that the figure
+itself is treated two ways: a deadline "not later than" a day whose
+consequence falls on what is not done "before" it (12 rows), a definition and
+the rule that uses it (4), bands that leave the figure out (5), and five
+others. 35 rows are "worded differently": one measure in two separate rules,
+inclusive in one and exclusive in the other (a child "younger than 26" and a
+ward "26 years of age or younger"), which is a difference and not shown to be
+a conflict. Of the rest, 69 agree at the figure ("may not exceed 75 cents" and
+"if less than 75 cents") and 90 set figures for different things.
+
+Reading those rows showed that one earlier verdict was wrong. Utilities Code
+§ 34.0104(i) had been confirmed as a gap ("before the third anniversary" and
+"after the third anniversary"); the second "after" says when the commission
+may act, and a project completed on the anniversary is under (i)(2). The other
+48 confirmed gap rows were then read a second time and stand. So of 49
+verdicts of "confirmed" re-read, one was wrong (2%).
 
 ## What the parser still misses
 
