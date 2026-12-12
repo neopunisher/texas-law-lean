@@ -1,0 +1,53 @@
+name: lake build
+
+# What this checks: `lake build` of the default target, `TxLaw`, which imports
+# every module under TxLaw/ (the corpus, the reference checks, the rules blocks,
+# Houston, Harris County and the case harness). The kernel rechecks them all
+# from the committed Lean files.
+#
+# What it does not check:
+#   - cases/*/Case.lean, which are outside the Lake library (tools/case.py
+#     compiles them);
+#   - that the committed Lean files match the official text: nothing here
+#     fetches the sources or reruns the generators (see "Reproduce" in the
+#     README);
+#   - the Python tools, including the `sorry` rule in tools/check_rules.py.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      # A few modules need several GB each (measured on macOS:
+      # Rules/Houston/Ch47StormWater 11 GB, Check/SD 8 GB, Houston/Check 6 GB),
+      # and Lake runs one module per core. Swap covers the case where they
+      # overlap on a 16 GB runner.
+      - name: Add swap
+        run: |
+          sudo fallocate -l 12G /mnt/build.swap
+          sudo chmod 600 /mnt/build.swap
+          sudo mkswap /mnt/build.swap
+          sudo swapon /mnt/build.swap
+          free -h
+
+      # Installs the toolchain in `lean-toolchain`, restores .lake from the
+      # Actions cache, runs `lake build` and saves the cache.
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: true
