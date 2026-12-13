@@ -497,7 +497,7 @@ def q0 : List Quantity := [
   ⟨35, 3, 0x36322e3034, .date, 19530101, 1, .eq, "on January 1, 1953"⟩,
   ⟨35, 4, 0x36322e3035, .years, 2, 1, .ge, "at least two years"⟩,
   ⟨35, 9, 0x36322e313232, .volume, 225000, 1, .le, "not exceed 225,000 barrels"⟩,
-  ⟨35, 9, 0x36322e313232, .volume, 288, 1, .none, "288 fluid ounces"⟩,
+  ⟨35, 9, 0x36322e313232, .rate, 288, 1, .none, "288 fluid ounces of malt beverages per calendar day"⟩,
   ⟨35, 9, 0x36322e313232, .volume, 5000, 1, .le, "not exceed 5,000 barrels"⟩,
   ⟨35, 9, 0x36322e313232, .date, 20170201, 1, .eq, "on February 1, 2017"⟩,
   ⟨35, 9, 0x36322e313232, .volume, 175000, 1, .le, "not exceed 175,000 barrels"⟩,

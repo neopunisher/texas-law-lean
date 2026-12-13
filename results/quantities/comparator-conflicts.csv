@@ -313,6 +313,7 @@ SD,8502.020,years,1,years after,both sides include the figure,<= >=,>=  at least
 SD,8502.020,date,2040-08-31,,"same side, inclusive and exclusive",< <=,"<=  on or before August 31, 2040 | <  prior to August 31, 2040",(e)(3) (e)(3)
 SD,8801.204,money,5000,dollars per violation,both sides include the figure,<= >=,"<=  not more than $5,000 for each violation | >=  $5,000 for each violation",(a)(2)(A) (a)(2)(B)(ii)
 SD,8802.1045,date,2007-09-01,,"same side, inclusive and exclusive",> >=,">  after September 1, 2007 | >=  on or after September 1, 2007",(b) (f)
+SD,8870.102,rate,10000,gallons per day,"same side, inclusive and exclusive",< <=,"<=  10,000 gallons per day or less | <  less than 10,000 gallons per day",(b)(1) (c)
 SD,9054.0204,percent,10,percent,"same side, inclusive and exclusive",> >=,>=  10 percent or more | >  more than a 10 percent,(c)(1) (c)(3)
 TX,6.26,days,90,days after,gap at the figure,< >,>  more than 90 days after | <  less than 90 days after,(f) (f)
 TX,11.13,percent,20,percent,both sides include the figure,<= >=,>=  at least 20 percent | <=  not exceed 20 percent,(d)(2) (n)
@@ -415,8 +416,8 @@ WA,35.013,years,1,anniversary of,mixed,< <= >,>  after the first anniversary | <
 WA,37.006,days,90,days,both sides include the figure,<= >=,<=  not more than 90 days | >=  at least 90 days,(f) (g)
 WA,37.006,days,180,days,both sides include the figure,<= >=,<=  not more than 180 days | >=  at least 180 days,(g) (h)
 WA,44.010,date,1953-01-01,,gap at the figure,< >,">  After January 1, 1953 | <  prior to January 1, 1953",(b)(2) (b)(3)
-WA,46.013,volume,3000,cubic feet,gap at the figure,< >,">  in excess of 3,000 cubic feet | <  less than 3,000 cubic feet", 
-WA,46.013,volume,1000,cubic feet,gap at the figure,< >,">  more than 1,000 cubic feet | <  below 1,000 cubic feet", 
+WA,46.013,rate,3000,cubic feet per second,mixed,< > >=,">=  3,000 cubic feet per second or more | >  in excess of 3,000 cubic feet per second | <  less than 3,000 cubic feet per second",  
+WA,46.013,rate,1000,cubic feet per second,gap at the figure,< >,">  more than 1,000 cubic feet per second | <  below 1,000 cubic feet per second", 
 WA,49.3076,years,20,years,"same side, inclusive and exclusive",> >=,>  more than 20 years | >=  at least 20 years,(a) (b)(2)
 WA,51.444,percent,25,percent,"same side, inclusive and exclusive",< <=,<=  not be more than 25 percent | <  less than 25 percent,(b) (c)
 WA,58.474,percent,25,percent,"same side, inclusive and exclusive",< <=,<=  not be more than 25 percent | <  less than 25 percent,(b) (c)

@@ -19,6 +19,8 @@ namespace TxLaw.Quantities
 inductive Kind where
   | money | percent | days | weeks | months | years | hours | age
   | distance | area | volume | weight | speed | population | count | fraction
+  /-- A physical figure over another: a pressure, a concentration, a flow. -/
+  | rate
   /-- A calendar date: `num` is year * 10000 + month * 100 + day. -/
   | date
   deriving DecidableEq, Repr

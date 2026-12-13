@@ -196,6 +196,23 @@ RATE = re.compile(r" (?:per|a|an|each|for each|for every) (day|month|year|week|h
                   r"barrel|pound|page|person|copy|vehicle|head|animal|foot|unit|occurrence|offense)\b", re.I)
 
 
+# a physical figure over another: a pressure, a concentration, a flow ("15 pounds per square inch")
+_NAMES = r"(?!(?:or|and|nor|in|on|at|for|by|from|to|more|less)\b)[a-z]+"
+OF_WHAT = rf"(?: of {_NAMES}(?: {_NAMES}){{0,2}}?)?"  # "gallons of water per minute"
+PER = re.compile(OF_WHAT + r" (?:per (?P<per>annum|calendar day|calendar year|square inch|square foot|square mile|cubic foot|cubic yard|cubic meter|"
+                 r"running foot|two milliliters|second|minute|hour|day|week|month|year|liter|milliliter|deciliter|"
+                 r"million|billion|thousand|gallon)|an? (?P<a>second|minute|hour|day|week|month|year))\b", re.I)
+# "200 milligrams of codeine per 100 milliliters": the second figure is a quantity of its own
+PER_SOME = re.compile(OF_WHAT + r" per (\d+(?:\.\d+)? (?:milliliters|grams|liters))\b", re.I)
+PHYSICAL = {"weight", "volume", "distance", "area", "speed"}
+MEASURED_COUNTS = {"kilobits", "megabits", "gigabits", "parts"}
+
+
+def as_rate(q, r):
+    q.kind = q.klass = "rate"
+    q.unit, q.end = f"{q.unit} per {(r.group('per') or r.group('a')).lower()}", r.end()
+
+
 def match_unit(text, pos):
     """The unit printed where a number ends: (kind, unit, end, 'or more' found before the unit)."""
     for kind, pat, how in UNITS:
@@ -315,7 +332,7 @@ ANCHOR_DIR = {"after": "after", "following": "after", "from": "after", "before":
               "preceding": "before", "prior to": "before", "of": "of"}
 ALLOWED = {
     "count": "MB", "fraction": "MEB", "population": "MOEB", "money": "MOWEB", "percent": "MOWEB",
-    "weight": "MOWEB", "area": "MOWEB", "volume": "MOWEB", "speed": "MOEB", "distance": "MOWDEB",
+    "weight": "MOWEB", "area": "MOWEB", "volume": "MOWEB", "speed": "MOEB", "distance": "MOWDEB", "rate": "MOWEB",
     "days": "MTOWEBA", "weeks": "MTOWEBA", "months": "MTOWEBA", "years": "MTOWEBA", "hours": "MTOWEBA",
     "age": "MAOTEB", "ordinal": "TCWB", "date": "TCB",
 }
@@ -574,7 +591,9 @@ NEGATED = re.compile(r"\b(?:(?:may|shall|must|can|will|does|do|did|is|are|was|we
                      # a "not" that opens an earlier comparator ("not less than 15 percent ... up to 50 percent")
                      # negates that figure only
                      r"(?! (?:to )?(?:be )?(?:less|more|fewer|greater|later|earlier|sooner|longer|shorter|older|"
-                     r"younger|higher|lower|exceed(?! by\b)|in excess)\b)(?P<rest>(?:, (?:[^,;:.\n]|(?<=\d)\.(?=\d))*,)?"
+                     r"younger|higher|lower|exceed(?! by\b)|in excess)\b)(?P<rest>(?:, (?:[^,;:.\n]|(?<=\d)\.(?=\d))*,"
+                     # "may not, before the 10th anniversary": one comma between the "not" and what it forbids
+                     r"|(?:(?<=may not)|(?<=shall not)|(?<=must not)|(?<=may, not)|(?<=cannot)),)?"
                      r"(?:[^,;:.\n]|(?<=\d)\.(?=\d))*"  # "under Section 408.027" does not end the clause
                      # "did not bill the carrier, as provided by Section 408.027, before the 95th day"
                      r"(?:, (?:as (?:provided|required|described|prescribed|authorized) (?:by|in|under)|under|"
@@ -789,6 +808,13 @@ def section_quantities(text, heading):
                 r = RATE.match(text, end)
                 if r:
                     q.unit, q.end = "dollars per " + r.group(1).lower(), r.end()
+            r = PER.match(text, end) if kind in PHYSICAL else None
+            if r:
+                as_rate(q, r)
+            elif kind in PHYSICAL and PER_SOME.match(text, end):
+                q.kind = q.klass = "rate"
+                q.unit = f"{unit} per {PER_SOME.match(text, end).group(1)}"
+            late = PER.match(text, POST.match(text, end).end()) if kind in PHYSICAL and POST.match(text, end) else None
             if kind == "years" and unit == "years" and not pin:
                 # "younger than 18 years", "the age of 18 years"
                 left = text[max(ls, s - 90):s]
@@ -796,16 +822,26 @@ def section_quantities(text, heading):
                 if AGE_LEFT.search(left) or (age and CORES[_core_of(age[0])][1] == "A"):
                     q.kind = q.klass = "age"
             finish(q, text, ls, pin, hyphen=text[e:e + 1] == "-")
+            if late and q.end == POST.match(text, end).end():  # "three pounds or less per thousand"
+                as_rate(q, late)
             force = None
             pos = max(pos, end)
         else:
             q, force = bare_number(text, m, value, s, e, ls, force)
+            if q is not None and q.kind == "count" and q.unit in MEASURED_COUNTS and PER.match(text, q.end):
+                as_rate(q, PER.match(text, q.end))  # "100 megabits per second", "50 parts per million"
         if q is None:
             continue
         add_note(q, note)
         out.append(q)
 
     out.sort(key=lambda q: q.num)
+    for i in range(len(out) - 2, -1, -1):  # "from 20 to 45 pounds per square inch": both ends are the rate
+        a, b = out[i], out[i + 1]
+        if b.kind == "rate" and a.kind in PHYSICAL and b.unit.startswith(a.unit + " per ") \
+                and re.fullmatch(r" (?:(?:nor|or|to|and|but) )?", text[a.end:b.start]):
+            a.kind = a.klass = "rate"
+            a.unit = b.unit
     whole, out = out, []
     for q in whole:
         p = out[-1] if out else None
@@ -1417,7 +1453,7 @@ def section_definitions(text, heading):
 Q_FIELDS = ["code", "section", "paragraph", "kind", "value", "unit", "op", "comparator", "anchor", "quote",
             "offset", "note"]
 LEAN_KINDS = ["money", "percent", "days", "weeks", "months", "years", "hours", "age", "distance", "area", "volume",
-              "weight", "speed", "population", "count", "fraction", "date"]
+              "weight", "speed", "rate", "population", "count", "fraction", "date"]
 LEAN_OPS = {"": "none", "<": "lt", "<=": "le", ">": "gt", ">=": "ge", "=": "eq", "!=": "ne"}
 
 

@@ -122,23 +122,24 @@ def byCode : List (Code × List Quantity) := [
 #guard total (byCode.map fun (_, qs) => countKind .years qs) == 13201
 #guard total (byCode.map fun (_, qs) => countKind .hours qs) == 1662
 #guard total (byCode.map fun (_, qs) => countKind .age qs) == 2654
-#guard total (byCode.map fun (_, qs) => countKind .distance qs) == 2327
+#guard total (byCode.map fun (_, qs) => countKind .distance qs) == 2324
 #guard total (byCode.map fun (_, qs) => countKind .area qs) == 495
-#guard total (byCode.map fun (_, qs) => countKind .volume qs) == 387
-#guard total (byCode.map fun (_, qs) => countKind .weight qs) == 577
-#guard total (byCode.map fun (_, qs) => countKind .speed qs) == 118
+#guard total (byCode.map fun (_, qs) => countKind .volume qs) == 328
+#guard total (byCode.map fun (_, qs) => countKind .weight qs) == 497
+#guard total (byCode.map fun (_, qs) => countKind .speed qs) == 116
+#guard total (byCode.map fun (_, qs) => countKind .rate qs) == 163
 #guard total (byCode.map fun (_, qs) => countKind .population qs) == 3312
-#guard total (byCode.map fun (_, qs) => countKind .count qs) == 12208
+#guard total (byCode.map fun (_, qs) => countKind .count qs) == 12189
 #guard total (byCode.map fun (_, qs) => countKind .fraction qs) == 1551
 #guard total (byCode.map fun (_, qs) => countKind .date qs) == 11178
 
 -- the count for each comparator
 #guard total (byCode.map fun (_, qs) => countOp .eq qs) == 2041
-#guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21360
+#guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21365
 #guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8194
-#guard total (byCode.map fun (_, qs) => countOp .le qs) == 23924
+#guard total (byCode.map fun (_, qs) => countOp .le qs) == 23930
 #guard total (byCode.map fun (_, qs) => countOp .lt qs) == 6900
-#guard total (byCode.map fun (_, qs) => countOp .none qs) == 26294
+#guard total (byCode.map fun (_, qs) => countOp .none qs) == 26283
 
 #guard total (byCode.map fun (_, qs) => qs.length) == 88713
 
