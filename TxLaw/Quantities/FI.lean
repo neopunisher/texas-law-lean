@@ -1742,7 +1742,7 @@ def q3 : List Quantity := [
   ⟨91, 4, 0x3335342e303035, .days, 45, 1, .none, "45 days"⟩,
   ⟨91, 4, 0x3335342e303035, .days, 45, 1, .none, "45 days"⟩,
   ⟨91, 4, 0x3335342e303035, .days, 45, 1, .gt, "after the 45th day"⟩,
-  ⟨91, 4, 0x3335342e303035, .days, 90, 1, .none, "90th day"⟩,
+  ⟨91, 4, 0x3335342e303035, .days, 90, 1, .gt, "90th day"⟩,
   ⟨91, 5, 0x3335342e303036, .days, 10, 1, .le, "not later than the 10th day after"⟩,
   ⟨91, 5, 0x3335342e303036, .days, 60, 1, .le, "not later than the 60th day after"⟩,
   ⟨91, 6, 0x3335342e303037, .money, 5, 1, .lt, "less than $5"⟩,

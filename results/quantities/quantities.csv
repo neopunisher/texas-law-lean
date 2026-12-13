@@ -6157,7 +6157,7 @@ CP,73.058,(a)(1),days,60,day,,,after,60th day after,441,
 CP,73.058,(a)(2),days,10,day,,,after,10th day after,494,
 CP,73.058,(b),days,20,day,<=,not later than the,after,not later than the 20th day after,706,
 CP,73.058,(b),days,30,day,<=,not later than the,after,not later than the 30th day after,984,
-CP,73.058,(b),days,30,day,,,after,30th day after,1089,
+CP,73.058,(b),days,30,day,<=,,after,30th day after,1089,'not later than the' carried across 'or'
 CP,73.058,(c),days,60,day,<=,not later than the,after,not later than the 60th day after,1424,
 CP,73.062,(a),days,30,day,<=,not later than the,after,not later than the 30th day after,215,
 CP,73.062,(b),days,11,day,>=,beginning on the,after,beginning on the 11th day after,422,
@@ -8130,7 +8130,7 @@ CR,62.055,(i),days,7,days,>,more than,,more than seven days,5629,
 CR,62.055,(i),days,30,days,,,,30-day,5792,
 CR,62.0551,(a),days,7,day,<=,not later than the later of the,after,not later than the later of the seventh day after,282,the later of
 CR,62.056,(a),days,7,day,<=,not later than the,after,not later than the seventh day after,476,
-CR,62.056,(a),days,10,day,,,after,10th day after,561,
+CR,62.056,(a),days,10,day,<=,,after,10th day after,561,'not later than the' carried across 'or'
 CR,62.056,(a),distance,1,miles,,,,one-mile,720,
 CR,62.057,(a),days,7,day,<=,Not later than the,after,Not later than the seventh day after,871,
 CR,62.057,(b),days,7,day,<=,Not later than the later of the,after,Not later than the later of the seventh day after,1331,the later of
@@ -8164,7 +8164,7 @@ CR,62.151,(1),days,30,days,>,exceeding,,exceeding 30 days,250,
 CR,62.153,(a),days,7,day,<=,Not later than the later of the,after,Not later than the later of the seventh day after,90,the later of
 CR,62.153,(c),days,7,day,<=,not later than the,after,not later than the seventh day after,1220,
 CR,62.201,(a),days,7,day,<=,not later than the,after,not later than the seventh day after,343,
-CR,62.201,(a),days,7,day,,,after,seventh day after,428,
+CR,62.201,(a),days,7,day,<=,,after,seventh day after,428,'not later than the' carried across 'or'
 CR,62.201,(a),distance,1,miles,,,,one-mile,590,
 CR,62.202,(a)(2),days,30,days,,,,30-day,643,
 CR,62.202,(a-1),days,30,days,,,,30-day,914,
@@ -8210,7 +8210,7 @@ CR,63.012,,days,14,days,<=,within,after,within 14 days after,181,
 CR,63.018,,days,10,working day,<=,not later than the,after,not later than the 10th working day after,406,
 CR,63.019,(a),age,11,years,<,under,,under 11 years of age,65,
 CR,63.019,(a)(3),days,30,day,<=,not later than the,after,not later than the 30th day after,594,
-CR,63.019,(a)(3),days,90,day,,,,90th day,647,
+CR,63.019,(a)(3),days,90,day,<=,,,90th day,647,'not later than the' carried across 'or'
 CR,63.019,(b),age,11,years,<,under,,under 11 years of age,985,
 CR,63.019,(b),days,31,day,<,before the,after,before the 31st day after,1179,
 CR,63.020,(a),age,11,years,<,under,,under 11 years of age,115,
@@ -13764,7 +13764,7 @@ EL,4.003,(b),days,10,day,<=,not later than the,before,not later than the 10th da
 EL,4.003,(f)(2),days,21,day,<=,not later than the,before,not later than the 21st day before,3291,
 EL,4.003,(f)(3),days,21,days,,,before,21 days before,3453,
 EL,4.007,,days,15,day,<=,Not later than the,before,Not later than the 15th day before,38,
-EL,4.007,,days,7,day,,,after,seventh day after,93,
+EL,4.007,,days,7,day,<=,,after,seventh day after,93,'Not later than the' carried across 'or'
 EL,4.008,(a),days,60,day,<=,not later than the,before,not later than the 60th day before,355,
 EL,4.008,(b),days,30,day,<=,not later than the,before,not later than the 30th day before,914,
 EL,4.009,(a),days,21,day,<=,Not later than the,before,Not later than the 21st day before,34,
@@ -13921,7 +13921,7 @@ EL,31.100,(d),money,75,dollars,>=,not be less than,,not be less than $75,1305,
 EL,31.121,,count,2,members,>=,or more,,Two or more members,47,
 EL,31.122,(a),hours,3,hours,>=,at least,,at least three hours,371,
 EL,31.122,(a)(1),days,50,day,<=,not later than the,before,not later than the 50th day before,491,
-EL,31.122,(a)(1),days,3,day,,,after,third day after,596,
+EL,31.122,(a)(1),days,3,day,<=,,after,third day after,596,'not later than the' carried across 'or'
 EL,31.122,(a)(2),days,40,day,>=,not earlier than the,after,not earlier than the 40th day after,714,
 EL,31.124,(b),hours,72,hours,<=,not later than,before,not later than 72 hours before,764,
 EL,31.126,(a)(1),money,1000,dollars,>=,or more,,"$1,000 or more",224,the clause is negated before the comparator
@@ -13957,11 +13957,11 @@ EL,32.002,(e),days,5,day,<=,Not later than the,after,Not later than the fifth da
 EL,32.005,(b),years,2,years,<=,not to exceed,,not to exceed two years,369,
 EL,32.006,(b),date,2017-09-01,,,,,"September 1, 2017",398,in a note on a repeal or amendment
 EL,32.007,(a),days,20,day,>,after the,before,after the 20th day before,173,
-EL,32.007,(a),days,15,day,,,before,15th day before,225,
+EL,32.007,(a),days,15,day,>,,before,15th day before,225,'after the' carried across 'or'
 EL,32.009,(b),days,20,day,<=,not later than the,after,not later than the 20th day after,325,
 EL,32.033,(b),count,2,clerks,>=,at least,,at least two clerks,342,
 EL,32.034,(b),days,25,day,<=,not later than the,before,not later than the 25th day before,501,
-EL,32.034,(b),days,10,day,,,before,10th day before,562,
+EL,32.034,(b),days,10,day,<=,,before,10th day before,562,'not later than the' carried across 'or'
 EL,32.034,(b),count,2,persons,>=,at least,,at least two persons,689,
 EL,32.034,(b),count,1,clerk,>=,at least,,at least one clerk,820,
 EL,32.034,(d),days,5,day,<=,not later than the,after,not later than the fifth day after,1492,
@@ -14502,7 +14502,7 @@ EL,141.063,(a)(2)(B),count,1,county,>,more than,,more than one county,680,
 EL,141.063,(d),count,1,state,>,more than,,more than one state,1630,
 EL,141.066,(a),count,1,candidate,>,more than,,more than one candidate,99,the clause is negated before the comparator
 EL,141.066,(b),count,1,candidate,>,more than,,more than one candidate,269,
-EL,141.067,(c)(2),days,7,day,,,before,seventh day before,500,
+EL,141.067,(c)(2),days,7,day,<=,,before,seventh day before,500,'not later than' carried across 'or'
 EL,141.067,(g),days,3,day,<,Before the,after,Before the third day after,1310,
 EL,141.069,,count,1000,signatures,>,more than,,"more than 1,000 signatures",114,
 EL,141.069,,percent,95,percent,>=,at least,,at least 95 percent,372,
@@ -15107,7 +15107,7 @@ EL,254.0612,,money,500,dollars,>=,equal or exceed,,equal or exceed $500,413,
 EL,254.063,(b),days,1,day,,,after,first day after,323,
 EL,254.063,(c),days,1,day,,,after,first day after,651,
 EL,254.064,(b),days,30,day,<=,not later than the,before,not later than the 30th day before,343,
-EL,254.064,(b),days,1,day,,,after,first day after,502,
+EL,254.064,(b),days,1,day,>=,,after,first day after,502,'beginning' carried across 'or'
 EL,254.064,(b),days,40,day,<=,through the,before,through the 40th day before,627,
 EL,254.064,(c),days,8,day,<=,not later than the,before,not later than the eighth day before,770,
 EL,254.064,(c),days,39,day,>=,beginning the,before,beginning the 39th day before,850,
@@ -15128,7 +15128,7 @@ EL,254.122,,count,1,election,>,more than,,more than one election,178,
 EL,254.123,(b),days,1,day,,,after,first day after,366,
 EL,254.123,(c),days,1,day,,,after,first day after,694,
 EL,254.124,(b),days,30,day,<=,not later than the,before,not later than the 30th day before,397,
-EL,254.124,(b),days,1,day,,,after,first day after,556,
+EL,254.124,(b),days,1,day,>=,,after,first day after,556,'beginning' carried across 'or'
 EL,254.124,(b),days,40,day,<=,through the,before,through the 40th day before,662,
 EL,254.124,(c),days,8,day,<=,not later than the,before,not later than the eighth day before,805,
 EL,254.124,(c),days,39,day,>=,beginning the,before,beginning the 39th day before,885,
@@ -15142,7 +15142,7 @@ EL,254.151,(6),money,50,dollars,>,exceed,,exceed $50,920,
 EL,254.153,(b),days,1,day,,,after,first day after,365,
 EL,254.153,(c),days,1,day,,,after,first day after,693,
 EL,254.154,(b),days,30,day,<=,not later than the,before,not later than the 30th day before,338,
-EL,254.154,(b),days,1,day,,,after,first day after,497,
+EL,254.154,(b),days,1,day,>=,,after,first day after,497,'beginning' carried across 'or'
 EL,254.154,(b),days,40,day,<=,through the,before,through the 40th day before,603,
 EL,254.154,(c),days,8,day,<=,not later than the,before,not later than the eighth day before,746,
 EL,254.154,(c),days,39,day,>=,beginning the,before,beginning the 39th day before,826,
@@ -16084,7 +16084,7 @@ FA,6.409,(b),days,20,days,,,after,20 days after,632,
 FA,6.409,(d),days,7,days,,,,seven days,1653,
 FA,6.409,(e),age,18,years,<,under,,under 18 years of age,1805,
 FA,6.411,(a),population,3400000,,>=,or more,,population of 3.4 million or more,91,
-FA,6.411,(b),days,31,day,,,after,31st day after,479,
+FA,6.411,(b),days,31,day,>,,after,31st day after,479,'after' carried across 'or'
 FA,6.502,(a-1),days,30,day,>,later than the,after,later than the 30th day after,1695,the clause is negated before the comparator
 FA,6.502,(b),days,30,day,<=,Not later than the,after,Not later than the 30th day after,1759,
 FA,6.502,(c),days,7,day,<=,Not later than the,after,Not later than the seventh day after,1970,
@@ -16370,7 +16370,7 @@ FA,54.0404,(b),date,2023-09-01,,,,,"September 1, 2023",513,in a note on a repeal
 FA,54.0405,(e)(2),days,21,day,<=,not later than the,after,not later than the 21st day after,2081,
 FA,54.0405,(f)(1),days,60,day,<=,not later than the,after,not later than the 60th day after,2700,
 FA,54.0405,(i),age,18,birthday,,,,18th birthday,4647,
-FA,54.0405,(i),age,19,birthday,,,,19th birthday,4665,
+FA,54.0405,(i),age,19,birthday,>,,,19th birthday,4665,'after' carried across 'or'; the clause is negated before the comparator
 FA,54.0406,(a),days,30,day,<=,not later than the,after,not later than the 30th day after,549,
 FA,54.0408,,months,3,months,>=,at least,before,at least three months before,370,
 FA,54.041,(b),age,18,birthday,,,,18th birthday,2271,
@@ -16629,7 +16629,7 @@ FA,85.022,(a)(3),date,2008-09-01,,>=,beginning on,,"beginning on September 1, 20
 FA,85.022,(a-1),date,2009-09-01,,>=,Beginning on,,"Beginning on September 1, 2009",1319,
 FA,85.024,(a),days,60,day,<,before the,after,before the 60th day after,234,
 FA,85.024,(a),days,30,day,<=,not later than the,before,not later than the 30th day before,685,
-FA,85.024,(a),days,30,day,,,before,30th day before,771,
+FA,85.024,(a),days,30,day,<=,,before,30th day before,771,'not later than the' carried across 'or'
 FA,85.024,(a),years,1,anniversary,,,of,first anniversary,791,
 FA,85.025,(a)(1),years,2,years,<=,not to exceed,,not to exceed two years,178,
 FA,85.025,(a)(2),years,2,anniversary,,until the,of,until the second anniversary,252,
@@ -16682,7 +16682,7 @@ FA,102.0045,(a),age,18,years,>=,at least,,at least 18 years of age,170,
 FA,102.005,(2),days,30,days,,,,30-day,380,
 FA,102.006,(c),days,90,day,<=,not later than the,after,not later than the 90th day after,1194,
 FA,102.0086,(a),population,3400000,,>=,or more,,population of 3.4 million or more,94,
-FA,102.0086,(b),days,31,day,,,after,31st day after,492,
+FA,102.0086,(b),days,31,day,>,,after,31st day after,492,'after' carried across 'or'
 FA,102.010,(b),days,20,day,<=,not later than the,before,not later than the 20th day before,569,
 FA,102.010,(b),count,1,causes,>=,or more,,One or more causes,634,
 FA,102.010,(c),days,20,days,,,after,20 days after,1247,
@@ -16809,7 +16809,7 @@ FA,153.015,(c)(2),hours,24,hours,<=,not later than,after,not later than 24 hours
 FA,153.076,(b),days,30,days,>=,at least,,at least 30 days,417,
 FA,153.076,(b-1)(2),days,60,days,>,after the expiration of the,,after the expiration of the 60-day,1241,
 FA,153.076,(c),days,40,day,<=,not later than the,after,not later than the 40th day after,1553,
-FA,153.076,(c),days,10,day,,,after,10th day after,1665,
+FA,153.076,(c),days,10,day,<=,,after,10th day after,1665,'not later than the' carried across 'or'
 FA,153.076,(c-1)(1),days,30,day,<=,not later than: ...,after,30th day after,2033,comparator from the lead-in line above
 FA,153.076,(c-1)(2),days,90,day,<=,not later than: ...,after,90th day after,2221,comparator from the lead-in line above
 FA,153.076,(c-1)(3),days,30,day,<=,not later than: ...,after,30th day after,2347,comparator from the lead-in line above
@@ -19529,7 +19529,7 @@ FI,354.004,(14),days,30,days,,,after,30 days from,2924,
 FI,354.005,(b),days,45,days,,,,45 days,419,
 FI,354.005,(b),days,45,days,,,,45 days,621,
 FI,354.005,(b),days,45,day,>,after the,,after the 45th day,633,
-FI,354.005,(b),days,90,day,,,,90th day,660,
+FI,354.005,(b),days,90,day,>,,,90th day,660,'after the' carried across 'or'
 FI,354.006,(a),days,10,day,<=,not later than the,after,not later than the 10th day after,227,
 FI,354.006,(b),days,60,day,<=,not later than the,after,not later than the 60th day after,360,
 FI,354.007,(b),money,5,dollars,<,less than,,less than $5,781,
@@ -22375,8 +22375,6 @@ GV,403.704,,months,24,months,,,,24-month,207,
 GV,403.705,(a),count,1,third-party entities,>=,or more,,one or more third-party entities,112,
 GV,403.705,(b)(3),years,5,years,>=,at least,,at least five years,680,
 GV,403.702,(d-1),date,2026-01-01,,<=,Not later than,,"Not later than January 1, 2026",2986,
-GV,403.702,(d-1),years,2015,years,,,,2015,3166,unit printed after the next number; low end of 'X through Y'
-GV,403.702,(d-1),years,2025,years,,,,2025 tax years,3179,high end of 'X through Y'
 GV,403.702,(d-1),date,2026-01-31,,,expires,,"expires January 31, 2026",3211,
 GV,403.704,(a)(2),days,30,day,<=,on or before the,after,on or before the 30th day after,486,the clause is negated before the comparator
 GV,403.704,(b),money,1000,dollars,,,,"$1,000",727,
@@ -39988,7 +39986,7 @@ IN,843.337,(d),days,46,day,<,before the,after,before the 46th day after,1496,the
 IN,843.337,(f),days,5,day,=,on the,after,on the fifth day after,2121,
 IN,843.337,(f),hours,24,hours,<=,within,of,within 24 hours,2658,the clause is negated before the comparator
 IN,843.338,,days,45,day,<=,not later than the,after,not later than the 45th day after,104,
-IN,843.338,,days,30,day,,,after,30th day after,289,
+IN,843.338,,days,30,day,<=,,after,30th day after,289,'not later than the' carried across 'or'
 IN,843.3385,(a),days,30,calendar day,<=,not later than the,after,not later than the 30th calendar day after,220,
 IN,843.3385,(c),days,15,day,<=,on or before the later of the,after,on or before the later of the 15th day after,1099,the later of
 IN,843.3385,(d),count,1,request,>,more than,,more than one request,1372,the clause is negated before the comparator
@@ -41383,7 +41381,7 @@ IN,1301.102,(f),days,46,day,<,before the,after,before the 46th day after,1747,th
 IN,1301.1021,(a),days,5,day,=,on the,after,on the fifth day after,182,
 IN,1301.1021,(b),hours,24,hours,<=,within,of,within 24 hours,627,the clause is negated before the comparator
 IN,1301.103,,days,45,day,<=,not later than the,after,not later than the 45th day after,107,
-IN,1301.103,,days,30,day,,,after,30th day after,243,
+IN,1301.103,,days,30,day,<=,,after,30th day after,243,'not later than the' carried across 'or'
 IN,1301.104,(a),days,18,day,<=,not later than the,after,not later than the 18th day after,355,
 IN,1301.104,(b),days,21,day,<=,not later than the,after,not later than the 21st day after,709,
 IN,1301.105,(a),percent,100,percent,,,,100 percent,186,
@@ -42708,7 +42706,7 @@ IN,2211.056,(c),days,60,day,<=,Not later than the,after,Not later than the 60th 
 IN,2211.056,(c),days,30,days,,,,30 days,746,
 IN,2211.104,(b),years,3,years,,,,three-year,621,
 IN,2211.104,(b),days,90,day,>=,beginning on the,after,beginning on the 90th day after,639,
-IN,2211.104,(b),days,90,day,,,after,90th day after,705,
+IN,2211.104,(b),days,90,day,>=,,after,90th day after,705,'beginning on the' carried across 'or'
 IN,2211.104,(c),fraction,1/3,,=,equal to,,equal to one-third,977,
 IN,2211.104,(c),years,3,years,,,,three-year,1324,
 IN,2211.1515,(a)(1),distance,10,miles,<=,not more than,,not more than 10 miles,283,
@@ -48458,7 +48456,7 @@ LG,284.152,(a),count,1,permits,>=,or more,,one or more permits,149,
 LG,284.152,(b),count,30,network nodes,<=,not more than,,not more than 30 network nodes,762,
 LG,284.153,(c)(3),days,60,day,<=,not later than the,after,not later than the 60th day after,1147,
 LG,284.154,(b),days,30,day,<=,Not later than the,after,Not later than the 30th day after,131,
-LG,284.154,(b),days,10,day,,,after,10th day after,276,
+LG,284.154,(b),days,10,day,<=,,after,10th day after,276,'Not later than the' carried across 'or'
 LG,284.154,(d),days,150,day,<=,not later than the,after,not later than the 150th day after,1061,
 LG,284.154,(d),days,60,day,<=,not later than the,after,not later than the 60th day after,1227,
 LG,284.154,(d),days,21,day,<=,not later than the,after,not later than the 21st day after,1398,
@@ -59348,8 +59346,8 @@ PR,53.101,(a)(1),percent,10,percent,,,,10 percent,241,
 PR,53.101,(a)(2),percent,10,percent,,,,10 percent,309,
 PR,53.103,(2),days,30,day,<=,not later than the,after,not later than the 30th day after,265,
 PR,53.106,(b),days,3,day,<=,not later than the,after,not later than the third day after,940,
-PR,53.106,(b),days,10,day,,,after,10th day after,1014,
-PR,53.106,(c),days,10,day,,,after,10th day after,1383,
+PR,53.106,(b),days,10,day,<=,,after,10th day after,1014,'not later than the' carried across 'or'
+PR,53.106,(c),days,10,day,<=,,after,10th day after,1383,'not later than' carried across 'or'
 PR,53.106,(d),days,10,day,>,after the,after,after the 10th day after,1636,
 PR,53.106,(e),date,1999-09-01,,,,,"Sept. 1, 1999",1944,in a note on a repeal or amendment
 PR,53.107,(a),days,10,day,<=,Not later than the,after,Not later than the 10th day after,119,
@@ -69373,7 +69371,7 @@ SD,8802.051,(a),years,4,years,,,,four-year,111,
 SD,8802.051,(b),count,2,directors,>=,At least,,At least two directors,132,
 SD,8802.103,(b),money,0.03,dollars,<=,not to exceed,,not to exceed three cents,391,printed in cents
 SD,8802.103,(b),money,100,dollars,,,,$100,425,
-SD,8802.1045,(a),money,1,dollars per acre,>,more than,,more than $1 per acre,142,the clause is negated before the comparator
+SD,8802.1045,(a),money,1,dollars per acre-foot,>,more than,,more than $1 per acre-foot,142,the clause is negated before the comparator
 SD,8802.1045,(a),money,0.17,dollars,,,,17 cents,213,printed in cents
 SD,8802.1045,(b),date,2007-09-01,,>,after,,"after September 1, 2007",316,
 SD,8802.1045,(b),date,2004-09-09,,>,after,,"after September 9, 2004",366,
@@ -69535,19 +69533,19 @@ SD,8819.054,(b),money,50,dollars per day,<=,not more than,,not more than $50 a d
 SD,8819.054,(b),money,3000,dollars per year,<=,not exceed,,"not exceed $3,000 a year",287,
 SD,8819.151,,money,0.015,dollars,>,exceeds,,exceeds 1.5 cents,96,the clause is negated before the comparator; printed in cents
 SD,8819.151,,money,100,dollars,,,,$100,122,
-SD,8819.152,(c)(1)(A),money,0.25,dollars per acre,<=,not exceed: ...,,25 cents per acre,552,printed in cents; comparator from the lead-in line above
+SD,8819.152,(c)(1)(A),money,0.25,dollars per acre-foot,<=,not exceed: ...,,25 cents per acre-foot,552,printed in cents; comparator from the lead-in line above
 SD,8819.152,(c)(1)(B),money,0.0675,dollars,<=,not exceed: ...,,6.75 cents,630,printed in cents; comparator from the lead-in line above
 SD,8819.152,(c)(2),percent,3,percent,<=,not to exceed,,not to exceed three percent,748,
 SD,8819.153,,money,500000,dollars,<=,not exceed,,"not exceed $500,000",190,
 SD,8820.051,(b),years,4,years,,,,four-year,127,
 SD,8820.151,,date,2007-01-01,,=,on,,"on January 1, 2007",355,
 SD,8820.153,(b),count,1,agreements,>=,or more,,one or more agreements,492,
-SD,8820.202,(1),money,1,dollars per acre,<=,not exceed: ...,,$1 for each acre,252,comparator from the lead-in line above
+SD,8820.202,(1),money,1,dollars per acre-foot,<=,not exceed: ...,,$1 for each acre-foot,252,comparator from the lead-in line above
 SD,8820.202,(2),money,0.2,dollars,<=,not exceed: ...,,20 cents,359,printed in cents; comparator from the lead-in line above
 SD,8820.202,(2),volume,1000,gallons,,,,"1,000 gallons",377,
 SD,8821.051,(b),years,4,years,,,,four-year,127,
 SD,8821.051,(c),count,3,consecutive terms,>,more than,,more than three consecutive terms,257,the clause is negated before the comparator
-SD,8821.152,(b)(1),money,1,dollars per acre,<=,not exceed: ...,,$1 per acre,648,comparator from the lead-in line above
+SD,8821.152,(b)(1),money,1,dollars per acre-foot,<=,not exceed: ...,,$1 per acre-foot,648,comparator from the lead-in line above
 SD,8821.152,(b)(2),money,0.3,dollars,<=,not exceed: ...,,30 cents,731,printed in cents; comparator from the lead-in line above
 SD,8821.201,(b),percent,50,percent,>=,at least,,at least 50 percent,368,
 SD,8823.003,,date,2019-09-01,,<,before,,"before September 1, 2019",128,the clause is negated before the comparator
@@ -69575,7 +69573,7 @@ SD,8825.051,,count,20,directors,<=,more than,,more than 20 directors,96,'not' ca
 SD,8825.052,(a),years,4,years,,,,four-year,52,
 SD,8825.053,(c),years,2,years,,,after,two years after,732,
 SD,8825.104,,volume,25000,gallons,>,more than,,"more than 25,000 gallons",174,the clause is negated before the comparator
-SD,8825.105,(c)(1),money,1,dollars per acre,<=,not exceed: ...,,$1 for each acre,398,comparator from the lead-in line above
+SD,8825.105,(c)(1),money,1,dollars per acre-foot,<=,not exceed: ...,,$1 for each acre-foot,398,comparator from the lead-in line above
 SD,8825.105,(c)(2),money,0.17,dollars,<=,not exceed: ...,,17 cents,483,printed in cents; comparator from the lead-in line above
 SD,8825.106,(2),money,0.17,dollars,<=,not to exceed,,not to exceed 17 cents,314,printed in cents
 SD,8826.051,(b),years,4,years,,,,four-year,133,
@@ -69603,7 +69601,7 @@ SD,8830.003,,date,2009-09-01,,<,before,,"before September 1, 2009",151,the claus
 SD,8830.003,(1),date,2009-09-01,,=,on,,"on September 1, 2009",209,
 SD,8830.003,(2),date,2012-09-01,,,expires,,"expires September 1, 2012",579,
 SD,8830.051,(b),years,4,years,,,,four-year,439,
-SD,8830.152,(b)(1),money,1,dollars per acre,<=,not exceed: ...,,$1 per acre,626,comparator from the lead-in line above
+SD,8830.152,(b)(1),money,1,dollars per acre-foot,<=,not exceed: ...,,$1 per acre-foot,626,comparator from the lead-in line above
 SD,8830.152,(b)(2),money,0.3,dollars,<=,not exceed: ...,,30 cents,709,printed in cents; comparator from the lead-in line above
 SD,8831.051,(b),years,4,years,,,,four-year,134,
 SD,8831.151,(1),money,0.025,dollars,<=,not to exceed,,not to exceed 2.5 cents,253,printed in cents
@@ -69642,7 +69640,7 @@ SD,8834.252,(a)(2),money,5000,dollars per violation,<=,not more than,,"not more 
 SD,8835.051,(b),years,4,years,,,,four-year,134,
 SD,8835.052,(e),years,2,years,,,after,two years after,1097,
 SD,8835.052,(e),years,2,year,,,after,second year following,1130,
-SD,8835.151,(b)(1)(A),money,0.25,dollars per acre,<=,not exceed: ...,,$0.25 for each acre,509,comparator from the lead-in line above
+SD,8835.151,(b)(1)(A),money,0.25,dollars per acre-foot,<=,not exceed: ...,,$0.25 for each acre-foot,509,comparator from the lead-in line above
 SD,8835.151,(b)(1)(B),money,0.0425,dollars,<=,not exceed: ...,,$0.0425,636,comparator from the lead-in line above
 SD,8835.151,(b)(2),percent,3,percent,<=,not to exceed,,not to exceed three percent,756,
 SD,8835.151,(c)(2),money,0.17,dollars,<=,not to exceed,,not to exceed 17 cents,1078,printed in cents
@@ -69660,7 +69658,7 @@ SD,8837.054,(b),money,50,dollars per day,<=,not more than,,not more than $50 a d
 SD,8837.054,(b),money,3000,dollars per year,<=,not exceed,,"not exceed $3,000 a year",287,
 SD,8837.151,,money,0.015,dollars,>,exceeds,,exceeds 1.5 cents,96,the clause is negated before the comparator; printed in cents
 SD,8837.151,,money,100,dollars,,,,$100,122,
-SD,8837.152,(c)(1)(A),money,0.25,dollars per acre,<=,not exceed: ...,,25 cents per acre,552,printed in cents; comparator from the lead-in line above
+SD,8837.152,(c)(1)(A),money,0.25,dollars per acre-foot,<=,not exceed: ...,,25 cents per acre-foot,552,printed in cents; comparator from the lead-in line above
 SD,8837.152,(c)(1)(B),money,0.0425,dollars,<=,not exceed: ...,,4.25 cents,630,printed in cents; comparator from the lead-in line above
 SD,8837.152,(c)(2),percent,3,percent,<=,not to exceed,,not to exceed three percent,748,
 SD,8837.153,,money,500000,dollars,<=,not exceed,,"not exceed $500,000",190,
@@ -69724,7 +69722,7 @@ SD,8849.052,(b),years,2,years,,,after,two years after,226,
 SD,8849.102,,rate,50000,gallons per day,>,more than,,"more than 50,000 gallons of groundwater a day",146,the clause is negated before the comparator
 SD,8849.106,(2),count,1,aquifers,>=,or more,,one or more aquifers,303,
 SD,8849.151,(b),percent,20,percent,<=,not exceed,,not exceed 20 percent,262,
-SD,8849.151,(c)(1),money,1,dollars per acre,<=,not exceed: ...,,$1 for each acre,434,comparator from the lead-in line above
+SD,8849.151,(c)(1),money,1,dollars per acre-foot,<=,not exceed: ...,,$1 for each acre-foot,434,comparator from the lead-in line above
 SD,8849.151,(c)(2),money,0.17,dollars,<=,not exceed: ...,,17 cents,512,printed in cents; comparator from the lead-in line above
 SD,8849.151,(d),money,0.17,dollars,<=,not exceed,,not exceed 17 cents,661,printed in cents
 SD,8850.0201,(b),years,4,years,,,,four-year,134,
@@ -69763,15 +69761,15 @@ SD,8853.056,(b),count,1,,>=,or more,,one or more,263,
 SD,8853.151,,money,0.2,dollars,<=,not to exceed,,not to exceed 20 cents,136,printed in cents
 SD,8853.151,,money,100,dollars,,,,$100,167,
 SD,8854.051,(b),years,4,years,,,,four-year,133,
-SD,8854.102,(c)(1),money,1,dollars per acre,<=,not exceed: ...,,$1 per acre,1386,comparator from the lead-in line above
-SD,8854.102,(c)(2),money,10,dollars per acre,<=,not exceed: ...,,$10 per acre,1444,comparator from the lead-in line above
+SD,8854.102,(c)(1),money,1,dollars per acre-foot,<=,not exceed: ...,,$1 per acre-foot,1386,comparator from the lead-in line above
+SD,8854.102,(c)(2),money,10,dollars per acre-foot,<=,not exceed: ...,,$10 per acre-foot,1444,comparator from the lead-in line above
 SD,8855.021,(b),days,90,day,<=,not later than the,after,not later than the 90th day after,203,
-SD,8855.021,(b),days,90,day,,after the,,after the 90th day,293,an amount more or less than another: no bound on this figure
+SD,8855.021,(b),days,90,day,>,after the,,after the 90th day,293,
 SD,8855.021,(b),count,8,initial directors,<,fewer than,,fewer than eight initial directors,312,
 SD,8855.023,(a),date,2011-08-31,,,,,"August 31, 2011",163,
 SD,8855.023,(a),date,2013-08-31,,,,,"August 31, 2013",231,
 SD,8855.051,(b),years,4,years,,,,four-year,478,
-SD,8855.152,(b)(1),money,1,dollars per acre,<=,not exceed: ...,,$1 per acre,625,comparator from the lead-in line above
+SD,8855.152,(b)(1),money,1,dollars per acre-foot,<=,not exceed: ...,,$1 per acre-foot,625,comparator from the lead-in line above
 SD,8855.152,(b)(2),money,0.3,dollars,<=,not exceed: ...,,30 cents,708,printed in cents; comparator from the lead-in line above
 SD,8856.003,(a),date,2009-12-01,,<=,Not later than,,"Not later than December 1, 2009",50,
 SD,8856.003,(b),date,2009-12-31,,<=,not later than,,"not later than December 31, 2009",271,
@@ -69784,7 +69782,7 @@ SD,8856.051,(d)(2),count,3,nominees submitted,<=,not more than,,not more than th
 SD,8856.051,(e),years,4,years,,,,four-year,1159,
 SD,8856.055,,years,2,years,,,,two-year,98,
 SD,8856.055,,years,2,years,,,,two years,188,
-SD,8856.152,(b)(1),money,1,dollars per acre,<=,not exceed: ...,,$1 per acre,626,comparator from the lead-in line above
+SD,8856.152,(b)(1),money,1,dollars per acre-foot,<=,not exceed: ...,,$1 per acre-foot,626,comparator from the lead-in line above
 SD,8856.152,(b)(2),money,0.3,dollars,<=,not exceed: ...,,30 cents,709,printed in cents; comparator from the lead-in line above
 SD,8857.051,(b),years,4,years,,,,four-year,134,
 SD,8857.151,,money,0.02,dollars,>,exceeds,,exceeds two cents,97,the clause is negated before the comparator; printed in cents
@@ -69802,7 +69800,7 @@ SD,8859.056,(b),count,6,directors,>=,not fewer than,,not fewer than six director
 SD,8859.057,(a),date,2019-01-01,,<=,Not later than,,"Not later than January 1, 2019",64,
 SD,8859.057,(a),years,10,years,,,after,10 years following,106,
 SD,8859.057,(b),days,20,day,<=,Not later than the,after,Not later than the 20th day following,297,
-SD,8859.152,(b)(1),money,1,dollars per acre,<=,not exceed: ...,,$1 per acre,626,comparator from the lead-in line above
+SD,8859.152,(b)(1),money,1,dollars per acre-foot,<=,not exceed: ...,,$1 per acre-foot,626,comparator from the lead-in line above
 SD,8859.152,(b)(2),money,0.3,dollars,<=,not exceed: ...,,30 cents,709,printed in cents; comparator from the lead-in line above
 SD,8860.003,,date,2016-12-31,,<,before,,"before December 31, 2016",151,the clause is negated before the comparator
 SD,8860.003,(1),date,2016-12-31,,=,on,,"on December 31, 2016",209,
@@ -69830,8 +69828,8 @@ SD,8862.151,,money,100,dollars,,,,$100,201,
 SD,8863.053,(a),years,4,years,,,,four-year,88,
 SD,8863.053,(a),years,2,years,,,,two years,202,
 SD,8863.053,(a),years,2,years,,,,two-year,279,
-SD,8863.151,(c)(1),money,1,dollars per acre,<=,not exceed: ...,,$1 per acre,871,comparator from the lead-in line above
-SD,8863.151,(c)(2),money,10,dollars per acre,<=,not exceed: ...,,$10 per acre,951,comparator from the lead-in line above
+SD,8863.151,(c)(1),money,1,dollars per acre-foot,<=,not exceed: ...,,$1 per acre-foot,871,comparator from the lead-in line above
+SD,8863.151,(c)(2),money,10,dollars per acre-foot,<=,not exceed: ...,,$10 per acre-foot,951,comparator from the lead-in line above
 SD,8864.051,(b),years,4,years,,,,four-year,133,
 SD,8864.052,(d),years,4,years,,,,four-year,775,
 SD,8864.052,(d),years,2,years,,,,two-year,821,
@@ -69841,11 +69839,11 @@ SD,8864.151,,money,0.05,dollars,>,exceeds,,exceeds five cents,94,the clause is n
 SD,8864.151,,money,100,dollars,,,,$100,121,
 SD,8865.051,(b),years,4,years,,,,four-year,131,
 SD,8865.055,(a),fraction,2/3,,>=,at least,,at least two-thirds,80,
-SD,8865.151,(b)(1),money,0.25,dollars per acre,<=,not exceed: ...,,25 cents per acre,384,printed in cents; comparator from the lead-in line above
+SD,8865.151,(b)(1),money,0.25,dollars per acre-foot,<=,not exceed: ...,,25 cents per acre-foot,384,printed in cents; comparator from the lead-in line above
 SD,8865.151,(b)(2),money,0.17,dollars,<=,not exceed: ...,,17 cents,466,printed in cents; comparator from the lead-in line above
 SD,8865.151,(c)(2),money,0.17,dollars,<=,not to exceed,,not to exceed 17 cents,813,printed in cents
 SD,8866.051,(b),years,4,years,,,,four-year,133,
-SD,8866.151,(b)(1),money,0.25,dollars per acre,<=,not exceed: ...,,25 cents per acre,384,printed in cents; comparator from the lead-in line above
+SD,8866.151,(b)(1),money,0.25,dollars per acre-foot,<=,not exceed: ...,,25 cents per acre-foot,384,printed in cents; comparator from the lead-in line above
 SD,8866.151,(b)(2),money,0.17,dollars,<=,not exceed: ...,,17 cents,466,printed in cents; comparator from the lead-in line above
 SD,8866.151,(c)(2),money,0.17,dollars,<=,not to exceed,,not to exceed 17 cents,813,printed in cents
 SD,8867.051,(a),count,5,,>=,not fewer than,,not fewer than 5,87,
@@ -69859,7 +69857,7 @@ SD,8867.053,(c),years,2,years,,,,two-year,1123,
 SD,8867.053,(e),years,4,years,,,,four-year,1408,
 SD,8867.053,(e),years,2,years,,,,two-year,1450,
 SD,8867.054,(1),age,21,years,>=,at least,,at least 21 years of age,89,
-SD,8867.103,(a)(1),money,1,dollars per acre,<=,not to exceed: ...,,$1 per acre,145,comparator from the lead-in line above
+SD,8867.103,(a)(1),money,1,dollars per acre-foot,<=,not to exceed: ...,,$1 per acre-foot,145,comparator from the lead-in line above
 SD,8867.103,(a)(2),money,0.17,dollars,<=,not to exceed: ...,,17 cents,204,printed in cents; comparator from the lead-in line above
 SD,8867.103,(a)(3),percent,150,percent,,,,150 percent,404,
 SD,8868.051,(b),years,3,years,,,,three-year,165,
@@ -69887,8 +69885,8 @@ SD,8870.103,(b),date,2001-09-01,,<,before,,"before September 1, 2001",847,
 SD,8870.152,(a),money,0.03,dollars,>,in excess of,,in excess of three cents,169,printed in cents
 SD,8870.152,(a),money,100,dollars,,,,$100,203,
 SD,8870.152,(c)(1),percent,50,percent,>=,at least,,at least 50 percent,596,
-SD,8870.153,(c)(1),money,1,dollars per acre,<=,not exceed: ...,,$1 per acre,379,comparator from the lead-in line above
-SD,8870.153,(c)(2),money,40,dollars per acre,<=,not exceed: ...,,$40 per acre,447,comparator from the lead-in line above
+SD,8870.153,(c)(1),money,1,dollars per acre-foot,<=,not exceed: ...,,$1 per acre-foot,379,comparator from the lead-in line above
+SD,8870.153,(c)(2),money,40,dollars per acre-foot,<=,not exceed: ...,,$40 per acre-foot,447,comparator from the lead-in line above
 SD,8871.021,(a),days,90,day,<=,not later than the,after,not later than the 90th day after,156,
 SD,8871.021,(b),count,4,temporary directors,<,fewer than,,fewer than four temporary directors,998,
 SD,8871.022,(a),days,45,day,<=,Not later than the,after,Not later than the 45th day after,43,
@@ -69925,8 +69923,8 @@ SD,8875.106,(3),volume,10,acre-feet,>,more than,,more than 10 acre-feet,476,the 
 SD,8875.107,(a),months,36,months,<=,no later than,after,no later than 36 months after,297,
 SD,8875.151,(a)(1),money,15,dollars,<=,not greater than,,not greater than $15,248,
 SD,8875.151,(a)(2),money,50,dollars,<=,not greater than,,not greater than $50,413,
-SD,8875.151,(b)(1),money,1,dollars per acre,>,greater than: ...,,$1 per acre,720,comparator from the lead-in line above; the clause is negated before the comparator
-SD,8875.151,(b)(2),money,40,dollars per acre,>,greater than: ...,,$40 per acre,794,comparator from the lead-in line above; the clause is negated before the comparator
+SD,8875.151,(b)(1),money,1,dollars per acre-foot,>,greater than: ...,,$1 per acre-foot,720,comparator from the lead-in line above; the clause is negated before the comparator
+SD,8875.151,(b)(2),money,40,dollars per acre-foot,>,greater than: ...,,$40 per acre-foot,794,comparator from the lead-in line above; the clause is negated before the comparator
 SD,8876.003,,date,2018-12-31,,<,before,,"before December 31, 2018",151,the clause is negated before the comparator
 SD,8876.003,(1),date,2018-12-31,,,,,"December 31, 2018",209,
 SD,8876.003,(2),date,2020-12-31,,,expires,,"expires December 31, 2020",531,
@@ -70019,7 +70017,7 @@ SD,8888.252,(c),years,1,years,<=,not later than,after,not later than one year af
 SD,8888.252,(d)(2),months,12,months,,,,12-month,811,
 SD,8888.253,(f),count,1,series,>,more than,,more than one series,827,
 SD,8891.051,(b),years,4,years,,,,four-year,170,
-SD,8891.103,(b),money,1,dollars per acre,>,greater than,,greater than $1 per acre,168,the clause is negated before the comparator
+SD,8891.103,(b),money,1,dollars per acre-foot,>,greater than,,greater than $1 per acre-foot,168,the clause is negated before the comparator
 SD,8891.103,(b),money,0.17,dollars,,,,17 cents,237,printed in cents
 SD,8891.103,(b),volume,1000,gallons,,,,"1,000 gallons",250,
 SD,8893.0004,(a),date,2017-06-12,,<=,on or before,,"on or before June 12, 2017",114,
@@ -70864,7 +70862,7 @@ TX,11.131,(b),percent,100,percent,,,,100 percent,560,
 TX,11.132,(b),percent,100,percent,<,less than,,less than 100 percent,596,
 TX,11.132,(b)(2),percent,50,percent,<=,not more than,,not more than 50 percent,1058,
 TX,11.135,(a),years,1,anniversary,<=,not later than the,,not later than the first anniversary,976,
-TX,11.135,(a),years,5,anniversary,,,,fifth anniversary,1021,
+TX,11.135,(a),years,5,anniversary,<=,,,fifth anniversary,1021,'not later than the' carried across 'or'
 TX,11.135,(a-1)(1),years,5,years,>,more than: ...,,five years,1356,comparator from the lead-in line above; the clause is negated before the comparator
 TX,11.135,(a-1)(2),years,2,years,>,more than: ...,,two years,1621,comparator from the lead-in line above; the clause is negated before the comparator
 TX,11.135,(c),percent,7,percent,,,,seven percent,2633,
@@ -71444,7 +71442,6 @@ TX,25.19,(b-2),date,2020-01-01,,,,,"January 1, 2020",4460,in a note on a repeal 
 TX,25.19,(c),age,65,years,>=,or older,,65 years of age or older,4925,
 TX,25.19,(e),money,1000,dollars,<=,or less,,"$1,000 or less",5695,
 TX,25.19,(l)(2),age,65,years,>=,or older,,65 years of age or older,9730,
-TX,25.19,(o),years,2026,years,,,,2026 tax years,11077,
 TX,25.19,(o),percent,20,percent,>,more than,,more than 20 percent,11215,the clause is negated before the comparator
 TX,25.19,(o),date,2026-12-31,,,expires,,"expires December 31, 2026",11344,
 TX,25.19,(o),date,2027-12-31,,,expires,,"expires December 31, 2027",11699,
@@ -81552,8 +81549,8 @@ WA,5.701,(f),days,7,business day,<=,not later than the,after,not later than the 
 WA,5.701,(f),percent,0.25,percent,<=,not to exceed,,not to exceed 0.25 percent,3069,
 WA,5.701,(g),money,1.25,dollars per page,,,,$1.25 per page,3440,
 WA,5.701,(h),money,0.5,dollars per acre,,,,50 cents per acre,3507,printed in cents
-WA,5.701,(i),money,0.5,dollars per acre,,,,50 cents per acre,3621,printed in cents
-WA,5.701,(j),money,1,dollars per acre,,,,$1 per acre,3814,
+WA,5.701,(i),money,0.5,dollars per acre-foot,,,,50 cents per acre-foot,3621,printed in cents
+WA,5.701,(j),money,1,dollars per acre-foot,,,,$1 per acre-foot,3814,
 WA,5.701,(k),money,50000,dollars,<=,not exceed,,"not exceed $50,000",4229,
 WA,5.701,(k),money,10000,dollars,<=,not exceed,,"not exceed $10,000",4343,
 WA,5.701,(l),money,1000,dollars,>,exceeds,,"exceeds $1,000",4551,
@@ -81563,7 +81560,7 @@ WA,5.701,(n)(1)(A),percent,1,percent,=,equal to,,equal to one percent,5455,
 WA,5.701,(n)(1)(B),percent,0.5,percent,=,equal to,,equal to one-half of one percent,5670,
 WA,5.701,(n)(1)(C),percent,0.5,percent,=,equal to,,equal to one-half of one percent,5937,
 WA,5.701,(n)(6),date,2017-12-01,,,,,"December 1, 2017",7248,in a note on a repeal or amendment
-WA,5.701,(o),money,1,dollars per acre,,,,$1 per acre,7509,
+WA,5.701,(o),money,1,dollars per acre-foot,,,,$1 per acre-foot,7509,
 WA,5.701,(o),money,5000,dollars,<=,not to exceed a total fee of,,"not to exceed a total fee of $5,000",7572,
 WA,5.701,(r),date,2011-09-01,,,,,"September 1, 2011",8848,in a note on a repeal or amendment
 WA,5.703,(a)(2),years,1,anniversary,>,after the,of,after the first anniversary,256,
@@ -82981,7 +82978,7 @@ WA,35.013,(g),days,30,day,<=,Not later than the,after,Not later than the 30th da
 WA,35.013,(g-1),years,1,anniversary,>,after the,of,after the first anniversary,5047,
 WA,35.013,(g-1),percent,40,percent,,,,40 percent,5147,
 WA,35.013,(g-1),percent,10,percent,,,,10 percent,5162,
-WA,35.013,(g-1)(1),money,2,dollars per acre,,,,$2 per acre,5241,
+WA,35.013,(g-1)(1),money,2,dollars per acre-foot,,,,$2 per acre-foot,5241,
 WA,35.013,(g-1)(2),money,0.3,dollars,,,,30 cents,5330,printed in cents
 WA,35.013,(g-1)(2),volume,1000,gallons,,,,"1,000 gallons",5343,
 WA,35.013,(h),years,1,anniversary,<=,Not later than the,of,Not later than the first anniversary,5429,
@@ -83153,9 +83150,9 @@ WA,36.201,(b),money,0.5,dollars,<=,not to exceed,,not to exceed 50 cents,263,pri
 WA,36.201,(b),money,100,dollars,,,,$100,294,
 WA,36.201,(d),days,15,days,>=,at least,before,at least 15 days before,937,
 WA,36.201,(d),days,14,days,>=,at least,before,at least 14 days before,1143,
-WA,36.205,(c)(1),money,1,dollars per acre,<=,not exceed: ...,,$1 per acre,879,comparator from the lead-in line above
-WA,36.205,(c)(2),money,10,dollars per acre,<=,not exceed: ...,,$10 per acre,959,comparator from the lead-in line above
-WA,36.205,(d),money,1,dollars per acre,>,greater than,,greater than $1 per acre,1195,the clause is negated before the comparator
+WA,36.205,(c)(1),money,1,dollars per acre-foot,<=,not exceed: ...,,$1 per acre-foot,879,comparator from the lead-in line above
+WA,36.205,(c)(2),money,10,dollars per acre-foot,<=,not exceed: ...,,$10 per acre-foot,959,comparator from the lead-in line above
+WA,36.205,(d),money,1,dollars per acre-foot,>,greater than,,greater than $1 per acre-foot,1195,the clause is negated before the comparator
 WA,36.205,(d),money,0.17,dollars,,,,17 cents,1264,printed in cents
 WA,36.205,(e)(4),date,1999-09-01,,<,before,,"before September 1, 1999",1684,
 WA,36.206,(b),percent,20,percent,<=,no more than,,no more than 20 percent,414,
@@ -88643,8 +88640,8 @@ CV,8605,(a),percent,2,percent,<=,not exceed,,not exceed two (2) per cent,864,
 CV,8605,(a),count,20,one hundredths,<=,not exceed,,not exceed twenty one hundredths,910,
 CV,8606,(a),distance,2,inches,>=,not less than,,not less than two (2) inches,727,
 CV,8606,(a),distance,0.5,inches,>=,not less than,,not less than one-half inch,771,
-CV,8606,(b),fraction,0.1875,,>=,not less than,,not less than three-sixteenths,1820,
-CV,8606,(b),fraction,0.0625,,>=,not less than,,not less than one-sixteenth,1883,
+CV,8606,(b),distance,0.1875,inches,>=,not less than,,not less than three-sixteenths (3/16) of an inch,1820,
+CV,8606,(b),distance,0.0625,inches,>=,not less than,,not less than one-sixteenth (1/16) of an inch,1883,
 CV,8606,(c),distance,2,inches,>=,not less than,,not less than two (2) inches,2938,
 CV,8611,,money,25,dollars,>=,not less than,,not less than Twenty-five Dollars,236,
 CV,8611,,money,200,dollars,<=,nor more than,,nor more than Two Hundred Dollars,276,

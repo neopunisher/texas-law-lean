@@ -135,6 +135,11 @@ def num_value(m):
     return v, ""
 
 
+def calendar_year(m, value):
+    """A bare four-figure number that names a year: no period in the statutes is that long."""
+    return "," not in m.group(0) and len(m.group("d_main") or "") == 4 and 1700 <= value <= 2200
+
+
 def show(v):
     """A Fraction as the shortest exact string: 2500, 0.5, 1/3."""
     if v.denominator == 1:
@@ -192,8 +197,8 @@ PLURAL = {"day": "days", "week": "weeks", "month": "months", "year": "years", "h
           "semester credit hour": "semester credit hours", "semester hour": "semester hours",
           "percentage point": "percentage points"}
 KEPT_ADJ = re.compile(r"\b(business|working|calendar|school|fiscal|class|legislative|instructional)\b", re.I)
-RATE = re.compile(r" (?:per|a|an|each|for each|for every) (day|month|year|week|hour|violation|mile|acre|ton|gallon|"
-                  r"barrel|pound|page|person|copy|vehicle|head|animal|foot|unit|occurrence|offense)\b", re.I)
+RATE = re.compile(r" (?:per|a|an|each|for each|for every) (acre-foot|acre foot|day|month|year|week|hour|violation|mile|acre|ton|gallon|"
+                  r"barrel|pound|page|person|copy|vehicle|head|animal|foot|unit|occurrence|offense)\b(?!-)", re.I)
 
 
 # a physical figure over another: a pressure, a concentration, a flow ("15 pounds per square inch")
@@ -201,11 +206,11 @@ _NAMES = r"(?!(?:or|and|nor|in|on|at|for|by|from|to|more|less)\b)[a-z]+"
 OF_WHAT = rf"(?: of {_NAMES}(?: {_NAMES}){{0,2}}?)?"  # "gallons of water per minute"
 PER = re.compile(OF_WHAT + r" (?:per (?P<per>annum|calendar day|calendar year|square inch|square foot|square mile|cubic foot|cubic yard|cubic meter|"
                  r"running foot|two milliliters|second|minute|hour|day|week|month|year|liter|milliliter|deciliter|"
-                 r"million|billion|thousand|gallon)|an? (?P<a>second|minute|hour|day|week|month|year))\b", re.I)
+                 r"million|billion|thousand|gallon)|an? (?P<a>second|minute|hour|day|week|month|year))\b(?!-)", re.I)
 # "200 milligrams of codeine per 100 milliliters": the second figure is a quantity of its own
 PER_SOME = re.compile(OF_WHAT + r" per (\d+(?:\.\d+)? (?:milliliters|grams|liters))\b", re.I)
 PHYSICAL = {"weight", "volume", "distance", "area", "speed"}
-OF_ONE = re.compile(r" of (?:one|an?|1)(?=[ -])", re.I)
+OF_ONE = re.compile(r"(?: \(\d+/\d+\))? of (?:one|an?|1)(?=[ -])", re.I)
 MEASURED_COUNTS = {"kilobits", "megabits", "gigabits", "parts"}
 
 
@@ -745,7 +750,7 @@ def finish(q, text, line_start, post_in="", hyphen=False):
             q.anchor = ANCHOR_DIR[a.group(1).lower()]
             if q.anchor != "of":
                 q.end = a.end()
-    if OFFSET.match(text, q.end):
+    if q.klass not in ("ordinal", "date") and OFFSET.match(text, q.end):
         # "not more than $1,000 less than the salary of a district judge": the comparator bounds the
         # difference, not this figure
         q.op = ""
@@ -872,9 +877,8 @@ def section_quantities(text, heading):
                 q.unit, q.end = "dollars per " + r.group(1).lower(), r.end()
         elif um:
             kind, unit, end, pin = um
-            if kind == "years" and m.group("d_main") and "," not in m.group(0) and 1700 <= value <= 2200 \
-                    and value.denominator == 1 and text[end - 4:end].lower() == "year":
-                continue  # "the 2019 tax year"
+            if kind == "years" and m.group("d_main") and calendar_year(m, value):
+                continue  # "the 2019 tax year", "the 2025 tax years"
             if kind == "money" and unit == "cents":
                 value, unit = value / 100, "dollars"
                 note = (note + "; " if note else "") + "printed in cents"
@@ -947,6 +951,8 @@ def section_quantities(text, heading):
     for q in out:
         if not q.cmp and not q.op and q.kind != "date":
             lesser_of(q, text, line_of(q.num)[0])
+    or_day(out, text, line_of)
+    for q in out:
         if q.op in ("<=", "<", "=") and q.kind in ("money", "percent") and PLUS.match(text, q.end):
             # "may not exceed $125 plus: (1) $5 for each unit": the cap is on the sum, not on the $125
             q.op = ""
@@ -1188,6 +1194,9 @@ def bare_number(text, m, value, s, e, ls, force):
         nxt = NUM.match(text, el.end())
         um = match_unit(text, nxt.end()) if nxt else None
         conj = el.group("c").lower()
+        if nxt and um and um[0] == "years" and calendar_year(m, value) and nxt.group("d_main") \
+                and calendar_year(nxt, num_value(nxt)[0]):
+            return None, None  # "the 2015 through 2025 tax years"
         if nxt and (um or nxt.group("dollar")) and (pre or conj in ("to", "through")):
             kind, unit = (um[0], um[1]) if um else ("money", "dollars")
             if conj in ("to", "through") and not pre and REFWORD.search(left):
@@ -1250,6 +1259,39 @@ def carry_list(qs, text):
             add_note(b, f"'{a.cmp}' carried down a list" if a.cmp else "carried down a list")
             if "clause is negated" in a.note:
                 add_note(b, "the clause is negated before the comparator")
+
+
+OR_DAY = re.compile(r",? or (?:(?:on )?the )?$", re.I)
+FIRST_DATE = re.compile(r"\bthe (?:date|day)\b(?:(?!,? or )[^.;:\n]){0,160}?,? or (?:(?:on )?the )?$", re.I)
+
+
+def or_day(qs, text, line_of):
+    """"not later than the date the affidavit is filed or the 10th day after ...": the comparator before the first
+    alternative bounds the day that is the second."""
+    for i, q in enumerate(qs):
+        if q.op or q.cmp or q.klass != "ordinal":
+            continue
+        ls = line_of(q.num)[0]
+        left = text[max(ls, q.start - 260):q.start]
+        if not OR_DAY.search(left):
+            continue
+        p = qs[i - 1] if i else None
+        if p and p.klass == "ordinal" and p.kind == q.kind and p.op in ("<=", "<", ">=", ">") and p.cmp \
+                and p.num >= ls and q.start - p.end <= 200 and not re.search(r"[.;:] |\n", text[p.end:q.start]):
+            q.op, words = p.op, p.cmp
+            negated = "clause is negated" in p.note
+        else:
+            m = FIRST_DATE.search(left)
+            at = q.start - (len(left) - m.start()) if m else 0
+            pre = pre_comparator(text, ls, at, "ordinal") if m else None
+            if not pre or pre[1] not in ("<=", "<", ">=", ">"):
+                continue
+            q.op, words = pre[1], pre[0]
+            neg = NEGATED.search(text[max(ls, pre[2] - 90):pre[2]])
+            negated = reaches(neg) and not PRE.search(words + " ").group("neg")
+        add_note(q, f"'{words}' carried across 'or'")
+        if negated:
+            add_note(q, "the clause is negated before the comparator")
 
 
 BY_GAP = re.compile(r"(?: (?:wide|long|high|tall|in width|in length))? by ")
@@ -1529,7 +1571,7 @@ ENTRY = re.compile(
     rf',? (?:(?:as|when) used in this (?P<after>{SCOPE}),? )?(?P<verb>{VERBS})\b', re.M)
 NAMED = re.compile(r"\b(?i:in|as used in|for (?:the )?purposes? of|when used in) ((?i:(?:sub)?sections?|"
                    r"subdivisions?|paragraphs?|subparagraphs?|(?:sub)?chapters?|articles?|titles?|subtitles?)) "
-                   r"(?=[\d(A-Z])([^,:\"\n]{1,80})[,:]? ?$")
+                   r"(?=[\d(A-Z])([^,:\"\n]{1,80}(?:, (?:(?:and|or|through) )?[\d(][^,:\"\n]{0,40}){0,12})[,:]? ?$")
 PURPOSE = re.compile(r"\b[Ff]or (?:the )?purposes? of (?P<what>[^\"\n]{3,220}?),? ?$")
 PURPOSE_UNIT = re.compile(r"((?i:(?:sub)?sections?|subdivisions?|paragraphs?|subparagraphs?|(?:sub)?chapters?|articles?|"
                           r"titles?|subtitles?)) [\d(][\w().-]*(?:,? (?:(?:and|or|through|to) )?[\d(][\w().-]*)*$")

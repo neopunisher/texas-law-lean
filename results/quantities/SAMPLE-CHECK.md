@@ -9,9 +9,9 @@ term, scope, scope words, paragraph or the extent of the quoted definition is
 wrong. The quoted words themselves cannot be wrong: the tool asserts that every
 quote is the section text at the recorded offset.
 
-The faults of rounds 1 to 16 were fixed in the parser (one of round 14 a round
+The faults of rounds 1 to 17 were fixed in the parser (one of round 14 a round
 late), so each rate is that of the parser as it stood when the round was drawn.
-Round 17 was drawn from the parser as it now stands, and none of its faults is
+Round 18 was drawn from the parser as it now stands, and none of its faults is
 fixed yet.
 
 | Round | Quantity rows | Faults | Rate | Definition rows | Faults | Rate |
@@ -32,15 +32,16 @@ fixed yet.
 | seed 14 | 200 | 3 | 1.5% | 100 | 1 | 1.0% |
 | seed 15 | 200 | 8 | 4.0% | 100 | 0 | 0.0% |
 | seed 16 | 200 | 5 | 2.5% | 100 | 1 | 1.0% |
-| seed 17 (final parser, nothing fixed after) | 200 | 5 | 2.5% | 100 | 1 | 1.0% |
-| all | 3,080 | 103 | 3.3% | 1,540 | 27 | 1.8% |
+| seed 17 | 200 | 5 | 2.5% | 100 | 1 | 1.0% |
+| seed 18 (final parser, nothing fixed after) | 200 | 6 | 3.0% | 100 | 0 | 0.0% |
+| all | 3,280 | 109 | 3.3% | 1,640 | 27 | 1.6% |
 
-The rate to quote is not the last round alone. Seed 17 gave **5 of 200 quantity
-rows (2.5%; 95% interval 1.1% to 5.7%) and 1 of 100 definition rows (0.2% to
-5.4%)**. The last five rounds gave 8, 3, 8, 5 and 5 faults in 200 quantity rows;
-together, 29 of 1,000 (2.9%; 2.0% to 4.1%), and 5 of 500 definition rows (1.0%;
-0.4% to 2.3%). Repairs have not moved the quantity figure since round 10. The
-verdict on every row of rounds 4 to 17 is in the `verdict` column of the
+The rate to quote is not the last round alone. Seed 18 gave **6 of 200 quantity
+rows (3.0%; 95% interval 1.4% to 6.4%) and 0 of 100 definition rows (0% to
+3.7%)**. The last five rounds gave 3, 8, 5, 5 and 6 faults in 200 quantity rows;
+together, 27 of 1,000 (2.7%; 1.9% to 3.9%), and 3 of 500 definition rows (0.6%;
+0.2% to 1.7%). Repairs have not moved the quantity figure since round 10. The
+verdict on every row of rounds 4 to 18 is in the `verdict` column of the
 `sample-quantities-seed*.csv` and `sample-definitions-seed*.csv` files of those
 rounds. Rounds 1 to 3 were read the same way; their files are the rows as drawn,
 without a verdict column.
@@ -49,7 +50,29 @@ These rates are about the rows that exist. A sample of rows cannot show what
 was never made into one, and recall is not measured: the seed 16 repairs turned
 up 796 definitions that sixteen samples had not (below).
 
-## The final parser: seed 17
+## The final parser: seed 18
+
+The six quantity faults:
+
+| What | Rows | Of 200 |
+|---|---|---|
+| A comparator the row lacks: "may not be held more often than every two years" (Transportation Code § 252.301) and "may not be conducted more frequently than every 60 days" (Labor Code § 408.0041). "every" hides the comparator; about 30 rows have it | 2 | 1.0% |
+| The same: "may not hold more than an average daily population of 500 inmates" (Government Code § 495.001) | 1 | 0.5% |
+| The same: "not to exceed $35 ... for each semester of the regular term or $17.50 for each term", on the second figure (Education Code § 54.5222) | 1 | 0.5% |
+| A negation not noted: "a releasing agency that does not receive a letter under Section 828.005, 828.006, or 828.007 before ..." (Health and Safety Code § 828.008) | 1 | 0.5% |
+| Kind: "not less than ... (3,850) and not more than ... (3,900) population" recorded as a count (Civil Statutes art. 2700d-4) | 1 | 0.5% |
+
+No definition row is a fault.
+
+Four quantity rows are borderline and were passed, counts whose unit stops short
+of the noun ("24 equal monthly", "more than 600 certified fire", "more than one
+administrative judicial", "20 different prescription"). Two rows carry a false
+negation note. Counting all six gives 12 of 200 (6.0%; 3.5% to 10.2%). The
+second walk up the indentation differed from the parser on 4 of the 300
+paragraphs: three are history lines that rightly have no paragraph and one is a
+label it writes differently.
+
+## Seed 17 and its repairs
 
 The five quantity faults:
 
@@ -65,7 +88,7 @@ The definition fault is a scope recorded as unstated where the text said "In
 Sections 142.0013, 142.0015, and 142.0017, "work cycle" means" (Local
 Government Code § 142.001(a)).
 
-Seven quantity rows are borderline and were passed: three counts whose unit
+Seven quantity rows were borderline and were passed: three counts whose unit
 takes in the word after the noun ("two or more occasions denied", "one or more
 ditches cut", "one or more banks inside"), two whose unit stops short of it
 ("one or more preferred provider", "one or more dual credit") and two bounds
@@ -74,6 +97,14 @@ said with a verb ("at least once every seven days", "before the insured reaches
 gives 13 of 200 (6.5%; 3.8% to 10.8%). The second walk up the indentation differed
 from the parser on 3 of the 300 paragraphs: two are history lines that rightly
 have no paragraph and one is the walk's own slip.
+
+All six are repaired. "per acre-foot" is a unit of its own, and "per day-care
+center" is no longer read as per day. "the 2015 through 2025 tax years" are
+calendar years, not a period. "one-sixteenth (1/16) of an inch" is a length. A
+day keeps "after" where "fewer than" opens the next clause. "not later than the
+date the affidavit is filed or the 10th day after" bounds the day. A scope may
+name a list of sections. Rows changed: 31 units, 26 comparators, 3 years
+dropped, 2 fractions now lengths, 5 scopes. The changed rows were read.
 
 ## Seed 16 and its repairs
 
@@ -821,7 +852,7 @@ pointers or extensions, which are not reviewed.
 
 - Negation at the level of the clause is noted, not applied: "may not charge
   more than $5" is `>` with the note "the clause is negated before the
-  comparator" (3,783 rows carry it). "not more than $5" is `<=`. The note is
+  comparator" (3,784 rows carry it). "not more than $5" is `<=`. The note is
   sometimes a false alarm: "abated without a court order beginning on the 11th
   day after", "property ... not improved ... ceases ... on the third
   anniversary", and a description after a "No ... may". It can be missed where
@@ -872,15 +903,14 @@ pointers or extensions, which are not reviewed.
   out `<=` with a note of the "or higher".
 - A bare number is a count with no unit, whatever it measures ("an alcohol
   concentration of 0.04 or greater").
-- A unit joined by a hyphen is cut at it: "per acre-foot" is read as "per
-  acre".
-- A fraction "of an inch" is a length only when no bracketed figure stands
-  between them.
-- "the 2015 through 2025 tax years" is read as a number of years.
-- A day has no comparator where it is the second of "the date ... or the 10th
-  day after", or where "after" stands before an amount "fewer than".
-- A scope that names several sections ("In Sections 142.0013, 142.0015, and
-  142.0017,") is not read.
+- "more often than every two years" and "more frequently than every 60 days"
+  have no comparator.
+- A second figure after "or" can lack the cap of the first when words stand
+  between them ("not to exceed $35 per student for each semester or $17.50").
+- "an average daily population of" hides the comparator before it, and "not
+  more than 3,900 population", with the noun after the figure, is a count.
+- A "does not" separated from its date by a list of section numbers is not
+  noted.
 - Recall is not measured, for figures or for definitions.
 - A bound said with a verb or with "until": "before reaching 18 years of
   age", "four years have not elapsed", "at least once every five years",
@@ -901,10 +931,10 @@ pointers or extensions, which are not reviewed.
   punishment ranges are left out on purpose.
 - Scopes: a subchapter, subtitle or title is not marked in the derived text, so
   a term with such a scope is compared only with the other terms of its own
-  section. 519 entries have no stated scope. A scope said as a purpose ("For
+  section. 518 entries have no stated scope. A scope said as a purpose ("For
   purposes of the imposition of a hotel occupancy tax under this chapter,
   Chapter 351 or 352, or other law") is recorded as "purpose" with its words
-  (49 entries) and is compared with nothing. A scope stated in other words than
+  (45 entries) and is compared with nothing. A scope stated in other words than
   these is recorded as unstated.
 - An inline definition is taken to end with its sentence and any "The term
   ..." or "If ..., the term ..." sentences after it, and with "The <term> may

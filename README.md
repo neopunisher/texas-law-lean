@@ -378,13 +378,13 @@ Lean data by `#guard` in `TxLaw/Quantities/Check.lean`.
 
 | | |
 |---|---|
-| Quantities * | 88,659 |
+| Quantities * | 88,656 |
 | Sections with at least one | 36,416 of 123,382 |
-| ...days 16,800 · years 13,205 · counts 12,190 · money 11,361 · dates 11,178 · percent 7,288 * | |
-| ...population 3,312 · months 2,820 · ages 2,654 · distance 2,334 · hours 1,662 · fractions 1,519 · other 2,336 * | |
-| With a comparator (`<=` 24,286 · `>=` 21,524 · `>` 8,221 · `<` 6,975 · `=` 2,019) * | 63,025 |
+| ...days 16,800 · years 13,202 · counts 12,190 · money 11,361 · dates 11,178 · percent 7,288 * | |
+| ...population 3,312 · months 2,820 · ages 2,654 · distance 2,336 · hours 1,662 · fractions 1,517 · other 2,336 * | |
+| With a comparator (`<=` 24,302 · `>=` 21,528 · `>` 8,227 · `<` 6,975 · `=` 2,019) * | 63,051 |
 | Defined terms ("In this chapter, X means ...") | 32,719 in 10,112 sections |
-| ...scoped to a chapter 16,678 · section 7,383 · subchapter 5,146 · other 2,993 · unstated 519 | |
+| ...scoped to a chapter 16,678 · section 7,388 · subchapter 5,146 · other 2,989 · unstated 518 | |
 
 The Lean data (`TxLaw/Quantities/<CODE>.lean`, all 31 codes, 6.9 MB) holds each
 quantity with its chapter, section, kind, value as a fraction, comparator and
@@ -469,18 +469,19 @@ two are terms defined twice in one list (Government Code § 466.002, "director",
 and Natural Resources Code § 85.001, "pool"), nine are a subdivision printed
 twice with different words, and nine are two sections under one number.
 
-**Measured error rate.** Seventeen random samples were read against the text and
-the parser repaired between them. The last five found 8, 3, 8, 5 and 5 faults in
-200 quantity rows: together 29 of 1,000 (2.9%; 95% interval 2.0% to 4.1%), and 5
-of 500 definition rows (1.0%; 0.4% to 2.3%). The last of them, seed 17, drawn
-from the parser as it stands, found 5 of 200 (two comparators not read, one
-unit, one value and one kind) and 1 of 100 (a scope). One sample of 200 cannot
-tell 1.5% from 4%, and repairs have not moved the quantity figure since round 10.
+**Measured error rate.** Eighteen random samples were read against the text and
+the parser repaired between them. The last five found 3, 8, 5, 5 and 6 faults in
+200 quantity rows: together 27 of 1,000 (2.7%; 95% interval 1.9% to 3.9%), and 3
+of 500 definition rows (0.6%; 0.2% to 1.7%). The last of them, seed 18, drawn
+from the parser as it stands, found 6 of 200 (four comparators not read, one
+negation and one kind) and 0 of 100. One sample of 200 cannot tell 1.5% from 4%,
+and repairs have not moved the quantity figure since round 10.
 The rates say how often a row is wrong, not how much is missing: 796 definitions
-had never been read, and sixteen samples did not show it. `results/quantities/SAMPLE-CHECK.md` has every round, every verdict and
-what the parser still misses: negation of a whole clause is noted and not
-applied, fee tables are not in the derived text, and dates without a year and
-clock times are not read.
+had never been read, and sixteen samples did not show it.
+`results/quantities/SAMPLE-CHECK.md` has every round, every verdict and what the
+parser still misses: negation of a whole clause is noted and not applied, fee
+tables are not in the derived text, and dates without a year and clock times are
+not read.
 
 ```sh
 python3 -I tools/quantities.py .                             # about 45 seconds; writes results/quantities and TxLaw/Quantities

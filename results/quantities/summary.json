@@ -1,10 +1,10 @@
 {
   "sections": 123382,
   "sections_with_a_quantity": 36416,
-  "quantities": 88659,
+  "quantities": 88656,
   "by_kind": {
     "days": 16800,
-    "years": 13205,
+    "years": 13202,
     "count": 12190,
     "money": 11361,
     "date": 11178,
@@ -12,9 +12,9 @@
     "population": 3312,
     "months": 2820,
     "age": 2654,
-    "distance": 2334,
+    "distance": 2336,
     "hours": 1662,
-    "fraction": 1519,
+    "fraction": 1517,
     "weeks": 734,
     "weight": 498,
     "area": 495,
@@ -23,16 +23,16 @@
     "speed": 116
   },
   "by_comparator": {
-    "none": 25634,
-    "<=": 24286,
-    ">=": 21524,
-    ">": 8221,
+    "none": 25605,
+    "<=": 24302,
+    ">=": 21528,
+    ">": 8227,
     "<": 6975,
     "=": 2019
   },
   "figures_in_the_text": {
-    "a citation, label or paragraph number": 428981,
-    "in a quantity": 69585,
+    "a citation, label or paragraph number": 428980,
+    "in a quantity": 69586,
     "other": 32872
   },
   "by_code": {
@@ -256,10 +256,10 @@
       "population": 1
     },
     "GV": {
-      "quantities": 10211,
+      "quantities": 10209,
       "date": 1917,
       "days": 1576,
-      "years": 1509,
+      "years": 1507,
       "count": 1412,
       "money": 1068,
       "percent": 1068,
@@ -498,11 +498,11 @@
       "weight": 2
     },
     "TX": {
-      "quantities": 3959,
+      "quantities": 3958,
       "days": 740,
       "percent": 630,
       "money": 548,
-      "years": 453,
+      "years": 452,
       "population": 434,
       "count": 393,
       "date": 372,
@@ -590,9 +590,9 @@
       "age": 232,
       "count": 194,
       "months": 189,
-      "fraction": 61,
+      "fraction": 59,
+      "distance": 19,
       "area": 18,
-      "distance": 17,
       "hours": 16,
       "weeks": 8,
       "weight": 3
@@ -626,17 +626,17 @@
     "distinct_terms": 12511,
     "by_scope": {
       "chapter": 16678,
-      "section": 7383,
+      "section": 7388,
       "subchapter": 5146,
       "subtitle": 937,
       "subsection": 559,
-      "unstated": 519,
+      "unstated": 518,
       "article": 450,
       "code": 270,
       "act": 260,
       "title": 223,
       "compact": 212,
-      "purpose": 49,
+      "purpose": 45,
       "subdivision": 25,
       "definition": 8
     },
@@ -741,6 +741,6 @@
       "WA",
       "CV"
     ],
-    "quantities": 88659
+    "quantities": 88656
   }
 }

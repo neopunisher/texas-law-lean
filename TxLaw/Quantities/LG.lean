@@ -3658,7 +3658,7 @@ def q7 : List Quantity := [
   ⟨140, 21, 0x3238342e313532, .count, 30, 1, .le, "not more than 30 network nodes"⟩,
   ⟨140, 22, 0x3238342e313533, .days, 60, 1, .le, "not later than the 60th day after"⟩,
   ⟨140, 23, 0x3238342e313534, .days, 30, 1, .le, "Not later than the 30th day after"⟩,
-  ⟨140, 23, 0x3238342e313534, .days, 10, 1, .none, "10th day after"⟩,
+  ⟨140, 23, 0x3238342e313534, .days, 10, 1, .le, "10th day after"⟩,
   ⟨140, 23, 0x3238342e313534, .days, 150, 1, .le, "not later than the 150th day after"⟩,
   ⟨140, 23, 0x3238342e313534, .days, 60, 1, .le, "not later than the 60th day after"⟩,
   ⟨140, 23, 0x3238342e313534, .days, 21, 1, .le, "not later than the 21st day after"⟩,

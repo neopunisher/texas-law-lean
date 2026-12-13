@@ -352,7 +352,7 @@ def q0 : List Quantity := [
   ⟨49, 13, 0x37332e303538, .days, 10, 1, .none, "10th day after"⟩,
   ⟨49, 13, 0x37332e303538, .days, 20, 1, .le, "not later than the 20th day after"⟩,
   ⟨49, 13, 0x37332e303538, .days, 30, 1, .le, "not later than the 30th day after"⟩,
-  ⟨49, 13, 0x37332e303538, .days, 30, 1, .none, "30th day after"⟩,
+  ⟨49, 13, 0x37332e303538, .days, 30, 1, .le, "30th day after"⟩,
   ⟨49, 13, 0x37332e303538, .days, 60, 1, .le, "not later than the 60th day after"⟩,
   ⟨49, 17, 0x37332e303632, .days, 30, 1, .le, "not later than the 30th day after"⟩,
   ⟨49, 17, 0x37332e303632, .days, 11, 1, .ge, "beginning on the 11th day after"⟩,
