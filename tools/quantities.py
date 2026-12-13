@@ -260,7 +260,8 @@ CORES = {
     "narrower than": ("<", "M"), "lighter than": ("<", "M"),
     "a greater percentage than": (">", "M"), "a longer time than": (">", "M"), "a longer term than": (">", "M"),
     "longer duration than": (">", "M"), "a less area than": ("<", "M"), "less area than": ("<", "M"),
-    "less often than": ("<", "M"),
+    "less often than": ("<", "M"), "less frequently than": ("<", "M"), "more often than": (">", "M"),
+    "more frequently than": (">", "M"),  # of a count: how many times. Of a period, FREQ reads them first
     "at least equal to": (">=", "M"), "at least equivalent to": (">=", "M"), "at most equal to": ("<=", "M"),
     "up to and including": ("<=", "M"), "to and including": ("<=", "T"), "through and including": ("<=", "T"),
     "until and including": ("<=", "T"),
@@ -289,7 +290,7 @@ CORES = {
 }
 FLIP = {">": "<=", "<": ">=", ">=": "<", "<=": ">", "=": "!=", "": ""}
 _core = "|".join(re.escape(c) for c in sorted(CORES, key=len, reverse=True))
-_fill = (r"(?:an?|the)(?: [a-z-]+){0,3} (?:amount|sum|total|rate|period|term|fee|fine|penalty|value|cost|price|limit) of|"
+_fill = (r"(?:an?|the)(?: [a-z-]+){0,3} (?:amount|sum|total|rate|period|term|fee|fine|penalty|value|cost|price|limit|population) of|"
          r"a total of|an aggregate of|a period of|a term of|an amount of|the amount of|the sum of|the equivalent of|"
          r"an additional|the age of|approximately|the end of the|the close of the|"
          r"the (?:expiration|lapse|end) of(?: (?:an additional|a period of|the|a|an))?|a|an|the")
@@ -298,7 +299,7 @@ PRE = re.compile(
     rf"\b(?:(?P<neg>in no (?:event|case|instance)|not|no|never|cannot|nor) (?:(?:be|to be|to|been|is|are) )?)?(?P<core>{_core})"
     rf"(?: (?P<fill>{_fill}|{_fill_within}))?(?: (?P<of>the greater of|the lesser of|the lower of|the higher of|the earlier of|the later of)(?: the)?)? $", re.I)
 POST = re.compile(r",? (?:or|and) (?P<w>more|greater|older|over|above|longer|later|higher|fewer|less|younger|under|"
-                  r"below|shorter|earlier|lower)\b(?! than| (?:the )?age\b)", re.I)
+                  r"below|shorter|earlier|lower)\b(?! than| (?:the )?age\b| often\b| frequently\b)", re.I)
 POST_OP = {**{w: ">=" for w in "more greater older over above longer later higher".split()},
            **{w: "<=" for w in "fewer less younger under below shorter earlier lower".split()}}
 POST_DIST = re.compile(r",? (?:or|and) (?P<w>nearer|closer|farther|further)\b(?! than)", re.I)
@@ -388,10 +389,39 @@ RUNS_FROM = {"after", "before", "prior to", "from"}
 CLOCK_ON = re.compile(r" (?:\d{1,2}(?::\d\d)? ?[ap]\.m\.|noon|midnight),? (?:on|of) (?:the )?$", re.I)
 
 
+# "not more often than every two years", "more frequently than once every 60 days", "at least once every five years"
+FREQ = re.compile(r"\b(?:(?P<neg>not|no) )?(?:(?P<mf>more|less) (?:often|frequently) than(?: (?:once|one time))?"
+                  r"(?: (?:every|each|in each|in every|during each|in any|in an?|in))?"
+                  r"|(?P<al>at least|at most|more than|less than) (?:once|one time) "
+                  r"(?:every|each|in each|in every|during each|in any|in an?)"
+                  r"|(?P<ev>at least) every)(?: period of)? $", re.I)
+
+
+# "once every four years or more often": the same, said after the period
+ONCE_EVERY = re.compile(r"\b(?:every|(?:once|one time) (?:each|in each|during each)) $", re.I)
+OR_OFTEN = re.compile(r",? (?:or|and) (?P<w>more|less) (?:often|frequently)\b(?! than)", re.I)
+
+
+def frequency(left):
+    """(words, op) of a phrase that says how often: the figure is the time between one occurrence and the next."""
+    m = FREQ.search(left)
+    if not m:
+        return None
+    word = (m.group("al") or m.group("mf") or m.group("ev")).lower()
+    # more often is a shorter interval; "at least once every" is at most that long, "at most once" at least that long
+    op = "<" if word.startswith("more") else ">" if word.startswith("less") else "<=" if word == "at least" else ">="
+    if m.group("neg"):
+        op = FLIP[op]
+    return left[m.start():].rstrip(), op
+
+
 def pre_comparator(text, line_start, start, klass):
     """The comparator printed just before a number: (words, op, where it starts, note) or None."""
     left = text[max(line_start, start - 90):start]
     full = len(left)
+    often = frequency(left) if klass in TIME else None
+    if often:
+        return often[0], often[1], start - len(left) + FREQ.search(left).start(), "a bound on the time between occurrences"
     m = PRE.search(left)
     if klass == "ordinal" and (not m or m.group("core").lower() == "on"):
         # "not later than 5 p.m. on (or of) the fifth day before": the comparator before the hour bounds the day too
@@ -637,7 +667,8 @@ NEGATED = re.compile(r"\b(?:(?:may|shall|must|can|will|does|do|did|is|are|was|we
                      # "may not cultivate, process, or otherwise produce hemp ... before"
                      r"(?:(?:(?<=may not)|(?<=shall not)|(?<=must not)) [a-z]+(?:, [a-z]+)*,? (?:or|and)"
                      r"(?: otherwise)? [a-z]+)?"
-                     r"(?:[^,;:.\n]|(?<=\d)\.(?=\d))*"  # "under Section 408.027" does not end the clause
+                     r"(?:(?:Sections?|Subsections?|Subdivisions?|Chapters?) [\w.()-]+(?:(?:, (?:or |and )?| or | and )[\d(][\w.()-]*)+"
+                     r"|[^,;:.\n]|(?<=\d)\.(?=\d))*"  # "under Section 408.027" does not end the clause
                      # "did not bill the carrier, as provided by Section 408.027, before the 95th day"
                      r"(?:, (?:as (?:provided|required|described|prescribed|authorized) (?:by|in|under)|under|"
                      r"in accordance with|pursuant to|subject to) (?:[^,;:.\n]|(?<=\d)\.(?=\d))*,"
@@ -674,7 +705,8 @@ MAX_AFTER = re.compile(r"(?: \([\d.,]+%?\))? (?P<mm>maximum|minimum)\b(?! of\b)"
 def finish(q, text, line_start, post_in="", hyphen=False):
     """Attach the comparator before or after, and the "after"/"before" that follows a time."""
     pre = pre_comparator(text, line_start, q.start, q.klass)
-    if pre and hyphen and (_core_of(pre[0]) == "within" or re.search(r"(?:er|est) of the$", pre[0], re.I)):
+    if pre and hyphen and (pre[3] == "a bound on the time between occurrences" or _core_of(pre[0]) == "within"
+                           or re.search(r"(?:er|est) of the$", pre[0], re.I)):
         pre = None  # "within an 18-month period", "equal to the higher of the three-year average": a name
     if not pre and q.kind in TIME and q.klass != "ordinal":
         # "dated not earlier than the date one year before": the comparator bounds the day the period ends on
@@ -721,6 +753,15 @@ def finish(q, text, line_start, post_in="", hyphen=False):
                     # "not more than two years ... or more than seven": that "not" is the first comparator's own
                     if reaches(neg) and neg.group("rest").strip():
                         add_note(q, "the clause is negated before the comparator")
+    if pre and pre[3] == "a bound on the time between occurrences" and "negated" not in q.note \
+            and re.search(r"\b(?:may|shall|must) not be [a-z ]+, $", text[max(line_start, q.start - 90):q.start]):
+        add_note(q, "the clause is negated before the comparator")  # "may not be accepted for filing, more frequently"
+    often = OR_OFTEN.match(text, q.end) if q.kind in TIME and not q.cmp and not q.op and not hyphen else None
+    if often and ONCE_EVERY.search(text[max(line_start, q.start - 40):q.start]):
+        q.cmp = f"or {often.group('w').lower()} often"
+        q.op = "<=" if often.group("w").lower() == "more" else ">="
+        q.end = often.end()
+        add_note(q, "a bound on the time between occurrences")
     post = POST.match(text, q.end) if q.klass != "date" else None
     if not post and q.kind == "distance":
         post = POST_DIST.match(text, q.end)  # "500 feet or nearer"
@@ -1137,6 +1178,11 @@ CLOCK = re.compile(r" ?(?:a\.m\.|p\.m\.|o'clock|:\d\d)")
 CODE_NUMBER = re.compile(r"\b[Cc]odes? (?:between )?(?:\d+ (?:and|to|through|or) )?$")
 
 
+POP_AFTER = re.compile(rf"(?: or (?:more|less|fewer))?(?:,?(?: and| but| or)? (?:nor|not) more than "
+                       rf"(?:{WORDNUM}(?:[ ,]+(?:and )?{WORDNUM})*(?: \([\d,]+\))?|[\d,]+))? population\b"
+                       r"(?! (?:of|density|growth|estimates?|projections?|center|served)\b)", re.I)
+
+
 def bare_number(text, m, value, s, e, ls, force):
     """A number with no unit after it: an age, a population, a fraction, a count, or nothing."""
     if CLOCK.match(text, e):
@@ -1170,16 +1216,24 @@ def bare_number(text, m, value, s, e, ls, force):
         pre = None  # "between two adjacent lots"
     cstart = pre[2] if pre else s
     pop = POPULATION.search(text[max(ls, cstart - 130):cstart])
+    if not pop and pre:  # "may not hold more than an average daily population of 500"
+        pop = POPULATION.search(text[max(ls, s - 130):s])
+        if pop:
+            cstart = s
+    # "not less than 3,850 and not more than 3,900 population": the noun follows the figure
+    after_pop = not pop and value >= 100 and value.denominator == 1 and (pre or POST.match(text, e)) \
+        and POP_AFTER.match(text, e)
     if not pop and MARK.match(text, ls) and re.fullmatch(r"(?:\([^)\n]{1,6}\) ?)+", text[ls:cstart]):
         # the number opens its paragraph: "a county with a population of:" may be the line above
         up = text[:ls].rstrip(" \n")
         up = up[up.rfind("\n") + 1:]
         if re.search(r"\bpopulations? of:$", up) or re.search(r"\bpopulations? of:$", line_above(text, ls)):
             pop = re.match("", "")
-    if pop and not is_frac:
+    if (pop or after_pop) and not is_frac:
         q = Q("population", value, "", s, e)
         finish(q, text, ls)
-        q.start = min(q.start, cstart - len(pop.group(0)))
+        if pop:
+            q.start = min(q.start, cstart - len(pop.group(0)))
         rng = re.match(r" (to|through) ", text[q.end:q.end + 9])
         nxt = NUM.match(text, q.end + rng.end()) if rng and not q.op else None
         if nxt and not nxt.group("dollar") and not match_unit(text, nxt.end()):
@@ -1250,7 +1304,10 @@ def carry_list(qs, text):
                 or not (CAP.search(a.cmp) or "carried" in a.note):
             continue
         gap = LIST_GAP.fullmatch(text[a.end:b.start])
-        same = bool(gap) and re.match(" " + gap.group("p") + r"\b", text[b.end:b.end + 6], re.I)
+        # the next figure is measured as one of those before it: "$35 per student for each semester or $17.50 for each term"
+        measure = re.match(r" (for each|per|an?|each)\b", text[b.end:b.end + 12], re.I)
+        same = bool(gap) and bool(re.match(" " + gap.group("p") + r"\b", text[b.end:b.end + 6], re.I)
+                                  or measure and re.search(" " + measure.group(1) + r"\b", text[a.end:b.start], re.I))
         held = MEASURE.search(text[a.start:a.end])
         if not same and held and HELD_GAP.fullmatch(text[a.end:b.start]):
             same = re.search(" " + held.group("p") + " ", text[b.start:b.end + 12], re.I)

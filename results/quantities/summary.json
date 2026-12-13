@@ -5,11 +5,11 @@
   "by_kind": {
     "days": 16800,
     "years": 13202,
-    "count": 12190,
+    "count": 12173,
     "money": 11361,
     "date": 11178,
     "percent": 7288,
-    "population": 3312,
+    "population": 3329,
     "months": 2820,
     "age": 2654,
     "distance": 2336,
@@ -23,11 +23,11 @@
     "speed": 116
   },
   "by_comparator": {
-    "none": 25605,
-    "<=": 24302,
+    "none": 25326,
+    "<=": 24558,
     ">=": 21528,
-    ">": 8227,
-    "<": 6975,
+    ">": 8229,
+    "<": 6996,
     "=": 2019
   },
   "figures_in_the_text": {
@@ -362,8 +362,8 @@
     "LG": {
       "quantities": 5537,
       "days": 1155,
-      "count": 807,
-      "population": 740,
+      "count": 806,
+      "population": 741,
       "years": 685,
       "percent": 563,
       "money": 448,
@@ -583,13 +583,13 @@
       "quantities": 3940,
       "years": 749,
       "date": 652,
-      "population": 510,
+      "population": 526,
       "percent": 496,
       "money": 488,
       "days": 307,
       "age": 232,
-      "count": 194,
       "months": 189,
+      "count": 178,
       "fraction": 59,
       "distance": 19,
       "area": 18,
@@ -600,13 +600,13 @@
   },
   "candidates": {
     "comparator_conflicts": {
-      "rows": 486,
-      "sections": 387,
+      "rows": 492,
+      "sections": 392,
       "by_relation": {
-        "same side, inclusive and exclusive": 175,
-        "both sides include the figure": 145,
+        "same side, inclusive and exclusive": 177,
+        "both sides include the figure": 148,
         "gap at the figure": 105,
-        "mixed": 61
+        "mixed": 62
       }
     },
     "impossible_ranges": 1,

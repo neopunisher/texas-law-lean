@@ -715,7 +715,7 @@ def q1 : List Quantity := [
   ⟨51, 6, 0x3130372e3037, .volume, 3, 1, .none, "3 gallons"⟩,
   ⟨51, 6, 0x3130372e3037, .volume, 1, 1, .none, "1 gallon"⟩,
   ⟨51, 6, 0x3130372e3037, .money, 3, 1, .none, "$3"⟩,
-  ⟨51, 6, 0x3130372e3037, .days, 30, 1, .none, "thirty days"⟩,
+  ⟨51, 6, 0x3130372e3037, .days, 30, 1, .lt, "more than once every thirty days"⟩,
   ⟨51, 6, 0x3130372e3037, .date, 20110901, 1, .none, "September 1, 2011"⟩,
   ⟨51, 6, 0x3130372e3037, .date, 20110901, 1, .none, "September 1, 2011"⟩,
   ⟨51, 6, 0x3130372e3037, .date, 20210901, 1, .none, "September 1, 2021"⟩,

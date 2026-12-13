@@ -51,7 +51,7 @@ def q0 : List Quantity := [
   ⟨1, 90, 0x31312e303833, .days, 14, 1, .le, "not later than the 14th day before"⟩,
   ⟨1, 91, 0x31312e303834, .days, 14, 1, .le, "not later than the 14th day before"⟩,
   ⟨1, 93, 0x31312e303836, .years, 5, 1, .ge, "not less than five years"⟩,
-  ⟨1, 96, 0x31312e313033, .years, 10, 1, .none, "10 years"⟩,
+  ⟨1, 96, 0x31312e313033, .years, 10, 1, .le, "At least once every 10 years"⟩,
   ⟨1, 97, 0x31312e313034, .years, 5, 1, .none, "five years"⟩,
   ⟨1, 102, 0x31312e313533, .date, 20170901, 1, .none, "September 1, 2017"⟩,
   ⟨1, 113, 0x31312e323038, .count, 1, 1, .ge, "one or more nonprofit partners"⟩,

@@ -9,9 +9,9 @@ term, scope, scope words, paragraph or the extent of the quoted definition is
 wrong. The quoted words themselves cannot be wrong: the tool asserts that every
 quote is the section text at the recorded offset.
 
-The faults of rounds 1 to 17 were fixed in the parser (one of round 14 a round
+The faults of rounds 1 to 18 were fixed in the parser (one of round 14 a round
 late), so each rate is that of the parser as it stood when the round was drawn.
-Round 18 was drawn from the parser as it now stands, and none of its faults is
+Round 19 was drawn from the parser as it now stands, and none of its faults is
 fixed yet.
 
 | Round | Quantity rows | Faults | Rate | Definition rows | Faults | Rate |
@@ -33,15 +33,16 @@ fixed yet.
 | seed 15 | 200 | 8 | 4.0% | 100 | 0 | 0.0% |
 | seed 16 | 200 | 5 | 2.5% | 100 | 1 | 1.0% |
 | seed 17 | 200 | 5 | 2.5% | 100 | 1 | 1.0% |
-| seed 18 (final parser, nothing fixed after) | 200 | 6 | 3.0% | 100 | 0 | 0.0% |
-| all | 3,280 | 109 | 3.3% | 1,640 | 27 | 1.6% |
+| seed 18 | 200 | 6 | 3.0% | 100 | 0 | 0.0% |
+| seed 19 (final parser, nothing fixed after) | 200 | 3 | 1.5% | 100 | 0 | 0.0% |
+| all | 3,480 | 112 | 3.2% | 1,740 | 27 | 1.6% |
 
-The rate to quote is not the last round alone. Seed 18 gave **6 of 200 quantity
-rows (3.0%; 95% interval 1.4% to 6.4%) and 0 of 100 definition rows (0% to
-3.7%)**. The last five rounds gave 3, 8, 5, 5 and 6 faults in 200 quantity rows;
-together, 27 of 1,000 (2.7%; 1.9% to 3.9%), and 3 of 500 definition rows (0.6%;
-0.2% to 1.7%). Repairs have not moved the quantity figure since round 10. The
-verdict on every row of rounds 4 to 18 is in the `verdict` column of the
+The rate to quote is not the last round alone. Seed 19 gave **3 of 200 quantity
+rows (1.5%; 95% interval 0.5% to 4.3%) and 0 of 100 definition rows (0% to
+3.7%)**. The last five rounds gave 8, 5, 5, 6 and 3 faults in 200 quantity rows;
+together, 27 of 1,000 (2.7%; 1.9% to 3.9%), and 2 of 500 definition rows (0.4%;
+0.1% to 1.4%). Repairs have not moved the quantity figure since round 10. The
+verdict on every row of rounds 4 to 19 is in the `verdict` column of the
 `sample-quantities-seed*.csv` and `sample-definitions-seed*.csv` files of those
 rounds. Rounds 1 to 3 were read the same way; their files are the rows as drawn,
 without a verdict column.
@@ -50,27 +51,51 @@ These rates are about the rows that exist. A sample of rows cannot show what
 was never made into one, and recall is not measured: the seed 16 repairs turned
 up 796 definitions that sixteen samples had not (below).
 
-## The final parser: seed 18
+## The final parser: seed 19
+
+The three quantity faults:
+
+| What | Rows | Of 200 |
+|---|---|---|
+| A negation not noted: "may not make any communication to or appearance before a director ... before the second anniversary" (Education Code § 66.08(l)) | 1 | 0.5% |
+| Anchor and negation: "will not cause the amortization period ... to exceed 25 years, after taking into account the impact" is anchored "after", and the "will not" is not noted (Civil Statutes art. 6243a-1, Sec. 6.022) | 1 | 0.5% |
+| Paragraph: an item of subsection (d-1a) is recorded as "(2)"; the mark "(d-1a)" is not read (Water Code § 36.108) | 1 | 0.5% |
+
+No definition row is a fault.
+
+Five quantity rows are borderline and were passed: two counts whose unit stops
+short of the noun ("four or more good and sufficient sureties", "one or more
+fire protection sprinkler system contractors") and three bounds said with a verb
+or with "until" ("is limited to", "or until September 1, 2055", "until the 180th
+day after"). One row carries a false negation note. Counting all six gives 9 of
+200 (4.5%; 2.4% to 8.3%). The second walk up the indentation differed from the
+parser on 1 of the 300 paragraphs, the row under (d-1a) above.
+
+## Seed 18 and its repairs
 
 The six quantity faults:
 
 | What | Rows | Of 200 |
 |---|---|---|
-| A comparator the row lacks: "may not be held more often than every two years" (Transportation Code § 252.301) and "may not be conducted more frequently than every 60 days" (Labor Code § 408.0041). "every" hides the comparator; about 30 rows have it | 2 | 1.0% |
+| A comparator the row lacks: "may not be held more often than every two years" (Transportation Code § 252.301) and "may not be conducted more frequently than every 60 days" (Labor Code § 408.0041) | 2 | 1.0% |
 | The same: "may not hold more than an average daily population of 500 inmates" (Government Code § 495.001) | 1 | 0.5% |
 | The same: "not to exceed $35 ... for each semester of the regular term or $17.50 for each term", on the second figure (Education Code § 54.5222) | 1 | 0.5% |
 | A negation not noted: "a releasing agency that does not receive a letter under Section 828.005, 828.006, or 828.007 before ..." (Health and Safety Code § 828.008) | 1 | 0.5% |
 | Kind: "not less than ... (3,850) and not more than ... (3,900) population" recorded as a count (Civil Statutes art. 2700d-4) | 1 | 0.5% |
 
-No definition row is a fault.
+No definition row is a fault. Four rows were borderline and were passed, counts
+whose unit stops short of the noun, and two carried a false negation note.
 
-Four quantity rows are borderline and were passed, counts whose unit stops short
-of the noun ("24 equal monthly", "more than 600 certified fire", "more than one
-administrative judicial", "20 different prescription"). Two rows carry a false
-negation note. Counting all six gives 12 of 200 (6.0%; 3.5% to 10.2%). The
-second walk up the indentation differed from the parser on 4 of the 300
-paragraphs: three are history lines that rightly have no paragraph and one is a
-label it writes differently.
+All six are repaired. A period between occurrences now has a comparator: "more
+often than every two years" is `<`, "at least once every five years" and "at
+least every 90 days" are `<=`, "once every four years or more often" is `<=`,
+and "not less often than every two years" is `<=`; each carries the note "a
+bound on the time between occurrences". "an average daily population of" no
+longer hides the comparator, "not more than ... (3,900) population" is a
+population, a cap goes to "$17.50 for each term", and a "not" reaches past a
+list of section numbers. Rows changed: 287 comparators (some 270 of them
+periods of this kind), 17 counts now populations, and the notes on new negations.
+The changed rows of each kind were read; the periods by sample.
 
 ## Seed 17 and its repairs
 
@@ -740,9 +765,9 @@ Every verdict is in `reviewed-candidates.csv`.
 | Ladder faults | 12 | 12 | 8, in 4 sections | 4 |
 | Impossible ranges | 1 | 1 | 0 | 1 |
 | Comparator conflicts: gap at the figure | 105 | 105 | 48, and 2 open | 55 |
-| Comparator conflicts: both sides include the figure | 145 | 145 | 15, in 10 sections | 130 |
-| Comparator conflicts: same side, inclusive and exclusive | 175 | 175 | 19 | 156, of which 36 worded differently |
-| Comparator conflicts: mixed (three or more comparators) | 61 | 61 | 8 | 53, of which 4 worded differently |
+| Comparator conflicts: both sides include the figure | 148 | 148 | 15, in 10 sections | 133 |
+| Comparator conflicts: same side, inclusive and exclusive | 177 | 177 | 19 | 158, of which 36 worded differently |
+| Comparator conflicts: mixed (three or more comparators) | 62 | 62 | 8 | 54, of which 4 worded differently |
 | Definitions: one term, two wordings, one scope | 24 | 24 | 20 | 4 |
 
 The "both sides" rows were read in two passes: a random 30 first (4 confirmed;
@@ -750,15 +775,16 @@ a later parser fix for "on and after" removed one of the 30 from the report),
 then the other 98 (6 confirmed), then the six the seed 6 repairs added (5
 confirmed, below), the one the seed 7 repairs added, the four the seed 8
 repairs added, the two the seed 9 repairs added, the three the seed 10 repairs
-added, the one the seed 11 repairs added, the one the seed 13 repairs added and
-the one the seed 15 repairs added. Of the 130 that are not a fault, 115 set
+added, the one the seed 11 repairs added, the one the seed 13 repairs added, the
+one the seed 15 repairs added and the three the seed 18 repairs added. Of the
+133 that are not a fault, 118 set
 figures for different things (the fine for a first offense "not more than
 $500" and for a second "not less than $500") and 15 are one measure where the
 two rules agree at the figure (a due date "not later than the 30th day" and an
 alternative date "no earlier than the 30th day").
 
 The "same side" rows pair an inclusive wording with an exclusive one ("not
-later than the 30th day" and "before the 30th day"). All 175 and all 61 "mixed"
+later than the 30th day" and "before the 30th day"). All 177 and all 62 "mixed"
 rows were read, the mixed ones occurrence by occurrence. A row is confirmed
 only where the two wordings are two parts of one rule, so that the figure
 itself is treated two ways: a deadline "not later than" a day whose
@@ -767,8 +793,8 @@ the rule that uses it (4), bands that leave the figure out (6), and five
 others. 40 rows are "worded differently": one measure in two separate rules,
 inclusive in one and exclusive in the other (a child "younger than 26" and a
 ward "26 years of age or younger"), which is a difference and not shown to be
-a conflict. Of the rest, 73 agree at the figure ("may not exceed 75 cents" and
-"if less than 75 cents"), 95 set figures for different things and 1 is one rule
+a conflict. Of the rest, 74 agree at the figure ("may not exceed 75 cents" and
+"if less than 75 cents"), 97 set figures for different things and 1 is one rule
 worded the same way.
 
 The seed 6 repairs added eight rows to the report and took none away; the
@@ -848,11 +874,16 @@ not a fault (Water Code § 26.302) and a clash in one scope that is confirmed
 (Natural Resources Code § 85.001, "pool"). The other ten clashes they added are
 pointers or extensions, which are not reviewed.
 
+The seed 18 repairs added six rows, and none is a fault: each is a period
+between occurrences, now read ("at least once every five years"), meeting the
+same figure elsewhere in the section. Two "mixed" rows gained that wording among
+their examples; their verdicts stand.
+
 ## What the parser still misses
 
 - Negation at the level of the clause is noted, not applied: "may not charge
   more than $5" is `>` with the note "the clause is negated before the
-  comparator" (3,784 rows carry it). "not more than $5" is `<=`. The note is
+  comparator" (3,814 rows carry it). "not more than $5" is `<=`. The note is
   sometimes a false alarm: "abated without a court order beginning on the 11th
   day after", "property ... not improved ... ceases ... on the third
   anniversary", and a description after a "No ... may". It can be missed where
@@ -903,17 +934,14 @@ pointers or extensions, which are not reviewed.
   out `<=` with a note of the "or higher".
 - A bare number is a count with no unit, whatever it measures ("an alcohol
   concentration of 0.04 or greater").
-- "more often than every two years" and "more frequently than every 60 days"
-  have no comparator.
-- A second figure after "or" can lack the cap of the first when words stand
-  between them ("not to exceed $35 per student for each semester or $17.50").
-- "an average daily population of" hides the comparator before it, and "not
-  more than 3,900 population", with the noun after the figure, is a count.
-- A "does not" separated from its date by a list of section numbers is not
-  noted.
+- A "may not" is not noted where a second "before" stands between it and the
+  date ("may not ... appearance before a director ... before the second
+  anniversary"), nor is a "will not cause ... to exceed". "exceed 25 years,
+  after taking into account" is anchored "after".
+- A mark of the form "(d-1a)" is not read, so its items lose their subsection.
 - Recall is not measured, for figures or for definitions.
 - A bound said with a verb or with "until": "before reaching 18 years of
-  age", "four years have not elapsed", "at least once every five years",
+  age", "four years have not elapsed", "is limited to",
   "beginning 18 months after", "may not accept employment ... until the first
   anniversary".
 - A number in words split by a comma is joined only where a bracketed figure

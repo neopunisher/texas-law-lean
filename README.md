@@ -380,9 +380,9 @@ Lean data by `#guard` in `TxLaw/Quantities/Check.lean`.
 |---|---|
 | Quantities * | 88,656 |
 | Sections with at least one | 36,416 of 123,382 |
-| ...days 16,800 · years 13,202 · counts 12,190 · money 11,361 · dates 11,178 · percent 7,288 * | |
-| ...population 3,312 · months 2,820 · ages 2,654 · distance 2,336 · hours 1,662 · fractions 1,517 · other 2,336 * | |
-| With a comparator (`<=` 24,302 · `>=` 21,528 · `>` 8,227 · `<` 6,975 · `=` 2,019) * | 63,051 |
+| ...days 16,800 · years 13,202 · counts 12,173 · money 11,361 · dates 11,178 · percent 7,288 * | |
+| ...population 3,329 · months 2,820 · ages 2,654 · distance 2,336 · hours 1,662 · fractions 1,517 · other 2,336 * | |
+| With a comparator (`<=` 24,558 · `>=` 21,528 · `>` 8,229 · `<` 6,996 · `=` 2,019) * | 63,330 |
 | Defined terms ("In this chapter, X means ...") | 32,719 in 10,112 sections |
 | ...scoped to a chapter 16,678 · section 7,388 · subchapter 5,146 · other 2,989 · unstated 518 | |
 
@@ -401,9 +401,9 @@ below is reported that was not read against the text
 | Ladders of bands with a gap or overlap (`ladder-faults.csv`; 106 ladders checked) | 12 | 12 | 8, in 4 sections |
 | Ranges no value can satisfy (`impossible-ranges.csv`) | 1 | 1 | 0 |
 | One figure, comparators that leave it on neither side (`comparator-conflicts.csv`) | 105 | 105 | 48, and 2 that turn on how an age is counted |
-| One figure, comparators that put it on both sides | 145 | 145 | 15, in 10 sections |
-| One figure, inclusive in one place and exclusive in another | 175 | 175 | 19 |
-| One figure, three or more comparators | 61 | 61 | 8 |
+| One figure, comparators that put it on both sides | 148 | 148 | 15, in 10 sections |
+| One figure, inclusive in one place and exclusive in another | 177 | 177 | 19 |
+| One figure, three or more comparators | 62 | 62 | 8 |
 | One term, two wordings, one scope (`definition-clashes.csv`) | 24 | 24 | 20 |
 
 The four ladders:
@@ -440,8 +440,8 @@ to 25,000" or two miles of one of "25,000 to 50,000", and so on up to 200,000
 (Health and Safety Code § 711.008(a), four rows; the wider ban governs). One is
 of another kind: Occupations Code § 1201.206(h) lets the
 department assess a late fee of "at least $100" and prescribes a legend that
-says the fee is "up to one hundred dollars". Of the 130 rows that are not a
-fault, 115 set figures for different things and 15 are one measure where the two
+says the fee is "up to one hundred dollars". Of the 133 rows that are not a
+fault, 118 set figures for different things and 15 are one measure where the two
 rules agree at the figure.
 
 The 27 confirmed rows of the last two reports are places where one rule states
@@ -469,13 +469,13 @@ two are terms defined twice in one list (Government Code § 466.002, "director",
 and Natural Resources Code § 85.001, "pool"), nine are a subdivision printed
 twice with different words, and nine are two sections under one number.
 
-**Measured error rate.** Eighteen random samples were read against the text and
-the parser repaired between them. The last five found 3, 8, 5, 5 and 6 faults in
-200 quantity rows: together 27 of 1,000 (2.7%; 95% interval 1.9% to 3.9%), and 3
-of 500 definition rows (0.6%; 0.2% to 1.7%). The last of them, seed 18, drawn
-from the parser as it stands, found 6 of 200 (four comparators not read, one
-negation and one kind) and 0 of 100. One sample of 200 cannot tell 1.5% from 4%,
-and repairs have not moved the quantity figure since round 10.
+**Measured error rate.** Nineteen random samples were read against the text and
+the parser repaired between them. The last five found 8, 5, 5, 6 and 3 faults in
+200 quantity rows: together 27 of 1,000 (2.7%; 95% interval 1.9% to 3.9%), and 2
+of 500 definition rows (0.4%; 0.1% to 1.4%). The last of them, seed 19, drawn
+from the parser as it stands, found 3 of 200 (one negation, one anchor and one
+paragraph) and 0 of 100. One sample of 200 cannot tell 1.5% from 4%, and repairs
+have not moved the quantity figure since round 10.
 The rates say how often a row is wrong, not how much is missing: 796 definitions
 had never been read, and sixteen samples did not show it.
 `results/quantities/SAMPLE-CHECK.md` has every round, every verdict and what the

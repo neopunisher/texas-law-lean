@@ -1353,7 +1353,7 @@ def q2 : List Quantity := [
   ⟨62, 34, 0x3131332e303533, .count, 1, 1, .ge, "one or more"⟩,
   ⟨62, 38, 0x3131332e303537, .date, 19880101, 1, .lt, "before January 1, 1988"⟩,
   ⟨62, 45, 0x3131332e313531, .days, 90, 1, .le, "on or before the 90th day after"⟩,
-  ⟨62, 45, 0x3131332e313531, .months, 12, 1, .none, "12 months"⟩,
+  ⟨62, 45, 0x3131332e313531, .months, 12, 1, .lt, "more frequently than once every 12 months"⟩,
   ⟨62, 48, 0x3131332e313732, .count, 1, 1, .ge, "one or more"⟩,
   ⟨63, 21, 0x3131342e303836, .count, 1, 1, .ge, "one or more powers"⟩,
   ⟨64, 1, 0x3131352e303032, .years, 4, 1, .none, "four-year"⟩,

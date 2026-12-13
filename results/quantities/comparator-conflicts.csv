@@ -104,6 +104,8 @@ GV,441.159,date,1989-09-01,,gap at the figure,< >,"<  before September 1, 1989 |
 GV,466.153,percent,10,percent,mixed,< <= >,<  less than 10 percent | <=  10 percent or less | >  more than 10 percent,(b) (b) (b)
 GV,466.408,days,180,day after,mixed,< <= >,<=  on or before the 180th day after | >  after the expiration of the 180th day following | <  before the 180th day after,(b) (d)(1) (h)(1)(B)
 GV,485.024,money,1000000,dollars,mixed,< > >=,<  less than $1 million | >=  at least $1 million | >  exceed $1 million,(a)(1)(A) (a)(1)(B) (b)
+GV,493.009,years,2,years,both sides include the figure,<= >=,>=  at least two years | <=  not less often than every two years,(e)(2) (q)
+GV,501.0931,years,2,years,both sides include the figure,<= >=,>=  at least two years | <=  not less often than every two years,(f)(2) (i)
 GV,509.008,years,1,anniversary of,"same side, inclusive and exclusive",< <=,<=  not later than the first anniversary | <  before the first anniversary,(b) (f)
 GV,540.0604,days,90,day after,both sides include the figure,<= >=,<=  not later than the 90th day after | >=  beginning on the 90th day after,(a) (b)
 GV,571.176,money,10000,dollars,both sides include the figure,<= >=,"<=  not more than $10,000 | >=  equal to the greater of $10,000",(a) (b)
@@ -115,6 +117,7 @@ GV,802.2016,date,2025-09-01,,"same side, inclusive and exclusive",< <=,"<  befor
 GV,823.401,years,5,years,"same side, inclusive and exclusive",> >=,>=  at least five years | >  more than five years,(c) (f-1)
 GV,842.112,years,1,anniversary of,gap at the figure,< >,<  before the first anniversary | >  after the first anniversary,(d) (f-1)
 GV,854.205,date,2001-12-31,,gap at the figure,< >,"<  before December 31, 2001 | >  After December 31, 2001",(a) (b)
+GV,865.018,years,5,years,both sides include the figure,<= >=,>=  at least five years | <=  At least once every five years,(a) (d)
 GV,1251.006,money,2000,dollars,"same side, inclusive and exclusive",< <=,"<  less than $2,000 | <=  not exceed $2,000",(a)(2) (b)
 GV,1372.026,population,300000,,mixed,< > >=,">=  population of the housing finance corporation is 300,000 or more | >  population exceeds 300,000 | <  less than 300,000",(a)(1) (a)(1) (a)(2)
 GV,1372.026,population,200000,,mixed,< > >=,">=  population of the housing finance corporation is 200,000 or more | >  population exceeds 200,000 | <  less than 200,000",(a)(2) (a)(2) (a)(3)
@@ -135,6 +138,7 @@ HS,192.003,days,5,day after,"same side, inclusive and exclusive",< <=,<=  not la
 HS,242.0336,days,31,day after,"same side, inclusive and exclusive",< <=,<  before the 31st day after | <=  not later than the 31st day after,(b-1) (c)
 HS,242.097,money,10000000,dollars,"same side, inclusive and exclusive",< <=,"<  less than $10,000,000 | <=  not more than $10,000,000",(a) (c)
 HS,242.0975,money,500000,dollars,"same side, inclusive and exclusive",< <=,"<  less than $500,000 | <=  not more than $500,000",(a) (c)
+HS,246.114,years,5,years,"same side, inclusive and exclusive",< <=,<=  at least once every five years | <  more often than once every five years,(b) (d)
 HS,248A.053,days,120,days before,both sides include the figure,<= >=,<=  not more than 120 days before | >=  At least 120 days before,(b)(1) (d)
 HS,251.014,date,1996-09-01,,"same side, inclusive and exclusive",> >=,">=  on or after September 1, 1996 | >  after September 1, 1996",(b)(1) (b)(2)
 HS,251.017,hours,24,hours,both sides include the figure,<= >=,>=  not less than 24 hours | <=  within 24 hours,(b)(2) (d)(2)
@@ -178,6 +182,7 @@ HR,101A.157,percent,200,percent,gap at the figure,< >,<  less than 200 percent |
 HR,121.004,money,300,dollars,both sides include the figure,<= >=,<=  not more than $300 | >=  at least $300,(a)(1) (b)
 HR,152.0271,money,600,dollars,both sides include the figure,<= >=,>=  not less than $600 | <=  not more than $600,(d) (d)
 HR,244.015,age,18,birthday,gap at the figure,< >,>  after the child's 18th birthday | <  before the child's 18th birthday,(a) (b)
+IN,401.052,years,5,years,"same side, inclusive and exclusive",< <=,<=  not less frequently than once every five years | <  less than five years,(a) (b)
 IN,424.066,percent,10,percent,both sides include the figure,<= >=,>=  10 percent or greater | <=  not exceed 10 percent,(b)(1) (e)
 IN,425.060,date,1982-01-01,,"same side, inclusive and exclusive",> >=,">=  on or after January 1, 1982 | >  after January 1, 1982",(2) (4)
 IN,425.229,percent,50,percent,both sides include the figure,<= >=,>=  at least 50 percent | <=  not to exceed 50 percent,(c) (e)
@@ -438,12 +443,13 @@ CV,6243a-1,money,75,dollars,both sides include the figure,<= >=,<=  not exceed $
 CV,6243d-1,years,1,years,gap at the figure,< >,<  less than one year | >  more than one year,Sec. 10  Sec. 10 
 CV,6243d-1,years,5,years,gap at the figure,< >,<  less than five (5) years | >  more than five (5) years,Sec. 10  Sec. 10 
 CV,6243d-1,date,1939-01-01,,gap at the figure,< >,"<  prior to January 1, 1939 | >  after January 1, 1939",Sec. 10  Sec. 10 
+CV,6243e.1,years,5,years,mixed,< <= > >=,<=  At least once every five years | >  more than five years | <  less than five years | >=  at least five years,Sec. 2.14 (a) Sec. 4.02 (a)(1) Sec. 4.03 (1) Sec. 4.04 
 CV,6243e.1,years,10,years,mixed,< > >=,>=  at least 10 years | <  less than 10 years | >  AFTER 10 YEARS,Sec. 3.011 (1)(C)(i) Sec. 4.04  Sec. 5.05 (c)
-CV,6243e.1,years,5,years,mixed,< > >=,>  more than five years | <  less than five years | >=  at least five years,Sec. 4.02 (a)(1) Sec. 4.03 (1) Sec. 4.04 
 CV,6243e.1,years,25,years,both sides include the figure,<= >=,>=  at least 25 years | <=  25 years,Sec. 5.01 (2) Sec. 9.04 (c)(1)(A)(i)
 CV,6243e.1,years,20,years,mixed,<= > >=,>=  at least 20 years | >  after 20 years | <=  20 years,Sec. 5.05 (a)(2) Sec. 6.03  Sec. 9.04 (c)(1)(A)(ii)
 CV,6243e.1,date,1997-09-01,,gap at the figure,< >,">  after September 1, 1997 | <  before September 1, 1997",Sec. 5.05 (b) Sec. 7.04 
 CV,6243e.1,years,7,anniversary of,"same side, inclusive and exclusive",< <=,<=  not later than the seventh anniversary | <  before the seventh anniversary,Sec. 8.02  Sec. 9.07 
+CV,6243e.2(1),years,3,years,mixed,< <= >=,>=  three or more years | <  fewer than three years | <=  At least once every three years,Sec. 1 (1-f)(A) Sec. 1 (1-f)(B) Sec. 2B 
 CV,6243e.2(1),population,2000000,,"same side, inclusive and exclusive",> >=,">  population of more than 2 million | >=  population of at least 2,000,000",Sec. 1 (13-b) Sec. 2 (a)
 CV,6243e.2(1),years,10,years,both sides include the figure,<= >=,>=  at least 10 years | <=  up to 10 years,Sec. 1 (13-e)(B) Sec. 5 (a-1)
 CV,6243e.2(1),years,20,years,mixed,< > >=,>=  at least 20 years | >  after the 20 years | <  less than 20 years,Sec. 2 (b)(4) Sec. 4 (b)(1)(C) Sec. 8 (a)
@@ -472,8 +478,8 @@ CV,6243h,days,30,day before,both sides include the figure,<= >=,<=  not later th
 CV,6243h,percent,20,percent,both sides include the figure,<= >=,>=  20 percent | <=  a maximum of 20 percent,Sec. 13 (b)(2) Sec. 14 (e)
 CV,6243j,years,2,years,gap at the figure,< >,<  less than two (2) years | >  more than two (2) years,Sec. 15  Sec. 15 
 CV,6243n,date,1941-01-01,,mixed,< > >=,">=  on or after January 1, 1941 | <  prior to January 1, 1941 | >  after January 1, 1941",Sec. 2 (23A)(A) Sec. 2 (34)(A) Sec. 2 (34)(B)
+CV,6243n,years,5,years,mixed,< <= > >=,<=  At least once every five years | >=  at least five years | <  less than five years | >  more than five years,Sec. 4 (w) Sec. 7 (a) Sec. 7 (b) Sec. 8 (d)
 CV,6243n,months,1,months,"same side, inclusive and exclusive",> >=,>  exceeding one month | >=  not less than one month,Sec. 6 (b) Sec. 6 (e-2)(2)(A)
-CV,6243n,years,5,years,mixed,< > >=,>=  at least five years | <  less than five years | >  more than five years,Sec. 7 (a) Sec. 7 (b) Sec. 8 (d)
 CV,6243n-1,months,36,months,"same side, inclusive and exclusive",> >=,>=  at least 36 months | >  more than 36 months,Sec. 1.02 (4)(B) Sec. 6.07 (b)(3)
 CV,6243n-1,months,1,months,gap at the figure,< >,<  less than one month | >  exceeding one month,Sec. 1.02 (19-a) Sec. 5.01 (b)
 CV,6243n-1,months,24,months,"same side, inclusive and exclusive",> >=,>=  at least 24 consecutive months | >  more than 24 months,Sec. 4.01 (f)(2) Sec. 5.02 (a)(3)
