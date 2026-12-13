@@ -337,7 +337,9 @@ OFFSET = re.compile(r" (?:less|more|greater|fewer|lower|higher) than\b", re.I)
 # second head of recovery ("a fine not to exceed $250, plus any administrative fees")
 PLUS = re.compile(rf"(?:, if (?:[^;:.$\n]|(?<=\d)\.(?=\d)){{0,200}}?)?,? plus(?::| or minus\b| (?:\$|\d|(?:{WORDNUM})\b|(?:an?|the) (?:[a-z]+ )?(?:amount|rate|percentage|cost)\b))",
                   re.I)
-ANCHOR = re.compile(r",? (after|following|from|before|preceding|prior to|of)\b", re.I)
+ANCHOR = re.compile(r",? (after|following|from|before|preceding|prior to|of)\b(?! taking (?:into account|implementation)\b)", re.I)
+# "a period not exceeding 60 days, after notice and hearing", "12 months, after which": not what the time counts from
+NOT_AN_ANCHOR = re.compile(r", (?:after|following|from) (?:which\b|money\b|the sum of\b|notice and\b)", re.I)
 OF_EVENT = re.compile(r" (?:the )?(?:date|day|time|receipt|receiving|notice|filing|effective|end|close|beginning|"
                       r"expiration|termination|completion)\b", re.I)
 ANCHOR_DIR = {"after": "after", "following": "after", "from": "after", "before": "before",
@@ -508,7 +510,8 @@ def pre_comparator(text, line_start, start, klass):
 
 # ---------------------------------------------------------------- one section
 
-MARK = re.compile(r"\((?:[0-9]{1,3}(?:-[a-z]{1,2}|[A-Z])?|[a-z]{1,3}(?:-\d+)?|[A-Z]{1,3}(?:-\d+)?)\)")
+MARK = re.compile(r"\((?:[0-9]{1,3}(?:-(?:[a-z]{1,2}|[A-Z])(?:-\d+)?|[A-Z])?|[a-z]{1,3}(?:-\d+(?:[a-z]|-\d+)?)?"
+                  r"|[A-Z]{1,3}(?:-\d+)?)\)")
 INNER = re.compile(r"(?:Sec\.|Section) (\d[\w.-]*?)\. (?:[^a-z\n]*?[A-Z]{2}[^a-z\n]*?\. )?")
 HEAD = re.compile(r"(?:Sec|Art|Section|Article|Rule)\.? ?\S+?\. ")
 
@@ -682,13 +685,15 @@ LEFT_OUT = re.compile(r"(?:does|do|did|shall) not apply to\b(?! (?:extend|increa
                       r"authorize|require|allow|purchase|expenses|more than|less than)\b)", re.I)
 
 
-PROHIBITS = re.compile(r"(?:may|shall|must) not\b|cannot\b", re.I)
+PROHIBITS = re.compile(r"(?:may|shall|must) not\b|cannot\b|will not cause\b", re.I)
+SERIES = re.compile(r"\b[a-z-]+(?:, [a-z-]+)+,? (?:or|and) [a-z-]+")  # "a director, officer, or employee"
 
 
 def far_negation(text, line_start, at):
     """A prohibition further back than the usual window, with no other verb between it and the comparator:
     "may not submit a petition for recognition to the governing body of the municipality ... before"."""
-    neg = NEGATED.search(text[max(line_start, at - 220):at])
+    before = SERIES.sub(lambda m: m.group(0).replace(",", ""), text[max(line_start, at - 220):at])
+    neg = NEGATED.search(before)
     return bool(neg and PROHIBITS.match(neg.group(0)) and reaches(neg)
                 and not re.search(r"\b(?:shall|may|must|will|is|are|was|were|has|have|who|that|which)\b",
                                   neg.group("rest"), re.I))
@@ -696,7 +701,9 @@ def far_negation(text, line_start, at):
 
 def reaches(neg):
     """Whether a "not" found before a comparator is still in force when the comparator is reached."""
-    return bool(neg) and not CLAUSE.search(neg.group("rest")) and not LEFT_OUT.match(neg.group(0))
+    return bool(neg) and not CLAUSE.search(neg.group("rest")) and not LEFT_OUT.match(neg.group(0)) \
+        and not (re.match(r"(?:does|do|did) not\b", neg.group(0), re.I)  # "do not provide ... and require approval of"
+                 and re.search(r" and requires? ", neg.group("rest")))
 
 
 MAX_AFTER = re.compile(r"(?: \([\d.,]+%?\))? (?P<mm>maximum|minimum)\b(?! of\b)", re.I)
@@ -782,7 +789,7 @@ def finish(q, text, line_start, post_in="", hyphen=False):
         q.cmp, q.op = mx.group("mm").lower(), "<=" if mx.group("mm").lower() == "maximum" else ">="
         q.end = mx.end()
     if q.kind in TIME and "of month" not in q.unit:
-        a = ANCHOR.match(text, q.end)
+        a = None if NOT_AN_ANCHOR.match(text, q.end) else ANCHOR.match(text, q.end)
         if a and a.group(1).lower() == "of" and not (
                 q.klass == "ordinal" or "anniversary" in q.unit or (q.cmp and _core_of(q.cmp) == "within")
                 or OF_EVENT.match(text, a.end())):

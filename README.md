@@ -469,13 +469,14 @@ two are terms defined twice in one list (Government Code § 466.002, "director",
 and Natural Resources Code § 85.001, "pool"), nine are a subdivision printed
 twice with different words, and nine are two sections under one number.
 
-**Measured error rate.** Nineteen random samples were read against the text and
-the parser repaired between them. The last five found 8, 5, 5, 6 and 3 faults in
-200 quantity rows: together 27 of 1,000 (2.7%; 95% interval 1.9% to 3.9%), and 2
-of 500 definition rows (0.4%; 0.1% to 1.4%). The last of them, seed 19, drawn
-from the parser as it stands, found 3 of 200 (one negation, one anchor and one
-paragraph) and 0 of 100. One sample of 200 cannot tell 1.5% from 4%, and repairs
-have not moved the quantity figure since round 10.
+**Measured error rate.** Twenty random samples were read against the text and
+the parser repaired between them. The last five found 5, 5, 6, 3 and 6 faults in
+200 quantity rows: together 25 of 1,000 (2.5%; 95% interval 1.7% to 3.7%), and 2
+of 500 definition rows (0.4%; 0.1% to 1.4%). The last of them, seed 20, drawn
+from the parser as it stands, found 6 of 200 (two comparators not read, two
+negations, one comparator the text does not state and one anchor) and 0 of 100.
+One sample of 200 cannot tell 1.5% from 4%, and repairs have not moved the
+quantity figure since round 10.
 The rates say how often a row is wrong, not how much is missing: 796 definitions
 had never been read, and sixteen samples did not show it.
 `results/quantities/SAMPLE-CHECK.md` has every round, every verdict and what the

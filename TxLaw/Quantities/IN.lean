@@ -2491,7 +2491,7 @@ def q4 : List Quantity := [
   ⟨163, 11, 0x313130352e303131, .age, 1, 1, .none, "one year of age"⟩,
   ⟨163, 12, 0x313130352e303132, .date, 19850101, 1, .ge, "on or after January 1, 1985"⟩,
   ⟨163, 12, 0x313130352e303132, .percent, 1, 5, .gt, "more than two-tenths of one percent"⟩,
-  ⟨163, 12, 0x313130352e303132, .years, 10, 1, .none, "10 policy years, from"⟩,
+  ⟨163, 12, 0x313130352e303132, .years, 10, 1, .none, "10 policy years"⟩,
   ⟨163, 12, 0x313130352e303132, .percent, 1, 5, .ge, "at least two-tenths of one percent"⟩,
   ⟨163, 12, 0x313130352e303132, .years, 10, 1, .none, "10 policy years"⟩,
   ⟨163, 12, 0x313130352e303132, .years, 5, 1, .ge, "at least five consecutive policy years"⟩,

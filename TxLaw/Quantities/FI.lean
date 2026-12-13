@@ -1169,7 +1169,7 @@ def q2 : List Quantity := [
   ⟨72, 4, 0x3330332e303035, .days, 1, 1, .ge, "beginning on the first calendar day"⟩,
   ⟨72, 7, 0x3330332e303038, .months, 3, 1, .none, "three-month"⟩,
   ⟨72, 7, 0x3330332e303038, .months, 3, 1, .none, "three-month"⟩,
-  ⟨72, 7, 0x3330332e303038, .months, 12, 1, .none, "12 months, after"⟩,
+  ⟨72, 7, 0x3330332e303038, .months, 12, 1, .none, "12 months"⟩,
   ⟨72, 7, 0x3330332e303038, .months, 3, 1, .none, "three calendar months preceding"⟩,
   ⟨72, 8, 0x3330332e303039, .percent, 18, 1, .lt, "less than 18 percent"⟩,
   ⟨72, 8, 0x3330332e303039, .percent, 18, 1, .none, "18 percent"⟩,

@@ -9,9 +9,9 @@ term, scope, scope words, paragraph or the extent of the quoted definition is
 wrong. The quoted words themselves cannot be wrong: the tool asserts that every
 quote is the section text at the recorded offset.
 
-The faults of rounds 1 to 18 were fixed in the parser (one of round 14 a round
+The faults of rounds 1 to 19 were fixed in the parser (one of round 14 a round
 late), so each rate is that of the parser as it stood when the round was drawn.
-Round 19 was drawn from the parser as it now stands, and none of its faults is
+Round 20 was drawn from the parser as it now stands, and none of its faults is
 fixed yet.
 
 | Round | Quantity rows | Faults | Rate | Definition rows | Faults | Rate |
@@ -34,15 +34,16 @@ fixed yet.
 | seed 16 | 200 | 5 | 2.5% | 100 | 1 | 1.0% |
 | seed 17 | 200 | 5 | 2.5% | 100 | 1 | 1.0% |
 | seed 18 | 200 | 6 | 3.0% | 100 | 0 | 0.0% |
-| seed 19 (final parser, nothing fixed after) | 200 | 3 | 1.5% | 100 | 0 | 0.0% |
-| all | 3,480 | 112 | 3.2% | 1,740 | 27 | 1.6% |
+| seed 19 | 200 | 3 | 1.5% | 100 | 0 | 0.0% |
+| seed 20 (final parser, nothing fixed after) | 200 | 6 | 3.0% | 100 | 0 | 0.0% |
+| all | 3,680 | 118 | 3.2% | 1,840 | 27 | 1.5% |
 
-The rate to quote is not the last round alone. Seed 19 gave **3 of 200 quantity
-rows (1.5%; 95% interval 0.5% to 4.3%) and 0 of 100 definition rows (0% to
-3.7%)**. The last five rounds gave 8, 5, 5, 6 and 3 faults in 200 quantity rows;
-together, 27 of 1,000 (2.7%; 1.9% to 3.9%), and 2 of 500 definition rows (0.4%;
+The rate to quote is not the last round alone. Seed 20 gave **6 of 200 quantity
+rows (3.0%; 95% interval 1.4% to 6.4%) and 0 of 100 definition rows (0% to
+3.7%)**. The last five rounds gave 5, 5, 6, 3 and 6 faults in 200 quantity rows;
+together, 25 of 1,000 (2.5%; 1.7% to 3.7%), and 2 of 500 definition rows (0.4%;
 0.1% to 1.4%). Repairs have not moved the quantity figure since round 10. The
-verdict on every row of rounds 4 to 19 is in the `verdict` column of the
+verdict on every row of rounds 4 to 20 is in the `verdict` column of the
 `sample-quantities-seed*.csv` and `sample-definitions-seed*.csv` files of those
 rounds. Rounds 1 to 3 were read the same way; their files are the rows as drawn,
 without a verdict column.
@@ -51,7 +52,28 @@ These rates are about the rows that exist. A sample of rows cannot show what
 was never made into one, and recall is not measured: the seed 16 repairs turned
 up 796 definitions that sixteen samples had not (below).
 
-## The final parser: seed 19
+## The final parser: seed 20
+
+The six quantity faults:
+
+| What | Rows | Of 200 |
+|---|---|---|
+| A comparator the row lacks: "but not exceeding a total of:" above the item is not carried to "120 months" (Health and Safety Code § 755.026) | 1 | 0.5% |
+| The same: the second figure of "ending on the 150th day, the 180th day, or the 210th day" (Government Code § 1372.043) | 1 | 0.5% |
+| A negation not noted: "If no valid claim has been made to the property within 65 days" (Property Code § 80.004) and "does not exercise the right to purchase salable liquor, containers, or packages ... within 10 days" (Alcoholic Beverage Code § 103.09) | 2 | 1.0% |
+| A comparator the text does not state: "a ferry between two counties" is read as the low end of a range (Transportation Code § 342.105) | 1 | 0.5% |
+| Anchor: "not to exceed a period of seven days, following the facility's ... determination" is anchored "after" (Code of Criminal Procedure art. 42.039) | 1 | 0.5% |
+
+No definition row is a fault.
+
+Four quantity rows are borderline and were passed: two counts whose unit stops
+short of the noun ("one or more title insurance companies", "1,000 client
+contact hours") and two bounds said with "until". One row carries a false
+negation note. Counting all five gives 11 of 200 (5.5%; 3.1% to 9.6%). The
+second walk up the indentation differed from the parser on 3 of the 300
+paragraphs, all history lines that rightly have no paragraph.
+
+## Seed 19 and its repairs
 
 The three quantity faults:
 
@@ -61,15 +83,17 @@ The three quantity faults:
 | Anchor and negation: "will not cause the amortization period ... to exceed 25 years, after taking into account the impact" is anchored "after", and the "will not" is not noted (Civil Statutes art. 6243a-1, Sec. 6.022) | 1 | 0.5% |
 | Paragraph: an item of subsection (d-1a) is recorded as "(2)"; the mark "(d-1a)" is not read (Water Code § 36.108) | 1 | 0.5% |
 
-No definition row is a fault.
+No definition row is a fault. Five rows were borderline and were passed, and one
+carried a false negation note.
 
-Five quantity rows are borderline and were passed: two counts whose unit stops
-short of the noun ("four or more good and sufficient sureties", "one or more
-fire protection sprinkler system contractors") and three bounds said with a verb
-or with "until" ("is limited to", "or until September 1, 2055", "until the 180th
-day after"). One row carries a false negation note. Counting all six gives 9 of
-200 (4.5%; 2.4% to 8.3%). The second walk up the indentation differed from the
-parser on 1 of the 300 paragraphs, the row under (d-1a) above.
+All three are repaired, and the false note. A "may not" now reaches past a
+series ("a director, officer, or employee"), "will not cause ... to exceed" is
+noted, a period is not anchored on "after taking into account" (nor on ", after
+which", ", after notice and", ", from money" or ", from the sum of"), and marks
+like "(d-1a)", "(10-a-1)" and "(11-A)" are read. A "do not" no longer reaches
+past "and require approval of". Rows changed: 19 new negation notes and 1
+dropped, 8 anchors dropped, 8 paragraphs, and the paragraphs of 4 definitions.
+The changed rows were read.
 
 ## Seed 18 and its repairs
 
@@ -883,7 +907,7 @@ their examples; their verdicts stand.
 
 - Negation at the level of the clause is noted, not applied: "may not charge
   more than $5" is `>` with the note "the clause is negated before the
-  comparator" (3,814 rows carry it). "not more than $5" is `<=`. The note is
+  comparator" (3,833 rows carry it). "not more than $5" is `<=`. The note is
   sometimes a false alarm: "abated without a court order beginning on the 11th
   day after", "property ... not improved ... ceases ... on the third
   anniversary", and a description after a "No ... may". It can be missed where
@@ -934,11 +958,15 @@ their examples; their verdicts stand.
   out `<=` with a note of the "or higher".
 - A bare number is a count with no unit, whatever it measures ("an alcohol
   concentration of 0.04 or greater").
-- A "may not" is not noted where a second "before" stands between it and the
-  date ("may not ... appearance before a director ... before the second
-  anniversary"), nor is a "will not cause ... to exceed". "exceed 25 years,
-  after taking into account" is anchored "after".
-- A mark of the form "(d-1a)" is not read, so its items lose their subsection.
+- A negation is not noted where "no" stands in a condition ("If no valid claim
+  has been made ... within 65 days") or where a list of nouns follows a "does
+  not" ("salable liquor, containers, or packages").
+- "between two counties" is read as the low end of a range.
+- "not to exceed a period of seven days, following the ... determination" is
+  anchored "after".
+- A comparator does not go down a list of days ("ending on the 150th day, the
+  180th day, or the 210th day"), nor from "but not exceeding a total of:" to the
+  items under it.
 - Recall is not measured, for figures or for definitions.
 - A bound said with a verb or with "until": "before reaching 18 years of
   age", "four years have not elapsed", "is limited to",

@@ -3279,7 +3279,7 @@ AL,32.11,(a)(1)(E)(iii),count,1,unit,>=,at least,,at least one unit,2593,
 AL,32.11,(a)(1)(E)(iii),years,15,years,>=,at least,,at least 15 years,2675,
 AL,32.155,(b)(4)(B)(i),volume,375,milliliters,<=,not larger than,,not larger than 375 milliliters,1535,
 AL,32.155,(d),age,21,years,>=,or older,,21 years of age or older,2561,
-AL,32.17,(a),days,60,days,<=,not exceeding,after,"not exceeding 60 days, after",138,
+AL,32.17,(a),days,60,days,<=,not exceeding,,not exceeding 60 days,138,
 AL,32.18,(1),days,30,days,<=,within,after,within 30 days after,520,
 AL,32.18,(2),days,20,days,<=,within,after,within 20 days from,686,
 AL,32.21,(3),percent,50,percent,>=,or more,,50 percent or more,322,the clause is negated before the comparator
@@ -4411,7 +4411,7 @@ BC,52.102,(a)(9)(B),days,7,days,,,,seven days,1482,
 BC,52.103,,count,1,contract,>,more than,,more than one contract,92,
 BC,52.103,,count,1,phase,>,more than,,more than one phase,247,
 BC,52.103,,count,1,subsequent contracts,>=,or more,,one or more subsequent contracts,313,
-BC,52.104,(b),days,4,working day,<,before the,after,before the fourth working day after,493,
+BC,52.104,(b),days,4,working day,<,before the,after,before the fourth working day after,493,the clause is negated before the comparator
 BC,52.105,(a)(2),count,10,,>=,not less than,,not less than 10,309,
 BC,52.105,(a),days,4,working days,,,after,FOUR (4) WORKING DAYS AFTER,558,
 BC,52.105,(b),date,1981-05-07,,,,,"May 7, 1981",1698,
@@ -6245,7 +6245,7 @@ CP,74.403,(d),days,21,day,<=,,after,21st day after,2037,second figure of 'not la
 CP,74.502,,money,100000,dollars,>=,equals or exceeds,,"equals or exceeds $100,000",240,
 CP,74.505,(b)(3),count,1,qualified insurers,>=,or more,,one or more qualified insurers,662,
 CP,75.0022,(b),date,2017-09-01,,,,,"September 1, 2017",794,in a note on a repeal or amendment
-CP,75.003,(b)(2),age,16,years,>,over the age of,,over the age of 16 years,545,
+CP,75.003,(b)(2),age,16,years,>,over the age of,,over the age of 16 years,545,the clause is negated before the comparator
 CP,75.003,(c)(2),count,20,times,<=,not more than,,not more than 20 times,928,
 CP,75.004,(a),money,500000,dollars per person,<=,a maximum amount of,,"a maximum amount of $500,000 for each person",359,
 CP,75.004,(a),money,1000000,dollars,,,,$1 million,408,
@@ -13022,7 +13022,7 @@ ED,66.08,(h)(2)(A),count,1,employees,>=,or more,,one or more employees,2638,
 ED,66.08,(k)(1),percent,5,percent,>=,or more,,five percent or more,3713,
 ED,66.08,(k)(2),percent,5,percent,>=,or more,,five percent or more,3810,
 ED,66.08,(k)(3),percent,5,percent,>,exceeds,,exceeds five percent,3943,
-ED,66.08,(l),years,2,anniversary,<,before the,of,before the second anniversary,4174,
+ED,66.08,(l),years,2,anniversary,<,before the,of,before the second anniversary,4174,the clause is negated before the comparator
 ED,66.41,,years,10,years,>,more than,,more than 10 years,681,the clause is negated before the comparator
 ED,66.46,(d),years,10,years,>,longer than,,longer than 10 years,1210,the clause is negated before the comparator
 ED,66.46,(i),money,50,dollars,>=,not less than,,not less than $50,3009,
@@ -14495,7 +14495,7 @@ EL,141.0311,(c)(2),years,5,years,,,,five years,2046,
 EL,141.032,(b),days,5,day,<=,not later than the,after,not later than the fifth day after,435,
 EL,141.033,(a)(2),count,1,elections held,>=,or more,,one or more elections held,263,the clause is negated before the comparator
 EL,141.033,(b),count,1,application,>,more than,,more than one application,329,
-EL,141.034,(a),days,50,day,>,after the,before,after the 50th day before,204,
+EL,141.034,(a),days,50,day,>,after the,before,after the 50th day before,204,the clause is negated before the comparator
 EL,141.036,,years,2,years,,,after,two years after,193,
 EL,141.040,(a),days,30,day,<=,not later than the,before,not later than the 30th day before,280,
 EL,141.063,(a)(2)(B),count,1,county,>,more than,,more than one county,680,
@@ -14610,7 +14610,7 @@ EL,172.021,(f),percent,10,percent,>=,at least,,at least 10 percent,2810,
 EL,172.022,(a)(1),count,1,county,>,more than,,more than one county,200,
 EL,172.0222,(c),days,5,business day,<=,not later than the,after,not later than the fifth business day after,606,
 EL,172.0222,(d),days,5,business days,<,fewer than,before,fewer than five business days before,740,
-EL,172.0223,(b),days,50,day,>,after the,before,after the 50th day before,343,
+EL,172.0223,(b),days,50,day,>,after the,before,after the 50th day before,343,the clause is negated before the comparator
 EL,172.023,(b),days,30,day,<,earlier than the,before,earlier than the 30th day before,356,the clause is negated before the comparator
 EL,172.023,(b),days,90,day,<,earlier than the,before,earlier than the 90th day before,495,the clause is negated before the comparator
 EL,172.024,(a)(14)(A),population,200000,,>=,or more,,"population of 200,000 or more",484,
@@ -18958,7 +18958,7 @@ FI,303.005,(a),months,1,months,,,,one month,229,
 FI,303.005,(a),days,1,day of month,>=,beginning on the,,beginning on the first calendar day,239,
 FI,303.008,(a),months,3,months,,,,three-month,371,
 FI,303.008,(a),months,3,months,,,,three-month,491,
-FI,303.008,(a),months,12,months,,,after,"12 months, after",648,
+FI,303.008,(a),months,12,months,,,,12 months,648,
 FI,303.008,(b),months,3,calendar months,,,before,three calendar months preceding,850,
 FI,303.009,(a),percent,18,percent,<,less than,,less than 18 percent,171,
 FI,303.009,(a),percent,18,percent,,,,18 percent,215,
@@ -25249,7 +25249,7 @@ GV,604.002,(1),count,2,good,>=,or more,,two or more good,89,
 GV,604.004,,days,10,day,<=,not later than the,after,not later than the 10th day after,343,
 GV,605.001,,hours,8,hours,,,,Eight hours,59,
 GV,605.002,(a),hours,8,hours,,,,eight hours,163,
-GV,605.002,(c),hours,8,hours,>,more than,,more than eight hours,463,
+GV,605.002,(c),hours,8,hours,>,more than,,more than eight hours,463,the clause is negated before the comparator
 GV,605.002,(d),hours,8,hours,>,more than,,more than eight hours,1152,
 GV,605.003,(b),money,50,dollars,>=,not less than,,not less than $50,283,
 GV,605.003,(b),money,1000,dollars,<=,more than,,"more than $1,000",304,'not' carried from 'not less than'
@@ -29973,7 +29973,7 @@ HS,32.017,(c),date,2011-06-17,,,,,"June 17, 2011",482,in a note on a repeal or a
 HS,32.017,(d),date,2011-06-17,,,,,"June 17, 2011",569,in a note on a repeal or amendment
 HS,32.017,(e),date,2011-06-17,,,,,"June 17, 2011",656,in a note on a repeal or amendment
 HS,32.018,(a),years,6,years,>=,at least,,at least six years,85,
-HS,32.021,(e),years,2,years,>,more than,,more than two years,1295,
+HS,32.021,(e),years,2,years,>,more than,,more than two years,1295,the clause is negated before the comparator
 HS,32.044,(a)(4),count,1,health care,>=,or more,,one or more health care,386,
 HS,32.046,(a),years,5,years,,,,five-year,100,
 HS,32.046,(a),years,5,years,,,,five-year,281,
@@ -32941,7 +32941,7 @@ HS,361.135,(c),money,250,dollars,>=,not be less than,,not be less than $250,614,
 HS,361.135,(c),money,25000,dollars,<=,not exceed,,"not exceed $25,000",672,
 HS,361.136,(b)(2),percent,20,percent,<=,not exceed,,not exceed 20 percent,935,
 HS,361.136,(d),money,40,dollars per ton,<=,not exceed,,not exceed $40 per ton,1477,
-HS,361.136,(g),days,90,days,<,fewer than,,fewer than 90 days,2904,
+HS,361.136,(g),days,90,days,<,fewer than,,fewer than 90 days,2904,the clause is negated before the comparator
 HS,361.136,(l)(1),percent,25,percent,,,,25 percent,4923,
 HS,361.136,(l)(2)(A),percent,50,percent,,,,50 percent,5532,
 HS,361.136,(l)(2)(B),percent,50,percent,,,,50 percent,5646,
@@ -33678,7 +33678,7 @@ HS,386.056,(a)(3),percent,80,percent,>=,at least,,at least 80 percent,901,
 HS,386.056,(a)(4),percent,80,percent,>,above,,above 80 percent,1139,
 HS,386.056,(e),hours,8,hours,,,,eight-hour,2220,
 HS,386.057,(b),date,2002-12-01,,<=,Not later than,,"Not later than December 1, 2002",310,
-HS,386.057,(e),years,10,years,,,after,"10 years, from",2913,
+HS,386.057,(e),years,10,years,,,,10 years,2913,
 HS,386.101,(6),weight,8500,pounds,>=,or more,,"8,500 pounds or more",1610,
 HS,386.102,(e)(3),date,2006-12-01,,<=,not later than,,"not later than December 1, 2006",2489,
 HS,386.103,(a),count,1,on-road,>=,or more,,one or more on-road,92,
@@ -40839,7 +40839,7 @@ IN,1105.011,(b)(5)(B),age,26,years,,,,26 years of age,1029,
 IN,1105.011,(b)(5)(C),age,1,years,,,,one year of age,1099,
 IN,1105.012,(a),date,1985-01-01,,>=,on or after,,"on or after January 1, 1985",102,
 IN,1105.012,(b),percent,0.2,percent,>,more than,,more than two-tenths of one percent,329,the clause is negated before the comparator
-IN,1105.012,(b),years,10,years,,,after,"10 policy years, from",505,
+IN,1105.012,(b),years,10,years,,,,10 policy years,505,
 IN,1105.012,(d)(1)(B),percent,0.2,percent,>=,at least,,at least two-tenths of one percent,2152,
 IN,1105.012,(d)(1)(B)(ii),years,10,years,,,,10 policy years,2349,
 IN,1105.012,(d)(2),years,5,years,>=,at least,,at least five consecutive policy years,2489,
@@ -40970,9 +40970,9 @@ IN,1111.051,(4),years,2,years,<=,not more than,,not more than two years,593,
 IN,1111A.002,(4)(A),count,2,activities,>=,at least,,at least two activities,1787,
 IN,1111A.002,(7)(A)(i),count,1,,>=,or more,,one or more,3849,
 IN,1111A.002,(11),count,1,life insurance,>=,or more,,one or more life insurance,8688,
-IN,1111A.002,(G)(i),count,1,shareholders,>=,between,,between one or more shareholders,11000,
-IN,1111A.002,(G)(ii),count,1,partners,>=,between,,between one or more partners,11177,
-IN,1111A.002,(G)(iii),count,1,members,>=,between,,between one or more members,11346,
+IN,1111A.002,(11-A)(G)(i),count,1,shareholders,>=,between,,between one or more shareholders,11000,
+IN,1111A.002,(11-A)(G)(ii),count,1,partners,>=,between,,between one or more partners,11177,
+IN,1111A.002,(11-A)(G)(iii),count,1,members,>=,between,,between one or more members,11346,
 IN,1111A.002,(18)(D),count,1,agreement,<=,not more than,,not more than one agreement,14414,
 IN,1111A.002,(24),months,24,months,<=,not later than,after,not later than 24 months after,17300,
 IN,1111A.003,(c),years,1,years,>=,at least,,at least one year,789,
@@ -43420,7 +43420,7 @@ IN,6001.203,(b)(2),fraction,0.5,,=,equal to,,equal to one-half,468,
 IN,6001.203,(c),days,90,days,>,more than,,more than 90 days,625,
 IN,6001.203,(c),years,2,years,<,less than,,less than two years,647,
 IN,6001.203,(d),years,2,years,>=,or longer,,two years or longer,933,
-IN,6001.254,(a),years,1,anniversary,<,before the,of,before the first anniversary,353,
+IN,6001.254,(a),years,1,anniversary,<,before the,of,before the first anniversary,353,the clause is negated before the comparator
 IN,6001.254,(b),years,1,anniversary,>,After the,of,After the first anniversary,438,
 IN,6002.004,(b),date,1999-09-01,,,as of,,"as of September 1, 1999",576,
 IN,6002.004,(d)(1),population,80000,,<,less than,,"population of less than 80,000",1377,
@@ -43469,7 +43469,7 @@ IN,6002.203,(d),years,2,years,>=,or longer,,two years or longer,978,
 IN,6002.203,(g),days,30,days,,,after,30 days from,1808,
 IN,6002.203,(g),days,30,days,,,,30-day,2069,
 IN,6002.251,(b),date,1989-04-14,,>,after,,"after April 14, 1989",769,
-IN,6002.304,(a),years,1,anniversary,<,before the,of,before the first anniversary,254,
+IN,6002.304,(a),years,1,anniversary,<,before the,of,before the first anniversary,254,the clause is negated before the comparator
 IN,6003.002,(a)(5),money,100,dollars,<,less than,,less than $100,786,
 IN,6003.002,(a)(5)(A),count,1,fire protection,>=,or more,,one or more fire protection,930,
 IN,6003.002,(a)(5)(B),money,100,dollars,<,less than,,less than $100,1044,the clause is negated before the comparator
@@ -47261,7 +47261,7 @@ LG,214.001,(f)(1),population,1900000,,<=,or less,,population of 1.9 million or l
 LG,214.001,(h),days,30,days,<=,within,,within 30 days,6281,
 LG,214.001,(h)(2),days,30,days,<=,within,,within 30 days,6502,the clause is negated before the comparator
 LG,214.001,(i),days,30,days,>,more than,,more than 30 days,6585,
-LG,214.001,(j),days,90,days,>,more than,,more than 90 days,7021,
+LG,214.001,(j),days,90,days,>,more than,,more than 90 days,7021,the clause is negated before the comparator
 LG,214.001,(j)(2),days,90,days,<=,within,,within 90 days,7346,the clause is negated before the comparator
 LG,214.001,(k),days,90,days,>,more than,,more than 90 days,7477,
 LG,214.001,(k),money,100000,dollars,>,exceeds,,"exceeds $100,000",8139,
@@ -54379,7 +54379,7 @@ OC,1103.351,(b),count,1,supervisory appraiser,>,more than,,more than one supervi
 OC,1103.353,(1),age,18,years,>=,at least,,at least 18 years of age,145,
 OC,1103.403,(b),days,10,day,<=,Not later than the,after,Not later than the 10th day after,155,
 OC,1103.404,,years,5,anniversary,,,of,fifth anniversary,242,
-OC,1103.451,(e),years,4,anniversary,>,later than the,of,later than the fourth anniversary,1142,
+OC,1103.451,(e),years,4,anniversary,>,later than the,of,later than the fourth anniversary,1142,the clause is negated before the comparator
 OC,1103.453,(b),count,2,certified,>=,or more,,two or more certified,232,
 OC,1103.458,(b),date,2005-09-01,,,,,"September 1, 2005",259,in a note on a repeal or amendment
 OC,1103.459,(b),date,2005-09-01,,,,,"September 1, 2005",276,in a note on a repeal or amendment
@@ -54739,7 +54739,7 @@ OC,1301.404,(g),years,3,years,,,,three years,1989,
 OC,1301.405,(a),hours,6,hours,>=,at least,,at least six hours,356,
 OC,1301.4055,,months,12,months,>=,at least,,at least 12 months,162,
 OC,1301.406,(a),years,35,years,>=,at least,,at least 35 consecutive years,181,
-OC,1301.451,(b),years,1,anniversary,<,before the,of,before the first anniversary,441,
+OC,1301.451,(b),years,1,anniversary,<,before the,of,before the first anniversary,441,the clause is negated before the comparator
 OC,1301.502,(b),date,2021-05-26,,,,,"May 26, 2021",311,in a note on a repeal or amendment
 OC,1301.507,,money,50,dollars,>=,not less than,,not less than $50,139,
 OC,1301.507,,money,1000,dollars,<=,more than,,"more than $1,000",160,'not' carried from 'not less than'
@@ -59628,7 +59628,7 @@ PR,74.506,(b),years,1,years,<=,within,of,within one year,662,
 PR,74.507,(a),percent,10,percent,>,exceeds,,exceeds 10 percent,380,the clause is negated before the comparator
 PR,74.508,(b),days,90,days,<=,within,after,within 90 days after,2026,
 PR,74.509,,money,100,dollars,>=,at least,,at least $100,147,
-PR,74.7021,(a),years,7,anniversary,>,after the,of,after the seventh anniversary,197,
+PR,74.7021,(a),years,7,anniversary,>,after the,of,after the seventh anniversary,197,the clause is negated before the comparator
 PR,74.7021,(c),percent,25,percent,>=,at least,,at least 25 percent,970,
 PR,74.705,,percent,10,percent,,,,10 percent,172,
 PR,74.705,(b),date,1997-09-01,,,,,"Sept. 1, 1997",389,in a note on a repeal or amendment
@@ -60428,7 +60428,7 @@ PR,204.002,(c),count,1,buildings,>=,or more,,one or more buildings,1033,
 PR,204.003,(b)(1),percent,75,percent,>,more than,,more than 75 percent,783,
 PR,204.005,(b)(1),percent,75,percent,>=,at least,,at least 75 percent,612,
 PR,204.005,(c),percent,75,percent,>=,at least,,at least 75 percent,1086,
-PR,204.006,(a),percent,60,percent,>,more than,,more than 60 percent,187,the clause is negated before the comparator
+PR,204.006,(a),percent,60,percent,>,more than,,more than 60 percent,187,
 PR,204.006,(a)(2),percent,60,percent,>=,at least,,at least 60 percent,777,
 PR,204.006,(b),years,1,years,<=,within,of,within one year,1122,the clause is negated before the comparator
 PR,204.011,(b)(4),years,1,years,>,more than,,more than one year,1041,
@@ -61007,7 +61007,7 @@ SD,1010.051,(b)(1),years,2,years,,,,two-year,214,
 SD,1010.052,(1),age,21,years,>=,at least,,at least 21 years of age,90,
 SD,1010.053,(a),money,5000,dollars,,,,"$5,000",178,
 SD,1010.105,(b),days,20,days,>=,at least,before,at least 20 days before,521,
-SD,1010.114,(a),money,5000,dollars,>,in excess of,,"in excess of $5,000",233,
+SD,1010.114,(a),money,5000,dollars,>,in excess of,,"in excess of $5,000",233,the clause is negated before the comparator
 SD,1010.114,(b),weeks,2,weeks,,,,two consecutive weeks,419,
 SD,1010.114,(b),days,14,day,<=,not later than the,before,not later than the 14th day before,531,
 SD,1010.114,(e),percent,25,percent,>,more than,,more than 25 percent,1699,the clause is negated before the comparator
@@ -69882,7 +69882,7 @@ SD,8870.103,(a)(2),date,2001-09-01,,<,before,,"before September 1, 2001",386,
 SD,8870.103,(a)(2),date,2002-09-01,,<,before,,"before September 1, 2002",541,
 SD,8870.103,(b),date,2002-09-01,,<,before,,"before September 1, 2002",662,
 SD,8870.103,(b),date,2001-09-01,,<,before,,"before September 1, 2001",847,
-SD,8870.152,(a),money,0.03,dollars,>,in excess of,,in excess of three cents,169,printed in cents
+SD,8870.152,(a),money,0.03,dollars,>,in excess of,,in excess of three cents,169,the clause is negated before the comparator; printed in cents
 SD,8870.152,(a),money,100,dollars,,,,$100,203,
 SD,8870.152,(c)(1),percent,50,percent,>=,at least,,at least 50 percent,596,
 SD,8870.153,(c)(1),money,1,dollars per acre-foot,<=,not exceed: ...,,$1 per acre-foot,379,comparator from the lead-in line above
@@ -70489,7 +70489,7 @@ SD,9701.153,(c)(2),count,5,member districts,>=,at least,,at least five member di
 SD,11001.002,(c),date,2007-04-01,,,,,"April 1, 2007",521,in a note on a repeal or amendment
 SD,11001.003,(d),days,61,day,<=,Not later than the,after,Not later than the 61st day after,532,
 SD,11001.007,(a),money,21,dollars,<=,not to exceed,,not to exceed $21,102,
-SD,11001.007,(a-1),money,3,dollars,>,more than,,more than $3,319,
+SD,11001.007,(a-1),money,3,dollars,>,more than,,more than $3,319,the clause is negated before the comparator
 SD,11001.007,(a-1)(1),age,65,years,>=,or older,,65 years of age or older,495,
 SD,11001.007,(c)(1),percent,10,percent,<=,not more than,,not more than 10 percent,1116,
 SD,11001.007,(c)(2),percent,15,percent,>=,not less than,,not less than 15 percent,1192,
@@ -70811,7 +70811,7 @@ TX,6.30,(c),percent,20,percent,<=,not exceed,,not exceed 20 percent,919,
 TX,6.30,(d),date,1983-08-29,,,,,"Aug. 29, 1983",1077,in a note on a repeal or amendment
 TX,6.41,(b-2),population,1200000,,>=,or more,,population of 1.2 million or more,541,
 TX,6.41,(c),years,2,years,>=,at least,,at least two years,1022,
-TX,6.41,,count,2,members,>=,at least,,at least two members,2643,
+TX,6.41,(d-2-1),count,2,members,>=,at least,,at least two members,2643,
 TX,6.41,(d-7),count,5,names,>=,no less than,,no less than five (5) names,3909,
 TX,6.41,(d-8),years,1,years,,,,one year,4421,
 TX,6.41,(e),years,2,years,,,,two years,5273,
@@ -75238,7 +75238,7 @@ TN,223.042,(j)(2),years,2,years,,,,two years,2554,
 TN,223.042,(j)(2),years,2,years,,,,two-year,2587,
 TN,223.047,(b),percent,15,percent,>,more than,,more than 15 percent,622,the clause is negated before the comparator
 TN,223.047,(c)(1),percent,15,percent,>=,at least,,at least 15 percent,875,
-TN,223.048,,days,10,day of month,<,before the,,before the 10th day,125,
+TN,223.048,,days,10,day of month,<,before the,,before the 10th day,125,the clause is negated before the comparator
 TN,223.050,(a)(3),percent,105,percent,<=,not exceed an amount equal to,,not exceed an amount equal to 105 percent,581,
 TN,223.052,(a)(1),population,2100000,,>=,or more,,population of 2.1 million or more,193,
 TN,223.052,(a)(2),population,2100000,,>=,or more,,population of 2.1 million or more,274,
@@ -83080,11 +83080,11 @@ WA,36.108,(b),count,2,districts,>=,or more,,two or more districts,305,
 WA,36.108,(c)(3),years,5,years,,,,five-year,1011,
 WA,36.108,(d),date,2021-05-01,,<=,Not later than,,"Not later than May 1, 2021",1904,
 WA,36.108,(d),years,5,years,,,,five years,1942,
-WA,36.108,(1),years,50,years,,,,50-year,3974,
-WA,36.108,(2),years,10,years,<=,not to exceed,,not to exceed 10 years,4210,
-WA,36.108,(2),years,50,years,,,,50-year,4368,
+WA,36.108,(d-1a)(1),years,50,years,,,,50-year,3974,
+WA,36.108,(d-1a)(2),years,10,years,<=,not to exceed,,not to exceed 10 years,4210,
+WA,36.108,(d-1a)(2),years,50,years,,,,50-year,4368,
 WA,36.108,(d-2),days,90,days,>=,not less than,,not less than 90 days,5121,
-WA,36.108,,days,30,days,>=,not less than,,not less than 30 days,6372,
+WA,36.108,(d-2a),days,30,days,>=,not less than,,not less than 30 days,6372,
 WA,36.108,(d-3),date,2022-01-05,,<=,not later than,,"not later than January 5, 2022",7052,
 WA,36.108,(d-3),years,5,years,,,,five-year,7224,
 WA,36.108,(d-3)(6),years,5,years,,,,five-year,8524,
@@ -85890,12 +85890,12 @@ CV,6243a-1,Sec. 3.01 (e),years,3,years,,,,three-year,23451,
 CV,6243a-1,Sec. 3.01 (e),years,6,years,>,more than,,more than six consecutive years,23581,the clause is negated before the comparator
 CV,6243a-1,Sec. 3.01 (g),years,2,years,,,,two-year,24423,
 CV,6243a-1,Sec. 3.01 (j-1)(2),years,35,years,<=,not exceed,,not exceed 35 years,26506,
-CV,6243a-1,Sec. 3.01 (j-1)(3),years,25,years,>,exceed,after,"exceed 25 years, after",26972,
-CV,6243a-1,Sec. 3.01 (j-2)(1),years,35,years,>,exceed,after,"exceed 35 years, after",27397,the clause is negated before the comparator
+CV,6243a-1,Sec. 3.01 (j-1)(3),years,25,years,>,exceed,,exceed 25 years,26972,the clause is negated before the comparator
+CV,6243a-1,Sec. 3.01 (j-2)(1),years,35,years,>,exceed,,exceed 35 years,27397,the clause is negated before the comparator
 CV,6243a-1,Sec. 3.01 (j-5),date,2018-01-01,,<=,Not later than,,"Not later than January 1, 2018",28296,
 CV,6243a-1,Sec. 3.01 (j-5)(2),count,1,alternative benefit,>=,or more,,one or more alternative benefit,28629,
 CV,6243a-1,Sec. 3.01 (j-7),days,90,days,>=,at least,before,at least 90 days before,29584,
-CV,6243a-1,Sec. 3.01 (j-8),years,35,years,>,exceed,after,"exceed 35 years, after",30030,
+CV,6243a-1,Sec. 3.01 (j-8),years,35,years,>,exceed,,exceed 35 years,30030,
 CV,6243a-1,Sec. 3.01 (o)(2),fraction,2/3,vote,>=,at least a,,at least a two-thirds vote,32306,the clause is negated before the comparator
 CV,6243a-1,Sec. 3.01 (q),count,1,insurers,>=,or more,,one or more insurers,33087,
 CV,6243a-1,Sec. 3.01 (q),count,1,insurance policies,>=,or more,,one or more insurance policies,33108,
@@ -86041,7 +86041,7 @@ CV,6243a-1,Sec. 6.02 (d-2),percent,90,percent,=,equal to,,equal to 90 percent,11
 CV,6243a-1,Sec. 6.02 (e),years,34,years,>=,or more,,34 or more years,115257,
 CV,6243a-1,Sec. 6.02 (e),date,1990-04-30,,,as of,,"as of April 30, 1990",115293,
 CV,6243a-1,Sec. 6.02 (h),date,1993-01-01,,>=,on or after,,"on or after January 1, 1993",116039,the clause is negated before the comparator
-CV,6243a-1,Sec. 6.022 ,years,25,years,>,exceed,after,"exceed 25 years, after",117788,
+CV,6243a-1,Sec. 6.022 ,years,25,years,>,exceed,,exceed 25 years,117788,the clause is negated before the comparator
 CV,6243a-1,Sec. 6.03 (b),days,90,calendar days,>=,at least,,at least 90 consecutive calendar days,118623,
 CV,6243a-1,Sec. 6.03 (b),days,90,days,,,,90-day,118724,
 CV,6243a-1,Sec. 6.03 (g),days,180,day,<=,not later than the,after,not later than the 180th day after,120380,

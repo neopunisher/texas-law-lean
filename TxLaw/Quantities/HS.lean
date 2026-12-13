@@ -3756,7 +3756,7 @@ def q7 : List Quantity := [
   ⟨224, 8, 0x3338362e303536, .percent, 80, 1, .gt, "above 80 percent"⟩,
   ⟨224, 8, 0x3338362e303536, .hours, 8, 1, .none, "eight-hour"⟩,
   ⟨224, 9, 0x3338362e303537, .date, 20021201, 1, .le, "Not later than December 1, 2002"⟩,
-  ⟨224, 9, 0x3338362e303537, .years, 10, 1, .none, "10 years, from"⟩,
+  ⟨224, 9, 0x3338362e303537, .years, 10, 1, .none, "10 years"⟩,
   ⟨224, 10, 0x3338362e313031, .weight, 8500, 1, .ge, "8,500 pounds or more"⟩,
   ⟨224, 11, 0x3338362e313032, .date, 20061201, 1, .le, "not later than December 1, 2006"⟩,
   ⟨224, 12, 0x3338362e313033, .count, 1, 1, .ge, "one or more on-road"⟩,

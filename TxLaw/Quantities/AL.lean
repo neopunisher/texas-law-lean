@@ -342,7 +342,7 @@ def q0 : List Quantity := [
   ⟨18, 9, 0x33322e3131, .years, 15, 1, .ge, "at least 15 years"⟩,
   ⟨18, 14, 0x33322e313535, .volume, 375, 1, .le, "not larger than 375 milliliters"⟩,
   ⟨18, 14, 0x33322e313535, .age, 21, 1, .ge, "21 years of age or older"⟩,
-  ⟨18, 16, 0x33322e3137, .days, 60, 1, .le, "not exceeding 60 days, after"⟩,
+  ⟨18, 16, 0x33322e3137, .days, 60, 1, .le, "not exceeding 60 days"⟩,
   ⟨18, 17, 0x33322e3138, .days, 30, 1, .le, "within 30 days after"⟩,
   ⟨18, 17, 0x33322e3138, .days, 20, 1, .le, "within 20 days from"⟩,
   ⟨18, 21, 0x33322e3231, .percent, 50, 1, .ge, "50 percent or more"⟩,
