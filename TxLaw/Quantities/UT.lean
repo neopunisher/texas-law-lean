@@ -828,7 +828,7 @@ def q1 : List Quantity := [
   ⟨19, 12, 0x34312e303538, .days, 90, 1, .lt, "before the 90th day preceding"⟩,
   ⟨19, 15, 0x34312e303631, .days, 30, 1, .ge, "at least 30 days before"⟩,
   ⟨19, 15, 0x34312e303631, .money, 100000, 1, .gt, "more than $100,000"⟩,
-  ⟨19, 15, 0x34312e303631, .percent, 1, 1, .none, "one percent"⟩,
+  ⟨19, 15, 0x34312e303631, .percent, 1, 1, .gt, "one percent"⟩,
   ⟨19, 15, 0x34312e303631, .days, 90, 1, .le, "not later than the 90th day after"⟩,
   ⟨19, 15, 0x34312e303631, .days, 60, 1, .le, "within 60 days"⟩,
   ⟨19, 15, 0x34312e303631, .months, 12, 1, .le, "not more than 12 months"⟩,
@@ -1267,7 +1267,7 @@ def q2 : List Quantity := [
   ⟨30, 52, 0x35382e333031, .date, 19990901, 1, .eq, "on September 1, 1999"⟩,
   ⟨30, 52, 0x35382e333031, .money, 1, 100, .none, "one cent"⟩,
   ⟨30, 52, 0x35382e333031, .money, 1, 50, .none, "two cents"⟩,
-  ⟨30, 52, 0x35382e333031, .date, 20000701, 1, .eq, "July 1, 2000"⟩,
+  ⟨30, 52, 0x35382e333031, .date, 20000701, 1, .none, "July 1, 2000"⟩,
   ⟨30, 53, 0x35382e333032, .date, 19990901, 1, .eq, "on September 1, 1999"⟩,
   ⟨31, 2, 0x35392e303231, .percent, 5, 1, .lt, "less than five percent"⟩,
   ⟨31, 2, 0x35392e303231, .years, 2, 1, .none, "two-year"⟩,
@@ -1881,14 +1881,14 @@ def q3 : List Quantity := [
   ⟨61, 2, 0x3330312e30303033, .distance, 12, 1, .gt, "over 12 inches"⟩,
   ⟨61, 2, 0x3330312e30303033, .days, 180, 1, .le, "not later than the 180th day after"⟩,
   ⟨61, 3, 0x3330312e30303034, .years, 5, 1, .none, "five years"⟩,
-  ⟨61, 3, 0x3330312e30303034, .years, 10, 1, .none, "10th anniversary"⟩,
+  ⟨61, 3, 0x3330312e30303034, .years, 10, 1, .le, "10th anniversary"⟩,
   ⟨62, 3, 0x3330322e30303034, .distance, 3, 1, .ge, "at least three feet"⟩,
   ⟨62, 3, 0x3330322e30303034, .distance, 3, 1, .ge, "at least three feet"⟩,
   ⟨62, 3, 0x3330322e30303034, .distance, 12, 1, .gt, "over 12 inches"⟩,
   ⟨62, 3, 0x3330322e30303034, .days, 180, 1, .le, "not later than the 180th day after"⟩,
   ⟨62, 4, 0x3330322e30303035, .years, 10, 1, .le, "on or before the 10th anniversary"⟩,
   ⟨62, 4, 0x3330322e30303035, .years, 5, 1, .none, "five years after"⟩,
-  ⟨62, 4, 0x3330322e30303035, .years, 20, 1, .none, "20th anniversary"⟩,
+  ⟨62, 4, 0x3330322e30303035, .years, 20, 1, .le, "20th anniversary"⟩,
   ⟨63, 0, 0x3330332e30303031, .count, 1, 1, .ge, "one megawatt hour or greater"⟩,
   ⟨63, 3, 0x3330332e30303034, .distance, 3, 1, .ge, "at least three feet"⟩,
   ⟨63, 3, 0x3330332e30303034, .distance, 3, 1, .ge, "at least three feet"⟩,
@@ -1896,7 +1896,7 @@ def q3 : List Quantity := [
   ⟨63, 3, 0x3330332e30303034, .days, 180, 1, .le, "not later than the 180th day after"⟩,
   ⟨63, 4, 0x3330332e30303035, .years, 10, 1, .le, "on or before the 10th anniversary"⟩,
   ⟨63, 4, 0x3330332e30303035, .years, 5, 1, .none, "five years after"⟩,
-  ⟨63, 4, 0x3330332e30303035, .years, 15, 1, .none, "15th anniversary"⟩]
+  ⟨63, 4, 0x3330332e30303035, .years, 15, 1, .le, "15th anniversary"⟩]
 
 /-- Every quantity the parser found in this code, in the order of the text. -/
 def all : List Quantity := q0 ++ q1 ++ q2 ++ q3

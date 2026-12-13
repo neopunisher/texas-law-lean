@@ -382,7 +382,7 @@ Lean data by `#guard` in `TxLaw/Quantities/Check.lean`.
 | Sections with at least one | 36,416 of 123,382 |
 | ...days 16,800 · years 13,201 · counts 12,190 · money 11,360 · dates 11,178 · percent 7,329 * | |
 | ...population 3,312 · months 2,820 · ages 2,654 · distance 2,324 · hours 1,662 · fractions 1,551 · other 2,333 * | |
-| With a comparator (`<=` 24,073 · `>=` 21,407 · `>` 8,200 · `<` 6,916 · `=` 2,020) * | 62,616 |
+| With a comparator (`<=` 24,275 · `>=` 21,496 · `>` 8,219 · `<` 6,975 · `=` 2,030) * | 62,995 |
 | Defined terms ("In this chapter, X means ...") | 31,923 in 10,021 sections |
 | ...scoped to a chapter 16,459 · section 7,022 · subchapter 5,017 · other 2,910 · unstated 515 | |
 
@@ -401,8 +401,8 @@ below is reported that was not read against the text
 | Ladders of bands with a gap or overlap (`ladder-faults.csv`; 106 ladders checked) | 12 | 12 | 8, in 4 sections |
 | Ranges no value can satisfy (`impossible-ranges.csv`) | 1 | 1 | 0 |
 | One figure, comparators that leave it on neither side (`comparator-conflicts.csv`) | 104 | 104 | 48, and 2 that turn on how an age is counted |
-| One figure, comparators that put it on both sides | 144 | 144 | 15, in 10 sections |
-| One figure, inclusive in one place and exclusive in another | 172 | 172 | 20 |
+| One figure, comparators that put it on both sides | 145 | 145 | 15, in 10 sections |
+| One figure, inclusive in one place and exclusive in another | 176 | 176 | 20 |
 | One figure, three or more comparators | 60 | 60 | 7 |
 | One term, two wordings, one scope (`definition-clashes.csv`) | 23 | 23 | 19 |
 
@@ -440,8 +440,8 @@ to 25,000" or two miles of one of "25,000 to 50,000", and so on up to 200,000
 (Health and Safety Code § 711.008(a), four rows; the wider ban governs). One is
 of another kind: Occupations Code § 1201.206(h) lets the
 department assess a late fee of "at least $100" and prescribes a legend that
-says the fee is "up to one hundred dollars". Of the 129 rows that are not a
-fault, 114 set figures for different things and 15 are one measure where the two
+says the fee is "up to one hundred dollars". Of the 130 rows that are not a
+fault, 115 set figures for different things and 15 are one measure where the two
 rules agree at the figure.
 
 The 27 confirmed rows of the last two reports are places where one rule states
@@ -458,7 +458,7 @@ some are bands that leave the figure out: an exemption for a holder of "more
 than 50 percent" of an insurer and another for a holder of "less than 50
 percent" (Insurance Code § 823.164), or a chapter that applies in a county of
 "less than 100,000" and of "more than 100,000 and less than 150,000" (Health
-and Safety Code § 314A.002). A further 37 rows are one measure worded
+and Safety Code § 314A.002). A further 40 rows are one measure worded
 inclusively in one rule and exclusively in another, such as a dependent child
 "younger than 26" and a ward "26 years of age or younger" (Insurance Code
 § 1551.004); they are marked as worded differently, not as faults.
@@ -469,14 +469,14 @@ one is a term defined twice in one list (Government Code § 466.002,
 "director"), nine are a subdivision printed twice with different words, and
 nine are two sections under one number.
 
-**Measured error rate.** Fifteen random samples were read against the text and
-the parser repaired between them. The last five found 3, 2, 8, 3 and 8 faults in
-200 quantity rows: together 24 of 1,000 (2.4%; 95% interval 1.6% to 3.5%), and 7
-of 500 definition rows (1.4%; 0.7% to 2.9%). The last of them, seed 15, drawn
-from the parser as it stands, found 8 of 200 (two negations not noted, four
-comparators not read and two paragraphs left blank) and 0 of 100. One sample of
-200 cannot tell 1.5% from 4%, and repairs have not moved the combined figure
-since round 10. `results/quantities/SAMPLE-CHECK.md` has every round, every
+**Measured error rate.** Sixteen random samples were read against the text and
+the parser repaired between them. The last five found 2, 8, 3, 8 and 5 faults in
+200 quantity rows: together 26 of 1,000 (2.6%; 95% interval 1.8% to 3.8%), and 4
+of 500 definition rows (0.8%; 0.3% to 2.0%). The last of them, seed 16, drawn
+from the parser as it stands, found 5 of 200 (three comparators not read, one
+value and one unit) and 1 of 100 (a scope). One sample of 200 cannot tell 1.5%
+from 4%, and repairs have not moved the quantity figure since round 10.
+`results/quantities/SAMPLE-CHECK.md` has every round, every
 verdict and what the parser still misses: negation of a whole clause is noted
 and not applied, fee tables are not in the derived text, and dates without a
 year and clock times are not read.

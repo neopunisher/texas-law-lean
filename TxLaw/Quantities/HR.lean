@@ -345,7 +345,7 @@ def q0 : List Quantity := [
   ⟨11, 10, 0x33362e303532, .money, 11000, 1, .gt, "exceeds $11,000"⟩,
   ⟨11, 10, 0x33362e303532, .count, 2, 1, .le, "not more than two times"⟩,
   ⟨11, 10, 0x33362e303532, .days, 30, 1, .le, "not later than the 30th day after"⟩,
-  ⟨11, 12, 0x33362e303534, .days, 20, 1, .none, "20th day after"⟩,
+  ⟨11, 12, 0x33362e303534, .days, 20, 1, .lt, "20th day after"⟩,
   ⟨11, 15, 0x33362e313032, .days, 180, 1, .none, "180th day after"⟩,
   ⟨11, 15, 0x33362e313032, .days, 180, 1, .le, "not later than the 180th day after"⟩,
   ⟨11, 15, 0x33362e313032, .days, 180, 1, .none, "180-day"⟩,

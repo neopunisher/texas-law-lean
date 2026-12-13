@@ -287,7 +287,7 @@ _fill = (r"(?:an?|the)(?: [a-z-]+){0,3} (?:amount|sum|total|rate|period|term|fee
          r"a total of|an aggregate of|a period of|a term of|an amount of|the amount of|the sum of|the equivalent of|"
          r"an additional|the age of|approximately|the end of the|the close of the|"
          r"the (?:expiration|lapse|end) of(?: (?:an additional|a period of|the|a|an))?|a|an|the")
-_fill_within = r"the preceding|the previous|the next|the following|the first|the last|any"
+_fill_within = r"the final|the preceding|the previous|the next|the following|the first|the last|any"
 PRE = re.compile(
     rf"\b(?:(?P<neg>in no (?:event|case|instance)|not|no|never|cannot|nor) (?:(?:be|to be|to|been|is|are) )?)?(?P<core>{_core})"
     rf"(?: (?P<fill>{_fill}|{_fill_within}))?(?: (?P<of>the greater of|the lesser of|the lower of|the higher of|the earlier of|the later of)(?: the)?)? $", re.I)
@@ -449,7 +449,7 @@ def pre_comparator(text, line_start, start, klass):
         return None
     if fill and core in NO_FILL and not (klass == "ordinal" and (fill == "the" or day_end) and cls == "C"):
         return None
-    if fill in ("the preceding", "the previous", "the next", "the following", "the first", "the last", "any") and core != "within":
+    if fill in ("the final", "the preceding", "the previous", "the next", "the following", "the first", "the last", "any") and core != "within":
         return None
     neg = m.group("neg")
     if neg and cls == "C":
@@ -546,6 +546,12 @@ QUOTED_ENTRY = re.compile(r'"[^"\n]{1,120}"(?:,? (?:or|and) "[^"\n]{1,120}")* (?
                           r'does not include|do not include|refers? to|is defined)\b')
 
 
+# lines that end what stands above them: the history note, a heading, the next section, the end of a compact
+HEADING = re.compile(r"\(|(?:Secs?|Arts?)\.|(?:ARTICLE|Article|SECTION|CHAPTER|PART|TITLE|SUBCHAPTER) [IVXL0-9]|"
+                     r"(?:Done|DONE|In witness|IN WITNESS)\b|$")
+HISTORY = re.compile(r"\n\((?:Added|Amended|Adopted|(?:Jan|Feb|Mar|Apr|May|June|July|Aug|Sept?|Oct|Nov|Dec)\.? \d)[^\n]*$")
+
+
 FORM_LEAD = re.compile(r"\bfollowing (?:[a-z]+ )?form:\s*$", re.I)
 
 
@@ -554,6 +560,8 @@ def paragraphs(text, start):
     the line, the "Sec. 1D " an old article's line stands under, the indent its last mark stands for)."""
     out, stack, pos, inner = [], [], 0, ""
     form = None  # the path of "... must be in substantially the following form:", while the form runs
+    opened = False  # whether the last marked line ends in a colon
+    constitution = bool(HISTORY.search(text))  # only a section of the Constitution ends in its history
     for n, line in enumerate(text.split("\n")):
         body = line.lstrip(" ")
         indent = len(line) - len(body)
@@ -578,8 +586,13 @@ def paragraphs(text, start):
             stack = stack[:1]  # a quoted form set flush left under "(b) ... the following:" is still in (b)
         elif n and not marks and indent == 0 and form:
             stack = list(form)
+        elif n and not marks and indent == 0 and stack and stack[0][0] == 0 and not QUOTED_ENTRY.match(body) \
+                and not HEADING.match(body) and (opened or constitution or body.startswith("where ")):
+            stack = stack[:1]  # a schedule set out under "(c) ... as follows:", a second paragraph of "(a)"
         else:
             stack = [(i, k) for i, k in stack if i < indent]
+        if marks:
+            opened = line.rstrip().endswith(":")
         if marks and indent == 0:
             form = None
         for j, k in enumerate(marks):
@@ -615,6 +628,9 @@ NEGATED = re.compile(r"\b(?:(?:may|shall|must|can|will|does|do|did|is|are|was|we
                      r"younger|higher|lower|exceed(?! by\b)|in excess)\b)(?P<rest>(?:, (?:[^,;:.\n]|(?<=\d)\.(?=\d))*,"
                      # "may not, before the 10th anniversary": one comma between the "not" and what it forbids
                      r"|(?:(?<=may not)|(?<=shall not)|(?<=must not)|(?<=may, not)|(?<=cannot)),)?"
+                     # "may not cultivate, process, or otherwise produce hemp ... before"
+                     r"(?:(?:(?<=may not)|(?<=shall not)|(?<=must not)) [a-z]+(?:, [a-z]+)*,? (?:or|and)"
+                     r"(?: otherwise)? [a-z]+)?"
                      r"(?:[^,;:.\n]|(?<=\d)\.(?=\d))*"  # "under Section 408.027" does not end the clause
                      # "did not bill the carrier, as provided by Section 408.027, before the 95th day"
                      r"(?:, (?:as (?:provided|required|described|prescribed|authorized) (?:by|in|under)|under|"
@@ -627,6 +643,18 @@ CLAUSE = re.compile(r"\b(?:if|unless|when|where|because|while|except|until|wheth
 # do bound something
 LEFT_OUT = re.compile(r"(?:does|do|did|shall) not apply to\b(?! (?:extend|increase|reduce|limit|permit|"
                       r"authorize|require|allow|purchase|expenses|more than|less than)\b)", re.I)
+
+
+PROHIBITS = re.compile(r"(?:may|shall|must) not\b|cannot\b", re.I)
+
+
+def far_negation(text, line_start, at):
+    """A prohibition further back than the usual window, with no other verb between it and the comparator:
+    "may not submit a petition for recognition to the governing body of the municipality ... before"."""
+    neg = NEGATED.search(text[max(line_start, at - 220):at])
+    return bool(neg and PROHIBITS.match(neg.group(0)) and reaches(neg)
+                and not re.search(r"\b(?:shall|may|must|will|is|are|was|were|has|have|who|that|which)\b",
+                                  neg.group("rest"), re.I))
 
 
 def reaches(neg):
@@ -670,7 +698,8 @@ def finish(q, text, line_start, post_in="", hyphen=False):
         elif q.op and not (m and m.group("neg")):
             neg = NEGATED.search(text[max(line_start, q.start - 90):q.start])
             no = NO_SUBJECT.search(text[max(line_start, q.start - 220):q.start])
-            if reaches(neg) or no and not CLAUSE.search(no.group("rest")):
+            if reaches(neg) or no and not CLAUSE.search(no.group("rest")) \
+                    or far_negation(text, line_start, q.start):
                 add_note(q, "the clause is negated before the comparator")
             elif m:
                 # "be not presented on or before the last day of the next term ... or on or before the 180th day":
@@ -891,6 +920,7 @@ def section_quantities(text, heading):
             negated_above(q, text, paras, bisect.bisect_right(starts, q.num) - 1)
     pair_up(out, text)
     carry_list(out, text)
+    either_way(out, text)
     for q in out:
         if not q.cmp and not q.op and q.kind != "date":
             lesser_of(q, text, line_of(q.num)[0])
@@ -942,6 +972,25 @@ def negated_above(q, text, paras, i):
         return
 
 
+AS_APPLIES = re.compile(r",? as (?:applicable|appropriate)$", re.I)
+
+
+def cap_above(q, text, paras, i):
+    """The cap a line "... shall not exceed the following:" puts over the whole of "the greater of:" under it."""
+    level = paras[i][1]
+    for p in reversed(paras[:i]):
+        if p[1] >= level:
+            continue
+        level = p[1]
+        words = text[p[0]:p[3]].rstrip()
+        f = FOLLOWING.search(words)
+        if f:
+            head = AS_APPLIES.sub("", words[:f.start()])
+            pre = pre_comparator(head + " ", 0, len(head) + 1, q.klass)
+            return pre if pre and pre[1] == "<=" else None
+    return None
+
+
 def lead_in(q, text, paras, i):
     """A comparator that stands on a line above the figure's own.
     "an amount that is not more than: (i) $3 a month if ...": the figure opens its line, under the comparator.
@@ -954,13 +1003,19 @@ def lead_in(q, text, paras, i):
     for p in reversed(paras[:i]):
         if p[1] >= level:
             continue
+        if p[5] >= level:
+            level = p[1]  # "(B)(i) ..." is the first of the items: (B) itself has no words of its own
+            continue
         level = p[1]
         words = text[p[0]:p[3]].rstrip()
         if not words.endswith(":"):
             return
         head = pre = None
-        if direct and ITEM.fullmatch(text[ln[0]:q.start]):
-            head, tail = words[:-1], ": ..."
+        opens = text[ln[0]:q.start]
+        if q.klass == "ordinal":
+            opens = re.sub(r"\bthe $", "", opens)  # "(1) the 30th day after ..."
+        if direct and ITEM.fullmatch(opens):
+            head, tail = AS_APPLIES.sub("", words[:-1]), ": ..."
             pre = pre_comparator(head + " ", 0, len(head) + 1, q.klass)
         f = FOLLOWING.search(words) if not pre else None
         if f:
@@ -969,12 +1024,15 @@ def lead_in(q, text, paras, i):
                 ("percent",) if re.search(r"\b(?:percentages?|rates?)\b", what) else \
                 ("money", "percent") if not what.strip(" ,") else ()
             if q.kind in kinds and not re.search(r"\bwhichever is\b|\bthe (?:greater|lesser|lower|higher) of\b", own):
-                head, tail = words[:f.start()], " the following ...: ..."
+                head, tail = AS_APPLIES.sub("", words[:f.start()]), " the following ...: ..."
                 pre = pre_comparator(head + " ", 0, len(head) + 1, q.klass)
         if pre and pre[1] and _core_of(pre[0]) != "between" \
                 and not re.search(r"\b(?:sum|total|aggregate|product|difference) of$", pre[0]):
             # not "the sum of:" or "the difference between:", where the lines below are terms of one figure
             of = OF_TERM.search(pre[0])
+            when = re.search(r"\bthe (earlier|later) of$", pre[0], re.I)
+            if when and pre[1] == "=":
+                return  # "expires on the earlier of: (1) ...; or (2) ...": neither date is the date it expires
             if of and pre[1] == "=" and (TERM_GOES_ON.match(text, q.end) or NESTED.search(own)):
                 return  # "(1) $2,200 a month divided by 20 ...", "(2) $2,000 or 20 percent ..., whichever is less"
             q.cmp, q.op = pre[0] + tail, pre[1]
@@ -986,12 +1044,19 @@ def lead_in(q, text, paras, i):
                 q.op = "<=" if low else ">="
                 add_note(q, f"a term of 'the {of.group(1).lower()} of': the result is at {'most' if low else 'least'} "
                             "this figure")
-            elif of:
-                add_note(q, f"a term of 'the {of.group(1).lower()} of'")
+            elif of or when:
+                add_note(q, f"a term of 'the {(of or when).group(1).lower()} of'")
             if not (m and m.group("neg")) and lead_negated(head[:pre[2]]):
                 add_note(q, "the clause is negated before the comparator")
             return
         of = OF_TERM.search(words[:-1])
+        if of and q.kind in ("money", "percent"):
+            cap = cap_above(q, text, paras, paras.index(p))
+            if cap:  # "shall not exceed the following: (1) ..., the greater of: (A) $1,200": capped, not floored
+                q.cmp, q.op = f"{cap[0]} the following ...: ...", cap[1]
+                add_note(q, "comparator from the lead-in line above")
+                add_note(q, f"a term of 'the {of.group(1).lower()} of'")
+                return
         if of and direct and ITEM.fullmatch(text[ln[0]:q.start]) and not TERM_GOES_ON.match(text, q.end) \
                 and not NESTED.search(own):
             low = of.group(1).lower() in ("lesser", "lower", "smaller")
@@ -1162,6 +1227,53 @@ def carry_list(qs, text):
             add_note(b, f"'{a.cmp}' carried down a list" if a.cmp else "carried down a list")
             if "clause is negated" in a.note:
                 add_note(b, "the clause is negated before the comparator")
+
+
+WHICHEVER = re.compile(r",? whichever (?:(?:amount|sum|figure|number) )?(?:is )?(?:the )?"
+                       r"(?P<w>greater|greatest|more|larger|higher|lesser|less|least|smaller|lower)\b(?! than)", re.I)
+CLAUSE_BREAK = re.compile(r"[.;:] |\n")
+CAPPED = re.compile(r"exceed|\b(?:more|less|greater|fewer) than\b|\bat least\b|\bmaximum\b|\bminimum\b|\blimit|"
+                    r"\bup to\b|\bin excess of\b", re.I)
+
+
+def either_way(qs, text):
+    """"a fee of $20 or an amount set by the commission, whichever amount is more": each figure is a term of
+    the alternatives, so the result is at least (or at most) it. Under a cap or floor already stated for the
+    whole, the other terms take that comparator."""
+    for m in WHICHEVER.finditer(text):
+        low = m.group("w").lower() in ("lesser", "less", "least", "smaller", "lower")
+        starts = [b.end() for b in CLAUSE_BREAK.finditer(text, max(0, m.start() - 600), m.start())]
+        start = starts[-1] if starts else max(0, m.start() - 600)
+        clause = text[start:m.start()]
+        if re.search(r"\b(?:sum of|total of|plus|in addition)\b| the (?:greater|lesser|lower|higher) of ", clause):
+            continue
+        terms, at = [], start
+        for part in re.split(r"(,? or )", clause):
+            here = [q for q in qs if q.kind in ("money", "percent") and at <= q.num < at + len(part)]
+            # a later alternative has to open with its figure: "or an amount ... at the rate of one percent"
+            # defines an amount and is not itself one of the two
+            lead_words = text[at:here[0].num] if len(here) == 1 else ""
+            if len(here) == 1 and (at == start or len(lead_words) <= 35 and "rate" not in lead_words):
+                terms.append(here[0])
+            at += len(part)
+        if not terms or " or " not in clause:
+            continue
+        # "for the year of the application, or for the year 2012": the choice is between occasions, not figures
+        if re.match(r"(?:for|in|during|as of|at the time)\b", re.split(r",? or ", clause)[-1]):
+            continue
+        stated = next((q for q in terms if q.op and q.cmp and "term of" not in q.note and q.op != "="), None)
+        above = text[max(0, start - 600):start]
+        lead = " ".join(ln for ln in above.split("\n") if ln.rstrip().endswith(":"))
+        for q in terms:
+            if "term of" in q.note or q.op and q.op != "=" or TERM_GOES_ON.match(text, q.end):
+                continue
+            if stated:
+                q.op = stated.op
+                add_note(q, f"'{stated.cmp}' carried across 'or'")
+            elif not CAPPED.search(clause) and not CAPPED.search(lead):
+                q.op = "<=" if low else ">="
+                add_note(q, f"a term of 'whichever is {m.group('w').lower()}': the result is at "
+                            f"{'most' if low else 'least'} this figure")
 
 
 def family(q):

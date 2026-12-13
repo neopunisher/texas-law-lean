@@ -1413,7 +1413,7 @@ def q2 : List Quantity := [
   ⟨88, 25, 0x3337322e313133, .years, 1, 1, .none, "one year"⟩,
   ⟨88, 26, 0x3337322e313134, .count, 2, 1, .ge, "two or more written notices"⟩,
   ⟨88, 26, 0x3337322e313134, .days, 30, 1, .le, "not later than the 30th day after"⟩,
-  ⟨89, 8, 0x3337332e303532, .days, 180, 1, .none, "180th day after"⟩,
+  ⟨89, 8, 0x3337332e303532, .days, 180, 1, .le, "180th day after"⟩,
   ⟨89, 8, 0x3337332e303532, .days, 60, 1, .gt, "more than 60 days after"⟩,
   ⟨89, 8, 0x3337332e303532, .days, 120, 1, .none, "120th day after"⟩,
   ⟨89, 8, 0x3337332e303532, .days, 90, 1, .none, "90 days"⟩,

@@ -9,9 +9,9 @@ term, scope, scope words, paragraph or the extent of the quoted definition is
 wrong. The quoted words themselves cannot be wrong: the tool asserts that every
 quote is the section text at the recorded offset.
 
-The faults of rounds 1 to 14, all but one, were fixed in the parser before the next round was
-drawn, so each rate is that of the parser as it stood when the round was drawn.
-Round 15 was drawn from the parser as it now stands, and none of its faults is
+The faults of rounds 1 to 15 were fixed in the parser (one of round 14 a round
+late), so each rate is that of the parser as it stood when the round was drawn.
+Round 16 was drawn from the parser as it now stands, and none of its faults is
 fixed yet.
 
 | Round | Quantity rows | Faults | Rate | Definition rows | Faults | Rate |
@@ -30,22 +30,47 @@ fixed yet.
 | seed 12 | 200 | 2 | 1.0% | 100 | 0 | 0.0% |
 | seed 13 | 200 | 8 | 4.0% | 100 | 2 | 2.0% |
 | seed 14 | 200 | 3 | 1.5% | 100 | 1 | 1.0% |
-| seed 15 (final parser, nothing fixed after) | 200 | 8 | 4.0% | 100 | 0 | 0.0% |
-| all | 2,680 | 93 | 3.5% | 1,340 | 25 | 1.9% |
+| seed 15 | 200 | 8 | 4.0% | 100 | 0 | 0.0% |
+| seed 16 (final parser, nothing fixed after) | 200 | 5 | 2.5% | 100 | 1 | 1.0% |
+| all | 2,880 | 98 | 3.4% | 1,440 | 26 | 1.8% |
 
-The rate to quote is not the last round alone. Seed 15 gave **8 of 200 quantity
-rows (4.0%; 95% interval 2.0% to 7.7%) and 0 of 100 definition rows (0 to 3.7%)**.
-The last five rounds gave 3, 2, 8, 3 and 8 faults in 200 quantity rows; together,
-24 of 1,000 (2.4%; 1.6% to 3.5%), and 7 of 500 definition rows (1.4%; 0.7% to
-2.9%). Repairs have not moved that figure since round 10. The verdict on every
-row of rounds 4 to 15 is in the `verdict` column of the
+The rate to quote is not the last round alone. Seed 16 gave **5 of 200 quantity
+rows (2.5%; 95% interval 1.1% to 5.7%) and 1 of 100 definition rows (0.2% to
+5.4%)**. The last five rounds gave 2, 8, 3, 8 and 5 faults in 200 quantity rows;
+together, 26 of 1,000 (2.6%; 1.8% to 3.8%), and 4 of 500 definition rows (0.8%;
+0.3% to 2.0%). Repairs have not moved the quantity figure since round 10. The
+verdict on every row of rounds 4 to 16 is in the `verdict` column of the
 `sample-quantities-seed*.csv` and `sample-definitions-seed*.csv` files of those
 rounds. Rounds 1 to 3 were read the same way; their files are the rows as drawn,
 without a verdict column.
 
-## The final parser: seed 15
+## The final parser: seed 16
 
-The eight quantity faults:
+The five quantity faults:
+
+| What | Rows | Of 200 |
+|---|---|---|
+| A comparator the row lacks: "at least 8.5 inches by 11 inches" (Health and Safety Code § 241.252), on the second dimension | 1 | 0.5% |
+| The same: "the $500 maximum for contributions and expenditures" (Election Code § 254.182) | 1 | 0.5% |
+| The same: "nor more than seven per cent (7%)" (Civil Statutes art. 6243j), on the figure restated in brackets | 1 | 0.5% |
+| Value: "less than one-half of one mile" read as one mile, with no comparator (Water Code § 26.302) | 1 | 0.5% |
+| Unit: "within 25 nautical miles" recorded in miles (Tax Code § 312.0021) | 1 | 0.5% |
+
+The definition fault is a scope recorded as unstated where the text said "In
+Subsection (c) and this subsection ...:" (Business Organizations Code §
+21.459(d)).
+
+Five quantity rows are borderline and were passed: three counts whose unit stops
+short of the noun ("two mental health experts" is counted in "mental health")
+and two bounds said with "until". One row carries a false negation note.
+Counting all six gives 11 of 200 (5.5%; 3.1% to 9.6%). The second walk up the
+indentation differed from the parser on 4 of the 300 paragraphs: three are
+history lines that rightly have no paragraph and one is a label it writes
+differently.
+
+## Seed 15 and its repairs
+
+The eight quantity faults of seed 15:
 
 | What | Rows | Of 200 |
 |---|---|---|
@@ -56,13 +81,29 @@ The eight quantity faults:
 | The same: "due within the final two years" (Business and Commerce Code § 9.406) | 1 | 0.5% |
 | No paragraph: a flush-left continuation of subsection (a) (Constitution art. 9, § 5) and a fee schedule of subsection (c) set flush left (Natural Resources Code § 120.003) | 2 | 1.0% |
 
-Seven quantity rows are borderline and were passed: a voltage recorded as a
+Seven quantity rows of seed 15 are borderline and were passed: a voltage recorded as a
 count of volts, a unit that takes in the word after the noun ("20 degrees
 determined", "more than one offense listed", "500 or more students enrolled"), a
 date that describes what a board may not require, and two bounds said with
 "until". Counting them gives 15 of 200 (7.5%; 4.6% to 12.0%). The second walk up
 the indentation differed from the parser on 6 of the 300 paragraphs; reading
 them, four are history lines or the walk's own slip and two are the faults above.
+
+All eight are repaired, and so is the figure two levels down that seed 14 left
+(Natural Resources Code § 40.203). A "may not" further back, or before a list of
+verbs, is noted. "$20 or an amount set by the commission, whichever amount is
+more" is a floor, and under "may not exceed" both figures are caps (83 rows carry
+a "whichever" note). A lead-in that ends ", as applicable:" is read, "the" may
+open its items, and a cap on "the following" reaches the terms of "the greater
+of" below it. "within the final two years" is a bound. A schedule or a second
+paragraph set flush left stays in its subsection where the line above ends in a
+colon, and in the Constitution, whose history note closes it. Every changed row
+was read. That reading found three slips in the first repairs, fixed before the
+sample: a percentage that defines an amount ("or the amount of tax received ...
+at the rate of one percent") was given the cap of the other alternative; "for
+2011 or for the year 2012, whichever is greater" and a fee followed by another
+sentence's "whichever" were given floors; and the text of an interstate compact
+set flush left was put under the lettered paragraph before it.
 
 ## Seed 14 and its repairs
 
@@ -623,34 +664,35 @@ Every verdict is in `reviewed-candidates.csv`.
 | Ladder faults | 12 | 12 | 8, in 4 sections | 4 |
 | Impossible ranges | 1 | 1 | 0 | 1 |
 | Comparator conflicts: gap at the figure | 104 | 104 | 48, and 2 open | 54 |
-| Comparator conflicts: both sides include the figure | 144 | 144 | 15, in 10 sections | 129 |
-| Comparator conflicts: same side, inclusive and exclusive | 172 | 172 | 20 | 152, of which 33 worded differently |
+| Comparator conflicts: both sides include the figure | 145 | 145 | 15, in 10 sections | 130 |
+| Comparator conflicts: same side, inclusive and exclusive | 176 | 176 | 20 | 156, of which 36 worded differently |
 | Comparator conflicts: mixed (three or more comparators) | 60 | 60 | 7 | 53, of which 4 worded differently |
-| Definitions: one term, two wordings, one scope | 21 | 21 | 19 | 2 |
+| Definitions: one term, two wordings, one scope | 23 | 23 | 19 | 4 |
 
 The "both sides" rows were read in two passes: a random 30 first (4 confirmed;
 a later parser fix for "on and after" removed one of the 30 from the report),
 then the other 98 (6 confirmed), then the six the seed 6 repairs added (5
 confirmed, below), the one the seed 7 repairs added, the four the seed 8
 repairs added, the two the seed 9 repairs added, the three the seed 10 repairs
-added, the one the seed 11 repairs added and the one the seed 13 repairs added. Of the 129 that are not a fault, 114 set
+added, the one the seed 11 repairs added, the one the seed 13 repairs added and
+the one the seed 15 repairs added. Of the 130 that are not a fault, 115 set
 figures for different things (the fine for a first offense "not more than
 $500" and for a second "not less than $500") and 15 are one measure where the
 two rules agree at the figure (a due date "not later than the 30th day" and an
 alternative date "no earlier than the 30th day").
 
 The "same side" rows pair an inclusive wording with an exclusive one ("not
-later than the 30th day" and "before the 30th day"). All 172 and all 60 "mixed"
+later than the 30th day" and "before the 30th day"). All 176 and all 60 "mixed"
 rows were read, the mixed ones occurrence by occurrence. A row is confirmed
 only where the two wordings are two parts of one rule, so that the figure
 itself is treated two ways: a deadline "not later than" a day whose
 consequence falls on what is not done "before" it (12 rows), a definition and
 the rule that uses it (4), bands that leave the figure out (6), and five
-others. 37 rows are "worded differently": one measure in two separate rules,
+others. 40 rows are "worded differently": one measure in two separate rules,
 inclusive in one and exclusive in the other (a child "younger than 26" and a
 ward "26 years of age or younger"), which is a difference and not shown to be
 a conflict. Of the rest, 73 agree at the figure ("may not exceed 75 cents" and
-"if less than 75 cents"), 94 set figures for different things and 1 is one rule
+"if less than 75 cents"), 95 set figures for different things and 1 is one rule
 worded the same way.
 
 The seed 6 repairs added eight rows to the report and took none away; the
@@ -728,21 +770,25 @@ is now read; it is not one of the kinds reviewed.
 
 - Negation at the level of the clause is noted, not applied: "may not charge
   more than $5" is `>` with the note "the clause is negated before the
-  comparator" (3,649 rows carry it). "not more than $5" is `<=`. The note is
+  comparator" (3,782 rows carry it). "not more than $5" is `<=`. The note is
   sometimes a false alarm: "abated without a court order beginning on the 11th
   day after", "property ... not improved ... ceases ... on the third
-  anniversary", and a description after a "No ... may". It is missed where the
-  "not" stands far back or a list of verbs stands between.
+  anniversary", and a description after a "No ... may". It can be missed where
+  the "not" stands far back with another verb or a "who" clause between.
 - Fee schedules and tables: the derived text drops table rows, so their figures
   are not there to find.
 - Dates with no year ("March 1"), years alone ("the 2019 tax year"), clock
   times, ranges written with a hyphen ("10-15"), "2 or 3 days".
 - A figure "per" a resident, a dosage unit, a flush or a lot stays an amount,
   and "10 barrels of oil or less per day" a volume.
-- A floor said after the alternative ("$20 or an amount set by the commission,
-  whichever amount is more") is not read, nor a lead-in that ends ", as
-  applicable:", nor "within the final two years".
-- The unit of a count is the next one or two words and sometimes catches an
+- The second dimension of "at least 8.5 inches by 11 inches" has no
+  comparator, nor has "the $500 maximum" or a figure restated in brackets
+  ("seven per cent (7%)"). "one-half of one mile" is read as one mile, and
+  nautical miles are recorded as miles.
+- "whichever is greater" gives a floor, and "whichever is less" a cap, only to
+  figures that are the one figure of an alternative in the same sentence.
+- The unit of a count is the next one or two words: it can stop short of the
+  noun ("two mental health experts"), and sometimes catches an
   adjective, a verb or a preposition ("one or more intermediate holding", "more
   than one inmate could").
 - "X to Y" and "X through Y" carry a note and no comparator, except a
@@ -762,8 +808,7 @@ is now read; it is not one of the kinds reviewed.
   two periods counted the same way ("within three years after dishonor or 10
   years after the date"), and from an amount to a percentage of something. It is
   A cap on the first of a list of amounts goes to the rest where each has its
-  own measure; it is not carried down other lists, or to a figure two levels
-  under "the following:". An "after" or "before" shared by two bounds goes to both
+  own measure; it is not carried down other lists. An "after" or "before" shared by two bounds goes to both
   where they are joined by "or", "and", "nor" or "but" ("not earlier than the
   10th day or later than the 30th day after the date of the request"; 192 rows),
   and not otherwise.
@@ -785,12 +830,11 @@ is now read; it is not one of the kinds reviewed.
   figure it is read from the comma on.
 - A paragraph follows the printed indentation. A mark printed flush left is
   placed by its sequence where the mark before it shows where it belongs (202
-  rows in 27 sections); a flush-left line with no mark ends the entry above
-  it (so a continuation paragraph or a schedule can lose its subsection), except
-  a form under "... the following form:" and a line that opens with a quotation
-  mark and is not a definition,
-  which is taken for a form prescribed by the subsection above it (148 rows
-  in 42 sections).
+  rows in 27 sections). A flush-left line with no mark stays in the entry above
+  it where that line ends in a colon, in a section of the Constitution, after
+  "... the following form:", on a "where ..." line and when it opens with a
+  quotation mark and is not a definition; elsewhere it ends the entry, so a
+  continuation paragraph can lose its subsection.
 - A ladder is found only where two or more two-sided bands share an end, and
   only where both ends are figures the parser reads. Population brackets and
   punishment ranges are left out on purpose.

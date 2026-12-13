@@ -23,12 +23,12 @@
     "speed": 116
   },
   "by_comparator": {
-    "none": 26098,
-    "<=": 24073,
-    ">=": 21407,
-    ">": 8200,
-    "<": 6916,
-    "=": 2020
+    "none": 25719,
+    "<=": 24275,
+    ">=": 21496,
+    ">": 8219,
+    "<": 6975,
+    "=": 2030
   },
   "figures_in_the_text": {
     "a citation, label or paragraph number": 428941,
@@ -600,11 +600,11 @@
   },
   "candidates": {
     "comparator_conflicts": {
-      "rows": 480,
-      "sections": 382,
+      "rows": 485,
+      "sections": 386,
       "by_relation": {
-        "same side, inclusive and exclusive": 172,
-        "both sides include the figure": 144,
+        "same side, inclusive and exclusive": 176,
+        "both sides include the figure": 145,
         "gap at the figure": 104,
         "mixed": 60
       }
