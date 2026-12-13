@@ -1643,7 +1643,7 @@ def q3 : List Quantity := [
   ⟨46, 9, 0x3134312e303039, .money, 50000, 1, .le, "$50,000"⟩,
   ⟨46, 10, 0x3134312e303130, .date, 20130901, 1, .gt, "after September 1, 2013"⟩,
   ⟨46, 10, 0x3134312e303130, .distance, 11, 1, .le, "not exceed 11 inches"⟩,
-  ⟨46, 10, 0x3134312e303130, .distance, 17, 1, .none, "17 inches"⟩,
+  ⟨46, 10, 0x3134312e303130, .distance, 17, 1, .le, "17 inches"⟩,
   ⟨46, 10, 0x3134312e303130, .date, 20140101, 1, .le, "not later than the later of January 1, 2014"⟩,
   ⟨46, 10, 0x3134312e303130, .days, 90, 1, .le, "90th day after"⟩,
   ⟨47, 1, 0x3136312e303032, .population, 1500, 1, .gt, "population greater than 1,500"⟩,

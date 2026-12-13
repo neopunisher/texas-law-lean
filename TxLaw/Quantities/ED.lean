@@ -594,6 +594,7 @@ def q1 : List Quantity := [
   ⟨12, 147, 0x32312e34353131, .money, 2500000, 1, .le, "not to exceed $2.5 million each year"⟩,
   ⟨12, 151, 0x32312e343532, .years, 5, 1, .ge, "at least five consecutive school years"⟩,
   ⟨12, 151, 0x32312e343532, .years, 1, 1, .none, "one school year"⟩,
+  ⟨12, 151, 0x32312e343532, .years, 1, 2, .none, "one-half of a school year"⟩,
   ⟨12, 152, 0x32312e343533, .count, 1, 1, .ge, "one or more campuses rated"⟩,
   ⟨12, 152, 0x32312e343533, .fraction, 1, 2, .eq, "equal to one-half"⟩,
   ⟨12, 153, 0x32312e34353532, .percent, 50, 1, .ge, "50 percent or more"⟩,
@@ -1008,10 +1009,10 @@ def q1 : List Quantity := [
   ⟨21, 12, 0x32392e303038, .date, 20270901, 1, .none, "expires September 1, 2027"⟩,
   ⟨21, 13, 0x32392e303039, .age, 3, 1, .ge, "at least three years of age"⟩,
   ⟨21, 13, 0x32392e303039, .age, 6, 1, .lt, "younger than six years of age"⟩,
-  ⟨21, 14, 0x32392e30303931, .years, 4, 1, .none, "four-year"⟩,
   ⟨21, 14, 0x32392e30303931, .years, 4, 1, .none, "four-year"⟩]
 
 def q2 : List Quantity := [
+  ⟨21, 14, 0x32392e30303931, .years, 4, 1, .none, "four-year"⟩,
   ⟨21, 15, 0x32392e303130, .years, 1, 1, .gt, "more than one year"⟩,
   ⟨21, 16, 0x32392e303131, .age, 18, 1, .lt, "younger than 18 years of age"⟩,
   ⟨21, 16, 0x32392e303131, .age, 18, 1, .ge, "at least 18 years of age"⟩,
@@ -1510,10 +1511,10 @@ def q2 : List Quantity := [
   ⟨29, 64, 0x33372e303836, .count, 17, 2, .ge, "at least 8-1/2"⟩,
   ⟨29, 64, 0x33372e303836, .distance, 11, 1, .none, "11 inches"⟩,
   ⟨29, 72, 0x33372e313035, .years, 2, 1, .le, "not exceed two years"⟩,
-  ⟨29, 75, 0x33372e313038, .years, 3, 1, .none, "three years"⟩,
-  ⟨29, 75, 0x33372e313038, .months, 12, 1, .le, "within the last 12 months"⟩]
+  ⟨29, 75, 0x33372e313038, .years, 3, 1, .none, "three years"⟩]
 
 def q3 : List Quantity := [
+  ⟨29, 75, 0x33372e313038, .months, 12, 1, .le, "within the last 12 months"⟩,
   ⟨29, 75, 0x33372e313038, .months, 12, 1, .le, "within the last 12 months"⟩,
   ⟨29, 75, 0x33372e313038, .distance, 1000, 1, .le, "within 1,000 yards"⟩,
   ⟨29, 78, 0x33372e31303833, .years, 4, 1, .none, "four years"⟩,
@@ -2012,10 +2013,10 @@ def q3 : List Quantity := [
   ⟨36, 4, 0x34362e303035, .money, 250, 1, .none, "$250"⟩,
   ⟨36, 5, 0x34362e303036, .percent, 10, 1, .none, "10 percent"⟩,
   ⟨36, 5, 0x34362e303036, .years, 5, 1, .none, "five-year"⟩,
-  ⟨36, 5, 0x34362e303036, .percent, 5, 1, .none, "five percent"⟩,
-  ⟨36, 5, 0x34362e303036, .percent, 10, 1, .ge, "10 percent or more"⟩]
+  ⟨36, 5, 0x34362e303036, .percent, 5, 1, .none, "five percent"⟩]
 
 def q4 : List Quantity := [
+  ⟨36, 5, 0x34362e303036, .percent, 10, 1, .ge, "10 percent or more"⟩,
   ⟨36, 5, 0x34362e303036, .percent, 15, 1, .lt, "less than 15 percent"⟩,
   ⟨36, 5, 0x34362e303036, .percent, 10, 1, .none, "10 percent"⟩,
   ⟨36, 5, 0x34362e303036, .percent, 15, 1, .ge, "15 percent or more"⟩,
@@ -2514,10 +2515,10 @@ def q4 : List Quantity := [
   ⟨40, 139, 0x35312e33353231, .distance, 100, 1, .none, "100-mile"⟩,
   ⟨40, 140, 0x35312e33353232, .count, 60, 1, .le, "not more than 60"⟩,
   ⟨40, 140, 0x35312e33353232, .count, 2, 1, .ge, "at least two representatives"⟩,
-  ⟨40, 140, 0x35312e33353232, .count, 6, 1, .le, "up to six consecutive one-year"⟩,
-  ⟨40, 140, 0x35312e33353232, .years, 1, 1, .none, "one-year"⟩]
+  ⟨40, 140, 0x35312e33353232, .count, 6, 1, .le, "up to six consecutive one-year"⟩]
 
 def q5 : List Quantity := [
+  ⟨40, 140, 0x35312e33353232, .years, 1, 1, .none, "one-year"⟩,
   ⟨40, 140, 0x35312e33353232, .years, 2, 1, .gt, "after the second anniversary"⟩,
   ⟨40, 140, 0x35312e33353232, .years, 2, 1, .none, "two-year"⟩,
   ⟨40, 140, 0x35312e33353232, .fraction, 1, 2, .none, "one-half"⟩,
@@ -3016,10 +3017,10 @@ def q5 : List Quantity := [
   ⟨47, 66, 0x35342e333533, .years, 1, 1, .ge, "at least one year"⟩,
   ⟨47, 67, 0x35342e33353331, .weeks, 1, 1, .ge, "at least one week before"⟩,
   ⟨47, 67, 0x35342e33353331, .percent, 20, 1, .gt, "exceeds 20 percent"⟩,
-  ⟨47, 68, 0x35342e33353332, .count, 1, 1, .ge, "one or more courses offered"⟩,
-  ⟨47, 68, 0x35342e33353332, .percent, 20, 1, .gt, "in excess of 20 percent"⟩]
+  ⟨47, 68, 0x35342e33353332, .count, 1, 1, .ge, "one or more courses offered"⟩]
 
 def q6 : List Quantity := [
+  ⟨47, 68, 0x35342e33353332, .percent, 20, 1, .gt, "in excess of 20 percent"⟩,
   ⟨47, 69, 0x35342e333534, .age, 25, 1, .lt, "younger than 25 years of age"⟩,
   ⟨47, 69, 0x35342e333534, .hours, 200, 1, .none, "200 hours"⟩,
   ⟨47, 69, 0x35342e333534, .hours, 200, 1, .none, "200 hours"⟩,
@@ -3518,10 +3519,10 @@ def q6 : List Quantity := [
   ⟨47, 258, 0x35342e373533, .years, 2, 1, .none, "two-year"⟩,
   ⟨47, 258, 0x35342e373533, .percent, 1, 1, .eq, "equal to one percent"⟩,
   ⟨47, 258, 0x35342e373533, .years, 1, 1, .none, "one academic year"⟩,
-  ⟨47, 258, 0x35342e373533, .count, 30, 1, .none, "30 semester credit hours"⟩,
-  ⟨47, 258, 0x35342e373533, .years, 2, 1, .none, "two-year"⟩]
+  ⟨47, 258, 0x35342e373533, .count, 30, 1, .none, "30 semester credit hours"⟩]
 
 def q7 : List Quantity := [
+  ⟨47, 258, 0x35342e373533, .years, 2, 1, .none, "two-year"⟩,
   ⟨47, 258, 0x35342e373533, .years, 1, 1, .none, "one academic year"⟩,
   ⟨47, 258, 0x35342e373533, .count, 30, 1, .none, "30 semester credit hours"⟩,
   ⟨47, 258, 0x35342e373533, .years, 2, 1, .none, "two-year"⟩,
@@ -4020,10 +4021,10 @@ def q7 : List Quantity := [
   ⟨49, 76, 0x35362e313433, .years, 2, 1, .none, "two academic years"⟩,
   ⟨49, 78, 0x35362e313435, .years, 2, 1, .none, "two academic years"⟩,
   ⟨49, 79, 0x35362e313437, .money, 400000, 1, .ge, "not less than $400,000"⟩,
-  ⟨49, 85, 0x35362e313636, .months, 7, 1, .none, "seventh month after"⟩,
-  ⟨49, 85, 0x35362e313636, .money, 14000, 1, .le, "not exceed $14,000 each year"⟩]
+  ⟨49, 85, 0x35362e313636, .months, 7, 1, .none, "seventh month after"⟩]
 
 def q8 : List Quantity := [
+  ⟨49, 85, 0x35362e313636, .money, 14000, 1, .le, "not exceed $14,000 each year"⟩,
   ⟨49, 85, 0x35362e313636, .years, 4, 1, .le, "a maximum of four years"⟩,
   ⟨49, 87, 0x35362e313638, .months, 7, 1, .none, "seventh month after"⟩,
   ⟨49, 88, 0x35362e313639, .percent, 20, 1, .none, "20 percent"⟩,
@@ -4522,10 +4523,10 @@ def q8 : List Quantity := [
   ⟨55, 3, 0x36322e303231, .money, 2886904, 1, .none, "$2,886,904"⟩,
   ⟨55, 3, 0x36322e303231, .money, 12750829, 1, .none, "$12,750,829"⟩,
   ⟨55, 3, 0x36322e303231, .money, 82671774, 1, .none, "$82,671,774"⟩,
-  ⟨55, 3, 0x36322e303231, .money, 29075466, 1, .none, "$29,075,466"⟩,
-  ⟨55, 3, 0x36322e303231, .money, 10250544, 1, .none, "$10,250,544"⟩]
+  ⟨55, 3, 0x36322e303231, .money, 29075466, 1, .none, "$29,075,466"⟩]
 
 def q9 : List Quantity := [
+  ⟨55, 3, 0x36322e303231, .money, 10250544, 1, .none, "$10,250,544"⟩,
   ⟨55, 3, 0x36322e303231, .money, 11548153, 1, .none, "$11,548,153"⟩,
   ⟨55, 3, 0x36322e303231, .money, 7261812, 1, .none, "$7,261,812"⟩,
   ⟨55, 3, 0x36322e303231, .money, 19536274, 1, .none, "$19,536,274"⟩,
@@ -4955,7 +4956,6 @@ def q9 : List Quantity := [
   ⟨89, 59, 0x3133302e303638, .percent, 15, 1, .gt, "more than 15 percent"⟩,
   ⟨89, 59, 0x3133302e303638, .years, 5, 1, .none, "five academic years"⟩,
   ⟨89, 61, 0x3133302e303730, .percent, 5, 1, .ge, "not less than five percent"⟩,
-  ⟨89, 61, 0x3133302e303730, .percent, 5, 1, .none, "5%"⟩,
   ⟨89, 61, 0x3133302e303730, .days, 20, 1, .ge, "not less than twenty (20) days"⟩,
   ⟨89, 61, 0x3133302e303730, .days, 30, 1, .le, "nor more than thirty (30) days after"⟩,
   ⟨89, 61, 0x3133302e303730, .days, 10, 1, .le, "within ten (10) days after"⟩,

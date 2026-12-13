@@ -173,13 +173,13 @@ UNITS = [
     ("volume", re.compile(POST_IN + r"[- ](?P<u>acre[- ]f(?:ee|oo)t|cubic (?:feet|foot|yards?|meters?|inch(?:es)?)|"
                           r"fluid ounces?|gallons?|barrels?|milliliters?|liters?|quarts?|pints?|bushels?)\b", re.I), "raw"),
     ("area", re.compile(POST_IN + r"[- ](?P<u>square (?:feet|foot|miles?|yards?|meters?|inch(?:es)?|kilometers?|centimeters?)|acres?|hectares?)\b", re.I), "raw"),
-    ("distance", re.compile(POST_IN + r"[- ](?:(?:linear|lineal|nautical|statute|air|road|running|front) )?"
-                            r"(?P<u>feet|foot|miles?|yards?|inch(?:es)?|meters?|kilometers?|centimeters?|millimeters?)\b", re.I), "raw"),
+    ("distance", re.compile(POST_IN + r"[- ](?:(?:linear|lineal|statute|road|running|front) )?"
+                            r"(?P<u>(?:nautical|air) miles?|feet|foot|miles?|yards?|inch(?:es)?|meters?|kilometers?|centimeters?|millimeters?)\b", re.I), "raw"),
     ("weight", re.compile(POST_IN + r"[- ](?:(?:metric|short|long|gross|net|troy) )?"
                           r"(?P<u>milligrams?|micrograms?|kilograms?|grams?|pounds?|ounces?|tons?)\b", re.I), "raw"),
 ]
 PLURAL = {"day": "days", "week": "weeks", "month": "months", "year": "years", "hour": "hours", "foot": "feet",
-          "inch": "inches", "mile": "miles", "yard": "yards", "meter": "meters", "kilometer": "kilometers",
+          "inch": "inches", "mile": "miles", "nautical mile": "nautical miles", "air mile": "air miles", "yard": "yards", "meter": "meters", "kilometer": "kilometers",
           "centimeter": "centimeters", "millimeter": "millimeters", "square centimeter": "square centimeters",
           "gram": "grams", "kilogram": "kilograms", "milligram": "milligrams", "microgram": "micrograms",
           "pound": "pounds", "ounce": "ounces", "ton": "tons", "acre": "acres", "hectare": "hectares",
@@ -205,6 +205,7 @@ PER = re.compile(OF_WHAT + r" (?:per (?P<per>annum|calendar day|calendar year|sq
 # "200 milligrams of codeine per 100 milliliters": the second figure is a quantity of its own
 PER_SOME = re.compile(OF_WHAT + r" per (\d+(?:\.\d+)? (?:milliliters|grams|liters))\b", re.I)
 PHYSICAL = {"weight", "volume", "distance", "area", "speed"}
+OF_ONE = re.compile(r" of (?:one|an?|1)(?=[ -])", re.I)
 MEASURED_COUNTS = {"kilobits", "megabits", "gigabits", "parts"}
 
 
@@ -358,7 +359,7 @@ STOP = set("of and or but if in to as is are the a an for by at on than that who
            "can only also then it its this these those such so whether where while except".split())
 STOP |= {"into", "within", "upon", "could", "should", "might"}
 # "partners authorized", "persons own": not part of the unit when they follow the noun
-AFTER_NOUN = set("having appointed authorized own owns remain remains".split())
+AFTER_NOUN = set("having appointed authorized own owns remain remains one".split())  # "from one or more insurers one or more"
 COUNT_UNIT = re.compile(r" ([a-z][a-z'-]*)(?: ([a-z][a-z'-]*))?")
 ELIDED = re.compile(r" (?P<c>or|nor|and|but|to|through) (?:(?:not|no) )?"
                     r"(?:(?:more|less|fewer|greater|later|earlier) than |at least |at most |up to )?", re.I)
@@ -662,6 +663,9 @@ def reaches(neg):
     return bool(neg) and not CLAUSE.search(neg.group("rest")) and not LEFT_OUT.match(neg.group(0))
 
 
+MAX_AFTER = re.compile(r"(?: \([\d.,]+%?\))? (?P<mm>maximum|minimum)\b(?! of\b)", re.I)
+
+
 def finish(q, text, line_start, post_in="", hyphen=False):
     """Attach the comparator before or after, and the "after"/"before" that follows a time."""
     pre = pre_comparator(text, line_start, q.start, q.klass)
@@ -721,10 +725,16 @@ def finish(q, text, line_start, post_in="", hyphen=False):
     if word and q.cmp and _core_of(q.cmp) in ("over", "under") and not PRE.search(q.cmp + " ").group("neg"):
         q.cmp, q.op, q.start = "", "", q.num
     if word:
-        if q.op and q.op != POST_OP[word]:
+        if q.op == "=" and q.cmp and _core_of(q.cmp) in ("equal to", "equals"):
+            q.op = POST_OP[word]  # "equal to 10 percent or more" is a floor
+        elif q.op and q.op != POST_OP[word]:
             add_note(q, f"also says 'or {word}'")
         elif not q.op:
             q.cmp, q.op = (q.cmp + " ... " if q.cmp else "") + f"or {word}", POST_OP[word]
+    mx = MAX_AFTER.match(text, q.end) if not q.cmp and not q.op and q.klass not in ("date", "ordinal") else None
+    if mx:
+        q.cmp, q.op = mx.group("mm").lower(), "<=" if mx.group("mm").lower() == "maximum" else ">="
+        q.end = mx.end()
     if q.kind in TIME and "of month" not in q.unit:
         a = ANCHOR.match(text, q.end)
         if a and a.group(1).lower() == "of" and not (
@@ -845,6 +855,11 @@ def section_quantities(text, heading):
         ls = line_of(s)[0]
         dollar = bool(m.group("dollar"))
         um = match_unit(text, e)
+        part = OF_ONE.match(text, e) if not um and (m.group("fw") or m.group("d_fraconly")) else None
+        if part:
+            um = match_unit(text, part.end())
+            if um and text[um[2]:um[2] + 2] == "'s":
+                um = None  # "one-half of one year's salary" is an amount of money
         q = None
         if dollar:
             q = Q("money", value, "dollars", s, e)
@@ -911,6 +926,13 @@ def section_quantities(text, heading):
             add_note(p, "feet and inches")
             continue
         out.append(q)
+    whole, out = out, []
+    for q in whole:
+        p = out[-1] if out else None
+        if p and p.kind == q.kind and p.value == q.value \
+                and (q.num < p.end and text[q.num - 1] == "(" or text[p.end:q.num] == " (" and text[q.end:q.end + 1] == ")"):
+            continue  # the figure said again in brackets
+        out.append(q)
     for q in out:
         ln = line_of(q.num)
         q.para = ln[4] + ln[2]
@@ -921,6 +943,7 @@ def section_quantities(text, heading):
     pair_up(out, text)
     carry_list(out, text)
     either_way(out, text)
+    across_by(out, text)
     for q in out:
         if not q.cmp and not q.op and q.kind != "date":
             lesser_of(q, text, line_of(q.num)[0])
@@ -1229,6 +1252,20 @@ def carry_list(qs, text):
                 add_note(b, "the clause is negated before the comparator")
 
 
+BY_GAP = re.compile(r"(?: (?:wide|long|high|tall|in width|in length))? by ")
+
+
+def across_by(qs, text):
+    """"at least 11 inches by 17 inches": the comparator bounds each dimension."""
+    for a, b in zip(qs, qs[1:]):
+        if a.kind == b.kind == "distance" and a.op in (">=", "<=", ">", "<") and not b.cmp and not b.op \
+                and BY_GAP.fullmatch(text[a.end:b.start]):
+            b.op = a.op
+            add_note(b, f"'{a.cmp}' carried across 'by'" if a.cmp else "carried across 'by'")
+            if "clause is negated" in a.note:
+                add_note(b, "the clause is negated before the comparator")
+
+
 WHICHEVER = re.compile(r",? whichever (?:(?:amount|sum|figure|number) )?(?:is )?(?:the )?"
                        r"(?P<w>greater|greatest|more|larger|higher|lesser|less|least|smaller|lower)\b(?! than)", re.I)
 CLAUSE_BREAK = re.compile(r"[.;:] |\n")
@@ -1480,13 +1517,15 @@ def relation(ops):
 
 SCOPE = (r"definition|code|title|subtitle|chapter|subchapter|part|subpart|article|section|subsection|subdivision|paragraph|"
          r"division|act|compact|constitution|rule")
-LEAD = re.compile(rf"\b(?:in|as used in|for (?:the )?purposes? of(?: \w+)?|when used in) this ({SCOPE})\b", re.I)
+LEAD = re.compile(rf"\b(?:in|as used in|for (?:the )?purposes? of(?: \w+)?|when used in) "
+                  rf"(?:(?:subsections?|subdivisions?|sections?|paragraphs?) [\d(][^.;:\n]{{0,50}}? and (?:in )?)?"
+                  rf"this ({SCOPE})\b", re.I)
 VERBS = (r"means|mean|includes|include|has the meaning|have the meanings?|has the same meaning|"
          r"have the same meanings?|does not include|do not include|refers to|refer to|is defined|shall mean|"
          r"shall include|shall have the meaning")
 ENTRY = re.compile(
     r'(?:(?<=^)|(?<=[.;:,] )|(?<=\) ))(?:[Tt]he (?:terms?|words?|phrases?) )?'
-    r'(?P<terms>"[^"\n]{1,140}"(?:(?:,|,? or|,? and) "[^"\n]{1,140}"){0,9})'
+    r'(?P<terms>"[^"\n]{1,140}"(?:(?:,|,? or|,? and|(?<=,")) "[^"\n]{1,140}"){0,9})'
     rf',? (?:(?:as|when) used in this (?P<after>{SCOPE}),? )?(?P<verb>{VERBS})\b', re.M)
 NAMED = re.compile(r"\b(?i:in|as used in|for (?:the )?purposes? of|when used in) ((?i:(?:sub)?sections?|"
                    r"subdivisions?|paragraphs?|subparagraphs?|(?:sub)?chapters?|articles?|titles?|subtitles?)) "

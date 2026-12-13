@@ -346,7 +346,7 @@ def q0 : List Quantity := [
   ⟨14, 90, 0x33312e31303231, .distance, 150, 1, .le, "within 150 feet"⟩,
   ⟨14, 90, 0x33312e31303231, .distance, 300, 1, .lt, "less than 300 feet"⟩,
   ⟨14, 90, 0x33312e31303231, .distance, 15, 1, .ge, "at least 15 inches"⟩,
-  ⟨14, 90, 0x33312e31303231, .distance, 15, 1, .none, "15 inches"⟩,
+  ⟨14, 90, 0x33312e31303231, .distance, 15, 1, .ge, "15 inches"⟩,
   ⟨14, 91, 0x33312e313033, .hours, 1, 2, .none, "one-half hour after"⟩,
   ⟨14, 91, 0x33312e313033, .hours, 1, 2, .none, "one-half hour before"⟩,
   ⟨14, 93, 0x33312e313035, .money, 2000, 1, .ge, "not less than $2,000"⟩,

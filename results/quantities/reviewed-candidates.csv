@@ -116,6 +116,7 @@ comparator-conflicts: gap at the figure,FA,54.04,age,19,not a fault: the figures
 comparator-conflicts: gap at the figure,HS,161.007,age,18,not a fault: the figures bound different things,"a minor's consent is filed 'before' the 18th birthday; (a-2) covers a person '18 years of age or older', the birthday included"
 comparator-conflicts: gap at the figure,HR,244.015,age,18,not a fault: the figures bound different things,(a) services in the six months 'after' the birthday; (b) excludes a child released 'before' it
 comparator-conflicts: gap at the figure,CP,80.003,days,30,not a fault: the figures bound different things,the owner must remove the sign before the 30th day; payments are recovered for the period after it
+comparator-conflicts: gap at the figure,WA,26.302,distance,0.5,"not a fault: one measure, and the two rules agree at the figure",(b-3) bars certification only of a facility less than half a mile away; (b-3)(2) exempts one more than half a mile away; at exactly half a mile the bar does not reach
 comparator-conflicts: both sides include the figure,AL,101.63,money,500,not a fault: the two figures measure different things,
 comparator-conflicts: both sides include the figure,ED,48.151,distance,2,confirmed on the text: the figure itself is on both sides,
 comparator-conflicts: both sides include the figure,ED,49.154,date,2026-03-15,not a fault: the two figures measure different things,
@@ -353,7 +354,6 @@ comparator-conflicts: both sides include the figure,IN,911.308,money,200000,not 
 "comparator-conflicts: same side, inclusive and exclusive",LG,379A.082,percent,0.5,"not a fault: one measure, and the two rules agree at the figure",
 "comparator-conflicts: same side, inclusive and exclusive",LG,392.005,percent,80,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","occupants earning 'less than 80 percent' for one kind of owner, 'not more than 80 percent' for the other"
 "comparator-conflicts: same side, inclusive and exclusive",NR,85.065,days,30,not a fault: the two figures measure different things,
-"comparator-conflicts: same side, inclusive and exclusive",NR,91.402,money,100,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",the division order pays once the total 'equals $100 or more'; (f) lets the payor hold '$100 or less' for a year
 "comparator-conflicts: same side, inclusive and exclusive",NR,151.105,money,500,not a fault: the two figures measure different things,
 "comparator-conflicts: same side, inclusive and exclusive",OC,455.1525,percent,10,not a fault: the two figures measure different things,
 "comparator-conflicts: same side, inclusive and exclusive",OC,562.0142,date,2007-10-01,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","(a) counts a request made 'not later than October 1, 2007'; (c) speaks of the manufacturers that request 'before October 1, 2007'"
@@ -497,6 +497,7 @@ comparator-conflicts: mixed,GV,1372.026,population,300000,"not a fault: one meas
 comparator-conflicts: mixed,GV,1372.026,population,200000,"not a fault: one measure, and the two rules agree at the figure",a band and the excess over its lower end
 comparator-conflicts: mixed,GV,1372.026,population,100000,"not a fault: one measure, and the two rules agree at the figure",a band and the excess over its lower end
 comparator-conflicts: mixed,WA,46.013,rate,3000,"not a fault: one measure, and the two rules agree at the figure","'3,000 or more', 'less than 3,000' and the excess over 3,000"
+comparator-conflicts: mixed,NR,91.402,money,100,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","(d) the division order accrues payments of 'less than $100' until the total 'equals $100 or more'; (f) lets the payor hold '$100 or less' for a year, so exactly $100 is both due and holdable"
 definition-clashes: section number used twice,ED,51.954,definition,sponsored research,confirmed on the text,two sections carry this number; each defines the term for itself
 definition-clashes: section number used twice,ED,51.957,definition,postsecondary educational institution,confirmed on the text,two sections carry this number; each defines the term for itself
 definition-clashes: same-scope,GV,466.002,definition,director,confirmed on the text,"(2) the director of the division, (4) the executive director of the department; (3) makes 'department' and 'division' one body, so the two agree in effect"
@@ -508,6 +509,7 @@ definition-clashes: two versions of one provision,GV,2306.1071,definition,first-
 definition-clashes: section number used twice,GV,442.301,definition,program,confirmed on the text,two sections carry this number; each defines the term for itself
 definition-clashes: same-scope,HS,361.003,definition,solid waste,not a clash,subdivision (34) expires and (35) takes effect on the same event: one definition at a time
 definition-clashes: same-scope,IN,228.001,definition,qualified business,not a clash,"228.001(8) points to 228.201, which gives the definition"
+definition-clashes: same-scope,NR,85.001,definition,pool,confirmed on the text,"(a)(2) 'Pool' with three other terms means a common reservoir; (a)(3) defines 'Pool' again, more narrowly; the two can be read together"
 definition-clashes: section number used twice,LG,180.011,definition,misconduct,confirmed on the text,two sections carry this number; each defines the term for itself
 definition-clashes: section number used twice,LG,180.011,definition,severance pay,confirmed on the text,two sections carry this number; each defines the term for itself
 definition-clashes: two versions of one provision,PE,39.04,definition,correctional facility,confirmed on the text,the subdivision is printed twice with different words

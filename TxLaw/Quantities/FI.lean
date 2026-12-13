@@ -83,7 +83,7 @@ def q0 : List Quantity := [
   ⟨7, 1, 0x33312e303032, .date, 19990529, 1, .none, "May 29, 1999"⟩,
   ⟨7, 1, 0x33312e303032, .date, 20070901, 1, .none, "September 1, 2007"⟩,
   ⟨7, 1, 0x33312e303032, .count, 1, 1, .ge, "at least one officer"⟩,
-  ⟨7, 1, 0x33312e303032, .percent, 2, 1, .eq, "equal to two percent or less"⟩,
+  ⟨7, 1, 0x33312e303032, .percent, 2, 1, .le, "equal to two percent or less"⟩,
   ⟨7, 1, 0x33312e303032, .date, 20070901, 1, .none, "September 1, 2007"⟩,
   ⟨7, 1, 0x33312e303032, .count, 1, 1, .ge, "one or more other persons"⟩,
   ⟨7, 1, 0x33312e303032, .percent, 50, 1, .gt, "more than 50 percent"⟩,

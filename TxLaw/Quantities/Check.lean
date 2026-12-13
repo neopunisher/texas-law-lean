@@ -81,7 +81,7 @@ def byCode : List (Code × List Quantity) := [
 #guard byCode.all fun (_, qs) => qs.all Quantity.wellFormed
 
 -- the count for each code
-#guard CN.all.length == 1568
+#guard CN.all.length == 1555
 #guard AG.all.length == 1391
 #guard AL.all.length == 868
 #guard WL.all.length == 42
@@ -97,50 +97,50 @@ def byCode : List (Code × List Quantity) := [
 #guard GV.all.length == 10211
 #guard HS.all.length == 7014
 #guard HR.all.length == 1406
-#guard IN.all.length == 5146
+#guard IN.all.length == 5142
 #guard I1.all.length == 186
 #guard LA.all.length == 1128
 #guard LG.all.length == 5537
-#guard NR.all.length == 1680
+#guard NR.all.length == 1679
 #guard OC.all.length == 4728
 #guard PW.all.length == 1070
 #guard PE.all.length == 1034
 #guard PR.all.length == 1914
-#guard SD.all.length == 9832
-#guard TX.all.length == 3970
+#guard SD.all.length == 9824
+#guard TX.all.length == 3959
 #guard TN.all.length == 5034
 #guard UT.all.length == 1883
-#guard WA.all.length == 3240
-#guard CV.all.length == 3952
+#guard WA.all.length == 3234
+#guard CV.all.length == 3940
 
 -- the count for each kind, over every code
-#guard total (byCode.map fun (_, qs) => countKind .money qs) == 11360
-#guard total (byCode.map fun (_, qs) => countKind .percent qs) == 7329
+#guard total (byCode.map fun (_, qs) => countKind .money qs) == 11361
+#guard total (byCode.map fun (_, qs) => countKind .percent qs) == 7288
 #guard total (byCode.map fun (_, qs) => countKind .days qs) == 16800
 #guard total (byCode.map fun (_, qs) => countKind .weeks qs) == 734
 #guard total (byCode.map fun (_, qs) => countKind .months qs) == 2820
-#guard total (byCode.map fun (_, qs) => countKind .years qs) == 13201
+#guard total (byCode.map fun (_, qs) => countKind .years qs) == 13205
 #guard total (byCode.map fun (_, qs) => countKind .hours qs) == 1662
 #guard total (byCode.map fun (_, qs) => countKind .age qs) == 2654
-#guard total (byCode.map fun (_, qs) => countKind .distance qs) == 2324
+#guard total (byCode.map fun (_, qs) => countKind .distance qs) == 2334
 #guard total (byCode.map fun (_, qs) => countKind .area qs) == 495
-#guard total (byCode.map fun (_, qs) => countKind .volume qs) == 328
-#guard total (byCode.map fun (_, qs) => countKind .weight qs) == 497
+#guard total (byCode.map fun (_, qs) => countKind .volume qs) == 330
+#guard total (byCode.map fun (_, qs) => countKind .weight qs) == 498
 #guard total (byCode.map fun (_, qs) => countKind .speed qs) == 116
 #guard total (byCode.map fun (_, qs) => countKind .rate qs) == 163
 #guard total (byCode.map fun (_, qs) => countKind .population qs) == 3312
 #guard total (byCode.map fun (_, qs) => countKind .count qs) == 12190
-#guard total (byCode.map fun (_, qs) => countKind .fraction qs) == 1551
+#guard total (byCode.map fun (_, qs) => countKind .fraction qs) == 1519
 #guard total (byCode.map fun (_, qs) => countKind .date qs) == 11178
 
 -- the count for each comparator
-#guard total (byCode.map fun (_, qs) => countOp .eq qs) == 2030
-#guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21496
-#guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8219
-#guard total (byCode.map fun (_, qs) => countOp .le qs) == 24275
+#guard total (byCode.map fun (_, qs) => countOp .eq qs) == 2019
+#guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21524
+#guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8221
+#guard total (byCode.map fun (_, qs) => countOp .le qs) == 24286
 #guard total (byCode.map fun (_, qs) => countOp .lt qs) == 6975
-#guard total (byCode.map fun (_, qs) => countOp .none qs) == 25719
+#guard total (byCode.map fun (_, qs) => countOp .none qs) == 25634
 
-#guard total (byCode.map fun (_, qs) => qs.length) == 88714
+#guard total (byCode.map fun (_, qs) => qs.length) == 88659
 
 end TxLaw.Quantities.Check
