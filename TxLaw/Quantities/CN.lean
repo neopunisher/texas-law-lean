@@ -1227,7 +1227,7 @@ def q2 : List Quantity := [
   ⟨8, 14, 0x392e3132, .percent, 5, 1, .none, "5%"⟩,
   ⟨8, 14, 0x392e3132, .count, 1, 1, .gt, "more than one county"⟩,
   ⟨8, 14, 0x392e3132, .count, 1, 1, .le, "No more than one (1)"⟩,
-  ⟨8, 14, 0x392e3132, .years, 1, 1, .none, "one (1) year"⟩,
+  ⟨8, 14, 0x392e3132, .years, 1, 1, .gt, "after the expiration of one (1) year"⟩,
   ⟨8, 14, 0x392e3132, .percent, 10, 1, .none, "ten per cent"⟩,
   ⟨8, 14, 0x392e3132, .percent, 10, 1, .none, "10%"⟩,
   ⟨8, 14, 0x392e3132, .count, 2, 1, .ge, "two or more counties vote"⟩,

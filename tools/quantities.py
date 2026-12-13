@@ -251,6 +251,7 @@ CORES = {
     "on and after": (">=", "T"), "from and after": (">=", "T"), "on and before": ("<=", "T"),
     "on or prior to": ("<=", "T"), "before, on, or after": ("", "T"), "before, on or after": ("", "T"),
     "on, before, or after": ("", "T"), "before or after": ("", "T"), "before and after": ("", "T"),
+    "prior to or after": ("", "T"), "prior to and after": ("", "T"), "prior to, on, or after": ("", "T"),
     "before": ("<", "T"), "prior to": ("<", "T"),
     "within": ("<=", "W"),
     "closer than": ("<", "D"), "nearer than": ("<", "D"), "farther than": (">", "D"), "further than": (">", "D"),
@@ -264,7 +265,8 @@ FLIP = {">": "<=", "<": ">=", ">=": "<", "<=": ">", "=": "!=", "": ""}
 _core = "|".join(re.escape(c) for c in sorted(CORES, key=len, reverse=True))
 _fill = (r"(?:an?|the)(?: [a-z-]+){0,3} (?:amount|sum|total|rate|period|term|fee|fine|penalty|value|cost|price|limit) of|"
          r"a total of|an aggregate of|a period of|a term of|an amount of|the amount of|the sum of|the equivalent of|"
-         r"an additional|the age of|approximately|the end of the|the close of the|a|an|the")
+         r"an additional|the age of|approximately|the end of the|the close of the|"
+         r"the (?:expiration|lapse|end) of(?: (?:an additional|a period of|the|a|an))?|a|an|the")
 _fill_within = r"the preceding|the previous|the next|the following|the first|the last|any"
 PRE = re.compile(
     rf"\b(?:(?P<neg>in no (?:event|case|instance)|not|no|never|cannot|nor) (?:(?:be|to be|to|been|is|are) )?)?(?P<core>{_core})"
@@ -326,7 +328,9 @@ REFWORD = re.compile(
     r"Survey|Abstract|Volume|Page|January|February|March|April|May|June|July|August|September|October|"
     r"November|December|U\.S\.C\.|C\.F\.R\.|Stat\.|Pub\. L\.|P\.L\.|and|or|,) $", re.I)
 POPULATION = re.compile(
-    r"\bpopulations?(?:,? according to [^.;\n]{0,80}census,?)? (?:of |is |was |that is |which is |that |equal to )?$", re.I)
+    r"\bpopulations?(?:,? according to [^.;\n]{0,80}census,?)? (?:of |is |was |that is |which is |that |equal to |"
+    # "if the local population of the housing finance corporation is less than 300,000"
+    r"of (?:the|a|an|that) (?:[a-z'-]+ ){1,5}?(?:is|was|exceeds|reaches) )?$", re.I)
 STOP = set("of and or but if in to as is are the a an for by at on than that who may shall must with from under per "
            "when which unless until before after not nor because during each any has have was were be will would "
            "can only also then it its this these those such so whether where while except".split())
@@ -343,6 +347,13 @@ ENUM_NEXT = re.compile(r"[^.;:\n]{0,160}?,? (?:or|and) \((?:ii|2|b|B)\) (?:the |
 # "before the young adult's 21st birthday", "on or after the person's 65th birthday"
 POSSESSIVE = re.compile(r"\b(?:the|a|an|that|each) (?:(?!(?:the|a|an|that|each|after|before|on|from|of|to|until|for|in|by|or|and)\b)"
                         r"[a-z-]+ ){0,3}[a-z-]+(?:'s|s') $")
+# "after the expiration of two years", "before the end of the 30-day period"
+EXPIRY = re.compile(r"the (?:expiration|lapse|end|close) of\b")
+# "six months after the child's 18th birthday", "the 30th day before September 1, 2019": the comparator is the
+# period's, and the date or birthday is only what the period runs from
+PERIOD_BEFORE = re.compile(rf"(?:\d(?:st|nd|rd|th)?|\)|\b(?:{WORDNUM}))[ -](?:(?:calendar|business|working|consecutive) )?"
+                           r"(?:day|week|month|year|hour)s? (?:immediately )?$", re.I)
+RUNS_FROM = {"after", "before", "prior to", "from"}
 CLOCK_ON = re.compile(r" (?:\d{1,2}(?::\d\d)? ?[ap]\.m\.|noon|midnight),? on (?:the )?$", re.I)
 
 
@@ -373,6 +384,8 @@ def pre_comparator(text, line_start, start, klass):
                 op, cls = CORES[core]
                 if cls not in ALLOWED[klass] or m.group("fill") or m.group("of"):
                     return None
+                if core in RUNS_FROM and not m.group("neg") and PERIOD_BEFORE.search(left[:m.start()]):
+                    return None
                 neg = m.group("neg")
                 return (text[max(line_start, start - (full - m.start())):start].rstrip() + " " + pm.group(0).strip(),
                         FLIP[op] if neg else op, start - (full - m.start()), "")
@@ -400,8 +413,11 @@ def pre_comparator(text, line_start, start, klass):
     if cls not in ALLOWED[klass]:
         return None
     fill = (m.group("fill") or "").lower()
-    day_end = fill in ("the end of the", "the close of the")
-    if day_end and (klass != "ordinal" or core == "between"):
+    if core in RUNS_FROM and not m.group("neg") and PERIOD_BEFORE.search(left[:m.start()]):
+        return None
+    expiry = bool(EXPIRY.match(fill))
+    day_end = expiry and klass == "ordinal"
+    if expiry and (core == "between" or (klass != "ordinal" and cls not in "TW")):
         return None
     if fill and core in NO_FILL and not (klass == "ordinal" and (fill == "the" or day_end) and cls == "C"):
         return None
@@ -410,10 +426,10 @@ def pre_comparator(text, line_start, start, klass):
     neg = m.group("neg")
     if neg and cls == "C":
         return None
+    if (day_end or expiry) and core in ("before", "prior to"):
+        op = "<="  # "before the end of the 30th day", "before the expiration of 30 days": the 30th is in time
     if neg:
         op = FLIP[op]
-    if day_end and op == "<":
-        op = "<="  # "before the end of the 30th day": the 30th day itself is in time
     note = (m.group("of") or "").lower()
     if cls == "E" and not neg and not m.group("of") and not re.search(r"\b(?:sum|total|aggregate) of$", fill):
         # "may not exceed an amount equal to 10 percent of ...": the bound is the one before "an amount equal to"
@@ -1254,6 +1270,21 @@ SENTENCE = re.compile(r"(?<!\bNo)(?<!\bSec)(?<!\bArt)(?<!\bCh)(?<!\bLeg)(?<!U\.S
                       r"(?<!\bInc)(?<!\bCo)(?<!\bCorp)(?<!\bSt)(?<!\bv)(?<!\b[A-Z])\. (?=[A-Z(])")
 NEXT_OF_TERM = re.compile(r'(?:The terms?|The definition|"|It |Each term|Those terms|That term|Such term|'
                           r'If [^.;:\n]{1,90}?, (?:the|that) term )')
+APPLIES = re.compile(r"\b[Ww]ith respect to [^,.;\"\n]{1,90}? to which this (?P<unit>subsection|section|chapter|subchapter) "
+                     r"applies, (?:the term )?$")
+
+
+def goes_on(terms):
+    """A sentence that carries the definition of these terms further: "The costs may include:", "An interest
+    in a limited partnership is considered a security"."""
+    words = "|".join(re.escape(t.strip(" ,")) for t in terms)
+    heads = "|".join(re.escape(t.strip(" ,").split()[-1]) for t in terms if t.strip(" ,"))
+    if not words or not heads:
+        return re.compile(r"(?!)")
+    return re.compile(rf"(?:The (?:{heads}) (?:may |also |does not |do not )?includes?\b|"
+                      rf"[^.;:\n]{{1,120}}? (?:is|are) (?:not )?(?:considered|deemed)(?: to be)?(?: an?)? (?:{words})\b)", re.I)
+
+
 LINE_START = re.compile(r"(?:(?:\([^)\n]{1,6}\)|[A-Z]{1,2}\.|\d{1,3}\.) ?)*$")
 NAMED_COMPACT = re.compile(r"\b[Ii]n the (?:[A-Z][\w'-]* ){1,8}(?:Compact|Agreement), the following (?:words|terms)\b[^.:]*")
 POINTER = re.compile(r"^(?:has|have|shall have) the (?:same )?meanings? (?:assigned|given|ascribed|provided|prescribed|"
@@ -1335,11 +1366,12 @@ def section_definitions(text, heading):
             if LINE_START.fullmatch(line[:m.start()]):
                 stop = block_end  # the entry the paragraph opens with: a term defined inside it does not end it
             body = text[at + m.start("verb"):stop]
+            more = goes_on(re.findall(r'"([^"\n]{1,140})"', m.group("terms")))
             if not LINE_START.fullmatch(line[:m.start()]):
                 # a definition given in running text ends with its sentence, and with "The term includes ..."
                 # after it, not with the rule the subsection goes on to state
                 for e in SENTENCE.finditer(body, 0, at + len(line) - (at + m.start("verb"))):
-                    if not NEXT_OF_TERM.match(body, e.end()):
+                    if not (NEXT_OF_TERM.match(body, e.end()) or more.match(body, e.end())):
                         body = body[:e.end()]
                         break
             if k + 1 < len(ms):
@@ -1358,6 +1390,11 @@ def section_definitions(text, heading):
             elif leads:
                 scope = leads[-1].group(1).lower()
                 lead_text = line[leads[-1].start():m.start()].strip(" ,")
+            elif APPLIES.search(line[sentence:m.start()]):
+                # "With respect to a corporation to which this subsection applies, the term "X" includes"
+                found = APPLIES.search(line[sentence:m.start()])
+                scope = found.group("unit").lower()
+                lead_text = found.group(0).strip(" ,")
             else:
                 purpose = PURPOSE.search(line[sentence:m.start()])
                 if purpose:

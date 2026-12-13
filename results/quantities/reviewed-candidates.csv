@@ -114,9 +114,9 @@ comparator-conflicts: gap at the figure,CV,6243j,years,2,confirmed on the text: 
 comparator-conflicts: gap at the figure,CV,6243n-1,months,1,not a fault: the two figures measure different things,
 comparator-conflicts: gap at the figure,PE,49.09,years,1,not a fault: the two figures measure different things,'before the first anniversary' of the end of the licence suspension; a payment schedule 'not to extend beyond the first anniversary' of the date of installation
 comparator-conflicts: gap at the figure,FA,54.04,age,19,not a fault: the figures bound different things,(q) a court may discharge 'before' the 19th birthday and shall discharge 'on' it where probation would continue 'after' it
-comparator-conflicts: gap at the figure,FA,264.1214,age,18,not a fault: the figures bound different things,paperwork deadlines 'before' the 18th birthday; living arrangements 'after' it
 comparator-conflicts: gap at the figure,HS,161.007,age,18,not a fault: the figures bound different things,"a minor's consent is filed 'before' the 18th birthday; (a-2) covers a person '18 years of age or older', the birthday included"
 comparator-conflicts: gap at the figure,HR,244.015,age,18,not a fault: the figures bound different things,(a) services in the six months 'after' the birthday; (b) excludes a child released 'before' it
+comparator-conflicts: gap at the figure,CP,80.003,days,30,not a fault: the figures bound different things,the owner must remove the sign before the 30th day; payments are recovered for the period after it
 comparator-conflicts: both sides include the figure,AL,101.63,money,500,not a fault: the two figures measure different things,
 comparator-conflicts: both sides include the figure,ED,48.151,distance,2,confirmed on the text: the figure itself is on both sides,
 comparator-conflicts: both sides include the figure,ED,49.154,date,2026-03-15,not a fault: the two figures measure different things,
@@ -243,7 +243,6 @@ comparator-conflicts: both sides include the figure,WA,37.006,days,90,confirmed 
 comparator-conflicts: both sides include the figure,CV,6243e.1,years,25,not a fault: the two figures measure different things,
 comparator-conflicts: both sides include the figure,CV,6243e.2(1),years,10,not a fault: the two figures measure different things,
 comparator-conflicts: both sides include the figure,CV,6243g-4,days,90,not a fault: the two figures measure different things,
-comparator-conflicts: both sides include the figure,CV,6243h,date,2018-03-31,"not a fault: one measure, and the two rules agree at the figure","a deadline of March 31, 2018 and a period of 30 days that starts from it"
 comparator-conflicts: both sides include the figure,CR,42A.702,years,2,not a fault: the two figures measure different things,"(f)(1) is 'the lesser of one-third of the period or two years' and (f)(2) 'the greater of one-half of the period or two years': two separate review points, each a term of its own minimum or maximum"
 comparator-conflicts: both sides include the figure,HS,711.008,population,25000,confirmed on the text: the figure itself is on both sides,"a municipality of exactly 25,000 is in (a)(1), one mile, and in (a)(2), two miles; both are prohibitions, so the wider one governs"
 comparator-conflicts: both sides include the figure,HS,711.008,population,50000,confirmed on the text: the figure itself is on both sides,"a municipality of exactly 50,000 is in (a)(2), two miles, and in (a)(3), three miles; both are prohibitions, so the wider one governs"
@@ -260,6 +259,7 @@ comparator-conflicts: both sides include the figure,CV,6243g-4,days,20,not a fau
 comparator-conflicts: both sides include the figure,GV,571.176,money,10000,not a fault: the two figures measure different things,"(a) a penalty the commission may impose, 'not more than $10,000'; (b) liability to the respondent of at least $10,000"
 comparator-conflicts: both sides include the figure,IN,912.056,percent,5,not a fault: the two figures measure different things,(d)(2)(A) a market share; (f) a surplus as a share of a reinsurance recoverable
 comparator-conflicts: both sides include the figure,CV,6243a-1,money,75,not a fault: the two figures measure different things,Sec. 6.11(b) a ceiling on an increase; Sec. 6.13(a) a floor on a supplement
+comparator-conflicts: both sides include the figure,AG,14.035,years,2,"not a fault: one measure, and the two rules agree at the figure","released outright once two years have passed; (c) allows earlier recovery, before the two years expire, after a closeout inspection"
 "comparator-conflicts: same side, inclusive and exclusive",AG,63.074,years,2,"not a fault: one measure, and the two rules agree at the figure",
 "comparator-conflicts: same side, inclusive and exclusive",AG,141.074,years,2,"not a fault: one measure, and the two rules agree at the figure",
 "comparator-conflicts: same side, inclusive and exclusive",AL,1.04,percent,0.5,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","'alcoholic beverage' is more than one-half of one percent alcohol, 'malt beverage' one-half of one percent or more: a malt beverage of exactly that strength is not an alcoholic beverage"
@@ -296,7 +296,6 @@ comparator-conflicts: both sides include the figure,CV,6243a-1,money,75,not a fa
 "comparator-conflicts: same side, inclusive and exclusive",GV,434.017,percent,5,not a fault: the two figures measure different things,
 "comparator-conflicts: same side, inclusive and exclusive",GV,437.355,date,2001-09-11,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
 "comparator-conflicts: same side, inclusive and exclusive",GV,437.355,days,90,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
-"comparator-conflicts: same side, inclusive and exclusive",GV,466.408,days,180,not a fault: the two figures measure different things,
 "comparator-conflicts: same side, inclusive and exclusive",GV,509.008,years,1,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
 "comparator-conflicts: same side, inclusive and exclusive",GV,658.002,hours,40,"not a fault: one measure, and the two rules agree at the figure",
 "comparator-conflicts: same side, inclusive and exclusive",GV,802.2015,date,2025-09-01,not a fault: the two figures measure different things,
@@ -431,6 +430,7 @@ comparator-conflicts: both sides include the figure,CV,6243a-1,money,75,not a fa
 "comparator-conflicts: same side, inclusive and exclusive",LA,201.091,money,5,not a fault: the two figures measure different things,(a) a person is totally unemployed who does not earn wages 'in excess of the greater of: (1) $5'; in (b) the same $5 is a term of 'the greater of' inside a sum
 "comparator-conflicts: same side, inclusive and exclusive",LA,201.091,percent,25,not a fault: the two figures measure different things,(a) wages not 'in excess of the greater of: ... (2) 25 percent of the benefit amount'; in (b) the same 25 percent is a term of 'the greater of' inside a sum
 "comparator-conflicts: same side, inclusive and exclusive",FA,54.04,age,18,not a fault: one rule worded the same way,(l) probation 'may not continue on or after' the 18th birthday and 'may not extend to or after' it; the parser reads 'to or after' as 'after'
+"comparator-conflicts: same side, inclusive and exclusive",FA,261.311,hours,24,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","'before 24 hours after' an interview, 'before the expiration of 24 hours after' a closure"
 comparator-conflicts: mixed,CN,16.50,percent,80,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",the prescribed notice stops advances when the balance 'exceeds 80 percent' and lets them resume only when it is 'less than 80 percent'
 comparator-conflicts: mixed,ED,21.054,percent,25,not a fault: the two figures measure different things,
 comparator-conflicts: mixed,ED,25.001,age,18,not a fault: the two figures measure different things,
@@ -486,6 +486,10 @@ comparator-conflicts: mixed,CV,6243o,date,2007-10-01,"not a fault: one measure, 
 comparator-conflicts: mixed,CV,6243p,age,62,"not a fault: one measure, and the two rules agree at the figure",
 comparator-conflicts: mixed,HS,314A.002,population,100000,confirmed on the text: the figure itself is on neither side,"(2)(A) is a county of 'less than 100,000' and (2)(B) one of 'more than 100,000 and less than 150,000': a county of exactly 100,000 is in neither; the third wording is the neighbouring county's population"
 comparator-conflicts: mixed,FA,54.051,age,19,not a fault: the figures bound different things,"a hearing 'before' the birthday, discharge 'on or before' it or transfer 'on' it, for probation that would continue 'after' it"
+comparator-conflicts: mixed,GV,466.408,days,180,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",the two military limbs of (h): 'before the 180th day' and 'before the expiration of the 180th day'
+comparator-conflicts: mixed,GV,1372.026,population,300000,"not a fault: one measure, and the two rules agree at the figure",a band and the excess over its lower end
+comparator-conflicts: mixed,GV,1372.026,population,200000,"not a fault: one measure, and the two rules agree at the figure",a band and the excess over its lower end
+comparator-conflicts: mixed,GV,1372.026,population,100000,"not a fault: one measure, and the two rules agree at the figure",a band and the excess over its lower end
 definition-clashes: section number used twice,ED,51.954,definition,sponsored research,confirmed on the text,two sections carry this number; each defines the term for itself
 definition-clashes: section number used twice,ED,51.957,definition,postsecondary educational institution,confirmed on the text,two sections carry this number; each defines the term for itself
 definition-clashes: same-scope,GV,466.002,definition,director,confirmed on the text,"(2) the director of the division, (4) the executive director of the department; (3) makes 'department' and 'division' one body, so the two agree in effect"

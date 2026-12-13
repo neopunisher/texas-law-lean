@@ -378,13 +378,13 @@ Lean data by `#guard` in `TxLaw/Quantities/Check.lean`.
 
 | | |
 |---|---|
-| Quantities * | 88,709 |
+| Quantities * | 88,713 |
 | Sections with at least one | 36,416 of 123,382 |
-| ...days 16,800 · years 13,201 · counts 12,222 · money 11,360 · dates 11,178 · percent 7,329 * | |
-| ...population 3,294 · months 2,820 · ages 2,654 · distance 2,327 · hours 1,662 · fractions 1,551 · other 2,311 * | |
-| With a comparator (`<=` 23,808 · `>=` 21,361 · `>` 8,122 · `<` 6,914 · `=` 2,040) * | 62,245 |
+| ...days 16,800 · years 13,201 · counts 12,208 · money 11,360 · dates 11,178 · percent 7,329 * | |
+| ...population 3,312 · months 2,820 · ages 2,654 · distance 2,327 · hours 1,662 · fractions 1,551 · other 2,311 * | |
+| With a comparator (`<=` 23,924 · `>=` 21,360 · `>` 8,194 · `<` 6,900 · `=` 2,041) * | 62,419 |
 | Defined terms ("In this chapter, X means ...") | 31,923 in 10,021 sections |
-| ...scoped to a chapter 16,453 · section 6,874 · subchapter 5,017 · other 2,884 · unstated 695 | |
+| ...scoped to a chapter 16,453 · section 6,874 · subchapter 5,017 · other 2,885 · unstated 694 | |
 
 The Lean data (`TxLaw/Quantities/<CODE>.lean`, all 31 codes, 6.9 MB) holds each
 quantity with its chapter, section, kind, value as a fraction, comparator and
@@ -403,7 +403,7 @@ below is reported that was not read against the text
 | One figure, comparators that leave it on neither side (`comparator-conflicts.csv`) | 105 | 105 | 48, and 2 that turn on how an age is counted |
 | One figure, comparators that put it on both sides | 143 | 143 | 15, in 10 sections |
 | One figure, inclusive in one place and exclusive in another | 171 | 171 | 20 |
-| One figure, three or more comparators | 55 | 55 | 7 |
+| One figure, three or more comparators | 59 | 59 | 7 |
 | One term, two wordings, one scope (`definition-clashes.csv`) | 21 | 21 | 19 |
 
 The four ladders:
@@ -469,16 +469,15 @@ one is a term defined twice in one list (Government Code § 466.002,
 "director"), nine are a subdivision printed twice with different words, and
 nine are two sections under one number.
 
-**Measured error rate.** Eleven random samples were read against the text and
-the parser repaired between them. The latest, seed 11, found 3 of 200 quantity
-rows (1.5%; 95% interval 0.5% to 4.3%) and 3 of 100 definition rows (3.0%; 1.0%
-to 8.5%) at fault: a comparator hidden by "the expiration of", a population
-read as a count, a birthday that only dates a period read as `>`, two
-definitions cut a sentence short and one scope not found. The last five samples
-found 4, 7, 6, 5 and 3 faults in 200 quantity rows with every fault of the
-first four repaired in between, so one sample of 3 is not evidence that the
-rate has fallen (25 of 1,000; 1.7% to 3.7%; definitions 9 of 500, 0.9% to
-3.4%): each repair mends one wording and the next sample meets others as rare.
+**Measured error rate.** Twelve random samples were read against the text and
+the parser repaired between them. The last, seed 12, found 2 of 200 quantity
+rows (1.0%; 95% interval 0.3% to 3.6%) and 0 of 100 definition rows (0.0% to
+3.7%) at fault: a "may not, before" whose negation is not noted and a pressure
+read as a weight. The last five samples found 7, 6, 5, 3 and 2 faults in 200
+quantity rows, each drawn after the faults of the one before were repaired; the
+fall is still within what chance allows (together 23 of 1,000, 1.5% to 3.4%;
+definitions 7 of 500, 0.7% to 2.9%). Each repair mends one wording, and the next
+sample meets others as rare.
 `results/quantities/SAMPLE-CHECK.md` has every round, every verdict and what the
 parser still misses: negation of a whole clause is noted and not applied, fee
 tables are not in the derived text, and dates without a year, clock times and

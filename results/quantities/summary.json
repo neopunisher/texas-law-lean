@@ -1,15 +1,15 @@
 {
   "sections": 123382,
   "sections_with_a_quantity": 36416,
-  "quantities": 88709,
+  "quantities": 88713,
   "by_kind": {
     "days": 16800,
     "years": 13201,
-    "count": 12222,
+    "count": 12208,
     "money": 11360,
     "date": 11178,
     "percent": 7329,
-    "population": 3294,
+    "population": 3312,
     "months": 2820,
     "age": 2654,
     "distance": 2327,
@@ -22,17 +22,17 @@
     "speed": 118
   },
   "by_comparator": {
-    "none": 26464,
-    "<=": 23808,
-    ">=": 21361,
-    ">": 8122,
-    "<": 6914,
-    "=": 2040
+    "none": 26294,
+    "<=": 23924,
+    ">=": 21360,
+    ">": 8194,
+    "<": 6900,
+    "=": 2041
   },
   "figures_in_the_text": {
     "a citation, label or paragraph number": 428940,
-    "in a quantity": 69574,
-    "other": 32924
+    "in a quantity": 69576,
+    "other": 32922
   },
   "by_code": {
     "CN": {
@@ -187,14 +187,14 @@
       "volume": 3
     },
     "EL": {
-      "quantities": 1575,
+      "quantities": 1579,
       "days": 585,
-      "count": 372,
+      "count": 366,
       "date": 124,
       "money": 121,
       "hours": 79,
+      "population": 78,
       "years": 71,
-      "population": 68,
       "percent": 66,
       "distance": 29,
       "age": 24,
@@ -258,11 +258,11 @@
       "date": 1917,
       "days": 1576,
       "years": 1509,
-      "count": 1424,
+      "count": 1418,
       "money": 1068,
       "percent": 1068,
       "months": 404,
-      "population": 292,
+      "population": 298,
       "age": 275,
       "distance": 249,
       "hours": 245,
@@ -358,8 +358,8 @@
     "LG": {
       "quantities": 5537,
       "days": 1155,
-      "count": 808,
-      "population": 739,
+      "count": 807,
+      "population": 740,
       "years": 685,
       "percent": 563,
       "money": 447,
@@ -511,12 +511,12 @@
       "quantities": 5034,
       "money": 813,
       "days": 777,
-      "count": 671,
+      "count": 670,
       "distance": 532,
       "years": 497,
       "date": 410,
       "percent": 331,
-      "population": 309,
+      "population": 310,
       "weight": 158,
       "age": 148,
       "speed": 107,
@@ -587,17 +587,17 @@
   },
   "candidates": {
     "comparator_conflicts": {
-      "rows": 474,
-      "sections": 376,
+      "rows": 478,
+      "sections": 380,
       "by_relation": {
         "same side, inclusive and exclusive": 171,
         "both sides include the figure": 143,
         "gap at the figure": 105,
-        "mixed": 55
+        "mixed": 59
       }
     },
     "impossible_ranges": 1,
-    "ladders_checked": 106,
+    "ladders_checked": 105,
     "ladder_faults": {
       "rows": 12,
       "by_fault": {
@@ -616,8 +616,8 @@
       "section": 6874,
       "subchapter": 5017,
       "subtitle": 934,
-      "unstated": 695,
-      "subsection": 525,
+      "unstated": 694,
+      "subsection": 526,
       "article": 419,
       "code": 263,
       "act": 260,
@@ -728,6 +728,6 @@
       "WA",
       "CV"
     ],
-    "quantities": 88709
+    "quantities": 88713
   }
 }

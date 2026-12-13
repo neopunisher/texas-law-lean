@@ -90,7 +90,7 @@ def byCode : List (Code × List Quantity) := [
 #guard CP.all.length == 856
 #guard CR.all.length == 1722
 #guard ED.all.length == 5333
-#guard EL.all.length == 1575
+#guard EL.all.length == 1579
 #guard ES.all.length == 702
 #guard FA.all.length == 1795
 #guard FI.all.length == 1934
@@ -127,19 +127,19 @@ def byCode : List (Code × List Quantity) := [
 #guard total (byCode.map fun (_, qs) => countKind .volume qs) == 387
 #guard total (byCode.map fun (_, qs) => countKind .weight qs) == 577
 #guard total (byCode.map fun (_, qs) => countKind .speed qs) == 118
-#guard total (byCode.map fun (_, qs) => countKind .population qs) == 3294
-#guard total (byCode.map fun (_, qs) => countKind .count qs) == 12222
+#guard total (byCode.map fun (_, qs) => countKind .population qs) == 3312
+#guard total (byCode.map fun (_, qs) => countKind .count qs) == 12208
 #guard total (byCode.map fun (_, qs) => countKind .fraction qs) == 1551
 #guard total (byCode.map fun (_, qs) => countKind .date qs) == 11178
 
 -- the count for each comparator
-#guard total (byCode.map fun (_, qs) => countOp .eq qs) == 2040
-#guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21361
-#guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8122
-#guard total (byCode.map fun (_, qs) => countOp .le qs) == 23808
-#guard total (byCode.map fun (_, qs) => countOp .lt qs) == 6914
-#guard total (byCode.map fun (_, qs) => countOp .none qs) == 26464
+#guard total (byCode.map fun (_, qs) => countOp .eq qs) == 2041
+#guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21360
+#guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8194
+#guard total (byCode.map fun (_, qs) => countOp .le qs) == 23924
+#guard total (byCode.map fun (_, qs) => countOp .lt qs) == 6900
+#guard total (byCode.map fun (_, qs) => countOp .none qs) == 26294
 
-#guard total (byCode.map fun (_, qs) => qs.length) == 88709
+#guard total (byCode.map fun (_, qs) => qs.length) == 88713
 
 end TxLaw.Quantities.Check

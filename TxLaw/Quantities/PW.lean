@@ -758,7 +758,7 @@ def q1 : List Quantity := [
   ⟨30, 37, 0x36362e323036, .money, 2, 1, .none, "$2"⟩,
   ⟨30, 37, 0x36362e323036, .date, 19770520, 1, .none, "May 20, 1977"⟩,
   ⟨30, 38, 0x36362e323038, .date, 19850901, 1, .none, "Sept. 1, 1985"⟩,
-  ⟨30, 39, 0x36362e323135, .days, 90, 1, .none, "90 days after"⟩,
+  ⟨30, 39, 0x36362e323135, .days, 90, 1, .le, "before the expiration of 90 days after"⟩,
   ⟨30, 41, 0x36362e32313631, .years, 5, 1, .none, "five-year"⟩,
   ⟨30, 43, 0x36362e323138, .years, 5, 1, .le, "within five years before"⟩,
   ⟨30, 43, 0x36362e323138, .date, 20230901, 1, .none, "September 1, 2023"⟩,
