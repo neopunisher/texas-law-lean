@@ -284,7 +284,7 @@ def q0 : List Quantity := [
   ⟨11, 57, 0x31312e343034, .years, 2, 1, .ge, "at least two years"⟩,
   ⟨11, 58, 0x31312e343035, .years, 1, 1, .lt, "before the first anniversary"⟩,
   ⟨11, 60, 0x31312e343037, .months, 4, 1, .ge, "not be earlier than four months after"⟩,
-  ⟨12, 1, 0x31322e303032, .days, 31, 1, .none, "31st day after"⟩,
+  ⟨12, 1, 0x31322e303032, .days, 31, 1, .lt, "before the later of the 31st day after"⟩,
   ⟨12, 3, 0x31322e303034, .days, 11, 1, .lt, "before the 11th day after"⟩,
   ⟨12, 4, 0x31322e303035, .years, 5, 1, .none, "fifth anniversary"⟩,
   ⟨12, 17, 0x31322e323536, .days, 10, 1, .none, "10 days"⟩,

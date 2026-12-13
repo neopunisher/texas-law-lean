@@ -378,13 +378,13 @@ Lean data by `#guard` in `TxLaw/Quantities/Check.lean`.
 
 | | |
 |---|---|
-| Quantities * | 88,713 |
+| Quantities * | 88,714 |
 | Sections with at least one | 36,416 of 123,382 |
-| ...days 16,800 · years 13,201 · counts 12,189 · money 11,360 · dates 11,178 · percent 7,329 * | |
+| ...days 16,800 · years 13,201 · counts 12,190 · money 11,360 · dates 11,178 · percent 7,329 * | |
 | ...population 3,312 · months 2,820 · ages 2,654 · distance 2,324 · hours 1,662 · fractions 1,551 · other 2,333 * | |
-| With a comparator (`<=` 23,930 · `>=` 21,365 · `>` 8,194 · `<` 6,900 · `=` 2,041) * | 62,430 |
+| With a comparator (`<=` 24,062 · `>=` 21,407 · `>` 8,199 · `<` 6,916 · `=` 2,020) * | 62,604 |
 | Defined terms ("In this chapter, X means ...") | 31,923 in 10,021 sections |
-| ...scoped to a chapter 16,453 · section 6,874 · subchapter 5,017 · other 2,885 · unstated 694 | |
+| ...scoped to a chapter 16,453 · section 6,883 · subchapter 5,017 · other 2,908 · unstated 662 | |
 
 The Lean data (`TxLaw/Quantities/<CODE>.lean`, all 31 codes, 6.9 MB) holds each
 quantity with its chapter, section, kind, value as a fraction, comparator and
@@ -401,7 +401,7 @@ below is reported that was not read against the text
 | Ladders of bands with a gap or overlap (`ladder-faults.csv`; 106 ladders checked) | 12 | 12 | 8, in 4 sections |
 | Ranges no value can satisfy (`impossible-ranges.csv`) | 1 | 1 | 0 |
 | One figure, comparators that leave it on neither side (`comparator-conflicts.csv`) | 104 | 104 | 48, and 2 that turn on how an age is counted |
-| One figure, comparators that put it on both sides | 143 | 143 | 15, in 10 sections |
+| One figure, comparators that put it on both sides | 144 | 144 | 15, in 10 sections |
 | One figure, inclusive in one place and exclusive in another | 172 | 172 | 20 |
 | One figure, three or more comparators | 60 | 60 | 7 |
 | One term, two wordings, one scope (`definition-clashes.csv`) | 21 | 21 | 19 |
@@ -440,8 +440,8 @@ to 25,000" or two miles of one of "25,000 to 50,000", and so on up to 200,000
 (Health and Safety Code § 711.008(a), four rows; the wider ban governs). One is
 of another kind: Occupations Code § 1201.206(h) lets the
 department assess a late fee of "at least $100" and prescribes a legend that
-says the fee is "up to one hundred dollars". Of the 128 rows that are not a
-fault, 113 set figures for different things and 15 are one measure where the two
+says the fee is "up to one hundred dollars". Of the 129 rows that are not a
+fault, 114 set figures for different things and 15 are one measure where the two
 rules agree at the figure.
 
 The 27 confirmed rows of the last two reports are places where one rule states
@@ -469,15 +469,14 @@ one is a term defined twice in one list (Government Code § 466.002,
 "director"), nine are a subdivision printed twice with different words, and
 nine are two sections under one number.
 
-**Measured error rate.** Thirteen random samples were read against the text and
-the parser repaired between them. The last, seed 13, drawn from the parser as it
-stands, found 8 of 200 quantity rows (4.0%; 95% interval 2.0% to 7.7%) and 2 of
-100 definition rows (2.0%; 0.6% to 7.0%) at fault, mostly comparators said in a
-way not yet read ("5 p.m. of the 45th day", "at least equal to", "up to and
-including"). The last five samples found 6, 5, 3, 2 and 8 faults in 200 quantity
-rows, so the low figure of seed 12 was chance; the five together, 24 of 1,000
-(2.4%; 1.6% to 3.5%) and 8 of 500 definition rows (1.6%; 0.8% to 3.1%), are the
-steadier measure.
+**Measured error rate.** Fourteen random samples were read against the text and
+the parser repaired between them. The last, seed 14, drawn from the parser as it
+stands, found 3 of 200 quantity rows (1.5%; 95% interval 0.5% to 4.3%) and 1 of
+100 definition rows (1.0%; 0.2% to 5.4%) at fault: three figures that share a
+comparator with an earlier one and did not get it, and a scope recorded as
+unstated. The last five samples found 5, 3, 2, 8 and 3 faults in 200 quantity
+rows; together, 21 of 1,000 (2.1%; 1.4% to 3.2%) and 9 of 500 definition rows
+(1.8%; 0.9% to 3.4%), they are the steadier measure.
 `results/quantities/SAMPLE-CHECK.md` has every round, every verdict and what the
 parser still misses: negation of a whole clause is noted and not applied, fee
 tables are not in the derived text, and dates without a year and clock times are

@@ -1581,7 +1581,7 @@ def q3 : List Quantity := [
   ⟨31, 6, 0x36323433412d31, .count, 1, 1, .gt, "more than one construction"⟩,
   ⟨31, 6, 0x36323433412d31, .age, 141, 2, .none, "age 70-1/2"⟩,
   ⟨31, 6, 0x36323433412d31, .money, 400000, 1, .le, "not exceed $400,000"⟩,
-  ⟨31, 6, 0x36323433412d31, .money, 270000, 1, .none, "$270,000"⟩,
+  ⟨31, 6, 0x36323433412d31, .money, 270000, 1, .le, "$270,000"⟩,
   ⟨31, 6, 0x36323433412d31, .date, 19960101, 1, .lt, "before January 1, 1996"⟩,
   ⟨31, 6, 0x36323433412d31, .age, 50, 1, .none, "50 years of age"⟩,
   ⟨31, 6, 0x36323433412d31, .date, 20170901, 1, .le, "on or before September 1, 2017"⟩,

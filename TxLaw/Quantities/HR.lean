@@ -532,7 +532,7 @@ def q1 : List Quantity := [
   ⟨13, 39, 0x34322e3034343235, .years, 5, 1, .none, "five years"⟩,
   ⟨13, 39, 0x34322e3034343235, .years, 5, 1, .ge, "a minimum of five years"⟩,
   ⟨13, 49, 0x34322e303435, .days, 2, 1, .le, "within the earlier of two business days"⟩,
-  ⟨13, 49, 0x34322e303435, .hours, 72, 1, .none, "72 hours"⟩,
+  ⟨13, 49, 0x34322e303435, .hours, 72, 1, .le, "72 hours"⟩,
   ⟨13, 52, 0x34322e303436, .months, 2, 1, .le, "within two months after"⟩,
   ⟨13, 53, 0x34322e30343631, .population, 500000, 1, .lt, "population of less than 500,000"⟩,
   ⟨13, 53, 0x34322e30343631, .days, 10, 1, .ge, "at least 10 days before"⟩,

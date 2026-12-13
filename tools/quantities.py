@@ -255,6 +255,9 @@ CORES = {
     "a greater percentage than": (">", "M"), "a longer time than": (">", "M"), "a longer term than": (">", "M"),
     "longer duration than": (">", "M"), "a less area than": ("<", "M"), "less area than": ("<", "M"),
     "less often than": ("<", "M"),
+    "at least equal to": (">=", "M"), "at least equivalent to": (">=", "M"), "at most equal to": ("<=", "M"),
+    "up to and including": ("<=", "M"), "to and including": ("<=", "T"), "through and including": ("<=", "T"),
+    "until and including": ("<=", "T"),
     "at least": (">=", "M"), "a minimum of": (">=", "M"), "minimum of": (">=", "M"),
     "at most": ("<=", "M"), "up to": ("<=", "M"), "a maximum of": ("<=", "M"), "maximum of": ("<=", "M"),
     "equal to": ("=", "E"), "equals": ("=", "E"), "exactly": ("=", "E"),
@@ -287,7 +290,7 @@ _fill = (r"(?:an?|the)(?: [a-z-]+){0,3} (?:amount|sum|total|rate|period|term|fee
 _fill_within = r"the preceding|the previous|the next|the following|the first|the last|any"
 PRE = re.compile(
     rf"\b(?:(?P<neg>in no (?:event|case|instance)|not|no|never|cannot|nor) (?:(?:be|to be|to|been|is|are) )?)?(?P<core>{_core})"
-    rf"(?: (?P<fill>{_fill}|{_fill_within}))?(?: (?P<of>the greater of|the lesser of|the lower of|the higher of|the earlier of|the later of))? $", re.I)
+    rf"(?: (?P<fill>{_fill}|{_fill_within}))?(?: (?P<of>the greater of|the lesser of|the lower of|the higher of|the earlier of|the later of)(?: the)?)? $", re.I)
 POST = re.compile(r",? (?:or|and) (?P<w>more|greater|older|over|above|longer|later|higher|fewer|less|younger|under|"
                   r"below|shorter|earlier|lower)\b(?! than| (?:the )?age\b)", re.I)
 POST_OP = {**{w: ">=" for w in "more greater older over above longer later higher".split()},
@@ -302,6 +305,8 @@ MAXMIN_IS = re.compile(r"(?<!\bof )(?<!\bon )(?<!\bfor )(?<!\bwith )(?<!\bin )(?
 DATE_OF = re.compile(r" the (?:date|day)(?: that is| which is)? ?$", re.I)
 ANCHOR_BA = re.compile(r",? (?:after|following|before|preceding|prior to)\b", re.I)
 LESSER = re.compile(r"\bthe (?P<w>lesser|lower|smaller|greater|higher|larger) of (?:(?P<mid>[^.;:\n]*?),? or )?$", re.I)
+# "not later than the earlier of the date the sale closes or the 30th day"
+LATER_TERM = re.compile(r"\bthe (?P<w>earlier|later) of [^.;:\n]*?,? or (?:the )?$", re.I)
 FOLLOWING = re.compile(r" (?:any of )?the following(?P<what>(?:(?! the following)[^.;:\n]){0,140}):$", re.I)
 AMOUNT_EQ = re.compile(r"(?: (?:an?|the|any)(?: [a-z-]+){0,2})? (?:amounts?|sums?|rates?|charges?|percentages?|values?|fees?)"
                        r"(?: that (?:is|are))? $", re.I)
@@ -321,9 +326,9 @@ NO_SUBJECT = re.compile(rf"(?:^|[.;:,] |\) ?|\n[ \t]*)(?:[Nn]o) {_NOT_NO}[A-Za-z
 OPPOSITE = {"more than": "less|fewer", "greater than": "less|fewer", "less than": "more|greater",
             "fewer than": "more|greater"}
 OFFSET = re.compile(r" (?:less|more|greater|fewer|lower|higher) than\b", re.I)
-# a sum of amounts ("$125 plus: (1) $5 for each unit", "$30 plus one-tenth of one percent of wages"), and not a
+# a sum of amounts ("$100, if the building is small, plus $25 for each other building", "$125 plus: (1) $5 for each unit", "$30 plus one-tenth of one percent of wages"), and not a
 # second head of recovery ("a fine not to exceed $250, plus any administrative fees")
-PLUS = re.compile(rf",? plus(?::| or minus\b| (?:\$|\d|(?:{WORDNUM})\b|(?:an?|the) (?:[a-z]+ )?(?:amount|rate|percentage|cost)\b))",
+PLUS = re.compile(rf"(?:, if (?:[^;:.$\n]|(?<=\d)\.(?=\d)){{0,200}}?)?,? plus(?::| or minus\b| (?:\$|\d|(?:{WORDNUM})\b|(?:an?|the) (?:[a-z]+ )?(?:amount|rate|percentage|cost)\b))",
                   re.I)
 ANCHOR = re.compile(r",? (after|following|from|before|preceding|prior to|of)\b", re.I)
 OF_EVENT = re.compile(r" (?:the )?(?:date|day|time|receipt|receiving|notice|filing|effective|end|close|beginning|"
@@ -371,7 +376,7 @@ EXPIRY = re.compile(r"the (?:expiration|lapse|end|close) of\b")
 PERIOD_BEFORE = re.compile(rf"(?:\d(?:st|nd|rd|th)?|\)|\b(?:{WORDNUM}))[ -](?:(?:calendar|business|working|consecutive) )?"
                            r"(?:day|week|month|year|hour)s? (?:immediately )?$", re.I)
 RUNS_FROM = {"after", "before", "prior to", "from"}
-CLOCK_ON = re.compile(r" (?:\d{1,2}(?::\d\d)? ?[ap]\.m\.|noon|midnight),? on (?:the )?$", re.I)
+CLOCK_ON = re.compile(r" (?:\d{1,2}(?::\d\d)? ?[ap]\.m\.|noon|midnight),? (?:on|of) (?:the )?$", re.I)
 
 
 def pre_comparator(text, line_start, start, klass):
@@ -379,8 +384,8 @@ def pre_comparator(text, line_start, start, klass):
     left = text[max(line_start, start - 90):start]
     full = len(left)
     m = PRE.search(left)
-    if m and m.group("core").lower() == "on" and klass == "ordinal":
-        # "not later than 5 p.m. on the fifth day before": the comparator before the hour bounds the day too
+    if klass == "ordinal" and (not m or m.group("core").lower() == "on"):
+        # "not later than 5 p.m. on (or of) the fifth day before": the comparator before the hour bounds the day too
         ck = CLOCK_ON.search(left)
         outer = PRE.search(left[:ck.start()] + " ") if ck else None
         if outer and not outer.group("fill") and not outer.group("of"):
@@ -399,13 +404,14 @@ def pre_comparator(text, line_start, start, klass):
                 full, start = len(left), start - (len(text[max(line_start, start - 90):start]) - pm.start())
                 core = m.group("core").lower()
                 op, cls = CORES[core]
-                if cls not in ALLOWED[klass] or m.group("fill") or m.group("of"):
+                term = (m.group("of") or "").lower()
+                if cls not in ALLOWED[klass] or m.group("fill") or term not in ("", "the earlier of", "the later of"):
                     return None
                 if core in RUNS_FROM and not m.group("neg") and PERIOD_BEFORE.search(left[:m.start()]):
                     return None
                 neg = m.group("neg")
                 return (text[max(line_start, start - (full - m.start())):start].rstrip() + " " + pm.group(0).strip(),
-                        FLIP[op] if neg else op, start - (full - m.start()), "")
+                        FLIP[op] if neg else op, start - (full - m.start()), term)
     if not m:
         im = INLINE_MARK.search(left)
         if im and left[:im.start()].strip():
@@ -427,6 +433,8 @@ def pre_comparator(text, line_start, start, klass):
         return None
     core = m.group("core").lower()
     op, cls = CORES[core]
+    if core == "up to and including" and klass in ("ordinal", "date"):
+        cls = "T"
     if cls not in ALLOWED[klass]:
         return None
     fill = (m.group("fill") or "").lower()
@@ -606,8 +614,8 @@ CLAUSE = re.compile(r"\b(?:if|unless|when|where|because|while|except|until|"
 def finish(q, text, line_start, post_in="", hyphen=False):
     """Attach the comparator before or after, and the "after"/"before" that follows a time."""
     pre = pre_comparator(text, line_start, q.start, q.klass)
-    if pre and hyphen and _core_of(pre[0]) == "within":
-        pre = None  # "within an 18-month period" names a window, it does not bound the 18 months
+    if pre and hyphen and (_core_of(pre[0]) == "within" or re.search(r"(?:er|est) of the$", pre[0], re.I)):
+        pre = None  # "within an 18-month period", "equal to the higher of the three-year average": a name
     if not pre and q.kind in TIME and q.klass != "ordinal":
         # "dated not earlier than the date one year before": the comparator bounds the day the period ends on
         dm = DATE_OF.search(text[max(line_start, q.start - 30):q.start])
@@ -952,6 +960,8 @@ def lead_in(q, text, paras, i):
                 q.op = "<=" if low else ">="
                 add_note(q, f"a term of 'the {of.group(1).lower()} of': the result is at {'most' if low else 'least'} "
                             "this figure")
+            elif of:
+                add_note(q, f"a term of 'the {of.group(1).lower()} of'")
             if not (m and m.group("neg")) and lead_negated(head[:pre[2]]):
                 add_note(q, "the clause is negated before the comparator")
             return
@@ -972,7 +982,7 @@ def lead_in(q, text, paras, i):
 def lesser_of(q, text, line_start):
     """"limited to the lesser of the amount contributed or $2 million": the result is at most the figure."""
     left = text[max(line_start, q.start - 320):q.start]
-    m = LESSER.search(left)
+    m = LESSER.search(left) or LATER_TERM.search(left)
     if not m or text[q.end:q.end + 2] == "'s":  # "the greater of one month's rent or $500"
         return
     at = q.start - (len(left) - m.start())
@@ -987,11 +997,13 @@ def lesser_of(q, text, line_start):
             neg = NEGATED.search(text[max(line_start, pre[2] - 90):pre[2]])
             if neg and not CLAUSE.search(neg.group("rest")):
                 add_note(q, "the clause is negated before the comparator")
+    elif m.group("w").lower() in ("earlier", "later"):
+        return  # "until the earlier of the date it closes or the 30th day": no bound on either
     else:
         q.op = "<=" if low else ">="
         q.cmp = f"the {m.group('w').lower()} of ..."
     add_note(q, f"a term of 'the {m.group('w').lower()} of': the result is at {'most' if low else 'least'} this figure"
-             if not (pre and pre[1] and pre[1] != "=") else f"a term of 'the {m.group('w').lower()} of'")
+             if m.group("w").lower() not in ("earlier", "later") and not (pre and pre[1] and pre[1] != "=") else f"a term of 'the {m.group('w').lower()} of'")
 
 
 def _core_of(words):
@@ -1002,6 +1014,7 @@ def _core_of(words):
 ITEM = re.compile(r"(?:\([^)\n]{1,6}\) ?)+")
 AGE_LEFT = re.compile(r"\b(?:ages?|aged) (?:of )?$", re.I)
 CLOCK = re.compile(r" ?(?:a\.m\.|p\.m\.|o'clock|:\d\d)")
+CODE_NUMBER = re.compile(r"\b[Cc]odes? (?:between )?(?:\d+ (?:and|to|through|or) )?$")
 
 
 def bare_number(text, m, value, s, e, ls, force):
@@ -1015,6 +1028,8 @@ def bare_number(text, m, value, s, e, ls, force):
         add_note(q, force[5])
         return q, None
     is_frac = bool(m.group("fw") or m.group("d_fraconly"))
+    if CODE_NUMBER.search(left):
+        return None, None  # "a standard industrial classification code between 20 and 39"
     if AGE_LEFT.search(left) or re.match(r" or (?:older|younger)\b", text[e:e + 12]):
         q = Q("age", value, "years", s, e)
         finish(q, text, ls)
@@ -1110,7 +1125,9 @@ def family(q):
     return q.kind
 
 
-PARALLEL = re.compile(r" (?P<p>during|in|for|per|on|within|at|from|each|every|a|an) [^,.;:()\n]{0,70} and ", re.I)
+PARALLEL = re.compile(r" (?P<p>during|in|for|per|on|within|at|from|each|every|a|an) [^,.;:()\n]{0,70} (?P<c>and|or) ", re.I)
+# "the later of the 10th day after A or the 30th day after B": the words between two terms
+NEXT_TERM = re.compile(r"[^.;:()\n]{0,90}?,? or (?:the )?")
 
 
 def pair_up(qs, text):
@@ -1137,10 +1154,13 @@ def pair_up(qs, text):
                 if da and db and da[0] != db[0] and CORES[mb.group("core").lower()][1] in "MTA":
                     b.op = FLIP[db]
                     add_note(b, f"'{ma.group('neg').lower()}' carried from '{a.cmp}'")
-        of = re.search(r"the (?:greater|lesser|lower|higher) of", a.note)
-        if of and OR.fullmatch(gap) and not b.cmp and a.op:
+        of = re.search(r"the (?:greater|lesser|lower|higher|earlier|later) of", a.note)
+        if of and not b.cmp and not b.op and a.op and (re.fullmatch(r",? (?:or|nor) (?:the )?", gap) or (
+                a.anchor and a.anchor == b.anchor and family(a) == family(b) and NEXT_TERM.fullmatch(gap))):
             b.op = a.op
             add_note(b, f"second figure of '{a.cmp}'")
+            if "clause is negated" in a.note:
+                add_note(b, "the clause is negated before the comparator")
         if OR.fullmatch(gap) and "clause is negated" in a.note and b.op and "negated" not in b.note \
                 and "carried" not in b.note:
             add_note(b, "the clause is negated before the comparator")
@@ -1156,7 +1176,15 @@ def pair_up(qs, text):
                 and a.kind != "date" and "lead-in" not in a.note and "term of" not in a.note \
                 and re.match(" " + re.escape(par.group("p")) + r"\b", text[b.end:b.end + 20], re.I):
             b.op = a.op
-            add_note(b, f"'{a.cmp}' carried across 'and'")
+            add_note(b, f"'{a.cmp}' carried across '{par.group('c').lower()}'")
+            if "clause is negated" in a.note:
+                add_note(b, "the clause is negated before the comparator")
+        if a.cmp and a.op and not b.cmp and not b.op and family(a) == family(b) == "time" and a.anchor \
+                and a.anchor == b.anchor and a.anchor != "of" and "lead-in" not in a.note and "term of" not in a.note \
+                and re.fullmatch(r"[^.;:()\n]{0,80}?,? or ", gap):
+            # "within three years after dishonor of the draft or 10 years after the date of the draft"
+            b.op = a.op
+            add_note(b, f"'{a.cmp}' carried across 'or'")
             if "clause is negated" in a.note:
                 add_note(b, "the clause is negated before the comparator")
         if a.cmp and a.op and not b.cmp and not b.op and family(a) == family(b) and a.kind != "date" \
@@ -1295,7 +1323,7 @@ VERBS = (r"means|mean|includes|include|has the meaning|have the meanings?|has th
 ENTRY = re.compile(
     r'(?:(?<=^)|(?<=[.;:,] )|(?<=\) ))(?:[Tt]he (?:terms?|words?|phrases?) )?'
     r'(?P<terms>"[^"\n]{1,140}"(?:(?:,|,? or|,? and) "[^"\n]{1,140}"){0,9})'
-    rf',? (?:(?:as|when) used in this (?:{SCOPE}),? )?(?P<verb>{VERBS})\b', re.M)
+    rf',? (?:(?:as|when) used in this (?P<after>{SCOPE}),? )?(?P<verb>{VERBS})\b', re.M)
 NAMED = re.compile(r"\b(?i:in|as used in|for (?:the )?purposes? of|when used in) ((?i:(?:sub)?sections?|"
                    r"subdivisions?|paragraphs?|subparagraphs?|(?:sub)?chapters?|articles?|titles?|subtitles?)) "
                    r"(?=[\d(A-Z])([^,:\"\n]{1,80})[,:]? ?$")
@@ -1340,6 +1368,7 @@ def scope_above(text, paras, i, entry_lines):
     """The lead-in an entry sits under: "In this chapter:" on a line above it, at a lesser indent, or at
     the same indent when only other entries stand between."""
     level, broken = paras[i][1], False
+    purpose = None  # "For purposes of the application of Sections ... under this section:", if nothing names a unit
     for p in range(i - 1, -1, -1):
         ind = paras[p][1]
         if ind > level:
@@ -1365,13 +1394,15 @@ def scope_above(text, paras, i, entry_lines):
             nm = NAMED.search(tail.rstrip()) if colon else None
             if nm:
                 return nm.group(1).lower().rstrip("s"), tail.strip()
+            if colon and not purpose and PURPOSE.search(tail.rstrip(" :")):
+                purpose = tail.strip()
         if ind == level:
             broken = True
             continue
         if not paras[p][2] and p > 0:
             continue  # a line of running text set flush left, not what this entry sits under
         level, broken = ind, False
-    return "", ""
+    return ("purpose", purpose) if purpose else ("", "")
 
 
 def section_definitions(text, heading):
@@ -1419,7 +1450,10 @@ def section_definitions(text, heading):
             sentence = max(line.rfind(". ", 0, m.start()), line.rfind("; ", 0, m.start())) + 1
             leads = list(LEAD.finditer(line, sentence, m.start()))  # only the sentence the term stands in
             named = NAMED.search(line[sentence:m.start()])
-            if named and not (leads and leads[-1].start() > sentence + named.start()):
+            if m.group("after"):  # '"certificates," as used in this section, includes'
+                scope = m.group("after").lower()
+                lead_text = f"as used in this {scope}"
+            elif named and not (leads and leads[-1].start() > sentence + named.start()):
                 # "In Subsection (c)(2), "contractual relationship" includes ..."
                 scope = named.group(1).lower().rstrip("s")
                 lead_text = named.group(0).strip(" ,")

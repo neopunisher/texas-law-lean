@@ -9,9 +9,9 @@ term, scope, scope words, paragraph or the extent of the quoted definition is
 wrong. The quoted words themselves cannot be wrong: the tool asserts that every
 quote is the section text at the recorded offset.
 
-The faults of rounds 1 to 12 were fixed in the parser before the next round was
+The faults of rounds 1 to 13 were fixed in the parser before the next round was
 drawn, so each rate is that of the parser as it stood when the round was drawn.
-Round 13 was drawn from the parser as it now stands, and none of its faults is
+Round 14 was drawn from the parser as it now stands, and none of its faults is
 fixed yet.
 
 | Round | Quantity rows | Faults | Rate | Definition rows | Faults | Rate |
@@ -28,45 +28,73 @@ fixed yet.
 | seed 10 | 200 | 5 | 2.5% | 100 | 3 | 3.0% |
 | seed 11 | 200 | 3 | 1.5% | 100 | 3 | 3.0% |
 | seed 12 | 200 | 2 | 1.0% | 100 | 0 | 0.0% |
-| seed 13 (final parser, nothing fixed after) | 200 | 8 | 4.0% | 100 | 2 | 2.0% |
-| all | 2,280 | 82 | 3.6% | 1,140 | 24 | 2.1% |
+| seed 13 | 200 | 8 | 4.0% | 100 | 2 | 2.0% |
+| seed 14 (final parser, nothing fixed after) | 200 | 3 | 1.5% | 100 | 1 | 1.0% |
+| all | 2,480 | 85 | 3.4% | 1,240 | 25 | 2.0% |
 
-The rate to quote is the last round, seed 13: **8 of 200 quantity rows (4.0%;
-95% interval 2.0% to 7.7%) and 2 of 100 definition rows (2.0%; 0.6% to 7.0%)**.
-The last five rounds gave 6, 5, 3, 2 and 8 faults in 200 quantity rows. The run
-down to 2 did not last: the repairs between seeds 12 and 13 changed 185 rows and
-broke nothing that was seen, so seed 12 was a low draw rather than a better
-parser. The five rounds together, 24 of 1,000 quantity rows (2.4%; 1.6% to 3.5%)
-and 8 of 500 definition rows (1.6%; 0.8% to 3.1%), are the steadier figure. The
-verdict on every row of rounds 4 to 13 is in the `verdict` column of the
-`sample-quantities-seed*.csv` and `sample-definitions-seed*.csv` files of those
-rounds. Rounds 1 to 3 were read the same way; their files are the rows as
-drawn, without a verdict column.
+The rate to quote is the last round, seed 14: **3 of 200 quantity rows (1.5%;
+95% interval 0.5% to 4.3%) and 1 of 100 definition rows (1.0%; 0.2% to 5.4%)**.
+The last five rounds gave 5, 3, 2, 8 and 3 faults in 200 quantity rows. One
+sample of 200 cannot tell 1% from 4%, so the five rounds together, 21 of 1,000
+quantity rows (2.1%; 1.4% to 3.2%) and 9 of 500 definition rows (1.8%; 0.9% to
+3.4%), are the steadier figure. The verdict on every row of rounds 4 to 14 is in
+the `verdict` column of the `sample-quantities-seed*.csv` and
+`sample-definitions-seed*.csv` files of those rounds. Rounds 1 to 3 were read the
+same way; their files are the rows as drawn, without a verdict column.
 
-## The final parser: seed 13
+## The final parser: seed 14
 
-The eight quantity faults:
+The three quantity faults:
 
 | What | Rows | Of 200 |
 |---|---|---|
-| A comparator the row lacks: "not later than 5 p.m. of the 45th day before" (Water Code § 55.103). Only "p.m. on the" is read; about 70 rows have a time "of the" day | 1 | 0.5% |
-| The same: "not later than the earlier of the 20th school day or ..." (Education Code § 28.0063). "the" after "the earlier of" hides it | 1 | 0.5% |
+| A comparator the row lacks, after a bare "or": "200 acres for a family or 100 acres for a single, adult person" under "The Land does not exceed:" (Property Code § 52.0012). The paragraph also lacks the (f) whose form this is | 1 | 0.5% |
+| The same, a figure two levels under "shall not exceed the following:" and "the greater of:" (Natural Resources Code § 40.203) | 1 | 0.5% |
+| The same, the third figure of a list: "not to exceed $8 a semester ..., $6 ..., or $4 a six-week summer session" (Education Code § 54.536) | 1 | 0.5% |
+
+The definition fault is a scope recorded as unstated where the text says "the
+following words and phrases have the meanings assigned by this section" (Civil
+Statutes art. 6243n-1, Sec. 1.02).
+
+Four quantity rows are borderline (a bound said with a verb or with "until") and
+three carry a negation note that is a false alarm; counting them gives 10 of 200
+(5.0%; 2.7% to 9.0%). Five rows have a unit that takes in the word after the
+noun ("inmate could", "systems into"); they were passed, as in earlier rounds.
+The second walk up the indentation differed from the parser on 5 of the 300
+paragraphs, and on reading them the parser was wrong on one, the form above.
+
+## Seed 13 and its repairs
+
+The eight quantity faults of seed 13:
+
+| What | Rows | Of 200 |
+|---|---|---|
+| A comparator the row lacked: "not later than 5 p.m. of the 45th day before" (Water Code § 55.103). Only "p.m. on the" was read | 1 | 0.5% |
+| The same: "not later than the earlier of the 20th school day or ..." (Education Code § 28.0063). "the" after "the earlier of" hid it | 1 | 0.5% |
 | The same: "up to and including 30 years" (Local Government Code § 152.906) | 1 | 0.5% |
 | The same, a figure after a bare "or": "within three years after dishonor ... or 10 years after the date" (Business and Commerce Code § 3.118); "not exceed a total of $100,000 for a single organization or $100,000 for each member" (Occupations Code § 2001.451) | 2 | 1.0% |
-| The wrong comparator: "at least equal to 120 percent" recorded as `=` (Estates Code § 1161.202). 19 rows are recorded this way | 1 | 0.5% |
-| A comparator that does not hold: "$300, if the largest building ..., plus $25 for each additional building" is given `<=` from the lead-in (Occupations Code § 2154.2025) | 1 | 0.5% |
+| The wrong comparator: "at least equal to 120 percent" recorded as `=` (Estates Code § 1161.202) | 1 | 0.5% |
+| A comparator that does not hold: "$300, if the largest building ..., plus $25 for each additional building" was given `<=` from the lead-in (Occupations Code § 2154.2025) | 1 | 0.5% |
 | Kind: a "standard industrial classification code between 20 and 39" read as a count (Health and Safety Code § 370.003) | 1 | 0.5% |
 
-The two definition faults are scopes that are stated and recorded as unstated:
+The two definition faults were scopes that are stated and were recorded as unstated:
 "The term \"certificates,\" as used in this section, includes ..." (Education
 Code § 45.111(a)) and "For purposes of the application of Sections 2001.457(a)
 and (b) to a unit under this section:" (Occupations Code § 2001.436(c)).
 
-One quantity row is borderline ("no election ... shall be ordered until the
-expiration of three years") and one carries a negation note that is a false
-alarm; counting them gives 10 of 200 (5.0%; 2.7% to 9.0%). The second walk up
-the indentation differed from the parser on 3 of the 300 paragraphs, and on
-reading all three the parser was right.
+All ten are repaired. "5 p.m. of the" day is read as "on the" is (59 rows);
+"at least equal to" is a floor (29 rows); "up to and including" is read (5 rows);
+"the" may follow "the earlier of" and "the later of", and the second term takes
+the comparator too (86 rows in all); a comparator carries across "or" between parallel
+phrases and between two periods counted from the same kind of point (35 rows); a
+classification code is not a count. A scope said after the term ("as used in this
+section") or as "For purposes of ..." on the line above is now recorded (33
+rows). Every changed row was read. That reading found four slips in the first
+repairs, fixed before the sample: "the higher of the three-year average" was
+given a bound; a "plus" term with a comma in its "if" clause kept its cap; a
+second term lost the negation of the first; and lead-in rows under "the lesser
+of:" did not all say so. One quantity row of seed 13 was borderline and one
+carried a false negation note; counting them gives 10 of 200.
 
 ## Seed 12 and its repairs
 
@@ -565,7 +593,7 @@ Every verdict is in `reviewed-candidates.csv`.
 | Ladder faults | 12 | 12 | 8, in 4 sections | 4 |
 | Impossible ranges | 1 | 1 | 0 | 1 |
 | Comparator conflicts: gap at the figure | 104 | 104 | 48, and 2 open | 54 |
-| Comparator conflicts: both sides include the figure | 143 | 143 | 15, in 10 sections | 128 |
+| Comparator conflicts: both sides include the figure | 144 | 144 | 15, in 10 sections | 129 |
 | Comparator conflicts: same side, inclusive and exclusive | 172 | 172 | 20 | 152, of which 33 worded differently |
 | Comparator conflicts: mixed (three or more comparators) | 60 | 60 | 7 | 53, of which 4 worded differently |
 | Definitions: one term, two wordings, one scope | 21 | 21 | 19 | 2 |
@@ -575,7 +603,7 @@ a later parser fix for "on and after" removed one of the 30 from the report),
 then the other 98 (6 confirmed), then the six the seed 6 repairs added (5
 confirmed, below), the one the seed 7 repairs added, the four the seed 8
 repairs added, the two the seed 9 repairs added, the three the seed 10 repairs
-added and the one the seed 11 repairs added. Of the 128 that are not a fault, 113 set
+added, the one the seed 11 repairs added and the one the seed 13 repairs added. Of the 129 that are not a fault, 114 set
 figures for different things (the fine for a first offense "not more than
 $500" and for a second "not less than $500") and 15 are one measure where the
 two rules agree at the figure (a due date "not later than the 30th day" and an
@@ -660,11 +688,17 @@ second stays confirmed, and 3,000, whose "or more" is now read, is a "mixed"
 row where the rules agree at the figure. Special District Local Laws Code
 § 8870.102 (10,000 gallons per day) is new and not a fault.
 
+The seed 13 repairs added one comparator conflict, which is not a fault: under
+Election Code § 172.054(b) a filing is due "not later than 6 p.m. of the fifth
+day" and a mailed one is late if received "later than 5 p.m." that day. They
+also added one definition clash (Water Code § 26.131), an exclusion whose scope
+is now read; it is not one of the kinds reviewed.
+
 ## What the parser still misses
 
 - Negation at the level of the clause is noted, not applied: "may not charge
   more than $5" is `>` with the note "the clause is negated before the
-  comparator" (3,916 rows carry it). "not more than $5" is `<=`. The note is
+  comparator" (3,926 rows carry it). "not more than $5" is `<=`. The note is
   sometimes a false alarm: "abated without a court order beginning on the 11th
   day after", "property ... not improved ... ceases ... on the third
   anniversary", and a description under "does not apply to:" or after a "No
@@ -676,14 +710,11 @@ row where the rules agree at the figure. Special District Local Laws Code
   times, ranges written with a hyphen ("10-15"), "2 or 3 days".
 - A figure "per" a resident, a dosage unit, a flush or a lot stays an amount,
   and "10 barrels of oil or less per day" a volume.
-- "at least equal to" is recorded as `=` (19 rows); "up to and including" has no
-  comparator; "$300, if ..., plus $25 for each" keeps a cap from its lead-in; a
-  classification code number can be read as a count.
-- A scope said after the term ("The term \"certificates,\" as used in this
-  section,") or as "For purposes of the application of ... under this section"
-  is recorded as unstated.
+- A scope said as "the following words and phrases have the meanings assigned by
+  this section" is recorded as unstated.
 - The unit of a count is the next one or two words and sometimes catches an
-  adjective ("one or more intermediate holding").
+  adjective, a verb or a preposition ("one or more intermediate holding", "more
+  than one inmate could").
 - "X to Y" and "X through Y" carry a note and no comparator, except a
   population ("a population of 350,001 to 449,999"), where both ends are read.
 - A comparator on a lead-in line is read where the figure opens its line or
@@ -695,22 +726,20 @@ row where the rules agree at the figure. Special District Local Laws Code
   figure followed by "plus" and another amount has none either (24 rows); a
   cap followed by a second head of recovery keeps its own ("a fine not to
   exceed $250, plus any administrative fees").
-- A comparator shared by two figures is carried across "and" only where the
-  second stands in a parallel phrase ("more than two days during the junior
-  year and two days during the senior year") and across "(i) ... or (ii)
-  ..."; across a bare "or" it is carried only from an amount to a percentage
-  of something ("not less than $1 million or 10 percent of the amount
-  contributed"). An "after" or "before" shared by two bounds goes to both
+- A comparator shared by two figures is carried across "and" or "or" where the
+  second stands in a parallel phrase ("$100,000 for a single organization or
+  $100,000 for each member"), across "(i) ... or (ii) ...", across "or" between
+  two periods counted the same way ("within three years after dishonor or 10
+  years after the date"), and from an amount to a percentage of something. It is
+  not carried to the third figure of a list, or to the second figure of a line
+  under a lead-in cap. An "after" or "before" shared by two bounds goes to both
   where they are joined by "or", "and", "nor" or "but" ("not earlier than the
-  10th day or later than the 30th day after the date of the request"; 192
-  rows), and not otherwise.
+  10th day or later than the 30th day after the date of the request"; 192 rows),
+  and not otherwise.
 - Comparators said with other words are read one by one as they are met
   ("beyond", "in a greater percentage than", "a longer term than"); others
-  will be out there. A deadline with a clock time, "not later than 5 p.m. on
-  the fifth day before", takes the comparator before the hour (12 rows); with
-  "of the" for "on the" it is missed (about 70 rows).
-  "the earlier of" or "the later of" before the article hides it ("not later
-  than the later of the 10th day after ...").
+  will be out there. A deadline with a clock time, "not later than 5 p.m. on the fifth day before",
+  takes the comparator before the hour (72 rows).
   "a maximum refund of $2,500,000" and "The minimum passing grade is 95
   percent" are read; "a maximum debt coverage ratio of 1.50 or higher" comes
   out `<=` with a note of the "or higher".

@@ -54,6 +54,7 @@ ED,130.1221,money,50000000,dollars,"same side, inclusive and exclusive",> >=,>= 
 ED,135.07,date,1991-09-01,,gap at the figure,< >,"<  before September 1, 1991 | >  after September 1, 1991",(a) (b)
 EL,129.023,days,48,day before,"same side, inclusive and exclusive",< <=,<=  Not later than the 48th day before | <  before the 48th day before,(b) (b-3)
 EL,129.0231,hours,48,hours before,both sides include the figure,<= >=,<=  Not later than 48 hours before | >=  at least 48 hours before,(a) (b)
+EL,172.054,days,5,day after,both sides include the figure,<= >=,<=  not later than 6 p.m. of the fifth day after | >=  later than 5 p.m. of the fifth day after,(b) (b)
 EL,254.154,days,10,day before,both sides include the figure,<= >=,<=  through the 10th day before | >=  not earlier than the 10th day,(c) (e)
 FA,8.054,years,20,years,both sides include the figure,<= >=,<=  not more than 20 years | >=  at least 20 years,(a)(1)(A)(ii) (a)(1)(B)
 FA,8.054,years,30,years,both sides include the figure,<= >=,<=  not more than 30 years | >=  30 years or more,(a)(1)(B) (a)(1)(C)
