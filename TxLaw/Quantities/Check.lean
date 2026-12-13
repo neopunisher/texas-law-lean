@@ -136,10 +136,10 @@ def byCode : List (Code × List Quantity) := [
 -- the count for each comparator
 #guard total (byCode.map fun (_, qs) => countOp .eq qs) == 2020
 #guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21407
-#guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8199
-#guard total (byCode.map fun (_, qs) => countOp .le qs) == 24062
+#guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8200
+#guard total (byCode.map fun (_, qs) => countOp .le qs) == 24073
 #guard total (byCode.map fun (_, qs) => countOp .lt qs) == 6916
-#guard total (byCode.map fun (_, qs) => countOp .none qs) == 26110
+#guard total (byCode.map fun (_, qs) => countOp .none qs) == 26098
 
 #guard total (byCode.map fun (_, qs) => qs.length) == 88714
 

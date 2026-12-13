@@ -690,7 +690,7 @@ def q1 : List Quantity := [
   ⟨48, 39, 0x37382e303731, .days, 40, 1, .le, "not more than 40 days before"⟩,
   ⟨48, 39, 0x37382e303731, .days, 10, 1, .ge, "at least 10 days before"⟩,
   ⟨49, 6, 0x37392e303037, .money, 137000000000, 1, .none, "137 billion dollars"⟩,
-  ⟨49, 6, 0x37392e303037, .count, 1, 1, .ge, "one or more pests within"⟩,
+  ⟨49, 6, 0x37392e303037, .count, 1, 1, .ge, "one or more pests"⟩,
   ⟨49, 6, 0x37392e303037, .count, 1, 1, .ge, "one or more other states"⟩,
   ⟨49, 6, 0x37392e303037, .count, 1, 1, .ge, "one or more pests"⟩,
   ⟨49, 6, 0x37392e303037, .count, 3, 1, .le, "not to exceed three representatives"⟩,

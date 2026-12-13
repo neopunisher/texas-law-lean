@@ -9,9 +9,9 @@ term, scope, scope words, paragraph or the extent of the quoted definition is
 wrong. The quoted words themselves cannot be wrong: the tool asserts that every
 quote is the section text at the recorded offset.
 
-The faults of rounds 1 to 13 were fixed in the parser before the next round was
+The faults of rounds 1 to 14, all but one, were fixed in the parser before the next round was
 drawn, so each rate is that of the parser as it stood when the round was drawn.
-Round 14 was drawn from the parser as it now stands, and none of its faults is
+Round 15 was drawn from the parser as it now stands, and none of its faults is
 fixed yet.
 
 | Round | Quantity rows | Faults | Rate | Definition rows | Faults | Rate |
@@ -29,39 +29,69 @@ fixed yet.
 | seed 11 | 200 | 3 | 1.5% | 100 | 3 | 3.0% |
 | seed 12 | 200 | 2 | 1.0% | 100 | 0 | 0.0% |
 | seed 13 | 200 | 8 | 4.0% | 100 | 2 | 2.0% |
-| seed 14 (final parser, nothing fixed after) | 200 | 3 | 1.5% | 100 | 1 | 1.0% |
-| all | 2,480 | 85 | 3.4% | 1,240 | 25 | 2.0% |
+| seed 14 | 200 | 3 | 1.5% | 100 | 1 | 1.0% |
+| seed 15 (final parser, nothing fixed after) | 200 | 8 | 4.0% | 100 | 0 | 0.0% |
+| all | 2,680 | 93 | 3.5% | 1,340 | 25 | 1.9% |
 
-The rate to quote is the last round, seed 14: **3 of 200 quantity rows (1.5%;
-95% interval 0.5% to 4.3%) and 1 of 100 definition rows (1.0%; 0.2% to 5.4%)**.
-The last five rounds gave 5, 3, 2, 8 and 3 faults in 200 quantity rows. One
-sample of 200 cannot tell 1% from 4%, so the five rounds together, 21 of 1,000
-quantity rows (2.1%; 1.4% to 3.2%) and 9 of 500 definition rows (1.8%; 0.9% to
-3.4%), are the steadier figure. The verdict on every row of rounds 4 to 14 is in
-the `verdict` column of the `sample-quantities-seed*.csv` and
-`sample-definitions-seed*.csv` files of those rounds. Rounds 1 to 3 were read the
-same way; their files are the rows as drawn, without a verdict column.
+The rate to quote is not the last round alone. Seed 15 gave **8 of 200 quantity
+rows (4.0%; 95% interval 2.0% to 7.7%) and 0 of 100 definition rows (0 to 3.7%)**.
+The last five rounds gave 3, 2, 8, 3 and 8 faults in 200 quantity rows; together,
+24 of 1,000 (2.4%; 1.6% to 3.5%), and 7 of 500 definition rows (1.4%; 0.7% to
+2.9%). Repairs have not moved that figure since round 10. The verdict on every
+row of rounds 4 to 15 is in the `verdict` column of the
+`sample-quantities-seed*.csv` and `sample-definitions-seed*.csv` files of those
+rounds. Rounds 1 to 3 were read the same way; their files are the rows as drawn,
+without a verdict column.
 
-## The final parser: seed 14
+## The final parser: seed 15
 
-The three quantity faults:
+The eight quantity faults:
 
 | What | Rows | Of 200 |
 |---|---|---|
-| A comparator the row lacks, after a bare "or": "200 acres for a family or 100 acres for a single, adult person" under "The Land does not exceed:" (Property Code § 52.0012). The paragraph also lacks the (f) whose form this is | 1 | 0.5% |
+| A negation not noted: "an association may not submit a petition ... before the second anniversary" (Local Government Code § 146.015). The "not" stands more than 90 characters back | 1 | 0.5% |
+| The same: "may not cultivate, process, or otherwise produce hemp ... before the fifth anniversary" (Agriculture Code § 122.403). A list of verbs stands between | 1 | 0.5% |
+| A floor the row lacks, said after the alternative: "$20 or an amount set by the commission, whichever amount is more" (Parks and Wildlife Code § 76.006); "$100 or double the amount of the fines ..., whichever is greater" (Government Code § 30.00015) | 2 | 1.0% |
+| A comparator the row lacks: "not later than, as applicable: (1) the 30th day after" (Insurance Code § 1271.155) | 1 | 0.5% |
+| The same: "due within the final two years" (Business and Commerce Code § 9.406) | 1 | 0.5% |
+| No paragraph: a flush-left continuation of subsection (a) (Constitution art. 9, § 5) and a fee schedule of subsection (c) set flush left (Natural Resources Code § 120.003) | 2 | 1.0% |
+
+Seven quantity rows are borderline and were passed: a voltage recorded as a
+count of volts, a unit that takes in the word after the noun ("20 degrees
+determined", "more than one offense listed", "500 or more students enrolled"), a
+date that describes what a board may not require, and two bounds said with
+"until". Counting them gives 15 of 200 (7.5%; 4.6% to 12.0%). The second walk up
+the indentation differed from the parser on 6 of the 300 paragraphs; reading
+them, four are history lines or the walk's own slip and two are the faults above.
+
+## Seed 14 and its repairs
+
+The three quantity faults of seed 14:
+
+| What | Rows | Of 200 |
+|---|---|---|
+| A comparator the row lacked, after a bare "or": "200 acres for a family or 100 acres for a single, adult person" under "The Land does not exceed:" (Property Code § 52.0012). The paragraph also lacked the (f) whose form this is | 1 | 0.5% |
 | The same, a figure two levels under "shall not exceed the following:" and "the greater of:" (Natural Resources Code § 40.203) | 1 | 0.5% |
 | The same, the third figure of a list: "not to exceed $8 a semester ..., $6 ..., or $4 a six-week summer session" (Education Code § 54.536) | 1 | 0.5% |
 
-The definition fault is a scope recorded as unstated where the text says "the
+The definition fault was a scope recorded as unstated where the text said "the
 following words and phrases have the meanings assigned by this section" (Civil
 Statutes art. 6243n-1, Sec. 1.02).
 
-Four quantity rows are borderline (a bound said with a verb or with "until") and
-three carry a negation note that is a false alarm; counting them gives 10 of 200
-(5.0%; 2.7% to 9.0%). Five rows have a unit that takes in the word after the
-noun ("inmate could", "systems into"); they were passed, as in earlier rounds.
-The second walk up the indentation differed from the parser on 5 of the 300
-paragraphs, and on reading them the parser was wrong on one, the form above.
+Two of the three quantity faults and the definition fault are repaired; the
+figure two levels down (Natural Resources Code § 40.203) is not. A second figure
+in a parallel phrase takes the cap of the lead-in line across "or"; a cap on the
+first of a list of amounts goes to the rest where each has its own measure (13
+rows); a form printed flush left under "... the following form:" stays in its
+subsection (26 rows); "the meanings assigned by this section" is a scope, a
+scope said in one entry of a list is not given to the next, and a term defined
+in two sentences keeps its scope (149 rows). A count's unit no longer takes in
+"into", "could", "appointed", "own" and like words (183 rows). The note "the
+clause is negated" is no longer put on a figure that describes what a rule "does
+not apply to" (276 rows); "may not apply to" and "shall not apply to more than
+one" keep it. Every changed row was read. Four quantity rows of seed 14 were
+borderline and three carried a false negation note; counting them gives 10 of
+200.
 
 ## Seed 13 and its repairs
 
@@ -698,20 +728,20 @@ is now read; it is not one of the kinds reviewed.
 
 - Negation at the level of the clause is noted, not applied: "may not charge
   more than $5" is `>` with the note "the clause is negated before the
-  comparator" (3,926 rows carry it). "not more than $5" is `<=`. The note is
+  comparator" (3,649 rows carry it). "not more than $5" is `<=`. The note is
   sometimes a false alarm: "abated without a court order beginning on the 11th
   day after", "property ... not improved ... ceases ... on the third
-  anniversary", and a description under "does not apply to:" or after a "No
-  ... may" ("outdoor lighting in existence on January 1, 2012"; "property
-  acquired ... after January 1, 1997").
+  anniversary", and a description after a "No ... may". It is missed where the
+  "not" stands far back or a list of verbs stands between.
 - Fee schedules and tables: the derived text drops table rows, so their figures
   are not there to find.
 - Dates with no year ("March 1"), years alone ("the 2019 tax year"), clock
   times, ranges written with a hyphen ("10-15"), "2 or 3 days".
 - A figure "per" a resident, a dosage unit, a flush or a lot stays an amount,
   and "10 barrels of oil or less per day" a volume.
-- A scope said as "the following words and phrases have the meanings assigned by
-  this section" is recorded as unstated.
+- A floor said after the alternative ("$20 or an amount set by the commission,
+  whichever amount is more") is not read, nor a lead-in that ends ", as
+  applicable:", nor "within the final two years".
 - The unit of a count is the next one or two words and sometimes catches an
   adjective, a verb or a preposition ("one or more intermediate holding", "more
   than one inmate could").
@@ -731,8 +761,9 @@ is now read; it is not one of the kinds reviewed.
   $100,000 for each member"), across "(i) ... or (ii) ...", across "or" between
   two periods counted the same way ("within three years after dishonor or 10
   years after the date"), and from an amount to a percentage of something. It is
-  not carried to the third figure of a list, or to the second figure of a line
-  under a lead-in cap. An "after" or "before" shared by two bounds goes to both
+  A cap on the first of a list of amounts goes to the rest where each has its
+  own measure; it is not carried down other lists, or to a figure two levels
+  under "the following:". An "after" or "before" shared by two bounds goes to both
   where they are joined by "or", "and", "nor" or "but" ("not earlier than the
   10th day or later than the 30th day after the date of the request"; 192 rows),
   and not otherwise.
@@ -755,7 +786,9 @@ is now read; it is not one of the kinds reviewed.
 - A paragraph follows the printed indentation. A mark printed flush left is
   placed by its sequence where the mark before it shows where it belongs (202
   rows in 27 sections); a flush-left line with no mark ends the entry above
-  it, except a line that opens with a quotation mark and is not a definition,
+  it (so a continuation paragraph or a schedule can lose its subsection), except
+  a form under "... the following form:" and a line that opens with a quotation
+  mark and is not a definition,
   which is taken for a form prescribed by the subsection above it (148 rows
   in 42 sections).
 - A ladder is found only where two or more two-sided bands share an end, and
@@ -763,7 +796,7 @@ is now read; it is not one of the kinds reviewed.
   punishment ranges are left out on purpose.
 - Scopes: a subchapter, subtitle or title is not marked in the derived text, so
   a term with such a scope is compared only with the other terms of its own
-  section. 694 entries have no stated scope. A scope said as a purpose ("For
+  section. 515 entries have no stated scope. A scope said as a purpose ("For
   purposes of the imposition of a hotel occupancy tax under this chapter,
   Chapter 351 or 352, or other law") is recorded as "purpose" with its words
   (29 entries) and is compared with nothing. A scope stated in other words than

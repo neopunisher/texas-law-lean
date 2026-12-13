@@ -2869,7 +2869,7 @@ def q5 : List Quantity := [
   ⟨31, 18, 0x3632343348, .date, 20010901, 1, .eq, "on September 1, 2001"⟩,
   ⟨31, 18, 0x3632343348, .years, 5, 1, .none, "fifth anniversary"⟩,
   ⟨31, 18, 0x3632343348, .money, 200000, 1, .le, "not exceed $200,000"⟩,
-  ⟨31, 18, 0x3632343348, .money, 150000, 1, .none, "$150,000 a year"⟩,
+  ⟨31, 18, 0x3632343348, .money, 150000, 1, .le, "$150,000 a year"⟩,
   ⟨31, 18, 0x3632343348, .percent, 100, 1, .none, "100 percent"⟩,
   ⟨31, 18, 0x3632343348, .years, 5, 1, .none, "five years"⟩,
   ⟨31, 18, 0x3632343348, .age, 141, 2, .none, "70-1/2 years of age"⟩,

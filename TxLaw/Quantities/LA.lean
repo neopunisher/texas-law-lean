@@ -659,7 +659,7 @@ def q1 : List Quantity := [
   ⟨48, 1, 0x3331332e303032, .age, 18, 1, .lt, "under 18 months of age"⟩,
   ⟨49, 0, 0x3331342e303031, .money, 40, 1, .lt, "less than $40 per hour"⟩,
   ⟨49, 1, 0x3331342e303032, .count, 1, 1, .ge, "one or more qualified applicants"⟩,
-  ⟨50, 4, 0x3331352e303035, .count, 9, 1, .le, "not more than nine members appointed"⟩,
+  ⟨50, 4, 0x3331352e303035, .count, 9, 1, .le, "not more than nine members"⟩,
   ⟨50, 4, 0x3331352e303035, .count, 1, 1, .ge, "at least one representative"⟩,
   ⟨50, 4, 0x3331352e303035, .count, 1, 1, .ge, "at least one representative"⟩,
   ⟨50, 6, 0x3331352e303037, .percent, 25, 1, .ge, "at least 25 percent"⟩,

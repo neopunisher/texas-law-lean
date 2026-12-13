@@ -476,7 +476,7 @@ def q0 : List Quantity := [
   ⟨33, 14, 0x3132322e303134, .percent, 50, 1, .ge, "at least 50 percent"⟩,
   ⟨33, 14, 0x3132322e303134, .age, 15, 1, .ge, "at least 15 years of age"⟩,
   ⟨33, 14, 0x3132322e303134, .percent, 80, 1, .le, "not more than 80 percent"⟩,
-  ⟨33, 15, 0x3132322e303531, .count, 2, 1, .ge, "Two or more persons within"⟩,
+  ⟨33, 15, 0x3132322e303531, .count, 2, 1, .ge, "Two or more persons"⟩,
   ⟨33, 17, 0x3132322e303533, .count, 5, 1, .ge, "at least five members"⟩,
   ⟨33, 17, 0x3132322e303533, .years, 3, 1, .le, "not exceed three years"⟩,
   ⟨33, 17, 0x3132322e303533, .count, 1, 1, .gt, "more than one term"⟩,

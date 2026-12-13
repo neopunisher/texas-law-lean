@@ -356,6 +356,9 @@ POPULATION = re.compile(
 STOP = set("of and or but if in to as is are the a an for by at on than that who may shall must with from under per "
            "when which unless until before after not nor because during each any has have was were be will would "
            "can only also then it its this these those such so whether where while except".split())
+STOP |= {"into", "within", "upon", "could", "should", "might"}
+# "partners authorized", "persons own": not part of the unit when they follow the noun
+AFTER_NOUN = set("having appointed authorized own owns remain remains".split())
 COUNT_UNIT = re.compile(r" ([a-z][a-z'-]*)(?: ([a-z][a-z'-]*))?")
 ELIDED = re.compile(r" (?P<c>or|nor|and|but|to|through) (?:(?:not|no) )?"
                     r"(?:(?:more|less|fewer|greater|later|earlier) than |at least |at most |up to )?", re.I)
@@ -543,10 +546,14 @@ QUOTED_ENTRY = re.compile(r'"[^"\n]{1,120}"(?:,? (?:or|and) "[^"\n]{1,120}")* (?
                           r'does not include|do not include|refers? to|is defined)\b')
 
 
+FORM_LEAD = re.compile(r"\bfollowing (?:[a-z]+ )?form:\s*$", re.I)
+
+
 def paragraphs(text, start):
     """The lines of a section: (offset of the line's first word, indent, path such as "(e)(4)(A)", end of
     the line, the "Sec. 1D " an old article's line stands under, the indent its last mark stands for)."""
     out, stack, pos, inner = [], [], 0, ""
+    form = None  # the path of "... must be in substantially the following form:", while the form runs
     for n, line in enumerate(text.split("\n")):
         body = line.lstrip(" ")
         indent = len(line) - len(body)
@@ -569,12 +576,18 @@ def paragraphs(text, start):
         if n and not marks and indent == 0 and body.startswith('"') and stack and stack[0][0] == 0 \
                 and not QUOTED_ENTRY.match(body):
             stack = stack[:1]  # a quoted form set flush left under "(b) ... the following:" is still in (b)
+        elif n and not marks and indent == 0 and form:
+            stack = list(form)
         else:
             stack = [(i, k) for i, k in stack if i < indent]
+        if marks and indent == 0:
+            form = None
         for j, k in enumerate(marks):
             stack.append((indent + 2 * j, k))
         out.append((at, indent, "".join(k for _, k in stack), pos + len(line), inner,
                     indent + 2 * max(0, len(marks) - 1)))
+        if FORM_LEAD.search(body):
+            form = list(stack)
         pos += len(line) + 1
     return out
 
@@ -607,8 +620,18 @@ NEGATED = re.compile(r"\b(?:(?:may|shall|must|can|will|does|do|did|is|are|was|we
                      r"(?:, (?:as (?:provided|required|described|prescribed|authorized) (?:by|in|under)|under|"
                      r"in accordance with|pursuant to|subject to) (?:[^,;:.\n]|(?<=\d)\.(?=\d))*,"
                      r"(?:[^,;:.\n]|(?<=\d)\.(?=\d))*)?)$", re.I)
-CLAUSE = re.compile(r"\b(?:if|unless|when|where|because|while|except|until|"
+CLAUSE = re.compile(r"\b(?:if|unless|when|where|because|while|except|until|whether|"
                     r"(?:and|or|but) (?:shall|may|must|will|is|are|was|were|has|have|if|that)\b)", re.I)
+# "does not apply to property within five miles": the words after "to" describe what is left out, and
+# the "not" does not reach their figures. "may not apply to ..." and "shall not apply to more than one"
+# do bound something
+LEFT_OUT = re.compile(r"(?:does|do|did|shall) not apply to\b(?! (?:extend|increase|reduce|limit|permit|"
+                      r"authorize|require|allow|purchase|expenses|more than|less than)\b)", re.I)
+
+
+def reaches(neg):
+    """Whether a "not" found before a comparator is still in force when the comparator is reached."""
+    return bool(neg) and not CLAUSE.search(neg.group("rest")) and not LEFT_OUT.match(neg.group(0))
 
 
 def finish(q, text, line_start, post_in="", hyphen=False):
@@ -647,7 +670,7 @@ def finish(q, text, line_start, post_in="", hyphen=False):
         elif q.op and not (m and m.group("neg")):
             neg = NEGATED.search(text[max(line_start, q.start - 90):q.start])
             no = NO_SUBJECT.search(text[max(line_start, q.start - 220):q.start])
-            if neg and not CLAUSE.search(neg.group("rest")) or no and not CLAUSE.search(no.group("rest")):
+            if reaches(neg) or no and not CLAUSE.search(no.group("rest")):
                 add_note(q, "the clause is negated before the comparator")
             elif m:
                 # "be not presented on or before the last day of the next term ... or on or before the 180th day":
@@ -658,7 +681,7 @@ def finish(q, text, line_start, post_in="", hyphen=False):
                     first = q.start - (len(before) - twice.start())
                     neg = NEGATED.search(text[max(line_start, first - 90):first])
                     # "not more than two years ... or more than seven": that "not" is the first comparator's own
-                    if neg and neg.group("rest").strip() and not CLAUSE.search(neg.group("rest")):
+                    if reaches(neg) and neg.group("rest").strip():
                         add_note(q, "the clause is negated before the comparator")
     post = POST.match(text, q.end) if q.klass != "date" else None
     if not post and q.kind == "distance":
@@ -867,6 +890,7 @@ def section_quantities(text, heading):
         elif q.cmp and q.op and ln[1] and "negated" not in q.note:
             negated_above(q, text, paras, bisect.bisect_right(starts, q.num) - 1)
     pair_up(out, text)
+    carry_list(out, text)
     for q in out:
         if not q.cmp and not q.op and q.kind != "date":
             lesser_of(q, text, line_of(q.num)[0])
@@ -884,7 +908,9 @@ OWN_CLAUSE = re.compile(r"(?:\S+ )+?(?<!that )(?<!who )(?<!which )(?:is|are|shal
 def lead_negated(before):
     """Whether the words of a lead-in line, up to its comparator, leave a "not" in force."""
     neg = NEGATED.search(before[-90:])
-    if not (neg and not CLAUSE.search(neg.group("rest"))):
+    if not reaches(neg):
+        if neg and LEFT_OUT.match(neg.group(0)):
+            return False
         neg = LEAD_NEG.search(before)
         if neg and MODAL.search(neg.group("rest")):
             neg = None  # "An employer who does not file a report ... shall pay a penalty equal to:"
@@ -911,7 +937,7 @@ def negated_above(q, text, paras, i):
         if words.endswith(":") and not PRE.search(head + " ") and not OF_TERM.search(head) \
                 and not FOLLOWING.search(words):
             neg = NEGATED.search(head[-150:])
-            if neg and not CLAUSE.search(neg.group("rest")) and not MODAL.search(neg.group("rest")):
+            if reaches(neg) and not MODAL.search(neg.group("rest")):
                 add_note(q, "the clause is negated before the comparator")
         return
 
@@ -1095,7 +1121,7 @@ def bare_number(text, m, value, s, e, ls, force):
             return q, (nxt.start(), "count", "", "between ... and", "<=", "")
     u = COUNT_UNIT.match(text, q.end)
     if u and u.group(1) not in STOP:
-        words = [u.group(1)] + ([u.group(2)] if u.group(2) and u.group(2) not in STOP else [])
+        words = [u.group(1)] + ([u.group(2)] if u.group(2) and u.group(2) not in STOP | AFTER_NOUN else [])
         q.unit = " ".join(words)
         q.end = u.start(1) + len(q.unit)
     return q, None
@@ -1119,6 +1145,25 @@ CONJ = re.compile(r",? (?:and|but)(?: (?:is|are|was|not|that is|that are))? $")
 OR = re.compile(r",? (?:or|nor) $")
 
 
+def carry_list(qs, text):
+    """Three amounts under one comparator: each is the next one's measure, "$100 a year, $50 a term, or ..."."""
+    money = [q for q in qs if q.kind == "money"]
+    for a, b in zip(money, money[1:]):
+        if a.op not in ("<=", ">=") or b.cmp or b.op or "term of" in a.note \
+                or not (CAP.search(a.cmp) or "carried" in a.note):
+            continue
+        gap = LIST_GAP.fullmatch(text[a.end:b.start])
+        same = bool(gap) and re.match(" " + gap.group("p") + r"\b", text[b.end:b.end + 6], re.I)
+        held = MEASURE.search(text[a.start:a.end])
+        if not same and held and HELD_GAP.fullmatch(text[a.end:b.start]):
+            same = re.search(" " + held.group("p") + " ", text[b.start:b.end + 12], re.I)
+        if same:
+            b.op = a.op
+            add_note(b, f"'{a.cmp}' carried down a list" if a.cmp else "carried down a list")
+            if "clause is negated" in a.note:
+                add_note(b, "the clause is negated before the comparator")
+
+
 def family(q):
     if q.kind in TIME:
         return "time"
@@ -1126,6 +1171,12 @@ def family(q):
 
 
 PARALLEL = re.compile(r" (?P<p>during|in|for|per|on|within|at|from|each|every|a|an) [^,.;:()\n]{0,70} (?P<c>and|or) ", re.I)
+# the words between two figures of a list: "$8 a semester or 12-week summer session, "
+LIST_GAP = re.compile(r" (?P<p>a|an|per|for|each) [^.;:()\n$]{0,70}?(?:, (?:(?:or|and) )?| (?:or|and) )")
+# the same list where the quote already holds the measure: "$50 for each day, $100 for each day after notice"
+MEASURE = re.compile(r" (?P<p>a|an|per|for each) (?=[a-z])", re.I)
+HELD_GAP = re.compile(r"(?: after [a-z]+)?, (?:(?:or|and) )?")
+CAP = re.compile(r"\bexceed|\bmore than\b|\bless than\b|\bat least\b", re.I)
 # "the later of the 10th day after A or the 30th day after B": the words between two terms
 NEXT_TERM = re.compile(r"[^.;:()\n]{0,90}?,? or (?:the )?")
 
@@ -1173,7 +1224,8 @@ def pair_up(qs, text):
                 add_note(b, "the clause is negated before the comparator")
         par = PARALLEL.fullmatch(gap)
         if par and a.kind == b.kind and a.unit == b.unit and a.op and a.cmp and not b.cmp and not b.op \
-                and a.kind != "date" and "lead-in" not in a.note and "term of" not in a.note \
+                and a.kind != "date" and ("lead-in" not in a.note or par.group("c").lower() == "or") \
+                and "term of" not in a.note \
                 and re.match(" " + re.escape(par.group("p")) + r"\b", text[b.end:b.end + 20], re.I):
             b.op = a.op
             add_note(b, f"'{a.cmp}' carried across '{par.group('c').lower()}'")
@@ -1364,6 +1416,10 @@ def norm_def(d):
     return re.sub(r"\s+", " ", d).strip()
 
 
+ASSIGNED = re.compile(rf"\bmeanings? (?:assigned|given|ascribed) (?:to (?:them|it) )?(?:by|in) this ({SCOPE})\b", re.I)
+ITEM_TERM = re.compile(r'(?:\([^)\n]{1,6}\) ?)+(?:[Tt]he (?:terms?|words?|phrases?) )?"')
+
+
 def scope_above(text, paras, i, entry_lines):
     """The lead-in an entry sits under: "In this chapter:" on a line above it, at a lesser indent, or at
     the same indent when only other entries stand between."""
@@ -1378,7 +1434,7 @@ def scope_above(text, paras, i, entry_lines):
         if cm:
             return "compact", cm.group(0).strip()
         colon = up.rstrip().endswith(":") or (p == 0 and up.rstrip().endswith(","))
-        if p in entry_lines:
+        if p in entry_lines or ITEM_TERM.match(up):
             if ind < level:
                 level, broken = ind, False
             continue  # another entry: its words define its own term
@@ -1388,7 +1444,7 @@ def scope_above(text, paras, i, entry_lines):
             continue  # running text set flush left, closing the entry above: not what this entry sits under
         if ind < level or (colon and not broken):
             tail = up[up.rfind(". ", 0, len(up) - 2) + 1:] if colon else up
-            lm = list(LEAD.finditer(tail))
+            lm = list(LEAD.finditer(tail)) or (list(ASSIGNED.finditer(tail)) if colon else [])
             if lm:
                 return lm[-1].group(1).lower(), tail.strip()
             nm = NAMED.search(tail.rstrip()) if colon else None
@@ -1426,6 +1482,7 @@ def section_definitions(text, heading):
         block_end = paras[j - 1][3] if j > i + 1 else end
         opens = LINE_START.fullmatch(line[:ms[0].start()]) is not None
         first = {norm_term(t) for t in re.findall(r'"([^"\n]{1,140})"', ms[0].group("terms"))}
+        said = {}  # the scope each term of this line was given
         for k, m in enumerate(ms):
             if k and opens and {norm_term(t) for t in re.findall(r'"([^"\n]{1,140})"', m.group("terms"))} <= first:
                 continue  # "X" means A, except that for a large city "X" means B: one entry, already whole
@@ -1474,6 +1531,11 @@ def section_definitions(text, heading):
                 else:
                     scope, lead_text = scope_above(text, paras, i, entry_lines)
             definition = " ".join(body.split())
+            key_ = m.group("terms").lower()
+            if not scope:  # 'In this section, "newspaper" means ... . "Newspaper" does not include ...'
+                scope, lead_text = said.get(key_.strip('"., '), ("", ""))
+            else:
+                said[key_.strip('"., ')] = scope, lead_text
             for term in re.findall(r'"([^"\n]{1,140})"', m.group("terms")):
                 rows.append({"paragraph": inner + path, "_path": path, "_inner": inner.strip(), "term": term.strip(" ,"), "key": norm_term(term),
                              "scope": scope or "unstated", "scope_words": lead_text[:200],

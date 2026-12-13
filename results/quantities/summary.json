@@ -23,10 +23,10 @@
     "speed": 116
   },
   "by_comparator": {
-    "none": 26110,
-    "<=": 24062,
+    "none": 26098,
+    "<=": 24073,
     ">=": 21407,
-    ">": 8199,
+    ">": 8200,
     "<": 6916,
     "=": 2020
   },
@@ -625,17 +625,17 @@
     "sections_with_an_entry": 10021,
     "distinct_terms": 12428,
     "by_scope": {
-      "chapter": 16453,
-      "section": 6883,
+      "chapter": 16459,
+      "section": 7022,
       "subchapter": 5017,
       "subtitle": 934,
-      "unstated": 662,
       "subsection": 526,
+      "unstated": 515,
       "article": 419,
       "code": 264,
       "act": 260,
       "title": 220,
-      "compact": 207,
+      "compact": 209,
       "purpose": 49,
       "subdivision": 21,
       "definition": 8
@@ -695,17 +695,17 @@
       "WL": 4
     },
     "pairs_by_kind": {
-      "extension": 127,
-      "chapter-and-narrower": 104,
+      "extension": 130,
+      "chapter-and-narrower": 105,
       "pointer": 63,
       "identical": 40,
+      "two versions of one provision": 11,
       "section number used twice": 9,
-      "two versions of one provision": 9,
       "same-scope": 3
     },
     "terms_defined_differently_in_one_scope": 3,
-    "chapter_terms_in_more_than_one_chapter_of_a_code": 1399,
-    "of_those_worded_differently": 1225
+    "chapter_terms_in_more_than_one_chapter_of_a_code": 1400,
+    "of_those_worded_differently": 1226
   },
   "lean": {
     "codes": [

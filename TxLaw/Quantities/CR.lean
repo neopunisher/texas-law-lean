@@ -476,7 +476,7 @@ def q0 : List Quantity := [
   ⟨36, 10, 0x32362e303531, .date, 20070901, 1, .none, "September 1, 2007"⟩,
   ⟨36, 10, 0x32362e303531, .date, 19930901, 1, .none, "Sept. 1, 1993"⟩,
   ⟨36, 10, 0x32362e303531, .count, 1, 1, .gt, "more than one inmate"⟩,
-  ⟨36, 10, 0x32362e303531, .count, 1, 1, .gt, "more than one inmate could"⟩,
+  ⟨36, 10, 0x32362e303531, .count, 1, 1, .gt, "more than one inmate"⟩,
   ⟨36, 10, 0x32362e303531, .days, 60, 1, .le, "Not later than the 60th day after"⟩,
   ⟨36, 11, 0x32362e303532, .count, 4, 1, .ge, "not less than four members"⟩,
   ⟨36, 11, 0x32362e303532, .count, 1, 1, .ge, "at least one district judge"⟩,

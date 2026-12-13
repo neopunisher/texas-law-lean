@@ -10,7 +10,7 @@ namespace TxLaw.Quantities.ES
 def q0 : List Quantity := [
   ⟨0, 0, 0x32312e303031, .date, 20150901, 1, .none, "September 1, 2015"⟩,
   ⟨1, 21, 0x32322e303232, .age, 18, 1, .lt, "younger than 18 years of age"⟩,
-  ⟨4, 6, 0x33332e303532, .count, 2, 1, .ge, "two or more courts having"⟩,
+  ⟨4, 6, 0x33332e303532, .count, 2, 1, .ge, "two or more courts"⟩,
   ⟨4, 7, 0x33332e303533, .count, 1, 1, .gt, "more than one county"⟩,
   ⟨4, 10, 0x33332e313031, .count, 1, 1, .gt, "more than one county"⟩,
   ⟨4, 12, 0x33332e313033, .date, 20230901, 1, .none, "September 1, 2023"⟩,
