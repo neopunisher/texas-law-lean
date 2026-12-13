@@ -951,7 +951,7 @@ def q1 : List Quantity := [
   ⟨99, 0, 0x3530392e303031, .age, 18, 1, .lt, "younger than 18 years of age"⟩,
   ⟨99, 1, 0x3530392e303032, .date, 20240901, 1, .eq, "on September 1, 2024"⟩,
   ⟨99, 2, 0x3530392e303531, .age, 18, 1, .lt, "younger than 18 years of age"⟩,
-  ⟨99, 2, 0x3530392e303531, .age, 18, 1, .none, "18th birthday"⟩,
+  ⟨99, 2, 0x3530392e303531, .age, 18, 1, .gt, "after the person's 18th birthday"⟩,
   ⟨99, 2, 0x3530392e303531, .age, 18, 1, .lt, "younger than 18 years of age"⟩,
   ⟨99, 2, 0x3530392e303531, .age, 18, 1, .lt, "younger than 18 years of age"⟩,
   ⟨99, 2, 0x3530392e303531, .age, 18, 1, .lt, "younger than 18 years of age"⟩,

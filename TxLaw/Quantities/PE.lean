@@ -73,7 +73,7 @@ def q0 : List Quantity := [
   ⟨7, 13, 0x31322e3432, .years, 99, 1, .le, "not more than 99 years"⟩,
   ⟨7, 13, 0x31322e3432, .years, 15, 1, .ge, "less than 15 years"⟩,
   ⟨7, 13, 0x31322e3432, .money, 10000, 1, .le, "not to exceed $10,000"⟩,
-  ⟨7, 13, 0x31322e3432, .age, 18, 1, .none, "18th birthday"⟩,
+  ⟨7, 13, 0x31322e3432, .age, 18, 1, .ge, "on or after the defendant's 18th birthday"⟩,
   ⟨7, 13, 0x31322e3432, .years, 99, 1, .le, "not more than 99 years"⟩,
   ⟨7, 13, 0x31322e3432, .years, 25, 1, .ge, "less than 25 years"⟩,
   ⟨7, 13, 0x31322e3432, .years, 99, 1, .le, "not more than 99 years"⟩,

@@ -2067,8 +2067,8 @@ def q4 : List Quantity := [
   ⟨25, 4, 0x3135322e30323135, .percent, 1, 1, .none, "one percent"⟩,
   ⟨25, 5, 0x3135322e303232, .percent, 25, 4, .none, "6-1/4 percent"⟩,
   ⟨25, 6, 0x3135322e303233, .money, 90, 1, .none, "$90 for each vehicle"⟩,
-  ⟨25, 6, 0x3135322e303233, .money, 90, 1, .eq, "equal to the lesser of $90"⟩,
-  ⟨25, 6, 0x3135322e303233, .percent, 25, 4, .eq, "6.25 percent"⟩,
+  ⟨25, 6, 0x3135322e303233, .money, 90, 1, .le, "equal to the lesser of $90"⟩,
+  ⟨25, 6, 0x3135322e303233, .percent, 25, 4, .le, "6.25 percent"⟩,
   ⟨25, 7, 0x3135322e303234, .money, 5, 1, .none, "$5"⟩,
   ⟨25, 8, 0x3135322e303235, .money, 10, 1, .none, "$10"⟩,
   ⟨25, 9, 0x3135322e303236, .percent, 10, 1, .none, "10 percent"⟩,
@@ -2515,7 +2515,7 @@ def q4 : List Quantity := [
   ⟨31, 107, 0x3136322e343031, .money, 50, 1, .none, "$50"⟩,
   ⟨31, 107, 0x3136322e343031, .money, 200, 1, .none, "$200"⟩,
   ⟨31, 107, 0x3136322e343031, .days, 180, 1, .le, "not later than the 180th day after"⟩,
-  ⟨31, 107, 0x3136322e343031, .money, 2000, 1, .eq, "equal to the greater of $2,000"⟩]
+  ⟨31, 107, 0x3136322e343031, .money, 2000, 1, .ge, "equal to the greater of $2,000"⟩]
 
 def q5 : List Quantity := [
   ⟨31, 108, 0x3136322e343032, .money, 25, 1, .ge, "not less than $25"⟩,

@@ -231,7 +231,7 @@ CORES = {
     "equal to or less than": ("<=", "M"), "less than or equal to": ("<=", "M"),
     "more than": (">", "M"), "greater than": (">", "M"), "higher than": (">", "M"), "exceeds": (">", "M"),
     "exceed": (">", "M"), "exceeding": (">", "M"), "exceeded": (">", "M"), "in excess of": (">", "M"),
-    "less than": ("<", "M"), "fewer than": ("<", "M"), "lower than": ("<", "M"),
+    "less than": ("<", "M"), "less then": ("<", "M"), "more then": (">", "M"), "fewer than": ("<", "M"), "lower than": ("<", "M"),
     "larger than": (">", "M"), "longer than": (">", "M"), "wider than": (">", "M"), "taller than": (">", "M"),
     "heavier than": (">", "M"), "smaller than": ("<", "M"), "shorter than": ("<", "M"),
     "narrower than": ("<", "M"), "lighter than": ("<", "M"),
@@ -290,8 +290,17 @@ OF_TERM = re.compile(r"\bthe (lesser|lower|smaller|greater|higher|larger) of$", 
 TERM_GOES_ON = re.compile(r",? ?(?:multiplied by|divided by|times|plus|minus|less\b|for each|per\b)", re.I)
 NESTED = re.compile(r"\bwhichever is\b|\bthe (?:greater|lesser|lower|higher|smaller|larger) of\b", re.I)
 SUM_TERM = re.compile(r"(?:[;,] less|\bplus|\bminus|\bmultiplied by|\btimes)[:;,]?$", re.I)
-LEAD_NEG = re.compile(r"\b(?:(?:may|shall|must|can|will|does|do|is|are|could|would|should) not|cannot|may no|shall no)\b"
+LEAD_NEG = re.compile(r"\b(?:(?:may|shall|must|can|will|does|do|is|are|could|would|should) not|cannot|may no|shall no|"
+                      r"no (?!later\b|earlier\b|sooner\b|more\b|less\b|fewer\b|greater\b|longer\b|lower\b|higher\b)"
+                      r"(?:[a-z'-]+ ){1,8}?(?:may|shall))\b"
                       r"(?P<rest>(?:[^;:.\n]|(?<=\d)\.(?=\d))*)$", re.I)
+# "No lease may be extended ... for more than 390 days": the "No" that opens the subject negates the clause
+_NOT_NO = r"(?!later\b|earlier\b|sooner\b|more\b|less\b|fewer\b|greater\b|longer\b|lower\b|higher\b)"
+NO_SUBJECT = re.compile(rf"(?:^|[.;:,] |\) ?|\n[ \t]*)(?:[Nn]o) {_NOT_NO}[A-Za-z'-]+(?:,? [A-Za-z0-9'()-]+){{0,14}}?,? "
+                        r"(?:may|shall)\b(?P<rest>(?:[^;:.\n]|(?<=\d)\.(?=\d))*)$")
+# "may not be less than the value received or more than three times that value": the first bound has no figure
+OPPOSITE = {"more than": "less|fewer", "greater than": "less|fewer", "less than": "more|greater",
+            "fewer than": "more|greater"}
 OFFSET = re.compile(r" (?:less|more|greater|fewer|lower|higher) than\b", re.I)
 # a sum of amounts ("$125 plus: (1) $5 for each unit", "$30 plus one-tenth of one percent of wages"), and not a
 # second head of recovery ("a fine not to exceed $250, plus any administrative fees")
@@ -331,6 +340,9 @@ INLINE_FIRST = re.compile(r"\((?:i|1|a|A)\) (?:the |an? )?$")
 ENUM_NEXT = re.compile(r"[^.;:\n]{0,160}?,? (?:or|and) \((?:ii|2|b|B)\) (?:the |an? )?")
 
 
+# "before the young adult's 21st birthday", "on or after the person's 65th birthday"
+POSSESSIVE = re.compile(r"\b(?:the|a|an|that|each) (?:(?!(?:the|a|an|that|each|after|before|on|from|of|to|until|for|in|by|or|and)\b)"
+                        r"[a-z-]+ ){0,3}[a-z-]+(?:'s|s') $")
 CLOCK_ON = re.compile(r" (?:\d{1,2}(?::\d\d)? ?[ap]\.m\.|noon|midnight),? on (?:the )?$", re.I)
 
 
@@ -350,6 +362,20 @@ def pre_comparator(text, line_start, start, klass):
             if cls in "TC" and cls in ALLOWED[klass] and op in ("<", "<=", ">", ">="):
                 return (left[outer.start():].rstrip(), "<=" if op[0] == "<" else ">=", start - (full - outer.start()),
                         "the comparator bounds an hour on this day")
+    if not m and klass == "ordinal":
+        pm = POSSESSIVE.search(left)
+        if pm and PRE.search(left[:pm.start()]):
+            left = left[:pm.start()]
+            m = PRE.search(left)
+            if m:
+                full, start = len(left), start - (len(text[max(line_start, start - 90):start]) - pm.start())
+                core = m.group("core").lower()
+                op, cls = CORES[core]
+                if cls not in ALLOWED[klass] or m.group("fill") or m.group("of"):
+                    return None
+                neg = m.group("neg")
+                return (text[max(line_start, start - (full - m.start())):start].rstrip() + " " + pm.group(0).strip(),
+                        FLIP[op] if neg else op, start - (full - m.start()), "")
     if not m:
         im = INLINE_MARK.search(left)
         if im and left[:im.start()].strip():
@@ -557,11 +583,28 @@ def finish(q, text, line_start, post_in="", hyphen=False):
                 pre = (text[p2[2]:q.start].rstrip(), p2[1], p2[2], "the comparator bounds the day the period ends on")
     if pre:
         q.cmp, q.op, q.start, note = pre
+        if q.op == "=" and note in ("the greater of", "the lesser of", "the lower of", "the higher of"):
+            # "equal to the greater of A or B": the result is at least each term; "one month's rent" is a measure
+            if (re.match(r"[\w$,.-]+(?: [a-z-]+)?'s\b", text[q.num:q.num + 60]) or TERM_GOES_ON.match(text, q.end)
+                    or q.kind in TIME and re.match(r" of\b", text[q.end:q.end + 4])):
+                q.op = ""  # "$110 multiplied by the years of service", "five years of district assessments"
+            else:
+                q.op = "<=" if note.split()[1] in ("lesser", "lower") else ">="
+                note = f"a term of '{note}': the result is at {'most' if q.op == '<=' else 'least'} this figure"
         add_note(q, note)
         m = PRE.search(CLOCK_ON.sub(" ", DATE_OF.sub("", q.cmp) + " "))
-        if q.op and not (m and m.group("neg")):
+        other = OPPOSITE.get(m.group("core").lower()) if m and not m.group("neg") else None
+        o = None
+        if other and q.op:
+            o = re.search(rf"\bnot (?:be )?(?:{other}) than\b(?P<mid>[^.;:\n\d$]*?),? or $",
+                          text[max(line_start, q.start - 260):q.start], re.I)
+        if o and not re.search(rf"\b{WORDNUM}\b", o.group("mid"), re.I) and not CLAUSE.search(o.group("mid")):
+            q.op = FLIP[q.op]
+            add_note(q, f"'not' carried from '{o.group(0)[:o.start('mid') - o.start()]}'")
+        elif q.op and not (m and m.group("neg")):
             neg = NEGATED.search(text[max(line_start, q.start - 90):q.start])
-            if neg and not CLAUSE.search(neg.group("rest")):
+            no = NO_SUBJECT.search(text[max(line_start, q.start - 220):q.start])
+            if neg and not CLAUSE.search(neg.group("rest")) or no and not CLAUSE.search(no.group("rest")):
                 add_note(q, "the clause is negated before the comparator")
             elif m:
                 # "be not presented on or before the last day of the next term ... or on or before the 180th day":
@@ -1209,8 +1252,10 @@ PURPOSE_UNIT = re.compile(r"((?i:(?:sub)?sections?|subdivisions?|paragraphs?|sub
                           r"titles?|subtitles?)) [\d(][\w().-]*(?:,? (?:(?:and|or|through|to) )?[\d(][\w().-]*)*$")
 SENTENCE = re.compile(r"(?<!\bNo)(?<!\bSec)(?<!\bArt)(?<!\bCh)(?<!\bLeg)(?<!U\.S\.C)(?<!C\.F\.R)(?<!R\.S)(?<!C\.S)"
                       r"(?<!\bInc)(?<!\bCo)(?<!\bCorp)(?<!\bSt)(?<!\bv)(?<!\b[A-Z])\. (?=[A-Z(])")
-NEXT_OF_TERM = re.compile(r'(?:The terms?|The definition|"|It |Each term|Those terms|That term|Such term)')
+NEXT_OF_TERM = re.compile(r'(?:The terms?|The definition|"|It |Each term|Those terms|That term|Such term|'
+                          r'If [^.;:\n]{1,90}?, (?:the|that) term )')
 LINE_START = re.compile(r"(?:(?:\([^)\n]{1,6}\)|[A-Z]{1,2}\.|\d{1,3}\.) ?)*$")
+NAMED_COMPACT = re.compile(r"\b[Ii]n the (?:[A-Z][\w'-]* ){1,8}(?:Compact|Agreement), the following (?:words|terms)\b[^.:]*")
 POINTER = re.compile(r"^(?:has|have|shall have) the (?:same )?meanings? (?:assigned|given|ascribed|provided|prescribed|"
                      r"defined|set (?:out|forth)|described|stated|as)?\b[^.]*", re.I)
 
@@ -1233,6 +1278,9 @@ def scope_above(text, paras, i, entry_lines):
         if ind > level:
             continue
         up = text[paras[p][0]:paras[p][3]]
+        cm = NAMED_COMPACT.search(up)
+        if cm:
+            return "compact", cm.group(0).strip()
         colon = up.rstrip().endswith(":") or (p == 0 and up.rstrip().endswith(","))
         if p in entry_lines:
             if ind < level:
@@ -1662,13 +1710,22 @@ CLASH_FIELDS = ["code", "term", "kind", "similarity", "scope", "a_section", "a_p
 WIDE = ("code", "constitution")
 
 
+CHAPTERS = re.compile(r"\bChapters \d+[A-Z]?(?:(?:-|,? (?:and|or|through|to) |, )\d+[A-Z]?)*")
+
+
 def scope_id(d):
     k = d["scope"]
     if k in WIDE:
         return d["code"]
+    many = CHAPTERS.search(d["scope_words"]) if k == "chapter" else None
+    if many:
+        both = f"{d['file']} and " if re.search(r"\bthis chapter\b", d["scope_words"], re.I) else f"{d['code']} "
+        return both + many.group(0)
     if k == "chapter" or (k == "article" and d["code"] == "CN"):
         return d["file"]
     here = f"{d['section']} {d['_inner']}".strip()  # "6243e.2(1) Sec. 1D": a section inside an article
+    if NAMED_COMPACT.search(d["scope_words"]):
+        return d["section"]
     if d["scope_words"] and not LEAD.search(d["scope_words"]):
         return f"{here} {d['scope_words']}"  # a unit the text names: "In Subsection (c)(2)"
     if k == "definition":

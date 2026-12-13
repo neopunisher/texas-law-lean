@@ -378,13 +378,13 @@ Lean data by `#guard` in `TxLaw/Quantities/Check.lean`.
 
 | | |
 |---|---|
-| Quantities * | 88,706 |
+| Quantities * | 88,709 |
 | Sections with at least one | 36,416 of 123,382 |
-| ...days 16,800 · years 13,201 · counts 12,223 · money 11,360 · dates 11,178 · percent 7,329 * | |
-| ...population 3,290 · months 2,820 · ages 2,654 · distance 2,327 · hours 1,662 · fractions 1,551 · other 2,311 * | |
-| With a comparator (`<=` 23,785 · `>=` 21,310 · `>` 8,108 · `<` 6,873 · `=` 2,065) * | 62,141 |
+| ...days 16,800 · years 13,201 · counts 12,222 · money 11,360 · dates 11,178 · percent 7,329 * | |
+| ...population 3,294 · months 2,820 · ages 2,654 · distance 2,327 · hours 1,662 · fractions 1,551 · other 2,311 * | |
+| With a comparator (`<=` 23,808 · `>=` 21,361 · `>` 8,122 · `<` 6,914 · `=` 2,040) * | 62,245 |
 | Defined terms ("In this chapter, X means ...") | 31,923 in 10,021 sections |
-| ...scoped to a chapter 16,453 · section 6,874 · subchapter 5,017 · other 2,873 · unstated 706 | |
+| ...scoped to a chapter 16,453 · section 6,874 · subchapter 5,017 · other 2,884 · unstated 695 | |
 
 The Lean data (`TxLaw/Quantities/<CODE>.lean`, all 31 codes, 6.9 MB) holds each
 quantity with its chapter, section, kind, value as a fraction, comparator and
@@ -400,10 +400,10 @@ below is reported that was not read against the text
 |---|---|---|---|
 | Ladders of bands with a gap or overlap (`ladder-faults.csv`; 106 ladders checked) | 12 | 12 | 8, in 4 sections |
 | Ranges no value can satisfy (`impossible-ranges.csv`) | 1 | 1 | 0 |
-| One figure, comparators that leave it on neither side (`comparator-conflicts.csv`) | 101 | 101 | 48, and 2 that turn on how an age is counted |
-| One figure, comparators that put it on both sides | 140 | 140 | 15, in 10 sections |
-| One figure, inclusive in one place and exclusive in another | 170 | 170 | 20 |
-| One figure, three or more comparators | 54 | 54 | 7 |
+| One figure, comparators that leave it on neither side (`comparator-conflicts.csv`) | 105 | 105 | 48, and 2 that turn on how an age is counted |
+| One figure, comparators that put it on both sides | 143 | 143 | 15, in 10 sections |
+| One figure, inclusive in one place and exclusive in another | 171 | 171 | 20 |
+| One figure, three or more comparators | 55 | 55 | 7 |
 | One term, two wordings, one scope (`definition-clashes.csv`) | 21 | 21 | 19 |
 
 The four ladders:
@@ -440,8 +440,8 @@ to 25,000" or two miles of one of "25,000 to 50,000", and so on up to 200,000
 (Health and Safety Code § 711.008(a), four rows; the wider ban governs). One is
 of another kind: Occupations Code § 1201.206(h) lets the
 department assess a late fee of "at least $100" and prescribes a legend that
-says the fee is "up to one hundred dollars". Of the 125 rows that are not a
-fault, 110 set figures for different things and 15 are one measure where the two
+says the fee is "up to one hundred dollars". Of the 128 rows that are not a
+fault, 113 set figures for different things and 15 are one measure where the two
 rules agree at the figure.
 
 The 27 confirmed rows of the last two reports are places where one rule states
@@ -469,22 +469,16 @@ one is a term defined twice in one list (Government Code § 466.002,
 "director"), nine are a subdivision printed twice with different words, and
 nine are two sections under one number.
 
-**Measured error rate.** Nine random samples, 1,480 quantity rows and 740
-definition rows, were read against the text and the parser was fixed after
-each. A tenth sample was then drawn from the parser as it stands and nothing
-was fixed after it: 5 of 200 quantity rows (2.5%; 95% interval 1.1% to 5.7%)
-and 3 of 100 definition rows (3.0%; 1.0% to 8.5%) had a fault. No value,
-anchor or paragraph of a quantity is wrong. Two rows lack the note of a "not"
-that governs the comparator ("No lease may be extended ... for more than 390
-days"), one lacks a comparator the text states ("before the young adult's
-21st birthday"), one is `=` on a term of "equal to the greater of", and one
-population is read as a count. Two definitions have the wrong scope ("In
-Chapters 551-566:" recorded as chapter 551) and one stops a sentence early.
-Counting two borderline quantity rows as faults would give 7 of 200 (3.5%).
-The last four samples found 4, 7, 6 and 5 faults in 200 quantity rows, with
-every fault of the first three repaired in between, so the rate has stopped
-falling at about 3% (22 of 800; 1.8% to 4.1%; definitions 6 of 400, 0.7% to
-3.2%): each repair mends one wording and the next sample meets others as rare.
+**Measured error rate.** Eleven random samples were read against the text and
+the parser repaired between them. The latest, seed 11, found 3 of 200 quantity
+rows (1.5%; 95% interval 0.5% to 4.3%) and 3 of 100 definition rows (3.0%; 1.0%
+to 8.5%) at fault: a comparator hidden by "the expiration of", a population
+read as a count, a birthday that only dates a period read as `>`, two
+definitions cut a sentence short and one scope not found. The last five samples
+found 4, 7, 6, 5 and 3 faults in 200 quantity rows with every fault of the
+first four repaired in between, so one sample of 3 is not evidence that the
+rate has fallen (25 of 1,000; 1.7% to 3.7%; definitions 9 of 500, 0.9% to
+3.4%): each repair mends one wording and the next sample meets others as rare.
 `results/quantities/SAMPLE-CHECK.md` has every round, every verdict and what the
 parser still misses: negation of a whole clause is noted and not applied, fee
 tables are not in the derived text, and dates without a year, clock times and

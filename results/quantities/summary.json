@@ -1,15 +1,15 @@
 {
   "sections": 123382,
   "sections_with_a_quantity": 36416,
-  "quantities": 88706,
+  "quantities": 88709,
   "by_kind": {
     "days": 16800,
     "years": 13201,
-    "count": 12223,
+    "count": 12222,
     "money": 11360,
     "date": 11178,
     "percent": 7329,
-    "population": 3290,
+    "population": 3294,
     "months": 2820,
     "age": 2654,
     "distance": 2327,
@@ -22,16 +22,16 @@
     "speed": 118
   },
   "by_comparator": {
-    "none": 26565,
-    "<=": 23785,
-    ">=": 21310,
-    ">": 8108,
-    "<": 6873,
-    "=": 2065
+    "none": 26464,
+    "<=": 23808,
+    ">=": 21361,
+    ">": 8122,
+    "<": 6914,
+    "=": 2040
   },
   "figures_in_the_text": {
-    "a citation, label or paragraph number": 428943,
-    "in a quantity": 69571,
+    "a citation, label or paragraph number": 428940,
+    "in a quantity": 69574,
     "other": 32924
   },
   "by_code": {
@@ -567,15 +567,15 @@
       "weight": 17
     },
     "CV": {
-      "quantities": 3949,
+      "quantities": 3952,
       "years": 746,
       "date": 652,
+      "population": 510,
       "percent": 508,
-      "population": 506,
       "money": 488,
       "days": 307,
       "age": 232,
-      "count": 195,
+      "count": 194,
       "months": 189,
       "fraction": 64,
       "area": 18,
@@ -587,13 +587,13 @@
   },
   "candidates": {
     "comparator_conflicts": {
-      "rows": 465,
-      "sections": 370,
+      "rows": 474,
+      "sections": 376,
       "by_relation": {
-        "same side, inclusive and exclusive": 170,
-        "both sides include the figure": 140,
-        "gap at the figure": 101,
-        "mixed": 54
+        "same side, inclusive and exclusive": 171,
+        "both sides include the figure": 143,
+        "gap at the figure": 105,
+        "mixed": 55
       }
     },
     "impossible_ranges": 1,
@@ -616,13 +616,13 @@
       "section": 6874,
       "subchapter": 5017,
       "subtitle": 934,
-      "unstated": 706,
+      "unstated": 695,
       "subsection": 525,
       "article": 419,
       "code": 263,
       "act": 260,
       "title": 219,
-      "compact": 195,
+      "compact": 206,
       "purpose": 29,
       "subdivision": 21,
       "definition": 8
@@ -728,6 +728,6 @@
       "WA",
       "CV"
     ],
-    "quantities": 88706
+    "quantities": 88709
   }
 }
