@@ -26,10 +26,23 @@ says; whether the comment states Texas law is what a reader of the statute check
 | Dated rule | `dated-<block-id>` | Yes | The stale case claims for the block hold or fail on the older text |
 | Open questions | `questions-<block-id>` | Yes | Each question answered by a court gets a `Ruling`; the rest stay stubs, with where you looked |
 | New block | `new-<CODE>`, then `new-<CODE>-<BlockName>` | Yes | A new `TxLaw/Rules/<CODE>/<BlockName>.lean` that passes the checker |
+| Find a local code | none (a **Local source** issue or a line in `local/sources.csv`) | No | The county's or city's row in `local/sources.csv` gives its code's URL, or says it has none |
+| Local law | `local-<id>`, then `local-<id>-<BlockName>` for blocks | Yes | The jurisdiction moves one stage: saved, parsed, checked, rules (`local/README.md`) |
+| Local tooling | `tool-<publisher>-parser` | Yes | One parser that reads any code from that publisher into Lean data |
 
 Block ids are the module name after `TxLaw.Rules.`, for example
 `PE.EvadingArrest`, `Theft` or `Houston.Ch28MiscOffenses`. Every item's id and
 brief are listed in https://law.cartercole.net/data/work.json.
+
+## Counties and cities
+
+`local/jurisdictions.csv` lists all 254 Texas counties and 1,224 incorporated cities,
+towns and villages, with each one's stage: `listed`, `located`, `saved`, `parsed`,
+`checked`, `rules`. Two are in (Houston, Harris County). Most Texas codes are published
+by Municode, American Legal or eCode360, whose robots.txt closes them to Claude, so the
+step that most needs people is saving a copy in a browser. Everything about it, the
+stages, the files and the commands, is in [local/README.md](local/README.md); the list,
+largest first, is at https://law.cartercole.net/local/.
 
 ## The claim
 

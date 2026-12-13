@@ -1,0 +1,14 @@
+{
+ "id": "houston-city",
+ "name": "Houston city",
+ "url": "https://library.municode.com/tx/houston/codes/code_of_ordinances",
+ "edition": "Supplement No. 92 (Ord. No. 2026-0650, July 22, 2026)",
+ "saved": "2026-12-10",
+ "files": [
+  {
+   "file": "data/raw/houston/code_of_ordinances.pdf",
+   "bytes": 46443165,
+   "sha256": "c3068b296c5bdcff56190c115cdd06c19eeb07aa818ddd19ec59ad82c09e0f36"
+  }
+ ]
+}

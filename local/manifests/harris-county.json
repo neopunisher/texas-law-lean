@@ -1,0 +1,129 @@
+{
+ "id": "harris-county",
+ "name": "Harris County",
+ "url": "https://harriscounty.municipalcodeonline.com/book?type=ordinances",
+ "edition": "Online code as of 2026-12-10",
+ "saved": "2026-12-10",
+ "files": [
+  {
+   "file": "data/raw/harris/hc_Chapter_01.html",
+   "bytes": 88245,
+   "sha256": "63379a09a28776fd7534020a136e3b8af9ad766a4e74257823662f933e90db16"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_02.html",
+   "bytes": 99811,
+   "sha256": "c18a181b9db021c8787a0904ad2e178fc35b6882688587e97585311bcf116199"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_03.html",
+   "bytes": 493979,
+   "sha256": "87c42df3d4e160862bcd12c8fd70a83771ce0160bfd2b1476bacaa99fa29f5ec"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_05.html",
+   "bytes": 269255,
+   "sha256": "df618ec9be86694be5b307b742892e7a7d0643a0950188466f97a84bb8cc87dc"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_09.html",
+   "bytes": 202761,
+   "sha256": "56572a02de8cdef75b3a0aa11dbc5bc2894e4f9cf8512679324e25fbe21054a8"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_11.html",
+   "bytes": 141709,
+   "sha256": "beff5b1f71e11d59d660cda256238054547dd41f40cdfd6809f88555bad281e6"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_13.html",
+   "bytes": 64774,
+   "sha256": "3aef4d05c4499fc9d4cdd3742999463a8374f731a7140ff90d567c87706c102f"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_15.html",
+   "bytes": 679566,
+   "sha256": "2b1a9030f73776973f554122c7c3bf8c8ef819eebc7eb3c51ac5c07f7f8220ef"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_16.html",
+   "bytes": 177516,
+   "sha256": "7b69f149a50f2f28b8831668c4682e2b374163de0b7d6449f5026bef8bfbdc70"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_19.html",
+   "bytes": 240661,
+   "sha256": "86ed99b17d8bff2a1005bddf2d9a17ec2ebacd35a27da22a28b4ae37e7bcaa53"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_20.html",
+   "bytes": 177710,
+   "sha256": "8415fadf42043a89f75b7e95f49daae6f711e46558309ba943116681825e055e"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_24.html",
+   "bytes": 71835,
+   "sha256": "fd86a21fa76666fe6d119fc33847b389cba19682e53cecf7bbd545d1bac178e9"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_28.html",
+   "bytes": 952225,
+   "sha256": "9283443ec4216337de7c6b688d661db0db837a3521d4c83ee8f5fc6efff8b71b"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_32.html",
+   "bytes": 130352,
+   "sha256": "976e30d518d6100ec267ae2848248688c3ede48d5a21f142cc96701951b16dff"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_34.html",
+   "bytes": 87369,
+   "sha256": "01ad2656d1429f0e772eb099e12cc714145ab6213478d012bd3e929798a1550c"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_36.html",
+   "bytes": 930650,
+   "sha256": "24b5b8ead47872844de7971537c07b71db9bbfe69eec5da00f4687939ddcc8d3"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_38.html",
+   "bytes": 520249,
+   "sha256": "faf40e71cf2c1dd90774fb9b81c2609e1dac3b8aafba28fbba58e9fa7c701540"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_40.html",
+   "bytes": 431210,
+   "sha256": "65089c13867e4eaa6b7c063b6e3d6a109afdcda09bd25574f69119852f93456e"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_41.html",
+   "bytes": 399114,
+   "sha256": "f1068dfd09bd8bf1efc77b1492a6cd2961ed32e37dbe0cb56c8395dccc1591cd"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_42.html",
+   "bytes": 1379919,
+   "sha256": "63958a6e793245cbdbbcfd1fffa6cf23be6a068fc65795829fd47ef06d3cbf29"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_43.html",
+   "bytes": 139442,
+   "sha256": "422bd923d397a1c69cfee9a40f30123fe0bc673ae42ba0f1f9661f35fa90c552"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_44.html",
+   "bytes": 125331,
+   "sha256": "92b931554ee5d899fb9a1a9cf283059d489d458fc895e53c25847500b8e9c84c"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_48.html",
+   "bytes": 158191,
+   "sha256": "debddbf85ea4a3ebf669e799b9a4407c779e918d4e21202dc9982b871d01f739"
+  },
+  {
+   "file": "data/raw/harris/hc_Chapter_50.html",
+   "bytes": 211494,
+   "sha256": "a8a7d9e7e5c6081875b1cacd9bfd9f8df3fe74001428ba55a61576e48c788d0d"
+  }
+ ]
+}

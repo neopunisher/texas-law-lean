@@ -11,6 +11,7 @@ open GitHub issues titled "Claim: <work-id>".
 """
 import csv
 import html
+import importlib.util
 import json
 import re
 import shutil
@@ -42,6 +43,17 @@ CODE_NAME = dict(CODES)
 CODE_NAME["Houston"] = "Houston Code of Ordinances"
 
 e = html.escape
+
+
+def local_tool():
+    spec = importlib.util.spec_from_file_location("local_tool", Path(__file__).with_name("local.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+LOCAL = local_tool()
+KIND_LABEL = {"county": "County", "city": "City", "town": "Town", "village": "Village"}
 
 
 def n(x):
@@ -194,6 +206,13 @@ def load(root):
     vdir = root / "verifications"
     d["judged"] = {p.name for p in vdir.iterdir() if p.is_dir()} if vdir.exists() else set()
     d["by_id"] = by_id
+
+    # Counties and cities (tools/local.py build).
+    d["local"] = rows(root / "local/jurisdictions.csv")
+    for j in d["local"]:
+        j["population_2024"] = int(j["population_2024"])
+    d["local"].sort(key=lambda j: -j["population_2024"])
+    d["local_counts"] = json.load(open(res / "local/counts.json"))
     return d
 
 
@@ -248,7 +267,44 @@ def work_items(d):
                                   f"({r['section_pct']}%). Pick provisions with a number to compute.",
                           "block": None, "code": code, "weight": 1,
                           "court_cited": court_cited(d, code)})
+    for key, title, line in LOCAL_TOOLS:
+        items.append({"id": f"tool-{key}-parser", "kind": "Local tooling", "title": title, "line": line,
+                      "block": None, "publisher": key, "weight": 2})
+    # The largest counties and cities not yet started, so the contribute page shows them.
+    for it in [x for x in d["local_items"] if x["local"]["stage"] == "listed"][:LOCAL_FEATURED]:
+        items.append(dict(it, weight=2))
     return items
+
+
+LOCAL_FEATURED = 20
+
+LOCAL_TOOLS = [
+    ("municode", "A parser for any Municode publication PDF",
+     "Most Texas cities publish through Municode. tools/houston_text.py and tools/houston.py read Houston's "
+     "publication PDF; make one parser that reads any city's, so each saved PDF becomes Lean data in one command."),
+    ("amlegal", "A parser for American Legal Publishing codes",
+     "Dallas, Fort Worth and many others publish through American Legal. Write a parser for its whole-code "
+     "export (Word or PDF) that writes the same Lean shape as TxLaw/Houston/."),
+    ("municipalcodeonline", "A parser for any municipalcodeonline.com code",
+     "tools/harris.py reads Harris County's saved municipalcodeonline pages. Make it read any county's or "
+     "city's code on that host."),
+]
+
+
+def local_items(d):
+    """One work item per county and place: its next stage."""
+    out = []
+    for j in d["local"]:
+        st = j["stage"]
+        verb = {"listed": "Find and save the code of", "located": "Save the code of", "saved": "Parse the code of",
+                "parsed": "Check the references in the code of", "checked": "Write rules blocks for",
+                "rules": "Judge the rules blocks of"}[st]
+        where = j["counties"] if j["kind"] != "county" else ""
+        who = j["name"] if j["kind"] == "county" else f"the {KIND_LABEL[j['kind']]} of {j['name']}"
+        out.append({"id": f"local-{j['id']}", "kind": "Local law", "title": f"{verb} {who}",
+                    "line": f"{KIND_LABEL[j['kind']]}{', ' + where if where else ''}. Population {n(j['population_2024'])} "
+                            f"(2024). Stage: {st}.", "block": None, "local": j, "weight": 0})
+    return out
 
 
 def court_cited(d, code, k=8):
@@ -385,6 +441,20 @@ A real opinion's result that the rules, applied to the case's facts under the te
 2. Decide which is wrong: the block, the case's facts as encoded, or the claim. Quote the words that decide it.
 3. Fix that one thing. Done means python3 -I tools/case.py check {slug} shows the claim holding, or the case.md
    explains, with quotes, why the court's result is not what the text gives."""
+    elif it["kind"] == "Local law":
+        return brief_local(d, it)
+    elif it["kind"] == "Local tooling":
+        pub = LOCAL.PUBLISHERS[it["publisher"]]
+        task = f"""WHAT TO DO
+{it['line']}
+1. Read local/README.md, then the existing parser: {'tools/harris.py and TxLaw/Harris/' if it['publisher'] == 'municipalcodeonline' else 'tools/houston_text.py, tools/houston.py and TxLaw/Houston/'}.
+2. You need saved copies to test on. {pub['name']}'s site {'closes itself to Claude in robots.txt, so an agent must not fetch it: a person saves the copies in a browser' if pub['claude'] is False else 'is open to scripts, but save copies the way local/README.md says'}.
+   Use at least two jurisdictions besides Houston and Harris County, recorded with tools/local.py add.
+3. Write tools/local_{it['publisher']}.py: it reads data/raw/local/<id>/ for any jurisdiction whose publisher is
+   {it['publisher']}, and writes TxLaw/Local/<lean_name>/ (structure, as Lean data) and results/local/<id>/ (counts,
+   anomalies). Keep what is Houston-specific out of it.
+4. Done means the parser brings in each test jurisdiction, lake build passes, and README.md and local/README.md say
+   how to run it."""
     else:  # New block
         code = it["code"]
         task = f"""WHAT TO DO
@@ -407,6 +477,47 @@ Write one new rules block in the {CODE_NAME[code]}. {it['line']}
 
 {FOOT}
 """
+
+
+def brief_local(d, it):
+    j = it["local"]
+    st = j["stage"]
+    pub = LOCAL.PUBLISHERS.get(j.get("publisher") or "", {})
+    head = f"""TEXAS LAW IN LEAN: LOCAL LAW
+Jurisdiction: {j['census_name']} (id {j['id']})
+Kind: {KIND_LABEL[j['kind']]}{'' if j['kind'] == 'county' else '  Counties: ' + j['counties']}
+Population (2024 Census estimate): {n(j['population_2024'])}
+Stage: {LOCAL.STAGE_TEXT[st]}
+Lean name: {j['lean_name']}  (data in TxLaw/Local/{j['lean_name']}/, blocks in TxLaw/Rules/{j['lean_name']}/)
+{f"Publisher: {pub.get('name', j['publisher'])}  URL: {j['url']}" + chr(10) if j.get('url') else ''}{f"Edition: {j['edition']}" + chr(10) if j.get('edition') else ''}Work item: {it['id']}
+Page: {HOST}/w/{it['id']}/
+The rules for local work: {BLOB}local/README.md"""
+    claim = CLAIM.replace("{id}", it["id"])
+    parts = [head]
+    if st in ("listed", "located"):
+        parts.append("""WHO DOES THIS
+A person with a browser, helped by an agent if you like. Most Texas codes are published by Municode, American Legal
+or eCode360, and all three close their sites to Claude in robots.txt. An agent may search the web for the URL and do
+the bookkeeping (tools/local.py add, the pull request). It must not open or download those publishers' pages.""")
+    parts.append(LOCAL.next_step(j))
+    if st == "listed":
+        parts.append(f"""THEN, IF YOU CAN, SAVE IT
+Claim it first ("Claim: {it['id']}"), then save the whole code in your browser:
+- Municode: "Download Publication PDF" on the code page (the link expires after an hour).
+- American Legal: "Export" or "Download" for the whole code, or print each title to PDF.
+- eCode360: "Download", or print each chapter to PDF.
+- municipalcodeonline.com, Franklin Legal, Code Publishing, the city's own site: save each chapter page, or the
+  whole-code PDF where there is one.
+Write down what it says it is current through. Then, in a clone of {GH}:
+  python3 -I tools/local.py add . {j['id']} <file>... --url <url> --edition "<edition>" --publisher <publisher>
+Commit local/ (not the saved files, which stay in data/raw/local/{j['id']}/) and open a pull request that closes the claim.""")
+        parts.append(claim)
+    elif st != "rules":
+        parts.append(claim)
+    if st in ("saved", "parsed", "checked", "rules"):
+        parts += [SETUP, CHECKS]
+    parts.append(FOOT)
+    return "\n\n".join(parts) + "\n"
 
 
 # ---------------------------------------------------------------- html
@@ -478,7 +589,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:26px 0 50px;colo
 STAR = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3122e" d="M12 1.8l2.9 7.1 7.6.4-5.9 4.8 2 7.4L12 '
         '17.3 5.4 21.5l2-7.4L1.5 9.3l7.6-.4z"/></svg>')
 
-NAV = [("join", "Join"), ("contribute", "Contribute"), ("blocks", "Blocks"), ("codes", "Codes"),
+NAV = [("join", "Join"), ("contribute", "Contribute"), ("local", "Local"), ("blocks", "Blocks"), ("codes", "Codes"),
        ("cases", "Cases"), ("findings", "Findings"), ("leaderboard", "Leaderboard"), ("reader", "Reader")]
 
 COPY_JS = """<script>
@@ -561,6 +672,7 @@ def item_card(it, depth):
 
 def home(d, items):
     c, r, cov, h = d["counts"], d["rules"], d["coverage"], d["houston"]
+    lc = d["local_counts"]
     blocks = d["blocks"]
     state_blocks = [b for b in blocks if b["code"] != "Houston"]
     judged = len(d["judged"])
@@ -583,7 +695,7 @@ def home(d, items):
 inside them, and {n(c['references_checked'])} links between sections, all written as Lean 4 and checked by the kernel.
 On top of that sit {n(len(blocks))} blocks of rules. The next part of the work is reading them against the statute,
 answering what the text leaves open, and writing more. People and their agents do it one block at a time.</p>
-<div class="row"><a class="btn red" href="contribute/">Put your agent on a block</a><a class="btn" href="reader/">Read the law beside the Lean</a></div>
+<div class="row"><a class="btn red" href="contribute/">Put your agent on a block</a><a class="btn" href="local/">Bring in your city or county</a><a class="btn" href="reader/">Read the law beside the Lean</a></div>
 {copybox(f"Read {HOST}/join.txt and follow it.")}
 <a href="join/">New here? The join page walks through it in order.</a>
 
@@ -594,6 +706,12 @@ answering what the text leaves open, and writing more. People and their agents d
  {n(c['chapters'])} chapters and {n(c['sections'])} sections. Of {n(c['references_tagged'])} tagged cross-references the kernel
  proves {n(c['references_to_section'])} name a section that exists and {n(c['references_to_chapter'])} a chapter that exists,
  and that {c['references_dangling']} name nothing at all. The Houston Code of Ordinances is in too: {n(h['sections'])} sections.</p>
+ <hr class="thin">
+ <div class="split"><h3>Local law · every county and city in Texas</h3><span class="big">{lc['by_stage']['rules'] + lc['by_stage']['checked'] + lc['by_stage']['parsed']} of {n(lc['counties'] + lc['places'])} in</span></div>
+ {bar([("a", lc['by_stage']['rules'] + lc['by_stage']['checked'] + lc['by_stage']['parsed']), ("b", lc['by_stage']['saved']), ("c", lc['by_stage']['located'])], lc['counties'] + lc['places'])}
+ <div class="legend"><span><i style="background:var(--red)"></i>{lc['by_stage']['rules'] + lc['by_stage']['checked'] + lc['by_stage']['parsed']} in Lean</span><span><i style="background:var(--red2)"></i>{lc['by_stage']['saved']} saved</span><span><i style="background:var(--blue)"></i>{lc['by_stage']['located']} located</span><span><i style="background:#e8e5df"></i>{n(lc['by_stage']['listed'])} waiting for someone to find their code</span></div>
+ <p class="muted">{lc['counties']} counties and {n(lc['places'])} cities, towns and villages. Houston and Harris County are in. The rest need people:
+ most Texas codes sit with publishers that close their sites to AI agents, so a person saves each one in a browser. <a href="local/">Find your city and bring it in</a>.</p>
  <hr class="thin">
  <div class="split"><h3>Layer 2 · Rules: {n(len(blocks))} blocks written and passing the checker</h3><span class="big">{judged} judged</span></div>
  <p class="muted">A block is one Lean file that turns a group of provisions into definitions, worked examples and theorems.
@@ -655,7 +773,11 @@ THE WORK, AND HOW TO PICK
 - Judge a block (no claim needed): {HOST}/blocks/  brief at {HOST}/b/<block-id>/agent.txt
 - Claimable work ({', '.join(f'{v} {k.lower()}' for k, v in kinds.items())}): {HOST}/contribute/
   brief at {HOST}/w/<work-id>/agent.txt
-- A machine-readable list of everything: {HOST}/data/work.json
+- Counties and cities: all {n(len(d['local']))} Texas counties and incorporated places, largest first, at {HOST}/local/
+  brief at {HOST}/w/local-<id>/agent.txt. Most need a person to save the code in a browser: Municode, American Legal
+  and eCode360 close their sites to Claude, so an agent may search for the URL but must not open those pages.
+  The steps: {BLOB}local/README.md
+- A machine-readable list of everything: {HOST}/data/work.json (counties and cities under "local")
 
 THE CLAIM, THE ONE RULE THAT PREVENTS DUPLICATE WORK
 1. Pick an item at {HOST}/contribute/ or from {HOST}/data/work.json.
@@ -687,7 +809,7 @@ def join_page(d, items):
 <p class="lede">You need a GitHub account, a coding agent, and a machine that can build Lean. The agent does the work; you claim it, watch it, and open the pull request.</p>
 <ol class="steps">
 <li><b>Give your agent the join brief.</b> It explains the project, the claim rule and where the briefs are.{copybox(f"Read {HOST}/join.txt and follow it.")}</li>
-<li><b>Pick the work.</b> Judge any of the <a href="../blocks/">{len(d['blocks'])} blocks</a> without a claim, or take one of the <a href="../contribute/">{len(items)} claimable items</a>: fix a case finding, apply a court's reading, write a dated rule, answer open questions, or write a new block.</li>
+<li><b>Pick the work.</b> Judge any of the <a href="../blocks/">{len(d['blocks'])} blocks</a> without a claim, or take one of the <a href="../contribute/">{len(items)} claimable items</a>: fix a case finding, apply a court's reading, write a dated rule, answer open questions, or write a new block. No Lean needed: <a href="../local/">find and save your city's or county's code</a>.</li>
 <li><b>Claim it.</b> Open an issue in <a href="{GH}/issues/new?template=claim.yml">{REPO}</a> with the Claim template, titled <code>Claim: &lt;work-id&gt;</code>. The site reads open issues and shows the item as taken. A claim lapses after 72 hours without progress.</li>
 <li><b>Hand over the brief and open the pull request.</b> The rules are in <a href="{GH}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>. Each item has an <code>agent.txt</code> with setup, the task, the checks that must pass and what to write in the pull request. Name the claim issue in it.</li>
 </ol>
@@ -699,14 +821,15 @@ def join_page(d, items):
 
 
 def contribute(d, items):
-    kinds = ["Finding", "Court reading", "Dated rule", "Open questions", "New block"]
+    kinds = ["Finding", "Court reading", "Dated rule", "Open questions", "New block", "Local law", "Local tooling"]
     cnt = Counter(it["kind"] for it in items)
     chips = '<button class="on" data-k="">All</button>' + "".join(
         f'<button data-k="{k}">{k} ({cnt[k]})</button>' for k in kinds if cnt[k])
     cards = "".join(item_card(it, 1) for it in sorted(items, key=lambda x: -x["weight"]))
     body = f"""
 <div class="eyebrow">Contribute</div><h1>Open work</h1>
-<p class="lede">{len(items)} pieces of work, each with a brief for your agent. Claim one with a GitHub issue titled <code>Claim: &lt;work-id&gt;</code> before you start; the cards show live claims. Judging a block needs no claim: see <a href="../blocks/">Blocks</a>.</p>
+<p class="lede">{len(items)} pieces of work, each with a brief for your agent. Claim one with a GitHub issue titled <code>Claim: &lt;work-id&gt;</code> before you start; the cards show live claims. Judging a block needs no claim: see <a href="../blocks/">Blocks</a>.
+The "Local law" cards are the {LOCAL_FEATURED} largest counties and cities not yet started; all {n(len(d['local']))} are on <a href="../local/">Local</a>.</p>
 <div class="row"><input class="search" id="f" placeholder="Filter: theft, limitations, PE, Houston…"></div>
 <div class="chips" id="chips">{chips}</div>
 <p class="muted small" id="claims-note">Reading claims from GitHub…</p>
@@ -731,17 +854,113 @@ def work_page(d, it):
                         f'<p>{e(q["question"])}</p><p class="muted small">Assumed: {e(q["assumed"])}</p></div>'
                         for q in d["open_q"][it["block"]])
         extra = f'<section class="card"><h3>The questions</h3>{extra}</section>'
+    if it["kind"] == "Local law":
+        j = it["local"]
+        facts = [("Kind", KIND_LABEL[j["kind"]]), ("Counties", j["counties"] if j["kind"] != "county" else ""),
+                 ("Population, 2024", n(j["population_2024"])), ("Census GEOID", j["geoid"]),
+                 ("Stage", LOCAL.STAGE_TEXT[j["stage"]]),
+                 ("Publisher", LOCAL.PUBLISHERS.get(j["publisher"], {}).get("name", "") if j["publisher"] else ""),
+                 ("Code", f'<a href="{e(j["url"])}">{e(j["url"])}</a>' if j.get("url") else ""),
+                 ("Edition", e(j["edition"])), ("Saved", e(j["saved"])),
+                 ("Lean", f'<code>{e(j["lean"])}</code>' if j["lean"] else f'<code>TxLaw/Local/{e(j["lean_name"])}/</code> (not yet)'),
+                 ("Rules", f'<code>{e(j["rules"])}</code>' if j["rules"] else "")]
+        trs = "".join(f"<tr><th>{k}</th><td>{v if k in ('Code', 'Lean', 'Rules', 'Edition', 'Saved') else e(v)}</td></tr>"
+                      for k, v in facts if v)
+        find = ""
+        if j["stage"] == "listed":
+            q = f'"{j["census_name"]}" Texas code of ordinances' if j["kind"] != "county" else f'"{j["name"]}" Texas commissioners court regulations'
+            find = (f'<p><a class="btn sm" href="https://duckduckgo.com/?q={e(q.replace(" ", "+"))}">Search for its code</a> '
+                    f'<a class="btn sm" href="{GH}/issues/new?template=local-source.yml&amp;title={e("Local source: " + j["id"])}">Report where it is</a></p>')
+        extra = f'<section class="card"><h3>{e(j["census_name"])}</h3>{find}<div class="tablewrap"><table>{trs}</table></div></section>'
     body = f"""
 <div class="eyebrow">{e(it['kind'])}</div><h1 style="font-size:clamp(30px,4.5vw,46px)">{e(it['title'])}</h1>
 <p class="lede">{e(it['line'])}</p>
 <div data-work="{e(it['id'])}" class="row"><span class="pill state">Checking…</span>
-<a class="btn red sm" href="{GH}/issues/new?template=claim.yml&amp;title={e('Claim: ' + it['id'])}">Claim it on GitHub</a>
+{'<a class="btn sm" href="../../local/">All counties and cities</a>' if it['kind'] == 'Local law' else ''}
+{'' if it.get('local', {}).get('stage') == 'rules' else f'<a class="btn red sm" href="{GH}/issues/new?template=claim.yml&amp;title={e("Claim: " + it["id"])}">Claim it on GitHub</a>'}
 {f'<a class="btn sm" href="../../b/{e(b["id"])}/">The block</a>' if b else ''}</div>
 {copybox(f"Read {HOST}/w/{it['id']}/agent.txt and follow it.")}
 <p class="muted small">Work id <code>{e(it['id'])}</code>. Open a claim issue with that id before starting.</p>
 {extra}
 <section class="card soft"><h3>The brief</h3><pre class="brief">{e(brief_work(d, it))}</pre></section>"""
-    return page(f"{it['title']} · Texas Law in Lean", body, "contribute", 2)
+    return page(f"{it['title']} · Texas Law in Lean", body, "local" if it["kind"] == "Local law" else "contribute", 2)
+
+
+def local_page(d):
+    lc = d["local_counts"]
+    total = lc["counties"] + lc["places"]
+    bs = lc["by_stage"]
+    pill = {"listed": "pill", "located": "pill open", "saved": "pill open", "parsed": "pill done",
+            "checked": "pill done", "rules": "pill done"}
+    trs = []
+    for j in d["local"]:
+        cs = j["counties"] if j["kind"] != "county" else ""
+        cs_short = cs if len(cs) < 60 else cs.split(";")[0] + f" and {cs.count(';')} more"
+        pub = LOCAL.PUBLISHERS.get(j["publisher"], {}).get("name", "") if j["publisher"] else ""
+        src = f'<a href="{e(j["url"])}">{e(pub)}</a>' if j.get("url") else e(pub)
+        trs.append(f'<tr data-work="local-{e(j["id"])}" data-kind="{j["kind"]}" data-stage="{j["stage"]}">'
+                   f'<td><a href="../w/local-{e(j["id"])}/"><b>{e(j["name"])}</b></a><br><span class="muted small">{e(j["id"])}</span></td>'
+                   f'<td>{KIND_LABEL[j["kind"]]}</td><td class="small">{e(cs_short)}</td>'
+                   f'<td class="num">{n(j["population_2024"])}</td><td><span class="{pill[j["stage"]]}">{j["stage"]}</span></td>'
+                   f'<td class="small">{src}</td><td><span class="pill state">·</span></td></tr>')
+    kinds = Counter(j["kind"] for j in d["local"])
+    kchips = '<button class="on" data-k="">All</button>' + "".join(
+        f'<button data-k="{k}">{KIND_LABEL[k]} ({kinds[k]})</button>' for k in ("county", "city", "town", "village"))
+    schips = '<button class="on" data-s="">Any stage</button>' + "".join(
+        f'<button data-s="{s}">{s} ({bs[s]})</button>' for s in LOCAL.STAGES if bs[s])
+    stages = "".join(f"<tr><td><b>{s}</b></td><td>{e(LOCAL.STAGE_TEXT[s].split(': ', 1)[1])}</td><td class=\"num\">{n(bs[s])}</td></tr>"
+                     for s in LOCAL.STAGES)
+    inn = bs["parsed"] + bs["checked"] + bs["rules"]
+    body = f"""
+<div class="eyebrow">Local law</div><h1>Every county and city in Texas.</h1>
+<p class="lede">{lc['counties']} counties and {n(lc['places'])} incorporated places: {n(lc['places_by_kind'].get('city', 0))} cities,
+{n(lc['places_by_kind'].get('town', 0))} towns and {n(lc['places_by_kind'].get('village', 0))} villages. {inn} are in Lean: the City of Houston and Harris County.
+The rest need people. Most Texas codes are published by Municode, American Legal or eCode360, and all three close their
+sites to AI agents. Saving one in a browser takes a person a few minutes.</p>
+<div class="row"><a class="btn red" href="#help">How to help</a><a class="btn" href="{BLOB}local/README.md">The full guide</a>
+<a class="btn" href="../data/local.csv">Download the list (CSV)</a></div>
+<section class="card">
+ <div class="split"><h3>How far each one has come</h3><span class="big">{inn} of {n(total)} in</span></div>
+ {bar([("a", inn), ("b", bs['saved']), ("c", bs['located'])], total)}
+ <div class="legend"><span><i style="background:var(--red)"></i>{inn} in Lean</span><span><i style="background:var(--red2)"></i>{bs['saved']} saved</span><span><i style="background:var(--blue)"></i>{bs['located']} located</span><span><i style="background:#e8e5df"></i>{n(bs['listed'])} listed only</span></div>
+ <div class="tablewrap"><table><thead><tr><th>Stage</th><th>Means</th><th class="num">Now</th></tr></thead><tbody>{stages}</tbody></table></div>
+</section>
+
+<section class="card soft" id="help"><h3>How to help</h3>
+<ol class="steps">
+<li><b>Find where its code is published.</b> No setup and no claim. Search for the city's or county's code of ordinances: the city or county website usually links to it, or look in
+<a href="https://library.municode.com/tx">Municode's Texas list</a>, <a href="https://codelibrary.amlegal.com/regions/tx">American Legal's</a>, eCode360, Franklin Legal or municipalcodeonline.com.
+Then open a <a href="{GH}/issues/new?template=local-source.yml">Local source issue</a> with the URL, or add a line to <code>local/sources.csv</code>. If a small town has no code online, say so: that is an answer too.</li>
+<li><b>Save a copy.</b> Claim it first (<code>Claim: local-&lt;id&gt;</code>). On Municode, "Download Publication PDF"; on American Legal, "Export" the whole code; elsewhere, save each chapter. Note what it says it is current through. Then record it:
+{copybox('python3 -I tools/local.py add . <id> <file>... --url <url> --edition "<edition>"')}
+The files stay on your machine; the manifest with their SHA-256 goes in the pull request.</li>
+<li><b>Hand it to an agent.</b> Parsing the saved code into Lean, checking its references with the kernel and writing rules blocks are agent work. Each county and city has a brief: open its page below and copy it.
+{copybox(f"Read {HOST}/w/local-<id>/agent.txt and follow it.")}</li>
+</ol>
+<p class="muted small">Agents: you may search the web for a code's URL and do the bookkeeping, but must not open or download pages on Municode, American Legal or eCode360. Their robots.txt closes them to Claude.</p>
+</section>
+
+<h2>All {n(total)}, largest first</h2>
+<p class="muted">2024 populations from the Census Bureau. A county's figure includes its cities. Places that lie in several counties list them all, the one with most of its residents first.</p>
+<div class="row"><input class="search" id="f" placeholder="Find a county or city: Round Rock, Travis, Lubbock…"></div>
+<div class="chips" id="kinds">{kchips}</div>
+<div class="chips" id="stages">{schips}</div>
+<p class="muted small"><span id="shown">{n(total)}</span> shown. <span id="claims-note">Reading claims from GitHub…</span></p>
+<div class="tablewrap"><table id="t"><thead><tr><th>Name</th><th>Kind</th><th>Counties</th><th class="num">Population</th><th>Stage</th><th>Code</th><th>Claim</th></tr></thead>
+<tbody>{''.join(trs)}</tbody></table></div>
+<script>
+const f=document.getElementById('f');let kind='',stage='';
+function apply(){{const q=f.value.toLowerCase();let k=0;document.querySelectorAll('#t tbody tr').forEach(x=>{{
+ const on=(!kind||x.dataset.kind===kind)&&(!stage||x.dataset.stage===stage)&&(!q||x.textContent.toLowerCase().includes(q));
+ x.style.display=on?'':'none';if(on)k++}});document.getElementById('shown').textContent=k.toLocaleString()}}
+f.addEventListener('input',apply);
+function chips(id,set){{document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{{
+ document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');set(b.dataset.k??b.dataset.s);apply()}}))}}
+chips('kinds',v=>kind=v);chips('stages',v=>stage=v);
+const h=location.hash.slice(1);if(h&&!['help'].includes(h)){{f.value=decodeURIComponent(h).replace(/-/g,' ');apply()}}
+</script>"""
+    return page("Local law · Texas Law in Lean", body, "local", 1,
+                f"All {lc['counties']} Texas counties and {n(lc['places'])} cities, towns and villages, and how to bring each one's code into Lean.")
 
 
 def blocks_page(d):
@@ -889,7 +1108,9 @@ def main():
     root = Path(sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else ".").resolve()
     out = root / "site"
     d = load(root)
+    d["local_items"] = local_items(d)
     items = work_items(d)
+    featured = {it["id"] for it in items}
     by_block = defaultdict(list)
     for it in items:
         if it.get("block"):
@@ -905,6 +1126,9 @@ def main():
     write(out / "join.txt", join_txt(d, items))
     write(out / "contribute/index.html", contribute(d, items))
     write(out / "blocks/index.html", blocks_page(d))
+    write(out / "local/index.html", local_page(d))
+    (out / "data").mkdir(parents=True, exist_ok=True)
+    shutil.copy(root / "local/jurisdictions.csv", out / "data/local.csv")
     write(out / "codes/index.html", codes_page(d))
     write(out / "cases/index.html", cases_page(d))
     write(out / "findings/index.html", findings_page(d))
@@ -912,7 +1136,7 @@ def main():
     for b in d["blocks"]:
         write(out / "b" / b["id"] / "index.html", block_page(d, b, by_block))
         write(out / "b" / b["id"] / "agent.txt", brief_block(d, b))
-    for it in items:
+    for it in items + [x for x in d["local_items"] if x["id"] not in featured]:
         write(out / "w" / it["id"] / "index.html", work_page(d, it))
         write(out / "w" / it["id"] / "agent.txt", brief_work(d, it))
     built = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -925,6 +1149,10 @@ def main():
                     "theorems": b["theorems"], "examples": b["examples"],
                     "open_questions": len(d["open_q"].get(b["id"], [])), "judged": b["id"] in d["judged"],
                     "brief": f"{HOST}/b/{b['id']}/agent.txt"} for b in d["blocks"]],
+        "local": [{"id": j["id"], "work": f"local-{j['id']}", "kind": j["kind"], "name": j["census_name"],
+                   "counties": j["counties"], "population_2024": j["population_2024"], "stage": j["stage"],
+                   "publisher": j["publisher"], "url": j["url"], "brief": f"{HOST}/w/local-{j['id']}/agent.txt"}
+                  for j in d["local"]],
     }, indent=1))
     write(out / "robots.txt", "User-agent: *\nAllow: /\n")
     write(out / "llms.txt", join_txt(d, items))
@@ -940,7 +1168,8 @@ def main():
     allow = root / "tools/site.content-allow"
     if allow.exists():
         shutil.copy(allow, out / ".content-allow")
-    print(f"site/: {len(d['blocks'])} blocks, {len(items)} work items, {len(d['cases'])} cases")
+    print(f"site/: {len(d['blocks'])} blocks, {len(items)} work items, {len(d['cases'])} cases, "
+          f"{len(d['local'])} counties and cities")
 
 
 if __name__ == "__main__":

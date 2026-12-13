@@ -1,0 +1,48 @@
+{
+ "source": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/cities/totals/sub-est2024_48.csv",
+ "counties": 254,
+ "places": 1224,
+ "places_by_kind": {
+  "city": 970,
+  "town": 232,
+  "village": 22
+ },
+ "population_2024": 31290831,
+ "stages": [
+  "listed",
+  "located",
+  "saved",
+  "parsed",
+  "checked",
+  "rules"
+ ],
+ "by_stage": {
+  "listed": 1476,
+  "located": 0,
+  "saved": 0,
+  "parsed": 0,
+  "checked": 0,
+  "rules": 2
+ },
+ "counties_by_stage": {
+  "listed": 253,
+  "located": 0,
+  "saved": 0,
+  "parsed": 0,
+  "checked": 0,
+  "rules": 1
+ },
+ "places_by_stage": {
+  "listed": 1223,
+  "located": 0,
+  "saved": 0,
+  "parsed": 0,
+  "checked": 0,
+  "rules": 1
+ },
+ "population_in_lean": 2390125,
+ "publishers": {
+  "municipalcodeonline": 1,
+  "municode": 1
+ }
+}

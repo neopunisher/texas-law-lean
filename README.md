@@ -401,6 +401,33 @@ python3 -I tools/openuslaw.py fetch .          # us_tx_*.parquet of the pinned s
 python3 -I tools/openuslaw.py all .            # census, statutes, regulations
 ```
 
+## Counties and cities: all 1,478
+
+Texas has 254 counties and 1,224 incorporated places (970 cities, 232 towns, 22
+villages). `local/jurisdictions.csv` lists every one, from the Census Bureau's 2024
+population estimates, with the counties each place lies in and how far its local law
+has come into the project. Two are in: the City of Houston and Harris County (the next
+two sections). The other 1,476 are at the first stage.
+
+| Stage | Means | Now |
+|---|---|---|
+| `listed` | In the Census list, nothing more | 1,476 |
+| `located` | `local/sources.csv` gives the URL of its code, or says it has none | 0 |
+| `saved` | A copy is recorded in `local/manifests/<id>.json` (files, SHA-256, edition) | 0 |
+| `parsed` | Lean data of the code's structure (`TxLaw/Local/<Name>/`) | 0 |
+| `checked` | The kernel checks its cross-references | 0 |
+| `rules` | Rules blocks model what it says | 2 |
+
+Counts come from `results/local/counts.json`, written by `python3 -I tools/local.py build .`.
+
+Most Texas codes are published by Municode, American Legal Publishing or eCode360,
+and all three close their sites to Claude in robots.txt. So the codes come in the way
+Houston's did: a person opens the code in a browser and saves it, then records the copy
+with `tools/local.py add`. The saved files stay out of git; the manifest's hashes say
+which edition was used. How to help, step by step, is in [local/README.md](local/README.md),
+and the list, largest first, with a brief for each jurisdiction, is at
+https://law.cartercole.net/local/.
+
 ## The City of Houston: Charter and Code of Ordinances
 
 `TxLaw/Houston/` holds the Houston City Charter and all 47 chapters of the

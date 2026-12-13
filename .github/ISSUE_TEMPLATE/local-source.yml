@@ -1,0 +1,50 @@
+name: Local source
+description: Tell us where a Texas county's or city's code is published. No setup needed.
+title: "Local source: <id>"
+labels: ["local-source"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Title this issue `Local source: <id>`, for example `Local source: round-rock-city`.
+        Ids are on https://law.cartercole.net/local/ and in `local/jurisdictions.csv`.
+        No claim is needed to report where a code is. See `local/README.md`.
+  - type: input
+    id: jurisdiction
+    attributes:
+      label: Jurisdiction id
+      placeholder: round-rock-city
+    validations:
+      required: true
+  - type: dropdown
+    id: publisher
+    attributes:
+      label: Publisher
+      options:
+        - municode
+        - amlegal
+        - ecode360
+        - franklin
+        - municipalcodeonline
+        - codepublishing
+        - own-site
+        - none (no codified ordinances online)
+        - other
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL of the code
+      description: The page that opens the code of ordinances (for a county, the Commissioners Court's regulations). Leave empty for "none".
+      placeholder: https://library.municode.com/tx/round_rock/codes/code_of_ordinances
+  - type: input
+    id: edition
+    attributes:
+      label: Edition
+      description: What the code says it is current through, if it says (supplement number, last ordinance, date).
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: For "none" or "other", what you checked (the city or county site, the clerk) and what you found.

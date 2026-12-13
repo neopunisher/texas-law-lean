@@ -268,6 +268,15 @@ def main(root):
         add(f"- **Outside entities**: {n(tot)} places name a stub entity (the federal "
             "government, the Governor, other states, ...) whose meaning is not defined "
             "here (`results/entities/refs.csv`).\n")
+    lp = root / "results/local/counts.json"
+    if lp.exists():
+        lc = json.load(open(lp))
+        inn = sum(lc["by_stage"][k] for k in ("parsed", "checked", "rules"))
+        add(f"- **Counties and cities**: {inn} of {n(lc['counties'] + lc['places'])} Texas counties and "
+            f"incorporated places are in Lean (Houston, Harris County); {n(lc['by_stage']['listed'])} have no "
+            "recorded source yet. Most codes are on Municode, American Legal or eCode360, which close "
+            "their sites to Claude, so people save them in a browser (`local/README.md`, "
+            "`local/jurisdictions.csv`).\n")
     add("\n")
 
     # 3. Engineering work
