@@ -233,6 +233,11 @@ aside's `refs`), `.caption` (a sub-heading inside the text), `.placeholder`
 that *is* operative ("This regulation takes effect on ...") is a norm of kind
 `.effective`, not an aside.
 
+**L4.** The deontic fields follow L4's regulative rules
+(<https://legalese.com/l4/reference/regulative>): `who` is `PARTY`;
+`obligation`, `prohibition` and `permission` are `MUST`, `SHANT` and `MAY`;
+`.within` is `WITHIN`; `sanctions` are the `LEST` branch. `TxLaw/Harris/L4.lean` writes these norms as L4 rules.
+
 ## 4a. Extended constructors (use these instead of approximations)
 
 The first run found places where the schema could only approximate the text.

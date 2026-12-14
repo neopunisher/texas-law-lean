@@ -832,6 +832,44 @@ The tools for this are `tools/harris_shards.py` (`build`, `show <id>`, `lean <id
 Lean checks the structure and the coverage, not the reading. A norm can still
 misstate its clause, so the same caveat as for the rules blocks applies.
 
+#### In L4's terms
+
+The deontic part of the schema follows L4's
+[regulative rules](https://legalese.com/l4/reference/regulative), and
+`TxLaw/Harris/L4.lean` states the correspondence and writes each obligation,
+prohibition and permission as an L4 rule (`Norm.toL4?`).
+
+| L4 | Norm |
+|---|---|
+| [`PARTY`](https://legalese.com/l4/reference/regulative/PARTY) | `who` |
+| [`MUST`](https://legalese.com/l4/reference/regulative/PARTY#must) | `obligation` (3,184 norms) |
+| [`SHANT` / `MUST NOT`](https://legalese.com/l4/reference/regulative/PARTY#shant-and-must-not) | `prohibition` (802) |
+| [`MAY`](https://legalese.com/l4/reference/regulative/PARTY#may) | `permission` (605) |
+| [`IF ... THEN rule ELSE FULFILLED`](https://legalese.com/l4/reference/regulative/consequences) | `cond`, `except` |
+| [`WITHIN`](https://legalese.com/l4/reference/regulative/consequences#within) | `Timing.within` |
+| [`LEST BREACH ... BECAUSE`](https://legalese.com/l4/reference/regulative/BECAUSE) | `sanctions` |
+| [`HENCE`](https://legalese.com/l4/reference/regulative/consequences#hence-and-lest) | none |
+
+A typical result:
+
+```l4
+-- 3.idc.B5.01.toCounty: Harris County Code ch. 3, SECTION_5.01
+PARTY `Harris County Industrial Development Corporation`
+MUST `pay to the County any net earnings of the Corporation accruing after the Board determines that sufficient provision has been made for the full payment of the expenses, bonds and other obligations of the Corporation`
+```
+
+What does not carry over:
+
+- **The output is not checked by L4.** Parties, actions and conditions are quoted names, not `DECLARE`d types.
+- **Deadlines start at different points.** L4's `WITHIN` counts from when the rule becomes active. A norm's `within` counts from a named event, so the event is kept in a comment.
+- **Few rules get a deadline or a consequence.** Of the 4,591 rules, only 10 get a `WITHIN` and 10 a `LEST`. The code mostly puts the time limit or the sanction in a clause of its own, a `deadline` norm (450) or a `penalty` norm (292), and links it back, if at all, by `Ref.norm` (45 penalties do). In L4 those are the same rule's `WITHIN` and `LEST`.
+- **`HENCE` has no source field.** What follows compliance is not recorded.
+- **L4 has no separate modal for a power.** Its `MAY` is a liberty, so `power` norms are not written as L4 rules.
+
+`TxLaw/Rules/GV/CodeConstructionWords.lean` maps Gov't Code § 311.016 the same
+way: "shall" is `MUST`, "may not" is `SHANT`, "may" is `MAY`. A statute's
+"must" states a condition precedent, which is not L4's `MUST`.
+
 ### Rules blocks
 
 `TxLaw/Harris/Rules/`: 120 blocks covering every chapter. Each is written

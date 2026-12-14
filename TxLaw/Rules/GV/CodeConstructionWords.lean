@@ -56,6 +56,22 @@ structure Use where
 /-- § 311.016, lead-in and (1)-(7). -/
 def effect (u : Use) : Effect := u.otherwise.getD (defaultEffect u.word)
 
+/-- The L4 modal an effect corresponds to
+(<https://legalese.com/l4/reference/regulative/PARTY>): a duty is `MUST`, a
+prohibition `SHANT`, a permission `MAY`. A condition precedent is not an L4
+`MUST`: it is a condition on another rule (L4's `IF ... THEN`), so a code's
+"must" is not translated as L4's `MUST` unless the context requires a duty.
+Rights and negations have no modal of their own in L4. -/
+def Effect.l4Modal : Effect → Option String
+  | .duty => some "MUST"
+  | .prohibition => some "SHANT"
+  | .permission => some "MAY"
+  | _ => none
+
+#guard (effect { word := .shall }).l4Modal == some "MUST"
+#guard (effect { word := .mayNot }).l4Modal == some "SHANT"
+#guard (effect { word := .must }).l4Modal == none
+
 def cites : List (Code × String) := [(.GV, "311.016")]
 
 #guard citesExist cites

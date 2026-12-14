@@ -48,6 +48,13 @@ and civil consequences (`Sanction.voidPermit`, `reject`, `discipline`,
 
 Everything here is plain data and `Bool` functions, evaluated by `#guard`, so
 a file of a few hundred norms elaborates in seconds.
+
+The deontic part follows L4's regulative rules
+(<https://legalese.com/l4/reference/regulative>): `who` is L4's `PARTY`,
+`obligation` / `prohibition` / `permission` are `MUST` / `SHANT` / `MAY`,
+`Timing.within` is `WITHIN`, and `sanctions` are what L4 writes after
+`LEST`. `TxLaw.Harris.L4` gives the full correspondence, where the two
+differ, and writes each such norm as an L4 rule.
 -/
 
 namespace TxLaw.Harris.Norm
@@ -74,8 +81,10 @@ def lns (a b : Nat) : List Nat := List.range' a (b + 1 - a)
 
 /-! ## Parties -/
 
-/-- Who a norm addresses or empowers. The common county actors have their own
-constructors; anything else is named by its title as printed. -/
+/-- Who a norm addresses or empowers: L4's `PARTY`
+(<https://legalese.com/l4/reference/regulative/PARTY>). The common county
+actors have their own constructors; anything else is named by its title as
+printed. -/
 inductive Party where
   | commissionersCourt
   /-- Harris County as a body politic (owner, contracting party, "the County"). -/
@@ -338,7 +347,9 @@ inductive Weekday where
 /-- Time limits and dates. `event` is a short gloss of the triggering event.
 A norm's `timing` list is a conjunction: every item applies. -/
 inductive Timing where
-  /-- No later than `d` after `event`. -/
+  /-- No later than `d` after `event`. L4's `WITHIN`, except that L4 counts
+  from the moment the rule becomes active
+  (<https://legalese.com/l4/reference/regulative/consequences#within>). -/
   | within (d : Qty) (event : String)
   /-- No later than `d` before `event` ("sixty days prior to ..."). -/
   | before (d : Qty) (event : String)
@@ -420,7 +431,8 @@ inductive Cond where
 
 /-! ## Sanctions -/
 
-/-- What follows a violation. -/
+/-- What follows a violation: in L4, the `LEST` branch, whose default is
+`BREACH` (<https://legalese.com/l4/reference/regulative/consequences#hence-and-lest>). -/
 inductive Sanction where
   /-- A criminal offense, with its grade if the text gives one. -/
   | offense (g : Option Grade)
@@ -493,13 +505,17 @@ inductive Kind where
   quorum, voting rules of a body. -/
   | composition
   /-- Grants authority, jurisdiction or discretion ("is authorized to",
-  "may ... at the discretion of", "has power to"). -/
+  "may ... at the discretion of", "has power to"). L4 has no modal for a
+  power: its `MAY` is a liberty. -/
   | power
-  /-- "shall", "must", "is required to", "will" (when mandatory). -/
+  /-- "shall", "must", "is required to", "will" (when mandatory). L4 `MUST`
+  (<https://legalese.com/l4/reference/regulative/PARTY#must>). -/
   | obligation
-  /-- "shall not", "no person may", "is prohibited". -/
+  /-- "shall not", "no person may", "is prohibited". L4 `SHANT` / `MUST NOT`
+  (<https://legalese.com/l4/reference/regulative/PARTY#shant-and-must-not>). -/
   | prohibition
-  /-- "may" giving a liberty (not a power over others), "is permitted". -/
+  /-- "may" giving a liberty (not a power over others), "is permitted". L4
+  `MAY` (<https://legalese.com/l4/reference/regulative/PARTY#may>). -/
   | permission
   /-- An exception, exemption, waiver or variance carving out of another norm
   (link it with `refs := [.norm "..."]` or a county ref). -/
