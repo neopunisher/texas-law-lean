@@ -388,6 +388,49 @@ near-duplicate) and `model` (a rules-block example theorem).
 `dups.json`, use cluster `"unclustered"`; for a reprint inside a containing
 provision, `"containment"`.
 
+## 4b. Links between norms: `within`, `lest`, `hence` (L4)
+
+An obligation, prohibition, permission, deadline or standard (a `deadline`
+or `standard` norm is a duty too: L4 `MUST`) can name, by id, other norms of
+the same shard that complete it as an L4 regulative rule
+(<https://legalese.com/l4/reference/regulative>):
+
+```lean
+  within : List String := []  -- L4 WITHIN: the norms (usually `deadline`) that set its time limit
+  lest : List String := []    -- L4 LEST: what follows a breach (`penalty`, `ground`, or a duty or power the breach triggers)
+  hence : List String := []   -- L4 HENCE: what follows compliance (the next step of the process)
+```
+
+Add a link only when the text ties the two clauses together. These are the usual cases:
+
+- **`within`.** A separate clause sets the time limit for this duty: "The application shall be filed ..." and, in another sentence, "... not later than 30 days before ...". If the duty's own clause states its time limit, it is already in `timing`, and no link is needed.
+- **`lest`.**
+  - A penalty or ground clause names the violation of this duty, or of the regulation that contains it. "A person who violates Section 4 commits a Class C misdemeanor" links every obligation and prohibition of Section 4 to that penalty.
+  - A clause sets what happens if the duty is not met: "if the operator fails to correct the violation, the permit may be revoked".
+  - A general penalty clause ("violation of these regulations is ...") reaches every obligation, prohibition, deadline and standard of the regulation, so link each one. A permission takes no `lest`.
+- **`hence`.** The text makes one step follow on completion of this one: "upon receipt of the application, the Department shall review ...", "after the fee is paid, the permit shall issue".
+
+Whose breach a penalty reaches is a reading of the text. A penalty on
+"a person who operates ... in violation" does not reach an applicant's duty
+or a county official's. A county official's duty has a `lest` only where the
+text gives one.
+
+Do not invent links. If a duty plausibly has a sanction but the text does not
+say which, leave `lest` empty. If the sanction or the deadline is in another
+shard, do not link it: add an `.gap` issue on the duty that names the other
+provision.
+
+`shard.problems` checks the links:
+- Each id names another norm of the shard.
+- Only an obligation, prohibition, permission, deadline or standard carries links.
+- A `within` target has a `timing`.
+- A `lest` target is a `penalty`, `ground`, `obligation`, `prohibition`, `permission`, `power`, `procedure`, `liability` or `deadline` norm.
+- A `hence` target is an `obligation`, `prohibition`, `permission`, `power`, `procedure`, `deadline`, `standard`, `validity`, `eligibility` or `fee` norm.
+- A permission has no `lest`.
+
+`TxLaw/Harris/L4.lean` (`Norm.toL4With`) follows the links to write the rule
+with its `WITHIN`, `HENCE` and `LEST`.
+
 ## 5. The kinds, one tiny example each
 
 The examples are illustrative (their texts and numbers are made up where

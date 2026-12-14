@@ -644,6 +644,21 @@ structure Norm where
   /-- A table the clause states (one `Row` per printed row), instead of
   flattening it into `vals` and prose. -/
   table : List Row := []
+  /-- L4's `WITHIN` (<https://legalese.com/l4/reference/regulative/consequences#within>):
+  the ids of norms in this shard, usually of kind `deadline`, that set the
+  time limit of this obligation, prohibition, permission, deadline or
+  standard when another clause states it. -/
+  within : List String := []
+  /-- L4's `LEST` (<https://legalese.com/l4/reference/regulative/consequences#hence-and-lest>):
+  the ids of norms in this shard that follow a breach of this obligation or
+  prohibition: a `penalty`, a `ground` for denial or revocation, or a duty
+  or power that the breach triggers (to correct, to pay, to revoke). -/
+  lest : List String := []
+  /-- L4's `HENCE`: the ids of norms in this shard that follow when this norm
+  is complied with or the permission is used: the next step of a process (a
+  duty to review once an application is filed, a permit to issue once the
+  fee is paid). -/
+  hence : List String := []
   deriving Repr
 
 /-- `src` repeats `canon` word for word (after normalization): it is not
@@ -916,6 +931,60 @@ def Norm.ok (ids : List String) (n : Norm) : Bool :=
   n.timings.all Timing.ok &&
   n.allRefs.all (Ref.ok ids)
 
+def Kind.label : Kind → String
+  | .definition => "definition" | .construction => "construction" | .scope => "scope"
+  | .purpose => "purpose" | .establishment => "establishment" | .composition => "composition"
+  | .power => "power" | .obligation => "obligation" | .prohibition => "prohibition"
+  | .permission => "permission" | .exemption => "exemption" | .eligibility => "eligibility"
+  | .procedure => "procedure" | .deadline => "deadline" | .fee => "fee" | .penalty => "penalty"
+  | .standard => "standard" | .adoption => "adoption" | .effective => "effective"
+  | .amendment => "amendment" | .severability => "severability"
+  | .recommendation => "recommendation" | .record => "record"
+  | .validity => "validity" | .liability => "liability" | .target => "target"
+  | .undertaking => "undertaking" | .contractTerm => "contractTerm"
+  | .designation => "designation" | .ground => "ground"
+  | .localAmendment => "localAmendment"
+
+/-- Is `k` a kind L4 writes as a rule (`MUST`, `SHANT`, `MAY`)? Besides
+obligations, prohibitions and permissions, a `deadline` (a timed duty: who
+must do what by when) and a `standard` (what a thing must meet) are duties. -/
+def Kind.deontic : Kind → Bool
+  | .obligation | .prohibition | .permission | .deadline | .standard => true
+  | _ => false
+
+/-- Kinds a `lest` link may point to: what follows a breach. -/
+def Kind.lestTarget : Kind → Bool
+  | .penalty | .ground | .obligation | .prohibition | .permission | .power
+  | .procedure | .liability | .deadline => true
+  | _ => false
+
+/-- Kinds a `hence` link may point to: what follows compliance. -/
+def Kind.henceTarget : Kind → Bool
+  | .obligation | .prohibition | .permission | .power | .procedure | .deadline
+  | .standard | .validity | .eligibility | .fee => true
+  | _ => false
+
+/-- What is wrong with `n`'s `within`, `lest` and `hence` links, given the
+shard's norms. A link must name another norm of the same shard, of a kind
+that fits; only an obligation, prohibition or permission carries links; a
+`within` target states a timing; a permission has no `lest` (in L4, not
+using a permission is never a breach). -/
+def Norm.linkProblems (find : String → Option Norm) (n : Norm) : List String :=
+  let links := n.within ++ n.lest ++ n.hence
+  if links.isEmpty then [] else
+  let src := if n.kind.deontic then [] else [s!"only an obligation, prohibition, permission, deadline or standard carries within/lest/hence links"]
+  let may := if n.kind == .permission && !n.lest.isEmpty then ["a permission has no lest"] else []
+  let check (what : String) (ok : Norm → Bool) (ids : List String) : List String :=
+    ids.filterMap fun i =>
+      if i == n.id then some s!"{what} {i}: links to itself" else
+      match find i with
+      | none => some s!"{what} {i}: no such norm in the shard"
+      | some m => if ok m then none else some s!"{what} {i}: a {m.kind.label} norm does not fit"
+  src ++ may ++
+    check "within" (fun m => !m.timing.isEmpty) n.within ++
+    check "lest" (·.kind.lestTarget) n.lest ++
+    check "hence" (·.kind.henceTarget) n.hence
+
 /-- Ids that occur more than once. -/
 def dupIds (ids : List String) : List String :=
   (ids.filter fun i => (ids.filter (· == i)).length > 1).eraseDups
@@ -955,6 +1024,8 @@ def Shard.problems (s : Shard) : List String :=
         (if n.timings.all Timing.ok then [] else ["malformed timing"]) ++
         (n.allRefs.filter (!Ref.ok ids ·)).map fun r => s!"unresolved ref {repr r}"
       some s!"norm {n.id}: {why}"
+  let find := fun i => s.norms.find? (·.id == i)
+  let links := s.norms.flatMap fun n => (n.linkProblems find).map fun m => s!"norm {n.id}: {m}"
   let same := s.sameAs.filterMap fun x =>
     if x.src.ok && x.canon.ok then none
     else some s!"sameAs {x.src.name} -> {x.canon.name}: bad source"
@@ -968,23 +1039,9 @@ def Shard.problems (s : Shard) : List String :=
     match uncoveredLines s c n with
     | [] => none
     | ls => some s!"({c}, {n}): lines {ls} not covered"
-  items ++ dups ++ bad ++ same ++ aside ++ outside.eraseDups ++ cover
+  items ++ dups ++ bad ++ links ++ same ++ aside ++ outside.eraseDups ++ cover
 
 /-! ## Summaries -/
-
-def Kind.label : Kind → String
-  | .definition => "definition" | .construction => "construction" | .scope => "scope"
-  | .purpose => "purpose" | .establishment => "establishment" | .composition => "composition"
-  | .power => "power" | .obligation => "obligation" | .prohibition => "prohibition"
-  | .permission => "permission" | .exemption => "exemption" | .eligibility => "eligibility"
-  | .procedure => "procedure" | .deadline => "deadline" | .fee => "fee" | .penalty => "penalty"
-  | .standard => "standard" | .adoption => "adoption" | .effective => "effective"
-  | .amendment => "amendment" | .severability => "severability"
-  | .recommendation => "recommendation" | .record => "record"
-  | .validity => "validity" | .liability => "liability" | .target => "target"
-  | .undertaking => "undertaking" | .contractTerm => "contractTerm"
-  | .designation => "designation" | .ground => "ground"
-  | .localAmendment => "localAmendment"
 
 /-- How many norms of each kind, for reports: `#eval shard.byKind`. -/
 def Shard.byKind (s : Shard) : List (String × Nat) :=

@@ -89,35 +89,40 @@ def rRevoke : Ref := .county 42 "Sec_4604" [7]
 /-- Sec 4609(i)2, the combustible-material exceptions. -/
 def rI2 : Ref := .county 42 "Sec_4609" (lns 78 81)
 
+/-- The chapter's general penalty (Sec 4604(c), "Violations and Penalties": any person who violates
+any provision of this chapter commits a misdemeanor, fined $150-$200 per violation, each day a separate
+offense; the city attorney may take legal and equitable action) is in shard S40a, so it is not linked. -/
+def penaltyGap : Issue := .gap "the sanction for violating this duty is the chapter's general penalty in Sec 4604(c) (Sec_4604 line 10: misdemeanor, $150-$200 per violation, each day a separate offense; city attorney's legal and equitable action), in shard S40a; not linked"
+
 /-- A design or construction standard of Sec 4609. -/
 def std (id : String) (lines : List Nat) (act : String) (vals : List Val := []) (cond : List Cond := [])
     (except : List Cond := []) (refs : List Ref := []) (model : List Lean.Name := [])
     (issues : List Issue := []) (table : List Row := []) : Norm :=
-  { id := id, src := s9 lines, kind := .standard, who := erector,
-    act := act, vals := vals, cond := cond, except := except, refs := refs, model := model, issues := issues,
+  { id := id, src := s9 lines, kind := .standard, who := erector, lest := ["46.07.c.notice"],
+    act := act, vals := vals, cond := cond, except := except, refs := refs, model := model, issues := penaltyGap :: issues,
     table := table }
 
 /-- A prohibition on signs ("no sign shall ..."). -/
 def noSign (id : String) (src : Src) (act : String) (vals : List Val := []) (cond : List Cond := [])
     (except : List Cond := []) (refs : List Ref := []) (model : List Lean.Name := [])
     (issues : List Issue := []) : Norm :=
-  { id := id, src := src, kind := .prohibition, who := .anyPerson,
-    act := act, vals := vals, cond := cond, except := except, refs := refs, model := model, issues := issues }
+  { id := id, src := src, kind := .prohibition, who := .anyPerson, lest := ["46.07.c.notice"],
+    act := act, vals := vals, cond := cond, except := except, refs := refs, model := model, issues := penaltyGap :: issues }
 
 /-! ## Sec 4607: maintenance, unsafe and unlawful signs -/
 
 def sec4607 : List Norm := [
-  { id := "46.07.a.repair", src := s7 [1], kind := .standard, who := ownerOrLessee,
+  { id := "46.07.a.repair", lest := ["46.07.a.notice", "46.07.c.notice"], issues := [penaltyGap], src := s7 [1], kind := .standard, who := ownerOrLessee,
     act := "all signs are kept in good repair",
     model := [``TxLaw.Harris.Rules.SignsHouston3.Upkeep, ``TxLaw.Harris.Rules.SignsHouston3.maintained] },
-  { id := "46.07.a.paint", src := s7 [1], kind := .standard, who := ownerOrLessee,
+  { id := "46.07.a.paint", lest := ["46.07.a.notice", "46.07.c.notice"], issues := [penaltyGap], src := s7 [1], kind := .standard, who := ownerOrLessee,
     act := "signs are thoroughly painted as often as is necessary, consistent with good maintenance",
     except := [.fact "the sign is of galvanized or noncorroding metal or treated with appropriate wood preservative"],
     model := [``TxLaw.Harris.Rules.SignsHouston3.maintained] },
-  { id := "46.07.a.fastenings", src := s7 [1], kind := .standard, who := ownerOrLessee,
+  { id := "46.07.a.fastenings", lest := ["46.07.a.notice", "46.07.c.notice"], issues := [penaltyGap], src := s7 [1], kind := .standard, who := ownerOrLessee,
     act := "all braces, bolts, clips, supporting frame and fastenings are free from deterioration, termite infestation, rot or loosening",
     model := [``TxLaw.Harris.Rules.SignsHouston3.maintained] },
-  { id := "46.07.a.wind", src := s7 [1], kind := .standard, who := ownerOrLessee,
+  { id := "46.07.a.wind", lest := ["46.07.a.notice", "46.07.c.notice"], issues := [penaltyGap], src := s7 [1], kind := .standard, who := ownerOrLessee,
     act := "all signs are able to withstand safely at all times the wind pressure specified elsewhere in this chapter",
     refs := [.county 42 "Sec_4609" (lns 4 11)],
     model := [``TxLaw.Harris.Rules.SignsHouston3.maintained] },
@@ -125,32 +130,32 @@ def sec4607 : List Norm := [
     act := "give written notice to the owner or lessee to so maintain the sign, or to remove the sign",
     cond := [.fact "any sign is not so maintained"],
     model := [``TxLaw.Harris.Rules.SignsHouston3.noticeRequired] },
-  { id := "46.07.b.notice", src := s7 [2], kind := .obligation, who := sa,
+  { id := "46.07.b.notice", hence := ["46.07.b.correct"], src := s7 [2], kind := .obligation, who := sa,
     whom := some (.anyOf [.role "person owning the sign", .role "person leasing the sign", .role "person responsible for the sign"]),
     act := "give written notice of the condition of the sign to the person owning, leasing, or responsible for the sign",
     cond := [.fact "in the opinion of the sign administrator, the sign becomes insecure or in danger of failing, or otherwise unsafe"],
     model := [``TxLaw.Harris.Rules.SignsHouston3.noticeRequired] },
   { id := "46.07.b.correct", src := s7 [2], kind := .obligation, who := .role "person notified of an unsafe sign",
     act := "correct the unsafe condition of the sign in a manner to be approved by the sign administrator in conformity with this chapter",
-    issues := [.gap "no time is set for correcting an unsafe sign"] },
-  { id := "46.07.c.notice", src := s7 [3], kind := .obligation, who := sa, whom := some ownerLessee,
+    issues := penaltyGap :: [.gap "no time is set for correcting an unsafe sign"] },
+  { id := "46.07.c.notice", hence := ["46.07.c.portable", "46.07.c.threat", "46.07.c.other"], src := s7 [3], kind := .obligation, who := sa, whom := some ownerLessee,
     act := "give written notice to the owner, lessee or person responsible for the sign ordering them to alter the sign so as to comply with this chapter or to remove the sign within a specified period of time",
     cond := [.fact "the sign is installed, erected, constructed or maintained in violation of any of the terms of this chapter"],
     model := [``TxLaw.Harris.Rules.SignsHouston3.NoticeClass],
     issues := [.typo "the paragraph ends with a stray repeated fragment (\"...Section 4608(c) of this Code.lessee or person to alter the sign so as to comply with this chapter or to remove the sign.\")"] },
-  { id := "46.07.c.portable", src := s7 [3], kind := .deadline, who := ownerLessee,
+  { id := "46.07.c.portable", lest := ["46.07.d.remove", "46.07.d.forfeit"], src := s7 [3], kind := .deadline, who := ownerLessee,
     act := "alter or remove a portable, banner or temporary sign as ordered",
     except := [.fact "the violation creates an immediate threat to the public safety"],
     timing := [.within (qty 72 .hour) "the notice"],
     model := [``TxLaw.Harris.Rules.SignsHouston3.compliancePeriodHours, ``TxLaw.Harris.Rules.SignsHouston3.portable_notice_gap],
-    issues := [.typo "\"provided, however, that such violations does not create\""] },
-  { id := "46.07.c.threat", src := s7 [3], kind := .deadline, who := ownerLessee,
+    issues := penaltyGap :: [.typo "\"provided, however, that such violations does not create\""] },
+  { id := "46.07.c.threat", lest := ["46.07.d.remove", "46.07.d.forfeit"], src := s7 [3], kind := .deadline, who := ownerLessee,
     act := "alter or remove the sign as ordered when the sign administrator determines that the sign poses an immediate threat to the public safety",
     cond := [.fact "the sign administrator determines that the sign poses an immediate threat to the public safety"],
     timing := [.within (qty 24 .hour) "the notice"],
     model := [``TxLaw.Harris.Rules.SignsHouston3.compliancePeriodHours, ``TxLaw.Harris.Rules.SignsHouston3.threat_shortens],
-    issues := [.ambiguous "the 24-hour period follows the portable/banner/temporary sentence; whether it also applies to other signs is unsaid"] },
-  { id := "46.07.c.other", src := s7 [3], kind := .deadline, who := ownerLessee,
+    issues := penaltyGap :: [.ambiguous "the 24-hour period follows the portable/banner/temporary sentence; whether it also applies to other signs is unsaid"] },
+  { id := "46.07.c.other", lest := ["46.07.d.remove", "46.07.d.forfeit"], issues := [penaltyGap], src := s7 [3], kind := .deadline, who := ownerLessee,
     act := "alter or remove any other sign as ordered",
     timing := [.within (qty 10 .day) "the notice"],
     model := [``TxLaw.Harris.Rules.SignsHouston3.compliancePeriodHours] },
@@ -161,7 +166,7 @@ def sec4607 : List Norm := [
   { id := "46.07.d.service", src := s7 [4], kind := .procedure, who := sa, whom := some ownerLessee,
     act := "give any written notice to alter or to remove a sign by certified mail or by written notice served personally upon the owner, lessee or person responsible for the sign, or the owner's agent",
     model := [``TxLaw.Harris.Rules.SignsHouston3.noticeServed] },
-  { id := "46.07.d.remove", src := s7 [4], kind := .obligation, who := sa,
+  { id := "46.07.d.remove", hence := ["46.07.d.useBond"], src := s7 [4], kind := .obligation, who := sa,
     act := "initiate proceedings under Section 4604(c)4 to revoke the permit and remove the sign at the expense of the owners, lessee, or person responsible therefor",
     cond := [.fact "the order is not complied with within ten days"],
     timing := [.after (qty 10 .day) "the notice to alter or remove"],
@@ -177,18 +182,18 @@ def sec4607 : List Norm := [
   { id := "46.07.d.useBond", src := s7 [4], kind := .obligation, who := sa,
     act := "use the proceeds of the forfeited removal bond to remove the sign",
     refs := [.norm "46.07.d.forfeit"] },
-  { id := "46.07.e.repair", src := s7 [5], kind := .obligation, who := nonUseParty,
+  { id := "46.07.e.repair", lest := ["46.07.a.notice", "46.07.c.notice"], src := s7 [5], kind := .obligation, who := nonUseParty,
     act := "keep an on-premise sign structure on premises on which there is no business currently in operation that would require the use of the sign in good repair as required under this Section",
     cond := [.fact "an on-premise sign structure lawfully erected and maintained on premises on which there is no business currently in operation that would require the use of such on-premise sign for advertising"],
     refs := [.norm "46.07.a.repair"],
     model := [``TxLaw.Harris.Rules.SignsHouston3.nonUseCompliant],
-    issues := [.typo "the first sentence of Sec 4607(e) (\"No on-premise sign structure lawfully erected ...\") has no verb; read as stating the condition of the duties that follow",
+    issues := penaltyGap :: [.typo "the first sentence of Sec 4607(e) (\"No on-premise sign structure lawfully erected ...\") has no verb; read as stating the condition of the duties that follow",
                .typo "\"an shall\" for \"and shall\""] },
-  { id := "46.07.e.obliterate", src := s7 [5], kind := .obligation, who := nonUseParty,
+  { id := "46.07.e.obliterate", lest := ["46.07.c.notice"], issues := [penaltyGap], src := s7 [5], kind := .obligation, who := nonUseParty,
     act := "paint over, blank out, or otherwise obliterate any existing advertising message on the existing sign face or faces which by virtue of any cessation of business operations on the premises no longer applies to those premises",
     cond := [.ref (.norm "46.07.e.repair")],
     model := [``TxLaw.Harris.Rules.SignsHouston3.nonUseCompliant] },
-  { id := "46.07.e.blank", src := s7 [5], kind := .standard, who := nonUseParty,
+  { id := "46.07.e.blank", lest := ["46.07.c.notice"], issues := [penaltyGap], src := s7 [5], kind := .standard, who := nonUseParty,
     act := "such an on-premise sign structure composed of a face or faces circumscribed by one or more cabinets of metal or other material at all times has a blank sign face contained within each cabinet",
     cond := [.ref (.norm "46.07.e.repair")],
     model := [``TxLaw.Harris.Rules.SignsHouston3.nonUseCompliant] }]
@@ -210,7 +215,7 @@ def sec4608 : List Norm := [
     timing := [.span (.opensBefore (qty 60 .day) "the public election") (.within (qty 10 .day) "the public election")],
     model := [``TxLaw.Harris.Rules.SignsHouston3.politicalExempt],
     issues := [.differs (.county 41 "Sec_5_Sign_Permits" [11]) "D397" "the toll-road rule covers signs erected \"solely for or relating to\" an election; here \"solely for and relating to\", a narrower class"] },
-  { id := "46.08.c.public", src := s8 [3], kind := .prohibition, who := .anyPerson,
+  { id := "46.08.c.public", lest := ["46.08.c.seize", "46.08.c.impound"], issues := [penaltyGap], src := s8 [3], kind := .prohibition, who := .anyPerson,
     act := "place a sign upon a public street, public sidewalk, public alley, public right-of-way, public curb or other public improvement in any public street or grounds, on any public bridge or part of same, on any public building or structure of any kind belonging to the city, or in any public place or on any public improvement",
     except := [.fact "the sign was lawfully permitted or erected prior to the effective date",
                .fact "express consent therefor has first been granted by the City Council"],
@@ -223,7 +228,7 @@ def sec4608 : List Norm := [
   { id := "46.08.c.leased", src := s8 [3], kind := .scope,
     act := "Sec 4608(c) does not apply to public property leased for private business purposes",
     model := [``TxLaw.Harris.Rules.SignsHouston3.publicPlacementLawful] },
-  { id := "46.08.c.seize", src := s8 [4], kind := .obligation,
+  { id := "46.08.c.seize", hence := ["46.08.c.records", "46.08.c.hold", "46.08.c.dispose"], src := s8 [4], kind := .obligation,
     who := .inferred (.eachOf [sa, .role "employees of the Police Department", .outside "Department of Public Works and Engineering",
                                .outside "Department of Traffic and Transportation"]),
     act := "any unlawful sign found within a public right-of-way of a public street, public sidewalk or public alley is seized, and its removal is authorized",
@@ -236,7 +241,7 @@ def sec4608 : List Norm := [
     issues := [.typo "the sentence is garbled: two overlapping lists of authorized departments are run together (\"...Engineering are hereby authorized to impound any signs found on a public street,the Department of Public Works and Engineering and the Department of Traffic and Transportation are hereby authorized ...\")"] },
   { id := "46.08.c.records", src := s8 [4], kind := .obligation, who := custodian,
     act := "maintain records of where impounded signs were located when impounded and the date on which they were impounded" },
-  { id := "46.08.c.hold", src := s8 [4], kind := .obligation, who := custodian,
+  { id := "46.08.c.hold", hence := ["46.08.c.auction"], src := s8 [4], kind := .obligation, who := custodian,
     act := "hold impounded signs in the storage area",
     vals := [⟨"storage period", .le (qty 30 .day)⟩],
     except := [.ref (.norm "46.08.c.dispose")],
@@ -265,7 +270,7 @@ def sec4608 : List Norm := [
     model := [``TxLaw.Harris.Rules.SignsHouston3.mayAuction],
     issues := [.typo "two department names are run together (\"Finance and Administration DepartmentGeneral Services Department\")",
                .gap "passive voice (\"may be transferred\"): who transfers is not stated; read as the custodian, who holds the impounded signs"] },
-  { id := "46.08.d.private", src := s8 [5], kind := .prohibition, who := .anyPerson,
+  { id := "46.08.d.private", lest := ["46.07.c.notice"], issues := [penaltyGap], src := s8 [5], kind := .prohibition, who := .anyPerson,
     act := "place a sign on private property without the written consent of the owner or agent for the owner of the private property",
     model := [``TxLaw.Harris.Rules.SignsHouston3.privatePlacementLawful] },
   noSign "46.08.e.resemble" (s8 [6]) "construct a sign which resembles any official marker erected by the city, state or any governmental agency, or which by reason of position, shape or color would conflict with the proper functioning of any traffic sign or signal, or which by its shape or color would conflict with or be confused with emergency vehicle lights, especially blinking lights"
@@ -284,7 +289,7 @@ def sec4608 : List Norm := [
     (model := [``TxLaw.Harris.Rules.SignsHouston3.obstructionOk]),
   noSign "46.08.g.counterbalance" (s8 [10]) "erect, construct or maintain a sign so as to interfere with the free operation of a counterbalanced section of a fire escape"
     (model := [``TxLaw.Harris.Rules.SignsHouston3.obstructionOk]),
-  { id := "46.08.g.counterClearance", src := s8 [10], kind := .standard, who := .anyPerson,
+  { id := "46.08.g.counterClearance", lest := ["46.07.c.notice"], issues := [penaltyGap], src := s8 [10], kind := .standard, who := .anyPerson,
     act := "a projecting sign erected, constructed or maintained over a counterbalanced section of a fire escape has clearance over it",
     vals := [⟨"clearance over a counterbalanced fire-escape section", .ge (qty 7 .foot)⟩],
     model := [``TxLaw.Harris.Rules.SignsHouston3.obstructionOk] },
@@ -332,7 +337,7 @@ def sec4608 : List Norm := [
     model := [``TxLaw.Harris.Rules.SignsHouston3.spectacularAllowedM123] },
   { id := "46.08.m2.animatedDef", src := s8 [18], kind := .definition, term := "animated",
     act := "using lights or colored elements to create a continuously moving, shimmering or prismatic effect, but not including moving, rotating, chasing, flashing, blinking, strobe or spot lights (for Sec 4608(m))" },
-  { id := "46.08.m3.frontage", src := s8 [19], kind := .standard, who := .role "business",
+  { id := "46.08.m3.frontage", lest := ["46.07.c.notice"], issues := [penaltyGap], src := s8 [19], kind := .standard, who := .role "business",
     act := "spectacular signs meeting Sec 4608(m)1 and (m)2 are restricted to businesses located on premises having a frontage on a major thoroughfare or a freeway, as defined in this Chapter",
     refs := [.county 42 "Sec_4602", .norm "46.08.m1.info", .norm "46.08.m2.animated"],
     model := [``TxLaw.Harris.Rules.SignsHouston3.SpectacleSite, ``TxLaw.Harris.Rules.SignsHouston3.spectacularAllowedM123] },
@@ -346,20 +351,20 @@ def sec4608 : List Norm := [
     (model := [``TxLaw.Harris.Rules.SignsHouston3.spectacularAllowedM4, ``TxLaw.Harris.Rules.SignsHouston3.animated_logo_conflict])
     (issues := [.conflict (.county 42 "Sec_4608" [18]) "Sec 4608(m)2 allows one animated name/logo sign per business, which (m)4(ii) prohibits as an \"other\" spectacular sign",
                 .typo "\"stack market\" for \"stock market\""]),
-  { id := "46.08.n.triangle", src := s8 [22], kind := .standard, who := .role "sign owner",
+  { id := "46.08.n.triangle", lest := ["46.07.c.notice"], src := s8 [22], kind := .standard, who := .role "sign owner",
     act := "within the triangular area shown below or within 45 feet of an intersection, no part of the face of a sign is lower than a height of 8 feet above grade level of the nearest street",
     cond := [.any [.fact "within the triangular area shown below", .cmp "distance from an intersection" (.le (qty 45 .foot))]],
     vals := [⟨"height of the lowest part of the sign face above grade of the nearest street", .ge (qty 8 .foot)⟩],
     model := [``TxLaw.Harris.Rules.SignsHouston3.visibilityOk],
-    issues := [.dangling "the triangular area \"shown below\" is not in the text"] },
+    issues := penaltyGap :: [.dangling "the triangular area \"shown below\" is not in the text"] },
   -- (o) flag signs
-  { id := "46.08.o.conform", src := s8 [23], kind := .standard, who := .role "flag sign owner",
+  { id := "46.08.o.conform", lest := ["46.07.c.notice"], issues := [penaltyGap], src := s8 [23], kind := .standard, who := .role "flag sign owner",
     act := "flag signs conform to the applicable requirements of Section 4609, including the height requirements of Table I of Section 4609 and the structural requirements of Section 4609; this applies to all flag signs, including those exempted from Section 4611(a) and operating permits",
     refs := [.county 42 "Sec_4609" (lns 35 61), .county 42 "Sec_4609" [107]] },
   { id := "46.08.o.countGround", src := s8 [23], kind := .construction,
     act := "flag signs are counted as ground signs for the purposes of Section 4611(a), notwithstanding their method of attachment, display or installation upon the building or premises where they are located",
     refs := [.county 42 "Sec_4611"] },
-  { id := "46.08.o.permit", src := s8 [23], kind := .obligation, who := .role "flag sign owner",
+  { id := "46.08.o.permit", lest := ["46.07.c.notice"], issues := [penaltyGap], src := s8 [23], kind := .obligation, who := .role "flag sign owner",
     act := "all flag signs must be permitted",
     refs := [.county 42 "Sec_4605" [1]] },
   { id := "46.08.o.exempt", src := s8 [23], kind := .exemption, who := .role "business",
@@ -550,7 +555,7 @@ def sec4609e : List Norm := [
     act := "Table I (allowable on-premise ground sign heights and sizes by sign type and category of right-of-way) shows additional restrictions on the height (feet) and size (square feet) of signs according to the type of sign and the category (A, B, C) of right-of-way on which the sign is located",
     model := [``TxLaw.Harris.Rules.SignsHouston3.tableHeight, ``TxLaw.Harris.Rules.SignsHouston3.tableSize],
     issues := [.conflict (.county 42 "Sec_4609" [34]) "Table I is said to add restrictions to the 300 sq ft and 42-1/2 ft limits, yet multi-tenant sizes reach 400-750 sq ft and the Category C flag height is 60 ft (rules block tableI_exceeds_size_cap, flag_C_exceeds_height_cap)"] },
-  { id := "46.09.e.tableI.table", src := s9 (lns 55 61), kind := .standard, who := erector,
+  { id := "46.09.e.tableI.table", lest := ["46.07.c.notice"], src := s9 (lns 55 61), kind := .standard, who := erector,
     act := "on-premise ground signs do not exceed the height (feet) and size (square feet) Table I allows for their sign type and the category (A, B, C) of right-of-way on which they are located",
     table := [
     { label := "SINGLE BUSINESS SIGN",
@@ -581,7 +586,7 @@ def sec4609e : List Norm := [
       notes := ["each size (SF) cell is printed as \"-\" (no size limit stated)"] }],
     model := [``TxLaw.Harris.Rules.SignsHouston3.tableHeight, ``TxLaw.Harris.Rules.SignsHouston3.tableSize, ``TxLaw.Harris.Rules.SignsHouston3.tableIOk,
               ``TxLaw.Harris.Rules.SignsHouston3.tableI_exceeds_size_cap, ``TxLaw.Harris.Rules.SignsHouston3.flag_C_exceeds_height_cap],
-    issues := [.typo "the table's cells are run together in the text (\"141002420042 1/2300MULTI-TENANT SIGN TWO\", \"20-40-60-\")",
+    issues := penaltyGap :: [.typo "the table's cells are run together in the text (\"141002420042 1/2300MULTI-TENANT SIGN TWO\", \"20-40-60-\")",
                .conflict (.county 42 "Sec_4609" [31]) "a Category C flag sign may be 60 ft, but flag signs count as ground signs (Sec 4608(o)) and ground signs are capped at 42-1/2 ft \"except as stated herein\""] },
   { id := "46.09.e.catA", src := s9 [63, 64, 65, 66], kind := .definition, term := "CATEGORY \"A\"",
     act := "signs visible from, and located on premise with frontage on, local streets; predominantly residential rights-of-way; scenic and historical rights-of-way and districts",
@@ -692,7 +697,7 @@ def sec4609i : List Norm := [
     act := "have lighting reflectors on ground signs project beyond the face of the sign" },
   std "46.09.j.rigid" [86] "every ground sign provides rigid construction to withstand wind action in all directions"
     (model := [``TxLaw.Harris.Rules.SignsHouston3.groundSiteOk]),
-  { id := "46.09.j.clean", src := s9 [87], kind := .obligation, who := .role "any person, including owner, lessee or other person, using any vacant lot or premises for the location of a ground sign",
+  { id := "46.09.j.clean", issues := [penaltyGap], src := s9 [87], kind := .obligation, who := .role "any person, including owner, lessee or other person, using any vacant lot or premises for the location of a ground sign",
     act := "keep the premises clean, sanitary, inoffensive and free and clear of all obnoxious substances and unsightly conditions on the ground in the vicinity of the ground sign",
     model := [``TxLaw.Harris.Rules.SignsHouston3.groundSiteOk] },
   std "46.09.k.anchors" [88] "wall signs attached to exterior walls of solid masonry, concrete or stone are safely and securely attached by means of metal anchors, bolts or expansion screws, embedded"

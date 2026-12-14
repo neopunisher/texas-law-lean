@@ -24,14 +24,16 @@ L4 reference:
 | L4 | Norm |
 |---|---|
 | `PARTY p` | `Norm.who` (`Party`) |
-| `MUST` | `Kind.obligation` |
+| `MUST` | `Kind.obligation`, `Kind.deadline`, `Kind.standard` |
 | `SHANT` / `MUST NOT` | `Kind.prohibition` |
 | `MAY` | `Kind.permission` |
 | the action | `Norm.act` (a prose gloss, not a declared L4 action) |
 | `IF c THEN rule ELSE FULFILLED` | `Norm.cond` (all) and `Norm.except` (none) |
 | `WITHIN n` | `Timing.within n event` |
 | `LEST BREACH BY p BECAUSE r` | `Norm.sanctions` |
-| `HENCE` | no field: what follows compliance is not recorded |
+| `WITHIN` (in another clause) | `Norm.within`: links to `deadline` norms |
+| `HENCE` | `Norm.hence`: links to what follows compliance |
+| `LEST` (in another clause) | `Norm.lest`: links to `penalty`, `ground` or duty norms |
 
 Where the two differ:
 * L4's `WITHIN` counts from the moment the rule becomes active, on a timeline
@@ -47,9 +49,10 @@ Where the two differ:
   `MAY` is a liberty. Powers, exemptions, procedures and the other kinds are
   not written as L4 rules here.
 * A sanction is a consequence in law, not a further duty of the violator, so
-  the sketch writes it as the `BECAUSE` reason of the default `BREACH`. A
-  sanction that is itself a duty (to pay a fine) could become a `LEST` rule
-  of its own; the norm layer does not record whom that duty would bind.
+  the sketch writes it, and the sanctions of `penalty` and `ground` norms
+  that `lest` links to, as the `BECAUSE` reason of the default `BREACH`. A
+  linked duty or permission (to correct, to request a hearing) is written as
+  a nested `LEST` rule.
 * Every L4 rule here would need its party, its action and its conditions
   declared (`DECLARE`, `GIVEN`) before L4 accepts it. The sketch quotes them
   as backticked names and leaves the declarations out, so the text is the
@@ -59,9 +62,11 @@ Where the two differ:
 namespace TxLaw.Harris.Norm
 
 /-- The L4 modal for a norm's kind: `MUST`, `SHANT` or `MAY`
-(<https://legalese.com/l4/reference/regulative/PARTY>). Other kinds have none. -/
+(<https://legalese.com/l4/reference/regulative/PARTY>). A `deadline` (who
+must do what by when) and a `standard` (what must be met) are duties. Other
+kinds have none. -/
 def Kind.l4Modal : Kind → Option String
-  | .obligation => some "MUST"
+  | .obligation | .deadline | .standard => some "MUST"
   | .prohibition => some "SHANT"
   | .permission => some "MAY"
   | _ => none
@@ -70,7 +75,7 @@ def Kind.l4Modal : Kind → Option String
 yes for `MUST`, never for `MAY`; for `SHANT`, a breach follows the action,
 not the deadline. -/
 def Kind.l4Lest : Kind → Bool
-  | .obligation | .prohibition => true
+  | .obligation | .prohibition | .deadline | .standard => true
   | _ => false
 
 /-- A backticked L4 name. L4 quotes multi-word names in backticks; a backtick
@@ -161,11 +166,16 @@ def Sanction.l4Gloss : Sanction → String
   | .withhold w => "withheld: " ++ w | .administrative w => w
   | .liability w => "liability: " ++ w
 
+/-- The reason for a breach: the sanctions the norm states, and those of the
+`penalty` and `ground` norms its `lest` links name
+(<https://legalese.com/l4/reference/regulative/BECAUSE>). -/
+def Norm.l4Reason (find : String → Option Norm) (n : Norm) : List String :=
+  let linked := (n.lest.filterMap find).filter fun m => !m.kind.deontic
+  (n.sanctions ++ linked.flatMap (·.sanctions)).map Sanction.l4Gloss |>.eraseDups
+
 /-- The `LEST` line, when the norm states a sanction: a breach by the bound
-party, with the sanctions as the reason
-(<https://legalese.com/l4/reference/regulative/BECAUSE>). Without a stated
-sanction, L4's default (`BREACH` for `MUST` and `SHANT`) applies and no line
-is written. -/
+party, with the sanctions as the reason. Without a stated sanction, L4's
+default (`BREACH` for `MUST` and `SHANT`) applies and no line is written. -/
 def Norm.l4Lest? (n : Norm) : Option String :=
   if n.kind.l4Lest && !n.sanctions.isEmpty then
     let why := "; ".intercalate (n.sanctions.map Sanction.l4Gloss)
@@ -181,22 +191,83 @@ def Norm.l4Guard? (n : Norm) : Option String :=
   | [] => none
   | cs => some (" AND ".intercalate cs)
 
-/-- The norm as an L4 regulative rule, or `none` when its kind has no L4
-modal. The result is a sketch: names are quoted, not declared. -/
-def Norm.toL4? (n : Norm) : Option String := do
-  let m ← n.kind.l4Modal
-  let body := [some n.who.l4Party, some (m ++ " " ++ l4Quote n.act), n.l4Within?, n.l4Lest?].filterMap _root_.id
-  let head := s!"-- {n.id}: Harris County Code ch. {n.src.chap}, {n.src.name}"
-  match n.l4Guard? with
-  | none => pure ("\n".intercalate (head :: body))
-  | some g =>
-    pure ("\n".intercalate ([head, s!"IF {g}", "THEN"] ++ body.map ("  " ++ ·) ++ ["ELSE FULFILLED"]))
+/-- The deadline: the norm's own `within`, else the one `WITHIN`-shaped time
+limit of the `deadline` norms its `within` links name. -/
+def Norm.l4WithinVia? (find : String → Option Norm) (n : Norm) : Option String :=
+  n.l4Within?.orElse fun _ =>
+    match (n.within.filterMap find).flatMap (·.timing.filterMap Timing.l4Within?) with
+    | [w] => some w
+    | _ => none
+
+/-- A norm that is not written as an L4 rule, for a comment line. -/
+def Norm.l4Note (n : Norm) : String :=
+  s!"{n.id} ({n.kind.label}): {n.who.l4Name}: {n.act}"
+
+def indent (ls : List String) : List String := ls.map ("  " ++ ·)
+
+/-- Several rules side by side, all of which must be met: L4's `RAND`
+(<https://legalese.com/l4/reference/regulative/consequences#rand-and-ror>). -/
+def l4Rand : List (List String) → List String
+  | [] => []
+  | [r] => r
+  | r :: rs => r ++ rs.flatMap fun x => "RAND" :: x
+
+/-- The lines of the rule for `n`, following its `hence` and `lest` links to
+`fuel` levels. Linked obligations, prohibitions and permissions become nested
+rules; linked norms of other kinds become comments. -/
+def Norm.l4Lines (find : String → Option Norm) : Nat → Norm → Option (List String)
+  | fuel, n => do
+    let m ← n.kind.l4Modal
+    guard (!n.act.isEmpty)
+    let nested (ids : List String) : List (List String) × List String :=
+      let ms := ids.filterMap find
+      match fuel with
+      | 0 => ([], ms.map Norm.l4Note)
+      | f + 1 =>
+        let rules := (ms.filter (·.kind.deontic)).filterMap (Norm.l4Lines find f)
+        (rules, (ms.filter (!·.kind.deontic)).map Norm.l4Note)
+    let (henceRules, henceNotes) := nested n.hence
+    let (lestRules, lestNotes) := nested n.lest
+    let lestNotes := if n.kind.l4Lest then lestNotes else []
+    let reason := n.l4Reason find
+    let hence := if henceRules.isEmpty then henceNotes.map ("-- HENCE " ++ ·)
+      else henceNotes.map ("-- HENCE " ++ ·) ++ ["HENCE"] ++ indent (l4Rand henceRules)
+    let lest :=
+      if !n.kind.l4Lest then []
+      else if !lestRules.isEmpty then
+        (if reason.isEmpty then [] else [s!"-- on breach: {"; ".intercalate reason}"]) ++
+          ["LEST"] ++ indent (l4Rand lestRules)
+      else if !reason.isEmpty then
+        [s!"LEST BREACH BY {l4Quote n.who.l4Name} BECAUSE \"{"; ".intercalate reason}\""]
+      else []
+    -- A linked penalty already shows as the `BECAUSE` reason.
+    let shown := (n.lest.filterMap find).filter fun x => !x.kind.deontic && !x.sanctions.isEmpty
+    let lestNotes := lestNotes.filter fun l => !shown.any (l == ·.l4Note)
+    let body := [n.who.l4Party, m ++ " " ++ l4Quote n.act] ++
+      (n.l4WithinVia? find).toList ++ hence ++ lestNotes.map ("-- LEST " ++ ·) ++ lest
+    match n.l4Guard? with
+    | none => pure body
+    | some g => pure ([s!"IF {g}", "THEN"] ++ indent body ++ ["ELSE FULFILLED"])
+
+/-- The norm as an L4 regulative rule, following its links through `find`,
+or `none` when its kind has no L4 modal. The result is a sketch: names are
+quoted, not declared. -/
+def Norm.toL4With (find : String → Option Norm) (n : Norm) : Option String := do
+  let ls ← n.l4Lines find 2
+  pure ("\n".intercalate (s!"-- {n.id}: Harris County Code ch. {n.src.chap}, {n.src.name}" :: ls))
+
+/-- The norm alone, without following links. -/
+def Norm.toL4? (n : Norm) : Option String := n.toL4With fun _ => none
 
 /-- How many of `ns` have an L4 modal, and of those how many carry a
-`WITHIN` and a `LEST`. -/
-def l4Coverage (ns : List Norm) : Nat × Nat × Nat :=
-  let ds := ns.filter (·.kind.l4Modal.isSome)
-  (ds.length, (ds.filter (·.l4Within?.isSome)).length, (ds.filter (·.l4Lest?.isSome)).length)
+`WITHIN`, a `LEST` and a `HENCE`, following links within `ns`. -/
+def l4Coverage (ns : List Norm) : Nat × Nat × Nat × Nat :=
+  let find := fun i => ns.find? (·.id == i)
+  let ds := ns.filter fun n => n.kind.deontic && !n.act.isEmpty
+  (ds.length, (ds.filter (·.l4WithinVia? find |>.isSome)).length,
+    (ds.filter fun n => n.kind.l4Lest && (!(n.l4Reason find).isEmpty ||
+      (n.lest.filterMap find).any (·.kind.deontic))).length,
+    (ds.filter (!·.hence.isEmpty)).length)
 
 /-! ## Examples -/
 
@@ -230,6 +301,38 @@ ELSE FULFILLED"
 #guard ({ ex1 with kind := .power }).toL4? == none
 -- A deadline in a non-time unit, or two deadlines, gives no `WITHIN`.
 #guard ({ ex1 with timing := [.within (qty 3 .businessDay) "a", .within (qty 5 .day) "b"] }).l4Within? == none
-#guard l4Coverage [ex1, ex2, { ex1 with kind := .definition }] == (2, 1, 1)
+#guard l4Coverage [ex1, ex2, { ex1 with kind := .definition }] == (2, 1, 1, 0)
+
+/-! ### Linked norms -/
+
+private def y0 : Norm :=
+  { id := "y.apply", src := src 20 "Sec_4", kind := .obligation, who := .role "operator",
+    act := "apply for a permit", within := ["y.when"], hence := ["y.review"], lest := ["y.pen"] }
+
+private def shard3 : List Norm :=
+  [ y0,
+    { id := "y.when", src := src 20 "Sec_4", kind := .deadline,
+      timing := [.within (qty 30 .day) "the start of operations"] },
+    { id := "y.review", src := src 20 "Sec_4", kind := .obligation, who := .dept "Public Health",
+      act := "review the application", timing := [.within (qty 10 .businessDay) "receipt"] },
+    { id := "y.pen", src := src 20 "Sec_7", kind := .penalty, who := .role "operator",
+      sanctions := [.offense (some .classC)] } ]
+
+private def find3 (i : String) : Option Norm := shard3.find? (·.id == i)
+
+#guard (y0.toL4With find3) == some "-- y.apply: Harris County Code ch. 20, Sec_4
+PARTY `operator`
+MUST `apply for a permit`
+WITHIN 30  -- days after the start of operations
+HENCE
+  PARTY `Public Health`
+  MUST `review the application`
+  WITHIN 10  -- business days after receipt
+LEST BREACH BY `operator` BECAUSE \"graded offense\""
+
+#guard l4Coverage shard3 == (2, 2, 1, 1)
+#guard (y0.linkProblems find3).isEmpty
+#guard (({ y0 with within := ["y.review", "y.pen"], lest := ["y.when", "nope"] }).linkProblems find3).length == 2
+#guard (({ y0 with kind := .permission }).linkProblems find3) == ["a permission has no lest"]
 
 end TxLaw.Harris.Norm

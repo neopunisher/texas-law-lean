@@ -171,6 +171,19 @@ def civilN (sec name : String) (l : Nat) (counting : List Sanction) (issues : Li
     model := [``TxLaw.Harris.Rules.GameRooms.civilPenaltyCap],
     issues := issues }
 
+/-- L4 LEST targets of every duty of the regulation (§ 2.2(a): "Any violation
+of any Section or Subsection of these Regulations ... will be grounds for
+denial, revocation, or suspension"; § 2.2(b)(9) and (d)(6): "any violation of
+Sections 2 or 3"). Only duties of an Applicant, permit holder, Owner, Operator,
+Game Room or their staff are linked, not the officials'. -/
+def genL : List String := ["28C.2.2.a.grounds", "28C.2.2.b9.violation", "28C.2.2.d6.violation"]
+/-- Section 2 duties add § 2.8(c): "A violation of Section 2 ... is grounds". -/
+def sec2L : List String := "28C.2.8.grounds" :: genL
+/-- Duties of a Section 3 subsection: its own civil penalty, Class A offense
+and grounds, then `genL`. -/
+def subL (sec : String) : List String :=
+  [s!"28C.{sec}.civil", s!"28C.{sec}.classA", s!"28C.{sec}.grounds"] ++ genL
+
 def d250 (sec : String) : Issue :=
   .differs (.county 28 a32 [5]) "D250" s!"the § {sec} civil penalty drops § 3.2(c)'s \"Each outside door not marked is considered a separate violation\""
 
@@ -244,7 +257,7 @@ def defs : List Norm := [
 /-! ## § 2.1: application -/
 
 def s21 : List Norm := [
-  { id := "28C.2.1.a.unpermitted", src := s a21 [1], kind := .prohibition, who := .anyPerson,
+  { id := "28C.2.1.a.unpermitted", lest := ["28C.2.1.a.civil", "28C.2.8.civil", "28C.2.8.classA"] ++ sec2L, src := s a21 [1], kind := .prohibition, who := .anyPerson,
     act := "Operate a Game Room, use a Game Room, or maintain a Game Room in Harris County that has not been issued a permit pursuant to these Regulations" },
   { id := "28C.2.1.a.civil", src := s a21 [1], kind := .penalty, who := .anyPerson,
     act := "violation of § 2.1(a) (operating, using or maintaining an unpermitted Game Room)",
@@ -255,7 +268,7 @@ def s21 : List Norm := [
     act := "file a complete application with the Game Room Permit Administrator on the form provided by the Game Room Permit Administrator or on an accurate and legible copy of that form" },
   { id := "28C.2.1.b.form", src := s a21 [2], kind := .record, who := grpa,
     act := "a copy of the application can be obtained from the Sheriff's Office website or from the website or other source as determined by the Game Room Permit Administrator of a cooperating municipality" },
-  { id := "28C.2.1.b.inPerson", src := s a21 [3], kind := .obligation, who := applicant,
+  { id := "28C.2.1.b.inPerson", lest := sec2L, src := s a21 [3], kind := .obligation, who := applicant,
     act := "apply in person" },
   { id := "28C.2.1.b.owner", src := s a21 [3], kind := .eligibility, who := applicant,
     act := "the Applicant shall be an Owner of the Game Room",
@@ -269,7 +282,7 @@ def s21 : List Norm := [
     vals := [⟨"annual permit fee limit", .le (usd 1000)⟩],
     model := [``TxLaw.Harris.Rules.GameRooms.annualFeeLimit, ``TxLaw.Harris.Rules.GameRooms.fees_at_cap],
     issues := [.ambiguous "the fee is capped at the $1,000 limit while §§ 2.1(d)(6) and 2.6(b) charge exactly $1,000 (GameRooms.fees_at_cap)"] },
-  { id := "28C.2.1.c.attach", src := s a21 [4], kind := .obligation, who := applicant,
+  { id := "28C.2.1.c.attach", lest := "28C.2.2.b6.fee" :: sec2L, hence := ["28C.2.1.c.receipt"], src := s a21 [4], kind := .obligation, who := applicant,
     act := "attach the application fee to the application form" },
   { id := "28C.2.1.c.incomplete", src := s a21 [5], kind := .procedure, who := .inferred grpa,
     act := "incomplete applications shall not be accepted; once a complete application has been submitted, the application process will begin",
@@ -283,19 +296,19 @@ def s21 : List Norm := [
   { id := "28C.2.1.c.inspect", src := s a21 [7], kind := .procedure, who := grpa,
     act := "once a complete application has been received, conduct up to three inspections of the Applicant's proposed Game Room to ensure compliance with these Regulations",
     vals := [⟨"inspections", .le (qty 3 .count)⟩] },
-  { id := "28C.2.1.c.present", src := s a21 [7], kind := .obligation, who := applicant,
+  { id := "28C.2.1.c.present", lest := sec2L, src := s a21 [7], kind := .obligation, who := applicant,
     act := "be present in person during these inspections, and provide an interpreter if necessary during these inspection(s)" },
   { id := "28C.2.1.c.corrections", src := s a21 [8, 9], kind := .procedure, who := .inferred grpa, whom := some applicant,
     act := "after the initial inspection the Applicant will be informed of what corrections must be made to the proposed Game Room in order to comply with these Regulations; a re-inspection will be performed and the Applicant will again be informed of what corrections must be made",
     issues := [.gap "passive voice: the text does not say who informs the Applicant or re-inspects; read as the Game Room Permit Administrator, who conducts the inspections (§ 2.1(c), line 7)",
                .ambiguous "an initial inspection and one re-inspection are described, then \"the third and final inspection\"; the second re-inspection is implied"] },
-  { id := "28C.2.1.c.deny", src := s a21 [10], kind := .obligation, who := grpa,
+  { id := "28C.2.1.c.deny", hence := ["28C.2.2.c.notice"], src := s a21 [10], kind := .obligation, who := grpa,
     act := "deny the application",
     cond := [.fact "after the third and final inspection the Applicant's proposed Game Room fails to comply with these Regulations"] },
-  { id := "28C.2.1.c.approve", src := s a21 [11], kind := .obligation, who := grpa,
+  { id := "28C.2.1.c.approve", hence := ["28C.2.7.certificate"], src := s a21 [11], kind := .obligation, who := grpa,
     act := "approve the application",
     cond := [.fact "the proposed Game Room passes inspection"] },
-  { id := "28C.2.1.c.60days", src := s a21 [12], kind := .deadline, who := applicant,
+  { id := "28C.2.1.c.60days", lest := "28C.2.2.b7.inspection" :: sec2L, src := s a21 [12], kind := .deadline, who := applicant,
     act := "complete the inspection process; failure to complete it within these 60 days shall result in denial of the application; it is the duty of the Applicant to ensure the process is completed in the requisite 60 days",
     timing := [.within (qty 60 .day) "the initial inspection"],
     sanctions := [.denyPermit],
@@ -311,45 +324,45 @@ def s21 : List Norm := [
              .fact "the Harris County Commissioners Court has approved an Interlocal Agreement between the municipality and the county"],
     refs := [.norm "28C.1.4.interlocal"] },
   -- § 2.1(d): documents
-  { id := "28C.2.1.d.docs", src := s a21 [15, 16, 17, 18, 22, 27, 28, 36], kind := .obligation, who := applicant,
+  { id := "28C.2.1.d.docs", lest := ["28C.2.1.e.reject", "28C.2.1.c.info"] ++ sec2L, src := s a21 [15, 16, 17, 18, 22, 27, 28, 36], kind := .obligation, who := applicant,
     act := "accompany each complete application with: a Current Annual Fire Inspection Report from a Fire Safety Official showing compliance with all applicable Fire Safety Codes and with all corrections ordered; a copy of certification of occupancy or certification of compliance issued by the appropriate entity for the proposed Game Room; a diagram or floorplan to include designed occupancy load prepared by a licensed architect or engineer and approved by the entity with competent jurisdiction; a photocopy of the Applicant's driver's license or government-issued photo identification; a current lease agreement for the Game Room premises with the Applicant, listed as an Owner of the Game Room, and premises lessee, or proof of property ownership; a list of all Owner(s), Operator(s), employee(s), agent(s), and any other individual(s) or entities acting for, or acting on behalf of the Game Room along with a photocopy of their driver's license or government-issued identification and incorporation papers as applicable; and the Game Room Applicant's Federal Employer Identification Number (EIN)",
     refs := [.norm "28C.1.4.fireReport"],
     model := [``TxLaw.Harris.Rules.GameRooms.fireReportCurrent] },
-  { id := "28C.2.1.d.dba", src := s a21 [19], kind := .obligation, who := applicant,
+  { id := "28C.2.1.d.dba", lest := ["28C.2.1.e.reject", "28C.2.1.c.info"] ++ sec2L, src := s a21 [19], kind := .obligation, who := applicant,
     act := "accompany the application with a true and correct copy of the assumed name certificate filed in the office of the Harris County Clerk, bearing the file mark or stamp that evidences its filing",
     cond := [.fact "the Game Room will be operating under an assumed name"],
     issues := [.differs (.county 28 "2.1_Application" [21]) "D196" "\"proposed Game Room\" for \"boarding home\""] },
-  { id := "28C.2.1.d.formative", src := s a21 [20], kind := .obligation, who := applicant,
+  { id := "28C.2.1.d.formative", lest := ["28C.2.1.e.reject", "28C.2.1.c.info"] ++ sec2L, src := s a21 [20], kind := .obligation, who := applicant,
     act := "accompany the application with a copy of the formative legal documents for the applicable legal entity, e.g., the Articles of Incorporation",
     issues := [.differs (.county 28 "2.1_Application" [22]) "D197" "the Boarding Home text reads \"entity(s) (e.g., the Articles of Incorporation)\"; here \"entity--e.g., the Articles of Incorporation\""] },
   { id := "28C.2.1.d.fee", src := s a21 [21], kind := .fee, who := applicant,
     act := "accompany the application with a non-refundable application fee, the amount established by the Harris County Commissioners Court",
     vals := [⟨"application fee (non-refundable)", .eq (usd 1000)⟩],
     model := [``TxLaw.Harris.Rules.GameRooms.applicationFee, ``TxLaw.Harris.Rules.GameRooms.fees_at_cap] },
-  { id := "28C.2.1.d.proof32", src := s a21 [23], kind := .obligation, who := applicant,
+  { id := "28C.2.1.d.proof32", lest := ["28C.2.1.e.exemption", "28C.2.1.c.info"] ++ sec2L, src := s a21 [23], kind := .obligation, who := applicant,
     act := "accompany the application with proof as required in Subsection 3.13 that the proposed Game Room is exempt from the requirements set forth by Subsection 3.2 of these Regulations",
     cond := [.fact "the Applicant claims the exemption"],
     refs := [s313, .county 28 a32] },
-  { id := "28C.2.1.d.proof34", src := s a21 [24], kind := .obligation, who := applicant,
+  { id := "28C.2.1.d.proof34", lest := ["28C.2.1.e.exemption", "28C.2.1.c.info"] ++ sec2L, src := s a21 [24], kind := .obligation, who := applicant,
     act := "accompany the application with proof as required in Subsection 3.13 that the proposed Game Room is exempt from the requirements set forth by Subsection 3.4 of these Regulations",
     cond := [.fact "the Applicant claims the exemption"],
     refs := [s313, .county 28 a34],
     issues := [.differs (.county 28 a21 [23]) "D238" "§ 3.4 (windows) for § 3.2 (sign)"] },
-  { id := "28C.2.1.d.proof35", src := s a21 [25], kind := .obligation, who := applicant,
+  { id := "28C.2.1.d.proof35", lest := ["28C.2.1.e.exemption", "28C.2.1.c.info"] ++ sec2L, src := s a21 [25], kind := .obligation, who := applicant,
     act := "accompany the application with proof as required in Subsection 3.13 that the proposed Game Room is exempt from the requirements set forth by Subsection 3.5 of these Regulations",
     cond := [.fact "the Applicant claims the exemption"],
     refs := [s313, .county 28 a35],
     issues := [.differs (.county 28 a21 [23]) "D238" "§ 3.5 (hours) for § 3.2 (sign)"] },
-  { id := "28C.2.1.d.proof39", src := s a21 [26], kind := .obligation, who := applicant,
+  { id := "28C.2.1.d.proof39", lest := ["28C.2.1.e.exemption", "28C.2.1.c.info"] ++ sec2L, src := s a21 [26], kind := .obligation, who := applicant,
     act := "accompany the application with proof as required in Subsection 3.9 that the proposed Game Room is exempt from, or will be located in compliance with, the requirements set forth by Subsection 3.9 of these Regulations",
     refs := [s39] },
-  { id := "28C.2.1.d.machines", src := s a21 [29, 30, 31, 32, 33, 34, 35], kind := .obligation, who := applicant,
+  { id := "28C.2.1.d.machines", lest := ["28C.2.1.e.reject", "28C.2.1.c.info"] ++ sec2L, src := s a21 [29, 30, 31, 32, 33, 34, 35], kind := .obligation, who := applicant,
     act := "accompany the application with a copy of the State of Texas coin-operated machine occupation tax records, the State of Texas coin-operated machine license or registration certificate, and the Harris County coin-operated machine occupation tax records for each machine exhibited or displayed, or permitted to be exhibited or displayed, in the Game Room, in a spread sheet format identifying each machine on the premises by: the name of manufacturer; the serial number; the type of machine; the State of Texas Tax stamp including the year of expiration; the Harris County Tax Stamp including the year of expiration; and the name of the individual(s) or entities that own, receive profits from, and have registered the machine in their name with Harris County and the Texas Comptroller, with a description of their ownership and financial interest in the machine",
     model := [``TxLaw.Harris.Rules.GameRooms.MachineRecord] },
-  { id := "28C.2.1.d.noConviction", src := s a21 [37], kind := .obligation, who := applicant,
+  { id := "28C.2.1.d.noConviction", lest := ["28C.2.1.e.reject", "28C.2.1.c.info"] ++ sec2L, src := s a21 [37], kind := .obligation, who := applicant,
     act := "accompany the application with a certification that none of the Owner(s), Operator(s), employee(s), agent(s), and/or any other individual(s) acting for, or acting on behalf of the Game Room have been convicted of any level of any of the offenses listed in Subsection 2.2(b)(1) of these Regulations",
     refs := [offenses] },
-  { id := "28C.2.1.d.true", src := s a21 [38], kind := .obligation, who := applicant,
+  { id := "28C.2.1.d.true", lest := "28C.2.1.d.misrep" :: ["28C.2.1.e.reject", "28C.2.1.c.info"] ++ sec2L, src := s a21 [38], kind := .obligation, who := applicant,
     act := "accompany the application with a certification that all of the contents of the application and the presented materials are true and correct under the penalty of Perjury as defined under Section 37.02 of the Texas Penal Code",
     refs := [.state .PE "37.02"] },
   { id := "28C.2.1.d.misrep", src := s a21 [38], kind := .penalty, who := applicant,
@@ -368,11 +381,11 @@ def s21 : List Norm := [
     act := "failure to provide the proof required by Subsection 2.1(d)(8)-(11) will result in denial of the specific exemption described in that particular Subsection",
     refs := [.county 28 a21 [23, 24, 25, 26]],
     issues := [.gap "passive voice; read as the Game Room Permit Administrator, who decides the application"] },
-  { id := "28C.2.1.e.pending", src := s a21 [40], kind := .prohibition, who := gameRoom,
+  { id := "28C.2.1.e.pending", lest := ["28C.2.8.civil", "28C.2.8.classA"] ++ sec2L, src := s a21 [40], kind := .prohibition, who := gameRoom,
     act := "operate during the pendency of the application and until the Game Room application is approved and the permit issued" },
-  { id := "28C.2.1.f.transfer", src := s a21 [41], kind := .prohibition, who := .anyPerson,
+  { id := "28C.2.1.f.transfer", lest := "28C.2.1.f.classA" :: sec2L, src := s a21 [41], kind := .prohibition, who := .anyPerson,
     act := "transfer, assign, or divide a Game Room permit, or attempt to do so (a Game Room permit is not transferable, assignable, or divisible)" },
-  { id := "28C.2.1.f.newOwner", src := s a21 [41], kind := .obligation, who := .role "new Owner(s)",
+  { id := "28C.2.1.f.newOwner", lest := ["28C.2.8.civil", "28C.2.8.classA"] ++ sec2L, src := s a21 [41], kind := .obligation, who := .role "new Owner(s)",
     act := "reapply before the Game Room may operate; if ownership of a Game Room changes, the Game Room shall be deemed unpermitted",
     cond := [.fact "ownership of a Game Room changes"] },
   { id := "28C.2.1.f.classA", src := s a21 [42], kind := .penalty, who := .anyPerson,
@@ -380,7 +393,7 @@ def s21 : List Norm := [
     sanctions := [.offense (some .classA), civilCap, .eachSeparate "permit transferred, assigned, or divided, or attempted to be transferred, assigned, or divided"],
     refs := [.norm "28C.2.1.f.transfer"],
     model := [``TxLaw.Harris.Rules.GameRooms.offenseGrade, ``TxLaw.Harris.Rules.GameRooms.civilPenaltyCap] },
-  { id := "28C.2.1.g.swear", src := s a21 [43], kind := .obligation, who := applicant,
+  { id := "28C.2.1.g.swear", lest := "28C.2.1.g.misrep" :: sec2L, src := s a21 [43], kind := .obligation, who := applicant,
     act := "swear and affirm the truth of the contents of the application under the penalty of Perjury as defined under Section 37.02 of the Texas Penal Code",
     refs := [.state .PE "37.02"] },
   { id := "28C.2.1.g.misrep", src := s a21 [43], kind := .penalty, who := applicant,
@@ -395,7 +408,8 @@ def deny (id : String) (l : List Nat) (fact : String) (extra : List Cond := []) 
     (refs : List Ref := []) (model : List Lean.Name := []) (issues : List Issue := []) : Norm :=
   { id := id, src := s a22 l, kind := .obligation, who := grpa,
     act := "deny the Game Room permit upon a finding of the fact", cond := .fact fact :: extra,
-    vals := vals, refs := refs, model := ``TxLaw.Harris.Rules.GameRooms.denied :: model, issues := issues }
+    vals := vals, refs := refs, model := ``TxLaw.Harris.Rules.GameRooms.denied :: model, issues := issues,
+    hence := ["28C.2.2.c.notice"] }
 
 def revokeGround (id : String) (l : List Nat) (fact : String) (refs : List Ref := []) (issues : List Issue := []) : Norm :=
   { id := id, src := s a22 l, kind := .power, who := grpa,
@@ -413,7 +427,7 @@ def s22 : List Norm := [
     act := "any violation of any Section or Subsection of these Regulations or failure to meet all requirements of any Section or Subsection of these Regulations, where applicable",
     sanctions := [.discretionary .denyPermit, .discretionary .revokePermit, .discretionary .suspendPermit],
     gloss := "grounds for denial, revocation, or suspension of a Game Room permit" },
-  { id := "28C.2.2.a.pending", src := s a22 [1], kind := .prohibition, who := gameRoom,
+  { id := "28C.2.2.a.pending", lest := ["28C.2.8.civil", "28C.2.8.classA"] ++ sec2L, src := s a22 [1], kind := .prohibition, who := gameRoom,
     act := "operate during the pendency of any appeal to the hearing examiner from the revocation, denial, or suspension of a Game Room permit",
     cond := [.fact "the Game Room's permit has been revoked, denied, or suspended"] },
   deny "28C.2.2.b1.misdemeanor" [2, 3, 4, 5, 6, 7, 8]
@@ -457,7 +471,7 @@ def s22 : List Norm := [
     (model := [``TxLaw.Harris.Rules.GameRooms.b8]),
   deny "28C.2.2.b9.violation" [17] "any violation of Sections 2 or 3 of these Regulations"
     (model := [``TxLaw.Harris.Rules.GameRooms.b9]),
-  { id := "28C.2.2.c.notice", src := s a22 [18], kind := .deadline, who := grpa, whom := some applicant,
+  { id := "28C.2.2.c.notice", hence := ["28C.2.3.a.request"], src := s a22 [18], kind := .deadline, who := grpa, whom := some applicant,
     act := "document the denial and provide Notice to Applicant of the denial",
     cond := [.fact "the Game Room Permit Administrator denies a Game Room permit"],
     timing := [.within (qty 21 .day) "the date on which the denial was documented by the Game Room Permit Administrator"],
@@ -477,7 +491,7 @@ def s22 : List Norm := [
     "an Owner, Operator, employee, agent, and/or any other individual acting for, or acting on behalf of the Game Room has violated any of the offenses contained in Subsection 2.2(b)(1) or Subsection 3.12(a) of these Regulations"
     (refs := [offenses, s312a]),
   revokeGround "28C.2.2.d6.violation" [25] "any violation(s) of Sections 2 or 3 of these Regulations",
-  { id := "28C.2.2.e.notice", src := s a22 [26], kind := .deadline, who := grpa, whom := some applicantOrHolder,
+  { id := "28C.2.2.e.notice", hence := ["28C.2.3.a.request"], src := s a22 [26], kind := .deadline, who := grpa, whom := some applicantOrHolder,
     act := "document the violation and provide Notice to Applicant or permit holder of revocation or suspension",
     cond := [.fact "any of the events or conditions of Subsection 2.2(d) has occurred"],
     timing := [.within (qty 21 .day) "the date on which the violation was documented by the Game Room Permit Administrator"],
@@ -504,14 +518,14 @@ def s22 : List Norm := [
 /-! ## §§ 2.3–2.9 -/
 
 def s23to29 : List Norm := [
-  { id := "28C.2.3.a.request", src := s a23 [1], kind := .permission, who := applicantOrHolder,
+  { id := "28C.2.3.a.request", within := ["28C.2.3.b.deadline"], hence := ["28C.2.3.c.held"], src := s a23 [1], kind := .permission, who := applicantOrHolder,
     act := "make a written request for a hearing before a hearing examiner appointed by the Commissioners Court",
     cond := [.fact "the Game Room Permit Administrator denies a Game Room permit application, or suspends or revokes a Game Room permit"] },
   { id := "28C.2.3.a.appoint", src := s a23 [1], kind := .power, who := .commissionersCourt, whom := some examiner,
     act := "appoint the hearing examiner" },
   { id := "28C.2.3.a.impartial", src := s a23 [1], kind := .eligibility, who := examiner,
     act := "the hearing examiner shall not have participated in any investigation of the alleged grounds for the denial, suspension, or revocation" },
-  { id := "28C.2.3.b.deadline", src := s a23 [2], kind := .deadline, who := applicantOrHolder, whom := some grpa,
+  { id := "28C.2.3.b.deadline", lest := ["28C.2.3.b.waiver"], hence := ["28C.2.3.c.held"], src := s a23 [2], kind := .deadline, who := applicantOrHolder, whom := some grpa,
     act := "deliver the request for a hearing, in writing, to the Harris County Game Room Permit Administrator",
     timing := [.within (qty 14 .day) "Notice to Applicant or permit holder"],
     model := [``TxLaw.Harris.Rules.GameRooms.requestDays] },
@@ -519,7 +533,7 @@ def s23to29 : List Norm := [
     act := "the Applicant waives the right to hearing if the request is not timely received by the Game Room Permit Administrator",
     cond := [.fact "the request for a hearing is not timely received by the Game Room Permit Administrator"],
     sanctions := [.waiverOfRights "the right to a hearing"] },
-  { id := "28C.2.3.c.held", src := s a23 [3], kind := .deadline, who := .inferred examiner,
+  { id := "28C.2.3.c.held", hence := ["28C.2.3.f.order"], src := s a23 [3], kind := .deadline, who := .inferred examiner,
     act := "the hearing shall be held",
     timing := [.within (qty 21 .day) "the receipt of request for a hearing"],
     model := [``TxLaw.Harris.Rules.GameRooms.hearingDays, ``TxLaw.Harris.Rules.GameRooms.appeal_clock_at_most_77],
@@ -528,16 +542,16 @@ def s23to29 : List Norm := [
     act := "shall be provided an opportunity to present evidence, cross-examine witnesses, and be represented by legal counsel" },
   { id := "28C.2.3.c.evidence", src := s a23 [3], kind := .construction,
     act := "the formal rules of evidence do not apply at the hearing" },
-  { id := "28C.2.3.d.reporter", src := s a23 [4], kind := .obligation, who := applicantOrHolder,
+  { id := "28C.2.3.d.reporter", lest := sec2L, src := s a23 [4], kind := .obligation, who := applicantOrHolder,
     act := "provide a court reporter and an interpreter if necessary for the hearing before the hearing examiner" },
-  { id := "28C.2.3.e.present", src := s a23 [5], kind := .obligation, who := applicantOrHolder,
+  { id := "28C.2.3.e.present", lest := "28C.2.3.e.absent" :: sec2L, src := s a23 [5], kind := .obligation, who := applicantOrHolder,
     act := "be present in person at the hearing" },
   { id := "28C.2.3.e.absent", src := s a23 [5], kind := .penalty, who := applicantOrHolder,
     act := "not being present in person at the hearing: the Game Room permit shall automatically be denied or revoked",
     sanctions := [.denyPermit, .revokePermit] },
   { id := "28C.2.3.f.power", src := s a23 [6], kind := .power, who := examiner,
     act := "uphold or reverse the denial, suspension, or revocation of a Game Room permit" },
-  { id := "28C.2.3.f.order", src := s a23 [6], kind := .deadline, who := examiner,
+  { id := "28C.2.3.f.order", hence := ["28C.2.3.i.appeal"], src := s a23 [6], kind := .deadline, who := examiner,
     act := "issue a written order based on his or her determination",
     timing := [.within (qty 21 .day) "the hearing"],
     model := [``TxLaw.Harris.Rules.GameRooms.orderDays] },
@@ -566,7 +580,7 @@ def s23to29 : List Norm := [
     refs := [.ext "Section 2001.174 of the Texas Local Government Code", .state .GV "2001.174"],
     issues := [.dangling "the Local Government Code has no § 2001.174; the substantial evidence rule is Government Code § 2001.174"] },
   -- § 2.4
-  { id := "28C.2.4.lost", src := s a24 [1], kind := .prohibition, who := gameRoom,
+  { id := "28C.2.4.lost", lest := ["28C.2.8.civil", "28C.2.8.classA"] ++ sec2L, src := s a24 [1], kind := .prohibition, who := gameRoom,
     act := "operate during the pendency of the appeal to the district court",
     cond := [.fact "the Applicant's or permit holder's appeal to the hearing examiner for revocation or suspension is unsuccessful"],
     model := [``TxLaw.Harris.Rules.GameRooms.mayOperatePendingCourt, ``TxLaw.Harris.Rules.GameRooms.loser_never_operates] },
@@ -575,7 +589,7 @@ def s23to29 : List Norm := [
     cond := [.fact "the Applicant's or permit holder's appeal to the hearing examiner for revocation or suspension is successful"],
     model := [``TxLaw.Harris.Rules.GameRooms.mayOperatePendingCourt],
     issues := [.differs (.county 28 a24 [1]) "D246" "\"successful\" for \"unsuccessful\" and \"may resume operation and may\" for \"shall not\""] },
-  { id := "28C.2.4.denial", src := s a24 [3], kind := .prohibition, who := gameRoom,
+  { id := "28C.2.4.denial", lest := ["28C.2.8.civil", "28C.2.8.classA"] ++ sec2L, src := s a24 [3], kind := .prohibition, who := gameRoom,
     act := "operate pending an appeal for denial of a Game Room permit to the district court",
     model := [``TxLaw.Harris.Rules.GameRooms.mayOperatePendingCourt, ``TxLaw.Harris.Rules.GameRooms.denial_winner_cannot_operate],
     issues := [.ambiguous "applies whoever won before the hearing examiner, so an Applicant who won a denial appeal still may not operate while the County appeals"] },
@@ -588,7 +602,7 @@ def s23to29 : List Norm := [
     act := "the reapplication will be considered a new application in regard to the application timelines and fee established in Subsection 2.1 and for the distance requirements set forth in Subsection 3.9",
     refs := [.county 28 a21, s39] },
   -- § 2.6
-  { id := "28C.2.6.renew", src := s a26 [1], kind := .permission, who := .role "permit holder",
+  { id := "28C.2.6.renew", hence := ["28C.2.6.receipt"], src := s a26 [1], kind := .permission, who := .role "permit holder",
     act := "renew a permit for the following year by filing a completed application for the permit with the Game Room Permit Administrator and paying the applicable fee set forth in these Regulations",
     timing := [.opensBefore (qty 60 .day) "expiration of the current permit"],
     model := [``TxLaw.Harris.Rules.GameRooms.inRenewalWindow, ``TxLaw.Harris.Rules.GameRooms.renewal_window] },
@@ -635,7 +649,7 @@ def s23to29 : List Norm := [
     sanctions := [.discretionary .denyPermit, .discretionary .suspendPermit, .discretionary .revokePermit],
     gloss := "grounds for denial, suspension, or revocation of a Game Room permit" },
   -- § 2.9
-  { id := "28C.2.9.comply", src := s "2.9_Effect" [1], kind := .obligation,
+  { id := "28C.2.9.comply", lest := sec2L, src := s "2.9_Effect" [1], kind := .obligation,
     who := .eachOf ([applicant, owner, operator] ++ gameRoomStaff),
     act := "meet and comply with all requirements of all applicable law(s)",
     model := [``TxLaw.Harris.Rules.GameRooms.compliesWithOtherLaw] },
@@ -680,8 +694,8 @@ def s31 : List Norm := [
   groundsN "3.1" a31 8]
 
 def s32 : List Norm := [
-  dutyN "3.2" a32 1,
-  { id := "28C.3.2.sign", src := s a32 [2, 3, 4], kind := .standard, who := gameRoom,
+  { (dutyN "3.2" a32 1) with lest := subL "3.2" },
+  { id := "28C.3.2.sign", lest := subL "3.2", src := s a32 [2, 3, 4], kind := .standard, who := gameRoom,
     act := "have each outside door marked with a sign that reads \"GAME ROOM\" in four inch or larger block lettering and is legible and visible at all times from a distance of 25 feet from the outside door",
     vals := [⟨"block lettering height", .ge (qty 4 .inch)⟩, ⟨"legible and visible from", .eq (qty 25 .foot)⟩],
     model := [``TxLaw.Harris.Rules.GameRooms.signComplies] },
@@ -695,11 +709,11 @@ def s32 : List Norm := [
   groundsN "3.2" a32 8 [refused a31 8 "D248" "3.2"]]
 
 def s33 : List Norm := [
-  dutyN "3.3" a33 1 [refused a32 1 "D249" "3.3"],
-  { id := "28C.3.3.doors", src := s a33 [2], kind := .standard, who := gameRoom,
+  { (dutyN "3.3" a33 1 [refused a32 1 "D249" "3.3"]) with lest := subL "3.3" },
+  { id := "28C.3.3.doors", lest := subL "3.3", src := s a33 [2], kind := .standard, who := gameRoom,
     act := "provide doors that are readily accessible without the use of a key, special knowledge, or effort during business hours or any other hours of operation",
     model := [``TxLaw.Harris.Rules.GameRooms.s3_3_complies] },
-  { id := "28C.3.3.codes", src := s a33 [3], kind := .obligation, who := .anyOf [gameRoom, .role "commercial establishment"],
+  { id := "28C.3.3.codes", lest := subL "3.3", src := s a33 [3], kind := .obligation, who := .anyOf [gameRoom, .role "commercial establishment"],
     act := "comply with all construction and fire codes",
     refs := [.ext "construction and fire codes"],
     model := [``TxLaw.Harris.Rules.GameRooms.s3_3_complies] },
@@ -710,10 +724,10 @@ def s33 : List Norm := [
     issues := [.gap "\"court-approved\" does not say which court approves the fees"] },
   { id := "28C.3.3.enforced", src := s a33 [4], kind := .record,
     act := "all construction and fire code regulations will be strictly enforced" },
-  { id := "28C.3.3.access", src := s a33 [4], kind := .obligation, who := gameRoom, whom := some fireOfficial,
+  { id := "28C.3.3.access", lest := subL "3.3", src := s a33 [4], kind := .obligation, who := gameRoom, whom := some fireOfficial,
     act := "provide any Fire Safety Official with immediate access to the premises at all times",
     model := [``TxLaw.Harris.Rules.GameRooms.s3_3_complies] },
-  { id := "28C.3.3.locks", src := s a33 [5], kind := .prohibition, who := gameRoom,
+  { id := "28C.3.3.locks", lest := subL "3.3", src := s a33 [5], kind := .prohibition, who := gameRoom,
     act := "use electronic locks to prevent entry during business hours",
     model := [``TxLaw.Harris.Rules.GameRooms.s3_3_complies, ``TxLaw.Harris.Rules.GameRooms.electronic_lock_violates] },
   civilN "3.3" a33 6 [.eachDaySeparate] [d250 "3.3"],
@@ -721,13 +735,13 @@ def s33 : List Norm := [
   groundsN "3.3" a33 8 [refused a31 8 "D248" "3.3"]]
 
 def s34 : List Norm := [
-  dutyN "3.4" a34 1 [refused a32 1 "D249" "3.4"],
-  { id := "28C.3.4.windows", src := s a34 [2], kind := .standard, who := gameRoom,
+  { (dutyN "3.4" a34 1 [refused a32 1 "D249" "3.4"]) with lest := subL "3.4" },
+  { id := "28C.3.4.windows", lest := subL "3.4", src := s a34 [2], kind := .standard, who := gameRoom,
     act := "provide at least one window in the front of the building and at least one other window on one other side meeting the criteria set forth in Subsection (c), allowing a clear and unobstructed view of all machines described in Subsection 1.4(a)(1)-(2) located in the Game Room",
     vals := [⟨"windows in the front of the building", .ge (qty 1 .count)⟩, ⟨"windows on one other side", .ge (qty 1 .count)⟩],
     refs := [machines, .norm "28C.3.4.display"],
     model := [``TxLaw.Harris.Rules.GameRooms.windowsComply] },
-  { id := "28C.3.4.display", src := s a34 [3, 4, 5, 6, 7], kind := .prohibition, who := .anyPerson,
+  { id := "28C.3.4.display", lest := subL "3.4", src := s a34 [3, 4, 5, 6, 7], kind := .prohibition, who := .anyPerson,
     act := "exhibit or display, or permit to be exhibited or displayed, for commercial use any machine described in Subsection 1.4(a)(1)-(2) in a Game Room",
     except := [.all [.fact "the required transparent walls or windows of the Game Room are located on at least two sides of the Game Room, and each machine located therein is visible through such walls or windows",
                      .cmp "height of the lowest point of the walls or windows above the adjacent sidewalk or ground level" (.le (qty 4 .foot)),
@@ -737,9 +751,9 @@ def s34 : List Norm := [
     model := [``TxLaw.Harris.Rules.GameRooms.windowsComply, ``TxLaw.Harris.Rules.GameRooms.windows_at_least_four_feet_tall],
     issues := [.ambiguous "\"at the highest point are at least eight feet higher than the adjacent sidewalk\" read as at least eight feet above it",
                .ambiguous "\"at least two sides\" here, but (b) asks for the front and \"one other side\""] },
-  { id := "28C.3.4.glass", src := s a34 [8], kind := .standard, who := gameRoom,
+  { id := "28C.3.4.glass", lest := subL "3.4", src := s a34 [8], kind := .standard, who := gameRoom,
     act := "provide transparent uncovered glass in each exterior Game Room window or door" },
-  { id := "28C.3.4.cover", src := s a34 [9], kind := .prohibition, who := .anyPerson,
+  { id := "28C.3.4.cover", lest := subL "3.4", src := s a34 [9], kind := .prohibition, who := .anyPerson,
     act := "cover or tint a Game Room window or door, or otherwise block a window or door so as to obscure the view of any machine described in Subsection 1.4(a)(1)-(2) located in a Game Room, or the interior of the location from a sidewalk through a Game Room window or door",
     refs := [machines] },
   civilN "3.4" a34 10 [.eachDaySeparate] [d250 "3.4"],
@@ -752,8 +766,8 @@ def s34 : List Norm := [
   groundsN "3.4" a34 13 [refused a31 8 "D248" "3.4"]]
 
 def s35 : List Norm := [
-  dutyN "3.5" a35 1 [refused a32 1 "D249" "3.5"],
-  { id := "28C.3.5.hours", src := s a35 [2], kind := .standard, who := gameRoom,
+  { (dutyN "3.5" a35 1 [refused a32 1 "D249" "3.5"]) with lest := subL "3.5" },
+  { id := "28C.3.5.hours", lest := subL "3.5", src := s a35 [2], kind := .standard, who := gameRoom,
     act := "operate only between the hours of 8 a.m. and 10 p.m.",
     timing := [.daily (.clock 800) (.clock 2200)],
     model := [``TxLaw.Harris.Rules.GameRooms.opens, ``TxLaw.Harris.Rules.GameRooms.closes,
@@ -771,8 +785,8 @@ def s35 : List Norm := [
   groundsN "3.5" a35 6 [refused a31 8 "D248" "3.5"]]
 
 def s36 : List Norm := [
-  dutyN "3.6" a36 1 [refused a32 1 "D249" "3.6"],
-  { id := "28C.3.6.display", src := s a36 [2], kind := .obligation, who := gameRoom,
+  { (dutyN "3.6" a36 1 [refused a32 1 "D249" "3.6"]) with lest := subL "3.6" },
+  { id := "28C.3.6.display", lest := subL "3.6", src := s a36 [2], kind := .obligation, who := gameRoom,
     act := "post or display a current Game Room permit in plain sight in a common area accessible to the public without having to enter into a controlled area of the business",
     model := [``TxLaw.Harris.Rules.GameRooms.s3_6_complies] },
   civilN "3.6" a36 3 [.eachDaySeparate] [d250 "3.6"],
@@ -780,26 +794,26 @@ def s36 : List Norm := [
   groundsN "3.6" a36 5 [refused a31 8 "D248" "3.6"]]
 
 def s37 : List Norm := [
-  dutyN "3.7" a37 1 [refused a32 1 "D249" "3.7"],
-  { id := "28C.3.7.employee", src := s a37 [2, 3], kind := .obligation, who := gameRoom, whom := some anyInspector,
+  { (dutyN "3.7" a37 1 [refused a32 1 "D249" "3.7"]) with lest := subL "3.7" },
+  { id := "28C.3.7.employee", lest := subL "3.7", src := s a37 [2, 3], kind := .obligation, who := gameRoom, whom := some anyInspector,
     act := "maintain onsite, and produce for inspection, a record for each employee that contains the name, address, date of birth, state identification number or social security number, job function, W-2 or W-4 form, a copy of application for work with the Game Room, a copy of the I-9 filed as part of Employment Eligibility Verification for the Department of Homeland Security, and a photograph of the employee",
     model := [``TxLaw.Harris.Rules.GameRooms.employeeFields, ``TxLaw.Harris.Rules.GameRooms.employeeRecordComplete] },
-  { id := "28C.3.7.register", src := s a37 [2, 4], kind := .obligation, who := gameRoom, whom := some anyInspector,
+  { id := "28C.3.7.register", lest := subL "3.7", src := s a37 [2, 4], kind := .obligation, who := gameRoom, whom := some anyInspector,
     act := "maintain onsite, and produce for inspection, a daily register that contains the name, date of birth, state identification number or social security number, and job function of each employee present at the establishment that day",
     model := [``TxLaw.Harris.Rules.GameRooms.registerFields, ``TxLaw.Harris.Rules.GameRooms.register_fields_subset] },
-  { id := "28C.3.7.sign", src := s a37 [4], kind := .obligation,
+  { id := "28C.3.7.sign", lest := subL "3.7", src := s a37 [4], kind := .obligation,
     who := .eachOf ([owner, operator] ++ gameRoomStaff),
     act := "sign the daily register with the information required immediately upon entering the Game Room",
     timing := [.upon "entering the Game Room"] },
-  { id := "28C.3.7.tax", src := s a37 [2, 5], kind := .obligation, who := gameRoom, whom := some anyInspector,
+  { id := "28C.3.7.tax", lest := subL "3.7", src := s a37 [2, 5], kind := .obligation, who := gameRoom, whom := some anyInspector,
     act := "maintain onsite, and produce for inspection, a copy of the Harris County and State of Texas tax record forms detailing each machine found on the premises by name of manufacturer, serial number, type of machine, the serial number of the State of Texas Tax stamp with the year of expiration of each tax stamp required, the Harris County Tax Stamp with the year of expiration of each tax stamp required, and the name of the individual(s) or entities that own, receive profits from, and have registered the machine in their name with the Texas Comptroller, with a brief description of their ownership and financial interest in the machine, in a spread sheet format",
     model := [``TxLaw.Harris.Rules.GameRooms.MachineRecord.complete] },
-  { id := "28C.3.7.keep", src := s a37 [6], kind := .deadline, who := gameRoom,
+  { id := "28C.3.7.keep", lest := subL "3.7", src := s a37 [6], kind := .deadline, who := gameRoom,
     act := "preserve the daily register required by Subsection (b)(2)",
     timing := [.through (qty 90 .day) "the date the register was made"],
     refs := [.norm "28C.3.7.register"],
     model := [``TxLaw.Harris.Rules.GameRooms.registerMustBeKept] },
-  { id := "28C.3.7.access", src := s a37 [6], kind := .obligation, who := gameRoom, whom := some anyInspector,
+  { id := "28C.3.7.access", lest := subL "3.7", src := s a37 [6], kind := .obligation, who := gameRoom, whom := some anyInspector,
     act := "maintain the register at the Game Room, accessible by any Person on duty at the Game Room, and make it available to any Peace Officer, Fire Safety Official, and/or designated County Employee upon request" },
   civilN "3.7" a37 7 [.eachSeparate "record required under § 3.7 that is missing and/or is deficient",
                       .eachSeparate "day the record is missing and/or is deficient"]

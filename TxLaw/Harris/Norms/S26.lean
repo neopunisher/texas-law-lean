@@ -351,6 +351,7 @@ def sec324 : List Norm := [
   { id := "38.324.5.report", src := s324 [11], kind := .obligation, who := .inferred (.role "occupancy conducting operations under Section 324"),
     act := "prepare a technical opinion and report complying with Section 104.8.2 to evaluate the fire and explosion risks of research, testing, manufacturing and recycling and to make recommendations, including the necessary mitigation measures for all identified risks and for the fire and explosion protection design basis",
     refs := [r104 [18]], model := [``TxLaw.Harris.Rules.FireCode3.s324Complies],
+    hence := ["38.324.5.submit"],
     issues := [.gap "the text is passive (\"shall be prepared\", \"shall be submitted\"); the actor is inferred as the occupancy conducting the operations"] },
   { id := "38.324.5.submit", src := s324 [11], kind := .procedure, who := .inferred (.role "occupancy conducting operations under Section 324"), whom := some fco,
     act := "submit the technical report to the fire code official for approval",
@@ -571,7 +572,8 @@ def sec403 : List Norm := [
   { id := "38.404.3.review", src := s404 [2], kind := .deadline,
     act := "review or update fire safety, evacuation and lockdown plans annually or as necessitated by changes in staff assignments, occupancy, commodity storage or the physical arrangement of the building",
     timing := [.every (qty 1 .year), .upon "changes in staff assignments, occupancy, commodity storage or the physical arrangement of the building"],
-    model := [``TxLaw.Harris.Rules.FireCode3.planReviewMonths] },
+    model := [``TxLaw.Harris.Rules.FireCode3.planReviewMonths],
+    hence := ["38.404.3.submit"] },
   { id := "38.404.3.submit", src := s404 [2], kind := .procedure, whom := some fco,
     act := "submit revised plans to the fire code official for review" }]
 
@@ -872,7 +874,8 @@ def ch5 : List Norm := [
   amend "38.5.amend.510.6.1" (s5 [61]) "amends Section 510.6.1 of the Fire Code" [ifc "510.6.1"],
   { id := "38.510.6.1.annual", src := s5 [62], kind := .deadline, who := .role "owner of the building or owner's authorized agent",
     act := "have the in-building, two-way emergency responder communication enhancement system inspected and tested annually, or where structural changes occur, including additions or remodels that could materially change the original field performance tests",
-    timing := [.every (qty 1 .year), .upon "structural changes, additions or remodels that could materially change the original field performance tests"] },
+    timing := [.every (qty 1 .year), .upon "structural changes, additions or remodels that could materially change the original field performance tests"],
+    hence := ["38.510.6.1.report"] },
   { id := "38.510.6.1.tests", src := s5 [62, 63, 64, 66], kind := .standard,
     act := "testing consists of: the in-building coverage test described in Section 510.5.4; testing signal boosters to verify that the gain is the same as at initial installation and acceptance or set to optimize performance; checking all active components to verify operation within the manufacturer's specifications",
     refs := [ifc "510.5.4"] },
