@@ -832,6 +832,59 @@ The tools for this are `tools/harris_shards.py` (`build`, `show <id>`, `lean <id
 Lean checks the structure and the coverage, not the reading. A norm can still
 misstate its clause, so the same caveat as for the rules blocks applies.
 
+#### In L4's terms
+
+The deontic part of the schema follows L4's
+[regulative rules](https://legalese.com/l4/reference/regulative), and
+`TxLaw/Harris/L4.lean` states the correspondence. `Norm.toL4With` writes each duty, prohibition and permission as an L4 rule, following the links between norms.
+
+| L4 | Norm |
+|---|---|
+| [`PARTY`](https://legalese.com/l4/reference/regulative/PARTY) | `who` |
+| [`MUST`](https://legalese.com/l4/reference/regulative/PARTY#must) | `obligation` (3,184 norms), `deadline` (450), `standard` (2,808) |
+| [`SHANT` / `MUST NOT`](https://legalese.com/l4/reference/regulative/PARTY#shant-and-must-not) | `prohibition` (802) |
+| [`MAY`](https://legalese.com/l4/reference/regulative/PARTY#may) | `permission` (605) |
+| [`IF ... THEN rule ELSE FULFILLED`](https://legalese.com/l4/reference/regulative/consequences) | `cond`, `except` |
+| [`WITHIN`](https://legalese.com/l4/reference/regulative/consequences#within) | `Timing.within`, or a `within` link to a `deadline` norm |
+| [`HENCE`](https://legalese.com/l4/reference/regulative/consequences#hence-and-lest) | `hence` links to the next step |
+| [`LEST BREACH ... BECAUSE`](https://legalese.com/l4/reference/regulative/BECAUSE) | `sanctions`, or `lest` links to `penalty`, `ground` or duty norms |
+| [`RAND`](https://legalese.com/l4/reference/regulative/consequences#rand-and-ror) | several `hence` or `lest` rules |
+
+The code usually puts a sanction in a clause of its own ("a person who violates this order commits a Class C misdemeanor"). So the `within`, `lest` and `hence` links (BRIEF.md section 4b) tie a duty to the clauses that complete it. Lean checks that every link names a norm of the same shard, of a kind that fits. Agents added the links shard by shard from the text, under the same rules as the rest of the norm layer:
+
+| Of 7,849 rules | before the links | with them |
+|---|---|---|
+| with a `WITHIN` | 284 | 315 |
+| with a `LEST` | 16 | 1,657 |
+| with a `HENCE` | 0 | 446 |
+
+A rule with its links followed:
+
+```l4
+-- 5.8.1.register: Harris County Code ch. 5, Sec_8_Regulations_For_Dangerous_Dogs
+PARTY `person who owns or has custody or control of a dangerous dog`
+MUST `register the dangerous dog with HCPH VPH`
+WITHIN 30  -- days after the person learns that he or she owns or has custody or control of a dangerous dog
+HENCE
+  PARTY `person who owns or has custody or control of a dangerous dog`
+  MUST `upon registration the dangerous dog is issued a tag, which must be displayed on the animal at all times`
+  LEST BREACH BY `person who owns or has custody or control of a dangerous dog` BECAUSE "graded offense; injunction; contempt; each day a separate violation"
+  RAND
+  ...
+LEST BREACH BY `person who owns or has custody or control of a dangerous dog` BECAUSE "graded offense; injunction; contempt; each day a separate violation"
+```
+
+What does not carry over:
+
+- **The output is not checked by L4.** Parties, actions and conditions are quoted names, not `DECLARE`d types.
+- **Deadlines start at different points.** L4's `WITHIN` counts from when the rule becomes active. A norm's `within` counts from a named event, so the event is kept in a comment.
+- **Whose breach a penalty reaches is a reading.** The links follow the penalty's words ("a person who operates ..."). They leave out county officials' duties unless the text sanctions them. A sanction in another shard is recorded as a `.gap` issue, not a link (170 norms).
+- **Some kinds carry no links.** Undertakings, eligibility rules and procedures carry none, and L4 has no separate modal for a power (its `MAY` is a liberty).
+
+`TxLaw/Rules/GV/CodeConstructionWords.lean` maps Gov't Code § 311.016 the same
+way: "shall" is `MUST`, "may not" is `SHANT`, "may" is `MAY`. A statute's
+"must" states a condition precedent, which is not L4's `MUST`.
+
 ### Rules blocks
 
 `TxLaw/Harris/Rules/`: 120 blocks covering every chapter. Each is written

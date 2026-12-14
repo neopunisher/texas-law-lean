@@ -453,11 +453,12 @@ def fireExecution : List Norm := [
     (who := .role "manufacturer's authorized representative")
     (model := [``BuildingsFireAlarm.Installation.complies]),
   -- 3.02
-  imp "16720.3.02.test" (fTD [1])
+  { imp "16720.3.02.test" (fTD [1])
     "after completion of system installation, perform final tests and adjustments on the system by specially trained personnel in the direct employ of the fire alarm system manufacturer"
     (cond := [.fact "system installation is complete"])
     (model := [``BuildingsFireAlarm.Testing.complies])
-    (issues := [.typo "'Testing: completion of system installation' lacks 'After' (present in § 16727 3.02)"]),
+    (issues := [.typo "'Testing: completion of system installation' lacks 'After' (present in § 16727 3.02)"])
+    with hence := ["16720.3.02.results"] },
   imp "16720.3.02.results" (fTD [1])
     "submit copies of certified test results to the Architect for review"
     (vals := [⟨"copies of certified test results", .eq (qty 4 .count)⟩])
@@ -981,9 +982,10 @@ def basPart1b : List Norm := [
     (cond := [.fact "within the warranty period required by the Contract Documents, work is found defective or not in accordance with them"])
     (timing := [.other "promptly after receipt of a written notice from Harris County to do so"])
     (model := [``BuildingsAutomationGeneral.mustCorrectUnderWarranty]),
-  nm "17903.1.05.warranty.notice" .obligation (bGC [5])
+  { nm "17903.1.05.warranty.notice" .obligation (bGC [5])
     "give notice promptly after discovery of the condition"
-    (who := .county) (whom := some ctr) (timing := [.other "promptly after discovery of the condition"]),
+    (who := .county) (whom := some ctr) (timing := [.other "promptly after discovery of the condition"])
+    with hence := ["17903.1.05.warranty.correct"] },
   nm "17903.1.05.schedule" .obligation (bGC [7])
     "coordinate any necessary changes in work scheduling with Harris County to minimize disruption"
     (who := ctr) (model := [``BuildingsAutomationGeneral.Coordination.complies]),

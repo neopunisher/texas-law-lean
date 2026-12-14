@@ -227,6 +227,7 @@ def nFigures : List Norm := [
     act := "notify the Engineering Division when the maintenance contract is transferred from one maintenance company to another",
     cond := [.fact "the system uses a proprietary, secondary, or non-standard treatment system"],
     model := [``TxLaw.Harris.Rules.BuildingOSSFOperations2.affidavitKept],
+    lest := ["F2.hc.breach"],
     issues := [.typo "\"maintenance contact\" for \"maintenance contract\""] },
   { id := "F2.hc.breach", src := fig2 [36], kind := .penalty,
     act := "failure to abide by the affidavit's conditions constitutes a violation of the Revised Rules of Harris County, Texas for On-site Sewerage Facilities",

@@ -245,11 +245,11 @@ def ch44C : List Norm := [
     refs := [.ext "Texas Statute"],
     model := [``TxLaw.Harris.Rules.TaxSale.closeAfterLateBid, ``TxLaw.Harris.Rules.TaxSale.no_overtime],
     issues := [.dangling "\"Per Texas Statute\": no statute is cited"] },
-  { id := "44C.bid.highest", src := bid [20], kind := .obligation, who := .inferred .constable,
+  { id := "44C.bid.highest", hence := ["44C.bid.pay48"], src := bid [20], kind := .obligation, who := .inferred .constable,
     act := "sell the properties offered at the current month's tax sale to the highest bidder",
     model := [``TxLaw.Harris.Rules.TaxSale.winner],
     issues := [.gap "passive voice (\"shall be sold\"): who sells is not said; read as the constables, since the Introduction has each Constable Precinct conduct its own auction"] },
-  { id := "44C.bid.pay48", src := bid [21], kind := .deadline, who := winning,
+  { id := "44C.bid.pay48", lest := ["44C.bid.rule652", "44C.post.breach"], hence := ["44C.post.deed"], src := bid [21], kind := .deadline, who := winning,
     act := "pay in full for each property",
     timing := [.within (qty 48 .hour) "the close of the auction"],
     model := [``TxLaw.Harris.Rules.TaxSale.balancePaidOnTime, ``TxLaw.Harris.Rules.TaxSale.balance_boundary] },
@@ -380,7 +380,7 @@ def ch48A : List Norm := [
   -- I
   { id := "48A.I.commit", src := src 48 "I_Policy_Statement" [1], kind := .purpose, who := .county,
     act := "Harris County is committed to lawful and ethical behavior in all of its activities" },
-  { id := "48A.I.comply", src := src 48 "I_Policy_Statement" [1], kind := .obligation,
+  { id := "48A.I.comply", lest := ["48A.IX.employee", "48A.IX.official"], src := src 48 "I_Policy_Statement" [1], kind := .obligation,
     who := staff, cond := [.fact "the official, employee or affiliated party conducts business with or on behalf of Harris County"],
     act := "act in accordance with this Code of Conduct, the Harris County Personnel Policies & Procedures, and all applicable local, state, and federal laws and regulations",
     refs := [.ext "Harris County Personnel Policies & Procedures"],
@@ -425,7 +425,7 @@ def ch48A : List Norm := [
     (model := [``TxLaw.Harris.Rules.PersonnelConduct.isReportingParty]),
   def2 "48A.II.reportingService" [13] "Reporting Service" "Harris County's third-party reporting service provider",
   -- III
-  { id := "48A.III.avoid", src := src 48 "III_Conflicts_Of_Interest" [1], kind := .obligation,
+  { id := "48A.III.avoid", lest := ["48A.IX.employee", "48A.IX.official"], src := src 48 "III_Conflicts_Of_Interest" [1], kind := .obligation,
     who := .eachOf [official, employee],
     act := "avoid any activity that creates a real or apparent conflict of interest",
     model := [``TxLaw.Harris.Rules.PersonnelConduct.violatesPartIII] },
@@ -437,7 +437,7 @@ def ch48A : List Norm := [
               ``TxLaw.Harris.Rules.PersonnelConduct.any_holder_conflicts],
     issues := [.gap "\"immediate family\" and \"partner\" are not defined"] },
   -- Federal and State Law Compliance
-  { id := "48A.fed.grant", src := src 48 "Federal_And_State_Law_Compliance" [1], kind := .prohibition,
+  { id := "48A.fed.grant", lest := ["48A.IX.employee", "48A.IX.official"], src := src 48 "Federal_And_State_Law_Compliance" [1], kind := .prohibition,
     who := staff,
     act := "participate in the selection, award, or administration of a contract or subcontract supported by grant funds",
     cond := [.fact "a real or apparent conflict of interest exists"],
@@ -451,7 +451,7 @@ def ch48A : List Norm := [
               ``TxLaw.Harris.Rules.PersonnelConduct.procurement_standard_title_mismatch],
     issues := [.typo "\"24 C.F.R. Section 200.318, General Procurement Standards\": the General Procurement Standards are 2 C.F.R. 200.318 (Title 2, Part 200, which Part I.A names)"] },
   -- IV
-  { id := "48A.IV.A.gifts", src := gifts [1], kind := .prohibition, who := giftTakers, whom := some affiliated,
+  { id := "48A.IV.A.gifts", lest := ["48A.IX.employee", "48A.IX.official"], src := gifts [1], kind := .prohibition, who := giftTakers, whom := some affiliated,
     act := "solicit or accept gratuities, favors, or anything of monetary value from affiliated parties, even if it is not in exchange for an exercise of the official's or employee's discretion",
     except := [.ref (.norm "48A.IV.A.under50"), .ref (.norm "48A.IV.A.promo"), .ref (.norm "48A.IV.A.food"),
                .ref (.norm "48A.IV.A.discounts"), .ref (.norm "48A.IV.A.meals"), .ref (.norm "48A.IV.A.penal")],
@@ -462,7 +462,7 @@ def ch48A : List Norm := [
     (vals := [⟨"value of the gift", .lt (usd 50)⟩])
     (model := [``TxLaw.Harris.Rules.PersonnelConduct.giftThresholdCents, ``TxLaw.Harris.Rules.PersonnelConduct.countyException,
                ``TxLaw.Harris.Rules.PersonnelConduct.fifty_dollar_line]),
-  { id := "48A.IV.A.cash", src := gifts [1, 2], kind := .prohibition, who := giftTakers, whom := some affiliated,
+  { id := "48A.IV.A.cash", lest := ["48A.IX.employee", "48A.IX.official"], src := gifts [1, 2], kind := .prohibition, who := giftTakers, whom := some affiliated,
     act := "solicit or accept cash, gift cards, loans or negotiable instruments from affiliated parties, which are ALWAYS prohibited",
     model := [``TxLaw.Harris.Rules.PersonnelConduct.alwaysProhibited, ``TxLaw.Harris.Rules.PersonnelConduct.small_gift_card_barred,
               ``TxLaw.Harris.Rules.PersonnelConduct.cash_always_vs_penal_exception, ``TxLaw.Harris.Rules.PersonnelConduct.gift_card_county_stricter],
