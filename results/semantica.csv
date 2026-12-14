@@ -1,0 +1,792 @@
+file,line,def,verdict,quote,lean,semantica,counterexample
+TxLaw/Rules/AG/AgCivilPenaltySplitTemplate.lean,122,c2_applies,NOT_GROUNDED,suits first instituted by a local government or governments,r.localFirst > 0,(suits_first_instituted_local ∨ governments),
+TxLaw/Rules/AG/InspectionFeeLatePenalties.lean,114,s63_072_a1,NOT_GROUNDED,quarterly if the total amount of inspection fees in a year is $100 or more,total ≥ 10000,quarterly_if_total_amount,
+TxLaw/Rules/AG/InspectionFeeLatePenalties.lean,118,s63_072_a2,NOT_GROUNDED,annually if the total amount of inspection fees in a year is less than $100,total < 10000,annually_if_total_amount,
+TxLaw/Rules/AG/InspectionFeeLatePenalties.lean,170,s141_072_a,NOT_GROUNDED,generating $100 or more during a license year in tonnage fees,f.tonnage ≥ 10000,generating_more_during_license,
+TxLaw/Rules/AG/InspectionFeeLatePenalties.lean,174,s141_072_b,NOT_GROUNDED,producing less than $100 a license year in tonnage fees,f.tonnage < 10000,producing_less_than_license,
+TxLaw/Rules/AL/AlcoholExciseTaxes.lean,155,a,NOT_GROUNDED,first sale of vinous liquor that does not contain over 14 percent of alcohol by volume,w.abv ≤ 1400,first_sale_vinous_liquor,
+TxLaw/Rules/AL/AlcoholExciseTaxes.lean,163,b,NOT_GROUNDED,vinous liquor that contains more than 14 percent of alcohol by volume,w.abv > 1400,vinous_liquor_contains_more,
+TxLaw/Rules/AL/FurnishingAlcoholAndDramShop.lean,183,minor,VERIFIED,'minor' means a person under 21 years of age,age < 21,(age < 21 ∧ minor_means),boundary mutations refuted: 1/1
+TxLaw/Rules/AL/FurnishingAlcoholAndDramShop.lean,189,adult,REFUTED,An adult 21 years of age or older,age ≥ 18,(age ≥ 21 ∧ adult),"{""age"": 18}"
+TxLaw/Rules/AL/FurnishingAlcoholAndDramShop.lean,252,d1A,UPSTREAM_BUG,for not less than 20 or more than 40 hours,hours ≥ 20 ∧ hours ≤ 40,,
+TxLaw/Rules/AL/FurnishingAlcoholAndDramShop.lean,300,c03,VERIFIED,provides the exclusive cause of action for providing an alcoholic beverage to a person 18 years of age or older,f.recipientAge ≥ 18,(age ≥ 18 ∧ provides_exclusive_cause_action),boundary mutations refuted: 1/1
+TxLaw/Rules/AL/MinorAlcoholOffenses.lean,163,minor,VERIFIED,'minor' means a person under 21 years of age,age < 21,(age < 21 ∧ minor_means),boundary mutations refuted: 1/1
+TxLaw/Rules/AL/MinorAlcoholOffenses.lean,327,d2C,NOT_GROUNDED,previously convicted twice or more,n ≥ 2,(previously_convicted_twice ∨ more),
+TxLaw/Rules/BC/BreachNotice.lean,298,mustNotifyConsumerReportingAgencies,NOT_GROUNDED,at one time,notifiedAtOneTime > 10000,one_time,
+TxLaw/Rules/BC/DataBrokers.lean,197,child,NOT_GROUNDED,Child,age < 13,child,
+TxLaw/Rules/BC/DataBrokers.lean,230,manyIndividuals,NOT_GROUNDED,"of more than 50,000 individuals",b.indirectDataRevenue > 0 ∧ b.individuals > 50000,more_than_individuals,
+TxLaw/Rules/BC/TelephoneSolicitation.lean,327,serviceFirmExempt,NOT_GROUNDED,under this section,yearsUnderName ≥ 3 ∧ exemptContractPercent ≥ 75,under_section,
+TxLaw/Rules/BC/TelephoneSolicitation.lean,369,initialRegistrationTimely,NOT_GROUNDED,before the 10th working day before the date the organization begins telephone solicitation,filedWorkingDaysBeforeStart > 10,before_th_working_day,
+TxLaw/Rules/BO/ShareholderMeetingNotice.lean,254,c6101,NOT_GROUNDED,for a period of not longer than 60 days,cl.len ≤ 60,period_longer_than_days,
+TxLaw/Rules/CN/BillOfRightsAndProperty.lean,156,filingFeeViolates,NOT_GROUNDED,Regardless of its size,toGeneralRevenue > 0,regardless_size,
+TxLaw/Rules/CN/OfficeQualifications.lean,146,state,NOT_GROUNDED,a resident of this State five years next preceding his election,p.stateYears ≥ 5,resident_state_five_years,
+TxLaw/Rules/CN/OfficeQualifications.lean,149,district,NOT_GROUNDED,the last year thereof a resident of the district for which he shall be chosen,d ≥ 1,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/CN/OfficeQualifications.lean,167,state,NOT_GROUNDED,a resident of this State two years next preceding his election,p.stateYears ≥ 2,resident_state_two_years,
+TxLaw/Rules/CN/OfficeQualifications.lean,169,district,NOT_GROUNDED,the last year thereof a resident of the district for which he shall be chosen,d ≥ 1,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/CN/OfficeQualifications.lean,186,state,VERIFIED,resided in this State at least five years immediately preceding his election,p.stateYears ≥ 5,(years ≥ 5 ∧ resided_state_immediately_preceding),boundary mutations refuted: 1/1
+TxLaw/Rules/CN/OfficeQualifications.lean,283,b4,NOT_GROUNDED,resided in the district in which the judge was elected for two years next preceding the election,d ≥ 2,resided_district_judge_elected,
+TxLaw/Rules/CP/AgeVerification.lean,127,isMinor,NOT_GROUNDED,an individual younger than 18 years of age,age < 18,individual_younger_than_years,
+TxLaw/Rules/CP/AgeVerification.lean,443,Gate.refusesUnder18,VERIFIED,to verify that an individual attempting to access the material is 18 years of age or older,g.admitsFromAge ≥ 18,(age ≥ 18 ∧ verify_individual_attempting_access),boundary mutations refuted: 1/1
+TxLaw/Rules/CP/HealthCareLiabilityCaps.lean,130,a,NOT_GROUNDED,"of the physician or health care provider other than a health care institution ... shall be limited to an amount not to exceed $250,000 for each claimant, regardless of the number of",n.providers.sum ≤ 25000000,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/CP/ProportionateResponsibility.lean,169,s001,NOT_GROUNDED,a claimant may not recover damages if his percentage of responsibility is greater than 50 percent,c.claimant > 50,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/CP/ProportionateResponsibility.lean,218,s013b1,NOT_GROUNDED,the percentage of responsibility attributed to the defendant ... is greater than 50 percent,d.pct > 50,percentage_responsibility_attributed_defendant,
+TxLaw/Rules/CP/TheftLiabilityAct.lean,103,s5a,NOT_GROUNDED,a person who has sustained damages resulting from theft may recover,f.actual > 0,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/CR/AppealsArrestAndStrikes.lean,422,s1517a_over48Hours,UPSTREAM_BUG,not later than 48 hours after the person is arrested,m.hours > 48,,
+TxLaw/Rules/CV/ExcursionTrainLiability.lean,186,s4_2,NOT_GROUNDED,in letters that are at least two inches high,letterHeight ≥ 200,letters_least_two_inches,
+TxLaw/Rules/Core.lean,245,isElderly,VERIFIED,a person 65 years of age or older,age ≥ 65,age ≥ 65,boundary mutations refuted: 1/1
+TxLaw/Rules/ED/ClassSizeAndOperatingMinutes.lean,152,op_b,NOT_GROUNDED,may approve,y.calamityLost > 0,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/ED/PublicSchoolAdmission.lean,95,ageFormerA,NOT_GROUNDED,over the age of five years and under the age of 21 years,n ≥ 5 ∧ n < 21,(over_age_five_years ∧ under_age_years),
+TxLaw/Rules/ED/PublicSchoolAdmission.lean,98,ageFormerBC,NOT_GROUNDED,over the age of five years and not over the age of 21 years,n ≥ 5 ∧ n ≤ 21,(over_age_five_years ∧ over_age_years),
+TxLaw/Rules/ED/SchoolAttendance.lean,211,s86_a7,VERIFIED,is at least 16 years of age and is enrolled in a high school diploma program under Chapter 18,p.age ≥ 16,(age ≥ 16 ∧ enrolled_high_school_diploma),boundary mutations refuted: 1/1
+TxLaw/Rules/ED/SchoolAttendance.lean,244,s85_e,NOT_GROUNDED,A person who voluntarily enrolls in school or voluntarily attends school after the person's 19th birthday shall attend school each school day,p.age ≥ 19,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/ED/TeacherContractDeadlines.lean,327,s401_c1_eligible,VERIFIED,anticipates providing less than 180 days of instruction … as indicated by the district's academic calendar,c.calendarDays < 180,(days < 180 ∧ anticipates_providing_instruction_indicated),boundary mutations refuted: 1/1
+TxLaw/Rules/EL/JudicialContributionLimits.lean,231,b2A,NOT_GROUNDED,"if the population of the judicial district is less than 250,000",pop < 250000,if_population_judicial_district,
+TxLaw/Rules/EL/JudicialContributionLimits.lean,235,b2B,UPSTREAM_BUG,"if the population of the judicial district is 250,000 to one million",pop ≥ 250000 ∧ pop ≤ 1000000,,
+TxLaw/Rules/EL/JudicialContributionLimits.lean,238,b2C,UPSTREAM_BUG,if the population of the judicial district is more than one million,pop > 1000000,,
+TxLaw/Rules/EL/JudicialContributionLimits.lean,302,a2_2A,UPSTREAM_BUG,"$75,000, if the population of the judicial district is more than one million",r.population > 1000000,,
+TxLaw/Rules/EL/JudicialContributionLimits.lean,306,a2_2B,UPSTREAM_BUG,"$52,500, if the population of the judicial district is one million or less",r.population ≤ 1000000,,
+TxLaw/Rules/EL/PrimaryFilingFeeAndPetition.lean,120,bigAppealsDistrict,UPSTREAM_BUG,a county with a population of more than 1.2 million is wholly or partly situated,f.largestCountyInAppealsDistrict > 1200000,,
+TxLaw/Rules/EL/PrimaryFilingFeeAndPetition.lean,134,bigWhollyContained,UPSTREAM_BUG,a judicial district wholly contained in a county with a population of more than 1.5 million,f.countyPopulation > 1500000,,
+TxLaw/Rules/EL/PrimaryFilingFeeAndPetition.lean,162,bigCounty,UPSTREAM_BUG,a county with a population of more than 1.5 million,f.countyPopulation > 1500000,,
+TxLaw/Rules/EL/VoterEligibility.lean,123,a1,VERIFIED,is 18 years of age or older,p.ageMonths ≥ 216,age ≥ 18,boundary mutations refuted: 1/1
+TxLaw/Rules/ES/IntestateShares.lean,399,a,NOT_GROUNDED,"who stand in the first or same degree of relationship alone and come into the distribution ... take per capita, which means by persons",d.living ≥ 1,(((stand_first ∨ same_degree_relationship_alone) ∧ come_into_distribution_take) ∧ means_persons),
+TxLaw/Rules/ES/SmallEstateAffidavit.lean,279,s002a1A,NOT_GROUNDED,two disinterested witnesses,f.disinterestedWitnesses ≥ 2,two_disinterested_witnesses,
+TxLaw/Rules/ES/WillFormalitiesAndProbateDeadline.lean,177,s001_1,VERIFIED,is 18 years of age or older,t.age ≥ 18,age ≥ 18,boundary mutations refuted: 1/1
+TxLaw/Rules/ES/WillFormalitiesAndProbateDeadline.lean,210,qualifies,VERIFIED,at least 14 years of age,x.age ≥ 14,age ≥ 14,boundary mutations refuted: 1/1
+TxLaw/Rules/FA/MarriageAndDivorceWaitingPeriods.lean,286,describedBy2013,VERIFIED,at least eight hours,c.hours ≥ 8,hours ≥ 8,boundary mutations refuted: 1/1
+TxLaw/Rules/FI/JudgmentInterest.lean,130,s003_c2,NOT_GROUNDED,the prime rate ... is less than five percent,prime < 500,prime_rate_less_than,
+TxLaw/Rules/FI/JudgmentInterest.lean,133,s003_c3,NOT_GROUNDED,the prime rate ... is more than 15 percent,prime > 1500,prime_rate_more_than,
+TxLaw/Rules/FI/JudgmentInterest.lean,139,s003_c1,NOT_GROUNDED,the prime rate,prime ≥ 500 ∧ prime ≤ 1500,prime_rate,
+TxLaw/Rules/FI/UsuryCeilings.lean,123,s302_001d_when,UPSTREAM_BUG,payment in default for a period of not less than 10 days,l.loanRate ≤ 1000 ∧ l.daysInDefault ≥ 10,,
+TxLaw/Rules/FI/UsuryCeilings.lean,181,s303_009a,NOT_GROUNDED,"If the rate computed ... is less than 18 percent a year, the ceiling is 18 percent a year.",computed < 1800,(if_rate_computed_less ∧ ceiling_percent_year),
+TxLaw/Rules/FI/UsuryCeilings.lean,206,s303_009c,NOT_GROUNDED,the limitation on the ceilings determined by those computations is 28 percent a year,computed > 2800,limitation_ceilings_determined_those,
+TxLaw/Rules/GV/HandgunLicenseEligibility.lean,272,a2,VERIFIED,is at least 21 years of age,p.age ≥ 21,age ≥ 21,boundary mutations refuted: 1/1
+TxLaw/Rules/GV/HandgunLicenseEligibility.lean,388,eighteenToTwenty,ATOMS_MATCH,at least 18 years of age but not yet 21 years of age,p.age ≥ 18 ∧ p.age < 21,(age ≥ 18 ∧ but_yet_years),
+TxLaw/Rules/GV/JuryServiceQualificationsAndPay.lean,165,s102a1,VERIFIED,is at least 18 years of age,p.age ≥ 18,age ≥ 18,boundary mutations refuted: 1/1
+TxLaw/Rules/GV/JuryServiceQualificationsAndPay.lean,189,s102a10,NO_MATCH,less than six days of service,p.daysCountyCourt3Mo < 6 ∧ p.daysDistrictCourt6Mo < 6,(days < 6 ∧ service),
+TxLaw/Rules/GV/JuryServiceQualificationsAndPay.lean,198,s102b,NOT_GROUNDED,"a county with a population of less than 1,000",v.population < 1000,county_population_less_than,
+TxLaw/Rules/GV/JuryServiceQualificationsAndPay.lean,239,s106a1,VERIFIED,75 years of age or older,p.age ≥ 75,age ≥ 75,boundary mutations refuted: 1/1
+TxLaw/Rules/GV/JuryServiceQualificationsAndPay.lean,323,s001b,NOT_GROUNDED,must be within the minimum and maximum amounts prescribed by this section,firstDay ≥ 2000 ∧ laterDay ≥ 5800,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/HR/MedicaidFraudCivilRemedies.lean,108,elderly,VERIFIED,'Elderly person' means a person 65 years of age or older.,p.age ≥ 65,(age ≥ 65 ∧ elderly_means),boundary mutations refuted: 1/1
+TxLaw/Rules/HR/MedicaidFraudCivilRemedies.lean,111,disabled8A,VERIFIED,18 years of age or older,p.age ≥ 18,age ≥ 18,boundary mutations refuted: 1/1
+TxLaw/Rules/HR/TanfTimeLimits.lean,108,b1B,NOT_GROUNDED,recent work experience of 18 months or more,r.recentWorkMonths ≥ 18,(recent_work_experience_months ∨ more),
+TxLaw/Rules/HR/TanfTimeLimits.lean,123,b2B,UPSTREAM_BUG,recent work experience of not less than six or more than 18 months,r.recentWorkMonths ≥ 6 ∧ r.recentWorkMonths ≤ 18,,
+TxLaw/Rules/HR/TanfTimeLimits.lean,132,b3B,NOT_GROUNDED,less than six months of work experience,r.workMonths < 6,less_than_six_months,
+TxLaw/Rules/HR/TanfTimeLimits.lean,436,a1,VERIFIED,25 years of age or older,p.age ≥ 25,age ≥ 25,boundary mutations refuted: 1/1
+TxLaw/Rules/HR/TanfTimeLimits.lean,470,b,NOT_GROUNDED,"one or more cash payments, not to exceed a total of $1,000",payments.sum ≤ 100000,((one ∨ more_cash_payments) ∧ exceed_total),
+TxLaw/Rules/HS/LocalProviderParticipationTemplate.lean,126,s002,NOT_GROUNDED,applies only to a county that,c.population > 51000 ∧ c.population < 65000,applies_only_county,
+TxLaw/Rules/HS/TobaccoAge21.lean,197,minor,VERIFIED,'Minor' means a person under 21 years of age.,age < 21,(age < 21 ∧ minor_means),boundary mutations refuted: 1/1
+TxLaw/Rules/HS/TobaccoAge21.lean,245,a1,NOT_GROUNDED,to someone who is younger than 21 years of age,t.recipientAge < 21,someone_younger_than_years,
+TxLaw/Rules/HS/TobaccoAge21.lean,255,e,NOT_GROUNDED,satisfies the requirements of Subsection (d),i.purportedAge ≥ 21,satisfies_requirements_subsection_d,
+TxLaw/Rules/HS/TobaccoAge21.lean,337,expungeEligible,NOT_GROUNDED,may apply to the court to have the conviction expunged on or after the individual's 21st birthday,age ≥ 21,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch02Administration.lean,163,movingExpensesPayable,NOT_GROUNDED,"special professional skills and experience, whose residence at the time of employment is located more than 100 miles from the city",miles > 100,((special_professional_skills ∧ experience) ∧ whose_residence_time_employment),
+TxLaw/Rules/Houston/Ch02Administration.lean,724,periodOk,UPSTREAM_BUG,for not less than one year nor more than three years,years ≥ 1 ∧ years ≤ 3,,
+TxLaw/Rules/Houston/Ch02Administration.lean,1010,consecutiveTermsOk,UPSTREAM_BUG,No person shall serve more than two consecutive terms,terms ≤ 2,,
+TxLaw/Rules/Houston/Ch02Administration.lean,1019,coalitionNominates,NO_MATCH,at least three months before each term expires a list of at least five candidates,monthsBefore ≥ 3 ∧ names ≥ 5,(months ≥ 3 ∧ before_each_term_expires),
+TxLaw/Rules/Houston/Ch02Administration.lean,1123,transitionPlanCurrent,NOT_GROUNDED,at least every three years,yearsSinceUpdate ≤ 3,least_every_three_years,
+TxLaw/Rules/Houston/Ch02Administration.lean,1126,advisoryCommitteeOk,UPSTREAM_BUG,of not less than five persons,size ≥ 5,,
+TxLaw/Rules/Houston/Ch02Administration.lean,1224,informalNoticeOk,NOT_GROUNDED,at least one week's notice prior to such disposition,daysNotice ≥ 7,least_one_week_s,
+TxLaw/Rules/Houston/Ch02CouncilRules.lean,237,consentEligible,NOT_GROUNDED,No item may be considered as part of the consent agenda unless it has been publicly posted and submitted to council members at least 72 hours in advance of the scheduled time for the council meeting.,hoursPostedBefore ≥ 72,(must_not(item_considered_part_consent) unless (has_been_publicly_posted ∧ (hours ≥ 72 ∧ submitted_council_members_advance))),
+TxLaw/Rules/Houston/Ch02CouncilRules.lean,496,debateTurnOk,NOT_GROUNDED,only after all other council members desiring to be heard on the matter have exercised their initial opportunity,minutes ≤ 5,only_after_all_other,
+TxLaw/Rules/Houston/Ch02CouncilRules.lean,546,appealTimely,UPSTREAM_BUG,not less than 24 hours prior to such evidentiary hearing,hoursRequestedBefore ≥ 24 ∧ daysToRecord ≤ 60,,
+TxLaw/Rules/Houston/Ch02CouncilRules.lean,584,mayReconsider,NOT_GROUNDED,"until 90 days thereafter, and then only by motion to reconsider made by a member who voted with the prevailing side",daysSince ≥ 90,(until_days_thereafter ∧ then_only_motion_reconsider),
+TxLaw/Rules/Houston/Ch02CouncilRules.lean,652,signersOk,UPSTREAM_BUG,three or more council members (but no more than eight),n ≥ 3 ∧ n ≤ 8,,
+TxLaw/Rules/Houston/Ch02CouncilRules.lean,678,rule24SubmissionOk,UNPAIRED,within seven days,daysBeforeCommittee ≥ 14,days ≤ 7,"{""days"": 7}"
+TxLaw/Rules/Houston/Ch03AlcoholicBeverages.lean,95,alcoholic,NOT_GROUNDED,Alcoholic beverage,tenthsPct > 5,alcoholic_beverage,
+TxLaw/Rules/Houston/Ch04Ambulances.lean,113,committeeMeetsEnough,NOT_GROUNDED,The committee shall meet at least two times per year.,meetingsThisYear ≥ 2,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch04Ambulances.lean,129,driverQualified,NOT_GROUNDED,(1) The applicant must be 18 years of age or older; and (2) The applicant must be the holder of a Class C Texas driver's license or an equivalent driver's license issued by another state.,age ≥ 18,(((age ≥ 18 ∧ applicant) ∧ applicant_holder_class_c) ∨ equivalent_driver_s_license),
+TxLaw/Rules/Houston/Ch05Amusements.lean,170,isCarnival,NOT_GROUNDED,Carnival shall mean any traveling enterprise which offers the use of one or more amusement rides.,rides ≥ 1,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch05Amusements.lean,330,mustListOwner,NOT_GROUNDED,each person who owns 20 percent or more interest in the corporation,percent ≥ 20,(each_person_owns_percent ∨ more_interest_corporation),
+TxLaw/Rules/Houston/Ch05Amusements.lean,475,railOk,NOT_GROUNDED,36-inch guard rails or equivalent protection,g.railInches ≥ 36,(inch_guard_rails ∨ equivalent_protection),
+TxLaw/Rules/Houston/Ch05Amusements.lean,534,shotOkBySize,NOT_GROUNDED,no shot larger than No. 7 1/2,c.shotNumberHalves ≥ 15,shot_larger_than,
+TxLaw/Rules/Houston/Ch05Amusements.lean,598,isGameRoom,NOT_GROUNDED,"Game room means a building, facility, or other place that contains six or more amusement redemption machines.",machines ≥ 6,(((game_room_means_building ∨ facility) ∨ other_place_contains_six) ∨ more_amusement_redemption_machines),
+TxLaw/Rules/Houston/Ch05Amusements.lean,602,ownerByShares,NOT_GROUNDED,Game room owner,percent > 10,game_room_owner,
+TxLaw/Rules/Houston/Ch05Amusements.lean,612,gameRoomRenewalOpen,NOT_GROUNDED,beginning 60 days before the expiration,daysBefore ≤ 60,beginning_days_before_expiration,
+TxLaw/Rules/Houston/Ch05Amusements.lean,657,fiveOrFewerRuleReaches,NOT_GROUNDED,that contains five or fewer random generator machines,rgms ≤ 5,(contains_five ∨ fewer_random_generator_machines),
+TxLaw/Rules/Houston/Ch05Amusements.lean,965,tetheredShotByNumber,NOT_GROUNDED,No. 11 shot or smaller,c.shotNumberHalves ≤ 22,(shot ∨ smaller),
+TxLaw/Rules/Houston/Ch07SecondhandDealers.lean,148,isMinor,VERIFIED,Minor means any person under 18 years of age.,age < 18,(age < 18 ∧ minor_means_any),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch07SecondhandDealers.lean,414,controllingShare,NOT_GROUNDED,holders of 50 percent or more,percent ≥ 50,(holders_percent ∨ more),
+TxLaw/Rules/Houston/Ch07SecondhandDealers.lean,487,Yard.compliant,NOT_GROUNDED,at least six feet in height,y.fenceHeightIn ≥ 72 ∧ y.fenceGapToGroundIn ≤ 3 ∧ y.stackNearFenceIn ≤ 72 ∧ y.vegetationIn ≤ 9 ∧ y.daysSinceVectorControl ≤ 90,least_six_feet_height,
+TxLaw/Rules/Houston/Ch07SecondhandDealers.lean,542,temporaryPeriod,NOT_GROUNDED,Temporary dealer ... for a period of time not to exceed one year,months ≤ 12,temporary_dealer_period_time,
+TxLaw/Rules/Houston/Ch07SecondhandDealers.lean,604,policeHoldC,NOT_GROUNDED,for a period not to exceed 60 days,daysSinceNotice ≤ 60,period_exceed_days,
+TxLaw/Rules/Houston/Ch09AirportOperations.lean,120,occupancyLicenseOk,NOT_GROUNDED,terminable written occupancy license agreements not exceeding six months,months ≤ 6,terminable_written_occupancy_license,
+TxLaw/Rules/Houston/Ch09AirportOperations.lean,174,graceOk,NOT_GROUNDED,a grace period not to exceed 30 minutes,minutes ≤ 30,grace_period_exceed_minutes,
+TxLaw/Rules/Houston/Ch09AirportOperations.lean,182,preferredOk,NOT_GROUNDED,up to $200.00,membership ≤ 20000,up,
+TxLaw/Rules/Houston/Ch09AirportOperations.lean,262,badgeHearingTimely,NOT_GROUNDED,a hearing to be afforded on three days' written request,daysAfterRequest ≤ 3,hearing_afforded_three_days,
+TxLaw/Rules/Houston/Ch09AirportOperations.lean,449,fuelReportTimely,NOT_GROUNDED,on or before the tenth day,dayOfNextMonth ≤ 10,before_tenth_day,
+TxLaw/Rules/Houston/Ch09GroundTransportation.lean,202,auditNoticeOk,UNPAIRED,within 15 days of receipt of written notice,noticeDays ≥ 14,(days ≤ 15 ∧ receipt_written_notice),"{""days"": 13}"
+TxLaw/Rules/Houston/Ch09GroundTransportation.lean,210,liabilityOk,UPSTREAM_BUG,"not less than $100,000.00 for bodily injury to one person or death of one person and $300,000.00 for ... all persons ... in any one accident",perPerson ≥ 10000000 ∧ perAccident ≥ 30000000,,
+TxLaw/Rules/Houston/Ch09GroundTransportation.lean,215,proofTimely,VERIFIED,at least 15 days before any existing coverage expires,daysBeforeExpiry ≥ 15,(days ≥ 15 ∧ before_any_existing_coverage),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch09GroundTransportation.lean,218,termOk,NOT_GROUNDED,"a term prescribed by the director, not to exceed 18 months.",months ≤ 18,(term_prescribed_director ∧ exceed_months),
+TxLaw/Rules/Houston/Ch09GroundTransportation.lean,278,temporaryPermit,NOT_GROUNDED,a temporary permit (term shorter than 30 days),days < 30,temporary_permit_term_shorter,
+TxLaw/Rules/Houston/Ch09GroundTransportation.lean,284,reportTimely,NOT_GROUNDED,on or before the 15th day of the month following the close of each calendar month,dayOfNextMonth ≤ 15,before_th_day_month,
+TxLaw/Rules/Houston/Ch09GroundTransportation.lean,338,tncFeeTimely,NOT_GROUNDED,are due the 15th day of every month,dayOfMonth ≤ 15,due_th_day_every,
+TxLaw/Rules/Houston/Ch09HazardAreas.lean,137,mayRestore,UPSTREAM_BUG,destroyed to the extent of not more than 51 percent of its appraised market value,percentDestroyed ≤ 51,,
+TxLaw/Rules/Houston/Ch09HazardAreas.lean,175,completenessTimely,UPSTREAM_BUG,no later than the tenth business day,businessDays ≤ 10,,
+TxLaw/Rules/Houston/Ch09HazardAreas.lean,185,revocationAppealTimely,VERIFIED,within ten days from the date the written order is signed,days ≤ 10,(days ≤ 10 ∧ date_written_order_signed),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch09HazardAreas.lean,211,varianceDecisionTimely,NOT_GROUNDED,not to exceed 30 days from the date of the close of the hearing,days ≤ 30,exceed_days_from_date,
+TxLaw/Rules/Houston/Ch09HazardAreas.lean,217,mailedNoticeOk,UPSTREAM_BUG,not less than the seventh day before,daysBefore ≥ 7,,
+TxLaw/Rules/Houston/Ch09Heliports.lean,95,hospitalBuilding,NOT_GROUNDED,Hospital building,inpatientCapacity ≥ 10,hospital_building,
+TxLaw/Rules/Houston/Ch09Heliports.lean,99,interestedParty,NOT_GROUNDED,Interested party,feetFromPad ≤ 2400,interested_party,
+TxLaw/Rules/Houston/Ch09Heliports.lean,104,plotPlanScaleOk,UPSTREAM_BUG,not less than one inch equals 50 feet,feetPerInch ≤ 50,,
+TxLaw/Rules/Houston/Ch09Heliports.lean,140,signOk,UPSTREAM_BUG,not less than 32 square feet nor more than 40 square feet,daysPosted ≥ 20 ∧ squareFeet ≥ 32 ∧ squareFeet ≤ 40,,
+TxLaw/Rules/Houston/Ch09Heliports.lean,154,restrictedEligible,NOT_GROUNDED,situated within 500 feet of the hospital building or television/radio news building,feet ≤ 500,(situated_within_feet_hospital ∨ television_radio_news_building),
+TxLaw/Rules/Houston/Ch09Heliports.lean,160,temporaryOk,UPSTREAM_BUG,no more than two such temporary licenses a month for a particular location,days ≤ 10 ∧ licensesThisMonth ≤ 2,,
+TxLaw/Rules/Houston/Ch09Heliports.lean,214,renewalTimely,VERIFIED,at least 60 days prior to the expiration date,daysBeforeExpiry ≥ 60,(days ≥ 60 ∧ prior_expiration_date),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch09Heliports.lean,226,hearingNoticeOk,NOT_GROUNDED,a minimum of ten days' written notice of the time and place of the hearing,daysNotice ≥ 10,(minimum_ten_days_written ∧ place_hearing),
+TxLaw/Rules/Houston/Ch09Heliports.lean,236,inspectedEnough,NOT_GROUNDED,the director shall inspect all licensed heliports or helistops at least once annually,inspectionsThisYear ≥ 1,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch09Heliports.lean,241,revocationHearingOk,UNPAIRED,within five days,daysAfterNotice ≥ 5,days ≤ 5,"{""days"": 4}"
+TxLaw/Rules/Houston/Ch09Heliports.lean,258,councilAppealTimely,VERIFIED,within ten days after receipt of written notice containing the findings and decision of the board,days ≤ 10,((days ≤ 10 ∧ receipt_written_notice_containing) ∧ decision_board),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch09Heliports.lean,270,surfaceChangeOk,NOT_GROUNDED,submitted in writing to the director 30 days prior,daysNotice ≥ 30,submitted_writing_director_days,
+TxLaw/Rules/Houston/Ch09Heliports.lean,274,insuranceOk,NO_MATCH,without at least 30 days' written notice,limit ≥ 500000000 ∧ cancellationNoticeDays ≥ 30,(days ≥ 30 ∧ without_written_notice),
+TxLaw/Rules/Houston/Ch09Heliports.lean,279,transferOk,VERIFIED,gives written notice to the director at least 30 days prior,daysNotice ≥ 30,(days ≥ 30 ∧ gives_written_notice_director),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch09Heliports.lean,297,mayRebuild,NOT_GROUNDED,destroyed or damaged in excess of 50 percent of the value,percentDamaged ≤ 50,(destroyed ∨ damaged_excess_percent_value),
+TxLaw/Rules/Houston/Ch09LandUse.lean,148,inEnvelope,UPSTREAM_BUG,no farther than 1.5 miles either side of a runway center line and no more than five miles from each runway end,feetFromCenterline ≤ 7920 ∧ feetBeyondRunwayEnd ≤ 26400,,
+TxLaw/Rules/Houston/Ch09LandUse.lean,152,meets45,NOT_GROUNDED,meets a 45 dBA interior sound level,db ≤ 45,meets_dba_interior_sound,
+TxLaw/Rules/Houston/Ch09LandUse.lean,155,meetsOrExceedsLiteral,NOT_GROUNDED,meet or exceed a 45 dBA interior sound level,db ≥ 45,(meet ∨ exceed_dba_interior_sound),
+TxLaw/Rules/Houston/Ch09LandUse.lean,281,mayRestore,UPSTREAM_BUG,destroyed to the extent of not more than 51 percent of its appraised market value,percentDestroyed ≤ 51,,
+TxLaw/Rules/Houston/Ch09LandUse.lean,304,completenessTimely,UPSTREAM_BUG,no later than the tenth business day,businessDays ≤ 10,,
+TxLaw/Rules/Houston/Ch09LandUse.lean,327,scheduleEffective,UPSTREAM_BUG,not less than ten days after publication ... for three consecutive days,publicationDays ≥ 3 ∧ daysAfter ≥ 10,,
+TxLaw/Rules/Houston/Ch09LandUse.lean,331,revocationAppealTimely,VERIFIED,within ten days from the date the written order is signed,days ≤ 10,(days ≤ 10 ∧ date_written_order_signed),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch09LandUse.lean,352,mailedNoticeOk,UPSTREAM_BUG,not less than the seventh day before the first meeting,daysBefore ≥ 7,,
+TxLaw/Rules/Houston/Ch09Petroleum.lean,97,setbackOk,NOT_GROUNDED,"shall be located or carried on within 2,000 feet of any runway or other structure ... nor within 2,000 feet of the proposed location",feet > 2000,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch09Petroleum.lean,101,heightOk,NOT_GROUNDED,of a height above the existing ground level in excess of 30 feet,feet ≤ 30,height_above_existing_ground,
+TxLaw/Rules/Houston/Ch09Petroleum.lean,132,appealTimely,VERIFIED,"may, within ten days after receipt of such written refusal, and not thereafter, file in writing his appeal",daysAfterRefusal ≤ 10,(((days ≤ 10 ∧ receipt_such_written_refusal) ∧ thereafter) ∧ file_writing_his_appeal),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch10BuildingStandards.lean,100,isDwelling,UPSTREAM_BUG,Dwelling means a property containing not more than two dwelling units.,dwellingUnits ≤ 2,,
+TxLaw/Rules/Houston/Ch10BuildingStandards.lean,215,mayDiscardRecords,VERIFIED,for at least three years after the records are created,years ≥ 3,(years ≥ 3 ∧ after_records_created),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch10BuildingStandards.lean,307,handrailRequired,NOT_GROUNDED,"stairways, ramps, balconies, and porches more than 30 inches above grade",inchesAboveGrade > 30,(((stairways ∧ ramps) ∧ balconies) ∧ porches_more_than_inches),
+TxLaw/Rules/Houston/Ch10BuildingStandards.lean,319,hotWaterOk,NOT_GROUNDED,at a minimum temperature of 120 degrees,degreesF ≥ 120,minimum_temperature_degrees,
+TxLaw/Rules/Houston/Ch10BuildingStandards.lean,323,heatingOk,NOT_GROUNDED,capable of maintaining a minimum inside temperature of 70 degrees Fahrenheit when it is 20 degrees Fahrenheit outside,insideAt20F ≥ 70,capable_maintaining_minimum_inside,
+TxLaw/Rules/Houston/Ch10BuildingStandards.lean,546,fireAppealTimely,VERIFIED,received by the city secretary within thirty days after the day on which the person ... was served,daysAfterService ≤ 30,(days ≤ 30 ∧ received_city_secretary_day),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch10BuildingStandards.lean,550,revocationNoticeTimely,NOT_GROUNDED,Before the fifteenth day after,daysAfter < 15,before_fifteenth_day_after,
+TxLaw/Rules/Houston/Ch10DeedAdjudication.lean,230,signInReach,UPSTREAM_BUG,not less than 30 days,feetOutside ≤ 5000,,
+TxLaw/Rules/Houston/Ch10DeedAdjudication.lean,236,signHearingTimely,VERIFIED,within ten days following the date the city mails the required notice,days ≤ 10,(days ≤ 10 ∧ following_date_city_mails),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch10DeedAdjudication.lean,307,appealTimely,UNPAIRED,Within seven days,daysAfterOrderFiled ≤ 30,days ≤ 7,"{""days"": 30}"
+TxLaw/Rules/Houston/Ch10DeedAdjudication.lean,311,recordMayBeGone,UPSTREAM_BUG,for not less than 45 days after the last day of the administrative hearing,daysAfterHearing > 45,,
+TxLaw/Rules/Houston/Ch10DeedAdjudication.lean,339,rulingTimely,VERIFIED,within 30 days after receiving the record,daysAfterRecord ≤ 30,(days ≤ 30 ∧ receiving_record),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch10DeedAdjudication.lean,348,suspensionOk,NOT_GROUNDED,not to exceed one year,days ≤ 365,exceed_one_year,
+TxLaw/Rules/Houston/Ch10DeedAdjudication.lean,419,inspectionDue,NOT_GROUNDED,may inspect each ... child-care home ... at least once every 12 months,monthsSinceLast ≥ 12,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch10DeedAdjudication.lean,430,reinspectionCharged,NO_MATCH,within 30 days of the initial inspection,inspectionNumber ≥ 3,(days ≤ 30 ∧ initial_inspection),the quote counts days; the definition's field names no unit
+TxLaw/Rules/Houston/Ch10FireHazards.lean,248,mayStillOccupy305,UPSTREAM_BUG,not later than forty-eight hours after,hours ≤ 48,,
+TxLaw/Rules/Houston/Ch10FireHazards.lean,251,occupancyUnlawful306,NOT_GROUNDED,After 48 hours from the stated hour,hours > 48,after_hours_from_stated,
+TxLaw/Rules/Houston/Ch10General.lean,326,appealTimely,VERIFIED,"in writing, within ten days after the decision of the utility official is published",daysAfterPublication ≤ 10,(writing ∧ (days ≤ 10 ∧ decision_utility_official_published)),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch10Habitability.lean,206,checklistInForce,NOT_GROUNDED,no force or effect until 90 days after,daysPublic ≥ 90,(force ∨ effect_until_days_after),
+TxLaw/Rules/Houston/Ch10Habitability.lean,344,appealTimely,VERIFIED,within 15 days of receiving the notice of designation,daysSinceNotice ≤ 15,(days ≤ 15 ∧ receiving_notice_designation),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch10Habitability.lean,399,registeredUnder171,NOT_GROUNDED,for six months from the date the notice of designation is issued,monthsSinceNotice < 6,six_months_from_date,
+TxLaw/Rules/Houston/Ch10Habitability.lean,415,transferNoticeTimely,VERIFIED,at least 30 days prior,daysBefore ≥ 30,(days ≥ 30 ∧ prior),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch10HouseMoving.lean,230,repairLotLicenseValid,NOT_GROUNDED,shall expire one year from the date of its issuance,daysSinceIssue ≤ 365,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch10HouseMoving.lean,287,markingOk,UPSTREAM_BUG,plainly marked in letters not less than four inches in height,letterInches ≥ 4,,
+TxLaw/Rules/Houston/Ch10HouseMoving.lean,302,barricadesRequired,NOT_GROUNDED,is stopped on any public street right-of-way for any period of time in excess of ten minutes,minutesStopped > 10,stopped_any_public_street,
+TxLaw/Rules/Houston/Ch10HouseMoving.lean,335,requestTimely,VERIFIED,shall be made at least 24 hours prior to the moving time,hoursBefore ≥ 24,(hours ≥ 24 ∧ made_prior_moving_time),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch10HouseMoving.lean,345,cancellationFree,UPSTREAM_BUG,given not less than 12 hours prior,hoursBefore ≥ 12,,
+TxLaw/Rules/Houston/Ch10HouseMoving.lean,517,permitApplicationTimely,VERIFIED,at least three days prior to the date upon which it is desired to make such move,daysBefore ≥ 3,(days ≥ 3 ∧ prior_date_upon_desired),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch10Nuisances.lean,186,isWeed,NOT_GROUNDED,weeds,inches > 9,weeds,
+TxLaw/Rules/Houston/Ch10Nuisances.lean,248,summaryWeeds,NOT_GROUNDED,Weeds or brush higher than 48 inches,inches > 48,(weeds ∨ brush_higher_than_inches),
+TxLaw/Rules/Houston/Ch10Nuisances.lean,277,contractTermOk,NOT_GROUNDED,during a stipulated time not to exceed one year,months ≤ 12,during_stipulated_time_exceed,
+TxLaw/Rules/Houston/Ch10Nuisances.lean,338,ratOrderDaysOk,UNPAIRED,within 15 days after receipt of notice,daysGiven ≥ 15,(days ≤ 15 ∧ receipt_notice),"{""days"": 14}"
+TxLaw/Rules/Houston/Ch10Nuisances.lean,361,doorClearanceOk,UPSTREAM_BUG,"the maximum clearance between any door, door jambs, and sill shall not be greater than three-eighths of an inch",sixteenths ≤ 6,,
+TxLaw/Rules/Houston/Ch10Nuisances.lean,370,okShortest,NOT_GROUNDED,not to exceed one-half inch in shortest dimension,o.short ≤ 8,exceed_one_half_inch,
+TxLaw/Rules/Houston/Ch10Nuisances.lean,373,okGreatest,NOT_GROUNDED,in its greatest dimension,o.long ≤ 8,greatest_dimension,
+TxLaw/Rules/Houston/Ch10Nuisances.lean,389,curtainWallRequired,UPSTREAM_BUG,not less than four inches in thickness and 18 inches in depth,sillInches < 12,,
+TxLaw/Rules/Houston/Ch10Nuisances.lean,404,treeClearanceOk,NOT_GROUNDED,closer than ten feet to any business building,feet ≥ 10,closer_than_ten_feet,
+TxLaw/Rules/Houston/Ch10Nuisances.lean,463,mayDiscard,VERIFIED,for at least three years,years ≥ 3,years ≥ 3,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch10Nuisances.lean,468,dispositionTimely,UPSTREAM_BUG,no later than one year after the contractor takes possession,daysSincePossession ≤ 365,,
+TxLaw/Rules/Houston/Ch10Nuisances.lean,479,isMinor,VERIFIED,Minor means any person under 17 years of age.,age < 17,(age < 17 ∧ minor_means_any),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch10Nuisances.lean,494,abatementTimeOk,UPSTREAM_BUG,shall not be less than ten business days,businessDays ≥ 10,,
+TxLaw/Rules/Houston/Ch10Nuisances.lean,498,graffitiHearingRequestTimely,REFUTED,at least ten days prior,days ≤ 10,(days ≥ 10 ∧ prior),"{""days"": 9}"
+TxLaw/Rules/Houston/Ch10Nuisances.lean,535,hardshipApplicationTimely,NOT_GROUNDED,within ten days following the date the city mails or delivers,days ≤ 10,((days ≤ 10 ∧ following_date_city_mails) ∨ delivers),
+TxLaw/Rules/Houston/Ch10NumberingModular.lean,90,directoryPlacementOk,NOT_GROUNDED,within eight feet or less,inchesFromDriveway ≤ 96,(within_eight_feet ∨ less),
+TxLaw/Rules/Houston/Ch10NumberingModular.lean,103,commercialNumberPlacementOk,NOT_GROUNDED,on or within 36 inches of the principal entrance,inches ≤ 36,within_inches_principal_entrance,
+TxLaw/Rules/Houston/Ch10NumberingModular.lean,107,directionsRequired,NOT_GROUNDED,If a building contains more than two residential or lodging units which cannot be entered directly from outside,insideUnits > 2,(if_building_contains_more ∨ lodging_units_cannot_entered),
+TxLaw/Rules/Houston/Ch10NumberingModular.lean,288,officeLimitOk,UPSTREAM_BUG,No more than one modular home shall be used on any one sales lot as an office,officesPerAdjoiningLot.sum ≤ 1,,
+TxLaw/Rules/Houston/Ch11Alarms.lean,169,responderTimely,VERIFIED,Come to the alarm site within one hour after receiving a request,minutes ≤ 60,(hours ≤ 1 ∧ come_alarm_site_receiving),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch11Alarms.lean,188,expiryNoticeOk,VERIFIED,The city shall give at least 30 days notice of the expiration date,daysBefore ≥ 30,(days ≥ 30 ∧ city_give_notice_expiration),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch11Alarms.lean,213,fireNoticeTimely,UNPAIRED,within 15 days following the date that notice of the decision is mailed,daysAfterResponse ≤ 30,(days ≤ 15 ∧ following_date_notice_decision),"{""days"": 30}"
+TxLaw/Rules/Houston/Ch11Alarms.lean,244,fireAppealTimely,UPSTREAM_BUG,not more than 15 days after the first date of mailing written notice of denial or revocation,days ≤ 15,,
+TxLaw/Rules/Houston/Ch11Alarms.lean,277,recordsRetainedLongEnough,VERIFIED,for at least two years from the date of their creation,monthsKept ≥ 24,(years ≥ 2 ∧ from_date_their_creation),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch11Alarms.lean,289,updateTimely,UPSTREAM_BUG,not later than 15 days after the information changed,days ≤ 15,,
+TxLaw/Rules/Houston/Ch11Alarms.lean,317,accessTimely,VERIFIED,shall come to the alarm site within one hour,minutes ≤ 60,(hours ≤ 1 ∧ come_alarm_site),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch11Alarms.lean,376,burglarNoticeTimely,UNPAIRED,within 15 days,daysAfterAlarm ≤ 30,days ≤ 15,"{""days"": 30}"
+TxLaw/Rules/Houston/Ch11Alarms.lean,407,burglarRevoke,NOT_GROUNDED,accrues more than seven false alarms during the preceding 12-month period,falseIn12 > 7,accrues_more_than_seven,
+TxLaw/Rules/Houston/Ch11Alarms.lean,433,burglarAppealTimely,UPSTREAM_BUG,not later than 30 days after the first date of mailing written notice of denial or revocation,days ≤ 30,,
+TxLaw/Rules/Houston/Ch14CivilServiceGeneral.lean,107,organizationalDayOk,UPSTREAM_BUG,"No sooner than June 15, and no later than June 30",juneDay ≥ 15 ∧ juneDay ≤ 30,,
+TxLaw/Rules/Houston/Ch14CivilServiceGeneral.lean,126,suspensionOk,NOT_GROUNDED,for reasonable periods not exceeding 15 work days,workDays ≤ 15,,refused: open-textured term 'reasonable': the provision turns on judgment or delegated authority and must stay UNSUPPORTED
+TxLaw/Rules/Houston/Ch14CivilServiceGeneral.lean,218,probationary,NOT_GROUNDED,Probationary employee. An employee who has not completed his first year of employment after original appointment or reappointment,monthsSinceAppointment < 12,(probationary_employee_employee_has ∨ reappointment),
+TxLaw/Rules/Houston/Ch14CivilServiceGeneral.lean,222,promotionalProbationary,NOT_GROUNDED,Promotional probationary employee ... has not completed the necessary six months in a position to which he has been promoted,monthsSincePromotion < 6,promotional_probationary_employee_has,
+TxLaw/Rules/Houston/Ch14CivilServiceGeneral.lean,232,equivalentMinimumOk,UPSTREAM_BUG,"minimum time in attendance work hour requirements, which shall in no event be less than 32 hours per week",minimumHours ≥ 32,,
+TxLaw/Rules/Houston/Ch14CivilServiceGeneral.lean,236,taskReportTimely,NOT_GROUNDED,by the thirty-first day of January of the next year,dayOfNextYear ≤ 31,thirty_first_day_january,
+TxLaw/Rules/Houston/Ch14CivilServiceGeneral.lean,255,quorum,NOT_GROUNDED,Two members of the commission shall constitute a quorum,present ≥ 2,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch14CivilServiceGeneral.lean,407,ageProtected,NOT_GROUNDED,discrimination factors,age ≥ 40,discrimination_factors,
+TxLaw/Rules/Houston/Ch14ExamsAndAppointments.lean,97,minimumAgeOk,NOT_GROUNDED,The minimum age for employment in the classified service of the city shall be 18 years.,age ≥ 18,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch14LayoffsAndResignations.lean,102,onReemploymentList,NOT_GROUNDED,"who have received performance ratings reflecting acceptable performance or higher, shall be placed on a reemployment list for a period of one year",monthsSinceLayoff < 12,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch14LayoffsAndResignations.lean,249,mayChallengeAtMost,NOT_GROUNDED,9 or less,yearsService ≥ 8 ∧ merit ≤ 900,less,
+TxLaw/Rules/Houston/Ch14LayoffsAndResignations.lean,262,demotionInLieu,NOT_GROUNDED,in line for layoff from a position to which he was promoted within the preceding 12 months,monthsSincePromotion < 12,line_layoff_from_position,
+TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,176,familyLeaveEligible,NOT_GROUNDED,a full-time employee who has been employed ... as a full-time employee for at least six continuous months,continuousMonths ≥ 6,full_time_employee_has,
+TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,233,funeralLeaveOk,NOT_GROUNDED,"In the case of death in the immediate family, the department director may excuse an employee for as many as three calendar days.",days ≤ 3,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,237,accruesDuringMilitary,NOT_GROUNDED,shall not accumulate leaves with pay during absences which extend for periods of longer than one month,monthsAway ≤ 1,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,258,lwopCancellable,NOT_GROUNDED,A leave for less than 180 days and more than 14 calendar days may be cancelled by the commission upon reasonable notice,days > 14 ∧ days < 180,,refused: open-textured term 'reasonable': the provision turns on judgment or delegated authority and must stay UNSUPPORTED
+TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,266,lwopAbandonmentEvidence,COMPLEMENT,Failure to return within three days from a leave shall be taken as evidence of job abandonment.,daysLate > 3,(days ≤ 3 ∧ failure_return_leave_taken),
+TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,270,abandonmentWorkingDays,NOT_GROUNDED,absent for three consecutive working days,workingDaysMissed ≥ 3,absent_three_consecutive_working,
+TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,283,suspensionOkArticleI,NOT_GROUNDED,for reasonable periods not exceeding 15 work days,workDays ≤ 15,,refused: open-textured term 'reasonable': the provision turns on judgment or delegated authority and must stay UNSUPPORTED
+TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,286,suspensionOkRule15,NOT_GROUNDED,for any period of time not to exceed 90 days,calendarDays ≤ 90,any_period_time_exceed,
+TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,290,appealOfRight,NOT_GROUNDED,up to 15 calendar days,calendarDays ≥ 16 ∧ calendarDays ≤ 90,up_calendar_days,
+TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,305,jackknifeProhibited,NOT_GROUNDED,Any jackknife with a blade over three inches,bladeSixteenths > 48,any_jackknife_blade_over,
+TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,334,mayDestroy,NOT_GROUNDED,shall be kept for a period of three years,monthsSinceList ≥ 36,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch14SickAndMilitaryLeave.lean,93,activeStatus,NOT_GROUNDED,Activestatus,unpaidConsecutiveHours ≤ 80 ∧ suspensionDays ≤ 15,activestatus,
+TxLaw/Rules/Houston/Ch14SickAndMilitaryLeave.lean,201,wellnessOk,NOT_GROUNDED,up to eight hours of wellness leave,hoursThisYear ≤ 8,up_eight_hours_wellness,
+TxLaw/Rules/Houston/Ch15BusinessPrograms.lean,120,reviewDue,NOT_GROUNDED,At least every five years the city shall make its best efforts to initiate a review,yearsSinceLast ≥ 5,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch15BusinessPrograms.lean,200,planRequired,UPSTREAM_BUG,in excess of three million dollars during the fiscal year ending on June 30th of the preceding calendar year,priorYearSpend > 300000000,,
+TxLaw/Rules/Houston/Ch15BusinessPrograms.lean,228,suspensionOk,NOT_GROUNDED,"for a period up to, but not to exceed, five years",months ≤ 60,((period_up ∧ but_exceed) ∧ five_years),
+TxLaw/Rules/Houston/Ch15BusinessPrograms.lean,279,salesCriterion,NOT_GROUNDED,55 percent or more of the enterprise's sales ... are not related to city contracts,w.nonCitySalesBp ≥ 5500,(percent_clause ∨ more_enterprise_s_sales),
+TxLaw/Rules/Houston/Ch15BusinessPrograms.lean,472,ratingInRange,NOT_GROUNDED,Disabled veteran,pct ≤ 100,,refused: open-textured term 'Disabled': the provision turns on judgment or delegated authority and must stay UNSUPPORTED
+TxLaw/Rules/Houston/Ch15BusinessPrograms.lean,479,ratingStrictlyBetween,NOT_GROUNDED,between zero and one-hundred percent,pct > 0 ∧ pct < 100,(between_zero ∧ one_hundred_percent),
+TxLaw/Rules/Houston/Ch15BusinessPrograms.lean,489,vosb,UPSTREAM_BUG,"not less than fifty-one (51) percent owned, controlled and managed by one or more veterans",veteranShareBp ≥ 5100,,
+TxLaw/Rules/Houston/Ch15Contracts.lean,123,stateRequiresBids,NOT_GROUNDED,"Before a municipality may enter into a contract that requires an expenditure of more than $100,000",c > 10000000,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch15Contracts.lean,228,assistanceConflict,NOT_GROUNDED,"as it relates to the employee or any of the employee's relatives within the first, second, or third degree",degree ≥ 1 ∧ degree ≤ 3,(((relates_employee ∨ any_employee_s_relatives) ∨ second) ∨ third_degree),
+TxLaw/Rules/Houston/Ch15Contracts.lean,237,nonexempt,NOT_GROUNDED,"involving the expenditure of $50,000.00 or more of public funds ('nonexempt city contracts')",c ≥ 5000000,involving_expenditure_more_public,
+TxLaw/Rules/Houston/Ch15Contracts.lean,240,exempt,NOT_GROUNDED,"less than $50,000.00 of city funds ('exempt city contracts')",c < 5000000,less_than_city_funds,
+TxLaw/Rules/Houston/Ch15Contracts.lean,299,isP3,NOT_GROUNDED,Public private partnership (P3),termYears ≥ 20,public_private_partnership_p,
+TxLaw/Rules/Houston/Ch15Contracts.lean,602,debarmentPeriodOk,NOT_GROUNDED,in no case shall the period exceed five years,months ≤ 60,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch15Contracts.lean,635,isDebt,NOT_GROUNDED,Debt means any delinquent sum of money in an amount greater than $100.00 ... for ad valorem taxes,c > 10000,debt_means_any_delinquent,
+TxLaw/Rules/Houston/Ch17FairHousing.lean,231,smallOwnerOccupied,UPSTREAM_BUG,no more than four families living independently,families ≤ 4,,
+TxLaw/Rules/Houston/Ch17FairHousing.lean,313,priorOrderReported,NOT_GROUNDED,within the preceding five years,yearsBetweenOrders ≤ 5,within_preceding_five_years,
+TxLaw/Rules/Houston/Ch18Ethics.lean,124,donated,NOT_GROUNDED,Donated means provided without charge ... or for compensation of $1.00 per year or less.,centsPerYear ≤ 100,((donated_means_provided_without ∨ compensation_per_year) ∨ less),
+TxLaw/Rules/Houston/Ch19Floodplain.lean,172,isRV,NOT_GROUNDED,Recreational vehicle means a vehicle that is: (1) Built on a single chassis; (2) Four hundred square feet or less ...; (3) ... self-propelled or permanently towable ...; and (4) Designed primarily not for use as a permanent dwelling,sqFt ≤ 400,(((((recreational_vehicle_means_vehicle ∧ four_hundred_square_feet) ∨ less) ∧ self_propelled) ∨ permanently_towable) ∧ designed_primarily_use_permanent),
+TxLaw/Rules/Houston/Ch19Floodplain.lean,185,nonComplianceDue,UPSTREAM_BUG,Certificate of Non-Compliance ... a substantial damage determination [that] has not been resolved within six months from the date of the first notice of violation,monthsUnresolved ≥ 6,,
+TxLaw/Rules/Houston/Ch19Floodplain.lean,524,anchorOK,NOT_GROUNDED,"Each component of the anchoring system ... shall be capable of carrying a force of 4,800 pounds.",componentLbs ≥ 4800,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,110,holdHearingTimely,VERIFIED,"afforded the right of a public hearing thereon within 24 hours, exclusive of Saturdays, Sundays and holidays",businessHoursElapsed ≤ 24,((((hours ≤ 24 ∧ afforded_right_public_hearing) ∧ exclusive_saturdays) ∧ sundays) ∧ holidays),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,155,temporaryPermitOk,NOT_GROUNDED,Permits for temporary food service establishments shall be issued for a period of time not to exceed 14 consecutive days in conjunction with a single event,days ≤ 14,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,188,temporaryLateFee,COMPLEMENT,at least seven days prior to beginning,daysBefore < 7,(days ≥ 7 ∧ prior_beginning),
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,199,suspensionHearingTimely,UPSTREAM_BUG,shall be held not later than ten days after the date the permit or medallion is suspended,days ≤ 10,,
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,212,courseLengthOk,NOT_GROUNDED,A food handler training course may not exceed two hours.,minutes ≤ 120,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,217,certificateValid,NOT_GROUNDED,valid for a period of two years from the date of issuance,daysSinceIssue < 730,valid_period_two_years,
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,240,coldPacksOk,NOT_GROUNDED,only if used for six hours or less during a single day,hoursToday ≤ 6,(only_if_used_six ∨ less_during_single_day),
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,263,marketRenewalOnTime,NOT_GROUNDED,received ... before the expiration date,daysBeforeExpiration > 0,received_before_expiration_date,
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,270,marketAppealTimely,VERIFIED,within ten days,days ≤ 10,days ≤ 10,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,329,microwaveOk,NOT_GROUNDED,cleaned at least once a day,hoursSince ≤ 24,cleaned_least_once_day,
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,372,letteringOk,NOT_GROUNDED,at least one-fourth inch in height,sixteenths ≥ 4,least_one_fourth_inch,
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,393,foodServiceEvent,NOT_GROUNDED,Food service event means each instance in which charitable food services are provided to more than five individuals.,served > 5,food_service_event_means,
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,406,charitableCertValid,NOT_GROUNDED,shall be valid for a period of five years,yearsSince < 5,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch21Health.lean,151,labTransferTimely,NOT_GROUNDED,By 60 days following the end of each fiscal year,daysAfterYearEnd ≤ 60,days_following_end_each,
+TxLaw/Rules/Houston/Ch21Health.lean,161,policyFiledInTime,NOT_GROUNDED,14 days prior to the start of the internship program,daysBefore ≥ 14,days_prior_start_internship,
+TxLaw/Rules/Houston/Ch21Health.lean,168,isBar21_17,NOT_GROUNDED,Bar means an establishment that derives 50 percent or more of its gross revenues from the sale of alcoholic beverages for on-premises consumption.,alcoholPct ≥ 50,(bar_means_establishment_derives ∨ more_gross_revenues_from),
+TxLaw/Rules/Houston/Ch21Health.lean,217,fitsInCube,NOT_GROUNDED,Encampment,l ≤ 36 ∧ w ≤ 36 ∧ h ≤ 36,encampment,
+TxLaw/Rules/Houston/Ch21Health.lean,405,inDesignatedArea,NOT_GROUNDED,Designated area means an area determined by creating a closed curve with a radius of 1500 feet from the property line of each site ... Each tract that is wholly or partially located within the area,nearestFt ≤ 1500,(designated_area_means_area ∨ partially_located_within_area),
+TxLaw/Rules/Houston/Ch21Health.lean,409,isResidentialArea,NOT_GROUNDED,Residential area means an area 50 percent or more of which consists of tracts,residentialPct ≥ 50,(residential_area_means_area ∨ more_consists_tracts),
+TxLaw/Rules/Houston/Ch21Health.lean,502,crushAppealTimely,VERIFIED,within 15 days following the date that notice of the denial is mailed,daysAfterMailing ≤ 15,(days ≤ 15 ∧ following_date_notice_denial),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch21Health.lean,513,forwardedInTime,NOT_GROUNDED,prior to the tenth of the following month,dayOfNextMonth < 10,prior_tenth_following_month,
+TxLaw/Rules/Houston/Ch21Health.lean,546,isBar,VERIFIED,Bar means an establishment ... [that] derives at least 60 percent of gross revenues from the sale of alcoholic beverages for on premise consumption,r.alcohol ≥ 60,(percent ≥ 60 ∧ bar_means_establishment_derives),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch22StreetVendors.lean,103,Business.temporary,NOT_GROUNDED,"Temporary refers to any business ... for which definite arrangements have not been made for the hire, rental or lease for at least one month of premises",b.leasedMonths < 1,((temporary_refers_any_business ∨ rental) ∨ (months ≥ 1 ∧ lease_premises)),
+TxLaw/Rules/Houston/Ch22StreetVendors.lean,190,bondOk,UPSTREAM_BUG,"a bond in the sum of not less than $10,000.00",amount ≥ 1000000,,
+TxLaw/Rules/Houston/Ch22StreetVendors.lean,208,yearlyCapsOk,UPSTREAM_BUG,not ... more than three sales or exhibits per calendar year for each specific location or ... more than ten sales or exhibits for each street vendor per calendar year,atThisLocation ≤ 3 ∧ byThisVendor ≤ 10,,
+TxLaw/Rules/Houston/Ch23LakeHouston.lean,149,isCabin,NOT_GROUNDED,"Cabin means the area, hold, house or superstructure on a vessel that is or can be enclosed and that is four feet or more in height.",heightIn ≥ 48,((((((cabin_means_area ∨ hold) ∨ house) ∨ superstructure_vessel) ∨ can_enclosed) ∧ four_feet) ∨ more_height),
+TxLaw/Rules/Houston/Ch23LakeHouston.lean,234,restricted23_7,NOT_GROUNDED,one-quarter mile from the Lake Houston Dam or any pumping station water intake structures,x.toDamOrIntakeFt ≤ 1320,(one_quarter_mile_from ∨ any_pumping_station_water),
+TxLaw/Rules/Houston/Ch23LakeHouston.lean,429,tooManyPiers,NOT_GROUNDED,"unlawful to construct, own, use, maintain, or occupy more than one pier for each residential lot that borders the lake",piers > 1,((((unlawful_construct ∨ own) ∨ use) ∨ maintain) ∨ occupy_more_than_one),
+TxLaw/Rules/Houston/Ch23LakeHouston.lean,484,tagRemovalTimely,VERIFIED,shall remove the license tag ... within 48 hours after revocation,hoursAfterRevocation ≤ 48,(hours ≤ 48 ∧ remove_license_tag_revocation),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch23LakeHouston.lean,627,mayDiscardLiveryRecord,NOT_GROUNDED,shall be kept for six months,monthsSinceHire ≥ 6,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch23LakeHouston.lean,653,skiTooClose,NOT_GROUNDED,"within a distance of less than 200 feet from any bridge, pier, anchored vessel, or person",feet < 200,(((within_distance_less_than ∨ pier) ∨ anchored_vessel) ∨ person),
+TxLaw/Rules/Houston/Ch25ParadesMusicEvents.lean,333,rampPapersTimely,VERIFIED,a signed and sealed traffic control plan and proof of compliance with all insurance requirements at least 90 days prior,daysBefore ≥ 90,((signed ∧ sealed_traffic_control_plan) ∧ (days ≥ 90 ∧ proof_compliance_all_insurance)),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch25SpecialEvents.lean,228,expedited,NOT_GROUNDED,A permit application filed fewer than 30 days prior ... will require an additional expedited processing fee,f.daysBefore < 30,permit_application_filed_fewer,
+TxLaw/Rules/Houston/Ch26Delinquent.lean,159,hearingTimely,NOT_GROUNDED,A hearing requested pursuant to section 26-266 ... shall be conducted within two business days of such request.,businessDaysAfterRequest ≤ 2,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch26Delinquent.lean,187,disposable,UPSTREAM_BUG,Towed vehicles that are not redeemed within 30 days shall be subject to disposition,daysTowed > 30,,
+TxLaw/Rules/Houston/Ch26Delinquent.lean,212,decisionTimely,VERIFIED,The adjudication hearing officer shall announce and record his decision within one hour following the conclusion of the hearing.,minutesAfter ≤ 60,(adjudication_hearing_officer_announce ∧ (hours ≤ 1 ∧ record_his_decision_following)),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch26Facilities.lean,118,temporaryFacility,UPSTREAM_BUG,Temporary parking facility means a parking facility that operates during authorized times for not more than a 30-day period up to three times in a 12-month period.,days ≤ 30 ∧ timesIn12Months ≤ 3,,
+TxLaw/Rules/Houston/Ch26Facilities.lean,123,remedyTimely,UNPAIRED,within 30 days,days ≤ 10,days ≤ 30,"{""days"": 30}"
+TxLaw/Rules/Houston/Ch26Facilities.lean,130,bigSignOk,UPSTREAM_BUG,at least two feet high and two feet wide ... in letters not less than six inches high,h ≥ 24 ∧ w ≥ 24 ∧ letters ≥ 6,,
+TxLaw/Rules/Houston/Ch26Facilities.lean,144,receiptFontOk,NOT_GROUNDED,in at least 14 point font size,points ≥ 14,least_point_font_size,
+TxLaw/Rules/Houston/Ch26Facilities.lean,147,facilityAttendantAge,VERIFIED,(1) Be 16 years of age or older,age ≥ 16,age ≥ 16,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch26Facilities.lean,238,towWarned,NOT_GROUNDED,the possibility that the vehicle may be towed after 24 hours,hours > 24,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch26Facilities.lean,242,officeHoursOk,NOT_GROUNDED,"open and manned 24 hours a day, seven days a week, 365 days a year",hoursPerDay = 24 ∧ daysPerWeek = 7,(((open ∧ manned_hours_day) ∧ seven_days_week) ∧ days_year),
+TxLaw/Rules/Houston/Ch26Facilities.lean,246,bootVehicleSignOk,NOT_GROUNDED,in letters at least two inches in height,inches ≥ 2,letters_least_two_inches,
+TxLaw/Rules/Houston/Ch26Facilities.lean,268,bootRenewalTimely,UNPAIRED,within 20 days,daysBefore ≥ 30,days ≤ 20,"{""days"": 20}"
+TxLaw/Rules/Houston/Ch26Facilities.lean,282,operatorOk,VERIFIED,(1) Be 18 years of age or older,age ≥ 18,age ≥ 18,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch26General.lean,210,tooFarFromCurb,UPSTREAM_BUG,not more than 18 inches from the ... curb or edge of the roadway,inches > 18,,
+TxLaw/Rules/Houston/Ch26General.lean,290,ownerNoticeTimely,VERIFIED,within 20 days after the issuance of the parking citation,day ≤ 20,(days ≤ 20 ∧ issuance_parking_citation),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch26General.lean,305,hearingNoticeOk,VERIFIED,shall be entitled to at least 20 days' prior written notice of the hearing,daysBefore ≥ 20,(days ≥ 20 ∧ entitled_prior_written_notice),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch26General.lean,371,carShareNoticeReach,NOT_GROUNDED,within 200 feet,feet ≤ 200,within_feet,
+TxLaw/Rules/Houston/Ch26General.lean,403,mayDispose,NOT_GROUNDED,for up to 30 calendar days,daysSinceNotice > 30,up_calendar_days,
+TxLaw/Rules/Houston/Ch26Meters.lean,157,applicationTimely,UPSTREAM_BUG,no later than five business days before the first day of the proposed access restriction,businessDaysBefore ≥ 5,,
+TxLaw/Rules/Houston/Ch26OffStreet.lean,115,tempClassroomExempt,NOT_GROUNDED,continue for more than five years,years ≤ 5,continue_more_than_five,
+TxLaw/Rules/Houston/Ch26OffStreet.lean,125,titleReportFresh,VERIFIED,prepared within 30 days prior to the date submitted,daysOld ≤ 30,(days ≤ 30 ∧ prepared_prior_date_submitted),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch26OffStreet.lean,344,leaseTermOk,UPSTREAM_BUG,not more than one year,days ≥ 365,,
+TxLaw/Rules/Houston/Ch26OffStreet.lean,353,spaNoticeOk,UPSTREAM_BUG,no later than 20 days before,feet ≤ 500 ∧ daysBefore ≥ 20,,
+TxLaw/Rules/Houston/Ch26OffStreet.lean,367,varianceForwardTimely,VERIFIED,Within seven days,days ≤ 7,days ≤ 7,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch26OffStreet.lean,412,berthOk,NOT_GROUNDED,minimum dimensions of ten feet wide and 55 feet long,w ≥ 10 ∧ l ≥ 55,(minimum_dimensions_ten_feet ∧ feet_long),
+TxLaw/Rules/Houston/Ch26OffStreet.lean,422,lockPointOk,NOT_GROUNDED,locking points between one foot and three feet from the ground,inches ≥ 12 ∧ inches ≤ 36,(locking_points_between_one ∧ three_feet_from_ground),
+TxLaw/Rules/Houston/Ch26PermitAreas.lean,129,mayBeTwoBlockfaces,NOT_GROUNDED,the parking official can consider a street of 500 feet in length or greater to be two blockfaces,streetFeet ≥ 500,(parking_official_can_consider ∨ greater_two_blockfaces),
+TxLaw/Rules/Houston/Ch26PermitAreas.lean,139,eventsCount,NOT_GROUNDED,chronic commuter parking problem ... shall not mean parking for events which by their nature are expected to occur on a frequency of less than once every two weeks,daysBetween ≤ 14,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch26PermitAreas.lean,143,nearWashingtonAve,NOT_GROUNDED,"within 1,000 feet outside of the boundary of the Washington Avenue Corridor",feet ≤ 1000,within_feet_outside_boundary,
+TxLaw/Rules/Houston/Ch26PermitAreas.lean,168,hearingNoticeOk,UPSTREAM_BUG,no less than 15 days before,mailDaysBefore ≥ 15 ∧ paperDaysBefore ≥ 10,,
+TxLaw/Rules/Houston/Ch26PermitAreas.lean,284,benefitNoticeOk,NO_MATCH,Within ten days following the effective date of designation,daysAfter ≤ 10 ∧ feetOutside ≤ 500,(days ≤ 10 ∧ following_effective_date_designation),
+TxLaw/Rules/Houston/Ch26PermitAreas.lean,344,membershipEnds,NOT_GROUNDED,Three successive unexcused absences ... shall automatically terminate membership,successiveUnexcused ≥ 3,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch26Valet.lean,80,majorVenue,NOT_GROUNDED,"Major event venue means a venue with seating capacity for at least 2,000 patrons.",seats ≥ 2000,major_event_venue_means,
+TxLaw/Rules/Houston/Ch26Valet.lean,84,isPrincipalShareholder,NOT_GROUNDED,Principal,basisPoints ≥ 1000,principal,
+TxLaw/Rules/Houston/Ch26Valet.lean,94,temporaryZoneLength,UPSTREAM_BUG,Temporary valet zone means a valet zone that operates ... for not more than a 14-day period,days ≤ 14,,
+TxLaw/Rules/Houston/Ch26Valet.lean,149,renewalTimely,VERIFIED,at least 30 days prior to the expiration,daysBefore ≥ 30,(days ≥ 30 ∧ prior_expiration),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch26Valet.lean,171,revocationHearingTimely,VERIFIED,must be made in writing ... within twenty days of the date of the director's notice of revocation,days ≤ 20,(days ≤ 20 ∧ made_writing_date_director),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch26Valet.lean,177,standingOk,NOT_GROUNDED,"for more than five minutes, inclusive of loading and unloading passengers",minutes ≤ 5,((more_than_five_minutes ∧ inclusive_loading) ∧ unloading_passengers),
+TxLaw/Rules/Houston/Ch26Valet.lean,259,zoneNoticeReach,NOT_GROUNDED,within 200 feet,feet ≤ 200,within_feet,
+TxLaw/Rules/Houston/Ch26Valet.lean,265,flipSignOk,UPSTREAM_BUG,not more than two hours prior to a scheduled event and while the zone is in operation,minutesBefore ≤ 120,,
+TxLaw/Rules/Houston/Ch26Valet.lean,281,specialEventNoticeOk,UPSTREAM_BUG,not later than 48 hours before,hoursBefore ≥ 48,,
+TxLaw/Rules/Houston/Ch28AdultArcades.lean,94,presumedReceived,NOT_GROUNDED,presumed to have been received on the third regular postal delivery day thereafter,deliveryDaysSinceDeposit ≥ 3,presumed_have_been_received,
+TxLaw/Rules/Houston/Ch28AdultArcades.lean,123,stationOk,NOT_GROUNDED,A manager's station may not exceed 32 square feet of floor area,sqFt ≤ 32,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch28AdultArcades.lean,161,renewalTimely,VERIFIED,must be filed at least 20 days prior to the expiration date,daysBeforeExpiry ≥ 20,(days ≥ 20 ∧ filed_prior_expiration_date),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28AdultArcades.lean,196,appealTimely,UNPAIRED,within ten days,days ≤ 15,days ≤ 10,"{""days"": 15}"
+TxLaw/Rules/Houston/Ch28AdultArcades.lean,212,lightingOk,UPSTREAM_BUG,not less than one (1.0) footcandle as measured at four feet above the floor level,tenthsFootcandle ≥ 10,,
+TxLaw/Rules/Houston/Ch28AdultArcades.lean,233,hearingNoticesOk,NO_MATCH,at least 14 days prior,writtenDays ≥ 14 ∧ postedDays ≥ 10 ∧ publishedDays ≥ 10,(days ≥ 14 ∧ prior),
+TxLaw/Rules/Houston/Ch28AdultArcades.lean,238,suspensionOk,NOT_GROUNDED,not to exceed two months,days ≤ 62,exceed_two_months,
+TxLaw/Rules/Houston/Ch28AdultEstablishmentFee.lean,48,isAdultEstablishment,NOT_GROUNDED,Adult establishment,audience ≥ 2,adult_establishment,
+TxLaw/Rules/Houston/Ch28AdultEstablishmentFee.lean,68,remittanceTimely,UPSTREAM_BUG,no later than the 20th day of the month following the end of the quarter,dayOfFollowingMonth ≤ 20,,
+TxLaw/Rules/Houston/Ch28AdultEstablishmentFee.lean,71,recordsKept,VERIFIED,at least four years,years ≥ 4,years ≥ 4,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28ApartmentCrime.lean,109,answerTimelyLiteral,UPSTREAM_BUG,not less than ten calendar days after,day ≥ 10,,
+TxLaw/Rules/Houston/Ch28ApartmentCrime.lean,124,remedialRedeterminationOk,NOT_GROUNDED,not sooner than six months following the final deadline,daysAfterDeadline ≥ 183,sooner_than_six_months,
+TxLaw/Rules/Houston/Ch28ApartmentCrime.lean,131,suitNoticeOk,VERIFIED,at least 10 days prior written notice,days ≥ 10,(days ≥ 10 ∧ prior_written_notice),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28BoardingHomes.lean,55,isElderly,VERIFIED,65 years of age or older,age ≥ 65,age ≥ 65,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28BoardingHomes.lean,98,ownershipChangeTimely,UPSTREAM_BUG,not more than 90 days prior to the expiration date,businessDays ≤ 10,,
+TxLaw/Rules/Houston/Ch28BoardingHomes.lean,102,postingTimely,NOT_GROUNDED,within five business days,businessDays ≤ 5,within_five_business_days,
+TxLaw/Rules/Houston/Ch28BoardingHomes.lean,134,employeeStatementTimely,NO_MATCH,within 24 hours,businessDays ≤ 10,hours ≤ 24,"units differ: hour in the quote, other in the definition"
+TxLaw/Rules/Houston/Ch28BoardingHomes.lean,147,appealTimely,UPSTREAM_BUG,not more than 30 business days,businessDays ≤ 10,,
+TxLaw/Rules/Houston/Ch28Byob.lean,65,openLateNight,NOT_GROUNDED,open to the public between 12:01 a.m. and 7:00 a.m.,opensAt < 420 ∧ closesAt > 1,(open_public_between_m ∧ m),
+TxLaw/Rules/Houston/Ch28Byob.lean,83,renewalWindow,UPSTREAM_BUG,not sooner than the 90th day and not later than the 20th day before the permit expires,daysBefore ≥ 20 ∧ daysBefore ≤ 90,,
+TxLaw/Rules/Houston/Ch28Byob.lean,93,hearingRequestTimely,UPSTREAM_BUG,not later than the 10th business day,businessDays ≤ 10,,
+TxLaw/Rules/Houston/Ch28Byob.lean,102,signOk,NOT_GROUNDED,in four inch or larger block letters,letterInches ≥ 4,(four_inch ∨ larger_block_letters),
+TxLaw/Rules/Houston/Ch28ConvenienceStores.lean,48,isConvenienceStore,NOT_GROUNDED,Convenience store,publicSqFt > 0 ∧ publicSqFt < 10000,convenience_store,
+TxLaw/Rules/Houston/Ch28ConvenienceStores.lean,104,newStoreTimely,UPSTREAM_BUG,not later than the thirtieth day,days ≤ 30,,
+TxLaw/Rules/Houston/Ch28ConvenienceStores.lean,108,existingStaffTimely,UPSTREAM_BUG,not later than the ninetieth day,days ≤ 90,,
+TxLaw/Rules/Houston/Ch28CorrectionalFacilities.lean,90,ownershipChangeTimely,NOT_GROUNDED,within ten business days following the effective date of the change,businessDaysAfter ≤ 10,within_ten_business_days,
+TxLaw/Rules/Houston/Ch28CorrectionalFacilities.lean,93,renewalTimely,UPSTREAM_BUG,not more than 90 days prior to the expiration date,daysBefore ≤ 90,,
+TxLaw/Rules/Houston/Ch28CorrectionalFacilities.lean,96,postingTimely,NOT_GROUNDED,within five business days,businessDays ≤ 5,within_five_business_days,
+TxLaw/Rules/Houston/Ch28CorrectionalFacilities.lean,132,cureTimely,NOT_GROUNDED,within ten business days after the date of the notice letter,businessDays ≤ 10,within_ten_business_days,
+TxLaw/Rules/Houston/Ch28CorrectionalFacilities.lean,141,bedOk,NOT_GROUNDED,a separate framed bed at least six feet long and three feet wide,lengthIn ≥ 72 ∧ widthIn ≥ 36,(separate_framed_bed_least ∧ three_feet_wide),
+TxLaw/Rules/Houston/Ch28CorrectionalFacilities.lean,145,tdcjApprovalTimely,VERIFIED,within 45 days after obtaining a permit,days ≤ 45,(days ≤ 45 ∧ obtaining_permit),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28CorrectionalFacilities.lean,149,recordsKeptLongEnough,VERIFIED,for a period of at least five years after,yearsAfterDeparture ≥ 5,(years ≥ 5 ∧ period_after),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28CorrectionalFacilities.lean,153,safetyTrainingOk,NO_MATCH,within 24 hours after arrival,hoursToExitTraining ≤ 24 ∧ trainingsThisYear ≥ 2,(hours ≤ 24 ∧ arrival),
+TxLaw/Rules/Houston/Ch28CorrectionalFacilities.lean,171,appealTimely,UPSTREAM_BUG,not more than 30 business days,businessDays ≤ 10,,
+TxLaw/Rules/Houston/Ch28CreditAccess.lean,57,changeTimely,VERIFIED,within 45 days,days ≤ 45,days ≤ 45,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28CreditAccess.lean,67,renewalTimely,VERIFIED,at least 30 days before the expiration,daysBefore ≥ 30,(days ≥ 30 ∧ before_expiration),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28CreditAccess.lean,104,isRenewal,VERIFIED,within seven days after,daysSincePaid ≤ 7,days ≤ 7,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28CreditAccess.lean,107,recordsOk,VERIFIED,for at least three years,years ≥ 3,years ≥ 3,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28DonationBoxes.lean,102,supplementTimely,VERIFIED,within ten days,days ≤ 10,days ≤ 10,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28DonationBoxes.lean,106,revocableForDisuse,NOT_GROUNDED,within the one-year period,days ≥ 180,within_one_year_period,
+TxLaw/Rules/Houston/Ch28DonationBoxes.lean,111,appealTimely,UPSTREAM_BUG,no more than 30 calendar days,days ≤ 20,,
+TxLaw/Rules/Houston/Ch28HazardousEnterprises.lean,86,isMultifamily,NOT_GROUNDED,Multifamily residential,units ≥ 3,multifamily_residential,
+TxLaw/Rules/Houston/Ch28HazardousEnterprises.lean,148,modificationNoticeTimely,NOT_GROUNDED,within 90 business days,businessDays ≤ 90,within_business_days,
+TxLaw/Rules/Houston/Ch28HazardousEnterprises.lean,163,discontinued,NOT_GROUNDED,for a continuous period of 180 days,days ≥ 180,continuous_period_days,
+TxLaw/Rules/Houston/Ch28Hotels.lean,58,isBedAndBreakfast,UPSTREAM_BUG,no more than ten sleeping rooms for rent,rooms ≤ 10,,
+TxLaw/Rules/Houston/Ch28Hotels.lean,62,isParkingManagementArea,NOT_GROUNDED,Parking management area,grossSqFt ≥ 3500000 ∧ farHundredths ≥ 100,parking_management_area,
+TxLaw/Rules/Houston/Ch28Hotels.lean,177,varianceNoticeOk,NO_MATCH,at least 15 days before,pubDays ≥ 15 ∧ mailDays ≥ 15 ∧ signDays ≥ 15 ∧ affidavitDays ≤ 7,(days ≥ 15 ∧ before),
+TxLaw/Rules/Houston/Ch28Hotels.lean,190,trainingLongEnough,NOT_GROUNDED,at least 20 minutes of annual training,minutes ≥ 20,least_minutes_annual_training,
+TxLaw/Rules/Houston/Ch28Hotels.lean,203,recordsProducedTimely,NO_MATCH,at least two years,hours ≤ 72,years ≥ 2,"units differ: year in the quote, hour in the definition"
+TxLaw/Rules/Houston/Ch28JuvenileCurfew.lean,63,isMinor,VERIFIED,Minor means any person under 17 years of age.,age < 17,(age < 17 ∧ minor_means_any),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28JuvenileCurfew.lean,66,isAdult,NOT_GROUNDED,Adult means an individual who has attained the age of 18.,age ≥ 18,adult_means_individual_has,
+TxLaw/Rules/Houston/Ch28JuvenileCurfew.lean,136,dayNoticeOk,VERIFIED,at least seven days before,days ≥ 7,(days ≥ 7 ∧ before),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28LodgingFacilities.lean,78,ownershipChangeTimely,UPSTREAM_BUG,not more than 90 days prior,businessDays ≤ 10,,
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,248,longRentalDefense,NOT_GROUNDED,for a continuous period exceeding 27 days,days > 27,continuous_period_exceeding_days,
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,260,bringingTogether,NOT_GROUNDED,"lewdness, assignation or prostitution",persons ≥ 2,((lewdness ∨ assignation) ∨ prostitution),
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,265,minor17,NOT_GROUNDED,Minor is a human being under the age of 17 years.,age < 17,minor_human_being_under,
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,336,signOk,NOT_GROUNDED,a minimum of ten (10) inches wide by fifteen (15) inches in length,wide16 ≥ 160 ∧ long16 ≥ 240 ∧ letterHigh16 ≥ 8 ∧ letterWide16 ≥ 2,minimum_ten_inches_wide,
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,385,payToilet,NOT_GROUNDED,make a charge for the use of a toilet,charge > 0,make_charge_use_toilet,
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,437,within300,NOT_GROUNDED,within 300 feet,d ≤ 300,within_feet,
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,447,specialPermitTimely,VERIFIED,within 30 days,daysAfter ≤ 30,days ≤ 30,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,458,improvementNoticeOk,NO_MATCH,at least 15 days before,newspaperDays ≥ 15 ∧ mailDays ≥ 15 ∧ signDays ≥ 15,(days ≥ 15 ∧ before),
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,462,improvementAppealTimely,NOT_GROUNDED,by the tenth day following the rendition,day ≤ 10,tenth_day_following_rendition,
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,495,heldLawfully,UPSTREAM_BUG,for a period of not more than 30 days,days ≤ 30,,
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,546,isChild,COMPLEMENT,18 years of age or older,age < 18,age ≥ 18,
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,585,majorEvent,NOT_GROUNDED,"75,000 or more persons",persons ≥ 75000 ∧ acres ≤ 640,more_persons,
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,590,zoneOrderTimely,VERIFIED,at least ten days before,daysBefore ≥ 10,(days ≥ 10 ∧ before),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28ResidentialParking.lean,94,sizeOk,NOT_GROUNDED,at least five contiguous blockfaces,blockfaces ≥ 5,least_five_contiguous_blockfaces,
+TxLaw/Rules/Houston/Ch28ResidentialParking.lean,99,noticeTimely,UNPAIRED,within 20 days after the date of the director's notice letter,days ≤ 10,(days ≤ 20 ∧ date_director_s_notice),"{""days"": 20}"
+TxLaw/Rules/Houston/Ch28ResidentialParking.lean,118,hearingNoticeOk,VERIFIED,at least 15 days prior,days ≥ 15,(days ≥ 15 ∧ prior),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28SecurityCameras.lean,71,operationOk,UPSTREAM_BUG,not less than 30 days,hoursToProduce ≤ 72 ∧ libraryDays ≥ 30,,
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,70,dayCare,NO_MATCH,more than 12 children under 14 years of age ... for less than 24 hours a day,childrenUnder14 > 12 ∧ hoursPerDay < 24,((age < 14 ∧ hours < 24) ∧ more_than_children_day),
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,74,multifamily,NOT_GROUNDED,Multifamily tract,units ≥ 3,multifamily_tract,
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,77,multiUnitCenter,NOT_GROUNDED,Commercial multi-unit center,premises ≥ 3,commercial_multi_unit_center,
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,92,startupExplanationNeeded,VERIFIED,more than ten days following,startupDays > 10,(days > 10 ∧ following),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,100,signTimingLiteral,UPSTREAM_BUG,erected not less than three days after the filing,dayErected ≥ 3,,
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,108,publicationOk,UPSTREAM_BUG,"with a daily circulation of not less than 100,000 copies",circulation ≥ 100000 ∧ points ≥ 10 ∧ daysAfterFiling ≤ 7 ∧ issues ≥ 2,,
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,127,renewalTimely,VERIFIED,at least 20 days prior to the expiration date,daysBefore ≥ 20,(days ≥ 20 ∧ prior_expiration_date),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,198,appealTimely,UNPAIRED,within five days after the conclusion of the hearing,days ≤ 20,(days ≤ 5 ∧ conclusion_hearing),"{""days"": 20}"
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,204,relocationTimely,VERIFIED,must be completed within 180 days,days ≤ 180,(days ≤ 180 ∧ completed),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,208,transferTimely,NOT_GROUNDED,by the tenth day next following,days ≤ 10,tenth_day_next_following,
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,239,revocationHearingTimely,UPSTREAM_BUG,not less than 20 days after the notice,days ≥ 20,,
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,271,signCountOk,NOT_GROUNDED,one primary sign and one secondary sign,primaries ≤ 1 ∧ secondaries ≤ 1,(one_primary_sign ∧ one_secondary_sign),
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,276,minorOnPremises,NOT_GROUNDED,younger than 18 years of age,age < 18,younger_than_years_age,
+TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,283,lightingOk,UPSTREAM_BUG,not less than one (1.0) footcandle,tenths ≥ 10,,
+TxLaw/Rules/Houston/Ch28ShortTermRentals.lean,69,isShortTermRental,NOT_GROUNDED,Short-term rental,nights < 30,short_term_rental,
+TxLaw/Rules/Houston/Ch28ShortTermRentals.lean,85,supplementTimely,UPSTREAM_BUG,not more than 90 calendar days prior,days ≤ 15,,
+TxLaw/Rules/Houston/Ch28ShortTermRentals.lean,114,delistTimely,NOT_GROUNDED,within ten (10) business days,businessDays ≤ 10,within_ten_business_days,
+TxLaw/Rules/Houston/Ch28ShortTermRentals.lean,118,appealTimely,UPSTREAM_BUG,in no event more than 30 calendar days,days ≤ 20,,
+TxLaw/Rules/Houston/Ch29ManufacturedHomes.lean,357,hardshipTermOk,UPSTREAM_BUG,such permit shall not be valid for more than one year and the building official shall have no authority to grant any extension,months ≤ 12,,
+TxLaw/Rules/Houston/Ch29ManufacturedHomes.lean,385,extensionNoticeOwed,NOT_GROUNDED,if any such residence ... is located within 25 feet of the property line,feetFromLine ≤ 25,if_any_such_residence,
+TxLaw/Rules/Houston/Ch29ParksAndSalesLots.lean,193,transferNoticeTimely,NOT_GROUNDED,"within 24 hours after having sold, transferred ... any interest in, or control of",hoursAfterTransfer ≤ 24,(((hours ≤ 24 ∧ having_sold) ∨ transferred_any_interest) ∨ control),
+TxLaw/Rules/Houston/Ch29ParksAndSalesLots.lean,243,occupantInViolation,NOT_GROUNDED,to vacate the premises within a period of 30 days,daysSinceNotice > 30,vacate_premises_within_period,
+TxLaw/Rules/Houston/Ch29ParksAndSalesLots.lean,340,parkSetbacksOk,NOT_GROUNDED,at least 25 feet from any park property boundary line abutting upon a public street or highway and at least five feet from other park property boundary lines,publicLine ≥ 25 ∧ otherLine ≥ 5 ∧ parkStreet ≥ 10,((least_feet_from_any ∨ highway) ∧ least_five_feet_from),
+TxLaw/Rules/Houston/Ch29ParksAndSalesLots.lean,345,parkingAllowedOnAccess,NOT_GROUNDED,No parking shall be permitted on any access street ... for 100 feet from its intersection with an adjacent public street.,feetFromIntersection > 100,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch29ParksAndSalesLots.lean,446,mustUsePublicWater,NOT_GROUNDED,"is available at the site or within 300 feet of the boundary of the site, connection shall be made thereto and its supply used exclusively",feetFromBoundary ≤ 300,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch29ParksAndSalesLots.lean,478,pressureOk,UPSTREAM_BUG,a pressure of not less than 20 pounds and not more than 80 pounds per square inch ... at each manufactured home stand,psi ≥ 20 ∧ psi ≤ 80,,
+TxLaw/Rules/Houston/Ch29ParksAndSalesLots.lean,527,sewerOk,NOT_GROUNDED,a velocity of two feet per second when flowing full,fpsTenths ≥ 20 ∧ gpdPerSite ≥ 150,velocity_two_feet_per,
+TxLaw/Rules/Houston/Ch29ParksAndSalesLots.lean,548,solidWasteOk,NOT_GROUNDED,All refuse and garbage shall be collected at least twice weekly,collectionsPerWeek ≥ 2,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch29ParksAndSalesLots.lean,670,sanitaryDistanceOk,NOT_GROUNDED,No lot designed for use of dependent recreational vehicles shall be more than 150 feet from sanitary facilities ... measured ... along pedestrian walkways.,walkFt ≤ 150,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch29ParksAndSalesLots.lean,723,storageHeightOk,NOT_GROUNDED,stored at least one foot above the ground,inches ≥ 12,stored_least_one_foot,
+TxLaw/Rules/Houston/Ch29ParksAndSalesLots.lean,816,officeUnitsOk,NOT_GROUNDED,a placement permit for one manufactured home thereon to be connected to utilities for use as an office,officeUnits ≤ 1,placement_permit_one_manufactured,
+TxLaw/Rules/Houston/Ch30NoiseMore.lean,194,planPeriodOk,NOT_GROUNDED,a period of time not to exceed 90 days,days ≤ 90,period_time_exceed_days,
+TxLaw/Rules/Houston/Ch31OilGas.lean,322,mustShowOnPlat,NOT_GROUNDED,within 400 feet of the well location,distanceFt ≤ 400,within_feet_well_location,
+TxLaw/Rules/Houston/Ch31OilGas.lean,327,noticeOk,NOT_GROUNDED,At least ten days prior to the granting or refusal of an application,mailedDaysBefore ≥ 10 ∧ issuesPublishedDays ≥ 10,((days ≥ 10 ∧ prior_granting) ∨ refusal_application),
+TxLaw/Rules/Houston/Ch31OilGas.lean,414,permitForfeited,NOT_GROUNDED,drilling shall begin within 90 days from the date of the permit or the permit shall be forfeited,daysToSpud > 90,((days ≤ 90 ∧ drilling_begin_date_permit) ∨ permit_forfeited),
+TxLaw/Rules/Houston/Ch31OilGas.lean,453,cementCured,NOT_GROUNDED,shall be allowed to stand for a period of 12 hours before drilling plug,hours ≥ 12,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch31OilGas.lean,457,productionCementOk,NOT_GROUNDED,to a point at least 600 feet above the shoe or the highest productive zone,cementTopAboveShoeFt ≥ 600,(point_least_feet_above ∨ highest_productive_zone),
+TxLaw/Rules/Houston/Ch31OilGas.lean,518,flameOk,NOT_GROUNDED,fired vessel or open flame nearer than 150 feet to any well or storage tank,feet ≥ 150,((fired_vessel ∨ open_flame_nearer_than) ∨ storage_tank),
+TxLaw/Rules/Houston/Ch31OilGas.lean,540,abandonmentOk,NOT_GROUNDED,cut the surface casing off at least six feet below the surface,cutDepthFt ≥ 6 ∧ plugFt ≥ 25,cut_surface_casing_off,
+TxLaw/Rules/Houston/Ch31OilGas.lean,545,mudRemovedInTime,NOT_GROUNDED,Within 15 days after the completion or abandonment,days ≤ 15,((days ≤ 15 ∧ completion) ∨ abandonment),
+TxLaw/Rules/Houston/Ch32Parks.lean,645,deemedRevoked,NOT_GROUNDED,the vendor shall then have five days to replace the coverage or the vendor's permit shall be deemed revoked,daysWithoutCoverage > 5,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch32Parks.lean,691,eligibleAge,NOT_GROUNDED,Participant means a youth (ages 5—13),age ≥ 5 ∧ age ≤ 13,participant_means_youth_ages,
+TxLaw/Rules/Houston/Ch33Trees.lean,156,plantableTree,UPSTREAM_BUG,"Tree means any ... tree which at the time of planting has a caliper equal to or greater than 1 1/2 inches as measured six inches above the root collar, which is not less than six feet in height",caliperAt6 ≥ 15 ∧ heightIn ≥ 72,,
+TxLaw/Rules/Houston/Ch34PoliceFire.lean,185,temporaryServiceOk,NOT_GROUNDED,not to exceed 30 days,days ≤ 30,exceed_days,
+TxLaw/Rules/Houston/Ch34PoliceFire.lean,248,compMustBeCashed,NOT_GROUNDED,must be used within 365 calendar days,daysSinceAccrual > 365,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch34PoliceFire.lean,442,mayRemainOnDuty,NOT_GROUNDED,on the birthdate at which he attains the age of 65,age < 65,birthdate_he_attains_age,
+TxLaw/Rules/Houston/Ch34PoliceFire.lean,524,temporaryCardOk,UPSTREAM_BUG,no more than one month,months ≤ 1,,
+TxLaw/Rules/Houston/Ch34PoliceFire.lean,548,addressNoticeTimely,NOT_GROUNDED,within five (5) days,days ≤ 5,within_five_days,
+TxLaw/Rules/Houston/Ch34PoliceFire.lean,626,responseTimely,UPSTREAM_BUG,no later than the tenth day after,daysAfter ≤ 10,,
+TxLaw/Rules/Houston/Ch35PrisonFarm.lean,130,hoursAllowed,NOT_GROUNDED,No prisoner shall be permitted to work more than eight full hours during one day,h ≤ 8,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch36PublicCharities.lean,240,isMinor,NOT_GROUNDED,Adult means an individual who has attained the age of 18 ... Minor means an individual who has not attained the age of 18.,age < 18,adult_means_individual_has,
+TxLaw/Rules/Houston/Ch36PublicCharities.lean,350,mayListOfficersOnly,NOT_GROUNDED,if there are more than ten members,members > 10,if_there_more_than,
+TxLaw/Rules/Houston/Ch36PublicCharities.lean,361,convictionReportable,NOT_GROUNDED,within the past seven years,yearsAgo ≤ 7,within_past_seven_years,
+TxLaw/Rules/Houston/Ch36PublicCharities.lean,435,bankNameRequired,NOT_GROUNDED,for over 30 days before disbursement,daysHeld > 30,over_days_before_disbursement,
+TxLaw/Rules/Houston/Ch37Utilities.lean,119,relocationTimely,NOT_GROUNDED,within thirty (30) calendar days after receipt of written request by the director ... at no expense to the city,daysAfterRequest ≤ 30,within_thirty_calendar_days,
+TxLaw/Rules/Houston/Ch37Utilities.lean,135,filedEarlyEnough,VERIFIED,at least 35 days before the effective date,daysBeforeEffective ≥ 35,(days ≥ 35 ∧ before_effective_date),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch37Utilities.lean,151,WaterFiling.properLiteral,NOT_GROUNDED,The director shall not consider an application to change rates to be properly filed until all items listed in subsection (1)—(5) of this section have been filed,f.packageItems ≥ 5,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch37Utilities.lean,155,WaterFiling.properWhole,NOT_GROUNDED,must be filed ... as part of the rate change application,f.packageItems ≥ 5,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch37Utilities.lean,310,notVoluminous,NOT_GROUNDED,Responses to particular questions that consist of less than 1000 pages are not voluminous,pages < 1000,responses_particular_questions_consist,
+TxLaw/Rules/Houston/Ch37Utilities.lean,322,supplementTimely,NOT_GROUNDED,within five working days of acquiring the information,workingDays ≤ 5,within_five_working_days,
+TxLaw/Rules/Houston/Ch38Railroads.lean,159,categoryII,NOT_GROUNDED,"a traffic count of 3,500 or more but less than 10,000",s.trafficCount ≥ 3500 ∧ s.trafficCount < 10000,traffic_count_more_but,
+TxLaw/Rules/Houston/Ch38Railroads.lean,277,obstructionOffense,NOT_GROUNDED,who willfully obstructs for more than five minutes at any one time any street ... by permitting a train to stand on or across such crossing,standingSeconds > 300,(willfully_obstructs_more_than ∨ across_such_crossing),
+TxLaw/Rules/Houston/Ch38Railroads.lean,351,lightMeetsSpec,UPSTREAM_BUG,"of not less than fifty (50) watts, and ... not more than seventy-five (75) feet distant from the nearest rail ... and not less than twenty-two (22) feet distant from the ground",watts ≥ 50 ∧ feetFromRail ≤ 75 ∧ feetAboveGround ≥ 22,,
+TxLaw/Rules/Houston/Ch39SolidWaste.lean,187,atCurbline,NOT_GROUNDED,Curbline ... shall include the area three feet beyond said imaginary line on the residence side,feetFromPavementEdge ≤ 3,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch39SolidWaste.lean,508,depositoryUsesOk,NOT_GROUNDED,No person may utilize depository sites more than four times per month.,usesThisMonth ≤ 4,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch39SolidWaste.lean,570,cbdReceptacleOk,NOT_GROUNDED,a minimum film thickness of two mils,bagMils ≥ 2 ∧ bundleFeet ≤ 4 ∧ corridorFeet ≥ 5 ∧ feetFromCrosswalk ≥ 5,minimum_film_thickness_two,
+TxLaw/Rules/Houston/Ch39SolidWaste.lean,625,decalCitationDismissed,NOT_GROUNDED,shall be dismissed upon proof that the required decals were affixed ... within five business days,businessDaysToAffix ≤ 5,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch39SolidWaste.lean,657,theftReportTimely,NOT_GROUNDED,within five days after the theft or its discovery,daysAfterDiscovery ≤ 5,((days ≤ 5 ∧ theft) ∨ discovery),
+TxLaw/Rules/Houston/Ch39SolidWaste.lean,684,recordsMayBeDiscarded,NOT_GROUNDED,retained for three years from their creation,yearsOld ≥ 3,retained_three_years_from,
+TxLaw/Rules/Houston/Ch39SolidWaste.lean,706,changeReportTimely,NOT_GROUNDED,within ten business days,businessDays ≤ 10,within_ten_business_days,
+TxLaw/Rules/Houston/Ch40Excavation.lean,193,businessPlanTimely,NOT_GROUNDED,On or before June 1 of each year,dayOfYear ≤ 152,before_june_each_year,
+TxLaw/Rules/Houston/Ch40General.lean,97,streetLightFeeMayIncrease,UPSTREAM_BUG,not received within six months from the date of issuance,monthsSinceNotice > 6,,
+TxLaw/Rules/Houston/Ch40General.lean,113,abandonmentTimely,VERIFIED,within 30 days after such abandonment,daysAfter ≤ 30,(days ≤ 30 ∧ such_abandonment),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch40General.lean,120,annualMapScaleDetail,NOT_GROUNDED,not less,feetPerInch ≤ 200,less,
+TxLaw/Rules/Houston/Ch40General.lean,149,markerCountNeedsApproval,NOT_GROUNDED,The city engineer must approve each request for more than two subdivision identification markers,n > 2,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch40General.lean,228,clearanceHeightOk,UPSTREAM_BUG,not less than four and one-half feet and not more than 12 feet high,inches ≥ 54 ∧ inches ≤ 144,,
+TxLaw/Rules/Houston/Ch40General.lean,232,cafeLicenseValid,NOT_GROUNDED,shall be valid for a period of one year from the date of its issuance,daysSinceIssue < 365,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch40General.lean,276,cafeSuspensionOk,NOT_GROUNDED,Failure to observe any of the above conditions shall result in up to a one-year suspension,days ≤ 365,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch40General.lean,325,limbClearanceOk,NOT_GROUNDED,at least eight feet above the ground,inches ≥ 96,least_eight_feet_above,
+TxLaw/Rules/Houston/Ch40General.lean,343,curbPermitValid,NOT_GROUNDED,one year from the date of issuance,daysSinceIssue < 365,one_year_from_date,
+TxLaw/Rules/Houston/Ch40General.lean,417,closingNoticeOk,VERIFIED,at least 24 hours before the closing,hoursBefore ≥ 24,(hours ≥ 24 ∧ before_closing),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch40General.lean,424,bannerHearingTimely,VERIFIED,within 45 days of the date of filing,daysAfterFiling ≤ 45,(days ≤ 45 ∧ date_filing),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch40General.lean,428,bannerRefilingAllowed,NOT_GROUNDED,until one year has elapsed from the date of the filing of the prior request,daysSincePriorFiling ≥ 365,until_one_year_has,
+TxLaw/Rules/Houston/Ch40General.lean,431,writtenRemovalTimely,VERIFIED,within five days,daysAfterOral ≤ 5,days ≤ 5,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch40General.lean,458,visualObstruction,NOT_GROUNDED,Objects or improvements below 24 inches or above eight feet ... shall not be considered a visual obstruction.,bottom ≤ 96 ∧ top ≥ 24,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch40General.lean,462,inBufferRect,NOT_GROUNDED,rectangular,x ≤ 14 ∧ y ≤ 6,rectangular,
+TxLaw/Rules/Houston/Ch40PipelinesPaving.lean,183,termOk,NOT_GROUNDED,a maximum of 30 years from and after its effective date,years ≤ 30,(maximum_years_from ∧ after_effective_date),
+TxLaw/Rules/Houston/Ch40PipelinesPaving.lean,245,insurerNoticeOk,UNPAIRED,within five days,days ≥ 30,days ≤ 5,"{""days"": 5}"
+TxLaw/Rules/Houston/Ch40RelocationVehiclesNewsracks.lean,201,newsrackDecisionTimely,NOT_GROUNDED,within ten business days,businessDays ≤ 10,within_ten_business_days,
+TxLaw/Rules/Houston/Ch40RightOfWaySidewalks.lean,134,attacherNoticeTimely,NOT_GROUNDED,within five business days,businessDays ≤ 5,within_five_business_days,
+TxLaw/Rules/Houston/Ch40RightOfWaySidewalks.lean,158,meetsSpacingPreference,NOT_GROUNDED,should be spaced at least 300 feet apart,feet ≥ 300,should_spaced_least_feet,
+TxLaw/Rules/Houston/Ch40RightOfWaySidewalks.lean,277,planReviewTimely,NOT_GROUNDED,within 15 business days,businessDays ≤ 15,within_business_days,
+TxLaw/Rules/Houston/Ch40RightOfWaySidewalks.lean,311,verticalClearanceOk,NOT_GROUNDED,minimum unobstructed vertical clearance ... shall be eight feet,inches ≥ 96,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch40RightOfWaySidewalks.lean,323,committeeDecisionTimely,NOT_GROUNDED,within 15 business days,businessDays ≤ 15,within_business_days,
+TxLaw/Rules/Houston/Ch40RightOfWaySidewalks.lean,346,designStageQualifies,NOT_GROUNDED,at 60% or more of the design stage,pct ≥ 60,more_design_stage,
+TxLaw/Rules/Houston/Ch40StreetWork.lean,144,engineerNoticeTimely,VERIFIED,within 48 hours after the termination of his connection,hoursAfter ≤ 48,(hours ≤ 48 ∧ termination_his_connection),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch40StreetWork.lean,199,appealTimely,VERIFIED,within 30 days after such refusal is communicated,daysAfterCommunicated ≤ 30,(days ≤ 30 ∧ such_refusal_communicated),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch40StreetWork.lean,241,ownerWorkContractOk,NOT_GROUNDED,"during a stipulated time, not to exceed one year",days ≤ 365,(during_stipulated_time ∧ exceed_one_year),
+TxLaw/Rules/Houston/Ch40StreetWork.lean,274,permitDisplayOk,NOT_GROUNDED,shall be kept conspicuously displayed within 20 feet of the work,feet ≤ 20,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch40StreetWork.lean,369,jointSpacingOk,UPSTREAM_BUG,at intervals of not more than 36 feet,feet ≤ 36,,
+TxLaw/Rules/Houston/Ch40StreetWork.lean,373,protectionOk,NO_MATCH,for at least five days,daysNoTraffic ≥ 5 ∧ daysSprinkled ≥ 2,days ≥ 5,
+TxLaw/Rules/Houston/Ch40StreetWork.lean,380,toppingTimely,UPSTREAM_BUG,must be applied before the concrete has been in place not more than ten minutes,minutesInPlace ≤ 10,,
+TxLaw/Rules/Houston/Ch40StreetWork.lean,387,oilingMethodOk,NOT_GROUNDED,used lubricating oil,applications ≥ 2 ∧ hundredthsGalPerSqYd ≥ 75,used_lubricating_oil,
+TxLaw/Rules/Houston/Ch40TelecomAlleysObstructions.lean,128,emergencyRepairNoticeOk,UNPAIRED,within 15 days,hoursAfterStart ≤ 24,days ≤ 15,"{""days"": 360}"
+TxLaw/Rules/Houston/Ch40TelecomAlleysObstructions.lean,236,adultInclusive,NOT_GROUNDED,above the age of 18 years old,age ≥ 18,above_age_years_old,
+TxLaw/Rules/Houston/Ch40TelecomAlleysObstructions.lean,255,generalPermitUseOk,NO_MATCH,less than 24 hours,hours < 24 ∧ consecutiveDays ≤ 7,hours < 24,
+TxLaw/Rules/Houston/Ch40VendingWellsRacing.lean,140,mustSuspendForParkEvent,NOT_GROUNDED,at least 20 feet apart,feetFromPark ≤ 100,least_feet_apart,
+TxLaw/Rules/Houston/Ch40VendingWellsRacing.lean,150,litterZone,NOT_GROUNDED,the area within 25 feet of the unit clean,feetFromUnit ≤ 25,area_within_feet_unit,
+TxLaw/Rules/Houston/Ch40VendingWellsRacing.lean,155,suspensionHearingTimely,NOT_GROUNDED,within three business days after the issuance,businessDays ≤ 3,within_three_business_days,
+TxLaw/Rules/Houston/Ch40VendingWellsRacing.lean,215,workNoticeOk,UPSTREAM_BUG,no less than 48 hours before commencing work,hoursBefore ≥ 48,,
+TxLaw/Rules/Houston/Ch40VendingWellsRacing.lean,261,obstructionOk,UPSTREAM_BUG,a period not to exceed 60 consecutive days preceding the special racing event and for no more than 15 days after,daysBefore ≤ 60 ∧ daysAfter ≤ 15,,
+TxLaw/Rules/Houston/Ch42LotsReserves.lean,197,flagStaffOk,NOT_GROUNDED,(a) The maximum number of lots that may take access from a flag staff is 4. (b) The minimum width of the flag staff shall be 16 feet. ... (d) The total length of the flag staff and driveway cannot be longer than 200 feet,lots ≤ 4 ∧ width ≥ 16 ∧ totalLength ≤ 200,,"refused: conflicting modalities in one provision: obligation, permission; compositional grounding binds one force per provision a"
+TxLaw/Rules/Houston/Ch42LotsReserves.lean,209,narrowDirectAccessOk,NOT_GROUNDED,"For property less than or equal to 15,000 square feet, direct vehicular access from a street may be allowed for lots 33 feet or wider but less than 44 feet wide, through a driveway of maximum 12 feet in width.",propertySqFt ≤ 15000 ∧ lotWidth ≥ 33 ∧ lotWidth < 44 ∧ drivewayWidth ≤ 12,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch42LotsReserves.lean,391,hearingNoticeOk,UPSTREAM_BUG,not later than 15 days before the date of the public hearing,mailedDaysBefore ≥ 15,,
+TxLaw/Rules/Houston/Ch42LotsReserves.lean,463,hydrantsOk233,UPSTREAM_BUG,not more than 300 feet away,drive ≤ 300 ∧ hose ≤ 200 ∧ spacing ≤ 600,,
+TxLaw/Rules/Houston/Ch42LotsReserves.lean,469,deadEndAllowedFirst,NOT_GROUNDED,"may terminate at a dead end if the dead end is less than 500 feet. A dead end longer than 150 feet but less than 500 feet must have an 'L', 'T' or 90-foot diameter circular turnaround ... No dead end may be greater than 500 feet",len < 500,,refused: a 'but' segment does not carry exactly one modality; refusing rather than choosing
+TxLaw/Rules/Houston/Ch42ParksBufferPedestrian.lean,146,extensionTimely,NOT_GROUNDED,submitted in writing ... 60 days prior to the expiration period,daysBeforeExpiry ≥ 60,submitted_writing_days_prior,
+TxLaw/Rules/Houston/Ch42ParksBufferPedestrian.lean,153,accessWayOk,UPSTREAM_BUG,access ways of not less than ten feet in width may be required,width ≥ 10,,
+TxLaw/Rules/Houston/Ch42ParksBufferPedestrian.lean,176,highRise,NOT_GROUNDED,High-rise means a structure greater than 75 feet in height measured from grade to the finished floor of the highest habitable floor,floorFt > 75,high_rise_means_structure,
+TxLaw/Rules/Houston/Ch42ParksBufferPedestrian.lean,232,pedestrianRealmApplies,NOT_GROUNDED,along a walkable places street or transit-oriented development street when one or more of the following is filed: (1) A development plat; (2) A building permit subject to the code compliance review ...; (3) A sidewalk plan ...; (4) A landscape plan ...; (5) A site plan ...; or (6) A driveway permit.,filings ≥ 1,(((((((along_walkable_places_street ∨ transit_oriented_development_street) ∨ more_following_filed_development) ∧ building_permit_subject_code) ∧ sidewalk_plan) ∧ landscape_plan) ∧ site_plan) ∧ driveway_permit),
+TxLaw/Rules/Houston/Ch42ParksBufferPedestrian.lean,323,spacingApplies,NOT_GROUNDED,"The minimum distance between driveways ... shall be 300 feet where one or more lots on the same street are under one ownership, legal interest, or common control",lotsUnderCommonControl ≥ 1,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch42PlattingProcedures.lean,132,narrowLot,NOT_GROUNDED,Narrow lot means a lot that has less than 44 feet of frontage,frontageFt < 44,narrow_lot_means_lot,
+TxLaw/Rules/Houston/Ch42PlattingProcedures.lean,137,highRise,NOT_GROUNDED,"High-rise means a structure greater than 75 feet in height measured from grade to the finished floor of the highest habitable floor, or to the highest floor of a parking garage.",topFloorFt > 75,(high_rise_means_structure ∨ highest_floor_parking_garage),
+TxLaw/Rules/Houston/Ch42PlattingProcedures.lean,145,multiFamily,NOT_GROUNDED,Multi-family residential means ... an aggregate of three or more dwelling units,units ≥ 3,(multi_family_residential_means ∨ more_dwelling_units),
+TxLaw/Rules/Houston/Ch42PlattingProcedures.lean,154,paeType1Width,NOT_GROUNDED,Type 1 permanent access easement shall mean a permanent access easement at least 50 feet in width,w ≥ 50,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch42PlattingProcedures.lean,159,isSharedDrivewayServing,NOT_GROUNDED,Shared driveway ... provides access to two or more single-family residential lots,lots ≥ 2,(shared_driveway_provides_access ∨ more_single_family_residential),
+TxLaw/Rules/Houston/Ch42PlattingProcedures.lean,178,specialBlockOk,UPSTREAM_BUG,Special minimum building line block [and] special minimum lot size block ... not less than one blockface and not more than two opposing blockfaces.,blockfaces ≥ 1 ∧ blockfaces ≤ 2,,
+TxLaw/Rules/Houston/Ch42PlattingProcedures.lean,402,generalPlanScaleOk,NOT_GROUNDED,a minimum of 1,ftPerInch ≥ 100 ∧ ftPerInch ≤ 600,minimum,
+TxLaw/Rules/Houston/Ch42PlattingProcedures.lean,406,streetDedicationScaleOk,NOT_GROUNDED,a minimum of 1,ftPerInch ≥ 20 ∧ ftPerInch ≤ 100,minimum,
+TxLaw/Rules/Houston/Ch42PlattingProcedures.lean,560,reserved,NOT_GROUNDED,42-135—42-144. Reserved,n ≥ 135 ∧ n ≤ 144,reserved,
+TxLaw/Rules/Houston/Ch42StreetsBuildingLines.lean,270,stubFenceOk,NOT_GROUNDED,with a minimum height of six feet,heightFt ≥ 6,minimum_height_six_feet,
+TxLaw/Rules/Houston/Ch42StreetsBuildingLines.lean,335,gateOk,NOT_GROUNDED,set back 25 feet or more from the right-of-way,setbackFt ≥ 25,(set_back_feet ∨ more_from_right_way),
+TxLaw/Rules/Houston/Ch42StreetsBuildingLines.lean,340,buildingOverDrivewayOk,UPSTREAM_BUG,(1) ... set back not more than 20 feet from the intersection ... and ... not more than 30 feet in length ...; (2) ... clearance of 14 feet or more,setback ≤ 20 ∧ length ≤ 30 ∧ clearance ≥ 14,,
+TxLaw/Rules/Houston/Ch42StreetsBuildingLines.lean,451,stairOk,NOT_GROUNDED,An encroachment of up to five feet ... for open stairways and wheelchair ramps,lineFt ≥ 10 ∧ encroachFt ≤ 5,(encroachment_up_five_feet ∧ wheelchair_ramps),
+TxLaw/Rules/Houston/Ch42StreetsBuildingLines.lean,516,entryFeatureOk,UPSTREAM_BUG,no more than 4 feet ... on the first floor,connectionFt ≥ 3 ∧ encroachFt ≤ 4,,
+TxLaw/Rules/Houston/Ch42StreetsBuildingLines.lean,582,renewalAcceptable,UPSTREAM_BUG,no earlier than two years before the expiration,daysBeforeExpiry ≤ 730,,
+TxLaw/Rules/Houston/Ch43PoolSpaSafety.lean,400,revocationLengthOk,UPSTREAM_BUG,revocation ... for a period of not more than 180 days,days ≤ 180,,
+TxLaw/Rules/Houston/Ch44TaxAbatement.lean,129,enhancedOk,UPSTREAM_BUG,An enhanced abatement for no more than ten years and up to 90%,years ≤ 10 ∧ pct ≤ 90,,
+TxLaw/Rules/Houston/Ch44TaxAbatement.lean,156,sevenDayNotice,UNPAIRED,at least 30 days before,daysBefore ≥ 7,(days ≥ 30 ∧ before),"{""days"": 7}"
+TxLaw/Rules/Houston/Ch44TaxAbatement.lean,354,inspectionOk,NOT_GROUNDED,only after the giving of 24 hours' notice,hoursNotice ≥ 24,only_after_giving_hours,
+TxLaw/Rules/Houston/Ch44Taxation.lean,154,recordedInTime,VERIFIED,within 90 days of the date of passage,days ≤ 90,(days ≤ 90 ∧ date_passage),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch44Taxation.lean,292,hearingTimely,UPSTREAM_BUG,not earlier than seven days before the date of passage,daysBeforePassage ≤ 7,,
+TxLaw/Rules/Houston/Ch44Taxation.lean,322,revocationNoticeOk,NOT_GROUNDED,shall give a 90-day notice ... prior to any revocation,daysNotice ≥ 90,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch44Taxation.lean,394,renewalMonth,NOT_GROUNDED,During the period commencing on October 1 and ending on December 31,month ≥ 10 ∧ month ≤ 12,(during_period_commencing_october ∧ ending_december),
+TxLaw/Rules/Houston/Ch44Taxation.lean,412,hearingRequestTimely,VERIFIED,must be in writing and delivered ... within ten days of the sealing,daysAfterSealing ≤ 10,(writing ∧ (days ≤ 10 ∧ delivered_sealing)),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch44Taxation.lean,440,mustCollect,NOT_GROUNDED,"Every person owning, operating, managing or controlling any hotel shall collect the tax imposed by section 44-102",tax > 0,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch45ParkingTowing.lean,174,outOfService,NOT_GROUNDED,taxi is out-of-service,letterEighths ≥ 12,taxi_out_service,
+TxLaw/Rules/Houston/Ch45ParkingTowing.lean,208,abandoned,NOT_GROUNDED,abandoned,continuousHours ≥ 48,abandoned,
+TxLaw/Rules/Houston/Ch45TrafficGeneral.lean,109,isBicycle,NOT_GROUNDED,"Bicycle means every device propelled by human power upon which any person may ride, having two tandem wheels either of which is 14 inches or over in diameter.",largerWheelInches ≥ 14,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch45TrafficGeneral.lean,114,isAlley,NOT_GROUNDED,Alley means any street ... of 20 feet or less in width having no legal or official name other than 'alley'.,widthFeet ≤ 20,((alley_means_any_street ∨ less_width_having_legal) ∨ official_name_other_than),
+TxLaw/Rules/Houston/Ch45TrafficGeneral.lean,129,isMinor,NOT_GROUNDED,Minor,age < 17,minor,
+TxLaw/Rules/Houston/Ch45TrafficGeneral.lean,204,minimotorbikeParentOffense,NOT_GROUNDED,a child younger than 18 years of age,age < 18,child_younger_than_years,
+TxLaw/Rules/Houston/Ch45TrafficGeneral.lean,330,flammableLiquid,NOT_GROUNDED,at or below a temperature of 140 degrees Fahrenheit,flashPointF ≤ 140,below_temperature_degrees_fahrenheit,
+TxLaw/Rules/Houston/Ch45TrafficGeneral.lean,334,hydrocyanicIsClassA,NOT_GROUNDED,diluted solutions of hydrocyanic acid of not exceeding five percent strength are not class 'A' poisons,tenthsPercent > 50,diluted_solutions_hydrocyanic_acid,
+TxLaw/Rules/Houston/Ch45TrafficGeneral.lean,440,urbanDistrict,NOT_GROUNDED,at intervals of less than 100 feet for a distance of one-fourth of a mile or more,maxGapFeet < 100 ∧ builtUpFeet ≥ 1320,(intervals_less_than_feet ∨ more),
+TxLaw/Rules/Houston/Ch45WeightsBikesPrograms.lean,218,isChild,VERIFIED,Child means any person under 18 years of age.,age < 18,(age < 18 ∧ child_means_any),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch45WeightsBikesPrograms.lean,333,committeeSizeOk,UPSTREAM_BUG,not more than five members,members ≤ 5,,
+TxLaw/Rules/Houston/Ch45WeightsBikesPrograms.lean,358,withinNoticeRadius,NOT_GROUNDED,all property owners and residents within one-half mile,feet ≤ 2640,(all_property_owners ∧ residents_within_one_half),
+TxLaw/Rules/Houston/Ch46DispatchWheelchair.lean,95,dispatchChangeOnTime,VERIFIED,within ten days,days ≤ 10,days ≤ 10,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch46DispatchWheelchair.lean,166,wavAppealTimely,NOT_GROUNDED,within 15 business days,businessDays ≤ 15,within_business_days,
+TxLaw/Rules/Houston/Ch46DispatchWheelchair.lean,174,wavFeeOnTime,NOT_GROUNDED,on or before October 1st of each year,dayOfYear ≤ 274,before_october_st_each,
+TxLaw/Rules/Houston/Ch46DispatchWheelchair.lean,177,wavInspectionOnTime,NOT_GROUNDED,before October 1 of each year,dayOfYear < 274,before_october_each_year,
+TxLaw/Rules/Houston/Ch46DispatchWheelchair.lean,186,wavCleanedInTime,NOT_GROUNDED,cleaned and disinfected at least once in each 24-hour period,hoursSince ≤ 24,(cleaned ∧ disinfected_least_once_each),
+TxLaw/Rules/Houston/Ch46DispatchWheelchair.lean,196,wavTerminated,NOT_GROUNDED,the license shall automatically terminate,businessDays > 10,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch46DispatchWheelchair.lean,203,wavSurvivesChange,VERIFIED,within ten days,days ≤ 10,days ≤ 10,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch46General.lean,244,accidentReportOnTime,UPSTREAM_BUG,not later than five business days after,businessDaysAfter ≤ 5,,
+TxLaw/Rules/Houston/Ch46General.lean,257,deficientServiceSuspensionOk,NOT_GROUNDED,may ... suspend the permit or certificate of registration for a period not to exceed 15 days,days ≤ 15,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch46General.lean,279,denialNoticeOnTime,VERIFIED,within five days after the date of the decision,daysAfter ≤ 5,(days ≤ 5 ∧ date_decision),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch46General.lean,283,licenseAppealTimely,NOT_GROUNDED,delivered ... within 15 business days after the date that notice of the director's decision ... is placed in the United States Mail,businessDaysAfterMailing ≤ 15,delivered_within_business_days,
+TxLaw/Rules/Houston/Ch46Limousines.lean,147,isSightseeingVehicle,NOT_GROUNDED,"Sightseeing or charter vehicle means a motor vehicle with a manufacturer's seating capacity of 16 persons or more, including the driver",capacity ≥ 16,(((sightseeing ∨ charter_vehicle_means_motor) ∨ more) ∧ including_driver),
+TxLaw/Rules/Houston/Ch46Limousines.lean,201,applicantAgeOk,UPSTREAM_BUG,Be not less than 18 years of age,a ≥ 18,,
+TxLaw/Rules/Houston/Ch46Limousines.lean,205,changeReportedInTime,VERIFIED,reported to the director within ten days after the change,days ≤ 10,(days ≤ 10 ∧ reported_director_change),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch46Limousines.lean,208,hearingTimely,NOT_GROUNDED,within 15 business days,businessDays ≤ 15,within_business_days,
+TxLaw/Rules/Houston/Ch46Limousines.lean,224,cleanedInTime,NOT_GROUNDED,cleaned and disinfected at least once in each 24-hour period,hoursSince ≤ 24,(cleaned ∧ disinfected_least_once_each),
+TxLaw/Rules/Houston/Ch46Limousines.lean,238,stateInspectionSuffices,NOT_GROUNDED,in the last twelve months,monthsSince ≤ 12,last_twelve_months,
+TxLaw/Rules/Houston/Ch46Limousines.lean,268,limousineTempOk,NOT_GROUNDED,within six months preceding,monthsSinceInspection ≤ 6,within_six_months_preceding,
+TxLaw/Rules/Houston/Ch46Limousines.lean,286,inspectionCurrent,NOT_GROUNDED,at intervals not exceeding 12 months,monthsSince ≤ 12,intervals_exceeding_months,
+TxLaw/Rules/Houston/Ch46Limousines.lean,298,insurerReleaseOk,VERIFIED,written notice ... at least 30 days before,noticeDays ≥ 30,(days ≥ 30 ∧ written_notice_before),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch46Pedicabs.lean,106,feeOnTime,NOT_GROUNDED,on or before February 1,dayOfYear ≤ 32,before_february,
+TxLaw/Rules/Houston/Ch46Pedicabs.lean,109,inspectionOnTime,NOT_GROUNDED,before February 1 of each year,dayOfYear < 32,before_february_each_year,
+TxLaw/Rules/Houston/Ch46Pedicabs.lean,113,cleanedInTime,NOT_GROUNDED,thoroughly cleaned and disinfected at least once in each 24-hour period,hoursSince ≤ 24,(thoroughly_cleaned ∧ disinfected_least_once_each),
+TxLaw/Rules/Houston/Ch46Pedicabs.lean,117,appealTimely,NOT_GROUNDED,within 15 business days,businessDays ≤ 15,within_business_days,
+TxLaw/Rules/Houston/Ch46Pedicabs.lean,216,lightsOk,NOT_GROUNDED,at least 100 feet,l.frontDay ≥ 100 ∧ l.frontNight ≥ 500 ∧ l.reflNear ≤ 50 ∧ l.reflFar ≥ 300 ∧ l.rearRed ≥ 500,least_feet,
+TxLaw/Rules/Houston/Ch46Pedicabs.lean,228,trailerOk,NOT_GROUNDED,"more than one attached trailer, sidecar, or similar device",n ≤ 1,((more_than_one_attached ∨ sidecar) ∨ similar_device),
+TxLaw/Rules/Houston/Ch46Pedicabs.lean,231,widthOk,NOT_GROUNDED,wider than 54 inches at its widest point,inches ≤ 54,wider_than_inches_widest,
+TxLaw/Rules/Houston/Ch46Pedicabs.lean,242,terminatedAfterLapse,NOT_GROUNDED,on or before the tenth business day,businessDays > 10,before_tenth_business_day,
+TxLaw/Rules/Houston/Ch46SchoolJitneyShuttle.lean,90,cleanedInTime,NOT_GROUNDED,cleaned and disinfected at least once in each 24-hour period,hoursSince ≤ 24,(cleaned ∧ disinfected_least_once_each),
+TxLaw/Rules/Houston/Ch46SchoolJitneyShuttle.lean,94,terminatedAfterLapse,NOT_GROUNDED,on or before the tenth business day,businessDays > 10,before_tenth_business_day,
+TxLaw/Rules/Houston/Ch46SchoolJitneyShuttle.lean,98,survivesChange,NOT_GROUNDED,unless an application for transfer is filed within ten days,daysToFile ≤ 10,,refused: the provision is scaffolding only; nothing to ground
+TxLaw/Rules/Houston/Ch46SchoolJitneyShuttle.lean,152,appealTimely,NOT_GROUNDED,within 15 business days,businessDays ≤ 15,within_business_days,
+TxLaw/Rules/Houston/Ch46SchoolJitneyShuttle.lean,181,schoolMarkingOk,NOT_GROUNDED,in characters at least three inches high and having a brush stroke width of at least 3/8 of an inch,heightSixteenths ≥ 48 ∧ strokeSixteenths ≥ 6,(characters_least_three_inches ∧ having_brush_stroke_width),
+TxLaw/Rules/Houston/Ch46SchoolJitneyShuttle.lean,198,isJitney,UPSTREAM_BUG,"Jitney means a motorized passenger vehicle having a manufacturer's rated seating capacity of not less than nine nor more than 15 persons including the driver, that is operated in a zone",seats ≥ 9 ∧ seats ≤ 15,,
+TxLaw/Rules/Houston/Ch46SchoolJitneyShuttle.lean,216,jitneySecondAppealOk,VERIFIED,within 15 days,calendarDays ≤ 15,days ≤ 15,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch46SchoolJitneyShuttle.lean,240,photoOnTime,VERIFIED,within 15 days,days ≤ 15,days ≤ 15,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch46SchoolJitneyShuttle.lean,245,jitneyWordOk,UPSTREAM_BUG,not less than three inches in length nor less than 5/16 of an inch,heightSixteenths ≥ 96 ∧ strokeSixteenths ≥ 16,,
+TxLaw/Rules/Houston/Ch46SchoolJitneyShuttle.lean,286,shuttleFeeOnTime,NOT_GROUNDED,on or before June 1,dayOfYear ≤ 152,before_june,
+TxLaw/Rules/Houston/Ch46SchoolJitneyShuttle.lean,289,shuttleInspectionOnTime,NOT_GROUNDED,before June 1 of each year,dayOfYear < 152,before_june_each_year,
+TxLaw/Rules/Houston/Ch46Taxicabs.lean,189,fuelPeriodOk,UPSTREAM_BUG,not more than 14 days prior to the beginning of a calendar quarter,daysBeforeQuarter ≤ 14,,
+TxLaw/Rules/Houston/Ch46Taxicabs.lean,359,permitApplicationOk,NOT_GROUNDED,with the legal right to engage in employment,items ≥ 6,legal_right_engage_employment,
+TxLaw/Rules/Houston/Ch46Taxicabs.lean,374,permitHearingTimely,NOT_GROUNDED,within 15 business days following the date of deposit of the notice in the mail,businessDays ≤ 15,within_business_days_following,
+TxLaw/Rules/Houston/Ch47General.lean,213,mustConnect,NOT_GROUNDED,within 300 feet of a city sewer main,p.feetToMain ≤ 300,within_feet_city_sewer,
+TxLaw/Rules/Houston/Ch47General.lean,269,mayDisconnectPrivateSewer,NOT_GROUNDED,after five days' notice to the owner,daysSinceNotice ≥ 5,after_five_days_notice,
+TxLaw/Rules/Houston/Ch47General.lean,486,sewerDefense,NOT_GROUNDED,located ten feet or more from the city water well,feet ≥ 10 ∧ psi ≥ 150,(located_ten_feet ∨ more_from_city_water),
+TxLaw/Rules/Houston/Ch47General.lean,500,disconnectNoticeOk,VERIFIED,shall notify the department at least two days prior to the time he desires his premises to be disconnected,daysBefore ≥ 2,(days ≥ 2 ∧ notify_department_prior_time),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch47General.lean,514,lienNoticeTimely,VERIFIED,At least seven days prior to recording of a lien,daysBeforeRecording ≥ 7,(days ≥ 7 ∧ prior_recording_lien),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch47General.lean,525,commercialMayTerminate,NOT_GROUNDED,an additional six calendar days for payment before terminating service,daysSincePosting > 6,additional_six_calendar_days,
+TxLaw/Rules/Houston/Ch47General.lean,529,multifamilyNoticeRequired,NOT_GROUNDED,a multifamily residence with five or more units,units ≥ 5,(multifamily_residence_five ∨ more_units),
+TxLaw/Rules/Houston/Ch47ImpactFees.lean,241,stateRefundUnspent,UPSTREAM_BUG,The political subdivision shall refund any impact fee or part of it that is not spent ... within 10 years after the date of payment.,yearsUnspent ≥ 10,,
+TxLaw/Rules/Houston/Ch47ImpactFees.lean,251,appealTimely,VERIFIED,within 30 days following the decision,days ≤ 30,(days ≤ 30 ∧ following_decision),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch47ImpactFees.lean,287,restrictionsRequired,NOT_GROUNDED,at 85 percent of their legally permitted capacity,loadPct ≥ 85,percent_their_legally_permitted,
+TxLaw/Rules/Houston/Ch47ImpactFees.lean,323,boardAppealTimely,VERIFIED,within 15 days after receiving written notice,days ≤ 15,(days ≤ 15 ∧ receiving_written_notice),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch47IndustrialWastewater.lean,217,calibrationOverdue,NOT_GROUNDED,calibrated at least annually,daysSince > 365,calibrated_least_annually,
+TxLaw/Rules/Houston/Ch47IndustrialWastewater.lean,237,permitTermOk,NOT_GROUNDED,not to exceed five years from the effective date,years ≤ 5,exceed_five_years_from,
+TxLaw/Rules/Houston/Ch47IndustrialWastewater.lean,246,periodicReportsOk,UPSTREAM_BUG,no less than twice per year,perYear ≥ 2,,
+TxLaw/Rules/Houston/Ch47IndustrialWastewater.lean,264,hazardDetailsRequired,UPSTREAM_BUG,no later than 180 days after the discharge commences,kgPerMonth > 100,,
+TxLaw/Rules/Houston/Ch47IndustrialWastewater.lean,286,accessViolation,NOT_GROUNDED,Any delay exceeding 10 minutes shall be considered unreasonable.,minutesDelayed > 10,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch47IndustrialWastewater.lean,376,terminationAppealTimely,NOT_GROUNDED,within ten calendar days,days ≤ 10,within_ten_calendar_days,
+TxLaw/Rules/Houston/Ch47IndustrialWastewater.lean,434,licenseIssued,NOT_GROUNDED,at least three references,references ≥ 3,least_three_references,
+TxLaw/Rules/Houston/Ch47MsdDrainage.lean,91,meetingTimely,UNPAIRED,at least 30 days before,daysAfterComplete ≤ 60,(days ≥ 30 ∧ before),"{""days"": 29}"
+TxLaw/Rules/Houston/Ch47MsdDrainage.lean,127,reapplicationAllowed,NOT_GROUNDED,no further applications ... for one year,daysSince ≥ 365,further_applications_one_year,
+TxLaw/Rules/Houston/Ch47MsdDrainage.lean,132,postAdoptionTimely,VERIFIED,Within 30 days,days ≤ 30,days ≤ 30,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch47MsdDrainage.lean,157,residential,NOT_GROUNDED,Residential property means any property upon which two or fewer single family residential units have or had been constructed,units ≤ 2,((residential_property_means_any ∨ fewer_single_family_residential) ∨ had_been_constructed),
+TxLaw/Rules/Houston/Ch47MsdDrainage.lean,247,ownerMayBeDesignated,NOT_GROUNDED,"within a 12-month period, a rental property has changed tenants two or more times",tenantChanges12mo ≥ 2,((within_month_period ∨ rental_property_has_changed) ∨ more_times),
+TxLaw/Rules/Houston/Ch47SewerCharges.lean,136,readingAccepted,VERIFIED,within two days of the date specified,s.readingDaysOff ≤ 2,(days ≤ 2 ∧ date_specified),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch47SewerCharges.lean,140,removedFromProgram,NOT_GROUNDED,for six consecutive months or more,s.missedMonths ≥ 6,(consecutive_months_outside ≥ 6 ∨ more),
+TxLaw/Rules/Houston/Ch47SewerCharges.lean,155,testOverdue,NOT_GROUNDED,at least once every twelve months,monthsSinceTest > 12,least_once_every_twelve,
+TxLaw/Rules/Houston/Ch47SewerCharges.lean,262,proRataEligible,NOT_GROUNDED,"$5,000.00 or more",unreimbursed ≥ 500000,more,
+TxLaw/Rules/Houston/Ch47SewerCharges.lean,282,bondRequired,NOT_GROUNDED,"estimated by the department to cost more than $25,000.00",p.estimate > 2500000,estimated_department_cost_more,
+TxLaw/Rules/Houston/Ch47SewerCharges.lean,370,councilNoticeTimely,VERIFIED,at least ten days prior to approval,daysBeforeApproval ≥ 10,(days ≥ 10 ∧ prior_approval),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch47SewerCharges.lean,402,costStatementTimely,VERIFIED,Within 90 days of the date the main is accepted,days ≤ 90,(days ≤ 90 ∧ date_main_accepted),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch47StormWater.lean,105,homesteadDescribedIn631,NOT_GROUNDED,five acres or more,acres ≥ 500,(five_acres ∨ more),
+TxLaw/Rules/Houston/Ch47StormWater.lean,108,homesteadExcludedBy601,NOT_GROUNDED,one acre or more,acres ≥ 100,(one_acre ∨ more),
+TxLaw/Rules/Houston/Ch47StormWater.lean,132,representativeStorm,NO_MATCH,at least 72 hours after,rainHundredths > 10 ∧ hoursSincePrior ≥ 72,(hours ≥ 72 ∧ after),
+TxLaw/Rules/Houston/Ch47StormWater.lean,149,hearingRequestTimely,UPSTREAM_BUG,not later than the tenth day,day ≤ 10,,
+TxLaw/Rules/Houston/Ch47StormWater.lean,199,timelyRenewal,UPSTREAM_BUG,not more than 30 days but not less than five days prior to expiration,daysBefore ≥ 5 ∧ daysBefore ≤ 30,,
+TxLaw/Rules/Houston/Ch47StormWater.lean,204,lateRenewalAccepted,NOT_GROUNDED,within the 30 day period following the permit expiration date,daysAfter ≥ 1 ∧ daysAfter ≤ 30,within_day_period_following,
+TxLaw/Rules/Houston/Ch47StormWater.lean,220,transferAmendmentTimely,VERIFIED,within 30 days after any such transfer,days ≤ 30,(days ≤ 30 ∧ any_such_transfer),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch47StormWater.lean,228,certificateTimely,VERIFIED,within 14 days after the structural controls ... have been installed,days ≤ 14,(days ≤ 14 ∧ structural_controls_installed),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch47StormWater.lean,241,swpppCureOk,NOT_GROUNDED,not to exceed 30 days,days ≤ 30,exceed_days,
+TxLaw/Rules/Houston/Ch47StormWater.lean,245,noiCopyTimely,UPSTREAM_BUG,no later than 14 calendar days after filing,days ≤ 14,,
+TxLaw/Rules/Houston/Ch47StormWater.lean,250,designationEffective,NOT_GROUNDED,effective on the third day following the date notice is deposited in the mail,daysSinceMailing ≥ 3,effective_third_day_following,
+TxLaw/Rules/Houston/Ch47StormWater.lean,254,certificationCurrent,NO_MATCH,at least 14 days before,yearsSince < 5,(days ≥ 14 ∧ before),"units differ: day in the quote, year in the definition"
+TxLaw/Rules/Houston/Ch47StormWater.lean,263,exceedanceReportTimely,VERIFIED,within 30 days after conducting the monitoring,days ≤ 30,(days ≤ 30 ∧ conducting_monitoring),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch47Wastes.lean,94,generalFineOk,UPSTREAM_BUG,"a fine of not less than $250.00 nor more than $2,000.00",fine ≥ 25000 ∧ fine ≤ 200000,,
+TxLaw/Rules/Houston/Ch47Wastes.lean,176,oneMonthPermitAllowed,UPSTREAM_BUG,not ... more than three one-month permits during any permit year,alreadyThisYear < 3,,
+TxLaw/Rules/Houston/Ch47Wastes.lean,180,revocationMandatory,NO_MATCH,Within seven days,suspensionsThisTerm ≥ 1,days ≤ 7,the quote counts days; the definition's field names no unit
+TxLaw/Rules/Houston/Ch47Wastes.lean,187,lettersOk,NOT_GROUNDED,at least three inches high,heightSixteenths ≥ 48 ∧ strokeSixteenths ≥ 6,least_three_inches_high,
+TxLaw/Rules/Houston/Ch47Wastes.lean,192,insuranceOk,NOT_GROUNDED,"a minimum coverage of $250,000.00 per occurrence, with $500,000.00 aggregate",perOccurrence ≥ 25000000 ∧ aggregate ≥ 50000000 ∧ noticeDays ≥ 30,(minimum_coverage_per_occurrence ∧ aggregate),
+TxLaw/Rules/Houston/Ch47Wastes.lean,197,monthlyReportTimely,NOT_GROUNDED,On or before the fifteenth day of each calendar month,dayOfMonth ≤ 15,before_fifteenth_day_each,
+TxLaw/Rules/Houston/Ch47Wastes.lean,203,dryingBedOk,UPSTREAM_BUG,not less than two feet in height,bermIn ≥ 24 ∧ freeboardIn ≥ 12 ∧ coverAboveIn ≥ 4 ∧ coverAboveIn ≤ 8 ∧ overhangIn ≥ 12 ∧ setbackIn ≥ 120,,
+TxLaw/Rules/Houston/Ch47Wastes.lean,228,mayResubmit,NOT_GROUNDED,until six months from the date of revocation,monthsSinceRevocation ≥ 6,until_six_months_from,
+TxLaw/Rules/Houston/Ch47Wastes.lean,249,returnTimely,VERIFIED,within 15 days,days ≤ 15,days ≤ 15,boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch47Wastes.lean,259,manifestsReturnedTimely,VERIFIED,within 60 days following receipt of the report,days ≤ 60,(days ≤ 60 ∧ following_receipt_report),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch47Wastes.lean,272,cleanupPaymentTimely,VERIFIED,within 30 days after the date of written notice,days ≤ 30,(days ≤ 30 ∧ date_written_notice),boundary mutations refuted: 1/1
+TxLaw/Rules/Houston/Ch47Wastes.lean,283,inspectionOverdue,UPSTREAM_BUG,not less than once a year,monthsSince > 12,,
+TxLaw/Rules/Houston/Ch47WaterCharges.lean,257,reviewTimely,UNPAIRED,within ten days of ... notification of the administrative review outcome,daysSinceFirstBill ≤ 90,(days ≤ 10 ∧ notification_administrative_review_outcome),"{""days"": 90}"
+TxLaw/Rules/Houston/Ch47WaterCharges.lean,358,leakApplicationTimely,NOT_GROUNDED,within six months of the repair,daysSinceRepair ≤ 182 ∧ monthsCovered ≤ 3,within_six_months_repair,
+TxLaw/Rules/Houston/Ch47WaterCharges.lean,444,ceaseReliefOk,NO_MATCH,at least 30 days prior,days ≤ 14 ∧ daysNotice ≥ 30,(days ≥ 30 ∧ prior),
+TxLaw/Rules/Houston/Ch47WaterCharges.lean,456,statementTimely,NOT_GROUNDED,on or before the tenth day of each month,dayOfMonth ≤ 10,before_tenth_day_each,
+TxLaw/Rules/Houston/Ch47WaterShortage.lean,235,rateReductionAvailable,NOT_GROUNDED,"average monthly usage during the preceding 12-month period was less than 4,000 gallons",avgGallons ≥ 4000 ∧ reductionPct ≥ 20,average_monthly_usage_during,
+TxLaw/Rules/Houston/Ch47WaterShortage.lean,268,varianceCoversPast,NOT_GROUNDED,No variance shall be retroactive,familySize ≥ 5,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/Houston/Ch47WaterShortage.lean,370,serviceMayEnd,NOT_GROUNDED,90 days' written notice,daysNotice ≥ 90,days_written_notice,
+TxLaw/Rules/IN/LifePolicyRequiredProvisions.lean,271,b_conditions,NOT_GROUNDED,for at least three full years,l.fullYearsPaid ≥ 3,least_three_full_years,
+TxLaw/Rules/IN/PreferredProviderPromptPay.lean,140,s1054a,UPSTREAM_BUG,not later than the 30th calendar day after the date the insurer receives a clean claim,r.requestedOn ≤ 30,,
+TxLaw/Rules/IN/PremiumTaxRatesAndPrepayment.lean,199,required,NOT_GROUNDED,"that had a net tax liability for the previous calendar year of more than $1,000",y.netLiability > 100000,had_net_tax_liability,
+TxLaw/Rules/IN/ResidentialPropertyClaimAttorneyFees.lean,139,b2,NOT_GROUNDED,the specific amount alleged to be owed by the insurer,n.amountOwed > 0,specific_amount_alleged_owed,
+TxLaw/Rules/LA/ChildLaborHours.lean,143,s002_1,VERIFIED,'Child' means an individual under 18 years of age.,j.age < 18,(age < 18 ∧ child_means_individual),boundary mutations refuted: 1/1
+TxLaw/Rules/LA/ChildLaborHours.lean,161,s003a2,NOT_GROUNDED,11 years or older engaged in delivery of newspapers to the consumer,j.age ≥ 11,(years_clause ∨ older_engaged_delivery_newspapers),
+TxLaw/Rules/LA/ChildLaborHours.lean,184,s003a7,NOT_GROUNDED,16 years or older engaged in the direct sale of newspapers to the general public,j.age ≥ 16,(years_clause ∨ older_engaged_direct_sale),
+TxLaw/Rules/LA/ChildLaborHours.lean,193,s012,VERIFIED,by rule may authorize the employment of children under 14 years of age as performers,j.age < 14,(age < 14 ∧ rule_authorize_employment_children),boundary mutations refuted: 1/1
+TxLaw/Rules/LA/EmploymentDiscriminationRemedies.lean,201,s2585d1,NOT_GROUNDED,fewer than 101 employees,n < 101,fewer_than_employees,
+TxLaw/Rules/LA/EmploymentDiscriminationRemedies.lean,203,s2585d2,NOT_GROUNDED,more than 100 and fewer than 201 employees,n > 100 ∧ n < 201,(more_than ∧ fewer_than_employees),
+TxLaw/Rules/LA/EmploymentDiscriminationRemedies.lean,205,s2585d3,NOT_GROUNDED,more than 200 and fewer than 501 employees,n > 200 ∧ n < 501,(more_than ∧ fewer_than_employees),
+TxLaw/Rules/LA/EmploymentDiscriminationRemedies.lean,207,s2585d4,NOT_GROUNDED,more than 500 employees,n > 500,more_than_employees,
+TxLaw/Rules/LA/MinimumWageAct.lean,196,s052b,NOT_GROUNDED,tipped employee,p.monthlyTips > 2000,tipped_employee,
+TxLaw/Rules/LA/PaydayLawDeadlines.lean,153,s011a,NOT_GROUNDED,at least once a month,f.fewestPaydaysInAMonth ≥ 1,least_once_month,
+TxLaw/Rules/LA/PaydayLawDeadlines.lean,158,s011b,NOT_GROUNDED,at least twice a month,f.fewestPaydaysInAMonth ≥ 2,least_twice_month,
+TxLaw/Rules/LA/UnemploymentBenefitAmount.lean,238,s021_a6A,NOT_GROUNDED,in at least two calendar quarters,b.quartersWithCredits ≥ 2,least_two_calendar_quarters,
+TxLaw/Rules/LA/WorkersCompIncomeBenefits.lean,163,s103a2Applies,NOT_GROUNDED,for the first 26 weeks ... if the employee earns less than $10 an hour,f.week ≤ 26 ∧ f.hourly < 1000,first_weeks_if_employee,
+TxLaw/Rules/LA/WorkersCompIncomeBenefits.lean,198,s082a,NOT_GROUNDED,may not be paid ... for an injury that does not result in disability for at least one week,d.days ≥ 7,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/LA/WorkersCompIncomeBenefits.lean,202,s082bApplies,NOT_GROUNDED,If the disability continues for longer than one week,d.days > 7,if_disability_continues_longer,
+TxLaw/Rules/LA/WorkersCompIncomeBenefits.lean,214,s082c,NOT_GROUNDED,"If the disability continues for two weeks or longer after the date it begins, compensation shall be computed from the date the disability begins.",d.days ≥ 14,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/LG/CivilServiceEntryEligibility.lean,132,big,UPSTREAM_BUG,applies only to a municipality with a population of 1.5 million or more,c.population ≥ 1500000,,
+TxLaw/Rules/LG/PublicPurchasingThresholds.lean,170,s252_021a_amount,NOT_GROUNDED,"an expenditure of more than $100,000",e > 10000000,expenditure_more_than,
+TxLaw/Rules/LG/PublicPurchasingThresholds.lean,194,s252_0215_amount,NOT_GROUNDED,"an expenditure of more than $3,000 but less than $100,000",e > 300000 ∧ e < 10000000,expenditure_more_than_but,
+TxLaw/Rules/LG/PublicPurchasingThresholds.lean,258,s262_023a_amount,NOT_GROUNDED,"an expenditure exceeding $100,000",e > 10000000,expenditure_exceeding,
+TxLaw/Rules/LG/PublicPurchasingThresholds.lean,325,s262_003a,NOT_GROUNDED,"a purchase requiring the expenditure of $100,000 or less",e ≤ 10000000,purchase_requiring_expenditure_less,
+TxLaw/Rules/NR/OilGasProceedsTiming.lean,250,f1,NOT_GROUNDED,if the payor owes the payee a total amount of $100 or less for production from all oil or gas wells for which the payor must pay the payee,owed ≤ 10000,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/NR/OilGasProceedsTiming.lean,253,f2,NOT_GROUNDED,may hold accumulated proceeds of less than $10,owed < 1000,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/NR/OilGasProceedsTiming.lean,257,f3,NOT_GROUNDED,if the payor owes the payee less than $10,owed < 1000,if_payor_owes_payee,
+TxLaw/Rules/NR/OilGasProceedsTiming.lean,261,f4,NOT_GROUNDED,if the payor owes the payee more than $25 but less than $100,owed > 2500 ∧ owed < 10000,if_payor_owes_payee,
+TxLaw/Rules/NR/OpenBeaches.lean,236,s61_018c,UPSTREAM_BUG,"a civil penalty of not less than $50 nor more than $2,000",penalty ≥ 5000 ∧ penalty ≤ 200000,,
+TxLaw/Rules/NR/TimberTheftGrading.lean,161,d1,ATOMS_MATCH,"at least $500 but less than $20,000",v ≥ 50000 ∧ v < 2000000,(amount ≥ 50000 ∧ but_less_than),
+TxLaw/Rules/NR/TimberTheftGrading.lean,163,d2,ATOMS_MATCH,"at least $20,000 but less than $100,000",v ≥ 2000000 ∧ v < 10000000,(amount ≥ 2000000 ∧ but_less_than),
+TxLaw/Rules/NR/TimberTheftGrading.lean,165,d3,ATOMS_MATCH,"at least $100,000 but less than $200,000",v ≥ 10000000 ∧ v < 20000000,(amount ≥ 10000000 ∧ but_less_than),
+TxLaw/Rules/NR/TimberTheftGrading.lean,167,d4,VERIFIED,"at least $200,000",v ≥ 20000000,amount ≥ 20000000,boundary mutations refuted: 1/1
+TxLaw/Rules/NR/TimberTheftGrading.lean,175,e1,ATOMS_MATCH,"at least $500 but less than $20,000",v ≥ 50000 ∧ v < 2000000,(amount ≥ 50000 ∧ but_less_than),
+TxLaw/Rules/NR/TimberTheftGrading.lean,177,e2,ATOMS_MATCH,"at least $20,000 but less than $100,000",v ≥ 2000000 ∧ v < 10000000,(amount ≥ 2000000 ∧ but_less_than),
+TxLaw/Rules/NR/TimberTheftGrading.lean,179,e3,ATOMS_MATCH,"at least $100,000 but less than $200,000",v ≥ 10000000 ∧ v < 20000000,(amount ≥ 10000000 ∧ but_less_than),
+TxLaw/Rules/NR/TimberTheftGrading.lean,181,e4,VERIFIED,"at least $200,000",v ≥ 20000000,amount ≥ 20000000,boundary mutations refuted: 1/1
+TxLaw/Rules/NR/TimberTheftGrading.lean,227,b1,ATOMS_MATCH,"at least $500 but less than $20,000",v ≥ 50000 ∧ v < 2000000,(amount ≥ 50000 ∧ but_less_than),
+TxLaw/Rules/NR/TimberTheftGrading.lean,229,b2,ATOMS_MATCH,"at least $20,000 but less than $100,000",v ≥ 2000000 ∧ v < 10000000,(amount ≥ 2000000 ∧ but_less_than),
+TxLaw/Rules/NR/TimberTheftGrading.lean,231,b3,ATOMS_MATCH,"at least $100,000 but less than $200,000",v ≥ 10000000 ∧ v < 20000000,(amount ≥ 10000000 ∧ but_less_than),
+TxLaw/Rules/NR/TimberTheftGrading.lean,233,b4,VERIFIED,"at least $200,000",v ≥ 20000000,amount ≥ 20000000,boundary mutations refuted: 1/1
+TxLaw/Rules/NR/TimberTheftGrading.lean,267,d1,ATOMS_MATCH,"at least $500 but less than $20,000",v ≥ 50000 ∧ v < 2000000,(amount ≥ 50000 ∧ but_less_than),
+TxLaw/Rules/NR/TimberTheftGrading.lean,269,d2,ATOMS_MATCH,"at least $20,000 but less than $100,000",v ≥ 2000000 ∧ v < 10000000,(amount ≥ 2000000 ∧ but_less_than),
+TxLaw/Rules/NR/TimberTheftGrading.lean,271,d3,ATOMS_MATCH,"at least $100,000 but less than $200,000",v ≥ 10000000 ∧ v < 20000000,(amount ≥ 10000000 ∧ but_less_than),
+TxLaw/Rules/NR/TimberTheftGrading.lean,273,d4,VERIFIED,"at least $200,000",v ≥ 20000000,amount ≥ 20000000,boundary mutations refuted: 1/1
+TxLaw/Rules/OC/BingoOccasionsAndPrizes.lean,274,S420.c,NOT_GROUNDED,door prize with a value of more than $250,doorPrize ≤ 25000,door_prize_value_more,
+TxLaw/Rules/OC/FireworksSalePeriods.lean,122,b,NOT_GROUNDED,a retail fireworks permit fee in an amount not to exceed $20,feeCents ≤ 2000,retail_fireworks_permit_fee,
+TxLaw/Rules/PE/AssaultGrading.lean,284,child,NOT_GROUNDED,'Child' means a person 14 years of age or younger.,v.age ≤ 14,child_means_person_years,
+TxLaw/Rules/PE/AssaultGrading.lean,287,elderly,VERIFIED,a person 65 years of age or older.,v.age ≥ 65,age ≥ 65,boundary mutations refuted: 1/1
+TxLaw/Rules/PE/CriminalMischief.lean,148,b1A,NOT_GROUNDED,the amount of pecuniary loss is less than $100,f.loss < 10000,amount_pecuniary_loss_less,
+TxLaw/Rules/PE/CriminalMischief.lean,151,b3A,NOT_GROUNDED,"$750 or more but less than $2,500",f.loss ≥ 75000 ∧ f.loss < 250000,more_but_less_than,
+TxLaw/Rules/PE/CriminalMischief.lean,162,b2,NOT_GROUNDED,$100 or more but less than $750,f.loss ≥ 10000 ∧ f.loss < 75000,more_but_less_than,
+TxLaw/Rules/PE/CriminalMischief.lean,165,b4A,NOT_GROUNDED,"$2,500 or more but less than $30,000",f.loss ≥ 250000 ∧ f.loss < 3000000,more_but_less_than,
+TxLaw/Rules/PE/CriminalMischief.lean,180,b4C,NOT_GROUNDED,"less than $2,500, if the property was a fence",f.loss < 250000,less_than_if_property,
+TxLaw/Rules/PE/CriminalMischief.lean,199,b5A,NOT_GROUNDED,"$30,000 or more but less than $150,000",f.loss ≥ 3000000 ∧ f.loss < 15000000,more_but_less_than,
+TxLaw/Rules/PE/CriminalMischief.lean,213,b6A,NOT_GROUNDED,"$150,000 or more but less than $300,000",f.loss ≥ 15000000 ∧ f.loss < 30000000,more_but_less_than,
+TxLaw/Rules/PE/CriminalMischief.lean,216,b7,NOT_GROUNDED,"$300,000 or more",f.loss ≥ 30000000,more,
+TxLaw/Rules/PE/IdentityAndCardFraud.lean,148,b1_1,NOT_GROUNDED,the identifying information of three or more other persons,p.livingPersons ≥ 3,(identifying_information_three ∨ more_other_persons),
+TxLaw/Rules/PE/IdentityAndCardFraud.lean,152,b1_2,NOT_GROUNDED,information described by Subsection (b)(2) concerning three or more deceased persons,p.deceasedPersons ≥ 3,(information_described_subsection_b ∨ more_deceased_persons),
+TxLaw/Rules/PE/IdentityAndCardFraud.lean,163,c1,NOT_GROUNDED,less than five,n < 5,less_than_five,
+TxLaw/Rules/PE/IdentityAndCardFraud.lean,166,c2,NOT_GROUNDED,five or more but less than 10,n ≥ 5 ∧ n < 10,(five ∨ more_but_less_than),
+TxLaw/Rules/PE/IdentityAndCardFraud.lean,169,c3,NOT_GROUNDED,10 or more but less than 50,n ≥ 10 ∧ n < 50,more_but_less_than,
+TxLaw/Rules/PE/IdentityAndCardFraud.lean,172,c4,NOT_GROUNDED,50 or more,n ≥ 50,more,
+TxLaw/Rules/PE/IdentityAndCardFraud.lean,227,cardB9,NOT_GROUNDED,two or more incomplete credit cards or debit cards that have not been issued to him with intent to complete them without the effective consent of the issuer,incompleteCards ≥ 2,((two ∨ more_incomplete_credit_cards) ∨ debit_cards_have_been),
+TxLaw/Rules/PE/ProstitutionGrading.lean,132,c1,NOT_GROUNDED,previously been convicted one or two times,n ≥ 1 ∧ n ≤ 2,(previously_been_convicted_one ∨ two_times),
+TxLaw/Rules/PE/ProstitutionGrading.lean,135,c2,NOT_GROUNDED,previously been convicted three or more times,n ≥ 3,(previously_been_convicted_three ∨ more_times),
+TxLaw/Rules/PE/SexualOffenses.lean,337,isChild,NOT_GROUNDED,Child,x.victimAge < 17,child,
+TxLaw/Rules/PE/SexualOffenses.lean,433,s22021a2B,NOT_GROUNDED,the victim is younger than 14 years of age,x.victimAge < 14,victim_younger_than_years,
+TxLaw/Rules/PE/TheftOfServiceAndMisapplication.lean,278,s3104b4A,NOT_GROUNDED,"valued at less than $2,500",v < 250000,valued_less_than,
+TxLaw/Rules/PE/TheftOfServiceAndMisapplication.lean,280,s3104b4B,NOT_GROUNDED,"$2,500 or more but less than $10,000",v ≥ 250000 ∧ v < 1000000,more_but_less_than,
+TxLaw/Rules/PE/TheftOfServiceAndMisapplication.lean,282,s3104b4C,NOT_GROUNDED,"$10,000 or more",v ≥ 1000000,more,
+TxLaw/Rules/PE/TheftOfServiceAndMisapplication.lean,300,s3104b5B,NOT_GROUNDED,has made fewer than three complete payments under the agreement,f.completePayments < 3,has_made_fewer_than,
+TxLaw/Rules/PE/UnlawfulCarryingWeapons.lean,284,a2A,NOT_GROUNDED,younger than 21 years of age,p.age < 21,younger_than_years_age,
+TxLaw/Rules/PR/LandlordLockoutRemedies.lean,186,b3,NOT_GROUNDED,changing the door locks on the door to the tenant's individual unit of a tenant who is delinquent in paying at least part of the rent,x.delinquentRent > 0,changing_door_locks_door,
+TxLaw/Rules/PR/LandlordLockoutRemedies.lean,192,d2,NOT_GROUNDED,the tenant is delinquent in paying all or part of the rent,x.delinquentRent > 0,(tenant_delinquent_paying_all ∨ part_rent),
+TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean,229,s106_a5ABC,VERIFIED,is at least 18 years of age,s.age ≥ 18,age ≥ 18,boundary mutations refuted: 1/1
+TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean,244,s106_a7,NOT_GROUNDED,unless the towing vessel is designed to carry on board a minimum of two persons,o.designedToCarry < 2,,refused: the provision is scaffolding only; nothing to ground
+TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean,283,s109_a2A,NOT_GROUNDED,a manufacturer's rating of more than 15 horsepower,o.hp > 15,manufacturer_s_rating_more,
+TxLaw/Rules/PW/HunterEducation.lean,264,e,NOT_GROUNDED,a fee not to exceed $15,fee ≤ 1500,fee_exceed,
+TxLaw/Rules/PW/HunterEducation.lean,268,fineInRange,UPSTREAM_BUG,a fine of not less than $25 nor more than $500,fine ≥ 2500 ∧ fine ≤ 50000,,
+TxLaw/Rules/PW/HuntingFishingLicenseFees.lean,245,sec46_004b3,NOT_GROUNDED,a resident or nonresident who is under 17 years old,p.age < 17,(resident ∨ nonresident_under_years_old),
+TxLaw/Rules/PW/HuntingFishingLicenseFees.lean,248,sec46_004b4,NOT_GROUNDED,a resident or nonresident who is 65 years old or over,p.age ≥ 65,((resident ∨ nonresident_years_old) ∨ over),
+TxLaw/Rules/PW/OysterLocationLeases.lean,151,a7_mayIssue,NOT_GROUNDED,for a location that includes more than 100 acres,acres ≤ 100,location_includes_more_than,
+TxLaw/Rules/PW/OysterLocationLeases.lean,156,b7_withinCap,NOT_GROUNDED,"may not own, lease, or control more than 300 acres ... under certificates of location",h.ownAcres ≤ 300,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/SD/CompetitiveBiddingThresholdTemplate.lean,191,d,NOT_GROUNDED,"For contracts over $150,000",v > 15000000,contracts_over,
+TxLaw/Rules/SD/CompetitiveBiddingThresholdTemplate.lean,194,e,UPSTREAM_BUG,"over $25,000 but not more than $150,000",v > 2500000 ∧ v ≤ 15000000,,
+TxLaw/Rules/SD/CompetitiveBiddingThresholdTemplate.lean,197,f,UPSTREAM_BUG,"not more than $25,000",v ≤ 2500000,,
+TxLaw/Rules/SD/CompetitiveBiddingThresholdTemplate.lean,244,iDelegable,NOT_GROUNDED,"a change order that involves an increase or decrease of $150,000 or less",co.amount ≤ 15000000,(change_order_involves_increase ∨ decrease_less),
+TxLaw/Rules/SD/HospitalDistrictLimits.lean,127,s058,NOT_GROUNDED,A concurrence of four directors is sufficient in any matter relating to district business.,v.concur ≥ 4,,refused: open-textured term 'sufficient': the provision turns on judgment or delegated authority and must stay UNSUPPORTED
+TxLaw/Rules/SD/HospitalDistrictLimits.lean,170,b252,NOT_GROUNDED,may not exceed 75 cents on each $100 valuation,s.total ≤ 7500,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/SD/HospitalDistrictTaxRateTemplate.lean,123,a1007_251,NOT_GROUNDED,The board shall impose a tax on all property in the district subject to district taxation,s.total > 0,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/SD/HospitalDistrictTaxRateTemplate.lean,182,a1014_251,NOT_GROUNDED,The board shall impose a tax on property in the district subject to district taxation,s.total > 0,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/TN/AutomatedMotorVehicles.lean,187,ads,NOT_GROUNDED,automated driving system,v.level.rank ≥ 3,automated_driving_system,
+TxLaw/Rules/TN/FinancialResponsibilityMinimums.lean,110,a1_1,NOT_GROUNDED,"$30,000 for bodily injury to or death of one person in one collision",p.perPerson ≥ 3000000,(bodily_injury ∨ death_one_person_one),
+TxLaw/Rules/TN/FinancialResponsibilityMinimums.lean,115,a1_2,NOT_GROUNDED,"$60,000 for bodily injury to or death of two or more persons in one collision, subject to the amount provided by Subdivision (1)",p.perCollision ≥ 6000000,((bodily_injury ∨ death_two) ∨ more_persons_one_collision),
+TxLaw/Rules/TN/FinancialResponsibilityMinimums.lean,118,a1_3,NOT_GROUNDED,"$25,000 for damage to or destruction of property of others in one collision",p.property ≥ 2500000,(damage ∨ destruction_property_others_one),
+TxLaw/Rules/TN/FinancialResponsibilityMinimums.lean,122,b1,NOT_GROUNDED,may exclude ... the first $250 of liability for bodily injury to or death of one person,p.exclPerson ≤ 25000,,refused: normative force alone cannot establish a rule whose entire content is an opaque fallback
+TxLaw/Rules/TN/FinancialResponsibilityMinimums.lean,126,b2,NOT_GROUNDED,"the first $500 of liability for bodily injury to or death of two or more persons, subject to the amount provided by Subdivision (1)",p.exclCollision ≤ 50000,((first_liability_bodily_injury ∨ death_two) ∨ more_persons),
+TxLaw/Rules/TN/FinancialResponsibilityMinimums.lean,130,b3,NOT_GROUNDED,the first $250 of liability for property damage to or destruction of property of others,p.exclProperty ≤ 25000,(first_liability_property_damage ∨ destruction_property_others),
+TxLaw/Rules/TN/FinancialResponsibilityMinimums.lean,203,b191,UPSTREAM_BUG,a fine of not less than $175 or more than $350,amt ≥ 17500 ∧ amt ≤ 35000,,
+TxLaw/Rules/TN/FinancialResponsibilityMinimums.lean,206,c191,UPSTREAM_BUG,"not less than $350 or more than $1,000",amt ≥ 35000 ∧ amt ≤ 100000,,
+TxLaw/Rules/TN/MotorVehicleRecords.lean,263,recordKeptLongEnough,UPSTREAM_BUG,not less than five years,years ≥ 5,,
+TxLaw/Rules/TN/OccupantRestraints.lean,206,a1A,VERIFIED,is at least 15 years of age,r.age ≥ 15,age ≥ 15,boundary mutations refuted: 1/1
+TxLaw/Rules/TN/OccupantRestraints.lean,328,e6,NOT_GROUNDED,"that does not have a gross weight, registered weight, or gross weight rating of 48,000 pounds or more",d.grossWeight < 48000 ∧ d.registeredWeight < 48000 ∧ d.weightRating < 48000,(((does_have_gross_weight ∨ registered_weight) ∨ gross_weight_rating_pounds) ∨ more),
+TxLaw/Rules/TN/SchoolBusAndMoveOver.lean,359,b1,NOT_GROUNDED,vacate the lane closest to the vehicle when driving on a highway with two or more lanes traveling in the direction of the vehicle,a.lanes ≥ 2,(vacate_lane_closest_vehicle ∨ more_lanes_traveling_direction),
+TxLaw/Rules/TX/MotorVehicleSalesTax.lean,179,s0215a,NOT_GROUNDED,"on-road diesel motor vehicle that is over 14,000 pounds",v.weightLb > 14000,road_diesel_motor_vehicle,
+TxLaw/Rules/TX/MotorVehicleSalesTax.lean,182,s0215a_early,NOT_GROUNDED,a model year 1996 or earlier,v.modelYear ≤ 1996,model_year_earlier,
+TxLaw/Rules/TX/MotorVehicleSalesTax.lean,185,s0215a_late,NOT_GROUNDED,a model year 1997 or later,v.modelYear ≥ 1997,model_year_later,
+TxLaw/Rules/TX/MotorVehicleSalesTax.lean,255,s026b_short,NOT_GROUNDED,for 30 days or less,days ≤ 30,(days_clause ∨ less),
+TxLaw/Rules/TX/MotorVehicleSalesTax.lean,258,s026b_long,NOT_GROUNDED,for longer than 30 days,days > 30,longer_than_days,
+TxLaw/Rules/TX/ResidenceHomesteadExemption.lean,141,Claimant.adult,NOT_GROUNDED,An adult,p.age ≥ 18,adult,
+TxLaw/Rules/TX/ResidenceHomesteadExemption.lean,187,f,UPSTREAM_BUG,"In the case of a decrease, the amount of the exemption may not be reduced to less than $3,000 of the market value.",newAmount ≥ 300000,,
+TxLaw/Rules/TX/ResidenceHomesteadExemption.lean,239,deceasedQualifiedElderly,NOT_GROUNDED,for the residence homestead of a person 65 or older,s.deceasedAge ≥ 65,residence_homestead_person_older,
+TxLaw/Rules/TX/SalesTaxRates.lean,216,g,NOT_GROUNDED,"a population of 5,000 or less",m.population ≤ 5000,population_less,
+TxLaw/Rules/Theft.lean,311,e1,NOT_GROUNDED,the value of the property stolen is less than $100,f.value < 10000,value_property_stolen_less,
+TxLaw/Rules/Theft.lean,314,e2A,NOT_GROUNDED,$100 or more but less than $750,f.value ≥ 10000 ∧ f.value < 75000,more_but_less_than,
+TxLaw/Rules/Theft.lean,318,e2B,NOT_GROUNDED,less than $100 and the defendant has previously been convicted of any grade of theft,f.value < 10000 ∧ f.priorTheftConvictions ≥ 1,(less_than ∧ defendant_has_previously_been),
+TxLaw/Rules/Theft.lean,325,e3,NOT_GROUNDED,"$750 or more but less than $2,500",f.value ≥ 75000 ∧ f.value < 250000,more_but_less_than,
+TxLaw/Rules/Theft.lean,345,e4D,NOT_GROUNDED,"less than $2,500 and the defendant has been previously convicted two or more times of any grade of theft",f.value < 250000 ∧ f.priorTheftConvictions ≥ 2,((less_than ∧ defendant_has_been_previously) ∨ more_times_any_grade),
+TxLaw/Rules/Theft.lean,352,e4F,NOT_GROUNDED,"less than $20,000 and the property stolen is",f.value < 2000000,(less_than ∧ property_stolen),
+TxLaw/Rules/Theft.lean,356,e4G,NOT_GROUNDED,"the cost of replacing the property stolen is less than $30,000 and the property stolen is a catalytic converter",f.replacementCost < 3000000,(cost_replacing_property_stolen ∧ property_stolen_catalytic_converter),
+TxLaw/Rules/Theft.lean,361,e4H,NOT_GROUNDED,"less than $30,000 and the property was stolen in a disaster area and came into the actor's custody, possession, or control by virtue of the actor's status or purported status as a disaster volunteer",f.value < 3000000,(((((less_than ∧ property_stolen_disaster_area) ∧ came_into_actor_s) ∨ possession) ∨ control_virtue_actor_s) ∨ purported_status_disaster_volunteer),
+TxLaw/Rules/Theft.lean,365,e5,NOT_GROUNDED,"$30,000 or more but less than $150,000",f.value ≥ 3000000 ∧ f.value < 15000000,more_but_less_than,
+TxLaw/Rules/Theft.lean,391,e6A,NOT_GROUNDED,"$150,000 or more but less than $300,000",f.value ≥ 15000000 ∧ f.value < 30000000,more_but_less_than,
+TxLaw/Rules/Theft.lean,395,e6B,NOT_GROUNDED,"less than $300,000 and the property stolen is an automated teller machine or the contents or components",f.value < 30000000,(((less_than ∧ property_stolen_automated_teller) ∨ contents) ∨ components),
+TxLaw/Rules/Theft.lean,398,e7,NOT_GROUNDED,"$300,000 or more",f.value ≥ 30000000,more,
+TxLaw/Rules/UT/GasPipelineSafetyPenalties.lean,183,d,NOT_GROUNDED,an annual fee not to exceed one dollar for each service line,rate ≤ 100,annual_fee_exceed_one,
+TxLaw/Rules/UT/GasPipelineSafetyPenalties.lean,186,e',NOT_GROUNDED,an annual fee not to exceed $100 for each master metered system,rate ≤ 10000,annual_fee_exceed_each,
+TxLaw/Rules/UT/UtilityPenaltyCaps.lean,369,b28,UPSTREAM_BUG,"not less than $1,000 and not more than $5,000 for each violation",amount ≥ 100000 ∧ amount ≤ 500000,,

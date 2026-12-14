@@ -1,0 +1,14 @@
+{
+ "semantica_commit": "0b70dd0e6a63da09b3bd658804afce1efc241ae0",
+ "definitions_checked": 791,
+ "verdicts": {
+  "ATOMS_MATCH": 13,
+  "COMPLEMENT": 3,
+  "NOT_GROUNDED": 489,
+  "NO_MATCH": 18,
+  "REFUTED": 2,
+  "UNPAIRED": 17,
+  "UPSTREAM_BUG": 133,
+  "VERIFIED": 116
+ }
+}
