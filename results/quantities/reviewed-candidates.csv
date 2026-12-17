@@ -1,0 +1,530 @@
+report,code,section,kind,value,verdict,note
+ladder-faults,ED,45.111,money,1000000: less than $1 million,confirmed on the text,(d)(1) starts above $1 million and (e) bars districts below $1 million: a valuation of exactly $1 million has no limiting factor
+ladder-faults,FA,8.054,time,7300,confirmed on the text,"a marriage of exactly 20 years falls in (A)(ii) and (B), and one of exactly 30 years in (B) and (C)"
+ladder-faults,FA,8.054,time,10950: 30 years or more,confirmed on the text,"a marriage of exactly 20 years falls in (A)(ii) and (B), and one of exactly 30 years in (B) and (C)"
+ladder-faults,GV,419.0341,time,365,confirmed on the text,(d) ends below one year and (e-1) starts above it: a certificate expired exactly one year is in neither
+ladder-faults,GV,825.402,date,1969-08-31 .. 1985-09-01,not a fault: the parser cannot read one of the bands,"subdivisions (3) and (4) are bounded by 'the first day of the 1977-78 school year', which is not a date the parser reads"
+ladder-faults,HS,382.003,date,2019-12-31 .. 2020-01-02,not a fault: the two figures measure different things,"(1-a)(A) dates an application received, (1-a)(B) an authorization approved"
+ladder-faults,HR,36.110,percent,25,not a fault: the two figures measure different things,"(a) is the award when the state proceeds, (a-1) when it does not"
+ladder-faults,NR,151.005,money,500: not more than $500 for each offense,not a fault: the two figures measure different things,$500 is a fine in one place and a value of timber in the other
+ladder-faults,OC,2028.051,money,200000000,confirmed on the text,"each band is 'in excess of' its floor and 'less than' its ceiling: totals of exactly $200, $300, $400 and $500 million are in no band"
+ladder-faults,OC,2028.051,money,300000000,confirmed on the text,"each band is 'in excess of' its floor and 'less than' its ceiling: totals of exactly $200, $300, $400 and $500 million are in no band"
+ladder-faults,OC,2028.051,money,400000000,confirmed on the text,"each band is 'in excess of' its floor and 'less than' its ceiling: totals of exactly $200, $300, $400 and $500 million are in no band"
+ladder-faults,OC,2028.051,money,500000000: in excess of $500 million,confirmed on the text,"each band is 'in excess of' its floor and 'less than' its ceiling: totals of exactly $200, $300, $400 and $500 million are in no band"
+impossible-ranges,IN,202.051,money,> 9900000 and <= 10000,not a fault: the two figures measure different things,"'exceeds $9.9 million' is the premium tax, 'not more than a total amount of $10,000' the fee; the fee table above it is not in the derived text"
+comparator-conflicts: gap at the figure,AL,109.57,date,1987-06-11,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,BC,642.101,days,14,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,BO,21.208,date,2003-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,BO,21.362,date,2003-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,BO,21.607,date,1997-12-31,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,CR,62.301,date,2011-09-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,CR,63.051,days,30,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,CR,102.014,population,1300000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,ED,12.1071,date,2001-09-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,ED,45.111,money,1000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,ED,55.115,money,2000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,ED,135.07,date,1991-09-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,FA,101.003,age,18,open: turns on whether a person aged exactly N is 'over N years of age',
+comparator-conflicts: gap at the figure,FA,161.002,age,1,open: turns on whether a person aged exactly N is 'over N years of age',
+comparator-conflicts: gap at the figure,FA,261.301,days,60,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,FA,264.158,date,2017-09-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,FI,154.251,date,1963-07-15,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,FI,342.253,months,1,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,GV,51.605,years,1,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,GV,403.104,percent,10,not a fault: the two figures measure different things,a share of exactly 10 percent needs neither adjustment
+comparator-conflicts: gap at the figure,GV,419.0341,years,1,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,GV,441.159,date,1989-09-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,GV,842.112,years,1,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,GV,854.205,date,2001-12-31,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,GV,2268.058,money,5000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,HS,292.002,population,200000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,HS,311.031,date,1996-01-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,HS,311.037,date,1987-09-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,HS,374.253,date,2041-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,HS,382.003,date,2020-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,HS,775.034,population,200000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,HS,775.0345,population,200000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,HS,775.0355,population,200000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,HS,775.0445,population,200000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,HR,101A.157,percent,200,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,IN,548.103,months,6,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,IN,823.0595,money,300000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,IN,862.001,years,1,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,IN,862.001,years,3,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,IN,887.207,date,1939-05-12,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,IN,887.353,date,1965-12-31,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,IN,6001.254,years,1,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,I1,5.15-1,date,1999-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,43.203,date,1995-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,212.012,date,1995-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,232.021,date,1989-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,232.029,date,1995-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,232.201,date,1989-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,232.203,area,5,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,LG,232.211,date,1995-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,262.006,money,100000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,LG,395.016,date,1987-06-20,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,NR,11.076,money,100,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,NR,40.155,money,20000000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,OC,206.205,years,3,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,OC,301.301,years,1,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,OC,1201.003,date,1976-06-15,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,OC,2028.051,money,200000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,OC,2028.051,money,300000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,OC,2028.051,money,400000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,OC,2028.051,money,500000000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,OC,2308.0575,weight,25000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,PE,36.10,money,50,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,PR,22.023,years,1,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,PR,116.174,date,2004-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,PR,116.175,date,2004-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,PR,141.025,date,1995-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TX,6.26,days,90,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,TX,11.182,date,2001-12-31,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TX,11.31,date,1994-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TX,151.3162,date,2008-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TX,151.3181,years,4,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,TX,321.101,population,1100000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,TX,352.002,population,11000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TX,352.002,population,15000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TX,352.002,population,200000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TN,451.001,population,1900000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TN,451.108,population,1900000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TN,451.506,population,1900000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TN,451.509,population,1300000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TN,502.403,population,1300000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TN,644.101,population,200000,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,TN,1001.009,money,10,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,UT,34.0104,years,3,not a fault: the two figures measure different things,corrected on a second reading: 'after the third anniversary' says when the commission may act; a project completed on that day is under (i)(2)
+comparator-conflicts: gap at the figure,UT,39.112,months,4,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,UT,39.263,date,2002-01-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,WA,26.179,area,1000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,WA,35.004,date,2001-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,WA,44.010,date,1953-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,WA,46.013,rate,1000,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,CV,6243a-1,date,1996-11-25,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,CV,6243d-1,years,1,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,CV,6243d-1,years,5,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,CV,6243d-1,date,1939-01-01,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,CV,6243e.1,date,1997-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,CV,6243h,date,1981-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,CV,6243h,years,1,confirmed on the text: the figure itself is on neither side,"a date, a day count or an anniversary"
+comparator-conflicts: gap at the figure,CV,6243j,years,2,confirmed on the text: the figure itself is on neither side,"an amount, a size or a length of time"
+comparator-conflicts: gap at the figure,CV,6243n-1,months,1,not a fault: the two figures measure different things,
+comparator-conflicts: gap at the figure,PE,49.09,years,1,not a fault: the two figures measure different things,'before the first anniversary' of the end of the licence suspension; a payment schedule 'not to extend beyond the first anniversary' of the date of installation
+comparator-conflicts: gap at the figure,FA,54.04,age,19,not a fault: the figures bound different things,(q) a court may discharge 'before' the 19th birthday and shall discharge 'on' it where probation would continue 'after' it
+comparator-conflicts: gap at the figure,HS,161.007,age,18,not a fault: the figures bound different things,"a minor's consent is filed 'before' the 18th birthday; (a-2) covers a person '18 years of age or older', the birthday included"
+comparator-conflicts: gap at the figure,HR,244.015,age,18,not a fault: the figures bound different things,(a) services in the six months 'after' the birthday; (b) excludes a child released 'before' it
+comparator-conflicts: gap at the figure,CP,80.003,days,30,not a fault: the figures bound different things,the owner must remove the sign before the 30th day; payments are recovered for the period after it
+comparator-conflicts: gap at the figure,WA,26.302,distance,0.5,"not a fault: one measure, and the two rules agree at the figure",(b-3) bars certification only of a facility less than half a mile away; (b-3)(2) exempts one more than half a mile away; at exactly half a mile the bar does not reach
+comparator-conflicts: both sides include the figure,AL,101.63,money,500,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,ED,48.151,distance,2,confirmed on the text: the figure itself is on both sides,
+comparator-conflicts: both sides include the figure,ED,49.154,date,2026-03-15,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,FA,8.054,years,30,confirmed on the text: the figure itself is on both sides,
+comparator-conflicts: both sides include the figure,GV,51.204,days,90,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,GV,403.021,days,30,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,HS,711.055,days,15,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,LA,313.001,age,18,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,LG,152.904,percent,90,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,LG,161.055,days,60,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,NR,61.017,distance,1000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,NR,113.131,money,100,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,OC,301.155,money,3,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,OC,1304.152,money,15000000,confirmed on the text: the figure itself is on both sides,
+comparator-conflicts: both sides include the figure,OC,1701.352,hours,20,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,PR,12.020,days,45,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,SD,7811.155,years,30,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,SD,8189.104,days,30,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TX,351.152,population,60000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,681.011,hours,20,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,681.011,hours,10,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,681.011,money,400,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,UT,251.201,money,2000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,UT,251.201,money,5000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,WA,37.006,days,180,confirmed on the text: the figure itself is on both sides,
+comparator-conflicts: both sides include the figure,WA,63.0895,days,70,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,CV,6243h,years,20,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,CV,6243h,days,30,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,CV,6243h,days,30,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,AG,143.075,years,1,"not a fault: one measure, and the two rules agree at the figure","(a) bars an election 'within one year after' and (b) allows one 'at least one year after', but (a) applies 'except as provided by Subsection (b)'"
+comparator-conflicts: both sides include the figure,AG,147.063,money,100,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,AG,149.005,years,2,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,AL,11.50,date,1971-04-01,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,AL,28.06,days,30,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,AL,106.041,hours,40,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,CP,74.302,money,500000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,CR,42A.304,hours,100,"not a fault: one measure, and the two rules agree at the figure",a ceiling of 100 hours for a Class B misdemeanor in (b) and a floor of 100 hours for a misdemeanor in (d)
+comparator-conflicts: both sides include the figure,CR,42A.407,years,1,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,ED,21.051,hours,15,"not a fault: one measure, and the two rules agree at the figure","at least 15 hours of field experience, of which up to 15 may be served as a substitute teacher"
+comparator-conflicts: both sides include the figure,ED,29.157,percent,75,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,ED,51.406,date,2013-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,ED,61.316,money,1000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,ED,61.316,money,500,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,EL,129.0231,hours,48,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,FA,8.054,years,20,confirmed on the text: the figure itself is on both sides,"a marriage of exactly 20 years is in (a)(1)(A)(ii), five years, and in (a)(1)(B), seven years"
+comparator-conflicts: both sides include the figure,FA,54.031,age,18,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,FI,122.257,days,10,"not a fault: one measure, and the two rules agree at the figure","the order may take effect on the 10th day, the last day to appeal it"
+comparator-conflicts: both sides include the figure,FI,394.206,money,100000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,GV,29.052,days,10,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,GV,33.0212,days,7,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,GV,33.0212,days,5,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,GV,540.0604,days,90,"not a fault: one measure, and the two rules agree at the figure",interest runs from the 90th day on what is not paid by the 90th day
+comparator-conflicts: both sides include the figure,GV,2206.101,date,2012-12-31,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,GV,2251.021,date,1993-09-01,"not a fault: one measure, and the two rules agree at the figure","a contract executed on September 1, 1993 is under (b), and its renewal is a new contract under (d)"
+comparator-conflicts: both sides include the figure,GV,2306.358,percent,60,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,GV,2306.754,years,6,"not a fault: one measure, and the two rules agree at the figure",the sixth anniversary ends (C) and begins (D); both give five percent on that day
+comparator-conflicts: both sides include the figure,HS,81.104,money,5000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,HS,113.0181,date,2026-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,HS,248A.053,days,120,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,HS,251.017,hours,24,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,HS,343.012,money,200,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,HS,386.252,money,6000000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,HS,574.007,hours,48,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,HS,711.008,population,60000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,HS,771.071,days,30,"not a fault: one measure, and the two rules agree at the figure",the default due date is the 30th day and an alternative date may not be earlier
+comparator-conflicts: both sides include the figure,HS,771.0712,date,2010-06-01,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,HS,771.072,days,30,"not a fault: one measure, and the two rules agree at the figure",the default due date is the 30th day and an alternative date may not be earlier
+comparator-conflicts: both sides include the figure,HS,772.616,days,30,"not a fault: one measure, and the two rules agree at the figure",the default due date is the 30th day and an alternative date may not be earlier
+comparator-conflicts: both sides include the figure,HR,31.0065,months,18,confirmed on the text: the figure itself is on both sides,"recent work experience of exactly 18 months is in (b)(1)(B), a 12-month limit, and in (b)(2)(B), a 24-month limit"
+comparator-conflicts: both sides include the figure,HR,36.110,percent,25,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,HR,121.004,money,300,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,HR,152.0271,money,600,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,IN,424.066,percent,10,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,IN,425.229,percent,50,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,IN,443.053,days,10,not a fault: the two figures measure different things,(c) a return date 'not less than 10' days after publication; (e)(2) a trial date 'not later than 10 days after' the summary hearing
+comparator-conflicts: both sides include the figure,IN,545.702,money,1000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,IN,884.453,percent,10,"not a fault: one measure, and the two rules agree at the figure",a reduction of at least 10 percent and not more than 10 percent: exactly 10 percent
+comparator-conflicts: both sides include the figure,IN,1551.102,years,5,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,IN,1575.004,years,5,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,IN,2703.202,days,120,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,I1,3.51-4,date,1973-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,I1,3.51-4,date,1975-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,LA,317.006,hours,50,confirmed on the text: the figure itself is on both sides,"a credential requiring exactly 50 hours of training is in (a)(3), $250, and in (a)(4), $500"
+comparator-conflicts: both sides include the figure,LG,262.024,years,1,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,LG,373A.157,percent,50,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,LG,504.002,population,500000,"not a fault: one measure, and the two rules agree at the figure","two alternative grounds for the chapter to apply, joined by 'or'"
+comparator-conflicts: both sides include the figure,NR,61.017,distance,300,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,NR,61.127,money,100,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,NR,61.127,money,200,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,NR,116.072,money,100,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,OC,256.0531,years,5,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,OC,402.207,years,1,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,OC,562.0142,date,2008-07-01,confirmed on the text: the figure itself is on both sides,"a rule adopted on July 1, 2008 is 'not later than' that day under (e), so Section 562.0141 expires, and 'not before' it under (f), so the section takes effect"
+comparator-conflicts: both sides include the figure,OC,1201.206,money,100,confirmed on the text: the figure itself is on both sides,(h) lets the department assess a fee of 'at least $100'; the legend (h) prescribes says 'a fee of up to one hundred dollars'
+comparator-conflicts: both sides include the figure,OC,2001.656,days,14,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,PR,23A.006,days,30,"not a fault: one measure, and the two rules agree at the figure","the hearing may be held on the 30th day, the last day to object"
+comparator-conflicts: both sides include the figure,SD,8502.0133,years,1,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,SD,8502.020,years,1,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TX,11.13,percent,20,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TX,351.1066,population,15000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TX,351.152,population,1500000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TX,351.152,population,170000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TX,352.002,population,35000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,21.070,distance,100,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,370.354,days,30,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,452.118,days,30,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,521.344,years,1,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,547.613,percent,25,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,601.191,money,350,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,622.073,money,200,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,647.013,distance,18,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,681.011,money,800,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,681.011,money,200,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,686.006,money,350,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,728.003,money,500,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,TN,728.003,money,1000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,UT,39.203,date,2002-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,UT,39.905,percent,10,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,UT,56.023,percent,50,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,UT,251.201,money,1000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,WA,5.706,days,61,"not a fault: one measure, and the two rules agree at the figure",interest runs from the 61st day on what is not paid by the 61st day
+comparator-conflicts: both sides include the figure,WA,7.187,money,1000,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,WA,37.006,days,90,confirmed on the text: the figure itself is on both sides,"a license expired exactly 90 days is in (f) and in (g), which set different renewal fees"
+comparator-conflicts: both sides include the figure,CV,6243e.1,years,25,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,CV,6243e.2(1),years,10,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,CV,6243g-4,days,90,not a fault: the two figures measure different things,
+comparator-conflicts: both sides include the figure,CR,42A.702,years,2,not a fault: the two figures measure different things,"(f)(1) is 'the lesser of one-third of the period or two years' and (f)(2) 'the greater of one-half of the period or two years': two separate review points, each a term of its own minimum or maximum"
+comparator-conflicts: both sides include the figure,HS,711.008,population,25000,confirmed on the text: the figure itself is on both sides,"a municipality of exactly 25,000 is in (a)(1), one mile, and in (a)(2), two miles; both are prohibitions, so the wider one governs"
+comparator-conflicts: both sides include the figure,HS,711.008,population,50000,confirmed on the text: the figure itself is on both sides,"a municipality of exactly 50,000 is in (a)(2), two miles, and in (a)(3), three miles; both are prohibitions, so the wider one governs"
+comparator-conflicts: both sides include the figure,HS,711.008,population,100000,confirmed on the text: the figure itself is on both sides,"a municipality of exactly 100,000 is in (a)(3), three miles, and in (a)(4), four miles; both are prohibitions, so the wider one governs"
+comparator-conflicts: both sides include the figure,HS,711.008,population,200000,confirmed on the text: the figure itself is on both sides,"a municipality of exactly 200,000 is in (a)(4), four miles, and in (a)(5), five miles; both are prohibitions, so the wider one governs"
+comparator-conflicts: both sides include the figure,HS,712.003,population,25000,confirmed on the text: the figure itself is on both sides,"a cemetery serving a municipality of exactly 25,000 is in (b)(2), minimum capital $30,000, and in (b)(3), $50,000 (corporations chartered 1955 to 1993)"
+comparator-conflicts: both sides include the figure,CV,2700d-27,money,2800,not a fault: the two figures measure different things,"Sec. 2 sets the lower salary for counties of 41,050 to 42,100; Sec. 3 the upper salary for counties of 22,600 to 22,800 and of 14,550 to 14,800"
+comparator-conflicts: both sides include the figure,OC,2028.2041,money,50000000,not a fault: the two figures measure different things,(a) deposits in a biennium until they equal the greater of the appropriation or $50 million; (c) the balance of the escrow account may not exceed $50 million
+comparator-conflicts: both sides include the figure,SD,8801.204,money,5000,not a fault: the two figures measure different things,"(a)(2)(A) a penalty of not more than $5,000 for each violation for a person who is not a political subdivision; (B)(ii) $5,000 for each violation as a term of 'the greater of' for one that is"
+comparator-conflicts: both sides include the figure,CV,6243e.2(1),percent,50,not a fault: the two figures measure different things,Sec. 6(b)(1) an on-duty disability pension of the greater of 50 percent of salary or the service pension; Sec. 6(e)(1) an off-duty one that may not exceed 50 percent
+comparator-conflicts: both sides include the figure,CV,6243h,percent,20,not a fault: the two figures measure different things,Sec. 13(b)(2) a disability pension of the greater of the normal pension or 20 percent of salary; Sec. 14(e) children's benefits up to a maximum of 20 percent of the pension
+comparator-conflicts: both sides include the figure,EL,254.154,days,10,not a fault: the two figures measure different things,(c) a reporting period runs 'through the 10th day before' election day; (e) a runoff report is received 'not earlier than the 10th day' before runoff election day
+comparator-conflicts: both sides include the figure,CV,6243g-4,days,20,not a fault: the two figures measure different things,Sec. 7(d) a special election 'not earlier than the 20th' day after a declaration; Sec. 9C(i) an actuary hired 'not later than the 20th day after' the city receives a list
+comparator-conflicts: both sides include the figure,GV,571.176,money,10000,not a fault: the two figures measure different things,"(a) a penalty the commission may impose, 'not more than $10,000'; (b) liability to the respondent of at least $10,000"
+comparator-conflicts: both sides include the figure,IN,912.056,percent,5,not a fault: the two figures measure different things,(d)(2)(A) a market share; (f) a surplus as a share of a reinsurance recoverable
+comparator-conflicts: both sides include the figure,CV,6243a-1,money,75,not a fault: the two figures measure different things,Sec. 6.11(b) a ceiling on an increase; Sec. 6.13(a) a floor on a supplement
+comparator-conflicts: both sides include the figure,AG,14.035,years,2,"not a fault: one measure, and the two rules agree at the figure","released outright once two years have passed; (c) allows earlier recovery, before the two years expire, after a closeout inspection"
+comparator-conflicts: both sides include the figure,EL,172.054,days,5,not a fault: the two figures measure different things,"two hours on one day: 6 p.m. to file, 5 p.m. for a filing sent by mail"
+comparator-conflicts: both sides include the figure,IN,911.308,money,200000,not a fault: the two figures measure different things,"(a) the lesser for companies organized from 1955 to 1973, (b) the greater for those organized on or after May 21, 1973"
+comparator-conflicts: both sides include the figure,GV,493.009,years,2,not a fault: the two figures measure different things,(e)(2) a counsellor's experience; (q) how often the department evaluates
+comparator-conflicts: both sides include the figure,GV,501.0931,years,2,not a fault: the two figures measure different things,(f)(2) a counsellor's experience; (i) how often the division decides
+comparator-conflicts: both sides include the figure,GV,865.018,years,5,not a fault: the two figures measure different things,an actuary's experience; how often the board has the fund studied
+"comparator-conflicts: same side, inclusive and exclusive",AG,63.074,years,2,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",AG,141.074,years,2,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",AL,1.04,percent,0.5,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","'alcoholic beverage' is more than one-half of one percent alcohol, 'malt beverage' one-half of one percent or more: a malt beverage of exactly that strength is not an alcoholic beverage"
+"comparator-conflicts: same side, inclusive and exclusive",AL,11.431,distance,300,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+"comparator-conflicts: same side, inclusive and exclusive",AL,109.57,population,850000,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","(e) pairs a county of 2.2 million or more with a neighbour of 'more than 850,000' one way round and '850,000 or more' the other"
+"comparator-conflicts: same side, inclusive and exclusive",BC,51.003,money,25000000,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","the seller's net worth is '$25 million or more', the guarantor's 'more than $25 million'"
+"comparator-conflicts: same side, inclusive and exclusive",CP,16.0265,years,5,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",(e) lets a cotenant heir file 'not later than the fifth anniversary'; under (f) title vests if nothing is filed 'before the fifth anniversary'
+"comparator-conflicts: same side, inclusive and exclusive",ED,21.0451,years,2,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",ED,29.095,percent,50,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",ED,39A.208,years,2,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",ED,45.0011,money,50000000,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",ED,51.2126,days,10,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",ED,51.923,percent,1,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",ED,51.962,months,6,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",ED,61.702,years,1,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",ED,66.08,percent,5,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",ED,130.1221,money,50000000,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",EL,129.023,days,48,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",(b) sets the test 'not later than the 48th day before' election day; (b-3) applies if it cannot be done 'before the 48th day'
+"comparator-conflicts: same side, inclusive and exclusive",FA,51.072,days,180,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",FA,264.1214,months,6,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",FI,61.003,percent,25,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","control of an association at 'at least 25 percent', of a company at 'more than 25 percent'"
+"comparator-conflicts: same side, inclusive and exclusive",FI,91.003,percent,25,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","control of a savings bank at 'at least 25 percent', of a company at 'more than 25 percent'"
+"comparator-conflicts: same side, inclusive and exclusive",FI,156.211,days,10,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",FI,345.155,money,0.75,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",FI,348.104,money,25,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",GV,33.0212,days,120,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",(b) requires the report 'not later than the 120th day'; (c) gives an extension if it cannot be finished 'before the 120th day'
+"comparator-conflicts: same side, inclusive and exclusive",GV,71.035,population,1000000,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+"comparator-conflicts: same side, inclusive and exclusive",GV,125.003,months,6,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",GV,403.302,date,1999-05-31,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",GV,403.302,date,1999-09-01,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",GV,403.302,years,1,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",GV,411.0255,years,2,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",GV,411.180,days,30,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",(a) allows a request for a hearing 'not later than the 30th day after' notice and then says the request must reach the department 'prior to the 30th day'
+"comparator-conflicts: same side, inclusive and exclusive",GV,434.017,percent,5,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",GV,437.355,date,2001-09-11,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+"comparator-conflicts: same side, inclusive and exclusive",GV,437.355,days,90,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+"comparator-conflicts: same side, inclusive and exclusive",GV,509.008,years,1,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+"comparator-conflicts: same side, inclusive and exclusive",GV,658.002,hours,40,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",GV,802.2015,date,2025-09-01,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",GV,802.2016,date,2025-09-01,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",GV,823.401,years,5,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",GV,1251.006,money,2000,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",GV,1372.042,days,150,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",GV,2001.054,days,30,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",(c-1) requires proceedings 'not later than the 30th day after' the order; the holder may appeal if they are not initiated 'before the 30th day'
+"comparator-conflicts: same side, inclusive and exclusive",GV,2001.142,days,10,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",(e) lets the agency rule 'not later than the 10th day after' the motion; under (f) the motion is granted if it does not rule 'before the 10th day'
+"comparator-conflicts: same side, inclusive and exclusive",GV,2256.005,percent,10,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",HS,192.003,days,5,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",HS,242.0336,days,31,"not a fault: one measure, and the two rules agree at the figure","taken with the negation, a licence can issue only on the 31st day when the two periods start together"
+"comparator-conflicts: same side, inclusive and exclusive",HS,242.097,money,10000000,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",HS,242.0975,money,500000,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",HS,251.014,date,1996-09-01,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",HS,285.231,money,0.75,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",HS,361.422,date,1994-01-01,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",HS,364.020,date,2025-01-01,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",HS,386.056,percent,80,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",HS,431.081,percent,5,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","(d)(2) allows alcohol 'not in excess of five percent', but the sale and labelling limits apply to confectionery of 'less than five percent': exactly five percent is allowed and outside the limits"
+"comparator-conflicts: same side, inclusive and exclusive",HS,772.304,population,20000,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+"comparator-conflicts: same side, inclusive and exclusive",HS,775.022,days,30,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",HR,36.052,money,5500,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",IN,425.060,date,1982-01-01,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",IN,443.009,years,4,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",IN,443.014,date,2005-09-01,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",IN,887.054,money,2500,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",IN,887.207,percent,50,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",(b)(1) lets a class operate at 'at least 50 percent'; the notice duty in (c) starts at 'more than 50 percent'
+"comparator-conflicts: same side, inclusive and exclusive",IN,1105.012,percent,0.2,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",IN,1501.325,percent,5,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+"comparator-conflicts: same side, inclusive and exclusive",IN,1551.004,age,26,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","a child 'younger than 26', a ward '26 years of age or younger'"
+"comparator-conflicts: same side, inclusive and exclusive",IN,2203.156,years,1,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+"comparator-conflicts: same side, inclusive and exclusive",IN,2703.202,days,60,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",LA,205.022,years,2,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",LA,408.082,weeks,1,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",LG,43.056,years,2,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",LG,43.0661,years,2,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",LG,89.004,days,60,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",(a) speaks of a claim not paid 'before the 60th day after' presentation and (c) of one not paid 'by the 60th day'
+"comparator-conflicts: same side, inclusive and exclusive",LG,142.0015,population,1000000,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+"comparator-conflicts: same side, inclusive and exclusive",LG,161.001,population,3300000,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","a neighbour county of '3.3 million or more' in (2), 'more than 3.3 million' in (3)"
+"comparator-conflicts: same side, inclusive and exclusive",LG,171.002,percent,10,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",LG,211.054,area,3000,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",LG,212.012,date,2005-09-01,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",LG,212.017,percent,10,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",LG,232.0048,percent,10,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",LG,334.084,percent,0.5,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",LG,334.104,percent,5,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",LG,334.1041,percent,6,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",LG,334.203,money,3,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",LG,334.2031,money,5,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",LG,334.304,money,5000,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",LG,334.405,money,20,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",LG,363.051,population,5000,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",LG,379A.082,percent,0.5,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",LG,392.005,percent,80,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","occupants earning 'less than 80 percent' for one kind of owner, 'not more than 80 percent' for the other"
+"comparator-conflicts: same side, inclusive and exclusive",NR,85.065,days,30,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",NR,151.105,money,500,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",OC,455.1525,percent,10,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",OC,562.0142,date,2007-10-01,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","(a) counts a request made 'not later than October 1, 2007'; (c) speaks of the manufacturers that request 'before October 1, 2007'"
+"comparator-conflicts: same side, inclusive and exclusive",OC,2027.006,years,1,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","a ticket claim 'not later than the first anniversary', a voucher claim 'before the first anniversary'"
+"comparator-conflicts: same side, inclusive and exclusive",OC,2303.002,percent,10,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",PR,24.0051,days,4,"not a fault: one measure, and the two rules agree at the figure","the trial may be held on the fourth day, the last day to respond"
+"comparator-conflicts: same side, inclusive and exclusive",PR,27.004,days,25,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",PR,82.1141,days,30,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","the owner pays 'before the 30th business day', the association refunds 'not later than the 30th business day'"
+"comparator-conflicts: same side, inclusive and exclusive",PR,121.054,years,1,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",PR,204.006,percent,60,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",PR,209.005,days,30,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","the owner pays 'before the 30th business day', the association refunds 'not later than the 30th business day'"
+"comparator-conflicts: same side, inclusive and exclusive",PR,209.0057,days,30,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",PR,215.0135,days,30,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",PR,221.106,days,180,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",the prescribed notice promises transfer 'not later than the 180th day' and then speaks of a transfer 'not completed before the 180th day'
+"comparator-conflicts: same side, inclusive and exclusive",SD,1010.114,money,5000,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","bids for a contract 'in excess of $5,000', a bond for one of '$5,000 or more'"
+"comparator-conflicts: same side, inclusive and exclusive",SD,7201.072,percent,10,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",SD,8502.0132,date,2040-08-31,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","(m)(3) ends an interest not vested 'on or before August 31, 2040' but makes it effective only on a condition met 'before August 31, 2040'"
+"comparator-conflicts: same side, inclusive and exclusive",SD,8502.020,date,2040-08-31,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","(e)(3) ends an interest not vested 'on or before August 31, 2040' but makes it effective only on a condition met 'prior to August 31, 2040'"
+"comparator-conflicts: same side, inclusive and exclusive",SD,8802.1045,date,2007-09-01,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+"comparator-conflicts: same side, inclusive and exclusive",SD,9054.0204,percent,10,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TX,11.18,age,62,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+"comparator-conflicts: same side, inclusive and exclusive",TX,11.43,years,1,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","one exemption is applied for 'before the first anniversary', another 'no later than the first anniversary'"
+"comparator-conflicts: same side, inclusive and exclusive",TX,26.0441,date,2000-01-01,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TX,33.011,days,181,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TX,41.66,days,7,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TX,111.0041,years,4,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",TX,171.0001,percent,50,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TX,202.057,date,1997-09-01,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","(a)(6) defines a qualifying lease by production 'on or after September 1, 1997'; (b)(1) requires that production to have occurred 'after September 1, 1997'"
+"comparator-conflicts: same side, inclusive and exclusive",TX,351.101,population,10000,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TX,351.101,population,70000,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TX,351.101,population,500000,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TX,351.152,population,900000,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TX,351.152,population,300000,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TX,351.152,population,240000,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TX,352.002,population,16000,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TX,352.002,population,50000,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TX,352.002,population,100000,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TN,21.105,years,20,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TN,223.047,percent,15,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TN,228.055,days,30,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TN,286.063,distance,5,"not a fault: one measure, and the two rules agree at the figure",alternatives joined by 'or'; (2) covers what (1) does
+"comparator-conflicts: same side, inclusive and exclusive",TN,366.178,days,25,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","the invoice is due 'not later than the 25th day', the notice of nonpayment 'before the 25th day'"
+"comparator-conflicts: same side, inclusive and exclusive",TN,451.112,percent,5,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",TN,452.001,population,350000,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+"comparator-conflicts: same side, inclusive and exclusive",TN,521.082,weight,26000,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","a vehicle of 'more than 26,000 pounds' alone, '26,000 pounds or more' when towing"
+"comparator-conflicts: same side, inclusive and exclusive",TN,542.402,percent,20,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","the report is due at 'at least 20 percent', the audit cost at 'more than 20 percent'"
+"comparator-conflicts: same side, inclusive and exclusive",TN,547.382,distance,4,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","lamps for a load of 'at least four feet', flags for one of 'more than four feet'"
+"comparator-conflicts: same side, inclusive and exclusive",TN,552A.0006,speed,10,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",TN,664.001,speed,28,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","an 'electric bicycle' has a top assisted speed of '28 miles per hour or less', a Class 3 one of 'less than 28': at exactly 28 it is an electric bicycle of no class"
+"comparator-conflicts: same side, inclusive and exclusive",UT,39.109,years,2,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",UT,39.159,hours,4,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",UT,39.264,date,2003-05-01,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",WA,13.183,days,30,"not a fault: one measure, and the two rules agree at the figure","the application may be treated as complete on the 30th day, the last day to comment"
+"comparator-conflicts: same side, inclusive and exclusive",WA,15.001,population,50000,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","an urban area of 'more than 50,000' for a district, '50,000 or more' for a municipality"
+"comparator-conflicts: same side, inclusive and exclusive",WA,26.179,distance,0.5,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+"comparator-conflicts: same side, inclusive and exclusive",WA,35.009,days,30,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","published notice 'not later than the 30th day before', other notice 'before the 30th day preceding'"
+"comparator-conflicts: same side, inclusive and exclusive",WA,49.3076,years,20,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+"comparator-conflicts: same side, inclusive and exclusive",WA,51.444,percent,25,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",WA,58.474,percent,25,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",CV,5421k-3,date,1977-07-01,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","Sec. 5 allows a completion date 'in no event later than July 1, 1977'; under Sec. 4 land not improved 'before July 1, 1977' reverts"
+"comparator-conflicts: same side, inclusive and exclusive",CV,6243e.1,years,7,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",CV,6243e.2(1),population,2000000,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","Sec. 1 defines 'municipality' as one of 'more than 2 million'; Sec. 2 sets up the fund in each municipality of 'at least 2,000,000'"
+"comparator-conflicts: same side, inclusive and exclusive",CV,6243e.2(1),percent,100,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",CV,6243g-4,percent,100,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",CV,6243g-4,age,65,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",CV,6243h,date,2005-12-31,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","group B converts 'before December 31, 2005', group A elects 'not later than December 31, 2005'"
+"comparator-conflicts: same side, inclusive and exclusive",CV,6243n,months,1,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",CV,6243n-1,months,36,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",CV,6243n-1,months,24,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",CV,6243n-1,months,60,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",CV,6243o,years,20,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",CV,6243q,date,2007-10-01,not a fault: the two figures measure different things,
+"comparator-conflicts: same side, inclusive and exclusive",CV,9030,money,5000000,"not a fault: one measure, and the two rules agree at the figure",
+"comparator-conflicts: same side, inclusive and exclusive",CV,6243e.2(1),years,3,not a fault: the two figures measure different things,Sec. 5(p) bounds a Back-DROP date; Sec. 11(o) bounds how far back an overpayment may be recovered
+"comparator-conflicts: same side, inclusive and exclusive",LA,201.091,money,5,not a fault: the two figures measure different things,(a) a person is totally unemployed who does not earn wages 'in excess of the greater of: (1) $5'; in (b) the same $5 is a term of 'the greater of' inside a sum
+"comparator-conflicts: same side, inclusive and exclusive",LA,201.091,percent,25,not a fault: the two figures measure different things,(a) wages not 'in excess of the greater of: ... (2) 25 percent of the benefit amount'; in (b) the same 25 percent is a term of 'the greater of' inside a sum
+"comparator-conflicts: same side, inclusive and exclusive",FA,54.04,age,18,not a fault: one rule worded the same way,(l) probation 'may not continue on or after' the 18th birthday and 'may not extend to or after' it; the parser reads 'to or after' as 'after'
+"comparator-conflicts: same side, inclusive and exclusive",FA,261.311,hours,24,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","'before 24 hours after' an interview, 'before the expiration of 24 hours after' a closure"
+"comparator-conflicts: same side, inclusive and exclusive",SD,8870.102,rate,10000,not a fault: the figures bound different things,the capacity of an exempt well; (c) takes wells on small tracts out of the exemption
+"comparator-conflicts: same side, inclusive and exclusive",BO,11.359,years,3,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",(a) an action 'not later than the third anniversary'; (b)(2)(B) early extinguishment of a rejected claim with no action 'before' it; (b) speaks only of extinguishment before the (a) period runs
+"comparator-conflicts: same side, inclusive and exclusive",TX,11.421,days,60,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","'before' the 60th day after notice of a denial's defect, 'on or before' the 60th day after notice of a cancellation"
+"comparator-conflicts: same side, inclusive and exclusive",TX,11.423,days,60,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict","'before' the 60th day after notice of a denial's defect, 'on or before' the 60th day after notice of a cancellation"
+"comparator-conflicts: same side, inclusive and exclusive",CV,6243h,days,60,not a fault: the two figures measure different things,an agreement after a funding determination; a payment after employment ends
+"comparator-conflicts: same side, inclusive and exclusive",HS,246.114,years,5,"not a fault: one measure, and the two rules agree at the figure",(b) reviews at least once every five years; (d) the commissioner may require them more often
+"comparator-conflicts: same side, inclusive and exclusive",IN,401.052,years,5,not a fault: the two figures measure different things,(a) how often a carrier is examined; (b) the age of a carrier
+comparator-conflicts: mixed,CN,16.50,percent,80,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",the prescribed notice stops advances when the balance 'exceeds 80 percent' and lets them resume only when it is 'less than 80 percent'
+comparator-conflicts: mixed,ED,21.054,percent,25,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,ED,25.001,age,18,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,ED,29.356,percent,500,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,FA,85.025,years,1,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,GV,305.005,money,500000,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,GV,466.153,percent,10,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,GV,485.024,money,1000000,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,GV,572.023,money,10000,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,GV,659.015,hours,40,"not a fault: one measure, and the two rules agree at the figure",an employee who works exactly 40 hours is in the first and the second sentence of (f); both give the same time off
+comparator-conflicts: mixed,HS,791.012,distance,0.75,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,HS,791.012,distance,8,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,IN,823.164,percent,50,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",(f)(2) exempts a holder of 'more than 50 percent' before the acquisition and (g) one of 'less than 50 percent': a holder of exactly 50 percent is in neither
+comparator-conflicts: mixed,IN,2201.256,date,1986-10-27,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,LG,143.006,years,3,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,LG,143.116,date,1985-09-01,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","(b) values sick leave accumulated 'before September 1, 1985' one way and 'after September 1, 1985' another: leave accumulated on that day has no rule"
+comparator-conflicts: mixed,LG,232.0291,date,2005-09-01,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,LG,245.003,date,1997-09-01,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,LG,394.9026,percent,50,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,OC,1304.1521,date,2012-09-01,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,OC,1701.405,years,1,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+comparator-conflicts: mixed,TX,42.43,days,60,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,TX,171.111,date,2008-01-01,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,TX,312.204,years,10,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,TX,352.002,population,25000,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,TX,352.002,population,65000,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,TN,284.0701,days,30,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,TN,370.177,days,30,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,TN,644.101,population,50000,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,UT,34.0104,years,4,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,UT,56.023,date,2024-01-01,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,WA,35.013,years,1,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,CV,6243a-1,date,2017-09-01,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","Sec. 6.08(b)(1)(A) counts service 'before September 1, 2017' and service 'after September 1, 2017'; Secs. 6.02 and 6.04 say 'on or after'"
+comparator-conflicts: mixed,CV,6243a-1,years,5,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,CV,6243a-1,years,20,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",Sec. 6.15(a) lists a pensioner with 'less than 20 years' and one with 'more than 20 years': one with exactly 20 years is in neither
+comparator-conflicts: mixed,CV,6243e.1,years,10,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,CV,6243e.1,years,5,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,CV,6243e.1,years,20,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,CV,6243e.2(1),years,20,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,CV,6243g-4,years,20,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,CV,6243g-4,date,2004-10-09,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,CV,6243h,days,90,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,CV,6243h,years,10,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,CV,6243h,years,2,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+comparator-conflicts: mixed,CV,6243h,date,2018-01-01,not a fault: the two figures measure different things,
+comparator-conflicts: mixed,CV,6243h,percent,100,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,CV,6243h,percent,90,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,CV,6243n,date,1941-01-01,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,CV,6243n,years,5,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",
+comparator-conflicts: mixed,CV,6243n-1,years,10,"confirmed on the text: one measure, and the two wordings treat the figure itself differently",Sec. 7.01(b) covers a member with 'less than 10 years' and (c) one with 'more than 10 years': a member with exactly 10 years is in neither
+comparator-conflicts: mixed,CV,6243o,date,1995-10-01,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,CV,6243o,date,2007-10-01,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,CV,6243p,age,62,"not a fault: one measure, and the two rules agree at the figure",
+comparator-conflicts: mixed,HS,314A.002,population,100000,confirmed on the text: the figure itself is on neither side,"(2)(A) is a county of 'less than 100,000' and (2)(B) one of 'more than 100,000 and less than 150,000': a county of exactly 100,000 is in neither; the third wording is the neighbouring county's population"
+comparator-conflicts: mixed,FA,54.051,age,19,not a fault: the figures bound different things,"a hearing 'before' the birthday, discharge 'on or before' it or transfer 'on' it, for probation that would continue 'after' it"
+comparator-conflicts: mixed,GV,466.408,days,180,"worded differently: one measure in two separate rules, inclusive in one and exclusive in the other; not shown to conflict",the two military limbs of (h): 'before the 180th day' and 'before the expiration of the 180th day'
+comparator-conflicts: mixed,GV,1372.026,population,300000,"not a fault: one measure, and the two rules agree at the figure",a band and the excess over its lower end
+comparator-conflicts: mixed,GV,1372.026,population,200000,"not a fault: one measure, and the two rules agree at the figure",a band and the excess over its lower end
+comparator-conflicts: mixed,GV,1372.026,population,100000,"not a fault: one measure, and the two rules agree at the figure",a band and the excess over its lower end
+comparator-conflicts: mixed,WA,46.013,rate,3000,"not a fault: one measure, and the two rules agree at the figure","'3,000 or more', 'less than 3,000' and the excess over 3,000"
+comparator-conflicts: mixed,NR,91.402,money,100,"confirmed on the text: one measure, and the two wordings treat the figure itself differently","(d) the division order accrues payments of 'less than $100' until the total 'equals $100 or more'; (f) lets the payor hold '$100 or less' for a year, so exactly $100 is both due and holdable"
+comparator-conflicts: mixed,CV,6243e.2(1),years,3,not a fault: the two figures measure different things,years of participation in Sec. 1(1-f); how often Sec. 2B has a report made
+definition-clashes: section number used twice,ED,51.954,definition,sponsored research,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: section number used twice,ED,51.957,definition,postsecondary educational institution,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: same-scope,GV,466.002,definition,director,confirmed on the text,"(2) the director of the division, (4) the executive director of the department; (3) makes 'department' and 'division' one body, so the two agree in effect"
+definition-clashes: section number used twice,GV,490.104,definition,state's emerging technology investment portfolio,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: two versions of one provision,GV,552.108,definition,medical examiner's report,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: section number used twice,GV,772.013,definition,law enforcement agency,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: section number used twice,GV,772.013,definition,peace officer,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: two versions of one provision,GV,2306.1071,definition,first-time homebuyer,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: section number used twice,GV,442.301,definition,program,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: same-scope,HS,361.003,definition,solid waste,not a clash,subdivision (34) expires and (35) takes effect on the same event: one definition at a time
+definition-clashes: same-scope,IN,228.001,definition,qualified business,not a clash,"228.001(8) points to 228.201, which gives the definition"
+definition-clashes: same-scope,NR,85.001,definition,pool,confirmed on the text,"(a)(2) 'Pool' with three other terms means a common reservoir; (a)(3) defines 'Pool' again, more narrowly; the two can be read together"
+definition-clashes: section number used twice,LG,180.011,definition,misconduct,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: section number used twice,LG,180.011,definition,severance pay,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: two versions of one provision,PE,39.04,definition,correctional facility,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: two versions of one provision,PW,31.003,definition,manufacturer,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: two versions of one provision,PW,31.003,definition,vessel,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: two versions of one provision,PW,31.003,definition,vessel livery,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: section number used twice,TN,222.1045,definition,public entity,confirmed on the text,two sections carry this number; each defines the term for itself
+definition-clashes: two versions of one provision,TN,547.751,definition,medical examiner vehicle,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: two versions of one provision,TX,171.0001,definition,retail trade,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: two versions of one provision,WA,16.341,definition,affected county,confirmed on the text,the subdivision is printed twice with different words
+definition-clashes: two versions of one provision,FA,154.181,definition,reasonable cost,not a fault: the two apply on different conditions,"one meaning where the obligor is responsible for one child, another for more than one"
+definition-clashes: two versions of one provision,FA,154.1815,definition,reasonable cost,not a fault: the two apply on different conditions,"one meaning where the obligor is responsible for one child, another for more than one"

@@ -371,6 +371,130 @@ lake build
 python3 -I tools/authority_graph.py .
 ```
 
+## Level 2: quantities and defined terms
+
+`tools/quantities.py` reads every section and writes down each amount and date
+it prints: its kind, its value, the comparator the text states ("not more than"
+is `<=`, "exceeds" is `>`, "or more" is `>=`), the paragraph it sits in, and the
+exact words with their offset. It is a parser, not a reading of the law, so
+every row can be checked against the statute. Counts come from
+`results/quantities/summary.json`; the ones marked * are recomputed from the
+Lean data by `#guard` in `TxLaw/Quantities/Check.lean`.
+
+| | |
+|---|---|
+| Quantities * | 88,656 |
+| Sections with at least one | 36,416 of 123,382 |
+| ...days 16,800 · years 13,202 · counts 12,173 · money 11,361 · dates 11,178 · percent 7,288 * | |
+| ...population 3,329 · months 2,820 · ages 2,654 · distance 2,336 · hours 1,662 · fractions 1,517 · other 2,336 * | |
+| With a comparator (`<=` 24,558 · `>=` 21,528 · `>` 8,229 · `<` 6,996 · `=` 2,019) * | 63,330 |
+| Defined terms ("In this chapter, X means ...") | 32,719 in 10,112 sections |
+| ...scoped to a chapter 16,678 · section 7,388 · subchapter 5,146 · other 2,989 · unstated 518 | |
+
+The Lean data (`TxLaw/Quantities/<CODE>.lean`, all 31 codes, 6.9 MB) holds each
+quantity with its chapter, section, kind, value as a fraction, comparator and
+quoted words. The `#guard`s check that every quantity sits in a section that
+exists at the place recorded, and recount the totals per code, kind and
+comparator.
+
+From the rows, three reports of places to look. They are candidates: nothing
+below is reported that was not read against the text
+(`results/quantities/reviewed-candidates.csv`).
+
+| Report | Candidates | Read | Confirmed on the text |
+|---|---|---|---|
+| Ladders of bands with a gap or overlap (`ladder-faults.csv`; 106 ladders checked) | 12 | 12 | 8, in 4 sections |
+| Ranges no value can satisfy (`impossible-ranges.csv`) | 1 | 1 | 0 |
+| One figure, comparators that leave it on neither side (`comparator-conflicts.csv`) | 105 | 105 | 48, and 2 that turn on how an age is counted |
+| One figure, comparators that put it on both sides | 148 | 148 | 15, in 10 sections |
+| One figure, inclusive in one place and exclusive in another | 177 | 177 | 19 |
+| One figure, three or more comparators | 62 | 62 | 8 |
+| One term, two wordings, one scope (`definition-clashes.csv`) | 24 | 24 | 20 |
+
+The four ladders:
+
+- Family Code § 8.054(a)(1): maintenance may last five years for a marriage of
+  "at least 10 years but not more than 20 years", seven for "at least 20 years
+  but not more than 30 years", ten for "30 years or more". A marriage of exactly
+  20 years, or exactly 30, is in two bands.
+- Government Code § 419.0341: a certificate expired "longer than 30 days but
+  less than one year" renews one way and "more than one year but not more than
+  five years" another. Exactly one year is in neither. Occupations Code
+  § 301.301 has the same gap for a nursing license.
+- Education Code § 45.111(d) and (e): the limiting factor starts at "more than
+  $1 million" and districts "less than $1 million" may not issue. A valuation of
+  exactly $1 million has no factor.
+- Occupations Code § 2028.051: each band of the pari-mutuel pool is "in excess
+  of" its floor "but less than" its ceiling, so totals of exactly $200, $300,
+  $400 and $500 million are in no band.
+
+The 48 confirmed "neither side" rows are 28 amounts, sizes and periods of that
+kind (a project costing exactly $5 million in Government Code § 2268.058, a
+tow truck rated exactly 25,000 pounds in Occupations Code § 2308.0575, a flow of
+exactly 1,000 cubic feet per second in the Red River Compact, Water Code
+§ 46.013) and 20 dates, where one rule runs "before" a day and the other
+"after" it.
+
+Most of the 15 "both sides" rows are bands that share an end: a license expired
+exactly 90 days, or exactly 180, is under two renewal rules in Water Code
+§ 37.006; recent work experience of exactly 18 months gives a 12-month and a
+24-month limit on assistance in Human Resources Code § 31.0065; a credential
+requiring exactly 50 hours of training pays $250 and $500 in Labor Code
+§ 317.006; a cemetery may not stand within one mile of a municipality of "5,000
+to 25,000" or two miles of one of "25,000 to 50,000", and so on up to 200,000
+(Health and Safety Code § 711.008(a), four rows; the wider ban governs). One is
+of another kind: Occupations Code § 1201.206(h) lets the
+department assess a late fee of "at least $100" and prescribes a legend that
+says the fee is "up to one hundred dollars". Of the 133 rows that are not a
+fault, 118 set figures for different things and 15 are one measure where the two
+rules agree at the figure.
+
+The 27 confirmed rows of the last two reports are places where one rule states
+its own figure two ways. Twelve are a deadline "not later than" a day whose
+consequence falls on what is not done "before" that day: under Government Code
+§ 2001.142 an agency may rule on a motion "not later than the 10th day", and the
+motion is granted if it has not ruled "before the 10th day"; under Civil
+Practice and Remedies Code § 16.0265 a cotenant heir may file "not later than
+the fifth anniversary", and title vests if nothing is filed "before" it. Others
+are a definition and its use: an "electric bicycle" has a top assisted speed of
+"28 miles per hour or less" and a Class 3 one of "less than 28", so at exactly
+28 it is an electric bicycle of no class (Transportation Code § 664.001). And
+some are bands that leave the figure out: an exemption for a holder of "more
+than 50 percent" of an insurer and another for a holder of "less than 50
+percent" (Insurance Code § 823.164), or a chapter that applies in a county of
+"less than 100,000" and of "more than 100,000 and less than 150,000" (Health
+and Safety Code § 314A.002). A further 40 rows are one measure worded
+inclusively in one rule and exclusively in another, such as a dependent child
+"younger than 26" and a ward "26 years of age or younger" (Insurance Code
+§ 1551.004); they are marked as worded differently, not as faults.
+
+The 30 Penal Code ladders the check found (the value ladder of theft,
+§ 31.03(e), and 29 more) have no gap and no overlap. Of the 20 definition rows,
+two are terms defined twice in one list (Government Code § 466.002, "director",
+and Natural Resources Code § 85.001, "pool"), nine are a subdivision printed
+twice with different words, and nine are two sections under one number.
+
+**Measured error rate.** Twenty random samples were read against the text and
+the parser repaired between them. The last five found 5, 5, 6, 3 and 6 faults in
+200 quantity rows: together 25 of 1,000 (2.5%; 95% interval 1.7% to 3.7%), and 2
+of 500 definition rows (0.4%; 0.1% to 1.4%). The last of them, seed 20, drawn
+from the parser as it stands, found 6 of 200 (two comparators not read, two
+negations, one comparator the text does not state and one anchor) and 0 of 100.
+One sample of 200 cannot tell 1.5% from 4%, and repairs have not moved the
+quantity figure since round 10.
+The rates say how often a row is wrong, not how much is missing: 796 definitions
+had never been read, and sixteen samples did not show it.
+`results/quantities/SAMPLE-CHECK.md` has every round, every verdict and what the
+parser still misses: negation of a whole clause is noted and not applied, fee
+tables are not in the derived text, and dates without a year and clock times are
+not read.
+
+```sh
+python3 -I tools/quantities.py .                             # about 45 seconds; writes results/quantities and TxLaw/Quantities
+python3 -I tools/quantities.py . --sample 120 60 --seed 1    # rows to read against the text
+lake build
+```
+
 ## Which sections the courts cite: Open US Law
 
 `tools/openuslaw.py` brings in [Open US Law](https://www.vaquill.ai/open-us-law)
@@ -663,6 +787,7 @@ tools/fetch.sh                      # 31 zips and chapter lists, about 42 MB
 python3 -I tools/generate.py .      # writes TxLaw/Gen, TxLaw/Check, results/
 python3 -I tools/inventory.py .     # data/derived/text/, one line per section
 python3 -I tools/check_schedule_rows.py .  # fee schedule rows and tables are in that text
+python3 -I tools/quantities.py .    # Level 2: results/quantities, TxLaw/Quantities
 lake build                          # about a minute on a 16-core Mac
 ```
 
