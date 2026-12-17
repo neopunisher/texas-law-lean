@@ -145,7 +145,14 @@ def load(root):
     # Cases.
     cases = []
     for rep in sorted((root / "cases").glob("*/report.json")):
-        s = json.load(open(rep))["summary"]
+        report = json.load(open(rep))
+        s = report["summary"]
+        # The summary counts only failed and stale claims; the other classes
+        # (the same ones tools/open_work.py counts) come from the records.
+        cl = [x for x in report["records"] if x.get("kind") == "claim"]
+        held = sum(1 for x in cl if x.get("status") in ("proved", "computed") and not x.get("stale"))
+        disputed = sum(1 for x in cl if x.get("status") == "disputed" and not x.get("stale"))
+        undated = sum(1 for x in cl if x.get("uncovered"))
         md = rep.parent / "case.md"
         title = s["slug"]
         if md.exists():
@@ -156,6 +163,7 @@ def load(root):
         cases.append({
             "slug": s["slug"], "title": title, "claims": s.get("claims", 0),
             "failed": s.get("claimsFailed", 0), "stale": s.get("claimsStale", 0),
+            "held": held, "disputed": disputed, "undated": undated,
             "blocks": [bid(m) for m in s.get("blocks", [])],
         })
     d["cases"] = cases
@@ -701,7 +709,12 @@ def home(d, items):
     claims = sum(x["claims"] for x in d["cases"])
     failed = sum(x["failed"] for x in d["cases"])
     stale = sum(x["stale"] for x in d["cases"])
-    held = claims - failed - stale
+    held = sum(x["held"] for x in d["cases"])
+    disputed = sum(x["disputed"] for x in d["cases"])
+    undated = sum(x["undated"] for x in d["cases"])
+    if held + disputed + undated + failed + stale != claims:
+        sys.exit(f"site: {claims} case claims but the five classes hold "
+                 f"{held + disputed + undated + failed + stale}")
     first = [it for it in items if it["kind"] in ("Finding", "Court reading")][:2] + \
             [it for it in items if it["kind"] == "Dated rule"][:2]
     firsts = "".join(f"""<div class="item" data-work="{e(it['id'])}"><div class="kind">{e(it['kind'])}</div>
@@ -747,7 +760,7 @@ answering what the text leaves open, and writing more. People and their agents d
  <hr class="thin">
  <div class="split"><h3>Real cases, run through the rules</h3><span class="big">{held} of {claims} claims hold</span></div>
  {bar([("a", held), ("b", stale)], claims)}
- <div class="legend"><span><i style="background:var(--red)"></i>{held} hold</span><span><i style="background:var(--red2)"></i>{stale} wait for a dated rule</span><span><i style="background:#e8e5df"></i>{failed} fail: findings to investigate</span></div>
+ <div class="legend"><span><i style="background:var(--red)"></i>{held} hold</span><span><i style="background:var(--red2)"></i>{stale} wait for a dated rule</span><span><i style="background:#e8e5df"></i>{disputed} disputed: the court said one thing, the text gives another</span><span><i style="background:#e8e5df"></i>{undated} have no dated version of the rule for the case's day</span><span><i style="background:#e8e5df"></i>{failed} fail: findings to investigate</span></div>
  <p class="muted small">{len(d['cases'])} opinions formalized; each claim is a result the court reached, checked against the blocks under the text in force on the case's date.</p>
  <hr class="thin">
  <div class="split"><h3>Coverage of the statutes by rules</h3><span class="big">{cov['section_pct']}%</span></div>
@@ -1097,13 +1110,16 @@ def cases_page(d):
     trs = []
     for c in d["cases"]:
         st = ('<span class="pill taken">Finding</span>' if c["failed"] else
-              '<span class="pill">Stale claims</span>' if c["stale"] else '<span class="pill done">Holds</span>')
+              '<span class="pill">Stale claims</span>' if c["stale"] else
+              '<span class="pill">No dated version</span>' if c["undated"] else
+              '<span class="pill">Disputed</span>' if c["disputed"] else
+              '<span class="pill done">Holds</span>')
         bl = ", ".join(f'<a href="../b/{e(b)}/">{e(b)}</a>' for b in c["blocks"])
         trs.append(f'<tr><td><a href="{BLOB}cases/{e(c["slug"])}/case.md">{e(c["title"])}</a><br><span class="muted small">{e(c["slug"])}</span></td>'
                    f'<td class="small">{bl}</td><td class="num">{c["claims"]}</td><td class="num">{c["failed"]}</td><td class="num">{c["stale"]}</td><td>{st}</td></tr>')
     body = f"""
 <div class="eyebrow">Cases</div><h1>{len(d['cases'])} opinions, run through the rules</h1>
-<p class="lede">Each case is an opinion (or an invented example) formalized in Lean. Its claims are the results the court reached, checked against the rules blocks under the text in force on the case's date. A claim that fails is a finding; a stale one waits for a dated rule.</p>
+<p class="lede">Each case is an opinion (or an invented example) formalized in Lean. Its claims are the results the court reached, checked against the rules blocks under the text in force on the case's date. A claim that fails is a finding; a stale one waits for a dated rule; a disputed one records that the court said one thing and the text gives another.</p>
 <div class="tablewrap"><table><thead><tr><th>Case</th><th>Blocks</th><th class="num">Claims</th><th class="num">Fail</th><th class="num">Stale</th><th></th></tr></thead><tbody>{''.join(trs)}</tbody></table></div>"""
     return page("Cases · Texas Law in Lean", body, "cases", 1)
 

@@ -111,6 +111,11 @@ def main(root):
     not_covered = [(s, c) for s, c in claims if c.get("uncovered")]
     stale = [(s, c) for s, c in claims if c.get("stale")]
     holding = [(s, c) for s, c in claims if c.get("status") in ("proved", "computed") and not c.get("stale")]
+    disputed = [(s, c) for s, c in claims if c.get("status") == "disputed" and not c.get("stale")]
+    classed = len(holding) + len(disputed) + len(failing) + len(stale) + len(not_covered)
+    if classed != len(claims):
+        sys.exit(f"open_work: {len(claims)} case claims but the five classes hold {classed}; "
+                 "a claim has a status this tool does not count")
 
     L = []
     add = L.append
@@ -127,7 +132,7 @@ def main(root):
     add(f"| Open questions (`Settled` stubs), state law | {n(len(state_open))} |\n")
     add(f"| Open questions, Houston ordinances | {n(len(houston_open))} |\n")
     add(f"| Interpretive choices marked \"A choice\", state law | {n(len(state_ch))} |\n")
-    add(f"| Case claims ({len(claims)}): hold / fail / stale / no dated version | {len(holding)} / {len(failing)} / {len(stale)} / {len(not_covered)} |\n")
+    add(f"| Case claims ({len(claims)}): hold / disputed / fail / stale / no dated version | {len(holding)} / {len(disputed)} / {len(failing)} / {len(stale)} / {len(not_covered)} |\n")
     tot_sec = sum(int(r["sections"]) for r in cov.values())
     cov_sec = sum(int(r["sections_covered"]) for r in cov.values())
     add(f"| Sections a rules block cites | {n(cov_sec)} of {n(tot_sec)} ({100 * cov_sec / tot_sec:.1f}%) |\n\n")

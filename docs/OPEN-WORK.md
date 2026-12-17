@@ -1,6 +1,6 @@
 # Open work
 
-Generated 2026-12-12 by `python3 -I tools/open_work.py .` from the tools' outputs; do not edit by hand. Everything ambiguous, missing or left to do in one place: first what a lawyer should look at, then sources that are missing, then the engineering work.
+Generated 2026-12-16 by `python3 -I tools/open_work.py .` from the tools' outputs; do not edit by hand. Everything ambiguous, missing or left to do in one place: first what a lawyer should look at, then sources that are missing, then the engineering work.
 
 | | |
 |---|---|
@@ -10,7 +10,7 @@ Generated 2026-12-12 by `python3 -I tools/open_work.py .` from the tools' output
 | Open questions (`Settled` stubs), state law | 983 |
 | Open questions, Houston ordinances | 256 |
 | Interpretive choices marked "A choice", state law | 930 |
-| Case claims (3598): hold / fail / stale / no dated version | 2141 / 1 / 1411 / 7 |
+| Case claims (3598): hold / disputed / fail / stale / no dated version | 2141 / 38 / 1 / 1411 / 7 |
 | Sections a rules block cites | 2,553 of 123,382 (2.1%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
