@@ -17,8 +17,8 @@
   "rules"
  ],
  "by_stage": {
-  "listed": 1476,
-  "located": 0,
+  "listed": 1458,
+  "located": 18,
   "saved": 0,
   "parsed": 0,
   "checked": 0,
@@ -33,8 +33,8 @@
   "rules": 1
  },
  "places_by_stage": {
-  "listed": 1223,
-  "located": 0,
+  "listed": 1205,
+  "located": 18,
   "saved": 0,
   "parsed": 0,
   "checked": 0,
@@ -43,6 +43,91 @@
  "population_in_lean": 2390125,
  "publishers": {
   "municipalcodeonline": 1,
-  "municode": 1
+  "municode": 12,
+  "own-site": 1,
+  "amlegal": 2,
+  "ecode360": 4
+ },
+ "parsers": {
+  "municode": {
+   "name": "Municode (CivicPlus)",
+   "work": "tool-municode-parser",
+   "jurisdictions": [
+    "houston-city",
+    "san-antonio-city",
+    "austin-city",
+    "el-paso-city",
+    "corpus-christi-city",
+    "plano-city",
+    "laredo-city",
+    "mckinney-city",
+    "grand-prairie-city",
+    "amarillo-city",
+    "denton-city",
+    "killeen-city"
+   ],
+   "places": 12,
+   "counties": 0,
+   "place_population_2024": 7429155,
+   "input": "the publication PDF (two-column looseleaf print, one file for the whole code)",
+   "start": "tools/houston_text.py, tools/houston.py, tools/houston_defs.py (Houston)",
+   "status": "Houston only: the reader rebuilds two-column order from pdftotext -tsv word positions; the heading patterns, chapter list and misprint repairs are Houston's"
+  },
+  "amlegal": {
+   "name": "American Legal Publishing",
+   "work": "tool-amlegal-parser",
+   "jurisdictions": [
+    "dallas-city",
+    "fort-worth-city"
+   ],
+   "places": 2,
+   "counties": 0,
+   "place_population_2024": 2334193,
+   "input": "the whole-code export (Word or PDF), or one PDF per title",
+   "start": "",
+   "status": "none: no American Legal code has been saved yet"
+  },
+  "ecode360": {
+   "name": "eCode360 (General Code)",
+   "work": "tool-ecode360-parser",
+   "jurisdictions": [
+    "lubbock-city",
+    "irving-city",
+    "garland-city",
+    "frisco-city"
+   ],
+   "places": 4,
+   "counties": 0,
+   "place_population_2024": 1015785,
+   "input": "the downloaded code or one PDF per chapter",
+   "start": "",
+   "status": "none: no eCode360 code has been saved yet"
+  },
+  "own-site": {
+   "name": "The jurisdiction's own website",
+   "work": "",
+   "jurisdictions": [
+    "arlington-city"
+   ],
+   "places": 1,
+   "counties": 0,
+   "place_population_2024": 403672,
+   "input": "whatever the site posts (Arlington: the Charter and one PDF per chapter)",
+   "start": "",
+   "status": "one reader per site; look at the files before deciding whether a vendor parser fits"
+  },
+  "municipalcodeonline": {
+   "name": "municipalcodeonline.com",
+   "work": "tool-municipalcodeonline-parser",
+   "jurisdictions": [
+    "harris-county"
+   ],
+   "places": 0,
+   "counties": 1,
+   "place_population_2024": 0,
+   "input": "one saved HTML page per chapter (document.body.innerHTML)",
+   "start": "tools/harris.py (Harris County)",
+   "status": "Harris County only: provisions are found by the site's anchor names, chapter by chapter"
+  }
  }
 }

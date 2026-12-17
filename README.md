@@ -407,12 +407,12 @@ Texas has 254 counties and 1,224 incorporated places (970 cities, 232 towns, 22
 villages). `local/jurisdictions.csv` lists every one, from the Census Bureau's 2024
 population estimates, with the counties each place lies in and how far its local law
 has come into the project. Two are in: the City of Houston and Harris County (the next
-two sections). The other 1,476 are at the first stage.
+two sections). Of the rest, 18 of the 20 largest cities have their code located; 1,458 are at the first stage.
 
 | Stage | Means | Now |
 |---|---|---|
-| `listed` | In the Census list, nothing more | 1,476 |
-| `located` | `local/sources.csv` gives the URL of its code, or says it has none | 0 |
+| `listed` | In the Census list, nothing more | 1,458 |
+| `located` | `local/sources.csv` gives the URL of its code, or says it has none | 18 |
 | `saved` | A copy is recorded in `local/manifests/<id>.json` (files, SHA-256, edition) | 0 |
 | `parsed` | Lean data of the code's structure (`TxLaw/Local/<Name>/`) | 0 |
 | `checked` | The kernel checks its cross-references | 0 |

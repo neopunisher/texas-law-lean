@@ -213,6 +213,7 @@ def load(root):
         j["population_2024"] = int(j["population_2024"])
     d["local"].sort(key=lambda j: -j["population_2024"])
     d["local_counts"] = json.load(open(res / "local/counts.json"))
+    d["local_by_id"] = {j["id"]: j for j in d["local"]}
     return d
 
 
@@ -268,7 +269,7 @@ def work_items(d):
                           "block": None, "code": code, "weight": 1,
                           "court_cited": court_cited(d, code)})
     for key, title, line in LOCAL_TOOLS:
-        items.append({"id": f"tool-{key}-parser", "kind": "Local tooling", "title": title, "line": line,
+        items.append({"id": f"tool-{key}-parser", "kind": "Local tooling", "title": title, "line": tool_line(d, key, line),
                       "block": None, "publisher": key, "weight": 2})
     # The largest counties and cities not yet started, so the contribute page shows them.
     for it in [x for x in d["local_items"] if x["local"]["stage"] == "listed"][:LOCAL_FEATURED]:
@@ -280,15 +281,33 @@ LOCAL_FEATURED = 20
 
 LOCAL_TOOLS = [
     ("municode", "A parser for any Municode publication PDF",
-     "Most Texas cities publish through Municode. tools/houston_text.py and tools/houston.py read Houston's "
-     "publication PDF; make one parser that reads any city's, so each saved PDF becomes Lean data in one command."),
+     "tools/houston_text.py and tools/houston.py read Houston's publication PDF; make one parser that reads any "
+     "city's, so each saved PDF becomes Lean data in one command."),
     ("amlegal", "A parser for American Legal Publishing codes",
-     "Dallas, Fort Worth and many others publish through American Legal. Write a parser for its whole-code "
-     "export (Word or PDF) that writes the same Lean shape as TxLaw/Houston/."),
+     "No parser yet. Write one for the whole-code export (Word or PDF) that writes the same Lean shape as "
+     "TxLaw/Houston/. Needs a saved copy first (Dallas or Fort Worth)."),
+    ("ecode360", "A parser for eCode360 (General Code) codes",
+     "No parser yet. Write one for a downloaded eCode360 code that writes the same Lean shape as TxLaw/Houston/. "
+     "Needs a saved copy first (Lubbock, Irving, Garland or Frisco)."),
     ("municipalcodeonline", "A parser for any municipalcodeonline.com code",
      "tools/harris.py reads Harris County's saved municipalcodeonline pages. Make it read any county's or "
      "city's code on that host."),
 ]
+
+
+def tool_line(d, key, line):
+    """The tool's line, with who is waiting on it (results/local/counts.json, key parsers)."""
+    need = d["local_counts"].get("parsers", {}).get(key)
+    if not need:
+        return line
+    waiting = [d["local_by_id"][i] for i in need["jurisdictions"]
+               if i in d["local_by_id"] and d["local_by_id"][i]["stage"] in ("located", "saved")]
+    if not waiting:
+        return f"No other jurisdiction on this host has been located yet. {line}"
+    names = [j["name"] for j in waiting]
+    who = ", ".join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")
+    pop = sum(j["population_2024"] for j in waiting if j["kind"] != "county")
+    return f"Waiting on it: {who}" + (f"; {n(pop)} people in those cities" if pop else "") + f". {line}"
 
 
 def local_items(d):
@@ -447,7 +466,8 @@ A real opinion's result that the rules, applied to the case's facts under the te
         pub = LOCAL.PUBLISHERS[it["publisher"]]
         task = f"""WHAT TO DO
 {it['line']}
-1. Read local/README.md, then the existing parser: {'tools/harris.py and TxLaw/Harris/' if it['publisher'] == 'municipalcodeonline' else 'tools/houston_text.py, tools/houston.py and TxLaw/Houston/'}.
+1. Read local/README.md ("Parsers needed, by vendor"). {('Start from the existing parser: ' + LOCAL.PARSERS[it['publisher']]['start'] + '.') if LOCAL.PARSERS[it['publisher']]['start'] else 'There is no parser for this vendor yet; read tools/houston.py and TxLaw/Houston/ for the Lean shape to write.'}
+   What a person saves from this vendor: {LOCAL.PARSERS[it['publisher']]['input']}.
 2. You need saved copies to test on. {pub['name']}'s site {'closes itself to Claude in robots.txt, so an agent must not fetch it: a person saves the copies in a browser' if pub['claude'] is False else 'is open to scripts, but save copies the way local/README.md says'}.
    Use at least two jurisdictions besides Houston and Harris County, recorded with tools/local.py add.
 3. Write tools/local_{it['publisher']}.py: it reads data/raw/local/<id>/ for any jurisdiction whose publisher is
@@ -886,6 +906,24 @@ def work_page(d, it):
     return page(f"{it['title']} · Texas Law in Lean", body, "local" if it["kind"] == "Local law" else "contribute", 2)
 
 
+def parsers_card(d):
+    need = d["local_counts"].get("parsers", {})
+    if not need:
+        return ""
+    trs = []
+    for key, x in need.items():
+        names = [d["local_by_id"][i]["name"] for i in x["jurisdictions"] if i in d["local_by_id"]]
+        who = ", ".join(names[:5]) + (f" and {len(names) - 5} more" if len(names) > 5 else "")
+        work = f'<a href="../w/{x["work"]}/">{x["work"]}</a>' if x["work"] else '<span class="muted">one site at a time</span>'
+        trs.append(f'<tr><td><b>{e(x["name"])}</b></td><td class="num">{x["places"] + x["counties"]}</td>'
+                   f'<td class="small">{e(who)}</td><td class="num">{n(x["place_population_2024"]) if x["place_population_2024"] else ""}</td>'
+                   f'<td class="small">{e(x["status"])}</td><td class="small">{work}</td></tr>')
+    return f"""<section class="card"><h3>Parsers needed, by vendor</h3>
+<p class="muted">Each vendor prints codes in its own layout, so turning a saved copy into Lean takes one parser per vendor, written once for all its cities.</p>
+<div class="tablewrap"><table><thead><tr><th>Vendor</th><th class="num">Located</th><th>Who</th><th class="num">People in those cities</th><th>Parser now</th><th>Work item</th></tr></thead>
+<tbody>{''.join(trs)}</tbody></table></div></section>"""
+
+
 def local_page(d):
     lc = d["local_counts"]
     total = lc["counties"] + lc["places"]
@@ -925,6 +963,8 @@ sites to AI agents. Saving one in a browser takes a person a few minutes.</p>
  <div class="legend"><span><i style="background:var(--red)"></i>{inn} in Lean</span><span><i style="background:var(--red2)"></i>{bs['saved']} saved</span><span><i style="background:var(--blue)"></i>{bs['located']} located</span><span><i style="background:#e8e5df"></i>{n(bs['listed'])} listed only</span></div>
  <div class="tablewrap"><table><thead><tr><th>Stage</th><th>Means</th><th class="num">Now</th></tr></thead><tbody>{stages}</tbody></table></div>
 </section>
+
+{parsers_card(d)}
 
 <section class="card soft" id="help"><h3>How to help</h3>
 <ol class="steps">

@@ -119,6 +119,32 @@ Write blocks in `TxLaw/Rules/<lean_name>/` in the shape of `TxLaw/Rules/Houston/
 set the `rules` column of `sources.csv`. They must pass `tools/check_rules.py` like
 every other block.
 
+## Parsers needed, by vendor
+
+Each vendor prints its codes in its own layout, so the step from a saved copy to Lean
+data needs one parser per vendor, written once and made general, not one per city.
+From the jurisdictions located so far (`results/local/counts.json`, key `parsers`, as of
+2026-12-12):
+
+| Vendor | Located | People in those cities (2024) | What a person saves | Parser now | Work item |
+|---|---|---|---|---|---|
+| Municode | 12 cities: Houston, San Antonio, Austin, El Paso, Corpus Christi, Plano, Laredo, McKinney, Grand Prairie, Amarillo, Denton, Killeen | 7.4 million (5.0 million without Houston, already in) | The publication PDF: the whole code in two-column looseleaf print | Houston only (`tools/houston_text.py`, `tools/houston.py`): rebuilds reading order from `pdftotext -tsv` word positions, but its heading patterns, chapter list and misprint repairs are Houston's | `tool-municode-parser` |
+| American Legal | 2 cities: Dallas, Fort Worth | 2.3 million | The whole-code export (Word or PDF), or a PDF per title | None | `tool-amlegal-parser` |
+| eCode360 | 4 cities: Lubbock, Irving, Garland, Frisco | 1.0 million | The downloaded code, or a PDF per chapter | None | `tool-ecode360-parser` |
+| municipalcodeonline.com | 1 county: Harris | (5.0 million in the county) | One saved HTML page per chapter | Harris County only (`tools/harris.py`): finds provisions by the site's anchor names | `tool-municipalcodeonline-parser` |
+| The city's own site | 1 city: Arlington | 0.4 million | Arlington: the Charter and one PDF per chapter (80 files) | None; read one site at a time, and look at the files before deciding whether a vendor parser fits | none |
+
+Municode matters most: it carries most of the large cities, and a Houston parser already
+reads one of its PDFs. American Legal and eCode360 have no parser at all, and no copy of
+either has been saved to build one from, so the first saved Dallas or Lubbock code unblocks
+that vendor. Franklin Legal and Code Publishing have no parser either, but no Texas
+jurisdiction on them has been located yet.
+
+A parser takes `data/raw/local/<id>/` for any jurisdiction whose publisher is its vendor and
+writes `TxLaw/Local/<lean_name>/` and `results/local/<id>/`. It lives in
+`tools/local_<vendor>.py`. Test it on at least two jurisdictions. Vendor layouts change over
+the years, so record the edition each one was built against.
+
 ## Commands
 
 ```sh

@@ -84,6 +84,32 @@ PUBLISHERS = {
               "save": "Say in notes what the publisher is and how its code can be saved."},
 }
 
+# Each vendor's saved copy has its own layout, so each needs its own parser: one per vendor, made
+# general, rather than one per city. `input` is what a person saves; `start` the code that already
+# reads one jurisdiction from that vendor; `status` how far a general parser has come. The work item
+# for each is tool-<key>-parser on the site. own-site codes are read one site at a time.
+PARSERS = {
+    "municode": {"input": "the publication PDF (two-column looseleaf print, one file for the whole code)",
+                 "start": "tools/houston_text.py, tools/houston.py, tools/houston_defs.py (Houston)",
+                 "status": "Houston only: the reader rebuilds two-column order from pdftotext -tsv word positions; "
+                           "the heading patterns, chapter list and misprint repairs are Houston's"},
+    "amlegal": {"input": "the whole-code export (Word or PDF), or one PDF per title",
+                "start": "",
+                "status": "none: no American Legal code has been saved yet"},
+    "ecode360": {"input": "the downloaded code or one PDF per chapter",
+                 "start": "",
+                 "status": "none: no eCode360 code has been saved yet"},
+    "municipalcodeonline": {"input": "one saved HTML page per chapter (document.body.innerHTML)",
+                            "start": "tools/harris.py (Harris County)",
+                            "status": "Harris County only: provisions are found by the site's anchor names, "
+                                      "chapter by chapter"},
+    "franklin": {"input": "one saved page or PDF per chapter", "start": "", "status": "none: none located yet"},
+    "codepublishing": {"input": "one saved page per chapter, or the whole-code PDF", "start": "",
+                       "status": "none: none located yet"},
+    "own-site": {"input": "whatever the site posts (Arlington: the Charter and one PDF per chapter)", "start": "",
+                 "status": "one reader per site; look at the files before deciding whether a vendor parser fits"},
+}
+
 SOURCE_FIELDS = ["id", "publisher", "url", "title", "edition", "lean", "rules", "notes"]
 FIELDS = ["id", "kind", "name", "census_name", "geoid", "counties", "population_2024", "lean_name",
           "stage", "publisher", "url", "edition", "saved", "lean", "rules", "notes"]
@@ -237,6 +263,7 @@ def build(root):
         "population_in_lean": sum(j["population_2024"] for j in js
                                   if j["kind"] != "county" and STAGES.index(j["stage"]) >= STAGES.index("parsed")),
         "publishers": dict(Counter(j["publisher"] for j in js if j["publisher"])),
+        "parsers": parser_needs(js),
     }
     (root / "results/local").mkdir(parents=True, exist_ok=True)
     (root / "results/local/counts.json").write_text(json.dumps(counts, indent=1) + "\n")
@@ -244,6 +271,22 @@ def build(root):
           f"({', '.join(f'{v} {k}' for k, v in counts['places_by_kind'].items())})")
     print("stages: " + ", ".join(f"{s} {counts['by_stage'][s]}" for s in STAGES))
     return js
+
+
+def parser_needs(js):
+    """For each vendor with at least one jurisdiction recorded: who uses it and how many people they hold."""
+    out = {}
+    for key, info in PARSERS.items():
+        us = sorted((j for j in js if j["publisher"] == key), key=lambda j: -j["population_2024"])
+        if not us:
+            continue
+        out[key] = {"name": PUBLISHERS[key]["name"], "work": f"tool-{key}-parser" if key != "own-site" else "",
+                    "jurisdictions": [j["id"] for j in us],
+                    "places": sum(j["kind"] != "county" for j in us),
+                    "counties": sum(j["kind"] == "county" for j in us),
+                    "place_population_2024": sum(j["population_2024"] for j in us if j["kind"] != "county"),
+                    **info}
+    return dict(sorted(out.items(), key=lambda kv: -kv[1]["place_population_2024"]))
 
 
 # ---------------------------------------------------------------- the next step for one
@@ -279,9 +322,17 @@ def next_step(j):
                 "It copies the files into data/raw/local/" + i + "/ (git ignores it) and writes local/manifests/"
                 + i + ".json with each file's SHA-256. Commit the manifest and local/sources.csv, not the files.")
     if s == "saved":
+        par = PARSERS.get(j.get("publisher") or "", {})
+        vendor = ""
+        if par and j.get("publisher") != "own-site":
+            vendor = (f"This code is from {pub.get('name')}. Its parser is the work item tool-{j['publisher']}-parser "
+                      f"(state: {par['status']}). If that parser exists, run it; if not, build it general for every "
+                      f"{pub.get('name')} code, not for this city alone"
+                      + (f", starting from {par['start']}" if par.get("start") else "") + ".\n")
         return ("PARSE IT INTO LEAN (claim it first: \"Claim: local-" + i + "\")\n"
                 "Turn the saved copy into Lean data of the code's structure: chapters, articles, sections, their "
-                f"labels and headings, under TxLaw/Local/{j['lean_name']}/. Start from the parser closest to the "
+                f"labels and headings, under TxLaw/Local/{j['lean_name']}/.\n" + vendor +
+                "Otherwise start from the parser closest to the "
                 "publisher: tools/houston_text.py and tools/houston.py read a Municode publication PDF (Houston); "
                 "tools/harris.py reads saved municipalcodeonline pages (Harris County). Generalize rather than copy "
                 "where you can. Record anomalies (misprints, sections out of order) in results/local/" + i + "/.\n"
