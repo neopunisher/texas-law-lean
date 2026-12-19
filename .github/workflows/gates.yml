@@ -1,0 +1,49 @@
+name: static gates
+
+# Fast checks with no Lean build (about a minute), so a bad push fails before
+# the long `lake build` finishes. They run tools/ci_gates.py:
+#   - no axiom, opaque, native_decide, admit, import Mathlib, implemented_by,
+#     @[extern] or unsafe declaration in TxLaw/ (except the metaprogramming in
+#     TxLaw/Cases/Harness.lean);
+#   - `sorry` only as `theorem <q>_settled : Settled <q> := sorry` in
+#     `namespace CaseLaw`, the form tools/check_rules.py allows;
+#   - every Lean file is imported by TxLaw.lean, so the build checks it;
+#   - every tools/*.py compiles.
+# The kernel-level counterpart (`#print axioms` over the whole corpus) runs in
+# build.yml after the build.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Static gates
+        run: python3 -I tools/ci_gates.py .
+
+      - name: Gate summary
+        if: success()
+        run: |
+          {
+            echo "### Static gates: passed"
+            echo ""
+            echo "No Lean build ran. The axiom audit runs in the lake build workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
