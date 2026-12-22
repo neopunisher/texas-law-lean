@@ -184,6 +184,11 @@ def load(root):
     d["defects"] = []
     for m in re.finditer(r"^- (.+)$", section(ow, "### 1.7 "), re.M):
         d["defects"].append(m.group(1))
+    d["county_defects"] = []
+    cd = root / "docs/COUNTY-DEFECTS.md"
+    if cd.exists():
+        for m in re.finditer(r"^- (.+)$", cd.read_text().split("## Confirmed")[-1], re.M):
+            d["county_defects"].append(m.group(1))
     d["sources_missing"] = []
     for m in re.finditer(r"^- (.+)$", section(ow, "## 2. Sources"), re.M):
         d["sources_missing"].append(m.group(1))
@@ -1129,12 +1134,14 @@ def findings_page(d):
     fl = "".join(f'<li>{md_inline(x)}</li>' for x in d["defects"])
     cf = "".join(f'<li><a href="../w/finding-{e(s)}/">{e(s)}</a>: {e(t)}</li>' for s, t in d["case_findings"])
     sm = "".join(f'<li>{md_inline(x)}</li>' for x in d["sources_missing"])
+    cdl = "".join(f'<li>{md_inline(x)}</li>' for x in d["county_defects"])
     body = f"""
 <div class="eyebrow">Findings</div><h1>What the checking has found</h1>
 <p class="lede">Some of these are defects in the official text, proved by the kernel. Others are places where the rules and a court disagree. Each links to the file that lists it in full.</p>
 <section class="card"><h3>In the statutes themselves</h3>
 <p class="muted">Of {n(c['references_checked'])} tagged references, {c['references_dangling']} are proved to name no section and no chapter of the code they point to. Read against the text: five stale citations to Government Code chapter 531, one mis-tagged link, one source note, and eleven Vernon's links the tagging cannot resolve.</p>
 <ul>{fl}</ul></section>
+<section class="card"><h3>In the Harris County Code</h3><p class="muted">Each checked against the county text and the state text in the corpus. Check current law before relying on one. Full list: <code>docs/COUNTY-DEFECTS.md</code>.</p><ul>{cdl}</ul></section>
 <section class="card"><h3>Case results the rules do not reproduce</h3><ul>{cf}</ul></section>
 <section class="card"><h3>Sources missing or incomplete</h3><ul>{sm}</ul></section>
 <section class="card soft"><h3>Report one</h3><p>Open an issue with the <a href="{GH}/issues/new?template=finding.yml">Finding template</a>, titled <code>Finding: &lt;block or file&gt;: &lt;one line&gt;</code> in <a href="{GH}/issues">{REPO}</a>, quoting the words of the statute that show it. A confirmed finding becomes claimable work.</p></section>"""
