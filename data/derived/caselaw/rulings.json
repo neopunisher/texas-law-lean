@@ -4706,6 +4706,10 @@
    "name":
    "TxLaw.Rules.CP.HealthCareLiabilityCaps.CaseLaw.vicariousDollarsCountedOnce_settled",
    "module": "TxLaw.Rules.CP.HealthCareLiabilityCaps"},
+  {"question": "TxLaw.Rules.PE.AssaultGrading.CaseLaw.exhibitingIsUsingInB1",
+   "name":
+   "TxLaw.Rules.PE.AssaultGrading.CaseLaw.exhibitingIsUsingInB1_settled",
+   "module": "TxLaw.Rules.PE.AssaultGrading"},
   {"question":
    "TxLaw.Rules.BC.TelephoneSolicitation.CaseLaw.whatIsChargedForThatCall",
    "name":

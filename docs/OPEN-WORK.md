@@ -1,17 +1,17 @@
 # Open work
 
-Generated 2026-12-16 by `python3 -I tools/open_work.py .` from the tools' outputs; do not edit by hand. Everything ambiguous, missing or left to do in one place: first what a lawyer should look at, then sources that are missing, then the engineering work.
+Generated 2026-12-22 by `python3 -I tools/open_work.py .` from the tools' outputs; do not edit by hand. Everything ambiguous, missing or left to do in one place: first what a lawyer should look at, then sources that are missing, then the engineering work.
 
 | | |
 |---|---|
 | Case results the rules do not reproduce | 1 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 28: 7 rewrote a block, 13 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 983 |
+| Open questions (`Settled` stubs), state law | 984 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 930 |
-| Case claims (3598): hold / disputed / fail / stale / no dated version | 2141 / 38 / 1 / 1411 / 7 |
-| Sections a rules block cites | 2,553 of 123,382 (2.1%) |
+| Interpretive choices marked "A choice", state law | 931 |
+| Case claims (3638): hold / disputed / fail / stale / no dated version | 2181 / 38 / 1 / 1411 / 7 |
+| Sections a rules block cites | 2,554 of 123,382 (2.1%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -341,7 +341,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **whichNoticeNeedsReply** (BC 601.154): Does § 601.154(1), which runs from receipt of "the notice of cancellation", require a reply to a late or otherwise invalid notice, when (3) speaks of "a valid notice"?
   - Assumed: Yes, read literally: (1) is owed on any notice received (`S154.complies`).
   - Search: The only candidates are the three copies of Ferachi v. Cady, a memorandum opinion that held the Act inapplicable. It never addresses a merchant's duty under § 601.154(1) (former § 39.008(a)) to reply to a late or invalid notice of cancellation. No other on-disk opinion construes § 601.154.
-- **whatMustBeWithinReasonableTime** (BC 601.103): In § 601.103(a), "within a reasonable time after a cancellation, the consumer must, on demand, tender": must the demand, the tender, or both fall within the reasonable time?
+- **whatMustBeWithinReasonableTime** (BC 601.103): In § 601.103(a), "Within a reasonable time after a cancellation ..., the consumer must, on demand, tender": must the demand, the tender, or both fall within the reasonable time?
   - Assumed: Both: the duty arises only on a demand in that time (as (c) suggests) and is met only by a tender in that time (`S103.a`).
   - Search: The only candidates are the copies of Ferachi v. Cady. They cite former ch. 39 only on whether the Act applies, and say nothing on whether the demand, the tender, or both must fall within a reasonable time under § 601.103(a). No on-disk opinion construes § 601.103.
 - **whatIsABusinessDay** (BC 601.051, BC 601.154): Chapter 601 does not define "business day". Do Saturdays count, and which holidays are excluded, for § 601.051 and § 601.154(1) and (3)?
@@ -2679,7 +2679,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PE.AssaultGrading</b> (4) — <code>TxLaw/Rules/PE/AssaultGrading.lean</code></summary>
+<details><summary><b>PE.AssaultGrading</b> (5) — <code>TxLaw/Rules/PE/AssaultGrading.lean</code></summary>
 
 - **driveByNeedsAssault** (PE 22.02): Does § 22.02(b)(3) reach a shooting from a vehicle that damages property but assaults no one?
   - Assumed: No: (b) grades 'an offense under this section', so (a) must be met first.
@@ -2689,6 +2689,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Search: no Texas opinion in the slice cites these sections
 - **threatNeedNotBePerceived** (PE 22.01): Must the person threatened be aware of the threat for assault under § 22.01(a)(2)?
   - Assumed: No: the threat need only be made (`s2201a2` with `mustBePerceived := false`).
+  - Search: no Texas opinion in the slice cites these sections
+- **exhibitingIsUsingInB1** (PE 22.02): § 22.02(a)(2) says 'uses or exhibits a deadly weapon'; (b)(1) raises the grade when 'the actor uses a deadly weapon'. Does a weapon that is exhibited and not otherwise used meet (b)(1)?
+  - Assumed: Yes: exhibiting a deadly weapon during the assault is counted as using it (`weaponUsed` in `s2202b1A` and `s2202b1B`).
   - Search: no Texas opinion in the slice cites these sections
 - **uniformPresumptionAndB2** (PE 22.01): Does the uniform-or-badge presumption of § 22.01(d), stated 'for purposes of Subsection (b)', also supply knowledge under (b-2)?
   - Assumed: No: (b-2) asks for actual knowledge (`actorKnewRole`).
@@ -4041,7 +4044,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-930 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+931 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
@@ -4071,7 +4074,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 | `TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean` | 9 |
 | `TxLaw/Rules/TX/FranchiseTaxThresholds.lean` | 9 |
 
-(165 blocks in all.)
+(166 blocks in all.)
 
 ### 1.7 Defects in the statutes themselves
 
@@ -4092,7 +4095,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: not fetched. Agency rules carry much of the detail statutes leave to them.
 - **Session laws**: 12,982 of 12,985 enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); not yet parsed or used. Missing: 88R HB02688F (not on the FTP site); 89R SB01778F (not on the FTP site); 83R HB04281F (not on the FTP site).
 - **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails on . 3 statute citations in the rules name no section. Not formalized.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 341 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 342 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
 - **Outside entities**: 10,005 places name a stub entity (the federal government, the Governor, other states, ...) whose meaning is not defined here (`results/entities/refs.csv`).
 - **Counties and cities**: 2 of 1,478 Texas counties and incorporated places are in Lean (Houston, Harris County); 1,458 have no recorded source yet. Most codes are on Municode, American Legal or eCode360, which close their sites to Claude, so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`).
 
@@ -4100,7 +4103,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 
 ### 3.1 Dated rules
 
-1411 of 3598 case claims are stale: the case is governed by an older text and the block models only today's. A dated version of the block (written from the enrolled bill that changed it, as `TxLaw/Rules/Theft.lean` § 4 does) turns them into tests. Blocks by the number of cases waiting:
+1411 of 3638 case claims are stale: the case is governed by an older text and the block models only today's. A dated version of the block (written from the enrolled bill that changed it, as `TxLaw/Rules/Theft.lean` § 4 does) turns them into tests. Blocks by the number of cases waiting:
 
 | Block | Cases |
 |---|---|
@@ -4201,7 +4204,7 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 | HS | 8,549 | 154 | 2.98% |
 | IN | 7,832 | 73 | 1.37% |
 | OC | 7,010 | 69 | 2.92% |
-| ED | 5,065 | 37 | 1.49% |
+| ED | 5,065 | 38 | 1.54% |
 | WA | 4,139 | 95 | 3.97% |
 | HR | 1,623 | 20 | 3.2% |
 | AG | 2,158 | 35 | 2.87% |

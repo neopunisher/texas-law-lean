@@ -238,8 +238,8 @@ uses. So these are upper bounds on what is encoded.
 
 | | Covered | Of | |
 |---|---|---|---|
-| Sections | 2,553 | 123,382 | 2.07% |
-| Lines of text | 25,220 | 613,849 | 4.11% |
+| Sections | 2,554 | 123,382 | 2.07% |
+| Lines of text | 25,234 | 613,849 | 4.11% |
 
 The Penal Code is furthest along (48.8% of its lines); the Special District
 Local Laws Code, the largest, is at 0.7%. Per-code figures are in
@@ -391,11 +391,21 @@ Lean data by `#guard` in `TxLaw/Quantities/Check.lean`.
 | Defined terms ("In this chapter, X means ...") | 32,719 in 10,112 sections |
 | ...scoped to a chapter 16,678 · section 7,388 · subchapter 5,146 · other 2,989 · unstated 518 | |
 
-The Lean data (`TxLaw/Quantities/<CODE>.lean`, all 31 codes, 6.9 MB) holds each
-quantity with its chapter, section, kind, value as a fraction, comparator and
-quoted words. The `#guard`s check that every quantity sits in a section that
-exists at the place recorded, and recount the totals per code, kind and
-comparator.
+The Lean data (`TxLaw/Quantities/<CODE>.lean`, all 31 codes, 11 MB) holds each
+quantity with its chapter, section and paragraph, its kind, its value as a
+fraction, the unit as printed (10 feet is not 10 miles), the comparator, the
+event it is measured from ("after", "before", "of"), and the quoted words.
+Each also says how the number is used: an amount (64,210: "30 days", "$500"), a
+position counted from an event (13,452: "the 30th day after", "the fifth
+anniversary of") or a place on the calendar (11,508: a date, "the first day" of
+a month). 3,886 sit in a clause that is negated ("may not charge more than $5")
+and 4,189 in a note on a repeal or amendment; both are flagged.
+`Quantity.stated` says which values the quoted words describe and
+`Quantity.allows` which the rule lets through once the negation is applied;
+`Op.holds_negate` proves the two are opposite. The `#guard`s check that every
+quantity sits in a section that exists at the place recorded, that every date
+is a day the calendar has and every day of the month is 1 to 31, and recount
+the totals per code, kind, comparator, use and anchor.
 
 From the rows, three reports of places to look. They are candidates: nothing
 below is reported that was not read against the text
@@ -567,7 +577,7 @@ Counts come from `results/houston/counts.json`.
 |---|---|
 | Charter articles / sections | 15 / 162 |
 | Code chapters | 47 |
-| Code sections (including 490 "Secs. … Reserved." ranges) | 5,027 |
+| Code sections (including 490 "Secs. … Reserved." ranges) | 5,033 |
 | Articles / divisions | 319 / 358 |
 | Lettered or numbered paragraphs | 8,177 |
 
@@ -581,15 +591,15 @@ the PDF "not an official copy".
 **Kernel-proved** (`TxLaw/Houston/Check.lean`, all by `decide +kernel`, no
 axioms). The citations are found in plain words, since the print has no links:
 
-- 2,920 citations of a Code section name a section that exists, at the place recorded (`local_refs_resolve`)
+- 2,922 citations of a Code section name a section that exists, at the place recorded (`local_refs_resolve`)
 - 473 citations of a Code chapter name a chapter that exists (`local_chapter_refs_resolve`)
 - 74 citations of the Charter ("Art. II, § 16") name a Charter section (`charter_refs_resolve`)
 - 295 citations of a Texas code section and 243 of a Texas code chapter
   resolve against the state corpus above (`state_refs_resolve`, `state_chapter_refs_resolve`)
-- 186 Code section citations, 2 Charter citations and 19 state-code citations
+- 184 Code section citations, 2 Charter citations and 19 state-code citations
   name nothing (`*_dangling_name_nothing`, listed in `results/houston/dangling.csv`)
 - In 597 articles and divisions, every section is numbered inside the range the
-  chapter's outline gives it (`parts_in_range`). 173 sections are not
+  chapter's outline gives it (`parts_in_range`). 174 sections are not
   (`out_of_range_real`, `results/houston/out-of-range.csv`)
 - 6 labels are printed twice (`duplicates_real`)
 
@@ -599,17 +609,19 @@ What the dangling and out-of-range lists hold, read against the print:
 |---|---|
 | 66 | Code citations whose number falls in a "Reserved" range: they cite sections since repealed |
 | 47 | Editorial "Cross reference" notes in 26 places citing §§ 16-76 and 16-78 (fines against corporations, payment of fines): Chapter 16 no longer has them |
-| 73 | Other Code citations to sections that are not there (e.g. § 7-7 from six sections of Chapter 7; §§ 49-27, 49-271 from Chapter 47 when there is no Chapter 49). Some are FDA Food Code numbers the pattern did not tell apart |
+| 71 | Other Code citations to sections that are not there (e.g. § 7-7 from six sections of Chapter 7; §§ 49-27, 49-271 from Chapter 47 when there is no Chapter 49). Some are FDA Food Code numbers the pattern did not tell apart |
 | 19 | State-code citations, among them: § 34-38 says sexual assault is defined in "§§ 21.011 and 21.021 of the Texas Penal Code" (it is §§ 22.011 and 22.021); "§ 2.12" and "Chapter 45" of the Code of Criminal Procedure, both moved when that code was recodified in 2025; Government Code §§ 534.152 and 431.005, which the state corpus does not have |
 | 2 | Charter citations to "Art. XI, § 9" (the Charter ends at Article IX) and "Art. II, § 16j" |
-| 173 | Sections outside their outline range. Mostly stale outlines: Chapter 23 (Lake Houston) was renumbered and its outline was not, Chapter 11 Art. III is outlined as §§ 11-32—11-56 but runs to 11-77, Chapter 17's outline gives each article a range that its body has since outgrown |
+| 174 | Sections outside their outline range. Mostly stale outlines: Chapter 23 (Lake Houston) was renumbered and its outline was not, Chapter 11 Art. III is outlined as §§ 11-32—11-56 but runs to 11-77, Chapter 17's outline gives each article a range that its body has since outgrown |
 | 6 | A section and a "Reserved" range that start at the same number, e.g. "Sec. 47-826. Record review." then "Secs. 47-826—47-840. Reserved." |
 
 `results/houston/anomalies.csv` lists misprints the parser repaired so it
 could read on: three outline ranges ("§§ 9-351—9-9-400", "§§ 45-451—45-45-460",
 "§§ 2-501—520"), three headings ("Sec.10-176.", "Secs. 14-218, 219.", and
-"Secs. 28-159—25-160." printed in Chapter 25), one heading cut off at the foot
-of a page ("Secs. 34-63—34"), and labels printed out of order. The Charter's
+"Secs. 28-159—25-160." printed in Chapter 25), six headings the scan prints as
+"See." for "Sec." (§§ 34-24, 36-27, 36-29, 36-47, 38-24 and 40-55), one heading
+cut off at the foot of a page ("Secs. 34-63—34"), and labels printed out of
+order. The Charter's
 table of contents and its body agree, section for section.
 
 **How it is read.** `tools/houston_text.py` rebuilds reading order from word
@@ -713,9 +725,9 @@ case-law stubs. Coverage (`tools/houston_coverage.py`,
 
 | | Sections |
 |---|---|
-| Live sections (not reserved or repealed) | 4,435 |
-| Rules written out | **3,439 (77.5%)** |
-| Skipped: administrative (offices, purposes, powers) | 609 |
+| Live sections (not reserved or repealed) | 4,441 |
+| Rules written out | **3,443 (77.5%)** |
+| Skipped: administrative (offices, purposes, powers) | 611 |
 | Skipped: procedural, nothing to compute | 181 |
 | Skipped: adopts another code by reference | 53 |
 | Skipped: judgment only | 46 |

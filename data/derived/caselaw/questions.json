@@ -197,7 +197,7 @@
   "The single institution's alone (`S301.b`), not the whole action's (`S301.bWholeAction`)."},
  {"sections": [["BC", "601.103"]],
   "question":
-  "In § 601.103(a), \"within a reasonable time after a cancellation, the consumer must, on demand, tender\": must the demand, the tender, or both fall within the reasonable time?",
+  "In § 601.103(a), \"Within a reasonable time after a cancellation ..., the consumer must, on demand, tender\": must the demand, the tender, or both fall within the reasonable time?",
   "name":
   "TxLaw.Rules.BC.HomeSolicitationCancellation.CaseLaw.whatMustBeWithinReasonableTime",
   "module": "TxLaw.Rules.BC.HomeSolicitationCancellation",
@@ -3741,10 +3741,10 @@
   "assumed": "The work must be done in Texas (`Entity.genomeWorkInTexas`)."},
  {"sections": [["LG", "54.001"]],
   "question":
-  "Houston Code §§ 40-46(c), 40-344: what does § 40-55 ('Required'), the private street work permit requirement, say, and is its violation punished under § 1-6?",
+  "Houston Code § 40-55 ('Required') makes private street work without a permit unlawful, each day a separate offense, and states no penalty: is its violation punished under § 1-6?",
   "name": "TxLaw.Rules.Houston.Ch40StreetWork.CaseLaw.sec4055Text",
   "module": "TxLaw.Rules.Houston.Ch40StreetWork",
-  "assumed": "Not modelled; the parsed Supplement prints only the heading."},
+  "assumed": "Yes: § 1-6(a)'s general penalty, up to $500 for each day."},
  {"sections": [["LG", "212.009"], ["GV", "311.014"]],
   "question":
   "When § 212.009(b-2) extends the 30-day period, does GV § 311.014(b) carry only the final last day past a closed day, or first the end of the unextended period and then the extension's end as well?",
@@ -8196,6 +8196,13 @@
   "module": "TxLaw.Rules.CP.ProportionateResponsibility",
   "assumed":
   "Of the damages found, with several settling persons' percentages added (`s012c2`), not of the remainder (`s012c2OfRemainder`)."},
+ {"sections": [["PE", "22.02"]],
+  "question":
+  "§ 22.02(a)(2) says 'uses or exhibits a deadly weapon'; (b)(1) raises the grade when 'the actor uses a deadly weapon'. Does a weapon that is exhibited and not otherwise used meet (b)(1)?",
+  "name": "TxLaw.Rules.PE.AssaultGrading.CaseLaw.exhibitingIsUsingInB1",
+  "module": "TxLaw.Rules.PE.AssaultGrading",
+  "assumed":
+  "Yes: exhibiting a deadly weapon during the assault is counted as using it (`weaponUsed` in `s2202b1A` and `s2202b1B`)."},
  {"sections": [["CP", "74.351"]],
   "question":
   "Does (u), 'not more than two depositions' notwithstanding the rest of the section, allow oral depositions that the stay of (s) does not?",

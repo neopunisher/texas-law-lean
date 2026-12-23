@@ -119,7 +119,7 @@ date 1975 1 1
 | `AssaultGrading.simpleGrade` | `PE.AssaultGrading.Outcome.offense (Grade.classA)` | § 22.01 as it reads now. |
 | `AssaultGrading.s2202a1` | `false` | (a)(1): commits assault and "causes serious bodily injury to another". The injury is the result of an (a)(1) assault, so recklessness suffices. |
 | `AssaultGrading.s2202a2` | `true` | (a)(2): commits assault (any kind) and "uses or exhibits a deadly weapon during the commission of the assault". |
-| `AssaultGrading.s2202b1A` | `false` | (b)(1)(A): deadly weapon and serious bodily injury to a family member (2005). |
+| `AssaultGrading.s2202b1A` | `false` | (b)(1)(A): "the actor uses a deadly weapon during the commission of the assault and causes: (A) serious bodily injury to a person whose relationship to or association with the defendant is described by Section 71.0021(b), 71.003, or 71.005, Family Code" (2005). **A choice:** (b)(1) says "uses", where (a)(2) says "uses or exhibits"; a weapon only exhibited is counted here as used (`CaseLaw.exhibitingIsUsingInB1`). |
 | `AssaultGrading.s2202b1B` | `false` | (b)(1)(B): deadly weapon and "a traumatic brain or spine injury to another that results in a persistent vegetative state or irreversible paralysis" (2023). |
 | `AssaultGrading.s2202b2A` | `false` | (b)(2)(A): "by a public servant acting under color of the servant's office". |
 | `AssaultGrading.s2202b2B` | `false` | (b)(2)(B): against a known public servant on duty, or in retaliation. |
@@ -150,4 +150,6 @@ Open questions these results assume an answer to:
   *Assumed:* No: (b-2) asks for actual knowledge (`actorKnewRole`).
 - Does § 22.02(b)(3) reach a shooting from a vehicle that damages property but assaults no one?  
   *Assumed:* No: (b) grades 'an offense under this section', so (a) must be met first.
+- § 22.02(a)(2) says 'uses or exhibits a deadly weapon'; (b)(1) raises the grade when 'the actor uses a deadly weapon'. Does a weapon that is exhibited and not otherwise used meet (b)(1)?  
+  *Assumed:* Yes: exhibiting a deadly weapon during the assault is counted as using it (`weaponUsed` in `s2202b1A` and `s2202b1B`).
 

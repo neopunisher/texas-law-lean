@@ -1,6 +1,6 @@
 # Contributing
 
-Texas law is in Lean already: every code's structure, and 284 rules blocks that
+Texas law is in Lean already: every code's structure, and 346 rules blocks that
 pass the checker. What is left is reading those blocks against the statute,
 answering the questions they leave open, giving them older versions for older
 cases, and writing new ones. Most contributions are made by an agent working for
