@@ -1,0 +1,41 @@
+n,code,section,paragraph,kind,value,unit,op,quote,offset,note,verdict,why
+1,LG,135.102,(b)(5),percent,11.2108,percent,<,11.2108 percent,1406,comparator from the lead-in line above; the clause is negated before the comparator,as printed,"""may not receive less than"": the negation is noted and not applied, so the row reads < where the rule means at least"
+2,GV,839.102,(c),percent,43.6,percent,,43.6 percent,1631,,as printed,
+3,TN,621.506,(b),count,40000,,>,"more than 40,000",1275,,fault: kind,recorded as a count; pounds overweight: the unit is in the column heading
+4,GV,51.318,(b)(4),money,8,dollars,,$8,850,,as printed,
+5,GV,661.152,(d),years,15,years,>=,at least 15,1769,unit printed after the next number,as printed,
+6,GV,824.202,(b-1),percent,55,percent,,55%,3395,,as printed,
+7,TN,502.253,,money,205,dollars,,$205.00,337,,as printed,
+8,GV,51.318,(b)(8)(B),money,1,dollars,,$1,1679,,as printed,
+9,IN,202.051,(17),money,500,dollars,,$500,1586,,as printed,
+10,GV,51.005,(b)(4),money,75,dollars,,$ 75,781,,as printed,
+11,GV,824.202,(b),percent,67,percent,,67%,2646,,as printed,
+12,TN,623.076,(a-1),money,30,dollars,,$30,945,,as printed,
+13,TN,623.019,(c),money,2500,dollars,,"$2,500",1362,high end of 'X to Y',as printed,
+14,GV,661.152,(d),years,10,years,<,less than 10 years,1693,,as printed,
+15,LA,204.042,,percent,0.3,percent,,0.3%,3318,,as printed,
+16,GV,824.202,(b),percent,93,percent,,93%,2670,,as printed,
+17,TN,623.019,(c),money,1000,dollars,,"$1,000",1566,low end of 'X to Y',as printed,
+18,GV,51.318,(b)(8)(C)(i),count,10,pages,<=,up to 10 pages,1776,,as printed,
+19,GV,834.102,(d),count,64,,<,less than 64,2316,,fault: kind,recorded as a count; an age: the unit is in the column heading
+20,IN,202.051,(26),money,500,dollars,,$500,2448,,as printed,
+21,GV,51.318,(b)(9)(A),money,5,dollars,,$5,2110,,as printed,
+22,TN,621.506,(b),money,10000,dollars,,"$10,000",1304,high end of 'X to Y',as printed,
+23,GV,51.318,(b)(5),money,1,dollars,,$1,941,,as printed,
+24,IN,202.051,(24),money,100,dollars,,$100,2311,,as printed,
+25,GV,51.318,(b)(2),money,8,dollars,,$8,627,,as printed,
+26,GV,834.102,(d),percent,41.7,percent,,41.7 percent,2842,,as printed,
+27,LG,133.151,(d)(2),percent,66.6667,percent,<,66.6667 percent,2839,comparator from the lead-in line above; the clause is negated before the comparator,as printed,"""may not receive less than"": the negation is noted and not applied, so the row reads < where the rule means at least"
+28,TN,623.019,(c),count,2500,,<,"less than 2,500",1491,,fault: kind,recorded as a count; pounds overweight: the unit is in the column heading
+29,GV,839.102,(c),count,61,,<,less than 61,1530,,fault: kind,recorded as a count; an age: the unit is in the column heading
+30,GV,834.102,(d),count,62,,<,less than 62,2228,,fault: kind,recorded as a count; an age: the unit is in the column heading
+31,LG,135.101,(b)(1),percent,2.3474,percent,<,2.3474 percent,1116,comparator from the lead-in line above; the clause is negated before the comparator,as printed,"""may not receive less than"": the negation is noted and not applied, so the row reads < where the rule means at least"
+32,HS,386.113,,money,25000,dollars,<=,"up to $25,000",408,,as printed,
+33,GV,824.202,(b-2),percent,47,percent,,47%,4220,,as printed,
+34,HR,42.078,(b),count,100,,>,More than 100,2643,,as printed,
+35,TN,502.434,(d),percent,10,percent,,10 percent,1749,,as printed,
+36,GV,824.202,(b-1),percent,67,percent,,67%,3413,,as printed,
+37,GV,51.318,(b)(9)(B),count,10,pages,<=,up to 10 pages,2171,,as printed,
+38,GV,51.318,(b)(8)(C)(i),money,1,dollars,,$1,1801,,as printed,
+39,IN,202.051,(9),money,50,dollars,,$50,905,,as printed,
+40,CV,6243o,Sec. 5.01 (h),percent,6,percent,,6.0%,40483,,as printed,

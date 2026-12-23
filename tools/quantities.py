@@ -591,7 +591,8 @@ HEADING = re.compile(r"\(|(?:Secs?|Arts?)\.|(?:ARTICLE|Article|SECTION|CHAPTER|P
 HISTORY = re.compile(r"\n\((?:Added|Amended|Adopted|(?:Jan|Feb|Mar|Apr|May|June|July|Aug|Sept?|Oct|Nov|Dec)\.? \d)[^\n]*$")
 
 
-FORM_LEAD = re.compile(r"\bfollowing (?:[a-z]+ )?form:\s*$", re.I)
+# "in substantially the following form:", and "form and content:" (NR 91.402(d)) or "form and substance:"
+FORM_LEAD = re.compile(r"\bfollowing (?:[a-z]+ )?form(?: and (?:content|substance))?:\s*$", re.I)
 
 
 def paragraphs(text, start):

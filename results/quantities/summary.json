@@ -1,39 +1,39 @@
 {
   "sections": 123382,
-  "sections_with_a_quantity": 36416,
-  "quantities": 88656,
+  "sections_with_a_quantity": 36424,
+  "quantities": 89170,
   "by_kind": {
-    "days": 16800,
-    "years": 13202,
-    "count": 12173,
-    "money": 11361,
-    "date": 11178,
-    "percent": 7288,
-    "population": 3329,
-    "months": 2820,
+    "days": 16807,
+    "years": 13232,
+    "count": 12246,
+    "money": 11577,
+    "date": 11179,
+    "percent": 7456,
+    "population": 3332,
+    "months": 2821,
     "age": 2654,
-    "distance": 2336,
-    "hours": 1662,
+    "distance": 2342,
+    "hours": 1663,
     "fraction": 1517,
     "weeks": 734,
-    "weight": 498,
+    "weight": 505,
     "area": 495,
-    "volume": 330,
+    "volume": 331,
     "rate": 163,
     "speed": 116
   },
   "by_comparator": {
-    "none": 25326,
-    "<=": 24558,
-    ">=": 21528,
-    ">": 8229,
-    "<": 6996,
+    "none": 25660,
+    "<=": 24587,
+    ">=": 21567,
+    ">": 8249,
+    "<": 7088,
     "=": 2019
   },
   "figures_in_the_text": {
-    "a citation, label or paragraph number": 428980,
-    "in a quantity": 69586,
-    "other": 32872
+    "a citation, label or paragraph number": 429320,
+    "in a quantity": 70088,
+    "other": 34679
   },
   "by_code": {
     "CN": {
@@ -54,16 +54,16 @@
       "weeks": 1
     },
     "AG": {
-      "quantities": 1391,
+      "quantities": 1404,
       "days": 318,
-      "money": 230,
+      "money": 236,
       "count": 183,
       "percent": 171,
       "years": 168,
       "date": 87,
       "distance": 61,
       "months": 40,
-      "weight": 31,
+      "weight": 38,
       "volume": 23,
       "fraction": 22,
       "age": 15,
@@ -136,7 +136,7 @@
       "weeks": 4
     },
     "CP": {
-      "quantities": 856,
+      "quantities": 857,
       "days": 237,
       "years": 149,
       "money": 139,
@@ -149,7 +149,7 @@
       "fraction": 14,
       "distance": 8,
       "population": 6,
-      "hours": 5,
+      "hours": 6,
       "weeks": 2,
       "weight": 2
     },
@@ -171,13 +171,13 @@
       "speed": 2
     },
     "ED": {
-      "quantities": 5333,
+      "quantities": 5350,
       "years": 986,
       "money": 982,
-      "count": 915,
+      "count": 916,
       "date": 690,
-      "days": 589,
-      "percent": 475,
+      "days": 594,
+      "percent": 486,
       "age": 183,
       "weeks": 125,
       "months": 103,
@@ -189,13 +189,13 @@
       "volume": 3
     },
     "EL": {
-      "quantities": 1579,
+      "quantities": 1583,
       "days": 585,
       "count": 366,
       "date": 124,
-      "money": 121,
+      "money": 122,
+      "population": 81,
       "hours": 79,
-      "population": 78,
       "years": 71,
       "percent": 66,
       "distance": 29,
@@ -256,13 +256,13 @@
       "population": 1
     },
     "GV": {
-      "quantities": 10209,
+      "quantities": 10342,
       "date": 1917,
       "days": 1576,
-      "years": 1507,
-      "count": 1412,
-      "money": 1068,
-      "percent": 1068,
+      "years": 1523,
+      "count": 1445,
+      "percent": 1116,
+      "money": 1104,
       "months": 404,
       "population": 298,
       "age": 275,
@@ -276,12 +276,12 @@
       "weight": 1
     },
     "HS": {
-      "quantities": 7014,
+      "quantities": 7033,
       "days": 1354,
       "count": 970,
       "years": 824,
+      "money": 799,
       "date": 798,
-      "money": 780,
       "percent": 458,
       "population": 375,
       "distance": 309,
@@ -297,9 +297,9 @@
       "speed": 3
     },
     "HR": {
-      "quantities": 1406,
-      "money": 279,
-      "count": 204,
+      "quantities": 1422,
+      "money": 291,
+      "count": 208,
       "date": 204,
       "days": 185,
       "years": 152,
@@ -314,12 +314,12 @@
       "weight": 1
     },
     "IN": {
-      "quantities": 5142,
+      "quantities": 5182,
       "days": 1335,
+      "money": 765,
       "percent": 740,
-      "money": 739,
-      "years": 676,
-      "count": 636,
+      "years": 682,
+      "count": 644,
       "date": 540,
       "months": 208,
       "age": 95,
@@ -342,11 +342,11 @@
       "distance": 1
     },
     "LA": {
-      "quantities": 1128,
+      "quantities": 1138,
       "days": 287,
       "money": 143,
+      "percent": 136,
       "count": 134,
-      "percent": 126,
       "years": 123,
       "date": 99,
       "weeks": 61,
@@ -360,13 +360,13 @@
       "area": 1
     },
     "LG": {
-      "quantities": 5537,
+      "quantities": 5631,
       "days": 1155,
-      "count": 806,
+      "count": 809,
       "population": 741,
       "years": 685,
-      "percent": 563,
-      "money": 448,
+      "percent": 619,
+      "money": 483,
       "date": 408,
       "distance": 283,
       "months": 136,
@@ -421,13 +421,13 @@
       "speed": 1
     },
     "PW": {
-      "quantities": 1070,
-      "money": 214,
+      "quantities": 1082,
+      "money": 220,
       "days": 148,
       "date": 145,
       "count": 132,
       "years": 107,
-      "distance": 99,
+      "distance": 105,
       "percent": 55,
       "age": 36,
       "area": 33,
@@ -459,7 +459,7 @@
       "area": 1
     },
     "PR": {
-      "quantities": 1914,
+      "quantities": 1915,
       "days": 610,
       "count": 310,
       "years": 234,
@@ -474,8 +474,8 @@
       "hours": 21,
       "fraction": 16,
       "weeks": 7,
-      "weight": 2,
-      "volume": 1
+      "volume": 2,
+      "weight": 2
     },
     "SD": {
       "quantities": 9824,
@@ -498,13 +498,13 @@
       "weight": 2
     },
     "TX": {
-      "quantities": 3958,
+      "quantities": 3962,
       "days": 740,
-      "percent": 630,
-      "money": 548,
+      "percent": 632,
+      "money": 549,
       "years": 452,
       "population": 434,
-      "count": 393,
+      "count": 394,
       "date": 372,
       "months": 126,
       "age": 65,
@@ -518,20 +518,20 @@
       "weeks": 2
     },
     "TN": {
-      "quantities": 5034,
-      "money": 813,
-      "days": 777,
-      "count": 670,
+      "quantities": 5131,
+      "money": 887,
+      "days": 779,
+      "count": 680,
       "distance": 532,
       "years": 497,
       "date": 410,
-      "percent": 331,
+      "percent": 341,
       "population": 310,
       "weight": 156,
       "age": 148,
       "speed": 105,
       "hours": 99,
-      "months": 92,
+      "months": 93,
       "fraction": 38,
       "weeks": 34,
       "area": 13,
@@ -560,11 +560,11 @@
       "speed": 1
     },
     "WA": {
-      "quantities": 3234,
+      "quantities": 3235,
       "days": 771,
       "count": 529,
       "years": 457,
-      "date": 348,
+      "date": 349,
       "money": 315,
       "percent": 265,
       "population": 125,
@@ -580,16 +580,16 @@
       "weight": 3
     },
     "CV": {
-      "quantities": 3940,
-      "years": 749,
+      "quantities": 3992,
+      "years": 757,
       "date": 652,
+      "percent": 527,
       "population": 526,
-      "percent": 496,
       "money": 488,
       "days": 307,
       "age": 232,
+      "count": 191,
       "months": 189,
-      "count": 178,
       "fraction": 59,
       "distance": 19,
       "area": 18,
@@ -610,7 +610,7 @@
       }
     },
     "impossible_ranges": 1,
-    "ladders_checked": 105,
+    "ladders_checked": 109,
     "ladder_faults": {
       "rows": 12,
       "by_fault": {
@@ -741,6 +741,6 @@
       "WA",
       "CV"
     ],
-    "quantities": 88656
+    "quantities": 89170
   }
 }

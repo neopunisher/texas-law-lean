@@ -483,7 +483,7 @@ CV,6243n,months,1,months,"same side, inclusive and exclusive",> >=,>  exceeding 
 CV,6243n-1,months,36,months,"same side, inclusive and exclusive",> >=,>=  at least 36 months | >  more than 36 months,Sec. 1.02 (4)(B) Sec. 6.07 (b)(3)
 CV,6243n-1,months,1,months,gap at the figure,< >,<  less than one month | >  exceeding one month,Sec. 1.02 (19-a) Sec. 5.01 (b)
 CV,6243n-1,months,24,months,"same side, inclusive and exclusive",> >=,>=  at least 24 consecutive months | >  more than 24 months,Sec. 4.01 (f)(2) Sec. 5.02 (a)(3)
-CV,6243n-1,years,10,years,mixed,< > >=,>=  at least 10 years | <  less than 10 years | >  more than 10 years,Sec. 6.04 (a) Sec. 6.05 (b) Sec. 7.01 (c)
+CV,6243n-1,years,10,years,mixed,< <= > >=,>=  at least 10 years | <  less than 10 years | >  more than 10 years | <=  10 years or less,Sec. 6.04 (a) Sec. 6.05 (b) Sec. 7.01 (c) Sec. 12.01 (f)
 CV,6243n-1,months,60,months,"same side, inclusive and exclusive",> >=,>=  not less than 60 months | >  exceed 60 months,Sec. 12.01 (c) Sec. 12.01 (e)
 CV,6243o,date,1995-10-01,,mixed,< > >=,"<  before October 1, 1995 | >=  on or after October 1, 1995 | >  after October 1, 1995",Sec. 4.04 (a)(2) Sec. 6.04 (a) Sec. 6.04 (b)
 CV,6243o,years,20,years,"same side, inclusive and exclusive",> >=,>=  20 years or more | >  in excess of 20 years,Sec. 5.01 (a) Sec. 5.015 (b)(1)

@@ -383,11 +383,11 @@ Lean data by `#guard` in `TxLaw/Quantities/Check.lean`.
 
 | | |
 |---|---|
-| Quantities * | 88,656 |
-| Sections with at least one | 36,416 of 123,382 |
-| ...days 16,800 · years 13,202 · counts 12,173 · money 11,361 · dates 11,178 · percent 7,288 * | |
-| ...population 3,329 · months 2,820 · ages 2,654 · distance 2,336 · hours 1,662 · fractions 1,517 · other 2,336 * | |
-| With a comparator (`<=` 24,558 · `>=` 21,528 · `>` 8,229 · `<` 6,996 · `=` 2,019) * | 63,330 |
+| Quantities * | 89,170 |
+| Sections with at least one | 36,424 of 123,382 |
+| ...days 16,807 · years 13,232 · counts 12,246 · money 11,577 · dates 11,179 · percent 7,456 * | |
+| ...population 3,332 · months 2,821 · ages 2,654 · distance 2,342 · hours 1,663 · fractions 1,517 · other 2,344 * | |
+| With a comparator (`<=` 24,587 · `>=` 21,567 · `>` 8,249 · `<` 7,088 · `=` 2,019) * | 63,510 |
 | Defined terms ("In this chapter, X means ...") | 32,719 in 10,112 sections |
 | ...scoped to a chapter 16,678 · section 7,388 · subchapter 5,146 · other 2,989 · unstated 518 | |
 
@@ -403,7 +403,7 @@ below is reported that was not read against the text
 
 | Report | Candidates | Read | Confirmed on the text |
 |---|---|---|---|
-| Ladders of bands with a gap or overlap (`ladder-faults.csv`; 106 ladders checked) | 12 | 12 | 8, in 4 sections |
+| Ladders of bands with a gap or overlap (`ladder-faults.csv`; 109 ladders checked) | 12 | 12 | 8, in 4 sections |
 | Ranges no value can satisfy (`impossible-ranges.csv`) | 1 | 1 | 0 |
 | One figure, comparators that leave it on neither side (`comparator-conflicts.csv`) | 105 | 105 | 48, and 2 that turn on how an age is counted |
 | One figure, comparators that put it on both sides | 148 | 148 | 15, in 10 sections |
@@ -484,10 +484,15 @@ One sample of 200 cannot tell 1.5% from 4%, and repairs have not moved the
 quantity figure since round 10.
 The rates say how often a row is wrong, not how much is missing: 796 definitions
 had never been read, and sixteen samples did not show it.
+The samples were drawn before the derived text kept fee schedule rows and
+tables. Those add 514 of the quantities above, in 47 sections, and change none
+of the others. 40 of the 514 were read against the text: the value and the
+comparator are as printed in all 40, and 5 are recorded as counts where the
+column heading gives the unit (pounds, an age).
 `results/quantities/SAMPLE-CHECK.md` has every round, every verdict and what the
-parser still misses: negation of a whole clause is noted and not applied, fee
-tables are not in the derived text, and dates without a year and clock times are
-not read.
+parser still misses: negation of a whole clause is noted and not applied, a unit
+printed only in a table's column heading is not read, and dates without a year
+and clock times are not read.
 
 ```sh
 python3 -I tools/quantities.py .                             # about 45 seconds; writes results/quantities and TxLaw/Quantities
