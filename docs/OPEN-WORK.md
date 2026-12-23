@@ -6,12 +6,12 @@ Generated 2026-12-23 by `python3 -I tools/open_work.py .` from the tools' output
 |---|---|
 | Case results the rules do not reproduce | 1 |
 | Court readings that differ from a block, not yet applied | 2 |
-| Court answers recorded (`Ruling`) | 28: 7 rewrote a block, 13 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 1,001 |
+| Court answers recorded (`Ruling`) | 29: 8 rewrote a block, 13 rest on a court of appeals |
+| Open questions (`Settled` stubs), state law | 1,014 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 949 |
+| Interpretive choices marked "A choice", state law | 962 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2182 / 38 / 1 / 1410 / 7 |
-| Sections a rules block cites | 2,601 of 123,382 (2.1%) |
+| Sections a rules block cites | 2,627 of 123,382 (2.1%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -39,6 +39,7 @@ The block's first reading was wrong, and its definitions now follow the court. C
 - **CR.CriminalLimitations.CaseLaw.calendarYears**: Ex parte Vieira, No. PD-0690-22 (Tex. Crim. App. Sept. 27, 2023). Calendar years, not 365 days each: two years from July 7, 2019, took in 29 February 2020, and the last day to indict was July 8, 2021. The court did not have a 29 February offense; `plusYears` ends such a year on 28 February, as § 311.014(c) counts months, which the opinion did not decide for limitations.
 - **CR.CriminalLimitations.CaseLaw.absenceBeforeAccusation**: Ex parte Matthews, 933 S.W.2d 134 (Tex. Crim. App. 1996). No. "The accused" is one effectively accused; a person who left Texas before any complaint, arrest or charge was not, and limitations ran while she was away. One judge concurred only in the judgment (he would require an arrest); one dissented, reading "the accused" as the person now accused.
 - **CP.TcpaMotionTimeline.CaseLaw.lateRuling**: First Sabrepoint Capital Mgmt., L.P. v. Farmland Partners Inc., 712 S.W.3d 75 (Tex. 2025) (No. 23-0634, slip op. at 10-13, Apr. 25, 2025). Yes. A ruling after the § 27.005(a) deadline is not void: the trial court keeps its plenary power to reconsider the motion after it is denied by operation of law under § 27.008(a), and its later ruling takes effect. Granting the motion late is error, but harmless and not a ground for reversal if made within the 20 days in which the movant could have appealed the denial.
+- **CP.TortClaimsNoticeAndCaps.CaseLaw.actualNoticeNeedsFault**: Univ. of Tex. Sw. Med. Ctr. at Dallas v. Estate of Arancibia, 324 S.W.3d 544, 548 & n.2 (Tex. 2010) (citing Cathey v. Booth, 900 S.W.2d 339, 341 (Tex. 1995)). No. The unit must also be subjectively aware of its alleged fault (at 549, following Tex. Dep't of Crim. Justice v. Simons) and know the identity of the parties (note 2).
 - **CP.TheftLiabilityAct.CaseLaw.whoPrevails**: Glattly v. Air Starter Components, Inc., 332 S.W.3d 620, 641–42 (Tex. App.—Houston [1st Dist.] 2010, pet. denied). A plaintiff who obtains a finding that the defendant committed theft but is awarded $0 in damages has not 'prevailed' under § 134.005(b) and recovers no attorney's fees; prevailing requires liability plus relief (damages). Followed by Kellmann v. Workstation Integrations, Inc., 332 S.W.3d 679, 686–87 (Tex. App.—Houston [14th Dist.] 2010) (opinion 2286005).
 - **PR.HomesteadSize.CaseLaw.priorEncumbrance**: Inwood North Homeowners' Ass'n v. Harris, 736 S.W.2d 632, 635 (Tex. 1987). A lien that attached before the property became homestead is not defeated by the homestead claim; the assessment lien of a declaration recorded before the owners took title could be foreclosed.
 
@@ -781,6 +782,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **feesChargedAgainst** (CP 134.005): § 134.005(b) says to whom costs and fees 'shall be awarded' but not against whom. Is the award charged against the losing party (a prevailing defendant's fees against the plaintiff; a prevailing plaintiff's fees against the defendant sued, including a parent sued under § 134.003(b))?
   - Assumed: Yes: the award runs against the losing side (`netToPlaintiff`, `parentPays`).
   - Search: The candidates (Arrow Marble, West Fork, BBP Sub I v. DiTucci, Kellmann, Johns and others) decide who prevails. They assume the award runs against the opposing party but never decide against whom a § 134.005(b) award is charged. No opinion addresses fees charged against a parent sued under § …
+
+</details>
+
+<details><summary><b>CP.TortClaimsNoticeAndCaps</b> (2) — <code>TxLaw/Rules/CP/TortClaimsNoticeAndCaps.lean</code></summary>
+
+- **charterPeriod** (CP 101.101): § 101.101(b) ratifies a city's charter and ordinance notice provisions. Where one sets a period, does it take the place of the six months of (a)?
+  - Assumed: Yes (`deadline`). The case law has not been searched for this block.
+  - Search: no Texas opinion in the slice cites these sections
+- **actualNoticeTiming** (CP 101.101): § 101.101(c) names no time. Must the unit's actual notice come within the period for formal notice?
+  - Assumed: Yes (`actualNotice`): (c) excuses a notice that was due by then. The case law has not been searched for this block.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -2777,6 +2789,20 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>PE.CriminalTrespass</b> (3) — <code>TxLaw/Rules/PE/CriminalTrespass.lean</code></summary>
+
+- **firearmBanAndLicense** (PE 30.05): § 30.05(f) applies where the basis on which entry was forbidden 'is that entry with a handgun was forbidden'. Does it apply where all firearms were forbidden?
+  - Assumed: Yes: a ban on firearms forbids entry with a handgun (`defenseF`). The case law has not been searched for this block.
+  - Search: no Texas opinion in the slice cites these sections
+- **bothIncreases** (PE 12.50, PE 12.501): When an offense falls under both § 12.50 and § 12.501, is the punishment raised once or twice?
+  - Assumed: Twice (`penalty`). The case law has not been searched for this block.
+  - Search: no Texas opinion in the slice cites these sections
+- **classAIncrease** (PE 12.50, PE 12.501): §§ 12.50(a) and 12.501(b) raise punishment to the next higher category, and §§ 12.50(c) and 12.501(d) give a Class A misdemeanor a 180-day minimum. Is a Class A offense also raised to a state jail felony?
+  - Assumed: No: it stays Class A with the minimum (`increase`), a state jail felony already having that minimum. The case law has not been searched for this block.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>PE.CulpabilityAndParties</b> (3) — <code>TxLaw/Rules/PE/CulpabilityAndParties.lean</code></summary>
 
 - **conspiracyBefore2023** (PE 7.02): Did 'conspiracy' in § 7.02(b) before 1 September 2023 ask for anything the definition added then does not, such as the overt act of § 15.02?
@@ -2848,6 +2874,20 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>PE.Harassment</b> (3) — <code>TxLaw/Rules/PE/Harassment.lean</code></summary>
+
+- **highestGradeGoverns** (PE 42.07): When facts meet more than one of § 42.07(c)(1)-(3), which grade is the offense?
+  - Assumed: The highest one met (`grade`).
+  - Search: no Texas opinion in the slice cites these sections
+- **classAIncrease** (PE 12.501, PE 42.07): § 12.501(b) raises punishment to the next higher category and (d) gives a Class A misdemeanor a 180-day minimum. Is a Class A offense also raised to a state jail felony?
+  - Assumed: No: it stays Class A with the minimum (`grade`, `minJailDays`). The case law has not been searched for this block.
+  - Search: no Texas opinion in the slice cites these sections
+- **repeatedRinging** (PE 42.07): § 42.07(a)(4) reads 'causes the telephone of another to ring repeatedly or makes repeated telephone communications anonymously or in a manner reasonably likely to harass'. Do the last words qualify causing a telephone to ring repeatedly too?
+  - Assumed: No: they qualify the repeated communications only (`paragraph`). The case law has not been searched for this block.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>PE.IdentityAndCardFraud</b> (2) — <code>TxLaw/Rules/PE/IdentityAndCardFraud.lean</code></summary>
 
 - **deceasedChild** (PE 32.51): Does § 32.51(b)(3) (identifying information of a child younger than 18) reach information about a deceased child, or is such information governed only by (b)(2), which requires that it be used without legal authorization?
@@ -2863,6 +2903,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 - **meaningOfWrong** (PE 8.01): In § 8.01(a), does "did not know that his conduct was wrong" mean that the actor did not know it was against the law, or that he did not know it was morally wrong?
   - Assumed: Against the law (`a`, `insaneUnder _ .illegal`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>PE.InterferenceWithDuties</b> (1) — <code>TxLaw/Rules/PE/InterferenceWithDuties.lean</code></summary>
+
+- **disclosureAsSpeech** (PE 38.15): § 38.15(d) makes it a defense that the interference 'consisted of speech only'. (d-1) presumes interference from intentionally disseminating an officer's home address or other information. Is such a dissemination 'speech only', so that (d) defeats (d-1)?
+  - Assumed: (d) applies to whatever is found to be speech only, a dissemination included; whether it is one is the finding `speechOnly`. The case law has not been searched for this block.
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -2896,6 +2944,20 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Search: no Texas opinion in the slice cites these sections
 - **repeatMinor** (PE 49.02, PE 12.43): § 12.43(c) reaches an offense 'punishable as a Class C misdemeanor under Section 42.01 or 49.02'. Does it reach a person under 21, whom § 49.02(e) punishes as under Alcoholic Beverage Code § 106.071?
   - Assumed: No: such a person is punished under (e) only (`result`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>PE.PunishmentIncreases</b> (3) — <code>TxLaw/Rules/PE/PunishmentIncreases.lean</code></summary>
+
+- **smugglingFirstDegree** (PE 12.50): In § 12.50(d), does 'punishable as a felony of the first degree' look to the \ category before or after other increases, and does a first degree § 20.07 offense get the \ 10-year minimum?
+  - Assumed: As it stands when § 12.50 is reached, and no (`smugglingMinimum`). The case \ law has not been searched for this.
+  - Search: no Texas opinion in the slice cites these sections
+- **severalIncreases** (PE 12.47, PE 12.48, PE 12.49, PE 12.50, PE 12.501): When more than one of §§ 12.47–12.501 applies, is the punishment raised once or \ once for each, and in what order?
+  - Assumed: Once for each, in section order (`punishment`). The case law has not been \ searched for this.
+  - Search: no Texas opinion in the slice cites these sections
+- **classAIncrease** (PE 12.50, PE 12.501): §§ 12.50(a) and 12.501(b) raise punishment to the next higher category, and \ §§ 12.50(c) and 12.501(d) give a Class A misdemeanor a 180-day minimum, without excepting \ Class A in words as §§ 12.47 and 12.49 do. Is a Class A offense also raised to a state jail \ felony?
+  - Assumed: No: it stays Class A with the minimum (`increase`), a state jail felony already \ having that minimum. A web search on 2026-12-23 found no decision.
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -2996,6 +3058,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Search: no Texas opinion in the slice cites these sections
 - **throughClothingBefore2001** (PE 21.01, PE 21.11): Did "any touching" in former § 21.01(2) include touching through clothing?
   - Assumed: Yes.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>PE.TamperingWithEvidence</b> (1) — <code>TxLaw/Rules/PE/TamperingWithEvidence.lean</code></summary>
+
+- **destroyedPrivilegedThing** (PE 37.09): § 37.09(b) says the section does not apply if the record, document or thing 'concealed' is privileged or work product. Does it also cover one that was altered or destroyed, or take away other offenses in the same facts?
+  - Assumed: No: only a concealed thing, and only as to that thing (`privilegeApplies`). The case law has not been searched for this block.
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -4150,7 +4220,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-949 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+962 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
@@ -4180,7 +4250,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 | `TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean` | 9 |
 | `TxLaw/Rules/TX/FranchiseTaxThresholds.lean` | 9 |
 
-(181 blocks in all.)
+(187 blocks in all.)
 
 ### 1.7 Defects in the statutes themselves
 
@@ -4201,7 +4271,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: not fetched. Agency rules carry much of the detail statutes leave to them.
 - **Session laws**: 12,982 of 12,985 enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); not yet parsed or used. Missing: 88R HB02688F (not on the FTP site); 89R SB01778F (not on the FTP site); 83R HB04281F (not on the FTP site).
 - **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails on . 3 statute citations in the rules name no section. Not formalized.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 359 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 372 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
 - **Outside entities**: 10,005 places name a stub entity (the federal government, the Governor, other states, ...) whose meaning is not defined here (`results/entities/refs.csv`).
 - **Counties and cities**: 2 of 1,478 Texas counties and incorporated places are in Lean (Houston, Harris County); 1,458 have no recorded source yet. Most codes are on Municode, American Legal or eCode360, which close their sites to Claude, so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`).
 
@@ -4324,5 +4394,5 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 - Extend the case-law search past the top 15 candidates per question, and to the questions added since (Houston).
 - Court rules: fix the splitter for the sets in § 2; formalize deadlines in TRCP and TRAP the way the statute blocks do.
 - Session laws: parse the enrolled bills into dated section texts, so dated rules can be checked against the bill rather than written by hand.
-- Keep `tools/check_rules.py` green: 362 of 362 rules files pass now.
+- Keep `tools/check_rules.py` green: 371 of 371 rules files pass now.
 

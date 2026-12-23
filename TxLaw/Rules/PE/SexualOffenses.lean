@@ -47,6 +47,11 @@ parties (§ 7.02); attempt; continuous sexual abuse (§ 21.02); punishment
 enhancement (§ 12.42) and registration; limitations; § 25.01(c) and the other
 defenses of chapters 8 and 9; the words of §§ 22.011 before 1 September 1991
 and 22.021 before 1 September 1987. This is a reading aid, not legal advice.
+
+**Increases not computed here.** § 12.47 (bias), § 12.49 (a controlled
+substance) and, for § 22.011 only, § 12.501 (retaliation against a public
+servant) can raise these grades. For an offense on or after February 6, 2024,
+apply `TxLaw.Rules.PE.PunishmentIncreases.punishment` to the grade.
 -/
 
 namespace TxLaw.Rules.PE.SexualOffenses

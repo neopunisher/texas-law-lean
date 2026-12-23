@@ -20,6 +20,10 @@ days on the day of the restraint.
 incompetent (findings); § 20.02(a)'s "individual" versus "person" (§ 20.01(4)–(5));
 kidnapping (§§ 20.03–20.04); the defenses of chapters 8 and 9. A reading aid, not
 legal advice.
+
+**Increases not computed here.** § 12.47 (bias) and § 12.49 (a controlled
+substance) can raise these grades. For an offense on or after February 6,
+2024, apply `TxLaw.Rules.PE.PunishmentIncreases.punishment` to the grade.
 -/
 
 namespace TxLaw.Rules.PE.UnlawfulRestraint

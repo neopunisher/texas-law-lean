@@ -860,6 +860,13 @@
   "module": "TxLaw.Rules.HS.AdministrativePenaltyAmountTemplate",
   "assumed":
   "A 30-day period, extended from the 30th day like \"within 30 days\" (`deadline`), not the 31st-day reading (`before31stExtended`)."},
+ {"sections": [["PE", "30.05"]],
+  "question":
+  "§ 30.05(f) applies where the basis on which entry was forbidden 'is that entry with a handgun was forbidden'. Does it apply where all firearms were forbidden?",
+  "name": "TxLaw.Rules.PE.CriminalTrespass.CaseLaw.firearmBanAndLicense",
+  "module": "TxLaw.Rules.PE.CriminalTrespass",
+  "assumed":
+  "Yes: a ban on firearms forbids entry with a handgun (`defenseF`). The case law has not been searched for this block."},
  {"sections": [["BC", "302.001"]],
   "question":
   "Before 1 September 2025, was a sales text message \"a telephone call a seller or salesperson initiates\"?",
@@ -1941,6 +1948,12 @@
   "module": "TxLaw.Rules.LG.MunicipalPlatShotClock",
   "assumed":
   "No: `s009d` treats any action within the period, compliant or not, as acting, so no (d) certificate issues (approval by law under (a) still follows)."},
+ {"sections": [["PE", "42.07"]],
+  "question":
+  "When facts meet more than one of § 42.07(c)(1)-(3), which grade is the offense?",
+  "name": "TxLaw.Rules.PE.Harassment.CaseLaw.highestGradeGoverns",
+  "module": "TxLaw.Rules.PE.Harassment",
+  "assumed": "The highest one met (`grade`)."},
  {"sections": [["CP", "134.005"]],
   "question":
   "When does a person 'prevail' in a suit under ch. 134, in particular when theft is established but nothing is recovered?",
@@ -2479,6 +2492,13 @@
   "module": "TxLaw.Rules.GV.PromptPaymentAct",
   "assumed":
   "When the subcontractor mails or electronically transmits the payment, as for a vendor under § 2251.025(c) (`S025.stopChosen`)."},
+ {"sections": [["PE", "12.50"], ["PE", "12.501"]],
+  "question":
+  "When an offense falls under both § 12.50 and § 12.501, is the punishment raised once or twice?",
+  "name": "TxLaw.Rules.PE.CriminalTrespass.CaseLaw.bothIncreases",
+  "module": "TxLaw.Rules.PE.CriminalTrespass",
+  "assumed":
+  "Twice (`penalty`). The case law has not been searched for this block."},
  {"sections": [["CV", "9030"]],
   "question":
   "Art. 9030 Sec. 2(c)(1) lifts the cap when the injury results from 'intentional, malicious, or grossly negligent conduct' without naming whose. Does the conduct of a third person, or of another defendant, lift the cap for every defendant?",
@@ -2756,6 +2776,13 @@
   "module": "TxLaw.Rules.HS.AdministrativePenaltyResponseTemplate",
   "assumed":
   "After a hearing, not until the 30 days have run (`X016.dAfterPeriod`); on default, as soon as it is unpaid and unstayed (`X016.dLiteral`); combined in `X016.collectible`."},
+ {"sections": [["CP", "101.101"]],
+  "question":
+  "§ 101.101(c) excuses notice where the governmental unit 'has actual notice that death has occurred, that the claimant has received some injury, or that the claimant's property has been damaged'. Is knowledge of the death, injury or damage enough?",
+  "name":
+  "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.actualNoticeNeedsFault",
+  "module": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps",
+  "assumed": "Yes, as the words read."},
  {"sections": [["PR", "92.0081"]],
   "question":
   "Must a lock change under § 92.0081(b)(3) come on or after the earliest date the (d)(3)(A) notice states, or may it come earlier once the (d)(3) lead time has run?",
@@ -3658,6 +3685,13 @@
   "module": "TxLaw.Rules.CN.BillOfRightsAndProperty",
   "assumed":
   "Yes, as Sheffield (2004) stated the Texas test (`regulatoryTaking`)."},
+ {"sections": [["PE", "12.50"]],
+  "question":
+  "In § 12.50(d), does 'punishable as a felony of the first degree' look to the \\\n    category before or after other increases, and does a first degree § 20.07 offense get the \\\n    10-year minimum?",
+  "name": "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.smugglingFirstDegree",
+  "module": "TxLaw.Rules.PE.PunishmentIncreases",
+  "assumed":
+  "As it stands when § 12.50 is reached, and no (`smugglingMinimum`). The case \\\n    law has not been searched for this."},
  {"sections": [["SD", "1038.055"], ["GV", "311.013"], ["GV", "311.026"]],
   "question":
   "May \"the remaining directors\" fill a vacancy under § 1038.055 when fewer than four directors remain, so that there is no quorum of the seven fixed by statute under § 311.013(b)?",
@@ -5121,6 +5155,18 @@
   "module": "TxLaw.Rules.CN.OfficeQualifications",
   "assumed":
   "From the day of appointment, as from election day for an elected judge: every count ends on the day of election or appointment, and the inputs do not record which."},
+ {"sections":
+  [["PE", "12.47"],
+   ["PE", "12.48"],
+   ["PE", "12.49"],
+   ["PE", "12.50"],
+   ["PE", "12.501"]],
+  "question":
+  "When more than one of §§ 12.47–12.501 applies, is the punishment raised once or \\\n    once for each, and in what order?",
+  "name": "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.severalIncreases",
+  "module": "TxLaw.Rules.PE.PunishmentIncreases",
+  "assumed":
+  "Once for each, in section order (`punishment`). The case law has not been \\\n    searched for this."},
  {"sections": [["CP", "16.026"]],
   "question":
   "In § 16.026(c), does \"duly registered\" qualify \"other memorandum of title\" as well as \"deed\", and does \"that fixes the boundaries\" qualify the deed as well as the memorandum?",
@@ -5695,6 +5741,13 @@
   "module": "TxLaw.Rules.TN.AutomatedMotorVehicles",
   "assumed":
   "Yes: § 545.452(b) bars franchises and rules aimed at automated vehicles; general commercial vehicle rules apply through § 545.458(b) (`barred452`)."},
+ {"sections": [["PE", "38.15"]],
+  "question":
+  "§ 38.15(d) makes it a defense that the interference 'consisted of speech only'. (d-1) presumes interference from intentionally disseminating an officer's home address or other information. Is such a dissemination 'speech only', so that (d) defeats (d-1)?",
+  "name": "TxLaw.Rules.PE.InterferenceWithDuties.CaseLaw.disclosureAsSpeech",
+  "module": "TxLaw.Rules.PE.InterferenceWithDuties",
+  "assumed":
+  "(d) applies to whatever is found to be speech only, a dissemination included; whether it is one is the finding `speechOnly`. The case law has not been searched for this block."},
  {"sections": [["HS", "437.029"]],
   "question":
   "Houston Code § 30-1: do 'daytime hours' (8 a.m. to 10 p.m.) and 'nighttime hours' (10:01 p.m. to 7:59 a.m.) include their end minutes, and is the minute after 10 p.m. and before 8 a.m. under any § 30-5 limit?",
@@ -6130,6 +6183,13 @@
   "name": "TxLaw.Rules.PE.ProstitutionGrading.CaseLaw.within1000Inclusive",
   "module": "TxLaw.Rules.PE.ProstitutionGrading",
   "assumed": "Yes: inclusive, distance ≤ 1,000 whole feet (`within1000`)."},
+ {"sections": [["CP", "101.101"]],
+  "question":
+  "§ 101.101(b) ratifies a city's charter and ordinance notice provisions. Where one sets a period, does it take the place of the six months of (a)?",
+  "name": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.charterPeriod",
+  "module": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps",
+  "assumed":
+  "Yes (`deadline`). The case law has not been searched for this block."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code §§ 10-6, 10-7 and 1-6(a): is a continuing violation an offense on each day from its start (§ 1-6(a)) or only on each day after five days' notice (§§ 10-6, 10-7)?",
@@ -6930,6 +6990,13 @@
   "module": "TxLaw.Rules.PE.RobberyAndBurglary",
   "assumed":
   "Yes, as § 6.02(c) is written (`s3002a3`). Day v. State, 532 S.W.2d 302 (Tex. Crim. App. 1976), n.1, says the entry must be knowing or intentional. Later authority was not checked."},
+ {"sections": [["PE", "12.501"], ["PE", "42.07"]],
+  "question":
+  "§ 12.501(b) raises punishment to the next higher category and (d) gives a Class A misdemeanor a 180-day minimum. Is a Class A offense also raised to a state jail felony?",
+  "name": "TxLaw.Rules.PE.Harassment.CaseLaw.classAIncrease",
+  "module": "TxLaw.Rules.PE.Harassment",
+  "assumed":
+  "No: it stays Class A with the minimum (`grade`, `minJailDays`). The case law has not been searched for this block."},
  {"sections": [["TN", "541.201"]],
   "question":
   "Houston Code § 45-38(a): does 'in a business district' qualify a vehicle emerging from an alley or driveway onto a two-way street, or only one turning in?",
@@ -6974,6 +7041,14 @@
   "module": "TxLaw.Rules.NR.RailroadCommissionPenalties",
   "assumed":
   "Only the pipeline-safety violations; the others are added uncapped under (b)(1) (`S0531.seriesMax`)."},
+ {"sections": [["PE", "37.09"]],
+  "question":
+  "§ 37.09(b) says the section does not apply if the record, document or thing 'concealed' is privileged or work product. Does it also cover one that was altered or destroyed, or take away other offenses in the same facts?",
+  "name":
+  "TxLaw.Rules.PE.TamperingWithEvidence.CaseLaw.destroyedPrivilegedThing",
+  "module": "TxLaw.Rules.PE.TamperingWithEvidence",
+  "assumed":
+  "No: only a concealed thing, and only as to that thing (`privilegeApplies`). The case law has not been searched for this block."},
  {"sections": [["AL", "106.071"]],
   "question":
   "§ 106.071(f)(1) counts a Title 3 adjudication for \"conduct described by this section\" and (f)(2) a deferred order \"for an offense alleged under this section\", but § 106.071 itself describes no conduct and creates no offense. Do these reach every offense to which the section applies under (a) (§§ 106.02, 106.025, 106.04, 106.05, 106.07)?",
@@ -8230,6 +8305,13 @@
   "name": "TxLaw.Rules.AL.MinorAlcoholOffenses.CaseLaw.doesHGovernPermits",
   "module": "TxLaw.Rules.AL.MinorAlcoholOffenses",
   "assumed": "Yes: `suspendedOn` is used for a license or a permit alike."},
+ {"sections": [["CP", "101.101"]],
+  "question":
+  "§ 101.101(c) names no time. Must the unit's actual notice come within the period for formal notice?",
+  "name": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.actualNoticeTiming",
+  "module": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps",
+  "assumed":
+  "Yes (`actualNotice`): (c) excuses a notice that was due by then. The case law has not been searched for this block."},
  {"sections": [["TX", "11.13"], ["TX", "1.04"]],
   "question":
   "When the § 11.13 exemptions add up to more than the value of the homestead, is taxable value zero, with the excess lost, rather than carried to other property or another exemption?",
@@ -8527,6 +8609,13 @@
   "name": "TxLaw.Rules.FI.UsuryCeilings.CaseLaw.halfwayRounding",
   "module": "TxLaw.Rules.FI.UsuryCeilings",
   "assumed": "Rounded up (`s303_003a2`), not down (`s303_003a2Down`)."},
+ {"sections": [["PE", "42.07"]],
+  "question":
+  "§ 42.07(a)(4) reads 'causes the telephone of another to ring repeatedly or makes repeated telephone communications anonymously or in a manner reasonably likely to harass'. Do the last words qualify causing a telephone to ring repeatedly too?",
+  "name": "TxLaw.Rules.PE.Harassment.CaseLaw.repeatedRinging",
+  "module": "TxLaw.Rules.PE.Harassment",
+  "assumed":
+  "No: they qualify the repeated communications only (`paragraph`). The case law has not been searched for this block."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 26-764(4): does 'in a parking benefit district' mean 'in a community parking program area', so that delivery and service vehicles in Zone 1 are excused?",
@@ -8991,6 +9080,13 @@
   "module": "TxLaw.Rules.PE.DwiGrading",
   "assumed":
   "Yes: any final conviction, as Weaver v. State (2002) and Ex parte Sparks (2006) applied it (`finalUnderD` with `literalD := false`)."},
+ {"sections": [["PE", "12.50"], ["PE", "12.501"]],
+  "question":
+  "§§ 12.50(a) and 12.501(b) raise punishment to the next higher category, and §§ 12.50(c) and 12.501(d) give a Class A misdemeanor a 180-day minimum. Is a Class A offense also raised to a state jail felony?",
+  "name": "TxLaw.Rules.PE.CriminalTrespass.CaseLaw.classAIncrease",
+  "module": "TxLaw.Rules.PE.CriminalTrespass",
+  "assumed":
+  "No: it stays Class A with the minimum (`increase`), a state jail felony already having that minimum. The case law has not been searched for this block."},
  {"sections": [["LG", "212.002"]],
   "question":
   "Houston Code § 42-81(f)(1): § 42-135 is reserved. Is every general plan variance exempt from § 42-83 notice, or does the reference mean § 42-134 (street extension, 'Formerly § 42-135')?",
@@ -9042,6 +9138,13 @@
   "module": "TxLaw.Rules.TX.DelinquentTaxPenalty",
   "assumed":
   "Any July 1 (`s3301_a`), not only that year's (`s3301_a_sameYear`)."},
+ {"sections": [["PE", "12.50"], ["PE", "12.501"]],
+  "question":
+  "§§ 12.50(a) and 12.501(b) raise punishment to the next higher category, and \\\n    §§ 12.50(c) and 12.501(d) give a Class A misdemeanor a 180-day minimum, without excepting \\\n    Class A in words as §§ 12.47 and 12.49 do. Is a Class A offense also raised to a state jail \\\n    felony?",
+  "name": "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.classAIncrease",
+  "module": "TxLaw.Rules.PE.PunishmentIncreases",
+  "assumed":
+  "No: it stays Class A with the minimum (`increase`), a state jail felony already \\\n    having that minimum. A web search on 2026-12-23 found no decision."},
  {"sections": [["WA", "11.146"]],
   "question":
   "Does § 11.146(f)'s bar on construing the code to authorize \"the forfeiture of any rights\" protect a permittee who began in time and prosecutes with reasonable diligence from cancellation under § 11.146(b) for failing to work continuously?",

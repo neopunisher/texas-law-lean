@@ -1,11 +1,11 @@
 {
  "summary": {
-  "questions": 1286,
-  "rulings": 28,
+  "questions": 1300,
+  "rulings": 29,
   "rulings_failing": 0,
-  "stubs_left": 1257,
-  "highest_court": 15,
-  "definitions_changed": 7,
+  "stubs_left": 1270,
+  "highest_court": 16,
+  "definitions_changed": 8,
   "ag_opinions": 4,
   "ag_opinions_failing": 0,
   "ag_disagree": 0
@@ -203,6 +203,21 @@
    "citation": "Salahat v. Kincaid, 195 S.W.3d 342, 343-44 (Tex. App.\u2014Fort Worth 2006, no pet.)",
    "changed": false,
    "courtlistener_court": "texapp",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "we have rejected an interpretation of actual notice that would \"require[ ] only that a governmental unit have knowledge of a death, an injury, or property damage,\" ... Instead, we held that the governmental unit had to know of its \"alleged fault producing or contributing to the death, injury, or property damage.\"",
+   "question": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.actualNoticeNeedsFault",
+   "opinion": 895264,
+   "name": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.actualNoticeNeedsFault_ruling",
+   "module": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps",
+   "holding": "No. The unit must also be subjectively aware of its alleged fault (at 549, following Tex. Dep't of Crim. Justice v. Simons) and know the identity of the parties (note 2).",
+   "currency": "\u00a7 101.101 has not been amended since 1985. Gov't Code \u00a7 311.034 (2005) made the notice jurisdictional without changing what notice is.",
+   "court": "highest",
+   "citation": "Univ. of Tex. Sw. Med. Ctr. at Dallas v. Estate of Arancibia, 324 S.W.3d 544, 548 & n.2 (Tex. 2010) (citing Cathey v. Booth, 900 S.W.2d 339, 341 (Tex. 1995))",
+   "changed": true,
+   "courtlistener_court": "tex",
    "problems": "",
    "ok": true
   },
