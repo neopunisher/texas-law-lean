@@ -50,6 +50,8 @@ inductive Transfer where
   deriving DecidableEq, Repr
 
 structure Property where
+  /-- "located in this state". (a) -/
+  inTexas : Bool := true
   residential : Bool := true
   dwellingUnits : Nat := 1
   /-- Value of the dwelling and of the whole property, for (e)(11). -/
@@ -64,7 +66,7 @@ def smallDwelling (p : Property) : Bool := decide (p.dwellingValue * 100 ≤ p.p
 /-- (a) with (e): must this seller give the notice? (a): "residential real
 property comprising not more than one dwelling unit". -/
 def required (p : Property) (t : Transfer) : Bool :=
-  p.residential && p.dwellingUnits ≤ 1 && t == .ordinary && !smallDwelling p
+  p.inTexas && p.residential && p.dwellingUnits ≤ 1 && t == .ordinary && !smallDwelling p
 
 /-- A matter a buyer might ask about. (c) -/
 inductive Matter where
@@ -89,14 +91,25 @@ inductive Answer where
   | yes | no | unknown
   deriving DecidableEq, Repr
 
-/-- (d): the answer is "to the best of seller's belief and knowledge", and an
-unknown fact is shown as unknown, "and by that act is in compliance". `belief`
-is what the seller believes on signing; `none` when the seller does not know. -/
-def answerComplies (belief : Option Bool) (given_ : Answer) : Bool :=
-  match belief with
-  | some true => given_ == .yes
-  | some false => given_ == .no
-  | none => given_ == .unknown
+/-- How the form in (b) asks a question. -/
+inductive Question where
+  /-- Items 1 and 2, which offer "Unknown". -/
+  | offersUnknown
+  /-- The "Are you (Seller) aware of" items: "write No (N) if you are not aware". -/
+  | asksAwareness
+  deriving DecidableEq, Repr
+
+/-- (b) and (d): the answer is "to the best of seller's belief and knowledge".
+Where the form offers it, an unknown fact is shown as unknown, "and by that act
+is in compliance"; an awareness question is answered "No" by a seller who is not
+aware. `belief` is what the seller believes on signing; `none` when the seller
+does not know. -/
+def answerComplies (q : Question) (belief : Option Bool) (given_ : Answer) : Bool :=
+  match q, belief with
+  | _, some true => given_ == .yes
+  | .offersUnknown, some false => given_ == .no
+  | .offersUnknown, none => given_ == .unknown
+  | .asksAwareness, _ => given_ == .no
 
 /-- The dates (f) turns on. -/
 structure Delivery where
@@ -104,6 +117,8 @@ structure Delivery where
   contract : Day
   /-- The day the purchaser receives the notice; `none` if never. -/
   received : Option Day
+  /-- The day the sale closed, after which the contract is no longer "executory". -/
+  closed : Option Day := none
   deriving DecidableEq, Repr
 
 /-- (f), first sentence: delivered "on or before the effective date". -/
@@ -121,6 +136,7 @@ only, so a termination before the notice arrives is in time; see
 def mayTerminate (p : Property) (t : Transfer) (d : Delivery) (on : Day)
     (holiday : Holidays := noHolidays) : Bool :=
   required p t && !timely d && decide (d.contract ≤ on) &&
+    d.closed.all (fun c => decide (on < c)) &&
     match d.received with
     | some r => decide (on ≤ lastDay holiday r)
     | none => true
@@ -160,8 +176,14 @@ example : mayTerminate house .ordinary
   decide
 /-- Notice on Saturday 6 June: the seventh day is a Saturday, so Monday the 15th. -/
 example : lastDay noHolidays (date 2026 6 6) = date 2026 6 15 := by decide
-example : answerComplies none .unknown = true ∧ answerComplies (some true) .unknown = false := by
-  decide
+example : answerComplies .offersUnknown none .unknown = true ∧
+    answerComplies .offersUnknown (some true) .unknown = false := by decide
+/-- Not knowing of termites, the seller writes "No". -/
+example : answerComplies .asksAwareness none .no = true := by decide
+/-- After closing there is nothing left to terminate. -/
+example : mayTerminate house .ordinary
+    { contract := date 2026 6 1, received := none, closed := some (date 2026 7 1) }
+    (date 2026 7 2) = false := by decide
 
 namespace CaseLaw
 

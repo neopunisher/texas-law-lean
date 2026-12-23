@@ -10,14 +10,16 @@ Alcoholic Beverage Code § 106.071, taken from `AL.MinorAlcoholOffenses`.
 **What turns on the words.** § 106.071(c) raises the range for a minor "who has
 been previously convicted at least twice of an offense to which this section
 applies", a list of Alcoholic Beverage Code sections that does not include
-§ 49.02. So earlier public intoxication convictions never raise it
-(`CaseLaw.priorPublicIntoxication`).
+§ 49.02. So, on the reading taken here, earlier public intoxication convictions
+never raise it (`CaseLaw.priorPublicIntoxication`).
 
-**Modelled.** (a), (a-1), (b), (c) and (e).
+**Modelled.** (a), (a-1), (b), (c) and (e), with "intoxicated" from § 49.01(2).
 
 **Not modelled.** Whether a place is public or a degree of intoxication
 endangers (findings); (d), which concerns the verdict at a § 49.04 trial;
-§ 106.071(d)'s community service and licence suspension (see that block). A
+§ 106.071(d)'s community service and licence suspension (see that block), (i)'s
+bar on deferred disposition, and the awareness or education program § 106.115
+requires of a minor convicted under § 49.02. A
 reading aid, not legal advice.
 -/
 
@@ -30,7 +32,11 @@ structure Facts where
   inPublicPlace : Bool
   /-- "a premises licensed or permitted under the Alcoholic Beverage Code". (a-1) -/
   onLicensedPremises : Bool := false
-  intoxicated : Bool := true
+  /-- "not having the normal use of mental or physical faculties by reason of the
+  introduction of" alcohol, a drug or another substance. § 49.01(2)(A) -/
+  lostNormalUse : Bool := true
+  /-- The alcohol concentration in thousandths: 0.08 is 80. § 49.01(2)(B) -/
+  alcoholConcentration : Nat := 0
   /-- "to the degree that the person may endanger the person or another". (a) -/
   mayEndanger : Bool := true
   /-- "administered for therapeutic purposes and as a part of the person's
@@ -42,9 +48,13 @@ structure Facts where
   minorRecord : Defendant := { ageAtTrial := ageAtOffense }
   deriving Repr
 
+/-- § 49.01(2): either way, "having an alcohol concentration of 0.08 or more"
+being the second. -/
+def intoxicated (f : Facts) : Bool := f.lostNormalUse || decide (80 ≤ f.alcoholConcentration)
+
 /-- (a) and (a-1). -/
 def a (f : Facts) : Bool :=
-  (f.inPublicPlace || f.onLicensedPremises) && f.intoxicated && f.mayEndanger
+  (f.inPublicPlace || f.onLicensedPremises) && intoxicated f && f.mayEndanger
 
 inductive Result where
   | noOffense
@@ -68,13 +78,13 @@ def result (f : Facts) : Result :=
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
-  [(.PE, "49.02"), (.PE, "49.01"), (.AL, "106.071"), (.AL, "106.01"), (.PE, "12.23")]
+  [(.PE, "49.02"), (.PE, "49.01"), (.AL, "106.071"), (.AL, "106.01"), (.AL, "106.115"), (.PE, "12.23")]
 
 #guard citesExist cites
 
 /-- **A licensed premises is a public place** for this section. -/
 theorem licensed_premises_is_public (f : Facts) (h : f.onLicensedPremises = true)
-    (hi : f.intoxicated = true) (he : f.mayEndanger = true) : a f = true := by
+    (hi : intoxicated f = true) (he : f.mayEndanger = true) : a f = true := by
   simp [a, h, hi, he]
 
 /-- Intoxication that endangers no one is not an offense, anywhere. -/
@@ -83,6 +93,10 @@ theorem harmless_is_no_offense (f : Facts) (h : f.mayEndanger = false) :
   simp [result, a, h]
 
 example : result { inPublicPlace := true, ageAtOffense := 30 } = .classC := by decide
+/-- 0.10 with normal faculties is still intoxicated. -/
+example : result {
+    inPublicPlace := true, lostNormalUse := false, alcoholConcentration := 100,
+    ageAtOffense := 30 } = .classC := by decide
 example : result { inPublicPlace := false, onLicensedPremises := true, ageAtOffense := 30 }
     = .classC := by decide
 example : result { inPublicPlace := true, medicalTreatment := true, ageAtOffense := 30 }

@@ -9,8 +9,8 @@ Leg., R.S., ch. 709).
 **What turns on the words.** (c) punishes a driver who "does not stop or does
 not comply with the requirements of Subsection (a)", graded by the damage.
 (c-1) punishes not moving off a freeway under (b), always Class C. A driver who
-stays on the main lanes commits the Class C offense only; one who drives off
-commits both (`fleeing_is_both`).
+stops and stays on the main lanes commits the Class C offense only; one who
+drives off commits both (`fleeing_is_both`, `stop_then_leave_is_both`).
 
 **Modelled.** § 550.022(a)–(d) and the information and aid duties of § 550.023.
 
@@ -79,11 +79,16 @@ def compliesA (f : Facts) : Bool := f.stopped && f.atScene && f.remained && s023
 /-- (b): moved, and completed § 550.023 there. -/
 def compliesB (f : Facts) : Bool := f.moved && s023 f
 
+/-- Does (b) take the place of (a)? (a) begins "Except as provided by Subsection
+(b)". **A choice:** it does where (b) applies and the driver either moved, or
+stayed at the scene and so merely failed to move. A driver who stops and then
+leaves altogether has done neither, and (a) still binds. See
+`CaseLaw.movedWithoutInformation`. -/
+def bDisplacesA (f : Facts) : Bool := bApplies f && (f.moved || (f.atScene && f.remained))
+
 /-- (c): "does not stop or does not comply with the requirements of Subsection
-(a)". (a) begins "Except as provided by Subsection (b)", so where (b) applies
-only the first limb is left. **A choice:** "does not stop" reaches a case under
-(b) too. -/
-def offenseC (f : Facts) : Bool := !f.stopped || (!bApplies f && !compliesA f)
+(a)". **A choice:** "does not stop" reaches a case under (b) too. -/
+def offenseC (f : Facts) : Bool := !f.stopped || (!bDisplacesA f && !compliesA f)
 
 /-- (c-1): "does not comply with the requirements of Subsection (b)". -/
 def offenseC1 (f : Facts) : Bool := bApplies f && !compliesB f
@@ -111,11 +116,18 @@ theorem fleeing_is_both :
       damage := 500_00, metroFreeway := true, stopped := false, atScene := false,
       remained := false } = [("550.022(c)", .classB), ("550.022(c-1)", .classC)] := by decide
 
-/-- **Stopping but staying in the lanes is the (c-1) offense only**, whatever
+/-- **Stopping and staying in the lanes is the (c-1) offense only**, whatever
 the damage. -/
 theorem blocking_the_lanes (f : Facts) (hb : bApplies f = true) (hs : f.stopped = true)
-    (hm : f.moved = false) : offenses f = [("550.022(c-1)", .classC)] := by
-  simp [offenses, offenseC, offenseC1, compliesB, hb, hs, hm]
+    (hat : f.atScene = true) (hr : f.remained = true) (hm : f.moved = false) :
+    offenses f = [("550.022(c-1)", .classC)] := by
+  simp [offenses, offenseC, offenseC1, bDisplacesA, compliesB, hb, hs, hat, hr, hm]
+
+/-- **Stopping and then driving home is both offenses.** -/
+theorem stop_then_leave_is_both :
+    offenses { damage := 10_000_00, metroFreeway := true, stopped := true, atScene := false,
+               remained := false }
+      = [("550.022(c)", .classB), ("550.022(c-1)", .classC)] := by decide
 
 /-- (b) never applies when a vehicle needs towing. -/
 theorem tow_keeps_drivers_at_scene (f : Facts) (h : f.someVehicleNeedsTowing = true) :
@@ -132,5 +144,29 @@ example : offenses { damage := 5_000_00, stopped := true, atScene := true, remai
 example : offenses {
     damage := 5_000_00, metroFreeway := true, stopped := true,
     atScene := true, remained := false, moved := true } = [] := by decide
+
+namespace CaseLaw
+
+/-- `bDisplacesA` when the driver moved but did not give the information. -/
+def movedWithoutInformation : OpenQuestion where
+  sections := [(.TN, "550.022"), (.TN, "550.023")]
+  question := "A driver on a metropolitan freeway moves as § 550.022(b) requires and then \
+    refuses to give the information § 550.023 requires. Is that only the Class C offense of \
+    (c-1), or also an offense under (c) for not complying with (a)?"
+  assumed := "Only (c-1): (b) takes the place of (a) once the driver has moved (`bDisplacesA`). \
+    Another reading is that (b) changes only where the driver must stop."
+
+theorem movedWithoutInformation_settled : Settled movedWithoutInformation := sorry
+
+/-- `offenseC` for a driver under (b) who does not stop. -/
+def noStopOnFreeway : OpenQuestion where
+  sections := [(.TN, "550.022")]
+  question := "§ 550.022(a) applies 'Except as provided by Subsection (b)'. Does a driver on a \
+    metropolitan freeway who never stops commit the (c) offense, or only (c-1)?"
+  assumed := "(c) too: 'does not stop' reaches a case under (b) (`offenseC`)."
+
+theorem noStopOnFreeway_settled : Settled noStopOnFreeway := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.TN.PropertyDamageCollision

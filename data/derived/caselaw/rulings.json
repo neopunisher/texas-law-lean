@@ -1030,6 +1030,10 @@
    "name":
    "TxLaw.Rules.EL.JudicialContributionLimits.CaseLaw.lastAppeared_settled",
    "module": "TxLaw.Rules.EL.JudicialContributionLimits"},
+  {"question": "TxLaw.Rules.FA.DivorceResidency.CaseLaw.nonresidentNinetyDays",
+   "name":
+   "TxLaw.Rules.FA.DivorceResidency.CaseLaw.nonresidentNinetyDays_settled",
+   "module": "TxLaw.Rules.FA.DivorceResidency"},
   {"question":
    "TxLaw.Rules.TX.ResidenceHomesteadExemption.CaseLaw.aRevivesUnderI",
    "name":
@@ -1220,6 +1224,10 @@
    "name":
    "TxLaw.Rules.FI.ConsumerLoanRateBrackets.CaseLaw.shortOddPeriod_settled",
    "module": "TxLaw.Rules.FI.ConsumerLoanRateBrackets"},
+  {"question": "TxLaw.Rules.PE.UnlawfulRestraint.CaseLaw.highestGradeGoverns",
+   "name":
+   "TxLaw.Rules.PE.UnlawfulRestraint.CaseLaw.highestGradeGoverns_settled",
+   "module": "TxLaw.Rules.PE.UnlawfulRestraint"},
   {"question": "TxLaw.Rules.CR.ReleaseBecauseOfDelay.CaseLaw.underThisArticle",
    "name":
    "TxLaw.Rules.CR.ReleaseBecauseOfDelay.CaseLaw.underThisArticle_settled",
@@ -2051,6 +2059,9 @@
    "name":
    "TxLaw.Rules.GV.HandgunLicenseEligibility.CaseLaw.certificateScope_settled",
    "module": "TxLaw.Rules.GV.HandgunLicenseEligibility"},
+  {"question": "TxLaw.Rules.PE.UnlawfulRestraint.CaseLaw.threeYearsOlder",
+   "name": "TxLaw.Rules.PE.UnlawfulRestraint.CaseLaw.threeYearsOlder_settled",
+   "module": "TxLaw.Rules.PE.UnlawfulRestraint"},
   {"question": "TxLaw.Rules.TN.DrivingWhileLicenseInvalid.CaseLaw.fOrF2Governs",
    "name":
    "TxLaw.Rules.TN.DrivingWhileLicenseInvalid.CaseLaw.fOrF2Governs_settled",
@@ -2094,6 +2105,9 @@
    "name":
    "TxLaw.Rules.GV.FortyYearMaturityTemplate.CaseLaw.whatIsItsDate_settled",
    "module": "TxLaw.Rules.GV.FortyYearMaturityTemplate"},
+  {"question": "TxLaw.Rules.PR.TenancyTermination.CaseLaw.dayOfTermination",
+   "name": "TxLaw.Rules.PR.TenancyTermination.CaseLaw.dayOfTermination_settled",
+   "module": "TxLaw.Rules.PR.TenancyTermination"},
   {"question": "TxLaw.Rules.Houston.Ch44Taxation.CaseLaw.homesteadFloor",
    "name": "TxLaw.Rules.Houston.Ch44Taxation.CaseLaw.homesteadFloor_settled",
    "module": "TxLaw.Rules.Houston.Ch44Taxation"},
@@ -2943,6 +2957,10 @@
    "name":
    "TxLaw.Rules.IN.PreferredProviderPromptPay.CaseLaw.negativeDifference_settled",
    "module": "TxLaw.Rules.IN.PreferredProviderPromptPay"},
+  {"question": "TxLaw.Rules.TN.PropertyDamageCollision.CaseLaw.noStopOnFreeway",
+   "name":
+   "TxLaw.Rules.TN.PropertyDamageCollision.CaseLaw.noStopOnFreeway_settled",
+   "module": "TxLaw.Rules.TN.PropertyDamageCollision"},
   {"question":
    "TxLaw.Rules.TN.PrimaFacieSpeedLimits.CaseLaw.whichLimitOnDeclaredBeachRoad",
    "name":
@@ -3350,6 +3368,11 @@
    "name":
    "TxLaw.Rules.Houston.Ch10DeedAdjudication.CaseLaw.deedRestrictionDefinition_settled",
    "module": "TxLaw.Rules.Houston.Ch10DeedAdjudication"},
+  {"question":
+   "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryMitigation",
+   "name":
+   "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryMitigation_settled",
+   "module": "TxLaw.Rules.PE.VoluntaryIntoxication"},
   {"question":
    "TxLaw.Rules.UT.UtilityPenaltyCaps.CaseLaw.disgorgementWithoutPenalty",
    "name":
@@ -4379,6 +4402,11 @@
    "name":
    "TxLaw.Rules.BO.EntityFilingFees.CaseLaw.lpThatIsLlpAmendment_settled",
    "module": "TxLaw.Rules.BO.EntityFilingFees"},
+  {"question":
+   "TxLaw.Rules.TN.PropertyDamageCollision.CaseLaw.movedWithoutInformation",
+   "name":
+   "TxLaw.Rules.TN.PropertyDamageCollision.CaseLaw.movedWithoutInformation_settled",
+   "module": "TxLaw.Rules.TN.PropertyDamageCollision"},
   {"question": "TxLaw.Rules.CR.ReleaseBecauseOfDelay.CaseLaw.noTolling",
    "name": "TxLaw.Rules.CR.ReleaseBecauseOfDelay.CaseLaw.noTolling_settled",
    "module": "TxLaw.Rules.CR.ReleaseBecauseOfDelay"},

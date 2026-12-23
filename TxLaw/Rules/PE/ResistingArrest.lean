@@ -7,9 +7,10 @@ From the official text, current through 2025 (last amended by Acts 1993, 73rd
 Leg., ch. 900).
 
 **What turns on the words.** (a) protects three things, an arrest, a search and
-a transportation. (b) and (d) name only the first two. So, read as written, an
-unlawful transportation is not covered by the "no defense" sentence, and a
-deadly weapon used to resist a transportation does not make the offense a felony
+a transportation. (b) and (d) name only the first two. (a) has no lawfulness
+element, so an unlawful transportation makes no difference here even without
+(b). But, read as written, a deadly weapon used to resist only a transportation
+does not make the offense a felony
 (`weapon_against_transportation`, `CaseLaw.weaponAgainstTransportation`).
 
 **Modelled.** (a)–(d).
@@ -29,7 +30,8 @@ inductive Effort where
   deriving DecidableEq, Repr
 
 structure Facts where
-  effort : Effort
+  /-- What the actor resisted; one incident can be more than one. (a) -/
+  efforts : List Effort
   /-- "intentionally prevents or obstructs" the person from effecting it. (a) -/
   intentionallyObstructs : Bool := true
   /-- The person obstructed is one the actor "knows is a peace officer or a
@@ -39,16 +41,17 @@ structure Facts where
   forceAgainstPerson : Bool := true
   /-- The arrest or search is lawful. No definition below reads it: (b). -/
   lawful : Bool := true
-  /-- "the actor uses a deadly weapon to resist the arrest or search". (d) -/
-  deadlyWeapon : Bool := false
+  /-- Which of them "the actor uses a deadly weapon to resist". (d) -/
+  weaponAgainst : List Effort := []
   deriving DecidableEq, Repr
 
 /-- (a). -/
 def a (f : Facts) : Bool :=
-  f.intentionallyObstructs && f.knowsOfficerOrDirected && f.forceAgainstPerson
+  !f.efforts.isEmpty && f.intentionallyObstructs && f.knowsOfficerOrDirected &&
+    f.forceAgainstPerson
 
 /-- (d), as written: "uses a deadly weapon to resist the arrest or search". -/
-def d (f : Facts) : Bool := f.deadlyWeapon && f.effort != .transportation
+def d (f : Facts) : Bool := f.weaponAgainst.any (· != .transportation)
 
 /-- (c) and (d): Class A, "except as provided in Subsection (d)". `none` when
 (a) is not met. -/
@@ -58,7 +61,7 @@ def grade (f : Facts) : Option Grade :=
 /-- The other reading of (d), reaching a transportation as (a) does. Computed to
 show what turns on it. -/
 def gradeWithTransportation (f : Facts) : Option Grade :=
-  if a f then some (if f.deadlyWeapon then .third else .classA) else none
+  if a f then some (if f.weaponAgainst.isEmpty then .classA else .third) else none
 
 /-! ## Statements and proofs -/
 
@@ -81,21 +84,34 @@ theorem no_force_no_offense (f : Facts) (h : f.forceAgainstPerson = false) :
 /-- **A weapon against a transportation is a misdemeanor, as written.** The same
 conduct against an arrest is a third degree felony. -/
 theorem weapon_against_transportation :
-    grade { effort := .transportation, deadlyWeapon := true } = some .classA ∧
-    grade { effort := .arrest, deadlyWeapon := true } = some .third ∧
-    gradeWithTransportation { effort := .transportation, deadlyWeapon := true }
-      = some .third := by decide
+    grade { efforts := [.transportation], weaponAgainst := [.transportation] }
+      = some .classA ∧
+    grade { efforts := [.arrest], weaponAgainst := [.arrest] } = some .third ∧
+    gradeWithTransportation
+      { efforts := [.transportation], weaponAgainst := [.transportation] } = some .third := by
+  decide
 
-/-- The two readings of (d) differ only on a transportation with a deadly weapon. -/
+/-- The two readings of (d) differ only when the weapon was used against a
+transportation alone. -/
 theorem readings_agree_otherwise (f : Facts)
-    (h : f.effort ≠ .transportation ∨ f.deadlyWeapon = false) :
+    (h : f.weaponAgainst = [] ∨ f.weaponAgainst.any (· != .transportation) = true) :
     grade f = gradeWithTransportation f := by
   unfold grade gradeWithTransportation d
-  rcases h with h | h <;> simp [h]
+  rcases h with h | h
+  · simp [h]
+  · have hne : f.weaponAgainst.isEmpty = false := by
+      cases hw : f.weaponAgainst with
+      | nil => simp [hw] at h
+      | cons _ _ => rfl
+    simp only [h, hne, ↓reduceIte, Bool.false_eq_true]
 
-example : grade { effort := .arrest } = some .classA := by decide
-example : grade { effort := .search, lawful := false } = some .classA := by decide
-example : grade { effort := .arrest, knowsOfficerOrDirected := false } = none := by decide
+example : grade { efforts := [.arrest] } = some .classA := by decide
+example : grade { efforts := [.search], lawful := false } = some .classA := by decide
+example : grade { efforts := [.arrest], knowsOfficerOrDirected := false } = none := by decide
+/-- A knife against officers who are both searching and loading the actor. -/
+example : grade {
+    efforts := [.search, .transportation],
+    weaponAgainst := [.search, .transportation] } = some .third := by decide
 
 namespace CaseLaw
 

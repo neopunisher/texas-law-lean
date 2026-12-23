@@ -9,7 +9,8 @@ Leg., R.S., ch. 351), with "restrain" and "without consent" from § 20.01(1).
 **What turns on the words.** (e) is a defense for a child of 14 to 16 restrained
 without force, intimidation or deception. But without those means § 20.01(1)(B)
 makes such a restraint "without consent" only when the child is taken out of
-state and more than 120 miles from home, so (e) can matter only there
+state and more than 120 miles from home. So, if those are the only ways to lack
+consent (`CaseLaw.otherNonconsent`), (e) can matter only there
 (`e_matters_only_far_away`), unless the child is also incompetent.
 
 **Modelled.** § 20.01(1)(A)–(B); § 20.02(a)–(e). Ages are computed from birth
@@ -225,6 +226,24 @@ def otherNonconsent : OpenQuestion where
   assumed := "No: the listed ways are the only ones (`withoutConsent`)."
 
 theorem otherNonconsent_settled : Settled otherNonconsent := sorry
+
+/-- `notMoreThanThreeYearsOlder`. -/
+def threeYearsOlder : OpenQuestion where
+  sections := [(.PE, "20.02")]
+  question := "§ 20.02(e) asks that the actor be 'not more than three years older than the \
+    child'. Is that measured from birth day to birth day, or in completed years of age?"
+  assumed := "Birth day to birth day: a day over three years is more (`plusYears`)."
+
+theorem threeYearsOlder_settled : Settled threeYearsOlder := sorry
+
+/-- `gradeOfOffense`. -/
+def highestGradeGoverns : OpenQuestion where
+  sections := [(.PE, "20.02")]
+  question := "When facts meet more than one of § 20.02(c)(1)-(3), which grade is the offense? \
+    Only (c)(3) says it applies over another."
+  assumed := "The highest one met (`gradeOfOffense`)."
+
+theorem highestGradeGoverns_settled : Settled highestGradeGoverns := sorry
 
 end CaseLaw
 

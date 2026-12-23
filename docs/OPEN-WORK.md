@@ -7,11 +7,11 @@ Generated 2026-12-23 by `python3 -I tools/open_work.py .` from the tools' output
 | Case results the rules do not reproduce | 1 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 28: 7 rewrote a block, 13 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 993 |
+| Open questions (`Settled` stubs), state law | 1,000 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 946 |
+| Interpretive choices marked "A choice", state law | 948 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2182 / 38 / 1 / 1410 / 7 |
-| Sections a rules block cites | 2,592 of 123,382 (2.1%) |
+| Sections a rules block cites | 2,601 of 123,382 (2.1%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -1454,6 +1454,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>FA.DivorceResidency</b> (1) — <code>TxLaw/Rules/FA/DivorceResidency.lean</code></summary>
+
+- **nonresidentNinetyDays** (FA 6.301, FA 6.302): § 6.301 says a divorce suit 'may not be maintained' unless a spouse has six months in the state and 90 days in the county. § 6.302 lets a nonresident spouse file where the domiciliary spouse 'resides at the time the petition is filed'. Must that spouse also have resided there for 90 days?
+  - Assumed: No: § 6.302 stands on its own (`qualifies302`). The case law has not been searched for this block.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>FA.JuvenileTransfer</b> (1) — <code>TxLaw/Rules/FA/JuvenileTransfer.lean</code></summary>
 
 - **sinceThe18thBirthday** (FA 54.02): In § 54.02(j)(4)(B)(i), 'new evidence has been found since the 18th birthday of the person': does evidence found on the birthday itself count?
@@ -2392,8 +2400,8 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 <details><summary><b>LA.WorkersCompRetaliation</b> (1) — <code>TxLaw/Rules/LA/WorkersCompRetaliation.lean</code></summary>
 
-- **reportingInjury** (LA 451.001): § 451.001 protects an employee who filed a claim, hired a lawyer, instituted a proceeding or testified. Is an employee discharged after only telling the employer of an on-the-job injury protected, for example as having 'caused to be instituted' a proceeding?
-  - Assumed: No: a bare report is none of the four (`protected_`). Courts may well read it otherwise; the case law has not been searched for this block.
+- **reportingInjury** (LA 451.001): § 451.001 protects an employee who filed a claim, hired a lawyer, instituted or caused to be instituted a proceeding, or testified. Is an employee discharged after only telling the employer of an on-the-job injury protected?
+  - Assumed: Yes, when the report is in good faith (`protected_`), following Duhon v. Bone & Joint Physical Therapy Clinics (Tex. App.-Beaumont, No. 09-96-152-CV, 1997), read on FindLaw. Its reporter citation, publication and later history were not checked, and no Supreme Court of Texas answer was found, so this stays open.
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -3032,18 +3040,27 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PE.UnlawfulRestraint</b> (1) — <code>TxLaw/Rules/PE/UnlawfulRestraint.lean</code></summary>
+<details><summary><b>PE.UnlawfulRestraint</b> (3) — <code>TxLaw/Rules/PE/UnlawfulRestraint.lean</code></summary>
 
+- **threeYearsOlder** (PE 20.02): § 20.02(e) asks that the actor be 'not more than three years older than the child'. Is that measured from birth day to birth day, or in completed years of age?
+  - Assumed: Birth day to birth day: a day over three years is more (`plusYears`).
+  - Search: no Texas opinion in the slice cites these sections
 - **otherNonconsent** (PE 20.01): § 20.01(1) says restraint is 'without consent' if 'it is accomplished by' force, intimidation or deception, or by any means against a young child, an incompetent person or a child taken far out of state. Can a competent adult's restraint be without consent when none of these accomplished it, for example by moving a sleeping or unconscious person?
   - Assumed: No: the listed ways are the only ones (`withoutConsent`).
+  - Search: no Texas opinion in the slice cites these sections
+- **highestGradeGoverns** (PE 20.02): When facts meet more than one of § 20.02(c)(1)-(3), which grade is the offense? Only (c)(3) says it applies over another.
+  - Assumed: The highest one met (`gradeOfOffense`).
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
-<details><summary><b>PE.VoluntaryIntoxication</b> (1) — <code>TxLaw/Rules/PE/VoluntaryIntoxication.lean</code></summary>
+<details><summary><b>PE.VoluntaryIntoxication</b> (2) — <code>TxLaw/Rules/PE/VoluntaryIntoxication.lean</code></summary>
 
 - **involuntaryIntoxication** (PE 8.04, PE 8.01): § 8.04(a) says voluntary intoxication is no defense. Is involuntary intoxication one, and under what test?
   - Assumed: Nothing: the block reports that § 8.04 does not address it (`Defense.notAddressed`). The case law has not been searched for this block.
+  - Search: no Texas opinion in the slice cites these sections
+- **involuntaryMitigation** (PE 8.04): § 8.04(a) speaks of voluntary intoxication and (b) of 'intoxication'. Does (b) reach temporary insanity from involuntary intoxication too?
+  - Assumed: Yes: (b) does not say 'voluntary' (`admissibleInMitigation`).
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -3212,8 +3229,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PR.TenancyTermination</b> (1) — <code>TxLaw/Rules/PR/TenancyTermination.lean</code></summary>
+<details><summary><b>PR.TenancyTermination</b> (2) — <code>TxLaw/Rules/PR/TenancyTermination.lean</code></summary>
 
+- **dayOfTermination** (PR 91.001): § 91.001(d) makes the tenant liable for rent 'only up to the date of termination'. Is rent owed for that day itself?
+  - Assumed: No: days are counted from the period's first day to the day before termination.
+  - Search: no Texas opinion in the slice cites these sections
 - **noticeDayCounts** (PR 91.001, GV 311.014): § 91.001(c)(2) ends a tenancy of less than a month on 'the day following the expiration of the period beginning on the day on which notice is given'. Is the day notice is given the first day of that period, or is it excluded as Gov't Code § 311.014(a) counts days?
   - Assumed: It is the first day (`earliest`), so a seven-day period from 1 June ends 7 June.
   - Search: no Texas opinion in the slice cites these sections
@@ -3700,6 +3720,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>TN.PropertyDamageCollision</b> (2) — <code>TxLaw/Rules/TN/PropertyDamageCollision.lean</code></summary>
+
+- **movedWithoutInformation** (TN 550.022, TN 550.023): A driver on a metropolitan freeway moves as § 550.022(b) requires and then refuses to give the information § 550.023 requires. Is that only the Class C offense of (c-1), or also an offense under (c) for not complying with (a)?
+  - Assumed: Only (c-1): (b) takes the place of (a) once the driver has moved (`bDisplacesA`). Another reading is that (b) changes only where the driver must stop.
+  - Search: no Texas opinion in the slice cites these sections
+- **noStopOnFreeway** (TN 550.022): § 550.022(a) applies 'Except as provided by Subsection (b)'. Does a driver on a metropolitan freeway who never stops commit the (c) offense, or only (c-1)?
+  - Assumed: (c) too: 'does not stop' reaches a case under (b) (`offenseC`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>TN.SchoolBusAndMoveOver</b> (5) — <code>TxLaw/Rules/TN/SchoolBusAndMoveOver.lean</code></summary>
 
 - **holidayExtension** (TN 545.066, TN 545.157, GV 311.014): Does Gov't Code § 311.014(b) ('If the last day of any period is a Saturday, Sunday, or legal holiday, the period is extended') lengthen the five-year lookback of § 545.066(c)(1) and § 545.157(c)(1) when its last day falls on such a day?
@@ -4116,7 +4147,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-946 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+948 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
@@ -4146,7 +4177,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 | `TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean` | 9 |
 | `TxLaw/Rules/TX/FranchiseTaxThresholds.lean` | 9 |
 
-(179 blocks in all.)
+(180 blocks in all.)
 
 ### 1.7 Defects in the statutes themselves
 
@@ -4167,7 +4198,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: not fetched. Agency rules carry much of the detail statutes leave to them.
 - **Session laws**: 12,982 of 12,985 enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); not yet parsed or used. Missing: 88R HB02688F (not on the FTP site); 89R SB01778F (not on the FTP site); 83R HB04281F (not on the FTP site).
 - **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails on . 3 statute citations in the rules name no section. Not formalized.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 351 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 358 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
 - **Outside entities**: 10,005 places name a stub entity (the federal government, the Governor, other states, ...) whose meaning is not defined here (`results/entities/refs.csv`).
 - **Counties and cities**: 2 of 1,478 Texas counties and incorporated places are in Lean (Houston, Harris County); 1,458 have no recorded source yet. Most codes are on Municode, American Legal or eCode360, which close their sites to Claude, so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`).
 

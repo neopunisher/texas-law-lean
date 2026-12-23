@@ -23,7 +23,9 @@ inductive Defendant where
 
 /-- Who was hurt, or whose property was damaged. § 95.002(1) -/
 inductive Injured where
-  | owner | contractor | subcontractor | contractorEmployee
+  | owner | contractor | subcontractor
+  /-- An employee of a contractor or of a subcontractor. -/
+  | contractorEmployee
   /-- A passer-by, customer or anyone else. -/
   | otherPerson
   deriving DecidableEq, Repr
@@ -89,10 +91,17 @@ def result (c : Claim) : Result :=
   else if reachedBy003 c && !exceptionMet c then .ownerNotLiable
   else .notBarred
 
+/-- § 95.004's own scope: harm "to a contractor, a subcontractor, or an employee"
+of one, from an improvement being worked on. It does not ask for negligence; a
+property owner is still one of commercial or business property. -/
+def reachedBy004 (c : Claim) : Bool :=
+  (c.injured == .contractor || c.injured == .subcontractor || c.injured == .contractorEmployee) &&
+    c.fromImprovementWorkedOn && (c.defendant != .propertyOwner || c.commercialProperty)
+
 /-- § 95.004: the judge deducts workers' compensation benefits from the damages,
 only if the carrier's "subrogation rights have been waived". -/
-def afterDeduction (damages benefits : Cents) (subrogationWaived : Bool) : Cents :=
-  if subrogationWaived then damages - benefits else damages
+def afterDeduction (c : Claim) (damages benefits : Cents) (subrogationWaived : Bool) : Cents :=
+  if reachedBy004 c && subrogationWaived then damages - benefits else damages
 
 /-! ## Statements and proofs -/
 
@@ -127,7 +136,13 @@ example : result { defendant := .contractor, injured := .subcontractor } = .notB
 example : result {
     defendant := .propertyOwner, injured := .contractor, commercialProperty := false }
     = .chapterDoesNotApply := by decide
-example : afterDeduction 500_000_00 80_000_00 true = 420_000_00 := by decide
-example : afterDeduction 500_000_00 80_000_00 false = 500_000_00 := by decide
+private def employeeSues : Claim :=
+  { defendant := .propertyOwner, injured := .contractorEmployee }
+
+example : afterDeduction employeeSues 500_000_00 80_000_00 true = 420_000_00 := by decide
+example : afterDeduction employeeSues 500_000_00 80_000_00 false = 500_000_00 := by decide
+/-- A passer-by's damages are not reduced. -/
+example : afterDeduction { defendant := .contractor, injured := .otherPerson }
+    500_000_00 80_000_00 true = 500_000_00 := by decide
 
 end TxLaw.Rules.CP.ContractorPremisesLiability

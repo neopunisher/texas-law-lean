@@ -43,9 +43,8 @@ def defense (f : Facts) : Defense :=
   if f.intoxicated && f.voluntary then .noDefense else .notAddressed
 
 /-- (b): evidence of temporary insanity caused by intoxication "may be
-introduced by the actor in mitigation of the penalty". **A choice:** read with
-(a), which speaks of voluntary intoxication; (b) itself does not say
-"voluntary", so it is not asked. -/
+introduced by the actor in mitigation of the penalty". **A choice:** (b) does
+not say "voluntary", so it is not asked; see `CaseLaw.involuntaryMitigation`. -/
 def admissibleInMitigation (f : Facts) : Bool := f.intoxicated && f.temporaryInsanity
 
 /-- (c): the court "shall charge the jury in accordance with the provisions of
@@ -82,6 +81,15 @@ def involuntaryIntoxication : OpenQuestion where
     The case law has not been searched for this block."
 
 theorem involuntaryIntoxication_settled : Settled involuntaryIntoxication := sorry
+
+/-- `admissibleInMitigation`. -/
+def involuntaryMitigation : OpenQuestion where
+  sections := [(.PE, "8.04")]
+  question := "§ 8.04(a) speaks of voluntary intoxication and (b) of 'intoxication'. Does (b) \
+    reach temporary insanity from involuntary intoxication too?"
+  assumed := "Yes: (b) does not say 'voluntary' (`admissibleInMitigation`)."
+
+theorem involuntaryMitigation_settled : Settled involuntaryMitigation := sorry
 
 end CaseLaw
 

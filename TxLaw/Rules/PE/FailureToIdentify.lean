@@ -47,6 +47,11 @@ inductive Standing where
   | none
   deriving DecidableEq, Repr
 
+/-- The three offenses. -/
+inductive Subsection where
+  | a | b | b1
+  deriving DecidableEq, Repr
+
 structure Facts where
   standing : Standing
   /-- The officer "requested the information". (a), (b)(3), (b-1)(3) -/
@@ -56,7 +61,8 @@ structure Facts where
   /-- What the person intentionally gave falsely or fictitiously. (b) -/
   intentionallyFalse : List Item := []
   /-- "gave a false or fictitious name to the peace officer during the
-  commission of the offense". (d-1), which says nothing about intent. -/
+  commission of the offense". (d-1), which says nothing about intent, so this is
+  for a false name not already in `intentionallyFalse`. -/
   gaveFalseName : Bool := false
   /-- "is an operator of a motor vehicle, as defined by Section 32.34". (b-1)(1) -/
   operator : Bool := false
@@ -71,9 +77,9 @@ structure Facts where
   /-- "a fugitive from justice at the time of the offense": § 38.01(5), "a
   person for whom a valid arrest warrant has been issued". (d) -/
   fugitive : Bool := false
-  /-- The conduct "also constitutes an offense under Section 106.07, Alcoholic
-  Beverage Code". (e) -/
-  alsoAlcoholCode10607 : Bool := false
+  /-- The offenses whose conduct "also constitutes an offense under Section
+  106.07, Alcoholic Beverage Code". (e) -/
+  alsoAlcoholCode10607 : List Subsection := []
   deriving DecidableEq, Repr
 
 /-! ## 2. The offenses -/
@@ -108,17 +114,13 @@ def b1 (f : Facts) : Bool :=
 
 /-! ## 3. Grades -/
 
-inductive Subsection where
-  | a | b | b1
-  deriving DecidableEq, Repr
-
 /-- (c), (d) and (d-1). (d) raises (a) and (b) for a fugitive and says nothing of
 (b-1); (d-1) raises (b-1) on a false name. -/
 def grade (s : Subsection) (f : Facts) : Grade :=
   match s with
   | .a => if f.fugitive then .classB else .classC
   | .b => if f.fugitive then .classA else .classB
-  | .b1 => if f.gaveFalseName then .classB else .classC
+  | .b1 => if f.gaveFalseName || f.intentionallyFalse.contains .name then .classB else .classC
 
 /-- Is the subsection's offense made out? -/
 def met (s : Subsection) (f : Facts) : Bool :=
@@ -127,12 +129,12 @@ def met (s : Subsection) (f : Facts) : Bool :=
   | .b => b f
   | .b1 => b1 f
 
-/-- Every offense under § 38.02 the facts make out, with its grade. (e): none,
-when the conduct is also an offense under Alcoholic Beverage Code § 106.07, for
+/-- Every offense under § 38.02 the facts make out, with its grade. (e): not
+one whose conduct is also an offense under Alcoholic Beverage Code § 106.07, for
 "the actor may be prosecuted only under Section 106.07". -/
 def offenses (f : Facts) : List (Subsection × Grade) :=
-  if f.alsoAlcoholCode10607 then []
-  else ([Subsection.a, .b, .b1].filter (met · f)).map fun s => (s, grade s f)
+  ([Subsection.a, .b, .b1].filter fun s => met s f && !f.alsoAlcoholCode10607.contains s).map
+    fun s => (s, grade s f)
 
 /-! ## 4. Statements and proofs -/
 
@@ -164,15 +166,15 @@ theorem lie_graded_above_refusal (f : Facts) : grade .a f ≤ grade .b f := by
 theorem fugitive_does_not_raise_b1 (f : Facts) (x : Bool) :
     grade .b1 { f with fugitive := x } = grade .b1 f := rfl
 
-/-- **(d-1) adds nothing to the grade when the lie was intentional.** A (b-1)
-offense with an intentional false name is Class B under (d-1), the same grade
-the false name is by itself under (b)(2) for a detained driver. -/
+/-- **(d-1) raises a (b-1) offense for a false name**, an intentional one too,
+which for a detained person is also its own offense under (b)(2). -/
 theorem intentional_false_name_two_routes :
     let f : Facts := {
       standing := .lawfulDetention, operator := true,
       detainedForViolation := true, failedToShowLicense := true,
-      refused := [.licenseNumber], intentionallyFalse := [.name], gaveFalseName := true }
-    offenses f = [(.b, .classB), (.b1, .classB)] := by decide
+      refused := [.licenseNumber], intentionallyFalse := [.name] }
+    offenses f = [(.b, .classB), (.b1, .classB)] ∧ grade .b1 {
+      standing := .lawfulDetention, refused := [.licenseNumber] } = .classC := by decide
 
 /-- An arrested person who refuses a name: Class C; Class B if a warrant was out. -/
 example : offenses { standing := .lawfulArrest, refused := [.name] } = [(.a, .classC)] := by decide
@@ -204,6 +206,12 @@ example : offenses {
 /-- (e): a minor's lie about age that § 106.07 reaches goes there only. -/
 example : offenses {
     standing := .lawfulDetention, intentionallyFalse := [.dateOfBirth],
-    alsoAlcoholCode10607 := true } = [] := by decide
+    alsoAlcoholCode10607 := [.b] } = [] := by decide
+/-- A refusal in the same stop, which § 106.07 does not reach, stays. -/
+example : offenses {
+    standing := .lawfulDetention, operator := true, detainedForViolation := true,
+    failedToShowLicense := true, refused := [.licenseNumber],
+    intentionallyFalse := [.dateOfBirth], alsoAlcoholCode10607 := [.b] }
+    = [(.b1, .classC)] := by decide
 
 end TxLaw.Rules.PE.FailureToIdentify

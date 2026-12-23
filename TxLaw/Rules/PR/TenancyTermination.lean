@@ -34,8 +34,8 @@ structure Facts where
   period : RentPeriod := .monthOrLonger
   /-- "the day on which the notice is given". -/
   noticeGiven : Day
-  /-- "the day given in the notice for termination". -/
-  dayInNotice : Day
+  /-- "the day given in the notice for termination"; `none` if it names none. -/
+  dayInNotice : Option Day
   /-- (e)(1): "agreed in an instrument signed by both parties on a different
   period of notice to terminate the tenancy or that no notice is required". -/
   signedOtherNotice : Bool := false
@@ -65,17 +65,25 @@ def earliestExcludingFirstDay (f : Facts) : Day :=
   | .days n => f.noticeGiven.plus (n + 1)
 
 /-- (b), (c): "whichever of the following days is the later", the day given in
-the notice or the earliest day.
-`none` when the section does not govern: (a), (e). -/
+the notice or the earliest day. `none` when the section does not govern: (a),
+(e). -/
 def terminates (f : Facts) : Option Day :=
-  if f.monthlyTenancy && !excluded f then some (f.dayInNotice.later (earliest f)) else none
+  if f.monthlyTenancy && !excluded f then
+    some (match f.dayInNotice with
+      | some d => d.later (earliest f)
+      | none => earliest f)
+  else none
 
 /-- (d): when the tenancy ends on a day that "does not correspond to the
 beginning or end of a rent-paying period, the tenant is liable for rent only up
-to the date of termination". The days of the period that begins on `start` for
-which rent is owed, when the tenancy ends on `end_`. -/
-def rentDaysOwed (start end_ : Day) (periodDays : Nat) : Nat :=
-  min (daysBetween start end_) periodDays
+to the date of termination". The days of rent owed for the period of
+`periodDays` days beginning on `start`, when (d) limits it; `none` when (d) does
+not: the day is the period's first or last, or (e) excludes the section. **A
+choice:** the day of termination itself is not charged. -/
+def limitedRentDays (f : Facts) (start end_ : Day) (periodDays : Nat) : Option Nat :=
+  if !f.monthlyTenancy || excluded f then none
+  else if end_ == start || end_ == start.plus (periodDays - 1) then none
+  else some (min (daysBetween start end_) periodDays)
 
 /-! ## Statements and proofs -/
 
@@ -88,15 +96,23 @@ def cites : List (Code × String) :=
 /-- **A notice never ends the tenancy before the day it names, nor before the
 earliest day** (b) or (c) allows. -/
 theorem terminates_not_early (f : Facts) (d : Day) (h : terminates f = some d) :
-    f.dayInNotice ≤ d ∧ earliest f ≤ d := by
+    (∀ x, f.dayInNotice = some x → x ≤ d) ∧ earliest f ≤ d := by
   unfold terminates at h
   split at h
   · injection h with h
     subst h
-    refine ⟨Day.le_later _ _, ?_⟩
-    show (earliest f).n ≤ _
-    rw [Day.later_n]
-    exact Nat.le_max_right _ _
+    split
+    · next x hx =>
+      refine ⟨fun y hy => ?_, ?_⟩
+      · rw [hx] at hy
+        injection hy with hy
+        subst hy
+        exact Day.le_later _ _
+      · show (earliest f).n ≤ _
+        rw [Day.later_n]
+        exact Nat.le_max_right _ _
+    · next hx =>
+      exact ⟨fun y hy => by simp [hx] at hy, Nat.le_refl _⟩
   · exact absurd h (by simp)
 
 /-- A signed agreement or a breach takes the tenancy out of the section. -/
@@ -111,23 +127,30 @@ theorem counts_differ_by_a_day (f : Facts) (n : Nat) (h : f.period = .days n) :
 
 /-- Notice on 10 January naming 1 February: a monthly tenancy ends 10 February,
 a month after the notice. -/
-example : terminates { noticeGiven := date 2026 1 10, dayInNotice := date 2026 2 1 }
+example : terminates { noticeGiven := date 2026 1 10, dayInNotice := some (date 2026 2 1) }
     = some (date 2026 2 10) := by decide
 /-- Naming a later day: that day. -/
-example : terminates { noticeGiven := date 2026 1 10, dayInNotice := date 2026 3 31 }
+example : terminates { noticeGiven := date 2026 1 10, dayInNotice := some (date 2026 3 31) }
     = some (date 2026 3 31) := by decide
 /-- Notice on 31 January: one month later is 28 February. -/
-example : terminates { noticeGiven := date 2026 1 31, dayInNotice := date 2026 2 1 }
+example : terminates { noticeGiven := date 2026 1 31, dayInNotice := some (date 2026 2 1) }
     = some (date 2026 2 28) := by decide
-/-- A weekly tenancy, notice on 1 June: the seven days are 1–7 June, so 8 June. -/
+/-- A month-to-month tenancy with rent paid weekly, notice on 1 June: the seven days are 1–7 June, so 8 June. -/
 example : terminates {
     period := .days 7, noticeGiven := date 2026 6 1,
-    dayInNotice := date 2026 6 2 } = some (date 2026 6 8) := by decide
+    dayInNotice := some (date 2026 6 2) } = some (date 2026 6 8) := by decide
 example : terminates {
-    noticeGiven := date 2026 1 10, dayInNotice := date 2026 2 1,
+    noticeGiven := date 2026 1 10, dayInNotice := some (date 2026 2 1),
     signedOtherNotice := true } = none := by decide
-/-- Ending on 10 February with rent due from 1 February: nine days' rent. -/
-example : rentDaysOwed (date 2026 2 1) (date 2026 2 10) 28 = 9 := by decide
+/-- Ending on 10 February with rent due from 1 February: nine days' rent.
+Ending on 28 February, the period's last day: (d) does not limit it. -/
+example : limitedRentDays { noticeGiven := date 2026 1 10, dayInNotice := none }
+    (date 2026 2 1) (date 2026 2 10) 28 = some 9 := by decide
+example : limitedRentDays { noticeGiven := date 2026 1 31, dayInNotice := none }
+    (date 2026 2 1) (date 2026 2 28) 28 = none := by decide
+/-- A notice that names no day: a month after it is given. -/
+example : terminates { noticeGiven := date 2026 1 10, dayInNotice := none }
+    = some (date 2026 2 10) := by decide
 
 namespace CaseLaw
 
@@ -141,6 +164,15 @@ def noticeDayCounts : OpenQuestion where
   assumed := "It is the first day (`earliest`), so a seven-day period from 1 June ends 7 June."
 
 theorem noticeDayCounts_settled : Settled noticeDayCounts := sorry
+
+/-- `limitedRentDays`. -/
+def dayOfTermination : OpenQuestion where
+  sections := [(.PR, "91.001")]
+  question := "§ 91.001(d) makes the tenant liable for rent 'only up to the date of \
+    termination'. Is rent owed for that day itself?"
+  assumed := "No: days are counted from the period's first day to the day before termination."
+
+theorem dayOfTermination_settled : Settled dayOfTermination := sorry
 
 end CaseLaw
 

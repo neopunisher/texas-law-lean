@@ -10,15 +10,17 @@ Leg., R.S., ch. 734), with the definitions of "custody" and "escape" in § 38.01
 detained for, charged with, or convicted of an offense", but the felony grade in
 (c)(1) lists only "under arrest for, charged with, or convicted of a felony". A
 person only detained for a felony, and not held in a facility, escapes as a
-Class A misdemeanor (`detained_for_felony_is_class_A`).
+Class A misdemeanor if in "custody" at all, which § 38.01(1) makes "under arrest"
+or restraint under a court order or by a federal facility
+(`detained_for_felony_is_class_A`).
 
 **Modelled.** § 38.01(2)'s two ways of escaping and its exclusion of supervision
-conditions; (a)–(e). Where several subsections are met the highest grade is given
+conditions; (a)–(e); § 38.08 (unlawful custody is no defense). Where several subsections are met the highest grade is given
 (a choice; see `CaseLaw.highestGradeGoverns`).
 
 **Not modelled.** Whether the restraint is "custody" under § 38.01(1) and whether
 a place is a secure or law enforcement facility (findings); Family Code §§ 51.02
-and 52.01; § 38.07 and § 38.08 (permitting or facilitating escape). A reading
+and 52.01; § 38.07 (permitting or facilitating escape). A reading
 aid, not legal advice.
 -/
 
@@ -55,6 +57,9 @@ inductive Injury where
 structure Facts where
   /-- In "custody", § 38.01(1). (a) -/
   inCustody : Bool := true
+  /-- No definition below reads it: § 38.08, "It is no defense to prosecution
+  under Section 38.06 or 38.07 that the custody was unlawful." -/
+  custodyLawful : Bool := true
   departure : Departure := .unauthorized
   /-- The most serious offense the person is "under arrest for, ... charged with,
   or convicted of"; `none` if no such offense. (a)(1), (c)(1) -/
@@ -112,17 +117,21 @@ def grade (f : Facts) : Option Grade :=
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
-  [(.PE, "38.06"), (.PE, "38.01"), (.FA, "51.02"), (.FA, "52.01"),
+  [(.PE, "38.06"), (.PE, "38.01"), (.PE, "38.08"), (.FA, "51.02"), (.FA, "52.01"),
    (.PE, "12.21"), (.PE, "12.32"), (.PE, "12.33"), (.PE, "12.34")]
 
 #guard citesExist cites
 
 /-- **Detention for a felony is not (c)(1).** A person lawfully detained for a
-felony, not yet arrested, charged or convicted, and not in a facility, escapes
-as a Class A misdemeanor; an arrested one, as a third degree felony. -/
+felony and in custody, but not arrested, charged or convicted, and not in a
+facility, escapes as a Class A misdemeanor; an arrested one, as a third degree felony. -/
 theorem detained_for_felony_is_class_A :
     grade { detainedFor := some .felony } = some .classA ∧
     grade { arrestedChargedConvicted := some .felony } = some .third := by decide
+
+/-- § 38.08: unlawful custody changes nothing. -/
+theorem lawfulness_of_custody_irrelevant (f : Facts) (x : Bool) :
+    grade { f with custodyLawful := x } = grade f := rfl
 
 /-- **Breaking a parole condition is not escape**, whatever the person is
 convicted of, unless the condition confines in a secure facility (then the

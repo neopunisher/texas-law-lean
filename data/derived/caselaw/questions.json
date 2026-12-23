@@ -572,6 +572,13 @@
   "name": "TxLaw.Rules.PE.DwiGrading.CaseLaw.b1OneOnDutyIsVictim",
   "module": "TxLaw.Rules.PE.DwiGrading",
   "assumed": "Yes: the victim must be on duty (`s4909b_1_1`)."},
+ {"sections": [["PE", "20.02"]],
+  "question":
+  "§ 20.02(e) asks that the actor be 'not more than three years older than the child'. Is that measured from birth day to birth day, or in completed years of age?",
+  "name": "TxLaw.Rules.PE.UnlawfulRestraint.CaseLaw.threeYearsOlder",
+  "module": "TxLaw.Rules.PE.UnlawfulRestraint",
+  "assumed":
+  "Birth day to birth day: a day over three years is more (`plusYears`)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 31-11: is drilling unit S12-E10-10, omitted from the list (which names S12-E10-11 twice), part of the exempt Webster and Olcott Fields?",
@@ -2184,6 +2191,12 @@
   "module": "TxLaw.Rules.TN.AutomatedMotorVehicles",
   "assumed":
   "This subchapter does not say (`cited454` gives `notSaid`); the license exemption of (c) does not apply (`licenseExempt454`)."},
+ {"sections": [["PE", "8.04"]],
+  "question":
+  "§ 8.04(a) speaks of voluntary intoxication and (b) of 'intoxication'. Does (b) reach temporary insanity from involuntary intoxication too?",
+  "name": "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryMitigation",
+  "module": "TxLaw.Rules.PE.VoluntaryIntoxication",
+  "assumed": "Yes: (b) does not say 'voluntary' (`admissibleInMitigation`)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 28-232(b): can an extension 'not to exceed one year from the original date of the notice of intent' give a modification applicant any time beyond the one year the application is already held open?",
@@ -4138,11 +4151,11 @@
   "Yes: the postponed date replaces the delinquency date in (c), (c-1) and (c-2), and a (c-3) filing is re-tested under (c) (`delinquencyDate`, `hearing`)."},
  {"sections": [["LA", "451.001"]],
   "question":
-  "§ 451.001 protects an employee who filed a claim, hired a lawyer, instituted a proceeding or testified. Is an employee discharged after only telling the employer of an on-the-job injury protected, for example as having 'caused to be instituted' a proceeding?",
+  "§ 451.001 protects an employee who filed a claim, hired a lawyer, instituted or caused to be instituted a proceeding, or testified. Is an employee discharged after only telling the employer of an on-the-job injury protected?",
   "name": "TxLaw.Rules.LA.WorkersCompRetaliation.CaseLaw.reportingInjury",
   "module": "TxLaw.Rules.LA.WorkersCompRetaliation",
   "assumed":
-  "No: a bare report is none of the four (`protected_`). Courts may well read it otherwise; the case law has not been searched for this block."},
+  "Yes, when the report is in good faith (`protected_`), following Duhon v. Bone & Joint Physical Therapy Clinics (Tex. App.-Beaumont, No. 09-96-152-CV, 1997), read on FindLaw. Its reporter citation, publication and later history were not checked, and no Supreme Court of Texas answer was found, so this stays open."},
  {"sections": [["BO", "21.351"]],
   "question":
   "Under § 21.351(b), may a court order a meeting when the annual meeting was held within the 13-month period but no written consent was executed (the words 'is not held or written consent ... is not executed'), or only when neither occurred?",
@@ -4530,6 +4543,13 @@
   "name": "TxLaw.Rules.PE.ChallengedOffenses.CaseLaw.promotionOfProtectedImage",
   "module": "TxLaw.Rules.PE.ChallengedOffenses",
   "assumed": "Nothing recorded here bars it (`punishable2115On`)."},
+ {"sections": [["FA", "6.301"], ["FA", "6.302"]],
+  "question":
+  "§ 6.301 says a divorce suit 'may not be maintained' unless a spouse has six months in the state and 90 days in the county. § 6.302 lets a nonresident spouse file where the domiciliary spouse 'resides at the time the petition is filed'. Must that spouse also have resided there for 90 days?",
+  "name": "TxLaw.Rules.FA.DivorceResidency.CaseLaw.nonresidentNinetyDays",
+  "module": "TxLaw.Rules.FA.DivorceResidency",
+  "assumed":
+  "No: § 6.302 stands on its own (`qualifies302`). The case law has not been searched for this block."},
  {"sections": [["CP", "51.014"]],
   "question":
   "When a defendant filed both an original answer and another responsive pleading, from which do the 180 days of § 51.014(c)(2) run?",
@@ -4999,6 +5019,13 @@
   "module": "TxLaw.Rules.UT.GasUtilityTaxPenalties",
   "assumed":
   "Down to the cent, for the tax (`s122_051b`) and the penalties (`fivePct`)."},
+ {"sections": [["PR", "91.001"]],
+  "question":
+  "§ 91.001(d) makes the tenant liable for rent 'only up to the date of termination'. Is rent owed for that day itself?",
+  "name": "TxLaw.Rules.PR.TenancyTermination.CaseLaw.dayOfTermination",
+  "module": "TxLaw.Rules.PR.TenancyTermination",
+  "assumed":
+  "No: days are counted from the period's first day to the day before termination."},
  {"sections": [["PE", "12.42"], ["PE", "12.35"], ["PE", "12.425"]],
   "question":
   "Is a state jail felony \"punished for a third degree felony\" under § 12.35(c) on \"trial of a felony of the third degree\" within § 12.42(a), so that (a) and its \"(c)(2)\" exception apply to it?",
@@ -5806,6 +5833,14 @@
   "name": "TxLaw.Rules.Theft.CaseLaw.doIncreasesStack",
   "module": "TxLaw.Rules.Theft",
   "assumed": "Once (`punishedAs`), not once for each (`punishedAsStacked`)."},
+ {"sections": [["TN", "550.022"], ["TN", "550.023"]],
+  "question":
+  "A driver on a metropolitan freeway moves as § 550.022(b) requires and then refuses to give the information § 550.023 requires. Is that only the Class C offense of (c-1), or also an offense under (c) for not complying with (a)?",
+  "name":
+  "TxLaw.Rules.TN.PropertyDamageCollision.CaseLaw.movedWithoutInformation",
+  "module": "TxLaw.Rules.TN.PropertyDamageCollision",
+  "assumed":
+  "Only (c-1): (b) takes the place of (a) once the driver has moved (`bDisplacesA`). Another reading is that (b) changes only where the driver must stop."},
  {"sections": [["OC", "2154.303"], ["OC", "2154.251"]],
   "question":
   "Is a § 2154.251(a)(1)-(5) or (8) violation that causes no property damage and no injury within § 2154.303(c) ('results in property damage in an amount of less than $200'), making it Class C rather than Class B?",
@@ -6997,6 +7032,12 @@
   "module": "TxLaw.Rules.OC.MetalRecyclingOffenses",
   "assumed":
   "Rounded down, with the remainder remitted to the comptroller (`a_4Retained`)."},
+ {"sections": [["PE", "20.02"]],
+  "question":
+  "When facts meet more than one of § 20.02(c)(1)-(3), which grade is the offense? Only (c)(3) says it applies over another.",
+  "name": "TxLaw.Rules.PE.UnlawfulRestraint.CaseLaw.highestGradeGoverns",
+  "module": "TxLaw.Rules.PE.UnlawfulRestraint",
+  "assumed": "The highest one met (`gradeOfOffense`)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code §§ 28-44 and 28-47(h) cite Articles 4476-13a, 4476-14 and 4476-15 of the Revised Civil Statutes and 'article 45.54' of the Code of Criminal Procedure, none in force. Do the definitions follow the Health and Safety Code successors (chs. 481, 483, 485), as § 28-44's 'or any amendments thereto' suggests?",
@@ -7672,6 +7713,12 @@
   "module": "TxLaw.Rules.EL.CampaignReportSchedule",
   "assumed":
   "Once the (b) period has ended: (d) applies to a person who becomes opposed after the 40th day before election day (`s064d`)."},
+ {"sections": [["TN", "550.022"]],
+  "question":
+  "§ 550.022(a) applies 'Except as provided by Subsection (b)'. Does a driver on a metropolitan freeway who never stops commit the (c) offense, or only (c-1)?",
+  "name": "TxLaw.Rules.TN.PropertyDamageCollision.CaseLaw.noStopOnFreeway",
+  "module": "TxLaw.Rules.TN.PropertyDamageCollision",
+  "assumed": "(c) too: 'does not stop' reaches a case under (b) (`offenseC`)."},
  {"sections": [["CP", "129B.002"], ["CP", "129B.0045"]],
   "question":
   "Is a general-purpose image or video generator a tool or application 'for creating' the material because it can be made to?",

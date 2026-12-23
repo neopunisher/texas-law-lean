@@ -8,6 +8,10 @@ codification).
 
 **What turns on the words.** Good faith is asked of filing a claim (1) and of
 instituting a proceeding (3), not of hiring a lawyer (2) or of testifying (4).
+Telling the employer of an injury is not listed, but *Duhon v. Bone & Joint
+Physical Therapy Clinics* (Tex. App.—Beaumont, No. 09-96-152-CV, June 26, 1997)
+held that it invokes the section; this file follows that
+(`CaseLaw.reportingInjury`).
 
 **Modelled.** The four protected acts, discharge and other discrimination, and
 the remedies.
@@ -29,16 +33,16 @@ inductive Act where
   | institutedProceeding (goodFaith : Bool)
   /-- "testified or is about to testify in a proceeding under Subtitle A". (4) -/
   | testified
-  /-- Only told the employer of an injury. Not one of the four as listed. -/
-  | reportedInjury
+  /-- Told the employer of an on-the-job injury. Not one of the four as listed. -/
+  | reportedInjury (goodFaith : Bool)
   deriving DecidableEq, Repr
 
-/-- § 451.001(1)–(4): is the act one the section protects? **A choice:** a bare
-report of an injury is none of the four; see `CaseLaw.reportingInjury`. -/
+/-- § 451.001(1)–(4): is the act one the section protects? **A choice:** a report
+of an injury in good faith counts as causing a proceeding to be instituted; see
+`CaseLaw.reportingInjury`. -/
 def protected_ : Act → Bool
-  | .filedClaim g | .institutedProceeding g => g
+  | .filedClaim g | .institutedProceeding g | .reportedInjury g => g
   | .hiredLawyer | .testified => true
-  | .reportedInjury => false
 
 /-- "discharge or in any other manner discriminate against". -/
 inductive Action where
@@ -46,16 +50,17 @@ inductive Action where
   deriving DecidableEq, Repr
 
 structure Facts where
-  acts : List Act
+  /-- Each thing the employee did, with whether the action was taken "because the
+  employee has" done it. The burden of proof "is on the employee". § 451.002(c) -/
+  acts : List (Act × Bool)
   action : Action
-  /-- The action was taken "because the employee has" done a protected act. The
-  burden of proof "is on the employee". § 451.002(c) -/
-  because : Bool
+  /-- "for cause shown". § 451.003 -/
+  causeShown : Bool := false
   deriving DecidableEq, Repr
 
-/-- § 451.001: a violation. -/
+/-- § 451.001: an action taken because of a protected act. -/
 def violation (f : Facts) : Bool :=
-  f.acts.any protected_ && f.action != .none && f.because
+  f.acts.any (fun p => protected_ p.1 && p.2) && f.action != .none
 
 /-- The remedies §§ 451.002–451.003 give. -/
 inductive Remedy where
@@ -63,13 +68,15 @@ inductive Remedy where
   | reasonableDamages
   /-- "reinstatement in the former position", for a discharge. § 451.002(b) -/
   | reinstatement
-  /-- "A district court may restrain, for cause shown, a violation". § 451.003 -/
+  /-- "A district court may restrain, for cause shown, a violation". § 451.003
+  Listed when cause is shown; the court "may" grant it. -/
   | injunction
   deriving DecidableEq, Repr
 
 def remedies (f : Facts) : List Remedy :=
   if violation f then
-    .reasonableDamages :: (if f.action == .discharge then [.reinstatement] else []) ++ [.injunction]
+    .reasonableDamages :: ((if f.action == .discharge then [.reinstatement] else []) ++
+      (if f.causeShown then [.injunction] else []))
   else []
 
 /-! ## Statements and proofs -/
@@ -85,7 +92,7 @@ theorem reinstatement_only_on_discharge (f : Facts) (h : Remedy.reinstatement �
     f.action = .discharge := by
   unfold remedies at h
   split at h
-  · cases ha : f.action <;> simp [ha] at h ⊢
+  · cases ha : f.action <;> cases hc : f.causeShown <;> simp [ha, hc] at h ⊢
   · simp at h
 
 /-- A lawyer hired or testimony given protects with no inquiry into good faith;
@@ -95,30 +102,37 @@ theorem good_faith_only_in_1_and_3 :
     protected_ (.filedClaim false) = false ∧
     protected_ (.institutedProceeding false) = false := by decide
 
-/-- Without a protected act there is no violation, whatever the reason. -/
-theorem no_protected_act_no_violation (f : Facts) (h : f.acts.any protected_ = false) :
-    violation f = false := by
+/-- Without a protected act that moved the employer there is no violation. -/
+theorem no_protected_act_no_violation (f : Facts)
+    (h : f.acts.any (fun p => protected_ p.1 && p.2) = false) : violation f = false := by
   simp [violation, h]
 
-example : remedies { acts := [.filedClaim true], action := .discharge, because := true }
-    = [.reasonableDamages, .reinstatement, .injunction] := by decide
-example : remedies { acts := [.hiredLawyer], action := .otherDiscrimination, because := true }
-    = [.reasonableDamages, .injunction] := by decide
-example : violation { acts := [.filedClaim true], action := .discharge, because := false }
-    = false := by decide
-example : violation { acts := [.reportedInjury], action := .discharge, because := true }
-    = false := by decide
+example : remedies { acts := [(.filedClaim true, true)], action := .discharge }
+    = [.reasonableDamages, .reinstatement] := by decide
+example : remedies {
+    acts := [(.hiredLawyer, true)], action := .otherDiscrimination,
+    causeShown := true } = [.reasonableDamages, .injunction] := by decide
+example : violation { acts := [(.filedClaim true, false)], action := .discharge } = false := by
+  decide
+example : violation { acts := [(.reportedInjury true, true)], action := .discharge } = true := by
+  decide
+/-- Once testified, but discharged for something else protected by no subdivision. -/
+example : violation {
+    acts := [(.testified, false), (.filedClaim false, true)],
+    action := .discharge } = false := by decide
 
 namespace CaseLaw
 
 /-- `protected_ .reportedInjury`. -/
 def reportingInjury : OpenQuestion where
   sections := [(.LA, "451.001")]
-  question := "§ 451.001 protects an employee who filed a claim, hired a lawyer, instituted a \
-    proceeding or testified. Is an employee discharged after only telling the employer of an \
-    on-the-job injury protected, for example as having 'caused to be instituted' a proceeding?"
-  assumed := "No: a bare report is none of the four (`protected_`). Courts may well read it \
-    otherwise; the case law has not been searched for this block."
+  question := "§ 451.001 protects an employee who filed a claim, hired a lawyer, instituted or \
+    caused to be instituted a proceeding, or testified. Is an employee discharged after only \
+    telling the employer of an on-the-job injury protected?"
+  assumed := "Yes, when the report is in good faith (`protected_`), following Duhon v. Bone & \
+    Joint Physical Therapy Clinics (Tex. App.-Beaumont, No. 09-96-152-CV, 1997), read on \
+    FindLaw. Its reporter citation, publication and later history were not checked, and no \
+    Supreme Court of Texas answer was found, so this stays open."
 
 theorem reportingInjury_settled : Settled reportingInjury := sorry
 

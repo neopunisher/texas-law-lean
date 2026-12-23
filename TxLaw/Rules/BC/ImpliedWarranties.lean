@@ -17,8 +17,9 @@ the defects an examination should have revealed ((c)(2)); (e) and (f).
 
 **Not modelled.** Express warranties and construing them with disclaimers
 ((a)); warranties from course of dealing (§ 2.314(c)); limits on remedies (d);
-conspicuousness itself (§ 1.201(b)(10), a finding); notice of breach
-(§ 2.607); the DTPA. A reading aid, not legal advice.
+conspicuousness itself (§ 1.201(b)(10), a finding); express warranties
+displacing inconsistent implied ones (§ 2.317(3)); parol evidence (§ 2.202);
+notice of breach (§ 2.607); the DTPA. A reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.BC.ImpliedWarranties
@@ -44,20 +45,25 @@ structure Sale where
   /-- The seller "has reason to know any particular purpose for which the goods
   are required". § 2.315 -/
   sellerKnowsPurpose : Bool := false
-  /-- And "that the buyer is relying on the seller's skill or judgment". § 2.315 -/
-  buyerRelies : Bool := false
+  /-- And has reason to know "that the buyer is relying on the seller's skill or
+  judgment". § 2.315 -/
+  reasonToKnowBuyerRelies : Bool := false
   deriving DecidableEq, Repr
 
-/-- The words and conduct said to exclude a warranty. -/
+/-- The words and conduct said to exclude a warranty. A sale may carry several:
+a spoken one and a written clause for each warranty. -/
 structure Disclaimer where
-  /-- "the language must mention merchantability". (b) -/
-  mentionsMerchantability : Bool := false
-  /-- Language excluding implied warranties of fitness. (b) -/
-  excludesFitnessLanguage : Bool := false
-  inWriting : Bool := false
-  conspicuous : Bool := false
-  /-- "as is", "with all faults" or other language which in common understanding
-  calls the buyer's attention to the exclusion". (c)(1) -/
+  /-- Said aloud, and "the language must mention merchantability". (b) -/
+  saidMerchantability : Bool := false
+  /-- Fitness excluded aloud, which (b) does not allow: "by a writing". -/
+  saidFitness : Bool := false
+  /-- A written clause mentioning merchantability, with whether it is
+  conspicuous; `none` if there is none. (b) -/
+  merchantabilityClause : Option Bool := none
+  /-- A written clause excluding fitness, with whether it is conspicuous. (b) -/
+  fitnessClause : Option Bool := none
+  /-- "as is", "with all faults" or other language that "calls the buyer's
+  attention to the exclusion of warranties". (c)(1) -/
   asIs : Bool := false
   /-- "unless the circumstances indicate otherwise". (c)(1) -/
   circumstancesIndicateOtherwise : Bool := false
@@ -70,8 +76,8 @@ structure Disclaimer where
 conspicuous; for fitness, "by a writing and conspicuous". -/
 def excludedByB (w : Warranty) (d : Disclaimer) : Bool :=
   match w with
-  | .merchantability => d.mentionsMerchantability && (!d.inWriting || d.conspicuous)
-  | .fitness => d.excludesFitnessLanguage && d.inWriting && d.conspicuous
+  | .merchantability => d.saidMerchantability || d.merchantabilityClause == some true
+  | .fitness => d.fitnessClause == some true
 
 /-- (c)(1): "all implied warranties are excluded by expressions like 'as is'".
 **A choice:** no conspicuousness is asked; see `CaseLaw.asIsConspicuous`. -/
@@ -85,15 +91,15 @@ def excluded (w : Warranty) (d : Disclaimer) : Bool :=
 def conditions (w : Warranty) (s : Sale) : Bool :=
   match w with
   | .merchantability => s.merchantOfKind
-  | .fitness => s.sellerKnowsPurpose && s.buyerRelies
+  | .fitness => s.sellerKnowsPurpose && s.reasonToKnowBuyerRelies
 
 /-- Is the warranty implied in the sale? -/
 def implied (w : Warranty) (s : Sale) (d : Disclaimer) : Bool :=
   s.subject == .goods && conditions w s && !excluded w d
 
-/-- (c)(2): the buyer examined "as fully as he desired or has refused to
-examine", and this is a defect "which an examination ought in the circumstances
-to have revealed". -/
+/-- (c)(2): "before entering into the contract" the buyer examined "as fully as he
+desired or has refused to examine", and this is a defect "which an examination
+ought in the circumstances to have revealed". -/
 structure Defect where
   examinedOrRefused : Bool := false
   examinationWouldReveal : Bool := false
@@ -123,14 +129,15 @@ def merchantable (q : Quality) : Bool :=
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
-  [(.BC, "2.314"), (.BC, "2.315"), (.BC, "2.316"), (.BC, "1.201")]
+  [(.BC, "2.314"), (.BC, "2.315"), (.BC, "2.316"), (.BC, "2.317"), (.BC, "2.202"),
+   (.BC, "2.607"), (.BC, "1.201")]
 
 #guard citesExist cites
 
 /-- **A spoken disclaimer that names merchantability excludes it, and cannot
 exclude fitness.** -/
 theorem oral_disclaimer (s : Sale) :
-    let d : Disclaimer := { mentionsMerchantability := true, excludesFitnessLanguage := true }
+    let d : Disclaimer := { saidMerchantability := true, saidFitness := true }
     implied .merchantability s d = false ∧ excluded .fitness d = false := by
   refine ⟨?_, by decide⟩
   simp [implied, excluded, excludedByB]
@@ -149,10 +156,13 @@ example : implied .merchantability { merchantOfKind := true } {} = true := by de
 example : implied .merchantability { merchantOfKind := false } {} = false := by decide
 example : implied .fitness {
     merchantOfKind := false, sellerKnowsPurpose := true,
-    buyerRelies := true } {} = true := by decide
+    reasonToKnowBuyerRelies := true } {} = true := by decide
 /-- A written disclaimer in small print that mentions merchantability fails. -/
 example : implied .merchantability { merchantOfKind := true }
-    { mentionsMerchantability := true, inWriting := true } = true := by decide
+    { merchantabilityClause := some false } = true := by decide
+/-- Said aloud and repeated in small print: the spoken words still exclude it. -/
+example : implied .merchantability { merchantOfKind := true }
+    { saidMerchantability := true, merchantabilityClause := some false } = false := by decide
 example : reaches .merchantability { merchantOfKind := true } {}
     { examinedOrRefused := true, examinationWouldReveal := true } = false := by decide
 example : merchantable { fungible := true, fairAverageQuality := false } = false := by decide

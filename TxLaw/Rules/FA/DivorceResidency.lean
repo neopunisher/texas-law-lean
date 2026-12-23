@@ -55,7 +55,9 @@ def qualifies301 (s : Spouse) (filed : Day) : Bool :=
 
 /-- § 6.302: the other spouse "has been a domiciliary of this state for at least
 the last six months", the petitioner is domiciled elsewhere, and the county is
-where the domiciliary spouse resides at filing. -/
+where the domiciliary spouse resides at filing. **A choice:** this stands on its
+own, so § 6.301(2)'s 90 days in the county is not also asked; see
+`CaseLaw.nonresidentNinetyDays`. -/
 def qualifies302 (petitioner respondent : Spouse) (filed : Day) : Bool :=
   petitioner.domiciledSince.isNone && !deemed petitioner filed &&
     respondent.domiciledSince.any (sixMonths · filed) && respondent.countySince.isSome
@@ -99,5 +101,21 @@ example : maintainable {
 example : maintainable {
     stationedInStateSince := some (date 2025 10 1),
     stationedInCountySince := some (date 2025 10 1) } {} (date 2026 6 1) = true := by decide
+
+namespace CaseLaw
+
+/-- `qualifies302`. -/
+def nonresidentNinetyDays : OpenQuestion where
+  sections := [(.FA, "6.301"), (.FA, "6.302")]
+  question := "§ 6.301 says a divorce suit 'may not be maintained' unless a spouse has six \
+    months in the state and 90 days in the county. § 6.302 lets a nonresident spouse file \
+    where the domiciliary spouse 'resides at the time the petition is filed'. Must that \
+    spouse also have resided there for 90 days?"
+  assumed := "No: § 6.302 stands on its own (`qualifies302`). The case law has not been \
+    searched for this block."
+
+theorem nonresidentNinetyDays_settled : Settled nonresidentNinetyDays := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.FA.DivorceResidency
