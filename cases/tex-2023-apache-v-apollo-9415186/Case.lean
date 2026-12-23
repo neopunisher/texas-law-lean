@@ -9,7 +9,7 @@ namespace Cases.C9415186
 #date "the lease took effect" (date 2007 1 1)
 
 /-- The lease's effective date, the date "from" which the term is measured. -/
-def effective : GV.ComputationOfTime.Date := ⟨2007, 1, 1⟩
+def effective : Date := ⟨2007, 1, 1⟩
 
 /-- Primary term, in years. -/
 def primaryYears : Nat := 3
@@ -18,7 +18,7 @@ def primaryYears : Nat := 3
 (2010 to 2015). -/
 def drillingYears : Nat := 6
 
-#rules effective primaryYears
+#rules in GV.ComputationOfTime effective primaryYears
 
 #claim "The primary term expired on 1 January 2010" :
   GV.ComputationOfTime.yearsEnd effective primaryYears = ⟨2010, 1, 1⟩

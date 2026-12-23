@@ -9,10 +9,10 @@ namespace Cases.C9395652
 #date "the claim accrued (the collision, latest day of February 2017)" (date 2017 2 28)
 
 def claim : CP.CivilLimitations.Facts :=
-  { claim := { action := .personalInjury }, start := ⟨2017, 2, 28⟩ }
+  { claim := { action := .personalInjury }, start := date 2017 2 28 }
 
 /-- The amendment naming Isabella, "May 2019" (earliest day). -/
-def amended : CP.CivilLimitations.Date := ⟨2019, 5, 1⟩
+def amended : Day := date 2019 5 1
 
 #rules claim
 

@@ -82,8 +82,8 @@ open TxLaw.Rules.CP.CivilLimitations in
 /-- H.D.E., eight on October 18, 2024, turns 18 no earlier than October 19,
 2033. The birthday is not in the opinion; this is the earliest it can be. -/
 def childsClaim : Facts :=
-  { claim := { action := .personalInjury }, start := ⟨2024, 10, 18⟩,
-    disabilities := [.minor ⟨2033, 10, 19⟩] }
+  { claim := { action := .personalInjury }, start := date 2024 10 18,
+    disabilities := [.minor (date 2033 10 19)] }
 
 open TxLaw.Rules.CP.CivilLimitations in
 /-- The same claim held by an adult. -/
@@ -93,17 +93,17 @@ def adultsClaim : Facts := { childsClaim with disabilities := [] }
 
 open TxLaw.Rules.CP.CivilLimitations in
 #claim "Her minority keeps the claim from expiring: suit may be brought into 2035" :
-  lastDay childsClaim = some ⟨2035, 10, 19⟩
+  lastDay childsClaim = some (date 2035 10 19)
 
 open TxLaw.Rules.CP.CivilLimitations in
 #claim "An adult's two years would have run in October 2026, before this decision" :
-  lastDay adultsClaim = some ⟨2026, 10, 18⟩
+  lastDay adultsClaim = some (date 2026 10 18)
 
 open TxLaw.Rules.CP.CivilLimitations in
 /-- Dismissed without prejudice, and limitations still open on December 4, 2026. -/
 def lost : LostClaim :=
   { dismissedWithoutPrejudice := true
-    claimSurvives := (lastDay childsClaim).any fun d => decide (⟨2026, 12, 4⟩ ≤ d) }
+    claimSurvives := (lastDay childsClaim).any fun d => decide (date 2026 12 4 ≤ d) }
 
 #claim "The late filing is not excused" : excusedForLostClaim lost = some false
 

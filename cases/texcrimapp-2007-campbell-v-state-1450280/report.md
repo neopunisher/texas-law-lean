@@ -193,7 +193,7 @@ TxLaw.Rules.HS.ControlledSubstancePossession.Group.pg1
 Open questions these results assume an answer to:
 
 - Under § 481.115(h)(4) (and §§ 481.116(g)(4), 481.117(g)(4)), does "the 18-month period preceding the date of the commission of the instant offense" include the day 18 months back (as fixed by Gov't Code § 311.014(c)) and exclude the offense date itself?  
-  *Assumed:* Yes: `inLookback` counts a request from the § 311.014(c) day (`monthsBack 18`) inclusive up to but not including the offense date.
+  *Assumed:* Yes: `inLookback` counts a request from the § 311.014(c) day (`minusMonths`) inclusive up to but not including the offense date.
 - Does the request for emergency medical assistance on which the instant § 481.115(g) (or § 481.116(f), § 481.117(f)) defense rests count as a request "during the 18-month period preceding" the offense under (h)(4)/(g)(4) when it was made on a day before the offense date?  
   *Assumed:* No: the instant request is left out of `Emergency.priorRequests` and never bars the defense; every other request is counted by `S115.h4`.
 - In § 481.115(h)(3) and §§ 481.116(g)(3), 481.117(g)(3), which subsection is "the defense under that subsection"?  

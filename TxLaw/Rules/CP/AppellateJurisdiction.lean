@@ -421,8 +421,6 @@ structure Timing where
   filedAndRequested : Day
   deriving Repr
 
-def later (a b : Day) : Day := if a ≤ b then b else a
-
 /-- "(2) the 180th day after the date the defendant files" the pleading. Where
 both an answer and another responsive pleading were filed, the first of them is
 used (`CaseLaw.whichPleading`). -/
@@ -438,7 +436,7 @@ def c2_day (t : Timing) : Day :=
 /-- "not later than the later of" (1) and (2). -/
 def c_deadline (t : Timing) : Day :=
   match t.schedulingDate with
-  | some s => later s (c2_day t)
+  | some s => s.later (c2_day t)
   | none => c2_day t
 
 def c_timely (t : Timing) : Bool := decide (t.filedAndRequested ≤ c_deadline t)

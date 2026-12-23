@@ -42,11 +42,6 @@ namespace TxLaw.Rules.NR.OilGasProceedsTiming
 
 /-! ## 1. Types -/
 
-/-- A day, as a whole number; consecutive days have consecutive numbers. In the
-worked cases day 1 is January 1 of a non-leap year, so January ends on day 31,
-February on 59 and March on 90. -/
-local notation "Day" => Nat
-
 /-- What was sold. § 91.402(a)(1)–(2) -/
 inductive Product where
   | oil | gas
@@ -57,10 +52,10 @@ structure Sale where
   /-- Oil or gas. (a)(1), (a)(2) -/
   product : Product := .oil
   /-- Last day of "the month of first sale of production from the well". (a) -/
-  firstMonthEnd : Day := 31
+  firstMonthEnd : Day := date 2026 1 31
   /-- Last day of "the calendar month in which" this production is sold. It
   should not precede `firstMonthEnd`; theorems that need that assume it. (a)(1)–(2) -/
-  saleMonthEnd : Day := 31
+  saleMonthEnd : Day := date 2026 1 31
   /-- Days after the end of the month of sale that "a lease or other written
   agreement" allows, if it specifies "the time for payment"; `none` if it does
   not. (a) -/
@@ -164,15 +159,15 @@ def Schedule.rank : Schedule → Nat
 
 /-- § 91.402(a), first sentence: "on or before 120 days after the end of the
 month of first sale of production from the well". -/
-def a (s : Sale) : Day := s.firstMonthEnd + 120
+def a (s : Sale) : Day := s.firstMonthEnd.plus 120
 
 /-- § 91.402(a)(1): "60 days after the end of the calendar month in which
 subsequent oil production is sold". -/
-def a1 (s : Sale) : Day := s.saleMonthEnd + 60
+def a1 (s : Sale) : Day := s.saleMonthEnd.plus 60
 
 /-- § 91.402(a)(2): "90 days after the end of the calendar month in which
 subsequent gas production is sold". -/
-def a2 (s : Sale) : Day := s.saleMonthEnd + 90
+def a2 (s : Sale) : Day := s.saleMonthEnd.plus 90
 
 /-- § 91.402(a), second and third sentences: the lease's "frequency of payment"
 governs; "if the lease or other agreement does not specify the time for
@@ -180,7 +175,7 @@ payment", (a)(1) or (a)(2). **A choice:** the lease's frequency is taken as a
 number of days after the end of the month of sale. -/
 def aSubsequent (s : Sale) : Day :=
   match s.leaseDays with
-  | some d => s.saleMonthEnd + d
+  | some d => s.saleMonthEnd.plus d
   | none => match s.product with
     | .oil => a1 s
     | .gas => a2 s
@@ -190,7 +185,7 @@ def aSubsequent (s : Sale) : Day :=
 that time", so production sold in a later month is due on the later of the two.
 The other reading is `deadlineEachMonth`; see `second_month_readings_differ`. -/
 def deadline (s : Sale) : Day :=
-  if s.saleMonthEnd = s.firstMonthEnd then a s else max (a s) (aSubsequent s)
+  if s.saleMonthEnd = s.firstMonthEnd then a s else (a s).later (aSubsequent s)
 
 /-- The other reading of § 91.402(a): only production of the month of first
 sale gets 120 days; every later month runs on its own (a)(1)/(a)(2)/lease deadline. -/
@@ -284,7 +279,7 @@ def s405 (p : Payment) : Bool := p.exemptRoyalty
 interest to the comptroller"; otherwise on payment. -/
 def s403c (p : Payment) : Day :=
   match p.toComptroller with
-  | some c => min p.paidOn c
+  | some c => p.paidOn.earlier c
   | none => p.paidOn
 
 /-- § 91.403(a): interest runs "beginning at the expiration of those time
@@ -297,7 +292,7 @@ reading of § 91.403(b). A third reading, a fresh (a)(1)/(a)(2)/lease deadline
 counted from the day the ground ends, is not encoded. -/
 def interestStart (p : Payment) : Option Day :=
   if s405 p then none
-  else if s403b p then p.groundEnded.map (max (deadline p.sale))
+  else if s403b p then p.groundEnded.map (deadline p.sale).later
   else some (deadline p.sale)
 
 /-- § 91.403(b) read literally: (a) "does not apply where payments are withheld
@@ -313,13 +308,13 @@ taken into account; a small balance the payor may lawfully hold under (f) still
 shows interest from the (a) deadline here. -/
 def interestDays (p : Payment) : Nat :=
   match interestStart p with
-  | some d => s403c p - d
+  | some d => daysBetween d (s403c p)
   | none => 0
 
 /-- The same under the literal reading of § 91.403(b). -/
 def interestDaysLiteral (p : Payment) : Nat :=
   match interestStartLiteral p with
-  | some d => s403c p - d
+  | some d => daysBetween d (s403c p)
   | none => 0
 
 /-- § 91.403(a): "two percentage points above the percentage rate charged on
@@ -344,7 +339,7 @@ theorem oil_never_later_than_gas (s : Sale) (hl : s.leaseDays = none) :
   obtain ⟨p, f, m, l⟩ := s
   subst hl
   simp only [deadline, a, aSubsequent, a1, a2]
-  split <;> omega
+  split <;> simp only [Day.le_def, Day.plus, Day.later_n] <;> omega
 
 /-- **Under the `deadline` reading, oil comes due before gas only after a
 while.** Without a lease term, oil is due strictly earlier than gas sold in the
@@ -353,11 +348,13 @@ first sale; before then the 120-day deadline governs both under that reading.
 Under `deadlineEachMonth` it is otherwise: see `oil_before_gas_each_month`. -/
 theorem oil_before_gas_iff (s : Sale) (hl : s.leaseDays = none) :
     deadline { s with product := .oil } < deadline { s with product := .gas } ↔
-      s.firstMonthEnd + 30 < s.saleMonthEnd := by
+      s.firstMonthEnd.plus 30 < s.saleMonthEnd := by
   obtain ⟨p, f, m, l⟩ := s
   subst hl
   simp only [deadline, a, aSubsequent, a1, a2]
-  split <;> omega
+  split
+  · rename_i e; subst e; simp only [Day.lt_def, Day.plus]; omega
+  · simp only [Day.lt_def, Day.plus, Day.later_n]; omega
 
 /-- Under the `deadlineEachMonth` reading, oil from any month after the month of
 first sale is due strictly before gas from that month (60 days against 90).
@@ -369,38 +366,42 @@ theorem oil_before_gas_each_month (s : Sale) (hl : s.leaseDays = none)
   obtain ⟨p, f, m, l⟩ := s
   subst hl
   simp only at h
-  simp only [deadlineEachMonth, aSubsequent, a1, a2, h, ↓reduceIte]
+  simp only [deadlineEachMonth, aSubsequent, a1, a2, h, ↓reduceIte, Day.lt_def, Day.plus]
   omega
 
 /-- The two readings of (a) agree for a later month exactly when its own
 deadline does not fall before the 120-day first-sale deadline. -/
 theorem readings_agree_iff (s : Sale) (h : s.firstMonthEnd < s.saleMonthEnd) :
     deadline s = deadlineEachMonth s ↔ a s ≤ aSubsequent s := by
-  simp only [deadline, deadlineEachMonth, Nat.ne_of_gt h, ↓reduceIte]
-  omega
+  have hne : s.saleMonthEnd ≠ s.firstMonthEnd := fun e => Nat.lt_irrefl _ (e ▸ h)
+  simp only [deadline, deadlineEachMonth, hne, ↓reduceIte, Day.later, Day.le_def]
+  split
+  · simp_all
+  · rename_i hn
+    exact ⟨fun e => absurd (Nat.le_of_eq (congrArg (fun d : Day => d.n) e)) hn, fun e => absurd e hn⟩
 
 /-- **(a) gives two deadlines for the second month's oil.** First sale in
-January (ends day 31); oil sold in February (ends day 59), no lease term. (a)(1)
-says 60 days after February, day 119; but the first sentence's 120 days run to
-day 151, and the subsequent rules govern "after that time". -/
+January 2026; oil sold in February (which ends on the 28th), no lease term. (a)(1)
+says 60 days after February, April 29; but the first sentence's 120 days run to
+May 31, and the subsequent rules govern "after that time". -/
 theorem second_month_readings_differ :
-    ∃ s : Sale, deadline s = 151 ∧ deadlineEachMonth s = 119 :=
-  ⟨{ product := .oil, firstMonthEnd := 31, saleMonthEnd := 59 }, by decide⟩
+    ∃ s : Sale, deadline s = date 2026 5 31 ∧ deadlineEachMonth s = date 2026 4 29 :=
+  ⟨{ product := .oil, firstMonthEnd := date 2026 1 31, saleMonthEnd := date 2026 2 28 }, by decide⟩
 
-/-- The same holds into the third month: March oil (ends day 90) is due on day
-150 under (a)(1), still a day before the first-sale deadline. -/
-example : deadlineEachMonth { firstMonthEnd := 31, saleMonthEnd := 90 } = 150 ∧
-    deadline { firstMonthEnd := 31, saleMonthEnd := 90 } = 151 := by decide
+/-- The same holds into the third month: March oil is due on May 30
+under (a)(1), still a day before the first-sale deadline. -/
+example : deadlineEachMonth { firstMonthEnd := date 2026 1 31, saleMonthEnd := date 2026 3 31 } = date 2026 5 30 ∧
+    deadline { firstMonthEnd := date 2026 1 31, saleMonthEnd := date 2026 3 31 } = date 2026 5 31 := by decide
 
 /-- **The 60/90-day default is not a cap.** (a)(1)/(a)(2) apply only "if the
-lease or other agreement does not specify the time for payment". June gas
-(June ends day 181), first sale in January: by default due day 271; under a
-lease allowing 120 days after the month of sale, day 301. Whether "on a timely
+lease or other agreement does not specify the time for payment". June gas,
+first sale in January: by default due September 28; under a lease allowing 120
+days after the month of sale, October 28. Whether "on a timely
 basis" limits what a lease may set is not modelled. -/
 theorem default_is_not_a_cap :
-    deadline { product := .gas, firstMonthEnd := 31, saleMonthEnd := 181 } = 271 ∧
-    deadline { product := .gas, firstMonthEnd := 31, saleMonthEnd := 181,
-               leaseDays := some 120 } = 301 := by decide
+    deadline { product := .gas, firstMonthEnd := date 2026 1 31, saleMonthEnd := date 2026 6 30 } = date 2026 9 28 ∧
+    deadline { product := .gas, firstMonthEnd := date 2026 1 31, saleMonthEnd := date 2026 6 30,
+               leaseDays := some 120 } = date 2026 10 28 := by decide
 
 /-- (b)(1)(C) is narrower than "a title opinion requirement": without a
 reasonable request for curative information, or once the payee has satisfied
@@ -455,7 +456,9 @@ the payment is withheld lasts until payment, § 91.403(b) leaves no interest. -/
 theorem withheld_accrues_no_interest (p : Payment) (h : s403b p = true)
     (hend : ∀ d, p.groundEnded = some d → p.paidOn ≤ d) : interestDays p = 0 := by
   have hc : s403c p ≤ p.paidOn := by
-    simp only [s403c]; split <;> omega
+    simp only [s403c, Day.le_def]; split
+    · rw [Day.earlier_n]; omega
+    · exact Nat.le_refl _
   unfold interestDays interestStart
   by_cases h5 : s405 p = true
   · simp [h5]
@@ -464,33 +467,35 @@ theorem withheld_accrues_no_interest (p : Payment) (h : s403b p = true)
     | some d =>
       have := hend d hg
       simp [h5, h]
-      omega
+      simp only [daysBetween, Day.later_n, Day.le_def] at *; omega
 
 /-- A payment made on or before the deadline carries no interest. -/
 theorem on_time_no_interest (p : Payment) (h : p.paidOn ≤ deadline p.sale) :
     interestDays p = 0 := by
   have hc : s403c p ≤ p.paidOn := by
-    simp only [s403c]; split <;> omega
+    simp only [s403c, Day.le_def]; split
+    · rw [Day.earlier_n]; omega
+    · exact Nat.le_refl _
   unfold interestDays interestStart
   by_cases h5 : s405 p = true
   · simp [h5]
   · by_cases hb : s403b p = true
     · cases hg : p.groundEnded with
       | none => simp [h5, hb]
-      | some d => simp [h5, hb]; omega
-    · simp [h5, hb]; omega
+      | some d => simp [h5, hb]; simp only [daysBetween, Day.later_n, Day.le_def] at *; omega
+    · simp [h5, hb]; simp only [daysBetween, Day.le_def] at *; omega
 
 /-- Paying later never means less interest. -/
 theorem interest_monotone (p : Payment) (x y : Day) (h : x ≤ y) :
     interestDays { p with paidOn := x } ≤ interestDays { p with paidOn := y } := by
   obtain ⟨sale, g, bc, ge, paid, tc, ex⟩ := p
   simp only [interestDays, interestStart, s403b, s405, s403c]
-  by_cases hw : (withholdingGround g && bc) = true <;> cases ex <;> cases ge <;> cases tc <;> simp [hw] <;> omega
+  by_cases hw : (withholdingGround g && bc) = true <;> cases ex <;> cases ge <;> cases tc <;> simp [hw, daysBetween, Day.later_n, Day.earlier_n, Day.le_def] at * <;> omega
 
 /-- § 91.403(c): delivery to the comptroller caps the interest, however late
 the payee is finally paid. -/
 theorem comptroller_caps_interest (p : Payment) (c : Day) (hc : p.toComptroller = some c) :
-    interestDays p ≤ c - deadline p.sale := by
+    interestDays p ≤ daysBetween (deadline p.sale) c := by
   unfold interestDays interestStart
   simp only [s403c, hc]
   by_cases h5 : s405 p = true
@@ -498,17 +503,17 @@ theorem comptroller_caps_interest (p : Payment) (c : Day) (hc : p.toComptroller 
   · by_cases hb : s403b p = true
     · cases hg : p.groundEnded with
       | none => simp [h5, hb]
-      | some d => simp [h5, hb]; omega
-    · simp [h5, hb]; omega
+      | some d => simp [h5, hb]; simp only [daysBetween, Day.later_n, Day.earlier_n] at *; omega
+    · simp [h5, hb]; simp only [daysBetween, Day.earlier_n] at *; omega
 
 /-- Under the chosen reading no interest accrues for any day a ground was live:
 interest counts only from the day the ground ended. -/
 theorem no_interest_while_ground_lasts (p : Payment) (h : s403b p = true) (g : Day)
-    (hg : p.groundEnded = some g) : interestDays p ≤ s403c p - g := by
+    (hg : p.groundEnded = some g) : interestDays p ≤ daysBetween g (s403c p) := by
   unfold interestDays interestStart
   by_cases h5 : s405 p = true
   · simp [h5]
-  · simp [h5, h, hg]; omega
+  · simp [h5, h, hg, daysBetween, Day.later_n]; omega
 
 /-- The literal reading of § 91.403(b) never gives more interest than the choice. -/
 theorem literal_le_choice (p : Payment) : interestDaysLiteral p ≤ interestDays p := by
@@ -520,14 +525,14 @@ theorem literal_le_choice (p : Payment) : interestDaysLiteral p ≤ interestDays
     · simp [interestDays, interestStart, h5, hb]
 
 /-- **Does interest run once a ground ends?** Title disputed past a deadline of
-day 151, settled on day 200, paid on day 260. Read so that the payment stops
+May 31, settled on July 19, paid on September 17. Read so that the payment stops
 being withheld "because of" the dispute when it is settled, 60 days of interest
 accrue; read literally, § 91.403(b) says (a) "does not apply" to a payment
 withheld because of the dispute, and none accrue. The text does not say which. -/
 theorem resumed_interest_readings_differ :
     ∃ p : Payment, interestDays p = 60 ∧ interestDaysLiteral p = 0 :=
-  ⟨{ sale := { firstMonthEnd := 31, saleMonthEnd := 59 },
-     grounds := { titleDispute := true }, groundEnded := some 200, paidOn := 260 }, by decide⟩
+  ⟨{ sale := { firstMonthEnd := date 2026 1 31, saleMonthEnd := date 2026 2 28 },
+     grounds := { titleDispute := true }, groundEnded := some (date 2026 7 19), paidOn := date 2026 9 17 }, by decide⟩
 
 /-- With a written request the payee can insist on the regular deadlines
 exactly when more than $100 is owed, or more than $25 but less than $100. -/
@@ -553,22 +558,22 @@ theorem exactly_100_has_no_monthly_right :
 
 /-! ### Worked cases -/
 
--- First sale in January: oil or gas from January is due on day 151 (May 31).
-example : deadline { product := .gas } = 151 := by decide
--- June oil (June ends day 181): due 60 days later, day 241 (gas: `default_is_not_a_cap`).
-example : deadline { firstMonthEnd := 31, saleMonthEnd := 181 } = 241 := by decide
--- January oil paid on day 181: 30 days of interest (assuming no (f) accumulation).
-example : interestDays { paidOn := 181 } = 30 := by decide
+-- First sale in January: oil or gas from January is due on May 31.
+example : deadline { product := .gas } = date 2026 5 31 := by decide
+-- June oil: due 60 days later, August 29 (gas: `default_is_not_a_cap`).
+example : deadline { firstMonthEnd := date 2026 1 31, saleMonthEnd := date 2026 6 30 } = date 2026 8 29 := by decide
+-- January oil paid on June 30: 30 days of interest (assuming no (f) accumulation).
+example : interestDays { paidOn := date 2026 6 30 } = 30 := by decide
 -- The same withheld for a child support lien still in force: none.
-example : interestDays { paidOn := 181, grounds := { childSupport := true } } = 0 := by decide
+example : interestDays { paidOn := date 2026 6 30, grounds := { childSupport := true } } = 0 := by decide
 -- The same refused only for an order with extra provisions: interest runs.
-example : interestDays { paidOn := 181, grounds := { divisionOrder := .refusedExtra } } = 30 := by decide
+example : interestDays { paidOn := date 2026 6 30, grounds := { divisionOrder := .refusedExtra } } = 30 := by decide
 -- A 180-day lease term does not move the first month's deadline: it governs "after that time".
-example : deadline { leaseDays := some 180 } = 151 := by decide
+example : deadline { leaseDays := some 180 } = date 2026 5 31 := by decide
 -- A General Land Office royalty: the subchapter does not apply.
-example : interestDays { paidOn := 400, exemptRoyalty := true } = 0 := by decide
--- Delivered to the comptroller on day 200, paid on day 500: 49 days.
-example : interestDays { paidOn := 500, toComptroller := some 200 } = 49 := by decide
+example : interestDays { paidOn := date 2027 2 4, exemptRoyalty := true } = 0 := by decide
+-- Delivered to the comptroller on July 19, paid the next May 15: 49 days.
+example : interestDays { paidOn := date 2027 5 15, toComptroller := some (date 2026 7 19) } = 49 := by decide
 -- Fed rate 4.50%: 6.50% by statute.
 example : rateBp 450 none = 650 := by decide
 -- An agreed rate of 0% overrides: § 91.403(a) sets no floor on "a different rate".

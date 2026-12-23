@@ -418,22 +418,14 @@ def cityMayRepair (daysSinceNotice : Nat) (begun proceedingPromptly satisfactory
 
 /-- § 10-74(d): the escort officers' names are due "On the day following the
 moving of a house", or, if that day is "a Saturday, Sunday or holiday", "on the
-next regular business day". `business d` says whether day `d` is a business day;
-the search is bounded at two weeks. Unlike Common's `plusBusinessDays` it takes
-any business-day test on plain day numbers and stops after 14 days. -/
-def escortReportDue (moveDay : Nat) (business : Nat → Bool) : Nat :=
-  let rec go (d fuel : Nat) : Nat :=
-    match fuel with
-    | 0 => d
-    | f + 1 => if business d then d else go (d + 1) f
-  go (moveDay + 1) 14
+next regular business day". -/
+def escortReportDue (holiday : Holidays) (moveDay : Day) : Day :=
+  (moveDay.plus 1).rollPast fun d => !isBusinessDay holiday d
 
-/-- Days numbered from a Monday (day 0): Saturday is 5, Sunday 6. Not Common's
-`isBusinessDay`: Core's `Day` 0 is a Saturday, and this takes plain day numbers. -/
-def weekdayOnly (d : Nat) : Bool := d % 7 < 5
-
-/-- A Friday move: the names are due Monday. A Tuesday move: Wednesday. -/
-example : escortReportDue 4 weekdayOnly = 7 ∧ escortReportDue 1 weekdayOnly = 2 := by decide
+/-- A move on Friday, March 6, 2026: the names are due Monday, March 9. A move on
+Tuesday, March 3: Wednesday. -/
+example : escortReportDue noHolidays (date 2026 3 6) = date 2026 3 9 ∧
+    escortReportDue noHolidays (date 2026 3 3) = date 2026 3 4 := by decide
 
 /-- § 10-75: a move completion certificate only after the move is complete, all
 inspections made, approval given, and damaged public property repaired. -/
@@ -490,14 +482,20 @@ def licenseIssues (equipmentOk entitled bondDelivered : Bool) (p : Policy) : Boo
 def transferable : Bool := false
 
 /-- § 10-91: a license expires "at midnight the following December thirty-first".
-Day of the year issued (1 = January 1, 365 = December 31, a 365-day year), days
-of validity counting the day of issue. **A choice:** "the following December
-thirty-first" is the next December 31 on or after issue. -/
-def licenseDays (dayOfYearIssued : Nat) : Nat := 365 - dayOfYearIssued + 1
+Days of validity, counting the day of issue, of a license issued in `year`.
+**A choice:** "the following December thirty-first" is the next December 31 on
+or after issue. -/
+def licenseDays (year : Nat) (issued : Day) : Nat := daysBetween issued (date year 12 31) + 1
 
-/-- A license issued December 15 (day 349) lasts 17 days; one issued January 1
-lasts the year. The fee is the same. -/
-theorem december_license_is_short : licenseDays 349 = 17 ∧ licenseDays 1 = 365 := by decide
+/-- A license issued December 15 lasts 17 days in every year; one issued January 1
+lasts the year, 365 days or 366 in a leap year. The fee is the same. -/
+theorem december_license_is_short : (∀ y, licenseDays y (date y 12 15) = 17) ∧
+    licenseDays 2026 (date 2026 1 1) = 365 ∧ licenseDays 2028 (date 2028 1 1) = 366 := by
+  refine ⟨fun y => ?_, by decide, by decide⟩
+  have e : (date y 12 31).n = (date y 12 15).n + 16 := by
+    simp [Date.date_n]
+  simp only [licenseDays, daysBetween]
+  omega
 
 /-- § 10-91: renewal requires the license not revoked, not under suspension, the
 fee paid, the bond kept in force and the insurance kept. -/

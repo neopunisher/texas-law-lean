@@ -11,7 +11,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ◌ stale, holds under today's text: The last day to sue was 15 October 1990 (two years from the 18th birthday)  
-  `lastDay rv = some { year := 1990, month := 10, day := 15 }`
+  `lastDay rv = some (date 1990 10 15)`
   — amended since 1991-02-19 and not accounted for: 1995-06-15 (act): CP 16.003; 1995-08-28 (act): CP 16.002; 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; 2005-09-01 S.B. 15: CP 16.003
   — other cited sections amended since: 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.0045; 1995-08-28 (act): TX 33.94, TX 33.95; and 27 more
 - ◌ stale, holds under today's text: Suit filed on 19 February 1991 was out of time  
@@ -30,8 +30,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `CivilLimitations.Facts.accrual` | `{ year := 1988, month := 10, day := 14 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some { year := 1990, month := 10, day := 15 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.Facts.accrual` | `date 1988 10 14` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
+| `CivilLimitations.lastDay` | `some date 1990 10 15` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 1991-02-19** (suit was filed (R.'s intervention)); rows that take no date read today's text: 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.003, CP 16.0045; 1995-08-28 (act): CP 16.002, TX 33.94, TX 33.95; 1995-09-01 (act): PE 22.011; 1997-05-01 (act): CP 16.003, CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54, TX 33.94, TX 33.95; 1999-08-30 (act): CP 16.004; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; 2003-06-18 (act): TX 33.94; 2003-09-01 (act): PE 22.011; and 20 more
 

@@ -11,7 +11,7 @@ namespace Cases.C4659199
 
 /-- A conspiracy claim, taking the kind of its underlying tort. -/
 def underlying (a : CP.CivilLimitations.Action) : CP.CivilLimitations.Facts :=
-  { claim := { action := a }, start := ⟨2008, 4, 3⟩ }
+  { claim := { action := a }, start := date 2008 4 3 }
 
 def conversion : CP.CivilLimitations.Facts := underlying .conversion
 def tradeSecrets : CP.CivilLimitations.Facts := underlying .tradeSecrets
@@ -19,8 +19,8 @@ def fraud : CP.CivilLimitations.Facts := underlying .fraud
 def fiduciary : CP.CivilLimitations.Facts := underlying .breachOfFiduciaryDuty
 
 /-- Electro joined "in November 2011": the earliest and the latest day. -/
-def joinedEarliest : CP.CivilLimitations.Date := ⟨2011, 11, 1⟩
-def joinedLatest : CP.CivilLimitations.Date := ⟨2011, 11, 30⟩
+def joinedEarliest : Day := date 2011 11 1
+def joinedLatest : Day := date 2011 11 30
 
 /-- The direct theft claim against Electro, lost on no-evidence summary judgment. -/
 def theftSuit : CP.TheftLiabilityAct.Facts := { defendantConduct := [], actual := 0 }

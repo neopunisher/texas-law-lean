@@ -15,7 +15,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2004-12-31 and not accounted for: 2005-09-01 S.B. 15: CP 16.003
   — other cited sections amended since: 2005-09-01 S.B. 15: CP 16.0031; 2005-09-01 S.B. 6: PE 22.011; 2007-09-01 H.B. 8: CP 16.0045; 2009-09-01 H.B. 549: PE 22.011; and 15 more
 - ◌ stale, holds under today's text: Barred even under a four-year period (contamination more than four years before suit)  
-  `decide (CP.CivilLimitations.yearsAfter abandonedSites.start 4 < filed) = true`
+  `decide (plusYears abandonedSites.start 4 < filed) = true`
   — amended since 2004-12-31 and not accounted for: 2005-09-01 S.B. 15: CP 16.003
   — other cited sections amended since: 2005-09-01 S.B. 15: CP 16.0031; 2005-09-01 S.B. 6: PE 22.011; 2007-09-01 H.B. 8: CP 16.0045; 2009-09-01 H.B. 549: PE 22.011; and 15 more
 
@@ -30,8 +30,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `CivilLimitations.Facts.accrual` | `{ year := 2004, month := 12, day := 31 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some { year := 2006, month := 12, day := 31 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.Facts.accrual` | `date 2004 12 31` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
+| `CivilLimitations.lastDay` | `some date 2006 12 31` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 2004-12-31** (the claims for the two abandoned sites accrued (contamination before 2005)); rows that take no date read today's text: 2005-09-01 S.B. 15: CP 16.003, CP 16.0031; 2005-09-01 S.B. 6: PE 22.011; 2007-09-01 H.B. 8: CP 16.0045; 2009-09-01 H.B. 549: PE 22.011; 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; and 7 more
 

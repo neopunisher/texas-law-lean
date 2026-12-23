@@ -17,9 +17,9 @@ What is modelled:
 * (e) as evidence only (it says what "constitutes evidence", not what is decisive);
 * (g) and (i): the two routes for applicants aged 18 to 20.
 
-Dates are numbers yyyymmdd, so `20250901` is September 1, 2025; subtracting
-`n * 10000` gives the same day of the month `n` years earlier, except that
-February 29 becomes February 28 in a year without one, following § 311.014(c).
+Dates are `Day`s (`date 2025 9 1`). Core's `minusYears` counts years back: the same day of
+the month `n` years earlier, except that February 29 becomes February 28 in a year
+without one, following § 311.014(c).
 
 Not modelled: what federal law requires to purchase a handgun ((a)(9) and the
 "minimum age required by federal law" of (g)(3) and (i)(2) are facts here, since
@@ -32,10 +32,6 @@ the application itself under § 411.174. This is a reading aid, not legal advice
 namespace TxLaw.Rules.GV.HandgunLicenseEligibility
 
 /-! ## 1. Types -/
-
-/-- A calendar date written as the number yyyymmdd. Comparing the numbers
-compares the dates. -/
-local notation "Date" => Nat
 
 /-- An offense, described by what (b) and (b-1) ask about it. Both are about
 Texas law, but at two different times. -/
@@ -68,7 +64,7 @@ structure Offense where
 structure Conviction where
   offense : Offense
   /-- The date the adjudication or the order was entered. (a)(8), (c), § 411.1711 -/
-  date : Date
+  date : Day
   /-- An order of deferred adjudication rather than an adjudication of guilt.
   § 411.171(4), § 411.1711 -/
   deferred : Bool := false
@@ -108,9 +104,9 @@ structure Psych where
   /-- (e)(2) -/
   e2Hospitalization : Bool := false
   /-- Dates of inpatient or residential substance abuse treatment. (e)(3) -/
-  e3Treatment : List Date := []
+  e3Treatment : List Day := []
   /-- Dates of diagnoses of dependence on alcohol or a controlled or similar substance. (e)(4) -/
-  e4Dependence : List Date := []
+  e4Dependence : List Day := []
   /-- Diagnosed at any time with a disorder listed in (e)(5)(A)–(F). -/
   e5Listed : Bool := false
   /-- A certificate from a licensed physician whose primary practice is
@@ -126,7 +122,7 @@ structure Psych where
 /-- The applicant. Defaults describe a 21-year-old with nothing against them. -/
 structure Applicant where
   /-- "the date of application". (a)(1), (a)(8), (a)(13), (c) -/
-  applicationDate : Date := 20250901
+  applicationDate : Day := date 2025 9 1
   /-- Age in whole years. (a)(2), (g), (i) -/
   age : Nat := 21
   /-- Months of legal residence in Texas immediately before applying. (a)(1) -/
@@ -162,7 +158,7 @@ structure Applicant where
   restrainingOrderPropertyOnly : Bool := false
   /-- Dates of adjudications of delinquent conduct violating a penal law of the
   grade of felony. (a)(13) -/
-  juvenileFelonyAdjudications : List Date := []
+  juvenileFelonyAdjudications : List Day := []
   /-- (a)(14) -/
   materialMisrepresentation : Bool := false
   /-- A member or veteran of the armed forces, reserves or national guard. (g)(1) -/
@@ -181,38 +177,6 @@ structure Applicant where
 
 /-! ## 2. The text, clause by clause -/
 
-/-- A Gregorian leap year. -/
-def leapYear (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-/-- § 311.014(c): when the concluding month has no such day, "the period ends on
-the last day of that month". For a date yyyymmdd this only bites on February 29
-of a year that is not a leap year, which becomes February 28. -/
-def clampDay (d : Date) : Date :=
-  if d % 10000 == 229 && !leapYear (d / 10000) then d - 1 else d
-
-theorem clampDay_le (d : Nat) : clampDay d ≤ d := by
-  unfold clampDay; split <;> omega
-
-theorem le_clampDay (d : Nat) : d - 1 ≤ clampDay d := by
-  unfold clampDay; split <;> omega
-
-theorem clampDay_mono (d d' : Nat) (h : d ≤ d') : clampDay d ≤ clampDay d' := by
-  rcases Nat.lt_or_eq_of_le h with h | h
-  · have := clampDay_le d; have := le_clampDay d'; omega
-  · subst h; exact Nat.le_refl _
-
-/-- The day `n` years (`12 * n` months) before `app`: the same numerical day,
-or the last day of February when `app` is February 29 and the earlier year is
-not a leap year (§ 311.014(c), counted backward). -/
-def yearsBefore (app : Date) (n : Nat) : Date := clampDay (app - n * 10000)
-
-theorem yearsBefore_mono (app app' n : Nat) (h : app ≤ app') :
-    yearsBefore app n ≤ yearsBefore app' n :=
-  clampDay_mono _ _ (Nat.sub_le_sub_right h _)
-
-theorem yearsBefore_anti (app n m : Nat) (h : n ≤ m) : yearsBefore app m ≤ yearsBefore app n :=
-  clampDay_mono _ _ (Nat.sub_le_sub_left (Nat.mul_le_mul_right _ h) _)
-
 /-- "in the `n` years preceding" the application date `app`. **A choice:** the
 period is counted as § 311.014 counts periods, though (a) there speaks of "a
 period of days" and (c) of "a number of months", and both count forward: the
@@ -220,7 +184,7 @@ first day, the application day, is excluded ((a)), and the period ends on the
 same numerical day `12 * n` months earlier, or the last day of that month if
 there is no such day ((c)), which is included. § 311.014(b), which extends a
 period ending on a weekend or holiday, is not applied to a look-back. -/
-def inWindow (app : Date) (n : Nat) (e : Date) : Bool := yearsBefore app n ≤ e && e < app
+def inWindow (app : Day) (n : Nat) (e : Day) : Bool := minusYears app n ≤ e && e < app
 
 /-! ### Offenses: (b), (b-1) -/
 
@@ -253,12 +217,12 @@ def classAB (o : Offense) : Bool := b2 o
 /-- § 411.1711: an order of deferred adjudication "entered ... on a date not
 less than 10 years preceding the date of the person's application" is not a
 conviction, unless for an offense the section lists. -/
-def deferredExempt (app : Date) (c : Conviction) : Bool :=
-  c.deferred && !c.listed1711 && c.date ≤ yearsBefore app 10
+def deferredExempt (app : Day) (c : Conviction) : Bool :=
+  c.deferred && !c.listed1711 && c.date ≤ minusYears app 10
 
 /-- § 411.171(4): an adjudication of guilt or order of deferred adjudication,
 not later expunged, pardoned or vacated, and not exempt under § 411.1711. -/
-def counts (app : Date) (c : Conviction) : Bool := !c.setAside && !deferredExempt app c
+def counts (app : Day) (c : Conviction) : Bool := !c.setAside && !deferredExempt app c
 
 /-! ### (a)(1)–(14) -/
 
@@ -336,7 +300,7 @@ def d (s : Psych) : Bool := (dDisorder s && !f s) || s.d3Incompetent || s.d4Insa
 
 /-- (e): what "constitutes evidence" of a (d)(1) disorder. Evidence only: it
 feeds nothing below, since the section makes no item of (e) decisive. -/
-def e (app : Date) (s : Psych) : Bool :=
+def e (app : Day) (s : Psych) : Bool :=
   s.e1InvoluntaryHospitalization || s.e2Hospitalization
     || s.e3Treatment.any (inWindow app 5) || s.e4Dependence.any (inWindow app 5) || s.e5Listed
 
@@ -506,7 +470,7 @@ federal law may bar someone convicted of such an offense; the model leaves that
 to the fact `qualifiedApartFromFederalAge`. -/
 theorem penitentiary_alone_not_felony :
     let o : Offense := { penitentiaryYearOrMore := true }
-    let p : Applicant := { convictions := [⟨o, 20230601, false, false, false⟩] }
+    let p : Applicant := { convictions := [⟨o, date 2023 6 1, false, false, false⟩] }
     b1C o = true ∧ felony o = false ∧ a3 p = true := by decide
 
 /-- (b-1) looks at Texas law at application: an offense that was a Texas felony
@@ -519,10 +483,10 @@ example : felony
 
 /-- A shorter window lies inside a longer one: every date in the five-year
 window of (a)(8) is in the ten-year window of (a)(13) and (c). -/
-theorem window_nested (app e : Date) (n m : Nat) (hnm : n ≤ m) (h : inWindow app n e = true) :
+theorem window_nested (app e : Day) (n m : Nat) (hnm : n ≤ m) (h : inWindow app n e = true) :
     inWindow app m e = true := by
-  have := yearsBefore_anti app n m hnm
-  simp only [inWindow, Bool.and_eq_true, decide_eq_true_eq] at h ⊢
+  have := minusYears_mono hnm (Nat.le_refl app.n : app ≤ app)
+  simp only [inWindow, Bool.and_eq_true, decide_eq_true_eq, Day.le_def, Day.lt_def] at *
   omega
 
 /-- § 311.014(c) at February 29: counted back from February 29, 2028, five
@@ -531,32 +495,33 @@ application day itself is not. Likewise under § 411.1711 an order of deferred
 adjudication entered February 28, 2018 is "not less than 10 years preceding"
 February 29, 2028, and one entered March 1, 2018 is not. -/
 theorem feb29_window :
-    inWindow 20280229 5 20230228 = true ∧ inWindow 20280229 5 20230227 = false ∧
-    inWindow 20280229 5 20280229 = false ∧
-    deferredExempt 20280229 ⟨{}, 20180228, true, false, false⟩ = true ∧
-    deferredExempt 20280229 ⟨{}, 20180301, true, false, false⟩ = false := by decide
+    inWindow (date 2028 2 29) 5 (date 2023 2 28) = true ∧ inWindow (date 2028 2 29) 5 (date 2023 2 27) = false ∧
+    inWindow (date 2028 2 29) 5 (date 2028 2 29) = false ∧
+    deferredExempt (date 2028 2 29) ⟨{}, date 2018 2 28, true, false, false⟩ = true ∧
+    deferredExempt (date 2028 2 29) ⟨{}, date 2018 3 1, true, false, false⟩ = false := by decide
 
 /-- An event already past drops out of a window as the application moves later,
 and never comes back in. -/
-theorem window_later (app app' e : Date) (n : Nat) (hpast : e < app) (hle : app ≤ app')
+theorem window_later (app app' e : Day) (n : Nat) (hpast : e < app) (hle : app ≤ app')
     (h : inWindow app' n e = true) : inWindow app n e = true := by
-  have := yearsBefore_mono app app' n hle
-  simp only [inWindow, Bool.and_eq_true, decide_eq_true_eq] at h ⊢
+  have := minusYears_mono (Nat.le_refl n) hle
+  simp only [inWindow, Bool.and_eq_true, decide_eq_true_eq, Day.le_def, Day.lt_def] at *
   omega
 
 /-- An old deferred order stays exempt as time passes. -/
-theorem counts_later (app app' : Date) (cv : Conviction) (hle : app ≤ app')
+theorem counts_later (app app' : Day) (cv : Conviction) (hle : app ≤ app')
     (h : counts app' cv = true) : counts app cv = true := by
-  have := yearsBefore_mono app app' 10 hle
+  have := minusYears_mono (Nat.le_refl 10) hle
   unfold counts deferredExempt at *
-  cases hs : cv.setAside <;> cases hd : cv.deferred <;> cases hl : cv.listed1711 <;> simp_all
+  cases hs : cv.setAside <;> cases hd : cv.deferred <;> cases hl : cv.listed1711 <;>
+    simp_all [Day.le_def]
   omega
 
 /-- The application date moved to `d`. -/
-def Applicant.at (p : Applicant) (d : Date) : Applicant := { p with applicationDate := d }
+def Applicant.at (p : Applicant) (d : Day) : Applicant := { p with applicationDate := d }
 
 /-- (a)(3) is monotone in time: once met, applying later still meets it. -/
-theorem a3_later (p : Applicant) (d : Date) (hle : p.applicationDate ≤ d) (h : a3 p = true) :
+theorem a3_later (p : Applicant) (d : Day) (hle : p.applicationDate ≤ d) (h : a3 p = true) :
     a3 (p.at d) = true := by
   simp only [a3, Applicant.at, List.all_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff] at *
   intro cv hc
@@ -568,7 +533,7 @@ theorem a3_later (p : Applicant) (d : Date) (hle : p.applicationDate ≤ d) (h :
   · exact Or.inr h1
 
 /-- (a)(8) is monotone in time, for convictions already entered when first applying. -/
-theorem a8_later (p : Applicant) (d : Date) (hle : p.applicationDate ≤ d)
+theorem a8_later (p : Applicant) (d : Day) (hle : p.applicationDate ≤ d)
     (hpast : ∀ cv ∈ p.convictions, cv.date < p.applicationDate) (h : a8 p = true) :
     a8 (p.at d) = true := by
   simp only [a8, Applicant.at, List.all_eq_true] at *
@@ -583,7 +548,7 @@ theorem a8_later (p : Applicant) (d : Date) (hle : p.applicationDate ≤ d)
       simp_all
 
 /-- (a)(13) is monotone in time, for adjudications already made. -/
-theorem a13_later (p : Applicant) (d : Date) (hle : p.applicationDate ≤ d)
+theorem a13_later (p : Applicant) (d : Day) (hle : p.applicationDate ≤ d)
     (hpast : ∀ j ∈ p.juvenileFelonyAdjudications, j < p.applicationDate) (h : a13 p = true) :
     a13 (p.at d) = true := by
   simp only [a13, Applicant.at, List.all_eq_true] at *
@@ -594,7 +559,7 @@ theorem a13_later (p : Applicant) (d : Date) (hle : p.applicationDate ≤ d)
   · have := window_later _ _ _ 10 (hpast j hj) hle h3; simp_all
 
 /-- The (c) count never rises as the application moves later. -/
-theorem cCount_later (p : Applicant) (d : Date) (hle : p.applicationDate ≤ d)
+theorem cCount_later (p : Applicant) (d : Day) (hle : p.applicationDate ≤ d)
     (hpast : ∀ cv ∈ p.convictions, cv.date < p.applicationDate) :
     cCount (p.at d) ≤ cCount p := by
   simp only [cCount, Applicant.at]
@@ -605,7 +570,7 @@ theorem cCount_later (p : Applicant) (d : Date) (hle : p.applicationDate ≤ d)
 
 /-- (a)(6) is monotone in time, for convictions already entered: (c) can only
 stop applying as the application moves later. -/
-theorem a6_later (p : Applicant) (d : Date) (hle : p.applicationDate ≤ d)
+theorem a6_later (p : Applicant) (d : Day) (hle : p.applicationDate ≤ d)
     (hpast : ∀ cv ∈ p.convictions, cv.date < p.applicationDate) (h : a6 p = true) :
     a6 (p.at d) = true := by
   have hc := cCount_later p d hle hpast
@@ -623,24 +588,24 @@ def dwi : Offense := { jailPossible := true, alcoholOrDrugElement := true }
 years before application pass (a)(8), but (c) still makes the applicant a
 chemically dependent person, so (a)(6) fails. -/
 theorem two_old_dwis :
-    let p : Applicant := { convictions := [⟨dwi, 20190601, false, false, false⟩,
-                                            ⟨dwi, 20180601, false, false, false⟩] }
+    let p : Applicant := { convictions := [⟨dwi, date 2019 6 1, false, false, false⟩,
+                                            ⟨dwi, date 2018 6 1, false, false, false⟩] }
     a8 p = true ∧ a6 p = false ∧ eligible p = false := by decide
 
 /-- One such conviction seven years ago disqualifies under nothing. -/
-example : eligible { convictions := [⟨dwi, 20180601, false, false, false⟩] } = true := by decide
+example : eligible { convictions := [⟨dwi, date 2018 6 1, false, false, false⟩] } = true := by decide
 
 /-- A felony-grade juvenile adjudication 11 years back passes (a)(13); an adult
 felony conviction 30 years back still fails (a)(3), which has no window. -/
-example : eligible { juvenileFelonyAdjudications := [20140601] } = true := by decide
-example : eligible { convictions := [⟨{ txFelonyWhenCommitted := true }, 19950601,
+example : eligible { juvenileFelonyAdjudications := [date 2014 6 1] } = true := by decide
+example : eligible { convictions := [⟨{ txFelonyWhenCommitted := true }, date 1995 6 1,
     false, false, false⟩] } = false := by decide
 
 /-- § 411.1711: the same felony, as a deferred-adjudication order over 10 years
 old for an unlisted offense, is not a conviction; for a listed offense it is. -/
-example : eligible { convictions := [⟨{ txFelonyWhenCommitted := true }, 19950601,
+example : eligible { convictions := [⟨{ txFelonyWhenCommitted := true }, date 1995 6 1,
     true, false, false⟩] } = true := by decide
-example : eligible { convictions := [⟨{ txFelonyWhenCommitted := true }, 19950601,
+example : eligible { convictions := [⟨{ txFelonyWhenCommitted := true }, date 1995 6 1,
     true, true, false⟩] } = false := by decide
 
 /-- (a)(1): a person who moved to Texas last month qualifies through § 411.173(a). -/
@@ -669,7 +634,7 @@ theorem a4_readings_differ :
 
 namespace CaseLaw
 
-/-- `yearsBefore`, `inWindow`, and with them `a8`, `a13`, `c`, `e` and `deferredExempt`;
+/-- `minusYears`, `inWindow`, and with them `a8`, `a13`, `c`, `e` and `deferredExempt`;
 see `feb29_window`. -/
 def windowEndpoints : OpenQuestion where
   sections := [(.GV, "411.172"), (.GV, "411.1711"), (.GV, "311.014")]
@@ -679,7 +644,7 @@ def windowEndpoints : OpenQuestion where
     § 411.172(a)(8), (a)(13), (c) and (e)(3)-(4) and in § 411.1711?"
   assumed := "Yes, by analogy: the application day is excluded, the same calendar day n years \
     earlier is included, and February 29 counts back to February 28 in a year without one \
-    (`yearsBefore`, `inWindow`)."
+    (`minusYears`, `inWindow`)."
 
 /-- `a4`; see `a4_readings_differ`. -/
 def informationOrIndictment : OpenQuestion where

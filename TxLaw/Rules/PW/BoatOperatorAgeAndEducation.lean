@@ -21,9 +21,8 @@ missing document (`e_literal_wider_than_construed`); the equivalency
 examination not counted as a § 31.109(f) course (`f_exam_readings`); exactly
 50 feet counted as "within 50 feet" (`within50ft`).
 
-Dates are `Day`s (`date 2025 7 4`). Ages and the date-of-birth line of
-§ 31.109(a)(1) are read on a day's year, month and day (`Day.ymd`), which is
-what lets `minor_is_covered` be proved for every date.
+Dates are `Day`s (`date 2025 7 4`). Ages are read on a day's year, month and
+day (`Date.ofDay`): a birthday is a month and day.
 
 Not modelled: § 31.106(e) ("accompanying" appears nowhere else in § 31.106);
 the motorboat-ban area of § 31.106(a)(6), what "can lawfully operate"
@@ -36,10 +35,6 @@ This is a reading aid, not legal advice.
 namespace TxLaw.Rules.PW.BoatOperatorAgeAndEducation
 
 /-! ## 1. Types -/
-
-/-- `a` is on or before `b`, each a year, month and day as `Day.ymd` gives them. -/
-def ymdLe (a b : Nat × Nat × Nat) : Bool :=
-  a.1 < b.1 || (a.1 == b.1 && (a.2.1 < b.2.1 || (a.2.1 == b.2.1 && a.2.2 ≤ b.2.2)))
 
 /-- The exemptions of § 31.110(a) a supervisor can hold in his or her own
 right: (a)(1), (3), (4), (5). -/
@@ -185,17 +180,18 @@ structure Motion where
 
 /-! ## 2. The text, clause by clause -/
 
-/-- The birthday has not yet come round in the year of `on` (each a year,
-month and day). -/
-def beforeBirthday (birth on : Nat × Nat × Nat) : Bool :=
-  on.2.1 < birth.2.1 || (on.2.1 == birth.2.1 && on.2.2 < birth.2.2)
+/-- The birthday has not yet come round in the year of `on`. -/
+def beforeBirthday (birth on : Date) : Bool :=
+  on.month < birth.month || (on.month == birth.month && on.day < birth.day)
 
 /-- Age in whole years on a date. **A choice:** the sections say "years of
 age" without saying how age is counted; this counts a year on each
 anniversary of birth, so someone born on February 29 turns a year older on
-March 1 in a common year (`feb29_birthday`). -/
+March 1 in a common year (`feb29_birthday`), not on February 28 as Core's
+`plusYears` would have it. -/
 def ageOn (birth on : Day) : Nat :=
-  on.ymd.1 - birth.ymd.1 - (if beforeBirthday birth.ymd on.ymd then 1 else 0)
+  (Date.ofDay on).year - (Date.ofDay birth).year -
+    (if beforeBirthday (Date.ofDay birth) (Date.ofDay on) then 1 else 0)
 
 def age (o : Operation) : Nat := ageOn o.born o.on
 
@@ -277,7 +273,7 @@ def s107 (o : Operation) : Bool :=
 /-- § 31.109(a)(1): "born on or after September 1, 1993", read on the year,
 month and day of birth; for a real day this is `date 1993 9 1 ≤ born`
 (`birth_line`). -/
-def s109_a1 (born : Day) : Bool := ymdLe (1993, 9, 1) born.ymd
+def s109_a1 (born : Day) : Bool := date 1993 9 1 ≤ born
 
 /-- § 31.109(a)(2)(A): on the public water, "a manufacturer's rating of more than 15 horsepower". -/
 def s109_a2A (o : Operation) : Bool := o.publicWater && 15 < o.hp
@@ -448,16 +444,19 @@ theorem s106_age_rule_has_no_hp_floor :
 /-- **Everyone under 18 on or after September 1, 2011 was born on or after
 September 1, 1993**, so on any date since then every minor who operates a
 vessel of the kind § 31.109(a)(2) describes is within § 31.109. -/
-theorem minor_is_covered (b on : Day) (hon : ymdLe (2011, 9, 1) on.ymd = true)
+theorem minor_is_covered (b on : Day) (hon : date 2011 9 1 ≤ on)
     (h : ageOn b on < 18) : s109_a1 b = true := by
+  have h11 : Date.ofDay (date 2011 9 1) = ⟨2011, 9, 1⟩ := by decide +kernel
+  have h93 : Date.ofDay (date 1993 9 1) = ⟨1993, 9, 1⟩ := by decide +kernel
   unfold ageOn at h
   unfold s109_a1
-  generalize b.ymd = bb at *
-  generalize on.ymd = oo at *
-  obtain ⟨y₁, m₁, d₁⟩ := bb
-  obtain ⟨y₂, m₂, d₂⟩ := oo
-  cases hc : beforeBirthday (y₁, m₁, d₁) (y₂, m₂, d₂) <;> simp only [hc] at h <;>
-    simp [ymdLe, beforeBirthday] at * <;> omega
+  have hon := decide_eq_true hon
+  rw [← Date.ofDay_le_ofDay, h11, Date.le_iff] at hon
+  rw [← Date.ofDay_le_ofDay, h93, Date.le_iff]
+  generalize Date.ofDay b = bb at *
+  generalize Date.ofDay on = oo at *
+  cases hc : beforeBirthday bb oo <;> simp only [hc] at h <;>
+    simp [beforeBirthday] at * <;> omega
 
 /-- The date-of-birth line is exact: August 31, 1993 is outside, September 1
 inside, and the two are consecutive days. -/

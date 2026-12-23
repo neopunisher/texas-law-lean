@@ -12,15 +12,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Six months from 28 June 1996 ends Saturday, 28 December 1996  
   `GV.ComputationOfTime.c began 6 = { year := 1996, month := 12, day := 28 } ∧
-  isSaturday (GV.ComputationOfTime.c began 6).serial = true`
+  isSaturday (GV.ComputationOfTime.c began 6).toDay = true`
   — amended since 1996-06-28 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 1997-05-23 (act): GV 311.016; 1997-06-19 (act): GV 662.001, GV 662.005; 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; and 8 more
 - ◌ stale, holds under today's text: The filing deadline was Monday, 30 December 1996  
-  `GV.ComputationOfTime.monthsDeadline noHolidays began 6 = some { year := 1996, month := 12, day := 30 }.serial`
+  `GV.ComputationOfTime.monthsDeadline noHolidays began 6 = some { year := 1996, month := 12, day := 30 }.toDay`
   — amended since 1996-06-28 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 1997-05-23 (act): GV 311.016; 1997-06-19 (act): GV 662.001, GV 662.005; 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; and 8 more
 - ◌ stale, holds under today's text: The filing of 17 January 1997 was late  
-  `Option.map (fun last => decide (last < filed.serial)) (GV.ComputationOfTime.monthsDeadline noHolidays began 6) =
+  `Option.map (fun last => decide (last < filed.toDay)) (GV.ComputationOfTime.monthsDeadline noHolidays began 6) =
   some true`
   — amended since 1996-06-28 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 1997-05-23 (act): GV 311.016; 1997-06-19 (act): GV 662.001, GV 662.005; 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; and 8 more
@@ -30,7 +30,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 Facts as formalized:
 
 ```lean
--- began : GV.ComputationOfTime.Date
+-- began : Date
 { year := 1996, month := 6, day := 28 }
 ```
 ```lean
@@ -40,11 +40,6 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `ComputationOfTime.Date.valid` | `true` | A date that exists on the calendar. `daysInMonth` (leap years included) is not in the Texas text; (c) presupposes it when it asks whether "there are not that many days in the concluding month". |
-| `ComputationOfTime.Date.serial` | `date 1996 6 28` | The `Day` of a date. `serial_next` proves that the day after a date is the next `Day`. |
-| `ComputationOfTime.Date.next` | `{ year := 1996, month := 6, day := 29 }` | The day after a date. |
-| `ComputationOfTime.Date.after` | `{ year := 1996, month := 7, day := 4 }` | The date `n` calendar days after a date, one `next` at a time. |
-| `ComputationOfTime.Date.ord` | `766684` | A date's place in calendar order: later dates have larger values. Used only to say "not earlier" about two dates. |
 | `ComputationOfTime.def10` | `42` | § 311.005(10): "'Week' means seven consecutive days." A number of weeks, in days. |
 | `ComputationOfTime.def12` | `72` | § 311.005(12): "'Year' means 12 consecutive months." A number of years, in months. Section 311.005 does not define "month". |
 | `ComputationOfTime.c` | `{ year := 1996, month := 12, day := 28 }` | § 311.014(c): "If a number of months is to be computed by counting the months from a particular day, the period ends on the same numerical day in the concluding month as the day of the month from which the computation is begun, unless there are not that many days in the concluding month, in which case the period ends on the last day of that month." |

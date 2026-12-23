@@ -35,22 +35,22 @@ Facts as formalized:
 ```lean
 -- claim : IN.InsurancePromptPayment.Claim
 { surplusLines := false,
-  noticeOfClaim := 735327,
+  noticeOfClaim := date 2013 6 3,
   acknowledged := none,
-  investigationBegun := some 735336,
+  investigationBegun := some date 2013 6 12,
   itemsBelievedRequired := true,
   itemsRequested := none,
   ackInWriting := true,
   ackRecorded := false,
-  allItemsReceived := 735392,
+  allItemsReceived := date 2013 8 7,
   arsonBelieved := false,
   extensionNotice := none,
-  decision := some 735392,
+  decision := some date 2013 8 7,
   accepted := true,
   rejectionStatesReasons := false,
   conditioned := false,
   actPerformed := none,
-  paid := some 736238,
+  paid := some date 2015 12 1,
   foundInvalid := false,
   lifeAdverseClaim := false,
   interpleaded := none,
@@ -75,7 +75,7 @@ TxLaw.Rules.IN.InsurancePromptPayment.OtherStatutes.thisSubchapterCounts
 | `InsurancePromptPayment.s056_c` | `true` | § 542.056(c): "If the insurer rejects the claim, the notice required by Subsection (a) or (b) must state the reasons". **A choice:** (d) is read as moving the day of that notice and nothing else, so reasons are owed in the extended period too; § 542.054 asks for a liberal construction. |
 | `InsurancePromptPayment.s056_c_literal` | `true` | § 542.056(c) on its bare words: reasons are owed only in a notice given within the period of (a) or (b). (d) itself says "accept or reject", not notify. |
 | `InsurancePromptPayment.s056` | `true` | § 542.056 as a whole: a written decision within the period of (a) or (b), or within (d)'s 45 days, with reasons if it is a rejection. |
-| `InsurancePromptPayment.s057_start` | `some 735392` | § 542.057(a)–(b): the date the payment period runs from. (a): "the date notice is made" that the insurer will pay; (b): if payment is conditioned on an act by the claimant, "the date the act is performed" instead, taken as written even if the act came before the notice. `none`: no period is running. |
+| `InsurancePromptPayment.s057_start` | `some date 2013 8 7` | § 542.057(a)–(b): the date the payment period runs from. (a): "the date notice is made" that the insurer will pay; (b): if payment is conditioned on an act by the claimant, "the date the act is performed" instead, taken as written even if the act came before the notice. `none`: no period is running. |
 | `InsurancePromptPayment.s057_c` | `5` | § 542.057(a), (c): "the fifth business day", or for an eligible surplus lines insurer "the 20th business day". |
 | `InsurancePromptPayment.s057` | `false` | § 542.057 as a whole: once a period is running, the claim is paid within it. |
 | `InsurancePromptPayment.s058_a60` | `false` | § 542.058(a), the default: payment is not delayed "for more than 60 days" after the insurer receives all items, statements and forms. |
@@ -107,5 +107,5 @@ Open questions these results assume an answer to:
 - How is § 542.060 interest computed: is the 18 percent "a year" of (a) simple interest like (c)'s, is a year 365 days, and how is a fraction of a cent treated?  
   *Assumed:* Simple interest for both (a) and (c), a 365-day year, fractions of a cent dropped (`interest`, `s060_a`).
 - Under § 542.060(c), interest "accrues beginning on the date the claim was required to be paid": does that day count, and does the day of payment?  
-  *Assumed:* The required day counts and the day of payment does not: `upTo - requiredToBePaid` days (`s060_c`).
+  *Assumed:* The required day counts and the day of payment does not: `daysBetween requiredToBePaid upTo` days (`s060_c`).
 

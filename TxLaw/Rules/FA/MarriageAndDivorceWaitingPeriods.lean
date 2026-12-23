@@ -86,18 +86,11 @@ inductive Origin where
   | otherNation
   deriving DecidableEq, Repr
 
-/-- Days in the year that ends on `d`: 366 when that year holds a 29 February
-(`d` is 29 February or later in a leap year, or earlier than that in the year
-after one), else 365. -/
-def daysInYearEndingOn (d : Day) : Nat :=
-  let (y, m, dd) := d.ymd
-  if isLeapYear (if m < 2 || (m == 2 && dd < 29) then y - 1 else y) then 366 else 365
-
 /-- The day one year before `d`. Gov't Code § 311.005(12): "Year" means 12
 consecutive months; § 311.014(c): a count of months ends on the same
 numerical day, or the last day of the month if it has fewer days. So one year
-before 29 February 2028 is 28 February 2027. -/
-def yearBefore (d : Day) : Day := d.minus (daysInYearEndingOn d)
+before 29 February 2028 is 28 February 2027: Core's `minusYears`. -/
+def yearBefore (d : Day) : Day := minusYears d 1
 
 example : yearBefore (date 2026 3 15) = date 2025 3 15 ∧
     yearBefore (date 2028 2 29) = date 2027 2 28 ∧
@@ -105,7 +98,7 @@ example : yearBefore (date 2026 3 15) = date 2025 3 15 ∧
     yearBefore (date 2029 2 28) = date 2028 2 28 ∧
     yearBefore (date 2029 1 1) = date 2028 1 1 := by decide
 
-theorem yearBefore_le (d : Day) : yearBefore d ≤ d := Nat.sub_le _ _
+theorem yearBefore_le (d : Day) : yearBefore d ≤ d := minusMonths_le d 12
 
 /-- A premarital education course an applicant completed. § 2.013 -/
 structure Course where

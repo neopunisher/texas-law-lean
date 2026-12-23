@@ -11,23 +11,23 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ◌ stale, holds under today's text: The ten-day period from 9 January 1998 runs to 20 January 1998  
-  `GV.ComputationOfTime.daysDeadline holidays filed tenDays = some { year := 1998, month := 1, day := 20 }.serial`
+  `GV.ComputationOfTime.daysDeadline holidays filed tenDays = some { year := 1998, month := 1, day := 20 }.toDay`
   — amended since 1998-01-09 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; 2003-06-20 (act): GV 662.005; 2003-09-01 (act): GV 662.005; and 6 more
 - ◌ stale, holds under today's text: A rendition on 20 January 1998 would have been timely  
-  `Option.any (fun last => decide ({ year := 1998, month := 1, day := 20 }.serial ≤ last))
+  `Option.any (fun last => decide ({ year := 1998, month := 1, day := 20 }.toDay ≤ last))
     (GV.ComputationOfTime.daysDeadline holidays filed tenDays) =
   true`
   — amended since 1998-01-09 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; 2003-06-20 (act): GV 662.005; 2003-09-01 (act): GV 662.005; and 6 more
 - ◌ stale, holds under today's text: The judgment signed 28 January 1998 was outside the ten-day period  
-  `Option.any (fun last => decide ({ year := 1998, month := 1, day := 28 }.serial ≤ last))
+  `Option.any (fun last => decide ({ year := 1998, month := 1, day := 28 }.toDay ≤ last))
     (GV.ComputationOfTime.daysDeadline holidays filed tenDays) =
   false`
   — amended since 1998-01-09 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; 2003-06-20 (act): GV 662.005; 2003-09-01 (act): GV 662.005; and 6 more
 - ◌ stale, holds under today's text: The hearing of 16 January 1998 was within the ten days  
-  `Option.any (fun last => decide ({ year := 1998, month := 1, day := 16 }.serial ≤ last))
+  `Option.any (fun last => decide ({ year := 1998, month := 1, day := 16 }.toDay ≤ last))
     (GV.ComputationOfTime.daysDeadline holidays filed tenDays) =
   true`
   — amended since 1998-01-09 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
@@ -38,7 +38,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 Facts as formalized:
 
 ```lean
--- filed : GV.ComputationOfTime.Date
+-- filed : Date
 { year := 1998, month := 1, day := 9 }
 ```
 ```lean
@@ -52,11 +52,6 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `ComputationOfTime.Date.valid` | `true` | A date that exists on the calendar. `daysInMonth` (leap years included) is not in the Texas text; (c) presupposes it when it asks whether "there are not that many days in the concluding month". |
-| `ComputationOfTime.Date.serial` | `date 1998 1 9` | The `Day` of a date. `serial_next` proves that the day after a date is the next `Day`. |
-| `ComputationOfTime.Date.next` | `{ year := 1998, month := 1, day := 10 }` | The day after a date. |
-| `ComputationOfTime.Date.after` | `{ year := 1998, month := 1, day := 19 }` | The date `n` calendar days after a date, one `next` at a time. |
-| `ComputationOfTime.Date.ord` | `767273` | A date's place in calendar order: later dates have larger values. Used only to say "not earlier" about two dates. |
 | `ComputationOfTime.def10` | `70` | § 311.005(10): "'Week' means seven consecutive days." A number of weeks, in days. |
 | `ComputationOfTime.def12` | `120` | § 311.005(12): "'Year' means 12 consecutive months." A number of years, in months. Section 311.005 does not define "month". |
 | `ComputationOfTime.c` | `{ year := 1998, month := 11, day := 9 }` | § 311.014(c): "If a number of months is to be computed by counting the months from a particular day, the period ends on the same numerical day in the concluding month as the day of the month from which the computation is begun, unless there are not that many days in the concluding month, in which case the period ends on the last day of that month." |

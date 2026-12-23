@@ -533,10 +533,11 @@ structure Retention where
   documentNoLongerRequired : Option Day := none
   deriving Repr
 
-/-- The same calendar day one year later (29 February falls to 1 March). -/
-def firstAnniversary (d : Day) : Day :=
-  let (y, m, dd) := d.ymd
-  date (y + 1) m dd
+/-- "The first anniversary" of a day. **A choice:** Core's `plusYears`, 12 months
+a year (Gov't Code § 311.005(12)) ending as § 311.014(c) ends a count of months,
+which § 311.002 applies to this code. So the anniversary of 29 February is
+28 February. -/
+def firstAnniversary (d : Day) : Day := plusYears d 1
 
 /-- The last day to destroy the identifier under (c)(3), (c-1) and (c-2); it
 must also go "within a reasonable time", which may be sooner. `none` while the

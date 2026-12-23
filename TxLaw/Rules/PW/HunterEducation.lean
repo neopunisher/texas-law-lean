@@ -30,8 +30,7 @@ carry a certificate is not a choice: (d) imposes that duty only "If the
 certificate is so required".
 
 Dates are `Day`s (`date 2025 11 8`). Ages, and "whichever is later", are read
-on a day's year, month and day (`Day.ymd`, `ymdLe`), which is what lets the
-statements about every date of birth be proved.
+on a day's year, month and day (`Date.ofDay`): a birthday is a month and day.
 
 Not modelled: the order of events within one day (a course completed on the
 day of the charge is not "after being charged"); the program's content, instructors, county offerings, gifts and
@@ -45,19 +44,6 @@ This is a reading aid, not legal advice.
 namespace TxLaw.Rules.PW.HunterEducation
 
 /-! ## 1. Types -/
-
-/-- `a` is on or before `b`, each a year, month and day as `Day.ymd` gives them. -/
-def ymdLe (a b : Nat × Nat × Nat) : Bool :=
-  a.1 < b.1 || (a.1 == b.1 && (a.2.1 < b.2.1 || (a.2.1 == b.2.1 && a.2.2 ≤ b.2.2)))
-
-theorem ymdLe_iff (a b : Nat × Nat × Nat) :
-    ymdLe a b = true ↔
-      (a.1 < b.1 ∨ (a.1 = b.1 ∧ (a.2.1 < b.2.1 ∨ (a.2.1 = b.2.1 ∧ a.2.2 ≤ b.2.2)))) := by
-  simp [ymdLe]
-
-/-- The later of two dates ("whichever is later", § 62.014(d)), compared as
-year, month and day. -/
-def later (a b : Day) : Day := if ymdLe a.ymd b.ymd then b else a
 
 /-- What a person hunts with. Whether a device is a firearm under (a)(1) is
 supplied as a fact, not decided here. -/
@@ -171,14 +157,16 @@ structure Case where
 
 /-- **A choice:** a person is `n` years of age on the `n`th anniversary of
 birth (one born February 29 reaches it on March 1 in a common year), not on
-the day before it as under the old common-law rule. The text does not say. -/
+the day before it as under the old common-law rule. The text does not say.
+The birthday is compared as a month and day, so it is not Core's `plusYears`,
+which would put a February 29 birthday on February 28. -/
 def reached (n : Nat) (born on : Day) : Bool :=
-  ymdLe (born.ymd.1 + n, born.ymd.2.1, born.ymd.2.2) on.ymd
+  (Date.mk ((Date.ofDay born).year + n) (Date.ofDay born).month (Date.ofDay born).day).le (Date.ofDay on)
 
 /-- September 1, 1988, named in (d). -/
 def sept1988 : Day := date 1988 9 1
 
-theorem sept1988_ymd : sept1988.ymd = (1988, 9, 1) := by decide
+theorem sept1988_date : Date.ofDay sept1988 = ⟨1988, 9, 1⟩ := by decide +kernel
 
 /-- (a)(2): "'Archery equipment' means a long bow, recurved bow, or compound bow." -/
 def a2 : Weapon → Bool
@@ -193,7 +181,7 @@ def dWeapon (w : Weapon) : Bool := w == .firearm || a2 w || w == .crossbow
 1988, or on the date on which a mandatory hunter education course is
 implemented, whichever is later, are exempt". -/
 def dExempt1988 (prog : Program) (p : Person) : Bool :=
-  reached 17 p.born (later sept1988 prog.implemented)
+  reached 17 p.born (sept1988.later prog.implemented)
 
 /-- (d): "a person under 17 years of age hunting with a person licensed to hunt
 in Texas who is 17 years of age or older is not required to have certification".
@@ -320,40 +308,46 @@ def m (c : Case) : Bool :=
 
 /-- Being 17 on a date is being born on or before the same calendar day 17 years
 earlier. -/
-theorem reached_iff_born_by (born on : Day) (h : 17 ≤ on.ymd.1) :
-    reached 17 born on = ymdLe born.ymd (on.ymd.1 - 17, on.ymd.2.1, on.ymd.2.2) := by
-  rw [Bool.eq_iff_iff, reached, ymdLe_iff, ymdLe_iff]
+theorem reached_iff_born_by (born on : Day) (h : 17 ≤ (Date.ofDay on).year) :
+    reached 17 born on = (Date.ofDay born).le
+      ⟨(Date.ofDay on).year - 17, (Date.ofDay on).month, (Date.ofDay on).day⟩ := by
+  rw [Bool.eq_iff_iff, reached, Date.le_iff, Date.le_iff]
   dsimp only
   omega
+
+/-- `Day`s are ordered as their years, months and days are, in the form `omega` reads. -/
+theorem day_le_iff (a b : Day) : a ≤ b ↔ (Date.ofDay a).le (Date.ofDay b) = true := by
+  rw [Date.ofDay_le_ofDay, decide_eq_true_eq]
 
 /-- "Whichever is later" is the same as being 17 on either date. -/
 theorem later_is_either (prog : Program) (p : Person) :
     dExempt1988 prog p = (reached 17 p.born sept1988 || reached 17 p.born prog.implemented) := by
-  unfold dExempt1988 later
+  unfold dExempt1988 Day.later
   rw [Bool.eq_iff_iff]
-  split <;> rename_i hle <;> rw [ymdLe_iff, sept1988_ymd] at hle <;>
-    simp only [Bool.or_eq_true, reached, ymdLe_iff, sept1988_ymd] at hle ⊢ <;> omega
+  split <;> rename_i hle <;> rw [day_le_iff, Date.le_iff, sept1988_date] at hle <;>
+    simp only [Bool.or_eq_true, reached, Date.le_iff, sept1988_date] at hle ⊢ <;> omega
 
 /-- **The 1988 cutoff.** If the course was implemented on or before September 1,
 1988, the age exemption reaches exactly those born on or before September 1, 1971. -/
-theorem cutoff_1971 (prog : Program) (p : Person)
-    (hi : ymdLe prog.implemented.ymd sept1988.ymd = true) :
-    dExempt1988 prog p = ymdLe p.born.ymd (1971, 9, 1) := by
-  rw [later_is_either, Bool.eq_iff_iff]
-  rw [ymdLe_iff, sept1988_ymd] at hi
-  simp only [Bool.or_eq_true, reached, ymdLe_iff, sept1988_ymd] at hi ⊢
+theorem cutoff_1971 (prog : Program) (p : Person) (hi : prog.implemented ≤ sept1988) :
+    dExempt1988 prog p = decide (p.born ≤ date 1971 9 1) := by
+  have h71 : Date.ofDay (date 1971 9 1) = ⟨1971, 9, 1⟩ := by decide +kernel
+  rw [later_is_either, Bool.eq_iff_iff, decide_eq_true_eq, day_le_iff, h71]
+  rw [day_le_iff, Date.le_iff, sept1988_date] at hi
+  simp only [Bool.or_eq_true, reached, Date.le_iff, sept1988_date] at hi ⊢
   omega
 
 /-- A later implementation date never takes the age exemption away from anyone. -/
 theorem later_implementation_widens (prog : Program) (d : Day) (p : Person)
-    (hd : ymdLe prog.implemented.ymd d.ymd = true) (hx : dExempt1988 prog p = true) :
+    (hd : prog.implemented ≤ d) (hx : dExempt1988 prog p = true) :
     dExempt1988 { prog with implemented := d } p = true := by
   rw [later_is_either] at hx ⊢
+  rw [day_le_iff] at hd
   simp only [Bool.or_eq_true] at hx ⊢
   rcases hx with hx | hx
   · exact Or.inl hx
   · right
-    simp only [reached, ymdLe_iff] at hx hd ⊢
+    simp only [reached, Date.le_iff] at hx hd ⊢
     omega
 
 /-- **The (n) exemptions reach persons too young for the 1988 exemption.** A

@@ -362,15 +362,17 @@ less than two years"; (f)(4) designations three years. Months. -/
 def mrReceiptMonths : Nat := 36
 def mrThumbprintMonths : Nat := 24
 
-/-- Hours since a Monday midnight; the day is `h / 24` and Monday is day 0
-mod 7. A business day is a weekday not in the holiday list. -/
--- unlike Common.isBusinessDay, days are plain Nat counted from a Monday (not `Day`), holidays a list
-def isBizDay (holidays : List Nat) (day : Nat) : Bool := day % 7 < 5 && !holidays.contains day
+/-- § 7-60(a) runs in hours, so it is counted in hours since the midnight that
+begins Core's day 0: `hourOf d h` is hour `h` of day `d`. -/
+def hourOf (d : Day) (h : Nat) : Nat := d.n * 24 + h
 
-/-- Hours from `start` to `stop` that fall on business days. -/
--- counts hours, not days, so not Common.businessDaysBetween
-def bizHours (holidays : List Nat) (start stop : Nat) : Nat :=
-  ((List.range (stop - start)).filter fun i => isBizDay holidays ((start + i) / 24)).length
+/-- The day hour `h` falls on. -/
+def dayOfHour (h : Nat) : Day := ⟨h / 24⟩
+
+/-- Hours from `start` to `stop` that fall on business days (Core's `isBusinessDay`). -/
+-- counts hours, not days, so not Core's businessDaysBetween
+def bizHours (holiday : Holidays) (start stop : Nat) : Nat :=
+  ((List.range (stop - start)).filter fun i => isBusinessDay holiday (dayOfHour (start + i))).length
 
 /-- § 7-60(a): no disposal "for 72 hours after receipt, excluding weekends and
 holidays, provided that the metal recycler shall not be required to keep
@@ -378,8 +380,8 @@ aluminum cans for more than 24 hours" (**A choice:** clock hours, the proviso
 being a cap); (b) no hold for a recorded business to
 business transaction, a seller with a metal recycler or construction-trade
 license or permit, or "tin or household appliances". -/
-def mrHoldOver (holidays : List Nat) (receipt t : Nat) (cans exempt : Bool) : Bool :=
-  exempt || (if cans then receipt + 24 ≤ t else 72 ≤ bizHours holidays receipt t)
+def mrHoldOver (holiday : Holidays) (receipt t : Nat) (cans exempt : Bool) : Bool :=
+  exempt || (if cans then receipt + 24 ≤ t else 72 ≤ bizHours holiday receipt t)
 
 /-- A public transaction, for §§ 7-58(a)(4) and 7-61. -/
 structure Sale where
@@ -489,10 +491,10 @@ def Yard.compliant (y : Yard) : Bool :=
   y.vegetationIn ≤ 9 && y.daysSinceVectorControl ≤ 90
 
 /-- § 7-70(l): purchases from the general public "on Monday through Saturday
-between the hours of 6:00 a.m. and 7:00 p.m." Weekday 0 = Monday; minutes of the
-day. **A choice:** "between" includes both ends. -/
-def publicPurchaseHours (weekday minute : Nat) : Bool :=
-  weekday % 7 < 6 && inWindow (hm 6 0) (hm 19 0) minute
+between the hours of 6:00 a.m. and 7:00 p.m." Minutes of the day. **A choice:**
+"between" includes both ends. -/
+def publicPurchaseHours (d : Day) (minute : Nat) : Bool :=
+  !isSunday d && inWindow (hm 6 0) (hm 19 0) minute
 
 /-- § 7-71(a): grounds for revoking a metal recycler license; (b) on suspension
 of the state registration, public purchases of regulated material stop and the
@@ -887,30 +889,38 @@ theorem request_window_meets_effect (n b : Nat) (h : n < b) :
   · left; simp [h, hb]; omega
   · right; simp [hb]; omega
 
-/-- The § 7-60 hold. Receipt Friday 5 p.m. (day 4, hour 113): Friday gives 7
-business hours, Monday and Tuesday 48, Wednesday 17; the hold ends Wednesday
-5 p.m. (hour 233), not before. The § 7-22 antique hold ends Monday 5 p.m. (hour
-185). -/
+/-- The § 7-60 hold. Receipt Friday, March 6, 2026, 5 p.m.: Friday gives 7
+business hours, Monday and Tuesday 48, Wednesday 17; the hold ends Wednesday,
+March 11, 5 p.m., not before. The § 7-22 antique hold ends Monday 5 p.m. -/
 theorem friday_receipt :
-    mrHoldOver [] 113 232 false false = false ∧ mrHoldOver [] 113 233 false false = true ∧
-    antiqueHoldOver 113 185 = true := by decide
+    let received := hourOf (date 2026 3 6) 17
+    mrHoldOver noHolidays received (hourOf (date 2026 3 11) 16) false false = false ∧
+    mrHoldOver noHolidays received (hourOf (date 2026 3 11) 17) false false = true ∧
+    antiqueHoldOver received (hourOf (date 2026 3 9) 17) = true := by decide +kernel
 
-/-- A Monday holiday (day 7) pushes the end to Thursday 5 p.m. (hour 257). -/
-example : mrHoldOver [7] 113 256 false false = false ∧ mrHoldOver [7] 113 257 false false = true := by
-  decide
+/-- A Monday holiday (March 9) pushes the end to Thursday, March 12, 5 p.m. -/
+example :
+    let hol : Holidays := (· == date 2026 3 9)
+    let received := hourOf (date 2026 3 6) 17
+    mrHoldOver hol received (hourOf (date 2026 3 12) 16) false false = false ∧
+    mrHoldOver hol received (hourOf (date 2026 3 12) 17) false false = true := by
+  decide +kernel
 
-/-- Aluminum cans received Monday 9 a.m. may go Tuesday 9 a.m.; tin at once. -/
-example : mrHoldOver [] 9 32 true false = false ∧ mrHoldOver [] 9 33 true false = true ∧
-    mrHoldOver [] 9 9 false true = true := by decide
+/-- Aluminum cans received Monday, March 2, 9 a.m. may go Tuesday 9 a.m.; tin at once. -/
+example :
+    let received := hourOf (date 2026 3 2) 9
+    mrHoldOver noHolidays received (hourOf (date 2026 3 3) 8) true false = false ∧
+    mrHoldOver noHolidays received (hourOf (date 2026 3 3) 9) true false = true ∧
+    mrHoldOver noHolidays received received false true = true := by decide +kernel
 
 /-- The metal hold never ends before the antique hold: business hours never
 exceed clock hours. -/
-theorem bizHours_le (hol : List Nat) (a b : Nat) : bizHours hol a b ≤ b - a := by
+theorem bizHours_le (hol : Holidays) (a b : Nat) : bizHours hol a b ≤ b - a := by
   unfold bizHours
-  have := List.length_filter_le (fun i => isBizDay hol ((a + i) / 24)) (List.range (b - a))
+  have := List.length_filter_le (fun i => isBusinessDay hol (dayOfHour (a + i))) (List.range (b - a))
   simpa using this
 
-theorem metal_hold_at_least_antique (hol : List Nat) (r t : Nat)
+theorem metal_hold_at_least_antique (hol : Holidays) (r t : Nat)
     (h : mrHoldOver hol r t false false = true) : antiqueHoldOver r t = true := by
   have hb := bizHours_le hol r t
   simp [mrHoldOver, antiqueHoldOver] at *
@@ -972,10 +982,11 @@ example : designationValid 0 11 = true ∧ designationValid 0 12 = false := by d
 example : Yard.compliant ⟨72, 3, 72, 9, 90⟩ = true ∧
     Yard.compliant ⟨72, 3, 73, 9, 90⟩ = false := by decide
 
-/-- Buying from the public at 6:00 a.m. Saturday is lawful; 7:01 p.m. or Sunday
-is not. -/
-example : publicPurchaseHours 5 360 = true ∧ publicPurchaseHours 5 1141 = false ∧
-    publicPurchaseHours 6 600 = false := by decide
+/-- Buying from the public at 6:00 a.m. on Saturday, March 7, 2026 is lawful;
+7:01 p.m. or Sunday is not. -/
+example : publicPurchaseHours (date 2026 3 7) 360 = true ∧
+    publicPurchaseHours (date 2026 3 7) 1141 = false ∧
+    publicPurchaseHours (date 2026 3 8) 600 = false := by decide
 
 /-- § 7-73: 75 of 100 properties commercial and 25 residential meets (3) and (4);
 74 commercial does not. -/

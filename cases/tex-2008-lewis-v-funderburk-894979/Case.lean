@@ -11,17 +11,17 @@ def filed : Day := date 2004 6 1
 #date "the suit was filed (stand-in; not stated)" (date 2004 6 1)
 
 /-- The osteopath's report, served during the extension. -/
-def osteopath : Report := { served := addDays filed 140, author := .other }
+def osteopath : Report := { served := filed.plus 140, author := .other }
 
 /-- The reports on file when the second motion was decided: the thank-you
 letter (no opinion on anything) and the osteopath's report. -/
 def reportsOnFile (d : Day) : List Report :=
-  [{ served := addDays d 100, opinesClaimHasMerit := false, statesStandard := false,
+  [{ served := d.plus 100, opinesClaimHasMerit := false, statesStandard := false,
      statesBreach := false, explainsCausation := false }, osteopath]
 
 #rules ({ claim := { defendant := .physician, duringPatientCare := true },
           filed := filed, reports := reportsOnFile filed,
-          decided := addDays filed 200 } : ReportCase)
+          decided := filed.plus 200 } : ReportCase)
 
 #claim "The denial of the second motion to dismiss may be appealed" :
   denialAppealable true false (!(reportsOnFile filed).isEmpty) = true

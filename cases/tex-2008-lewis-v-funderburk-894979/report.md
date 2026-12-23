@@ -27,7 +27,7 @@ Facts as formalized:
 ```lean
 -- ({ claim := { defendant := .physician, duringPatientCare := true },
           filed := filed, reports := reportsOnFile filed,
-          decided := addDays filed 200 } : ReportCase) : ReportCase
+          decided := filed.plus 200 } : ReportCase) : ReportCase
 (no Repr)
 ```
 

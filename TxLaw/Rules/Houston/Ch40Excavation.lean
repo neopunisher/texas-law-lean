@@ -189,8 +189,8 @@ def siteRecordOk (permitOnSite exhibited noticePosted : Bool) : Bool :=
 def relocationOffense (instructed moved : Bool) : Bool := instructed && !moved
 
 /-- § 40-144(a): "On or before June 1 of each year", a plan for "the five-year
-period commencing on July 1 of that year". Day of the year, 1 January = 1. -/
-def businessPlanTimely (dayOfYear : Nat) : Bool := dayOfYear ≤ 152   -- 1 June, common year
+period commencing on July 1 of that year". -/
+def businessPlanTimely (year : Nat) (filed : Day) : Bool := filed ≤ date year 6 1
 
 /-- The years a plan filed in year `y` covers: 1 July `y` to 30 June `y + 5`. -/
 def planYears (y : Nat) : Nat × Nat := (y, y + 5)

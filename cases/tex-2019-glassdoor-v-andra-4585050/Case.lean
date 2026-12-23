@@ -10,14 +10,14 @@ open TxLaw.Rules.CP.CivilLimitations
 
 #date "the claims accrued (latest possible discovery)" (date 2015 8 31)
 
-def libel : Facts := { claim := { action := .libel }, start := ⟨2015, 8, 31⟩ }
+def libel : Facts := { claim := { action := .libel }, start := date 2015 8 31 }
 
 /-- Business disparagement, placed under § 16.003(a) as the court placed it. -/
 def disparagement : Facts :=
-  { claim := { action := .trespassInjuryToProperty }, start := ⟨2015, 8, 31⟩ }
+  { claim := { action := .trespassInjuryToProperty }, start := date 2015 8 31 }
 
 /-- The day of the decision. -/
-def decided : Date := ⟨2019, 1, 25⟩
+def decided : Day := date 2019 1 25
 
 #rules libel
 #rules disparagement
@@ -30,7 +30,7 @@ def decided : Date := ⟨2019, 1, 25⟩
 
 #claim "Both were barred no later than two years after discovery" :
   [libel, disparagement].all (fun f =>
-    (lastDay f).any (fun d => decide (d ≤ ⟨2017, 8, 31⟩))) = true
+    (lastDay f).any (fun d => decide (d ≤ date 2017 8 31))) = true
 
 #rejected "A potential claim was still open on 25 January 2019" :
   [libel, disparagement].any (fun f =>

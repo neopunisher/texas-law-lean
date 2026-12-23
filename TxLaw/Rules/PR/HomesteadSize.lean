@@ -460,60 +460,27 @@ example : s41001aBurial true (some .purchaseMoney) = true ∧
 /-! ### Sale proceeds, § 41.001(c) with Gov't Code § 311.014(c)
 
 `plusMonths` works on a day's year, month and day. The two statements about
-every sale date (`addMonths_valid`, `period_ends_after_sale`) are made on that
-arithmetic, written out here as `addMonths` over a year-month-day `Date`, with
-`plusMonths_is_addMonths` tying the two together. -/
+every sale date (`plusMonths_valid`, `period_ends_after_sale`) are made on that
+arithmetic, Core's `Date.plusMonths`; Core's `plusMonths_eq` ties the two
+together. -/
 
-/-- A year, month and day, as `Day.ymd` gives them. -/
-structure Date where
-  y : Nat
-  m : Nat
-  d : Nat
-  deriving DecidableEq, Repr
+/-- Six months on without § 311.014(c)'s last-day rule: the same day number,
+whether or not the month has it. Not a private copy of `Date.plusMonths` but
+the reading § 311.014(c) displaces. -/
+def plusMonthsNaive (t : Date) (k : Nat) : Date :=
+  { t.plusMonths k with day := t.day }
 
-def Date.valid (t : Date) : Bool := 1 ≤ t.m && t.m ≤ 12 && 1 ≤ t.d && t.d ≤ daysInMonth t.y t.m
-
-/-- Order on valid dates. -/
-def Date.key (t : Date) : Nat := (t.y * 12 + (t.m - 1)) * 32 + t.d
-
-/-- Gov't Code § 311.014(c) on year, month and day: what `plusMonths` computes. -/
-def addMonths (t : Date) (k : Nat) : Date :=
-  let i := t.y * 12 + (t.m - 1) + k
-  let y := i / 12
-  let m := i % 12 + 1
-  { y, m, d := min t.d (daysInMonth y m) }
-
-/-- The same, without § 311.014(c)'s last-day rule. -/
-def addMonthsNaive (t : Date) (k : Nat) : Date :=
-  let i := t.y * 12 + (t.m - 1) + k
-  { y := i / 12, m := i % 12 + 1, d := t.d }
-
-/-- `plusMonths` is `addMonths` on the day's year, month and day. -/
-theorem plusMonths_is_addMonths (x : Day) (k : Nat) :
-    plusMonths x k =
-      (let t := addMonths ⟨x.ymd.1, x.ymd.2.1, x.ymd.2.2⟩ k; date t.y t.m t.d) := rfl
-
-theorem daysInMonth_bounds (y m : Nat) : 28 ≤ daysInMonth y m ∧ daysInMonth y m ≤ 31 := by
-  unfold daysInMonth
-  repeat' split
-  all_goals omega
-
-/-- The period § 311.014(c) computes always ends on a real date. -/
-theorem addMonths_valid (t : Date) (k : Nat) (ht : t.valid = true) :
-    (addMonths t k).valid = true := by
-  have hm : (addMonths t k).m = (t.y * 12 + (t.m - 1) + k) % 12 + 1 := rfl
-  have hd : (addMonths t k).d = min t.d (daysInMonth (addMonths t k).y (addMonths t k).m) := rfl
-  have h28 := (daysInMonth_bounds (addMonths t k).y (addMonths t k).m).1
-  simp only [Date.valid, Bool.and_eq_true, decide_eq_true_eq] at *
-  rw [hd]
-  refine ⟨⟨⟨by omega, by omega⟩, by omega⟩, Nat.min_le_right _ _⟩
+/-- The period § 311.014(c) computes always ends on a real date, in no earlier year. -/
+theorem plusMonths_valid (t : Date) (k : Nat) (ht : t.valid = true) :
+    (t.plusMonths k).valid = true ∧ t.year ≤ (t.plusMonths k).year := by
+  refine ⟨Date.plusMonths_valid k ((Date.valid_iff t).mp ht).2.2.1, ?_⟩
+  simp only [Date.plusMonths, Date.monthIndex]; omega
 
 /-- The protection always outlasts the day of sale. -/
-theorem period_ends_after_sale (t : Date) (ht : t.valid = true) :
-    t.key < (addMonths t 6).key := by
-  simp only [Date.valid, Bool.and_eq_true, decide_eq_true_eq] at ht
-  have h31 := (daysInMonth_bounds t.y t.m).2
-  simp only [Date.key, addMonths]
+theorem period_ends_after_sale (t : Date) (ht : t.valid = true) : t < t.plusMonths 6 := by
+  rw [Date.valid_iff] at ht
+  rw [Date.lt_def]
+  simp only [Date.plusMonths, Date.monthIndex]
   omega
 
 /-- **§ 41.001(c) alone does not say when six months after August 31 ends**:
@@ -521,8 +488,8 @@ the same day six months later, "February 31", is not a date. § 311.014(c)
 resolves it (the last day of February), so this is a rule of construction at
 work, not a gap. -/
 theorem naive_six_months_is_not_a_date :
-    (addMonthsNaive ⟨2025, 8, 31⟩ 6).valid = false ∧
-    addMonths ⟨2025, 8, 31⟩ 6 = ⟨2026, 2, 28⟩ ∧
+    (plusMonthsNaive ⟨2025, 8, 31⟩ 6).valid = false ∧
+    Date.plusMonths ⟨2025, 8, 31⟩ 6 = ⟨2026, 2, 28⟩ ∧
     plusMonths (date 2025 8 31) 6 = date 2026 2 28 := by decide
 
 -- Across a year end: sold November 15, 2025, protected through May 15, 2026 but not May 16.

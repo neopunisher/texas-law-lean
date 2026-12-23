@@ -10,9 +10,9 @@ namespace Cases.C2829379
 #date "the fraud was discoverable at the latest (October 1982)" (date 1982 10 31)
 
 def fraud : CP.CivilLimitations.Facts :=
-  { claim := { action := .fraud }, start := ⟨1982, 10, 31⟩ }
+  { claim := { action := .fraud }, start := date 1982 10 31 }
 
-def intervened : CP.CivilLimitations.Date := ⟨2001, 1, 1⟩
+def intervened : Day := date 2001 1 1
 
 #rules fraud
 

@@ -8,7 +8,7 @@ posted (§ 551.043(a)), and the one-hour emergency exception (§ 551.045).
 Written from the official text as downloaded (current through the 89th
 Legislature, 2025, whose § 551.043(a) counts "three business days"):
 
-1. **Types** – days as numbers, and the facts each section asks about.
+1. **Types** – the facts each section asks about.
 2. **The text, clause by clause** – one definition per subdivision.
 3. **Statements and proofs** – what follows from the text as written.
 
@@ -44,25 +44,13 @@ namespace TxLaw.Rules.GV.OpenMeetingsNotice
 
 /-! ## 1. Types -/
 
-/-- A day, as a whole number. Consecutive days have consecutive numbers, and
-`n % 7 = 0` is a Monday (… `5` a Saturday, `6` a Sunday): the numbering used in
-`TxLaw.Rules.GV.ComputationOfTime`. -/
-local notation "Day" => Nat
-
-/-- "a Saturday", as in § 311.014(b). -/
-def isSaturday (d : Day) : Bool := d % 7 == 5
-
-/-- "Sunday", as in § 311.014(b). -/
-def isSunday (d : Day) : Bool := d % 7 == 6
-
 /-- A business day, given a holiday calendar: not a Saturday, a Sunday or a
 holiday, the three kinds of day § 311.014(b) passes over.
 
 **A choice:** chapter 551 does not define "business day". This takes the
 ordinary sense and leaves `holiday` to the caller. The general results below
 hold for any calendar `business`, so they do not depend on this one. -/
-def businessDay (holiday : Day → Bool) (d : Day) : Bool :=
-  !(isSaturday d || isSunday d || holiday d)
+abbrev businessDay (holiday : Holidays) : Day → Bool := isBusinessDay holiday
 
 /-- What § 551.041 requires a notice to be and to state. -/
 structure Notice where
@@ -168,7 +156,7 @@ def onOrdinaryNotice (m : Matter) : Bool := m.noticeGiven
 /-- How many of the `n` days after `start` are business days. -/
 def businessDaysAfter (business : Day → Bool) (start : Day) : Nat → Nat
   | 0 => 0
-  | n + 1 => businessDaysAfter business start n + (if business (start + n + 1) then 1 else 0)
+  | n + 1 => businessDaysAfter business start n + (if business (start.plus (n + 1)) then 1 else 0)
 
 /-- § 551.043(a), time: posted "for at least three business days before the
 scheduled date of the meeting". The business days counted are those strictly
@@ -186,14 +174,14 @@ not been posted "for" that whole business day, and because it is the cautious
 reading: whatever it accepts the other reading accepts too
 (`aTime_le_countingPostingDay`). -/
 def aTime (business : Day → Bool) (posted meeting : Day) : Bool :=
-  3 ≤ businessDaysAfter business posted (meeting - posted - 1)
+  3 ≤ businessDaysAfter business posted (daysBetween posted meeting - 1)
 
 /-- The other reading of § 551.043(a), § 311.014(a) applied counting back from
 the meeting date: a posting day that is itself a business day counts as the
 first of the three. See `posting_day_reading_matters`. -/
 def aTimeCountingPostingDay (business : Day → Bool) (posted meeting : Day) : Bool :=
   posted < meeting &&
-    3 ≤ businessDaysAfter business posted (meeting - posted - 1) + (if business posted then 1 else 0)
+    3 ≤ businessDaysAfter business posted (daysBetween posted meeting - 1) + (if business posted then 1 else 0)
 
 /-- § 551.045(e): the sudden relocation "is considered a reasonably
 unforeseeable situation for a reasonable period immediately following". -/
@@ -297,16 +285,16 @@ def cites : List (Code × String) :=
 
 /-- Counting lemma: one more business day than `k` means a business day with
 `k` business days before it. -/
-theorem after_succ_le_iff (business : Day → Bool) (d k n : Nat) :
+theorem after_succ_le_iff (business : Day → Bool) (d : Day) (k n : Nat) :
     k + 1 ≤ businessDaysAfter business d n ↔
-      ∃ j, j < n ∧ business (d + j + 1) = true ∧ k ≤ businessDaysAfter business d j := by
+      ∃ j, j < n ∧ business (d.plus (j + 1)) = true ∧ k ≤ businessDaysAfter business d j := by
   induction n with
   | zero => simp [businessDaysAfter]
   | succ n ih =>
     simp only [businessDaysAfter]
     constructor
     · intro h
-      by_cases hb : business (d + n + 1) = true
+      by_cases hb : business (d.plus (n + 1)) = true
       · by_cases hk : k ≤ businessDaysAfter business d n
         · exact ⟨n, by omega, hb, hk⟩
         · simp [hb] at h; omega
@@ -321,7 +309,7 @@ theorem after_succ_le_iff (business : Day → Bool) (d k n : Nat) :
 
 /-- **A posting is in time exactly when three business days lie strictly
 between the posting date and the meeting date**, whatever the calendar. -/
-theorem a_iff_three_business_days (business : Day → Bool) (posted meeting : Nat) :
+theorem a_iff_three_business_days (business : Day → Bool) (posted meeting : Day) :
     aTime business posted meeting = true ↔
       ∃ d₁ d₂ d₃, posted < d₁ ∧ d₁ < d₂ ∧ d₂ < d₃ ∧ d₃ < meeting ∧
         business d₁ = true ∧ business d₂ = true ∧ business d₃ = true := by
@@ -331,132 +319,150 @@ theorem a_iff_three_business_days (business : Day → Bool) (posted meeting : Na
     have ⟨j₃, h₃, b₃, c₃⟩ := (after_succ_le_iff business posted 2 _).mp h
     have ⟨j₂, h₂, b₂, c₂⟩ := (after_succ_le_iff business posted 1 _).mp c₃
     have ⟨j₁, h₁, b₁, _⟩ := (after_succ_le_iff business posted 0 _).mp c₂
-    exact ⟨posted + j₁ + 1, posted + j₂ + 1, posted + j₃ + 1, by omega, by omega, by omega,
-      by omega, b₁, b₂, b₃⟩
+    have lt : ∀ {i j}, i < j → posted.plus (i + 1) < posted.plus (j + 1) := fun h =>
+      Nat.add_lt_add_left (Nat.succ_lt_succ h) _
+    refine ⟨posted.plus (j₁ + 1), posted.plus (j₂ + 1), posted.plus (j₃ + 1),
+      Nat.lt_add_of_pos_right (Nat.succ_pos _), lt h₁, lt h₂, ?_, b₁, b₂, b₃⟩
+    simp only [daysBetween] at h₃
+    simp only [Day.lt_def, Day.plus]
+    omega
   · rintro ⟨d₁, d₂, d₃, h₀, h₁, h₂, h₃, b₁, b₂, b₃⟩
-    have e : ∀ x, posted < x → posted + (x - posted - 1) + 1 = x := fun x hx => by omega
-    have c₁ := (after_succ_le_iff business posted 0 (d₂ - posted - 1)).mpr
-      ⟨d₁ - posted - 1, by omega, by rw [e d₁ h₀]; exact b₁, Nat.zero_le _⟩
-    have c₂ := (after_succ_le_iff business posted 1 (d₃ - posted - 1)).mpr
-      ⟨d₂ - posted - 1, by omega, by rw [e d₂ (by omega)]; exact b₂, c₁⟩
-    exact (after_succ_le_iff business posted 2 (meeting - posted - 1)).mpr
-      ⟨d₃ - posted - 1, by omega, by rw [e d₃ (by omega)]; exact b₃, c₂⟩
+    simp only [Day.lt_def] at h₀ h₁ h₂ h₃
+    have e : ∀ x : Day, posted.n < x.n → posted.plus (daysBetween posted x - 1 + 1) = x :=
+      fun x hx => congrArg LawCore.Day.mk (by simp only [daysBetween]; omega)
+    have c₁ := (after_succ_le_iff business posted 0 (daysBetween posted d₂ - 1)).mpr
+      ⟨daysBetween posted d₁ - 1, by simp only [daysBetween]; omega, by rw [e d₁ h₀]; exact b₁,
+        Nat.zero_le _⟩
+    have c₂ := (after_succ_le_iff business posted 1 (daysBetween posted d₃ - 1)).mpr
+      ⟨daysBetween posted d₂ - 1, by simp only [daysBetween]; omega,
+        by rw [e d₂ (by omega)]; exact b₂, c₁⟩
+    exact (after_succ_le_iff business posted 2 (daysBetween posted meeting - 1)).mpr
+      ⟨daysBetween posted d₃ - 1, by simp only [daysBetween]; omega,
+        by rw [e d₃ (by omega)]; exact b₃, c₂⟩
 
 /-- Whatever the calendar, the meeting is at least four days after the posting
 date: three whole days must lie between them. -/
-theorem a_needs_four_days (business : Day → Bool) (posted meeting : Nat)
-    (h : aTime business posted meeting = true) : posted + 4 ≤ meeting := by
+theorem a_needs_four_days (business : Day → Bool) (posted meeting : Day)
+    (h : aTime business posted meeting = true) : posted.plus 4 ≤ meeting := by
   have ⟨d₁, d₂, d₃, _, _, _, _, _⟩ := (a_iff_three_business_days business posted meeting).mp h
+  simp only [Day.le_def, Day.lt_def, Day.plus] at *
   omega
 
 /-- Posting earlier, or meeting later, never turns a sufficient posting into
 an insufficient one. -/
-theorem a_monotone (business : Day → Bool) (p p' m m' : Nat) (hp : p' ≤ p) (hm : m ≤ m')
+theorem a_monotone (business : Day → Bool) (p p' m m' : Day) (hp : p' ≤ p) (hm : m ≤ m')
     (h : aTime business p m = true) : aTime business p' m' = true := by
   have ⟨d₁, d₂, d₃, h₀, h₁, h₂, h₃, hb⟩ := (a_iff_three_business_days business p m).mp h
   exact (a_iff_three_business_days business p' m').mpr
-    ⟨d₁, d₂, d₃, by omega, h₁, h₂, by omega, hb⟩
+    ⟨d₁, d₂, d₃, Nat.lt_of_le_of_lt hp h₀, h₁, h₂, Nat.lt_of_lt_of_le h₃ hm, hb⟩
 
 /-- If the day after posting is not a business day, posting a day later would
 have done exactly as well. -/
-theorem day_after_posting_not_business (business : Day → Bool) (p m : Nat)
-    (h : business (p + 1) = false) : aTime business (p + 1) m = aTime business p m := by
+theorem day_after_posting_not_business (business : Day → Bool) (p m : Day)
+    (h : business (p.plus 1) = false) : aTime business (p.plus 1) m = aTime business p m := by
   rw [Bool.eq_iff_iff]
   constructor
-  · exact a_monotone business (p + 1) p m m (by omega) (Nat.le_refl _)
+  · exact a_monotone business (p.plus 1) p m m (Nat.le_succ _) (Nat.le_refl _)
   · intro ht
     have ⟨d₁, d₂, d₃, h₀, h₁, h₂, h₃, b₁, hb⟩ := (a_iff_three_business_days business p m).mp ht
-    have hne : d₁ ≠ p + 1 := fun heq => by rw [heq, h] at b₁; cases b₁
-    exact (a_iff_three_business_days business (p + 1) m).mpr
-      ⟨d₁, d₂, d₃, by omega, h₁, h₂, h₃, b₁, hb⟩
+    have hne : d₁ ≠ p.plus 1 := fun heq => by rw [heq, h] at b₁; cases b₁
+    have hlt : p.plus 1 < d₁ := Nat.lt_of_le_of_ne h₀ fun heq =>
+      hne (congrArg LawCore.Day.mk heq.symm)
+    exact (a_iff_three_business_days business (p.plus 1) m).mpr
+      ⟨d₁, d₂, d₃, hlt, h₁, h₂, h₃, b₁, hb⟩
 
 /-- **Weekend days never count** (under the forward count chosen in `aTime`).
 Under any holiday calendar, a notice posted on Saturday or on Sunday stands
 exactly where one posted on the Friday before stands, for every meeting date.
 This depends on that choice: see `weekend_posting_under_other_reading`. -/
-theorem weekend_days_never_count (holiday : Day → Bool) (friday meeting : Nat)
-    (h : friday % 7 = 4) :
-    aTime (businessDay holiday) (friday + 1) meeting = aTime (businessDay holiday) friday meeting ∧
-    aTime (businessDay holiday) (friday + 2) meeting = aTime (businessDay holiday) friday meeting := by
-  have hsat : businessDay holiday (friday + 1) = false := by
-    have : (friday + 1) % 7 = 5 := by omega
-    simp [businessDay, isSaturday, this]
-  have hsun : businessDay holiday (friday + 1 + 1) = false := by
-    have : (friday + 1 + 1) % 7 = 6 := by omega
-    simp [businessDay, isSunday, this]
+theorem weekend_days_never_count (holiday : Day → Bool) (friday meeting : Day)
+    (h : friday.weekday = 4) :
+    aTime (businessDay holiday) (friday.plus 1) meeting = aTime (businessDay holiday) friday meeting ∧
+    aTime (businessDay holiday) (friday.plus 2) meeting = aTime (businessDay holiday) friday meeting := by
+  have hsat : businessDay holiday (friday.plus 1) = false := by
+    simp [isBusinessDay, isWeekend, weekday_plus, h]
+  have hsun : businessDay holiday ((friday.plus 1).plus 1) = false := by
+    simp [isBusinessDay, isWeekend, weekday_plus, h]
   have e₁ := day_after_posting_not_business (businessDay holiday) friday meeting hsat
-  have e₂ := day_after_posting_not_business (businessDay holiday) (friday + 1) meeting hsun
+  have e₂ := day_after_posting_not_business (businessDay holiday) (friday.plus 1) meeting hsun
   exact ⟨e₁, e₂.trans e₁⟩
 
 /-- No holidays near the dates in question: Monday to Friday are business days. -/
-def weekdays : Nat → Bool := businessDay fun _ => false
+def weekdays : Day → Bool := businessDay noHolidays
 
 /-- **The deadline two ways.** With no holiday in the way, counting business
 days agrees with a table by weekday of posting: the meeting may be four days on
 from a Monday, Tuesday or Sunday posting, five from a Saturday, six from a
 Wednesday, Thursday or Friday. -/
-theorem no_holidays_deadline (posted meeting : Nat) :
+theorem no_holidays_deadline (posted meeting : Day) :
     aTime weekdays posted meeting = true ↔
-      posted + (if posted % 7 ≤ 1 ∨ posted % 7 = 6 then 4
-        else if posted % 7 = 5 then 5 else 6) ≤ meeting := by
-  have key : ∃ g, (if posted % 7 ≤ 1 ∨ posted % 7 = 6 then 4
-        else if posted % 7 = 5 then 5 else 6) = g ∧
-      aTime weekdays posted (posted + g) = true ∧ aTime weekdays posted (posted + g - 1) = false := by
-    have h : posted % 7 = 0 ∨ posted % 7 = 1 ∨ posted % 7 = 2 ∨ posted % 7 = 3 ∨ posted % 7 = 4
-        ∨ posted % 7 = 5 ∨ posted % 7 = 6 := by omega
-    have m : ∀ k, (posted + k) % 7 = (posted % 7 + k) % 7 := fun k => by omega
+      posted.plus (if posted.weekday ≤ 1 ∨ posted.weekday = 6 then 4
+        else if posted.weekday = 5 then 5 else 6) ≤ meeting := by
+  have key : ∃ g, (if posted.weekday ≤ 1 ∨ posted.weekday = 6 then 4
+        else if posted.weekday = 5 then 5 else 6) = g ∧
+      aTime weekdays posted (posted.plus g) = true ∧
+      aTime weekdays posted ((posted.plus g).minus 1) = false := by
+    have h7 : posted.weekday < 7 := Nat.mod_lt _ (by decide)
+    have h : posted.weekday = 0 ∨ posted.weekday = 1 ∨ posted.weekday = 2 ∨ posted.weekday = 3
+        ∨ posted.weekday = 4 ∨ posted.weekday = 5 ∨ posted.weekday = 6 := by omega
+    have e : ∀ k, daysBetween posted (posted.plus k) = k := fun k => by
+      simp only [daysBetween, Day.plus]; omega
+    have e' : ∀ k, daysBetween posted ((posted.plus k).minus 1) = k - 1 := fun k => by
+      simp only [daysBetween, Day.plus, Day.minus]; omega
     rcases h with h | h | h | h | h | h | h <;>
-      simp [aTime, weekdays, businessDaysAfter, businessDay, isSaturday, isSunday,
-        Nat.add_assoc, m, h]
+      simp [aTime, weekdays, businessDaysAfter, isBusinessDay, isWeekend, noHolidays,
+        weekday_plus, e, e', h]
   obtain ⟨g, hg, hgood, hbad⟩ := key
   rw [hg]
   constructor
   · intro ht
-    cases Nat.lt_or_ge meeting (posted + g) with
+    cases Nat.lt_or_ge meeting.n (posted.plus g).n with
     | inr h' => exact h'
     | inl h' =>
-      have := a_monotone weekdays posted posted meeting (posted + g - 1) (Nat.le_refl _)
-        (by omega) ht
+      have := a_monotone weekdays posted posted meeting ((posted.plus g).minus 1) (Nat.le_refl _)
+        (Nat.le_sub_one_of_lt h') ht
       rw [hbad] at this
       cases this
   · exact fun h' => a_monotone weekdays posted posted _ meeting (Nat.le_refl _) h' hgood
 
 /-- **The text does not say whether the day of posting counts, and § 311.014(a)
-gives either answer.** A notice posted on a Monday (day 0) for a Thursday
-meeting (day 3). Counting forward from posting, § 311.014(a) excludes Monday,
+gives either answer.** A notice posted on Monday, 7 December 2026 for a meeting
+that Thursday. Counting forward from posting, § 311.014(a) excludes Monday,
 leaving Tuesday and Wednesday: two business days, late. Counting back from the
 scheduled date, it excludes Thursday and includes the last day reached:
 Wednesday, Tuesday, Monday, three business days, in time. `aTime` takes the
 forward count as a marked choice. -/
 theorem posting_day_reading_matters :
-    aTime weekdays 0 3 = false ∧ aTimeCountingPostingDay weekdays 0 3 = true := by decide
+    aTime weekdays (date 2026 12 7) (date 2026 12 10) = false ∧
+    aTimeCountingPostingDay weekdays (date 2026 12 7) (date 2026 12 10) = true := by decide
 
 /-- The chosen reading is the cautious one: a posting in time under `aTime` is
 in time under the backward count as well, for any calendar. -/
-theorem aTime_le_countingPostingDay (business : Day → Bool) (p m : Nat)
+theorem aTime_le_countingPostingDay (business : Day → Bool) (p m : Day)
     (h : aTime business p m = true) : aTimeCountingPostingDay business p m = true := by
   have h4 := a_needs_four_days business p m h
   simp only [aTime, decide_eq_true_eq] at h
   simp only [aTimeCountingPostingDay, Bool.and_eq_true, decide_eq_true_eq]
   constructor
-  · omega
+  · exact Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (by decide)) h4
   · split <;> omega
 
 /-- Under the backward count, `weekend_days_never_count` fails: a Friday
-posting (day 4) is in time for the Wednesday after (day 9), counting Friday,
-Monday and Tuesday, but a Saturday posting is not. -/
+posting (11 December 2026) is in time for the Wednesday after (the 16th),
+counting Friday, Monday and Tuesday, but a Saturday posting is not. -/
 theorem weekend_posting_under_other_reading :
-    aTimeCountingPostingDay weekdays 4 9 = true ∧
-    aTimeCountingPostingDay weekdays 5 9 = false := by decide
+    aTimeCountingPostingDay weekdays (date 2026 12 11) (date 2026 12 16) = true ∧
+    aTimeCountingPostingDay weekdays (date 2026 12 12) (date 2026 12 16) = false := by decide
 
-/-- Christmas week 2026, day 0 being Monday, 21 December, with the legal
-holidays of § 662.021: of that week, only 25 December (day 4). -/
-def legalHolidays662 (d : Nat) : Bool := d == 4
+/-- Christmas week 2026 (Monday is 21 December), with the legal holidays of
+§ 662.021: of that week, only 25 December. -/
+def legalHolidays662 : Holidays := fun d => d == date 2026 12 25
 
 /-- The same week if a business day also excludes every state holiday, as
-§ 552.0031(a)(3) provides for chapter 552: 24, 25 and 26 December (days 3–5),
+§ 552.0031(a)(3) provides for chapter 552: 24, 25 and 26 December,
 § 662.003(a)(9), (b)(7), (b)(8). -/
-def allStateHolidays (d : Nat) : Bool := d == 3 || d == 4 || d == 5
+def allStateHolidays : Holidays := fun d =>
+  d == date 2026 12 24 || d == date 2026 12 25 || d == date 2026 12 26
 
 /-- **Chapter 551 does not define "business day", and the answer turns on it.**
 A notice posted Monday, 21 December 2026 for a meeting on Monday, 28 December
@@ -464,8 +470,8 @@ is in time if Thursday the 24th is a business day and late if it is not.
 § 552.0031 would make it a holiday, but that definition is limited to
 chapter 552; § 662.021 does not list it as a legal holiday. -/
 theorem business_day_reading_matters :
-    aTime (businessDay legalHolidays662) 0 7 = true ∧
-    aTime (businessDay allStateHolidays) 0 7 = false := by decide
+    aTime (businessDay legalHolidays662) (date 2026 12 21) (date 2026 12 28) = true ∧
+    aTime (businessDay allStateHolidays) (date 2026 12 21) (date 2026 12 28) = false := by decide
 
 /-! ### § 551.045: the emergency exception -/
 
@@ -506,15 +512,18 @@ example : a_1 { kind := .supplemental, minutesPosted := 60, identifiesEmergency 
 
 -- A notice missing the hour does not meet § 551.041.
 example : s041 { hour := false } = false := by decide
--- For a Monday meeting (day 7), a notice posted the Tuesday before (day 1) is
+-- For a meeting on Monday, 14 December 2026, a notice posted the Tuesday before (the 8th) is
 -- in time: Wednesday, Thursday, Friday. One posted on Wednesday is not.
-example : aTime weekdays 1 7 = true ∧ aTime weekdays 2 7 = false := by decide
--- Thanksgiving week 2026 (day 0 is Monday, 23 November; Thursday and Friday
--- are legal holidays, § 662.003(a)(8), (b)(6)): posted Monday, the three
--- business days are Tuesday, Wednesday and the next Monday, so Tuesday,
--- 1 December (day 8) is the first good meeting date.
-example : aTime (businessDay fun d => d == 3 || d == 4) 0 7 = false
-    ∧ aTime (businessDay fun d => d == 3 || d == 4) 0 8 = true := by decide
+example : aTime weekdays (date 2026 12 8) (date 2026 12 14) = true ∧
+    aTime weekdays (date 2026 12 9) (date 2026 12 14) = false := by decide
+-- Thanksgiving week 2026 (Thursday, 26 November and the Friday after are legal
+-- holidays, § 662.003(a)(8), (b)(6)): posted Monday the 23rd, the three business
+-- days are Tuesday, Wednesday and the next Monday, so Tuesday, 1 December is the
+-- first good meeting date.
+example :
+    let holidays : Holidays := fun d => d == date 2026 11 26 || d == date 2026 11 27
+    aTime (businessDay holidays) (date 2026 11 23) (date 2026 11 30) = false
+    ∧ aTime (businessDay holidays) (date 2026 11 23) (date 2026 12 1) = true := by decide
 -- A listed event with no need for immediate action is not an emergency.
 example : b { listed := some .failure } = false := by decide
 

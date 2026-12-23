@@ -9,13 +9,13 @@ namespace Cases.C9407415
 #date "the claims accrued (latest, June 2010)" (date 2010 6 30)
 
 def negligence : CP.CivilLimitations.Facts :=
-  { claim := { action := .trespassInjuryToProperty }, start := ⟨2010, 6, 30⟩ }
+  { claim := { action := .trespassInjuryToProperty }, start := date 2010 6 30 }
 
 def contract : CP.CivilLimitations.Facts :=
-  { claim := { action := .otherWithoutExpressPeriod }, start := ⟨2010, 6, 30⟩ }
+  { claim := { action := .otherWithoutExpressPeriod }, start := date 2010 6 30 }
 
 /-- The second suit (the "2018 petition"), earliest day of 2018. -/
-def refiled : CP.CivilLimitations.Date := ⟨2018, 1, 1⟩
+def refiled : Day := date 2018 1 1
 
 #rules negligence
 #rules contract

@@ -17,7 +17,7 @@ def pestControl : SafetyFacts :=
 def reed (d : Day) : ReportCase :=
   { claim := { defendant := .healthCareProvider, duringPatientCare := true,
                safety := pestControl },
-    filed := d, reports := [], decided := addDays d 200 }
+    filed := d, reports := [], decided := d.plus 200 }
 
 #rules (reed filed)
 

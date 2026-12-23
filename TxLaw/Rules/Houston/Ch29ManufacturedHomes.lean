@@ -438,41 +438,48 @@ def mayReconnect (replaced finalizedHere electrical permit safeOnInspection : Bo
 
 /-! ### § 29-38(a): 48 hours, without weekends and holidays
 
-Hours are counted from midnight beginning a Monday: hour `h` falls on day
-`h / 24`, and day `d` is a weekday when `d % 7 < 5`. -/
+§ 29-38(a) runs in hours, so it is counted in hours since the midnight that
+begins Core's day 0; the day an hour falls on is a Core `Day`. -/
+
+/-- Hour `h` of day `d`. -/
+def hourOf (d : Day) (h : Nat) : Nat := d.n * 24 + h
 
 /-- § 29-38(a): "Saturdays, Sundays and holidays observed by closure of city
 offices are excepted in calculating the said period." An hour counts if its day
-is a weekday and not a listed holiday. -/
--- unlike Common.isBusinessDay, counts hours, on day numbers that start on a Monday.
-def countsHour (holidays : List Nat) (h : Nat) : Bool :=
-  decide ((h / 24) % 7 < 5) && !holidays.contains (h / 24)
+is a weekday and not a holiday (Core's `isBusinessDay`). -/
+def countsHour (holiday : Holidays) (h : Nat) : Bool := isBusinessDay holiday ⟨h / 24⟩
 
 /-- The hour at which `need` counted hours have run from `start` (fuel bounds the search). -/
-def runHours (holidays : List Nat) : Nat → Nat → Nat → Nat
+def runHours (holiday : Holidays) : Nat → Nat → Nat → Nat
   | 0, h, _ => h
   | _ + 1, h, 0 => h
   | fuel + 1, h, need + 1 =>
-    if countsHour holidays h then runHours holidays fuel (h + 1) need
-    else runHours holidays fuel (h + 1) (need + 1)
+    if countsHour holiday h then runHours holiday fuel (h + 1) need
+    else runHours holiday fuel (h + 1) (need + 1)
 
 /-- § 29-38(a): "For manufactured homes placed or replaced within manufactured
 home parks and manufactured home subdivisions", the application "must be made
 within 48 hours from the time of placement or replacement" (elsewhere § 29-38(b)
 puts the application before placement); § 29-61(b) uses the same rule for a
 certificate of compliance. -/
-def deadline48 (holidays : List Nat) (placedAt : Nat) : Nat := runHours holidays 500 placedAt 48
+def deadline48 (holiday : Holidays) (placedAt : Nat) : Nat := runHours holiday 500 placedAt 48
 
-/-- Placed Monday 9 a.m.: due Wednesday 9 a.m. -/
-example : deadline48 [] 9 = 2 * 24 + 9 := by decide
-/-- Placed Friday 3 p.m.: due Tuesday 3 p.m. -/
-example : deadline48 [] (4 * 24 + 15) = 8 * 24 + 15 := by decide
-/-- Placed Saturday 10 a.m.: the clock starts Monday, due at the midnight ending Tuesday. -/
-example : deadline48 [] (5 * 24 + 10) = 9 * 24 := by decide
+/-- Placed Monday, March 2, 2026, 9 a.m.: due Wednesday, March 4, 9 a.m. -/
+example : deadline48 noHolidays (hourOf (date 2026 3 2) 9) = hourOf (date 2026 3 4) 9 := by
+  decide +kernel
+/-- Placed Friday, March 6, 3 p.m.: due Tuesday, March 10, 3 p.m. -/
+example : deadline48 noHolidays (hourOf (date 2026 3 6) 15) = hourOf (date 2026 3 10) 15 := by
+  decide +kernel
+/-- Placed Saturday, March 7, 10 a.m.: the clock starts Monday, due at the midnight
+ending Tuesday, March 10. -/
+example : deadline48 noHolidays (hourOf (date 2026 3 7) 10) = hourOf (date 2026 3 11) 0 := by
+  decide +kernel
 
-/-- Friday 3 p.m. before a Monday holiday: due Wednesday 3 p.m., 120 clock hours later. -/
+/-- Friday, March 6, 3 p.m. before a Monday holiday: due Wednesday, March 11,
+3 p.m., 120 clock hours later. -/
 theorem forty_eight_hours_can_take_five_days :
-    deadline48 [7] (4 * 24 + 15) = 9 * 24 + 15 ∧ 9 * 24 + 15 - (4 * 24 + 15) = 120 := by decide
+    deadline48 (· == date 2026 3 9) (hourOf (date 2026 3 6) 15) = hourOf (date 2026 3 11) 15 ∧
+    hourOf (date 2026 3 11) 15 - hourOf (date 2026 3 6) 15 = 120 := by decide +kernel
 
 /-- § 29-38(b): on a hardship site, the hardship permit is issued first, the
 placement application next, and only then the placement. (c): for public water
@@ -720,8 +727,8 @@ def tieDownOk (approved permanent tdlrMaterials : Bool) : Bool :=
 /-- § 29-61(b): the application, "signed by the owner of the recreational
 vehicle or the owner's agent", is due within the 48 hours of § 29-38's rule.
 (c): not finalized until inspected and found to meet the division. -/
-def certificateTimely (holidays : List Nat) (placedAt appliedAt : Nat) : Bool :=
-  appliedAt ≤ deadline48 holidays placedAt
+def certificateTimely (holiday : Holidays) (placedAt appliedAt : Nat) : Bool :=
+  appliedAt ≤ deadline48 holiday placedAt
 
 /-- § 29-61(c): the certificate is not finalized "until the recreational vehicle has been inspected" and found to meet the division. -/
 def certificateFinalizes (inspected meetsDivision : Bool) : Bool := inspected && meetsDivision

@@ -12,13 +12,13 @@ open TxLaw.Rules.CN.LegislativeVoteThresholds
 
 /-- S.B. 11: presented and adjourned 11 March 1911, objections filed 1 April. -/
 def sb11 : Presentment :=
-  { presented := day 1911 3 11, adjournment := day 1911 3 11,
-    returnPrevented := true, action := .files (day 1911 4 1) }
+  { presented := date 1911 3 11, adjournment := date 1911 3 11,
+    returnPrevented := true, action := .files (date 1911 4 1) }
 
 #rules sb11
 
 #claim "1 April was outside the twenty days after adjournment" :
-  art4_14_twentyDays (day 1911 3 11) (day 1911 4 1) = false
+  art4_14_twentyDays (date 1911 3 11) (date 1911 4 1) = false
 
 #claim "S.B. 11 became law" : art4_14_law sb11 = true
 

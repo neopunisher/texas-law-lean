@@ -50,41 +50,6 @@ namespace TxLaw.Rules.CP.CivilLimitations
 
 /-! ## 1. Types -/
 
-/-- A calendar date. The periods here are counted in years, and a year is
-"12 consecutive months" (Gov't Code § 311.005(12)), so days alone will not do.
-Nothing checks that the month and day are real ones. -/
-structure Date where
-  year : Nat
-  month : Nat
-  day : Nat
-  deriving DecidableEq, Repr
-
-/-- Calendar order: year, then month, then day. -/
-instance : LE Date := ⟨fun a b =>
-  a.year < b.year ∨ (a.year = b.year ∧ (a.month < b.month ∨ (a.month = b.month ∧ a.day ≤ b.day)))⟩
-instance : LT Date := ⟨fun a b => ¬ b ≤ a⟩
-
-theorem Date.le_def (a b : Date) : a ≤ b ↔
-    a.year < b.year ∨ (a.year = b.year ∧ (a.month < b.month ∨ (a.month = b.month ∧ a.day ≤ b.day))) :=
-  Iff.rfl
-theorem Date.lt_def (a b : Date) : a < b ↔ ¬ b ≤ a := Iff.rfl
-
-instance (a b : Date) : Decidable (a ≤ b) := decidable_of_iff _ (Date.le_def a b).symm
-instance (a b : Date) : Decidable (a < b) := inferInstanceAs (Decidable (¬ b ≤ a))
-
-/-- The day a period of `n` years ends, counted from `d`. Gov't Code
-§ 311.014(c): "the period ends on the same numerical day in the concluding
-month ... unless there are not that many days in the concluding month, in
-which case the period ends on the last day of that month". Only February 29
-can lack its day. Applies here by § 1.002. -/
-def yearsAfter (d : Date) (n : Nat) : Date :=
-  if d.month = 2 ∧ d.day = 29 ∧ isLeapYear (d.year + n) = false
-  then { year := d.year + n, month := 2, day := 28 }
-  else { d with year := d.year + n }
-
-/-- The later of two dates. -/
-def later (a b : Date) : Date := if a ≤ b then b else a
-
 /-- The kinds of action the block names, one constructor per item of text. -/
 inductive Action where
   /-- § 16.002(a) -/
@@ -189,13 +154,13 @@ structure Period where
 inductive Disability where
   /-- (a)(1): "younger than 18 years of age, regardless of whether the person
   is married". `turns18` is the 18th birthday. -/
-  | minor (turns18 : Date)
+  | minor (turns18 : Day)
   /-- (a)(2): "of unsound mind", from `arises` up to but not including `ends`. -/
-  | unsoundMind (arises ends : Date)
+  | unsoundMind (arises ends : Day)
   deriving DecidableEq, Repr
 
 /-- The first day the person is no longer under the disability. -/
-def Disability.endsOn : Disability → Date
+def Disability.endsOn : Disability → Day
   | .minor turns18 => turns18
   | .unsoundMind _ ends => ends
 
@@ -205,12 +170,12 @@ structure Facts where
   /-- The day the claim's clock names (`Period.clock`): the accrual day, or
   for §§ 16.002(b), 16.004(b) and 16.010(a) the sale, end of office, or
   discovery day. -/
-  start : Date
+  start : Day
   /-- § 16.001(b): the day "the cause of action accrues", on which the
   disability is tested. Only needed where the clock is not accrual
   (§§ 16.002(b), 16.004(b), 16.010(a)), whose sections do not say when the
   action accrues; `none` means it is `start`. -/
-  accrues : Option Date := none
+  accrues : Option Day := none
   /-- § 16.001(b): "a person entitled to bring a personal action". Whether
   the action is a personal one is characterization, left as an input. -/
   personalAction : Bool := true
@@ -352,7 +317,7 @@ def period (c : Claim) : Option Period :=
 
 /-- § 16.001(a): is the person under this legal disability on `day`? "(1)
 younger than 18 years of age ... or (2) of unsound mind". -/
-def s001a (d : Disability) (day : Date) : Bool :=
+def s001a (d : Disability) (day : Day) : Bool :=
   match d with
   | .minor turns18 => decide (day < turns18)
   | .unsoundMind arises ends => decide (arises ≤ day) && decide (day < ends)
@@ -366,7 +331,7 @@ accrual day, each is counted under (b) in its own right; that is not tacking,
 because neither is needed to reach the other. Gribble v. Layton (Tex. App.—Houston
 [14th Dist.] 2012) so held for a minor of unsound mind from birth
 (`CaseLaw.concurrentDisabilitiesNotTacking_ruling`). -/
-def s001b (personal : Bool) (accrual : Date) (ds : List Disability) : List Disability :=
+def s001b (personal : Bool) (accrual : Day) (ds : List Disability) : List Disability :=
   if personal then ds.filter (s001a · accrual) else []
 
 /-- The day the period is counted from once § 16.001(b) is applied: the
@@ -378,25 +343,30 @@ person has the same time"). Counting from the last day of disability instead
 would end the period one day sooner. Where the clock starts after accrual
 (say, on discovery) and the disability is over by then, no time of disability
 falls in the period and nothing is excluded. -/
-def runsFrom (start : Date) (ds : List Disability) : Date :=
-  ds.foldl (fun acc d => later acc d.endsOn) start
+def runsFrom (start : Day) (ds : List Disability) : Day :=
+  ds.foldl (fun acc d => acc.later d.endsOn) start
 
 /-- The day the cause of action accrues (`Facts.accrues`, else `start`). -/
-def Facts.accrual (f : Facts) : Date := f.accrues.getD f.start
+def Facts.accrual (f : Facts) : Day := f.accrues.getD f.start
 
 /-- The last day to bring suit, where this file gives a period. "Not later
 than" includes the day itself. § 16.001(b) is applied to every period here:
 its words are "a limitations period", without limit. It sits in Subchapter A
 and the residual period in Subchapter C, but "for the purposes of this
-subchapter" in (a) limits only the definition, which (b) uses within A. -/
-def lastDay (f : Facts) : Option Date :=
+subchapter" in (a) limits only the definition, which (b) uses within A.
+
+A period of years ends on the same month and day (Core's `plusYears`): Gov't
+Code § 311.014(c), which applies here by § 1.002, ends it "on the same numerical
+day in the concluding month", or on the month's last day if it has no such day.
+Only February 29 can lack its day. -/
+def lastDay (f : Facts) : Option Day :=
   (period f.claim).map fun p =>
-    yearsAfter (runsFrom f.start (s001b f.personalAction f.accrual f.disabilities)) p.years
+    plusYears (runsFrom f.start (s001b f.personalAction f.accrual f.disabilities)) p.years
 
 /-- Is a suit filed on `filed` in time? "Not later than" includes the last day.
 A suit with no limitations period (`s50c`) is in time whenever filed; `none`
 means this file has no answer. -/
-def timely (f : Facts) (filed : Date) : Option Bool :=
+def timely (f : Facts) (filed : Day) : Option Bool :=
   if s50c f.claim then some true
   else (lastDay f).map fun d => decide (filed ≤ d)
 
@@ -451,7 +421,7 @@ theorem no_period_only_for (c : Claim) :
 
 /-- **The § 50(c) suit is never late**, whenever filed and whenever the lien
 was made. -/
-theorem homestead_lien_never_barred (f : Facts) (filed : Date) (h : s50c f.claim = true) :
+theorem homestead_lien_never_barred (f : Facts) (filed : Day) (h : s50c f.claim = true) :
     period f.claim = none ∧ timely f filed = some true := by
   refine ⟨(no_period_only_for _).mpr (Or.inr (Or.inr ?_)), by simp [timely, h]⟩
   simpa [s50c] using h
@@ -520,62 +490,38 @@ theorem residual_matches_four_year_list (c c' : Claim) (h : s051 c = true)
 
 /-! ### Dates -/
 
-theorem Date.le_refl (a : Date) : a ≤ a :=
-  Or.inr ⟨rfl, Or.inr ⟨rfl, Nat.le_refl _⟩⟩
-theorem Date.le_trans {a b c : Date} (h₁ : a ≤ b) (h₂ : b ≤ c) : a ≤ c := by
-  simp only [Date.le_def] at *; omega
-theorem Date.le_of_lt {a b : Date} (h : a < b) : a ≤ b := by
-  simp only [Date.lt_def, Date.le_def] at *; omega
-
-theorem le_later (a b : Date) : a ≤ later a b := by
-  unfold later; split
-  · assumption
-  · exact Date.le_refl a
-
-/-- A later start never gives an earlier end, leap days included. -/
-theorem yearsAfter_mono (a b : Date) (n : Nat) (h : a ≤ b) :
-    yearsAfter a n ≤ yearsAfter b n := by
-  simp only [Date.le_def] at h
-  by_cases hy : a.year = b.year
-  · unfold yearsAfter
-    rw [hy]
-    cases isLeapYear (b.year + n) <;> simp only [Date.le_def] <;>
-      split <;> split <;> simp_all <;> omega
-  · unfold yearsAfter
-    split <;> split <;> simp only [Date.le_def] <;> omega
-
 -- Accrual on 29 February 2024: two years end on 28 February 2026, four on 29 February 2028.
-example : yearsAfter ⟨2024, 2, 29⟩ 2 = ⟨2026, 2, 28⟩ ∧ yearsAfter ⟨2024, 2, 29⟩ 4 = ⟨2028, 2, 29⟩ := by
+example : plusYears (date 2024 2 29) 2 = date 2026 2 28 ∧ plusYears (date 2024 2 29) 4 = date 2028 2 29 := by
   decide
 
 /-! ### Legal disability -/
 
-theorem le_foldl_later (l : List Disability) (s acc : Date) (h : s ≤ acc) :
-    s ≤ l.foldl (fun acc d => later acc d.endsOn) acc := by
+theorem le_foldl_later (l : List Disability) (s acc : Day) (h : s ≤ acc) :
+    s ≤ l.foldl (fun acc d => acc.later d.endsOn) acc := by
   induction l generalizing acc with
   | nil => exact h
-  | cons d tl ih => exact ih _ (Date.le_trans h (le_later acc d.endsOn))
+  | cons d tl ih => exact ih _ (Nat.le_trans h (Day.le_later acc d.endsOn))
 
 /-- § 16.001(b) only ever moves the start forward. -/
-theorem le_runsFrom (start : Date) (ds : List Disability) : start ≤ runsFrom start ds :=
-  le_foldl_later _ _ _ (Date.le_refl start)
+theorem le_runsFrom (start : Day) (ds : List Disability) : start ≤ runsFrom start ds :=
+  le_foldl_later _ _ _ (Nat.le_refl start.n)
 
 /-- A legal disability never costs the plaintiff time: the last day with
 disabilities is no earlier than it would be for a person with none. -/
 theorem disability_never_shortens (f : Facts) (p : Period) (h : period f.claim = some p) :
-    ∃ d, lastDay f = some d ∧ yearsAfter f.start p.years ≤ d :=
-  ⟨yearsAfter (runsFrom f.start (s001b f.personalAction f.accrual f.disabilities)) p.years,
+    ∃ d, lastDay f = some d ∧ plusYears f.start p.years ≤ d :=
+  ⟨plusYears (runsFrom f.start (s001b f.personalAction f.accrual f.disabilities)) p.years,
     by simp [lastDay, h],
-    yearsAfter_mono _ _ _ (le_runsFrom _ _)⟩
+    plusYears_mono (Nat.le_refl _) (le_runsFrom _ _)⟩
 
 /-- **A minor's last day is the 18th birthday plus the period.** The accrual
 day drops out: a personal claim that accrued at age 3 and one that accrued at
 age 17 expire together, provided the clock has started by the birthday. -/
-theorem minor_lastDay (f : Facts) (p : Period) (turns18 : Date)
+theorem minor_lastDay (f : Facts) (p : Period) (turns18 : Day)
     (hp : period f.claim = some p) (hd : f.disabilities = [.minor turns18])
     (hpa : f.personalAction = true) (hm : f.accrual < turns18) (hs : f.start ≤ turns18) :
-    lastDay f = some (yearsAfter turns18 p.years) := by
-  simp [lastDay, hp, hd, hpa, runsFrom, s001b, s001a, hm, later, hs, Disability.endsOn]
+    lastDay f = some (plusYears turns18 p.years) := by
+  simp [lastDay, hp, hd, hpa, runsFrom, s001b, s001a, hm, Day.later, hs, Disability.endsOn]
 
 /-- **§ 16.001(c) and (d): tacking adds nothing.** A disability the person was
 not under on the accrual day changes no deadline, whenever it arises and
@@ -593,10 +539,10 @@ If the plaintiff was of unsound mind that day and until 1 March 2025, the last
 day is 1 March 2027. If the unsoundness set in a day after accrual, § 16.001(d)
 applies and the last day is 2 June 2022. -/
 theorem one_day_decides :
-    lastDay { claim := { action := .personalInjury }, start := ⟨2020, 6, 2⟩,
-              disabilities := [.unsoundMind ⟨2020, 6, 2⟩ ⟨2025, 3, 1⟩] } = some ⟨2027, 3, 1⟩ ∧
-    lastDay { claim := { action := .personalInjury }, start := ⟨2020, 6, 2⟩,
-              disabilities := [.unsoundMind ⟨2020, 6, 3⟩ ⟨2025, 3, 1⟩] } = some ⟨2022, 6, 2⟩ := by
+    lastDay { claim := { action := .personalInjury }, start := date 2020 6 2,
+              disabilities := [.unsoundMind (date 2020 6 2) (date 2025 3 1)] } = some (date 2027 3 1) ∧
+    lastDay { claim := { action := .personalInjury }, start := date 2020 6 2,
+              disabilities := [.unsoundMind (date 2020 6 3) (date 2025 3 1)] } = some (date 2022 6 2) := by
   decide
 
 /-- **§ 16.001(c): no tacking.** A debt accrues on 15 March 2024 to a minor who
@@ -604,54 +550,54 @@ turns 18 on 4 July 2025 and becomes of unsound mind on 1 September 2024,
 until 1 February 2031. The last day is four years after the birthday; tacking
 the unsoundness on would have given four years after 1 February 2031. -/
 theorem no_tacking :
-    lastDay { claim := { action := .debt }, start := ⟨2024, 3, 15⟩,
-              disabilities := [.minor ⟨2025, 7, 4⟩, .unsoundMind ⟨2024, 9, 1⟩ ⟨2031, 2, 1⟩] }
-      = some ⟨2029, 7, 4⟩ ∧
-    yearsAfter ⟨2031, 2, 1⟩ 4 = ⟨2035, 2, 1⟩ := by
+    lastDay { claim := { action := .debt }, start := date 2024 3 15,
+              disabilities := [.minor (date 2025 7 4), .unsoundMind (date 2024 9 1) (date 2031 2 1)] }
+      = some (date 2029 7 4) ∧
+    plusYears (date 2031 2 1) 4 = date 2035 2 1 := by
   decide
 
 -- The residual period with a minor: four years after the 18th birthday, not after accrual.
 example :
-    lastDay { claim := { action := .otherWithoutExpressPeriod }, start := ⟨2020, 9, 1⟩,
-              disabilities := [.minor ⟨2030, 5, 10⟩] } = some ⟨2034, 5, 10⟩ := by
+    lastDay { claim := { action := .otherWithoutExpressPeriod }, start := date 2020 9 1,
+              disabilities := [.minor (date 2030 5 10)] } = some (date 2034 5 10) := by
   decide
 -- An action that is not a personal one: § 16.001(b) does not reach it.
 example :
-    lastDay { claim := { action := .otherWithoutExpressPeriod }, start := ⟨2020, 9, 1⟩,
-              personalAction := false, disabilities := [.minor ⟨2030, 5, 10⟩] }
-      = some ⟨2024, 9, 1⟩ := by
+    lastDay { claim := { action := .otherWithoutExpressPeriod }, start := date 2020 9 1,
+              personalAction := false, disabilities := [.minor (date 2030 5 10)] }
+      = some (date 2024 9 1) := by
   decide
 -- Trade secrets misappropriated on 1 January 2020 from a minor who turns 18 on
 -- 1 January 2021. Discovered on 1 January 2023, after the disability ended: three
 -- years from discovery. Discovered on 1 June 2020, during it: three years from the birthday.
 example :
-    lastDay { claim := { action := .tradeSecrets }, start := ⟨2023, 1, 1⟩,
-              accrues := some ⟨2020, 1, 1⟩, disabilities := [.minor ⟨2021, 1, 1⟩] }
-      = some ⟨2026, 1, 1⟩ ∧
-    lastDay { claim := { action := .tradeSecrets }, start := ⟨2020, 6, 1⟩,
-              accrues := some ⟨2020, 1, 1⟩, disabilities := [.minor ⟨2021, 1, 1⟩] }
-      = some ⟨2024, 1, 1⟩ := by
+    lastDay { claim := { action := .tradeSecrets }, start := date 2023 1 1,
+              accrues := some (date 2020 1 1), disabilities := [.minor (date 2021 1 1)] }
+      = some (date 2026 1 1) ∧
+    lastDay { claim := { action := .tradeSecrets }, start := date 2020 6 1,
+              accrues := some (date 2020 1 1), disabilities := [.minor (date 2021 1 1)] }
+      = some (date 2024 1 1) := by
   decide
 
 /-! ### Worked cases -/
 
 -- Libel published 15 March 2024: suit on 15 March 2025 is in time, the 16th is not.
-example : lastDay { claim := { action := .libel }, start := ⟨2024, 3, 15⟩ } = some ⟨2025, 3, 15⟩ := by
+example : lastDay { claim := { action := .libel }, start := date 2024 3 15 } = some (date 2025 3 15) := by
   decide
-example : ¬ ((⟨2025, 3, 16⟩ : Date) ≤ ⟨2025, 3, 15⟩) := by decide
+example : ¬ (date 2025 3 16 ≤ date 2025 3 15) := by decide
 -- A minor who is also of unsound mind at accrual, until 2031: the later end governs.
 example :
-    lastDay { claim := { action := .debt }, start := ⟨2024, 3, 15⟩,
-              disabilities := [.minor ⟨2025, 7, 4⟩, .unsoundMind ⟨2020, 1, 1⟩ ⟨2031, 2, 1⟩] }
-      = some ⟨2035, 2, 1⟩ := by decide
+    lastDay { claim := { action := .debt }, start := date 2024 3 15,
+              disabilities := [.minor (date 2025 7 4), .unsoundMind (date 2020 1 1) (date 2031 2 1)] }
+      = some (date 2035 2 1) := by decide
 -- Recovery of real property: § 16.051 steps aside and this file has no answer.
 example : period { action := .recoveryOfRealProperty } = none := by decide
 -- *Wood*: a home-equity lien of 2 July 2004 attacked on 9 July 2012.
 example :
-    timely { claim := { action := .quietTitleInvalidHomesteadLien }, start := ⟨2004, 7, 2⟩ }
-      ⟨2012, 7, 9⟩ = some true ∧
-    timely { claim := { action := .otherWithoutExpressPeriod }, start := ⟨2004, 7, 2⟩ }
-      ⟨2012, 7, 9⟩ = some false := by decide
+    timely { claim := { action := .quietTitleInvalidHomesteadLien }, start := date 2004 7 2 }
+      (date 2012 7 9) = some true ∧
+    timely { claim := { action := .otherWithoutExpressPeriod }, start := date 2004 7 2 }
+      (date 2012 7 9) = some false := by decide
 
 namespace CaseLaw
 

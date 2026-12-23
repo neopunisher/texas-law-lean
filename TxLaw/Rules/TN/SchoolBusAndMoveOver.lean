@@ -48,30 +48,6 @@ namespace TxLaw.Rules.TN.SchoolBusAndMoveOver
 
 /-! ## 1. Types -/
 
-/-- A day as year, month and day. Facts are `Day`s; the five-year lookback and the
-order of offenses are worked on their year, month and day (`Date.ofDay`), because
-`c1_iff_some_within` needs the lookback's end to move with its start
-(`fiveYearsAfter_mono`), and Core has no lemma tying the order of `Day`s to the
-order of their years, months and days. -/
-structure Date where
-  y : Nat
-  m : Nat
-  d : Nat
-  deriving DecidableEq, Repr
-
-/-- The year, month and day of a `Day`. -/
-def Date.ofDay (x : Day) : Date := ⟨x.ymd.1, x.ymd.2.1, x.ymd.2.2⟩
-
-/-- The `Day` a year, month and day name. -/
-def Date.toDay (x : Date) : Day := date x.y x.m x.d
-
-/-- `a` is on or before `b`: by year, then month, then day. -/
-def Date.le (a b : Date) : Bool :=
-  a.y < b.y || (a.y == b.y && (a.m < b.m || (a.m == b.m && a.d ≤ b.d)))
-
-/-- `a` is strictly before `b`. -/
-def Date.lt (a b : Date) : Bool := !b.le a
-
 /-- Harm to another. Penal Code § 1.07(a)(8), (46), applied to these offenses by
 § 1.03(b): serious bodily injury "means bodily injury that" is serious, so
 `serious` is also bodily injury. -/
@@ -108,9 +84,6 @@ structure Case where
   /-- Injury to another caused by, or resulting from, the offense. (c)(2) -/
   injury : Injury := .none
   deriving DecidableEq, Repr
-
-/-- The year, month and day an earlier offense was committed. -/
-def Prior.at (p : Prior) : Date := Date.ofDay p.committed
 
 /-- § 545.066(c)(2): the earlier offense was punishable under it, "if the person
 causes serious bodily injury to another". -/
@@ -210,15 +183,10 @@ structure Approach where
 
 /-! ### The five-year lookback, (c)(1) of each section -/
 
-/-- Gov't Code § 311.014(c): counting `n` months from a day, "the period ends on
-the same numerical day in the concluding month", or on the last day of that month
-if it is shorter. -/
-def addMonths (x : Date) (n : Nat) : Date :=
-  let t := x.y * 12 + (x.m - 1) + n
-  { y := t / 12, m := t % 12 + 1, d := min x.d (daysInMonth (t / 12) (t % 12 + 1)) }
-
-/-- "Five years": by § 311.005(12) a year "means 12 consecutive months", so 60 months. -/
-def fiveYearsAfter (x : Date) : Date := addMonths x 60
+/-- "Five years": by § 311.005(12) a year "means 12 consecutive months", so 60
+months, counted by Gov't Code § 311.014(c): "the period ends on the same numerical
+day in the concluding month", or on the last day of that month if it is shorter. -/
+def fiveYearsAfter (x : Day) : Day := plusMonths x 60
 
 /-- (c)(1): "committed within five years of the date on which the most recent
 preceding offense was committed". The last day is inside the period: under
@@ -227,49 +195,32 @@ a weekend or holiday is not applied here (see `within5b`): its words reach "any
 period", but it is shaped for a last day on which something is to be done, and
 the lookback is not such a period. Recorded in `CaseLaw.holidayExtension`. -/
 def within5 (earlier later : Day) : Bool :=
-  (Date.ofDay later).le (fiveYearsAfter (Date.ofDay earlier))
-
-/-- `fiveYearsAfter` is Core's `plusYears` by five, on year, month and day. -/
-example : (fiveYearsAfter (Date.ofDay (date 2024 2 29))).toDay = plusYears (date 2024 2 29) 5 ∧
-    (fiveYearsAfter (Date.ofDay (date 2021 6 2))).toDay = plusYears (date 2021 6 2) 5 := by decide
-
-/-- Saturday or Sunday (Core's `isWeekend`). -/
-def weekend (x : Date) : Bool := isWeekend x.toDay
-
-/-- The calendar day after `x`. -/
-def nextDay (x : Date) : Date :=
-  if x.d < daysInMonth x.y x.m then { x with d := x.d + 1 }
-  else if x.m < 12 then { y := x.y, m := x.m + 1, d := 1 }
-  else { y := x.y + 1, m := 1, d := 1 }
+  later ≤ fiveYearsAfter earlier
 
 /-- Gov't Code § 311.014(b): "If the last day of any period is a Saturday, Sunday,
 or legal holiday, the period is extended to include the next day that is not".
-`hol` says which days are legal holidays; `fuel` bounds the search. Core's
-`Day.rollPast` does the same on `Day`s; this one works on year, month and day so
-that `within5_imp_within5b` can compare its result with `within5`'s. -/
-def extendEnd (hol : Holidays) : Nat → Date → Date
-  | 0, x => x
-  | n + 1, x => if weekend x || hol x.toDay then extendEnd hol n (nextDay x) else x
+`hol` says which days are legal holidays; looks up to 31 days ahead. -/
+def extendEnd (hol : Holidays) (x : Day) : Day := x.rollPast fun d => isWeekend d || hol d
 
 /-- The lookback with § 311.014(b) applied, looking up to 31 days past its end. -/
 def within5b (hol : Holidays) (earlier later : Day) : Bool :=
-  (Date.ofDay later).le (extendEnd hol 31 (fiveYearsAfter (Date.ofDay earlier)))
+  later ≤ extendEnd hol (fiveYearsAfter earlier)
 
 /-- A prior offense "preceding" this one: committed on an earlier date.
 **A choice** of model, not of reading: dates are kept to the day, so of two
 offenses on the same day neither precedes the other, though the words would
 count the earlier one. Listed under Not modelled; no question for the courts. -/
-def preceding (k : Case) (p : Prior) : Bool := p.at.lt (Date.ofDay k.committed)
+def preceding (k : Case) (p : Prior) : Bool := p.committed < k.committed
 
 /-- (c)(1): "the most recent preceding offense". -/
-def mostRecent (cur : Date) : List Prior → Option Prior
+def mostRecent (cur : Day) : List Prior → Option Prior
   | [] => none
   | p :: ps =>
     let r := mostRecent cur ps
-    if p.at.lt cur then
+    if p.committed < cur then
       match r with
       | none => some p
-      | some q => if p.at.le q.at then some q else some p
+      | some q => if p.committed ≤ q.committed then some q else some p
     else r
 
 /-- (c)(1) of both sections: "a second or subsequent offense ... committed within
@@ -280,7 +231,7 @@ too, the preceding offense is one under that section, since (c) opens "An offens
 under this section is" and its exceptions describe that offense. Recorded in
 `CaseLaw.priorsSameSection`. -/
 def c1 (k : Case) : Bool :=
-  match mostRecent (Date.ofDay k.committed) k.priors with
+  match mostRecent k.committed k.priors with
   | none => false
   | some q => within5 q.committed k.committed
 
@@ -418,56 +369,24 @@ def cites : List (Code × String) :=
 
 /-- Five years computed two ways agree: 60 months under § 311.014(c) is the same
 month and day five calendar years on, cut back to the month's last day. -/
-theorem fiveYearsAfter_eq (x : Date) (h₁ : 1 ≤ x.m) (h₂ : x.m ≤ 12) :
-    fiveYearsAfter x = { y := x.y + 5, m := x.m, d := min x.d (daysInMonth (x.y + 5) x.m) } := by
-  have hy : (x.y * 12 + (x.m - 1) + 60) / 12 = x.y + 5 := by omega
-  have hm : (x.y * 12 + (x.m - 1) + 60) % 12 + 1 = x.m := by omega
-  simp only [fiveYearsAfter, addMonths, hy, hm]
+theorem fiveYearsAfter_eq (x : Day) :
+    fiveYearsAfter x = ((Date.ofDay x).plusYears 5).toDay := by
+  have m := (Date.valid_iff _).mp (Date.ofDay_spec x).1
+  rw [fiveYearsAfter, plusMonths_eq, Date.plusYears_eq_plusMonths 5 ⟨m.1, m.2.1⟩]
 
 /-- From a leap day the period ends on February 28. An offense on that day is
 within five years; one on March 1 is not. -/
 theorem leap_day_lookback :
-    fiveYearsAfter ⟨2024, 2, 29⟩ = ⟨2029, 2, 28⟩ ∧
+    fiveYearsAfter (date 2024 2 29) = date 2029 2 28 ∧
     within5 (date 2024 2 29) (date 2029 2 28) = true ∧
     within5 (date 2024 2 29) (date 2029 3 1) = false := by
   decide
-
-theorem Date.le_refl (a : Date) : a.le a = true := by simp [Date.le]
-
-theorem Date.le_trans (a b c : Date) (h₁ : a.le b = true) (h₂ : b.le c = true) :
-    a.le c = true := by
-  obtain ⟨ay, am, ad⟩ := a; obtain ⟨by', bm, bd⟩ := b; obtain ⟨cy, cm, cd⟩ := c
-  simp only [Date.le, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at *
-  omega
-
-theorem Date.le_of_not_le (a b : Date) (h : a.le b = false) : b.le a = true := by
-  obtain ⟨ay, am, ad⟩ := a; obtain ⟨by', bm, bd⟩ := b
-  simp only [Date.le, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq,
-    Bool.or_eq_false_iff, Bool.and_eq_false_iff, decide_eq_false_iff_not,
-    beq_eq_false_iff_ne] at *
-  omega
-
-theorem nextDay_ge (x : Date) : x.le (nextDay x) = true := by
-  obtain ⟨y, m, d⟩ := x
-  simp only [nextDay]
-  split
-  · simp [Date.le]
-  · split <;> simp [Date.le] <;> omega
-
-theorem extendEnd_ge (hol : Holidays) (n : Nat) (x : Date) : x.le (extendEnd hol n x) = true := by
-  induction n generalizing x with
-  | zero => exact Date.le_refl x
-  | succ n ih =>
-    simp only [extendEnd]
-    split
-    · exact Date.le_trans _ _ _ (nextDay_ge x) (ih _)
-    · exact Date.le_refl x
 
 /-- § 311.014(b) only ever lengthens the lookback: whatever holidays are listed,
 an offense within five years under `within5` is within them under `within5b`. -/
 theorem within5_imp_within5b (hol : Holidays) (a b : Day) (h : within5 a b = true) :
     within5b hol a b = true :=
-  Date.le_trans _ _ _ h (extendEnd_ge _ _ _)
+  decide_eq_true (Nat.le_trans (of_decide_eq_true h) (Day.le_rollPast _ _ _))
 
 /-- **§ 311.014(b) can move the end of the lookback.** A prior offense on Sunday
 2 June 2024: sixty months later is Saturday 2 June 2029. An offense on Monday
@@ -475,7 +394,7 @@ theorem within5_imp_within5b (hol : Holidays) (a b : Day) (h : within5 a b = tru
 it if (b) extends the period past the weekend (`within5b`); Tuesday is outside
 either way, unless Monday is a legal holiday. -/
 theorem weekend_extends_lookback :
-    weekend ⟨2029, 6, 2⟩ = true ∧ weekend ⟨2029, 6, 4⟩ = false ∧
+    isWeekend (date 2029 6 2) = true ∧ isWeekend (date 2029 6 4) = false ∧
     within5 (date 2024 6 2) (date 2029 6 4) = false ∧
     within5b noHolidays (date 2024 6 2) (date 2029 6 4) = true ∧
     within5b noHolidays (date 2024 6 2) (date 2029 6 5) = false ∧
@@ -483,25 +402,11 @@ theorem weekend_extends_lookback :
   decide
 
 /-- A later offense never has an earlier lookback end. -/
-theorem fiveYearsAfter_mono (a b : Date) (ha₁ : 1 ≤ a.m) (ha₂ : a.m ≤ 12)
-    (hb₁ : 1 ≤ b.m) (hb₂ : b.m ≤ 12) (h : a.le b = true) :
-    (fiveYearsAfter a).le (fiveYearsAfter b) = true := by
-  rw [fiveYearsAfter_eq a ha₁ ha₂, fiveYearsAfter_eq b hb₁ hb₂]
-  obtain ⟨ay, am, ad⟩ := a; obtain ⟨by', bm, bd⟩ := b
-  dsimp only at *
-  by_cases e : ay = by' ∧ am = bm
-  · obtain ⟨rfl, rfl⟩ := e
-    generalize daysInMonth (ay + 5) am = X
-    simp only [Date.le, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq,
-      true_and, Nat.lt_irrefl, false_or] at *
-    omega
-  · generalize daysInMonth (ay + 5) am = X
-    generalize daysInMonth (by' + 5) bm = Y
-    simp only [Date.le, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at *
-    omega
+theorem fiveYearsAfter_mono (a b : Day) (h : a ≤ b) : fiveYearsAfter a ≤ fiveYearsAfter b :=
+  plusMonths_mono (Nat.le_refl _) h
 
-theorem mostRecent_none (cur : Date) (ps : List Prior) (h : mostRecent cur ps = none) :
-    ∀ p ∈ ps, p.at.lt cur = false := by
+theorem mostRecent_none (cur : Day) (ps : List Prior) (h : mostRecent cur ps = none) :
+    ∀ p ∈ ps, ¬ p.committed < cur := by
   induction ps with
   | nil => simp
   | cons p ps ih =>
@@ -513,12 +418,12 @@ theorem mostRecent_none (cur : Date) (ps : List Prior) (h : mostRecent cur ps = 
     · rename_i hp
       intro r hr
       rcases List.mem_cons.mp hr with rfl | hr
-      · simpa using hp
+      · exact hp
       · exact ih h r hr
 
-theorem mostRecent_spec (cur : Date) (ps : List Prior) (q : Prior)
+theorem mostRecent_spec (cur : Day) (ps : List Prior) (q : Prior)
     (h : mostRecent cur ps = some q) :
-    q ∈ ps ∧ q.at.lt cur = true ∧ ∀ p ∈ ps, p.at.lt cur = true → p.at.le q.at = true := by
+    q ∈ ps ∧ q.committed < cur ∧ ∀ p ∈ ps, p.committed < cur → p.committed ≤ q.committed := by
   induction ps generalizing q with
   | nil => simp [mostRecent] at h
   | cons p ps ih =>
@@ -532,8 +437,8 @@ theorem mostRecent_spec (cur : Date) (ps : List Prior) (q : Prior)
         refine ⟨by simp, hp, ?_⟩
         intro r hr' hlt
         rcases List.mem_cons.mp hr' with rfl | hr'
-        · simp [Date.le]
-        · simp [mostRecent_none cur ps hr r hr'] at hlt
+        · exact Nat.le_refl _
+        · exact absurd hlt (mostRecent_none cur ps hr r hr')
       | some q' =>
         rw [hr] at h
         obtain ⟨m', lt', all'⟩ := ih q' hr
@@ -549,9 +454,8 @@ theorem mostRecent_spec (cur : Date) (ps : List Prior) (q : Prior)
           refine ⟨by simp, hp, ?_⟩
           intro r hr' hlt
           rcases List.mem_cons.mp hr' with rfl | hr'
-          · simp [Date.le]
-          · exact Date.le_trans _ _ _ (all' r hr' hlt)
-              (Date.le_of_not_le _ _ (by simpa using hle))
+          · exact Nat.le_refl _
+          · exact Nat.le_trans (all' r hr' hlt) (Nat.le_of_not_le hle)
     · obtain ⟨m', lt', all'⟩ := ih q h
       rename_i hp
       refine ⟨List.mem_cons_of_mem _ m', lt', ?_⟩
@@ -565,9 +469,6 @@ restriction.** (c)(1) looks only at the most recent earlier offense; it holds
 exactly when some earlier offense lies within five years. -/
 theorem c1_iff_some_within (k : Case) :
     c1 k = true ↔ ∃ p ∈ k.priors, preceding k p = true ∧ within5 p.committed k.committed = true := by
-  have hm : ∀ p : Prior, 1 ≤ p.at.m ∧ p.at.m ≤ 12 := fun p => by
-    simp only [Prior.at, Date.ofDay, Day.ymd]
-    split <;> omega
   unfold c1
   constructor
   · intro h
@@ -575,16 +476,15 @@ theorem c1_iff_some_within (k : Case) :
     · simp at h
     · rename_i q hq
       obtain ⟨mq, lq, _⟩ := mostRecent_spec _ _ _ hq
-      exact ⟨q, mq, lq, h⟩
+      exact ⟨q, mq, decide_eq_true lq, h⟩
   · rintro ⟨p, mp, hp, hw⟩
     split
     · rename_i hq
-      simp [preceding, mostRecent_none _ _ hq p mp] at hp
+      exact absurd (of_decide_eq_true hp) (mostRecent_none _ _ hq p mp)
     · rename_i q hq
       obtain ⟨mq, _, all⟩ := mostRecent_spec _ _ _ hq
-      have hpq := all p mp hp
-      exact Date.le_trans _ _ _ hw
-        (fiveYearsAfter_mono _ _ (hm p).1 (hm p).2 (hm q).1 (hm q).2 hpq)
+      have hpq := all p mp (of_decide_eq_true hp)
+      exact decide_eq_true (Nat.le_trans (of_decide_eq_true hw) (fiveYearsAfter_mono _ _ hpq))
 
 /-! ### Punishment: what the two sections share and where they part -/
 
@@ -636,7 +536,7 @@ theorem c157_1_and_2_give_3 (k : Case) (h1 : c1 k = true) (h2 : c157_2 k = true)
   · rename_i q hq
     obtain ⟨mq, lq, _⟩ := mostRecent_spec _ _ _ hq
     simp only [c157_3, h2, Bool.true_and, List.any_eq_true]
-    exact ⟨q, mq, lq⟩
+    exact ⟨q, mq, decide_eq_true lq⟩
 
 /-- **The injury thresholds differ.** A first offense causing bodily injury that
 is not serious is a Class A misdemeanor under § 545.157(c)(2), but under

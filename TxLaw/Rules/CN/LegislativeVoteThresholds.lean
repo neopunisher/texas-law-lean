@@ -14,7 +14,7 @@ Modelled: the fractions — two-thirds "of all the members elected" (art. XVII
 (art. III § 5(c)); the order of business (art. III § 5(b)); the Governor's ten
 days "(Sundays excepted)" and twenty days after adjournment (art. IV § 14); the
 ninety-day rule (art. III § 39); notice and adoption of amendments (art. XVII
-§ 1(b)–(c)). Days are whole numbers; day `n` is a Sunday when `n % 7 = 6`.
+§ 1(b)–(c)).
 Votes are whole members, so "two-thirds of 31" needs 21.
 
 Stated as theorems, not settled quietly: art. IV § 14 measures the second
@@ -96,19 +96,19 @@ inductive Phase where
 inductive GovAction where
   | signs
   /-- Returned "with his objections, to the House in which it originated", on that day. -/
-  | returns (day : Nat)
+  | returns (day : Day)
   /-- Filed "with his objections, in the office of the Secretary of State", with
   proclamation, on that day. -/
-  | files (day : Nat)
+  | files (day : Day)
   | nothing
   deriving DecidableEq, Repr
 
 /-- A bill presented to the Governor (art. IV § 14). -/
 structure Presentment where
   /-- Day the bill was presented to the Governor. -/
-  presented : Nat
+  presented : Day
   /-- Day of the adjournment that matters to the twenty-day clauses. -/
-  adjournment : Nat := 0
+  adjournment : Day := ⟨0⟩
   /-- "the Legislature, by its adjournment, prevent its return". The text does
   not say which adjournments prevent a return, so this is an input; but a return
   can only be prevented while it is still due "within ten days (Sundays
@@ -120,13 +120,13 @@ structure Presentment where
 /-- Art. XVII § 1(b): the days that matter to notice of a proposed amendment. -/
 structure Notice where
   /-- "the date of the election". -/
-  election : Nat
+  election : Day
   /-- "The first notice". -/
-  firstNotice : Nat
+  firstNotice : Day
   /-- "the second notice". -/
-  secondNotice : Nat
+  secondNotice : Day
   /-- When the county clerk posted the amendment "in a public place in the courthouse". -/
-  posted : Nat
+  posted : Day
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -187,51 +187,48 @@ after the adjournment", "unless the Legislature shall, by" the § 39 vote,
 "otherwise direct" (here: direct a day).
 
 **A choice:** "until ninety days after the adjournment" is read as ninety whole
-days after the day of adjournment, so the first day in force is `adjournment +
-91`. Read as "on the ninetieth day", it would be one day earlier. -/
-def art3_39 (gaa : Bool) (adjournment : Nat) (directed : Option Nat)
-    (house senate : Vote) (day : Nat) : Bool :=
-  gaa || adjournment + 91 ≤ day
+days after the day of adjournment, so the first day in force is
+`adjournment.plus 91`. Read as "on the ninetieth day", it would be one day earlier. -/
+def art3_39 (gaa : Bool) (adjournment : Day) (directed : Option Day)
+    (house senate : Vote) (day : Day) : Bool :=
+  gaa || adjournment.plus 91 ≤ day
     || (art3_39vote house senate && match directed with
         | some d => d ≤ day
         | none => false)
 
-/-- A Sunday: day 0 is a Monday. -/
-def isSunday (d : Nat) : Bool := d % 7 == 6
-
 /-- The next day after `d` that is not a Sunday. -/
-def nextNonSunday (d : Nat) : Nat := if isSunday (d + 1) then d + 2 else d + 1
+def nextNonSunday (d : Day) : Day := if isSunday (d.plus 1) then d.plus 2 else d.plus 1
 
 /-- The `n`th day after `p`, Sundays not counted. -/
-def nthNonSundayAfter (p : Nat) : Nat → Nat
+def nthNonSundayAfter (p : Day) : Nat → Day
   | 0 => p
   | n + 1 => nextNonSunday (nthNonSundayAfter p n)
 
-/-- How many of the `n` days after `p` (days `p+1` … `p+n`) are not Sundays. -/
-def nonSundaysIn (p : Nat) : Nat → Nat
+/-- How many of the `n` days after `p` are not Sundays. -/
+def nonSundaysIn (p : Day) : Nat → Nat
   | 0 => 0
-  | n + 1 => nonSundaysIn p n + if isSunday (p + n + 1) then 0 else 1
+  | n + 1 => nonSundaysIn p n + if isSunday (p.plus (n + 1)) then 0 else 1
 
 /-- Art. IV § 14: the last day of "ten days (Sundays excepted) after it shall
 have been presented to him". The day of presentation is not counted ("after"). -/
-def vetoDeadline (presented : Nat) : Nat := nthNonSundayAfter presented 10
+def vetoDeadline (presented : Day) : Day := nthNonSundayAfter presented 10
 
 /-- Art. IV § 14: a return "within ten days (Sundays excepted)". **A choice:** a
 return on a Sunday that follows the tenth counted day is late; counting only
 non-Sundays would let it in (`sunday_after_the_tenth_day`). -/
-def art4_14_tenDays (presented returned : Nat) : Bool :=
+def art4_14_tenDays (presented returned : Day) : Bool :=
   presented ≤ returned && returned ≤ vetoDeadline presented
 
 /-- The other reading of "ten days (Sundays excepted)": no more than ten
 non-Sundays have passed. -/
-def tenDaysByCount (presented returned : Nat) : Bool :=
-  presented ≤ returned && nonSundaysIn presented (returned - presented) ≤ 10
+def tenDaysByCount (presented returned : Day) : Bool :=
+  presented ≤ returned && nonSundaysIn presented (daysBetween presented returned) ≤ 10
 
 /-- Art. IV § 14: "within twenty days after such adjournment". Calendar days;
 Sundays are not excepted here. **A choice:** a filing on the day of adjournment
 itself is counted as in time. -/
-def art4_14_twentyDays (adjournment filed : Nat) : Bool :=
-  adjournment ≤ filed && filed ≤ adjournment + 20
+def art4_14_twentyDays (adjournment filed : Day) : Bool :=
+  adjournment ≤ filed && filed ≤ adjournment.plus 20
 
 /-- Art. IV § 14: an adjournment can "prevent its return" only while the return
 is still due "within ten days (Sundays excepted)": on or after presentation and
@@ -295,7 +292,7 @@ excepted) prior to adjournment", is "in the hands of the Governor at the time
 of adjournment". Two conditions: the ten days had not run out by adjournment,
 and `inHands` — the bill was still with him, not yet acted on, at
 adjournment. -/
-def art4_14_itemsTwentyDays (presented adjournment : Nat) (inHands : Bool) : Bool :=
+def art4_14_itemsTwentyDays (presented adjournment : Day) (inHands : Bool) : Bool :=
   presented ≤ adjournment && adjournment < vetoDeadline presented && inHands
 
 /-- Art. XV § 3: "no person shall be convicted without the concurrence of
@@ -320,15 +317,15 @@ def art17_1a (s : Session) (house senate : Vote) : Bool :=
 /-- Art. XVII § 1(b): "The first notice shall be published not more than 60
 days nor less than 50 days before the date of the election". -/
 def art17_1b_first (n : Notice) : Bool :=
-  n.firstNotice + 50 ≤ n.election && n.election ≤ n.firstNotice + 60
+  n.firstNotice.plus 50 ≤ n.election && n.election ≤ n.firstNotice.plus 60
 
 /-- Art. XVII § 1(b): "the second notice shall be published on the same day in
 the succeeding week". -/
-def art17_1b_second (n : Notice) : Bool := n.secondNotice == n.firstNotice + 7
+def art17_1b_second (n : Notice) : Bool := n.secondNotice == n.firstNotice.plus 7
 
 /-- Art. XVII § 1(b): the county clerk posts "at least 30 days prior to the
 election". -/
-def art17_1b_posting (n : Notice) : Bool := n.posted + 30 ≤ n.election
+def art17_1b_posting (n : Notice) : Bool := n.posted.plus 30 ≤ n.election
 
 /-- Art. XVII § 1(c): "a majority of the votes cast have been cast in favor". -/
 def art17_1c (yes no : Nat) : Bool := yes + no < 2 * yes
@@ -423,86 +420,89 @@ theorem vacancies_move_the_quorum :
 
 /-! ### The veto clock -/
 
-theorem isSunday_shift (d q : Nat) : isSunday (d + 7 * q) = isSunday d := by
-  have h : (d + 7 * q) % 7 = d % 7 := by omega
-  simp [isSunday, h]
+theorem isSunday_shift (d : Day) (q : Nat) : isSunday (d.plus (7 * q)) = isSunday d := by
+  have h : (d.n + 7 * q + 2) % 7 = (d.n + 2) % 7 := by omega
+  simp only [isSunday, Day.weekday, Day.plus, h]
 
-theorem nth_shift (p q n : Nat) :
-    nthNonSundayAfter (p + 7 * q) n = nthNonSundayAfter p n + 7 * q := by
+theorem plus_comm (d : Day) (a b : Nat) : (d.plus a).plus b = (d.plus b).plus a :=
+  congrArg LawCore.Day.mk (by simp only [Day.plus]; omega)
+
+theorem nth_shift (p : Day) (q n : Nat) :
+    nthNonSundayAfter (p.plus (7 * q)) n = (nthNonSundayAfter p n).plus (7 * q) := by
   induction n with
   | zero => rfl
   | succ n ih =>
     simp only [nthNonSundayAfter, ih, nextNonSunday]
-    have h : nthNonSundayAfter p n + 7 * q + 1 = (nthNonSundayAfter p n + 1) + 7 * q := by omega
-    rw [h, isSunday_shift]
-    split <;> omega
+    rw [plus_comm _ (7 * q) 1, plus_comm _ (7 * q) 2, isSunday_shift]
+    split <;> rfl
 
-theorem count_shift (p q n : Nat) : nonSundaysIn (p + 7 * q) n = nonSundaysIn p n := by
+theorem count_shift (p : Day) (q n : Nat) :
+    nonSundaysIn (p.plus (7 * q)) n = nonSundaysIn p n := by
   induction n with
   | zero => rfl
-  | succ n ih =>
-    simp only [nonSundaysIn, ih]
-    have h : p + 7 * q + n + 1 = (p + n + 1) + 7 * q := by omega
-    rw [h, isSunday_shift]
+  | succ n ih => simp only [nonSundaysIn, ih]; rw [plus_comm, isSunday_shift]
 
-/-- Write any day as a weekday plus whole weeks. -/
-theorem by_week (p : Nat) : ∃ r q, r < 7 ∧ p = r + 7 * q :=
-  ⟨p % 7, p / 7, Nat.mod_lt _ (by decide), by omega⟩
+/-- Write any day as one of seven days in a row plus whole weeks. -/
+theorem by_week (p : Day) : ∃ r q, r < 7 ∧ p = Day.plus ⟨r⟩ (7 * q) :=
+  ⟨p.n % 7, p.n / 7, Nat.mod_lt _ (by decide),
+    congrArg LawCore.Day.mk (Nat.mod_add_div p.n 7).symm⟩
 
 /-- Ten days with Sundays excepted always run out 11 or 12 calendar days after
 presentation, depending on the weekday. -/
-theorem veto_deadline_11_or_12 (p : Nat) :
-    vetoDeadline p = p + 11 ∨ vetoDeadline p = p + 12 := by
+theorem veto_deadline_11_or_12 (p : Day) :
+    vetoDeadline p = p.plus 11 ∨ vetoDeadline p = p.plus 12 := by
   obtain ⟨r, q, hr, rfl⟩ := by_week p
-  have base : ∀ r, r < 7 → (vetoDeadline r = r + 11 ∨ vetoDeadline r = r + 12) := by decide
-  have := base r hr
+  have base : ∀ r, r < 7 →
+      (vetoDeadline ⟨r⟩ = Day.plus ⟨r⟩ 11 ∨ vetoDeadline ⟨r⟩ = Day.plus ⟨r⟩ 12) := by decide
   unfold vetoDeadline at *
-  rw [nth_shift]
-  omega
+  rw [nth_shift, plus_comm _ (7 * q) 11, plus_comm _ (7 * q) 12]
+  exact (base r hr).imp (congrArg fun x : Day => x.plus (7 * q))
+    (congrArg fun x : Day => x.plus (7 * q))
 
 /-- The deadline computed two ways agrees: stepping to the tenth non-Sunday
 lands on a day by which exactly ten non-Sundays have passed, and that day is
 never a Sunday. -/
-theorem veto_deadline_two_ways (p : Nat) :
-    nonSundaysIn p (vetoDeadline p - p) = 10 ∧ isSunday (vetoDeadline p) = false := by
+theorem veto_deadline_two_ways (p : Day) :
+    nonSundaysIn p (daysBetween p (vetoDeadline p)) = 10 ∧ isSunday (vetoDeadline p) = false := by
   obtain ⟨r, q, hr, rfl⟩ := by_week p
-  have base : ∀ r, r < 7 →
-      (nonSundaysIn r (vetoDeadline r - r) = 10 ∧ isSunday (vetoDeadline r) = false) := by
+  have base : ∀ r, r < 7 → (nonSundaysIn ⟨r⟩ (daysBetween ⟨r⟩ (vetoDeadline ⟨r⟩)) = 10 ∧
+      isSunday (vetoDeadline ⟨r⟩) = false) := by
     decide
   obtain ⟨h1, h2⟩ := base r hr
   unfold vetoDeadline at *
   rw [nth_shift, count_shift, isSunday_shift]
-  have h : nthNonSundayAfter r 10 + 7 * q - (r + 7 * q) = nthNonSundayAfter r 10 - r := by omega
+  have h : daysBetween (Day.plus ⟨r⟩ (7 * q)) ((nthNonSundayAfter ⟨r⟩ 10).plus (7 * q))
+      = daysBetween ⟨r⟩ (nthNonSundayAfter ⟨r⟩ 10) := by
+    simp only [daysBetween, Day.plus]; omega
   rw [h]
   exact ⟨h1, h2⟩
 
 /-- A return 11 days after presentation is always in time; one 13 days after
 never is. -/
-theorem eleven_safe_thirteen_late (p : Nat) :
-    art4_14_tenDays p (p + 11) = true ∧ art4_14_tenDays p (p + 13) = false := by
-  have := veto_deadline_11_or_12 p
-  simp [art4_14_tenDays]
-  omega
+theorem eleven_safe_thirteen_late (p : Day) :
+    art4_14_tenDays p (p.plus 11) = true ∧ art4_14_tenDays p (p.plus 13) = false := by
+  rcases veto_deadline_11_or_12 p with h | h <;>
+    simp [art4_14_tenDays, h, Day.le_def, Day.plus]
 
 /-- **Whether the Sunday after the tenth day counts is not said.** A bill
-presented on day 1 (a Tuesday): the tenth non-Sunday is day 12, a Saturday.
-Returned on day 13, a Sunday, it is late if the ten days end on day 12, but
+presented on Tuesday, 3 June 2025: the tenth non-Sunday is 14 June, a Saturday.
+Returned on Sunday, 15 June, it is late if the ten days end on the 14th, but
 only ten non-Sundays have passed. -/
 theorem sunday_after_the_tenth_day :
-    vetoDeadline 1 = 12 ∧ isSunday 13 = true ∧
-    art4_14_tenDays 1 13 = false ∧ tenDaysByCount 1 13 = true := by decide
+    vetoDeadline (date 2025 6 3) = date 2025 6 14 ∧ isSunday (date 2025 6 15) = true ∧
+    art4_14_tenDays (date 2025 6 3) (date 2025 6 15) = false ∧
+    tenDaysByCount (date 2025 6 3) (date 2025 6 15) = true := by decide
 
 /-- For items of appropriation: a bill still in the Governor's hands and
 presented 10 or fewer days before adjournment always gets the twenty days after
 it; one presented 13 or more days before never does, nor does one no longer in
 his hands. -/
-theorem item_window_by_days (p a : Nat) (inHands : Bool) :
-    (p ≤ a → a ≤ p + 10 → art4_14_itemsTwentyDays p a true = true) ∧
-    (p + 13 ≤ a → art4_14_itemsTwentyDays p a inHands = false) ∧
+theorem item_window_by_days (p a : Day) (inHands : Bool) :
+    (p ≤ a → a ≤ p.plus 10 → art4_14_itemsTwentyDays p a true = true) ∧
+    (p.plus 13 ≤ a → art4_14_itemsTwentyDays p a inHands = false) ∧
     art4_14_itemsTwentyDays p a false = false := by
-  have := veto_deadline_11_or_12 p
-  simp [art4_14_itemsTwentyDays]
-  omega
+  rcases veto_deadline_11_or_12 p with h | h <;>
+    simp [art4_14_itemsTwentyDays, h, Day.le_def, Day.lt_def, Day.plus] <;> omega
 
 /-- An adjournment that comes only after the ten days have run cannot "prevent"
 a return that was already due: the outcome is the same as if nothing were
@@ -510,39 +510,50 @@ prevented, so a bill that had become law stays law. -/
 theorem late_adjournment_changes_nothing (b : Presentment)
     (h : vetoDeadline b.presented ≤ b.adjournment) :
     art4_14_law b = art4_14_law { b with returnPrevented := false } := by
+  have not_lt : ∀ x y : Day, x ≤ y → ¬ y < x := fun _ _ h => Nat.not_lt.mpr h
   have hp : prevented b = false := by
-    simp [prevented, adjournsWithinTenDays]; omega
+    simp [prevented, adjournsWithinTenDays, not_lt _ _ h]
   have hq : prevented { b with returnPrevented := false } = false := by
     simp [prevented]
   unfold art4_14_law
   rw [hp, hq]
 
--- Vetoed on day 10 after presentation on day 0 (a Monday): no law. On day 14: law.
-example : art4_14_law { presented := 0, action := .returns 10 } = false := by decide
-example : art4_14_law { presented := 0, action := .returns 14 } = true := by decide
--- Return prevented by an adjournment on day 5; filed on day 25: no law. Day 26: law.
-example : art4_14_law ⟨0, 5, true, .files 25⟩ = false := by decide
-example : art4_14_law ⟨0, 5, true, .files 26⟩ = true := by decide
--- Adjournment on day 100, long after the ten days ran out on day 11: the bill was
--- already law, and a "prevented" flag and a filing on day 110 do not undo that.
-example : art4_14_law ⟨0, 100, true, .files 110⟩ = true := by decide
+-- Presented on Monday, 2 June 2025 and returned on 12 June: no law. On 16 June: law.
+example : art4_14_law { presented := date 2025 6 2, action := .returns (date 2025 6 12) }
+    = false := by decide
+example : art4_14_law { presented := date 2025 6 2, action := .returns (date 2025 6 16) }
+    = true := by decide
+-- Return prevented by an adjournment on 7 June; filed on 27 June: no law. 28 June: law.
+example : art4_14_law ⟨date 2025 6 2, date 2025 6 7, true, .files (date 2025 6 27)⟩ = false := by
+  decide
+example : art4_14_law ⟨date 2025 6 2, date 2025 6 7, true, .files (date 2025 6 28)⟩ = true := by
+  decide
+-- Adjournment on 10 September, long after the ten days ran out on 13 June: the bill was
+-- already law, and a "prevented" flag and a filing on 20 September do not undo that.
+example : art4_14_law ⟨date 2025 6 2, date 2025 9 10, true, .files (date 2025 9 20)⟩ = true := by
+  decide
 
 /-! ### When laws take effect -/
 
 /-- Art. III § 39 never takes back permission: a law that may be in force on one
 day may be in force on every later day. -/
-theorem art3_39_monotone (gaa : Bool) (a : Nat) (dir : Option Nat) (h s : Vote) (d e : Nat)
+theorem art3_39_monotone (gaa : Bool) (a : Day) (dir : Option Day) (h s : Vote) (d e : Day)
     (hde : d ≤ e) (hd : art3_39 gaa a dir h s d = true) : art3_39 gaa a dir h s e = true := by
   revert hd
   unfold art3_39
-  cases gaa <;> cases art3_39vote h s <;> cases dir <;> simp <;> omega
+  cases gaa <;> cases art3_39vote h s <;> cases dir <;>
+    simp [Day.le_def] at * <;> omega
 
 /-- 99 representatives cannot give a law immediate effect: it waits for the
-ninety days. 100 can. -/
+ninety days, which after an adjournment on 2 June 2025 end before 1 September.
+100 can. -/
 theorem immediate_effect_needs_100 :
-    art3_39 false 0 (some 0) (full .house 150 99) (full .senate 31 31) 1 = false ∧
-    art3_39 false 0 (some 0) (full .house 150 100) (full .senate 31 31) 1 = true ∧
-    art3_39 false 0 none (full .house 150 0) (full .senate 31 0) 91 = true := by decide
+    art3_39 false (date 2025 6 2) (some (date 2025 6 2)) (full .house 150 99) (full .senate 31 31)
+      (date 2025 6 3) = false ∧
+    art3_39 false (date 2025 6 2) (some (date 2025 6 2)) (full .house 150 100) (full .senate 31 31)
+      (date 2025 6 3) = true ∧
+    art3_39 false (date 2025 6 2) none (full .house 150 0) (full .senate 31 0)
+      (date 2025 9 1) = true := by decide
 
 /-! ### Amending the Constitution -/
 
@@ -550,8 +561,11 @@ theorem immediate_effect_needs_100 :
 the second falls 43 to 53 days before the election. -/
 theorem second_notice_window (n : Notice) (h1 : art17_1b_first n = true)
     (h2 : art17_1b_second n = true) :
-    n.secondNotice + 43 ≤ n.election ∧ n.election ≤ n.secondNotice + 53 := by
-  simp [art17_1b_first, art17_1b_second] at *
+    n.secondNotice.plus 43 ≤ n.election ∧ n.election ≤ n.secondNotice.plus 53 := by
+  simp only [art17_1b_first, art17_1b_second, Bool.and_eq_true, decide_eq_true_eq,
+    beq_iff_eq] at *
+  rw [h2]
+  simp only [Day.le_def, Day.plus] at *
   omega
 
 /-- A majority of the votes cast means more for than against; a tie fails. -/
@@ -627,7 +641,7 @@ def firstDayInForce : OpenQuestion where
   sections := [(.CN, "3.39")]
   question := "Under art. III § 39, \"until ninety days after the adjournment\", is a law \
     first in force on the ninetieth day after adjournment or on the ninety-first?"
-  assumed := "The ninety-first: in force from `adjournment + 91` (`art3_39`)."
+  assumed := "The ninety-first: in force from `adjournment.plus 91` (`art3_39`)."
 
 /-- `art4_14_tenDays` (`sunday_after_the_tenth_day`). -/
 def sundayAfterTenthDay : OpenQuestion where

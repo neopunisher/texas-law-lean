@@ -29,10 +29,10 @@ Facts as formalized:
 
 ```lean
 -- tcr : SD.EminentDomainLetterTemplate.Entity
-{ createdOn := 335,
-  powerAcquiredOn := 1116,
-  letters := [{ mailedOn := 360,
-                receivedOn := 360,
+{ createdOn := date 2012 12 1,
+  powerAcquiredOn := date 2015 1 21,
+  letters := [{ mailedOn := date 2012 12 26,
+                receivedOn := date 2012 12 26,
                 statesAuthority := true,
                 identifiesEachProvision := false,
                 certifiedMailReturnReceipt := true }] }
@@ -42,19 +42,16 @@ Facts as formalized:
 TxLaw.Rules.SD.EminentDomainLetterTemplate.Submitted.mailed
 ```
 ```lean
--- dayAfterExpiry : Nat
-610
+-- dayAfterExpiry : Day
+date 2013 9 2
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `EminentDomainLetterTemplate.Submitted.ofNat` | `SD.EminentDomainLetterTemplate.Submitted.received` |  |
-| `EminentDomainLetterTemplate.leapYear` | `false` |  |
-| `EminentDomainLetterTemplate.weekend` | `false` | Saturday or Sunday. Day 0, January 1, 2012, was a Sunday. |
 | `EminentDomainLetterTemplate.gvA` | `false` | GV § 2206.101(a): the section reaches an entity unless it "was created or ... acquired the power of eminent domain on or after December 31, 2012". |
 | `EminentDomainLetterTemplate.gvC` | `true` | GV § 2206.101(c): the authority "expires on September 1, 2013, unless the entity submits a letter in accordance with Subsection (b)". True while the authority has not expired under (c). An entity outside (a) never loses it here. **A choice:** authority that "expires on" September 1, 2013 is gone on that day; see `gvCInclusive` and `expiry_day_differs`. |
 | `EminentDomainLetterTemplate.gvCInclusive` | `true` | The other reading of GV § 2206.101(c): the authority still exists on September 1, 2013 and is gone from the next day. |
-| `EminentDomainLetterTemplate.day90` | `700` | "The 90th day after" day `d`, counted under GV § 311.014(a): "the first day is excluded and the last day is included". |
+| `EminentDomainLetterTemplate.day90` | `date 2013 12 1` | "The 90th day after" day `d`, counted under GV § 311.014(a): "the first day is excluded and the last day is included". |
 | `EminentDomainLetterTemplate.bUnextended` | `false` | (b) counted without § 311.014(b), for comparison: the power on the 90th day itself even when that is a weekend or holiday. |
 
 **Amended since 2015-01-21** (Texas Central Railroad acquired Chapter 131 authority (charter amended 21 Jan 2015)); rows that take no date read today's text: 2015-09-01 H.B. 4175: SD 7937.001, SD 7937.051, SD 7940.051, SD 8002.057, SD 8112.103, SD 8119.103, SD 8161.102, SD 9066.051; 2019-09-01 S.B. 241: GV 2206.101; 2025-09-01 H.B. 1620: SD 8002.057

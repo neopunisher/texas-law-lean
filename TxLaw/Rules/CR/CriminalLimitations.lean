@@ -11,7 +11,7 @@ subdivisions of art. 12.01, each paragraph its own test. Misdemeanors: art.
 12.02(a)–(c). Attempt, conspiracy, organized criminal activity, solicitation
 and "aggravated" offenses: art. 12.03. Whether an instrument is in time:
 art. 12.04 (which days count) and art. 12.05 (absence and pendency). Years
-are calendar years (`yearsAfter`). Ages are facts (`victimAge`, `partnerAge`):
+are calendar years (`plusYears`). Ages are facts (`victimAge`, `partnerAge`):
 "younger than 17", "child" and "elderly individual" are computed from them.
 
 **Earlier text** (`periodOn`, § 4 below): 1 September 1975 to 25 August 1985
@@ -464,26 +464,9 @@ def Period.start : Period → Dates → Option Day
   | .fromVictim18 _, d => some d.victim18
   | .fromDiscovery _, d => some d.discovered
 
-/-! Calendar years. Core's `plusYears` is the same day (the `example` after
-`le_yearsAfter` checks it at the leap days), but it goes through year, month and day,
-and `later_start_never_shortens` needs that a later day or more years never give an
-earlier anniversary (`yearsAfter_mono`). So the anniversary is computed here on the
-day number, where that can be proved. -/
-
-/-- Days from 1 March of year 0 to 1 March of year `y`, the numbering of `Day`. -/
-def yearStart (y : Nat) : Nat := 365 * y + y / 4 - y / 100 + y / 400
-
-/-- The year, counted from March, in which day `n` falls. -/
-def marchYear (n : Nat) : Nat :=
-  let y := 400 * n / 146097
-  if n < yearStart y then y - 1 else if yearStart (y + 1) ≤ n then y + 1 else y
-
-/-- The same month and day `k` calendar years after `d`: "'Year' means 12
-consecutive months", Gov't Code § 311.005(12). From 29 February, in a year with
-none, it is the 28th, "the last day of that month", § 311.014(c). -/
-def yearsAfter (k : Nat) (d : Day) : Day :=
-  let y := marchYear d.n
-  ⟨min (yearStart (y + k) + (d.n - yearStart y)) (yearStart (y + k + 1) - 1)⟩
+/-! Calendar years are Core's `plusYears`: "'Year' means 12 consecutive months",
+Gov't Code § 311.005(12), and from 29 February, in a year with none, the anniversary is
+the 28th, "the last day of that month", § 311.014(c). -/
 
 /-- The length in days of a period counted from day `start`, in calendar years
 (`CaseLaw.calendarYears_ruling`). With no `start`, the nominal 365 days a year. -/
@@ -493,7 +476,7 @@ def Period.days (p : Period) (start : Option Day := none) : Nat :=
   | .fromCommission y | .fromVictim18 y | .fromDiscovery y =>
     match start with
     | none => 365 * y
-    | some s => daysBetween s (yearsAfter y s)
+    | some s => daysBetween s (plusYears s y)
 
 /-- Days computed in the period. Art. 12.04 excludes the day of commission and
 the day of presentment; art. 12.05 takes out `excluded`. **A choice:** a period
@@ -664,68 +647,6 @@ theorem conspiracy_tie_gives_two_periods : ∃ a b : Facts, a.grade = b.grade �
     d_b [a, b] = some .noLimit ∧ d_b [b, a] = some (.fromCommission 5) :=
   ⟨{ kind := .murder, grade := .first }, { kind := .aggKidnapping, grade := .first }, by decide⟩
 
-theorem yearStart_step (y : Nat) : yearStart y + 365 ≤ yearStart (y + 1) := by
-  unfold yearStart; omega
-
-theorem yearStart_le {a b : Nat} (h : a ≤ b) : yearStart a ≤ yearStart b := by
-  induction h with
-  | refl => exact Nat.le_refl _
-  | step _ ih => exact Nat.le_trans ih (by have := yearStart_step; grind)
-
-theorem marchYear_spec (n : Nat) :
-    yearStart (marchYear n) ≤ n ∧ n < yearStart (marchYear n + 1) := by
-  unfold marchYear
-  simp only
-  repeat' split
-  all_goals (unfold yearStart at *; omega)
-
-/-- A later day, or more years, never gives an earlier anniversary. -/
-theorem yearsAfter_mono {k k' : Nat} {d d' : Day} (hk : k ≤ k') (hd : d ≤ d') :
-    yearsAfter k d ≤ yearsAfter k' d' := by
-  obtain ⟨n⟩ := d
-  obtain ⟨n'⟩ := d'
-  have hn : n ≤ n' := hd
-  have a := marchYear_spec n
-  have b := marchYear_spec n'
-  have hy : marchYear n ≤ marchYear n' := by
-    refine Nat.le_of_not_lt fun h => ?_
-    have := yearStart_le (Nat.succ_le_of_lt h)
-    simp only [Nat.succ_eq_add_one] at this
-    omega
-  rw [Day.le_def]
-  unfold yearsAfter
-  simp only
-  have c1 := yearStart_le (Nat.add_le_add_left hk (marchYear n))
-  have c2 := yearStart_le (Nat.add_le_add_right (Nat.add_le_add_left hk (marchYear n)) 1)
-  have s' := yearStart_step (marchYear n' + k')
-  rcases Nat.lt_or_ge (marchYear n) (marchYear n') with h | h
-  · have d1 := yearStart_le (show marchYear n + k' + 1 ≤ marchYear n' + k' by omega)
-    omega
-  · have e : marchYear n' = marchYear n := by omega
-    rw [e] at b ⊢
-    omega
-
-theorem le_yearsAfter (k : Nat) (d : Day) : d ≤ yearsAfter k d := by
-  have h0 : (yearsAfter 0 d).n = d.n := by
-    have a := marchYear_spec d.n
-    unfold yearsAfter
-    simp only [Nat.add_zero]
-    omega
-  have h := yearsAfter_mono (Nat.zero_le k) (Nat.le_refl d.n : d ≤ d)
-  rw [Day.le_def] at h ⊢
-  omega
-
-/-- The anniversary is Core's `plusYears`, checked where the two could part: from 29
-February to a year without one and to a year with one, from 28 February and 1 March,
-and across the century years 1900 (not a leap year) and 2000 (one). -/
-example : yearsAfter 1 (date 2020 2 29) = plusYears (date 2020 2 29) 1 ∧
-    yearsAfter 4 (date 2020 2 29) = plusYears (date 2020 2 29) 4 ∧
-    yearsAfter 3 (date 2021 2 28) = plusYears (date 2021 2 28) 3 ∧
-    yearsAfter 7 (date 2017 3 1) = plusYears (date 2017 3 1) 7 ∧
-    yearsAfter 20 (date 1896 2 29) = plusYears (date 1896 2 29) 20 ∧
-    yearsAfter 4 (date 1896 2 29) = plusYears (date 1896 2 29) 4 ∧
-    yearsAfter 10 (date 1990 12 31) = plusYears (date 1990 12 31) 10 := by decide +kernel
-
 /-- Counting the days computed and comparing with a last day agree. -/
 theorem timely_iff_by_last_day (p : Period) (d : Dates) :
     timely p d = true ↔ ∀ last, lastDay p d = some last → d.presented ≤ last := by
@@ -748,11 +669,11 @@ theorem later_start_never_shortens (d : Dates) (y z : Nat) (hyz : y ≤ z)
     (d.committed ≤ d.victim18 → timely (.fromVictim18 z) d = true) ∧
     (d.committed ≤ d.discovered → timely (.fromDiscovery z) d = true) := by
   have key : ∀ v : Day, d.committed ≤ v →
-      d.presented.n - v.n - 1 - excluded d ≤ (yearsAfter z v).n - v.n := by
+      d.presented.n - v.n - 1 - excluded d ≤ (plusYears v z).n - v.n := by
     intro v hv
-    have h1 := yearsAfter_mono hyz hv
-    have h2 := le_yearsAfter y d.committed
-    have h3 := le_yearsAfter z v
+    have h1 := plusYears_mono hyz hv
+    have h2 := le_plusYears d.committed y
+    have h3 := le_plusYears v z
     simp [timely, Period.start, Period.days, counted, daysBetween] at h
     rw [Day.le_def] at hv h1 h2 h3
     omega
@@ -947,8 +868,8 @@ theorem versionOn_boundaries :
 example : lastDay (.fromCommission 2)
       { committed := date 2019 7 7, presented := date 2021 7 9 }
         = some (date 2021 7 8) ∧
-    yearsAfter 1 (date 2020 2 29) = date 2021 2 28 ∧
-    yearsAfter 4 (date 2020 2 29) = date 2024 2 29 := by decide +kernel
+    plusYears (date 2020 2 29) 1 = date 2021 2 28 ∧
+    plusYears (date 2020 2 29) 4 = date 2024 2 29 := by decide +kernel
 
 -- Former aggravated rape of 25 August 1981: three years; the 1983 act made it
 -- five before it had run (Lindsey v. State).
@@ -1042,13 +963,13 @@ def mostSeriousObject : OpenQuestion where
     kidnapping, both first degree felonies)?"
   assumed := "The highest grade; on a tie, the object listed first (`mostSerious`)."
 
-/-- `yearsAfter`, `Period.days`, so `timely` and `lastDay`. -/
+/-- `plusYears`, `Period.days`, so `timely` and `lastDay`. -/
 def calendarYears : OpenQuestion where
   sections := [(.CR, "12.01"), (.CR, "12.02"), (.GV, "311.005")]
   question := "Are the years of arts. 12.01 and 12.02 counted as calendar years (so leap \
     days count) or as a fixed number of days?"
   assumed := "Calendar years: a period ends on the anniversary, and the next day is the \
-    last for presentment (`yearsAfter`, `lastDay`)."
+    last for presentment (`plusYears`, `lastDay`)."
 
 /-- `Dates.absentUnaccused`, `excluded`. -/
 def absenceBeforeAccusation : OpenQuestion where
@@ -1105,7 +1026,7 @@ def calendarYears_ruling : Ruling calendarYears where
     July 8th two years later."
   holding := "Calendar years, not 365 days each: two years from July 7, 2019, took in 29 \
     February 2020, and the last day to indict was July 8, 2021. The court did not have a 29 \
-    February offense; `yearsAfter` ends such a year on 28 February, as § 311.014(c) counts \
+    February offense; `plusYears` ends such a year on 28 February, as § 311.014(c) counts \
     months, which the opinion did not decide for limitations."
   changed := true
   currency := "Art. 12.04 and Gov't Code § 311.005(12) are unchanged. Arts. 12.01 and 12.02 \

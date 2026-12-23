@@ -36,7 +36,7 @@ election, but § 4.003(d) lets other law that "prescribes the method of giving
 notice" supersede it, and § 1012.302 does so.
 
 Notice, hearing and election days are Core's `Day`, so a Saturday is a real
-Saturday. Bond dates stay year, month and day (`Date`): what is proved about
+Saturday. Bond dates are year, month and day (Core's `Date`): what is proved about
 them compares such dates part by part, one of which may not exist (29 February
 forty years on).
 
@@ -95,23 +95,6 @@ structure BudgetHearing where
   /-- (d), (e): the day the board adopted a budget; `none` if it has not. -/
   adoptedOn : Option Day := none
   deriving DecidableEq, Repr
-
-/-- A calendar date, for § 1007.204. Not every value is a real date: see
-`Date.valid`. Kept beside Core's `Day` because `two_ways_agree` compares a
-maturity with a date that may not exist. -/
-structure Date where
-  year : Nat
-  month : Nat
-  day : Nat
-  deriving DecidableEq, Repr
-
-/-- A real calendar date. -/
-def Date.valid (d : Date) : Bool :=
-  1 ≤ d.month && d.month ≤ 12 && 1 ≤ d.day && d.day ≤ daysInMonth d.year d.month
-
-/-- `a` is on or before `b`, comparing year, then month, then day. -/
-def Date.le (a b : Date) : Bool :=
-  a.year < b.year || (a.year == b.year && (a.month < b.month || (a.month == b.month && a.day ≤ b.day)))
 
 /-! ## 2. The text, clause by clause -/
 
@@ -181,8 +164,7 @@ def b1005Fwd (h : BudgetHearing) : Bool :=
     && h.generalCirculation
 
 /-- A weekend last day moved *back* to the preceding Friday. Weekends only. -/
-def prevBusinessDay (d : Day) : Day :=
-  if isSaturday d then d.minus 1 else if isSunday d then d.minus 2 else d
+def prevBusinessDay (d : Day) : Day := d.rollBack isWeekend
 
 /-- § 1005.152(b) if GV § 311.014(b) is read for a period counted back from the
 hearing: "extended to include the next day" in the direction of counting
@@ -203,20 +185,11 @@ def e1005 (h : BudgetHearing) (day : Day) : Bool := h.adoptedOn.any (· ≤ day)
 
 /-! ### § 1007.204: maturity of bonds -/
 
-/-- GV § 311.014(c): `k` months counted from `d` end "on the same numerical
-day in the concluding month", or on its last day if it has fewer days. Core's
-`plusMonths`, on year, month and day. -/
-def addMonths (d : Date) (k : Nat) : Date :=
-  let idx := (d.month - 1) + k
-  let y := d.year + idx / 12
-  let m := idx % 12 + 1
-  { year := y, month := m, day := min d.day (daysInMonth y m) }
-
 /-- The latest maturity: "40 years after the date of issuance". **A choice:**
 40 years as 480 months (GV § 311.005(12), "12 consecutive months"), counted
-under § 311.014(c). `naiveAnniversary` is the other way; `two_ways_agree`
+under § 311.014(c) (Core's `Date.plusMonths`). `naiveAnniversary` is the other way; `two_ways_agree`
 shows they agree on every real maturity date. -/
-def latestMaturity (issue : Date) : Date := addMonths issue (40 * 12)
+def latestMaturity (issue : Date) : Date := issue.plusMonths (40 * 12)
 
 /-- The same calendar date 40 years on. For Feb. 29 this may not be a real date. -/
 def naiveAnniversary (issue : Date) : Date := { issue with year := issue.year + 40 }
@@ -284,17 +257,8 @@ example :
 /-- The weekend rule in one line: Saturday moves two days, Sunday one, and no
 other day moves. -/
 theorem nextBusinessDay_eq (d : Day) :
-    nextBusinessDay d = if isSaturday d then d.plus 2 else if isSunday d then d.plus 1 else d := by
-  have step : ∀ (x : Day) (k : Nat), x.rollPast isWeekend (k + 1) =
-      if isWeekend x then (x.plus 1).rollPast isWeekend k else x := fun _ _ => rfl
-  rw [nextBusinessDay, show (31 : Nat) = 28 + 1 + 1 + 1 from rfl, step, step, step]
-  simp only [isWeekend, isSaturday, isSunday, Day.weekday, Day.plus, beq_iff_eq]
-  have h : (d.n + 2) % 7 = 5 ∨ (d.n + 2) % 7 = 6 ∨ (d.n + 2) % 7 < 5 := by omega
-  rcases h with h | h | h
-  · simp [h, show (d.n + 1 + 2) % 7 = 6 by omega, show (d.n + 1 + 1 + 2) % 7 = 0 by omega]
-  · simp [h, show (d.n + 1 + 2) % 7 = 0 by omega]
-  · simp [show ¬ 5 ≤ (d.n + 2) % 7 by omega, show (d.n + 2) % 7 ≠ 5 by omega,
-      show (d.n + 2) % 7 ≠ 6 by omega]
+    nextBusinessDay d = if isSaturday d then d.plus 2 else if isSunday d then d.plus 1 else d :=
+  rollPast_isWeekend d 28
 
 /-- The weekend rule moves a deadline by at most two days. -/
 theorem nextBusinessDay_bounds (d : Day) :
@@ -409,7 +373,7 @@ theorem budget_readings_nested (h : BudgetHearing) :
     (b1005Back h = true → b1005 h = true) ∧ (b1005 h = true → b1005Fwd h = true) := by
   have hn := (nextBusinessDay_bounds (h.hearingDay.minus 10)).1
   have hp : prevBusinessDay (h.hearingDay.minus 10) ≤ h.hearingDay.minus 10 := by
-    unfold prevBusinessDay; repeat' split
+    rw [prevBusinessDay, show (31 : Nat) = 28 + 3 from rfl, rollBack_isWeekend]; repeat' split
     all_goals simp only [Day.le_def, Day.minus] <;> omega
   simp only [b1005, b1005Fwd, b1005Back, Bool.and_eq_true, decide_eq_true_eq, Day.le_def,
     Day.plus, Day.minus] at *
@@ -441,8 +405,8 @@ example : b1005 { noticeDay := date 2026 1 25, hearingDay := date 2026 2 4 } = t
 same month. -/
 theorem latestMaturity_year_month (i : Date) (h1 : 1 ≤ i.month) (h2 : i.month ≤ 12) :
     (latestMaturity i).year = i.year + 40 ∧ (latestMaturity i).month = i.month := by
-  simp only [latestMaturity, addMonths]
-  constructor <;> omega
+  rw [latestMaturity, ← Date.plusYears_eq_plusMonths 40 ⟨h1, h2⟩]
+  exact ⟨rfl, rfl⟩
 
 /-- The latest maturity computed two ways agrees: for every real maturity
 date, being on or before the § 311.014(c) date is the same as being on or
@@ -453,10 +417,7 @@ theorem two_ways_agree (i m : Date) (h1 : 1 ≤ i.month) (h2 : i.month ≤ 12)
     s1007_204 i m = Date.le m (naiveAnniversary i) := by
   obtain ⟨hy, hmo⟩ := latestMaturity_year_month i h1 h2
   have hd : (latestMaturity i).day = min i.day (daysInMonth (i.year + 40) i.month) := by
-    simp only [latestMaturity, addMonths]
-    have e1 : i.year + (i.month - 1 + 40 * 12) / 12 = i.year + 40 := by omega
-    have e2 : (i.month - 1 + 40 * 12) % 12 + 1 = i.month := by omega
-    rw [e1, e2]
+    rw [latestMaturity, ← Date.plusYears_eq_plusMonths 40 ⟨h1, h2⟩]; rfl
   have hn : naiveAnniversary i = ⟨i.year + 40, i.month, i.day⟩ := rfl
   rw [hn]
   simp only [s1007_204, Date.le, hy, hmo, hd]
@@ -476,28 +437,8 @@ theorem two_ways_agree (i m : Date) (h1 : 1 ≤ i.month) (h2 : i.month ≤ 12)
 /-- A later issuance date never gives an earlier latest maturity. -/
 theorem latestMaturity_monotone (i j : Date) (hi1 : 1 ≤ i.month) (hi2 : i.month ≤ 12)
     (hj1 : 1 ≤ j.month) (hj2 : j.month ≤ 12) (h : Date.le i j = true) :
-    Date.le (latestMaturity i) (latestMaturity j) = true := by
-  obtain ⟨iy, im⟩ := latestMaturity_year_month i hi1 hi2
-  obtain ⟨jy, jm⟩ := latestMaturity_year_month j hj1 hj2
-  have di : (latestMaturity i).day = min i.day (daysInMonth (i.year + 40) i.month) := by
-    simp only [latestMaturity, addMonths]
-    have e1 : i.year + (i.month - 1 + 40 * 12) / 12 = i.year + 40 := by omega
-    have e2 : (i.month - 1 + 40 * 12) % 12 + 1 = i.month := by omega
-    rw [e1, e2]
-  have dj : (latestMaturity j).day = min j.day (daysInMonth (j.year + 40) j.month) := by
-    simp only [latestMaturity, addMonths]
-    have e1 : j.year + (j.month - 1 + 40 * 12) / 12 = j.year + 40 := by omega
-    have e2 : (j.month - 1 + 40 * 12) % 12 + 1 = j.month := by omega
-    rw [e1, e2]
-  simp only [Date.le, iy, im, jy, jm, di, dj, Bool.or_eq_true, Bool.and_eq_true,
-    decide_eq_true_eq, beq_iff_eq] at *
-  rcases h with h | ⟨hy, h | ⟨hmo, hd⟩⟩
-  · left; omega
-  · right; exact ⟨by omega, Or.inl h⟩
-  · right
-    refine ⟨by omega, Or.inr ⟨hmo, ?_⟩⟩
-    rw [hy, hmo]
-    omega
+    Date.le (latestMaturity i) (latestMaturity j) = true :=
+  Date.plusMonths_mono ⟨hi1, hi2⟩ ⟨hj1, hj2⟩ (Nat.le_refl _) h
 
 -- Issued June 15, 2025: may mature as late as June 15, 2065, and no later.
 example : latestMaturity ⟨2025, 6, 15⟩ = ⟨2065, 6, 15⟩ := by decide

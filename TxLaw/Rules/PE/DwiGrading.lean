@@ -647,11 +647,6 @@ def Offense.inForce (v : Version) : Offense → Bool
 
 /-! ### Former § 49.09(e): remote convictions -/
 
-/-- The same day ten years later (29 February to 28 February). -/
-def tenYearsAfter (d : Day) : Day :=
-  let (y, m, dd) := d.ymd
-  date (y + 10) m (if m == 2 && dd == 29 then 28 else dd)
-
 /-- Former (e)(1): "the conviction was a final conviction under Subsection
 (d)". (d) speaks only of convictions "that occur[] on or after September 1,
 1994". Read as any final conviction, as *Getts v. State* (2005) held of a 1984
@@ -671,8 +666,8 @@ operating a motor vehicle while intoxicated committed within 10 years before
 the date on which the offense for which the person is being tried was
 committed". `record` is every prior intoxication conviction. -/
 def barred2000 (instant : Day) (record : List Prior) (p : Prior) (literalD : Bool := false) : Bool :=
-  finalUnderD p literalD && decide (tenYearsAfter p.committed < instant) &&
-    !record.any fun q => decide (q.committed < instant) && decide (instant ≤ tenYearsAfter q.committed)
+  finalUnderD p literalD && decide (plusYears p.committed 10 < instant) &&
+    !record.any fun q => decide (q.committed < instant) && decide (instant ≤ plusYears q.committed 10)
 
 /-- Former (e) as H.B. 2250 (2001) wrote it: "Except as provided by
 Subsection (f)", not used if "(1) the conviction was a final conviction under
@@ -684,9 +679,9 @@ committed more than 10 years after the latest of" the dates of (A)–(D)
 entered from the prior's judgment up to ten years after the latest date (the
 "intervening" conviction of *Weaver* and *Sparks*); see `CaseLaw.withinTenYearsOf`. -/
 def barred2001 (instant : Day) (record : List Prior) (p : Prior) (literalD : Bool := false) : Bool :=
-  !p.alwaysUsable && finalUnderD p literalD && decide (tenYearsAfter p.released < instant) &&
+  !p.alwaysUsable && finalUnderD p literalD && decide (plusYears p.released 10 < instant) &&
     !record.any fun q => q != p && decide (p.judgment ≤ q.judgment) &&
-      decide (q.judgment ≤ tenYearsAfter p.released)
+      decide (q.judgment ≤ plusYears p.released 10)
 
 /-- Is prior `p` barred by (e) in version `v`? Never from H.B. 51 (2005). -/
 def barredIn (v : Version) (instant : Day) (record : List Prior) (p : Prior)

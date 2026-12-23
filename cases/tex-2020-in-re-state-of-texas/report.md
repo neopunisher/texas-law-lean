@@ -78,7 +78,7 @@ Facts as formalized:
 | `MailBallotEligibility.s82_002c` | `false` | § 82.002(c): to be eligible "under Subsection (a)(1), an applicant must affirmatively indicate that he or she agrees with the statement prescribed by Section 84.002(c)". |
 | `MailBallotEligibility.s82_002a2` | `false` | § 82.002(a)(2): "is expecting to give birth within three weeks before or after election day". |
 | `MailBallotEligibility.s82_003` | `false` | § 82.003: "65 years of age or older on election day". |
-| `MailBallotEligibility.s82_003_sameDay` | `false` | The reading GV § 311.014(c) rejects, for contrast only: the same month and day 65 years on, so that a February 29 birthday, having no date in a common year, reaches 65 only after February 28 (in effect March 1). See `leap_day_construction_matters`. |
+| `MailBallotEligibility.s82_003_sameDay` | `false` | The reading GV § 311.014(c) rejects, for contrast only: the same month and day 65 years on, so that a February 29 birthday, having no date in a common year, reaches 65 only after February 28 (in effect March 1). So this one compares year, month and day, not `plusYears`. See `leap_day_construction_matters`. |
 | `MailBallotEligibility.s82_004a` | `false` | § 82.004(a): "at the time the voter's early voting ballot application is submitted, the voter is confined in jail" in one of (a)(1)–(4). |
 | `MailBallotEligibility.eligible` | `false` | Eligible for early voting by mail on one of the grounds of §§ 82.001–82.004. |
 
@@ -132,7 +132,7 @@ Facts as formalized:
 | `MailBallotEligibility.s82_002c` | `false` | § 82.002(c): to be eligible "under Subsection (a)(1), an applicant must affirmatively indicate that he or she agrees with the statement prescribed by Section 84.002(c)". |
 | `MailBallotEligibility.s82_002a2` | `false` | § 82.002(a)(2): "is expecting to give birth within three weeks before or after election day". |
 | `MailBallotEligibility.s82_003` | `false` | § 82.003: "65 years of age or older on election day". |
-| `MailBallotEligibility.s82_003_sameDay` | `false` | The reading GV § 311.014(c) rejects, for contrast only: the same month and day 65 years on, so that a February 29 birthday, having no date in a common year, reaches 65 only after February 28 (in effect March 1). See `leap_day_construction_matters`. |
+| `MailBallotEligibility.s82_003_sameDay` | `false` | The reading GV § 311.014(c) rejects, for contrast only: the same month and day 65 years on, so that a February 29 birthday, having no date in a common year, reaches 65 only after February 28 (in effect March 1). So this one compares year, month and day, not `plusYears`. See `leap_day_construction_matters`. |
 | `MailBallotEligibility.s82_004a` | `false` | § 82.004(a): "at the time the voter's early voting ballot application is submitted, the voter is confined in jail" in one of (a)(1)–(4). |
 | `MailBallotEligibility.eligible` | `false` | Eligible for early voting by mail on one of the grounds of §§ 82.001–82.004. |
 

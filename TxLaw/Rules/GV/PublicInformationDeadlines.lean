@@ -7,7 +7,7 @@ The clocks that run once a governmental body has a request for public
 information. Written from the official text as downloaded (current through the
 89th Legislature, 2025), in three passes:
 
-1. **Types** – days, a body's business-day calendar, and the facts the sections
+1. **Types** – a body's business-day calendar, and the facts the sections
    ask about a request's arrival, a mailing and a requestor's follow-up.
 2. **The text, clause by clause** – business-day counting (§ 552.0031), then
    § 552.221(d)–(g), § 552.301(a-1)–(g) ((c) is repealed) and § 552.308(a)–(b),
@@ -40,34 +40,28 @@ namespace TxLaw.Rules.GV.PublicInformationDeadlines
 
 /-! ## 1. Types -/
 
-/-- A day, as a whole number. Consecutive days have consecutive numbers, and
-`n % 7 = 0` is a Monday (… `5` a Saturday, `6` a Sunday). -/
-local notation "Day" => Nat
-
 /-- Which days are business days **of one governmental body**. § 552.0031(a)
 takes out Saturdays, Sundays and the holidays of § 662.003(a)–(b); (c)–(f) take
 out more, body by body (an optional holiday its officer observes, up to 10
-designated nonbusiness days a year, and so on). So the calendar is an input. -/
-abbrev Calendar := Day → Bool
+designated nonbusiness days a year, and so on). So the calendar is an input. A
+type of its own, so that it is never taken for a list of `Holidays`. -/
+structure Calendar where
+  isBusinessDay : Day → Bool
+
+instance : CoeFun Calendar (fun _ => Day → Bool) := ⟨Calendar.isBusinessDay⟩
 
 /-- § 552.0031(a)(1) alone: every day but Saturday and Sunday. -/
-def weekdays : Calendar := fun d => decide (d % 7 < 5)
+def weekdays : Calendar := ⟨isBusinessDay noHolidays⟩
 
 /-- `base` with one more day closed, e.g. a day designated under § 552.0031(f). -/
-def closing (base : Calendar) (closed : Day) : Calendar := fun d => base d && d != closed
-
-/-- The legal holidays, for § 311.014(b). An input: § 311.014 does not define
-"legal holiday"; § 662.021 lists the national holidays of § 662.003(a) and the
-state holidays of § 662.003(b)(1)–(6). Not the body's business-day calendar. -/
-abbrev Holidays := Day → Bool
-
-/-- No legal holidays in the stretch of days a worked case looks at. -/
-def noHolidays : Holidays := fun _ => false
+def closing (base : Calendar) (closed : Day) : Calendar :=
+  ⟨fun d => base d && d != closed⟩
 
 /-- How a written request reached the governmental body. § 552.301(a-1) -/
 structure Arrival where
-  /-- "the actual date on which the governmental body received the request" (a-1) -/
-  actual : Day := 0
+  /-- "the actual date on which the governmental body received the request" (a-1);
+  Monday, 6 July 2026 unless given. -/
+  actual : Day := date 2026 7 6
   /-- Whether the body can "adequately establish" that date (a-1); cf. the
   "signed statement ... or evidence sufficient to establish that date" of (e)(1)(C). -/
   provable : Bool := true
@@ -152,20 +146,20 @@ structure Sending where
 Business-day counting first (§ 552.0031); then `S221.d` is § 552.221(d),
 `S301.e_1` is § 552.301(e-1), and so on. -/
 
-/-- How many of the `span` days after `r` (`r+1`, …, `r+span`) are business days. -/
+/-- How many of the `span` days after `r` are business days. -/
 def bizBetween (biz : Calendar) (r : Day) : (span : Nat) → Nat
   | 0 => 0
-  | k + 1 => bizBetween biz r k + (if biz (r + (k + 1)) then 1 else 0)
+  | k + 1 => bizBetween biz r k + (if biz (r.plus (k + 1)) then 1 else 0)
 
 /-- "not later than the `n`th business day after the date" `r`: fewer than `n`
 business days lie strictly between `r` and the day `x` of the act. -/
 def notLaterThan (biz : Calendar) (r : Day) (n : Nat) (x : Day) : Bool :=
-  decide (bizBetween biz r (x - r - 1) < n)
+  decide (bizBetween biz r (daysBetween r x - 1) < n)
 
 /-- The next business day after `d`, looking at the `within` days after it. -/
 def nextBiz (biz : Calendar) (d : Day) : (within : Nat) → Option Day
   | 0 => none
-  | w + 1 => if biz (d + 1) then some (d + 1) else nextBiz biz (d + 1) w
+  | w + 1 => if biz (d.plus 1) then some (d.plus 1) else nextBiz biz (d.plus 1) w
 
 /-- "the `n`th business day after the date" `r`, as a day. **A choice:** each
 step looks 60 days ahead for the next business day, so that the search stops;
@@ -173,18 +167,6 @@ step looks 60 days ahead for the next business day, so that the search stops;
 def nthAfter (biz : Calendar) (r : Day) : (n : Nat) → Option Day
   | 0 => some r
   | n + 1 => (nextBiz biz r 60).bind fun e => nthAfter biz e n
-
-/-- § 311.014(b): a day on which a period may end, one "that is not a Saturday,
-Sunday, or legal holiday". -/
-def canEnd (hol : Holidays) (d : Day) : Bool := decide (d % 7 < 5) && !hol d
-
-/-- § 311.014(b): "If the last day of any period is a Saturday, Sunday, or legal
-holiday, the period is extended to include the next day that is not". The first
-day on or after `d` that `canEnd`. **A choice:** it looks at most `fuel` days
-ahead, so that it stops; the callers give 30. -/
-def extend (hol : Holidays) (d : Day) : (fuel : Nat) → Day
-  | 0 => d
-  | k + 1 => if canEnd hol d then d else extend hol (d + 1) k
 
 /-- Did the thing happen, and on a day inside the period `P`? -/
 def within (P : Day → Bool) : Option Day → Bool
@@ -204,10 +186,16 @@ days after" is read as "not later than the 10th business day after", the words
 of (f) and (g). -/
 def d (biz : Calendar) (requested earliest : Day) : Bool := !notLaterThan biz requested 10 earliest
 
-/-- The last day of "the 60th day after the date" `s`: `s + 60` (§ 311.014(a),
-first day excluded, last included), extended by § 311.014(b) off a Saturday,
-Sunday or legal holiday. Chapter 311 applies to this code (§ 311.002). -/
-def last60 (hol : Holidays) (s : Day) : Day := extend hol (s + 60) 30
+/-- The last day of "the 60th day after the date" `s`: the 60th day after it
+(§ 311.014(a), first day excluded, last included), extended by § 311.014(b): "If
+the last day of any period is a Saturday, Sunday, or legal holiday, the period is
+extended to include the next day that is not". Chapter 311 applies to this code
+(§ 311.002). Which days are legal holidays (`hol`) is an input: § 311.014 does
+not define the term; § 662.021 lists the national holidays of § 662.003(a) and the
+state holidays of § 662.003(b)(1)–(6). It is not the body's business-day calendar.
+**A choice:** the search for an open day looks at most 30 days ahead. -/
+def last60 (hol : Holidays) (s : Day) : Day :=
+  (s.plus 60).rollPast (fun d => isWeekend d || hol d) 30
 
 /-- Was `done` left undone through the last day of the 60-day period from
 `start`? Calendar days, judged once that day has passed. -/
@@ -349,13 +337,19 @@ def cites : List (Code × String) :=
 
 /-! ### Counting -/
 
+/-- Days from their numbers. -/
+theorem plus_eq {r e : Day} {k : Nat} (h : r.n + k = e.n) : r.plus k = e :=
+  congrArg LawCore.Day.mk h
+
 theorem bizBetween_add (biz : Calendar) (r : Day) (j k : Nat) :
-    bizBetween biz r (j + k) = bizBetween biz r j + bizBetween biz (r + j) k := by
+    bizBetween biz r (j + k) = bizBetween biz r j + bizBetween biz (r.plus j) k := by
   induction k with
   | zero => simp [bizBetween]
   | succ k ih =>
+    have he : (r.plus j).plus (k + 1) = r.plus (j + k + 1) :=
+      plus_eq (by simp only [Day.plus]; omega)
     show bizBetween biz r (j + k + 1) = _
-    simp only [bizBetween]; rw [ih]; simp only [Nat.add_assoc]
+    simp only [bizBetween]; rw [ih, he]; simp only [Nat.add_assoc]
 
 theorem bizBetween_mono (biz : Calendar) (r : Day) {j k : Nat} (h : j ≤ k) :
     bizBetween biz r j ≤ bizBetween biz r k := by
@@ -364,7 +358,7 @@ theorem bizBetween_mono (biz : Calendar) (r : Day) {j k : Nat} (h : j ≤ k) :
   omega
 
 theorem nextBiz_spec (biz : Calendar) (w : Nat) : ∀ (d e : Day), nextBiz biz d w = some e →
-    d < e ∧ biz e = true ∧ bizBetween biz d (e - d - 1) = 0 := by
+    d < e ∧ biz e = true ∧ bizBetween biz d (daysBetween d e - 1) = 0 := by
   induction w with
   | zero => intro d e h; simp [nextBiz] at h
   | succ w ih =>
@@ -373,19 +367,21 @@ theorem nextBiz_spec (biz : Calendar) (w : Nat) : ∀ (d e : Day), nextBiz biz d
     split at h
     · next hb =>
       injection h with h; subst h
-      have : d + 1 - d - 1 = 0 := by omega
-      exact ⟨by omega, hb, by rw [this]; rfl⟩
+      have : daysBetween d (d.plus 1) - 1 = 0 := by simp only [daysBetween, Day.plus]; omega
+      exact ⟨Nat.lt_succ_self _, hb, by rw [this]; rfl⟩
     · next hb =>
-      have ⟨h₁, h₂, h₃⟩ := ih (d + 1) e h
-      have hs : e - d - 1 = 1 + (e - (d + 1) - 1) := by omega
-      refine ⟨by omega, h₂, ?_⟩
+      have ⟨h₁, h₂, h₃⟩ := ih (d.plus 1) e h
+      have hlt : d.n + 1 < e.n := h₁
+      have hs : daysBetween d e - 1 = 1 + (daysBetween (d.plus 1) e - 1) := by
+        simp only [daysBetween, Day.plus]; omega
+      refine ⟨Nat.lt_of_succ_lt hlt, h₂, ?_⟩
       rw [hs, bizBetween_add, h₃]; simp [bizBetween, hb]
 
 /-- What `nthAfter` returns: a business day after `r`, with exactly `n`
 business days between `r` and it. -/
 theorem nthAfter_spec (biz : Calendar) (n : Nat) : ∀ (r D : Day),
     nthAfter biz r (n + 1) = some D →
-    r < D ∧ biz D = true ∧ bizBetween biz r (D - r - 1) = n := by
+    r < D ∧ biz D = true ∧ bizBetween biz r (daysBetween r D - 1) = n := by
   induction n with
   | zero =>
     intro r D h
@@ -400,9 +396,13 @@ theorem nthAfter_spec (biz : Calendar) (n : Nat) : ∀ (r D : Day),
       rw [nthAfter, hn] at h
       have ⟨h₁, h₂, h₃⟩ := ih e D h
       have ⟨g₁, g₂, g₃⟩ := nextBiz_spec biz 60 r e hn
-      have hs : D - r - 1 = (e - r - 1 + 1) + (D - e - 1) := by omega
-      have he : r + (e - r - 1 + 1) = e := by omega
-      refine ⟨by omega, h₂, ?_⟩
+      have hre : r.n < e.n := g₁
+      have heD : e.n < D.n := h₁
+      have hs : daysBetween r D - 1 = (daysBetween r e - 1 + 1) + (daysBetween e D - 1) := by
+        simp only [daysBetween]; omega
+      have he : r.plus (daysBetween r e - 1 + 1) = e :=
+        plus_eq (by simp only [daysBetween]; omega)
+      refine ⟨Nat.lt_trans g₁ h₁, h₂, ?_⟩
       rw [hs, bizBetween_add, he, h₃]
       simp only [bizBetween]; rw [g₃, he, g₂]; simp; omega
 
@@ -412,19 +412,24 @@ on or before `D`. -/
 theorem nthAfter_agrees (biz : Calendar) (r D x : Day) (n : Nat)
     (h : nthAfter biz r (n + 1) = some D) : notLaterThan biz r (n + 1) x = true ↔ x ≤ D := by
   have ⟨h₁, h₂, h₃⟩ := nthAfter_spec biz n r D h
-  have hD : bizBetween biz r (D - r - 1 + 1) = n + 1 := by
-    have he : r + (D - r - 1 + 1) = D := by omega
+  have hlt : r.n < D.n := h₁
+  have hD : bizBetween biz r (daysBetween r D - 1 + 1) = n + 1 := by
+    have he : r.plus (daysBetween r D - 1 + 1) = D :=
+      plus_eq (by simp only [daysBetween]; omega)
     simp only [bizBetween]; rw [he, h₂, h₃]; simp
   simp only [notLaterThan, decide_eq_true_eq]
   constructor
   · intro hx
-    cases Nat.lt_or_ge D x with
+    cases Nat.lt_or_ge D.n x.n with
     | inr hge => exact hge
     | inl hlt =>
-      have := bizBetween_mono biz r (show D - r - 1 + 1 ≤ x - r - 1 by omega)
+      have := bizBetween_mono biz r (show daysBetween r D - 1 + 1 ≤ daysBetween r x - 1 by
+        simp only [daysBetween]; omega)
       omega
   · intro hx
-    have := bizBetween_mono biz r (show x - r - 1 ≤ D - r - 1 by omega)
+    have hxD : x.n ≤ D.n := hx
+    have := bizBetween_mono biz r (show daysBetween r x - 1 ≤ daysBetween r D - 1 by
+      simp only [daysBetween]; omega)
     omega
 
 /-- Counting `m` business days and then `n` more is counting `m + n`. -/
@@ -439,10 +444,12 @@ theorem nthAfter_add (biz : Calendar) (m n : Nat) : ∀ r : Day,
     cases nextBiz biz r 60 <;> simp [ih]
 
 /-- **Business days belong to the body.** A request received on the same
-Monday is due on day 14 at a body open every weekday and on day 15 at one that
-has designated day 9 a nonbusiness day under § 552.0031(f). -/
+Monday, 6 July 2026, is due on 20 July at a body open every weekday and on
+21 July at one that has designated 15 July a nonbusiness day under § 552.0031(f). -/
 theorem business_days_belong_to_the_body :
-    nthAfter weekdays 0 10 = some 14 ∧ nthAfter (closing weekdays 9) 0 10 = some 15 := by decide
+    nthAfter weekdays (date 2026 7 6) 10 = some (date 2026 7 20) ∧
+    nthAfter (closing weekdays (date 2026 7 15)) (date 2026 7 6) 10 = some (date 2026 7 21) := by
+  decide
 
 /-! ### The 10th and the 15th business day -/
 
@@ -482,18 +489,18 @@ theorem deemed_receipt_is_the_13th_and_18th (biz : Calendar) (m : Arrival) (p q 
   exact ⟨rfl, rfl⟩
 
 /-- **Subchapter E has no deemed-receipt rule; (f) and (g) run from actual
-receipt.** A properly addressed letter postmarked Monday (day 0) actually
-arrives Tuesday, day 8, a date the body cannot prove. For Subchapter G it is
-received on day 3 (a-1), so the request for a decision is due by day 17; a
-§ 552.221(f) or (g) notice runs from day 8 and is due by day 22. A body that
-can prove day 8 counts from day 8 under both. -/
+receipt.** A properly addressed letter postmarked Monday, 6 July 2026 actually
+arrives Tuesday, 14 July, a date the body cannot prove. For Subchapter G it is
+received on 9 July (a-1), so the request for a decision is due by 23 July; a
+§ 552.221(f) or (g) notice runs from 14 July and is due by 28 July. A body that
+can prove 14 July counts from 14 July under both. -/
 theorem subchapter_E_has_no_deemed_receipt :
-    let m : Arrival := { actual := 8, provable := false, byUSMail := true,
-                         postmark := some 0, properlyAddressed := true }
-    S301.received weekdays m = 3 ∧ S221.received m = 8 ∧
-    nthAfter weekdays (S301.received weekdays m) 10 = some 17 ∧
-    nthAfter weekdays (S221.received m) 10 = some 22 ∧
-    S301.received weekdays { m with provable := true } = 8 := by decide
+    let m : Arrival := { actual := date 2026 7 14, provable := false, byUSMail := true,
+                         postmark := some (date 2026 7 6), properlyAddressed := true }
+    S301.received weekdays m = date 2026 7 9 ∧ S221.received m = date 2026 7 14 ∧
+    nthAfter weekdays (S301.received weekdays m) 10 = some (date 2026 7 23) ∧
+    nthAfter weekdays (S221.received m) 10 = some (date 2026 7 28) ∧
+    S301.received weekdays { m with provable := true } = date 2026 7 14 := by decide
 
 /-! ### § 552.308: mail -/
 
@@ -515,54 +522,51 @@ time was sent in time. -/
 theorem arrival_reading_is_stricter (biz : Calendar) (r : Day) (n : Notice)
     (hn : n.sent ≤ n.arrived) (h : S221.fArrived biz r n = true) : S221.fSent biz r n = true := by
   simp only [S221.fArrived, S221.fSent, S221.f, notLaterThan, decide_eq_true_eq] at *
-  have := bizBetween_mono biz r (show n.sent - r - 1 ≤ n.arrived - r - 1 by omega)
+  have hn' : n.sent.n ≤ n.arrived.n := hn
+  have := bizBetween_mono biz r (show daysBetween r n.sent - 1 ≤ daysBetween r n.arrived - 1 by
+    simp only [daysBetween]; omega)
   omega
 
 /-- **(f) and (g) do not say whether notice is given when sent or when it
 arrives, and § 552.308 does not reach them.** A letter mailed on the 10th
-business day (day 14, postmarked) that arrives on day 16 is a timely
+business day (20 July 2026, postmarked) that arrives on 22 July is a timely
 § 552.301(d) statement by § 552.308(a)(1), which covers only what "this
 subchapter" (G) requires. The same letter as a § 552.221(f) notice is timely if
 "notify" means send and late if it means reach. -/
 theorem notice_readings_differ :
-    S308.timely (S301.d weekdays 0)
-      { delivered := some 16, mailOrCarrier := true, properlyAddressed := true, prepaid := true,
-        mark := some 14 } = true ∧
-    S221.fSent weekdays 0 ⟨14, 16⟩ = true ∧ S221.fArrived weekdays 0 ⟨14, 16⟩ = false := by decide
-
-/-- § 311.014(b) only ever lengthens the period: its search starts at the 60th day. -/
-theorem le_extend (hol : Holidays) (k : Nat) : ∀ d : Day, d ≤ extend hol d k := by
-  induction k with
-  | zero => intro d; simp [extend]
-  | succ k ih =>
-    intro d; simp only [extend]; split
-    · exact Nat.le_refl d
-    · have := ih (d + 1); omega
+    S308.timely (S301.d weekdays (date 2026 7 6))
+      { delivered := some (date 2026 7 22), mailOrCarrier := true, properlyAddressed := true,
+        prepaid := true, mark := some (date 2026 7 20) } = true ∧
+    S221.fSent weekdays (date 2026 7 6) ⟨date 2026 7 20, date 2026 7 22⟩ = true ∧
+    S221.fArrived weekdays (date 2026 7 6) ⟨date 2026 7 20, date 2026 7 22⟩ = false := by decide
 
 /-- **Nothing done on or before the 60th day is a withdrawal**, whatever the holidays. -/
 theorem acting_by_the_60th_day_is_never_withdrawal (hol : Holidays) (s x : Day)
-    (h : x ≤ s + 60) : S221.missed60 hol (some s) (some x) = false := by
-  have := le_extend hol 30 (s + 60)
-  simp only [S221.missed60, S221.last60]
-  exact decide_eq_false (by omega)
+    (h : x ≤ s.plus 60) : S221.missed60 hol (some s) (some x) = false :=
+  -- § 311.014(b) only ever lengthens the period.
+  decide_eq_false (Nat.not_lt.mpr (Nat.le_trans h (Day.le_rollPast _ _ _)))
 
 /-- **The 60th day moves off a weekend (§ 311.014(b)).** Information made
-available Tuesday, day 1: the 60th day is day 61, a Saturday, so the period
-runs through Monday, day 63. Inspection on day 63 is in time, on day 64 late;
-if day 63 is a legal holiday (say Memorial Day), day 64 is in time too. -/
+available Tuesday, 24 March 2026: the 60th day is 23 May, a Saturday, so the period
+runs through Monday, 25 May. Inspection on 25 May is in time, on 26 May late;
+if 25 May is a legal holiday (it is Memorial Day), 26 May is in time too. -/
 theorem sixtieth_day_moves_off_a_weekend :
-    S221.eInspect noHolidays { madeAvailable := some 1, inspected := some 63 } = false ∧
-    S221.eInspect noHolidays { madeAvailable := some 1, inspected := some 64 } = true ∧
-    S221.eInspect (· == 63) { madeAvailable := some 1, inspected := some 64 } = false := by decide
+    S221.eInspect noHolidays { madeAvailable := some (date 2026 3 24),
+                               inspected := some (date 2026 5 25) } = false ∧
+    S221.eInspect noHolidays { madeAvailable := some (date 2026 3 24),
+                               inspected := some (date 2026 5 26) } = true ∧
+    S221.eInspect (· == date 2026 5 25) { madeAvailable := some (date 2026 3 24),
+                                          inspected := some (date 2026 5 26) } = false := by decide
 
 /-- **Inspection has two withdrawal clocks.** Information made available on
-day 0; the requestor first comes in, and finishes, on day 30. § 552.221(e)'s
+6 July 2026; the requestor first comes in, and finishes, on 5 August. § 552.221(e)'s
 condition is not met; § 552.225(a)'s is. Not a contradiction, since (e) says
 when a request is withdrawn and not that it lasts 60 days, but (e) alone is
 not the whole answer. -/
 theorem inspection_has_two_withdrawal_clocks :
-    S221.eInspect noHolidays { madeAvailable := some 0, inspected := some 30 } = false ∧
-    s225a weekdays 0 (some 30) = true := by decide
+    S221.eInspect noHolidays { madeAvailable := some (date 2026 7 6),
+                               inspected := some (date 2026 8 5) } = false ∧
+    s225a weekdays (date 2026 7 6) (some (date 2026 8 5)) = true := by decide
 
 /-- **(f) and (g) both speak to one set of facts.** A prior decision held the
 information public; a suit against it was timely filed; the first requestor
@@ -580,35 +584,40 @@ theorem f_and_g_both_speak :
 
 /-! ### Worked cases -/
 
--- Received Friday (day 4): asking the attorney general on day 18 is in time, on day 21 is late.
-example : S301.b weekdays 4 18 = true ∧ S301.b weekdays 4 21 = false := by decide
--- The comments and samples for that request are due by day 25.
-example : S301.e weekdays 4 25 = true ∧ S301.e weekdays 4 28 = false := by decide
--- Postmarked Friday (day 4), date of receipt unprovable: deemed received Wednesday (day 9),
--- so the request for a decision is due by day 23, the 13th business day after the postmark.
+-- Received Friday, 10 July 2026: asking the attorney general on 24 July is in time, on 27 July late.
+example : S301.b weekdays (date 2026 7 10) (date 2026 7 24) = true ∧
+    S301.b weekdays (date 2026 7 10) (date 2026 7 27) = false := by decide
+-- The comments and samples for that request are due by 31 July.
+example : S301.e weekdays (date 2026 7 10) (date 2026 7 31) = true ∧
+    S301.e weekdays (date 2026 7 10) (date 2026 8 3) = false := by decide
+-- Postmarked Friday, 10 July, date of receipt unprovable: deemed received Wednesday, 15 July,
+-- so the request for a decision is due by 29 July, the 13th business day after the postmark.
 example : S301.received weekdays
-      { actual := 11, provable := false, byUSMail := true, postmark := some 4,
-        properlyAddressed := true } = 9 ∧
-    nthAfter weekdays 9 10 = some 23 ∧ nthAfter weekdays 4 13 = some 23 := by decide
--- Not properly addressed: (a-1) does not apply, and the actual date (day 11) governs.
+      { actual := date 2026 7 17, provable := false, byUSMail := true,
+        postmark := some (date 2026 7 10), properlyAddressed := true } = date 2026 7 15 ∧
+    nthAfter weekdays (date 2026 7 15) 10 = some (date 2026 7 29) ∧
+    nthAfter weekdays (date 2026 7 10) 13 = some (date 2026 7 29) := by decide
+-- Not properly addressed: (a-1) does not apply, and the actual date (17 July) governs.
 example : S301.received weekdays
-    { actual := 11, provable := false, byUSMail := true, postmark := some 4 } = 11 := by decide
--- (e) joins its limbs with "or": charges paid at once, but no visit until day 61, is a withdrawal.
+    { actual := date 2026 7 17, provable := false, byUSMail := true,
+      postmark := some (date 2026 7 10) } = date 2026 7 17 := by decide
+-- (e) joins its limbs with "or": charges paid at once, but no visit until the 61st day, is a
+-- withdrawal.
 example : S221.e noHolidays
-    { madeAvailable := some 0, inspected := some 61, informedOfCharges := some 0,
-      paid := some 0 } = true := by decide
+    { madeAvailable := some (date 2026 7 6), inspected := some (date 2026 9 5),
+      informedOfCharges := some (date 2026 7 6), paid := some (date 2026 7 6) } = true := by decide
 -- Proof of deposit on the last day saves a letter postmarked the day after: (a)(2) beside (a)(1).
-example : S308.timely (S301.e weekdays 0)
-    { mailOrCarrier := true, properlyAddressed := true, prepaid := true, mark := some 22,
-      provenDeposit := some 21 } = true := by decide
+example : S308.timely (S301.e weekdays (date 2026 7 6))
+    { mailOrCarrier := true, properlyAddressed := true, prepaid := true,
+      mark := some (date 2026 7 28), provenDeposit := some (date 2026 7 27) } = true := by decide
 -- Without prepaid postage the postmark does nothing; the letter is judged by its arrival.
-example : S308.timely (S301.b weekdays 0)
-    { delivered := some 16, mailOrCarrier := true, properlyAddressed := true,
-      mark := some 14 } = false := by decide
+example : S308.timely (S301.b weekdays (date 2026 7 6))
+    { delivered := some (date 2026 7 22), mailOrCarrier := true, properlyAddressed := true,
+      mark := some (date 2026 7 20) } = false := by decide
 -- The same where § 552.3031 requires the request for a decision to be filed electronically.
-example : S308.timely (S301.b weekdays 0)
-    { delivered := some 16, mailOrCarrier := true, properlyAddressed := true, prepaid := true,
-      mark := some 14, mustEfile := true } = false := by decide
+example : S308.timely (S301.b weekdays (date 2026 7 6))
+    { delivered := some (date 2026 7 22), mailOrCarrier := true, properlyAddressed := true,
+      prepaid := true, mark := some (date 2026 7 20), mustEfile := true } = false := by decide
 
 namespace CaseLaw
 
@@ -634,7 +643,7 @@ def sixtyDayExtension : OpenQuestion where
   sections := [(.GV, "552.221"), (.GV, "311.014"), (.GV, "311.002"), (.GV, "662.021")]
   question := "Is the 60-day period of § 552.221(e) extended under § 311.014(b) when its last \
     day is a Saturday, Sunday or legal holiday, and which days count as legal holidays?"
-  assumed := "Yes, by § 311.002 (`S221.last60` = `extend` of s + 60); the legal holidays are an \
+  assumed := "Yes, by § 311.002 (`S221.last60` rolls the 60th day past closed days); the legal holidays are an \
     input (`Holidays`), guided by § 662.021."
 
 /-- `S301.a1` and `S301.received` depend on this. -/

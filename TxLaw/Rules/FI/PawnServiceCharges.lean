@@ -29,7 +29,7 @@ under § 311.014(b) (`windowEnd`).
 
 The indexed amounts are parameters (`Brackets`): § 341.203(a)(4) multiplies
 each reference amount by one percentage, so `revisedBy` builds them from it.
-Money is in cents (`15_00` is $15). Dates are day numbers. To avoid rounding,
+Money is in cents (`15_00` is $15). To avoid rounding,
 which none of these sections addresses, ceilings are kept exact by scaling:
 `ceiling1000` is 1,000 times the monthly ceiling, `early30` 30 times a charge.
 
@@ -85,27 +85,12 @@ amount computed for Subdivision (1)". -/
 def Brackets.ordered (br : Brackets) : Bool :=
   br.b30 ≤ br.b200 && br.b200 ≤ br.b300 && br.b300 ≤ br.b2500
 
-/-- Where the transaction date falls in the calendar, for § 371.004(a). -/
-structure CalendarDay where
-  /-- Day of the month of the transaction date (1-based). -/
-  day : Nat
-  /-- Number of days in the month of the transaction. -/
-  lenThis : Nat
-  /-- Number of days in the succeeding month. -/
-  lenNext : Nat
-  deriving DecidableEq, Repr
-
-/-- A calendar position that can occur: months of 28 to 31 days, a real day. -/
-def CalendarDay.valid (c : CalendarDay) : Bool :=
-  28 ≤ c.lenThis && c.lenThis ≤ 31 && 28 ≤ c.lenNext && c.lenNext ≤ 31
-    && 1 ≤ c.day && c.day ≤ c.lenThis
-
 /-- § 371.160(b): a written agreement changing the maturity date. -/
 structure Extension where
   /-- The maturity date stated in the pawn ticket (§ 371.169's "original maturity date"). -/
-  original : Nat
+  original : Day
   /-- § 371.160(c)(1): "the new redemption date". -/
-  newDate : Nat
+  newDate : Day
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -113,23 +98,14 @@ structure Extension where
 /-- § 371.004(a): "a month is the period from a date in a month to the
 corresponding date in the succeeding month. If the succeeding month does not
 have a corresponding date, the period ends on the last day of the succeeding
-month." Its length in days: the rest of this month, then up to the same day
-(or the last day) of the next. -/
-def oneMonthDays (c : CalendarDay) : Nat := (c.lenThis - c.day) + min c.day c.lenNext
+month." Its length in days, from a transaction on `transaction`. -/
+def oneMonthDays (transaction : Day) : Nat := daysBetween transaction (plusMonths transaction 1)
 
 /-- GV § 311.014(a) (through FI § 1.002): "In computing a period of days, the
 first day is excluded and the last day is included." The days counted from
 `first` to `last`, listed one by one. -/
-def daysIn311a (first last : Nat) : Nat :=
-  ((List.range (last + 1)).filter (fun d => decide (first < d))).length
-
-/-- GV § 311.014(b): "If the last day of any period is a Saturday, Sunday, or
-legal holiday, the period is extended to include the next day that is not".
-`nonBusiness d` says day `d` is a Saturday, Sunday or legal holiday. The search
-looks at most `fuel` days ahead (a modelling bound). -/
-def nextBusiness (nonBusiness : Nat → Bool) (d : Nat) : Nat → Nat
-  | 0 => d
-  | fuel + 1 => if nonBusiness d then nextBusiness nonBusiness (d + 1) fuel else d
+def daysIn311a (first last : Day) : Nat :=
+  ((List.range (last.n + 1)).filter (fun d => decide (first.n < d))).length
 
 /-- § 371.158: "The amount financed ... may not exceed the amount computed ...
 using the reference amount of $2,500." -/
@@ -182,20 +158,20 @@ def b (charge disclosed : Nat) : Bool := charge ≤ disclosed
 
 /-- § 371.160(a): the maturity date is no "later than one month after the date
 of the transaction". `termDays` is maturity date minus transaction date. -/
-def a160 (cal : CalendarDay) (termDays : Nat) : Bool := termDays ≤ oneMonthDays cal
+def a160 (transaction : Day) (termDays : Nat) : Bool := termDays ≤ oneMonthDays transaction
 
 /-- § 371.160(b): the maturity date may be changed "to a subsequent date". -/
 def b160 (e : Extension) : Bool := e.original < e.newDate
 
 /-- §§ 371.159(b)–(d), 371.158, 371.160(a) together: a lawful charge for a
-term of `termDays`. (d) governs when the term is less than one month.
+transaction on `transaction` with a term of `termDays`. (d) governs when the term is less than one month.
 **A choice:** the "finance period" of (d) is the contracted term (`termDays`),
 not the time that actually passes before an early redemption; see
 `elapsed_reading_conflicts` and `CaseLaw.financePeriod`. -/
-def chargeOK (br : Brackets) (cal : CalendarDay) (a charge disclosed : Nat)
+def chargeOK (br : Brackets) (transaction : Day) (a charge disclosed : Nat)
     (termDays : Nat) : Bool :=
-  s158 br a && b charge disclosed && a160 cal termDays &&
-    (if termDays < oneMonthDays cal then d br a charge termDays else c br a charge)
+  s158 br a && b charge disclosed && a160 transaction termDays &&
+    (if termDays < oneMonthDays transaction then d br a charge termDays else c br a charge)
 
 /-- § 371.157(7): "Total of Payments" is "the amount financed plus the finance charge". -/
 def totalOfPayments (amountFinanced financeCharge : Nat) : Nat :=
@@ -205,7 +181,7 @@ def totalOfPayments (amountFinanced financeCharge : Nat) : Nat :=
 original maturity date". Resolved by GV § 311.014(a), applied by FI § 1.002:
 the redemption day is excluded and the maturity day included, so the count is
 maturity minus redemption (`daysEarly_is_311a`). -/
-def daysEarly (redemption maturity : Nat) : Nat := maturity - redemption
+def daysEarly (redemption maturity : Day) : Nat := daysBetween redemption maturity
 
 /-- § 371.161: "any part of the pawn service charge that exceeds $15 shall be
 reduced by an amount equal to one-thirtieth of the total pawn service charge
@@ -216,39 +192,40 @@ def early30 (charge : Nat) (daysEarly : Nat) : Nat :=
   else 30 * 15_00 + (30 * (charge - 15_00) - daysEarly * charge)
 
 /-- § 371.169(b)–(c): the last day of the period "on or before the 30th day
-after the original maturity date": day `maturity + 30` (GV § 311.014(a)),
-carried to the next business day by GV § 311.014(b). **A choice:** § 311.014(b)
+after the original maturity date" (GV § 311.014(a)), carried past a last day that
+"is a Saturday, Sunday, or legal holiday" by GV § 311.014(b). `nonBusiness` says
+which days are; the search looks at most 7 days ahead (a modelling bound). **A choice:** § 311.014(b)
 applies here, though the ticket must state forfeiture "on the 31st day"
 (§ 371.157(10)(B)); see `CaseLaw.weekendExtendsWindow`. -/
-def windowEnd (nonBusiness : Nat → Bool) (maturity : Nat) : Nat :=
-  nextBusiness nonBusiness (maturity + 30) 7
+def windowEnd (nonBusiness : Day → Bool) (maturity : Day) : Day :=
+  (maturity.plus 30).rollPast nonBusiness 7
 
 /-- § 371.169(a): goods "not redeemed ... on or before the maturity date stated
 in the pawn ticket" must be held "for at least 30 days after that date": on day
 `t` the pawnbroker must still hold them. The 30 days are counted under GV
 § 311.014(a); (a) sets a minimum, so § 311.014(b) adds nothing here. -/
-def a169 (maturity t : Nat) : Bool := maturity < t && t - maturity ≤ 30
+def a169 (maturity t : Day) : Bool := maturity < t && daysBetween maturity t ≤ 30
 
 /-- § 371.169(b): the pledgor may redeem "on or before the 30th day after the
 original maturity date". Redemption on or before maturity is § 371.161's case,
 so the window starts the day after. (a) speaks of the date "stated in the pawn
 ticket", (b)–(c) of the "original" date: both are the ticket's date. -/
-def b169window (nonBusiness : Nat → Bool) (maturity r : Nat) : Bool :=
+def b169window (nonBusiness : Day → Bool) (maturity r : Day) : Bool :=
   maturity < r && r ≤ windowEnd nonBusiness maturity
 
 /-- § 371.169(b)(2): "one-thirtieth of the original monthly pawn service charge
 for each day after the original maturity date, including the day on which the
 pledged goods are finally redeemed". 30 times the additional charge. -/
-def b169extra30 (monthly : Nat) (maturity r : Nat) : Nat := (r - maturity) * monthly
+def b169extra30 (monthly : Nat) (maturity r : Day) : Nat := daysBetween maturity r * monthly
 
 /-- § 371.169(c): goods "not redeemed on or before the 30th day after the
 original maturity date may ... be forfeited". On day `t`, forfeiture is open. -/
-def c169 (nonBusiness : Nat → Bool) (maturity t : Nat) : Bool :=
+def c169 (nonBusiness : Day → Bool) (maturity t : Day) : Bool :=
   windowEnd nonBusiness maturity < t
 
 /-- § 371.157(10)(B): the ticket states that the goods "may be forfeited to the
 pawnbroker on the 31st day after the maturity date". -/
-def ticketForfeitDay (maturity : Nat) : Nat := maturity + 31
+def ticketForfeitDay (maturity : Day) : Day := maturity.plus 31
 
 /-- What redeeming on day `r` costs, times 30: before or on maturity, the amount
 financed plus the charge reduced by § 371.161; in the window of § 371.169(b),
@@ -258,7 +235,7 @@ the pledged goods on the maturity date", the only redemption price the ticket
 states. `charge` is the finance charge disclosed, `monthly` the original monthly
 charge. Meaningful within the § 371.169(b) window; § 371.169 says nothing of
 later redemption. -/
-def due30 (a charge monthly : Nat) (maturity r : Nat) : Nat :=
+def due30 (a charge monthly : Nat) (maturity r : Day) : Nat :=
   if r ≤ maturity then 30 * a + early30 charge (daysEarly r maturity)
   else 30 * totalOfPayments a charge + b169extra30 monthly maturity r
 
@@ -340,24 +317,26 @@ theorem splitting_beats_ceiling :
   simp [ceiling1000, ratePermille, reference, revisedBy, c1, c2, c3]
 
 /-- § 371.004(a): a month is 28 to 31 days long, whatever the transaction date. -/
-theorem oneMonth_28_to_31 (cal : CalendarDay) (h : cal.valid = true) :
-    28 ≤ oneMonthDays cal ∧ oneMonthDays cal ≤ 31 := by
-  simp only [CalendarDay.valid, Bool.and_eq_true, decide_eq_true_eq] at h
-  simp only [oneMonthDays]
+theorem oneMonth_28_to_31 (transaction : Day) :
+    28 ≤ oneMonthDays transaction ∧ oneMonthDays transaction ≤ 31 := by
+  have h := (plusMonths_bounds transaction).1
+  simp only [Day.le_def, Day.plus] at h
+  simp only [oneMonthDays, daysBetween]
   omega
 
 /-- § 371.004(a)'s "last day of the succeeding month": January 29, 30 and 31 all
-mature on February 28 of a common year, so the one-month term is 30, 29 or 28 days. -/
+mature on February 28 of a common year (2026), so the one-month term is 30, 29 or
+28 days. -/
 theorem end_of_january :
-    oneMonthDays ⟨29, 31, 28⟩ = 30 ∧ oneMonthDays ⟨30, 31, 28⟩ = 29 ∧
-    oneMonthDays ⟨31, 31, 28⟩ = 28 := by decide
+    oneMonthDays (date 2026 1 29) = 30 ∧ oneMonthDays (date 2026 1 30) = 29 ∧
+    oneMonthDays (date 2026 1 31) = 28 := by decide
 
 /-- § 371.159(d) never allows more than (c): a period "of less than one month"
 has at most 30 days, so at most 30/30 of the monthly rate. -/
-theorem proportional_le_monthly (br : Brackets) (cal : CalendarDay) (h : cal.valid = true)
-    (a charge : Nat) (days : Nat) (hd : days < oneMonthDays cal)
+theorem proportional_le_monthly (br : Brackets) (transaction : Day)
+    (a charge : Nat) (days : Nat) (hd : days < oneMonthDays transaction)
     (hok : d br a charge days = true) : c br a charge = true := by
-  have hm := (oneMonth_28_to_31 cal h).2
+  have hm := (oneMonth_28_to_31 transaction).2
   simp only [d, c, decide_eq_true_eq] at *
   have : ceiling1000 br a * days ≤ ceiling1000 br a * 30 := Nat.mul_le_mul_left _ (by omega)
   omega
@@ -365,18 +344,19 @@ theorem proportional_le_monthly (br : Brackets) (cal : CalendarDay) (h : cal.val
 /-- **Two counts of days agree.** § 371.161's `daysEarly` (maturity minus
 redemption) is the GV § 311.014(a) count from the redemption day to the
 maturity day, first day excluded and last included. -/
-theorem daysEarly_is_311a (r m : Nat) : daysEarly r m = daysIn311a r m := by
-  unfold daysEarly daysIn311a
+theorem daysEarly_is_311a (r m : Day) : daysEarly r m = daysIn311a r m := by
+  obtain ⟨m⟩ := m
+  simp only [daysEarly, daysIn311a, daysBetween]
   induction m with
   | zero => simp
   | succ n ih =>
     rw [List.range_succ, List.filter_append, List.length_append, ← ih]
-    by_cases h : r < n + 1 <;> simp [h] <;> omega
+    by_cases h : r.n < n + 1 <;> simp [h] <;> omega
 
 /-- § 371.169(b)(2)'s "each day after the original maturity date, including the
 day on which the pledged goods are finally redeemed" is the same GV § 311.014(a)
 count, so the per diem is that many thirtieths of the monthly charge. -/
-theorem per_diem_days_311a (monthly m r : Nat) :
+theorem per_diem_days_311a (monthly : Nat) (m r : Day) :
     b169extra30 monthly m r = daysIn311a m r * monthly := by
   rw [← daysEarly_is_311a]; rfl
 
@@ -397,20 +377,20 @@ theorem early_monotone (charge : Nat) (k k' : Nat) (h : k' ≤ k) :
 /-- §§ 371.161 and 371.169(b) fit together: the amount due never falls as the
 redemption date moves later, and at the maturity date it is the Total of
 Payments of § 371.157(7) (no reduction, no per diem). -/
-theorem due_monotone (a charge monthly : Nat) (m r r' : Nat) (h : r ≤ r') :
+theorem due_monotone (a charge monthly : Nat) (m r r' : Day) (h : r ≤ r') :
     due30 a charge monthly m r ≤ due30 a charge monthly m r' ∧
     due30 a charge monthly m m = 30 * totalOfPayments a charge := by
-  unfold due30 daysEarly totalOfPayments b169extra30
-  have he := early_bounds charge (m - r)
-  have hm := early_monotone charge (m - r) (m - r') (by omega)
-  have hl : (r - m) * monthly ≤ (r' - m) * monthly := Nat.mul_le_mul_right _ (by omega)
+  simp only [due30, daysEarly, totalOfPayments, b169extra30, daysBetween, Day.le_def] at *
+  have he := early_bounds charge (m.n - r.n)
+  have hm := early_monotone charge (m.n - r.n) (m.n - r'.n) (by omega)
+  have hl : (r.n - m.n) * monthly ≤ (r'.n - m.n) * monthly := Nat.mul_le_mul_right _ (by omega)
   refine ⟨by split <;> split <;> omega, ?_⟩
   simp only [Nat.le_refl, ite_true, Nat.sub_self, early30]
   split <;> omega
 
 /-- **§ 371.159(d) and § 371.161 collide only on the elapsed-time reading.**
 $150 financed at the reference amounts (15%, so up to $22.50 a month), a $20
-charge, a 30-day term from the 1st of a 30-day month. Read as the contracted
+charge, a 30-day term from 1 April 2026 (a 30-day month). Read as the contracted
 term (`chargeOK`), the term is a full month and (d) is not reached; redeemed
 after 10 days (20 days early), § 371.161 leaves $15. Only if "finance period"
 meant the 10 days actually elapsed would (d) cap the charge at $7.50, leaving
@@ -420,80 +400,76 @@ intended to be effective": that is the contracted-term reading. Were the
 conflict irreconcilable, § 311.026(b) would let § 371.161, the special
 provision, prevail. Either way `due30` applies § 371.161 alone. -/
 theorem elapsed_reading_conflicts :
-    chargeOK reference ⟨1, 30, 31⟩ 150_00 20_00 20_00 30 = true ∧
+    chargeOK reference (date 2026 4 1) 150_00 20_00 20_00 30 = true ∧
     early30 20_00 20 = 30 * 15_00 ∧ d reference 150_00 15_00 10 = false := by
-  simp [chargeOK, s158, b, a160, oneMonthDays, c, early30, d, ceiling1000, ratePermille,
-    reference, revisedBy, c1, c2]
-
-/-- The § 311.014(b) search never moves a day backward, nor more than `fuel` days. -/
-theorem nextBusiness_bounds (nb : Nat → Bool) (fuel d : Nat) :
-    d ≤ nextBusiness nb d fuel ∧ nextBusiness nb d fuel ≤ d + fuel := by
-  induction fuel generalizing d with
-  | zero => simp [nextBusiness]
-  | succ n ih =>
-    have := ih (d + 1)
-    simp only [nextBusiness]
-    split <;> omega
+  decide
 
 /-- On every day after maturity the pledgor may still redeem under § 371.169(b)
 or the pawnbroker may forfeit under (c), never both; and the holding period of
 (a) lies inside the redemption window. -/
-theorem window_or_forfeit (nb : Nat → Bool) (m t : Nat) (h : m < t) :
+theorem window_or_forfeit (nb : Day → Bool) (m t : Day) (h : m < t) :
     (b169window nb m t || c169 nb m t) = true ∧ (b169window nb m t && c169 nb m t) = false ∧
     (a169 m t = true → b169window nb m t = true) := by
-  have hw := (nextBusiness_bounds nb 7 (m + 30)).1
+  have hw := Day.le_rollPast nb (m.plus 30) 7
   simp only [b169window, c169, a169, windowEnd]
-  by_cases h' : t ≤ nextBusiness nb (m + 30) 7
-  · have : ¬ nextBusiness nb (m + 30) 7 < t := by omega
+  by_cases h' : t ≤ (m.plus 30).rollPast nb 7
+  · have : ¬ (m.plus 30).rollPast nb 7 < t := Nat.not_lt.mpr h'
     simp [h, h', this]
-  · have : ¬ t - m ≤ 30 := by omega
-    have h2 : nextBusiness nb (m + 30) 7 < t := by omega
+  · have h2 : (m.plus 30).rollPast nb 7 < t := Nat.not_le.mp h'
+    have : ¬ daysBetween m t ≤ 30 := by
+      simp only [daysBetween, Day.le_def, Day.lt_def, Day.plus] at *; omega
     simp [h, h', this, h2]
 
 /-- **§§ 371.157(10)(B) and 371.169 agree when the 30th day is a business day.**
 Forfeiture under § 371.169(c) is then open on exactly the days from the "31st
 day after the maturity date" stated on the ticket, and the holding period of
 (a) is exactly the redemption window of (b). -/
-theorem forfeiture_day_agrees (nb : Nat → Bool) (m : Nat) (h : nb (m + 30) = false) (t : Nat) :
+theorem forfeiture_day_agrees (nb : Day → Bool) (m : Day) (h : nb (m.plus 30) = false) (t : Day) :
     (c169 nb m t = true ↔ ticketForfeitDay m ≤ t) ∧ b169window nb m t = a169 m t := by
-  have hw : windowEnd nb m = m + 30 := by simp [windowEnd, nextBusiness, h]
+  have hw : windowEnd nb m = m.plus 30 := by simp [windowEnd, Day.rollPast, h]
   simp only [c169, b169window, a169, ticketForfeitDay, hw]
   constructor
-  · simp; omega
-  · by_cases h1 : m < t <;> by_cases h2 : t ≤ m + 30 <;> simp [h1, h2] <;> omega
+  · simp only [decide_eq_true_eq]; exact Iff.rfl
+  · have : t ≤ m.plus 30 ↔ daysBetween m t ≤ 30 := by
+      simp only [daysBetween, Day.le_def, Day.plus]; omega
+    simp only [this]
 
 /-- **When the 30th day is a Saturday, Sunday or legal holiday, forfeiture opens
 later than the ticket says.** GV § 311.014(b) carries the § 371.169(b)–(c)
 period to the next business day, so on the ticket's "31st day" the pledgor may
 still redeem and the pawnbroker may not yet forfeit. -/
-theorem weekend_moves_forfeiture (nb : Nat → Bool) (m : Nat) (h : nb (m + 30) = true) :
+theorem weekend_moves_forfeiture (nb : Day → Bool) (m : Day) (h : nb (m.plus 30) = true) :
     c169 nb m (ticketForfeitDay m) = false ∧ b169window nb m (ticketForfeitDay m) = true := by
-  have hb := (nextBusiness_bounds nb 6 (m + 31)).1
-  have hw : windowEnd nb m = nextBusiness nb (m + 31) 6 := by simp [windowEnd, nextBusiness, h]
+  have hb := Day.le_rollPast nb (m.plus 31) 6
+  have hw : windowEnd nb m = (m.plus 31).rollPast nb 6 := by
+    rw [windowEnd, Day.rollPast, h]; rfl
+  have hlt : m < m.plus 31 := Nat.lt_add_of_pos_right (by decide)
+  have hn : ¬ (m.plus 31).rollPast nb 6 < m.plus 31 := Nat.not_lt.mpr hb
   simp only [c169, b169window, ticketForfeitDay, hw]
-  simp; omega
+  simp [hb, hlt, hn]
 
-/-- A week with no holidays: day 0 a Monday, days 5 and 6 of each week the weekend. -/
-def weekendsOnly (d : Nat) : Bool := d % 7 == 5 || d % 7 == 6
-
-/-- Maturity on Thursday, day 3. The 30th day after (day 33) is a Saturday, so
-the window runs to Monday, day 35. The ticket says forfeiture on day 34; under
-§ 311.014(b) it opens on day 36. -/
-example : windowEnd weekendsOnly 3 = 35 ∧ ticketForfeitDay 3 = 34 ∧
-    c169 weekendsOnly 3 35 = false ∧ c169 weekendsOnly 3 36 = true := by decide
+/-- Maturity on Thursday, 8 January 2026. The 30th day after (7 February) is a
+Saturday, so the window runs to Monday, 9 February. The ticket says forfeiture on
+8 February; under § 311.014(b) it opens on 10 February. -/
+example : windowEnd isWeekend (date 2026 1 8) = date 2026 2 9 ∧
+    ticketForfeitDay (date 2026 1 8) = date 2026 2 8 ∧
+    c169 isWeekend (date 2026 1 8) (date 2026 2 9) = false ∧
+    c169 isWeekend (date 2026 1 8) (date 2026 2 10) = true := by decide
 
 /-- **After an extension, § 371.169(c) still counts from the original maturity
 date.** Any § 371.160(b) change of the maturity date to more than 38 days past
 the ticket's date is "a subsequent date", yet, read literally, § 371.169(c)
 lets the pawnbroker forfeit before the new date arrives (38 = the 31st day plus
 at most 7 days of § 311.014(b) extension in this model). -/
-theorem forfeiture_can_precede_extended_maturity (nb : Nat → Bool) (e : Extension)
-    (h : e.original + 38 < e.newDate) :
+theorem forfeiture_can_precede_extended_maturity (nb : Day → Bool) (e : Extension)
+    (h : e.original.plus 38 < e.newDate) :
     b160 e = true ∧ ∃ t, c169 nb e.original t = true ∧ t < e.newDate := by
-  have hw := (nextBusiness_bounds nb 7 (e.original + 30)).2
-  refine ⟨by simp [b160]; omega, windowEnd nb e.original + 1, ?_, ?_⟩
-  · simp [c169]
-  · simp only [windowEnd] at *; omega
+  have hw := Day.rollPast_le nb (e.original.plus 30) 7
+  refine ⟨?_, (windowEnd nb e.original).plus 1, ?_, ?_⟩
+  · simp only [b160, decide_eq_true_eq]
+    simp only [Day.lt_def, Day.plus] at *; omega
+  · simp only [c169, decide_eq_true_eq]; exact Nat.lt_succ_self _
+  · simp only [windowEnd, Day.le_def, Day.lt_def, Day.plus] at *; omega
 
 /-! ### Worked cases -/
 
@@ -506,18 +482,15 @@ example : c reference 1_000_00 10_00 = true ∧ c reference 1_000_00 10_01 = fal
 -- A $45 charge redeemed 10 days early: $45 − 10 × $1.50 = $30.
 example : early30 45_00 10 = 30 * 30_00 := by decide
 -- Redeemed the day before maturity: one day under § 311.014(a), $30 − $1 = $29.
-example : early30 30_00 (daysEarly 99 100) = 30 * 29_00 := by decide
+example : early30 30_00 (daysEarly (date 2026 3 9) (date 2026 3 10)) = 30 * 29_00 := by decide
 -- Thirty days late costs one more month's charge ($10 monthly).
-example : b169extra30 10_00 100 130 = 30 * 10_00 := by decide
+example : b169extra30 10_00 (date 2026 3 10) (date 2026 4 9) = 30 * 10_00 := by decide
 -- $100 financed, $15 charge, redeemed 10 days late: $115 + 10/30 × $15 = $120.
-example : due30 100_00 15_00 15_00 200 210 = 30 * 120_00 := by decide
+example : due30 100_00 15_00 15_00 (date 2026 3 10) (date 2026 3 20) = 30 * 120_00 := by decide
 -- Lawful: $100 financed for a full month (Jan 15 → Feb 15) at $15, as disclosed.
-example : chargeOK reference ⟨15, 31, 28⟩ 100_00 15_00 15_00 31 = true := by
-  simp [chargeOK, s158, b, a160, oneMonthDays, c, ceiling1000, ratePermille,
-    reference, revisedBy, c1, c2]
+example : chargeOK reference (date 2026 1 15) 100_00 15_00 15_00 31 = true := by decide
 -- Unlawful: a 32-day term is longer than any month from January 15.
-example : chargeOK reference ⟨15, 31, 28⟩ 100_00 15_00 15_00 32 = false := by
-  simp [chargeOK, a160, oneMonthDays]
+example : chargeOK reference (date 2026 1 15) 100_00 15_00 15_00 32 = false := by decide
 
 /-! ### Questions for case law
 

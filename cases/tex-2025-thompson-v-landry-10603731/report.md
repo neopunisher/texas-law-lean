@@ -20,18 +20,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 Facts as formalized:
 
 ```lean
--- recorded : Date
-{ y := 2007, m := 2, d := 9 }
+-- recorded : Day
+date 2007 2 9
 ```
 ```lean
--- lease : Date
-{ y := 2009, m := 8, d := 3 }
+-- lease : Day
+date 2009 8 3
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `TaxSaleRedemption.ord` | `732716` | Day number: consecutive dates have consecutive numbers. |
-| `TaxSaleRedemption.cTimely` | `false` | § 13(c): "within two years from date of the filing for record of the Purchaser's Deed". **A choice:** 24 months counted as § 311.014(c) counts them, last day included. The Code Construction Act reaches codes (§ 311.002), not the Constitution; this borrows its rule. |
+| `TaxSaleRedemption.weekendExtend` | `date 2007 2 9` | Government Code § 311.014(b), weekends only: "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is extended to include the next day that is not" one. Holidays are not modelled; they can only push the day later. |
+| `TaxSaleRedemption.cTimely` | `false` | § 13(c): "within two years from date of the filing for record of the Purchaser's Deed". **A choice:** 24 months counted as § 311.014(c) counts them, last day included (`plusMonths`). The Code Construction Act reaches codes (§ 311.002), not the Constitution; this borrows its rule. |
 | `TaxSaleRedemption.inFirstYear` | `false` | § 13(c)(1) "Within the first year of the redemption period", (c)(2) "within the last year". The first year ends 12 months after filing, inclusive (same choice as `cTimely`). |
 | `TaxSaleRedemption.cCapPct` | `50` | § 13(c)(1)–(2): the premium may not exceed "25 percent of the aggregate total" in the first year, "50 percent" in the last. |
 | `TaxSaleRedemption.eTimely` | `false` | § 13(e): "within six months from the date of filing for record of the Purchaser's Deed". **A choice:** six months counted as § 311.014(c) counts them, last day included (as `cTimely`), and not extended past a weekend or holiday: § 311.014(b) is a rule for codes, and § 13 has none. |
@@ -48,7 +48,7 @@ Facts as formalized:
 Open questions these results assume an answer to:
 
 - How are Const. art. VIII § 13(c)'s 'two years' and 'first year' and § 13(e)'s 'six months' counted (the Code Construction Act does not reach the Constitution), is the day the months end on included in 'within six months from', and when is the 'second anniversary' in § 34.21(a) of a deed filed on 29 February: 28 February or 1 March?  
-  *Assumed:* Calendar months counted as Gov't Code § 311.014(c) counts them, ending on the same day number or the month's last day, that day included; the first year ends on the first anniversary; a 29 February deed's anniversaries fall on 28 February (`addMonths`, `cTimely`, `inFirstYear`, `eTimely`, `aTimely`).
+  *Assumed:* Calendar months counted as Gov't Code § 311.014(c) counts them, ending on the same day number or the month's last day, that day included; the first year ends on the first anniversary; a 29 February deed's anniversaries fall on 28 February (`plusMonths`, `cTimely`, `inFirstYear`, `eTimely`, `aTimely`).
 - When the last day of Const. art. VIII § 13(c)'s two years or § 13(e)'s six months is a Saturday, Sunday or legal holiday, is the period extended to the next business day, as Gov't Code § 311.014(b) extends § 34.21(e)(1)'s 180 days? Neither § 13 nor Gov't Code § 311.002 says so.  
   *Assumed:* No: the constitutional periods end on their calendar day (`eTimely`, `cTimely`), while § 34.21(e)(1) is extended past a weekend (`e1TimelyWkd`).
 - At what time does Const. art. VIII § 13(c) ask whether property is a residence homestead or land designated for agricultural use; does § 13(d)'s power to 'limit the application of Subsection (c)' to property so used 'when the suit was filed' only narrow (c) or substitute the filing date; and may § 34.21 measure status when the application for a tax warrant was filed, when § 13(d) speaks only of property 'sold pursuant to a suit'?  

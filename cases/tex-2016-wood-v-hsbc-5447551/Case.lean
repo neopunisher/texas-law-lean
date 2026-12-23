@@ -12,9 +12,9 @@ open TxLaw.Rules.CP.CivilLimitations
 
 /-- Quiet title against the home-equity lien, counted from closing. -/
 def quietTitle : Facts :=
-  { claim := { action := .quietTitleInvalidHomesteadLien }, start := ⟨2004, 7, 2⟩ }
+  { claim := { action := .quietTitleInvalidHomesteadLien }, start := date 2004 7 2 }
 
-def filed : Date := ⟨2012, 7, 9⟩
+def filed : Day := date 2012 7 9
 
 #rules quietTitle
 

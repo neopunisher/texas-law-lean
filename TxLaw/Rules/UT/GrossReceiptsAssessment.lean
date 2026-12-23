@@ -115,36 +115,21 @@ def s001c (e : Entity) : Bool :=
 
 /-! ### Dates
 
-Days are counted from August 15 of the assessment year (day 0). `leap` says
-whether the February that follows has 29 days. -/
-
-/-- Month lengths from August through the following July. -/
-def monthLengths (leap : Bool) : List Nat :=
-  [31, 30, 31, 30, 31, 31, if leap then 29 else 28, 31, 30, 31, 30, 31]
-
-/-- Position of calendar month `m` (January = 1) counting August as 0. Only
-months 1 through 12 are meaningful; other values give a position but no month. -/
-def monthIndex (m : Nat) : Nat := (m + 4) % 12
-
-/-- Days from August 15 to day `d` of month `m`. A day in August before the
-15th counts as day 0 (it is not after the due date either way). Covers only
-August 15 through the following July 31: a date in the next August maps back
-to days 0-16, so a lateness that runs past a year must be given directly as a
-day count (the late-payment definitions below take a raw day count). Months
-outside 1..12 are not meaningful. -/
-def dayOf (leap : Bool) (m d : Nat) : Nat :=
-  ((monthLengths leap).take (monthIndex m)).sum + d - 15
+`year` is the year of the August 15 due date; the February and May payments fall
+in the next one. The late-payment definitions below take a number of days late,
+`daysBetween` the due date and the day of payment. -/
 
 /-- The calendar month of each quarterly date in § 16.002(b). -/
 def Installment.month : Installment → Nat
   | .aug => 8 | .nov => 11 | .feb => 2 | .may => 5
 
-/-- § 16.002(a): "The assessment is due August 15." Day 0. -/
-def s002a (leap : Bool) : Nat := dayOf leap 8 15
+/-- § 16.002(a): "The assessment is due August 15." -/
+def s002a (year : Nat) : Day := date year 8 15
 
 /-- § 16.002(b): quarterly payments "due August 15, November 15, February 15,
 and May 15". -/
-def s002bDue (leap : Bool) (q : Installment) : Nat := dayOf leap q.month 15
+def s002bDue (year : Nat) (q : Installment) : Day :=
+  date (if q.month < 8 then year + 1 else year) q.month 15
 
 /-- § 16.002(b): "A public utility may instead make quarterly payments".
 **A choice:** read literally. § 16.001 names "public utility, retail electric
@@ -291,32 +276,56 @@ theorem quarterly_within_assessed (e : Entity) (h : planAllowed e .quarterly = t
 
 /-! ### Dates -/
 
+/-- The numbers of the four quarterly dates, from March 1 of `year`. -/
+theorem due_n (year : Nat) :
+    (s002bDue year .aug).n = Date.marchFirst year + 167 ∧
+    (s002bDue year .nov).n = Date.marchFirst year + 259 ∧
+    (s002bDue year .feb).n = Date.marchFirst year + 351 ∧
+    (s002bDue year .may).n = Date.marchFirst (year + 1) + 75 := by
+  simp [s002bDue, Installment.month, Date.date_n, Date.marchFirst]
+
 /-- The quarterly dates, as day counts from August 15: 0, 92, 184 and 273 (274
-when February has 29 days). Computed from the month lengths; written out here
-to check against a calendar. -/
-theorem quarterly_days (leap : Bool) :
-    s002bDue leap .aug = 0 ∧ s002bDue leap .nov = 92 ∧ s002bDue leap .feb = 184 ∧
-    s002bDue leap .may = (if leap then 274 else 273) := by
-  cases leap <;> decide
+when the February between has 29 days). -/
+theorem quarterly_days (year : Nat) :
+    daysBetween (s002a year) (s002bDue year .aug) = 0 ∧
+    daysBetween (s002a year) (s002bDue year .nov) = 92 ∧
+    daysBetween (s002a year) (s002bDue year .feb) = 184 ∧
+    daysBetween (s002a year) (s002bDue year .may) =
+      (if isLeapYear (year + 1) then 274 else 273) := by
+  obtain ⟨ha, hn, hf, hm⟩ := due_n year
+  have hs := Date.marchFirst_step year
+  have h2 : daysInMonth (year + 1) 2 = if isLeapYear (year + 1) then 29 else 28 := rfl
+  have h0 : s002a year = s002bDue year .aug := rfl
+  simp only [daysBetween, h0]
+  split at h2 <;> simp_all <;> omega
 
 /-- The first quarterly payment is due the same day as the annual one: the
 option spreads the last three quarters, not the first. -/
-theorem first_installment_on_annual_date (leap : Bool) : s002bDue leap .aug = s002a leap := by
-  cases leap <;> decide
+theorem first_installment_on_annual_date (year : Nat) : s002bDue year .aug = s002a year := rfl
 
 /-- The quarterly dates come in the order the text lists them, and all fall
 before the next August 15. -/
-theorem quarterly_in_order (leap : Bool) :
-    s002bDue leap .aug < s002bDue leap .nov ∧ s002bDue leap .nov < s002bDue leap .feb ∧
-    s002bDue leap .feb < s002bDue leap .may ∧ s002bDue leap .may < (monthLengths leap).sum := by
-  cases leap <;> decide
+theorem quarterly_in_order (year : Nat) :
+    s002bDue year .aug < s002bDue year .nov ∧ s002bDue year .nov < s002bDue year .feb ∧
+    s002bDue year .feb < s002bDue year .may ∧ s002bDue year .may < s002a (year + 1) := by
+  obtain ⟨ha, hn, hf, hm⟩ := due_n year
+  have ha' := (due_n (year + 1)).1
+  have hs := Date.marchFirst_step year
+  rw [← first_installment_on_annual_date]
+  simp only [Day.lt_def]
+  omega
 
 /-- "Quarterly" is not equal spacing: 92, 92, then 89 or 90 days. -/
-theorem quarters_unequal (leap : Bool) :
-    s002bDue leap .nov - s002bDue leap .aug = 92 ∧
-    s002bDue leap .feb - s002bDue leap .nov = 92 ∧
-    s002bDue leap .may - s002bDue leap .feb = (if leap then 90 else 89) := by
-  cases leap <;> decide
+theorem quarters_unequal (year : Nat) :
+    daysBetween (s002bDue year .aug) (s002bDue year .nov) = 92 ∧
+    daysBetween (s002bDue year .nov) (s002bDue year .feb) = 92 ∧
+    daysBetween (s002bDue year .feb) (s002bDue year .may) =
+      (if isLeapYear (year + 1) then 90 else 89) := by
+  obtain ⟨ha, hn, hf, hm⟩ := due_n year
+  have hs := Date.marchFirst_step year
+  have h2 : daysInMonth (year + 1) 2 = if isLeapYear (year + 1) then 29 else 28 := rfl
+  simp only [daysBetween]
+  split at h2 <;> simp_all <;> omega
 
 /-! ### Quarterly amounts -/
 
@@ -445,8 +454,8 @@ example : owed 20_000_00 395 = 24_640_00 := by rfl
 -- A quarterly payer of $20,000 pays $5,000 on each date.
 example : installment 20_000_00 .feb = 5_000_00 ∧ installment 20_000_00 .may = 5_000_00 := by
   constructor <;> rfl
--- The February installment paid March 20 (no leap day): 33 days late.
-example : dayOf false 3 20 - s002bDue false .feb = 33 := by decide
+-- The February 2026 installment paid March 20 (no leap day): 33 days late.
+example : daysBetween (s002bDue 2025 .feb) (date 2026 3 20) = 33 := by decide
 -- An electric cooperative must pay annually under the literal reading.
 example : planAllowed { kind := .electricCooperative } .quarterly = false := by decide
 -- A long-distance carrier with no local exchange service may bill the fee separately.

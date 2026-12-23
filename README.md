@@ -262,6 +262,8 @@ as values of the rules blocks' types (`Case.lean`). Two commands from
   about this case. A rule whose last argument is an enumeration (`applies f g`)
   is run for each value, so a case where the text gives two grades shows up.
   The block's open questions are listed with the answers its results assume.
+  A plain date does not say which block is meant, so name it:
+  `#rules in GV.ComputationOfTime filed 30`.
 - `#claim "Charged as a third degree felony" : Theft.punishedAs facts shown = .third`
   is proved by the kernel (`decide`) if it holds, and reported with what the
   rules give instead if it does not.

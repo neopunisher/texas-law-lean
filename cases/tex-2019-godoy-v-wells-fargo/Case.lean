@@ -14,11 +14,11 @@ Sale "in November 2011": the 1st is used (the earliest, least favourable to
 timeliness). -/
 def deficiency : CP.CivilLimitations.Facts :=
   { claim := { action := .debt },
-    start := ⟨2011, 11, 1⟩, accrues := none, personalAction := true, disabilities := [] }
+    start := date 2011 11 1, accrues := none, personalAction := true, disabilities := [] }
 
 /-- "Wells Fargo sued Godoy to recover the deficiency in June 2015"; the 30th
 is used (the latest). -/
-def filed : CP.CivilLimitations.Date := ⟨2015, 6, 30⟩
+def filed : Day := date 2015 6 30
 
 #rules deficiency
 

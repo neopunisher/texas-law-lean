@@ -13,11 +13,11 @@ def theft : GV.HandgunLicenseEligibility.Offense := { txFelonyWhenCommitted := t
 
 /-- The 1972 adjudication, later set aside and the indictment dismissed. -/
 def conviction1972 : GV.HandgunLicenseEligibility.Conviction :=
-  { offense := theft, date := 19720601, setAside := true }
+  { offense := theft, date := date 1972 6 1, setAside := true }
 
 /-- Tune, applying in 1996. -/
 def tune : GV.HandgunLicenseEligibility.Applicant :=
-  { applicationDate := 19960601, convictions := [conviction1972] }
+  { applicationDate := date 1996 6 1, convictions := [conviction1972] }
 
 #rules tune
 

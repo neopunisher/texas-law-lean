@@ -10,22 +10,21 @@ namespace Cases.C4635540
 
 #date "the claim was filed (17 October 2013)" (date 2013 10 17)
 
-/-- Real weekdays (`weekday`, Monday 0). -/
-def wk (d : Nat) : Bool := decide (weekday d < 5)
-def cal : Calendar := ⟨wk, wk, fun _ h => h⟩
+/-- Monday to Friday, no holidays. -/
+def cal : Calendar := weekdays
 
 /-- The claim if State Farm turns out to be liable on the policy: rejected on
 4 November 2013, appraisal award paid on 25 August 2015. -/
 def ifLiable : Claim :=
-  { noticeOfClaim := day 2013 10 17,
-    acknowledged := some (day 2013 10 31),
-    investigationBegun := some (day 2013 10 31),
+  { noticeOfClaim := date 2013 10 17,
+    acknowledged := some (date 2013 10 31),
+    investigationBegun := some (date 2013 10 31),
     itemsBelievedRequired := false,
-    allItemsReceived := day 2013 11 4,
-    decision := some (day 2013 11 4),
+    allItemsReceived := date 2013 11 4,
+    decision := some (date 2013 11 4),
     accepted := false,
     rejectionStatesReasons := true,
-    paid := some (day 2015 8 25),
+    paid := some (date 2015 8 25),
     liableForClaim := true }
 
 /-- The same history if State Farm is not liable on the policy. -/

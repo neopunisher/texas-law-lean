@@ -525,33 +525,13 @@ theorem earliestLockout_lawful (sched : Day → DayStatus) (m : Method) (sent L 
   simp only [Bool.and_eq_true] at this
   exact ⟨(d3Timely_iff m sent L).mp this.1, this.2⟩
 
-/-- Every day `Day.rollPast` passes over is closed. -/
-theorem rollPast_skips_closed (closed : Day → Bool) (fuel : Nat) (d x : Day)
-    (h1 : d ≤ x) (h2 : x < d.rollPast closed fuel) : closed x = true := by
-  induction fuel generalizing d with
-  | zero =>
-    simp only [Day.rollPast, Day.le_def, Day.lt_def] at h1 h2
-    omega
-  | succ k ih =>
-    simp only [Day.rollPast] at h2
-    split at h2
-    · rename_i hc
-      by_cases hx : x = d
-      · subst hx; exact hc
-      · refine ih (d.plus 1) ?_ h2
-        have hn : x.n ≠ d.n := fun hn => hx (by cases x; cases d; simp_all)
-        simp only [Day.le_def, Day.plus] at h1 ⊢
-        omega
-    · simp only [Day.le_def, Day.lt_def] at h1 h2
-      omega
-
 /-- If `firstFrom` finds day `L`, `p` fails on every day from the start up to `L`. -/
 theorem firstFrom_least (p : Day → Bool) (start : Day) (fuel : Nat) (L L' : Day)
     (h : firstFrom p start fuel = some L) (h1 : start ≤ L') (h2 : L' < L) : p L' = false := by
   simp only [firstFrom] at h
   split at h
   · cases h
-    simpa using rollPast_skips_closed (fun x => !p x) fuel start L' h1 h2
+    simpa using Day.rollPast_skips_closed (fun x => !p x) fuel start L' h1 h2
   · cases h
 
 /-- No day between the notice and the day `earliestLockout` gives meets both

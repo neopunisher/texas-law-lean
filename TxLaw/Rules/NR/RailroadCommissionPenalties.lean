@@ -45,9 +45,6 @@ request of the commission"), which sets no condition this file computes. This is
 
 namespace TxLaw.Rules.NR.RailroadCommissionPenalties
 
-/-- A day, as a whole number; consecutive days have consecutive numbers. -/
-local notation "Day" => Nat
-
 /-! ## 1. Types -/
 
 /-- One violation the commission charges. -/
@@ -121,16 +118,10 @@ inductive Remedy where
 
 /-! ## 2. The text, clause by clause -/
 
-/-- Gov't Code § 311.014(b), applied by NR § 1.002: "If the last day of any
-period is a Saturday, Sunday, or legal holiday, the period is extended to
-include the next day that is not". Looks ahead at most `fuel` days. -/
-def nextOpen (closed : Day → Bool) : Nat → Day → Day
-  | 0, d => d
-  | fuel + 1, d => if closed d then nextOpen closed fuel (d + 1) else d
-
-/-- **A choice:** look ahead at most ten days, which covers any real run of
-weekend days and holidays; the statute sets no limit. -/
-def lookahead : Nat := 10
+/-! The deadlines below end under Gov't Code § 311.014(b), applied by NR § 1.002:
+"If the last day of any period is a Saturday, Sunday, or legal holiday, the
+period is extended to include the next day that is not". That is Core's
+`Day.rollPast` over the closed days. -/
 
 namespace S0531
 
@@ -215,11 +206,11 @@ namespace S0533
 
 /-- (a): "On the issuance of an order finding that a violation has occurred, the
 commission shall inform the person charged within 30 days of the amount". -/
-def aDeadline (closed : Day → Bool) (issued : Day) : Day := nextOpen closed lookahead (issued + 30)
+def aDeadline (closed : Day → Bool) (issued : Day) : Day := (issued.plus 30).rollPast closed
 
 /-- (b): the last day of "the 30-day period immediately following the day on
 which the decision or order is final", counted under Gov't Code § 311.014. -/
-def bDeadline (closed : Day → Bool) (final : Day) : Day := nextOpen closed lookahead (final + 30)
+def bDeadline (closed : Day → Bool) (final : Day) : Day := (final.plus 30).rollPast closed
 
 /-- (b), read literally: a day inside "the 30-day period immediately following
 the day" the order is final. Excludes that day and any day before it. -/
@@ -278,7 +269,7 @@ def dWaiver (r : Response) : Bool := !(forwardedMoney r || b2B r)
 /-- (c): the commission acts "within the 30-day period immediately following
 that determination". -/
 def cDeadline (closed : Day → Bool) (determination : Day) : Day :=
-  nextOpen closed lookahead (determination + 30)
+  (determination.plus 30).rollPast closed
 
 /-- (c) is triggered when the court determines "that no violation occurred or
 that the amount of the penalty should be reduced or not assessed": the amount
@@ -401,21 +392,23 @@ theorem default_route_needs_no_findings (x : Assessment) (h : x.route = .default
   cases x.opportunity <;> cases x.determined <;> rfl
 
 /-- Gov't Code § 311.014(b) leaves a last day that is open alone. -/
-theorem nextOpen_open (closed : Day → Bool) (fuel d : Nat) (h : closed d = false) :
-    nextOpen closed fuel d = d := by
-  cases fuel <;> simp [nextOpen, h]
+theorem rollPast_open (closed : Day → Bool) (d : Day) (fuel : Nat) (h : closed d = false) :
+    d.rollPast closed fuel = d := by
+  cases fuel <;> simp [Day.rollPast, h]
 
 /-- With no weekend or holiday at the end, the literal (b) window,
 "the 30-day period immediately following the day" of finality, is days 1 to 30
 after it. -/
-theorem window_is_days_1_to_30 (r : Response) (hc : r.closed (r.final + 30) = false) (d : Day) :
-    S0533.bWindowLiteral r d = true ↔ ∃ k, 1 ≤ k ∧ k ≤ 30 ∧ d = r.final + k := by
-  have h := nextOpen_open r.closed lookahead (r.final + 30) hc
+theorem window_is_days_1_to_30 (r : Response) (hc : r.closed (r.final.plus 30) = false) (d : Day) :
+    S0533.bWindowLiteral r d = true ↔ ∃ k, 1 ≤ k ∧ k ≤ 30 ∧ d = r.final.plus k := by
+  have h := rollPast_open r.closed (r.final.plus 30) 31 hc
   simp only [S0533.bWindowLiteral, S0533.bDeadline, h, Bool.and_eq_true, decide_eq_true_eq]
+  simp only [Day.lt_def, Day.le_def, Day.plus]
   constructor
   · intro ⟨h1, h2⟩
-    exact ⟨d - r.final, by omega, by omega, by omega⟩
-  · intro ⟨k, h1, h2, h3⟩
+    exact ⟨d.n - r.final.n, by omega, by omega, congrArg LawCore.Day.mk (by omega)⟩
+  · rintro ⟨k, h1, h2, rfl⟩
+    dsimp only
     omega
 
 /-- **The waiver follows from a missed deadline**, on either reading of (d):
@@ -425,7 +418,7 @@ theorem waiver_of_late_act (r : Response) (k : Act) (d : Day) (hact : r.act = so
     (hlate : S0533.bDeadline r.closed r.final < d) :
     S0533.dLiteral r = true ∧ S0533.dWaiver r = true := by
   have ht : S0533.timely r d = false := by
-    simp only [S0533.timely, decide_eq_false_iff_not]
+    simp only [S0533.timely, decide_eq_false_iff_not, Day.le_def, Day.lt_def] at *
     omega
   cases k <;> simp [S0533.dLiteral, S0533.dWaiver, S0533.forwardedMoney, S0533.b2B, hact, ht]
 
@@ -456,15 +449,15 @@ of payment into escrow". That complies with (b); but no money was forwarded, and
 section as a whole, so that (b)(2)(B) has effect (Gov't Code § 311.021(2)),
 avoids the waiver: `dWaiver`. -/
 theorem d_bond_two_answers :
-    let r : Response := { final := 100, seeksReview := true, act := some (.bond, 110) }
+    let r : Response := { final := date 2026 1 1, seeksReview := true, act := some (.bond, date 2026 1 11) }
     S0533.b r = true ∧ S0533.dLiteral r = true ∧ S0533.dWaiver r = false := by decide
 
 /-- **A payment made early is outside the literal window.** Paying in full on the
 day the order becomes final is not "within the 30-day period immediately
 following" that day; `timely` (the choice made here) counts it. -/
 theorem early_payment_outside_literal_window :
-    let r : Response := { final := 100, act := some (.payInFull, 100) }
-    S0533.bWindowLiteral r 100 = false ∧ S0533.b1 r = true := by decide
+    let r : Response := { final := date 2026 1 1, act := some (.payInFull, date 2026 1 1) }
+    S0533.bWindowLiteral r (date 2026 1 1) = false ∧ S0533.b1 r = true := by decide
 
 /-- **(c) orders the same bond release on any reduction.** Where money was
 paid, what is remitted depends on how far the court reduced the penalty; where a
@@ -499,12 +492,13 @@ example : oneContinuing true 30 = 2_000_000_00 := by rw [oneContinuing_eq]; deci
 open S0531 in
 -- An unplugged well leaking for 30 days, not pipeline safety: $300,000 at most.
 example : oneContinuing false 30 = 300_000_00 := by rw [oneContinuing_eq]; decide
--- Final on day 0, days 30 and 31 a weekend: a payment on day 32 is in time.
+-- Final January 1, 2026; the 30th day after, January 31, is a Saturday: a payment on
+-- Monday, February 2 (day 32) is in time.
 example :
-    S0533.b1 { final := 0, act := some (.payInFull, 32),
-               closed := fun d => d == 30 || d == 31 } = true := by decide
--- An order issued on day 10 with day 40 a Saturday and 41 a Sunday: notice of the amount by day 42.
-example : S0533.aDeadline (fun d => d == 40 || d == 41) 10 = 42 := by decide
+    S0533.b1 { final := date 2026 1 1, act := some (.payInFull, date 2026 2 2),
+               closed := isWeekend } = true := by decide
+-- An order issued that day: notice of the amount by the same Monday.
+example : S0533.aDeadline isWeekend (date 2026 1 1) = date 2026 2 2 := by decide
 
 namespace CaseLaw
 

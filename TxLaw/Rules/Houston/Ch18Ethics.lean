@@ -280,23 +280,15 @@ def rateCategory (tenths : Nat) : Nat :=
   else if tenths ≤ 200 then 4 else 5
 
 /-- § 18-23: a deadline "on a Saturday or Sunday, or on an official city
-holiday" moves "to 5:00 p.m. of the next day which is not". Up to a week ahead
-(enough for any weekend and holiday run). -/
+holiday" moves "to 5:00 p.m. of the next day which is not". -/
 def filingDeadline (holidays : List Day) (d : Day) : Day :=
-  let ok (x : Day) : Bool := !isWeekend x && !holidays.contains x
-  match (List.range 8).find? (fun k => ok (d.plus k)) with
-  | some k => d.plus k
-  | none => d.plus 8
+  d.rollPast fun x => isWeekend x || holidays.contains x
 
 /-- Houston § 1-2, "Computation of time", for comparison: the last day moves
 only if "a Sunday or a legal holiday". It governs periods counted before a
-proceeding, not § 18-21's fixed dates. Unlike `Common.rollPastSunday`, holidays
-are a list and the search gives up after 8 days (rollPastSunday: 31). -/
-def codeDeadline (holidays : List Day) (d : Day) : Day :=
-  let ok (x : Day) : Bool := !isSunday x && !holidays.contains x
-  match (List.range 8).find? (fun k => ok (d.plus k)) with
-  | some k => d.plus k
-  | none => d.plus 8
+proceeding, not § 18-21's fixed dates. `Common.periodEnd` with `d` itself as the
+last day, the holidays given as a list. -/
+def codeDeadline (holidays : List Day) (d : Day) : Day := periodEnd holidays.contains d 0
 
 /-- § 18-26: "not less than $100.00 nor more than $500.00 for each violation",
 each day separate. -/

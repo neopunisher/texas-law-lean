@@ -14,10 +14,10 @@ the property of another". The evidence was of contamination "before 2005" and
 none after; 31 December 2004 is the latest accrual the opinion allows. -/
 def abandonedSites : CP.CivilLimitations.Facts :=
   { claim := { action := .trespassInjuryToProperty },
-    start := ⟨2004, 12, 31⟩, accrues := none, personalAction := true, disabilities := [] }
+    start := date 2004 12 31, accrues := none, personalAction := true, disabilities := [] }
 
 /-- "In October 2009, the Ranch sued"; 1 October is the earliest day. -/
-def filed : CP.CivilLimitations.Date := ⟨2009, 10, 1⟩
+def filed : Day := date 2009 10 1
 
 #rules abandonedSites
 
@@ -25,6 +25,6 @@ def filed : CP.CivilLimitations.Date := ⟨2009, 10, 1⟩
   (CP.CivilLimitations.lastDay abandonedSites).map (fun d => decide (filed ≤ d)) = some false
 
 #claim "Barred even under a four-year period (contamination more than four years before suit)" :
-  decide (CP.CivilLimitations.yearsAfter abandonedSites.start 4 < filed) = true
+  decide (plusYears abandonedSites.start 4 < filed) = true
 
 end Cases.ExxonMobilVLazyRRanch

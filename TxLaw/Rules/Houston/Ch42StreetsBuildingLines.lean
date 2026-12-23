@@ -556,10 +556,10 @@ def directToCouncil (signedArea totalArea : Nat) (protest criteria : Bool) : Boo
 def hearingNoticeOk (mailed hearing : Day) : Bool := daysBefore 15 mailed hearing
 
 /-- § 42-177(a) a lot in a denied application "is ineligible for inclusion in a new application for a
-period of one year from the date of the final action"; (b) unless new information. Days. Unlike
-`Common.plusYears`, a 29 February denial rolls to 1 March, not 28 February. -/
+period of one year from the date of the final action"; (b) unless new information. The year is
+Common's `anniversary`: a 29 February denial runs to 1 March, not to 28 February. -/
 def mayIncludeAgain (denied today : Day) (newInfo : Bool) : Bool :=
-  newInfo || (date ((denied.ymd).1 + 1) (denied.ymd).2.1 (denied.ymd).2.2).n ≤ today.n
+  newInfo || anniversary denied 1 ≤ today
 
 /-- § 42-178(a): the term in years, by the day the application was determined complete:
 "after July 24, 2015 shall terminate 40 years after"; "before July 24, 2015 shall terminate 20 years

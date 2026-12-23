@@ -12,12 +12,12 @@ namespace Cases.C2831451
 /-- Past due royalties under leases providing a late charge at "the maximum rate
 allowed by law" (10_000 stands for "as much as the law allows"). -/
 def royalties : Judgment :=
-  { basis := .contract 10_000, award := 0, rendered := day 2008 12 1, satisfied := day 2008 12 1 }
+  { basis := .contract 10_000, award := 0, rendered := date 2008 12 1, satisfied := date 2008 12 1 }
 
 /-- Every other recovery: no lease provision for interest. The 4.00% prime rate
 of November 2008 is not stated in the opinion. -/
 def otherRecoveries : Judgment :=
-  { basis := .other 400, award := 0, rendered := day 2008 12 1, satisfied := day 2008 12 1 }
+  { basis := .other 400, award := 0, rendered := date 2008 12 1, satisfied := date 2008 12 1 }
 
 #rules royalties
 #rules otherRecoveries
