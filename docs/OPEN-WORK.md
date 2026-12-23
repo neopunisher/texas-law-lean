@@ -1,17 +1,17 @@
 # Open work
 
-Generated 2026-12-22 by `python3 -I tools/open_work.py .` from the tools' outputs; do not edit by hand. Everything ambiguous, missing or left to do in one place: first what a lawyer should look at, then sources that are missing, then the engineering work.
+Generated 2026-12-23 by `python3 -I tools/open_work.py .` from the tools' outputs; do not edit by hand. Everything ambiguous, missing or left to do in one place: first what a lawyer should look at, then sources that are missing, then the engineering work.
 
 | | |
 |---|---|
 | Case results the rules do not reproduce | 1 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 28: 7 rewrote a block, 13 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 984 |
+| Open questions (`Settled` stubs), state law | 988 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 936 |
+| Interpretive choices marked "A choice", state law | 941 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2182 / 38 / 1 / 1410 / 7 |
-| Sections a rules block cites | 2,554 of 123,382 (2.1%) |
+| Sections a rules block cites | 2,564 of 123,382 (2.1%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -522,7 +522,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: One number (`Vote.members`) for all of them, which with no vacancies is the art. III § 2 size, 31 or 150 (`seats`, `full`).
   - Search: No opinion on disk says whether vacancies count in "each House", "its membership", "all the members elected" or "the members of that House". Robinson v. Crown Cork & Seal (895269/2829216/2829217) and Edwards Aquifer v. Chemical Lime (895141/2834550) only quote art. III § 39 or give vote tallies. In …
 - **firstDayInForce** (CN 3.39): Under art. III § 39, "until ninety days after the adjournment", is a law first in force on the ninetieth day after adjournment or on the ninety-first?
-  - Assumed: The ninety-first: in force from `adjournment + 91` (`art3_39`).
+  - Assumed: The ninety-first: in force from `adjournment.plus 91` (`art3_39`).
   - Search: Robinson, Edwards Aquifer, Fire Protection Service v. Survitec (6347127), Legacy Hutto (9951496) and Kimmell (2857840) quote or paraphrase art. III § 39 ('ninety days after the adjournment') or note immediate effect. None decides whether a law is first in force on the 90th or the 91st day. The …
 - **twentyDaysWindow** (CN 4.14): Under art. IV § 14, "within twenty days after such adjournment", are the twenty days calendar days (Sundays included), and is a filing on the day of adjournment itself in time?
   - Assumed: Calendar days, and yes: filed on any day from adjournment to adjournment + 20 (`art4_14_twentyDays`).
@@ -570,7 +570,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 <details><summary><b>CN.TaxSaleRedemption</b> (3) — <code>TxLaw/Rules/CN/TaxSaleRedemption.lean</code></summary>
 
 - **howPeriodsAreCounted** (CN 8.13, TX 34.21): How are Const. art. VIII § 13(c)'s 'two years' and 'first year' and § 13(e)'s 'six months' counted (the Code Construction Act does not reach the Constitution), is the day the months end on included in 'within six months from', and when is the 'second anniversary' in § 34.21(a) of a deed filed on 29 February: 28 February or 1 March?
-  - Assumed: Calendar months counted as Gov't Code § 311.014(c) counts them, ending on the same day number or the month's last day, that day included; the first year ends on the first anniversary; a 29 February deed's anniversaries fall on 28 February (`addMonths`, `cTimely`, `inFirstYear`, `eTimely`, `aTimely`).
+  - Assumed: Calendar months counted as Gov't Code § 311.014(c) counts them, ending on the same day number or the month's last day, that day included; the first year ends on the first anniversary; a 29 February deed's anniversaries fall on 28 February (`plusMonths`, `cTimely`, `inFirstYear`, `eTimely`, `aTimely`).
   - Search: No candidate opinion decides how the constitutional periods are counted ("two years", "first year", "six months"), whether the last day of the months is included, or where the anniversary of a 29 February deed falls. Syntax v. Hall (1506522) mentions the two-year limit only in passing. Nichols …
 - **weekendRuleForConstitution** (CN 8.13, GV 311.014): When the last day of Const. art. VIII § 13(c)'s two years or § 13(e)'s six months is a Saturday, Sunday or legal holiday, is the period extended to the next business day, as Gov't Code § 311.014(b) extends § 34.21(e)(1)'s 180 days? Neither § 13 nor Gov't Code § 311.002 says so.
   - Assumed: No: the constitutional periods end on their calendar day (`eTimely`, `cTimely`), while § 34.21(e)(1) is extended past a weekend (`e1TimelyWkd`).
@@ -1632,7 +1632,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 <details><summary><b>FI.LicenseFeeLapseTemplate</b> (4) — <code>TxLaw/Rules/FI/LicenseFeeLapseTemplate.lean</code></summary>
 
 - **sixteenthDayWeekend** (FI 342.155, FI 348.507, GV 311.014): When the 16th day after the notice of delinquency is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) move 'the 16th day' of § 342.155 to the next open day, so that a payment on the closed days is 'before the 16th day' and the license expires, if at all, on the next open day?
-  - Assumed: Yes: the period (b) extends is the 16 days ending on the 16th day, and `lapseDayWith (nextOpenFwd c 30)` moves both the payment cutoff and the lapse day; `lapseDay` omits (b) only because `Facts` carries no calendar.
+  - Assumed: Yes: the period (b) extends is the 16 days ending on the 16th day, and `lapseDayWith (·.rollPast c 30)` moves both the payment cutoff and the lapse day; `lapseDay` omits (b) only because `Facts` carries no calendar.
   - Search: The candidates are the same general § 311.014 cases. At most they say § 311.014(b) applies to statutes enacted by the 60th or a later legislature. None reads the § 342.155 / § 348.507 wording 'not paid before the 16th day after' notice. None decides whether the period (b) extends ends on the 16th …
 - **lapseAfterTermEnd** (FI 342.155, FI 342.106, FI 348.5055): When the 16th day after the notice falls after the end of the license term, does the license still end with its term (§ 342.106 / § 348.5055), § 342.155 being able only to shorten it, or does § 342.155 keep it alive until that 16th day?
   - Assumed: It ends on the earlier of the term end and the § 342.155 day (`endsOn`).
@@ -1752,7 +1752,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: No: (f) overcomes only the disorder grounds of (d)(1)-(2), never (d)(3) (`f`, `d`).
   - Search: No opinion decides whether an (f) certificate overcomes the (d)(3) incompetence ground. Randolph (Tex. App.—Fort Worth 2014; opinions 3090956/3095596) is a memorandum opinion under Tex. R. App. P. 47.4. Its discussion of (d) and (f) only describes the parties' arguments, and it decides the case on …
 - **windowEndpoints** (GV 411.172, GV 411.1711, GV 311.014): Do § 311.014(a) (first day excluded, in 'a period of days') and (c) (same numerical day, or the last day of a shorter month, when 'a number of months' is counted forward) govern the periods of years counted backward from the application date in § 411.172(a)(8), (a)(13), (c) and (e)(3)-(4) and in § 411.1711?
-  - Assumed: Yes, by analogy: the application day is excluded, the same calendar day n years earlier is included, and February 29 counts back to February 28 in a year without one (`yearsBefore`, `inWindow`).
+  - Assumed: Yes, by analogy: the application day is excluded, the same calendar day n years earlier is included, and February 29 counts back to February 28 in a year without one (`minusYears`, `inWindow`).
   - Search: No opinion applies § 311.014 to the backward-counted year windows of § 411.172(a)(8), (a)(13), (c), (e)(3)-(4) or § 411.1711. Nesbit v. State, 227 S.W.3d 64 (Tex. Crim. App. 2007; opinions 1753542/9677841/9677842), construes § 311.014 only to find when a term of community supervision ends. That is …
 
 </details>
@@ -1855,7 +1855,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: The whole of (a) and (b) for any document § 552.3031 requires to be filed electronically (`mustEfile` in `S308.a`, `S308.b`).
   - Search: § 552.3031 was added in 2023. The only files citing it are 15th Court of Appeals briefs and appendices (11126154, 11130608, 11130609), not opinions. No court has construed the 'Except as provided by Section 552.3031' clause of § 552.308. City of Dallas v. Abbott (dissent) mentions mailing under § …
 - **sixtyDayExtension** (GV 552.221, GV 311.014, GV 311.002, GV 662.021): Is the 60-day period of § 552.221(e) extended under § 311.014(b) when its last day is a Saturday, Sunday or legal holiday, and which days count as legal holidays?
-  - Assumed: Yes, by § 311.002 (`S221.last60` = `extend` of s + 60); the legal holidays are an input (`Holidays`), guided by § 662.021.
+  - Assumed: Yes, by § 311.002 (`S221.last60` rolls the 60th day past closed days); the legal holidays are an input (`Holidays`), guided by § 662.021.
   - Search: No opinion in the corpus applies § 311.014 to the 60-day withdrawal period of § 552.221(e). The candidates (Nesbit, Ex parte Reynoso, Garza v. TABC, Edwards Aquifer Auth. v. Chemical Lime) apply § 311.014 to other statutes. Only the AG handbook appendix (11130608/9), not an opinion, cites § …
 - **fVersusG** (GV 552.301, GV 311.026): When both § 552.301(f) (must release, may not ask) and (g) (may ask for another decision) apply to the same information, may the body ask for a decision?
   - Assumed: Yes: (g) governs, as the more specific provision (§ 311.026(b)) or as a carve-out from (f) (§ 311.026(a)) (`S301.mayAsk`).
@@ -1968,7 +1968,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: What the person paid less what the final judgment leaves owing, never below zero (`appropriateAmount`).
   - Search: The packet lists no Texas opinion in the CourtListener slice that cites HS 248.111, 481.311, 485.111, 486.031, 501.111 or 141.019. I also grepped the opinions directory for the phrases "appropriate amount of the penalty" and "appropriate amount of any penalty payment" and found nothing. The stub is …
 - **before31stExtension** (HS 481.311, HS 486.031, GV 311.014): Under Gov't Code § 311.014(b), is "before the 31st day after" in §§ 481.311(a) and 486.031(a) a 30-day period whose 30th day is extended if closed, or a period ending on the 31st day, extended if that day is closed?
-  - Assumed: A 30-day period, extended from the 30th day like "within 30 days" (`deadline`, `extend`), not the 31st-day reading (`before31stExtended`).
+  - Assumed: A 30-day period, extended from the 30th day like "within 30 days" (`deadline`), not the 31st-day reading (`before31stExtended`).
   - Search: The 15 candidates are Nesbit v. State, Edwards Aquifer Auth. v. Chemical Lime, Ex parte Reynoso, Garza v. TABC, Arias v. Brookstone and Ex parte Vieira. Every one cites Gov't Code 311.014 for some other computation: a probation term, a permit-application deadline, a writ-filing deadline extended to …
 - **remittanceOnFinalDay** (HS 248.111, HS 481.311, HS 141.019): Is a remittance made on or before the day the judgment becomes final timely under § 248.111(a) and its copies and § 141.019(1), which speak only of days "after" that date?
   - Assumed: Yes: it counts no days and is timely (`within30`, `before31st`, `notLaterThan30th`).
@@ -2019,7 +2019,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 <details><summary><b>HS.ControlledSubstancePossession</b> (4) — <code>TxLaw/Rules/HS/ControlledSubstancePossession.lean</code></summary>
 
 - **lookbackEndpoints** (HS 481.115, HS 481.116, HS 481.117, GV 311.014): Under § 481.115(h)(4) (and §§ 481.116(g)(4), 481.117(g)(4)), does "the 18-month period preceding the date of the commission of the instant offense" include the day 18 months back (as fixed by Gov't Code § 311.014(c)) and exclude the offense date itself?
-  - Assumed: Yes: `inLookback` counts a request from the § 311.014(c) day (`monthsBack 18`) inclusive up to but not including the offense date.
+  - Assumed: Yes: `inLookback` counts a request from the § 311.014(c) day (`minusMonths`) inclusive up to but not including the offense date.
   - Search: No opinion construes the 18-month lookback in § 481.115(h)(4) or §§ 481.116(g)(4) and 481.117(g)(4). H.B. 1694 added the emergency-assistance defense and its bars, effective 2021-09-01. All the candidates (Nesbit, 227 S.W.3d 64; Ex parte Reynoso; Edwards Aquifer v. Chemical Lime; In re Lock; and …
 - **instantRequestExcluded** (HS 481.115, HS 481.116, HS 481.117): Does the request for emergency medical assistance on which the instant § 481.115(g) (or § 481.116(f), § 481.117(f)) defense rests count as a request "during the 18-month period preceding" the offense under (h)(4)/(g)(4) when it was made on a day before the offense date?
   - Assumed: No: the instant request is left out of `Emergency.priorRequests` and never bars the defense; every other request is counted by `S115.h4`.
@@ -2125,7 +2125,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: Yes: every § 662.021 legal holiday is a holiday recognized by this state (`Calendar.business_canEnd`); which other days count is left to the caller's calendar.
   - Search: No highest-court opinion addresses which days are a 'holiday recognized by this state' under § 542.051(1). Warren v. State Farm Lloyds (Tex. App.—Dallas 2023, opinion 9375860) left out Presidents' Day and Texas Independence Day when it counted business days. That count did not decide the case: …
 - **accrualDayCount** (IN 542.060): Under § 542.060(c), interest "accrues beginning on the date the claim was required to be paid": does that day count, and does the day of payment?
-  - Assumed: The required day counts and the day of payment does not: `upTo - requiredToBePaid` days (`s060_c`).
+  - Assumed: The required day counts and the day of payment does not: `daysBetween requiredToBePaid upTo` days (`s060_c`).
   - Search: No candidate addresses whether the day the claim was required to be paid, or the day of payment, counts in § 542.060(c) interest. The 'accrues beginning' hits (Phillips v. Bramlett, 2831269 and 5113852) are about postjudgment interest under Finance Code § 304.005, not § 542.060.
 - **addingFivePercent** (IN 542.060, FI 304.003): Does § 542.060(c)'s "adding five percent to the interest rate determined under Section 304.003" add five percentage points, or five percent of that rate?
   - Assumed: Five percentage points a year (`s060_c_rate`).
@@ -2428,7 +2428,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: Yes: `timely` treats any action as in time while no clock runs.
   - Search: No candidate addresses action taken before a (b-1) groundwater clock starts. Howeth and Hedwig Village concern whether the old 30-day rule applies to preliminary or non-recordable plats. Norhill and London concern whether a plat was filed at all.
 - **rollOnlyFinalDay** (LG 212.009, GV 311.014): When § 212.009(b-2) extends the 30-day period, does GV § 311.014(b) carry only the final last day past a closed day, or first the end of the unextended period and then the extension's end as well?
-  - Assumed: Only the final last day (`lastDay` rolls `s + 30 + extTotal es` once).
+  - Assumed: Only the final last day (`lastDay` rolls the day `30 + extTotal es` after `s` once).
   - Search: No opinion addresses how GV § 311.014(b) applies to a period extended under § 212.009(b-2). The GV § 311.014 candidates (Nesbit, Reynoso, Edwards Aquifer Auth. v. Chemical Lime, Garza v. TABC, Vieira) concern other statutes' deadlines, not this one.
 - **defectiveConditionalApproval** (LG 212.009, LG 212.0091): If a body approves with conditions in time but its written statement does not meet § 212.0091, is the plat conditionally approved, or approved by law under the second sentence of § 212.009(a) or (b), which speaks only of disapproval?
   - Assumed: Conditionally approved: `stageResult` gives `.conditional` for a timely conditional approval whether or not `complies` holds.
@@ -2799,6 +2799,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>PE.Escape</b> (1) — <code>TxLaw/Rules/PE/Escape.lean</code></summary>
+
+- **highestGradeGoverns** (PE 38.06): § 38.06(b) is 'except as provided in Subsections (c), (d), and (e)'. When facts meet more than one of them, such as a felony arrestee who causes bodily injury, which grade is the offense?
+  - Assumed: The highest one met (`grade`); the text does not say.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>PE.EvadingArrest</b> (4) — <code>TxLaw/Rules/PE/EvadingArrest.lean</code></summary>
 
 - **doesBDash1Lower** (PE 38.04, PE 20.05): (b-1) applies 'Notwithstanding Subsection (b)', so on the words a death case in the course of § 20.05(a)(2) smuggling is third degree, not second. Is (b-1) a replacement or a floor?
@@ -2886,6 +2894,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>PE.ResistingArrest</b> (1) — <code>TxLaw/Rules/PE/ResistingArrest.lean</code></summary>
+
+- **weaponAgainstTransportation** (PE 38.03): § 38.03(a) reaches resisting an arrest, search or transportation, but (d) makes the offense a third degree felony only when a deadly weapon is used 'to resist the arrest or search'. Is a deadly weapon used to resist a transportation a felony under (d)?
+  - Assumed: No: (d) is read as written (`grade`), not extended to a transportation (`gradeWithTransportation`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>PE.RobberyAndBurglary</b> (6) — <code>TxLaw/Rules/PE/RobberyAndBurglary.lean</code></summary>
 
 - **drugTheftInDwelling** (PE 30.02): Is a burglary to steal drugs from a commercial building that is also a habitation a third degree felony under (c-1) rather than second degree under (c)(2)?
@@ -2967,7 +2983,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: Yes, it qualifies both (`s3104b1`), not only the last antecedent (`s3104b1LastAntecedent`).
   - Search: The 'expressly refused to pay' alternative in § 31.04(b)(1) was added by a later amendment, and no opinion on disk contains that phrase. Prowell (1976), Littlefield (1979), Reger (1980), Manley (1982) and Laflore (1980) read the older one-alternative text, where 'absconded' was the only branch. …
 - **d5HolidaysAreLegalHolidays** (PE 31.04, GV 311.014): Are the "state or federal holiday[s]" excluded from business days by § 31.04(d-5) the same days as the "legal holiday[s]" of Gov't Code § 311.014(b)?
-  - Assumed: Yes: one list of holiday days serves both (`s3104d_5` and `openDay`).
+  - Assumed: Yes: one list of holiday days serves both (`s3104d_5` and `closed`).
   - Search: No opinion on disk reads § 31.04(d-5)'s 'state or federal holiday', which came in a 2023 or later amendment, or compares it with § 311.014's 'legal holiday'. Nesbit, Reynoso, Garza v. TABC and Edwards Aquifer only apply § 311.014 to unrelated deadlines.
 
 </details>
@@ -2989,6 +3005,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **noReleaseWindow** (PE 46.04): Under § 46.04(a)(1) and (b), when does the five-year window end for a person who was never confined and never on community supervision, parole or mandatory supervision (for example, a fine-only sentence), so that there is no release to measure from?
   - Assumed: There is no window: (a)(1) and (b) do not apply, and a felon is at once in the period after (a)(1), barred only away from home under (a)(2) (`within` on `noDate`).
   - Search: No opinion on disk decides when the § 46.04(a)(1)/(b) window ends for a felon who was never confined and never supervised. Several Court of Criminal Appeals cases construe § 46.04(a)(1), but each on a different point. Cuellar v. State (9656920) holds that a conviction set aside under art. 42.12 § …
+
+</details>
+
+<details><summary><b>PE.UnlawfulRestraint</b> (1) — <code>TxLaw/Rules/PE/UnlawfulRestraint.lean</code></summary>
+
+- **otherNonconsent** (PE 20.01): § 20.01(1) says restraint is 'without consent' if 'it is accomplished by' force, intimidation or deception, or by any means against a young child, an incompetent person or a child taken far out of state. Can a competent adult's restraint be without consent when none of these accomplished it, for example by moving a sleeping or unconscious person?
+  - Assumed: No: the listed ways are the only ones (`withoutConsent`).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -3035,7 +3059,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: Yes, for the part not included (`S057.a`).
   - Search: not searched
 - **leapDayAnniversary** (PR 53.158, PR 1.002, GV 311.014): What is the anniversary under § 53.158(a) or (a-2) of February 29 in a year that has none?
-  - Assumed: February 28 (`anniv`): an anniversary read as a count of 12 months per year, which Gov't Code § 311.014(c), applied by Prop. Code § 1.002, ends on the month's last day.
+  - Assumed: February 28 (`Date.plusYears`): an anniversary read as a count of 12 months per year, which Gov't Code § 311.014(c), applied by Prop. Code § 1.002, ends on the month's last day.
   - Search: not searched
 
 </details>
@@ -3145,6 +3169,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **withheldMeasuredWhen** (PR 92.109, PR 92.103): Is 'the portion of the deposit wrongfully withheld' (§ 92.109(a)) measured as of suit, so that a late but complete refund leaves nothing, or as of the § 92.103(a) deadline, so that the late-refunded balance still counts?
   - Assumed: As of the day of suit (`wrongfullyWithheld` with `lateBalance`): a late full refund leaves no portion wrongfully withheld.
   - Search: No candidate opinion involves a late but complete refund where the court decided whether the refunded amount still counts as 'wrongfully withheld'. The cases on disk involve deposits never refunded, or partial refunds. In Johnson v. Waters at Elm Creek the bad-faith presumption was rebutted, so …
+
+</details>
+
+<details><summary><b>PR.TenancyTermination</b> (1) — <code>TxLaw/Rules/PR/TenancyTermination.lean</code></summary>
+
+- **noticeDayCounts** (PR 91.001, GV 311.014): § 91.001(c)(2) ends a tenancy of less than a month on 'the day following the expiration of the period beginning on the day on which notice is given'. Is the day notice is given the first day of that period, or is it excluded as Gov't Code § 311.014(a) counts days?
+  - Assumed: It is the first day (`earliest`), so a seven-day period from 1 June ends 7 June.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -3356,7 +3388,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: Only votes for or against count; a blank ballot is not a vote (`a304`).
   - Search: No Texas opinion in the slice cites SD §§ 1038.304 or 1038.303. The packet lists no candidates, so the stub stays.
 - **leapDayAnniversary** (SD 1038.207, SD 1038.304, GV 311.014): When the start date is February 29, is the "anniversary" of §§ 1038.207(c) and 1038.304(b) in a non-leap year February 28 (as § 311.014(c) computes years) or March 1?
-  - Assumed: February 28: an anniversary is 12 months per year computed under § 311.014(c) (`yearsAfter` in `c207` and `b304MayHoldAgain`), not March 1 (`b304MayHoldAgainRollForward`).
+  - Assumed: February 28: an anniversary is 12 months per year computed under § 311.014(c) (`plusYears` in `c207` and `b304MayHoldAgain`), not March 1 (`b304MayHoldAgainRollForward`).
   - Search: Every candidate cites only Gov't Code § 311.014. Nesbit v. State, 227 S.W.3d 64 (Tex. Crim. App. 2007) (opinions 1753542, 9677841 and 9677842) decides whether community supervision ends on the anniversary or on the day before it. It does not decide where a period that starts on February 29 ends. …
 
 </details>
@@ -4044,7 +4076,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-936 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+941 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
@@ -4074,7 +4106,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 | `TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean` | 9 |
 | `TxLaw/Rules/TX/FranchiseTaxThresholds.lean` | 9 |
 
-(171 blocks in all.)
+(174 blocks in all.)
 
 ### 1.7 Defects in the statutes themselves
 
@@ -4095,7 +4127,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: not fetched. Agency rules carry much of the detail statutes leave to them.
 - **Session laws**: 12,982 of 12,985 enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); not yet parsed or used. Missing: 88R HB02688F (not on the FTP site); 89R SB01778F (not on the FTP site); 83R HB04281F (not on the FTP site).
 - **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails on . 3 statute citations in the rules name no section. Not formalized.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 342 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 346 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
 - **Outside entities**: 10,005 places name a stub entity (the federal government, the Governor, other states, ...) whose meaning is not defined here (`results/entities/refs.csv`).
 - **Counties and cities**: 2 of 1,478 Texas counties and incorporated places are in Lean (Houston, Harris County); 1,458 have no recorded source yet. Most codes are on Municode, American Legal or eCode360, which close their sites to Claude, so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`).
 
@@ -4218,5 +4250,5 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 - Extend the case-law search past the top 15 candidates per question, and to the questions added since (Houston).
 - Court rules: fix the splitter for the sets in § 2; formalize deadlines in TRCP and TRAP the way the statute blocks do.
 - Session laws: parse the enrolled bills into dated section texts, so dated rules can be checked against the bill rather than written by hand.
-- Keep `tools/check_rules.py` green: 346 of 346 rules files pass now.
+- Keep `tools/check_rules.py` green: 351 of 351 rules files pass now.
 

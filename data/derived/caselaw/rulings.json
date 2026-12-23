@@ -428,6 +428,11 @@
    "TxLaw.Rules.CR.JuryChargeAndPunishment.CaseLaw.organizedCrimeInstruction_settled",
    "module": "TxLaw.Rules.CR.JuryChargeAndPunishment"},
   {"question":
+   "TxLaw.Rules.PE.ResistingArrest.CaseLaw.weaponAgainstTransportation",
+   "name":
+   "TxLaw.Rules.PE.ResistingArrest.CaseLaw.weaponAgainstTransportation_settled",
+   "module": "TxLaw.Rules.PE.ResistingArrest"},
+  {"question":
    "TxLaw.Rules.AL.MinorAlcoholOffenses.CaseLaw.doesDReachOneNoLongerAMinor",
    "name":
    "TxLaw.Rules.AL.MinorAlcoholOffenses.CaseLaw.doesDReachOneNoLongerAMinor_settled",
@@ -3063,6 +3068,9 @@
   {"question": "TxLaw.Rules.PE.RobberyAndBurglary.CaseLaw.usesOrExhibits",
    "name": "TxLaw.Rules.PE.RobberyAndBurglary.CaseLaw.usesOrExhibits_settled",
    "module": "TxLaw.Rules.PE.RobberyAndBurglary"},
+  {"question": "TxLaw.Rules.PE.Escape.CaseLaw.highestGradeGoverns",
+   "name": "TxLaw.Rules.PE.Escape.CaseLaw.highestGradeGoverns_settled",
+   "module": "TxLaw.Rules.PE.Escape"},
   {"question":
    "TxLaw.Rules.Houston.Ch03AlcoholicBeverages.CaseLaw.restaurantAndZone",
    "name":
@@ -3153,6 +3161,9 @@
    "name":
    "TxLaw.Rules.Houston.Ch01GeneralProvisions.CaseLaw.computationAfterEvent_settled",
    "module": "TxLaw.Rules.Houston.Ch01GeneralProvisions"},
+  {"question": "TxLaw.Rules.PR.TenancyTermination.CaseLaw.noticeDayCounts",
+   "name": "TxLaw.Rules.PR.TenancyTermination.CaseLaw.noticeDayCounts_settled",
+   "module": "TxLaw.Rules.PR.TenancyTermination"},
   {"question":
    "TxLaw.Rules.SD.HospitalDistrictLimits.CaseLaw.leapDayAnniversary",
    "name":
@@ -5064,6 +5075,9 @@
    "name":
    "TxLaw.Rules.Houston.Ch10General.CaseLaw.graceDisplacesGeneral_settled",
    "module": "TxLaw.Rules.Houston.Ch10General"},
+  {"question": "TxLaw.Rules.PE.UnlawfulRestraint.CaseLaw.otherNonconsent",
+   "name": "TxLaw.Rules.PE.UnlawfulRestraint.CaseLaw.otherNonconsent_settled",
+   "module": "TxLaw.Rules.PE.UnlawfulRestraint"},
   {"question":
    "TxLaw.Rules.Houston.Ch13EmergencyManagement.CaseLaw.capOnOrders",
    "name":
@@ -5286,7 +5300,7 @@
    "name": "TxLaw.Rules.CR.CriminalLimitations.CaseLaw.calendarYears_ruling",
    "module": "TxLaw.Rules.CR.CriminalLimitations",
    "holding":
-   "Calendar years, not 365 days each: two years from July 7, 2019, took in 29 February 2020, and the last day to indict was July 8, 2021. The court did not have a 29 February offense; `yearsAfter` ends such a year on 28 February, as § 311.014(c) counts months, which the opinion did not decide for limitations.",
+   "Calendar years, not 365 days each: two years from July 7, 2019, took in 29 February 2020, and the last day to indict was July 8, 2021. The court did not have a 29 February offense; `plusYears` ends such a year on 28 February, as § 311.014(c) counts months, which the opinion did not decide for limitations.",
    "currency":
    "Art. 12.04 and Gov't Code § 311.005(12) are unchanged. Arts. 12.01 and 12.02 still state their periods in years.",
    "court": "highest",

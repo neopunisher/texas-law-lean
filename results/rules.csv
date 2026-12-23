@@ -280,17 +280,21 @@ TxLaw/Rules/PE/ChallengedOffenses.lean,PE,ChallengedOffenses,944,8,18,76,,4,PE:2
 TxLaw/Rules/PE/CriminalMischief.lean,PE,CriminalMischief,599,22,4,43,,6,PE:28.03 PE:28.01 PE:28.05 PE:28.06 PE:28.09 PE:28.10 PE:30.05 PE:31.01 PE:31.03,1,,1,1,,1
 TxLaw/Rules/PE/CulpabilityAndParties.lean,PE,CulpabilityAndParties,648,20,5,41,,3,PE:6.02 PE:6.03 PE:7.01 PE:7.02 PE:15.01 PE:15.05 PE:1.03 PE:12.23 PE:49.11 PE:49.031 PE:19.02 PE:19.03 FA:151.001,1,,1,1,,1
 TxLaw/Rules/PE/DwiGrading.lean,PE,DwiGrading,1070,37,9,89,,9,PE:1.07 PE:49.01 PE:49.04 PE:49.045 PE:49.05 PE:49.06 PE:49.061 PE:49.065 PE:49.07 PE:49.08 PE:49.09 PE:12.21 PE:12.22 PE:12.32 PE:12.33 PE:12.34 PE:12.35 PE:12.42 PE:12.425 PE:12.43 PE:12.46 PE:19.05 PE:51.02 PE:51.03 TN:541.302 TN:521.344 TN:521.247 HS:773.003 CR:42A.102 CR:42A.059 GV:311.025 GV:311.026 GV:508.145 GV:508.147,1,,1,1,,1
+TxLaw/Rules/PE/Escape.lean,PE,Escape,180,5,6,9,,1,PE:38.06 PE:38.01 FA:51.02 FA:52.01 PE:12.21 PE:12.32 PE:12.33 PE:12.34,1,,1,1,,1
 TxLaw/Rules/PE/EvadingArrest.lean,PE,EvadingArrest,565,22,7,30,,4,PE:38.04 PE:20.05 PE:46.01 PE:49.01 TN:541.201 PE:1.05 GV:311.021 GV:311.025 GV:311.026 GV:311.031 CN:3.36 PE:12.21 PE:12.33 PE:12.34 PE:12.35 PE:12.42 PE:12.425,1,,1,1,,1
+TxLaw/Rules/PE/FailureToIdentify.lean,PE,FailureToIdentify,210,5,8,9,,0,PE:38.02 PE:38.01 PE:32.34 AL:106.07 PE:12.21 PE:12.22 PE:12.23,1,,1,1,,1
 TxLaw/Rules/PE/IdentityAndCardFraud.lean,PE,IdentityAndCardFraud,566,24,11,36,,2,PE:32.51 PE:32.31 PE:32.41 PE:22.04 PE:1.05 CR:62.102 GV:311.014,1,,1,1,,1
 TxLaw/Rules/PE/InsanityDefense.lean,PE,InsanityDefense,144,6,2,6,,1,PE:8.01 PE:2.04,1,,1,1,,1
 TxLaw/Rules/PE/MoneyLaundering.lean,PE,MoneyLaundering,246,7,2,16,,1,PE:34.02 PE:34.01 PE:15.02 PE:6.02 PE:6.03 PE:8.03 EL:253.003 EL:253.094 EL:253.100 EL:251.001,1,,1,1,,1
 TxLaw/Rules/PE/ProstitutionGrading.lean,PE,ProstitutionGrading,406,16,8,27,,3,PE:43.02 PE:43.021 PE:43.01 PE:43.05 PE:20A.02 PE:12.41 PE:12.42 PE:12.425 PE:12.43 PE:12.46 HS:481.134,1,,1,1,,1
 TxLaw/Rules/PE/RepeatFelonyOffenders.lean,PE,RepeatFelonyOffenders,1295,47,1,82,,8,PE:12.35 PE:12.42 PE:12.425 PE:1.07 PE:12.04 PE:12.31 PE:12.32 PE:12.33 PE:12.34 PE:12.41 PE:12.46 PE:20.04 PE:20A.02 PE:20A.03 PE:21.02 PE:21.03 PE:21.11 PE:22.011 PE:22.021 PE:30.02 PE:43.25 CR:42.015 CR:42A.054 CR:42A.105 CR:62.001 FA:51.13 FA:54.03 FA:54.04 FA:54.05 GV:311.021 GV:311.024 GV:311.026,1,,1,1,,1
+TxLaw/Rules/PE/ResistingArrest.lean,PE,ResistingArrest,116,5,3,6,,1,PE:38.03 PE:9.31 PE:1.07 PE:12.21 PE:12.34,1,,1,1,,1
 TxLaw/Rules/PE/RobberyAndBurglary.lean,PE,RobberyAndBurglary,672,14,14,53,,6,PE:1.07 PE:6.02 PE:20.05 PE:29.01 PE:29.02 PE:29.03 PE:30.01 PE:30.02,1,,1,1,,1
 TxLaw/Rules/PE/SelfDefense.lean,PE,SelfDefense,770,20,0,58,,5,PE:8.02 PE:9.01 PE:9.02 PE:9.04 PE:9.31 PE:9.32 PE:9.33 PE:9.41 PE:9.42 PE:9.43 PE:1.07 PE:2.03 PE:2.05 PE:6.03 PE:19.02 PE:19.04 PE:19.05 PE:30.01 PE:46.02 PE:46.05,1,,1,1,,1
 TxLaw/Rules/PE/SexualOffenses.lean,PE,SexualOffenses,1075,17,20,97,,5,PE:22.011 PE:22.021 PE:21.11 PE:21.01 PE:1.07 PE:22.04 PE:25.01 PE:25.02 PE:20A.02 CR:62.001 PE:12.32 PE:12.33 PE:12.34 PE:12.35,1,,1,1,,1
 TxLaw/Rules/PE/TheftOfServiceAndMisapplication.lean,PE,TheftOfServiceAndMisapplication,712,27,11,59,,6,PE:31.04 PE:32.45 PE:22.04 PE:31.03 PE:31.08 PE:32.02 PE:31.06 PE:31.09 PE:1.05 GV:311.014 GV:311.021 GV:311.026,1,,1,1,,1
 TxLaw/Rules/PE/UnlawfulCarryingWeapons.lean,PE,UnlawfulCarryingWeapons,681,26,4,44,,5,PE:46.02 PE:46.04 PE:46.01 PE:22.01 PE:22.05 PE:22.07 PE:42.01 PE:2.02 PE:12.33 PE:12.34 PE:1.05 PE:1.06 GV:311.014,1,,1,1,,1
+TxLaw/Rules/PE/UnlawfulRestraint.lean,PE,UnlawfulRestraint,232,3,7,14,,1,PE:20.02 PE:20.01 PE:2.04 PE:12.21 PE:12.33 PE:12.34 PE:12.35,1,,1,1,,1
 TxLaw/Rules/PR/HomesteadSize.lean,PR,HomesteadSize,590,20,8,36,,5,PR:41.001 PR:41.002 PR:41.003 PR:41.004 PR:41.005 PR:53.254 PR:1.002 GV:311.002 GV:311.005 GV:311.014 CN:16.50 CN:16.51,1,,1,1,,1
 TxLaw/Rules/PR/JudicialTrustModification.lean,PR,JudicialTrustModification,75,2,0,4,,0,PR:112.054,1,,1,1,,1
 TxLaw/Rules/PR/LandlordLockoutRemedies.lean,PR,LandlordLockoutRemedies,614,20,9,42,,3,PR:92.0081 PR:92.001 GV:311.014,1,,1,1,,1
@@ -299,6 +303,7 @@ TxLaw/Rules/PR/PersonalPropertyExemption.lean,PR,PersonalPropertyExemption,688,2
 TxLaw/Rules/PR/RentLateFees.lean,PR,RentLateFees,430,21,8,20,,3,PR:92.019 PR:92.0191 PR:92.001 PR:92.002 PR:92.005 PR:92.006 GV:311.002 GV:311.014,1,,1,1,,1
 TxLaw/Rules/PR/RepairAndDeductRemedies.lean,PR,RepairAndDeductRemedies,745,27,7,53,,7,PR:92.056 PR:92.0561 PR:92.0563 PR:92.052 PR:92.054 PR:92.006 PR:92.0562 GV:311.021 GV:311.023,1,,1,1,,1
 TxLaw/Rules/PR/SecurityDeposit.lean,PR,SecurityDeposit,624,24,12,39,,7,PR:92.102 PR:92.103 PR:92.104 PR:92.107 PR:92.108 PR:92.109 PR:92.001 PR:92.006 PR:92.101 PR:92.1031 PR:92.1041 PR:92.105 PR:92.106 PR:92.110 PR:92.111 PR:92.112 PR:92.113,1,,1,1,,1
+TxLaw/Rules/PR/TenancyTermination.lean,PR,TenancyTermination,148,4,6,7,,1,PR:91.001 PR:24.005 GV:311.014 PR:1.002,1,,1,1,,1
 TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean,PW,BoatOperatorAgeAndEducation,728,24,10,59,,8,PW:31.106 PW:31.107 PW:31.109 PW:31.110 PW:31.003 PW:31.108 PW:31.127 PW:31.1071 PW:12.401 PW:12.406 PW:1.002 GV:311.021 GV:311.023,1,,1,1,,1
 TxLaw/Rules/PW/HunterEducation.lean,PW,HunterEducation,571,20,10,29,,5,PW:62.014 PW:62.013 PW:12.406 PW:61.902 CR:2A.001,1,,1,1,,1
 TxLaw/Rules/PW/HuntingFishingLicenseFees.lean,PW,HuntingFishingLicenseFees,718,26,12,37,,6,PW:42.012 PW:42.0175 PW:46.004 PW:42.001 PW:46.0011 PW:42.0121 PW:42.002 PW:42.022 PW:46.002 PW:46.007 PW:1.002 GV:311.026 GV:311.014,1,,1,1,,1
