@@ -10,10 +10,10 @@ open TxLaw.Rules.CP.CivilLimitations
 
 #date "the story was published" (date 2014 6 18)
 
-def defamation : Facts := { claim := { action := .libel }, start := ⟨2014, 6, 18⟩ }
+def defamation : Facts := { claim := { action := .libel }, start := date 2014 6 18 }
 
 /-- Jones's lawyer contacted TMZ the day the story appeared. -/
-def requested : Date := ⟨2014, 6, 18⟩
+def requested : Day := date 2014 6 18
 
 #rules defamation
 

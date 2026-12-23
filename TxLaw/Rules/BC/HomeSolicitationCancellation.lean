@@ -17,12 +17,11 @@ official text as downloaded (current through 2025), read with §§ 601.052 and
    and at most 5 on a Monday–Friday calendar without holidays; deadline
    ordering; where §§ 601.102, 601.103 and 601.154 meet.
 
-Money is in cents (`25_00` is $25). Time is in whole days numbered from any
-fixed origin.
+Money is in cents (`25_00` is $25).
 
 **Business days.** Chapter 601 does not define "business day". The calendar is
 therefore a parameter (`Calendar`), and nothing in part 2 assumes which days are
-business days. Worked cases use `monFri` (day 0 a Monday) and show that the
+business days. Worked cases use `monFri` (Monday to Friday) and show that the
 answer changes if Saturday counts (`saturday_matters`) or a holiday falls in the
 window (`holiday_matters`).
 
@@ -45,7 +44,7 @@ Choices (each also in `CaseLaw`):
 * § 601.154(1) asks whether the merchant will "repossess or abandon any shipped
   or delivered goods". **A choice:** nothing is owed under (1) when no goods
   were shipped or delivered.
-* § 601.103(a) "within a reasonable time after a cancellation, the consumer
+* § 601.103(a) "Within a reasonable time after a cancellation ..., the consumer
   must, on demand, tender". **A choice:** the demand and the tender must both
   fall within that time.
 
@@ -117,21 +116,17 @@ structure Transaction where
 is supplied, not assumed. §§ 601.051, 601.154 -/
 structure Calendar where
   /-- Is day `d` a business day? -/
-  isBusinessDay : Nat → Bool
+  isBusinessDay : Day → Bool
 
-/-- Monday to Friday, day 0 a Monday, no holidays. For worked cases only. -/
-def monFri : Calendar := ⟨fun d => decide (d % 7 < 5)⟩
+/-- Monday to Friday, no holidays. For worked cases only. -/
+def monFri : Calendar := ⟨isBusinessDay noHolidays⟩
 
-/-- Monday to Saturday, day 0 a Monday. -/
-def monSat : Calendar := ⟨fun d => decide (d % 7 < 6)⟩
+/-- Monday to Saturday. -/
+def monSat : Calendar := ⟨fun d => !isSunday d⟩
 
-/-- A calendar with the listed days taken out as holidays. -/
-def Calendar.withHolidays (c : Calendar) (hs : List Nat) : Calendar :=
-  ⟨fun d => c.isBusinessDay d && !hs.contains d⟩
-
-/-- Gov't Code § 311.014(b), for worked cases: Saturdays and Sundays (day 0 a
-Monday), no legal holidays. -/
-def weekend (d : Nat) : Bool := decide (5 ≤ d % 7)
+/-- A calendar with the given holidays taken out. -/
+def Calendar.withHolidays (c : Calendar) (holiday : Holidays) : Calendar :=
+  ⟨fun d => c.isBusinessDay d && !holiday d⟩
 
 /-- One step of § 601.154(3)(A)–(E): whether it is owed, and the day it was done, if it was. -/
 structure Step where
@@ -140,17 +135,17 @@ structure Step where
   and no request otherwise (E). -/
   owed : Bool := false
   /-- The day the merchant did it, if it did. -/
-  doneOn : Option Nat := none
+  doneOn : Option Day := none
   deriving DecidableEq, Repr
 
 /-- What the merchant did after receiving a notice of cancellation. § 601.154 -/
 structure Response where
   /-- The day the merchant "receives the notice of cancellation". (1), (3) -/
-  receivedOn : Nat
+  receivedOn : Day
   /-- (1): there are "shipped or delivered goods" to repossess or abandon. -/
   goodsShippedOrDelivered : Bool := false
   /-- The day it said whether it intends "to repossess or abandon" the goods, if it did. (1) -/
-  notifiedOn : Option Nat := none
+  notifiedOn : Option Day := none
   /-- It did not "fail or refuse to honor" the cancellation. (2) -/
   honored : Bool := true
   /-- (3)(A): "refund all payments made under the contract or sale"; owed if any were made. -/
@@ -230,15 +225,15 @@ end S002
 /-- § 601.002 as a whole: (a) is met and no exclusion in (b) is. -/
 def applies (t : Transaction) : Bool := S002.a t && !S002.b t
 
-/-- Business days among days `s+1, …, s+k`. -/
-def bdIn (c : Calendar) (s : Nat) : Nat → Nat
+/-- Business days among the `k` days after `s`. -/
+def bdIn (c : Calendar) (s : Day) : Nat → Nat
   | 0 => 0
-  | k + 1 => bdIn c s k + (if c.isBusinessDay (s + k + 1) then 1 else 0)
+  | k + 1 => bdIn c s k + (if c.isBusinessDay (s.plus (k + 1)) then 1 else 0)
 
 /-- Day `x` is no later than the `n`th business day after day `s`: fewer than
 `n` business days fall strictly between them, so the whole of the `n`th business
 day counts ("not later than midnight of", "before the end of"). -/
-def byNthBD (c : Calendar) (n s x : Nat) : Bool := bdIn c s (x - s - 1) < n
+def byNthBD (c : Calendar) (n : Nat) (s x : Day) : Bool := bdIn c s (daysBetween s x - 1) < n
 
 namespace S051
 
@@ -246,7 +241,7 @@ namespace S051
 business day after the date the consumer signs". `sentOn` is the day the
 consumer mails or delivers notice, as § 601.053(a)'s form directs ("mail or
 deliver ... not later than midnight of (date)"). -/
-def timely (c : Calendar) (signedOn sentOn : Nat) : Bool := byNthBD c 3 signedOn sentOn
+def timely (c : Calendar) (signedOn sentOn : Day) : Bool := byNthBD c 3 signedOn sentOn
 
 end S051
 
@@ -254,7 +249,7 @@ namespace S102
 
 /-- "Until a merchant has complied with this chapter": `compliedOn` is the day
 it finished complying, if it has. From that day on, it has complied. -/
-def compliedBy (compliedOn : Option Nat) (d : Nat) : Bool :=
+def compliedBy (compliedOn : Option Day) (d : Day) : Bool :=
   match compliedOn with
   | none => false
   | some m => decide (m ≤ d)
@@ -262,12 +257,12 @@ def compliedBy (compliedOn : Option Nat) (d : Nat) : Bool :=
 /-- § 601.102(1): "until a merchant has complied with this chapter", a consumer
 "with possession of goods or the right or title to real property delivered by
 the merchant ... may retain" it. `true`: on day `d` the consumer may retain. -/
-def n1 (hasDelivered : Bool) (compliedOn : Option Nat) (d : Nat) : Bool :=
+def n1 (hasDelivered : Bool) (compliedOn : Option Day) (d : Day) : Bool :=
   hasDelivered && !compliedBy compliedOn d
 
 /-- § 601.102(2): a lien "to the extent of any recovery to which the consumer is
 entitled", in cents, on day `d`; nothing once retention under (1) ends. -/
-def n2 (hasDelivered : Bool) (compliedOn : Option Nat) (d recovery : Nat) : Nat :=
+def n2 (hasDelivered : Bool) (compliedOn : Option Day) (d : Day) (recovery : Nat) : Nat :=
   if n1 hasDelivered compliedOn d then recovery else 0
 
 end S102
@@ -277,25 +272,20 @@ namespace S103
 /-- § 601.103(e): "20 days is presumed to be a reasonable time". -/
 def e : Nat := 20
 
-/-- Every day `s, …, s+k-1` is a Saturday, Sunday or legal holiday (`off`). -/
-def offRun (off : Nat → Bool) (s : Nat) : Nat → Bool
-  | 0 => true
-  | k + 1 => offRun off s k && off (s + k)
-
 /-- Day `x` falls within `reasonable` days after a cancellation on day
 `cancelledOn`, counted under Gov't Code § 311.014: (a) "the first day is
 excluded and the last day is included", so the period ends on day
-`cancelledOn + reasonable`; (b) if that day "is a Saturday, Sunday, or legal
-holiday, the period is extended" to the next day that is not. A day before the
-cancellation is not "after a cancellation". -/
-def within (off : Nat → Bool) (reasonable cancelledOn x : Nat) : Bool :=
-  decide (cancelledOn ≤ x) &&
-    (decide (x ≤ cancelledOn + reasonable) ||
-      offRun off (cancelledOn + reasonable) (x - (cancelledOn + reasonable)))
+`cancelledOn.plus reasonable`; (b) if that day "is a Saturday, Sunday, or legal
+holiday" (`off`), "the period is extended" to the next day that is not
+(`Day.rollPast`, looking as far as `x`, so any run of closed days is passed
+over). A day before the cancellation is not "after a cancellation". -/
+def within (off : Day → Bool) (reasonable : Nat) (cancelledOn x : Day) : Bool :=
+  let last := cancelledOn.plus reasonable
+  decide (cancelledOn ≤ x) && decide (x ≤ last.rollPast off (daysBetween last x))
 
 /-- The merchant demanded the goods or title "within a reasonable time after
 cancellation". (a), (c) -/
-def demandedInTime (off : Nat → Bool) (reasonable cancelledOn : Nat) : Option Nat → Bool
+def demandedInTime (off : Day → Bool) (reasonable : Nat) (cancelledOn : Day) : Option Day → Bool
   | none => false
   | some d => within off reasonable cancelledOn d
 
@@ -304,7 +294,8 @@ must, on demand, tender" the goods or right or title. `true`: the consumer has
 met (a). **A choice:** "within a reasonable time" limits both the demand (the
 duty arises only on a demand in that time, as (c) confirms) and the tender
 (which must also come in that time). -/
-def a (off : Nat → Bool) (reasonable cancelledOn : Nat) (demandOn tenderOn : Option Nat) : Bool :=
+def a (off : Day → Bool) (reasonable : Nat) (cancelledOn : Day) (demandOn tenderOn : Option Day) :
+    Bool :=
   !demandedInTime off reasonable cancelledOn demandOn ||
     match tenderOn with
     | none => false
@@ -318,7 +309,7 @@ def b (p : Place) : Bool := p == .consumerResidence
 /-- § 601.103(c): if the merchant "fails to demand possession ... within a
 reasonable time after cancellation", the goods or real property "become the
 property of the consumer without obligation to pay". -/
-def c (off : Nat → Bool) (reasonable cancelledOn : Nat) (demandOn : Option Nat) : Bool :=
+def c (off : Day → Bool) (reasonable : Nat) (cancelledOn : Day) (demandOn : Option Day) : Bool :=
   !demandedInTime off reasonable cancelledOn demandOn
 
 end S103
@@ -326,7 +317,7 @@ end S103
 namespace S154
 
 /-- An act done no later than the 10th business day after receipt. -/
-def inTime (c : Calendar) (receivedOn : Nat) : Option Nat → Bool
+def inTime (c : Calendar) (receivedOn : Day) : Option Day → Bool
   | none => false
   | some d => byNthBD c 10 receivedOn d
 
@@ -448,33 +439,42 @@ theorem owner_exclusion_turns_on_place :
 
 /-! ### Counting business days -/
 
-theorem bdIn_le (c : Calendar) (s k : Nat) : bdIn c s k ≤ k := by
+theorem bdIn_le (c : Calendar) (s : Day) (k : Nat) : bdIn c s k ≤ k := by
   induction k with
   | zero => simp [bdIn]
   | succ k ih => simp only [bdIn]; split <;> omega
 
-theorem bdIn_add (c : Calendar) (s j k : Nat) : bdIn c s (j + k) = bdIn c s j + bdIn c (s + j) k := by
+theorem bdIn_add (c : Calendar) (s : Day) (j k : Nat) :
+    bdIn c s (j + k) = bdIn c s j + bdIn c (s.plus j) k := by
   induction k with
   | zero => simp [bdIn]
   | succ k ih =>
-    rw [← Nat.add_assoc, bdIn, bdIn, ih, Nat.add_assoc s j k]
+    have e : (s.plus j).plus (k + 1) = s.plus (j + k + 1) :=
+      congrArg LawCore.Day.mk (Nat.add_assoc s.n j (k + 1))
+    rw [← Nat.add_assoc, bdIn, bdIn, ih, e]
     omega
 
+theorem monFri_iff (d : Day) : monFri.isBusinessDay d = true ↔ (d.n + 2) % 7 < 5 := by
+  simp only [monFri, isBusinessDay, isWeekend, noHolidays, Bool.not_false,
+    Bool.and_true, Bool.not_eq_true', decide_eq_false_iff_not]
+  simp only [Day.weekday]
+  omega
+
 /-- Any seven days in a row hold five Monday–Friday days. -/
-theorem monFri_week (s : Nat) : bdIn monFri s 7 = 5 := by
-  simp only [bdIn, monFri, decide_eq_true_eq]
+theorem monFri_week (s : Day) : bdIn monFri s 7 = 5 := by
+  simp only [bdIn, monFri_iff, Day.plus]
   repeat' split
   all_goals omega
 
 /-- Any five days in a row hold at least three Monday–Friday days. -/
-theorem monFri_five (s : Nat) : 3 ≤ bdIn monFri s 5 := by
-  simp only [bdIn, monFri, decide_eq_true_eq]
+theorem monFri_five (s : Day) : 3 ≤ bdIn monFri s 5 := by
+  simp only [bdIn, monFri_iff, Day.plus]
   repeat' split
   all_goals omega
 
 /-- Day `x` is past the `n`th business day once `n` business days lie strictly
 between. -/
-theorem past_nth (c : Calendar) (n s x : Nat) (h : n ≤ bdIn c s (x - s - 1)) :
+theorem past_nth (c : Calendar) (n : Nat) (s x : Day) (h : n ≤ bdIn c s (daysBetween s x - 1)) :
     byNthBD c n s x = false := by
   simp [byNthBD]; omega
 
@@ -482,130 +482,168 @@ theorem past_nth (c : Calendar) (n s x : Nat) (h : n ≤ bdIn c s (x - s - 1)) :
 
 /-- Whatever counts as a business day, the consumer always has at least the
 three calendar days after signing. -/
-theorem three_calendar_days_always (cal : Calendar) (s x : Nat) (h : x ≤ s + 3) :
+theorem three_calendar_days_always (cal : Calendar) (s x : Day) (h : x ≤ s.plus 3) :
     S051.timely cal s x = true := by
-  have := bdIn_le cal s (x - s - 1)
-  simp [S051.timely, byNthBD]; omega
+  have := bdIn_le cal s (daysBetween s x - 1)
+  simp only [Day.le_def, Day.plus] at h
+  simp only [S051.timely, byNthBD, decide_eq_true_eq]
+  simp only [daysBetween] at *; omega
 
 /-- On a Monday–Friday calendar without holidays the window closes by the fifth
 calendar day after signing: notice on the sixth day or later is late. -/
-theorem monFri_closes_by_fifth_day (s x : Nat) (h : s + 6 ≤ x) : S051.timely monFri s x = false := by
+theorem monFri_closes_by_fifth_day (s x : Day) (h : s.plus 6 ≤ x) :
+    S051.timely monFri s x = false := by
   apply past_nth
   have h5 := monFri_five s
-  have hadd := bdIn_add monFri s 5 (x - s - 1 - 5)
-  rw [show 5 + (x - s - 1 - 5) = x - s - 1 by omega] at hadd
+  have hadd := bdIn_add monFri s 5 (daysBetween s x - 1 - 5)
+  simp only [Day.le_def, Day.plus] at h
+  rw [show 5 + (daysBetween s x - 1 - 5) = daysBetween s x - 1 by
+    simp only [daysBetween]; omega] at hadd
   omega
 
 /-- **The text does not say what a business day is, and it matters.** Signed
-on a Friday (day 4), notice sent the next Wednesday (day 9) is timely if only
+on Friday, 6 March 2026, notice sent the next Wednesday is timely if only
 Monday–Friday count, and late if Saturday counts. -/
-theorem saturday_matters : S051.timely monFri 4 9 = true ∧ S051.timely monSat 4 9 = false := by
+theorem saturday_matters :
+    S051.timely monFri (date 2026 3 6) (date 2026 3 11) = true ∧
+    S051.timely monSat (date 2026 3 6) (date 2026 3 11) = false := by
   decide
 
-/-- A holiday in the window extends it: signed Friday, with Monday a holiday,
-notice on Thursday is timely; without the holiday it is late. -/
+/-- A holiday in the window extends it: signed Friday, 6 March 2026, with Monday a
+holiday, notice on Thursday is timely; without the holiday it is late. -/
 theorem holiday_matters :
-    S051.timely (monFri.withHolidays [7]) 4 10 = true ∧ S051.timely monFri 4 10 = false := by
+    S051.timely (monFri.withHolidays (· == date 2026 3 9)) (date 2026 3 6) (date 2026 3 12) = true ∧
+    S051.timely monFri (date 2026 3 6) (date 2026 3 12) = false := by
   decide
 
 /-! ### The merchant's ten business days (§ 601.154) -/
 
 /-- Whatever the calendar, the merchant always has at least ten calendar days
 after receipt. -/
-theorem ten_calendar_days_always (cal : Calendar) (r x : Nat) (h : x ≤ r + 10) :
+theorem ten_calendar_days_always (cal : Calendar) (r x : Day) (h : x ≤ r.plus 10) :
     byNthBD cal 10 r x = true := by
-  have := bdIn_le cal r (x - r - 1)
-  simp [byNthBD]; omega
+  have := bdIn_le cal r (daysBetween r x - 1)
+  simp only [Day.le_def, Day.plus] at h
+  simp only [byNthBD, decide_eq_true_eq]
+  simp only [daysBetween] at *; omega
 
 /-- On a Monday–Friday calendar the merchant's window closes within 14 days of receipt. -/
-theorem monFri_ten_closes (r x : Nat) (h : r + 15 ≤ x) : byNthBD monFri 10 r x = false := by
+theorem monFri_ten_closes (r x : Day) (h : r.plus 15 ≤ x) : byNthBD monFri 10 r x = false := by
   apply past_nth
   have h1 : bdIn monFri r 14 = 10 := by
     have := bdIn_add monFri r 7 7
     rw [monFri_week, monFri_week] at this
     simpa using this
-  have h2 := bdIn_add monFri r 14 (x - r - 1 - 14)
-  rw [show 14 + (x - r - 1 - 14) = x - r - 1 by omega] at h2
+  have h2 := bdIn_add monFri r 14 (daysBetween r x - 1 - 14)
+  simp only [Day.le_def, Day.plus] at h
+  rw [show 14 + (daysBetween r x - 1 - 14) = daysBetween r x - 1 by
+    simp only [daysBetween]; omega] at h2
   omega
 
 /-- **Deadline ordering.** For any calendar, if the merchant receives the
 notice on or after the day of signing, every day still open to the consumer
 for cancelling is still within the merchant's ten business days. -/
-theorem refund_window_outlasts_cancellation (cal : Calendar) (s r x : Nat) (hr : s ≤ r)
+theorem refund_window_outlasts_cancellation (cal : Calendar) (s r x : Day) (hr : s ≤ r)
     (h : S051.timely cal s x = true) : byNthBD cal 10 r x = true := by
   simp only [S051.timely, byNthBD, decide_eq_true_eq] at *
   by_cases hx : x ≤ r
-  · have : x - r - 1 = 0 := by omega
+  · have : daysBetween r x - 1 = 0 := by simp only [daysBetween, Day.le_def] at *; omega
     rw [this]; simp [bdIn]
-  · have := bdIn_add cal s (r - s) (x - r - 1)
-    have e1 : r - s + (x - r - 1) = x - s - 1 := by omega
-    have e2 : s + (r - s) = r := by omega
+  · have := bdIn_add cal s (daysBetween s r) (daysBetween r x - 1)
+    simp only [Day.le_def] at hr hx
+    have e1 : daysBetween s r + (daysBetween r x - 1) = daysBetween s x - 1 := by
+      simp only [daysBetween]; omega
+    have e2 : s.plus (daysBetween s r) = r :=
+      congrArg LawCore.Day.mk (Nat.add_sub_cancel' hr)
     rw [e1, e2] at this
     omega
 
 -- Not paid, nothing delivered, nothing traded in: honoring the cancellation is all § 601.154 asks.
-example : S154.complies monFri true { receivedOn := 0 } = true := by decide
+example : S154.complies monFri true { receivedOn := date 2026 3 2 } = true := by decide
 
 -- Every step of (3) is owed: a refund in time with a trade-in kept breaches (3)(B).
 example : S154.complies monFri true
-    { receivedOn := 0, goodsShippedOrDelivered := true, notifiedOn := some 3,
-      refund := { owed := true, doneOn := some 3 }, tradeIn := { owed := true } } = false := by
+    { receivedOn := date 2026 3 2, goodsShippedOrDelivered := true,
+      notifiedOn := some (date 2026 3 5),
+      refund := { owed := true, doneOn := some (date 2026 3 5) },
+      tradeIn := { owed := true } } = false := by
   decide
 
 /-- What the literal reading of (1) (`S154.complies`, a choice) gives for a
 notice that is not a valid cancellation. Goods were delivered and payments made;
-the notice arrived on day 10. With no reply, the merchant breaches (1); a reply
+the notice arrived on 12 March 2026. With no reply, the merchant breaches (1); a reply
 within ten business days is all it owes; the same reply to a valid notice falls
 short, because (3)(A) then requires the refund too. -/
 theorem invalid_notice_needs_only_reply :
     let r : Response :=
-      { receivedOn := 10, goodsShippedOrDelivered := true, refund := { owed := true } }
+      { receivedOn := date 2026 3 12, goodsShippedOrDelivered := true, refund := { owed := true } }
     S154.complies monFri false r = false ∧
-    S154.complies monFri false { r with notifiedOn := some 12 } = true ∧
-    S154.complies monFri true { r with notifiedOn := some 12 } = false := by
+    S154.complies monFri false { r with notifiedOn := some (date 2026 3 14) } = true ∧
+    S154.complies monFri true { r with notifiedOn := some (date 2026 3 14) } = false := by
   decide
 
 /-! ### The 20 days of § 601.103(e) -/
 
-theorem offRun_le (off : Nat → Bool) (s k j : Nat) (h : S103.offRun off s k = true) (hj : j ≤ k) :
-    S103.offRun off s j = true := by
-  induction k with
-  | zero => rw [Nat.le_zero.mp hj]; rfl
+/-- What the extension of § 311.014(b) does: it reaches the `k`th day after `d`
+exactly when `d` and every day before that one is closed. -/
+theorem rollPast_reaches (off : Day → Bool) (d : Day) (k : Nat) :
+    d.plus k ≤ d.rollPast off k ↔ ∀ i, i < k → off (d.plus i) = true := by
+  induction k generalizing d with
+  | zero => simp [Day.rollPast, Day.plus, Day.le_def]
   | succ k ih =>
-    simp only [S103.offRun, Bool.and_eq_true] at h
-    rcases Nat.lt_or_ge j (k + 1) with hj' | hj'
-    · exact ih h.1 (by omega)
-    · rw [show j = k + 1 by omega]; simp [S103.offRun, h.1, h.2]
+    have e : ∀ i, (d.plus 1).plus i = d.plus (i + 1) := fun i =>
+      congrArg LawCore.Day.mk (by simp only [Day.plus]; omega)
+    simp only [Day.rollPast]
+    split
+    · next hc =>
+      rw [← e k, ih]
+      constructor
+      · intro h i hi
+        cases i with
+        | zero => exact hc
+        | succ i => rw [← e i]; exact h i (by omega)
+      · exact fun h i hi => by rw [e i]; exact h (i + 1) (by omega)
+    · next hc =>
+      constructor
+      · intro h; simp only [Day.le_def, Day.plus] at h; omega
+      · exact fun h => absurd (h 0 (by omega)) hc
 
-theorem within_of_le (off : Nat → Bool) (reasonable c x : Nat) (h₁ : c ≤ x)
-    (h₂ : x ≤ c + reasonable) : S103.within off reasonable c x = true := by
-  simp [S103.within, h₁, h₂]
+theorem within_of_le (off : Day → Bool) (reasonable : Nat) (c x : Day) (h₁ : c ≤ x)
+    (h₂ : x ≤ c.plus reasonable) : S103.within off reasonable c x = true := by
+  simp only [S103.within, h₁, decide_true, Bool.true_and, decide_eq_true_eq]
+  exact Nat.le_trans h₂ (Day.le_rollPast _ _ _)
 
--- Cancelled on a Monday (day 0): day 20 is a Sunday, so under Gov't Code § 311.014(b)
--- the presumed time runs through Monday, day 21. A demand then is in time; one on day 22 is not.
-example : S103.c weekend S103.e 0 (some 20) = false ∧ S103.c weekend S103.e 0 (some 21) = false ∧
-    S103.c weekend S103.e 0 (some 22) = true ∧ S103.c weekend S103.e 0 none = true := by decide
+-- Cancelled on Monday, 2 March 2026: the 20th day after is Sunday the 22nd, so under Gov't Code
+-- § 311.014(b) the presumed time runs through Monday the 23rd. A demand then is in time; one on
+-- the 24th is not.
+example : S103.c isWeekend S103.e (date 2026 3 2) (some (date 2026 3 22)) = false ∧
+    S103.c isWeekend S103.e (date 2026 3 2) (some (date 2026 3 23)) = false ∧
+    S103.c isWeekend S103.e (date 2026 3 2) (some (date 2026 3 24)) = true ∧
+    S103.c isWeekend S103.e (date 2026 3 2) none = true := by decide
 
 /-- When the notice arrives within six days of cancellation and the calendar is
 Monday–Friday, the § 601.154 window ends within the 20 days of § 601.103(e),
 whatever the legal holidays. -/
-theorem prompt_receipt_fits_presumed_time (off : Nat → Bool) (cancelledOn r x : Nat)
-    (hr : r ≤ cancelledOn + 6) (hx : cancelledOn ≤ x) (h : byNthBD monFri 10 r x = true) :
+theorem prompt_receipt_fits_presumed_time (off : Day → Bool) (cancelledOn r x : Day)
+    (hr : r ≤ cancelledOn.plus 6) (hx : cancelledOn ≤ x) (h : byNthBD monFri 10 r x = true) :
     S103.within off S103.e cancelledOn x = true := by
-  have : ¬ (r + 15 ≤ x) := fun hx => by rw [monFri_ten_closes r x hx] at h; contradiction
-  exact within_of_le off S103.e cancelledOn x hx (by simp only [S103.e]; omega)
+  have : ¬ (r.plus 15 ≤ x) := fun hx => by rw [monFri_ten_closes r x hx] at h; contradiction
+  refine within_of_le off S103.e cancelledOn x hx ?_
+  simp only [S103.e, Day.le_def, Day.plus] at *
+  omega
 
 /-- **The ten business days of § 601.154(1) can run past the 20 days of
-§ 601.103(e).** Cancellation on a Monday (day 0), received two weeks later
-(day 14): notice on day 28 that the merchant will repossess is the tenth
+§ 601.103(e).** Cancellation on Monday, 2 March 2026, received two weeks later
+(16 March): notice on 30 March that the merchant will repossess is the tenth
 business day after receipt, so in time under § 601.154(1); but the presumed
-reasonable time ended on day 21 (day 20 is a Sunday, extended by Gov't Code
+reasonable time ended on 23 March (the 22nd is a Sunday, extended by Gov't Code
 § 311.014(b)), so a demand that day would be too late under § 601.103(c), (e).
 Not a contradiction: the presumption is rebuttable, and a notice of intent under
 § 601.154(1) is not in terms a demand under § 601.103(c). -/
 theorem notice_can_follow_presumed_time :
-    S154.n1 monFri { receivedOn := 14, goodsShippedOrDelivered := true, notifiedOn := some 28 } = true ∧
-    S103.c weekend S103.e 0 (some 28) = true := by
+    S154.n1 monFri { receivedOn := date 2026 3 16, goodsShippedOrDelivered := true,
+                     notifiedOn := some (date 2026 3 30) } = true ∧
+    S103.c isWeekend S103.e (date 2026 3 2) (some (date 2026 3 30)) = true := by
   decide
 
 /-! ### Goods in the consumer's hands (§§ 601.102, 601.103) -/
@@ -616,36 +654,45 @@ after cancellation, a consumer who keeps the goods every day before `m`, as
 § 601.102(1) allows, and tenders them on day `m` has met § 601.103(a), whatever
 the demand. (§ 601.053(a)'s form, telling the consumer to "make available" the
 goods, does not alter the timing.) -/
-theorem retain_until_compliance_then_tender (off : Nat → Bool) (reasonable c m : Nat)
-    (demandOn : Option Nat) (h : S103.within off reasonable c m = true) :
+theorem retain_until_compliance_then_tender (off : Day → Bool) (reasonable : Nat) (c m : Day)
+    (demandOn : Option Day) (h : S103.within off reasonable c m = true) :
     S103.a off reasonable c demandOn (some m) = true ∧
     (∀ x, x < m → S102.n1 true (some m) x = true) ∧ S102.n1 true (some m) m = false := by
-  refine ⟨by simp [S103.a, h], fun x hx => ?_, by simp [S102.n1, S102.compliedBy]⟩
-  simp [S102.n1, S102.compliedBy]; omega
+  refine ⟨by simp [S103.a, h], fun x hx => ?_, by simp [S102.n1, S102.compliedBy, Day.le_def]⟩
+  have hn : ¬ m ≤ x := Nat.not_le.mpr hx
+  simp [S102.n1, S102.compliedBy, hn]
 
 /-- **When the merchant complies only after the presumed reasonable time,
-§§ 601.102 and 601.103(a) give two answers.** Cancelled on a Monday (day 0), the
-merchant demands the goods on day 5 but finishes complying only on day 25; the
-presumed reasonable time ends on day 21 (§ 601.103(e), Gov't Code § 311.014(b)).
+§§ 601.102 and 601.103(a) give two answers.** Cancelled on Monday, 2 March 2026, the
+merchant demands the goods on 7 March but finishes complying only on 27 March; the
+presumed reasonable time ends on 23 March (§ 601.103(e), Gov't Code § 311.014(b)).
 Any tender that meets § 601.103(a) comes on a day when § 601.102(1) still says
-the consumer "may retain"; tendering when retention ends (day 25) breaches
+the consumer "may retain"; tendering when retention ends (27 March) breaches
 § 601.103(a). The file picks neither: the presumption is rebuttable, and a court
 might find the reasonable time runs until the merchant complies. -/
 theorem retain_and_tender_collide_when_merchant_late :
-    (∀ t, S103.a weekend S103.e 0 (some 5) (some t) = true → S102.n1 true (some 25) t = true) ∧
-    S103.a weekend S103.e 0 (some 5) (some 25) = false := by
+    (∀ t, S103.a isWeekend S103.e (date 2026 3 2) (some (date 2026 3 7)) (some t) = true →
+      S102.n1 true (some (date 2026 3 27)) t = true) ∧
+    S103.a isWeekend S103.e (date 2026 3 2) (some (date 2026 3 7)) (some (date 2026 3 27))
+      = false := by
   refine ⟨fun t h => ?_, by decide⟩
-  by_cases ht : t ≤ 21
-  · simp [S102.n1, S102.compliedBy]; omega
-  · exfalso
-    have hd : S103.demandedInTime weekend S103.e 0 (some 5) = true := by decide
-    have hw : S103.within weekend S103.e 0 t = true := by simpa [S103.a, hd] using h
-    simp only [S103.within, S103.e, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hw
-    simp only [Nat.zero_le, true_and] at hw
-    rcases hw with hw | hw
-    · simp at hw; omega
-    · have h2 := offRun_le weekend 20 (t - 20) 2 (by simpa using hw) (by omega)
-      revert h2; decide
+  have hd : S103.demandedInTime isWeekend S103.e (date 2026 3 2) (some (date 2026 3 7)) = true := by
+    decide
+  have hw : S103.within isWeekend S103.e (date 2026 3 2) t = true := by simpa [S103.a, hd] using h
+  simp only [S103.within, Bool.and_eq_true, decide_eq_true_eq] at hw
+  have hlast : (date 2026 3 2).plus S103.e = date 2026 3 22 := by decide
+  rw [hlast] at hw
+  -- Past the 23rd, the extension would have to cross that Monday, which is open.
+  have ht : t ≤ date 2026 3 23 := Nat.le_of_not_lt fun hlt => by
+    have e : (date 2026 3 22).plus (daysBetween (date 2026 3 22) t) = t :=
+      congrArg LawCore.Day.mk (Nat.add_sub_cancel' (Nat.le_trans (by decide) (Nat.le_of_lt hlt)))
+    have hr := (rollPast_reaches isWeekend (date 2026 3 22) (daysBetween (date 2026 3 22) t)).mp
+      (by rw [e]; exact hw.2)
+    have h1 := hr 1 (Nat.lt_sub_of_add_lt (Nat.lt_of_le_of_lt (by decide) hlt))
+    revert h1; decide
+  have hn : ¬ date 2026 3 27 ≤ t :=
+    Nat.not_le.mpr (Nat.lt_of_le_of_lt ht (by decide))
+  simp [S102.n1, S102.compliedBy, hn]
 
 /-! ### Questions for case law
 
@@ -681,7 +728,7 @@ def noticeWhenNothingDelivered : OpenQuestion where
 `retain_and_tender_collide_when_merchant_late`. -/
 def whatMustBeWithinReasonableTime : OpenQuestion where
   sections := [(.BC, "601.103")]
-  question := "In § 601.103(a), \"within a reasonable time after a cancellation, the consumer \
+  question := "In § 601.103(a), \"Within a reasonable time after a cancellation ..., the consumer \
     must, on demand, tender\": must the demand, the tender, or both fall within the reasonable \
     time?"
   assumed := "Both: the duty arises only on a demand in that time (as (c) suggests) and is met \

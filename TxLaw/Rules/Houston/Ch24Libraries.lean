@@ -77,16 +77,6 @@ def houstonCites : List String :=
 
 /-! ## 1. Types -/
 
-/-- A day, counted from day 0, a Sunday. -/
-abbrev DayNum := Nat
-
-/-- The calendar day a `DayNum` stands for: `Day` 4 is a Sunday, so day `7k`
-is a Sunday under `Common.isSunday`. -/
-def DayNum.toDay (d : DayNum) : Day := ⟨d + 4⟩
-
-example : isSunday (DayNum.toDay 0) = true ∧ isSunday (DayNum.toDay 7) = true ∧
-    isSunday (DayNum.toDay 6) = false := by decide
-
 /-! ## 2. The text -/
 
 /-! ### § 24-5: library premises and the order to depart -/
@@ -128,25 +118,29 @@ def cardFee (texasResident : Bool) : Option Cents :=
 
 /-- § 24-6(b): notice of a new address "within five days after the change".
 **A choice:** the last day to give it is the fifth day after. -/
-def addressDeadline (changed : DayNum) : DayNum := changed + 5
+def addressDeadline (changed : Day) : Day := changed.plus 5
 
-def addressNoticeLate (changed notified : DayNum) : Bool := addressDeadline changed < notified
+def addressNoticeLate (changed notified : Day) : Bool := addressDeadline changed < notified
 
 /-! ### § 24-7: when an item counts as returned -/
 
-/-- The last day before `d` on which the library was open, if any. -/
-def lastOpenBefore (isOpen : DayNum → Bool) : DayNum → Option DayNum
-  | 0 => none
-  | n + 1 => if isOpen n then some n else lastOpenBefore isOpen n
+/-- The last day before `d` on which the library was open, if any. § 24-7(a)
+sets no limit on how far back that is, so the search goes back to Core's day 0
+(Core's `Day.rollBack` stops after a set number of days). -/
+def lastOpenBefore (isOpen : Day → Bool) (d : Day) : Option Day := go d.n
+where
+  go : Nat → Option Day
+    | 0 => none
+    | n + 1 => if isOpen ⟨n⟩ then some ⟨n⟩ else go n
 
 /-- How an item came back. -/
 inductive Return where
   /-- handed over while the library was open -/
-  | desk (day : DayNum)
+  | desk (day : Day)
   /-- left in the self-service box on `day`; `afterHours` if after closing -/
-  | box (day : DayNum) (afterHours : Bool)
+  | box (day : Day) (afterHours : Bool)
   /-- by mail or carrier, with the carrier's mark if legible, and the day delivered -/
-  | mail (postmark : Option DayNum) (delivered : DayNum)
+  | mail (postmark : Option Day) (delivered : Day)
   deriving DecidableEq, Repr
 
 /-- § 24-7(a), word for word: an item left in the box "after closing hours or
@@ -154,7 +148,7 @@ on any day on which the facility is not open" is "deemed to have been returned
 ... on the last preceding day on which the facility ... was open"; by mail, on
 "the date of deposit with the carrier as evidenced by the carrier's postal
 mark", else "the date of delivery". -/
-def deemedLiteral (isOpen : DayNum → Bool) : Return → Option DayNum
+def deemedLiteral (isOpen : Day → Bool) : Return → Option Day
   | .desk d => some d
   | .box d afterHours =>
     if isOpen d && !afterHours then some d else lastOpenBefore isOpen d
@@ -162,23 +156,23 @@ def deemedLiteral (isOpen : DayNum → Bool) : Return → Option DayNum
 
 /-- The other reading: "the last preceding day on which [it] was open" is that
 very day, if the library was open on it. -/
-def deemedSameDay (isOpen : DayNum → Bool) : Return → Option DayNum
+def deemedSameDay (isOpen : Day → Bool) : Return → Option Day
   | .box d _ => if isOpen d then some d else lastOpenBefore isOpen d
   | r => deemedLiteral isOpen r
 
 /-- Days late: none if returned on or before the due date. -/
-def daysLate (due returned : DayNum) : Nat := returned - due
+def daysLate (due returned : Day) : Nat := daysBetween due returned
 
 /-- §§ 24-7(a), (b), 24-8(a): the civil overdue fee, at the fee-schedule rate per
 item per day; (b) lets the director count a complex audiovisual set as several items. -/
-def overdueFee (ratePerItemDay : Cents) (items : Nat) (due returned : DayNum) : Cents :=
+def overdueFee (ratePerItemDay : Cents) (items : Nat) (due returned : Day) : Cents :=
   ratePerItemDay * items * daysLate due returned
 
 /-- § 24-7(c): a lost item costs "the publisher or manufacturer's current
 suggested list price", a processing fee from the fee schedule (§ 24-8(a)), and,
 if the borrower did not "report the loss and pay the loss fee ... on or prior
 to the return date", overdue fees "through the day of payment". -/
-def lostItemCharge (listPrice processingFee rate : Cents) (due paid : DayNum)
+def lostItemCharge (listPrice processingFee rate : Cents) (due paid : Day)
     (reportedAndPaidByDue : Bool) : Cents :=
   listPrice + processingFee + (if reportedAndPaidByDue then 0 else overdueFee rate 1 due paid)
 
@@ -189,19 +183,15 @@ def mayBorrow (debt : Cents) : Bool := debt == 0
 /-! ### § 24-11: neglect to return -/
 
 /-- A Monday-to-Saturday postal delivery calendar with no holidays. -/
-def monToSat (d : DayNum) : Bool := !isSunday d.toDay
+def monToSat (d : Day) : Bool := !isSunday d
 
-/-- The first delivery day after `d` (searching two weeks ahead). -/
-def nextDelivery (isDelivery : DayNum → Bool) (d : DayNum) : DayNum :=
-  go (d + 1) 14
-where
-  go (e : DayNum) : Nat → DayNum
-    | 0 => e
-    | k + 1 => if isDelivery e then e else go (e + 1) k
+/-- The first delivery day after `d`. -/
+def nextDelivery (isDelivery : Day → Bool) (d : Day) : Day :=
+  (d.plus 1).rollPast fun e => !isDelivery e
 
 /-- § 24-11: a mailed notice is "deemed to have been received ... upon the third
 regular postal delivery day after its deposit in the United States mail". -/
-def deemedReceived (isDelivery : DayNum → Bool) (deposited : DayNum) : DayNum :=
+def deemedReceived (isDelivery : Day → Bool) (deposited : Day) : Day :=
   nextDelivery isDelivery (nextDelivery isDelivery (nextDelivery isDelivery deposited))
 
 /-- § 24-11: guilty if the item is not returned (or, if lost, paid for)
@@ -209,10 +199,10 @@ def deemedReceived (isDelivery : DayNum → Bool) (deposited : DayNum) : DayNum 
 **A choice:** the 15th day after receipt is the last day. The affirmative
 defense: the person "did not, in fact, receive the notice". There is no defense
 that the person acted "without a culpable mental state". -/
-def neglectOffense (received : DayNum) (resolvedOn : Option DayNum) (today : DayNum)
+def neglectOffense (received : Day) (resolvedOn : Option Day) (today : Day)
     (inFactNotReceived : Bool) : Bool :=
-  let late := received + 15 < today && (match resolvedOn with
-    | some r => received + 15 < r
+  let late := received.plus 15 < today && (match resolvedOn with
+    | some r => received.plus 15 < r
     | none => true)
   late && !inFactNotReceived
 
@@ -221,7 +211,7 @@ def neglectOffense (received : DayNum) (resolvedOn : Option DayNum) (today : Day
 -- separate offense": `Common.generalMaxFine`.
 
 /-- Days of continuing neglect, from the day after the 15-day window, through `today`. -/
-def neglectDays (received today : DayNum) : Nat := today - (received + 15)
+def neglectDays (received today : Day) : Nat := daysBetween (received.plus 15) today
 
 /-! ### Article II: the library board -/
 
@@ -301,65 +291,72 @@ def fidelityBond : Cents := dollars 10_000
 /-! ## 3. Statements and proofs -/
 
 /-- A library open every day but Sunday. -/
-def exceptSunday (d : DayNum) : Bool := !isSunday d.toDay
+def exceptSunday (d : Day) : Bool := !isSunday d
 
-/-- DayNum 2 is a Tuesday, day 1 a Monday. Dropped in the box Tuesday night, an
+/-- March 3, 2026 is a Tuesday, March 2 a Monday. Dropped in the box Tuesday night, an
 item counts as returned Monday under the literal reading, a day before one
 handed over at the desk on Tuesday. -/
 theorem after_hours_counts_earlier :
-    deemedLiteral exceptSunday (.box 2 true) = some 1 ∧
-    deemedLiteral exceptSunday (.desk 2) = some 2 := by decide
+    deemedLiteral exceptSunday (.box (date 2026 3 3) true) = some (date 2026 3 2) ∧
+    deemedLiteral exceptSunday (.desk (date 2026 3 3)) = some (date 2026 3 3) := by decide +kernel
 
-/-- An item due Monday (day 1), dropped Tuesday night: no overdue fee under the
+/-- An item due Monday, March 2, 2026, dropped Tuesday night: no overdue fee under the
 literal reading, one day's fee under the same-day reading. -/
 theorem literal_reading_forgives_a_day (rate : Nat) :
-    (deemedLiteral exceptSunday (.box 2 true)).map (overdueFee rate 1 1) = some 0 ∧
-    (deemedSameDay exceptSunday (.box 2 true)).map (overdueFee rate 1 1) = some rate := by
-  simp [deemedLiteral, deemedSameDay, exceptSunday, isSunday, DayNum.toDay, Day.weekday,
-    lastOpenBefore, overdueFee, daysLate]
+    (deemedLiteral exceptSunday (.box (date 2026 3 3) true)).map
+      (overdueFee rate 1 (date 2026 3 2)) = some 0 ∧
+    (deemedSameDay exceptSunday (.box (date 2026 3 3) true)).map
+      (overdueFee rate 1 (date 2026 3 2)) = some rate := by
+  have h : deemedSameDay exceptSunday (.box (date 2026 3 3) true) = some (date 2026 3 3) := by
+    decide +kernel
+  have h1 : daysLate (date 2026 3 2) (date 2026 3 2) = 0 := by decide +kernel
+  have h2 : daysLate (date 2026 3 2) (date 2026 3 3) = 1 := by decide +kernel
+  rw [after_hours_counts_earlier.1, h]
+  simp [overdueFee, h1, h2]
 
-/-- A Sunday drop (day 7) counts as Saturday (day 6) on both readings. -/
-example : deemedLiteral exceptSunday (.box 7 false) = some 6 ∧
-    deemedSameDay exceptSunday (.box 7 false) = some 6 := by decide
+/-- A drop on Sunday, March 8 counts as Saturday, March 7 on both readings. -/
+example : deemedLiteral exceptSunday (.box (date 2026 3 8) false) = some (date 2026 3 7) ∧
+    deemedSameDay exceptSunday (.box (date 2026 3 8) false) = some (date 2026 3 7) := by
+  decide +kernel
 
 /-- The two readings differ only for after-hours drops on open days. -/
-theorem readings_agree_unless_after_hours (isOpen : DayNum → Bool) (d : DayNum) :
+theorem readings_agree_unless_after_hours (isOpen : Day → Bool) (d : Day) :
     deemedLiteral isOpen (.box d false) = deemedSameDay isOpen (.box d false) := by
   simp [deemedLiteral, deemedSameDay]
 
 /-- Mail: the postmark controls; without one, delivery. -/
-example : deemedLiteral exceptSunday (.mail (some 3) 6) = some 3 := by decide
-example : deemedLiteral exceptSunday (.mail none 6) = some 6 := by decide
+example : deemedLiteral exceptSunday (.mail (some ⟨3⟩) ⟨6⟩) = some ⟨3⟩ := by decide
+example : deemedLiteral exceptSunday (.mail none ⟨6⟩) = some ⟨6⟩ := by decide
 
 /-- A lost $30 book, $5 processing, 25¢ a day (in cents), due day 10, paid day
 20 without reporting the loss first: 3,000 + 500 + 250 cents. -/
-example : lostItemCharge 3000 500 25 10 20 false = 3750 := by decide
-example : lostItemCharge 3000 500 25 10 20 true = 3500 := by decide
+example : lostItemCharge 3000 500 25 ⟨10⟩ ⟨20⟩ false = 3750 := by decide
+example : lostItemCharge 3000 500 25 ⟨10⟩ ⟨20⟩ true = 3500 := by decide
 
 /-- The lost-item charge is never less than the list price plus processing. -/
-theorem lost_charge_floor (lp pf r due paid : Nat) (b : Bool) :
+theorem lost_charge_floor (lp pf r : Nat) (due paid : Day) (b : Bool) :
     lp + pf ≤ lostItemCharge lp pf r due paid b := by
   unfold lostItemCharge; split <;> omega
 
 /-- Overdue fees grow with the return day. -/
-theorem overdue_monotone (r n due a b : Nat) (h : a ≤ b) :
+theorem overdue_monotone (r n : Nat) (due a b : Day) (h : a ≤ b) :
     overdueFee r n due a ≤ overdueFee r n due b := by
-  unfold overdueFee daysLate
-  exact Nat.mul_le_mul_left _ (by omega)
+  unfold overdueFee daysLate daysBetween
+  exact Nat.mul_le_mul_left _ (Nat.sub_le_sub_right h _)
 
-/-- A notice mailed Friday (day 5) is deemed received Tuesday (day 9): Saturday,
-Monday, Tuesday are the delivery days. -/
-example : deemedReceived monToSat 5 = 9 := by decide
-/-- Mailed Monday (day 1): received Thursday (day 4). -/
-example : deemedReceived monToSat 1 = 4 := by decide
+/-- A notice mailed Friday, March 6, 2026 is deemed received Tuesday, March 10:
+Saturday, Monday, Tuesday are the delivery days. -/
+example : deemedReceived monToSat (date 2026 3 6) = date 2026 3 10 := by decide
+/-- Mailed Monday, March 2: received Thursday, March 5. -/
+example : deemedReceived monToSat (date 2026 3 2) = date 2026 3 5 := by decide
 
 /-- Received day 9: on day 24 (the 15th day after) not yet an offense, on day 25 it is. -/
-example : neglectOffense 9 none 24 false = false := by decide
-example : neglectOffense 9 none 25 false = true := by decide
+example : neglectOffense ⟨9⟩ none ⟨24⟩ false = false := by decide
+example : neglectOffense ⟨9⟩ none ⟨25⟩ false = true := by decide
 /-- Proof that the notice never in fact arrived is a defense. -/
-example : neglectOffense 9 none 25 true = false := by decide
+example : neglectOffense ⟨9⟩ none ⟨25⟩ true = false := by decide
 /-- Returned on day 24: no offense later on. -/
-example : neglectOffense 9 (some 24) 40 false = false := by decide
+example : neglectOffense ⟨9⟩ (some ⟨24⟩) ⟨40⟩ false = false := by decide
 
 /-- § 1-6(b) adds a knowledge element only for an offense "punishable by a fine
 exceeding $500.00"; § 24-11's single-day maximum is $500, so its exclusion of a
@@ -369,7 +366,7 @@ theorem strict_liability_consistent_with_1_6 :
   decide
 
 /-- Ten days of continuing neglect: up to $5,000, as ten offenses. -/
-example : neglectDays 9 34 = 10 ∧ generalMaxFine (neglectDays 9 34) = dollars 5_000 := by decide
+example : neglectDays ⟨9⟩ ⟨34⟩ = 10 ∧ generalMaxFine (neglectDays ⟨9⟩ ⟨34⟩) = dollars 5_000 := by decide
 
 /-- A parking lot is outside "library premises" but inside the reach of the
 order to depart. -/
@@ -422,8 +419,8 @@ example : successorTrusteeQualified false true true (dollars 10_000_000) = true 
 example : successorTrusteeQualified false true true (dollars 9_999_999) = false := by decide
 
 /-- A Texas resident's card is free; the address notice is due the fifth day after. -/
-example : cardFee true = some 0 ∧ addressNoticeLate 10 15 = false ∧
-    addressNoticeLate 10 16 = true := by decide
+example : cardFee true = some 0 ∧ addressNoticeLate ⟨10⟩ ⟨15⟩ = false ∧
+    addressNoticeLate ⟨10⟩ ⟨16⟩ = true := by decide
 
 /-! ### Questions for case law -/
 

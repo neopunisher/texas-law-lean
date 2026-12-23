@@ -73,7 +73,6 @@ STATUTE_LINK = re.compile(
     r'/GetStatute\.aspx\?Code=([A-Za-z0-9]*)&(?:amp;)?Value=([^"]*)"',
     re.I,
 )
-OTHER_LINK = re.compile(r'href="([^"]*)"')
 PLAIN_HEAD = re.compile(r"\s*(?:</p>\s*)?(?:<p[^>]*>[^<]*</p>\s*(?:<br\s*/?>\s*)*)*<p[^>]*>\s*((?:Sec|Art)\.\s*([^\s<]+?)\.\s[^<]*)", re.S)
 CENTER_NOTE = re.compile(r'<p class="center"[^>]*>(.*?)</p>', re.S)
 SUBDIVISION = re.compile(r'<p style="text-indent:\d+ex;"[^>]*>\s*\([0-9A-Za-z\-]+\)')
@@ -184,12 +183,13 @@ def unfinished_item(inner: str) -> bool:
 
 
 def key_of(label: str) -> int:
-    """A label's key: its upper-cased UTF-8 bytes read as one big-endian number.
+    """A label's key: its UTF-8 bytes, a-z upper-cased, read as one big-endian number.
 
-    Matches TxLaw.keyOf in TxLaw/Model.lean. The kernel compares these numbers,
-    never the strings.
+    Matches TxLaw.keyOf in TxLaw/Model.lean, whose `String.toUpper` changes only
+    a-z. The kernel compares these numbers, never the strings.
     """
-    return int.from_bytes(label.upper().encode("utf-8"), "big")
+    up = "".join(chr(ord(c) - 32) if "a" <= c <= "z" else c for c in label)
+    return int.from_bytes(up.encode("utf-8"), "big")
 
 
 def text_of(fragment: str) -> str:
@@ -236,7 +236,7 @@ def split_heading(text: str, label: str) -> str:
 
 
 class Section:
-    __slots__ = ("label", "raw_label", "heading", "subs", "note", "refs", "ci", "si", "html")
+    __slots__ = ("label", "heading", "subs", "note", "refs", "ci", "si", "html")
 
 
 class Chapter:
@@ -281,7 +281,6 @@ def parse_chapter(code: str, path: pathlib.Path, anomalies: list, listed_title: 
                 current.refs.extend(extra)
             continue
         s = Section()
-        s.raw_label = name
         s.label = name.strip()
         if s.label != name:
             anomalies.append((code, path.name, name, "section anchor has surrounding white space"))
@@ -440,7 +439,6 @@ def main(root: pathlib.Path):
     counts["links_with_date_suffix"] = tot["dated"]
     counts["duplicate_section_labels"] = len(dups)
     counts["per_code"] = per_code
-    (res / "counts.json").write_text(json.dumps(counts, indent=2) + "\n")
 
     def dump(name, header, rows):
         with open(res / name, "w", newline="") as f:
@@ -540,6 +538,30 @@ def write_summary(path, counts):
         "    dangling.all (·.all (Dangling.absent corpus)) = true := by",
         "  simp only [dangling, List.all_cons, List.all_nil, Bool.and_self,",
         f"    {simp_set('dangling_absent')}]",
+        "",
+        "/-! ### The same results in `lean-law-core`'s terms -/",
+        "",
+        "/-- Every tagged section reference names a provision of the shared model. -/",
+        "theorem section_references_resolve_core :",
+        "    ∀ code ∈ sectionRefs, ∀ chunk ∈ code, ∀ r ∈ chunk, LawCore.Has (coreCorpus corpus) r.code r.key := by",
+        "  intro code hcode chunk hchunk r hr",
+        "  have h := List.all_eq_true.1 section_references_resolve code hcode",
+        "  exact hasSection_iff_core.1 (SecRef.resolves (List.all_eq_true.1 (List.all_eq_true.1 h chunk hchunk) r hr))",
+        "",
+        "/-- Every tagged chapter reference names a part of the shared model. -/",
+        "theorem chapter_references_resolve_core :",
+        "    ∀ code ∈ chapterRefs, ∀ chunk ∈ code, ∀ r ∈ chunk, LawCore.HasPart (coreCorpus corpus) r.code r.key := by",
+        "  intro code hcode chunk hchunk r hr",
+        "  have h := List.all_eq_true.1 chapter_references_resolve code hcode",
+        "  exact hasChapter_iff_core.1 (ChapRef.resolves (List.all_eq_true.1 (List.all_eq_true.1 h chunk hchunk) r hr))",
+        "",
+        f"/-- The {n_d} dangling references name nothing in the shared model either. -/",
+        "theorem dangling_references_name_nothing_core :",
+        "    ∀ code ∈ dangling, ∀ d ∈ code,",
+        "      ¬ LawCore.Has (coreCorpus corpus) d.code d.key ∧ ¬ LawCore.HasPart (coreCorpus corpus) d.code d.key := by",
+        "  intro code hcode d hd",
+        "  have h := Dangling.nowhere (List.all_eq_true.1 (List.all_eq_true.1 dangling_references_name_nothing code hcode) d hd)",
+        "  exact ⟨fun x => h.1 (hasSection_iff_core.2 x), fun x => h.2 (hasChapter_iff_core.2 x)⟩",
         "",
         "/-! ## Executable checks",
         "",

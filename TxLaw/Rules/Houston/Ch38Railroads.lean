@@ -71,15 +71,15 @@ call for the same permanent materials (`category_overlap_harmless`); every
 street falls in some category (`every_street_categorized`).
 
 Choices, each marked "**A choice:**" where made: "between the hours of A and B"
-includes both ends; "15 full days from the date of passage" leaves the day of
+includes both ends; "15 full days from the date of the passage" leaves the day of
 passage and fifteen whole days before the hearing day.
 
 Not modelled: the identity of each named stretch of track in § 38-19 beyond
 the ones that overlap § 38-19.1 (they are inputs: a stretch carries its
 limit); whether something is "reasonable", "necessary" or "satisfactory to
 the city engineer" (Bool inputs); the indemnity and reservation clauses of
-§ 38-6(c), (d), (g), (j)–(l); § 38-24, which the source prints inside § 38-23
-and the parsed code does not list. A reading aid, not legal advice.
+§ 38-6(c), (d), (g), (j)–(l); § 38-24, whose heading the scan prints as
+"See. 38-24". A reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch38Railroads
@@ -103,14 +103,7 @@ def houstonCites : List String :=
 
 /-! ## 1. Types -/
 
-/-- A day, counted from day 0, a Sunday. -/
-abbrev DayNum := Nat
-
--- Seconds since midnight: Common's `hms`.
-
--- Unlike Common.isSunday (a `Day`, Monday weekday 0), these take a `DayNum` whose day 0 is a Sunday.
-def isSaturdayNum (d : DayNum) : Bool := d % 7 == 6
-def isSundayNum (d : DayNum) : Bool := d % 7 == 0
+-- Days are Core's `Day`; seconds since midnight, Common's `hms`.
 
 /-- A public street where it crosses a track. -/
 structure Street where
@@ -176,15 +169,15 @@ def materialsRequired (s : Street) : List Material :=
 
 /-- § 38-4(f): after notice that a crossing must be rebuilt, "in no event shall
 such time exceed 120 days". -/
-def repairDeadline (noticed : DayNum) : DayNum := noticed + 120
+def repairDeadline (noticed : Day) : Day := noticed.plus 120
 
 /-- § 38-4(g): a company "shall have ten days from the date it was notified" to
 appeal to the grade crossing review board. -/
-def appealDeadline (notified : DayNum) : DayNum := notified + 10
+def appealDeadline (notified : Day) : Day := notified.plus 10
 
 /-- § 38-4(h): the board's written decision "within five days after the date of
 the hearing", "by a majority vote" of its three members. -/
-def decisionDeadline (hearing : DayNum) : DayNum := hearing + 5
+def decisionDeadline (hearing : Day) : Day := hearing.plus 5
 def boardSize : Nat := 3
 def boardDecides (votesFor : Nat) : Bool := boardSize < 2 * votesFor
 
@@ -214,16 +207,16 @@ def firstYearPayment (feet daysRemaining : Nat) : Cents :=
 
 /-- § 38-6(e): "The first such payment shall be made within 30 days after the
 effective date of the granting ordinance". -/
-def firstPaymentDue (ordinanceEffective : DayNum) : DayNum := ordinanceEffective + 30
+def firstPaymentDue (ordinanceEffective : Day) : Day := ordinanceEffective.plus 30
 
 /-- § 38-6(f): the franchise does not take effect "until after the expiration
 of 30 days after the granting ordinance has been duly passed ... and has been
 approved by the mayor", and only if written acceptance is filed within that
 time. The earliest day it can take effect. -/
-def franchiseEarliestEffective (passedAndApproved : DayNum) : DayNum := passedAndApproved + 31
+def franchiseEarliestEffective (passedAndApproved : Day) : Day := passedAndApproved.plus 31
 
-def franchiseTakesEffect (passedAndApproved acceptanceFiled : DayNum) : Bool :=
-  acceptanceFiled ≤ passedAndApproved + 30
+def franchiseTakesEffect (passedAndApproved acceptanceFiled : Day) : Bool :=
+  acceptanceFiled ≤ passedAndApproved.plus 30
 
 /-- § 38-6(f): "a term of 15 years ... unless some shorter term is specified". -/
 def termYears (shorter : Option Nat) : Nat := min 15 (shorter.getD 15)
@@ -231,17 +224,17 @@ def termYears (shorter : Option Nat) : Nat := min 15 (shorter.getD 15)
 /-- § 38-6(i): the company may end the franchise "by giving the city 60 days'
 written notice"; the city may annul it for "failure to commence installation of
 the tracks within 90 days after the franchise takes effect". -/
-def voluntaryTerminationEffective (notice : DayNum) : DayNum := notice + 60
+def voluntaryTerminationEffective (notice : Day) : Day := notice.plus 60
 
-def forfeitableForDelay (franchiseEffective : DayNum) (commenced : Option DayNum) : Bool :=
+def forfeitableForDelay (franchiseEffective : Day) (commenced : Option Day) : Bool :=
   match commenced with
-  | some c => franchiseEffective + 90 < c
+  | some c => franchiseEffective.plus 90 < c
   | none => true
 
 /-- § 38-6(m): council's termination "shall not be effective until 60 days
 after the company's receipt of written notice thereof delivered to it by
 registered mail". -/
-def councilTerminationEffective (received : DayNum) : DayNum := received + 60
+def councilTerminationEffective (received : Day) : Day := received.plus 60
 
 /-! ### § 38-7: drainage and street improvements -/
 
@@ -258,7 +251,7 @@ def companyCivilPenalty (daysLate : Nat) : Cents := perDay (dollars 50) daysLate
 elapse of 15 full days from the date of the passage of the resolution".
 **A choice:** the day of passage does not count, and fifteen whole days pass
 before the hearing day. -/
-def earliestHearing (passed : DayNum) : DayNum := passed + 16
+def earliestHearing (passed : Day) : Day := passed.plus 16
 
 /-- § 38-8(b)(2): the four ways to separate the grades. -/
 inductive Separation where
@@ -281,7 +274,7 @@ def obstructionOffense (willful : Bool) (standingSeconds : Nat) : Bool :=
 def obstructionFineOk (fine : Cents) : Bool := dollars 50 ≤ fine && fine ≤ dollars 500
 
 /-- § 38-10(a): a written report of every obstruction "within one week thereafter". -/
-def crewReportDeadline (obstructed : DayNum) : DayNum := obstructed + 7
+def crewReportDeadline (obstructed : Day) : Day := obstructed.plus 7
 
 /-- § 38-10(b): the traffic engineer may demand a report when "a major street
 has been blocked at a railroad crossing by a switch train for a longer period
@@ -290,32 +283,24 @@ def mayDemandReport (s : Street) (isSwitchTrain : Bool) (blockedSeconds : Nat) :
   majorStreet s && isSwitchTrain && 300 < blockedSeconds
 
 /-- City hall is open on a weekday that is not a holiday. -/
-def cityHallOpen (holiday : DayNum → Bool) (d : DayNum) : Bool :=
-  !isSaturdayNum d && !isSundayNum d && !holiday d
-
-/-- The first day from `d` on which city hall is open (searching two weeks). -/
-def nextOpen (holiday : DayNum → Bool) (d : DayNum) : DayNum := go d 14
-where
-  go (e : DayNum) : Nat → DayNum
-    | 0 => e
-    | k + 1 => if cityHallOpen holiday e then e else go (e + 1) k
+def cityHallOpen (holiday : Holidays) (d : Day) : Bool := isBusinessDay holiday d
 
 /-- § 38-10(b): the report is due "not later than 5:00 p.m. of the day following
 the day of service", but if that day is "a Saturday or a Sunday ... on the
 following Monday by 5:00 p.m.", and if it is "a legal holiday ... the next day
 thereafter when the city hall shall be open". -/
-def switchReportDue (holiday : DayNum → Bool) (served : DayNum) : DayNum :=
-  let f := served + 1
-  if isSaturdayNum f then f + 2
-  else if isSundayNum f then f + 1
-  else if holiday f then nextOpen holiday (f + 1)
+def switchReportDue (holiday : Holidays) (served : Day) : Day :=
+  let f := served.plus 1
+  if isSaturday f then f.plus 2
+  else if isSunday f then f.plus 1
+  else if holiday f then (f.plus 1).rollPast fun d => !cityHallOpen holiday d
   else f
 
 /-! ### §§ 38-11 to 38-13: gates, guards and flagmen -/
 
 /-- § 38-11(a): the city secretary serves the council's resolution "within ten
 (10) days after passage". -/
-def serviceDeadline (passed : DayNum) : DayNum := passed + 10
+def serviceDeadline (passed : Day) : Day := passed.plus 10
 
 /-- § 38-11(c): "a civil penalty of one hundred dollars ($100.00) for every
 failure", and "each and every ten (10) days after the expiration of the time so
@@ -429,11 +414,11 @@ def whistleOffense (seconds : Nat) (imminentDanger : Bool) : Bool :=
 hours of 7:00 a.m. to 9:00 a.m. and between the hours of 4:00 p.m. to 6:00 p.m."
 needs a permit, "Except on Saturdays, Sundays or official city holidays".
 **A choice:** both ends included. -/
-def switchingPermitNeeded (holiday : DayNum → Bool) (d : DayNum) (s : Nat) : Bool :=
-  !isSaturdayNum d && !isSundayNum d && !holiday d &&
+def switchingPermitNeeded (holiday : Holidays) (d : Day) (s : Nat) : Bool :=
+  isBusinessDay holiday d &&
   (inWindow (hms 7 0 0) (hms 9 0 0) s || inWindow (hms 16 0 0) (hms 18 0 0) s)
 
-def sanJacintoOffense (holiday : DayNum → Bool) (d : DayNum) (s : Nat) (permit : Bool) : Bool :=
+def sanJacintoOffense (holiday : Holidays) (d : Day) (s : Nat) (permit : Bool) : Bool :=
   switchingPermitNeeded holiday d s && !permit
 
 /-- § 38-22(a): no switching of freight trains on "any part of Commerce Avenue ...
@@ -511,9 +496,9 @@ example : annualFeePerTrack 3_425 = dollars 1_000 ∧ annualFeePerTrack 3_426 = 
 
 /-- If the granting ordinance takes effect on passage, the first payment falls
 due (day 30) before the franchise can take effect (day 31). -/
-theorem payment_before_franchise (d : Nat) :
+theorem payment_before_franchise (d : Day) :
     firstPaymentDue d < franchiseEarliestEffective d := by
-  show d + 30 < d + 31; omega
+  show d.n + 30 < d.n + 31; omega
 
 /-- § 38-7(f): ten days late, the officer faces up to $5,000 and the company $500. -/
 example : generalMaxFine 10 = dollars 5_000 ∧ companyCivilPenalty 10 = dollars 500 := by decide
@@ -522,19 +507,20 @@ example : generalMaxFine 10 = dollars 5_000 ∧ companyCivilPenalty 10 = dollars
 example : obstructionOffense true 300 = false ∧ obstructionOffense true 301 = true ∧
     obstructionOffense false 3_600 = false := by decide
 
-/-- § 38-10(b): served Monday (day 1), due Tuesday; served Friday (day 5), due
-Monday (day 8); served Saturday (day 6), due Monday. -/
-example : switchReportDue (fun _ => false) 1 = 2 ∧ switchReportDue (fun _ => false) 5 = 8 ∧
-    switchReportDue (fun _ => false) 6 = 8 := by decide
+/-- § 38-10(b): served Monday, March 2, 2026, due Tuesday; served Friday, March 6,
+due Monday, March 9; served Saturday, March 7, due Monday. -/
+example : switchReportDue noHolidays (date 2026 3 2) = date 2026 3 3 ∧
+    switchReportDue noHolidays (date 2026 3 6) = date 2026 3 9 ∧
+    switchReportDue noHolidays (date 2026 3 7) = date 2026 3 9 := by decide
 
-/-- Served Thursday (day 4) before a Friday holiday (day 5): due Monday (day 8). -/
-example : switchReportDue (fun d => d == 5) 4 = 8 := by decide
+/-- Served Thursday, March 5 before a Friday holiday: due Monday, March 9. -/
+example : switchReportDue (· == date 2026 3 6) (date 2026 3 5) = date 2026 3 9 := by decide
 
-/-- Served Friday (day 5) before a Monday holiday (day 8): § 38-10(b) makes it
+/-- Served Friday, March 6 before a Monday holiday (March 9): § 38-10(b) makes it
 due that Monday, a day city hall is closed. -/
 theorem friday_before_monday_holiday :
-    let hol : DayNum → Bool := fun d => d == 8
-    switchReportDue hol 5 = 8 ∧ cityHallOpen hol 8 = false := by decide
+    let hol : Holidays := (· == date 2026 3 9)
+    switchReportDue hol (date 2026 3 6) = date 2026 3 9 ∧ cityHallOpen hol (date 2026 3 9) = false := by decide
 
 /-- § 38-11(c): fifteen days late is $200 counting completed periods, $300
 counting periods begun. -/
@@ -615,12 +601,12 @@ example : speeding (anyTrainLimit ⟨false, none, none⟩) 90 = false := by deci
 example : whistleOffense 5 false = false ∧ whistleOffense 6 false = true ∧
     whistleOffense 30 true = false := by decide
 
-/-- § 38-22(b): Monday (day 1) 8 a.m. needs a permit; Saturday (day 6) does not;
-Monday noon does not; a holiday Monday does not. -/
-example : switchingPermitNeeded (fun _ => false) 1 (hms 8 0 0) = true ∧
-    switchingPermitNeeded (fun _ => false) 6 (hms 8 0 0) = false ∧
-    switchingPermitNeeded (fun _ => false) 1 (hms 12 0 0) = false ∧
-    switchingPermitNeeded (fun d => d == 1) 1 (hms 8 0 0) = false := by decide
+/-- § 38-22(b): Monday, March 2, 2026, 8 a.m. needs a permit; Saturday, March 7
+does not; Monday noon does not; that Monday as a holiday does not. -/
+example : switchingPermitNeeded noHolidays (date 2026 3 2) (hms 8 0 0) = true ∧
+    switchingPermitNeeded noHolidays (date 2026 3 7) (hms 8 0 0) = false ∧
+    switchingPermitNeeded noHolidays (date 2026 3 2) (hms 12 0 0) = false ∧
+    switchingPermitNeeded (· == date 2026 3 2) (date 2026 3 2) (hms 8 0 0) = false := by decide
 
 /-- § 38-23: a railroad employee may jump on a moving car; anyone else may not. -/
 example : ridingOffense true false true false = false ∧
@@ -628,13 +614,14 @@ example : ridingOffense true false true false = false ∧
 
 /-- § 38-8: the earliest hearing on a resolution passed day 0 is day 16; the
 cost split must add to the whole. -/
-example : earliestHearing 0 = 16 ∧ apportionmentValid 60 40 = true ∧
+example : earliestHearing ⟨0⟩ = ⟨16⟩ ∧ apportionmentValid 60 40 = true ∧
     apportionmentValid 60 30 = false := by decide
 
 /-- § 38-6(f), (i): an acceptance on day 30 after approval is in time; day 31 is
 not. Track begun 91 days after the franchise takes effect is forfeitable. -/
-example : franchiseTakesEffect 0 30 = true ∧ franchiseTakesEffect 0 31 = false ∧
-    forfeitableForDelay 31 (some 121) = false ∧ forfeitableForDelay 31 (some 122) = true := by
+example : franchiseTakesEffect ⟨0⟩ ⟨30⟩ = true ∧ franchiseTakesEffect ⟨0⟩ ⟨31⟩ = false ∧
+    forfeitableForDelay ⟨31⟩ (some ⟨121⟩) = false ∧
+    forfeitableForDelay ⟨31⟩ (some ⟨122⟩) = true := by
   decide
 
 /-- § 38-6(b)'s "section 39-4" is in Chapter 39, under the heading "Penalties;

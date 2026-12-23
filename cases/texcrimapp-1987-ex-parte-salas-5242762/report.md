@@ -189,7 +189,7 @@ Open questions these results assume an answer to:
 - For art. 12.03(b), what makes one object offense "the most serious", and which governs when two objects are equally serious (e.g. murder and aggravated kidnapping, both first degree felonies)?  
   *Assumed:* The highest grade; on a tie, the object listed first (`mostSerious`).
 - Are the years of arts. 12.01 and 12.02 counted as calendar years (so leap days count) or as a fixed number of days?  
-  *Assumed:* Calendar years: a period ends on the anniversary, and the next day is the last for presentment (`yearsAfter`, `lastDay`).
+  *Assumed:* Calendar years: a period ends on the anniversary, and the next day is the last for presentment (`plusYears`, `lastDay`).
 - Does time "the accused is absent from the state" (art. 12.05(a)) toll limitations before the person has been accused of the offense?  
   *Assumed:* No: absence before the person is effectively accused is still computed (`Dates.absentUnaccused`, `excluded`).
 - Art. 12.04 excludes "the day on which the offense was committed". For a period running from the victim's 18th birthday (12.01(5)-(7)) or from discovery (12.01(8)-(10), 12.02(c)), is that first day also excluded?  

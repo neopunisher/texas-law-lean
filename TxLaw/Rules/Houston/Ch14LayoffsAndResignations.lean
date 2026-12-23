@@ -223,19 +223,12 @@ the date that the employee is given written notice"; "If the tenth day falls on
 a Saturday, Sunday, or holiday, the time ... shall be extended to the next
 working day." Unlike § 1-2 (`periodEnd`), Saturday rolls forward too. -/
 def reviewDeadline (holiday : Holidays) (notice : Day) : Day :=
-  let rec go : Nat → Day → Day
-    | 0, d => d
-    | f + 1, d => if isWeekend d || holiday d then go f (d.plus 1) else d
-  go 7 (notice.plus 10)
+  (notice.plus 10).rollPast fun d => isWeekend d || holiday d
 
 /-- § 1-2's rule, for comparison: only a Sunday or closed holiday rolls forward.
-Unlike `Common.periodEnd`, holidays are a list and the search stops after 7 rolled
-days (`periodEnd`: 31). -/
+This is `Common.periodEnd` with the holidays given as a list. -/
 def deadline1_2 (holidays : List Day) (start : Day) (n : Nat) : Day :=
-  let rec go : Nat → Day → Day
-    | 0, d => d
-    | f + 1, d => if isSunday d || holidays.contains d then go f (d.plus 1) else d
-  go 7 (start.plus n)
+  periodEnd holidays.contains start n
 
 /-- § 14-144(b): the commission's written decision "not later than the twentieth
 day next following the date that the review is concluded". -/

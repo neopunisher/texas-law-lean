@@ -15,6 +15,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; 2019-09-01 H.B. 3809: CP 16.0045; and 10 more
 - ✓ proved: Wells Fargo sued within the four-year period; limitations did not bar the suit  
   `Option.map (fun d => decide (filed ≤ d)) (CP.CivilLimitations.lastDay deficiency) = some true`
+  — dated rule: checked against the text in force on 2011-11-01; the 14 later amendments to its sections are accounted for
   — other cited sections amended since: 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; 2019-09-01 H.B. 3809: CP 16.0045; and 10 more
 
 ## TxLaw.Rules.CP.CivilLimitations
@@ -28,8 +29,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `CivilLimitations.Facts.accrual` | `{ year := 2011, month := 11, day := 1 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some { year := 2015, month := 11, day := 1 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.Facts.accrual` | `date 2011 11 1` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
+| `CivilLimitations.lastDay` | `some date 2015 11 1` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 2011-11-01** (the deficiency claim accrued (foreclosure sale, November 2011)); rows that take no date read today's text: 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; 2021-09-01 H.B. 3607: PE 22.011; 2021-09-01 S.B. 1164: PE 22.011; 2023-09-01 S.B. 1527: CP 16.0045; 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 3073: PE 22.011; and 2 more
 

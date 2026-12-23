@@ -21,6 +21,14 @@
   "module": "TxLaw.Rules.FA.StandardPossessionSchedule",
   "assumed":
   "To the day school recesses for that weekend, when the alternative weekend begins (`s313_1_notice`)."},
+ {"sections": [["PE", "8.04"], ["PE", "8.01"]],
+  "question":
+  "§ 8.04(a) says voluntary intoxication is no defense. Is involuntary intoxication one, and under what test?",
+  "name":
+  "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryIntoxication",
+  "module": "TxLaw.Rules.PE.VoluntaryIntoxication",
+  "assumed":
+  "Nothing: the block reports that § 8.04 does not address it (`Defense.notAddressed`). The case law has not been searched for this block."},
  {"sections": [["EL", "84.007"]],
   "question":
   "When an application is faxed or e-mailed under § 84.007(b)(3)–(4) and received by the § 84.007(c) deadline, must the mailed copy required by (b-1) also be received by that deadline, or only within four business days after the transmission?",
@@ -197,7 +205,7 @@
   "The single institution's alone (`S301.b`), not the whole action's (`S301.bWholeAction`)."},
  {"sections": [["BC", "601.103"]],
   "question":
-  "In § 601.103(a), \"within a reasonable time after a cancellation, the consumer must, on demand, tender\": must the demand, the tender, or both fall within the reasonable time?",
+  "In § 601.103(a), \"Within a reasonable time after a cancellation ..., the consumer must, on demand, tender\": must the demand, the tender, or both fall within the reasonable time?",
   "name":
   "TxLaw.Rules.BC.HomeSolicitationCancellation.CaseLaw.whatMustBeWithinReasonableTime",
   "module": "TxLaw.Rules.BC.HomeSolicitationCancellation",
@@ -494,6 +502,13 @@
   "module": "TxLaw.Rules.PW.BoatOperatorAgeAndEducation",
   "assumed":
   "No: only the two courses (f) names count (`s109_fDeferral` uses `courseCounts false`)."},
+ {"sections": [["CP", "18.001"]],
+  "question":
+  "Subsections (d) and (e) say the affidavit must be served 'by the earlier of' several dates. Is service on the deadline day itself timely?",
+  "name": "TxLaw.Rules.CP.ExpenseAffidavitDeadlines.CaseLaw.byMeansOnOrBefore",
+  "module": "TxLaw.Rules.CP.ExpenseAffidavitDeadlines",
+  "assumed":
+  "Yes: 'by' a date includes that date (`served ≤ deadline`), as Subsection (h) says 'on or before' where it means that."},
  {"sections": [["TN", "545.352"]],
   "question":
   "In § 545.352(d)(3), does \"on either side of the highway\" mean the spaced structures on one side are enough, or must both sides qualify?",
@@ -564,6 +579,13 @@
   "name": "TxLaw.Rules.PE.DwiGrading.CaseLaw.b1OneOnDutyIsVictim",
   "module": "TxLaw.Rules.PE.DwiGrading",
   "assumed": "Yes: the victim must be on duty (`s4909b_1_1`)."},
+ {"sections": [["PE", "20.02"]],
+  "question":
+  "§ 20.02(e) asks that the actor be 'not more than three years older than the child'. Is that measured from birth day to birth day, or in completed years of age?",
+  "name": "TxLaw.Rules.PE.UnlawfulRestraint.CaseLaw.threeYearsOlder",
+  "module": "TxLaw.Rules.PE.UnlawfulRestraint",
+  "assumed":
+  "Birth day to birth day: a day over three years is more (`plusYears`)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 31-11: is drilling unit S12-E10-10, omitted from the list (which names S12-E10-11 twice), part of the exempt Webster and Olcott Fields?",
@@ -844,7 +866,14 @@
   "TxLaw.Rules.HS.AdministrativePenaltyAmountTemplate.CaseLaw.before31stExtension",
   "module": "TxLaw.Rules.HS.AdministrativePenaltyAmountTemplate",
   "assumed":
-  "A 30-day period, extended from the 30th day like \"within 30 days\" (`deadline`, `extend`), not the 31st-day reading (`before31stExtended`)."},
+  "A 30-day period, extended from the 30th day like \"within 30 days\" (`deadline`), not the 31st-day reading (`before31stExtended`)."},
+ {"sections": [["PE", "30.05"]],
+  "question":
+  "§ 30.05(f) applies where the basis on which entry was forbidden 'is that entry with a handgun was forbidden'. Does it apply where all firearms were forbidden?",
+  "name": "TxLaw.Rules.PE.CriminalTrespass.CaseLaw.firearmBanAndLicense",
+  "module": "TxLaw.Rules.PE.CriminalTrespass",
+  "assumed":
+  "Yes: a ban on firearms forbids entry with a handgun (`defenseF`). The case law has not been searched for this block."},
  {"sections": [["BC", "302.001"]],
   "question":
   "Before 1 September 2025, was a sales text message \"a telephone call a seller or salesperson initiates\"?",
@@ -1098,7 +1127,7 @@
   "name": "TxLaw.Rules.CR.CriminalLimitations.CaseLaw.calendarYears",
   "module": "TxLaw.Rules.CR.CriminalLimitations",
   "assumed":
-  "Calendar years: a period ends on the anniversary, and the next day is the last for presentment (`yearsAfter`, `lastDay`)."},
+  "Calendar years: a period ends on the anniversary, and the next day is the last for presentment (`plusYears`, `lastDay`)."},
  {"sections": [["BC", "17.47"]],
   "question":
   "Does the $50,000 limit in § 17.47(e) apply to each penalty order, renewed for violations after an order under (f), or to all violations of one injunction?",
@@ -1137,7 +1166,7 @@
   "TxLaw.Rules.HS.ControlledSubstancePossession.CaseLaw.lookbackEndpoints",
   "module": "TxLaw.Rules.HS.ControlledSubstancePossession",
   "assumed":
-  "Yes: `inLookback` counts a request from the § 311.014(c) day (`monthsBack 18`) inclusive up to but not including the offense date."},
+  "Yes: `inLookback` counts a request from the § 311.014(c) day (`minusMonths`) inclusive up to but not including the offense date."},
  {"sections": [["AL", "201.04"], ["GV", "311.026"]],
   "question":
   "Is sparkling wine taxed at the § 201.04(c) rate alone, or, as the words 'A tax is imposed' in each subsection literally give, at the (c) rate in addition to the (a) or (b) rate its alcohol content meets?",
@@ -1322,6 +1351,13 @@
   "name": "TxLaw.Rules.AG.InspectionFeeLatePenalties.CaseLaw.penaltyRounding",
   "module": "TxLaw.Rules.AG.InspectionFeeLatePenalties",
   "assumed": "Down to a whole cent (`penaltyAmount`)."},
+ {"sections": [["PR", "24.005"]],
+  "question":
+  "A landlord must give 'at least three days' written notice ... before the landlord files'. If the notice is delivered on the 4th, is suit on the 7th allowed, or only on the 8th?",
+  "name": "TxLaw.Rules.PR.EvictionNotice.CaseLaw.dayOfDeliveryCounts",
+  "module": "TxLaw.Rules.PR.EvictionNotice",
+  "assumed":
+  "On the 7th: the day of delivery is excluded and the last day is included (`noticeGiven.plus n`), as Gov't Code § 311.014(a) counts."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 10-3(a): does a permit 'solely for' waived work include a permit that combines two waived kinds (e.g., demolition and like-kind repair)?",
@@ -1721,7 +1757,7 @@
   "name": "TxLaw.Rules.CN.TaxSaleRedemption.CaseLaw.howPeriodsAreCounted",
   "module": "TxLaw.Rules.CN.TaxSaleRedemption",
   "assumed":
-  "Calendar months counted as Gov't Code § 311.014(c) counts them, ending on the same day number or the month's last day, that day included; the first year ends on the first anniversary; a 29 February deed's anniversaries fall on 28 February (`addMonths`, `cTimely`, `inFirstYear`, `eTimely`, `aTimely`)."},
+  "Calendar months counted as Gov't Code § 311.014(c) counts them, ending on the same day number or the month's last day, that day included; the first year ends on the first anniversary; a 29 February deed's anniversaries fall on 28 February (`plusMonths`, `cTimely`, `inFirstYear`, `eTimely`, `aTimely`)."},
  {"sections": [["GV", "552.003"], ["GV", "552.117"], ["GV", "552.024"]],
   "question":
   "Which court, clerk's-office and judicial-agency employees are in 'the judiciary' that § 552.003(1)(B)(i) leaves out of 'governmental body', so that § 552.117(a)(1) and § 552.024 do not reach them?",
@@ -1918,6 +1954,13 @@
   "module": "TxLaw.Rules.UT.GasUtilityTaxPenalties",
   "assumed":
   "Measured at the due date: the tax less what was paid by then (`unpaid`)."},
+ {"sections": [["PE", "42.072"]],
+  "question":
+  "Subsection (a)(2)(B) makes it enough that the conduct caused the victim to feel 'annoyed' or 'offended', and (a)(3)(D) asks the same of a reasonable person. Does the offense then need conduct that is also threatening or § 42.07 harassment under (a)(1)?",
+  "name": "TxLaw.Rules.PE.Stalking.CaseLaw.onlyFeelingsSuffice",
+  "module": "TxLaw.Rules.PE.Stalking",
+  "assumed":
+  "Yes: (a)(1) is an independent element, so feelings alone without conduct of the (a)(1) kind do not complete the offense (`s42072_a1` and `s42072_a2` are both required)."},
  {"sections": [["LG", "212.009"], ["LG", "212.0091"]],
   "question":
   "Is a timely disapproval whose statement fails § 212.0091 a failure to 'approve, approve with conditions, or disapprove a plat within the prescribed period' under § 212.009(d), so that the certificate of failure to act must issue on request?",
@@ -1926,6 +1969,12 @@
   "module": "TxLaw.Rules.LG.MunicipalPlatShotClock",
   "assumed":
   "No: `s009d` treats any action within the period, compliant or not, as acting, so no (d) certificate issues (approval by law under (a) still follows)."},
+ {"sections": [["PE", "42.07"]],
+  "question":
+  "When facts meet more than one of § 42.07(c)(1)-(3), which grade is the offense?",
+  "name": "TxLaw.Rules.PE.Harassment.CaseLaw.highestGradeGoverns",
+  "module": "TxLaw.Rules.PE.Harassment",
+  "assumed": "The highest one met (`grade`)."},
  {"sections": [["CP", "134.005"]],
   "question":
   "When does a person 'prevail' in a suit under ch. 134, in particular when theft is established but nothing is recovered?",
@@ -1998,6 +2047,13 @@
   "name": "TxLaw.Rules.CP.CivilLimitations.CaseLaw.aOverB0045",
   "module": "TxLaw.Rules.CP.CivilLimitations",
   "assumed": "(a)'s 30 years, as the more specific provision (`period`)."},
+ {"sections": [["PE", "49.02"], ["AL", "106.071"]],
+  "question":
+  "§ 49.02(e) punishes a person under 21 'in the same manner as if the minor committed an offense to which Section 106.071' applies. Does an earlier public intoxication conviction of a minor then count as a prior 'offense to which this section applies' under § 106.071(c)?",
+  "name": "TxLaw.Rules.PE.PublicIntoxication.CaseLaw.priorPublicIntoxication",
+  "module": "TxLaw.Rules.PE.PublicIntoxication",
+  "assumed":
+  "No: § 106.071(a) lists only Alcoholic Beverage Code sections, so only those priors count (`result`)."},
  {"sections": [["PE", "28.03"]],
   "question":
   "When more than one of § 28.03(f), (h), (i), (j) and (l) applies to the same offense (for example (f) for a place of worship and (j) for transportation communications equipment), which grade governs? The text ranks each only against (b).",
@@ -2169,6 +2225,12 @@
   "module": "TxLaw.Rules.TN.AutomatedMotorVehicles",
   "assumed":
   "This subchapter does not say (`cited454` gives `notSaid`); the license exemption of (c) does not apply (`licenseExempt454`)."},
+ {"sections": [["PE", "8.04"]],
+  "question":
+  "§ 8.04(a) speaks of voluntary intoxication and (b) of 'intoxication'. Does (b) reach temporary insanity from involuntary intoxication too?",
+  "name": "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryMitigation",
+  "module": "TxLaw.Rules.PE.VoluntaryIntoxication",
+  "assumed": "Yes: (b) does not say 'voluntary' (`admissibleInMitigation`)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 28-232(b): can an extension 'not to exceed one year from the original date of the notice of intent' give a modification applicant any time beyond the one year the application is already held open?",
@@ -2451,6 +2513,13 @@
   "module": "TxLaw.Rules.GV.PromptPaymentAct",
   "assumed":
   "When the subcontractor mails or electronically transmits the payment, as for a vendor under § 2251.025(c) (`S025.stopChosen`)."},
+ {"sections": [["PE", "12.50"], ["PE", "12.501"]],
+  "question":
+  "When an offense falls under both § 12.50 and § 12.501, is the punishment raised once or twice?",
+  "name": "TxLaw.Rules.PE.CriminalTrespass.CaseLaw.bothIncreases",
+  "module": "TxLaw.Rules.PE.CriminalTrespass",
+  "assumed":
+  "Twice (`penalty`). The case law has not been searched for this block."},
  {"sections": [["CV", "9030"]],
   "question":
   "Art. 9030 Sec. 2(c)(1) lifts the cap when the injury results from 'intentional, malicious, or grossly negligent conduct' without naming whose. Does the conduct of a third person, or of another defendant, lift the cap for every defendant?",
@@ -2631,7 +2700,7 @@
   "name": "TxLaw.Rules.FI.LicenseFeeLapseTemplate.CaseLaw.sixteenthDayWeekend",
   "module": "TxLaw.Rules.FI.LicenseFeeLapseTemplate",
   "assumed":
-  "Yes: the period (b) extends is the 16 days ending on the 16th day, and `lapseDayWith (nextOpenFwd c 30)` moves both the payment cutoff and the lapse day; `lapseDay` omits (b) only because `Facts` carries no calendar."},
+  "Yes: the period (b) extends is the 16 days ending on the 16th day, and `lapseDayWith (·.rollPast c 30)` moves both the payment cutoff and the lapse day; `lapseDay` omits (b) only because `Facts` carries no calendar."},
  {"sections": [["LG", "212.009"]],
   "question":
   "Under § 212.009(a), (b) and (b-1), is an action taken before the period begins (before a required groundwater certification is submitted) an action 'within that period'?",
@@ -2728,6 +2797,13 @@
   "module": "TxLaw.Rules.HS.AdministrativePenaltyResponseTemplate",
   "assumed":
   "After a hearing, not until the 30 days have run (`X016.dAfterPeriod`); on default, as soon as it is unpaid and unstayed (`X016.dLiteral`); combined in `X016.collectible`."},
+ {"sections": [["CP", "101.101"]],
+  "question":
+  "§ 101.101(c) excuses notice where the governmental unit 'has actual notice that death has occurred, that the claimant has received some injury, or that the claimant's property has been damaged'. Is knowledge of the death, injury or damage enough?",
+  "name":
+  "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.actualNoticeNeedsFault",
+  "module": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps",
+  "assumed": "Yes, as the words read."},
  {"sections": [["PR", "92.0081"]],
   "question":
   "Must a lock change under § 92.0081(b)(3) come on or after the earliest date the (d)(3)(A) notice states, or may it come earlier once the (d)(3) lead time has run?",
@@ -3098,6 +3174,13 @@
   "name": "TxLaw.Rules.Houston.Ch10HouseMoving.CaseLaw.followingDecember",
   "module": "TxLaw.Rules.Houston.Ch10HouseMoving",
   "assumed": "The next December 31 on or after issue (`licenseDays`)."},
+ {"sections": [["FA", "263.401"]],
+  "question":
+  "Subsection (a) dismisses the suit 'on the first Monday after the first anniversary' 'unless the court has commenced the trial on the merits'. If trial begins on that Monday itself, is the suit saved?",
+  "name": "TxLaw.Rules.FA.DfpsDismissalDeadline.CaseLaw.trialOnDismissalDay",
+  "module": "TxLaw.Rules.FA.DfpsDismissalDeadline",
+  "assumed":
+  "Yes: a trial that starts on or before the dismissal Monday has commenced in time (`trialCommencedOnOrBefore` uses `≤`)."},
  {"sections": [["CP", "129B.004"]],
   "question":
   "Does the preliminary injunction against the health warnings protect a business that is not (or is no longer) a plaintiff in that suit?",
@@ -3216,7 +3299,7 @@
   "name": "TxLaw.Rules.GV.HandgunLicenseEligibility.CaseLaw.windowEndpoints",
   "module": "TxLaw.Rules.GV.HandgunLicenseEligibility",
   "assumed":
-  "Yes, by analogy: the application day is excluded, the same calendar day n years earlier is included, and February 29 counts back to February 28 in a year without one (`yearsBefore`, `inWindow`)."},
+  "Yes, by analogy: the application day is excluded, the same calendar day n years earlier is included, and February 29 counts back to February 28 in a year without one (`minusYears`, `inWindow`)."},
  {"sections": [["TN", "545.066"], ["TN", "545.157"]],
   "question":
   "When more than one of (c)(1)-(3) of § 545.066 or § 545.157 fits one offense (for example a repeat within five years that also causes injury), which punishment applies?",
@@ -3266,6 +3349,13 @@
   "module": "TxLaw.Rules.IN.PreferredProviderPromptPay",
   "assumed":
   "Zero: billed charges minus contracted rate, floored at zero (`diff`)."},
+ {"sections": [["TN", "521.222"]],
+  "question":
+  "Subsection (g) reaches 'a person who occupies the seat in a vehicle by a holder of a learner license'. Does it reach a passenger who does not meet (d)(2) at all, such as a 16-year-old beside the driver who falls asleep?",
+  "name": "TxLaw.Rules.TN.LearnerLicense.CaseLaw.whoCommitsG",
+  "module": "TxLaw.Rules.TN.LearnerLicense",
+  "assumed":
+  "Yes: (g) speaks of 'a person who occupies the seat', not of a qualified person, so `offense` does not test `qualified` for the defendant."},
  {"sections": [["LG", "143.047"]],
   "question":
   "Houston Code § 14-74: is a shift that begins exactly at 5 a.m., noon or 6 p.m. a day, second or third shift, and which differential is owed?",
@@ -3544,6 +3634,13 @@
   "module": "TxLaw.Rules.Houston.Ch47Wastes",
   "assumed":
   "Recorded only; `class_c_minimum_impossible` shows no fine satisfies both."},
+ {"sections": [["PR", "24.005"]],
+  "question":
+  "Subsection (b) lets the parties contract for a shorter or longer notice period, then gives a foreclosure purchaser 'at least 30 days'. Can a lease signed before the foreclosure shorten the 30 days?",
+  "name": "TxLaw.Rules.PR.EvictionNotice.CaseLaw.leaseShortensForeclosure30",
+  "module": "TxLaw.Rules.PR.EvictionNotice",
+  "assumed":
+  "No: the 30 days is a floor for that purchaser (`requiredDays` returns 30 for `foreclosurePurchaser` whatever `contractedDays` says)."},
  {"sections":
   [["CN", "3.2"],
    ["CN", "3.10"],
@@ -3580,6 +3677,13 @@
   "module": "TxLaw.Rules.LA.WorkersCompIncomeBenefits",
   "assumed":
   "Yes: the (b) cap is applied last (`s103a2`), not the minimum (`s103a2FloorLast`)."},
+ {"sections": [["TN", "724.035"]],
+  "question":
+  "Subsection (b) counts contacts 'during the 10 years preceding the date of the person's arrest'. Is a contact on the tenth anniversary of the arrest date inside the ten years?",
+  "name": "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.tenYearsInclusive",
+  "module": "TxLaw.Rules.TN.RefusalLicenseSuspension",
+  "assumed":
+  "Yes: ten calendar years back to and including the same date (`arrest ≤ plusYears c 10`)."},
  {"sections": [["FI", "152.003"]],
   "question":
   "Is a pegged, redeemable stablecoin that is not in fact fully backed money?",
@@ -3630,6 +3734,13 @@
   "module": "TxLaw.Rules.CN.BillOfRightsAndProperty",
   "assumed":
   "Yes, as Sheffield (2004) stated the Texas test (`regulatoryTaking`)."},
+ {"sections": [["PE", "12.50"]],
+  "question":
+  "In § 12.50(d), does 'punishable as a felony of the first degree' look to the \\\n    category before or after other increases, and does a first degree § 20.07 offense get the \\\n    10-year minimum?",
+  "name": "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.smugglingFirstDegree",
+  "module": "TxLaw.Rules.PE.PunishmentIncreases",
+  "assumed":
+  "As it stands when § 12.50 is reached, and no (`smugglingMinimum`). The case \\\n    law has not been searched for this."},
  {"sections": [["SD", "1038.055"], ["GV", "311.013"], ["GV", "311.026"]],
   "question":
   "May \"the remaining directors\" fill a vacancy under § 1038.055 when fewer than four directors remain, so that there is no quorum of the seven fixed by statute under § 311.013(b)?",
@@ -3666,7 +3777,7 @@
   "name": "TxLaw.Rules.PR.MechanicsLienDeadlines.CaseLaw.leapDayAnniversary",
   "module": "TxLaw.Rules.PR.MechanicsLienDeadlines",
   "assumed":
-  "February 28 (`anniv`): an anniversary read as a count of 12 months per year, which Gov't Code § 311.014(c), applied by Prop. Code § 1.002, ends on the month's last day."},
+  "February 28 (`Date.plusYears`): an anniversary read as a count of 12 months per year, which Gov't Code § 311.014(c), applied by Prop. Code § 1.002, ends on the month's last day."},
  {"sections": [["ES", "256.003"], ["ES", "256.054"]],
   "question":
   "Does an applicant who files on time but cannot produce the will (§ 256.054) 'present the will for probate' within § 256.003(a)?",
@@ -3741,17 +3852,17 @@
   "assumed": "The work must be done in Texas (`Entity.genomeWorkInTexas`)."},
  {"sections": [["LG", "54.001"]],
   "question":
-  "Houston Code §§ 40-46(c), 40-344: what does § 40-55 ('Required'), the private street work permit requirement, say, and is its violation punished under § 1-6?",
+  "Houston Code § 40-55 ('Required') makes private street work without a permit unlawful, each day a separate offense, and states no penalty: is its violation punished under § 1-6?",
   "name": "TxLaw.Rules.Houston.Ch40StreetWork.CaseLaw.sec4055Text",
   "module": "TxLaw.Rules.Houston.Ch40StreetWork",
-  "assumed": "Not modelled; the parsed Supplement prints only the heading."},
+  "assumed": "Yes: § 1-6(a)'s general penalty, up to $500 for each day."},
  {"sections": [["LG", "212.009"], ["GV", "311.014"]],
   "question":
   "When § 212.009(b-2) extends the 30-day period, does GV § 311.014(b) carry only the final last day past a closed day, or first the end of the unextended period and then the extension's end as well?",
   "name": "TxLaw.Rules.LG.MunicipalPlatShotClock.CaseLaw.rollOnlyFinalDay",
   "module": "TxLaw.Rules.LG.MunicipalPlatShotClock",
   "assumed":
-  "Only the final last day (`lastDay` rolls `s + 30 + extTotal es` once)."},
+  "Only the final last day (`lastDay` rolls the day `30 + extTotal es` after `s` once)."},
  {"sections":
   [["PE", "38.04"], ["GV", "311.025"], ["CN", "3.36"], ["PE", "1.05"]],
   "question":
@@ -3855,6 +3966,12 @@
   "module": "TxLaw.Rules.PE.TheftOfServiceAndMisapplication",
   "assumed":
   "No: (b)(5) alone reaches it (`Reading.excludesRentToOwn` in the worked cases); `Reading.includesRentToOwn` is kept as the other reading."},
+ {"sections": [["PE", "49.02"], ["PE", "12.43"]],
+  "question":
+  "§ 12.43(c) reaches an offense 'punishable as a Class C misdemeanor under Section 42.01 or 49.02'. Does it reach a person under 21, whom § 49.02(e) punishes as under Alcoholic Beverage Code § 106.071?",
+  "name": "TxLaw.Rules.PE.PublicIntoxication.CaseLaw.repeatMinor",
+  "module": "TxLaw.Rules.PE.PublicIntoxication",
+  "assumed": "No: such a person is punished under (e) only (`result`)."},
  {"sections": [["TN", "521.457"], ["TN", "521.341"]],
   "question":
   "In § 521.457(d), does 'other than an offense under Section 521.341' name the offense prosecuted (so it never applies, § 521.341 defining no offense) or the offense behind the order, so that no order resulting from a conviction for a § 521.341 offense, including a revocation, supports the notice defense?",
@@ -4054,7 +4171,8 @@
   "Under art. III § 39, \"until ninety days after the adjournment\", is a law first in force on the ninetieth day after adjournment or on the ninety-first?",
   "name": "TxLaw.Rules.CN.LegislativeVoteThresholds.CaseLaw.firstDayInForce",
   "module": "TxLaw.Rules.CN.LegislativeVoteThresholds",
-  "assumed": "The ninety-first: in force from `adjournment + 91` (`art3_39`)."},
+  "assumed":
+  "The ninety-first: in force from `adjournment.plus 91` (`art3_39`)."},
  {"sections": [["PW", "76.017"]],
   "question":
   "§ 76.017(d) terminates the lease for failure to pay a late penalty fee 'within 90 days of the due date', but (c) gives the penalty no due date. From what day do the 90 days run for the penalty?",
@@ -4120,6 +4238,13 @@
   "module": "TxLaw.Rules.TX.PropertyTaxProtestDeadline",
   "assumed":
   "Yes: the postponed date replaces the delinquency date in (c), (c-1) and (c-2), and a (c-3) filing is re-tested under (c) (`delinquencyDate`, `hearing`)."},
+ {"sections": [["LA", "451.001"]],
+  "question":
+  "§ 451.001 protects an employee who filed a claim, hired a lawyer, instituted or caused to be instituted a proceeding, or testified. Is an employee discharged after only telling the employer of an on-the-job injury protected?",
+  "name": "TxLaw.Rules.LA.WorkersCompRetaliation.CaseLaw.reportingInjury",
+  "module": "TxLaw.Rules.LA.WorkersCompRetaliation",
+  "assumed":
+  "Yes, when the report is in good faith (`protected_`), following Duhon v. Bone & Joint Physical Therapy Clinics (Tex. App.-Beaumont, No. 09-96-152-CV, 1997), read on FindLaw. Its reporter citation, publication and later history were not checked, and no Supreme Court of Texas answer was found, so this stays open."},
  {"sections": [["BO", "21.351"]],
   "question":
   "Under § 21.351(b), may a court order a meeting when the annual meeting was held within the 13-month period but no written consent was executed (the words 'is not held or written consent ... is not executed'), or only when neither occurred?",
@@ -4148,6 +4273,12 @@
   "module": "TxLaw.Rules.BC.GeneticTesting",
   "assumed":
   "No: (b) still asks that the capturer inform the person before capturing and receive consent."},
+ {"sections": [["PE", "20.01"]],
+  "question":
+  "§ 20.01(1) says restraint is 'without consent' if 'it is accomplished by' force, intimidation or deception, or by any means against a young child, an incompetent person or a child taken far out of state. Can a competent adult's restraint be without consent when none of these accomplished it, for example by moving a sleeping or unconscious person?",
+  "name": "TxLaw.Rules.PE.UnlawfulRestraint.CaseLaw.otherNonconsent",
+  "module": "TxLaw.Rules.PE.UnlawfulRestraint",
+  "assumed": "No: the listed ways are the only ones (`withoutConsent`)."},
  {"sections": [["GV", "552.221"]],
   "question":
   "In § 552.221(d), is \"the date the information is requested under Subsection (a)\" the day the application reaches the officer, or the day it was written or sent?",
@@ -4501,6 +4632,13 @@
   "name": "TxLaw.Rules.PE.ChallengedOffenses.CaseLaw.promotionOfProtectedImage",
   "module": "TxLaw.Rules.PE.ChallengedOffenses",
   "assumed": "Nothing recorded here bars it (`punishable2115On`)."},
+ {"sections": [["FA", "6.301"], ["FA", "6.302"]],
+  "question":
+  "§ 6.301 says a divorce suit 'may not be maintained' unless a spouse has six months in the state and 90 days in the county. § 6.302 lets a nonresident spouse file where the domiciliary spouse 'resides at the time the petition is filed'. Must that spouse also have resided there for 90 days?",
+  "name": "TxLaw.Rules.FA.DivorceResidency.CaseLaw.nonresidentNinetyDays",
+  "module": "TxLaw.Rules.FA.DivorceResidency",
+  "assumed":
+  "No: § 6.302 stands on its own (`qualifies302`). The case law has not been searched for this block."},
  {"sections": [["CP", "51.014"]],
   "question":
   "When a defendant filed both an original answer and another responsive pleading, from which do the 180 days of § 51.014(c)(2) run?",
@@ -4970,6 +5108,13 @@
   "module": "TxLaw.Rules.UT.GasUtilityTaxPenalties",
   "assumed":
   "Down to the cent, for the tax (`s122_051b`) and the penalties (`fivePct`)."},
+ {"sections": [["PR", "91.001"]],
+  "question":
+  "§ 91.001(d) makes the tenant liable for rent 'only up to the date of termination'. Is rent owed for that day itself?",
+  "name": "TxLaw.Rules.PR.TenancyTermination.CaseLaw.dayOfTermination",
+  "module": "TxLaw.Rules.PR.TenancyTermination",
+  "assumed":
+  "No: days are counted from the period's first day to the day before termination."},
  {"sections": [["PE", "12.42"], ["PE", "12.35"], ["PE", "12.425"]],
   "question":
   "Is a state jail felony \"punished for a third degree felony\" under § 12.35(c) on \"trial of a felony of the third degree\" within § 12.42(a), so that (a) and its \"(c)(2)\" exception apply to it?",
@@ -5059,6 +5204,18 @@
   "module": "TxLaw.Rules.CN.OfficeQualifications",
   "assumed":
   "From the day of appointment, as from election day for an elected judge: every count ends on the day of election or appointment, and the inputs do not record which."},
+ {"sections":
+  [["PE", "12.47"],
+   ["PE", "12.48"],
+   ["PE", "12.49"],
+   ["PE", "12.50"],
+   ["PE", "12.501"]],
+  "question":
+  "When more than one of §§ 12.47–12.501 applies, is the punishment raised once or \\\n    once for each, and in what order?",
+  "name": "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.severalIncreases",
+  "module": "TxLaw.Rules.PE.PunishmentIncreases",
+  "assumed":
+  "Once for each, in section order (`punishment`). The case law has not been \\\n    searched for this."},
  {"sections": [["CP", "16.026"]],
   "question":
   "In § 16.026(c), does \"duly registered\" qualify \"other memorandum of title\" as well as \"deed\", and does \"that fixes the boundaries\" qualify the deed as well as the memorandum?",
@@ -5291,7 +5448,7 @@
   "name": "TxLaw.Rules.GV.PublicInformationDeadlines.CaseLaw.sixtyDayExtension",
   "module": "TxLaw.Rules.GV.PublicInformationDeadlines",
   "assumed":
-  "Yes, by § 311.002 (`S221.last60` = `extend` of s + 60); the legal holidays are an input (`Holidays`), guided by § 662.021."},
+  "Yes, by § 311.002 (`S221.last60` rolls the 60th day past closed days); the legal holidays are an input (`Holidays`), guided by § 662.021."},
  {"sections": [["WA", "13.002"]],
   "question":
   "Houston Code § 37-20(e): may the director treat a water rate application as 'properly filed' once the (a)(1)–(5) items are in, though the (b)–(d) testimony, affidavits or proof of notice are missing?",
@@ -5429,6 +5586,14 @@
   "module": "TxLaw.Rules.CR.ExpunctionWaitingPeriods",
   "assumed":
   "The grade of the offense for which supervision was ordered (`Arrest.supervision`, `art051_3`), not `Arrest.grade`."},
+ {"sections": [["FA", "263.401"]],
+  "question":
+  "Subsection (b) allows 180 days 'after the time described by Subsection (a)'. Is the count from the dismissal Monday, or from the anniversary?",
+  "name":
+  "TxLaw.Rules.FA.DfpsDismissalDeadline.CaseLaw.extensionCountsFromMonday",
+  "module": "TxLaw.Rules.FA.DfpsDismissalDeadline",
+  "assumed":
+  "From the dismissal Monday, the 'time described by Subsection (a)': that is the moment the suit would otherwise be dismissed (`s263401_b_latest`)."},
  {"sections": [["EL", "84.007"], ["EL", "31.122"]],
   "question":
   "Is a 'business day' in § 84.007(b-1), and a 'regular business day' in § 84.007(c), every day that is not a Saturday, Sunday, or legal state or national holiday, or only a day on which the early voting clerk's office actually conducts regular business (the meaning § 31.122(b) gives 'regular business day' for that section only)?",
@@ -5633,6 +5798,13 @@
   "module": "TxLaw.Rules.TN.AutomatedMotorVehicles",
   "assumed":
   "Yes: § 545.452(b) bars franchises and rules aimed at automated vehicles; general commercial vehicle rules apply through § 545.458(b) (`barred452`)."},
+ {"sections": [["PE", "38.15"]],
+  "question":
+  "§ 38.15(d) makes it a defense that the interference 'consisted of speech only'. (d-1) presumes interference from intentionally disseminating an officer's home address or other information. Is such a dissemination 'speech only', so that (d) defeats (d-1)?",
+  "name": "TxLaw.Rules.PE.InterferenceWithDuties.CaseLaw.disclosureAsSpeech",
+  "module": "TxLaw.Rules.PE.InterferenceWithDuties",
+  "assumed":
+  "(d) applies to whatever is found to be speech only, a dissemination included; whether it is one is the finding `speechOnly`. The case law has not been searched for this block."},
  {"sections": [["HS", "437.029"]],
   "question":
   "Houston Code § 30-1: do 'daytime hours' (8 a.m. to 10 p.m.) and 'nighttime hours' (10:01 p.m. to 7:59 a.m.) include their end minutes, and is the minute after 10 p.m. and before 8 a.m. under any § 30-5 limit?",
@@ -5777,6 +5949,14 @@
   "name": "TxLaw.Rules.Theft.CaseLaw.doIncreasesStack",
   "module": "TxLaw.Rules.Theft",
   "assumed": "Once (`punishedAs`), not once for each (`punishedAsStacked`)."},
+ {"sections": [["TN", "550.022"], ["TN", "550.023"]],
+  "question":
+  "A driver on a metropolitan freeway moves as § 550.022(b) requires and then refuses to give the information § 550.023 requires. Is that only the Class C offense of (c-1), or also an offense under (c) for not complying with (a)?",
+  "name":
+  "TxLaw.Rules.TN.PropertyDamageCollision.CaseLaw.movedWithoutInformation",
+  "module": "TxLaw.Rules.TN.PropertyDamageCollision",
+  "assumed":
+  "Only (c-1): (b) takes the place of (a) once the driver has moved (`bDisplacesA`). Another reading is that (b) changes only where the driver must stop."},
  {"sections": [["OC", "2154.303"], ["OC", "2154.251"]],
   "question":
   "Is a § 2154.251(a)(1)-(5) or (8) violation that causes no property damage and no injury within § 2154.303(c) ('results in property damage in an amount of less than $200'), making it Class C rather than Class B?",
@@ -6060,6 +6240,13 @@
   "name": "TxLaw.Rules.PE.ProstitutionGrading.CaseLaw.within1000Inclusive",
   "module": "TxLaw.Rules.PE.ProstitutionGrading",
   "assumed": "Yes: inclusive, distance ≤ 1,000 whole feet (`within1000`)."},
+ {"sections": [["CP", "101.101"]],
+  "question":
+  "§ 101.101(b) ratifies a city's charter and ordinance notice provisions. Where one sets a period, does it take the place of the six months of (a)?",
+  "name": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.charterPeriod",
+  "module": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps",
+  "assumed":
+  "Yes (`deadline`). The case law has not been searched for this block."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code §§ 10-6, 10-7 and 1-6(a): is a continuing violation an offense on each day from its start (§ 1-6(a)) or only on each day after five days' notice (§§ 10-6, 10-7)?",
@@ -6219,6 +6406,13 @@
   "name": "TxLaw.Rules.GV.FortyYearMaturityTemplate.CaseLaw.whatIsItsDate",
   "module": "TxLaw.Rules.GV.FortyYearMaturityTemplate",
   "assumed": "The date the bond bears (`Bond.dated`, used by `afterItsDate`)."},
+ {"sections": [["PR", "5.008"]],
+  "question":
+  "§ 5.008(f) lets a purchaser who contracted without the notice terminate 'within seven days after receiving the notice'. May the purchaser terminate before receiving it, including when the seller never delivers one?",
+  "name": "TxLaw.Rules.PR.SellerDisclosure.CaseLaw.beforeReceipt",
+  "module": "TxLaw.Rules.PR.SellerDisclosure",
+  "assumed":
+  "Yes: the words set a last day, not a first (`mayTerminate`). The case law has not been searched for this block."},
  {"sections": [["BC", "541.052"]],
   "question":
   "May a controller charge for a manifestly unfounded request that is one of the two a year § 541.052(d) says are free of charge?",
@@ -6749,6 +6943,12 @@
   "name": "TxLaw.Rules.LA.ChildLaborHours.CaseLaw.meaningOfDay",
   "module": "TxLaw.Rules.LA.ChildLaborHours",
   "assumed": "A calendar day (`s013a1`, per-day totals)."},
+ {"sections": [["PE", "38.06"]],
+  "question":
+  "§ 38.06(b) is 'except as provided in Subsections (c), (d), and (e)'. When facts meet more than one of them, such as a felony arrestee who causes bodily injury, which grade is the offense?",
+  "name": "TxLaw.Rules.PE.Escape.CaseLaw.highestGradeGoverns",
+  "module": "TxLaw.Rules.PE.Escape",
+  "assumed": "The highest one met (`grade`); the text does not say."},
  {"sections": [["HS", "161.081"]],
   "question":
   "In § 161.081(1-a)(B), does 'unrelated to the cessation of smoking' qualify 'prescription medical device' and 'prescription medication', or only 'other prescribed substance'?",
@@ -6818,6 +7018,13 @@
   "module": "TxLaw.Rules.Houston.Ch33Trees",
   "assumed":
   "From the first certificate issued (`deathDefense`), which can open the defense before § 33-138(a)'s duty ends."},
+ {"sections": [["PE", "42.072"]],
+  "question":
+  "Subsection (b) raises the grade for a prior conviction 'of an offense under this section or of an offense under any of the following laws that contains elements that are substantially similar'. Does 'substantially similar' qualify only the offenses under the listed laws, or the prior stalking conviction as well?",
+  "name": "TxLaw.Rules.PE.Stalking.CaseLaw.similarityOnlyForOtherLaws",
+  "module": "TxLaw.Rules.PE.Stalking",
+  "assumed":
+  "Only the listed laws: a prior conviction under this section is the same offense and needs no similarity (`raises` is `true` for `.thisSection`)."},
  {"sections": [["CR", "11.071"], ["CR", "11.07"]],
   "question":
   "May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?",
@@ -6847,6 +7054,13 @@
   "module": "TxLaw.Rules.PE.RobberyAndBurglary",
   "assumed":
   "Yes, as § 6.02(c) is written (`s3002a3`). Day v. State, 532 S.W.2d 302 (Tex. Crim. App. 1976), n.1, says the entry must be knowing or intentional. Later authority was not checked."},
+ {"sections": [["PE", "12.501"], ["PE", "42.07"]],
+  "question":
+  "§ 12.501(b) raises punishment to the next higher category and (d) gives a Class A misdemeanor a 180-day minimum. Is a Class A offense also raised to a state jail felony?",
+  "name": "TxLaw.Rules.PE.Harassment.CaseLaw.classAIncrease",
+  "module": "TxLaw.Rules.PE.Harassment",
+  "assumed":
+  "No: it stays Class A with the minimum (`grade`, `minJailDays`). The case law has not been searched for this block."},
  {"sections": [["TN", "541.201"]],
   "question":
   "Houston Code § 45-38(a): does 'in a business district' qualify a vehicle emerging from an alley or driveway onto a two-way street, or only one turning in?",
@@ -6891,6 +7105,14 @@
   "module": "TxLaw.Rules.NR.RailroadCommissionPenalties",
   "assumed":
   "Only the pipeline-safety violations; the others are added uncapped under (b)(1) (`S0531.seriesMax`)."},
+ {"sections": [["PE", "37.09"]],
+  "question":
+  "§ 37.09(b) says the section does not apply if the record, document or thing 'concealed' is privileged or work product. Does it also cover one that was altered or destroyed, or take away other offenses in the same facts?",
+  "name":
+  "TxLaw.Rules.PE.TamperingWithEvidence.CaseLaw.destroyedPrivilegedThing",
+  "module": "TxLaw.Rules.PE.TamperingWithEvidence",
+  "assumed":
+  "No: only a concealed thing, and only as to that thing (`privilegeApplies`). The case law has not been searched for this block."},
  {"sections": [["AL", "106.071"]],
   "question":
   "§ 106.071(f)(1) counts a Title 3 adjudication for \"conduct described by this section\" and (f)(2) a deferred order \"for an offense alleged under this section\", but § 106.071 itself describes no conduct and creates no offense. Do these reach every offense to which the section applies under (a) (§§ 106.02, 106.025, 106.04, 106.05, 106.07)?",
@@ -6905,7 +7127,7 @@
   "TxLaw.Rules.PE.TheftOfServiceAndMisapplication.CaseLaw.d5HolidaysAreLegalHolidays",
   "module": "TxLaw.Rules.PE.TheftOfServiceAndMisapplication",
   "assumed":
-  "Yes: one list of holiday days serves both (`s3104d_5` and `openDay`)."},
+  "Yes: one list of holiday days serves both (`s3104d_5` and `closed`)."},
  {"sections": [["HS", "481.115"], ["HS", "481.116"], ["HS", "481.117"]],
   "question":
   "Under § 481.115(h)(1)(B) (and §§ 481.116(g)(1)(B), 481.117(g)(1)(B)), does a separate offense punishable under the section's own Subsection (b), which its list of exceptions omits, count as \"another offense\" that bars the defense?",
@@ -6955,6 +7177,12 @@
   "module": "TxLaw.Rules.OC.MetalRecyclingOffenses",
   "assumed":
   "Rounded down, with the remainder remitted to the comptroller (`a_4Retained`)."},
+ {"sections": [["PE", "20.02"]],
+  "question":
+  "When facts meet more than one of § 20.02(c)(1)-(3), which grade is the offense? Only (c)(3) says it applies over another.",
+  "name": "TxLaw.Rules.PE.UnlawfulRestraint.CaseLaw.highestGradeGoverns",
+  "module": "TxLaw.Rules.PE.UnlawfulRestraint",
+  "assumed": "The highest one met (`gradeOfOffense`)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code §§ 28-44 and 28-47(h) cite Articles 4476-13a, 4476-14 and 4476-15 of the Revised Civil Statutes and 'article 45.54' of the Code of Criminal Procedure, none in force. Do the definitions follow the Health and Safety Code successors (chs. 481, 483, 485), as § 28-44's 'or any amendments thereto' suggests?",
@@ -6980,6 +7208,13 @@
   "module": "TxLaw.Rules.LA.UnemploymentBenefitAmount",
   "assumed":
   "The statewide maximum on the claim date is held for the benefit year; the minimum is the one in force for each benefit period under (a-2), so the rate rises (`s002_e`)."},
+ {"sections": [["FA", "2.401"]],
+  "question":
+  "Subsection (b)'s presumption applies to a proceeding 'to be proved as provided by Subsection (a)(2)'. If the couple also signed a declaration, does a late proceeding have any presumption against it?",
+  "name": "TxLaw.Rules.FA.InformalMarriage.CaseLaw.presumptionAndDeclaration",
+  "module": "TxLaw.Rules.FA.InformalMarriage",
+  "assumed":
+  "No: (b) speaks only of proof under (a)(2); `presumedNoAgreement` is not consulted for a signed declaration."},
  {"sections": [["WA", "36.412"], ["WA", "36.413"]],
   "question":
   "Is a written decision rendered after rehearing final when rendered, under § 36.413(a)(2)(B), or must a party file a further request for rehearing before suing?",
@@ -7150,7 +7385,7 @@
   "name": "TxLaw.Rules.IN.InsurancePromptPayment.CaseLaw.accrualDayCount",
   "module": "TxLaw.Rules.IN.InsurancePromptPayment",
   "assumed":
-  "The required day counts and the day of payment does not: `upTo - requiredToBePaid` days (`s060_c`)."},
+  "The required day counts and the day of payment does not: `daysBetween requiredToBePaid upTo` days (`s060_c`)."},
  {"sections": [["FA", "2.204"], ["FA", "6.110"]],
   "question":
   "§ 2.204(b) lifts the 72-hour wait for 'an applicant' who is exempt, but § 2.204(a) bars 'a marriage ceremony'. When only one of the two applicants is exempt under (b)(1)–(4), may the ceremony take place during the 72 hours?",
@@ -7369,6 +7604,13 @@
   "module": "TxLaw.Rules.LG.PublicPurchasingThresholds",
   "assumed":
   "No to both: `s252_021c` tests the method used, and `complies252_021` checks it only where `s252_021a` holds."},
+ {"sections": [["PE", "38.03"]],
+  "question":
+  "§ 38.03(a) reaches resisting an arrest, search or transportation, but (d) makes the offense a third degree felony only when a deadly weapon is used 'to resist the arrest or search'. Is a deadly weapon used to resist a transportation a felony under (d)?",
+  "name": "TxLaw.Rules.PE.ResistingArrest.CaseLaw.weaponAgainstTransportation",
+  "module": "TxLaw.Rules.PE.ResistingArrest",
+  "assumed":
+  "No: (d) is read as written (`grade`), not extended to a transportation (`gradeWithTransportation`)."},
  {"sections": [["LA", "61.019"]],
   "question":
   "For the separate offenses of § 61.019(c), must the intents of (b)(1) and (b)(2) be proved for each pay period, or once for the employment?",
@@ -7623,6 +7865,12 @@
   "module": "TxLaw.Rules.EL.CampaignReportSchedule",
   "assumed":
   "Once the (b) period has ended: (d) applies to a person who becomes opposed after the 40th day before election day (`s064d`)."},
+ {"sections": [["TN", "550.022"]],
+  "question":
+  "§ 550.022(a) applies 'Except as provided by Subsection (b)'. Does a driver on a metropolitan freeway who never stops commit the (c) offense, or only (c-1)?",
+  "name": "TxLaw.Rules.TN.PropertyDamageCollision.CaseLaw.noStopOnFreeway",
+  "module": "TxLaw.Rules.TN.PropertyDamageCollision",
+  "assumed": "(c) too: 'does not stop' reaches a case under (b) (`offenseC`)."},
  {"sections": [["CP", "129B.002"], ["CP", "129B.0045"]],
   "question":
   "Is a general-purpose image or video generator a tool or application 'for creating' the material because it can be made to?",
@@ -7894,6 +8142,13 @@
   "module": "TxLaw.Rules.Houston.Ch14SickAndMilitaryLeave",
   "assumed":
   "Yes: state paid days (`statePaidWorkdays`) displace the differential."},
+ {"sections": [["PR", "91.001"], ["GV", "311.014"]],
+  "question":
+  "§ 91.001(c)(2) ends a tenancy of less than a month on 'the day following the expiration of the period beginning on the day on which notice is given'. Is the day notice is given the first day of that period, or is it excluded as Gov't Code § 311.014(a) counts days?",
+  "name": "TxLaw.Rules.PR.TenancyTermination.CaseLaw.noticeDayCounts",
+  "module": "TxLaw.Rules.PR.TenancyTermination",
+  "assumed":
+  "It is the first day (`earliest`), so a seven-day period from 1 June ends 7 June."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 25-13(b): when an admission fee is charged, is the city's ten percent taken from all gross revenue of the event (as § 25-2 defines it, with sponsorship and broadcast money) or only from the admission fees?",
@@ -8121,6 +8376,13 @@
   "name": "TxLaw.Rules.AL.MinorAlcoholOffenses.CaseLaw.doesHGovernPermits",
   "module": "TxLaw.Rules.AL.MinorAlcoholOffenses",
   "assumed": "Yes: `suspendedOn` is used for a license or a permit alike."},
+ {"sections": [["CP", "101.101"]],
+  "question":
+  "§ 101.101(c) names no time. Must the unit's actual notice come within the period for formal notice?",
+  "name": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.actualNoticeTiming",
+  "module": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps",
+  "assumed":
+  "Yes (`actualNotice`): (c) excuses a notice that was due by then. The case law has not been searched for this block."},
  {"sections": [["TX", "11.13"], ["TX", "1.04"]],
   "question":
   "When the § 11.13 exemptions add up to more than the value of the homestead, is taxable value zero, with the excess lost, rather than carried to other property or another exemption?",
@@ -8169,6 +8431,13 @@
   "name": "TxLaw.Rules.PE.DwiGrading.CaseLaw.whichGradeGoverns",
   "module": "TxLaw.Rules.PE.DwiGrading",
   "assumed": "The highest grade any met clause gives (`grade`)."},
+ {"sections": [["TN", "724.035"]],
+  "question":
+  "Subsection (b) makes the period 'two years'. Is that two calendar years from the start (so 730 or 731 days), or 730 days?",
+  "name": "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.twoYearsCalendar",
+  "module": "TxLaw.Rules.TN.RefusalLicenseSuspension",
+  "assumed":
+  "Two calendar years (`plusYears start 2`), the way Gov't Code § 311.005(12) counts a year as 12 months."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 6-51: are domestic turkeys, geese and pea-fowl 'wild animals' because the list includes 'fowl larger than a macaw', or does the lead-in 'wild by nature' limit the list?",
@@ -8196,6 +8465,13 @@
   "module": "TxLaw.Rules.CP.ProportionateResponsibility",
   "assumed":
   "Of the damages found, with several settling persons' percentages added (`s012c2`), not of the remainder (`s012c2OfRemainder`)."},
+ {"sections": [["PE", "22.02"]],
+  "question":
+  "§ 22.02(a)(2) says 'uses or exhibits a deadly weapon'; (b)(1) raises the grade when 'the actor uses a deadly weapon'. Does a weapon that is exhibited and not otherwise used meet (b)(1)?",
+  "name": "TxLaw.Rules.PE.AssaultGrading.CaseLaw.exhibitingIsUsingInB1",
+  "module": "TxLaw.Rules.PE.AssaultGrading",
+  "assumed":
+  "Yes: exhibiting a deadly weapon during the assault is counted as using it (`weaponUsed` in `s2202b1A` and `s2202b1B`)."},
  {"sections": [["CP", "74.351"]],
   "question":
   "Does (u), 'not more than two depositions' notwithstanding the rest of the section, allow oral depositions that the stay of (s) does not?",
@@ -8411,6 +8687,13 @@
   "name": "TxLaw.Rules.FI.UsuryCeilings.CaseLaw.halfwayRounding",
   "module": "TxLaw.Rules.FI.UsuryCeilings",
   "assumed": "Rounded up (`s303_003a2`), not down (`s303_003a2Down`)."},
+ {"sections": [["PE", "42.07"]],
+  "question":
+  "§ 42.07(a)(4) reads 'causes the telephone of another to ring repeatedly or makes repeated telephone communications anonymously or in a manner reasonably likely to harass'. Do the last words qualify causing a telephone to ring repeatedly too?",
+  "name": "TxLaw.Rules.PE.Harassment.CaseLaw.repeatedRinging",
+  "module": "TxLaw.Rules.PE.Harassment",
+  "assumed":
+  "No: they qualify the repeated communications only (`paragraph`). The case law has not been searched for this block."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 26-764(4): does 'in a parking benefit district' mean 'in a community parking program area', so that delivery and service vehicles in Zone 1 are excused?",
@@ -8489,6 +8772,13 @@
   "module": "TxLaw.Rules.GV.PromptPaymentAct",
   "assumed":
   "A simple annual rate on a 365-day year, rounded down to the cent (`S025.interest`), not a 360-day year (`S025.interest360`)."},
+ {"sections": [["BC", "2.316"]],
+  "question":
+  "§ 2.316(b) asks a written exclusion to be conspicuous; (c)(1), 'Notwithstanding Subsection (b)', excludes implied warranties by expressions like 'as is' and says nothing about conspicuousness. Must a written 'as is' clause be conspicuous?",
+  "name": "TxLaw.Rules.BC.ImpliedWarranties.CaseLaw.asIsConspicuous",
+  "module": "TxLaw.Rules.BC.ImpliedWarranties",
+  "assumed":
+  "No (`excludedByAsIs`), as the words of (c)(1) stand. The case law has not been searched for this block."},
  {"sections": [["CP", "129B.002"]],
   "question":
   "Must a covered website verify age for all its content, or may it verify only for the sexual material harmful to minors?",
@@ -8868,6 +9158,13 @@
   "module": "TxLaw.Rules.PE.DwiGrading",
   "assumed":
   "Yes: any final conviction, as Weaver v. State (2002) and Ex parte Sparks (2006) applied it (`finalUnderD` with `literalD := false`)."},
+ {"sections": [["PE", "12.50"], ["PE", "12.501"]],
+  "question":
+  "§§ 12.50(a) and 12.501(b) raise punishment to the next higher category, and §§ 12.50(c) and 12.501(d) give a Class A misdemeanor a 180-day minimum. Is a Class A offense also raised to a state jail felony?",
+  "name": "TxLaw.Rules.PE.CriminalTrespass.CaseLaw.classAIncrease",
+  "module": "TxLaw.Rules.PE.CriminalTrespass",
+  "assumed":
+  "No: it stays Class A with the minimum (`increase`), a state jail felony already having that minimum. The case law has not been searched for this block."},
  {"sections": [["LG", "212.002"]],
   "question":
   "Houston Code § 42-81(f)(1): § 42-135 is reserved. Is every general plan variance exempt from § 42-83 notice, or does the reference mean § 42-134 (street extension, 'Formerly § 42-135')?",
@@ -8888,7 +9185,7 @@
   "name": "TxLaw.Rules.SD.HospitalDistrictLimits.CaseLaw.leapDayAnniversary",
   "module": "TxLaw.Rules.SD.HospitalDistrictLimits",
   "assumed":
-  "February 28: an anniversary is 12 months per year computed under § 311.014(c) (`yearsAfter` in `c207` and `b304MayHoldAgain`), not March 1 (`b304MayHoldAgainRollForward`)."},
+  "February 28: an anniversary is 12 months per year computed under § 311.014(c) (`plusYears` in `c207` and `b304MayHoldAgain`), not March 1 (`b304MayHoldAgainRollForward`)."},
  {"sections": [["TN", "601.072"]],
   "question":
   "When a policy excludes 'the first $250 of liability' under § 601.072(b)(1) or (b)(3) (or the first $500 under (b)(2)), is that amount taken off the insured's liability before the (a-1) limit applies, or off the limit itself (so a minimum policy pays at most $29,750 for one person)?",
@@ -8919,6 +9216,13 @@
   "module": "TxLaw.Rules.TX.DelinquentTaxPenalty",
   "assumed":
   "Any July 1 (`s3301_a`), not only that year's (`s3301_a_sameYear`)."},
+ {"sections": [["PE", "12.50"], ["PE", "12.501"]],
+  "question":
+  "§§ 12.50(a) and 12.501(b) raise punishment to the next higher category, and \\\n    §§ 12.50(c) and 12.501(d) give a Class A misdemeanor a 180-day minimum, without excepting \\\n    Class A in words as §§ 12.47 and 12.49 do. Is a Class A offense also raised to a state jail \\\n    felony?",
+  "name": "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.classAIncrease",
+  "module": "TxLaw.Rules.PE.PunishmentIncreases",
+  "assumed":
+  "No: it stays Class A with the minimum (`increase`), a state jail felony already \\\n    having that minimum. A web search on 2026-12-23 found no decision."},
  {"sections": [["WA", "11.146"]],
   "question":
   "Does § 11.146(f)'s bar on construing the code to authorize \"the forfeiture of any rights\" protect a permittee who began in time and prosecutes with reasonable diligence from cancellation under § 11.146(b) for failing to work continuously?",
@@ -8968,6 +9272,14 @@
   "name": "TxLaw.Rules.HS.GenomicAct.CaseLaw.domicileClauseA",
   "module": "TxLaw.Rules.HS.GenomicAct",
   "assumed": "Headquarters must be there too (`d002_2A`)."},
+ {"sections": [["CP", "18.001"]],
+  "question":
+  "Subsection (d-1) names only the two designation dates as deadlines for a provider who first treats after the answer. If no order or rule sets a designation date, is there any deadline for that affidavit?",
+  "name":
+  "TxLaw.Rules.CP.ExpenseAffidavitDeadlines.CaseLaw.d1WithoutDesignation",
+  "module": "TxLaw.Rules.CP.ExpenseAffidavitDeadlines",
+  "assumed":
+  "No deadline from (d-1) itself: `s18001_d1` is `none`, and the 90-day rule of (d) does not apply because (d-1) begins 'Notwithstanding Subsection (d)'."},
  {"sections": [["FA", "8.055"]],
   "question":
   "When operating expenses and mortgage payments exceed rent, does the negative 'net rental income' of § 8.055(a-1)(1)(D) reduce the obligor's other gross income?",

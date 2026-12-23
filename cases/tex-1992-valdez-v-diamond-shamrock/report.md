@@ -45,7 +45,7 @@ Open questions these results assume an answer to:
 - When a claimant other than an original contractor claims a lien for retainage arising from a residential construction project, does § 53.052(c) or (d) set the affidavit deadline?  
   *Assumed:* Subsection (d) (`S052.derivative`).
 - What is the anniversary under § 53.158(a) or (a-2) of February 29 in a year that has none?  
-  *Assumed:* February 28 (`anniv`): an anniversary read as a count of 12 months per year, which Gov't Code § 311.014(c), applied by Prop. Code § 1.002, ends on the month's last day.
+  *Assumed:* February 28 (`Date.plusYears`): an anniversary read as a count of 12 months per year, which Gov't Code § 311.014(c), applied by Prop. Code § 1.002, ends on the month's last day.
 - Under § 53.057(a), when unpaid retainage is partly included in a § 53.056 notice, is a § 53.057 notice needed for the rest?  
   *Assumed:* Yes, for the part not included (`S057.a`).
 

@@ -45,8 +45,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `CivilLimitations.Facts.accrual` | `{ year := 1982, month := 10, day := 31 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some { year := 1986, month := 10, day := 31 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.Facts.accrual` | `date 1982 10 31` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
+| `CivilLimitations.lastDay` | `some date 1986 10 31` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 1982-10-31** (the fraud was discoverable at the latest (October 1982)); rows that take no date read today's text: 1983-09-01 (act): PE 22.011; 1985-09-01 (act): CP 1.002, CP 16.001, CP 16.002, CP 16.003, CP 16.004, CP 16.022, CP 16.027, CP 16.028, CP 16.051, CP 16.062, CP 16.063, CP 16.072, GV 311.002, GV 311.005, GV 311.014, GV 311.021, GV 311.026, PE 22.011; 1987-09-01 (act): CP 1.002, CP 16.001, CP 16.022, PE 22.011; 1989-08-28 (act): GV 311.005; 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.003, CP 16.0045; 1995-08-28 (act): CP 16.002, TX 33.94, TX 33.95; 1995-09-01 (act): PE 22.011; 1997-05-01 (act): CP 16.003, CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54, TX 33.94, TX 33.95; 1999-08-30 (act): CP 16.004; and 24 more
 

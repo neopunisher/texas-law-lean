@@ -314,7 +314,7 @@ def enclosureOk (e : Enclosure) : Bool :=
 /-! ### § 43-34: abatement -/
 
 /-- § 43-34(b) "If the operator does not abate ... within ten days of service or posting of
-a notice ..., the health officer may enter the property and perform any work"; (c) at once
+a notice ..., the health officer may enter the property ... and perform any work"; (c) at once
 when "immediate abatement ... is necessary" (a judgment). -/
 def mayEnterToAbate (served today : Day) (remedied immediateNeed : Bool) : Bool :=
   immediateNeed || (!remedied && !withinDaysStrict served today 10)

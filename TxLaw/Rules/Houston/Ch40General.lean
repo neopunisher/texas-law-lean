@@ -104,9 +104,9 @@ def depthViolation (exceptedStructure : Bool) (depthInches : Nat) : Bool :=
   !exceptedStructure && depthInches < 24
 
 /-- § 40-4(a): the yearly corrected map is due "within 15 days after the first
-day of January". Day of the year, 1 January = 1. **A choice:** day 16 (15 days
-after 1 January) is the last day. -/
-def annualMapTimely (dayOfYear : Nat) : Bool := dayOfYear ≤ 1 + 15
+day of January". **A choice:** 16 January (15 days after 1 January)
+is the last day. -/
+def annualMapTimely (year : Nat) (filed : Day) : Bool := filed ≤ (date year 1 1).plus 15
 
 /-- § 40-4(b): a statement of abandonment is due "within 30 days after such
 abandonment". -/

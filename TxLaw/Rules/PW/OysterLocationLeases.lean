@@ -93,43 +93,31 @@ inductive FeeKind where
   | latePenalty
   deriving DecidableEq, Repr
 
-/-- Which days (numbered as the caller likes, e.g. day of the year) are a
-Saturday, Sunday, or legal holiday. Gov't Code § 311.014(b). -/
-abbrev Closed := Nat → Bool
+/-- Which days are a Saturday, Sunday, or legal holiday. Gov't Code § 311.014(b). -/
+abbrev Closed := Day → Bool
 
 /-- No day closed: the plain count of § 311.014(a). -/
 def noneClosed : Closed := fun _ => false
 
-/-- One year's rent on one location. Days are numbered within the year. -/
+/-- One year's rent on one location. -/
 structure RentYear where
+  /-- The year the rent is due in. § 76.017(b) -/
+  year : Nat
   /-- Acres "of location". § 76.017(a) -/
   acres : Nat
   /-- An annual payment the commission has set for this location "in lieu of"
   the $6 rate; it governs only if "greater". § 76.017(a) -/
   commissionRent : Option Cents := none
-  /-- The due date: "annually by March 1". § 76.017(b). Day 60 is March 1 in a
-  common year (`march1`). -/
-  due : Nat := 60
+  /-- The due date: "annually by March 1". § 76.017(b) -/
+  due : Day := date year 3 1
   /-- The day the rent was paid, if it was. § 76.017(c)–(d) -/
-  rentPaid : Option Nat := none
+  rentPaid : Option Day := none
   /-- The day the late penalty was paid, if it was. § 76.017(d) -/
-  penaltyPaid : Option Nat := none
+  penaltyPaid : Option Day := none
   deriving DecidableEq, Repr
 
-/-! ### A small calendar -/
-
-/-- Days in month `m` (1–12). -/
-def monthDays (leap : Bool) : Nat → Nat
-  | 2 => if leap then 29 else 28
-  | 4 | 6 | 9 | 11 => 30
-  | _ => 31
-
-/-- Day of the year (January 1 is day 1) of month `m`, day `d`. -/
-def dayOfYear (leap : Bool) (m d : Nat) : Nat :=
-  ((List.range (m - 1)).map (fun i => monthDays leap (i + 1))).foldl (· + ·) 0 + d
-
 /-- March 1, the rental due date of § 76.017(b). -/
-def march1 (leap : Bool) : Nat := dayOfYear leap 3 1
+def march1 (year : Nat) : Day := date year 3 1
 
 /-! ## 2. The text, clause by clause
 
@@ -194,7 +182,7 @@ def a17_rent (acres : Nat) (commission : Option Cents) : Cents :=
 the due day. **A choice:** the due day is not carried past a weekend or holiday;
 Gov't Code § 311.014(b) extends "the last day of any period", and "by March 1"
 is a date, not a period. See `march1_2026_two_answers`. -/
-def b17_late (due : Nat) (paid : Option Nat) : Bool :=
+def b17_late (due : Day) (paid : Option Day) : Bool :=
   match paid with
   | none => true
   | some p => due < p
@@ -226,22 +214,15 @@ the due date of (b). -/
 def rentOwed (y : RentYear) : Cents :=
   c17_owed .rental (a17_rent y.acres y.commissionRent) (b17_late y.due y.rentPaid)
 
-/-- Gov't Code § 311.014(b): from day `d`, move forward past closed days. The
-fuel (14) exceeds any run of weekend days and § 662.003 holidays; a `Closed`
-with a longer run would be cut short at 14 days. -/
-def extend (closed : Closed) : Nat → Nat → Nat
-  | 0, d => d
-  | fuel + 1, d => if closed d then extend closed fuel (d + 1) else d
-
 /-- § 76.017(d) "within 90 days of the due date", counted under § 311.014:
 the due date is excluded, day 90 is included, and a closed last day carries
-the period to the next open day. -/
-def d17_lastDay (closed : Closed) (due : Nat) : Nat := extend closed 14 (due + 90)
+the period to the next open day (Core's `Day.rollPast`). -/
+def d17_lastDay (closed : Closed) (due : Day) : Day := (due.plus 90).rollPast closed
 
 /-- § 76.017(d): "The failure to pay ... within 90 days of the due date
 terminates the lease": as of `today`, the period has run and the fee was not
 paid within it. -/
-def d17_unpaidPast (closed : Closed) (due : Nat) (paid : Option Nat) (today : Nat) : Bool :=
+def d17_unpaidPast (closed : Closed) (due : Day) (paid : Option Day) (today : Day) : Bool :=
   d17_lastDay closed due < today &&
     match paid with
     | none => true
@@ -249,13 +230,13 @@ def d17_unpaidPast (closed : Closed) (due : Nat) (paid : Option Nat) (today : Na
 
 /-- § 76.017(d) for one year's rent, with the late penalty's own due date given
 as `penaltyDue`. The text names the penalty in (d) but never says when it is due. -/
-def d17_terminatedWith (closed : Closed) (y : RentYear) (penaltyDue today : Nat) : Bool :=
+def d17_terminatedWith (closed : Closed) (y : RentYear) (penaltyDue today : Day) : Bool :=
   d17_unpaidPast closed y.due y.rentPaid today ||
     (b17_late y.due y.rentPaid && d17_unpaidPast closed penaltyDue y.penaltyPaid today)
 
 /-- § 76.017(d) for one year's rent. **A choice:** the late penalty's 90 days
 run from the due date of the rent it is charged on. See `penalty_due_date_matters`. -/
-def d17_terminated (closed : Closed) (y : RentYear) (today : Nat) : Bool :=
+def d17_terminated (closed : Closed) (y : RentYear) (today : Day) : Bool :=
   d17_terminatedWith closed y y.due today
 
 /-- § 76.018(a): "The term of a rental lease ... is 15 years." -/
@@ -390,12 +371,15 @@ example : c17_owed .rental (a17_rent 100 none) true = 660_00 := by decide
 example : a17_rent 300 none = 1_800_00 := by decide
 -- A commission figure of $500 for a 100-acre location is not "greater", so $600 stands.
 example : a17_rent 100 (some 500_00) = 600_00 := by decide
--- A 10-acre location, rent paid on day 61 against a day-60 due date: $66.
-example : rentOwed { acres := 10, rentPaid := some 61 } = 66_00 := by decide
+-- A 10-acre location, rent paid on March 2 against the March 1 due date: $66.
+example : rentOwed { year := 2026, acres := 10, rentPaid := some (date 2026 3 2) } = 66_00 := by
+  decide
 -- The same, paid on the due date: $60.
-example : rentOwed { acres := 10, rentPaid := some 60 } = 60_00 := by decide
+example : rentOwed { year := 2026, acres := 10, rentPaid := some (date 2026 3 1) } = 60_00 := by
+  decide
 -- A commission figure of $1,000 for that location, paid late: $1,100.
-example : rentOwed { acres := 10, commissionRent := some 1_000_00, rentPaid := none } = 1_100_00 := by
+example : rentOwed { year := 2026, acres := 10, commissionRent := some 1_000_00,
+                     rentPaid := none } = 1_100_00 := by
   decide
 -- The $200 renewal fee paid late is $220; a sale or transfer, the same; an inheritance, nothing.
 example : c17_owed .renewal b2_18_renewalFee true = 220_00 := by decide
@@ -410,69 +394,59 @@ theorem term_rent (acres : Nat) : a18_termYears * a17_rent acres none = 90_00 * 
 
 /-! ### The termination day -/
 
-/-- The extension of § 311.014(b) never shortens the period. -/
-theorem extend_ge (closed : Closed) (fuel d : Nat) : d ≤ extend closed fuel d := by
-  induction fuel generalizing d with
-  | zero => simp [extend]
-  | succ n ih =>
-    simp only [extend]
-    split
-    · have := ih (d + 1); omega
-    · exact Nat.le_refl _
-
-/-- The last day to pay is never before day 90 after the due date. -/
-theorem last_day_ge (closed : Closed) (due : Nat) : due + 90 ≤ d17_lastDay closed due :=
-  extend_ge closed 14 (due + 90)
+/-- The last day to pay is never before day 90 after the due date: the extension
+of § 311.014(b) never shortens the period (`Day.le_rollPast`). -/
+theorem last_day_ge (closed : Closed) (due : Day) : due.plus 90 ≤ d17_lastDay closed due :=
+  Day.le_rollPast closed (due.plus 90) 31
 
 /-- With no closed day in the way, paying on day 90 after the due date saves
 the lease, and paying on day 91 does not. § 76.017(d), § 311.014(a). -/
-theorem day_90_saves_day_91_does_not (due : Nat) :
-    d17_unpaidPast noneClosed due (some (due + 90)) (due + 1_000) = false ∧
-    d17_unpaidPast noneClosed due (some (due + 91)) (due + 1_000) = true := by
-  simp [d17_unpaidPast, d17_lastDay, extend, noneClosed]
+theorem day_90_saves_day_91_does_not (due : Day) :
+    d17_unpaidPast noneClosed due (some (due.plus 90)) (due.plus 1_000) = false ∧
+    d17_unpaidPast noneClosed due (some (due.plus 91)) (due.plus 1_000) = true := by
+  simp [d17_unpaidPast, d17_lastDay, Day.rollPast, noneClosed, Day.lt_def, Day.plus]
 
 /-- Whatever days are closed, a fee left unpaid never ends the lease on or
 before day 90 after its due date, and it has ended it the day after the last
 day of the (possibly extended) period. § 76.017(d), § 311.014(a)–(b). -/
-theorem unpaid_ends_after_last_day (closed : Closed) (due : Nat) :
-    d17_unpaidPast closed due none (due + 90) = false ∧
-    d17_unpaidPast closed due none (d17_lastDay closed due + 1) = true := by
+theorem unpaid_ends_after_last_day (closed : Closed) (due : Day) :
+    d17_unpaidPast closed due none (due.plus 90) = false ∧
+    d17_unpaidPast closed due none ((d17_lastDay closed due).plus 1) = true := by
   have h := last_day_ge closed due
-  simp only [d17_unpaidPast, Bool.and_true, decide_eq_false_iff_not, decide_eq_true_eq]
-  omega
+  simp only [d17_unpaidPast, Bool.and_true, decide_eq_false_iff_not, decide_eq_true_eq,
+    Day.le_def, Day.lt_def] at h ⊢
+  exact ⟨Nat.not_lt.mpr h, Nat.lt_succ_self _⟩
 
 /-- March 1 plus 90 days is May 30, in a leap year and a common year alike:
 the extra February day moves March 1 and May 30 together. -/
-theorem march1_plus_90_is_may30 (leap : Bool) :
-    march1 leap + 90 = dayOfYear leap 5 30 := by
-  cases leap <;> decide
-
-/-- 2026: January 1 is a Thursday, so day `d` is a Saturday or Sunday when
-`(d + 3) % 7` is 6 or 0. -/
-def weekends2026 : Closed := fun d => (d + 3) % 7 == 0 || (d + 3) % 7 == 6
+theorem march1_plus_90_is_may30 (year : Nat) :
+    (march1 year).plus 90 = date year 5 30 := by
+  have h : ((march1 year).plus 90).n = (date year 5 30).n := by simp [march1, Day.plus, Date.date_n]
+  exact congrArg LawCore.Day.mk h
 
 /-- 2026, March 1 to June 2: weekends, plus the Gov't Code § 662.003(a)–(b)
-holidays in that window: Texas Independence Day, Monday, March 2 (day 61);
-San Jacinto Day, April 21 (day 111); Memorial Day, May 25 (day 145). Optional
+holidays in that window: Texas Independence Day, Monday, March 2;
+San Jacinto Day, April 21; Memorial Day, May 25. Optional
 holidays (§ 662.003(c), e.g. Good Friday) and days outside the window are left
 out. Whether every § 662.003 holiday is a "legal holiday" for § 311.014(b) is
 not decided here: `last_day_2026` is proved under both calendars, and
 `march1_2026_two_answers` gives the extended due date under each. -/
-def closed2026 : Closed := fun d => weekends2026 d || d == 61 || d == 111 || d == 145
+def closed2026 : Closed := fun d =>
+  isWeekend d || d == date 2026 3 2 || d == date 2026 4 21 || d == date 2026 5 25
 
-/-- In 2026, day 90 after March 1 is Saturday, May 30 (day 150); May 31 is a
-Sunday; so the period runs to Monday, June 1 (day 152), which is not a
+/-- In 2026, day 90 after March 1 is Saturday, May 30; May 31 is a
+Sunday; so the period runs to Monday, June 1, which is not a
 § 662.003 holiday. Rent unpaid on June 2, 2026 ends the lease. The same with
 weekends alone. -/
 theorem last_day_2026 :
-    d17_lastDay closed2026 (march1 false) = dayOfYear false 6 1 ∧
-    d17_lastDay weekends2026 (march1 false) = dayOfYear false 6 1 ∧
-    d17_terminated closed2026 { acres := 10 } (dayOfYear false 6 1) = false ∧
-    d17_terminated closed2026 { acres := 10 } (dayOfYear false 6 2) = true := by decide
+    d17_lastDay closed2026 (march1 2026) = date 2026 6 1 ∧
+    d17_lastDay isWeekend (march1 2026) = date 2026 6 1 ∧
+    d17_terminated closed2026 { year := 2026, acres := 10 } (date 2026 6 1) = false ∧
+    d17_terminated closed2026 { year := 2026, acres := 10 } (date 2026 6 2) = true := by decide
 
 /-- **"By March 1" and a closed day: two answers, and the lease can turn on
-them.** March 1, 2026 is a Sunday (day 60). If § 311.014(b) carries the due
-date forward, it goes to Tuesday, March 3 (day 62) when Texas Independence
+them.** March 1, 2026 is a Sunday. If § 311.014(b) carries the due
+date forward, it goes to Tuesday, March 3 when Texas Independence
 Day, March 2, counts as a legal holiday, and to Monday, March 2 on weekends
 alone; rent paid on March 2 is on time either way. Read literally
 (`b17_late`), the same payment is late and owes the 10 percent penalty. And if
@@ -481,36 +455,42 @@ that penalty is never paid, the lease ends on June 2 under the literal reading
 lease stands. So both the penalty and, with it, the lease depend on the answer.
 See `CaseLaw.march1OnClosedDay`. -/
 theorem march1_2026_two_answers :
-    closed2026 (march1 false) = true ∧
-    extend closed2026 14 (march1 false) = dayOfYear false 3 3 ∧
-    extend weekends2026 14 (march1 false) = dayOfYear false 3 2 ∧
+    let paid := some (date 2026 3 2)
+    closed2026 (march1 2026) = true ∧
+    (march1 2026).rollPast closed2026 = date 2026 3 3 ∧
+    (march1 2026).rollPast isWeekend = date 2026 3 2 ∧
     -- literal reading: late, penalty owed, and the unpaid penalty ends the lease
-    b17_late (march1 false) (some 61) = true ∧
-    d17_terminated closed2026 { acres := 10, rentPaid := some 61 } (dayOfYear false 6 2) = true ∧
+    b17_late (march1 2026) paid = true ∧
+    d17_terminated closed2026 { year := 2026, acres := 10, rentPaid := paid }
+      (date 2026 6 2) = true ∧
     -- extended reading (either calendar): on time, and the lease stands
-    b17_late (extend closed2026 14 (march1 false)) (some 61) = false ∧
-    b17_late (extend weekends2026 14 (march1 false)) (some 61) = false ∧
-    d17_terminatedWith closed2026 { acres := 10, due := 62, rentPaid := some 61 } 62
-      (dayOfYear false 6 2) = false ∧
-    d17_terminatedWith closed2026 { acres := 10, due := 61, rentPaid := some 61 } 61
-      (dayOfYear false 6 2) = false := by decide
+    b17_late ((march1 2026).rollPast closed2026) paid = false ∧
+    b17_late ((march1 2026).rollPast isWeekend) paid = false ∧
+    d17_terminatedWith closed2026
+      { year := 2026, acres := 10, due := date 2026 3 3, rentPaid := paid } (date 2026 3 3)
+      (date 2026 6 2) = false ∧
+    d17_terminatedWith closed2026
+      { year := 2026, acres := 10, due := date 2026 3 2, rentPaid := paid } (date 2026 3 2)
+      (date 2026 6 2) = false := by decide
 
 /-- **When the late penalty is due changes whether the lease ends.** Rent due
-March 1 (day 60) is paid on day 100 and the penalty on day 155. Measured from
-the rent's due date, the penalty was paid after day 150 and the lease ended;
+March 1, 2026 is paid on April 10 and the penalty on June 4. Measured from the
+rent's due date, the penalty was paid after May 30 and the lease ended;
 measured from the day the rent was paid, it was paid in time. § 76.017(d)
 names the penalty but gives it no due date. -/
 theorem penalty_due_date_matters :
-    let y : RentYear := { acres := 10, rentPaid := some 100, penaltyPaid := some 155 }
-    d17_terminatedWith noneClosed y 60 200 = true ∧
-    d17_terminatedWith noneClosed y 100 200 = false := by decide
+    let y : RentYear := { year := 2026, acres := 10, rentPaid := some (date 2026 4 10),
+                          penaltyPaid := some (date 2026 6 4) }
+    d17_terminatedWith noneClosed y (date 2026 3 1) (date 2026 7 19) = true ∧
+    d17_terminatedWith noneClosed y (date 2026 4 10) (date 2026 7 19) = false := by decide
 
 /-- Rent paid on time owes no penalty, and nothing about the penalty can end
 the lease. -/
-theorem on_time_rent_never_terminates (closed : Closed) (y : RentYear) (p today : Nat)
+theorem on_time_rent_never_terminates (closed : Closed) (y : RentYear) (p today : Day)
     (hp : y.rentPaid = some p) (hon : p ≤ y.due) : d17_terminated closed y today = false := by
   have h90 := last_day_ge closed y.due
   simp only [d17_terminated, d17_terminatedWith, d17_unpaidPast, b17_late, hp]
+  simp only [Day.le_def, Day.lt_def, Day.plus] at *
   simp
   omega
 

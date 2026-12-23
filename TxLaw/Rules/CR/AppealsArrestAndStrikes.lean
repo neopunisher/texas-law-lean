@@ -225,8 +225,7 @@ def daysToAppeal (entered : Day) : Nat := if date 2007 9 1 ≤ entered then 20 e
 (*State v. Rosenbaum*, 818 S.W.2d 398). A last day on a Saturday or Sunday
 moves to Monday (`CaseLaw.weekendExtends`); holidays are not modelled. -/
 def lastDayToAppeal (entered : Day) : Day :=
-  let last : Day := ⟨entered.n + daysToAppeal entered⟩
-  if last.weekday == 5 then ⟨last.n + 2⟩ else if last.weekday == 6 then ⟨last.n + 1⟩ else last
+  (entered.plus (daysToAppeal entered)).rollPast isWeekend
 
 /-- (d) "may not make an appeal ... later than the 20th day". A limit on the
 State's authority, not only a filing deadline: it cannot be cured afterwards
@@ -558,8 +557,9 @@ inductive Stance where
   | wouldNotRequireReasonableDoubt
   /-- Would not convict, or answer a punishment question against the defendant,
   though convinced beyond a reasonable doubt: wants all doubt removed, "one
-  hundred per cent" (*Sawyers v. State*, 724 S.W.2d 24; *Hughes v. State*, 562
-  S.W.2d 857; *Cook v. State* (1993)). -/
+  hundred per cent" (the juror's words in *Drew v. State* (Tex. Crim. App.
+  1987), which follows *Sawyers v. State*, 724 S.W.2d 24; see also *Hughes v.
+  State*, 562 S.W.2d 857; *Cook v. State* (1993)). -/
   | requiresMoreThanReasonableDoubt
   /-- Would need more than the legally sufficient minimum, such as a second
   witness, before being convinced beyond a reasonable doubt, "predicated on his

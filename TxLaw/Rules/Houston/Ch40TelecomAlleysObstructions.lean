@@ -54,7 +54,7 @@ What the text leaves open, each stated as a theorem:
   right-of-way (`alley_paving_fits`).
 
 Choices, each marked "**A choice:**" where made: "within N days" includes day N;
-"between 7:00 a.m. and 11:00 p.m." includes both ends; holidays are an input.
+"Between the hours of 7:00 a.m. and 11:00 p.m." includes both ends; holidays are an input.
 
 Not modelled: the policy and administration provisions (§§ 40-332, 40-341,
 40-342.2, 40-361.1, 40-364, 40-366); the paving drawing (§ 40-343); hearings

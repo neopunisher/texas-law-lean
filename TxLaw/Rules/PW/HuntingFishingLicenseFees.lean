@@ -54,18 +54,14 @@ collection and issuance fees (§ 46.004(f)); fishing license terms (§ 46.007);
 license exemptions (§§ 42.002, 46.002); who must buy which license. Whether a
 person is "blind as defined by Section 94.001, Human Resources Code"
 (§ 46.004(b)(2)) is supplied as a fact: that section is not in the corpus.
-Whether a disability is "service connected, as defined by the United States
-Department of Veterans Affairs" is likewise a fact. Money is in cents.
+Whether a veteran has "a service connected disability, as defined by the United
+States Department of Veterans Affairs" is likewise a fact. Money is in cents.
 This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.PW.HuntingFishingLicenseFees
 
 /-! ## 1. Types -/
-
-/-- `a` is on or before `b`, each a year, month and day as `Day.ymd` gives them. -/
-def ymdLe (a b : Nat × Nat × Nat) : Bool :=
-  a.1 < b.1 || (a.1 == b.1 && (a.2.1 < b.2.1 || (a.2.1 == b.2.1 && a.2.2 ≤ b.2.2)))
 
 /-- The forces named in § 42.012(b) and § 46.004(c): "the United States military
 forces, the Texas Army National Guard, the Texas Air National Guard, or the
@@ -569,12 +565,20 @@ theorem lifetime_reach_matters :
 theorem expiry_is_august_31 (i : Issue) :
     sec42_0175a_expiry i = date (expiryYear i.on.ymd.1 i.on.ymd.2.1 i.forComingYear) 8 31 := rfl
 
-/-- A license is never issued after its own expiry, for any valid month and day:
-the year, month and day of issuance are on or before August 31 of `expiryYear`. -/
-theorem issued_before_expiry (i : Issue) (hd : i.on.ymd.2.2 ≤ 31) :
-    ymdLe i.on.ymd (expiryYear i.on.ymd.1 i.on.ymd.2.1 i.forComingYear, 8, 31) = true := by
-  unfold expiryYear ymdLe
-  split <;> simp_all <;> omega
+/-- A license is never issued after its own expiry. -/
+theorem issued_before_expiry (i : Issue) : i.on ≤ sec42_0175a_expiry i := by
+  obtain ⟨hv, hn, hx⟩ := Date.ofDay_spec i.on
+  have hv' := (Date.valid_iff _).1 hv
+  have hd := (daysInMonth_bounds (Date.ofDay i.on).year (Date.ofDay i.on).month).2
+  let e : Date := ⟨expiryYear i.on.ymd.1 i.on.ymd.2.1 i.forComingYear, 8, 31⟩
+  have he : e.valid = true := by simp [e, Date.valid, daysInMonth]
+  have key : (Date.ofDay i.on).toDay ≤ e.toDay :=
+    (Date.toDay_le_iff hv he hn (Or.inr (by simp [e]))).2 <| by
+      rw [Date.le_iff]
+      simp only [e, expiryYear, Date.ofDay] at hv' hd ⊢
+      split <;> simp_all <;> omega
+  rw [hx] at key
+  exact key
 
 -- The same on dated licenses: issued August 31, 2025 (its last day), September 1,
 -- 2025, and August 15, 2025 for the coming year.

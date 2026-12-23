@@ -44,7 +44,7 @@ Findings stated as theorems rather than settled silently:
   filed up to 90 days after the first one (`collection_then_filing`).
 * Sec 4611(a) lists two sets of number limits for general rights-of-way. The
   first caps ground + projecting + fence + flag signs at two per business, so
-  the second list's "three projecting signs" can never be used
+  the second list's "three on premise projecting signs" can never be used
   (`three_projecting_unreachable`); its roof + wall cap of four is tighter than
   the second list's 3 + 3 (`roof_wall_four_binds`).
 * Sec 4611(b) for ground signs reads "comply with ... Table I of Section
@@ -200,7 +200,8 @@ structure OnPremise where
 def OnPremise.total (s : OnPremise) : Nat :=
   s.ground + s.projecting + s.fence + s.flag + s.roof + s.wall + s.marquee
 
-/-- The "ground, projecting, fence or flag" group of Sec 4611(a)(1)(a). -/
+/-- The "ground sign, projecting sign, fence sign or flag sign" group of
+Sec 4611(a)(1)(a). -/
 def OnPremise.gpff (s : OnPremise) : Nat := s.ground + s.projecting + s.fence + s.flag
 
 /-- Sec 4611(a)(1)(a): one ground/projecting/fence/flag sign per frontage, or two
@@ -428,7 +429,8 @@ def tableEntry : Band → Band → Nat
 def tableInterstate : Nat := 500
 
 /-- Sec 4612(c)(4): text spacing between two signs, the larger requirement of
-the two (each "shall not be located within" its distance "of another"); no
+the two (no sign of a size class "shall be located within" its distance "of
+another off-premise sign"); no
 spacing on the Interstate and Freeway Primary System. -/
 def requiredSpacing (interstate : Bool) (a b : Nat) : Nat :=
   if interstate then 0 else max (textSpacing a) (textSpacing b)
@@ -446,7 +448,12 @@ structure SpacingCase where
   deriving DecidableEq, Repr
 
 /-- Sec 4612(c)(4): spacing satisfied. Double-faced and V-type signs count as
-one with the largest face governing, so callers pass the largest face. -/
+one with the largest face governing, so callers pass the largest face.
+**A choice:** "shall be located within 400 feet of another" is read as a spacing
+of 400 feet, so a sign exactly 400 feet away passes; Table No. 4612 gives the
+same figures as the "Distance to Other Signs in Feet". Read to the letter, a sign
+at exactly 400 feet is within 400 feet and would fail. The corner rule says
+"less than 25 feet", so 25 passes on either reading. -/
 def spacingOk (interstate : Bool) (largestA largestB : Nat) (c : SpacingCase) : Bool :=
   c.protected_.exempt || c.obstructed ||
   (c.separateStreets && (!c.onCorner || c.distance ≥ 25)) ||

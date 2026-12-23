@@ -33,10 +33,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `TxLaw.Precedent.PetitionDeadline.petitionTimely EnBancRules.deadline49_5 plenaryEnds ellisReading petitionFiled = true`
   — the rules give `false`; the rejected result was `true`
 - ✓ proved: Her minority keeps the claim from expiring: suit may be brought into 2035  
-  `CP.CivilLimitations.lastDay childsClaim = some { year := 2035, month := 10, day := 19 }`
+  `CP.CivilLimitations.lastDay childsClaim = some (date 2035 10 19)`
+  — dated rule: checked against the text in force on 2025-08-14; the 4 later amendments to its sections are accounted for
   — other cited sections amended since: 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 3073: PE 22.011; 2025-09-01 S.B. 703: PE 22.011; 2025-09-01 S.B. 761: PE 22.011
 - ✓ proved: An adult's two years would have run in October 2026, before this decision  
-  `CP.CivilLimitations.lastDay adultsClaim = some { year := 2026, month := 10, day := 18 }`
+  `CP.CivilLimitations.lastDay adultsClaim = some (date 2026 10 18)`
+  — dated rule: checked against the text in force on 2025-08-14; the 4 later amendments to its sections are accounted for
   — other cited sections amended since: 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 3073: PE 22.011; 2025-09-01 S.B. 703: PE 22.011; 2025-09-01 S.B. 761: PE 22.011
 - ✓ proved: The late filing is not excused  
   `excusedForLostClaim lost = some false`
@@ -78,8 +80,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `CivilLimitations.Facts.accrual` | `{ year := 2024, month := 10, day := 18 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some { year := 2035, month := 10, day := 19 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.Facts.accrual` | `date 2024 10 18` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
+| `CivilLimitations.lastDay` | `some date 2035 10 19` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 2025-08-14** (the court of appeals rendered judgment); rows that take no date read today's text: 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 3073: PE 22.011; 2025-09-01 S.B. 703: PE 22.011; 2025-09-01 S.B. 761: PE 22.011
 

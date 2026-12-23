@@ -44,10 +44,6 @@ namespace TxLaw.Rules.IN.InsurancePromptPayment
 
 /-! ## 1. Types -/
 
-/-- A day on one running count of calendar days, numbered so that `d % 7 = 0`
-is a Monday (`5` a Saturday, `6` a Sunday). Notation for `Nat`. -/
-local notation "Day" => Nat
-
 /-- A yearly rate in hundredths of a percent: `1800` is "18 percent a year". -/
 local notation "Bps" => Nat
 
@@ -58,18 +54,18 @@ rolls past (`business_canEnd`). -/
 structure Calendar where
   /-- § 542.051(1): "a day other than a Saturday, Sunday, or holiday recognized
   by this state". -/
-  business : Nat → Bool
+  business : Day → Bool
   /-- Government Code § 311.014(b): a day that is not "a Saturday, Sunday, or
   legal holiday", so a period of days may end on it. -/
-  canEnd : Nat → Bool
+  canEnd : Day → Bool
   business_canEnd : ∀ d, business d = true → canEnd d = true
 
 /-- Saturdays and Sundays off, no holidays. -/
-def weekdays : Calendar := ⟨fun d => decide (d % 7 < 5), fun d => decide (d % 7 < 5), fun _ h => h⟩
+def weekdays : Calendar := ⟨isBusinessDay noHolidays, isBusinessDay noHolidays, fun _ h => h⟩
 
 /-- `cal` with day `h` taken off as a business day only, as for an "optional
 holiday" (§ 662.003(c)) that is not a legal holiday under § 662.021. -/
-def withHoliday (cal : Calendar) (h : Nat) : Calendar :=
+def withHoliday (cal : Calendar) (h : Day) : Calendar :=
   ⟨fun d => cal.business d && d != h, cal.canEnd, fun d hd => by
     simp only [Bool.and_eq_true] at hd; exact cal.business_canEnd d hd.1⟩
 
@@ -138,36 +134,39 @@ inductive OtherStatutes where
 `s055_a1` is § 542.055(a)(1), `s060_c` is § 542.060(c), and so on. A test is
 `true` when the insurer did what the subdivision requires. -/
 
-/-- How many of the `k` days `d, d+1, …, d+k-1` satisfy `p`. -/
-def countIn (p : Nat → Bool) : Day → Nat → Nat
+/-- How many of the `k` days from `d` on satisfy `p`. -/
+def countIn (p : Day → Bool) : Day → Nat → Nat
   | _, 0 => 0
-  | d, k + 1 => (if p d then 1 else 0) + countIn p (d + 1) k
+  | d, k + 1 => (if p d then 1 else 0) + countIn p (d.plus 1) k
 
 /-- "not later than the `n`th day after the date" `d`: the day of the event is
-not counted (§ 311.014(a)), so the last day is `d + n`; under § 311.014(b) day
-`a` is still in time if no day from `d + n` up to `a` (exclusive) is one a
+not counted (§ 311.014(a)), so the last day is `d.plus n`; under § 311.014(b) day
+`a` is still in time if no day from `d.plus n` up to `a` (exclusive) is one a
 period can end on. -/
-def byDay (cal : Calendar) (d n a : Day) : Bool := decide (countIn cal.canEnd (d + n) (a - (d + n)) = 0)
+def byDay (cal : Calendar) (d : Day) (n : Nat) (a : Day) : Bool :=
+  decide (countIn cal.canEnd (d.plus n) (daysBetween (d.plus n) a) = 0)
 
 /-- "not later than the `n`th business day after the date" `d`: fewer than `n`
 business days lie strictly between `d` and `a`. The last day is a business day,
 so § 311.014(b) never moves it. -/
-def byBusinessDay (cal : Calendar) (d n a : Day) : Bool :=
-  decide (countIn cal.business (d + 1) (a - (d + 1)) < n)
+def byBusinessDay (cal : Calendar) (d : Day) (n : Nat) (a : Day) : Bool :=
+  decide (countIn cal.business (d.plus 1) (daysBetween (d.plus 1) a) < n)
 
 /-- The `n`th business day after `d` as a date, walking forward at most `fuel`
 days; `none` if there are too few business days in reach. -/
 def nthBiz (cal : Calendar) : Nat → Day → Nat → Option Day
   | 0, _, _ => none
   | fuel + 1, d, n =>
-    if cal.business (d + 1) then (if n ≤ 1 then some (d + 1) else nthBiz cal fuel (d + 1) (n - 1))
-    else nthBiz cal fuel (d + 1) n
+    if cal.business (d.plus 1) then
+      (if n ≤ 1 then some (d.plus 1) else nthBiz cal fuel (d.plus 1) (n - 1))
+    else nthBiz cal fuel (d.plus 1) n
 
 /-- The first day from `l` on that a period can end on (§ 311.014(b)), walking
-at most `fuel` days. -/
+at most `fuel` days: `Day.rollPast`, but `none` where that would stop on a day no
+period can end on. -/
 def nextEnd (cal : Calendar) : Nat → Day → Option Day
   | 0, _ => none
-  | fuel + 1, l => if cal.canEnd l then some l else nextEnd cal fuel (l + 1)
+  | fuel + 1, l => if cal.canEnd l then some l else nextEnd cal fuel (l.plus 1)
 
 /-- § 542.055(a): "Not later than the 15th day or, if the insurer is an
 eligible surplus lines insurer, the 30th business day after the date an insurer
@@ -315,23 +314,23 @@ def interest (claim : Cents) (rate : Bps) (days : Nat) : Cents := claim * rate *
 /-- § 542.060(a): "interest on the amount of the claim at the rate of 18
 percent a year as damages". **A choice:** simple interest, as (c) says of
 itself; and the day it starts is an argument because (a) does not give one. -/
-def s060_a (claim : Cents) (start upTo : Day) : Cents := interest claim s060_a_rate (upTo - start)
+def s060_a (claim : Cents) (start upTo : Day) : Cents := interest claim s060_a_rate (daysBetween start upTo)
 
 /-- § 542.060(c): in an action under Chapter 542A, "simple interest ... each
 year" at the (c) rate, which "accrues beginning on the date the claim was
 required to be paid". **A choice:** that day counts and the day of payment
-does not, so `upTo - requiredToBePaid` days. (c) names "the holder of the
+does not, so the days are `daysBetween requiredToBePaid upTo`. (c) names "the holder of the
 policy" only; (a) adds "or the beneficiary making the claim". -/
 def s060_c (claim : Cents) (prime : Bps) (requiredToBePaid upTo : Day) : Cents :=
-  interest claim (s060_c_rate prime) (upTo - requiredToBePaid)
+  interest claim (s060_c_rate prime) (daysBetween requiredToBePaid upTo)
 
 /-- The last day for the decision under § 542.056: the end of the period of
 (a) or (b), and if a (d) notice was given (it can be as late as that day) the
 45th day after, each moved on by § 311.014(b) where it applies. -/
 def latestDecision (cal : Calendar) (fuel : Nat) (c : Claim) : Option Day :=
-  let base := if c.arsonBelieved then nextEnd cal fuel (c.allItemsReceived + 30)
+  let base := if c.arsonBelieved then nextEnd cal fuel (c.allItemsReceived.plus 30)
     else nthBiz cal fuel c.allItemsReceived 15
-  if c.extensionNotice.isSome then base.bind fun b => nextEnd cal fuel (b + 45) else base
+  if c.extensionNotice.isSome then base.bind fun b => nextEnd cal fuel (b.plus 45) else base
 
 /-- The last day §§ 542.056–542.057 allow for an unconditioned payment outside
 § 542.059: the 5th (or 20th) business day after the last day for the decision. -/
@@ -352,117 +351,150 @@ def cites : List (Code × String) :=
 
 /-! ### Counting days -/
 
-theorem countIn_le (p : Nat → Bool) (d k : Nat) : countIn p d k ≤ k := by
+/-- Two days with the same number are the same day. -/
+theorem day_ext {x y : Day} (h : x.n = y.n) : x = y := congrArg LawCore.Day.mk h
+
+theorem countIn_le (p : Day → Bool) (d : Day) (k : Nat) : countIn p d k ≤ k := by
   induction k generalizing d with
   | zero => simp [countIn]
-  | succ k ih => have := ih (d + 1); simp only [countIn]; split <;> omega
+  | succ k ih => have := ih (d.plus 1); simp only [countIn]; split <;> omega
 
-theorem countIn_mono (p q : Nat → Bool) (h : ∀ d, p d = true → q d = true) (d k : Nat) :
+theorem countIn_mono (p q : Day → Bool) (h : ∀ d, p d = true → q d = true) (d : Day) (k : Nat) :
     countIn p d k ≤ countIn q d k := by
   induction k generalizing d with
   | zero => simp [countIn]
   | succ k ih =>
-    have h₁ := ih (d + 1); have h₂ := h d; simp only [countIn]
+    have h₁ := ih (d.plus 1); have h₂ := h d; simp only [countIn]
     by_cases hp : p d = true
     · simp only [hp, h₂ hp, ite_true]; omega
     · simp only [hp, Bool.false_eq_true, ite_false]; split <;> omega
 
-theorem countIn_add (p : Nat → Bool) (d j k : Nat) :
-    countIn p d (j + k) = countIn p d j + countIn p (d + j) k := by
+theorem countIn_add (p : Day → Bool) (d : Day) (j k : Nat) :
+    countIn p d (j + k) = countIn p d j + countIn p (d.plus j) k := by
   induction j generalizing d with
-  | zero => simp [countIn]
+  | zero => simp [countIn, Day.plus]
   | succ j ih =>
-    have h := ih (d + 1)
-    rw [show j + 1 + k = (j + k) + 1 by omega, show d + (j + 1) = d + 1 + j by omega]
+    have h := ih (d.plus 1)
+    rw [show j + 1 + k = (j + k) + 1 by omega,
+      show d.plus (j + 1) = (d.plus 1).plus j from day_ext (by simp only [Day.plus]; omega)]
     simp only [countIn]; omega
 
 /-- Counting from a later day up to the same act never finds more days. -/
-theorem countIn_shrink (p : Nat → Bool) (d e a : Nat) (h : d ≤ e) :
-    countIn p e (a - e) ≤ countIn p d (a - d) := by
-  by_cases hae : a ≤ e
-  · rw [show a - e = 0 by omega]; simp [countIn]
-  · have h₁ := countIn_add p d (e - d) (a - e)
-    rw [show d + (e - d) = e by omega, show e - d + (a - e) = a - d by omega] at h₁
+theorem countIn_shrink (p : Day → Bool) (d e a : Day) (h : d ≤ e) :
+    countIn p e (daysBetween e a) ≤ countIn p d (daysBetween d a) := by
+  simp only [Day.le_def] at h
+  by_cases hae : a.n ≤ e.n
+  · rw [show daysBetween e a = 0 by simp only [daysBetween]; omega]; simp [countIn]
+  · have h₁ := countIn_add p d (daysBetween d e) (daysBetween e a)
+    rw [show d.plus (daysBetween d e) = e from
+        day_ext (by simp only [Day.plus, daysBetween]; omega),
+      show daysBetween d e + daysBetween e a = daysBetween d a by
+        simp only [daysBetween]; omega] at h₁
     omega
 
 /-- The `n`th business day after a day is a later day. -/
-theorem nthBiz_gt (cal : Calendar) (fuel d n x : Nat) (h : nthBiz cal fuel d n = some x) : d < x := by
+theorem nthBiz_gt (cal : Calendar) (fuel : Nat) (d : Day) (n : Nat) (x : Day)
+    (h : nthBiz cal fuel d n = some x) : d < x := by
   induction fuel generalizing d n with
   | zero => simp [nthBiz] at h
   | succ fuel ih =>
     simp only [nthBiz] at h
     repeat' split at h
-    · have : d + 1 = x := by simpa using h
-      omega
-    all_goals have := ih _ _ h; omega
+    · have : d.plus 1 = x := by simpa using h
+      rw [← this]; exact Nat.lt_succ_self _
+    all_goals exact Nat.lt_of_succ_lt (ih _ _ h)
 
 /-- **A deadline computed two ways agrees.** Walking forward to the `n`th
 business day, and counting the business days that lie before an act, give the
 same answer to "was it in time?". -/
-theorem nthBiz_is_the_deadline (cal : Calendar) (fuel d n x a : Nat) (hn : 1 ≤ n)
-    (h : nthBiz cal fuel d n = some x) : byBusinessDay cal d n a = true ↔ a ≤ x := by
+theorem nthBiz_is_the_deadline (cal : Calendar) (fuel : Nat) (d : Day) (n : Nat) (x a : Day)
+    (hn : 1 ≤ n) (h : nthBiz cal fuel d n = some x) :
+    byBusinessDay cal d n a = true ↔ a ≤ x := by
   induction fuel generalizing d n with
   | zero => simp [nthBiz] at h
   | succ fuel ih =>
     have hx := nthBiz_gt cal _ d n x h
     simp only [byBusinessDay, decide_eq_true_eq]
-    by_cases ha : a ≤ d + 1
-    · rw [show a - (d + 1) = 0 by omega]; simp only [countIn]; omega
-    · rw [show a - (d + 1) = (a - (d + 1 + 1)) + 1 by omega]
+    by_cases ha : a ≤ d.plus 1
+    · rw [show daysBetween (d.plus 1) a = 0 from Nat.sub_eq_zero_of_le ha]
+      exact ⟨fun _ => Nat.le_trans ha hx, fun _ => hn⟩
+    · have hlt : (d.plus 1).n < a.n := Nat.not_le.mp ha
+      rw [show daysBetween (d.plus 1) a = daysBetween ((d.plus 1).plus 1) a + 1 by
+        simp only [daysBetween, Day.plus] at *; omega]
       simp only [nthBiz] at h
       simp only [countIn]
       split at h
-      · split at h
-        · have : d + 1 = x := by simpa using h
-          simp_all; omega
-        · have := ih (d + 1) (n - 1) (by omega) h
+      · next hb =>
+        simp only [hb, ite_true]
+        split at h
+        · have hxe : d.plus 1 = x := by simpa using h
+          rw [← hxe]
+          exact ⟨fun h => by omega, fun h => absurd h ha⟩
+        · have := ih (d.plus 1) (n - 1) (by omega) h
           simp only [byBusinessDay, decide_eq_true_eq] at this
-          simp_all; omega
-      · have := ih (d + 1) n hn h
+          rw [← this]; omega
+      · next hb =>
+        have := ih (d.plus 1) n hn h
         simp only [byBusinessDay, decide_eq_true_eq] at this
-        simp_all
+        rw [← this]; simp only [hb, Bool.false_eq_true, ite_false]; omega
 
 /-- The same for § 311.014(b): the day `nextEnd` finds is the last timely day. -/
-theorem nextEnd_is_the_deadline (cal : Calendar) (fuel l x a : Nat)
-    (h : nextEnd cal fuel l = some x) : countIn cal.canEnd l (a - l) = 0 ↔ a ≤ x := by
+theorem nextEnd_is_the_deadline (cal : Calendar) (fuel : Nat) (l x a : Day)
+    (h : nextEnd cal fuel l = some x) :
+    countIn cal.canEnd l (daysBetween l a) = 0 ↔ a ≤ x := by
   induction fuel generalizing l a with
   | zero => simp [nextEnd] at h
   | succ fuel ih =>
+    have step : ¬ a ≤ l → daysBetween l a = daysBetween (l.plus 1) a + 1 := fun ha => by
+      have : l.n < a.n := Nat.not_le.mp ha
+      simp only [daysBetween, Day.plus]; omega
     simp only [nextEnd] at h
     split at h
-    · have : l = x := by simpa using h
+    · next hc =>
+      have : l = x := by simpa using h
       subst this
       by_cases ha : a ≤ l
-      · rw [show a - l = 0 by omega]; simp [countIn]; omega
-      · rw [show a - l = (a - l - 1) + 1 by omega]; simp only [countIn]; simp_all
-    · have hx := (ih (l + 1) (l + 1) h).mp (by simp [countIn])
+      · rw [show daysBetween l a = 0 from Nat.sub_eq_zero_of_le ha]; simp [countIn, ha]
+      · rw [step ha]; simp only [countIn, hc, ite_true]
+        exact ⟨fun h => by omega, fun h => absurd h ha⟩
+    · next hc =>
+      have hx := (ih (l.plus 1) (l.plus 1) h).mp (by simp [countIn, daysBetween])
       by_cases ha : a ≤ l
-      · rw [show a - l = 0 by omega]; simp [countIn]; omega
-      · rw [show a - l = (a - (l + 1)) + 1 by omega]; simp only [countIn]; simp_all
+      · rw [show daysBetween l a = 0 from Nat.sub_eq_zero_of_le ha]
+        simp only [countIn, true_iff]
+        exact Nat.le_trans ha (Nat.le_of_succ_le hx)
+      · rw [step ha, ← ih (l.plus 1) a h]
+        simp only [countIn, hc, Bool.false_eq_true, ite_false, Nat.zero_add]
 
 /-! ### Deadlines -/
 
 /-- § 542.055(a): on any calendar, an act in time for an ordinary insurer is in
 time for a surplus lines insurer. The 30th business day is never earlier than
 the 15th day, even after § 311.014(b) moves the 15th day. -/
-theorem surplus_lines_acknowledgment_never_earlier (cal : Calendar) (c : Claim) (a : Nat)
+theorem surplus_lines_acknowledgment_never_earlier (cal : Calendar) (c : Claim) (a : Day)
     (h : s055_a cal { c with surplusLines := false } a = true) :
     s055_a cal { c with surplusLines := true } a = true := by
   simp only [s055_a, byDay, byBusinessDay, decide_eq_true_eq, Bool.false_eq_true, ite_true,
     ite_false] at *
-  have h₁ := countIn_le cal.business (c.noticeOfClaim + 1) 14
-  have h₂ := countIn_le cal.business (c.noticeOfClaim + 1) (a - (c.noticeOfClaim + 1))
-  by_cases ha : a ≤ c.noticeOfClaim + 15
-  · omega
-  · have h₃ := countIn_add cal.business (c.noticeOfClaim + 1) 14 (a - (c.noticeOfClaim + 15))
-    have h₄ := countIn_mono _ _ cal.business_canEnd (c.noticeOfClaim + 15) (a - (c.noticeOfClaim + 15))
-    rw [show c.noticeOfClaim + 1 + 14 = c.noticeOfClaim + 15 by omega,
-      show 14 + (a - (c.noticeOfClaim + 15)) = a - (c.noticeOfClaim + 1) by omega] at h₃
+  have h₁ := countIn_le cal.business (c.noticeOfClaim.plus 1) 14
+  have h₂ := countIn_le cal.business (c.noticeOfClaim.plus 1)
+    (daysBetween (c.noticeOfClaim.plus 1) a)
+  by_cases ha : a.n ≤ c.noticeOfClaim.n + 15
+  · have : daysBetween (c.noticeOfClaim.plus 1) a ≤ 14 := by
+      simp only [daysBetween, Day.plus]; omega
+    omega
+  · have h₃ := countIn_add cal.business (c.noticeOfClaim.plus 1) 14
+      (daysBetween (c.noticeOfClaim.plus 15) a)
+    have h₄ := countIn_mono _ _ cal.business_canEnd (c.noticeOfClaim.plus 15)
+      (daysBetween (c.noticeOfClaim.plus 15) a)
+    rw [show (c.noticeOfClaim.plus 1).plus 14 = c.noticeOfClaim.plus 15 from rfl,
+      show 14 + daysBetween (c.noticeOfClaim.plus 15) a = daysBetween (c.noticeOfClaim.plus 1) a by
+        simp only [daysBetween, Day.plus]; omega] at h₃
     omega
 
 /-- § 542.057(c): likewise for payment, counted from the same day. The 20th
 business day is never earlier than the fifth. -/
-theorem surplus_lines_payment_never_earlier (cal : Calendar) (c : Claim) (t p : Nat)
+theorem surplus_lines_payment_never_earlier (cal : Calendar) (c : Claim) (t p : Day)
     (h : byBusinessDay cal t (s057_c { c with surplusLines := false }) p = true) :
     byBusinessDay cal t (s057_c { c with surplusLines := true }) p = true := by
   simp [s057_c, byBusinessDay] at *
@@ -474,7 +506,7 @@ condition, payment came no later than `latestPayment`: the 5th (20th) business
 day after the 15th business day (30th day, for arson) after all items were
 received, or after the 45th day past that if a (d) notice was given, with
 § 311.014(b) moving each calendar-day end off a weekend or legal holiday. -/
-theorem paid_by_latestPayment (cal : Calendar) (fuel : Nat) (c : Claim) (p x : Nat)
+theorem paid_by_latestPayment (cal : Calendar) (fuel : Nat) (c : Claim) (p x : Day)
     (h56 : s056 cal c = true) (h57 : s057 cal c = true) (hacc : c.accepted = true)
     (hcond : c.conditioned = false) (hp : c.paid = some p)
     (hx : latestPayment cal fuel c = some x) : p ≤ x := by
@@ -487,7 +519,7 @@ theorem paid_by_latestPayment (cal : Calendar) (fuel : Nat) (c : Claim) (p x : N
     have h₁ : byBusinessDay cal a (s057_c c) p = true := by
       simpa [s057, s057_start, hacc, hcond, hd, hp] using h57
     -- the period of (a) or (b) ends on a day `b`
-    have hbase : ∀ b, (if c.arsonBelieved then nextEnd cal fuel (c.allItemsReceived + 30)
+    have hbase : ∀ b, (if c.arsonBelieved then nextEnd cal fuel (c.allItemsReceived.plus 30)
         else nthBiz cal fuel c.allItemsReceived 15) = some b →
         ∀ y, s056_period cal c y = true → y ≤ b := by
       intro b hb y hy
@@ -508,51 +540,57 @@ theorem paid_by_latestPayment (cal : Calendar) (fuel : Nat) (c : Claim) (p x : N
       | some e =>
         simp only [he, Option.isSome_some, ite_true, Option.bind_eq_some_iff] at hl
         obtain ⟨b, hb, hlb⟩ := hl
-        have hbl := (nextEnd_is_the_deadline cal fuel _ l (b + 45) hlb).mp (by simp [countIn])
+        have hbl := (nextEnd_is_the_deadline cal fuel _ l (b.plus 45) hlb).mp
+          (by simp [countIn, daysBetween])
         simp only [s056_d, he, Option.any_some, Bool.and_eq_true, byDay, decide_eq_true_eq] at h56
         rcases h56.1 with h | ⟨h, h'⟩
-        · have := hbase b hb a h
-          omega
-        · have := countIn_shrink cal.canEnd (e + 45) (b + 45) a (by have := hbase b hb e h; omega)
+        · exact Nat.le_trans (Nat.le_trans (hbase b hb a h) (Nat.le_add_right _ 45)) hbl
+        · have := countIn_shrink cal.canEnd (e.plus 45) (b.plus 45) a
+            (Nat.add_le_add_right (hbase b hb e h) 45)
           exact (nextEnd_is_the_deadline cal fuel _ l a hlb).mp (by omega)
     exact (nthBiz_is_the_deadline cal fuel l _ x p hn hxl).mp
       (by
-        have := countIn_shrink cal.business (a + 1) (l + 1) p (by omega)
+        have := countIn_shrink cal.business (a.plus 1) (l.plus 1) p
+          (Nat.add_le_add_right hal 1)
         simp only [byBusinessDay, decide_eq_true_eq] at h₁ ⊢
         omega)
 
 /-- **The reading of § 542.058(a) not taken gives a different answer.** All
-items in on day 0 (a Monday, no holidays); reasons for more time given on day
-21, the 15th business day; acceptance on day 66, the 45th day after; payment on
-day 73, the fifth business day after that, which is exactly `latestPayment`.
-Every step meets §§ 542.055–542.057, and day 73 is "more than 60 days". On the
+items in on Monday, 2 March 2026 (holidays left out); reasons for more time given
+on 23 March, the 15th business day; acceptance on 7 May, the 45th day after;
+payment on 14 May, the fifth business day after that, which is exactly
+`latestPayment`. Every step meets §§ 542.055–542.057, and 14 May, the 73rd day, is
+"more than 60 days". On the
 reading taken (`otherStatutesReading`) the insurer complied; if 60 days were a
 ceiling it would be out of compliance for having used § 542.056(d) in full. -/
 theorem sixty_day_ceiling_reading_differs :
     ∃ c : Claim, s055 weekdays c = true ∧ s056 weekdays c = true ∧ s057 weekdays c = true ∧
       latestPayment weekdays 120 c = c.paid ∧
       s058 otherStatutesReading weekdays c = true ∧ s058 .outsideOnly weekdays c = false :=
-  ⟨{ noticeOfClaim := 0, acknowledged := some 1, investigationBegun := some 1,
-     itemsRequested := some 1, allItemsReceived := 0, extensionNotice := some 21,
-     decision := some 66, accepted := true, paid := some 73 }, by decide⟩
+  ⟨{ noticeOfClaim := date 2026 3 2, acknowledged := some (date 2026 3 3),
+     investigationBegun := some (date 2026 3 3), itemsRequested := some (date 2026 3 3),
+     allItemsReceived := date 2026 3 2, extensionNotice := some (date 2026 3 23),
+     decision := some (date 2026 5 7), accepted := true, paid := some (date 2026 5 14) },
+   by decide⟩
 
 /-- **"holiday recognized by this state" is not tied to a list.** Items in on
-day 0, written decision on day 22. With no holidays the 15th business day was
-day 21 and the decision is late; if day 4, a Friday, is a holiday (Good Friday
+Monday, 22 March 2027, written decision on 13 April. With no holidays the 15th
+business day was 12 April and the decision is late; if 26 March is a holiday (Good Friday
 is an "optional holiday" in Government Code § 662.003(c) and not a "legal
 holiday" under § 662.021), the decision is in time. -/
 theorem holiday_list_matters :
-    ∃ c : Claim, s056 weekdays c = false ∧ s056 (withHoliday weekdays 4) c = true :=
-  ⟨{ noticeOfClaim := 0, allItemsReceived := 0, decision := some 22, accepted := true }, by decide⟩
+    ∃ c : Claim, s056 weekdays c = false ∧ s056 (withHoliday weekdays (date 2027 3 26)) c = true :=
+  ⟨{ noticeOfClaim := date 2027 3 22, allItemsReceived := date 2027 3 22,
+     decision := some (date 2027 4 13), accepted := true }, by decide⟩
 
-/-- **§ 542.056(c) and a rejection in the extended period.** A rejection on day
-60, after a timely (d) notice, that gives no reasons: in breach if (c) reaches
+/-- **§ 542.056(c) and a rejection in the extended period.** A rejection on
+1 May 2026, the 60th day, after a timely (d) notice, that gives no reasons: in breach if (c) reaches
 it (the reading `s056_c` takes), not in breach on the bare words of (c). -/
 theorem reasons_in_the_extension_turn_on_reading :
-    ∃ c : Claim, s056_d weekdays c 60 = true ∧ c.decision = some 60 ∧
+    ∃ c : Claim, s056_d weekdays c (date 2026 5 1) = true ∧ c.decision = some (date 2026 5 1) ∧
       s056_c c = false ∧ s056_c_literal weekdays c = true :=
-  ⟨{ noticeOfClaim := 0, allItemsReceived := 0, extensionNotice := some 21, decision := some 60 },
-   by decide⟩
+  ⟨{ noticeOfClaim := date 2026 3 2, allItemsReceived := date 2026 3 2,
+     extensionNotice := some (date 2026 3 23), decision := some (date 2026 5 1) }, by decide⟩
 
 /-- **Any non-compliance triggers § 542.060.** An acknowledgment one day late,
 then a decision and payment in time on either reading of § 542.058(a): the
@@ -563,9 +601,10 @@ theorem late_acknowledgment_alone_triggers_060 :
       s058 .thisSubchapterCounts weekdays c = true ∧ s058 .outsideOnly weekdays c = true ∧
       s060_applies .thisSubchapterCounts weekdays c = true ∧
       s060_applies .outsideOnly weekdays c = true :=
-  ⟨{ noticeOfClaim := 0, acknowledged := some 16, investigationBegun := some 1,
-     itemsRequested := some 1, allItemsReceived := 7, decision := some 28, accepted := true,
-     paid := some 35 }, by decide⟩
+  ⟨{ noticeOfClaim := date 2026 3 2, acknowledged := some (date 2026 3 18),
+     investigationBegun := some (date 2026 3 3), itemsRequested := some (date 2026 3 3),
+     allItemsReceived := date 2026 3 9, decision := some (date 2026 3 30), accepted := true,
+     paid := some (date 2026 4 6) }, by decide⟩
 
 /-! ### Interest -/
 
@@ -603,35 +642,43 @@ theorem interest_splits_within_a_cent (claim rate d₁ d₂ : Nat) :
   rw [Nat.mul_add]
   exact key _ _
 
-/-! ### Worked cases (day 0 is a Monday, no holidays) -/
+/-! ### Worked cases (from Monday, 2 March 2026, holidays left out) -/
 
--- § 542.055(a): day 15 is in time, day 16 is not; a surplus lines insurer has until day 42.
-example : s055_a weekdays { noticeOfClaim := 0, allItemsReceived := 0 } 15 = true := by decide
-example : s055_a weekdays { noticeOfClaim := 0, allItemsReceived := 0 } 16 = false := by decide
-example : nthBiz weekdays 60 0 30 = some 42 := by decide
--- § 311.014(b): notice on day 5 makes the 15th day day 20, a Sunday, so an act on
--- Monday, day 21, is in time and one on day 22 is not.
-example : s055_a weekdays { noticeOfClaim := 5, allItemsReceived := 0 } 21 = true := by decide
-example : s055_a weekdays { noticeOfClaim := 5, allItemsReceived := 0 } 22 = false := by decide
--- Latest payment: day 28. For a surplus lines insurer, with arson and a (d) notice:
--- the decision may come on day 77 (day 75 is a Saturday), so payment by day 105.
-example : latestPayment weekdays 120 { noticeOfClaim := 0, allItemsReceived := 0 } = some 28 := by
+/-- Notice of the claim and all items in on 2 March 2026. -/
+def inOn2March : Claim := { noticeOfClaim := date 2026 3 2, allItemsReceived := date 2026 3 2 }
+
+-- § 542.055(a): the 15th day, 17 March, is in time, the 16th is not; a surplus lines
+-- insurer has until 13 April.
+example : s055_a weekdays inOn2March (date 2026 3 17) = true := by decide
+example : s055_a weekdays inOn2March (date 2026 3 18) = false := by decide
+example : nthBiz weekdays 60 (date 2026 3 2) 30 = some (date 2026 4 13) := by decide
+-- § 311.014(b): notice on 7 March makes the 15th day 22 March, a Sunday, so an act on
+-- Monday, 23 March, is in time and one on the 24th is not.
+example : s055_a weekdays { inOn2March with noticeOfClaim := date 2026 3 7 } (date 2026 3 23)
+    = true := by decide
+example : s055_a weekdays { inOn2March with noticeOfClaim := date 2026 3 7 } (date 2026 3 24)
+    = false := by decide
+-- Latest payment: 30 March. For a surplus lines insurer, with arson and a (d) notice:
+-- the decision may come on 18 May (the 16th is a Saturday), so payment by 15 June.
+example : latestPayment weekdays 120 inOn2March = some (date 2026 3 30) := by
   decide
 example : latestPayment weekdays 120
-    { noticeOfClaim := 0, allItemsReceived := 0, arsonBelieved := true, extensionNotice := some 30,
-      surplusLines := true } = some 105 := by decide
--- § 542.058(c): day 90 is a Sunday, so a life insurer may interplead on Monday, day 91.
+    { inOn2March with arsonBelieved := true, extensionNotice := some (date 2026 4 1),
+                      surplusLines := true } = some (date 2026 6 15) := by decide
+-- § 542.058(c): the 90th day, 31 May, is a Sunday, so a life insurer may interplead on
+-- Monday, 1 June.
 example : s058 .outsideOnly weekdays
-    { noticeOfClaim := 0, allItemsReceived := 0, lifeAdverseClaim := true, interpleaded := some 91 }
+    { inOn2March with lifeAdverseClaim := true, interpleaded := some (date 2026 6 1) }
     = true := by decide
--- § 542.060(a) names no start day. On a $50,000 claim paid on day 100, interest
--- from day 15 (a missed acknowledgment) is $2,095.89; from day 60 (§ 542.058(a)) $986.30.
-example : s060_a 50_000_00 15 100 = 2_095_89 ∧ s060_a 50_000_00 60 100 = 986_30 := by decide
+-- § 542.060(a) names no start day. On a $50,000 claim paid on the 100th day, 10 June, interest
+-- from the 15th (a missed acknowledgment) is $2,095.89; from the 60th (§ 542.058(a)) $986.30.
+example : s060_a 50_000_00 (date 2026 3 17) (date 2026 6 10) = 2_095_89 ∧
+    s060_a 50_000_00 (date 2026 5 1) (date 2026 6 10) = 986_30 := by decide
 -- § 542.060: one year late on $100,000 is $18,000 under (a); under (c) it is
 -- $12,500 at a 7.5 percent prime rate and $19,000 at a 14 percent prime rate.
-example : s060_a 100_000_00 0 365 = 18_000_00 := by decide
-example : s060_c 100_000_00 750 0 365 = 12_500_00 := by decide
-example : s060_c 100_000_00 1400 0 365 = 19_000_00 := by decide
+example : s060_a 100_000_00 (date 2026 3 2) (date 2027 3 2) = 18_000_00 := by decide
+example : s060_c 100_000_00 750 (date 2026 3 2) (date 2027 3 2) = 12_500_00 := by decide
+example : s060_c 100_000_00 1400 (date 2026 3 2) (date 2027 3 2) = 19_000_00 := by decide
 
 namespace CaseLaw
 
@@ -708,8 +755,8 @@ def accrualDayCount : OpenQuestion where
   sections := [(.IN, "542.060")]
   question := "Under § 542.060(c), interest \"accrues beginning on the date the claim was required \
     to be paid\": does that day count, and does the day of payment?"
-  assumed := "The required day counts and the day of payment does not: `upTo - requiredToBePaid` \
-    days (`s060_c`)."
+  assumed := "The required day counts and the day of payment does not: \
+    `daysBetween requiredToBePaid upTo` days (`s060_c`)."
 
 theorem holidayRecognizedByState_settled : Settled holidayRecognizedByState := sorry
 theorem anyInvestigation_settled : Settled anyInvestigation := sorry

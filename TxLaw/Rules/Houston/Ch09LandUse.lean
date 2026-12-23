@@ -322,8 +322,8 @@ concurring vote of four members ... shall be necessary" to reverse the director,
 decide for an applicant, or grant a variance. Five members. -/
 def boardActs (present concurring : Nat) : Bool := 4 ≤ present && 4 ≤ concurring && concurring ≤ present
 
-/-- § 9-373(c): a new meeting schedule takes effect "not less than ten days after
-publication ... for three consecutive days". Days after the last publication. -/
+/-- § 9-373(c): a new meeting schedule's effective date "shall not be less than ten
+days after publication ... for three consecutive days". Days after the last publication. -/
 def scheduleEffective (publicationDays daysAfter : Nat) : Bool := 3 ≤ publicationDays && 10 ≤ daysAfter
 
 /-- § 9-387(g): appeal to council "within ten days from the date the written

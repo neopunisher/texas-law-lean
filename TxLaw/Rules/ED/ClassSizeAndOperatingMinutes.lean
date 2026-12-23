@@ -163,8 +163,9 @@ def op_e (y : OperationYear) : Bool := y.adaUnder48005j
 /-- § 25.081(f): the commissioner may cut funding "if the district operates on
 a calendar that provides fewer minutes of operation than required under
 Subsection (a)". **A choice:** the minutes "required under Subsection (a)" are
-read as the 75,600, matching how (b), (g) and § 25.0815(a) use "fewer ... than
-required under (a)". The other reading is `op_fNet`. -/
+read as the 75,600, matching how (b) and (g) use "fewer than the number of
+minutes required under Subsection (a)" and § 25.0815(a) "fewer minutes ... than
+required under Section 25.081(a)". The other reading is `op_fNet`. -/
 def op_f (y : OperationYear) : Bool := y.calendarMinutes < minMinutes
 
 /-- § 25.081(f), the other reading: (a) opens "Except as authorized under ...
@@ -300,7 +301,7 @@ def cs_eByCases (y : SchoolYear) (firstExceed : Nat) : Nat :=
 def cites : List (Code × String) :=
   [(.ED, "25.081"), (.ED, "25.112"), (.ED, "25.0815"), (.ED, "25.084"),
    (.ED, "29.0821"), (.ED, "48.005"), (.ED, "25.0811"), (.ED, "25.0812"),
-   (.ED, "25.113")]
+   (.ED, "25.113"), (.ED, "39A.002")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites

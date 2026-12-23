@@ -13,23 +13,16 @@ definitions from § 53.001. Written from the official text as downloaded
 (current through 2025).
 
 Most deadlines are "the 15th day of the Nth month after" a month, so a date's
-month is what counts (`Date.monthIdx`, months since year 0). The retainage
-notice counts days ("the 30th day after the date"), so days are stepped one at
-a time through a Gregorian calendar (`next`, `addDays`).
-
-Dates here are year, month and day (`Date`), not `TxLaw.Rules.Day`s: the
-statements below about every date (`residential_never_later`,
-`retainage_notice_before_affidavit_on_termination`, `anniv_mono`,
-`extension_at_most_one_more_year`) are proved on that form, by the month index
-and by stepping days. Month lengths, weekdays and holidays are
-`TxLaw.Rules.Core`'s (`daysInMonth`, `Date.toDay`, `Holidays`).
+month is what counts, and dates here are year, month and day (Core's `Date`,
+with `Date.monthIndex`, months since year 0). The retainage notice counts days
+("the 30th day after the date": `Date.plusDays`).
 
 Stated as theorems rather than settled quietly:
 * § 53.052(c) and (d) give two deadlines to a residential retainage claimant
   (`c_and_d_give_two_deadlines`); `S052.derivative` takes (d).
 * § 53.057(a)'s "to the extent ... not included wholly or partly" reads two
   ways (`retainage_notice_readings_differ`).
-* The anniversary of February 29 in a year without one (`anniv`).
+* The anniversary of February 29 in a year without one (`S158.a`).
 
 Read from the text, not left open: § 53.003(e) moves "the last day a claimant
 may file" and so the § 53.158(a) suit deadline
@@ -47,68 +40,15 @@ namespace TxLaw.Rules.PR.MechanicsLienDeadlines
 
 /-! ## 1. Types -/
 
-/-! ### Calendar: arithmetic the deadlines need, not law -/
-
-/-- A calendar date. Month 1–12, day 1–31 (see `Date.valid`). -/
-structure Date where
-  year : Nat
-  month : Nat
-  day : Nat
-  deriving DecidableEq, Repr
-
-/-- The same day as a `Day`: for the weekday, and for a case's holidays. -/
-def Date.toDay (d : Date) : Day := date d.year d.month d.day
-
-def Date.valid (d : Date) : Bool :=
-  1 ≤ d.month && d.month ≤ 12 && 1 ≤ d.day && d.day ≤ daysInMonth d.year d.month
-
-/-- Months since January of year 0: what "the month in which" a thing happened picks out. -/
-def Date.monthIdx (d : Date) : Nat := d.year * 12 + (d.month - 1)
-
-/-- Strictly earlier, in calendar order. -/
-def Date.lt (a b : Date) : Bool :=
-  a.year < b.year || (a.year == b.year && (a.month < b.month || (a.month == b.month && a.day < b.day)))
-
-/-- On or before. -/
-def Date.le (a b : Date) : Bool :=
-  a.year < b.year || (a.year == b.year && (a.month < b.month || (a.month == b.month && a.day ≤ b.day)))
-
-def earlier (a b : Date) : Date := if a.le b then a else b
-def later (a b : Date) : Date := if a.le b then b else a
-
 /-- The 15th day of the month with index `mi`. -/
 def fifteenth (mi : Nat) : Date := ⟨mi / 12, mi % 12 + 1, 15⟩
 
 /-- "the 15th day of the `n`th month after the month in which" `d` falls. -/
-def fifteenthAfter (n : Nat) (d : Date) : Date := fifteenth (d.monthIdx + n)
-
-/-- The next calendar day. -/
-def next (d : Date) : Date :=
-  if d.day < daysInMonth d.year d.month then { d with day := d.day + 1 }
-  else if d.month < 12 then ⟨d.year, d.month + 1, 1⟩
-  else ⟨d.year + 1, 1, 1⟩
-
-/-- "the `n`th day after the date" `d`. -/
-def addDays (d : Date) : Nat → Date
-  | 0 => d
-  | n + 1 => next (addDays d n)
-
-/-- The `k`th anniversary of `d`. **A choice:** the anniversary of February 29
-in a year without one is February 28. If an anniversary is a count of `12 * k`
-months from `d`, Gov't Code § 311.014(c) (applied to this code by Prop. Code
-§ 1.002) ends it on "the last day of that month", February 28; § 53.158 does
-not say whether it is such a count (see `CaseLaw.leapDayAnniversary`). -/
-def anniv (k : Nat) (d : Date) : Date :=
-  ⟨d.year + k, d.month, min d.day (daysInMonth (d.year + k) d.month)⟩
+def fifteenthAfter (n : Nat) (d : Date) : Date := fifteenth (d.monthIndex + n)
 
 /-- "a Saturday, Sunday, or legal holiday" (§ 53.003(e)). Which days are legal
 holidays the section does not list; a parameter (`Holidays`). -/
-def closed (hol : Holidays) (d : Date) : Bool := isWeekend d.toDay || hol d.toDay
-
-/-- Step forward past closed days, at most `fuel` of them. -/
-def rollForward (hol : Holidays) : Nat → Date → Date
-  | 0, d => d
-  | n + 1, d => if closed hol d then rollForward hol n (next d) else d
+def closed (hol : Holidays) (d : Day) : Bool := isWeekend d || hol d
 
 /-! ### Facts the sections ask about -/
 
@@ -190,7 +130,7 @@ namespace S003
 /-- § 53.003(e): if "the deadline or the last day of the period is a Saturday,
 Sunday, or legal holiday, the period is extended to include the next day" that
 is not. Fourteen closed days in a row are assumed not to occur. -/
-def e (hol : Holidays) (d : Date) : Date := rollForward hol 14 d
+def e (hol : Holidays) (d : Date) : Date := Date.ofDay (d.toDay.rollPast (closed hol) 14)
 end S003
 
 namespace S052
@@ -204,7 +144,7 @@ def a (f : OriginalFacts) : Date :=
 
 /-- (b), (c): "the later of" the last-labor month and the fabricated-materials month. -/
 def trigger (f : DerivFacts) : Nat :=
-  max f.lastLabor.monthIdx ((f.fabDue.map Date.monthIdx).getD 0)
+  max f.lastLabor.monthIndex ((f.fabDue.map Date.monthIndex).getD 0)
 /-- (b): "the 15th day of the fourth month after the later of" -/
 def b (f : DerivFacts) : Date := fifteenth (trigger f + 4)
 /-- (c): residential, "the 15th day of the third month after the later of" -/
@@ -253,18 +193,18 @@ def aWhollyOrPartly (r : RetainageFacts) : Cents :=
   if r.providesRetainage && r.includedIn056 == 0 then r.claimed else 0
 /-- (a-1)(1): "the 30th day after the date the claimant's contract is completed,
 terminated, or abandoned" -/
-def a1_1 (r : RetainageFacts) : Date := addDays r.claimantContractEnded 30
+def a1_1 (r : RetainageFacts) : Date := r.claimantContractEnded.plusDays 30
 /-- (a-1)(2): "the 30th day after the date the original contract is terminated
 or abandoned"; no date when it was not. -/
 def a1_2 (r : RetainageFacts) : Option Date :=
-  r.originalTerminatedOrAbandoned.map (addDays · 30)
+  r.originalTerminatedOrAbandoned.map (·.plusDays 30)
 /-- (a-1): "not later than the earlier of" (1) and (2). When (2) names no date,
 (1) alone is the deadline. If the original contract was completed, (2) is
 never triggered. If it had not ended when the claimant's contract did, a later
 termination or abandonment gives a (2) date after the (1) date, so (1) governs
 either way. -/
 def a1 (r : RetainageFacts) : Date :=
-  match a1_2 r with | none => a1_1 r | some t => earlier (a1_1 r) t
+  match a1_2 r with | none => a1_1 r | some t => (a1_1 r).earlier t
 end S057
 
 namespace S158
@@ -275,15 +215,20 @@ affidavit is such an action, so on the moved day the claimant still may file;
 "under Section 53.052" says which affidavit, not which date. -/
 def lastFilingDay (hol : Holidays) (deadline052 : Date) : Date := S003.e hol deadline052
 /-- (a): "not later than the first anniversary of the last day a claimant may
-file the lien affidavit", before § 53.003(e) is applied to the anniversary. -/
-def a (s : SuitFacts) : Date := anniv 1 s.lastFilingDay
+file the lien affidavit", before § 53.003(e) is applied to the anniversary.
+**A choice:** the anniversary of February 29 in a year without one is February
+28 (`Date.plusYears`). If an anniversary is a count of 12 months a year, Gov't
+Code § 311.014(c) (applied to this code by Prop. Code § 1.002) ends it on "the
+last day of that month", February 28; § 53.158 does not say whether it is such
+a count (see `CaseLaw.leapDayAnniversary`). -/
+def a (s : SuitFacts) : Date := s.lastFilingDay.plusYears 1
 /-- (a) with § 53.003(e): bringing suit is an "action required under this
 chapter", so a suit deadline on a Saturday, Sunday or legal holiday moves to the
 next day that is not. This is the last day of "the limitations period
 established under Subsection (a)". -/
 def aDue (hol : Holidays) (s : SuitFacts) : Date := S003.e hol (a s)
 /-- (a-2): the cap, "the second anniversary of the date the claimant filed the lien affidavit". -/
-def a2cap (s : SuitFacts) : Date := anniv 2 s.filedOn
+def a2cap (s : SuitFacts) : Date := s.filedOn.plusYears 2
 /-- (a-2): does the agreement extend the period? It must be "a written
 agreement with the then-current record owner" entered "before the expiration of
 the limitations period established under Subsection (a)", read as on or before
@@ -297,7 +242,7 @@ it, so the (a) date stands (`extension_cannot_shorten`). This is the plain
 meaning of "extended", not a gap. -/
 def period (hol : Holidays) (s : SuitFacts) : Date :=
   match s.agreement with
-  | some g => if a2ok hol s g then later (a s) (earlier g.extendsTo (a2cap s)) else a s
+  | some g => if a2ok hol s g then (a s).later (g.extendsTo.earlier (a2cap s)) else a s
   | none => a s
 /-- The suit deadline, (a) or (a-2), moved by § 53.003(e) if it falls on a
 Saturday, Sunday or legal holiday. -/
@@ -316,118 +261,58 @@ def cites : List (Code × String) :=
 
 /-! ### Calendar facts used below -/
 
-theorem Date.lt_iff (a b : Date) : a.lt b = true ↔
-    (a.year < b.year ∨ a.year = b.year ∧ (a.month < b.month ∨ a.month = b.month ∧ a.day < b.day)) := by
-  simp [Date.lt]
-
-theorem Date.le_iff (a b : Date) : a.le b = true ↔
-    (a.year < b.year ∨ a.year = b.year ∧ (a.month < b.month ∨ a.month = b.month ∧ a.day ≤ b.day)) := by
-  simp [Date.le]
-
-theorem Date.valid_iff (d : Date) : d.valid = true ↔
-    1 ≤ d.month ∧ d.month ≤ 12 ∧ 1 ≤ d.day ∧ d.day ≤ daysInMonth d.year d.month := by
-  simp [Date.valid, and_assoc]
-
 theorem fifteenth_lt {i j : Nat} (h : i < j) : (fifteenth i).lt (fifteenth j) = true := by
   rw [Date.lt_iff]; simp only [fifteenth]; omega
-
-theorem le_trans' {a b c : Date} (h₁ : a.le b = true) (h₂ : b.le c = true) : a.le c = true := by
-  simp only [Date.le_iff] at *; omega
 
 theorem le_lt_trans {a b c : Date} (h₁ : a.le b = true) (h₂ : b.lt c = true) : a.lt c = true := by
   simp only [Date.le_iff, Date.lt_iff] at *; omega
 
-theorem earlier_le_right (a b : Date) : (earlier a b).le b = true := by
-  unfold earlier; split
+theorem earlier_le_right (a b : Date) : (a.earlier b).le b = true := by
+  unfold Date.earlier; split
   · assumption
-  · simp [Date.le_iff]
+  · exact Date.le_refl b
 
 theorem later_le {a b c : Date} (ha : a.le c = true) (hb : b.le c = true) :
-    (later a b).le c = true := by
-  unfold later; split <;> assumption
+    (a.later b).le c = true := by
+  unfold Date.later; split <;> assumption
 
-theorem daysIn_bounds (y m : Nat) : 28 ≤ daysInMonth y m ∧ daysInMonth y m ≤ 31 := by
-  unfold daysInMonth; split <;> (try split) <;> omega
-
-/-- Anniversaries keep calendar order. -/
-theorem anniv_mono (k : Nat) {a b : Date} (h : a.le b = true) : (anniv k a).le (anniv k b) = true := by
-  obtain ⟨y₁, m₁, d₁⟩ := a
-  obtain ⟨y₂, m₂, d₂⟩ := b
-  rw [Date.le_iff] at *
-  simp only [anniv] at *
-  rcases h with h | ⟨rfl, h | ⟨rfl, h⟩⟩
-  · omega
-  · omega
-  · right; refine ⟨rfl, Or.inr ⟨rfl, ?_⟩⟩; omega
-
-/-- Days in the month with index `mi`. -/
-def dimIdx (mi : Nat) : Nat := daysInMonth (mi / 12) (mi % 12 + 1)
-
-/-- Proof device, never evaluated: days from year 0 to the first of month `mi`. -/
-def firstDay : Nat → Nat
-  | 0 => 0
-  | m + 1 => firstDay m + dimIdx m
-
-theorem firstDay_grows (m k : Nat) : firstDay m + 28 * k ≤ firstDay (m + k) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [← Nat.add_assoc]; simp only [firstDay]
-    have := (daysIn_bounds ((m + k) / 12) ((m + k) % 12 + 1)).1
-    simp only [dimIdx]; omega
-
-/-- A day's position on the calendar line. -/
-def phi (d : Date) : Nat := firstDay d.monthIdx + d.day
-
-theorem next_step (e : Date) (h : e.valid = true) :
-    (next e).valid = true ∧ phi (next e) = phi e + 1 := by
-  obtain ⟨y, m, d⟩ := e
-  rw [Date.valid_iff] at h
-  dsimp only at h
-  obtain ⟨h1, h2, h3, h4⟩ := h
-  unfold next
-  dsimp only
-  rw [Date.valid_iff]
-  have hq : (y * 12 + (m - 1)) / 12 = y := by omega
-  have hr : (y * 12 + (m - 1)) % 12 + 1 = m := by omega
-  split
-  · simp only [phi, Date.monthIdx]; omega
-  · have hb := daysIn_bounds y (m + 1)
-    have hb1 := daysIn_bounds (y + 1) 1
-    split
-    · simp only [phi, Date.monthIdx]
-      refine ⟨by omega, ?_⟩
-      have hi : y * 12 + (m + 1 - 1) = (y * 12 + (m - 1)) + 1 := by omega
-      rw [hi]; simp only [firstDay, dimIdx, hq, hr]; omega
-    · simp only [phi, Date.monthIdx]
-      refine ⟨by omega, ?_⟩
-      have hm : m = 12 := by omega
-      subst hm
-      have hi : (y + 1) * 12 + (1 - 1) = (y * 12 + (12 - 1)) + 1 := by omega
-      rw [hi]; simp only [firstDay, dimIdx, hq, hr]; omega
-
-theorem addDays_step (d : Date) (h : d.valid = true) (k : Nat) :
-    (addDays d k).valid = true ∧ phi (addDays d k) = phi d + k := by
-  induction k with
-  | zero => exact ⟨h, rfl⟩
-  | succ k ih =>
-    have := next_step _ ih.1
-    exact ⟨this.1, by simp only [addDays]; omega⟩
+theorem plusDays_succ (d : Date) (k : Nat) : d.plusDays (k + 1) = (d.plusDays k).next := by
+  induction k generalizing d with
+  | zero => rfl
+  | succ k ih => rw [Date.plusDays, ih]; rfl
 
 /-- Thirty days after any day of a month fall no later than two months on. -/
-theorem addDays30_month (d : Date) (h : d.valid = true) :
-    (addDays d 30).monthIdx ≤ d.monthIdx + 2 := by
-  have ⟨hv, hp⟩ := addDays_step d h 30
-  generalize addDays d 30 = e at hv hp
-  rw [Date.valid_iff] at h hv
-  simp only [phi] at hp
-  apply Classical.byContradiction; intro hlt
-  have g1 := firstDay_grows d.monthIdx 3
-  have g2 := firstDay_grows (d.monthIdx + 3) (e.monthIdx - (d.monthIdx + 3))
-  have he : d.monthIdx + 3 + (e.monthIdx - (d.monthIdx + 3)) = e.monthIdx := by omega
-  rw [he] at g2
-  have hb := daysIn_bounds d.year d.month
-  omega
+theorem plusDays30_month (d : Date) (h : d.valid = true) :
+    (d.plusDays 30).valid = true ∧ (d.plusDays 30).monthIndex ≤ d.monthIndex + 2 := by
+  -- after `k` days: the same month, the next, or the first days of the one after
+  have key : ∀ k ≤ 30, (d.plusDays k).valid = true ∧
+      ((d.plusDays k).monthIndex = d.monthIndex ∧ (d.plusDays k).day = d.day + k ∨
+       (d.plusDays k).monthIndex = d.monthIndex + 1 ∧
+         (d.plusDays k).day + daysInMonth d.year d.month = d.day + k ∨
+       (d.plusDays k).monthIndex = d.monthIndex + 2 ∧
+         (d.plusDays k).day + 28 + daysInMonth d.year d.month ≤ d.day + k) := by
+    intro k hk
+    induction k with
+    | zero => exact ⟨h, Or.inl ⟨rfl, rfl⟩⟩
+    | succ k ih =>
+      obtain ⟨v, ih⟩ := ih (by omega)
+      rw [plusDays_succ]
+      refine ⟨Date.next_valid v, ?_⟩
+      generalize d.plusDays k = e at v ih ⊢
+      rw [Date.valid_iff] at v h
+      have hb := daysInMonth_bounds e.year e.month
+      have hd := daysInMonth_bounds d.year d.month
+      have same : e.monthIndex = d.monthIndex → daysInMonth e.year e.month = daysInMonth d.year d.month := by
+        intro hm
+        simp only [Date.monthIndex] at hm
+        rw [show e.year = d.year by omega, show e.month = d.month by omega]
+      unfold Date.next
+      simp only [Date.monthIndex] at *
+      split
+      · simp only; omega
+      · split <;> simp only <;> omega
+  obtain ⟨v, hk⟩ := key 30 (Nat.le_refl _)
+  exact ⟨v, by omega⟩
 
 /-! ### What the sections say -/
 
@@ -447,7 +332,7 @@ claimant provided labor or materials up to the last, the § 53.056 notice for
 that month is due strictly before the § 53.052(b) or (c) affidavit, on either
 kind of project (claims other than retainage). -/
 theorem notice_precedes_affidavit (f : DerivFacts) (m : Date) (hr : f.retainage = false)
-    (hm : m.monthIdx ≤ S052.trigger f) :
+    (hm : m.monthIndex ≤ S052.trigger f) :
     (S056.a1 f.project m).lt (S052.derivative f) = true := by
   cases hp : f.project <;>
     simp only [S052.derivative, S052.dApplies, S052.cApplies, hr, hp, S056.a1, S056.a1_1,
@@ -457,7 +342,7 @@ theorem notice_precedes_affidavit (f : DerivFacts) (m : Date) (hr : f.retainage 
 contract is completed, the retainage affidavit under (d) is due a month before
 an affidavit under (b) would be. -/
 theorem retainage_affidavit_sooner (f : DerivFacts) (hf : f.fabDue = none)
-    (h : f.lastLabor.monthIdx = f.originalEnded.monthIdx) : (S052.d f).lt (S052.b f) = true := by
+    (h : f.lastLabor.monthIndex = f.originalEnded.monthIndex) : (S052.d f).lt (S052.b f) = true := by
   simp only [S052.d, S052.b, S052.trigger, fifteenthAfter, hf, Option.map_none, Option.getD_none, h]
   exact fifteenth_lt (by omega)
 
@@ -476,7 +361,7 @@ theorem c_and_d_give_two_deadlines :
 /-- **The retainage notice comes first.** When the original contract is
 terminated or abandoned on a day `t`, the § 53.057(a-1) notice deadline falls
 before the § 53.052(d) affidavit deadline counted from the same day, whatever
-the claimant's own contract dates. Rests on `addDays30_month`. (When the
+the claimant's own contract dates. Rests on `plusDays30_month`. (When the
 original contract is completed instead, (a-1)(2) names no date and the notice
 turns on the claimant's own contract alone.) -/
 theorem retainage_notice_before_affidavit_on_termination (r : RetainageFacts) (f : DerivFacts)
@@ -484,12 +369,11 @@ theorem retainage_notice_before_affidavit_on_termination (r : RetainageFacts) (f
     (hv : t.valid = true) : (S057.a1 r).lt (S052.d f) = true := by
   simp only [S057.a1, S057.a1_2, ht, Option.map_some, S052.d, hf, fifteenthAfter]
   apply le_lt_trans (earlier_le_right _ _)
-  have hm := addDays30_month t hv
-  have hv' := (addDays_step t hv 30).1
-  generalize addDays t 30 = e at hm hv'
+  obtain ⟨hv', hm⟩ := plusDays30_month t hv
+  generalize t.plusDays 30 = e at hm hv'
   rw [Date.valid_iff] at hv'
   rw [Date.lt_iff]
-  simp only [fifteenth, Date.monthIdx] at *
+  simp only [fifteenth, Date.monthIndex] at *
   omega
 
 /-- **§ 53.057(a) reads two ways.** $10,000 of retainage, $4,000 of it in a
@@ -507,13 +391,13 @@ anniversary of the last filing day. Rests on the filing being on or before the
 last filing day (`hF`), which § 53.052 requires but the structure does not. -/
 theorem extension_at_most_one_more_year (hol : Holidays) (s : SuitFacts)
     (hF : s.filedOn.le s.lastFilingDay = true) :
-    (S158.period hol s).le (anniv 2 s.lastFilingDay) = true := by
-  have base : (S158.a s).le (anniv 2 s.lastFilingDay) = true := by
-    simp [S158.a, anniv, Date.le]
+    (S158.period hol s).le (s.lastFilingDay.plusYears 2) = true := by
+  have base : (S158.a s).le (s.lastFilingDay.plusYears 2) = true := by
+    exact Date.plusYears_mono (by omega) (Date.le_refl _)
   unfold S158.period
   split
   · split
-    · exact later_le base (le_trans' (earlier_le_right _ _) (anniv_mono 2 hF))
+    · exact later_le base (Date.le_trans (earlier_le_right _ _) (Date.plusYears_mono (Nat.le_refl 2) hF))
     · exact base
   · exact base
 
@@ -521,11 +405,11 @@ theorem extension_at_most_one_more_year (hol : Holidays) (s : SuitFacts)
 leaves ends no earlier than the (a) date. -/
 theorem extension_cannot_shorten (hol : Holidays) (s : SuitFacts) :
     (S158.a s).le (S158.period hol s) = true := by
-  have hrefl : (S158.a s).le (S158.a s) = true := by simp [Date.le]
+  have hrefl : (S158.a s).le (S158.a s) = true := Date.le_refl _
   unfold S158.period
   split
   · split
-    · unfold later; split
+    · unfold Date.later; split
       · assumption
       · exact hrefl
     · exact hrefl
@@ -549,7 +433,7 @@ theorem extension_cap_can_precede_base :
                                                extendsTo := ⟨2026, 1, 10⟩ } }
     S052.derivative f = ⟨2026, 4, 15⟩ ∧ S158.a2cap s = ⟨2026, 1, 10⟩ ∧
       (S158.a2cap s).lt (S158.a s) = true ∧ S158.a2 noHolidays s = ⟨2027, 4, 15⟩ := by
-  decide
+  decide +kernel
 
 /-- **§ 53.003(e) moves the suit deadline.** Nonresidential work completed in
 July 2025: the § 53.052(a)(1) deadline is Saturday, November 15, 2025, so the
@@ -561,7 +445,7 @@ theorem weekend_extension_moves_suit_deadline :
                            filedOn := ⟨2025, 9, 1⟩ }
     S052.a f = ⟨2025, 11, 15⟩ ∧ s.lastFilingDay = ⟨2025, 11, 17⟩ ∧
       S158.a2 noHolidays s = ⟨2026, 11, 17⟩ := by
-  decide
+  decide +kernel
 
 /-- **An agreement made in the weekend extension counts.** The last filing day
 is Friday, August 15, 2025, so (a) is Saturday, August 15, 2026, and under
@@ -575,14 +459,14 @@ theorem agreement_in_weekend_extension :
                            agreement := some g }
     g.enteredOn.le (S158.a s) = false ∧ S158.aDue noHolidays s = ⟨2026, 8, 17⟩ ∧
       S158.a2ok noHolidays s g = true ∧ S158.a2 noHolidays s = ⟨2027, 8, 13⟩ := by
-  decide
+  decide +kernel
 
 /-! ### Worked cases -/
 
 -- December to March across a year: residential work completed December 10, 2025.
 -- The affidavit is due March 15, 2026, a Sunday, so Monday March 16 under § 53.003(e).
 example : S052.a { project := .residential, workEnded := ⟨2025, 12, 10⟩ } = ⟨2026, 3, 15⟩ := by decide
-example : S003.e noHolidays ⟨2026, 3, 15⟩ = ⟨2026, 3, 16⟩ := by decide
+example : S003.e noHolidays ⟨2026, 3, 15⟩ = ⟨2026, 3, 16⟩ := by decide +kernel
 -- The same work on a nonresidential project: April 15, 2026.
 example : S052.a { workEnded := ⟨2025, 12, 10⟩ } = ⟨2026, 4, 15⟩ := by decide
 -- Labor in December 2025: residential notice by February 15, 2026; otherwise March 15.
@@ -593,7 +477,7 @@ example : S056.a1 .other ⟨2025, 12, 3⟩ = ⟨2026, 3, 15⟩ := by decide
 example : S057.a1 { claimantContractEnded := ⟨2026, 3, 20⟩,
                     originalTerminatedOrAbandoned := some ⟨2026, 1, 31⟩ } = ⟨2026, 3, 2⟩ := by
   decide
--- An affidavit filed February 29, 2028: the (a-2) cap is February 28, 2030 (`anniv`'s choice).
+-- An affidavit filed February 29, 2028: the (a-2) cap is February 28, 2030 (the choice in `S158.a`).
 example : S158.a2cap { lastFilingDay := ⟨2028, 3, 15⟩, filedOn := ⟨2028, 2, 29⟩ } = ⟨2030, 2, 28⟩ := by
   decide
 
@@ -608,12 +492,12 @@ def residentialRetainage : OpenQuestion where
     arising from a residential construction project, does § 53.052(c) or (d) set the affidavit deadline?"
   assumed := "Subsection (d) (`S052.derivative`)."
 
-/-- `anniv`, used by `S158.a` and `S158.a2cap`. -/
+/-- `S158.a` and `S158.a2cap`. -/
 def leapDayAnniversary : OpenQuestion where
   sections := [(.PR, "53.158"), (.PR, "1.002"), (.GV, "311.014")]
   question := "What is the anniversary under § 53.158(a) or (a-2) of February 29 in a year \
     that has none?"
-  assumed := "February 28 (`anniv`): an anniversary read as a count of 12 months per year, \
+  assumed := "February 28 (`Date.plusYears`): an anniversary read as a count of 12 months per year, \
     which Gov't Code § 311.014(c), applied by Prop. Code § 1.002, ends on the month's last day."
 
 /-- `S057.a` and `retainage_notice_readings_differ`. -/

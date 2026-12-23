@@ -13,7 +13,6 @@ Procedure", "Tex. Const. art. I, § 10"), and counts a number only when "§",
 Writes results/caselaw-statute-citations.csv and results/caselaw.json.
 """
 import collections
-import gzip
 import io
 import json
 import multiprocessing as mp

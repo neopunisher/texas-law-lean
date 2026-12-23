@@ -61,8 +61,8 @@ What the text leaves open, each stated as a theorem:
 * **Section 40-583 is missing.** The reserved range ends at § 40-580, §§ 40-581 and
   40-582 follow, and the next reserved range starts at § 40-584
   (`sec_40_583_not_in_data`). Nothing in the article cites § 40-583, so this is
-  a numbering gap in the printed code (or a section lost in extraction, as
-  § 40-55's text was), with no effect on the rules written out here.
+  a numbering gap in the printed code (or a section lost in extraction), with
+  no effect on the rules written out here.
 
 Choices, each marked "**A choice:**" where made: "within N days" includes day N;
 a year is 365 days.

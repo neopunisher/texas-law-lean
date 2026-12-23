@@ -25,12 +25,12 @@ def timeline : CP.TcpaMotionTimeline.Timeline :=
 
 /-! ### The same 60 days under Gov't Code § 311.014 -/
 
-def amendedServed : GV.ComputationOfTime.Date := ⟨2019, 1, 22⟩
-def motionFiled : GV.ComputationOfTime.Date := ⟨2019, 3, 25⟩
+def amendedServed : Date := ⟨2019, 1, 22⟩
+def motionFiled : Date := ⟨2019, 3, 25⟩
 
-#rules amendedServed
+#rules in GV.ComputationOfTime amendedServed
 
 #claim "§ 311.014(a)–(b): the 60th day (Saturday 23 March 2019) rolls to Monday 25 March" :
-  GV.ComputationOfTime.daysDeadline (fun _ => false) amendedServed 60 = some motionFiled.serial
+  GV.ComputationOfTime.daysDeadline (fun _ => false) amendedServed 60 = some motionFiled.toDay
 
 end Cases.MontelongoVAbrea

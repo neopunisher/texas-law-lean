@@ -190,13 +190,13 @@ def varianceGranted (yes voting : Nat) (hardship notSelfCreated purposeKept notI
 def trainingLongEnough (minutes : Nat) : Bool := 20 ≤ minutes
 
 /-- § 28-212(e): new employees trained "within 30 days after the employee's
-hire". Day of the year. -/
-def trainingDeadline (hireDay : Nat) : Nat := hireDay + 30
+hire". -/
+def trainingDeadline (hireDay : Day) : Day := hireDay.plus 30
 
 /-- § 28-212(f): certify "by no later than March 31" for employees "hired by
-March 1". In a non-leap year, March 1 is day 60 and March 31 day 90. -/
-def march1 : Nat := 60
-def march31 : Nat := 90
+March 1", in each year. -/
+def march1 (year : Nat) : Day := date year 3 1
+def march31 (year : Nat) : Day := date year 3 31
 
 /-- § 28-212(h): records within "72 hours"; (i) the director keeps them "at
 least two years". -/
@@ -238,8 +238,13 @@ theorem one_primary_no_secondary :
     entrancesOk ⟨[20, 20, 20, 20], [15, 15, 15]⟩ = true := by decide
 
 /-- Every hire on or before March 1 is due for training on or before March 31. -/
-theorem march_deadlines_meet (h : Nat) (hh : h ≤ march1) : trainingDeadline h ≤ march31 := by
-  simp [trainingDeadline, march1, march31] at *; omega
+theorem march_deadlines_meet (y : Nat) (h : Day) (hh : h ≤ march1 y) :
+    trainingDeadline h ≤ march31 y := by
+  have e : (march31 y).n = (march1 y).n + 30 := by
+    simp [march1, march31, Date.date_n]
+  have hh' : h.n ≤ (march1 y).n := hh
+  show h.n + 30 ≤ (march31 y).n
+  omega
 
 theorem test_area_covers_a5 (u : Nat) (h : u ≤ 75) : (testRadius u).isSome := by
   unfold testRadius

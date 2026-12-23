@@ -14,7 +14,6 @@ they are not a legal classification.
 import collections
 import csv
 import hashlib
-import html
 import importlib.util
 import json
 import pathlib
@@ -26,12 +25,7 @@ spec = importlib.util.spec_from_file_location("generate", HERE / "generate.py")
 generate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(generate)
 
-PARA = re.compile(r'<p style="text-indent:(\d+)ex;"[^>]*>(.*?)</p>', re.S)
-NOTE = re.compile(r'<p class="left">(.*?)</p>', re.S)
-
-
-def flat(fragment):
-    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", fragment)).split())
+flat = generate.text_of
 
 
 def body_and_note(span):

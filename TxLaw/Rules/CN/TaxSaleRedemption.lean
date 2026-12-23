@@ -44,7 +44,7 @@ Stated as theorems, not settled quietly:
   either sale price (`c_plus_d_can_exceed_both_caps`); whether that payment is
   part of the redemption price § 13(c) caps is not said.
 
-Dates are proleptic Gregorian. Money is in cents; amounts with a premium are
+Dates are `Day`s. Money is in cents; amounts with a premium are
 kept times 100, so 25 percent of an odd number of cents needs no rounding.
 
 Not modelled: § 34.21(f)–(l) (paying the assessor-collector, itemized costs,
@@ -59,53 +59,11 @@ namespace TxLaw.Rules.CN.TaxSaleRedemption
 
 /-! ## 1. Types -/
 
-/-- A calendar date. `valid` says it exists. -/
-structure Date where
-  /-- Year, from 1. -/
-  y : Nat
-  /-- Month, 1–12. -/
-  m : Nat
-  /-- Day of the month, from 1. -/
-  d : Nat
-  deriving DecidableEq, Repr
-
-/-- Days in the year before month `m` begins. -/
-def daysBefore (leap : Bool) (m : Nat) : Nat :=
-  let l := if leap then 1 else 0
-  match m with
-  | 1 => 0 | 2 => 31 | 3 => 59 + l | 4 => 90 + l | 5 => 120 + l | 6 => 151 + l
-  | 7 => 181 + l | 8 => 212 + l | 9 => 243 + l | 10 => 273 + l | 11 => 304 + l
-  | 12 => 334 + l | _ => 0
-
-/-- Days in the years before year `y`. -/
-def daysBeforeYear (y : Nat) : Nat := 365 * (y - 1) + (y - 1) / 4 - (y - 1) / 100 + (y - 1) / 400
-
-/-- Day number: consecutive dates have consecutive numbers. -/
-def ord (t : Date) : Nat := daysBeforeYear t.y + daysBefore (isLeapYear t.y) t.m + t.d
-
-/-- Day of the week of day number `n`: 0 Sunday, 1 Monday, …, 6 Saturday
-(day 1, 1 January of year 1, proleptic Gregorian, was a Monday). -/
-def weekdayOf (n : Nat) : Nat := n % 7
-
 /-- Government Code § 311.014(b), weekends only: "If the last day of any period
 is a Saturday, Sunday, or legal holiday, the period is extended to include the
 next day that is not" one. Holidays are not modelled; they can only push the
 day later. -/
-def weekendExtend (n : Nat) : Nat :=
-  if weekdayOf n = 6 then n + 2 else if weekdayOf n = 0 then n + 1 else n
-
-/-- The date exists. -/
-def Date.valid (t : Date) : Prop :=
-  1 ≤ t.y ∧ 1 ≤ t.m ∧ t.m ≤ 12 ∧ 1 ≤ t.d ∧ t.d ≤ daysInMonth t.y t.m
-
-/-- `k` months after `t`, by Government Code § 311.014(c): "the same numerical
-day in the concluding month ... unless there are not that many days in the
-concluding month, in which case ... the last day of that month". -/
-def addMonths (t : Date) (k : Nat) : Date :=
-  let i := (t.m - 1) + k
-  let y' := t.y + i / 12
-  let m' := i % 12 + 1
-  ⟨y', m', min t.d (daysInMonth y' m')⟩
+def weekendExtend (d : Day) : Day := d.rollPast isWeekend
 
 /-- How the property came to be sold. -/
 inductive SaleBasis where
@@ -173,29 +131,29 @@ def cAsLimitedByD (s : Status) : Bool :=
 
 /-- § 13(c): "within two years from date of the filing for record of the
 Purchaser's Deed". **A choice:** 24 months counted as § 311.014(c) counts them,
-last day included. The Code Construction Act reaches codes (§ 311.002), not the
+last day included (`plusMonths`). The Code Construction Act reaches codes (§ 311.002), not the
 Constitution; this borrows its rule. -/
-def cTimely (filed redeem : Date) : Bool := ord redeem ≤ ord (addMonths filed 24)
+def cTimely (filed redeem : Day) : Bool := redeem ≤ plusMonths filed 24
 
 /-- § 13(c)(1) "Within the first year of the redemption period", (c)(2) "within
 the last year". The first year ends 12 months after filing, inclusive (same
 choice as `cTimely`). -/
-def inFirstYear (filed redeem : Date) : Bool := ord redeem ≤ ord (addMonths filed 12)
+def inFirstYear (filed redeem : Day) : Bool := redeem ≤ plusMonths filed 12
 
 /-- § 13(c)(1)–(2): the premium may not exceed "25 percent of the aggregate
 total" in the first year, "50 percent" in the last. -/
-def cCapPct (filed redeem : Date) : Nat := if inFirstYear filed redeem then 25 else 50
+def cCapPct (filed redeem : Day) : Nat := if inFirstYear filed redeem then 25 else 50
 
 /-- § 13(e): "within six months from the date of filing for record of the
 Purchaser's Deed". **A choice:** six months counted as § 311.014(c) counts
 them, last day included (as `cTimely`), and not extended past a weekend or
 holiday: § 311.014(b) is a rule for codes, and § 13 has none. -/
-def eTimely (filed redeem : Date) : Bool := ord redeem ≤ ord (addMonths filed 6)
+def eTimely (filed redeem : Day) : Bool := redeem ≤ plusMonths filed 6
 
 /-- The other reading of § 13(e)'s "within six months from": the day six
 months on is excluded. Kept only to show which results depend on the choice
 in `eTimely`. -/
-def eTimelyExcl (filed redeem : Date) : Bool := ord redeem < ord (addMonths filed 6)
+def eTimelyExcl (filed redeem : Day) : Bool := redeem < plusMonths filed 6
 
 /-- § 13(e): premium "not exceeding 25 percent of the aggregate total". -/
 def eCapPct : Nat := 25
@@ -210,25 +168,26 @@ def txTwoYear (s : Status) : Bool := s.homesteadAtFiling || s.agAtFiling || s.mi
 /-- § 34.21(a): "on or before the second anniversary of the date on which the
 purchaser's deed is filed for record". **A choice** for a deed filed on
 29 February: the anniversary is 24 months by § 311.014(c), so 28 February. -/
-def aTimely (filed redeem : Date) : Bool := ord redeem ≤ ord (addMonths filed 24)
+def aTimely (filed redeem : Day) : Bool := redeem ≤ plusMonths filed 24
 
 /-- The other reading for a 29 February deed: in a common year its
 anniversary is 1 March. Kept only to show that the choice in `aTimely` can
 decide a case. -/
-def anniversaryMar1 (filed : Date) (k : Nat) : Date :=
-  if filed.m == 2 && filed.d == 29 && !isLeapYear (filed.y + k) then ⟨filed.y + k, 3, 1⟩
-  else addMonths filed (12 * k)
+def anniversaryMar1 (filed : Day) (k : Nat) : Day :=
+  let f := Date.ofDay filed
+  if f.month == 2 && f.day == 29 && !isLeapYear (f.year + k) then date (f.year + k) 3 1
+  else plusYears filed k
 
 /-- § 34.21(a) on the 1-March reading. -/
-def aTimelyMar1 (filed redeem : Date) : Bool := ord redeem ≤ ord (anniversaryMar1 filed 2)
+def aTimelyMar1 (filed redeem : Day) : Bool := redeem ≤ anniversaryMar1 filed 2
 
 /-- § 34.21(a): "a redemption premium of 25 percent ... during the first year
 ... or 50 percent ... during the second year". A year is 12 months
 (§ 311.005(12)), ending on the anniversary (§ 311.014(c)). -/
-def aPremiumPct (filed redeem : Date) : Nat := if inFirstYear filed redeem then 25 else 50
+def aPremiumPct (filed redeem : Day) : Nat := if inFirstYear filed redeem then 25 else 50
 
 /-- § 34.21(a), (c): what the owner pays the purchaser, times 100. -/
-def aDueX100 (filed redeem : Date) (p : Paid) : Nat := withPremiumX100 p (aPremiumPct filed redeem)
+def aDueX100 (filed redeem : Day) (p : Paid) : Nat := withPremiumX100 p (aPremiumPct filed redeem)
 
 /-- § 34.21(b)(1): property bid off to a taxing unit under § 34.01(j) and not
 resold: "the lesser of the amount of the judgment ... or the market value ...
@@ -251,27 +210,27 @@ the judgment", the owner pays the taxing unit "the difference", times 100. -/
 def dTopUpX100 (judgment paidUnderCX100 : Nat) : Nat := judgment * 100 - paidUnderCX100
 
 /-- § 34.21(c) and (d) together: all the owner pays to redeem resold property, times 100. -/
-def cdTotalX100 (filed redeem : Date) (p : Paid) (judgment : Cents) : Nat :=
+def cdTotalX100 (filed redeem : Day) (p : Paid) (judgment : Cents) : Nat :=
   let toPurchaser := aDueX100 filed redeem p
   toPurchaser + dTopUpX100 judgment toPurchaser
 
 /-- § 34.21(e)(1): "not later than the 180th day following the date on which
 the purchaser's or taxing unit's deed is filed for record". The day of filing
 is not counted (§ 311.014(a)). No weekend extension; see `e1TimelyWkd`. -/
-def e1Timely (filed redeem : Date) : Bool := ord redeem ≤ ord filed + 180
+def e1Timely (filed redeem : Day) : Bool := redeem ≤ filed.plus 180
 
 /-- § 34.21(e)(1) with § 311.014(b) applied for weekends (Tax Code § 1.03
 applies the Code Construction Act to the Tax Code). Holidays are not
 modelled, so a redemption timely here is timely; one late here may still be
 timely if the extended day is a legal holiday. -/
-def e1TimelyWkd (filed redeem : Date) : Bool := ord redeem ≤ weekendExtend (ord filed + 180)
+def e1TimelyWkd (filed redeem : Day) : Bool := redeem ≤ weekendExtend (filed.plus 180)
 
 /-- § 34.21(e)(2): the premium "may not exceed 25 percent". -/
 def e2CapPct : Nat := 25
 
 /-- § 34.21(e): "in the same manner and by paying the same amounts as
 prescribed by Subsection (a) ... except" that (e)(2) caps the premium. -/
-def ePremiumPct (filed redeem : Date) : Nat := min (aPremiumPct filed redeem) e2CapPct
+def ePremiumPct (filed redeem : Day) : Nat := min (aPremiumPct filed redeem) e2CapPct
 
 /-! ## 3. Statements and proofs -/
 
@@ -283,76 +242,40 @@ def cites : List (Code × String) :=
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
 
-/-- A year has 365 days, or 366 if it is a leap year. -/
-theorem daysBeforeYear_succ (y : Nat) (hy : 1 ≤ y) :
-    daysBeforeYear (y + 1) = daysBeforeYear y + (if isLeapYear y then 366 else 365) := by
-  obtain ⟨k, rfl⟩ : ∃ k, y = k + 1 := ⟨y - 1, by omega⟩
-  unfold daysBeforeYear
-  simp only [Nat.add_sub_cancel]
-  have e4 : (k + 1) / 4 = k / 4 + (if (k + 1) % 4 = 0 then 1 else 0) := by split <;> omega
-  have e100 : (k + 1) / 100 = k / 100 + (if (k + 1) % 100 = 0 then 1 else 0) := by split <;> omega
-  have e400 : (k + 1) / 400 = k / 400 + (if (k + 1) % 400 = 0 then 1 else 0) := by split <;> omega
-  have i1 : (k + 1) % 100 = 0 → (k + 1) % 4 = 0 := by omega
-  have i2 : (k + 1) % 400 = 0 → (k + 1) % 100 = 0 := by omega
-  have hb : k / 100 ≤ k / 4 := by omega
-  rw [e4, e100, e400]
-  generalize k / 4 = a at *
-  generalize k / 100 = b at *
-  generalize k / 400 = c at *
-  by_cases h4 : (k + 1) % 4 = 0 <;> by_cases h100 : (k + 1) % 100 = 0 <;>
-    by_cases h400 : (k + 1) % 400 = 0 <;> simp [isLeapYear, h4, h100, h400] at * <;> omega
-
 /-- **Six calendar months are 181 to 184 days.** From any date, the day six
 months later (§ 311.014(c)) is at least 181 and at most 184 days on. -/
-theorem six_months_is_181_to_184_days (t : Date) (hv : t.valid) :
-    ord t + 181 ≤ ord (addMonths t 6) ∧ ord (addMonths t 6) ≤ ord t + 184 := by
-  obtain ⟨y, m, d⟩ := t
-  obtain ⟨hy, hm1, hm2, hd1, hd2⟩ := hv
-  simp only at hy hm1 hm2 hd1 hd2
-  have hstep := daysBeforeYear_succ y hy
-  have : m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 ∨ m = 5 ∨ m = 6 ∨ m = 7 ∨ m = 8 ∨ m = 9 ∨
-      m = 10 ∨ m = 11 ∨ m = 12 := by omega
-  rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  simp only [addMonths, ord, Nat.reduceAdd, Nat.reduceSub, Nat.reduceDiv, Nat.reduceMod,
-    Nat.add_zero, hstep] <;>
-  rcases Bool.eq_false_or_eq_true (isLeapYear y) with ha | ha <;>
-  rcases Bool.eq_false_or_eq_true (isLeapYear (y + 1)) with hb | hb <;>
-  simp [daysInMonth, daysBefore, ha, hb] at * <;> omega
+theorem six_months_is_181_to_184_days (t : Day) :
+    t.plus 181 ≤ plusMonths t 6 ∧ plusMonths t 6 ≤ t.plus 184 :=
+  (plusMonths_bounds t).2.2.1
 
 /-- A year of the redemption period (12 months) is 365 or 366 days. -/
-theorem first_year_is_365_or_366_days (t : Date) (hv : t.valid) :
-    ord t + 365 ≤ ord (addMonths t 12) ∧ ord (addMonths t 12) ≤ ord t + 366 := by
-  obtain ⟨y, m, d⟩ := t
-  obtain ⟨hy, hm1, hm2, hd1, hd2⟩ := hv
-  simp only at hy hm1 hm2 hd1 hd2
-  have hstep := daysBeforeYear_succ y hy
-  have : m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 ∨ m = 5 ∨ m = 6 ∨ m = 7 ∨ m = 8 ∨ m = 9 ∨
-      m = 10 ∨ m = 11 ∨ m = 12 := by omega
-  rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  simp only [addMonths, ord, Nat.reduceAdd, Nat.reduceSub, Nat.reduceDiv, Nat.reduceMod,
-    hstep] <;>
-  rcases Bool.eq_false_or_eq_true (isLeapYear y) with ha | ha <;>
-  rcases Bool.eq_false_or_eq_true (isLeapYear (y + 1)) with hb | hb <;>
-  simp [daysInMonth, daysBefore, ha, hb] at * <;> omega
+theorem first_year_is_365_or_366_days (t : Day) :
+    t.plus 365 ≤ plusMonths t 12 ∧ plusMonths t 12 ≤ t.plus 366 :=
+  (plusMonths_bounds t).2.2.2.1
 
 /-- **Ignoring § 311.014(b), the statute's 180 days end before the
 Constitution's six months.** Every redemption timely under § 34.21(e)(1),
 counted without the weekend or holiday extension, is timely under § 13(e) as
 read in `eTimely` (or `eTimelyExcl`). With § 311.014(b) this fails: see
 `tx_e_can_outrun_cn_e`. -/
-theorem tx_e_inside_cn_e (filed redeem : Date) (hv : filed.valid)
+theorem tx_e_inside_cn_e (filed redeem : Day)
     (h : e1Timely filed redeem = true) :
     eTimely filed redeem = true ∧ eTimelyExcl filed redeem = true := by
-  have := (six_months_is_181_to_184_days filed hv).1
-  simp [e1Timely, eTimely, eTimelyExcl] at *
+  have := (six_months_is_181_to_184_days filed).1
+  simp only [e1Timely, eTimely, eTimelyExcl, decide_eq_true_eq, Day.le_def, Day.lt_def, Day.plus] at *
   omega
 
 /-- The weekend extension never shortens the period, and adds at most two days. -/
-theorem weekendExtend_bounds (n : Nat) : n ≤ weekendExtend n ∧ weekendExtend n ≤ n + 2 := by
+theorem weekendExtend_bounds (d : Day) : d ≤ weekendExtend d ∧ weekendExtend d ≤ d.plus 2 := by
+  refine ⟨Day.le_rollPast _ _ _, ?_⟩
   unfold weekendExtend
+  rw [show (31 : Nat) = 28 + 3 from rfl, rollPast_isWeekend]
+  simp only [Day.le_def, Day.plus]
   split
-  · omega
-  · split <;> omega
+  · exact Nat.le_refl _
+  · split
+    · exact Nat.add_le_add_left (by omega) _
+    · exact Nat.le_add_right _ _
 
 /-- **The texts can differ, on every reading considered here.** Deed filed
 1 July 2025: the 180th day is Sunday 28 December 2025, extended by § 311.014(b)
@@ -361,13 +284,13 @@ were, 30 December is not either); six months end 1 January 2026. Redemption
 on 31 December 2025 is within § 13(e) whether or not 1 January is counted,
 and late under § 34.21(e)(1) with or without the weekend extension. -/
 theorem four_day_gap :
-    ord ⟨2025, 7, 1⟩ + 180 = ord ⟨2025, 12, 28⟩ ∧ weekdayOf (ord ⟨2025, 12, 28⟩) = 0 ∧
-    addMonths ⟨2025, 7, 1⟩ 6 = ⟨2026, 1, 1⟩ ∧
-    eTimely ⟨2025, 7, 1⟩ ⟨2025, 12, 31⟩ = true ∧
-    eTimelyExcl ⟨2025, 7, 1⟩ ⟨2025, 12, 31⟩ = true ∧
-    e1Timely ⟨2025, 7, 1⟩ ⟨2025, 12, 31⟩ = false ∧
-    e1TimelyWkd ⟨2025, 7, 1⟩ ⟨2025, 12, 31⟩ = false := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    (date 2025 7 1).plus 180 = date 2025 12 28 ∧ isSunday (date 2025 12 28) = true ∧
+    plusMonths (date 2025 7 1) 6 = date 2026 1 1 ∧
+    eTimely (date 2025 7 1) (date 2025 12 31) = true ∧
+    eTimelyExcl (date 2025 7 1) (date 2025 12 31) = true ∧
+    e1Timely (date 2025 7 1) (date 2025 12 31) = false ∧
+    e1TimelyWkd (date 2025 7 1) (date 2025 12 31) = false := by
+  decide
 
 /-- **How big the gap is depends on the choice in `eTimely`.** Deed filed
 1 September 2025: six months end 1 March 2026, the 180th day is 28 February.
@@ -375,12 +298,12 @@ Counting 1 March (`eTimely`), 1 March is within § 13(e) and after the 180th
 day; not counting it (`eTimelyExcl`), every redemption within § 13(e) is
 within the bare 180 days, so the gap is empty. -/
 theorem gap_depends_on_last_day :
-    eTimely ⟨2025, 9, 1⟩ ⟨2026, 3, 1⟩ = true ∧ e1Timely ⟨2025, 9, 1⟩ ⟨2026, 3, 1⟩ = false ∧
-    ∀ r : Date, eTimelyExcl ⟨2025, 9, 1⟩ r = true → e1Timely ⟨2025, 9, 1⟩ r = true := by
-  have h6 : ord (addMonths ⟨2025, 9, 1⟩ 6) = ord ⟨2025, 9, 1⟩ + 181 := rfl
-  refine ⟨rfl, rfl, ?_⟩
+    eTimely (date 2025 9 1) (date 2026 3 1) = true ∧ e1Timely (date 2025 9 1) (date 2026 3 1) = false ∧
+    ∀ r : Day, eTimelyExcl (date 2025 9 1) r = true → e1Timely (date 2025 9 1) r = true := by
+  have h6 : plusMonths (date 2025 9 1) 6 = (date 2025 9 1).plus 181 := by decide
+  refine ⟨by decide, by decide, ?_⟩
   intro r hr
-  simp only [eTimelyExcl, e1Timely, decide_eq_true_eq] at *
+  simp only [eTimelyExcl, e1Timely, decide_eq_true_eq, h6, Day.le_def, Day.lt_def, Day.plus] at *
   omega
 
 /-- **With § 311.014(b) the statute can run past the six months.** Deed filed
@@ -393,43 +316,44 @@ either reading of its last day. This rests on not borrowing § 311.014(b) for
 the Constitution (`CaseLaw.weekendRuleForConstitution`); it is a divergence,
 not a claim that the statute is invalid (it favours the owner). -/
 theorem tx_e_can_outrun_cn_e :
-    weekdayOf (ord ⟨2026, 2, 28⟩) = 6 ∧ weekdayOf (ord ⟨2026, 3, 1⟩) = 0 ∧
-    addMonths ⟨2025, 9, 1⟩ 6 = ⟨2026, 3, 1⟩ ∧
-    e1TimelyWkd ⟨2025, 9, 1⟩ ⟨2026, 3, 2⟩ = true ∧
-    eTimely ⟨2025, 9, 1⟩ ⟨2026, 3, 2⟩ = false ∧
-    eTimelyExcl ⟨2025, 9, 1⟩ ⟨2026, 3, 2⟩ = false := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+    isSaturday (date 2026 2 28) = true ∧ isSunday (date 2026 3 1) = true ∧
+    plusMonths (date 2025 9 1) 6 = date 2026 3 1 ∧
+    e1TimelyWkd (date 2025 9 1) (date 2026 3 2) = true ∧
+    eTimely (date 2025 9 1) (date 2026 3 2) = false ∧
+    eTimelyExcl (date 2025 9 1) (date 2026 3 2) = false := by
+  decide
 
 /-- **§ 34.21(e)(2) never changes the premium.** Within the 180 days of (e)(1),
 even extended past a weekend, the owner is always in the first year, where (a)
 already fixes the premium at 25 percent, so the cap of (e)(2) does not bind.
 That is § 13(e)'s cap exactly: "of 25 percent" against "not exceeding 25
 percent". (A holiday adds at most a few more days; not modelled.) -/
-theorem e2_never_binds (filed redeem : Date) (hv : filed.valid)
+theorem e2_never_binds (filed redeem : Day)
     (h : e1TimelyWkd filed redeem = true) :
     aPremiumPct filed redeem = 25 ∧ ePremiumPct filed redeem = aPremiumPct filed redeem ∧
       ePremiumPct filed redeem = eCapPct := by
-  have := (first_year_is_365_or_366_days filed hv).1
-  have hw := (weekendExtend_bounds (ord filed + 180)).2
+  have := (first_year_is_365_or_366_days filed).1
+  have hw := (weekendExtend_bounds (filed.plus 180)).2
   have hf : inFirstYear filed redeem = true := by
-    simp [e1TimelyWkd, inFirstYear] at *
+    simp only [e1TimelyWkd, inFirstYear, decide_eq_true_eq, Day.le_def, Day.plus] at *
     omega
   simp [ePremiumPct, aPremiumPct, hf, e2CapPct, eCapPct]
 
 /-- Redeeming later never costs a lower premium. -/
-theorem premium_never_falls (filed r₁ r₂ : Date) (h : ord r₁ ≤ ord r₂) :
+theorem premium_never_falls (filed r₁ r₂ : Day) (h : r₁ ≤ r₂) :
     aPremiumPct filed r₁ ≤ aPremiumPct filed r₂ := by
   unfold aPremiumPct inFirstYear
-  by_cases h₁ : ord r₁ ≤ ord (addMonths filed 12) <;>
-    by_cases h₂ : ord r₂ ≤ ord (addMonths filed 12) <;> simp [h₁, h₂] <;> omega
+  by_cases h₁ : r₁ ≤ plusMonths filed 12 <;> by_cases h₂ : r₂ ≤ plusMonths filed 12 <;>
+    simp [h₁, h₂]
+  exact h₁ (Nat.le_trans h h₂)
 
 /-- Worked example (of the encoding, not a finding): deed filed 10 March 2025,
 aggregate $10,000; the premium is 25 percent through the first anniversary
 and 50 percent after: $12,500 on 10 March 2026, $15,000 on 11 March. -/
 theorem premium_steps_at_anniversary :
-    aDueX100 ⟨2025, 3, 10⟩ ⟨2026, 3, 10⟩ { price := 10_000_00 } = 12_500_00 * 100 ∧
-    aDueX100 ⟨2025, 3, 10⟩ ⟨2026, 3, 11⟩ { price := 10_000_00 } = 15_000_00 * 100 := by
-  refine ⟨rfl, rfl⟩
+    aDueX100 (date 2025 3 10) (date 2026 3 10) { price := 10_000_00 } = 12_500_00 * 100 ∧
+    aDueX100 (date 2025 3 10) (date 2026 3 11) { price := 10_000_00 } = 15_000_00 * 100 := by
+  decide
 
 /-- **For a 29 February deed, the reading of "second anniversary" decides a
 case.** Deed filed 29 February 2024: on the reading in `aTimely` (24 months by
@@ -437,10 +361,10 @@ case.** Deed filed 29 February 2024: on the reading in `aTimely` (24 months by
 1 March 2026 is late; on the 1-March reading (`aTimelyMar1`) it is timely.
 (The first year, to 28 February 2025, is 365 days after filing.) -/
 theorem leap_day_deed :
-    addMonths ⟨2024, 2, 29⟩ 24 = ⟨2026, 2, 28⟩ ∧
-    ord (addMonths ⟨2024, 2, 29⟩ 12) = ord ⟨2024, 2, 29⟩ + 365 ∧
-    aTimely ⟨2024, 2, 29⟩ ⟨2026, 3, 1⟩ = false ∧ aTimelyMar1 ⟨2024, 2, 29⟩ ⟨2026, 3, 1⟩ = true := by
-  refine ⟨rfl, rfl, rfl, rfl⟩
+    plusMonths (date 2024 2 29) 24 = date 2026 2 28 ∧
+    plusMonths (date 2024 2 29) 12 = (date 2024 2 29).plus 365 ∧
+    aTimely (date 2024 2 29) (date 2026 3 1) = false ∧ aTimelyMar1 (date 2024 2 29) (date 2026 3 1) = true := by
+  decide
 
 /-- A limit only narrows: the class § 13(d) allows is inside § 13(c) as read. -/
 theorem d_only_narrows (s : Status) (h : cAsLimitedByD s = true) : c s = true := by
@@ -477,8 +401,8 @@ theorem warrant_sale_classes_can_differ :
 /-- In that case: deed filed 1 July 2025, redemption on 1 March 2026 is timely
 under § 13(c) and late under § 34.21(e)(1), even with the weekend extension. -/
 theorem warrant_sale_dates :
-    cTimely ⟨2025, 7, 1⟩ ⟨2026, 3, 1⟩ = true ∧ e1TimelyWkd ⟨2025, 7, 1⟩ ⟨2026, 3, 1⟩ = false := by
-  refine ⟨rfl, rfl⟩
+    cTimely (date 2025 7 1) (date 2026 3 1) = true ∧ e1TimelyWkd (date 2025 7 1) (date 2026 3 1) = false := by
+  decide
 
 /-- Worked example of § 34.21(b)(1): judgment $10,000, market value in the
 judgment $5,000, deed fee $50, costs $200: the owner pays the taxing unit
@@ -494,8 +418,8 @@ of the price § 13(c) caps, or the owner's tax debt collected at redemption
 (compare § 34.01(l)), the texts do not say; this is not a claim that (d) is
 invalid. -/
 theorem c_plus_d_can_exceed_both_caps :
-    let filed : Date := ⟨2025, 1, 15⟩
-    let redeem : Date := ⟨2026, 6, 1⟩
+    let filed : Day := date 2025 1 15
+    let redeem : Day := date 2026 6 1
     cdTotalX100 filed redeem { price := 1_000_00 } 10_000_00 = 10_000_00 * 100 ∧
     withPremiumX100 { price := 1_000_00 } (cCapPct filed redeem) < 10_000_00 * 100 ∧
     withPremiumX100 { price := taxingUnitBid 10_000_00 5_000_00 } (cCapPct filed redeem)
@@ -518,7 +442,7 @@ def howPeriodsAreCounted : OpenQuestion where
   assumed := "Calendar months counted as Gov't Code § 311.014(c) counts them, ending on \
     the same day number or the month's last day, that day included; the first year \
     ends on the first anniversary; a 29 February deed's anniversaries fall on 28 \
-    February (`addMonths`, `cTimely`, `inFirstYear`, `eTimely`, `aTimely`)."
+    February (`plusMonths`, `cTimely`, `inFirstYear`, `eTimely`, `aTimely`)."
 
 /-- `eTimely`, `cTimely` and `tx_e_can_outrun_cn_e` depend on this. -/
 def weekendRuleForConstitution : OpenQuestion where

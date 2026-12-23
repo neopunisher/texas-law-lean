@@ -34,10 +34,6 @@ def short(name):
     return name.replace("TxLaw.Rules.", "")
 
 
-def block_of(module):
-    return short(module)
-
-
 def path_of(module):
     return module.replace(".", "/") + ".lean"
 
@@ -53,7 +49,7 @@ def choices(root):
     for f in sorted((root / "TxLaw" / "Rules").rglob("*.lean")):
         lines = f.read_text().splitlines()
         for i, line in enumerate(lines):
-            if "A choice" not in line or "**A choice" not in line:
+            if "**A choice" not in line:
                 continue
             text = " ".join(l.strip() for l in lines[i:i + 4])
             m = re.search(r"\*\*A choice[^*]*\*\*:?\s*(.*)", text)
@@ -85,7 +81,6 @@ def main(root):
         r = json.load(open(f))
         reports.append((f.parent.name, r))
     claims = [(slug, c) for slug, r in reports for c in r["records"] if c.get("kind") == "claim"]
-    status = collections.Counter(c.get("status") for _, c in claims)
 
     ch = choices(root)
     with open(res / "choices.csv", "w", newline="") as f:
@@ -192,7 +187,7 @@ def main(root):
         by[q["module"]].append(q)
     for m in sorted(by):
         ql = by[m]
-        add(f"<details><summary><b>{block_of(m)}</b> ({len(ql)}) — <code>{path_of(m)}</code></summary>\n\n")
+        add(f"<details><summary><b>{short(m)}</b> ({len(ql)}) — <code>{path_of(m)}</code></summary>\n\n")
         for q in ql:
             secs = ", ".join(f"{c} {s}" for c, s in q["sections"])
             s = search.get(q["name"])
@@ -297,7 +292,7 @@ def main(root):
             waiting[m].add(slug)
     add("| Block | Cases |\n|---|---|\n")
     for m, s in sorted(waiting.items(), key=lambda t: -len(t[1])):
-        add(f"| {block_of(m)} | {len(s)} |\n")
+        add(f"| {short(m)} | {len(s)} |\n")
     add("\n")
     if not_covered:
         add("Claims a dated rule does not reach (no version for the day):\n\n")

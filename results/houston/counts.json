@@ -5,13 +5,13 @@
   "charter_articles": 15,
   "charter_sections": 162,
   "chapters": 47,
-  "sections": 5027,
+  "sections": 5033,
   "reserved_ranges": 490,
   "articles": 319,
   "divisions": 358,
   "paragraphs": 8177,
-  "local_section_refs": 2920,
-  "local_section_dangling": 186,
+  "local_section_refs": 2922,
+  "local_section_dangling": 184,
   "local_section_dangling_in_reserved_range": 66,
   "local_chapter_refs": 473,
   "local_chapter_dangling": 0,
@@ -22,8 +22,8 @@
   "state_dangling": 19,
   "citations_of_other_documents_skipped": 11,
   "parts_checked_in_range": 597,
-  "sections_out_of_range": 173,
+  "sections_out_of_range": 174,
   "duplicate_labels": 6,
   "charter_toc_mismatches": 0,
-  "anomalies": 16
+  "anomalies": 22
 }

@@ -14,8 +14,7 @@ installment sales), 351, 353 and 393; this file reads the copies in 342 and 348.
   before the 16th day after the date on which the written notice of delinquency
   of payment has been given", "the license expires on that day".
 
-Days are whole days on one running count (`Day`). Through § 1.002 the Code
-Construction Act applies, so a period of days excludes the first day and
+Through § 1.002 the Code Construction Act applies, so a period of days excludes the first day and
 includes the last (Gov't Code § 311.014(a)); under that rule the two wordings
 of the deadline give the same day (`wordings_agree`), and the "clear days"
 reading is displaced (`clear_days_reading_is_one_day_earlier`).
@@ -23,7 +22,7 @@ reading is displaced (`clear_days_reading_is_one_day_earlier`).
 Gov't Code § 311.014(b) ("any period" whose last day is a Saturday, Sunday or
 legal holiday is extended) bears on both periods here:
 * the 16 days of § 342.155, counted forward from notice: applied by
-  `lapseDayWith (nextOpenFwd c 30)`; `lapseDay` leaves it out (a **choice**,
+  `lapseDayWith (·.rollPast c 30)`; `lapseDay` leaves it out (a **choice**,
   right only when the 16th day is an open day; `weekend_rule_can_save_a_license`);
 * the fee deadline, counted back from expiry: there (b) can be read three ways,
   and if it reaches the 342 "period" but not 348's named day, the two chapters
@@ -45,9 +44,6 @@ reading aid, not legal advice.
 namespace TxLaw.Rules.FI.LicenseFeeLapseTemplate
 
 /-! ## 1. Types -/
-
-/-- A day on one running count of calendar days. Notation for `Nat`. -/
-local notation "Day" => Nat
 
 /-- Which chapter's copy of the fee section. -/
 inductive Chapter where
@@ -75,13 +71,15 @@ structure Facts where
 /-- Gov't Code § 311.014(a), counted back from `x`: "the first day is excluded
 and the last day is included". The days counted between a day `p` and a later
 day `x` are those `d` with `p ≤ d < x`: `x` itself is the excluded first day. -/
-def countBack (p : Day) : Day → Nat
-  | 0 => 0
-  | x + 1 => countBack p x + (if p ≤ x then 1 else 0)
+def countBack (p x : Day) : Nat := go x.n
+where
+  go : Nat → Nat
+    | 0 => 0
+    | k + 1 => go k + (if p.n ≤ k then 1 else 0)
 
 /-- The reading § 311.014(a) displaces: "clear days", neither end counted
 (days `d` with `p < d < x`). -/
-def clearDaysBack (p x : Day) : Nat := countBack (p + 1) x
+def clearDaysBack (p x : Day) : Nat := countBack (p.plus 1) x
 
 /-- § 342.154: "Not later than 30 days before the date the license expires".
 Paying on `p` is on time when, counting back from expiry under § 311.014(a),
@@ -92,9 +90,10 @@ def s342_154 (p x : Day) : Bool := 30 ≤ countBack p x
 def s342_154_clear (p x : Day) : Bool := 30 ≤ clearDaysBack p x
 
 /-- § 348.506: "the 30th day before the date the license expires". The 1st day
-before `x` is `x - 1`; the 30th is `x - 30`. Meaningful only when `30 ≤ x`,
-which every theorem below that uses it assumes. -/
-def thirtiethDayBefore (x : Day) : Day := x - 30
+before `x` is `x.minus 1`; the 30th is `x.minus 30`. Meaningful only when
+`30 ≤ x.n`, true of every date after March of year 0; the theorems below that
+need it assume it. -/
+def thirtiethDayBefore (x : Day) : Day := x.minus 30
 
 /-- § 348.506: "Not later than the 30th day before the date the license expires". -/
 def s348_506 (p x : Day) : Bool := p ≤ thirtiethDayBefore x
@@ -105,16 +104,16 @@ def onTime : Chapter → Day → Day → Bool
   | .ch348 => s348_506
 
 /-- The deadline with a rule `b` for a closed last day. § 342.154's "30 days"
-is a period of days, whose last day counted back is `x - 30`; `b` moves it.
+is a period of days, whose last day counted back is `x.minus 30`; `b` moves it.
 § 348.506 names "the 30th day before", read here as a day, not a period, so
 `b` is not applied to it. (`onTimeWith_id`: with no rule this is `onTime`.) -/
 def onTimeWith (b : Day → Day) : Chapter → Day → Day → Bool
-  | .ch342, p, x => p ≤ b (x - 30)
+  | .ch342, p, x => p ≤ b (x.minus 30)
   | .ch348, p, x => s348_506 p x
 
 /-- §§ 342.155, 348.507: "the 16th day after the date on which the written
-notice ... has been given". The 1st day after `n` is `n + 1`. -/
-def sixteenthDayAfter (n : Day) : Day := n + 16
+notice ... has been given". The 1st day after `n` is `n.plus 1`. -/
+def sixteenthDayAfter (n : Day) : Day := n.plus 16
 
 /-- "not paid before" day `d`: no payment, or a payment on `d` or later. -/
 def notPaidBefore (f : Facts) (d : Day) : Bool :=
@@ -124,10 +123,9 @@ def notPaidBefore (f : Facts) (d : Day) : Bool :=
 
 /-- The fee is delinquent on day `n`: the deadline has passed and the fee has
 not been paid on or before `n`. The § 348.506 day stands in for both chapters
-because the two wordings agree (`wordings_agree`), which assumes
-`30 ≤ expires`; below that, `expires - 30` truncates to day 0. -/
+because the two wordings agree (`wordings_agree`). -/
 def delinquentOn (f : Facts) (n : Day) : Bool :=
-  thirtiethDayBefore f.expires < n && notPaidBefore f (n + 1)
+  thirtiethDayBefore f.expires < n && notPaidBefore f (n.plus 1)
 
 /-- §§ 342.155, 348.507: only "the written notice of delinquency of payment"
 starts the 16 days, so a notice counts only if the fee is delinquent when it
@@ -139,12 +137,12 @@ detail cannot change the lapse, since any payment before the 16th day saves. -/
 def noticeEffective (f : Facts) (n : Day) : Bool := delinquentOn f n
 
 /-- When the period of § 342.155 ends. `id` reads the 16th day as it falls;
-Gov't Code § 311.014(b) moves a closed last day forward (`nextOpenFwd`). -/
+Gov't Code § 311.014(b) moves a closed last day forward (`Day.rollPast`). -/
 abbrev Ending := Day → Day
 
 /-- §§ 342.155, 348.507, the consequence: if the fee "is not paid before the
 16th day after" an effective notice, "the license expires on that day". The day
-is `ending (n + 16)`. **A choice:** the period § 311.014(b) extends is taken to
+is `ending (n.plus 16)`. **A choice:** the period § 311.014(b) extends is taken to
 be the 16 days ending on the 16th day. -/
 def lapseDayWith (ending : Ending) (f : Facts) : Option Day :=
   match f.noticeOn with
@@ -156,7 +154,8 @@ def lapseDayWith (ending : Ending) (f : Facts) : Option Day :=
 /-- **A choice:** the lapse day with no weekend rule. § 311.014(b) does reach
 the 16-day period (through § 1.002), but `Facts` carries no calendar, so this
 default is right only when the 16th day is not a Saturday, Sunday or legal
-holiday; with a calendar `c`, use `lapseDayWith (nextOpenFwd c 30)`. -/
+holiday; with a calendar `c`, use `lapseDayWith (·.rollPast c 30)`. **A choice:** the
+search gives up after 30 days; no run of closed days approaches that. -/
 def lapseDay (f : Facts) : Option Day := lapseDayWith id f
 
 /-- A reading the words "of delinquency of payment" rule out: any written
@@ -165,7 +164,7 @@ show what those words do (`notice_before_delinquency_would_end_license_early`). 
 def lapseDayIgnoringDelinquency (f : Facts) : Option Day :=
   match f.noticeOn with
   | none => none
-  | some n => if notPaidBefore f (n + 16) then some (n + 16) else none
+  | some n => if notPaidBefore f (n.plus 16) then some (n.plus 16) else none
 
 /-- **A choice:** the day the license, as issued for its current term, stops
 being valid. §§ 342.106 and 348.5055 make it "valid for the period prescribed"
@@ -174,24 +173,8 @@ by rule, and § 342.154 calls the term's end "the date the license expires";
 Renewal for a new term is not modelled. -/
 def endsOn (ending : Ending) (f : Facts) : Day :=
   match lapseDayWith ending f with
-  | some d => min d f.expires
+  | some d => d.earlier f.expires
   | none => f.expires
-
-/-- Gov't Code § 311.014(b), forward: "extended to include the next day that is
-not a Saturday, Sunday, or legal holiday". **A choice:** the search gives up
-after `k` days; no run of closed days approaches the 30 used below. -/
-def nextOpenFwd (c : Closed) : Nat → Day → Day
-  | 0, d => d
-  | k + 1, d => if c d then nextOpenFwd c k (d + 1) else d
-
-/-- § 311.014(b) read in the direction of counting, for a period counted back
-from expiry: the period grows to include the next earlier open day. -/
-def nextOpenBack (c : Closed) : Nat → Day → Day
-  | 0, d => d
-  | k + 1, d => if c d then nextOpenBack c k (d - 1) else d
-
-/-- A calendar for worked cases: day 0 is a Monday; no holidays. -/
-def weekend : Closed := fun d => d % 7 == 5 || d % 7 == 6
 
 /-! ## 3. Statements and proofs -/
 
@@ -207,47 +190,58 @@ def cites : List (Code × String) :=
 #guard citesExist cites
 
 /-- Counting back under § 311.014(a) gives the plain difference of days. -/
-theorem countBack_eq (p x : Day) : countBack p x = x - p := by
-  induction x with
-  | zero => simp [countBack]
-  | succ x ih =>
-    simp only [countBack, ih]
-    split <;> omega
+theorem countBack_eq (p x : Day) : countBack p x = daysBetween p x := by
+  have go_eq : ∀ k, countBack.go p k = k - p.n := by
+    intro k
+    induction k with
+    | zero => simp [countBack.go]
+    | succ k ih =>
+      simp only [countBack.go, ih]
+      split <;> omega
+  exact go_eq x.n
+
+/-- § 342.154 as a plain difference of days, which `decide` can work out for real
+dates; `countBack` steps through every day up to `x`. -/
+theorem s342_154_eq (p x : Day) : s342_154 p x = decide (30 ≤ daysBetween p x) := by
+  simp only [s342_154, countBack_eq]
 
 /-- **"30 days before" and "the 30th day before" give the same deadline**,
 once § 311.014(a) is applied through § 1.002: the copies in chapters 342 and
 348 agree for every payment day. -/
-theorem wordings_agree (p x : Day) (hx : 30 ≤ x) :
+theorem wordings_agree (p x : Day) (hx : 30 ≤ x.n) :
     onTime .ch342 p x = onTime .ch348 p x := by
-  simp only [onTime, s342_154, s348_506, thirtiethDayBefore, countBack_eq]
-  by_cases h : p ≤ x - 30
-  · simp [h]; omega
-  · simp [h]; omega
+  simp only [onTime, s342_154, s348_506, countBack_eq]
+  apply Bool.eq_iff_iff.mpr
+  simp only [decide_eq_true_eq]
+  simp only [thirtiethDayBefore, daysBetween, Day.le_def, Day.minus]
+  omega
 
 /-- The last day to pay is the 30th day before expiry, and the day after it is
 late. -/
-theorem last_day_to_pay (x : Day) (hx : 30 ≤ x) :
-    onTime .ch342 (x - 30) x = true ∧ onTime .ch342 (x - 29) x = false := by
-  simp only [onTime, s342_154, countBack_eq]
+theorem last_day_to_pay (x : Day) (hx : 30 ≤ x.n) :
+    onTime .ch342 (x.minus 30) x = true ∧ onTime .ch342 (x.minus 29) x = false := by
+  simp only [onTime, s342_154, countBack_eq, daysBetween, Day.minus]
   constructor <;> simp <;> omega
 
 /-- Without § 311.014(a), "30 days before" read as 30 clear days would make the
 last day to pay one day earlier. § 1.002 applies the Construction Act, so this
 is a reading the printed text rules out, not a second answer. -/
-theorem clear_days_reading_is_one_day_earlier (x : Day) (hx : 30 ≤ x) :
-    onTime .ch342 (x - 30) x = true ∧ s342_154_clear (x - 30) x = false ∧
-    s342_154_clear (x - 31) x = (31 ≤ x) := by
-  simp only [onTime, s342_154, s342_154_clear, clearDaysBack, countBack_eq]
+theorem clear_days_reading_is_one_day_earlier (x : Day) (hx : 30 ≤ x.n) :
+    onTime .ch342 (x.minus 30) x = true ∧ s342_154_clear (x.minus 30) x = false ∧
+    s342_154_clear (x.minus 31) x = (31 ≤ x.n) := by
+  simp only [onTime, s342_154, s342_154_clear, clearDaysBack, countBack_eq, daysBetween,
+    Day.minus, Day.plus]
   refine ⟨?_, ?_, ?_⟩ <;> simp <;> omega
 
 /-- With no weekend rule, `onTimeWith` is `onTime` in both chapters. -/
-theorem onTimeWith_id (ch : Chapter) (p x : Day) (hx : 30 ≤ x) :
+theorem onTimeWith_id (ch : Chapter) (p x : Day) (hx : 30 ≤ x.n) :
     onTimeWith id ch p x = onTime ch p x := by
   cases ch
   · simp only [onTimeWith, onTime, s342_154, countBack_eq, id]
-    by_cases h : p ≤ x - 30
-    · simp [h]; omega
-    · simp [h]; omega
+    apply Bool.eq_iff_iff.mpr
+    simp only [decide_eq_true_eq]
+    simp only [daysBetween, Day.le_def, Day.minus]
+    omega
   · rfl
 
 /-- A payment on time can never be followed by a lapse: an effective notice
@@ -263,8 +257,9 @@ theorem paid_on_time_never_lapses (ending : Ending) (f : Facts) (p : Day)
       revert ht
       simp [s348_506, noticeEffective, delinquentOn, notPaidBefore, hp, thirtiethDayBefore]
       intro h1 h2
-      have := of_decide_eq_true h1
-      have := of_decide_eq_true h2
+      have h1 := of_decide_eq_true h1
+      have h2 := of_decide_eq_true h2
+      simp only [Day.le_def, Day.lt_def, Day.plus, Day.minus] at *
       omega
     simp [hne]
 
@@ -288,21 +283,21 @@ theorem lapse_some (ending : Ending) (f : Facts) (d : Day)
 of the period that does not move it back. -/
 theorem lapse_not_before_notice_plus_16 (ending : Ending) (hend : ∀ d, d ≤ ending d)
     (f : Facts) (n d : Day) (hn : f.noticeOn = some n) (hd : lapseDayWith ending f = some d) :
-    n + 16 ≤ d := by
+    n.plus 16 ≤ d := by
   obtain ⟨m, hm, _, hdm⟩ := lapse_some ending f d hd
   rw [hn, Option.some.injEq] at hm
-  have := hend (sixteenthDayAfter m)
-  simp only [sixteenthDayAfter] at this hdm
-  omega
+  rw [hdm, hm]
+  exact hend (sixteenthDayAfter m)
 
 /-- Nor earlier than the 17th day after the fee deadline, since the notice
 cannot come before the fee is delinquent. (Rests on `noticeEffective`.) -/
 theorem lapse_after_deadline (ending : Ending) (hend : ∀ d, d ≤ ending d)
     (f : Facts) (d : Day) (hd : lapseDayWith ending f = some d) :
-    thirtiethDayBefore f.expires + 17 ≤ d := by
+    (thirtiethDayBefore f.expires).plus 17 ≤ d := by
   obtain ⟨n, _, hlt, hdn⟩ := lapse_some ending f d hd
   have := hend (sixteenthDayAfter n)
-  simp only [sixteenthDayAfter] at this hdn
+  rw [← hdn] at this
+  simp only [sixteenthDayAfter, Day.le_def, Day.lt_def, Day.plus] at *
   omega
 
 /-- **§ 342.155 can cut a term short only after an early notice.** If the
@@ -311,38 +306,43 @@ and more than 16 days before expiry: on the plain day count, between the 29th
 and the 17th day before expiry. (Rests on `endsOn` and `noticeEffective`.) -/
 theorem lapse_cuts_term_only_after_early_notice (ending : Ending)
     (hend : ∀ d, d ≤ ending d) (f : Facts) (h : endsOn ending f < f.expires) :
-    ∃ n, f.noticeOn = some n ∧ thirtiethDayBefore f.expires < n ∧ n + 16 < f.expires := by
+    ∃ n, f.noticeOn = some n ∧ thirtiethDayBefore f.expires < n ∧ n.plus 16 < f.expires := by
   unfold endsOn at h
   split at h
   · rename_i d hd
     obtain ⟨n, hn, hlt, hdn⟩ := lapse_some ending f d hd
     have := hend (sixteenthDayAfter n)
-    simp only [sixteenthDayAfter] at this hdn
+    rw [← hdn] at this
     refine ⟨n, hn, hlt, ?_⟩
-    have : min d f.expires = d ∨ min d f.expires = f.expires := by omega
-    omega
-  · omega
+    unfold Day.earlier at h
+    split at h
+    · exact Nat.lt_of_le_of_lt this h
+    · exact absurd h (Nat.lt_irrefl _)
+  · exact absurd h (Nat.lt_irrefl _)
 
 /-- Paying on the 15th day after notice saves the license; paying on the 16th
 does not, when the 16th day is an open day: "before the 16th day" excludes that
 day, where the fee deadline's "not later than" includes its day. -/
-theorem sixteenth_day_is_too_late (c : Closed) (x n : Day) (hn : x - 30 < n)
-    (hc : c (n + 16) = false) :
-    lapseDayWith (nextOpenFwd c 30)
-      { expires := x, noticeOn := some n, paidOn := some (n + 15) } = none ∧
-    lapseDayWith (nextOpenFwd c 30)
-      { expires := x, noticeOn := some n, paidOn := some (n + 16) } = some (n + 16) := by
-  have h : nextOpenFwd c 30 (n + 16) = n + 16 := by simp [nextOpenFwd, hc]
+theorem sixteenth_day_is_too_late (c : Closed) (x n : Day) (hn : x.minus 30 < n)
+    (hc : c (n.plus 16) = false) :
+    lapseDayWith (·.rollPast c 30)
+      { expires := x, noticeOn := some n, paidOn := some (n.plus 15) } = none ∧
+    lapseDayWith (·.rollPast c 30)
+      { expires := x, noticeOn := some n, paidOn := some (n.plus 16) } = some (n.plus 16) := by
+  have h : (n.plus 16).rollPast c 30 = n.plus 16 := by simp [Day.rollPast, hc]
   simp [lapseDayWith, sixteenthDayAfter, h, noticeEffective, delinquentOn, notPaidBefore,
     thirtiethDayBefore, hn]
+  simp [Day.le_def, Day.plus]
 
 /-- With § 311.014(b), the 16th day falling on a Saturday moves to Monday, and
 a payment on the Saturday or Sunday then saves the license; `lapseDay`, which
 leaves (b) out, would end it. -/
 theorem weekend_rule_can_save_a_license :
-    lapseDay { expires := 100, noticeOn := some 73, paidOn := some 89 } = some 89 ∧
-    lapseDayWith (nextOpenFwd weekend 30)
-      { expires := 100, noticeOn := some 73, paidOn := some 89 } = none := by
+    lapseDay { expires := date 2026 4 15, noticeOn := some (date 2026 3 19),
+               paidOn := some (date 2026 4 4) } = some (date 2026 4 4) ∧
+    lapseDayWith (·.rollPast isWeekend 30)
+      { expires := date 2026 4 15, noticeOn := some (date 2026 3 19),
+        paidOn := some (date 2026 4 4) } = none := by
   decide
 
 /-- Missing the § 342.154 deadline does not by itself end the license: a fee
@@ -350,94 +350,96 @@ paid late, but before the 16th day after notice, keeps it. -/
 theorem late_payment_can_still_save :
     ∃ f : Facts, ∃ p, f.paidOn = some p ∧ onTime .ch342 p f.expires = false ∧
       f.noticeOn.isSome ∧ lapseDay f = none :=
-  ⟨{ expires := 100, noticeOn := some 72, paidOn := some 80 }, 80,
-    rfl, by decide, rfl, by decide⟩
+  ⟨{ expires := date 2026 4 15, noticeOn := some (date 2026 3 18),
+      paidOn := some (date 2026 3 26) }, date 2026 3 26,
+    rfl, by simp only [onTime, s342_154_eq]; decide, rfl, by decide⟩
 
 /-- **What "of delinquency of payment" does.** Without those words a notice
-given before the fee is due would end the license on its 16th day: here day 36,
-though the fee is not due until day 70. With them, no lapse. -/
+given before the fee is due would end the license on its 16th day: here
+10 February, though the fee is not due until 16 March. With them, no lapse. -/
 theorem notice_before_delinquency_would_end_license_early :
     ∃ f : Facts, ∃ d, lapseDayIgnoringDelinquency f = some d ∧
       d < thirtiethDayBefore f.expires ∧ lapseDay f = none :=
-  ⟨{ expires := 100, noticeOn := some 20 }, 36, rfl, by decide, by decide⟩
+  ⟨{ expires := date 2026 4 15, noticeOn := some (date 2026 1 25) }, date 2026 2 10, rfl, by decide, by decide⟩
 
 /-- If the deadline falls on an open day, § 311.014(b) changes nothing on any
 reading. -/
-theorem open_deadline_is_unmoved (c : Closed) (x : Day) (h : c (x - 30) = false) :
-    nextOpenBack c 30 (x - 30) = x - 30 ∧ nextOpenFwd c 30 (x - 30) = x - 30 := by
-  simp [nextOpenBack, nextOpenFwd, h]
+theorem open_deadline_is_unmoved (c : Closed) (x : Day) (h : c (x.minus 30) = false) :
+    (x.minus 30).rollBack c 30 = x.minus 30 ∧ (x.minus 30).rollPast c 30 = x.minus 30 := by
+  simp [Day.rollBack, Day.rollPast, h]
 
 /-- **§ 311.014(b) can give three deadlines under § 342.154.** It extends a
 period whose last day is closed "to include the next day" that is open, words
 written for a period counted forward; the fee period is counted back from
-expiry. Expiry on day 105 puts the last day at day 75, a Saturday. Not applying
-(b) leaves day 75 the last day to pay; extending the period further back makes
-it Friday, day 74; moving to the next open calendar day makes it Monday,
-day 77 (a reading that treats (b) as moving a due date, though day 77 already
-lies inside the period, so it is not "extended to include" it). -/
+expiry. Expiry on 20 April 2026 puts the last day at 21 March, a Saturday. Not
+applying (b) leaves 21 March the last day to pay; extending the period further
+back makes it Friday, 20 March; moving to the next open calendar day makes it
+Monday, 23 March (a reading that treats (b) as moving a due date, though
+23 March already lies inside the period, so it is not "extended to include" it). -/
 theorem weekend_rule_gives_three_deadlines :
-    weekend 75 = true ∧
-    onTimeWith id .ch342 75 105 = true ∧ onTimeWith id .ch342 76 105 = false ∧
-    onTimeWith (nextOpenBack weekend 30) .ch342 74 105 = true ∧
-    onTimeWith (nextOpenBack weekend 30) .ch342 75 105 = false ∧
-    onTimeWith (nextOpenFwd weekend 30) .ch342 77 105 = true ∧
-    onTimeWith (nextOpenFwd weekend 30) .ch342 78 105 = false := by
+    isWeekend (date 2026 3 21) = true ∧
+    onTimeWith id .ch342 (date 2026 3 21) (date 2026 4 20) = true ∧ onTimeWith id .ch342 (date 2026 3 22) (date 2026 4 20) = false ∧
+    onTimeWith (·.rollBack isWeekend 30) .ch342 (date 2026 3 20) (date 2026 4 20) = true ∧
+    onTimeWith (·.rollBack isWeekend 30) .ch342 (date 2026 3 21) (date 2026 4 20) = false ∧
+    onTimeWith (·.rollPast isWeekend 30) .ch342 (date 2026 3 23) (date 2026 4 20) = true ∧
+    onTimeWith (·.rollPast isWeekend 30) .ch342 (date 2026 3 24) (date 2026 4 20) = false := by
   decide
 
 /-- **If (b) reaches the 342 "period" but not 348's named day, the chapters
 part**, whichever way (b) moves the day. If (b) is applied to both alike, they
 agree again (`onTimeWith` with `id`, `wordings_agree`). -/
 theorem weekend_rule_can_part_the_chapters :
-    onTimeWith (nextOpenBack weekend 30) .ch342 75 105 = false ∧
-    onTimeWith (nextOpenBack weekend 30) .ch348 75 105 = true ∧
-    onTimeWith (nextOpenFwd weekend 30) .ch342 77 105 = true ∧
-    onTimeWith (nextOpenFwd weekend 30) .ch348 77 105 = false := by
+    onTimeWith (·.rollBack isWeekend 30) .ch342 (date 2026 3 21) (date 2026 4 20) = false ∧
+    onTimeWith (·.rollBack isWeekend 30) .ch348 (date 2026 3 21) (date 2026 4 20) = true ∧
+    onTimeWith (·.rollPast isWeekend 30) .ch342 (date 2026 3 23) (date 2026 4 20) = true ∧
+    onTimeWith (·.rollPast isWeekend 30) .ch348 (date 2026 3 23) (date 2026 4 20) = false := by
   decide
 
-/-- Forward extension never moves a day earlier. -/
-theorem nextOpenFwd_ge (c : Closed) (k : Nat) (d : Day) : d ≤ nextOpenFwd c k d := by
-  induction k generalizing d with
-  | zero => simp [nextOpenFwd]
-  | succ k ih =>
-    simp only [nextOpenFwd]
-    split
-    · have := ih (d + 1); omega
-    · exact Nat.le_refl _
-
-/-- So the floor of notice + 16 holds with § 311.014(b) applied to the 16th day
-as well. -/
+/-- Rolling forward never moves a day back, so the floor of notice + 16 holds
+with § 311.014(b) applied to the 16th day as well. -/
 theorem lapse_not_before_notice_plus_16_weekend (c : Closed) (f : Facts) (n d : Day)
-    (hn : f.noticeOn = some n) (hd : lapseDayWith (nextOpenFwd c 30) f = some d) :
-    n + 16 ≤ d :=
-  lapse_not_before_notice_plus_16 _ (nextOpenFwd_ge c 30) f n d hn hd
+    (hn : f.noticeOn = some n) (hd : lapseDayWith (·.rollPast c 30) f = some d) :
+    n.plus 16 ≤ d :=
+  lapse_not_before_notice_plus_16 _ (fun x => Day.le_rollPast c x 30) f n d hn hd
 
 /-! ### Worked cases -/
 
--- License expires on day 365: the fee is due by day 335 under either wording.
-example : onTime .ch342 335 365 = true ∧ onTime .ch348 335 365 = true := by
-  simp [onTime, s342_154, s348_506, thirtiethDayBefore, countBack_eq]
-example : onTime .ch342 336 365 = false ∧ onTime .ch348 336 365 = false := by
-  simp [onTime, s342_154, s348_506, thirtiethDayBefore, countBack_eq]
--- Unpaid; notice on day 340; if day 356 is an open day, the license expires then,
--- nine days before its term would have ended.
-example (c : Closed) (h : c 356 = false) :
-    lapseDayWith (nextOpenFwd c 30) { expires := 365, noticeOn := some 340 } = some 356 ∧
-    endsOn (nextOpenFwd c 30) { expires := 365, noticeOn := some 340 } = 356 := by
-  have h' : nextOpenFwd c 30 356 = 356 := by simp [nextOpenFwd, h]
-  simp [endsOn, lapseDayWith, sixteenthDayAfter, h', noticeEffective, delinquentOn,
+-- License expires on 5 January 2027: the fee is due by 6 December 2026 under either wording.
+example : onTime .ch342 (date 2026 12 6) (date 2027 1 5) = true ∧
+    onTime .ch348 (date 2026 12 6) (date 2027 1 5) = true := by
+  simp only [onTime, s342_154_eq]; decide
+example : onTime .ch342 (date 2026 12 7) (date 2027 1 5) = false ∧
+    onTime .ch348 (date 2026 12 7) (date 2027 1 5) = false := by
+  simp only [onTime, s342_154_eq]; decide
+-- Unpaid; notice on 11 December 2026; if 27 December is an open day, the license expires
+-- then, nine days before its term would have ended.
+example (c : Closed) (h : c (date 2026 12 27) = false) :
+    lapseDayWith (·.rollPast c 30)
+      { expires := date 2027 1 5, noticeOn := some (date 2026 12 11) }
+      = some (date 2026 12 27) ∧
+    endsOn (·.rollPast c 30)
+      { expires := date 2027 1 5, noticeOn := some (date 2026 12 11) } = date 2026 12 27 := by
+  have h1 : (date 2026 12 11).plus 16 = date 2026 12 27 := by decide
+  have h2 : (date 2026 12 27).rollPast c 30 = date 2026 12 27 := by simp [Day.rollPast, h]
+  have h3 : (date 2027 1 5).minus 30 < date 2026 12 11 := by decide
+  have h4 : date 2026 12 27 ≤ date 2027 1 5 := by decide
+  simp [endsOn, Day.earlier, lapseDayWith, sixteenthDayAfter, h1, h2, h3, h4, noticeEffective, delinquentOn,
     notPaidBefore, thirtiethDayBefore]
--- Paid on day 350, after notice on day 340: saved, whatever the calendar.
+-- Paid on 21 December, after notice on 11 December: saved, whatever the calendar.
 example (c : Closed) :
-    lapseDayWith (nextOpenFwd c 30)
-      { expires := 365, noticeOn := some 340, paidOn := some 350 } = none := by
-  have := nextOpenFwd_ge c 30 356
-  have h2 : (nextOpenFwd c 30 356 ≤ 350) = False := by simp; omega
-  simp [lapseDayWith, sixteenthDayAfter, notPaidBefore, h2]
+    lapseDayWith (·.rollPast c 30)
+      { expires := date 2027 1 5, noticeOn := some (date 2026 12 11),
+        paidOn := some (date 2026 12 21) } = none := by
+  have h1 : (date 2026 12 11).plus 16 = date 2026 12 27 := by decide
+  have h2 : ¬ (date 2026 12 27).rollPast c 30 ≤ date 2026 12 21 := fun h =>
+    absurd (Nat.le_trans (Day.le_rollPast c (date 2026 12 27) 30) h) (by decide)
+  simp [lapseDayWith, sixteenthDayAfter, notPaidBefore, h1, h2]
 -- Notice ten days before the term ends: the 16th day comes after it, and the
 -- license ends with its term (`endsOn`).
-example : endsOn id { expires := 100, noticeOn := some 90 } = 100 := by decide
+example : endsOn id { expires := date 2026 4 15, noticeOn := some (date 2026 4 5) }
+    = date 2026 4 15 := by decide
 -- No notice, no lapse under § 342.155, however late the fee.
-example : lapseDay { expires := 365 } = none := rfl
+example : lapseDay { expires := date 2027 1 5 } = none := rfl
 
 /-! ### Questions for case law
 
@@ -462,7 +464,7 @@ def sixteenthDayWeekend : OpenQuestion where
     open day, so that a payment on the closed days is 'before the 16th day' and the license \
     expires, if at all, on the next open day?"
   assumed := "Yes: the period (b) extends is the 16 days ending on the 16th day, and \
-    `lapseDayWith (nextOpenFwd c 30)` moves both the payment cutoff and the lapse day; \
+    `lapseDayWith (·.rollPast c 30)` moves both the payment cutoff and the lapse day; \
     `lapseDay` omits (b) only because `Facts` carries no calendar."
 
 /-- `noticeEffective`, `delinquentOn`, `paid_on_time_never_lapses`, `lapse_after_deadline`. -/

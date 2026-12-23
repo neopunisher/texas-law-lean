@@ -9,13 +9,13 @@ namespace Cases.C3008459
 #date "the contract was breached (February 1997)" (date 1997 2 28)
 
 def fromBreach : CP.CivilLimitations.Facts :=
-  { claim := { action := .debt }, start := ⟨1997, 2, 28⟩ }
+  { claim := { action := .debt }, start := date 1997 2 28 }
 
 /-- The same claim counted from receipt of the insurer's denial. -/
 def fromDenial : CP.CivilLimitations.Facts :=
-  { claim := { action := .debt }, start := ⟨1997, 12, 9⟩ }
+  { claim := { action := .debt }, start := date 1997 12 9 }
 
-def filed : CP.CivilLimitations.Date := ⟨2001, 12, 7⟩
+def filed : Day := date 2001 12 7
 
 #rules fromBreach
 

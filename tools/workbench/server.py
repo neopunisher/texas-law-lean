@@ -15,7 +15,6 @@ Needs the project built: `lake build TxLaw.Rules TxLaw.Rules.Theft TxLaw.Cases.H
 import argparse
 import json
 import pathlib
-import queue
 import re
 import subprocess
 import sys

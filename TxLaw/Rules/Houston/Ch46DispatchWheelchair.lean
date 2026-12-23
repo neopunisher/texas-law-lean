@@ -169,12 +169,12 @@ def wavAppealTimely (businessDays : Nat) : Bool := businessDays ≤ 15
 an Article I license. -/
 def wavUnlicensedOffense (licensed : Bool) : Bool := !licensed
 
-/-- § 46-547(a): the fee "on or before October 1st of each year". Day of year
-(common year: October 1 is day 274). -/
-def wavFeeOnTime (dayOfYear : Nat) : Bool := dayOfYear ≤ 274
+/-- § 46-547(a): the fee "on or before October 1st of each year". The fee
+for `year`, paid on `paid`. -/
+def wavFeeOnTime (year : Nat) (paid : Day) : Bool := paid ≤ date year 10 1
 
 /-- § 46-548(b): inspected "before October 1 of each year". -/
-def wavInspectionOnTime (dayOfYear : Nat) : Bool := dayOfYear < 274
+def wavInspectionOnTime (year : Nat) (inspected : Day) : Bool := inspected < date year 10 1
 
 /-- § 46-548(b)(4): seats may be fewer than the manufacturer's "to accommodate
 one or more wheelchairs, provided appropriate safety devices ... are
@@ -254,7 +254,10 @@ theorem only_school_unqualified (a : Article) : qualified a = false ↔ a = .sch
   cases a <;> decide
 
 /-- October 1: fee on time, inspection late. -/
-theorem october_first_split : wavFeeOnTime 274 = true ∧ wavInspectionOnTime 274 = false := by decide
+theorem october_first_split (y : Nat) : wavFeeOnTime y (date y 10 1) = true ∧
+    wavInspectionOnTime y (date y 10 1) = false := by
+  simp only [wavFeeOnTime, wavInspectionOnTime, decide_eq_true_eq, decide_eq_false_iff_not]
+  exact ⟨Nat.le_refl _, Nat.lt_irrefl _⟩
 
 /-- § 46-543: an out-of-town provider may bring a rider in, not pick one up. -/
 example : providerOffense false true = false ∧ providerOffense false false = true := by decide

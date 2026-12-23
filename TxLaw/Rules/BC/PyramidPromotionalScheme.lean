@@ -29,7 +29,7 @@ Not modelled: culpable mental state (Penal Code ch. 6); § 12.35(c); the
 weekend/holiday extension of Government Code § 311.014(b); whether the written
 request or the return itself must come by the anniversary (one date stands for
 both); partial returns (the purchase is returned as a unit); whether buying
-inventory is "contributing money" under (a)(3) (the plan states it as a fact,
+inventory is to "contribute money" under (a)(3) (the plan states it as a fact,
 `recruitsContributeMoney`); the "without promoting, organizing, or operating"
 limb of (a)(3) as applied to those introduced under (a)(6); civil remedies under
 the rest of subchapter E. This is a reading aid, not legal advice.

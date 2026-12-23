@@ -56,10 +56,11 @@ def s022b (c : Claim) (o : Outcome) : Bool :=
 
 /-- § 30.022(c): a separate action is brought not later than the third
 anniversary of the day the dismissal or judgment became final, or the time to
-appeal expired. -/
-def s022c_timely (final filed : Day) : Bool :=
-  let (y, m, d) := final.ymd
-  filed.n ≤ (date (y + 3) m d).n
+appeal expired. **A choice:** the anniversary is Core's `plusYears`, 12 months a
+year (Gov't Code § 311.005(12)) ending as § 311.014(c) ends a count of months,
+which § 1.002 of this code applies. So the anniversary of 29 February is
+28 February. -/
+def s022c_timely (final filed : Day) : Bool := filed ≤ plusYears final 3
 
 /-- **Before a dismissal or judgment there is no prevailing party.** -/
 theorem pending_no_prevailing (c : Claim) : s022b c .pending = false := by

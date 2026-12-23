@@ -7,19 +7,15 @@ open TxLaw.Rules.GV.PublicInformationDeadlines
 
 namespace Cases.C10844543
 
-/-- The block's day numbers have `n % 7 = 0` on a Monday; Core's count is two
-days off that, hence the `+ 2`. -/
-def d2019 (m d : Nat) : Nat := day 2019 m d + 2
-
 #date "the request was received and the decision was asked for (July 2019)" (date 2019 7 1)
 
-def july1 : Nat := d2019 7 1
-def july2 : Nat := d2019 7 2
-def july4 : Nat := d2019 7 4
-def july5 : Nat := d2019 7 5
-def july16 : Nat := d2019 7 16
-def july17 : Nat := d2019 7 17
-def july18 : Nat := d2019 7 18
+def july1 : Day := date 2019 7 1
+def july2 : Day := date 2019 7 2
+def july4 : Day := date 2019 7 4
+def july5 : Day := date 2019 7 5
+def july16 : Day := date 2019 7 16
+def july17 : Day := date 2019 7 17
+def july18 : Day := date 2019 7 18
 
 /-- Weekends and Independence Day are not business days; Friday 5 July is. -/
 def fifthOpen : Calendar := closing weekdays july4
@@ -38,12 +34,12 @@ def arrivalOnly : Sending := { delivered := some july18 }
 def request : Arrival := { actual := july1 }
 
 /-- Timely under § 552.301(b) read with § 552.308, the clock running from `start`. -/
-def onTime (biz : Calendar) (start : Nat) (s : Sending) : Bool :=
+def onTime (biz : Calendar) (start : Day) (s : Sending) : Bool :=
   S308.timely (fun x => S301.b biz start x) s
 
 #rules letter request
 
-example : july1 % 7 = 0 ∧ july5 % 7 = 4 := by decide
+example : july1.weekday = 0 ∧ july5.weekday = 4 := by decide
 
 #claim "OAG's count (from 1 July, 5 July a business day) puts the tenth business day on 16 July" :
   nthAfter fifthOpen july1 10 = some july16

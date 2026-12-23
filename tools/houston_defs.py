@@ -8,15 +8,22 @@ Reads data/derived/houston/code.txt through tools/houston.py's parser and, for e
 `<Term> means|shall mean|includes|has the meaning ... <definition>`. The print has lost its italics, so a term is
 found as a capitalised phrase of up to eight words that starts a sentence and is followed by one of those verbs.
 
-Writes results/houston/definitions.csv (one row per entry) and results/houston/definition-clashes.csv (one row per
-term defined more than once), and prints a summary. Clash kinds:
+Writes results/houston/definitions.csv (one row per entry), results/houston/definition-clashes.csv (one row per
+pair of entries for the same term), results/houston/definition-crossrefs.csv (one row per entry that points at
+another section, and whether that section defines the term), results/houston/definitions-summary.json,
+data/derived/houston/chapters/NN.md (each chapter's text, for reading), TxLaw/Houston/Defs.lean and
+TxLaw/Houston/DefsCheck.lean (the entries and the kernel checks), and prints a summary. Clash kinds, the first
+that fits:
+  pointer        one of the two only says "has the meaning ... section N-N"
+  identical      defined more than once with the same words
+  extension      one of the two opens "includes" or "shall include": it adds to a definition, it is not one
+  same-section   two different definitions of the term in one section
+  vs-general     a chapter redefines a term that § 1-2 defines for the whole Code
   same-scope     two different definitions of the term in the same chapter and article: the reader cannot tell
                  which applies
   same-chapter   different definitions in different articles of one chapter
   cross-chapter  different definitions in different chapters (each is scoped to its own chapter or article, so this is
                  variation, not contradiction, unless one section reaches into the other)
-  vs-general     a chapter redefines a term that § 1-2 defines for the whole Code
-  identical      defined more than once with the same words
 """
 import csv
 import difflib
@@ -130,14 +137,13 @@ def main(root):
                 continue
             def_sections += 1
             for term, body in entries(text):
-                rows.append({"ci": ci, "si": si, "chapter": ch["num"], "article": s.get("art") or "", "division": s.get("div") or "",
+                rows.append({"ci": ci, "si": si, "chapter": ch["num"], "article": (s.get("art") or {}).get("id", ""), "division": (s.get("div") or {}).get("id", ""),
                              "section": s["label"], "heading": head, "term": term, "key": norm_term(term),
                              "definition": re.sub(r"\s+", " ", body)})
 
     by = defaultdict(list)
     for r in rows:
         by[r["key"]].append(r)
-    general = {r["key"]: r for r in rows if r["section"] == "1-2"}
 
     text_of = {s["label"]: s["text"] for ch in chapters for s in ch["sections"]}
     REF = re.compile(r"^(?:has|shall have) the (?:same )?meaning\b[^.]*?\bsection ([\d]+-[\d.]*\d)")
@@ -362,7 +368,7 @@ def write_lean(root, chapters, rows):
          "difference is one word: their letters and digits agree before and after it, and where § 26-2 reads",
          f'"{word26}" § 39-1 reads "{word39}". Stated on the wording keys: `P`, then the',
          "differing letters, then the `L` letters of `Q`. -/",
-         f"theorem cbd_39_1_differs :",
+         "theorem cbd_39_1_differs :",
          f"    (nth defs {cbd39}).map (·.wording) = some (({cP:#x} * 256 ^ {len(m39)} + {H.key_of(m39):#x}) * 256 ^ {cL} + {cQ:#x}) ∧",
          f"    (nth defs {cbd26}).map (·.wording) = some (({cP:#x} * 256 ^ {len(m26)} + {H.key_of(m26):#x}) * 256 ^ {cL} + {cQ:#x}) := by",
          "  decide +kernel", "",

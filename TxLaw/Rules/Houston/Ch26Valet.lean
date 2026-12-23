@@ -135,7 +135,7 @@ def cbdParkingFine (acts : Nat) : Cents × Cents :=
 /-- § 26-392(a): a complete application is approved unless "(1) ... materially
 false ...; (2) The applicant ... has had a valet parking service permit revoked
 during the preceding one year period; (3) ... insurance ... does not meet ...
-section 26-411; (4) ... unresolved parking citations ...; or (5) ... not in
+section 26-411 ...; (4) ... unresolved parking citations ...; or (5) ... not in
 compliance with the criminal history provisions of section 1-10". -/
 def permitIssues (complete paid falseInfo insuranceOk unresolved criminalOk : Bool)
     (daysSinceRevocation : Option Nat) : Bool :=

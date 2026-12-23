@@ -140,10 +140,10 @@ feet, with dimensions of 20 feet by 12 feet"; (b)(3) no "Private medians less th
 (g) courtyards with "at least 20 feet" between opposing faces. -/
 def cosAreaOk (length width : Nat) : Bool := 20 ≤ max length width && 12 ≤ min length width
 
-/-- § 42-184: in the city, lots under 3,500 square feet (average at least 1,400) if "(1) More than
-60% of the area of each lot ... is not covered by buildings" (75% for a corner replat); "(2) at least
-150 square feet of permeable area on each lot"; "(3) ... does not exceed an equivalent density of 27
-units to the gross acre"; "(4) ... 35 units to the gross acre is allowed if all lots ... take
+/-- § 42-184: in the city, lots under 3,500 square feet (average at least 1,400) if "(1) More than 60%
+of the area of each lot ... is not covered by buildings" (75% for a corner replat); "(2) ... at least
+150 square feet of permeable area on each lot ..."; "(3) ... does not exceed an equivalent density of
+27 units to the gross acre"; "(4) ... 35 units to the gross acre ... is allowed if all lots ... take
 vehicular access from the rear or side". -/
 def reducedLotOk (lotArea covered permeable : Nat) (cornerReplat : Bool) : Bool :=
   (if cornerReplat then 75 * lotArea < 100 * (lotArea - covered)
@@ -191,7 +191,7 @@ def extraSpaces (units : Nat) : Nat := if 6 ≤ units then units / 6 else 0
 
 /-! ### §§ 42-187 to 42-189: flag lots and access -/
 
-/-- § 42-187: "(a) The maximum number of lots that may take access from a flag staff is 4. (b) The
+/-- § 42-187: "(a) ... The maximum number of lots that may take access from a flag staff is 4. (b) The
 minimum width of the flag staff shall be 16 feet. ... (d) The total length of the flag staff and
 driveway cannot be longer than 200 feet". -/
 def flagStaffOk (lots width totalLength : Nat) : Bool := lots ≤ 4 && 16 ≤ width && totalLength ≤ 200
@@ -316,10 +316,11 @@ structure Courtyard where
 /-- § 42-194(d)–(p): "(d) ... minimum width of 50-foot frontage on a 50 feet street. No portion of a
 site can be more than 150 feet from a street"; "(e) No individual lot can be more than 3,500 square
 feet ..., and no unit ... can exceed 1800 square feet"; "(h) ... at least 20 feet between opposing
-building facades"; "(i) A main courtyard must be a minimum of 480 square feet ... A minimum area of
+building facades"; "(i) ... A main courtyard must be a minimum of 480 square feet ... A minimum area of
 150 square feet of courtyard space per lot"; "(j) At least half of all lots must front the main
-courtyard or a street"; "(k) Fences along the edge of the main courtyard may not exceed 4 feet"; "(n)
-... at least 12 feet wide but ... no wider than 18 feet"; "(p) No building ... may exceed 30 feet". -/
+courtyard or a street"; "(k) ... Fences along the edge of the main courtyard may not exceed 4 feet";
+"(n) ... at least 12 feet wide but ... no wider than 18 feet"; "(p) No building ... may exceed 30
+feet". -/
 def courtyardOk (c : Courtyard) : Bool :=
   50 ≤ c.siteFrontage && 50 ≤ c.streetWidth && c.farthestFromStreet ≤ 150 &&
   c.lotAreas.all (· ≤ 3_500) && c.unitAreas.all (· ≤ 1_800) && 20 ≤ c.facadeGap &&

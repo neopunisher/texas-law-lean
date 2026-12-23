@@ -32,6 +32,11 @@ who is a public servant (§ 1.07(a)(41)), what is a controlled substance, an
 automated teller machine or exotic livestock, and which kinds of facility
 § 31.01(15) lists (each is given as a finding).
 This is a reading aid, not legal advice.
+
+**Increases not computed here.** § 12.48 (nursing home funds), § 12.49 (a
+controlled substance) and § 12.50 (disaster or evacuation area) can raise
+these grades. For an offense on or after February 6, 2024, apply
+`TxLaw.Rules.PE.PunishmentIncreases.punishment` to the grade.
 -/
 
 namespace TxLaw.Rules.Theft

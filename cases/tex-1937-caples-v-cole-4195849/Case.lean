@@ -10,7 +10,7 @@ open TxLaw.Rules.CN.LegislativeVoteThresholds
 
 #date "the act was approved" (date 1931 5 29)
 
-def adjourned : Nat := day 1931 5 23
+def adjourned : Day := date 1931 5 23
 
 /-- The House concurrence: 103 yeas, no nays. -/
 def house : Vote := { members := 150, present := 103, yeas := 103, yeasAndNays := true }
@@ -23,12 +23,12 @@ def senate : Vote := { members := 31, present := 31, yeas := 31, yeasAndNays := 
   art3_39vote house senate = true
 
 #claim "The act took effect on passage" :
-  art3_39 false adjourned (some (day 1931 5 29)) house senate (day 1931 5 29) = true
+  art3_39 false adjourned (some (date 1931 5 29)) house senate (date 1931 5 29) = true
 
 #claim "The act was in force when Cole's patent issued on 19 August 1931" :
-  art3_39 false adjourned (some (day 1931 5 29)) house senate (day 1931 8 19) = true
+  art3_39 false adjourned (some (date 1931 5 29)) house senate (date 1931 8 19) = true
 
 #rejected "Not in force until ninety days after adjournment, so not on 19 August" :
-  art3_39 false adjourned (some (day 1931 5 29)) house senate (day 1931 8 19) = false
+  art3_39 false adjourned (some (date 1931 5 29)) house senate (date 1931 8 19) = false
 
 end Cases.C4195849

@@ -15,13 +15,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; and 7 more
 - ✓ proved: Counted from the trial court's denial (the Fifth Circuit's premise) the suit is late  
   `timely fromTrialCourt filed = some false`
+  — dated rule: checked against the text in force on 2019-06-01; the 11 later amendments to its sections are accounted for
   — other cited sections amended since: 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; and 7 more
 - ✓ proved: Counted from the denial of rehearing (the Court's rule) the suit is timely  
   `timely fromRehearing filed = some true`
+  — dated rule: checked against the text in force on 2019-06-01; the 11 later amendments to its sections are accounted for
   — other cited sections amended since: 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; and 7 more
 - ✓ rejected by the court; the rules agree: The suit was late, as the Fifth Circuit held  
   `timely fromRehearing filed = some false`
   — the rules give `some true`; the rejected result was `some false`
+  — dated rule: checked against the text in force on 2019-06-01; the 11 later amendments to its sections are accounted for
   — other cited sections amended since: 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; and 7 more
 
 ## TxLaw.Rules.CP.CivilLimitations
@@ -37,14 +40,14 @@ Facts as formalized:
 (no Repr)
 ```
 ```lean
--- filed : Date
-{ year := 2019, month := 6, day := 1 }
+-- filed : Day
+date 2019 6 1
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `CivilLimitations.Facts.accrual` | `{ year := 2019, month := 4, day := 1 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some { year := 2021, month := 4, day := 1 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.Facts.accrual` | `date 2019 4 1` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
+| `CivilLimitations.lastDay` | `some date 2021 4 1` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 | `CivilLimitations.timely` | `some true` | Is a suit filed on `filed` in time? "Not later than" includes the last day. A suit with no limitations period (`s50c`) is in time whenever filed; `none` means this file has no answer. |
 
 **Amended since 2019-06-01** (the federal suit was filed (day not given; stand-in)); rows that take no date read today's text: 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; 2021-09-01 H.B. 3607: PE 22.011; 2021-09-01 S.B. 1164: PE 22.011; 2023-09-01 S.B. 1527: CP 16.0045; 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 3073: PE 22.011; 2025-09-01 S.B. 703: PE 22.011; 2025-09-01 S.B. 761: PE 22.011

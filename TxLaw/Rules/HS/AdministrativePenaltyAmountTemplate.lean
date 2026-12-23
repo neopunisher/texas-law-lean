@@ -26,7 +26,7 @@ a 30-day deadline; `deadlines_agree` shows that, counted under Government Code
 § 311.014(a), the three phrasings accept the same days. Whether the weekend and
 holiday extension of § 311.014(b) moves "before the 31st day" the same way as
 "within 30 days" is open (`b_readings_differ`); the file applies one extension
-to all three, a choice recorded on `extend`.
+to all three, a choice recorded on `deadline`.
 
 Not modelled: the factors of subsection (b) of each template section and of
 § 141.016(b) (they guide discretion and fix no number); who may be penalized
@@ -56,8 +56,7 @@ inductive Chapter where
   | ch501
   deriving DecidableEq, Repr
 
-/-- What the refund sections ask about a penalty taken to court. Days are day
-numbers on one calendar (day 0 is a Monday for `weekend`). -/
+/-- What the refund sections ask about a penalty taken to court. -/
 structure Review where
   /-- The penalty as assessed, in cents. -/
   assessed : Cents := 0
@@ -69,10 +68,11 @@ structure Review where
   paid : Cents := 0
   /-- "If the person has posted a bond." § 141.019(2) -/
   bondPosted : Bool := false
-  /-- The day the penalty was paid. § 248.111(c) -/
-  paidDay : Nat := 0
-  /-- The day "the court's judgment becomes final". § 248.111(a), § 141.019 -/
-  finalDay : Nat := 0
+  /-- The day the penalty was paid; Monday, 5 January 2026 unless given. § 248.111(c) -/
+  paidDay : Day := date 2026 1 5
+  /-- The day "the court's judgment becomes final"; Monday, 5 January 2026 unless
+  given. § 248.111(a), § 141.019 -/
+  finalDay : Day := date 2026 1 5
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause
@@ -161,49 +161,41 @@ def appropriateAmount (r : Review) : Nat := r.paid - r.judged
 /-- §§ 248.111(a), 485.111(a), 501.111(a): "within 30 days after the date that
 the judgment of the court becomes final". Under Government Code § 311.014(a)
 "the first day is excluded and the last day is included", so the days counted
-are `day - finalDay`. **A choice:** a remittance on or before the day the
+are those from `finalDay` to `day` (`daysBetween`). **A choice:** a remittance on or before the day the
 judgment becomes final is treated as timely (it counts no days); the text
 speaks only of days "after" that date. The same choice is made in
 `before31st` and `notLaterThan30th`. -/
-def within30 (finalDay day : Nat) : Bool := day - finalDay ≤ 30
+def within30 (finalDay day : Day) : Bool := daysBetween finalDay day ≤ 30
 
 /-- §§ 481.311(a), 486.031(a): "before the 31st day after the date that the
 judgment of the court becomes final". -/
-def before31st (finalDay day : Nat) : Bool := day < finalDay + 31
+def before31st (finalDay day : Day) : Bool := day < finalDay.plus 31
 
 /-- § 141.019(1): "not later than the 30th day after that date". -/
-def notLaterThan30th (finalDay day : Nat) : Bool := day ≤ finalDay + 30
-
-/-- Government Code § 311.014(b): "If the last day of any period is a Saturday,
-Sunday, or legal holiday, the period is extended to include the next day that
-is not". `closed` says which days are such days; `fuel` bounds the search.
-**A choice:** the search gives up after `fuel` closed days in a row, and the
-same extension is applied to all three phrasings above, treating each as a
-30-day period whose last day is the 30th day after. "Before the 31st day" can
-also be read as a period whose last day is the 31st; under (b) that reading
-extends differently (`before31stExtended`, `b_readings_differ`). -/
-def extend (closed : Nat → Bool) : (fuel : Nat) → (day : Nat) → Nat
-  | 0, d => d
-  | fuel + 1, d => if closed d then extend closed fuel (d + 1) else d
-
-/-- Saturdays and Sundays, with day 0 a Monday. Legal holidays are not included. -/
-def weekend (d : Nat) : Bool := d % 7 == 5 || d % 7 == 6
+def notLaterThan30th (finalDay day : Day) : Bool := day ≤ finalDay.plus 30
 
 /-- Last day to remit: the 30th day after the judgment becomes final, moved
-past closed days under § 311.014(b). Fourteen days of search is ample for
-weekends and holidays. -/
-def deadline (closed : Nat → Bool) (finalDay : Nat) : Nat := extend closed 14 (finalDay + 30)
+past closed days under Government Code § 311.014(b): "If the last day of any
+period is a Saturday, Sunday, or legal holiday, the period is extended to
+include the next day that is not". `closed` says which days are such days.
+**A choice:** the search (`Day.rollPast`) gives up after 14 closed days in a
+row, ample for weekends and holidays, and the same extension is applied to all
+three phrasings above, treating each as a 30-day period whose last day is the
+30th day after. "Before the 31st day" can also be read as a period whose last
+day is the 31st; under (b) that reading extends differently
+(`before31stExtended`, `b_readings_differ`). -/
+def deadline (closed : Day → Bool) (finalDay : Day) : Day := (finalDay.plus 30).rollPast closed 14
 
 /-- The other reading of §§ 481.311(a), 486.031(a) under § 311.014(b), NOT the
 one this file uses: the period ends on "the 31st day", which is extended if
 closed, and remittance must come before the (extended) day. Returns the last
 day on which remittance is still in time. -/
-def before31stExtended (closed : Nat → Bool) (finalDay : Nat) : Nat :=
-  extend closed 14 (finalDay + 31) - 1
+def before31stExtended (closed : Day → Bool) (finalDay : Day) : Day :=
+  ((finalDay.plus 31).rollPast closed 14).minus 1
 
 /-- §§ 248.111(c) etc.: interest is paid "for the period beginning on the date
 the penalty is paid and ending on the date the penalty is remitted". -/
-def interestDays (r : Review) (remitDay : Nat) : Nat := remitDay - r.paidDay
+def interestDays (r : Review) (remitDay : Day) : Nat := daysBetween r.paidDay remitDay
 
 /-! ## 3. Statements and proofs -/
 
@@ -351,29 +343,22 @@ after" (§ 248.111 and others), "before the 31st day after" (§§ 481.311,
 486.031) and "not later than the 30th day after" (§ 141.019) accept the same
 days. Whether § 311.014(b) extends them alike is a separate question
 (`b_readings_differ`). -/
-theorem deadlines_agree (finalDay day : Nat) :
+theorem deadlines_agree (finalDay day : Day) :
     (within30 finalDay day = before31st finalDay day) ∧
     (before31st finalDay day = notLaterThan30th finalDay day) := by
   simp only [within30, before31st, notLaterThan30th]
-  constructor <;> (apply Bool.eq_iff_iff.mpr; simp only [decide_eq_true_eq]; omega)
+  constructor <;> apply Bool.eq_iff_iff.mpr <;>
+    simp only [decide_eq_true_eq] <;>
+    simp only [daysBetween, Day.le_def, Day.lt_def, Day.plus] <;> omega
 
 /-- The § 311.014(b) extension never shortens the period. -/
-theorem extend_ge (closed : Nat → Bool) (fuel d : Nat) : d ≤ extend closed fuel d := by
-  induction fuel generalizing d with
-  | zero => exact Nat.le_refl _
-  | succ n ih =>
-    simp only [extend]
-    split
-    · exact Nat.le_trans (Nat.le_succ d) (ih (d + 1))
-    · exact Nat.le_refl _
-
-theorem deadline_at_least_30 (closed : Nat → Bool) (finalDay : Nat) :
-    finalDay + 30 ≤ deadline closed finalDay := extend_ge _ _ _
+theorem deadline_at_least_30 (closed : Day → Bool) (finalDay : Day) :
+    finalDay.plus 30 ≤ deadline closed finalDay := Day.le_rollPast _ _ _
 
 /-- If the 30th day is open, the deadline is the 30th day. -/
-theorem deadline_open (closed : Nat → Bool) (finalDay : Nat)
-    (h : closed (finalDay + 30) = false) : deadline closed finalDay = finalDay + 30 := by
-  simp [deadline, extend, h]
+theorem deadline_open (closed : Day → Bool) (finalDay : Day)
+    (h : closed (finalDay.plus 30) = false) : deadline closed finalDay = finalDay.plus 30 := by
+  simp [deadline, Day.rollPast, h]
 
 /-- Under the choice made in `appropriateAmount`, the court never orders back
 more than was paid. -/
@@ -383,45 +368,35 @@ theorem appropriate_le_paid (r : Review) : appropriateAmount r ≤ r.paid := Nat
 30-day period (this file's `deadline`) or as a period ending on the 31st day
 (`before31stExtended`), the last day to remit differs when a weekend falls
 near the end, and in either direction:
-* judgment final on a Wednesday (day 2): the 30th day (Friday, day 32) is
-  open, so `deadline` is day 32; the 31st day is a Saturday, extended to
-  Monday, so remitting on Sunday, day 34, is still "before" it;
-* judgment final on a Thursday (day 3): the 30th day is a Saturday, so
-  `deadline` runs to Monday, day 35; the 31st day is a Sunday, extended to
-  Monday, so the other reading ends on day 34.
+* judgment final on Wednesday, 7 January 2026: the 30th day, Friday,
+  6 February, is open, so it is the `deadline`; the 31st day is a Saturday,
+  extended to Monday, so remitting on Sunday, 8 February, is still "before" it;
+* judgment final on Thursday, 8 January 2026: the 30th day is a Saturday, so
+  `deadline` runs to Monday, 9 February; the 31st day is a Sunday, extended to
+  Monday, so the other reading ends on 8 February.
 The text of §§ 481.311 and 486.031 does not settle which period § 311.014(b)
-extends; this file chooses the first (see `extend`). -/
+extends; this file chooses the first (see `deadline`). -/
 theorem b_readings_differ :
-    deadline weekend 2 = 32 ∧ before31stExtended weekend 2 = 34 ∧
-    deadline weekend 3 = 35 ∧ before31stExtended weekend 3 = 34 := by
+    deadline isWeekend (date 2026 1 7) = date 2026 2 6 ∧
+    before31stExtended isWeekend (date 2026 1 7) = date 2026 2 8 ∧
+    deadline isWeekend (date 2026 1 8) = date 2026 2 9 ∧
+    before31stExtended isWeekend (date 2026 1 8) = date 2026 2 8 := by
   decide
 
 /-- Remitting by the file's deadline bounds the interest period of § 248.111(c)
 and its copies: it is no longer than from payment to the deadline (the 30th
 day after the judgment is final, extended under § 311.014(b)). -/
-theorem interest_period_bounded (closed : Nat → Bool) (r : Review) (remitDay : Nat)
+theorem interest_period_bounded (closed : Day → Bool) (r : Review) (remitDay : Day)
     (h : remitDay ≤ deadline closed r.finalDay) :
-    interestDays r remitDay ≤ deadline closed r.finalDay - r.paidDay := by
-  simp only [interestDays]
+    interestDays r remitDay ≤ daysBetween r.paidDay (deadline closed r.finalDay) := by
+  simp only [interestDays, daysBetween, Day.le_def] at *
   omega
-
-/-- The § 311.014(b) search moves the day forward at most `fuel` days. -/
-theorem extend_le (closed : Nat → Bool) (fuel d : Nat) : extend closed fuel d ≤ d + fuel := by
-  induction fuel generalizing d with
-  | zero => exact Nat.le_refl _
-  | succ n ih =>
-    simp only [extend]
-    split
-    · have := ih (d + 1); omega
-    · omega
 
 /-- So the last day to remit is never more than 44 days after the judgment
 becomes final (30 days plus at most 14 days of extension, under the search
 bound chosen on `deadline`). -/
-theorem deadline_le_44 (closed : Nat → Bool) (finalDay : Nat) :
-    deadline closed finalDay ≤ finalDay + 44 := by
-  have := extend_le closed 14 (finalDay + 30)
-  simp only [deadline]; omega
+theorem deadline_le_44 (closed : Day → Bool) (finalDay : Day) :
+    deadline closed finalDay ≤ finalDay.plus 44 := Day.rollPast_le closed (finalDay.plus 30) 14
 
 /-! ### Worked cases -/
 
@@ -437,9 +412,10 @@ example : lawful .ch481 7 7_000_00 = true ∧ maxFor .ch481 19 = 19_000_00 := by
 -- $3,000 paid, cut to $1,000 on review: $2,000 comes back, with interest.
 example : appropriateAmount { assessed := 3_000_00, judged := 1_000_00, paid := 3_000_00 } = 2_000_00 := by
   decide
--- Judgment final on a Monday (day 0): day 30 is a Wednesday, the deadline,
--- and a payment made on day 0 carries 30 days of interest if remitted then.
-example : deadline weekend 0 = 30 ∧ interestDays {} (deadline weekend 0) = 30 := by decide
+-- Judgment final on Monday, 5 January 2026: the 30th day, 4 February, is a Wednesday,
+-- the deadline, and a payment made on 5 January carries 30 days of interest if remitted then.
+example : deadline isWeekend (date 2026 1 5) = date 2026 2 4 ∧
+    interestDays {} (deadline isWeekend (date 2026 1 5)) = 30 := by decide
 -- A bond posted under ch. 141 is released when the penalty is set aside.
 example : r141_2 { assessed := 2_000_00, judged := 0, bondPosted := true } = true := by decide
 
@@ -454,14 +430,14 @@ def appropriateAmountMeaning : OpenQuestion where
   assumed := "What the person paid less what the final judgment leaves owing, never below zero \
     (`appropriateAmount`)."
 
-/-- `deadline`, `extend` and `b_readings_differ` depend on this. -/
+/-- `deadline` and `b_readings_differ` depend on this. -/
 def before31stExtension : OpenQuestion where
   sections := [(.HS, "481.311"), (.HS, "486.031"), (.GV, "311.014")]
   question := "Under Gov't Code § 311.014(b), is \"before the 31st day after\" in §§ 481.311(a) and \
     486.031(a) a 30-day period whose 30th day is extended if closed, or a period ending on the 31st \
     day, extended if that day is closed?"
-  assumed := "A 30-day period, extended from the 30th day like \"within 30 days\" (`deadline`, \
-    `extend`), not the 31st-day reading (`before31stExtended`)."
+  assumed := "A 30-day period, extended from the 30th day like \"within 30 days\" (`deadline`), \
+    not the 31st-day reading (`before31stExtended`)."
 
 /-- `within30`, `before31st` and `notLaterThan30th` depend on this. -/
 def remittanceOnFinalDay : OpenQuestion where

@@ -3553,7 +3553,11 @@
 },
 "34-23": {
 "reason": "administrative",
-"note": "parsed text also contains \u00a7 34-24, which has no label in Gen"
+"note": ""
+},
+"34-24": {
+"reason": "administrative",
+"note": "the chief names an assistant chief to act in his absence"
 },
 "34-26": {
 "reason": "incorporates-other-code",
@@ -3825,7 +3829,11 @@
 },
 "38-16": {
 "reason": "reserved-or-repealed",
-"note": "38-16 to 38-17; \u00a7 38-24 is printed inside \u00a7 38-23 and is not a label in the parsed code"
+"note": "38-16 to 38-17"
+},
+"38-24": {
+"reason": "administrative",
+"note": "council decides the city's share of crossing costs, crossing by crossing"
 },
 "39-100": {
 "reason": "reserved-or-repealed",

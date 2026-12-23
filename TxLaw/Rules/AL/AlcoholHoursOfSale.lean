@@ -47,7 +47,10 @@ inductive Weekday where
   | sunday | monday | tuesday | wednesday | thursday | friday | saturday
   deriving DecidableEq, Repr
 
-/-- A calendar day. The defaults give an ordinary day in June. -/
+/-- What chapter 105 asks about a day: its weekday, and its month and day of the
+month for the holidays § 105.01 names. Not Core's `Day`: no period is counted, so
+these are given as facts, and no year is needed. The defaults give an ordinary
+day in June. -/
 structure Day where
   /-- § 105.01(a)(2), (b); §§ 105.03(b), 105.05(b) ("any day except Sunday"). -/
   weekday : Weekday

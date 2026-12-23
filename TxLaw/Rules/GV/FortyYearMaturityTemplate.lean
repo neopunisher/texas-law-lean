@@ -15,8 +15,8 @@ Four sections stand for about fifty near-identical ones across the codes:
 What is modelled: the 40-year anniversary computed under the Code Construction
 Act (Gov't Code §§ 311.005(12), 311.014(c), made applicable by Gov't Code
 § 1.002 and Spec. Dist. Code § 1.002), and each section's test of a maturity or
-expiry date against that anniversary. Dates, and the counting rules of
-§ 311.014, are those of `TxLaw.Rules.GV.ComputationOfTime`.
+expiry date against that anniversary. Dates are Core's `Date`; the counting
+rules of § 311.014 are those of `TxLaw.Rules.GV.ComputationOfTime`.
 
 If "its date" is the date the bond bears (a choice, `CaseLaw.whatIsItsDate`),
 the two bond wordings count from different days: the Government Code from the
@@ -39,12 +39,10 @@ other than as a supplied predicate. This is a reading aid, not legal advice.
 
 namespace TxLaw.Rules.GV.FortyYearMaturityTemplate
 
-open ComputationOfTime (Date daysIn_bounds)
-
 /-! ## 1. Types -/
 
 /-- "Not later than": `a` is on or before `b` in calendar order. -/
-def notLaterThan (a b : Date) : Bool := a.ord ≤ b.ord
+def notLaterThan (a b : Date) : Bool := a.le b
 
 /-- A bond, as the maturity sections see it. -/
 structure Bond where
@@ -68,16 +66,6 @@ structure WaterContract where
 
 /-! ## 2. The text, clause by clause -/
 
-/-- `n` years after `d`: the same month and day `n` years on, or the last day
-of the month when that day does not exist. This follows from the text, not a
-choice: § 311.005(12) makes a year 12 consecutive months, and § 311.014(c) ends
-a count of months on the last day of the concluding month when the starting
-day is missing there (proved: `yearsAfter_eq_months`). Chapter 311 applies
-through Gov't Code § 1.002 and Spec. Dist. Code § 1.002, and no bond section
-provides otherwise. So 29 February 2060 + 40 years is 28 February 2100. -/
-def yearsAfter (d : Date) (n : Nat) : Date :=
-  ⟨d.year + n, d.month, min d.day (daysInMonth (d.year + n) d.month)⟩
-
 /-- A contrast only, excluded by the text: a missing day rolling forward to the
 first of the next month. § 311.014(c) rules this out; it is kept to show how
 little turns on the point (`rollForward_differs_only_on_leap_day`). -/
@@ -86,9 +74,18 @@ def yearsAfterRollForward (d : Date) (n : Nat) : Date :=
   else Date.next ⟨d.year + n, d.month, daysInMonth (d.year + n) d.month⟩
 
 /-- The wording of §§ 1473.006 and 1432.008: "must mature not later than 40
-years after its date". **A choice:** "its date" is the date the bond bears
+years after its date".
+
+Forty years after a date is the same month and day 40 years on, or the last day
+of the month when that day does not exist (Core's `Date.plusYears`). This follows
+from the text, not a choice: § 311.005(12) makes a year 12 consecutive months,
+and § 311.014(c) ends a count of months on the last day of the concluding month
+when the starting day is missing there (proved: `yearsAfter_eq_months`). Chapter
+311 applies through Gov't Code § 1.002 and Spec. Dist. Code § 1.002, and no bond
+section provides otherwise. So 29 February 2060 + 40 years is 28 February 2100.
+ **A choice:** "its date" is the date the bond bears
 (`Bond.dated`), not its date of issue; see `CaseLaw.whatIsItsDate`. -/
-def afterItsDate (b : Bond) : Bool := notLaterThan b.maturity (yearsAfter b.dated 40)
+def afterItsDate (b : Bond) : Bool := notLaterThan b.maturity (b.dated.plusYears 40)
 
 /-- Gov't Code § 1473.006: "A bond issued under this subchapter must mature not
 later than 40 years after its date." -/
@@ -102,16 +99,16 @@ def s1432_008 (b : Bond) : Bool := afterItsDate b
 their date of issue." Read as a cap: the permission extends only to maturities
 of not more than 40 years. Maturing exactly 40 years on is "not more than" 40
 years. -/
-def s3851_155 (b : Bond) : Bool := notLaterThan b.maturity (yearsAfter b.issued 40)
+def s3851_155 (b : Bond) : Bool := notLaterThan b.maturity (b.issued.plusYears 40)
 
 /-- Spec. Dist. Code § 6915.105: a district water contract "may not exceed 40
 years". **A choice:** the text names no starting day; this counts the term from
 its effective date (`WaterContract.effective`). See `CaseLaw.waterContractStart`. -/
-def s6915_105 (c : WaterContract) : Bool := notLaterThan c.expires (yearsAfter c.effective 40)
+def s6915_105 (c : WaterContract) : Bool := notLaterThan c.expires (c.effective.plusYears 40)
 
 /-- The other reading of § 6915.105: count from the day the contract is signed. -/
 def s6915_105FromExecution (c : WaterContract) : Bool :=
-  notLaterThan c.expires (yearsAfter c.executed 40)
+  notLaterThan c.expires (c.executed.plusYears 40)
 
 /-- § 1473.006 if § 311.014(b) reached the 40-year limit: "If the last day of
 any period is a Saturday, Sunday, or legal holiday, the period is extended to
@@ -119,7 +116,7 @@ include the next day that is not" (`ComputationOfTime.b`; holidays are supplied
 by the caller). **A choice** not made by `s1473_006`, which does not extend;
 see `CaseLaw.weekendExtension`. -/
 def s1473_006Extended (holiday : Holidays) (b : Bond) : Bool :=
-  (ComputationOfTime.b holiday (yearsAfter b.dated 40).serial 14).any (b.maturity.serial ≤ ·)
+  (ComputationOfTime.b holiday (b.dated.plusYears 40).toDay 14).any (b.maturity.toDay ≤ ·)
 
 /-! ## 3. Statements and proofs -/
 
@@ -136,64 +133,53 @@ def cites : List (Code × String) :=
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
 
-/-- On valid dates `Date.ord` gives the calendar order: earlier year, or same
-year and earlier month, or same month and no later day. -/
-theorem le_iff_lex (a b : Date) (ha : a.valid = true) (hb : b.valid = true) :
+/-- Not later than, spelled out: an earlier year, or the same year and an earlier
+month, or the same month and no later day. -/
+theorem le_iff_lex (a b : Date) :
     notLaterThan a b = true ↔ (a.year < b.year ∨ (a.year = b.year ∧ a.month < b.month) ∨
       (a.year = b.year ∧ a.month = b.month ∧ a.day ≤ b.day)) := by
-  have h1 := (daysIn_bounds a.year a.month).2
-  have h2 := (daysIn_bounds b.year b.month).2
-  simp only [Date.valid, Bool.and_eq_true, decide_eq_true_eq] at ha hb
-  simp only [notLaterThan, decide_eq_true_eq]
-  simp only [Date.ord]
-  omega
+  rw [notLaterThan, Date.le_iff]; omega
 
-/-- The day after a valid date is strictly later. -/
-theorem next_later (d : Date) (hv : d.valid = true) : d.ord < d.next.ord := by
-  have h1 := (daysIn_bounds d.year d.month).2
-  simp only [Date.valid, Bool.and_eq_true, decide_eq_true_eq] at hv
+/-- The day after a date is strictly later. -/
+theorem next_later (d : Date) (hv : d.valid = true) : d < d.next := by
+  have hv := (Date.valid_iff d).mp hv
+  rw [Date.lt_def]
   unfold Date.next
-  repeat' split
-  all_goals simp only [Date.ord]; omega
+  split
+  · exact Or.inr ⟨rfl, Or.inr ⟨rfl, Nat.lt_succ_self _⟩⟩
+  · split
+    · exact Or.inr ⟨rfl, Or.inl (Nat.lt_succ_self _)⟩
+    · exact Or.inl (Nat.lt_succ_self _)
 
 /-- **The anniversary computed two ways agrees.** Counting `12 * n` months under
-§ 311.014(c) (years being 12 months, § 311.005(12)) lands on `yearsAfter d n`. -/
+§ 311.014(c) (years being 12 months, § 311.005(12)) lands on `d.plusYears n`. -/
 theorem yearsAfter_eq_months (d : Date) (h₁ : 1 ≤ d.month) (h₂ : d.month ≤ 12) (n : Nat) :
-    ComputationOfTime.yearsEnd d n = yearsAfter d n := by
-  have hy : (d.year * 12 + (d.month - 1) + 12 * n) / 12 = d.year + n := by omega
-  have hm : (d.year * 12 + (d.month - 1) + 12 * n) % 12 + 1 = d.month := by omega
-  simp only [ComputationOfTime.yearsEnd, ComputationOfTime.def12, ComputationOfTime.c, yearsAfter,
-    hy, hm]
+    ComputationOfTime.yearsEnd d n = d.plusYears n := by
+  rw [Date.plusYears_eq_plusMonths n ⟨h₁, h₂⟩]; rfl
 
 /-- The anniversary of a valid date is a valid date. -/
 theorem yearsAfter_valid (d : Date) (hv : d.valid = true) (n : Nat) :
-    (yearsAfter d n).valid = true := by
-  have := (daysIn_bounds (d.year + n) d.month).1
-  simp only [Date.valid, Bool.and_eq_true, decide_eq_true_eq] at hv
-  simp only [Date.valid, Bool.and_eq_true, decide_eq_true_eq]
-  simp only [yearsAfter]
-  omega
+    (d.plusYears n).valid = true := by
+  have v := (Date.valid_iff d).mp hv
+  rw [Date.plusYears_eq_plusMonths n ⟨v.1, v.2.1⟩]
+  exact Date.plusMonths_valid _ v.2.2.1
 
 /-- A later starting day never gives an earlier anniversary. -/
-theorem yearsAfter_mono (a b : Date) (ha : a.valid = true) (hb : b.valid = true)
-    (h : notLaterThan a b = true) (n : Nat) :
-    notLaterThan (yearsAfter a n) (yearsAfter b n) = true := by
-  rw [le_iff_lex _ _ (yearsAfter_valid a ha n) (yearsAfter_valid b hb n)]
-  rcases (le_iff_lex a b ha hb).mp h with h | ⟨hy, hm⟩ | ⟨hy, hm, hd⟩
-  · left; simp only [yearsAfter]; omega
-  · right; left; simp only [yearsAfter]; omega
-  · right; right
-    simp only [yearsAfter, hy, hm, true_and]
-    omega
+theorem yearsAfter_mono (a b : Date) (h : notLaterThan a b = true) (n : Nat) :
+    notLaterThan (a.plusYears n) (b.plusYears n) = true :=
+  Date.plusYears_mono (Nat.le_refl n) h
 
 /-- **The anniversary is the last good day.** For a bond with a valid date, a
 maturity on the 40th anniversary of its date satisfies § 1473.006 and a
 maturity one day later does not. -/
 theorem anniversary_is_last_day (d : Date) (hv : d.valid = true) :
-    s1473_006 { dated := d, maturity := yearsAfter d 40 } = true ∧
-    s1473_006 { dated := d, maturity := (yearsAfter d 40).next } = false := by
+    s1473_006 { dated := d, maturity := d.plusYears 40 } = true ∧
+    s1473_006 { dated := d, maturity := (d.plusYears 40).next } = false := by
   have := next_later _ (yearsAfter_valid d hv 40)
-  simp only [s1473_006, afterItsDate, notLaterThan, decide_eq_true_eq, decide_eq_false_iff_not]
+  rw [Date.lt_def] at this
+  refine ⟨Date.le_refl _, ?_⟩
+  simp only [s1473_006, afterItsDate, notLaterThan]
+  rw [Bool.eq_false_iff, ne_eq, Date.le_iff]
   omega
 
 /-- **The two templates can differ.** A bond dated 1 January 2025, issued
@@ -211,23 +197,21 @@ theorem dated_and_issue_wordings_differ :
 /-- When a bond is dated no later than it is issued, the Government Code
 wording is the stricter one: a bond that passes § 1473.006 passes § 3851.155.
 The order of the two dates is a hypothesis; neither section fixes it. -/
-theorem dated_first_gv_is_stricter (b : Bond) (hd : b.dated.valid = true)
-    (hi : b.issued.valid = true) (h : notLaterThan b.dated b.issued = true)
+theorem dated_first_gv_is_stricter (b : Bond) (h : notLaterThan b.dated b.issued = true)
     (hgv : s1473_006 b = true) : s3851_155 b = true := by
-  have hm := yearsAfter_mono _ _ hd hi h 40
-  simp only [s1473_006, afterItsDate, s3851_155, notLaterThan, decide_eq_true_eq] at *
-  omega
+  have hm := yearsAfter_mono _ _ h 40
+  exact Date.le_trans hgv hm
 
 /-- The excluded roll-forward contrast departs from § 311.014(c) only for a
 29 February start whose target year is not a leap year. -/
 theorem rollForward_differs_only_on_leap_day (d : Date) (n : Nat) (hv : d.valid = true)
-    (h : yearsAfter d n ≠ yearsAfterRollForward d n) :
+    (h : d.plusYears n ≠ yearsAfterRollForward d n) :
     d.month = 2 ∧ d.day = 29 ∧ isLeapYear (d.year + n) = false := by
-  simp only [Date.valid, Bool.and_eq_true, decide_eq_true_eq] at hv
+  have hv := (Date.valid_iff d).mp hv
   by_cases hle : d.day ≤ daysInMonth (d.year + n) d.month
   · exfalso; apply h
-    simp only [yearsAfter, yearsAfterRollForward, hle, ite_true, Nat.min_eq_left hle]
-  · have hd := hv.2
+    simp only [Date.plusYears, yearsAfterRollForward, hle, ite_true, Nat.min_eq_left hle]
+  · have hd := hv.2.2.2
     have hm : d.month = 2 := by
       false_or_by_contra
       rename_i hne
@@ -273,12 +257,10 @@ theorem water_contract_start_matters :
 
 /-- Counting from signing is never more lenient than counting from the
 effective date, when the contract is signed no later than it takes effect. -/
-theorem execution_reading_is_stricter (c : WaterContract) (he : c.executed.valid = true)
-    (hf : c.effective.valid = true) (h : notLaterThan c.executed c.effective = true)
+theorem execution_reading_is_stricter (c : WaterContract) (h : notLaterThan c.executed c.effective = true)
     (hx : s6915_105FromExecution c = true) : s6915_105 c = true := by
-  have hm := yearsAfter_mono _ _ he hf h 40
-  simp only [s6915_105, s6915_105FromExecution, notLaterThan, decide_eq_true_eq] at *
-  omega
+  have hm := yearsAfter_mono _ _ h 40
+  exact Date.le_trans hx hm
 
 /-! ### Worked cases -/
 
@@ -286,7 +268,7 @@ theorem execution_reading_is_stricter (c : WaterContract) (he : c.executed.valid
 example : s1473_006 { dated := ⟨2025, 8, 15⟩, maturity := ⟨2065, 8, 15⟩ } = true := by decide
 example : s1473_006 { dated := ⟨2025, 8, 15⟩, maturity := ⟨2065, 8, 16⟩ } = false := by decide
 -- Dated 29 February 2024: 2064 is a leap year, so the limit is 29 February 2064.
-example : yearsAfter ⟨2024, 2, 29⟩ 40 = ⟨2064, 2, 29⟩ := by decide
+example : Date.plusYears ⟨2024, 2, 29⟩ 40 = ⟨2064, 2, 29⟩ := by decide
 -- § 1432.008 gives the same answer as § 1473.006 on the same bond.
 example : s1432_008 { dated := ⟨2025, 1, 1⟩, issued := ⟨2025, 3, 1⟩, maturity := ⟨2065, 2, 15⟩ }
     = false := by decide

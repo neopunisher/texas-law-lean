@@ -352,7 +352,7 @@ def movantFees (dismissed : Bool) (f : FeeFacts) : Award :=
   | .mandatory => .mandatory
   | _ => s009c dismissed f
 
-/-- The other reading: "Except as provided by (c)" displaces only the fee
+/-- The other reading: "Except as provided by Subsection (c)" displaces only the fee
 award; court costs stay mandatory on any dismissal. -/
 def movantCostsFeeOnlyException (dismissed : Bool) : Award :=
   if dismissed then .mandatory else .unavailable

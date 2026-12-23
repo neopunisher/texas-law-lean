@@ -32,7 +32,7 @@ Facts as formalized:
 
 ```lean
 -- mclendon : GV.HandgunLicenseEligibility.Applicant
-{ applicationDate := 19960601,
+{ applicationDate := date 1996 6 1,
   age := 21,
   texasResidenceMonths := 6,
   residentOfAnotherState := false,
@@ -45,7 +45,7 @@ Facts as formalized:
                                  jailPossible := false,
                                  disorderlyConduct := false,
                                  alcoholOrDrugElement := false },
-                    date := 19690601,
+                    date := date 1969 6 1,
                     deferred := false,
                     listed1711 := false,
                     setAside := true }],
@@ -114,7 +114,7 @@ Facts as formalized:
 Open questions these results assume an answer to:
 
 - Do § 311.014(a) (first day excluded, in 'a period of days') and (c) (same numerical day, or the last day of a shorter month, when 'a number of months' is counted forward) govern the periods of years counted backward from the application date in § 411.172(a)(8), (a)(13), (c) and (e)(3)-(4) and in § 411.1711?  
-  *Assumed:* Yes, by analogy: the application day is excluded, the same calendar day n years earlier is included, and February 29 counts back to February 28 in a year without one (`yearsBefore`, `inWindow`).
+  *Assumed:* Yes, by analogy: the application day is excluded, the same calendar day n years earlier is included, and February 29 counts back to February 28 in a year without one (`minusYears`, `inWindow`).
 - In § 411.172(a)(4), does 'under an information or indictment' qualify only 'a felony', or also the Class A and B misdemeanor and § 42.01 charges listed before it?  
   *Assumed:* Only 'a felony' (`a4`), not the whole list (`a4AllByInformation`).
 - What is a 'Class A or Class B misdemeanor or equivalent offense' in § 411.172(a)(4), (5) and (8), beyond what (b)(2) makes a Class A misdemeanor?  

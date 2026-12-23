@@ -166,7 +166,7 @@ def main(root, chapters, list_only):
          "  note : String", "",
          "namespace Coverage", ""]
     names = []
-    for ci, num in enumerate(sorted(by_ch)):
+    for num in sorted(by_ch):
         part = [(r, st, note) for r, st, note in ledger if r["chapter"] == num]
         nm = f"c{num:02d}"
         names.append(nm)
@@ -183,7 +183,7 @@ def main(root, chapters, list_only):
           "theorem ledger_lists_every_provision :",
           "    (ledger.map fun e => (e.chap, e.key)) = provisionKeys := by",
           "  decide +kernel", "",
-          f"/-- No provision is left unaccounted for. -/",
+          "/-- No provision is left unaccounted for. -/",
           "theorem nothing_uncovered : ledger.all (fun e => e.status != .uncovered) = true := by",
           "  decide +kernel", "",
           "/-- Every `narrative`, `external` and `encoded` entry carries a note: what the text is,",
@@ -196,7 +196,6 @@ def main(root, chapters, list_only):
           "", "end Coverage", "", "end TxLaw.Harris", ""]
     if count.get("uncovered", 0):
         # keep the build green while work is in progress: drop the completeness theorem
-        L = [l for l in L]
         i = L.index("theorem nothing_uncovered : ledger.all (fun e => e.status != .uncovered) = true := by")
         L[i - 1:i + 3] = [f"-- nothing_uncovered is not stated: {count['uncovered']} provisions are uncovered.", ""]
     (root / "TxLaw" / "Harris" / "Coverage.lean").write_text("\n".join(L))

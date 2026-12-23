@@ -654,39 +654,27 @@ def mayLet (within15_1c indebtedNow excepted : Bool) : Bool :=
 def mayAmend (becameIndebted paidBeforeCouncil excepted : Bool) : Bool :=
   !becameIndebted || paidBeforeCouncil || excepted
 
-/-- Business days, Monday-first, without holidays: day `d` is a business day when
-`d % 7 < 5`. The day on which `n` business days after `start` have run (fuel
-bounds the walk). Unlike `Common.plusBusinessDays`, bare day numbers with day 0
-a Monday (not `Day.weekday`), and no holidays. -/
-def addBusinessDaysAux : Nat → Nat → Nat → Nat
-  | 0, d, _ => d
-  | _ + 1, d, 0 => d
-  | fuel + 1, d, n + 1 =>
-    if (d + 1) % 7 < 5 then addBusinessDaysAux fuel (d + 1) n else addBusinessDaysAux fuel (d + 1) (n + 1)
-
-/-- The day `n` business days after `start`. -/
-def addBusinessDays (start n : Nat) : Nat := addBusinessDaysAux (2 * n + 10) start n
-
 /-- § 15-123(e): the certificate "will be deemed to have been received by the
 contracting entity within three business days after its deposit in the U.S.
-mail". -/
-def deemedReceived (mailedDay : Nat) : Nat := addBusinessDays mailedDay 3
+mail". Monday to Friday; holidays are not skipped. -/
+def deemedReceived (mailedDay : Day) : Day := plusBusinessDays noHolidays mailedDay 3
 
-/-- Mailed on a Thursday (day 3): deemed received the next Tuesday (day 8). -/
-example : deemedReceived 3 = 8 := by decide
+/-- Mailed on Thursday, March 5, 2026: deemed received Tuesday, March 10. -/
+example : deemedReceived (date 2026 3 5) = date 2026 3 10 := by decide
 
 /-- § 15-123(f): if the controller does not certify "within ten business days
 from receipt of an ownership information form, the affected contracting entity
 and all owners thereof will be deemed not to be indebted". -/
-def deemedNotIndebted (formDay : Nat) (certifiedDay : Option Nat) : Bool :=
+def deemedNotIndebted (formDay : Day) (certifiedDay : Option Day) : Bool :=
   match certifiedDay with
-  | some c => addBusinessDays formDay 10 < c
+  | some c => plusBusinessDays noHolidays formDay 10 < c
   | none => true
 
-/-- Form received Monday (day 0): the tenth business day is the Monday two
-weeks later (day 14). -/
-example : addBusinessDays 0 10 = 14 ∧ deemedNotIndebted 0 (some 14) = false ∧
-    deemedNotIndebted 0 (some 15) = true := by decide
+/-- Form received Monday, March 2, 2026: the tenth business day is the Monday two
+weeks later, March 16. -/
+example : plusBusinessDays noHolidays (date 2026 3 2) 10 = date 2026 3 16 ∧
+    deemedNotIndebted (date 2026 3 2) (some (date 2026 3 16)) = false ∧
+    deemedNotIndebted (date 2026 3 2) (some (date 2026 3 17)) = true := by decide
 
 /-- § 15-123(g): a certificate is "valid only until the first of March next
 following its date of issue". A date as (year, month, day). **A choice:**

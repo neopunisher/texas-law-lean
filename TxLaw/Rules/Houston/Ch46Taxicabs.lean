@@ -170,8 +170,8 @@ def tollFeeOk (fee toll : Cents) (posted toldFirst : Bool) : Bool :=
 
 /-- § 46-31(a)(11)a.: the per-trip fuel surcharge, in cents, for an average
 price in tenths of a cent (`3000` is $3.00). The table: "$3.00 or less None;
-$3.01 to $3.50 $0.50; $3.51 to $4.00 $1.00; Each additional increment of $0.50,
-$0.50". A price that falls in no row gives `none`. -/
+$3.01 to $3.50 $0.50; $3.51 to $4.00 $1.00; Each additional increment of $0.50
+$0.50 per additional increment of $0.50". A price that falls in no row gives `none`. -/
 def fuelSurchargeTable (mills : Nat) : Option Cents :=
   if mills ≤ 3000 then some 0
   else

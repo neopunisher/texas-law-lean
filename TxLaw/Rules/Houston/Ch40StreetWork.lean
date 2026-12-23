@@ -19,14 +19,15 @@ carry numbers (§ 40-92); the contractor's yearly bond (§ 40-95); the offenses 
 
 What the text leaves open, each stated as a theorem:
 
-* **§ 40-55 is cited but not printed.** § 40-46(c) distinguishes its offense
-  from "the offense defined in section 40-55 ... of having done the work in the
-  first instance without a permit", and § 40-344 requires a permit "as provided
-  in section 40-55 et seq." The parsed Supplement shows § 40-55 only as the
-  division's heading ("Sec. 40-55. Required."), with no text, so the offense of
-  working without a permit is not in the source this project reads
-  (`sec_40_55_not_in_data`). The heading suggests the section exists; its text
-  could not be written out.
+* **§ 40-55 states an offense and no penalty.** § 40-46(c) distinguishes its
+  offense from "the offense defined in section 40-55 ... of having done the work
+  in the first instance without a permit", and § 40-344 requires a permit "as
+  provided in section 40-55 et seq." § 40-55: "It shall be unlawful for any
+  person to do or cause to be done any private street work for which a permit
+  has not been issued by the director", each day a separate offense
+  (`unpermittedWorkOffenses`). The scan of the Supplement prints its heading as
+  "See. 40-55. Required."; `tools/houston.py` reads that as "Sec." and the parsed
+  Code has the section (`sec_40_55_in_data`).
 * **A December oiling permit outlives its bond.** A street oiling bond
   "shall terminate at midnight on December thirty-first of the same year in which
   it shall have been executed" (§ 40-112), but a permit runs "90 days after the
@@ -73,7 +74,7 @@ def cites : List (Code × String) := [(.LG, "54.001")]
 
 /-- The Houston sections this file reads. -/
 def houstonCites : List String :=
-  ["40-41", "40-42", "40-44", "40-45", "40-46", "40-47", "40-48", "40-56", "40-57",
+  ["40-41", "40-42", "40-44", "40-45", "40-46", "40-47", "40-48", "40-55", "40-56", "40-57",
    "40-59", "40-60", "40-61", "40-62", "40-63", "40-64", "40-65", "40-66", "40-67",
    "40-68", "40-83", "40-84", "40-85", "40-86", "40-87", "40-88", "40-90", "40-91",
    "40-92", "40-94", "40-95", "40-96", "40-97", "40-98", "40-99", "40-110", "40-111",
@@ -138,6 +139,23 @@ def roleGuilty : Role → Bool
   | _ => true
 
 /-! ## 2. Article II, Division 2: the permit -/
+
+/-- § 40-55 (its heading extracted as "See. 40-55. Required."): "It shall be
+unlawful for any person to do or cause to be done any private street work for
+which a permit has not been issued by the director. Each day on which any such
+work is done without a permit therefor having been so issued shall constitute a
+separate offense." Offenses for `daysWorked` days of work. The section states
+no penalty, so § 1-6(a) applies (`Common.generalMaxFine`). -/
+def unpermittedWorkOffenses (f : WorkFacts) (permitIssued : Bool) (daysWorked : Nat) : Nat :=
+  if isPrivateStreetWork f && !permitIssued then daysWorked else 0
+
+/-- Three days of paving without a permit: three offenses, up to $1,500. With a
+permit, or for a sidewalk (not private street work), none. -/
+example :
+    unpermittedWorkOffenses { work := .paving } false 3 = 3 ∧
+    generalMaxFine (unpermittedWorkOffenses { work := .paving } false 3) = dollars 1_500 ∧
+    unpermittedWorkOffenses { work := .paving } true 3 = 0 ∧
+    unpermittedWorkOffenses { work := .sidewalk } false 3 = 0 := by decide
 
 /-- § 40-56(b): a supervising engineer who leaves the project certifies it
 "within 48 hours after the termination of his connection". -/
@@ -397,13 +415,13 @@ def oilingBondOk (amount : Cents) (corporateSurety : Bool) : Bool :=
   dollars 10_000 ≤ amount && corporateSurety
 
 /-- § 40-114: a permit expires "at the end of 90 days after the date of issuance".
-Day of the year the permit is in force, given the issue day. -/
-def permitInForce (issueDay day : Nat) : Bool := issueDay ≤ day && day ≤ issueDay + 90
+Is the permit in force on `day`, given the issue day? -/
+def permitInForce (issueDay day : Day) : Bool := issueDay ≤ day && day ≤ issueDay.plus 90
 
 /-- § 40-112: the bond ends "at midnight on December thirty-first of the same
-year in which it shall have been executed". Days counted from 1 January of the
-year of execution, 1 to 365 (a common year). -/
-def bondInForce (execDay day : Nat) : Bool := execDay ≤ day && day ≤ 365
+year in which it shall have been executed". `year` is the year `execDay` is in. -/
+def bondInForce (year : Nat) (execDay day : Day) : Bool :=
+  execDay ≤ day && day ≤ date year 12 31
 
 /-- § 40-115: "Each day in which this article is violated shall be considered a
 separate offense", punished under § 1-6. -/
@@ -522,31 +540,40 @@ example : oilingMethodOk true 2 75 = true ∧ oilingMethodOk true 1 100 = false 
     oilingMethodOk false 2 100 = false := by decide
 
 /-- § 40-112 with § 40-114: a bond executed on 1 December and a permit issued the
-same day; on day 380 (15 January next year) the permit is in force and the bond is not. -/
+same day; on 15 January next year the permit is in force and the bond is not. -/
 theorem oiling_permit_outlives_bond :
-    permitInForce 335 380 = true ∧ bondInForce 335 380 = false := by decide
+    permitInForce (date 2026 12 1) (date 2027 1 15) = true ∧
+    bondInForce 2026 (date 2026 12 1) (date 2027 1 15) = false := by decide
 
 /-- A bond executed on the permit's issue day covers the whole 90-day permit
-exactly when the issue day is no later than day 275 (2 October). -/
-theorem oiling_bond_covers_iff (d : Nat) (h : 1 ≤ d) :
-    (∀ x, permitInForce d x = true → bondInForce d x = true) ↔ d ≤ 275 := by
+exactly when the issue day is no later than 2 October, in every year. -/
+theorem oiling_bond_covers_iff (y : Nat) (d : Day) :
+    (∀ x, permitInForce d x = true → bondInForce y d x = true) ↔ d ≤ date y 10 2 := by
+  have e : (date y 12 31).n = (date y 10 2).n + 90 := by
+    simp [Date.date_n]
+  simp only [permitInForce, bondInForce, Bool.and_eq_true, decide_eq_true_eq]
   constructor
   · intro hall
-    have := hall (d + 90)
-    simp [permitInForce, bondInForce] at this
+    have h1 : d.n + 90 ≤ (date y 12 31).n :=
+      (hall (d.plus 90) ⟨Nat.le_add_right _ _, Nat.le_refl _⟩).2
+    show d.n ≤ (date y 10 2).n
     omega
   · intro hd x hx
-    simp [permitInForce, bondInForce] at *
+    have h1 : d.n ≤ (date y 10 2).n := hd
+    have h2 : x.n ≤ d.n + 90 := hx.2
+    refine ⟨hx.1, ?_⟩
+    show x.n ≤ (date y 12 31).n
     omega
 
 /-- § 40-115: five days of unpermitted oiling, up to $2,500. -/
 example : oilingMaxFine 5 = dollars 2_500 := by decide
 
 set_option maxRecDepth 100000 in
-/-- § 40-55 is not in the parsed Code: the private street work permit offense is
-cited but has no text in this project's source. -/
-theorem sec_40_55_not_in_data :
-    (TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == "40-55") = false := by
+/-- § 40-55 is a section of the parsed Code. Its heading is printed in the scan
+as "See. 40-55. Required.", which the parser reads as "Sec."; its words are
+written out above (`unpermittedWorkOffenses`). -/
+theorem sec_40_55_in_data :
+    (TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == "40-55") = true := by
   decide
 
 /-! ### Questions for case law -/
@@ -555,9 +582,10 @@ namespace CaseLaw
 
 def sec4055Text : OpenQuestion where
   sections := [(.LG, "54.001")]
-  question := "Houston Code §§ 40-46(c), 40-344: what does § 40-55 ('Required'), the \
-    private street work permit requirement, say, and is its violation punished under § 1-6?"
-  assumed := "Not modelled; the parsed Supplement prints only the heading."
+  question := "Houston Code § 40-55 ('Required') makes private street work without a \
+    permit unlawful, each day a separate offense, and states no penalty: is its violation \
+    punished under § 1-6?"
+  assumed := "Yes: § 1-6(a)'s general penalty, up to $500 for each day."
 
 theorem sec4055Text_settled : Settled sec4055Text := sorry
 

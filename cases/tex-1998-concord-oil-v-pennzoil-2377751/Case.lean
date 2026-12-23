@@ -11,9 +11,9 @@ namespace Cases.C2377751
 #date "interest was decided" (date 1998 2 26)
 
 def payment : Payment :=
-  { sale := { product := .oil, firstMonthEnd := day 1990 1 31, saleMonthEnd := day 1990 1 31 },
+  { sale := { product := .oil, firstMonthEnd := date 1990 1 31, saleMonthEnd := date 1990 1 31 },
     grounds := { titleDispute := true },
-    paidOn := day 1998 2 26 }
+    paidOn := date 1998 2 26 }
 
 #rules payment
 

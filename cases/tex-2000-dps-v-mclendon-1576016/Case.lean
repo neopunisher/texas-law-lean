@@ -13,11 +13,11 @@ def offense1969 : GV.HandgunLicenseEligibility.Offense := { txFelonyWhenCommitte
 
 /-- The 1969 adjudication, vacated in 1974 by a new trial and dismissal. -/
 def conviction1969 : GV.HandgunLicenseEligibility.Conviction :=
-  { offense := offense1969, date := 19690601, setAside := true }
+  { offense := offense1969, date := date 1969 6 1, setAside := true }
 
 /-- McLendon, applying in 1996. -/
 def mclendon : GV.HandgunLicenseEligibility.Applicant :=
-  { applicationDate := 19960601, convictions := [conviction1969] }
+  { applicationDate := date 1996 6 1, convictions := [conviction1969] }
 
 #rules mclendon
 

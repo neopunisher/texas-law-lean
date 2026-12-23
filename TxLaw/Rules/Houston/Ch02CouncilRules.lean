@@ -46,9 +46,9 @@ What the text leaves open, each stated as a theorem:
   (16, so 11 votes) for a finding of misconduct and for discipline, impeachment
   and removal included; the Charter's impeachment vote is two-thirds "of the
   members elected", which is 12 if the mayor is one of them
-  (`impeachment_votes_differ`). Rule 20's "two-thirds of the members of council"
+  (`impeachment_votes_differ`). Rule 20's "2/3 of the members of council"
   has the same two readings.
-* **"The two candidates having the greatest number of votes"** (Rule 19c) is
+* **"Those two candidates having the greatest number of votes"** (Rule 19c) is
   not always two candidates: with 5, 4 and 4 votes nobody has a majority and
   the second place is shared (`runoff_pair_undetermined`).
 * **The strike lists cannot fail with one complainant and one respondent.** In

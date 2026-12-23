@@ -149,7 +149,6 @@ chapter,section,kind,target_code,target,result,words
 40,40-9.1,section,Houston,20-22,reserved,section 20-22
 40,40-22,section,Houston,16-76,dangling,§ 16-76
 40,40-22,section,Houston,16-78,dangling,§ 16-78
-40,40-46,section,Houston,40-55,dangling,section 40-55
 40,40-115,section,Houston,16-76,dangling,§ 16-76
 40,40-115,section,Houston,16-78,dangling,§ 16-78
 40,40-169,section,Houston,40-167,dangling,§§ 40-163—40-167
@@ -159,7 +158,6 @@ chapter,section,kind,target_code,target,result,words
 40,40-199,section,Houston,16-78,dangling,§ 16-78
 40,40-263,section,Houston,20-22,reserved,section 20-22
 40,40-263,section,Houston,20-22,reserved,section 20-22
-40,40-344,section,Houston,40-55,dangling,section 40-55
 40,40-434,chapter,TN,685,dangling,chapter 685 of the Texas Transportation Code
 41,41-4,section,Houston,41-7,reserved,§§ 41-3—41-7
 41,41-9,section,Houston,41-10,reserved,§§ 41-9 and 41-10

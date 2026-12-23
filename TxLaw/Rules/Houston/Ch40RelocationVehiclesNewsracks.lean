@@ -103,8 +103,8 @@ def ownerPays (franchiseOtherwise : Bool) (priorRelocationDaysAgo : Option Nat) 
 /-- § 40-394: notice of the adopted capital plan "within 60 days of its passage". -/
 def capitalPlanNoticeTimely (passedDay noticeDay : Nat) : Bool := noticeDay ≤ passedDay + 60
 
-/-- § 40-395: the notices "are for the purpose of coordination only and [are] not
-a condition precedent" to the city's rights. -/
+/-- § 40-395: notice "is for the purpose of coordination only and is not a
+condition precedent" to the city's rights. -/
 def cityRightsDependOnNotice : Bool := false
 
 /-- § 40-396(c)–(d): the owner's schedule window: 60 days after a final notice,

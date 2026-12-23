@@ -346,7 +346,7 @@ def businessBuildingOk (ratproofIfNew ratStopped ratFree breaksRepaired : Bool) 
   ratproofIfNew && ratStopped && ratFree && breaksRepaired
 
 /-- Sheet-metal gauge: a higher number is thinner, so "not less than 24-gauge
-thickness" means a gauge number of 24 or less. -/
+in thickness" means a gauge number of 24 or less. -/
 def gaugeAtLeast (required actual : Nat) : Bool := actual ≤ required
 
 /-- § 10-502(i): hardware cloth "not less than 19-gauge wire" with "a mesh of not

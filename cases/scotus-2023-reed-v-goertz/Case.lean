@@ -11,11 +11,11 @@ namespace Cases.Scotus2023ReedVGoertz
 #date "the federal suit was filed (day not given; stand-in)" (date 2019 6 1)
 
 /-- Stand-in: the trial court's denial of the art. 64 motion. -/
-def trialDenied : Date := ⟨2014, 11, 1⟩
+def trialDenied : Day := date 2014 11 1
 /-- Stand-in: the Court of Criminal Appeals' denial of rehearing. -/
-def rehearingDenied : Date := ⟨2019, 4, 1⟩
+def rehearingDenied : Day := date 2019 4 1
 /-- Stand-in: the § 1983 complaint, more than two years after `trialDenied`. -/
-def filed : Date := ⟨2019, 6, 1⟩
+def filed : Day := date 2019 6 1
 
 def fromRehearing : Facts :=
   { claim := { action := .personalInjury }, start := rehearingDenied, personalAction := true }

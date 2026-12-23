@@ -10,15 +10,15 @@ namespace Cases.C1768247
 #date "a bond charge was paid (the court's boundary day)" (date 1992 3 11)
 
 /-- A claim to refund one charge, accruing on the day it was paid. -/
-def paid (d : CP.CivilLimitations.Date) : CP.CivilLimitations.Facts :=
+def paid (d : Day) : CP.CivilLimitations.Facts :=
   { claim := { action := .takingOrDetaining }, start := d }
 
-def paidBefore : CP.CivilLimitations.Facts := paid ⟨1992, 3, 10⟩
-def paidOnLine : CP.CivilLimitations.Facts := paid ⟨1992, 3, 11⟩
-def paidEarlier : CP.CivilLimitations.Facts := paid ⟨1991, 1, 1⟩
+def paidBefore : CP.CivilLimitations.Facts := paid (date 1992 3 10)
+def paidOnLine : CP.CivilLimitations.Facts := paid (date 1992 3 11)
+def paidEarlier : CP.CivilLimitations.Facts := paid (date 1991 1 1)
 
 /-- Gomez and Allstate intervened. -/
-def joined : CP.CivilLimitations.Date := ⟨1994, 3, 11⟩
+def joined : Day := date 1994 3 11
 
 #rules paidBefore
 

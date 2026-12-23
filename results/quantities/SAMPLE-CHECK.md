@@ -903,17 +903,64 @@ between occurrences, now read ("at least once every five years"), meeting the
 same figure elsewhere in the section. Two "mixed" rows gained that wording among
 their examples; their verdicts stand.
 
+## Table rows, after the merge into main
+
+The 20 rounds above were drawn while the derived text dropped fee schedule rows
+and HTML tables. `main` keeps them, and the parser run on that text (2026-12-16)
+gives 89,170 quantities where it gave 88,656: every one of the 88,656 is still
+there with the same kind, value, comparator and quote, and 514 are new, in 47
+sections, all from schedule rows and table cells (money 216, percent 168,
+counts 73, years 30, others 27). The candidate reports did not change, except
+that 109 ladders are checked where 105 were and the "mixed" row for
+Vernon's Civil Statutes art. 6243n-1 (10 years) gains a fourth wording from a
+table in Sec. 12.01(f), which measures something else; its verdict stands.
+
+One repair came with the new text. Natural Resources Code § 91.402(d) sets out a
+division order "in substantially the following form and content:", and the
+form's table now has a line "(Date)", which ended subsection (d) for the seven
+quantities after it. "form and content:" and "form and substance:" now open a
+form as "form:" does. Those seven rows have their "(d)" again and no other row
+changed.
+
+40 of the 514 new rows were drawn at random (Python `random.seed(7)`, not the
+tool's `--sample`) and read against the text: `sample-table-rows.csv`. In all
+40 the value and the comparator are what the text prints. 5 are faults by the
+rule at the top of this file, all of one kind: the row is a count where the
+column heading gives the unit (pounds overweight in Transportation Code
+§§ 621.506 and 623.019, age at retirement in Government Code §§ 834.102 and
+839.102). 3 more are percentages under "may not receive less than the
+following percentages", read as `<` with the negation noted, as everywhere
+else. This is one sample of 40 from the new rows only; it is not a twenty-first
+round and is not in the table above.
+
+## The Lean records, checked again (2026-12-22)
+
+The Lean data dropped the unit, the paragraph, the anchor and the notes, so
+"10 feet" and "10 miles" were the same record and "more than $5" under "may
+not" read as a floor. Each record now carries them, with how the number is used
+(an amount, a position counted from an event, a place on the calendar), and
+`TxLaw/Quantities/Check.lean` checks more: a date is a day the calendar has, a
+day of the month is 1 to 31, a position is a whole number from 1, and only a
+row with a comparator is marked negated. That last check failed on 3 rows:
+Government Code § 552.262(a) and Insurance Code § 1153.105(c) ("more than 30
+percent higher ... than the presumptive rate", where the comparator had been
+withdrawn because it bounds another amount) and Parks and Wildlife Code
+§ 62.004 ("between one-half hour after sunset and ..."). The negation note was
+left behind on a row with nothing to negate; it is now dropped there. No other
+row of `quantities.csv` changed.
+
 ## What the parser still misses
 
 - Negation at the level of the clause is noted, not applied: "may not charge
   more than $5" is `>` with the note "the clause is negated before the
-  comparator" (3,833 rows carry it). "not more than $5" is `<=`. The note is
+  comparator" (3,886 rows carry it; the Lean data carries it as `negated`). "not more than $5" is `<=`. The note is
   sometimes a false alarm: "abated without a court order beginning on the 11th
   day after", "property ... not improved ... ceases ... on the third
   anniversary", and a description after a "No ... may". It can be missed where
   the "not" stands far back with another verb or a "who" clause between.
-- Fee schedules and tables: the derived text drops table rows, so their figures
-  are not there to find.
+- Fee schedules and tables: a cell's figure is read, but a unit printed only in
+  the column heading is not, so "less than 2,500" under "Pounds Overweight" and
+  "less than 61" under "age at retirement" are counts (see "Table rows" above).
 - Dates with no year ("March 1"), years alone ("the 2019 tax year"), clock
   times, ranges written with a hyphen ("10-15"), "2 or 3 days".
 - A figure "per" a resident, a dosage unit, a flush or a lot stays an amount,
@@ -979,7 +1026,7 @@ their examples; their verdicts stand.
   placed by its sequence where the mark before it shows where it belongs (202
   rows in 27 sections). A flush-left line with no mark stays in the entry above
   it where that line ends in a colon, in a section of the Constitution, after
-  "... the following form:", on a "where ..." line and when it opens with a
+  "... the following form:" (or "form and content:", "form and substance:"), on a "where ..." line and when it opens with a
   quotation mark and is not a definition; elsewhere it ends the entry, so a
   continuation paragraph can lose its subsection.
 - A ladder is found only where two or more two-sided bands share an end, and

@@ -310,7 +310,7 @@ def meetsKindRules (i : Investment) : Bool :=
   | .commercialPaper =>
       i.maturityDays ≤ 270 && i.ratedAsRequired && 2 ≤ i.ratingAgencies && !i.underReview
         && (i.competitive || i.municipalPurchase)
-  -- WAM "60 days or less", AAA, Court resolution, Finance Committee review, and not "more than 10 percent of the total assets" of the pool.
+  -- WAM "60 days or less", AAA, Court resolution, Finance Committee review, and no amount "that exceeds 10 percent of the total assets" of the pool or fund.
   | .localPool | .moneyMarketFund =>
       i.wamDays ≤ 60 && i.ratedAsRequired && i.approvedAndReviewed
         && 10 * i.holding ≤ i.fundAssets

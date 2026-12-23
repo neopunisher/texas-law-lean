@@ -313,8 +313,6 @@ def dup_notes(root):
                 kind = "IDENTICAL -> SameAs" if m.get("identical") else "DIFFERING -> formalize in full, state differences"
                 diff = f"; diff: {m['diff']}" if m.get("diff") else ""
                 notes[key].append(f"{c['id']} {c['level']}{where}: {kind}; canonical ({can['chapter']}, {can['name']}{canw}){diff}")
-        if c["level"] == "provision":
-            pass
     for r in d.get("containments", []):
         notes[(r["part"]["chapter"], r["part"]["name"])].append(
             f"containment: text reprinted inside ({r['inside']['chapter']}, {r['inside']['name']})")

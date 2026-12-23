@@ -281,12 +281,12 @@ def shuttleApplicantOk (clean insured placeOfBusiness : Bool) (natural : Option 
   clean && insured && placeOfBusiness &&
   (match natural with | some (a, tx) => 18 ≤ a && tx | none => true)
 
-/-- § 46-394(a): the annual fee "on or before June 1". Day of a common
-(non-leap) year, June 1 = 152. -/
-def shuttleFeeOnTime (dayOfYear : Nat) : Bool := dayOfYear ≤ 152
+/-- § 46-394(a): the annual fee "on or before June 1". The fee for
+`year`, paid on `paid`. -/
+def shuttleFeeOnTime (year : Nat) (paid : Day) : Bool := paid ≤ date year 6 1
 
 /-- § 46-397(b): inspected "before June 1 of each year" (and § 46-337(b) for jitneys). -/
-def shuttleInspectionOnTime (dayOfYear : Nat) : Bool := dayOfYear < 152
+def shuttleInspectionOnTime (year : Nat) (inspected : Day) : Bool := inspected < date year 6 1
 
 /-- § 46-398(b): "not less than $500,000.00 combined single limit per occurrence". -/
 def shuttleInsuranceOk (limit : Cents) : Bool := dollars 500_000 ≤ limit
@@ -345,9 +345,11 @@ than 15 business days, and shorter whenever a weekend falls in it. -/
 theorem jitney_second_appeal_shorter : jitneySecondAppealOk 16 = false ∧ appealTimely 15 = true := by
   decide
 
-/-- June 1 (day 152 of a common year): the fee is on time, the inspection late. -/
-theorem june_first_split : shuttleFeeOnTime 152 = true ∧ shuttleInspectionOnTime 152 = false := by
-  decide
+/-- June 1 of any year: the fee is on time, the inspection late. -/
+theorem june_first_split (y : Nat) : shuttleFeeOnTime y (date y 6 1) = true ∧
+    shuttleInspectionOnTime y (date y 6 1) = false := by
+  simp only [shuttleFeeOnTime, shuttleInspectionOnTime, decide_eq_true_eq, decide_eq_false_iff_not]
+  exact ⟨Nat.le_refl _, Nat.lt_irrefl _⟩
 
 /-- Jitneys (9–15 seats) and low-speed shuttles (4–8) never overlap. -/
 theorem jitney_shuttle_disjoint (s t : Nat) (b1 b2 b3 : Bool) :

@@ -30,7 +30,7 @@ Also read: § 21.3531 and § 6.051 (when notice is "given"), § 21.456, § 21.65
 provisions "not inconsistent with law"), § 1.051 and Gov't Code § 311.014(a)
 (the Code Construction Act counts days: first day excluded, last included) and
 § 311.026(a) (provisions construed "so that effect is given to both"). Under
-§ 311.014(a) "the 10th day before" day `m` is day `m - 10`; see `s21357` for
+§ 311.014(a) "the 10th day ... before" day `m` is day `m - 10`; see `s21357` for
 "at least 10 days before".
 
 Days are whole numbers on one calendar (day 0, 1, 2, ...). A percentage set by
@@ -235,7 +235,7 @@ def noticeOk (m : Meeting) (n : Notice) : Bool := timely m n && b353 m n && c353
 /-- § 21.357: a record date set by the directors "must be at least 10 days
 before the date of the shareholders' meeting". Counted under § 311.014(a) as a
 period running from the record date (excluded) to the meeting day (included), so
-`r + 10 ≤ m`, the same arithmetic as § 21.353(a)'s "the 10th day before". A
+`r + 10 ≤ m`, the same arithmetic as § 21.353(a)'s "the 10th day ... before". A
 "clear days" reading (`r + 11 ≤ m`, ten whole days between) is not taken. -/
 def s21357 (r : Nat) (m : Meeting) : Bool := r + 10 ≤ m.day
 

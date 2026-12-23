@@ -224,7 +224,6 @@ def reflow_houston(lines):
             return "lower"
         return "upper"
 
-    pend = None  # marker waiting for its text on the next line
     for raw in lines:
         line = re.sub(r"\s*@@page \d+\s*", " ", raw).strip()
         if not line:
@@ -238,7 +237,7 @@ def reflow_houston(lines):
                 stack.pop()
             stack.append((k, mk))
             paras.append({"path": [s[1] for s in stack], "depth": len(stack) - 1,
-                          "text": f"({mk})" if not is_dot else f"{mk}.", "_open": True})
+                          "text": f"({mk})" if not is_dot else f"{mk}."})
             rest = m.group(2)
             if rest:
                 paras[-1]["text"] += " " + rest
@@ -254,9 +253,6 @@ def reflow_houston(lines):
                 paras[-1]["text"] = t + " " + line
         else:
             paras.append({"path": [s[1] for s in stack], "depth": max(len(stack) - 1, 0), "text": line})
-    for p in paras:
-        p.pop("_open", None)
-    # A history note joins what follows it only if it was cut by a page break.
     return paras
 
 
@@ -278,7 +274,6 @@ def parse_decls(src):
     lines = src.split("\n")
     starts = []
     i = 0
-    in_block = False
     while i < len(lines):
         ln = lines[i]
         if ITEM_START.match(ln):
@@ -342,12 +337,11 @@ LEAD = re.compile(
     r"(?:(?P<pre>[A-Za-z&.' ]{2,40}?)\s+)?(?P<kw>§§?|\bSecs?\.?(?=\s)|\bSections?\b|\bArts?\.(?=\s)|\bArticles?\b)\s*"
 )
 ITEM = re.compile(rf"(?P<lab>{LABEL})(?P<grp>{GROUPS})")
-CONT = re.compile(rf"\s*(?:,|;|\band\b|\bor\b|\bto\b|\bthrough\b|–|—|-)\s*(?:and\s+|or\s+)?")
+CONT = re.compile(r"\s*(?:,|;|\band\b|\bor\b|\bto\b|\bthrough\b|–|—|-)\s*(?:and\s+|or\s+)?")
 ROMAN_ART = re.compile(r"\bart(?:icle)?\.?\s+([IVXL]+)\s*,?\s*(§§?)\s*")
 HARRIS_CHAIN = re.compile(
     r"(?:\b(?:Art(?:icle)?s?\.?|Sec(?:tion)?s?\.?|Subsection|Part)|§§?)\s*"
     r"([IVXL]+|[A-Z]|\d+[A-Za-z]?(?:[.\-]\d+[A-Za-z]?)*)((?:\([A-Za-z0-9]+(?:-\d+)?\))*)")
-HARRIS_SEC = re.compile(r"\bSecs?\.?\s+([IVX]+(?:\.[A-Z])?|\d+[A-Za-z]?(?:[.\-]\d+[A-Za-z]?)*)(" + GROUPS + ")")
 
 BARE = re.compile(r"(?<![\w)\]])\(([a-z](?:-\d+)?)\)(?:\([A-Za-z0-9]+(?:-\d+)?\))*")
 
@@ -373,16 +367,12 @@ def find_citations(text):
     for m in ROMAN_ART.finditer(text):
         art = roman(m.group(1))
         pos = m.end()
-        last = None
         while True:
             im = re.compile(rf"(\d+[a-z]?)({GROUPS})").match(text, pos)
             if not im:
                 break
             path = groups(im.group(2))
-            if last is not None and not path and False:
-                pass
             yield ("constitution", f"{art}.{im.group(1)}", path)
-            last = path
             pos = im.end()
             cm = CONT.match(text, pos)
             if not cm or not re.match(r"\d", text[cm.end():cm.end() + 1]):

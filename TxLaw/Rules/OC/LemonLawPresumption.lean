@@ -210,7 +210,7 @@ def daysCounted (f : Facts) : List Attempt → Nat
 /-- (a)(3): "a nonconformity still exists that substantially impairs the
 vehicle's use or market value, the vehicle is out of service for repair for a
 cumulative total of 30 or more days".
-**A choice:** the 30 is "a number of days described by Subsection (a)", so (b)
+**A choice:** the 30 is "a number of days ... described by Subsection (a)", so (b)
 raises it by the days repair services were unavailable. The other reading
 leaves strike days out of the shop-day count instead, tying the rise to days
 the vehicle was actually in the shop; the two differ as `b_cuts_both_ways`
@@ -435,8 +435,9 @@ theorem loaner_defeats_a3 :
 lent by the manufacturer the days fall to 25; lent by a converter all 40 count,
 on the words of (c). This reaches only a converter that is not also a
 "manufacturer": one who "assembles ... a body ... to a chassis"
-(§ 2301.002(6)(A)) may also "assemble new motor vehicles" (§ 2301.002(19));
-one who only modifies a finished vehicle (§ 2301.002(6)(B)) does not. -/
+(§ 2301.002(6)(A)) may also be one who "assembles new motor vehicles"
+(§ 2301.002(19)); one who only modifies a finished vehicle (§ 2301.002(6)(B))
+does not. -/
 theorem c_does_not_reach_a_converters_loaner :
     ∃ (f : Facts) (a : Attempt),
       a3 f [{ a with lender := .manufacturer }] = false ∧ a3 f [{ a with lender := .converter }] = true :=

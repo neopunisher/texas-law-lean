@@ -179,7 +179,7 @@ date 2003 7 29
 | `AssaultGrading.simpleGrade` | `PE.AssaultGrading.Outcome.offense (Grade.classA)` | § 22.01 as it reads now. |
 | `AssaultGrading.s2202a1` | `true` | (a)(1): commits assault and "causes serious bodily injury to another". The injury is the result of an (a)(1) assault, so recklessness suffices. |
 | `AssaultGrading.s2202a2` | `false` | (a)(2): commits assault (any kind) and "uses or exhibits a deadly weapon during the commission of the assault". |
-| `AssaultGrading.s2202b1A` | `false` | (b)(1)(A): deadly weapon and serious bodily injury to a family member (2005). |
+| `AssaultGrading.s2202b1A` | `false` | (b)(1)(A): "the actor uses a deadly weapon during the commission of the assault and causes: (A) serious bodily injury to a person whose relationship to or association with the defendant is described by Section 71.0021(b), 71.003, or 71.005, Family Code" (2005). **A choice:** (b)(1) says "uses", where (a)(2) says "uses or exhibits"; a weapon only exhibited is counted here as used (`CaseLaw.exhibitingIsUsingInB1`). |
 | `AssaultGrading.s2202b1B` | `false` | (b)(1)(B): deadly weapon and "a traumatic brain or spine injury to another that results in a persistent vegetative state or irreversible paralysis" (2023). |
 | `AssaultGrading.s2202b2A` | `false` | (b)(2)(A): "by a public servant acting under color of the servant's office". |
 | `AssaultGrading.s2202b2B` | `false` | (b)(2)(B): against a known public servant on duty, or in retaliation. |
@@ -197,7 +197,7 @@ date 2003 7 29
 | `AssaultGrading.s2204a_1974` | `true` | The 1974 § 22.04(a): conduct "that causes serious bodily injury, serious physical or mental deficiency or impairment, or deformity to a child who is 14 years of age or younger"; (b) second degree, whatever the mental state. |
 | `AssaultGrading.s2204a` | `true` | (a): "intentionally, knowingly, recklessly, or with criminal negligence, by act or intentionally, knowingly, or recklessly by omission, causes" the harm. Before 1 September 1989 the words were "by act or omission", so a negligent omission counted. Before 29 August 1977 this is the 1974 text for an act; `false` there for an omission means not written, not an acquittal. |
 | `AssaultGrading.s2204a_1` | `false` | (a-1): facility staff who, "intentionally, knowingly, recklessly, or with criminal negligence by omission", cause the harm to a resident (2005). |
-| `AssaultGrading.defended` | `false` | A defense of § 22.04(i), (k), (l) or (m) is made out. (l)(2), the victim of family violence, dates from 1 September 1994; (l)(3), not more than three years older than a child victim, from 2005; (m) from 2015. |
+| `AssaultGrading.defended` | `false` | A defense of § 22.04(i), (k), (l) or (m) is made out. (l)(2), the victim of family violence, dates from 1 September 1994; (l)(3), not more than three years older than a child victim, from 2005; (m) from 2015. (m) is a defense "to prosecution under Subsections (a)(1), (2), and (3) for injury to a disabled individual", so it does not answer an offense made out under (a-1). |
 | `AssaultGrading.injuryBand` | `Grade.first (max Term.life, fine ≤ $10000)` | (e)–(g): the grade from the harm and the mental state, from 1 September 1991. Until 31 August 1994: reckless serious harm third degree; reckless bodily injury, and any criminal negligence, Class A misdemeanor. |
 | `AssaultGrading.injuryGradeOn` | `PE.AssaultGrading.Outcome.offense (Grade.first)` | Injury to a child, elderly or disabled individual on day `d`. |
 | `AssaultGrading.injuryGrade` | `PE.AssaultGrading.Outcome.offense (Grade.first)` | § 22.04 as it reads now. |
@@ -214,4 +214,6 @@ Open questions these results assume an answer to:
   *Assumed:* No: (b-2) asks for actual knowledge (`actorKnewRole`).
 - Does § 22.02(b)(3) reach a shooting from a vehicle that damages property but assaults no one?  
   *Assumed:* No: (b) grades 'an offense under this section', so (a) must be met first.
+- § 22.02(a)(2) says 'uses or exhibits a deadly weapon'; (b)(1) raises the grade when 'the actor uses a deadly weapon'. Does a weapon that is exhibited and not otherwise used meet (b)(1)?  
+  *Assumed:* Yes: exhibiting a deadly weapon during the assault is counted as using it (`weaponUsed` in `s2202b1A` and `s2202b1B`).
 

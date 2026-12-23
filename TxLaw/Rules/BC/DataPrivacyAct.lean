@@ -289,20 +289,10 @@ def sale (t : Transfer) : Bool :=
 
 /-! ### Requests (§§ 541.051–.055) -/
 
-/-- Gov't Code § 311.014: Saturdays, Sundays and the listed legal holidays. -/
-def closed (off : Day → Bool) (d : Day) : Bool := 5 ≤ d.weekday || off d
-
-/-- The next day that is not closed, on or after `d` (fuel: two weeks). -/
-def roll (off : Day → Bool) : Nat → Day → Day
-  | 0, d => d
-  | n + 1, d => if closed off d then roll off n ⟨d.n + 1⟩ else d
-
-/-- No legal holidays listed: only weekends move a deadline. -/
-def noHolidays : Day → Bool := fun _ => false
-
-/-- The last day of a period of `n` days after `from_`. Gov't Code § 311.014(a)–(b) -/
-def lastDay (from_ : Day) (n : Nat) (off : Day → Bool := noHolidays) : Day :=
-  roll off 14 ⟨from_.n + n⟩
+/-- The last day of a period of `n` days after `from_`, moved past Saturdays,
+Sundays and the listed legal holidays. Gov't Code § 311.014(a)–(b) -/
+def lastDay (from_ : Day) (n : Nat) (off : Holidays := noHolidays) : Day :=
+  (from_.plus n).rollPast fun d => isWeekend d || off d
 
 /-- What a controller did about an extension under § 541.052(b). -/
 structure Extension where

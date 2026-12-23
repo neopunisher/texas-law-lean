@@ -87,7 +87,8 @@ inductive OS where
 
 /-- Browsers named in 2.01 / 3.01, with a major version. -/
 inductive Browser where
-  | ie (version : Nat)
+  /-- Internet Explorer, by version in tenths: 5.5 is `55`, 8.0 is `80`. -/
+  | ie (versionTenths : Nat)
   | netscape (versionTenths : Nat)
   | pdaBrowser
   | other
@@ -192,15 +193,16 @@ def Server.complies (s : Server) : Bool :=
     && s.minIE ≤ minIE201 && s.sslBits ≥ minSslBits && s.http && s.pdaSupport
 
 /-- 2.01: "it will support Microsoft and Netscape Navigator browsers (5.5 or
-later versions)". -/
+later versions)". The "5.5" is read of both browsers, so Internet Explorer 5.0
+does not meet it. -/
 def browserOk201a : Browser → Bool
-  | .ie v => v ≥ 5
+  | .ie t => t ≥ 55
   | .netscape t => t ≥ 55
   | _ => false
 
 /-- 2.01: "Only Internet Explorer 8.0 or higher will be required as the GUI". -/
 def browserOk201b : Browser → Bool
-  | .ie v => v ≥ 8
+  | .ie t => t ≥ 80
   | _ => false
 
 /-! ### 2.02 Web browser GUI -/
@@ -794,11 +796,14 @@ theorem third_party_fails (s : Server) (h : s.developer = .thirdParty) : s.compl
   simp [Server.complies, h]
 
 /-- 2.01: Netscape 5.5 meets the "Microsoft and Netscape Navigator browsers
-(5.5 or later)" sentence and not the "Only Internet Explorer 8.0 or higher"
+(5.5 or later versions)" sentence and not the "Only Internet Explorer 8.0 or higher"
 sentence; IE 6 likewise. -/
 theorem netscape_55_readings_differ :
     browserOk201a (.netscape 55) = true ∧ browserOk201b (.netscape 55) = false
-    ∧ browserOk201a (.ie 6) = true ∧ browserOk201b (.ie 6) = false := by decide
+    ∧ browserOk201a (.ie 60) = true ∧ browserOk201b (.ie 60) = false := by decide
+
+/-- 2.01: Internet Explorer 5.0 is below "5.5 or later versions"; 5.5 meets it. -/
+example : browserOk201a (.ie 50) = false ∧ browserOk201a (.ie 55) = true := by decide
 
 /-- 2.02: a 1024 × 768 display falls short. -/
 theorem xga_short : Display.ok202 { width := 1024, height := 768, colorBits := 24 } = false := by

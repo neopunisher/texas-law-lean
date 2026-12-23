@@ -112,7 +112,7 @@ def main(root):
     raw = root / "data" / "raw" / "court-rules"
     out = root / "data" / "derived" / "text"
     out.mkdir(parents=True, exist_ok=True)
-    statute = json.loads((root / "results" / "counts.json").read_text())  # only to confirm the corpus exists
+    json.loads((root / "results" / "counts.json").read_text())  # only to confirm the corpus exists
     sec, chap = set(), set()
     for f in out.glob("*.jsonl"):
         if f.stem in SETS:

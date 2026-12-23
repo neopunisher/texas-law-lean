@@ -224,7 +224,7 @@ def a_1ShallBroad (r : Roster) : Bool :=
 
 /-- (a-1), second sentence: a district "may offer" classes if it "identifies 15
 or more eligible children who are at least three". **A choice:** "eligible" is
-unqualified here, and (e-1) and (f) say their children "remain eligible for
+unqualified here, and (e-1) and (f) say their children "remain[s] eligible for
 enrollment", so they are counted. See `CaseLaw.continuedChildrenCount`. -/
 def a_1May (r : Roster) : Bool := 15 ≤ countThreeEligible r
 
@@ -255,7 +255,7 @@ def c_1 (age : Nat) (meetsE1 exemptFromE1 : Bool) : Bool :=
 def d1 (x : Application) : Bool := x.wouldConstruct
 /-- (d)(2) -/
 def d2 (x : Application) : Bool := x.fewerEnrolled
-/-- (d-1): "may not receive an exemption unless" it solicited partnership
+/-- (d-1): "may not receive an exemption ... unless" it solicited partnership
 proposals and "considered submitted proposals at a public meeting". -/
 def d_1 (x : Application) : Bool := x.solicitedPartnerships && x.consideredAtPublicMeeting
 

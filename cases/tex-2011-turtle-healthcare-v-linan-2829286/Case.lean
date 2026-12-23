@@ -13,7 +13,7 @@ def filed : Day := date 2005 10 1
 /-- One claim on all the underlying facts; no report. -/
 def linan (d : Day) : ReportCase :=
   { claim := { defendant := .healthCareProvider, duringPatientCare := true },
-    filed := d, reports := [], decided := addDays d 200 }
+    filed := d, reports := [], decided := d.plus 200 }
 
 #rules (linan filed)
 

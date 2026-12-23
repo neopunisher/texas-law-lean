@@ -320,7 +320,7 @@ theorem runoff_covers_main_election_day (e : Election) (runoff : Day) (h : 40 �
 
 /-- **The eight-day period can cover the same days as a semiannual period.**
 (c) fixes the first day at the 39th day before election day, with no "first day
-after the last report" alternative, and § 254.063(c) fixes the last day at
+after the period covered by the last report" alternative, and § 254.063(c) fixes the last day at
 December 31. For an election on January 28, 2025 the eight-day report covers
 December 20, 2024 – January 18, 2025. The 30-day report covered through
 December 19, so the semiannual report due January 15, 2025 covers December 20 –
@@ -355,7 +355,7 @@ theorem semiannual_period_can_be_empty :
 
 /-- **(d) reaches back over reported days.** Its first report "begins the day the
 candidate's campaign treasurer appointment is filed", with no "first day after
-the last report" alternative such as (b) has. A candidate who appointed a
+the period covered by the last report" alternative such as (b) has. A candidate who appointed a
 treasurer on January 10, 2024 and becomes opposed on October 1, 2025, during
 the eight-day period of the November 4, 2025 election, files a first report
 covering January 10, 2024 – October 25, 2025, which includes June 30, 2025,

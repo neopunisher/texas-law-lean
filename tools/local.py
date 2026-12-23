@@ -6,9 +6,10 @@ local law has come into this project.
     python3 -I tools/local.py build .          # local/jurisdictions.csv and results/local/counts.json
     python3 -I tools/local.py show . <id>      # one jurisdiction: what is known and the next step
     python3 -I tools/local.py next . [stage]   # the largest jurisdictions waiting at a stage
-    python3 -I tools/local.py add . <id> <file>... --url <url> --edition "<supplement>" [--publisher P]
+    python3 -I tools/local.py add . <id> <file>... --url <url> --edition "<supplement>" [--publisher P] [--in-place]
                                                # record a code you saved by hand (copies it into
-                                               # data/raw/local/<id>/, writes local/manifests/<id>.json)
+                                               # data/raw/local/<id>/, or with --in-place leaves it
+                                               # where it is; writes local/manifests/<id>.json)
 
 The list comes from the Census Bureau's 2024 city and town population estimates for Texas
 (sub-est2024_48.csv): 254 counties and every incorporated place, each with its 2024

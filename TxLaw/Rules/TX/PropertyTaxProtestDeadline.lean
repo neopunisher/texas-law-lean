@@ -12,12 +12,10 @@ delinquency), (c-1) (work in the Gulf of Mexico), (c-2) (active duty abroad)
 and (c-3) (the 125-day window and the postponed delinquency date); the
 sufficiency of a notice under (d) and the ownership rule of (e).
 
-Time is in whole days counted from January 1 of the tax year (January 1 is
-day 0); days of the following year continue the count (`delinquency` defaults
-to February 1 of the next year, § 31.02(a)). The calendar is needed only for
-May 15 and April 15, so only the day-of-year is defined. "The 30th day after"
-day `d` is `d + 30`; "before" a date is strictly earlier; "not later than" is
-on or before.
+Days are Core's `Day`; `year` is the tax year (`delinquency` defaults to
+February 1 of the next year, § 31.02(a)). "The 30th day after" day `d` is
+`d.plus 30`; "before" a date is strictly earlier; "not later than" is on or
+before.
 
 Points the text leaves open are recorded rather than settled quietly:
 whether (a)(1) also governs a protest that (a)(2)–(5) name
@@ -40,16 +38,8 @@ namespace TxLaw.Rules.TX.PropertyTaxProtestDeadline
 
 /-! ## 1. Types -/
 
-/-- Days in a common year before month `m` (1–12). -/
-def daysBeforeMonth (m : Nat) : Nat :=
-  [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334].getD (m - 1) 0
-
-/-- Day number of month `m`, day `d` of the tax year; January 1 is day 0. -/
-def dayOf (leap : Bool) (m d : Nat) : Nat :=
-  daysBeforeMonth m + (if leap && 2 < m then 1 else 0) + (d - 1)
-
 /-- May 15 of the tax year: the fixed date of (a)(1). -/
-def may15 (leap : Bool) : Nat := dayOf leap 5 15
+def may15 (year : Nat) : Day := date year 5 15
 
 /-- The kinds of protest § 41.44(a) gives a deadline for. -/
 inductive Kind where
@@ -67,26 +57,24 @@ inductive Kind where
 
 /-- What § 41.44(a)–(c-3) ask about one notice of protest. -/
 structure Facts where
-  /-- The tax year is a leap year (moves May 15 to day 135). (a)(1) -/
-  leap : Bool := false
+  /-- The tax year. (a)(1) -/
+  year : Nat
   /-- Which deadline of (a) the protest falls under. -/
   kind : Kind := .general
   /-- (a)(1): day the § 25.19 notice of appraised value was delivered; `none`
   if none was (§ 25.19(a) and (g) require one only in listed cases). -/
-  valueNoticeDay : Option Nat := none
+  valueNoticeDay : Option Day := none
   /-- (a)(2)–(4): day the notice of the change or determination was delivered;
   (a)(5): day the owner received the § 11.45(e) notice. Unused for (a)(1). -/
-  noticeDay : Nat := 0
+  noticeDay : Day := date year 1 1
   /-- Day the notice of protest was filed. -/
-  filed : Nat
+  filed : Day
   /-- (b): day the appraisal review board approves the appraisal records.
-  The default, 200, is July 20 of a common year (July 21 if `leap`); set it
-  explicitly for a leap year. -/
-  recordsApproved : Nat := 200
-  /-- (c)–(c-3): day the taxes on the property become delinquent. The default,
-  396, is February 1 of the next year when the tax year is common; if `leap`,
-  February 1 is day 397, so set it explicitly. -/
-  delinquency : Nat := 365 + 31
+  The default is July 20 (§ 41.12(a)). -/
+  recordsApproved : Day := date year 7 20
+  /-- (c)–(c-3): day the taxes on the property become delinquent. The default
+  is February 1 of the next year (§ 31.02(a)). -/
+  delinquency : Day := date (year + 1) 2 1
   /-- (c), (c-3): the protest is one authorized by § 41.411 (failure to give notice). -/
   under41411 : Bool := false
   /-- (b): the owner showed good cause, "as determined by the board". -/
@@ -110,12 +98,12 @@ structure Facts where
   deploymentOrder : Bool := false
   /-- (c-3): the day the owner, "in the protest filed, claims to have first
   received written notice of the taxes". -/
-  claimedFirstNotice : Nat := 0
+  claimedFirstNotice : Day := date year 1 1
   /-- (c-3): the board determined that all taxing units failed to timely deliver a tax bill. -/
   boardFoundAllFailed : Bool := false
   /-- (c-3): the day the board determines at least one taxing unit first
   delivered written notice of the taxes. -/
-  boardFirstDelivered : Nat := 0
+  boardFirstDelivered : Day := date year 1 1
   deriving DecidableEq, Repr
 
 /-- What the owner is entitled to. -/
@@ -135,30 +123,30 @@ inductive Hearing where
 the property owner was delivered ... as provided by Section 25.19, whichever is
 later". **A choice:** when no § 25.19 notice was delivered, the second date does
 not exist and the deadline is May 15. -/
-def a1 (f : Facts) : Nat :=
+def a1 (f : Facts) : Day :=
   match f.valueNoticeDay with
-  | none => may15 f.leap
-  | some d => max (may15 f.leap) (d + 30)
+  | none => may15 f.year
+  | some d => (may15 f.year).later (d.plus 30)
 
 /-- (a)(2): "not later than the 30th day after the date notice of the change is delivered" -/
-def a2 (f : Facts) : Nat := f.noticeDay + 30
+def a2 (f : Facts) : Day := f.noticeDay.plus 30
 
 /-- (a)(3): "not later than the 30th day after the date the notice of the determination is delivered" -/
-def a3 (f : Facts) : Nat := f.noticeDay + 30
+def a3 (f : Facts) : Day := f.noticeDay.plus 30
 
 /-- (a)(4): "not later than the 30th day after the date the notice of the determination is delivered" -/
-def a4 (f : Facts) : Nat := f.noticeDay + 30
+def a4 (f : Facts) : Day := f.noticeDay.plus 30
 
 /-- (a)(5): "not later than the 30th day after the date the property owner
 receives the notice required under Section 11.45(e)" — counted from receipt,
 not delivery. -/
-def a5 (f : Facts) : Nat := f.noticeDay + 30
+def a5 (f : Facts) : Day := f.noticeDay.plus 30
 
 /-- "The deadline prescribed by Subsection (a)". **A choice:** a protest named
 in (a)(2)–(5) takes that subdivision's deadline only, not also (a)(1)'s; the
 specific provision controls the general one. See
 `general_and_specific_deadlines_differ`. -/
-def deadlineA (f : Facts) : Nat :=
+def deadlineA (f : Facts) : Day :=
   match f.kind with
   | .general => a1 f
   | .recordsChange => a2 f
@@ -169,9 +157,9 @@ def deadlineA (f : Facts) : Nat :=
 /-- (a): filed by the deadline. -/
 def a (f : Facts) : Bool := decide (f.filed ≤ deadlineA f)
 
-/-- (b): filed "after the deadline prescribed by Subsection (a) but before the
-appraisal review board approves the appraisal records", with "good cause as
-determined by the board". -/
+/-- (b): filed "after the deadline prescribed by Subsection (a) of this section
+but before the appraisal review board approves the appraisal records", with
+"good cause as determined by the board". -/
 def b (f : Facts) : Bool :=
   decide (deadlineA f < f.filed) && decide (f.filed < f.recordsApproved) && f.goodCause
 
@@ -180,15 +168,15 @@ taxes ... become delinquent, but not later than the 125th day after" the date
 the owner claims to have first received written notice of the taxes. -/
 def c3 (f : Facts) : Bool :=
   f.under41411 && decide (f.delinquency ≤ f.filed)
-    && decide (f.filed ≤ f.claimedFirstNotice + 125)
+    && decide (f.filed ≤ f.claimedFirstNotice.plus 125)
 
 /-- (c-3), second sentence: "the delinquency date is postponed to the 125th day
 after" the date the board finds a taxing unit first delivered written notice. -/
-def postponedDelinquency (f : Facts) : Nat := f.boardFirstDelivered + 125
+def postponedDelinquency (f : Facts) : Day := f.boardFirstDelivered.plus 125
 
 /-- The delinquency date "for the purposes of this section": postponed under
 (c-3) when the board finds that all taxing units failed to timely deliver a bill.
-"Postponed" is taken as never earlier than the original date (`max`); an earlier
+"Postponed" is taken as never earlier than the original date (`Day.later`); an earlier
 computed date would change no result here, since (c-3) needs a filing on or
 after the original date.
 
@@ -201,8 +189,8 @@ self-contained remedy whose postponement matters only elsewhere. § 41.4115(a)
 has its own, separate 125-day postponement keyed to the (c-3) hearing, stated
 "for purposes of Subsection (b)" of that section (the payment rule). See
 `c3_claim_and_finding_differ` and `CaseLaw.postponedDateReach`. -/
-def delinquencyDate (f : Facts) : Nat :=
-  if c3 f && f.boardFoundAllFailed then max f.delinquency (postponedDelinquency f)
+def delinquencyDate (f : Facts) : Day :=
+  if c3 f && f.boardFoundAllFailed then f.delinquency.later (postponedDelinquency f)
   else f.delinquency
 
 /-- (c), first sentence: a § 41.411 protest filed "prior to the date the taxes
@@ -299,25 +287,36 @@ def cites : List (Code × String) :=
 
 /-- May 15 is the 30th day after April 15, in a leap year or not: the two ways
 of reading (a)(1)'s "whichever is later" meet at an April 15 notice. -/
-theorem may15_is_30_days_after_april15 (leap : Bool) :
-    may15 leap = dayOf leap 4 15 + 30 := by
-  cases leap <;> rfl
+theorem may15_is_30_days_after_april15 (year : Nat) :
+    may15 year = (date year 4 15).plus 30 := by
+  have h : (may15 year).n = ((date year 4 15).plus 30).n := by simp [may15, Day.plus, Date.date_n]
+  exact congrArg LawCore.Day.mk h
+
+/-- The later of two days, as numbers. -/
+theorem later_n (a b : Day) : (a.later b).n = max a.n b.n := by
+  unfold LawCore.Day.later; split <;> rename_i h <;> rw [Day.le_def] at h <;> omega
 
 /-- (a)(1) never falls before May 15, and never gives fewer than 30 days after
 the § 25.19 notice. -/
 theorem a1_bounds (f : Facts) :
-    may15 f.leap ≤ a1 f ∧ ∀ d, f.valueNoticeDay = some d → d + 30 ≤ a1 f := by
+    may15 f.year ≤ a1 f ∧ ∀ d, f.valueNoticeDay = some d → d.plus 30 ≤ a1 f := by
   unfold a1
   cases f.valueNoticeDay with
-  | none => simp
-  | some d => simp; omega
+  | none => simp [Day.le_def]
+  | some d =>
+    simp only [Option.some.injEq, forall_eq', later_n, Day.le_def]
+    omega
 
 /-- (a)(1) is exactly May 15 when, and only when, the § 25.19 notice was
 delivered on or before April 15. -/
-theorem a1_is_may15_iff (f : Facts) (d : Nat) (h : f.valueNoticeDay = some d) :
-    a1 f = may15 f.leap ↔ d ≤ dayOf f.leap 4 15 := by
-  have e := may15_is_30_days_after_april15 f.leap
-  simp only [a1, h]
+theorem a1_is_may15_iff (f : Facts) (d : Day) (h : f.valueNoticeDay = some d) :
+    a1 f = may15 f.year ↔ d ≤ date f.year 4 15 := by
+  have e : (may15 f.year).n = (date f.year 4 15).n + 30 :=
+    congrArg LawCore.Day.n (may15_is_30_days_after_april15 f.year)
+  have hn : a1 f = may15 f.year ↔ (a1 f).n = (may15 f.year).n :=
+    ⟨congrArg LawCore.Day.n, congrArg LawCore.Day.mk⟩
+  rw [hn]
+  simp only [a1, h, later_n, Day.le_def, Day.plus]
   omega
 
 /-- **(a)(1) and (a)(2) can both reach one protest.** (a)(1) is not limited to
@@ -326,8 +325,8 @@ noticed on March 1 and protested on May 10 is late under (a)(2) and on time
 under (a)(1). Specific-over-general resolves it for `deadlineA` (a choice). -/
 theorem general_and_specific_deadlines_differ :
     ∃ f : Facts, f.filed ≤ a1 f ∧ a f = false := by
-  refine ⟨{ kind := .recordsChange, noticeDay := dayOf false 3 1,
-            valueNoticeDay := some (dayOf false 4 1), filed := dayOf false 5 10 }, ?_⟩
+  refine ⟨{ year := 2026, kind := .recordsChange, noticeDay := date 2026 3 1,
+            valueNoticeDay := some (date 2026 4 1), filed := date 2026 5 10 }, ?_⟩
   decide
 
 /-- Each late-filing route of (b), (c-1) and (c-2) really reaches past the (a)
@@ -337,23 +336,23 @@ theorem late_routes_reach_past_deadline :
     (∃ f : Facts, a f = false ∧ b f = true ∧ c1 f = false ∧ c2 f = false) ∧
     (∃ f : Facts, a f = false ∧ b f = false ∧ c1 f = true ∧ c2 f = false) ∧
     (∃ f : Facts, a f = false ∧ b f = false ∧ c1 f = false ∧ c2 f = true) :=
-  ⟨⟨{ filed := dayOf false 5 16, goodCause := true }, by decide⟩,
-   ⟨{ filed := dayOf false 8 1, gulfDays := 30, gulfDeadlinePassed := true,
+  ⟨⟨{ year := 2026, filed := date 2026 5 16, goodCause := true }, by decide⟩,
+   ⟨{ year := 2026, filed := date 2026 8 1, gulfDays := 30, gulfDeadlinePassed := true,
       employerLetter := true }, by decide⟩,
-   ⟨{ filed := dayOf false 8 1, activeDutyAbroad := true, militaryId := true,
+   ⟨{ year := 2026, filed := date 2026 8 1, activeDutyAbroad := true, militaryId := true,
       deploymentOrder := true }, by decide⟩⟩
 
 /-- Filing earlier keeps a filing before delinquency: if day `f.filed` is before
 the delinquency date of this section (as (c-3) may postpone it), so is any
 earlier day. Needed because the postponement itself depends on the filing day. -/
-theorem before_delinquency_earlier (f : Facts) (t : Nat) (ht : t ≤ f.filed)
+theorem before_delinquency_earlier (f : Facts) (t : Day) (ht : t ≤ f.filed)
     (h : f.filed < delinquencyDate f) : t < delinquencyDate { f with filed := t } := by
   unfold delinquencyDate postponedDelinquency c3 at *
-  split at h <;> split <;> simp_all <;> omega
+  split at h <;> split <;> simp_all [Day.le_def, Day.lt_def, later_n] <;> omega
 
 /-- Filing earlier never hurts: if a notice filed on day `f.filed` gets a full
 hearing, the same notice filed on any earlier day does too. -/
-theorem filing_earlier_never_hurts (f : Facts) (t : Nat) (ht : t ≤ f.filed)
+theorem filing_earlier_never_hurts (f : Facts) (t : Day) (ht : t ≤ f.filed)
     (h : hearing f = .full) : hearing { f with filed := t } = .full := by
   have hD : deadlineA { f with filed := t } = deadlineA f := rfl
   have hL := before_delinquency_earlier f t ht
@@ -363,8 +362,8 @@ theorem filing_earlier_never_hurts (f : Facts) (t : Nat) (ht : t ≤ f.filed)
     have : (a { f with filed := t } || b { f with filed := t } || c { f with filed := t }
         || c1 { f with filed := t } || c2 { f with filed := t }) = true := by
       simp only [a, b, c, c1, c2, hD, Bool.or_eq_true, Bool.and_eq_true,
-        decide_eq_true_eq] at hf ⊢
-      by_cases hd : t ≤ deadlineA f
+        decide_eq_true_eq, Day.le_def, Day.lt_def] at hf hL ht ⊢
+      by_cases hd : t.n ≤ (deadlineA f).n
       · exact Or.inl (Or.inl (Or.inl (Or.inl hd)))
       · rcases hf with (((h1 | ⟨⟨h2, h3⟩, h4⟩) | ⟨h5, h6⟩) | ⟨⟨⟨⟨h7, h8⟩, h9⟩, h10⟩, h11⟩)
           | ⟨⟨⟨⟨h12, h13⟩, h14⟩, h15⟩, h16⟩
@@ -385,26 +384,27 @@ theorem nothing_after_delinquency (f : Facts) (h411 : f.under41411 = false)
     (hlate : deadlineA f < f.filed) (hdel : f.delinquency ≤ f.filed)
     (hord : f.recordsApproved ≤ f.delinquency) : hearing f = .none := by
   simp only [hearing, a, b, c, c1, c2, c3, delinquencyDate, h411]
-  simp
+  simp [Day.le_def, Day.lt_def] at *
   omega
 
 /-- (c-1) asks for at least 20 days: 19 days in the Gulf is not enough, 20 is. -/
 theorem gulf_twenty_days :
-    hearing { filed := dayOf false 6 1, gulfDays := 19, gulfDeadlinePassed := true,
+    hearing { year := 2026, filed := date 2026 6 1, gulfDays := 19, gulfDeadlinePassed := true,
               employerLetter := true } = .none ∧
-    hearing { filed := dayOf false 6 1, gulfDays := 20, gulfDeadlinePassed := true,
+    hearing { year := 2026, filed := date 2026 6 1, gulfDays := 20, gulfDeadlinePassed := true,
               employerLetter := true } = .full := by decide
 
 /-- (c-1)'s affidavit is for the self-employed: an employee's own affidavit,
 without the employer's letter, does not satisfy it. -/
 theorem affidavit_only_if_self_employed :
-    c1Evidence { filed := 0, swornAffidavit := true } = false ∧
-    c1Evidence { filed := 0, swornAffidavit := true, selfEmployed := true } = true := by decide
+    c1Evidence { year := 2026, filed := date 2026 1 1, swornAffidavit := true } = false ∧
+    c1Evidence { year := 2026, filed := date 2026 1 1, swornAffidavit := true,
+                 selfEmployed := true } = true := by decide
 
 /-- (c-2) needs both papers: a military ID without a deployment order fails. -/
 theorem military_needs_both_papers :
-    hearing { filed := dayOf false 6 1, activeDutyAbroad := true, militaryId := true } = .none ∧
-    hearing { filed := dayOf false 6 1, activeDutyAbroad := true, militaryId := true,
+    hearing { year := 2026, filed := date 2026 6 1, activeDutyAbroad := true, militaryId := true } = .none ∧
+    hearing { year := 2026, filed := date 2026 6 1, activeDutyAbroad := true, militaryId := true,
               deploymentOrder := true } = .full := by decide
 
 /-- **(c-3) counts from two different dates.** The 125-day window opens on the
@@ -414,10 +414,12 @@ days of the claimed date, gets the limited hearing; if the board finds an
 earlier first delivery, the postponed date has already passed and no full
 hearing follows, while a later finding gives one. -/
 theorem c3_claim_and_finding_differ :
-    hearing { filed := 416, under41411 := true, claimedFirstNotice := 300,
-              boardFoundAllFailed := true, boardFirstDelivered := 280 } = .taxBillOnly ∧
-    hearing { filed := 416, under41411 := true, claimedFirstNotice := 300,
-              boardFoundAllFailed := true, boardFirstDelivered := 300 } = .full := by decide
+    hearing { year := 2026, filed := date 2027 2 21, under41411 := true,
+              claimedFirstNotice := date 2026 10 28, boardFoundAllFailed := true,
+              boardFirstDelivered := date 2026 10 8 } = .taxBillOnly ∧
+    hearing { year := 2026, filed := date 2027 2 21, under41411 := true,
+              claimedFirstNotice := date 2026 10 28, boardFoundAllFailed := true,
+              boardFirstDelivered := date 2026 10 28 } = .full := by decide
 
 /-- Without the board's finding, (c-3) gives only the limited hearing. -/
 theorem c3_alone_is_limited (f : Facts) (h : c3 f = true) (hn : f.boardFoundAllFailed = false)
@@ -426,6 +428,7 @@ theorem c3_alone_is_limited (f : Facts) (h : c3 f = true) (hn : f.boardFoundAllF
   simp only [c3, Bool.and_eq_true, decide_eq_true_eq] at h
   simp only [hearing, a, b, c, c1, c2, delinquencyDate, hn, Bool.and_false]
   simp [c3, h]
+  simp only [Day.le_def, Day.lt_def] at *
   omega
 
 /-- **The second sentence of (c) can be read two ways.** A land-use protest under
@@ -434,8 +437,8 @@ if the sentence only confirms that timely (a)(3) protests survive approval
 (`b`), a hearing if it lifts (b)'s approval cutoff (`bWide`). -/
 theorem c_second_sentence_readings_differ :
     ∃ f : Facts, b f = false ∧ bWide f = true ∧ hearing f = .none :=
-  ⟨{ kind := .landUseChange, noticeDay := 210, filed := 250, recordsApproved := 200,
-     goodCause := true }, by decide⟩
+  ⟨{ year := 2026, kind := .landUseChange, noticeDay := date 2026 7 30,
+     filed := date 2026 9 8, recordsApproved := date 2026 7 20, goodCause := true }, by decide⟩
 
 /-- (e) cures only a finding of incorrect ownership: a notice naming a lessee
 authorized to protest is sufficient even if the board finds it names the wrong
@@ -457,18 +460,20 @@ theorem misnomer_still_sufficient :
 /-! ### Worked cases -/
 
 -- A homestead notice delivered April 1, 2025 (common year): deadline May 15.
-example : a1 { filed := 0, valueNoticeDay := some (dayOf false 4 1) } = dayOf false 5 15 := by decide
+example : a1 { year := 2025, filed := date 2025 5 1, valueNoticeDay := some (date 2025 4 1) } =
+    date 2025 5 15 := by decide
 -- Delivered April 20: the deadline is May 20, the 30th day after.
-example : a1 { filed := 0, valueNoticeDay := some (dayOf false 4 20) } = dayOf false 5 20 := by decide
--- In a leap year May 15 is day 135.
-example : may15 true = 135 := by decide
+example : a1 { year := 2025, filed := date 2025 5 1, valueNoticeDay := some (date 2025 4 20) } =
+    date 2025 5 20 := by decide
+-- In a leap year May 15 is 135 days after January 1.
+example : daysBetween (date 2028 1 1) (may15 2028) = 135 := by decide
 -- Filed May 16 with no notice delivered: late, but heard for good cause before July 20.
-example : hearing { filed := dayOf false 5 16, recordsApproved := dayOf false 7 20,
+example : hearing { year := 2025, filed := date 2025 5 16, recordsApproved := date 2025 7 20,
                     goodCause := true } = .full := by decide
 -- The same without good cause: no hearing.
-example : hearing { filed := dayOf false 5 16 } = .none := by decide
+example : hearing { year := 2025, filed := date 2025 5 16 } = .none := by decide
 -- A § 41.411 protest filed in December, before February 1 delinquency: heard under (c).
-example : hearing { filed := dayOf false 12 1, under41411 := true } = .full := by decide
+example : hearing { year := 2025, filed := date 2025 12 1, under41411 := true } = .full := by decide
 
 /-! ### Questions for case law
 

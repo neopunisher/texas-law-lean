@@ -30,9 +30,12 @@ day that falls on a Saturday (`saturday_choice_matters`). The last is not a gap:
 32.02) beyond taking it as a number; § 31.06's check presumption, which also
 reaches service secured by check; § 31.09's aggregation of amounts for grading;
 the receipt presumption for (b)(3) notice, which neither (b-1) nor (c) governs;
-§ 12.35(c) and § 12.50. Days are whole days counted from the day notice was
-received (day 0); a return before that day is recorded as day 0. This is a
-reading aid, not legal advice.
+§ 12.35(c). This is a reading aid, not legal advice.
+
+**Increases not computed here.** § 12.48 (nursing home funds) and § 12.49 (a
+controlled substance, theft of service) can raise these grades. For an offense
+on or after February 6, 2024, apply
+`TxLaw.Rules.PE.PunishmentIncreases.punishment` to the grade.
 -/
 
 namespace TxLaw.Rules.PE.TheftOfServiceAndMisapplication
@@ -81,29 +84,6 @@ inductive Holding where
   | rentToOwn
   deriving DecidableEq, Repr
 
-/-- Days of the week. -/
-inductive Weekday where
-  | sun | mon | tue | wed | thu | fri | sat
-  deriving DecidableEq, Repr
-
-def Weekday.toNat : Weekday → Nat
-  | .sun => 0 | .mon => 1 | .tue => 2 | .wed => 3 | .thu => 4 | .fri => 5 | .sat => 6
-
-def Weekday.ofNum (n : Nat) : Weekday :=
-  match n % 7 with
-  | 0 => .sun | 1 => .mon | 2 => .tue | 3 => .wed | 4 => .thu | 5 => .fri | _ => .sat
-
-/-- The calendar around the day notice was received (day 0). -/
-structure Calendar where
-  /-- The weekday notice was received. -/
-  receiptDay : Weekday := .mon
-  /-- Days after receipt that are a "state or federal holiday" ((d-5)), taken
-  to be the "legal holiday[s]" of Gov't Code § 311.014(b). -/
-  holidays : List Nat := []
-  deriving DecidableEq, Repr
-
-def Calendar.weekday (c : Calendar) (i : Nat) : Weekday := Weekday.ofNum (c.receiptDay.toNat + i)
-
 /-- The facts § 31.04(b) asks about. -/
 structure Facts where
   /-- "absconded without paying". (b)(1) -/
@@ -122,17 +102,20 @@ structure Facts where
   returnedAfterExpiration : Bool := false
   /-- The notice demanding payment or return, if any. (b)(2)–(5), (b-1), (c) -/
   notice : Option Notice := none
-  /-- Day (after receipt of notice) on which payment was made; `none` if never. (b)(2), (b)(3) -/
-  paidOn : Option Nat := none
-  /-- Day (after receipt of notice) on which the property was returned; `none` if
-  never; `some 0` if on or before the day of receipt. (b)(3)–(5) -/
-  returnedOn : Option Nat := none
+  /-- The day the actor received that notice. It matters only when there is a
+  notice and something was paid or returned. (b)(2)–(5), (d) -/
+  received : Day := ⟨0⟩
+  /-- The day payment was made; `none` if never. (b)(2), (b)(3) -/
+  paidOn : Option Day := none
+  /-- The day the property was returned; `none` if never. (b)(3)–(5) -/
+  returnedOn : Option Day := none
   /-- The value of the rented property, in cents. (b)(4)(A)–(C) -/
   value : Nat := 0
   /-- "complete payments under the agreement". (b)(5)(B) -/
   completePayments : Nat := 0
-  /-- Weekdays and holidays after receipt. (b)(5), (d-5), Gov't Code § 311.014(b) -/
-  calendar : Calendar := {}
+  /-- Days that are a "state or federal holiday" ((d-5)), taken to be the "legal
+  holiday[s]" of Gov't Code § 311.014(b). -/
+  holidays : List Day := []
   /-- The defendant "intended to return the property". (d-4)(1) -/
   intendedToReturn : Bool := false
   /-- The defendant "was unable to return the property". (d-4)(2) -/
@@ -152,41 +135,41 @@ inductive Reading where
 
 /-! ### Counting days: Gov't Code § 311.014, through Penal Code § 1.05(b) -/
 
-/-- Not a Saturday, Sunday or legal holiday. Gov't Code § 311.014(b) -/
-def openDay (c : Calendar) (i : Nat) : Bool :=
-  c.weekday i != .sat && c.weekday i != .sun && !c.holidays.contains i
+/-- "a Saturday, Sunday, or legal holiday". Gov't Code § 311.014(b) -/
+def closed (hol : List Day) (d : Day) : Bool := isWeekend d || hol.contains d
 
-/-- Gov't Code § 311.014(a)–(b): a period of `n` days after receipt ends on day `n`
-("the first day is excluded and the last day is included"), "extended to include
-the next day that is not a Saturday, Sunday, or legal holiday". The search runs
-over days `n` to `n + 3h + 2`, `h` the number of listed holidays: that window of
-`L = 3h + 3` days holds at most `h` holidays and `2⌊L/7⌋ + 2` weekend days, fewer
-than `L`, so it always holds an open day (an argument, not a kernel proof; the
-`getD` fallback is not reached). -/
-def lastDay (c : Calendar) (n : Nat) : Nat :=
-  ((List.range (n + 3 * c.holidays.length + 3)).find? (fun t => n ≤ t && openDay c t)).getD n
+/-- Gov't Code § 311.014(a)–(b): the last day of a period of `n` days after
+`received` is the `n`th day after it ("the first day is excluded and the last day
+is included"), "extended to include the next day that is not a Saturday, Sunday,
+or legal holiday". `nominal` is that `n`th day. The search looks at `L = 3h + 3`
+days, `h` the number of listed holidays: they hold at most `h` holidays and
+`2⌊L/7⌋ + 2` weekend days, fewer than `L`, so it always finds an open day (an
+argument, not a kernel proof). -/
+def lastDay (hol : List Day) (nominal : Day) : Day :=
+  nominal.rollPast (closed hol) (3 * hol.length + 2)
 
 /-- Failed to pay or return "within `n` days after receiving notice". -/
-def failedWithin (c : Calendar) (n : Nat) : Option Nat → Bool
+def failedWithin (hol : List Day) (received : Day) (n : Nat) : Option Day → Bool
   | none => true
-  | some d => lastDay c n < d
+  | some d => lastDay hol (received.plus n) < d
 
-/-- (d-5): "'business day' means a day other than Sunday or a state or federal holiday". -/
-def s3104d_5 (c : Calendar) (i : Nat) : Bool :=
-  c.weekday i != .sun && !c.holidays.contains i
+/-- (d-5): "'business day' means a day other than Sunday or a state or federal
+holiday". A Saturday is one, so this is not `isBusinessDay`. -/
+def s3104d_5 (hol : List Day) (d : Day) : Bool := !isSunday d && !hol.contains d
 
-/-- Business days among days 1 through `t` after receipt (the day of receipt excluded). -/
-def businessDaysThrough (c : Calendar) (t : Nat) : Nat :=
-  (List.range t).countP (fun i => s3104d_5 c (i + 1))
+/-- Business days after `received`, through `t` (the day of receipt excluded). -/
+def businessDaysThrough (hol : List Day) (received t : Day) : Nat :=
+  (List.range (daysBetween received t)).countP (fun i => s3104d_5 hol (received.plus (i + 1)))
 
-/-- The day on which the `n`th business day after receipt falls. The search runs
-over days `0` to `2(n + h) + 1`: in days 1..t at most `h` are holidays and at most
+/-- The day on which the `n`th business day after receipt falls. The search looks
+`0` to `2(n + h) + 1` days ahead: in `t` days at most `h` are holidays and at most
 `⌊t/7⌋ + 1` are Sundays, which leaves at least `n` business days once
 `t = 2(n + h) + 1` (an argument, not a kernel proof). The fallback is the bound
-itself, so the result is never below `n` (`nthBusinessDay_ge`). -/
-def nthBusinessDay (c : Calendar) (n : Nat) : Nat :=
-  ((List.range (2 * (n + c.holidays.length) + 2)).find?
-    (fun t => businessDaysThrough c t == n)).getD (2 * (n + c.holidays.length) + 2)
+itself, so the result is never before the `n`th day (`nthBusinessDay_ge`). -/
+def nthBusinessDay (hol : List Day) (received : Day) (n : Nat) : Day :=
+  received.plus (((List.range (2 * (n + hol.length) + 2)).find?
+    (fun t => businessDaysThrough hol received (received.plus t) == n)).getD
+      (2 * (n + hol.length) + 2))
 
 /-- Failed to return "within five business days after receiving notice": the
 property was not back by the end of the period. (d-5) decides which days count
@@ -197,16 +180,16 @@ different construction is required by the context", and § 311.026(a) says a
 general and a special provision are construed "if possible, so that effect is
 given to both". Both can apply at once here, so nothing requires dropping the
 extension. The reading that drops it is `failedWithinBusinessAlone`. -/
-def failedWithinBusiness (c : Calendar) (n : Nat) : Option Nat → Bool
+def failedWithinBusiness (hol : List Day) (received : Day) (n : Nat) : Option Day → Bool
   | none => true
-  | some d => lastDay c (nthBusinessDay c n) < d
+  | some d => lastDay hol (nthBusinessDay hol received n) < d
 
 /-- The reading not taken: (d-5) alone, the period ending with the `n`th business
 day even if it is a Saturday. It departs from the § 1.05(b) default, and can give
 a rent-to-own holder less time than an ordinary renter (`saturday_choice_matters`). -/
-def failedWithinBusinessAlone (c : Calendar) (n : Nat) : Option Nat → Bool
+def failedWithinBusinessAlone (hol : List Day) (received : Day) (n : Nat) : Option Day → Bool
   | none => true
-  | some d => n ≤ businessDaysThrough c (d - 1)
+  | some d => n ≤ businessDaysThrough hol received (d.minus 1)
 
 /-! ### Notice: (b-1), (c) -/
 
@@ -264,7 +247,7 @@ def s3104b1LastAntecedent (f : Facts) : Bool :=
 /-- (b)(2): "failed to make payment under a service agreement within 10 days after
 receiving notice demanding payment"; notice must meet (c). -/
 def s3104b2 (f : Facts) : Bool :=
-  f.serviceAgreement && cPaymentNotice f && failedWithin f.calendar 10 f.paidOn
+  f.serviceAgreement && cPaymentNotice f && failedWithin f.holidays f.received 10 f.paidOn
 
 /-- (b)(3): "returns property held under a rental agreement after the expiration
 of the rental agreement and fails to pay the applicable rental charge ... within 10
@@ -272,7 +255,7 @@ days after the date on which the actor received notice demanding payment". (c) d
 not list (b)(3), so no form of notice is required here; it must still demand payment. -/
 def s3104b3 (r : Reading) (f : Facts) : Bool :=
   rentalAgreement r f.holding && f.returnedOn.isSome && f.returnedAfterExpiration
-    && anyPaymentNotice f && failedWithin f.calendar 10 f.paidOn
+    && anyPaymentNotice f && failedWithin f.holidays f.received 10 f.paidOn
 
 /-- (b)(4)(A): "valued at less than $2,500". -/
 def s3104b4A (v : Nat) : Bool := v < 2_500_00
@@ -289,12 +272,13 @@ def b4Days (v : Nat) : Nat :=
 the days (A)–(C) give after "receiving notice demanding return"; notice must meet (c). -/
 def s3104b4 (r : Reading) (f : Facts) : Bool :=
   rentalAgreement r f.holding && cReturnNotice f
-    && failedWithin f.calendar (b4Days f.value) f.returnedOn
+    && failedWithin f.holidays f.received (b4Days f.value) f.returnedOn
 
 /-- (b)(5)(A): failed to return property held under a (d-2)(1)–(3) agreement
 "within five business days after receiving notice demanding return"; notice must meet (c). -/
 def s3104b5A (f : Facts) : Bool :=
-  f.holding == .rentToOwn && cReturnNotice f && failedWithinBusiness f.calendar 5 f.returnedOn
+  f.holding == .rentToOwn && cReturnNotice f
+    && failedWithinBusiness f.holidays f.received 5 f.returnedOn
 
 /-- (b)(5)(B): "has made fewer than three complete payments under the agreement". -/
 def s3104b5B (f : Facts) : Bool := f.completePayments < 3
@@ -539,65 +523,63 @@ example : s3104b2 { serviceAgreement := true, notice := some { demandsReturn := 
 /-! ### Counting days -/
 
 /-- § 311.014(b) never shortens a period. -/
-theorem lastDay_ge (c : Calendar) (n : Nat) : n ≤ lastDay c n := by
-  unfold lastDay
-  cases hf : List.find? (fun t => n ≤ t && openDay c t)
-      (List.range (n + 3 * c.holidays.length + 3)) with
-  | none => simp
-  | some t =>
-    have := List.find?_some hf
-    simp at this
-    simpa using this.1
+theorem lastDay_ge (hol : List Day) (d : Day) : d ≤ lastDay hol d := Day.le_rollPast _ _ _
 
-/-- A run of holidays the search must step over: notice received on a Sunday,
-holidays on days 1–5 and 8–12. A one-day period ends on day 15, a Monday. -/
-example : lastDay { receiptDay := .sun, holidays := [1, 2, 3, 4, 5, 8, 9, 10, 11, 12] } 1 = 15 := by
+/-- A run of holidays the search must step over: notice received on Sunday, 1 March
+2026, holidays on 2–6 and 9–13 March. A one-day period ends on Monday, 16 March. -/
+example : lastDay [date 2026 3 2, date 2026 3 3, date 2026 3 4, date 2026 3 5, date 2026 3 6,
+    date 2026 3 9, date 2026 3 10, date 2026 3 11, date 2026 3 12, date 2026 3 13]
+    ((date 2026 3 1).plus 1) = date 2026 3 16 := by
   decide
 
 /-- There are never more business days than days. -/
-theorem businessDaysThrough_le (c : Calendar) (t : Nat) : businessDaysThrough c t ≤ t := by
+theorem businessDaysThrough_le (hol : List Day) (received t : Day) :
+    businessDaysThrough hol received t ≤ daysBetween received t := by
   unfold businessDaysThrough
   exact Nat.le_trans List.countP_le_length (by simp)
 
-/-- The `n`th business day is never before day `n`. -/
-theorem nthBusinessDay_ge (c : Calendar) (n : Nat) : n ≤ nthBusinessDay c n := by
-  unfold nthBusinessDay
-  cases hf : List.find? (fun t => businessDaysThrough c t == n)
-      (List.range (2 * (n + c.holidays.length) + 2)) with
+/-- The `n`th business day is never before the `n`th day. -/
+theorem nthBusinessDay_ge (hol : List Day) (received : Day) (n : Nat) :
+    received.plus n ≤ nthBusinessDay hol received n := by
+  refine Nat.add_le_add_left ?_ received.n
+  cases hf : List.find? (fun t => businessDaysThrough hol received (received.plus t) == n)
+      (List.range (2 * (n + hol.length) + 2)) with
   | none => simp; omega
   | some t =>
     have := List.find?_some hf
-    have hb := businessDaysThrough_le c t
-    simp at this
+    have hb := businessDaysThrough_le hol received (received.plus t)
+    simp only [beq_iff_eq] at this
+    simp only [daysBetween, Day.plus] at *
     simp; omega
 
 /-- Five business days, extended under § 311.014(b), are more than five raw days:
-whenever (b)(5)(A) finds a failure to return, the property was out past day 5.
+whenever (b)(5)(A) finds a failure to return, the property was out past the fifth day.
 (This compares with five unextended days, not with (b)(4)(A)'s extended period.) -/
-theorem business_period_exceeds_five_raw_days (c : Calendar) (d : Nat)
-    (h : failedWithinBusiness c 5 (some d) = true) : 5 < d := by
-  have h1 := nthBusinessDay_ge c 5
-  have h2 := lastDay_ge c (nthBusinessDay c 5)
-  simp [failedWithinBusiness] at h
-  omega
+theorem business_period_exceeds_five_raw_days (hol : List Day) (received d : Day)
+    (h : failedWithinBusiness hol received 5 (some d) = true) : received.plus 5 < d :=
+  Nat.lt_of_le_of_lt
+    (Nat.le_trans (nthBusinessDay_ge hol received 5) (lastDay_ge hol _)) (of_decide_eq_true h)
 
 /-- **Whether § 311.014(b) moves a Saturday fifth business day matters.** Notice
-received on a Monday, no holidays: the fifth business day is Saturday (day 5).
-Returned the next Monday (day 7): in time with the extension (this file's
+received on Monday, 2 March 2026, no holidays: the fifth business day is Saturday,
+7 March. Returned on Monday, 9 March: in time with the extension (this file's
 reading), late without it. And without it a rent-to-own holder can have less time
-than an ordinary renter: returned on Sunday (day 6), late under (d-5) alone, but
+than an ordinary renter: returned on Sunday, 8 March, late under (d-5) alone, but
 in time under (b)(4)(A)'s five calendar days, which § 311.014(b) carries to Monday.
 Not two answers: § 1.05(b) and § 311.026(a) resolve the point toward the extension. -/
 theorem saturday_choice_matters :
-    nthBusinessDay {} 5 = 5 ∧ ({} : Calendar).weekday 5 = .sat ∧
-    failedWithinBusiness {} 5 (some 7) = false ∧ failedWithinBusinessAlone {} 5 (some 7) = true ∧
-    failedWithinBusinessAlone {} 5 (some 6) = true ∧ failedWithin {} 5 (some 6) = false ∧
-    failedWithinBusiness {} 5 (some 6) = false := by
+    nthBusinessDay [] (date 2026 3 2) 5 = date 2026 3 7 ∧ isSaturday (date 2026 3 7) = true ∧
+    failedWithinBusiness [] (date 2026 3 2) 5 (some (date 2026 3 9)) = false ∧
+    failedWithinBusinessAlone [] (date 2026 3 2) 5 (some (date 2026 3 9)) = true ∧
+    failedWithinBusinessAlone [] (date 2026 3 2) 5 (some (date 2026 3 8)) = true ∧
+    failedWithin [] (date 2026 3 2) 5 (some (date 2026 3 8)) = false ∧
+    failedWithinBusiness [] (date 2026 3 2) 5 (some (date 2026 3 8)) = false := by
   decide
 
 /-- § 311.014(b) applies to (b)(4)'s calendar days: five days from a Monday end on
 Saturday and run to Monday, so a return on Sunday is in time. -/
-example : failedWithin {} 5 (some 6) = false ∧ failedWithin {} 5 (some 8) = true := by decide
+example : failedWithin [] (date 2026 3 2) 5 (some (date 2026 3 8)) = false ∧
+    failedWithin [] (date 2026 3 2) 5 (some (date 2026 3 10)) = true := by decide
 
 /-! ### Rent-to-own -/
 
@@ -648,10 +630,10 @@ example : presumed .excludesRentToOwn { absconded := true, payOnRendering := tru
 example : presumed .excludesRentToOwn
     { holding := .rental, notice := some { demandsReturn := true }, value := 15_000_00 } = true := by
   decide
--- The same excavator returned on day 2 after receipt: in time, no presumption.
+-- The same excavator returned on the second day after receipt: in time, no presumption.
 example : presumed .excludesRentToOwn
     { holding := .rental, notice := some { demandsReturn := true }, value := 15_000_00,
-      returnedOn := some 2 } = false := by
+      received := date 2026 3 2, returnedOn := some (date 2026 3 4) } = false := by
   decide
 -- An unpaid service bill, but the demand went by text message: no (b)(2) presumption.
 example : presumed .excludesRentToOwn
@@ -661,9 +643,9 @@ example : presumed .excludesRentToOwn
 -- A late-returned rental car, the charge unpaid 11 days after an e-mailed demand for
 -- payment: (b)(3), which asks no particular form of notice.
 example : presumed .excludesRentToOwn
-    { holding := .rental, returnedOn := some 0, returnedAfterExpiration := true,
+    { holding := .rental, returnedOn := some (date 2026 3 2), returnedAfterExpiration := true,
       notice := some { method := .email, contact := .emailAddress, demandsPayment := true },
-      paidOn := some 11 } = true := by decide
+      received := date 2026 3 2, paidOn := some (date 2026 3 13) } = true := by decide
 -- Misapplication of $40,000 by a trustee: third degree; against a 70-year-old, second.
 example : punishedAs { value := 40_000_00 } = .third ∧
     punishedAs { value := 40_000_00, victimAge := some 70 } = .second := by
@@ -715,12 +697,12 @@ def b3NoticeForm : OpenQuestion where
     \"notice demanding payment\" of (b)(3) be given in any form (for example by e-mail)?"
   assumed := "Yes: any notice that demands payment will do (`anyPaymentNotice` in `s3104b3`)."
 
-/-- `s3104d_5`, `openDay`: both read the one `Calendar.holidays` list. -/
+/-- `s3104d_5`, `closed`: both read the one `Facts.holidays` list. -/
 def d5HolidaysAreLegalHolidays : OpenQuestion where
   sections := [(.PE, "31.04"), (.GV, "311.014")]
   question := "Are the \"state or federal holiday[s]\" excluded from business days by \
     § 31.04(d-5) the same days as the \"legal holiday[s]\" of Gov't Code § 311.014(b)?"
-  assumed := "Yes: one list of holiday days serves both (`s3104d_5` and `openDay`)."
+  assumed := "Yes: one list of holiday days serves both (`s3104d_5` and `closed`)."
 
 theorem rentToOwnIsRentalAgreement_settled : Settled rentToOwnIsRentalAgreement := sorry
 theorem b1CircumstancesClause_settled : Settled b1CircumstancesClause := sorry

@@ -11,7 +11,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ◌ stale, holds under today's text: By statute early voting for the 3 November 2020 election began on 19 October  
-  `(EarlyVotingPeriod.period [] EarlyVotingPeriod.Version.prior general).first = dayNo 2020 10 19`
+  `(EarlyVotingPeriod.period [] EarlyVotingPeriod.Version.prior general).first = date 2020 10 19`
   — amended since 2020-11-03 and not accounted for: 2025-09-01 S.B. 2753: EL 85.001
   — other cited sections amended since: 2021-09-01 H.B. 3107: EL 2.025, EL 203.004, EL 41.001; 2021-12-02 S.B. 1: EL 85.005, EL 85.006; 2023-09-01 H.B. 357: EL 2.025; 2023-09-01 H.B. 1217: EL 85.005, EL 85.006; and 1 more
 
@@ -21,7 +21,7 @@ Facts as formalized:
 
 ```lean
 -- general : EarlyVotingPeriod.Election
-{ day := 738039,
+{ day := date 2020 11 3,
   specialLegislativeRunoff := false,
   runoffPrimary := false,
   mayUniformDate := false,
@@ -29,7 +29,7 @@ Facts as formalized:
   authoritySetStart := none }
 ```
 ```lean
--- ([] : List Nat) : List Nat
+-- ([] : List Day) : List Day
 []
 ```
 ```lean
@@ -41,7 +41,7 @@ TxLaw.Rules.EL.EarlyVotingPeriod.Version.prior
 |---|---|---|
 | `EarlyVotingPeriod.b` | `false` | (b): "For a special runoff election for the office of state senator or state representative or for a runoff primary election". |
 | `EarlyVotingPeriod.e` | `false` | (e): "For an election held on the uniform election date in May and any resulting runoff election". |
-| `EarlyVotingPeriod.period` | `{ first := 738024, last := 738035 }` | The period § 85.001 gives an election. |
+| `EarlyVotingPeriod.period` | `{ first := date 2020 10 19, last := date 2020 10 30 }` | The period § 85.001 gives an election. |
 
 **Amended since 2020-11-03** (the election was held); rows that take no date read today's text: 2021-09-01 H.B. 3107: EL 2.025, EL 203.004, EL 41.001; 2021-12-02 S.B. 1: EL 85.005, EL 85.006; 2023-09-01 H.B. 357: EL 2.025; 2023-09-01 H.B. 1217: EL 85.005, EL 85.006; 2025-09-01 S.B. 2753: EL 85.001, EL 85.005, EL 85.006
 

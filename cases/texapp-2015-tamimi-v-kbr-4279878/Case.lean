@@ -8,16 +8,16 @@ namespace Cases.C4279878
 
 open TxLaw.Rules.CP.CivilLimitations
 
-def contractFrom (d : Date) : Facts :=
+def contractFrom (d : Day) : Facts :=
   { claim := { action := .otherWithoutExpressPeriod }, start := d }
 
-def filed : Date := ⟨2009, 8, 7⟩
+def filed : Day := date 2009 8 7
 
 def inTime (f : Facts) : Option Bool := (lastDay f).map (fun d => decide (filed ≤ d))
 
 #date "KBR last refused the headcounts claim on the court's view" (date 2005 7 6)
 
-def headcounts : Facts := contractFrom ⟨2005, 7, 6⟩
+def headcounts : Facts := contractFrom (date 2005 7 6)
 
 #rules headcounts
 
@@ -25,10 +25,10 @@ def headcounts : Facts := contractFrom ⟨2005, 7, 6⟩
 
 #date "the earliest termination-claim denial" (date 2005 11 1)
 
-def sk00413 : Facts := contractFrom ⟨2005, 11, 21⟩
-def sh00175 : Facts := contractFrom ⟨2005, 12, 27⟩
-def sk00415 : Facts := contractFrom ⟨2005, 11, 1⟩
-def lastNotice : Facts := contractFrom ⟨2005, 3, 19⟩
+def sk00413 : Facts := contractFrom (date 2005 11 21)
+def sh00175 : Facts := contractFrom (date 2005 12 27)
+def sk00415 : Facts := contractFrom (date 2005 11 1)
+def lastNotice : Facts := contractFrom (date 2005 3 19)
 
 #rules sk00413
 

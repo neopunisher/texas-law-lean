@@ -30,35 +30,34 @@ Facts as formalized:
 
 ```lean
 -- clarified : GV.PublicInformationDeadlines.Arrival
-{ actual := 731303, provable := true, byUSMail := false, postmark := none, properlyAddressed := false }
+{ actual := date 2002 5 28, provable := true, byUSMail := false, postmark := none, properlyAddressed := false }
 ```
 ```lean
 -- biz : GV.PublicInformationDeadlines.Calendar
 (no Repr)
 ```
 ```lean
--- clarificationReceived : Nat
-731303
+-- legalHolidays : Holidays
+(no Repr)
 ```
 ```lean
--- agRequested : Nat
-731316
+-- clarificationReceived : Day
+date 2002 5 28
+```
+```lean
+-- agRequested : Day
+date 2002 6 10
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `PublicInformationDeadlines.bizBetween` | `522368` | How many of the `span` days after `r` (`r+1`, …, `r+span`) are business days. |
-| `PublicInformationDeadlines.nextBiz` | `some 731304` | The next business day after `d`, looking at the `within` days after it. |
-| `PublicInformationDeadlines.nthAfter` | `some 1755145` | "the `n`th business day after the date" `r`, as a day. **A choice:** each step looks 60 days ahead for the next business day, so that the search stops; `none` means it found none. `nthAfter_agrees` ties this to `notLaterThan`. |
-| `PublicInformationDeadlines.canEnd` | `false` | § 311.014(b): a day on which a period may end, one "that is not a Saturday, Sunday, or legal holiday". |
-| `PublicInformationDeadlines.extend` | `731307` | § 311.014(b): "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is extended to include the next day that is not". The first day on or after `d` that `canEnd`. **A choice:** it looks at most `fuel` days ahead, so that it stops; the callers give 30. |
 | `PublicInformationDeadlines.S221.d` | `false` | (d): the officer "cannot produce public information ... within 10 business days after the date the information is requested under Subsection (a)", and so must certify that in writing and set a date and hour. `earliest` is the first day production is possible. `requested` is the day the request reaches the officer, since (a) speaks of "application by any person to the officer"; not the day it was written or sent. So held in Olibas v. Gomez, 242 S.W.3d 527 (Tex. App.—El Paso 2007) (`CaseLaw.dateRequested_ruling`). **A choice:** "within 10 business days after" is read as "not later than the 10th business day after", the words of (f) and (g). |
-| `PublicInformationDeadlines.S221.last60` | `731363` | The last day of "the 60th day after the date" `s`: `s + 60` (§ 311.014(a), first day excluded, last included), extended by § 311.014(b) off a Saturday, Sunday or legal holiday. Chapter 311 applies to this code (§ 311.002). |
+| `PublicInformationDeadlines.S221.last60` | `date 2002 7 29` | The last day of "the 60th day after the date" `s`: the 60th day after it (§ 311.014(a), first day excluded, last included), extended by § 311.014(b): "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is extended to include the next day that is not". Chapter 311 applies to this code (§ 311.002). Which days are legal holidays (`hol`) is an input: § 311.014 does not define the term; § 662.021 lists the national holidays of § 662.003(a) and the state holidays of § 662.003(b)(1)–(6). It is not the body's business-day calendar. **A choice:** the search for an open day looks at most 30 days ahead. |
 | `PublicInformationDeadlines.S221.f` | `true` | (f): no responsive information: "notify the requestor in writing not later than the 10th business day after the date the request is received". The day `notified` is left uninterpreted: the text does not say whether notice is given when sent or when it arrives (`fSent`, `fArrived`). |
 | `PublicInformationDeadlines.S221.g` | `true` | (g): withholding under a previous determination: notify the requestor "not later than the 10th business day after the date the request is received". `notified` is uninterpreted as in `f`, with the same two readings. |
-| `PublicInformationDeadlines.S221.received` | `731303` | "the date the request is received" for (f) and (g): the actual date. Subchapter E has no deemed-receipt rule; proving the date is a matter of evidence. |
+| `PublicInformationDeadlines.S221.received` | `date 2002 5 28` | "the date the request is received" for (f) and (g): the actual date. Subchapter E has no deemed-receipt rule; proving the date is a matter of evidence. |
 | `PublicInformationDeadlines.S301.a1` | `none` | (a-1): by mail, actual date not adequately established: "considered to have been received ... on the third business day after the date of the postmark on a properly addressed request". `none` where (a-1) does not apply. |
-| `PublicInformationDeadlines.S301.received` | `731303` | The date of receipt "for the purposes of this subchapter": the deemed date where (a-1) supplies one, otherwise the actual date, which the body must prove under (e)(1)(C). |
+| `PublicInformationDeadlines.S301.received` | `date 2002 5 28` | The date of receipt "for the purposes of this subchapter": the deemed date where (a-1) supplies one, otherwise the actual date, which the body must prove under (e)(1)(C). |
 | `PublicInformationDeadlines.S301.b` | `true` | (b): ask for the decision and state the exceptions "not later than the 10th business day after the date of receiving the written request" |
 | `PublicInformationDeadlines.S301.d` | `true` | (d): the statement and copy to the requestor, "not later than the 10th business day after the date of receiving the requestor's written request" |
 | `PublicInformationDeadlines.S301.e` | `true` | (e): comments, the request, its date and the labelled information or samples, to the attorney general "not later than the 15th business day after the date of receiving the written request" |
@@ -73,7 +72,7 @@ Open questions these results assume an answer to:
 - In § 552.221(d), is "the date the information is requested under Subsection (a)" the day the application reaches the officer, or the day it was written or sent?  
   *Assumed:* The day it reaches the officer, per (a)'s "application by any person to the officer" (the `requested` argument of `S221.d`).
 - Is the 60-day period of § 552.221(e) extended under § 311.014(b) when its last day is a Saturday, Sunday or legal holiday, and which days count as legal holidays?  
-  *Assumed:* Yes, by § 311.002 (`S221.last60` = `extend` of s + 60); the legal holidays are an input (`Holidays`), guided by § 662.021.
+  *Assumed:* Yes, by § 311.002 (`S221.last60` rolls the 60th day past closed days); the legal holidays are an input (`Holidays`), guided by § 662.021.
 - Under § 552.301(a-1), when the request came by mail but was not properly addressed or bears no postmark, is there any deemed date of receipt?  
   *Assumed:* No: (a-1) applies only when the date is not provable, the request came by US mail, was properly addressed and has a postmark (`S301.a1`); otherwise the actual date governs (`S301.received`).
 - When both § 552.301(f) (must release, may not ask) and (g) (may ask for another decision) apply to the same information, may the body ask for a decision?  

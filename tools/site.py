@@ -446,7 +446,7 @@ Cases waiting: {', '.join(cs) if cs else 'see cases/INDEX.md'}"""
             short = q["name"].split(".CaseLaw.")[-1]
             secs = ", ".join(f"{c} {s}" for c, s in q["sections"])
             lines.append(f"- {short} ({secs}): {q['question']}\n  Assumed: {q['assumed']}")
-        task = f"""WHAT TO DO
+        task = """WHAT TO DO
 Each question below is a choice the text leaves open. The block computes with the Assumed reading and marks it
 with a stub `theorem ..._settled : Settled ... := sorry`. Find a Texas court (or Attorney General opinion) that
 answers it. For each answer, replace the stub with a Ruling as the existing ones do (grep "Ruling" in TxLaw/Rules),
@@ -664,7 +664,7 @@ def page(title, body, on="", depth=0, desc=""):
 <meta property="og:type" content="website"><meta property="og:site_name" content="Texas Law in Lean">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc or 'Texas law, written as Lean 4 and checked by the kernel, built one block at a time by people and their agents.')}">
 <meta property="og:image" content="{HOST}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Texas Law in Lean: 123,382 sections, 125,739 references checked, 284 rules blocks. law.cartercole.net">
+<meta property="og:image:alt" content="Texas Law in Lean: 123,382 sections, 125,739 references checked, 346 rules blocks. law.cartercole.net">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{HOST}/og.png">
 <link rel="icon" href="data:image/svg+xml,{STAR.replace('"', "'").replace('#', '%23')}">
 <link rel="stylesheet" href="{up}site.css">

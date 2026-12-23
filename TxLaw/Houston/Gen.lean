@@ -2,7 +2,7 @@
 import TxLaw.Houston.Model
 
 /-! City of Houston: the Charter (15 articles, 162 sections)
-and the Code of Ordinances (47 chapters, 5027 sections). -/
+and the Code of Ordinances (47 chapters, 5033 sections). -/
 
 set_option maxRecDepth 100000
 
@@ -3632,6 +3632,7 @@ def c33 : HChapter := ⟨0x3334, "34", "POLICE AND FIRE PROTECTION", [
   ⟨0x33342D3231, "34-21", "Created; general duties", 0, 21000, 1682⟩,
   ⟨0x33342D3232, "34-22", "Chief of police generally", 0, 22000, 1683⟩,
   ⟨0x33342D3233, "34-23", "Administrative rules and regulations", 0, 23000, 1683⟩,
+  ⟨0x33342D3234, "34-24", "Absence or disability of chief of police", 0, 24000, 1685⟩,
   ⟨0x33342D3235, "34-25", "Temporary officers and police re­ serve force", 9, 25000, 1685⟩,
   ⟨0x33342D3236, "34-26", "Pension system", 0, 26000, 1686⟩,
   ⟨0x33342D3237, "34-27", "Refusing to assist police", 0, 27000, 1686⟩,
@@ -3731,11 +3732,14 @@ def c35 : HChapter := ⟨0x3336, "36", "PUBLIC CHARITIES AND TRUSTS", [
   ⟨0x33362D3234, "36-24", "President", 0, 24000, 1722⟩,
   ⟨0x33362D3235, "36-25", "Secretary", 0, 25000, 1722⟩,
   ⟨0x33362D3236, "36-26", "General powers and duties", 9, 26000, 1722⟩,
+  ⟨0x33362D3237, "36-27", "Bylaws; authority relative to em­ ployees and agents", 0, 27000, 1723⟩,
   ⟨0x33362D3238, "36-28", "Control and management of chari­ table, benevolent, etc., funds", 0, 28000, 1723⟩,
+  ⟨0x33362D3239, "36-29", "Payments and disbursements", 0, 29000, 1723⟩,
   ⟨0x33362D3330, "36-30", "Records to be kept", 0, 30000, 1723⟩,
   ⟨0x33362D3331, "36-31", "Legal department to be legal advisor", 0, 31000, 1724⟩,
   ⟨0x33362D3332, "36-32", "Reserved", 0, 32000, 1724⟩,
   ⟨0x33362D3436, "36-46", "Composition; permitted use of funds, etc", 0, 46000, 1724⟩,
+  ⟨0x33362D3437, "36-47", "General powers and liability of board of public trusts in adminis­ tering property", 0, 47000, 1724⟩,
   ⟨0x33362D3438, "36-48", "Conveyance of property", 0, 48000, 1725⟩,
   ⟨0x33362D3439, "36-49", "Liens and encumbrances", 0, 49000, 1725⟩,
   ⟨0x33362D3530, "36-50", "Payments and disbursements", 0, 50000, 1725⟩,
@@ -3846,7 +3850,8 @@ def c37 : HChapter := ⟨0x3338, "38", "RAILROADS", [
   ⟨0x33382D3230, "38-20", "Same—Not restricted in absence of crossings", 0, 20000, 1767⟩,
   ⟨0x33382D3231, "38-21", "Blowing whistle", 0, 21000, 1767⟩,
   ⟨0x33382D3232, "38-22", "Restrictions on switching", 2, 22000, 1767⟩,
-  ⟨0x33382D3233, "38-23", "Jumping on and off or clinging to train while in motion", 0, 23000, 1768⟩]⟩
+  ⟨0x33382D3233, "38-23", "Jumping on and off or clinging to train while in motion", 0, 23000, 1768⟩,
+  ⟨0x33382D3234, "38-24", "City authorized to participate in certain costs relating to street and railroad intersections", 0, 24000, 1768⟩]⟩
 
 /-- Chapter 39. SOLID WASTE AND LITTER CONTROL -/
 def c38 : HChapter := ⟨0x3339, "39", "SOLID WASTE AND LITTER CONTROL", [
@@ -3979,6 +3984,7 @@ def c39 : HChapter := ⟨0x3430, "40", "STREETS AND SIDEWALKS", [
   ⟨0x34302D3437, "40-47", "Appeal from orders or decisions of director", 0, 47000, 1825⟩,
   ⟨0x34302D3438, "40-48", "Responsibility for violations", 3, 48000, 1825⟩,
   ⟨0x34302D3439, "40-49", "Reserved", 0, 49000, 1825⟩,
+  ⟨0x34302D3535, "40-55", "Required", 0, 55000, 1825⟩,
   ⟨0x34302D3536, "40-56", "Application and accompanying documents generally", 11, 56000, 1825⟩,
   ⟨0x34302D3537, "40-57", "Application when work limited to construction of curbs and gut­ ters", 0, 57000, 1827⟩,
   ⟨0x34302D3538, "40-58", "Style and numbering of applica­ tion", 0, 58000, 1827⟩,

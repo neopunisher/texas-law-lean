@@ -2846,7 +2846,7 @@ code,40,40-41,section,Houston,40-42,resolves,section 40-42
 code,40,40-42,section,Houston,40-41,resolves,section 40-41
 code,40,40-43,section,Houston,40-41,resolves,section 40-41
 code,40,40-46,section,Houston,40-41,resolves,section 40-41
-code,40,40-46,section,Houston,40-55,dangling,section 40-55
+code,40,40-46,section,Houston,40-55,resolves,section 40-55
 code,40,40-47,section,Houston,40-65,resolves,section 40-65
 code,40,40-56,section,Houston,40-57,resolves,section 40-57
 code,40,40-56,section,Houston,40-56,resolves,§ 40-56
@@ -2975,7 +2975,7 @@ code,40,40-342,section,Houston,40-344,resolves,section 40-344
 code,40,40-342,section,Houston,40-343,resolves,section 40-343
 code,40,40-342,section,Houston,40-343,resolves,section 40-343
 code,40,40-342.1,section,Houston,40-342,resolves,section 40-342
-code,40,40-344,section,Houston,40-55,dangling,section 40-55
+code,40,40-344,section,Houston,40-55,resolves,section 40-55
 code,40,40-345,section,Houston,40-59,resolves,section 40-59
 code,40,40-345,section,Houston,40-60,resolves,section 40-60
 code,40,40-346,section,Houston,40-86,resolves,section 40-86

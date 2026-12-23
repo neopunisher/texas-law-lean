@@ -204,17 +204,7 @@ def s82_002a2 (e : Election) (v : Voter) : Bool :=
 
 /-! ### § 82.003: age
 
-The age test compares year, month and day, as `Day.ymd` gives them. It computes
-what Core's `plusYears` does (see the examples below), but on the three numbers,
-because the theorems about age (`turns_65_on_election_day`, `one_day_short`,
-`age_monotone`) range over every birth date and Core has no lemma tying the order
-of `Day`s to the order of their years, months and days. -/
-
-/-- `a` is on or before `b`, each a year, month and day. -/
-def ymdLe (a b : Nat × Nat × Nat) : Bool :=
-  a.1 < b.1 || (a.1 == b.1 && (a.2.1 < b.2.1 || (a.2.1 == b.2.1 && a.2.2 ≤ b.2.2)))
-
-/-- The day the voter turns 65, as year, month and day. EL § 1.003(a) applies the
+The voter turns 65 on the day Core's `plusYears` gives. EL § 1.003(a) applies the
 Code Construction Act: a "year" is "12 consecutive months" (GV § 311.005(12)), and a
 period of months counted from a day "ends on the same numerical day in the concluding
 month ..., unless there are not that many days in the concluding month, in which case
@@ -222,24 +212,20 @@ the period ends on the last day of that month" (GV § 311.014(c)). So 780 months
 birth date ends on the same month and day, except that February 29 becomes February 28
 in a common year. (GV § 311.005 yields where "the statute or context ... requires a
 different definition"; nothing in § 82.003 does.) -/
-def turns65 (b : Nat × Nat × Nat) : Nat × Nat × Nat :=
-  if b.2.1 == 2 && b.2.2 == 29 && !isLeapYear (b.1 + 65) then (b.1 + 65, 2, 28)
-  else (b.1 + 65, b.2.1, b.2.2)
 
 /-- § 82.003: "65 years of age or older on election day". -/
-def s82_003 (e : Election) (v : Voter) : Bool := ymdLe (turns65 v.born.ymd) e.day.ymd
+def s82_003 (e : Election) (v : Voter) : Bool := plusYears v.born 65 ≤ e.day
 
-/-- `turns65` is Core's `plusYears` by 65 years. -/
-example : (date 1960 2 29).ymd = (1960, 2, 29) ∧ turns65 (1960, 2, 29) = (2025, 2, 28) ∧
-    plusYears (date 1960 2 29) 65 = date 2025 2 28 ∧
-    turns65 (1961, 11, 3) = (2026, 11, 3) ∧ plusYears (date 1961 11 3) 65 = date 2026 11 3 := by
-  decide
+example : plusYears (date 1960 2 29) 65 = date 2025 2 28 ∧
+    plusYears (date 1961 11 3) 65 = date 2026 11 3 := by decide
 
 /-- The reading GV § 311.014(c) rejects, for contrast only: the same month and day 65
 years on, so that a February 29 birthday, having no date in a common year, reaches 65 only
-after February 28 (in effect March 1). See `leap_day_construction_matters`. -/
+after February 28 (in effect March 1). So this one compares year, month and day, not
+`plusYears`. See `leap_day_construction_matters`. -/
 def s82_003_sameDay (e : Election) (v : Voter) : Bool :=
-  ymdLe (v.born.ymd.1 + 65, v.born.ymd.2.1, v.born.ymd.2.2) e.day.ymd
+  (Date.mk ((Date.ofDay v.born).year + 65) (Date.ofDay v.born).month (Date.ofDay v.born).day).le
+    (Date.ofDay e.day)
 
 /-! ### § 82.004: jail -/
 
@@ -367,52 +353,59 @@ def nov2026 : Election := { day := date 2026 11 3, evStart := date 2026 10 17, e
 
 /-! ### Age -/
 
+/-- § 82.003 on years, months and days: the 65th birthday, rolled back by GV
+§ 311.014(c) where it must be, is on or before election day. -/
+theorem s82_003_eq (e : Election) (v : Voter) :
+    s82_003 e v = ((Date.ofDay v.born).plusYears 65).le (Date.ofDay e.day) := by
+  obtain ⟨hv, hn, hx⟩ := Date.ofDay_spec v.born
+  obtain ⟨hv', hn', hx'⟩ := Date.ofDay_spec e.day
+  have hb := (Date.valid_iff _).1 hv
+  have hp : (Date.ofDay v.born).plusYears 65 = (Date.ofDay v.born).plusMonths (12 * 65) :=
+    Date.plusYears_eq_plusMonths 65 ⟨hb.1, hb.2.1⟩
+  have hpv : ((Date.ofDay v.born).plusYears 65).valid = true :=
+    hp ▸ Date.plusMonths_valid _ hb.2.2.1
+  have hd : plusYears v.born 65 = ((Date.ofDay v.born).plusYears 65).toDay := by
+    rw [hp]; exact plusMonths_eq v.born _
+  have h := Date.toDay_le_iff hpv hv' (Or.inl (by simp only [Date.plusYears]; omega)) hn'
+  rw [hx', ← hd] at h
+  rw [Bool.eq_iff_iff, s82_003, decide_eq_true_eq]
+  exact h
+
 /-- A voter who turns 65 on election day qualifies under § 82.003. (For a February 29
 birthday in a common year the hypothesis names a date that does not exist, and this
 still holds because February 28 comes first.) -/
 theorem turns_65_on_election_day (e : Election) (v : Voter)
     (h : e.day.ymd = (v.born.ymd.1 + 65, v.born.ymd.2.1, v.born.ymd.2.2)) :
     s82_003 e v = true := by
-  simp only [s82_003, turns65, h]
-  generalize v.born.ymd = b
-  obtain ⟨y, m, d⟩ := b
-  split <;> simp_all [ymdLe]
+  rw [s82_003_eq, Date.le_iff]
+  simp [Date.ofDay, Date.plusYears, h, Nat.min_le_left]
 
 /-- One day short is not enough: on the day before the 65th birthday the voter is not yet
-65. February 29 birthdays are excluded (they are handled by `turns65`'s roll-back and by
-`leap_day_construction_matters`), and the birthday must be on day 2 or later of its month
-so that the day before is a date in the same month. -/
+65. February 29 birthdays are excluded (they are handled by the roll-back to February 28
+and by `leap_day_construction_matters`), and the birthday must be on day 2 or later of its
+month so that the day before is a date in the same month. -/
 theorem one_day_short (e : Election) (v : Voter)
     (h : e.day.ymd = (v.born.ymd.1 + 65, v.born.ymd.2.1, v.born.ymd.2.2 - 1))
     (hd : 2 ≤ v.born.ymd.2.2) (hl : ¬ (v.born.ymd.2.1 = 2 ∧ v.born.ymd.2.2 = 29)) :
     s82_003 e v = false := by
-  simp only [s82_003, turns65, h]
-  generalize v.born.ymd = b at *
-  obtain ⟨y, m, d⟩ := b
-  dsimp only at *
-  split
-  · simp_all
-  · simp [ymdLe]
-    omega
+  have hb := (Date.valid_iff _).1 (Date.ofDay_spec v.born).1
+  rw [s82_003_eq, Bool.eq_false_iff, ne_eq, Date.le_iff]
+  simp only [Date.ofDay, Date.plusYears, h] at hb ⊢
+  have f1 := daysInMonth_feb v.born.ymd.1
+  have f2 := daysInMonth_feb (v.born.ymd.1 + 65)
+  rcases Date.month_cases hb.1 hb.2.1 with hm | hm | hm | hm | hm | hm | hm | hm | hm | hm | hm | hm <;>
+    simp [hm, daysInMonth_table] at hb hl f1 f2 ⊢ <;> omega
 
 /-- An older voter (born on or before a qualifying voter) also qualifies. -/
 theorem age_monotone (e : Election) (v w : Voter)
-    (hold : ymdLe w.born.ymd v.born.ymd = true) (hv : s82_003 e v = true) :
+    (hold : w.born ≤ v.born) (hv : s82_003 e v = true) :
     s82_003 e w = true := by
-  simp only [s82_003, turns65] at *
-  generalize w.born.ymd = a at *
-  generalize v.born.ymd = b at *
-  generalize e.day.ymd = c at *
-  obtain ⟨ay, am, ad⟩ := a
-  obtain ⟨by', bm, bd⟩ := b
-  obtain ⟨cy, cm, cd⟩ := c
-  split at hv <;> split <;>
-    simp only [ymdLe, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq,
-      beq_iff_eq, Bool.not_eq_true', isLeapYear, Bool.and_eq_false_iff, Bool.or_eq_false_iff,
-      ne_eq, beq_eq_false_iff_ne, bne_eq_false_iff_eq] at * <;> omega
+  have h := plusYears_mono (Nat.le_refl 65) hold
+  simp only [s82_003, decide_eq_true_eq, Day.le_def] at *
+  omega
 
 /-- A real February 29 birthday falls in a leap year, and 65 years later is never a leap
-year (65 is odd), so `turns65` always rolls such a birthday back to February 28. -/
+year (65 is odd), so § 82.003 always rolls such a birthday back to February 28. -/
 theorem leap_birth_never_leap_at_65 (y : Nat) (h : isLeapYear y = true) :
     isLeapYear (y + 65) = false := by
   simp only [isLeapYear, Bool.and_eq_true, beq_iff_eq] at *

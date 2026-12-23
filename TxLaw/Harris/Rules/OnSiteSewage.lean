@@ -509,8 +509,8 @@ def pumpedPipeFt (bedrooms : Nat) : Nat := 1000 + 400 * (bedrooms - 2)
 /-- … "No individual distribution line shall exceed 70 feet": the fewest lines. -/
 def pumpedMinLines (bedrooms : Nat) : Nat := ceilDiv (pumpedPipeFt bedrooms) 70
 
-/-- § 285.33(b)(3)(A): not on slopes "greater than 2.0%"; "only by single
-family dwellings". Slope in tenths of a percent. -/
+/-- § 285.33(b)(3)(A): not on slopes "greater than 2.0%"; "may only be used by
+single family dwellings". Slope in tenths of a percent. -/
 def pumpedAllowed (slope10 : Nat) (singleFamily : Bool) : Bool := slope10 ≤ 20 && singleFamily
 
 /-- § 285.33(c)(1)(D): gravel-less pipe widths, tenths of a foot: 2.0 ft for

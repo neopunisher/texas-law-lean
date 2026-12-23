@@ -61,24 +61,6 @@ open TxLaw.Rules
 
 /-! ## 1. Types -/
 
-/-- Gov't Code § 311.014(c), counting backward: "the same numerical day in the
-concluding month ... unless there are not that many days in the concluding
-month, in which case the period ends on the last day of that month". `(y, m, d)`
-is a year, month and day; Core's `plusMonths` counts forward by the same rule. -/
-def ymdMonthsBefore (y m d k : Nat) : Nat × Nat × Nat :=
-  let t := y * 12 + (m - 1) - k
-  (t / 12, t % 12 + 1, min d (daysInMonth (t / 12) (t % 12 + 1)))
-
-/-- Strictly earlier on the calendar, for a year, month and day. The order of
-`Day`s, written on the numbers `d_lookbackYmd` works with. -/
-def ymdBefore (a b : Nat × Nat × Nat) : Bool :=
-  a.1 < b.1 || (a.1 == b.1 && (a.2.1 < b.2.1 || (a.2.1 == b.2.1 && a.2.2 < b.2.2)))
-
-/-- `ymdBefore` as a statement about numbers. -/
-theorem ymdBefore_iff (a b : Nat × Nat × Nat) : ymdBefore a b = true ↔
-    a.1 < b.1 ∨ (a.1 = b.1 ∧ (a.2.1 < b.2.1 ∨ (a.2.1 = b.2.1 ∧ a.2.2 < b.2.2))) := by
-  simp [ymdBefore]
-
 /-- Who brings the action under (a): the division, or a district or county
 attorney under § 17.48(b). -/
 inductive Plaintiff where
@@ -215,16 +197,10 @@ def cMaxOn (filed : Day) (p : PenaltyFacts) : Option Cents :=
 /-- The section the dated rules account for. Its 2019 amendment changed only (c). -/
 def versioned : List (Code × String) := [(.BC, "17.47")]
 
-/-- (d)'s point for an action instituted on day `d` of month `m` of year `y`:
-the same month two years back, the day clamped to that month's length. -/
-def d_lookbackYmd (y m d : Nat) : Nat × Nat × Nat :=
-  (y - 2, m, min d (daysInMonth (y - 2) m))
-
 /-- (d): "a point two years prior to the institution of the action", with
-"year" as 12 consecutive months (§ 311.005(12)) counted back by § 311.014(c). -/
-def d_lookbackPoint (filed : Day) : Day :=
-  let p := d_lookbackYmd filed.ymd.1 filed.ymd.2.1 filed.ymd.2.2
-  date p.1 p.2.1 p.2.2
+"year" as 12 consecutive months (§ 311.005(12)) counted back by § 311.014(c):
+Core's `minusYears`. -/
+def d_lookbackPoint (filed : Day) : Day := minusYears filed 2
 
 /-- (d): "Damages may not include any damages incurred beyond a point two years
 prior to the institution of the action". Loss on the point itself is not
@@ -352,7 +328,9 @@ theorem elderly_addon_readings_differ :
 between, less one if this year's month and day have not been reached. No printed
 text states it; it is here only to show what the choice in `ageAtLeast` decides. -/
 def ageByBirthdays (born on : Day) : Nat :=
-  on.ymd.1 - born.ymd.1 - (if ymdBefore (0, on.ymd.2) (0, born.ymd.2) then 1 else 0)
+  let o := Date.ofDay on
+  let b := Date.ofDay born
+  o.year - b.year - (if Date.lt ⟨0, o.month, o.day⟩ ⟨0, b.month, b.day⟩ then 1 else 0)
 
 /-- **The choice of age reckoning matters**, but only for a February 29 birth.
 A consumer born on 29 February 1960, on 28 February 2025: 780 months counted by
@@ -379,28 +357,14 @@ example : c1MaxOn (date 2003 8 31) { violations := 1 } = none := by decide
 
 /-- The look-back point computed two ways agrees: the direct form (same month,
 two years back, day clamped) is 24 months counted back by § 311.014(c). -/
-theorem lookback_is_24_months (y m d : Nat) (hm : 1 ≤ m ∧ m ≤ 12) (hy : 2 ≤ y) :
-    d_lookbackYmd y m d = ymdMonthsBefore y m d 24 := by
-  have h1 : (y * 12 + (m - 1) - 24) / 12 = y - 2 := by omega
-  have h2 : (y * 12 + (m - 1) - 24) % 12 + 1 = m := by omega
-  simp only [d_lookbackYmd, ymdMonthsBefore, h1, h2]
+theorem lookback_is_24_months (d : Date) (hm : 1 ≤ d.month ∧ d.month ≤ 12) (hy : 2 ≤ d.year) :
+    d.minusYears 2 = d.minusMonths 24 := Date.minusYears_eq_minusMonths 2 hm hy
 
-/-- The look-back never reaches further back for a later suit. Stated on years,
-months and days, the numbers the point is computed from. -/
-theorem lookback_monotone (f g : Nat × Nat × Nat) (hy : 2 ≤ f.1) (h : ymdBefore f g = true) :
-    ymdBefore (d_lookbackYmd g.1 g.2.1 g.2.2) (d_lookbackYmd f.1 f.2.1 f.2.2) = false := by
-  obtain ⟨fy, fm, fd⟩ := f
-  obtain ⟨gy, gm, gd⟩ := g
-  rw [Bool.eq_false_iff, ne_eq, ymdBefore_iff]
-  rw [ymdBefore_iff] at h
-  simp only [d_lookbackYmd] at h hy ⊢
-  intro hc
-  rcases h with h | ⟨rfl, h | ⟨rfl, h⟩⟩
-  · omega
-  · omega
-  · generalize daysInMonth (fy - 2) fm = D at hc
-    simp only [Nat.min_def] at hc
-    split at hc <;> split at hc <;> omega
+/-- The look-back never reaches further back for a later suit. -/
+theorem lookback_monotone (f g : Date) (hy : 2 ≤ f.year) (h : f.lt g = true) :
+    (g.minusYears 2).lt (f.minusYears 2) = false := by
+  have hle : f.le g = true := by rw [Date.lt_iff] at h; rw [Date.le_iff]; omega
+  simp [Date.lt, Date.minusYears_mono (Nat.le_refl 2) hy hle]
 
 /-- Damages incurred later are never more barred than damages incurred earlier. -/
 theorem damages_later_ok (a b filed : Day)

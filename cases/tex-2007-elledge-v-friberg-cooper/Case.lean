@@ -14,9 +14,9 @@ stated: suit was "more than two years but less than four years after the final
 invoice payment", so 29 August 2002 is the latest it can be. -/
 def unjustEnrichment : CP.CivilLimitations.Facts :=
   { claim := { action := .takingOrDetaining },
-    start := ⟨2002, 8, 29⟩, accrues := none, personalAction := true, disabilities := [] }
+    start := date 2002 8 29, accrues := none, personalAction := true, disabilities := [] }
 
-def filed : CP.CivilLimitations.Date := ⟨2004, 8, 30⟩
+def filed : Day := date 2004 8 30
 
 #rules unjustEnrichment
 

@@ -390,16 +390,13 @@ def minInjunctionPenalty303 : Cents := 100_000_00
 
 /-! ### Chapter 304 -/
 
-/-- The first anniversary of a date. -/
-def firstAnniversary (d : Day) : Day :=
-  let (y, m, dd) := d.ymd
-  date (y + 1) m dd
-
 /-- § 304.053(a): an entry expires on the third anniversary of first publication
-unless renewed. -/
+unless renewed. **A choice**, here and in § 304.004(2): an anniversary is Core's
+`plusYears`, 12 months a year (Gov't Code § 311.005(12)) ending as § 311.014(c)
+ends a count of months, which § 311.002 applies to this code. So the anniversary
+of 29 February is 28 February in a year without a 29th. -/
 def onList (l : Listing) (d : Day) : Bool :=
-  let (y, m, dd) := l.firstPublished.ymd
-  decide (l.firstPublished ≤ d) && (l.renewed || decide (d < date (y + 3) m dd))
+  decide (l.firstPublished ≤ d) && (l.renewed || decide (d < plusYears l.firstPublished 3))
 
 /-- § 304.004(2): the call is in connection with an established business
 relationship (§ 304.002(4)), or a terminated one before the later of the first
@@ -411,7 +408,7 @@ def relationshipExcepts (r : Relationship) (l : Option Listing) (d : Day) : Bool
     match r.terminatedOn with
     | none => true
     | some t =>
-        decide (d < firstAnniversary t)
+        decide (d < plusYears t 1)
           || (match l with | some l => decide (d < l.firstPublished) | none => false)
 
 /-- § 304.004(1)–(5): ch. 304 does not apply to the call. -/

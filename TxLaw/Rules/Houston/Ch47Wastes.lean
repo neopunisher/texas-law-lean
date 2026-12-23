@@ -197,8 +197,8 @@ month"; § 47-534(a) the same for transporters. -/
 def monthlyReportTimely (dayOfMonth : Nat) : Bool := dayOfMonth ≤ 15
 
 /-- § 47-482: the drying bed's berm "not less than two feet in height" with "at
-least one foot of freeboard"; cover "not more than eight inches nor less than
-four inches" above the wall, extending "at least one foot beyond" the berm;
+least one foot of freeboard"; cover "shall not be more than eight inches nor less
+than four inches in height above the wall", extending "at least one foot beyond" the berm;
 "at least ten feet from any property boundary". Inches. -/
 def dryingBedOk (bermIn freeboardIn coverAboveIn overhangIn setbackIn : Nat)
     (imperviousBase imperviousBerm covered ventilated returnsToTrap : Bool) : Bool :=

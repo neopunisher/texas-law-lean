@@ -12,35 +12,33 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ◌ stale, holds under today's text: The 2017 request, 10 days after the grant, was timely  
-  `Option.any (fun last => decide (requested2017.serial ≤ last))
+  `Option.any (fun last => decide (requested2017.toDay ≤ last))
     (GV.ComputationOfTime.daysDeadline holidays granted2017 requestDays) =
   true`
   — amended since 2017-07-18 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 2023-09-01 S.B. 1727: GV 662.005; 2023-09-01 S.B. 2214: GV 662.005; 2025-01-01 H.B. 4504: GV 662.005; 2025-09-01 H.B. 1620: GV 662.005
 - ◌ stale, holds under today's text: The first request was denied by operation of law on 11 September 2017  
-  `GV.ComputationOfTime.daysDeadline holidays requested2017 rule49Days =
-  some { year := 2017, month := 9, day := 11 }.serial`
+  `GV.ComputationOfTime.daysDeadline holidays requested2017 rule49Days = some { year := 2017, month := 9, day := 11 }.toDay`
   — amended since 2017-07-18 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 2023-09-01 S.B. 1727: GV 662.005; 2023-09-01 S.B. 2214: GV 662.005; 2025-01-01 H.B. 4504: GV 662.005; 2025-09-01 H.B. 1620: GV 662.005
 - ◌ stale, holds under today's text: The first suit, 74 days after the request, was filed after the denial  
-  `Option.any (fun last => decide (last < requested2017.serial.plus 74))
+  `Option.any (fun last => decide (last < requested2017.toDay.plus 74))
     (GV.ComputationOfTime.daysDeadline holidays requested2017 rule49Days) =
   true`
   — amended since 2017-07-18 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 2023-09-01 S.B. 1727: GV 662.005; 2023-09-01 S.B. 2214: GV 662.005; 2025-01-01 H.B. 4504: GV 662.005; 2025-09-01 H.B. 1620: GV 662.005
 - ◌ stale, holds under today's text: The 2020 request, exactly 20 days after the grant, was timely  
-  `Option.any (fun last => decide (requested2020.serial ≤ last))
+  `Option.any (fun last => decide (requested2020.toDay ≤ last))
     (GV.ComputationOfTime.daysDeadline holidays granted2020 requestDays) =
   true`
   — amended since 2020-06-16 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 2023-09-01 S.B. 1727: GV 662.005; 2023-09-01 S.B. 2214: GV 662.005; 2025-01-01 H.B. 4504: GV 662.005; 2025-09-01 H.B. 1620: GV 662.005
 - ◌ stale, holds under today's text: The second request was denied by operation of law on 20 August 2020  
-  `GV.ComputationOfTime.daysDeadline holidays requested2020 rule49Days =
-  some { year := 2020, month := 8, day := 20 }.serial`
+  `GV.ComputationOfTime.daysDeadline holidays requested2020 rule49Days = some { year := 2020, month := 8, day := 20 }.toDay`
   — amended since 2020-06-16 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 2023-09-01 S.B. 1727: GV 662.005; 2023-09-01 S.B. 2214: GV 662.005; 2025-01-01 H.B. 4504: GV 662.005; 2025-09-01 H.B. 1620: GV 662.005
 - ◌ stale, holds under today's text: The second suit, 67 days after the request, was filed after the denial  
-  `Option.any (fun last => decide (last < requested2020.serial.plus 67))
+  `Option.any (fun last => decide (last < requested2020.toDay.plus 67))
     (GV.ComputationOfTime.daysDeadline holidays requested2020 rule49Days) =
   true`
   — amended since 2020-06-16 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
@@ -51,7 +49,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 Facts as formalized:
 
 ```lean
--- requested2017 : GV.ComputationOfTime.Date
+-- requested2017 : Date
 { year := 2017, month := 7, day := 28 }
 ```
 ```lean
@@ -65,11 +63,6 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `ComputationOfTime.Date.valid` | `true` | A date that exists on the calendar. `daysInMonth` (leap years included) is not in the Texas text; (c) presupposes it when it asks whether "there are not that many days in the concluding month". |
-| `ComputationOfTime.Date.serial` | `date 2017 7 28` | The `Day` of a date. `serial_next` proves that the day after a date is the next `Day`. |
-| `ComputationOfTime.Date.next` | `{ year := 2017, month := 7, day := 29 }` | The day after a date. |
-| `ComputationOfTime.Date.after` | `{ year := 2017, month := 9, day := 11 }` | The date `n` calendar days after a date, one `next` at a time. |
-| `ComputationOfTime.Date.ord` | `774780` | A date's place in calendar order: later dates have larger values. Used only to say "not earlier" about two dates. |
 | `ComputationOfTime.def10` | `315` | § 311.005(10): "'Week' means seven consecutive days." A number of weeks, in days. |
 | `ComputationOfTime.def12` | `540` | § 311.005(12): "'Year' means 12 consecutive months." A number of years, in months. Section 311.005 does not define "month". |
 | `ComputationOfTime.c` | `{ year := 2021, month := 4, day := 28 }` | § 311.014(c): "If a number of months is to be computed by counting the months from a particular day, the period ends on the same numerical day in the concluding month as the day of the month from which the computation is begun, unless there are not that many days in the concluding month, in which case the period ends on the last day of that month." |

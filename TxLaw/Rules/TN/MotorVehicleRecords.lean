@@ -288,10 +288,10 @@ def countsAsConviction (sentenced probationOrDeferredAdjudication deferredDispos
   sentenced || probationOrDeferredAdjudication || deferredDisposition
 
 /-- § 730.016(a)(2): delete everything received "not later than one year after
-the date of conviction or the court's final determination". -/
-def deleteBy (determined : Day) : Day :=
-  let (y, m, d) := determined.ymd
-  date (y + 1) m d
+the date of conviction or the court's final determination". A year is 12 months
+(Gov't Code § 311.005(12)), counted as § 311.014(c) counts them: Core's
+`plusYears`, so a year from 29 February ends on 28 February. -/
+def deleteBy (determined : Day) : Day := plusYears determined 1
 
 /-! ## § 730.014(c): bulk contracts -/
 

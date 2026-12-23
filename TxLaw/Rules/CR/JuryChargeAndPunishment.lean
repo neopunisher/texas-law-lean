@@ -427,10 +427,11 @@ def defeats (c : Offense) (a : Account) : Bool :=
 
 /-- The second step: "some evidence in the record that would permit a jury to
 rationally find that, if the defendant is guilty, he is guilty only of the
-lesser offense". A version that denies any offense at all does not count, nor
-one on which he is still guilty of an offense `between` the two: list any that
-include `l` and are included in `c`. On a version that leaves a homicide he is
-not guilty only of an assault (*Jackson*). -/
+lesser-included offense" (*Safian v. State* (Tex. Crim. App. 2018)). A version
+that denies any offense at all does not count, nor one on which he is still
+guilty of an offense `between` the two: list any that include `l` and are
+included in `c`. On a version that leaves a homicide he is not guilty only of
+an assault (*Jackson*). -/
 def secondStep (l c : Offense) (accounts : List Account)
     (between : List Offense := []) : Bool :=
   accounts.any fun a => defeats c a && leaves l a &&

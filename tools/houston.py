@@ -51,7 +51,6 @@ SECS = re.compile(r"^Secs?\. " + LABEL + r"\s*(?:—|–|, | through |-)\s*" + L
 BARE = re.compile(r"^Secs?\. " + LABEL + r"(?:\s*(?:—|–|,)\s*" + LABEL + r")?\.?$")
 LISTED_PART = re.compile(r"^(Article|Art\.|Division|Div\.|Subdivision|Subdiv\.) ([IVXL]+(?:-?[A-Za-z])?|\d+[A-Z]?)\.?(?:\s|$)")
 PARA = re.compile(r"^\((\d{1,3}|[a-z]{1,2}|[A-Z]{1,2})\)\s")
-NOTE = re.compile(r"^(?:\*|†|‡|Editor[’']s note|Cross reference|Charter reference|State law reference|Note—)")
 CH_SEC = re.compile(r"^(?:Section\.?|SECTION|Sec\.|SEC\.) (\d{1,2}(?:-?[A-Za-z])?)(?: \d)?\s?\.\s+(?=[A-Z\[])(.*)$")
 
 
@@ -123,10 +122,9 @@ def norm_csec(s):
 
 
 def key_of(s):
-    k = 0
-    for b in s.upper().encode():
-        k = k * 256 + b
-    return k
+    """TxLaw.keyOf: upper-case ASCII letters only (Lean's Char.toUpper), UTF-8 bytes, big-endian."""
+    up = "".join(chr(ord(c) - 32) if "a" <= c <= "z" else c for c in s)
+    return int.from_bytes(up.encode("utf-8"), "big")
 
 
 # ---------------------------------------------------------------- the code body
@@ -206,7 +204,7 @@ def add_listed(listed, path, t):
 
 def parse_code(lines, anomalies):
     """Chapters 1-47 from the printed body."""
-    chapters, i, expected = [], 0, 1
+    chapters, expected = [], 1
     starts = []
     for idx, (_, t) in enumerate(lines):
         m = CHAPTER.match(t)
@@ -246,6 +244,8 @@ def normalize_headings(num, lines, anomalies):
     while i < len(lines):
         page_i, t = lines[i]
         fixed = t
+        if re.match(rf"^See\. {num}-\d", fixed):  # "See. 40-55. Required.": a "Sec." misread in the scan
+            fixed = "Sec" + fixed[3:]
         m = re.match(r"^(Secs?\.)(\d)", fixed)
         if m:  # "Sec.10-176."
             fixed = m.group(1) + " " + fixed[len(m.group(1)):]
@@ -296,7 +296,7 @@ def parse_chapter_body(num, title, page, outline, lines, anomalies):
             listing = True
             add_listed(listed, path, t)
             i += 1
-            while i < len(lines) and not any(r.match(lines[i][1]) for r in (SEC, ARTICLE, DIVISION, SUBDIV)) and i < len(lines):
+            while i < len(lines) and not any(r.match(lines[i][1]) for r in (SEC, ARTICLE, DIVISION, SUBDIV)):
                 if PARA.match(lines[i][1]):
                     break
                 i += 1
@@ -461,12 +461,11 @@ def find_citations(text):
     state code; other is the count of dash-numbered citations into some other
     document ("section 3-2 of the Construction Code")."""
     state, spans = [], []
-    for pat, name_g, word_g, num_g, tail_g in ((STATE_FIRST, 1, 2, 3, 4), (STATE_AFTER, 5, 1, 2, 3)):
+    for pat, name_g, num_g, tail_g in ((STATE_FIRST, 1, 3, 4), (STATE_AFTER, 5, 2, 3)):
         for m in pat.finditer(text):
             if any(a <= m.start() < b for a, b in spans):
                 continue
             code = STATE_CODES[m.group(name_g)]
-            is_ch = m.group(word_g).lower().startswith("ch")
             nums = [m.group(num_g)] + re.findall(STATE_NUM, m.group(tail_g) or "")
             for n in nums:
                 kind = "section" if "." in n else "chapter"
@@ -669,9 +668,7 @@ def main(root):
     for ci, ch in enumerate(chapters):
         for si, s in enumerate(ch["sections"]):
             sec_at.setdefault(s["label"], (ci, si))
-            if s["last"] != s["label"]:
-                # a reserved range "Secs. 2-8—2-20" covers every number in it
-                pass
+    # a reserved range "Secs. 2-8—2-20" covers every number in it
     reserved = [(ci, si, s) for ci, ch in enumerate(chapters) for si, s in enumerate(ch["sections"]) if s["last"] != s["label"]]
     chap_at = {str(ch["num"]): ci for ci, ch in enumerate(chapters)}
     charter_at = {}
@@ -722,8 +719,6 @@ def main(root):
                 elif kind == "chapter" and n in chaps:
                     d["sc_ok"].append((ci, si, code, key_of(n), chaps[n]))
                     res = "resolves"
-                elif kind == "section" and n.split(".")[0] in chaps and False:
-                    res = "dangling"
                 else:
                     d["st_bad"].append((ci, si, code, key_of(n)))
                     res = "dangling"

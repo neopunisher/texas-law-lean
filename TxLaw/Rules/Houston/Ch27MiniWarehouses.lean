@@ -126,24 +126,12 @@ def licensesNeeded (locations : Nat) : Nat := locations
 
 /-! ### § 1-2: computation of time -/
 
-/-- Sunday, in `Day.weekday` numbering (Monday `0`). -/
-def sunday : Nat := 6
-
-/-- § 1-2 "Computation of time": if the last day "is a Sunday or a legal holiday
-on which city offices are closed ... the period runs until the end of the next
-day which is neither". `holidays` are the closed holidays; `fuel` bounds the
-search (a week is plenty). Unlike `Common.rollPastSunday`, holidays are a list
-and the search stops after 7 days (Common's `periodEnd` searches 31). -/
-def rollForward (holidays : List Day) : Nat → Day → Day
-  | 0, d => d
-  | fuel + 1, d =>
-    if d.weekday = sunday ∨ holidays.contains d then rollForward holidays fuel ⟨d.n + 1⟩ else d
-
-/-- § 1-2: `n` days from day `start`, not counting `start`, counting the last,
-rolled past Sundays and holidays. Like `Common.periodEnd`, but with
-`rollForward`'s 7-day bound and a list of holidays. -/
+/-- § 1-2 "Computation of time": `n` days from day `start`, not counting
+`start`, counting the last; if the last day "is a Sunday or a legal holiday on
+which city offices are closed ... the period runs until the end of the next day
+which is neither". Common's `periodEnd`, with the closed holidays as a list. -/
 def deadline (holidays : List Day) (start : Day) (n : Nat) : Day :=
-  rollForward holidays 7 ⟨start.n + n⟩
+  periodEnd holidays.contains start n
 
 /-! ### § 27-3: appeal of a rejected application -/
 
@@ -288,7 +276,7 @@ example : generalMaxFine 30 = dollars 15_000 := by decide
 /-- Rejection mailed Friday 6 November 2026: thirty days on is Sunday
 6 December, so the appeal runs to Monday 7 December. -/
 theorem rejection_deadline_rolls_past_sunday :
-    (date 2026 12 6).weekday = sunday ∧
+    isSunday (date 2026 12 6) = true ∧
     deadline [] (date 2026 11 6) rejectionAppealDays = date 2026 12 7 := by decide
 
 /-- With Monday a closed holiday too, it runs to Tuesday. -/
@@ -365,28 +353,17 @@ theorem appeal_can_close_before_notice :
 hearing ends (and no Sunday or holiday stretches the window), the window
 counted from the hearing has closed. -/
 theorem late_notice_misses_window (heard sent : Day) (hs : heard.n + 15 ≤ sent.n)
-    (hw : (⟨heard.n + 14⟩ : Day).weekday ≠ sunday) :
+    (hw : isSunday (heard.plus 14) = false) :
     appealDeadlineFromDecision [] heard < sent := by
-  have : appealDeadlineFromDecision [] heard = ⟨heard.n + 14⟩ := by
-    simp [appealDeadlineFromDecision, deadline, revocationAppealDays, rollForward, hw]
+  have : appealDeadlineFromDecision [] heard = heard.plus 14 := by
+    simp [appealDeadlineFromDecision, deadline, periodEnd, revocationAppealDays, rollPastSunday, hw]
   rw [this]; show heard.n + 14 < sent.n; omega
 
 /-- Counted from the written decision, the window ends at least 14 days after it
 is sent. -/
 theorem notice_reading_closes_it (sent : Day) :
-    sent.n + 14 ≤ (appealDeadlineFromNotice [] sent).n := by
-  simp only [appealDeadlineFromNotice, deadline, revocationAppealDays]
-  generalize sent.n + 14 = k
-  suffices ∀ fuel k, k ≤ (rollForward [] fuel ⟨k⟩).n by exact this 7 k
-  intro fuel
-  induction fuel with
-  | zero => intro k; exact Nat.le_refl _
-  | succ f ih =>
-    intro k
-    simp only [rollForward]
-    split
-    · exact Nat.le_trans (Nat.le_succ k) (ih (k + 1))
-    · exact Nat.le_refl _
+    sent.n + 14 ≤ (appealDeadlineFromNotice [] sent).n :=
+  rollPastSunday_ge _ (sent.plus 14) 31
 
 /-- The two appeal windows in the chapter: 30 days from mailing a rejection,
 14 days after a revocation. -/

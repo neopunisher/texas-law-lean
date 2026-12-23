@@ -55,9 +55,6 @@ namespace TxLaw.Rules.FI.JudgmentInterest
 Notation for `Nat`, so that `omega` and `decide` see plain numbers. -/
 local notation "Bps" => Nat
 
-/-- A day on any one running count of calendar days. Notation for `Nat`. -/
-local notation "Day" => Nat
-
 /-- Which of the two rate sections reaches the judgment. § 304.003(a) takes
 every money judgment "to which Section 304.002 does not apply", so there is no
 third kind. -/
@@ -198,12 +195,12 @@ def accrues (j : Judgment) (d : Day) : Bool := s005_a j d && !s005_b j d
 /-- How many of the `n` days after day `first` satisfy `p`. -/
 def countDays (p : Day → Bool) (first : Day) : Nat → Nat
   | 0 => 0
-  | n + 1 => countDays p first n + (if p (first + n + 1) then 1 else 0)
+  | n + 1 => countDays p first n + (if p (first.plus (n + 1)) then 1 else 0)
 
 /-- The number of days on which interest accrues. Each day is counted once, so
 two extensions over the same days take those days out once. -/
 def accrualDays (j : Judgment) : Nat :=
-  countDays (fun d => !s005_b j d) j.rendered (j.satisfied - j.rendered)
+  countDays (fun d => !s005_b j d) j.rendered (daysBetween j.rendered j.satisfied)
 
 /-- Simple interest on `principal` at `rate` for `days` days. **A choice:** a
 year is 365 days and fractions of a cent are dropped; the sections read fix
@@ -325,13 +322,13 @@ theorem rate_at_most_18 (j : Judgment) : rate j ≤ 1800 := by
 /-! ### Accrual under § 304.005 -/
 
 /-- No more days pass a test than there are days. -/
-theorem countDays_le (p : Day → Bool) (first n : Nat) : countDays p first n ≤ n := by
+theorem countDays_le (p : Day → Bool) (first : Day) (n : Nat) : countDays p first n ≤ n := by
   induction n with
   | zero => simp [countDays]
   | succ n ih => simp only [countDays]; split <;> omega
 
 /-- Looking over more days never finds fewer. -/
-theorem countDays_mono_days (p : Day → Bool) (first n m : Nat) (h : n ≤ m) :
+theorem countDays_mono_days (p : Day → Bool) (first : Day) (n m : Nat) (h : n ≤ m) :
     countDays p first n ≤ countDays p first m := by
   induction m with
   | zero => simp_all
@@ -342,19 +339,19 @@ theorem countDays_mono_days (p : Day → Bool) (first n m : Nat) (h : n ≤ m) :
                  subst this; exact Nat.le_refl _
 
 /-- A test that passes more days counts no fewer. -/
-theorem countDays_mono_test (p q : Day → Bool) (first n : Nat) (h : ∀ d, p d = true → q d = true) :
+theorem countDays_mono_test (p q : Day → Bool) (first : Day) (n : Nat) (h : ∀ d, p d = true → q d = true) :
     countDays p first n ≤ countDays q first n := by
   induction n with
   | zero => simp [countDays]
   | succ n ih =>
     simp only [countDays]
-    have := h (first + n + 1)
+    have := h (first.plus (n + 1))
     repeat' split
     all_goals simp_all
     all_goals omega
 
 /-- A test every day passes counts them all. -/
-theorem countDays_all (p : Day → Bool) (first n : Nat) (h : ∀ d, p d = true) :
+theorem countDays_all (p : Day → Bool) (first : Day) (n : Nat) (h : ∀ d, p d = true) :
     countDays p first n = n := by
   induction n with
   | zero => simp [countDays]
@@ -362,37 +359,42 @@ theorem countDays_all (p : Day → Bool) (first n : Nat) (h : ∀ d, p d = true)
 
 /-- Days outside one period, counted directly: of the `n` days after `first`,
 those later than `a` less those later than `b` fall inside it. -/
-theorem countDays_one_gap (a b first n : Nat) (h₁ : first ≤ a) (h₂ : a ≤ b) :
-    countDays (fun d => !inPeriod a b d) first n + ((first + n - a) - (first + n - b)) = n := by
+theorem countDays_one_gap (a b first : Day) (n : Nat) (h₁ : first ≤ a) (h₂ : a ≤ b) :
+    countDays (fun d => !inPeriod a b d) first n
+      + (daysBetween a (first.plus n) - daysBetween b (first.plus n)) = n := by
+  simp only [Day.le_def] at h₁ h₂
+  simp only [daysBetween, Day.plus]
   induction n with
   | zero => simp [countDays]; omega
   | succ n ih =>
     have hs : countDays (fun d => !inPeriod a b d) first (n + 1)
         = countDays (fun d => !inPeriod a b d) first n
-          + (if a < first + n + 1 ∧ first + n + 1 ≤ b then 0 else 1) := by
-      simp only [countDays, inPeriod]
-      by_cases h₃ : a < first + n + 1 <;> by_cases h₄ : first + n + 1 ≤ b <;> simp [h₃, h₄]
+          + (if a.n < first.n + n + 1 ∧ first.n + n + 1 ≤ b.n then 0 else 1) := by
+      simp only [countDays, inPeriod, Day.lt_def, Day.le_def, Day.plus, ← Nat.add_assoc]
+      by_cases h₃ : a.n < first.n + n + 1 <;> by_cases h₄ : first.n + n + 1 ≤ b.n <;>
+        simp [h₃, h₄]
     rw [hs]
     generalize countDays (fun d => !inPeriod a b d) first n = c at ih ⊢
     split <;> omega
 
 /-- Interest never accrues on more days than run from rendition to satisfaction. -/
-theorem accrualDays_le (j : Judgment) : accrualDays j ≤ j.satisfied - j.rendered :=
+theorem accrualDays_le (j : Judgment) : accrualDays j ≤ daysBetween j.rendered j.satisfied :=
   countDays_le _ _ _
 
 /-- `accrualDays` walks the days after rendition through satisfaction and drops
 those (b) takes out. That is the same as counting the days on which (a) and (b)
 together say interest accrues. -/
 theorem accrualDays_counts_accruing_days (j : Judgment) :
-    accrualDays j = countDays (accrues j) j.rendered (j.satisfied - j.rendered) := by
-  have key : ∀ m, m ≤ j.satisfied - j.rendered →
+    accrualDays j = countDays (accrues j) j.rendered (daysBetween j.rendered j.satisfied) := by
+  have key : ∀ m, m ≤ daysBetween j.rendered j.satisfied →
       countDays (fun d => !s005_b j d) j.rendered m = countDays (accrues j) j.rendered m := by
     intro m
     induction m with
     | zero => intro _; rfl
     | succ m ih =>
       intro hm
-      have ha : s005_a j (j.rendered + m + 1) = true := by simp [s005_a, inPeriod]; omega
+      have ha : s005_a j (j.rendered.plus (m + 1)) = true := by
+        simp [s005_a, inPeriod, Day.lt_def, Day.le_def, Day.plus, daysBetween] at hm ⊢; omega
       simp [countDays, accrues, ha, ih (by omega)]
   exact key _ (Nat.le_refl _)
 
@@ -401,7 +403,7 @@ to a party who was a claimant at trial: an extension for any other party leaves
 every day from rendition to satisfaction earning interest. -/
 theorem no_claimant_extension_all_days (j : Judgment)
     (h : j.appealed = false ∨ ∀ e ∈ j.extensions, e.forClaimantAtTrial = false) :
-    accrualDays j = j.satisfied - j.rendered := by
+    accrualDays j = daysBetween j.rendered j.satisfied := by
   apply countDays_all
   intro d
   cases h with
@@ -417,20 +419,21 @@ exactly its own length: counting day by day agrees with subtracting. -/
 theorem one_extension_inside (j : Judgment) (e : Extension) (ha : j.appealed = true)
     (hx : j.extensions = [e]) (hc : e.forClaimantAtTrial = true) (h₁ : j.rendered ≤ e.due)
     (h₂ : e.due ≤ e.extendedTo) (h₃ : e.extendedTo ≤ j.satisfied) :
-    accrualDays j = (j.satisfied - j.rendered) - (e.extendedTo - e.due) := by
-  have key := countDays_one_gap e.due e.extendedTo j.rendered (j.satisfied - j.rendered) h₁ h₂
+    accrualDays j = daysBetween j.rendered j.satisfied - daysBetween e.due e.extendedTo := by
+  have key := countDays_one_gap e.due e.extendedTo j.rendered (daysBetween j.rendered j.satisfied) h₁ h₂
   have hp : (fun d => !s005_b j d) = (fun d => !inPeriod e.due e.extendedTo d) := by
     funext d
     simp [s005_b, ha, hx, hc]
   unfold accrualDays
   rw [hp]
+  simp only [Day.le_def, daysBetween, Day.plus] at *
   omega
 
 /-- Paying later never means fewer days of interest, other facts held fixed. -/
 theorem later_satisfaction_never_fewer_days (j : Judgment) (later : Day) (h : j.satisfied ≤ later) :
     accrualDays j ≤ accrualDays { j with satisfied := later } := by
   unfold accrualDays
-  exact countDays_mono_days _ _ _ _ (by simp only; omega)
+  exact countDays_mono_days _ _ _ _ (Nat.sub_le_sub_right h _)
 
 /-- One more extension, for whomever, never adds a day of interest. -/
 theorem extension_never_adds_days (j : Judgment) (e : Extension) :
@@ -479,7 +482,7 @@ paid 30 days after rendition with prime at 8.5 percent, the displaced count
 gives 31 days instead of 30, and $232.87 more. Not a gap in the law: a
 reading the Code Construction Act rules out. -/
 theorem both_ends_count_is_displaced :
-    let j : Judgment := { basis := .other 850, award := 1_000_000_00, rendered := 0, satisfied := 30 }
+    let j : Judgment := { basis := .other 850, award := 1_000_000_00, rendered := date 2026 1 1, satisfied := date 2026 1 31 }
     accrualDays j = 30 ∧ accrualDaysBothEnds j = 31
       ∧ owed j = 6_986_30 ∧ owedBothEnds j = owed j + 232_87 := by decide
 
@@ -495,23 +498,24 @@ example : s002 2400 = 1800 ∧ s002 600 = 600 := by decide
 -- $50,000 in damages, $1,200 costs, $3,800 prejudgment interest, prime 8.5 percent,
 -- paid 90 days after rendition: 90 days on $55,000.
 example : owed { basis := .other 850, award := 50_000_00, courtCosts := 1_200_00,
-                 prejudgmentInterest := 3_800_00, rendered := 10, satisfied := 100 }
+                 prejudgmentInterest := 3_800_00, rendered := date 2026 1 10, satisfied := date 2026 4 10 }
     = 1_152_73 := by decide
 -- The same, appealed, with a 30-day extension for the plaintiff's brief: 60 days.
 example : owed { basis := .other 850, award := 50_000_00, courtCosts := 1_200_00,
-                 prejudgmentInterest := 3_800_00, rendered := 10, satisfied := 100,
-                 appealed := true, extensions := [⟨true, 40, 70⟩] }
+                 prejudgmentInterest := 3_800_00, rendered := date 2026 1 10, satisfied := date 2026 4 10,
+                 appealed := true, extensions := [⟨true, date 2026 2 9, date 2026 3 11⟩] }
     = 768_49 := by decide
 -- A 30-day extension for a party who was not a claimant changes nothing.
-example : accrualDays { basis := .other 850, award := 0, rendered := 10, satisfied := 100,
-                        appealed := true, extensions := [⟨false, 40, 70⟩] } = 90 := by decide
+example : accrualDays { basis := .other 850, award := 0, rendered := date 2026 1 10, satisfied := date 2026 4 10,
+                        appealed := true, extensions := [⟨false, date 2026 2 9, date 2026 3 11⟩] } = 90 := by decide
 -- Two claimants' extensions over the same thirty days: interest stops for thirty
 -- days, not sixty, since (b) names the days on which nothing accrues.
-example : accrualDays { basis := .other 850, award := 0, rendered := 0, satisfied := 90,
-                        appealed := true, extensions := [⟨true, 40, 70⟩, ⟨true, 40, 70⟩] } = 60 := by
+example : accrualDays { basis := .other 850, award := 0, rendered := date 2026 1 1, satisfied := date 2026 4 1,
+                        appealed := true,
+                        extensions := [⟨true, date 2026 2 10, date 2026 3 12⟩, ⟨true, date 2026 2 10, date 2026 3 12⟩] } = 60 := by
   decide
 -- Paid on the day of rendition: no interest.
-example : owed { basis := .contract 1000, award := 9_000_00, rendered := 40, satisfied := 40 }
+example : owed { basis := .contract 1000, award := 9_000_00, rendered := date 2026 2 9, satisfied := date 2026 2 9 }
     = 0 := by decide
 
 namespace CaseLaw

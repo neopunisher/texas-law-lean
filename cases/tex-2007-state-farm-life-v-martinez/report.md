@@ -27,14 +27,14 @@ Facts as formalized:
 ```lean
 -- claim : IN.InsurancePromptPayment.Claim
 { surplusLines := false,
-  noticeOfClaim := 731408,
+  noticeOfClaim := date 2002 9 10,
   acknowledged := none,
   investigationBegun := none,
   itemsBelievedRequired := true,
   itemsRequested := none,
   ackInWriting := true,
   ackRecorded := false,
-  allItemsReceived := 731408,
+  allItemsReceived := date 2002 9 10,
   arsonBelieved := false,
   extensionNotice := none,
   decision := none,
@@ -45,7 +45,7 @@ Facts as formalized:
   paid := none,
   foundInvalid := false,
   lifeAdverseClaim := true,
-  interpleaded := some 731481,
+  interpleaded := some date 2002 11 22,
   liableForClaim := true }
 ```
 ```lean
@@ -99,5 +99,5 @@ Open questions these results assume an answer to:
 - How is § 542.060 interest computed: is the 18 percent "a year" of (a) simple interest like (c)'s, is a year 365 days, and how is a fraction of a cent treated?  
   *Assumed:* Simple interest for both (a) and (c), a 365-day year, fractions of a cent dropped (`interest`, `s060_a`).
 - Under § 542.060(c), interest "accrues beginning on the date the claim was required to be paid": does that day count, and does the day of payment?  
-  *Assumed:* The required day counts and the day of payment does not: `upTo - requiredToBePaid` days (`s060_c`).
+  *Assumed:* The required day counts and the day of payment does not: `daysBetween requiredToBePaid upTo` days (`s060_c`).
 

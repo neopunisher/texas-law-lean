@@ -120,7 +120,6 @@ date 2003 5 3
 | `DwiGrading.minHours` | `0` | The stated minimum that goes with the grade. **A choice:** a minimum attached to a grade that does not govern is dropped; see `minimum_carryover_is_open`. |
 | `DwiGrading.carriedMinHours` | `0` | The other reading: the longest misdemeanor minimum any met clause states. |
 | `DwiGrading.versionOn` | `some (PE.DwiGrading.Version.v2001)` | The version in force on day `d`: the latest that took effect on or before it. |
-| `DwiGrading.tenYearsAfter` | `date 2013 5 3` | The same day ten years later (29 February to 28 February). |
 | `DwiGrading.gradeOn` | `some (Grade.classA)` | The grade as the text stood on the day the offense was committed. `none` before 1 January 2000 (not modelled) and for an offense that did not yet exist (§ 49.045 before 1 September 2003, § 49.061 before 1 September 2023). |
 | `DwiGrading.s4904dOn` | `some false` | § 49.04(d) on the day of the offense. |
 | `DwiGrading.s4909aOn` | `some true` | § 49.09(a) on the day of the offense. |

@@ -62,6 +62,11 @@ definitions (a role is given as a finding); the pre-2023 words of § 22.01(b-1)
 requiring the officer to be "at a civil commitment facility"; the "exploitation"
 injury of § 22.04 (2005–2011); § 22.04(j)'s contents of a written notice. This
 is a reading aid, not legal advice.
+
+**Increases not computed here.** § 12.47 (bias), § 12.49 (a controlled
+substance given to the victim) and, for § 22.01 only, § 12.50 (disaster or
+evacuation area) can raise these grades. For an offense on or after February
+6, 2024, apply `TxLaw.Rules.PE.PunishmentIncreases.punishment` to the grade.
 -/
 
 namespace TxLaw.Rules.PE.AssaultGrading
@@ -286,10 +291,15 @@ def child (v : Victim) : Bool := v.age ≤ 14
 /-- § 22.04(c)(2): "a person 65 years of age or older." -/
 def elderly (v : Victim) : Bool := 65 ≤ v.age
 
-/-- § 22.04(c)(3). Before 1 September 2015: "a person older than 14 years of age
-who by reason of age or physical or mental disease, defect, or injury is
-substantially unable to protect himself". From then the listed conditions count
-by themselves (mental illness from 2017), and the age floor is gone. -/
+/-- § 22.04(c)(3): "a person: (A) with one or more of the following: [the six
+listed conditions]; or (B) who otherwise by reason of age or physical or mental
+disease, defect, or injury is substantially unable to protect the person's self
+from harm or to provide food, shelter, or medical care for the person's self."
+Before 1 September 2015 (the words H.B. 1286 struck): "a person older than 14
+years of age who by reason of age or physical or mental disease, defect, or
+injury is substantially unable to protect himself from harm or to provide food,
+shelter, or medical care for himself". From then the listed conditions count by
+themselves (mental illness from 2017), and the age floor is gone. -/
 def disabled (v : Victim) (d : Day := current) : Bool :=
   if since (date 2015 9 1) d then
     v.unableToProtectSelf ||
@@ -494,7 +504,12 @@ def s2202a1 (x : Facts) : Bool := s2201a1 x && seriousBodilyInjury x.injury
 during the commission of the assault". -/
 def s2202a2 (x : Facts) : Bool := assaults x && weaponUsed x
 
-/-- (b)(1)(A): deadly weapon and serious bodily injury to a family member (2005). -/
+/-- (b)(1)(A): "the actor uses a deadly weapon during the commission of the
+assault and causes: (A) serious bodily injury to a person whose relationship to
+or association with the defendant is described by Section 71.0021(b), 71.003, or
+71.005, Family Code" (2005). **A choice:** (b)(1) says "uses", where (a)(2) says
+"uses or exhibits"; a weapon only exhibited is counted here as used
+(`CaseLaw.exhibitingIsUsingInB1`). -/
 def s2202b1A (x : Facts) (d : Day := current) : Bool :=
   since (date 2005 9 1) d && weaponUsed x && s2202a1 x && familyVictim x d
 
@@ -584,7 +599,8 @@ structure Care where
   legalDuty : Bool := false
   /-- (b)(2), (d): acted so that a reasonable person would conclude the actor
   "accepted responsibility for protection, food, shelter, or medical care"
-  (before 1994 "... food, shelter, and medical care"). Counts from 1989. -/
+  (until 31 August 2021 "... food, shelter, and medical care"; S.B. 1354 (2021)
+  struck "and" for "or"). Counts from 1989. -/
   assumedCare : Bool := false
   /-- (a-1): owner, operator or employee of a group home, nursing facility or
   other institutional care facility. -/
@@ -669,13 +685,16 @@ def s2204a_1 (x : Facts) (c : Care) (d : Day := current) : Bool :=
 
 /-- A defense of § 22.04(i), (k), (l) or (m) is made out. (l)(2), the victim of
 family violence, dates from 1 September 1994; (l)(3), not more than three years
-older than a child victim, from 2005; (m) from 2015. -/
+older than a child victim, from 2005; (m) from 2015. (m) is a defense "to
+prosecution under Subsections (a)(1), (2), and (3) for injury to a disabled
+individual", so it does not answer an offense made out under (a-1). -/
 def defended (x : Facts) (c : Care) (d : Day := current) : Bool :=
   c.medicalCare || c.religiousHealing ||
     (since (date 1994 9 1) d && c.byOmission && c.abusedAndUnableToPrevent &&
       c.noUnreportedEarlierInjury) ||
     (since (date 2005 9 1) d && child x.victim && decide (c.actorAge ≤ x.victim.age + 3)) ||
-    (since (date 2015 9 1) d && c.couldNotKnowDisabled && !child x.victim && !elderly x.victim) ||
+    (since (date 2015 9 1) d && c.couldNotKnowDisabled && !child x.victim && !elderly x.victim &&
+      !s2204a_1 x c d) ||
     (c.byOmission && c.assumedCare && !c.legalDuty && !c.facilityStaff &&
       c.gaveNoticeOfEndingCare)
 
@@ -930,6 +949,18 @@ example :
       victim := { age := 15, condition := some .autism } }
     injuryGradeOn (date 2015 8 31) x = .noOffense ∧ injuryGrade x = .offense .third := by decide
 
+-- § 22.04(m): hurting a disabled adult the actor could not have known was
+-- disabled is defended under (a); a facility employee's negligent omission
+-- toward a resident is under (a-1), which (m) does not name.
+example :
+    let x : Facts := {
+      injury := { pain := true }, injuryMens := some .criminalNegligence,
+      victim := { age := 40, condition := some .autism } }
+    injuryGrade x { couldNotKnowDisabled := true } = .noOffense ∧
+    injuryGrade x
+      { couldNotKnowDisabled := true, byOmission := true, facilityStaff := true,
+        victimIsResident := true } = .offense .stateJail := by decide
+
 /-! ## 7. Questions the words leave open -/
 
 namespace CaseLaw
@@ -963,7 +994,17 @@ def driveByNeedsAssault : OpenQuestion where
     assaults no one?"
   assumed := "No: (b) grades 'an offense under this section', so (a) must be met first."
 
+/-- `s2202b1A`, `s2202b1B`: both read `weaponUsed`, which is "used or exhibited". -/
+def exhibitingIsUsingInB1 : OpenQuestion where
+  sections := [(.PE, "22.02")]
+  question := "§ 22.02(a)(2) says 'uses or exhibits a deadly weapon'; (b)(1) raises the grade \
+    when 'the actor uses a deadly weapon'. Does a weapon that is exhibited and not otherwise \
+    used meet (b)(1)?"
+  assumed := "Yes: exhibiting a deadly weapon during the assault is counted as using it \
+    (`weaponUsed` in `s2202b1A` and `s2202b1B`)."
+
 theorem threatNeedNotBePerceived_settled : Settled threatNeedNotBePerceived := sorry
+theorem exhibitingIsUsingInB1_settled : Settled exhibitingIsUsingInB1 := sorry
 theorem highestGradeGoverns_settled : Settled highestGradeGoverns := sorry
 theorem uniformPresumptionAndB2_settled : Settled uniformPresumptionAndB2 := sorry
 theorem driveByNeedsAssault_settled : Settled driveByNeedsAssault := sorry

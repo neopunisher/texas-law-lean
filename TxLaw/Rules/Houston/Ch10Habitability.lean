@@ -59,8 +59,8 @@ Findings, each stated as a theorem:
 * **The appeal is written twice.** §§ 10-172(d) and 10-176(g) give the same
   15-day appeal and 30-business-day decision in the same words
   (`appeal_stated_twice`).
-* **Transfer: at most 270 days.** 180 days, plus an extension of "no more than
-  90 days from the date the building official grants" it; the latest the new
+* **Transfer: at most 270 days.** 180 days, plus an extension: "No extension
+  shall exceed 90 days from the date the building official grants" it; the latest the new
   owner can be held to is day 270, reached only if the extension is granted on
   day 180 (`transfer_max`).
 

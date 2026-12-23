@@ -330,8 +330,8 @@ def sec25_fenceOk (heightIn : Nat) (orange : Bool) : Bool := 48 ≤ heightIn && 
 def sec25_hcfcdReplacementOk (removedIn : Nat) (replacements : List Nat) : Bool :=
   removedIn ≤ replacements.foldl (· + ·) 0
 
-/-- Sec 25(HCFCD): prune "not more than 1/4 of the tree's canopy". Canopy in
-any unit. -/
+/-- Sec 25(HCFCD): in pruning, "do not remove more than 1/4 of the tree's
+canopy". Canopy in any unit. -/
 def sec25_pruneOk (canopy removed : Nat) : Bool := 4 * removed ≤ canopy
 
 /-- Sec 25 ¶1: Landscaping may be disturbed only with prior approval shown on

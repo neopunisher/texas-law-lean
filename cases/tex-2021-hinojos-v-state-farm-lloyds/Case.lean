@@ -8,26 +8,24 @@ namespace Cases.HinojosVStateFarmLloyds
 
 #date "the claim was reported (3 June 2013)" (date 2013 6 3)
 
-/-- Real weekdays (`weekday`, Monday 0). No holiday falls
-in the stretches that matter. -/
-def wk (d : Nat) : Bool := decide (weekday d < 5)
-def cal : IN.InsurancePromptPayment.Calendar := ⟨wk, wk, fun _ h => h⟩
+/-- Monday to Friday. No holiday falls in the stretches that matter. -/
+def cal : IN.InsurancePromptPayment.Calendar := IN.InsurancePromptPayment.weekdays
 
 /-- Hinojos's wind-and-hail claim. "Paid" is the day the amount owed was paid
 in full: the appraisal payment, about two and a half years after the claim
 (exact date not given; 1 December 2015 is used). -/
 def claim : IN.InsurancePromptPayment.Claim :=
-  { noticeOfClaim := day 2013 6 3,
-    investigationBegun := some (day 2013 6 12),
-    allItemsReceived := day 2013 8 7,
-    decision := some (day 2013 8 7),
+  { noticeOfClaim := date 2013 6 3,
+    investigationBegun := some (date 2013 6 12),
+    allItemsReceived := date 2013 8 7,
+    decision := some (date 2013 8 7),
     accepted := true,
-    paid := some (day 2015 12 1),
+    paid := some (date 2015 12 1),
     liableForClaim := true }
 
 /-- The court of appeals' view: the claim counts as paid by the partial
 payment of $1,995.11 enclosed with the 7 August 2013 letter. -/
-def claimCoa : IN.InsurancePromptPayment.Claim := { claim with paid := some (day 2013 8 7) }
+def claimCoa : IN.InsurancePromptPayment.Claim := { claim with paid := some (date 2013 8 7) }
 
 #rules claim cal IN.InsurancePromptPayment.OtherStatutes.thisSubchapterCounts
 

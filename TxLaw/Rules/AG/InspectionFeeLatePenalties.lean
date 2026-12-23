@@ -15,7 +15,7 @@ What is modelled:
 * the quarterly / annual split, on fertilizer's "total amount of inspection fees"
   and feed's "tonnage fees";
 * the due date, counted in days after the last day of the period, and as a
-  calendar date (`addDays`);
+  calendar date (`lastDay`, `due_dates`);
 * the penalty amount and when it is owed;
 * cancellation.
 
@@ -212,31 +212,19 @@ def s141_073_b (r : Report) : Bool :=
 
 /-! ### Calendar dates
 
-A day of the year as (month, day). Only February depends on the leap year. -/
-
-/-- Days in a month. -/
-def monthLen (leap : Bool) : Nat → Nat
-  | 2 => if leap then 29 else 28
-  | 4 | 6 | 9 | 11 => 30
-  | _ => 31
-
-/-- The next calendar day. -/
-def next (leap : Bool) : Nat × Nat → Nat × Nat
-  | (m, d) => if d < monthLen leap m then (m, d + 1) else (if m = 12 then 1 else m + 1, 1)
-
-/-- "The `n`th day following" a date. -/
-def addDays (leap : Bool) : Nat → Nat × Nat → Nat × Nat
-  | 0, x => x
-  | n + 1, x => addDays leap n (next leap x)
+"The `n`th day following" a date is Core's `Day.plus`. -/
 
 /-- The months §§ 63.072(c)(1) and 141.072(c) name. -/
 inductive QuarterEnd where
   | nov | feb | may | aug
   deriving DecidableEq, Repr
 
-/-- "The last day of November, February, May, and August". -/
-def lastDay (leap : Bool) : QuarterEnd → Nat × Nat
-  | .nov => (11, 30) | .feb => (2, monthLen leap 2) | .may => (5, 31) | .aug => (8, 31)
+/-- "The last day of November, February, May, and August", of `year`. -/
+def lastDay (year : Nat) : QuarterEnd → Day
+  | .nov => date year 11 30
+  | .feb => date year 2 (daysInMonth year 2)
+  | .may => date year 5 31
+  | .aug => date year 8 31
 
 /-! ## 3. Statements and proofs -/
 
@@ -449,32 +437,52 @@ theorem fert_unfiled_but_paid_not_cancelled :
 
 /-! ### Due dates on the calendar -/
 
-/-- The 31st day after each quarter end, counted day by day, and the table a
-reader would write: Dec 31, Mar 31, Jul 1, Oct 1. Leap year or not, the 31st day
-after February is March 31. -/
-theorem due_dates (leap : Bool) :
-    addDays leap 31 (lastDay leap .nov) = (12, 31) ∧
-    addDays leap 31 (lastDay leap .feb) = (3, 31) ∧
-    addDays leap 31 (lastDay leap .may) = (7, 1) ∧
-    addDays leap 31 (lastDay leap .aug) = (10, 1) := by
-  cases leap <;> decide
+/-- The day before March 1 is the last of February, in every year. -/
+theorem feb_end_n (year : Nat) (hy : 1 ≤ year) :
+    (lastDay year .feb).n + 1 = Date.marchFirst year := by
+  obtain ⟨y, rfl⟩ : ∃ y, year = y + 1 := ⟨year - 1, by omega⟩
+  have hs := Date.marchFirst_step y
+  have h2 := daysInMonth_feb (y + 1)
+  rw [hs]
+  simp only [lastDay, Date.date_n, Date.marchFirst]
+  simp
+  omega
+
+/-- Two days with the same number are the same day. -/
+theorem eq_of_n {a b : Day} (h : a.n = b.n) : a = b := congrArg LawCore.Day.mk h
+
+/-- The 31st day after each quarter end, and the table a reader would write:
+Dec 31, Mar 31, Jul 1, Oct 1. Leap year or not, the 31st day after February is
+March 31. -/
+theorem due_dates (year : Nat) (hy : 1 ≤ year) :
+    (lastDay year .nov).plus 31 = date year 12 31 ∧
+    (lastDay year .feb).plus 31 = date year 3 31 ∧
+    (lastDay year .may).plus 31 = date year 7 1 ∧
+    (lastDay year .aug).plus 31 = date year 10 1 := by
+  have hf := feb_end_n year hy
+  refine ⟨eq_of_n ?_, eq_of_n ?_, eq_of_n ?_, eq_of_n ?_⟩ <;>
+    simp [lastDay, Day.plus, Date.date_n, Date.marchFirst] at hf ⊢ <;> omega
 
 /-- Feed's last penalty-free day, the 30th: Dec 30, Mar 30, Jun 30, Sep 30. -/
-theorem feed_last_penalty_free_day (leap : Bool) :
-    addDays leap 30 (lastDay leap .nov) = (12, 30) ∧
-    addDays leap 30 (lastDay leap .feb) = (3, 30) ∧
-    addDays leap 30 (lastDay leap .may) = (6, 30) ∧
-    addDays leap 30 (lastDay leap .aug) = (9, 30) := by
-  cases leap <;> decide
+theorem feed_last_penalty_free_day (year : Nat) (hy : 1 ≤ year) :
+    (lastDay year .nov).plus 30 = date year 12 30 ∧
+    (lastDay year .feb).plus 30 = date year 3 30 ∧
+    (lastDay year .may).plus 30 = date year 6 30 ∧
+    (lastDay year .aug).plus 30 = date year 9 30 := by
+  have hf := feb_end_n year hy
+  refine ⟨eq_of_n ?_, eq_of_n ?_, eq_of_n ?_, eq_of_n ?_⟩ <;>
+    simp [lastDay, Day.plus, Date.date_n, Date.marchFirst] at hf ⊢ <;> omega
 
 /-- The last day to pay before the 61st day, so as to keep a registration or
-license: Jan 29, Apr 29, Jul 30, Oct 30. -/
-theorem last_day_before_cancellation (leap : Bool) :
-    addDays leap 60 (lastDay leap .nov) = (1, 29) ∧
-    addDays leap 60 (lastDay leap .feb) = (4, 29) ∧
-    addDays leap 60 (lastDay leap .may) = (7, 30) ∧
-    addDays leap 60 (lastDay leap .aug) = (10, 30) := by
-  cases leap <;> decide
+license: Jan 29 of the next year, Apr 29, Jul 30, Oct 30. -/
+theorem last_day_before_cancellation (year : Nat) (hy : 1 ≤ year) :
+    (lastDay year .nov).plus 60 = date (year + 1) 1 29 ∧
+    (lastDay year .feb).plus 60 = date year 4 29 ∧
+    (lastDay year .may).plus 60 = date year 7 30 ∧
+    (lastDay year .aug).plus 60 = date year 10 30 := by
+  have hf := feb_end_n year hy
+  refine ⟨eq_of_n ?_, eq_of_n ?_, eq_of_n ?_, eq_of_n ?_⟩ <;>
+    simp [lastDay, Day.plus, Date.date_n, Date.marchFirst] at hf ⊢ <;> omega
 
 /-! ### Worked cases -/
 

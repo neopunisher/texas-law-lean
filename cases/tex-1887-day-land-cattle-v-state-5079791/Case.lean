@@ -9,11 +9,11 @@ namespace Cases.C5079791
 
 #date "the Greer County act was passed" (date 1879 2 25)
 
-def passed : Nat := day 1879 2 25
+def passed : Day := date 1879 2 25
 /-- Not in the opinion; see case.md. -/
-def adjourned : Nat := day 1879 4 24
+def adjourned : Day := date 1879 4 24
 /-- The act under which the company's certificates issued. -/
-def certificateAct : Nat := day 1881 3 15
+def certificateAct : Day := date 1881 3 15
 
 /-- Counts are not stated: a vote that meets two-thirds of all members. -/
 def house : Vote := full .house 150 150

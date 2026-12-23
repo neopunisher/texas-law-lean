@@ -57,7 +57,7 @@ What the text leaves open, each stated as a theorem:
   each half day in court, whatever the number of cases, so a third appearance in
   a day pays nothing (`third_appearance_unpaid`), and the most for a day is
   twice the highest fee for the kind of appearance.
-* **The secure-area fine defers to state law** "for any conduct that also
+* **The secure-area fine defers to state law** for "any conduct that also
   constitutes a violation of state law" (§ 16-12(d)), so the $100–$500 range
   governs only conduct that is no state offense (`secure_area_state_law_displaces`).
 
@@ -278,9 +278,9 @@ def feeAllowed (s : Service) (order : Option (Nat × Cents)) : Cents :=
     if day ≤ 5 && (feeRange s).1 ≤ amt && amt ≤ (feeRange s).2 then amt else (feeRange s).1
   | none => (feeRange s).1
 
-/-- § 16-44(c): "not more than one fee for each one half day in court, regardless of
-the number of cases". The fees paid for appearances in a day, listed by half day
-(`false` morning, `true` afternoon). -/
+/-- § 16-44(c): an attorney "may not receive more than one fee for each one half day in
+court, regardless of the number of cases". The fees paid for appearances in a day,
+listed by half day (`false` morning, `true` afternoon). -/
 def feesPaidForDay (halves : List Bool) : Nat :=
   (if halves.contains false then 1 else 0) + (if halves.contains true then 1 else 0)
 

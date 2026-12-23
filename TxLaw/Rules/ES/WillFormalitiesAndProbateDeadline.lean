@@ -434,7 +434,7 @@ example :
 
 The theorems that range over every day of death work on the year, month and day
 that `Day.ymd` gives. They take as a hypothesis that the day of the month is no more
-than the month has (`hv`), which is true of every `Day` but not proved in Core. -/
+than the month has (`hv`), which is true of every `Day` (Core's `Date.ofDay_spec`). -/
 
 /-- A `Day`'s month is one of the twelve, and its day of the month is at least 1. -/
 private theorem ymd_range (x : Day) : 1 ≤ x.ymd.2.1 ∧ x.ymd.2.1 ≤ 12 ∧ 1 ≤ x.ymd.2.2 := by
@@ -479,8 +479,7 @@ theorem anniversary_eq_rollover (d : Day) (y m dd : Nat) (h : d.ymd = (y, m, dd)
 
 /-- The deadline falls after the death: in calendar order of year, month and day
 (the sort key `year * 10000 + month * 100 + day`), the anniversary comes later.
-Stated on the year, month and day because Core has no lemma that this order is the
-order of `Day`s. -/
+Core's `le_plusYears` says it of `Day`s, without "strictly". -/
 theorem anniversary_after_death (d : Day) (y m dd : Nat) (h : d.ymd = (y, m, dd))
     (hv : dd ≤ daysInMonth y m) :
     ∃ dd', fourthAnniversary d = date (y + 4) m dd' ∧

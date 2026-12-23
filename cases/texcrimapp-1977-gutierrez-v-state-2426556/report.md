@@ -168,7 +168,7 @@ Open questions these results assume an answer to:
 - For art. 12.03(b), what makes one object offense "the most serious", and which governs when two objects are equally serious (e.g. murder and aggravated kidnapping, both first degree felonies)?  
   *Assumed:* The highest grade; on a tie, the object listed first (`mostSerious`).
 - Are the years of arts. 12.01 and 12.02 counted as calendar years (so leap days count) or as a fixed number of days?  
-  *Assumed:* Calendar years: a period ends on the anniversary, and the next day is the last for presentment (`yearsAfter`, `lastDay`).
+  *Assumed:* Calendar years: a period ends on the anniversary, and the next day is the last for presentment (`plusYears`, `lastDay`).
 - Does time "the accused is absent from the state" (art. 12.05(a)) toll limitations before the person has been accused of the offense?  
   *Assumed:* No: absence before the person is effectively accused is still computed (`Dates.absentUnaccused`, `excluded`).
 - Art. 12.04 excludes "the day on which the offense was committed". For a period running from the victim's 18th birthday (12.01(5)-(7)) or from discovery (12.01(8)-(10), 12.02(c)), is that first day also excluded?  
@@ -235,7 +235,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 5` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 1975-07-12** (the escape was committed); rows that take no date read today's text: 1975-09-01 (act): FA 54.03, FA 54.04, PE 1.07; 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, FA 54.05, PE 1.07; 1979-09-01 (act): PE 1.07, PE 12.32, PE 43.25; 1981-08-31 (act): FA 54.04; 1981-09-01 (act): PE 21.11; 1983-04-26 (act): FA 54.04, FA 54.05; 1983-09-01 (act): FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1985-09-01 (act): FA 54.03, FA 54.05, GV 311.024, GV 311.026, PE 12.42, PE 22.011, PE 43.25; 1987-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 21.11, PE 22.011, PE 22.021; and 107 more
+**Amended since 1975-07-12** (the escape was committed); rows that take no date read today's text: 1975-09-01 (act): FA 54.03, FA 54.04, PE 1.07; 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, FA 54.05, PE 1.07; 1979-09-01 (act): PE 1.07, PE 12.32, PE 43.25; 1981-08-31 (act): FA 54.04; 1981-09-01 (act): PE 21.11; 1983-04-26 (act): FA 54.04, FA 54.05; 1983-09-01 (act): FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1985-09-01 (act): FA 54.03, FA 54.05, GV 311.021, GV 311.024, GV 311.026, PE 12.42, PE 22.011, PE 43.25; 1987-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 21.11, PE 22.011, PE 22.021; and 107 more
 
 Open questions these results assume an answer to:
 

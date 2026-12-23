@@ -35,7 +35,7 @@ Findings stated as theorems or comments:
   period is a ground both for suspension and for revocation
   (`report_ground_both`); eight months without maintenance suspends, twelve
   revokes (`maintenance_revoke_implies_suspend`).
-* § 285.65(b) speaks of "a maintenance company's registration", which no
+* § 285.65(b) speaks of a "maintenance company's registration", which no
   section creates (§ 285.50(j) licenses providers and registers technicians);
   it cites "Tex. Water Code Ann. § 7.303 of this title"; and has "form someone".
 * The conflict-of-interest lists differ: § 285.50(g) bars working "for an
