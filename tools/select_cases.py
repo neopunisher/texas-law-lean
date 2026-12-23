@@ -21,7 +21,6 @@ block can check; that is decided by reading it.
 """
 import collections
 import csv
-import gzip
 import json
 import pathlib
 import re

@@ -203,7 +203,7 @@ def cmd_find(args):
         if not hits:
             print(f"no block cites {want}")
         return
-    q = [w for w in tokens(" ".join(args))]
+    q = tokens(" ".join(args))
     if not q:
         sys.exit("find: give some words from the case")
     import math
@@ -479,7 +479,7 @@ def report(slug, records, errors):
         L += [f"## {b['module']}", ""]
         L += ["Facts as formalized:", ""]
         for f in b["facts"]:
-            L += [f"```lean", f"-- {f['term']} : {f['type']}", f["value"], "```"]
+            L += ["```lean", f"-- {f['term']} : {f['type']}", f["value"], "```"]
         cf = conflicts(b["rows"])
         if cf:
             L += ["", "**The text gives more than one answer:**", ""]
@@ -621,7 +621,7 @@ def cmd_index(_args):
     tri = sorted((CASES / "triage").glob("*.md"))
     if tri:
         n = sum(max(0, len([l for l in t.read_text().splitlines() if l.startswith("|")]) - 2) for t in tri)
-        L += ["", f"## Triage", "", f"{n} candidate opinions were read and judged not testable "
+        L += ["", "## Triage", "", f"{n} candidate opinions were read and judged not testable "
               f"(or testable later); see " + ", ".join(f"[{t.stem}](triage/{t.name})" for t in tri) + "."]
     (CASES / "INDEX.md").write_text("\n".join(L) + "\n")
     print(f"{len(cases)} cases, {len(findings)} failing claims, {len(uncovered)} not covered, "

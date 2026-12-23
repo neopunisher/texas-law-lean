@@ -24,6 +24,8 @@ data/raw/tac/ is split and these are rewritten from scratch:
     results/tac.json                       rules per title and chapter; statute and TAC
                                            citations in the rules, and those that name
                                            nothing in the corpus
+    data/raw/tac/index/chapters.csv        its on_disk column, if the file is there, and
+    data/raw/tac/index/to-request.txt      the chapters still to request
 
 Rerunning with no zips just re-splits what is on disk. A zip already stored is skipped.
 With --move, each file given is moved to the Trash (~/.Trash) once its stored copy

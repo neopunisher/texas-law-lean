@@ -22,7 +22,6 @@ The finders are patterns. A fault row is a candidate to read, not a verdict.
 import collections
 import csv
 import datetime
-import html
 import importlib.util
 import json
 import pathlib
@@ -34,8 +33,6 @@ spec = importlib.util.spec_from_file_location("generate", HERE / "generate.py")
 generate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(generate)
 
-PARA = re.compile(r'<p style="text-indent:(\d+)ex;"[^>]*>(.*?)</p>', re.S)
-NOTE = re.compile(r'<p class="left">(.*?)</p>', re.S)
 LINK = re.compile(
     r'<a [^>]*GetStatute\.aspx\?Code=([A-Za-z0-9]*)&(?:amp;)?Value=[^"]*"[^>]*>(.*?)</a>', re.S | re.I
 )
@@ -88,10 +85,7 @@ MONTHS = {m: i + 1 for i, m in enumerate(
     ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])}
 
 NO_DEFAULT = {"CN", "CV", "I1", "WL"}  # collections of Acts: a bare "Section 3" is a section of the Act
-
-
-def flat(fragment):
-    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", fragment)).split())
+flat = generate.text_of
 
 
 def marked(fragment):
@@ -151,11 +145,6 @@ def structure(paras, heading):
             for j, lab in enumerate(labs):
                 indent_j = base + j * 0.01
                 stack.append((indent_j, lab))
-                paths.add(tuple(l for _, l in stack))
-            own.append(tuple(l for _, l in stack))
-            continue
-            for j, lab in enumerate(ONE_LABEL.findall(m.group(1))):
-                stack.append((indent + j * 0.01, lab))
                 paths.add(tuple(l for _, l in stack))
         own.append(tuple(l for _, l in stack))
     return paths, own

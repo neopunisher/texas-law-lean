@@ -21,7 +21,6 @@ No model is used; nothing is written on the machine that runs it.
 """
 import collections
 import csv
-import gzip
 import io
 import json
 import multiprocessing as mp

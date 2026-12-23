@@ -4,7 +4,7 @@
     python3 -I tools/openuslaw.py fetch-census .   # Texas rows of the citation census, from GitHub (~10 MB)
     python3 -I tools/openuslaw.py fetch .          # the Texas Parquet files of the pinned snapshot (needs pyarrow to read)
     python3 -I tools/openuslaw.py census .         # results/openuslaw/cited-sections.csv, census.json
-    python3 -I tools/openuslaw.py statutes .       # results/openuslaw/statutes.json, statutes-diff.csv
+    python3 -I tools/openuslaw.py statutes .       # results/openuslaw/statutes.json, statutes-diff.csv, statutes-only.csv
     python3 -I tools/openuslaw.py regulations .    # results/openuslaw/tac.json, tac-chapters.csv
     python3 -I tools/openuslaw.py all .            # census, then statutes and regulations if the Parquet is on disk
 

@@ -104,7 +104,7 @@ def main(root, limit):
         if not m or m.group(1) not in TYPES:
             rows.append((session, name, docs[(session, name)], "", "name not understood"))
             continue
-        kind, number, version = m.group(1), int(m.group(2)), m.group(3)
+        kind, number = m.group(1), int(m.group(2))
         local = out / session / f"{name}.htm"
         if local.exists() and local.stat().st_size > 0:
             n_have += 1

@@ -21,7 +21,6 @@ are ranked by court (Supreme Court and Court of Criminal Appeals first), by how
 many of the question's words occur near the citation, by published status, and
 by how often later opinions cite them.
 """
-import bz2
 import csv
 import gzip
 import heapq
