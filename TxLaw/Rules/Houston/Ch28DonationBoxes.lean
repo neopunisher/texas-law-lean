@@ -106,8 +106,8 @@ def supplementTimely (days : Nat) : Bool := days ≤ 10
 def revocableForDisuse (days : Nat) : Bool := 180 ≤ days
 def reissueAllowed (daysSinceRevocation : Nat) : Bool := 365 ≤ daysSinceRevocation
 
-/-- § 28-643(d): request "within 20 calendar days"; decision mailed "no more
-than 30 calendar days" after the hearing. -/
+/-- § 28-643(d): request "within 20 calendar days"; decision mailed "in no event
+more than 30 calendar days" after the hearing. -/
 def appealTimely (days : Nat) : Bool := days ≤ 20
 
 /-- The two readings of § 28-643(d)'s 30 days: day of the hearing allowed. -/

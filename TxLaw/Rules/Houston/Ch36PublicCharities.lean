@@ -50,10 +50,9 @@ What the text leaves open, each stated as a theorem:
   and four in even years (`odd_even_split`), each for two years, March 23 to
   March 22 (`term_is_two_years`).
 
-Three sections that the printed code sets out inside other sections' text
-(§ 36-27 in § 36-26, § 36-29 in § 36-28, § 36-47 in § 36-46) are written out
-here under the section whose text carries them; the section index has no
-separate entry for them.
+Three sections whose headings the scan prints as "See." (§§ 36-27, 36-29 and
+36-47) follow §§ 36-26, 36-28 and 36-46 in the text; `tools/houston.py` reads
+the headings as "Sec." and the section index lists them.
 
 Choices, each marked "**A choice:**" where made: "between the hours of 9:00
 p.m. and 8:00 a.m." includes both ends; "within N working days" counts N
@@ -79,7 +78,7 @@ def cites : List (Code × String) := [(.LG, "104.001"), (.TN, "552.0071"), (.LG,
 
 /-- The Houston sections this file reads. -/
 def houstonCites : List String :=
-  ["36-1", "36-20", "36-21", "36-23", "36-24", "36-26", "36-28", "36-46", "36-48", "36-49",
+  ["36-1", "36-20", "36-21", "36-23", "36-24", "36-26", "36-27", "36-28", "36-29", "36-46", "36-47", "36-48", "36-49",
    "36-50", "36-61", "36-62", "36-63", "36-71", "36-72", "36-73", "36-74", "36-75", "36-76",
    "36-77", "36-78", "36-79", "36-80", "36-81", "36-82", "36-83", "36-84", "36-85"]
 
@@ -124,7 +123,7 @@ def presidentTermYears : Nat := 2
 def trusteePay : Nat := 0
 
 /-- § 36-26(b)(5), § 36-28: city charity money "shall be disbursed and spent
-exclusively by the board". § 36-29 (printed within § 36-28) and § 36-50: each
+exclusively by the board". § 36-29 and § 36-50: each
 payment by check or warrant "signed by the director of treasury and
 countersigned by the president or secretary of the board" and showing its
 purpose. -/
@@ -132,7 +131,7 @@ def disbursementValid (treasurySigned presidentCountersigned secretaryCountersig
     showsPurpose : Bool) : Bool :=
   treasurySigned && (presidentCountersigned || secretaryCountersigned) && showsPurpose
 
-/-- § 36-27 (printed within § 36-26): bylaws and the appointment and pay of
+/-- § 36-27: bylaws and the appointment and pay of
 agents and employees are "subject to the approval of the city council". -/
 def employeeAppointmentValid (boardActs councilApproves : Bool) : Bool :=
   boardActs && councilApproves
@@ -150,7 +149,7 @@ def grantAllowed (votesFor : Nat) (personalGratuity pension : Bool) : Bool :=
 def diversionAllowed (votesFor : Nat) (councilApproves : Bool) : Bool :=
   decide (trustees < 2 * votesFor) && councilApproves
 
-/-- § 36-47 (printed within § 36-46): unless the trust instrument says
+/-- § 36-47: unless the trust instrument says
 otherwise, the trustees may sell, lease, transfer or exchange foundation
 property "by unanimous vote and with the approval of the mayor and city
 council". -/

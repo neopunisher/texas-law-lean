@@ -203,9 +203,10 @@ def landscapeOk (bufferFt wallFt trees lineFt caliperTenths : Nat) : Bool :=
 /-! ### § 42-273: major activity centers -/
 
 /-- § 42-273(a): "(1) ... two or more major thoroughfares or abuts a freeway, tollway, or transit
-corridor street; (2) ... at least 400 acres; (3) ... at least 10,000,000 square feet of gross floor area
-... other than single-family; (4) Not more than three percent ... single-family; (5) ... two or more of
-the following uses ...; (6) ... contiguous ... no out tracts" (the director's judgment, an input). -/
+corridor street; (2) ... at least 400 acres ...; (3) ... at least 10,000,000 square feet of gross floor
+area ... other than single-family ...; (4) Not more than three percent ... single-family; (5) ... two
+or more of the following uses ...; (6) ... contiguous ... no out tracts" (the director's judgment, an
+input). -/
 def macEligible (thoroughfares : Nat) (abutsFreeway : Bool) (acres gfa sfAcres uses : Nat)
     (contiguous : Bool) : Bool :=
   (2 ≤ thoroughfares || abutsFreeway) && 400 ≤ acres && 10_000_000 ≤ gfa &&

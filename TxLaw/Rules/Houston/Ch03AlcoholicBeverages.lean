@@ -454,8 +454,9 @@ def cityPermitFeeDue (p : TabcPermit) (stateFee : Cents) : Cents :=
 example : cityPermitFeeDue (.mixedBeverage 35) 600000 = 0 := by decide
 example : cityPermitFeeDue (.mixedBeverage 36) 600000 = 300000 := by decide
 
-/-- The state cap (Alcoholic Beverage Code §§ 11.38, 61.36): a city fee "not to
-exceed one-half of the state fee". Not `Common.withinStateCap` (Local Government
+/-- The state cap (Alcoholic Beverage Code §§ 11.38(a), 61.36(a)): city fees "may
+not exceed one-half the statutory fee provided in this code as of August 31,
+2021"; `stateFee` is that fee. Not `Common.withinStateCap` (Local Government
 Code § 54.001(b)'s fine ceilings): this is the Alcoholic Beverage Code's fee cap. -/
 def withinHalfFeeCap (stateFee fee : Cents) : Bool := 2 * fee ≤ stateFee
 
@@ -468,8 +469,17 @@ theorem cpi_on_half_fee_would_breach_cap :
     withinHalfFeeCap (dollars 1_000) (cityFee (dollars 1_000)) = true ∧
     withinHalfFeeCap (dollars 1_000) (cpiAdjust (cityFee (dollars 1_000)) 200) = false := by decide
 
-theorem city_fee_within_cap (s : Nat) : withinHalfFeeCap s (cityFee s) = true := by
-  unfold withinHalfFeeCap cityFee; exact decide_eq_true (show 2 * (s / 2) ≤ s by omega)
+/-- The city's half fee is within the cap when the state fee it halves is no more
+than the statutory fee of August 31, 2021 (in particular when it is that fee). -/
+theorem city_fee_within_cap (current statutory2021 : Nat) (h : current ≤ statutory2021) :
+    withinHalfFeeCap statutory2021 (cityFee current) = true := by
+  unfold withinHalfFeeCap cityFee
+  exact decide_eq_true (show 2 * (current / 2) ≤ statutory2021 by omega)
+
+/-- If the state fee now charged is above the statutory fee of August 31, 2021,
+half of it is above the cap: a $1,200 fee against a $1,000 statutory fee. -/
+theorem city_fee_above_2021_cap :
+    withinHalfFeeCap (dollars 1_000) (cityFee (dollars 1_200)) = false := by decide
 
 /-! ## §§ 3-19 to 3-21: receipt, posting, payment before sale -/
 

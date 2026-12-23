@@ -446,7 +446,7 @@ and its supply used exclusively". -/
 def mustUsePublicWater (satisfactory : Bool) (feetFromBoundary : Nat) : Bool :=
   satisfactory && feetFromBoundary ≤ 300
 
-/-- § 29-97(a): gallons a day per lot: "150 ... for manufactured homes; 100 ...
+/-- § 29-97(a): gallons a day per lot: "150 ... for manufactured homes ...; 100 ...
 for recreational vehicles connected to the park's utilities; and 75 ... for
 dependent recreational vehicles"; a lot for several uses is "based on the type
 of vehicle requiring the greatest amount". Self-contained vehicles not connected

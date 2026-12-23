@@ -351,9 +351,9 @@ structure Vending where
   dispensesTcs : Bool
   deriving DecidableEq, Repr
 
-/-- § 20-200 "Controlled location vending machine ... (1) Dispenses only non-TCS
-packaged food". So a well-formed controlled-location or listed machine
-dispenses no TCS food. -/
+/-- § 20-200 "Controlled location vending machine ... (1) Dispenses only
+non-time/temperature controlled for safety (non-TCS) packaged food". So a
+well-formed controlled-location or listed machine dispenses no TCS food. -/
 def wellFormed (v : Vending) : Bool := !(v.controlledLocation || v.listedNonTcsOnly) || !v.dispensesTcs
 
 /-- § 20-216: exempt from §§ 20-214(b) and 20-215. -/
@@ -437,7 +437,7 @@ theorem one_day_grace :
 /-- A farmers market renewal on the expiration date is late; a food dealer's is not. -/
 example : marketRenewalOnTime 0 = false ∧ renewalOnTime 0 false = true := by decide
 
-/-- For every well-formed § 20-216 machine, the "which do not dispense any TCS
+/-- For every well-formed § 20-216 machine, the "which do not dispense any ... (TCS)
 foods" qualifier is met: it excludes nothing. -/
 theorem section_20_216_machines_all_non_tcs (v : Vending) (hw : wellFormed v = true)
     (he : exempt20_216 v = true) : healthNumberRequired v = false := by

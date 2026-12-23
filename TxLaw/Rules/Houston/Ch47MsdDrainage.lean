@@ -46,7 +46,7 @@ What the text leaves open, each stated as a theorem:
 * **Calendar days, then business days.** § 47-825(c): appeal "no later than 15
   days" after the notice; § 47-826(a): record review "no later than 15 business
   days". The same number counts differently (`appeal_units_differ`).
-* **Two sections numbered 47-826.** § 47-826 "Record review", then "Sec.
+* **Two sections numbered 47-826.** § 47-826 "Record review", then "Secs.
   47-826—47-840. Reserved" (`duplicate_826`).
 * **The rate freeze has run.** § 47-823: no increase "for a minimum of ten years
   from April 6, 2011"; after April 6, 2021 the remaining limit is the two-thirds

@@ -2939,7 +2939,8 @@ chapter,label,heading,status,file,reason,note
 34,34-4,Authority of peace officers while under the influence of alcohol,covered,Ch34PoliceFire.lean,,
 34,34-21,Created; general duties,skipped,,administrative,
 34,34-22,Chief of police generally,skipped,,administrative,
-34,34-23,Administrative rules and regulations,skipped,,administrative,"parsed text also contains § 34-24, which has no label in Gen"
+34,34-23,Administrative rules and regulations,skipped,,administrative,
+34,34-24,Absence or disability of chief of police,skipped,,administrative,the chief names an assistant chief to act in his absence
 34,34-25,Temporary officers and police re­ serve force,covered,Ch34PoliceFire.lean,,
 34,34-26,Pension system,skipped,,incorporates-other-code,
 34,34-27,Refusing to assist police,covered,Ch34PoliceFire.lean,,
@@ -3026,10 +3027,13 @@ chapter,label,heading,status,file,reason,note
 36,36-24,President,covered,Ch36PublicCharities.lean,,
 36,36-25,Secretary,skipped,,administrative,secretary
 36,36-26,General powers and duties,covered,Ch36PublicCharities.lean,,
+36,36-27,Bylaws; authority relative to em­ ployees and agents,covered,Ch36PublicCharities.lean,,
 36,36-28,"Control and management of chari­ table, benevolent, etc., funds",covered,Ch36PublicCharities.lean,,
+36,36-29,Payments and disbursements,covered,Ch36PublicCharities.lean,,
 36,36-30,Records to be kept,skipped,,administrative,records
 36,36-31,Legal department to be legal advisor,skipped,,administrative,legal advisor
 36,36-46,"Composition; permitted use of funds, etc",covered,Ch36PublicCharities.lean,,
+36,36-47,General powers and liability of board of public trusts in adminis­ tering property,covered,Ch36PublicCharities.lean,,
 36,36-48,Conveyance of property,covered,Ch36PublicCharities.lean,,
 36,36-49,Liens and encumbrances,covered,Ch36PublicCharities.lean,,
 36,36-50,Payments and disbursements,covered,Ch36PublicCharities.lean,,
@@ -3125,6 +3129,7 @@ chapter,label,heading,status,file,reason,note
 38,38-21,Blowing whistle,covered,Ch38Railroads.lean,,
 38,38-22,Restrictions on switching,covered,Ch38Railroads.lean,,
 38,38-23,Jumping on and off or clinging to train while in motion,covered,Ch38Railroads.lean,,
+38,38-24,City authorized to participate in certain costs relating to street and railroad intersections,skipped,,administrative,"council decides the city's share of crossing costs, crossing by crossing"
 39,39-1,Definitions,covered,Ch39SolidWaste.lean,,
 39,39-2,Disturbing or removing contents of containers,covered,Ch39SolidWaste.lean,,
 39,39-3,Littering generally,covered,Ch39SolidWaste.lean,,
@@ -3237,6 +3242,7 @@ chapter,label,heading,status,file,reason,note
 40,40-46,Removal of work done without permit,covered,Ch40StreetWork.lean,,
 40,40-47,Appeal from orders or decisions of director,covered,Ch40StreetWork.lean,,
 40,40-48,Responsibility for violations,covered,Ch40StreetWork.lean,,
+40,40-55,Required,covered,Ch40StreetWork.lean,,
 40,40-56,Application and accompanying documents generally,covered,Ch40StreetWork.lean,,
 40,40-57,Application when work limited to construction of curbs and gut­ ters,covered,Ch40StreetWork.lean,,
 40,40-58,Style and numbering of applica­ tion,skipped,,administrative,

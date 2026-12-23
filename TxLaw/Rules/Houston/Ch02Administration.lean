@@ -745,9 +745,10 @@ city of an indemnity satisfactory to the city together with an affidavit
 satisfactory to the city". -/
 def replacementBondOk (indemnity affidavit : Bool) : Bool := indemnity && affidavit
 
-/-- § 2-265(b): fees are "assessed only once" for bonds or coupons of the same
-series requested at the same time, and once "for each separate request ... from
-different bond series". A replacement: (request number, bond series). -/
+/-- § 2-265(b): the owner is "assessed the applicable fees only once" for bonds or
+coupons of the same series requested at the same time, and once "for each separate
+request ... from different bond series". A replacement: (request number, bond
+series). -/
 def replacementFeeCount (items : List (Nat × Nat)) : Nat := items.eraseDups.length
 
 /-- Three bonds of series 7 in one request and one of series 9: two fees. A

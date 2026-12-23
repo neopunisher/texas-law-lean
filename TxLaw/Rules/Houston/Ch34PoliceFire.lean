@@ -94,9 +94,8 @@ Not modelled: the creation of the departments and their divisions and the
 duties of their officers (§§ 34-21 to 34-23, 34-46 to 34-51, 34-53 to 34-57);
 the pension statute adopted by reference (§ 34-26); disposal of property by
 state law (§§ 34-171 to 34-173); the program's application terms beyond its
-monitoring limits (§§ 34-203 to 34-206); the heading-only § 34-63. The parsed
-text runs § 34-24 into § 34-23, so § 34-24 is not separately labelled. A
-reading aid, not legal advice.
+monitoring limits (§§ 34-203 to 34-206); the heading-only § 34-63; § 34-24,
+whose heading the scan prints as "See. 34-24". A reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch34PoliceFire

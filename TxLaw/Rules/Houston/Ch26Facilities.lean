@@ -20,18 +20,18 @@ services (Article X, §§ 26-641 to 26-666).
 
 Findings, each stated as a theorem:
 
-* **A fee tier for a boot the article forbids.** § 26-662(3) caps the boot fee at
-  $25 when the operator failed to "(iii) properly display a parking fee receipt
-  on the vehicle dashboard upon display of such receipt by the vehicle operator to
-  the vehicle immobilization service". But § 26-644(b)(5) makes it unlawful to boot
-  "for any reason ... other than non-payment", and § 26-617(e) treats "Failing to
-  display a receipt" and "Non-payment of parking fees" as different things. Read
-  that way, booting for a receipt that was bought but not shown is unlawful, so
-  the $25 tier only ever prices an unlawful boot (`display_tier_prices_unlawful_boot`).
-  Read with § 26-616(b)(3) ("Paper receipts must be displayed on dashboard"), a
-  missing receipt is apparent non-payment, booting is lawful, and the $25 cap
-  applies when the receipt turns up (`apparent_nonpayment_reading`). Both are
-  modelled.
+* **A fee tier for a boot the article forbids.** § 26-662(3) caps the boot fee at $25
+  when the operator failed to "(iii) properly display a parking fee receipt on the
+  vehicle dashboard upon display of such receipt by the vehicle operator to the
+  vehicle operator [sic] to the vehicle immobilization service". But § 26-644(b)(5)
+  makes it unlawful to boot "for any reason ... other than non-payment", and
+  § 26-617(e) treats "Failing to display a receipt" and "Non-payment of parking
+  fees" as different things. Read that way, booting for a receipt that was bought but not
+  shown is unlawful, so the $25 tier only ever prices an unlawful boot
+  (`display_tier_prices_unlawful_boot`). Read with § 26-616(b)(3) ("Paper receipts
+  must be displayed on dashboard"), a missing receipt is apparent non-payment,
+  booting is lawful, and the $25 cap applies when the receipt turns up
+  (`apparent_nonpayment_reading`). Both are modelled.
 * **An empty item.** § 26-616(b) lists "(4) Notice to See receipt for expiration
   time and; No in-and-out privileges if applicable. (5)" — item (5) has no text
   (`item_5_is_empty`).

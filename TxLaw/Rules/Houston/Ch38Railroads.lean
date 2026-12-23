@@ -71,15 +71,15 @@ call for the same permanent materials (`category_overlap_harmless`); every
 street falls in some category (`every_street_categorized`).
 
 Choices, each marked "**A choice:**" where made: "between the hours of A and B"
-includes both ends; "15 full days from the date of passage" leaves the day of
+includes both ends; "15 full days from the date of the passage" leaves the day of
 passage and fifteen whole days before the hearing day.
 
 Not modelled: the identity of each named stretch of track in § 38-19 beyond
 the ones that overlap § 38-19.1 (they are inputs: a stretch carries its
 limit); whether something is "reasonable", "necessary" or "satisfactory to
 the city engineer" (Bool inputs); the indemnity and reservation clauses of
-§ 38-6(c), (d), (g), (j)–(l); § 38-24, which the source prints inside § 38-23
-and the parsed code does not list. A reading aid, not legal advice.
+§ 38-6(c), (d), (g), (j)–(l); § 38-24, whose heading the scan prints as
+"See. 38-24". A reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch38Railroads

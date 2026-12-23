@@ -32,7 +32,7 @@ What the text leaves open or gets wrong, each stated as a theorem:
 * **§ 26-95's defense is the exception again.** The section excepts "the act of
   loading or unloading" and then makes the same thing a defense; the defense
   never changes the outcome (`section_26_95_defense_is_redundant`).
-* **"Parked legally and unattended for more than 48 hours"** (§ 26-6(c)(2))
+* **"Parked legally and has been unattended for more than 48 hours"** (§ 26-6(c)(2))
   cannot describe a vehicle on a city street that its owner knowingly left
   there, because after 24 hours § 26-93 makes it illegal
   (`legal_48_hours_needs_unknowing_owner`). The clause still reaches a vehicle

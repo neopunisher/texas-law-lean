@@ -37,7 +37,7 @@ What the text leaves open, each stated as a theorem:
   a respondent is § 17-31(g) (`joined_respondent_notice_misdirected`).
 * **Receipt or mailing?** § 17-32(a) counts the answer's ten days "after
   receipt of the notice", but § 17-77(c) says time "begin[s] to run at the
-  time the required notice ... is deposited in a United States postal
+  time the required notice ... is ... deposited in a United States postal
   receptacle", adding three days (§ 17-77(b)). Mail that takes five days makes
   the answer due on day 15 or day 13 after mailing (`answer_due_readings`).
 * **The bona fide purchaser's two tests.** § 17-43 protects a purchaser

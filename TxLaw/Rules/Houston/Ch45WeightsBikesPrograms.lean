@@ -515,7 +515,7 @@ theorem axle_tolerance_two_readings :
     unloadAxleGrossReading .low 23_000 = false ∧ unloadAxleOwnReading .low 23_000 = true := by
   decide
 
-/-- A 20,500-lb axle: an offense (the limit "includes all enforcement tolerances"),
+/-- A 20,500-lb axle: an offense (the limit is "including all enforcement tolerances"),
 yet no unload order on either reading. -/
 theorem offense_without_unload_order :
     axleOverweight .low 20_500 = true ∧ unloadAxleGrossReading .low 20_500 = false ∧

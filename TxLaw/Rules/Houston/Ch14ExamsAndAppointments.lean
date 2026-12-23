@@ -35,7 +35,7 @@ What the text leaves open, each stated as a theorem:
   window runs to the next Friday and the appeal window to Wednesday, so an
   examinee who looks on Thursday, as § 14-91 allows, can no longer appeal what
   he finds (`review_outlasts_appeal`).
-* **"The number prescribed in subsection (a)".** § 14-111(d) and (e) speak of
+* **"The necessary number prescribed in subsection (a)".** § 14-111(d) and (e) speak of
   "the necessary number prescribed in subsection (a)"; subsection (a) says only
   that the director "shall certify ... the list of eligibles" and prescribes no
   number. How many names are certified depends on a number the text does not
@@ -108,8 +108,8 @@ allocated." -/
 def paidUnderProperTitle (payTitle allocatedTitle : String) : Bool := payTitle == allocatedTitle
 
 /-- § 14-72: when a compensation plan takes effect, pay "lower than the minimum
-for that classification shall ... be increased to an amount equal to the
-minimum"; pay above the maximum is "considered individually" (left as is here).
+for that classification shall have their salary or wage increased to an amount
+equal to the minimum"; pay above the maximum is "considered individually" (left as is here).
 Cents per hour. -/
 def adjustedPay (pay minimum : Cents) : Cents := max pay minimum
 

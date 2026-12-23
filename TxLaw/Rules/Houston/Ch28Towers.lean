@@ -16,7 +16,7 @@ What the text leaves open, each stated as a theorem:
 
 * **Exemption (4) adds almost nothing.** § 28-523(2) exempts every tower
   "less than 60 feet"; (4) exempts a rooftop tower not exceeding "60 feet or
-  the height of the building, whichever is less". The only tower (4) reaches
+  the height of the building ..., whichever is less". The only tower (4) reaches
   that (2) does not is a rooftop tower exactly 60 feet tall on a building at
   least 60 feet tall (`rooftop_exemption_adds_only_sixty`).
 * **The site sign can come down before protests close.** § 28-531(b) requires
@@ -120,7 +120,7 @@ def locationOk (s : Site) : Bool :=
 
 /-! ## 3. Site requirements: §§ 28-525 to 28-529, 28-538 -/
 
-/-- § 28-526: security fence "not less than eight feet", gaps not "larger than
+/-- § 28-526: security fence "shall not be less than eight feet in height", gaps not "larger than
 four inches"; existing sites with fences "at least six feet" excused. -/
 def securityFenceOk (heightIn gapIn : Nat) (existingSite : Bool) : Bool :=
   (96 ≤ heightIn && gapIn ≤ 4) || (existingSite && 72 ≤ heightIn)

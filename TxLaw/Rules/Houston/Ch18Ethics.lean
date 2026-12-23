@@ -516,7 +516,7 @@ def postingDue (received : Day) : Day := plusBusinessDays noHolidays received 2
 
 /-! ### Art. I -/
 
-/-- Every "contract" is over $50,000, so "a contract of any value" adds nothing:
+/-- Every "contract" is over $50,000, so "any contract of any value" adds nothing:
 a $10,000 agreement is never a contract. -/
 theorem any_value_is_over_fifty_thousand (v : Cents) (h : isContract v = true) : dollars 50_000 < v := by
   simpa [isContract] using h
