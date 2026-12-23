@@ -860,6 +860,13 @@
   "module": "TxLaw.Rules.HS.AdministrativePenaltyAmountTemplate",
   "assumed":
   "A 30-day period, extended from the 30th day like \"within 30 days\" (`deadline`), not the 31st-day reading (`before31stExtended`)."},
+ {"sections": [["PE", "30.05"]],
+  "question":
+  "§ 30.05(f) applies where the basis on which entry was forbidden 'is that entry with a handgun was forbidden'. Does it apply where all firearms were forbidden?",
+  "name": "TxLaw.Rules.PE.CriminalTrespass.CaseLaw.firearmBanAndLicense",
+  "module": "TxLaw.Rules.PE.CriminalTrespass",
+  "assumed":
+  "Yes: a ban on firearms forbids entry with a handgun (`defenseF`). The case law has not been searched for this block."},
  {"sections": [["BC", "302.001"]],
   "question":
   "Before 1 September 2025, was a sales text message \"a telephone call a seller or salesperson initiates\"?",
@@ -6968,6 +6975,14 @@
   "module": "TxLaw.Rules.NR.RailroadCommissionPenalties",
   "assumed":
   "Only the pipeline-safety violations; the others are added uncapped under (b)(1) (`S0531.seriesMax`)."},
+ {"sections": [["PE", "37.09"]],
+  "question":
+  "§ 37.09(b) says the section does not apply if the record, document or thing 'concealed' is privileged or work product. Does it also cover one that was altered or destroyed, or take away other offenses in the same facts?",
+  "name":
+  "TxLaw.Rules.PE.TamperingWithEvidence.CaseLaw.destroyedPrivilegedThing",
+  "module": "TxLaw.Rules.PE.TamperingWithEvidence",
+  "assumed":
+  "No: only a concealed thing, and only as to that thing (`privilegeApplies`). The case law has not been searched for this block."},
  {"sections": [["AL", "106.071"]],
   "question":
   "§ 106.071(f)(1) counts a Title 3 adjudication for \"conduct described by this section\" and (f)(2) a deferred order \"for an offense alleged under this section\", but § 106.071 itself describes no conduct and creates no offense. Do these reach every offense to which the section applies under (a) (§§ 106.02, 106.025, 106.04, 106.05, 106.07)?",

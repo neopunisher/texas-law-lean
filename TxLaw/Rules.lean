@@ -284,11 +284,14 @@ import TxLaw.Rules.PE.AssaultGrading
 import TxLaw.Rules.PE.CapitalMurder
 import TxLaw.Rules.PE.ChallengedOffenses
 import TxLaw.Rules.PE.CriminalMischief
+import TxLaw.Rules.PE.CriminalTrespass
 import TxLaw.Rules.PE.CulpabilityAndParties
+import TxLaw.Rules.PE.DisorderlyConduct
 import TxLaw.Rules.PE.DwiGrading
 import TxLaw.Rules.PE.Escape
 import TxLaw.Rules.PE.EvadingArrest
 import TxLaw.Rules.PE.FailureToIdentify
+import TxLaw.Rules.PE.FalseReport
 import TxLaw.Rules.PE.HinderingApprehension
 import TxLaw.Rules.PE.IdentityAndCardFraud
 import TxLaw.Rules.PE.InsanityDefense
@@ -300,6 +303,7 @@ import TxLaw.Rules.PE.ResistingArrest
 import TxLaw.Rules.PE.RobberyAndBurglary
 import TxLaw.Rules.PE.SelfDefense
 import TxLaw.Rules.PE.SexualOffenses
+import TxLaw.Rules.PE.TamperingWithEvidence
 import TxLaw.Rules.PE.TheftOfServiceAndMisapplication
 import TxLaw.Rules.PE.UnlawfulCarryingWeapons
 import TxLaw.Rules.PE.UnlawfulRestraint

@@ -541,6 +541,11 @@
    "TxLaw.Rules.WA.WaterRightNonuseCancellation.CaseLaw.startOnDeadlineDay_settled",
    "module": "TxLaw.Rules.WA.WaterRightNonuseCancellation"},
   {"question":
+   "TxLaw.Rules.PE.TamperingWithEvidence.CaseLaw.destroyedPrivilegedThing",
+   "name":
+   "TxLaw.Rules.PE.TamperingWithEvidence.CaseLaw.destroyedPrivilegedThing_settled",
+   "module": "TxLaw.Rules.PE.TamperingWithEvidence"},
+  {"question":
    "TxLaw.Rules.CR.CriminalLimitations.CaseLaw.realPropertyTheftApart",
    "name":
    "TxLaw.Rules.CR.CriminalLimitations.CaseLaw.realPropertyTheftApart_settled",
@@ -4760,6 +4765,10 @@
    "name":
    "TxLaw.Rules.PE.AssaultGrading.CaseLaw.exhibitingIsUsingInB1_settled",
    "module": "TxLaw.Rules.PE.AssaultGrading"},
+  {"question": "TxLaw.Rules.PE.CriminalTrespass.CaseLaw.firearmBanAndLicense",
+   "name":
+   "TxLaw.Rules.PE.CriminalTrespass.CaseLaw.firearmBanAndLicense_settled",
+   "module": "TxLaw.Rules.PE.CriminalTrespass"},
   {"question":
    "TxLaw.Rules.BC.TelephoneSolicitation.CaseLaw.whatIsChargedForThatCall",
    "name":
