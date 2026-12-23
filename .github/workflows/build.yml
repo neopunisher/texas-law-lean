@@ -5,6 +5,12 @@ name: lake build
 # Houston, Harris County and the case harness). The kernel rechecks them all
 # from the committed Lean files.
 #
+# After the build, tools/ci/Axioms.lean walks every constant in a TxLaw module
+# and fails if one reaches an axiom other than propext, Classical.choice or
+# Quot.sound (so no stray `sorry`, `axiom` or `native_decide`). The only
+# `sorry` allowed is a `theorem q_settled : Settled q := sorry` stub, which the
+# audit skips. gates.yml runs the cheap textual version of the same rules first.
+#
 # What it does not check:
 #   - cases/*/Case.lean, which are outside the Lake library (tools/case.py
 #     compiles them);
@@ -51,3 +57,17 @@ jobs:
         with:
           auto-config: false
           build: true
+
+      - name: Axiom audit
+        run: |
+          lake env lean tools/ci/Axioms.lean 2>&1 | tee axioms.log
+          ! grep -q "error" axioms.log
+
+      - name: Audit summary
+        if: success()
+        run: |
+          {
+            echo "### lake build and axiom audit: passed"
+            echo ""
+            grep -E "axiom audit|axioms reached" axioms.log | sed 's/^[^ ]* info: //'
+          } >> "$GITHUB_STEP_SUMMARY"
