@@ -3890,6 +3890,12 @@
   "module": "TxLaw.Rules.PE.TheftOfServiceAndMisapplication",
   "assumed":
   "No: (b)(5) alone reaches it (`Reading.excludesRentToOwn` in the worked cases); `Reading.includesRentToOwn` is kept as the other reading."},
+ {"sections": [["PE", "49.02"], ["PE", "12.43"]],
+  "question":
+  "§ 12.43(c) reaches an offense 'punishable as a Class C misdemeanor under Section 42.01 or 49.02'. Does it reach a person under 21, whom § 49.02(e) punishes as under Alcoholic Beverage Code § 106.071?",
+  "name": "TxLaw.Rules.PE.PublicIntoxication.CaseLaw.repeatMinor",
+  "module": "TxLaw.Rules.PE.PublicIntoxication",
+  "assumed": "No: such a person is punished under (e) only (`result`)."},
  {"sections": [["TN", "521.457"], ["TN", "521.341"]],
   "question":
   "In § 521.457(d), does 'other than an offense under Section 521.341' name the offense prosecuted (so it never applies, § 521.341 defining no offense) or the offense behind the order, so that no order resulting from a conviction for a § 521.341 offense, including a revocation, supports the notice defense?",

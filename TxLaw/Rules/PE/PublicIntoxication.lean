@@ -11,9 +11,12 @@ Alcoholic Beverage Code § 106.071, taken from `AL.MinorAlcoholOffenses`.
 been previously convicted at least twice of an offense to which this section
 applies", a list of Alcoholic Beverage Code sections that does not include
 § 49.02. So, on the reading taken here, earlier public intoxication convictions
-never raise it (`CaseLaw.priorPublicIntoxication`).
+never raise a minor's range (`CaseLaw.priorPublicIntoxication`). An adult is
+different: § 12.43(c) raises the punishment after three recent convictions under
+§ 49.02 or § 42.01.
 
-**Modelled.** (a), (a-1), (b), (c) and (e), with "intoxicated" from § 49.01(2).
+**Modelled.** (a), (a-1), (b), (c) and (e), with "intoxicated" from § 49.01(2)
+and the repeat rule of § 12.43(c) for an adult.
 
 **Not modelled.** Whether a place is public or a degree of intoxication
 endangers (findings); (d), which concerns the verdict at a § 49.04 trial;
@@ -44,6 +47,11 @@ structure Facts where
   medicalTreatment : Bool := false
   /-- Age in whole years when the offense was committed. (e) -/
   ageAtOffense : Nat
+  /-- The day of the offense. -/
+  on : Day := date 2026 1 1
+  /-- The days of the earlier offenses under § 42.01 or § 49.02 of which the
+  person "has been before convicted". § 12.43(c) -/
+  priorOffenseDays : List Day := []
   /-- The defendant as § 106.071 asks, when under 21 at the offense. -/
   minorRecord : Defendant := { ageAtTrial := ageAtOffense }
   deriving Repr
@@ -62,23 +70,34 @@ inductive Result where
   | defense
   /-- (c): a Class C misdemeanor. -/
   | classC
+  /-- § 12.43(c): a Class C offense "punished by" a fine to $2,000, confinement to
+  180 days, or both. -/
+  | classCRepeat
   /-- (e): "punishable in the same manner as if the minor committed an offense to
   which Section 106.071, Alcoholic Beverage Code, applies". -/
   | asMinor (r : Range)
   deriving DecidableEq, Repr
 
-/-- § 49.02. -/
+/-- § 12.43(c): convicted "three times" before, "and each prior offense was
+committed in the 24 months preceding" this one. -/
+def repeatOffender (f : Facts) : Bool :=
+  decide (3 ≤ (f.priorOffenseDays.filter fun d =>
+    decide (d < f.on) && decide (f.on ≤ plusMonths d 24)).length)
+
+/-- § 49.02, with § 12.43(c). **A choice:** (c) is not applied to a person under
+21, who is punished under (e); see `CaseLaw.repeatMinor`. -/
 def result (f : Facts) : Result :=
   if !a f then .noOffense
   else if f.medicalTreatment then .defense
   else if f.ageAtOffense < 21 then .asMinor (b071 f.minorRecord)
+  else if repeatOffender f then .classCRepeat
   else .classC
 
 /-! ## Statements and proofs -/
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
-  [(.PE, "49.02"), (.PE, "49.01"), (.AL, "106.071"), (.AL, "106.01"), (.AL, "106.115"), (.PE, "12.23")]
+  [(.PE, "49.02"), (.PE, "49.01"), (.AL, "106.071"), (.AL, "106.01"), (.AL, "106.115"), (.PE, "12.23"), (.PE, "12.43")]
 
 #guard citesExist cites
 
@@ -93,6 +112,16 @@ theorem harmless_is_no_offense (f : Facts) (h : f.mayEndanger = false) :
   simp [result, a, h]
 
 example : result { inPublicPlace := true, ageAtOffense := 30 } = .classC := by decide
+/-- Three convictions within two years raise an adult's punishment; an older one
+does not count. -/
+example : result {
+    inPublicPlace := true, ageAtOffense := 30, on := date 2026 6 1,
+    priorOffenseDays := [date 2025 1 1, date 2025 6 1, date 2026 1 1] }
+    = .classCRepeat := by decide
+example : result {
+    inPublicPlace := true, ageAtOffense := 30, on := date 2026 6 1,
+    priorOffenseDays := [date 2023 1 1, date 2025 6 1, date 2026 1 1] }
+    = .classC := by decide
 /-- 0.10 with normal faculties is still intoxicated. -/
 example : result {
     inPublicPlace := true, lostNormalUse := false, alcoholConcentration := 100,
@@ -131,6 +160,16 @@ def priorPublicIntoxication : OpenQuestion where
     count (`result`)."
 
 theorem priorPublicIntoxication_settled : Settled priorPublicIntoxication := sorry
+
+/-- `result` for a repeat offender under 21. -/
+def repeatMinor : OpenQuestion where
+  sections := [(.PE, "49.02"), (.PE, "12.43")]
+  question := "§ 12.43(c) reaches an offense 'punishable as a Class C misdemeanor under Section \
+    42.01 or 49.02'. Does it reach a person under 21, whom § 49.02(e) punishes as under \
+    Alcoholic Beverage Code § 106.071?"
+  assumed := "No: such a person is punished under (e) only (`result`)."
+
+theorem repeatMinor_settled : Settled repeatMinor := sorry
 
 end CaseLaw
 

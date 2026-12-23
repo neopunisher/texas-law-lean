@@ -2553,6 +2553,9 @@
   {"question": "TxLaw.Rules.Houston.Ch11Alarms.CaseLaw.threeMonthCount",
    "name": "TxLaw.Rules.Houston.Ch11Alarms.CaseLaw.threeMonthCount_settled",
    "module": "TxLaw.Rules.Houston.Ch11Alarms"},
+  {"question": "TxLaw.Rules.PE.PublicIntoxication.CaseLaw.repeatMinor",
+   "name": "TxLaw.Rules.PE.PublicIntoxication.CaseLaw.repeatMinor_settled",
+   "module": "TxLaw.Rules.PE.PublicIntoxication"},
   {"question":
    "TxLaw.Rules.PE.TheftOfServiceAndMisapplication.CaseLaw.businessDayPeriodExtended",
    "name":
