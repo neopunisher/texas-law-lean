@@ -7,9 +7,9 @@ Generated 2026-12-23 by `python3 -I tools/open_work.py .` from the tools' output
 | Case results the rules do not reproduce | 1 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 29: 8 rewrote a block, 13 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 1,036 |
+| Open questions (`Settled` stubs), state law | 1,039 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 971 |
+| Interpretive choices marked "A choice", state law | 974 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2182 / 38 / 1 / 1410 / 7 |
 | Sections a rules block cites | 2,643 of 123,382 (2.1%) |
 
@@ -2540,7 +2540,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>NR.OilGasProceedsTiming</b> (8) — <code>TxLaw/Rules/NR/OilGasProceedsTiming.lean</code></summary>
+<details><summary><b>NR.OilGasProceedsTiming</b> (9) — <code>TxLaw/Rules/NR/OilGasProceedsTiming.lean</code></summary>
 
 - **titleDisputeScope** (NR 91.402): Does 'a dispute concerning the title' in § 91.402(b-1) cover only (b)(1)(A), or also a reasonable doubt as to clear title under (b)(1)(B)(ii) or a title-opinion requirement under (b)(1)(C)?
   - Assumed: Only (b)(1)(A) (`b_1` lifts the bar only when the ground relied on is `.A`).
@@ -2554,6 +2554,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **interestAfterGroundEnds** (NR 91.403, NR 91.402): Once a § 91.402(b) or (e) ground for withholding ends, does § 91.403(a) interest begin to run, and from when, given § 91.403(b) says (a) 'does not apply where payments are withheld or suspended ... because of the conditions enumerated'?
   - Assumed: Interest runs from the day the ground ends, or from the (a) deadline if later (`interestStart`), not never (`interestStartLiteral`).
   - Search: No opinion decides whether, or from when, § 91.403(a) interest runs once a § 91.402(b)/(e) ground ends. Concord Oil (966 S.W.2d 451, 461-63, Tex. 1998), Leavitt, Prize Energy (345 S.W.3d 537) and Gore Oil v. Roosth (158 S.W.3d 596) hold only that no interest is owed while a title dispute exists, …
+- **proceedsDueOnAWeekend** (NR 91.402): § 91.402(a) says proceeds are paid 'on or before' a day counted from the month of sale. If that day is a weekend or holiday, does Gov't Code § 311.014(b) allow payment on the next business day without interest?
+  - Assumed: Yes for `deadlineOn`; the interest rules still count from the unextended day. The case law has not been searched for this.
+  - Search: no Texas opinion in the slice cites these sections
 - **b1WhichGround** (NR 91.402): When a payment could be withheld under § 91.402(b) on several grounds at once, does (b-1)'s exception 'for a dispute concerning the title' turn on the ground the payor relied on, or on whether a title dispute exists at all?
   - Assumed: On the ground the payor relied on (`b_1 g relied`).
   - Search: No opinion on disk addresses (b-1), which took effect in 2021. The pre-2021 cases (Koopmann; Samson v. T.S. Reed, 521 S.W.3d 26; Samson v. Bordages, 9th Dist. 2022, applying a pre-(b-1) lease that contracted around §§ 91.401-.406) deal with contract claims under the earlier text, and none asks …
@@ -3945,8 +3948,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>TX.DelinquentTaxPenalty</b> (4) — <code>TxLaw/Rules/TX/DelinquentTaxPenalty.lean</code></summary>
+<details><summary><b>TX.DelinquentTaxPenalty</b> (5) — <code>TxLaw/Rules/TX/DelinquentTaxPenalty.lean</code></summary>
 
+- **noticeBeforeDelinquencyRolls** (TX 1.06, TX 33.01): § 33.01(e)(2) requires written notice before the date the tax becomes delinquent. When the day before that date is a weekend or holiday, does § 1.06 allow the notice on the next business day?
+  - Assumed: Yes (`e2On`).
+  - Search: no Texas opinion in the slice cites these sections
 - **deferredAfterEvent** (TX 31.02, TX 33.01): Does § 31.02(b) (and so § 33.01(f)) reach a tax that first becomes delinquent after the discharge or return under § 31.02(b)(1)-(3) that starts the 60 days, but on or before the 60th day?
   - Assumed: Yes: any tax delinquent on or before the 60th day is deferred (`s3301_f_deferred`); one first delinquent after the 60th day is not.
   - Search: No opinion interprets the military deferral in § 31.02(b) or § 33.01(f). The packet candidates cite § 31.02(a) only, for the February 1 delinquency date (Aldine ISD v. Ogg, Corpus Christi People's Baptist Church, and others). The Carrollton-Farmers Branch v. Edgewood footnote mentions § 31.02's …
@@ -4052,8 +4058,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>TX.PropertyTaxProtestDeadline</b> (4) — <code>TxLaw/Rules/TX/PropertyTaxProtestDeadline.lean</code></summary>
+<details><summary><b>TX.PropertyTaxProtestDeadline</b> (5) — <code>TxLaw/Rules/TX/PropertyTaxProtestDeadline.lean</code></summary>
 
+- **filingBeforeDelinquencyRolls** (TX 1.06, TX 41.44): § 41.44(c), (c-1) and (c-2) allow a filing made before the date the taxes become delinquent. When the day before that date is a weekend or holiday, does § 1.06 allow filing on the next business day?
+  - Assumed: Yes (`hearingOn`).
+  - Search: no Texas opinion in the slice cites these sections
 - **noValueNotice** (TX 41.44, TX 25.19): Under § 41.44(a)(1), when no notice under § 25.19 was delivered, is the deadline May 15?
   - Assumed: Yes: with no delivery date, 'whichever is later' leaves May 15 (`a1`).
   - Search: No opinion decides the (a)(1) deadline when no § 25.19 notice was delivered. Tymrak (Tex. 1993), Willacy County (Tex. 2018), Pastusek, Teel, Sowell and CIT Leasing describe the deadline only in general terms. The lack-of-notice cases (CIT Leasing, MAG-T, Industrial Communications, Vitol, Harris …
@@ -4321,7 +4330,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-971 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+974 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
@@ -4340,13 +4349,13 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 | `TxLaw/Rules/FI/ConsumerLoanRateBrackets.lean` | 10 |
 | `TxLaw/Rules/IN/ResidentialPropertyClaimAttorneyFees.lean` | 10 |
 | `TxLaw/Rules/LA/PaydayLawDeadlines.lean` | 10 |
+| `TxLaw/Rules/NR/OilGasProceedsTiming.lean` | 10 |
 | `TxLaw/Rules/SD/HospitalDistrictTaxRateTemplate.lean` | 10 |
 | `TxLaw/Rules/TN/PrimaFacieSpeedLimits.lean` | 10 |
 | `TxLaw/Rules/GV/PromptPaymentAct.lean` | 9 |
 | `TxLaw/Rules/GV/StateLongevityPay.lean` | 9 |
 | `TxLaw/Rules/LA/UnemploymentBenefitAmount.lean` | 9 |
 | `TxLaw/Rules/LG/MunicipalPlatShotClock.lean` | 9 |
-| `TxLaw/Rules/NR/OilGasProceedsTiming.lean` | 9 |
 | `TxLaw/Rules/OC/BingoOccasionsAndPrizes.lean` | 9 |
 | `TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean` | 9 |
 | `TxLaw/Rules/TX/FranchiseTaxThresholds.lean` | 9 |
@@ -4372,7 +4381,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: not fetched. Agency rules carry much of the detail statutes leave to them.
 - **Session laws**: 12,982 of 12,985 enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); not yet parsed or used. Missing: 88R HB02688F (not on the FTP site); 89R SB01778F (not on the FTP site); 83R HB04281F (not on the FTP site).
 - **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails on . 3 statute citations in the rules name no section. Not formalized.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 394 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 397 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
 - **Outside entities**: 10,005 places name a stub entity (the federal government, the Governor, other states, ...) whose meaning is not defined here (`results/entities/refs.csv`).
 - **Counties and cities**: 2 of 1,478 Texas counties and incorporated places are in Lean (Houston, Harris County); 1,458 have no recorded source yet. Most codes are on Municode, American Legal or eCode360, which close their sites to Claude, so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`).
 

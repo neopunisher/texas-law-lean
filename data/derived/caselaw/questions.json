@@ -13,6 +13,13 @@
   "module": "TxLaw.Rules.LG.ConsolidatedCourtCosts",
   "assumed":
   "Yes: Chapter 134 is law in effect on the date of conviction (`localFeeOn`). Bradshaw v. State (Tex. Crim. App. 2024) decides the point for the state fee of § 133.102 only, and reports an earlier court of appeals decision (Hayes v. State, Tyler 2021) applying the local fee only to offenses committed on or after January 1, 2020."},
+ {"sections": [["TX", "1.06"], ["TX", "33.01"]],
+  "question":
+  "§ 33.01(e)(2) requires written notice before the date the tax becomes delinquent. When the day before that date is a weekend or holiday, does § 1.06 allow the notice on the next business day?",
+  "name":
+  "TxLaw.Rules.TX.DelinquentTaxPenalty.CaseLaw.noticeBeforeDelinquencyRolls",
+  "module": "TxLaw.Rules.TX.DelinquentTaxPenalty",
+  "assumed": "Yes (`e2On`)."},
  {"sections": [["FA", "153.313"]],
   "question":
   "Under § 153.313(1), to what day are the \"14 days' written or telephonic notice preceding a designated weekend\" counted?",
@@ -530,6 +537,13 @@
   "module": "TxLaw.Rules.IN.PremiumTaxRatesAndPrepayment",
   "assumed":
   "The tier is applied afresh to each two-quarter aggregate, as if it were a year's receipts (`Prepay.amount222` via `Sec222_003.tax`)."},
+ {"sections": [["TX", "1.06"], ["TX", "41.44"]],
+  "question":
+  "§ 41.44(c), (c-1) and (c-2) allow a filing made before the date the taxes become delinquent. When the day before that date is a weekend or holiday, does § 1.06 allow filing on the next business day?",
+  "name":
+  "TxLaw.Rules.TX.PropertyTaxProtestDeadline.CaseLaw.filingBeforeDelinquencyRolls",
+  "module": "TxLaw.Rules.TX.PropertyTaxProtestDeadline",
+  "assumed": "Yes (`hearingOn`)."},
  {"sections": [["LG", "252.021"]],
   "question":
   "Houston Code § 47-164(9): 'Except as provided in subsection (5) above' – does '(5)' mean the delegation paragraph after (4)d. (development assistance contracts with an original developer whose default was only a missed deadline), or the extension grounds printed after the displaced label '(5)' inside item (4)b.?",
@@ -4320,6 +4334,13 @@
   "name": "TxLaw.Rules.OC.MetalRecyclingOffenses.CaseLaw.c5WhichDevice",
   "module": "TxLaw.Rules.OC.MetalRecyclingOffenses",
   "assumed": "Any explosive device, as the words say (`c_5`)."},
+ {"sections": [["NR", "91.402"]],
+  "question":
+  "§ 91.402(a) says proceeds are paid 'on or before' a day counted from the month of sale. If that day is a weekend or holiday, does Gov't Code § 311.014(b) allow payment on the next business day without interest?",
+  "name": "TxLaw.Rules.NR.OilGasProceedsTiming.CaseLaw.proceedsDueOnAWeekend",
+  "module": "TxLaw.Rules.NR.OilGasProceedsTiming",
+  "assumed":
+  "Yes for `deadlineOn`; the interest rules still count from the unextended day. The case law has not been searched for this."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 14-52: do the 30 days to grieve run from the occurrence or from when the grievant knew or should have known of it, whichever is later?",

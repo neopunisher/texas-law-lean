@@ -285,6 +285,11 @@
   {"question": "TxLaw.Rules.BO.EntityFilingFees.CaseLaw.revivalMonthCount",
    "name": "TxLaw.Rules.BO.EntityFilingFees.CaseLaw.revivalMonthCount_settled",
    "module": "TxLaw.Rules.BO.EntityFilingFees"},
+  {"question":
+   "TxLaw.Rules.TX.DelinquentTaxPenalty.CaseLaw.noticeBeforeDelinquencyRolls",
+   "name":
+   "TxLaw.Rules.TX.DelinquentTaxPenalty.CaseLaw.noticeBeforeDelinquencyRolls_settled",
+   "module": "TxLaw.Rules.TX.DelinquentTaxPenalty"},
   {"question": "TxLaw.Rules.OC.FireworksSalePeriods.CaseLaw.midnightOn",
    "name": "TxLaw.Rules.OC.FireworksSalePeriods.CaseLaw.midnightOn_settled",
    "module": "TxLaw.Rules.OC.FireworksSalePeriods"},
@@ -3480,6 +3485,11 @@
    "TxLaw.Rules.Houston.Ch10DeedAdjudication.CaseLaw.deedRestrictionDefinition_settled",
    "module": "TxLaw.Rules.Houston.Ch10DeedAdjudication"},
   {"question":
+   "TxLaw.Rules.NR.OilGasProceedsTiming.CaseLaw.proceedsDueOnAWeekend",
+   "name":
+   "TxLaw.Rules.NR.OilGasProceedsTiming.CaseLaw.proceedsDueOnAWeekend_settled",
+   "module": "TxLaw.Rules.NR.OilGasProceedsTiming"},
+  {"question":
    "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryMitigation",
    "name":
    "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryMitigation_settled",
@@ -4067,6 +4077,11 @@
    "name":
    "TxLaw.Rules.Houston.Ch29ParksAndSalesLots.CaseLaw.fountainsEach50_settled",
    "module": "TxLaw.Rules.Houston.Ch29ParksAndSalesLots"},
+  {"question":
+   "TxLaw.Rules.TX.PropertyTaxProtestDeadline.CaseLaw.filingBeforeDelinquencyRolls",
+   "name":
+   "TxLaw.Rules.TX.PropertyTaxProtestDeadline.CaseLaw.filingBeforeDelinquencyRolls_settled",
+   "module": "TxLaw.Rules.TX.PropertyTaxProtestDeadline"},
   {"question": "TxLaw.Rules.Houston.Ch01GeneralProvisions.CaseLaw.deferredInC",
    "name":
    "TxLaw.Rules.Houston.Ch01GeneralProvisions.CaseLaw.deferredInC_settled",

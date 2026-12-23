@@ -18,9 +18,12 @@ One thing the text leaves open is stated as a theorem, not settled quietly:
 which July 1 the second sentence of § 33.01(a) means (`which_july1`). Choices
 made to compute an answer are marked "**A choice:**" where they are made.
 
+§ 1.06 (a last day on a weekend, holiday or day the collector's office is closed)
+is applied by `totalDueOn` only, to the last day to pay, to § 31.02(b)'s 60th day
+and to § 33.01(e)(2)'s notice; the other functions take each day as written.
+
 Not modelled: how §§ 31.03 and 31.04 fix a different delinquency date (the
-month is taken as given); § 1.06 (a last day on a weekend, holiday or office
-closure); the expiry of § 31.02(a-1) on December 31, 2026; § 31.02(d)–(e)
+month is taken as given); the expiry of § 31.02(a-1) on December 31, 2026; § 31.02(d)–(e)
 (notice and abatement of suit; (d) says failure to give notice "does not affect
 eligibility", so notice is no condition here); § 31.02(g) (who counts as on
 active duty) and the date of the transfer out of state; the sentences of
@@ -549,7 +552,9 @@ example : (List.range 3).map (fun n => penaltyPct
     = [7, 7, 50] := by decide
 -- (d)(2) with notice under (e)(2): the 50 percent "does not apply", and (a) does on its own
 -- terms: 7 percent in March. Notice must come "before the date the tax becomes
--- delinquent", 1 February 2026: on 31 January it counts, on 1 February it is too late.
+-- delinquent", 1 February 2026: on 31 January it counts, on 1 February it is too late as
+-- § 33.01 reads alone. (31 January 2026 is a Saturday, so with § 1.06, `e2On`, notice on
+-- Monday 2 February still counts.)
 -- Without notice: 50.
 def over65 (notice : Option Day) : Facts :=
   { tax := 1_000_00, taxYear := 2025, paid := date 2026 3 10,
@@ -582,6 +587,46 @@ example : totalDue (reservist (date 2023 3 1) (taxYear := 2022)) = 1_000_00 := b
 -- deferred, so (a) and (c) apply as to anyone. Paid March 2033: 12 + 26 percent.
 example : regime (reservist (date 2033 3 15) (taxYear := 2030)) = .ordinary ∧
     totalDue (reservist (date 2033 3 15) (taxYear := 2030)) = 1_380_00 := by decide
+
+/-! ## Weekends, holidays and office closures (§ 1.06) -/
+
+/-- § 1.06: the last day a payment is timely. The day before the delinquency date,
+or the next business day when that is a weekend, a legal holiday or, for a tax
+payment, a day the collector's office is closed. `closed` marks the holidays and
+closures. -/
+def lastTimelyDay (closed : Holidays) (f : Facts) : Day :=
+  ((firstOf (delinquencyMonth f)).minus 1).rollPast fun d => isWeekend d || closed d
+
+/-- § 33.01(e)(2) with § 1.06: written notice given by the next business day after a
+weekend or holiday that was the last day before delinquency. **A choice:** giving
+that notice is an "act" § 1.06 reaches; see `CaseLaw.noticeBeforeDelinquencyRolls`.
+The collector's closures are for payments only (§ 1.06(1)(B)). -/
+def e2On (holiday : Holidays) (h : Homestead) (dq : Nat) : Bool :=
+  h.disqualifyingNotice.any
+    (· ≤ ((firstOf dq).minus 1).rollPast fun d => isWeekend d || holiday d)
+
+/-- `totalDue` with § 1.06. `holiday` marks legal holidays and `closed` the other days
+the collector's office is closed. A payment timely against the delinquency date, or
+against § 31.02(b)'s 60th day for a deferred tax, owes the tax alone. A timely (e)(2)
+notice takes the (d) penalty away. -/
+def totalDueOn (holiday closed : Holidays) (f : Facts) : Cents :=
+  let pay : Day → Day := fun d => d.rollPast fun x => isWeekend x || holiday x || closed x
+  let deferredInTime : Bool :=
+    match covered f with
+    | some sv => s3301_f_deferred f sv && (s3102_b sv).any (fun last => f.paid ≤ pay last)
+    | none => false
+  if f.paid ≤ lastTimelyDay (fun x => holiday x || closed x) f || deferredInTime then f.tax
+  else if e2On holiday f.homestead (delinquencyMonth f) then
+    totalDue { f with homestead := { f.homestead with
+                 disqualifyingNotice := some ((firstOf (delinquencyMonth f)).minus 1) } }
+  else totalDue f
+
+/-- January 31, 2027 is a Sunday: a 2026 tax paid on February 1 owes nothing more. -/
+example : totalDueOn noHolidays noHolidays
+    { tax := 1_000_00, taxYear := 2026, paid := date 2027 2 1 } = 1_000_00 := by decide
+example : totalDueOn noHolidays noHolidays
+      { tax := 1_000_00, taxYear := 2026, paid := date 2027 2 2 }
+    = totalDue { tax := 1_000_00, taxYear := 2026, paid := date 2027 2 2 } := by decide
 
 namespace CaseLaw
 
@@ -620,6 +665,16 @@ theorem whichJuly1_settled : Settled whichJuly1 := sorry
 theorem centRounding_settled : Settled centRounding := sorry
 theorem interestBase_settled : Settled interestBase := sorry
 theorem deferredAfterEvent_settled : Settled deferredAfterEvent := sorry
+
+/-- `e2On`. -/
+def noticeBeforeDelinquencyRolls : OpenQuestion where
+  sections := [(.TX, "1.06"), (.TX, "33.01")]
+  question := "§ 33.01(e)(2) requires written notice before the date the tax becomes \
+    delinquent. When the day before that date is a weekend or holiday, does § 1.06 allow the \
+    notice on the next business day?"
+  assumed := "Yes (`e2On`)."
+
+theorem noticeBeforeDelinquencyRolls_settled : Settled noticeBeforeDelinquencyRolls := sorry
 
 end CaseLaw
 

@@ -30,13 +30,16 @@ Things the text leaves open, stated rather than settled quietly:
   (`pooling_weeks_differs`).
 
 Not modelled: whether an unlawful employment practice occurred, or was
-intentional (taken as findings); the § 311.014(b) extension past a weekend or
-holiday (the deadlines here are the unextended last days); amendment and
+intentional (taken as findings); amendment and
 relation back (§ 21.201(e)–(f)); which calendar year is "current" for
 § 21.2585(e) (the two years' weekly headcounts are given as facts); how a
 reduction under (d) is split between compensatory and punitive damages (only
 the total is computed); § 21.258(c)'s two-year back-pay limit and offsets
 (back pay is taken as already awarded); attorney's fees (§ 21.259).
+Gov't Code § 311.014(b), which carries the last day of "any period" past a weekend
+or holiday, is applied by `s202aOn`, `s202a1On`, `s254On` and `s256On`; the other
+functions use the unextended last day.
+
 This is a reading aid, not legal advice.
 -/
 
@@ -521,6 +524,37 @@ example : s202b ⟨date 2025 6 30, [⟨.otherPractice, date 2025 1 1⟩]⟩ = []
 -- Complaint filed 15 June 2025: suit by 15 June 2027 is in time, 16 June is not.
 example : s256 (date 2025 6 15) (date 2027 6 15) = true ∧
     s256 (date 2025 6 15) (date 2027 6 16) = false := by decide
+
+/-! ## Weekends and holidays (Gov't Code § 311.014(b)) -/
+
+/-- The last day of a period, carried past a weekend or holiday. -/
+def extended (holiday : Holidays) (d : Day) : Day := d.rollPast fun x => isWeekend x || holiday x
+
+/-- `s202a` with § 311.014(b). -/
+def s202aOn (holiday : Holidays) (occurred filed : Day) : Bool :=
+  filed ≤ extended holiday (occurred.plus 180)
+
+/-- `s202a1` with § 311.014(b). -/
+def s202a1On (holiday : Holidays) (occurred filed : Day) : Bool :=
+  filed ≤ extended holiday (occurred.plus 300)
+
+/-- `s254` with § 311.014(b). -/
+def s254On (holiday : Holidays) (noticeReceived actionBrought : Day) : Bool :=
+  actionBrought ≤ extended holiday (noticeReceived.plus 60)
+
+/-- `s256` with § 311.014(b): the period ending on the second anniversary. -/
+def s256On (holiday : Holidays) (complaintFiled actionBrought : Day) : Bool :=
+  actionBrought ≤ extended holiday (secondAnniversary complaintFiled)
+
+/-- 13 June 2026 is a Saturday. -/
+example : s256 (date 2024 6 13) (date 2026 6 15) = false ∧
+    s256On noHolidays (date 2024 6 13) (date 2026 6 15) = true := by decide
+
+/-- An act of 1 June 2026: day 180 is Saturday 28 November, so Monday the 30th is in
+time. -/
+example : s202a (date 2026 6 1) (date 2026 11 30) = false ∧
+    s202aOn noHolidays (date 2026 6 1) (date 2026 11 30) = true ∧
+    s202aOn noHolidays (date 2026 6 1) (date 2026 12 1) = false := by decide
 
 /-! ### Questions for case law
 

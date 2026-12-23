@@ -25,8 +25,11 @@ delinquency date reaches (`delinquencyDate`, `c3_claim_and_finding_differ`).
 The no-notice case of (a)(1) (`a1`) is read on its plain words (May 15) and
 recorded as a cautious choice only. Choices are marked "**A choice:**".
 
-Not modelled: § 1.06 (a last day on a weekend or holiday moves to the next
-business day); how §§ 31.02–31.04 fix the delinquency date (taken as given);
+§ 1.06, which makes filing on the next business day timely when the last day is a
+weekend or holiday, is applied by `aOn` and `hearingOn`; the other functions use
+the days § 41.44 and the delinquency date give.
+
+Not modelled: how §§ 31.02–31.04 fix the delinquency date (taken as given);
 when the board approves the records under § 41.12 (taken as given); what
 "good cause" is (the board decides); the payment requirement of § 41.4115;
 the form the comptroller prescribes under (d); and the "untimely" half of (e)
@@ -475,6 +478,55 @@ example : hearing { year := 2025, filed := date 2025 5 16 } = .none := by decide
 -- A § 41.411 protest filed in December, before February 1 delinquency: heard under (c).
 example : hearing { year := 2025, filed := date 2025 12 1, under41411 := true } = .full := by decide
 
+/-! ## Weekends and holidays (§ 1.06) -/
+
+/-- § 1.06: the last day filing is timely under (a). When that day is "a Saturday,
+Sunday, or legal state or national holiday", the next regular business day. -/
+def lastDayToFile (holiday : Holidays) (f : Facts) : Day :=
+  (deadlineA f).rollPast fun d => isWeekend d || holiday d
+
+/-- (a) with § 1.06. -/
+def aOn (holiday : Holidays) (f : Facts) : Bool := decide (f.filed ≤ lastDayToFile holiday f)
+
+/-- § 1.06 for (c), (c-1) and (c-2): "prior to the date the taxes ... become
+delinquent", so the last day is the day before, carried past a weekend or holiday.
+**A choice:** § 1.06 reaches a day fixed by the delinquency date; see
+`CaseLaw.filingBeforeDelinquencyRolls`. -/
+def beforeDelinquencyOn (holiday : Holidays) (f : Facts) : Bool :=
+  decide (f.filed ≤
+    ((delinquencyDate f).minus 1).rollPast fun d => isWeekend d || holiday d)
+
+/-- (c-3), first sentence, with § 1.06 on its "not later than the 125th day". -/
+def c3On (holiday : Holidays) (f : Facts) : Bool :=
+  f.under41411 && decide (f.delinquency ≤ f.filed)
+    && decide (f.filed ≤
+      (f.claimedFirstNotice.plus 125).rollPast fun d => isWeekend d || holiday d)
+
+/-- `hearing` with § 1.06. (b)'s "before the appraisal review board approves the
+appraisal records" is an event, not a last day, and does not move. -/
+def hearingOn (holiday : Holidays) (f : Facts) : Hearing :=
+  if aOn holiday f
+      || (beforeDelinquencyOn holiday f
+        && (f.under41411
+          || (decide (deadlineA f < f.filed)
+              && ((decide (20 ≤ f.gulfDays) && f.gulfDeadlinePassed && c1Evidence f)
+                || (f.activeDutyAbroad && f.militaryId && f.deploymentOrder))))) then .full
+  else if hearing f = .full then .full
+  else if c3On holiday f then .taxBillOnly
+  else hearing f
+
+/-- **§ 1.06 never costs a full hearing.** -/
+theorem hearingOn_keeps_full (holiday : Holidays) (f : Facts) (h : hearing f = .full) :
+    hearingOn holiday f = .full := by
+  unfold hearingOn
+  simp [h]
+
+/-- May 15, 2027 is a Saturday: filing on Monday the 17th is timely. -/
+example : deadlineA { kind := .general, year := 2027, filed := date 2027 5 17 }
+      = date 2027 5 15 ∧
+    lastDayToFile noHolidays { kind := .general, year := 2027, filed := date 2027 5 17 }
+      = date 2027 5 17 := by decide
+
 /-! ### Questions for case law
 
 Each answer above that needed a choice, written as a question the courts
@@ -522,6 +574,16 @@ theorem specificOverGeneral_settled : Settled specificOverGeneral := sorry
 theorem postponedDateReach_settled : Settled postponedDateReach := sorry
 theorem noValueNotice_settled : Settled noValueNotice := sorry
 theorem landUseAfterApproval_settled : Settled landUseAfterApproval := sorry
+
+/-- `beforeDelinquencyOn`. -/
+def filingBeforeDelinquencyRolls : OpenQuestion where
+  sections := [(.TX, "1.06"), (.TX, "41.44")]
+  question := "§ 41.44(c), (c-1) and (c-2) allow a filing made before the date the taxes \
+    become delinquent. When the day before that date is a weekend or holiday, does § 1.06 \
+    allow filing on the next business day?"
+  assumed := "Yes (`hearingOn`)."
+
+theorem filingBeforeDelinquencyRolls_settled : Settled filingBeforeDelinquencyRolls := sorry
 
 end CaseLaw
 
