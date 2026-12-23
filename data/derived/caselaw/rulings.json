@@ -791,6 +791,9 @@
    "name":
    "TxLaw.Rules.CR.ReleaseBecauseOfDelay.CaseLaw.noJailIsFineOnly_settled",
    "module": "TxLaw.Rules.CR.ReleaseBecauseOfDelay"},
+  {"question": "TxLaw.Rules.BC.ImpliedWarranties.CaseLaw.asIsConspicuous",
+   "name": "TxLaw.Rules.BC.ImpliedWarranties.CaseLaw.asIsConspicuous_settled",
+   "module": "TxLaw.Rules.BC.ImpliedWarranties"},
   {"question":
    "TxLaw.Rules.WA.IrrigationAssessmentCollectionTemplate.CaseLaw.specialNoticeSameDay",
    "name":
@@ -4796,6 +4799,11 @@
   {"question": "TxLaw.Rules.Houston.Ch46Taxicabs.CaseLaw.cbdLesser",
    "name": "TxLaw.Rules.Houston.Ch46Taxicabs.CaseLaw.cbdLesser_settled",
    "module": "TxLaw.Rules.Houston.Ch46Taxicabs"},
+  {"question":
+   "TxLaw.Rules.PE.PublicIntoxication.CaseLaw.priorPublicIntoxication",
+   "name":
+   "TxLaw.Rules.PE.PublicIntoxication.CaseLaw.priorPublicIntoxication_settled",
+   "module": "TxLaw.Rules.PE.PublicIntoxication"},
   {"question": "TxLaw.Rules.LA.ChildLaborHours.CaseLaw.meaningOfDay",
    "name": "TxLaw.Rules.LA.ChildLaborHours.CaseLaw.meaningOfDay_settled",
    "module": "TxLaw.Rules.LA.ChildLaborHours"},
@@ -5167,6 +5175,10 @@
   {"question": "TxLaw.Rules.PE.DwiGrading.CaseLaw.withinTenYearsOf",
    "name": "TxLaw.Rules.PE.DwiGrading.CaseLaw.withinTenYearsOf_settled",
    "module": "TxLaw.Rules.PE.DwiGrading"},
+  {"question": "TxLaw.Rules.LA.WorkersCompRetaliation.CaseLaw.reportingInjury",
+   "name":
+   "TxLaw.Rules.LA.WorkersCompRetaliation.CaseLaw.reportingInjury_settled",
+   "module": "TxLaw.Rules.LA.WorkersCompRetaliation"},
   {"question": "TxLaw.Rules.Houston.Ch09Petroleum.CaseLaw.renumberedReferences",
    "name":
    "TxLaw.Rules.Houston.Ch09Petroleum.CaseLaw.renumberedReferences_settled",

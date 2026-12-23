@@ -7,11 +7,11 @@ Generated 2026-12-23 by `python3 -I tools/open_work.py .` from the tools' output
 | Case results the rules do not reproduce | 1 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 28: 7 rewrote a block, 13 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 988 |
+| Open questions (`Settled` stubs), state law | 991 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 941 |
+| Interpretive choices marked "A choice", state law | 944 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2182 / 38 / 1 / 1410 / 7 |
-| Sections a rules block cites | 2,564 of 123,382 (2.1%) |
+| Sections a rules block cites | 2,576 of 123,382 (2.1%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -350,6 +350,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **noticeWhenNothingDelivered** (BC 601.154): Must a merchant give the § 601.154(1) notice of whether it will "repossess or abandon any shipped or delivered goods" when no goods were shipped or delivered (a sale of services or of real property)?
   - Assumed: No: (1) is met when there are no such goods (`S154.n1`).
   - Search: The only candidates are the copies of Ferachi v. Cady. That memorandum opinion decided only that the Act did not apply. It does not discuss the § 601.154(1) repossess-or-abandon notice when no goods were shipped or delivered. No other on-disk opinion addresses it.
+
+</details>
+
+<details><summary><b>BC.ImpliedWarranties</b> (1) — <code>TxLaw/Rules/BC/ImpliedWarranties.lean</code></summary>
+
+- **asIsConspicuous** (BC 2.316): § 2.316(b) asks a written exclusion to be conspicuous; (c)(1), 'Notwithstanding Subsection (b)', excludes implied warranties by expressions like 'as is' and says nothing about conspicuousness. Must a written 'as is' clause be conspicuous?
+  - Assumed: No (`excludedByAsIs`), as the words of (c)(1) stand. The case law has not been searched for this block.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -2382,6 +2390,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>LA.WorkersCompRetaliation</b> (1) — <code>TxLaw/Rules/LA/WorkersCompRetaliation.lean</code></summary>
+
+- **reportingInjury** (LA 451.001): § 451.001 protects an employee who filed a claim, hired a lawyer, instituted a proceeding or testified. Is an employee discharged after only telling the employer of an on-the-job injury protected, for example as having 'caused to be instituted' a proceeding?
+  - Assumed: No: a bare report is none of the four (`protected_`). Courts may well read it otherwise; the case law has not been searched for this block.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>LG.CivilServiceEntryEligibility</b> (3) — <code>TxLaw/Rules/LG/CivilServiceEntryEligibility.lean</code></summary>
 
 - **englishAtCertification** (LG 143.023, LG 143.105, LG 143.1051): § 143.023(f) says each police officer and fire fighter 'must be able to read and write English'. Is that a bar to certifying an applicant as eligible for a beginning position in either department, as §§ 143.023(g), 143.105 and 143.1051 ('eligibility requirements prescribed by Section 143.023') suggest, or only a duty of serving officers?
@@ -2862,6 +2878,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **formerA02Counts** (PE 43.02): Does a conviction under § 43.02(a) as it read before September 1, 2021 count as a prior "offense under Subsection (a)" for § 43.02(c), given that § 43.021(b)(1) names an earlier version of § 43.02 by date and § 43.02(c) does not?
   - Assumed: Yes: any conviction under § 43.02(a), with no line by date (`PriorOffense.prostitution`, `underA02`).
   - Search: The candidates are Court of Criminal Appeals cases from 1976 to 1987 (Cravens, Mattias, Kass, Etchieson, Ozack, Robinson, Morris, Ringer, Milczanowski, Trippell). They cite § 43.02 on other points, such as impeachment by occupation and the elements of the offense, and are decades older than the …
+
+</details>
+
+<details><summary><b>PE.PublicIntoxication</b> (1) — <code>TxLaw/Rules/PE/PublicIntoxication.lean</code></summary>
+
+- **priorPublicIntoxication** (PE 49.02, AL 106.071): § 49.02(e) punishes a person under 21 'in the same manner as if the minor committed an offense to which Section 106.071' applies. Does an earlier public intoxication conviction of a minor then count as a prior 'offense to which this section applies' under § 106.071(c)?
+  - Assumed: No: § 106.071(a) lists only Alcoholic Beverage Code sections, so only those priors count (`result`).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -4076,7 +4100,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-941 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+944 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
@@ -4106,7 +4130,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 | `TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean` | 9 |
 | `TxLaw/Rules/TX/FranchiseTaxThresholds.lean` | 9 |
 
-(174 blocks in all.)
+(177 blocks in all.)
 
 ### 1.7 Defects in the statutes themselves
 
@@ -4127,7 +4151,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: not fetched. Agency rules carry much of the detail statutes leave to them.
 - **Session laws**: 12,982 of 12,985 enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); not yet parsed or used. Missing: 88R HB02688F (not on the FTP site); 89R SB01778F (not on the FTP site); 83R HB04281F (not on the FTP site).
 - **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails on . 3 statute citations in the rules name no section. Not formalized.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 346 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 349 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
 - **Outside entities**: 10,005 places name a stub entity (the federal government, the Governor, other states, ...) whose meaning is not defined here (`results/entities/refs.csv`).
 - **Counties and cities**: 2 of 1,478 Texas counties and incorporated places are in Lean (Houston, Harris County); 1,458 have no recorded source yet. Most codes are on Municode, American Legal or eCode360, which close their sites to Claude, so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`).
 
@@ -4250,5 +4274,5 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 - Extend the case-law search past the top 15 candidates per question, and to the questions added since (Houston).
 - Court rules: fix the splitter for the sets in § 2; formalize deadlines in TRCP and TRAP the way the statute blocks do.
 - Session laws: parse the enrolled bills into dated section texts, so dated rules can be checked against the bill rather than written by hand.
-- Keep `tools/check_rules.py` green: 351 of 351 rules files pass now.
+- Keep `tools/check_rules.py` green: 356 of 356 rules files pass now.
 

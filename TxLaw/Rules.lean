@@ -17,6 +17,7 @@ import TxLaw.Rules.BC.DtpaStateEnforcementPenalties
 import TxLaw.Rules.BC.ElectronicSignature
 import TxLaw.Rules.BC.GeneticTesting
 import TxLaw.Rules.BC.HomeSolicitationCancellation
+import TxLaw.Rules.BC.ImpliedWarranties
 import TxLaw.Rules.BC.PyramidPromotionalScheme
 import TxLaw.Rules.BC.SalesDepositAndLimitations
 import TxLaw.Rules.BC.TelephoneSolicitation
@@ -259,6 +260,7 @@ import TxLaw.Rules.LA.MinimumWageAct
 import TxLaw.Rules.LA.PaydayLawDeadlines
 import TxLaw.Rules.LA.UnemploymentBenefitAmount
 import TxLaw.Rules.LA.WorkersCompIncomeBenefits
+import TxLaw.Rules.LA.WorkersCompRetaliation
 import TxLaw.Rules.LG.CivilServiceEntryEligibility
 import TxLaw.Rules.LG.ConsolidatedCourtCosts
 import TxLaw.Rules.LG.MunicipalPlatShotClock
@@ -284,10 +286,12 @@ import TxLaw.Rules.PE.DwiGrading
 import TxLaw.Rules.PE.Escape
 import TxLaw.Rules.PE.EvadingArrest
 import TxLaw.Rules.PE.FailureToIdentify
+import TxLaw.Rules.PE.HinderingApprehension
 import TxLaw.Rules.PE.IdentityAndCardFraud
 import TxLaw.Rules.PE.InsanityDefense
 import TxLaw.Rules.PE.MoneyLaundering
 import TxLaw.Rules.PE.ProstitutionGrading
+import TxLaw.Rules.PE.PublicIntoxication
 import TxLaw.Rules.PE.RepeatFelonyOffenders
 import TxLaw.Rules.PE.ResistingArrest
 import TxLaw.Rules.PE.RobberyAndBurglary
@@ -329,6 +333,7 @@ import TxLaw.Rules.TN.FinancialResponsibilityMinimums
 import TxLaw.Rules.TN.MotorVehicleRecords
 import TxLaw.Rules.TN.OccupantRestraints
 import TxLaw.Rules.TN.PrimaFacieSpeedLimits
+import TxLaw.Rules.TN.PropertyDamageCollision
 import TxLaw.Rules.TN.SchoolBusAndMoveOver
 import TxLaw.Rules.TN.TextingWhileDriving
 import TxLaw.Rules.TX.DelinquentTaxPenalty

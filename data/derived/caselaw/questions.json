@@ -1998,6 +1998,13 @@
   "name": "TxLaw.Rules.CP.CivilLimitations.CaseLaw.aOverB0045",
   "module": "TxLaw.Rules.CP.CivilLimitations",
   "assumed": "(a)'s 30 years, as the more specific provision (`period`)."},
+ {"sections": [["PE", "49.02"], ["AL", "106.071"]],
+  "question":
+  "§ 49.02(e) punishes a person under 21 'in the same manner as if the minor committed an offense to which Section 106.071' applies. Does an earlier public intoxication conviction of a minor then count as a prior 'offense to which this section applies' under § 106.071(c)?",
+  "name": "TxLaw.Rules.PE.PublicIntoxication.CaseLaw.priorPublicIntoxication",
+  "module": "TxLaw.Rules.PE.PublicIntoxication",
+  "assumed":
+  "No: § 106.071(a) lists only Alcoholic Beverage Code sections, so only those priors count (`result`)."},
  {"sections": [["PE", "28.03"]],
   "question":
   "When more than one of § 28.03(f), (h), (i), (j) and (l) applies to the same offense (for example (f) for a place of worship and (j) for transportation communications equipment), which grade governs? The text ranks each only against (b).",
@@ -4121,6 +4128,13 @@
   "module": "TxLaw.Rules.TX.PropertyTaxProtestDeadline",
   "assumed":
   "Yes: the postponed date replaces the delinquency date in (c), (c-1) and (c-2), and a (c-3) filing is re-tested under (c) (`delinquencyDate`, `hearing`)."},
+ {"sections": [["LA", "451.001"]],
+  "question":
+  "§ 451.001 protects an employee who filed a claim, hired a lawyer, instituted a proceeding or testified. Is an employee discharged after only telling the employer of an on-the-job injury protected, for example as having 'caused to be instituted' a proceeding?",
+  "name": "TxLaw.Rules.LA.WorkersCompRetaliation.CaseLaw.reportingInjury",
+  "module": "TxLaw.Rules.LA.WorkersCompRetaliation",
+  "assumed":
+  "No: a bare report is none of the four (`protected_`). Courts may well read it otherwise; the case law has not been searched for this block."},
  {"sections": [["BO", "21.351"]],
   "question":
   "Under § 21.351(b), may a court order a meeting when the annual meeting was held within the 13-month period but no written consent was executed (the words 'is not held or written consent ... is not executed'), or only when neither occurred?",
@@ -8523,6 +8537,13 @@
   "module": "TxLaw.Rules.GV.PromptPaymentAct",
   "assumed":
   "A simple annual rate on a 365-day year, rounded down to the cent (`S025.interest`), not a 360-day year (`S025.interest360`)."},
+ {"sections": [["BC", "2.316"]],
+  "question":
+  "§ 2.316(b) asks a written exclusion to be conspicuous; (c)(1), 'Notwithstanding Subsection (b)', excludes implied warranties by expressions like 'as is' and says nothing about conspicuousness. Must a written 'as is' clause be conspicuous?",
+  "name": "TxLaw.Rules.BC.ImpliedWarranties.CaseLaw.asIsConspicuous",
+  "module": "TxLaw.Rules.BC.ImpliedWarranties",
+  "assumed":
+  "No (`excludedByAsIs`), as the words of (c)(1) stand. The case law has not been searched for this block."},
  {"sections": [["CP", "129B.002"]],
   "question":
   "Must a covered website verify age for all its content, or may it verify only for the sexual material harmful to minors?",
