@@ -4311,6 +4311,11 @@
   {"question": "TxLaw.Rules.SD.MudTaxesAndBonds.CaseLaw.roadVoteReach",
    "name": "TxLaw.Rules.SD.MudTaxesAndBonds.CaseLaw.roadVoteReach_settled",
    "module": "TxLaw.Rules.SD.MudTaxesAndBonds"},
+  {"question":
+   "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryIntoxication",
+   "name":
+   "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryIntoxication_settled",
+   "module": "TxLaw.Rules.PE.VoluntaryIntoxication"},
   {"question": "TxLaw.Rules.HR.TanfTimeLimits.CaseLaw.threeYears",
    "name": "TxLaw.Rules.HR.TanfTimeLimits.CaseLaw.threeYears_settled",
    "module": "TxLaw.Rules.HR.TanfTimeLimits"},
@@ -4348,6 +4353,9 @@
    "name":
    "TxLaw.Rules.PR.RepairAndDeductRemedies.CaseLaw.contractingAuthorityLimit_settled",
    "module": "TxLaw.Rules.PR.RepairAndDeductRemedies"},
+  {"question": "TxLaw.Rules.PR.SellerDisclosure.CaseLaw.beforeReceipt",
+   "name": "TxLaw.Rules.PR.SellerDisclosure.CaseLaw.beforeReceipt_settled",
+   "module": "TxLaw.Rules.PR.SellerDisclosure"},
   {"question": "TxLaw.Rules.ES.IntestateShares.CaseLaw.representedSplit",
    "name": "TxLaw.Rules.ES.IntestateShares.CaseLaw.representedSplit_settled",
    "module": "TxLaw.Rules.ES.IntestateShares"},

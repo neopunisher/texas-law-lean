@@ -21,6 +21,14 @@
   "module": "TxLaw.Rules.FA.StandardPossessionSchedule",
   "assumed":
   "To the day school recesses for that weekend, when the alternative weekend begins (`s313_1_notice`)."},
+ {"sections": [["PE", "8.04"], ["PE", "8.01"]],
+  "question":
+  "§ 8.04(a) says voluntary intoxication is no defense. Is involuntary intoxication one, and under what test?",
+  "name":
+  "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryIntoxication",
+  "module": "TxLaw.Rules.PE.VoluntaryIntoxication",
+  "assumed":
+  "Nothing: the block reports that § 8.04 does not address it (`Defense.notAddressed`). The case law has not been searched for this block."},
  {"sections": [["EL", "84.007"]],
   "question":
   "When an application is faxed or e-mailed under § 84.007(b)(3)–(4) and received by the § 84.007(c) deadline, must the mailed copy required by (b-1) also be received by that deadline, or only within four business days after the transmission?",
@@ -6240,6 +6248,13 @@
   "name": "TxLaw.Rules.GV.FortyYearMaturityTemplate.CaseLaw.whatIsItsDate",
   "module": "TxLaw.Rules.GV.FortyYearMaturityTemplate",
   "assumed": "The date the bond bears (`Bond.dated`, used by `afterItsDate`)."},
+ {"sections": [["PR", "5.008"]],
+  "question":
+  "§ 5.008(f) lets a purchaser who contracted without the notice terminate 'within seven days after receiving the notice'. May the purchaser terminate before receiving it, including when the seller never delivers one?",
+  "name": "TxLaw.Rules.PR.SellerDisclosure.CaseLaw.beforeReceipt",
+  "module": "TxLaw.Rules.PR.SellerDisclosure",
+  "assumed":
+  "Yes: the words set a last day, not a first (`mayTerminate`). The case law has not been searched for this block."},
  {"sections": [["BC", "541.052"]],
   "question":
   "May a controller charge for a manifestly unfounded request that is one of the two a year § 541.052(d) says are free of charge?",

@@ -7,11 +7,11 @@ Generated 2026-12-23 by `python3 -I tools/open_work.py .` from the tools' output
 | Case results the rules do not reproduce | 1 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 28: 7 rewrote a block, 13 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 991 |
+| Open questions (`Settled` stubs), state law | 993 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 944 |
+| Interpretive choices marked "A choice", state law | 946 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2182 / 38 / 1 / 1410 / 7 |
-| Sections a rules block cites | 2,576 of 123,382 (2.1%) |
+| Sections a rules block cites | 2,592 of 123,382 (2.1%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -3040,6 +3040,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>PE.VoluntaryIntoxication</b> (1) — <code>TxLaw/Rules/PE/VoluntaryIntoxication.lean</code></summary>
+
+- **involuntaryIntoxication** (PE 8.04, PE 8.01): § 8.04(a) says voluntary intoxication is no defense. Is involuntary intoxication one, and under what test?
+  - Assumed: Nothing: the block reports that § 8.04 does not address it (`Defense.notAddressed`). The case law has not been searched for this block.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>PR.HomesteadSize</b> (5) — <code>TxLaw/Rules/PR/HomesteadSize.lean</code></summary>
 
 - **municipalProvisionScope** (PR 41.002): In § 41.002(c)(2), does 'provided by a municipality or under contract to a municipality' qualify only the services listed in (A)-(E), or also police and fire protection?
@@ -3193,6 +3201,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **withheldMeasuredWhen** (PR 92.109, PR 92.103): Is 'the portion of the deposit wrongfully withheld' (§ 92.109(a)) measured as of suit, so that a late but complete refund leaves nothing, or as of the § 92.103(a) deadline, so that the late-refunded balance still counts?
   - Assumed: As of the day of suit (`wrongfullyWithheld` with `lateBalance`): a late full refund leaves no portion wrongfully withheld.
   - Search: No candidate opinion involves a late but complete refund where the court decided whether the refunded amount still counts as 'wrongfully withheld'. The cases on disk involve deposits never refunded, or partial refunds. In Johnson v. Waters at Elm Creek the bad-faith presumption was rebutted, so …
+
+</details>
+
+<details><summary><b>PR.SellerDisclosure</b> (1) — <code>TxLaw/Rules/PR/SellerDisclosure.lean</code></summary>
+
+- **beforeReceipt** (PR 5.008): § 5.008(f) lets a purchaser who contracted without the notice terminate 'within seven days after receiving the notice'. May the purchaser terminate before receiving it, including when the seller never delivers one?
+  - Assumed: Yes: the words set a last day, not a first (`mayTerminate`). The case law has not been searched for this block.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -4100,7 +4116,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-944 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+946 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
@@ -4130,7 +4146,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 | `TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean` | 9 |
 | `TxLaw/Rules/TX/FranchiseTaxThresholds.lean` | 9 |
 
-(177 blocks in all.)
+(179 blocks in all.)
 
 ### 1.7 Defects in the statutes themselves
 
@@ -4151,7 +4167,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: not fetched. Agency rules carry much of the detail statutes leave to them.
 - **Session laws**: 12,982 of 12,985 enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); not yet parsed or used. Missing: 88R HB02688F (not on the FTP site); 89R SB01778F (not on the FTP site); 83R HB04281F (not on the FTP site).
 - **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails on . 3 statute citations in the rules name no section. Not formalized.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 349 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 351 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
 - **Outside entities**: 10,005 places name a stub entity (the federal government, the Governor, other states, ...) whose meaning is not defined here (`results/entities/refs.csv`).
 - **Counties and cities**: 2 of 1,478 Texas counties and incorporated places are in Lean (Houston, Harris County); 1,458 have no recorded source yet. Most codes are on Municode, American Legal or eCode360, which close their sites to Claude, so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`).
 
@@ -4274,5 +4290,5 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 - Extend the case-law search past the top 15 candidates per question, and to the questions added since (Houston).
 - Court rules: fix the splitter for the sets in § 2; formalize deadlines in TRCP and TRAP the way the statute blocks do.
 - Session laws: parse the enrolled bills into dated section texts, so dated rules can be checked against the bill rather than written by hand.
-- Keep `tools/check_rules.py` green: 356 of 356 rules files pass now.
+- Keep `tools/check_rules.py` green: 362 of 362 rules files pass now.
 

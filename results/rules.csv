@@ -37,6 +37,7 @@ TxLaw/Rules/CP/AppellateJurisdiction.lean,CP,AppellateJurisdiction,960,9,26,65,,
 TxLaw/Rules/CP/CertificateOfMerit.lean,CP,CertificateOfMerit,310,6,0,18,,1,CP:150.001 CP:150.002 OC:1001.003 OC:1051.001 IN:2210.254,1,,1,1,,1
 TxLaw/Rules/CP/CivilLimitations.lean,CP,CivilLimitations,662,18,11,33,,3,CP:1.002 CP:16.001 CP:16.002 CP:16.003 CP:16.0031 CP:16.004 CP:16.0045 CP:16.010 CP:16.022 CP:16.027 CP:16.028 CP:16.051 CP:16.062 CP:16.063 CP:16.072 GV:311.002 GV:311.005 GV:311.014 GV:311.021 GV:311.026 TX:33.54 TX:33.94 TX:33.95 PE:22.011 CN:16.50,1,,1,1,,1
 TxLaw/Rules/CP/CommonClaims.lean,CP,CommonClaims,1208,13,43,64,,4,CP:74.351 CP:74.001 CP:74.353 CP:51.014 CP:101.001 CP:101.021 CP:101.022 CP:101.025 CP:101.055 CP:101.057 CP:101.106 CP:38.001 CP:38.002 CP:38.006 FA:161.001 GV:311.014,1,,1,1,,1
+TxLaw/Rules/CP/ContractorPremisesLiability.lean,CP,ContractorPremisesLiability,134,3,6,7,,0,CP:95.001 CP:95.002 CP:95.003 CP:95.004,1,,1,1,,1
 TxLaw/Rules/CP/DeclaratoryAndAbortionSuitFees.lean,CP,DeclaratoryAndAbortionSuitFees,93,2,0,8,,0,CP:30.022 CP:37.009,1,,1,1,,1
 TxLaw/Rules/CP/DeclaratoryJudgmentPurpose.lean,CP,DeclaratoryJudgmentPurpose,65,1,0,4,,0,CP:37.002 CP:37.004,1,,1,1,,1
 TxLaw/Rules/CP/ExemplaryDamagesCap.lean,CP,ExemplaryDamagesCap,550,25,10,31,,3,CP:41.008 CP:41.001 CP:41.002 CP:41.003 CP:41.004 CP:41.005 CP:41.006 CP:74.001 CP:99.001 CP:99.002 CP:99.006 PE:6.02 PE:6.03 PE:22.04 PE:31.03 PE:32.21 PE:32.43 PE:49.07 PE:49.08,1,,1,1,,1
@@ -81,7 +82,9 @@ TxLaw/Rules/ES/IntestateShares.lean,ES,IntestateShares,770,28,4,75,,9,ES:201.001
 TxLaw/Rules/ES/SmallEstateAffidavit.lean,ES,SmallEstateAffidavit,690,22,10,43,,8,ES:205.001 ES:205.002 ES:205.003 ES:205.004 ES:205.005 ES:205.006 ES:205.007 ES:205.008 ES:205.009 ES:353.051 ES:353.052 ES:101.001 ES:255.152 ES:202.002 ES:22.010 ES:22.012 ES:22.013 ES:22.015 ES:22.018 ES:22.022 ES:22.004 ES:22.031 ES:22.034 ES:21.002 GV:311.014,1,,1,1,,1
 TxLaw/Rules/ES/WillFormalitiesAndProbateDeadline.lean,ES,WillFormalitiesAndProbateDeadline,678,26,11,35,,6,ES:251.001 ES:251.051 ES:251.052 ES:251.053 ES:256.003 ES:256.053 ES:256.054 ES:301.002 ES:501.001 ES:501.006 ES:251.104 ES:251.107 ES:22.034 ES:21.002 GV:311.005 GV:311.014,1,,1,1,,1
 TxLaw/Rules/FA/ChildSupportGuidelines.lean,FA,ChildSupportGuidelines,544,35,6,25,,7,FA:154.125 FA:154.126 FA:154.061 FA:154.062 FA:154.121 FA:154.122 FA:154.123 FA:154.124 FA:154.127 FA:154.128 FA:154.129 FA:154.130 FA:101.033 FA:101.034 FI:341.201 GV:311.002 GV:311.012 GV:311.026,1,,1,1,,1
+TxLaw/Rules/FA/DivorceResidency.lean,FA,DivorceResidency,104,2,3,7,,0,FA:6.301 FA:6.302 FA:6.303 FA:6.304 GV:311.014,1,,1,1,,1
 TxLaw/Rules/FA/JuvenileTransfer.lean,FA,JuvenileTransfer,272,5,4,15,,1,FA:54.02 FA:51.0412,1,,1,1,,1
+TxLaw/Rules/FA/MaritalPropertyCharacter.lean,FA,MaritalPropertyCharacter,86,2,4,3,,0,FA:3.001 FA:3.002 FA:3.003 CN:16.15,1,,1,1,,1
 TxLaw/Rules/FA/MarriageAndDivorceWaitingPeriods.lean,FA,MarriageAndDivorceWaitingPeriods,713,23,12,45,,5,FA:2.003 FA:2.101 FA:2.201 FA:2.204 FA:6.702 FA:2.013 FA:2.009 FA:2.203 FA:6.110 FA:31.007 FA:71.004 FA:1.001 FA:1.003 FA:101.001 FA:101.030 GV:311.002 GV:311.005 GV:311.014,1,,1,1,,1
 TxLaw/Rules/FA/ParentagePresumptionAndLimits.lean,FA,ParentagePresumptionAndLimits,657,21,5,35,,4,FA:160.204 FA:160.606 FA:160.607 FA:160.609 FA:160.102 FA:160.201 FA:160.302 FA:160.305 FA:160.307 FA:160.308 FA:160.602 FA:160.608 GV:311.014,1,,1,1,,1
 TxLaw/Rules/FA/ProtectiveOrderDuration.lean,FA,ProtectiveOrderDuration,578,23,8,32,,6,FA:85.025 FA:85.001 FA:87.002 CR:7B.007 CR:7B.008 PE:25.11 GV:311.002 GV:311.005,1,,1,1,,1
@@ -299,6 +302,7 @@ TxLaw/Rules/PE/SexualOffenses.lean,PE,SexualOffenses,1075,17,20,97,,5,PE:22.011 
 TxLaw/Rules/PE/TheftOfServiceAndMisapplication.lean,PE,TheftOfServiceAndMisapplication,712,27,11,59,,6,PE:31.04 PE:32.45 PE:22.04 PE:31.03 PE:31.08 PE:32.02 PE:31.06 PE:31.09 PE:1.05 GV:311.014 GV:311.021 GV:311.026,1,,1,1,,1
 TxLaw/Rules/PE/UnlawfulCarryingWeapons.lean,PE,UnlawfulCarryingWeapons,681,26,4,44,,5,PE:46.02 PE:46.04 PE:46.01 PE:22.01 PE:22.05 PE:22.07 PE:42.01 PE:2.02 PE:12.33 PE:12.34 PE:1.05 PE:1.06 GV:311.014,1,,1,1,,1
 TxLaw/Rules/PE/UnlawfulRestraint.lean,PE,UnlawfulRestraint,232,3,7,14,,1,PE:20.02 PE:20.01 PE:2.04 PE:12.21 PE:12.33 PE:12.34 PE:12.35,1,,1,1,,1
+TxLaw/Rules/PE/VoluntaryIntoxication.lean,PE,VoluntaryIntoxication,89,2,3,5,,1,PE:8.04 PE:8.01,1,,1,1,,1
 TxLaw/Rules/PR/HomesteadSize.lean,PR,HomesteadSize,590,20,8,36,,5,PR:41.001 PR:41.002 PR:41.003 PR:41.004 PR:41.005 PR:53.254 PR:1.002 GV:311.002 GV:311.005 GV:311.014 CN:16.50 CN:16.51,1,,1,1,,1
 TxLaw/Rules/PR/JudicialTrustModification.lean,PR,JudicialTrustModification,75,2,0,4,,0,PR:112.054,1,,1,1,,1
 TxLaw/Rules/PR/LandlordLockoutRemedies.lean,PR,LandlordLockoutRemedies,614,20,9,42,,3,PR:92.0081 PR:92.001 GV:311.014,1,,1,1,,1
@@ -307,6 +311,7 @@ TxLaw/Rules/PR/PersonalPropertyExemption.lean,PR,PersonalPropertyExemption,688,2
 TxLaw/Rules/PR/RentLateFees.lean,PR,RentLateFees,430,21,8,20,,3,PR:92.019 PR:92.0191 PR:92.001 PR:92.002 PR:92.005 PR:92.006 GV:311.002 GV:311.014,1,,1,1,,1
 TxLaw/Rules/PR/RepairAndDeductRemedies.lean,PR,RepairAndDeductRemedies,745,27,7,53,,7,PR:92.056 PR:92.0561 PR:92.0563 PR:92.052 PR:92.054 PR:92.006 PR:92.0562 GV:311.021 GV:311.023,1,,1,1,,1
 TxLaw/Rules/PR/SecurityDeposit.lean,PR,SecurityDeposit,624,24,12,39,,7,PR:92.102 PR:92.103 PR:92.104 PR:92.107 PR:92.108 PR:92.109 PR:92.001 PR:92.006 PR:92.101 PR:92.1031 PR:92.1041 PR:92.105 PR:92.106 PR:92.110 PR:92.111 PR:92.112 PR:92.113,1,,1,1,,1
+TxLaw/Rules/PR/SellerDisclosure.lean,PR,SellerDisclosure,182,3,8,10,,1,PR:5.008 PR:1.002 GV:311.014,1,,1,1,,1
 TxLaw/Rules/PR/TenancyTermination.lean,PR,TenancyTermination,148,4,6,7,,1,PR:91.001 PR:24.005 GV:311.014 PR:1.002,1,,1,1,,1
 TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean,PW,BoatOperatorAgeAndEducation,728,24,10,59,,8,PW:31.106 PW:31.107 PW:31.109 PW:31.110 PW:31.003 PW:31.108 PW:31.127 PW:31.1071 PW:12.401 PW:12.406 PW:1.002 GV:311.021 GV:311.023,1,,1,1,,1
 TxLaw/Rules/PW/HunterEducation.lean,PW,HunterEducation,571,20,10,29,,5,PW:62.014 PW:62.013 PW:12.406 PW:61.902 CR:2A.001,1,,1,1,,1
@@ -333,6 +338,7 @@ TxLaw/Rules/TN/MotorVehicleRecords.lean,TN,MotorVehicleRecords,434,16,0,32,,3,TN
 TxLaw/Rules/TN/OccupantRestraints.lean,TN,OccupantRestraints,591,25,2,51,,7,TN:545.001 TN:545.412 TN:545.4121 TN:545.413 TN:547.601 TN:542.401 TN:542.301 TN:541.001 TN:541.201 TN:542.402 TN:502.433 PE:12.41 PE:12.23,1,,1,1,,1
 TxLaw/Rules/TN/PrimaFacieSpeedLimits.lean,TN,PrimaFacieSpeedLimits,584,25,11,35,,7,TN:542.001 TN:545.351 TN:545.352 TN:545.353 TN:545.363 TN:541.102 TN:541.201 TN:541.302 TN:548.201 TN:1.002 GV:311.021 GV:311.026,1,,1,1,,1
 TxLaw/Rules/TN/PropertyDamageCollision.lean,TN,PropertyDamageCollision,137,3,4,11,,0,TN:550.022 TN:550.023 TN:550.021 TN:550.024 PE:12.22 PE:12.23,1,,1,1,,1
+TxLaw/Rules/TN/RecklessDriving.lean,TN,RecklessDriving,74,2,4,5,,0,TN:545.401 TN:542.001 TN:542.004,1,,1,1,,1
 TxLaw/Rules/TN/SchoolBusAndMoveOver.lean,TN,SchoolBusAndMoveOver,763,35,8,38,,5,TN:545.066 TN:545.157 TN:547.701 TN:541.302 TN:541.401 TN:541.001 TN:1.002 TN:542.301 TN:542.401 GV:311.005 GV:311.014 PE:1.07 PE:1.03 PE:12.21 PE:12.35,1,,1,1,,1
 TxLaw/Rules/TN/TextingWhileDriving.lean,TN,TextingWhileDriving,540,19,9,36,,5,TN:545.4251 TN:545.425 TN:541.001 TN:541.201 PE:1.03 PE:1.07 PE:2.02 PE:2.04 PE:12.21 PE:12.41,1,,1,1,,1
 TxLaw/Rules/TX/DelinquentTaxPenalty.lean,TX,DelinquentTaxPenalty,627,20,15,46,,4,TX:31.02 TX:33.01 TX:31.01 TX:31.03 TX:31.04 TX:11.13 TX:1.06 TX:33.55 GV:311.005 GV:311.014,1,,1,1,,1
