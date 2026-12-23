@@ -1,9 +1,9 @@
 {
  "summary": {
-  "questions": 1269,
+  "questions": 1286,
   "rulings": 28,
   "rulings_failing": 0,
-  "stubs_left": 1240,
+  "stubs_left": 1257,
   "highest_court": 15,
   "definitions_changed": 7,
   "ag_opinions": 4,
@@ -47,7 +47,7 @@
    "opinion": 9881356,
    "name": "TxLaw.Rules.CR.CriminalLimitations.CaseLaw.calendarYears_ruling",
    "module": "TxLaw.Rules.CR.CriminalLimitations",
-   "holding": "Calendar years, not 365 days each: two years from July 7, 2019, took in 29 February 2020, and the last day to indict was July 8, 2021. The court did not have a 29 February offense; `yearsAfter` ends such a year on 28 February, as \u00a7 311.014(c) counts months, which the opinion did not decide for limitations.",
+   "holding": "Calendar years, not 365 days each: two years from July 7, 2019, took in 29 February 2020, and the last day to indict was July 8, 2021. The court did not have a 29 February offense; `plusYears` ends such a year on 28 February, as \u00a7 311.014(c) counts months, which the opinion did not decide for limitations.",
    "currency": "Art. 12.04 and Gov't Code \u00a7 311.005(12) are unchanged. Arts. 12.01 and 12.02 still state their periods in years.",
    "court": "highest",
    "citation": "Ex parte Vieira, No. PD-0690-22 (Tex. Crim. App. Sept. 27, 2023)",

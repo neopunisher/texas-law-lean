@@ -7,9 +7,9 @@ Generated 2026-12-23 by `python3 -I tools/open_work.py .` from the tools' output
 | Case results the rules do not reproduce | 1 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 28: 7 rewrote a block, 13 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 1,000 |
+| Open questions (`Settled` stubs), state law | 1,001 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 948 |
+| Interpretive choices marked "A choice", state law | 949 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2182 / 38 / 1 / 1410 / 7 |
 | Sections a rules block cites | 2,601 of 123,382 (2.1%) |
 
@@ -36,7 +36,7 @@ The block's first reading was wrong, and its definitions now follow the court. C
 
 - **PE.RepeatFelonyOffenders.CaseLaw.oneConvictionTwoUses**: McWilliams v. State, 782 S.W.2d 871, 874-875 (Tex. Crim. App. 1990). No. McWilliams and Ramirez v. State, 527 S.W.2d 542 (1975), decide it for a conviction that is an element of the offense. Hernandez v. State (Tex. Crim. App. Sept. 18, 1996) (per curiam, CourtListener cluster 5263998, whose text is not among the candidate opinions) applies it to § 12.35(c)(2): 'The State is not permitted to use the same prior conviction more than once in the same prosecution.'
 - **Theft.CaseLaw.whichGradeGoverns**: Earls v. State, 707 S.W.2d 82, 86-87 (Tex. Crim. App. 1986). When a theft meets more than one grading subdivision (there theft from a person, a felony regardless of value, and the value grades), no subdivision automatically governs: the State may charge under any subdivision the conduct meets, and the grade is the one charged and proved. The highest grade is what the State gets if it charges the highest.
-- **CR.CriminalLimitations.CaseLaw.calendarYears**: Ex parte Vieira, No. PD-0690-22 (Tex. Crim. App. Sept. 27, 2023). Calendar years, not 365 days each: two years from July 7, 2019, took in 29 February 2020, and the last day to indict was July 8, 2021. The court did not have a 29 February offense; `yearsAfter` ends such a year on 28 February, as § 311.014(c) counts months, which the opinion did not decide for limitations.
+- **CR.CriminalLimitations.CaseLaw.calendarYears**: Ex parte Vieira, No. PD-0690-22 (Tex. Crim. App. Sept. 27, 2023). Calendar years, not 365 days each: two years from July 7, 2019, took in 29 February 2020, and the last day to indict was July 8, 2021. The court did not have a 29 February offense; `plusYears` ends such a year on 28 February, as § 311.014(c) counts months, which the opinion did not decide for limitations.
 - **CR.CriminalLimitations.CaseLaw.absenceBeforeAccusation**: Ex parte Matthews, 933 S.W.2d 134 (Tex. Crim. App. 1996). No. "The accused" is one effectively accused; a person who left Texas before any complaint, arrest or charge was not, and limitations ran while she was away. One judge concurred only in the judgment (he would require an arrest); one dissented, reading "the accused" as the person now accused.
 - **CP.TcpaMotionTimeline.CaseLaw.lateRuling**: First Sabrepoint Capital Mgmt., L.P. v. Farmland Partners Inc., 712 S.W.3d 75 (Tex. 2025) (No. 23-0634, slip op. at 10-13, Apr. 25, 2025). Yes. A ruling after the § 27.005(a) deadline is not void: the trial court keeps its plenary power to reconsider the motion after it is denied by operation of law under § 27.008(a), and its later ruling takes effect. Granting the motion late is error, but harmless and not a ground for reversal if made within the 20 days in which the movant could have appealed the denial.
 - **CP.TheftLiabilityAct.CaseLaw.whoPrevails**: Glattly v. Air Starter Components, Inc., 332 S.W.3d 620, 641–42 (Tex. App.—Houston [1st Dist.] 2010, pet. denied). A plaintiff who obtains a finding that the defendant committed theft but is awarded $0 in damages has not 'prevailed' under § 134.005(b) and recovers no attorney's fees; prevailing requires liability plus relief (damages). Followed by Kellmann v. Workstation Integrations, Inc., 332 S.W.3d 679, 686–87 (Tex. App.—Houston [14th Dist.] 2010) (opinion 2286005).
@@ -2889,10 +2889,13 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PE.PublicIntoxication</b> (1) — <code>TxLaw/Rules/PE/PublicIntoxication.lean</code></summary>
+<details><summary><b>PE.PublicIntoxication</b> (2) — <code>TxLaw/Rules/PE/PublicIntoxication.lean</code></summary>
 
 - **priorPublicIntoxication** (PE 49.02, AL 106.071): § 49.02(e) punishes a person under 21 'in the same manner as if the minor committed an offense to which Section 106.071' applies. Does an earlier public intoxication conviction of a minor then count as a prior 'offense to which this section applies' under § 106.071(c)?
   - Assumed: No: § 106.071(a) lists only Alcoholic Beverage Code sections, so only those priors count (`result`).
+  - Search: no Texas opinion in the slice cites these sections
+- **repeatMinor** (PE 49.02, PE 12.43): § 12.43(c) reaches an offense 'punishable as a Class C misdemeanor under Section 42.01 or 49.02'. Does it reach a person under 21, whom § 49.02(e) punishes as under Alcoholic Beverage Code § 106.071?
+  - Assumed: No: such a person is punished under (e) only (`result`).
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -4147,7 +4150,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-948 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+949 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
@@ -4177,7 +4180,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 | `TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean` | 9 |
 | `TxLaw/Rules/TX/FranchiseTaxThresholds.lean` | 9 |
 
-(180 blocks in all.)
+(181 blocks in all.)
 
 ### 1.7 Defects in the statutes themselves
 
@@ -4198,7 +4201,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: not fetched. Agency rules carry much of the detail statutes leave to them.
 - **Session laws**: 12,982 of 12,985 enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); not yet parsed or used. Missing: 88R HB02688F (not on the FTP site); 89R SB01778F (not on the FTP site); 83R HB04281F (not on the FTP site).
 - **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails on . 3 statute citations in the rules name no section. Not formalized.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 358 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 359 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
 - **Outside entities**: 10,005 places name a stub entity (the federal government, the Governor, other states, ...) whose meaning is not defined here (`results/entities/refs.csv`).
 - **Counties and cities**: 2 of 1,478 Texas counties and incorporated places are in Lean (Houston, Harris County); 1,458 have no recorded source yet. Most codes are on Municode, American Legal or eCode360, which close their sites to Claude, so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`).
 

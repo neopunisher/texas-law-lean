@@ -293,7 +293,7 @@ TxLaw/Rules/PE/IdentityAndCardFraud.lean,PE,IdentityAndCardFraud,566,24,11,36,,2
 TxLaw/Rules/PE/InsanityDefense.lean,PE,InsanityDefense,144,6,2,6,,1,PE:8.01 PE:2.04,1,,1,1,,1
 TxLaw/Rules/PE/MoneyLaundering.lean,PE,MoneyLaundering,246,7,2,16,,1,PE:34.02 PE:34.01 PE:15.02 PE:6.02 PE:6.03 PE:8.03 EL:253.003 EL:253.094 EL:253.100 EL:251.001,1,,1,1,,1
 TxLaw/Rules/PE/ProstitutionGrading.lean,PE,ProstitutionGrading,406,16,8,27,,3,PE:43.02 PE:43.021 PE:43.01 PE:43.05 PE:20A.02 PE:12.41 PE:12.42 PE:12.425 PE:12.43 PE:12.46 HS:481.134,1,,1,1,,1
-TxLaw/Rules/PE/PublicIntoxication.lean,PE,PublicIntoxication,138,3,7,5,,1,PE:49.02 PE:49.01 AL:106.071 AL:106.01 AL:106.115 PE:12.23,1,,1,1,,1
+TxLaw/Rules/PE/PublicIntoxication.lean,PE,PublicIntoxication,177,4,9,7,,2,PE:49.02 PE:49.01 AL:106.071 AL:106.01 AL:106.115 PE:12.23 PE:12.43,1,,1,1,,1
 TxLaw/Rules/PE/RepeatFelonyOffenders.lean,PE,RepeatFelonyOffenders,1295,47,1,82,,8,PE:12.35 PE:12.42 PE:12.425 PE:1.07 PE:12.04 PE:12.31 PE:12.32 PE:12.33 PE:12.34 PE:12.41 PE:12.46 PE:20.04 PE:20A.02 PE:20A.03 PE:21.02 PE:21.03 PE:21.11 PE:22.011 PE:22.021 PE:30.02 PE:43.25 CR:42.015 CR:42A.054 CR:42A.105 CR:62.001 FA:51.13 FA:54.03 FA:54.04 FA:54.05 GV:311.021 GV:311.024 GV:311.026,1,,1,1,,1
 TxLaw/Rules/PE/ResistingArrest.lean,PE,ResistingArrest,132,5,4,6,,1,PE:38.03 PE:9.31 PE:1.07 PE:12.21 PE:12.34,1,,1,1,,1
 TxLaw/Rules/PE/RobberyAndBurglary.lean,PE,RobberyAndBurglary,672,14,14,53,,6,PE:1.07 PE:6.02 PE:20.05 PE:29.01 PE:29.02 PE:29.03 PE:30.01 PE:30.02,1,,1,1,,1
