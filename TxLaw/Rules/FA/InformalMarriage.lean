@@ -106,15 +106,14 @@ example : presumedNoAgreement (date 2028 2 29) (date 2030 2 28) = true ∧
     presumedNoAgreement (date 2028 2 29) (date 2030 2 27) = false := by decide
 
 /-- The bars of (c) and (d) apply to either way of proof. -/
-theorem minor_never (c : Couple) (h : c.age₁ < 18) : informalMarriage c = false := by
-  have : decide (18 ≤ c.age₁) = false := by simp; omega
-  simp [informalMarriage, mayBeParties, this]
+theorem barred_never (c : Couple) (h : mayBeParties c = false) : informalMarriage c = false := by
+  simp [informalMarriage, h]
 
 /-! ## 5. What the text leaves open -/
 
 namespace CaseLaw
 
-/-- `informalMarriage` applies (c) and (d) to declarations too. -/
+/-- `presumedNoAgreement`. -/
 def presumptionAndDeclaration : OpenQuestion where
   sections := [(.FA, "2.401")]
   question := "Subsection (b)'s presumption applies to a proceeding 'to be proved as provided \
@@ -124,6 +123,16 @@ def presumptionAndDeclaration : OpenQuestion where
     consulted for a signed declaration."
 
 theorem presumptionAndDeclaration_settled : Settled presumptionAndDeclaration := sorry
+
+/-- `presumedNoAgreement` moves no date for a weekend or holiday. -/
+def anniversaryOnAHoliday : OpenQuestion where
+  sections := [(.FA, "2.401")]
+  question := "If the last day before the second anniversary is a weekend or holiday, does \
+    Gov't Code § 311.014(b) let the proceeding be commenced on the next business day without \
+    the presumption?"
+  assumed := "No: (b) names the second anniversary, not a period of days."
+
+theorem anniversaryOnAHoliday_settled : Settled anniversaryOnAHoliday := sorry
 
 end CaseLaw
 

@@ -481,6 +481,13 @@
   "module": "TxLaw.Rules.Houston.Ch09AirportOperations",
   "assumed":
   "Not decided; the literal reading (15 governs, `service_road_in_aoa_is_fifteen`) and the specific-rule reading (25, `speedingSpecific`) are both modelled."},
+ {"sections": [["CP", "18.001"]],
+  "question":
+  "Gov't Code § 311.014(b) extends 'the last day of any period' past a weekend or holiday. Does it move a designation date fixed by order or rule, or the day counted back from trial in Subsection (h)?",
+  "name": "TxLaw.Rules.CP.ExpenseAffidavitDeadlines.CaseLaw.weekendDeadlines",
+  "module": "TxLaw.Rules.CP.ExpenseAffidavitDeadlines",
+  "assumed":
+  "Neither: only the periods counted forward in (d)(1), (e)(1) and (e-1)(1) roll."},
  {"sections": [["NR", "40.251"]],
   "question":
   "In § 40.251(e), do 'concerning an actual or threatened unauthorized discharge of oil' and 'in response to the requirements of this chapter' qualify 'filing a claim' as well as 'reporting any information'?",
@@ -1357,7 +1364,7 @@
   "name": "TxLaw.Rules.PR.EvictionNotice.CaseLaw.dayOfDeliveryCounts",
   "module": "TxLaw.Rules.PR.EvictionNotice",
   "assumed":
-  "On the 7th: the day of delivery is excluded and the last day is included (`noticeGiven.plus n`), as Gov't Code § 311.014(a) counts."},
+  "Only on the 8th: the day of delivery is excluded and the last day included (Gov't Code § 311.014(a)), so the tenant has all of the 7th (`earliestFiling`). A last day on a weekend or holiday rolls forward (§ 311.014(b)). The case law has not been searched for this."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 10-3(a): does a permit 'solely for' waived work include a permit that combines two waived kinds (e.g., demolition and like-kind repair)?",
@@ -1658,6 +1665,13 @@
   "module": "TxLaw.Rules.PR.SecurityDeposit",
   "assumed":
   "The § 92.103(a) refund deadline (day 30 when the address was given by then), the day § 92.109(d) names (`s104cLate`)."},
+ {"sections": [["PR", "24.005"]],
+  "question":
+  "The 30-day sentence sits in Subsection (b), on tenants at will or by sufferance, but speaks of 'a residential tenant' and the 'tenant's lease'. Does it reach a tenant whose written lease (a) also describes?",
+  "name": "TxLaw.Rules.PR.EvictionNotice.CaseLaw.whoGetsThirtyDays",
+  "module": "TxLaw.Rules.PR.EvictionNotice",
+  "assumed":
+  "Yes: any residential tenant with a lease (`foreclosurePurchaser`)."},
  {"sections": [["WA", "49.273"], ["LG", "375.221"]],
   "question":
   "On the own-force route, does § 49.273(a) (\"construction and repair and renovation of district facilities and ... equipment, materials, machinery, and all things that constitute ... the plant, works, facilities, or improvements\") cover the same contracts as LG § 375.221(a) (\"construction work, equipment, materials, or machinery\")?",
@@ -3321,6 +3335,13 @@
   "module": "TxLaw.Rules.WA.WaterRightNonuseCancellation",
   "assumed":
   "Yes: one fact, `Permit.diligent`, serves both (`S146.b`, `S146.f`)."},
+ {"sections": [["FA", "263.401"]],
+  "question":
+  "A Monday under (a) can be a legal holiday, and the 180th day after a Monday is always a Saturday. Does Gov't Code § 311.014(b) move either date?",
+  "name": "TxLaw.Rules.FA.DfpsDismissalDeadline.CaseLaw.weekendAndHolidayDates",
+  "module": "TxLaw.Rules.FA.DfpsDismissalDeadline",
+  "assumed":
+  "No: (a) names a day and (b)(1) caps the date the court may set; neither is moved. The case law has not been searched for this."},
  {"sections": [["ED", "25.085"], ["ED", "25.086"]],
   "question":
   "Do the § 25.086(a) exemptions, which apply to \"a child\", relieve a person who voluntarily enrolls or attends after the 19th birthday of the duty in § 25.085(e)?",
@@ -3640,7 +3661,7 @@
   "name": "TxLaw.Rules.PR.EvictionNotice.CaseLaw.leaseShortensForeclosure30",
   "module": "TxLaw.Rules.PR.EvictionNotice",
   "assumed":
-  "No: the 30 days is a floor for that purchaser (`requiredDays` returns 30 for `foreclosurePurchaser` whatever `contractedDays` says)."},
+  "No: the 30 days is a floor for that purchaser, and a longer contracted period still applies (`requiredDays`)."},
  {"sections":
   [["CN", "3.2"],
    ["CN", "3.10"],
@@ -4469,6 +4490,13 @@
   "module": "TxLaw.Rules.LG.CivilServiceEntryEligibility",
   "assumed":
   "Academy hours beyond 12 simply do not count; they do not disqualify: the route is met when other hours plus at most 12 academy hours reach 60 (`s105_2`, `countedHours`)."},
+ {"sections": [["TN", "724.035"], ["TN", "521.001"]],
+  "question":
+  "Subsection (a)(2) denies a license to 'a resident without a license'. Is the operating privilege of a nonresident who holds no license suspended under (a)(1)?",
+  "name":
+  "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.unlicensedNonresident",
+  "module": "TxLaw.Rules.TN.RefusalLicenseSuspension",
+  "assumed": "Yes: § 521.001(6) makes that privilege a 'license' (`action`)."},
  {"sections":
   [["SD", "1005.053"],
    ["SD", "1008.052"],
@@ -6195,6 +6223,13 @@
   "module": "TxLaw.Rules.FA.ChildSupportGuidelines",
   "assumed":
   "Any amount at or above the five-child amount conforms (`conforms`)."},
+ {"sections": [["TN", "724.035"], ["TN", "524.001"]],
+  "question":
+  "§ 524.001(3) makes a contact a suspension, disqualification or prohibition order. Which date places it within the 10 years: the order's, or the conduct's?",
+  "name": "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.contactDate",
+  "module": "TxLaw.Rules.TN.RefusalLicenseSuspension",
+  "assumed":
+  "Not decided here: `contacts` holds the dates the caller relies on."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 5-51(b): does the operator's offense of permitting an unaccompanied minor in a dance hall from 8 p.m. to 8 a.m. reach teenage (Class B) halls, despite the heading 'Minors in Class A halls' and § 5-56(c)'s lower ages?",
@@ -6511,6 +6546,13 @@
   "module": "TxLaw.Rules.SD.HospitalDistrictTaxRateTemplate",
   "assumed":
   "Yes: the total rate must stay within the voters' limit (`a1013_252`), as Const. Art. IX, § 11(c) makes the bonds payable from the § 11(b) tax."},
+ {"sections": [["TN", "724.035"]],
+  "question":
+  "A suspension takes effect on the 40th day and lasts 180 days. Is the effective day the first of the 180?",
+  "name": "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.periodCounting",
+  "module": "TxLaw.Rules.TN.RefusalLicenseSuspension",
+  "assumed":
+  "No: it is excluded and the 180th day after it is the last (`periodEnd`)."},
  {"sections": [["HS", "243.016"], ["HS", "244.016"], ["HS", "254.206"]],
   "question":
   "Is paying the penalty to the court for escrow (§ 243.016(b)(1)(A)) \"pay[ing] the penalty\" under (d), so that it bars collection even where (b) does not apply (an order on default), and under (g), so that it entitles the person to remittance with interest?",
@@ -6990,6 +7032,12 @@
   "module": "TxLaw.Rules.PE.ProstitutionGrading",
   "assumed":
   "Yes: any conviction under § 43.02(a), with no line by date (`PriorOffense.prostitution`, `underA02`)."},
+ {"sections": [["TN", "724.048"], ["TN", "724.035"]],
+  "question":
+  "§ 724.048(c) says after an acquittal 'the suspension ... may not be imposed'. Does it also undo a denial under § 724.035(a)(2)?",
+  "name": "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.acquittalAndDenial",
+  "module": "TxLaw.Rules.TN.RefusalLicenseSuspension",
+  "assumed": "No: it speaks only of a suspension."},
  {"sections": [["OC", "1702.286"]],
   "question":
   "Houston Code § 11-14(b): does a fire alarm renewal permit run 12 months from the day the renewal is granted, or from the expiry of the permit it renews?",
@@ -7885,6 +7933,12 @@
   "module": "TxLaw.Rules.EL.VoterEligibility",
   "assumed":
   "Yes: each final conviction must satisfy (A) or (B) (`s11_002.a4`)."},
+ {"sections": [["FA", "2.401"]],
+  "question":
+  "If the last day before the second anniversary is a weekend or holiday, does Gov't Code § 311.014(b) let the proceeding be commenced on the next business day without the presumption?",
+  "name": "TxLaw.Rules.FA.InformalMarriage.CaseLaw.anniversaryOnAHoliday",
+  "module": "TxLaw.Rules.FA.InformalMarriage",
+  "assumed": "No: (b) names the second anniversary, not a period of days."},
  {"sections": [["OC", "1956.040"], ["PE", "12.21"]],
   "question":
   "Does § 1956.040(a-2)'s \"except that any fine imposed may not exceed $10,000\" raise the Class A fine cap above § 12.21's $4,000, or is it only a further cap?",
@@ -8431,6 +8485,13 @@
   "name": "TxLaw.Rules.PE.DwiGrading.CaseLaw.whichGradeGoverns",
   "module": "TxLaw.Rules.PE.DwiGrading",
   "assumed": "The highest grade any met clause gives (`grade`)."},
+ {"sections": [["PR", "24.005"]],
+  "question":
+  "Subsection (d) lets the notice name a deadline to vacate, and requires only that notice be given before suit. May suit be filed before the deadline named?",
+  "name": "TxLaw.Rules.PR.EvictionNotice.CaseLaw.forcibleEntryDeadline",
+  "module": "TxLaw.Rules.PR.EvictionNotice",
+  "assumed":
+  "No: not before the deadline, and on the day of an immediate notice (`earliestFiling`)."},
  {"sections": [["TN", "724.035"]],
   "question":
   "Subsection (b) makes the period 'two years'. Is that two calendar years from the start (so 730 or 731 days), or 730 days?",
@@ -9165,6 +9226,13 @@
   "module": "TxLaw.Rules.PE.CriminalTrespass",
   "assumed":
   "No: it stays Class A with the minimum (`increase`), a state jail felony already having that minimum. The case law has not been searched for this block."},
+ {"sections": [["PR", "24.005"]],
+  "question":
+  "Since S.B. 38 repealed former Subsection (g), is a mailed notice 'given' on the day it is mailed or the day it arrives?",
+  "name": "TxLaw.Rules.PR.EvictionNotice.CaseLaw.mailedNoticeDay",
+  "module": "TxLaw.Rules.PR.EvictionNotice",
+  "assumed":
+  "Not decided here: `noticeGiven` is the day the caller relies on."},
  {"sections": [["LG", "212.002"]],
   "question":
   "Houston Code § 42-81(f)(1): § 42-135 is reserved. Is every general plan variance exempt from § 42-83 notice, or does the reference mean § 42-134 (street extension, 'Formerly § 42-135')?",

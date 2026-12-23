@@ -11,17 +11,18 @@ A 15- to 17-year-old who has passed the classroom phase of driver education and
 the required examinations may get a learner license. The holder may drive only
 with the license in possession and with a qualified adult beside them: a holder
 of a license for that type of vehicle, 21 or older, with at least a year's
-experience. That passenger commits an offense by sleeping, being intoxicated or
+experience. A person in the seat beside the learner commits an offense by sleeping, being intoxicated or
 being otherwise unable to watch, unless a second qualified person who is not in
 violation also sits by the driver.
 
 Modelled: eligibility ((a)); the driving entitlement ((d)); the passenger's
-offense ((g)) and the defense ((h)).
+offense ((g)), its fine (§ 521.461) and the defense ((h)).
 
 Not modelled: the requirements of §§ 521.204(a)(3) and 521.161 (findings); the
-registration and photograph rule of (f); the holder's other restrictions elsewhere
-in Chapter 521 (for example on wireless devices or passengers of § 545.424).
-This is a reading aid, not legal advice.
+registration and photograph rule of (f); the holder's other restrictions, such
+as the wireless device ban of § 545.424(a). The night and passenger limits of
+§ 545.424(a-1) do not apply to a driver accompanied as (d)(2) requires
+(§ 545.424(c)). This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.TN.LearnerLicense
@@ -89,10 +90,15 @@ operating the vehicle. -/
 def offense (holderOperating : Bool) (defendant : Passenger) (others : List Passenger) : Bool :=
   holderOperating && violating defendant && !defense others
 
+/-- § 521.461(b): (g) names no penalty of its own, so a fine "not to exceed
+$200". -/
+def maxFineCents : Cents := 200_00
+
 /-! ## 3. Citations -/
 
 /-- The sections this file reads. -/
-def cites : List (Code × String) := [(.TN, "521.222"), (.TN, "521.204"), (.TN, "521.161")]
+def cites : List (Code × String) :=
+  [(.TN, "521.222"), (.TN, "521.204"), (.TN, "521.161"), (.TN, "521.461"), (.TN, "545.424")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
