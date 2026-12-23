@@ -3685,6 +3685,13 @@
   "module": "TxLaw.Rules.CN.BillOfRightsAndProperty",
   "assumed":
   "Yes, as Sheffield (2004) stated the Texas test (`regulatoryTaking`)."},
+ {"sections": [["PE", "12.50"]],
+  "question":
+  "In § 12.50(d), does 'punishable as a felony of the first degree' look to the \\\n    category before or after other increases, and does a first degree § 20.07 offense get the \\\n    10-year minimum?",
+  "name": "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.smugglingFirstDegree",
+  "module": "TxLaw.Rules.PE.PunishmentIncreases",
+  "assumed":
+  "As it stands when § 12.50 is reached, and no (`smugglingMinimum`). The case \\\n    law has not been searched for this."},
  {"sections": [["SD", "1038.055"], ["GV", "311.013"], ["GV", "311.026"]],
   "question":
   "May \"the remaining directors\" fill a vacancy under § 1038.055 when fewer than four directors remain, so that there is no quorum of the seven fixed by statute under § 311.013(b)?",
@@ -5148,6 +5155,18 @@
   "module": "TxLaw.Rules.CN.OfficeQualifications",
   "assumed":
   "From the day of appointment, as from election day for an elected judge: every count ends on the day of election or appointment, and the inputs do not record which."},
+ {"sections":
+  [["PE", "12.47"],
+   ["PE", "12.48"],
+   ["PE", "12.49"],
+   ["PE", "12.50"],
+   ["PE", "12.501"]],
+  "question":
+  "When more than one of §§ 12.47–12.501 applies, is the punishment raised once or \\\n    once for each, and in what order?",
+  "name": "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.severalIncreases",
+  "module": "TxLaw.Rules.PE.PunishmentIncreases",
+  "assumed":
+  "Once for each, in section order (`punishment`). The case law has not been \\\n    searched for this."},
  {"sections": [["CP", "16.026"]],
   "question":
   "In § 16.026(c), does \"duly registered\" qualify \"other memorandum of title\" as well as \"deed\", and does \"that fixes the boundaries\" qualify the deed as well as the memorandum?",
@@ -9119,6 +9138,13 @@
   "module": "TxLaw.Rules.TX.DelinquentTaxPenalty",
   "assumed":
   "Any July 1 (`s3301_a`), not only that year's (`s3301_a_sameYear`)."},
+ {"sections": [["PE", "12.50"], ["PE", "12.501"]],
+  "question":
+  "§§ 12.50(a) and 12.501(b) raise punishment to the next higher category, and \\\n    §§ 12.50(c) and 12.501(d) give a Class A misdemeanor a 180-day minimum, without excepting \\\n    Class A in words as §§ 12.47 and 12.49 do. Is a Class A offense also raised to a state jail \\\n    felony?",
+  "name": "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.classAIncrease",
+  "module": "TxLaw.Rules.PE.PunishmentIncreases",
+  "assumed":
+  "No: it stays Class A with the minimum (`increase`), a state jail felony already \\\n    having that minimum. A web search on 2026-12-23 found no decision."},
  {"sections": [["WA", "11.146"]],
   "question":
   "Does § 11.146(f)'s bar on construing the code to authorize \"the forfeiture of any rights\" protect a permittee who began in time and prosecutes with reasonable diligence from cancellation under § 11.146(b) for failing to work continuously?",

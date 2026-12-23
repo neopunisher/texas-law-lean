@@ -49,6 +49,11 @@ when the Penal Code took effect; before that no version is modelled.
 offenses such as criminal trespass; §§ 30.03 and 30.04 (coin machines,
 vehicles); enhancement under ch. 12; how many robberies one episode holds; the
 sufficiency of an indictment or a jury charge; how intent may be inferred.
+
+**Increases not computed here.** § 12.49 (a controlled substance, robbery
+only) and § 12.50 (disaster or evacuation area: §§ 29.02 and 30.02, not §
+29.03) can raise these grades. For an offense on or after February 6, 2024,
+apply `TxLaw.Rules.PE.PunishmentIncreases.punishment` to the grade.
 -/
 
 namespace TxLaw.Rules.PE.RobberyAndBurglary

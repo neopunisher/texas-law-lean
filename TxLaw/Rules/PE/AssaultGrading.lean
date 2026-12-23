@@ -62,6 +62,11 @@ definitions (a role is given as a finding); the pre-2023 words of § 22.01(b-1)
 requiring the officer to be "at a civil commitment facility"; the "exploitation"
 injury of § 22.04 (2005–2011); § 22.04(j)'s contents of a written notice. This
 is a reading aid, not legal advice.
+
+**Increases not computed here.** § 12.47 (bias), § 12.49 (a controlled
+substance given to the victim) and, for § 22.01 only, § 12.50 (disaster or
+evacuation area) can raise these grades. For an offense on or after February
+6, 2024, apply `TxLaw.Rules.PE.PunishmentIncreases.punishment` to the grade.
 -/
 
 namespace TxLaw.Rules.PE.AssaultGrading

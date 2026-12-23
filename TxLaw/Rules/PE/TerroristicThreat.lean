@@ -19,6 +19,10 @@ or a relation is family or household (§ 22.07(f), Family Code ch. 71) (findings
 free-speech limits on threats; whether one threat made with two intents can be
 two convictions (`offenses` lists each intent the threat could be charged under).
 A reading aid, not legal advice.
+
+**Increases not computed here.** § 12.47 (bias) and § 12.49 (a controlled
+substance) can raise these grades. For an offense on or after February 6,
+2024, apply `TxLaw.Rules.PE.PunishmentIncreases.punishment` to the grade.
 -/
 
 namespace TxLaw.Rules.PE.TerroristicThreat

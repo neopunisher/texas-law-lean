@@ -30,7 +30,12 @@ day that falls on a Saturday (`saturday_choice_matters`). The last is not a gap:
 32.02) beyond taking it as a number; § 31.06's check presumption, which also
 reaches service secured by check; § 31.09's aggregation of amounts for grading;
 the receipt presumption for (b)(3) notice, which neither (b-1) nor (c) governs;
-§ 12.35(c) and § 12.50. This is a reading aid, not legal advice.
+§ 12.35(c). This is a reading aid, not legal advice.
+
+**Increases not computed here.** § 12.48 (nursing home funds) and § 12.49 (a
+controlled substance, theft of service) can raise these grades. For an offense
+on or after February 6, 2024, apply
+`TxLaw.Rules.PE.PunishmentIncreases.punishment` to the grade.
 -/
 
 namespace TxLaw.Rules.PE.TheftOfServiceAndMisapplication

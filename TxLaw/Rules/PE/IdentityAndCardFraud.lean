@@ -39,6 +39,12 @@ a person who received notice knew the card was revoked, cancelled or expired
 fact that (c-1)(2) names it; weekend and holiday extensions under Gov't Code
 § 311.014(b); enhancement under §§ 12.35(c), 12.42. This is a reading aid, not
 legal advice.
+
+**Increases not computed here.** § 12.48 (nursing home funds) and, for a §
+32.51 offense not punishable under its (c-1), § 12.501 (retaliation against a
+public servant) can raise these grades. For an offense on or after February 6,
+2024, apply `TxLaw.Rules.PE.PunishmentIncreases.punishment` to the grade,
+setting `underIdentityC1` where (c-1) applies.
 -/
 
 namespace TxLaw.Rules.PE.IdentityAndCardFraud

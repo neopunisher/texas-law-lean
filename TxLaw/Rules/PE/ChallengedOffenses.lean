@@ -32,6 +32,12 @@ except where *Jones* read them in; parties; defenses of chapters 8 and 9; the
 federal and state constitutional doctrine beyond the recorded holdings;
 § 33.021(f-1); § 39.02(a)(1), (c)–(f); former § 42.09(a)(1)–(2), monuments and
 places of worship or burial. This is a reading aid, not legal advice.
+
+**Increases not computed here.** §§ 12.47 and 12.49 (bias, a controlled
+substance) on the chapter 21 offenses, and § 12.501 (retaliation against a
+public servant) on § 21.16 can raise these grades. For an offense on or after
+February 6, 2024, apply `TxLaw.Rules.PE.PunishmentIncreases.punishment` to the
+grade.
 -/
 
 namespace TxLaw.Rules.PE.ChallengedOffenses

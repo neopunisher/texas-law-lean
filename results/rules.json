@@ -1,6 +1,6 @@
 {
-  "files": 370,
-  "passing": 370,
+  "files": 371,
+  "passing": 371,
   "failing": [],
   "codes": [
     "AG",
@@ -34,9 +34,9 @@
     "UT",
     "WA"
   ],
-  "sections_cited_by_passing_files": 2605,
-  "theorems": 6390,
-  "worked_examples": 3671,
-  "caselaw_questions": 1267,
-  "lines": 194748
+  "sections_cited_by_passing_files": 2621,
+  "theorems": 6396,
+  "worked_examples": 3683,
+  "caselaw_questions": 1270,
+  "lines": 195118
 }

@@ -32,6 +32,11 @@ reading that avoids those anomalies (`literal_le_highest`).
 (c), the metering presumption, which goes to proof of tampering, not to grade.
 § 28.10; § 28.09, a separate offense; § 12.35(c); enhancement for prior
 convictions. This is a reading aid, not legal advice.
+
+**Increases not computed here.** § 12.47 (bias) and § 12.501 (retaliation
+against a public servant) can raise these grades. For an offense on or after
+February 6, 2024, apply `TxLaw.Rules.PE.PunishmentIncreases.punishment` to the
+grade.
 -/
 
 namespace TxLaw.Rules.PE.CriminalMischief

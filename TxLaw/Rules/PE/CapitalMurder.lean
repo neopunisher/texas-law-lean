@@ -33,6 +33,11 @@ of juveniles that were final before 22 July 2013; offenses before 1 September
 v. Simmons*, 2005, which bars death for an offense committed under 18 even
 where the Texas words of the day said 17; *Atkins v. Virginia* on intellectual
 disability). This is a reading aid, not legal advice.
+
+**Increases not computed here.** § 12.47 (bias) and § 12.49 (a controlled
+substance) can raise the second degree grade for sudden passion. For an
+offense on or after February 6, 2024, apply
+`TxLaw.Rules.PE.PunishmentIncreases.punishment` to the grade.
 -/
 
 namespace TxLaw.Rules.PE.CapitalMurder

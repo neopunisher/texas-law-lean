@@ -7,11 +7,11 @@ Generated 2026-12-23 by `python3 -I tools/open_work.py .` from the tools' output
 | Case results the rules do not reproduce | 1 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 29: 8 rewrote a block, 13 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 1,011 |
+| Open questions (`Settled` stubs), state law | 1,014 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 959 |
+| Interpretive choices marked "A choice", state law | 962 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2182 / 38 / 1 / 1410 / 7 |
-| Sections a rules block cites | 2,611 of 123,382 (2.1%) |
+| Sections a rules block cites | 2,627 of 123,382 (2.1%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -2948,6 +2948,20 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>PE.PunishmentIncreases</b> (3) — <code>TxLaw/Rules/PE/PunishmentIncreases.lean</code></summary>
+
+- **smugglingFirstDegree** (PE 12.50): In § 12.50(d), does 'punishable as a felony of the first degree' look to the \ category before or after other increases, and does a first degree § 20.07 offense get the \ 10-year minimum?
+  - Assumed: As it stands when § 12.50 is reached, and no (`smugglingMinimum`). The case \ law has not been searched for this.
+  - Search: no Texas opinion in the slice cites these sections
+- **severalIncreases** (PE 12.47, PE 12.48, PE 12.49, PE 12.50, PE 12.501): When more than one of §§ 12.47–12.501 applies, is the punishment raised once or \ once for each, and in what order?
+  - Assumed: Once for each, in section order (`punishment`). The case law has not been \ searched for this.
+  - Search: no Texas opinion in the slice cites these sections
+- **classAIncrease** (PE 12.50, PE 12.501): §§ 12.50(a) and 12.501(b) raise punishment to the next higher category, and \ §§ 12.50(c) and 12.501(d) give a Class A misdemeanor a 180-day minimum, without excepting \ Class A in words as §§ 12.47 and 12.49 do. Is a Class A offense also raised to a state jail \ felony?
+  - Assumed: No: it stays Class A with the minimum (`increase`), a state jail felony already \ having that minimum. A web search on 2026-12-23 found no decision.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>PE.RepeatFelonyOffenders</b> (8) — <code>TxLaw/Rules/PE/RepeatFelonyOffenders.lean</code></summary>
 
 - **overlappingEnhancements** (PE 12.42, PE 12.425): Where more than one of § 12.42(a), (b), (c), (d), (e) and § 12.425(a), (b), (c) applies to the same facts and the text has no ordering clause between them (e.g. (e) and (a), (d) and (b), (c)(4) and (a), § 12.425(b) and (a)), which punishment governs?
@@ -4206,7 +4220,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-959 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+962 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
@@ -4236,7 +4250,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 | `TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean` | 9 |
 | `TxLaw/Rules/TX/FranchiseTaxThresholds.lean` | 9 |
 
-(186 blocks in all.)
+(187 blocks in all.)
 
 ### 1.7 Defects in the statutes themselves
 
@@ -4257,7 +4271,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: not fetched. Agency rules carry much of the detail statutes leave to them.
 - **Session laws**: 12,982 of 12,985 enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); not yet parsed or used. Missing: 88R HB02688F (not on the FTP site); 89R SB01778F (not on the FTP site); 83R HB04281F (not on the FTP site).
 - **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails on . 3 statute citations in the rules name no section. Not formalized.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 369 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 372 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
 - **Outside entities**: 10,005 places name a stub entity (the federal government, the Governor, other states, ...) whose meaning is not defined here (`results/entities/refs.csv`).
 - **Counties and cities**: 2 of 1,478 Texas counties and incorporated places are in Lean (Houston, Harris County); 1,458 have no recorded source yet. Most codes are on Municode, American Legal or eCode360, which close their sites to Claude, so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`).
 
@@ -4380,5 +4394,5 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 - Extend the case-law search past the top 15 candidates per question, and to the questions added since (Houston).
 - Court rules: fix the splitter for the sets in § 2; formalize deadlines in TRCP and TRAP the way the statute blocks do.
 - Session laws: parse the enrolled bills into dated section texts, so dated rules can be checked against the bill rather than written by hand.
-- Keep `tools/check_rules.py` green: 370 of 370 rules files pass now.
+- Keep `tools/check_rules.py` green: 371 of 371 rules files pass now.
 

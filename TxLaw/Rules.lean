@@ -301,6 +301,7 @@ import TxLaw.Rules.PE.InterferenceWithDuties
 import TxLaw.Rules.PE.MoneyLaundering
 import TxLaw.Rules.PE.ProstitutionGrading
 import TxLaw.Rules.PE.PublicIntoxication
+import TxLaw.Rules.PE.PunishmentIncreases
 import TxLaw.Rules.PE.RepeatFelonyOffenders
 import TxLaw.Rules.PE.ResistingArrest
 import TxLaw.Rules.PE.RobberyAndBurglary

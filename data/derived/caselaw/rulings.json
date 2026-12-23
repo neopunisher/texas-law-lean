@@ -1792,6 +1792,10 @@
    "name":
    "TxLaw.Rules.TX.FranchiseTaxThresholds.CaseLaw.shortPeriodScaling_settled",
    "module": "TxLaw.Rules.TX.FranchiseTaxThresholds"},
+  {"question": "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.severalIncreases",
+   "name":
+   "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.severalIncreases_settled",
+   "module": "TxLaw.Rules.PE.PunishmentIncreases"},
   {"question":
    "TxLaw.Rules.AL.FurnishingAlcoholAndDramShop.CaseLaw.tastingJudgedByOutcome",
    "name":
@@ -2630,6 +2634,11 @@
    "name":
    "TxLaw.Rules.PW.HunterEducation.CaseLaw.withMeansAccompanied_settled",
    "module": "TxLaw.Rules.PW.HunterEducation"},
+  {"question":
+   "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.smugglingFirstDegree",
+   "name":
+   "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.smugglingFirstDegree_settled",
+   "module": "TxLaw.Rules.PE.PunishmentIncreases"},
   {"question": "TxLaw.Rules.CR.DnaTesting.CaseLaw.testingForPunishment",
    "name": "TxLaw.Rules.CR.DnaTesting.CaseLaw.testingForPunishment_settled",
    "module": "TxLaw.Rules.CR.DnaTesting"},
@@ -4816,6 +4825,9 @@
   {"question": "TxLaw.Rules.NR.OpenBeaches.CaseLaw.c013Qualifier",
    "name": "TxLaw.Rules.NR.OpenBeaches.CaseLaw.c013Qualifier_settled",
    "module": "TxLaw.Rules.NR.OpenBeaches"},
+  {"question": "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.classAIncrease",
+   "name": "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.classAIncrease_settled",
+   "module": "TxLaw.Rules.PE.PunishmentIncreases"},
   {"question": "TxLaw.Rules.UT.UtilityPenaltyCaps.CaseLaw.payPhonePerDay",
    "name": "TxLaw.Rules.UT.UtilityPenaltyCaps.CaseLaw.payPhonePerDay_settled",
    "module": "TxLaw.Rules.UT.UtilityPenaltyCaps"},
