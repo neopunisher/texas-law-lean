@@ -7,11 +7,11 @@ Generated 2026-12-23 by `python3 -I tools/open_work.py .` from the tools' output
 | Case results the rules do not reproduce | 1 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 29: 8 rewrote a block, 13 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 1,014 |
+| Open questions (`Settled` stubs), state law | 1,026 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 962 |
+| Interpretive choices marked "A choice", state law | 968 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2182 / 38 / 1 / 1410 / 7 |
-| Sections a rules block cites | 2,627 of 123,382 (2.1%) |
+| Sections a rules block cites | 2,639 of 123,382 (2.1%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -715,6 +715,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **capUnit** (CP 41.008): § 41.008(b) caps exemplary damages "awarded against a defendant", while (c) and (f) speak of a "cause of action". When one defendant faces several causes of action, is the cap computed for each cause of action on its own findings, or once for the defendant on the combined findings?
   - Assumed: Per cause of action (`Claim`, `limit`); the combined reading is `perDefendant`.
   - Search: No opinion on disk decides whether the cap is computed once per cause of action or once per defendant when one defendant faces several causes of action. The candidates either quote § 41.008(b) in passing or are about several defendants. In Guerra, the court of appeals reduced the award to $750,000 …
+
+</details>
+
+<details><summary><b>CP.ExpenseAffidavitDeadlines</b> (2) — <code>TxLaw/Rules/CP/ExpenseAffidavitDeadlines.lean</code></summary>
+
+- **byMeansOnOrBefore** (CP 18.001): Subsections (d) and (e) say the affidavit must be served 'by the earlier of' several dates. Is service on the deadline day itself timely?
+  - Assumed: Yes: 'by' a date includes that date (`served ≤ deadline`), as Subsection (h) says 'on or before' where it means that.
+  - Search: no Texas opinion in the slice cites these sections
+- **d1WithoutDesignation** (CP 18.001): Subsection (d-1) names only the two designation dates as deadlines for a provider who first treats after the answer. If no order or rule sets a designation date, is there any deadline for that affidavit?
+  - Assumed: No deadline from (d-1) itself: `s18001_d1` is `none`, and the 90-day rule of (d) does not apply because (d-1) begins 'Notwithstanding Subsection (d)'.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -1466,10 +1477,29 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>FA.DfpsDismissalDeadline</b> (2) — <code>TxLaw/Rules/FA/DfpsDismissalDeadline.lean</code></summary>
+
+- **trialOnDismissalDay** (FA 263.401): Subsection (a) dismisses the suit 'on the first Monday after the first anniversary' 'unless the court has commenced the trial on the merits'. If trial begins on that Monday itself, is the suit saved?
+  - Assumed: Yes: a trial that starts on or before the dismissal Monday has commenced in time (`trialCommencedOnOrBefore` uses `≤`).
+  - Search: no Texas opinion in the slice cites these sections
+- **extensionCountsFromMonday** (FA 263.401): Subsection (b) allows 180 days 'after the time described by Subsection (a)'. Is the count from the dismissal Monday, or from the anniversary?
+  - Assumed: From the dismissal Monday, the 'time described by Subsection (a)': that is the moment the suit would otherwise be dismissed (`s263401_b_latest`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>FA.DivorceResidency</b> (1) — <code>TxLaw/Rules/FA/DivorceResidency.lean</code></summary>
 
 - **nonresidentNinetyDays** (FA 6.301, FA 6.302): § 6.301 says a divorce suit 'may not be maintained' unless a spouse has six months in the state and 90 days in the county. § 6.302 lets a nonresident spouse file where the domiciliary spouse 'resides at the time the petition is filed'. Must that spouse also have resided there for 90 days?
   - Assumed: No: § 6.302 stands on its own (`qualifies302`). The case law has not been searched for this block.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>FA.InformalMarriage</b> (1) — <code>TxLaw/Rules/FA/InformalMarriage.lean</code></summary>
+
+- **presumptionAndDeclaration** (FA 2.401): Subsection (b)'s presumption applies to a proceeding 'to be proved as provided by Subsection (a)(2)'. If the couple also signed a declaration, does a late proceeding have any presumption against it?
+  - Assumed: No: (b) speaks only of proof under (a)(2); `presumedNoAgreement` is not consulted for a signed declaration.
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -3062,6 +3092,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>PE.Stalking</b> (2) — <code>TxLaw/Rules/PE/Stalking.lean</code></summary>
+
+- **onlyFeelingsSuffice** (PE 42.072): Subsection (a)(2)(B) makes it enough that the conduct caused the victim to feel 'annoyed' or 'offended', and (a)(3)(D) asks the same of a reasonable person. Does the offense then need conduct that is also threatening or § 42.07 harassment under (a)(1)?
+  - Assumed: Yes: (a)(1) is an independent element, so feelings alone without conduct of the (a)(1) kind do not complete the offense (`s42072_a1` and `s42072_a2` are both required).
+  - Search: no Texas opinion in the slice cites these sections
+- **similarityOnlyForOtherLaws** (PE 42.072): Subsection (b) raises the grade for a prior conviction 'of an offense under this section or of an offense under any of the following laws that contains elements that are substantially similar'. Does 'substantially similar' qualify only the offenses under the listed laws, or the prior stalking conviction as well?
+  - Assumed: Only the listed laws: a prior conviction under this section is the same offense and needs no similarity (`raises` is `true` for `.thisSection`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>PE.TamperingWithEvidence</b> (1) — <code>TxLaw/Rules/PE/TamperingWithEvidence.lean</code></summary>
 
 - **destroyedPrivilegedThing** (PE 37.09): § 37.09(b) says the section does not apply if the record, document or thing 'concealed' is privileged or work product. Does it also cover one that was altered or destroyed, or take away other offenses in the same facts?
@@ -3134,6 +3175,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Search: no Texas opinion in the slice cites these sections
 - **involuntaryMitigation** (PE 8.04): § 8.04(a) speaks of voluntary intoxication and (b) of 'intoxication'. Does (b) reach temporary insanity from involuntary intoxication too?
   - Assumed: Yes: (b) does not say 'voluntary' (`admissibleInMitigation`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>PR.EvictionNotice</b> (2) — <code>TxLaw/Rules/PR/EvictionNotice.lean</code></summary>
+
+- **dayOfDeliveryCounts** (PR 24.005): A landlord must give 'at least three days' written notice ... before the landlord files'. If the notice is delivered on the 4th, is suit on the 7th allowed, or only on the 8th?
+  - Assumed: On the 7th: the day of delivery is excluded and the last day is included (`noticeGiven.plus n`), as Gov't Code § 311.014(a) counts.
+  - Search: no Texas opinion in the slice cites these sections
+- **leaseShortensForeclosure30** (PR 24.005): Subsection (b) lets the parties contract for a shorter or longer notice period, then gives a foreclosure purchaser 'at least 30 days'. Can a lease signed before the foreclosure shorten the 30 days?
+  - Assumed: No: the 30 days is a floor for that purchaser (`requiredDays` returns 30 for `foreclosurePurchaser` whatever `contractedDays` says).
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -3727,6 +3779,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>TN.LearnerLicense</b> (1) — <code>TxLaw/Rules/TN/LearnerLicense.lean</code></summary>
+
+- **whoCommitsG** (TN 521.222): Subsection (g) reaches 'a person who occupies the seat in a vehicle by a holder of a learner license'. Does it reach a passenger who does not meet (d)(2) at all, such as a 16-year-old beside the driver who falls asleep?
+  - Assumed: Yes: (g) speaks of 'a person who occupies the seat', not of a qualified person, so `offense` does not test `qualified` for the defendant.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>TN.MotorVehicleRecords</b> (3) — <code>TxLaw/Rules/TN/MotorVehicleRecords.lean</code></summary>
 
 - **fraudPreventionScope** (TN 730.007): Does 'any requested personal information' in § 730.007(e) override the three-item limit of § 730.007(b)?
@@ -3800,6 +3860,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Search: no Texas opinion in the slice cites these sections
 - **noStopOnFreeway** (TN 550.022): § 550.022(a) applies 'Except as provided by Subsection (b)'. Does a driver on a metropolitan freeway who never stops commit the (c) offense, or only (c-1)?
   - Assumed: (c) too: 'does not stop' reaches a case under (b) (`offenseC`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>TN.RefusalLicenseSuspension</b> (2) — <code>TxLaw/Rules/TN/RefusalLicenseSuspension.lean</code></summary>
+
+- **tenYearsInclusive** (TN 724.035): Subsection (b) counts contacts 'during the 10 years preceding the date of the person's arrest'. Is a contact on the tenth anniversary of the arrest date inside the ten years?
+  - Assumed: Yes: ten calendar years back to and including the same date (`arrest ≤ plusYears c 10`).
+  - Search: no Texas opinion in the slice cites these sections
+- **twoYearsCalendar** (TN 724.035): Subsection (b) makes the period 'two years'. Is that two calendar years from the start (so 730 or 731 days), or 730 days?
+  - Assumed: Two calendar years (`plusYears start 2`), the way Gov't Code § 311.005(12) counts a year as 12 months.
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -4220,7 +4291,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-962 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+968 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
@@ -4250,7 +4321,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 | `TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean` | 9 |
 | `TxLaw/Rules/TX/FranchiseTaxThresholds.lean` | 9 |
 
-(187 blocks in all.)
+(192 blocks in all.)
 
 ### 1.7 Defects in the statutes themselves
 
@@ -4271,7 +4342,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: not fetched. Agency rules carry much of the detail statutes leave to them.
 - **Session laws**: 12,982 of 12,985 enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); not yet parsed or used. Missing: 88R HB02688F (not on the FTP site); 89R SB01778F (not on the FTP site); 83R HB04281F (not on the FTP site).
 - **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails on . 3 statute citations in the rules name no section. Not formalized.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 372 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 384 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
 - **Outside entities**: 10,005 places name a stub entity (the federal government, the Governor, other states, ...) whose meaning is not defined here (`results/entities/refs.csv`).
 - **Counties and cities**: 2 of 1,478 Texas counties and incorporated places are in Lean (Houston, Harris County); 1,458 have no recorded source yet. Most codes are on Municode, American Legal or eCode360, which close their sites to Claude, so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`).
 
@@ -4394,5 +4465,5 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 - Extend the case-law search past the top 15 candidates per question, and to the questions added since (Houston).
 - Court rules: fix the splitter for the sets in § 2; formalize deadlines in TRCP and TRAP the way the statute blocks do.
 - Session laws: parse the enrolled bills into dated section texts, so dated rules can be checked against the bill rather than written by hand.
-- Keep `tools/check_rules.py` green: 371 of 371 rules files pass now.
+- Keep `tools/check_rules.py` green: 378 of 378 rules files pass now.
 

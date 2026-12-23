@@ -796,6 +796,11 @@
    "name":
    "TxLaw.Rules.BC.DtpaDamagesAndNotice.CaseLaw.limitationsImpracticability_settled",
    "module": "TxLaw.Rules.BC.DtpaDamagesAndNotice"},
+  {"question":
+   "TxLaw.Rules.CP.ExpenseAffidavitDeadlines.CaseLaw.byMeansOnOrBefore",
+   "name":
+   "TxLaw.Rules.CP.ExpenseAffidavitDeadlines.CaseLaw.byMeansOnOrBefore_settled",
+   "module": "TxLaw.Rules.CP.ExpenseAffidavitDeadlines"},
   {"question": "TxLaw.Rules.LA.ChildLaborHours.CaseLaw.meaningOfWeek",
    "name": "TxLaw.Rules.LA.ChildLaborHours.CaseLaw.meaningOfWeek_settled",
    "module": "TxLaw.Rules.LA.ChildLaborHours"},
@@ -1109,6 +1114,9 @@
    "name":
    "TxLaw.Rules.OC.MetalRecyclingOffenses.CaseLaw.c4StorageStart_settled",
    "module": "TxLaw.Rules.OC.MetalRecyclingOffenses"},
+  {"question": "TxLaw.Rules.PR.EvictionNotice.CaseLaw.dayOfDeliveryCounts",
+   "name": "TxLaw.Rules.PR.EvictionNotice.CaseLaw.dayOfDeliveryCounts_settled",
+   "module": "TxLaw.Rules.PR.EvictionNotice"},
   {"question": "TxLaw.Rules.Houston.Ch26OffStreet.CaseLaw.bicycleBase",
    "name": "TxLaw.Rules.Houston.Ch26OffStreet.CaseLaw.bicycleBase_settled",
    "module": "TxLaw.Rules.Houston.Ch26OffStreet"},
@@ -1310,6 +1318,11 @@
    "name": "TxLaw.Rules.Houston.Ch40General.CaseLaw.cafeNoticeCrossRef_settled",
    "module": "TxLaw.Rules.Houston.Ch40General"},
   {"question":
+   "TxLaw.Rules.FA.DfpsDismissalDeadline.CaseLaw.trialOnDismissalDay",
+   "name":
+   "TxLaw.Rules.FA.DfpsDismissalDeadline.CaseLaw.trialOnDismissalDay_settled",
+   "module": "TxLaw.Rules.FA.DfpsDismissalDeadline"},
+  {"question":
    "TxLaw.Rules.SD.CompetitiveBiddingThresholdTemplate.CaseLaw.waiverRelievesOwnForce",
    "name":
    "TxLaw.Rules.SD.CompetitiveBiddingThresholdTemplate.CaseLaw.waiverRelievesOwnForce_settled",
@@ -1425,6 +1438,11 @@
    "name":
    "TxLaw.Rules.BC.SalesDepositAndLimitations.CaseLaw.invalidLimitationTerm_settled",
    "module": "TxLaw.Rules.BC.SalesDepositAndLimitations"},
+  {"question":
+   "TxLaw.Rules.CP.ExpenseAffidavitDeadlines.CaseLaw.d1WithoutDesignation",
+   "name":
+   "TxLaw.Rules.CP.ExpenseAffidavitDeadlines.CaseLaw.d1WithoutDesignation_settled",
+   "module": "TxLaw.Rules.CP.ExpenseAffidavitDeadlines"},
   {"question": "TxLaw.Rules.Houston.Ch47General.CaseLaw.tamperFloor",
    "name": "TxLaw.Rules.Houston.Ch47General.CaseLaw.tamperFloor_settled",
    "module": "TxLaw.Rules.Houston.Ch47General"},
@@ -1461,6 +1479,9 @@
    "name":
    "TxLaw.Rules.FI.LicenseFeeLapseTemplate.CaseLaw.sixteenthDayWeekend_settled",
    "module": "TxLaw.Rules.FI.LicenseFeeLapseTemplate"},
+  {"question": "TxLaw.Rules.TN.LearnerLicense.CaseLaw.whoCommitsG",
+   "name": "TxLaw.Rules.TN.LearnerLicense.CaseLaw.whoCommitsG_settled",
+   "module": "TxLaw.Rules.TN.LearnerLicense"},
   {"question":
    "TxLaw.Rules.PW.HuntingFishingLicenseFees.CaseLaw.compensationReach",
    "name":
@@ -1529,6 +1550,11 @@
    "name":
    "TxLaw.Rules.LG.MunicipalPlatShotClock.CaseLaw.rollOnlyFinalDay_settled",
    "module": "TxLaw.Rules.LG.MunicipalPlatShotClock"},
+  {"question":
+   "TxLaw.Rules.FA.InformalMarriage.CaseLaw.presumptionAndDeclaration",
+   "name":
+   "TxLaw.Rules.FA.InformalMarriage.CaseLaw.presumptionAndDeclaration_settled",
+   "module": "TxLaw.Rules.FA.InformalMarriage"},
   {"question": "TxLaw.Rules.CP.AgeVerification.CaseLaw.texasVisitors",
    "name": "TxLaw.Rules.CP.AgeVerification.CaseLaw.texasVisitors_settled",
    "module": "TxLaw.Rules.CP.AgeVerification"},
@@ -1863,6 +1889,9 @@
    "name":
    "TxLaw.Rules.PE.UnlawfulCarryingWeapons.CaseLaw.noReleaseWindow_settled",
    "module": "TxLaw.Rules.PE.UnlawfulCarryingWeapons"},
+  {"question": "TxLaw.Rules.PE.Stalking.CaseLaw.similarityOnlyForOtherLaws",
+   "name": "TxLaw.Rules.PE.Stalking.CaseLaw.similarityOnlyForOtherLaws_settled",
+   "module": "TxLaw.Rules.PE.Stalking"},
   {"question":
    "TxLaw.Rules.Houston.Ch33HistoricPreservation.CaseLaw.councilDeferral",
    "name":
@@ -2896,6 +2925,11 @@
    "TxLaw.Rules.IN.InsurancePromptPayment.CaseLaw.reasonsInExtendedRejection_settled",
    "module": "TxLaw.Rules.IN.InsurancePromptPayment"},
   {"question":
+   "TxLaw.Rules.PR.EvictionNotice.CaseLaw.leaseShortensForeclosure30",
+   "name":
+   "TxLaw.Rules.PR.EvictionNotice.CaseLaw.leaseShortensForeclosure30_settled",
+   "module": "TxLaw.Rules.PR.EvictionNotice"},
+  {"question":
    "TxLaw.Rules.Houston.Ch46DispatchWheelchair.CaseLaw.wavFeeFraction",
    "name":
    "TxLaw.Rules.Houston.Ch46DispatchWheelchair.CaseLaw.wavFeeFraction_settled",
@@ -3190,6 +3224,11 @@
    "name":
    "TxLaw.Rules.Houston.Ch10DeedAdjudication.CaseLaw.adminPenaltyCeiling_settled",
    "module": "TxLaw.Rules.Houston.Ch10DeedAdjudication"},
+  {"question":
+   "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.tenYearsInclusive",
+   "name":
+   "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.tenYearsInclusive_settled",
+   "module": "TxLaw.Rules.TN.RefusalLicenseSuspension"},
   {"question": "TxLaw.Rules.NR.OilSpillPenalties.CaseLaw.hScope",
    "name": "TxLaw.Rules.NR.OilSpillPenalties.CaseLaw.hScope_settled",
    "module": "TxLaw.Rules.NR.OilSpillPenalties"},
@@ -4506,6 +4545,11 @@
    "TxLaw.Rules.LG.CivilServiceEntryEligibility.CaseLaw.academyCapReading_settled",
    "module": "TxLaw.Rules.LG.CivilServiceEntryEligibility"},
   {"question":
+   "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.twoYearsCalendar",
+   "name":
+   "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.twoYearsCalendar_settled",
+   "module": "TxLaw.Rules.TN.RefusalLicenseSuspension"},
+  {"question":
    "TxLaw.Rules.SD.HospitalDistrictTaxRateTemplate.CaseLaw.shallImposeMeansPositiveRate",
    "name":
    "TxLaw.Rules.SD.HospitalDistrictTaxRateTemplate.CaseLaw.shallImposeMeansPositiveRate_settled",
@@ -4993,6 +5037,9 @@
    "name":
    "TxLaw.Rules.TN.DrivingWhileLicenseInvalid.CaseLaw.a3NoticeOfSuspension_settled",
    "module": "TxLaw.Rules.TN.DrivingWhileLicenseInvalid"},
+  {"question": "TxLaw.Rules.PE.Stalking.CaseLaw.onlyFeelingsSuffice",
+   "name": "TxLaw.Rules.PE.Stalking.CaseLaw.onlyFeelingsSuffice_settled",
+   "module": "TxLaw.Rules.PE.Stalking"},
   {"question": "TxLaw.Rules.LG.PublicPurchasingThresholds.CaseLaw.dHubFailure",
    "name":
    "TxLaw.Rules.LG.PublicPurchasingThresholds.CaseLaw.dHubFailure_settled",
@@ -5283,6 +5330,11 @@
    "name":
    "TxLaw.Rules.Houston.Ch13EmergencyManagement.CaseLaw.whichPenalty_settled",
    "module": "TxLaw.Rules.Houston.Ch13EmergencyManagement"},
+  {"question":
+   "TxLaw.Rules.FA.DfpsDismissalDeadline.CaseLaw.extensionCountsFromMonday",
+   "name":
+   "TxLaw.Rules.FA.DfpsDismissalDeadline.CaseLaw.extensionCountsFromMonday_settled",
+   "module": "TxLaw.Rules.FA.DfpsDismissalDeadline"},
   {"question": "TxLaw.Rules.SD.MudTaxesAndBonds.CaseLaw.refundingTaxBonds",
    "name": "TxLaw.Rules.SD.MudTaxesAndBonds.CaseLaw.refundingTaxBonds_settled",
    "module": "TxLaw.Rules.SD.MudTaxesAndBonds"},
