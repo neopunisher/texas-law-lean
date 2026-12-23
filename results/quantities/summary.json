@@ -741,6 +741,19 @@
       "WA",
       "CV"
     ],
-    "quantities": 89170
+    "quantities": 89170,
+    "by_sense": {
+      "amount": 64210,
+      "ordinal": 13452,
+      "calendar": 11508
+    },
+    "by_anchor": {
+      "none": 69181,
+      "after": 13023,
+      "before": 3905,
+      "of": 3061
+    },
+    "negated": 3886,
+    "in_a_note": 4189
   }
 }

@@ -655,9 +655,18 @@ class Q:
         self.klass = klass or kind
 
 
+# the two notes TxLaw.Quantities carries as flags (`negated`, `inNote`)
+NEGATED_NOTE = "the clause is negated before the comparator"
+IN_NOTE = "in a note on a repeal or amendment"
+
+
 def add_note(q, note):
     if note:
         q.note = f"{q.note}; {note}" if q.note else note
+
+
+def negated(q):
+    return NEGATED_NOTE in q.note
 
 
 NEGATED = re.compile(r"\b(?:(?:may|shall|must|can|will|does|do|did|is|are|was|were|could|would|should) not|cannot|"
@@ -749,7 +758,7 @@ def finish(q, text, line_start, post_in="", hyphen=False):
             no = NO_SUBJECT.search(text[max(line_start, q.start - 220):q.start])
             if reaches(neg) or no and not CLAUSE.search(no.group("rest")) \
                     or far_negation(text, line_start, q.start):
-                add_note(q, "the clause is negated before the comparator")
+                add_note(q, NEGATED_NOTE)
             elif m:
                 # "be not presented on or before the last day of the next term ... or on or before the 180th day":
                 # the same comparator said twice, the first time under the "not"
@@ -760,10 +769,10 @@ def finish(q, text, line_start, post_in="", hyphen=False):
                     neg = NEGATED.search(text[max(line_start, first - 90):first])
                     # "not more than two years ... or more than seven": that "not" is the first comparator's own
                     if reaches(neg) and neg.group("rest").strip():
-                        add_note(q, "the clause is negated before the comparator")
-    if pre and pre[3] == "a bound on the time between occurrences" and "negated" not in q.note \
+                        add_note(q, NEGATED_NOTE)
+    if pre and pre[3] == "a bound on the time between occurrences" and not negated(q) \
             and re.search(r"\b(?:may|shall|must) not be [a-z ]+, $", text[max(line_start, q.start - 90):q.start]):
-        add_note(q, "the clause is negated before the comparator")  # "may not be accepted for filing, more frequently"
+        add_note(q, NEGATED_NOTE)  # "may not be accepted for filing, more frequently"
     often = OR_OFTEN.match(text, q.end) if q.kind in TIME and not q.cmp and not q.op and not hyphen else None
     if often and ONCE_EVERY.search(text[max(line_start, q.start - 40):q.start]):
         q.cmp = f"or {often.group('w').lower()} often"
@@ -828,7 +837,7 @@ def section_quantities(text, heading):
         q = Q("date", f"{year:04d}-{month:02d}-{day:02d}", "", m.start(), m.end())
         finish(q, text, line_of(m.start())[0])
         if text[max(0, m.start() - 5):m.start()] == "eff. ":
-            add_note(q, "in a note on a repeal or amendment")
+            add_note(q, IN_NOTE)
         out.append(q)
         taken.append((m.start(), m.end()))
 
@@ -991,7 +1000,7 @@ def section_quantities(text, heading):
         q.para = ln[4] + ln[2]
         if not q.cmp and not q.op and ln[1]:
             lead_in(q, text, paras, bisect.bisect_right(starts, q.num) - 1)
-        elif q.cmp and q.op and ln[1] and "negated" not in q.note:
+        elif q.cmp and q.op and ln[1] and not negated(q):
             negated_above(q, text, paras, bisect.bisect_right(starts, q.num) - 1)
     pair_up(out, text)
     carry_list(out, text)
@@ -1006,6 +1015,11 @@ def section_quantities(text, heading):
             # "may not exceed $125 plus: (1) $5 for each unit": the cap is on the sum, not on the $125
             q.op = ""
             add_note(q, "a term of a sum ('plus'): the comparator bounds the total, not this figure")
+    for q in out:
+        if not q.op and NEGATED_NOTE in q.note:
+            # the comparator was withdrawn after the note was made ("not ... more than 30 percent higher
+            # ... than the presumptive rate" bounds another amount): nothing is left to negate
+            q.note = "; ".join(n for n in q.note.split("; ") if n != NEGATED_NOTE)
     return out, paras, start
 
 
@@ -1046,7 +1060,7 @@ def negated_above(q, text, paras, i):
                 and not FOLLOWING.search(words):
             neg = NEGATED.search(head[-150:])
             if reaches(neg) and not MODAL.search(neg.group("rest")):
-                add_note(q, "the clause is negated before the comparator")
+                add_note(q, NEGATED_NOTE)
         return
 
 
@@ -1125,7 +1139,7 @@ def lead_in(q, text, paras, i):
             elif of or when:
                 add_note(q, f"a term of 'the {(of or when).group(1).lower()} of'")
             if not (m and m.group("neg")) and lead_negated(head[:pre[2]]):
-                add_note(q, "the clause is negated before the comparator")
+                add_note(q, NEGATED_NOTE)
             return
         of = OF_TERM.search(words[:-1])
         if of and q.kind in ("money", "percent"):
@@ -1165,7 +1179,7 @@ def lesser_of(q, text, line_start):
         if not (mm and mm.group("neg")):
             neg = NEGATED.search(text[max(line_start, pre[2] - 90):pre[2]])
             if neg and not CLAUSE.search(neg.group("rest")):
-                add_note(q, "the clause is negated before the comparator")
+                add_note(q, NEGATED_NOTE)
     elif m.group("w").lower() in ("earlier", "later"):
         return  # "until the earlier of the date it closes or the 30th day": no bound on either
     else:
@@ -1322,8 +1336,8 @@ def carry_list(qs, text):
         if same:
             b.op = a.op
             add_note(b, f"'{a.cmp}' carried down a list" if a.cmp else "carried down a list")
-            if "clause is negated" in a.note:
-                add_note(b, "the clause is negated before the comparator")
+            if negated(a):
+                add_note(b, NEGATED_NOTE)
 
 
 OR_DAY = re.compile(r",? or (?:(?:on )?the )?$", re.I)
@@ -1344,7 +1358,7 @@ def or_day(qs, text, line_of):
         if p and p.klass == "ordinal" and p.kind == q.kind and p.op in ("<=", "<", ">=", ">") and p.cmp \
                 and p.num >= ls and q.start - p.end <= 200 and not re.search(r"[.;:] |\n", text[p.end:q.start]):
             q.op, words = p.op, p.cmp
-            negated = "clause is negated" in p.note
+            neg_here = negated(p)
         else:
             m = FIRST_DATE.search(left)
             at = q.start - (len(left) - m.start()) if m else 0
@@ -1353,10 +1367,10 @@ def or_day(qs, text, line_of):
                 continue
             q.op, words = pre[1], pre[0]
             neg = NEGATED.search(text[max(ls, pre[2] - 90):pre[2]])
-            negated = reaches(neg) and not PRE.search(words + " ").group("neg")
+            neg_here = reaches(neg) and not PRE.search(words + " ").group("neg")
         add_note(q, f"'{words}' carried across 'or'")
-        if negated:
-            add_note(q, "the clause is negated before the comparator")
+        if neg_here:
+            add_note(q, NEGATED_NOTE)
 
 
 BY_GAP = re.compile(r"(?: (?:wide|long|high|tall|in width|in length))? by ")
@@ -1369,8 +1383,8 @@ def across_by(qs, text):
                 and BY_GAP.fullmatch(text[a.end:b.start]):
             b.op = a.op
             add_note(b, f"'{a.cmp}' carried across 'by'" if a.cmp else "carried across 'by'")
-            if "clause is negated" in a.note:
-                add_note(b, "the clause is negated before the comparator")
+            if negated(a):
+                add_note(b, NEGATED_NOTE)
 
 
 WHICHEVER = re.compile(r",? whichever (?:(?:amount|sum|figure|number) )?(?:is )?(?:the )?"
@@ -1466,18 +1480,18 @@ def pair_up(qs, text):
                 a.anchor and a.anchor == b.anchor and family(a) == family(b) and NEXT_TERM.fullmatch(gap))):
             b.op = a.op
             add_note(b, f"second figure of '{a.cmp}'")
-            if "clause is negated" in a.note:
-                add_note(b, "the clause is negated before the comparator")
-        if OR.fullmatch(gap) and "clause is negated" in a.note and b.op and "negated" not in b.note \
+            if negated(a):
+                add_note(b, NEGATED_NOTE)
+        if OR.fullmatch(gap) and negated(a) and b.op and not negated(b) \
                 and "carried" not in b.note:
-            add_note(b, "the clause is negated before the comparator")
+            add_note(b, NEGATED_NOTE)
         if gap == " or " and a.kind == b.kind and a.kind in ("distance", "weight", "volume", "area") \
                 and a.unit != b.unit and a.op and a.cmp and not b.cmp and not b.op:
             # "at least 7.6 centimeters or three inches": one measure in two units
             b.op = a.op
             add_note(b, f"the same measure in another unit: '{a.cmp}' carried")
-            if "clause is negated" in a.note:
-                add_note(b, "the clause is negated before the comparator")
+            if negated(a):
+                add_note(b, NEGATED_NOTE)
         par = PARALLEL.fullmatch(gap)
         if par and a.kind == b.kind and a.unit == b.unit and a.op and a.cmp and not b.cmp and not b.op \
                 and a.kind != "date" and ("lead-in" not in a.note or par.group("c").lower() == "or") \
@@ -1485,30 +1499,30 @@ def pair_up(qs, text):
                 and re.match(" " + re.escape(par.group("p")) + r"\b", text[b.end:b.end + 20], re.I):
             b.op = a.op
             add_note(b, f"'{a.cmp}' carried across '{par.group('c').lower()}'")
-            if "clause is negated" in a.note:
-                add_note(b, "the clause is negated before the comparator")
+            if negated(a):
+                add_note(b, NEGATED_NOTE)
         if a.cmp and a.op and not b.cmp and not b.op and family(a) == family(b) == "time" and a.anchor \
                 and a.anchor == b.anchor and a.anchor != "of" and "lead-in" not in a.note and "term of" not in a.note \
                 and re.fullmatch(r"[^.;:()\n]{0,80}?,? or ", gap):
             # "within three years after dishonor of the draft or 10 years after the date of the draft"
             b.op = a.op
             add_note(b, f"'{a.cmp}' carried across 'or'")
-            if "clause is negated" in a.note:
-                add_note(b, "the clause is negated before the comparator")
+            if negated(a):
+                add_note(b, NEGATED_NOTE)
         if a.cmp and a.op and not b.cmp and not b.op and family(a) == family(b) and a.kind != "date" \
                 and INLINE_FIRST.search(text[a.start:a.num]) and ENUM_NEXT.fullmatch(gap):
             # "within (i) one hour after that time, or (ii) one hour after the opening"
             b.op = a.op
             add_note(b, f"'{a.cmp}' carried to the second numbered figure")
-            if "clause is negated" in a.note:
-                add_note(b, "the clause is negated before the comparator")
+            if negated(a):
+                add_note(b, NEGATED_NOTE)
         if gap in (" or ", ", or ") and a.kind == "money" and b.kind == "percent" and a.op and a.cmp and not b.cmp \
                 and not b.op and text[b.end:b.end + 4] == " of " and "lead-in" not in a.note and "term of" not in a.note:
             # "in an amount not less than $1 million or 10 percent of the amount contributed"
             b.op = a.op
             add_note(b, f"'{a.cmp}' carried across 'or'")
-            if "clause is negated" in a.note:
-                add_note(b, "the clause is negated before the comparator")
+            if negated(a):
+                add_note(b, NEGATED_NOTE)
         if a.kind in TIME and a.kind == b.kind and a.unit == b.unit and not a.anchor and b.anchor in ("after", "before") \
                 and a.op and b.op and b.cmp and "of month" not in a.unit and re.fullmatch(r",? (?:(?:or|and|nor|but) )?", gap) \
                 and (gap.strip(" ,") or re.match(r"(?:or|nor|and|but)\b", b.cmp, re.I)):
@@ -1838,7 +1852,20 @@ def placed(root, code, sections):
     return out
 
 
-def write_lean(root, code, name, sections, per_section, counts):
+def sense(q):
+    """How the number is used (TxLaw.Quantities.Sense): a place on the calendar, a position counted
+    from an event, or an amount of the unit."""
+    if q.kind == "date" or q.unit == "day of month":
+        return "calendar"
+    return "ordinal" if q.klass == "ordinal" else "amount"
+
+
+def lean_flags(q):
+    notes = q.note.split("; ")
+    return NEGATED_NOTE in notes, IN_NOTE in notes
+
+
+def write_lean(root, code, name, sections, per_section, tally):
     lstr = generate.lean_str
     place = placed(root, code, sections)
     rows = []
@@ -1846,8 +1873,15 @@ def write_lean(root, code, name, sections, per_section, counts):
         for q, quote in qs:
             v = as_number(q)
             num, den = (v, 1) if q.kind == "date" else (v.numerator, v.denominator)
-            rows.append(f"  ⟨{ci}, {si}, {generate.key_of(s['label']):#x}, .{q.kind}, {num}, {den}, "
-                        f".{LEAN_OPS[q.op]}, {lstr(quote)}⟩")
+            negated, in_note = lean_flags(q)
+            rows.append(f"  ⟨{ci}, {si}, {generate.key_of(s['label']):#x}, {lstr(q.para.strip())}, .{q.kind}, {num}, {den}, "
+                        f"{lstr(q.unit)}, .{sense(q)}, .{LEAN_OPS[q.op]}, .{q.anchor or 'none'}, "
+                        f"{str(negated).lower()}, {str(in_note).lower()}, {lstr(quote)}⟩")
+            tally["op", LEAN_OPS[q.op]] += 1
+            tally["sense", sense(q)] += 1
+            tally["anchor", q.anchor or "none"] += 1
+            tally["negated", negated] += 1
+            tally["inNote", in_note] += 1
     out = ["-- Generated by tools/quantities.py from data/derived/text. Do not edit.",
            "import TxLaw.Quantities.Model", "",
            f"/-! {name} ({code}): {len(rows)} quantities in {sum(1 for qs in per_section if qs)} sections. -/", "",
@@ -1862,10 +1896,12 @@ def write_lean(root, code, name, sections, per_section, counts):
     out.append("def all : List Quantity := " + " ++ ".join(f"q{n}" for n in range(len(chunks))))
     out += ["", f"end TxLaw.Quantities.{code}", ""]
     (root / "TxLaw" / "Quantities" / f"{code}.lean").write_text("\n".join(out))
-    return collections.Counter(LEAN_OPS[q.op] for qs in per_section for q, _ in qs)
 
 
-def write_lean_check(root, codes, per_code, kinds_total, ops_total):
+def write_lean_check(root, codes, per_code, kinds_total, tally):
+    def over(test):
+        return f"total (byCode.map fun (_, qs) => {test} qs)"
+
     out = ["-- Generated by tools/quantities.py. Do not edit.", "import TxLaw.Corpus"]
     out += [f"import TxLaw.Quantities.{c}" for c in codes]
     out += ["", "/-! The Level 2 quantities, checked against the corpus and counted again.",
@@ -1878,18 +1914,27 @@ def write_lean_check(root, codes, per_code, kinds_total, ops_total):
             ",\n".join(f"  (.{c}, {c}.all)" for c in codes) + "]", "",
             "-- each quantity names a section of its code: the key at (chapter, section) is the one recorded",
             "#guard byCode.all fun (c, qs) => qs.all (Quantity.placed (corpus c))", "",
-            "-- no quantity divides by zero, and a date is a day that can exist",
+            "-- no quantity divides by zero, a date is a day the calendar has, a day of the month is 1 to 31,",
+            "-- a position counted from an event is a whole number from 1, and only a comparator is negated",
             "#guard byCode.all fun (_, qs) => qs.all Quantity.wellFormed", "",
             "-- the count for each code"]
     for c in codes:
         out.append(f"#guard {c}.all.length == {sum(per_code[c].values())}")
     out += ["", "-- the count for each kind, over every code"]
     for k in LEAN_KINDS:
-        out.append(f"#guard total (byCode.map fun (_, qs) => countKind .{k} qs) == {kinds_total.get(k, 0)}")
+        out.append(f"#guard {over(f'countKind .{k}')} == {kinds_total.get(k, 0)}")
     out += ["", "-- the count for each comparator"]
-    for o, n in sorted(ops_total.items()):
-        out.append(f"#guard total (byCode.map fun (_, qs) => countOp .{o} qs) == {n}")
-    out += ["", f"#guard total (byCode.map fun (_, qs) => qs.length) == {sum(kinds_total.values())}", "",
+    for o in sorted(LEAN_OPS.values()):
+        out.append(f"#guard {over(f'countOp .{o}')} == {tally['op', o]}")
+    out += ["", "-- how the number is used, and the event it is measured from"]
+    for x in ("amount", "ordinal", "calendar"):
+        out.append(f"#guard {over(f'countIf (·.sense == .{x})')} == {tally['sense', x]}")
+    for x in ("none", "after", "before", "of"):
+        out.append(f"#guard {over(f'countIf (·.anchor == .{x})')} == {tally['anchor', x]}")
+    out += ["", "-- clauses negated before the comparator, and quantities in notes on a repeal or amendment",
+            f"#guard {over('countIf (·.negated)')} == {tally['negated', True]}",
+            f"#guard {over('countIf (·.inNote)')} == {tally['inNote', True]}",
+            "", f"#guard {over('List.length')} == {sum(kinds_total.values())}", "",
             "end TxLaw.Quantities.Check", ""]
     (root / "TxLaw" / "Quantities" / "Check.lean").write_text("\n".join(out))
     (root / "TxLaw" / "Quantities.lean").write_text(
@@ -1909,7 +1954,7 @@ def main(root, lean_codes=None):
     n_ladders = 0
     sections_with = 0
     digits = collections.Counter()
-    lean_ops = collections.Counter()
+    tally = collections.Counter()
     qf = open(res / "quantities.csv", "w", newline="")
     qw = csv.writer(qf)
     qw.writerow(Q_FIELDS)
@@ -1948,11 +1993,11 @@ def main(root, lean_codes=None):
                 defs.append({"code": code, "chapter": s["chapter"], "file": s["file"], "section": s["label"],
                              "heading": s["heading"], "_rec": id(s), **d})
         if lean_codes is None or code in lean_codes:
-            lean_ops.update(write_lean(root, code, names[code], sections, per_section, per_code[code]))
+            write_lean(root, code, names[code], sections, per_section, tally)
     qf.close()
     lean_list = [c for c in codes if lean_codes is None or c in lean_codes]
     write_lean_check(root, lean_list, per_code, collections.Counter(
-        {k: sum(per_code[c][k] for c in lean_list) for k in LEAN_KINDS}), lean_ops)
+        {k: sum(per_code[c][k] for c in lean_list) for k in LEAN_KINDS}), tally)
 
     def dump(name, rows, fields):
         with open(res / name, "w", newline="") as f:
@@ -1987,7 +2032,10 @@ def main(root, lean_codes=None):
         "ladder_faults": {"rows": len(ladders), "by_fault": dict(collections.Counter(l["fault"] for l in ladders))},
     }
     summary["definitions"] = dsum
-    summary["lean"] = {"codes": lean_list, "quantities": sum(sum(per_code[c].values()) for c in lean_list)}
+    summary["lean"] = {"codes": lean_list, "quantities": sum(sum(per_code[c].values()) for c in lean_list),
+                       "by_sense": {x: tally["sense", x] for x in ("amount", "ordinal", "calendar")},
+                       "by_anchor": {x: tally["anchor", x] for x in ("none", "after", "before", "of")},
+                       "negated": tally["negated", True], "in_a_note": tally["inNote", True]}
     (res / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps({k: v for k, v in summary.items() if k != "by_code"}, indent=2))
 

@@ -77,7 +77,8 @@ def byCode : List (Code × List Quantity) := [
 -- each quantity names a section of its code: the key at (chapter, section) is the one recorded
 #guard byCode.all fun (c, qs) => qs.all (Quantity.placed (corpus c))
 
--- no quantity divides by zero, and a date is a day that can exist
+-- no quantity divides by zero, a date is a day the calendar has, a day of the month is 1 to 31,
+-- a position counted from an event is a whole number from 1, and only a comparator is negated
 #guard byCode.all fun (_, qs) => qs.all Quantity.wellFormed
 
 -- the count for each code
@@ -139,8 +140,22 @@ def byCode : List (Code × List Quantity) := [
 #guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8249
 #guard total (byCode.map fun (_, qs) => countOp .le qs) == 24587
 #guard total (byCode.map fun (_, qs) => countOp .lt qs) == 7088
+#guard total (byCode.map fun (_, qs) => countOp .ne qs) == 0
 #guard total (byCode.map fun (_, qs) => countOp .none qs) == 25660
 
-#guard total (byCode.map fun (_, qs) => qs.length) == 89170
+-- how the number is used, and the event it is measured from
+#guard total (byCode.map fun (_, qs) => countIf (·.sense == .amount) qs) == 64210
+#guard total (byCode.map fun (_, qs) => countIf (·.sense == .ordinal) qs) == 13452
+#guard total (byCode.map fun (_, qs) => countIf (·.sense == .calendar) qs) == 11508
+#guard total (byCode.map fun (_, qs) => countIf (·.anchor == .none) qs) == 69181
+#guard total (byCode.map fun (_, qs) => countIf (·.anchor == .after) qs) == 13023
+#guard total (byCode.map fun (_, qs) => countIf (·.anchor == .before) qs) == 3905
+#guard total (byCode.map fun (_, qs) => countIf (·.anchor == .of) qs) == 3061
+
+-- clauses negated before the comparator, and quantities in notes on a repeal or amendment
+#guard total (byCode.map fun (_, qs) => countIf (·.negated) qs) == 3886
+#guard total (byCode.map fun (_, qs) => countIf (·.inNote) qs) == 4189
+
+#guard total (byCode.map fun (_, qs) => List.length qs) == 89170
 
 end TxLaw.Quantities.Check

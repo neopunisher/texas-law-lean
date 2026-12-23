@@ -25033,7 +25033,7 @@ GV,552.2615,(b),days,10,business days,<=,within,after,within 10 business days af
 GV,552.2615,(c),percent,20,percent,>=,or more,,20 percent or more,2521,
 GV,552.2615,(d),money,40,dollars,>,exceeds,,exceeds $40,3084,
 GV,552.2615,(d)(2),percent,20,percent,>=,or more,,20 percent or more,3285,
-GV,552.262,(a),percent,25,percent,,greater than,,greater than 25 percent,1312,the clause is negated before the comparator; an amount more or less than another: no bound on this figure
+GV,552.262,(a),percent,25,percent,,greater than,,greater than 25 percent,1312,an amount more or less than another: no bound on this figure
 GV,552.262,(c),days,90,days,<=,within,of,within 90 days,2690,
 GV,552.263,(a)(2)(A),money,100,dollars,>,exceed: ...,,$100,667,comparator from the lead-in line above
 GV,552.263,(a)(2)(A),count,15,full-time employees,>,more than,,more than 15 full-time employees,702,
@@ -41381,7 +41381,7 @@ IN,1153.054,,days,21,day,>=,not earlier than the,after,not earlier than the 21st
 IN,1153.055,(a),days,61,day,<,before the,after,before the 61st day after,240,the clause is negated before the comparator
 IN,1153.104,,days,30,day,<=,not later than the,after,not later than the 30th day after,153,
 IN,1153.105,(c),percent,30,percent,>,more than,,more than 30 percent,462,the clause is negated before the comparator
-IN,1153.105,(c),percent,30,percent,,more than,,more than 30 percent,493,the clause is negated before the comparator; an amount more or less than another: no bound on this figure
+IN,1153.105,(c),percent,30,percent,,more than,,more than 30 percent,493,an amount more or less than another: no bound on this figure
 IN,1153.106,(a),percent,30,percent,>,more than,,more than 30 percent,196,
 IN,1153.106,(a),percent,30,percent,,more than,,more than 30 percent,227,an amount more or less than another: no bound on this figure
 IN,1153.106,(c),days,60,day,<,before the,after,before the 60th day after,600,the clause is negated before the comparator
@@ -57789,7 +57789,7 @@ PW,61.902,(i),money,10,dollars,,,,$10,3435,
 PW,62.002,(d),count,1,times,>=,or more,,one or more times,1048,
 PW,62.003,(c),date,1985-09-01,,,,,"Sept. 1, 1985",756,in a note on a repeal or amendment
 PW,62.0031,(d),area,144,square inches,>=,at least,,at least 144 square inches,973,
-PW,62.004,,hours,0.5,hours,,,after,one-half hour after,169,the clause is negated before the comparator
+PW,62.004,,hours,0.5,hours,,,after,one-half hour after,169,
 PW,62.004,,hours,0.5,hours,,,before,one-half hour before,200,
 PW,62.0055,(b)(3),age,13,years,>=,at least,,at least 13 years of age,361,
 PW,62.0056,(b)(3),age,13,years,>=,at least,,at least 13 years of age,654,

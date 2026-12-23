@@ -933,11 +933,27 @@ following percentages", read as `<` with the negation noted, as everywhere
 else. This is one sample of 40 from the new rows only; it is not a twenty-first
 round and is not in the table above.
 
+## The Lean records, checked again (2026-12-22)
+
+The Lean data dropped the unit, the paragraph, the anchor and the notes, so
+"10 feet" and "10 miles" were the same record and "more than $5" under "may
+not" read as a floor. Each record now carries them, with how the number is used
+(an amount, a position counted from an event, a place on the calendar), and
+`TxLaw/Quantities/Check.lean` checks more: a date is a day the calendar has, a
+day of the month is 1 to 31, a position is a whole number from 1, and only a
+row with a comparator is marked negated. That last check failed on 3 rows:
+Government Code § 552.262(a) and Insurance Code § 1153.105(c) ("more than 30
+percent higher ... than the presumptive rate", where the comparator had been
+withdrawn because it bounds another amount) and Parks and Wildlife Code
+§ 62.004 ("between one-half hour after sunset and ..."). The negation note was
+left behind on a row with nothing to negate; it is now dropped there. No other
+row of `quantities.csv` changed.
+
 ## What the parser still misses
 
 - Negation at the level of the clause is noted, not applied: "may not charge
   more than $5" is `>` with the note "the clause is negated before the
-  comparator" (3,889 rows carry it). "not more than $5" is `<=`. The note is
+  comparator" (3,886 rows carry it; the Lean data carries it as `negated`). "not more than $5" is `<=`. The note is
   sometimes a false alarm: "abated without a court order beginning on the 11th
   day after", "property ... not improved ... ceases ... on the third
   anniversary", and a description after a "No ... may". It can be missed where
