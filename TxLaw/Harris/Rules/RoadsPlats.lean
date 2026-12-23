@@ -277,9 +277,9 @@ def actsAsCountyEngineer : Official → Bool
   | .departmentMember d => d
   | .other => false
 
-/-- § 2.09: design rainfall "shall apply to 'Technical Paper No. 40'". (The
-text calls it a U.S. Weather Bureau paper "published by the U. S. Department of
-Agriculture, Soil Conservation Service".) -/
+/-- § 2.09: design rainfall "shall apply to 'Technical Paper No. 40, U. S.
+Weather Bureau'". (The text calls it a U.S. Weather Bureau paper "published by
+the U. S. Department of Agriculture, Soil Conservation Service".) -/
 def designStormSource : RainfallSource := .tp40
 
 /-- § 2.11: elevations are on NAVD 1988 (2001 Adjusted). -/

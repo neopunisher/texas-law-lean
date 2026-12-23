@@ -197,7 +197,7 @@ def b (u : Purpose) : Bool := u.defraysElectionExpenses
 
 /-- An alternative to `b`, not the file's reading: a debt repayment qualifies
 only if (1) and (2) are met. It rests on giving (1)–(2) work to do, which
-GV 311.005 allows only where "context requires a different definition";
+GV 311.005 allows only where "context ... requires a different definition";
 nothing in § 253.153 says so. Kept to show what the alternative would bar
 (`narrow_alternative_bars_more`). -/
 def bNarrow (u : Purpose) : Bool :=

@@ -538,7 +538,7 @@ struck text). The source notes (data/derived/text/HS.jsonl) list every act:
 | Version | In force from | Act | What changed in what is modelled |
 |---|---|---|---|
 | `v1994` | 1994-09-01 | Acts 1993, 73rd Leg., ch. 900, § 2.02 | the ladders of §§ 481.112–481.114 as in §§ 1–3, except that § 481.112(e), (f), § 481.113(e) and § 481.114(e) say only "is punishable by imprisonment in the institutional division of the Texas Department of Criminal Justice for life or ..." and name no degree; § 481.113 reaches "Penalty Group 2" only; no § 481.1122 |
-| — | 2001-09-01 | H.B. 3351 (77R, ch. 1188) §§ 2, 4, 5 | (a) of each section only: strikes "or intentionally" and "intent to manufacture or deliver". No change to what is modelled |
+| — | 2001-09-01 | H.B. 3351 (77R, ch. 1188) §§ 2, 4, 5 | (a) of each section only: strikes "or intentionally" and, from "possesses with intent to manufacture or deliver", the words "manufacture or". No change to what is modelled (possession with intent to manufacture, reached until then, is not modelled) |
 | `v2007` | 2007-09-01 | H.B. 946 (80R) § 1 | adds § 481.1122 (child present at manufacture) |
 | — | 2009-09-01 | S.B. 1969 (81R) §§ 25.095, 25.097, 25.098 | (e), (f): strikes "institutional division of the". No change to what is modelled |
 | `v2011` | 2011-09-01 | S.B. 331 (82R) §§ 3, 4 | § 481.113(a) and heading: "Penalty Group 2 or 2-A" |

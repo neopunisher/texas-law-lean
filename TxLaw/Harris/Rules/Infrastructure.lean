@@ -449,8 +449,8 @@ def flexibleMinimums : Nat × Nat × Nat := (4_00, 4_00, 2_00)
 def resilientModulus (cbr : Nat) : Nat := 1500 * cbr
 
 /-- § 7.02: structural number Σ aᵢ·Dᵢ, coefficients in hundredths and
-thicknesses in hundredths of an inch (ten-thousandths of an SN unit). "An
-alternative pavement design may be considered provided the equivalent
+thicknesses in hundredths of an inch (ten-thousandths of an SN unit).
+"Alternative pavement design may be considered provided the equivalent
 structural number is met or exceeded." Drainage coefficients are left out. -/
 def structuralNumber (layers : List (Nat × Nat)) : Nat :=
   layers.foldl (fun acc (a, d) => acc + a * d) 0

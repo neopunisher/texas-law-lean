@@ -239,7 +239,7 @@ def cites : List (Code × String) :=
 
 /-! ### Election notice -/
 
-/-- The deadline computed two ways agrees: "35 days' room" and "on or before
+/-- The deadline computed two ways agrees: "35 days' room" and "not later than
 the 35th day before" are the same test once the election is at least 35 days
 after Core's first day. -/
 theorem b_iff_latest (n : ElectionNotice) (h : 35 ≤ n.electionDay.n) :

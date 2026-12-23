@@ -325,8 +325,8 @@ that would require a person to register as a lobbyist ... then prior to any
 payments under the contract, the vendor must file a Texas Form 1295." -/
 def form1295RequiredPerManual (p : Payment) : Bool := p.approvedByCourt || p.lobbyistServices
 
-/-- Gov't Code § 2252.908(b), cited by IV D: also any contract "with a value of
-at least $1 million". `value` in cents. -/
+/-- Gov't Code § 2252.908(b), cited by IV D: also any contract that "has a
+value of at least $1 million". `value` in cents. -/
 def form1295RequiredPerStatute (p : Payment) (value : Nat) : Bool :=
   p.approvedByCourt || 1_000_000_00 ≤ value || p.lobbyistServices
 
@@ -486,11 +486,14 @@ theorem preContract_le_next_bid (m : PreContractModification) (h : preContractEf
     m.modifiedAmount ≤ m.nextLowestBid := by
   simp [preContractEffective, mayNegotiatePreContract] at h; exact h.1.2
 
-/-- Fixed and cost-reimbursement types never both fit: cost reimbursement needs
-undefinable requirements or inestimable costs, fixed price needs definable
-requirements. When requirements are definable but costs are not, cost
-reimbursement is allowed and fixed price may also be (IV B 1's "risks can be
-estimated" bullet) — an overlap the text does not resolve. -/
+/-- The definitions let both contract types fit one set of findings: requirements
+definable, costs found not estimable (IV B 2), and the IV B 1 bullet found too
+("reasonable estimates of their cost impact can be made, and the contractor is
+willing to accept a firm fixed price"). The two findings are separate fields
+here. The text's own words leave little room for both at once: IV B 2 speaks of
+costs that cannot "be estimated with sufficient accuracy to use any type of
+fixed-price contract". So this is an overlap of the model, which does not tie
+the two findings together, more than of the text. -/
 theorem contract_type_overlap :
     let c : Circumstances := { requirementsDefinable := true, costsEstimable := false,
                                risksEstimableAndAccepted := true }

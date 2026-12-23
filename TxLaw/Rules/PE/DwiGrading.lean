@@ -666,7 +666,7 @@ def finalUnderD (p : Prior) (literalD : Bool := false) : Bool :=
 was a final conviction under Subsection (d) and was for an offense committed
 more than 10 years before the offense for which the person is being tried was
 committed; and (2) the person has not been convicted of an offense under
-Section 49.04, 49.05, 49.06, 49.065, 49.07, or 49.08 or any offense relating to
+Section 49.04, 49.05, 49.06, 49.065, 49.07, or 49.08 or any offense related to
 operating a motor vehicle while intoxicated committed within 10 years before
 the date on which the offense for which the person is being tried was
 committed". `record` is every prior intoxication conviction. -/

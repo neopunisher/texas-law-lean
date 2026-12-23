@@ -168,8 +168,8 @@ def certAmendmentRoute : String := "Bylaws Art. VIII"
 def initialDirectors : Nat := 5
 
 /-- Cert. Art. IX: whether a director nominated by the corporation's board and
-approved by HCHFC counts as an HCHFC "appointee or designee". A parameter: the
-text does not say. -/
+approved by HCHFC counts among the "appointees or designees" of HCHFC. A
+parameter: the text does not say. -/
 abbrev hchfcDesigneeIncludesApproved := Bool
 
 /-- Cert. Art. IX: "No action shall be taken ... when appointees or designees of
@@ -462,8 +462,9 @@ theorem secretary_seat : board.allSeats = 10 ∧ board.votingSeats = 9 := by dec
 /-- Bylaws Art. IV: the initial five-member board needs three for a quorum. -/
 theorem initial_quorum : quorumPresent 5 3 = true ∧ quorumPresent 5 2 = false := by decide
 
-/-- Cert. Art. XV vs Bylaws Art. XII: "other qualifying organizations" may
-receive under the bylaws but not under the certificate. -/
+/-- Cert. Art. XV vs Bylaws Art. XII: "any organization qualifying for such
+distribution by applicable state and federal law" may receive under the bylaws;
+under the certificate only HCHFC, the County or a 501(c)(4) organization. -/
 theorem distributees_differ :
     mayReceiveCert .otherQualifiedOrg = false ∧ mayReceiveBylaws .otherQualifiedOrg = true := by
   decide

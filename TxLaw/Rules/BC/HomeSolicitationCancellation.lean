@@ -45,7 +45,7 @@ Choices (each also in `CaseLaw`):
 * § 601.154(1) asks whether the merchant will "repossess or abandon any shipped
   or delivered goods". **A choice:** nothing is owed under (1) when no goods
   were shipped or delivered.
-* § 601.103(a) "within a reasonable time after a cancellation, the consumer
+* § 601.103(a) "Within a reasonable time after a cancellation ..., the consumer
   must, on demand, tender". **A choice:** the demand and the tender must both
   fall within that time.
 
@@ -681,7 +681,7 @@ def noticeWhenNothingDelivered : OpenQuestion where
 `retain_and_tender_collide_when_merchant_late`. -/
 def whatMustBeWithinReasonableTime : OpenQuestion where
   sections := [(.BC, "601.103")]
-  question := "In § 601.103(a), \"within a reasonable time after a cancellation, the consumer \
+  question := "In § 601.103(a), \"Within a reasonable time after a cancellation ..., the consumer \
     must, on demand, tender\": must the demand, the tender, or both fall within the reasonable \
     time?"
   assumed := "Both: the duty arises only on a demand in that time (as (c) suggests) and is met \

@@ -366,8 +366,8 @@ theorem nonequivalent_state_does_not_count (p : Applicant) (h : p.otherStateEqui
 
 /-! ### Age 21 at the end of probation -/
 
-/-- With an unextended one-year probation, "21 at the end of the probationary
-period" means 20 on the date of employment. -/
+/-- With an unextended one-year probation, "at least 21 years of age at the end
+of the probationary period" means 20 on the date of employment. -/
 theorem age_rule_at_hire (p : Applicant) (h : p.probationExtension = 0) :
     s105age p = true ↔ years 20 ≤ p.ageAtEmployment := by
   simp [s105age, ageAtProbationEnd, years, h]

@@ -169,9 +169,9 @@ def deadlineA (f : Facts) : Nat :=
 /-- (a): filed by the deadline. -/
 def a (f : Facts) : Bool := decide (f.filed ≤ deadlineA f)
 
-/-- (b): filed "after the deadline prescribed by Subsection (a) but before the
-appraisal review board approves the appraisal records", with "good cause as
-determined by the board". -/
+/-- (b): filed "after the deadline prescribed by Subsection (a) of this section
+but before the appraisal review board approves the appraisal records", with
+"good cause as determined by the board". -/
 def b (f : Facts) : Bool :=
   decide (deadlineA f < f.filed) && decide (f.filed < f.recordsApproved) && f.goodCause
 

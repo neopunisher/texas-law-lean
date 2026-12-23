@@ -253,8 +253,8 @@ death action is read in as for (a). -/
 def s0045b (c : Claim) : Bool := injuryOrDeath c && conductInB c.conduct
 
 /-- § 16.010(a): "misappropriation of trade secrets" – three years from
-discovery. In this model it is its own kind of action, so the "except as
-provided by Section 16.010" of § 16.003(a) is met by classification. -/
+discovery. In this model it is its own kind of action, so the "Except as
+provided by Sections 16.010, ..." of § 16.003(a) is met by classification. -/
 def s010a (c : Claim) : Bool := c.action == .tradeSecrets
 
 /-- § 16.003(a): "trespass for injury to the estate or to the property of
@@ -300,7 +300,7 @@ def s004c (c : Claim) : Bool :=
   | .partnershipAccounts | .openOrStatedAccount | .mutualCurrentAccount => true
   | _ => false
 
-/-- Does the action have "an express limitations period" (§ 16.051)? Either
+/-- Does the action have an "express limitations period" (§ 16.051)? Either
 one of the clauses above, or one outside this file. -/
 def expressPeriod (c : Claim) : Bool :=
   s002a c || s002b c || s003a c || s003b c || s004a c || s004b c || s004c c

@@ -12,8 +12,8 @@ text, one definition per subdivision; 3. statements and proofs.
 
 Given, not modelled: the federal minimum wage (`rate`, cents an hour; § 62.051
 adopts "the federal minimum wage under Section 6" and federal law is not on
-disk; figures in worked cases are illustrative); the amount 29 U.S.C. § 203(m)
-"describes as paid to a tipped employee" (`amount3m`); which days are legal
+disk; figures in worked cases are illustrative); the amount "described as paid
+to a tipped employee under" 29 U.S.C. § 203(m) (`amount3m`); which days are legal
 holidays (`Holidays`; Saturdays and Sundays are computed).
 
 Choices, each recorded in `CaseLaw`: the measuring period (`s051`;

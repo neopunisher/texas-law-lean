@@ -51,8 +51,8 @@ Findings stated as theorems rather than settled silently:
 * Sec VII.A makes the "senior (longest-serving) member" preside when the
   County Judge is absent; equal service is not resolved
   (`seniority_tie_unresolved`).
-* Sec IV.A's supplemental items may be posted "no later than the Friday the
-  week before the meeting"; against GV § 551.043(a)'s three business days that
+* Sec IV.A's supplemental items may be posted "in no event later than the
+  Friday the week before the meeting"; against GV § 551.043(a)'s three business days that
   is enough only for a meeting on Wednesday or later
   (`friday_supplement_vs_three_business_days`), on the reading that the Friday
   counts.

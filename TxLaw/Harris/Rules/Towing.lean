@@ -18,7 +18,7 @@ or minutes, calendar dates as month and day.
 
 Findings stated rather than settled silently:
 * The Article VIII table lists no amounts for law enforcement tows: the Tow
-  Truck and Heavy Duty rows point to Note 3, which refers to "a separate
+  Truck and Heavy Duty rows point to Note 3, which refers to a "separate
   Commissioners Court order regarding consent tow charges", though these are
   non-consent tows. The only figure in this text is $145.50 in Art. X(G)
   (`lawEnforcementTowCapInTable`).
@@ -126,7 +126,7 @@ def fee : Holder → Action → Option Nat
   | _, _ => none
 
 /-- Article VIII, "LAW ENFORCEMENT TOW MAXIMUM CHARGES": the table gives no
-amount, only "(See Note 3)", and Note 3 points to "a separate Commissioners
+amount, only "(See Note 3)", and Note 3 points to a "separate Commissioners
 Court order regarding consent tow charges". -/
 def lawEnforcementTowCapInTable : Option Nat := none
 

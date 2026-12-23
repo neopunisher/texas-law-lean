@@ -716,11 +716,12 @@ def counts (k : Consent) (d : Day) (e : Evidence) : Bool :=
 def unproved (elements : List String) (es : List Evidence) (k : Consent) (d : Day) : List String :=
   elements.filter fun el => !es.any fun e => counts k d e && e.covers.contains el
 
-/-- An extrajudicial confession standing alone is not "sufficient evidence": it
-"may aid proof of the corpus delicti but does not alone establish it" (Beaty v.
-State (1971), following Franklin v. State). Asked here only that some other
-countable item show some element; which facts make up the corpus delicti, and
-later exceptions to the rule, are not modelled. -/
+/-- An extrajudicial confession standing alone is not "sufficient evidence":
+"While such statement may be used in aid of the proof of the corpus delecti, it
+does not alone establish the corpus delecti" (Beaty v. State (1971), spelled so
+there, following Franklin v. State). Asked here only that some other countable
+item show some element; which facts make up the corpus delicti, and later
+exceptions to the rule, are not modelled. -/
 def corroborated (elements : List String) (es : List Evidence) (k : Consent) (d : Day) : Bool :=
   !es.any (fun e => e.form == .extrajudicialConfession && counts k d e) ||
   es.any fun e => e.form != .extrajudicialConfession && counts k d e &&

@@ -39,7 +39,7 @@ What the text leaves open is stated, not settled quietly:
   opening words "Except as otherwise provided by this section", and the two
   subsections then agree (`e_choice_matches_d`).
 * The 45-day presumption of § 151.105(c) is, by Penal Code §§ 1.03(b) and
-  2.05(a)(2)(B), one the factfinder "may" act on "but is not bound to"; whether
+  2.05(a)(2)(B), one the factfinder "may" act on but "is not bound to"; whether
   it does is an input (`factfinderDeclinesPresumedIntent`).
 * § 151.106 offers its defenses "to prosecution under this section", and
   § 151.106 creates no offense; **A choice:** read as § 151.105.

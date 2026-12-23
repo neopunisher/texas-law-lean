@@ -310,7 +310,7 @@ theorem four_houses_not_subdivision (s : Subdivision) (h : s.builtLots = 4) :
     s.residential = false := by
   simp [Subdivision.residential, h]
 
-/-- "A majority of the lots" is strict: exactly half is not enough. -/
+/-- "The majority of the lots" is strict: exactly half is not enough. -/
 theorem half_restricted_not_majority : (Subdivision.residential ⟨true, 10, 5, 6⟩) = false := by decide
 
 /-- A variance needs all four findings: hardship alone is not enough. -/

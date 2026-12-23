@@ -345,8 +345,8 @@ def isVehicle (c : Conveyance) : Bool := !c.humanPowered
 to transport property". -/
 def isTruck (c : Conveyance) : Bool := isVehicle c && c.primarilyProperty
 
-/-- Sec 4, "Light truck": a truck whose rated carrying capacity does "not
-exceed 2,000 pounds". -/
+/-- Sec 4, "Light truck": a truck with a manufacturer's rated carrying capacity
+"not to exceed 2,000 pounds". -/
 def isLightTruck (c : Conveyance) : Bool := isTruck c && c.ratedCapacityLbs ≤ 2_000
 
 /-- Sec 4, "Special Event": "a non-routine organized activity intended for

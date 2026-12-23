@@ -28,7 +28,7 @@ hold, when, and with what numbers.
 
 Values the text leaves to other documents are parameters, with the document
 named: the local zoning, building, fire, health and accessibility codes
-(Standard 1 ¶ B), "the requirements of the local fire authority", the
+(Standard 1 ¶ B), the "requirements of the local fire authority", the
 county's medication-disposal requirements (Standard 4), the American Red Cross
 food, water and first-aid recommendations and the USDA daily allowances
 (Standard 2), and the manner the county specifies for paying criminal history

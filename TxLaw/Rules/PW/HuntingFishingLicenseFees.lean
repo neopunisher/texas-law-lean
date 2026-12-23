@@ -54,8 +54,8 @@ collection and issuance fees (§ 46.004(f)); fishing license terms (§ 46.007);
 license exemptions (§§ 42.002, 46.002); who must buy which license. Whether a
 person is "blind as defined by Section 94.001, Human Resources Code"
 (§ 46.004(b)(2)) is supplied as a fact: that section is not in the corpus.
-Whether a disability is "service connected, as defined by the United States
-Department of Veterans Affairs" is likewise a fact. Money is in cents.
+Whether a veteran has "a service connected disability, as defined by the United
+States Department of Veterans Affairs" is likewise a fact. Money is in cents.
 This is a reading aid, not legal advice.
 -/
 

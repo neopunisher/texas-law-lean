@@ -320,7 +320,7 @@ def b1 (o : Order) (expiry : Date) (firstMotionFiled : Bool) (subsequentFiled : 
 
 /-- (b-2): unless the court finds "no continuing need", the order "remains in
 effect until the date the order expires under this section"; if it so finds,
-"the order expires on a date set by the court". The court's date is taken as
+"the protective order expires on a date set by the court". The court's date is taken as
 given; whether § 87.002 bounds it is not modelled. -/
 def b2 (expiry : Date) (noContinuingNeed : Bool) (courtSet : Date) : Date :=
   if noContinuingNeed then courtSet else expiry

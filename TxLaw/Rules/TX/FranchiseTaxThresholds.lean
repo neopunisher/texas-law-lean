@@ -18,7 +18,7 @@ Where the words allow more than one answer, the answer chosen is marked
   (c)(2) comparison or out of one (`cDash1_two_readings`);
 * (d)(2)'s "$2.47 million or the amount determined under Section 171.006" read
   alone does not say which figure governs when the determined one is lower; read
-  with § 171.006(b), which says the (d)(2) amount "is increased or decreased", the
+  with § 171.006(b), which says the (d)(2) amount is "increased or decreased", the
   determined amount replaces it, and that is the choice (`d2_or_two_readings`);
 * in § 171.006(b), "nearest $10,000" is silent on a tie (`nearest_is_silent_on_a_tie`).
   The grammar ("an amount equal to ... multiplied by ... and rounded") makes the

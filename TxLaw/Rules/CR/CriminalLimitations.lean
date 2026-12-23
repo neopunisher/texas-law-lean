@@ -32,12 +32,13 @@ art. 12.03(b) on equally serious objects (`conspiracy_tie_gives_two_periods`).
 suspended during a civil action) — do not run a ch. 72 offense through this
 file; whether an offense was committed and which one (so whether intoxication
 manslaughter is "manslaughter" in 12.01(1)(A)); what "discovered" and "the
-investigation shows" require; which days of absence or pendency fall inside the
-running period (the caller counts them); which court is "of competent
-jurisdiction"; pendency that ends other than by the order art. 12.05(c)
-describes; any condition art. 12.05(b) does not state, such as that the pending
-charge allege the same conduct (State v. West, Tex. Crim. App. 2021); how tolled
-days that reach into a leap year change the length of a period.
+investigation of the offense shows" require; which days of absence or pendency
+fall inside the running period (the caller counts them); which court is "of
+competent jurisdiction"; pendency that ends other than by the order art.
+12.05(c) describes; any condition art. 12.05(b) does not state, such as that
+the pending charge allege the same conduct (State v. West, Tex. Crim. App.
+2021); how tolled days that reach into a leap year change the length of a
+period.
 This is a reading aid, not legal advice.
 -/
 

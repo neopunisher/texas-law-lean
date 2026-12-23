@@ -69,7 +69,7 @@ structure District where
   outstandingBondedDebt : Cents := 0
   /-- The district has at some time issued bonds. § 7959A.0306(e)(1). -/
   everIssuedBonds : Bool := false
-  /-- The district "is imposing ad valorem taxes". General wording (a)(2);
+  /-- The district is "imposing ad valorem taxes". General wording (a)(2);
   § 7959A.0306(e)(2). -/
   imposingAdValoremTaxes : Bool := false
   /-- Assessed value of all real property in the district, in cents.

@@ -261,7 +261,7 @@ def s021_b4 (w : WaitingWeek) : Bool := !w.benefitsPaidOrPayable
 
 /-- (b)(5): not counted "if the individual does not meet the eligibility requirements of
 Subsections (a)(3) and (a)(4)". **A choice:** the plain reading: an individual who fails
-either one does not meet "the eligibility requirements of (a)(3) and (a)(4)", so either bars
+either one does not meet "the eligibility requirements of Subsections (a)(3) and (a)(4)", so either bars
 the week. (That both must fail fits neither the words nor (a), which asks for each.) -/
 def s021_b5 (w : WaitingWeek) : Bool := w.able && w.available
 

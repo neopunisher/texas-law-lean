@@ -122,8 +122,8 @@ inductive Expected where
 /-- An employee during an order. -/
 structure Employee where
   team : Team := .unclassified
-  /-- The employee's role "is critical to emergency operations/response" or the
-  employee is otherwise "required" by the Department Head. -/
+  /-- The employee is one of those "whose roles are critical to emergency
+  operations/response" or of the "others who are required". -/
   critical : Bool := false
   deriving DecidableEq, Repr
 

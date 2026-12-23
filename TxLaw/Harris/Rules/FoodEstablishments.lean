@@ -348,8 +348,8 @@ theorem nonprofit_school_pays :
 theorem nonprofit_exempt (c : PermitClass) (h : c ≠ .schools) : permitFee c true = 0 := by
   simp [permitFee, h]
 
-/-- **Category A and B overlap.** A bar that only slices citrus garnishes
-"processes or prepares" non-TCS food (A) and serves "sliced citrus beverage
+/-- **Category A and B overlap.** A bar that only slices citrus garnishes is a
+place where non-TCS food "is processed or prepared" (A) and serves "sliced citrus beverage
 garnishments" (B). Sec 11 does not say which fee applies: $365 or $165. -/
 theorem garnish_fits_A_and_B :
     let e : Establishment := { prep := .garnishOnly, sellsPrepackagedTCS := true }

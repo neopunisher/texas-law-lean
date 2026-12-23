@@ -201,9 +201,9 @@ theorem b1_is_largest (dbt : Debtor) (h : 0 ≤ dbt.netWorth) (x : Cents) :
   simp only [b1ok, decide_eq_true_eq, Cents] at *
   omega
 
-/-- **(b)(1) is silent on a negative net worth.** Read literally, no amount of
-security, not even zero, is "not more than 50 percent" of a net worth below
-zero. -/
+/-- **(b)(1) is silent on a negative net worth.** Read literally, every amount
+of security, even zero, would "exceed ... 50 percent of the judgment debtor's
+net worth" when that net worth is below zero. -/
 theorem negative_net_worth_admits_no_amount (dbt : Debtor) (h : dbt.netWorth < 0) (x : Cents) :
     bOk dbt x = false := by
   simp only [bOk, b1ok, Bool.and_eq_false_iff, decide_eq_false_iff_not]
