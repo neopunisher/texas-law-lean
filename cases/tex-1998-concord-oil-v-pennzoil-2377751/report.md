@@ -27,8 +27,8 @@ Facts as formalized:
 ```lean
 -- payment : Payment
 { sale := { product := TxLaw.Rules.NR.OilGasProceedsTiming.Product.oil,
-            firstMonthEnd := 726803,
-            saleMonthEnd := 726803,
+            firstMonthEnd := date 1990 1 31,
+            saleMonthEnd := date 1990 1 31,
             leaseDays := none },
   grounds := { titleDispute := true,
                doubtSold := false,
@@ -40,7 +40,7 @@ Facts as formalized:
                divisionOrder := TxLaw.Rules.NR.OilGasProceedsTiming.DivisionOrder.notAtIssue },
   becauseOfGround := true,
   groundEnded := none,
-  paidOn := 729751,
+  paidOn := date 1998 2 26,
   toComptroller := none,
   exemptRoyalty := false }
 ```
@@ -49,7 +49,7 @@ Facts as formalized:
 |---|---|---|
 | `OilGasProceedsTiming.s403b` | `true` | § 91.403(b): (a) "does not apply where payments are withheld or suspended by a payor ... because of the conditions enumerated in Section 91.402". |
 | `OilGasProceedsTiming.s405` | `false` | § 91.405: "This subchapter does not apply" to the listed royalties. **A choice:** in this file the exemption gates only interest (`interestStart`); `deadline` and `schedule` take a `Sale` or an amount and still compute a result for an exempt royalty. A caller must check `s405` first: for an exempt royalty those results are not the law. |
-| `OilGasProceedsTiming.s403c` | `729751` | § 91.403(c): interest ends on "delivery of the proceeds and accumulated interest to the comptroller"; otherwise on payment. |
+| `OilGasProceedsTiming.s403c` | `date 1998 2 26` | § 91.403(c): interest ends on "delivery of the proceeds and accumulated interest to the comptroller"; otherwise on payment. |
 | `OilGasProceedsTiming.interestStart` | `none` | § 91.403(a): interest runs "beginning at the expiration of those time limits". `none`: no interest runs. While a § 91.402 ground holds, § 91.402(b) ("withheld without interest") and § 91.403(b) stop it. **A choice:** once the ground ends, the payment is no longer withheld "because of" it, and interest runs from that day (or from the deadline, if later). The text does not say this; see `resumed_interest_readings_differ` for the literal reading of § 91.403(b). A third reading, a fresh (a)(1)/(a)(2)/lease deadline counted from the day the ground ends, is not encoded. |
 | `OilGasProceedsTiming.interestStartLiteral` | `none` | § 91.403(b) read literally: (a) "does not apply where payments are withheld or suspended ... because of the conditions", so a payment once withheld because of a ground never accrues (a) interest, even after the ground ends. |
 | `OilGasProceedsTiming.interestDays` | `0` | Days on which § 91.403(a) interest accrues. Note: (f) accumulations are not taken into account; a small balance the payor may lawfully hold under (f) still shows interest from the (a) deadline here. |

@@ -50,5 +50,5 @@ Open questions these results assume an answer to:
 - Because § 31.04(c) lists (b)(2), (b)(4) and (b)(5) but not (b)(3), may the "notice demanding payment" of (b)(3) be given in any form (for example by e-mail)?  
   *Assumed:* Yes: any notice that demands payment will do (`anyPaymentNotice` in `s3104b3`).
 - Are the "state or federal holiday[s]" excluded from business days by § 31.04(d-5) the same days as the "legal holiday[s]" of Gov't Code § 311.014(b)?  
-  *Assumed:* Yes: one list of holiday days serves both (`s3104d_5` and `openDay`).
+  *Assumed:* Yes: one list of holiday days serves both (`s3104d_5` and `closed`).
 

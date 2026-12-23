@@ -17,7 +17,7 @@ def valdez : PR.MechanicsLienDeadlines.DerivFacts :=
     retainage := false,
     originalEnded := { year := 1986, month := 8, day := 31 } }
 
-def filed : PR.MechanicsLienDeadlines.Date := { year := 1986, month := 9, day := 16 }
+def filed : Date := { year := 1986, month := 9, day := 16 }
 
 #rules valdez
 

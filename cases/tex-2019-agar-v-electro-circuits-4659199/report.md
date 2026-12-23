@@ -13,22 +13,27 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: Conspiracy to convert: two-year statute, barred when Electro was added  
   `CP.CivilLimitations.period conversion.claim = some { years := 2 } ∧
   Option.map (fun d => decide (d < joinedEarliest)) (CP.CivilLimitations.lastDay conversion) = some true`
+  — dated rule: checked against the text in force on 2008-04-03; the 16 later amendments to its sections are accounted for
   — other cited sections amended since: 2009-09-01 H.B. 549: PE 22.011; 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; and 12 more
 - ✓ proved: Conspiracy to misappropriate trade secrets: three-year statute, barred  
   `CP.CivilLimitations.period tradeSecrets.claim = some { years := 3, clock := CP.CivilLimitations.Clock.discovery } ∧
   Option.map (fun d => decide (d < joinedEarliest)) (CP.CivilLimitations.lastDay tradeSecrets) = some true`
+  — dated rule: checked against the text in force on 2008-04-03; the 16 later amendments to its sections are accounted for
   — other cited sections amended since: 2009-09-01 H.B. 549: PE 22.011; 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; and 12 more
 - ✓ proved: Conspiracy to commit fraud: four-year statute, not barred  
   `CP.CivilLimitations.period fraud.claim = some { years := 4 } ∧
   Option.map (fun d => decide (joinedLatest ≤ d)) (CP.CivilLimitations.lastDay fraud) = some true`
+  — dated rule: checked against the text in force on 2008-04-03; the 16 later amendments to its sections are accounted for
   — other cited sections amended since: 2009-09-01 H.B. 549: PE 22.011; 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; and 12 more
 - ✓ proved: Conspiracy to breach a fiduciary duty: four-year statute, not barred  
   `CP.CivilLimitations.period fiduciary.claim = some { years := 4 } ∧
   Option.map (fun d => decide (joinedLatest ≤ d)) (CP.CivilLimitations.lastDay fiduciary) = some true`
+  — dated rule: checked against the text in force on 2008-04-03; the 16 later amendments to its sections are accounted for
   — other cited sections amended since: 2009-09-01 H.B. 549: PE 22.011; 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; and 12 more
 - ✓ rejected by the court; the rules agree: REVERSED (court of appeals): the conspiracy to commit fraud is barred by the two-year statute  
   `Option.map (fun d => decide (d < joinedEarliest)) (CP.CivilLimitations.lastDay fraud) = some true`
   — the rules give `some false`; the rejected result was `some true`
+  — dated rule: checked against the text in force on 2008-04-03; the 16 later amendments to its sections are accounted for
   — other cited sections amended since: 2009-09-01 H.B. 549: PE 22.011; 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; and 12 more
 - ◌ stale, holds under today's text: Electro prevailed on the theft claim and is awarded its fees of $64,307.44  
   `CP.TheftLiabilityAct.s5b theftSuit CP.TheftLiabilityAct.Side.defendant 6430744 = 6430744`
@@ -51,8 +56,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `CivilLimitations.Facts.accrual` | `{ year := 2008, month := 4, day := 3 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some { year := 2010, month := 4, day := 3 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.Facts.accrual` | `date 2008 4 3` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
+| `CivilLimitations.lastDay` | `some date 2010 4 3` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 2008-04-03** (the underlying torts had accrued (Agar's first suit)); rows that take no date read today's text: 2009-09-01 H.B. 549: PE 22.011; 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; 2021-09-01 H.B. 3607: PE 22.011; 2021-09-01 S.B. 1164: PE 22.011; 2023-09-01 S.B. 1527: CP 16.0045; and 4 more
 
@@ -78,8 +83,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `CivilLimitations.Facts.accrual` | `{ year := 2008, month := 4, day := 3 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some { year := 2011, month := 4, day := 3 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.Facts.accrual` | `date 2008 4 3` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
+| `CivilLimitations.lastDay` | `some date 2011 4 3` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 2008-04-03** (the underlying torts had accrued (Agar's first suit)); rows that take no date read today's text: 2009-09-01 H.B. 549: PE 22.011; 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; 2021-09-01 H.B. 3607: PE 22.011; 2021-09-01 S.B. 1164: PE 22.011; 2023-09-01 S.B. 1527: CP 16.0045; and 4 more
 
@@ -105,8 +110,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `CivilLimitations.Facts.accrual` | `{ year := 2008, month := 4, day := 3 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some { year := 2012, month := 4, day := 3 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.Facts.accrual` | `date 2008 4 3` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
+| `CivilLimitations.lastDay` | `some date 2012 4 3` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 2008-04-03** (the underlying torts had accrued (Agar's first suit)); rows that take no date read today's text: 2009-09-01 H.B. 549: PE 22.011; 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; 2021-09-01 H.B. 3607: PE 22.011; 2021-09-01 S.B. 1164: PE 22.011; 2023-09-01 S.B. 1527: CP 16.0045; and 4 more
 

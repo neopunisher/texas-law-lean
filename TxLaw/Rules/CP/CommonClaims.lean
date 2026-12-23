@@ -66,15 +66,10 @@ def versioned : List (Code × String) :=
 
 /-! ## 0. Counting days -/
 
-def addDays (d : Day) (n : Nat) : Day := ⟨d.n + n⟩
-
 /-- Gov't Code § 311.014(b): a period whose last day is "a Saturday, Sunday, or
 legal holiday" runs to "the next day that is not". The holidays are a fact. -/
-def rollForward (holidays : List Day) (d : Day) : Day := go 14 d
-where go : Nat → Day → Day
-  | 0, d => d
-  | n + 1, d =>
-    if d.weekday == 5 || d.weekday == 6 || holidays.contains d then go n (addDays d 1) else d
+def rollForward (holidays : List Day) (d : Day) : Day :=
+  d.rollPast fun x => isWeekend x || holidays.contains x
 
 /-! ## 1. CPRC § 74.351: the expert report -/
 
@@ -217,7 +212,7 @@ structure ReportCase where
   each defendant's original answer is filed". `none` while there is no answer. -/
 def statutoryDeadline (c : ReportCase) : Option Day :=
   let anchor := if date 2013 9 1 ≤ c.filed then c.answered else some c.filed
-  anchor.map fun a => rollForward c.holidays (addDays a (120 + c.daysStayed))
+  anchor.map fun a => rollForward c.holidays (a.plus (120 + c.daysStayed))
 
 /-- The day the report is due: the statutory day, or a later agreed or
 § 74.353 date. -/
@@ -265,9 +260,9 @@ def isAdequate (c : ReportCase) : Bool :=
 day after the date the report is served or the 21st day after the date the
 defendant's answer is filed". Before the 2013 text: 21 days after service. -/
 def objectionDeadline (c : ReportCase) (r : Report) : Day :=
-  let fromService := addDays r.served 21
+  let fromService := r.served.plus 21
   let day := match c.answered with
-    | some a => if date 2013 9 1 ≤ c.filed ∧ fromService < addDays a 21 then addDays a 21
+    | some a => if date 2013 9 1 ≤ c.filed ∧ fromService < a.plus 21 then a.plus 21
                 else fromService
     | none => fromService
   rollForward c.holidays day
@@ -312,7 +307,7 @@ def feesToDefendant (c : ReportCase) : Bool := dispose c == .dismissedWithFees
 /-- (c): the day the one 30-day extension ends. If notice of the ruling comes
 "after the applicable deadline has passed", the 30 days run from the notice. -/
 def extensionEnds (deadline noticed : Day) (holidays : List Day := []) : Day :=
-  rollForward holidays (addDays (if deadline < noticed then noticed else deadline) 30)
+  rollForward holidays ((if deadline < noticed then noticed else deadline).plus 30)
 
 inductive Discovery where
   | writtenDiscovery192 | depositionOnWrittenQuestions | nonpartyDiscovery205
@@ -658,7 +653,7 @@ the date the motion is filed" (or before any motion). It does not decide whether
 suit against the unit is barred (see `unitBarred`). -/
 def substitutedInTime (f : ElectionFacts) : Bool :=
   match f.unitNamed, f.employeeMoved with
-  | some n, some m => decide (n ≤ rollForward f.holidays (addDays m 30))
+  | some n, some m => decide (n ≤ rollForward f.holidays (m.plus 30))
   | some _, none => true
   | none, _ => false
 
@@ -779,7 +774,7 @@ def procedureMet (c : FeeClaim) : Bool :=
   | none => false
   | some p => match c.tendered with
     | none => true
-    | some t => decide (addDays p 30 < t)
+    | some t => decide (p.plus 30 < t)
 
 /-- § 38.006 says "This chapter does not apply" to a contract of an insurer
 subject to the listed provisions, with no further condition. The block does not

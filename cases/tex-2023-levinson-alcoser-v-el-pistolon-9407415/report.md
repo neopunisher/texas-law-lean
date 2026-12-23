@@ -12,17 +12,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The negligence claim was out of time when refiled  
   `Option.map (fun d => decide (refiled ≤ d)) (CP.CivilLimitations.lastDay negligence) = some false`
+  — dated rule: checked against the text in force on 2010-06-30; the 15 later amendments to its sections are accounted for
   — other cited sections amended since: 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; and 11 more
 - ✓ proved: The contract claim was out of time when refiled  
   `Option.map (fun d => decide (refiled ≤ d)) (CP.CivilLimitations.lastDay contract) = some false`
+  — dated rule: checked against the text in force on 2010-06-30; the 15 later amendments to its sections are accounted for
   — other cited sections amended since: 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; and 11 more
 - ✓ rejected by the court; the rules agree: REVERSED (court of appeals): the refiled negligence claim was timely  
   `Option.map (fun d => decide (refiled ≤ d)) (CP.CivilLimitations.lastDay negligence) = some true`
   — the rules give `some false`; the rejected result was `some true`
+  — dated rule: checked against the text in force on 2010-06-30; the 15 later amendments to its sections are accounted for
   — other cited sections amended since: 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; and 11 more
 - ✓ rejected by the court; the rules agree: REVERSED (court of appeals): the refiled contract claim was timely  
   `Option.map (fun d => decide (refiled ≤ d)) (CP.CivilLimitations.lastDay contract) = some true`
   — the rules give `some false`; the rejected result was `some true`
+  — dated rule: checked against the text in force on 2010-06-30; the 15 later amendments to its sections are accounted for
   — other cited sections amended since: 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; and 11 more
 
 ## TxLaw.Rules.CP.CivilLimitations
@@ -36,8 +40,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `CivilLimitations.Facts.accrual` | `{ year := 2010, month := 6, day := 30 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some { year := 2012, month := 6, day := 30 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.Facts.accrual` | `date 2010 6 30` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
+| `CivilLimitations.lastDay` | `some date 2012 6 30` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 2010-06-30** (the claims accrued (latest, June 2010)); rows that take no date read today's text: 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; 2021-09-01 H.B. 3607: PE 22.011; 2021-09-01 S.B. 1164: PE 22.011; 2023-09-01 S.B. 1527: CP 16.0045; 2025-09-01 H.B. 229: GV 311.005; and 3 more
 
@@ -63,8 +67,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `CivilLimitations.Facts.accrual` | `{ year := 2010, month := 6, day := 30 }` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some { year := 2014, month := 6, day := 30 }` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.Facts.accrual` | `date 2010 6 30` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
+| `CivilLimitations.lastDay` | `some date 2014 6 30` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 2010-06-30** (the claims accrued (latest, June 2010)); rows that take no date read today's text: 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; 2021-09-01 H.B. 3607: PE 22.011; 2021-09-01 S.B. 1164: PE 22.011; 2023-09-01 S.B. 1527: CP 16.0045; 2025-09-01 H.B. 229: GV 311.005; and 3 more
 

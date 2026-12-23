@@ -484,9 +484,11 @@ def mayCalendarReconsideration (approvalValid recorded alreadyDecided newInforma
 
 /-! ### § 42-80: expiration and extension -/
 
-/-- `k` calendar months after `d`. **A choice:** a day past the month's end rolls into the next
-month, as `date` does. Unlike `Common.plusMonths`, which clamps to the month's last day. -/
-def addMonths (d : Day) (k : Nat) : Day :=
+/-- § 42-80: the end of a plat approval's `k` months. **A choice:** where the last month has no
+such day, the approval runs into the next month (approved February 29, 2028, it runs to March 1,
+2029), as Common's `anniversary` reads a year, so that it is never "valid for" less than the full
+period. Core's `plusMonths` ends on the month's last day instead (February 28, 2029). -/
+def platApprovalMonths (d : Day) (k : Nat) : Day :=
   let (y, m, dd) := d.ymd
   let t := (m - 1) + k
   date (y + t / 12) (t % 12 + 1) dd
@@ -495,7 +497,7 @@ def addMonths (d : Day) (k : Nat) : Day :=
 the date on which the [director or] commission approved"; extended "for not more than 12 months
 from the original expiration date"; (c) a development plat "until the completion of the project". -/
 def platExpiry (approved : Day) (extensionMonths : Nat) : Day :=
-  addMonths approved (12 + min extensionMonths 12)
+  platApprovalMonths approved (12 + min extensionMonths 12)
 
 /-- § 42-80(d): a class I extension request "not later the tenth day before the expiration date";
 "Neither the commission nor the director shall consider any request for extension of approval
@@ -769,6 +771,10 @@ example : mayCalendarReconsideration true false true false = false ∧
 months counts as 12. -/
 example : platExpiry (date 2026 6 10) 0 = date 2027 6 10 ∧
     platExpiry (date 2026 6 10) 18 = date 2028 6 10 := by decide
+
+/-- Approved on a February 29, a plat's 12 months end on March 1, a day after Core's count. -/
+example : platExpiry (date 2028 2 29) 0 = date 2029 3 1 ∧
+    plusMonths (date 2028 2 29) 12 = date 2029 2 28 := by decide +kernel
 
 /-- A class I extension request for a plat expiring 10 June 2027 must be in by 31 May 2027. -/
 example : classIExtensionTimely (date 2027 6 10) (date 2027 5 31) = true ∧

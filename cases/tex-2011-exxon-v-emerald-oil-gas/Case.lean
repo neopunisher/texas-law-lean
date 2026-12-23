@@ -14,11 +14,11 @@ namespace Cases.ExxonVEmeraldOilGas
 the estate or to the property of another" (the court applied § 16.003(a)). -/
 def waste : CP.CivilLimitations.Facts :=
   { claim := { action := .trespassInjuryToProperty },
-    start := ⟨1994, 6, 8⟩, accrues := none, personalAction := true, disabilities := [] }
+    start := date 1994 6 8, accrues := none, personalAction := true, disabilities := [] }
 
 /-- The Miesches intervened "in August and September 1996"; the earliest day
 of August is used, which favours timeliness. -/
-def intervened : CP.CivilLimitations.Date := ⟨1996, 8, 1⟩
+def intervened : Day := date 1996 8 1
 
 #rules waste
 
@@ -26,7 +26,7 @@ def intervened : CP.CivilLimitations.Date := ⟨1996, 8, 1⟩
   CP.CivilLimitations.period waste.claim = some { years := 2, clock := .accrual }
 
 #claim "The waste claim was untimely: limitations ran by June 8, 1996" :
-  CP.CivilLimitations.lastDay waste = some ⟨1996, 6, 8⟩
+  CP.CivilLimitations.lastDay waste = some (date 1996 6 8)
 
 #claim "The waste claim was time-barred when the Miesches intervened in August 1996" :
   (CP.CivilLimitations.lastDay waste).map (fun d => decide (intervened ≤ d)) = some false

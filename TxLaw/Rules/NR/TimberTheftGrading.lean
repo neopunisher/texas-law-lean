@@ -62,9 +62,6 @@ namespace TxLaw.Rules.NR.TimberTheftGrading
 
 /-! ## 1. Types -/
 
-/-- A day, as a whole number; consecutive days have consecutive numbers. -/
-local notation "Day" => Nat
-
 /-- What a section says an offense "is". § 151.005 names a misdemeanor by its
 fine alone; §§ 151.005(d)–(e), 151.052(b) and 151.105(d) name felony grades. -/
 inductive Penalty where
@@ -118,7 +115,7 @@ structure Trust where
   /-- (a): the trustee first fully paid all beneficiaries the purchase price. -/
   paidFirst : Bool := false
   /-- (c): "the date the trustee collects money for the timber". -/
-  collected : Day := 0
+  collected : Day := ⟨0⟩
   /-- (c): the day the trustee paid all beneficiaries the purchase price; `none` if never. -/
   paidAll : Option Day := none
   /-- (c), read with Penal Code §§ 1.03(b) and 2.05(a)(2)(B): where a penal law
@@ -251,7 +248,7 @@ trustee collects money for the timber". Never paying counts as not paying. -/
 def c (t : Trust) : Bool :=
   match t.paidAll with
   | none => true
-  | some p => t.collected + 45 < p
+  | some p => t.collected.plus 45 < p
 
 /-- Intent to defraud found: shown under (b), or found from the (c) presumption,
 which by Penal Code § 2.05(a)(2)(B) the factfinder may, but need not, do. -/
@@ -285,7 +282,7 @@ namespace S106
 after the date written notice was given". -/
 def s1 (t : Trust) : Bool :=
   match t.noticeGiven, t.paidTrustMoney with
-  | some n, some p => p ≤ n + 15
+  | some n, some p => p ≤ n.plus 15
   | _, _ => false
 
 /-- (2): rival claimants, and the disputed money deposited in the registry. -/
@@ -407,15 +404,15 @@ theorem same_figure_always_graded (t : Trust) (hsame : t.timberSold = t.diverted
 
 /-- (c): paying on the 45th day after collection is in time; the 46th is not. -/
 theorem presumption_boundary (day : Day) :
-    S105.c { collected := day, paidAll := some (day + 45) } = false ∧
-    S105.c { collected := day, paidAll := some (day + 46) } = true := by
-  simp [S105.c]
+    S105.c { collected := day, paidAll := some (day.plus 45) } = false ∧
+    S105.c { collected := day, paidAll := some (day.plus 46) } = true := by
+  simp [S105.c, Day.lt_def, Day.plus]
 
 /-- (c): paying later never removes the presumption. -/
 theorem presumption_monotone (t : Trust) (p q : Day) (hpq : p ≤ q)
     (hp : S105.c { t with paidAll := some p } = true) :
     S105.c { t with paidAll := some q } = true := by
-  simp only [S105.c, decide_eq_true_eq] at *
+  simp only [S105.c, decide_eq_true_eq, Day.lt_def, Day.le_def] at *
   omega
 
 /-- What the 45 days decide, for a trustee who diverted $1,000 unpaid with no
@@ -425,22 +422,26 @@ found if the factfinder draws the inference and not if it declines to
 (Penal Code § 2.05(a)(2)(B)). Paid on the 45th day, there is no presumption and
 no offense on these facts. -/
 theorem presumption_permits_offense :
-    S105.a { trustee := true, diverted := 1_000_00, collected := 10, paidAll := some 60 } = true ∧
-    S105.a { trustee := true, diverted := 1_000_00, collected := 10, paidAll := some 60,
+    S105.a { trustee := true, diverted := 1_000_00, collected := date 2026 1 10,
+             paidAll := some (date 2026 3 1) } = true ∧
+    S105.a { trustee := true, diverted := 1_000_00, collected := date 2026 1 10,
+             paidAll := some (date 2026 3 1),
              factfinderDeclinesPresumedIntent := true } = false ∧
-    S105.a { trustee := true, diverted := 1_000_00, collected := 10, paidAll := some 55 } = false := by
-  simp [S105.a, S105.intentToDefraud, S105.b, S105.c]
+    S105.a { trustee := true, diverted := 1_000_00, collected := date 2026 1 10,
+             paidAll := some (date 2026 2 24) } = false := by
+  decide
 
 /-- The presumption of (c) and the defense of § 151.106(1) can both hold: a
-trustee who collected on day 10, was given notice on day 70 and paid on day 80
-is presumed to have intended to defraud (so, where the factfinder draws the
+trustee who collected on January 10, was given notice on March 11 and paid on
+March 21 is presumed to have intended to defraud (so, where the factfinder draws the
 inference, the offense under § 151.105(a) is found) and has the affirmative
 defense. -/
 theorem presumed_yet_defended :
-    let t : Trust := { trustee := true, diverted := 5_000_00, collected := 10, paidAll := some 80,
-                       noticeGiven := some 70, paidTrustMoney := some 80 }
+    let t : Trust := { trustee := true, diverted := 5_000_00, collected := date 2026 1 10,
+                       paidAll := some (date 2026 3 21),
+                       noticeGiven := some (date 2026 3 11), paidTrustMoney := some (date 2026 3 21) }
     S105.a t = true ∧ S105.c t = true ∧ S106.defense t = true := by
-  simp [S105.a, S105.intentToDefraud, S105.b, S105.c, S106.defense, S106.s1]
+  decide
 
 /-- **§ 151.005(e) does not say what the concealment offense is below $500.**
 A false bill of sale given to conceal a § 151.052 offense, where the timber

@@ -86,24 +86,14 @@ def houstonCites : List String :=
 /-! ## § 33-201: working days, places of worship -/
 
 /-- § 33-201 "Working day means a day other than a Saturday, Sunday or official
-city holiday." Day `0` is a Sunday. -/
--- unlike Common.isBusinessDay, on bare day numbers with day 0 a Sunday, not on `Day`.
-def workingDay (holiday : Nat → Bool) (d : Nat) : Bool := d % 7 != 0 && d % 7 != 6 && !holiday d
+city holiday." That is Core's `isBusinessDay` with the city's holidays; the day
+`n` working days on is `plusBusinessDays`. -/
+def workingDay (holiday : Holidays) (d : Day) : Bool := isBusinessDay holiday d
 
-/-- The day `n` working days after `d`. `fuel` bounds the search. -/
-def addWorking (holiday : Nat → Bool) : Nat → Nat → Nat → Nat
-  | d, 0, _ => d
-  | d, _, 0 => d
-  | d, n + 1, f + 1 =>
-    if workingDay holiday (d + 1) then addWorking holiday (d + 1) n f
-    else addWorking holiday (d + 1) (n + 1) f
-
-/-- No city holidays, on this file's day numbers (Common's `noHolidays` is on `Day`). -/
-def noCityHolidays : Nat → Bool := fun _ => false
-
-/-- Three working days from a Friday (day 5) end on Wednesday (day 10);
-§ 33-222(a)'s ten from that Friday end two Fridays later (day 19). -/
-example : addWorking noCityHolidays 5 3 30 = 10 ∧ addWorking noCityHolidays 5 10 30 = 19 := by decide
+/-- Three working days from Friday, March 6, 2026 end on Wednesday, March 11;
+§ 33-222(a)'s ten from that Friday end two Fridays later, March 20. -/
+example : plusBusinessDays noHolidays (date 2026 3 6) 3 = date 2026 3 11 ∧
+    plusBusinessDays noHolidays (date 2026 3 6) 10 = date 2026 3 20 := by decide
 
 /-- § 33-201 "Place of worship": owned "by a nonprofit religious organization
 for a period of ten years prior to the later of October 13, 2010 or the date an
@@ -433,8 +423,8 @@ def signAdmin (sqFt : Nat) (noHarm : Bool) : Bool := decide (sqFt ≤ 25) && noH
 
 /-- § 33-241.1(e): if the director does not approve "within 15 business days",
 the application goes to the HAHC. -/
-def referredToHAHC (receivedDay today : Nat) (approved : Bool) : Bool :=
-  !approved && addWorking noCityHolidays receivedDay 15 60 < today
+def referredToHAHC (receivedDay today : Day) (approved : Bool) : Bool :=
+  !approved && plusBusinessDays noHolidays receivedDay 15 < today
 
 /-- § 33-241.1(g), second sentence as printed: "Design guidelines for an
 individual historic district remove the administrative approval of additions
@@ -536,11 +526,13 @@ theorem architectural_site_is_undefined :
 
 /-- § 33-251(d): if the director does not issue the certificate "within three
 working days following receipt" (or an agreed later date), the HAHC takes it. -/
-def repairToHAHC (holiday : Nat → Bool) (receivedDay today : Nat) (issued : Bool) : Bool :=
-  !issued && addWorking holiday receivedDay 3 30 < today
+def repairToHAHC (holiday : Holidays) (receivedDay today : Day) (issued : Bool) : Bool :=
+  !issued && plusBusinessDays holiday receivedDay 3 < today
 
-/-- Received on a Friday: Wednesday is the last working day for the director. -/
-example : repairToHAHC noCityHolidays 5 10 false = false ∧ repairToHAHC noCityHolidays 5 11 false = true := by
+/-- Received on Friday, March 6, 2026: Wednesday, March 11 is the last working day
+for the director. -/
+example : repairToHAHC noHolidays (date 2026 3 6) (date 2026 3 11) false = false ∧
+    repairToHAHC noHolidays (date 2026 3 6) (date 2026 3 12) false = true := by
   decide
 
 /-! ## § 33-253: appeals -/

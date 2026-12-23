@@ -9,10 +9,10 @@ namespace Cases.C4486841
 #date "the claim accrued (the exposure)" (date 2013 5 6)
 
 def injury : CP.CivilLimitations.Facts :=
-  { claim := { action := .personalInjury }, start := ⟨2013, 5, 6⟩ }
+  { claim := { action := .personalInjury }, start := date 2013 5 6 }
 
-def firstSuit : CP.CivilLimitations.Date := ⟨2015, 5, 5⟩
-def schlumbergerJoined : CP.CivilLimitations.Date := ⟨2015, 8, 13⟩
+def firstSuit : Day := date 2015 5 5
+def schlumbergerJoined : Day := date 2015 8 13
 
 #rules injury
 

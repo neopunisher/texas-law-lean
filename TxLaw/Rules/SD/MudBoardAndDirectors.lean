@@ -10,9 +10,7 @@ once, in chapter 7887, from the official text as downloaded (current through
 2025), with the two Water Code sections they lean on (§§ 49.102 and 49.103).
 
 The usual three parts: types, the text clause by clause, statements and proofs.
-A date is written year-month-day as one number (`2019_06_07`), so that dates
-compare in calendar order and "the fourth anniversary" is the same month and
-day four years on. Initial terms of office are counted in months, May to
+Dates are `Day`s (`date 2019 6 7`). Initial terms of office are counted in months, May to
 November taken as six.
 
 Places where the words leave something open are stated as theorems, not
@@ -47,22 +45,16 @@ namespace TxLaw.Rules.SD.MudBoardAndDirectors
 
 /-! ## 1. Types -/
 
-/-- A calendar date written as year, month, day in one number: 7 June 2019 is
-`2019_06_07`. Real dates written this way compare in calendar order. Kept in
-place of Core's `Day`: the theorems on terms need only that an anniversary is
-later and that a later date has a later anniversary, which is plain here. -/
-abbrev Date := Nat
-
 /-- "The fourth anniversary" of a date (§ 7887.0202(b)(2), (c)(2)): the same
 month and day, four years later. -/
-def fourthAnniversary (d : Date) : Date := d + 4_00_00
+def fourthAnniversary (d : Day) : Day := plusYears d 4
 
 /-- The district, as § 7887.0202 sees it. -/
 structure District where
   /-- "The effective date of the Act enacting this chapter" ((a), (b)(2)). The
   section does not give the date; for chapter 7887 the source note gives
   June 7, 2019. -/
-  effective : Date
+  effective : Day
   /-- "The assessed value of the real property in the district", in cents
   ((a), (d)). The text does not say as of what date or on which roll. -/
   assessedReal : Cents
@@ -71,14 +63,14 @@ structure District where
   Under Water Code § 49.102(d), (g) the temporary board canvasses the returns
   and declares the winners elected "at the earliest practicable time", which
   may be later; the text does not say which date (1) means. -/
-  elected : Option Date := none
+  elected : Option Day := none
   deriving DecidableEq, Repr
 
 /-- A petition to the commission under § 7887.0202(a) or (d). -/
 structure Petition where
   /-- The day the petition is submitted. **A choice:** the appointment is
   dated the same day; the text sets no time for the commission to act. -/
-  submitted : Date
+  submitted : Day
   /-- Assessed value of the real property in the district owned by "the owner
   or owners" who submit the petition, in cents. -/
   ownersValue : Cents
@@ -139,17 +131,17 @@ def s0202a (d : District) (p : Petition) : Bool :=
 /-- "The earlier of" a fixed date and the date permanent directors are elected
 (§ 7887.0202(b), (c)). While no election has been held, (1) names no date and
 the fixed date stands. -/
-def earlier (cap : Date) : Option Date → Date
+def earlier (cap : Day) : Option Day → Day
   | none => cap
-  | some e => if e ≤ cap then e else cap
+  | some e => e.earlier cap
 
 /-- § 7887.0202(b): temporary directors "serve until the earlier of: (1) the
 date permanent directors are elected under Section 7887.0103; or (2) the
 fourth anniversary of the effective date of the Act". The day the term ends. -/
-def s0202b (d : District) : Date := earlier (fourthAnniversary d.effective) d.elected
+def s0202b (d : District) : Day := earlier (fourthAnniversary d.effective) d.elected
 
 /-- Have permanent directors been elected by day `t`? -/
-def electedBy (d : District) (t : Date) : Bool :=
+def electedBy (d : District) (t : Day) : Bool :=
   match d.elected with
   | none => false
   | some e => e ≤ t
@@ -158,18 +150,18 @@ def electedBy (d : District) (t : Date) : Bool :=
 elected under Section 7887.0103 and the terms of the temporary directors have
 expired". `prevEnd` is the day the sitting slate's term ends.
 **A choice:** a term that expires "on" a day has expired on that day. -/
-def s0202c (d : District) (prevEnd t : Date) : Bool := !electedBy d t && prevEnd ≤ t
+def s0202c (d : District) (prevEnd t : Day) : Bool := !electedBy d t && prevEnd ≤ t
 
 /-- § 7887.0202(c), the term: successors "serve terms that expire on the
 earlier of: (1) the date permanent directors are elected ...; or (2) the
 fourth anniversary of the date of the appointment or reappointment". -/
-def s0202cEnd (d : District) (appointed : Date) : Date :=
+def s0202cEnd (d : District) (appointed : Day) : Day :=
   earlier (fourthAnniversary appointed) d.elected
 
 /-- § 7887.0202(d): "If Subsection (c) applies", the same owners may petition
 and the commission "shall appoint as successor temporary directors the five
 persons named". The words of (a) again, with (c) in place of the date. -/
-def s0202d (d : District) (prevEnd : Date) (p : Petition) : Bool :=
+def s0202d (d : District) (prevEnd : Day) (p : Petition) : Bool :=
   s0202c d prevEnd p.submitted && ownsMajority d p && p.named == seats
 
 /-- The board an appointment under (a) or (d) seats: the persons named. -/
@@ -177,12 +169,12 @@ def appointedBoard (p : Petition) : Board := { appointed := p.named }
 
 /-- A run of successor slates, given by their appointment days in order: each
 must be appointed when (c) applies to the slate before it. -/
-def successorsOK (d : District) (prevEnd : Date) : List Date → Bool
+def successorsOK (d : District) (prevEnd : Day) : List Day → Bool
   | [] => true
   | t :: rest => s0202c d prevEnd t && successorsOK d (s0202cEnd d t) rest
 
 /-- `n` slates, each appointed the day the one before it expires. -/
-def backToBack (start : Date) : Nat → List Date
+def backToBack (start : Day) : Nat → List Day
   | 0 => []
   | n + 1 => start :: backToBack (fourthAnniversary start) n
 
@@ -284,50 +276,71 @@ and each group names its own five. Of each petition (a) says the commission
 theorem two_petitions_can_both_qualify :
     ∃ (d : District) (p q : Petition), p.slate ≠ q.slate ∧
       s0202a d p = true ∧ s0202a d q = true :=
-  ⟨{ effective := 2019_06_07, assessedReal := 100_000_00 },
-   { submitted := 2019_07_01, ownersValue := 60_000_00, slate := 1 },
-   { submitted := 2019_07_01, ownersValue := 60_000_00, slate := 2 }, by decide⟩
+  ⟨{ effective := date 2019 6 7, assessedReal := 100_000_00 },
+   { submitted := date 2019 7 1, ownersValue := 60_000_00, slate := 1 },
+   { submitted := date 2019 7 1, ownersValue := 60_000_00, slate := 2 }, by decide⟩
 
 /-! ### Temporary directors' terms: § 7887.0202(b), (c) -/
 
+/-- A later day has a fourth anniversary that is no earlier. -/
+theorem fourthAnniversary_mono {a b : Day} (h : a ≤ b) :
+    fourthAnniversary a ≤ fourthAnniversary b := plusYears_mono (Nat.le_refl 4) h
+
+/-- The fourth anniversary comes after the day itself. -/
+theorem lt_fourthAnniversary (t : Day) : t < fourthAnniversary t := by
+  obtain ⟨hv, hn, hx⟩ := Date.ofDay_spec t
+  have hb := (Date.valid_iff _).1 hv
+  have hp : (Date.ofDay t).plusYears 4 = (Date.ofDay t).plusMonths (12 * 4) :=
+    Date.plusYears_eq_plusMonths 4 ⟨hb.1, hb.2.1⟩
+  have hpv : ((Date.ofDay t).plusYears 4).valid = true :=
+    hp ▸ Date.plusMonths_valid _ hb.2.2.1
+  have hd : fourthAnniversary t = ((Date.ofDay t).plusYears 4).toDay := by
+    rw [hp]; exact plusMonths_eq t _
+  have h := Date.toDay_lt hv hpv hn
+    ((Date.lt_iff _ _).2 (Or.inl (by simp only [Date.plusYears]; omega)))
+  rwa [hx, ← hd] at h
+
 /-- "The earlier of" two dates, said the long way: no later than either, and
 equal to one of them. -/
-theorem the_earlier_of_two_dates (cap e x : Date) :
+theorem the_earlier_of_two_dates (cap e x : Day) :
     x = earlier cap (some e) ↔ x ≤ e ∧ x ≤ cap ∧ (x = e ∨ x = cap) := by
-  simp only [earlier, Date]
-  split <;> omega
+  obtain ⟨c⟩ := cap
+  obtain ⟨e⟩ := e
+  obtain ⟨x⟩ := x
+  simp only [earlier, Day.earlier, Day.le_def]
+  split <;> simp only [LawCore.Day.mk.injEq] <;> omega
+
+/-- "The earlier of" is no later than the fixed date. -/
+theorem earlier_le_cap (cap : Day) (o : Option Day) : earlier cap o ≤ cap := by
+  cases o with
+  | none => exact Nat.le_refl _
+  | some e => exact ((the_earlier_of_two_dates cap e _).mp rfl).2.1
 
 /-- No appointment lasts more than four years: a successor's term ends by the
 fourth anniversary of the appointment, and so does the term of a slate
 appointed under (a) on or after the effective date. Within the four years that
 Tex. Const. art. XVI, § 30(c) allows. -/
-theorem four_years_per_appointment (d : District) (t : Date) :
+theorem four_years_per_appointment (d : District) (t : Day) :
     s0202cEnd d t ≤ fourthAnniversary t ∧
-      (d.effective ≤ t → s0202b d ≤ fourthAnniversary t) := by
-  simp only [s0202cEnd, s0202b]
-  cases d.elected with
-  | none => simp only [earlier, fourthAnniversary, Date]; omega
-  | some e =>
-    have h₁ := (the_earlier_of_two_dates (fourthAnniversary t) e _).mp rfl
-    have h₂ := (the_earlier_of_two_dates (fourthAnniversary d.effective) e _).mp rfl
-    simp only [fourthAnniversary, Date] at *
-    omega
+      (d.effective ≤ t → s0202b d ≤ fourthAnniversary t) :=
+  ⟨earlier_le_cap _ _,
+    fun h => Nat.le_trans (earlier_le_cap _ d.elected) (fourthAnniversary_mono h)⟩
 
 /-- The election ends the temporary board for good: every temporary term ends
 on or before the day permanent directors are elected, and from that day (c)
 never applies again. -/
-theorem election_ends_the_temporary_board (d : District) (e : Date) (h : d.elected = some e) :
+theorem election_ends_the_temporary_board (d : District) (e : Day) (h : d.elected = some e) :
     s0202b d ≤ e ∧ (∀ t, s0202cEnd d t ≤ e) ∧
       (∀ prevEnd t, e ≤ t → s0202c d prevEnd t = false) := by
   refine ⟨?_, fun t => ?_, fun prevEnd t ht => ?_⟩
-  · simp only [s0202b, earlier, h, Date]; split <;> omega
-  · simp only [s0202cEnd, earlier, h, Date]; split <;> omega
+  · simp only [s0202b, earlier, Day.earlier, h, Day.le_def]; split <;> omega
+  · simp only [s0202cEnd, earlier, Day.earlier, h, Day.le_def]; split <;> omega
   · simp [s0202c, electedBy, h, ht]
 
 /-- Holding the election later never makes a temporary term end sooner. -/
-theorem later_election_never_shortens (cap e e' : Date) (h : e ≤ e') :
+theorem later_election_never_shortens (cap e e' : Day) (h : e ≤ e') :
     earlier cap (some e) ≤ earlier cap (some e') := by
-  simp only [earlier, Date] at *
+  simp only [earlier, Day.earlier, Day.le_def] at *
   repeat' split
   all_goals omega
 
@@ -343,7 +356,7 @@ theorem a_stays_open_after_b_has_run (d : District) (p : Petition)
     (hno : electedBy d p.submitted = false) :
     s0202b d ≤ p.submitted ∧ s0202d d (s0202b d) p = true := by
   have hb : s0202b d ≤ p.submitted := by
-    simp only [s0202b, earlier, Date] at *
+    simp only [s0202b, earlier, Day.earlier, Day.le_def] at *
     cases d.elected with
     | none => exact hlate
     | some e => simp only; split <;> omega
@@ -352,28 +365,28 @@ theorem a_stays_open_after_b_has_run (d : District) (p : Petition)
 
 /-- A successor's term, by contrast, is never empty: (c) dates it from the
 appointment, and the appointment can only be made before any election. -/
-theorem successor_term_is_never_empty (d : District) (prevEnd t : Date)
+theorem successor_term_is_never_empty (d : District) (prevEnd t : Day)
     (h : s0202c d prevEnd t = true) : t < s0202cEnd d t := by
+  have hlt := lt_fourthAnniversary t
   simp only [s0202c, electedBy, s0202cEnd] at *
   cases hE : d.elected with
-  | none => simp [earlier, fourthAnniversary]
+  | none => exact hlt
   | some e =>
-    simp [hE] at h
-    have h₁ := (the_earlier_of_two_dates (fourthAnniversary t) e _).mp rfl
-    simp only [fourthAnniversary, Date] at *
-    omega
+    simp [hE, Day.le_def] at h
+    simp only [earlier, Day.earlier, Day.le_def, Day.lt_def] at *
+    split <;> omega
 
 /-- **Four years is a limit on each appointment, not on the temporary board.**
 (c) says "appointed or reappointed" and sets no number: while no election is
 held, any number of slates may follow one another, each appointed the day the
 last expires. -/
-theorem no_limit_on_reappointment (d : District) (h : d.elected = none) (n : Nat) (start : Date) :
+theorem no_limit_on_reappointment (d : District) (h : d.elected = none) (n : Nat) (start : Day) :
     successorsOK d start (backToBack start n) = true := by
   induction n generalizing start with
   | zero => rfl
   | succ n ih =>
     simp only [backToBack, successorsOK, s0202c, electedBy, s0202cEnd, earlier, h]
-    simpa using ih (fourthAnniversary start)
+    simpa [Day.le_def] using ih (fourthAnniversary start)
 
 /-! ### The board and its terms: §§ 7887.0103, 7887.0201 -/
 
@@ -492,30 +505,30 @@ theorem majority_stands_every_other_election (long j : Nat)
 
 /-- Chapter 7887's district (Harris County Improvement District No. 27): Act
 effective June 7, 2019; the assessed value is made up. -/
-def ch7887 : District := { effective := 2019_06_07, assessedReal := 80_000_000_00 }
+def ch7887 : District := { effective := date 2019 6 7, assessedReal := 80_000_000_00 }
 
 -- Exactly half the value is not a majority; a cent more is.
-example : ownsMajority ch7887 { submitted := 2019_07_01, ownersValue := 40_000_000_00 } = false ∧
-    ownsMajority ch7887 { submitted := 2019_07_01, ownersValue := 40_000_000_01 } = true := by
+example : ownsMajority ch7887 { submitted := date 2019 7 1, ownersValue := 40_000_000_00 } = false ∧
+    ownsMajority ch7887 { submitted := date 2019 7 1, ownersValue := 40_000_000_01 } = true := by
   decide
 -- A petition naming four persons is not the petition (a) describes.
-example : s0202a ch7887 { submitted := 2019_07_01, ownersValue := 50_000_000_00, named := 4 }
+example : s0202a ch7887 { submitted := date 2019 7 1, ownersValue := 50_000_000_00, named := 4 }
     = false := by decide
 -- With no election, the first temporary directors' terms end June 7, 2023.
-example : s0202b ch7887 = 2023_06_07 := by decide
+example : s0202b ch7887 = date 2023 6 7 := by decide
 -- An election on November 2, 2021 ends them that day.
-example : s0202b { ch7887 with elected := some 2021_11_02 } = 2021_11_02 := by decide
+example : s0202b { ch7887 with elected := some (date 2021 11 2) } = date 2021 11 2 := by decide
 -- An election after the fourth anniversary does not extend them.
-example : s0202b { ch7887 with elected := some 2024_05_04 } = 2023_06_07 := by decide
+example : s0202b { ch7887 with elected := some (date 2024 5 4) } = date 2023 6 7 := by decide
 -- A first petition on December 10, 2026 must be granted under (a), for a term
 -- that ended in 2023.
-example : s0202a ch7887 { submitted := 2026_12_10, ownersValue := 50_000_000_00 } = true ∧
-    s0202b ch7887 < 2026_12_10 := by decide
+example : s0202a ch7887 { submitted := date 2026 12 10, ownersValue := 50_000_000_00 } = true ∧
+    s0202b ch7887 < date 2026 12 10 := by decide
 -- Successors appointed August 1, 2023 serve to August 1, 2027 unless an
 -- election comes first; they could not have been appointed in May 2023.
-example : s0202c ch7887 (s0202b ch7887) 2023_08_01 = true ∧
-    s0202cEnd ch7887 2023_08_01 = 2027_08_01 ∧
-    s0202c ch7887 (s0202b ch7887) 2023_05_01 = false := by decide
+example : s0202c ch7887 (s0202b ch7887) (date 2023 8 1) = true ∧
+    s0202cEnd ch7887 (date 2023 8 1) = date 2027 8 1 ∧
+    s0202c ch7887 (s0202b ch7887) (date 2023 5 1) = false := by decide
 -- Confirmed in November 2021 with three long terms: three directors serve
 -- thirty months, to May 2024, and two serve six, to May 2022.
 example : firstTerms { year := 2021, on := .november } 3 = [30, 30, 30, 6, 6] := by decide

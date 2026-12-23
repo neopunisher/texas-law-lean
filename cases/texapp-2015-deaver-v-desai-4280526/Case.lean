@@ -11,12 +11,12 @@ open TxLaw.Rules.CP.CivilLimitations
 
 #date "the claims accrued (latest possible)" (date 2011 12 31)
 
-def defamation : Facts := { claim := { action := .libel }, start := ⟨2011, 8, 31⟩ }
+def defamation : Facts := { claim := { action := .libel }, start := date 2011 8 31 }
 
-def distress : Facts := { claim := { action := .personalInjury }, start := ⟨2011, 12, 31⟩ }
+def distress : Facts := { claim := { action := .personalInjury }, start := date 2011 12 31 }
 
 /-- The earliest day in 2014 on which the petition could have been filed. -/
-def filed : Date := ⟨2014, 1, 1⟩
+def filed : Day := date 2014 1 1
 
 /-- Whether suit filed on `filed` was within the period. -/
 def inTime (f : Facts) : Bool := (lastDay f).any (fun d => decide (filed ≤ d))
@@ -32,7 +32,7 @@ def showing (f : Facts) : CP.TcpaMotionTimeline.Showing :=
 #claim "The defamation suit was out of time" : inTime defamation = false
 
 #claim "The one-year period ended in August 2012 at the latest" :
-  lastDay defamation = some ⟨2012, 8, 31⟩
+  lastDay defamation = some (date 2012 8 31)
 
 #claim "The emotional distress suit was out of time" : inTime distress = false
 

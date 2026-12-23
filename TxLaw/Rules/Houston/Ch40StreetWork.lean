@@ -415,13 +415,13 @@ def oilingBondOk (amount : Cents) (corporateSurety : Bool) : Bool :=
   dollars 10_000 ≤ amount && corporateSurety
 
 /-- § 40-114: a permit expires "at the end of 90 days after the date of issuance".
-Day of the year the permit is in force, given the issue day. -/
-def permitInForce (issueDay day : Nat) : Bool := issueDay ≤ day && day ≤ issueDay + 90
+Is the permit in force on `day`, given the issue day? -/
+def permitInForce (issueDay day : Day) : Bool := issueDay ≤ day && day ≤ issueDay.plus 90
 
 /-- § 40-112: the bond ends "at midnight on December thirty-first of the same
-year in which it shall have been executed". Days counted from 1 January of the
-year of execution, 1 to 365 (a common year). -/
-def bondInForce (execDay day : Nat) : Bool := execDay ≤ day && day ≤ 365
+year in which it shall have been executed". `year` is the year `execDay` is in. -/
+def bondInForce (year : Nat) (execDay day : Day) : Bool :=
+  execDay ≤ day && day ≤ date year 12 31
 
 /-- § 40-115: "Each day in which this article is violated shall be considered a
 separate offense", punished under § 1-6. -/
@@ -540,21 +540,29 @@ example : oilingMethodOk true 2 75 = true ∧ oilingMethodOk true 1 100 = false 
     oilingMethodOk false 2 100 = false := by decide
 
 /-- § 40-112 with § 40-114: a bond executed on 1 December and a permit issued the
-same day; on day 380 (15 January next year) the permit is in force and the bond is not. -/
+same day; on 15 January next year the permit is in force and the bond is not. -/
 theorem oiling_permit_outlives_bond :
-    permitInForce 335 380 = true ∧ bondInForce 335 380 = false := by decide
+    permitInForce (date 2026 12 1) (date 2027 1 15) = true ∧
+    bondInForce 2026 (date 2026 12 1) (date 2027 1 15) = false := by decide
 
 /-- A bond executed on the permit's issue day covers the whole 90-day permit
-exactly when the issue day is no later than day 275 (2 October). -/
-theorem oiling_bond_covers_iff (d : Nat) (h : 1 ≤ d) :
-    (∀ x, permitInForce d x = true → bondInForce d x = true) ↔ d ≤ 275 := by
+exactly when the issue day is no later than 2 October, in every year. -/
+theorem oiling_bond_covers_iff (y : Nat) (d : Day) :
+    (∀ x, permitInForce d x = true → bondInForce y d x = true) ↔ d ≤ date y 10 2 := by
+  have e : (date y 12 31).n = (date y 10 2).n + 90 := by
+    simp [Date.date_n]
+  simp only [permitInForce, bondInForce, Bool.and_eq_true, decide_eq_true_eq]
   constructor
   · intro hall
-    have := hall (d + 90)
-    simp [permitInForce, bondInForce] at this
+    have h1 : d.n + 90 ≤ (date y 12 31).n :=
+      (hall (d.plus 90) ⟨Nat.le_add_right _ _, Nat.le_refl _⟩).2
+    show d.n ≤ (date y 10 2).n
     omega
   · intro hd x hx
-    simp [permitInForce, bondInForce] at *
+    have h1 : d.n ≤ (date y 10 2).n := hd
+    have h2 : x.n ≤ d.n + 90 := hx.2
+    refine ⟨hx.1, ?_⟩
+    show x.n ≤ (date y 12 31).n
     omega
 
 /-- § 40-115: five days of unpermitted oiling, up to $2,500. -/

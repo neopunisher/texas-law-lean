@@ -10,8 +10,8 @@ sections these depend on: § 61.001 (definitions: "day" is a calendar day,
 claim), § 61.055 (an order not appealed in time becomes final), Labor Code
 § 1.002 and Government Code § 311.014 (computation of time).
 
-1. **Types** – the facts the sections ask about. Days are numbered from an
-   arbitrary day 0 ("day" means a calendar day, § 61.001(2)); money is in cents.
+1. **Types** – the facts the sections ask about. A `Day` is a calendar day, as
+   § 61.001(2) defines "day"; money is in cents.
 2. **The text, clause by clause** – one definition per subdivision, named
    `s011a`, `s014b`, `s052b1` … after the section (last three or four digits)
    and subdivision.
@@ -54,38 +54,23 @@ namespace TxLaw.Rules.LA.PaydayLawDeadlines
 
 /-! ## 1. Types -/
 
-/-- A calendar day, numbered from an arbitrary day 0. § 61.001(2). -/
-abbrev Day := Nat
+/-- "a Saturday, Sunday, or legal holiday", given the legal holidays as a list.
+§ 311.014(b) -/
+def closed (hol : List Day) (d : Day) : Bool := isWeekend d || hol.contains d
 
-/-- Which days are Saturdays, Sundays or legal holidays, for Gov't Code § 311.014(b). -/
-structure Calendar where
-  /-- Day of the week of day 0: 0 is Monday, 5 Saturday, 6 Sunday. § 311.014(b) -/
-  weekdayOfDay0 : Nat := 0
-  /-- The legal holidays, as day numbers. § 311.014(b) -/
-  holidays : List Day := []
-  deriving Repr
-
-/-- Day of the week of day `d`, 0 = Monday. -/
-def Calendar.weekday (c : Calendar) (d : Day) : Nat := (c.weekdayOfDay0 + d) % 7
-
-/-- "a Saturday, Sunday, or legal holiday". § 311.014(b) -/
-def Calendar.closed (c : Calendar) (d : Day) : Bool :=
-  5 ≤ c.weekday d || c.holidays.contains d
-
-/-- The first day from `d` on that is not closed, looking at most `fuel` days ahead. -/
-def nextOpen (c : Calendar) : Nat → Day → Day
-  | 0, d => d
-  | n + 1, d => if c.closed d then nextOpen c n (d + 1) else d
-
-/-- The largest number in a list (0 if empty). -/
-def maxList : List Nat → Nat
-  | [] => 0
-  | x :: xs => max x (maxList xs)
+/-- The latest day in a list. -/
+def latest : List Day → Day
+  | [] => ⟨0⟩
+  | x :: xs => if latest xs ≤ x then x else latest xs
 
 /-- The last day of a period whose nominal last day is `d`, after § 311.014(b).
-The search looks `maxList holidays + 8` days ahead, which always reaches a day
+The search looks 8 days past the latest holiday, which always reaches a day
 that is not closed: see `lastDay_not_closed`. -/
-def lastDay (c : Calendar) (d : Day) : Day := nextOpen c (maxList c.holidays + 8) d
+def lastDay (hol : List Day) (d : Day) : Day :=
+  d.rollPast (closed hol) (daysBetween d (latest hol) + 8)
+
+/-- The earlier of two days, for "the next regularly scheduled payday". -/
+local instance : Min Day := ⟨fun x y => if x ≤ y then x else y⟩
 
 /-- How employment ended. § 61.014(a)–(b) -/
 inductive Separation where
@@ -171,7 +156,7 @@ def s011c (monthLength first second : Nat) : Bool :=
 sixth day after the date the employee is discharged". **A choice:** this is a
 period of days, so § 311.014(b) extends it past a weekend or holiday, as for
 the claim and hearing deadlines. -/
-def s014a (c : Calendar) (discharged : Day) : Day := lastDay c (discharged + 6)
+def s014a (hol : List Day) (discharged : Day) : Day := lastDay hol (discharged.plus 6)
 
 /-- § 61.014(b): one who leaves "other than by discharge" is paid "not later than
 the next regularly scheduled payday". **A choice:** "next" is the first
@@ -188,8 +173,8 @@ def s014bSameDay (paydays : List Day) (left : Day) : Option Day :=
   (paydays.filter (left ≤ ·)).min?
 
 /-- § 61.014: the last day for final pay. -/
-def finalPayDeadline (c : Calendar) (paydays : List Day) (left : Day) : Separation → Option Day
-  | .discharged => some (s014a c left)
+def finalPayDeadline (hol : List Day) (paydays : List Day) (left : Day) : Separation → Option Day
+  | .discharged => some (s014a hol left)
   | .leftOtherwise => s014b paydays left
 
 /-- "fails after demand to pay those wages" ((a)(2), (b)(3)), for one period:
@@ -219,14 +204,14 @@ def s019d : Grade := .third
 
 /-- § 61.051(c), counted literally: filed "not later than the 180th day after
 the date the wages claimed became due". -/
-def s051cLiteral (k : Claim) : Bool := k.filedDay ≤ k.dueDay + 180
+def s051cLiteral (k : Claim) : Bool := k.filedDay ≤ k.dueDay.plus 180
 
 /-- § 61.051(c) with § 311.014(b): the 180th day, extended past a weekend or holiday. -/
-def s051c (c : Calendar) (k : Claim) : Bool := k.filedDay ≤ lastDay c (k.dueDay + 180)
+def s051c (hol : List Day) (k : Claim) : Bool := k.filedDay ≤ lastDay hol (k.dueDay.plus 180)
 
 /-- § 61.052(b-1): a claim filed later than the § 61.051(c) date is dismissed
 "for lack of jurisdiction". -/
-def s052b1 (c : Calendar) (k : Claim) : Bool := !s051c c k
+def s052b1 (hol : List Day) (k : Claim) : Bool := !s051c hol k
 
 /-- § 61.053(c): a penalty "may not exceed the lesser of (1) the amount of the
 wages in question or claimed; or (2) $1,000". **A choice:** one figure stands
@@ -242,20 +227,20 @@ def s053Allowed (badFaithFound : Bool) (penalty wages : Cents) : Bool :=
 /-- § 61.054(b), counted literally: "made in writing not later than the 21st day
 after the date the commission examiner mails the notice". -/
 def s054bLiteral (r : HearingRequest) : Bool :=
-  r.inWriting && r.requestDay ≤ r.mailedDay + 21
+  r.inWriting && r.requestDay ≤ r.mailedDay.plus 21
 
 /-- § 61.054(b) with § 311.014(b): the 21st day, extended past a weekend or
 holiday. **A choice:** as for § 61.051(c), nothing in chapter 61 "expressly"
 displaces § 311.014(b) (Labor Code § 1.002), so it is applied. The choice
 matters: under § 61.055 a late request leaves the order final "for all
 purposes". See `day_22_can_be_timely`. -/
-def s054b (c : Calendar) (r : HearingRequest) : Bool :=
-  r.inWriting && r.requestDay ≤ lastDay c (r.mailedDay + 21)
+def s054b (hol : List Day) (r : HearingRequest) : Bool :=
+  r.inWriting && r.requestDay ≤ lastDay hol (r.mailedDay.plus 21)
 
 /-- § 61.055: if neither party timely requests a hearing, the preliminary order
 "becomes the final order of the commission for all purposes". -/
-def s055 (c : Calendar) (requests : List HearingRequest) : Bool :=
-  !(requests.any (s054b c))
+def s055 (hol : List Day) (requests : List HearingRequest) : Bool :=
+  !(requests.any (s054b hol))
 
 /-! ## 3. Statements and proofs -/
 
@@ -270,67 +255,62 @@ def cites : List (Code × String) :=
 
 /-! ### Computation of time -/
 
-theorem nextOpen_ge (c : Calendar) (n : Nat) (d : Day) : d ≤ nextOpen c n d := by
-  induction n generalizing d with
-  | zero => simp [nextOpen]
-  | succ n ih =>
-    simp only [nextOpen]
-    split
-    · exact Nat.le_trans (Nat.le_succ d) (ih (d + 1))
-    · exact Nat.le_refl d
-
 /-- § 311.014(b) only lengthens a period. -/
-theorem lastDay_ge (c : Calendar) (d : Day) : d ≤ lastDay c d := nextOpen_ge c _ d
+theorem lastDay_ge (hol : List Day) (d : Day) : d ≤ lastDay hol d := Day.le_rollPast _ _ _
 
 /-- A period ending on a business day is not extended. -/
-theorem lastDay_open (c : Calendar) (d : Day) (h : c.closed d = false) : lastDay c d = d := by
-  simp [lastDay, nextOpen, h]
+theorem lastDay_open (hol : List Day) (d : Day) (h : closed hol d = false) :
+    lastDay hol d = d := by
+  simp [lastDay, Day.rollPast, h]
 
-theorem le_maxList (l : List Nat) (x : Nat) (h : x ∈ l) : x ≤ maxList l := by
+theorem le_latest (l : List Day) (x : Day) (h : x ∈ l) : x ≤ latest l := by
   induction l with
   | nil => cases h
   | cons y ys ih =>
-    simp only [maxList]
+    simp only [latest]
     cases h with
-    | head => exact Nat.le_max_left _ _
-    | tail _ h => exact Nat.le_trans (ih h) (Nat.le_max_right _ _)
+    | head => split <;> simp only [Day.le_def] at * <;> omega
+    | tail _ h => have := ih h; split <;> simp only [Day.le_def] at * <;> omega
 
 /-- If the search ends on a closed day, every day it passed was closed. -/
-theorem nextOpen_closed (c : Calendar) (n : Nat) (d : Nat)
-    (h : c.closed (nextOpen c n d) = true) : ∀ k, k ≤ n → c.closed (d + k) = true := by
+theorem rollPast_closed (closed : Day → Bool) (n : Nat) (d : Day)
+    (h : closed (d.rollPast closed n) = true) : ∀ k, k ≤ n → closed (d.plus k) = true := by
   induction n generalizing d with
-  | zero => intro k hk; simp [nextOpen] at h; simp [Nat.le_zero.mp hk, h]
+  | zero => intro k hk; rw [Nat.le_zero.mp hk]; exact h
   | succ n ih =>
     intro k hk
-    simp only [nextOpen] at h
+    simp only [Day.rollPast] at h
     split at h
     · rename_i hd
       cases k with
-      | zero => simpa using hd
+      | zero => exact hd
       | succ j =>
-        have := ih (d + 1) h j (Nat.le_of_succ_le_succ hk)
-        rwa [show d + 1 + j = d + (j + 1) by omega] at this
+        have := ih (d.plus 1) h j (Nat.le_of_succ_le_succ hk)
+        rwa [show (d.plus 1).plus j = d.plus (j + 1) from
+          congrArg LawCore.Day.mk (by simp only [Day.plus]; omega)] at this
     · rename_i hd; simp_all
 
 /-- **§ 311.014(b) always lands on a business day**: the extended last day is
 never a Saturday, Sunday or listed holiday, so the bounded search in `lastDay`
 is never cut short. -/
-theorem lastDay_not_closed (c : Calendar) (d : Nat) : c.closed (lastDay c d) = false := by
-  cases hc : c.closed (lastDay c d) with
+theorem lastDay_not_closed (hol : List Day) (d : Day) : closed hol (lastDay hol d) = false := by
+  cases hc : closed hol (lastDay hol d) with
   | false => rfl
   | true =>
     exfalso
-    have all := nextOpen_closed c _ d hc
+    have all := rollPast_closed _ _ d hc
+    simp only [daysBetween] at all
     -- a Monday after every holiday, within the search window
-    obtain ⟨m, hm1, hm2, hm3⟩ : ∃ m : Nat, d ≤ m ∧ maxList c.holidays + 1 ≤ m ∧
-        (m = d ∨ m = maxList c.holidays + 1) :=
-      ⟨max d (maxList c.holidays + 1), by omega, by omega, by omega⟩
-    obtain ⟨x, hx1, hx2, hmon⟩ : ∃ x : Nat, m ≤ x ∧ x ≤ m + 6 ∧ (c.weekdayOfDay0 + x) % 7 = 0 :=
-      ⟨m + (7 - (c.weekdayOfDay0 + m) % 7) % 7, by omega, by omega, by omega⟩
-    have hcl := all (x - d) (by omega)
-    rw [show d + (x - d) = x by omega] at hcl
-    simp [Calendar.closed, Calendar.weekday, hmon] at hcl
-    have := le_maxList _ _ hcl
+    obtain ⟨m, hm1, hm2, hm3⟩ : ∃ m : Nat, d.n ≤ m ∧ (latest hol).n + 1 ≤ m ∧
+        (m = d.n ∨ m = (latest hol).n + 1) :=
+      ⟨max d.n ((latest hol).n + 1), by omega, by omega, by omega⟩
+    obtain ⟨x, hx1, hx2, hmon⟩ : ∃ x : Nat, m ≤ x ∧ x ≤ m + 6 ∧ (x + 2) % 7 = 0 :=
+      ⟨m + (7 - (m + 2) % 7) % 7, by omega, by omega, by omega⟩
+    have hcl := all (x - d.n) (by omega)
+    rw [show d.plus (x - d.n) = ⟨x⟩ from congrArg LawCore.Day.mk (by omega)] at hcl
+    simp [closed, isWeekend, Day.weekday, hmon] at hcl
+    have := le_latest _ _ hcl
+    simp only [Day.le_def] at this
     omega
 
 /-! ### § 61.011: how often -/
@@ -347,11 +327,12 @@ theorem monthly_pay_depends_on_exemption :
     payFrequencyOk { flsaExempt := false, fewestPaydaysInAMonth := 1 } = false := by decide
 
 /-- A biweekly payroll always puts two paydays in every calendar month: whatever
-day a month of at least 28 days starts on, some payday `p` (a day with
-`p % 14 = r`) falls in it, and so does `p + 14`. So biweekly pay meets (b). -/
-theorem biweekly_two_paydays_each_month (start len r : Nat) (hlen : 28 ≤ len) (hr : r < 14) :
-    ∃ p, start ≤ p ∧ p + 14 < start + len ∧ p % 14 = r := by
-  refine ⟨start + (r + 14 - start % 14) % 14, ?_, ?_, ?_⟩ <;> omega
+day a month of at least 28 days starts on, some payday `p` (every 14th day, so
+`p.n % 14` is always the same `r`) falls in it, and so does the 14th day after it. So biweekly pay meets (b). -/
+theorem biweekly_two_paydays_each_month (start : Day) (len r : Nat) (hlen : 28 ≤ len) (hr : r < 14) :
+    ∃ p : Day, start ≤ p ∧ p.plus 14 < start.plus len ∧ p.n % 14 = r := by
+  refine ⟨start.plus ((r + 14 - start.n % 14) % 14), ?_, ?_, ?_⟩ <;>
+    simp only [Day.le_def, Day.lt_def, Day.plus] <;> omega
 
 /-- (c) can always be met: every month splits into two periods differing by at most a day. -/
 theorem s011c_satisfiable (n : Nat) : s011c n (n / 2) (n - n / 2) = true := by
@@ -365,26 +346,31 @@ example : s011c 30 10 20 = false ∧ s011c 30 15 15 = true ∧ s011c 31 15 16 = 
 /-! ### § 61.014: final pay -/
 
 /-- A discharged employee may wait at least six days, never fewer. -/
-theorem discharge_at_least_six (c : Calendar) (d : Day) : d + 6 ≤ s014a c d :=
-  lastDay_ge c _
+theorem discharge_at_least_six (hol : List Day) (d : Day) : d.plus 6 ≤ s014a hol d :=
+  lastDay_ge hol _
 
-/-- **Discharge versus quitting.** With paydays on Fridays (days 4 and 18) and
-no holidays, an employee who leaves on Monday, day 0, is owed final pay by day 4
-if she quits but by day 7 if discharged (day 6 is a Sunday). -/
+/-- **Discharge versus quitting.** With paydays on Fridays (6 and 20 March 2026)
+and no holidays, an employee who leaves on Monday, 2 March, is owed final pay by
+6 March if she quits but by 9 March if discharged (8 March is a Sunday). -/
 theorem quitting_can_be_paid_sooner :
-    finalPayDeadline {} [4, 18] 0 .leftOtherwise = some 4 ∧
-    finalPayDeadline {} [4, 18] 0 .discharged = some 7 := by decide
+    finalPayDeadline [] [date 2026 3 6, date 2026 3 20] (date 2026 3 2) .leftOtherwise
+      = some (date 2026 3 6) ∧
+    finalPayDeadline [] [date 2026 3 6, date 2026 3 20] (date 2026 3 2) .discharged
+      = some (date 2026 3 9) := by decide
 
-/-- The other way: leaving on Monday, day 7, she is owed pay by day 14 if
-discharged (day 13 is a Sunday) but not until day 18 if she quits. -/
+/-- The other way: leaving on Monday, 9 March, she is owed pay by 16 March if
+discharged (15 March is a Sunday) but not until 20 March if she quits. -/
 theorem quitting_can_be_paid_later :
-    finalPayDeadline {} [4, 18] 7 .leftOtherwise = some 18 ∧
-    finalPayDeadline {} [4, 18] 7 .discharged = some 14 := by decide
+    finalPayDeadline [] [date 2026 3 6, date 2026 3 20] (date 2026 3 9) .leftOtherwise
+      = some (date 2026 3 20) ∧
+    finalPayDeadline [] [date 2026 3 6, date 2026 3 20] (date 2026 3 9) .discharged
+      = some (date 2026 3 16) := by decide
 
 /-- **"The next regularly scheduled payday" has two readings when the employee
-leaves on a payday.** Leaving on day 4, a payday: that day, or day 18. -/
+leaves on a payday.** Leaving on 6 March, a payday: that day, or 20 March. -/
 theorem leaving_on_payday_two_readings :
-    s014bSameDay [4, 18] 4 = some 4 ∧ s014b [4, 18] 4 = some 18 := by decide
+    s014bSameDay [date 2026 3 6, date 2026 3 20] (date 2026 3 6) = some (date 2026 3 6) ∧
+    s014b [date 2026 3 6, date 2026 3 20] (date 2026 3 6) = some (date 2026 3 20) := by decide
 
 /-! ### § 61.019: criminal nonpayment -/
 
@@ -431,32 +417,34 @@ theorem s019_punishment :
 /-! ### §§ 61.051–61.052: the 180-day claim deadline -/
 
 /-- A claim filed on the 180th day is always timely. -/
-theorem day_180_timely (c : Calendar) (due : Day) :
-    s052b1 c { dueDay := due, filedDay := due + 180 } = false := by
+theorem day_180_timely (hol : List Day) (due : Day) :
+    s052b1 hol { dueDay := due, filedDay := due.plus 180 } = false := by
   simp [s052b1, s051c, lastDay_ge]
 
 /-- **A claim filed on day 181 is dismissed** for lack of jurisdiction, when the
 180th day is not a Saturday, Sunday or legal holiday. -/
-theorem day_181_dismissed (c : Calendar) (due : Day) (h : c.closed (due + 180) = false) :
-    s052b1 c { dueDay := due, filedDay := due + 181 } = true := by
-  simp [s052b1, s051c, lastDay_open c _ h]
+theorem day_181_dismissed (hol : List Day) (due : Day) (h : closed hol (due.plus 180) = false) :
+    s052b1 hol { dueDay := due, filedDay := due.plus 181 } = true := by
+  simp only [s052b1, s051c, lastDay_open hol _ h, Bool.not_eq_true', decide_eq_false_iff_not]
+  exact Nat.not_succ_le_self _
 
 /-- But when the 180th day is a Sunday, § 311.014(b) makes a day-181 filing
-timely, though it is late on a literal count. (Day 0 a Tuesday; day 180 a Sunday.) -/
+timely, though it is late on a literal count. (Due Tuesday, 3 March 2026; the 180th
+day after is Sunday, 30 August.) -/
 theorem day_181_can_be_timely :
-    s051cLiteral { dueDay := 0, filedDay := 181 } = false ∧
-    s052b1 { weekdayOfDay0 := 1 } { dueDay := 0, filedDay := 181 } = false := by decide
+    s051cLiteral { dueDay := date 2026 3 3, filedDay := date 2026 8 31 } = false ∧
+    s052b1 [] { dueDay := date 2026 3 3, filedDay := date 2026 8 31 } = false := by decide
 
 /-- § 311.014(b) never makes a claim late that the literal count makes timely. -/
-theorem literal_timely_is_timely (c : Calendar) (k : Claim) (h : s051cLiteral k = true) :
-    s051c c k = true := by
+theorem literal_timely_is_timely (hol : List Day) (k : Claim) (h : s051cLiteral k = true) :
+    s051c hol k = true := by
   simp [s051cLiteral, s051c] at *
-  exact Nat.le_trans h (lastDay_ge c _)
+  exact Nat.le_trans h (lastDay_ge hol _)
 
 /-- A later filing is never more timely. -/
-theorem filing_later_never_helps (c : Calendar) (due a b : Nat) (hab : a ≤ b)
-    (h : s051c c { dueDay := due, filedDay := b } = true) :
-    s051c c { dueDay := due, filedDay := a } = true := by
+theorem filing_later_never_helps (hol : List Day) (due a b : Day) (hab : a ≤ b)
+    (h : s051c hol { dueDay := due, filedDay := b } = true) :
+    s051c hol { dueDay := due, filedDay := a } = true := by
   simp [s051c] at *
   exact Nat.le_trans hab h
 
@@ -489,29 +477,31 @@ theorem cap_monotone (v w : Nat) (h : v ≤ w) : s053c v ≤ s053c w := by
 /-! ### §§ 61.054–61.055: the 21-day hearing request -/
 
 /-- A request on the 21st day after mailing is timely whatever the calendar. -/
-theorem day_21_timely (c : Calendar) (m : Day) :
-    s054b c { mailedDay := m, requestDay := m + 21 } = true := by
+theorem day_21_timely (hol : List Day) (m : Day) :
+    s054b hol { mailedDay := m, requestDay := m.plus 21 } = true := by
   simp [s054b, lastDay_ge]
 
 /-- A request on the 22nd day, when the 21st is a business day, comes too late,
 and if it is the only request the preliminary order becomes final. -/
-theorem day_22_too_late (c : Calendar) (m : Day) (h : c.closed (m + 21) = false) :
-    s055 c [{ mailedDay := m, requestDay := m + 22 }] = true := by
-  simp [s055, s054b, lastDay_open c _ h]
+theorem day_22_too_late (hol : List Day) (m : Day) (h : closed hol (m.plus 21) = false) :
+    s055 hol [{ mailedDay := m, requestDay := m.plus 22 }] = true := by
+  have hn : ¬ m.plus 22 ≤ m.plus 21 := Nat.not_succ_le_self _
+  simp [s055, s054b, lastDay_open hol _ h, hn]
 
 /-- A timely request by either party keeps the order from becoming final, even
 if the other party's request is late. § 61.054(a), § 61.055 -/
-example : s055 {} [{ mailedDay := 0, requestDay := 30 }, { mailedDay := 0, requestDay := 10 }]
+example : s055 [] [{ mailedDay := date 2026 3 2, requestDay := date 2026 4 1 },
+                   { mailedDay := date 2026 3 2, requestDay := date 2026 3 12 }]
     = false := by decide
 
-/-- **When the 21st day is a Sunday, a request on day 22 is timely** under
+/-- **When the 21st day is a Sunday, a request on the 22nd is timely** under
 § 311.014(b), though late on a literal count; the choice in `s054b` decides
-whether the order becomes final under § 61.055. (Day 0 a Sunday; day 21 a
-Sunday; day 22 a Monday.) -/
+whether the order becomes final under § 61.055. (Mailed Sunday, 1 March 2026; the
+21st day is Sunday, 22 March, the 22nd Monday, 23 March.) -/
 theorem day_22_can_be_timely :
-    s054bLiteral { mailedDay := 0, requestDay := 22 } = false ∧
-    s054b { weekdayOfDay0 := 6 } { mailedDay := 0, requestDay := 22 } = true ∧
-    s055 { weekdayOfDay0 := 6 } [{ mailedDay := 0, requestDay := 22 }] = false := by decide
+    s054bLiteral { mailedDay := date 2026 3 1, requestDay := date 2026 3 23 } = false ∧
+    s054b [] { mailedDay := date 2026 3 1, requestDay := date 2026 3 23 } = true ∧
+    s055 [] [{ mailedDay := date 2026 3 1, requestDay := date 2026 3 23 }] = false := by decide
 
 /-! ### Worked cases -/
 
@@ -521,10 +511,11 @@ example : s053c 350_00 = 350_00 := by simp [s053c]
 example : s053c 4_200_00 = 1_000_00 := by simp [s053c]
 -- A $1,200 penalty on $4,200 of wages, bad faith found: over the cap.
 example : s053Allowed true 1_200_00 4_200_00 = false := by simp [s053Allowed, s053c]
--- Discharged on a Wednesday (day 2): the sixth day is Tuesday, day 8; no extension.
-example : s014a {} 2 = 8 := by decide
--- Discharged on a Monday before a Monday holiday: day 6 is Sunday, day 7 a holiday, so day 8.
-example : s014a { holidays := [7] } 0 = 8 := by decide
+-- Discharged on Wednesday, 4 March 2026: the sixth day is Tuesday, 10 March; no extension.
+example : s014a [] (date 2026 3 4) = date 2026 3 10 := by decide
+-- Discharged on Monday, 12 January 2026: the sixth day is Sunday the 18th and Monday the 19th is
+-- a holiday (Martin Luther King, Jr., Day), so Tuesday the 20th.
+example : s014a [date 2026 1 19] (date 2026 1 12) = date 2026 1 20 := by decide
 
 namespace CaseLaw
 

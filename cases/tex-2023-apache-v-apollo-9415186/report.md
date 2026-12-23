@@ -36,7 +36,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 Facts as formalized:
 
 ```lean
--- effective : GV.ComputationOfTime.Date
+-- effective : Date
 { year := 2007, month := 1, day := 1 }
 ```
 ```lean
@@ -46,11 +46,6 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `ComputationOfTime.Date.valid` | `true` | A date that exists on the calendar. `daysInMonth` (leap years included) is not in the Texas text; (c) presupposes it when it asks whether "there are not that many days in the concluding month". |
-| `ComputationOfTime.Date.serial` | `date 2007 1 1` | The `Day` of a date. `serial_next` proves that the day after a date is the next `Day`. |
-| `ComputationOfTime.Date.next` | `{ year := 2007, month := 1, day := 2 }` | The day after a date. |
-| `ComputationOfTime.Date.after` | `{ year := 2007, month := 1, day := 4 }` | The date `n` calendar days after a date, one `next` at a time. |
-| `ComputationOfTime.Date.ord` | `770721` | A date's place in calendar order: later dates have larger values. Used only to say "not earlier" about two dates. |
 | `ComputationOfTime.def10` | `21` | § 311.005(10): "'Week' means seven consecutive days." A number of weeks, in days. |
 | `ComputationOfTime.def12` | `36` | § 311.005(12): "'Year' means 12 consecutive months." A number of years, in months. Section 311.005 does not define "month". |
 | `ComputationOfTime.c` | `{ year := 2007, month := 4, day := 1 }` | § 311.014(c): "If a number of months is to be computed by counting the months from a particular day, the period ends on the same numerical day in the concluding month as the day of the month from which the computation is begun, unless there are not that many days in the concluding month, in which case the period ends on the last day of that month." |

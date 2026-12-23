@@ -11,15 +11,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 ## Claims
 
 - ✓ proved: Not in force when approved: no emergency declaration  
-  `art3_39 false adjourned none noVote noVote (day 1905 4 17) = false`
+  `art3_39 false adjourned none noVote noVote (date 1905 4 17) = false`
 - ✓ proved: Not in force before 14 July 1905  
-  `art3_39 false adjourned none noVote noVote (day 1905 7 13) = false`
+  `art3_39 false adjourned none noVote noVote (date 1905 7 13) = false`
 - ≠ disputed: the text does not give what the court said: The act went into effect on 14 July 1905  
-  `art3_39 false adjourned none noVote noVote (day 1905 7 14) = true`
+  `art3_39 false adjourned none noVote noVote (date 1905 7 14) = true`
   — why: Art. III § 39 as this Court construed it in Halbert (1896): ninety full days must expire after adjournment on 15 April 1905, so the first day in force is 15 July; 14 July is the ninetieth day
   — the rules give `false`, the claim says `true`
 - ✓ proved: On the Halbert count the act is in force from 15 July 1905  
-  `art3_39 false adjourned none noVote noVote (day 1905 7 15) = true`
+  `art3_39 false adjourned none noVote noVote (date 1905 7 15) = true`
 
 ## TxLaw.Rules.CN.LegislativeVoteThresholds
 
@@ -58,7 +58,7 @@ Open questions these results assume an answer to:
 - Does art. III § 5(b) forbid a house to act on (pass) a non-emergency bill during the first sixty days unless four-fifths of its membership vote otherwise under § 5(c), although (b) does not say "only"?  
   *Assumed:* Yes: before day 61 a bill may be acted on only with an `art3_5c` vote (`mayActOnBill`).
 - Under art. III § 39, "until ninety days after the adjournment", is a law first in force on the ninetieth day after adjournment or on the ninety-first?  
-  *Assumed:* The ninety-first: in force from `adjournment + 91` (`art3_39`).
+  *Assumed:* The ninety-first: in force from `adjournment.plus 91` (`art3_39`).
 - Under art. IV § 14, "within ten days (Sundays excepted)", is a return made on a Sunday that falls right after the tenth counted day in time?  
   *Assumed:* No: the deadline is the tenth non-Sunday after presentation, and anything later is late (`art4_14_tenDays`, `vetoDeadline`), not the count-only reading `tenDaysByCount`.
 - Under art. IV § 14, "within twenty days after such adjournment", are the twenty days calendar days (Sundays included), and is a filing on the day of adjournment itself in time?  

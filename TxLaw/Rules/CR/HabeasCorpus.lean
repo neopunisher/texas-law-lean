@@ -68,9 +68,6 @@ def cites : List (Code × String) := [(.CR, "11.07"), (.CR, "11.071"), (.CR, "11
 
 #guard citesExist cites
 
-/-- `n` days after `d`. -/
-def after (d : Day) (n : Nat) : Day := ⟨d.n + n⟩
-
 /-! ## 1. Which article, and which court -/
 
 /-- What the trial court did. -/
@@ -381,13 +378,13 @@ def stateAnswerDays (filed : Day) : Option Nat :=
   else none
 
 def stateAnswerDue (filed received : Day) : Option Day :=
-  (stateAnswerDays filed).map (after received)
+  (stateAnswerDays filed).map received.plus
 
 /-- § 3(c): within 20 days after the answer period the convicting court decides
 whether there are unresolved facts; "Failure of the court to act within the
 allowed 20 days shall constitute such a finding" (that there are none). -/
 def deemedNoFactIssues (answerDue today : Day) (courtActed : Bool) : Bool :=
-  !courtActed && decide (after answerDue 20 < today)
+  !courtActed && decide (answerDue.plus 20 < today)
 
 /-- § 3(d), since 1 September 2007: the State pays for additional forensic
 testing, "except that the applicant shall pay ... if the applicant retains
@@ -403,11 +400,11 @@ def representationProper (competentCounsel electedProSe electionFoundVoluntary :
   competentCounsel || (electedProSe && electionFoundVoluntary)
 
 /-- § 2(c): appointment "in no event later than 30 days" after the findings. -/
-def appointmentTimely (findings appointed : Day) : Bool := decide (appointed ≤ after findings 30)
+def appointmentTimely (findings appointed : Day) : Bool := decide (appointed ≤ findings.plus 30)
 
 /-- § 2(e): after relief is denied, counsel moves for federal habeas counsel
 "not later than the 15th day". -/
-def federalMotionTimely (denied moved : Day) : Bool := decide (moved ≤ after denied 15)
+def federalMotionTimely (denied moved : Day) : Bool := decide (moved ≤ denied.plus 15)
 
 /-- § 2A(a): the state reimburses the county no more than $25,000; the rest is
 "the obligation of the county". -/
@@ -416,7 +413,7 @@ def countyShare (cost : Cents) : Cents := cost - stateReimbursement cost
 
 /-- § 3(b): a request for prepayment is made "Not later than the 30th day before
 the date the application ... is filed". -/
-def expenseRequestTimely (requested filed : Day) : Bool := decide (after requested 30 ≤ filed)
+def expenseRequestTimely (requested filed : Day) : Bool := decide (requested.plus 30 ≤ filed)
 
 /-- § 3(c): "shall grant a request for expenses in whole or in part if the
 request for expenses is timely and reasonable". -/
@@ -453,8 +450,8 @@ later than the 45th day after the date the state's original brief is filed ...
 whichever date is later". This text took effect 1 September 1999. -/
 def originalDate (f : CapitalFiling) : Option Day :=
   if date 1999 9 1 ≤ f.appointed then
-    let a := after f.appointed 180
-    let b := (f.stateBrief.map (after · 45)).getD a
+    let a := f.appointed.plus 180
+    let b := (f.stateBrief.map (·.plus 45)).getD a
     some (if a < b then b else a)
   else none
 
@@ -465,7 +462,7 @@ def filingDate (f : CapitalFiling) : Option Day :=
   | some d => some d
   | none =>
     (originalDate f).map fun d =>
-      if f.extensionOrdered.any (fun o => decide (o < d)) then after d 90 else d
+      if f.extensionOrdered.any (fun o => decide (o < d)) then d.plus 90 else d
 
 /-- § 4(c): "An application filed after the filing date ... is untimely." -/
 def untimely (f : CapitalFiling) (filed : Day) : Option Bool :=
@@ -489,8 +486,8 @@ inductive LateRemedy where
 permits the counsel to continue", or "270 days after the date the court appoints
 new counsel". -/
 def latestNewDate : LateRemedy → Day → Day
-  | .continueCounsel, permitted => after permitted 180
-  | .newCounsel, appointed => after appointed 270
+  | .continueCounsel, permitted => permitted.plus 180
+  | .newCounsel, appointed => appointed.plus 270
 
 /-- § 5(f): an amended or supplemental application not filed in time is treated
 as a subsequent application. -/
@@ -501,20 +498,20 @@ def amendmentIsSubsequent (f : CapitalFiling) (filed : Day) : Option Bool := unt
 /-- § 7(a): 120 days from notice that the writ issued, extended to no later than
 the 180th. -/
 def capitalAnswerTimely (notice answered : Day) (extended : Bool) : Bool :=
-  decide (answered ≤ after notice (if extended then 180 else 120))
+  decide (answered ≤ notice.plus (if extended then 180 else 120))
 
 /-- §§ 8(a), 9(a): the order saying whether fact issues exist is due "not later
 than the 20th day after the last date the state answers". -/
-def issuesOrderDue (answered : Day) : Day := after answered 20
+def issuesOrderDue (answered : Day) : Day := answered.plus 20
 
 /-- § 8(c): findings are due 15 days after proposed findings or 45 days after
 the determination, "whichever occurs first". -/
 def findingsDue (determined proposed : Day) : Day :=
-  if after proposed 15 < after determined 45 then after proposed 15 else after determined 45
+  if proposed.plus 15 < determined.plus 45 then proposed.plus 15 else determined.plus 45
 
 /-- § 9(b): the hearing within 30 days of the order, postponed "not more than 30 days". -/
 def hearingDeadline (order : Day) (postponed : Bool) : Day :=
-  after order (if postponed then 60 else 30)
+  order.plus (if postponed then 60 else 30)
 
 /-- The dated rules above account for the amendments to these sections. -/
 def versioned : List (Code × String) := cites

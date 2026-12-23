@@ -95,7 +95,6 @@ date 2026 3 5
 | `DataPrivacyAct.publiclyAvailable` | `false` | § 541.001(27): "publicly available information". The "unless the consumer has restricted" clause is read as limiting the reasonable-basis branch, not government records (`CaseLaw.restrictedGovernmentRecord`). |
 | `DataPrivacyAct.personalData` | `true` | § 541.001(19): "personal data" "includ[es] sensitive data" and excludes deidentified data and publicly available information. |
 | `DataPrivacyAct.sensitiveData` | `true` | § 541.001(29): "a category of personal data", which "includes" (A)–(D). |
-| `DataPrivacyAct.noHolidays` | `false` | No legal holidays listed: only weekends move a deadline. |
 | `DataPrivacyAct.respondBy` | `date 2026 4 20` | § 541.052(b): the last day to respond. |
 | `DataPrivacyAct.declineBy` | `date 2026 4 20` | § 541.052(c): the last day to tell the consumer why it declines. (c) has no extension. |
 | `DataPrivacyAct.appealAnswerBy` | `date 2026 5 4` | § 541.053(c): inform the consumer in writing "not later than the 60th day after the date of receipt of the appeal". |

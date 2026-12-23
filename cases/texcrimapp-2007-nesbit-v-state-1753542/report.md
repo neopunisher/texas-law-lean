@@ -17,7 +17,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1994-04-29 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 1997-05-23 (act): GV 311.016; 1997-06-19 (act): GV 662.001, GV 662.005; 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; and 8 more
 - ◌ stale, disputed under today's text: The motion to revoke filed 29 April 2004 came after the period ended  
-  `(GV.ComputationOfTime.yearsEnd imposed 10).serial < motion.serial`
+  `(GV.ComputationOfTime.yearsEnd imposed 10).toDay < motion.toDay`
   — why: Counting under § 311.014(c), 29 April 2004 is the last day of the period, not the day after it
   — amended since 1994-04-29 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 1997-05-23 (act): GV 311.016; 1997-06-19 (act): GV 662.001, GV 662.005; 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; and 8 more
@@ -27,7 +27,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 Facts as formalized:
 
 ```lean
--- imposed : GV.ComputationOfTime.Date
+-- imposed : Date
 { year := 1994, month := 4, day := 29 }
 ```
 ```lean
@@ -37,11 +37,6 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `ComputationOfTime.Date.valid` | `true` | A date that exists on the calendar. `daysInMonth` (leap years included) is not in the Texas text; (c) presupposes it when it asks whether "there are not that many days in the concluding month". |
-| `ComputationOfTime.Date.serial` | `date 1994 4 29` | The `Day` of a date. `serial_next` proves that the day after a date is the next `Day`. |
-| `ComputationOfTime.Date.next` | `{ year := 1994, month := 4, day := 30 }` | The day after a date. |
-| `ComputationOfTime.Date.after` | `{ year := 1994, month := 5, day := 9 }` | The date `n` calendar days after a date, one `next` at a time. |
-| `ComputationOfTime.Date.ord` | `765853` | A date's place in calendar order: later dates have larger values. Used only to say "not earlier" about two dates. |
 | `ComputationOfTime.def10` | `70` | § 311.005(10): "'Week' means seven consecutive days." A number of weeks, in days. |
 | `ComputationOfTime.def12` | `120` | § 311.005(12): "'Year' means 12 consecutive months." A number of years, in months. Section 311.005 does not define "month". |
 | `ComputationOfTime.c` | `{ year := 1995, month := 2, day := 28 }` | § 311.014(c): "If a number of months is to be computed by counting the months from a particular day, the period ends on the same numerical day in the concluding month as the day of the month from which the computation is begun, unless there are not that many days in the concluding month, in which case the period ends on the last day of that month." |

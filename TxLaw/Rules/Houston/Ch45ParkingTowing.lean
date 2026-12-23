@@ -80,12 +80,7 @@ def houstonCites : List String :=
 
 /-! ## 1. Types -/
 
-/-- A day, counted from day 0, a Sunday. Unlike `Core`'s `Day` (whose `weekday` is
-Monday 0 … Sunday 6), a bare day number; times of day are minutes, `Common.hm`. -/
-abbrev DayNum := Nat
-
-/-- Monday to Friday. Unlike `Common.isWeekend`, on a `DayNum` counted from a Sunday. -/
-def weekday (d : DayNum) : Bool := d % 7 != 0 && d % 7 != 6
+/-! Days are Core's `Day`; times of day are minutes, `Common.hm`. -/
 
 /-! ## 2. The text -/
 
@@ -121,7 +116,7 @@ def medianOffense (medianWidthFeet : Option Nat) (e : MedianExcuse) : Bool :=
 
 /-- §§ 45-114(b), 45-115(c): council members are told in writing of a curb-cut or
 angle-parking request "within 14 days of application". -/
-def councilNoticeDeadline (applied : DayNum) : DayNum := applied + 14
+def councilNoticeDeadline (applied : Day) : Day := applied.plus 14
 
 /-- § 45-114(a): no cutting back a curb for parking "without the consent of the director". -/
 def curbCutOffense (cutForParking directorConsent : Bool) : Bool := cutForParking && !directorConsent
@@ -219,7 +214,7 @@ def removalRequired (hoursLeft : Nat) (atMeter : Bool) (minPurchase overparked :
 five days" draws a written notice; if not removed "within five days from the
 date of notice" it may be towed. The earliest tow day, counting from the day it
 was left. **A choice:** a period of N days is reached on day N. -/
-def prisonersLotEarliestTow (left : DayNum) : DayNum := left + 5 + 5 + 1
+def prisonersLotEarliestTow (left : Day) : Day := left.plus (5 + 5 + 1)
 
 /-- § 45-202(d): on a freeway (excluding frontage and service roads) or a
 restricted access lane during restricted hours, removal may be immediate. -/
@@ -230,10 +225,10 @@ def immediateRemoval (onFreewayMainLanes inRestrictedLaneDuringHours : Bool) : B
 
 /-- § 45-204(b): if the owner cannot be told and the vehicle is "not returned to
 the owner within a period of three days", the officer reports to the state. -/
-def stateReportDue (removed : DayNum) (returned : Option DayNum) (today : DayNum) : Bool :=
+def stateReportDue (removed : Day) (returned : Option Day) (today : Day) : Bool :=
   match returned with
-  | some r => removed + 3 < r && removed + 3 < today
-  | none => removed + 3 < today
+  | some r => removed.plus 3 < r && removed.plus 3 < today
+  | none => removed.plus 3 < today
 
 /-- § 45-205 and § 45-206(c): release only on proof of ownership, security for
 the tow and storage charges, an appearance bond for the parking violation, and
@@ -259,7 +254,7 @@ inductive FineChoice where
 /-- § 45-209(a): a vehicle stored "for a period of 60 days" unclaimed "shall be
 sold"; (c) "30 days' notice of the time and the place of the sale". The
 earliest sale day after storage. -/
-def earliestAuction (stored : DayNum) : DayNum := stored + 60 + 30
+def earliestAuction (stored : Day) : Day := stored.plus (60 + 30)
 
 /-- § 45-212(b): proceeds first to the city's lien; the excess to the true owner
 on demand; "If no demand is made ... within two years from the date of the
@@ -281,8 +276,8 @@ def purchaserPays (bid titleCharges : Cents) : Cents := bid + titleCharges
 and between the hours of 4:00 p.m. and 6:00 p.m., Monday through Friday,
 inclusive"; on "a legal holiday" processions may use the streets "at any hour".
 **A choice:** the hours include both ends. -/
-def processionBanned (holiday : DayNum → Bool) (d : DayNum) (minute : Nat) : Bool :=
-  weekday d && !holiday d &&
+def processionBanned (holiday : Holidays) (d : Day) (minute : Nat) : Bool :=
+  isBusinessDay holiday d &&
   (inWindow (hm 7 0) (hm 9 0) minute || inWindow (hm 16 0) (hm 18 0) minute)
 
 /-- § 45-253: "not less than one police motorcycle escort when the vehicles ...
@@ -370,11 +365,11 @@ theorem short_meter_overpark_not_required :
     removalRequired 2 true 60 120 true = false := by decide
 
 /-- Left on the prisoners' lot on day 0: towable from day 11 at the earliest. -/
-example : prisonersLotEarliestTow 0 = 11 := by decide
+example : prisonersLotEarliestTow ⟨0⟩ = ⟨11⟩ := by decide
 
 /-- Removed day 0 with no owner found: the state report is due after day 3. -/
-example : stateReportDue 0 none 3 = false ∧ stateReportDue 0 none 4 = true ∧
-    stateReportDue 0 (some 2) 10 = false := by decide
+example : stateReportDue ⟨0⟩ none ⟨3⟩ = false ∧ stateReportDue ⟨0⟩ none ⟨4⟩ = true ∧
+    stateReportDue ⟨0⟩ (some ⟨2⟩) ⟨10⟩ = false := by decide
 
 /-- One outstanding citation the attendant told the owner of, and no bond for it:
 no release. -/
@@ -385,8 +380,7 @@ example : ownerFinallyPays (dollars 250) false = 0 ∧
     ownerFinallyPays (dollars 250) true = dollars 250 := by decide
 
 /-- The earliest auction is day 90 after storage. -/
-theorem earliest_auction_day (d : Nat) : earliestAuction d = d + 90 := by
-  simp [earliestAuction]
+theorem earliest_auction_day (d : Day) : earliestAuction d = d.plus 90 := rfl
 
 /-- Proceeds of $1,000 on a $300 lien: $700 to the owner who asks within two
 years; after that, all to the city. -/
@@ -418,17 +412,17 @@ def fee_section_is_8_183 : Bool := headingOf "8-183" == some "Fees"
 
 #guard fee_section_is_8_183
 
-/-- Monday (day 1) 8 a.m.: no procession; Saturday (day 6) 8 a.m.: allowed; a
-holiday Monday: allowed; Monday noon: allowed. -/
-example : processionBanned (fun _ => false) 1 (hm 8 0) = true ∧
-    processionBanned (fun _ => false) 6 (hm 8 0) = false ∧
-    processionBanned (fun d => d == 1) 1 (hm 8 0) = false ∧
-    processionBanned (fun _ => false) 1 (hm 12 0) = false := by decide
+/-- Monday, March 2, 2026, 8 a.m.: no procession; Saturday, March 7, 8 a.m.:
+allowed; that Monday if it is a holiday: allowed; Monday noon: allowed. -/
+example : processionBanned noHolidays (date 2026 3 2) (hm 8 0) = true ∧
+    processionBanned noHolidays (date 2026 3 7) (hm 8 0) = false ∧
+    processionBanned (· == date 2026 3 2) (date 2026 3 2) (hm 8 0) = false ∧
+    processionBanned noHolidays (date 2026 3 2) (hm 12 0) = false := by decide
 
 /-- The ban never falls on a Saturday or Sunday. -/
-theorem procession_ban_weekdays_only (hol : DayNum → Bool) (d m : Nat)
-    (h : processionBanned hol d m = true) : weekday d = true := by
-  simp only [processionBanned, Bool.and_eq_true] at h
+theorem procession_ban_weekdays_only (hol : Holidays) (d : Day) (m : Nat)
+    (h : processionBanned hol d m = true) : isWeekend d = false := by
+  simp only [processionBanned, isBusinessDay, Bool.and_eq_true, Bool.not_eq_true'] at h
   exact h.1.1
 
 /-- Ten vehicles need one escort; eleven need two. -/

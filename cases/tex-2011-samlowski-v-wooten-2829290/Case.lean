@@ -11,12 +11,12 @@ def filed : Day := date 2005 1 3
 #date "the suit was filed (stand-in; not stated)" (date 2005 1 3)
 
 /-- Dr. Patman's report, served 105 days after suit, deficient on causation. -/
-def patman (d : Day) : Report := { served := addDays d 105, explainsCausation := false }
+def patman (d : Day) : Report := { served := d.plus 105, explainsCausation := false }
 
 def wooten (d : Day) : ReportCase :=
   { claim := { defendant := .physician, healthExpertNeeded := true, duringPatientCare := true },
-    filed := d, reports := [patman d], objected := some (addDays d 115),
-    decided := addDays d 200 }
+    filed := d, reports := [patman d], objected := some (d.plus 115),
+    decided := d.plus 200 }
 
 #rules (wooten filed)
 

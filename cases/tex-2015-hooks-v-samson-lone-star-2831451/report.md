@@ -35,8 +35,8 @@ Facts as formalized:
   award := 0,
   courtCosts := 0,
   prejudgmentInterest := 0,
-  rendered := 733682,
-  satisfied := 733682,
+  rendered := date 2008 12 1,
+  satisfied := date 2008 12 1,
   appealed := false,
   extensions := [] }
 ```
@@ -74,8 +74,8 @@ Facts as formalized:
   award := 0,
   courtCosts := 0,
   prejudgmentInterest := 0,
-  rendered := 733682,
-  satisfied := 733682,
+  rendered := date 2008 12 1,
+  satisfied := date 2008 12 1,
   appealed := false,
   extensions := [] }
 ```

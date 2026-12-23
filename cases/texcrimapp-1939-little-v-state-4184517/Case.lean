@@ -16,7 +16,7 @@ def house : Vote := full .house 108 108
 def senate : Vote := full .senate 29 29
 
 /-- Stand-in for the adjournment day, which the opinion does not give. -/
-def adjournment : Nat := day 1937 5 27
+def adjournment : Day := date 1937 5 27
 
 #rules house
 #rules senate
@@ -25,6 +25,6 @@ def adjournment : Nat := day 1937 5 27
   art3_39vote house senate = true
 
 #claim "The act was in force on 17 June 1937, the day of the offense" :
-  art3_39 false adjournment (some (day 1937 5 27)) house senate (day 1937 6 17) = true
+  art3_39 false adjournment (some (date 1937 5 27)) house senate (date 1937 6 17) = true
 
 end Cases.C4184517

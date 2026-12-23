@@ -9,12 +9,12 @@ namespace Cases.C9367923
 #date "the claims accrued at the latest (the tenant's default)" (date 2012 12 1)
 
 def fiduciary : CP.CivilLimitations.Facts :=
-  { claim := { action := .breachOfFiduciaryDuty }, start := ⟨2012, 12, 1⟩ }
+  { claim := { action := .breachOfFiduciaryDuty }, start := date 2012 12 1 }
 
 def fraud : CP.CivilLimitations.Facts :=
-  { claim := { action := .fraud }, start := ⟨2012, 12, 1⟩ }
+  { claim := { action := .fraud }, start := date 2012 12 1 }
 
-def added : CP.CivilLimitations.Date := ⟨2017, 3, 1⟩
+def added : Day := date 2017 3 1
 
 #rules fiduciary
 #rules fraud

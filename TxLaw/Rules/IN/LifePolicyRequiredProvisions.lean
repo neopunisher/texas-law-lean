@@ -38,61 +38,6 @@ namespace TxLaw.Rules.IN.LifePolicyRequiredProvisions
 
 /-! ## 1. Types -/
 
-inductive Month where
-  | jan | feb | mar | apr | may | jun | jul | aug | sep | oct | nov | dec
-  deriving DecidableEq, Repr
-
-def Month.succ : Month → Month
-  | .jan => .feb | .feb => .mar | .mar => .apr | .apr => .may | .may => .jun | .jun => .jul
-  | .jul => .aug | .aug => .sep | .sep => .oct | .oct => .nov | .nov => .dec | .dec => .jan
-
-def Month.num : Month → Nat
-  | .jan => 1 | .feb => 2 | .mar => 3 | .apr => 4 | .may => 5 | .jun => 6
-  | .jul => 7 | .aug => 8 | .sep => 9 | .oct => 10 | .nov => 11 | .dec => 12
-
-def Month.ofNum (m : Nat) : Month :=
-  [.jan, .feb, .mar, .apr, .may, .jun, .jul, .aug, .sep, .oct, .nov, .dec].getD (m - 1) .dec
-
-/-- A month of a particular year. -/
-structure YM where
-  year : Nat
-  month : Month
-  deriving DecidableEq, Repr
-
-def YM.len (s : YM) : Nat := daysInMonth s.year s.month.num
-
-def YM.next : YM → YM
-  | ⟨y, .dec⟩ => ⟨y + 1, .jan⟩
-  | ⟨y, m⟩ => ⟨y, m.succ⟩
-
-/-- The month `n` months later. -/
-def YM.adv (s : YM) : Nat → YM
-  | 0 => s
-  | n + 1 => s.next.adv n
-
-/-- Days in the `n` months beginning with `s`. -/
-def spanDays (s : YM) : Nat → Nat
-  | 0 => 0
-  | n + 1 => s.len + spanDays s.next n
-
-/-- A calendar date as year, month and day. Theorems that range over dates assume
-`valid`. The months of § 311.014(c) are counted on these (`monthsDays`) rather than
-with Core's `plusMonths`, because the theorems that bound them (`calendar_bounds`
-and those built on it) range over every date, and Core has no lemmas about
-`Day.ymd` and `date` to carry them over. -/
-structure Date where
-  ym : YM
-  day : Nat
-  deriving DecidableEq, Repr
-
-def Date.valid (d : Date) : Bool := 1 ≤ d.day && d.day ≤ d.ym.len
-
-/-- The year, month and day of a `Day`. -/
-def Date.ofDay (x : Day) : Date := ⟨⟨x.ymd.1, Month.ofNum x.ymd.2.1⟩, x.ymd.2.2⟩
-
-example : Date.ofDay (date 2024 2 29) = ⟨⟨2024, .feb⟩, 29⟩ ∧ (Date.ofDay (date 2024 2 29)).valid = true := by
-  decide
-
 /-- How a policy states a length of time. -/
 inductive Span where
   | days (n : Nat) | months (n : Nat) | years (n : Nat)
@@ -201,24 +146,24 @@ structure Policy where
 
 /-- Government Code § 311.014(c): `n` months from `d` end "on the same numerical
 day in the concluding month", or "on the last day of that month" if it has fewer
-days. The number of days from `d` to that day; § 311.014(a) excludes the first. -/
-def monthsDays (d : Date) (n : Nat) : Nat :=
-  spanDays d.ym n + min d.day (d.ym.adv n).len - d.day
+days (Core's `plusMonths`). The number of days from `d` to that day; § 311.014(a)
+excludes the first. -/
+def monthsDays (d : Day) (n : Nat) : Nat := daysBetween d (plusMonths d n)
 
 /-- A stated length in days, counted from `d`. A year is 12 months (§ 311.005(12)). -/
-def Span.daysFrom (d : Date) : Span → Nat
+def Span.daysFrom (d : Day) : Span → Nat
   | .days n => n
   | .months n => monthsDays d n
   | .years n => monthsDays d (12 * n)
 
-def atLeast (c : Span) (k : Nat) (d : Date) : Bool := monthsDays d k ≤ c.daysFrom d
-def atMost (c : Span) (k : Nat) (d : Date) : Bool := c.daysFrom d ≤ monthsDays d k
+def atLeast (c : Span) (k : Nat) (d : Day) : Bool := monthsDays d k ≤ c.daysFrom d
+def atMost (c : Span) (k : Nat) (d : Day) : Bool := c.daysFrom d ≤ monthsDays d k
 
 /-- § 1101.005(a)(1): "a grace period of at least one month for the payment of
 each premium after the first payment", from the due date `due`. **A choice:** a
 provision in days is tested against the calendar month from the due date
 (§ 311.014(c)), with no allowance under § 1101.002(a); see `CaseLaw.monthInDays`. -/
-def a1_grace (grace : Span) (due : Date) : Bool := atLeast grace 1 due
+def a1_grace (grace : Span) (due : Day) : Bool := atLeast grace 1 due
 
 /-- § 1101.005(a)(2)(B): if the insured dies in the grace period, "the overdue
 premium will be deducted from any settlement", if the policy so provides. -/
@@ -239,7 +184,7 @@ lifetime of the insured"; two years are 24 months (§ 311.005(12)). Under
 force two years only once that day is past: incontestable from the next day on.
 This matches how the file treats the last day of the grace, settlement and
 limitations periods (an act on the last day is inside the period). -/
-def a_incontestable (c : Contest) : Bool := monthsDays (Date.ofDay c.issued) 24 < lifetimeDays c
+def a_incontestable (c : Contest) : Bool := monthsDays c.issued 24 < lifetimeDays c
 
 /-- § 1101.006(a)–(b), the statutory floor: nonpayment may always be raised;
 military service in war if the policy keeps (b); anything else only until (a). -/
@@ -284,7 +229,7 @@ def c4_voidBarred (owed cashValue : Cents) : Bool := owed < cashValue
 
 /-- § 1101.009(d): a deferral "for a period not to exceed six months after the
 date the application for the loan is made", the application made on `applied`. -/
-def d_deferral (c : Span) (applied : Date) : Bool := atMost c 6 applied
+def d_deferral (c : Span) (applied : Day) : Bool := atMost c 6 applied
 
 /-- § 1101.011(a)(1)–(2): "the date of receipt of proof of: (1) the death; and
 (2) the right of the claimant". One date, for proof of both, joined by "and":
@@ -294,7 +239,7 @@ def a_clock (deathProof rightProof : Day) : Day := ⟨max deathProof.n rightProo
 
 /-- § 1101.011(a): the last day for settlement, "two months after the date of
 receipt of proof", that date being `proof`. -/
-def a_lastDay (proof : Day) : Day := proof.plus (monthsDays (Date.ofDay proof) 2)
+def a_lastDay (proof : Day) : Day := plusMonths proof 2
 
 /-- § 1101.011(a): settlement on `paid` is "not later than two months after the date
 of receipt of proof". -/
@@ -302,7 +247,7 @@ def a_timely (proof paid : Day) : Bool := paid ≤ a_lastDay proof
 
 /-- § 1101.011(a), for a policy form: the promised time to settle is "not later
 than two months after" the date of receipt of proof, that date being `proof`. -/
-def a_promiseOK (c : Span) (proof : Date) : Bool := atMost c 2 proof
+def a_promiseOK (c : Span) (proof : Day) : Bool := atMost c 2 proof
 
 /-- § 1101.011(b)(2): the due day of the portion "attributable to separate
 account assets" only. `electsSubsecB`: the contract is a private placement
@@ -315,7 +260,7 @@ def b_separateAccountDue (electsSubsecB : Bool) (proof converted : Day) : Day :=
 
 /-- § 1101.053: no provision limiting suit "to a period of less than two years
 after the date the cause of action accrues". -/
-def s053 (limitation : Option Span) (accrued : Date) : Bool :=
+def s053 (limitation : Option Span) (accrued : Day) : Bool :=
   match limitation with
   | none => true
   | some c => atLeast c 24 accrued
@@ -373,64 +318,35 @@ def cites : List (Code × String) :=
 
 /-! ### The calendar -/
 
-theorem leap_spaced (y : Nat) (h : isLeapYear y = true) : isLeapYear (y + 1) = false := by
-  simp [isLeapYear] at *
-  omega
-
-theorem spanDays_add (s : YM) (a b : Nat) :
-    spanDays s (a + b) = spanDays s a + spanDays (s.adv a) b := by
-  induction a generalizing s with
-  | zero => simp [spanDays, YM.adv]
-  | succ a ih => rw [Nat.add_right_comm, spanDays, spanDays, ih, YM.adv]; omega
-
-theorem adv_add (s : YM) (a b : Nat) : s.adv (a + b) = (s.adv a).adv b := by
-  induction a generalizing s with
-  | zero => simp [YM.adv]
-  | succ a ih => rw [Nat.add_right_comm, YM.adv, YM.adv, ih]
-
 /-- More months never means fewer days, from any date. -/
-theorem monthsDays_mono (d : Date) {k n : Nat} (h : k ≤ n) : monthsDays d k ≤ monthsDays d n := by
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le h
-  have : min d.day (d.ym.adv k).len ≤ spanDays (d.ym.adv k) j + min d.day ((d.ym.adv k).adv j).len := by
-    cases j with
-    | zero => simp [spanDays, YM.adv]
-    | succ j => simp only [spanDays]; omega
-  simp only [monthsDays, spanDays_add, adv_add]
-  omega
+theorem monthsDays_mono (d : Day) {k n : Nat} (h : k ≤ n) : monthsDays d k ≤ monthsDays d n :=
+  Nat.sub_le_sub_right (plusMonths_mono h (Nat.le_refl d.n)) d.n
 
-/-- How long months last from any valid date: one month at most 31 days; two
+/-- How long months last from any day: one month at most 31 days; two
 months 59 to 62; six months at least 181; two years 730 to 731 (two Februaries a
-year apart are never both leap). One case per month and leap-year pattern. -/
-theorem calendar_bounds (d : Date) (h : d.valid = true) :
+year apart are never both leap). Core's `plusMonths_bounds`, as counts of days. -/
+theorem calendar_bounds (d : Day) :
     monthsDays d 1 ≤ 31 ∧ 59 ≤ monthsDays d 2 ∧ monthsDays d 2 ≤ 62 ∧
     181 ≤ monthsDays d 6 ∧ 730 ≤ monthsDays d 24 ∧ monthsDays d 24 ≤ 731 := by
-  obtain ⟨⟨y, m⟩, x⟩ := d
-  simp only [Date.valid, Bool.and_eq_true, decide_eq_true_eq] at h
-  have h0 := leap_spaced y
-  have h1 := leap_spaced (y + 1)
-  cases hy0 : isLeapYear y <;> cases hy1 : isLeapYear (y + 1) <;> cases hy2 : isLeapYear (y + 2) <;>
-    simp only [hy0, hy1, Bool.false_eq_true, forall_const] at h0 h1 <;>
-    (try contradiction) <;>
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    cases m <;>
-    simp [monthsDays, spanDays, YM.adv, YM.next, YM.len, Month.num, daysInMonth, Month.succ,
-      Nat.min_def, hy0, hy1, hy2] at * <;>
-    (repeat' split) <;> omega
+  have := plusMonths_bounds d
+  simp only [Day.le_def, Day.plus] at this
+  simp only [monthsDays, daysBetween]
+  omega
 
 /-! ### Day counts that work on every date -/
 
 /-- **A grace period in days is at least one month on every due date exactly
 when it is 31 days or more.** -/
 theorem grace_days_always_iff (n : Nat) :
-    (∀ d : Date, d.valid = true → a1_grace (.days n) d = true) ↔ 31 ≤ n := by
+    (∀ d : Day, a1_grace (.days n) d = true) ↔ 31 ≤ n := by
   simp only [a1_grace, atLeast, decide_eq_true_eq]
   simp only [Span.daysFrom]
   constructor
   · intro h
-    have e : monthsDays ⟨⟨2025, .jan⟩, 15⟩ 1 = 31 := by decide
-    exact e ▸ h _ (by decide)
-  · intro hn d hd
-    have := (calendar_bounds d hd).1
+    have e : monthsDays (date 2025 1 15) 1 = 31 := by decide
+    exact e ▸ h _
+  · intro hn d
+    have := (calendar_bounds d).1
     omega
 
 /-- Under the calendar-month reading recorded as `CaseLaw.monthInDays` (§ 311.014(c)
@@ -441,46 +357,46 @@ Due January 31 it ends February 28, so even 28 days pass. A consequence of that
 choice, not a finding about the statute: if "substantially the same" accepts a
 30-day grace period, it complies on every date. -/
 theorem thirty_day_grace_depends_on_the_date :
-    a1_grace (.days 30) ⟨⟨2025, .apr⟩, 15⟩ = true ∧
-    a1_grace (.days 30) ⟨⟨2025, .jan⟩, 15⟩ = false ∧
-    a1_grace (.days 28) ⟨⟨2025, .jan⟩, 31⟩ = true := by decide
+    a1_grace (.days 30) (date 2025 4 15) = true ∧
+    a1_grace (.days 30) (date 2025 1 15) = false ∧
+    a1_grace (.days 28) (date 2025 1 31) = true := by decide
 
 /-- A settlement promise in days is within two months of every date of proof
 exactly when it is 59 days or fewer. -/
 theorem settlement_days_always_iff (n : Nat) :
-    (∀ d : Date, d.valid = true → atMost (.days n) 2 d = true) ↔ n ≤ 59 := by
+    (∀ d : Day, atMost (.days n) 2 d = true) ↔ n ≤ 59 := by
   simp only [atMost, decide_eq_true_eq]
   simp only [Span.daysFrom]
   constructor
   · intro h
-    have e : monthsDays ⟨⟨2025, .jan⟩, 1⟩ 2 = 59 := by decide
-    exact e ▸ h _ (by decide)
-  · intro hn d hd
-    have := (calendar_bounds d hd).2.1
+    have e : monthsDays (date 2025 1 1) 2 = 59 := by decide
+    exact e ▸ h _
+  · intro hn d
+    have := (calendar_bounds d).2.1
     omega
 
 /-- A limitations period in days meets § 1101.053 whenever the cause of action
 accrues exactly when it is 731 days or more: 730 days fall one short of two years
 that take in a February 29. -/
 theorem limitation_days_always_iff (n : Nat) :
-    (∀ d : Date, d.valid = true → s053 (some (.days n)) d = true) ↔ 731 ≤ n := by
+    (∀ d : Day, s053 (some (.days n)) d = true) ↔ 731 ≤ n := by
   simp only [s053, atLeast, decide_eq_true_eq]
   simp only [Span.daysFrom]
   constructor
   · intro h
-    have e : monthsDays ⟨⟨2024, .jan⟩, 1⟩ 24 = 731 := by decide
-    exact e ▸ h _ (by decide)
-  · intro hn d hd
-    have := (calendar_bounds d hd).2.2.2.2.2
+    have e : monthsDays (date 2024 1 1) 24 = 731 := by decide
+    exact e ▸ h _
+  · intro hn d
+    have := (calendar_bounds d).2.2.2.2.2
     omega
 
 /-- The form check is sound for "at least" requirements: given the most days `k`
 months can last, a provision it passes meets the requirement on every date,
 whether stated in days, months or years. -/
-theorem surelyAtLeast_sound (c : Span) (k ceil : Nat) (hb : ∀ d : Date, d.valid = true →
-    monthsDays d k ≤ ceil) (h : surelyAtLeast c k ceil = true) (d : Date) (hd : d.valid = true) :
+theorem surelyAtLeast_sound (c : Span) (k ceil : Nat) (hb : ∀ d : Day,
+    monthsDays d k ≤ ceil) (h : surelyAtLeast c k ceil = true) (d : Day) :
     atLeast c k d = true := by
-  have := hb d hd
+  have := hb d
   simp only [atLeast, decide_eq_true_eq]
   cases c <;> simp only [surelyAtLeast, decide_eq_true_eq] at h <;> simp only [Span.daysFrom]
   · omega
@@ -488,10 +404,10 @@ theorem surelyAtLeast_sound (c : Span) (k ceil : Nat) (hb : ∀ d : Date, d.vali
   · exact monthsDays_mono d h
 
 /-- And for "at most" requirements, given the fewest days `k` months can last. -/
-theorem surelyAtMost_sound (c : Span) (k floor : Nat) (hb : ∀ d : Date, d.valid = true →
-    floor ≤ monthsDays d k) (h : surelyAtMost c k floor = true) (d : Date) (hd : d.valid = true) :
+theorem surelyAtMost_sound (c : Span) (k floor : Nat) (hb : ∀ d : Day,
+    floor ≤ monthsDays d k) (h : surelyAtMost c k floor = true) (d : Day) :
     atMost c k d = true := by
-  have := hb d hd
+  have := hb d
   simp only [atMost, decide_eq_true_eq]
   cases c <;> simp only [surelyAtMost, decide_eq_true_eq] at h <;> simp only [Span.daysFrom]
   · omega
@@ -499,21 +415,21 @@ theorem surelyAtMost_sound (c : Span) (k floor : Nat) (hb : ∀ d : Date, d.vali
   · exact monthsDays_mono d h
 
 /-- So a grace provision `complies` passes meets § 1101.005(a)(1) on every due date. -/
-theorem complies_grace (p : Policy) (h : complies p = true) (d : Date) (hd : d.valid = true) :
+theorem complies_grace (p : Policy) (h : complies p = true) (d : Day) :
     a1_grace p.grace d = true := by
   simp only [complies, Bool.and_eq_true] at h
-  exact surelyAtLeast_sound p.grace 1 31 (fun d hd => (calendar_bounds d hd).1) h.1.1.1.1.1.1 d hd
+  exact surelyAtLeast_sound p.grace 1 31 (fun d => (calendar_bounds d).1) h.1.1.1.1.1.1 d
 
 /-- A settlement promise `complies` passes is within § 1101.011(a)'s two months
 of every date of proof. -/
-theorem complies_settlement (p : Policy) (h : complies p = true) (d : Date) (hd : d.valid = true) :
+theorem complies_settlement (p : Policy) (h : complies p = true) (d : Day) :
     a_promiseOK p.settlement d = true := by
   simp only [complies, Bool.and_eq_true] at h
-  exact surelyAtMost_sound p.settlement 2 59 (fun d hd => (calendar_bounds d hd).2.1) h.1.2 d hd
+  exact surelyAtMost_sound p.settlement 2 59 (fun d => (calendar_bounds d).2.1) h.1.2 d
 
 /-- A limitations provision `complies` passes meets § 1101.053 whenever the cause
 of action accrues. -/
-theorem complies_limitation (p : Policy) (h : complies p = true) (d : Date) (hd : d.valid = true) :
+theorem complies_limitation (p : Policy) (h : complies p = true) (d : Day) :
     s053 p.limitation d = true := by
   simp only [complies, Bool.and_eq_true] at h
   have hl := h.2
@@ -521,15 +437,15 @@ theorem complies_limitation (p : Policy) (h : complies p = true) (d : Date) (hd 
   | none => rfl
   | some c =>
     rw [hp] at hl
-    exact surelyAtLeast_sound c 24 731 (fun d hd => (calendar_bounds d hd).2.2.2.2.2) hl d hd
+    exact surelyAtLeast_sound c 24 731 (fun d => (calendar_bounds d).2.2.2.2.2) hl d
 
 /-- A loan deferral `complies` passes, in a policy § 1101.009(a) does not exempt,
 is within § 1101.009(d)'s six months of every application date. -/
 theorem complies_deferral (p : Policy) (h : complies p = true) (hk : a_exempt p.kind = false)
-    (c : Span) (hc : p.loan.deferral = some c) (d : Date) (hd : d.valid = true) :
+    (c : Span) (hc : p.loan.deferral = some c) (d : Day) :
     d_deferral c d = true := by
   simp only [complies, loanOK, hk, hc, Bool.false_or, Bool.and_eq_true] at h
-  exact surelyAtMost_sound c 6 181 (fun d hd => (calendar_bounds d hd).2.2.2.1) h.1.1.2.2 d hd
+  exact surelyAtMost_sound c 6 181 (fun d => (calendar_bounds d).2.2.2.1) h.1.1.2.2 d
 
 /-! ### Incontestability -/
 
@@ -538,7 +454,7 @@ policy incontestable**, however late the contest: the two years must pass
 "during the lifetime of the insured". Death on the last day of the period counts
 as within it (the period includes its last day, § 311.014(a)). -/
 theorem death_within_two_years_stays_contestable (c : Contest) (dd : Day)
-    (hd : c.died = some dd) (hlt : daysBetween c.issued dd ≤ monthsDays (Date.ofDay c.issued) 24) :
+    (hd : c.died = some dd) (hlt : daysBetween c.issued dd ≤ monthsDays c.issued 24) :
     a_incontestable c = false ∧ mayContest { c with ground := .other } = true := by
   have : a_incontestable c = false := by
     simp only [a_incontestable, lifetimeDays, hd, decide_eq_false_iff_not]
@@ -596,17 +512,15 @@ death on day `d₀`, of the claimant's right 20 days later, payment 70 days afte
 `d₀`: in time counted from "the date of receipt of proof of" both (`a_clock`, the
 later; two months are at least 59 days), but counting from the earlier proof
 alone, which the text does not support, would make it late (two months are at
-most 62 days). The hypotheses say the two days have real calendar dates, which
-every `Day` has. -/
-theorem conjunction_matters (d₀ : Day) (h₀ : (Date.ofDay d₀).valid = true)
-    (h₂₀ : (Date.ofDay (d₀.plus 20)).valid = true) :
+most 62 days). -/
+theorem conjunction_matters (d₀ : Day) :
     a_timely (a_clock d₀ (d₀.plus 20)) (d₀.plus 70) = true ∧ a_timely d₀ (d₀.plus 70) = false := by
-  have h1 := (calendar_bounds _ h₀).2.2.1
-  have h2 := (calendar_bounds _ h₂₀).2.1
+  have h1 := (plusMonths_bounds d₀).2.1.2
+  have h2 := (plusMonths_bounds (d₀.plus 20)).2.1.1
   have hc : a_clock d₀ (d₀.plus 20) = d₀.plus 20 := by
     simp only [a_clock, Day.plus, LawCore.Day.mk.injEq]; omega
   rw [hc]
-  simp only [a_timely, a_lastDay, decide_eq_false_iff_not, decide_eq_true_eq, Day.le_def]
+  simp only [a_timely, a_lastDay, decide_eq_false_iff_not, decide_eq_true_eq, Day.le_def] at *
   simp only [Day.plus] at *
   omega
 

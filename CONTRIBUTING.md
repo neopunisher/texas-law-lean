@@ -93,9 +93,12 @@ the model block. Show a section's text with `python3 -I tools/show.py PE 31.03`.
   term the text leaves undefined stays a `Bool` finding. `TxLaw/Rules/Theft.lean`
   §§ 1–2 are the model.
 - Shared vocabulary comes from `TxLaw/Rules/Core.lean`: `Day` and its calendar
-  arithmetic, `Cents`, `Grade` and `Grade.next`, `Culpability`, `isElderly`,
-  `inForceOn`. A block does not define its own calendar, grade ladder or
-  mental-state type.
+  arithmetic (`plusMonths`, `plusYears`, `minusYears`, `rollPast`, `later`),
+  `Date` where the text turns on the year, month or day itself, `Cents`, `Grade`
+  and `Grade.next`, `Culpability`, `isElderly`, `inForceOn`. A block does not
+  define its own calendar, grade ladder or mental-state type. Where a provision
+  counts differently from Core, name the definition after the provision and say
+  why in its comment.
 - A `cites` list of every section the block reads, checked by
   `#guard citesExist cites`.
 - Worked examples (`#guard` or `example`) for each definition.

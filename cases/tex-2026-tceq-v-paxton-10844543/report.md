@@ -50,24 +50,24 @@ Facts as formalized:
 
 ```lean
 -- letter : Sending
-{ delivered := some 737565,
+{ delivered := some date 2019 7 18,
   mailOrCarrier := false,
   properlyAddressed := false,
   prepaid := false,
   mark := none,
   provenDeposit := none,
   interagencyMail := true,
-  interagencyDeposit := some 737564,
+  interagencyDeposit := some date 2019 7 17,
   mustEfile := false }
 ```
 ```lean
 -- request : Arrival
-{ actual := 737548, provable := true, byUSMail := false, postmark := none, properlyAddressed := false }
+{ actual := date 2019 7 1, provable := true, byUSMail := false, postmark := none, properlyAddressed := false }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `PublicInformationDeadlines.S221.received` | `737548` | "the date the request is received" for (f) and (g): the actual date. Subchapter E has no deemed-receipt rule; proving the date is a matter of evidence. |
+| `PublicInformationDeadlines.S221.received` | `date 2019 7 1` | "the date the request is received" for (f) and (g): the actual date. Subchapter E has no deemed-receipt rule; proving the date is a matter of evidence. |
 
 **Amended since 2019-07-01** (the request was received and the decision was asked for (July 2019)); rows that take no date read today's text: 2019-09-01 S.B. 494: GV 552.2325; 2019-09-01 S.B. 944: GV 552.234, GV 552.301; 2020-01-01 S.B. 943: GV 552.371; 2021-09-01 S.B. 1225: GV 552.2211, GV 552.2325; 2021-09-01 H.B. 3607: GV 552.2325; 2023-09-01 H.B. 3033: GV 552.0031, GV 552.3031, GV 552.306, GV 552.308; 2025-01-01 H.B. 4504: CR 2B.0113, CR 2B.0114; 2025-06-20 H.B. 4214: GV 552.234; 2025-09-01 H.B. 4219: GV 552.221, GV 552.301, GV 552.328
 
@@ -78,7 +78,7 @@ Open questions these results assume an answer to:
 - In § 552.221(d), is "the date the information is requested under Subsection (a)" the day the application reaches the officer, or the day it was written or sent?  
   *Assumed:* The day it reaches the officer, per (a)'s "application by any person to the officer" (the `requested` argument of `S221.d`).
 - Is the 60-day period of § 552.221(e) extended under § 311.014(b) when its last day is a Saturday, Sunday or legal holiday, and which days count as legal holidays?  
-  *Assumed:* Yes, by § 311.002 (`S221.last60` = `extend` of s + 60); the legal holidays are an input (`Holidays`), guided by § 662.021.
+  *Assumed:* Yes, by § 311.002 (`S221.last60` rolls the 60th day past closed days); the legal holidays are an input (`Holidays`), guided by § 662.021.
 - Under § 552.301(a-1), when the request came by mail but was not properly addressed or bears no postmark, is there any deemed date of receipt?  
   *Assumed:* No: (a-1) applies only when the date is not provable, the request came by US mail, was properly addressed and has a postmark (`S301.a1`); otherwise the actual date governs (`S301.received`).
 - When both § 552.301(f) (must release, may not ask) and (g) (may ask for another decision) apply to the same information, may the body ask for a decision?  

@@ -169,16 +169,12 @@ structure Emergency where
 
 /-! ## 2. The text, clause by clause -/
 
-/-! ### Counting 18 months (for (h)(4) and (g)(4)) -/
+/-! ### Counting 18 months (for (h)(4) and (g)(4))
 
-/-- `n` months before `o`. Government Code § 311.014(c): "the period ends on the
-same numerical day in the concluding month ... unless there are not that many
-days in the concluding month, in which case the period ends on the last day of
-that month." -/
-def monthsBack (n : Nat) (o : Day) : Day :=
-  let (y, m, d) := o.ymd
-  let i := y * 12 + (m - 1) - n
-  date (i / 12) (i % 12 + 1) (min d (daysInMonth (i / 12) (i % 12 + 1)))
+Core's `minusMonths` counts back. Government Code § 311.014(c): "the period ends
+on the same numerical day in the concluding month ... unless there are not that
+many days in the concluding month, in which case the period ends on the last day
+of that month." -/
 
 /-- A competing reading, not the law: when the concluding month is too short,
 roll the surplus days over into the next month (as many date libraries do), so
@@ -193,7 +189,7 @@ def monthsBackRollover (n : Nat) (o : Day) : Day :=
 of the commission of the instant offense" `o`. **A choice:** the period runs
 from the day § 311.014(c) gives (included, since the period "ends on" it) up to
 but not including the offense date ("preceding the date"). -/
-def inLookback (o r : Day) : Bool := monthsBack 18 o ≤ r && r < o
+def inLookback (o r : Day) : Bool := minusMonths o 18 ≤ r && r < o
 
 /-! ### § 481.115, Penalty Group 1 or 1-B -/
 
@@ -601,7 +597,7 @@ day of that month", and a request that day is inside it. Rolling the missing
 days over instead starts it on 2 March 2024, and the same request falls
 outside. -/
 theorem month_end_clamp_matters :
-    monthsBack 18 (date 2025 8 31) = date 2024 2 29 ∧
+    minusMonths (date 2025 8 31) 18 = date 2024 2 29 ∧
     monthsBackRollover 18 (date 2025 8 31) = date 2024 3 2 ∧
     inLookback (date 2025 8 31) (date 2024 2 29) = true ∧
     date 2024 2 29 < monthsBackRollover 18 (date 2025 8 31) := by decide
@@ -621,8 +617,8 @@ theorem literal_h4_reaches_the_instant_request :
 /-- **"18-month period" is not a fixed number of days.** For an offense on
 1 March 2025 it covers 547 days; for one on 31 August 2025, 549. -/
 theorem lookback_is_not_a_fixed_day_count :
-    daysBetween (monthsBack 18 (date 2025 3 1)) (date 2025 3 1) = 547 ∧
-    daysBetween (monthsBack 18 (date 2025 8 31)) (date 2025 8 31) = 549 := by decide
+    daysBetween (minusMonths (date 2025 3 1) 18) (date 2025 3 1) = 547 ∧
+    daysBetween (minusMonths (date 2025 8 31) 18) (date 2025 8 31) = 549 := by decide
 
 /-! ### Worked cases -/
 
@@ -657,7 +653,7 @@ def lookbackEndpoints : OpenQuestion where
     18-month period preceding the date of the commission of the instant offense\" include \
     the day 18 months back (as fixed by Gov't Code § 311.014(c)) and exclude the offense \
     date itself?"
-  assumed := "Yes: `inLookback` counts a request from the § 311.014(c) day (`monthsBack 18`) \
+  assumed := "Yes: `inLookback` counts a request from the § 311.014(c) day (`minusMonths`) \
     inclusive up to but not including the offense date."
 
 /-- `Emergency.priorRequests`, hence `S115.h4` and `literal_h4_reaches_the_instant_request`. -/

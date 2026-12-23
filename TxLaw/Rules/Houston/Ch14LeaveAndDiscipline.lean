@@ -296,9 +296,9 @@ def commissionReview (civilService : Bool) (indefiniteOrDemotionOrPay : Bool) (d
   civilService && (indefiniteOrDemotionOrPay || appealOfRight days)
 
 /-- § 14-183(c), (d): designated employees report gifts and real property "on
-April 30 of each year, for the preceding calendar year". Day of the year for
-the deadline (non-leap year). -/
-def conductReportDayOfYear : Nat := 120
+April 30 of each year, for the preceding calendar year". The day the
+report is due in `year`. -/
+def conductReportDue (year : Nat) : Day := date year 4 30
 
 /-- § 14-184(a)(4)a.: "Any jackknife with a blade over three inches", in
 sixteenths of an inch. -/

@@ -23,13 +23,13 @@ lettered one later; what is proved here holds for each of them.
   exercise the power "on or after the 90th day after the date the district
   submits a letter in accordance with Subsection (a)".
 
-Dates are day numbers, day 0 being Sunday, January 1, 2012. The Code
+Dates are `Day`s (`date 2012 12 31`). The Code
 Construction Act applies "to the construction of each provision in this code
 except as otherwise expressly provided" (SD § 1.002), and § 7937.051 provides
 nothing otherwise. So "the 90th day after" counts under GV § 311.014(a) (first
 day excluded, last included), and under § 311.014(b), which reaches "any
 period", a 90th day that is a Saturday, Sunday or legal holiday is extended to
-the next day that is not. Legal holidays are an input (a list of day numbers).
+the next day that is not. Legal holidays are an input (a list of days).
 
 Modelled: the content and mailing requirements of § 2206.101(b); who § 2206.101
 reaches under (a); expiry under (c); the 2015 deadline and 90-day wait of
@@ -57,41 +57,20 @@ resolve; the two are read together as written.
 Not modelled: whether the district had eminent domain power to begin with
 ("as provided by law applicable to the district"); what the power may be used
 for (§ 8119.103(a) limits it for that district; chapter 2206 and the Property
-Code generally); which days are legal holidays; § 2206.101(e). Leap years are
-in the calendar below. This is a reading aid, not legal advice.
+Code generally); which days are legal holidays; § 2206.101(e). This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.SD.EminentDomainLetterTemplate
 
 /-! ## 1. Types -/
 
-/-! ### Calendar (not Texas text) -/
-
-def leapYear (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-
-def monthLength (leap : Bool) (m : Nat) : Nat :=
-  if m = 2 then (if leap then 29 else 28)
-  else if m = 4 ∨ m = 6 ∨ m = 9 ∨ m = 11 then 30
-  else 31
-
-/-- Day number of a Gregorian date in 2012 or later; January 1, 2012 is day 0. -/
-def dayOf (y m d : Nat) : Nat :=
-  (List.range (y - 2012)).foldl (fun acc i => acc + if leapYear (2012 + i) then 366 else 365) 0
-    + (List.range (m - 1)).foldl (fun acc i => acc + monthLength (leapYear y) (i + 1)) 0
-    + (d - 1)
-
-/-- Saturday or Sunday. Day 0, January 1, 2012, was a Sunday. -/
-def weekend (n : Nat) : Bool := n % 7 == 0 || n % 7 == 6
-
-/-! ### Facts -/
-
 /-- A letter to the comptroller. -/
 structure Letter where
   /-- Day the letter was sent. GV § 2206.101(b): "must send the letter by certified mail". -/
-  mailedOn : Nat
+  mailedOn : Day
   /-- Day the comptroller received it. Read only by the `received` reading of
   "submits"; theorems that need it assume `mailedOn ≤ receivedOn`. -/
-  receivedOn : Nat := mailedOn
+  receivedOn : Day := mailedOn
   /-- GV § 2206.101(b): "stating that the entity is authorized by the state to
   exercise the power of eminent domain". -/
   statesAuthority : Bool := true
@@ -105,10 +84,10 @@ structure Letter where
 /-- An entity with eminent domain power, and the letters it sent. -/
 structure Entity where
   /-- GV § 2206.101(a): the day the entity "was created". -/
-  createdOn : Nat := 0
+  createdOn : Day := date 2012 1 1
   /-- GV § 2206.101(a): the day it "acquired the power of eminent domain".
   Not constrained to follow `createdOn`; nothing below needs it to. -/
-  powerAcquiredOn : Nat := 0
+  powerAcquiredOn : Day := date 2012 1 1
   /-- Every letter the entity sent to the comptroller. -/
   letters : List Letter := []
   deriving DecidableEq, Repr
@@ -120,20 +99,20 @@ inductive Submitted where
   deriving DecidableEq, Repr
 
 /-- The day a letter counts as submitted, under reading `r`. -/
-def Submitted.day : Submitted → Letter → Nat
+def Submitted.day : Submitted → Letter → Day
   | .mailed, l => l.mailedOn
   | .received, l => l.receivedOn
 
 /-! ## 2. The text, clause by clause -/
 
 /-- GV § 2206.101(a) and (b): "December 31, 2012". -/
-def dec31of2012 : Nat := dayOf 2012 12 31
+def dec31of2012 : Day := date 2012 12 31
 /-- GV § 2206.101(c): "September 1, 2013". -/
-def sep1of2013 : Nat := dayOf 2013 9 1
+def sep1of2013 : Day := date 2013 9 1
 /-- § 7937.051(a): "December 31, 2015". -/
-def dec31of2015 : Nat := dayOf 2015 12 31
+def dec31of2015 : Day := date 2015 12 31
 /-- § 7937.051's source note: "eff. September 1, 2015". -/
-def effective : Nat := dayOf 2015 9 1
+def effective : Day := date 2015 9 1
 
 /-- GV § 2206.101(a): the section reaches an entity unless it "was created or
 ... acquired the power of eminent domain on or after December 31, 2012". -/
@@ -151,12 +130,12 @@ entity submits a letter in accordance with Subsection (b)". True while the
 authority has not expired under (c). An entity outside (a) never loses it here.
 **A choice:** authority that "expires on" September 1, 2013 is gone on that day;
 see `gvCInclusive` and `expiry_day_differs`. -/
-def gvC (r : Submitted) (e : Entity) (t : Nat) : Bool :=
+def gvC (r : Submitted) (e : Entity) (t : Day) : Bool :=
   !gvA e || e.letters.any (gvB r) || t < sep1of2013
 
 /-- The other reading of GV § 2206.101(c): the authority still exists on
 September 1, 2013 and is gone from the next day. -/
-def gvCInclusive (r : Submitted) (e : Entity) (t : Nat) : Bool :=
+def gvCInclusive (r : Submitted) (e : Entity) (t : Day) : Bool :=
   !gvA e || e.letters.any (gvB r) || t ≤ sep1of2013
 
 /-- § 7937.051(a): a letter "not later than December 31, 2015, in accordance with
@@ -168,23 +147,18 @@ def a (r : Submitted) (l : Letter) : Bool := gvBContent l && r.day l ≤ dec31of
 
 /-- "The 90th day after" day `d`, counted under GV § 311.014(a): "the first day
 is excluded and the last day is included". -/
-def day90 (d : Nat) : Nat := d + 90
+def day90 (d : Day) : Day := d.plus 90
 
 /-- A day on which a period cannot end under GV § 311.014(b): "a Saturday,
-Sunday, or legal holiday". Legal holidays are given as day numbers. -/
-def closed (holidays : List Nat) (n : Nat) : Bool := weekend n || holidays.contains n
-
-/-- The first day from `n` on that is not closed, looking at most `fuel` days ahead. -/
-def nextOpen (holidays : List Nat) : (fuel : Nat) → Nat → Nat
-  | 0, n => n
-  | k + 1, n => if closed holidays n then nextOpen holidays k (n + 1) else n
+Sunday, or legal holiday". Legal holidays are given as a list. -/
+def closed (holidays : List Day) (n : Day) : Bool := isWeekend n || holidays.contains n
 
 /-- GV § 311.014(b): "If the last day of any period is a Saturday, Sunday, or
 legal holiday, the period is extended to include the next day that is not."
 The fuel, `3 * holidays.length + 2`, is more than any run of closed days: each
 weekend in a run after the first needs five holidays before it. -/
-def lastDay (holidays : List Nat) (d : Nat) : Nat :=
-  nextOpen holidays (3 * holidays.length + 2) (day90 d)
+def lastDay (holidays : List Day) (d : Day) : Day :=
+  (day90 d).rollPast (closed holidays) (3 * holidays.length + 2)
 
 /-- § 7937.051(b): the district may exercise the power "on or after the 90th day
 after the date the district submits a letter in accordance with Subsection (a)".
@@ -192,23 +166,24 @@ The 90-day period is counted under § 311.014(a) and extended under § 311.014(b
 (SD § 1.002: chapter 311 applies "except as otherwise expressly provided", and
 § 311.014(b) reaches "any period"). Nothing is revived before the section took
 effect, September 1, 2015 (source note; GV § 311.022). -/
-def b (holidays : List Nat) (r : Submitted) (e : Entity) (t : Nat) : Bool :=
+def b (holidays : List Day) (r : Submitted) (e : Entity) (t : Day) : Bool :=
   effective ≤ t && e.letters.any fun l => a r l && lastDay holidays (r.day l) ≤ t
 
 /-- (b) counted without § 311.014(b), for comparison: the power on the 90th day
 itself even when that is a weekend or holiday. -/
-def bUnextended (r : Submitted) (e : Entity) (t : Nat) : Bool :=
+def bUnextended (r : Submitted) (e : Entity) (t : Day) : Bool :=
   effective ≤ t && e.letters.any fun l => a r l && day90 (r.day l) ≤ t
 
 /-- May the entity exercise eminent domain on day `t`, as far as these two
 sections go? It may if its authority has not expired under GV § 2206.101(c), or
 if § 7937.051(b) has revived it. -/
-def mayExercise (holidays : List Nat) (r : Submitted) (e : Entity) (t : Nat) : Bool :=
+def mayExercise (holidays : List Day) (r : Submitted) (e : Entity) (t : Day) : Bool :=
   gvC r e t || b holidays r e t
 
 /-- The first day a single qualifying letter lets the district use the power under (b). -/
-def earliest (holidays : List Nat) (r : Submitted) (l : Letter) : Nat :=
-  max effective (lastDay holidays (r.day l))
+def earliest (holidays : List Day) (r : Submitted) (l : Letter) : Day :=
+  let opens := lastDay holidays (r.day l)
+  if effective ≤ opens then opens else effective
 
 /-! ## 3. Statements and proofs -/
 
@@ -225,124 +200,123 @@ def cites : List (Code × String) :=
 /-! ### The calendar the theorems rely on -/
 
 theorem dates :
-    dec31of2012 = 365 ∧ sep1of2013 = 609 ∧ dec31of2015 = 1460 ∧ dayOf 2016 1 1 = 1461 ∧
-    effective = 1339 ∧ dayOf 2016 3 30 = 1550 ∧ dayOf 2016 3 26 = 1546 ∧
-    dayOf 2016 3 28 = 1548 ∧ dayOf 2015 12 27 = 1456 ∧ dayOf 2015 12 30 = 1459 ∧
-    dayOf 2016 1 4 = 1464 ∧ dayOf 2014 6 2 = 883 := by decide
+    daysBetween (date 2012 1 1) dec31of2012 = 365 ∧
+    daysBetween (date 2012 1 1) sep1of2013 = 609 ∧
+    daysBetween (date 2012 1 1) dec31of2015 = 1460 ∧
+    daysBetween (date 2012 1 1) (date 2016 1 1) = 1461 ∧
+    daysBetween (date 2012 1 1) effective = 1339 ∧
+    daysBetween (date 2012 1 1) (date 2016 3 30) = 1550 ∧
+    daysBetween (date 2012 1 1) (date 2016 3 26) = 1546 ∧
+    daysBetween (date 2012 1 1) (date 2016 3 28) = 1548 ∧
+    daysBetween (date 2012 1 1) (date 2015 12 27) = 1456 ∧
+    daysBetween (date 2012 1 1) (date 2015 12 30) = 1459 ∧
+    daysBetween (date 2012 1 1) (date 2016 1 4) = 1464 ∧
+    daysBetween (date 2012 1 1) (date 2014 6 2) = 883 := by decide +kernel
+
+/-- The same dates as numbers, for `omega`. -/
+theorem dates_n :
+    dec31of2012.n + 244 = sep1of2013.n ∧ sep1of2013.n + 730 = effective.n ∧
+    effective.n + 121 = dec31of2015.n ∧ dec31of2015.n + 1 = (date 2016 1 1).n ∧
+    dec31of2015.n + 90 = (date 2016 3 30).n := by decide +kernel
 
 -- March 26, 2016 was a Saturday; March 28, 2016 a Monday; September 1, 2015 a Tuesday.
-example : weekend (dayOf 2016 3 26) = true ∧ weekend (dayOf 2016 3 28) = false ∧
-    weekend effective = false := by decide
+example : isWeekend (date 2016 3 26) = true ∧ isWeekend (date 2016 3 28) = false ∧
+    isWeekend effective = false := by decide
 
 /-! ### The 90-day wait -/
 
 /-- "The 90th day after" computed two ways: by adding 90, and by listing the
 days after the letter, the first excluded (§ 311.014(a)), and taking the 90th. -/
-theorem day90_by_counting (d : Nat) : ((List.range 90).map (d + 1 + ·)).getLast? = some (day90 d) := by
-  simp [day90, List.getLast?_eq_getElem?]
-
-/-- `nextOpen` never moves a day backward. -/
-theorem nextOpen_ge (hs : List Nat) (k n : Nat) : n ≤ nextOpen hs k n := by
-  induction k generalizing n with
-  | zero => simp [nextOpen]
-  | succ k ih =>
-    simp only [nextOpen]
-    split
-    · exact Nat.le_trans (Nat.le_succ n) (ih (n + 1))
-    · exact Nat.le_refl n
-
-/-- `nextOpen` moves a day at most `fuel` days forward. -/
-theorem nextOpen_le (hs : List Nat) (k n : Nat) : nextOpen hs k n ≤ n + k := by
-  induction k generalizing n with
-  | zero => simp [nextOpen]
-  | succ k ih =>
-    simp only [nextOpen]
-    split
-    · have := ih (n + 1); omega
-    · omega
+theorem day90_by_counting (d : Day) :
+    ((List.range 90).map (d.plus 1 |>.plus ·)).getLast? = some (day90 d) := by
+  simp [day90, Day.plus, List.getLast?_eq_getElem?, Nat.add_assoc]
 
 -- The fuel suffices for a nine-day closed run: Saturday, March 26, 2016, then five
 -- weekday holidays, then a weekend; the first open day is Monday, April 4.
-example : nextOpen [1548, 1549, 1550, 1551, 1552] (3 * 5 + 2) 1546 = dayOf 2016 4 4 := by decide
+example : (date 2016 3 26).rollPast (closed [date 2016 3 28, date 2016 3 29, date 2016 3 30,
+    date 2016 3 31, date 2016 4 1]) (3 * 5 + 2) = date 2016 4 4 := by decide +kernel
 
 /-- **Revived authority never comes less than 90 days after a qualifying letter**,
 nor before the section took effect: for one letter, (b) holds exactly from
 `earliest` on, and `earliest` is at least the 90th day. -/
-theorem earliest_is_the_first_day (hs : List Nat) (r : Submitted) (l : Letter)
-    (h : a r l = true) (t : Nat) :
+theorem earliest_is_the_first_day (hs : List Day) (r : Submitted) (l : Letter)
+    (h : a r l = true) (t : Day) :
     (b hs r { letters := [l] } t = true ↔ earliest hs r l ≤ t) ∧
-    r.day l + 90 ≤ earliest hs r l ∧ effective ≤ earliest hs r l := by
-  have hge : day90 (r.day l) ≤ lastDay hs (r.day l) := nextOpen_ge hs _ _
+    (r.day l).plus 90 ≤ earliest hs r l ∧ effective ≤ earliest hs r l := by
+  have hge : day90 (r.day l) ≤ lastDay hs (r.day l) := Day.le_rollPast _ _ _
   simp only [day90] at hge
-  refine ⟨?_, Nat.le_trans hge (Nat.le_max_right _ _), Nat.le_max_left _ _⟩
-  simp [b, earliest, h, Nat.max_le]
+  simp only [b, earliest, h, List.any_cons, List.any_nil, Bool.or_false, Bool.true_and,
+    Bool.and_eq_true, decide_eq_true_eq, Day.le_def] at *
+  split <;> omega
 
 /-- However late the letter, (b) cannot first open the power after March 30, 2016,
 the 90th day after December 31, 2015 (2016 being a leap year), plus however far
 § 311.014(b) pushes it. -/
-theorem latest_opening (hs : List Nat) (r : Submitted) (l : Letter) (h : a r l = true) :
-    earliest hs r l ≤ dayOf 2016 3 30 + 3 * hs.length + 2 := by
-  have hd := dates
-  have hle := nextOpen_le hs (3 * hs.length + 2) (day90 (r.day l))
-  simp only [a, Bool.and_eq_true, decide_eq_true_eq] at h
-  simp only [earliest, lastDay, day90] at *
-  omega
+theorem latest_opening (hs : List Day) (r : Submitted) (l : Letter) (h : a r l = true) :
+    earliest hs r l ≤ (date 2016 3 30).plus (3 * hs.length + 2) := by
+  have hd := dates_n
+  have hle : _ ≤ (day90 (r.day l)).n + (3 * hs.length + 2) :=
+    Day.rollPast_le (closed hs) (day90 (r.day l)) (3 * hs.length + 2)
+  simp only [a, Bool.and_eq_true, decide_eq_true_eq, Day.le_def] at h
+  simp only [earliest, lastDay, day90, Day.le_def, Day.plus] at *
+  split <;> omega
 
 /-- The weekend and holiday extension of § 311.014(b) never opens the power
 earlier than counting without it. -/
-theorem extended_never_earlier (hs : List Nat) (r : Submitted) (e : Entity) (t : Nat)
+theorem extended_never_earlier (hs : List Day) (r : Submitted) (e : Entity) (t : Day)
     (h : b hs r e t = true) : bUnextended r e t = true := by
   simp only [b, bUnextended, lastDay, List.any_eq_true, Bool.and_eq_true,
     decide_eq_true_eq] at *
   obtain ⟨he, l, hl, ha, ht⟩ := h
-  exact ⟨he, l, hl, ha, Nat.le_trans (nextOpen_ge hs _ _) (of_decide_eq_true ht)⟩
+  exact ⟨he, l, hl, ha, Nat.le_trans (Day.le_rollPast _ _ _) (of_decide_eq_true ht)⟩
 
 /-- **What § 311.014(b) does to the wait.** A letter mailed December 27, 2015:
 its 90th day is Saturday, March 26, 2016. Counted with § 311.014(b), as SD § 1.002
 directs, the district may act from Monday, March 28; counted without it, it could
 act on the Saturday. -/
 theorem weekend_moves_the_day :
-    let e : Entity := { letters := [{ mailedOn := dayOf 2015 12 27 }] }
-    bUnextended .mailed e (dayOf 2016 3 26) = true ∧ b [] .mailed e (dayOf 2016 3 26) = false ∧
-    b [] .mailed e (dayOf 2016 3 28) = true := by decide
+    let e : Entity := { letters := [{ mailedOn := date 2015 12 27 }] }
+    bUnextended .mailed e (date 2016 3 26) = true ∧ b [] .mailed e (date 2016 3 26) = false ∧
+    b [] .mailed e (date 2016 3 28) = true := by decide
 
 /-! ### The two deadlines -/
 
 /-- A letter that met the 2012 deadline of GV § 2206.101(b) also meets (a): the
 2015 deadline only adds time. -/
 theorem gv_letter_meets_a (r : Submitted) (l : Letter) (h : gvB r l = true) : a r l = true := by
-  have hd := dates
-  simp only [gvB, a, Bool.and_eq_true, decide_eq_true_eq] at *
+  have hd := dates_n
+  simp only [gvB, a, Bool.and_eq_true, decide_eq_true_eq, Day.le_def] at *
   exact ⟨h.1, by omega⟩
 
 /-- The converse fails: a letter of June 2, 2014 meets (a) but not § 2206.101(b). -/
 theorem a_reaches_past_2012 :
-    a .mailed { mailedOn := dayOf 2014 6 2 } = true ∧
-    gvB .mailed { mailedOn := dayOf 2014 6 2 } = false := by decide
+    a .mailed { mailedOn := date 2014 6 2 } = true ∧
+    gvB .mailed { mailedOn := date 2014 6 2 } = false := by decide
 
 /-- (a) waives only the date: a letter on time but not sent by certified mail,
 return receipt requested, does not qualify. The exception is narrower than a
 waiver of § 2206.101(b) as a whole. -/
 theorem a_narrower_than_date_alone :
     ∃ l : Letter, Submitted.mailed.day l ≤ dec31of2015 ∧ a .mailed l = false :=
-  ⟨{ mailedOn := dayOf 2014 6 2, certifiedMailReturnReceipt := false }, by decide⟩
+  ⟨{ mailedOn := date 2014 6 2, certifiedMailReturnReceipt := false }, by decide⟩
 
 /-- **A letter dated January 1, 2016 never qualifies**, whatever it says and
 however it is sent, and for an entity § 2206.101 reaches it revives nothing: on
 no day from September 1, 2013 on may the entity exercise the power. -/
-theorem jan_1_2016_never (hs : List Nat) (r : Submitted) (l : Letter)
-    (hl : r.day l = dayOf 2016 1 1)
+theorem jan_1_2016_never (hs : List Day) (r : Submitted) (l : Letter)
+    (hl : r.day l = date 2016 1 1)
     (e : Entity) (hcov : gvA e = true) (hall : ∀ l' ∈ e.letters, l' = l)
-    (t : Nat) (ht : sep1of2013 ≤ t) :
+    (t : Day) (ht : sep1of2013 ≤ t) :
     a r l = false ∧ mayExercise hs r e t = false := by
-  have hd := dates
+  have hd := dates_n
   have ha : a r l = false := by
-    simp only [a, hl, Bool.and_eq_false_iff, decide_eq_false_iff_not]; right; omega
+    simp only [a, hl, Bool.and_eq_false_iff, decide_eq_false_iff_not, Day.le_def]; right; omega
   have hgb : gvB r l = false := by
-    simp only [gvB, hl, Bool.and_eq_false_iff, decide_eq_false_iff_not]; right; omega
+    simp only [gvB, hl, Bool.and_eq_false_iff, decide_eq_false_iff_not, Day.le_def]; right; omega
+  have ht' := (Day.le_def _ _).1 ht
   have hgv : gvC r e t = false := by
     simp only [gvC, hcov, Bool.not_true, Bool.false_or, Bool.or_eq_false_iff,
-      decide_eq_false_iff_not, List.any_eq_false]
+      decide_eq_false_iff_not, List.any_eq_false, Day.lt_def]
     exact ⟨fun l' hl' => by rw [hall l' hl', hgb]; simp, by omega⟩
   have hb : b hs r e t = false := by
     simp only [b, Bool.and_eq_false_iff, List.any_eq_false]
@@ -359,87 +333,90 @@ under § 2206.101(c) gets it back. Without a letter it has none on September 1,
 2013; with a letter of October 1, 2015 it has none on December 29, 2015, the
 89th day, and has it from Wednesday, December 30, 2015, the 90th. -/
 theorem revival :
-    let e : Entity := { createdOn := 0, powerAcquiredOn := 0 }
-    let e' : Entity := { e with letters := [{ mailedOn := dayOf 2015 10 1 }] }
+    let e : Entity := { createdOn := date 2012 1 1, powerAcquiredOn := date 2012 1 1 }
+    let e' : Entity := { e with letters := [{ mailedOn := date 2015 10 1 }] }
     gvC .mailed e sep1of2013 = false ∧
-    mayExercise [] .mailed e' (dayOf 2015 12 29) = false ∧
-    mayExercise [] .mailed e' (dayOf 2015 12 30) = true := by decide
+    mayExercise [] .mailed e' (date 2015 12 29) = false ∧
+    mayExercise [] .mailed e' (date 2015 12 30) = true := by decide
 
 /-- **Nothing is revived before September 1, 2015.** For an entity § 2206.101
 reaches that sent no letter meeting § 2206.101(b), there is no authority on any
 day from September 1, 2013 until the section took effect, whatever letters it
 sent and however early. -/
-theorem no_revival_before_effective (hs : List Nat) (r : Submitted) (e : Entity) (t : Nat)
+theorem no_revival_before_effective (hs : List Day) (r : Submitted) (e : Entity) (t : Day)
     (hcov : gvA e = true) (hno : ∀ l ∈ e.letters, gvB r l = false)
     (ht : sep1of2013 ≤ t) (hpre : t < effective) :
     mayExercise hs r e t = false := by
+  have ht' := (Day.le_def _ _).1 ht
   have hgv : gvC r e t = false := by
     simp only [gvC, hcov, Bool.not_true, Bool.false_or, Bool.or_eq_false_iff,
-      decide_eq_false_iff_not, List.any_eq_false]
+      decide_eq_false_iff_not, List.any_eq_false, Day.lt_def]
     exact ⟨fun l hl => by rw [hno l hl]; simp, by omega⟩
   have hb : b hs r e t = false := by
-    simp only [b, Bool.and_eq_false_iff, decide_eq_false_iff_not]
-    left; omega
+    simp only [b, Bool.and_eq_false_iff, decide_eq_false_iff_not, Day.le_def]
+    left; exact Nat.not_le_of_lt hpre
   simp [mayExercise, hgv, hb]
 
 -- A letter of January 2, 2014 starts no power on April 2, 2014, its 90th day,
 -- but does on September 1, 2015, the day the section took effect.
 example :
-    let e : Entity := { letters := [{ mailedOn := dayOf 2014 1 2 }] }
-    mayExercise [] .mailed e (dayOf 2014 4 2) = false ∧
-    mayExercise [] .mailed e (dayOf 2015 8 31) = false ∧
+    let e : Entity := { letters := [{ mailedOn := date 2014 1 2 }] }
+    mayExercise [] .mailed e (date 2014 4 2) = false ∧
+    mayExercise [] .mailed e (date 2015 8 31) = false ∧
     mayExercise [] .mailed e effective = true := by decide
 
 /-- **A 2013–2015 letter leaves a gap.** For an entity § 2206.101 reaches that sent
 no letter meeting § 2206.101(b), there is no authority from September 1, 2013
 until at least the 90th day after its first letter under (a) (and, by
 `no_revival_before_effective`, not before September 1, 2015 either). -/
-theorem gap_until_day_90 (hs : List Nat) (r : Submitted) (e : Entity) (t : Nat)
+theorem gap_until_day_90 (hs : List Day) (r : Submitted) (e : Entity) (t : Day)
     (hcov : gvA e = true) (hno : ∀ l ∈ e.letters, gvB r l = false)
-    (ht : sep1of2013 ≤ t) (hwait : ∀ l ∈ e.letters, t < r.day l + 90) :
+    (ht : sep1of2013 ≤ t) (hwait : ∀ l ∈ e.letters, t < (r.day l).plus 90) :
     mayExercise hs r e t = false := by
+  have ht' := (Day.le_def _ _).1 ht
   have hgv : gvC r e t = false := by
     simp only [gvC, hcov, Bool.not_true, Bool.false_or, Bool.or_eq_false_iff,
-      decide_eq_false_iff_not, List.any_eq_false]
+      decide_eq_false_iff_not, List.any_eq_false, Day.lt_def]
     exact ⟨fun l hl => by rw [hno l hl]; simp, by omega⟩
   have hb : b hs r e t = false := by
     simp only [b, Bool.and_eq_false_iff, List.any_eq_false]
     right
     intro l hl
     have := hwait l hl
-    have hge := nextOpen_ge hs (3 * hs.length + 2) (day90 (r.day l))
+    have hge := Day.le_rollPast (closed hs) (day90 (r.day l)) (3 * hs.length + 2)
     simp only [Bool.and_eq_true, decide_eq_true_eq, not_and]
     intro _
-    simp only [lastDay, day90] at *
+    simp only [lastDay, day90, Day.le_def, Day.lt_def] at *
     omega
   simp [mayExercise, hgv, hb]
 
 /-- After September 1, 2013, authority for such an entity rests on a letter
 submitted no later than December 31, 2015 and at least 90 days earlier, and on
 a day the section was in effect. -/
-theorem authority_after_expiry_needs_letter (hs : List Nat) (r : Submitted) (e : Entity)
-    (t : Nat) (hcov : gvA e = true) (hno : ∀ l ∈ e.letters, gvB r l = false)
+theorem authority_after_expiry_needs_letter (hs : List Day) (r : Submitted) (e : Entity)
+    (t : Day) (hcov : gvA e = true) (hno : ∀ l ∈ e.letters, gvB r l = false)
     (ht : sep1of2013 ≤ t) (h : mayExercise hs r e t = true) :
-    ∃ l ∈ e.letters, r.day l ≤ dec31of2015 ∧ r.day l + 90 ≤ t ∧ effective ≤ t := by
+    ∃ l ∈ e.letters, r.day l ≤ dec31of2015 ∧ (r.day l).plus 90 ≤ t ∧ effective ≤ t := by
+  have ht' := (Day.le_def _ _).1 ht
   have hgv : gvC r e t = false := by
     simp only [gvC, hcov, Bool.not_true, Bool.false_or, Bool.or_eq_false_iff,
-      decide_eq_false_iff_not, List.any_eq_false]
+      decide_eq_false_iff_not, List.any_eq_false, Day.lt_def]
     exact ⟨fun l hl => by rw [hno l hl]; simp, by omega⟩
   have hb : b hs r e t = true := by simp_all [mayExercise]
   simp only [b, lastDay, a, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hb
   obtain ⟨he, l, hl, ⟨_, h1⟩, h2⟩ := hb
-  have hge := nextOpen_ge hs (3 * hs.length + 2) (day90 (r.day l))
+  have hge := Day.le_rollPast (closed hs) (day90 (r.day l)) (3 * hs.length + 2)
   simp only [day90] at hge
   have h2' := of_decide_eq_true h2
   simp only [day90] at h2'
-  exact ⟨l, hl, h1, by omega, he⟩
+  exact ⟨l, hl, h1, Nat.le_trans hge h2', he⟩
 
 /-- **(a)'s "only if" holds for every district (b) speaks of.** For an entity
 § 2206.101 reaches, on any day from September 1, 2013 on, any authority it has
 rests on some letter meeting (a): a 2012 letter (by `gv_letter_meets_a`) or a
 2013–2015 one. So reading "only if" as governing all of the district's eminent
 domain, not just the power this section revives, changes no answer here. -/
-theorem only_if_holds_after_expiry (hs : List Nat) (r : Submitted) (e : Entity) (t : Nat)
+theorem only_if_holds_after_expiry (hs : List Day) (r : Submitted) (e : Entity) (t : Day)
     (hcov : gvA e = true) (ht : sep1of2013 ≤ t) (h : mayExercise hs r e t = true) :
     e.letters.any (a r) = true := by
   simp only [mayExercise, Bool.or_eq_true] at h
@@ -449,7 +426,7 @@ theorem only_if_holds_after_expiry (hs : List Nat) (r : Submitted) (e : Entity) 
         decide_eq_true_eq] at hg
       rcases hg with hg | hg
       · exact hg
-      · omega
+      · exact absurd ht (Nat.not_le_of_lt hg)
     obtain ⟨l, hl, hl'⟩ := List.any_eq_true.mp hgb
     exact List.any_eq_true.mpr ⟨l, hl, gv_letter_meets_a r l hl'⟩
   · simp only [b, List.any_eq_true, Bool.and_eq_true] at hb
@@ -462,7 +439,7 @@ theorem only_if_holds_after_expiry (hs : List Nat) (r : Submitted) (e : Entity) 
 December 30, 2015 and received January 4, 2016 qualifies under (a) if mailing is
 submission and not if receipt is. Neither § 7937.051 nor § 2206.101 says which. -/
 theorem letter_in_the_mail :
-    let l : Letter := { mailedOn := dayOf 2015 12 30, receivedOn := dayOf 2016 1 4 }
+    let l : Letter := { mailedOn := date 2015 12 30, receivedOn := date 2016 1 4 }
     a .mailed l = true ∧ a .received l = false := by decide
 
 /-- With `mailedOn ≤ receivedOn`, the mailing reading is never the stricter one. -/
@@ -479,12 +456,13 @@ theorem expiry_day_differs :
   decide
 
 /-- The two readings of "expires on" agree on every other day. -/
-theorem expiry_readings_agree_elsewhere (r : Submitted) (e : Entity) (t : Nat)
+theorem expiry_readings_agree_elsewhere (r : Submitted) (e : Entity) (t : Day)
     (h : t ≠ sep1of2013) : gvC r e t = gvCInclusive r e t := by
   simp only [gvC, gvCInclusive]
   have : decide (t < sep1of2013) = decide (t ≤ sep1of2013) := by
     apply Bool.eq_iff_iff.mpr
-    simp only [decide_eq_true_eq]
+    have hn : t.n ≠ sep1of2013.n := fun hn => h (congrArg LawCore.Day.mk hn)
+    simp only [decide_eq_true_eq, Day.le_def, Day.lt_def]
     omega
   rw [this]
 
@@ -492,13 +470,13 @@ theorem expiry_readings_agree_elsewhere (r : Submitted) (e : Entity) (t : Nat)
 
 -- A compliant letter mailed on the last day, December 31, 2015: power from Wednesday,
 -- March 30, 2016.
-example : earliest [] .mailed { mailedOn := dayOf 2015 12 31 } = dayOf 2016 3 30 := by decide
+example : earliest [] .mailed { mailedOn := date 2015 12 31 } = date 2016 3 30 := by decide
 -- A district that wrote in 2012 never lost its authority.
-example : mayExercise [] .mailed { letters := [{ mailedOn := dayOf 2012 11 1 }] }
-    (dayOf 2014 1 1) = true := by decide
+example : mayExercise [] .mailed { letters := [{ mailedOn := date 2012 11 1 }] }
+    (date 2014 1 1) = true := by decide
 -- A district that never wrote, reached by § 2206.101: authority until August 31, 2013 only.
-example : mayExercise [] .mailed {} (dayOf 2013 8 31) = true ∧
-    mayExercise [] .mailed {} (dayOf 2013 9 1) = false := by decide
+example : mayExercise [] .mailed {} (date 2013 8 31) = true ∧
+    mayExercise [] .mailed {} (date 2013 9 1) = false := by decide
 
 /-! ### Questions for case law
 

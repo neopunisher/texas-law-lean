@@ -9,8 +9,8 @@ Generated 2026-12-22 by `python3 -I tools/open_work.py .` from the tools' output
 | Court answers recorded (`Ruling`) | 28: 7 rewrote a block, 13 rest on a court of appeals |
 | Open questions (`Settled` stubs), state law | 984 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 931 |
-| Case claims (3638): hold / disputed / fail / stale / no dated version | 2181 / 38 / 1 / 1411 / 7 |
+| Interpretive choices marked "A choice", state law | 936 |
+| Case claims (3638): hold / disputed / fail / stale / no dated version | 2182 / 38 / 1 / 1410 / 7 |
 | Sections a rules block cites | 2,554 of 123,382 (2.1%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
@@ -4044,7 +4044,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-931 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+936 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
@@ -4054,9 +4054,9 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 | `TxLaw/Rules/CN/LegislativeVoteThresholds.lean` | 12 |
 | `TxLaw/Rules/ES/IntestateShares.lean` | 12 |
 | `TxLaw/Rules/ES/SmallEstateAffidavit.lean` | 12 |
+| `TxLaw/Rules/FA/ProtectiveOrderDuration.lean` | 12 |
 | `TxLaw/Rules/LA/WorkersCompIncomeBenefits.lean` | 12 |
 | `TxLaw/Rules/PR/PersonalPropertyExemption.lean` | 12 |
-| `TxLaw/Rules/FA/ProtectiveOrderDuration.lean` | 11 |
 | `TxLaw/Rules/HS/AdministrativePenaltyResponseTemplate.lean` | 11 |
 | `TxLaw/Rules/IN/PreferredProviderPromptPay.lean` | 11 |
 | `TxLaw/Rules/ED/ClassSizeAndOperatingMinutes.lean` | 10 |
@@ -4074,7 +4074,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 | `TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean` | 9 |
 | `TxLaw/Rules/TX/FranchiseTaxThresholds.lean` | 9 |
 
-(166 blocks in all.)
+(171 blocks in all.)
 
 ### 1.7 Defects in the statutes themselves
 
@@ -4103,7 +4103,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 
 ### 3.1 Dated rules
 
-1411 of 3638 case claims are stale: the case is governed by an older text and the block models only today's. A dated version of the block (written from the enrolled bill that changed it, as `TxLaw/Rules/Theft.lean` § 4 does) turns them into tests. Blocks by the number of cases waiting:
+1410 of 3638 case claims are stale: the case is governed by an older text and the block models only today's. A dated version of the block (written from the enrolled bill that changed it, as `TxLaw/Rules/Theft.lean` § 4 does) turns them into tests. Blocks by the number of cases waiting:
 
 | Block | Cases |
 |---|---|

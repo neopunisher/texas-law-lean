@@ -469,10 +469,12 @@ def mayAdoptCharter (on : Day) (c : City) (votesFor votesAgainst : Nat) : Bool :
   date 1912 11 5 ≤ on && 5000 < c.inhabitants && votesAgainst < votesFor
 
 /-- Has two years passed since the last change? "no city charter shall be
-altered, amended or repealed oftener than every two years". -/
-def twoYearsSince (last now : Day) : Bool :=
-  let (y, m, d) := last.ymd
-  date (y + 2) m d ≤ now
+altered, amended or repealed oftener than every two years". **A choice**, here
+and for the home equity year (`withinAYearOfLast`): years are Core's `plusYears`,
+so a year from 29 February ends on 28 February. The Code Construction Act does
+not reach the Constitution; `CN.TaxSaleRedemption` makes the same choice for
+art. VIII § 13. -/
+def twoYearsSince (last now : Day) : Bool := plusYears last 2 ≤ now
 
 /-- From November 1991 a city that fell to 5,000 or fewer may still amend. -/
 def mayAmendCharter (on : Day) (c : City) (votesFor votesAgainst : Nat)
@@ -671,9 +673,7 @@ def overFeeCap (l : HomeEquityLoan) : Bool :=
 def withinAYearOfLast (l : HomeEquityLoan) : Bool :=
   match l.previousHomeEquityClosing with
   | none => false
-  | some p =>
-    let (y, m, d) := p.ymd
-    l.closed < date (y + 1) m d
+  | some p => l.closed < plusYears p 1
 
 /-- Every condition the loan fails, as the text stood when it closed. The ban on
 agricultural homesteads, (a)(6)(I), was repealed for loans from 2018. -/

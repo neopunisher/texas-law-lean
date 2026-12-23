@@ -102,12 +102,7 @@ def houstonCites : List String :=
 
 /-! ## 1. Types -/
 
-/-- A day, counted from day 0, a Sunday. Unlike `Core`'s `Day` (whose `weekday` is
-Monday 0 … Sunday 6), a bare day number; times of day are minutes, `Common.hm`. -/
-abbrev DayNum := Nat
-
-/-- Monday to Friday. Unlike `Common.isWeekend`, on a `DayNum` counted from a Sunday. -/
-def weekday (d : DayNum) : Bool := d % 7 != 0 && d % 7 != 6
+/-! Days are Core's `Day`; times of day are minutes, `Common.hm`. -/
 
 /-! ## 2. The text -/
 
@@ -302,15 +297,15 @@ example (violations : Nat) : generalMaxFine violations = perDay (dollars 500) vi
 
 /-- § 45-343(c): impounded "30 calendar days following notice of impoundment", the
 device "shall become and remain the property of the city". -/
-def becomesCityProperty (noticeDay : DayNum) : DayNum := noticeDay + 30
+def becomesCityProperty (noticeDay : Day) : Day := noticeDay.plus 30
 
 /-- § 45-343(f): a hearing request "not later than the 14th day after the date
 the micromobility device was placed in a secured facility". -/
-def hearingRequestTimely (secured requested : DayNum) : Bool := requested ≤ secured + 14
+def hearingRequestTimely (secured requested : Day) : Bool := requested ≤ secured.plus 14
 
 /-- § 45-343(h): hearings "shall be held within 21 days after the date the
 hearing request was received". The latest hearing day. -/
-def latestHearing (requested : DayNum) : DayNum := requested + 21
+def latestHearing (requested : Day) : Day := requested.plus 21
 
 /-- § 45-343(j), (k): with probable cause the owner pays removal and storage;
 without it, release with no costs and full reimbursement. -/
@@ -343,14 +338,14 @@ def closureApproved (hearingHeld : Bool) (votesFor membersVoting : Nat) : Bool :
 
 /-- § 45-371(a): the applicant names a meeting place "Not later than 180 days
 following" notice of preliminary approval, or the request is closed. -/
-def requestClosed (approvedNotice : DayNum) (placeNamed : Option DayNum) (today : DayNum) : Bool :=
+def requestClosed (approvedNotice : Day) (placeNamed : Option Day) (today : Day) : Bool :=
   match placeNamed with
-  | some d => approvedNotice + 180 < d
-  | none => approvedNotice + 180 < today
+  | some d => approvedNotice.plus 180 < d
+  | none => approvedNotice.plus 180 < today
 
 /-- §§ 45-371(d), 45-375(b), 45-376(d): written comments count only if received
 "within 14 days after the meeting". -/
-def commentCounts (meeting received : DayNum) : Bool := received ≤ meeting + 14
+def commentCounts (meeting received : Day) : Bool := received ≤ meeting.plus 14
 
 /-- §§ 45-371(b), 45-376(c), 45-394(a): notice to "all property owners and
 residents within one-half mile" (2,640 feet); §§ 45-371(c), 45-394(b) "effective
@@ -403,11 +398,11 @@ def irCommitteeMayApprove (impedesPedestrians hurtsMobility notLeastRestrictive
 /-- § 45-376(b), § 45-395(b): a temporary device stays "not less than 90 days"
 (unless it threatens public safety); § 45-376(c)(3): the third meeting "At least
 90 but no more than 210 days following the placement". -/
-def testLongEnough (placed removedOrDecided : DayNum) (threat : Bool) : Bool :=
-  threat || placed + 90 ≤ removedOrDecided
+def testLongEnough (placed removedOrDecided : Day) (threat : Bool) : Bool :=
+  threat || placed.plus 90 ≤ removedOrDecided
 
-def thirdMeetingTimely (placed meeting : DayNum) : Bool :=
-  placed + 90 ≤ meeting && meeting ≤ placed + 210
+def thirdMeetingTimely (placed meeting : Day) : Bool :=
+  placed.plus 90 ≤ meeting && meeting ≤ placed.plus 210
 
 /-- §§ 45-373, 45-374, 45-376(a), (d), 45-377(c), 45-392(b), 45-395, 45-396(c):
 after a denial, "the same or a similar project" may not come back "for a period of
@@ -427,8 +422,8 @@ def modificationAllowed (fireApproves residentsNotified tested : Bool) : Bool :=
 /-- § 45-452(a): the rule runs "between 6:00 a.m. and 7:00 p.m. on any Monday,
 Tuesday, Wednesday, Thursday, or Friday, other than a holiday observed by the
 closure of city offices". **A choice:** both ends included. -/
-def directionHours (holiday : DayNum → Bool) (d : DayNum) (minute : Nat) : Bool :=
-  weekday d && !holiday d && inWindow (hm 6 0) (hm 19 0) minute
+def directionHours (holiday : Holidays) (d : Day) (minute : Nat) : Bool :=
+  isBusinessDay holiday d && inWindow (hm 6 0) (hm 19 0) minute
 
 /-- Who is directing traffic. -/
 inductive Director where
@@ -443,7 +438,7 @@ inductive Director where
 /-- § 45-452(a)(1), (2) with the (b) defenses: unlawful traffic direction. (The
 § 45-451 definition leaves out construction flaggers under Transportation Code
 ch. 472.) -/
-def directionOffense (holiday : DayNum → Bool) (d : DayNum) (minute : Nat) (who : Director)
+def directionOffense (holiday : Holidays) (d : Day) (minute : Nat) (who : Director)
     (permit : Bool) : Bool :=
   directionHours holiday d minute && match who with
   | .civilian => true
@@ -459,13 +454,13 @@ def isTrafficDirectionLiteral : Director → Bool
   | _ => true
 
 /-- § 45-452(a) on the literal § 45-451 definition. -/
-def directionOffenseLiteral (holiday : DayNum → Bool) (d : DayNum) (minute : Nat)
+def directionOffenseLiteral (holiday : Holidays) (d : Day) (minute : Nat)
     (who : Director) (permit : Bool) : Bool :=
   isTrafficDirectionLiteral who && directionOffense holiday d minute who permit
 
 /-- § 45-464(c): a permit may be terminated for noncompliance "upon ten days' prior
 written notice"; (b) no direction until "the permit holder has prepaid". -/
-def terminationEffective (notice : DayNum) : DayNum := notice + 10
+def terminationEffective (notice : Day) : Day := notice.plus 10
 
 /-- § 45-465(a): services "limited to traffic direction at the times and places
 described in the permit". -/
@@ -595,14 +590,15 @@ example : curfewOffense (.parentAllowsMinor 16) (hm 21 0) none' = true ∧
 /-- Notice and storage on day 0, a request on day 14, a hearing on day 35: the
 device became city property on day 30. -/
 theorem hearing_can_follow_forfeiture :
-    hearingRequestTimely 0 14 = true ∧ latestHearing 14 = 35 ∧ becomesCityProperty 0 = 30 ∧
-    becomesCityProperty 0 < latestHearing 14 := by decide
+    hearingRequestTimely ⟨0⟩ ⟨14⟩ = true ∧ latestHearing ⟨14⟩ = ⟨35⟩ ∧
+    becomesCityProperty ⟨0⟩ = ⟨30⟩ ∧ becomesCityProperty ⟨0⟩ < latestHearing ⟨14⟩ := by decide
 
-/-- Whenever the request comes after day 9, the latest lawful hearing is after the
-forfeiture day. -/
-theorem late_request_outruns_forfeiture (r : Nat) (h : 9 < r) :
-    becomesCityProperty 0 < latestHearing r := by
-  show 0 + 30 < r + 21; omega
+/-- Whenever the request comes more than 9 days after the notice, the latest lawful
+hearing is after the forfeiture day. -/
+theorem late_request_outruns_forfeiture (notice r : Day) (h : notice.plus 9 < r) :
+    becomesCityProperty notice < latestHearing r := by
+  have h' : notice.n + 9 < r.n := h
+  show notice.n + 30 < r.n + 21; omega
 
 /-- A gate needs council to come out; a speed cushion does not. -/
 example : removalNeedsCouncil true = true ∧ removalNeedsCouncil false = false := by decide
@@ -611,11 +607,11 @@ example : removalNeedsCouncil true = true ∧ removalNeedsCouncil false = false 
 example : closureApproved true 9 17 = true ∧ closureApproved true 8 17 = false := by decide
 
 /-- 180 days to name a place: day 180 is in time, 181 is not. -/
-example : requestClosed 0 (some 180) 200 = false ∧ requestClosed 0 (some 181) 200 = true ∧
-    requestClosed 0 none 181 = true := by decide
+example : requestClosed ⟨0⟩ (some ⟨180⟩) ⟨200⟩ = false ∧
+    requestClosed ⟨0⟩ (some ⟨181⟩) ⟨200⟩ = true ∧ requestClosed ⟨0⟩ none ⟨181⟩ = true := by decide
 
 /-- A comment on day 14 after the meeting counts; day 15 does not. -/
-example : commentCounts 0 14 = true ∧ commentCounts 0 15 = false := by decide
+example : commentCounts ⟨0⟩ ⟨14⟩ = true ∧ commentCounts ⟨0⟩ ⟨15⟩ = false := by decide
 
 /-- § 45-373: a street with 800 vehicles a day, 20% speeders, 5% big trucks meets
 factors (1) and (2). -/
@@ -630,13 +626,13 @@ example : speedControlEligible .local 0 false false = true ∧
 
 /-- A temporary device decided on at day 89 was not tested long enough; the third
 meeting at day 90 or 210 is in time, 211 is not. -/
-example : testLongEnough 0 89 false = false ∧ testLongEnough 0 90 false = true ∧
-    thirdMeetingTimely 0 90 = true ∧ thirdMeetingTimely 0 210 = true ∧
-    thirdMeetingTimely 0 211 = false := by decide
+example : testLongEnough ⟨0⟩ ⟨89⟩ false = false ∧ testLongEnough ⟨0⟩ ⟨90⟩ false = true ∧
+    thirdMeetingTimely ⟨0⟩ ⟨90⟩ = true ∧ thirdMeetingTimely ⟨0⟩ ⟨210⟩ = true ∧
+    thirdMeetingTimely ⟨0⟩ ⟨211⟩ = false := by decide
 
 /-- The 90-day test and the third-meeting window fit: every timely third meeting
 comes after the test period. -/
-theorem third_meeting_window (p m : Nat) (h : thirdMeetingTimely p m = true) :
+theorem third_meeting_window (p m : Day) (h : thirdMeetingTimely p m = true) :
     testLongEnough p m false = true := by
   simp only [thirdMeetingTimely, testLongEnough, Bool.and_eq_true, decide_eq_true_eq,
     Bool.false_or] at *
@@ -647,16 +643,16 @@ for want of money. -/
 example : mayResubmit 0 2 false false = false ∧ mayResubmit 0 3 false false = true ∧
     mayResubmit 0 0 false true = true := by decide
 
-/-- A civilian directing traffic out of a church lot at 8 a.m. Monday (day 1): an
-offense; Saturday (day 6): not; an off-duty officer with a permit: not. -/
-example : directionOffense (fun _ => false) 1 (hm 8 0) .civilian false = true ∧
-    directionOffense (fun _ => false) 6 (hm 8 0) .civilian false = false ∧
-    directionOffense (fun _ => false) 1 (hm 8 0) .offDutyOfficer true = false ∧
-    directionOffense (fun _ => false) 1 (hm 19 1) .civilian false = false := by decide
+/-- A civilian directing traffic out of a church lot at 8 a.m. on Monday, March 2,
+2026: an offense; Saturday, March 7: not; an off-duty officer with a permit: not. -/
+example : directionOffense noHolidays (date 2026 3 2) (hm 8 0) .civilian false = true ∧
+    directionOffense noHolidays (date 2026 3 7) (hm 8 0) .civilian false = false ∧
+    directionOffense noHolidays (date 2026 3 2) (hm 8 0) .offDutyOfficer true = false ∧
+    directionOffense noHolidays (date 2026 3 2) (hm 19 1) .civilian false = false := by decide
 
 /-- On the literal definition, the (a)(1) offense for "any person other than a
 peace officer" never applies to a civilian. -/
-theorem civilian_clause_vacuous_literally (hol : DayNum → Bool) (d m : Nat) (p : Bool) :
+theorem civilian_clause_vacuous_literally (hol : Holidays) (d : Day) (m : Nat) (p : Bool) :
     directionOffenseLiteral hol d m .civilian p = false := by
   simp [directionOffenseLiteral, isTrafficDirectionLiteral]
 

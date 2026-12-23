@@ -14,15 +14,15 @@ open CP.CivilLimitations
 than the last day before her eighteenth birthday, 15 October 1988. The conduct
 flags of § 16.0045 are off: the section was not enacted until 1995. -/
 def rv : Facts :=
-  { claim := { action := .personalInjury }, start := ⟨1988, 10, 14⟩,
-    disabilities := [.minor ⟨1988, 10, 15⟩] }
+  { claim := { action := .personalInjury }, start := date 1988 10 14,
+    disabilities := [.minor (date 1988 10 15)] }
 
-def filed : CP.CivilLimitations.Date := ⟨1991, 2, 19⟩
+def filed : Day := date 1991 2 19
 
 #rules rv
 
 #claim "The last day to sue was 15 October 1990 (two years from the 18th birthday)" :
-  lastDay rv = some ⟨1990, 10, 15⟩
+  lastDay rv = some (date 1990 10 15)
 
 #claim "Suit filed on 19 February 1991 was out of time" :
   (lastDay rv).map (fun last => decide (filed ≤ last)) = some false

@@ -460,13 +460,12 @@ def longTermContractCite : List (Code × String) := [(.LG, "402.021")]
 
 /-- § 47-89(c)(1)b.: applications "on or before April 1"; (d)(3) a meter
 "inaccurately measuring the water by two percent or more" must be fixed;
-(e) rice payment "before November 1", additional waterings "before December 1".
-Days of year, 1 January = 1 (non-leap). -/
-def april1 : Nat := 91
-def november1 : Nat := 305
-def december1 : Nat := 335
+(e) rice payment "before November 1", additional waterings "before December 1". -/
+def april1 (year : Nat) : Day := date year 4 1
+def november1 (year : Nat) : Day := date year 11 1
+def december1 (year : Nat) : Day := date year 12 1
 
-def agApplicationTimely (dayOfYear : Nat) : Bool := dayOfYear ≤ april1
+def agApplicationTimely (year : Nat) (filed : Day) : Bool := filed ≤ april1 year
 
 /-- Meter error in tenths of a percent. -/
 def agMeterMustBeFixed (errorTenthsPct : Nat) : Bool := 20 ≤ errorTenthsPct
@@ -658,9 +657,12 @@ def lgChapter402InCorpus : Bool :=
 theorem lg_chapter_402_absent : lgChapter402InCorpus = false := by decide +kernel
 
 /-- § 47-89: 1.9% meter error is tolerated, 2.0% is not; April 1 is the last
-filing day. -/
+filing day, in a common year and a leap year. -/
 example : agMeterMustBeFixed 19 = false ∧ agMeterMustBeFixed 20 = true ∧
-    agApplicationTimely 91 = true ∧ agApplicationTimely 92 = false := by decide
+    agApplicationTimely 2026 (date 2026 4 1) = true ∧
+    agApplicationTimely 2026 (date 2026 4 2) = false ∧
+    agApplicationTimely 2028 (date 2028 4 1) = true ∧
+    agApplicationTimely 2028 (date 2028 4 2) = false := by decide
 
 /-- § 47-90: the higher of the two prices. -/
 example : certificatePrice true 120 150 90 = 150 := by decide

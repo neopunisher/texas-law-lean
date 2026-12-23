@@ -13,7 +13,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: The bill did not receive the vote art. III § 39 requires for immediate effect  
   `art3_39vote house senate = false`
 - ✓ proved: The act was not yet in force on 22 June 1931  
-  `art3_39 false adjourned (some (day 1931 5 23)) house senate (day 1931 6 22) = false`
+  `art3_39 false adjourned (some (date 1931 5 23)) house senate (date 1931 6 22) = false`
 
 ## TxLaw.Rules.CN.LegislativeVoteThresholds
 
@@ -52,7 +52,7 @@ Open questions these results assume an answer to:
 - Does art. III § 5(b) forbid a house to act on (pass) a non-emergency bill during the first sixty days unless four-fifths of its membership vote otherwise under § 5(c), although (b) does not say "only"?  
   *Assumed:* Yes: before day 61 a bill may be acted on only with an `art3_5c` vote (`mayActOnBill`).
 - Under art. III § 39, "until ninety days after the adjournment", is a law first in force on the ninetieth day after adjournment or on the ninety-first?  
-  *Assumed:* The ninety-first: in force from `adjournment + 91` (`art3_39`).
+  *Assumed:* The ninety-first: in force from `adjournment.plus 91` (`art3_39`).
 - Under art. IV § 14, "within ten days (Sundays excepted)", is a return made on a Sunday that falls right after the tenth counted day in time?  
   *Assumed:* No: the deadline is the tenth non-Sunday after presentation, and anything later is late (`art4_14_tenDays`, `vetoDeadline`), not the count-only reading `tenDaysByCount`.
 - Under art. IV § 14, "within twenty days after such adjournment", are the twenty days calendar days (Sundays included), and is a filing on the day of adjournment itself in time?  

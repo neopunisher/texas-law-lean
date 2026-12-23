@@ -88,17 +88,16 @@ structure Person where
   registeredVoter : Bool := false
   deriving DecidableEq, Repr
 
-/-- An application and the registration it produces. § 13.143. Days are whole
-numbers, numbered so that `d % 7 = 5` is a Saturday and `d % 7 = 6` a Sunday. -/
+/-- An application and the registration it produces. § 13.143. -/
 structure Registration where
   /-- (a): "the date the application is submitted to the registrar". -/
-  submitted : Nat
+  submitted : Day
   /-- (a): "the date the applicant becomes 18 years of age". -/
-  turns18 : Nat
+  turns18 : Day
   /-- (a): "if an applicant's registration application is approved". -/
   approved : Bool := true
   /-- (c): the day the registration was "canceled under this code", if it was. -/
-  canceledOn : Option Nat := none
+  canceledOn : Option Day := none
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -213,22 +212,24 @@ namespace s13_143
 /-- (a): "the registration becomes effective on the 30th day after the date the
 application is submitted to the registrar or on the date the applicant becomes
 18 years of age, whichever is later." -/
-def a (r : Registration) : Nat := max (r.submitted + 30) r.turns18
+def a (r : Registration) : Day :=
+  let thirtieth := r.submitted.plus 30
+  if thirtieth ≤ r.turns18 then r.turns18 else thirtieth
 
 /-- (c): "A registration is effective until canceled under this code."
 **A choice:** it is no longer effective on the day of cancellation itself. -/
-def c (r : Registration) (day : Nat) : Bool :=
+def c (r : Registration) (day : Day) : Bool :=
   match r.canceledOn with
   | none => true
   | some k => day < k
 
 /-- Is the registration effective on `day`, by (a) and (c) alone? -/
-def effectiveOn (r : Registration) (day : Nat) : Bool := r.approved && a r ≤ day && c r day
+def effectiveOn (r : Registration) (day : Day) : Bool := r.approved && a r ≤ day && c r day
 
 /-- (e)'s test of a day: "a Saturday, Sunday, or legal state or national
 holiday". `holidays` lists the days that are such holidays (§ 1.006(f)). -/
-def eClosed (holidays : List Nat) (day : Nat) : Bool :=
-  day % 7 == 5 || day % 7 == 6 || holidays.contains day
+def eClosed (holidays : List Day) (day : Day) : Bool :=
+  isSaturday day || isSunday day || holidays.contains day
 
 /-- (e): "the next regular business day" after `day`.
 
@@ -236,44 +237,41 @@ def eClosed (holidays : List Nat) (day : Nat) : Bool :=
 or legal state or national holiday; the code does not define the phrase. The
 search looks `within` days ahead so that it stops; `next_is_first_open` says
 the bound never hides a day that is there. -/
-def nextRegularBusinessDay (holidays : List Nat) (day : Nat) : (within : Nat) → Nat
-  | 0 => day + 1
-  | within + 1 =>
-    if eClosed holidays (day + 1) then nextRegularBusinessDay holidays (day + 1) within
-    else day + 1
+def nextRegularBusinessDay (holidays : List Day) (day : Day) (within : Nat) : Day :=
+  (day.plus 1).rollPast (eClosed holidays) within
 
 /-- (e): "If the 30th day before the date of an election is a Saturday, Sunday,
 or legal state or national holiday, an application is considered to be timely
 if it is submitted to the registrar on or before the next regular business day." -/
-def e (holidays : List Nat) (electionDay submitted : Nat) : Bool :=
-  30 ≤ electionDay && eClosed holidays (electionDay - 30)
-    && submitted ≤ nextRegularBusinessDay holidays (electionDay - 30) 14
+def e (holidays : List Day) (electionDay submitted : Day) : Bool :=
+  30 ≤ electionDay.n && eClosed holidays (electionDay.minus 30)
+    && submitted ≤ nextRegularBusinessDay holidays (electionDay.minus 30) 14
 
 /-- Is the registration effective on election day, by (a), (c) and (e)?
 
 **A choice:** (a) opens "Except as provided by Subsections (b) and (e)", and (e)
 says only that the application is "timely". Here a timely application meets
 the 30-day limb of (a) for that election; the age limb and (c) are untouched. -/
-def effectiveOnElectionDay (holidays : List Nat) (r : Registration) (electionDay : Nat) : Bool :=
+def effectiveOnElectionDay (holidays : List Day) (r : Registration) (electionDay : Day) : Bool :=
   r.approved && r.turns18 ≤ electionDay
-    && (r.submitted + 30 ≤ electionDay || e holidays electionDay r.submitted)
+    && (r.submitted.plus 30 ≤ electionDay || e holidays electionDay r.submitted)
     && c r electionDay
 
 /-- (b): "A registration is effective for purposes of early voting if it will
 be effective on election day." -/
-def b (holidays : List Nat) (r : Registration) (electionDay : Nat) : Bool :=
+def b (holidays : List Day) (r : Registration) (electionDay : Day) : Bool :=
   effectiveOnElectionDay holidays r electionDay
 
 end s13_143
 
 /-- The person `p` on `day`, with § 11.002(a)(6) read from the registration
 `r` through § 1.005(16): registered exactly when `r` is effective that day. -/
-def personOn (r : Registration) (day : Nat) (p : Person) : Person :=
+def personOn (r : Registration) (day : Day) (p : Person) : Person :=
   { p with registeredVoter := s13_143.effectiveOn r day }
 
 /-- `r.turns18` is `p`'s 18th birthday: `p` is 18 on `day` exactly when `day`
 is on or after it. -/
-abbrev birthdayAgrees (r : Registration) (day : Nat) (p : Person) : Prop :=
+abbrev birthdayAgrees (r : Registration) (day : Day) (p : Person) : Prop :=
   216 ≤ p.ageMonths ↔ r.turns18 ≤ day
 
 /-! ## 3. Statements and proofs -/
@@ -355,27 +353,30 @@ theorem b_admits_whom_a_excludes :
 /-- "Whichever is later": a registration is effective on a day exactly when it
 was approved, the 30th day after submission has come, the applicant has become
 18, and it has not been canceled. -/
-theorem effectiveOn_iff (r : Registration) (day : Nat) :
+theorem effectiveOn_iff (r : Registration) (day : Day) :
     effectiveOn r day = true ↔
-      r.approved = true ∧ r.submitted + 30 ≤ day ∧ r.turns18 ≤ day ∧ c r day = true := by
-  simp only [effectiveOn, a, Bool.and_eq_true, decide_eq_true_eq, Nat.max_le, and_assoc]
+      r.approved = true ∧ r.submitted.plus 30 ≤ day ∧ r.turns18 ≤ day ∧ c r day = true := by
+  have h : a r ≤ day ↔ r.submitted.plus 30 ≤ day ∧ r.turns18 ≤ day := by
+    simp only [a, Day.le_def]
+    split <;> omega
+  simp only [effectiveOn, Bool.and_eq_true, decide_eq_true_eq, h, and_assoc]
 
 /-- The deadline counted both ways agrees. For an adult, "the 30th day after"
 submission falls on or before election day exactly when the application was
 submitted on or before "the 30th day before the date of an election", the day
 (e) speaks of. -/
-theorem adult_deadline_is_the_30th_day_before (r : Registration) (electionDay : Nat)
-    (hE : 30 ≤ electionDay) (ha : r.approved = true) (h18 : r.turns18 ≤ electionDay)
+theorem adult_deadline_is_the_30th_day_before (r : Registration) (electionDay : Day)
+    (hE : 30 ≤ electionDay.n) (ha : r.approved = true) (h18 : r.turns18 ≤ electionDay)
     (hc : r.canceledOn = none) :
-    effectiveOn r electionDay = true ↔ r.submitted ≤ electionDay - 30 := by
+    effectiveOn r electionDay = true ↔ r.submitted ≤ electionDay.minus 30 := by
   rw [effectiveOn_iff]
-  simp [c, ha, hc, h18]
+  simp [c, ha, hc, h18, Day.le_def, Day.plus, Day.minus]
   omega
 
 /-- For a person whose registration is under § 13.143(a), § 11.002(a)(6) carries
 the age test of (a)(1): if `p`'s registration `r` is effective on `day`, and
 `r.turns18` is `p`'s 18th birthday, `p` is 18 on `day`. -/
-theorem a6_carries_a1 (r : Registration) (day : Nat) (p : Person)
+theorem a6_carries_a1 (r : Registration) (day : Day) (p : Person)
     (hb : birthdayAgrees r day p) (h : s11_002.a6 (personOn r day p) = true) :
     s11_002.a1 (personOn r day p) = true := by
   simp only [s11_002.a6, personOn] at h
@@ -390,95 +391,102 @@ voting by personal appearance, and § 11.001(a)(1) asks for a qualified voter
 "on the day the person offers to vote"; on an early day before the birthday,
 (a)(1) alone keeps that person from being one. -/
 theorem b_reaches_a_minor_and_a1_stops_it :
-    (∀ (hol : List Nat) (r : Registration) (electionDay earlyDay : Nat) (p : Person),
+    (∀ (hol : List Day) (r : Registration) (electionDay earlyDay : Day) (p : Person),
       birthdayAgrees r earlyDay p → earlyDay < r.turns18 →
       s11_002.a { p with registeredVoter := b hol r electionDay } = false) ∧
-    ∃ (r : Registration) (electionDay earlyDay : Nat) (p : Person),
+    ∃ (r : Registration) (electionDay earlyDay : Day) (p : Person),
       birthdayAgrees r earlyDay p ∧ earlyDay < electionDay ∧
       s11_002.a6 { p with registeredVoter := b [] r electionDay } = true ∧
       s11_002.a2 p && s11_002.a3 p && s11_002.a4 p && s11_002.a5 p := by
   refine ⟨fun hol r electionDay earlyDay p hb hlt => ?_,
-    ⟨{ submitted := 0, turns18 := 60 }, 60, 50, { ageMonths := 215 }, by decide⟩⟩
-  have : ¬ 216 ≤ p.ageMonths := fun h => by have := hb.mp h; omega
+    ⟨{ submitted := date 2024 1 1, turns18 := date 2024 3 1 }, date 2024 3 1, date 2024 2 20,
+      { ageMonths := 215 }, by decide +kernel⟩⟩
+  have : ¬ 216 ≤ p.ageMonths := fun h => by exact absurd hlt (Nat.not_lt_of_le (hb.mp h))
   simp [s11_002.a, s11_002.a1, this]
 
 /-! ### Counting 17 years and 10 months: calendar arithmetic, not Texas text -/
-
-/-- Days in month `m` (1 to 12), Gregorian; `leap` says February has 29. -/
-def monthLength (leap : Bool) (m : Nat) : Nat :=
-  if m = 2 then (if leap then 29 else 28)
-  else if m = 4 ∨ m = 6 ∨ m = 9 ∨ m = 11 then 30
-  else 31
 
 /-- The month before month `m`. -/
 def monthBefore (m : Nat) : Nat := if m = 1 then 12 else m - 1
 
 /-- Days from the first day a person is "17 years and 10 months of age"
-(§ 13.001(b)) to the 18th birthday, for a birthday on day `day` of `month`.
+(§ 13.001(b)) to the 18th birthday, for an 18th birthday on day `day` of `month` in
+`year`. (Only February's length depends on the year, and it is one of the two months
+before only for a birthday later in the same year.)
 
 **A choice:** the text does not say how the 10 months are counted. They are
 counted to the same numbered day two calendar months before the birthday month,
 or that month's last day if shorter, as Government Code § 311.014(c) counts
 months; a person becomes 18 on the birthday. -/
-def daysFrom17y10mTo18 (leap : Bool) (month day : Nat) : Nat :=
-  monthLength leap (monthBefore (monthBefore month))
-    - min day (monthLength leap (monthBefore (monthBefore month)))
-    + monthLength leap (monthBefore month) + day
+def daysFrom17y10mTo18 (year month day : Nat) : Nat :=
+  daysInMonth year (monthBefore (monthBefore month))
+    - min day (daysInMonth year (monthBefore (monthBefore month)))
+    + daysInMonth year (monthBefore month) + day
+
+-- An 18th birthday on 30 April 2026: 17 years and 10 months fall on 28 February.
+example : daysFrom17y10mTo18 2026 4 30 = daysBetween (date 2026 2 28) (date 2026 4 30) := by
+  decide +kernel
 
 /-- Two calendar months are never fewer than 59 days. -/
-theorem two_months_are_at_least_59_days (leap : Bool) (month day : Nat)
-    (hm : 1 ≤ month ∧ month ≤ 12) : 59 ≤ daysFrom17y10mTo18 leap month day := by
-  have h : month = 1 ∨ month = 2 ∨ month = 3 ∨ month = 4 ∨ month = 5 ∨ month = 6 ∨ month = 7
-      ∨ month = 8 ∨ month = 9 ∨ month = 10 ∨ month = 11 ∨ month = 12 := by omega
-  rcases h with h | h | h | h | h | h | h | h | h | h | h | h <;> subst h <;> cases leap <;>
-    simp [daysFrom17y10mTo18, monthLength, monthBefore] <;> omega
+theorem two_months_are_at_least_59_days (year month day : Nat)
+    (hm : 1 ≤ month ∧ month ≤ 12) : 59 ≤ daysFrom17y10mTo18 year month day := by
+  have f := daysInMonth_feb year
+  rcases Date.month_cases hm.1 hm.2 with h | h | h | h | h | h | h | h | h | h | h | h <;>
+    subst h <;> simp [daysFrom17y10mTo18, daysInMonth_table, monthBefore] <;> omega
 
 /-- The two months of § 13.001(b) are longer than the 30 days of § 13.143(a):
 an application submitted on the first day (b) allows, `first`, takes effect on
 the 18th birthday and no later. -/
-theorem earliest_application_matures_on_the_birthday (leap : Bool) (month day first : Nat)
+theorem earliest_application_matures_on_the_birthday (year month day : Nat) (first : Day)
     (hm : 1 ≤ month ∧ month ≤ 12) :
-    a { submitted := first, turns18 := first + daysFrom17y10mTo18 leap month day }
-      = first + daysFrom17y10mTo18 leap month day := by
-  have := two_months_are_at_least_59_days leap month day hm
-  simp only [a]
+    a { submitted := first, turns18 := first.plus (daysFrom17y10mTo18 year month day) }
+      = first.plus (daysFrom17y10mTo18 year month day) := by
+  have := two_months_are_at_least_59_days year month day hm
+  simp only [a, Day.le_def, Day.plus, ite_eq_left_iff]
   omega
 
 /-! ### The weekend and holiday rule, § 13.143(e) -/
 
 /-- If any business day lies within the bound, the search stops on a business
 day no later than it: on the first one. -/
-theorem next_is_first_open (hol : List Nat) (day within k : Nat) (hk1 : 1 ≤ k)
-    (hk : k ≤ within) (ho : eClosed hol (day + k) = false) :
+theorem next_is_first_open (hol : List Day) (day : Day) (within k : Nat) (hk1 : 1 ≤ k)
+    (hk : k ≤ within) (ho : eClosed hol (day.plus k) = false) :
     eClosed hol (nextRegularBusinessDay hol day within) = false
-      ∧ nextRegularBusinessDay hol day within ≤ day + k := by
+      ∧ nextRegularBusinessDay hol day within ≤ day.plus k := by
+  unfold nextRegularBusinessDay
   induction within generalizing day k with
   | zero => omega
   | succ w ih =>
-    simp only [nextRegularBusinessDay]
+    simp only [Day.rollPast]
     split
     · rename_i hc
       have hk2 : k ≠ 1 := by
         intro h1
         subst h1
         simp [hc] at ho
-      have hi := ih (day + 1) (k - 1) (by omega) (by omega)
-        (by rw [show day + 1 + (k - 1) = day + k by omega]; exact ho)
-      exact ⟨hi.1, by omega⟩
+      have he : (day.plus 1).plus (k - 1) = day.plus k := by
+        simp only [Day.plus, LawCore.Day.mk.injEq]
+        omega
+      have hi := ih (day.plus 1) (k - 1) (by omega) (by omega) (by rw [he]; exact ho)
+      rw [he] at hi
+      exact hi
     · rename_i hc
-      exact ⟨by simpa using hc, by omega⟩
+      refine ⟨by simpa using hc, ?_⟩
+      simp only [Day.le_def, Day.plus]
+      omega
 
 /-- With no holiday in the way, the business day after a Sunday is the Monday. -/
-theorem after_sunday_is_monday (day : Nat) (h : day % 7 = 6) :
-    nextRegularBusinessDay [] day 14 = day + 1 := by
-  have ho : eClosed [] (day + 1) = false := by
-    simp [eClosed]
-    omega
-  simp [nextRegularBusinessDay, ho]
+theorem after_sunday_is_monday (day : Day) (h : isSunday day = true) :
+    nextRegularBusinessDay [] day 14 = day.plus 1 := by
+  have hw := weekday_plus day 1
+  have ho : eClosed [] (day.plus 1) = false := by
+    simp only [isSunday, beq_iff_eq] at h
+    simp [eClosed, isSaturday, isSunday, hw, h]
+  simp [nextRegularBusinessDay, Day.rollPast, ho]
 
 /-- (e) changes nothing when the 30th day before the election is a business day. -/
-theorem e_needs_a_closed_30th_day (hol : List Nat) (r : Registration) (electionDay : Nat)
-    (ho : eClosed hol (electionDay - 30) = false) :
+theorem e_needs_a_closed_30th_day (hol : List Day) (r : Registration) (electionDay : Day)
+    (ho : eClosed hol (electionDay.minus 30) = false) :
     effectiveOnElectionDay hol r electionDay = effectiveOn r electionDay := by
   rw [Bool.eq_iff_iff, effectiveOn_iff]
   simp [effectiveOnElectionDay, e, ho]
@@ -487,11 +495,15 @@ theorem e_needs_a_closed_30th_day (hol : List Nat) (r : Registration) (electionD
 /-- For an election held on a Tuesday the 30th day before is always a Sunday,
 so (e) always applies; with no holiday on the Monday, the last day to submit is
 the 29th day before the election. -/
-theorem tuesday_election_deadline_is_the_monday (electionDay submitted : Nat)
-    (hE : 30 ≤ electionDay) (ht : electionDay % 7 = 1) :
-    e [] electionDay submitted = true ↔ submitted ≤ electionDay - 29 := by
-  have hs : (electionDay - 30) % 7 = 6 := by omega
-  simp [e, eClosed, hs, hE, after_sunday_is_monday _ hs]
+theorem tuesday_election_deadline_is_the_monday (electionDay submitted : Day)
+    (hE : 30 ≤ electionDay.n) (ht : electionDay.weekday = 1) :
+    e [] electionDay submitted = true ↔ submitted ≤ electionDay.minus 29 := by
+  have hs : isSunday (electionDay.minus 30) = true := by
+    simp only [isSunday, Day.weekday, Day.minus, beq_iff_eq] at *
+    omega
+  simp only [e, eClosed, hs, hE, after_sunday_is_monday _ hs, decide_true, Bool.or_true,
+    Bool.true_or, Bool.true_and, decide_eq_true_eq]
+  simp only [Day.le_def, Day.plus, Day.minus]
   omega
 
 /-- **(e) names no effective date.** An application submitted on the Monday
@@ -500,10 +512,10 @@ the only date (a) gives, falls two days after the election. (e) does not say
 on what date the registration becomes effective; `effectiveOnElectionDay`
 records the reading taken. -/
 theorem e_names_no_effective_date :
-    ∃ (r : Registration) (electionDay : Nat),
+    ∃ (r : Registration) (electionDay : Day),
       e [] electionDay r.submitted = true ∧ electionDay < a r ∧
       effectiveOn r electionDay = false ∧ effectiveOnElectionDay [] r electionDay = true :=
-  ⟨{ submitted := 7, turns18 := 0 }, 35, by decide⟩
+  ⟨{ submitted := date 2024 1 8, turns18 := date 2000 1 1 }, date 2024 2 5, by decide +kernel⟩
 
 /-! ### Worked cases -/
 
@@ -518,14 +530,18 @@ example : s13_001.a { ageMonths := 360, felonies :=
   decide
 -- 17 years 9 months: may not yet apply. 17 years 10 months: may.
 example : s13_001.b { ageMonths := 213 } = false ∧ s13_001.b { ageMonths := 214 } = true := by decide
--- An adult who submits on day 10 is registered from day 40; 45 days before the
--- 18th birthday, from the birthday.
-example : a { submitted := 10, turns18 := 0 } = 40 ∧ a { submitted := 10, turns18 := 55 } = 55 := by
-  decide
+-- An adult who submits on 11 January 2024 is registered from 10 February; 45 days before
+-- the 18th birthday, from the birthday.
+example : a { submitted := date 2024 1 11, turns18 := date 2000 1 1 } = date 2024 2 10 ∧
+    a { submitted := date 2024 1 11, turns18 := date 2024 2 25 } = date 2024 2 25 := by
+  decide +kernel
 -- The 30th day before is a Sunday and the Monday a holiday: Tuesday is timely, Wednesday is not.
-example : e [7] 36 8 = true ∧ e [7] 36 9 = false := by decide
--- Canceled on day 100: no longer effective that day.
-example : effectiveOn { submitted := 0, turns18 := 0, canceledOn := some 100 } 100 = false := by decide
+example : e [date 2024 1 8] (date 2024 2 6) (date 2024 1 9) = true ∧
+    e [date 2024 1 8] (date 2024 2 6) (date 2024 1 10) = false := by decide +kernel
+-- Canceled on 10 April 2024: no longer effective that day.
+example : effectiveOn
+    { submitted := date 2024 1 1, turns18 := date 2000 1 1, canceledOn := some (date 2024 4 10) }
+    (date 2024 4 10) = false := by decide +kernel
 
 namespace CaseLaw
 

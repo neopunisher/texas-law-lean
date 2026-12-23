@@ -113,14 +113,6 @@ structure Order where
   allotsToContinuingDistrict : Bool := false
   deriving DecidableEq, Repr
 
-/-- Days are numbered from an arbitrary day 0. -/
-structure Calendar where
-  /-- Weekday of day 0: 0 is Monday, …, 5 Saturday, 6 Sunday. -/
-  weekdayOfDay0 : Nat := 0
-  /-- Day numbers that are legal holidays. GV § 311.014(b). -/
-  holidays : List Nat := []
-  deriving DecidableEq, Repr
-
 /-! ## 2. The text, clause by clause -/
 
 /-- General wording (a)(1): "has no outstanding bonded debt". -/
@@ -196,33 +188,27 @@ and the shape. -/
 def mayDivide (c : Chapter) (d : District) (s : Shape) : Bool :=
   precondition c d && motionOrPetition d && shapeOk c s
 
-/-- GV § 311.014(b): a Saturday, Sunday or legal holiday. -/
-def closed (cal : Calendar) (day : Nat) : Bool :=
-  let w := (cal.weekdayOfDay0 + day) % 7
-  w == 5 || w == 6 || cal.holidays.contains day
-
-/-- The first day from `day` on that is not closed, looking at most `fuel` days. -/
-def nextOpen (cal : Calendar) : Nat → Nat → Nat
-  | 0, day => day
-  | fuel + 1, day => if closed cal day then nextOpen cal fuel (day + 1) else day
+/-- GV § 311.014(b): a Saturday, Sunday or legal holiday. `hol` lists the legal
+holidays. -/
+def closed (hol : List Day) (day : Day) : Bool := isWeekend day || hol.contains day
 
 /-- The 30 days counted under GV § 311.014(a) from the day of adoption: "the
 first day is excluded and the last day is included". -/
-def countedDays (adopted : Nat) : List Nat := List.range' (adopted + 1) 30
+def countedDays (adopted : Day) : List Day := (List.range' 1 30).map adopted.plus
 
 /-- General wording (f) or (g), § 7959A.0306(g): "On or before the 30th day after
 the date of adoption", extended under GV § 311.014(b) to "the next day that is
 not a Saturday, Sunday, or legal holiday". The search looks 7 × (holidays + 1)
 days ahead, which is always enough (`deadline_is_open`). -/
-def deadline (cal : Calendar) (adopted : Nat) : Nat :=
-  nextOpen cal (7 * (cal.holidays.length + 1)) (adopted + 30)
+def deadline (hol : List Day) (adopted : Day) : Day :=
+  (adopted.plus 30).rollPast (closed hol) (7 * (hol.length + 1))
 
 /-- General wording (f) or (g), § 7959A.0306(g): the district "shall file the
 order with the commission and record the order in the real property records of
 each county in which the district is located", both by the deadline.
 `recorded` has one day per county. -/
-def onTime (cal : Calendar) (adopted filed : Nat) (recorded : List Nat) : Bool :=
-  filed ≤ deadline cal adopted && recorded.all (· ≤ deadline cal adopted)
+def onTime (hol : List Day) (adopted filed : Day) (recorded : List Day) : Bool :=
+  filed ≤ deadline hol adopted && recorded.all (· ≤ deadline hol adopted)
 
 /-! ## 3. Statements and proofs -/
 
@@ -359,127 +345,115 @@ theorem continuing_district_must_be_described :
 
 /-- GV § 311.014(a) and (b) meet in `deadline`: counting 30 days with "the first
 day … excluded and the last day … included" never counts the day of adoption
-and ends on `adopted + 30`, and that last counted day is exactly where
+and ends on the 30th day after it, and that last counted day is exactly where
 `deadline` starts its search for a day that is not closed under (b). -/
-theorem thirtieth_day_counted (cal : Calendar) (adopted : Nat) :
+theorem thirtieth_day_counted (hol : List Day) (adopted : Day) :
     (countedDays adopted).length = 30 ∧ adopted ∉ countedDays adopted ∧
-      (countedDays adopted).getLast? = some (adopted + 30) ∧
-      deadline cal adopted = nextOpen cal (7 * (cal.holidays.length + 1))
-        ((countedDays adopted).getLast?.getD adopted) := by
-  have hl : (countedDays adopted).getLast? = some (adopted + 30) := by
-    simp [countedDays, List.range'_concat]
+      (countedDays adopted).getLast? = some (adopted.plus 30) ∧
+      deadline hol adopted = ((countedDays adopted).getLast?.getD adopted).rollPast (closed hol)
+        (7 * (hol.length + 1)) := by
+  have hl : (countedDays adopted).getLast? = some (adopted.plus 30) := rfl
   refine ⟨by simp [countedDays], ?_, hl, ?_⟩
-  · simp only [countedDays, List.mem_range'_1]; omega
+  · simp only [countedDays, List.mem_map, List.mem_range'_1]
+    rintro ⟨k, hk, he⟩
+    have := congrArg LawCore.Day.n he
+    simp only [Day.plus] at this; omega
   · rw [hl]; rfl
 
-/-- `nextOpen` never goes back before the day it starts from. -/
-theorem nextOpen_ge (cal : Calendar) (fuel day : Nat) : day ≤ nextOpen cal fuel day := by
-  induction fuel generalizing day with
-  | zero => simp [nextOpen]
-  | succ n ih =>
-    simp only [nextOpen]
-    split
-    · exact Nat.le_trans (Nat.le_succ day) (ih (day + 1))
-    · exact Nat.le_refl _
-
-/-- Every day `nextOpen` passes over is closed. -/
-theorem nextOpen_skips_closed (cal : Calendar) (fuel day x : Nat)
-    (h1 : day ≤ x) (h2 : x < nextOpen cal fuel day) : closed cal x = true := by
-  induction fuel generalizing day with
-  | zero => simp [nextOpen] at h2; omega
-  | succ n ih =>
-    simp only [nextOpen] at h2
-    split at h2
-    · rename_i hc
-      by_cases hx : x = day
-      · subst hx; exact hc
-      · exact ih (day + 1) (by omega) h2
-    · omega
-
-/-- If some day in the search window is open, `nextOpen` stops on an open day. -/
-theorem nextOpen_finds_open (cal : Calendar) : ∀ (fuel day x : Nat),
-    day ≤ x → x < day + fuel → closed cal x = false →
-    closed cal (nextOpen cal fuel day) = false := by
+/-- If some day in the search window is open, the search stops on an open day. -/
+theorem rollPast_finds_open (closed : Day → Bool) : ∀ (fuel : Nat) (day x : Day),
+    day ≤ x → x < day.plus fuel → closed x = false →
+    closed (day.rollPast closed fuel) = false := by
   intro fuel
   induction fuel with
-  | zero => intro day x h1 h2 _; omega
+  | zero => intro day x h1 h2 _; exact absurd h2 (Nat.not_lt.mpr h1)
   | succ n ih =>
     intro day x h1 h2 h3
-    simp only [nextOpen]
+    simp only [Day.rollPast]
     split
     · rename_i hc
-      have hne : x ≠ day := by intro h; subst h; simp_all
-      exact ih (day + 1) x (by omega) (by omega) h3
+      rcases Nat.eq_or_lt_of_le h1 with hx | hx
+      · rw [show day = x from congrArg LawCore.Day.mk hx] at hc; simp_all
+      · refine ih (day.plus 1) x hx ?_ h3
+        simp only [Day.lt_def, Day.plus] at *; omega
     · simp_all
 
 /-- Any 7 × (n + 1) days in a row hold a day that is neither a weekend day nor
 one of `n` or fewer holidays: each week holds a Monday, and each Monday that is
 a holiday uses up one entry of the list. -/
-theorem exists_open_day (w0 : Nat) : ∀ (n : Nat) (H : List Nat), H.length ≤ n →
-    ∀ d, ∃ x, d ≤ x ∧ x < d + 7 * (n + 1) ∧ closed ⟨w0, H⟩ x = false := by
+theorem exists_open_day : ∀ (n : Nat) (H : List Day), H.length ≤ n →
+    ∀ d : Day, ∃ x : Day, d ≤ x ∧ x < d.plus (7 * (n + 1)) ∧ closed H x = false := by
+  have monday : ∀ d : Day, ∃ x : Day, d ≤ x ∧ x < d.plus 7 ∧ isWeekend x = false := by
+    intro d
+    refine ⟨d.plus ((7 - (d.n + 2) % 7) % 7), ?_, ?_, ?_⟩
+    · simp only [Day.le_def, Day.plus]; omega
+    · simp only [Day.lt_def, Day.plus]; omega
+    · have : (d.n + (7 - (d.n + 2) % 7) % 7 + 2) % 7 = 0 := by omega
+      simp [isWeekend, Day.weekday, Day.plus, this]
   intro n
   induction n with
   | zero =>
     intro H hH d
     have hH0 : H = [] := List.eq_nil_of_length_eq_zero (by omega)
     subst hH0
-    refine ⟨d + (7 - (w0 + d) % 7) % 7, by omega, by omega, ?_⟩
-    have hm : (w0 + (d + (7 - (w0 + d) % 7) % 7)) % 7 = 0 := by omega
-    simp [closed, hm]
+    obtain ⟨x, h1, h2, hm⟩ := monday d
+    exact ⟨x, h1, h2, by simp [closed, hm]⟩
   | succ n ih =>
     intro H hH d
-    let x0 := d + (7 - (w0 + d) % 7) % 7
-    have hm : (w0 + x0) % 7 = 0 := by omega
+    obtain ⟨x0, h1, h2, hm⟩ := monday d
     by_cases hx : x0 ∈ H
     · have hlen : (H.erase x0).length ≤ n := by
         rw [List.length_erase_of_mem hx]; omega
-      obtain ⟨y, hy1, hy2, hy3⟩ := ih (H.erase x0) hlen (d + 7)
+      obtain ⟨y, hy1, hy2, hy3⟩ := ih (H.erase x0) hlen (d.plus 7)
+      have hne : y ≠ x0 := fun h => by
+        subst h; exact absurd h2 (Nat.not_lt.mpr hy1)
+      simp only [Day.le_def, Day.lt_def, Day.plus] at *
       refine ⟨y, by omega, by omega, ?_⟩
-      have hne : y ≠ x0 := by omega
       have hiff : y ∈ H.erase x0 ↔ y ∈ H := List.mem_erase_of_ne hne
       simp only [closed, Bool.or_eq_false_iff] at hy3 ⊢
       simp_all
-    · refine ⟨x0, by omega, by omega, ?_⟩
-      simp [closed, hm, hx]
+    · refine ⟨x0, h1, ?_, by simp [closed, hm, hx]⟩
+      simp only [Day.lt_def, Day.plus] at *; omega
 
 /-- The deadline is never a Saturday, Sunday or legal holiday: the search in
 `deadline` always looks far enough, whatever the holiday list. -/
-theorem deadline_is_open (cal : Calendar) (adopted : Nat) :
-    closed cal (deadline cal adopted) = false := by
-  obtain ⟨x, h1, h2, h3⟩ := exists_open_day cal.weekdayOfDay0 cal.holidays.length
-    cal.holidays (Nat.le_refl _) (adopted + 30)
-  exact nextOpen_finds_open cal _ _ x h1 h2 h3
+theorem deadline_is_open (hol : List Day) (adopted : Day) :
+    closed hol (deadline hol adopted) = false := by
+  obtain ⟨x, h1, h2, h3⟩ := exists_open_day hol.length hol (Nat.le_refl _) (adopted.plus 30)
+  exact rollPast_finds_open _ _ _ x h1 h2 h3
 
 /-- The weekend-and-holiday rule only lengthens the period. -/
-theorem deadline_never_early (cal : Calendar) (adopted : Nat) :
-    adopted + 30 ≤ deadline cal adopted :=
-  nextOpen_ge _ _ _
+theorem deadline_never_early (hol : List Day) (adopted : Day) :
+    adopted.plus 30 ≤ deadline hol adopted :=
+  Day.le_rollPast _ _ _
 
 /-- If the 30th day is an ordinary working day, it is the deadline. -/
-theorem deadline_on_open_day (cal : Calendar) (adopted : Nat)
-    (h : closed cal (adopted + 30) = false) : deadline cal adopted = adopted + 30 := by
-  have hf : 7 * (cal.holidays.length + 1) = (7 * cal.holidays.length + 6) + 1 := by omega
-  simp only [deadline, hf, nextOpen, h]
+theorem deadline_on_open_day (hol : List Day) (adopted : Day)
+    (h : closed hol (adopted.plus 30) = false) : deadline hol adopted = adopted.plus 30 := by
+  have hf : 7 * (hol.length + 1) = (7 * hol.length + 6) + 1 := by omega
+  simp only [deadline, hf, Day.rollPast, h]
   rfl
 
 /-- Every day the extension passes over is a Saturday, Sunday or legal holiday:
 the extension is no longer than § 311.014(b) allows. -/
-theorem extension_only_over_closed_days (cal : Calendar) (adopted x : Nat)
-    (h1 : adopted + 30 ≤ x) (h2 : x < deadline cal adopted) : closed cal x = true :=
-  nextOpen_skips_closed _ _ _ _ h1 h2
+theorem extension_only_over_closed_days (hol : List Day) (adopted x : Day)
+    (h1 : adopted.plus 30 ≤ x) (h2 : x < deadline hol adopted) : closed hol x = true :=
+  Day.rollPast_skips_closed _ _ _ _ h1 h2
 
 /-! ### Worked cases -/
 
--- Day 0 is a Monday. Adopted on day 0, the 30th day is day 30, a Wednesday.
-example : deadline {} 0 = 30 := by decide
--- Adopted on day 3 (Thursday): the 30th day, day 33, is a Saturday; the deadline
--- moves to Monday, day 35.
-example : deadline {} 3 = 35 := by decide
--- The same with that Monday a legal holiday: Tuesday, day 36.
-example : deadline { holidays := [35] } 3 = 36 := by decide
+-- Adopted on Monday, 5 January 2026: the 30th day is Wednesday, 4 February.
+example : deadline [] (date 2026 1 5) = date 2026 2 4 := by decide
+-- Adopted on Thursday, 8 January: the 30th day, 7 February, is a Saturday; the deadline
+-- moves to Monday, 9 February.
+example : deadline [] (date 2026 1 8) = date 2026 2 9 := by decide
+-- The same with that Monday a legal holiday: Tuesday, 10 February.
+example : deadline [date 2026 2 9] (date 2026 1 8) = date 2026 2 10 := by decide
 -- Filed with the commission on time but recorded late in one of two counties.
-example : onTime {} 0 30 [29, 31] = false := by decide
-example : onTime {} 0 30 [29, 30] = true := by decide
+example : onTime [] (date 2026 1 5) (date 2026 2 4) [date 2026 2 3, date 2026 2 5] = false := by
+  decide
+example : onTime [] (date 2026 1 5) (date 2026 2 4) [date 2026 2 3, date 2026 2 4] = true := by
+  decide
 -- Owners of 51% of $10,000,000 of assessed value petition a debt-free MUD that
 -- does not tax; the board may divide it into two new districts.
 def petitionedMud : District :=

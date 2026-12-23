@@ -240,18 +240,13 @@ def established (avgReceipts sbaStandard : Nat) : Bool := sbaStandard ≤ avgRec
 example : established (averageReceipts 9 10 11) 10 = true := by decide
 
 /-- § 15-87(c): documents "not later than 20 business days following the date of
-mailing of the request". Business days on a Monday-first week, no holidays.
-Unlike `Common.businessDaysBetween`, days are bare numbers with day 0 a Monday
-(not `Day.weekday`), and no holidays are skipped. -/
-def businessDaysFromMonday0 (fromDay toDay : Nat) : Nat :=
-  ((List.range (toDay - fromDay)).filter fun i => (fromDay + i + 1) % 7 < 5).length
+mailing of the request". Monday to Friday; holidays are not skipped. -/
+def documentsTimely (mailedDay producedDay : Day) : Bool :=
+  mailedDay ≤ producedDay && businessDaysBetween noHolidays mailedDay producedDay ≤ 20
 
-/-- § 15-87(c): documents "not later than 20 business days following the date of mailing of the request". -/
-def documentsTimely (mailedDay producedDay : Nat) : Bool :=
-  mailedDay ≤ producedDay && businessDaysFromMonday0 mailedDay producedDay ≤ 20
-
-/-- Mailed Monday (day 0), the 20th business day is the Monday four weeks on. -/
-example : documentsTimely 0 28 = true ∧ documentsTimely 0 29 = false := by decide
+/-- Mailed Monday, March 2, 2026, the 20th business day is Monday, March 30, four weeks on. -/
+example : documentsTimely (date 2026 3 2) (date 2026 3 30) = true ∧
+    documentsTimely (date 2026 3 2) (date 2026 3 31) = false := by decide
 
 /-- § 15-88(c)–(d): an appeal or waiver request "no later than 60 days following
 the date of mailing of the notice"; after a notice that the classification

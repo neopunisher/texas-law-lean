@@ -9,10 +9,10 @@ namespace Cases.C1497480
 #date "the fraud claim accrued (September 1980)" (date 1980 9 17)
 
 def fraudCounterclaim : CP.CivilLimitations.Facts :=
-  { claim := { action := .fraud }, start := ⟨1980, 9, 17⟩ }
+  { claim := { action := .fraud }, start := date 1980 9 17 }
 
 /-- The original counterclaim, "in October 1983" (latest day). -/
-def counterclaimFiled : CP.CivilLimitations.Date := ⟨1983, 10, 31⟩
+def counterclaimFiled : Day := date 1983 10 31
 
 #rules fraudCounterclaim
 

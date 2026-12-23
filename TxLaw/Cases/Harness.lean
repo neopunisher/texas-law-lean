@@ -15,6 +15,8 @@ asks two things of them:
   value, so conflicts such as two grades applying show up. Optional arguments
   take their defaults. It also lists the
   block's open questions (`CaseLaw`), because some answers depend on them.
+  When the first fact is a plain `Day` or `Date`, name the block:
+  `#rules in GV.ComputationOfTime filed 30`.
 * `#rejected "label" : p` is the same for a result the court rejected (a
   reversed lower court, a party's reading): it agrees when `p` is false.
 * `#claim "label" : p` checks one statement about the case, such as what it was
@@ -170,25 +172,30 @@ def runsFor (n : Name) (vals : Array (Expr × Expr)) : MetaM (List Run) := do
       return cs.map fun c =>
         { label := lastString c, app := mkAppN f (args.set! i (mkConst c)), type := body }
 
-/-- The module that declares the head constant of `ty`. -/
-def moduleOfType (ty : Expr) : MetaM (Option (Name × Array Name)) := do
+/-- A module's name and its declarations, in source order. -/
+def moduleDecls (idx : ModuleIdx) : MetaM (Name × Array Name) := do
   let env ← getEnv
-  let some I := (← whnfR ty).getAppFn.constName? | return none
-  let some idx := env.getModuleIdxFor? I | return none
   let md := env.header.moduleData[idx.toNat]!
-  -- in source order
   let mut withLine : Array (Nat × Name) := #[]
   for n in md.constNames do
     let line := (← findDeclarationRanges? n).map (·.range.pos.line) |>.getD 0
     withLine := withLine.push (line, n)
   let sorted := withLine.qsort (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.toString < b.2.toString))
-  return some (env.header.moduleNames[idx.toNat]!, sorted.map (·.2))
+  return (env.header.moduleNames[idx.toNat]!, sorted.map (·.2))
+
+/-- The module that declares the head constant of `ty`. -/
+def moduleOfType (ty : Expr) : MetaM (Option (Name × Array Name)) := do
+  let some I := (← whnfR ty).getAppFn.constName? | return none
+  let some idx := (← getEnv).getModuleIdxFor? I | return none
+  return some (← moduleDecls idx)
 
 /-! ## `#rules` -/
 
 /-- `#rules v₁ v₂ ...`: run every definition of the block that defines the type
-of `v₁` that the values can be given to. -/
-syntax (name := rulesCmd) "#rules " (ppSpace colGt term:max)+ : command
+of `v₁` that the values can be given to. `#rules in GV.ComputationOfTime v₁ ...`
+names the block (the module, without `TxLaw.Rules`), for a case whose first value
+is a plain `Day` or `Date`, which no one block defines. -/
+syntax (name := rulesCmd) "#rules " ("in " ident)? (ppSpace colGt term:max)+ : command
 
 /-- Runs the open questions of a block: every `OpenQuestion` it declares. -/
 def openQuestions (consts : Array Name) : MetaM (Array Json) := do
@@ -212,7 +219,8 @@ def invalidations (consts : Array Name) : MetaM (Array Json) := do
   return out
 
 @[command_elab rulesCmd] def elabRules : CommandElab := fun stx => do
-  let terms := stx[1].getArgs
+  let block := stx[1][1]
+  let terms := stx[2].getArgs
   liftTermElabM do
     let mut vals : Array (Expr × Expr) := #[]
     let mut facts : Array Json := #[]
@@ -225,9 +233,16 @@ def invalidations (consts : Array Name) : MetaM (Array Json) := do
       let shown ← try showValue e catch _ => pure "(no Repr)"
       facts := facts.push (Json.mkObj
         [("term", toString t.prettyPrint), ("type", toString (← ppExpr ty)), ("value", shown)])
-    let some (mod, consts) ← moduleOfType vals[0]!.2
-      | throwError "#rules: cannot tell which rules block defines {← ppExpr vals[0]!.2}"
     let env ← getEnv
+    let (mod, consts) ← if block.isIdent then
+        let m := `TxLaw.Rules ++ block.getId
+        let some idx := env.getModuleIdx? m
+          | throwErrorAt block "#rules: {m} is not a module this case imports"
+        moduleDecls idx
+      else
+        let some found ← moduleOfType vals[0]!.2
+          | throwError "#rules: cannot tell which rules block defines {← ppExpr vals[0]!.2}"
+        pure found
     let mut rows : Array Json := #[]
     let mut text := s!"Rules in {mod}, run on this case:\n"
     for n in consts do

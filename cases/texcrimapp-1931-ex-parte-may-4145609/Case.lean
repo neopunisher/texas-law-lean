@@ -10,7 +10,7 @@ open TxLaw.Rules.CN.LegislativeVoteThresholds
 
 #date "May was arrested" (date 1931 6 22)
 
-def adjourned : Nat := day 1931 5 23
+def adjourned : Day := date 1931 5 23
 
 /-- Record vote short of two-thirds of the members elected (count illustrative). -/
 def house : Vote := { members := 150, present := 150, yeas := 99, yeasAndNays := true }
@@ -23,6 +23,6 @@ def senate : Vote := { members := 31, present := 31, yeas := 31, yeasAndNays := 
   art3_39vote house senate = false
 
 #claim "The act was not yet in force on 22 June 1931" :
-  art3_39 false adjourned (some (day 1931 5 23)) house senate (day 1931 6 22) = false
+  art3_39 false adjourned (some (date 1931 5 23)) house senate (date 1931 6 22) = false
 
 end Cases.C4145609

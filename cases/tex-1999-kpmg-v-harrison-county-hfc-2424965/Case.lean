@@ -9,9 +9,9 @@ namespace Cases.C2424965
 #date "the latest accrual day (HCH's suit against the trustee)" (date 1993 2 1)
 
 def negligence : CP.CivilLimitations.Facts :=
-  { claim := { action := .trespassInjuryToProperty }, start := ⟨1993, 2, 1⟩ }
+  { claim := { action := .trespassInjuryToProperty }, start := date 1993 2 1 }
 
-def filed : CP.CivilLimitations.Date := ⟨1995, 7, 14⟩
+def filed : Day := date 1995 7 14
 
 #rules negligence
 

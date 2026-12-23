@@ -7,8 +7,8 @@ The Code Construction Act's three rules for counting time, with the two
 definitions of § 311.005 that feed them. Written from the official text as
 downloaded (current through the 89th Legislature, 2025), in three passes:
 
-1. **Types** – days are `Day`s from `TxLaw.Rules.Core`; a calendar date with
-   its year, month and day visible, which (c) needs; which date follows which.
+1. **Types** – Core's: a `Day`, and a `Date` with its year, month and day
+   visible, which (c)'s "same numerical day in the concluding month" needs.
 2. **The text, clause by clause** – § 311.014(a), (b), (c) and § 311.005(10),
    (12), each as its own definition named after its subdivision.
 3. **Statements and proofs** – what follows from the text as written.
@@ -51,45 +51,10 @@ This is a reading aid, not legal advice.
 
 namespace TxLaw.Rules.GV.ComputationOfTime
 
-/-! ## 1. Types -/
+/-! ## 1. Types
 
-/-- A calendar date. § 311.014(c) speaks of "the same numerical day in the
-concluding month", so months and days of the month have to be visible, which
-they are not in a `Day`. The statements about (c) below are about these
-fields; `Date.serial` gives the `Day`. -/
-structure Date where
-  /-- Year, Gregorian calendar; 1 or later. -/
-  year : Nat
-  /-- Month, 1 (January) to 12 (December). -/
-  month : Nat
-  /-- "the day of the month", (c): 1 to 31. -/
-  day : Nat
-  deriving DecidableEq, Repr
-
-/-- A date that exists on the calendar. `daysInMonth` (leap years included) is
-not in the Texas text; (c) presupposes it when it asks whether "there are not
-that many days in the concluding month". -/
-def Date.valid (d : Date) : Bool :=
-  1 ≤ d.year && 1 ≤ d.month && d.month ≤ 12 && 1 ≤ d.day && d.day ≤ daysInMonth d.year d.month
-
-/-- The `Day` of a date. `serial_next` proves that the day after a date is the
-next `Day`. -/
-def Date.serial (d : Date) : Day := date d.year d.month d.day
-
-/-- The day after a date. -/
-def Date.next (d : Date) : Date :=
-  if d.day < daysInMonth d.year d.month then { d with day := d.day + 1 }
-  else if d.month < 12 then { d with month := d.month + 1, day := 1 }
-  else { year := d.year + 1, month := 1, day := 1 }
-
-/-- The date `n` calendar days after a date, one `next` at a time. -/
-def Date.after (d : Date) : Nat → Date
-  | 0 => d
-  | n + 1 => d.next.after n
-
-/-- A date's place in calendar order: later dates have larger values. Used only
-to say "not earlier" about two dates. -/
-def Date.ord (d : Date) : Nat := (d.year * 12 + d.month) * 32 + d.day
+Core's `Day` and `Date`. `Date.toDay_next` proves that the day after a date is
+the next `Day`, so counting on one is counting on the other. -/
 
 /-! ## 2. The text, clause by clause
 
@@ -138,15 +103,12 @@ period ends on the last day of that month."
 
 **A choice:** the text does not define "the concluding month". It is taken to
 be the month `months` months after the month of `start`, because that is the
-month reached by counting `months` months from the starting month. On `Day`s
-this is Core's `plusMonths`; it is written out here on year, month and day
-because the statements below are about them. -/
-def c (start : Date) (months : Nat) : Date :=
-  let k := start.year * 12 + (start.month - 1) + months
-  { year := k / 12, month := k % 12 + 1, day := min start.day (daysInMonth (k / 12) (k % 12 + 1)) }
+month reached by counting `months` months from the starting month. Core's
+`Date.plusMonths` computes this; on `Day`s it is `plusMonths`. -/
+def c (start : Date) (months : Nat) : Date := start.plusMonths months
 
-example : (c ⟨2027, 1, 31⟩ 1).serial = plusMonths (date 2027 1 31) 1 ∧
-    (c ⟨2028, 2, 29⟩ 12).serial = plusYears (date 2028 2 29) 1 := by decide
+example : (c ⟨2027, 1, 31⟩ 1).toDay = plusMonths (date 2027 1 31) 1 ∧
+    (c ⟨2028, 2, 29⟩ 12).toDay = plusYears (date 2028 2 29) 1 := by decide
 
 /-- A period of weeks, by (a) through § 311.005(10). **A choice:** § 311.014
 has no rule for weeks by name; seven "consecutive days" each are counted as a
@@ -170,12 +132,12 @@ caller-supplied `holiday` closes 14 days in a row (`b_finds`: if a qualifying
 day lies within the 14, it is found). The longest closed run in the worked
 cases below, Thanksgiving through Sunday under § 662.021, is four days. -/
 def daysDeadline (holiday : Holidays) (first : Date) (n : Nat) : Option Day :=
-  b holiday (a first.serial n) 14
+  b holiday (a first.toDay n) 14
 
 /-- (c) then (b): the last day of a period of `n` months from `start`. (b)
 speaks of "the last day of any period", so it reaches periods of months too. -/
 def monthsDeadline (holiday : Holidays) (start : Date) (n : Nat) : Option Day :=
-  b holiday (c start n).serial 14
+  b holiday (c start n).toDay 14
 
 /-! ## 3. Statements and proofs -/
 
@@ -190,99 +152,23 @@ def cites : List (Code × String) :=
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
 
-/-! ### The calendar underneath -/
-
-theorem daysIn_bounds (y m : Nat) : 28 ≤ daysInMonth y m ∧ daysInMonth y m ≤ 31 := by
-  unfold daysInMonth
-  repeat' split
-  all_goals omega
-
 /-- Two `Day`s with the same number are the same day. -/
 theorem Day.eq_of_n {a b : Day} (h : a.n = b.n) : a = b := by
   cases a; cases b; simp_all
 
-/-- Core's `date` as one formula in the year (counted from March), without its
-400-year eras. -/
-theorem date_n (y m d : Nat) :
-    (date y m d).n =
-      365 * (if m ≤ 2 then y - 1 else y) + (if m ≤ 2 then y - 1 else y) / 4
-        - (if m ≤ 2 then y - 1 else y) / 100 + (if m ≤ 2 then y - 1 else y) / 400
-        + ((153 * ((m + 9) % 12) + 2) / 5 + d - 1) := by
-  simp only [date]
-  generalize (if m ≤ 2 then y - 1 else y) = y'
-  omega
-
-/-- From the last day of February to 1 March, leap year or not. -/
-theorem feb_to_march (y : Nat) (hy : 1 ≤ y) :
-    Date.serial ⟨y, 3, 1⟩ = (Date.serial ⟨y, 2, daysInMonth y 2⟩).plus 1 := by
-  apply Day.eq_of_n
-  have h4 : y / 4 = (y - 1) / 4 + (if y % 4 = 0 then 1 else 0) := by split <;> omega
-  have h100 : y / 100 = (y - 1) / 100 + (if y % 100 = 0 then 1 else 0) := by split <;> omega
-  have h400 : y / 400 = (y - 1) / 400 + (if y % 400 = 0 then 1 else 0) := by split <;> omega
-  have a1 : y % 400 = 0 → y % 100 = 0 := by omega
-  have a2 : y % 100 = 0 → y % 4 = 0 := by omega
-  have b1 : (y - 1) / 100 ≤ (y - 1) / 4 := by omega
-  simp only [Date.serial, Day.plus, date_n, daysInMonth, isLeapYear]
-  simp
-  rw [h4, h100, h400]
-  generalize (y - 1) / 4 = q4 at *
-  generalize (y - 1) / 100 = q100 at *
-  generalize (y - 1) / 400 = q400 at *
-  by_cases c4 : y % 4 = 0 <;> by_cases c100 : y % 100 = 0 <;> by_cases c400 : y % 400 = 0 <;>
-    simp_all <;> omega
-
-/-- `Day`s follow the calendar: the day after any date is the next `Day`,
-across month ends, year ends and leap days. -/
-theorem serial_next (d : Date) (h : d.valid = true) : d.next.serial = d.serial.plus 1 := by
-  obtain ⟨y, m, dd⟩ := d
-  simp [Date.valid] at h
-  simp only [Date.next]
-  split
-  · apply Day.eq_of_n
-    simp only [Date.serial, Day.plus, date_n]
-    omega
-  · next hlt =>
-    have hdd : dd = daysInMonth y m := by omega
-    subst hdd
-    have hm : m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 ∨ m = 5 ∨ m = 6 ∨ m = 7 ∨ m = 8 ∨ m = 9 ∨ m = 10
-        ∨ m = 11 ∨ m = 12 := by omega
-    rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    case inr.inl => simpa using feb_to_march y h.1.1.1.1
-    all_goals apply Day.eq_of_n
-    all_goals simp [Date.serial, Day.plus, date_n, daysInMonth]
-    all_goals omega
-
 -- 1 January 1970 was a Thursday (`3`), as Core's `Day.weekday` has it.
-example : (Date.serial ⟨1970, 1, 1⟩).weekday = 3 := by decide
+example : (Date.toDay ⟨1970, 1, 1⟩).weekday = 3 := by decide
 
 /-! ### (a): days -/
-
-/-- The day after a real date is a real date. -/
-theorem next_valid (d : Date) (h : d.valid = true) : d.next.valid = true := by
-  obtain ⟨y, m, dd⟩ := d
-  have hb := daysIn_bounds y m
-  have hb1 := daysIn_bounds y (m + 1)
-  have hb2 := daysIn_bounds (y + 1) 1
-  simp [Date.valid] at h
-  simp only [Date.next]
-  split
-  · simp [Date.valid]; omega
-  · split
-    · simp [Date.valid]; omega
-    · simp [Date.valid]; omega
 
 /-- (a) on the calendar: a period of `n` days counted from a real date ends on
 the date reached by stepping forward one calendar day `n` times. The starting
 date is the excluded "first day"; the `n`th step is the included last day. A
-one-day period from a date ends on the next date. -/
-theorem a_counts_calendar_days (n : Nat) : ∀ (d : Date), d.valid = true →
-    a d.serial n = (d.after n).serial := by
-  induction n with
-  | zero => intro d _; simp [a, Date.after, Day.plus]
-  | succ n ih =>
-    intro d h
-    rw [Date.after, ← ih d.next (next_valid d h), serial_next d h]
-    exact Day.eq_of_n (by simp only [a, Day.plus]; omega)
+one-day period from a date ends on the next date. (`numbered`: from 1 March of
+year 0, where `Day`s begin.) -/
+theorem a_counts_calendar_days (n : Nat) (d : Date) (h : d.valid = true) (hn : d.numbered) :
+    a d.toDay n = (d.plusDays n).toDay :=
+  (Date.plusDays_spec h hn n).2.2.symm
 
 /-- § 311.005(10) with (a): a period of whole weeks ends on the weekday it
 began on. -/
@@ -406,52 +292,36 @@ theorem legal_holiday_is_defined_elsewhere :
 
 /-! ### (c): months, and years as twelve of them -/
 
-/-- (c) always names a real date. -/
-theorem c_valid (start : Date) (n : Nat) (h : start.valid = true) : (c start n).valid = true := by
-  have valid_iff : ∀ d : Date, d.valid = true ↔
-      1 ≤ d.year ∧ 1 ≤ d.month ∧ d.month ≤ 12 ∧ 1 ≤ d.day ∧ d.day ≤ daysInMonth d.year d.month := by
-    intro d
-    simp [Date.valid, and_assoc]
-  rw [valid_iff] at h ⊢
-  have hb := daysIn_bounds (c start n).year (c start n).month
-  simp only [c] at hb ⊢
-  omega
+/-- (c) always names a real date, in no earlier year. -/
+theorem c_valid (start : Date) (n : Nat) (h : start.valid = true) :
+    (c start n).valid = true ∧ start.year ≤ (c start n).year := by
+  refine ⟨Date.plusMonths_valid n ((Date.valid_iff start).mp h).2.2.1, ?_⟩
+  simp only [c, Date.plusMonths, Date.monthIndex]; omega
 
 /-- Counting from the 31st always ends on the last day of the concluding
 month, whichever month that is. -/
 theorem c_from_the_31st_ends_on_the_last_day (start : Date) (n : Nat) (h : start.day = 31) :
     (c start n).day = daysInMonth (c start n).year (c start n).month := by
-  have hb := daysIn_bounds ((start.year * 12 + (start.month - 1) + n) / 12)
+  have hb := daysInMonth_bounds ((start.year * 12 + (start.month - 1) + n) / 12)
     ((start.year * 12 + (start.month - 1) + n) % 12 + 1)
-  simp only [c, h]
+  simp only [c, Date.plusMonths, Date.monthIndex, h]
   omega
 
 /-- Counting from the 28th or earlier always ends on the same numerical day:
 every month has that many days. -/
 theorem c_same_numerical_day (start : Date) (n : Nat) (h : start.day ≤ 28) :
     (c start n).day = start.day := by
-  have hb := daysIn_bounds ((start.year * 12 + (start.month - 1) + n) / 12)
+  have hb := daysInMonth_bounds ((start.year * 12 + (start.month - 1) + n) / 12)
     ((start.year * 12 + (start.month - 1) + n) % 12 + 1)
-  simp only [c]
+  simp only [c, Date.plusMonths, Date.monthIndex]
   omega
 
 /-- A later starting day never gives an earlier end, for the same number of months. -/
 theorem c_later_start_never_ends_earlier (s₁ s₂ : Date) (n : Nat) (h₁ : s₁.valid = true)
-    (h₂ : s₂.valid = true) (h : s₁.ord ≤ s₂.ord) : (c s₁ n).ord ≤ (c s₂ n).ord := by
-  obtain ⟨y₁, m₁, d₁⟩ := s₁
-  obtain ⟨y₂, m₂, d₂⟩ := s₂
-  simp [Date.valid] at h₁ h₂
-  have hb₁ := daysIn_bounds y₁ m₁
-  have hb₂ := daysIn_bounds y₂ m₂
-  have hc₁ := daysIn_bounds ((y₁ * 12 + (m₁ - 1) + n) / 12) ((y₁ * 12 + (m₁ - 1) + n) % 12 + 1)
-  have hc₂ := daysIn_bounds ((y₂ * 12 + (m₂ - 1) + n) / 12) ((y₂ * 12 + (m₂ - 1) + n) % 12 + 1)
-  simp only [Date.ord, c] at *
-  by_cases hsame : y₁ * 12 + m₁ = y₂ * 12 + m₂
-  · have hy : y₁ = y₂ := by omega
-    have hm : m₁ = m₂ := by omega
-    subst hy hm
-    omega
-  · omega
+    (h₂ : s₂.valid = true) (h : s₁ ≤ s₂) : c s₁ n ≤ c s₂ n := by
+  have v₁ := (Date.valid_iff s₁).mp h₁
+  have v₂ := (Date.valid_iff s₂).mp h₂
+  exact Date.plusMonths_mono ⟨v₁.1, v₁.2.1⟩ ⟨v₂.1, v₂.2.1⟩ (Nat.le_refl n) h
 
 /-- A consequence of (c): counting months is not additive. Two months counted
 from 31 January 2027 end on 31 March; one month from 31 January ends on
@@ -472,8 +342,8 @@ theorem months_staged_differ_by_at_most_three (s : Date) (m n : Nat) (h : s.day 
   simp only at h
   have hk : (y * 12 + (mo - 1) + m) / 12 * 12 + ((y * 12 + (mo - 1) + m) % 12 + 1 - 1) + n
       = y * 12 + (mo - 1) + (m + n) := by omega
-  have hb := daysIn_bounds ((y * 12 + (mo - 1) + m) / 12) ((y * 12 + (mo - 1) + m) % 12 + 1)
-  simp only [c, hk]
+  have hb := daysInMonth_bounds ((y * 12 + (mo - 1) + m) / 12) ((y * 12 + (mo - 1) + m) % 12 + 1)
+  simp only [c, Date.plusMonths, Date.monthIndex, hk]
   refine ⟨trivial, trivial, ?_, ?_⟩ <;> omega
 
 /-- Four different starting days, one last day: one month from 28, 29, 30 or
@@ -487,10 +357,10 @@ theorem years_end_on_the_same_date (start : Date) (n : Nat) (h : start.valid = t
     (hleap : ¬ (start.month = 2 ∧ start.day = 29)) :
     yearsEnd start n = { start with year := start.year + n } := by
   obtain ⟨y, m, d⟩ := start
-  simp [Date.valid] at h
+  simp only [Date.valid_iff] at h
   have hy : (y * 12 + (m - 1) + 12 * n) / 12 = y + n := by omega
   have hm : (y * 12 + (m - 1) + 12 * n) % 12 + 1 = m := by omega
-  have hb := daysIn_bounds (y + n) m
+  have hb := daysInMonth_bounds (y + n) m
   have hd : min d (daysInMonth (y + n) m) = d := by
     by_cases h2 : m = 2
     · subst h2
@@ -499,7 +369,7 @@ theorem years_end_on_the_same_date (start : Date) (n : Nat) (h : start.valid = t
       omega
     · have : daysInMonth (y + n) m = daysInMonth y m := by simp [daysInMonth, h2]
       omega
-  simp only [yearsEnd, c, def12, hy, hm, hd]
+  simp only [yearsEnd, c, Date.plusMonths, Date.monthIndex, def12, hy, hm, hd]
 
 /-- The exception: a year from 29 February 2028 ends on 28 February 2029.
 And, as `months_not_additive` shows for months, years counted through (c) are

@@ -21,7 +21,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2019-01-22 and not accounted for: 2019-09-01 H.B. 2730: CP 27.003, CP 27.005, CP 27.009
   — other cited sections amended since: 2019-09-01 H.B. 2730: CP 27.006, CP 27.010; 2021-09-01 H.B. 3607: CP 27.010; 2023-09-01 H.B. 527: CP 27.010
 - ◌ stale, holds under today's text: § 311.014(a)–(b): the 60th day (Saturday 23 March 2019) rolls to Monday 25 March  
-  `GV.ComputationOfTime.daysDeadline (fun x => false) amendedServed 60 = some motionFiled.serial`
+  `GV.ComputationOfTime.daysDeadline (fun x => false) amendedServed 60 = some motionFiled.toDay`
   — amended since 2019-01-22 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 2023-09-01 S.B. 1727: GV 662.005; 2023-09-01 S.B. 2214: GV 662.005; 2025-01-01 H.B. 4504: GV 662.005; 2025-09-01 H.B. 1620: GV 662.005
 
@@ -80,16 +80,12 @@ Open questions these results assume an answer to:
 Facts as formalized:
 
 ```lean
--- amendedServed : GV.ComputationOfTime.Date
+-- amendedServed : Date
 { year := 2019, month := 1, day := 22 }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `ComputationOfTime.Date.valid` | `true` | A date that exists on the calendar. `daysInMonth` (leap years included) is not in the Texas text; (c) presupposes it when it asks whether "there are not that many days in the concluding month". |
-| `ComputationOfTime.Date.serial` | `date 2019 1 22` | The `Day` of a date. `serial_next` proves that the day after a date is the next `Day`. |
-| `ComputationOfTime.Date.next` | `{ year := 2019, month := 1, day := 23 }` | The day after a date. |
-| `ComputationOfTime.Date.ord` | `775350` | A date's place in calendar order: later dates have larger values. Used only to say "not earlier" about two dates. |
 
 **Amended since 2019-01-22** (the amended petition (the new legal action) was served); rows that take no date read today's text: 2023-09-01 S.B. 1727: GV 662.005; 2023-09-01 S.B. 2214: GV 662.005; 2025-01-01 H.B. 4504: GV 662.005; 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 1620: GV 662.005
 

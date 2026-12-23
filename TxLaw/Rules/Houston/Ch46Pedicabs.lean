@@ -102,11 +102,12 @@ def permitQualified (a : PermitApplicant) : Bool :=
 /-- § 46-143: no pedicab on an airport terminal complex without "an airport use permit". -/
 def airportOk (atAirport airportPermit : Bool) : Bool := !atAirport || airportPermit
 
-/-- § 46-153(b): the annual fee paid "on or before February 1". Day of the year, 1 January = 1. -/
-def feeOnTime (dayOfYear : Nat) : Bool := dayOfYear ≤ 32
+/-- § 46-153(b): the annual fee paid "on or before February 1". The fee for `year`,
+paid on `paid`. -/
+def feeOnTime (year : Nat) (paid : Day) : Bool := paid ≤ date year 2 1
 
 /-- § 46-161(b): inspected "before February 1 of each year". -/
-def inspectionOnTime (dayOfYear : Nat) : Bool := dayOfYear < 32
+def inspectionOnTime (year : Nat) (inspected : Day) : Bool := inspected < date year 2 1
 
 /-- § 46-161(a): "thoroughly cleaned and disinfected at least once in each
 24-hour period"; hours since the last cleaning. -/
@@ -275,8 +276,11 @@ theorem toddlers_uncounted : overCapacity 2 [30, 31, 2, 3, 4] = false ∧
 /-- But § 46-172 still needs a belt for each of the five, or one continuous belt. -/
 example : beltsOk 5 2 false = false ∧ beltsOk 5 2 true = true := by decide
 
-/-- Paid and inspected on February 1 (day 32): the fee is on time, the inspection late. -/
-theorem february_first_split : feeOnTime 32 = true ∧ inspectionOnTime 32 = false := by decide
+/-- Paid and inspected on February 1 of any year: the fee is on time, the inspection late. -/
+theorem february_first_split (y : Nat) : feeOnTime y (date y 2 1) = true ∧
+    inspectionOnTime y (date y 2 1) = false := by
+  simp only [feeOnTime, inspectionOnTime, decide_eq_true_eq, decide_eq_false_iff_not]
+  exact ⟨Nat.le_refl _, Nat.lt_irrefl _⟩
 
 /-- A 35 mph street is open to pedicabs; a 40 mph street only to cross. -/
 theorem thirty_five_open :
