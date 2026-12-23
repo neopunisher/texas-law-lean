@@ -48,6 +48,7 @@ import TxLaw.Rules.CP.SupersedeasSecurityCap
 import TxLaw.Rules.CP.TcpaMotionTimeline
 import TxLaw.Rules.CP.TcpaProtectedActivity
 import TxLaw.Rules.CP.TheftLiabilityAct
+import TxLaw.Rules.CP.TortClaimsNoticeAndCaps
 import TxLaw.Rules.CR.AppealsArrestAndStrikes
 import TxLaw.Rules.CR.CapitalSentencing
 import TxLaw.Rules.CR.CommunitySupervisionPeriods
@@ -292,9 +293,11 @@ import TxLaw.Rules.PE.Escape
 import TxLaw.Rules.PE.EvadingArrest
 import TxLaw.Rules.PE.FailureToIdentify
 import TxLaw.Rules.PE.FalseReport
+import TxLaw.Rules.PE.Harassment
 import TxLaw.Rules.PE.HinderingApprehension
 import TxLaw.Rules.PE.IdentityAndCardFraud
 import TxLaw.Rules.PE.InsanityDefense
+import TxLaw.Rules.PE.InterferenceWithDuties
 import TxLaw.Rules.PE.MoneyLaundering
 import TxLaw.Rules.PE.ProstitutionGrading
 import TxLaw.Rules.PE.PublicIntoxication
@@ -304,6 +307,7 @@ import TxLaw.Rules.PE.RobberyAndBurglary
 import TxLaw.Rules.PE.SelfDefense
 import TxLaw.Rules.PE.SexualOffenses
 import TxLaw.Rules.PE.TamperingWithEvidence
+import TxLaw.Rules.PE.TerroristicThreat
 import TxLaw.Rules.PE.TheftOfServiceAndMisapplication
 import TxLaw.Rules.PE.UnlawfulCarryingWeapons
 import TxLaw.Rules.PE.UnlawfulRestraint

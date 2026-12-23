@@ -12,7 +12,7 @@ leaves out firing on a public road, which is only (a)(9), a Class C misdemeanor
 meets both.
 
 **Modelled.** (a)(1)–(11), (a-1), (b), (d), (e), (e-1), (f), (g) and the noise
-presumption in (c)(2).
+presumption in (c)(2); the repeat rule of § 12.43(c).
 
 **Not modelled.** Whether words tend to incite, an odor is noxious, noise is
 unreasonable, a display is calculated to alarm (findings); (c)(1) on where an
@@ -72,6 +72,11 @@ structure Facts where
   fearOfWildAnimal : Bool := false
   /-- A Parks and Wildlife employee acting within authority. (e-1) -/
   parksAndWildlifeDuty : Bool := false
+  /-- The day of the offense. -/
+  on : Day := date 2026 1 1
+  /-- The days of the earlier offenses under § 42.01 or § 49.02 of which the
+  person "has been before convicted". § 12.43(c) -/
+  priorOffenseDays : List Day := []
   deriving DecidableEq, Repr
 
 /-- (c)(2): noise "is presumed to be unreasonable" if it "exceeds a decibel level
@@ -111,15 +116,26 @@ def excepted (f : Facts) (n : Nat) : Bool :=
 def defended (f : Facts) (n : Nat) : Bool :=
   (n == 4 && f.significantProvocation) || ((n == 7 || n == 9) && f.fearOfWildAnimal)
 
+/-- § 12.43(c): convicted "three times" before, "and each prior offense was
+committed in the 24 months preceding" this one. -/
+def repeatOffender (f : Facts) : Bool :=
+  decide (3 ≤ (f.priorOffenseDays.filter fun d =>
+    decide (d < f.on) && decide (f.on ≤ plusMonths d 24)).length)
+
 /-- (d): Class C "unless committed under Subsection (a)(7) or (a)(8)". -/
-def grade (n : Nat) : Grade := if n == 7 || n == 8 then .classB else .classC
+def baseGrade (n : Nat) : Grade := if n == 7 || n == 8 then .classB else .classC
+
+/-- The range of punishment: § 12.43(c) gives a repeat offender's Class C offense
+a fine to $2,000 and confinement to 180 days, which is Class B's range. -/
+def grade (f : Facts) (n : Nat) : Grade :=
+  if baseGrade n == .classC && repeatOffender f then .classB else baseGrade n
 
 /-- (a): every subdivision the facts make out that no exception or defense
 answers, with its grade. -/
 def offenses (f : Facts) : List (Nat × Grade) :=
   if f.mental.proves .knowing then
     ((f.conduct.flatMap (subdivisionsOf f)).filter fun n => !excepted f n && !defended f n).map
-      fun n => (n, grade n)
+      fun n => (n, grade f n)
   else []
 
 /-! ## Statements and proofs -/
@@ -127,7 +143,7 @@ def offenses (f : Facts) : List (Nat × Grade) :=
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.PE, "42.01"), (.PE, "1.07"), (.PE, "2.05"), (.PE, "46.02"), (.PE, "22.05"),
-   (.PE, "12.22"), (.PE, "12.23")]
+   (.PE, "12.22"), (.PE, "12.23"), (.PE, "12.43")]
 
 #guard citesExist cites
 
@@ -143,6 +159,11 @@ theorem provocation_only_for_a4 (f : Facts) (n : Nat) (h : n ≠ 4) (x : Bool) :
   simp [defended, h4]
 
 example : offenses { conduct := [.language true] } = [(1, .classC)] := by decide
+/-- A fourth fight within two years is punished in Class B's range. -/
+example : offenses {
+    conduct := [.fight], on := date 2026 6 1,
+    priorOffenseDays := [date 2025 1 1, date 2025 6 1, date 2026 1 1] } = [(6, .classB)] := by
+  decide
 /-- Profanity that incites nothing is not an offense. -/
 example : offenses { conduct := [.language false] } = [] := by decide
 example : offenses {

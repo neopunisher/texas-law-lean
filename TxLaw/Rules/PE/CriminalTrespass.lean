@@ -16,7 +16,9 @@ possess a firearm (`hotel_defense_asks_no_eligibility`).
 
 **Modelled.** (a), with the mental state § 6.02(c) supplies; the kinds of
 "notice" in (b)(2), with the paint marks; (d), (d-2) and (d-3); the defenses in
-(e)–(g); (h) and (i). Offenses on or after January 1, 2025.
+(e)–(g); (h) and (i); the increases of § 12.50 (disaster or evacuation area) and
+§ 12.501 (retaliation against a public servant). Offenses on or after January 1,
+2025.
 
 **Not modelled.** Who has apparent authority; whether a sign is reasonably
 likely to be noticed, a fence obviously designed, or a facility one of (b)(7)'s
@@ -187,6 +189,14 @@ structure Facts where
   railwayLaborAct : Bool := false
   /-- "a peace officer ... or a special investigator". (i)(2) -/
   peaceOfficer : Bool := false
+  -- increases
+  /-- In a declared disaster area or one under an emergency evacuation order.
+  § 12.50(a) -/
+  inDisasterOrEvacuationArea : Bool := false
+  /-- Against a known public servant or family member, or on property the actor
+  knows is a public servant's, "in retaliation for or on account of the service
+  or status". § 12.501(b) -/
+  retaliationForPublicService : Bool := false
   deriving DecidableEq, Repr
 
 /-- What the actor carried that a ban reaches. -/
@@ -232,19 +242,36 @@ structure Penalty where
   grade : Grade
   /-- The most the fine may be, in dollars. -/
   maxFineDollars : Nat
+  /-- The least days of confinement, where an increase sets one. -/
+  minJailDays : Nat := 0
   deriving DecidableEq, Repr
 
-private def ofGrade (g : Grade) : Penalty := ⟨g, maxFine g⟩
+private def ofGrade (g : Grade) : Penalty := { grade := g, maxFineDollars := maxFine g }
 
 /-- (d), "Subject to Subsection (d-3)". -/
-def penalty (f : Facts) : Penalty :=
+def basePenalty (f : Facts) : Penalty :=
   if weaponBanOnly f then
-    if f.toldInPersonThenStayed then ofGrade .classA else ⟨.classC, 200⟩
+    if f.toldInPersonThenStayed then ofGrade .classA
+    else { grade := .classC, maxFineDollars := 200 }
   else if f.inCourseOfSmuggling then ofGrade .third
   else if classAGround f then ofGrade .classA
   else if f.agriculturalWithin100FeetOfBoundary || f.residentialWithin100FeetOfProtectedWater then
     ofGrade .classC
   else ofGrade .classB
+
+/-- One increase under § 12.50 or § 12.501: "the punishment prescribed for the
+next higher category of offense". **A choice:** a Class A offense instead gets
+the 180-day minimum of §§ 12.50(c), 12.501(d) and stays Class A; see
+`CaseLaw.classAIncrease`. -/
+def increase (applies : Bool) (p : Penalty) : Penalty :=
+  if !applies then p
+  else if p.grade == .classA then { p with minJailDays := 180 }
+  else { ofGrade p.grade.next with minJailDays := p.minJailDays }
+
+/-- The penalty with the increases. **A choice:** where both apply, each is made;
+see `CaseLaw.bothIncreases`. -/
+def penalty (f : Facts) : Penalty :=
+  increase f.retaliationForPublicService (increase f.inDisasterOrEvacuationArea (basePenalty f))
 
 /-- (e)(1)–(3). -/
 def defenseE (f : Facts) : Bool :=
@@ -288,15 +315,19 @@ def result (f : Facts) : Result :=
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.PE, "30.05"), (.PE, "1.07"), (.PE, "20.05"), (.PE, "30.06"), (.PE, "30.07"), (.PE, "6.02"),
-   (.PE, "12.21"), (.PE, "12.22"), (.PE, "12.23"), (.PE, "12.34")]
+   (.PE, "12.21"), (.PE, "12.22"), (.PE, "12.23"), (.PE, "12.33"), (.PE, "12.34"),
+   (.PE, "12.50"), (.PE, "12.501")]
 
 #guard citesExist cites
 
-/-- **Where only weapons were forbidden**, the offense is at most Class A, and is
-that only for staying after being told in person, whatever else is true. -/
-theorem weapon_ban_only (f : Facts) (h : weaponBanOnly f = true) :
-    penalty f = if f.toldInPersonThenStayed then ⟨.classA, 4000⟩ else ⟨.classC, 200⟩ := by
-  simp [penalty, h, ofGrade, maxFine]
+/-- **Where only weapons were forbidden**, and neither increase applies, the
+offense is Class A only for staying after being told in person, and otherwise
+Class C with a $200 cap, whatever else is true. -/
+theorem weapon_ban_only (f : Facts) (h : weaponBanOnly f = true)
+    (hd : f.inDisasterOrEvacuationArea = false) (hr : f.retaliationForPublicService = false) :
+    penalty f = if f.toldInPersonThenStayed then { grade := .classA, maxFineDollars := 4000 }
+      else { grade := .classC, maxFineDollars := 200 } := by
+  simp [penalty, increase, basePenalty, h, hd, hr, ofGrade, maxFine]
 
 /-- **A hotel guest's defense does not ask whether the guest may have a gun**;
 a tenant's does. -/
@@ -312,7 +343,7 @@ theorem consent_is_no_offense (f : Facts) (h : f.effectiveConsent = true) :
   simp [result, offense, h]
 
 /-- A posted sign: Class B. -/
-example : result { notice := [.sign] } = .offense ⟨.classB, 2000⟩ := by decide
+example : result { notice := [.sign] } = .offense { grade := .classB, maxFineDollars := 2000 } := by decide
 /-- No notice and no request to leave: no offense. -/
 example : result {} = .noOffense := by decide
 /-- An unarmed person walking past a sign banning firearms was not forbidden to
@@ -320,7 +351,7 @@ enter. -/
 example : result { notice := [.sign], bans := [.firearms] } = .noOffense := by decide
 /-- Told to leave a house and staying: Class A. -/
 example : result { remains := true, toldToDepart := true, habitationOrShelter := true }
-    = .offense ⟨.classA, 4000⟩ := by decide
+    = .offense { grade := .classA, maxFineDollars := 4000 } := by decide
 /-- Purple paint: 9 by 1 inches, 4 feet up, 500 feet apart on pasture. -/
 example : markIsNotice
     { lengthInches := 9, widthInches := 1, bottomInches := 48, feetApart := 500 } = true := by
@@ -336,18 +367,42 @@ example : result {
 /-- Without the license: Class C, $200. -/
 example : result {
     notice := [.sign], bans := [.handguns], carried := [.handgun],
-    deadlyWeapon := true } = .offense ⟨.classC, 200⟩ := by decide
+    deadlyWeapon := true } = .offense { grade := .classC, maxFineDollars := 200 } := by decide
 /-- Told in person at the counter, and staying: Class A. -/
 example : result {
     bans := [.weapons], carried := [.otherWeapon],
-    toldInPersonThenStayed := true } = .offense ⟨.classA, 4000⟩ := by decide
+    toldInPersonThenStayed := true } = .offense { grade := .classA, maxFineDollars := 4000 } := by decide
 /-- A tenant's handgun in the unit, under a lease banning weapons and ammunition. -/
 example : result {
     notice := [.communication], bans := [.weapons, .ammunition],
     carried := [.handgun, .ammunition], residence := some .apartment, carrying := .inUnit }
     = .defense := by decide
 
+/-- A posted sign, during a declared disaster: Class A in place of Class B. -/
+example : result { notice := [.sign], inDisasterOrEvacuationArea := true }
+    = .offense { grade := .classA, maxFineDollars := 4000 } := by decide
+
 namespace CaseLaw
+
+/-- `increase` for a Class A offense. -/
+def classAIncrease : OpenQuestion where
+  sections := [(.PE, "12.50"), (.PE, "12.501")]
+  question := "§§ 12.50(a) and 12.501(b) raise punishment to the next higher category, and \
+    §§ 12.50(c) and 12.501(d) give a Class A misdemeanor a 180-day minimum. Is a Class A \
+    offense also raised to a state jail felony?"
+  assumed := "No: it stays Class A with the minimum (`increase`), a state jail felony \
+    already having that minimum. The case law has not been searched for this block."
+
+theorem classAIncrease_settled : Settled classAIncrease := sorry
+
+/-- `penalty` with both increases. -/
+def bothIncreases : OpenQuestion where
+  sections := [(.PE, "12.50"), (.PE, "12.501")]
+  question := "When an offense falls under both § 12.50 and § 12.501, is the punishment raised \
+    once or twice?"
+  assumed := "Twice (`penalty`). The case law has not been searched for this block."
+
+theorem bothIncreases_settled : Settled bothIncreases := sorry
 
 /-- `defenseF`. -/
 def firearmBanAndLicense : OpenQuestion where
