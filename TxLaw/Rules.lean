@@ -83,6 +83,7 @@ import TxLaw.Rules.ES.SmallEstateAffidavit
 import TxLaw.Rules.ES.WillFormalitiesAndProbateDeadline
 import TxLaw.Rules.FA.ChildSupportGuidelines
 import TxLaw.Rules.FA.DfpsDismissalDeadline
+import TxLaw.Rules.FA.InformalMarriage
 import TxLaw.Rules.FA.JuvenileTransfer
 import TxLaw.Rules.FA.MarriageAndDivorceWaitingPeriods
 import TxLaw.Rules.FA.ParentagePresumptionAndLimits
@@ -325,9 +326,11 @@ import TxLaw.Rules.SD.MudTaxesAndBonds
 import TxLaw.Rules.TN.AutomatedMotorVehicles
 import TxLaw.Rules.TN.DrivingWhileLicenseInvalid
 import TxLaw.Rules.TN.FinancialResponsibilityMinimums
+import TxLaw.Rules.TN.LearnerLicense
 import TxLaw.Rules.TN.MotorVehicleRecords
 import TxLaw.Rules.TN.OccupantRestraints
 import TxLaw.Rules.TN.PrimaFacieSpeedLimits
+import TxLaw.Rules.TN.RefusalLicenseSuspension
 import TxLaw.Rules.TN.SchoolBusAndMoveOver
 import TxLaw.Rules.TN.TextingWhileDriving
 import TxLaw.Rules.TX.DelinquentTaxPenalty
