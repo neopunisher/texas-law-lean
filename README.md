@@ -691,7 +691,8 @@ under the age of 17 years"). Others are only used there, which needs reading:
 
 **A rules block: noise (Chapter 30).** `TxLaw/Rules/Houston/Noise.lean` writes
 out the measurable rules: the § 30-1 day and night hours, the § 30-5 decibel
-limits, the § 30-8(b) and § 30-9(a)(4) commercial-establishment permit windows,
+limits, the § 30-8(a) permit requirement, the § 30-8(b) and § 30-9(a)(4)
+commercial-establishment permit windows and late-night ban,
 the § 30-16 defenses that turn on time and level, and the § 30-17 offense
 count. Proved from them:
 
@@ -703,11 +704,11 @@ count. Proved from them:
 - **The commercial permit's late window inherits the gap**
   (`late_window_has_no_limit_at_first`), and at 10 p.m. exactly the permit
   gives two limits, 75 and 65 dB(A) (`ten_pm_two_limits`).
-- **"After 10 p.m." in § 30-8(b) has no end.** Read as the rest of the calendar
-  day, an establishment without a permit may play to 58 dB(A) at 3 a.m.
-  Saturday, while one with a permit may not be heard past its property line
-  (`permit_can_be_stricter_than_none`). Read as running into the morning, the
-  gap closes (`overnight_reading_closes_it`).
+- **"After 10 p.m." in § 30-8(b) has no end.** The 2 a.m. to 8 a.m. ban of
+  § 30-9(a)(4)b. binds every establishment "required to obtain" the permit,
+  with or without one (`ban_binds_without_a_permit`). Between midnight and
+  2 a.m. the two readings still differ: only the one running into the morning
+  asks for a permit then (`overnight_reading_closes_it`).
 - **"Each hour or portion thereof"** (§ 30-17) counts twenty minutes across the
   hour as one offense or two, a $2,000 or $4,000 ceiling (`hour_or_portion_can_differ`).
 

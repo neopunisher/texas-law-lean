@@ -123,17 +123,19 @@ def unoccupiedDoorwaySale (sellsOrDisplays inEntryway buildingUnoccupied : Bool)
 
 /-- § 28-5: a guard dog on premises "other than a private residence" needs
 notice: written notice to police, or a sign at each entrance with letters
-"not less than one inch in height". Heights in sixteenths of an inch. -/
+"not less than one inch in height", and the sign "shall state the following:
+\"WARNING: WATCH DOG ON PREMISES.\"" Heights in sixteenths of an inch. -/
 structure DogNotice where
   privateResidence : Bool
   writtenNotice : Bool
   signAtEachEntrance : Bool
   letterHeight16ths : Nat
   approvedSign : Bool
+  statesWarning : Bool
 
 def guardDogOffense (n : DogNotice) : Bool :=
   !n.privateResidence && !n.writtenNotice &&
-    !(n.signAtEachEntrance && n.approvedSign && 16 ≤ n.letterHeight16ths)
+    !(n.signAtEachEntrance && n.approvedSign && n.statesWarning && 16 ≤ n.letterHeight16ths)
 
 /-- § 28-7: a child left in a motor vehicle "for longer than five minutes"
 if "younger than seven years of age" and "not attended by an individual who
@@ -191,17 +193,31 @@ structure ElectricFence where
   gateMarkInches : Nat
   registered : Bool
   zoo : Bool
+  /-- (2): nothing in the space between the fences, and they never touch -/
+  clearAndApart : Bool
+  /-- (2): the perimeter fence adjoins a residential lot (at installation) -/
+  adjacentResidential : Bool
+  /-- (5): the signs read "Warning—Electric Fence" in English, Spanish and
+  Vietnamese -/
+  signsThreeLanguages : Bool
+  /-- (7): a key box to the fire department's standards -/
+  keyBox : Bool
 
-/-- § 28-10(a)(1)–(5), (8): the standards. **A choice:** "intervals of not
-less than fifty feet" is read as signs no farther apart than 50 feet (see
-`CaseLaw.signIntervals`). -/
+/-- § 28-10(a)(1)a., (2)–(5), (7), (8): the standards. **A choice:** "intervals
+of not less than fifty feet" is read as signs no farther apart than 50 feet
+(see `CaseLaw.signIntervals`). **A choice:** "within five feet" and "within 25
+feet" include that distance, as "within 300 feet" does in § 28-34. A
+perimeter fence adjacent to residential lots must be a wood privacy fence,
+slatted chain link "or an equivalent solid barrier fence" ((a)(2)). -/
 def fenceStandardsMet (f : ElectricFence) : Bool :=
   f.batteryVolts ≤ 12 && f.solarCharged && !f.otherPowerConnected &&       -- (1)a.
   6 ≤ f.perimeterHeightFt && f.perimeterHeightFt ≤ 8 &&                    -- (2)
   12 ≤ f.gapMinInches && f.gapMaxInches ≤ 60 &&                             -- (2)
   f.commercialOutdoorStorage &&                                              -- (3)a.
-  (5 ≤ f.distToRowFt || f.solidBarrier) &&                                   -- (3)b.
-  25 ≤ f.distToHazmatFt &&                                                   -- (3)c.
+  (5 < f.distToRowFt || f.solidBarrier) &&                                   -- (3)b.
+  25 < f.distToHazmatFt &&                                                   -- (3)c.
+  f.clearAndApart && (!f.adjacentResidential || f.solidBarrier) &&           -- (2)
+  f.signsThreeLanguages && f.keyBox &&                                       -- (5), (7)
   6 ≤ f.heightFt && f.heightFt ≤ 10 &&                                       -- (4)
   f.signIntervalFt ≤ 50 && 1 ≤ f.minSignsPerSide && 3 ≤ f.gateMarkInches &&  -- (5)
   f.registered                                                               -- (8)
@@ -229,9 +245,11 @@ structure Excavation where
   filled : Bool
   activeFoundation : Bool
   regulatedPool : Bool
+  /-- (a): "a chain link fence or masonry fence" -/
+  chainLinkOrMasonry : Bool
 
 def excavationOffense (e : Excavation) : Bool :=
-  e.abandoned && !(e.filled || (e.fullyEnclosed && 72 ≤ e.fenceHeightInches)) &&
+  e.abandoned && !(e.filled || (e.chainLinkOrMasonry && e.fullyEnclosed && 72 ≤ e.fenceHeightInches)) &&
     !(e.activeFoundation || e.regulatedPool)
 
 /-- § 28-12(b): "not less than $100.00 nor more than $2,000.00 for each
@@ -242,6 +260,13 @@ def excavationFine : Fine := ⟨dollars 100, dollars 2_000⟩
 known relatives and prior friends; (e) not for TABC-licensed places. -/
 def drinkSolicitation (solicits knownRelative priorFriend tabcLicensed : Bool) : Bool :=
   solicits && !knownRelative && !priorFriend && !tabcLicensed
+
+/-- § 28-13(b): the person having control of the establishment may not
+"permit, allow or suffer" an employee's soliciting. The (c) defenses and the
+(e) exemption are to the whole section. -/
+def permitSolicitation (inControl permits employeeSolicits knownRelative priorFriend
+    tabcLicensed : Bool) : Bool :=
+  inControl && permits && drinkSolicitation employeeSolicits knownRelative priorFriend tabcLicensed
 
 /-- § 28-14(c): the affirmative defense of a rental "for a continuous period
 exceeding 27 days" paid for in full "on a specified day". -/
@@ -274,9 +299,10 @@ female the breasts, where observed by the public on a thoroughfare. -/
 def publicNudity (observable nude genitalsOrButtocks femaleBreasts : Bool) : Bool :=
   observable && (nude || genitalsOrButtocks || femaleBreasts)
 
-/-- § 28-19: in a public place "not ... designated as a restroom". -/
-def publicUrination (inPublicPlace designatedRestroom : Bool) : Bool :=
-  inPublicPlace && !designatedRestroom
+/-- § 28-19: "in any public place or in immediate proximity thereto where such
+place has not been designated as a restroom". -/
+def publicUrination (inOrBesidePublicPlace designatedRestroom : Bool) : Bool :=
+  inOrBesidePublicPlace && !designatedRestroom
 
 /-- § 28-20: entering the opposite sex's restroom knowingly and intentionally,
 without permission, "in a manner calculated to cause a disturbance"; all three
@@ -325,10 +351,30 @@ def glueSaleToMinor (glueOrAerosol : Bool) (contains : List Chem) (buyerAge : Na
     ((glueOrAerosol && contains.any solventsA.contains) || contains.any volatileB.contains) &&
     !professional
 
-/-- § 28-21(C): sold "in less than five-gallon quantities" without the
-chemicals on the label. Quantity in fluid ounces (640 to five gallons). -/
-def labelOffense (hasListedChem labelListsIt : Bool) (ounces : Nat) : Bool :=
-  hasListedChem && ounces < 640 && !labelListsIt
+/-- § 28-21(C), (H), (I): "knowingly sell or offer for sale" in less than
+five-gallon quantities without "said volatile chemical or chemicals" on the
+label; the physician and institution defenses reach "any prosecution under this
+section" for a sale. **A choice:** `hasVolatileB` is one of the (B) chemicals,
+the only ones the section calls "volatile chemicals", so an (A) glue with none
+of them (ethanol only) has nothing to list. Quantity in fluid ounces (640 to
+five gallons). -/
+def labelOffense (knowingly hasVolatileB labelListsIt : Bool) (ounces : Nat)
+    (professional : Bool) : Bool :=
+  knowingly && hasVolatileB && ounces < 640 && !labelListsIt && !professional
+
+/-- § 28-21(D): "knowingly manufacture, mix, or otherwise prepare for sale"
+such a product unless its label lists the chemical; not for one prepared "for
+sale in interstate commerce". `hasVolatileB` as in (C). -/
+def manufactureLabelOffense (knowingly hasVolatileB labelListsIt interstate : Bool) : Bool :=
+  knowingly && hasVolatileB && !labelListsIt && !interstate
+
+/-- § 28-21(G), (H), (I): possession "with the intent to inhale such products or
+chemicals", at any age. `hasListedChem`: an (A) glue or aerosol product, or a
+substance with a (B) chemical. The defenses reach "any prosecution under this
+section" where the product was "given, or made available" by a physician,
+dentist, veterinarian, researcher or licensed institution (`professional`). -/
+def inhalantPossession (possesses hasListedChem intendsToInhale professional : Bool) : Bool :=
+  possesses && hasListedChem && intendsToInhale && !professional
 
 /-- § 28-21(E): the sign "a minimum of ten (10) inches wide by fifteen (15)
 inches in length", letters "at least one-half inch high and an eighth of an
@@ -367,10 +413,12 @@ def section28_22_displayRef : Sub21 := .F
 
 /-! ### §§ 28-23 to 28-33 -/
 
-/-- § 28-23: a franchised utility's worker on an easement over private land
-needs identification, or must be "under the immediate supervision" of one who has it. -/
-def utilityIdOffense (hasId supervisedByIdHolder : Bool) : Bool :=
-  !hasId && !supervisedByIdHolder
+/-- § 28-23: it is the franchised utility or cable company, "its officers,
+agents or employees", that may not "direct or permit" a worker onto an easement
+over private land unless the worker has identification or is "under the
+immediate supervision" of one who has it. -/
+def utilityIdOffense (directsOrPermits hasId supervisedByIdHolder : Bool) : Bool :=
+  directsOrPermits && !hasId && !supervisedByIdHolder
 
 /-- § 28-24: "on the premises of another in the nighttime, under suspicious
 circumstances". **A choice:** "nighttime" is not defined in Chapter 28;
@@ -497,8 +545,9 @@ def heldLawfully (days : Nat) : Bool := days ≤ 30
 /-- § 28-41: obscene matter (Penal Code § 43.24) visible where minors would be. -/
 def obscenePosting (obscene visibleWhereMinors : Bool) : Bool := obscene && visibleWhereMinors
 
-/-- § 28-42: handing a handbill "without the consent of such person". -/
-def handbillOffense (consent : Bool) : Bool := !consent
+/-- § 28-42: "No bill distributor shall hand to or foist upon any person a
+handbill without the consent of such person." -/
+def handbillOffense (billDistributor consent : Bool) : Bool := billDistributor && !consent
 
 /-- § 28-43(a)(3): the warning's stated fine; § 28-43(b) the warning on each face. -/
 def warningStatesFine : Cents := dollars 500
@@ -507,26 +556,38 @@ def politicalWarningOffense (faces facesWithWarning : Nat) : Bool := facesWithWa
 
 /-! ### §§ 28-44 to 28-49 -/
 
-/-- § 28-44(b), (c), (e): soliciting a prohibited substance; no conviction on
-the uncorroborated testimony of the one solicited; defenses for a lawful
-transaction and for an officer. -/
-def drugSolicitation (solicits intentToAcquire corroborated lawfulTransaction officer : Bool) : Bool :=
-  solicits && intentToAcquire && corroborated && !lawfulTransaction && !officer
+/-- § 28-44(b), (c), (e), (f): soliciting a prohibited substance. (c) asks two
+things: corroboration of the solicited person's testimony, and circumstances
+"strongly corroborative of both the solicitation itself and the actor's intent
+that the other person act on the solicitation". (f): conduct that is also a state offense "shall not be prosecuted
+under this section". -/
+def drugSolicitation (solicits intentToAcquire corroborated circumstancesCorroborate
+    lawfulTransaction officer stateOffense : Bool) : Bool :=
+  solicits && intentToAcquire && corroborated && circumstancesCorroborate &&
+    !lawfulTransaction && !officer && !stateOffense
 
 /-- § 28-44(f): "not less than one hundred dollars ($100.00) nor more than two
 thousand dollars ($2,000.00)". -/
 def drugSolicitationFine : Fine := ⟨dollars 100, dollars 2_000⟩
 
 /-- § 28-45(a): "Repeatedly shall mean on more than one occasion within a
-one-year period." Occasions as day numbers; **A choice:** a year is 365 days. -/
--- unlike Common.plusYears, a year is a flat 365 days, not a calendar year.
-def repeatedly (days : List Nat) : Bool :=
-  days.any fun a => days.any fun b => a < b && b - a ≤ 365
+one-year period." One entry per occasion, so two on one day count. **A
+choice:** the period is any twelve months, counted as a calendar year from
+either occasion with both end dates in (§ 1-2 "Year, month"), not the January
+to December year. -/
+def repeatedly : List Day → Bool
+  | [] => false
+  | a :: rest =>
+    rest.any (fun b => decide (a.n ≤ (plusYears b 1).n) && decide (b.n ≤ (plusYears a 1).n)) ||
+      repeatedly rest
 
-/-- § 28-45(b), (c), (d): knowingly and repeatedly harass, or follow one who
-has harassed; peace-officer defense; "$100.00 nor more than $500.00". -/
-def harassment (knowingly : Bool) (occasions : List Nat) (officerInvestigating : Bool) : Bool :=
-  knowingly && repeatedly occasions && !officerInvestigating
+/-- § 28-45(b)–(d): knowingly and repeatedly harass, or follow a person the
+actor has previously harassed; a peace officer's investigation is a defense;
+conduct that is also a state offense "shall not be prosecuted under this
+section". `occasions`: the harassing, or the following. -/
+def harassment (knowingly : Bool) (occasions : List Day) (officerInvestigating
+    stateOffense : Bool) : Bool :=
+  knowingly && repeatedly occasions && !officerInvestigating && !stateOffense
 
 def harassmentFine : Fine := ⟨dollars 100, dollars 500⟩
 
@@ -545,37 +606,43 @@ def panhandlingOffense (inPublic requested : Bool) (inchesToSolicitee : Nat)
 /-- § 28-47(b): an adult is "18 years of age or older", a child "younger than 18". -/
 def isChild (age : Nat) : Bool := age < 18
 
-/-- § 28-47(c)–(f): a child's discharge, or an adult's allowing unsupervised
-access; defenses for a supervised range, unlawful entry, justification, and
+/-- § 28-47(c)–(f): a child's discharge, or an adult's permitting a child's
+discharge or possession by allowing unsupervised access; defenses for a supervised range, unlawful entry, justification, and
 (for adults) reasonable precautions. -/
 def childDischarge (age : Nat) (culpable range unlawfulEntry justified : Bool) : Bool :=
   isChild age && culpable && !(range || unlawfulEntry || justified)
 
-def adultAccessOffense (age childAge : Nat) (culpable unsupervisedAccess range unlawfulEntry
-    justified precautions : Bool) : Bool :=
+def adultAccessOffense (age childAge : Nat) (culpable unsupervisedAccess
+    childPossessesOrDischarges range unlawfulEntry justified precautions : Bool) : Bool :=
   !isChild age && isChild childAge && culpable && unsupervisedAccess &&
+    childPossessesOrDischarges &&                                  -- (d), (e)
     !(range || unlawfulEntry || justified || precautions)
 
 /-- § 28-47(g): "not less than $200.00 nor more than $500.00 per violation". -/
 def firearmFine : Fine := ⟨dollars 200, dollars 500⟩
 
 /-- § 28-47(f): the items of its first list as printed, each with whether it
-ends in "or" (promising another item); the third does. -/
+ends in "or" (promising another item); all three do, the last included. -/
 def firearmDefenseItems : List (String × Bool) :=
-  [("range under adult supervision", false), ("access by unlawful entry", false),
+  [("range under adult supervision", true), ("access by unlawful entry", true),
    ("justified under Penal Code chapter 9", true)]
 
-/-- § 28-48(b): a "known prostitute" was convicted "within one year previous
-to the date of arrest". Day numbers; a year is 365 days. -/
--- unlike Common.withinDaysStrict, also requires the conviction not after the arrest.
-def knownProstitute (convictionDay arrestDay : Nat) : Bool :=
-  convictionDay ≤ arrestDay && arrestDay - convictionDay ≤ 365
+/-- § 28-48(b): a "known prostitute" was, "within one year previous to the date
+of arrest", and "within the knowledge of the arresting officer", convicted of
+prostitution or a listed offense. A calendar year (§ 1-2 "Year, month"),
+counted back from the arrest. -/
+def knownProstitute (conviction arrest : Day) (knownToOfficer : Bool) : Bool :=
+  knownToOfficer && decide (conviction.n < arrest.n) && decide ((minusYears arrest 1).n ≤ conviction.n)
 
-/-- § 28-48(a): loitering with intent; no arrest unless the actor is first
-given a chance to explain; a defense that the explanation "was true and
-disclosed a lawful purpose". -/
-def loiteringProstitution (intent offeredExplanation explanationTrueLawful : Bool) : Bool :=
-  intent && offeredExplanation && !explanationTrueLawful
+/-- § 28-48(a): loitering in a public place with intent; a defense that the
+explanation given "was true and disclosed a lawful purpose". -/
+def loiteringProstitution (intent explanationTrueLawful : Bool) : Bool :=
+  intent && !explanationTrueLawful
+
+/-- § 28-48(a): "No arrest shall be made ... unless the arresting officer first
+affords the actor an opportunity to explain his conduct". It bars the arrest;
+it is not an element of the offense. -/
+def loiteringArrestAllowed (affordedOpportunity : Bool) : Bool := affordedOpportunity
 
 /-- § 28-48(d): "not less than $500.00 nor more than $2,000.00". -/
 def loiteringFine : Fine := ⟨dollars 500, dollars 2_000⟩
@@ -585,12 +652,13 @@ square mile or less". Area in acres (640 to the square mile). -/
 def majorEvent (persons acres : Nat) : Bool := 75_000 ≤ persons && acres ≤ 640
 
 /-- § 28-49(b): the mayor's order filed "at least ten days before" the zone
-period. (c), (d): a tent in a zone is unlawful unless event support apparatus
-not used commercially. -/
+period. (c), (d): a tent in a zone is unlawful unless it is part of the event's
+support apparatus, "set up by or on authorization of the persons conducting the
+major event", and not used commercially. -/
 def zoneOrderTimely (daysBefore : Nat) : Bool := 10 ≤ daysBefore
 
-def tentOffense (inZoneDuringPeriod eventApparatus commercialUse : Bool) : Bool :=
-  inZoneDuringPeriod && !(eventApparatus && !commercialUse)
+def tentOffense (inZoneDuringPeriod eventApparatus authorized commercialUse : Bool) : Bool :=
+  inZoneDuringPeriod && !(eventApparatus && authorized && !commercialUse)
 
 /-! ## 3. Statements and proofs -/
 
@@ -674,7 +742,8 @@ theorem barbed_wire_cases :
 perimeter wall (6 ft), and may be taller than the tallest (8 ft is less than 10). -/
 theorem electric_fence_heights :
     ∃ e : ElectricFence, fenceStandardsMet e = true ∧ e.perimeterHeightFt < e.heightFt := by
-  exact ⟨⟨12, true, false, 6, 12, 60, true, 5, false, 25, 10, 50, 1, 3, true, false⟩, by decide, by decide⟩
+  exact ⟨⟨12, true, false, 6, 12, 60, true, 6, false, 26, 10, 50, 1, 3, true, false,
+    true, false, true, true⟩, by decide, by decide⟩
 
 /-- § 28-10(a)(6): at noon on an open day without security, the fence may not
 be live; at 5:01 p.m. it may. -/
@@ -682,9 +751,26 @@ theorem fence_hours :
     activationAllowed (hm 12 0) false false = false ∧ activationAllowed (hm 17 1) false false = true ∧
     activationAllowed (hm 12 0) true false = true := by decide
 
+/-- § 28-10: an electrified fence exactly five feet from a sidewalk is "within
+five feet", so an open perimeter fence fails there and a solid one does not. An
+open perimeter fence next to a home fails wherever the sidewalk is. -/
+example :
+    fenceStandardsMet ⟨12, true, false, 6, 12, 60, true, 5, false, 26, 10, 50, 1, 3, true, false,
+      true, false, true, true⟩ = false ∧
+    fenceStandardsMet ⟨12, true, false, 6, 12, 60, true, 5, true, 26, 10, 50, 1, 3, true, false,
+      true, false, true, true⟩ = true ∧
+    fenceStandardsMet ⟨12, true, false, 6, 12, 60, true, 50, false, 26, 10, 50, 1, 3, true, false,
+      true, true, true, true⟩ = false := by decide
+
+/-- § 28-5: a sign that does not state the warning is no notice. -/
+example : guardDogOffense ⟨false, false, true, 16, true, false⟩ = true ∧
+    guardDogOffense ⟨false, false, true, 16, true, true⟩ = false := by decide
+
 /-- § 28-12: a 72-inch fence enclosing an abandoned hole suffices; 71 does not. -/
-example : excavationOffense ⟨true, 72, true, false, false, false⟩ = false := by decide
-example : excavationOffense ⟨true, 71, true, false, false, false⟩ = true := by decide
+example : excavationOffense ⟨true, 72, true, false, false, false, true⟩ = false := by decide
+example : excavationOffense ⟨true, 71, true, false, false, false, true⟩ = true := by decide
+/-- A six-foot wooden fence is neither chain link nor masonry. -/
+example : excavationOffense ⟨true, 72, true, false, false, false, false⟩ = true := by decide
 
 /-- § 28-12(b): ten days of an open excavation, at most $20,000. -/
 example : perDay excavationFine.hi 10 = dollars 20_000 := by decide
@@ -709,9 +795,40 @@ theorem lot_boundary :
 /-- § 28-34(d)(3): damage of exactly half the value may be rebuilt; more may not. -/
 example : mayRebuild 50 100 = true ∧ mayRebuild 51 100 = false := by decide
 
-/-- § 28-45: two occasions 365 days apart are "repeatedly"; 366 apart are not. -/
+/-- § 28-45: two occasions on one day are "repeatedly"; so are two exactly a
+year apart, across a leap day too; a day more is not. -/
 theorem repeatedly_boundary :
-    repeatedly [0, 365] = true ∧ repeatedly [0, 366] = false ∧ repeatedly [5] = false := by decide
+    repeatedly [date 2027 3 1, date 2027 3 1] = true ∧
+    repeatedly [date 2027 3 1, date 2028 3 1] = true ∧
+    repeatedly [date 2027 3 1, date 2028 3 2] = false ∧
+    repeatedly [date 2027 3 1] = false := by decide
+
+/-- § 28-48(b): a conviction 366 days before the arrest, across a leap day, is
+within one year; one the officer does not know of does not count. -/
+example : knownProstitute (date 2027 3 1) (date 2028 3 1) true = true ∧
+    knownProstitute (date 2027 3 1) (date 2028 3 2) true = false ∧
+    knownProstitute (date 2027 3 1) (date 2028 3 1) false = false ∧
+    knownProstitute (date 2028 3 1) (date 2028 3 1) true = false := by decide
+
+/-- § 28-48(a): no chance to explain bars the arrest, not the offense. -/
+example : loiteringProstitution true false = true ∧ loiteringArrestAllowed false = false := by decide
+
+/-- § 28-13(b), § 28-21(G): the manager who lets it happen, and possession to
+inhale. § 28-42 reaches only a bill distributor. -/
+example : permitSolicitation true true true false false false = true ∧
+    inhalantPossession true true true false = true ∧
+    inhalantPossession true true true true = false ∧
+    handbillOffense false false = false ∧ handbillOffense true false = true := by decide
+
+/-- § 28-21(C): a small unlabeled can is an offense, but not a physician's sale.
+§ 28-23: no direction or permission, no offense. -/
+example : labelOffense true true false 12 false = true ∧ labelOffense true true false 12 true = false ∧
+    utilityIdOffense true false false = true ∧ utilityIdOffense false false false = false := by decide
+
+/-- § 28-47(d)–(e): access alone, with no possession or discharge, is not it;
+§ 28-49(d): an unauthorized tent has no defense. -/
+example : adultAccessOffense 30 10 true true false false false false false = false ∧
+    tentOffense true true false false = true ∧ tentOffense true true true false = false := by decide
 
 /-- § 28-46: a solicitor exactly eight feet from an ATM is lawful; an inch
 closer is not; a request at nine feet does not make it an offense. -/

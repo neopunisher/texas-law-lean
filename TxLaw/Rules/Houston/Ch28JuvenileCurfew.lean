@@ -6,8 +6,8 @@ import TxLaw.Rules.Houston.Common
 # Houston Code of Ordinances, Chapter 28, Article V: juvenile curfew
 
 Written from the printed code (Supplement No. 92), §§ 28-171 to 28-176: the
-curfew hours, who is a minor, the thirteen defenses, the citation conditions
-and the $50 fine.
+curfew hours, who is a minor, the minor's and the parent's offenses, the
+thirteen defenses, the citation conditions and the $50 fine.
 
 What the text leaves open, each stated as a theorem:
 
@@ -122,6 +122,16 @@ def offense (age : Nat) (d : Weekday) (minute : Nat) (dayOrdered inPublic knowin
   let day := dayCurfew d minute dayOrdered
   isMinor age && inPublic && knowingly && (nightCurfew d minute || day) && !defense f minute day
 
+/-- § 28-172(b): "unlawful for the parent or guardian having legal custody of a
+minor to knowingly allow or permit the minor to be in violation of the curfew
+imposed in section 28-172(a)". **A choice:** `minorInViolation` is `offense`
+for the child, so the child must be out "knowingly", as (a) requires, and not
+merely out during curfew hours. It already takes the § 28-173 defenses; they
+are defenses "to prosecution under section 28-172", so they reach the parent
+too. -/
+def parentOffense (hasLegalCustody knowinglyAllows minorInViolation : Bool) : Bool :=
+  hasLegalCustody && knowinglyAllows && minorInViolation
+
 /-- No defenses. -/
 def none_ : Defenses :=
   ⟨false, none, false, false, false, false, false, false, false, false, false, false, false⟩
@@ -184,6 +194,14 @@ example : offense 15 .sunday (hm 23 20) false true true { none_ with holidayTomo
 example : offense 15 .tuesday (hm 10 0) true true true none_ = true ∧
     offense 15 .tuesday (hm 10 0) false true true none_ = false ∧
     offense 15 .tuesday (hm 14 30) true true true none_ = false := by decide
+
+/-- A parent with custody who knowingly lets a 15-year-old stay out at 1 a.m.
+commits an offense; not if the child is with that parent, or the parent did not
+know. -/
+example :
+    parentOffense true true (offense 15 .monday (hm 1 0) false true true none_) = true ∧
+    parentOffense true true (offense 15 .monday (hm 1 0) false true true { none_ with withParent := true }) = false ∧
+    parentOffense true false (offense 15 .monday (hm 1 0) false true true none_) = false := by decide
 
 /-- § 28-175: a parent who answers the phone means no citation. -/
 example : citationAllowed false true = false ∧ citationAllowed false false = true := by decide

@@ -11,8 +11,9 @@ Ord. No. 2022-399 and Ord. No. 2025-742), in three passes:
 1. **Types** – a moment (weekday and second of the day), the receiving
    property, a sound level, the source.
 2. **The text, clause by clause** – the § 30-1 definitions of daytime and
-   nighttime, the § 30-5 limits, the § 30-8(b) commercial-establishment rule,
-   the § 30-9(a)(4) commercial permit windows, the § 30-16 defenses that turn
+   nighttime, the § 30-5 limits, the § 30-8(a) permit requirement, the
+   § 30-8(b) commercial-establishment rule, the § 30-9(a)(4) commercial permit
+   windows and its 2 a.m. to 8 a.m. ban, the § 30-16 defenses that turn
    on time and level, and the § 30-17 count of offenses.
 3. **Statements and proofs.**
 
@@ -37,11 +38,14 @@ What the text leaves open, each stated as a theorem:
 * **"After 10 p.m." has no end.** § 30-8(b) requires a commercial
   establishment near homes to hold a permit "after 10 p.m. Sunday through
   Thursday, and after 11 p.m. Friday and Saturday", and does not say until
-  when. Read as the rest of that calendar day, an establishment *without* a
-  permit may play to the § 30-5 level at 3 a.m. Saturday, while one *with* a
-  permit may not be heard beyond its property line at all
-  (`permit_can_be_stricter_than_none`). Read as running to the next morning,
-  the two agree (`overnight_reading_closes_it`).
+  when. The ban from 2 a.m. to 8 a.m. in § 30-9(a)(4)b. binds every
+  "commercial establishment required to obtain a commercial establishment
+  permit", with or without one (`ban_binds_without_a_permit`), so for one that
+  has to hold the permit for its evenings the end does not matter then; whether
+  one that plays only in the small hours is "required to obtain" it still does.
+  Between midnight and 2 a.m. it matters too: read as the rest of the calendar day,
+  § 30-8(b) asks for no permit then; read as running to the next morning, it
+  does (`overnight_reading_closes_it`).
 * **"Each hour or portion thereof"** in § 30-17 can count clock hours or
   elapsed hours; twenty minutes across the hour is one offense or two
   (`hour_or_portion_can_differ`), at up to $2,000 each.
@@ -131,12 +135,16 @@ def exceeds (r : Receiver) (s level : Nat) : Bool :=
   | some l => l < level
   | none => false
 
-/-- Where a sound comes from, for the § 30-16 defenses that turn on time and level. -/
+/-- Where a sound comes from, for the § 30-16 defenses that turn on time and
+level. (5) and (7) read their 85 dB(A) at a home, not at a shop or other
+property that received the charged sound: `dbAtHome` is that reading. -/
 inductive Source where
-  /-- (5) erection, excavation, construction or demolition -/
-  | construction
-  /-- (7) a saw, drill, lawnmower or the like, used to keep up the property it is on -/
-  | yardTool
+  /-- (5) erection, excavation, construction or demolition; "measured from the
+  property line of the residential property where the sound is being received" -/
+  | construction (dbAtHome : Nat)
+  /-- (7) a saw, drill, lawnmower or the like, used to keep up the property it
+  is on; measured at "the nearest residential property" -/
+  | yardTool (dbAtHome : Nat)
   /-- (9) an air conditioning unit -/
   | airConditioner
   /-- (10) a religious observance or service; minutes of sound in the hour -/
@@ -149,8 +157,13 @@ inductive Source where
 /-- § 30-16(5), (7), (9)–(11): the defense applies at this second and level. -/
 def defense (src : Source) (r : Receiver) (s level : Nat) : Bool :=
   match src with
-  | .construction | .yardTool =>                         -- (5), (7)
-    inWindow (hms 7 0 0) (hms 20 0 0) s && level ≤ 85
+  | .construction h =>                                   -- (5)
+    -- "the residential property where the sound is being received": a home
+    -- that receives the charged sound is such a property, so its level counts
+    inWindow (hms 7 0 0) (hms 20 0 0) s && h ≤ 85 &&
+      (match r with | .residential => level ≤ 85 | .nonresidential => true)
+  | .yardTool h =>                                       -- (7) "the nearest" home
+    inWindow (hms 7 0 0) (hms 20 0 0) s && h ≤ 85
   | .airConditioner =>                                   -- (9)
     match r with
     | .residential => level ≤ 65
@@ -162,6 +175,15 @@ def defense (src : Source) (r : Receiver) (s level : Nat) : Bool :=
 /-- An offense under § 30-5(a), with the § 30-16 defenses above. -/
 def offense (src : Source) (r : Receiver) (s level : Nat) : Bool :=
   exceeds r s level && !defense src r s level
+
+/-! ### Using amplification equipment without a permit: § 30-8(a) -/
+
+/-- § 30-8(a): a permit must come first to use sound amplification equipment
+"outside of a building or enclosed structure", or so that sound produced inside
+one exceeds "the levels specified in section 30-5". `outside`: the equipment is
+used outdoors; `level` is what reaches the receiving property line. -/
+def permitRequired (outside : Bool) (r : Receiver) (s level : Nat) : Bool :=
+  outside || exceeds r s level
 
 /-! ### Commercial establishments within 300 feet of a residence: §§ 30-8(b), 30-9(a)(4) -/
 
@@ -198,6 +220,15 @@ def permitWindows (r : Receiver) (t : Moment) : List Allowed :=
   (if lateStart t.day ≤ s then [.section30_5 (limit r s)] else []) ++
   (if s ≤ hms 2 0 0 then [.section30_5 (limit r s)] else []) ++
   (if inWindow (hms 2 0 0) (hms 8 0 0) s then [.notBeyondProperty] else [])
+
+/-- § 30-9(a)(4)b., second sentence: "A commercial establishment required to
+obtain a commercial establishment permit shall not use, cause to be used, or
+permit the use of any sound amplification equipment at any outdoor area or use
+or cause sound ... to be heard or appreciated beyond the property lines ...
+between the hours of 2 a.m. and 8 a.m. on any day." It binds the establishment
+that has to have the permit (§ 30-8(b)), whether or not it got one. -/
+def lateBan (requiredToObtain : Bool) (s : Nat) : Bool :=
+  requiredToObtain && inWindow (hms 2 0 0) (hms 8 0 0) s
 
 /-- § 30-9(a)(4): the stated length of each window, in hours. -/
 def statedHours (d : Weekday) : Nat × Nat :=
@@ -272,21 +303,23 @@ theorem stated_hours_match (d : Weekday) :
     (statedHours d).2 * 3600 = secondsPerDay - lateStart d + hms 2 0 0 := by
   cases d <;> decide
 
-/-- Read as the calendar day, § 30-8(b) needs no permit at 3 a.m. Saturday,
-so an establishment without one may play to the § 30-5 night level (58 dB(A)
-at a home), while one with a permit may not be heard beyond its property. -/
-theorem permit_can_be_stricter_than_none :
-    let t : Moment := ⟨.saturday, hms 3 0 0⟩
-    needsPermitCalendar t = false ∧
-    limit .residential t.sec = some 58 ∧
-    permitWindows .residential t = [.notBeyondProperty] := by
+/-- At 3 a.m. Saturday § 30-8(b), read as the calendar day, asks for no permit,
+and § 30-5 alone would let 58 dB(A) reach a home. An establishment required to
+hold the permit still may not use outdoor equipment or be heard beyond its
+property line, with the permit or without it. -/
+theorem ban_binds_without_a_permit :
+    needsPermitCalendar ⟨.saturday, hms 3 0 0⟩ = false ∧
+    limit .residential (hms 3 0 0) = some 58 ∧
+    lateBan true (hms 3 0 0) = true ∧
+    permitWindows .residential ⟨.saturday, hms 3 0 0⟩ = [.notBeyondProperty] := by
   decide
 
-/-- Read as running to the next morning, § 30-8(b) needs a permit from the
-evening's start until 8 a.m., so at 3 a.m. Saturday the establishment without
-a permit is also barred from being heard beyond its property line. -/
+/-- At 1 a.m. Saturday only the overnight reading of § 30-8(b) asks for the
+commercial establishment permit. -/
 theorem overnight_reading_closes_it :
-    needsPermitOvernight ⟨.saturday, hms 3 0 0⟩ = true := by decide
+    needsPermitCalendar ⟨.saturday, hms 1 0 0⟩ = false ∧
+    needsPermitOvernight ⟨.saturday, hms 1 0 0⟩ = true ∧
+    lateBan true (hms 1 0 0) = false := by decide
 
 /-- The two readings of § 30-8(b) differ at every moment from midnight to 8 a.m. -/
 theorem readings_differ_before_eight (d : Weekday) (s : Nat) (h : s < hms 8 0 0) :
@@ -315,13 +348,24 @@ theorem hour_or_portion_can_differ :
 /-- Construction at 7:30 a.m. is nighttime, where a home's limit is 58 dB(A),
 yet § 30-16(5) is a defense up to 85. -/
 theorem construction_defense_reaches_into_night :
-    Nighttime (hms 7 30 0) ∧ offense .construction .residential (hms 7 30 0) 85 = false ∧
+    Nighttime (hms 7 30 0) ∧ offense (.construction 85) .residential (hms 7 30 0) 85 = false ∧
     offense .other .residential (hms 7 30 0) 85 = true := by decide
 
 /-- An air conditioner at a home may reach 65 dB(A) at night, 7 above the
 night limit, by § 30-16(9). -/
 example : offense .airConditioner .residential (hms 23 0 0) 65 = false := by decide
 example : offense .other .residential (hms 23 0 0) 65 = true := by decide
+/-- Construction heard at 90 dB(A) at a shop, 70 at the nearest home, at noon:
+defense (5) applies; at 86 at a home it does not. -/
+example : offense (.construction 70) .nonresidential (hms 12 0 0) 90 = false := by decide
+example : offense (.construction 86) .nonresidential (hms 12 0 0) 90 = true := by decide
+/-- A home that receives 90 dB(A) from construction is where (5) measures. -/
+example : offense (.construction 70) .residential (hms 12 0 0) 90 = true := by decide
+/-- An outdoor speaker needs a permit however quiet; an indoor one only past
+the § 30-5 level. -/
+example : permitRequired true .residential (hms 12 0 0) 40 = true ∧
+    permitRequired false .residential (hms 12 0 0) 65 = false ∧
+    permitRequired false .residential (hms 12 0 0) 66 = true := by decide
 /-- A nonresidential receiver: 68 dB(A) at all times. -/
 example : offense .other .nonresidential (hms 3 0 0) 68 = false := by decide
 example : offense .other .nonresidential (hms 3 0 0) 69 = true := by decide
