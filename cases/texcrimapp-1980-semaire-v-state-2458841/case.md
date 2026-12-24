@@ -33,10 +33,12 @@ Results checked:
 ## Formalization notes
 
 - Governing date: the opinion gives no offense date; 1 January 1978 stands in.
-  Conduct of that time was under the 1974 §§ 9.31 and 9.32, for which the block
-  has no dated version. Claim 1 and 2 use `selfDefenseRaised` (current text). The
-  last claim uses the 1995 text, which keeps the retreat condition the court
-  quoted. The checker marks these stale for that reason.
+  Conduct of that time was under the 1974 §§ 9.31 and 9.32. The block now
+  reads that text (`selfDefenseRaisedOn`, `justifiedOn`) and on 1 January 1978
+  gives the same answers: his account raises self-defense, and with provocation
+  found there is no justification. The claims were not moved to it: claims 1 to
+  3 use the current text and the last the 1995 text, which keeps the retreat
+  condition the court quoted. The checker marks these stale for that reason.
 - `place := .anothersPremisesUninvited`; `activity := .criminal` (he broke in).
 - `believedForceNecessary`, `believedDeadlyNecessary` true: his belief that she
   was about to shoot him, unlawfully.

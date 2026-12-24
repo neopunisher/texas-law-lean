@@ -39,7 +39,9 @@ What the text gives, stated as theorems:
 * "21 years of age at the end of the probationary period" means 20 at hire
   under an unextended one-year probation (`age_rule_at_hire`); a § 143.027(a)
   extension, possible only below 1.9 million, can decide the question
-  (`extension_can_decide_age_rule`).
+  (`extension_can_decide_age_rule`). `certifiable` counts no extension outside
+  the length and population limits of § 143.027(a) (`lawful`,
+  `extension_ignored_at_1_9_million`).
 
 Drafting note, not a defect: § 143.023(d) names the "Commission on Fire
 Protection Personnel Standards and Education", while § 143.003(4)(A) and
@@ -167,8 +169,19 @@ modelled. -/
 def extensionWithinLimits (c : City) (p : Applicant) : Bool :=
   p.probationExtension == 0 || (c.population < 1_900_000 && p.probationExtension ≤ 6)
 
+/-- The applicant with a probation extension that breaks the length or population
+limit of § 143.027(a) removed: one that is not `extensionWithinLimits` counts for
+nothing, leaving the "one year". At 1.9 million or more the commission has no
+power to extend. **A choice:** below that, a rule extending by more than six
+months also counts for nothing, not for six; the text does not say what such a
+rule does. The conditions in (a)(1) and (2) on who may be extended are not
+checked. -/
+def lawful (c : City) (p : Applicant) : Applicant :=
+  if extensionWithinLimits c p then p else { p with probationExtension := 0 }
+
 /-- Age at the end of the probationary period, § 143.027(a): one year plus any
-extension, from the date of employment. -/
+extension, from the date of employment. The extension is taken as lawful;
+`certifiable` applies `lawful` first. -/
 abbrev ageAtProbationEnd (p : Applicant) : Nat := p.ageAtEmployment + 12 + p.probationExtension
 
 /-- § 143.105, opening words: "at least 21 years of age at the end of the
@@ -229,12 +242,13 @@ def baseCertifiable (dp : Dept) (p : Applicant) : Bool :=
 examination under (a) (certification is from an eligibility list the
 examination alone creates, §§ 143.025(b), 143.026(a), 143.1041(d)), meets
 `baseCertifiable`, and, in a municipality of 1.5 million or more, § 143.105
-(police, also § 143.023(g)) or § 143.1051 (fire). Passing the examination and
-ranking on the list are not modelled. -/
+(police, also § 143.023(g)) or § 143.1051 (fire), counting only a probation
+extension within the length and population limits of § 143.027(a) (`lawful`).
+Passing the examination and ranking on the list are not modelled. -/
 def certifiable (c : City) (dp : Dept) (p : Applicant) : Bool :=
   a dp p && baseCertifiable dp p &&
     (!big c || match dp with
-      | .police => s105 p
+      | .police => s105 (lawful c p)
       | .fire => s1051 p)
 
 /-! ## 3. Statements and proofs -/
@@ -372,7 +386,8 @@ theorem age_rule_at_hire (p : Applicant) (h : p.probationExtension = 0) :
     s105age p = true ↔ years 20 ≤ p.ageAtEmployment := by
   simp [s105age, ageAtProbationEnd, years, h]
 
-/-- An extension never hurts: a longer probation ends at a greater age. -/
+/-- In `s105age` an extension never hurts: a longer probation ends at a greater
+age. In `certifiable` one past the limits of § 143.027(a) is not counted. -/
 theorem extension_monotone (p : Applicant) (k : Nat) (h : s105age p = true) :
     s105age { p with probationExtension := p.probationExtension + k } = true := by
   simp [s105age, ageAtProbationEnd] at *
@@ -393,12 +408,41 @@ theorem extension_can_decide_age_rule :
       s105age { p with probationExtension := 4 } = true := by
   decide
 
-/-- At 1.9 million or more no extension is within the limits, so the age rule
-is fixed at hire. -/
+/-- At 1.9 million or more no extension is within the limits. -/
 theorem no_extension_at_1_9_million (c : City) (p : Applicant) (hc : 1_900_000 ≤ c.population)
     (ha : extensionWithinLimits c p = true) : p.probationExtension = 0 := by
   simp [extensionWithinLimits] at ha
   omega
+
+/-- So there the age rule is fixed at hire: whatever extension the facts carry,
+certification is as if there were none. -/
+theorem extension_ignored_at_1_9_million (c : City) (dp : Dept) (p : Applicant)
+    (hc : 1_900_000 ≤ c.population) :
+    certifiable c dp p = certifiable c dp { p with probationExtension := 0 } := by
+  have h : ∀ q : Applicant, lawful c q = { q with probationExtension := 0 } := by
+    intro q
+    have : ¬ c.population < 1_900_000 := by omega
+    cases q
+    simp [lawful, extensionWithinLimits, this]
+  cases dp
+  · simp only [certifiable, h]; rfl
+  · rfl
+
+/-- A city of 2.3 million cannot extend probation, so an applicant hired at 19
+is 20 at its end and may not be certified, whatever extension is claimed. -/
+example : certifiable { population := 2_300_000 } .police
+    { ageAtExam := years 19, ageAtEmployment := years 19, probationExtension := 12,
+      honorableMilitary := true, tcoleReqs := true, english := true } = false := by decide
+
+/-- In a city of 1.6 million a four-month extension counts for the applicant
+hired at 19 years 8 months, and a seven-month one counts for nothing (the choice
+in `lawful`). -/
+example :
+    let p : Applicant := { ageAtExam := years 19, ageAtEmployment := years 19 + 8,
+                           honorableMilitary := true, tcoleReqs := true, english := true }
+    certifiable { population := 1_600_000 } .police { p with probationExtension := 4 } = true ∧
+    certifiable { population := 1_600_000 } .police { p with probationExtension := 7 } = false := by
+  decide
 
 /-! ### Worked cases -/
 
@@ -467,9 +511,19 @@ def englishAtCertification : OpenQuestion where
   assumed := "It is a certification requirement for both departments in every municipality \
     (`baseCertifiable`, hence `certifiable`)."
 
+/-- `lawful`, hence `certifiable`. -/
+def overlongExtension : OpenQuestion where
+  sections := [(.LG, "143.027"), (.LG, "143.105")]
+  question := "Below 1.9 million, if a commission rule extends probation by more than the six \
+    months § 143.027(a) allows, is the extension void, leaving one year, or good for six months, \
+    for the age at 'the end of the probationary period' under § 143.105?"
+  assumed := "Void: `lawful` counts an extension only if `extensionWithinLimits` holds, so one \
+    over six months adds nothing."
+
 theorem academyCapReading_settled : Settled academyCapReading := sorry
 theorem fiveYearsAcrossLicensors_settled : Settled fiveYearsAcrossLicensors := sorry
 theorem englishAtCertification_settled : Settled englishAtCertification := sorry
+theorem overlongExtension_settled : Settled overlongExtension := sorry
 
 end CaseLaw
 

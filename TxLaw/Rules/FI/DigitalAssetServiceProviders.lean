@@ -58,8 +58,8 @@ namespace TxLaw.Rules.FI.DigitalAssetServiceProviders
 def cites : List (Code × String) :=
   [(.FI, "160.001"), (.FI, "160.003"), (.FI, "160.004"), (.FI, "160.005"), (.FI, "160.006"),
    (.FI, "31.002"), (.BC, "12.001"), (.BC, "12.003"), (.BC, "12.004"), (.BC, "9.1071"),
-   (.GV, "311.027"), (.GV, "403.701"), (.GV, "403.703"), (.GV, "403.704"), (.GV, "403.705"),
-   (.GV, "403.706"), (.GV, "403.708")]
+   (.GV, "311.027"), (.GV, "311.014"), (.FI, "1.002"), (.GV, "403.701"), (.GV, "403.703"),
+   (.GV, "403.704"), (.GV, "403.705"), (.GV, "403.706"), (.GV, "403.708")]
 
 #guard citesExist cites
 
@@ -231,12 +231,30 @@ def reportComplete (r : Report) : Bool :=
   (r.soxAudit || (r.liabilityAttestation && r.assetEvidence && r.auditorAttestation)) &&
     r.planCopy
 
-/-- § 160.004(d): "Not later than the 90th day after the end of each fiscal year". -/
+/-- § 160.004(d): "Not later than the 90th day after the end of each fiscal year".
+The day the statute counts to; `reportLastTimelyDay` applies the weekend rule. -/
 def reportDue (fiscalYearEnd : Nat) : Nat := fiscalYearEnd + 90
 
+/-- Gov't Code § 311.014(b), which Fin. Code § 1.002 applies to this code: if the
+90th day is a Saturday, Sunday or legal holiday, the report is timely on the next
+day that is none of these. Arguments and result are `Day` numbers. -/
+def reportLastTimelyDay (holiday : Holidays) (fiscalYearEnd : Nat) : Nat :=
+  ((⟨reportDue fiscalYearEnd⟩ : Day).rollPast fun d => isWeekend d || holiday d).n
+
+/- The fiscal year ending 30 June 2025: day 90 is Sunday 28 September. -/
+#guard reportDue (date 2025 6 30).n = (date 2025 9 28).n
+#guard reportLastTimelyDay noHolidays (date 2025 6 30).n = (date 2025 9 29).n
+
 /-- § 160.005(a), second sentence: an applicant for a new license files the
-§ 160.004(d) report. It speaks to a provider with no license yet. -/
-def applicantMustReport (p : Platform) : Bool := isProvider p && p.applyingForLicense
+§ 160.004(d) report. It speaks to a provider with no license yet. § 160.003(b)
+still applies: "This chapter does not apply to" a bank or an excluded entity. -/
+def applicantMustReport (p : Platform) : Bool :=
+  isProvider p && p.applyingForLicense && !excluded p
+
+#guard !applicantMustReport { tradesForCustomers := true, holdsCustomerAssets := true,
+                              applyingForLicense := true, excludedByRuleOrOrder := true }
+#guard !applicantMustReport { tradesForCustomers := true, holdsCustomerAssets := true,
+                              applyingForLicense := true, bank := true }
 
 /-- § 160.005(b): may the license be suspended or revoked for these custody
 facts? § 160.004(h) lets the commissioner waive a requirement. -/
@@ -417,8 +435,8 @@ def qApplicant : OpenQuestion where
   question := "Must an applicant file the § 160.004(d) report when § 160.003 applies the chapter \
     only to license holders of a certain size? Do the size thresholds limit § 160.005(a), whose \
     first sentence makes compliance a condition of obtaining any money transmission license?"
-  assumed := "Every provider applying for a new license files it, whatever its size \
-    (`applicantMustReport`)."
+  assumed := "Every provider applying for a new license files it, whatever its size, unless \
+    § 160.003(b) excludes it (`applicantMustReport`)."
 
 def qHouse : OpenQuestion where
   sections := [(.FI, "160.004")]

@@ -4,8 +4,9 @@ import TxLaw.Rules.Core
 # Insurance Code §§ 1101.005, .006, .008, .009, .011, .053: required provisions of a life policy
 
 From the official text as downloaded (current through the 89th Legislature,
-2025). Modelled: the grace period (§ 1101.005(a)); incontestability after two
-years "during the lifetime of the insured" (§ 1101.006); the amount payable when
+2025). Modelled: the grace period "during which the policy remains in force"
+(§ 1101.005(a)); incontestability of a policy "in force for two years ... during
+the lifetime of the insured" (§ 1101.006); the amount payable when
 age was understated (§ 1101.008); policy loans — exempt policies, when the
 company must lend and how much, when failure to repay may not void the policy,
 deferral, extra prerequisites (§ 1101.009); settlement within two months of
@@ -25,13 +26,19 @@ reading a 30-day grace period passes on some due dates and not others
 (`thirty_day_grace_depends_on_the_date`), and the day counts that pass on every
 date are found by `grace_days_always_iff` and the like. § 1101.011(a) runs from
 "the date of receipt of proof of" both the death "and" the claimant's right,
-which is the later receipt (`a_clock`; `conjunction_matters`).
+which is the later receipt (`a_clock`; `conjunction_matters`). Two more choices:
+§ 311.014(b) carries the last day of § 1101.011(a)'s two months past a weekend or
+holiday (`a_lastDayOn`, `a_timelyOn`; `CaseLaw.settlementDueOnAWeekend`), and a
+form that counts a limitations period from an event that can come before accrual
+fails § 1101.053 whatever its length (`CaseLaw.limitationFromEarlierEvent`).
 
 Not modelled: which policies the subchapters reach (§§ 1101.001, 1101.051,
 1101.052); § 1101.002 ("substantially the same"; single premium policies);
 § 1101.005(a)(2)(A) and (b); the amounts § 1101.009(c)(2)–(3) let the company
 deduct; what "cash value", "properly assigned" or "a specified interest rate"
-are; lapse and reinstatement; § 311.014(b) (weekends, holidays). Not legal advice.
+are; when a policy lapses (`Contest.ceased` takes the day as a fact) and the
+effect of reinstatement; § 311.014(b) (weekends, holidays) for any period but the
+settlement deadline of § 1101.011(a). Not legal advice.
 -/
 
 namespace TxLaw.Rules.IN.LifePolicyRequiredProvisions
@@ -73,6 +80,9 @@ structure Contest where
   /-- (a): "during the lifetime of the insured": the day the insured died; `none`
   while the insured lives. -/
   died : Option Day := none
+  /-- (a): "in force": the day the policy ceased to be in force, by lapse,
+  surrender or otherwise; `none` while it stays in force. -/
+  ceased : Option Day := none
   /-- (a)–(b): the ground on which the policy is contested. -/
   ground : Ground
   /-- (b): the policy keeps the military service exception, "at the option of the company". -/
@@ -128,6 +138,9 @@ structure Policy where
   kind : Kind := .other
   /-- § 1101.005(a)(1) -/
   grace : Span := .months 1
+  /-- § 1101.005(a)(1): the grace period is one "during which the policy remains in
+  force". -/
+  inForceInGrace : Bool := true
   /-- § 1101.006(a): the contestable period stated. -/
   contestable : Span := .years 2
   /-- § 1101.006: reserves a ground of contest outside (a) and (b), such as fraud. -/
@@ -140,6 +153,10 @@ structure Policy where
   settlement : Span := .months 2
   /-- § 1101.053: a contractual limitations period, if any. -/
   limitation : Option Span := none
+  /-- § 1101.053: that period is counted from "the date the cause of action
+  accrues", or from an event that cannot come before it; `false` if from one that
+  can, such as the insured's death. -/
+  limitationFromAccrual : Bool := true
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -160,8 +177,10 @@ def atLeast (c : Span) (k : Nat) (d : Day) : Bool := monthsDays d k ≤ c.daysFr
 def atMost (c : Span) (k : Nat) (d : Day) : Bool := c.daysFrom d ≤ monthsDays d k
 
 /-- § 1101.005(a)(1): "a grace period of at least one month for the payment of
-each premium after the first payment", from the due date `due`. **A choice:** a
-provision in days is tested against the calendar month from the due date
+each premium after the first payment", from the due date `due`. This is the length
+only; "during which the policy remains in force" is `Policy.inForceInGrace`, which
+`complies` also requires. **A choice:** a provision in days is tested against
+the calendar month from the due date
 (§ 311.014(c)), with no allowance under § 1101.002(a); see `CaseLaw.monthInDays`. -/
 def a1_grace (grace : Span) (due : Day) : Bool := atLeast grace 1 due
 
@@ -177,6 +196,14 @@ def lifetimeDays (c : Contest) : Nat :=
   | none => daysBetween c.issued c.contested
   | some dd => min (daysBetween c.issued c.contested) (daysBetween c.issued dd)
 
+/-- § 1101.006(a): days from the date of issue that passed with the policy in force
+and "during the lifetime of the insured". The day it ceased to be in force is
+counted as the day of death is. -/
+def inForceDays (c : Contest) : Nat :=
+  match c.ceased with
+  | none => lifetimeDays c
+  | some e => min (lifetimeDays c) (daysBetween c.issued e)
+
 /-- § 1101.006(a): "in force for two years from its date of issue during the
 lifetime of the insured"; two years are 24 months (§ 311.005(12)). Under
 § 311.014(c) the 24 months end on day `monthsDays issued 24`, and under
@@ -184,7 +211,7 @@ lifetime of the insured"; two years are 24 months (§ 311.005(12)). Under
 force two years only once that day is past: incontestable from the next day on.
 This matches how the file treats the last day of the grace, settlement and
 limitations periods (an act on the last day is inside the period). -/
-def a_incontestable (c : Contest) : Bool := monthsDays c.issued 24 < lifetimeDays c
+def a_incontestable (c : Contest) : Bool := monthsDays c.issued 24 < inForceDays c
 
 /-- § 1101.006(a)–(b), the statutory floor: nonpayment may always be raised;
 military service in war if the policy keeps (b); anything else only until (a). -/
@@ -238,11 +265,13 @@ at the later receipt. -/
 def a_clock (deathProof rightProof : Day) : Day := ⟨max deathProof.n rightProof.n⟩
 
 /-- § 1101.011(a): the last day for settlement, "two months after the date of
-receipt of proof", that date being `proof`. -/
+receipt of proof", that date being `proof`. The unextended day; `a_lastDayOn`
+applies § 311.014(b). -/
 def a_lastDay (proof : Day) : Day := plusMonths proof 2
 
 /-- § 1101.011(a): settlement on `paid` is "not later than two months after the date
-of receipt of proof". -/
+of receipt of proof", tested against the unextended day; `a_timelyOn` applies
+§ 311.014(b). -/
 def a_timely (proof paid : Day) : Bool := paid ≤ a_lastDay proof
 
 /-- § 1101.011(a), for a policy form: the promised time to settle is "not later
@@ -258,8 +287,27 @@ cash", "which may be a period longer than the two-month period". Otherwise
 def b_separateAccountDue (electsSubsecB : Bool) (proof converted : Day) : Day :=
   if electsSubsecB then converted else a_lastDay proof
 
+/-- § 1101.011(a) with Government Code § 311.014(b) (applied by Insurance Code
+§ 30.002): when the last day of the two months "is a Saturday, Sunday, or legal
+holiday", the period runs on to the next day that is none of those. **A choice:**
+§ 311.014(b) reaches the time a policy must allow for settlement; see
+`CaseLaw.settlementDueOnAWeekend`. -/
+def a_lastDayOn (holiday : Holidays) (proof : Day) : Day :=
+  (a_lastDay proof).rollPast fun d => isWeekend d || holiday d
+
+/-- `a_timely` with § 311.014(b). -/
+def a_timelyOn (holiday : Holidays) (proof paid : Day) : Bool := paid ≤ a_lastDayOn holiday proof
+
+/-- `b_separateAccountDue` with § 311.014(b) on (a)'s two months. The day the
+separate account assets "are converted to cash" is an event, not the last day of a
+period, and does not move. -/
+def b_separateAccountDueOn (holiday : Holidays) (electsSubsecB : Bool) (proof converted : Day) :
+    Day :=
+  if electsSubsecB then converted else a_lastDayOn holiday proof
+
 /-- § 1101.053: no provision limiting suit "to a period of less than two years
-after the date the cause of action accrues". -/
+after the date the cause of action accrues". `limitation` is a period counted from
+accrual; one counted from an earlier event is `Policy.limitationFromAccrual`. -/
 def s053 (limitation : Option Span) (accrued : Day) : Bool :=
   match limitation with
   | none => true
@@ -296,13 +344,18 @@ def loanOK (k : Kind) (l : LoanClause) : Bool :=
 
 /-- The whole check. § 1101.006(a) is met by a stated period of at most two years
 (a shorter one still makes a policy in force two years incontestable) that
-excepts nothing outside (a) and (b). -/
+excepts nothing outside (a) and (b). For § 1101.053, **a choice:** a period
+counted from an event that can come before accrual fails whatever its length,
+since the cause of action may accrue any time after that event; see
+`CaseLaw.limitationFromEarlierEvent`. -/
 def complies (p : Policy) : Bool :=
-  surelyAtLeast p.grace 1 31
+  surelyAtLeast p.grace 1 31 && p.inForceInGrace
     && surelyAtMost p.contestable 24 730 && !p.otherContestGround
     && p.ageProvision && loanOK p.kind p.loan
     && surelyAtMost p.settlement 2 59
-    && (match p.limitation with | none => true | some c => surelyAtLeast c 24 731)
+    && (match p.limitation with
+      | none => true
+      | some c => p.limitationFromAccrual && surelyAtLeast c 24 731)
 
 /-! ## 3. Statements and proofs -/
 
@@ -414,11 +467,12 @@ theorem surelyAtMost_sound (c : Span) (k floor : Nat) (hb : ∀ d : Day,
   · exact monthsDays_mono d h
   · exact monthsDays_mono d h
 
-/-- So a grace provision `complies` passes meets § 1101.005(a)(1) on every due date. -/
+/-- So a grace provision `complies` passes is at least § 1101.005(a)(1)'s one month
+on every due date. -/
 theorem complies_grace (p : Policy) (h : complies p = true) (d : Day) :
     a1_grace p.grace d = true := by
   simp only [complies, Bool.and_eq_true] at h
-  exact surelyAtLeast_sound p.grace 1 31 (fun d => (calendar_bounds d).1) h.1.1.1.1.1.1 d
+  exact surelyAtLeast_sound p.grace 1 31 (fun d => (calendar_bounds d).1) h.1.1.1.1.1.1.1 d
 
 /-- A settlement promise `complies` passes is within § 1101.011(a)'s two months
 of every date of proof. -/
@@ -437,7 +491,8 @@ theorem complies_limitation (p : Policy) (h : complies p = true) (d : Day) :
   | none => rfl
   | some c =>
     rw [hp] at hl
-    exact surelyAtLeast_sound c 24 731 (fun d => (calendar_bounds d).2.2.2.2.2) hl d
+    simp only [Bool.and_eq_true] at hl
+    exact surelyAtLeast_sound c 24 731 (fun d => (calendar_bounds d).2.2.2.2.2) hl.2 d
 
 /-- A loan deferral `complies` passes, in a policy § 1101.009(a) does not exempt,
 is within § 1101.009(d)'s six months of every application date. -/
@@ -457,7 +512,19 @@ theorem death_within_two_years_stays_contestable (c : Contest) (dd : Day)
     (hd : c.died = some dd) (hlt : daysBetween c.issued dd ≤ monthsDays c.issued 24) :
     a_incontestable c = false ∧ mayContest { c with ground := .other } = true := by
   have : a_incontestable c = false := by
-    simp only [a_incontestable, lifetimeDays, hd, decide_eq_false_iff_not]
+    simp only [a_incontestable, inForceDays, lifetimeDays, hd, decide_eq_false_iff_not]
+    split <;> omega
+  refine ⟨this, ?_⟩
+  show (!a_incontestable c) = true
+  rw [this]; rfl
+
+/-- **Nor does it if the policy ceases to be in force before two years run**, the
+insured alive or not: it was never "in force for two years". -/
+theorem ceased_within_two_years_stays_contestable (c : Contest) (e : Day)
+    (he : c.ceased = some e) (hlt : daysBetween c.issued e ≤ monthsDays c.issued 24) :
+    a_incontestable c = false ∧ mayContest { c with ground := .other } = true := by
+  have : a_incontestable c = false := by
+    simp only [a_incontestable, inForceDays, he, decide_eq_false_iff_not]
     omega
   refine ⟨this, ?_⟩
   show (!a_incontestable c) = true
@@ -507,7 +574,7 @@ theorem full_loan_reaches_c4 (l : Loan) : c4_voidBarred (b_sum l) l.cashValue = 
 
 /-! ### Settlement -/
 
-/-- **The conjunction in § 1101.011(a) matters, whatever the calendar.** Proof of
+/-- **The conjunction in § 1101.011(a) matters, whatever the month lengths.** Proof of
 death on day `d₀`, of the claimant's right 20 days later, payment 70 days after
 `d₀`: in time counted from "the date of receipt of proof of" both (`a_clock`, the
 later; two months are at least 59 days), but counting from the earlier proof
@@ -573,12 +640,35 @@ example :
                  died := some (date 2025 12 1), ground := .other } = true ∧
     mayContest { issued := date 2024 1 1, contested := date 2027 3 1,
                  died := some (date 2026 1 2), ground := .other } = false := by decide
+-- Issued January 1, 2024, lapsed June 1, 2024, the insured alive: never in force two
+-- years, so a contest in 2027 is in time. A lapse in 2026, after the two years, changes
+-- nothing.
+example :
+    mayContest { issued := date 2024 1 1, contested := date 2027 1 1,
+                 ceased := some (date 2024 6 1), ground := .other } = true ∧
+    mayContest { issued := date 2024 1 1, contested := date 2027 1 1,
+                 ceased := some (date 2026 6 1), ground := .other } = false := by decide
+-- A month's grace with coverage suspended during it fails § 1101.005(a)(1); a two-year
+-- limitation counted from the insured's death fails § 1101.053.
+example : complies { inForceInGrace := false } = false ∧
+    complies { limitation := some (.years 2), limitationFromAccrual := false } = false := by
+  decide
+-- § 1101.011(a): proof on January 1, 2025; the two months end on Saturday, March 1, so
+-- payment on Monday the 3rd is in time and on Tuesday the 4th is not. A holiday on the
+-- Monday carries the period to the 4th.
+example : a_lastDayOn noHolidays (date 2025 1 1) = date 2025 3 3 ∧
+    a_timelyOn noHolidays (date 2025 1 1) (date 2025 3 3) = true ∧
+    a_timelyOn noHolidays (date 2025 1 1) (date 2025 3 4) = false ∧
+    a_timelyOn (fun d => d == date 2025 3 3) (date 2025 1 1) (date 2025 3 4) = true ∧
+    b_separateAccountDueOn noHolidays false (date 2025 1 1) (date 2025 4 11) = date 2025 3 3 := by
+  decide
 -- § 1101.011(b): a separate account portion of an electing contract converted on
 -- 11 April 2025, 100 days after proof on 1 January, is due then, past (a)'s two
--- months, which end on 1 March.
+-- months, which end on 1 March (a Saturday; see `b_separateAccountDueOn`).
 example : b_separateAccountDue true (date 2025 1 1) (date 2025 4 11) = date 2025 4 11 ∧
     b_separateAccountDue false (date 2025 1 1) (date 2025 4 11) = date 2025 3 1 := by decide
--- § 1101.011(a): both proofs in, the later on 20 January 2025: payment on 20 March is in
+-- § 1101.011(a), a last day that is a weekday: both proofs in, the later on
+-- 20 January 2025: payment on 20 March is in
 -- time, on 21 March late.
 example : a_timely (a_clock (date 2025 1 1) (date 2025 1 20)) (date 2025 3 20) = true ∧
     a_timely (a_clock (date 2025 1 1) (date 2025 1 20)) (date 2025 3 21) = false := by decide
@@ -606,7 +696,26 @@ def monthInDays : OpenQuestion where
     (`monthsDays`, `atLeast`, `atMost`); a form passes only if it complies on every date \
     (`complies`)."
 
+/-- `a_lastDayOn`, `a_timelyOn`, `b_separateAccountDueOn`. -/
+def settlementDueOnAWeekend : OpenQuestion where
+  sections := [(.IN, "1101.011"), (.IN, "30.002"), (.GV, "311.014")]
+  question := "When the last day of the two months of § 1101.011(a) is a weekend or legal \
+    holiday, does Gov't Code § 311.014(b) allow settlement on the next business day?"
+  assumed := "Yes for `a_lastDayOn`; `a_lastDay` gives the unextended day. The case law \
+    has not been searched for this."
+
+/-- `complies`, `Policy.limitationFromAccrual`. -/
+def limitationFromEarlierEvent : OpenQuestion where
+  sections := [(.IN, "1101.053")]
+  question := "Does § 1101.053 forbid a policy's limitations period counted from an event \
+    that can precede accrual, such as the insured's death, whatever its length, or only as \
+    applied where it leaves less than two years after accrual?"
+  assumed := "A form with one fails whatever its length (`complies`). The case law has not \
+    been searched for this."
+
 theorem monthInDays_settled : Settled monthInDays := sorry
+theorem settlementDueOnAWeekend_settled : Settled settlementDueOnAWeekend := sorry
+theorem limitationFromEarlierEvent_settled : Settled limitationFromEarlierEvent := sorry
 
 end CaseLaw
 

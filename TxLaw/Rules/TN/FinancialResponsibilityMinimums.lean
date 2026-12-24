@@ -10,7 +10,7 @@ Legislature, 2025), in three passes:
    injury and property claims from one collision, and the facts § 601.191 asks
    about the driver.
 2. **The text, clause by clause** – § 601.072(a-1)(1)–(3) and (b)(1)–(3);
-   § 601.051 and § 601.191(a)–(d); § 12.41(3), Penal Code.
+   § 601.007; § 601.051 and § 601.191(a)–(d); § 12.41(3), Penal Code.
 3. **Statements and proofs** – what follows from the text as written.
 
 Money is in cents: `30_000_00` is $30,000. Amounts are typed `Nat` rather
@@ -20,7 +20,8 @@ treat `Cents`-typed atoms as natural numbers, and the proofs below rest on it.
 What is modelled: whether a policy's limits and exclusions meet § 601.072; what
 a policy pays for one collision, with the per-person limit inside the
 per-collision limit; whether an operation is an offense under § 601.191(a),
-read with the five means of § 601.051; which fines § 601.191(b)–(d) allow.
+read with the five means of § 601.051 and the government-vehicle and Chapter 643
+exemptions of § 601.007; which fines § 601.191(b)–(d) allow.
 
 What the text leaves open is stated rather than settled quietly:
 * whether "the first $250 of liability" comes off the loss before the $30,000
@@ -28,7 +29,9 @@ What the text leaves open is stated rather than settled quietly:
 * which injured persons' "first $250" make up the $500 of (b)(2) when three or
   more are hurt (`allocation_of_500_matters`);
 * (d) lets the court go "less than $175" with no stated floor (`d_has_no_floor`);
-* the ranges of (b) and (c) share the endpoint $350 (`ranges_meet_only_at_350`).
+* the ranges of (b) and (c) share the endpoint $350 (`ranges_meet_only_at_350`);
+* § 601.007(a) removes the chapter from a government vehicle whoever drives it,
+  which leaves (b), about employees on the job, nothing to add (`s007b_adds_nothing`).
 None is announced as an error; where a definition must choose, it is marked
 "A choice".
 
@@ -92,6 +95,14 @@ structure Operation where
   deposit : Bool := false
   /-- § 601.051(5): self-insurance under § 601.124. -/
   selfInsured : Bool := false
+  /-- The vehicle is "owned by the United States, this state, or a political
+  subdivision of this state". § 601.007(d) -/
+  governmentVehicle : Bool := false
+  /-- The operator is "an officer, agent, or employee" of one of those, operating
+  "in the course of that person's employment". § 601.007(b) -/
+  governmentEmployeeOnDuty : Bool := false
+  /-- The vehicle "is subject to Chapter 643" (motor carrier registration). § 601.007(c) -/
+  subjectTo643 : Bool := false
   deriving DecidableEq, Repr
 
 /-- What § 601.191(c)–(d) ask about the defendant. -/
@@ -186,6 +197,26 @@ def pays (p : Policy) (c : Collision) : Nat := paysBodily p c.injuries + paysPro
 of coverage, so the most ever paid is $29,750. -/
 def paysOnePersonOffLimit (p : Policy) (c : Nat) : Nat := min c p.perPerson - min c p.exclPerson
 
+/-! ### § 601.007: vehicles the chapter does not reach -/
+
+/-- § 601.007(a), with the definition of (d): "This chapter does not apply to a
+government vehicle." **A choice:** read as written, the vehicle is outside the
+chapter whoever drives it and why. A court could instead read (b) as limiting (a)
+to employees on the job, so that (a) spares only the owning government. See
+`CaseLaw.governmentVehicleOffDuty`. -/
+def s007a (o : Operation) : Bool := o.governmentVehicle
+
+/-- (b): not to an officer, agent, or employee "while operating a government
+vehicle in the course of that person's employment". -/
+def s007b (o : Operation) : Bool := o.governmentEmployeeOnDuty && o.governmentVehicle
+
+/-- (c): the chapter, "other than Section 601.054" (an owner's evidence for
+others), does not apply to "a motor vehicle that is subject to Chapter 643". -/
+def s007c (o : Operation) : Bool := o.subjectTo643
+
+/-- § 601.007 takes the operation outside §§ 601.051 and 601.191. -/
+def s007 (o : Operation) : Bool := s007a o || s007b o || s007c o
+
 /-! ### §§ 601.051, 601.191: the offense and the fine -/
 
 /-- § 601.051: financial responsibility is established "through" one of (1)–(5).
@@ -196,8 +227,9 @@ def s051 (o : Operation) : Bool :=
    | none => false)
   || o.suretyBond || o.deposit || o.selfInsured
 
-/-- § 601.191(a): "operates a motor vehicle in violation of Section 601.051". -/
-def a191 (o : Operation) : Bool := o.operates && !o.exempt && !s051 o
+/-- § 601.191(a): "operates a motor vehicle in violation of Section 601.051",
+where § 601.007 leaves the chapter applicable and § 601.052 makes no exception. -/
+def a191 (o : Operation) : Bool := o.operates && !s007 o && !o.exempt && !s051 o
 
 /-- § 601.191(b): "a fine of not less than $175 or more than $350". -/
 def b191 (amt : Nat) : Bool := 175_00 ≤ amt && amt ≤ 350_00
@@ -220,7 +252,8 @@ def fineAllowed (dft : Defendant) (amt : Nat) : Bool :=
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
-  [(.TN, "601.072"), (.TN, "601.191"), (.TN, "601.051"), (.TN, "601.052"),
+  [(.TN, "601.072"), (.TN, "601.191"), (.TN, "601.051"), (.TN, "601.052"), (.TN, "601.007"),
+   (.TN, "601.054"),
    (.TN, "601.071"), (.TN, "601.073"), (.TN, "601.076"), (.TN, "601.077"),
    (.TN, "601.078"), (.TN, "601.079"), (.TN, "601.002"), (.TN, "601.008"),
    (.TN, "601.053"), (.TN, "601.193"), (.TN, "601.194"), (.TN, "601.195"),
@@ -381,7 +414,7 @@ theorem two_persons_order_irrelevant (c₁ c₂ : Nat) :
 D", so a driver whose only cover is such a policy commits the offense. -/
 theorem underinsured_is_offense (p : Policy) (h : meetsMinimums p = false) :
     a191 { policy := some p } = true := by
-  simp [a191, s051, h]
+  simp [a191, s007, s007a, s007b, s007c, s051, h]
 
 /-- § 601.191 is headed "liability insurance requirement", but (a) incorporates
 all of § 601.051: a surety bond, a deposit or self-insurance, with no policy at
@@ -389,6 +422,25 @@ all, is no offense. This records the encoding of § 601.051(2)–(5) in `s051`. 
 theorem other_means_suffice :
     a191 { suretyBond := true } = false ∧ a191 { deposit := true } = false ∧
     a191 { selfInsured := true } = false := by decide
+
+/-- (b) is within (a): every operation (b) excuses is of a government vehicle,
+which (a) already excuses. This follows from the choice on `s007a`. -/
+theorem s007b_adds_nothing (o : Operation) (h : s007b o = true) : s007a o = true := by
+  simp only [s007b, Bool.and_eq_true] at h
+  exact h.2
+
+/-- No offense with a government vehicle or a Chapter 643 vehicle, whatever
+cover it has or lacks. -/
+theorem s007_no_offense (o : Operation)
+    (h : o.governmentVehicle = true ∨ o.subjectTo643 = true) : a191 o = false := by
+  rcases h with h | h <;> simp [a191, s007, s007a, s007c, h]
+
+-- A city employee on the job in a city truck, and a Chapter 643 carrier's truck,
+-- with no policy, bond, deposit or self-insurance: no offense. An employee on the
+-- job in his own uninsured car commits it.
+example : a191 { governmentVehicle := true, governmentEmployeeOnDuty := true } = false ∧
+    a191 { subjectTo643 := true } = false ∧
+    a191 { governmentEmployeeOnDuty := true } = true := by decide
 
 /-! ### The fine -/
 
@@ -497,10 +549,19 @@ def reducedFineFloor : OpenQuestion where
     or is there a floor (some fine must still be imposed)?"
   assumed := "No floor: any amount under $175, $0 included, is allowed (`d191`)."
 
+/-- `s007a`, and so `a191` and `s007_no_offense`. -/
+def governmentVehicleOffDuty : OpenQuestion where
+  sections := [(.TN, "601.007")]
+  question := "Does § 601.007(a), 'This chapter does not apply to a government vehicle', excuse \
+    anyone who operates such a vehicle, or only, as (b) suggests for officers, agents and \
+    employees, operation in the course of government employment?"
+  assumed := "Anyone who operates it (`s007a`), so (b) adds nothing."
+
 theorem exclusionOffLiabilityOrLimit_settled : Settled exclusionOffLiabilityOrLimit := sorry
 theorem allocationOf500_settled : Settled allocationOf500 := sorry
 theorem subdivisionOneAmount_settled : Settled subdivisionOneAmount := sorry
 theorem reducedFineFloor_settled : Settled reducedFineFloor := sorry
+theorem governmentVehicleOffDuty_settled : Settled governmentVehicleOffDuty := sorry
 
 end CaseLaw
 

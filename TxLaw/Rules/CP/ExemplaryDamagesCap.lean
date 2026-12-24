@@ -435,13 +435,20 @@ theorem health_care_matters_only_for_c7 (q : Claim) (k : Conduct) (v : Bool)
     split <;> simp_all
   simp [cExcepts, hq, cFelony, cMental, hi]
 
-/-- **A felony in a listed section is not enough.** Reckless injury to a
-child is a second degree felony under Penal Code § 22.04(e), and § 22.04 is
-item (7), yet the cap stays: recklessness is not knowledge or intent. -/
+/-- **A felony in a listed section is not enough.** Reckless serious bodily
+injury to a child is a second degree felony under Penal Code § 22.04(e), and
+reckless bodily injury that is not serious a state jail felony under
+§ 22.04(f). § 22.04 is item (7), yet the cap stays for both: recklessness is not
+knowledge or intent. -/
 theorem reckless_injury_to_child_stays_capped :
     applies { findings := { economic := 0 },
               conduct := some { item := .c7, grade := .second, mental := .reckless } } = true := by
   decide
+
+-- § 22.04(f): the reckless state jail felony, bodily injury under (a)(3), stays capped too.
+example : applies { findings := { economic := 0 },
+                    conduct := some { item := .c7, grade := .stateJail, mental := .reckless } }
+    = true := by decide
 
 /-- **Theft is held to a higher line than its neighbours.** An intentional
 state jail felony theft (§ 31.03(e)(4)) stays capped, because (c)(13) asks for

@@ -250,12 +250,20 @@ def prevented (b : Presentment) : Bool := b.returnPrevented && adjournsWithinTen
 - return prevented by adjournment: "it shall be a law, unless he shall file the
   same ... within twenty days after such adjournment".
 
-**A choice:** where return is prevented, a "return" is treated as no action; and
-where return is possible, filing with the Secretary of State is not a return. -/
+A return made within the ten days and before the Legislature adjourned was not
+prevented by the later adjournment, so the bill was "returned by the Governor
+with his objections" and does not become law here.
+
+**A choice:** where return is prevented, a "return" dated after the adjournment is
+treated as no action; and where return is possible, filing with the Secretary of
+State is not a return.
+
+**A choice:** a return dated the day of adjournment itself is counted as made
+before the house adjourned (a `Day` cannot order the two). -/
 def art4_14_law (b : Presentment) : Bool :=
   match b.action with
   | .signs => true
-  | .returns d => prevented b || !art4_14_tenDays b.presented d
+  | .returns d => !art4_14_tenDays b.presented d || (prevented b && decide (b.adjournment < d))
   | .files d => !prevented b || !art4_14_twentyDays b.adjournment d
   | .nothing => true
 
@@ -528,6 +536,11 @@ example : art4_14_law ⟨date 2025 6 2, date 2025 6 7, true, .files (date 2025 6
   decide
 example : art4_14_law ⟨date 2025 6 2, date 2025 6 7, true, .files (date 2025 6 28)⟩ = true := by
   decide
+-- Returned on 4 June, before the adjournment of 7 June could prevent it: no law. So too a
+-- return on the day of adjournment. A "return" on 9 June, after it, is no action: law.
+#guard art4_14_law ⟨date 2025 6 2, date 2025 6 7, true, .returns (date 2025 6 4)⟩ = false
+#guard art4_14_law ⟨date 2025 6 2, date 2025 6 7, true, .returns (date 2025 6 7)⟩ = false
+#guard art4_14_law ⟨date 2025 6 2, date 2025 6 7, true, .returns (date 2025 6 9)⟩ = true
 -- Adjournment on 10 September, long after the ten days ran out on 13 June: the bill was
 -- already law, and a "prevented" flag and a filing on 20 September do not undo that.
 example : art4_14_law ⟨date 2025 6 2, date 2025 9 10, true, .files (date 2025 9 20)⟩ = true := by
@@ -677,9 +690,18 @@ def wrongFormOfVeto : OpenQuestion where
   question := "Under art. IV § 14, what is the effect of a veto in the wrong form: a \
     return to the originating house when adjournment has prevented return, or a filing \
     with the Secretary of State when a return was possible?"
-  assumed := "Neither is a veto: where return is prevented a return counts as no action, \
-    and where return is possible a filing is not a return, so the bill becomes law \
-    (`art4_14_law`)."
+  assumed := "Neither is a veto: where return is prevented a return made after the \
+    adjournment counts as no action, and where return is possible a filing is not a \
+    return, so the bill becomes law (`art4_14_law`)."
+
+/-- `art4_14_law`. -/
+def returnOnAdjournmentDay : OpenQuestion where
+  sections := [(.CN, "4.14")]
+  question := "Under art. IV § 14, is a veto returned to the originating house on the day \
+    the Legislature adjourns within the ten days a completed return, or did the \
+    adjournment \"prevent its return\"?"
+  assumed := "A completed return: a return dated on or before the day of adjournment counts, \
+    so the bill is not law without an override (`art4_14_law`)."
 
 theorem whoCountsAsAMember_settled : Settled whoCountsAsAMember := sorry
 theorem quorumForOverrideAndImpeachment_settled : Settled quorumForOverrideAndImpeachment := sorry
@@ -691,6 +713,7 @@ theorem sundayAfterTenthDay_settled : Settled sundayAfterTenthDay := sorry
 theorem twentyDaysWindow_settled : Settled twentyDaysWindow := sorry
 theorem adjournmentOnTenthDay_settled : Settled adjournmentOnTenthDay := sorry
 theorem wrongFormOfVeto_settled : Settled wrongFormOfVeto := sorry
+theorem returnOnAdjournmentDay_settled : Settled returnOnAdjournmentDay := sorry
 
 end CaseLaw
 

@@ -17,7 +17,10 @@ What is modelled:
 * the due date, counted in days after the last day of the period, and as a
   calendar date (`lastDay`, `due_dates`);
 * the penalty amount and when it is owed;
-* cancellation.
+* cancellation;
+* the weekend and legal-holiday extension of Gov't Code § 311.014(b), which
+  AG § 1.002 applies to this code, in the functions whose names end in `On`. The
+  other functions count each day as the section writes it.
 
 Where the schemes say different things, and where one text leaves a point open,
 it is stated as a theorem with a witness:
@@ -226,6 +229,65 @@ def lastDay (year : Nat) : QuarterEnd → Day
   | .may => date year 5 31
   | .aug => date year 8 31
 
+/-! ### Weekends and holidays (Gov't Code § 311.014(b))
+
+The Code Construction Act applies to this code (AG § 1.002): "If the last day of
+any period is a Saturday, Sunday, or legal holiday, the period is extended to
+include the next day that is not a Saturday, Sunday, or legal holiday." The
+functions above count each day as the section writes it; the `On` functions apply
+the extension. They take the legal holidays and `periodEnd`, the last day of the
+reporting period (`lastDay`). -/
+
+/-- § 311.014(b): the last day, counted in days after `periodEnd` as `Report`
+counts, of a period that as written ends on day `n`. -/
+def extended (holiday : Holidays) (periodEnd : Day) (n : Nat) : Nat :=
+  daysBetween periodEnd ((periodEnd.plus n).rollPast fun d => isWeekend d || holiday d)
+
+/-- § 63.072(c) with § 311.014(b): report and payment are in by day 31, or by the
+next business day when day 31 is a weekend or legal holiday. -/
+def s63_072_cOn (holiday : Holidays) (periodEnd : Day) (r : Report) : Bool :=
+  let due := extended holiday periodEnd 31
+  onOrBefore due r.reportDay && feePaidBy due r
+
+/-- § 63.073(a) with § 311.014(b). -/
+def s63_073_a_appliesOn (holiday : Holidays) (periodEnd : Day) (r : Report) : Bool :=
+  !s63_072_cOn holiday periodEnd r
+
+/-- § 63.073(a) with § 311.014(b): the penalty owed, in cents. -/
+def s63_073_aOn (holiday : Holidays) (periodEnd : Day) (r : Report) : Nat :=
+  if s63_073_a_appliesOn holiday periodEnd r then penaltyAmount r.feeDue else 0
+
+/-- § 63.073(b) with § 311.014(b): "before the 61st day" is a period whose last
+day is day 60. **A choice:** § 311.014(b) extends a period stated as "before" a
+numbered day; see `CaseLaw.beforePeriodsExtend`. -/
+def s63_073_bOn (holiday : Holidays) (periodEnd : Day) (r : Report) : Bool :=
+  let last := extended holiday periodEnd 60
+  s63_073_a_appliesOn holiday periodEnd r &&
+    !(feePaidBy last r && onOrBefore last r.penaltyDay)
+
+/-- § 141.072(c) with § 311.014(b). -/
+def s141_072_cOn (holiday : Holidays) (periodEnd : Day) (r : Report) : Bool :=
+  let due := extended holiday periodEnd 31
+  onOrBefore due r.reportDay && feePaidBy due r
+
+/-- § 141.073(a) with § 311.014(b): "before the 31st day" is a period whose last
+day is day 30. **A choice:** as in `s63_073_bOn`, that period is extended. -/
+def s141_073_a_appliesOn (holiday : Holidays) (periodEnd : Day) (r : Report) : Bool :=
+  let last := extended holiday periodEnd 30
+  r.tonnageBasis && r.period == .quarterly &&
+    !(onOrBefore last r.reportDay && feePaidBy last r)
+
+/-- § 141.073(a) with § 311.014(b): the penalty owed, in cents. -/
+def s141_073_aOn (holiday : Holidays) (periodEnd : Day) (r : Report) : Nat :=
+  if s141_073_a_appliesOn holiday periodEnd r then penaltyAmount r.feeDue else 0
+
+/-- § 141.073(b) with § 311.014(b). **A choice:** as in `s63_073_bOn`, the period
+ending on day 60 is extended. -/
+def s141_073_bOn (holiday : Holidays) (periodEnd : Day) (r : Report) : Bool :=
+  let last := extended holiday periodEnd 60
+  s141_073_a_appliesOn holiday periodEnd r &&
+    !(feePaidBy last r && onOrBefore last r.penaltyDay) && r.notice
+
 /-! ## 3. Statements and proofs -/
 
 /-- The sections this file reads. -/
@@ -235,7 +297,7 @@ def cites : List (Code × String) :=
    (.AG, "63.033"), (.AG, "141.023"), (.AG, "63.035"), (.AG, "141.025"),
    (.AG, "63.074"), (.AG, "63.146"), (.AG, "141.145"),
    (.AG, "63.003"), (.AG, "141.003"), (.GV, "2001.003"), (.GV, "2001.054"),
-   (.ED, "61.003"), (.ED, "88.001")]
+   (.ED, "61.003"), (.ED, "88.001"), (.AG, "1.002"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -345,8 +407,12 @@ theorem fert_penalty_iff_late (r : Report) : 0 < s63_073_a r ↔ s63_072_c r = f
 quarterly report and fee due "on or before the 31st day"; § 141.073(a) imposes a
 penalty unless they are in "before the 31st day". Filed and paid on day 31, the
 report is timely under one section and late under the other. No rule of
-construction found in these sections reconciles them. The conflict assumes that
-§ 141.073(a)'s "last day of a quarter" is the last day of a month § 141.072(c)
+construction found in these sections reconciles them; Gov't Code § 311.014(b)
+removes the conflict only when day 30 is a weekend or legal holiday, since both
+periods then end on the same business day (`s141_073_a_appliesOn`, on the choice in
+`CaseLaw.beforePeriodsExtend`; if a "before" period is not extended, it removes
+none). The conflict
+assumes that § 141.073(a)'s "last day of a quarter" is the last day of a month § 141.072(c)
 names, the natural reading of § 141.072(a)'s "preceding quarter". -/
 theorem feed_day_31_both_timely_and_penalised :
     ∃ r : Report, s141_072_c r = true ∧ s141_073_a r = 50_00 :=
@@ -387,8 +453,9 @@ example : s141_073_a_appliesAlt
 
 /-! ### Cancellation -/
 
-/-- Fertilizer: a registrant owing a fee that is still unpaid on day 60 loses the
-registration, whatever else it does. -/
+/-- Fertilizer, counting days as § 63.073(b) writes them (day 60 a business day):
+a registrant owing a fee that is still unpaid on day 60 loses the registration,
+whatever else it does. -/
 theorem fert_fee_unpaid_day_60_cancelled (r : Report) (hfee : 0 < r.feeDue)
     (h : ∀ d, r.feeDay = some d → 60 < d) : s63_073_b r = true := by
   have hne : (r.feeDue == 0) = false := by simp; omega
@@ -453,7 +520,8 @@ theorem eq_of_n {a b : Day} (h : a.n = b.n) : a = b := congrArg LawCore.Day.mk h
 
 /-- The 31st day after each quarter end, and the table a reader would write:
 Dec 31, Mar 31, Jul 1, Oct 1. Leap year or not, the 31st day after February is
-March 31. -/
+March 31. These are the days the sections name; § 311.014(b) moves one that falls
+on a weekend or legal holiday (`extended`). -/
 theorem due_dates (year : Nat) (hy : 1 ≤ year) :
     (lastDay year .nov).plus 31 = date year 12 31 ∧
     (lastDay year .feb).plus 31 = date year 3 31 ∧
@@ -463,7 +531,8 @@ theorem due_dates (year : Nat) (hy : 1 ≤ year) :
   refine ⟨eq_of_n ?_, eq_of_n ?_, eq_of_n ?_, eq_of_n ?_⟩ <;>
     simp [lastDay, Day.plus, Date.date_n, Date.marchFirst] at hf ⊢ <;> omega
 
-/-- Feed's last penalty-free day, the 30th: Dec 30, Mar 30, Jun 30, Sep 30. -/
+/-- Feed's last penalty-free day as § 141.073(a) names it, the 30th: Dec 30,
+Mar 30, Jun 30, Sep 30, before any extension under § 311.014(b). -/
 theorem feed_last_penalty_free_day (year : Nat) (hy : 1 ≤ year) :
     (lastDay year .nov).plus 30 = date year 12 30 ∧
     (lastDay year .feb).plus 30 = date year 3 30 ∧
@@ -473,8 +542,10 @@ theorem feed_last_penalty_free_day (year : Nat) (hy : 1 ≤ year) :
   refine ⟨eq_of_n ?_, eq_of_n ?_, eq_of_n ?_, eq_of_n ?_⟩ <;>
     simp [lastDay, Day.plus, Date.date_n, Date.marchFirst] at hf ⊢ <;> omega
 
-/-- The last day to pay before the 61st day, so as to keep a registration or
-license: Jan 29 of the next year, Apr 29, Jul 30, Oct 30. -/
+/-- The 60th day, the last one before the 61st: Jan 29 of the next year, Apr 29,
+Jul 30, Oct 30. When it is a weekend or legal holiday, § 311.014(b), as read in
+`s63_073_bOn` and `s141_073_bOn`, lets a registrant or licensee pay on the next
+business day. **A choice:** see `CaseLaw.beforePeriodsExtend`. -/
 theorem last_day_before_cancellation (year : Nat) (hy : 1 ≤ year) :
     (lastDay year .nov).plus 60 = date (year + 1) 1 29 ∧
     (lastDay year .feb).plus 60 = date year 4 29 ∧
@@ -483,6 +554,47 @@ theorem last_day_before_cancellation (year : Nat) (hy : 1 ≤ year) :
   have hf := feb_end_n year hy
   refine ⟨eq_of_n ?_, eq_of_n ?_, eq_of_n ?_, eq_of_n ?_⟩ <;>
     simp [lastDay, Day.plus, Date.date_n, Date.marchFirst] at hf ⊢ <;> omega
+
+/-! ### Weekends and holidays -/
+
+/-- The extension never shortens a period. -/
+theorem le_extended (holiday : Holidays) (periodEnd : Day) (n : Nat) :
+    n ≤ extended holiday periodEnd n := by
+  have h := LawCore.Day.le_rollPast (fun d => isWeekend d || holiday d) (periodEnd.plus n) 31
+  simp only [extended, daysBetween, LawCore.Day.le_def, LawCore.Day.plus] at h ⊢
+  omega
+
+-- Quarter ending February 29, 2024: day 31 is Sunday, March 31. A report and fee in
+-- on Monday, April 1 (day 32) are timely under both chapters; day 33 is late.
+def mondayAfter : Report := { feeDue := 20_00, reportDay := some 32, feeDay := some 32 }
+#guard s63_072_cOn noHolidays (lastDay 2024 .feb) mondayAfter
+#guard s63_073_aOn noHolidays (lastDay 2024 .feb) mondayAfter == 0
+#guard s141_072_cOn noHolidays (lastDay 2024 .feb) mondayAfter
+#guard s141_073_aOn noHolidays (lastDay 2024 .feb) mondayAfter == 0
+#guard s63_073_aOn noHolidays (lastDay 2024 .feb)
+  { mondayAfter with reportDay := some 33, feeDay := some 33 } == 50_00
+
+-- Quarter ending November 30, 2027: day 60 is Saturday, January 29, 2028. Fee and
+-- penalty paid on Monday, January 31 (day 62) save both; February 1 does not.
+def paidDay62 : Report :=
+  { feeDue := 20_00, reportDay := some 50, feeDay := some 62, penaltyDay := some 62,
+    notice := true }
+#guard !s63_073_bOn noHolidays (lastDay 2027 .nov) paidDay62
+#guard !s141_073_bOn noHolidays (lastDay 2027 .nov) paidDay62
+#guard s63_073_bOn noHolidays (lastDay 2027 .nov)
+  { paidDay62 with feeDay := some 63, penaltyDay := some 63 }
+#guard s141_073_bOn noHolidays (lastDay 2027 .nov)
+  { paidDay62 with feeDay := some 63, penaltyDay := some 63 }
+
+-- A supplied holiday on Friday, October 1, 2027 carries day 31 to Monday, day 34.
+#guard extended (· == date 2027 10 1) (lastDay 2027 .aug) 31 == 34
+
+-- Feed's day 31: no penalty when day 30 is a Saturday (March 30, 2024), a penalty
+-- when day 30 is a business day (Wednesday, December 30, 2026).
+#guard s141_073_aOn noHolidays (lastDay 2024 .feb)
+  { feeDue := 20_00, reportDay := some 31, feeDay := some 31 } == 0
+#guard s141_073_aOn noHolidays (lastDay 2026 .nov)
+  { feeDue := 20_00, reportDay := some 31, feeDay := some 31 } == 50_00
 
 /-! ### Worked cases -/
 
@@ -540,6 +652,16 @@ def zeroFeeCountsAsPaid : OpenQuestion where
     under (b)?"
   assumed := "Yes: a $0 fee counts as paid whatever the payment day (`feePaidBy`, `feePaidBefore`)."
 
+/-- `s63_073_bOn`, `s141_073_a_appliesOn`, `s141_073_bOn`. -/
+def beforePeriodsExtend : OpenQuestion where
+  sections := [(.GV, "311.014"), (.AG, "63.073"), (.AG, "141.073")]
+  question := "§§ 63.073(b) and 141.073(a)-(b) speak of days 'before the 61st day' or 'before the \
+    31st day' following the last day of a quarter. When the 60th or 30th day is a Saturday, \
+    Sunday or legal holiday, does Gov't Code § 311.014(b) extend the period to the next business \
+    day?"
+  assumed := "Yes: the period's last day is the 60th or 30th, and it is extended (`extended`)."
+
+theorem beforePeriodsExtend_settled : Settled beforePeriodsExtend := sorry
 theorem advanceMinimumCounts_settled : Settled advanceMinimumCounts := sorry
 theorem feedPenaltyAnnualReporters_settled : Settled feedPenaltyAnnualReporters := sorry
 theorem feedCancellationNotice_settled : Settled feedCancellationNotice := sorry

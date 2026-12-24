@@ -23,7 +23,9 @@ forbids what (g) allows (`f_and_g_both_speak`), resolved here by § 311.026.
 § 552.225(a) is a second, shorter withdrawal clock beside § 552.221(e)
 (`inspection_has_two_withdrawal_clocks`). The 60-day periods of § 552.221(e)
 are extended off weekends and legal holidays by § 311.014(b), which applies to
-this code by § 311.002 (`sixtieth_day_moves_off_a_weekend`).
+this code by § 311.002 (`sixtieth_day_moves_off_a_weekend`). § 552.221(f) and
+(g), added by H.B. 4219 (2025), reach only requests received on or after
+1 September 2025 (`S221.hb4219Applies`).
 
 Not modelled: "promptly" in § 552.221(a) and "within a reasonable time" in
 (c), (d) and § 552.301(b), (d), (e), so every test here is the outer limit only;
@@ -216,16 +218,27 @@ def ePay (hol : Holidays) (u : FollowUp) : Bool := missed60 hol u.informedOfChar
 /-- (e): "A request is considered to have been withdrawn if" either failure occurs. -/
 def e (hol : Holidays) (u : FollowUp) : Bool := eInspect hol u || ePay hol u
 
+/-- H.B. 4219 (89th Leg., R.S., ch. 452), which added (f) and (g). SECTION 5:
+"The changes in law made by this Act apply only to a request for information
+that is received by a governmental body or an officer for public information on
+or after the effective date of this Act." SECTION 6: September 1, 2025. -/
+def hb4219Applies (received : Day) : Bool := decide (date 2025 9 1 ≤ received)
+
 /-- (f): no responsive information: "notify the requestor in writing not later
 than the 10th business day after the date the request is received". The day
 `notified` is left uninterpreted: the text does not say whether notice is given
-when sent or when it arrives (`fSent`, `fArrived`). -/
-def f (biz : Calendar) (received notified : Day) : Bool := notLaterThan biz received 10 notified
+when sent or when it arrives (`fSent`, `fArrived`). `true` for a request
+received before 1 September 2025, which has no (f) deadline to miss
+(`hb4219Applies`). -/
+def f (biz : Calendar) (received notified : Day) : Bool :=
+  !hb4219Applies received || notLaterThan biz received 10 notified
 
 /-- (g): withholding under a previous determination: notify the requestor "not
 later than the 10th business day after the date the request is received".
-`notified` is uninterpreted as in `f`, with the same two readings. -/
-def g (biz : Calendar) (received notified : Day) : Bool := notLaterThan biz received 10 notified
+`notified` is uninterpreted as in `f`, with the same two readings, and as in `f`
+a request received before 1 September 2025 has no (g) deadline. -/
+def g (biz : Calendar) (received notified : Day) : Bool :=
+  !hb4219Applies received || notLaterThan biz received 10 notified
 
 /-- (f), reading "notify" as sending the notice. -/
 def fSent (biz : Calendar) (received : Day) (n : Notice) : Bool := f biz received n.sent
@@ -521,7 +534,9 @@ theorem postmark_within_the_period_is_timely (biz : Calendar) (r D x : Day) (n :
 time was sent in time. -/
 theorem arrival_reading_is_stricter (biz : Calendar) (r : Day) (n : Notice)
     (hn : n.sent ≤ n.arrived) (h : S221.fArrived biz r n = true) : S221.fSent biz r n = true := by
-  simp only [S221.fArrived, S221.fSent, S221.f, notLaterThan, decide_eq_true_eq] at *
+  simp only [S221.fArrived, S221.fSent, S221.f, Bool.or_eq_true, notLaterThan,
+    decide_eq_true_eq] at *
+  refine h.imp_right fun h => ?_
   have hn' : n.sent.n ≤ n.arrived.n := hn
   have := bizBetween_mono biz r (show daysBetween r n.sent - 1 ≤ daysBetween r n.arrived - 1 by
     simp only [daysBetween]; omega)
@@ -584,6 +599,13 @@ theorem f_and_g_both_speak :
 
 /-! ### Worked cases -/
 
+-- A request received Friday, 1 August 2025, has no (f) or (g) deadline, however late the
+-- notice; one received on 1 September 2025, the effective date, does.
+example : S221.f weekdays (date 2025 8 1) (date 2025 8 29) = true ∧
+    S221.g weekdays (date 2025 8 1) (date 2025 8 29) = true ∧
+    S221.hb4219Applies (date 2025 8 31) = false ∧
+    S221.f weekdays (date 2025 9 1) (date 2025 9 30) = false ∧
+    S221.g weekdays (date 2025 9 1) (date 2025 9 30) = false := by decide
 -- Received Friday, 10 July 2026: asking the attorney general on 24 July is in time, on 27 July late.
 example : S301.b weekdays (date 2026 7 10) (date 2026 7 24) = true ∧
     S301.b weekdays (date 2026 7 10) (date 2026 7 27) = false := by decide

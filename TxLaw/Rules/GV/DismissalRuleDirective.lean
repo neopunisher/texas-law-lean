@@ -30,15 +30,34 @@ structure DismissalRule where
   reachesFamilyCode : Bool
   /-- Whether the motion is decided on evidence. -/
   takesEvidence : Bool
+  /-- Whether the rule dismisses causes of action with no basis in law. -/
+  dismissesNoBasisInLaw : Bool := true
+  /-- Whether the rule dismisses causes of action with no basis in fact. -/
+  dismissesNoBasisInFact : Bool := true
+  /-- Whether the rule provides for dismissal on a motion. -/
+  onMotion : Bool := true
   deriving DecidableEq, Repr
 
 /-- Days (g) allows for the ruling. -/
 def directiveDays : Nat := 45
 
-/-- (g): ruled on "within 45 days of the filing", "without evidence", and "shall
-not apply to actions under the Family Code". -/
+/-- (g), first sentence: "dismissal of causes of action that have no basis in
+law or fact on motion and without evidence". Both grounds must be provided. -/
+def providesDismissal (r : DismissalRule) : Bool :=
+  r.dismissesNoBasisInLaw && r.dismissesNoBasisInFact && r.onMotion && !r.takesEvidence
+
+/-- (g): the dismissal the first sentence describes, ruled on "within 45 days of
+the filing", and "shall not apply to actions under the Family Code". -/
 def complies (r : DismissalRule) : Bool :=
-  decide (r.rulingDays ≤ directiveDays) && !r.reachesFamilyCode && !r.takesEvidence
+  providesDismissal r && decide (r.rulingDays ≤ directiveDays) && !r.reachesFamilyCode
+
+/-- A rule with everything (g) asks for. -/
+def exRule : DismissalRule := { rulingDays := 45, reachesFamilyCode := false, takesEvidence := false }
+
+#guard complies exRule
+#guard !complies { exRule with dismissesNoBasisInLaw := false }
+#guard !complies { exRule with dismissesNoBasisInFact := false }
+#guard !complies { exRule with onMotion := false }
 
 /-- No rule that reaches Family Code actions complies, however fast it is. -/
 theorem family_code_never (r : DismissalRule) (h : r.reachesFamilyCode = true) :
@@ -48,7 +67,14 @@ theorem family_code_never (r : DismissalRule) (h : r.reachesFamilyCode = true) :
 /-- A rule that lets the court take evidence does not comply. -/
 theorem evidence_never (r : DismissalRule) (h : r.takesEvidence = true) :
     complies r = false := by
-  simp [complies, h]
+  simp [complies, providesDismissal, h]
+
+/-- A rule that leaves out either ground, or does not act on motion, does not
+comply. -/
+theorem missing_ground_never (r : DismissalRule)
+    (h : r.dismissesNoBasisInLaw = false ∨ r.dismissesNoBasisInFact = false ∨
+      r.onMotion = false) : complies r = false := by
+  rcases h with h | h | h <;> simp [complies, providesDismissal, h]
 
 /-- A later ruling deadline than 45 days breaks the directive. -/
 theorem slow_never (r : DismissalRule) (h : 45 < r.rulingDays) : complies r = false := by

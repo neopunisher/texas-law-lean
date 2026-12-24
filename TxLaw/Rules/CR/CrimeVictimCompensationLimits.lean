@@ -13,7 +13,8 @@ article leans on.
 * (b), up to $75,000 more for extraordinary pecuniary loss when the injury is
   catastrophic and results in total and permanent disability;
 * (c) and (c-1), who may be paid relocation and housing rental expenses;
-* (c-2), the two-household limit for one application;
+* (c-2), the two-household limit for one application, with every claimant of a
+  chosen household paid (**a choice**, `household_readings_differ`);
 * (c-3), $5,000 per victim or claimant for relocation and rent;
 * (c-4), $3,000 for tattoo removal for a trafficking victim;
 * (d), $3,333 of bereavement lost wages per family or household member.
@@ -33,7 +34,9 @@ $50,000 gets nothing more for relocation, tattoo removal or bereavement
 (`capped_items_add_nothing_at_a`), whereas the counterfactual would have no
 ceiling at all (`additional_reading_has_no_ceiling`); (c-3) is per person, so
 one application can pay $10,000 in relocation without any extraordinary-need
-finding (`relocation_can_reach_10000`) but no more (`relocation_le_10000`); a
+finding (`relocation_can_reach_10000`), no more where no claimant shares the
+victim's household and each claimant household holds one claimant
+(`relocation_le_10000`), and can be more otherwise (`household_readings_differ`); a
 living victim's application pays at most one claimant household
 (`living_victim_one_claimant_household`); the award is monotone in loss.
 
@@ -90,7 +93,20 @@ inductive Relation where
   | householdMember
   deriving DecidableEq, Repr
 
-/-- One claimant's household asking for relocation or rent. (c-1), (c-2), (c-3) -/
+/-- One person, other than the victim, asking for relocation or rent. (c-1), (c-3) -/
+structure Claimant where
+  /-- How the person is related to the victim. (c-1) -/
+  relation : Relation
+  /-- The person is a "claimant" under art. 56B.003(2). -/
+  isClaimant : Bool := false
+  /-- The expenses are "necessary to protect the health or safety" of the person. (c-1) -/
+  necessary : Bool := false
+  /-- Relocation and housing rental expenses claimed, in cents. (c-3) -/
+  amount : Nat := 0
+  deriving DecidableEq, Repr
+
+/-- One claimant's household asking for relocation or rent. (c-1), (c-2), (c-3)
+The first four fields describe one of its claimants and `others` the rest. -/
 structure ClaimantHousehold where
   /-- How the claimant is related to the victim. (c-1) -/
   relation : Relation
@@ -103,7 +119,14 @@ structure ClaimantHousehold where
   necessary : Bool := false
   /-- Relocation and housing rental expenses claimed, in cents. (c-3) -/
   amount : Nat := 0
+  /-- Further people of the same household asking for relocation or rent. (c-2), (c-3) -/
+  others : List Claimant := []
   deriving DecidableEq, Repr
+
+/-- Everyone in the household who is asking. -/
+def ClaimantHousehold.members (h : ClaimantHousehold) : List Claimant :=
+  { relation := h.relation, isClaimant := h.isClaimant, necessary := h.necessary,
+    amount := h.amount } :: h.others
 
 /-- The losses claimed on one application, in cents. -/
 structure Losses where
@@ -123,6 +146,14 @@ structure Losses where
   tattoo : Nat := 0
   /-- Bereavement lost wages, one entry per family or household member. (d) -/
   bereavement : List Nat := []
+  /-- Claimants of the victim's own household asking for relocation or rent.
+  Under (c-2)(1) they are paid with the victim's household and take no claimant
+  household's place. (c-2)(2), "two claimants, if the victim is deceased", has no
+  victim's household: when that pays a deceased victim's application more,
+  `relocationPaid` takes it and pays these claimants, and the victim's own
+  relocation, nothing. They are never counted as one of its two claimant
+  households. -/
+  victimHouseholdClaimants : List Claimant := []
   deriving DecidableEq, Repr
 
 /-- Sum of a list of amounts. -/
@@ -163,7 +194,7 @@ def c1Victim (v : Victim) : Bool := !c v && v.relocationNecessary
 
 /-- (c-1), for others: a dependent, a family member who resided with the victim
 "not less than two years", or a household member, if the expenses are necessary. -/
-def c1Other (h : ClaimantHousehold) : Bool :=
+def c1Other (h : Claimant) : Bool :=
   h.necessary && match h.relation with
     | .familyMember resided => resided
     | .dependent | .householdMember => true
@@ -199,25 +230,42 @@ def d (deceased : Bool) (amount : Nat) : Nat :=
 def victimRelocationPaid (v : Victim) (l : Losses) : Nat :=
   if c v || c1Victim v then c3 l.victimRelocation else 0
 
-/-- A claimant household that may be paid: reached by (c-1), and a claimant.
+/-- A person who may be paid: reached by (c-1), and a claimant.
 **A choice:** (c-1) names some people art. 56B.003(2) does not make claimants
 (for example a dependent of a living victim who needs no counseling). Art.
 56B.154 says the attorney general "may make payments only to an individual who
 is a claimant or a victim or to a provider on the individual's behalf", so this
 file pays such a person nothing in their own right; it reads the specific payee
 rule as controlling (c-1)'s general "may receive compensation". -/
-def paidClaimant (h : ClaimantHousehold) : Bool := h.isClaimant && c1Other h
+def paidClaimant (h : Claimant) : Bool := h.isClaimant && c1Other h
 
-/-- Each payable claimant household's relocation and rent, capped by (c-3). -/
+/-- What the payable people among `ms` receive, (c-3) capping each one. -/
+def membersPaid (ms : List Claimant) : Nat :=
+  total (((ms.filter paidClaimant).map (·.amount)).map c3)
+
+/-- A claimant household that takes a place under (c-2): someone in it may be paid. -/
+def householdQualifies (h : ClaimantHousehold) : Bool := h.members.any paidClaimant
+
+/-- One claimant household's relocation and rent.
+**A choice:** every payable person in a household (c-2) lets in is paid, each up
+to $5,000. (c-2) limits the "households" paid ("to the households of no more
+than ... one victim and one claimant"); it is (c-3) that limits what a person
+receives ("A victim or claimant may not receive more than $5,000"). The rival
+reading pays each household for one person only (`household_readings_differ`,
+`CaseLaw.claimantsPerHousehold`). -/
+def householdPaid (h : ClaimantHousehold) : Nat := membersPaid h.members
+
+/-- Each payable claimant household's relocation and rent. -/
 def claimantAmounts (l : Losses) : List Nat :=
-  ((l.claimantRelocation.filter paidClaimant).map (·.amount)).map c3
+  (l.claimantRelocation.filter householdQualifies).map householdPaid
 
 /-- Relocation and rent paid on one application under (c)–(c-3).
 **A choice:** when more claimant households qualify than (c-2) allows, the
 attorney general chooses; this takes them in list order, and for a deceased
-victim takes whichever of (c-2)(1) and (c-2)(2) pays more. -/
+victim takes whichever of (c-2)(1) and (c-2)(2) pays more. The victim's
+household is the victim's own payment with that of the claimants living in it. -/
 def relocationPaid (v : Victim) (l : Losses) : Nat :=
-  let vp := victimRelocationPaid v l
+  let vp := victimRelocationPaid v l + membersPaid l.victimHouseholdClaimants
   let cs := claimantAmounts l
   if l.extraordinaryNeed then vp + total cs
   else if v.deceased then max (vp + total (cs.take 1)) (total (cs.take 2))
@@ -287,7 +335,7 @@ theorem ceiling_is_reached :
     award { catastrophic := true, totalPermanentDisability := true }
       { ordinary := 60_000_00, extraordinary := 90_000_00 } = 125_000_00 := by
   simp [award, a, b, bMet, separatelyCapped, relocationPaid, victimRelocationPaid, c,
-    c1Victim, claimantAmounts, c4, total]
+    c1Victim, claimantAmounts, membersPaid, c4, total]
 
 /-- **What counting the capped items inside (a) costs a claimant.** Once
 ordinary loss reaches $50,000, relocation, tattoo removal and bereavement wages
@@ -305,7 +353,7 @@ example :
     awardIfAdditional { familyViolence := true }
       { ordinary := 50_000_00, victimRelocation := 5_000_00 } = 55_000_00 := by
   simp [award, awardIfAdditional, a, b, bMet, separatelyCapped, relocationPaid,
-    victimRelocationPaid, c, c1Victim, claimantAmounts, c3, c4, total]
+    victimRelocationPaid, c, c1Victim, claimantAmounts, membersPaid, c3, c4, total]
 
 /-- Why the counterfactual cannot be the law's reading: it would leave no
 aggregate ceiling at all, since (d) caps bereavement wages per family or
@@ -333,17 +381,36 @@ theorem c2_two_households (vh ch : Nat) (deceased : Bool) (h : c2 vh ch deceased
 example : c2 0 2 true false = true ∧ c2 0 2 false false = false ∧ c2 1 2 true false = false := by
   decide
 
-/-- **Relocation on one application is at most $10,000** without an
-extraordinary-need finding: two households under (c-2), $5,000 each under (c-3). -/
-theorem relocation_le_10000 (v : Victim) (l : Losses) (h : l.extraordinaryNeed = false) :
+/-- With one claimant to a household, each household's payment is that person's,
+capped by (c-3). -/
+theorem claimantAmounts_single (l : Losses) (hs : ∀ h ∈ l.claimantRelocation, h.others = []) :
+    claimantAmounts l
+      = ((l.claimantRelocation.filter householdQualifies).map (·.amount)).map c3 := by
+  rw [claimantAmounts, List.map_map]
+  apply List.map_congr_left
+  intro h hm
+  obtain ⟨hl, hq⟩ := List.mem_filter.mp hm
+  have ho := hs h hl
+  simp only [householdQualifies, ClaimantHousehold.members, ho, List.any_cons, List.any_nil,
+    Bool.or_false] at hq
+  simp [householdPaid, membersPaid, ClaimantHousehold.members, ho, hq, total]
+
+/-- **Relocation is at most $10,000** without an extraordinary-need finding when
+no claimant shares the victim's household and each claimant household holds one
+claimant: two households under (c-2), $5,000 each under (c-3). Without those two
+conditions it can be more (`household_readings_differ`). -/
+theorem relocation_le_10000 (v : Victim) (l : Losses) (h : l.extraordinaryNeed = false)
+    (hvh : l.victimHouseholdClaimants = []) (hs : ∀ h ∈ l.claimantRelocation, h.others = []) :
     relocationPaid v l ≤ 10_000_00 := by
+  have h0 : membersPaid l.victimHouseholdClaimants = 0 := by rw [hvh]; rfl
   have hv : victimRelocationPaid v l ≤ 5_000_00 := by
     unfold victimRelocationPaid c3; split
     · exact Nat.min_le_right _ _
     · exact Nat.zero_le _
-  have h1 := total_take_c3 ((l.claimantRelocation.filter paidClaimant).map (·.amount)) 1
-  have h2 := total_take_c3 ((l.claimantRelocation.filter paidClaimant).map (·.amount)) 2
-  simp only [relocationPaid, claimantAmounts, h, Bool.false_eq_true, ↓reduceIte] at *
+  have h1 := total_take_c3 ((l.claimantRelocation.filter householdQualifies).map (·.amount)) 1
+  have h2 := total_take_c3 ((l.claimantRelocation.filter householdQualifies).map (·.amount)) 2
+  simp only [relocationPaid, claimantAmounts_single l hs, h, h0, Nat.add_zero, Bool.false_eq_true,
+    ↓reduceIte] at *
   split
   · simp only [Nat.max_def]; split <;> omega
   · omega
@@ -357,8 +424,34 @@ theorem relocation_can_reach_10000 :
       { victimRelocation := 6_000_00,
         claimantRelocation := [{ relation := .householdMember, isClaimant := true,
                                  necessary := true, amount := 7_000_00 }] } = 10_000_00 := by
-  simp [relocationPaid, victimRelocationPaid, c, c1Victim, claimantAmounts, paidClaimant,
-    c1Other, c3, total]
+  simp [relocationPaid, victimRelocationPaid, c, c1Victim, claimantAmounts, householdQualifies,
+    householdPaid, membersPaid, ClaimantHousehold.members, paidClaimant, c1Other, c3, total]
+
+/-- **(c-2) counts households, (c-3) caps people.** A living family violence
+victim, and another household holding two claimants, $5,000 of relocation each:
+$15,000 as read here, $10,000 if a household is paid for one person only. The
+same $15,000 where one of the two claimants lives in the victim's household and
+the other elsewhere. -/
+theorem household_readings_differ :
+    let v : Victim := { familyViolence := true }
+    let kin : Claimant := { relation := .familyMember true, isClaimant := true, necessary := true,
+                            amount := 5_000_00 }
+    let home : ClaimantHousehold := { relation := .familyMember true, isClaimant := true,
+                                      necessary := true, amount := 5_000_00 }
+    relocationPaid v { victimRelocation := 5_000_00,
+                       claimantRelocation := [{ home with others := [kin] }] } = 15_000_00
+    ∧ relocationPaid v { victimRelocation := 5_000_00, claimantRelocation := [home] } = 10_000_00
+    ∧ relocationPaid v { victimRelocation := 5_000_00, victimHouseholdClaimants := [kin],
+                         claimantRelocation := [home] } = 15_000_00 := by
+  decide
+
+-- A household is let in by any payable person in it, and pays no one else: a first
+-- person who is not a claimant gets nothing, the second still gets $4,000.
+#guard relocationPaid {}
+  { claimantRelocation := [{ relation := .householdMember, necessary := true, amount := 3_000_00,
+                             others := [{ relation := .dependent, isClaimant := true,
+                                          necessary := true, amount := 4_000_00 }] }] }
+  = 4_000_00
 
 -- The same household member who is not a claimant is paid nothing (art. 56B.154).
 example :
@@ -366,14 +459,14 @@ example :
       { victimRelocation := 6_000_00,
         claimantRelocation := [{ relation := .householdMember, necessary := true,
                                  amount := 7_000_00 }] } = 5_000_00 := by
-  simp [relocationPaid, victimRelocationPaid, c, c1Victim, claimantAmounts, paidClaimant,
-    c1Other, c3, total]
+  simp [relocationPaid, victimRelocationPaid, c, c1Victim, claimantAmounts, householdQualifies,
+    membersPaid, ClaimantHousehold.members, paidClaimant, c1Other, c3, total]
 
 /-- While the victim lives, a second eligible claimant household adds nothing
 unless the attorney general finds an extraordinary need. -/
 theorem living_victim_one_claimant_household (v : Victim) (l : Losses) (h₁ h₂ : ClaimantHousehold)
     (hd : v.deceased = false) (hn : l.extraordinaryNeed = false)
-    (e₁ : paidClaimant h₁ = true) (e₂ : paidClaimant h₂ = true) :
+    (e₁ : householdQualifies h₁ = true) (e₂ : householdQualifies h₂ = true) :
     relocationPaid v { l with claimantRelocation := [h₁, h₂] }
       = relocationPaid v { l with claimantRelocation := [h₁] } := by
   simp [relocationPaid, claimantAmounts, hd, hn, e₁, e₂, List.filter, victimRelocationPaid]
@@ -386,8 +479,8 @@ example :
                                  amount := 4_000_00 },
                                { relation := .householdMember, isClaimant := true,
                                  necessary := true, amount := 4_000_00 }] } = 8_000_00 := by
-  simp [relocationPaid, victimRelocationPaid, c, c1Victim, claimantAmounts, paidClaimant,
-    c1Other, c3, total]
+  simp [relocationPaid, victimRelocationPaid, c, c1Victim, claimantAmounts, householdQualifies,
+    householdPaid, membersPaid, ClaimantHousehold.members, paidClaimant, c1Other, c3, total]
 
 -- A stalking victim whose move is also necessary is reached through (c), not
 -- (c-1): (c-1) speaks of "a victim other than a victim described by Subsection (c)".
@@ -427,18 +520,18 @@ theorem award_monotone_extraordinary (v : Victim) (l : Losses) (x : Nat)
 example : award { trafficking := true, tattooFromCoercion := true } { tattoo := 4_500_00 }
     = 3_000_00 := by
   simp [award, a, b, bMet, separatelyCapped, relocationPaid, victimRelocationPaid, c,
-    c1Victim, claimantAmounts, c3, c4, total]
+    c1Victim, claimantAmounts, membersPaid, c3, c4, total]
 
 -- Without force, fraud or coercion, (c-4) pays nothing.
 example : award { trafficking := true } { tattoo := 4_500_00 } = 0 := by
   simp [award, a, b, bMet, separatelyCapped, relocationPaid, victimRelocationPaid, c,
-    c1Victim, claimantAmounts, c3, c4, total]
+    c1Victim, claimantAmounts, membersPaid, c3, c4, total]
 
 -- Sixteen bereaved family members, $4,000 each: (d) cuts each to $3,333
 -- ($53,328 in all), and (a) cuts the total to $50,000.
 example : award { deceased := true } { bereavement := List.replicate 16 4_000_00 } = 50_000_00 := by
   simp [award, a, b, bMet, separatelyCapped, relocationPaid, victimRelocationPaid, c,
-    c1Victim, claimantAmounts, c4, d, total, List.replicate]
+    c1Victim, claimantAmounts, membersPaid, c4, d, total, List.replicate]
 
 -- A deceased victim: two claimant households, $5,000 each, under (c-2)(2).
 example :
@@ -447,8 +540,8 @@ example :
                                  amount := 9_000_00 },
                                { relation := .familyMember true, isClaimant := true,
                                  necessary := true, amount := 5_000_00 }] } = 10_000_00 := by
-  simp [relocationPaid, victimRelocationPaid, c, c1Victim, claimantAmounts, paidClaimant,
-    c1Other, c3, total]
+  simp [relocationPaid, victimRelocationPaid, c, c1Victim, claimantAmounts, householdQualifies,
+    householdPaid, membersPaid, ClaimantHousehold.members, paidClaimant, c1Other, c3, total]
 
 namespace CaseLaw
 
@@ -459,7 +552,7 @@ def nonClaimantC1Payee : OpenQuestion where
     household member of any victim 'may receive compensation' for relocation and rent; art. \
     56B.154 allows payment only to a claimant or a victim. May a person (c-1) names who is not a \
     claimant under art. 56B.003(2) be paid relocation or rent in their own right?"
-  assumed := "No: only households with `isClaimant && c1Other` are paid (`paidClaimant`); the \
+  assumed := "No: only persons with `isClaimant && c1Other` are paid (`paidClaimant`); the \
     specific payee rule of art. 56B.154 is read as controlling (c-1)'s general grant."
 
 /-- `relocationPaid` (the deceased-victim branch) depends on this. -/
@@ -481,6 +574,18 @@ def extraordinaryExcessUnderA : OpenQuestion where
     $75,000 and zero when `bMet` fails, and `award` adds nothing of it to (a); callers place \
     amounts (a) can pay in `ordinary`."
 
+/-- `householdPaid`, `membersPaid`, `relocationPaid` and `award` depend on this
+(`household_readings_differ`). -/
+def claimantsPerHousehold : OpenQuestion where
+  sections := [(.CR, "56B.106")]
+  question := "Art. 56B.106(c-2) lets relocation and rent be awarded 'to the households of no more \
+    than' one victim and one claimant, and (c-3) caps each 'victim or claimant' at $5,000. Where a \
+    chosen household holds more than one claimant (or a claimant lives in the victim's household), \
+    may each be paid up to $5,000, or is a household paid for only one person?"
+  assumed := "Each is paid up to $5,000: (c-2) counts households and (c-3) caps people \
+    (`householdPaid`, `victimHouseholdClaimants`)."
+
+theorem claimantsPerHousehold_settled : Settled claimantsPerHousehold := sorry
 theorem nonClaimantC1Payee_settled : Settled nonClaimantC1Payee := sorry
 theorem deceasedVictimC2Options_settled : Settled deceasedVictimC2Options := sorry
 theorem extraordinaryExcessUnderA_settled : Settled extraordinaryExcessUnderA := sorry

@@ -1,7 +1,7 @@
 import TxLaw.Rules.Core
 
 /-!
-# Agriculture Code §§ 76.1555, 76.156, 76.202: pesticide penalties
+# Agriculture Code §§ 76.1555, 76.156, 76.185, 76.202, 76.203: pesticide penalties
 
 Chapter 76 (pesticides) has three penalty tracks:
 
@@ -20,7 +20,9 @@ What is modelled: who may impose which penalty for which kind of violation; the
 penalty ranges in cents; the per-incident cap; the election bar; criminal
 grading by subsection and prior convictions; and, from § 76.201, just enough of
 (b)(3), (b)(4) and (e)(4) to show that one act can be an offense under two
-subsections with different grades.
+subsections with different grades; the § 76.185 exemption of an owner or lessee
+of land from civil and criminal penalties; and the defenses of § 76.203(a) and
+(c).
 
 Stated as theorems rather than settled quietly:
 * the $50-per-violation floor of § 76.156(b) passes the $25,000 incident cap
@@ -30,17 +32,30 @@ Stated as theorems rather than settled quietly:
   a day (`b_counting_matters`); the functions here take the count as input;
 * using a pesticide contrary to a department use rule, or handling it contrary
   to a department rule, is an offense under § 76.201(b)(3) or (b)(4) (Class C)
-  and under (e)(4) (Class A) (`b_rule_is_also_e4`).
+  and under (e)(4) (Class A) (`b_rule_is_also_e4`); but if the defendant was
+  using, causing to be used, handling, storing or disposing of it in accordance
+  with a complying label, § 76.203(c) is an affirmative defense to the (e)
+  prosecution and not to the (b) one (`label_defense_only_e`). It does not list
+  transporting, displaying or distributing, which (b)(4) also reaches;
+* § 76.185 lifts a "criminal or civil penalty" and does not mention the
+  administrative penalty; `maxRecovery` keeps the latter, **a choice** recorded
+  under `CaseLaw`.
 
 Observed in the text, not proved: the election bar runs one way. Both (c)s look
 only at the administrative side; neither says anything about an administrative
-penalty after a civil suit or judgment. Nothing here models that sequence, so it
-is recorded only as an observation (see `b_violations_also_admin`).
+penalty after a civil suit or judgment. No definition records that a civil suit
+or judgment has happened; `maxRecovery` takes the larger of the two tracks and
+never their sum, **a choice** recorded under `CaseLaw` (see also
+`b_violations_also_admin`).
 
 Not modelled: § 76.1555(b) (the schedule of violations); the procedure of
 § 12.020(d)–(u); § 76.156(d)–(f) (who sues, and how a recovery is divided);
 whether a violation or an offense occurred, beyond the parts of § 76.201 named
-above; Occupations Code ch. 1951 beyond its being covered by § 76.1555(a).
+above, including § 76.117 (chapter 76 "does not prohibit a property owner from
+using in the property owner's house, lawn, or garden a pesticide that is labeled
+for that use", certified-applicator pesticides excepted); § 76.203(b) (a defense
+to § 76.201(a)(3), whose conduct is not modelled); the damages half of § 76.185;
+Occupations Code ch. 1951 beyond its being covered by § 76.1555(a).
 This is a reading aid, not legal advice.
 -/
 
@@ -112,8 +127,11 @@ structure Conduct where
   /-- § 76.201(b)(3): uses a pesticide "contrary to its labeling". -/
   usesContraryToLabeling : Bool := false
   /-- § 76.201(b)(3): uses a pesticide contrary "to a rule of the department
-  limiting the use of the pesticide", where that rule was adopted under ch. 76
-  (as such rules are, § 76.004(a)(2)); this is what makes it also an (e)(4) rule. -/
+  limiting the use of the pesticide", where that rule was adopted under ch. 76;
+  this is what makes it also an (e)(4) rule. Chapter 76 authorizes such rules in
+  the general words of § 76.004(a) ("for carrying out the provisions of this
+  chapter") and in, for example, §§ 76.003(e) and 76.104. (§ 76.004(a)(2) lists
+  handling, storage and so on, but not use.) -/
   usesContraryToDeptUseRule : Bool := false
   /-- § 76.201(b)(4): handles, transports, stores, displays or distributes a
   pesticide in a manner that violates a provision of this chapter. -/
@@ -123,6 +141,61 @@ structure Conduct where
   handlingViolatesDeptRule : Bool := false
   /-- § 76.201(e)(4): violates some other rule adopted under this chapter. -/
   violatesOtherCh76Rule : Bool := false
+  deriving DecidableEq, Repr
+
+/-- What § 76.185 asks about the person a penalty is sought from. -/
+structure Landholder where
+  /-- "the owner or lessee of land on which a pesticide is applied". -/
+  ownerOrLessee : Bool := false
+  /-- The penalty is one "in connection with the application of the pesticide". -/
+  connectedWithApplication : Bool := false
+  /-- § 76.185(1): applied "under a local, state, or federal government program
+  that requires the application of the pesticide to the land". -/
+  programRequiresApplication : Bool := false
+  /-- § 76.185(2): does "control ... the time and manner of the application". -/
+  controls : Bool := false
+  /-- § 76.185(2): does "have a right to control" them. -/
+  rightToControl : Bool := false
+  deriving DecidableEq, Repr
+
+/-- What the defendant was doing with the pesticide. § 76.203(c) names all but
+the last. -/
+inductive Activity where
+  | use | causingUse | handling | storing | disposal
+  | other
+  deriving DecidableEq, Repr
+
+/-- The facts § 76.203(a) and (c) ask about a defendant. -/
+structure Defendant where
+  /-- (a)(1): "a carrier who was lawfully engaged in transporting a pesticide or
+  device within this state". -/
+  carrierLawfullyTransporting : Bool := false
+  /-- (a)(1): "on request, permitted the department to copy all records". -/
+  permittedRecordCopies : Bool := false
+  /-- (a)(2): "a public official of this state or the federal government". -/
+  publicOfficial : Bool := false
+  /-- (a)(2): performing "an official duty in administering state or federal
+  pesticide law". -/
+  administeringPesticideLaw : Bool := false
+  /-- (a)(2): "engaged in pesticide research". -/
+  pesticideResearch : Bool := false
+  /-- (a)(3): "the manufacturer or shipper of a pesticide that was for
+  experimental use only by or under the supervision of" an authorized agency. -/
+  experimentalMakerOrShipper : Bool := false
+  /-- (a)(3): "held a valid experimental use permit". -/
+  heldExperimentalPermit : Bool := false
+  /-- (a)(4): made or formulated the pesticide or device "solely for export". -/
+  solelyForExport : Bool := false
+  /-- (a)(4): prepared or packed it "according to the specifications or
+  directions of the purchaser". -/
+  preparedToPurchaserSpec : Bool := false
+  /-- (c): what the defendant was doing. -/
+  activity : Activity := .other
+  /-- (c): did it "in accordance with a label". -/
+  inAccordanceWithLabel : Bool := false
+  /-- (c): the label "complied with this chapter and rules adopted under this
+  chapter". -/
+  labelComplied : Bool := false
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -199,21 +272,39 @@ def c (h : History) : Bool := h.adminProceeding
 
 end S156
 
+namespace S185
+
+/-- § 76.185: an owner or lessee is not "subject to a criminal or civil penalty
+in connection with the application of the pesticide if" a government program
+requires the application ((1)) "and" the owner or lessee "does not control or
+have a right to control the time and manner" of it ((2)). -/
+def exempts (l : Landholder) : Bool :=
+  l.ownerOrLessee && l.connectedWithApplication && l.programRequiresApplication
+    && !l.controls && !l.rightToControl
+
+end S185
+
 /-- Neither § 76.1555(c) nor § 76.156(c) bars a civil penalty. Both bars speak
 of "a civil penalty" without limit, so they reach § 76.156(a) and (b) alike. -/
 def notBarred (h : History) : Bool := !S1555.c h && !S156.c h
 
-/-- A civil penalty exists for the violation under § 76.156(a) or (b), and can
-still be sued for and collected. -/
-def civilCollectible (v : Violation) (h : History) : Bool :=
-  (S156.a v || S156.b v) && notBarred h
+/-- A civil penalty exists for the violation under § 76.156(a) or (b), can
+still be sued for and collected, and § 76.185 does not exempt the person. -/
+def civilCollectible (v : Violation) (h : History) (l : Landholder := {}) : Bool :=
+  (S156.a v || S156.b v) && notBarred h && !S185.exempts l
 
 /-- The most the state can recover for `n` violations of a department provision
-in one incident, given the history: the administrative maximum if the
-department went that way, plus the civil maximum if it is still collectible. -/
-def maxRecovery (n : Nat) (h : History) : Nat :=
-  (if h.adminElected || h.adminProceeding then S1555.aMax n else 0)
-    + (if notBarred h then S156.bHi n else 0)
+in one incident, given the history: the larger of the administrative maximum,
+which the department may still elect if it has not already (§ 76.1555(a)), and
+the civil maximum, if that is still collectible. Not the sum: electing bars the
+civil action (§ 76.1555(c)). **A choice:** nor do they add up in the other
+order, a civil penalty first and an administrative penalty after. Until the
+civil penalty is collected, a department proceeding bars collecting it
+(§ 76.156(c)); on one already collected the text is silent. **A choice:** § 76.185's "civil penalty" does not take in the
+administrative penalty, which chapter 76 names separately (§§ 76.1555(c),
+76.156(c)), so an exempt owner or lessee is still counted as open to it. -/
+def maxRecovery (n : Nat) (h : History) (l : Landholder := {}) : Nat :=
+  max (S1555.aMax n) (if notBarred h && !S185.exempts l then S156.bHi n else 0)
 
 namespace S201
 
@@ -227,7 +318,8 @@ def b4 (c : Conduct) : Bool := c.handlingViolatesProvision || c.handlingViolates
 
 /-- § 76.201(e)(4): "violates a rule adopted under this chapter". A department
 rule adopted under this chapter is such a rule, whether it limits use ((b)(3))
-or handling ((b)(4)); labeling is not a rule. -/
+or handling ((b)(4)); labeling is not a rule. An (e) prosecution has an
+affirmative defense that a (b) one does not (`S203.c`). -/
 def e4 (c : Conduct) : Bool :=
   c.usesContraryToDeptUseRule || c.handlingViolatesDeptRule || c.violatesOtherCh76Rule
 
@@ -255,12 +347,39 @@ def grade : Subsection → Priors → Grade
   | .e, p => S202.b p
   | _, p => S202.a p
 
+namespace S203
+
+/-- § 76.203(a): "a defense to prosecution under this subchapter" for (1) the
+carrier, (2) the public official, (3) the experimental-use manufacturer or
+shipper and (4) the manufacturer for export. The "and" after (3) lists kinds of
+defendant; no one has to be all four. -/
+def a (d : Defendant) : Bool :=
+  (d.carrierLawfullyTransporting && d.permittedRecordCopies)
+    || (d.publicOfficial && (d.administeringPesticideLaw || d.pesticideResearch))
+    || (d.experimentalMakerOrShipper && d.heldExperimentalPermit)
+    || (d.solelyForExport && d.preparedToPurchaserSpec)
+
+/-- § 76.203(c): "an affirmative defense to prosecution under Section 76.201(e)"
+that the defendant "was using, causing to be used, handling, storing, or
+disposing of the pesticide in accordance with a label that complied with this
+chapter and rules adopted under this chapter". No other subsection has it. -/
+def c (s : Subsection) (d : Defendant) : Bool :=
+  s == .e && d.activity != .other && d.inAccordanceWithLabel && d.labelComplied
+
+end S203
+
+/-- Neither § 76.185 nor § 76.203(a) or (c) defeats a prosecution under
+subsection `s`. It does not say the offense is proved. -/
+def notDefeated (s : Subsection) (d : Defendant) (l : Landholder := {}) : Bool :=
+  !S185.exempts l && !S203.a d && !S203.c s d
+
 /-! ## 3. Statements and proofs -/
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.AG, "76.1555"), (.AG, "76.156"), (.AG, "76.202"), (.AG, "76.201"),
-   (.AG, "12.020"), (.AG, "76.001"), (.AG, "76.004"), (.GV, "311.026")]
+   (.AG, "12.020"), (.AG, "76.001"), (.AG, "76.003"), (.AG, "76.004"), (.AG, "76.104"),
+   (.AG, "76.117"), (.AG, "76.185"), (.AG, "76.203"), (.GV, "311.026")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -374,16 +493,43 @@ theorem admin_vs_civil (n : Nat) :
 /-! ### The election bar -/
 
 /-- The tracks never add up: whatever has happened, the most recoverable for
-`n` violations in one incident is the larger of the two maxima, not their sum.
-This follows from the encoding: `notBarred` is false on exactly the flags that
-switch on the administrative term in `maxRecovery`, which is how the two (c)s
-are read here. -/
-theorem never_both (n : Nat) (h : History) :
-    maxRecovery n h ≤ max (S1555.aMax n) (S156.bHi n) := by
-  cases h with
-  | mk el pr co =>
-    cases el <;> cases pr <;>
-      simp [maxRecovery, notBarred, S1555.c, S156.c, Nat.le_max_left, Nat.le_max_right]
+`n` violations in one incident is at most the larger of the two maxima, never
+their sum. This follows from `maxRecovery` taking the larger (see its choice on
+a civil judgment that comes first). It can be less than the larger: see
+`maxRecovery_barred`. -/
+theorem never_both (n : Nat) (h : History) (l : Landholder) :
+    maxRecovery n h l ≤ max (S1555.aMax n) (S156.bHi n) := by
+  unfold maxRecovery
+  split <;> omega
+
+/-- While no bar or exemption applies, the most recoverable is the larger of the
+two maxima. -/
+theorem maxRecovery_open (n : Nat) (h : History) (l : Landholder)
+    (hb : notBarred h = true) (hl : S185.exempts l = false) :
+    maxRecovery n h l = max (S1555.aMax n) (S156.bHi n) := by
+  simp [maxRecovery, hb, hl]
+
+/-- After an election or a proceeding only the administrative maximum is left,
+even where the civil one was larger. -/
+theorem maxRecovery_barred (n : Nat) (h : History) (l : Landholder)
+    (hb : notBarred h = false) : maxRecovery n h l = S1555.aMax n := by
+  simp [maxRecovery, hb]
+
+-- Nothing elected yet: six violations can still go the administrative way.
+#guard maxRecovery 6 {} = 30_000_00
+#guard maxRecovery 1 {} = 10_000_00
+#guard maxRecovery 1 { adminElected := true } = 5_000_00
+
+-- A lessee whose land must be sprayed under a government program, with no say in
+-- how: no civil penalty; the administrative one is left (a choice).
+private def sprayedLessee : Landholder :=
+  { ownerOrLessee := true, connectedWithApplication := true, programRequiresApplication := true }
+
+#guard civilCollectible { kind := .rule } {} sprayedLessee = false
+#guard civilCollectible { kind := .rule } {} = true
+#guard maxRecovery 1 {} sprayedLessee = 5_000_00
+#guard notDefeated .b {} sprayedLessee = false
+#guard notDefeated .b {} { sprayedLessee with rightToControl := true } = true
 
 /-- § 76.156(c) bars collection even when the administrative penalty was never
 collected; § 76.1555(c) bars the suit itself once the department elects. Shown
@@ -452,6 +598,28 @@ offense and not an (e)(4) one. -/
 example : S201.b3 { usesContraryToLabeling := true } = true ∧
     S201.e4 { usesContraryToLabeling := true } = false := by decide
 
+/-! ### Defenses -/
+
+/-- **§ 76.203(c) reaches only one of the two grades.** For a defendant who was
+doing one of the things (c) lists (`d.activity ≠ .other`) in accordance with a
+complying label, it defends an (e) prosecution and no other, so it leaves the
+(b) charge of `b_rule_is_also_e4` standing. -/
+theorem label_defense_only_e (s : Subsection) (d : Defendant) (ha : d.activity ≠ .other)
+    (hl : d.inAccordanceWithLabel = true) (hc : d.labelComplied = true) :
+    S203.c s d = true ↔ s = .e := by
+  cases s <;> simp [S203.c, ha, hl, hc]
+
+-- Applied as a complying label directs, but against a department use rule.
+example :
+    let c : Conduct := { usesContraryToDeptUseRule := true }
+    let d : Defendant := { activity := .use, inAccordanceWithLabel := true, labelComplied := true }
+    S201.b3 c = true ∧ S201.e4 c = true ∧
+      notDefeated .e d = false ∧ notDefeated .b d = true := by decide
+
+-- § 76.203(a) reaches every subsection; a carrier who refused the records has no defense.
+#guard notDefeated .b { carrierLawfullyTransporting := true, permittedRecordCopies := true } = false
+#guard notDefeated .b { carrierLawfullyTransporting := true } = true
+
 /-! ### Worked cases -/
 
 -- A first offense under (a): Class C, fine up to $500, no jail.
@@ -480,6 +648,25 @@ def floorAgainstCap : OpenQuestion where
   assumed := "The cap governs: the minimum is the lesser of $50 per violation and $25,000 (`S156.bLo`)."
 
 theorem floorAgainstCap_settled : Settled floorAgainstCap := sorry
+
+/-- `maxRecovery` depends on this for an exempt owner or lessee. -/
+def exemptionAndAdminPenalty : OpenQuestion where
+  sections := [(.AG, "76.185"), (.AG, "76.1555")]
+  question := "Does the § 76.185 exemption from a \"criminal or civil penalty\" also exempt the \
+    owner or lessee from an administrative penalty under § 76.1555?"
+  assumed := "No. Chapter 76 names the administrative penalty separately from the civil penalty, \
+    so only the § 76.156 civil penalty and the criminal penalty are lifted."
+
+theorem exemptionAndAdminPenalty_settled : Settled exemptionAndAdminPenalty := sorry
+
+/-- `maxRecovery` and `never_both` depend on this. -/
+def adminAfterCivil : OpenQuestion where
+  sections := [(.AG, "76.1555"), (.AG, "76.156")]
+  question := "After a civil penalty has been recovered under § 76.156, may the department still \
+    assess an administrative penalty under § 76.1555 for the same violation, so that the two add up?"
+  assumed := "No. The most recoverable is the larger of the two maxima, not their sum."
+
+theorem adminAfterCivil_settled : Settled adminAfterCivil := sorry
 
 end CaseLaw
 

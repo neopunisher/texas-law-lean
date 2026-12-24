@@ -5,8 +5,9 @@ import TxLaw.Rules.Core
 
 Three kinds of district — water control and improvement districts (ch. 51),
 water improvement districts (ch. 55) and irrigation districts (ch. 58) — carry
-the same words, section for section, on how the per-acre assessment of
-§ 51.305(a) / § 55.354(a) / § 58.305(a) is noticed, paid and collected:
+the same operative words on how the per-acre assessment of § 51.305(a) /
+§ 55.354(a) / § 58.305(a) is noticed and paid, what the crop lien secures, and
+what interest, penalty and fees are added:
 
 | what                          | ch. 51  | ch. 55  | ch. 58  |
 |-------------------------------|---------|---------|---------|
@@ -16,11 +17,17 @@ the same words, section for section, on how the per-acre assessment of
 | delinquent list               | 51.310  | 55.360  | 58.310  |
 | interest, penalty, fees       | 51.313  | 55.363  | 58.313  |
 
+The sections are not identical throughout: § 55.359 adds a waiver of the lien in
+its subsection (b), and § 55.360 has the board post a list of "all delinquent
+assessments" where §§ 51.310 and 58.310 say "all persons who are delinquent in
+paying assessments". Neither difference is modelled.
+
 Written from the official text as downloaded (current through 2025). Definitions
-are named after the ch. 51 subdivision; the ch. 55 and ch. 58 sections read the
-same except for the section they cross-refer to. Days are counted under Gov't
-Code § 311.014(a) (first day excluded, last day included), which § 311.002(1)
-applies to the Water Code. Money is in cents; rates in basis points.
+are named after the ch. 51 subdivision. Days are counted under Gov't Code
+§ 311.014(a) (first day excluded, last day included), which § 311.002(1) applies
+to the Water Code. § 311.014(b), which carries a last day on a weekend or legal
+holiday forward, is applied by `S306.cOn` and `S307.bTimelyOn`; `S306.c` and
+`S307.bTimely` use the unextended day. Money is in cents; rates in basis points.
 
 What is modelled: the notice deadlines (§ 51.306(b)–(c)); acceleration on an
 early harvest (§ 51.307(b)); 15% a year interest from the due date, delinquency
@@ -41,7 +48,10 @@ What the text leaves open, stated rather than settled quietly:
 * the fee's base includes interest, which keeps running; the text does not say on
   what day the base is measured (`fee_base_day_matters`);
 * § 51.309(a)'s lien names the assessment, interest and fees, not the penalty;
-  both readings are defined and compared (`lien_penalty_readings_differ`).
+  both readings are defined and compared (`lien_penalty_readings_differ`);
+* § 51.309(a) names only § 51.305(a) assessments, while § 51.302(d) speaks of
+  the lien "for the service furnished"; the file gives no lien for a charge
+  outside § 51.305(a) (a choice in `lienPenaltyOut`).
 
 A consequence recorded, not an ambiguity: after an early harvest the assessment
 "becomes due at once", so a payment that meets § 51.307(b)'s 10-day deadline can
@@ -50,8 +60,8 @@ still be past the first of the next month and draw the § 51.313(a) penalty
 
 Not modelled: who must pay and how the board sets the assessment (§ 51.305,
 § 55.354(d)); the place of public posting (§ 51.306(a)); what "special
-assessments" in § 51.306(c) are (no section printed here defines them); the
-weekend and holiday extension of § 311.014(b); collection by the tax
+assessments" in § 51.306(c) are (no section printed here defines them);
+§ 311.014(b) for § 51.306(b)'s count back from the due date; collection by the tax
 assessor-collector (§ 51.308), notes and contracts (§ 51.302) that keep a person
 off the delinquent list, discontinuing water (§ 51.311), venue (§ 51.312);
 § 55.359(b)'s waiver of the lien, which ch. 51 and ch. 58 lack; partial payments.
@@ -134,9 +144,16 @@ def b (p : Params) (mailed due : Day) : Bool := mailed.plus p.noticeDaysBefore �
 
 /-- § 51.306(c): "Notice of special assessments shall be given within 10 days
 after the assessment is levied." **A choice:** notice on the day of the levy is
-in time; the 10th day after is the last day (§ 311.014(a)). -/
+in time; the 10th day after is the last day (§ 311.014(a)). This is the
+unextended day; `cOn` applies § 311.014(b). -/
 def c (p : Params) (levied noticed : Day) : Bool :=
   levied ≤ noticed && noticed ≤ levied.plus p.specialNoticeDays
+
+/-- (c) with Gov't Code § 311.014(b): when the 10th day is a Saturday, Sunday or
+legal holiday, the period runs to the next day that is none of these. -/
+def cOn (holiday : Holidays) (p : Params) (levied noticed : Day) : Bool :=
+  levied ≤ noticed &&
+    noticed ≤ (levied.plus p.specialNoticeDays).rollPast fun d => isWeekend d || holiday d
 
 /-- The last day to mail under (b). -/
 def bLastDay (p : Params) (due : Day) : Day := due.minus p.noticeDaysBefore
@@ -157,9 +174,19 @@ def bEntireUnpaid (unpaid : List Installment) : Nat :=
 
 /-- § 51.307(b): "shall be paid within 10 days after the crop is harvested and
 before the crop is removed from the county". **A choice:** payment on the day
-of removal counts as before it (day-granularity cannot order events within a day). -/
+of removal counts as before it (day-granularity cannot order events within a day).
+The 10th day is unextended here; `bTimelyOn` applies § 311.014(b). -/
 def bTimely (p : Params) (harvest paid : Day) (removed : Option Day) : Bool :=
   paid ≤ harvest.plus p.harvestPayDays &&
+    match removed with
+    | none => true
+    | some r => paid ≤ r
+
+/-- (b) with Gov't Code § 311.014(b): the 10-day period is carried past a
+Saturday, Sunday or legal holiday. "Before the crop is removed" is not a period
+of days and is not extended. -/
+def bTimelyOn (holiday : Holidays) (p : Params) (harvest paid : Day) (removed : Option Day) : Bool :=
+  paid ≤ (harvest.plus p.harvestPayDays).rollPast (fun d => isWeekend d || holiday d) &&
     match removed with
     | none => true
     | some r => paid ≤ r
@@ -249,22 +276,33 @@ def owedFeeFixedAtSuit (c : Chapter) (a : Assessment) (suit asOf : Day) : Nat :=
     + S313.bFee p (a.amount + S313.aInterest p a.amount (daysBetween a.due suit)
         + S313.aPenalty p a.amount a.penaltyBp delS) true
 
-/-- § 51.309(a): the crop lien secures "an assessment ..., interest, and
-collection or attorney's fees". **A choice** (one of two readings, compared in
-`lien_penalty_readings_differ`): the penalty is outside the listed items, since
-the list does not name it. The fee keeps its § 51.313(b) base, which includes the
-penalty, because the list names the fee as such. -/
+/-- § 51.309(a): the crop lien secures "an assessment imposed against the tract
+under Section 51.305(a), interest, and collection or attorney's fees".
+**A choice:** for a charge outside § 51.305(a) it secures nothing. § 51.302(d)
+speaks of "the lien given to the district under Section 51.309 ... for the
+service furnished to the person", which could be read to secure a water-use
+charge; it is read here as a non-waiver clause that adds nothing to § 51.309(a)
+(`CaseLaw.lienForServiceCharges`).
+
+**A choice** (one of two readings, compared in `lien_penalty_readings_differ`):
+the penalty is outside the listed items, since the list does not name it. The fee
+keeps its § 51.313(b) base, which includes the penalty, because the list names the
+fee as such. -/
 def lienPenaltyOut (c : Chapter) (a : Assessment) (asOf : Day) : Nat :=
   let p := params c
   let del := S313.aDelinquent a.due asOf
   let i := S313.aInterest p a.amount (daysBetween a.due asOf)
   let base := a.amount + i + S313.aPenalty p a.amount a.penaltyBp del
-  a.amount + i + S313.bFee p base (S313.bApplies a.suitToForecloseCropLien a.collectedByAttorney del)
+  if a.underA then
+    a.amount + i + S313.bFee p base (S313.bApplies a.suitToForecloseCropLien a.collectedByAttorney del)
+  else 0
 
-/-- The other reading of § 51.309(a): a penalty "added to the amount due"
-(§ 51.313(a)) becomes part of the "assessment" the lien secures, so the lien
-covers everything § 51.313 makes owing. -/
-def lienPenaltyIn (c : Chapter) (a : Assessment) (asOf : Day) : Nat := owed c a asOf
+/-- The other reading of § 51.309(a) on the penalty: one "added to the amount
+due" (§ 51.313(a)) becomes part of the "assessment" the lien secures, so the lien
+covers everything § 51.313 makes owing. As in `lienPenaltyOut`, it secures nothing
+for a charge outside § 51.305(a). -/
+def lienPenaltyIn (c : Chapter) (a : Assessment) (asOf : Day) : Nat :=
+  if a.underA then owed c a asOf else 0
 
 /-! ## 3. Statements and proofs -/
 
@@ -273,7 +311,7 @@ def cites : List (Code × String) :=
   [(.WA, "51.305"), (.WA, "51.306"), (.WA, "51.307"), (.WA, "51.309"), (.WA, "51.310"),
    (.WA, "51.312"), (.WA, "51.313"), (.WA, "51.302"), (.WA, "51.308"), (.WA, "51.311"),
    (.WA, "55.354"), (.WA, "55.355"), (.WA, "55.356"), (.WA, "55.359"), (.WA, "55.360"),
-   (.WA, "55.363"),
+   (.WA, "55.363"), (.WA, "55.358"), (.WA, "58.302"),
    (.WA, "58.305"), (.WA, "58.306"), (.WA, "58.307"), (.WA, "58.309"), (.WA, "58.310"),
    (.WA, "58.313"),
    (.GV, "311.002"), (.GV, "311.014")]
@@ -282,8 +320,9 @@ def cites : List (Code × String) :=
 #guard citesExist cites
 
 /-- Transcription check, not a result about the law: the numbers copied into
-`ch51`, `ch55`, `ch58` are equal. That the three texts match word for word (but
-for cross-references) was checked by reading them, not by Lean. -/
+`ch51`, `ch55`, `ch58` are equal. That the operative words modelled here agree
+across the three chapters was checked by reading them, not by Lean; the sections
+differ elsewhere (§ 55.359(b), § 55.360). -/
 theorem chapters_agree : ch51 = ch55 ∧ ch55 = ch58 := by decide +kernel
 
 /-- Transcription check: hence the model gives the same amount owed in every
@@ -534,6 +573,29 @@ example : S307.bEntireUnpaid [⟨date 2025 9 1, 400_00⟩, ⟨date 2025 12 1, 50
 example : S307.bTimely ch51 (date 2025 7 20) (date 2025 7 30) none = true := by decide +kernel
 example : S307.bTimely ch51 (date 2025 7 20) (date 2025 7 31) none = false := by decide +kernel
 example : S307.bTimely ch51 (date 2025 7 20) (date 2025 7 28) (some (date 2025 7 27)) = false := by decide +kernel
+-- § 311.014(b). Harvest Wednesday July 23: day 10 is Saturday August 2, so payment
+-- on Monday the 4th is in time and on the 5th is not. The extension does not help
+-- if the crop left the county on the 3rd.
+example : S307.bTimely ch51 (date 2025 7 23) (date 2025 8 4) none = false ∧
+    S307.bTimelyOn noHolidays ch51 (date 2025 7 23) (date 2025 8 4) none = true ∧
+    S307.bTimelyOn noHolidays ch51 (date 2025 7 23) (date 2025 8 5) none = false ∧
+    S307.bTimelyOn noHolidays ch51 (date 2025 7 23) (date 2025 8 4) (some (date 2025 8 3)) = false := by
+  decide +kernel
+-- Day 10 is Sunday August 31 and Monday is Labor Day: Tuesday September 2 is in time.
+example : S307.bTimelyOn (· == date 2025 9 1) ch51 (date 2025 8 21) (date 2025 9 2) none = true := by
+  decide +kernel
+-- Special assessment levied June 4: day 10 is Saturday June 14, so notice on
+-- Monday the 16th is in time.
+example : S306.c ch51 (date 2025 6 4) (date 2025 6 16) = false ∧
+    S306.cOn noHolidays ch51 (date 2025 6 4) (date 2025 6 16) = true ∧
+    S306.cOn noHolidays ch51 (date 2025 6 4) (date 2025 6 17) = false := by decide +kernel
+-- A water-use charge outside § 51.305(a), under suit: owed at face, and the crop
+-- lien of § 51.309(a) secures none of it on either penalty reading.
+example :
+    let a : Assessment :=
+      { amount := 500_00, due := date 2025 1 15, underA := false, suitToForecloseCropLien := true }
+    owed .ch51 a (date 2025 3 1) = 500_00 ∧ lienPenaltyOut .ch51 a (date 2025 3 1) = 0 ∧
+      lienPenaltyIn .ch51 a (date 2025 3 1) = 0 := by decide +kernel
 -- Harvest after every installment's due date: no acceleration.
 example : S307.bTriggered true (date 2025 12 5) [⟨date 2025 12 1, 500_00⟩] = false := by decide +kernel
 -- Due December 10: delinquent if not paid by January 1 of the next year.
@@ -591,19 +653,30 @@ def lienCoversPenalty : OpenQuestion where
     § 51.313(b) base including the penalty (`lienPenaltyOut`; the other reading is \
     `lienPenaltyIn`)."
 
-/-- `S306.c` and its worked cases. -/
+/-- `lienPenaltyOut`, `lienPenaltyIn`. -/
+def lienForServiceCharges : OpenQuestion where
+  sections := [(.WA, "51.309"), (.WA, "51.302"), (.WA, "55.359"), (.WA, "55.358"),
+    (.WA, "58.309"), (.WA, "58.302")]
+  question := "§ 51.309(a)'s crop lien secures an assessment \"under Section 51.305(a)\", but \
+    § 51.302(d) speaks of that lien \"for the service furnished to the person\". Does the \
+    lien also secure a water-use charge not imposed under § 51.305(a)?"
+  assumed := "No: § 51.309(a) names only § 51.305(a) assessments, and § 51.302(d) only \
+    says a contract does not waive the lien (`lienPenaltyOut`, `lienPenaltyIn`)."
+
+/-- `S306.c`, `S306.cOn` and their worked cases. -/
 def specialNoticeSameDay : OpenQuestion where
   sections := [(.WA, "51.306"), (.WA, "55.355"), (.WA, "58.306"), (.GV, "311.014")]
   question := "Is notice of a special assessment given on the day of the levy itself \
     given \"within 10 days after the assessment is levied\" under § 51.306(c)?"
   assumed := "Yes: any day from the levy through the 10th day after counts (`S306.c`)."
 
-/-- `S307.bTimely` and its worked cases. -/
+/-- `S307.bTimely`, `S307.bTimelyOn` and their worked cases. -/
 def paidOnRemovalDay : OpenQuestion where
   sections := [(.WA, "51.307"), (.WA, "55.356"), (.WA, "58.307")]
   question := "Under § 51.307(b), is payment made on the same day the crop is removed \
     from the county made \"before the crop is removed\"?"
-  assumed := "Yes: a payment on the day of removal counts as before it (`S307.bTimely`)."
+  assumed := "Yes: a payment on the day of removal counts as before it (`S307.bTimely`, \
+    `S307.bTimelyOn`)."
 
 theorem notPaidByFirstDay_settled : Settled notPaidByFirstDay := sorry
 theorem interestMethod_settled : Settled interestMethod := sorry
@@ -612,6 +685,7 @@ theorem feeBaseDay_settled : Settled feeBaseDay := sorry
 theorem lienCoversPenalty_settled : Settled lienCoversPenalty := sorry
 theorem specialNoticeSameDay_settled : Settled specialNoticeSameDay := sorry
 theorem paidOnRemovalDay_settled : Settled paidOnRemovalDay := sorry
+theorem lienForServiceCharges_settled : Settled lienForServiceCharges := sorry
 
 end CaseLaw
 

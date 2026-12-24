@@ -21,7 +21,9 @@ debt by four, so nothing is rounded.
 Two places where the words leave something open are stated as theorems with
 a witness: "voters voting" does not say whether a ballot left blank on the
 proposition counts (`blank_ballots_can_decide`); and "total principal amount"
-does not say which debts are totalled (`readings_of_total_differ`).
+does not say which debts are totalled (`readings_of_total_differ`). Nor does it
+say whether debt that a refunding issue discharges is still among them; that one
+is recorded as a choice, with worked cases (`RoadDebt.discharging`).
 
 Three points that ordinary construction settles are recorded as choices in
 `mayIssue`, not announced as defects: a bond payable from taxes *and* revenue
@@ -89,6 +91,11 @@ structure Obligation where
   refunding : Bool := false
   /-- Principal amount, in cents (§ 7887.0503). -/
   principal : Cents := 0
+  /-- For a refunding issue: principal of earlier tax-backed road obligations,
+  still unpaid before this issue, that it discharges, whether by payment,
+  exchange or a deposit under Water Code § 54.514(e) or Gov't Code ch. 1207,
+  in cents. Ignored unless `refunding`. -/
+  refunded : Cents := 0
   deriving DecidableEq, Repr
 
 /-- What an operation and maintenance tax proposition may ask for.
@@ -252,6 +259,20 @@ def RoadDebt.outstandingWith (d : RoadDebt) (new : Cents) : Cents :=
 The third reading, this issue alone, is just `new`. -/
 def RoadDebt.everIssuedWith (d : RoadDebt) (new : Cents) : Cents := d.priorIssued + new
 
+/-- The road debt with what a refunding issue discharges taken as paid off.
+**A choice:** the cap is measured "At the time of issuance" on obligations
+"payable from ad valorem taxes", and the same road debt is not counted twice,
+as the old bonds and again as the bonds that refund them. Gov't Code
+§ 1207.033(a) treats a deposit under chapter 1207 made by the payment date as
+"firm banking and financial arrangements for the discharge and final payment"
+of the refunded obligations. The district's own route, Water Code § 54.514(e),
+deposits enough to pay the old bonds' principal and interest to maturity or to
+a called option date, and is treated the same way. § 7887.0503 itself says
+nothing about refunding, and until the old bonds are redeemed a court could
+count both. -/
+def RoadDebt.discharging (d : RoadDebt) (o : Obligation) : RoadDebt :=
+  { d with priorRetired := d.priorRetired + if o.refunding then o.refunded else 0 }
+
 /-- The road vote as `mayIssue` applies it: every obligation § 7887.0503
 counts, not only the "bonds" of (c). **A choice:** (c) says "bonds", but the
 district's road power is granted "Under Section 52, Article III, Texas
@@ -269,13 +290,14 @@ combination" of sources), (b) governs: it is mandatory where (a) is
 permissive, and Water Code § 54.505, which (b) points to, confines the
 no-election route to bonds "payable solely from revenues"; refunding tax
 bonds are excepted from (b) (`bBondsHarmonized`); the two-thirds vote reaches
-every tax-backed road obligation (`roadVote`); and one tally answers both the
+every tax-backed road obligation (`roadVote`); one tally answers both the
 majority and the two-thirds tests, since Water Code § 49.106(c) lets one
-election carry several propositions. -/
+election carry several propositions; and road debt that a refunding issue
+discharges drops out of the cap's total (`RoadDebt.discharging`). -/
 def mayIssue (o : Obligation) (election : Option Tally) (d : RoadDebt) : Bool :=
   (!bBondsHarmonized o || carried Tally.majority election) &&
   (!roadVote o || carried Tally.twoThirds election) &&
-  (!inS0503 o || s0503 d.assessedReal (d.outstandingWith o.principal))
+  (!inS0503 o || s0503 d.assessedReal ((d.discharging o).outstandingWith o.principal))
 
 /-! ## 3. Statements and proofs -/
 
@@ -286,7 +308,8 @@ def cites : List (Code × String) :=
    (.SD, "7887.0503"), (.WA, "49.002"), (.WA, "49.106"), (.WA, "49.107"), (.WA, "49.108"),
    (.WA, "49.154"), (.WA, "49.23601"), (.WA, "49.23602"), (.WA, "49.23603"),
    (.WA, "54.505"), (.WA, "54.514"), (.WA, "54.601"), (.WA, "54.602"), (.CN, "3.52"),
-   (.GV, "311.026"), (.GV, "1207.001"), (.GV, "1207.002"), (.GV, "1207.003")]
+   (.GV, "311.026"), (.GV, "1207.001"), (.GV, "1207.002"), (.GV, "1207.003"),
+   (.GV, "1207.033")]
 
 #guard citesExist cites
 
@@ -350,7 +373,7 @@ theorem road_obligation_rule (o : Obligation) (election : Option Tally) (d : Roa
     (h : inS0503 o = true) :
     mayIssue o election d =
       (carried Tally.twoThirds election &&
-        s0503 d.assessedReal (d.outstandingWith o.principal)) := by
+        s0503 d.assessedReal ((d.discharging o).outstandingWith o.principal)) := by
   cases htt : carried Tally.twoThirds election with
   | false => simp [mayIssue, roadVote, h, htt]
   | true =>
@@ -475,6 +498,19 @@ example : mayIssue { adValorem := true, roadProject := true, principal := 1_000_
 example :
     mayIssue { isBond := false, adValorem := true, roadProject := true, principal := 1_000_000_00 }
       (some { yes := 6, no := 5 }) { assessedReal := 100_000_000_00 } = false := by decide
+-- $20 million of road bonds outstanding against $100 million of real property, all
+-- refunded by a new $20 million issue: the total is $20 million, not $40 million.
+example : mayIssue
+    { adValorem := true, roadProject := true, refunding := true,
+      principal := 20_000_000_00, refunded := 20_000_000_00 }
+    (some { yes := 2, no := 1 })
+    { assessedReal := 100_000_000_00, priorIssued := 20_000_000_00 } = true := by decide
+-- The same issue discharging nothing adds to the old debt and is over the cap.
+example : mayIssue
+    { adValorem := true, roadProject := true, refunding := true,
+      principal := 20_000_000_00 }
+    (some { yes := 2, no := 1 })
+    { assessedReal := 100_000_000_00, priorIssued := 20_000_000_00 } = false := by decide
 -- $25,000,000.00 is one-fourth of $100 million; one cent more is over (§ 7887.0503).
 example : s0503 100_000_000_00 25_000_000_00 = true := by decide
 example : s0503 100_000_000_00 25_000_000_01 = false := by decide
@@ -578,6 +614,15 @@ def whichDebtsTotalled : OpenQuestion where
   assumed := "Outstanding road debt plus this issue (`RoadDebt.outstandingWith`), not everything \
     ever issued (`RoadDebt.everIssuedWith`)."
 
+/-- `RoadDebt.discharging`, `mayIssue`. -/
+def refundedDebtInCap : OpenQuestion where
+  sections := [(.SD, "7887.0503"), (.WA, "54.514"), (.GV, "1207.033")]
+  question := "When road bonds payable from ad valorem taxes are refunded, does the \"total \
+    principal amount\" of § 7887.0503 at the time of issuance count the principal being \
+    refunded as well as the refunding principal?"
+  assumed := "No: principal the refunding issue discharges by payment, exchange or a deposit \
+    under Water Code § 54.514(e) or Gov't Code ch. 1207 is not counted (`RoadDebt.discharging`)."
+
 theorem whoAreVotersVoting_settled : Settled whoAreVotersVoting := sorry
 theorem twoThirdsAtLeast_settled : Settled twoThirdsAtLeast := sorry
 theorem payablePartlyFromTaxes_settled : Settled payablePartlyFromTaxes := sorry
@@ -587,6 +632,7 @@ theorem refundingTaxBonds_settled : Settled refundingTaxBonds := sorry
 theorem roadVoteReach_settled : Settled roadVoteReach := sorry
 theorem oneElectionBothTests_settled : Settled oneElectionBothTests := sorry
 theorem whichDebtsTotalled_settled : Settled whichDebtsTotalled := sorry
+theorem refundedDebtInCap_settled : Settled refundedDebtInCap := sorry
 
 end CaseLaw
 

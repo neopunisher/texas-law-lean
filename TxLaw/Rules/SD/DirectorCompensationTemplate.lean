@@ -27,8 +27,12 @@ the largest lawful amount `min (rate × meetings, cap)`, the meeting count at
 which the cap binds (48 for $150/$7,200, 40 for $50/$2,000), and the
 reimbursement rule of (b) beside LG § 375.070.
 
-Stated rather than settled: the text does not say which year "each year" / "in
-one year" means, and the answer changes with the reading
+A year is 12 consecutive months: GV § 311.005(12) ("'Year' means 12 consecutive
+months"), applied to this code by SD § 1.002. So a year is not a fixed 365 days:
+calendar year 2024, for one, has 366 (`leap_year_counts`).
+
+Stated rather than settled: the text does not say which 12 months "each year" /
+"in one year" means, and the answer changes with the reading
 (`which_year_matters`). LG § 375.096(a)(5) lets the board "establish a fiscal
 year for the district" and § 3793.0405 speaks of "the district's next fiscal
 year", but none of the compensation sections ties its cap to that year.
@@ -46,11 +50,13 @@ by `readings_part_outside_4013`; it is not a defect in the law.
 Not modelled: what counts as a "board meeting" (committee meetings, several
 meetings on one day) and whether the director must attend it to be paid for it;
 who decides to pay and how; LG § 375.069 and the Texas Constitution art. XVI,
-§ 40, beyond noting which board it reaches; the amount of any expense; leap
-years. This is a reading aid, not legal advice.
+§ 40, beyond noting which board it reaches; the amount of any expense. This is a
+reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.SD.DirectorCompensationTemplate
+
+open TxLaw.Rules
 
 /-! ## 1. Types -/
 
@@ -75,8 +81,8 @@ structure Template where
 
 /-- One payment to one director, for one board meeting. -/
 structure Payment where
-  /-- Day of the meeting, counted from any fixed day. Used only for "each year". -/
-  day : Nat
+  /-- Day of the meeting. Used only for "each year". -/
+  day : Day
   /-- Amount paid for that meeting, in cents. (a), first sentence. -/
   amount : Nat
   deriving DecidableEq, Repr
@@ -125,28 +131,42 @@ def capBindsAt (t : Template) : Nat := t.annualCap / t.perMeeting
 
 /-! ### "Each year" (§ 3793.0207(a)) and "in one year" (§§ 3862.058(a), 4013.0202(a))
 
-None of the three sections, nor anything else in its chapter that this file
-read, says which year: calendar, fiscal, year of service, or any 365 days.
-Two families of readings are written out. -/
+GV § 311.005(12) (by SD § 1.002): "'Year' means 12 consecutive months." None of
+the three sections, nor anything else in its chapter that this file read, says
+which 12 months: calendar, fiscal, year of service, or any period. Two families
+of readings are written out. -/
 
-/-- Which year, counted in 365-day years beginning on day `anchor` (taken mod 365):
-a calendar year, a fiscal year and so on are anchors. **A choice:** no leap years. -/
-def yearIndex (anchor day : Nat) : Nat := (day + 365 - anchor % 365) / 365
+/-- The 12 consecutive months beginning on `start` hold `d`. **A choice:** they
+run up to, not including, the same date a year on (`plusMonths`, so from
+29 February up to 28 February). GV § 311.014(c), for months counted "from a
+particular day", ends the period "on the same numerical day in the concluding
+month", or on that month's last day if it has no such day; how that applies when
+the first day is itself counted, the text does not say. -/
+def inYearFrom (start d : Day) : Bool := start ≤ d && d < plusMonths start 12
 
-/-- The cap read against fixed years that begin on `anchor`: for every payment, the
-payments in its year total no more than the cap. -/
-def a2Anchored (t : Template) (anchor : Nat) (s : List Payment) : Bool :=
+/-- Which year, counted in 12-month years that begin on `anchor`'s month and day
+(a calendar year, a fiscal year and so on are anchors): the calendar year in
+which the year holding `day` began. **A choice:** with an anchor of 29 February,
+a year without that date begins on 1 March. -/
+def yearIndex (anchor day : Day) : Nat :=
+  let (_, am, ad) := anchor.ymd
+  let (y, m, d) := day.ymd
+  if m < am || (m == am && d < ad) then y - 1 else y
+
+/-- The cap read against fixed years that begin on `anchor`'s month and day: for
+every payment, the payments in its year total no more than the cap. -/
+def a2Anchored (t : Template) (anchor : Day) (s : List Payment) : Bool :=
   s.all fun p =>
     ((s.filter fun q => yearIndex anchor q.day == yearIndex anchor p.day).map (·.amount)).sum
       ≤ t.annualCap
 
-/-- The cap read against every 365-day period: from the day of each payment, the
-next 365 days' payments total no more than the cap. (A period that holds no
-payment on its first day totals no more than one that starts at its first payment.) -/
+/-- The cap read against every period of 12 consecutive months: from the day of
+each payment, the next 12 months' payments total no more than the cap. (A period
+that holds no payment on its first day totals no more than one that starts at its
+first payment.) -/
 def a2Rolling (t : Template) (s : List Payment) : Bool :=
   s.all fun p =>
-    ((s.filter fun q => p.day ≤ q.day && q.day < p.day + 365).map (·.amount)).sum
-      ≤ t.annualCap
+    ((s.filter fun q => inYearFrom p.day q.day).map (·.amount)).sum ≤ t.annualCap
 
 /-! ### Subsection (b), subsection (c), and LG § 375.070 -/
 
@@ -198,7 +218,8 @@ def cites : List (Code × String) :=
    (.SD, "3862.061"),
    (.SD, "4013.0101"), (.SD, "4013.0107"), (.SD, "4013.0108"), (.SD, "4013.0201"),
    (.SD, "3793.0405"),
-   (.LG, "375.069"), (.LG, "375.070"), (.LG, "375.096"), (.GV, "311.026")]
+   (.LG, "375.069"), (.LG, "375.070"), (.LG, "375.096"), (.GV, "311.026"),
+   (.SD, "1.002"), (.GV, "311.005"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -313,23 +334,37 @@ theorem per_meeting_limit_bites_under_the_cap :
 
 /-! ### Which year? -/
 
-/-- Payments of $150 every third day: 48 from day 200 to day 341, and 48 from day
-365 to day 506. -/
+/-- Payments of $150 every third day: 48 from 20 July 2025 to 8 December 2025 (200
+to 341 days after 1 January 2025), and 48 from 1 January 2026 to 22 May 2026. -/
 def twoHalves : List Payment :=
-  (List.range 48).map (fun i => ⟨200 + 3 * i, 150_00⟩) ++
-  (List.range 48).map (fun i => ⟨365 + 3 * i, 150_00⟩)
+  (List.range 48).map (fun i => ⟨(date 2025 1 1).plus (200 + 3 * i), 150_00⟩) ++
+  (List.range 48).map (fun i => ⟨(date 2025 1 1).plus (365 + 3 * i), 150_00⟩)
 
 /-- **The sections do not say which year the cap is counted over, and the answer
 depends on it.** (LG § 375.096(a)(5), applied by §§ 3793.0106, 3862.007 and
 4013.0107, lets the board "establish a fiscal year for the district", the obvious
-anchor; but the compensation sections do not adopt it.) The schedule `twoHalves` pays $7,200 in each of two years that
-begin on day 0 and day 365 (say, calendar years), so it meets § 3793.0207(a) read
-that way. Counted in years beginning on day 300 (say, a fiscal year), 62 of the
-meetings fall in one year: $9,300. And 365 days from day 200 hold all 96: $14,400. -/
+anchor; but the compensation sections do not adopt it.) The schedule `twoHalves`
+pays $7,200 in each of the calendar years 2025 and 2026, so it meets
+§ 3793.0207(a) read that way. Counted in years beginning on 28 October (say, a
+fiscal year), 62 of the meetings fall in one year: $9,300. And the 12 months from
+20 July 2025 hold all 96: $14,400. -/
 theorem which_year_matters :
-    a2Anchored (template .ch3793) 0 twoHalves = true ∧
-    a2Anchored (template .ch3793) 300 twoHalves = false ∧
+    a2Anchored (template .ch3793) (date 2025 1 1) twoHalves = true ∧
+    a2Anchored (template .ch3793) (date 2025 10 28) twoHalves = false ∧
     a2Rolling (template .ch3793) twoHalves = false := by decide
+
+/-- $150 for each of 48 meetings from 1 January to 17 February 2024, and for one
+more on 31 December 2024, the 366th day of that year. -/
+def leapSchedule : List Payment :=
+  (List.range 48).map (fun i => ⟨(date 2024 1 1).plus i, 150_00⟩) ++
+  [⟨date 2024 12 31, 150_00⟩]
+
+/-- **12 consecutive months, not 365 days.** The 12 months from 1 January 2024
+end on 31 December, so all 49 payments, $7,350, fall in one year: over the
+$7,200 cap on both the calendar-year and the any-12-months readings. -/
+theorem leap_year_counts :
+    a2Anchored (template .ch3793) (date 2024 1 1) leapSchedule = false ∧
+    a2Rolling (template .ch3793) leapSchedule = false := by decide
 
 /-- The schedule never pays more than $150 for a meeting, so the per-meeting limit
 is not what separates the readings. -/
@@ -409,7 +444,16 @@ def reimbursementCumulative : OpenQuestion where
     where (c) does not exclude it, LG § 375.070 grants it; the (b)-only reading is \
     `reimbursedBOnly`."
 
+/-- `inYearFrom`, and through it `a2Rolling`. -/
+def twelveMonthsFromADay : OpenQuestion where
+  sections := [(.GV, "311.005"), (.GV, "311.014"), (.SD, "3793.0207")]
+  question := "How are the '12 consecutive months' of GV § 311.005(12) counted from a \
+    given day, in particular from 29 February?"
+  assumed := "Up to, not including, the same date a year on, or the last day of that month \
+    if it has no such date (`plusMonths`)."
+
 theorem reimbursementCumulative_settled : Settled reimbursementCumulative := sorry
+theorem twelveMonthsFromADay_settled : Settled twelveMonthsFromADay := sorry
 
 end CaseLaw
 

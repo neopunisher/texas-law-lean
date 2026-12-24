@@ -61,3 +61,10 @@ test should read `p.actionFiled`. The text of ch. 1389 is not in
 `data/raw/session-laws/`, so the effective-date clause is taken from the
 opinion's statement of it. The block also dates the 2005 addition of county
 courts by the signing day; that was not checked.
+
+## Block change since the analysis above (December 2026)
+
+`d_mayBePermitted` now tests the day the action was filed against 1 September
+2001, and dates the addition of county courts by H.B. 1294, § 3(b) (orders
+signed from 18 June 2005). Both results are proved; the suspected error
+described above is fixed.

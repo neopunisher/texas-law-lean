@@ -26,8 +26,9 @@ The no-notice case of (a)(1) (`a1`) is read on its plain words (May 15) and
 recorded as a cautious choice only. Choices are marked "**A choice:**".
 
 § 1.06, which makes filing on the next business day timely when the last day is a
-weekend or holiday, is applied by `aOn` and `hearingOn`; the other functions use
-the days § 41.44 and the delinquency date give.
+weekend or holiday, is applied by `lastDayToFile` and the functions whose names
+end in `On`; the other functions use the days § 41.44 and the delinquency date
+give.
 
 Not modelled: how §§ 31.02–31.04 fix the delinquency date (taken as given);
 when the board approves the records under § 41.12 (taken as given); what
@@ -488,19 +489,25 @@ def lastDayToFile (holiday : Holidays) (f : Facts) : Day :=
 /-- (a) with § 1.06. -/
 def aOn (holiday : Holidays) (f : Facts) : Bool := decide (f.filed ≤ lastDayToFile holiday f)
 
+/-- (c-3), first sentence, with § 1.06 on its "not later than the 125th day". -/
+def c3On (holiday : Holidays) (f : Facts) : Bool :=
+  f.under41411 && decide (f.delinquency ≤ f.filed)
+    && decide (f.filed ≤
+      (f.claimedFirstNotice.plus 125).rollPast fun d => isWeekend d || holiday d)
+
+/-- `delinquencyDate` with § 1.06: a (c-3) filing made timely by § 1.06 is a
+(c-3) filing like any other, so the board's finding postpones the date for it too. -/
+def delinquencyDateOn (holiday : Holidays) (f : Facts) : Day :=
+  if c3On holiday f && f.boardFoundAllFailed then f.delinquency.later (postponedDelinquency f)
+  else f.delinquency
+
 /-- § 1.06 for (c), (c-1) and (c-2): "prior to the date the taxes ... become
 delinquent", so the last day is the day before, carried past a weekend or holiday.
 **A choice:** § 1.06 reaches a day fixed by the delinquency date; see
 `CaseLaw.filingBeforeDelinquencyRolls`. -/
 def beforeDelinquencyOn (holiday : Holidays) (f : Facts) : Bool :=
   decide (f.filed ≤
-    ((delinquencyDate f).minus 1).rollPast fun d => isWeekend d || holiday d)
-
-/-- (c-3), first sentence, with § 1.06 on its "not later than the 125th day". -/
-def c3On (holiday : Holidays) (f : Facts) : Bool :=
-  f.under41411 && decide (f.delinquency ≤ f.filed)
-    && decide (f.filed ≤
-      (f.claimedFirstNotice.plus 125).rollPast fun d => isWeekend d || holiday d)
+    ((delinquencyDateOn holiday f).minus 1).rollPast fun d => isWeekend d || holiday d)
 
 /-- `hearing` with § 1.06. (b)'s "before the appraisal review board approves the
 appraisal records" is an event, not a last day, and does not move. -/
@@ -526,6 +533,18 @@ example : deadlineA { kind := .general, year := 2027, filed := date 2027 5 17 }
       = date 2027 5 15 ∧
     lastDayToFile noHolidays { kind := .general, year := 2027, filed := date 2027 5 17 }
       = date 2027 5 17 := by decide
+
+/-- The 125th day after a claimed November 1, 2026 notice is Saturday, March 6,
+2027: a (c-3) filing on Monday the 8th is timely (§ 1.06), so the finding
+postpones delinquency to March 15 and the filing is heard in full under (c). On
+Tuesday the 9th it is out of time under (c-3). -/
+example :
+    let f : Facts :=
+      { year := 2026, filed := date 2027 3 8, under41411 := true,
+        claimedFirstNotice := date 2026 11 1, boardFoundAllFailed := true,
+        boardFirstDelivered := date 2026 11 10 }
+    hearingOn noHolidays f = .full ∧
+    hearingOn noHolidays { f with filed := date 2027 3 9 } = .none := by decide
 
 /-! ### Questions for case law
 
@@ -559,7 +578,8 @@ def landUseAfterApproval : OpenQuestion where
   assumed := "No: it confirms that a timely (a)(3) protest is heard after approval; (b) \
     keeps its cutoff (`b`, not `bWide`)."
 
-/-- `delinquencyDate`, `c`, `c1`, `c2`, `hearing`, `c3_claim_and_finding_differ`. -/
+/-- `delinquencyDate`, `delinquencyDateOn`, `c`, `c1`, `c2`, `hearing`,
+`c3_claim_and_finding_differ`. -/
 def postponedDateReach : OpenQuestion where
   sections := [(.TX, "41.44"), (.TX, "41.4115")]
   question := "When the board finds under § 41.44(c-3) that all taxing units failed to \

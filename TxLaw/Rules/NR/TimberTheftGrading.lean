@@ -17,7 +17,11 @@ felony grades (d)(1)–(4) and (e)(1)–(4) when false information was given to
 conceal an offense under § 151.052 or § 151.105; unauthorized harvesting,
 § 151.052(a)–(b); the trustee's offense of § 151.105(a), intent to defraud
 under (b), the 45-day presumption of (c), and the grades of (d); the
-affirmative defenses of § 151.106. The four dollar bands ($500–$20,000 state
+affirmative defenses of § 151.106. The 45-day and 15-day periods of
+§§ 151.105(c) and 151.106(1) are counted under Gov't Code § 311.014, applied by
+NR § 1.002: a last day that is a Saturday, Sunday or legal holiday carries to
+the next day that is none of these (`lastDay`; the holidays are facts,
+`Trust.holidays`). The four dollar bands ($500–$20,000 state
 jail, $20,000–$100,000 third degree, $100,000–$200,000 second degree,
 $200,000 and up first degree) are written out separately for each section and
 shown to agree (`three_sections_same_bands`).
@@ -49,7 +53,7 @@ Not modelled: what a bill of sale must contain or how long it is kept
 deadline of the § 151.0035 documentation; the sales § 151.006 excludes from
 Subchapter A (including trees, logs or pulpwood worth less than $250; such
 sales are not screened out); civil damages (§§ 151.008, 151.051); the State's
-election under § 151.107; how "value" is proved; the rest of Penal Code § 2.05
+election under § 151.107; how "value" is proved; which days are legal holidays; the rest of Penal Code § 2.05
 (when the presumed fact goes to the jury, and the charge); whether § 151.052(a)(2), which names no culpable mental
 state, requires one (Penal Code § 6.02(b); `S052.a2` assumes not, recorded as
 `CaseLaw.harvestA2MentalState`); how the § 151.005 fine-only misdemeanor is classified for
@@ -141,9 +145,20 @@ structure Trust where
   district court of the county where the timber stood, by interpleader or other
   appropriate proceeding. -/
   depositedInRegistry : Bool := false
+  /-- Gov't Code § 311.014(b): the days that were a "legal holiday". Saturdays and
+  Sundays are computed from the date. -/
+  holidays : List Day := []
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
+
+/-- The last day of a period of `n` days after `d`. Gov't Code § 311.014(a),
+applied by NR § 1.002: "the first day is excluded and the last day is included";
+(b): "If the last day of any period is a Saturday, Sunday, or legal holiday, the
+period is extended to include the next day that is not a Saturday, Sunday, or
+legal holiday." -/
+def lastDay (n : Nat) (d : Day) (holidays : List Day := []) : Day :=
+  (d.plus n).rollPast fun x => isWeekend x || holidays.contains x
 
 namespace S005
 
@@ -244,11 +259,13 @@ def b (t : Trust) : Bool := t.intentToDeprive
 
 /-- (c): "presumed to have acted with intent to defraud if the trustee does not
 pay all of the beneficiaries ... not later than the 45th day after the date the
-trustee collects money for the timber". Never paying counts as not paying. -/
+trustee collects money for the timber". A 45th day that is a Saturday, Sunday or
+legal holiday carries to the next day that is none of these (`lastDay`). Never
+paying counts as not paying. -/
 def c (t : Trust) : Bool :=
   match t.paidAll with
   | none => true
-  | some p => t.collected.plus 45 < p
+  | some p => lastDay 45 t.collected t.holidays < p
 
 /-- Intent to defraud found: shown under (b), or found from the (c) presumption,
 which by Penal Code § 2.05(a)(2)(B) the factfinder may, but need not, do. -/
@@ -279,10 +296,11 @@ end S105
 namespace S106
 
 /-- (1): the trustee paid all trust money due "not later than the 15th day
-after the date written notice was given". -/
+after the date written notice was given". A 15th day that is a Saturday, Sunday
+or legal holiday carries to the next day that is none of these (`lastDay`). -/
 def s1 (t : Trust) : Bool :=
   match t.noticeGiven, t.paidTrustMoney with
-  | some n, some p => p ≤ n.plus 15
+  | some n, some p => p ≤ lastDay 15 n t.holidays
   | _, _ => false
 
 /-- (2): rival claimants, and the disputed money deposited in the registry. -/
@@ -303,7 +321,7 @@ def cites : List (Code × String) :=
   [(.NR, "151.005"), (.NR, "151.052"), (.NR, "151.105"), (.NR, "151.0035"),
    (.NR, "151.006"), (.NR, "151.007"), (.NR, "151.051"), (.NR, "151.101"),
    (.NR, "151.102"), (.NR, "151.103"), (.NR, "151.104"), (.NR, "151.106"),
-   (.NR, "151.107"), (.PE, "1.03"), (.PE, "2.05"), (.PE, "6.02"), (.PE, "12.03"), (.PE, "12.23"), (.PE, "12.35"), (.PE, "12.41")]
+   (.NR, "151.107"), (.NR, "1.002"), (.GV, "311.014"), (.PE, "1.03"), (.PE, "2.05"), (.PE, "6.02"), (.PE, "12.03"), (.PE, "12.23"), (.PE, "12.35"), (.PE, "12.41")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -402,11 +420,23 @@ theorem same_figure_always_graded (t : Trust) (hsame : t.timberSold = t.diverted
   rw [(three_sections_same_bands _).2.2, graded_iff, hsame]
   omega
 
-/-- (c): paying on the 45th day after collection is in time; the 46th is not. -/
-theorem presumption_boundary (day : Day) :
-    S105.c { collected := day, paidAll := some (day.plus 45) } = false ∧
-    S105.c { collected := day, paidAll := some (day.plus 46) } = true := by
-  simp [S105.c, Day.lt_def, Day.plus]
+/-- (c): the last day of the 45-day period (`lastDay`) is in time and the day
+after it is not. The 45th day after collection is always in time; it is the last
+day unless it is a Saturday, Sunday or legal holiday (`lastDay_open`). -/
+theorem presumption_boundary (day : Day) (holidays : List Day) :
+    S105.c { collected := day, paidAll := some (lastDay 45 day holidays),
+             holidays := holidays } = false ∧
+    S105.c { collected := day, paidAll := some ((lastDay 45 day holidays).plus 1),
+             holidays := holidays } = true ∧
+    day.plus 45 ≤ lastDay 45 day holidays := by
+  refine ⟨?_, ?_, LawCore.Day.le_rollPast _ _ _⟩ <;> simp [S105.c, Day.lt_def, Day.plus]
+
+/-- A last day that is neither a weekend nor a holiday is not carried. -/
+theorem lastDay_open (n : Nat) (d : Day) (holidays : List Day)
+    (h : (isWeekend (d.plus n) || holidays.contains (d.plus n)) = false) :
+    lastDay n d holidays = d.plus n := by
+  unfold lastDay Day.rollPast
+  simp only [h, Bool.false_eq_true, ite_false]
 
 /-- (c): paying later never removes the presumption. -/
 theorem presumption_monotone (t : Trust) (p q : Day) (hpq : p ≤ q)
@@ -430,6 +460,20 @@ theorem presumption_permits_offense :
     S105.a { trustee := true, diverted := 1_000_00, collected := date 2026 1 10,
              paidAll := some (date 2026 2 24) } = false := by
   decide
+
+-- Collected Thursday March 5, 2026: the 45th day is Sunday April 19, so paying
+-- everyone on Monday April 20 is in time and no presumption arises; the 21st is late.
+#guard !S105.c { collected := date 2026 3 5, paidAll := some (date 2026 4 20) }
+#guard !S105.a { trustee := true, diverted := 1_000_00, collected := date 2026 3 5,
+                 paidAll := some (date 2026 4 20) }
+#guard S105.c { collected := date 2026 3 5, paidAll := some (date 2026 4 21) }
+-- Were that Monday a legal holiday, Tuesday April 21 would still be in time.
+#guard !S105.c { collected := date 2026 3 5, paidAll := some (date 2026 4 21),
+                 holidays := [date 2026 4 20] }
+-- Notice Friday March 6, 2026: the 15th day is Saturday March 21, so paying on
+-- Monday March 23 keeps the § 151.106(1) defense; Tuesday March 24 does not.
+#guard S106.defense { noticeGiven := some (date 2026 3 6), paidTrustMoney := some (date 2026 3 23) }
+#guard !S106.defense { noticeGiven := some (date 2026 3 6), paidTrustMoney := some (date 2026 3 24) }
 
 /-- The presumption of (c) and the defense of § 151.106(1) can both hold: a
 trustee who collected on January 10, was given notice on March 11 and paid on

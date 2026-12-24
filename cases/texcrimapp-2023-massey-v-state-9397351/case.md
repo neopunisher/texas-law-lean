@@ -33,9 +33,9 @@ officer did not purposefully or flagrantly flout the Fourth Amendment.
 - Governing date: the search, 16 February 2020.
 - `act := .personSearch` with no warrant, consent, arrest or contraband in view:
   the unlawfulness of the pat-down was not before the court, which took it as
-  found. The block has no ground for a protective frisk at all (see
-  `texcrimapp-1992-davis-v-state-1575717`), so its agreement that the pat-down
-  was unlawful tests nothing.
+  found. The block now has a protective frisk ground (`weaponsFrisk` with
+  `specificFacts`), left unset here because the pat-down is taken as unlawful,
+  so the block's agreement only repeats that input.
 - `interveningEvent`: the resisting and evading, a fact the trial court found.
   `flagrantMisconduct := false` is the court's own assessment of the officer's
   purpose (no pretext; a real safety concern); the block takes flagrancy as an

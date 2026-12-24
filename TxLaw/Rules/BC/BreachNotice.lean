@@ -30,11 +30,12 @@ breach occurred (`CaseLaw.whichDateGoverns`). Earlier texts are not modelled.
 Deadlines are counted under Gov't Code § 311.014, which applies to this code
 (enacted by the 80th Legislature).
 
-Not modelled: the content of an electronic notice under 15 U.S.C. § 7001;
-§ 521.053(b-1) (a resident of a state with its own notice law may be told under
-that law or under (b)); § 521.053(j) (the attorney general's website);
-§§ 521.104–.105 (sealing and vacating a victim order); venue. This is a reading
-aid, not legal advice.
+Not modelled: the content of an electronic notice under 15 U.S.C. § 7001; what
+§ 521.053(i) asked of the attorney general notice before 1 September 2023
+(`agNoticeComplete` is the present text); § 521.053(b-1) (a resident of a state
+with its own notice law may be told under that law or under (b)); § 521.053(j)
+(the attorney general's website); §§ 521.104–.105 (sealing and vacating a victim
+order); venue. This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.BC.BreachNotice
@@ -266,10 +267,24 @@ practicable and not later than" it, on the present words). -/
 def agNoticeBy (determinedOn : Day) (off : Day → Bool := noHolidays) : Option Day :=
   (versionOn determinedOn).bind fun v => v.agDays.map (lastDay determinedOn · off)
 
-/-- § 521.053(i)(1)–(6), electronically on the attorney general's form. -/
+/-- § 521.053(i)(1)–(6), electronically on the attorney general's form. The
+present text only: the section was last amended 1 September 2023, and H.B. 3746
+had added an item on 1 September 2021. For a breach of a given day use
+`agNoticeCompleteOn`. -/
 def agNoticeComplete (n : AgNotice) : Bool :=
   n.electronicForm && n.description && n.residentsAffected && n.residentsAlreadyNotified
     && n.measuresTaken && n.measuresIntended && n.lawEnforcementInvolvement
+
+/-- `agNoticeComplete` for a breach the person determines occurred on
+`determinedOn` (`CaseLaw.whichDateGoverns`). `none` before 1 September 2023:
+the earlier wording of § 521.053(i) is not modelled. -/
+def agNoticeCompleteOn (determinedOn : Day) (n : AgNotice) : Option Bool :=
+  if versionOn determinedOn = some .v2023 then some (agNoticeComplete n) else none
+
+#guard agNoticeCompleteOn (date 2020 6 1) { residentsAlreadyNotified := false } = none
+#guard agNoticeCompleteOn (date 2023 8 31) {} = none
+#guard agNoticeCompleteOn (date 2023 9 1) { residentsAlreadyNotified := false } = some false
+#guard agNoticeCompleteOn (date 2023 9 1) {} = some true
 
 /-- § 521.053(f): substitute notice is open if cost "would exceed $250,000", the
 affected "exceeds 500,000", or contact information is insufficient. -/
@@ -475,7 +490,9 @@ theorem scopeOfTheCap_settled : Settled scopeOfTheCap := sorry
 end CaseLaw
 
 /-- The sections whose amendments since 1 September 2012 the dated rules account
-for. § 521.053(a) and (c)–(h) were unchanged in what is modelled here. -/
+for. § 521.053(a) and (c)–(h) were unchanged in what is modelled here. Of (i),
+the dated rules give the deadlines; the contents of the notice are answered only
+from 1 September 2023 (`agNoticeCompleteOn`). -/
 def versioned : List (Code × String) := [(.BC, "521.053")]
 
 end TxLaw.Rules.BC.BreachNotice

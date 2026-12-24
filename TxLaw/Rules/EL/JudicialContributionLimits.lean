@@ -18,6 +18,12 @@ What is modelled:
   exemption of general-purpose committees (c) and of close relatives
   (§ 253.159), the law-firm-group cap of six times the limit (d-1), the return
   deadline (e) and the treble penalty (f).
+* § 1.006(a): a return is timely on the next regular business day when the
+  last day under § 253.155(e) or § 253.157(b) is a weekend or holiday
+  (`S155.eDue`).
+* § 253.171: a political party's get-out-the-vote campaign or written list of
+  candidates that meets (1)–(3) is not a contribution and is outside the limits
+  of §§ 253.155 and 253.157 (`S171.exempt`).
 * § 253.157: the per-committee limit on general-purpose committees (a-1), the
   aggregate cap on all of them (a-2), the return deadline (b) and penalty (c).
 * "Statewide judicial office" and "law firm group" as § 253.152 defines them,
@@ -48,8 +54,12 @@ contributions by a spouse or child (§ 253.158) and to specific-purpose
 committees (§ 253.1601), which go into the inputs; the reimbursement limits of
 § 253.162 (only whether a debt is "subject to" them is an input); population
 certification (§ 253.167; population is an input); the hearing and factors of
-§ 253.176; write-in candidates (§ 253.154). Money is in cents, days are whole
-day numbers. This is a reading aid, not legal advice.
+§ 253.176; write-in candidates (§ 253.154); which days are holidays
+(§ 1.006(f), an input); how "by name and office sought, office held, or
+photograph" groups (§ 253.171(1), one finding). Expenditures § 253.171 takes
+out are to be left out of the `prior…` totals, and `S153.allowed`, which speaks
+of contributions, is not to be asked about them. Money is in cents; the window
+of § 253.153 counts in whole day numbers. This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.EL.JudicialContributionLimits
@@ -97,6 +107,34 @@ structure Race where
   population : Nat := 0
   deriving DecidableEq, Repr
 
+/-- What a party's political expenditure is for. § 253.171. -/
+inductive PartyActivity where
+  /-- "a generic get-out-the-vote campaign". -/
+  | getOutTheVote
+  /-- "to create and distribute a written list of" candidates, with the number
+  on the list. -/
+  | writtenList (candidates : Nat)
+  /-- Anything else. -/
+  | other
+  deriving DecidableEq, Repr
+
+/-- What § 253.171 asks about a political party's expenditure. -/
+structure PartyExpenditure where
+  /-- "made by the principal political committee of the state executive
+  committee or a county executive committee of a political party" (§ 257.001). -/
+  byPrincipalCommittee : Bool
+  activity : PartyActivity
+  /-- (1): it "identifies the party's candidates by name and office sought,
+  office held, or photograph". -/
+  identifiesCandidates : Bool
+  /-- (2): it includes a "reference to the judicial philosophy or positions on
+  issues of the party's judicial candidates". -/
+  refersToPhilosophyOrIssues : Bool := false
+  /-- (3): whether it is "broadcast, cablecast, published in a newspaper or
+  magazine, or placed on a billboard"; (3) requires that it is not. -/
+  inMassMedia : Bool := false
+  deriving DecidableEq, Repr
+
 /-- One political contribution, and what has already been accepted in
 connection with the same election. -/
 structure Contribution where
@@ -123,6 +161,9 @@ structure Contribution where
   priorFromLawFirmGroup : Cents := 0
   /-- Already accepted "from all general-purpose committees". § 253.157(a-2). -/
   priorFromAllGPCs : Cents := 0
+  /-- Set when what benefits the candidate is a political party's expenditure,
+  which § 253.171 may take out of the limits; `amount` is then its value. -/
+  party : Option PartyExpenditure := none
   deriving DecidableEq, Repr
 
 /-- The dates § 253.153 and § 253.1541 count from, as day numbers. -/
@@ -222,6 +263,30 @@ def d (accepted : Cents) : Cents := 3 * accepted
 
 end S153
 
+namespace S171
+
+/-- "for a generic get-out-the-vote campaign or to create and distribute a
+written list of two or more candidates". -/
+def activity : PartyActivity → Bool
+  | .getOutTheVote => true
+  | .writtenList n => 2 ≤ n
+  | .other => false
+
+/-- § 253.171: the expenditure "is not considered a contribution to a judicial
+candidate" who benefits from it "and is not subject to the limits of Section
+253.155 or 253.157" if the campaign or list (1) identifies the candidates,
+(2) refers to no judicial philosophy or position on issues and (3) is not
+broadcast, cablecast, published in a newspaper or magazine, or placed on a
+billboard. -/
+def exempt (k : Contribution) : Bool :=
+  match k.party with
+  | some p =>
+    p.byPrincipalCommittee && activity p.activity && p.identifiesCandidates
+      && !p.refersToPhilosophyOrIssues && !p.inMassMedia
+  | none => false
+
+end S171
+
 namespace S155
 
 /-- (b)(1): "for a statewide judicial office". -/
@@ -247,8 +312,9 @@ def limit (r : Race) : Cents :=
 
 /-- (c): "This section does not apply to a political contribution made by a
 general-purpose committee"; and § 253.159: it "does not apply to an individual
-who is related to the candidate ... within the second degree by consanguinity". -/
-def applies (k : Contribution) : Bool := !k.byGPC && !k.relative
+who is related to the candidate ... within the second degree by consanguinity".
+Nor does it reach what § 253.171 takes out. -/
+def applies (k : Contribution) : Bool := !k.byGPC && !k.relative && !S171.exempt k
 
 /-- (a): contributions "from a person that, in the aggregate, exceed the
 contribution limits prescribed by Subsection (b)". -/
@@ -265,8 +331,17 @@ def violates (r : Race) (k : Contribution) : Bool := applies k && (a r k || d1 r
 
 /-- (e): return "not later than the later of" (1) "the last day of the
 reporting period in which the contribution is received" or (2) "the fifth day
-after the date the contribution is received". § 253.157(b) is word for word the same. -/
+after the date the contribution is received". § 253.157(b) is word for word the
+same. This is the day (e) itself names; the last day a return is timely is
+`eDue`. -/
 def e (periodEnd received : Nat) : Nat := max periodEnd (received + 5)
+
+/-- (e), and § 253.157(b), with § 1.006(a): "If the last day for performance of
+an act is a Saturday, Sunday, or legal state or national holiday, the act is
+timely if performed on the next regular business day". `holidays` marks the
+holidays of § 1.006(f). -/
+def eDue (holidays : Holidays) (periodEnd received : Day) : Day :=
+  (periodEnd.later (received.plus 5)).rollPast fun d => isWeekend d || holidays d
 
 /-- (f): "three times the amount of the political contributions accepted in
 violation of this section". The unit is the contribution: (e) speaks of "a
@@ -346,8 +421,9 @@ committees" would exceed the (a-2) cap. -/
 def a2 (r : Race) (k : Contribution) : Bool :=
   k.byGPC && 50_00 < k.amount && a2Cap r < k.priorFromAllGPCs + k.amount
 
-/-- Accepting `k` violates § 253.157. -/
-def violates (r : Race) (k : Contribution) : Bool := a1 r k || a2 r k
+/-- Accepting `k` violates § 253.157: (a-1) or (a-2), for what § 253.171 does
+not take out. -/
+def violates (r : Race) (k : Contribution) : Bool := !S171.exempt k && (a1 r k || a2 r k)
 
 /-- (c): "a civil penalty not to exceed three times the amount of the
 political contributions accepted in violation of this section"; the whole
@@ -363,7 +439,8 @@ def cites : List (Code × String) :=
   [(.EL, "253.153"), (.EL, "253.155"), (.EL, "253.157"), (.EL, "253.151"),
    (.EL, "253.152"), (.EL, "253.1541"), (.EL, "253.158"), (.EL, "253.159"),
    (.EL, "253.1601"), (.EL, "253.162"), (.EL, "253.1621"), (.EL, "253.167"),
-   (.EL, "253.176"), (.EL, "251.001"), (.EL, "1.003"), (.GV, "311.005"),
+   (.EL, "253.176"), (.EL, "251.001"), (.EL, "1.003"), (.EL, "253.171"), (.EL, "257.001"),
+   (.EL, "1.006"), (.GV, "311.005"),
    (.GV, "311.021"), (.GV, "311.025"), (.GV, "311.026")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
@@ -473,7 +550,7 @@ theorem d1_bars_what_a_allows :
     let k : Contribution := { amount := 1_000_00, lawFirmGroup := true,
                               priorFromLawFirmGroup := 15_000_00 }
     a r k = false ∧ d1 r k = true ∧ S155.violates r k = true := by
-  simp [a, d1, S155.violates, applies, limit, b1, b2A, b2B, Office.statewide]
+  simp [a, d1, S155.violates, applies, S171.exempt, limit, b1, b2A, b2B, Office.statewide]
 
 /-- A law firm's general-purpose committee (§ 253.152(5)(B)) gives $6,000 to a
 district judge in a district of 500,000, after the group has given $10,000.
@@ -485,7 +562,7 @@ theorem law_firm_gpc_reaches_157_not_155 :
     let k : Contribution := { amount := 6_000_00, byGPC := true, lawFirmGroup := true,
                               priorFromLawFirmGroup := 10_000_00 }
     d1 r k = true ∧ S155.violates r k = false ∧ S157.violates r k = true := by
-  simp [d1, S155.violates, applies, limit, b1, b2A, b2B, Office.statewide,
+  simp [d1, S155.violates, applies, S171.exempt, limit, b1, b2A, b2B, Office.statewide,
     S157.violates, S157.a1, S157.a1Limit]
 
 /-- § 253.159 decides the case: $6,000 from one individual to a district judge
@@ -495,11 +572,17 @@ theorem relative_exception_decides :
     let r : Race := { office := .district, population := 4_700_000 }
     S155.violates r { amount := 6_000_00 } = true
       ∧ S155.violates r { amount := 6_000_00, relative := true } = false := by
-  simp [S155.violates, applies, a, limit, b1, b2A, b2B, Office.statewide]
+  simp [S155.violates, applies, S171.exempt, a, limit, b1, b2A, b2B, Office.statewide]
+
+/-- What § 253.171 takes out violates neither § 253.155 nor § 253.157, whatever
+its value and whatever the race. -/
+theorem party_exempt_escapes_limits (r : Race) (k : Contribution) (h : S171.exempt k = true) :
+    S155.violates r k = false ∧ S157.violates r k = false := by
+  simp [S155.violates, applies, S157.violates, h]
 
 /-! ### The return deadline -/
 
-/-- § 253.155(e), § 253.157(b): the return deadline is never earlier than the
+/-- § 253.155(e), § 253.157(b): the day (e) names is never earlier than the
 fifth day after receipt. -/
 theorem return_at_least_day_five (periodEnd received : Nat) :
     received + 5 ≤ e periodEnd received := Nat.le_max_right _ _
@@ -507,6 +590,14 @@ theorem return_at_least_day_five (periodEnd received : Nat) :
 /-- … nor earlier than the end of the reporting period. -/
 theorem return_at_least_period_end (periodEnd received : Nat) :
     periodEnd ≤ e periodEnd received := Nat.le_max_left _ _
+
+/-- § 1.006(a) only moves the deadline later than the day (e) names. -/
+theorem return_due_not_before_e (holidays : Holidays) (periodEnd received : Day) :
+    e periodEnd.n received.n ≤ (eDue holidays periodEnd received).n := by
+  have h : (periodEnd.later (received.plus 5)).n = e periodEnd.n received.n := by
+    rw [Day.later_n]; rfl
+  rw [← h]
+  exact LawCore.Day.le_rollPast _ _ _
 
 /-! ### Penalties -/
 
@@ -518,7 +609,7 @@ theorem penalty_on_whole_contribution :
     let r : Race := { office := .district, population := 100_000 }
     let k : Contribution := { amount := 500_00, priorFromContributor := 800_00 }
     S155.violates r k = true ∧ f k = 1_500_00 ∧ fExcess r k = 900_00 := by
-  simp [S155.violates, applies, a, f, fExcess, limit, b1, b2A, Office.statewide]
+  simp [S155.violates, applies, S171.exempt, a, f, fExcess, limit, b1, b2A, Office.statewide]
 
 /-- If what was accepted before was within the limit, the excess measure never
 exceeds the text's measure. -/
@@ -614,21 +705,38 @@ example : limit { office := .district, population := 4_700_000 } = 5_000_00 := b
   simp [limit, b1, b2A, b2B, Office.statewide]
 example : S155.violates { office := .district, population := 4_700_000 }
     { amount := 5_000_01 } = true := by
-  simp [S155.violates, applies, a, limit, b1, b2A, b2B, Office.statewide]
+  simp [S155.violates, applies, S171.exempt, a, limit, b1, b2A, b2B, Office.statewide]
 -- A supreme court justice: $5,000, whatever the population input says.
 example : limit { office := .supremeCourt, population := 0 } = 5_000_00 := by
   simp [limit, b1, Office.statewide]
 -- A general-purpose committee may give a supreme court candidate $25,000, not more.
 example : S157.violates { office := .supremeCourt } { amount := 25_000_00, byGPC := true }
     = false := by
-  simp [S157.violates, S157.a1, S157.a2, S157.a1Limit, S157.a2Cap, S157.a2_1, Office.statewide]
+  simp [S157.violates, S171.exempt, S157.a1, S157.a2, S157.a1Limit, S157.a2Cap, S157.a2_1,
+    Office.statewide]
 example : S157.violates { office := .supremeCourt } { amount := 25_000_01, byGPC := true }
     = true := by
-  simp [S157.violates, S157.a1, S157.a1Limit, Office.statewide]
+  simp [S157.violates, S171.exempt, S157.a1, S157.a1Limit, Office.statewide]
 -- A $40 committee contribution escapes the (a-2) aggregate cap even after $15,000 from committees.
 example : S157.violates { office := .district, population := 100_000 }
     { amount := 40_00, byGPC := true, priorFromAllGPCs := 15_000_00 } = false := by
-  simp [S157.violates, S157.a1, S157.a2, S157.a1Limit, Office.statewide]
+  simp [S157.violates, S171.exempt, S157.a1, S157.a2, S157.a1Limit, Office.statewide]
+-- A county party's principal committee spends $10,000 on a written list of its
+-- judicial candidates by name and office: outside the $5,000 limit of (a-1)(2).
+-- The same list saying what the candidates think about an issue is inside it.
+#guard S157.violates { office := .district, population := 500_000 }
+    { amount := 10_000_00, byGPC := true,
+      party := some { byPrincipalCommittee := true, activity := .writtenList 5,
+                      identifiesCandidates := true } } = false
+#guard S157.violates { office := .district, population := 500_000 }
+    { amount := 10_000_00, byGPC := true,
+      party := some { byPrincipalCommittee := true, activity := .writtenList 5,
+                      identifiesCandidates := true, refersToPhilosophyOrIssues := true } } = true
+-- A "list" of one candidate is not a list of two or more.
+#guard S157.violates { office := .district, population := 500_000 }
+    { amount := 10_000_00, byGPC := true,
+      party := some { byPrincipalCommittee := true, activity := .writtenList 1,
+                      identifiesCandidates := true } } = true
 -- Window: filing deadline day 1000, general election day 1300 (full term): days 790 to 1420.
 example : S153.allowed { filingDeadline := 1000, lastBallotElection := 1300 } {} 789 = false := by
   decide
@@ -638,8 +746,13 @@ example : S153.allowed { filingDeadline := 1000, lastBallotElection := 1300 } {}
   decide
 example : S153.allowed { filingDeadline := 1000, lastBallotElection := 1300 } {} 1421 = false := by
   decide
--- Received day 10 in a reporting period ending day 12: return by day 15.
+-- Received day 10 in a reporting period ending day 12: (e) names day 15.
 example : e 12 10 = 15 := by decide
+-- Received 1 November 2022 in a period ending Saturday 31 December 2022, with
+-- Monday 2 January the holiday for New Year's Day: Tuesday 3 January is timely.
+#guard S155.eDue (· == date 2023 1 2) (date 2022 12 31) (date 2022 11 1) = date 2023 1 3
+-- A last day that is a business day stays.
+#guard S155.eDue noHolidays (date 2022 6 30) (date 2022 6 1) = date 2022 6 30
 -- Treble penalty on $2,000 accepted outside the § 253.153 window: up to $6,000.
 example : S153.d 2_000_00 = 6_000_00 := by simp [S153.d]
 -- Treble penalty under § 253.157(c) on a $6,000 committee contribution: up to $18,000.

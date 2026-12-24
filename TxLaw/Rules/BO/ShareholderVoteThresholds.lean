@@ -40,15 +40,23 @@ Readings recorded rather than taken silently:
   majority), so the words are read as naming the vote that suffices (`approved`).
   **A choice:** in that case the certificate's own (d)(1) provision is taken to
   control its general class-vote grants and raised thresholds
-  (`d1_certificate_provision_controls`).
+  (`d1_certificate_provision_controls`). The majority covers only the number of
+  authorized shares: an amendment that also changes anything else (the corporate
+  name, say) takes the ordinary vote (`approved`, `changesElse`).
 * § 21.359(b)(1) does not itself require a quorum; § 21.358(a) supplies one
   (`b1_alone_does_not_need_quorum`, `b1_meets_default_quorum`).
+* § 21.358(a): **A choice:** the "shares entitled to vote at a meeting" are those
+  with a vote on the action, pooled or as a class. A share with only a certificate
+  class vote counts, except in a (d)(1) case, where that class vote is not applied
+  (`meetingShares`).
 
 Not modelled: § 21.364(f) and (g) (series that need no separate vote);
 a certificate or bylaw provision displacing § 21.358(c) or (d);
 "directly or indirectly" in § 21.365(c)–(d); cumulative voting (§§ 21.360–21.362);
-election to more than one seat at once; proxies; written consents; whether a
-matter is "properly brought". This is a reading aid, not legal advice.
+election to more than one seat at once; proxies; written consents; a quorum
+within a class (§ 21.358 names none); whether a matter is "properly brought".
+`approved` tests the vote alone; `approvedAtMeeting` adds the quorum of
+§ 21.358(a). This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.BO.ShareholderVoteThresholds
@@ -265,11 +273,16 @@ def inPool (isClass : ShareClass → Bool) (c : ShareClass) : Bool :=
 def s364b (thr : Portion) (cs : List ShareClass) : Bool :=
   thr.met (sumBy (·.entitled) (·.votesFor) cs) (sumBy (·.entitled) (·.outstanding) cs)
 
+/-- A portion asked of a base of shares. A base with no shares in it (no shares
+"otherwise entitled to vote", or a class with none outstanding) asks for no
+votes, whether the portion is "the majority" or a fraction. -/
+def Portion.metOfAny (p : Portion) (v b : Nat) : Bool := b == 0 || p.met v b
+
 /-- § 21.364(c): the portion "in each class or series … entitled to vote … as a
 class or series and … of the outstanding shares otherwise entitled to vote". -/
 def s364c (thr classThr : Portion) (isClass : ShareClass → Bool) (cs : List ShareClass) : Bool :=
-  cs.all (fun c => !isClass c || classThr.met c.votesFor c.outstanding) &&
-  thr.met (sumBy (inPool isClass) (·.votesFor) cs) (sumBy (inPool isClass) (·.outstanding) cs)
+  cs.all (fun c => !isClass c || classThr.metOfAny c.votesFor c.outstanding) &&
+  thr.metOfAny (sumBy (inPool isClass) (·.votesFor) cs) (sumBy (inPool isClass) (·.outstanding) cs)
 
 /-- § 21.365(a): the certificate may set "a specified portion, but not less than
 the majority". § 21.364(b) yields only to a certificate provision "in accordance
@@ -286,24 +299,54 @@ def s365b1 (pr : Provisions) : Portion :=
   | some p => if p.notLessThanMajority then p else twoThirds
   | none => twoThirds
 
-/-- Whether the shareholders approve a fundamental action.
+/-- Whether (d)(1)'s majority governs: an amendment, not made by the board under
+§ 21.155, that changes nothing outside (d) and whose every (d) effect on every
+class is an excepted authorized-share change. -/
+def d1Majority (act : Action) (byBoard changesElse : Bool) (cs : List ShareClass) : Bool :=
+  act == .amendment && !byBoard && !changesElse && cs.any s364d1Exception
+    && cs.all (fun c => c.effects.isEmpty || s364d1Exception c)
+
+/-- Whether the shareholders' vote approves a fundamental action (the quorum is
+`approvedAtMeeting`'s). `changesElse`: the amendment also changes something that
+(d) does not list, such as the corporate name, purpose or a director provision.
 § 21.364(b) applies "Except as otherwise provided by this code", and (d)(1)
 provides that authorized shares "may be increased or decreased … by the
 affirmative vote of the holders of a majority of the stock … entitled to vote";
-so when every (d) effect of an amendment is an excepted authorized-share change,
-a majority of all shares entitled to vote suffices. Otherwise class votes are
+so when an amendment changes nothing else and every (d) effect of it is an
+excepted authorized-share change, a majority of all shares entitled to vote
+suffices; (d)(1) speaks only of "the number of authorized shares", so any other
+change leaves the whole amendment to the ordinary vote. Otherwise class votes are
 taken as (c)–(e) and § 21.365(b) require, or (b)'s pooled vote.
 **A choice:** in the (d)(1) case, a class vote the certificate grants under (c)
 and a raised portion under § 21.365(a) are not applied: the specific (d)(1)
 provision of the certificate is taken to control its general class-vote and
 threshold provisions (`d1_certificate_provision_controls`). -/
-def approved (pr : Provisions) (act : Action) (byBoard : Bool) (cs : List ShareClass) : Bool :=
-  if act == .amendment && !byBoard && cs.any s364d1Exception
-      && cs.all (fun c => c.effects.isEmpty || s364d1Exception c) then
+def approved (pr : Provisions) (act : Action) (byBoard : Bool) (cs : List ShareClass)
+    (changesElse : Bool := false) : Bool :=
+  if d1Majority act byBoard changesElse cs then
     s364b .majority cs
   else if cs.any (votesAsClass pr act byBoard) then
     s364c (s365a pr) (s365b1 pr) (votesAsClass pr act byBoard) cs
   else s364b (s365a pr) cs
+
+/-- The shares "entitled to vote at a meeting" on the action (§ 21.358(a)).
+**A choice:** shares that vote only as a class count too, since they are entitled
+to vote at that meeting. In a (d)(1) case (`d1Majority`) `approved` applies no
+class vote, so a share with only a class vote has no vote on the action there and
+is not counted. -/
+def meetingShares (pr : Provisions) (act : Action) (byBoard : Bool) (cs : List ShareClass)
+    (changesElse : Bool := false) : Nat :=
+  sumBy (fun c => c.entitled ||
+    (!d1Majority act byBoard changesElse cs && votesAsClass pr act byBoard c)) (·.outstanding) cs
+
+/-- A fundamental action voted on at a meeting: the quorum of § 21.358(a) "for
+the consideration of a matter", and the vote of `approved`. `represented` is how
+many of `meetingShares` are present or represented by proxy; by § 21.358(c) a
+later withdrawal does not reduce it. -/
+def approvedAtMeeting (pr : Provisions) (act : Action) (byBoard : Bool) (represented : Nat)
+    (cs : List ShareClass) (changesElse : Bool := false) : Bool :=
+  s358a pr represented (meetingShares pr act byBoard cs changesElse) &&
+    approved pr act byBoard cs changesElse
 
 /-- § 21.365(c): a provision requiring "a specified portion that is greater than
 the majority … may not be amended … without the same affirmative vote unless
@@ -317,10 +360,11 @@ def s365d (provision : Portion) (certOtherwise : Bool) (c : ShareClass) : Bool :
   !(provision.aboveMajority && !certOtherwise) || provision.met c.votesFor c.outstanding
 
 /-- Amending a provision that sets the general portion `provision`: an amendment
-is a fundamental action (§ 21.364(a)(1)) and § 21.365(c) applies as well. -/
+is a fundamental action (§ 21.364(a)(1)) and § 21.365(c) applies as well. It
+changes more than a number of authorized shares, so (d)(1)'s majority is out. -/
 def amendSupermajorityApproved (pr : Provisions) (provision : Portion) (certOtherwise : Bool)
     (cs : List ShareClass) : Bool :=
-  approved pr .amendment false cs && s365c provision certOtherwise cs
+  approved pr .amendment false cs (changesElse := true) && s365c provision certOtherwise cs
 
 /-! ## 3. Statements and proofs -/
 
@@ -517,6 +561,49 @@ example :
     approved {} .amendment false cs = false ∧ approved { singleClass := true } .amendment false cs = true := by
   decide
 
+/-- When every share votes only as a class there are no shares "otherwise
+entitled to vote", and that limb asks nothing under a lowered threshold either
+(§ 21.365(a)): 100 of 100 for, or two certificate classes, 60 of 60 and 40 of 40. -/
+example :
+    approved { fundamental := some .majority } .amendment false
+      [{ outstanding := 100, votesFor := 100, effects := [.parValue] }] = true ∧
+    approved { fundamental := some .majority } .windingUp false
+      [{ outstanding := 60, votesFor := 60, asClassByCert := true },
+       { outstanding := 40, votesFor := 40, asClassByCert := true }] = true := by decide
+
+/-- A certificate quorum of three-quarters: 70 of 100 shares, all for a winding
+up, carry the vote but make no quorum; with 75 represented they do. -/
+example :
+    let cs : List ShareClass := [{ outstanding := 100, votesFor := 70 }]
+    approved { quorum := .frac 3 4 } .windingUp false cs = true ∧
+    approvedAtMeeting { quorum := .frac 3 4 } .windingUp false 70 cs = false ∧
+    approvedAtMeeting { quorum := .frac 3 4 } .windingUp false 75 cs = true := by decide
+
+/-- An amendment that changes the corporate name and also doubles the authorized
+preferred under a (d)(1)(A) provision needs two-thirds: 85 of 150 (57%) do not
+carry it, though they would carry the share change alone. -/
+example :
+    let cs : List ShareClass :=
+      [{ outstanding := 100, votesFor := 55 },
+       { outstanding := 50, votesFor := 30, effects := [.authorizedCount],
+         d1Provision := true, newAuthorized := 100 }]
+    approved {} .amendment false cs = true ∧
+    approved {} .amendment false cs (changesElse := true) = false := by decide
+
+/-- In a (d)(1) case a class with only a certificate class vote has no vote on
+the amendment and is outside the quorum base: all 100 voting shares attend and 60
+favour it, beside 150 class-only shares. If the amendment also changes something
+else, the class vote applies and the 150 count: 100 of 250 make no quorum. -/
+example :
+    let cs : List ShareClass :=
+      [{ outstanding := 100, votesFor := 60 },
+       { outstanding := 150, entitled := false, asClassByCert := true,
+         effects := [.authorizedCount], d1Provision := true, newAuthorized := 200 }]
+    approvedAtMeeting {} .amendment false 100 cs = true ∧
+    meetingShares {} .amendment false cs = 100 ∧
+    meetingShares {} .amendment false cs (changesElse := true) = 250 ∧
+    s358a {} 100 (meetingShares {} .amendment false cs (changesElse := true)) = false := by decide
+
 /-- Splitting a filtered sum by a second test. -/
 private theorem sumBy_split (p q : ShareClass → Bool) (f : ShareClass → Nat) (cs : List ShareClass) :
     sumBy p f cs = sumBy (fun c => p c && q c) f cs + sumBy (fun c => p c && !q c) f cs := by
@@ -549,12 +636,17 @@ private theorem sumBy_two_thirds (keep : ShareClass → Bool) (cs : List ShareCl
     · simp; omega
     · have := h c (List.mem_cons_self ..) hk; simp; omega
 
+/-- A fraction of no shares is already met. -/
+private theorem metOfAny_frac (n d v b : Nat) :
+    (Portion.frac n d).metOfAny v b = (Portion.frac n d).met v b := by
+  cases b <;> simp [Portion.metOfAny, Portion.met]
+
 /-- **Class voting is never easier than the pooled vote of (b)**, at the default
 two-thirds: if every voting class and the shares "otherwise entitled to vote"
 each give two-thirds, then two-thirds of all shares entitled to vote are for it. -/
 theorem s364c_implies_s364b (isClass : ShareClass → Bool) (cs : List ShareClass)
     (h : s364c twoThirds twoThirds isClass cs = true) : s364b twoThirds cs = true := by
-  simp only [s364c, s364b, twoThirds, Portion.met, Bool.and_eq_true, List.all_eq_true,
+  simp only [s364c, s364b, twoThirds, metOfAny_frac, Portion.met, Bool.and_eq_true, List.all_eq_true,
     Bool.or_eq_true, Bool.not_eq_true', decide_eq_true_eq] at h ⊢
   obtain ⟨hcls, hpool⟩ := h
   have hrest := sumBy_two_thirds (fun c => c.entitled && !inPool isClass c) cs (by
@@ -669,6 +761,17 @@ def d1ControlsCertificate : OpenQuestion where
   assumed := "Yes: the specific (d)(1) provision controls the general class-vote and threshold \
     provisions, so `approved` requires only a majority of all shares entitled to vote."
 
+/-- `meetingShares`, and through it `approvedAtMeeting`. -/
+def quorumCountsClassShares : OpenQuestion where
+  sections := [(.BO, "21.358"), (.BO, "21.364")]
+  question := "For the § 21.358(a) quorum on a fundamental action, do shares that vote only as a \
+    class or series (§ 21.364(c), (e)) count among 'the shares entitled to vote at a meeting', \
+    including shares whose certificate class vote a § 21.364(d)(1) majority displaces?"
+  assumed := "Those with a vote on the action count: they are entitled to vote at that meeting, \
+    so they are in the base and count when present. A share whose only vote is a class vote that \
+    is not applied in a (d)(1) case is left out of the base (`meetingShares`)."
+
+theorem quorumCountsClassShares_settled : Settled quorumCountsClassShares := sorry
 theorem portionAboveWhole_settled : Settled portionAboveWhole := sorry
 theorem halfQuorum_settled : Settled halfQuorum := sorry
 theorem b1NeedsQuorum_settled : Settled b1NeedsQuorum := sorry

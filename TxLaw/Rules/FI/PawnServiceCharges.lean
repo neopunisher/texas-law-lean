@@ -48,7 +48,7 @@ APR disclosures); § 371.159(a) (no other credit charge); the computation of
 the indexed amounts beyond one percentage (§ 341.203 in full); § 371.160(c)–(d)
 (contents and delivery of the extension agreement) and any charge for the
 extended term; § 371.156 except (d) as an illustration; GV § 311.014(b) for
-periods other than § 371.169(b)–(c); which days are legal holidays (a parameter);
+periods other than § 371.169(a)–(c); which days are legal holidays (a parameter);
 what a pledgor owes when redeeming after the window if the pawnbroker has not
 forfeited (§ 371.169 is silent). This is a reading aid, not legal advice.
 -/
@@ -191,7 +191,7 @@ def early30 (charge : Nat) (daysEarly : Nat) : Nat :=
   if charge ≤ 15_00 then 30 * charge
   else 30 * 15_00 + (30 * (charge - 15_00) - daysEarly * charge)
 
-/-- § 371.169(b)–(c): the last day of the period "on or before the 30th day
+/-- § 371.169(a)–(c): the last day of the period "on or before the 30th day
 after the original maturity date" (GV § 311.014(a)), carried past a last day that
 "is a Saturday, Sunday, or legal holiday" by GV § 311.014(b). `nonBusiness` says
 which days are; the search looks at most 7 days ahead (a modelling bound). **A choice:** § 311.014(b)
@@ -203,8 +203,14 @@ def windowEnd (nonBusiness : Day → Bool) (maturity : Day) : Day :=
 /-- § 371.169(a): goods "not redeemed ... on or before the maturity date stated
 in the pawn ticket" must be held "for at least 30 days after that date": on day
 `t` the pawnbroker must still hold them. The 30 days are counted under GV
-§ 311.014(a); (a) sets a minimum, so § 311.014(b) adds nothing here. -/
-def a169 (maturity t : Day) : Bool := maturity < t && daysBetween maturity t ≤ 30
+§ 311.014(a). **A choice:** they are a "period" under § 311.014(b), so a last day
+that "is a Saturday, Sunday, or legal holiday" carries the holding duty to the
+next business day (`windowEnd`), as it carries the redemption window of (b) and
+the start of forfeiture under (c). Read the other way, "at least 30" being only
+a minimum, the duty would stop at day 30 while the pledgor may still redeem;
+see `CaseLaw.weekendExtendsWindow`. -/
+def a169 (nonBusiness : Day → Bool) (maturity t : Day) : Bool :=
+  maturity < t && t ≤ windowEnd nonBusiness maturity
 
 /-- § 371.169(b): the pledgor may redeem "on or before the 30th day after the
 original maturity date". Redemption on or before maturity is § 371.161's case,
@@ -406,55 +412,71 @@ theorem elapsed_reading_conflicts :
 
 /-- On every day after maturity the pledgor may still redeem under § 371.169(b)
 or the pawnbroker may forfeit under (c), never both; and the holding period of
-(a) lies inside the redemption window. -/
+(a) is the redemption window. -/
 theorem window_or_forfeit (nb : Day → Bool) (m t : Day) (h : m < t) :
     (b169window nb m t || c169 nb m t) = true ∧ (b169window nb m t && c169 nb m t) = false ∧
-    (a169 m t = true → b169window nb m t = true) := by
+    a169 nb m t = b169window nb m t := by
+  refine ⟨?_, ?_, rfl⟩ <;> simp only [b169window, c169]
+  all_goals
+    by_cases h' : t ≤ windowEnd nb m
+    · have : ¬ windowEnd nb m < t := Nat.not_lt.mpr h'
+      simp [h, h', this]
+    · have : windowEnd nb m < t := Nat.not_le.mp h'
+      simp [h, h', this]
+
+/-- § 371.169(a)'s "at least 30 days": on every one of the 30 days after maturity
+the goods must be held, whichever days are business days. -/
+theorem holds_at_least_30_days (nb : Day → Bool) (m t : Day) (h : m < t)
+    (h30 : daysBetween m t ≤ 30) : a169 nb m t = true := by
   have hw := Day.le_rollPast nb (m.plus 30) 7
-  simp only [b169window, c169, a169, windowEnd]
-  by_cases h' : t ≤ (m.plus 30).rollPast nb 7
-  · have : ¬ (m.plus 30).rollPast nb 7 < t := Nat.not_lt.mpr h'
-    simp [h, h', this]
-  · have h2 : (m.plus 30).rollPast nb 7 < t := Nat.not_le.mp h'
-    have : ¬ daysBetween m t ≤ 30 := by
-      simp only [daysBetween, Day.le_def, Day.lt_def, Day.plus] at *; omega
-    simp [h, h', this, h2]
+  have : t ≤ windowEnd nb m := by
+    simp only [windowEnd, daysBetween, Day.le_def, Day.lt_def, Day.plus] at *; omega
+  simp [a169, h, this]
 
 /-- **§§ 371.157(10)(B) and 371.169 agree when the 30th day is a business day.**
 Forfeiture under § 371.169(c) is then open on exactly the days from the "31st
 day after the maturity date" stated on the ticket, and the holding period of
-(a) is exactly the redemption window of (b). -/
+(a) and the redemption window of (b) are exactly the 30 days after maturity. -/
 theorem forfeiture_day_agrees (nb : Day → Bool) (m : Day) (h : nb (m.plus 30) = false) (t : Day) :
-    (c169 nb m t = true ↔ ticketForfeitDay m ≤ t) ∧ b169window nb m t = a169 m t := by
+    (c169 nb m t = true ↔ ticketForfeitDay m ≤ t) ∧ b169window nb m t = a169 nb m t ∧
+    a169 nb m t = (decide (m < t) && decide (daysBetween m t ≤ 30)) := by
   have hw : windowEnd nb m = m.plus 30 := by simp [windowEnd, Day.rollPast, h]
-  simp only [c169, b169window, a169, ticketForfeitDay, hw]
-  constructor
-  · simp only [decide_eq_true_eq]; exact Iff.rfl
+  refine ⟨?_, rfl, ?_⟩
+  · simp only [c169, ticketForfeitDay, hw, decide_eq_true_eq]; exact Iff.rfl
   · have : t ≤ m.plus 30 ↔ daysBetween m t ≤ 30 := by
       simp only [daysBetween, Day.le_def, Day.plus]; omega
-    simp only [this]
+    simp only [a169, hw, this]
 
 /-- **When the 30th day is a Saturday, Sunday or legal holiday, forfeiture opens
 later than the ticket says.** GV § 311.014(b) carries the § 371.169(b)–(c)
 period to the next business day, so on the ticket's "31st day" the pledgor may
-still redeem and the pawnbroker may not yet forfeit. -/
+still redeem, the pawnbroker must still hold the goods under (a) and may not yet
+forfeit. -/
 theorem weekend_moves_forfeiture (nb : Day → Bool) (m : Day) (h : nb (m.plus 30) = true) :
-    c169 nb m (ticketForfeitDay m) = false ∧ b169window nb m (ticketForfeitDay m) = true := by
+    c169 nb m (ticketForfeitDay m) = false ∧ b169window nb m (ticketForfeitDay m) = true ∧
+    a169 nb m (ticketForfeitDay m) = true := by
   have hb := Day.le_rollPast nb (m.plus 31) 6
   have hw : windowEnd nb m = (m.plus 31).rollPast nb 6 := by
     rw [windowEnd, Day.rollPast, h]; rfl
   have hlt : m < m.plus 31 := Nat.lt_add_of_pos_right (by decide)
   have hn : ¬ (m.plus 31).rollPast nb 6 < m.plus 31 := Nat.not_lt.mpr hb
-  simp only [c169, b169window, ticketForfeitDay, hw]
+  simp only [c169, b169window, a169, ticketForfeitDay, hw]
   simp [hb, hlt, hn]
 
 /-- Maturity on Thursday, 8 January 2026. The 30th day after (7 February) is a
-Saturday, so the window runs to Monday, 9 February. The ticket says forfeiture on
-8 February; under § 311.014(b) it opens on 10 February. -/
+Saturday, so the window and the holding period of (a) run to Monday, 9 February.
+The ticket says forfeiture on 8 February; under § 311.014(b) it opens on
+10 February. -/
 example : windowEnd isWeekend (date 2026 1 8) = date 2026 2 9 ∧
     ticketForfeitDay (date 2026 1 8) = date 2026 2 8 ∧
     c169 isWeekend (date 2026 1 8) (date 2026 2 9) = false ∧
-    c169 isWeekend (date 2026 1 8) (date 2026 2 10) = true := by decide
+    c169 isWeekend (date 2026 1 8) (date 2026 2 10) = true ∧
+    a169 isWeekend (date 2026 1 8) (date 2026 2 9) = true ∧
+    a169 isWeekend (date 2026 1 8) (date 2026 2 10) = false := by decide
+-- Day 30 an open day (maturity 10 March 2026, day 30 Thursday 9 April): the
+-- holding duty ends with it.
+example : a169 isWeekend (date 2026 3 10) (date 2026 4 9) = true ∧
+    a169 isWeekend (date 2026 3 10) (date 2026 4 10) = false := by decide
 
 /-- **After an extension, § 371.169(c) still counts from the original maturity
 date.** Any § 371.160(b) change of the maturity date to more than 38 days past
@@ -516,14 +538,15 @@ def financePeriod : OpenQuestion where
   assumed := "The contracted term (`chargeOK`), so an early redemption is governed by \
     § 371.161 alone (`due30`), as GV § 311.026(a) harmonization and § 311.021(2) suggest."
 
-/-- `windowEnd`, `b169window`, `c169`; see `weekend_moves_forfeiture`. -/
+/-- `windowEnd`, `a169`, `b169window`, `c169`; see `weekend_moves_forfeiture`. -/
 def weekendExtendsWindow : OpenQuestion where
   sections := [(.FI, "371.169"), (.FI, "371.157"), (.FI, "1.002"), (.GV, "311.014")]
   question := "Does GV § 311.014(b), applied by FI § 1.002, carry the § 371.169(b)-(c) \
-    '30th day after the original maturity date' to the next business day, or does the \
-    § 371.157(10)(B) ticket statement 'on the 31st day' expressly provide otherwise?"
-  assumed := "§ 311.014(b) applies (`windowEnd`); the ticket's day is then early when \
-    the 30th day is a Saturday, Sunday or legal holiday."
+    '30th day after the original maturity date', and the holding period of (a) ('at \
+    least 30 days'), to the next business day, or does the § 371.157(10)(B) ticket \
+    statement 'on the 31st day' expressly provide otherwise?"
+  assumed := "§ 311.014(b) applies to all three (`windowEnd`); the ticket's day is then \
+    early when the 30th day is a Saturday, Sunday or legal holiday."
 
 /-- `windowEnd`, `c169`, `a169`, `due30`; see `forfeiture_can_precede_extended_maturity`. -/
 def originalAfterExtension : OpenQuestion where

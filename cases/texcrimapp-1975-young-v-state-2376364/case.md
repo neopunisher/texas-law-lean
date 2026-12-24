@@ -31,8 +31,8 @@ Results checked:
 
 ## Formalization notes
 
-- Governing date: the offense, 21 January 1974. `justifiedOn` covers only
-  1995-2007, so the claims read today's text.
+- Governing date: the offense, 21 January 1974. The claims use
+  `selfDefenseRaised`, which reads today's text.
 - Claim 1 is Young's own account: no provocation (that is the State witness's
   version, which the jury had to weigh), deadly force believed necessary, and
   reasonableness left to the jury (`selfDefenseRaised`). His carrying is left
@@ -56,3 +56,10 @@ not a disagreement with its reading of today's. The checker does not mark the
 claim stale only because this block is not yet in the rules catalog. Today's
 § 46.02 is also much narrower, so the same carrying might not violate it now.
 Not legal advice.
+
+## Block change since the analysis above (December 2026)
+
+`PE.SelfDefense` now has dated texts from 1 January 1974.
+`selfDefenseRaisedOn (date 1974 1 21) armed` is `some true`, as the court held,
+because the 1974 text had no § 9.31(b)(5). The claims here were not moved to it,
+so claim 2 still shows as stale and failing.

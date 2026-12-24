@@ -16,8 +16,11 @@ downloaded (current through 2025), in three passes:
    the deadlines, the dismissal outcome table, the fee table.
 
 Days are whole days counted from a common day 0. "Not later than the 60th day
-after" day `s` is `≤ s + 60`; "not later than 21 days before" day `h` is
-`+ 21 ≤ h`.
+after" day `s` is `≤ s311014b t (s + 60)`: Gov't Code § 311.014(b), which CPRC
+§ 1.002 applies to this chapter, carries a last day that is a Saturday, Sunday
+or legal holiday to the next day that is none of those. The calendar is
+`Timeline.day0` and `Timeline.holidays`; with no `day0` no day is moved. "Not
+later than 21 days before" day `h` is `+ 21 ≤ h`.
 
 Points the words leave open are stated, not settled quietly, each with a
 witness and a `CaseLaw` entry at the end:
@@ -29,6 +32,10 @@ witness and a `CaseLaw` entry at the end:
 * § 27.009(a) opens "Except as provided by Subsection (c)"; whether that
   removes all of (a) or only its fee award for a compulsory counterclaim is
   open (`counterclaim_readings_differ`).
+* § 27.004 says "in no event" after 90 or 120 days; whether § 311.014(b) still
+  carries such a last day past a weekend or holiday (`s004ab`, `s004c`).
+* § 27.003(d) and (e) count back from the hearing; whether § 311.014(b) moves a
+  last day that falls on a weekend or holiday (`s003d`, `s003e`; not moved here).
 
 One point first left open has since been answered by the Supreme Court of
 Texas (`CaseLaw.lateRuling_ruling`): a ruling made after the § 27.005(a)
@@ -47,7 +54,8 @@ Not modelled: what counts as free speech, petition, association or a
 findings; whether § 27.010(a) exempts the action (taken as a fact); the
 evidence the court may consider (§ 27.006(a)); what "good cause", "docket
 conditions", "frivolous", "reasonable" fees, and "clear and specific evidence"
-mean; the amount of fees or sanctions; § 27.007 findings; the effect of the
+mean; which days are a "legal holiday" (the case supplies them); the amount of
+fees or sanctions; § 27.007 findings; the effect of the
 ruling under § 27.0075; appellate procedure beyond § 27.008(a); what becomes of a motion filed
 after the § 27.003(b) deadline (`s003b` is computed, but the text attaches no
 consequence to failing it, so nothing here uses it). This is a reading aid,
@@ -104,6 +112,13 @@ structure Timeline where
   responseLead : Nat := 7
   /-- § 27.005(a), § 27.008(a): the day the court rules; `none` if it never does. -/
   ruling : Option Nat := none
+  /-- Gov't Code § 311.014(b): the calendar date of day 0, which says which days
+  are a "Saturday" or "Sunday". `none`: no calendar is given, and every last day
+  is the day the count reaches. -/
+  day0 : Option Day := none
+  /-- § 311.014(b): the dates that are a "legal holiday", as the case supplies
+  them. Read only when `day0` is given. -/
+  holidays : List Day := []
   deriving DecidableEq, Repr
 
 /-- What the court weighs under § 27.003(a), § 27.005(b)–(d) and § 27.010.
@@ -159,19 +174,41 @@ structure FeeFacts where
 
 /-! ## 2. The text, clause by clause -/
 
+/-- Gov't Code § 311.014(b), applied by CPRC § 1.002: "If the last day of any
+period is a Saturday, Sunday, or legal holiday, the period is extended to
+include the next day that is not a Saturday, Sunday, or legal holiday." `d` is
+the last day the count reaches; the result is the last day of the period. -/
+def s311014b (t : Timeline) (d : Nat) : Nat :=
+  match t.day0 with
+  | none => d
+  | some z =>
+    daysBetween z ((z.plus d).rollPast fun x => isWeekend x || t.holidays.contains x)
+
+-- Day 0 is Tuesday 6 January 2026. Day 60 is Saturday 7 March, carried to Monday
+-- the 9th (day 62), or to the 10th if the 9th is a holiday. Day 59 is a Friday.
+#guard s311014b { day0 := some (date 2026 1 6) } 60 = 62
+#guard s311014b { day0 := some (date 2026 1 6), holidays := [date 2026 3 9] } 60 = 63
+#guard s311014b { day0 := some (date 2026 1 6) } 59 = 59
+#guard s311014b {} 60 = 60
+
 /-- § 27.003(b): the last day to file, "not later than the 60th day after the
-date of service of the legal action", plus any extension. -/
-def s003bDeadline (t : Timeline) : Nat := t.actionServed + 60 + t.motionExtension
+date of service of the legal action", plus any extension, carried past a weekend
+or holiday (§ 311.014(b)). -/
+def s003bDeadline (t : Timeline) : Nat :=
+  s311014b t (t.actionServed + 60 + t.motionExtension)
 
 /-- § 27.003(b): the motion is filed in time. -/
 def s003b (t : Timeline) : Bool := t.motionFiled ≤ s003bDeadline t
 
 /-- § 27.003(d): notice of the hearing "not later than 21 days before the date
-of the hearing" (or the agreed or ordered lead). -/
+of the hearing" (or the agreed or ordered lead).
+**A choice:** § 311.014(b) is not applied to this day counted back from the
+hearing, so a last notice day on a weekend or holiday stays where it falls. -/
 def s003d (t : Timeline) : Bool := t.noticeGiven + t.noticeLead ≤ t.hearingStarts
 
 /-- § 27.003(e): the response, "if any", "not later than seven days before the
-date of the hearing" (or the agreed or ordered lead). -/
+date of the hearing" (or the agreed or ordered lead). The same choice on
+§ 311.014(b) as `s003d`. -/
 def s003e (t : Timeline) : Bool :=
   match t.response with
   | none => true
@@ -187,20 +224,25 @@ hearing date" to allow discovery. "Set" limits the hearing date, not the day
 the setting is made: (a)'s own excuse speaks of docket conditions that
 "require a later hearing", and (b) applies when "the court cannot hold a
 hearing in the time required by Subsection (a)". Both treat the 60-day limit
-as a limit on when the hearing is held. -/
+as a limit on when the hearing is held. A 60th day on a weekend or holiday is
+carried forward (§ 311.014(b)). -/
 def s004a (t : Timeline) : Bool :=
-  excused t.excuse || t.excuse.discovery || t.hearingStarts ≤ t.motionServed + 60
+  excused t.excuse || t.excuse.discovery ||
+    t.hearingStarts ≤ s311014b t (t.motionServed + 60)
 
 /-- § 27.004(a), (b): "in no event shall the hearing occur more than 90 days
 after service of the motion ..., except as provided by Subsection (c)".
 **A choice:** the whole hearing must "occur" in time, so the limit is on the
-day it concludes (`start_reading_leaves_ruling_unbounded`). -/
+day it concludes (`start_reading_leaves_ruling_unbounded`).
+**A choice:** § 311.014(b) reaches this limit too; "in no event" is not read as
+the code "expressly" providing otherwise (§ 1.002). -/
 def s004ab (t : Timeline) : Bool :=
-  t.excuse.discovery || t.hearingConcludes ≤ t.motionServed + 90
+  t.excuse.discovery || t.hearingConcludes ≤ s311014b t (t.motionServed + 90)
 
 /-- § 27.004(c): with discovery, "in no event shall the hearing occur more than
-120 days after the service of the motion". Same reading of "occur". -/
-def s004c (t : Timeline) : Bool := t.hearingConcludes ≤ t.motionServed + 120
+120 days after the service of the motion". Same reading of "occur", and the
+same choice on § 311.014(b). -/
+def s004c (t : Timeline) : Bool := t.hearingConcludes ≤ s311014b t (t.motionServed + 120)
 
 /-- § 27.004 as a whole, for a hearing that concludes no earlier than it
 starts (the text assumes this; the structure does not enforce it). -/
@@ -210,8 +252,8 @@ def hearingTimely (t : Timeline) : Bool :=
 /-- The other reading of "occur": only the hearing's first day is limited. -/
 def hearingTimelyByStart (t : Timeline) : Bool :=
   t.hearingStarts ≤ t.hearingConcludes && s004a t &&
-    (t.excuse.discovery || t.hearingStarts ≤ t.motionServed + 90) &&
-    t.hearingStarts ≤ t.motionServed + 120
+    (t.excuse.discovery || t.hearingStarts ≤ s311014b t (t.motionServed + 90)) &&
+    t.hearingStarts ≤ s311014b t (t.motionServed + 120)
 
 /-- § 27.003(d) restated as a day: the last day notice can be given, `noticeLead`
 days before the hearing. -/
@@ -221,8 +263,9 @@ def noticeLastDay (t : Timeline) : Nat := t.hearingStarts - t.noticeLead
 def responseLastDay (t : Timeline) : Nat := t.hearingStarts - t.responseLead
 
 /-- § 27.005(a): rule "not later than the 30th day following the date the
-hearing on the motion concludes". -/
-def s005aDeadline (t : Timeline) : Nat := t.hearingConcludes + 30
+hearing on the motion concludes". A 30th day on a weekend or holiday is carried
+to the next day that is neither (§ 311.014(b)). -/
+def s005aDeadline (t : Timeline) : Nat := s311014b t (t.hearingConcludes + 30)
 
 /-- § 27.005(a): the court rules in time. -/
 def s005a (t : Timeline) : Bool :=
@@ -300,12 +343,15 @@ twenty-day period in which the movant could have filed a notice of appeal from
 the motion's denial by operation of law" (Tex. R. App. P. 26.1(b)), provided
 the grant is right on the merits. The 20 days are counted here from the
 deadline day (a ruling 35 days after the hearing was "five days after the
-expiration"). Whether a late grant outside that window is reversible the court
-did not decide; this is `false` there, meaning only "not shown harmless". -/
+expiration"), and a 20th day on a weekend or holiday is carried forward, since
+the movant could still have filed then (Tex. R. App. P. 4.1(a), which counts as
+§ 311.014(b) does; the rule is not in the statute corpus). Whether a late grant
+outside that window is reversible the court did not decide; this is `false`
+there, meaning only "not shown harmless". -/
 def lateGrantHarmless (t : Timeline) (s : Showing) : Bool :=
   match t.ruling with
   | none => false
-  | some r => s005aDeadline t < r && r ≤ s005aDeadline t + 20 && dismiss s
+  | some r => s005aDeadline t < r && r ≤ s311014b t (s005aDeadline t + 20) && dismiss s
 
 /-- § 27.003(c), read literally: from the filing of the motion, discovery not
 allowed under § 27.006(b) is "suspended until the court has ruled". -/
@@ -362,31 +408,91 @@ def movantCostsFeeOnlyException (dismissed : Bool) : Award :=
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.CP, "27.003"), (.CP, "27.004"), (.CP, "27.005"), (.CP, "27.006"), (.CP, "27.008"),
-   (.CP, "27.009"), (.CP, "27.010")]
+   (.CP, "27.009"), (.CP, "27.010"), (.CP, "1.002"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
 
 /-! ### The timeline -/
 
+/-- § 311.014(b) never moves a last day back. -/
+theorem le_s311014b (t : Timeline) (d : Nat) : d ≤ s311014b t d := by
+  unfold s311014b
+  split
+  · exact Nat.le_refl _
+  · rename_i z _
+    have h := Day.le_rollPast (fun x => isWeekend x || t.holidays.contains x) (z.plus d) 31
+    simp only [Day.le_def, Day.plus] at h
+    simp only [daysBetween, Day.plus]
+    omega
+
+private theorem rollPast_mono (closed : Day → Bool) (fuel : Nat) (a b : Day) (h : a ≤ b) :
+    a.rollPast closed fuel ≤ b.rollPast closed fuel := by
+  induction fuel generalizing a b with
+  | zero => exact h
+  | succ k ih =>
+    simp only [Day.le_def] at h
+    by_cases ha : closed a = true <;> by_cases hb : closed b = true <;>
+      simp only [LawCore.Day.rollPast, ha, hb, ite_true, Bool.false_eq_true, ite_false]
+    · exact ih _ _ (Nat.succ_le_succ h)
+    · have hne : a.n ≠ b.n := fun e => hb (by
+        have : a = b := congrArg LawCore.Day.mk e
+        exact this ▸ ha)
+      have h1 := ih (a.plus 1) b (show a.n + 1 ≤ b.n by omega)
+      have h2 : b.rollPast closed k = b := by cases k <;> simp [LawCore.Day.rollPast, hb]
+      exact h2 ▸ h1
+    · exact Nat.le_trans h (Nat.le_trans (Nat.le_succ b.n) (Day.le_rollPast closed (b.plus 1) k))
+    · exact h
+
+/-- A later count never has an earlier last day. -/
+theorem s311014b_mono (t : Timeline) {a b : Nat} (h : a ≤ b) : s311014b t a ≤ s311014b t b := by
+  unfold s311014b
+  split
+  · exact h
+  · rename_i z _
+    have h' := rollPast_mono (fun x => isWeekend x || t.holidays.contains x) 31
+      (z.plus a) (z.plus b) (show z.n + a ≤ z.n + b by omega)
+    simp only [Day.le_def] at h'
+    simp only [daysBetween]
+    omega
+
+/-- With no calendar, no day moves. -/
+theorem s311014b_noCalendar (t : Timeline) (h : t.day0 = none) (d : Nat) : s311014b t d = d := by
+  simp [s311014b, h]
+
 /-- **The latest possible ruling date.** If the hearing complies with § 27.004
-and the court rules within § 27.005(a), the ruling comes no later than 150
-days after service of the motion with discovery under § 27.006(b), and 120
-days without it — even with no excuse at all, because the 60-day limit is on
-the hearing date while the 90-day limit is on its conclusion. -/
+and the court rules within § 27.005(a), the ruling comes no later than 30 days
+after the last day the hearing may conclude: day 120 after service of the motion
+with discovery under § 27.006(b), day 90 without it — even with no excuse at
+all, because the 60-day limit is on the hearing date while the 90-day limit is
+on its conclusion. Each of the two last days is carried past a weekend or
+holiday (§ 311.014(b)). -/
 theorem latest_ruling (t : Timeline) (r : Nat) (hh : hearingTimely t = true)
     (hr : t.ruling = some r) (hok : s005a t = true) :
-    r ≤ t.motionServed + (if t.excuse.discovery then 150 else 120) := by
+    r ≤ s311014b t
+      (s311014b t (t.motionServed + (if t.excuse.discovery then 120 else 90)) + 30) := by
   simp only [hearingTimely, s004a, s004ab, s004c, s005a, s005aDeadline, hr,
     Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hh hok
   have hok := of_decide_eq_true hok
   obtain ⟨⟨⟨_, _⟩, h90⟩, h120⟩ := hh
-  split
-  · omega
-  · rename_i hd
-    rcases h90 with h | h
-    · exact absurd h hd
-    · omega
+  have hc : t.hearingConcludes ≤
+      s311014b t (t.motionServed + (if t.excuse.discovery then 120 else 90)) := by
+    split
+    · exact h120
+    · rename_i hd
+      rcases h90 with h | h
+      · exact absurd h hd
+      · exact h
+  exact Nat.le_trans hok (s311014b_mono t (Nat.add_le_add_right hc 30))
+
+/-- With no calendar (`day0 = none`), that is day 150 after service of the
+motion with discovery and day 120 without. -/
+theorem latest_ruling_noCalendar (t : Timeline) (r : Nat) (h0 : t.day0 = none)
+    (hh : hearingTimely t = true) (hr : t.ruling = some r) (hok : s005a t = true) :
+    r ≤ t.motionServed + (if t.excuse.discovery then 150 else 120) := by
+  have h := latest_ruling t r hh hr hok
+  simp only [s311014b_noCalendar t h0] at h
+  split at h <;> split <;> simp_all <;> omega
 
 /-- Both bounds are reached. -/
 theorem latest_ruling_attained :
@@ -396,26 +502,50 @@ theorem latest_ruling_attained :
       ruling := some 150 }, by decide⟩,
    ⟨{ hearingStarts := 60, hearingConcludes := 90, ruling := some 120 }, by decide⟩⟩
 
+-- With a calendar the count of days is not the limit. Day 0 is Monday 5 January
+-- 2026 and day 90 a Sunday: the hearing may conclude on Monday, day 91, and a
+-- ruling on day 121 is in time, one day past the 120 of a count without weekends.
+#guard
+  let t : Timeline :=
+    { day0 := some (date 2026 1 5), hearingStarts := 60, hearingConcludes := 91,
+      ruling := some 121 }
+  hearingTimely t && s005a t
+
 /-- Counted from service of the suit: with no extension of the filing time and
-the motion served the day it is filed, a timely ruling comes no later than day
-210 (60 + 120 + 30) after the suit was served if discovery is allowed under
-§ 27.006(b), and day 180 (60 + 90 + 30) if not. The equality of filing and
-service is a hypothesis; the text does not require it. -/
+the motion served the day it is filed, a timely ruling comes no later than 30
+days after the hearing's last day, itself 120 (with discovery under
+§ 27.006(b)) or 90 days after the last day to file, day 60 after the suit was
+served; each last day carried past a weekend or holiday. The equality of filing
+and service is a hypothesis; the text does not require it. -/
 theorem latest_ruling_from_suit (t : Timeline) (r : Nat) (hf : s003b t = true)
     (hx : t.motionExtension = 0) (hs : t.motionServed = t.motionFiled)
     (hh : hearingTimely t = true) (hr : t.ruling = some r) (hok : s005a t = true) :
+    r ≤ s311014b t (s311014b t (s311014b t (t.actionServed + 60) +
+      (if t.excuse.discovery then 120 else 90)) + 30) := by
+  have h := latest_ruling t r hh hr hok
+  have hf' : t.motionFiled ≤ s311014b t (t.actionServed + 60) := by
+    have := of_decide_eq_true hf
+    simpa [s003bDeadline, hx] using this
+  refine Nat.le_trans h (s311014b_mono t (Nat.add_le_add_right (s311014b_mono t ?_) 30))
+  omega
+
+/-- With no calendar, that is day 210 (60 + 120 + 30) after the suit was served
+if discovery is allowed, and day 180 (60 + 90 + 30) if not. -/
+theorem latest_ruling_from_suit_noCalendar (t : Timeline) (r : Nat) (h0 : t.day0 = none)
+    (hf : s003b t = true) (hx : t.motionExtension = 0) (hs : t.motionServed = t.motionFiled)
+    (hh : hearingTimely t = true) (hr : t.ruling = some r) (hok : s005a t = true) :
     r ≤ t.actionServed + (if t.excuse.discovery then 210 else 180) := by
-  have := latest_ruling t r hh hr hok
-  have hf' : t.motionFiled ≤ t.actionServed + 60 + t.motionExtension :=
-    of_decide_eq_true hf
-  split at this <;> split <;> simp_all <;> omega
+  have h := latest_ruling_from_suit t r hf hx hs hh hr hok
+  simp only [s311014b_noCalendar t h0] at h
+  split at h <;> split <;> simp_all <;> omega
 
 /-- **The deadlines come in order.** With the default leads and no excuse,
 the last day for notice under § 27.003(d) falls exactly 14 days before the
 last day for a response under (e), which falls before the hearing, which
 falls before the § 27.005(a) ruling deadline; and by § 27.004(a) the notice
-must be given by day 39 after service of the motion and the response filed by
-day 53. -/
+must be given 21 days, and the response filed 7 days, before the last day for
+the hearing (days 39 and 53 after service of the motion when day 60 is not a
+weekend or holiday). -/
 theorem deadline_order (t : Timeline) (r : Nat) (hx : t.excuse = {})
     (hl : t.noticeLead = 21) (hrl : t.responseLead = 7) (hresp : t.response = some r)
     (ha : s004a t = true) (hn : s003d t = true) (he : s003e t = true)
@@ -423,17 +553,20 @@ theorem deadline_order (t : Timeline) (r : Nat) (hx : t.excuse = {})
     noticeLastDay t + 14 = responseLastDay t ∧ responseLastDay t < t.hearingStarts ∧
       t.hearingStarts < s005aDeadline t ∧
       t.noticeGiven ≤ noticeLastDay t ∧ r ≤ responseLastDay t ∧
-      noticeLastDay t ≤ t.motionServed + 39 ∧ responseLastDay t ≤ t.motionServed + 53 := by
+      noticeLastDay t + 21 ≤ s311014b t (t.motionServed + 60) ∧
+      responseLastDay t + 7 ≤ s311014b t (t.motionServed + 60) := by
+  have := le_s311014b t (t.hearingConcludes + 30)
   simp only [noticeLastDay, responseLastDay, s004a, s003d, s003e, excused, s005aDeadline,
     hx, hl, hrl, hresp, Bool.or_false, Bool.false_or, decide_eq_true_eq] at *
   omega
 
 /-- Without an excuse, and with notice given no earlier than service of the
 motion, the hearing must begin between day 21 and day 60 after service: a
-40-day window. -/
+40-day window, longer when day 60 is a weekend or holiday (§ 311.014(b)). -/
 theorem window_without_excuse (t : Timeline) (he : t.excuse = {}) (hl : t.noticeLead = 21)
     (hn : t.motionServed ≤ t.noticeGiven) (hd : s003d t = true) (ha : s004a t = true) :
-    t.motionServed + 21 ≤ t.hearingStarts ∧ t.hearingStarts ≤ t.motionServed + 60 := by
+    t.motionServed + 21 ≤ t.hearingStarts ∧
+      t.hearingStarts ≤ s311014b t (t.motionServed + 60) := by
   simp only [s003d, s004a, excused, he, hl, Bool.or_false, Bool.false_or,
     decide_eq_true_eq] at hd ha
   omega
@@ -446,7 +579,7 @@ theorem start_reading_leaves_ruling_unbounded (n : Nat) :
     ∃ t : Timeline, s003d t = true ∧ hearingTimelyByStart t = true ∧
       n < s005aDeadline t :=
   ⟨{ hearingStarts := 30, hearingConcludes := 30 + n }, by
-    simp [s003d, hearingTimelyByStart, s004a, s005aDeadline]; omega⟩
+    simp [s003d, hearingTimelyByStart, s004a, s005aDeadline, s311014b]; omega⟩
 
 /-! ### Ruling and denial by operation of law -/
 
@@ -536,6 +669,49 @@ example :
     disposition { hearingConcludes := 40, ruling := some 91 } { freeSpeech := true } = .dismissed := by
   decide
 
+/-! ### Weekends and holidays (§ 311.014(b)) -/
+
+-- § 27.005(a). The hearing concludes Thursday 5 March 2026; day 30 is Saturday 4
+-- April, so a grant on Monday the 6th (day 32) is in time: no denial by operation
+-- of law, no error, and the stay runs until the ruling.
+#guard
+  let t : Timeline := { day0 := some (date 2026 3 5), ruling := some 32 }
+  let s : Showing := { freeSpeech := true }
+  s005aDeadline t = 32 && s005a t && !s008a t && disposition t s = .dismissed &&
+    !lateGrantHarmless t s && s003c t false 31
+
+-- One day later is late. The 20th day after Monday 6 April is Sunday the 26th,
+-- so the window for a harmless late grant runs to Monday the 27th (day 53).
+#guard
+  let t : Timeline := { day0 := some (date 2026 3 5), ruling := some 33 }
+  s008a t && lateGrantHarmless t { freeSpeech := true } &&
+    lateGrantHarmless { t with ruling := some 53 } { freeSpeech := true } &&
+    !lateGrantHarmless { t with ruling := some 54 } { freeSpeech := true }
+
+-- § 27.003(b). Suit served Tuesday 6 January 2026; a motion filed Monday 9 March
+-- (day 62) is in time, one filed the 10th is not.
+#guard s003b { day0 := some (date 2026 1 6), motionFiled := 62 }
+#guard !s003b { day0 := some (date 2026 1 6), motionFiled := 63 }
+
+-- The dates of *Montelongo v. Abrea*, 622 S.W.3d 290 (Tex. 2021): amended
+-- petition filed 22 January 2019 (the opinion gives no service date; service that
+-- day is assumed), motion filed Monday 25 March, "within sixty days" though day 62.
+#guard s003b { day0 := some (date 2019 1 22), motionFiled := 62 }
+
+-- § 27.004(a). Motion served Tuesday 6 January 2026: a hearing on Monday 9 March
+-- needs no excuse.
+#guard
+  let t : Timeline :=
+    { day0 := some (date 2026 1 6), hearingStarts := 62, hearingConcludes := 62 }
+  s004a t && hearingTimely t && !s004a { t with hearingStarts := 63 }
+
+-- § 27.004(a)-(c), the "in no event" limits: with day 0 Monday 5 January 2026, day
+-- 90 is Sunday 5 April and day 120 Tuesday 5 May.
+#guard s004ab { day0 := some (date 2026 1 5), hearingConcludes := 91 }
+#guard !s004ab { day0 := some (date 2026 1 5), hearingConcludes := 92 }
+#guard s004c { day0 := some (date 2026 1 5), hearingConcludes := 120 }
+#guard !s004c { day0 := some (date 2026 1 5), hearingConcludes := 121 }
+
 /-- **The literal discovery stay never ends when the court never rules.** With
 no ruling, § 27.003(c) read literally still suspends discovery on any later
 day `n`, though the motion was denied by operation of law on day 71; the chosen
@@ -545,7 +721,7 @@ theorem literal_stay_never_ends (n : Nat) (hn : 71 ≤ n) :
     s003cLiteral { hearingConcludes := 40 } false n = true ∧
     s003c { hearingConcludes := 40 } false n = false := by
   refine ⟨by decide, by simp [s003cLiteral], ?_⟩
-  simp [s003c, s005aDeadline]
+  simp [s003c, s005aDeadline, s311014b]
   exact decide_eq_false (by omega)
 
 /-! ### Fees -/
@@ -613,6 +789,23 @@ def counterclaimException : OpenQuestion where
     (costs, fees and sanctions) when a compulsory counterclaim is dismissed, or only the fee award?"
   assumed := "All of (a) (`s009a1`, `s009a2`)."
 
+/-- `s004ab`, `s004c`. -/
+def capsPastWeekend : OpenQuestion where
+  sections := [(.CP, "27.004"), (.CP, "1.002"), (.GV, "311.014")]
+  question := "§ 27.004 says 'in no event shall the hearing occur more than' 90 or 120 days \
+    after service of the motion. When that last day is a weekend or legal holiday, does Gov't \
+    Code § 311.014(b) still extend it to the next business day?"
+  assumed := "Yes; 'in no event' is not an express provision otherwise under § 1.002 (`s004ab`, \
+    `s004c`)."
+
+/-- `s003d`, `s003e`. -/
+def backwardDaysPastWeekend : OpenQuestion where
+  sections := [(.CP, "27.003"), (.CP, "1.002"), (.GV, "311.014")]
+  question := "§ 27.003(d) and (e) require notice 'not later than 21 days before' and a \
+    response 'not later than seven days before' the date of the hearing. When the last such day \
+    is a weekend or legal holiday, does Gov't Code § 311.014(b) move it, and which way?"
+  assumed := "It is not moved (`s003d`, `s003e`)."
+
 theorem meaningOfOccur_settled : Settled meaningOfOccur := sorry
 def lateRuling_ruling : Ruling lateRuling where
   citation := "First Sabrepoint Capital Mgmt., L.P. v. Farmland Partners Inc., 712 S.W.3d 75 \
@@ -637,6 +830,8 @@ def lateRuling_ruling : Ruling lateRuling where
     answer applies to the current text."
 theorem stayAfterDeemedDenial_settled : Settled stayAfterDeemedDenial := sorry
 theorem counterclaimException_settled : Settled counterclaimException := sorry
+theorem capsPastWeekend_settled : Settled capsPastWeekend := sorry
+theorem backwardDaysPastWeekend_settled : Settled backwardDaysPastWeekend := sorry
 
 end CaseLaw
 

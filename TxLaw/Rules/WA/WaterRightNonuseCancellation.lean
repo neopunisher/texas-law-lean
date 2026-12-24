@@ -36,12 +36,16 @@ What the text leaves open, stated rather than settled quietly:
   (`continuous_irrelevant`).
 * The exemptions of § 11.173(b)(2)–(4) are read as exempting the whole right,
   though the lead-in also allows "a portion" (a choice in `S173.wholeExempt`).
+* § 11.177(a)(2) is met by a lack of reasonable diligence "or" by nonuse that is
+  "otherwise unjustified". The file reads either as enough, so a justification
+  does not answer a lack of diligence (a choice in `s177a2`).
 
 Not modelled: what is a beneficial use or a "significant portion" (taken as found
 facts); § 11.145's two-year cap and extension fees (the deadline is taken as
 given); § 11.146(d)'s order and recording; § 11.174 (initiation on the
 commission's records); § 11.175(b) publication; § 11.176 hearing and waiver;
-§ 11.177(b)'s factors (the (a)(2) finding is taken as given); § 11.183
+§ 11.177(b)'s factors (the two parts of the (a)(2) finding are taken as
+given); § 11.183
 (retaining a reservoir impoundment); § 11.186 (five-year bar on new proceedings);
 term permits under § 11.1381 beyond (e). A reading aid, not legal advice.
 -/
@@ -90,9 +94,11 @@ structure Right where
   /-- § 11.173(b)(5)(C): acre-feet of nonuse resulting from inability to
   appropriate the water due to drought conditions. -/
   droughtNonuse : Nat := 0
-  /-- § 11.177(a)(2), negated: the holder used reasonable diligence or is
-  otherwise justified in the nonuse. -/
-  diligentOrJustified : Bool := false
+  /-- § 11.177(a)(2): the holder has used "reasonable diligence in applying the
+  water or the unused portion of the water to an authorized beneficial use". -/
+  reasonableDiligence : Bool := false
+  /-- § 11.177(a)(2): the holder is not "otherwise unjustified in the nonuse". -/
+  justifiedNonuse : Bool := false
   /-- § 11.184: held by "a city, town, village, or municipal water district". -/
   municipalHolder : Bool := false
   /-- § 11.184: the filing authorizes use of water for municipal purposes. -/
@@ -262,14 +268,22 @@ def cancellable (r : Right) : Nat := if wholeExempt r then 0 else a r - partialE
 
 end S173
 
+/-- § 11.177(a)(2): "the holder has not used reasonable diligence in applying
+the water or the unused portion of the water to an authorized beneficial use or
+is otherwise unjustified in the nonuse". **A choice:** either part is enough, so
+a holder defeats the finding only with both diligence and a justification. The
+word "otherwise" could instead make a lack of diligence one kind of unjustified
+nonuse, which a justification would then answer
+(`CaseLaw.justificationWithoutDiligence`). Both parts, including the § 11.177(b)
+factors that inform them, are taken as given facts. -/
+def s177a2 (r : Right) : Bool := !r.reasonableDiligence || !r.justifiedNonuse
+
 /-- § 11.177(a): the commission "shall cancel ... to the extent that it finds"
-(1) nonuse during the 10-year period and (2) no reasonable diligence or
-otherwise unjustified nonuse. **A choice:** the exemptions of § 11.173(b) carry
-into § 11.177, which does not repeat them, since § 11.173(a) makes a right
-subject to cancellation "as provided by this subchapter" and (b) exempts it
-"from cancellation under Subsection (a)". The (a)(2) finding, including the
-§ 11.177(b) factors that inform it, is taken as the given `diligentOrJustified`. -/
-def s177a (r : Right) : Nat := if r.diligentOrJustified then 0 else S173.cancellable r
+(1) nonuse during the 10-year period and (2) `s177a2`. **A choice:** the
+exemptions of § 11.173(b) carry into § 11.177, which does not repeat them, since
+§ 11.173(a) makes a right subject to cancellation "as provided by this
+subchapter" and (b) exempts it "from cancellation under Subsection (a)". -/
+def s177a (r : Right) : Nat := if s177a2 r then S173.cancellable r else 0
 
 /-- § 11.184: "no portion of a certified filing held by a city, town, village,
 or municipal water district, authorizing the use of water for municipal
@@ -410,12 +424,23 @@ theorem municipal_rule_is_for_certified_filings :
                 municipalUseByYear := List.replicate 10 1 } = 999 := by
   decide
 
-/-- § 11.177(a)(2): a justified nonuse cancels nothing, even with ten years
-of no use and no § 11.173(b) exemption. -/
-theorem justified_nonuse_cancels_nothing :
+/-- § 11.177(a)(2): a holder who used reasonable diligence and is justified in
+the nonuse loses nothing, whatever the use record. -/
+theorem diligent_justified_cancels_nothing (r : Right)
+    (hd : r.reasonableDiligence = true) (hj : r.justifiedNonuse = true) :
+    cancelled r = 0 := by
+  simp [cancelled, s177a, s177a2, hd, hj]
+
+/-- Neither part alone is enough: with ten years of no use and no § 11.173(b)
+exemption, diligence without a justification, or a justification without
+diligence, still leaves the whole right to be cancelled. -/
+theorem diligence_and_justification_both_needed :
     cancelled { authorized := 1_000, useByYear := List.replicate 10 0,
-                diligentOrJustified := true } = 0 ∧
-    cancelled { authorized := 1_000, useByYear := List.replicate 10 0 } = 1_000 := by
+                reasonableDiligence := true, justifiedNonuse := true } = 0 ∧
+    cancelled { authorized := 1_000, useByYear := List.replicate 10 0,
+                reasonableDiligence := true } = 1_000 ∧
+    cancelled { authorized := 1_000, useByYear := List.replicate 10 0,
+                justifiedNonuse := true } = 1_000 := by
   decide
 
 /-- A worked case of the "to the extent" exemptions, under the input convention
@@ -563,8 +588,17 @@ def wholeRightExemptions : OpenQuestion where
 def exemptionsReach177 : OpenQuestion where
   sections := [(.WA, "11.173"), (.WA, "11.177")]
   question := "Do the § 11.173(b) exemptions limit the commission's duty under § 11.177(a) to \
-    \"cancel ... to the extent that it finds\" nonuse without diligence or justification?"
+    \"cancel ... to the extent that it finds\" the matters listed in § 11.177(a)(1) and (2)?"
   assumed := "Yes: `s177a` cancels only `S173.cancellable`, which applies § 11.173(b)."
+
+/-- `s177a2`, `diligence_and_justification_both_needed`. -/
+def justificationWithoutDiligence : OpenQuestion where
+  sections := [(.WA, "11.177")]
+  question := "Under § 11.177(a)(2), must the commission cancel for nonuse when the holder \
+    \"has not used reasonable diligence\" but the nonuse is justified, given the words \
+    \"or is otherwise unjustified in the nonuse\"?"
+  assumed := "Yes: either part meets the finding (`s177a2`), so only a holder who was both \
+    diligent and justified is safe."
 
 theorem startOnDeadlineDay_settled : Settled startOnDeadlineDay := sorry
 theorem diligenceStandards_settled : Settled diligenceStandards := sorry
@@ -574,6 +608,7 @@ theorem nonuseMeasure_settled : Settled nonuseMeasure := sorry
 theorem youngRight_settled : Settled youngRight := sorry
 theorem wholeRightExemptions_settled : Settled wholeRightExemptions := sorry
 theorem exemptionsReach177_settled : Settled exemptionsReach177 := sorry
+theorem justificationWithoutDiligence_settled : Settled justificationWithoutDiligence := sorry
 
 end CaseLaw
 

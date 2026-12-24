@@ -22,8 +22,9 @@ Read with them: § 205.003 (the judge "may approve"), § 205.004 (copies),
 statements are untrue), § 205.009 ("homestead" and "exempt property" mean only
 what could be set aside under § 353.051), § 353.051 (set-aside), § 353.052
 (delivery of the homestead), § 101.001 and § 255.152 and § 202.002 (how the
-Code uses "dies intestate"), and the definitions in §§ 22.010, 22.012, 22.013,
-22.015, 22.018, 22.022 ("minor"), 22.031 and 22.034.
+Code uses "dies intestate"), and the definitions in §§ 22.004 ("child"),
+22.010, 22.012, 22.013, 22.015, 22.018, 22.022 ("minor"), 22.031 and 22.034,
+which § 22.001(a) applies unless the context shows another meaning.
 
 **Modelled.** Eligibility as a Bool, clause by clause; the value tested by the
 $75,000 cap and the measure of the entitlement, both with § 205.009 applied;
@@ -39,11 +40,15 @@ and is not a "homestead" whose title § 205.006 can pass
 (`homestead_title_needs_spouse_or_minor`).
 
 **Choices**, each marked "**A choice:**" and listed under `CaseLaw` at the end:
-who § 353.051 makes "eligible"; when "if warranted by the facts" in
+who § 353.051 makes "eligible"; whether its "minor children" take the meaning of
+"child" in § 22.004, with its presumed father; when "if warranted by the facts" in
 § 205.002(a)(1)(C) applies; whether a partial intestacy counts; when
 conditions (1) and (2) are tested; whether "show the existence of the
 conditions" in § 205.002(a)(2) means "state" or "truly show", and so whether
-homestead title depends on (1)–(3) being true; whether the "to the extent"
+homestead title depends on (1)–(3) being true; whether a bona fide purchaser may
+rely on a recorded affidavit that states them falsely; whether an heir the
+affidavit leaves out, who did not swear to it, defeats that reliance; whether
+the "to the extent"
 measure reaches the homestead; what else "an affidavit that meets the
 requirements of this chapter" in § 205.006(a) requires; whether the last
 sentence of § 205.006(b) is the only source of constructive notice.
@@ -65,7 +70,7 @@ namespace TxLaw.Rules.ES.SmallEstateAffidavit
 
 /-- What the decedent left by will. § 205.001 ("dies intestate"); § 205.008(a);
 § 22.034 (a "will" includes a codicil and an instrument that only appoints an
-executor, restricts a disposition, or revokes another will). -/
+executor or guardian, restricts a disposition, or revokes another will). -/
 inductive Will where
   /-- No will at all. -/
   | none
@@ -86,18 +91,36 @@ structure Distributee where
   incapacitated distributee, the guardian, swore to the affidavit.
   § 205.002(a)(1)(C) -/
   representativeSwore : Bool := false
+  /-- The affidavit names them. One it leaves out is the "heir who is not
+  disclosed in the recorded affidavit" of § 205.006(b)–(c). -/
+  disclosed : Bool := true
   deriving DecidableEq, Repr
 
-/-- A child of the decedent (§ 22.004), as § 22.022 asks about one. -/
+/-- A child of the decedent, as §§ 22.004 and 22.022 ask about one. -/
 structure Child where
   /-- Age in completed years. -/
   age : Nat
+  /-- Has a presumed father. § 22.004(b) -/
+  hasPresumedFather : Bool := true
+  /-- An adopted child, however the adoption occurred. § 22.004(a) -/
+  adopted : Bool := false
   /-- Has been married. § 22.022(1) -/
   everMarried : Bool := false
   /-- "has ... had the disabilities of minority removed for general purposes".
   § 22.022(2) -/
   disabilitiesRemoved : Bool := false
   deriving DecidableEq, Repr
+
+/-- § 22.004(a): "'Child' includes an adopted child". (b): "The term 'child'
+does not include a child who does not have a presumed father unless a provision
+of this code expressly states that a child who does not have a presumed father
+is included." Neither § 353.051 nor chapter 205 says so.
+**A choice:** (b) is applied as written to the "minor children" of § 353.051: the
+context does not make a different meaning "otherwise apparent" (§ 22.001(a)).
+The words reach a mother's child as well as a father's.
+**A choice:** an adopted child is a child under (a) with or without a presumed
+father. -/
+def Child.isChild (c : Child) : Bool := c.hasPresumedFather || c.adopted
 
 /-- § 22.022: "'Minor' means a person younger than 18 years of age who: (1) has
 never been married; and (2) has not had the disabilities of minority removed
@@ -139,10 +162,11 @@ structure Facts where
   § 353.051(a)(1), (a)(2)(A) set property aside for "minor children", via
   § 205.009; § 22.022 says who is one. -/
   children : List Child := []
-  /-- An unmarried adult child remaining with the decedent's family.
-  § 353.051(a)(2)(B), via § 205.009 -/
+  /-- An unmarried adult child remaining with the decedent's family, a "child"
+  in the sense of § 22.004 (see `Child.isChild`). § 353.051(a)(2)(B), via § 205.009 -/
   unmarriedAdultChildAtHome : Bool := false
-  /-- An adult child who is incapacitated. § 353.051(a)(2)(C), via § 205.009 -/
+  /-- An adult child who is incapacitated, a "child" in the sense of § 22.004.
+  § 353.051(a)(2)(C), via § 205.009 -/
   incapacitatedAdultChild : Bool := false
   /-- Value of the decedent's homestead, if there is one. §§ 205.001(3), 205.006(a) -/
   homestead : Option Cents := none
@@ -192,7 +216,9 @@ structure Purchase where
   /-- Actual notice of the undisclosed heir. § 205.006(b) -/
   actualNotice : Bool := false
   /-- An affidavit, judgment of heirship, or title transaction in the chain of
-  title identifies the heir. § 205.006(b), last sentence -/
+  title in the deed records identifies the heir as the decedent's heir. An
+  instrument that only names the person does not count. § 205.006(b), last
+  sentence -/
   heirInChainOfTitle : Bool := false
   /-- Constructive notice from any other source. § 205.006(b) says when a buyer
   "has constructive notice", with "if", not "only if" (see `constructiveNotice`). -/
@@ -208,9 +234,9 @@ inductive Parcel where
 
 /-! ## 2. The text, clause by clause -/
 
-/-- "minor children", § 353.051(a)(1), (a)(2)(A): the decedent left a child who
-is a minor under § 22.022. -/
-def minorChildren (f : Facts) : Bool := f.children.any (·.isMinor)
+/-- "minor children", § 353.051(a)(1), (a)(2)(A): the decedent left a child
+(§ 22.004) who is a minor under § 22.022. -/
+def minorChildren (f : Facts) : Bool := f.children.any fun c => c.isChild && c.isMinor
 
 /-- § 205.009 with § 353.051(a)(1): the homestead is set aside "for the use
 and benefit of the decedent's surviving spouse and minor children".
@@ -302,7 +328,8 @@ who executed it are liable for loss from reliance on it) and (d) ("on proof of
 the facts required to be stated in the affidavit") all contemplate an affidavit
 whose statements may be untrue. `entitled` still requires (1)–(3) to be true,
 because § 205.001 lists them as conditions of their own; `s006a` requires it
-too, a second choice (see `CaseLaw.truthOfConditionsForTitle`). -/
+too, a second choice (see `CaseLaw.truthOfConditionsForTitle`). The purchaser
+who relies on the recorded affidavit does not (`s006bRely`). -/
 def s002a2 (f : Facts) : Bool := f.statesConditions
 
 /-- § 205.002(a)(3)(A): "a list of all known estate assets and liabilities" -/
@@ -363,27 +390,49 @@ def s006a (f : Facts) : Bool :=
     && s002 f && f.filedWithProperClerk && f.judgeApproved && f.recordedWhereHomesteadIs
 
 /-- The other reading of § 205.006(a) with § 205.002(a)(2): the affidavit need
-only state that (1)–(3) exist. Kept only to compare with `s006a`. -/
+only state that (1)–(3) exist. It is compared with `s006a`, and it is the
+"affidavit recorded under this section" of § 205.006(b)–(c): see `s006bRely`. -/
 def s006aStatedOnly (f : Facts) : Bool :=
   intestate f && s009Homestead f && !f.otherRealProperty
     && s002 f && f.filedWithProperClerk && f.judgeApproved && f.recordedWhereHomesteadIs
 
 /-- § 205.006(b), last sentence: "A purchaser has constructive notice of an heir
-who is not disclosed in the recorded affidavit if" the chain of title identifies
-that heir. **A choice:** "if" is read as "if", not "only if": constructive notice
-from another source (`otherConstructiveNotice`) also counts. -/
+who is not disclosed in the recorded affidavit if an affidavit, judgment of
+heirship, or title transaction in the chain of title in the deed records
+identifies that heir as the decedent's heir."
+**A choice:** "if" is read as "if", not "only if": constructive notice from
+another source (`otherConstructiveNotice`) also counts. -/
 def constructiveNotice (p : Purchase) : Bool := p.heirInChainOfTitle || p.otherConstructiveNotice
+
+/-- The affidavit as a buyer finds it on record: its own distributees only.
+**A choice:** for § 205.006(b)–(c), § 205.002(a)(1) is tested on the
+distributees the affidavit discloses. An heir it leaves out has not sworn to it
+as (a)(1)(B) asks; if that defeated reliance, (b) would not protect a buyer
+against an undisclosed heir who has legal capacity. `entitled` and `s006a` ask
+"each distributee of the estate". -/
+def asRecorded (f : Facts) : Facts := { f with distributees := f.distributees.filter (·.disclosed) }
+
+/-- § 205.006(b), first sentence: "A bona fide purchaser for value may rely on
+an affidavit recorded under this section."
+**A choice:** the purchaser may rely on an affidavit that states the conditions
+of § 205.001(1)–(3), was filed, approved and recorded, though a statement of
+them was false (`s006aStatedOnly`, not `s006a`). Intestacy, a § 205.009
+homestead and no other real property are still required in fact. -/
+def s006bRely (f : Facts) (p : Purchase) : Bool :=
+  s006aStatedOnly (asRecorded f) && p.bonaFide && p.forValue
 
 /-- § 205.006(b): "A bona fide purchaser for value without actual or
 constructive notice of an heir who is not disclosed in the recorded affidavit
 acquires title to a homestead free of the interests of the undisclosed heir"
 (but "remains subject to any claim a creditor of the decedent has by law"). -/
 def s006b (f : Facts) (p : Purchase) : Bool :=
-  s006a f && p.bonaFide && p.forValue && !p.actualNotice && !constructiveNotice p
+  s006bRely f p && !p.actualNotice && !constructiveNotice p
 
 /-- § 205.006(c): the undisclosed heir "may recover from an heir who receives
-consideration from a purchaser in a transfer for value". -/
-def s006c (f : Facts) (p : Purchase) : Bool := s006a f && p.forValue && p.sellerHeirPaid
+consideration from a purchaser in a transfer for value". The affidavit is the
+one "recorded under this section", read as in `s006bRely` (**a choice**). -/
+def s006c (f : Facts) (p : Purchase) : Bool :=
+  s006aStatedOnly (asRecorded f) && p.forValue && p.sellerHeirPaid
 
 /-- § 205.008(b): "Except as provided by Section 205.006, this chapter does not
 transfer title to real property." True means title to the parcel *may be
@@ -401,7 +450,8 @@ def cites : List (Code × String) :=
    (.ES, "205.006"), (.ES, "205.007"), (.ES, "205.008"), (.ES, "205.009"), (.ES, "353.051"),
    (.ES, "353.052"), (.ES, "101.001"), (.ES, "255.152"), (.ES, "202.002"),
    (.ES, "22.010"), (.ES, "22.012"), (.ES, "22.013"), (.ES, "22.015"), (.ES, "22.018"),
-   (.ES, "22.022"), (.ES, "22.004"), (.ES, "22.031"), (.ES, "22.034"), (.ES, "21.002"),
+   (.ES, "22.022"), (.ES, "22.001"), (.ES, "22.004"), (.ES, "22.031"), (.ES, "22.034"),
+   (.ES, "21.002"),
    (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
@@ -550,9 +600,32 @@ theorem heir_remedy_does_not_need_bfp :
     let p : Purchase := { bonaFide := false, actualNotice := true }
     s006b base p = false ∧ s006c base p = true := by decide
 
-/-- An affidavit or judgment of heirship in the chain of title naming the heir
-is constructive notice, and the buyer takes subject to that heir's interest. -/
+/-- An affidavit or judgment of heirship in the chain of title identifying the
+person as the decedent's heir is constructive notice, and the buyer takes subject
+to that heir's interest. -/
 example : s006b base { heirInChainOfTitle := true } = false ∧ s006b base {} = true := by decide
+
+/-- **A false statement does not defeat the purchaser.** The widow's affidavit
+says her non-exempt assets are within the cap; they are $90,000. Title may not be
+transferred under it (`s006a`), but a bona fide purchaser may rely on it once it
+is approved and recorded, takes free of an undisclosed heir he had no notice of,
+and that heir may recover from the heir who was paid. Without the judge's
+approval or the recording there is nothing to rely on. -/
+theorem purchaser_may_rely_on_false_statement :
+    let f := { base with otherAssets := 90_000_00 }
+    s006a f = false ∧ s006bRely f {} = true ∧ s006b f {} = true ∧ s006c f {} = true ∧
+    s006b { f with judgeApproved := false } {} = false ∧
+    s006b { f with recordedWhereHomesteadIs := false } {} = false := by decide
+
+/-- **The heir left out does not defeat the purchaser.** A third distributee,
+not named in the widow's affidavit and so not sworn to it: the estate is not
+entitled and title may not be transferred under it (`s002a1B`), yet a buyer
+without notice takes free of that heir, who may recover from the heir who was
+paid. A buyer with actual notice does not take free. -/
+theorem undisclosed_heir_does_not_defeat_purchaser :
+    let f := { base with distributees := base.distributees ++ [{ disclosed := false }] }
+    s002a1B f = false ∧ entitled f = false ∧ titleTransferable f .homestead = false ∧
+    s006b f {} = true ∧ s006c f {} = true ∧ s006b f { actualNotice := true } = false := by decide
 
 /-- A distributee without capacity needs a guardian or next of kin to swear (on
 the reading of `s002a1C`); their own oath is not asked for. -/
@@ -583,6 +656,18 @@ example :
     entitled (f { age := 17, everMarried := true }) = false ∧
     titleTransferable (f { age := 17, everMarried := true }) .homestead = false := by decide
 
+/-- **A minor without a presumed father is not a "child"** (§ 22.004(b)). The same
+house left to no spouse and a child of 10 with no presumed father: it counts
+toward the $75,000 and nothing passes. An adopted child of 10 is a child under
+§ 22.004(a). -/
+example :
+    let f (c : Child) : Facts := { base with survivingSpouse := false, children := [c] }
+    minorChildren (f { age := 10, hasPresumedFather := false }) = false ∧
+    entitled (f { age := 10, hasPresumedFather := false }) = false ∧
+    titleTransferable (f { age := 10, hasPresumedFather := false }) .homestead = false ∧
+    entitled (f { age := 10 }) = true ∧
+    entitled (f { age := 10, hasPresumedFather := false, adopted := true }) = true := by decide
+
 /-- § 205.001(2): a petition that is pending or was granted bars the affidavit;
 one that was denied or withdrawn is neither. -/
 example : entitled { base with petition := .pending } = false ∧
@@ -605,6 +690,16 @@ def whoMakesPropertyEligible : OpenQuestion where
     names: for the homestead, no surviving spouse or minor child?"
   assumed := "No: with none of those persons, the property counts toward the $75,000 cap of \
     § 205.001(3) and is not a homestead § 205.006 can pass (`homesteadFamily`, `exemptFamily`)."
+
+/-- `Child.isChild`, and through it `minorChildren`. -/
+def childWithoutPresumedFather : OpenQuestion where
+  sections := [(.ES, "22.001"), (.ES, "22.004"), (.ES, "353.051"), (.ES, "205.009")]
+  question := "Are the 'minor children' of § 353.051(a), as § 205.009 applies it, limited by \
+    § 22.004(b), so that a minor child without a presumed father (a mother's child as well as a \
+    father's) is not one; or is a different meaning of 'child' apparent from the context \
+    (§ 22.001(a))? And is an adopted child without a presumed father a child (§ 22.004(a))?"
+  assumed := "§ 22.004(b) applies as written: a child without a presumed father does not count, \
+    unless adopted (`Child.isChild`)."
 
 /-- `s002a1C`, and through it `no_guardian_blocks_affidavit`. -/
 def whenRepresentativeMustSwear : OpenQuestion where
@@ -657,12 +752,26 @@ def truthOfConditionsForTitle : OpenQuestion where
   assumed := "Stating them meets § 205.002(a)(2) (`s002a2`), but § 205.006(a) requires the \
     conditions to be true in fact (`s006a`, not `s006aStatedOnly`)."
 
+/-- `asRecorded`, `s006bRely`, `s006b`, `s006c`, and through them
+`purchaser_may_rely_on_false_statement` and `undisclosed_heir_does_not_defeat_purchaser`. -/
+def relianceOnFalseStatement : OpenQuestion where
+  sections := [(.ES, "205.006"), (.ES, "205.007")]
+  question := "May a bona fide purchaser for value rely under § 205.006(b) on an approved and \
+    recorded affidavit whose statement that the conditions of § 205.001(1)-(3) exist is false, \
+    and may an undisclosed heir then recover under § 205.006(c) from the heir who was paid? May \
+    the purchaser rely although an heir the affidavit leaves out did not swear to it, as \
+    § 205.002(a)(1)(B) asks of each distributee with capacity?"
+  assumed := "Yes to all: the affidavit need only state the conditions, and be sworn to as to the \
+    distributees it discloses, to be one the purchaser may rely on (`s006bRely`, `s006c`, \
+    `asRecorded`)."
+
 /-- `constructiveNotice`, `s006b`. -/
 def otherConstructiveNotice : OpenQuestion where
   sections := [(.ES, "205.006")]
   question := "Is the last sentence of § 205.006(b) ('has constructive notice ... if' the chain \
-    of title identifies the heir) the only way a purchaser has constructive notice of an \
-    undisclosed heir, or may constructive notice arise from other sources too?"
+    of title identifies the heir as the decedent's heir) the only way a purchaser has \
+    constructive notice of an undisclosed heir, or may constructive notice arise from other \
+    sources too?"
   assumed := "Other sources count too: 'if' is not 'only if' (`constructiveNotice`, \
     `Purchase.otherConstructiveNotice`)."
 
@@ -676,11 +785,13 @@ def chapterRequirementsForTitle : OpenQuestion where
     (§ 205.003), recorded as § 205.006(a) says (`s006a`)."
 
 theorem whoMakesPropertyEligible_settled : Settled whoMakesPropertyEligible := sorry
+theorem childWithoutPresumedFather_settled : Settled childWithoutPresumedFather := sorry
 theorem whenRepresentativeMustSwear_settled : Settled whenRepresentativeMustSwear := sorry
 theorem partialIntestacy_settled : Settled partialIntestacy := sorry
 theorem whenConditionsAreTested_settled : Settled whenConditionsAreTested := sorry
 theorem measureAndHomestead_settled : Settled measureAndHomestead := sorry
 theorem truthOfConditionsForTitle_settled : Settled truthOfConditionsForTitle := sorry
+theorem relianceOnFalseStatement_settled : Settled relianceOnFalseStatement := sorry
 theorem otherConstructiveNotice_settled : Settled otherConstructiveNotice := sorry
 theorem chapterRequirementsForTitle_settled : Settled chapterRequirementsForTitle := sorry
 

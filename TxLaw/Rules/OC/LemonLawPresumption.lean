@@ -20,6 +20,9 @@ Left open by the words, and stated as theorems instead of settled quietly:
   (`b_miles_need_a_conversion`). (b) names periods and numbers; (a)(1)(A)
   names "the date the express warranty expires", which this file leaves fixed
   (`aA`; the other reading is `inWindowExtended`).
+* Gov't Code § 311.014(b) carries the last day of "any period" past a weekend or
+  holiday. `factsOn` applies it to the 24 months, from the delivery date;
+  `day24Months` left as given or at its default is not moved.
 * § 2301.605(a)(3) ends "the attempts were made before" but sets no number of
   attempts and does not say "the same nonconformity" for its 30 days
   (`a3_one_visit_suffices`, `a3_counts_days_for_other_nonconformities`).
@@ -90,7 +93,9 @@ structure Facts where
   same numerical day in the concluding month", or on the last day of a short
   month: day 730, or 731 when the period crosses a February 29. Delivery on
   February 29 ends the period on February 28 two years on, which is still day
-  730. (a)(1)–(3)(B) -/
+  730. When that day is a weekend or holiday, § 311.014(b) moves it: `factsOn`
+  computes this field with that rule, and the default of 730 does not.
+  (a)(1)–(3)(B) -/
   day24Months : Nat := 730
   /-- Days in "any period that repair services are not available to the owner
   because of" war, invasion, strike, fire, flood or other natural disaster. (b) -/
@@ -153,6 +158,21 @@ extended by (b). Before whichever occurs first is before both.
 attempt at exactly 24,000 miles is not "before" them (`<`). -/
 def aB (f : Facts) (a : Attempt) : Bool :=
   a.day ≤ bDays f f.day24Months && a.miles < bMiles f 24_000
+
+/-- (a)(1)(B)–(3)(B) with Gov't Code § 311.014(b) (applied by § 1.002): "If the
+last day of any period is a Saturday, Sunday, or legal holiday, the period is
+extended to include the next day that is not" one. `f` with `day24Months` found
+from the delivery date: 24 months on (§ 311.014(c)), extended by
+§ 2301.605(b), and then, if that last day is a weekend or holiday, carried to
+the next day that is not. `day24Months` is stored without the (b) days, which
+`aB` adds back. The warranty date is the contract's and is not moved.
+**A choice:** the 24 months are a "period" within § 311.014(b), though they
+bound when attempts were made rather than give a deadline to act; see
+`CaseLaw.windowEndingOnAWeekend`. -/
+def factsOn (holiday : Holidays) (delivered : Day) (f : Facts) : Facts :=
+  let last := ((plusMonths delivered 24).plus f.unavailableDays).rollPast
+    fun d => isWeekend d || holiday d
+  { f with day24Months := last.n - delivered.n - f.unavailableDays }
 
 /-- "the attempts were made before the earlier of" (A) or (B). -/
 def inWindow (f : Facts) (a : Attempt) : Bool := aA f a && aB f a
@@ -496,6 +516,18 @@ example : a1 car [{ day := 30, miles := 1_000 }, { day := 90, miles := 4_000 },
     { day := 200, miles := 9_000 }, { day := 330, miles := 24_000 }] = false := by decide
 -- A one-year warranty closes the window on day 365, well short of 24 months.
 example : inWindow { warrantyExpiresDay := 365 } { day := 400, miles := 10_000 } = false := by decide
+-- Delivered Wednesday 3 January 2024: the 24 months end on Saturday 3 January 2026
+-- (day 731), so § 311.014(b) carries them to Monday the 5th (day 733), and a fourth
+-- attempt made that Monday counts. A five-day strike under § 2301.605(b) moves the
+-- end to Thursday the 8th, which needs no further extension.
+example :
+    let as : List Attempt := [{ day := 30, miles := 1_000 }, { day := 90, miles := 4_000 },
+      { day := 200, miles := 9_000 }, { day := 733, miles := 22_000 }]
+    presumption { car with day24Months := 731 } as = false
+      ∧ presumption (factsOn noHolidays (date 2024 1 3) car) as = true
+      ∧ (factsOn noHolidays (date 2024 1 3) car).day24Months = 733
+      ∧ (factsOn noHolidays (date 2024 1 3) { car with unavailableDays := 5 }).day24Months = 731
+      := by decide
 -- An independent shop is not a listed repairer.
 example : counts car { day := 30, miles := 1_000, repairer := .other } = false := by decide
 -- $40,000 paid, $3,500 for use, $500 of other allowances: $36,000 or $37,000.
@@ -521,9 +553,18 @@ def windowBoundaries : OpenQuestion where
   sections := [(.OC, "2301.605"), (.GV, "311.014")]
   question := "Under § 2301.605(a)(1)(B)–(3)(B), is an attempt made on the last day of the 24 months, \
     or at exactly 24,000 miles, made \"before\" 24 months or 24,000 miles?"
-  assumed := "An attempt on the last day of the 24 months (day 730, or 731 across a February 29) is \
-    in time, because Gov't Code § 311.014(c) places that day inside the period; an attempt at \
-    exactly 24,000 miles is not (`aB`)."
+  assumed := "An attempt on the last day of the 24 months (day 730, or 731 across a February 29, \
+    or later under `factsOn`) is in time, because Gov't Code § 311.014(c) places that day inside \
+    the period; an attempt at exactly 24,000 miles is not (`aB`)."
+
+/-- `factsOn`, and so every count made on its result. -/
+def windowEndingOnAWeekend : OpenQuestion where
+  sections := [(.OC, "2301.605"), (.OC, "1.002"), (.GV, "311.014")]
+  question := "When the last day of the 24 months of § 2301.605(a)(1)(B)–(3)(B) is a Saturday, \
+    Sunday or legal holiday, does Gov't Code § 311.014(b) extend the time for repair attempts to \
+    the next day that is not one?"
+  assumed := "Yes (`factsOn`): the 24 months are a \"period\" within § 311.014(b). The case law \
+    has not been searched for this."
 
 /-- `attemptsCounted`, `a1`, `a2`, `daysCounted`; the other reading is `a1Every`. -/
 def lateAttempts : OpenQuestion where
@@ -553,6 +594,7 @@ def thirtyDaysExtendedByB : OpenQuestion where
 
 theorem warrantyDateExtended_settled : Settled warrantyDateExtended := sorry
 theorem windowBoundaries_settled : Settled windowBoundaries := sorry
+theorem windowEndingOnAWeekend_settled : Settled windowEndingOnAWeekend := sorry
 theorem lateAttempts_settled : Settled lateAttempts := sorry
 theorem thirtyDaysWhichVisits_settled : Settled thirtyDaysWhichVisits := sorry
 theorem thirtyDaysExtendedByB_settled : Settled thirtyDaysExtendedByB := sorry

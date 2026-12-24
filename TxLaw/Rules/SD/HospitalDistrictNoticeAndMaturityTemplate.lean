@@ -45,15 +45,17 @@ What the text leaves open is stated, not settled quietly:
 * "Two consecutive weeks" can be weeks counted from the first publication, or
   any two back-to-back seven-day periods (`a_two_readings`). Either way the
   second publication lands well before the election
-  (`second_pub_before_election`, `second_pub_before_election_EL`), though
-  § 1012.302 never says so.
+  (`second_pub_before_election`, and, when no holiday is involved,
+  `second_pub_before_election_EL`), though § 1012.302 never says so.
 * For the budget-hearing notice, which is not an election act, only GV
   § 311.014(b) speaks to a weekend deadline, and a deadline counted back from
   the hearing can be read three ways (`budget_weekend_three_readings`).
 * Neither notice rule sets an earliest date (`notices_have_no_outer_limit`).
 
 Not modelled: what a "substantial copy" or "general circulation" is (each a
-flag); legal holidays under EL § 1.006 and GV § 311.014(b) (weekends only);
+flag); which days are legal holidays (under EL § 1.006 the caller lists them in
+`ElectionNotice.holidays`; the GV § 311.014(b) readings of the budget notice use
+weekends only);
 who may take part in the budget hearing (§ 1005.152(c)) and what changes the
 board may make (§ 1005.152(d), second sentence); the content of the budget
 (§ 1005.151); whether § 311.014(b) could extend a bond maturity limit; the
@@ -78,6 +80,9 @@ structure ElectionNotice where
   substantialCopy : Bool := true
   /-- (a): published "in a newspaper with general circulation in the district". -/
   generalCirculation : Bool := true
+  /-- The legal state or national holidays (EL § 1.006(a), (f)) on or soon after
+  the 35th day before the election. -/
+  holidays : List Day := []
   deriving DecidableEq, Repr
 
 /-- What § 1005.152 asks about a budget hearing. -/
@@ -127,20 +132,29 @@ the election is at least 35 days after Core's first day, 1 March of year 0
 def latestFirstPub (electionDay : Day) : Day := electionDay.minus 35
 
 /-- A last day on a Saturday or Sunday moves forward to the following Monday
-(`nextBusinessDay_eq`). This is EL § 1.006(a) ("timely if performed on the next
-regular business day") and the forward reading of GV § 311.014(b), for
-weekends only; legal holidays are not modelled. -/
+(`nextBusinessDay_eq`). Weekends only: the forward reading of GV § 311.014(b)
+in `b1005Fwd` uses it. The election notice uses `nextRegularBusinessDay`, which
+also passes over holidays. -/
 def nextBusinessDay (d : Day) : Day := d.rollPast isWeekend
 
+/-- EL § 1.006(a), "the next regular business day": the first day from `d` on
+that is not a Saturday, Sunday or holiday listed in `hol`. The search looks
+7 × (holidays + 1) days ahead, which is enough (the same search as
+`DivisionOfDistrictTemplate.deadline`). -/
+def nextRegularBusinessDay (hol : List Day) (d : Day) : Day :=
+  d.rollPast (fun x => isWeekend x || hol.contains x) (7 * (hol.length + 1))
+
 /-- § 1012.302(b) read with EL § 1.006(a): a first publication is timely on the
-next business day when the 35th day before the election is a weekend day.
+next business day when the 35th day before the election is a Saturday, Sunday
+or legal holiday.
 **A choice:** EL § 1.006(a) is applied, because EL § 1.002(a) makes the
 Election Code apply to "all ... special elections" and § 1.006(a) is not
 limited to deadlines the Election Code itself sets; EL § 1.002(b) makes the
 Election Code prevail over GV § 311.014(b) if the two were read to conflict.
 `b` is the reading of § 1012.302 standing alone. -/
 def bEL (n : ElectionNotice) : Bool :=
-  35 ≤ n.electionDay.n && n.firstPub ≤ nextBusinessDay (latestFirstPub n.electionDay)
+  35 ≤ n.electionDay.n
+    && n.firstPub ≤ nextRegularBusinessDay n.holidays (latestFirstPub n.electionDay)
 
 /-- The whole of § 1012.302 on the anchored reading of (a), with EL § 1.006(a). -/
 def complies (n : ElectionNotice) : Bool := a n && bEL n
@@ -277,45 +291,102 @@ theorem nextBusinessDay_mono (d e : Day) (h : d ≤ e) : nextBusinessDay d ≤ n
 /-- EL § 1.006(a) only widens § 1012.302(b): a notice on time by the plain words
 stays on time. -/
 theorem b_implies_bEL (n : ElectionNotice) (h : b n = true) : bEL n = true := by
-  have := (nextBusinessDay_bounds (latestFirstPub n.electionDay)).1
+  have : latestFirstPub n.electionDay ≤
+      nextRegularBusinessDay n.holidays (latestFirstPub n.electionDay) :=
+    Day.le_rollPast _ _ _
   simp only [b, bEL, latestFirstPub, Bool.and_eq_true, decide_eq_true_eq, Day.le_def,
     Day.plus, Day.minus] at *
   omega
 
-/-- With EL § 1.006(a), the second publication still comes at least 20 days
-before the election. The bound counts weekends only: when a legal holiday
-adjoins a weekend (a Saturday last day followed by a Monday holiday), the
-extension is three or more days and the bound is correspondingly weaker. -/
+/-- With no holidays the two searches agree. -/
+theorem nextRegularBusinessDay_nil (d : Day) :
+    nextRegularBusinessDay [] d = nextBusinessDay d := by
+  have h : (fun x : Day => isWeekend x || ([] : List Day).contains x) = isWeekend := by
+    funext x; simp
+  rw [nextRegularBusinessDay, h, nextBusinessDay]
+  exact (rollPast_isWeekend d 4).trans (rollPast_isWeekend d 28).symm
+
+/-- With EL § 1.006(a) and no holiday, the second publication still comes at
+least 20 days before the election. A holiday next to the weekend lengthens the
+extension and lowers the bound: see the 19-day case below. -/
 theorem second_pub_before_election_EL (n : ElectionNotice)
-    (ha : aLoose n = true) (hb : bEL n = true) : n.secondPub.plus 20 ≤ n.electionDay := by
+    (ha : aLoose n = true) (hb : bEL n = true) (hh : n.holidays = []) :
+    n.secondPub.plus 20 ≤ n.electionDay := by
   have := (nextBusinessDay_bounds (latestFirstPub n.electionDay)).2
+  rw [← nextRegularBusinessDay_nil, ← hh] at this
   simp only [aLoose, bEL, latestFirstPub, Bool.and_eq_true, decide_eq_true_eq, Day.le_def,
     Day.lt_def, Day.plus, Day.minus] at *
   omega
 
-/-- The 20 days are reached: election on Saturday 21 March 2026, the 35th day
-before is Saturday 14 February; first publication Monday the 16th, second on
-1 March. -/
+/-- The 20 days are reached: election on Saturday 2 May 2026, the 35th day
+before is Saturday 28 March; first publication Monday the 30th, second on
+12 April. -/
 example :
     let n : ElectionNotice :=
-      { electionDay := date 2026 3 21, firstPub := date 2026 2 16, secondPub := date 2026 3 1 }
+      { electionDay := date 2026 5 2, firstPub := date 2026 3 30, secondPub := date 2026 4 12 }
     complies n = true ∧ n.secondPub.plus 20 = n.electionDay := by decide
 
-/-- **The Election Code changes the answer § 1012.302 gives alone.** In the same
-calendar, a first publication on Monday 16 February is late on the words of
+/-- A holiday takes the gap below 20. For an election on Saturday 21 March 2026
+the 35th day before is Saturday 14 February, and Monday the 16th is Washington's
+Birthday, a national holiday (EL § 1.006(f)(1)(A)). A first publication on
+Tuesday the 17th is timely, and the second may follow on 2 March, 19 days
+before the election. -/
+example :
+    let n : ElectionNotice :=
+      { electionDay := date 2026 3 21, firstPub := date 2026 2 17, secondPub := date 2026 3 2,
+        holidays := [date 2026 2 16] }
+    complies n = true ∧ n.secondPub.plus 19 = n.electionDay ∧
+      bEL { n with holidays := [] } = false := by decide
+
+/-- **The Election Code changes the answer § 1012.302 gives alone.** For the
+2 May election, a first publication on Monday 30 March is late on the words of
 § 1012.302(b) and timely under EL § 1.006(a). Not a defect: EL § 1.002(a)
 brings § 1.006 in; a reader of § 1012.302 alone would miss it. -/
 theorem el_1006_rescues_weekend_deadline :
     ∃ n : ElectionNotice, b n = false ∧ bEL n = true ∧ a n = true :=
-  ⟨{ electionDay := date 2026 3 21, firstPub := date 2026 2 16, secondPub := date 2026 2 23 },
+  ⟨{ electionDay := date 2026 5 2, firstPub := date 2026 3 30, secondPub := date 2026 4 6 },
     by decide⟩
+
+/-- A longer search never stops earlier. -/
+theorem rollPast_fuel_mono (closed : Day → Bool) : ∀ (k : Nat) (d : Day),
+    d.rollPast closed k ≤ d.rollPast closed (k + 1) := by
+  intro k
+  induction k with
+  | zero => intro d; exact Day.le_rollPast _ _ _
+  | succ k ih =>
+    intro d
+    cases h : closed d
+    · simp [Day.rollPast, h, Day.le_def]
+    · simpa only [Day.rollPast, h, ite_true] using ih (d.plus 1)
+
+/-- Starting later never stops earlier. -/
+theorem rollPast_start_mono (closed : Day → Bool) : ∀ (k : Nat) (d e : Day), d ≤ e →
+    d.rollPast closed k ≤ e.rollPast closed k := by
+  intro k
+  induction k with
+  | zero => intro d e h; exact h
+  | succ k ih =>
+    intro d e h
+    rcases Nat.eq_or_lt_of_le h with heq | hlt
+    · rw [show d = e from congrArg LawCore.Day.mk heq]; exact Nat.le_refl _
+    cases hc : closed d
+    · have he := Day.le_rollPast closed e (k + 1)
+      simp only [Day.rollPast, hc, Bool.false_eq_true, ite_false, Day.le_def] at *
+      omega
+    · have h1 := ih (d.plus 1) e (by simp only [Day.le_def, Day.plus]; omega)
+      have h2 := rollPast_fuel_mono closed k e
+      rw [show d.rollPast closed (k + 1) = (d.plus 1).rollPast closed k by
+        simp [Day.rollPast, hc]]
+      exact Nat.le_trans h1 h2
 
 /-- Moving the election later never spoils a compliant notice. -/
 theorem complies_later_election (n : ElectionNotice) (e : Day)
     (h : complies n = true) (he : n.electionDay ≤ e) :
     complies { n with electionDay := e } = true := by
-  have := nextBusinessDay_mono (latestFirstPub n.electionDay) (latestFirstPub e)
-    (by simp only [latestFirstPub, Day.le_def, Day.minus] at *; omega)
+  have : nextRegularBusinessDay n.holidays (latestFirstPub n.electionDay) ≤
+      nextRegularBusinessDay n.holidays (latestFirstPub e) :=
+    rollPast_start_mono _ _ _ _
+      (by simp only [latestFirstPub, Day.le_def, Day.minus] at *; omega)
   simp only [complies, a, bEL, Bool.and_eq_true, decide_eq_true_eq, Day.le_def] at *
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5, h6⟩ := h
   exact ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, by omega, by omega⟩

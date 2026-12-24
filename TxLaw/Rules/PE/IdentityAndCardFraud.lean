@@ -22,6 +22,9 @@ From the official text, current through 2025.
 * Periods of days counted as Gov't Code § 311.014(a) says ("the first day is
   excluded and the last day is included"), made applicable by Penal Code
   § 1.05(b), over the calendar days of issue, presentation, notice and payment.
+* § 311.014(b) for § 32.41(b)(2)'s 30-day and 10-day periods: a last day that is
+  a Saturday, Sunday or legal holiday carries to the next day that is none of
+  these (`lastDay`). Legal holidays are facts of the check (`Check.holidays`).
 
 **Stated as theorems, not settled quietly.** § 32.51(c-1)(1) and § 32.31(d)
 speak of an offense "committed against an elderly individual" without saying
@@ -36,9 +39,8 @@ offense elements of § 32.31(b) and § 32.41(a); § 32.31(c)'s presumption that
 a person who received notice knew the card was revoked, cancelled or expired
 (only its five-day presumption of receipt is modelled); restitution (§ 32.51(d),
 § 32.41(e)); § 32.41(g); Art. 62.102, Code of Criminal Procedure, beyond the
-fact that (c-1)(2) names it; weekend and holiday extensions under Gov't Code
-§ 311.014(b); enhancement under §§ 12.35(c), 12.42. This is a reading aid, not
-legal advice.
+fact that (c-1)(2) names it; which days are legal holidays; enhancement under
+§§ 12.35(c), 12.42. This is a reading aid, not legal advice.
 
 **Increases not computed here.** § 12.48 (nursing home funds) and, for a §
 32.51 offense not punishable under its (c-1), § 12.501 (retaliation against a
@@ -124,6 +126,9 @@ structure Check where
   /-- (f): "for a child support payment the obligation for which is established
   under a court order". -/
   childSupportUnderCourtOrder : Bool := false
+  /-- Gov't Code § 311.014(b): the days that were a "legal holiday". Saturdays and
+  Sundays need not be listed. -/
+  holidays : List Day := []
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -242,7 +247,8 @@ def cardD (against : Option Nat) : Grade :=
 receipt requested, or by telegram with report of delivery requested, addressed
 to the cardholder at the last address shown by the records of the issuer" is
 presumed received "no later than five days after sent". The latest presumed
-day of receipt, or `none` if the presumption does not apply. -/
+day of receipt, or `none` if the presumption does not apply. **A choice:** as in
+`checkD`, the fifth day is not carried past a weekend or holiday. -/
 def cardC (nt : Notice) : Option Day :=
   if (nt.method == .registeredOrCertifiedRRR || nt.method == .telegramWithReport)
       && nt.toCardholderRecordAddress then some (nt.sentDay.plus 5) else none
@@ -256,21 +262,31 @@ def checkC (nt : Notice) : Bool :=
     && nt.toListedAddress && nt.containsStatement
 
 /-- § 32.41(d): "it is presumed that the notice was received no later than five
-days after it was sent". The latest presumed day, or `none` if (c) is not met. -/
+days after it was sent". The latest presumed day, or `none` if (c) is not met.
+**A choice:** this dates a presumed receipt and is not a time in which anyone
+must act, so it is not treated as a period that § 311.014(b) extends; see
+`CaseLaw.presumedReceiptOnAWeekend`. -/
 def checkD (nt : Notice) : Option Day :=
   if checkC nt then some (nt.sentDay.plus 5) else none
 
 /-- § 32.41(b)(1): no account with the drawee when the check was issued. -/
 def checkB1 (c : Check) : Bool := c.noAccount
 
-/-- "Within N days after" day `d`, counted under Gov't Code § 311.014(a): the
-first day excluded, the last included, so the period ends `N` days after `d`. -/
-def within (n : Nat) (d day : Day) : Bool := day ≤ d.plus n
+/-- The last day of a period of `n` days after `d`. Gov't Code § 311.014(a): the
+first day is excluded and the last included. (b): if that day "is a Saturday,
+Sunday, or legal holiday, the period is extended to include the next day that is
+not a Saturday, Sunday, or legal holiday". -/
+def lastDay (n : Nat) (d : Day) (holidays : List Day := []) : Day :=
+  (d.plus n).rollPast fun x => isWeekend x || holidays.contains x
+
+/-- "Within N days after" day `d`: on or before the period's `lastDay`. -/
+def within (n : Nat) (d day : Day) (holidays : List Day := []) : Bool :=
+  day ≤ lastDay n d holidays
 
 /-- § 32.41(b)(2), first half: "refused ... for lack of funds or insufficient
 funds on presentation within 30 days after issue". -/
 def presentedInTime (c : Check) : Bool :=
-  c.refusedForFunds && within 30 c.issuedDay c.presentedDay
+  c.refusedForFunds && within 30 c.issuedDay c.presentedDay c.holidays
 
 /-- § 32.41(b)(2), second half: "the issuer failed to pay the holder in full
 within 10 days after receiving notice of that refusal". **A choice:** a
@@ -281,7 +297,7 @@ def failedToPay (c : Check) : Bool :=
   | none => false
   | some r => match c.paidInFullDay with
     | none => true
-    | some p => !within 10 r p
+    | some p => !within 10 r p c.holidays
 
 /-- § 32.41(b)(2). -/
 def checkB2 (c : Check) : Bool := presentedInTime c && failedToPay c
@@ -460,11 +476,16 @@ theorem notice_presumptions_agree (nt : Notice) (hc : cardC nt ≠ none) (hd : c
 
 /-! ### § 32.41(b)(2): the windows -/
 
-/-- Presented on day 30 after issue is in time; day 31 is not. -/
+/-- Presented on day 30 after issue is in time; the day after the period's last
+day is not. The last day is day 30 unless § 311.014(b) carries it further. -/
 theorem thirty_day_line (c : Check) (h : c.refusedForFunds = true) :
     presentedInTime { c with presentedDay := c.issuedDay.plus 30 } = true ∧
-    presentedInTime { c with presentedDay := c.issuedDay.plus 31 } = false := by
-  simp [presentedInTime, within, h, Day.plus, Day.le_def]
+    presentedInTime
+      { c with presentedDay := (lastDay 30 c.issuedDay c.holidays).plus 1 } = false := by
+  have h30 : c.issuedDay.plus 30 ≤ lastDay 30 c.issuedDay c.holidays :=
+    LawCore.Day.le_rollPast _ _ _
+  simp only [presentedInTime, within, h, Bool.true_and, decide_eq_true_eq, decide_eq_false_iff_not]
+  exact ⟨h30, Nat.not_succ_le_self _⟩
 
 /-- Paying later never helps: if the issuer failed to pay in time by paying on
 day `p`, paying on a later day `q` fails too. -/
@@ -475,26 +496,58 @@ theorem later_payment_still_fails (c : Check) (p q : Day) (hpq : p ≤ q)
   simp only at *
   split at h
   · simp at h
-  · simp [within, Day.plus, Day.le_def] at *; omega
+  · simp [within, Day.le_def] at *; omega
 
 /-- The deadline computed two ways. With written notice sent on day `s` and
 received on the day (d) presumes at the latest, five days after `s`, the issuer
-avoids (b)(2) exactly by paying in full on or before the fifteenth day after `s`. -/
+avoids (b)(2) exactly by paying in full on or before the fifteenth day after `s`,
+or, if that is a weekend or holiday, the next day that is neither. -/
 theorem deadline_from_sending (c : Check) (nt : Notice) (p : Day) (hc : checkC nt = true)
     (hr : c.noticeReceivedDay = checkD nt) :
-    failedToPay { c with paidInFullDay := some p } = false ↔ p ≤ nt.sentDay.plus 15 := by
-  simp [failedToPay, hr, checkD, hc, within, Day.plus, Day.le_def]
+    failedToPay { c with paidInFullDay := some p } = false ↔
+      p ≤ lastDay 15 nt.sentDay c.holidays := by
+  have e : lastDay 10 (nt.sentDay.plus 5) c.holidays = lastDay 15 nt.sentDay c.holidays := rfl
+  simp [failedToPay, hr, checkD, hc, within, e]
 
-/-- If payment comes after the fifteenth day after `s`, the issuer failed to pay
-in time whatever day within (d)'s presumption the notice actually arrived. -/
-theorem late_after_fifteen (c : Check) (s r p : Day) (hr : r ≤ s.plus 5) (hp : s.plus 15 < p)
-    (hn : c.noticeReceivedDay = some r) :
+/-- Rolling forward keeps the order of two days. -/
+private theorem rollPast_mono (closed : Day → Bool) (fuel : Nat) (a b : Day) (h : a ≤ b) :
+    a.rollPast closed fuel ≤ b.rollPast closed fuel := by
+  induction fuel generalizing a b with
+  | zero => exact h
+  | succ k ih =>
+    by_cases ha : closed a = true
+    · by_cases hb : closed b = true
+      · simp only [LawCore.Day.rollPast, ha, hb, ite_true]
+        exact ih (a.plus 1) (b.plus 1) (Nat.succ_le_succ h)
+      · have hab : a.plus 1 ≤ b := by
+          rcases Nat.eq_or_lt_of_le h with e | e
+          · have same : a = b := congrArg LawCore.Day.mk e
+            exact absurd (same ▸ ha) hb
+          · exact e
+        have stays : ∀ j, b.rollPast closed j = b := by
+          intro j; cases j <;> simp [LawCore.Day.rollPast, hb]
+        have := ih (a.plus 1) b hab
+        rw [stays] at this
+        rw [stays]
+        simpa only [LawCore.Day.rollPast, ha, ite_true] using this
+    · have : a.rollPast closed (k + 1) = a := by simp [LawCore.Day.rollPast, ha]
+      rw [this]
+      exact Nat.le_trans h (LawCore.Day.le_rollPast _ _ _)
+
+/-- If payment comes after the last day of the fifteen after `s` (extended as
+§ 311.014(b) says), the issuer failed to pay in time whatever day within (d)'s
+presumption the notice actually arrived. -/
+theorem late_after_fifteen (c : Check) (s r p : Day) (hr : r ≤ s.plus 5)
+    (hp : lastDay 15 s c.holidays < p) (hn : c.noticeReceivedDay = some r) :
     failedToPay { c with paidInFullDay := some p } = true := by
-  simp [failedToPay, hn, within, Day.plus, Day.le_def, Day.lt_def] at *
-  omega
+  have h : lastDay 10 r c.holidays ≤ lastDay 15 s c.holidays :=
+    rollPast_mono _ _ (r.plus 10) (s.plus 15) (Nat.add_le_add_right hr 10)
+  simp only [failedToPay, hn, within, Bool.not_eq_true', decide_eq_false_iff_not]
+  exact Nat.not_le.mpr (Nat.lt_of_le_of_lt h hp)
 
-/-- (d) gives only a latest day of receipt, so a payment between the tenth and
-fifteenth day after sending is timely or late depending on when the notice in
+/-- (d) gives only a latest day of receipt, so a payment after the last day of
+the ten after sending, and no later than the last day of the fifteen (each
+extended as § 311.014(b) says), is timely or late depending on when the notice in
 fact arrived. A check of 1 February 2024, notice sent 1 March, paid 13 March:
 late if received 2 March, timely if received 6 March. -/
 theorem presumed_receipt_is_only_a_bound :
@@ -537,6 +590,23 @@ example : knowledgePresumed noticed = true := by decide
 -- 7 February, the eleventh: presumed.
 example : knowledgePresumed { noticed with paidInFullDay := some (date 2024 2 6) } = false ∧
     knowledgePresumed { noticed with paidInFullDay := some (date 2024 2 7) } = true := by decide
+-- Notice sent Friday 27 February 2026 and received Wednesday 4 March. The tenth day after
+-- receipt is Saturday 14 March, so payment on Monday the 16th is in time and on Tuesday the
+-- 17th is not; if the 16th were a legal holiday, the 17th would be in time.
+private def weekendNotice : Check :=
+  { issuedDay := date 2026 2 20, refusedForFunds := true, presentedDay := date 2026 2 24,
+    noticeReceivedDay := some (date 2026 3 4), paidInFullDay := some (date 2026 3 16) }
+#guard knowledgePresumed weekendNotice = false
+#guard knowledgePresumed { weekendNotice with paidInFullDay := some (date 2026 3 17) } = true
+#guard knowledgePresumed
+  { weekendNotice with paidInFullDay := some (date 2026 3 17), holidays := [date 2026 3 16] }
+    = false
+-- A check issued Thursday 8 January 2026: day 30 is Saturday 7 February, so presentment on
+-- Monday the 9th is within 30 days and on Tuesday the 10th is not.
+private def presentedOn (d : Day) : Check :=
+  { issuedDay := date 2026 1 8, refusedForFunds := true, presentedDay := d }
+#guard presentedInTime (presentedOn (date 2026 2 9))
+#guard !presentedInTime (presentedOn (date 2026 2 10))
 -- A child support check under a court order: Class B; any other: Class C.
 example : checkF { issuedDay := date 2024 1 2, childSupportUnderCourtOrder := true } = .classB ∧
     checkF { issuedDay := date 2024 1 2 } = .classC := by
@@ -563,8 +633,18 @@ def paymentBeforeNotice : OpenQuestion where
   assumed := "Yes: `failedToPay` treats any payment on or before the tenth day after receipt \
     as timely."
 
+/-- `checkD`, `cardC`. -/
+def presumedReceiptOnAWeekend : OpenQuestion where
+  sections := [(.PE, "32.41"), (.PE, "32.31"), (.GV, "311.014")]
+  question := "If the fifth day after a notice is sent is a Saturday, Sunday, or legal \
+    holiday, does Gov't Code § 311.014(b) move the latest presumed day of receipt under \
+    § 32.41(d) or § 32.31(c) to the next business day?"
+  assumed := "No: `checkD` and `cardC` give the fifth day itself; the presumption dates a \
+    receipt and sets no time to act. The case law has not been searched for this."
+
 theorem deceasedChild_settled : Settled deceasedChild := sorry
 theorem paymentBeforeNotice_settled : Settled paymentBeforeNotice := sorry
+theorem presumedReceiptOnAWeekend_settled : Settled presumedReceiptOnAWeekend := sorry
 
 end CaseLaw
 

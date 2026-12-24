@@ -46,10 +46,9 @@ violated. Affirmed.
   applies before 2009, did not yet exist in 1967; it does not bite here because he
   initiated.
 - Not claimed: art. 15.17. Only the concurrence said he got the warnings "in effect
-  at the time". `#rules` on the magistration shows `breached = true`, with
-  `counselAtInterview` and `terminateInterview` missing: the block applies the
-  warning list of the text after 28 August 1967 to this January 1967 arrest. The
-  1965 text quoted in *Charles v. State*, 424 S.W.2d 909, has neither warning. That
-  is a suspected block error for earlier arrests.
+  at the time". `#rules` on the magistration shows `breached = false`: for an arrest before
+  28 August 1967 the block requires the 1965 warnings (as quoted in *Charles v.
+  State*, 424 S.W.2d 909), which do not include counsel at an interview or
+  ending one. An earlier run applied the later list and was a block error.
 
 Not legal advice.

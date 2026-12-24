@@ -5,11 +5,15 @@ import TxLaw.Rules.Core
 
 Written from the official text (current through 2025): the types (the
 operator, the outing, those supervising, the papers carried or produced);
+§ 31.004 (privately owned water is outside the chapter),
 § 31.106(a)–(d) (personal watercraft), § 31.107 (age 13 for motorboats over
 15 horsepower), § 31.109(a)–(f) (boater education for persons born on or
 after September 1, 1993), § 31.110(a)–(b) (exemptions), clause by clause; and
 theorems on where §§ 31.106 and 31.107 agree and part, whom the date-of-birth
-test reaches, and what the dismissal provisions do.
+test reaches, and what the dismissal provisions do. The 10 days and 90 days of
+§ 31.109(f) are carried past a weekend or legal holiday (Gov't Code § 311.014(b),
+applied by PW § 1.002); a case supplies the holidays, and weekends alone are used
+if it does not.
 
 Left open by the text, and stated rather than settled: § 31.106(b) exempts
 sanctioned races from "this section" only (`race_exemption_does_not_reach_107`);
@@ -84,7 +88,7 @@ structure Operation where
   windblown : Bool := false
   /-- Length in inches. § 31.109(a)(2)(B) ("over 14 feet"). -/
   lengthIn : Nat := 0
-  /-- On the public water of this state. § 31.107, § 31.109(a)(2). -/
+  /-- On the public water of this state. § 31.004, § 31.107, § 31.109(a)(2). -/
   publicWater : Bool := true
   /-- Everyone on board or towed wears an approved Type I, II, III or V PFD. § 31.106(a)(1). -/
   allWearPfd : Bool := true
@@ -248,9 +252,15 @@ def s106_a9 (o : Operation) : Bool := o.pwc && o.lastMomentSwerve
 /-- § 31.106(b): "do not apply to ... an officially sanctioned race, tournament, or exhibition". -/
 def s106_b (o : Operation) : Bool := o.sanctionedEvent
 
-/-- § 31.106 is violated: some (a)(1)–(9) holds and (b) does not apply. -/
+/-- § 31.004: "Privately owned water is not subject to the provisions of this
+chapter." § 31.107 ("public waters") and § 31.109(a)(2) ("public water") say
+so themselves. -/
+def s31_004 (o : Operation) : Bool := o.publicWater
+
+/-- § 31.106 is violated: on water the chapter reaches (§ 31.004), some
+(a)(1)–(9) holds and (b) does not apply. -/
 def s106 (o : Operation) : Bool :=
-  !s106_b o && (s106_a1 o || s106_a2 o || s106_a3 o || s106_a4 o || s106_a5 o
+  s31_004 o && !s106_b o && (s106_a1 o || s106_a2 o || s106_a3 o || s106_a4 o || s106_a5 o
     || s106_a6 o || s106_a7 o || s106_a8 o || s106_a9 o)
 
 /-- § 31.106(d): the owner who permitted "a person under 18 years of age to
@@ -374,10 +384,19 @@ lets a court weigh the "consequences of a particular construction". -/
 def s109_eMissing (m : Missing) (offenseDay trialDay : Day) (p : Production) : Bool :=
   s109_eLiteral offenseDay trialDay p && fills m p.doc
 
+/-- Gov't Code § 311.014(b), applied by PW § 1.002: "If the last day of any
+period is a Saturday, Sunday, or legal holiday, the period is extended to
+include the next day that is not" one. -/
+def extended (holiday : Holidays) (d : Day) : Day := d.rollPast fun x => isWeekend x || holiday x
+
 /-- § 31.109(f), the motion: made "not later than the 10th day after the date
 of the alleged offense". (f) reaches a "Class C Parks and Wildlife Code
-misdemeanor", which § 31.127(a) makes every failure to comply with the chapter. -/
-def s109_fTimely (x : Motion) : Bool := x.motionDay ≤ x.offenseDay.plus 10
+misdemeanor", which § 31.127(a) makes a failure to comply with the chapter;
+§ 31.127(b)–(e) and (g) punish certain other violations differently, none of
+them of § 31.109. A 10th day on a weekend or holiday is carried forward
+(`extended`). -/
+def s109_fTimely (x : Motion) (holiday : Holidays := noHolidays) : Bool :=
+  x.motionDay ≤ extended holiday (x.offenseDay.plus 10)
 
 /-- Whether what was completed is "a boater education course approved by the
 department or a vessel operator's licensing course provided by the United
@@ -390,24 +409,26 @@ def courseCounts (examCounts : Bool) : Course → Bool
 
 /-- § 31.109(f): dismissal after the course, with evidence within "90 days"
 counted from `start`. The subsection does not say from when; see `f_start_matters`. -/
-def s109_f (examCounts : Bool) (start : Day) (x : Motion) : Bool :=
-  s109_fTimely x && courseCounts examCounts x.course && x.evidenceDay ≤ start.plus 90 &&
-    x.courtAccepts
+def s109_f (examCounts : Bool) (start : Day) (x : Motion)
+    (holiday : Holidays := noHolidays) : Bool :=
+  s109_fTimely x holiday && courseCounts examCounts x.course &&
+    x.evidenceDay ≤ extended holiday (start.plus 90) && x.courtAccepts
 
 /-- **A choice:** the 90 days run from the day the court defers, which is
 when the court "shall ... allow" them. **A choice:** the equivalency
 examination does not count: (f) names two courses and nothing else, and
 § 31.108(a)(3) lets the examination stand in for the course only "as the
 commission determines", which is not modelled. See `f_exam_readings`. -/
-def s109_fDeferral (x : Motion) : Bool := s109_f false x.deferralDay x
+def s109_fDeferral (x : Motion) (holiday : Holidays := noHolidays) : Bool :=
+  s109_f false x.deferralDay x holiday
 
 /-! ## 3. Statements and proofs -/
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
-  [(.PW, "31.106"), (.PW, "31.107"), (.PW, "31.109"), (.PW, "31.110"), (.PW, "31.003"),
-   (.PW, "31.108"), (.PW, "31.127"), (.PW, "31.1071"), (.PW, "12.401"), (.PW, "12.406"),
-   (.PW, "1.002"), (.GV, "311.021"), (.GV, "311.023")]
+  [(.PW, "31.004"), (.PW, "31.106"), (.PW, "31.107"), (.PW, "31.109"), (.PW, "31.110"),
+   (.PW, "31.003"), (.PW, "31.108"), (.PW, "31.127"), (.PW, "31.1071"), (.PW, "12.401"),
+   (.PW, "12.406"), (.PW, "1.002"), (.GV, "311.014"), (.GV, "311.021"), (.GV, "311.023")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -433,6 +454,14 @@ theorem race_exemption_does_not_reach_107 :
     ∃ o : Operation, s106 o = false ∧ s107 o = true :=
   ⟨{ on := date 2025 7 4, born := date 2013 1 1, pwc := true, hp := 90,
      sanctionedEvent := true }, by decide⟩
+
+-- On privately owned water § 31.004 takes the 12-year-old alone outside § 31.106,
+-- and the owner who permitted it outside § 31.106(d).
+example :
+    let o : Operation := { on := date 2025 7 4, born := date 2013 1 1, pwc := true, hp := 90,
+                           publicWater := false }
+    s106 o = false ∧ s106_d o true = false ∧ s106 { o with publicWater := true } = true := by
+  decide
 
 /-- § 31.106(a)(5) is the wider age rule: it has no horsepower floor. A
 12-year-old alone on a 10-horsepower personal watercraft breaks § 31.106 and
@@ -572,7 +601,7 @@ example :
 
 /-- (f), at its edges: a motion on the 10th day after the offense is in time, on
 the 11th it is not; evidence on the 90th day after the deferral is in time, on
-the 91st it is not. -/
+the 91st it is not (none of these last days is a weekend). -/
 example :
     let d := date 2025 7 4
     s109_fDeferral { offenseDay := d, motionDay := d.plus 10, deferralDay := d.plus 20,
@@ -581,6 +610,20 @@ example :
                      course := .departmentCourse, evidenceDay := d.plus 110 } = false ∧
     s109_fDeferral { offenseDay := d, motionDay := d.plus 10, deferralDay := d.plus 20,
                      course := .departmentCourse, evidenceDay := d.plus 111 } = false := by decide
+
+-- Offense July 2, 2025: the 10th day is Saturday the 12th, so a motion on Monday the
+-- 14th is in time and one on the 15th is not. Deferred July 14: the 90th day is Sunday
+-- October 12, so evidence on Monday the 13th is in time, on the 14th not, unless the
+-- 13th is a holiday.
+example :
+    let x : Motion := { offenseDay := date 2025 7 2, motionDay := date 2025 7 14,
+                        deferralDay := date 2025 7 14, course := .departmentCourse,
+                        evidenceDay := date 2025 10 13 }
+    s109_fTimely x = true ∧ s109_fTimely { x with motionDay := date 2025 7 15 } = false ∧
+    s109_fDeferral x = true ∧
+    s109_fDeferral { x with evidenceDay := date 2025 10 14 } = false ∧
+    s109_fDeferral { x with evidenceDay := date 2025 10 14 } (· == date 2025 10 13) = true := by
+  decide
 
 /-- **§ 31.109(f) does not say when the 90 days start.** Offense on July 4, 2025 (day 0),
 motion on day 10, deferral on day 40, evidence on day 120: counted from the
@@ -600,9 +643,9 @@ theorem f_start_matters :
 /-- **The two readings of (f) on the equivalency examination part exactly
 where expected**: they give different answers just when the person took the
 examination and, counting it, would otherwise have had the charge dismissed. -/
-theorem f_exam_readings (start : Day) (x : Motion) :
-    s109_f true start x ≠ s109_f false start x ↔
-      (x.course = .equivalencyExam ∧ s109_f true start x = true) := by
+theorem f_exam_readings (start : Day) (x : Motion) (holiday : Holidays) :
+    s109_f true start x holiday ≠ s109_f false start x holiday ↔
+      (x.course = .equivalencyExam ∧ s109_f true start x holiday = true) := by
   cases x with
   | mk od md dd c ed acc =>
     cases c <;> simp [s109_f, courseCounts, and_assoc]

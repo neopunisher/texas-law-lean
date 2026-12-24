@@ -26,7 +26,8 @@ three overlap without saying which governs:
 Not modelled: the federal Driver's Privacy Protection Act (18 U.S.C. ch. 123),
 which this chapter implements and which has its own penalties and damages;
 agency rules; fees (§ 730.011) and conditions (§ 730.012); § 730.007(a-1), (f),
-(g); § 730.013(c-2), the duty to tell each recipient that it may not pass the
+(g); which days are legal holidays (`deleteByOn` takes them);
+§ 730.013(c-2), the duty to tell each recipient that it may not pass the
 information to anyone unauthorized; § 730.0121, the deletion rules agencies
 must adopt. A reading aid, not legal advice.
 -/
@@ -38,7 +39,7 @@ def cites : List (Code × String) :=
   [(.TN, "730.003"), (.TN, "730.004"), (.TN, "730.005"), (.TN, "730.006"),
    (.TN, "730.007"), (.TN, "730.010"), (.TN, "730.0121"), (.TN, "730.0122"),
    (.TN, "730.0123"), (.TN, "730.013"), (.TN, "730.014"), (.TN, "730.015"),
-   (.TN, "730.016"), (.GV, "552.130")]
+   (.TN, "730.016"), (.TN, "1.002"), (.GV, "311.005"), (.GV, "311.014"), (.GV, "552.130")]
 #guard citesExist cites
 
 /-- S.B. 15: the sale prohibition, civil suit and deletion duty. -/
@@ -95,7 +96,16 @@ inductive Matter where
   | performanceMonitoring
   /-- Of parts: in § 730.007 only. -/
   | partsMonitoring
-  | nonownerRecordRemoval | childSupport | workforceEnforcement | voterRegistration
+  /-- Removal of nonowner records from a manufacturer's original owner records.
+  `forListedLaw`: done "to carry out the purposes of" a law of § 730.005(6)(A)–(E),
+  which § 730.005 asks and § 730.007(a)(2)(B)(v) does not. -/
+  | nonownerRecordRemoval (forListedLaw : Bool)
+  /-- Under Family Code ch. 231. -/
+  | childSupport
+  /-- By the Texas Workforce Commission under Labor Code Title 4. -/
+  | workforceEnforcement
+  /-- Or the administration of elections, "by the secretary of state". -/
+  | voterRegistration
   deriving DecidableEq, Repr
 
 /-- The use the requestor has in mind. -/
@@ -131,6 +141,20 @@ inductive Use where
   | marketing
   deriving DecidableEq, Repr
 
+/-- Those § 730.007(c) names. -/
+inductive PhotoRecipient where
+  /-- (1)(A): "a law enforcement agency, the Texas Department of Motor Vehicles,
+  a county tax assessor-collector, or a criminal justice agency", and whether
+  "for an official purpose". -/
+  | lawEnforcementOrDmvOrAssessor (officialPurpose : Bool)
+  /-- (1)(B), (C): a state agency investigating an alleged violation concerning
+  Human Resources Code ch. 31 or 33 benefits, or under Labor Code Title 4. -/
+  | stateBenefitOrLaborInvestigator
+  /-- (2): a court compelling production by subpoena. -/
+  | courtSubpoena
+  | anyoneElse
+  deriving DecidableEq, Repr
+
 structure Requestor where
   /-- § 730.007(a)(1), (d)(1): name, address and any proof the agency requires. -/
   identified : Bool := true
@@ -147,6 +171,11 @@ structure Requestor where
   /-- § 730.005(5): a motor vehicle manufacturer (the only monitor of
   performance that clause names). -/
   manufacturer : Bool := false
+  /-- § 730.007(c): which of those it names is after a photographic image. -/
+  photoRecipient : PhotoRecipient := .anyoneElse
+  /-- § 730.013(c-1): "receives personal information under Subsection (b)", that
+  is, from an authorized recipient who rediscloses it, not from an agency. -/
+  receivedUnderB : Bool := false
   deriving Repr
 
 /-! ## §§ 730.005–730.007, 730.010: must, may, may not -/
@@ -154,11 +183,13 @@ structure Requestor where
 /-- § 730.005: "shall be disclosed for use in connection with any matter of".
 It limits no item and, except in (5) ("performance monitoring of motor vehicles
 or motor vehicle dealers by a motor vehicle manufacturer"), asks nothing about
-who the requestor is. (8) is Texas Workforce Commission enforcement, (9) voter
-registration and elections "by the secretary of state". -/
+who the requestor is. (6), removal of nonowner records, counts only "to carry out
+the purposes of" the laws it lists. (8) is Texas Workforce Commission
+enforcement, (9) voter registration and elections "by the secretary of state". -/
 def required005 (r : Requestor) : Use → Bool
   | .vehicleMatter .partsMonitoring => false
   | .vehicleMatter .performanceMonitoring => r.manufacturer
+  | .vehicleMatter (.nonownerRecordRemoval forListedLaw) => forListedLaw
   | .vehicleMatter _ => true
   | _ => false
 
@@ -166,13 +197,21 @@ def required005 (r : Requestor) : Use → Bool
 the subject's written consent. -/
 def required006 (r : Requestor) : Bool := r.isSubject || r.hasWrittenConsent
 
+/-- § 730.007(a)(2)(B) lists some of the § 730.005 matters, with parts monitoring.
+Child support enforcement under ch. 231, Workforce Commission enforcement and the
+secretary of state's election work are not in (B), but each is a government
+agency, or one acting for it, "carrying out its functions", which is (A). -/
+def matterPermitted : Matter → Bool
+  | .safety | .theft | .recalls | .performanceMonitoring | .partsMonitoring
+  | .nonownerRecordRemoval _ => true
+  | .childSupport | .workforceEnforcement | .voterRegistration => true
+  | .emissions => false
+
 /-- § 730.007(a)(2)(A)–(N) as amended effective June 18, 2021, with (a-2). The
 date only switches (N) off; the rest of the earlier list is not modelled. -/
 def permittedUse (d : Day) (r : Requestor) : Use → Bool
   | .governmentFunction => true
-  | .vehicleMatter m =>
-      m == .safety || m == .theft || m == .recalls || m == .performanceMonitoring ||
-      m == .partsMonitoring || m == .nonownerRecordRemoval
+  | .vehicleMatter m => matterPermitted m
   | .verifyAndCorrect legit sole =>
       legit && sole && !(r.naturalPerson && !r.regulatedBusiness)
   | .proceeding => true
@@ -212,24 +251,23 @@ away from an ineligible person. -/
 def mayDiscloseUnder007 (d : Day) (r : Requestor) (u : Use) (i : Datum) : Bool :=
   r.identified && !r.ineligible && permittedUse d r u && releasableUnder007 i
 
-/-- § 730.004: otherwise "an agency may not disclose". -/
-def agencyMayNot (d : Day) (r : Requestor) (u : Use) (i : Datum) (satisfied : Bool := true) : Bool :=
-  personalInformation i && !mustDisclose r u i satisfied && !mayDiscloseUnder007 d r u i
-
-/-- § 730.007(c): the chapter does not stop an official recipient getting a
-photograph. -/
-inductive PhotoRecipient where
-  | lawEnforcementOrDmvOrAssessor (officialPurpose : Bool)
-  | stateBenefitOrLaborInvestigator
-  | courtSubpoena
-  | anyoneElse
-  deriving DecidableEq, Repr
-
+/-- § 730.007(c): "This section does not" prohibit disclosing a photograph to
+those (1) names, or prevent a court from compelling it by subpoena (2). -/
 def photoNotProhibited : PhotoRecipient → Bool
   | .lawEnforcementOrDmvOrAssessor official => official
   | .stateBenefitOrLaborInvestigator => true
   | .courtSubpoena => true
   | .anyoneElse => false
+
+/-- § 730.004: otherwise "an agency may not disclose". **A choice:** (c) is an
+exception to that prohibition too, for the photograph and recipient it names,
+whatever the use and without the conditions of (a) and the three items of (b).
+§ 730.004 excepts only what §§ 730.005–730.007 provide, so on the other reading
+(c) would leave the photograph prohibited all the same. See
+`photo_exception_reaches_004`. -/
+def agencyMayNot (d : Day) (r : Requestor) (u : Use) (i : Datum) (satisfied : Bool := true) : Bool :=
+  personalInformation i && !mustDisclose r u i satisfied && !mayDiscloseUnder007 d r u i &&
+    !(i == .photograph && photoNotProhibited r.photoRecipient)
 
 /-! ## Government Code § 552.130: public-information requests -/
 
@@ -249,14 +287,26 @@ def plateNeedNotBeRedacted (d : Day) (lawEnforcementVideo publicInformationReque
 
 /-! ## What the recipient may do -/
 
+/-- § 730.003(1-a): "a person who is permitted to receive and use personal
+information from an agency in a manner authorized by this chapter", asked for the
+use `u`: under § 730.005 or § 730.006, or under § 730.007, which § 730.016(a)(1)
+closes to an ineligible person. -/
+def authorizedRecipient (d : Day) (p : Requestor) (u : Use) : Bool :=
+  required005 p u || required006 p ||
+    (!p.ineligible && (permittedUse d p u || u == .preventIdentityTheftOrFraud))
+
 /-- § 730.013(a), (b): a recipient `r` may pass information on only for a use
 § 730.007 permits, and never in the format the agency sent it; § 730.016(a)(3)
 stops an ineligible `r` altogether. The limit of § 730.007(a-2) is on who the
-information goes to, so it is asked of `onward`. -/
+information goes to, so it is asked of `onward`. (c-1): one who received it under
+(b) may not pass it "to a person who is not an authorized recipient". **A
+choice:** (a) and (b), which speak of "an authorized recipient", bind that person
+too, so (c-1) adds to them. See `secondHandRedisclosure`. -/
 def mayRedisclose (d : Day) (r : Requestor) (identicalFormat : Bool) (forUse : Use)
     (onward : Requestor := {}) : Bool :=
   !identicalFormat && !r.ineligible &&
-  (permittedUse d onward forUse || forUse == .preventIdentityTheftOrFraud)
+  (permittedUse d onward forUse || forUse == .preventIdentityTheftOrFraud) &&
+  (!r.receivedUnderB || authorizedRecipient d onward forUse)
 
 /-- (c): records of whom it was given to and why, for "not less than five
 years". -/
@@ -292,6 +342,16 @@ the date of conviction or the court's final determination". A year is 12 months
 (Gov't Code § 311.005(12)), counted as § 311.014(c) counts them: Core's
 `plusYears`, so a year from 29 February ends on 28 February. -/
 def deleteBy (determined : Day) : Day := plusYears determined 1
+
+/-- `deleteBy` with Gov't Code § 311.014(b) (made applicable by Transp. Code
+§ 1.002): a last day that is a Saturday, Sunday or legal holiday carries the
+period to the next day that is not. `holiday` marks the legal holidays. -/
+def deleteByOn (holiday : Holidays) (determined : Day) : Day :=
+  (deleteBy determined).rollPast fun d => isWeekend d || holiday d
+
+theorem deleteBy_le_deleteByOn (holiday : Holidays) (determined : Day) :
+    deleteBy determined ≤ deleteByOn holiday determined :=
+  LawCore.Day.le_rollPast _ _ _
 
 /-! ## § 730.014(c): bulk contracts -/
 
@@ -381,15 +441,50 @@ theorem convicted_still_gets_safety :
     mustDisclose { ineligible := true } (.vehicleMatter .theft) .name = true := by decide
 
 /-- § 730.013(b) allows onward disclosure only for § 730.007 uses, so
-information lawfully obtained under § 730.005 for emissions or voter
-registration cannot be passed on for that very purpose, nor can the subject
-pass on their own record for any unlisted use. -/
+information lawfully obtained under § 730.005 for an emissions matter cannot be
+passed on for it (unless the use is a government agency's function,
+`.governmentFunction`), nor can the subject pass on their own record for any
+unlisted use. -/
 theorem onward_use_narrower_than_receipt :
     required005 {} (.vehicleMatter .emissions) = true ∧
     mayRedisclose today {} false (.vehicleMatter .emissions) = false ∧
-    mayRedisclose today {} false (.vehicleMatter .voterRegistration) = false ∧
     required006 { isSubject := true } = true ∧
     mayRedisclose today { isSubject := true } false .marketing = false := by decide
+
+/-- The secretary of state's voter registration work is a government agency's
+function, so a recipient may pass a name and address on for it. -/
+theorem onward_for_elections :
+    mayRedisclose today {} false (.vehicleMatter .voterRegistration) = true ∧
+    mayRedisclose today {} false (.vehicleMatter .workforceEnforcement) = true ∧
+    mayRedisclose today {} false (.vehicleMatter .childSupport) = true := by decide
+
+/-- (c-1): one who got the information from a recipient may not pass it to a
+person convicted under the chapter for an insurance use, though may to one who is
+still an authorized recipient. -/
+theorem second_hand_only_to_authorized :
+    mayRedisclose today { receivedUnderB := true } false .insurance { ineligible := true }
+      = false ∧
+    mayRedisclose today { receivedUnderB := true } false .insurance = true := by decide
+
+/-- § 730.007(c): a police department may be given a driver's photograph for an
+official purpose, which (b) alone would forbid; not otherwise, and no other
+item. -/
+theorem photo_exception_reaches_004 :
+    agencyMayNot today { photoRecipient := .lawEnforcementOrDmvOrAssessor true }
+      .governmentFunction .photograph = false ∧
+    agencyMayNot today { photoRecipient := .lawEnforcementOrDmvOrAssessor false }
+      .governmentFunction .photograph = true ∧
+    agencyMayNot today {} .governmentFunction .photograph = true ∧
+    agencyMayNot today { photoRecipient := .lawEnforcementOrDmvOrAssessor true }
+      .governmentFunction .ssn = true := by decide
+
+/-- Removing nonowner records is mandatory disclosure only for the laws
+§ 730.005(6) lists; for any other reason it is only permitted, and only three items. -/
+theorem nonowner_removal_purpose :
+    mustDisclose {} (.vehicleMatter (.nonownerRecordRemoval true)) .email = true ∧
+    mustDisclose {} (.vehicleMatter (.nonownerRecordRemoval false)) .email = false ∧
+    mayDiscloseUnder007 today {} (.vehicleMatter (.nonownerRecordRemoval false)) .address = true
+      := by decide
 
 /-- The $2,500 floor, and costs on top. -/
 theorem recovery :
@@ -402,6 +497,11 @@ theorem sale_before_the_act :
     unlawfulSale today true true = false := by decide
 
 theorem deletion_deadline : deleteBy (date 2026 3 10) = date 2027 3 10 := by decide
+
+/-- A conviction on Friday 13 March 2026: the year ends on Saturday 13 March
+2027, so deletion on Monday the 15th is in time. -/
+example : deleteBy (date 2026 3 13) = date 2027 3 13 ∧
+    deleteByOn noHolidays (date 2026 3 13) = date 2027 3 15 := by decide
 
 /-! ## Open questions -/
 
@@ -427,6 +527,22 @@ def redisclosureByTheSubject : OpenQuestion where
   assumed := "Yes, on the words of § 730.003(1-a)."
 
 theorem redisclosureByTheSubject_settled : Settled redisclosureByTheSubject := sorry
+
+/-- `agencyMayNot`, `photo_exception_reaches_004`. -/
+def photoExceptionReach : OpenQuestion where
+  sections := [(.TN, "730.004"), (.TN, "730.007")]
+  question := "§ 730.007(c) says § 730.007 does not prohibit disclosing a photograph to a law enforcement agency and others, but § 730.004 forbids any disclosure except as §§ 730.005-730.007 provide, and § 730.007(b) lists no photograph. May the agency disclose a photograph to a recipient (c) names?"
+  assumed := "Yes: (c) excepts that disclosure from the prohibition, without the conditions of § 730.007(a) and (b)."
+
+theorem photoExceptionReach_settled : Settled photoExceptionReach := sorry
+
+/-- `mayRedisclose` with `receivedUnderB`. -/
+def secondHandRedisclosure : OpenQuestion where
+  sections := [(.TN, "730.003"), (.TN, "730.013")]
+  question := "Is a person who receives personal information from an authorized recipient under § 730.013(b), not from an agency, bound by the limits of § 730.013(a) and (b) on format and use, or only by the limit of (c-1) on who may receive it?"
+  assumed := "By all three."
+
+theorem secondHandRedisclosure_settled : Settled secondHandRedisclosure := sorry
 
 end CaseLaw
 

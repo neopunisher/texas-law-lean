@@ -250,8 +250,10 @@ def within (order : Span) : Option Nat → Bool
   | none => true
 
 /-- § 8.054(a)(2): the court "shall limit the duration of a maintenance order
-to the shortest reasonable period ... unless" (A), (B) or (C). True when the
-duty applies. It stands beside the ceiling of (a)(1) ("and"), not in its place. -/
+to the shortest reasonable period ... unless" (A), (B) or (C). True when none
+of the three lifts the duty. It stands beside the ceiling of (a)(1) ("and"), not
+in its place. This is the subdivision alone: the opening words of (a), "Except as
+provided by Subsection (b)", are applied by `shortestPeriodDuty`. -/
 def s54_a2 (i : Impediment) : Bool :=
   !(i.disability || i.custodianOfInfantOrYoungChild || i.otherCompelling)
 
@@ -282,6 +284,14 @@ ceiling of (a)(1). (b) says "may", so a court can still set a fixed term;
 this is the outer bound. -/
 def limit (f : Facts) : Limit :=
   if s54_b f then .whileEligible else .ofCeiling (a1Ceiling f)
+
+/-- § 8.054(a)(2) with the opening words of (a): "Except as provided by
+Subsection (b), a court: (1) ... and (2) shall limit the duration". The
+exception stands before both subdivisions, so it reaches the duty as it reaches
+the ceilings. **A choice**, as for `limit`: every spouse to whom (b) applies is
+outside (a), even if the court, which only "may" order for as long as the spouse
+stays eligible, sets a fixed term; see `CaseLaw.subsectionBOuterBound`. -/
+def shortestPeriodDuty (f : Facts) (i : Impediment) : Bool := !s54_b f && s54_a2 i
 
 /-- § 8.055(a-1)(1)(D): "rent after deducting operating expenses and mortgage
 payments". **A choice:** a rental loss counts as nothing rather than reducing
@@ -480,6 +490,11 @@ example : a1Ceiling { married := { years := 20, days := 1 } } = some 7
 example : s54_a1 { married := { years := 20 } } { years := 6 } = false := by decide
 -- (a)(2): a disability lifts the shortest-reasonable-period duty; by default it applies.
 example : s54_a2 { disability := true } = false ∧ s54_a2 {} = true := by decide
+-- (b) takes its spouse out of (a)(2) too: the custodian of an adult disabled child, with no
+-- impediment under (a)(2)(A)–(C). The twelve-year spouse above is not under (b): the duty applies.
+example : shortestPeriodDuty { married := { years := 3 }, custodianOfDisabledChild := true } {} = false
+    ∧ shortestPeriodDuty twelveYears {} = true
+    ∧ shortestPeriodDuty twelveYears { disability := true } = false := by decide
 -- $10,000 a month gross: at most $2,000. $40,000 a month: at most $5,000.
 example : cap 10_000_00 = 2_000_00 ∧ cap 40_000_00 = 5_000_00 := by decide
 -- $4,000 wages and $3,000 VA disability compensation: gross income $4,000, cap $800.
@@ -510,14 +525,16 @@ def overlappingBands : OpenQuestion where
   assumed := "The shorter (`a1Ceiling`), since each band is a prohibition and an order must offend \
     none; the longer reading is `a1CeilingLonger`."
 
-/-- `limit`, `every_eligible_spouse_has_a_limit`. -/
+/-- `limit`, `shortestPeriodDuty`, `every_eligible_spouse_has_a_limit`. -/
 def subsectionBOuterBound : OpenQuestion where
   sections := [(.FA, "8.054"), (.FA, "8.051")]
   question := "For a spouse to whom § 8.051(2)(A) or (C) applies, does § 8.054(b) ('for as long as \
     the spouse continues to satisfy the eligibility criteria') displace the ceilings of (a)(1) \
     entirely, so that it is the only outer bound, including for a marriage under ten years where \
-    (a)(1) states no ceiling?"
-  assumed := "Yes: `limit` gives `.whileEligible` for every such spouse and ignores (a)(1)."
+    (a)(1) states no ceiling? And does it displace the shortest-reasonable-period duty of (a)(2), \
+    even where the court sets a fixed term?"
+  assumed := "Yes to both: `limit` gives `.whileEligible` for every such spouse and ignores (a)(1), \
+    and `shortestPeriodDuty` is false for every such spouse."
 
 /-- `cap`, `s55_a`. -/
 def whoseIncome : OpenQuestion where
@@ -572,8 +589,8 @@ def whoseIncome_ruling : Ruling whoseIncome where
     cap the same way in Tellez v. Tellez, 345 S.W.3d 689, 691–92 & n.2 (Tex. App.—Dallas \
     2011) (opinion 2539030); no Texas opinion on file computes it on the recipient's income."
   changed := false
-  currency := "§ 8.055 was last amended by H.B. 901 (eff. Sept. 1, 2011), and § 8.001 not since \
-    1997; the 2024 opinion applies the current text, which it quotes, so the answer still applies."
+  currency := "§ 8.055 was last amended by H.B. 901 (eff. Sept. 1, 2011), and § 8.001 by ch. 807 \
+    (eff. Sept. 1, 2001); the 2024 opinion applies the current text, which it quotes, so the answer still applies."
 
 end CaseLaw
 

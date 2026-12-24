@@ -13,7 +13,8 @@ and (f) with its date and kinds of commitment taken as given in `Prior.juvenile`
 § 12.42(c)(2)–(4) as flags (their lists of offenses are not spelled out) with
 the "except as provided" and "notwithstanding" clauses that order them;
 § 12.425(a)–(c); Family Code § 51.13(d) so far as it counts a juvenile
-adjudication as a conviction.
+adjudication as a conviction, with S.B. 511's date for counting one under
+§ 12.425 (`S425.counts`).
 
 One previous conviction is used once (`oneUse`). The words of §§ 12.35, 12.42
 and 12.425 do not say whether a conviction that is an element of the offense, or
@@ -73,6 +74,11 @@ structure Prior where
   by commitment, which § 12.42(f) and Family Code § 51.13(d) treat as a final
   felony conviction for some purposes only. -/
   juvenile : Bool := false
+  /-- Read for a `juvenile` prior only: the day the first element of the
+  delinquent conduct occurred, which S.B. 511 (83R) § 12 asks before § 12.425
+  counts the adjudication (`S425.counts`). The default is 1 December 2013, the
+  first day S.B. 511 reaches. -/
+  conductDay : Day := date 2013 12 1
   /-- A felony under § 21.02 or § 21.03 or listed in Code of Criminal Procedure
   art. 42A.054(a), or one whose judgment has a deadly weapon finding under
   art. 42A.054(c) or (d). § 12.35(c)(2)(A)–(B) -/
@@ -274,23 +280,42 @@ end S42
 
 namespace S425
 
+/-- May § 12.425 use this previous conviction, so far as it is a juvenile
+adjudication? Family Code § 51.13(d) makes one "a final felony conviction only
+for the purposes of Sections 12.42(a), (b), and (c)(1) or Section 12.425". S.B.
+511 (83R) § 1 added "or Section 12.425", and its § 12 applies the Act "only to
+conduct that occurs on or after" 1 December 2013, "and the former law is
+continued in effect" for earlier conduct; conduct is earlier "if any element of
+the conduct occurred before that date". The former § 51.13(d) did not name
+§ 12.425.
+**A choice:** "conduct" is the juvenile's delinquent conduct, not the offense on
+trial: S.B. 511 is a juvenile act, its § 12 says "conduct" and not "offense", and
+H.B. 327's like clause on "conduct" (1996) is written into §§ 12.42(f) and
+51.13(d) as the day of the juvenile's conduct. § 51.13(d) as it now reads sets the December 2013
+date only beside commitments under § 54.04011 (S.B. 1149, 84R), not beside those
+to the Juvenile Justice Department. -/
+def counts (p : Prior) : Bool := !p.juvenile || decide (date 2013 12 1 ≤ p.conductDay)
+
 /-- § 12.425(a): on trial of a § 12.35(a) state jail felony, "two state jail
 felonies punishable under Section 12.35(a)": third degree.
 **A choice:** § 12.425 does not say whether a juvenile adjudication counts and
 § 12.42(f) names only its own subsections; Family Code § 51.13(d) says it
-counts for "Section 12.425", and that is followed throughout this section. -/
+counts for "Section 12.425", and that is followed throughout this section, for
+conduct S.B. 511 reaches (`counts`). -/
 def a (f : Facts) : Bool :=
-  S35.a f && once f (fun ps => decide (2 ≤ ps.countP (fun p => !p.isOther)))
+  S35.a f && once f (fun ps => decide (2 ≤ ps.countP (fun p => !p.isOther && counts p)))
 
 /-- § 12.425(b): on trial of a § 12.35(a) state jail felony, "two felonies
 other than a state jail felony punishable under Section 12.35(a)" in sequence:
 second degree. -/
-def b (f : Facts) : Bool := S35.a f && once f (fun ps => sequenced (ps.filter (·.isOther)))
+def b (f : Facts) : Bool :=
+  S35.a f && once f (fun ps => sequenced (ps.filter fun p => p.isOther && counts p))
 
 /-- § 12.425(c): on trial of "a state jail felony for which punishment may be
 enhanced under Section 12.35(c)", one previous felony other than a § 12.35(a)
-state jail felony: second degree. -/
-def c (f : Facts) : Bool := S35.c f && S42.priorFelony f
+state jail felony: second degree. An adjudication counts here as in (a) and
+(b) (`counts`), not through § 12.42(f) as `S42.priorFelony` does. -/
+def c (f : Facts) : Bool := S35.c f && once f (·.any fun p => p.isOther && counts p)
 
 end S425
 
@@ -526,20 +551,29 @@ nor "two felonies other than a state jail felony" for (b). -/
 theorem one_of_each_is_two_of_neither (f : Facts) (p q : Prior)
     (hp : p.isOther = false) (hq : q.isOther = true) (h : f.priors = [p, q]) :
     S425.a f = false ∧ S425.b f = false := by
-  have ha : once f (fun ps => decide (2 ≤ ps.countP (fun p => !p.isOther))) = false := by
+  have ha : once f (fun ps => decide (2 ≤ ps.countP (fun p => !p.isOther && S425.counts p)))
+      = false := by
     rw [Bool.eq_false_iff]; intro hc
     unfold once at hc
     obtain ⟨l, hl, ht⟩ := oneUse_some hc
-    have hle := hl.countP_le (p := fun p => !p.isOther)
-    simp [h, hp, hq] at hle ht
+    have hle := hl.countP_le (p := fun p => !p.isOther && S425.counts p)
+    have h1 : f.priors.countP (fun p => !p.isOther && S425.counts p) ≤ 1 := by
+      simp only [h, List.countP_cons, List.countP_nil, hq, Bool.not_true, Bool.false_and,
+        Bool.false_eq_true, ↓reduceIte]
+      split <;> omega
+    have h2 := of_decide_eq_true ht
     omega
-  have hb : once f (fun ps => sequenced (ps.filter (·.isOther))) = false := by
+  have hb : once f (fun ps => sequenced (ps.filter fun p => p.isOther && S425.counts p))
+      = false := by
     rw [Bool.eq_false_iff]; intro hc
     unfold once at hc
     obtain ⟨l, hl, ht⟩ := oneUse_some hc
-    have hs : (l.filter (·.isOther)).Sublist [q] := by
-      have := hl.filter (·.isOther)
-      simpa [h, hp, hq] using this
+    have hs : (l.filter fun p => p.isOther && S425.counts p).Sublist [q] := by
+      have h1 := hl.filter fun p => p.isOther && S425.counts p
+      refine h1.trans ?_
+      simp only [h, List.filter_cons, List.filter_nil, hp, Bool.false_and, Bool.false_eq_true,
+        ↓reduceIte]
+      split <;> simp
     have hq' : ¬ (q.finalDay < q.offenseDay) := by simp [Prior.finalDay]
     simp only [sequenced, List.any_eq_true] at ht
     obtain ⟨a, ha, b, hb, hlt⟩ := ht
@@ -606,9 +640,10 @@ theorem aggravated_prior_moves_state_jail_to_d :
       = [.lifeOrTerm 25, .forGrade .second] := by decide
 
 /-- A juvenile adjudication is a conviction for (a), (b), (c)(1) and § 12.425
-but not for (d). Two sequenced adjudications enhance a first degree felony
-only under (c)(1), yet on a state jail felony they satisfy § 12.425(b), that
-section's own two-in-sequence rule. -/
+(for § 12.425, only if its conduct was on or after 1 December 2013) but not for
+(d). Two sequenced adjudications enhance a first degree felony only under
+(c)(1), yet on a state jail felony they satisfy § 12.425(b), that section's own
+two-in-sequence rule. -/
 theorem juvenile_adjudications_stop_short_of_d :
     let js : List Prior := [{ offenseDay := 0, daysToFinal := 200, juvenile := true },
                             { offenseDay := 700, daysToFinal := 200, juvenile := true }]
@@ -715,12 +750,16 @@ theorem c2_reaches_a_state_jail_felony :
     ∧ ∃ f : Facts, S35.a f = true ∧ base f = .forGrade .stateJail ∧ punishment f = .life :=
   ⟨by decide, { grade := .stateJail, c2A := true, c2B := true, priors := [{}] }, by decide⟩
 
-/-- **A reference to a section that is not there.** § 12.42(f) counts an
+/-- **A reference to a section that has expired.** § 12.42(f) counts an
 adjudication followed by commitment "to a post-adjudication secure correctional
 facility under Section 54.04011, Family Code". The Family Code as published
-has no § 54.04011 (chapter 54 runs 54.0401, 54.04012, 54.04013). A 2013
-§ 54.04011 was redesignated § 54.04012 in 2015, but that section is the
-trafficked persons program, not the secure facility (f) describes. -/
+has no § 54.04011 (chapter 54 runs 54.0401, 54.04012, 54.04013). The section
+(f) means did exist: S.B. 511 (83R) § 3 enacted it, "COMMITMENT TO
+POST-ADJUDICATION SECURE CORRECTIONAL FACILITY", in the act whose § 11 added
+the reference, and its own subsection (f) said "This section expires on
+December 31, 2018." The words of (f) still describe a commitment made while it
+was in force. A second 2013 § 54.04011, the trafficked persons program, was
+redesignated § 54.04012 in 2015; it is not the one (f) describes. -/
 theorem f_cites_a_missing_section :
     Dangling.absent corpus ⟨7, 13, .FA, 0x35342E3034303131⟩ = true := by decide +kernel
 
@@ -734,26 +773,31 @@ example : punishment { grade := .second, priors :=
 
 /-! ## 4. Earlier texts
 
-Every act below that changed what this file reads applies only to an offense
-committed on or after its effective date; an earlier offense "is covered by the
-law in effect when the offense was committed, and the former law is continued in
-effect for that purpose" (an offense is committed before the date "if any element
-of the offense occurs before" it). So the version is chosen by the day of the
-offense on trial. Read from the enrolled bills (`data/raw/session-laws`), each of
-which marks the text it adds and strikes:
+Apart from the juvenile provisions, an act below that changed what this file
+reads applies only to an offense committed on or after its effective date; an
+earlier offense "is covered by the law in effect when the offense was committed,
+and the former law is continued in effect for that purpose" (an offense is
+committed before the date "if any element of the offense occurs before" it). So
+the version is chosen by the day of the offense on trial. The juvenile
+provisions have their own clauses. H.B. 327's, on "conduct", became the date in
+§ 12.42(f), taken as given in `Prior.juvenile`. S.B. 511 § 12 applies "only to
+conduct that occurs on or after the effective date of this Act", read as the
+juvenile's conduct (`S425.counts`). H.B. 2319 § 62(e) applies its § 12.42 "to all
+cases". Read from the enrolled bills (`data/raw/session-laws`), each of which
+marks the text it adds and strikes:
 
 | Version | In force from | Act | What changed in what is modelled |
 |---|---|---|---|
 | `v1994` | 1994-09-01 | S.B. 1067 (73R, ch. 900) art. 1 | The new Penal Code: § 12.35 (state jail felonies; (c)(2) by the art. 42.12 § 3g lists). § 12.42: (a) a state jail felony under § 12.35(c), or a third degree felony, with one previous felony: second degree; (b), (c) as now, "once before convicted"; (d) "the trial of a felony offense", 25 to 99 or life; (e) a previous state jail felony is used "only if the defendant was punished for the offense under Section 12.35(c)" |
 | `v1995` | 1995-09-01 | S.B. 45 (74R) § 1 | (d)(2): life for §§ 22.021, 20.04(a)(4), 30.02(d) with "two felony offenses, at least one of which is" listed (no sequence) |
-| `v1996` | 1996-01-01 | S.B. 15 (74R, ch. 318) § 1; H.B. 327 (74R) § 78 | (a)(1) two state jail felonies: third degree; (a)(2) two felonies in sequence: second degree; (a)(3) the old (a); (d) "other than a state jail felony punishable under Section 12.35(a)"; (e) a state jail felony "punished under Section 12.35(a)" not used under (b), (c), (d). (f): a juvenile adjudication with commitment is a final felony conviction for (a)–(c) |
+| `v1996` | 1996-01-01 | S.B. 15 (74R, ch. 318) § 1; H.B. 327 (74R) § 78 | (a)(1) two state jail felonies: third degree; (a)(2) two felonies in sequence: second degree; (a)(3) the old (a); (d) "other than a state jail felony punishable under Section 12.35(a)"; (e) a state jail felony "punished under Section 12.35(a)" not used under (b), (c), (d). (f): a juvenile adjudication with commitment is a final felony conviction for (a)–(c) and (e) |
 | `v1997` | 1997-09-01 | S.B. 46 (75R) §§ 1–2; S.B. 381 (75R) § 4 | (d)(2) moved to (c)(2), now with one listed previous conviction (adding § 22.011 to (A) and other states to (B)); (c)(1) "Except as provided by Subdivision (2)"; (g): deferred adjudication counts for (c)(2) |
-| — | 1999-09-01, 2003-09-01, 2003-09-01 | S.B. 1368 (76R) § 15.01; H.B. 236 (78R) § 2; H.B. 2319 (78R) § 53 | (g)'s reference; § 43.23(h) added to (c)(2)(B) (a listing date, `c2BListedSince`); (f) narrowed to (a), (b), (c)(1), which matters only for (c)(2), whose previous conviction is a flag |
+| — | 1999-09-01, 2003-09-01, 2003-09-01 | S.B. 1368 (76R) § 15.01; H.B. 236 (78R) § 2; H.B. 2319 (78R) § 53 | (g)'s reference; § 43.23(h) added to (c)(2)(B) (a listing date, `c2BListedSince`); (f) narrowed to (a), (b), (c)(1) and (e), which matters only for (c)(2), whose previous conviction is a flag |
 | `v2007` | 2007-09-01 | H.B. 8 (80R) §§ 1.14–1.16, 3.48; S.B. 75 (80R) §§ 1–4 | (a)(3), (b), (d) "Except as provided by Subsection (c)(2)"; (c)(2) "Notwithstanding Subdivision (1)", adding § 21.11(a)(1) to (A) and § 21.02 to (B); (c)(3) capital felony; (c)(4) life without parole for § 21.02; § 21.02 in § 12.35(c)(2)(A) |
 | — | 2009-09-01 | S.B. 1969 (81R) § 25.150 | "institutional division" struck from (d): no change modelled |
 | `v2011` | 2011-09-01 | H.B. 3384 (82R) §§ 2–6; H.B. 3 (82R) §§ 3–4; H.B. 3000 (82R) §§ 13–14; S.B. 24 (82R) § 6.02 | (a)(1)–(2) moved to the new § 12.425(a)–(b), with § 12.425(c) for a state jail felony under § 12.35(c); (a), (b), (c)(1) "previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a)"; (c)(5); (d)'s last sentence; old (e) repealed; (b), (d) also except (c)(4); § 22.021 and § 20A.03 in (c)(4), § 20A.03 in § 12.35(c)(2)(A), § 20A.02(a)(7)–(8) in (c)(2) |
 | `v2013a` | 2013-09-01 | H.B. 1302 (83R) §§ 7–9; S.B. 1093 (83R) §§ 16.001–16.003 | (c)(4) "except as provided by Subdivision (3)", and a "sexually violent offense" ((h)) in place of §§ 21.02 and 22.021 |
-| `v2013b` | 2013-12-01 | S.B. 511 (83R) §§ 1, 11 | Family Code § 51.13(d) counts a juvenile adjudication for § 12.425 |
+| `v2013b` | 2013-12-01 | S.B. 511 (83R) §§ 1, 11 | Family Code § 51.13(d) counts a juvenile adjudication for § 12.425, for juvenile conduct on or after 1 December 2013 |
 | — | 2017-01-01, 2023-09-01 | H.B. 2299 (84R) §§ 2.81–2.82; H.B. 4595 (88R) § 17.001 | art. 42.12 § 3g renumbered art. 42A.054; § 20A.03 struck from § 12.35(c)(2)(A) as already in art. 42A.054(a): no change modelled |
 | `v2025` | 2025-09-01 | S.B. 1610 (89R) § 1; H.B. 1422 (89R) §§ 13–14 | (e): civilly committed sexually violent predator, 25 to 99 or life; (d) "or (e)"; § 21.03 in § 12.35(c)(2)(A) and (c)(2)(B) |
 
@@ -778,8 +822,9 @@ offense counts only in a version that lists it. The latest version is the text
 
 Not modelled: whether a prior was "final" (the 1994–2011 "once before convicted"
 in (a)–(c), against "previously been finally convicted" in (d)); H.B. 2319's (f),
-which applied to trials after 1 September 2003 whatever the offense date; whether
-a juvenile adjudication counted under (c)(2) from 1997 to 2003. -/
+which by its § 62(e) applies "to all cases without regard to whether the conduct
+or proceedings occur before, on, or after" 1 September 2003; whether a juvenile
+adjudication counted under (c)(2) from 1997 to 2003. -/
 
 /-- The versions of §§ 12.35, 12.42, 12.425 modelled, oldest first. -/
 inductive Version where
@@ -860,10 +905,14 @@ def priorForA (v : Version) (p : Prior) : Bool :=
 
 /-- A previous conviction (b) and (c)(1) may use. 1996–2011: former (e) bars only a
 state jail felony "punished under Section 12.35(a)", so one whose punishment was
-enhanced is used (`Prior.enhanced`). -/
+enhanced is used (`Prior.enhanced`), and so is an adjudication for state jail
+felony conduct, which ended in a commitment and which (f) makes "a final felony
+conviction".
+**A choice:** (f) named (e) as well, which may mean (e)'s bar was to reach such
+an adjudication; the words "punished under" are followed. -/
 def priorForBC (v : Version) (p : Prior) : Bool :=
   if v.atLeast .v2011 then p.isOther
-  else if v.atLeast .v1996 then p.isOther || p.enhanced
+  else if v.atLeast .v1996 then p.isOther || p.enhanced || p.juvenile
   else p.isOther && !p.juvenile
 
 /-- A previous conviction (d) may use: as for (b), and never a juvenile
@@ -937,8 +986,10 @@ def a2In (v : Version) (d : Day) (f : Facts) : Bool :=
     && onceOn d f (fun ps => sequenced (ps.filter formerFelony))
 
 /-- Does § 12.425 count a juvenile adjudication? From S.B. 511 (1 December 2013),
-which put § 12.425 in Family Code § 51.13(d); § 12.42(f) never named it. -/
-def juvenile425 (v : Version) (p : Prior) : Bool := !p.juvenile || v.atLeast .v2013b
+which put § 12.425 in Family Code § 51.13(d), and then only for conduct the act
+reaches (`S425.counts`); § 12.42(f) never named it. -/
+def juvenile425 (v : Version) (p : Prior) : Bool :=
+  !p.juvenile || (v.atLeast .v2013b && S425.counts p)
 
 /-- § 12.425(a), from 2011. -/
 def s425aIn (v : Version) (d : Day) (f : Facts) : Bool :=
@@ -1014,10 +1065,12 @@ theorem punishmentIn_current (d : Day) (f : Facts) (h : Dated.listedBy d f = tru
     funext p; simp [Dated.priorForBC, Version.atLeast, Version.rank]
   have hD : Dated.priorForD .v2025 = fun p => p.isOther && !p.juvenile := by
     funext p; simp [Dated.priorForD, Version.atLeast, Version.rank]
+  have hJ : Dated.juvenile425 .v2025 = S425.counts := by
+    funext p; simp [Dated.juvenile425, S425.counts, Version.atLeast, Version.rank]
   simp [punishmentIn, punishment, base, Dated.eIn, Dated.c3In, Dated.c4In, Dated.c2In,
     Dated.d2In, Dated.dIn, Dated.c1In, Dated.bIn, Dated.aIn, Dated.a2In, Dated.a1In,
     Dated.s425aIn, Dated.s425bIn, Dated.s425cIn, Dated.s35c, Dated.s35a, Dated.reachIn,
-    Dated.juvenile425,
+    hJ,
     Version.atLeast, Version.rank, h35, hOnce, hA, hB, hC, hD, hFA, hBC,
     S42.e, S42.c3, S42.c4, S42.c2, S42.d, S42.c1, S42.b, S42.a, S42.reach, S42.priorFelony,
     S425.a, S425.b, S425.c, S35.c, S35.a]
@@ -1097,17 +1150,34 @@ theorem hb3384_enhanced_state_jail :
       punishmentOn (date 2011 9 1) f = some (.forGrade .second) := by
   decide
 
-/-- **S.B. 511 (2013): § 12.425 counts juvenile adjudications.** A state jail
-felony with two juvenile adjudications for state jail felonies: a state jail
-felony from 2011 to 30 November 2013, third degree from 1 December 2013. Before
-2011 former (a)(1) counted them through (f). -/
+/-- **S.B. 511 (2013): § 12.425 counts juvenile adjudications, for conduct from
+1 December 2013.** A state jail felony with two juvenile adjudications for state
+jail felonies. Before 2011 former (a)(1) counted them through (f). From 2011
+they did not count. S.B. 511 made them count from 1 December 2013, but not one
+for earlier conduct, however late the offense on trial. -/
 theorem sb511_juveniles_under_12_425 :
-    let f : Facts :=
+    let js (conduct : Day) : Facts :=
       { grade := .stateJail, priors :=
-          [{ kind := .stateJail, juvenile := true }, { kind := .stateJail, juvenile := true }] }
-    punishmentOn (date 2011 8 31) f = some (.forGrade .third) ∧
-      punishmentOn (date 2013 11 30) f = some (.forGrade .stateJail) ∧
-      punishmentOn (date 2013 12 1) f = some (.forGrade .third) := by
+          [{ kind := .stateJail, juvenile := true, conductDay := conduct },
+           { kind := .stateJail, juvenile := true, conductDay := conduct }] }
+    punishmentOn (date 2011 8 31) (js (date 2005 6 1)) = some (.forGrade .third) ∧
+      punishmentOn (date 2011 9 1) (js (date 2005 6 1)) = some (.forGrade .stateJail) ∧
+      punishmentOn (date 2014 6 1) (js (date 2005 6 1)) = some (.forGrade .stateJail) ∧
+      punishment (js (date 2005 6 1)) = .forGrade .stateJail ∧
+      punishmentOn (date 2016 6 1) (js (date 2013 11 30)) = some (.forGrade .stateJail) ∧
+      punishmentOn (date 2016 6 1) (js (date 2013 12 1)) = some (.forGrade .third) ∧
+      punishment (js (date 2013 12 1)) = .forGrade .third := by
+  decide
+
+/-- **Former (e) did not bar a juvenile adjudication for state jail felony
+conduct** from (b) or (c)(1): it was never "punished under Section 12.35(a)".
+The chosen reading of the words (`Dated.priorForBC`). -/
+theorem juvenile_state_jail_under_former_e :
+    let f (g : Grade) : Facts := { grade := g, priors := [{ kind := .stateJail, juvenile := true }] }
+    punishmentOn (date 1995 12 31) (f .second) = some (.forGrade .second) ∧
+      punishmentOn (date 2000 1 1) (f .second) = some (.forGrade .first) ∧
+      punishmentOn (date 2000 1 1) (f .first) = some (.lifeOrTerm 15) ∧
+      punishmentOn (date 2011 9 1) (f .second) = some (.forGrade .second) := by
   decide
 
 /-- **S.B. 1610 (2025) added (e).** A third degree felony by a civilly committed
@@ -1248,6 +1318,28 @@ def enhancedStateJailUnderFormerE : OpenQuestion where
   assumed := "Yes, by the words \"punished under\" (`Dated.priorForBC`). *Campbell* and \
     *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e)."
 
+/-- `S425.counts`, `Dated.juvenile425`; `sb511_juveniles_under_12_425`. -/
+def juvenileConductUnder425 : OpenQuestion where
+  sections := [(.FA, "51.13"), (.PE, "12.425")]
+  question := "S.B. 511 (83R) added \"or Section 12.425\" to Family Code § 51.13(d) and, by its \
+    § 12, applies \"only to conduct that occurs on or after\" 1 December 2013. Is that the \
+    juvenile's delinquent conduct, so that an adjudication for earlier conduct never counts under \
+    § 12.425, or the conduct on trial? § 51.13(d) as it now reads puts the December 2013 date \
+    only beside commitments under § 54.04011."
+  assumed := "The juvenile's conduct, whichever the commitment (`S425.counts`): an adjudication \
+    for earlier conduct does not count under § 12.425, however late the offense on trial."
+
+/-- `Dated.priorForBC`; `juvenile_state_jail_under_former_e`. -/
+def juvenileStateJailUnderFormerE : OpenQuestion where
+  sections := [(.PE, "12.42")]
+  question := "Former § 12.42(f) made a juvenile adjudication with commitment a final felony \
+    conviction for (a), (b), (c) (from 2003 only (c)(1)) and (e), and former (e) (1996–2011) \
+    barred from (b), (c) and (d) \"a previous conviction for a state jail felony punished under \
+    Section 12.35(a)\". Did the bar take in an adjudication for state jail felony conduct, which \
+    was never punished under § 12.35(a)?"
+  assumed := "No, by the words \"punished under\" (`Dated.priorForBC`): it counts under (b) and \
+    (c)(1)."
+
 /-- `oneUse`, and through it `S42.priorFelony`, `S42.d`, `S425` and the dated rules. -/
 def oneConvictionTwoUses : OpenQuestion where
   sections := [(.PE, "12.42"), (.PE, "12.425"), (.PE, "12.35"), (.PE, "12.46")]
@@ -1288,6 +1380,8 @@ theorem c2OverStateJail_settled : Settled c2OverStateJail := sorry
 theorem capitalFelonyOnTrial_settled : Settled capitalFelonyOnTrial := sorry
 theorem ownMinimumSurvives_settled : Settled ownMinimumSurvives := sorry
 theorem enhancedStateJailUnderFormerE_settled : Settled enhancedStateJailUnderFormerE := sorry
+theorem juvenileConductUnder425_settled : Settled juvenileConductUnder425 := sorry
+theorem juvenileStateJailUnderFormerE_settled : Settled juvenileStateJailUnderFormerE := sorry
 
 end CaseLaw
 

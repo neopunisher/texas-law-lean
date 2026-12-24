@@ -20,10 +20,12 @@ what the Court of Criminal Appeals may review, and added (l-1). The standard of
 art. 11.07 § 4(a)(1); art. 46.05(a), (e), (f), (h), (l) and (l-1).
 
 **Not modelled.** Whether evidence is "scientific"; the Rules of Evidence; the
-gates of arts. 11.071 § 5 and 11.072 § 9 (the same shape as 11.07); the
-actual-innocence route of 11.07 § 4(a)(2); art. 46.05(b)–(d), (i), (j), (m), (n);
-what due process requires of the hearing (*Ford v. Wainwright*, *Panetti v.
-Quarterman*), which no Texas text states. This is a reading aid, not legal advice.
+gates of arts. 11.071 § 5 and 11.072 § 9 (§ 9 has the shape of 11.07 § 4 without
+an actual-innocence route; § 5 differs in reaching any application "filed after
+filing an initial application", disposed of or not); the actual-innocence route
+of 11.07 § 4(a)(2); art. 46.05(b)–(d), (i), (j), (m), (n); what due process
+requires of the hearing (*Ford v. Wainwright*, *Panetti v. Quarterman*), which
+no Texas text states. This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.CR.NewScienceAndCompetency
@@ -57,9 +59,14 @@ structure Application where
   currentlyAvailable : Bool := true
   /-- What has changed behind the evidence, and the day of each change. -/
   changes : List (Change × Day) := []
-  /-- The evidence could not have been had with reasonable diligence for a reason
-  other than a change (d) speaks of. A finding of fact. -/
+  /-- The evidence could not have been had with reasonable diligence before or
+  during trial, for a reason other than a change (d) speaks of. A finding of
+  fact. -/
   otherwiseNotAscertainable : Bool := false
+  /-- If so, the first day on which reasonable diligence would have turned it up
+  all the same; `none` if no such day had come. Read only with
+  `otherwiseNotAscertainable`. -/
+  otherwiseAscertainableFrom : Option Day := none
   /-- The day of trial. -/
   trial : Day
   /-- (b)(1)(B): admissible under the Rules of Evidence at a trial held on the
@@ -70,6 +77,12 @@ structure Application where
   findsWouldNotHaveBeenConvicted : Bool
   /-- The day an earlier application on the same conviction was filed, if one was. -/
   previousFiled : Option Day := none
+  /-- When this application was filed there had been no "final disposition of an
+  initial application challenging the same conviction" (art. 11.07 § 4(a); art.
+  11.072 § 9(a) says "of an initial application under this article"). Art.
+  11.071 § 5 asks no such thing, so this stays `false` for a death-penalty
+  application. -/
+  initialStillPending : Bool := false
   deriving DecidableEq, Repr
 
 /-! ## 2. Art. 11.073: which text -/
@@ -115,10 +128,13 @@ def changedSince (v : Version) (r : Reading) (p : Application) (since : Day) : B
   p.changes.any fun (c, on) => counts v r c && since < on
 
 /-- Not ascertainable through reasonable diligence on or before `d`: a change
-(d) names came later, or some other reason. (d) says only that the court "shall
-consider" such a change; treating it as enough is what *Robbins* did. -/
+(d) names came later, or some other reason still held on `d`. (d) says only that
+the court "shall consider" such a change; treating it as enough is what *Robbins*
+did. (b)(1)(A) asks this of the trial and (c) of an earlier filing, and the
+answers may differ. -/
 def notAscertainableBy (v : Version) (r : Reading) (p : Application) (d : Day) : Bool :=
-  changedSince v r p d || p.otherwiseNotAscertainable
+  changedSince v r p d
+    || (p.otherwiseNotAscertainable && p.otherwiseAscertainableFrom.all fun from_ => d < from_)
 
 /-- (b)(1)(A): currently available, and not available at trial because not
 ascertainable "before the date of or during the convicted person's trial". The
@@ -144,11 +160,13 @@ Criminal Appeals held art. 11.073 itself to be a new legal basis for one whose
 earlier application was filed before it took effect. -/
 def newLegalBasis (previous : Day) : Bool := previous < date 2013 9 1
 
-/-- May a subsequent application be considered? An original one always may. -/
+/-- May the application be considered? Art. 11.07 § 4(a) bars only one "filed
+after final disposition of an initial application"; an original one, or one
+filed while the initial application is still pending, is not barred by it. -/
 def mayBeConsidered (v : Version) (r : Reading) (p : Application) : Bool :=
   match p.previousFiled with
   | none => true
-  | some d => c v r p d || newLegalBasis d
+  | some d => p.initialStillPending || c v r p d || newLegalBasis d
 
 /-- (b) under a given version and reading. -/
 def reliefIn (p : Application) (v : Version) (r : Reading) : Bool :=
@@ -325,6 +343,27 @@ theorem two_dates_two_answers :
         previousFiled := some (date 2007 6 4) }
     changedSince .v2013 .individual p p.trial = true ∧
     changedSince .v2013 .individual p (date 2007 6 4) = false := by decide
+
+/-- (b)(1)(A) and (c) ask about different days. Evidence that could not be had
+at the 2000 trial, but could with diligence from 2005, meets (b)(1)(A) and yet
+could have been presented in an application filed in 2014, so no relief. -/
+example :
+    let p : Application :=
+      { filed := date 2016 1 1, contradictsStateScience := true,
+        otherwiseNotAscertainable := true, otherwiseAscertainableFrom := some (date 2005 1 1),
+        trial := date 2000 1 1, admissibleOnFilingDate := true,
+        findsWouldNotHaveBeenConvicted := true, previousFiled := some (date 2014 1 1) }
+    b1A .v2015 .individual p = true ∧ c .v2015 .individual p (date 2014 1 1) = false ∧
+      relief p = false := by decide
+
+/-- The § 4(a) bar waits for final disposition of the initial application. -/
+example :
+    let p : Application :=
+      { filed := date 2016 1 1, contradictsStateScience := true,
+        changes := [(.method, date 2010 1 1)], trial := date 2000 1 1,
+        admissibleOnFilingDate := true, findsWouldNotHaveBeenConvicted := true,
+        previousFiled := some (date 2015 1 1) }
+    relief p = false ∧ relief { p with initialStillPending := true } = true := by decide
 
 /-- **"Does not understand (1) … and (2)"** read two ways: one who knows that the
 execution is coming but not why is incompetent if either failure suffices, and

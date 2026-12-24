@@ -8,8 +8,10 @@ passes: the facts the sections ask about, the text clause by clause, and what
 follows from it.
 
 Modelled: the 45-day (nonelectronic) and 30-day (electronic) deadline of
-§ 1301.103, moved by an attachment request to the treating provider under
-§ 1301.1054(a)–(b) (a request to anyone else, § 1301.1054(d), moves nothing); the late
+§ 1301.103, moved by an attachment request to the treating provider that meets
+§ 1301.1054(a)'s terms, under (b) (a request to anyone else, § 1301.1054(d), moves
+nothing); Government Code § 311.014(b), which carries the last day of those periods
+past a weekend or holiday, when the day of receipt is given (`Claim.received`); the late
 payment penalties of § 1301.137(a)–(c), the underpayment penalties of (d)–(g),
 the two excuses of (h), (i), the split of the penalty under (l), and the
 two-percent trigger and $1,000 daily cap of (k).
@@ -34,7 +36,8 @@ Not modelled: what makes a claim clean (§ 1301.131); when a claim is received
 (§ 1301.1021); pharmacy claims (§ 1301.104), which set payment periods after
 adjudication rather than a determination deadline; audited claims
 (§§ 1301.105–1301.1052); the written notices of § 1301.103(1)–(3) beyond the
-deadline; § 311.014(b) (a period ending on a weekend or legal holiday); a claim
+deadline; § 311.014(b) for the days of (h)(2) and for the edges of the windows of
+§ 1301.137(b), (c), (e) and (f), which are counted from the determination date; a claim
 never paid; (j) (the explanation of payment statement); the administrative
 penalty process of chapter 84. This is a reading aid, not legal advice.
 -/
@@ -63,6 +66,15 @@ structure Attachment where
   went to "a person other than the preferred provider who submitted the claim",
   § 1301.1054(d) applies: "The insurer may not withhold payment pending receipt". -/
   toTreatingProvider : Bool := true
+  /-- § 1301.1054(a): the attachment requested "is relevant and necessary for
+  clarification of the claim". -/
+  relevantAndNecessary : Bool := true
+  /-- § 1301.1054(a): the request does "describe with specificity the clinical
+  information requested". -/
+  describesWithSpecificity : Bool := true
+  /-- § 1301.1054(a): the request does "relate only to information the insurer can
+  demonstrate is specific to the claim or the claim's related episode of care". -/
+  claimSpecificOnly : Bool := true
   deriving DecidableEq, Repr
 
 /-- The clean claim. -/
@@ -77,6 +89,11 @@ structure Claim where
   attachment : Option Attachment := none
   /-- § 1301.137(k), (l): institutional provider or not. -/
   provider : Provider := .other
+  /-- Government Code § 311.014(b): the calendar day the insurer received the clean
+  claim, day `0`. `none`: every period is left at its stated count of days. -/
+  received : Option Day := none
+  /-- § 311.014(b): the days that are a "legal holiday". -/
+  holidays : List Day := []
   deriving DecidableEq, Repr
 
 /-- When the money came. -/
@@ -134,10 +151,29 @@ def s103 : Format → Nat
   | .nonelectronic => 45
   | .electronic => 30
 
-/-- § 1301.1054(a): a request to "a treating preferred provider", made "not
-later than the 30th calendar day after the date the insurer receives a clean
-claim". A request under (d) is not one; (d) forbids withholding payment for it. -/
-def s1054a (r : Attachment) : Bool := r.toTreatingProvider && r.requestedOn ≤ 30
+/-- Government Code § 311.014(b), applied by Insurance Code § 30.002: "If the last
+day of any period is a Saturday, Sunday, or legal holiday, the period is extended
+to include the next day that is not" one of those. The last day, counted from
+receipt, of a period stated to end on day `n`; `n` itself if the day of receipt is
+not given. -/
+def s311014b (c : Claim) (n : Nat) : Nat :=
+  match c.received with
+  | none => n
+  | some r =>
+    daysBetween r ((r.plus n).rollPast fun d => isWeekend d || c.holidays.contains d)
+
+/-- § 1301.1054(a): a request to "a treating preferred provider" for an attachment
+"relevant and necessary for clarification of the claim", which must "describe with
+specificity the clinical information requested and relate only to" claim-specific
+information, made "not later than the 30th calendar day after the date the insurer
+receives a clean claim" (`last` is that day, after § 311.014(b)). **A choice:**
+§ 311.014(b) reaches this 30th "calendar day" too; see
+`CaseLaw.determinationDateOnAWeekend`. **A choice:** a
+request that does not meet these terms is not one "under Subsection (a)". A request
+under (d) is not one; (d) forbids withholding payment for it. -/
+def s1054a (r : Attachment) (last : Nat := 30) : Bool :=
+  r.toTreatingProvider && r.relevantAndNecessary && r.describesWithSpecificity
+    && r.claimSpecificOnly && r.requestedOn ≤ last
 
 /-- § 1301.1054(b): determine payability "on or before the later of the 15th
 day after the date the insurer receives the requested attachment or the latest
@@ -145,13 +181,16 @@ date ... under Section 1301.103". -/
 def s1054b (f : Format) (r : Attachment) : Nat := max (r.receivedOn + 15) (s103 f)
 
 /-- The day the insurer must determine and pay (§ 1301.103, "Except as provided
-by ... 1301.1054"). **A choice:** a request made after day 30 is not one made
-"under Subsection (a)", so it does not move the deadline. § 1301.1053 says
-investigation and coordination of payment extend nothing. -/
+by ... 1301.1054"). **A choice:** a request made after day 30 (as § 311.014(b)
+extends it) is not one made "under Subsection (a)", so it does not move the deadline. **A choice:** the day to
+which § 311.014(b) extends the period is "the date the insurer is required to make
+a determination", from which § 1301.137 counts; see
+`CaseLaw.determinationDateOnAWeekend`. § 1301.1053 says investigation and
+coordination of payment extend nothing. -/
 def deadline (c : Claim) : Nat :=
-  match c.attachment with
-  | some r => if s1054a r then s1054b c.format r else s103 c.format
-  | none => s103 c.format
+  s311014b c <| match c.attachment with
+    | some r => if s1054a r (s311014b c 30) then s1054b c.format r else s103 c.format
+    | none => s103 c.format
 
 /-- § 1301.137(a)(1), (b)(1): "the difference between the billed charges, as
 submitted on the claim, and the contracted rate". **A choice:** billed charges
@@ -354,9 +393,21 @@ theorem windows_partition (dl t : Nat) :
   simp only [aLate, bWindow, cWindow, Bool.and_eq_true, decide_eq_true_eq]
   omega_cents
 
+/-- § 311.014(b) never shortens a period. -/
+theorem le_s311014b (c : Claim) (n : Nat) : n ≤ s311014b c n := by
+  unfold s311014b
+  split
+  · exact Nat.le_refl _
+  · rename_i r _
+    have := LawCore.Day.le_rollPast
+      (fun d => isWeekend d || c.holidays.contains d) (r.plus n) 31
+    simp only [Day.le_def, Day.plus, daysBetween] at *
+    omega
+
 /-- An attachment request never shortens the § 1301.103 deadline. -/
 theorem attachment_never_shortens (c : Claim) : s103 c.format ≤ deadline c := by
-  unfold deadline s1054b
+  refine Nat.le_trans ?_ (le_s311014b _ _)
+  unfold s1054b
   split
   · split
     · exact Nat.le_max_right _ _
@@ -369,9 +420,10 @@ claim's 45 days. The same request made of someone else (§ 1301.1054(d)) leaves
 the 30-day deadline where it was. -/
 example :
     deadline { format := .electronic, billed := 0, contracted := 0,
-               attachment := some ⟨30, 31, true⟩ } = 46 ∧
+               attachment := some { requestedOn := 30, receivedOn := 31 } } = 46 ∧
     deadline { format := .electronic, billed := 0, contracted := 0,
-               attachment := some ⟨30, 31, false⟩ } = 30 := by decide
+               attachment := some { requestedOn := 30, receivedOn := 31,
+                                    toTreatingProvider := false } } = 30 := by decide
 
 /-- Both caps start to bind at the same point: a billed-over-contracted
 difference of $200,000. Below it neither cap matters; from it on both do. -/
@@ -448,7 +500,7 @@ theorem cliff_at_91 :
     let c : Claim := { billed := 500_000_00, contracted := 100_000_00 }
     latePenalty c ⟨45 + 90, 45 + 90⟩ = 200_000_00 ∧
     latePenalty c ⟨45 + 91, 45 + 91⟩ = 208_975_34 := by
-  simp [latePenalty, tiered, cInterest, interest18, deadline, s103, bWindow, cWindow,
+  simp [latePenalty, tiered, cInterest, interest18, deadline, s311014b, s103, bWindow, cWindow,
     b, b1, b2, diff]
 
 /-- **The text is silent when billed charges are below the contracted rate.**
@@ -476,7 +528,7 @@ theorem l_literal_reading_f_interest :
     cWindow (deadline c) p.paidOn = true ∧
     0 < fInterest c 50_000_00 p ∧
     (lUnderpayment c.provider (e c 50_000_00) (fInterest c 50_000_00 p)).2 = 0 := by
-  simp [lNonpayment, lUnderpayment, cInterest, fInterest, interest18, deadline, s103,
+  simp [lNonpayment, lUnderpayment, cInterest, fInterest, interest18, deadline, s311014b, s103,
     b, b1, b2, e, e1, e2, g, diff, dApplies, cWindow]
 
 /-- (l) moves money between provider and pool; it never changes what the
@@ -531,6 +583,37 @@ example :
     latePenalty c ⟨46, 46⟩ = 1_000_00 ∧ latePenalty c ⟨91, 91⟩ = 2_000_00 ∧
     underPenalty c 500_00 ⟨46, 46⟩ = 500_00 := by decide
 
+/-- A request on day 30 that does not specify the clinical information ("all patient
+records") is not one under (a): the deadline stays day 45, and payment on day 60
+owes the (a) penalty. The same for one not limited to the claim, or not needed to
+clarify it. -/
+example :
+    let r : Attachment := { requestedOn := 30, receivedOn := 60 }
+    let c (r : Attachment) : Claim :=
+      { billed := 3_000_00, contracted := 1_000_00, attachment := some r }
+    deadline (c r) = 75 ∧
+    deadline (c { r with describesWithSpecificity := false }) = 45 ∧
+    deadline (c { r with claimSpecificOnly := false }) = 45 ∧
+    deadline (c { r with relevantAndNecessary := false }) = 45 ∧
+    latePenalty (c { r with describesWithSpecificity := false }) ⟨60, 60⟩ = 1_000_00 := by
+  decide
+
+/-- § 311.014(b): received Wednesday January 8, 2025, day 45 is Saturday February 22,
+so payment on Monday the 24th (day 47) is on time and on day 48 is late. A holiday on
+that Monday carries the date to day 48. -/
+example :
+    let c : Claim :=
+      { billed := 3_000_00, contracted := 1_000_00, received := some (date 2025 1 8) }
+    deadline c = 47 ∧ latePenalty c ⟨47, 47⟩ = 0 ∧ latePenalty c ⟨48, 48⟩ = 1_000_00 ∧
+    deadline { c with holidays := [date 2025 2 24] } = 48 := by decide
+
+/-- § 311.014(b) on the 30 days of § 1301.1054(a) and the 15 of (b): received
+Thursday January 9, 2025, day 30 is a Saturday, so a request on Monday (day 32) is in
+time; the attachment arrives on day 44 and day 59, a Sunday, moves to day 60. -/
+example :
+    deadline { billed := 0, contracted := 0, received := some (date 2025 1 9),
+               attachment := some { requestedOn := 32, receivedOn := 44 } } = 60 := by decide
+
 /-! ### Questions for case law
 
 Each answer above that needed a choice, written as a question the courts
@@ -562,11 +645,24 @@ def twoPercentBase : OpenQuestion where
 /-- `s1054a`, `deadline`, and everything computed from `deadline`. -/
 def lateAttachmentRequest : OpenQuestion where
   sections := [(.IN, "1301.1054"), (.IN, "1301.103")]
-  question := "Does an attachment request made after the 30th day of § 1301.1054(a), or a \
-    request under (d) to someone other than the treating provider, extend the determination \
-    date under § 1301.1054(b)?"
-  assumed := "No: only a timely (a) request to the treating provider moves the deadline \
-    (`s1054a`, `deadline`)."
+  question := "Does an attachment request made after the 30th day of § 1301.1054(a), one \
+    that does not meet (a)'s terms of relevance, necessity and specificity, or a request \
+    under (d) to someone other than the treating provider, extend the determination date \
+    under § 1301.1054(b)?"
+  assumed := "No: only a timely request to the treating provider that meets (a)'s terms \
+    moves the deadline (`s1054a`, `deadline`)."
+
+/-- `s311014b`, `s1054a`, `deadline`, and everything computed from `deadline`. -/
+def determinationDateOnAWeekend : OpenQuestion where
+  sections := [(.IN, "1301.103"), (.IN, "1301.1054"), (.IN, "1301.137"), (.IN, "30.002"),
+    (.GV, "311.014")]
+  question := "When the last day under § 1301.103 or § 1301.1054 is a weekend or legal \
+    holiday, is the day to which Gov't Code § 311.014(b) extends it 'the date the insurer \
+    is required to make a determination', from which § 1301.137's windows and interest \
+    are counted? And does § 311.014(b) likewise extend the '30th calendar day' for an \
+    attachment request under § 1301.1054(a)?"
+  assumed := "Yes to both (`deadline`, when `Claim.received` is given). The case law has \
+    not been searched for this."
 
 /-- `tiered`, `latePenalty`, `underPenalty`. -/
 def penaltiesReplace : OpenQuestion where
@@ -593,6 +689,7 @@ theorem negativeDifference_settled : Settled negativeDifference := sorry
 theorem fInterestRecipient_settled : Settled fInterestRecipient := sorry
 theorem twoPercentBase_settled : Settled twoPercentBase := sorry
 theorem lateAttachmentRequest_settled : Settled lateAttachmentRequest := sorry
+theorem determinationDateOnAWeekend_settled : Settled determinationDateOnAWeekend := sorry
 theorem penaltiesReplace_settled : Settled penaltiesReplace := sorry
 theorem interestStartDate_settled : Settled interestStartDate := sorry
 theorem interestMethod_settled : Settled interestMethod := sorry

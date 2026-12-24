@@ -182,7 +182,7 @@ structure Facts where
   actorKnewDonorUnconsented : Bool := false
 
   /-- The actor was legally married to the other person at the time.
-  § 22.011(e)(1); § 21.11(b-1). Before 1 September 1995 spouses living apart or
+  § 22.011(e)(1), former (g); § 21.11(b-1). Before 1 September 1995 spouses living apart or
   with a divorce or maintenance suit pending did not count (former
   § 22.011(c)(2)): enter `false` for them. -/
   married : Bool := false
@@ -195,6 +195,10 @@ structure Facts where
   which has no age floor, for any child under 17. For an adult actor enter the
   difference (`240`, say), even where the case does not dwell on it. -/
   monthsActorOlder : Nat := 0
+  /-- There was "bodily injury or the threat of bodily injury". Read only for a
+  married actor before 1 September 1994 (former § 22.011(g)): enter it for one,
+  or the dated rule for § 22.011 finds no offense. -/
+  bodilyInjuryOrThreat : Bool := false
   /-- The actor believed the child was 17 or older. -/
   actorBelievedVictimAdult : Bool := false
   /-- Actor and other person are of the same sex. § 21.11(b)(1) -/
@@ -404,11 +408,25 @@ def s22011f1 (x : Facts) : Bool := bigamyProhibited x || x.kin != .none
 (b)(12) is what is missing (`CaseLaw.stateJailReach`). -/
 def s22011f2 (x : Facts) : Bool := s22011a1 x && s22011b12 x && !withoutConsentOtherThan12 x
 
-/-- The grade under § 22.011(f); `none` if no offense. -/
+/-- An offense under (a)(2): the conduct, with no defense of (d) or (e) to it. -/
+def s22011a2Stands (x : Facts) : Bool := s22011a2 x && !(s22011d x || s22011e1 x || s22011e2 x)
+
+/-- The grade under § 22.011(f); `none` if no offense. The state jail grade of
+(f)(2) is for an offense "committed under Subsection (a)(1)": it is lost where an
+offense under (a)(2) is also made out, not where (a)(2) conduct is answered by a
+defense.
+**A choice:** one act can be both an (a)(1) offense that lacks only the consent
+of (b)(12) and an (a)(2) offense with no defense to it. (f)(2) reaches the first
+and the general second degree grade the second; the text does not say which
+governs. This computes second degree
+(`CaseLaw.stateJailBothSubsections`).
+**A choice:** (f)(1) and (f)(2) both reach a (b)(12)-only offense against a
+patient within § 25.01 or § 25.02; this computes first degree
+(`CaseLaw.firstDegreeOrStateJail`). -/
 def grade22011 (x : Facts) : Option Grade :=
   if !sexualAssault x then none
   else if s22011f1 x then some .first
-  else if s22011f2 x && !s22011a2 x then some .stateJail
+  else if s22011f2 x && !s22011a2Stands x then some .stateJail
   else some .second
 
 /-! ## 3. § 22.021: aggravated sexual assault -/
@@ -534,6 +552,27 @@ example : grade22011 { penetratedSexualOrgan := true, unconsciousOrUnableToResis
 -- Sex with a child by an actor married to someone else: first degree (*Arteaga*).
 example : grade22011 { victimAge := 15, penetratedSexualOrgan := true,
                        actorMarriedToAnother := true } = some .first := by decide
+-- (b)(12) alone, a child of 16, medical care with no genital contact: (d) answers (a)(2), so
+-- the offense left is under (a)(1), a state jail felony. With genital contact, second degree.
+example :
+    let x : Facts := { victimAge := 16, penetratedSexualOrgan := true, role := .healthCareProvider,
+                       unconsentedDonorMaterial := true, actorKnewDonorUnconsented := true,
+                       medicalCare := true, monthsActorOlder := 300 }
+    grade22011 x = some .stateJail ∧
+    grade22011 { x with genitalContactDuringCare := true } = some .second := by decide
+-- The same act on a child of 16 with no medical care is within (f)(2) under (a)(1) and is also
+-- an (a)(2) offense; computed as second degree (`CaseLaw.stateJailBothSubsections`).
+example :
+    let x : Facts := { victimAge := 16, penetratedSexualOrgan := true, role := .healthCareProvider,
+                       unconsentedDonorMaterial := true, actorKnewDonorUnconsented := true,
+                       monthsActorOlder := 300 }
+    s22011f2 x = true ∧ s22011a2Stands x = true ∧ grade22011 x = some .second := by decide
+-- Both (f)(1) and (f)(2): the provider's sister. Computed as first degree
+-- (`CaseLaw.firstDegreeOrStateJail`).
+example :
+    let x : Facts := { penetratedSexualOrgan := true, role := .healthCareProvider, kin := .sibling,
+                       unconsentedDonorMaterial := true, actorKnewDonorUnconsented := true }
+    s22011f1 x = true ∧ s22011f2 x = true ∧ grade22011 x = some .first := by decide
 -- A five-year-old: 25 years at least. A twelve-year-old with no (a)(2)(A) manner: 5.
 example : minYears22021 { victimAge := 5, penetratedAnus := true } = some 25 ∧
     minYears22021 { victimAge := 12, penetratedAnus := true } = some 5 := by decide
@@ -661,23 +700,43 @@ def ageDefense22011On (d : Day) (x : Facts) : Option Bool :=
      some (decide (d < date 2005 9 1) || !bigamyProhibited x),
      some (decide (d < date 2019 9 1) || x.kin == .none)]
 
+/-- An offense under (a)(2) on day `d`: the conduct, with no defense to it. -/
+def s22011a2StandsOn (d : Day) (x : Facts) : Option Bool :=
+  allOf [s22011a2On d x,
+    (anyOf [some (medicalOn d x), some (promiscuityOn d x), some x.married,
+       ageDefense22011On d x]).map (!·)]
+
+/-- Former § 22.011(g), struck from 1 September 1994 (73R S.B. 1067): "A
+prosecution against a spouse under this section requires a showing of bodily
+injury or the threat of bodily injury." Is such a showing missing? "This section"
+is § 22.011: `offense22021On` does not read it. -/
+def spouseBarOn (d : Day) (x : Facts) : Bool :=
+  decide (d < date 1994 9 1) && x.married && !x.bodilyInjuryOrThreat
+
 /-- **Sexual assault on day `d`.** Before 1 September 2009 a spouse was not a
-"child"; from then marriage is a defense: the result is the same. -/
+"child"; from then marriage is a defense: the result is the same. Before 1
+September 1994 a spouse was prosecuted only on a showing of bodily injury or its
+threat (`spouseBarOn`). -/
 def offense22011On (d : Day) (x : Facts) : Option Bool :=
-  if d < date 1991 9 1 then none else
-  anyOf
-    [s22011a1On d x,
-     allOf [s22011a2On d x,
-       (anyOf [some (medicalOn d x), some (promiscuityOn d x), some x.married,
-          ageDefense22011On d x]).map (!·)]]
+  if d < date 1991 9 1 then none
+  else if spouseBarOn d x then some false
+  else anyOf [s22011a1On d x, s22011a2StandsOn d x]
+
+/-- (f)(2) on day `d`: an (a)(1) offense that is without consent by (b)(12) and no
+other circumstance in the list then in force (`CaseLaw.stateJailReach`). -/
+def s22011f2On (d : Day) (x : Facts) : Bool :=
+  s22011a1On d x == some true && s22011b12 x &&
+    withoutConsentOn d { x with unconsentedDonorMaterial := false } == some false
 
 /-- The grade on day `d`: first degree within § 25.01 from 2005, within § 25.02
-from 2019; state jail for (b)(12) alone from 2019; otherwise second. -/
+from 2019; state jail for (b)(12) alone from 2019, unless an offense under (a)(2)
+is also made out (`CaseLaw.stateJailBothSubsections`); otherwise second. -/
 def grade22011On (d : Day) (x : Facts) : Option Grade :=
   if offense22011On d x != some true then none
   else if (date 2005 9 1 ≤ d && bigamyProhibited x) || (date 2019 9 1 ≤ d && x.kin != .none) then
     some .first
-  else if date 2019 9 1 ≤ d && s22011f2 x && !s22011a2 x then some .stateJail
+  else if date 2019 9 1 ≤ d && s22011f2On d x && s22011a2StandsOn d x != some true then
+    some .stateJail
   else some .second
 
 /-- (a)(2)(A)(vi) on day `d`: absent before 1995; rohypnol, GHB and ketamine by
@@ -747,7 +806,17 @@ before 27 August 1979 a breast counted only if "of a female 10 years or older"
 (*Victory*). The amendment effective that day (Acts 1979, ch. 168) made it the
 breast "of another person", of any age and either sex (the words as quoted in
 *Arroyo v. State*). A child touching the actor with no touching of the child's own
-parts is not decided before 2001 (`CaseLaw.childTouchesActorBefore2001`). -/
+parts is not decided before 2001 (`CaseLaw.childTouchesActorBefore2001`).
+
+A touching the actor caused the child to do is "causes the child to engage in
+sexual contact", words § 21.11(a)(1) did not have before 1 September 2001. It
+read "engages in sexual contact with the child" alone: so 73R S.B. 1067 sets it
+out from 1 September 1994, and so *Deason v. State* (1990) quotes it before then.
+**A choice:** Acts 1999, ch. 1415, § 23 also amended § 21.11 and is not held. For
+1 September 1999 to 31 August 2001 this rests on *Pizzo*, which quotes those
+words as in effect on 21 June 2001 (its concurrence: as the words before the 2001
+amendment). The quotation is in the 1994 wording ("he"), so it could be of text
+the 1999 act had replaced (`CaseLaw.causedContactText1999`). -/
 def sexualContactOn (d : Day) (x : Facts) : Option Bool :=
   if !x.intentToArouse then some false
   else if date 2001 9 1 ≤ d then some (s2111c x)
@@ -830,6 +899,32 @@ example :
                        touchingByChild := true, monthsActorOlder := 300 }
     offense2111On (date 2001 8 31) x = some false ∧ offense2111On (date 2001 9 1) x = some true := by
   decide
+/-- A husband who has sex with his unconscious wife: before 1 September 1994 no
+prosecution under § 22.011 without bodily injury or the threat of it. -/
+example :
+    let x : Facts := { married := true, penetratedSexualOrgan := true,
+                       unconsciousOrUnableToResist := true, actorKnewUnableToResist := true }
+    offense22011On (date 1994 8 31) x = some false ∧
+    offense22011On (date 1994 8 31) { x with bodilyInjuryOrThreat := true } = some true ∧
+    offense22011On (date 1994 9 1) x = some true := by
+  decide
+/-- (b)(12) is "alone" by the list in force that day. In 2020 a secretly drugged
+patient was also without consent under the former (b)(6) (second degree), and
+intoxication was not yet a circumstance (state jail). -/
+example :
+    let x : Facts := { penetratedSexualOrgan := true, role := .healthCareProvider,
+                       unconsentedDonorMaterial := true, actorKnewDonorUnconsented := true }
+    grade22011On (date 2020 1 1) { x with secretlyDruggedByActor := true } = some .second ∧
+    grade22011On (date 2020 1 1)
+      { x with intoxicatedPastConsenting := true, actorKnewIntoxicated := true } = some .stateJail ∧
+    grade22011On (date 2025 9 1)
+      { x with intoxicatedPastConsenting := true, actorKnewIntoxicated := true } = some .second := by
+  decide
+/-- The medical care defense leaves only the (a)(1) offense by (b)(12): state jail. -/
+example : grade22011On (date 2025 9 1)
+    { victimAge := 16, penetratedSexualOrgan := true, role := .healthCareProvider,
+      unconsentedDonorMaterial := true, actorKnewDonorUnconsented := true, medicalCare := true,
+      monthsActorOlder := 300 } = some .stateJail := by decide
 /-- The breast of a boy: not sexual contact until 27 August 1979; then third
 degree, and second from 1 September 1981. -/
 example :
@@ -945,8 +1040,9 @@ theorem offense22011_current (x : Facts) :
     simp [s22011e2, h94, h05, h19, Bool.and_assoc, Bool.and_left_comm]
   have med : medicalOn (date 2025 9 1) x = s22011d x := by simp [medicalOn, s22011d, h94]
   have prom : promiscuityOn (date 2025 9 1) x = false := by simp [promiscuityOn, h94]
-  unfold offense22011On
-  rw [ite_eq_right hb, a1, a2, age, med, prom]
+  have bar : ¬ spouseBarOn (date 2025 9 1) x = true := by simp [spouseBarOn, h94]
+  unfold offense22011On s22011a2StandsOn
+  rw [ite_eq_right hb, ite_eq_right bar, a1, a2, age, med, prom]
   cases h1 : s22011a1 x <;> cases h2 : s22011a2 x <;> cases hd : s22011d x <;>
     cases hm : x.married <;> cases he : s22011e2 x <;>
     simp [sexualAssault, s22011e1, anyOf, allOf, h1, h2, hd, hm, he]
@@ -1060,6 +1156,22 @@ def stateJailReach : OpenQuestion where
 
 theorem stateJailReach_settled : Settled stateJailReach := sorry
 
+/-- `grade22011` and `grade22011On` depend on this. -/
+def stateJailBothSubsections : OpenQuestion where
+  sections := [(.PE, "22.011")]
+  question := "§ 22.011(f)(2) makes an offense a state jail felony if it \"is committed under Subsection (a)(1)\" and express consent under (b)(12) is missing. Is it still a state jail felony when the same act is also an offense under (a)(2)?"
+  assumed := "No: it is a felony of the second degree."
+
+theorem stateJailBothSubsections_settled : Settled stateJailBothSubsections := sorry
+
+/-- `grade22011` and `grade22011On` depend on this. -/
+def firstDegreeOrStateJail : OpenQuestion where
+  sections := [(.PE, "22.011")]
+  question := "§ 22.011(f)(1) makes an offense a first degree felony if the victim was within § 25.01 or § 25.02, and (f)(2) makes it a state jail felony if express consent under (b)(12) is missing. Which governs when both do?"
+  assumed := "(f)(1): it is a felony of the first degree."
+
+theorem firstDegreeOrStateJail_settled : Settled firstDegreeOrStateJail := sorry
+
 def throughClothingBefore2001 : OpenQuestion where
   sections := [(.PE, "21.01"), (.PE, "21.11")]
   question := "Did \"any touching\" in former § 21.01(2) include touching through clothing?"
@@ -1073,6 +1185,14 @@ def childTouchesActorBefore2001 : OpenQuestion where
   assumed := "The dated rules do not decide it (`none`)."
 
 theorem childTouchesActorBefore2001_settled : Settled childTouchesActorBefore2001 := sorry
+
+/-- `sexualContactOn`, and so `offense2111On` and `grade2111On`, depend on this. -/
+def causedContactText1999 : OpenQuestion where
+  sections := [(.PE, "21.11")]
+  question := "Acts 1999, 76th Leg., ch. 1415, § 23 amended § 21.11. From 1 September 1999 to 31 August 2001, did Subsection (a)(1) still read \"engages in sexual contact with the child\", with no words reaching an actor who caused a child to touch the child's own body?"
+  assumed := "Yes, as Pizzo v. State quotes it: there is no offense by contact."
+
+theorem causedContactText1999_settled : Settled causedContactText1999 := sorry
 
 end CaseLaw
 

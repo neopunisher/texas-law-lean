@@ -32,7 +32,8 @@ inductive Effect where
   | right
   | prohibition
   | negatesRight
-  | negatesDuty
+  /-- (7): "negates a duty or condition precedent". -/
+  | negatesDutyOrCondition
   deriving DecidableEq, Repr
 
 /-- § 311.016(1)-(7). -/
@@ -43,7 +44,7 @@ def defaultEffect : Word → Effect
   | .isEntitledTo => .right
   | .mayNot => .prohibition
   | .isNotEntitledTo => .negatesRight
-  | .isNotRequiredTo => .negatesDuty
+  | .isNotRequiredTo => .negatesDutyOrCondition
 
 /-- A word as a statute uses it. -/
 structure Use where
@@ -55,6 +56,17 @@ structure Use where
 
 /-- § 311.016, lead-in and (1)-(7). -/
 def effect (u : Use) : Effect := u.otherwise.getD (defaultEffect u.word)
+
+/-- What a negating effect can negate: (6) "negates a right"; (7) "negates a
+duty or condition precedent". Empty for an effect that negates nothing. -/
+def Effect.negates : Effect → List Effect
+  | .negatesRight => [.right]
+  | .negatesDutyOrCondition => [.duty, .conditionPrecedent]
+  | _ => []
+
+-- "Is not required to" reaches a condition precedent as well as a duty.
+#guard (effect { word := .isNotRequiredTo }).negates == [.duty, .conditionPrecedent]
+#guard (effect { word := .isNotEntitledTo }).negates == [.right]
 
 /-- The L4 modal an effect corresponds to
 (<https://legalese.com/l4/reference/regulative/PARTY>): a duty is `MUST`, a

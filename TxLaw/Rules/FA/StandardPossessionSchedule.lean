@@ -43,11 +43,22 @@ What follows from the text, proved below:
   displacing only the exchange-place terms of § 153.316, so the timeliness rule
   of § 153.316(8) still applies; the choice changes outcomes (`c_notice_choice`).
 
+Written notice. § 153.316(8) makes any written notice timely if received or
+postmarked by the time it is due. Every `noticeDay` and `notice` below is the
+day the notice counts as given under that rule, which `s316_8_day` computes from
+the day received and the postmark (`s316_8_day_spec`). `s312_c` and
+`s313_1_election` take the day received and the postmark themselves.
+
+"by April 1" and "by April 15". **A choice:** the named day is not carried past a
+weekend or holiday; Gov't Code § 311.014(b) extends "the last day of any
+period", and "by April 15" names a date (`april_deadlines_2028_two_answers`).
+
 Not modelled: § 153.311 (mutual agreement); the holiday periods of § 153.314
 except the Father's Day window used by § 153.312(b)(4) and § 153.313(5); the
 holiday extensions of § 153.315; the alternative times of §§ 153.317 and
 153.3171; how distance is measured (the text does not say); the general terms
-of § 153.316 except (8); which conservator has the child at a given hour when
+of § 153.316 except (8) and the designated adult of (6) (part of the facts
+`pickUpAndReturn` takes); which conservator has the child at a given hour when
 periods conflict (the "supersede" clause of § 153.312(b)); the court's
 best-interest finding beyond a yes/no input; the holiday periods that can displace
 an "otherwise scheduled" weekend. § 153.313 itself grants no Thursday period.
@@ -167,6 +178,31 @@ weekends a month can give under each option. -/
 def s313_1_weekends (monthly : Bool) (m : Month) : Nat :=
   if monthly then 1 else (s312_a1 m).length
 
+/-! ### Written notice -/
+
+/-- § 153.316(8): written notice "shall be deemed to have been timely made if
+received or, if applicable, postmarked before or at the time that notice is due". -/
+def s316_8 (received : Day) (postmarked : Option Day) (due : Day) : Bool :=
+  received ≤ due || postmarked.any (· ≤ due)
+
+/-- § 153.316(8): the day a written notice counts as given, the postmark day
+when that is earlier than the day received. This is what the `noticeDay` and
+`notice` arguments below take. A telephonic notice (§ 153.313(1)) has no
+postmark. -/
+def s316_8_day (received : Day) (postmarked : Option Day) : Day :=
+  postmarked.elim received received.earlier
+
+/-- Comparing `s316_8_day` with a due day is the test of § 153.316(8). -/
+theorem s316_8_day_spec (received : Day) (postmarked : Option Day) (due : Day) :
+    s316_8 received postmarked due = decide (s316_8_day received postmarked ≤ due) := by
+  cases postmarked with
+  | none => exact Bool.or_false _
+  | some p =>
+    rw [Bool.eq_iff_iff]
+    simp only [s316_8, s316_8_day, Option.any_some, Option.elim_some, Bool.or_eq_true,
+      decide_eq_true_eq, Day.le_def, Day.earlier_n]
+    omega
+
 /-- § 153.313(1): the possessory conservator "gives the managing conservator
 14 days' written or telephonic notice preceding a designated weekend".
 **A choice:** the 14 days are counted to the day school recesses for that
@@ -177,9 +213,13 @@ def s313_1_notice (noticeDay recessDay : Day) : Bool := noticeDay.plus 14 ≤ re
 /-- § 153.313(1): the election of the alternative is "by written notice given to
 the managing conservator within 90 days after the parties begin to reside more
 than 100 miles apart". **A choice:** "within 90 days after" is read as on or
-after the day they begin to reside apart and no later than 90 days after it. -/
-def s313_1_election (movedApart electionDay : Day) : Bool :=
-  movedApart ≤ electionDay && electionDay ≤ movedApart.plus 90
+after the day they begin to reside apart and no later than 90 days after it.
+**A choice:** the opening of that window is tested on the day the notice is
+received, and its close by § 153.316(8) (`s316_8`), which only helps the sender:
+a notice mailed before the parties move apart and received after they do is not
+made early by its postmark. -/
+def s313_1_election (movedApart received : Day) (postmarked : Option Day := none) : Bool :=
+  movedApart ≤ received && s316_8 received postmarked (movedApart.plus 90)
 
 /-! ### Spring break -/
 
@@ -231,15 +271,25 @@ def s313_3A (s : Summer) (e : Election) : Bool := extendedOk 42 s e
 June 15 and ending at 6 p.m. on July 27". -/
 def s313_3B (y : Nat) : Period := ⟨date y 6 15, date y 7 27⟩
 
-/-- "by April 1" (§§ 153.312(b)(2), 153.313(3)) of `y`, the summer's calendar year. -/
+/-- "by April 1" (§§ 153.312(b)(2), 153.313(3)) of `y`, the summer's calendar year.
+`noticeDay` is `s316_8_day` of the notice. **A choice:** April 1 is not carried
+past a weekend or holiday (see `CaseLaw.aprilDeadlineOnAWeekend`). -/
 def byApril1 (y : Nat) (noticeDay : Day) : Bool := noticeDay ≤ date y 4 1
 
-/-- "by April 15" (§§ 153.312(b)(3)–(4), 153.313(4)–(5)) of the summer's year `y`. -/
+/-- "by April 15" (§§ 153.312(b)(3)–(4), 153.313(4)–(5)) of the summer's year `y`.
+`noticeDay` is `s316_8_day` of the notice. **A choice:** as for April 1, no
+weekend or holiday extension. -/
 def byApril15 (y : Nat) (noticeDay : Day) : Bool := noticeDay ≤ date y 4 15
 
 /-- A notice given the December before is in time; one given on 16 April is not. -/
 example : byApril15 2026 (date 2025 12 20) = true ∧ byApril15 2026 (date 2026 4 15) = true ∧
     byApril15 2026 (date 2026 4 16) = false ∧ byApril1 2026 (date 2026 4 2) = false := by decide
+
+/-- Postmarked April 1 and received April 4 is by April 1; received April 4 with
+no postmark, or postmarked April 2, is not. -/
+example : byApril1 2026 (s316_8_day (date 2026 4 4) (some (date 2026 4 1))) = true ∧
+    byApril1 2026 (s316_8_day (date 2026 4 4) none) = false ∧
+    byApril1 2026 (s316_8_day (date 2026 4 4) (some (date 2026 4 2))) = false := by decide
 
 /-- Two periods share some time. -/
 def overlaps (p q : Period) : Bool := p.start < q.stop && q.start < p.stop
@@ -258,13 +308,22 @@ the father". **A choice:** "interfere" is read as overlap in time. -/
 def noInterference (p : Period) (pc : List Period) (pcIsFather : Bool) (fathersDay : Day) : Bool :=
   !(pc.any (overlaps p)) && !(pcIsFather && overlaps p (fathersDayPeriod fathersDay))
 
+/-- §§ 153.312(b)(3), 153.313(4): "provided that the managing conservator picks
+up the child from the possessory conservator and returns the child to that same
+place". "either parent may designate a competent adult to pick up and return the
+child" (§ 153.316(6)), so each fact is also true when such an adult does it. -/
+def pickUpAndReturn (picksUpFromPossessory returnsToSamePlace : Bool) : Bool :=
+  picksUpFromPossessory && returnsToSamePlace
+
 /-- § 153.312(b)(3): "if the managing conservator gives the possessory
 conservator written notice by April 15 of each year", the managing conservator
 has "any one weekend" "during one period of possession by the possessory
-conservator under Subdivision (2)". How many weekends, given the day the notice
-for the summer of `y` was given, if one was; unlike § 153.313(4) there is no
-proviso for a second one. -/
-def s312_b3 (y : Nat) (notice : Option Day) : Nat := if notice.any (byApril15 y) then 1 else 0
+conservator under Subdivision (2)", "provided that" the managing conservator
+does the pick-up and return (`pickUpAndReturn`). How many weekends, given the day
+the notice for the summer of `y` was given, if one was; unlike § 153.313(4) there
+is no proviso for a second one. -/
+def s312_b3 (y : Nat) (notice : Option Day) (picksUp returns : Bool) : Nat :=
+  if notice.any (byApril15 y) && pickUpAndReturn picksUp returns then 1 else 0
 
 /-- § 153.312(b)(4) notice: "by April 15" or "14 days' written notice on or after
 April 16". `friday` begins the designated weekend.
@@ -294,11 +353,6 @@ The rejected reading, kept only for `c_notice_choice`: it assumes both that the
 means the notice is received by the due day. -/
 def s312_c_received (received friday : Day) : Bool := received.plus 15 ≤ friday
 
-/-- § 153.316(8): written notice "shall be deemed to have been timely made if
-received or, if applicable, postmarked before or at the time that notice is due". -/
-def s316_8 (received : Day) (postmarked : Option Day) (due : Day) : Bool :=
-  received ≤ due || postmarked.any (· ≤ due)
-
 /-- § 153.312(c) with § 153.316(8). **A choice:** "Notwithstanding Section 153.316"
 is read as displacing only the provisions of § 153.316 that conflict with (c).
 (c) sets a deadline and requires the possessory conservator to name the pick-up
@@ -311,10 +365,13 @@ def s312_c (received : Day) (postmarked : Option Day) (friday : Day) : Bool :=
 
 /-- § 153.313(4): with "written notice by April 15 of each year", one weekend
 "during one period of possession" under (3), but "two nonconsecutive weekends"
-if "a period of possession by the possessory conservator exceeds 30 days".
-`notice` is the day the notice for the summer of `y` was given, if one was. -/
-def s313_4 (y : Nat) (notice : Option Day) (pc : List Period) : Nat :=
-  if !notice.any (byApril15 y) then 0 else if pc.any (30 < ·.days) then 2 else 1
+if "a period of possession by the possessory conservator exceeds 30 days",
+"and further provided that" the managing conservator does the pick-up and return
+(`pickUpAndReturn`). `notice` is the day the notice for the summer of `y` was
+given, if one was. -/
+def s313_4 (y : Nat) (notice : Option Day) (pc : List Period) (picksUp returns : Bool) : Nat :=
+  if !(notice.any (byApril15 y) && pickUpAndReturn picksUp returns) then 0
+  else if pc.any (30 < ·.days) then 2 else 1
 
 /-- § 153.313(5): with notice by April 15, the managing conservator "may designate
 21 days" in the summer window, in "not more than two separate periods of at least
@@ -330,7 +387,7 @@ def s313_5 (y : Nat) (s : Summer) (pc : List Period) (pcIsFather : Bool)
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.FA, "153.312"), (.FA, "153.313"), (.FA, "153.3101"), (.FA, "153.314"),
-   (.FA, "153.316"), (.FA, "153.317"), (.GV, "311.026")]
+   (.FA, "153.316"), (.FA, "153.317"), (.GV, "311.014"), (.GV, "311.026")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -483,11 +540,21 @@ theorem splitting_changes_mc_weekends :
     let split : Election := { first := ⟨date 2026 6 1, date 2026 6 22⟩,
                               second := some ⟨date 2026 7 6, date 2026 7 27⟩ }
     s313_3A s split = true ∧ (s313_3B 2026).days = 42 ∧
-    s313_4 2026 (some (date 2026 4 15)) [s313_3B 2026] = 2 ∧
-    s313_4 2026 (some (date 2026 4 15)) split.periods = 1 := by
+    s313_4 2026 (some (date 2026 4 15)) [s313_3B 2026] true true = 2 ∧
+    s313_4 2026 (some (date 2026 4 15)) split.periods true true = 1 := by
   decide
 
 /-! ### Notices -/
+
+/-- **Two answers when the April day is a Saturday.** April 1 and 15, 2028 are
+Saturdays. A notice given the following Monday is late on the date as named (the
+reading taken) and in time if the day is rolled past the weekend, as
+§ 311.014(b) does for the last day of a period. -/
+theorem april_deadlines_2028_two_answers :
+    byApril1 2028 (date 2028 4 3) = false ∧ byApril15 2028 (date 2028 4 17) = false ∧
+    date 2028 4 3 ≤ (date 2028 4 1).rollPast isWeekend ∧
+    date 2028 4 17 ≤ (date 2028 4 15).rollPast isWeekend := by
+  decide
 
 /-- Earlier notice never hurts under § 153.312(b)(4): if a notice day works for a
 weekend, any earlier day does. -/
@@ -527,6 +594,13 @@ in time, 91 is not. -/
 example : s313_1_election (date 2026 1 10) ((date 2026 1 10).plus 90) = true ∧
     s313_1_election (date 2026 1 10) ((date 2026 1 10).plus 91) = false := by decide
 
+/-- Parties apart from January 10, 2026 (day 90 is April 10). Mailed January 8 and
+received January 12 is in the window; so is postmarked April 10 and received April
+14; postmarked April 11 and received April 14 is late. -/
+example : s313_1_election (date 2026 1 10) (date 2026 1 12) (some (date 2026 1 8)) = true ∧
+    s313_1_election (date 2026 1 10) (date 2026 4 14) (some (date 2026 4 10)) = true ∧
+    s313_1_election (date 2026 1 10) (date 2026 4 14) (some (date 2026 4 11)) = false := by decide
+
 /-! ### Worked cases -/
 
 -- 2025 is a common year: July 1 is 181 days after January 1; 2024 is leap: 182.
@@ -563,10 +637,20 @@ example :
 -- With April 15 notice, the nearer managing conservator gets one weekend under
 -- § 153.312(b)(3); the farther one, facing the 42-day default, gets two under § 153.313(4).
 -- Notice on April 16, or none, gets neither anything.
-example : s312_b3 2026 (some (date 2026 4 15)) = 1 ∧
-    s313_4 2026 (some (date 2026 4 15)) [s313_3B 2026] = 2 ∧
-    s312_b3 2026 (some (date 2026 4 16)) = 0 ∧ s312_b3 2026 none = 0 ∧
-    s313_4 2026 (some (date 2026 4 16)) [s313_3B 2026] = 0 := by decide
+example : s312_b3 2026 (some (date 2026 4 15)) true true = 1 ∧
+    s313_4 2026 (some (date 2026 4 15)) [s313_3B 2026] true true = 2 ∧
+    s312_b3 2026 (some (date 2026 4 16)) true true = 0 ∧ s312_b3 2026 none true true = 0 ∧
+    s313_4 2026 (some (date 2026 4 16)) [s313_3B 2026] true true = 0 := by decide
+-- Timely notice, but the managing conservator will not pick up from the possessory
+-- conservator, or will not return the child to that place: no weekend under either section.
+example : s312_b3 2026 (some (date 2026 4 15)) false true = 0 ∧
+    s312_b3 2026 (some (date 2026 4 15)) true false = 0 ∧
+    s313_4 2026 (some (date 2026 4 15)) [s313_3B 2026] false true = 0 ∧
+    s313_4 2026 (some (date 2026 4 15)) [s313_3B 2026] true false = 0 := by decide
+-- A § 153.313(5) notice postmarked April 15 and received April 18 is in time.
+example : s313_5 2026 ⟨date 2026 5 22, date 2026 8 17⟩ [s313_3B 2026] false (date 2026 6 21)
+    (s316_8_day (date 2026 4 18) (some (date 2026 4 15)))
+    { first := ⟨date 2026 5 23, date 2026 6 13⟩ } = true := by decide
 
 namespace CaseLaw
 
@@ -609,8 +693,8 @@ def within90DaysAfter : OpenQuestion where
   question := "Under § 153.313(1), does an election \"within 90 days after the parties begin to \
     reside more than 100 miles apart\" include one given before that day, and is day 90 itself \
     in time?"
-  assumed := "Only on or after the day the parties begin to reside apart, up to and including \
-    the 90th day after it (`s313_1_election`)."
+  assumed := "Only one received on or after the day the parties begin to reside apart, and \
+    received or postmarked no later than the 90th day after it (`s313_1_election`)."
 
 /-- `separate`, `extendedOk`, and so `s312_b2A`, `s313_3A`, `s313_5`. -/
 def separatePeriods : OpenQuestion where
@@ -634,6 +718,16 @@ def interfereMeansOverlap : OpenQuestion where
     \"interfere with\" the possessory conservator's extended summer possession or Father's Day?"
   assumed := "Only when the two overlap in time (`noInterference`); adjacency is not interference."
 
+/-- `byApril1`, `byApril15`, `april_deadlines_2028_two_answers`. -/
+def aprilDeadlineOnAWeekend : OpenQuestion where
+  sections := [(.FA, "153.312"), (.FA, "153.313"), (.GV, "311.014")]
+  question := "When April 1 or April 15 is a Saturday, Sunday or legal holiday, is a written \
+    notice due \"by\" that day under §§ 153.312(b) or 153.313 timely on the next business \
+    day under Gov't Code § 311.014(b)?"
+  assumed := "No: the named date is not a \"period\", so it is not extended (`byApril1`, \
+    `byApril15`). The case law has not been searched for this."
+
+theorem aprilDeadlineOnAWeekend_settled : Settled aprilDeadlineOnAWeekend := sorry
 theorem sameResidence_settled : Settled sameResidence := sorry
 theorem notwithstanding316_settled : Settled notwithstanding316 := sorry
 theorem s313_1_noticeCountedTo_settled : Settled s313_1_noticeCountedTo := sorry

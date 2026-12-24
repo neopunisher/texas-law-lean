@@ -30,9 +30,11 @@ court's dismissal is reinstated.
 - Blocks: `GV.PrevailingWage`, `Precedent.Standing`,
   `Precedent.TaxpayerStanding`, `Precedent.ContractVoidness`.
 - Governing date: none is given; the decision date is used.
-- The member's injury is computed from § 2258.021: with no contractor employing
-  him on the work there is no underpayment. Traceability and redressability are
-  assumed in his favor.
+- The member's injury is computed from § 2258.021: he is not employed on the
+  work, either by a contractor or subcontractor (§ 2258.021(c)) or directly by or
+  on behalf of the District (§ 2258.021(a), `employedByOrForState`, left false),
+  so there is no underpayment. Traceability and redressability are assumed in his
+  favor.
 - That a violated statutory method is not itself an injury is the Court's
   holding, built into that choice of injury rather than derived. Likewise the
   taxpayer claims restate the inputs that nothing was added or diverted, and the

@@ -14,6 +14,9 @@ through 2025) and, for older words, from enrolled bills in
   stays, and the permissive appeal (§§ 2–4);
 * §§ 22.001, 22.225 – when the Supreme Court may hear the case (§§ 5–6).
 
+The days of § 51.014(c)(2) and (f) are extended past a weekend or legal holiday
+under Gov't Code § 311.014(b), which CP § 1.002 applies to this code.
+
 ## Which day a rule reads
 
 | change | applies by |
@@ -29,6 +32,7 @@ through 2025) and, for older words, from enrolled bills in
 | (g), (h) | day the application was filed, from Sept. 1, 2023 |
 | §§ 22.001(a), 22.225(b)–(e) (H.B. 1761, 2017) | day the order was signed, from Sept. 1, 2017 |
 | § 311.034, last sentence (2005) | day of the ruling, including suits already pending (*Arancibia*, 2010) |
+| § 101.001(1)(B), local emergency organizations (S.B. 1560, 2011) | day the cause of action accrued, from June 17, 2011 |
 
 The acts that added (a)(5)–(7) and first added the (b) stay are not in
 `data/`; their days are those of the acts the section's source note lists.
@@ -75,13 +79,17 @@ discretion and no rule is given for it. A reading aid, not legal advice.
 namespace TxLaw.Rules.CP.AppellateJurisdiction
 
 def cites : List (Code × String) :=
-  [(.CP, "51.014"), (.GV, "22.001"), (.GV, "22.225"), (.GV, "311.034")]
+  [(.CP, "51.014"), (.GV, "22.001"), (.GV, "22.225"), (.GV, "311.034"),
+    (.CP, "1.002"), (.GV, "311.014"), (.CP, "101.001")]
 
 #guard citesExist cites
 
 /-- Every amendment to these sections that changes what a definition here
-computes is dated (see the table above). -/
-def versioned : List (Code × String) := cites
+computes is dated (see the table above). § 101.001 is left out: only its
+definitions of "governmental unit" and "emergency service organization" are
+read. The 2011 amendment of the latter is dated (`Movant.isGovernmentalUnit`);
+for the earlier amendments the older texts were not checked. -/
+def versioned : List (Code × String) := cites.filter (· != (.CP, "101.001"))
 
 /-! ## 1. Government Code § 311.034: waiver of sovereign immunity -/
 
@@ -168,6 +176,17 @@ inductive Movant where
   | privateUniversityPolice
   /-- The Electric Reliability Council of Texas (*ERCOT v. Panda*, 2023). -/
   | ercot
+  /-- "an emergency service organization" (§ 101.001(3)(C)) of the kind in
+  § 101.001(1)(A): a volunteer fire department, rescue squad or emergency medical
+  services provider that is operated by its members and exempt from state taxes
+  by being listed as exempt under Tax Code § 151.310 or § 171.083. -/
+  | emergencyServiceOrganization
+  /-- An emergency service organization of the kind in § 101.001(1)(B): a local
+  emergency management or homeland security organization formed and operated as a
+  state resource under the statewide homeland security strategy and responsive to
+  the Division of Emergency Management in an all-hazards program. One that is
+  also a part of a city or county is entered as that. -/
+  | localEmergencyOrganization
   /-- A member of the electronic or print media, acting as such. -/
   | media
   /-- A person whose communication appears in or is published by the media. -/
@@ -177,11 +196,16 @@ inductive Movant where
   deriving DecidableEq, Repr
 
 /-- "a governmental unit as that term is defined in Section 101.001", as far as
-the kinds of party above settle it. -/
-def Movant.isGovernmentalUnit : Movant → Bool
+the kinds of party above settle it. `accrued` is the day the cause of action
+accrued: S.B. 1560 (2011), which added § 101.001(1)(B), "applies only to a cause
+of action that accrues on or after" June 17, 2011. -/
+def Movant.isGovernmentalUnit (m : Movant) (accrued : Day) : Bool :=
+  match m with
   | .officialCapacity | .stateOrAgency | .county | .municipality | .schoolDistrict
   | .specialDistrict | .publicUniversity | .municipalDevelopmentCorporation
-  | .openEnrollmentCharterSchool | .privateUniversityPolice | .ercot => true
+  | .openEnrollmentCharterSchool | .privateUniversityPolice | .ercot
+  | .emergencyServiceOrganization => true
+  | .localEmergencyOrganization => decide (date 2011 6 17 ≤ accrued)
   | _ => false
 
 /-- An individual officer or employee, for (a)(5). -/
@@ -239,7 +263,8 @@ structure Grounds where
   agencyFirst : Bool := false
   /-- A missed condition of suit; § 311.034 decides whether it is jurisdictional. -/
   missed : Option Requirement := none
-  /-- A claim against or defense by the media, or a person quoted by it, under
+  /-- The motion is based in whole or in part on a claim against or defense by a
+  member of the media acting as such, or a person quoted by it, arising under
   the free speech or press clauses or Chapter 73. -/
   mediaFreeSpeech : Bool := false
   section97002 : Bool := false
@@ -264,6 +289,10 @@ structure Order where
   signed : Day
   /-- The day the action was filed. -/
   actionFiled : Day
+  /-- The day the cause of action accrued, read only for
+  `.localEmergencyOrganization`. With none given, `actionFiled` is used: give it
+  for a suit filed on or after June 17, 2011 on an earlier cause of action. -/
+  accrued : Option Day := none
   court : TrialCourt := .district
   familyCode : Bool := false
   motion : Motion
@@ -281,6 +310,8 @@ structure Order where
   operatesPendingSuit : Bool := false
   deriving DecidableEq, Repr
 
+def Order.accrualDay (o : Order) : Day := o.accrued.getD o.actionFiled
+def Order.governmentalMovant (o : Order) : Bool := o.movant.isGovernmentalUnit o.accrualDay
 def Order.ruled (o : Order) : Bool := o.outcome != .notRuled
 def Order.denies (o : Order) : Bool := o.outcome == .denied
 def Order.grants (o : Order) : Bool := o.outcome == .granted
@@ -293,7 +324,7 @@ def challengesJurisdiction (o : Order) : Bool :=
     o.grounds.otherJurisdictional ||
     (match o.grounds.missed with
      | none => false
-     | some r => jurisdictional r o.movant.isGovernmentalUnit o.signed)
+     | some r => jurisdictional r o.governmentalMovant o.signed)
 
 /-- "(1) appoints a receiver or trustee" -/
 def a1 (o : Order) : Bool := o.motion == .appointReceiverOrTrustee && o.grants
@@ -323,10 +354,13 @@ def a5 (o : Order) : Bool :=
 upon a claim against or defense by a member of the electronic or print media
 ... or a person whose communication appears in or is published by" it, on free
 speech or press grounds. The whole order is then appealed, other grounds
-included (*Dallas Symphony v. Reyes*, 571 S.W.3d 753 (Tex. 2019)). -/
+included (*Dallas Symphony v. Reyes*, 571 S.W.3d 753 (Tex. 2019)).
+
+A choice: the words turn on whose claim or defense the motion is based on, not on
+who filed it ((13), (14) and (17) say "filed by"), so a plaintiff's denied motion
+on its claim against the media is within (6) (`CaseLaw.whoMayAppealMedia`). -/
 def a6 (o : Order) : Bool :=
-  o.since 1993 9 1 && o.motion == .summaryJudgment && o.denies &&
-    (o.movant == .media || o.movant == .quotedByMedia) && o.grounds.mediaFreeSpeech
+  o.since 1993 9 1 && o.motion == .summaryJudgment && o.denies && o.grounds.mediaFreeSpeech
 
 /-- "(7) grants or denies the special appearance of a defendant under Rule
 120a ..., except in a suit brought under the Family Code" -/
@@ -336,7 +370,7 @@ def a7 (o : Order) : Bool :=
 /-- "(8) grants or denies a plea to the jurisdiction by a governmental unit":
 a plea in substance, whether styled plea, summary judgment or dismissal. -/
 def a8 (o : Order) : Bool :=
-  o.since 1997 6 20 && o.ruled && o.movant.isGovernmentalUnit && challengesJurisdiction o
+  o.since 1997 6 20 && o.ruled && o.governmentalMovant && challengesJurisdiction o
 
 /-- "(9) denies all or part of the relief sought by a motion under Section
 74.351(b), except that an appeal may not be taken from an order granting an
@@ -419,11 +453,20 @@ structure Timing where
   newClaimResponse : Option Day := none
   /-- The motion was both filed and set for submission or hearing by this day. -/
   filedAndRequested : Day
+  /-- The legal holidays, for Gov't Code § 311.014(b). -/
+  holidays : List Day := []
   deriving Repr
+
+/-- Gov't Code § 311.014(b), applied to this code by CP § 1.002: "If the last day
+of any period is a Saturday, Sunday, or legal holiday, the period is extended to
+include the next day that is not a Saturday, Sunday, or legal holiday." -/
+def periodEnds (holidays : List Day) (last : Day) : Day :=
+  last.rollPast fun d => isWeekend d || holidays.contains d
 
 /-- "(2) the 180th day after the date the defendant files" the pleading. Where
 both an answer and another responsive pleading were filed, the first of them is
-used (`CaseLaw.whichPleading`). -/
+used (`CaseLaw.whichPleading`). A 180th day that is a Saturday, Sunday or legal
+holiday is extended (`periodEnds`). -/
 def c2_day (t : Timing) : Day :=
   let first := match t.otherResponsive with
     | some r => if r ≤ t.originalAnswer then r else t.originalAnswer
@@ -431,9 +474,10 @@ def c2_day (t : Timing) : Day :=
   let base := match t.newClaimResponse with
     | some n => n
     | none => first
-  ⟨base.n + 180⟩
+  periodEnds t.holidays (base.plus 180)
 
-/-- "not later than the later of" (1) and (2). -/
+/-- "not later than the later of" (1) and (2). The scheduling-order date is a day
+the court names, not a period counted, and is used as given. -/
 def c_deadline (t : Timing) : Day :=
   match t.schedulingDate with
   | some s => s.later (c2_day t)
@@ -444,11 +488,14 @@ def c_timely (t : Timing) : Bool := decide (t.filedAndRequested ≤ c_deadline t
 /-- (b), first sentence: an appeal under (a), "other than an appeal under
 Subsection (a)(4) or in a suit brought under the Family Code, stays the
 commencement of a trial". There was no stay before June 20, 1997; the (a)(4)
-exception dates from September 1, 2001 and the Family Code one from 2013. -/
+exception dates from September 1, 2001 and the Family Code one from 2013.
+
+The (a)(4) exception is for the appeal under (a)(4) only: an order also appealable
+under another subdivision is answered for the appeal under that one. -/
 def b_staysTrial (o : Order) (t : Option Timing := none) : Bool :=
   let subs := subdivisions o
   o.since 1997 6 20 && !subs.isEmpty &&
-    !(o.since 2001 9 1 && subs.contains 4) &&
+    !(o.since 2001 9 1 && subs.all (· == 4)) &&
     !(o.since 2013 9 1 && o.familyCode) &&
     -- (c): a late (a)(5), (7) or (8) motion, denied, brings no stay
     !(o.filedSince 2003 9 1 && o.denies &&
@@ -456,7 +503,11 @@ def b_staysTrial (o : Order) (t : Option Timing := none) : Bool :=
       (match t with | some t => !c_timely t | none => false))
 
 /-- (b), second sentence: "An interlocutory appeal under Subsection (a)(3),
-(5), (8), or (12) also stays all other proceedings". -/
+(5), (8), or (12) also stays all other proceedings".
+
+A choice: "also" and "other" build on the first sentence's stay of trial, so where
+that sentence gives none (a Family Code suit) this one gives none either; its own
+words state no Family Code exception (`CaseLaw.familyCodeOtherProceedings`). -/
 def b_staysAll (o : Order) (t : Option Timing := none) : Bool :=
   let subs := subdivisions o
   o.filedSince 2003 9 1 && b_staysTrial o t &&
@@ -478,6 +529,8 @@ structure Permissive where
   familyCode : Bool := false
   /-- The trial court's written order permits the appeal. -/
   writtenPermission : Bool
+  /-- The legal holidays, for the 15 days of (f). -/
+  holidays : List Day := []
   /-- Before 2011: every party agreed to the order and that the question
   controls with room for disagreement. -/
   allPartiesAgree : Bool := false
@@ -537,8 +590,10 @@ def e_stayed (actionFiled : Day) (partiesAgree courtOrders : Bool) : Bool :=
   else partiesAgree && courtOrders
 
 /-- (f): "not later than the 15th day after the date the trial court signs the
-order to be appealed". -/
-def f_timely (signed applied : Day) : Bool := decide (applied.n ≤ signed.n + 15)
+order to be appealed". A 15th day that is a Saturday, Sunday or legal holiday is
+extended (`periodEnds`). -/
+def f_timely (signed applied : Day) (holidays : List Day := []) : Bool :=
+  decide (applied ≤ periodEnds holidays (signed.plus 15))
 
 /-- (f): "An appellate court may accept". `some true` means it may, never that
 it must (*Sabre Travel*, 567 S.W.3d 725 (Tex. 2019); *Industrial
@@ -546,7 +601,7 @@ Specialists*); `some false`, that it may not. `none`: the action predates the
 2011 procedure, and no rule is given. -/
 def f_mayAccept (p : Permissive) (applied : Day) : Option Bool :=
   if date 2011 9 1 ≤ p.actionFiled then
-    some (d_mayBePermitted p && f_timely p.signed applied)
+    some (d_mayBePermitted p && f_timely p.signed applied p.holidays)
   else none
 
 /-- (g): a court of appeals that does not accept "shall state in its decision
@@ -672,10 +727,12 @@ def b1_countyCourtFinal (r : Review) : Bool :=
 (Tex. 1986)). -/
 def b_electionFinal (r : Review) : Bool := r.localElectionContest && !r.validityQuestioned
 
-/-- Is the court of appeals' judgment final, so no petition for review lies? -/
+/-- Is the court of appeals' judgment final, so no petition for review lies?
+Former § 22.225(b) opened "Except as provided by Subsection (c) or (d)", so a
+petition (d) allows is not barred by any of (b)(1)–(3). -/
 def finalInCourtOfAppeals (r : Review) : Bool :=
   r.anotherStatuteMakesFinal ||
-    (!r.current && !r.anotherStatuteGrants && !c_exception r &&
+    (!r.current && !r.anotherStatuteGrants && !c_exception r && !d_petitionAllowed r &&
       (b3_interlocutoryFinal r || b1_countyCourtFinal r || b_electionFinal r))
 
 /-- Former § 22.001(a)(1)–(6). -/
@@ -890,6 +947,66 @@ example : subdivisions
       movant := .stateOrAgency, grounds := { otherJurisdictional := true },
       outcome := .denied } = [8] := by decide
 
+/-- (b)(1) county-court finality yields to (d): a media appeal from a county
+court at law. -/
+example :
+    let r : Review :=
+      { orderSigned := date 2010 6 1, actionFiled := date 2009 1 1, interlocutory := true,
+        under51_014a := [6], countyCourtCase := true, importantError := true }
+    finalInCourtOfAppeals r = false ∧ supremeCourtHasJurisdiction r = true := by decide
+
+/-- (a)(6): the plaintiff's motion on its claim against a newspaper. -/
+example : subdivisions
+    { signed := date 2024 6 1, actionFiled := date 2024 1 1, motion := .summaryJudgment,
+      grounds := { mediaFreeSpeech := true }, outcome := .denied } = [6] := by decide
+
+/-- (a)(8): a volunteer fire department is an emergency service organization. -/
+example : subdivisions
+    { signed := date 2024 6 1, actionFiled := date 2024 1 1, motion := .pleaToJurisdiction,
+      movant := .emergencyServiceOrganization, grounds := { governmentalImmunity := true },
+      outcome := .denied } = [8] := by decide
+
+/-- (a)(8) and § 101.001(1)(B): a local emergency management organization is a
+governmental unit only for a cause of action accruing from June 17, 2011. -/
+example :
+    let o : Order :=
+      { signed := date 2012 6 1, actionFiled := date 2012 1 1, motion := .pleaToJurisdiction,
+        movant := .localEmergencyOrganization, grounds := { governmentalImmunity := true },
+        outcome := .denied }
+    subdivisions { o with accrued := some (date 2011 6 16) } = [] ∧
+      subdivisions { o with accrued := some (date 2011 6 17) } = [8] := by decide
+
+/-- One order denying an immunity plea and working as a temporary injunction: the
+(a)(8) appeal stays everything. -/
+example :
+    let o : Order :=
+      { signed := date 2024 6 1, actionFiled := date 2024 1 1, motion := .pleaToJurisdiction,
+        movant := .municipality, grounds := { governmentalImmunity := true },
+        outcome := .denied, ordersDemandedRelief := true, operatesPendingSuit := true }
+    subdivisions o = [4, 8] ∧ b_staysTrial o = true ∧ b_staysAll o = true := by decide
+
+/-- The reading of (b) for a Family Code suit (`CaseLaw.familyCodeOtherProceedings`). -/
+example :
+    let o : Order :=
+      { signed := date 2024 6 1, actionFiled := date 2024 1 1, familyCode := true,
+        motion := .pleaToJurisdiction, movant := .stateOrAgency,
+        grounds := { governmentalImmunity := true }, outcome := .denied }
+    subdivisions o = [8] ∧ b_staysAll o = false := by decide
+
+/-- (c)(2): the 180th day after January 8, 2024 is Saturday, July 6, so Monday,
+July 8 is in time, and the next day is not. -/
+example :
+    let t : Timing := { originalAnswer := date 2024 1 8, filedAndRequested := date 2024 7 8 }
+    c_timely t = true ∧ c_timely { t with filedAndRequested := date 2024 7 9 } = false ∧
+      c_timely { t with filedAndRequested := date 2024 7 9, holidays := [date 2024 7 8] } = true := by
+  decide
+
+/-- (f): signed Friday, June 7, 2024; day 15 is a Saturday, so Monday the 24th is
+in time, the 25th only if the 24th is a holiday. -/
+example : f_timely (date 2024 6 7) (date 2024 6 24) = true ∧
+    f_timely (date 2024 6 7) (date 2024 6 25) = false ∧
+    f_timely (date 2024 6 7) (date 2024 6 25) [date 2024 6 24] = true := by decide
+
 /-! ## 7. What follows from the words -/
 
 /-- With no appealable order or judgment, only another statute can give the
@@ -953,6 +1070,26 @@ def venueAsPrerequisite : OpenQuestion where
     (`isStatutoryPrerequisite`)."
 
 theorem venueAsPrerequisite_settled : Settled venueAsPrerequisite := sorry
+
+def whoMayAppealMedia : OpenQuestion where
+  sections := [(.CP, "51.014")]
+  question := "Does § 51.014(a)(6) reach a denied summary-judgment motion that someone \
+    other than the media member or quoted person filed, such as a plaintiff's motion on \
+    its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of \
+    the subsection as allowing an appeal by those persons; the point was not in issue."
+  assumed := "Yes: the words turn on what the motion is based on (`a6`)."
+
+theorem whoMayAppealMedia_settled : Settled whoMayAppealMedia := sorry
+
+def familyCodeOtherProceedings : OpenQuestion where
+  sections := [(.CP, "51.014")]
+  question := "In a suit brought under the Family Code, does an appeal under \
+    § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first \
+    sentence of (b) gives no stay of trial?"
+  assumed := "No: \"also stays all other proceedings\" adds to the first sentence's \
+    stay (`b_staysAll`)."
+
+theorem familyCodeOtherProceedings_settled : Settled familyCodeOtherProceedings := sorry
 
 end CaseLaw
 

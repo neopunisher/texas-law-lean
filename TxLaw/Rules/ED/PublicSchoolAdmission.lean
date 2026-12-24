@@ -33,7 +33,10 @@ and three months is "over five", but a person of 21 and three months is treated
 as "not over 21" (`CaseLaw.overFive`). Not modelled:
 § 25.001(a)'s last sentence on prekindergarten, (b-1), (b-2), (c)–(c-3),
 (e)–(j), proof of residency, and what "reside" means (§ 25.001(d) leaves it to
-the board). This is a reading aid, not legal advice.
+the board). Of (d), the three grounds on which the board need not admit are
+modelled (`s25_001d_excepted`); that presence is not primarily for
+extracurricular activities is part of the finding `separateResidence`. This is a
+reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.ED.PublicSchoolAdmission
@@ -77,6 +80,15 @@ structure Applicant where
   seeksDiploma : Bool := false
   /-- Lives with a parent in a residence homestead partly in the district. (b)(10) -/
   homesteadStraddles : Bool := false
+  /-- Conduct or misbehavior "within the preceding year" that resulted in removal
+  to a disciplinary alternative education program or in expulsion. (d)(1) -/
+  removedOrExpelledPastYear : Bool := false
+  /-- "has engaged in delinquent conduct or conduct in need of supervision and is
+  on probation or other conditional release for that conduct". (d)(2) -/
+  delinquentOnProbation : Bool := false
+  /-- "has been convicted of a criminal offense and is on probation or other
+  conditional release". (d)(3) -/
+  convictedOnProbation : Bool := false
   deriving DecidableEq, Repr
 
 /-! ## 2. Former § 21.031, clause by clause -/
@@ -181,10 +193,20 @@ def s25_001b_residence (a : Applicant) : Bool :=
   (!a.resides && a.grandparentCare) ||                               -- (9)
   a.homesteadStraddles                                               -- (10)
 
+/-- § 25.001(d): for "a person under the age of 18 years" establishing a
+separate residence, "The board of trustees is not required to admit a person
+under this subsection if the person" comes within (1), (2) or (3). -/
+def s25_001d_excepted (a : Applicant) : Bool :=
+  a.age < 18 && (a.removedOrExpelledPastYear || a.delinquentOnProbation || a.convictedOnProbation)
+
 /-- § 25.001(b): the board "shall admit ... free of tuition a person who is over
 five and younger than 21", on one of those bases. "Over five" is read as having
-reached the fifth birthday. -/
-def s25_001b_shall (a : Applicant) : Bool := 5 ≤ a.age && a.age < 21 && s25_001b_residence a
+reached the fifth birthday. A person excepted by (d) cannot compel admission on
+basis (4); the exception speaks of admission "under this subsection", so the
+other nine bases still bind the board. It leaves the board free to admit. -/
+def s25_001b_shall (a : Applicant) : Bool :=
+  5 ≤ a.age && a.age < 21 &&
+    s25_001b_residence { a with separateResidence := a.separateResidence && !s25_001d_excepted a }
 
 /-- § 25.001(b): the board "may admit a person who is at least 21 years of age
 and under 26 ... for the purpose of completing the requirements for a high
@@ -243,6 +265,15 @@ example : tylerLegallyAdmitted { age := 8, inProcess := true } = true ∧
 example : s25_001b_shall { age := 20 } = true ∧ s25_001b_shall { age := 22 } = false ∧
     s25_001b_may { age := 22, seeksDiploma := true } = true ∧ s25_001b_may { age := 22 } = false ∧
     s25_001b_may { age := 26, seeksDiploma := true } = false := by decide
+-- (d): a 16-year-old relying on a separate residence need not be admitted if expelled within the
+-- preceding year or on probation; a homeless child, on basis (5), still must be.
+#guard
+  let child : Applicant := { age := 16, parentResides := false, separateResidence := true }
+  s25_001b_shall child &&
+    !s25_001b_shall { child with removedOrExpelledPastYear := true } &&
+    !s25_001b_shall { child with delinquentOnProbation := true } &&
+    !s25_001b_shall { child with convictedOnProbation := true } &&
+    s25_001b_shall { child with removedOrExpelledPastYear := true, homeless := true }
 -- Outside the days the old text is on hand, no answer.
 example : mustAdmitOn (date 1990 9 1) (undocumentedChild 8) = none := by decide
 

@@ -15,6 +15,14 @@ What the text says about:
 * § 27.1011: the civil penalty the railroad commission itself may assess, up to
   $10,000 "a day for each violation".
 
+**The felony dates from 1 September 2025.** S.B. 1806 (89R) § 5 made § 27.031
+an offense with the three grades of (b) and added (c); before that the section
+was a bare prohibition ("No person may continue using a disposal well or begin
+drilling a disposal well or converting an existing well ..."). By §§ 8–9 the
+change reaches only an offense no element of which was committed before that
+day. `a`, `applies`, `grade` and `c` are the current text; `gradeOn` asks the
+date first.
+
 Definitions used: § 27.002(1) ("commission" is the Texas Commission on
 Environmental Quality), (3) ("railroad commission"), (6) ("oil and gas waste"),
 (10) ("disposal well"). Punishment ranges come from `TxLaw.Rules.Core`
@@ -102,7 +110,8 @@ structure Violation where
 
 /-- § 27.031(a): "begins drilling or using a disposal well or converting an
 existing well into a disposal well to dispose of oil and gas waste without first
-obtaining a permit from the railroad commission". -/
+obtaining a permit from the railroad commission". The text in force from 1
+September 2025; for conduct that may be earlier, ask `gradeOn`. -/
 def a (c : Conduct) : Bool :=
   c.act != .other && c.oilAndGasWaste && !c.permitFirst
 
@@ -137,6 +146,21 @@ def applies (c : Conduct) : Grade → Bool
 (`one_grade_applies`), no choice is needed. -/
 def grade (c : Conduct) : Grade :=
   if b3 c then .first else if b2 c then .second else .third
+
+/-- S.B. 1806 (89R) § 9: "This Act takes effect September 1, 2025." -/
+def sb1806Effective : Day := date 2025 9 1
+
+/-- The § 27.031 felony grade, asking first when the conduct was committed.
+S.B. 1806 § 8: "the changes in law made by this Act apply only to an offense
+committed on or after the effective date of this Act ... an offense was
+committed before the effective date of this Act if any element of the offense
+was committed before that date." So `firstElement` is the day the earliest
+element was committed. `none`: no felony under § 27.031, because (a) is not met
+or because former law governs. Former § 27.031 prohibited the conduct without
+making it a felony; a knowing or intentional violation then could carry a fine
+under § 27.105(a), which is not modelled. -/
+def gradeOn (firstElement : Day) (cd : Conduct) : Option Grade :=
+  if sb1806Effective ≤ firstElement && a cd then some (grade cd) else none
 
 /-- How a prosecution is brought, for § 27.031(c). -/
 structure Prosecution where
@@ -212,6 +236,9 @@ def cites : List (Code × String) :=
    (.WA, "27.105"), (.PE, "12.32"), (.PE, "12.33"), (.PE, "12.34")]
 
 #guard citesExist cites
+
+/-- Sections the dated rules account for: § 27.031 (`gradeOn`). -/
+def versioned : List (Code × String) := [(.WA, "27.031")]
 
 /-- `grade` when some waste was disposed of, as one chain of thresholds. -/
 theorem grade_some (cd : Conduct) (v : Nat) :
@@ -393,6 +420,18 @@ example :
     maxFine .second = 10_000 ∧
     max101 (asViolation 30) = 150_000_00 ∧ max1011 (asViolation 30) = 300_000_00 := by
   simp [grade, b2, b3, maxFine, max101, max1011, asViolation]
+
+-- Unpermitted use of $500,000 of waste: no § 27.031 felony if any element came
+-- before 1 September 2025, first degree from that day.
+#guard gradeOn (date 2025 6 1)
+  { act := .using, oilAndGasWaste := true, wasteDisposed := some 500_000_00 } == none
+#guard gradeOn (date 2025 8 31)
+  { act := .using, oilAndGasWaste := true, wasteDisposed := some 500_000_00 } == none
+#guard gradeOn (date 2025 9 1)
+  { act := .using, oilAndGasWaste := true, wasteDisposed := some 500_000_00 } == some .first
+-- With a permit obtained first there is no offense on any day.
+#guard gradeOn (date 2026 1 5)
+  { act := .using, oilAndGasWaste := true, permitFirst := true } == none
 
 /-! ### Questions for case law -/
 

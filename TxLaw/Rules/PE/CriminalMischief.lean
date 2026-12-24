@@ -13,6 +13,8 @@ grades keyed to the kind of property or harm. (e): aggregation, as a sum.
 community centers and schools, which (b) yields to ("Except as provided by
 Subsections (f) and (h)"). (i), (j), (l): the grades that apply
 "Notwithstanding Subsection (b)". § 28.06(d): the deemed loss.
+The 2025 transition: (b)(6)(B), the exception for it in (b)(4)(B), and (l) apply
+only to an offense committed on or after 1 September 2025 (`acts2025Apply`).
 
 **Stated as theorems, not settled quietly.** Subdivisions of (b) give two
 grades for one set of facts (`b1B_meets_b2`, `regardless_of_amount_meets_a_band`,
@@ -31,7 +33,9 @@ reading that avoids those anomalies (`literal_le_highest`).
 (d), and the amount of loss itself (§ 28.06(a)–(c), (e)) are taken as given.
 (c), the metering presumption, which goes to proof of tampering, not to grade.
 § 28.10; § 28.09, a separate offense; § 12.35(c); enhancement for prior
-convictions. This is a reading aid, not legal advice.
+convictions. Older texts: `committed` undoes only the two 2025 changes above;
+the thresholds and subdivisions of earlier amendments are not dated here. This is
+a reading aid, not legal advice.
 
 **Increases not computed here.** § 12.47 (bias) and § 12.501 (retaliation
 against a public servant) can raise these grades. For an offense on or after
@@ -114,9 +118,21 @@ structure Facts where
   /-- Cattle, bison or a horse killed in the course of military duty or
   regular agricultural labor. (k)(1)–(2) -/
   killedInDutyOrAgLabor : Bool := false
+  /-- The day the offense was committed. An offense is committed before
+  1 September 2025 "if any element of the offense occurred before that date"
+  (S.B. 1333, § 4; S.B. 1646, § 3.03), so give the day of the earliest element.
+  Left unsaid, the current text applies. Read by (b)(4)(B), (b)(6)(B) and (l). -/
+  committed : Day := date 2025 9 1
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
+
+/-- S.B. 1333 (89th Leg.), §§ 4–5, and S.B. 1646 (89th Leg.), § 3.03: their
+changes to § 28.03 apply "only to an offense committed on or after"
+1 September 2025, and the former law governs an earlier one. S.B. 1646 took
+effect on 30 May 2025, but § 3.03 still starts its Penal Code changes on
+1 September. -/
+def acts2025Apply (f : Facts) : Bool := date 2025 9 1 ≤ f.committed
 
 /-- "Damage or destruction", as (b)(4)(B), (b)(6)(B), (f), (h), (i) and (l)
 use it. **A choice:** only `act = .damaged` counts. Markings under (a)(3) and
@@ -170,14 +186,16 @@ def b2 (f : Facts) : Bool := 100_00 ≤ f.loss && f.loss < 750_00
 def b4A (f : Facts) : Bool := 2_500_00 ≤ f.loss && f.loss < 30_000_00
 
 /-- (b)(6)(B): "$1,000 or more but less than $300,000, if (i) the property
-damaged or destroyed is a habitation; and (ii)" trespass is shown -/
+damaged or destroyed is a habitation; and (ii)" trespass is shown. Added by S.B. 1333, so not for
+an offense before 1 September 2025. -/
 def b6B (f : Facts) : Bool :=
-  1_000_00 ≤ f.loss && f.loss < 300_000_00
+  acts2025Apply f && 1_000_00 ≤ f.loss && f.loss < 300_000_00
     && f.habitation && damagedOrDestroyed f && f.trespassShown
 
 /-- (b)(4)(B): "except as provided in Subdivision (6)(B), less than $2,500, if
 the property damaged or destroyed is a habitation and if the damage or
-destruction is caused by a firearm or explosive weapon" -/
+destruction is caused by a firearm or explosive weapon". S.B. 1333 added the
+exception; before 1 September 2025 there was none, and `b6B` is false then. -/
 def b4B (f : Facts) : Bool :=
   !b6B f && f.loss < 2_500_00 && f.habitation && damagedOrDestroyed f && f.firearmOrExplosive
 
@@ -274,9 +292,10 @@ def j (f : Facts) : Bool :=
 
 /-- (l): "Notwithstanding Subsection (b) ... a felony of the third degree if"
 a copper or brass component of a critical infrastructure facility is damaged
-or destroyed and the facility is impaired. No condition on the amount of loss. -/
+or destroyed and the facility is impaired. No condition on the amount of loss.
+Added by S.B. 1646, so not for an offense before 1 September 2025. -/
 def l (f : Facts) : Bool :=
-  f.criticalInfraCopper && damagedOrDestroyed f && f.criticalInfraImpaired
+  acts2025Apply f && f.criticalInfraCopper && damagedOrDestroyed f && f.criticalInfraImpaired
 
 /-- Reading 1, the words. (b) applies "Except as provided by Subsections (f)
 and (h)", and (i), (j), (l) apply "Notwithstanding Subsection (b)", so where
@@ -465,7 +484,8 @@ theorem no_ceiling_specials_meet_higher_bands :
 with a loss of $1,000 to $2,499, in the course of a criminal trespass, meets
 the words of both (b)(4)(B) and (b)(6)(B); (b)(4)(B) says "except as provided
 in Subdivision (6)(B)", so it is a second degree felony. Below $1,000 (b)(6)(B)
-does not reach it and (b)(4)(B) does. -/
+does not reach it and (b)(4)(B) does. This is for an offense committed on or
+after 1 September 2025, the default of `committed`. -/
 theorem b4B_yields_to_b6B :
     bGrade { loss := 1_500_00, habitation := true, firearmOrExplosive := true,
              trespassShown := true } = .second ∧
@@ -532,6 +552,26 @@ example : offense { killedInDutyOrAgLabor := true } = false ∧
     offense { act := .marked, killedInDutyOrAgLabor := true } = true ∧
     offense { act := .tampered } = false ∧ offense { act := .tampered, loss := 1 } = true := by
   decide
+
+-- A habitation, $5,000, trespass shown: second degree from 1 September 2025; the day
+-- before, (b)(6)(B) did not exist and it is a state jail felony under (b)(4)(A).
+private def trespassAtHome (d : Day) : Facts :=
+  { loss := 5_000_00, habitation := true, trespassShown := true, committed := d }
+#guard gradeLiteral (trespassAtHome (date 2025 9 1)) = .second
+#guard gradeLiteral (trespassAtHome (date 2025 8 31)) = .stateJail
+-- The same with a firearm and $1,500, on 1 August 2025: (b)(4)(B) had no exception.
+private def shotAtHome : Facts :=
+  { loss := 1_500_00, habitation := true, firearmOrExplosive := true, trespassShown := true,
+    committed := date 2025 8 1 }
+#guard b4B shotAtHome && gradeLiteral shotAtHome = .stateJail
+-- Copper of a critical infrastructure facility on 15 June 2025, before (l): a $500 loss
+-- is Class B under (b)(2), and a $200,000 loss second degree under (b)(6) as it then
+-- read (S.B. 1333 made those words (b)(6)(A)).
+private def copperInJune (cents : Cents) : Facts :=
+  { loss := cents, criticalInfraCopper := true, criticalInfraImpaired := true,
+    committed := date 2025 6 15 }
+#guard gradeLiteral (copperInJune 500_00) = .classB
+#guard gradeLiteral (copperInJune 200_000_00) = .second
 
 /-! ### Questions the text leaves open, or settles with an odd result
 

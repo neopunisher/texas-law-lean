@@ -10,7 +10,8 @@ read: §§ 15.023 and 15.028, and the sections they lean on: § 11.003(2) and (1
 penalties), §§ 35.0021 and 38.075 (weather emergency preparedness),
 § 39.157 (market power), § 39.360 (foreign-owned companies), § 39.151
 (independent organizations), § 55.171 ("provider") and § 55.178 (pay
-telephones).
+telephones); Utilities Code § 1.002 and Gov't Code § 311.014 (computation of
+time).
 
 Modelled:
 * who may be assessed an administrative penalty (§ 15.023(a), with § 11.003(14)
@@ -23,6 +24,9 @@ Modelled:
 * the review deadline of a voluntary mitigation plan (§ 15.023(f));
 * the civil penalty of § 15.028: who is subject, the $1,000–$5,000 range, and
   the per-day rule of (c); the 14-day cure of § 55.178(c), with § 55.171;
+* Gov't Code § 311.014(b), which carries the last day of a period past a weekend
+  or legal holiday, for that cure and for the review deadline of (f) (which days
+  are holidays is a fact a case supplies);
 * § 15.032: the two kinds of penalty are cumulative.
 
 Four places where the text can be read two ways are stated as theorems with a
@@ -40,7 +44,7 @@ violation occurred; the approval of a mitigation plan, what follows a review,
 and the weight of adherence to it ((f), all but the review deadline); the
 procedure of § 15.024, including the remedy bar of § 15.024(c) and its
 exceptions; the suit by the attorney general (§ 15.028(d)); § 15.029; who is a
-public utility, affiliate or provider (taken as given); weekends and holidays.
+public utility, affiliate or provider (taken as given).
 This is a reading aid, not legal advice.
 -/
 
@@ -188,8 +192,12 @@ structure Civil where
   `none` if it has received none. § 55.178(c) -/
   noticeReceived : Option Day := none
   /-- The day "the provider takes corrective action to comply with this section
-  or the rule or order"; `none` if it has not. § 55.178(c) -/
+  or the rule or order"; `none` if it has not. § 55.178(c). The record has no
+  "as of" day, so where notice has come, `none` is read as nothing done by the
+  last day for it. -/
   corrected : Option Day := none
+  /-- Legal holidays near the last day to cure. Gov't Code § 311.014(b) -/
+  holidays : List Day := []
   /-- Days the conduct continues. § 15.028(c) -/
   days : Nat := 1
   deriving DecidableEq, Repr
@@ -275,8 +283,10 @@ def maxAdmin (r : WeatherReading) (dr : DayReading) (v : Violation) : Cents :=
 /-- **A choice:** the default readings. (b-1) is read to reach rule violations
 (§§ 35.0021(g) and 38.075(d) penalize violating "a rule adopted under this
 section", and those sections impose the generators' and utilities' duties
-"by rule"); (b-2) is read per day, the larger reading, so that
-`exposure` is an upper bound under every reading (`exposure_upper_bound`). -/
+"by rule"); (b-2) is read per day, the larger reading. So `exposure` is an upper
+bound over every `WeatherReading` and `DayReading` (`exposure_upper_bound`). It
+is not one over the choice that (d) binds (b-1) and (b-2)
+(`CaseLaw.dLimitScope`), or the choice in `isPerson`. -/
 def exposure (v : Violation) : Cents := maxAdmin .includesRules .perDay v
 
 /-- §§ 35.0021(g), 38.075(d): the commission "shall impose an administrative
@@ -317,33 +327,49 @@ def minDisgorgement (m : Market) : Cents :=
 not later than the 90th day after the implementation date of a wholesale market
 design change". The last day for the next review, given the last one: the same
 date two years on (`plusYears`), or the 90th day after the change if that comes
-first. **A choice:** a design change implemented on or before the last review
-is taken as answered by that review. -/
-def fReviewDue (lastReview : Day) (change : Option Day) : Day :=
-  let twoYears := plusYears lastReview 2
+first, each carried past a weekend or a `holiday` (Gov't Code § 311.014(b),
+applied by Util. Code § 1.002). **A choice:** the two years are a "period" whose
+last day § 311.014(b) extends, as the 90 days are; see
+`CaseLaw.reviewDueOnAWeekend`. **A choice:** a design change implemented on or
+before the last review is taken as answered by that review. -/
+def fReviewDue (lastReview : Day) (change : Option Day)
+    (holiday : Holidays := noHolidays) : Day :=
+  let closed := fun d => isWeekend d || holiday d
+  let twoYears := (plusYears lastReview 2).rollPast closed
   match change with
-  | some c => if lastReview < c ∧ c.plus 90 < twoYears then c.plus 90 else twoYears
+  | some c => if lastReview < c then twoYears.earlier ((c.plus 90).rollPast closed) else twoYears
   | none => twoYears
 
 /-- § 55.178(c): the provider took corrective action "not later than the 14th
 day after the date the provider receives written notice of the violation". The
-day of notice is not counted, so the 14th day is `notice.plus 14`; action taken
-before any notice has come is not later than that day either. -/
+day of notice is not counted, so the 14th day is `notice.plus 14` (Gov't Code
+§ 311.014(a)); if that is a weekend or a legal holiday, the period runs to the
+next day that is neither (§ 311.014(b), applied by Util. Code § 1.002). Action
+taken before any notice has come is not later than that day either. -/
 def curedWithin14 (c : Civil) : Bool :=
   match c.corrected, c.noticeReceived with
-  | some x, some n => x ≤ n.plus 14
+  | some x, some n =>
+    x ≤ (n.plus 14).rollPast fun d => isWeekend d || c.holidays.contains d
   | some _, none => true
   | none, _ => false
 
+/-- § 55.178(c): the 14 days run from "the date the provider receives written
+notice". A provider that has had none and has not yet corrected can still do so
+in time. **A choice:** until then no penalty is due; see
+`CaseLaw.noNoticeNoPenalty`. -/
+def cureOpen (c : Civil) : Bool := c.noticeReceived.isNone && c.corrected.isNone
+
 /-- § 55.178(c): "unless the provider takes corrective action ... not later
-than the 14th day after the date the provider receives written notice". Only a
-§ 55.171 provider's violation of § 55.178 can be cured this way. -/
-def cured55 (c : Civil) : Bool := c.provider && c.under55_178 && curedWithin14 c
+than the 14th day after the date the provider receives written notice". True
+when that "unless" bars a penalty now: the provider cured in time, or the time
+to cure has not begun. Only a § 55.171 provider's violation of § 55.178 can be
+cured this way. -/
+def cured55 (c : Civil) : Bool := c.provider && c.under55_178 && (curedWithin14 c || cureOpen c)
 
 /-- § 15.028(a): a public utility, pay telephone provider or affiliate "is
 subject to a civil penalty if [it] knowingly violates this title, fails to
 perform a duty imposed on it, or fails or refuses to obey" an order, rule, etc.,
-less what § 55.178(c) cures. -/
+less what the "unless" of § 55.178(c) bars (`cured55`). -/
 def a28 (k : KnowinglyReading) (c : Civil) : Bool :=
   c.actor != .other
     && (match k with
@@ -359,7 +385,7 @@ nothing to `a28`. -/
 def c55 (p : PayPhoneReading) (c : Civil) : Bool :=
   match p with
   | .cureOnly => false
-  | .ownGround => c.provider && c.under55_178 && !curedWithin14 c
+  | .ownGround => c.provider && c.under55_178 && !cured55 c
 
 /-- Subject to a civil penalty under § 15.028(a) or § 55.178(c). -/
 def subject (p : PayPhoneReading) (k : KnowinglyReading) (c : Civil) : Bool :=
@@ -387,11 +413,15 @@ def civilMax (p : PayPhoneReading) (k : KnowinglyReading) (dr : DayReading)
   if subject p k c then civilViolations dr c * 5_000_00 else 0
 
 /-- § 15.032(a): "A penalty that accrues under this title is cumulative of any
-other penalty." The largest combined exposure. **A choice:** the larger reading
-of each open point (`exposure`'s readings; "knowingly" modifying only
-"violates"; § 55.178(c) as its own ground; each day of a pay telephone
-provider's conduct counted), so this is an upper bound under every reading
-(`combinedMax_upper_bound`). -/
+other penalty." The largest combined exposure on this file's choices. **A
+choice:** at each point kept as a reading type it takes the larger reading
+(`exposure`'s two; "knowingly" modifying only "violates"; § 55.178(c) as its
+own ground; each day of a pay telephone provider's conduct counted), so it is
+an upper bound over those types (`combinedMax_upper_bound`). It is not a bound
+over the other open points, where it can take the narrower answer: (d) is read
+to bind the (b-1) and (b-2) caps (`CaseLaw.dLimitScope`); an entity neither
+§ 11.003(14) nor § 15.035 names is not a person; and no civil penalty is due on
+a § 55.178 violation before written notice (`CaseLaw.noNoticeNoPenalty`). -/
 def combinedMax (v : Violation) (c : Civil) : Cents :=
   exposure v + civilMax .ownGround .firstVerbOnly .perDay c
 
@@ -401,7 +431,8 @@ def combinedMax (v : Violation) (c : Civil) : Cents :=
 def cites : List (Code × String) :=
   [(.UT, "15.023"), (.UT, "15.028"), (.UT, "15.024"), (.UT, "15.032"), (.UT, "15.035"),
    (.UT, "11.003"), (.UT, "11.004"), (.UT, "35.0021"), (.UT, "38.075"), (.UT, "39.157"),
-   (.UT, "39.360"), (.UT, "39.151"), (.UT, "55.171"), (.UT, "55.178"), (.UT, "31.002")]
+   (.UT, "39.360"), (.UT, "39.151"), (.UT, "55.171"), (.UT, "55.178"), (.UT, "31.002"),
+   (.UT, "1.002"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -492,7 +523,7 @@ theorem b1_provision_within_rules (v : Violation) (h : b1 .provisionOnly v = tru
   revert h; unfold b1; cases v.kind <;> simp
 
 /-- **`exposure` is an upper bound** on the administrative penalty under every
-reading of (b-1) and (b-2). -/
+`WeatherReading` of (b-1) and `DayReading` of (b-2). -/
 theorem exposure_upper_bound (r : WeatherReading) (dr : DayReading) (v : Violation) :
     maxAdmin r dr v ≤ exposure v := by
   have hc : cap r v ≤ cap .includesRules v := by
@@ -534,35 +565,43 @@ theorem other_wholesale_discretionary (m : Market) (h : m.violation ≠ .s39_157
 
 /-! ### Voluntary mitigation plans -/
 
-/-- A design change can only bring the review date forward, never past two years. -/
-theorem review_never_later_than_two_years (l : Day) (ch : Option Day) :
-    fReviewDue l ch ≤ plusYears l 2 := by
+/-- A design change can only bring the review date forward, never past the last
+day of the two years as § 311.014(b) extends it. -/
+theorem review_never_later_than_two_years (l : Day) (ch : Option Day) (h : Holidays) :
+    fReviewDue l ch h ≤ (plusYears l 2).rollPast fun d => isWeekend d || h d := by
   unfold fReviewDue; simp only; split
   · split
-    · next h => exact Nat.le_of_lt h.2
+    · simp only [Day.le_def, Day.earlier_n]; omega
     · exact Nat.le_refl _
   · exact Nat.le_refl _
 
 /-- **The deadline computed two ways agrees.** A review on day `r` is timely by
 `fReviewDue` exactly when it meets both limits of (f) separately: within two
-years, and within 90 days of a design change implemented after the last review. -/
-theorem review_timely_iff (l r : Day) (ch : Option Day) :
-    r ≤ fReviewDue l ch ↔
-      (r ≤ plusYears l 2 ∧ ∀ c, ch = some c → l < c → r ≤ c.plus 90) := by
+years, and within 90 days of a design change implemented after the last review,
+each limit extended past a weekend or holiday. -/
+theorem review_timely_iff (l r : Day) (ch : Option Day) (h : Holidays) :
+    r ≤ fReviewDue l ch h ↔
+      (r ≤ ((plusYears l 2).rollPast fun d => isWeekend d || h d) ∧
+        ∀ c, ch = some c → l < c → r ≤ (c.plus 90).rollPast fun d => isWeekend d || h d) := by
   unfold fReviewDue
-  generalize plusYears l 2 = t
   cases ch with
   | none => simp
   | some c =>
-    have hp (d : Day) : (d.plus 90).n = d.n + 90 := rfl
-    have h90 := hp c
-    simp only [Day.le_def, Day.lt_def, hp]
+    simp only [Option.some.injEq]
     split
-    · constructor
-      · intro h; refine ⟨by omega, ?_⟩; intro c' hc _; cases hc; omega
-      · intro ⟨h1, h2⟩; have := h2 c rfl (by omega); omega
-    · constructor
-      · intro h; refine ⟨h, ?_⟩; intro c' hc hl; cases hc; omega
+    · next hl =>
+      constructor
+      · intro hr
+        simp only [Day.le_def, Day.earlier_n] at hr
+        refine ⟨?_, fun c' hc _ => ?_⟩
+        · simp only [Day.le_def]; omega
+        · cases hc; simp only [Day.le_def]; omega
+      · intro ⟨h1, h2⟩
+        have h3 := h2 c rfl hl
+        simp only [Day.le_def, Day.earlier_n] at *; omega
+    · next hl =>
+      constructor
+      · intro hr; refine ⟨hr, fun c' hc hl' => ?_⟩; cases hc; exact absurd hl' hl
       · intro ⟨h1, _⟩; exact h1
 
 /-! ### Civil penalties -/
@@ -575,17 +614,17 @@ theorem knowingly_two_answers :
   ⟨{ failsToObey := true }, by decide⟩
 
 /-- **§ 55.178(c) gives two answers.** A pay telephone provider unknowingly
-leaves a phone that cannot receive calls without the notice of § 55.178(b), and
-does not cure within 14 days. If "knowingly" governs the whole series and
-§ 55.178(c) only adds a cure, it is not subject to a civil penalty; if
-§ 55.178(c) is its own ground ("is subject to a civil penalty ... unless"), it
-is. (Under `.firstVerbOnly` the failure is a failure to "perform a duty imposed
+leaves a phone that cannot receive calls without the notice of § 55.178(b), gets
+written notice of the violation and does not cure within 14 days. If
+"knowingly" governs the whole series and § 55.178(c) only adds a cure, it is
+not subject to a civil penalty; if § 55.178(c) is its own ground ("is subject
+to a civil penalty ... unless"), it is. (Under `.firstVerbOnly` the failure is a failure to "perform a duty imposed
 on it", and both readings agree.) -/
 theorem pay_phone_two_answers :
     ∃ c : Civil, c.actor = .payPhoneProvider ∧ c.knowing = false ∧
       subject .cureOnly .wholeSeries c = false ∧ subject .ownGround .wholeSeries c = true :=
-  ⟨{ actor := .payPhoneProvider, failsDuty := true, provider := true, under55_178 := true },
-    by decide⟩
+  ⟨{ actor := .payPhoneProvider, failsDuty := true, provider := true, under55_178 := true,
+     noticeReceived := some (date 2025 3 3) }, by decide⟩
 
 /-- § 55.178(c): a provider's pay telephone violation cured within 14 days of
 notice carries no civil penalty, however knowing, under every reading. -/
@@ -593,6 +632,14 @@ theorem cured_pay_phone_no_penalty (p : PayPhoneReading) (k : KnowinglyReading)
     (dr : DayReading) (c : Civil) (h0 : c.provider = true) (h1 : c.under55_178 = true)
     (h2 : curedWithin14 c = true) : civilMax p k dr c = 0 := by
   cases p <;> simp [civilMax, subject, a28, c55, cured55, h0, h1, h2]
+
+/-- § 55.178(c), on the choice in `cureOpen`: before any written notice, and with
+no corrective action yet, a provider's pay telephone violation carries no civil
+penalty, under every reading. -/
+theorem no_notice_no_penalty (p : PayPhoneReading) (k : KnowinglyReading)
+    (dr : DayReading) (c : Civil) (h0 : c.provider = true) (h1 : c.under55_178 = true)
+    (h2 : c.noticeReceived = none) (h3 : c.corrected = none) : civilMax p k dr c = 0 := by
+  cases p <;> simp [civilMax, subject, a28, c55, cured55, cureOpen, h0, h1, h2, h3]
 
 /-- **(c) is silent on pay telephone providers.** (a) and (b) reach them, but
 (c) makes each day a separate violation only for "a public utility or
@@ -679,6 +726,10 @@ example : exposure { kind := .mitigationPlan, highestClass := true, days := 3 } 
 -- administrative plus $150,000 civil, cumulative under § 15.032.
 example : combinedMax { highestClass := true, days := 30 }
     { violatesTitle := true, knowing := true, days := 30 } = 900_000_00 := rfl
+-- `combinedMax` does not bound the other side of `CaseLaw.dLimitScope`: a plan
+-- violation outside the highest class counts as $5,000, against a (b-1) cap of $1 million.
+example : combinedMax { kind := .mitigationPlan } {} = 5_000_00 ∧
+    cap .includesRules { kind := .mitigationPlan } = 1_000_000_00 := ⟨rfl, rfl⟩
 -- A plan last reviewed on 1 January 2025 is due for review by 1 January 2027; a
 -- design change implemented on 5 February 2026 pulls that forward to 6 May 2026,
 -- its 90th day. A change implemented within the last 90 days of the two years
@@ -687,6 +738,11 @@ example : fReviewDue (date 2025 1 1) none = date 2027 1 1 ∧
     fReviewDue (date 2025 1 1) (some (date 2026 2 5)) = date 2026 5 6 ∧
     fReviewDue (date 2025 1 1) (some (date 2026 11 1)) = date 2027 1 1 ∧
     fReviewDue (date 2025 1 1) (some (date 2024 12 1)) = date 2027 1 1 := by decide
+-- § 311.014(b): the 90th day after 8 February 2026 is Saturday 9 May, so Monday the
+-- 11th. With New Year's Day supplied as a holiday, the two years from 1 January 2025
+-- run to Monday 4 January 2027.
+example : fReviewDue (date 2025 1 1) (some (date 2026 2 8)) = date 2026 5 11 ∧
+    fReviewDue (date 2025 1 1) none (· == date 2027 1 1) = date 2027 1 4 := by decide
 -- § 55.178(c): written notice on 3 March 2025. Corrective action on the 17th,
 -- the 14th day after, cures; on the 18th it does not.
 example :
@@ -695,6 +751,21 @@ example :
     civilMax .ownGround .firstVerbOnly .perDay { c with corrected := some (date 2025 3 17) } = 0 ∧
     civilMax .ownGround .firstVerbOnly .perDay { c with corrected := some (date 2025 3 18) }
       = 5_000_00 := by decide
+-- Notice on Saturday 1 March 2025: day 14 is Saturday the 15th, so correction on
+-- Monday the 17th is in time and on Tuesday the 18th is not. With the 17th supplied
+-- as a holiday, the 18th is in time.
+example :
+    let c : Civil := { actor := .payPhoneProvider, failsDuty := true, provider := true
+                       under55_178 := true, noticeReceived := some (date 2025 3 1) }
+    civilMax .ownGround .firstVerbOnly .perDay { c with corrected := some (date 2025 3 17) } = 0 ∧
+    civilMax .ownGround .firstVerbOnly .perDay { c with corrected := some (date 2025 3 18) }
+      = 5_000_00 ∧
+    civilMax .ownGround .firstVerbOnly .perDay
+      { c with corrected := some (date 2025 3 18), holidays := [date 2025 3 17] } = 0 := by decide
+-- No written notice yet and nothing corrected: the 14 days have not begun.
+example : civilMax .ownGround .firstVerbOnly .perDay
+    { actor := .payPhoneProvider, failsDuty := true, provider := true, under55_178 := true }
+      = 0 := by decide
 
 namespace CaseLaw
 
@@ -741,7 +812,7 @@ def disgorgementWithoutPenalty : OpenQuestion where
   assumed := "Yes: the duty attaches whenever a § 39.157 violation is found (`e`, `minDisgorgement`), \
     since § 15.024(f) speaks of 'a penalty or disgorgement order'."
 
-/-- `fReviewDue`, `review_never_later_than_two_years`, `review_timely_iff`. -/
+/-- `fReviewDue`, `review_timely_iff`. -/
 def designChangeBeforeReview : OpenQuestion where
   sections := [(.UT, "15.023")]
   question := "Under § 15.023(f) a voluntary mitigation plan must be reviewed 'not later than the \
@@ -776,6 +847,25 @@ def payPhonePerDay : OpenQuestion where
     conduct also a separate violation under § 15.028(b)?"
   assumed := "Yes: `combinedMax` counts a provider's violations per day (`civilViolations .perDay`)."
 
+/-- `fReviewDue`, `review_never_later_than_two_years`, `review_timely_iff`. -/
+def reviewDueOnAWeekend : OpenQuestion where
+  sections := [(.UT, "15.023"), (.UT, "1.002"), (.GV, "311.014")]
+  question := "Section 15.023(f) requires a voluntary mitigation plan to be reviewed 'at least once \
+    every two years' and by the 90th day after a design change. If the last day is a weekend or \
+    holiday, does Gov't Code § 311.014(b) allow the review on the next business day?"
+  assumed := "Yes for both limits (`fReviewDue`)."
+
+/-- `cureOpen`, `cured55`, `c55`, `a28`, `no_notice_no_penalty`. -/
+def noNoticeNoPenalty : OpenQuestion where
+  sections := [(.UT, "55.178"), (.UT, "15.028")]
+  question := "Under § 55.178(c) a provider may avoid the civil penalty by correcting not later than \
+    the 14th day after it receives written notice of the violation. Is a provider that has received \
+    no written notice, and has not yet corrected, subject to a penalty?"
+  assumed := "No: the time to cure has not begun (`cureOpen`). The other reading is that it is \
+    subject at once, defeasibly, until it corrects in time."
+
+theorem reviewDueOnAWeekend_settled : Settled reviewDueOnAWeekend := sorry
+theorem noNoticeNoPenalty_settled : Settled noNoticeNoPenalty := sorry
 theorem electricCooperativeIsPerson_settled : Settled electricCooperativeIsPerson := sorry
 theorem dLimitScope_settled : Settled dLimitScope := sorry
 theorem b1ReachesRules_settled : Settled b1ReachesRules := sorry

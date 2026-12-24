@@ -4,13 +4,18 @@ import TxLaw.Rules.Core
 # Utilities Code ch. 122: the gas utility tax, its due date, penalties and interest
 
 Written from the official text as downloaded (current through 2025). Sections
-read: §§ 122.001, 122.051, 122.052, 122.101–122.104, 122.201–122.205, and
-§ 121.001 (which § 122.001 points to).
+read: §§ 122.001, 122.051, 122.052, 122.101–122.104, 122.201–122.205,
+§ 121.001 (which § 122.001 points to), the two provisions that keep amounts out
+of the tax base (§§ 104.375(b), 121.211(g)), and § 1.002 with Government Code
+§ 311.014 (weekends and holidays).
 
 Modelled:
 * the tax: one-half of one percent of gross income, gross income being gross
   receipts less the costs § 122.052 lets the utility deduct (§§ 122.001(2),
   122.051, 122.052);
+* two amounts left out of gross receipts: the pipeline safety fee surcharge of
+  an investor-owned or cooperative distribution system (§ 121.211(g)) and
+  customer rate relief charges (§ 104.375(b));
 * the due date of § 122.103, as a calendar `Day` and as a day count from the end
   of the quarter;
 * when a report counts as made: § 122.102(a) has it included "with the tax
@@ -18,11 +23,18 @@ Modelled:
 * the penalties for failing to report (§ 122.201) and to pay (§ 122.202), the
   rule that only the reporting penalties apply when both fail (§ 122.203), and
   the $5 minimum (§ 122.204);
+* a due date or 30th day that falls on a weekend or holiday (Government Code
+  § 311.014(b), by § 1.002): `daysAfterDueOn` only;
 * interest at 12 percent a year from the 60th day after delinquency (§ 122.205).
 
 Money is in cents (`100_00` is $100). Report and payment dates are counted in
-whole days after the due date (`daysAfterDue` turns a `Day` into that count):
-`some 0` means on or before the due date, `none` means not (yet) made.
+whole days after the due date: `some 0` means on or before the due date, `none`
+means never made, so it is past the 31st day and the additional penalty of
+§ 122.201(2) or § 122.202(2) applies, subject to § 122.203. The penalties have
+no "as of" date: to compute what has accrued on a day before a report or payment
+is made, enter that day in place of `none` (`some 10` on day 10). Turn a `Day`
+into the count with `daysAfterDueOn`, which applies the weekend and holiday
+rule; `s122_103` and `daysAfterDue` take the day as written.
 
 Choices needed to compute are marked "**A choice:**". Two of them change
 outcomes and are worth reading first: the pairing of report and payment
@@ -39,7 +51,7 @@ content of the report (§ 122.102(a)(1)–(2)) and its verification (§ 122.102(
 so a report is taken to be complete and verified when made; payment to the
 railroad commission payable to the comptroller (§ 122.101); records
 (§ 122.104); administration (§§ 122.151–122.152); partial payments after the
-due date; weekends and holidays.
+due date; which days are legal holidays (a case supplies them).
 This is a reading aid, not legal advice.
 -/
 
@@ -67,14 +79,24 @@ def Quarter.next : Quarter → Quarter
 structure Period where
   /-- Gross receipts from the activities that count. § 122.001(2), § 122.052 -/
   grossReceipts : Nat
+  /-- The utility is "an investor-owned gas distribution system or a
+  cooperatively owned gas distribution system". § 121.211(g) -/
+  investorOrCoopDistribution : Bool := false
+  /-- The part of `grossReceipts` collected as the surcharge that recovers the
+  pipeline safety fee. § 121.211(g) -/
+  safetyFeeSurcharge : Nat := 0
+  /-- The part of `grossReceipts` that is customer rate relief charges
+  (§ 104.362(7)). § 104.375(b) -/
+  rateReliefCharges : Nat := 0
   /-- Cost paid to another person for purchasing, treating, storing, gathering or
   transporting natural gas to the utility's facilities. § 122.052 -/
   deductibleCosts : Nat := 0
   /-- Days after the § 122.103 due date on which the report was filed; `some 0`
-  if on or before it; `none` if never filed. §§ 122.102(a), 122.201, 122.203 -/
+  if on or before it; `none` if never filed (see the module note for a report
+  still open). §§ 122.102(a), 122.201, 122.203 -/
   reportDay : Option Nat := some 0
   /-- Days after the due date on which the tax was paid in full; `some 0` if on
-  or before it; `none` if not paid. §§ 122.202, 122.205 -/
+  or before it; `none` if never paid. §§ 122.202, 122.205 -/
   paymentDay : Option Nat := some 0
   /-- Amount paid on or before the due date, when the full payment was late;
   fixes "the amount of the tax due and unpaid". § 122.202 -/
@@ -83,12 +105,25 @@ structure Period where
 
 /-! ## 2. The text, clause by clause -/
 
+/-- § 121.211(g): the surcharge amounts an investor-owned or cooperative
+distribution system collects "shall not be included in the revenue or gross
+receipts of the company for the purpose of calculating ... any tax imposed ...
+under Chapter 122." -/
+def s121_211g (p : Period) (receipts : Nat) : Nat :=
+  if p.investorOrCoopDistribution then receipts - p.safetyFeeSurcharge else receipts
+
+/-- § 104.375(b): "A gas utility's receipt of customer rate relief charges is
+exempt from ... utility gross receipts taxes and assessments". **A choice:** the
+Chapter 122 tax, on gross income from receipts, is such a tax. -/
+def s104_375b (p : Period) (receipts : Nat) : Nat := receipts - p.rateReliefCharges
+
 /-- § 122.052 with § 122.001(2): the utility "is entitled to deduct from the
 utility's gross receipts" its gas costs, and "gross income ... excludes the
 amount of the deduction". The deduction is taken once. **A choice:** costs
 above receipts give a gross income of zero (the text does not speak of a
 negative amount or a carry-over). -/
-def s122_052 (p : Period) : Nat := p.grossReceipts - p.deductibleCosts
+def s122_052 (p : Period) : Nat :=
+  s104_375b p (s121_211g p p.grossReceipts) - p.deductibleCosts
 
 /-- § 122.051(b): "the rate of one-half of one percent of the gross income".
 § 122.051(a) imposes it "on each gas utility", whatever its income.
@@ -118,9 +153,31 @@ of the succeeding quarter, then 20 days. -/
 def daysQuarterEndToDue (year : Nat) (q : Quarter) : Nat :=
   daysInMonth (dueYear year q) q.next.firstMonth + 20
 
-/-- A report or payment made on day `d`, as the `Period` counts it: whole days
-after the § 122.103 due date, `0` if on or before it. -/
+/-- Whole days from the § 122.103 due date as written to day `d`, `0` if on or
+before it. For the `Period` fields use `daysAfterDueOn`, which applies the
+weekend and holiday rule. -/
 def daysAfterDue (year : Nat) (q : Quarter) (d : Day) : Nat := daysBetween (s122_103 year q) d
+
+/-- § 122.103 with Government Code § 311.014(b), applied by § 1.002: a due date
+on a "Saturday, Sunday, or legal holiday" is extended to the next day that is
+not. -/
+def dueDateOn (holiday : Holidays) (year : Nat) (q : Quarter) : Day :=
+  (s122_103 year q).rollPast fun d => isWeekend d || holiday d
+
+/-- The last day that is "before the 31st day after" the date required
+(§§ 122.201(2), 122.202(2)): the 30th day after `dueDateOn`, carried past a
+weekend or holiday. **A choice:** the 30 days run from the extended due date,
+and are themselves a period § 311.014(b) extends. -/
+def lastDayBefore31stOn (holiday : Holidays) (year : Nat) (q : Quarter) : Day :=
+  ((dueDateOn holiday year q).plus 30).rollPast fun d => isWeekend d || holiday d
+
+/-- `daysAfterDue` with § 311.014(b), for the `Period` fields: `0` through
+`dueDateOn`, and no more than `30` through `lastDayBefore31stOn`, so a day the
+30-day period is extended to reads as still before the 31st day. Interest does
+not start until day 61, so the cap does not change it. -/
+def daysAfterDueOn (holiday : Holidays) (year : Nat) (q : Quarter) (d : Day) : Nat :=
+  let n := daysBetween (dueDateOn holiday year q) d
+  if d ≤ lastDayBefore31stOn holiday year q then min n 30 else n
 
 /-- Made on or before the due date. § 122.103 -/
 def onTime : Option Nat → Bool
@@ -261,7 +318,8 @@ def cites : List (Code × String) :=
   [(.UT, "122.001"), (.UT, "122.051"), (.UT, "122.052"), (.UT, "122.101"),
    (.UT, "122.102"), (.UT, "122.103"), (.UT, "122.104"), (.UT, "122.201"),
    (.UT, "122.202"), (.UT, "122.203"), (.UT, "122.204"), (.UT, "122.205"),
-   (.UT, "121.001")]
+   (.UT, "121.001"), (.UT, "121.211"), (.UT, "104.375"), (.UT, "104.362"),
+   (.UT, "1.002"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -280,7 +338,8 @@ theorem due_in_succeeding_quarter (y : Nat) (q : Quarter) :
   cases q <;> simp [s122_103, dueYear, dueMonth, Quarter.next, Quarter.firstMonth,
     Quarter.lastMonth]
 
-/-- The tax is always due on February, May, August or November 20. -/
+/-- As § 122.103 is written, the tax is always due on February, May, August or
+November 20; `dueDateOn` moves a 20th that is a weekend or holiday. -/
 theorem due_months (y : Nat) (q : Quarter) :
     dueMonth q ∈ [2, 5, 8, 11] ∧ s122_103 y q = date (dueYear y q) (dueMonth q) 20 := by
   cases q <;> simp [s122_103, dueMonth, Quarter.next, Quarter.firstMonth]
@@ -304,7 +363,7 @@ example : daysBetween (quarterEnd 2024 .q1) (s122_103 2024 .q1) = daysQuarterEnd
 /-- The § 122.052 deduction never raises the tax. -/
 theorem deduction_never_raises (p : Period) (c : Nat) :
     tax { p with deductibleCosts := p.deductibleCosts + c } ≤ tax p := by
-  simp only [tax, s122_051b, s122_052]
+  simp only [tax, s122_051b, s122_052, s104_375b, s121_211g]
   apply Nat.div_le_div_right
   omega
 
@@ -474,8 +533,36 @@ example : tax { grossReceipts := 1_000_000_00, deductibleCosts := 400_000_00 } =
 example : s122_103 2025 .q3 = date 2025 11 20 := by decide
 example : s122_103 2025 .q4 = date 2026 2 20 := by decide
 example : (s122_103 2025 .q4).ymd = (2026, 2, 20) := by decide
--- A third-quarter 2025 payment on December 20, 2025 is 30 days late, still before
--- the 31st day; on December 21 it is 31 days late.
+-- $1,000,000 of receipts, $50,000 of it the § 121.211(g) surcharge: $4,750 of
+-- tax for an investor-owned or cooperative distribution system, $5,000 otherwise.
+#guard tax { grossReceipts := 1_000_000_00, safetyFeeSurcharge := 50_000_00,
+             investorOrCoopDistribution := true } = 4_750_00
+#guard tax { grossReceipts := 1_000_000_00, safetyFeeSurcharge := 50_000_00 } = 5_000_00
+-- $2,000,000 of receipts, $200,000 of it customer rate relief charges: $9,000.
+#guard tax { grossReceipts := 2_000_000_00, rateReliefCharges := 200_000_00 } = 9_000_00
+-- Fourth-quarter 2026 tax: February 20, 2027 is a Saturday, so report and payment on
+-- Monday the 22nd are on time.
+#guard dueDateOn noHolidays 2026 .q4 = date 2027 2 22
+#guard daysAfterDueOn noHolidays 2026 .q4 (date 2027 2 22) = 0
+#guard totalPenalty
+  { grossReceipts := 600_000_00,
+    reportDay := some (daysAfterDueOn noHolidays 2026 .q4 (date 2027 2 22)),
+    paymentDay := some (daysAfterDueOn noHolidays 2026 .q4 (date 2027 2 22)) } = 0
+-- The 30th day after November 20, 2025 is Saturday, December 20: payment on Monday
+-- the 22nd is still before the 31st day, $100; on Tuesday the 23rd it is not.
+#guard daysAfterDueOn noHolidays 2025 .q3 (date 2025 12 22) = 30
+#guard daysAfterDueOn noHolidays 2025 .q3 (date 2025 12 23) = 33
+#guard totalPenalty
+  { grossReceipts := 600_000_00, paidByDueDate := 1_000_00,
+    paymentDay := some (daysAfterDueOn noHolidays 2025 .q3 (date 2025 12 22)) } = 100_00
+-- $10,000 of tax, nothing yet filed or paid. On day 10 (`some 10`) only the first
+-- § 122.201 penalty has accrued, $500; `none`, never made, gives both, $1,000.
+#guard totalPenalty
+  { grossReceipts := 2_000_000_00, reportDay := some 10, paymentDay := some 10 } = 500_00
+#guard totalPenalty
+  { grossReceipts := 2_000_000_00, reportDay := none, paymentDay := none } = 1_000_00
+-- Calendar counts, the day as written: December 20, 2025 is 30 days after the due
+-- date and December 21 is 31 (both a weekend: see `daysAfterDueOn` above).
 example : daysAfterDue 2025 .q3 (date 2025 12 20) = 30 ∧
     daysAfterDue 2025 .q3 (date 2025 12 21) = 31 ∧
     daysAfterDue 2025 .q3 (date 2025 11 14) = 0 := by decide
@@ -556,6 +643,25 @@ def interestMethod : OpenQuestion where
   assumed := "Simple interest on a 365-day year, rounded down to the cent, on the tax only, \
     not on penalties (`s122_205`)."
 
+/-- `s104_375b`, hence `tax` and everything computed from it. -/
+def rateReliefAndGasUtilityTax : OpenQuestion where
+  sections := [(.UT, "104.375"), (.UT, "122.051")]
+  question := "Is the Chapter 122 gas utility tax one of the 'utility gross receipts taxes and \
+    assessments' from which § 104.375(b) exempts a gas utility's receipt of customer rate \
+    relief charges?"
+  assumed := "Yes: the charges are left out of gross receipts (`s104_375b`)."
+
+/-- `dueDateOn`, `lastDayBefore31stOn`, `daysAfterDueOn`. -/
+def dueOnAWeekend : OpenQuestion where
+  sections := [(.UT, "122.103"), (.UT, "122.201"), (.UT, "122.202"), (.GV, "311.014")]
+  question := "When the 20th, or the 30th day after the date required, is a weekend or \
+    holiday, does Gov't Code § 311.014(b) extend it, and do the §§ 122.201(2) and 122.202(2) \
+    days run from the extended due date or from the 20th?"
+  assumed := "Both are extended, and the 30 days run from the extended due date \
+    (`daysAfterDueOn`). The case law has not been searched for this."
+
+theorem rateReliefAndGasUtilityTax_settled : Settled rateReliefAndGasUtilityTax := sorry
+theorem dueOnAWeekend_settled : Settled dueOnAWeekend := sorry
 theorem costsAboveReceipts_settled : Settled costsAboveReceipts := sorry
 theorem roundingToCent_settled : Settled roundingToCent := sorry
 theorem reportNeedsPayment_settled : Settled reportNeedsPayment := sorry

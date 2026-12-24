@@ -14,8 +14,8 @@ card without authority, redeeming benefits without authority, redeeming them
 for unauthorized purposes) and the same two grades, measured by "the value of
 the ... card possessed, or the program benefits redeemed". (f): the value of a
 card is "the cash or exchange value obtained in violation of this section".
-(d): values obtained under one scheme or continuing course of conduct "may be
-considered as one offense and the values aggregated".
+(d): values obtained in violation of the section under one scheme or continuing
+course of conduct "may be considered as one offense and the values aggregated".
 
 **Choices, stated as theorems and recorded in `CaseLaw`.** (f) fixes the value
 of a *card*, but says nothing of the value of "program benefits redeemed" in
@@ -157,18 +157,23 @@ def bGrade (c : Conduct) : Option Grade :=
 function merges them and reports the higher of the two. -/
 def grade (c : Conduct) : Option Grade := higher (aGrade c) (bGrade c)
 
+/-- The conduct violates this section: an offense under (a) or (b). -/
+def violation (c : Conduct) : Bool := a c || b c
+
 /-- (d): "the values aggregated". **The values are the (f) values**, "cash,
-exchange value, or ... cards ... obtained in violation", added up. -/
+exchange value, or ... cards ... obtained in violation of this section", added
+up. Conduct that violates neither (a) nor (b) adds nothing. -/
 def aggregate : List Conduct → Nat
   | [] => 0
-  | c :: cs => f c + aggregate cs
+  | c :: cs => (if violation c then f c else 0) + aggregate cs
 
 /-- (d): the grade of conduct "considered as one offense" whose values are
-aggregated. The text says the conduct "may be considered" so, in the passive;
-it does not say who decides. Because (d) aggregates values *obtained*, it
+aggregated, or `none` if nothing in the list is an offense. The text says the
+conduct "may be considered" so, in the passive; it does not say who decides. Because (d) aggregates values *obtained*, it
 measures something different from `bRedeemedValue`'s face amount; see
 `aggregation_below_face_redemption` and `CaseLaw.redeemedBenefitsValue`. -/
-def dGrade (cs : List Conduct) : Grade := valueGrade (aggregate cs)
+def dGrade (cs : List Conduct) : Option Grade :=
+  if cs.any violation then some (valueGrade (aggregate cs)) else none
 
 /-! ## 3. Statements and proofs -/
 
@@ -319,26 +324,49 @@ theorem idle_lawfully_obtained_card_is_class_A (c : Conduct)
   simp [grade, higher, aGrade, aClassA, aThird, bGrade, bClassA, bThird,
     bPossessedValue, f, hp, hr, ha, h0]
 
-/-- Each event's (f) value is at most the total. -/
-theorem le_aggregate (c : Conduct) (cs : List Conduct) (h : c ∈ cs) : f c ≤ aggregate cs := by
+/-- Each offense's (f) value is at most the total. -/
+theorem le_aggregate (c : Conduct) (cs : List Conduct) (h : c ∈ cs)
+    (hv : violation c = true) : f c ≤ aggregate cs := by
   induction cs with
   | nil => simp at h
   | cons x xs ih =>
     simp only [aggregate]
     rcases List.mem_cons.mp h with rfl | hm
-    · omega
+    · simp [hv]
     · have := ih hm; omega
 
 /-- (d): measured by value obtained, aggregating never lowers the grade below
-that of any one event. -/
-theorem aggregation_never_lowers (c : Conduct) (cs : List Conduct) (h : c ∈ cs) :
-    valueGrade (f c) ≤ dGrade cs :=
-  valueGrade_monotone _ _ (le_aggregate c cs h)
+the (f) value grade of any one offense in the scheme. -/
+theorem aggregation_never_lowers (c : Conduct) (cs : List Conduct) (h : c ∈ cs)
+    (hv : violation c = true) : ∃ g, dGrade cs = some g ∧ valueGrade (f c) ≤ g := by
+  have hany : cs.any violation = true := List.any_eq_true.mpr ⟨c, h, hv⟩
+  exact ⟨valueGrade (aggregate cs), by simp [dGrade, hany],
+    valueGrade_monotone _ _ (le_aggregate c cs h hv)⟩
 
 /-- (d): adding another event to the scheme never lowers the grade. -/
-theorem more_events_never_lower (c : Conduct) (cs : List Conduct) :
-    dGrade cs ≤ dGrade (c :: cs) :=
-  valueGrade_monotone _ _ (by simp [aggregate])
+theorem more_events_never_lower (c : Conduct) (cs : List Conduct) (g : Grade)
+    (h : dGrade cs = some g) : ∃ g', dGrade (c :: cs) = some g' ∧ g ≤ g' := by
+  unfold dGrade at h
+  split at h
+  · rename_i hany
+    cases h
+    refine ⟨valueGrade (aggregate (c :: cs)), ?_,
+      valueGrade_monotone _ _ (by simp [aggregate])⟩
+    simp [dGrade, List.any_cons, hany]
+  · cases h
+
+/-- An event that violates neither (a) nor (b) changes nothing under (d),
+whatever value it involved. -/
+theorem lawful_event_adds_nothing (c : Conduct) (cs : List Conduct)
+    (h : violation c = false) : dGrade (c :: cs) = dGrade cs := by
+  simp [dGrade, aggregate, h]
+
+-- $150 obtained by an (a) offense and $100 lawfully: Class A, not third degree.
+#guard dGrade [{ usesAltersTransfers := true, obtained := 150_00 }, { obtained := 100_00 }]
+    == some .classA
+-- No offense, no grade.
+#guard dGrade [{ obtained := 500_00 }] == none
+#guard dGrade [] == none
 
 /-- (d) **can make a felony out of misdemeanors.** Two sales of a card for
 $150 each are each a Class A misdemeanor under (a); aggregated under one
@@ -346,9 +374,9 @@ scheme, $300 is a third degree felony. Because (d) says "may", both are
 available. -/
 theorem two_150s_become_a_felony :
     let c : Conduct := { usesAltersTransfers := true, obtained := 150_00 }
-    grade c = some .classA ∧ dGrade [c, c] = .third := by
-  simp [grade, higher, aGrade, aClassA, aThird, bGrade, bClassA, bThird, a, f,
-    bRedeems, dGrade, aggregate, valueGrade]
+    grade c = some .classA ∧ dGrade [c, c] = some .third := by
+  simp [grade, higher, aGrade, aClassA, aThird, bGrade, bClassA, bThird, a, b, f,
+    bRedeems, dGrade, aggregate, violation, valueGrade]
 
 /-- **Under the face-amount reading, (d) can grade below one redemption.**
 Two redemptions of $300 face amount, each for $50: each alone is a third
@@ -357,8 +385,9 @@ which is Class A. Since (d) says "may", nothing forces this aggregation. -/
 theorem aggregation_below_face_redemption :
     let c : Conduct := { redeemsWithoutAuthority := true, benefitsRedeemed := 300_00,
                          obtained := 50_00 }
-    bGrade c = some .third ∧ dGrade [c, c] = .classA := by
-  simp [bGrade, bThird, bRedeems, bRedeemedValue, dGrade, aggregate, valueGrade, f]
+    bGrade c = some .third ∧ dGrade [c, c] = some .classA := by
+  simp [bGrade, bThird, bRedeems, bRedeemedValue, dGrade, aggregate, violation, a, b,
+    valueGrade, f]
 
 /-- Crossing $200 moves the maximum confinement from one year (§ 12.21) to ten
 (§ 12.34) and creates a two-year minimum. -/

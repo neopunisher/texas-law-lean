@@ -107,7 +107,8 @@ structure Voter where
   expectedBirth : Option Day := none
   /-- § 82.003: date of birth. -/
   born : Day := date 2000 1 1
-  /-- § 82.004(a): confined in jail at the time the application is submitted. -/
+  /-- § 82.004(a): confined in jail at the time the application is submitted. (`s82_004b`
+  reads it as of the time the voter would vote in person.) -/
   confinedInJail : Bool := false
   /-- § 82.004(a)(1)–(4). -/
   jailBasis : JailBasis := .other
@@ -245,11 +246,17 @@ def s82_004basis (e : Election) : JailBasis → Bool
 the voter is confined in jail" in one of (a)(1)–(4). -/
 def s82_004a (e : Election) (v : Voter) : Bool := v.confinedInJail && s82_004basis e v.jailBasis
 
-/-- § 82.004(b): a jailed voter eligible for early voting "is not entitled to vote by
-personal appearance unless the authority in charge of the jail ... permits". `jailEligible`
-is the voter's eligibility under § 82.004(a) (`s82_004a`); `true` means (b) does not bar
-voting by personal appearance. -/
-def s82_004b (jailEligible jailPermits : Bool) : Bool := !jailEligible || jailPermits
+/-- § 82.004(b): "A voter confined in jail who is eligible for early voting is not entitled
+to vote by personal appearance unless the authority in charge of the jail, in the
+authority's discretion, permits the voter to do so." `true` means (b) does not bar voting
+by personal appearance.
+
+**A choice:** "eligible for early voting" is not limited to the four situations of (a),
+which (b) does not mention. Every qualified voter is eligible for early voting by personal
+appearance (§ 82.005), so (b) reaches every qualified voter confined in jail, whatever
+`jailBasis` (`CaseLaw.jailedPersonalAppearance`). -/
+def s82_004b (v : Voter) (jailPermits : Bool) : Bool :=
+  !(v.confinedInJail && v.qualified) || jailPermits
 
 /-! ### Chapter 82 together -/
 
@@ -342,14 +349,16 @@ def cites : List (Code × String) :=
    (.EL, "1.006"), (.EL, "11.002"), (.EL, "82.005"), (.EL, "82.007"), (.EL, "82.008"),
    (.EL, "1.003"), (.EL, "31.122"), (.GV, "311.005"), (.GV, "311.014"),
    (.EL, "84.012"), (.EL, "84.0111"), (.EL, "84.0121"), (.EL, "84.013"), (.EL, "276.016"), (.EL, "1.010"),
-   (.EL, "83.001")]
+   (.EL, "83.001"), (.EL, "1.005")]
 
 #guard citesExist cites
 
-/-- Election day, Tuesday 3 November 2026, with early voting from Saturday
-17 October through Friday 30 October (§ 85.001(a) as it read before 1 September
-2025: the 17th through the fourth day before). -/
-def nov2026 : Election := { day := date 2026 11 3, evStart := date 2026 10 17, evEnd := date 2026 10 30 }
+/-- Election day, Tuesday 3 November 2026, with early voting from Monday
+19 October through Friday 30 October, under the prior text of § 85.001(a) (before
+S.B. 2753, 2025): the 17th through the fourth day before. The 17th day before is
+a Saturday, so § 85.001(c) begins the period on the next regular business day
+(`EarlyVotingPeriod.versions_differ`, which also gives the amended text's dates). -/
+def nov2026 : Election := { day := date 2026 11 3, evStart := date 2026 10 19, evEnd := date 2026 10 30 }
 
 /-! ### Age -/
 
@@ -472,7 +481,7 @@ theorem absence_a_later_no_harder (e : Election) (v : Voter) (d : Day) (hd : v.s
       simp only [hs, Option.any_some, Bool.and_eq_true, decide_eq_true_eq, Day.le_def] at hr ⊢
       exact ⟨Nat.le_trans hr.1 hm, hr.2⟩
 
-/-- **The election-day absence is part of the test.** Away 18 October through
+/-- **The election-day absence is part of the test.** Away 17 October through
 2 November, back home on election day: (a) fails, though the voter is away for all
 the early voting that remains. Away through election day, it holds. -/
 example :
@@ -482,11 +491,11 @@ example :
       s82_001a nov2026 { v with expectedAbsence := some ⟨date 2026 10 17, date 2026 11 3⟩ } = true := by
   decide
 
-/-- **Applying earlier can hurt under (a).** Early voting runs from 17 to 30 October,
-election day is 3 November. The voter is home 17–22 October and away from 23 October
+/-- **Applying earlier can hurt under (a).** Early voting runs from 19 to 30 October,
+election day is 3 November. The voter is home 19–22 October and away from 23 October
 through election day. Received on 23 October while the voter is away, the application
 satisfies (a) and (b); received on 16 October, before early voting, it fails (a), because
-the voter does not expect to be away on 17–22 October. -/
+the voter does not expect to be away on 19–22 October. -/
 theorem absence_earlier_can_hurt :
     let v : Voter := { submittedOn := date 2026 10 23, absentWhenSubmitted := true,
                        expectedAbsence := some ⟨date 2026 10 23, date 2026 11 3⟩ }
@@ -514,6 +523,13 @@ theorem b_restricts_only_absence :
                        born := date 1961 11 3 }
     s82_001 nov2026 v = false ∧ eligible nov2026 v = true := by decide
 
+-- An application received on 17 or 18 October 2026 precedes early voting, which § 85.001(c)
+-- opens on the 19th: (b) does not apply, and (a) asks only about the 19th on.
+example :
+    let v : Voter := { submittedOn := date 2026 10 17,
+                       expectedAbsence := some ⟨date 2026 10 19, date 2026 11 3⟩ }
+    s82_001 nov2026 v = true := by decide
+
 /-! ### Disability -/
 
 -- A preventing condition qualifies under (a)(1) only with the (c) statement.
@@ -535,7 +551,16 @@ theorem misdemeanor_term_edge (e : Election) (v : Voter) (h : v.confinedInJail =
 -- authority permits.
 example :
     let v : Voter := { confinedInJail := true, jailBasis := .pendingTrialBailDenied }
-    s82_004b (s82_004a nov2026 v) false = false ∧ s82_004b (s82_004a nov2026 v) true = true := by
+    s82_004b v false = false ∧ s82_004b v true = true := by
+  decide
+
+-- So may a jailed voter outside (a), here on a bailable offense with release likely, who
+-- is eligible for early voting by age and by § 82.005. A voter not in jail needs no leave.
+example :
+    let v : Voter := { confinedInJail := true, jailBasis := .bailableOffense false,
+                       born := date 1950 1 1 }
+    s82_004a nov2026 v = false ∧ eligible nov2026 v = true ∧ s82_004b v false = false ∧
+      s82_004b { v with confinedInJail := false } false = true := by
   decide
 
 /-! ### The deadline -/
@@ -805,7 +830,8 @@ clerk had no such authority, express or implied: "We hold that the Election Code
 does not authorize an early-voting clerk to send an application to vote by mail
 to a voter who has not requested one". From 2 December 2021 § 84.0111 forbids it
 in words, "[e]xcept as provided by Subsection (c) or as otherwise authorized by
-this code", and § 276.016 makes it a state jail felony. From 18 June 2023 §
+this code", and § 276.016 makes it a state jail felony for a public official or
+election official acting in an official capacity. From 18 June 2023 §
 84.0121 has a clerk with a website post the form there.
 
 **Not modelled.** § 84.0111(b) (public funds used to help another person send
@@ -815,19 +841,33 @@ unrequested forms) and § 276.016(a)(1), (3), (4). -/
 inductive Sender where
   /-- The early voting clerk (§§ 84.012, 84.0121), an officer of a political subdivision. -/
   | earlyVotingClerk
-  /-- Another "officer or employee of this state or of a political subdivision of this
-  state" (§ 84.0111(a)), or a "public official or election official" (§ 276.016(a)). -/
+  /-- Another "public official or election official" (§ 276.016(a); "election official"
+  as § 1.005(4-a) lists them), taken here to be an "officer or employee" under
+  § 84.0111(a) too. (§ 1.005(4-a)(V)–(W) also lists party chairs, who may be neither;
+  one distributing for the party is `asCandidateOrParty`.) -/
   | otherOfficial
+  /-- An "officer or employee of this state or of a political subdivision of this state"
+  (§ 84.0111(a)) who is neither a public official nor an election official. -/
+  | otherEmployee
   /-- Anyone else: a private person or organization. -/
   | privatePerson
   deriving DecidableEq, Repr
 
-/-- The sender is an officer, employee or official, as §§ 84.0111(a) and 276.016(a) ask. -/
+/-- The sender is an "officer or employee" of the state or a political subdivision
+(§ 84.0111(a)). -/
 def Sender.isOfficial (s : Sender) : Bool := s != .privatePerson
+
+/-- The sender is a "public official or election official" (§ 276.016(a)), which an
+employee need not be. The early voting clerk is an election official (§ 1.005(4-a)(G)). -/
+def Sender.isPublicOrElectionOfficial (s : Sender) : Bool :=
+  s == .earlyVotingClerk || s == .otherOfficial
 
 /-- One sending of an application form for an early voting ballot by mail. -/
 structure Sending where
   sender : Sender := .earlyVotingClerk
+  /-- The sender is "acting in an official capacity" (§ 276.016(a)). § 84.0111(a) has
+  no such words. -/
+  inOfficialCapacity : Bool := true
   /-- The sender acts as a candidate for office or for a political party. -/
   asCandidateOrParty : Bool := false
   /-- The person it goes to asked for it. -/
@@ -865,25 +905,27 @@ def textOnSending (d : Day) (s : Sending) : Option Bool :=
     else none
   else none
 
-/-- May the form be sent? Where the words are silent: an official may not without
-a request (*Hollins*, for an early voting clerk, whose authority must be express
-or necessarily implied; taken here to hold for other officials too), and a
-private sender, party or candidate may (§ 84.013 contemplates it). Website
+/-- May the form be sent? Where the words are silent: an official or employee acting
+as such may not without a request (*Hollins*, for an early voting clerk, whose
+authority must be express or necessarily implied; taken here to hold for other
+officials and employees too), and a private sender (or an official not acting as one,
+who exercises no authority), party or candidate may (§ 84.013 contemplates it). Website
 access is assumed to be outside *Hollins*, which spoke of sending. -/
 def maySend (d : Day) (s : Sending) : Bool :=
-  (textOnSending d s).getD (s.asCandidateOrParty || !s.sender.isOfficial || s.requested || s.byWebsite)
+  (textOnSending d s).getD (s.asCandidateOrParty || !(s.sender.isOfficial && s.inOfficialCapacity)
+    || s.requested || s.byWebsite)
 
-/-- § 276.016(a)(2), from 2 December 2021: an official "distributes an
-application to vote by mail to a person who did not request the application
-unless the distribution is expressly authorized by another provision of this
-code", "knowingly" and "while acting in an official capacity", subject to (c) (a
+/-- § 276.016(a)(2), from 2 December 2021: a "public official or election official"
+"distributes an application to vote by mail to a person who did not request the
+application unless the distribution is expressly authorized by another provision of
+this code", "knowingly" and "while acting in an official capacity", subject to (c) (a
 public website) and (e)(2) (acting as a candidate). A state jail felony ((b)).
 The "unless" clause is carried by `requested` (§ 84.012) and by
 `asCandidateOrParty` (§ 84.0111(c), which covers a party as well as a
 candidate). -/
 def s276_016a2 (d : Day) (s : Sending) : Bool :=
-  date 2021 12 2 ≤ d && s.sender.isOfficial && !s.asCandidateOrParty && s.knowingly
-    && !s.requested && !s.byWebsite
+  date 2021 12 2 ≤ d && s.sender.isPublicOrElectionOfficial && s.inOfficialCapacity
+    && !s.asCandidateOrParty && s.knowingly && !s.requested && !s.byWebsite
 
 /-- Before S.B. 1 the text is silent about an unrequested form; the answer
 *Hollins* gave does not come from any words forbidding it. -/
@@ -907,6 +949,18 @@ theorem hollins_plan_after_sb1 :
     s276_016a2 (date 2022 1 3) { asCandidateOrParty := true } = false ∧
     s276_016a2 (date 2022 1 3) { byWebsite := true } = false ∧
     s276_016a2 (date 2020 8 25) {} = false := by decide
+
+-- Acting privately, an official commits no § 276.016 offense, though § 84.0111(a), which
+-- has no capacity words, still forbids the sending. An employee who is neither a public nor
+-- an election official is likewise forbidden to send and commits no § 276.016 offense.
+example :
+    let s : Sending := { sender := .otherOfficial, inOfficialCapacity := false }
+    s276_016a2 (date 2022 1 3) s = false ∧ textOnSending (date 2022 1 3) s = some false ∧
+      s276_016a2 (date 2022 1 3) { s with inOfficialCapacity := true } = true := by decide
+example :
+    let s : Sending := { sender := .otherEmployee }
+    s276_016a2 (date 2022 1 3) s = false ∧ textOnSending (date 2022 1 3) s = some false ∧
+      maySend (date 2020 8 25) s = false := by decide
 
 /-- The clerk's website posting is required by words added in 2023, and was not
 treated as sending before them. -/
@@ -933,6 +987,15 @@ def transportationAssistance : OpenQuestion where
   assumed := "The (a)(1) fact (`preventingCondition`) is found without counting lack \
     of transportation or a work requirement as the reason; given such a condition, \
     (b)(1) and (b)(3) never defeat it (`s82_002a1` does not read them)."
+
+/-- `s82_004b`. -/
+def jailedPersonalAppearance : OpenQuestion where
+  sections := [(.EL, "82.004"), (.EL, "82.005")]
+  question := "Does § 82.004(b) bar every qualified voter confined in jail from voting by \
+    personal appearance without the jail authority's permission, or only a voter who is \
+    eligible to vote by mail under § 82.004(a)?"
+  assumed := "Every qualified voter confined in jail: all are eligible for early voting \
+    (§ 82.005), and (b) is not limited to Subsection (a) (`s82_004b`)."
 
 /-- `closed`, and through it `s84_007b1` and `s84_007c_lastDay`. -/
 def businessDayMeaning : OpenQuestion where
@@ -968,6 +1031,7 @@ theorem unsolicitedToThoseOver65_settled : Settled unsolicitedToThoseOver65 := s
 theorem transportationAssistance_settled : Settled transportationAssistance := sorry
 theorem businessDayMeaning_settled : Settled businessDayMeaning := sorry
 theorem mailedCopyDeadline_settled : Settled mailedCopyDeadline := sorry
+theorem jailedPersonalAppearance_settled : Settled jailedPersonalAppearance := sorry
 
 end CaseLaw
 

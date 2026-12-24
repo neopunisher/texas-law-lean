@@ -411,20 +411,34 @@ example : onTime .ch342 (date 2026 12 6) (date 2027 1 5) = true ∧
 example : onTime .ch342 (date 2026 12 7) (date 2027 1 5) = false ∧
     onTime .ch348 (date 2026 12 7) (date 2027 1 5) = false := by
   simp only [onTime, s342_154_eq]; decide
--- Unpaid; notice on 11 December 2026; if 27 December is an open day, the license expires
--- then, nine days before its term would have ended.
-example (c : Closed) (h : c (date 2026 12 27) = false) :
+-- Unpaid; notice on 11 December 2026. The 16th day, 27 December, is a Sunday, so under
+-- § 311.014(b) it moves to Monday the 28th if that is not a holiday: the license
+-- expires then, eight days before its term would have ended.
+example (c : Closed) (hSun : c (date 2026 12 27) = true) (hMon : c (date 2026 12 28) = false) :
     lapseDayWith (·.rollPast c 30)
       { expires := date 2027 1 5, noticeOn := some (date 2026 12 11) }
-      = some (date 2026 12 27) ∧
+      = some (date 2026 12 28) ∧
     endsOn (·.rollPast c 30)
-      { expires := date 2027 1 5, noticeOn := some (date 2026 12 11) } = date 2026 12 27 := by
+      { expires := date 2027 1 5, noticeOn := some (date 2026 12 11) } = date 2026 12 28 := by
   have h1 : (date 2026 12 11).plus 16 = date 2026 12 27 := by decide
-  have h2 : (date 2026 12 27).rollPast c 30 = date 2026 12 27 := by simp [Day.rollPast, h]
+  have hn : (date 2026 12 27).plus 1 = date 2026 12 28 := by decide
+  have h2 : (date 2026 12 27).rollPast c 30 = date 2026 12 28 := by
+    simp [Day.rollPast, hSun, hn, hMon]
   have h3 : (date 2027 1 5).minus 30 < date 2026 12 11 := by decide
-  have h4 : date 2026 12 27 ≤ date 2027 1 5 := by decide
+  have h4 : date 2026 12 28 ≤ date 2027 1 5 := by decide
   simp [endsOn, Day.earlier, lapseDayWith, sixteenthDayAfter, h1, h2, h3, h4, noticeEffective, delinquentOn,
     notPaidBefore, thirtiethDayBefore]
+-- So paying on Sunday the 27th is still "before the 16th day" and saves the license;
+-- paying on Monday the 28th does not. `lapseDay`, with no calendar, would say 27 December.
+example :
+    lapseDayWith (·.rollPast isWeekend 30)
+      { expires := date 2027 1 5, noticeOn := some (date 2026 12 11),
+        paidOn := some (date 2026 12 27) } = none ∧
+    lapseDayWith (·.rollPast isWeekend 30)
+      { expires := date 2027 1 5, noticeOn := some (date 2026 12 11),
+        paidOn := some (date 2026 12 28) } = some (date 2026 12 28) ∧
+    lapseDay { expires := date 2027 1 5, noticeOn := some (date 2026 12 11),
+               paidOn := some (date 2026 12 27) } = some (date 2026 12 27) := by decide
 -- Paid on 21 December, after notice on 11 December: saved, whatever the calendar.
 example (c : Closed) :
     lapseDayWith (·.rollPast c 30)

@@ -325,15 +325,23 @@ def s060_c (claim : Cents) (prime : Bps) (requiredToBePaid upTo : Day) : Cents :
   interest claim (s060_c_rate prime) (daysBetween requiredToBePaid upTo)
 
 /-- The last day for the decision under § 542.056: the end of the period of
-(a) or (b), and if a (d) notice was given (it can be as late as that day) the
-45th day after, each moved on by § 311.014(b) where it applies. -/
+(a) or (b), and, if a (d) notice was given "within that same period", the "45th
+day after the date the insurer notifies" when that is later, each moved on by
+§ 311.014(b) where it applies. A notice given after the period extends nothing
+(`latestDecision_is_the_deadline`). -/
 def latestDecision (cal : Calendar) (fuel : Nat) (c : Claim) : Option Day :=
   let base := if c.arsonBelieved then nextEnd cal fuel (c.allItemsReceived.plus 30)
     else nthBiz cal fuel c.allItemsReceived 15
-  if c.extensionNotice.isSome then base.bind fun b => nextEnd cal fuel (b.plus 45) else base
+  match c.extensionNotice with
+  | none => base
+  | some e =>
+    if s056_period cal c e then
+      base.bind fun b => (nextEnd cal fuel (e.plus 45)).map fun x => b.later x
+    else base
 
 /-- The last day §§ 542.056–542.057 allow for an unconditioned payment outside
-§ 542.059: the 5th (or 20th) business day after the last day for the decision. -/
+§ 542.059: the 5th (or 20th) business day after the last day for the decision
+(`latestDecision`). A decision made earlier starts § 542.057's period earlier. -/
 def latestPayment (cal : Calendar) (fuel : Nat) (c : Claim) : Option Day :=
   (latestDecision cal fuel c).bind fun n => nthBiz cal fuel n (s057_c c)
 
@@ -500,11 +508,48 @@ theorem surplus_lines_payment_never_earlier (cal : Calendar) (c : Claim) (t p : 
   simp [s057_c, byBusinessDay] at *
   omega
 
+/-- **The last decision day computed two ways agrees.** A decision is within
+the time § 542.056(a), (b) or (d) allows exactly when it is no later than
+`latestDecision`. -/
+theorem latestDecision_is_the_deadline (cal : Calendar) (fuel : Nat) (c : Claim) (l a : Day)
+    (h : latestDecision cal fuel c = some l) :
+    (s056_period cal c a || s056_d cal c a) = true ↔ a ≤ l := by
+  -- the period of (a) or (b) ends on a day `b`
+  have hbase : ∀ b, (if c.arsonBelieved then nextEnd cal fuel (c.allItemsReceived.plus 30)
+      else nthBiz cal fuel c.allItemsReceived 15) = some b →
+      ∀ y, s056_period cal c y = true ↔ y ≤ b := by
+    intro b hb y
+    unfold s056_period
+    split at hb
+    · simp_all only [ite_true, s056_b, byDay, decide_eq_true_eq]
+      exact nextEnd_is_the_deadline cal fuel _ b y hb
+    · simp_all only [s056_a]
+      exact nthBiz_is_the_deadline cal fuel _ 15 b y (by omega) hb
+  simp only [latestDecision] at h
+  cases he : c.extensionNotice with
+  | none =>
+    simp only [he] at h
+    simpa [s056_d, he] using hbase l h a
+  | some e =>
+    simp only [he] at h
+    split at h
+    · next hin =>
+      simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff] at h
+      obtain ⟨b, hb, x, hx, hl⟩ := h
+      have hd : s056_d cal c a = true ↔ a ≤ x := by
+        simp only [s056_d, he, Option.any_some, hin, Bool.true_and, byDay, decide_eq_true_eq]
+        exact nextEnd_is_the_deadline cal fuel _ x a hx
+      rw [Bool.or_eq_true, hbase b hb a, hd, ← hl]
+      simp only [Day.le_def, Day.later_n]
+      omega
+    · next hout =>
+      simpa [s056_d, he, hout] using hbase l h a
+
 /-- **The latest payment, as a function of the facts** (outside § 542.059). If
 the insurer met § 542.056 and § 542.057, accepted the claim and attached no
 condition, payment came no later than `latestPayment`: the 5th (20th) business
 day after the 15th business day (30th day, for arson) after all items were
-received, or after the 45th day past that if a (d) notice was given, with
+received, or after the 45th day past a (d) notice given within that period, with
 § 311.014(b) moving each calendar-day end off a weekend or legal holiday. -/
 theorem paid_by_latestPayment (cal : Calendar) (fuel : Nat) (c : Claim) (p x : Day)
     (h56 : s056 cal c = true) (h57 : s057 cal c = true) (hacc : c.accepted = true)
@@ -518,36 +563,9 @@ theorem paid_by_latestPayment (cal : Calendar) (fuel : Nat) (c : Claim) (p x : D
     have hn : 1 ≤ s057_c c := by unfold s057_c; split <;> omega
     have h₁ : byBusinessDay cal a (s057_c c) p = true := by
       simpa [s057, s057_start, hacc, hcond, hd, hp] using h57
-    -- the period of (a) or (b) ends on a day `b`
-    have hbase : ∀ b, (if c.arsonBelieved then nextEnd cal fuel (c.allItemsReceived.plus 30)
-        else nthBiz cal fuel c.allItemsReceived 15) = some b →
-        ∀ y, s056_period cal c y = true → y ≤ b := by
-      intro b hb y hy
-      unfold s056_period at hy
-      split at hb
-      · simp_all only [ite_true, s056_b, byDay, decide_eq_true_eq]
-        exact (nextEnd_is_the_deadline cal fuel _ b y hb).mp hy
-      · simp_all only [s056_a]
-        exact (nthBiz_is_the_deadline cal fuel _ 15 b y (by omega) hb).mp hy
     have hal : a ≤ l := by
-      simp only [latestDecision] at hl
-      simp only [s056, hd, Option.any_some, Bool.and_eq_true, Bool.or_eq_true] at h56
-      cases he : c.extensionNotice with
-      | none =>
-        simp [he] at hl
-        simp [s056_d, he] at h56
-        exact hbase l hl a h56.1
-      | some e =>
-        simp only [he, Option.isSome_some, ite_true, Option.bind_eq_some_iff] at hl
-        obtain ⟨b, hb, hlb⟩ := hl
-        have hbl := (nextEnd_is_the_deadline cal fuel _ l (b.plus 45) hlb).mp
-          (by simp [countIn, daysBetween])
-        simp only [s056_d, he, Option.any_some, Bool.and_eq_true, byDay, decide_eq_true_eq] at h56
-        rcases h56.1 with h | ⟨h, h'⟩
-        · exact Nat.le_trans (Nat.le_trans (hbase b hb a h) (Nat.le_add_right _ 45)) hbl
-        · have := countIn_shrink cal.canEnd (e.plus 45) (b.plus 45) a
-            (Nat.add_le_add_right (hbase b hb e h) 45)
-          exact (nextEnd_is_the_deadline cal fuel _ l a hlb).mp (by omega)
+      simp only [s056, hd, Option.any_some, Bool.and_eq_true] at h56
+      exact (latestDecision_is_the_deadline cal fuel c l a hl).mp h56.1
     exact (nthBiz_is_the_deadline cal fuel l _ x p hn hxl).mp
       (by
         have := countIn_shrink cal.business (a.plus 1) (l.plus 1) p
@@ -665,6 +683,20 @@ example : latestPayment weekdays 120 inOn2March = some (date 2026 3 30) := by
 example : latestPayment weekdays 120
     { inOn2March with arsonBelieved := true, extensionNotice := some (date 2026 4 1),
                       surplusLines := true } = some (date 2026 6 15) := by decide
+-- (d)'s 45 days run from the day of the notice. Given on 3 March, the decision is due by
+-- 17 April and payment by 24 April; a decision on 7 May is late.
+example :
+    let c := { inOn2March with extensionNotice := some (date 2026 3 3) }
+    latestDecision weekdays 120 c = some (date 2026 4 17) ∧
+      latestPayment weekdays 120 c = some (date 2026 4 24) ∧
+      s056 weekdays { c with decision := some (date 2026 5 7), accepted := true } = false := by
+  decide
+-- A notice on 15 April, after the 15th business day (23 March), extends nothing.
+example :
+    let c := { inOn2March with extensionNotice := some (date 2026 4 15) }
+    latestDecision weekdays 120 c = some (date 2026 3 23) ∧
+      latestPayment weekdays 120 c = some (date 2026 3 30) := by
+  decide
 -- § 542.058(c): the 90th day, 31 May, is a Sunday, so a life insurer may interplead on
 -- Monday, 1 June.
 example : s058 .outsideOnly weekdays

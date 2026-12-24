@@ -61,9 +61,12 @@ choice**); the contents of the certificate (§ 2.013(f)); who may sign a waiver 
 the other conditions of issuance in § 2.009 and proof of age (§ 2.005);
 absent applicants (§ 2.006); whether Gov't Code § 311.014(b) (weekend
 extension) reaches the 90-day life or the 60-day wait; what counts as family
-violence (§ 71.004) or an "active" protective order; the effect of a decree
+violence (§ 71.004) or an "active" protective order; the other grounds for
+annulment in Chapter 6 (and § 6.111's death bar as to them); the effect of a decree
 rendered in violation of § 6.702(a) (it "is not subject to collateral
 attack"); waiting periods "required in civil cases generally" (§ 6.702(b)).
+Gov't Code § 311.014(b) is applied to the 30-day filing period of § 6.110(b), by
+`s6110`, which also applies the death bar of § 6.111.
 This is a reading aid, not legal advice.
 -/
 
@@ -356,11 +359,32 @@ expired (§ 2.201), and not barred by § 2.204(a). -/
 def ceremonyOk (lifted : Bool) (t c : Nat) : Bool :=
   t ≤ c && !s2201_expired t c && s2204_a lifted t c
 
+/-- § 6.110(b): "A suit may not be brought under this section after the 30th day
+after the date of the marriage." The last day of that period: the 30th day after
+the day of the ceremony, carried past a Saturday, Sunday or legal holiday (Gov't
+Code § 311.014(b)). Civil Practice and Remedies Code § 16.072 extends a
+limitations period that ends on such a day to "the next day that the county
+offices are open for business", so `holiday` should also be true on a day they
+are closed. -/
+def s6110_b_lastDay (holiday : Holidays) (c : Nat) : Day :=
+  (⟨dayOf c + 30⟩ : Day).rollPast fun x => isWeekend x || holiday x
+
+/-- § 6.111: "a marriage subject to annulment may not be challenged in a
+proceeding instituted after the death of either party". `true` = barred. `died`
+is the day the first party to die did, `none` if both are living. A suit filed on
+that day is not barred here: a `Day` does not say which came first. The exception,
+"as provided by Subchapter C, Chapter 123, Estates Code", is for voiding a
+marriage for lack of mental capacity (Estates Code §§ 123.101–123.103), so it
+does not reach a § 6.110 annulment. -/
+def s6111 (died : Option Day) (suit : Day) : Bool := died.any fun x => x < suit
+
 /-- § 6.110(a)–(b): annulment of a marriage whose ceremony "took place in
-violation of Section 2.204 during the 72-hour period", in a suit brought no
-later than "the 30th day after the date of the marriage". -/
-def s6110 (lifted : Bool) (t c : Nat) (suit : Day) : Bool :=
-  !lifted && inWaitingPeriod t c && suit.n ≤ dayOf c + 30
+violation of Section 2.204 during the 72-hour period", in a suit brought within
+the time of § 6.110(b) (`s6110_b_lastDay`) and not after a party's death
+(§ 6.111, `s6111`). -/
+def s6110 (lifted : Bool) (t c : Nat) (suit : Day) (holiday : Holidays := noHolidays)
+    (died : Option Day := none) : Bool :=
+  !lifted && inWaitingPeriod t c && suit ≤ s6110_b_lastDay holiday c && !s6111 died suit
 
 /-- § 6.702(c)(1): the respondent was finally convicted of or received
 deferred adjudication for a family-violence offense "against the petitioner
@@ -403,6 +427,7 @@ def cites : List (Code × String) :=
   [(.FA, "2.003"), (.FA, "2.101"), (.FA, "2.201"), (.FA, "2.204"), (.FA, "6.702"),
    (.FA, "2.013"), (.FA, "2.009"), (.FA, "2.203"), (.FA, "6.110"), (.FA, "31.007"),
    (.FA, "71.004"), (.FA, "1.001"), (.FA, "1.003"), (.FA, "101.001"), (.FA, "101.030"),
+   (.FA, "6.111"), (.ES, "123.101"), (.ES, "123.102"), (.ES, "123.103"), (.CP, "16.072"),
    (.GV, "311.002"), (.GV, "311.005"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
@@ -493,8 +518,14 @@ theorem one_exempt_applicant_two_answers :
 
 /-- A § 6.110 annulment is open only where § 2.204 actually barred the ceremony. -/
 theorem s6110_needs_a_barred_ceremony (lifted : Bool) (t c : Nat) (d : Day)
-    (h : s6110 lifted t c d = true) : ceremonyOk lifted t c = false := by
+    (holiday : Holidays) (died : Option Day)
+    (h : s6110 lifted t c d holiday died = true) : ceremonyOk lifted t c = false := by
   cases lifted <;> simp_all [s6110, ceremonyOk, s2204_a]
+
+/-- § 6.111: no § 6.110 annulment is open to a suit filed after a party's death. -/
+theorem s6110_closed_after_death (lifted : Bool) (t c : Nat) (suit x : Day)
+    (holiday : Holidays) (h : x < suit) : s6110 lifted t c suit holiday (some x) = false := by
+  simp [s6110, s6111, h]
 
 /-! ### Who is exempt -/
 
@@ -644,10 +675,30 @@ example :
     s6702_b_wait { filed := date 2026 6 11 } .annulment = 0 ∧
     earliestDivorceDay { filed := date 2026 6 11 } = date 2026 8 10 := by decide
 
-/-- § 6.110(b): day 31 after the marriage is too late. -/
+/-- § 6.110(b): day 31 after the marriage is too late when day 30 is a working day
+(Wednesday 1 July 2026). -/
 example :
     s6110 false (minuteOn (date 2026 6 1) 9) (minuteOn (date 2026 6 1) 10) (date 2026 7 1) = true ∧
     s6110 false (minuteOn (date 2026 6 1) 9) (minuteOn (date 2026 6 1) 10) (date 2026 7 2) = false := by
+  decide
+
+/-- Married Thursday 4 June 2026: day 30 is Saturday 4 July, so under Gov't Code
+§ 311.014(b) a suit on Monday the 6th is in time and one on the 7th is not. If the
+6th is a legal holiday, the 7th is in time. -/
+example :
+    s6110 false (minuteOn (date 2026 6 4) 9) (minuteOn (date 2026 6 4) 10) (date 2026 7 6) = true ∧
+    s6110 false (minuteOn (date 2026 6 4) 9) (minuteOn (date 2026 6 4) 10) (date 2026 7 7) = false ∧
+    s6110 false (minuteOn (date 2026 6 4) 9) (minuteOn (date 2026 6 4) 10) (date 2026 7 7)
+      (holiday := fun d => d == date 2026 7 6) = true := by
+  decide
+
+/-- § 6.111: married 1 June 2026, one spouse dies on the 5th. The survivor's suit
+on the 11th is barred; a suit filed on the 4th, before the death, is not. -/
+example :
+    s6110 false (minuteOn (date 2026 6 1) 9) (minuteOn (date 2026 6 1) 10) (date 2026 6 11)
+      (died := some (date 2026 6 5)) = false ∧
+    s6110 false (minuteOn (date 2026 6 1) 9) (minuteOn (date 2026 6 1) 10) (date 2026 6 4)
+      (died := some (date 2026 6 5)) = true := by
   decide
 
 namespace CaseLaw

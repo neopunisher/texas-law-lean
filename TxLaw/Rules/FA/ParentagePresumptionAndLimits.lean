@@ -29,6 +29,10 @@ sections count anniversaries (`plusYears`). Days are whole: a marriage on the
 day of the birth is taken to come first. The text turns on which event came
 first, which a day count cannot show.
 
+**Gov't Code § 311.014(b)** carries the last day of "any period" past a Saturday,
+Sunday or legal holiday. `verdictOn`, which takes the holidays, applies it to the
+two fourth anniversaries; `verdict` judges by the anniversary itself.
+
 Proved below: the day-300/day-301 boundary (`born_day_300_vs_301`); (a)(1) and
 (a)(2) together cover exactly the days from the wedding to the 300th day after
 the marriage ends (`a1_a2_cover_exactly`); (a)(3) adds nothing for a valid
@@ -36,7 +40,7 @@ marriage (`a3_adds_nothing_when_valid`); a child can have two presumed fathers
 (`two_presumed_fathers`); the four-year boundary (`four_year_boundary`); the
 exceptions in § 160.607(b) only lengthen the time: more findings, for any of
 the presumed fathers, never make a timely proceeding late
-(`exceptions_only_lengthen`).
+(`exceptions_only_lengthen`); so does § 311.014(b) (`verdictOn_of_verdict`).
 
 Left open by the text and stated, not settled quietly: (a)(2) read literally
 reaches a man who married the mother only after the birth
@@ -47,7 +51,10 @@ father" when there may be two (`exception_with_two_presumed_fathers`); a
 presumed father who signs an acknowledgment (§ 160.302(c)) brings both
 § 160.607(a) and § 160.609(b) to bear, with different deadlines
 (`presumed_and_acknowledged_two_deadlines`). §§ 160.606–160.609 set no period
-for some petitioners at all (`no_period_stated`).
+for some petitioners at all (`no_period_stated`). § 160.308(c) bars a "collateral
+attack" on an acknowledgment after an order affecting the child "notwithstanding
+any other provision of this chapter" and does not say whether a non-signatory's
+suit under § 160.609(b) is one (`verdict` says not; `verdictIfCollateral`).
 
 Not modelled: whether a marriage is valid, void or voidable (an input); what
 "apparent compliance with law" requires; the rescission period of § 160.307
@@ -55,10 +62,9 @@ and the grounds of § 160.308(a) (fraud, duress, material mistake), beyond its
 "before the issuance of an order" window; standing (§ 160.602); the effect of
 an adjudication or a denial (§§ 160.305, 160.637); assisted reproduction
 (Subchapter H); what a man must do to have "continuously resided" in the
-child's household (his stay is given as its first and last day); the extension of a period whose last day is a Saturday,
-Sunday or legal holiday to the next day that is not (Gov't Code § 311.014(b)),
-so a fourth anniversary on a weekend or holiday is not moved. This is a reading
-aid, not legal advice.
+child's household (his stay is given as its first and last day); under
+§ 160.308(c), an order issued while a proceeding is already pending (only the day
+of commencement is judged). This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.FA.ParentagePresumptionAndLimits
@@ -118,9 +124,8 @@ structure Man where
 
 /-- "The fourth anniversary" of a date: same month and day, four years on (of
 29 February, 28 February when the fourth year after has none: 2096 → 2100).
-The date is not moved to the next business day when it falls on a Saturday,
-Sunday or legal holiday, as Gov't Code § 311.014(b) would extend the period;
-that extension is not modelled. -/
+This is the day the statute names; `verdictOn` carries it past a weekend or
+holiday under Gov't Code § 311.014(b). -/
 def fourthAnniversary (d : Day) : Day := plusYears d 4
 
 /-- Who brings the proceeding. § 160.607(a) names "a presumed father, the
@@ -160,7 +165,7 @@ structure Status where
   acknowledgment or adjudication". § 160.609 -/
   recognized : Option (Recognition × Day) := none
   /-- The date of "an order affecting the child identified in the
-  acknowledgment or denial". § 160.308(a), through § 160.609(a) -/
+  acknowledgment or denial". § 160.308(a), through § 160.609(a); § 160.308(c) -/
   orderIssued : Option Day := none
   deriving DecidableEq, Repr
 
@@ -371,11 +376,57 @@ def limits (s : Status) (p : Proceeding) : List Limit :=
 /-- Is the proceeding in time? `none` when §§ 160.606–160.609 set no period for
 it at all. **A choice:** when more than one limit reaches the proceeding, it
 must meet each, since each is worded as a restriction ("shall", "must",
-"only"); see `presumed_and_acknowledged_two_deadlines`. -/
+"only"); see `presumed_and_acknowledged_two_deadlines`. **A choice:**
+§ 160.308(c) is not applied to a non-signatory: a proceeding that § 160.609(b)
+itself allows is not read as a "collateral attack" on the acknowledgment, a term
+the chapter does not define. Nor is it applied to the child or an agency, whom
+§ 160.609(b) does not reach, though § 160.308(c) names no petitioner. The other
+reading is `verdictIfCollateral`; see
+`CaseLaw.collateralAttackByNonSignatory`. An anniversary is judged as written;
+`verdictOn` applies Gov't Code § 311.014(b). -/
 def verdict (s : Status) (p : Proceeding) : Option Bool :=
   if s606 s then some true
   else if (limits s p).isEmpty then none
   else some ((limits s p).all fun l => l.allows p.commenced)
+
+/-! ### § 160.308(c) -/
+
+/-- § 160.308(c): "a collateral attack on an acknowledgment of paternity signed
+under this chapter may not be maintained after the issuance of an order affecting
+the child". True when the child has an acknowledged father and the proceeding is
+commenced after the day of such an order. Whether a proceeding is a "collateral
+attack" is not decided here. -/
+def c308Bars (s : Status) (p : Proceeding) : Bool :=
+  match s.recognized, s.orderIssued with
+  | some (.acknowledged, _), some o => o < p.commenced
+  | _, _ => false
+
+/-- `verdict` if the proceeding is a "collateral attack" within § 160.308(c),
+which applies "notwithstanding any other provision of this chapter",
+§ 160.609(b) included. For comparison only. -/
+def verdictIfCollateral (s : Status) (p : Proceeding) : Option Bool :=
+  if c308Bars s p then some false else verdict s p
+
+/-! ### Weekends and holidays (Gov't Code § 311.014(b)) -/
+
+/-- The last day of a period, carried past a weekend or holiday. -/
+def extended (holiday : Holidays) (d : Day) : Day := d.rollPast fun x => isWeekend x || holiday x
+
+/-- § 311.014(b) moves the last day of a period: a "not later than" anniversary.
+`.before` is measured from a court order (§ 160.308(a)), not the end of a period,
+and stays. -/
+def Limit.extend (holiday : Holidays) : Limit → Limit
+  | .notLaterThan d => .notLaterThan (extended holiday d)
+  | .anyTime => .anyTime
+  | .before d => .before d
+
+/-- `verdict` with § 311.014(b). **A choice:** the time "not later than the fourth
+anniversary" (§§ 160.607(a), 160.609(b)) is a "period" within § 311.014(b); see
+`CaseLaw.anniversaryOnAWeekend`. -/
+def verdictOn (holiday : Holidays) (s : Status) (p : Proceeding) : Option Bool :=
+  if s606 s then some true
+  else if (limits s p).isEmpty then none
+  else some ((limits s p).all fun l => (l.extend holiday).allows p.commenced)
 
 /-! ## 3. Statements and proofs -/
 
@@ -587,6 +638,68 @@ theorem no_period_stated :
         { who := .agency, commenced := date 2030 1 1 } = none := by
   decide
 
+/-! ### Weekends and holidays -/
+
+theorem Limit.allows_extend (holiday : Holidays) (l : Limit) (c : Day) (h : l.allows c = true) :
+    (l.extend holiday).allows c = true := by
+  cases l with
+  | anyTime => exact h
+  | before d => exact h
+  | notLaterThan d =>
+    simp only [Limit.allows, Limit.extend, extended, decide_eq_true_eq] at h ⊢
+    exact Nat.le_trans h (LawCore.Day.le_rollPast _ _ _)
+
+/-- § 311.014(b) never makes a timely proceeding late. -/
+theorem verdictOn_of_verdict (holiday : Holidays) (s : Status) (p : Proceeding)
+    (h : verdict s p = some true) : verdictOn holiday s p = some true := by
+  by_cases h6 : s606 s = true
+  · simp [verdictOn, h6]
+  · by_cases he : (limits s p).isEmpty = true
+    · simp [verdict, h6, he] at h
+    · simp only [verdict, verdictOn, h6, he, Bool.false_eq_true, ite_false, Option.some.injEq,
+        List.all_eq_true] at h ⊢
+      exact fun l hl => l.allows_extend holiday _ (h l hl)
+
+/-- 16 March 2024, the fourth anniversary, is a Saturday: Monday the 18th is in
+time and Tuesday the 19th is not. -/
+example :
+    let s : Status := { birth := date 2020 3 16, presumed := [{}] }
+    verdict s { who := .mother, commenced := date 2024 3 18 } = some false ∧
+      verdictOn noHolidays s { who := .mother, commenced := date 2024 3 18 } = some true ∧
+      verdictOn noHolidays s { who := .mother, commenced := date 2024 3 19 } = some false := by
+  decide
+
+/-- § 160.609(b): the fourth anniversary of the acknowledgment is New Year's Day
+2025, a holiday. -/
+example :
+    let s : Status := { birth := date 2020 1 1, recognized := some (.acknowledged, date 2021 1 1) }
+    let p : Proceeding := { who := .otherIndividual, commenced := date 2025 1 2 }
+    verdict s p = some false ∧ verdictOn (· == date 2025 1 1) s p = some true := by
+  decide
+
+/-! ### A collateral attack after an order -/
+
+/-- A man who signed nothing sues within four years of the acknowledgment but
+after a support order: in time under § 160.609(b) as `verdict` reads it, barred
+if his suit is a "collateral attack". On the day of the order it is not yet
+"after". -/
+example :
+    let s : Status := { birth := date 2020 1 1, recognized := some (.acknowledged, date 2021 1 1),
+                        orderIssued := some (date 2021 6 1) }
+    let p : Proceeding := { who := .otherIndividual, commenced := date 2022 1 1 }
+    verdict s p = some true ∧ verdictIfCollateral s p = some false ∧
+      verdictIfCollateral s { p with commenced := date 2021 6 1 } = some true := by
+  decide
+
+/-- The child, for whom §§ 160.606–160.609 state no period here: the same two
+readings give no answer and a bar. -/
+example :
+    let s : Status := { birth := date 2020 1 1, recognized := some (.acknowledged, date 2021 1 1),
+                        orderIssued := some (date 2021 6 1) }
+    let p : Proceeding := { who := .child, commenced := date 2022 1 1 }
+    verdict s p = none ∧ verdictIfCollateral s p = some false := by
+  decide
+
 /-! ### Worked cases -/
 
 -- Married after the birth and named on the certificate, but never asserted paternity: not (a)(4).
@@ -646,6 +759,27 @@ def overlappingLimitsAllApply : OpenQuestion where
   assumed := "He remains a presumed father, and the proceeding must meet every limit that \
     reaches it (`verdict`)."
 
+/-- `verdict`, `verdictIfCollateral`, `c308Bars`. -/
+def collateralAttackByNonSignatory : OpenQuestion where
+  sections := [(.FA, "160.308"), (.FA, "160.609")]
+  question := "Is a proceeding to adjudicate parentage by an individual who signed neither the \
+    acknowledgment nor the denial, brought within § 160.609(b)'s four years, a \"collateral \
+    attack\" on the acknowledgment that § 160.308(c) forbids after the issuance of an order \
+    affecting the child? And is a proceeding by the child or an agency, whom § 160.609(b) does not \
+    reach, such an attack?"
+  assumed := "No to both: § 160.609(b) governs the individual's suit, and `verdict` applies \
+    § 160.308(c) to none of the three; the other reading is `verdictIfCollateral`."
+
+/-- `verdictOn`, `Limit.extend`. -/
+def anniversaryOnAWeekend : OpenQuestion where
+  sections := [(.FA, "160.607"), (.FA, "160.609"), (.GV, "311.014")]
+  question := "§§ 160.607(a) and 160.609(b) require a proceeding \"not later than the fourth \
+    anniversary\". When that day is a Saturday, Sunday or legal holiday, does Gov't Code \
+    § 311.014(b) allow it to be commenced on the next day that is none of these?"
+  assumed := "Yes (`verdictOn`); `verdict` judges by the anniversary itself."
+
+theorem collateralAttackByNonSignatory_settled : Settled collateralAttackByNonSignatory := sorry
+theorem anniversaryOnAWeekend_settled : Settled anniversaryOnAWeekend := sorry
 theorem isMarriedMeansValid_settled : Settled isMarriedMeansValid := sorry
 theorem a2NeedsMarriageBeforeBirth_settled : Settled a2NeedsMarriageBeforeBirth := sorry
 theorem exceptionForEachPresumedFather_settled : Settled exceptionForEachPresumedFather := sorry

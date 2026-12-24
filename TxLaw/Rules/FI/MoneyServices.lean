@@ -57,7 +57,9 @@ Bank Secrecy Act, FinCEN registration, the GENIUS Act and any preemption
 (§ 152.059), which is out of scope. Also not reached: a business that takes a
 token that is not money and hands back or forwards a stablecoin
 (`receivesForTransmission` looks only at what is received; see
-`qStoredValue`). This is a reading aid, not legal advice.
+`qStoredValue`). The weekend and holiday rule of Gov't Code § 311.014(b) is not
+applied to the 30 days of § 152.407(a)(1), which are given as a count of days
+since the notice. This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.FI.MoneyServices
@@ -67,7 +69,8 @@ def cites : List (Code × String) :=
    (.FI, "152.153"), (.FI, "152.201"), (.FI, "152.203"), (.FI, "152.204"), (.FI, "152.205"),
    (.FI, "152.207"), (.FI, "152.254"), (.FI, "152.302"), (.FI, "152.303"), (.FI, "152.305"),
    (.FI, "152.351"), (.FI, "152.352"), (.FI, "152.353"), (.FI, "152.355"), (.FI, "152.356"),
-   (.FI, "152.403"), (.FI, "152.407"), (.FI, "152.408"), (.GV, "311.005")]
+   (.FI, "152.403"), (.FI, "152.407"), (.FI, "152.408"), (.GV, "311.005"), (.GV, "311.014"),
+   (.FI, "1.002")]
 
 #guard citesExist cites
 
@@ -201,6 +204,9 @@ structure PayeeAgency where
   payorDischarged : Bool
   /-- (C): "no risk of loss to the payor if the agent fails to remit". -/
   noRiskToPayor : Bool
+  /-- This dealing is the agent collecting and processing such a payment for the
+  payee. § 152.101(c)(2) and § 152.102(c)(3) reach no further than the exemption. -/
+  dealingIsCollection : Bool := false
   deriving DecidableEq, Repr
 
 /-- § 152.004(3): an intermediary for an entity that owes the sender. -/
@@ -211,6 +217,9 @@ structure Intermediary where
   receiptNamesPrincipal : Bool
   /-- (C): the principal bears sole responsibility to the sender. -/
   principalBearsSoleRisk : Bool
+  /-- This dealing is the intermediary "processing payments between" that
+  principal and the sender's designated recipient. -/
+  dealingIsThatProcessing : Bool := false
   deriving DecidableEq, Repr
 
 /-- § 152.004(15): a service provider or agent of an entity exempt under (7). -/
@@ -219,6 +228,9 @@ structure BankAgent where
   writtenAgreement : Bool
   /-- (B): the exempt entity takes all risk of loss on receipt. -/
   bankBearsAllRisk : Bool
+  /-- "solely to the extent that": in this dealing it acts "on behalf of" the
+  exempt entity, under that agreement. -/
+  dealingOnBehalfOfBank : Bool := false
   deriving DecidableEq, Repr
 
 /-- The business, its licenses, and what § 152.004 asks about it. -/
@@ -234,9 +246,13 @@ structure Business where
   paymentSystemBetweenExempt : Bool := false
   payeeAgency : Option PayeeAgency := none
   intermediary : Option Intermediary := none
-  /-- (4)–(6): the United States, the Postal Service or its agent, a state or
-  local government or its agent. -/
+  /-- (4), (6): the United States or a department, agency or instrumentality of
+  it, or a state or local government, or an agent of one. -/
   government : Bool := false
+  /-- (5): the United States Postal Service or its agent, and the dealing is
+  "money transmission services". A choice: (5), which names the Postal Service,
+  governs it rather than the general words of (4) (`qPostal`). -/
+  postalService : Bool := false
   /-- (7): a federally insured depository institution, bank holding company, or
   another listed bank entity. -/
   insuredDepository : Bool := false
@@ -247,7 +263,8 @@ structure Business where
   trust fund check only on behalf of a party to the transaction", and the
   dealing is that. -/
   realPropertyAttorneyOrTitle : Bool := false
-  /-- (10) -/
+  /-- (10): a contractor making an "electronic funds transfer of governmental
+  benefits" for a government, and the dealing is that transfer. -/
   benefitsContractor : Bool := false
   /-- (11): a designated contract market, or one who clears and settles for a
   board of trade. -/
@@ -259,10 +276,12 @@ structure Business where
   /-- (11)–(13): the dealing is part of that operation ("to the extent of"). -/
   withinThatOperation : Bool := false
   /-- (14): an individual employee of a licensee, delegate or exempt person,
-  not an independent contractor, acting under supervision. -/
+  not an independent contractor, and the dealing is within the scope of that
+  employment and under supervision. -/
   supervisedEmployee : Bool := false
   bankAgent : Option BankAgent := none
-  /-- (16): a regulation or order of the commissioner exempts it. -/
+  /-- (16): a regulation or order of the commissioner exempts it, and the dealing
+  is within that exemption. -/
   exemptByRuleOrOrder : Bool := false
   /-- § 152.101(e): the commissioner exempted it as an incidental transmitter. -/
   transmissionExemption : Bool := false
@@ -305,13 +324,14 @@ def exemptions (p : Business) : List Nat :=
   (if p.paymentSystemBetweenExempt then [1] else []) ++
   (match p.payeeAgency with
     | some a => if a.forGoodsOrServices && a.writtenAgreement && a.payeeHoldsAgentOut &&
-        a.payorDischarged && a.noRiskToPayor then [2] else []
+        a.payorDischarged && a.noRiskToPayor && a.dealingIsCollection then [2] else []
     | none => []) ++
   (match p.intermediary with
     | some i => if i.principalLicensedOrExempt && i.receiptNamesPrincipal &&
-        i.principalBearsSoleRisk then [3] else []
+        i.principalBearsSoleRisk && i.dealingIsThatProcessing then [3] else []
     | none => []) ++
   (if p.government then [4] else []) ++
+  (if p.postalService then [5] else []) ++
   (if p.insuredDepository then [7] else []) ++
   (if p.texasTrustCompany then [8] else []) ++
   (if p.realPropertyAttorneyOrTitle then [9] else []) ++
@@ -321,14 +341,15 @@ def exemptions (p : Business) : List Nat :=
   (if p.brokerDealer && p.withinThatOperation then [13] else []) ++
   (if p.supervisedEmployee then [14] else []) ++
   (match p.bankAgent with
-    | some a => if a.writtenAgreement && a.bankBearsAllRisk then [15] else []
+    | some a => if a.writtenAgreement && a.bankBearsAllRisk && a.dealingOnBehalfOfBank then [15]
+      else []
     | none => []) ++
   (if p.exemptByRuleOrOrder then [16] else [])
 
 def exempt (p : Business) : Bool := !(exemptions p).isEmpty
 
-/-- An authorized delegate within its contract, or an exempt person: excused
-from either license (§§ 152.101(c)(1)–(2), 152.102(c)(2)–(3)). -/
+/-- An authorized delegate within its contract, or an exempt person dealing
+within its exemption (§ 152.101(c)(1)–(2)). -/
 def delegateOrExempt (p : Business) : Bool :=
   (p.delegateContract && p.withinDelegation) || exempt p
 
@@ -336,8 +357,13 @@ def delegateOrExempt (p : Business) : Bool :=
 def excusedTransmission (p : Business) : Bool := delegateOrExempt p || p.transmissionExemption
 
 /-- § 152.102(c)(2)–(4): excused from the currency exchange license (a money
-transmission licensee, (c)(1), is handled in `needsExchangeLicense`). -/
-def excusedExchange (p : Business) : Bool := delegateOrExempt p || p.exchangeExemption
+transmission licensee, (c)(1), is handled in `needsExchangeLicense`).
+Four subdivisions of § 152.004 cannot cover an exchange: (5) and (15) reach
+only "money transmission services", (9) only a business that "receives and
+disburses domestic currency" or issues a check, and (10) only a funds transfer. -/
+def excusedExchange (p : Business) : Bool :=
+  (p.delegateContract && p.withinDelegation) ||
+    (exemptions p).any (fun n => !([5, 9, 10, 15].contains n)) || p.exchangeExemption
 
 /-- § 152.101(a), (c): must this business hold a money transmission license for
 this dealing? Holding out is enough, with or without pay. -/
@@ -404,6 +430,33 @@ read as neither licensed nor exempt: word for word it would reach every agent of
 an exempt bank, which holds no license. -/
 def jointlyLiable (principal : Business) (actsOnItsBehalf : Bool := true) : Bool :=
   actsOnItsBehalf && !principal.moneyTransmissionLicense && !exempt principal
+
+/- An exemption excuses only the dealing it covers. -/
+#guard needsTransmissionLicense
+  { payeeAgency := some ⟨true, true, true, true, true, false⟩ }
+  { receives := some .currency, passesOn := true, fee := true }
+#guard !needsTransmissionLicense
+  { payeeAgency := some ⟨true, true, true, true, true, true⟩ }
+  { receives := some .currency, passesOn := true, fee := true }
+#guard needsTransmissionLicense { intermediary := some ⟨true, true, true, false⟩ }
+  { receives := some .claim, passesOn := true, fee := true }
+#guard needsTransmissionLicense { bankAgent := some ⟨true, true, false⟩ }
+  { receives := some .claim, passesOn := true, fee := true }
+#guard !needsTransmissionLicense { bankAgent := some ⟨true, true, true⟩ }
+  { receives := some .claim, passesOn := true, fee := true }
+/- A bank's agent is not excused from the exchange license. -/
+#guard needsExchangeLicense { bankAgent := some ⟨true, true, true⟩ }
+  { receives := some .currency, paysOtherGovernmentsCurrency := true, fee := true }
+#guard needsExchangeLicense { benefitsContractor := true }
+  { receives := some .currency, paysOtherGovernmentsCurrency := true, fee := true }
+#guard !needsExchangeLicense { insuredDepository := true }
+  { receives := some .currency, paysOtherGovernmentsCurrency := true, fee := true }
+/- Nor is the Postal Service's agent, or an attorney holding out as a changer. -/
+#guard !needsTransmissionLicense { postalService := true }
+  { receives := some .claim, passesOn := true, fee := true }
+#guard needsExchangeLicense { postalService := true }
+  { receives := some .currency, paysOtherGovernmentsCurrency := true, fee := true }
+#guard needsExchangeLicense { realPropertyAttorneyOrTitle := true } { holdsOutExchange := true }
 
 /-! ## 3. Penalties (§§ 152.407, 152.408) -/
 
@@ -624,23 +677,41 @@ structure RefundRequest where
   identifiable : Bool := true
   deriving DecidableEq, Repr
 
-private def byTenth (r : RefundRequest) : Option Nat → Bool
-  | some d => decide (d ≤ r.received + 10)
+/-- Gov't Code § 311.014(b), which Fin. Code § 1.002 applies to this code: when
+the last day of a period is a Saturday, Sunday or legal holiday, the period runs
+to the next day that is none of these. `due` and the result are `Day` numbers. -/
+def lastTimelyDay (holiday : Holidays) (due : Nat) : Nat :=
+  ((⟨due⟩ : Day).rollPast fun d => isWeekend d || holiday d).n
+
+/-- § 152.302(b)(1)–(2): done "not later than the 10th day after" receipt.
+A choice: these ten days are a period that § 311.014(b) extends
+(`qForwardingWeekend`). -/
+private def byTenth (holiday : Holidays) (r : RefundRequest) : Option Nat → Bool
+  | some d => decide (d ≤ lastTimelyDay holiday (r.received + 10))
+  | none => false
+
+/-- Had the money been forwarded when the sender asked? -/
+private def forwardedByRequest (r : RefundRequest) : Bool :=
+  match r.forwarded with
+  | some d => decide (d ≤ r.requested)
   | none => false
 
 /-- § 152.302(a)–(b), read without subsection (c). -/
-def refundOwedByB (r : RefundRequest) : Bool :=
-  !(r.federalRemittance || r.payeeProcessing || byTenth r r.forwarded || byTenth r r.committed ||
+def refundOwedByB (r : RefundRequest) (holiday : Holidays := noHolidays) : Bool :=
+  !(r.federalRemittance || r.payeeProcessing || byTenth holiday r r.forwarded ||
+    byTenth holiday r r.committed ||
     (match r.agreedForwardDay with | some d => decide (r.received + 10 < d) | none => false) ||
     r.suspectedViolation || !r.identifiable)
 
 /-- § 152.302 with (c): money not yet forwarded under a later-date agreement is
 refunded "in accordance with the other provisions", so (b)(3) does not excuse
 it. The file takes this reading (`qRefund`); `refundOwedIfCMeansDefault` is the
-other. -/
-def refundOwed (r : RefundRequest) : Bool :=
-  !(r.federalRemittance || r.payeeProcessing || byTenth r r.forwarded || byTenth r r.committed ||
-    (r.forwarded.isSome &&
+other. A choice: "not yet been forwarded" is asked as of the day of the request,
+so forwarding after it does not take the refund away. -/
+def refundOwed (r : RefundRequest) (holiday : Holidays := noHolidays) : Bool :=
+  !(r.federalRemittance || r.payeeProcessing || byTenth holiday r r.forwarded ||
+    byTenth holiday r r.committed ||
+    (forwardedByRequest r &&
       match r.agreedForwardDay with | some d => decide (r.received + 10 < d) | none => false) ||
     r.suspectedViolation || !r.identifiable)
 
@@ -648,14 +719,29 @@ def refundOwed (r : RefundRequest) : Bool :=
 the terms of an agreement" are funds the licensee should already have sent. Then
 (b)(3) excuses the refund until the agreed day has passed with the money still
 in hand. -/
-def refundOwedIfCMeansDefault (r : RefundRequest) : Bool :=
-  !(r.federalRemittance || r.payeeProcessing || byTenth r r.forwarded || byTenth r r.committed ||
+def refundOwedIfCMeansDefault (r : RefundRequest) (holiday : Holidays := noHolidays) : Bool :=
+  !(r.federalRemittance || r.payeeProcessing || byTenth holiday r r.forwarded ||
+    byTenth holiday r r.committed ||
     (match r.agreedForwardDay with
-     | some d => decide (r.received + 10 < d) && (r.forwarded.isSome || decide (r.requested ≤ d))
+     | some d => decide (r.received + 10 < d) && (forwardedByRequest r || decide (r.requested ≤ d))
      | none => false) ||
     r.suspectedViolation || !r.identifiable)
 
-/-- § 152.302(b): "not later than the 10th day after" the request is received. -/
+/- Money still in hand at the request is not "forwarded" by being sent later. -/
+#guard refundOwed { received := 0, requested := 2, forwarded := some 30, agreedForwardDay := some 30 }
+#guard !refundOwed { received := 0, requested := 40, forwarded := some 30, agreedForwardDay := some 30 }
+#guard refundOwedIfCMeansDefault
+  { received := 0, requested := 40, forwarded := some 50, agreedForwardDay := some 30 }
+/- Received Wednesday 16 December 2026: the tenth day is Saturday the 26th, so
+forwarding on Monday the 28th is in time and Tuesday the 29th is not. -/
+#guard !refundOwed { received := (date 2026 12 16).n, requested := (date 2026 12 29).n,
+                     forwarded := some (date 2026 12 28).n }
+#guard refundOwed { received := (date 2026 12 16).n, requested := (date 2026 12 29).n,
+                    forwarded := some (date 2026 12 29).n }
+
+/-- § 152.302(b): "not later than the 10th day after" the request is received.
+This and the four deadlines below give the day the statute counts to;
+`lastTimelyDay` carries it past a weekend or holiday. -/
 def refundDeadline (r : RefundRequest) : Nat := r.requested + 10
 
 /-- § 152.305(c): a licensee whose terms of service fine a customer owes the
@@ -674,6 +760,12 @@ def financialStatementsDue (fiscalYearEnd : Nat) : Nat := fiscalYearEnd + 90
 /-- § 152.153(a): notice of a new key individual, then the information. -/
 def keyIndividualNoticeDue (appointed : Nat) : Nat := appointed + 15
 def keyIndividualInfoDue (appointed : Nat) : Nat := appointed + 45
+
+/- The quarter ending 30 September 2026: day 45 is Saturday 14 November, so the
+report is timely on Monday the 16th, or the 17th if the 16th is a holiday. -/
+#guard lastTimelyDay noHolidays (quarterlyReportDue (date 2026 9 30).n) = (date 2026 11 16).n
+#guard lastTimelyDay (· == date 2026 11 16) (quarterlyReportDue (date 2026 9 30).n)
+  = (date 2026 11 17).n
 
 /-- § 152.205: business days to report a bankruptcy, receivership or license
 proceeding (a), and a felony charge or conviction (b). -/
@@ -739,7 +831,8 @@ def investmentsSufficeOn (d : Day) (p : Portfolio) (outstanding : Cents)
 H.B. 3833 (2025) amended §§ 152.203, 152.351(b), 152.353(a) and 152.403(b)
 (wording; no amount or ground computed here changed) and § 152.356 (custody,
 dated in `investmentsSufficeOn`; and "held in a federally insured depository
-financial institution" added to (a)(1)(C), which `cash` takes as given); S.B. 512 added § 152.305 (dated by the day of
+financial institution" added to (a)(1)(A) and (B), which `cash` takes as given);
+S.B. 512 added § 152.305 (dated by the day of
 the agreement). -/
 def versioned : List (Code × String) := cites
 
@@ -919,9 +1012,23 @@ def qRefund : OpenQuestion where
     day, and (c) says money \"not yet been forwarded in accordance with the terms of an \
     agreement\" under (b)(3) is refunded under the other provisions. Is the refund owed before \
     the agreed day?"
-  assumed := "Yes, while the money has not been forwarded (`refundOwed`). \
-    `refundOwedIfCMeansDefault` computes the other reading, that (c) reaches only a licensee \
-    that has missed the agreed day."
+  assumed := "Yes, if the money had not been forwarded when the request arrived; forwarding it \
+    afterwards does not take the refund away (`refundOwed`). `refundOwedIfCMeansDefault` \
+    computes the other reading, that (c) reaches only a licensee that has missed the agreed day."
+
+def qForwardingWeekend : OpenQuestion where
+  sections := [(.FI, "152.302"), (.GV, "311.014"), (.FI, "1.002")]
+  question := "If the 10th day after money is received is a Saturday, Sunday or legal holiday, \
+    does forwarding or committing it on the next business day still excuse a refund under \
+    § 152.302(b)(1)-(2)?"
+  assumed := "Yes: the ten days are a period under Gov't Code § 311.014(b) (`refundOwed`)."
+
+def qPostal : OpenQuestion where
+  sections := [(.FI, "152.004")]
+  question := "§ 152.004(5) exempts only money transmission services by the Postal Service or its \
+    agent. Is the Postal Service also an instrumentality of the United States under (4), so that \
+    it is exempt for a currency exchange too?"
+  assumed := "No: (5) governs the Postal Service (`excusedExchange`)."
 
 def qCapBase : OpenQuestion where
   sections := [(.FI, "152.356")]
@@ -954,6 +1061,10 @@ theorem qUnderReserved_settled : Settled qUnderReserved := sorry
 theorem qLocation_settled : Settled qLocation := sorry
 
 theorem qRefund_settled : Settled qRefund := sorry
+
+theorem qForwardingWeekend_settled : Settled qForwardingWeekend := sorry
+
+theorem qPostal_settled : Settled qPostal := sorry
 
 theorem qCapBase_settled : Settled qCapBase := sorry
 

@@ -8,13 +8,17 @@ what may be deducted and when a list is owed (§ 92.104), the forwarding address
 (§ 92.107), the tenant who withholds the last month's rent (§ 92.108) and the
 landlord's liability (§ 92.109). Written from the official text as downloaded
 (current through 2025). Day 0 is the day the tenant surrenders the premises, so
-"the 30th day after" it is day 30. Money is in cents. Liability is measured as
-of a day `today`, the day the tenant sues.
+"the 30th day after" it is day 30. When that day is a Saturday, Sunday or legal
+holiday, the period is extended to the next day that is none of these (Gov't
+Code § 311.014(b), which applies by Prop. Code § 1.002; `lastDay`). Weekdays are
+known only from `Case.surrendered`; a case without it takes each day named as
+the last day. Money is in cents. Liability is measured as of a day `today`, the
+day the tenant sues.
 
 Left open by the words, and stated as theorems instead of settled quietly:
 
-* For an address given after day 30 no deadline is stated
-  (`deadline_readings_agree_iff`).
+* For an address given after the 30-day period no deadline is stated
+  (`deadline_readings_agree_iff`, `dueBy_readings_agree_iff`).
 * § 92.109(d) has no exception for § 92.107 (`d_text_has_no_address_exception`),
   and "fails either to return ... or to provide" reads two ways, each presuming
   bad faith in a landlord who did all §§ 92.103–92.104 ask
@@ -90,10 +94,16 @@ structure Case where
   /-- Day he gave the "written description and itemized list of all
   deductions"; `none` if he has not. §§ 92.104(c), 92.109(b), (d) -/
   itemized : Option Nat := none
+  /-- The calendar date of day 0, "the date the tenant surrenders the premises".
+  §§ 92.103(a), 92.109(d). It fixes the weekdays for `lastDay`; `none`: not
+  given, and no day is moved. -/
+  surrendered : Option Day := none
+  /-- The "legal holiday"s that fall in the periods. Gov't Code § 311.014(b) -/
+  holidays : List Day := []
   deriving DecidableEq, Repr
 
-/-- Two ways to fill the silence about an address given after day 30: the
-refund is due that day, or 30 days later. -/
+/-- Two ways to fill the silence about an address given after the 30-day
+period: the refund is due that day, or 30 days later. -/
 inductive LateAddress where
   | atOnce | thirtyMore
   deriving DecidableEq, Repr
@@ -171,21 +181,42 @@ deposit or give the tenant a written description ... until the tenant gives"
 the forwarding address. `true`: it has been given by `day`. -/
 def s107a (x : Case) (day : Nat) : Bool := doneBy x.address day
 
-/-- The last day for the refund when the address was given on day `k`.
+/-- Gov't Code § 311.014(b): "If the last day of any period is a Saturday,
+Sunday, or legal holiday, the period is extended to include the next day that is
+not a Saturday, Sunday, or legal holiday." The last day, counted from surrender,
+of a period that would end on day `n`. -/
+def lastDay (x : Case) (n : Nat) : Nat :=
+  match x.surrendered with
+  | none => n
+  | some d => daysBetween d ((d.plus n).rollPast
+      (fun y => isWeekend y || x.holidays.contains y) (3 * x.holidays.length + 2))
+
+/-- The day named for the refund when the address was given on day `k`.
 § 92.103(a): "on or before the 30th day after the date the tenant surrenders",
 "[e]xcept as provided by Section 92.107". For `k ≤ 30` that is day 30. For
-`k > 30` the text names no day, and the reading `r` supplies one. -/
+`k > 30` the text names no day, and the reading `r` supplies one. `dueBy` is
+this day after § 311.014(b). -/
 def deadline (r : LateAddress) (k : Nat) : Nat :=
   if k ≤ 30 then 30
   else match r with
     | .atOnce => k
     | .thirtyMore => k + 30
 
+/-- The last day for the refund when the address was given on day `k`:
+`deadline` with § 311.014(b). An address given by the extended 30th day leaves
+that day as the last. After it, `.thirtyMore` runs a new 30-day period, extended
+the same way; the day `.atOnce` supplies closes no period and is not moved. -/
+def dueBy (r : LateAddress) (x : Case) (k : Nat) : Nat :=
+  if k ≤ lastDay x 30 then lastDay x 30
+  else match r with
+    | .atOnce => k
+    | .thirtyMore => lastDay x (k + 30)
+
 /-- §§ 92.103(a), 92.107(a): an address was given and its deadline has passed. -/
 def pastDeadline (r : LateAddress) (x : Case) (today : Nat) : Bool :=
   match x.address with
   | none => false
-  | some k => decide (deadline r k < today)
+  | some k => decide (dueBy r x k < today)
 
 /-- § 92.103(a) with § 92.107(a): the deadline has passed, and a balance was
 owed and not returned by it. **A choice:** the balance is the deposit less the
@@ -194,8 +225,8 @@ forbidden deduction is reached through § 92.109(a) instead. -/
 def s103aLate (r : LateAddress) (x : Case) (today : Nat) : Bool :=
   match x.address with
   | none => false
-  | some k => decide (deadline r k < today) && decide (0 < s104cBalance x)
-      && !doneBy x.returned (deadline r k)
+  | some k => decide (dueBy r x k < today) && decide (0 < s104cBalance x)
+      && !doneBy x.returned (dueBy r x k)
 
 /-- § 92.104(c) with § 92.107(a): a list was owed and not given in time.
 **A choice:** (c) names no day for the list, which goes "together with" the
@@ -203,18 +234,21 @@ balance; this uses the refund deadline, the day § 92.109(d) names. -/
 def s104cLate (r : LateAddress) (x : Case) (today : Nat) : Bool :=
   match x.address with
   | none => false
-  | some k => decide (deadline r k < today) && s104cList x
-      && !doneBy x.itemized (deadline r k)
+  | some k => decide (dueBy r x k < today) && s104cList x
+      && !doneBy x.itemized (dueBy r x k)
 
 /-- § 92.109(d), word for word, one way: the landlord "fails either to return a
 security deposit or to provide a written description and itemization of
-deductions on or before the 30th day" — one or the other is undone. -/
+deductions on or before the 30th day" — one or the other is undone. The 30th
+day is extended by § 311.014(b) (`lastDay`). -/
 def s109dEither (x : Case) (today : Nat) : Bool :=
-  decide (30 < today) && (!doneBy x.returned 30 || !doneBy x.itemized 30)
+  decide (lastDay x 30 < today) &&
+    (!doneBy x.returned (lastDay x 30) || !doneBy x.itemized (lastDay x 30))
 
 /-- § 92.109(d), word for word, the other way: he has done neither. -/
 def s109dNeither (x : Case) (today : Nat) : Bool :=
-  decide (30 < today) && (!doneBy x.returned 30 && !doneBy x.itemized 30)
+  decide (lastDay x 30 < today) &&
+    (!doneBy x.returned (lastDay x 30) && !doneBy x.itemized (lastDay x 30))
 
 /-- § 92.109(d): the landlord "is presumed to have acted in bad faith".
 **A choice:** "fails" is read as failing what §§ 92.103, 92.104 and 92.107 then
@@ -310,6 +344,34 @@ theorem c_exception_excuses_damage_list :
 
 /-! ### The deadline (§§ 92.103(a), 92.107) -/
 
+/-- § 311.014(b) never moves a last day earlier. -/
+theorem le_lastDay (x : Case) (n : Nat) : n ≤ lastDay x n := by
+  unfold lastDay
+  cases x.surrendered with
+  | none => exact Nat.le_refl _
+  | some d =>
+    have := Day.le_rollPast (fun y => isWeekend y || x.holidays.contains y) (d.plus n)
+      (3 * x.holidays.length + 2)
+    simp only [daysBetween, Day.le_def, Day.plus] at *
+    omega
+
+/-- With no date for the surrender, the last day is the day named. -/
+theorem dueBy_of_no_date (r : LateAddress) (x : Case) (k : Nat) (h : x.surrendered = none) :
+    dueBy r x k = deadline r k := by
+  simp [dueBy, deadline, lastDay, h]
+
+/-- The last day for the refund is no earlier than the extended 30th day or the
+day the address is given. -/
+theorem dueBy_bounds (r : LateAddress) (x : Case) (k : Nat) :
+    lastDay x 30 ≤ dueBy r x k ∧ k ≤ dueBy r x k := by
+  unfold dueBy
+  split
+  · cents_omega
+  · cases r
+    · simp; cents_omega
+    · have := le_lastDay x (k + 30)
+      simp; cents_omega
+
 /-- Under either reading the deadline is no earlier than day 30 or the day the
 address is given, and no later than 30 days after that day. -/
 theorem deadline_bounds (r : LateAddress) (k : Nat) :
@@ -327,12 +389,21 @@ theorem doneBy_mono {e : Option Nat} {d d' : Nat} (h : d ≤ d') (hd : doneBy e 
 
 /-- **No deadline is stated for an address given after day 30.** § 92.107(a)
 lifts the duty "until" the address is given; the 30 days of § 92.103(a) run
-from surrender. The two readings agree exactly when the address came by day
-30; for an address on day 45 they give day 45 and day 75. -/
+from surrender. The days the two readings name agree exactly when the address
+came by day 30; for an address on day 45 they name day 45 and day 75. -/
 theorem deadline_readings_agree_iff (k : Nat) :
     deadline .atOnce k = deadline .thirtyMore k ↔ k ≤ 30 := by
   unfold deadline
   split <;> simp <;> cents_omega
+
+/-- After § 311.014(b) the two readings agree exactly when the address came within
+the period as extended. -/
+theorem dueBy_readings_agree_iff (x : Case) (k : Nat) :
+    dueBy .atOnce x k = dueBy .thirtyMore x k ↔ k ≤ lastDay x 30 := by
+  have := le_lastDay x (k + 30)
+  by_cases h : k ≤ lastDay x 30
+  · simp [dueBy, h]
+  · simp [dueBy, h]; cents_omega
 
 /-- Until the address is given no deadline has passed, nothing is late and
 nothing is presumed, under either reading. § 92.107(a) -/
@@ -343,9 +414,9 @@ theorem nothing_late_before_address (r : LateAddress) (x : Case) (today : Nat)
   cases ha : x.address with
   | none => simp [pastDeadline, s109d, s103aLate, s104cLate, ha]
   | some k =>
-    have hk := (deadline_bounds r k).2.1
+    have hk := (dueBy_bounds r x k).2
     simp [s107a, doneBy, ha] at h
-    have hlt : ¬ deadline r k < today := by cents_omega
+    have hlt : ¬ dueBy r x k < today := by cents_omega
     simp [pastDeadline, s109d, s103aLate, s104cLate, ha, hlt]
 
 /-! ### The presumption of bad faith (§ 92.109(d)) -/
@@ -356,14 +427,15 @@ theorem s109d_within_either (r : LateAddress) (x : Case) (today : Nat)
   cases ha : x.address with
   | none => simp [s109d, s103aLate, s104cLate, ha] at h
   | some k =>
-    have h30 := (deadline_bounds r k).1
-    have hr := @doneBy_mono x.returned 30 (deadline r k) h30
-    have hi := @doneBy_mono x.itemized 30 (deadline r k) h30
+    have h30 := (dueBy_bounds r x k).1
+    have hr := @doneBy_mono x.returned (lastDay x 30) (dueBy r x k) h30
+    have hi := @doneBy_mono x.itemized (lastDay x 30) (dueBy r x k) h30
     simp [s109d, s103aLate, s104cLate, ha] at h
     simp only [s109dEither, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]
     constructor
     · cents_omega
-    · cases h1 : doneBy x.returned 30 <;> cases h2 : doneBy x.itemized 30 <;> simp_all
+    · cases h1 : doneBy x.returned (lastDay x 30) <;>
+        cases h2 : doneBy x.itemized (lastDay x 30) <;> simp_all
 
 /-- **(d) has no exception for § 92.107.** No address is given and the landlord
 does nothing. On day 31 both word-for-word readings of (d) presume bad faith,
@@ -413,26 +485,28 @@ theorem claimed_balance_choice (r : LateAddress) :
   ⟨{ deposit := 1_000_00, deductions := [{ amount := 1_000_00, normalWearAndTear := true }],
      itemized := some 5 }, by cases r <;> decide⟩
 
-/-- A landlord who does nothing, with an address in hand by day 30 and no
-(c) exception, is presumed in bad faith exactly from day 31. -/
+/-- A landlord who does nothing, with an address in hand within the period and no
+(c) exception, is presumed in bad faith exactly from the day after its last day:
+day 31, or later when day 30 is a weekend or holiday (§ 311.014(b)). -/
 theorem silent_landlord_presumed_iff (r : LateAddress) (x : Case) (k today : Nat)
-    (ha : x.address = some k) (hk : k ≤ 30) (hd : 0 < x.deposit)
+    (ha : x.address = some k) (hk : k ≤ lastDay x 30) (hd : 0 < x.deposit)
     (he : (s104c1 x && s104c2 x) = false) (hr : x.returned = none) (hi : x.itemized = none) :
-    s109d r x today = true ↔ 30 < today := by
-  have hdl : deadline r k = 30 := by simp [deadline, hk]
+    s109d r x today = true ↔ lastDay x 30 < today := by
+  have hdl : dueBy r x k = lastDay x 30 := by simp [dueBy, hk]
   simp [s109d, s103aLate, s104cLate, ha, hdl, hr, hi, doneBy, s104cList, he]
   simp only [deducted, s104cBalance]
   cents_omega
 
-/-- Returning the balance by day 30, with the list where one is owed, always
-avoids the presumption, whenever the address came. -/
+/-- Returning the balance within the 30-day period as extended, with the list
+where one is owed, always avoids the presumption, whenever the address came. -/
 theorem timely_no_presumption (r : LateAddress) (x : Case) (today : Nat)
-    (hr : doneBy x.returned 30 = true)
-    (hi : s104cList x = false ∨ doneBy x.itemized 30 = true) : s109d r x today = false := by
+    (hr : doneBy x.returned (lastDay x 30) = true)
+    (hi : s104cList x = false ∨ doneBy x.itemized (lastDay x 30) = true) :
+    s109d r x today = false := by
   cases ha : x.address with
   | none => simp [s109d, s103aLate, s104cLate, ha]
   | some k =>
-    have h30 := (deadline_bounds r k).1
+    have h30 := (dueBy_bounds r x k).1
     cases hi with
     | inl hl => simp [s109d, s103aLate, s104cLate, ha, doneBy_mono h30 hr, hl]
     | inr hi => simp [s109d, s103aLate, s104cLate, ha, doneBy_mono h30 hr, doneBy_mono h30 hi]
@@ -512,15 +586,37 @@ example : s108b { lastMonthRentWithheld := 900_00 } .silent 0 = 2_700_00 := by d
 example : s108b { lastMonthRentWithheld := 900_00, onDepositGround := false } .badFaith 0 = 0 := by
   decide
 
+-- Surrender on Thursday 3 December 2026: day 30 is Saturday 2 January 2027, so
+-- the period runs through Monday the 4th, day 32 (§ 311.014(b)). A lawful $600
+-- deduction, list and $400 balance that Monday: in time, nothing presumed or owed.
+example : landlordOwes .atOnce
+    { deposit := 1_000_00, deductions := [{ amount := 600_00 }], returned := some 32,
+      itemized := some 32, surrendered := some (date 2026 12 3) } 60 .silent 0 = 0 := by decide
+-- Nothing done: not yet presumed on Monday the 4th, presumed on Tuesday the 5th.
+example : landlordOwes .atOnce
+    { deposit := 1_000_00, surrendered := some (date 2026 12 3) } 32 .silent 0 = 0 := by decide
+example : landlordOwes .atOnce
+    { deposit := 1_000_00, surrendered := some (date 2026 12 3) } 33 .silent 0 = 3_100_00 := by
+  decide
+-- Were Monday the 4th a legal holiday, the period would run through day 33.
+#guard lastDay
+  { deposit := 1_000_00, surrendered := some (date 2026 12 3), holidays := [date 2027 1 4] }
+  30 == 33
+-- Address on Sunday 3 January, day 31, within the extended period: due day 32
+-- under both readings.
+#guard [LateAddress.atOnce, .thirtyMore].all fun r =>
+  dueBy r { deposit := 1_000_00, surrendered := some (date 2026 12 3) } 31 == 32
+
 /-! ### Citations -/
 
 /-- Every section read for this file. Of the six in this block only § 92.103(a)
-names another section by number, § 92.107, which is listed here. -/
+names another section by number, § 92.107, which is listed here. Gov't Code
+§ 311.014(b) reaches them by Prop. Code § 1.002. -/
 def cites : List (Code × String) :=
   [(.PR, "92.102"), (.PR, "92.103"), (.PR, "92.104"), (.PR, "92.107"), (.PR, "92.108"),
    (.PR, "92.109"), (.PR, "92.001"), (.PR, "92.006"), (.PR, "92.101"), (.PR, "92.1031"),
    (.PR, "92.1041"), (.PR, "92.105"), (.PR, "92.106"), (.PR, "92.110"), (.PR, "92.111"),
-   (.PR, "92.112"), (.PR, "92.113")]
+   (.PR, "92.112"), (.PR, "92.113"), (.PR, "1.002"), (.GV, "311.002"), (.GV, "311.014")]
 
 #guard citesExist cites
 
@@ -550,8 +646,8 @@ def listDeadline : OpenQuestion where
   sections := [(.PR, "92.104"), (.PR, "92.103"), (.PR, "92.109")]
   question := "§ 92.104(c) names no day for the written description and itemized list, which \
     goes 'together with' the balance. By what day is it owed?"
-  assumed := "The § 92.103(a) refund deadline (day 30 when the address was given by then), \
-    the day § 92.109(d) names (`s104cLate`)."
+  assumed := "The § 92.103(a) refund deadline (day 30, extended past a weekend or holiday, \
+    when the address was given by then), the day § 92.109(d) names (`s104cLate`)."
 
 /-- `actedInBadFaith`, used by `landlordOwes` and `s108b`. -/
 def presumptionRebuttable : OpenQuestion where

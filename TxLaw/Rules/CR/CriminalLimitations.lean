@@ -10,7 +10,10 @@ Legislature, 2nd Called Session, 2025; art. 12.01 as in force Dec. 4, 2025).
 subdivisions of art. 12.01, each paragraph its own test. Misdemeanors: art.
 12.02(a)–(c). Attempt, conspiracy, organized criminal activity, solicitation
 and "aggravated" offenses: art. 12.03. Whether an instrument is in time:
-art. 12.04 (which days count) and art. 12.05 (absence and pendency). Years
+art. 12.04 (which days count) and art. 12.05 (absence and pendency). Gov't Code
+§ 311.014(b), which carries the last day of "any period" past a weekend or
+holiday, is applied by `lastDayOn` and `timelyOn`; `lastDay` and `timely` give
+the day arts. 12.01–12.05 reach without it. Years
 are calendar years (`plusYears`). Ages are facts (`victimAge`, `partnerAge`):
 "younger than 17", "child" and "elderly individual" are computed from them.
 
@@ -160,7 +163,8 @@ structure Dates where
   person was absent from the state. 12.05(a) -/
   absentDays : Nat := 0
   /-- Days within the running period (after its start, before presentment) during the
-  pendency of an indictment, information or complaint: the sum of `t_c` over each one.
+  pendency of an indictment, information or complaint, each day once however many were
+  pending on it (`pendencyDays`; the sum of `t_c` only if no two overlap).
   Pendency begins only when the charge "is filed in a court of competent jurisdiction"
   (12.05(c)), so a charge filed in a court without it adds no days. 12.05(b) -/
   pendingDays : Nat := 0
@@ -457,6 +461,22 @@ A charge filed in a court without competent jurisdiction has no pendency. -/
 def t_c (filed invalidated : Day) (competentCourt : Bool := true) : Nat :=
   if competentCourt then daysBetween filed (invalidated.plus 1) else 0
 
+private def insertByFiled (c : Day × Day) : List (Day × Day) → List (Day × Day)
+  | [] => [c]
+  | x :: xs => if c.1.n ≤ x.1.n then c :: x :: xs else x :: insertByFiled c xs
+
+/-- 12.05(b)–(c) over several charges: "The time during the pendency of an indictment,
+information, or complaint shall not be computed", so the days on which any charge was
+pending, each once. A superseding indictment returned before the first is held invalid
+adds no day the first already covers. Each pair is (filed, determined invalid), both
+days in (12.05(c)). Give the days within the running period (for a charge still pending,
+end on the day before presentment), and leave out a charge filed in a court without
+competent jurisdiction. -/
+def pendencyDays (charges : List (Day × Day)) : Nat :=
+  -- `.1` is the days counted so far; `.2` is the first day not yet covered.
+  ((charges.foldr insertByFiled []).foldl (init := (0, 0)) fun (acc : Nat × Nat) c =>
+    (acc.1 + (c.2.n + 1 - max c.1.n acc.2), max acc.2 (c.2.n + 1))).1
+
 /-- Where a period starts. -/
 def Period.start : Period → Dates → Option Day
   | .noLimit, _ => none
@@ -490,9 +510,26 @@ def timely (p : Period) (d : Dates) : Bool :=
   | none => true
   | some s => counted s d ≤ p.days (some s)
 
-/-- The last day on which presentment is in time, if there is one. -/
+/-- The last day on which presentment is in time under arts. 12.01–12.05, if there
+is one. `lastDayOn` adds the weekend and holiday rule. -/
 def lastDay (p : Period) (d : Dates) : Option Day :=
   (p.start d).map fun s => s.plus (p.days (some s) + excluded d + 1)
+
+/-- Gov't Code § 311.014(b): "If the last day of any period is a Saturday, Sunday, or
+legal holiday, the period is extended to include the next day that is not" one.
+Chapter 311 applies to "each amendment ... and reenactment of a code or code
+provision by the 60th or a subsequent legislature" (§ 311.002(2)), as arts. 12.01,
+12.02 and 12.04 have been. **A choice:** it moves `lastDay`. Against it: Ex parte
+Vieira (Tex. Crim. App. 2023), refusing a day claimed through § 311.014(c)'s count of
+months, called it "at least arguable" that art. 12.04 "overrides the more general scheme
+in the Government Code"; no weekend was in issue. `holiday` marks the legal holidays.
+See `CaseLaw.weekendExtendsLimitation`. -/
+def lastDayOn (holiday : Holidays) (p : Period) (d : Dates) : Option Day :=
+  (lastDay p d).map fun l => l.rollPast fun x => isWeekend x || holiday x
+
+/-- `timely` with § 311.014(b). -/
+def timelyOn (holiday : Holidays) (p : Period) (d : Dates) : Bool :=
+  (lastDayOn holiday p d).all fun l => d.presented ≤ l
 
 /-! ## 3. Statements and proofs -/
 
@@ -510,7 +547,7 @@ def cites : List (Code × String) :=
    (.PE, "37.02"), (.PE, "37.03"), (.PE, "37.09"), (.PE, "38.17"), (.PE, "42.08"),
    (.PE, "43.032"), (.PE, "43.05"), (.PE, "43.25"), (.PE, "43.26"), (.PE, "71.02"),
    (.TN, "550.021"), (.FA, "71.0021"), (.FA, "71.003"), (.FA, "71.005"), (.FA, "261.109"),
-   (.TX, "162.405"), (.GV, "311.005"), (.GV, "311.014")]
+   (.TX, "162.405"), (.GV, "311.002"), (.GV, "311.005"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -654,6 +691,19 @@ theorem timely_iff_by_last_day (p : Period) (d : Dates) :
     simp [timely, lastDay, Period.start, Period.days, counted, daysBetween, Day.plus, Day.le_def]
     <;> omega
 
+/-- § 311.014(b) only extends: what is in time without it is in time with it. -/
+theorem holiday_rule_only_extends (holiday : Holidays) (p : Period) (d : Dates)
+    (h : timely p d = true) : timelyOn holiday p d = true := by
+  have key := (timely_iff_by_last_day p d).mp h
+  unfold timelyOn lastDayOn
+  cases hl : lastDay p d with
+  | none => rfl
+  | some l =>
+    have := Day.le_rollPast (fun x => isWeekend x || holiday x) l 31
+    have := key l hl
+    simp only [Option.map_some, Option.all_some, decide_eq_true_eq, Day.le_def] at *
+    omega
+
 /-- Art. 12.05 only extends: an instrument in time with no absence and no
 pendency is in time with any. -/
 theorem tolling_only_extends (p : Period) (d : Dates)
@@ -741,6 +791,26 @@ example : timely (.fromCommission 2) { committed := ⟨0⟩, presented := ⟨731
     lastDay (.fromCommission 2)
       { committed := ⟨0⟩, presented := ⟨0⟩, absentDays := 100,
         pendingDays := t_c ⟨200⟩ ⟨299⟩, bothDays := 100 } = some ⟨831⟩ := by decide
+-- Two charges pending on the same days: A filed on day 500 and a superseding B on day
+-- 1000, both held invalid on day 1500. 1001 days come off, not 1001 + 501, so a
+-- three-year felony of day 0 is barred on day 2500. Order does not matter; charges that
+-- do not overlap add up.
+example : pendencyDays [(⟨500⟩, ⟨1500⟩), (⟨1000⟩, ⟨1500⟩)] = 1001 ∧
+    pendencyDays [(⟨1000⟩, ⟨1500⟩), (⟨500⟩, ⟨1500⟩)] = 1001 ∧
+    pendencyDays [(⟨200⟩, ⟨299⟩), (⟨400⟩, ⟨449⟩)] = t_c ⟨200⟩ ⟨299⟩ + t_c ⟨400⟩ ⟨449⟩ ∧
+    timely (.fromCommission 3)
+      { committed := ⟨0⟩, presented := ⟨2500⟩,
+        pendingDays := pendencyDays [(⟨500⟩, ⟨1500⟩), (⟨1000⟩, ⟨1500⟩)] } = false := by decide
+-- Two years from Thursday 13 June 2024: the last day under arts. 12.02 and 12.04 is
+-- Sunday 14 June 2026, so § 311.014(b) lets presentment be made on Monday the 15th, or
+-- on Tuesday the 16th if the Monday is a holiday.
+example :
+    let d : Dates := { committed := date 2024 6 13, presented := date 2026 6 15 }
+    lastDay (.fromCommission 2) d = some (date 2026 6 14) ∧
+    timely (.fromCommission 2) d = false ∧
+    timelyOn noHolidays (.fromCommission 2) d = true ∧
+    lastDayOn (· == date 2026 6 15) (.fromCommission 2) d = some (date 2026 6 16) := by
+  decide +kernel
 
 /-! ## 4. Earlier text, and the savings clauses -/
 
@@ -832,23 +902,39 @@ def periodOn (inForce : Day) (f : Facts) : Option Period :=
   (versionOn inForce).bind (periodIn · f)
 
 /-- The prosecution "becomes barred by limitation before the effective date" of an
-act: the first day too late (the day after `lastDay`) is before that day. The
-days excluded in `d` should be days before it. -/
-def barredBefore (p : Period) (d : Dates) (effective : Day) : Bool :=
-  (lastDay p d).any fun l => l.plus 1 < effective
+act: the first day too late (the day after the last day) is before that day. The
+days excluded in `d` should be days before it. `last` is `lastDay`, or
+`lastDayOn holiday` to apply § 311.014(b). -/
+def barredBefore (p : Period) (d : Dates) (effective : Day)
+    (last : Period → Dates → Option Day := lastDay) : Bool :=
+  (last p d).any fun l => l.plus 1 < effective
 
 /-- The period after later acts that lengthen it, listed oldest first as
 (effective date, new period). Each carries the savings clause, in the words of
 S.B. 998 (2017): it "does not apply to an offense if the prosecution of that
 offense becomes barred by limitation before the effective date of this Act. The
 prosecution of that offense remains barred as if this Act had not taken effect."
-Acts 1983, ch. 85, § 2(b) says the same ("on or before August 31, 1983"). An
-act that took effect on or after the day of presentment is not applied. -/
-def extended (original : Period) (d : Dates) : List (Day × Period) → Period
+Acts 1983, ch. 85, § 2(b) says the same ("on or before August 31, 1983"). So once
+the prosecution is barred, no later act is applied. An act that took effect after
+the day of presentment is not applied.
+
+`d` is the case as presented. `asOf e` is the case with only the days art. 12.05
+excludes that fall before day `e`, within the period then running: absence or
+pendency after an act took effect, or after the old period ran out, cannot show
+that the prosecution was not barred before it. With no excluded days, `asOf` is
+`fun _ => d`. `last` is as in `barredBefore`.
+
+The result is a period, not a finding that it has run. `timely` on it needs the
+days excluded while that period was running (`Dates`): where a period comes back
+because it had run out, absence or pendency after that day is left out, or `timely`
+can answer `true` for a barred prosecution. -/
+def extended (original : Period) (d : Dates) (asOf : Day → Dates) (acts : List (Day × Period))
+    (last : Period → Dates → Option Day := lastDay) : Period :=
+  match acts with
   | [] => original
   | (effective, new) :: later =>
-    extended (if effective ≤ d.presented && !barredBefore original d effective then new
-      else original) d later
+    if barredBefore original (asOf effective) effective last then original
+    else extended (if effective ≤ d.presented then new else original) d asOf later last
 
 /-- The cited sections whose amendments a dated claim accounts for: `periodOn`
 reads the version in force or answers `none`, and `extended` takes the later
@@ -877,10 +963,9 @@ example : periodOn (date 1981 8 25) { kind := .other, grade := .first, formerSex
       = some (.fromCommission 3) ∧
     periodOn (date 1983 9 1) { kind := .other, grade := .first, formerSexOffense := true }
       = some (.fromCommission 5) ∧
-    timely (extended (.fromCommission 3)
-        { committed := date 1981 8 25, presented := date 1985 5 23 }
-        [(date 1983 9 1, .fromCommission 5)])
-      { committed := date 1981 8 25, presented := date 1985 5 23 } = true := by decide
+    let d : Dates := { committed := date 1981 8 25, presented := date 1985 5 23 }
+    timely (extended (.fromCommission 3) d (fun _ => d) [(date 1983 9 1, .fromCommission 5)]) d
+      = true := by decide
 
 -- Aggravated sexual assault of 1 November 1983: five years. Ten years (the period
 -- Phillips v. State reports from later acts) had run before 1 September 1997, so
@@ -888,10 +973,39 @@ example : periodOn (date 1981 8 25) { kind := .other, grade := .first, formerSex
 example : periodOn (date 1983 11 1)
       { kind := .aggSexualAssault, grade := .first, childVictim := true }
         = some (.fromCommission 5) ∧
-    extended (.fromCommission 10)
-      { committed := date 1983 11 1, presented := date 2007 1 10 }
+    let d : Dates := { committed := date 1983 11 1, presented := date 2007 1 10 }
+    extended (.fromCommission 10) d (fun _ => d)
       [(date 1997 9 1, .fromVictim18 10), (date 2007 9 1, .noLimit)] = .fromCommission 10 := by
   decide
+
+-- A three-year felony of 1 January 2001 was barred in January 2004. Two thousand days'
+-- absence, all after 1 January 2008, does not let the 2007 act reach it, and, coming
+-- after the period ran out, is left out of `timely` too. Counted as of the act, it
+-- would wrongly let the act apply.
+example :
+    let d : Dates := { committed := date 2001 1 1, presented := date 2015 1 1 }
+    let away : Dates := { d with absentDays := 2000 }
+    let p := extended (.fromCommission 3) d (fun _ => d) [(date 2007 9 1, .noLimit)]
+    p = .fromCommission 3 ∧ timely p d = false ∧
+    extended (.fromCommission 3) away (fun _ => away) [(date 2007 9 1, .noLimit)]
+      = .noLimit := by decide +kernel
+
+-- An act in force on the day of presentment is applied; one that takes effect the day
+-- after is not.
+example :
+    let d : Dates := { committed := date 2005 1 1, presented := date 2007 9 1 }
+    extended (.fromCommission 3) d (fun _ => d) [(date 2007 9 1, .noLimit)] = .noLimit ∧
+    extended (.fromCommission 3) d (fun _ => d) [(date 2007 9 2, .noLimit)]
+      = .fromCommission 3 := by decide +kernel
+
+-- The last day is Saturday 30 August 2025 and Monday 1 September is Labor Day. By the
+-- day art. 12.04 reaches, the prosecution was barred before an act of 1 September 2025;
+-- with § 311.014(b) it runs through 2 September and was not.
+example :
+    let d : Dates := { committed := date 2023 8 29, presented := date 2025 9 2 }
+    barredBefore (.fromCommission 2) d (date 2025 9 1) = true ∧
+    barredBefore (.fromCommission 2) d (date 2025 9 1) (lastDayOn (· == date 2025 9 1))
+      = false := by decide +kernel
 
 -- Aggravated assault on a public servant in 2015: not named, so the period of the
 -- felony assault it is built on, three years (Lee v. State).
@@ -988,6 +1102,17 @@ def firstDayExcluded : OpenQuestion where
   assumed := "Yes: every period excludes its first day as 12.04 excludes the day of \
     commission (`counted`)."
 
+/-- `lastDayOn`, `timelyOn`, and `barredBefore` and `extended` given `lastDayOn`. -/
+def weekendExtendsLimitation : OpenQuestion where
+  sections := [(.CR, "12.01"), (.CR, "12.02"), (.CR, "12.04"), (.GV, "311.002"),
+    (.GV, "311.014")]
+  question := "When the last day to present an indictment, information or complaint is a \
+    Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) let it be presented on \
+    the next day that is none of these?"
+  assumed := "Yes: `lastDayOn` and `timelyOn` carry the last day forward; `lastDay` and \
+    `timely` give the day arts. 12.01-12.05 reach without it."
+
+theorem weekendExtendsLimitation_settled : Settled weekendExtendsLimitation := sorry
 theorem capitalMurderIsMurder_settled : Settled capitalMurderIsMurder := sorry
 theorem whichSubdivisionGoverns_settled : Settled whichSubdivisionGoverns := sorry
 theorem fiduciaryTheftTenYears_settled : Settled fiduciaryTheftTenYears := sorry

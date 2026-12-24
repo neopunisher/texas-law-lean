@@ -35,7 +35,10 @@ reasonably prudent physician could reach the conclusion: the State must prove
 that none would (*State v. Zurawski*, 690 S.W.3d 644 (Tex. 2024)). The
 condition need not be imminent (*In re State*, 682 S.W.3d 890 (Tex. 2023)).
 S.B. 31 (2025) § 15 says its exceptions are to be construed consistently with
-both opinions.
+both opinions. Its § 20 says a chapter of civil statute it amends, which takes
+in arts. 4512.1–4512.6, is construed as consistent with the decisions that a
+pregnant female who obtains or attempts an abortion for herself is not guilty,
+as principal or accomplice (`byThePregnantWoman` in § 6).
 
 **Facts, not conclusions.** A `Judgment` is what one reasonably prudent
 physician, knowing the case, concludes about the patient's body. Whether such a
@@ -50,8 +53,12 @@ Parenthood v. Casey* (trimesters, viability, undue burden beyond § 171.209's
 dates); state constitutional challenges; § 170A.006; professional discipline
 under § 170A.007 and the Occupations Code; the Attorney General's lack of
 criminal authority (*State v. Stephens*, a constitutional holding); the
-aiding-or-abetting exclusions of § 171.2011(b); venue and fees under
-§§ 171.208–171.210; subchapters A–G of chapter 171; H.B. 7 (2025, 2nd C.S.);
+aiding-or-abetting exclusions of § 171.2011(b); the affirmative defenses of
+§ 171.208(f) (a reasonable belief, after a reasonable investigation, that the
+physician had complied or would comply) and their burden of proof under (f-1);
+venue and fees under
+§§ 171.208–171.210; the time to sue, § 171.208(d), which is in
+`TxLaw.Rules.HS.HeartbeatActLimitations`; subchapters A–G of chapter 171; H.B. 7 (2025, 2nd C.S.);
 who is a party to an offense beyond the pregnant woman. Former CPRC § 74.552
 and Penal Code § 9.35 (H.B. 3058, 2023; repealed 2025) are modelled from the
 enrolled act: neither is in the corpus. This is a reading aid, not legal or
@@ -95,7 +102,8 @@ structure Act where
   /-- "birth control devices or oral contraceptives". -/
   birthControl : Bool := false
   /-- Nothing was performed or induced: an attempt. § 170A.002(a) reaches an
-  attempt; § 171.204(a) says "perform or induce" only. -/
+  attempt; § 170.002(a) says "perform" only, and § 171.204(a) "perform or
+  induce" only. -/
   attemptOnly : Bool := false
   /-- § 170A.002(a): "knowingly". -/
   knowingly : Bool := true
@@ -399,8 +407,19 @@ def barredBy207On (d : Day) (who : Actor) (how : Vehicle) (basis : Basis) : Bool
 def mayBringSuitOn (d : Day) (who : Actor) : Bool := date 2021 9 1 ≤ d && who == .privatePerson
 
 /-- § 171.208(b)(2): "statutory damages in an amount of not less than $10,000
-for each abortion". In cents. -/
-def statutoryDamagesMinimum (abortions : Nat) : Cents := abortions * 10_000_00
+for each abortion", less § 171.208(c): "a court may not award relief under this
+section" for performing or aiding "if the defendant demonstrates that the
+defendant previously paid the full amount of statutory damages under Subsection
+(b)(2) in a previous action for that particular abortion" (or for the particular
+aiding conduct). `paidBefore` counts those of the `abortions` for which the
+defendant demonstrates it. In cents. -/
+def statutoryDamagesMinimum (abortions : Nat) (paidBefore : Nat := 0) : Cents :=
+  (abortions - paidBefore) * 10_000_00
+
+-- § 171.208(c): damages once paid in full are not awarded again.
+#guard statutoryDamagesMinimum 1 == 10_000_00
+#guard statutoryDamagesMinimum 1 (paidBefore := 1) == 0
+#guard statutoryDamagesMinimum 3 (paidBefore := 1) == 20_000_00
 
 /-- § 171.209(e): the undue-burden defense "is not available if the United States
 Supreme Court overrules Roe v. Wade ... or Planned Parenthood v. Casey ...,
@@ -435,6 +454,9 @@ structure OldAct where
   /-- Art. 4512.3: "that such means were calculated to produce that result". -/
   calculatedToProduce : Bool := true
   motherDies : Bool := false
+  /-- The actor is the pregnant female herself, who obtains or procures the
+  abortion, or attempts to, "for herself" (S.B. 31 (2025) § 20(a)). -/
+  byThePregnantWoman : Bool := false
   deriving Repr
 
 /-- Art. 4512.1, second sentence: "By 'abortion' is meant that the life of the
@@ -452,9 +474,15 @@ def s4512_6On (d : Day) (x : OldAct) (js : Judgments) : Bool :=
   if date 2025 6 20 ≤ d then x.dueToMedicalEmergency && s170A002b2 js
   else x.onMedicalAdvice && x.toSaveMothersLife
 
-/-- Art. 4512.1: what the words reach on day `d`. Says nothing about whether it
-can be punished; see `punishableOn`. -/
+/-- Art. 4512.1: what the words reach on day `d`, the pregnant female left out:
+S.B. 31 (2025) § 20(a) construes the chapter so that one "who obtains, attempts
+to obtain, procures, or attempts to procure an abortion for herself is not
+guilty as a party, principal, perpetrator, or accomplice". **A choice:** read
+for every day, since the decisions § 20(b) cites run from 1880 to 1991
+(`q4512WomanBefore2025`). Says nothing about whether the act can be punished;
+see `punishable4512_1On`. -/
 def reaches4512_1On (d : Day) (x : OldAct) (js : Judgments) : Bool :=
+  !x.byThePregnantWoman &&
   x.designedly && x.womanPregnant && x.usesDrugOrMeans && isAbortion4512 x && !s4512_6On d x js
 
 /-- Art. 4512.1: "not less than two nor more than five years; if it be done
@@ -467,19 +495,25 @@ structure Furnisher where
   furnishesMeans : Bool
   /-- "knowing the purpose intended". -/
   knowsPurpose : Bool
+  /-- The supplier is the pregnant female herself, furnishing the means for her
+  own abortion (S.B. 31 (2025) § 20(a)). -/
+  byThePregnantWoman : Bool := false
   deriving Repr
 
 /-- Art. 4512.2: "Whoever furnishes the means for procuring an abortion knowing
-the purpose intended is guilty as an accomplice." Less art. 4512.6. -/
+the purpose intended is guilty as an accomplice." Less art. 4512.6, and less the
+pregnant female herself (S.B. 31 § 20(a), as for `reaches4512_1On`). Another who
+supplies her is not left out: `x.byThePregnantWoman` does not excuse `f`. -/
 def accomplice4512_2On (d : Day) (x : OldAct) (js : Judgments) (f : Furnisher) : Bool :=
-  f.furnishesMeans && f.knowsPurpose && !s4512_6On d x js
+  f.furnishesMeans && f.knowsPurpose && !f.byThePregnantWoman && !s4512_6On d x js
 
 /-- Art. 4512.3: "If the means used shall fail to produce an abortion, the
 offender is nevertheless guilty of an attempt to produce abortion, provided it
 be shown that such means were calculated to produce that result". Less art.
-4512.6. -/
+4512.6, and less the pregnant female herself (S.B. 31 § 20(a): "attempts to
+obtain ... or attempts to procure"). -/
 def attempt4512_3On (d : Day) (x : OldAct) (js : Judgments) : Bool :=
-  x.designedly && x.womanPregnant && x.usesDrugOrMeans && !isAbortion4512 x &&
+  !x.byThePregnantWoman && x.designedly && x.womanPregnant && x.usesDrugOrMeans && !isAbortion4512 x &&
   x.calculatedToProduce && !s4512_6On d x js
 
 /-- Art. 4512.3: the fine for an attempt, "not less than one hundred nor more
@@ -558,12 +592,19 @@ structure ThirdTrimester where
 
 /-- § 170.002(a)–(b): "a person may not intentionally or knowingly perform an
 abortion on a woman who is pregnant with a viable unborn child during the third
-trimester". "Abortion" is § 245.002(1) (§ 170.001(1)). Current text; (b) "does
-not prohibit" a physician who so concludes "at the time of the abortion". -/
+trimester". "Abortion" is § 245.002(1) (§ 170.001(1)). (a) says "perform" only,
+so an attempt, in which nothing was performed (`Act.attemptOnly`), is not
+reached, unlike under § 170A.002(a). Current text; (b) "does not prohibit" a
+physician who so concludes "at the time of the abortion". -/
 def violates170_002 (a : Act) (t : ThirdTrimester) : Bool :=
-  isAbortion a && t.knowingly && t.viable && t.thirdTrimester &&
+  isAbortion a && !a.attemptOnly && t.knowingly && t.viable && t.thirdTrimester &&
   !(t.byPhysician && (t.concludesNotViableNotThird || t.concludesNecessaryForHerHealth ||
       t.concludesSevereAbnormality))
+
+-- § 170.002(a) reaches performing, not attempting; § 170A.002(a) reaches both.
+#guard violates170_002 { byLicensedPhysician := true } {}
+#guard !violates170_002 { byLicensedPhysician := true, attemptOnly := true } {}
+#guard violates170AOn (date 2023 1 1) { byLicensedPhysician := true, attemptOnly := true } [] {}
 
 /-! ## 8. Statements and proofs -/
 
@@ -712,6 +753,25 @@ theorem heartbeat_act_before_170A :
     violates170AOn (date 2022 1 1) { byLicensedPhysician := true } [] {} = false := by
   decide
 
+/-- **The pregnant female is not guilty under the old articles** of procuring,
+attempting or dying of her own abortion, or of furnishing herself the means
+(S.B. 31 § 20(a)). -/
+theorem woman_is_not_guilty_under_4512 (d : Day) (x : OldAct) (js : Judgments) (f : Furnisher)
+    (hx : x.byThePregnantWoman = true) (hf : f.byThePregnantWoman = true) :
+    reaches4512_1On d x js = false ∧ punishable4512_1On d x js = false ∧
+    attempt4512_3On d x js = false ∧ murder4512_4On d x js = false ∧
+    accomplice4512_2On d x js f = false := by
+  simp [reaches4512_1On, punishable4512_1On, attempt4512_3On, murder4512_4On,
+    accomplice4512_2On, hx, hf]
+
+-- Her own act on 1 July 2025, no medical emergency; another who supplies her.
+#guard !punishable4512_1On (date 2025 7 1) { byThePregnantWoman := true } []
+#guard !accomplice4512_2On (date 2025 7 1) { byThePregnantWoman := true } []
+  { furnishesMeans := true, knowsPurpose := true, byThePregnantWoman := true }
+#guard accomplice4512_2On (date 2025 7 1) { byThePregnantWoman := true } []
+  { furnishesMeans := true, knowsPurpose := true }
+#guard punishable4512_1On (date 2025 7 1) {} []
+
 /-- **Two definitions of "abortion".** Inducing an early birth to save the
 child is an abortion under art. 4512.1 ("or that a premature birth thereof be
 caused") and not under § 245.002(1)(A). -/
@@ -791,7 +851,14 @@ def qOtherUnbornChild : OpenQuestion :=
     question := "Does s. 245.002(1)(A), an act done with intent to save the life or preserve the health of 'an unborn child', cover an act meant to end the life of one unborn child in order to save another, as with twins?"
     assumed := "Yes: the words are not limited to the child whose death is intended (`Purpose.helpUnbornChild`)." }
 
+def q4512WomanBefore2025 : OpenQuestion :=
+  { sections := [(.CV, "4512.1"), (.CV, "4512.2"), (.CV, "4512.3")]
+    question := "For conduct before 20 June 2025, when S.B. 31 (2025) s. 20 took effect, is the pregnant female also not guilty under arts. 4512.1-4512.3 for her own abortion? (s. 20 construes an amended chapter as consistent with decisions from Watson v. State (1880) to Robinson v. State (1991).)"
+    assumed := "Yes, on every day (`OldAct.byThePregnantWoman`, `Furnisher.byThePregnantWoman`)." }
+
 namespace CaseLaw
+
+theorem q4512WomanBefore2025_settled : Settled q4512WomanBefore2025 := sorry
 
 theorem qOtherUnbornChild_settled : Settled qOtherUnbornChild := sorry
 

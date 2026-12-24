@@ -21,8 +21,9 @@ Places where the words leave something open are stated as theorems or marked
 "**A choice:**" rather than settled quietly: (a) is a ceiling on an increase, not a formula
 (`appraised`); (c) does not say what happens when an owner qualifies again after the limitation
 expired (`requalifying_owner_two_readings`); "only if" in (f)(2) is read as "if and only if"
-(`f2`); and (g)'s "only to the extent necessary" may excuse a whole feature or only a part of
-the structure's value (`g_extent_open`). On the words of (f)(2) and (a)(2)(C), any added
+(`f2`); and (g)'s "only to the extent necessary" does not excuse what goes beyond the
+program's requirement, but may leave the whole structure in (a)(2)(C) or only the value of the
+excess (`g_extent_open`). On the words of (f)(2) and (a)(2)(C), any added
 square footage brings the whole replacement structure into (a)(2)(C); `one_extra_square_foot`
 shows the resulting jump in the ceiling.
 
@@ -60,9 +61,9 @@ structure Improvement where
   /-- Its exterior "is of higher quality construction and composition than that of the
   replaced structure". (f)(2)(B) -/
   betterExterior : Bool := false
-  /-- Market value of the part of the structure that the disaster recovery program did not
-  make necessary; 0 when the program made all of the added footage or better exterior
-  necessary. Used only by the apportioned reading of "only to the extent necessary". (g) -/
+  /-- Market value of what the added footage or better exterior has beyond what the disaster
+  recovery program made necessary, including excess in a feature the program did require;
+  0 when the program made all of it necessary. (g), "only to the extent necessary" -/
   valueNotRequired : Cents := 0
   /-- "to satisfy the requirements of the disaster recovery program it was necessary that"
   the square footage exceed that of the replaced structure. (g)(1) -/
@@ -141,16 +142,24 @@ def g1 (i : Improvement) : Bool := i.programRequiredFootage
 /-- (g)(2): the program made the higher quality exterior necessary. -/
 def g2 (i : Improvement) : Bool := i.programRequiredExterior
 
+/-- (g), "only to the extent necessary to satisfy the requirements of the disaster recovery
+program": the structure has something (f)(2) counts that goes beyond those requirements,
+whether a second feature or more of a required one (a house built far larger than the program
+asked). -/
+def gExtentExceeded (i : Improvement) : Bool := i.valueNotRequired != 0
+
 /-- (f)(2), as cut back by (g): "the replacement structure is considered to be a new
 improvement only if" (A) or (B). **A choice:** "only if" is read as "if and only if", since
 the opening words of (f) ("except as provided by Subdivision (2)") make subdivision (2) the
 way back into "new improvement". (g) applies "only to the extent necessary to satisfy the
 requirements of the disaster recovery program": its "or" lists what can trigger relief and
-the extent clause limits it, so a necessity excuses only its own feature, and a structure
-that also has a feature the program did not require stays a new improvement. **A choice:**
-whether that leaves the whole structure in (a)(2)(C) or only part of its value; see
+the extent clause limits it, so a necessity excuses only its own feature, and only as far as
+the program required it. A structure that also has a feature the program did not require, or
+more of a required feature than it required, stays a new improvement. **A choice:** whether
+that leaves the whole structure in (a)(2)(C) or only part of its value; see
 `a2CApportioned` and `g_extent_open`. -/
-def f2 (i : Improvement) : Bool := (f2A i && !g1 i) || (f2B i && !g2 i)
+def f2 (i : Improvement) : Bool :=
+  (f2A i && !g1 i) || (f2B i && !g2 i) || ((f2A i || f2B i) && gExtentExceeded i)
 
 /-- (f), opening words: a replacement structure "is not treated as a new improvement",
 "except as provided by Subdivision (2)". -/
@@ -234,10 +243,14 @@ def cInEffect (q : FirstQualified) (h : Nat → Status) (y : Nat) : Bool :=
   cTakesEffect q ≤ y &&
     (List.range (y + 1 - cTakesEffect q)).all fun k => cStill (h (cTakesEffect q + k))
 
-/-- The other reading of (c): the limitation starts afresh on January 1 of the tax year
-following a year in which the owner qualifies again. -/
+/-- The other reading of (c): as `cInEffect` until the limitation expires, and after that it
+starts afresh on January 1 of the tax year following a year `r` in which the owner qualifies
+again, lasting while the owner, spouse or surviving spouse qualifies. -/
 def cInEffectAfresh (q : FirstQualified) (h : Nat → Status) (y : Nat) : Bool :=
-  cTakesEffect q ≤ y && (h (y - 1)).owner && cStill (h y)
+  cInEffect q h y ||
+    (List.range (y - c1 q)).any fun k =>
+      (h (c1 q + k)).owner &&
+        (List.range (y - (c1 q + k))).all fun j => cStill (h (c1 q + k + 1 + j))
 
 /-- (d): "This section does not apply to property appraised under Subchapter C, D, E, F, or
 G." Subchapter H (restricted-use timber land) is not in the list. -/
@@ -351,11 +364,37 @@ theorem one_extra_square_foot :
       = 600_000_00 := by decide
 
 /-- (g) takes out exactly what it was needed for: a larger structure whose added footage the
-program required, and nothing else, is not a new improvement. -/
+program required, all of it, and nothing else, is not a new improvement. -/
 theorem program_required_footage_is_not_new (i : Improvement)
     (hr : i.replacesCasualtyLoss = true) (hB : i.betterExterior = false)
-    (hg : i.programRequiredFootage = true) : newImprovement i = false := by
-  simp [newImprovement, f, f2, f2A, f2B, g1, hr, hB, hg]
+    (hg : i.programRequiredFootage = true) (hv : i.valueNotRequired = 0) :
+    newImprovement i = false := by
+  simp [newImprovement, f, f2, f2A, f2B, g1, gExtentExceeded, hr, hB, hg, hv]
+
+/-- "Only to the extent necessary": a replacement structure that meets (f)(2)(A) or (B) and
+goes beyond what the program required is still a new improvement, even if the program
+required some of that same feature. -/
+theorem beyond_program_requirement_is_new (i : Improvement) (he : e i = true)
+    (h2 : (f2A i || f2B i) = true) (hv : i.valueNotRequired ≠ 0) :
+    newImprovement i = true := by
+  have hx : gExtentExceeded i = true := by simp [gExtentExceeded, hv]
+  simp [newImprovement, f, f2, he, h2, hx]
+
+-- A 1,200 sq ft house is replaced; the program required 1,300 sq ft and the owner built 4,000.
+-- The excess (worth $250,000) is not excused: the whole structure counts, or, apportioned,
+-- the excess does. Neither reading stops at the $330,000 of a like-for-like house.
+#guard
+  let y : Year :=
+    { marketValue := 600_000_00, priorAppraised := 300_000_00,
+      improvements := [{ value := 400_000_00, replacesCasualtyLoss := true,
+                         largerFootage := true, programRequiredFootage := true,
+                         valueNotRequired := 250_000_00 }] }
+  a y == 600_000_00 && aApportioned y == 580_000_00
+-- Built to 1,300 sq ft exactly, nothing beyond: not a new improvement.
+#guard a { marketValue := 600_000_00, priorAppraised := 300_000_00,
+           improvements := [{ value := 400_000_00, replacesCasualtyLoss := true,
+                              largerFootage := true, programRequiredFootage := true }] }
+  == 330_000_00
 
 /-- The facts of `g_extent_open`. -/
 def gCase : Year :=
@@ -442,6 +481,12 @@ theorem once_expired_stays_expired (q : FirstQualified) (h : Nat → Status) (y 
       (cInEffect_iff q h y).mpr ⟨hy, fun t ht1 ht2 => hall t ht1 (by omega)⟩
     simp_all
 
+/-- The two readings of (c) differ only after an expiry: a limitation in effect on the chosen
+reading is in effect on the other. -/
+theorem cInEffectAfresh_of_cInEffect (q : FirstQualified) (h : Nat → Status) (y : Nat)
+    (hc : cInEffect q h y = true) : cInEffectAfresh q h y = true := by
+  simp [cInEffectAfresh, hc]
+
 /-- **(c) is silent on an owner who qualifies again.** The owner qualifies from 2020, loses
 the exemption for 2023 only, and qualifies again from 2024. "The first tax year the owner
 qualifies" was 2020 and the limitation expired on January 1, 2023, so on those words it is
@@ -507,6 +552,12 @@ example : cTakesEffect (.underSec1142f 2024) = 2026 := by decide
 example : cInEffect (.onJanuary1 2020)
     (fun t => if t ≤ 2022 then { owner := true } else { survivingSpouse := true }) 2025 = true := by
   decide
+-- The surviving spouse has kept it alive, so it is in effect on the other reading too.
+#guard cInEffectAfresh (.onJanuary1 2020)
+  (fun t => if t ≤ 2022 then { owner := true } else { survivingSpouse := true }) 2025
+-- Expired in 2023, the owner back from 2024: afresh from 2025, not in 2024.
+#guard cInEffectAfresh (.onJanuary1 2020) (fun t => { owner := t != 2023 }) 2024 == false
+#guard cInEffectAfresh (.onJanuary1 2020) (fun t => { owner := t != 2023 }) 2025
 -- Homestead land under open-space appraisal (Subchapter D) is outside the section; (d) does
 -- not name Subchapter H.
 example : applies (.onJanuary1 2020) (fun _ => { owner := true }) .D 2025 = false := by decide
@@ -559,21 +610,24 @@ def f2OnlyIfIsIff_ag : AgOpinion f2OnlyIfIsIff where
     applies outside (g). No Texas court decision in the project's case collection construes \
     § 23.23(f)."
 
-/-- `f2` and `program_required_footage_is_not_new`. -/
+/-- `f2`, `gExtentExceeded`, `program_required_footage_is_not_new` and
+`beyond_program_requirement_is_new`. -/
 def gExcusesOwnFeature : OpenQuestion where
   sections := [(.TX, "23.23")]
   question := "Under § 23.23(g), when the disaster recovery program made one feature necessary \
     (larger footage, (g)(1), or better exterior, (g)(2)) and the structure also has the other \
     feature of (f)(2) that the program did not require, is the structure still a new improvement?"
   assumed := "Yes: read with 'only to the extent necessary', a necessity excuses only its own \
-    feature, (f)(2)(A) by (g)(1) and (f)(2)(B) by (g)(2) (`f2`)."
+    feature, (f)(2)(A) by (g)(1) and (f)(2)(B) by (g)(2), and only as far as the program \
+    required it, so more of a required feature than that also keeps the structure new (`f2`)."
 
 /-- `a2C` and `a` against `a2CApportioned` and `aApportioned`; see `g_extent_open`. -/
 def gWholeStructure : OpenQuestion where
   sections := [(.TX, "23.23")]
   question := "When a replacement structure remains a new improvement under § 23.23(f)(2) and \
-    (g), does (a)(2)(C) count the market value of the whole structure, or only the value of \
-    what the disaster recovery program did not make necessary ('only to the extent necessary')?"
+    (g), including one built beyond what the program required, does (a)(2)(C) count the market \
+    value of the whole structure, or only the value of what the disaster recovery program did \
+    not make necessary ('only to the extent necessary')?"
   assumed := "The whole structure (`a2C`), because (f)(2) says 'the replacement structure is \
     considered to be a new improvement'; the apportioned reading is `a2CApportioned`."
 

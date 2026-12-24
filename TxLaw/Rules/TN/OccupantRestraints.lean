@@ -6,7 +6,9 @@ import TxLaw.Rules.Core
 Written from the official text as downloaded (current through the 89th
 Legislature, 2025). Modelled: § 545.001(3); § 545.412(a), (b), (c), (e), (f)(2);
 § 545.413(a), (b), (b-1), (c), (d), (e); the general penalty of § 542.401; the
-belt requirement of § 547.601 that § 545.413(c) borrows; § 12.41(3), Penal Code.
+belt requirement of § 547.601 that § 545.413(c) borrows; § 12.41(3), Penal Code;
+the weekend and holiday rule of Gov't Code § 311.014(b) for the ten days of
+§ 545.413(e)(2) (`e2On`, `defended413On`).
 That is: the age and height test of § 545.412(a) (younger than 8, unless taller
 than 4 feet 9 inches); the belt offenses of § 545.413(a) (the rider, at 15 and
 older) and (b), (b-1) (the person who lets a child under 17 ride unbelted); the
@@ -310,7 +312,9 @@ def classified (_o : Offense) : Grade := .classC
 def e1 (d : BeltDefense) : Bool := d.holdsPhysicianStatement
 
 /-- § 545.413(e)(2): presents the statement "not later than the 10th day after
-the date of the offense". -/
+the date of the offense". This counts to the day the statute names; when that
+day is a weekend or legal holiday the period runs on, which needs the date of the
+offense: use `e2On`. -/
 def e2 (d : BeltDefense) : Bool :=
   match d.presentedOnDay with
   | some n => n ≤ 10
@@ -335,6 +339,21 @@ operator's own physician statement or occupation is a defense to not belting a
 child. -/
 def defended413 (d : BeltDefense) : Bool := e1 d || e2 d || e3 d || e4 d || e5 d || e6 d || e7 d
 
+/-- (e)(2) with Gov't Code § 311.014(b), which applies to this code
+(Transportation Code § 1.002): "If the last day of any period is a Saturday,
+Sunday, or legal holiday, the period is extended to include the next day that is
+not a Saturday, Sunday, or legal holiday." `offense` is the date of the offense.
+**A choice:** the ten days of (e)(2) are such a period; see
+`CaseLaw.statementDueOnAWeekend`. -/
+def e2On (holiday : Holidays) (offense : Day) (d : BeltDefense) : Bool :=
+  match d.presentedOnDay with
+  | some n => offense.plus n ≤ (offense.plus 10).rollPast fun x => isWeekend x || holiday x
+  | none => false
+
+/-- `defended413`, with (e)(2) counted by `e2On`. -/
+def defended413On (holiday : Holidays) (offense : Day) (d : BeltDefense) : Bool :=
+  e1 d || e2On holiday offense d || e3 d || e4 d || e5 d || e6 d || e7 d
+
 /-- A plain ride: a passenger vehicle with belts, operated, neither exemption of
 § 545.412(e) present; a passenger in a belted seat, in no seat system, unbelted,
 and not required by the operator to be belted. -/
@@ -349,7 +368,8 @@ def plain (t : Ride) (r : Rider) : Bool :=
 def cites : List (Code × String) :=
   [(.TN, "545.001"), (.TN, "545.412"), (.TN, "545.4121"), (.TN, "545.413"), (.TN, "547.601"),
    (.TN, "542.401"), (.TN, "542.301"), (.TN, "541.001"), (.TN, "541.201"),
-   (.TN, "542.402"), (.TN, "502.433"), (.PE, "12.41"), (.PE, "12.23")]
+   (.TN, "542.402"), (.TN, "502.433"), (.PE, "12.41"), (.PE, "12.23"),
+   (.TN, "1.002"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -513,6 +533,28 @@ theorem e2_earlier_ok (n m : Nat) (hm : m ≤ n) (h : e2 { presentedOnDay := som
 example : e2 { presentedOnDay := some 10 } = true ∧ e2 { presentedOnDay := some 11 } = false := by
   decide
 
+/-- The weekend rule only adds time: a statement in time by `e2` is in time by
+`e2On`. -/
+theorem e2_implies_e2On (holiday : Holidays) (offense : Day) (d : BeltDefense)
+    (h : e2 d = true) : e2On holiday offense d = true := by
+  unfold e2 at h
+  unfold e2On
+  split at h
+  · rename_i n _
+    have hn : n ≤ 10 := of_decide_eq_true h
+    have h1 : offense.plus n ≤ offense.plus 10 := Nat.add_le_add_left hn _
+    exact decide_eq_true (Nat.le_trans h1 (LawCore.Day.le_rollPast _ _ _))
+  · cases h
+
+/-- An offense on Wednesday 2 December 2026: the 10th day is Saturday the 12th,
+so a statement presented on Monday the 14th is in time and one on Tuesday the 15th
+is not. With the Monday a holiday, the Tuesday is in time. -/
+example : e2On noHolidays (date 2026 12 2) { presentedOnDay := some 12 } = true ∧
+    defended413On noHolidays (date 2026 12 2) { presentedOnDay := some 12 } = true ∧
+    e2On noHolidays (date 2026 12 2) { presentedOnDay := some 13 } = false ∧
+    e2On (· == date 2026 12 14) (date 2026 12 2) { presentedOnDay := some 13 } = true := by
+  decide
+
 namespace CaseLaw
 
 /-- `b2With`, `b` and `requiring_not_belting` depend on this. -/
@@ -577,6 +619,15 @@ def defensesToOperatorUnderB : OpenQuestion where
   assumed := "Yes: `defended413` takes the defendant's facts in every prosecution under \
     the section, including (b)."
 
+/-- `e2On` and `defended413On`. -/
+def statementDueOnAWeekend : OpenQuestion where
+  sections := [(.TN, "545.413"), (.GV, "311.014")]
+  question := "When the 10th day after the offense under § 545.413(e)(2) is a Saturday, \
+    Sunday, or legal holiday, does Gov't Code § 311.014(b) let the physician's statement be \
+    presented to the court on the next day that is none of these?"
+  assumed := "Yes: `e2On` carries the 10th day past weekends and holidays; `e2` is the count \
+    to the day the statute names. The case law has not been searched for this."
+
 theorem requiringNotBelting_settled : Settled requiringNotBelting := sorry
 theorem childNotOperator_settled : Settled childNotOperator := sorry
 theorem seatDeemedEquipped_settled : Settled seatDeemedEquipped := sorry
@@ -584,6 +635,7 @@ theorem notRequiredUnder412a_settled : Settled notRequiredUnder412a := sorry
 theorem operatorIsRiding_settled : Settled operatorIsRiding := sorry
 theorem a2WithoutMotion_settled : Settled a2WithoutMotion := sorry
 theorem defensesToOperatorUnderB_settled : Settled defensesToOperatorUnderB := sorry
+theorem statementDueOnAWeekend_settled : Settled statementDueOnAWeekend := sorry
 
 end CaseLaw
 

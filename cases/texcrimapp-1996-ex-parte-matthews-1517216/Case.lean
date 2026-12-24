@@ -16,10 +16,11 @@ def lateNoTolling : CR.CriminalLimitations.Dates :=
   { committed := date 1981 6 12, presented := date 1983 6 15 }
 
 /-- The indictment of 8 January 1991, with her absence from Texas for the whole
-time between. -/
+time between, all of it before any complaint, arrest or charge. -/
 def indicted : CR.CriminalLimitations.Dates :=
   { committed := date 1981 6 12,
     absentDays := day 1991 1 8 - day 1981 6 12 - 1,
+    absentUnaccused := day 1991 1 8 - day 1981 6 12 - 1,
     presented := date 1991 1 8 }
 
 #rules offense indicted (CR.CriminalLimitations.periodOf offense)

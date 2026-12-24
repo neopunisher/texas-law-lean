@@ -13,6 +13,18 @@ Read with the definitions of § 252.001 and § 262.022, the municipal general
 exemptions of § 252.022, the removal rule of § 252.063 and the county
 sole-source rule of § 262.003. Money is in cents (`100_000_00` is $100,000).
 
+**Which text.** S.B. 1173 (89th Leg., R.S., ch. 256), effective September 1,
+2025, replaced "$50,000" with "$100,000" in §§ 252.021(a), 252.0215, 262.003(a)
+and 262.023(a). Its § 11 applies the change only to a purchase made on or after that
+day and continues the former law for an earlier one. Each purchase carries the
+day it was made (`made`, by default September 1, 2025), and `line` picks the
+figure; "$100,000" below is the later one. Only the figure is dated: the rest is
+today's text. The $50,000 figure does not go back indefinitely: it replaced
+$25,000 for municipalities on September 1, 2007 (S.B. 1765, 80th Leg.) and for
+counties by H.B. 987 (81st Leg.), effective June 19, 2009. Do not apply this block
+to a municipal or county purchase made before those days (`line` would give
+$50,000).
+
 What the text gives, stated as theorems:
 * Municipal bidding is required "more than $100,000" (§ 252.021(a)); the HUB
   duty reaches "more than $3,000 but less than $100,000" (§ 252.0215). The two
@@ -84,6 +96,8 @@ inductive MuniExemption where
 structure MuniPurchase where
   /-- The expenditure the contract requires, in cents. §§ 252.021(a), 252.0215 -/
   expenditure : Cents
+  /-- The day the purchase was made. S.B. 1173, § 11 -/
+  made : Day := date 2025 9 1
   /-- § 252.021(d), § 252.022 -/
   exemption : MuniExemption := .none
   /-- § 252.021(a)(1)–(3) -/
@@ -127,6 +141,8 @@ inductive Funding where
 structure CountyPurchase where
   /-- The expenditure the contract will require, in cents. § 262.023(a) -/
   expenditure : Cents
+  /-- The day the purchase was made. S.B. 1173, § 11 -/
+  made : Day := date 2025 9 1
   /-- § 262.023(b) -/
   funding : Funding := .currentFunds
   /-- § 262.023(a)(1)–(3) -/
@@ -164,16 +180,29 @@ structure Order where
 
 /-! ## 2. The text, clause by clause -/
 
+/-! ### The dollar line -/
+
+/-- The figure in §§ 252.021(a), 252.0215, 262.003(a) and 262.023(a) for a
+purchase made on `made`: $100,000 from September 1, 2025; before that the
+$50,000 that S.B. 1173 struck, which its § 11 keeps in force for an earlier
+purchase. How far back $50,000 goes: see the module header. -/
+def line (made : Day) : Cents := if date 2025 9 1 ≤ made then 100_000_00 else 50_000_00
+
+@[simp] theorem line_current : line (date 2025 9 1) = 100_000_00 := by decide
+
+example : line (date 2025 8 31) = 50_000_00 ∧ line (date 2025 9 1) = 100_000_00 := by decide
+
 /-! ### Municipalities: §§ 252.021, 252.0215 -/
 
-/-- § 252.021(a): "an expenditure of more than $100,000". -/
-def s252_021a_amount (e : Cents) : Bool := 100_000_00 < e
+/-- § 252.021(a): "an expenditure of more than $100,000" (`line`). -/
+def s252_021a_amount (e : Cents) (made : Day := date 2025 9 1) : Bool := line made < e
 
 /-- §§ 252.021(d), 252.022: "This chapter does not apply". -/
 def chapterApplies (p : MuniPurchase) : Bool := p.exemption == .none
 
 /-- § 252.021(a): before contracting, "the municipality must" use one of (a)(1)–(3). -/
-def s252_021a (p : MuniPurchase) : Bool := chapterApplies p && s252_021a_amount p.expenditure
+def s252_021a (p : MuniPurchase) : Bool :=
+  chapterApplies p && s252_021a_amount p.expenditure p.made
 
 /-- § 252.021(a)(1)–(3): one of the listed methods. -/
 def s252_021a_method (m : Method) : Bool := m != .none
@@ -184,14 +213,16 @@ purchase that provides the best value".
 **A choice:** (1) the test is the method actually used, not one "considered":
 what a body considered is not a recorded fact, so a body that considered
 proposals and then bid is not caught. (2) (c) is enforced only where (a)
-requires a method (more than $100,000; see `complies252_021`): (c) names no
+requires a method (more than `line`; see `complies252_021`): (c) names no
 dollar figure, but "before notice is given" presupposes the notice of an (a)
 procedure, and with no floor every purchase made without sealed bidding would
 need a best-value finding. See `CaseLaw.bestValueScope`. -/
 def s252_021c (p : MuniPurchase) : Bool := p.method == .bidding || p.bestValueBeforeNotice
 
-/-- § 252.0215: "an expenditure of more than $3,000 but less than $100,000". -/
-def s252_0215_amount (e : Cents) : Bool := 3_000_00 < e && e < 100_000_00
+/-- § 252.0215: "an expenditure of more than $3,000 but less than $100,000"
+(`line`). -/
+def s252_0215_amount (e : Cents) (made : Day := date 2025 9 1) : Bool :=
+  3_000_00 < e && e < line made
 
 /-- § 252.0215: the municipality "shall contact at least two historically
 underutilized businesses", unless the list "fails to identify a historically
@@ -199,7 +230,7 @@ underutilized business in the county". § 252.022 takes the expenditure out of
 the chapter; § 252.021(d) does not, since a municipality using that process
 "shall also comply with the requirements of Section 252.0215". -/
 def s252_0215 (p : MuniPurchase) : Bool :=
-  p.exemption != .general && s252_0215_amount p.expenditure && p.hubInCounty
+  p.exemption != .general && s252_0215_amount p.expenditure p.made && p.hubInCounty
 
 /-- Does the purchase comply with § 252.0215? -/
 def complies252_0215 (p : MuniPurchase) : Bool :=
@@ -210,14 +241,15 @@ process under this subsection shall also comply with the requirements of
 Section 252.0215." True when that command is broken.
 **A choice:** the command sits in § 252.021, so breaking it is read as
 violating § 252.021, which § 252.062(b) grades Class B; and § 252.062 is taken
-to reach the expenditure although (d) says "This chapter does not apply".
+to reach that breach although (d) says "This chapter does not apply" (it
+reaches nothing else on a (d) expenditure: `s252_062a`, `s252_062c`).
 The other readings are Class C under § 252.062(c) (a violation of § 252.0215)
 or no offense. See `CaseLaw.dHubFailure`. -/
 def s252_021d_breached (p : MuniPurchase) : Bool :=
   p.exemption == .communityDevelopmentRFP && !complies252_0215 p
 
-/-- Does the purchase comply with § 252.021: (a) and (c) above $100,000, and
-the second sentence of (d)? -/
+/-- Does the purchase comply with § 252.021: (a) and (c) above `line`, and the
+second sentence of (d)? -/
 def complies252_021 (p : MuniPurchase) : Bool :=
   (!s252_021a p || (s252_021a_method p.method && s252_021c p)) && !s252_021d_breached p
 
@@ -225,37 +257,43 @@ def complies252_021 (p : MuniPurchase) : Bool :=
 
 /-- § 252.062(a): "intentionally or knowingly makes or authorizes separate,
 sequential, or component purchases to avoid the competitive bidding
-requirements of Section 252.021". Class B.
+requirements of Section 252.021". Class B. No offense for an expenditure under
+§ 252.021(d) or § 252.022, to which "This chapter does not apply", § 252.062
+included; (d) keeps only the duty of § 252.0215.
 **A choice:** the words ask only for the purpose; nothing requires that the
 purchases, put together, would have exceeded $100,000. See CaseLaw. -/
-def s252_062a (c : Conduct) : Bool := c.culpable && c.splitToAvoid
+def s252_062a (p : MuniPurchase) (c : Conduct) : Bool :=
+  chapterApplies p && c.culpable && c.splitToAvoid
 
 /-- § 252.062(b): "intentionally or knowingly violates Section 252.021, other
 than by conduct described by Subsection (a)". Class B. Includes a breach of
 (d)'s HUB sentence: the choice at `s252_021d_breached`. -/
 def s252_062b (p : MuniPurchase) (c : Conduct) : Bool :=
-  c.culpable && !complies252_021 p && !s252_062a c
+  c.culpable && !complies252_021 p && !s252_062a p c
 
 /-- § 252.062(c): "intentionally or knowingly violates this chapter, other than
 by conduct described by Subsection (a) or (b)". Class C. A HUB failure on a
-(d) purchase does not reach here, being already under (b) (`s252_021d_breached`). -/
+(d) purchase does not reach here, being already under (b) (`s252_021d_breached`).
+Nothing else on a § 252.021(d) expenditure, and nothing under § 252.022, reaches
+it: the chapter does not apply. -/
 def s252_062c (p : MuniPurchase) (c : Conduct) : Bool :=
-  c.culpable && (!complies252_0215 p || c.otherViolation) && !s252_062a c && !s252_062b p c
+  chapterApplies p && c.culpable && (!complies252_0215 p || c.otherViolation)
+    && !s252_062a p c && !s252_062b p c
 
 /-- The grade under § 252.062, if any. -/
 def muniGrade (p : MuniPurchase) (c : Conduct) : Option Grade :=
-  if s252_062a c || s252_062b p c then some .classB
+  if s252_062a p c || s252_062b p c then some .classB
   else if s252_062c p c then some .classC
   else none
 
 /-- § 252.063(a): "final conviction ... for an offense under Section 252.062(a)
 or (b) results in the immediate removal from office or employment". -/
-def s252_063a (p : MuniPurchase) (c : Conduct) : Bool := s252_062a c || s252_062b p c
+def s252_063a (p : MuniPurchase) (c : Conduct) : Bool := s252_062a p c || s252_062b p c
 
 /-! ### Counties: §§ 262.003, 262.023, 262.034 -/
 
-/-- § 262.023(a): "an expenditure exceeding $100,000". -/
-def s262_023a_amount (e : Cents) : Bool := 100_000_00 < e
+/-- § 262.023(a): "an expenditure exceeding $100,000" (`line`). -/
+def s262_023a_amount (e : Cents) (made : Day := date 2025 9 1) : Bool := line made < e
 
 /-- § 262.023(b): (a) applies to payment "from current funds or bond funds or
 through anticipation notes ... or time warrants"; certificates of obligation are
@@ -263,7 +301,8 @@ governed by subch. C, ch. 271. -/
 def s262_023b (f : Funding) : Bool := f != .certificatesOfObligation
 
 /-- § 262.023(a): the commissioners court "must" use one of (a)(1)–(3). -/
-def s262_023a (p : CountyPurchase) : Bool := s262_023b p.funding && s262_023a_amount p.expenditure
+def s262_023a (p : CountyPurchase) : Bool :=
+  s262_023b p.funding && s262_023a_amount p.expenditure p.made
 
 /-- § 262.023(b-1): a county using a ch. 2269 method for a contract paid through
 anticipation notes "may not issue anticipation notes ... in an amount that
@@ -305,9 +344,12 @@ Reaches only office supplies, bought by a department, as separate purchases. -/
 def s262_023c2 (specificIntent : Bool) (o : Order) : Bool :=
   o.officeSupplies && o.byDepartment && o.kind == .separate && !specificIntent
 
-/-- Both sentences of (c), with the two mental states as separate inputs. -/
+/-- Both sentences of (c), with the two mental states as separate inputs. An
+order the second sentence reaches is "not considered to be part of a single
+purchase": it stands alone, and it is left out of every other order's total. -/
 def s262_023c (intent specificIntent : Bool) (os : List Order) (o : Order) : Cents :=
-  if s262_023c2 specificIntent o then o.amount else s262_023c1 intent os o
+  if s262_023c2 specificIntent o then o.amount
+  else s262_023c1 intent (os.filter fun q => !s262_023c2 specificIntent q) o
 
 /-- **A choice:** "intent of avoiding" (first sentence) and "specific intent to
 avoid" (second sentence) are read as two mental states, the second stricter: a
@@ -320,9 +362,10 @@ def countyAmount (intent specificIntent : Bool) (os : List Order) (o : Order) : 
   s262_023c intent (intent && specificIntent) os o
 
 /-- § 262.003(a): competitive procurement law does not apply to "a purchase
-requiring the expenditure of $100,000 or less" of an item available "from only
-one supplier". -/
-def s262_003a (e : Cents) (soleSource : Bool) : Bool := soleSource && e ≤ 100_000_00
+requiring the expenditure of $100,000 or less" (`line`) of an item available
+"from only one supplier". -/
+def s262_003a (e : Cents) (soleSource : Bool) (made : Day := date 2025 9 1) : Bool :=
+  soleSource && e ≤ line made
 
 /-- § 262.034(a): "to avoid the competitive bidding requirements of Section
 262.023". Class B. Same choice as `s252_062a`. -/
@@ -351,24 +394,27 @@ def cites : List (Code × String) :=
 
 /-! ### The municipal bands -/
 
-/-- The bidding band and the HUB band never overlap. -/
-theorem muni_bands_disjoint (e : Cents) :
-    ¬ (s252_021a_amount e = true ∧ s252_0215_amount e = true) := by
+/-- The bidding band and the HUB band never overlap, whenever the purchase was
+made. -/
+theorem muni_bands_disjoint (e : Cents) (d : Day) :
+    ¬ (s252_021a_amount e d = true ∧ s252_0215_amount e d = true) := by
   simp only [s252_021a_amount, s252_0215_amount, Bool.and_eq_true, decide_eq_true_eq, Cents]
   omega
 
 /-- **Gap.** Exactly $100,000 is neither "more than $100,000" (§ 252.021(a)) nor
 "less than $100,000" (§ 252.0215): with no exemption and a HUB in the county,
-neither bidding nor HUB contact is required. -/
-theorem exactly_100k_meets_neither (p : MuniPurchase) (h : p.expenditure = 100_000_00) :
+neither bidding nor HUB contact is required. The same holds of exactly $50,000
+before September 1, 2025. -/
+theorem exactly_100k_meets_neither (p : MuniPurchase) (h : p.expenditure = line p.made) :
     s252_021a p = false ∧ s252_0215 p = false := by
   simp [s252_021a, s252_0215, s252_021a_amount, s252_0215_amount, h]
 
 /-- And it is the only such amount above $3,000: for an unexempt expenditure in
-a county with a HUB, one of the two duties applies unless it is exactly $100,000. -/
+a county with a HUB, one of the two duties applies unless it is exactly on the
+line ($100,000; $50,000 before September 1, 2025). -/
 theorem only_100k_is_missed (p : MuniPurchase) (hx : p.exemption = .none)
     (hh : p.hubInCounty = true) (h3 : 3_000_00 < p.expenditure) :
-    (s252_021a p || s252_0215 p) = true ↔ p.expenditure ≠ 100_000_00 := by
+    (s252_021a p || s252_0215 p) = true ↔ p.expenditure ≠ line p.made := by
   have hne : (MuniExemption.none != MuniExemption.general) = true := by decide
   have heq : (MuniExemption.none == MuniExemption.none) = true := by decide
   simp only [s252_021a, s252_0215, chapterApplies, s252_021a_amount, s252_0215_amount, hx, hh,
@@ -403,7 +449,7 @@ theorem best_value_not_required_below_threshold :
 
 -- For an item "available for purchase from only one supplier", § 262.003(a)
 -- ("$100,000 or less") and § 262.023(a) ("exceeding $100,000") split the
--- amounts at $100,000. This is arithmetic about that item only; a $50,000 item
+-- amounts at $100,000 (`line`). This is arithmetic about that item only; a $50,000 item
 -- that is not sole-source is under neither, and § 262.003 is an exemption, not a
 -- duty band like § 252.0215.
 example : s262_003a 100_000_00 true = true ∧ s262_023a_amount 100_000_00 = false ∧
@@ -460,7 +506,12 @@ state, the office-supplies sentence would never change the amount, since
 without intent the first sentence already declines to add up. -/
 theorem one_state_leaves_sentence_idle (i : Bool) (os : List Order) (o : Order) :
     s262_023c i i os o = s262_023c1 i os o := by
-  cases i <;> simp [s262_023c, s262_023c1, s262_023c2]
+  cases i
+  · simp [s262_023c, s262_023c1, s262_023c2]
+  · have h : os.filter (fun q => !s262_023c2 true q) = os :=
+      List.filter_eq_self.mpr fun q _ => by simp [s262_023c2]
+    have ho : s262_023c2 true o = false := by simp [s262_023c2]
+    simp [s262_023c, h, ho]
 
 /-- Under the chosen reading it matters: three separate $40,000 office-supply
 orders by one department from one supplier, placed with an intent to avoid
@@ -471,6 +522,19 @@ theorem office_supplies_sentence_can_matter :
                        kind := .separate, officeSupplies := true }
     s262_023c1 true [o, o, o] o = 120_000_00 ∧ countyAmount true false [o, o, o] o = 40_000_00 ∧
     countyAmount true true [o, o, o] o = 120_000_00 := by
+  simp [countyAmount, s262_023c, s262_023c1, s262_023c2, sourceTotal, sameSource]
+
+-- Two $40,000 office-supply orders and a $40,000 component order of something
+-- else, same department and supplier: without a specific intent the supply
+-- orders are no part of a single purchase, whichever order is asked about.
+example :
+    let s : Order := { amount := 40_000_00, supplier := 1, buyer := 1, byDepartment := true,
+                       officeSupplies := true }
+    let c : Order := { amount := 40_000_00, supplier := 1, buyer := 1, byDepartment := true,
+                       kind := .component }
+    countyAmount true false [s, s, c] c = 40_000_00 ∧
+    countyAmount true false [s, s, c] s = 40_000_00 ∧
+    countyAmount true true [s, s, c] c = 120_000_00 := by
   simp [countyAmount, s262_023c, s262_023c1, s262_023c2, sourceTotal, sameSource]
 
 -- The same orders placed by a county officer rather than a department: the
@@ -492,10 +556,12 @@ example :
 
 /-! ### Offenses -/
 
-/-- (a)–(c) of § 252.062 leave no gap: every intentional or knowing violation of
-ch. 252 that this file models (splitting, a § 252.021 failure, a § 252.0215
-failure, or another violation) is an offense under one of them. -/
-theorem muni_violation_is_graded (p : MuniPurchase) (c : Conduct) (hc : c.culpable = true)
+/-- (a)–(c) of § 252.062 leave no gap: where the chapter applies, every
+intentional or knowing violation of ch. 252 that this file models (splitting, a
+§ 252.021 failure, a § 252.0215 failure, or another violation) is an offense
+under one of them. -/
+theorem muni_violation_is_graded (p : MuniPurchase) (c : Conduct)
+    (hx : chapterApplies p = true) (hc : c.culpable = true)
     (hv : c.splitToAvoid = true ∨ complies252_021 p = false ∨ complies252_0215 p = false
       ∨ c.otherViolation = true) :
     (muniGrade p c).isSome = true := by
@@ -504,10 +570,38 @@ theorem muni_violation_is_graded (p : MuniPurchase) (c : Conduct) (hc : c.culpab
   · rfl
   · rfl
   · rename_i h1 h2
-    simp only [s252_062a, s252_062b, s252_062c, hc, Bool.true_and, Bool.or_eq_true,
+    simp only [s252_062a, s252_062b, s252_062c, hx, hc, Bool.true_and, Bool.or_eq_true,
       Bool.and_eq_true, Bool.not_eq_true', not_or, not_and] at h1 h2
     cases hs : c.splitToAvoid <;> cases h21 : complies252_021 p <;>
       cases h215 : complies252_0215 p <;> cases ho : c.otherViolation <;> simp_all
+
+/-- **An expenditure under § 252.022 is outside the penalties too.** "This chapter
+does not apply": no grade under § 252.062 and no removal under § 252.063(a),
+whatever the conduct. -/
+theorem general_exemption_no_offense (p : MuniPurchase) (c : Conduct)
+    (hx : p.exemption = .general) : muniGrade p c = none ∧ s252_063a p c = false := by
+  have hn : chapterApplies p = false := by
+    have h : (MuniExemption.general == MuniExemption.none) = false := by decide
+    simp [chapterApplies, hx, h]
+  have ha : s252_062a p c = false := by simp [s252_062a, hn]
+  have hb : s252_062b p c = false := by
+    have h1 : (MuniExemption.general == MuniExemption.none) = false := by decide
+    have h2 : (MuniExemption.general == MuniExemption.communityDevelopmentRFP) = false := by decide
+    simp [s252_062b, complies252_021, s252_021a, chapterApplies, s252_021d_breached, hx, h1, h2]
+  have hc : s252_062c p c = false := by simp [s252_062c, hn]
+  simp [muniGrade, s252_063a, ha, hb, hc]
+
+-- A $500,000 purchase of land, § 252.022(a)(6).
+example : muniGrade { expenditure := 500_000_00, exemption := .general }
+      { culpable := true, splitToAvoid := true } = none ∧
+    muniGrade { expenditure := 500_000_00, exemption := .general }
+      { culpable := true, otherViolation := true } = none := by decide
+-- The same amount of community development money under § 252.021(d): "This
+-- chapter does not apply", so neither splitting nor another violation is graded.
+example : muniGrade { expenditure := 500_000_00, exemption := .communityDevelopmentRFP }
+      { culpable := true, splitToAvoid := true } = none ∧
+    muniGrade { expenditure := 500_000_00, exemption := .communityDevelopmentRFP }
+      { culpable := true, otherViolation := true } = none := by decide
 
 /-- **Splitting below the threshold.** Under the choice in `s252_062a`
 (`CaseLaw.splitBelowThreshold`), a municipal employee who knowingly splits a
@@ -547,6 +641,26 @@ theorem nothing_at_100k :
   simp [muniGrade, s252_062a, s252_062b, s252_062c, complies252_021, complies252_0215,
     s252_021d_breached, s252_021a, s252_0215, chapterApplies, s252_021a_amount,
     s252_0215_amount, s252_021a_method]
+
+/-! ### Purchases made before September 1, 2025 -/
+
+-- $75,000 with no competitive method, knowingly. Made August 1, 2025, it was
+-- over the $50,000 line: Class B. Made September 1, 2025, it is under the line,
+-- and only the missed HUB contact counts: Class C.
+example :
+    muniGrade { expenditure := 75_000_00, made := date 2025 8 1 } { culpable := true }
+      = some .classB ∧
+    muniGrade { expenditure := 75_000_00, made := date 2025 9 1 } { culpable := true }
+      = some .classC := by decide
+-- The same amount for a county: an offense before, none after.
+example :
+    countyGrade { expenditure := 75_000_00, made := date 2025 8 31 } { culpable := true }
+      = some .classC ∧
+    countyGrade { expenditure := 75_000_00, made := date 2025 9 1 } { culpable := true }
+      = none := by decide
+-- A $75,000 sole-source item was not within § 262.003(a) before; it is now.
+example : s262_003a 75_000_00 true (date 2025 8 31) = false ∧
+    s262_003a 75_000_00 true (date 2025 9 1) = true := by decide
 
 /-! ### Worked cases -/
 

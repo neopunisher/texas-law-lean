@@ -49,3 +49,12 @@ repealed (Acts 1985, ch. 330). The block holds only today's article, which leave
 offense to the three-year residual, and has no dated version or savings clause.
 This is a gap in coverage, not a disagreement with the court. Claims 1 and 2
 hold on the residual and art. 12.04 counting. Not legal advice.
+
+## Block change since the analysis above (December 2026)
+
+`CR.CriminalLimitations` now dates art. 12.01. `periodOn` gives three years on
+25 August 1981 and, from 1 September 1983, five for a former sex offense
+(`formerSexOffense`); `extended` carries the savings clause, and with these the
+23 May 1985 indictment is timely, as the court held. The claims here still use
+`periodOf` without `formerSexOffense`, so claim 3 still shows as stale and
+failing.

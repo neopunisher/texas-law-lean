@@ -59,8 +59,8 @@ inductive Levy where
   | countyRoadFlood
   /-- Taxation "by a school district" as (m)(2) defines one. `formerChapter` is
   `some k` for an entity operating under former Chapter `k` of the Education
-  Code "as those chapters existed on May 1, 1995" (Education Code § 11.301(a)),
-  `none` otherwise. (b), (c) -/
+  Code "as those chapters existed on May 1, 1995" (Tax Code § 11.13(b), which
+  cites Education Code § 11.301), `none` otherwise. (b), (c) -/
   | school (formerChapter : Option Nat)
   /-- Any other tax of a taxing unit (§ 1.04(12)), a county's general tax included. -/
   | other

@@ -28,7 +28,9 @@ historical data" standard in the same sentence, a reading in which "to the
 extent practicable" also softens the floors, or something else. The fee bands
 of (a) leave a gap for a jailable misdemeanor that no statute designates
 Class A or B, such as Health and Safety Code § 751.011(b)
-(`fee_bands_have_a_gap`).
+(`fee_bands_have_a_gap`), and, on the reading chosen at `Case.isNonjailable`,
+for a Class C offense made punishable by jail on a repeat conviction
+(`enhanced_class_c_in_gap`).
 
 Not modelled: collection, remittance and the 10 percent service fee
 (§§ 133.051–133.058, 134.051); the § 133.102(e) percentages "as that subsection
@@ -90,6 +92,14 @@ structure Case where
   occurred before that date". §§ 133.102(c)–(d), 134.052. Comparing such
   numbers compares dates when the month and day are in range. -/
   committed : Nat := 2025_01_01
+  /-- "It is shown" at trial that the defendant's prior convictions make an
+  offense designated Class C punishable by confinement in jail, for example:
+  Penal Code § 12.43(c) (disorderly conduct and public intoxication,
+  "confinement in jail for a term not to exceed 180 days"), Alcoholic Beverage
+  Code § 106.071(c) (alcohol offenses by a minor), § 106.041(c) (driving under
+  the influence by a minor). Such a conviction is entered as `.graded .classC`
+  with this set. -/
+  jailByEnhancement : Bool := false
   deriving DecidableEq, Repr
 
 /-- The accounts and funds of § 133.102(e)(1)–(19), in the order listed. -/
@@ -172,6 +182,14 @@ def Offense.isNonjailable : Offense → Bool
   | .graded g => g == .classC
   | .unclassifiedMisdemeanor j => !j
 
+/-- "Nonjailable misdemeanor offense", for this conviction. **A choice:** the
+words ask whether jail can be imposed, so a Class C offense that § 12.43(c) or
+the like makes punishable by jail on this conviction is not nonjailable. It is
+not designated Class A or B either, so no fee band reaches it. The other reading
+keeps it nonjailable because the offense is still designated Class C and the
+repeat provision raises only the punishment. See `CaseLaw.enhancedClassC`. -/
+def Case.isNonjailable (c : Case) : Bool := c.offense.isNonjailable && !c.jailByEnhancement
+
 /-- § 133.102(a)(1): "$185 on conviction of a felony" -/
 def a1 (c : Case) : Bool := convicted c && c.offense.isFelony
 
@@ -181,7 +199,7 @@ def a2 (c : Case) : Bool := convicted c && c.offense.isClassAorB
 /-- § 133.102(a)(3): "$62 on conviction of a nonjailable misdemeanor offense ...
 other than a conviction of an offense relating to a pedestrian or the parking
 of a motor vehicle" -/
-def a3 (c : Case) : Bool := convicted c && c.offense.isNonjailable && !c.pedestrianOrParking
+def a3 (c : Case) : Bool := convicted c && c.isNonjailable && !c.pedestrianOrParking
 
 /-- § 133.102(a): the state consolidated fee at today's amounts (`stateFeeOn`
 picks the amounts by date). Zero when no subdivision applies,
@@ -199,7 +217,7 @@ def l102a (c : Case) : Bool := convicted c && c.offense.isClassAorB
 /-- § 134.103(a): "convicted of a nonjailable misdemeanor offense, including a
 criminal violation of a municipal ordinance, shall pay $14". No pedestrian or
 parking exception. -/
-def l103a (c : Case) : Bool := convicted c && c.offense.isNonjailable
+def l103a (c : Case) : Bool := convicted c && c.isNonjailable
 
 /-- §§ 134.101(a)–134.103(a): the local consolidated fee at today's amounts
 (`localFeeOn` asks whether Chapter 134 applies at all). Zero when none
@@ -386,7 +404,8 @@ def cites : List (Code × String) :=
    (.LG, "133.125"), (.LG, "134.002"), (.LG, "134.003"), (.LG, "134.051"),
    (.LG, "134.052"), (.LG, "134.151"), (.LG, "134.152"), (.LG, "134.153"),
    (.LG, "134.154"), (.LG, "134.155"), (.LG, "134.156"), (.LG, "134.157"),
-   (.PE, "12.03"), (.PE, "12.04"), (.PE, "12.23"), (.PE, "12.41"),
+   (.PE, "12.03"), (.PE, "12.04"), (.PE, "12.23"), (.PE, "12.41"), (.PE, "12.43"),
+   (.PE, "42.01"), (.PE, "49.02"), (.AL, "106.041"), (.AL, "106.071"),
    (.HS, "751.011"), (.HS, "822.035"), (.GV, "51.608")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
@@ -403,12 +422,12 @@ def versioned : List (Code × String) :=
 /-- The three subdivisions of § 133.102(a) never overlap: at most one fee applies. -/
 theorem a_bands_disjoint (c : Case) :
     !(a1 c && a2 c) && !(a1 c && a3 c) && !(a2 c && a3 c) := by
-  rcases c with ⟨o, _, _, _, _, _⟩
+  rcases c with ⟨o, _, _, _, _, _, _⟩
   cases o with
   | graded g => cases g <;> simp [a1, a2, a3, Offense.isFelony, Offense.isClassAorB,
-      Offense.isNonjailable, Grade.isFelony, Grade.rank]
+      Case.isNonjailable, Offense.isNonjailable, Grade.isFelony, Grade.rank]
   | unclassifiedMisdemeanor j => cases j <;> simp [a1, a2, a3, Offense.isFelony,
-      Offense.isClassAorB, Offense.isNonjailable]
+      Offense.isClassAorB, Case.isNonjailable, Offense.isNonjailable]
 
 /-- **The fee bands leave a gap.** A misdemeanor outside the Penal Code that is
 punishable by jail but that no statute designates Class A or B is not a felony,
@@ -428,13 +447,23 @@ theorem fee_bands_have_a_gap :
   ⟨{ offense := .unclassifiedMisdemeanor true }, by decide⟩
 
 /-- Every graded offense, Class C through capital, carries a state fee unless
-the pedestrian or parking exception applies: the gap above lies only outside
-the graded offenses. -/
+the pedestrian or parking exception applies, or it is a Class C offense that a
+repeat provision makes jailable (`enhanced_class_c_in_gap`). -/
 theorem graded_offense_pays_state_fee (g : Grade) (c : Case) (h : c.offense = .graded g)
-    (hc : convicted c = true) (hp : c.pedestrianOrParking = false) : 0 < stateFee c := by
-  simp only [stateFee, a1, a2, a3, hc, h, hp]
-  cases g <;> simp [Offense.isFelony, Offense.isClassAorB, Offense.isNonjailable,
+    (hc : convicted c = true) (hp : c.pedestrianOrParking = false)
+    (he : g = .classC → c.jailByEnhancement = false) : 0 < stateFee c := by
+  simp only [stateFee, a1, a2, a3, Case.isNonjailable, hc, h, hp]
+  cases g <;> simp_all [Offense.isFelony, Offense.isClassAorB, Offense.isNonjailable,
     Grade.isFelony, Grade.rank]
+
+/-- **A repeat Class C conviction that carries jail falls in the gap** (on the
+choice at `Case.isNonjailable`): e.g. public intoxication with the three priors of
+§ 12.43(c) shown. No subdivision of § 133.102(a) or §§ 134.101–134.103 reaches
+it, and `total` returns 0. -/
+theorem enhanced_class_c_in_gap :
+    let c : Case := { offense := .graded .classC, jailByEnhancement := true }
+    convicted c = true ∧ a1 c = false ∧ a2 c = false ∧ a3 c = false ∧
+      l101a c = false ∧ l102a c = false ∧ l103a c = false ∧ total c = 0 := by decide
 
 /-- Deferred adjudication alone is a "conviction" for both fees (§§ 133.101(2),
 134.002(b)(2)): a Class A defendant placed on deferred adjudication, with no
@@ -711,6 +740,10 @@ example :
 example : f1 1_000_00 = 333_00_000 ∧ f2 1_000_00 = 667_00_000 := by decide
 -- A felony fee's minimum to the crime victims account: 24.6704% of $185 = $45.64024.
 example : e .crimeVictims * 185_00 = 4_564_024_000 := by decide
+-- Public intoxication: $76 on a first conviction; with § 12.43(c) shown the
+-- conviction carries jail and no band reaches it.
+example : total { offense := .graded .classC } = 76_00 ∧
+    total { offense := .graded .classC, jailByEnhancement := true } = 0 := by decide
 -- Deferred disposition of a speeding ticket (Class C): $62 state, $14 local.
 example : total { offense := .graded .classC, judgmentOrSentence := false,
                   dispositionDeferred := true } = 76_00 := by decide
@@ -750,7 +783,8 @@ def localFeeOldOffense : OpenQuestion where
     only, and reports an earlier court of appeals decision (Hayes v. State, Tyler 2021) applying \
     the local fee only to offenses committed on or after January 1, 2020."
 
-/-- `Offense.isNonjailable`, and so `a3`, `l103a`, `stateFee`, `localFee`, `totals`. -/
+/-- `Offense.isNonjailable`, and so `a3`, `l103a`, `stateFee`, `localFee`, `totals`.
+Repeat convictions that carry jail are the separate question `enhancedClassC`. -/
 def whatIsNonjailable : OpenQuestion where
   sections := [(.LG, "133.102"), (.LG, "134.103"), (.PE, "12.23")]
   question := "Which offenses are a \"nonjailable misdemeanor offense\" under § 133.102(a)(3) \
@@ -760,6 +794,17 @@ def whatIsNonjailable : OpenQuestion where
   assumed := "Yes: a Class C misdemeanor (fine only, Penal Code § 12.23) and an unclassified \
     misdemeanor not punishable by jail are nonjailable, and ordinance violations are taken \
     to be one of these (`Offense.isNonjailable`)."
+
+/-- `Case.isNonjailable`, `enhanced_class_c_in_gap`. -/
+def enhancedClassC : OpenQuestion where
+  sections := [(.LG, "133.102"), (.LG, "134.103"), (.PE, "12.43"), (.AL, "106.041"),
+    (.AL, "106.071")]
+  question := "Is a conviction of an offense designated Class C that a repeat provision makes \
+    punishable by confinement in jail (Penal Code § 12.43(c), Alcoholic Beverage Code \
+    §§ 106.041(c), 106.071(c)) still a conviction of a \"nonjailable misdemeanor offense\" under \
+    § 133.102(a)(3) and § 134.103(a), and if not, which fee, if any, is owed?"
+  assumed := "It is not nonjailable, and not \"a Class A or Class B misdemeanor\" either, so \
+    `stateFee` and `localFee` return 0 (`Case.isNonjailable`)."
 
 /-- `stateFee`, `localFee` and `total` on the offenses of `fee_bands_have_a_gap`. -/
 def gapOffenseFee : OpenQuestion where
@@ -789,6 +834,7 @@ def floorsAbsolute : OpenQuestion where
     alternative reading is noted, and no definition assigns the rounding residue."
 
 theorem whatIsNonjailable_settled : Settled whatIsNonjailable := sorry
+theorem enhancedClassC_settled : Settled enhancedClassC := sorry
 theorem gapOffenseFee_settled : Settled gapOffenseFee := sorry
 theorem njAsAppropriate_settled : Settled njAsAppropriate := sorry
 theorem floorsAbsolute_settled : Settled floorsAbsolute := sorry

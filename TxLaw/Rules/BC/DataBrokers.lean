@@ -197,9 +197,12 @@ structure SecurityProgram where
 def child (age : Nat) : Bool := age < 13
 
 /-- § 510.001(12): street-level location "in a range of not more than 1,850
-feet", not derived solely from the content of an image. -/
-def preciseGeolocation (withinFeet : Nat) (fromImageContentOnly : Bool := false) : Bool :=
-  withinFeet ≤ 1850 && !fromImageContentOnly
+feet". Out: location "identifiable or derived solely from the visual content of
+a legally obtained image". An image that was not legally obtained takes nothing
+out. -/
+def preciseGeolocation (withinFeet : Nat) (fromImageContentOnly : Bool := false)
+    (imageLegallyObtained : Bool := true) : Bool :=
+  withinFeet ≤ 1850 && !(fromImageContentOnly && imageLegallyObtained)
 
 /-- § 510.001(15): is the category "sensitive data"? -/
 def sensitive : Category → Bool
@@ -318,6 +321,11 @@ data" for a data broker and not for a controller under ch. 541 (1,750 feet). -/
 theorem two_definitions_of_precise :
     preciseGeolocation 1800 = true ∧
     DataPrivacyAct.preciseGeolocation { locatesWithinFeet := some 1800 } = false := by decide
+
+/-- A location read from nothing but a picture is outside § 510.001(12) only if
+the picture was legally obtained. -/
+theorem stolen_photo_location_still_precise :
+    preciseGeolocation 500 true = false ∧ preciseGeolocation 500 true false = true := by decide
 
 /-- **The definition and the exception differ.** § 510.001(11) says "personal
 data" does not include deidentified data at all; § 510.002(b)(1) takes

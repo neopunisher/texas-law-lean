@@ -8,7 +8,8 @@ read: §§ 16.001, 16.002, 16.003, 16.004; and, for who is a "public utility" in
 § 16.002(b), § 11.003 (definitions), § 11.004 (the meaning of "public utility"
 in Subtitle A, which contains chapter 16), § 31.002(6) (electric utility, which
 excludes electric cooperatives and retail electric providers) and § 51.002(8)
-(public utility in telecommunications: a dominant carrier).
+(public utility in telecommunications: a dominant carrier); and, for a due date
+on a weekend or holiday, § 1.002 and Gov't Code § 311.014(b).
 
 Modelled:
 * who is assessed (§ 16.001(a)) and the amount, one-sixth of one percent of
@@ -17,26 +18,31 @@ Modelled:
 * who may collect the fee as a separate bill item (§ 16.001(c));
 * the due date, August 15, and the quarterly option, August 15, November 15,
   February 15 and May 15 (§ 16.002), as days counted from August 15;
+* the extension of a due date past a weekend or legal holiday (Gov't Code
+  § 311.014(b)), applied by `dueOn` and `daysLateOn`; `s002a` and `s002bDue`
+  keep the day § 16.002 names, and which days are holidays is a fact;
 * the late fee of 10 percent of the amount due (§ 16.003(a)) and interest at
   12 percent a year on assessment plus penalty once the assessment is
   delinquent for more than 30 days (§ 16.003(b)).
 
 Money is in cents (`100_00` is $100). Time is in whole days: lateness is the
-number of days after the due date, so 0 means paid on or before it.
+number of days after the last timely day (`daysLateOn`), so 0 means paid on or
+before it.
 
-Five things the text leaves open are chosen, marked "**A choice:**", and listed
+Six things the text leaves open are chosen, marked "**A choice:**", and listed
 as questions for case law at the end: rounding to whole cents
 (`rounding_can_differ`); whether a retail electric provider, electric
 cooperative or assessed interexchange carrier that is not a public utility may
 pay quarterly (`covered_but_not_quarterly`); how large each quarterly payment
 is; whether interest runs from the due date or only from day 31
-(`interest_readings_differ`); and how the annual rate is applied
-(`interest_method_can_differ`).
+(`interest_readings_differ`); how the annual rate is applied
+(`interest_method_can_differ`); and whether § 311.014(b) extends the dates
+§ 16.002 names (`dueOn`).
 
 Not modelled: which twelve months of receipts an assessment covers (the text
 does not say); what counts as gross receipts "from rates"; collection by the
-comptroller (§ 16.004, cited only); partial payments; weekends and holidays;
-Subchapters B and C of chapter 16.
+comptroller (§ 16.004, cited only); partial payments; Subchapters B and C of
+chapter 16.
 This is a reading aid, not legal advice.
 -/
 
@@ -117,7 +123,7 @@ def s001c (e : Entity) : Bool :=
 
 `year` is the year of the August 15 due date; the February and May payments fall
 in the next one. The late-payment definitions below take a number of days late,
-`daysBetween` the due date and the day of payment. -/
+`daysLateOn` the due date and the day of payment. -/
 
 /-- The calendar month of each quarterly date in § 16.002(b). -/
 def Installment.month : Installment → Nat
@@ -146,6 +152,18 @@ only the heading of § 16.001 ("Assessment on Public Utilities"), which uses
 the phrase for all payers. See `covered_but_not_quarterly` and the examples
 after it. -/
 def s002b (e : Entity) : Bool := e.kind == .publicUtility
+
+/-- Gov't Code § 311.014(b), applied by Util. Code § 1.002: "If the last day of
+any period is a Saturday, Sunday, or legal holiday, the period is extended to
+include the next day that is not a Saturday, Sunday, or legal holiday." The last
+day a payment due on `due` is timely. **A choice:** a date § 16.002 names is
+treated as the last day of a period to pay; see `CaseLaw.dueDateOnAWeekend`. -/
+def dueOn (holiday : Holidays) (due : Day) : Day :=
+  due.rollPast fun d => isWeekend d || holiday d
+
+/-- The days late of a payment made on `paid` against the date `due` that
+§ 16.002 names: counted from `dueOn`. -/
+def daysLateOn (holiday : Holidays) (due paid : Day) : Nat := daysBetween (dueOn holiday due) paid
 
 /-- May `e` pay under plan `p`? Annual is always allowed; quarterly under (b). -/
 def planAllowed (e : Entity) : Plan → Bool
@@ -190,7 +208,10 @@ def interestCompoundYearly (base : Nat) : Nat → Nat
 interest at an annual rate of 12 percent on the amount of the assessment and
 penalty due." **A choice:** interest accrues only while the assessment is
 delinquent for more than 30 days, that is from day 31, for `daysLate - 30`
-days. The text does not say from when; see `s003bFromDue`. -/
+days. The text does not say from when; see `s003bFromDue`. **A choice:** Gov't
+Code § 311.014(b) is applied to the due date (`dueOn`) but not again to the 30
+days: a 30th day that is a weekend or holiday is not carried forward; see
+`CaseLaw.interestStart`. -/
 def s003b (amountDue daysLate : Nat) : Nat :=
   if 30 < daysLate then interestOn (amountDue + s003a amountDue daysLate) (daysLate - 30) else 0
 
@@ -216,7 +237,8 @@ def owedOnPlan (a : Nat) (late : Installment → Nat) : Plan → Nat
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.UT, "16.001"), (.UT, "16.002"), (.UT, "16.003"), (.UT, "16.004"),
-   (.UT, "11.003"), (.UT, "11.004"), (.UT, "31.002"), (.UT, "51.002")]
+   (.UT, "11.003"), (.UT, "11.004"), (.UT, "31.002"), (.UT, "51.002"),
+   (.UT, "1.002"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -326,6 +348,14 @@ theorem quarters_unequal (year : Nat) :
   have h2 : daysInMonth (year + 1) 2 = if isLeapYear (year + 1) then 29 else 28 := rfl
   simp only [daysBetween]
   split at h2 <;> simp_all <;> omega
+
+/-- The extension of § 311.014(b) never makes a payment later than counting from
+the day § 16.002 names would. -/
+theorem daysLateOn_le (holiday : Holidays) (due paid : Day) :
+    daysLateOn holiday due paid ≤ daysBetween due paid := by
+  have h : due.n ≤ (dueOn holiday due).n := LawCore.Day.le_rollPast _ _ _
+  unfold daysLateOn daysBetween
+  omega
 
 /-! ### Quarterly amounts -/
 
@@ -454,8 +484,23 @@ example : owed 20_000_00 395 = 24_640_00 := by rfl
 -- A quarterly payer of $20,000 pays $5,000 on each date.
 example : installment 20_000_00 .feb = 5_000_00 ∧ installment 20_000_00 .may = 5_000_00 := by
   constructor <;> rfl
--- The February 2026 installment paid March 20 (no leap day): 33 days late.
-example : daysBetween (s002bDue 2025 .feb) (date 2026 3 20) = 33 := by decide
+-- August 15, 2026 is a Saturday: payment on Monday the 17th is on time.
+example : daysLateOn noHolidays (s002a 2026) (date 2026 8 17) = 0 ∧
+    owed 20_000_00 (daysLateOn noHolidays (s002a 2026) (date 2026 8 17)) = 20_000_00 ∧
+    daysLateOn noHolidays (s002a 2026) (date 2026 8 18) = 1 := by decide
+-- February 15, 2026 is a Sunday and the 16th is Presidents' Day, so the installment
+-- is timely on Tuesday the 17th. Paid March 20, 33 days after the day named, it is 31
+-- days late; paid March 19 it is 30 days late and bears the fee but no interest.
+example : daysBetween (s002bDue 2025 .feb) (date 2026 3 20) = 33 ∧
+    daysLateOn (· == date 2026 2 16) (s002bDue 2025 .feb) (date 2026 3 20) = 31 ∧
+    daysLateOn (· == date 2026 2 16) (s002bDue 2025 .feb) (date 2026 3 19) = 30 ∧
+    owed 5_000_00 (daysLateOn (· == date 2026 2 16) (s002bDue 2025 .feb) (date 2026 3 19))
+      = 5_500_00 := by decide
+-- The 30th day after May 15, 2026 is Sunday June 14. It is not carried forward, so
+-- payment on Monday the 15th is 31 days late and bears one day of interest.
+example : daysLateOn noHolidays (s002bDue 2025 .may) (date 2026 6 15) = 31 ∧
+    owed 5_000_00 (daysLateOn noHolidays (s002bDue 2025 .may) (date 2026 6 15))
+      = 5_501_80 := by decide
 -- An electric cooperative must pay annually under the literal reading.
 example : planAllowed { kind := .electricCooperative } .quarterly = false := by decide
 -- A long-distance carrier with no local exchange service may bill the fee separately.
@@ -503,11 +548,12 @@ def quarterlyAmounts : OpenQuestion where
 
 /-- `s003b`, `interest_readings_differ`. -/
 def interestStart : OpenQuestion where
-  sections := [(.UT, "16.003")]
+  sections := [(.UT, "16.003"), (.UT, "1.002"), (.GV, "311.014")]
   question := "Under § 16.003(b), once an assessment is delinquent for more than 30 days, does \
-    interest run from the due date or only from the 31st day?"
+    interest run from the due date or only from the 31st day? If the 30th day is a Saturday, \
+    Sunday or legal holiday, does Gov't Code § 311.014(b) carry it to the next business day?"
   assumed := "Only from the 31st day, for daysLate - 30 days (`s003b`), not from the due date \
-    (`s003bFromDue`)."
+    (`s003bFromDue`); the 30th day is not carried forward."
 
 /-- `interestOn`, `s003b`, `interest_method_can_differ`. -/
 def interestMethod : OpenQuestion where
@@ -516,6 +562,15 @@ def interestMethod : OpenQuestion where
     what day count?"
   assumed := "Simple interest on a 365-day year (`interestOn`)."
 
+/-- `dueOn`, `daysLateOn`. -/
+def dueDateOnAWeekend : OpenQuestion where
+  sections := [(.UT, "16.002"), (.UT, "1.002"), (.GV, "311.014")]
+  question := "§ 16.002 says the assessment is due on a named date. If that date is a Saturday, \
+    Sunday or legal holiday, does Gov't Code § 311.014(b) make payment on the next business day \
+    timely, with no fee under § 16.003?"
+  assumed := "Yes: lateness is counted from the next business day (`dueOn`, `daysLateOn`)."
+
+theorem dueDateOnAWeekend_settled : Settled dueDateOnAWeekend := sorry
 theorem rounding_settled : Settled rounding := sorry
 theorem whoMayPayQuarterly_settled : Settled whoMayPayQuarterly := sorry
 theorem quarterlyAmounts_settled : Settled quarterlyAmounts := sorry

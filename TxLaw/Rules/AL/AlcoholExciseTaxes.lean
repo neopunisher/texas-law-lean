@@ -9,7 +9,8 @@ Written from the official text as downloaded (current through 2025), in three pa
 2. **The text, clause by clause** – the distilled spirits rate and its two
    per-package minimums (§ 201.03(a)–(c)), the three wine rates (§ 201.04(a)–(c)),
    the beer rate (§ 203.01), the 2% discount (§ 201.06(b), and its twin § 203.10),
-   and the due date (§ 201.07(a), and its twin § 203.03(b)).
+   and the due date (§ 201.07(a), and its twin § 203.03(b)), moved off a weekend or
+   holiday by Tax Code § 111.053(a).
 3. **Statements and proofs.**
 
 Amounts are kept **exact**. Volumes are whole US fluid drams (1/8 fluid ounce),
@@ -32,7 +33,9 @@ What the text leaves open is stated, not settled quietly:
 * sparkling wine meets § 201.04(c) and also (a) or (b) (`sparkling_meets_two_rates`);
 * whether a late payment that § 201.011 treats as complying "for timeliness" is
   still "delinquent" for the discount, under § 201.06(b) and under § 203.10
-  (`diligence_delinquency_open`).
+  (`diligence_delinquency_open`);
+* neither due-date section mentions weekends or holidays; Tax Code § 111.053(a)
+  ("any state tax") is applied to both (`Due.liquorOn`, `Due.beerOn`).
 Each choice is marked "**A choice:**" and listed under `CaseLaw` at the end.
 
 Also proved: the wine bands meet exactly at 14% (14% is in the lower band); the
@@ -44,9 +47,12 @@ through 6.5 ounces; with (c) in force the schedule is monotone; reading a
 Not modelled: what is a "first sale" (§§ 201.02, 203.02), taken as given;
 whether packages between 2 ounces and a half pint have been "legalized"
 (§ 201.03(c)), taken as an input; metric containers and the commission's tables
-(§ 201.17); exemptions, refunds, credits, stamps, bonds and penalties; whether a
-low-alcohol wine cooler is "liquor" (§ 1.04(5) says over 5%) for §§ 201.06–201.07;
-partial payments. A reading aid, not legal advice.
+(§ 201.17); which days are on the comptroller's holiday list (§ 111.053(b)), taken
+as an input, and § 111.053(c); Tax Code § 111.054 (a payment mailed to the
+comptroller by the due date is on time; `Payment.paid` is taken as the date that
+counts); exemptions, refunds, credits, stamps, bonds and
+penalties; whether a low-alcohol wine cooler is "liquor" (§ 1.04(5) says over 5%)
+for §§ 201.06–201.07; partial payments. A reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.AL.AlcoholExciseTaxes
@@ -213,14 +219,46 @@ def beerMonth (y m : Nat) : Nat × Nat :=
   (next / 12, next % 12 + 1)
 
 /-- § 201.07(a): liquor tax "is due and payable on the 15th of the month following
-the first sale". -/
+the first sale". This is the day the section names; `liquorOn` is the due date
+once a weekend or holiday is allowed for. -/
 def liquor (sale : Day) : Day :=
   date (liquorMonth sale.ymd.1 sale.ymd.2.1).1 (liquorMonth sale.ymd.1 sale.ymd.2.1).2 15
 
 /-- § 203.03(b): malt beverage tax "is due and payable on the 15th day of the
-month following the month in which the taxable first sale occurs". -/
+month following the month in which the taxable first sale occurs". This is the
+day the section names; see `beerOn`. -/
 def beer (sale : Day) : Day :=
   date (beerMonth sale.ymd.1 sale.ymd.2.1).1 (beerMonth sale.ymd.1 sale.ymd.2.1).2 15
+
+/-- Tax Code § 111.053(a): "If the date on which a report or payment of any state
+tax is due falls on a Saturday, Sunday, or legal holiday included on the list
+published for the year ..., the next day that is not a Saturday, Sunday, or legal
+holiday included on that list becomes the due date." `holiday` marks the days on
+that list.
+
+**A choice:** this Tax Code section is applied to the taxes of the Alcoholic
+Beverage Code, as "any state tax" reads. Its chapter reaches a tax imposed outside
+Tax Code Title 2 that the comptroller "is required to collect" (§ 111.0021) or "is
+required or authorized to collect or administer" (§ 111.0022, absent conflict);
+these remittances are "payable to the comptroller" but forwarded to the commission
+(§ 201.06(a), § 203.10). Gov't Code § 311.014(b), applied by § 1.02, speaks of "the last day of
+any period" and would move a Saturday or Sunday the same way. -/
+def moved (holiday : Holidays) (d : Day) : Day := d.rollPast fun x => isWeekend x || holiday x
+
+/-- The due date of the tax on liquor: § 201.07(a)'s day, as moved. -/
+def liquorOn (holiday : Holidays) (sale : Day) : Day := moved holiday (liquor sale)
+
+/-- The due date of the tax on malt beverages: § 203.03(b)'s day, as moved. -/
+def beerOn (holiday : Holidays) (sale : Day) : Day := moved holiday (beer sale)
+
+/-- The move never makes liquor tax due earlier than the day § 201.07(a) names. -/
+theorem liquor_le_liquorOn (holiday : Holidays) (sale : Day) :
+    liquor sale ≤ liquorOn holiday sale :=
+  LawCore.Day.le_rollPast _ _ _
+
+/-- Nor malt beverage tax earlier than the day § 203.03(b) names. -/
+theorem beer_le_beerOn (holiday : Holidays) (sale : Day) : beer sale ≤ beerOn holiday sale :=
+  LawCore.Day.le_rollPast _ _ _
 
 end Due
 
@@ -244,13 +282,14 @@ def delinquent (due : Day) (p : Payment) : Bool :=
 def delinquentByDate (due : Day) (p : Payment) : Bool :=
   late due p.paid
 
-/-- § 201.06(b), for the tax on liquor (due under § 201.07(a)). -/
-def liquorDelinquent (sale : Day) (p : Payment) : Bool :=
-  delinquent (Due.liquor sale) p
+/-- § 201.06(b), for the tax on liquor (due under § 201.07(a), as moved by Tax Code
+§ 111.053(a)). With no `holiday` given, only weekends move the date. -/
+def liquorDelinquent (sale : Day) (p : Payment) (holiday : Holidays := noHolidays) : Bool :=
+  delinquent (Due.liquorOn holiday sale) p
 
-/-- § 203.10, for the tax on malt beverages (due under § 203.03(b)). -/
-def beerDelinquent (sale : Day) (p : Payment) : Bool :=
-  delinquent (Due.beer sale) p
+/-- § 203.10, for the tax on malt beverages (due under § 203.03(b), as moved). -/
+def beerDelinquent (sale : Day) (p : Payment) (holiday : Holidays := noHolidays) : Bool :=
+  delinquent (Due.beerOn holiday sale) p
 
 /-- § 201.06(b), § 203.10: "A discount of two percent of the amount due shall be
 withheld by the permittee". Returned as 100 times the amount to remit, so the
@@ -266,7 +305,8 @@ end Discount
 def cites : List (Code × String) :=
   [(.AL, "201.03"), (.AL, "201.04"), (.AL, "201.06"), (.AL, "201.07"), (.AL, "203.01"),
    (.AL, "1.02"), (.AL, "1.04"), (.AL, "201.01"), (.AL, "201.011"), (.AL, "201.02"),
-   (.AL, "201.17"), (.AL, "203.02"), (.AL, "203.03"), (.AL, "203.10"), (.GV, "311.026")]
+   (.AL, "201.17"), (.AL, "203.02"), (.AL, "203.03"), (.AL, "203.10"), (.GV, "311.014"),
+   (.GV, "311.026"), (.TX, "111.053"), (.TX, "111.0021"), (.TX, "111.0022")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -485,14 +525,15 @@ theorem due_after_sale (y m : Nat) :
 example : date 2025 12 31 < Due.liquor (date 2025 12 31) ∧
     date 2026 1 31 < Due.liquor (date 2026 1 31) := by decide
 
-/-- **No discount when delinquent (liquor).** A payment made after the
-§ 201.07(a) due date, and not excused under § 201.011, remits the full amount
-due; one made on or before the due date remits 98%. -/
-theorem liquor_discount_only_if_timely (due : Nat) (s : Day) (p : Payment) :
-    (Due.liquor s < p.paid → p.excused = false →
-      Discount.remit100 due (Discount.liquorDelinquent s p) = 100 * due) ∧
-    (p.paid ≤ Due.liquor s →
-      Discount.remit100 due (Discount.liquorDelinquent s p) = 98 * due) := by
+/-- **No discount when delinquent (liquor).** A payment made after the due date
+(§ 201.07(a), moved by Tax Code § 111.053(a)), and not excused under § 201.011,
+remits the full amount due; one made on or before the due date remits 98%. -/
+theorem liquor_discount_only_if_timely (due : Nat) (s : Day) (p : Payment)
+    (holiday : Holidays) :
+    (Due.liquorOn holiday s < p.paid → p.excused = false →
+      Discount.remit100 due (Discount.liquorDelinquent s p holiday) = 100 * due) ∧
+    (p.paid ≤ Due.liquorOn holiday s →
+      Discount.remit100 due (Discount.liquorDelinquent s p holiday) = 98 * due) := by
   constructor
   · intro h1 h2
     simp [Discount.liquorDelinquent, Discount.delinquent, Discount.late, Discount.remit100, h1, h2]
@@ -502,11 +543,12 @@ theorem liquor_discount_only_if_timely (due : Nat) (s : Day) (p : Payment) :
 
 /-- **No discount when delinquent (beer).** The same under § 203.10, with the
 § 203.03(b) due date. -/
-theorem beer_discount_only_if_timely (due : Nat) (s : Day) (p : Payment) :
-    (Due.beer s < p.paid → p.excused = false →
-      Discount.remit100 due (Discount.beerDelinquent s p) = 100 * due) ∧
-    (p.paid ≤ Due.beer s →
-      Discount.remit100 due (Discount.beerDelinquent s p) = 98 * due) := by
+theorem beer_discount_only_if_timely (due : Nat) (s : Day) (p : Payment)
+    (holiday : Holidays) :
+    (Due.beerOn holiday s < p.paid → p.excused = false →
+      Discount.remit100 due (Discount.beerDelinquent s p holiday) = 100 * due) ∧
+    (p.paid ≤ Due.beerOn holiday s →
+      Discount.remit100 due (Discount.beerDelinquent s p holiday) = 98 * due) := by
   constructor
   · intro h1 h2
     simp [Discount.beerDelinquent, Discount.delinquent, Discount.late, Discount.remit100, h1, h2]
@@ -545,18 +587,34 @@ example :
       { paid := date 2026 1 16, reasonableDiligence := true, notAtFault := true } = false := by
   decide
 
-/-- Paying on the due date itself keeps the discount: "on or before the date it is due". -/
-theorem paying_on_due_date_keeps_discount (s : Day) (p : Payment) (h : p.paid = Due.liquor s) :
-    Discount.liquorDelinquent s p = false := by
-  simp [Discount.liquorDelinquent, Discount.delinquent, Discount.late, h, Day.lt_def]
+/-- Paying on the due date itself, or before, keeps the discount: "on or before the
+date it is due". By `Due.liquor_le_liquorOn` this covers the 15th itself. -/
+theorem paying_on_due_date_keeps_discount (s : Day) (p : Payment) (holiday : Holidays)
+    (h : p.paid ≤ Due.liquorOn holiday s) :
+    Discount.liquorDelinquent s p holiday = false := by
+  simp [Discount.liquorDelinquent, Discount.delinquent, Discount.late,
+    Nat.not_lt.mpr ((Day.le_def _ _).mp h), Day.lt_def]
 
 -- A December sale is due 15 January of the next year.
 example : Due.liquor (date 2025 12 20) = date 2026 1 15 := by decide
--- Sales on 1 and 31 January are both due 15 February.
+-- § 201.07(a) names 15 February for sales on 1 and 31 January alike.
 example : Due.liquor (date 2026 1 1) = Due.liquor (date 2026 1 31) := by decide
 -- Paid 15 January: timely. Paid 16 January without excuse: delinquent.
 example : Discount.liquorDelinquent (date 2025 12 20) { paid := date 2026 1 15 } = false := by decide
 example : Discount.liquorDelinquent (date 2025 12 20) { paid := date 2026 1 16 } = true := by decide
+-- 15 November 2026 is a Sunday: an October sale is due Monday the 16th, and payment
+-- that day keeps the discount, for liquor and for beer.
+example : Due.liquor (date 2026 10 10) = date 2026 11 15 ∧
+    Due.liquorOn noHolidays (date 2026 10 10) = date 2026 11 16 ∧
+    Discount.liquorDelinquent (date 2026 10 10) { paid := date 2026 11 16 } = false ∧
+    Discount.beerDelinquent (date 2026 10 10) { paid := date 2026 11 16 } = false ∧
+    Discount.liquorDelinquent (date 2026 10 10) { paid := date 2026 11 17 } = true := by decide
+-- 15 February 2026 is a Sunday and Monday the 16th is Washington's Birthday, a bank
+-- holiday: with it on the comptroller's list, January sales are due Tuesday the 17th.
+example : Due.liquorOn (· == date 2026 2 16) (date 2026 1 10) = date 2026 2 17 ∧
+    Due.beerOn (· == date 2026 2 16) (date 2026 1 10) = date 2026 2 17 ∧
+    Discount.beerDelinquent (date 2026 1 10) { paid := date 2026 2 17 }
+      (· == date 2026 2 16) = false := by decide
 
 /-! ### Questions for case law
 
@@ -598,6 +656,18 @@ def diligenceReachesBeer : OpenQuestion where
     malt beverage tax payment, so that it is not 'delinquent' for the discount under § 203.10?"
   assumed := "Yes (`Discount.beerDelinquent` uses `Discount.delinquent`, which applies § 201.011)."
 
+/-- `Due.moved`, and so `Due.liquorOn`, `Due.beerOn`, `Discount.liquorDelinquent`
+and `Discount.beerDelinquent`. -/
+def dueDateOnAWeekend : OpenQuestion where
+  sections := [(.TX, "111.053"), (.TX, "111.0021"), (.TX, "111.0022"), (.AL, "201.07"),
+    (.AL, "203.03"), (.GV, "311.014")]
+  question := "If the 15th named by § 201.07(a) or § 203.03(b) is a Saturday, Sunday or \
+    legal holiday, does Tax Code § 111.053(a), which speaks of a payment 'of any state tax', \
+    make the next business day the due date of the Alcoholic Beverage Code excise taxes?"
+  assumed := "Yes (`Due.liquorOn`, `Due.beerOn`), with the holidays of the comptroller's \
+    list. The case law has not been searched for this."
+
+theorem dueDateOnAWeekend_settled : Settled dueDateOnAWeekend := sorry
 theorem sparklingRate_settled : Settled sparklingRate := sorry
 theorem minimumIsFloor_settled : Settled minimumIsFloor := sorry
 theorem diligenceExcusesDelinquency_settled : Settled diligenceExcusesDelinquency := sorry

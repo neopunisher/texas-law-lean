@@ -20,8 +20,14 @@ after its effective date, and so does S.B. 1 (§ 10.03) **except (c)**, which
 Act, except that a final conviction ... that exists on the effective date of
 this Act remains unaffected" (§ 9.04). Offenses before 2012 are not modelled.
 
-**Eligibility** is not a fact here: it is computed from § 11.001(a), with
-"qualified voter" taken from `VoterEligibility.s11_002`.
+**Eligibility** is computed from § 11.001(a), with "qualified voter" taken
+from `VoterEligibility.s11_002`. § 11.001(a) opens "Except as otherwise
+provided by law": where another law makes the person eligible to vote the
+ballot without meeting all of (1)–(3), that is the input
+`Facts.eligibleByOtherLaw`. Examples are a former resident's presidential
+ballot (§ 113.002), the federal ballot of a citizen abroad (§ 114.002), a
+limited ballot after a move to another county (§ 112.002) and voting in the
+precinct of former residence (§ 11.004).
 
 **Knowledge.** (a)(1) asks whether "the person knows the person is not eligible
 to vote". *Mason v. State*, 663 S.W.3d 621 (Tex. Crim. App. 2022), held that
@@ -34,8 +40,9 @@ never counted is voting (`voted`); a concurring and dissenting opinion would
 have treated it as at most an attempt (`votedIfCounted`).
 
 **Not modelled.** Sufficiency of the evidence; party liability (Penal Code
-ch. 7); the defenses and excuses of Penal Code Titles 2 and 4 that § 1.018
-applies; federal law (the Help America Vote Act question, decided against
+ch. 7); the conditions of the other laws that make a person eligible (one
+input, `Facts.eligibleByOtherLaw`); the defenses and excuses of Penal Code
+Titles 2 and 4 that § 1.018 applies; federal law (the Help America Vote Act question, decided against
 preemption); punishment above the grade; § 64.012(d). This is a reading aid,
 not legal advice.
 -/
@@ -56,6 +63,10 @@ structure Facts where
   /-- § 11.001(a)(3): satisfies "all other requirements for voting prescribed by
   law for the particular election". -/
   meetsOtherRequirements : Bool := true
+  /-- § 11.001(a), "Except as otherwise provided by law": a law outside
+  (a)(1)–(3) makes the person eligible to vote the ballot in question, its own
+  conditions met (for example §§ 11.004, 112.002, 113.002, 114.002). -/
+  eligibleByOtherLaw : Bool := false
   /-- The person cast a ballot: marked it and handed it in or deposited it. -/
   castBallot : Bool := false
   /-- The ballot was a provisional ballot (§ 63.011). -/
@@ -115,10 +126,12 @@ def Version.all : List Version := [.v2012, .v2017, .v2021, .v2023]
 /-- The version in force on day `d`: the latest that took effect on or before it. -/
 def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all d
 
-/-- § 11.001(a)(1)–(3): a qualified voter on the day, resident of the territory,
-meeting the other requirements. -/
+/-- § 11.001(a): "Except as otherwise provided by law, to be eligible ... a
+person must" (1) be a qualified voter on the day, (2) be a resident of the
+territory and (3) satisfy all other requirements. -/
 def eligible (f : Facts) : Bool :=
-  VoterEligibility.s11_002.a f.voter && f.residentOfTerritory && f.meetsOtherRequirements
+  f.eligibleByOtherLaw ||
+    (VoterEligibility.s11_002.a f.voter && f.residentOfTerritory && f.meetsOtherRequirements)
 
 /-- "votes": casts a ballot, counted or not (*Mason*: the
 statute requires no count, and provides no defense if the ineligibility is found
@@ -220,6 +233,7 @@ def convictable (committed : Day) (f : Facts) (finalOn : Option Day := none) : B
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.EL, "64.012"), (.EL, "11.001"), (.EL, "11.002"), (.EL, "63.011"), (.EL, "1.018"),
+   (.EL, "11.004"), (.EL, "112.002"), (.EL, "113.002"), (.EL, "114.002"),
    (.PE, "15.01"), (.PE, "6.03"), (.CN, "1.16")]
 
 #guard citesExist cites
@@ -236,6 +250,19 @@ theorem versionOn_since :
 /-- An eligible person commits no offense under (a)(1), whatever they believed. -/
 theorem eligible_no_a1 (v : Version) (f : Facts) (h : eligible f = true) :
     s64012a1 v f = false := by simp [s64012a1, h]
+
+/-- A former resident who may vote a presidential ballot under § 113.002 is
+eligible although not a resident or a registered voter here, so casting it is
+not an (a)(1) offense even if she believed she was not eligible. Without that
+law the same facts are one. -/
+theorem other_law_makes_eligible :
+    let f : Facts := { voter := { ageMonths := 480, residentOfState := false },
+                       residentOfTerritory := false,
+                       castBallot := true, knewIneligible := true,
+                       eligibleByOtherLaw := true }
+    eligible f = true ∧ gradeOn (date 2024 11 5) f = none ∧
+      gradeOn (date 2024 11 5) { f with eligibleByOtherLaw := false } = some .second := by
+  decide
 
 /-- The knowledge element matters exactly in this way: without it (a)(1) reaches
 no one, even a person the rejected reading would reach. -/

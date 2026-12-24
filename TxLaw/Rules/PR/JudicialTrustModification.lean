@@ -34,8 +34,12 @@ structure Petition where
   unanticipatedCircumstances : Bool := false
   /-- (a)(3), (b-1)(1): administrative terms, to prevent waste or impairment. -/
   preventsWaste : Bool := false
-  /-- (a)(4), (b-1)(2): tax objectives or governmental benefits. -/
+  /-- (a)(4), (b-1)(2): "necessary or appropriate to achieve the settlor's tax
+  objectives or to qualify a distributee for governmental benefits". -/
   taxOrBenefits : Bool := false
+  /-- (a)(4), (b-1)(2): "and is not contrary to the settlor's intentions", the
+  second element of that ground. -/
+  notContraryToIntentions : Bool := false
   /-- (a)(5): continuance not necessary to, or the order not inconsistent with,
   a material purpose. -/
   noMaterialPurposeHarmed : Bool := false
@@ -47,16 +51,19 @@ structure Petition where
   intentClearAndConvincing : Bool := false
   deriving DecidableEq, Repr
 
+/-- § 112.054(a)(4), (b-1)(2): the tax or benefits ground, both elements. -/
+def taxOrBenefitsGround (p : Petition) : Bool := p.taxOrBenefits && p.notContraryToIntentions
+
 /-- § 112.054(a), (d): the court may modify or terminate. -/
 def mayModify (p : Petition) : Bool :=
   p.byTrusteeOrBeneficiary &&
     (p.purposesFulfilledOrImpossible || p.unanticipatedCircumstances || p.preventsWaste
-      || p.taxOrBenefits || (p.noMaterialPurposeHarmed && p.allBeneficiariesConsent))
+      || taxOrBenefitsGround p || (p.noMaterialPurposeHarmed && p.allBeneficiariesConsent))
 
 /-- § 112.054(b-1), (e): the court may reform. -/
 def mayReform (p : Petition) : Bool :=
   p.byTrusteeOrBeneficiary &&
-    (p.preventsWaste || p.taxOrBenefits || (p.scrivenerError && p.intentClearAndConvincing))
+    (p.preventsWaste || taxOrBenefitsGround p || (p.scrivenerError && p.intentClearAndConvincing))
 
 def cites : List (Code × String) := [(.PR, "112.054")]
 
@@ -66,6 +73,14 @@ def cites : List (Code × String) := [(.PR, "112.054")]
 theorem material_purpose_needs_consent :
     mayModify { byTrusteeOrBeneficiary := true, noMaterialPurposeHarmed := true } = false := by
   decide
+
+/-- A change that would qualify a distributee for benefits but is contrary to
+the settlor's intentions is not a ground; one not contrary to them is. -/
+example :
+    let p : Petition := { byTrusteeOrBeneficiary := true, taxOrBenefits := true }
+    mayModify p = false ∧ mayReform p = false ∧
+    mayModify { p with notContraryToIntentions := true } = true ∧
+    mayReform { p with notContraryToIntentions := true } = true := by decide
 
 theorem stranger_cannot_petition (p : Petition) (h : p.byTrusteeOrBeneficiary = false) :
     mayModify p = false ∧ mayReform p = false := by

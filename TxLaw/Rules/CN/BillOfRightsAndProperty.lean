@@ -17,7 +17,7 @@ and candidate slices, named where used.
 | I § 17 | 2009-11-03, "public use" limits, two-thirds vote | *Hanks v. City of Port Arthur* (1932) and others |
 | V § 6 | 1981-09-01, criminal appeals | *Pearson v. State* (1958), *City of Houston v. City of Palestine* (1924) |
 | XI § 5 | 1912 vote; 1991 shrunken cities; 2011 (b) | *City of Beaumont v. Fall* (1927), quoting 1909 and 1912 |
-| XVI § 50 | 1973, 1995, 1998, 2001, 2003, 2018 | *1876 and 1973 text* quoted in an opinion; the 3% fee text quoted in a 2015 brief, and applied by *Doody* and *Wood* |
+| XVI § 50 | 1973, 1995, 1998, 2001, 2003, 2007, 2018 | *1876 and 1973 text* quoted in an opinion; the 3% fee text quoted in a 2015 brief, and applied by *Doody* and *Wood* |
 | XVI § 50's forerunner | 1869-11-30, the three exceptions | Const. of 1869 art. XII § 15, quoted in part in *Gaylord v. Loughridge* (1879) and in the Tarlton Law Library transcription |
 
 The boundary for an amendment is the election date in the section's history
@@ -106,9 +106,13 @@ structure Filing where
   discoverable : Day
   /-- The claimant was a minor, unable to sue, when the period ran out. -/
   minorAtDeadline : Bool := false
+  /-- The day such a minor could first sue, such as on coming of age. `none`: he
+  still could not when suit was filed. -/
+  disabilityEnded : Option Day := none
   /-- The period is a statute of repose, such as the ten years for health care claims. -/
   repose : Bool := false
-  /-- The finding on whether suit after discovery was filed within a reasonable time. -/
+  /-- The finding on whether suit after discovery (for a minor, after he could
+  sue) was filed within a reasonable time. -/
   delayReasonable : Option Bool := none
 
 /-- Is the claim barred, despite § 13? Open courts gives no help to a claim that
@@ -117,11 +121,18 @@ Cleveland Regional Medical Center*, 307 S.W.3d 292 (Tex. 2010), describes its
 companion case). A period may not run out on a minor who cannot sue (*Sax*), nor
 before the claimant could have discovered the injury, if suit then follows in a
 reasonable time (*Neagle v. Nelson*, 685 S.W.2d 11 (Tex. 1985); *Walters*). A
-discovery shortly before the deadline is treated as an opportunity to sue. -/
+discovery shortly before the deadline is treated as an opportunity to sue.
+
+**A choice:** § 13 protects the minor only while he cannot sue. Once he can, suit
+must follow in a reasonable time, as after discovery; a tolling statute may give
+longer and is not this question. -/
 def limitationsBars (f : Filing) : Option Bool :=
   if f.filed ≤ f.deadline then some false
   else if f.source != .commonLaw || f.repose then some true
-  else if f.minorAtDeadline then some false
+  else if f.minorAtDeadline then
+    match f.disabilityEnded with
+    | none => some false
+    | some d => if f.filed ≤ d then some false else f.delayReasonable.map (!·)
   else if f.discoverable ≤ f.deadline then some true
   else f.delayReasonable.map (!·)
 
@@ -283,18 +294,36 @@ structure Condemnation where
   forOwnershipUseEnjoyment : Bool
   /-- "the elimination of urban blight on a particular parcel of property" -/
   blightOnParticularParcel : Bool := false
+  /-- The property is to pass from the taker to a private entity, which will own
+  it. -/
   transferToPrivateEntity : Bool := false
+  /-- That private entity has been "granted the power of eminent domain under
+  law". -/
+  transfereeHasEminentDomain : Bool := false
+  /-- After such a transfer "the public at large" still has the use and enjoyment
+  of the property. -/
+  publicAtLargeUses : Bool := false
   /-- The primary purpose is economic development or more tax revenue. -/
   primarilyDevelopmentOrRevenue : Bool := false
 
 /-- § 17(a)(1)-(2), (b). Before 3 November 2009 the text named no uses and the
 courts judged public use case by case: `none`. They did read the section to
 forbid a taking for one owner's private use (*Maher v. Lasater*, Tex. 1962); no
-field states that case, so it too is `none`. -/
+field states that case, so it too is `none`.
+
+In (a)(1) the "by" list says who must own, use and enjoy the property, not only
+who takes it: a transfer to a private entity needs that entity to have eminent
+domain power, or the public at large to use it.
+
+**A choice:** use and enjoyment by "the public at large" satisfies (a)(1)(A)
+though a private entity holds title. -/
 def publicUseAllowed (on : Day) (c : Condemnation) : Option Bool :=
   if on < date 2009 11 3 then none
   else some (!(c.transferToPrivateEntity && c.primarilyDevelopmentOrRevenue) &&
-    ((c.forOwnershipUseEnjoyment && c.taker != .privateParty) || c.blightOnParticularParcel))
+    ((c.forOwnershipUseEnjoyment &&
+        (if c.transferToPrivateEntity then c.transfereeHasEminentDomain || c.publicAtLargeUses
+          else c.taker != .privateParty)) ||
+      c.blightOnParticularParcel))
 
 /-- § 17(c): from 2010, a law granting eminent domain needs "a two-thirds vote of
 all the members elected to each house". -/
@@ -422,13 +451,21 @@ structure Appeal where
   /-- A statute or the constitution closes this route ("under such restrictions
   and regulations as may be prescribed by law"), as for death sentences. -/
   restrictedByLaw : Bool := false
+  /-- A statute gives the court this "other jurisdiction, original and
+  appellate". -/
+  conferredByStatute : Bool := false
 
 /-- § 6(a). The Courts of Civil Appeals heard "all civil cases"; criminal
-jurisdiction came on 1 September 1981. `none` before the 1891 amendment, when
-the courts had a different shape. -/
+jurisdiction came on 1 September 1981. "Said courts shall have such other
+jurisdiction, original and appellate, as may be prescribed by law": a statute may
+give it though no district or county court has any. `none` before the 1891
+amendment, when the courts had a different shape.
+
+**A choice:** before 1981 a statute could not give them a criminal case, which
+belonged to the court of criminal appeals. -/
 def coaHasJurisdiction (on : Day) (a : Appeal) : Option Bool :=
   if on < date 1891 8 11 then none
-  else some (a.trialCourtsHaveJurisdiction && !a.restrictedByLaw &&
+  else some ((a.conferredByStatute || (a.trialCourtsHaveJurisdiction && !a.restrictedByLaw)) &&
     (a.kind == .civil || date 1981 9 1 ≤ on))
 
 /-- What a higher court is asked to look at. -/
@@ -627,9 +664,18 @@ structure HomeEquityLoan where
   fairMarketValue : Cents
   /-- Fees to originate, record, insure or service, other than those below. -/
   fees : Cents := 0
-  /-- Appraisal, survey, title premium and title examination. -/
+  /-- Third-party appraisal, registered surveyor's survey and the state base
+  premium for the mortgagee title policy, (E)(i)-(iii). -/
   thirdPartyFees : Cents := 0
+  /-- The cost of a title examination report, (E)(iv). -/
+  titleExaminationFee : Cents := 0
+  /-- The state base premium for a mortgagee title policy "without
+  endorsements", to which (E)(iv) compares that cost. -/
+  titleBasePremium : Cents := 0
   writtenConsentOfOwnersAndSpouses : Bool := true
+  /-- Each owner and spouse "who did not initially consent subsequently
+  consents", (Q)(xi). -/
+  consentGivenLater : Bool := false
   personalRecourse : Bool := false
   obtainedByActualFraud : Bool := false
   foreclosureOnlyByCourtOrder : Bool := true
@@ -638,19 +684,75 @@ structure HomeEquityLoan where
   agriculturalDesignation : Bool := false
   usedForMilk : Bool := false
   anotherHomeEquityLoanOutstanding : Bool := false
+  /-- The kinds of the other debts the homestead secures when the loan is made,
+  (K). -/
+  otherLienKinds : List DebtKind := []
   /-- Days from the later of the application and the notice to closing. -/
   daysAfterApplicationAndNotice : Nat := 12
   previousHomeEquityClosing : Option Day := none
+  /-- The loan is the refinance offered to cure under (Q)(x)(f). -/
+  cureRefinance : Bool := false
+  /-- The owner "on oath requests an earlier closing due to a state of
+  emergency". -/
+  swornRequestForEarlyClosing : Bool := false
+  /-- (M)(iii)(a): that emergency was declared by the president or the governor
+  as provided by law. -/
+  emergencyDeclared : Bool := false
+  /-- (M)(iii)(b): it applies to the area where the homestead is located. -/
+  emergencyCoversHomestead : Bool := false
   closedAtPermittedOffice : Bool := true
   authorizedLender : Bool := true
   blanksLeftInInstrument : Bool := false
   valueAcknowledgedInWriting : Bool := true
+  /-- (F): credit may be debited or extended "from time to time". -/
+  openEndAccount : Bool := false
+  /-- The open-end account is a home equity line of credit. -/
+  lineOfCredit : Bool := false
+  /-- (J): it may be accelerated for a fall in the home's market value, or for a
+  default on other debt not secured by a prior valid lien. -/
+  acceleratesForValueOrOtherDefault : Bool := false
+  /-- (L): "substantially equal successive periodic installments, not more often
+  than every 14 days and not less often than monthly"; for a line of credit, the
+  schedule of (t)(8). -/
+  periodicInstallments : Bool := true
+  /-- The day the first installment is due; `none`: within two months. -/
+  firstInstallmentDue : Option Day := none
+  /-- Each installment "equals or exceeds the amount of accrued interest". -/
+  installmentsCoverInterest : Bool := true
+  /-- (M)(ii): business days from the owner's receipt of the application copy
+  and final itemized disclosure to closing. -/
+  businessDaysAfterFinalDisclosure : Nat := 1
+  /-- "a bona fide emergency or another good cause exists". -/
+  emergencyOrGoodCause : Bool := false
+  /-- The lender obtained the owner's written consent to disclose on the day of
+  closing. -/
+  ownerConsentedToSameDayDisclosure : Bool := false
+  /-- (Q)(i): the proceeds must repay a debt that is neither secured by the
+  homestead nor owed to another lender. -/
+  requiredToRepayOtherDebtToLender : Bool := false
+  /-- (Q)(ii). -/
+  wagesAssigned : Bool := false
+  /-- (Q)(iv): a confession of judgment or a power of attorney to confess it or
+  to appear for the owner. -/
+  confessionOfJudgment : Bool := false
+  /-- (Q)(v): the owner received the final application and signed documents. -/
+  copiesGivenToOwner : Bool := true
+  /-- (Q)(vi): the security instruments disclose an (a)(6) extension of credit. -/
+  disclosedAsHomeEquity : Bool := true
+  /-- (Q)(vii): made on condition that the lender return the note and release or
+  assign the lien after payoff. -/
+  releaseOnPayoffPromised : Bool := true
+  /-- (Q)(viii): the owner and spouse may rescind within three days. -/
+  threeDayRescission : Bool := true
 
 /-- The paragraph of § 50(a)(6) a loan fails. -/
 inductive Defect where
   | consent | loanToValue | recourse | noCourtOrder | feeCap | prepaymentPenalty
   | otherCollateral | agricultural | secondLoan | tooSoonAfterApplication
   | withinAYear | wrongOffice | lender | blanks | noValueAcknowledgment
+  | openEnd | acceleration | repaymentSchedule | noDayAheadDisclosure | forcedPayoff
+  | wageAssignment | confessionOfJudgment | noCopies | noHomeEquityDisclosure
+  | noReleasePromise | noRescission
   deriving DecidableEq, Repr
 
 /-- (a)(6)(E): 3 percent of principal for loans from 1998 through 2017, 2 percent
@@ -661,19 +763,64 @@ def feeCapPercent (on : Day) : Option Nat :=
   else some 2
 
 /-- The fees counted against the cap: the four third-party fees are left out only
-under the text in force from 2018. -/
+under the text in force from 2018, and a title examination report only "if its
+cost is less than the state base premium for a mortgagee policy of title
+insurance without endorsements". -/
 def countedFees (l : HomeEquityLoan) : Cents :=
-  if l.closed < date 2018 1 1 then l.fees + l.thirdPartyFees else l.fees
+  if l.closed < date 2018 1 1 then l.fees + l.thirdPartyFees + l.titleExaminationFee
+  else l.fees + if l.titleExaminationFee < l.titleBasePremium then 0 else l.titleExaminationFee
 
 def overFeeCap (l : HomeEquityLoan) : Bool :=
   match feeCapPercent l.closed with
   | none => false
   | some p => p * l.principal < 100 * countedFees l
 
+/-- (M)(iii): "except a refinance described by Paragraph (Q)(x)(f) of this
+subdivision, unless the owner on oath requests an earlier closing due to a state
+of emergency" declared by the president or governor that applies to the area.
+
+**A choice:** the history note shows § 50(a) amended in 2003 and 2007 without
+saying which added which words. The cure refinance is dated with the 2003 cure
+text it refers to, the sworn request from 6 November 2007. -/
+def earlyClosingExcepted (l : HomeEquityLoan) : Bool :=
+  (date 2003 9 13 ≤ l.closed && l.cureRefinance) ||
+    (date 2007 11 6 ≤ l.closed && l.swornRequestForEarlyClosing && l.emergencyDeclared &&
+      l.emergencyCoversHomestead)
+
 def withinAYearOfLast (l : HomeEquityLoan) : Bool :=
   match l.previousHomeEquityClosing with
   | none => false
-  | some p => l.closed < plusYears p 1
+  | some p => l.closed < plusYears p 1 && !earlyClosingExcepted l
+
+/-- (K): other debt may stand only if "made for a purpose described by
+Subsections (a)(1)-(a)(5) or Subsection (a)(8)". -/
+def mayStandBesideHomeEquity : DebtKind → Bool
+  | .purchaseMoney | .taxes | .owelty | .refinanceOfLien | .improvements
+  | .manufacturedHomeConversion => true
+  | .homeEquity | .reverseMortgage | .specialAssessment | .judgment | .other => false
+
+/-- (F): no open-end account, "unless the open-end account is a home equity line
+of credit", an exception that came with subsection (t) in 2003. -/
+def forbiddenOpenEnd (l : HomeEquityLoan) : Bool :=
+  l.openEndAccount && !(l.lineOfCredit && date 2003 9 13 ≤ l.closed)
+
+/-- (L): equal periodic installments, "beginning no later than two months from the
+date the extension of credit is made", each at least the accrued interest.
+
+**A choice:** (L), (M)(ii) and (Q) are applied in today's words whenever the loan
+closed; the downloaded text does not show when each took its present form. -/
+def badRepaymentSchedule (l : HomeEquityLoan) : Bool :=
+  !l.periodicInstallments || !l.installmentsCoverInterest ||
+    match l.firstInstallmentDue with
+    | none => false
+    | some d => decide (plusMonths l.closed 2 < d)
+
+/-- (M)(ii): not closed before "one business day after" the owner receives the
+final disclosure, unless there is an emergency or good cause and the owner's
+written consent. -/
+def closedWithoutDayAheadDisclosure (l : HomeEquityLoan) : Bool :=
+  decide (l.businessDaysAfterFinalDisclosure < 1) &&
+    !(l.emergencyOrGoodCause && l.ownerConsentedToSameDayDisclosure)
 
 /-- Every condition the loan fails, as the text stood when it closed. The ban on
 agricultural homesteads, (a)(6)(I), was repealed for loans from 2018. -/
@@ -686,20 +833,53 @@ def defects (l : HomeEquityLoan) : List Defect :=
    (l.prepaymentPenalty, .prepaymentPenalty),
    (l.otherCollateral, .otherCollateral),
    (decide (l.closed < date 2018 1 1) && l.agriculturalDesignation && !l.usedForMilk, .agricultural),
-   (l.anotherHomeEquityLoanOutstanding, .secondLoan),
+   (l.anotherHomeEquityLoanOutstanding ||
+      l.otherLienKinds.any (fun k => !mayStandBesideHomeEquity k), .secondLoan),
    (decide (l.daysAfterApplicationAndNotice < 12), .tooSoonAfterApplication),
    (withinAYearOfLast l, .withinAYear),
    (!l.closedAtPermittedOffice, .wrongOffice),
    (!l.authorizedLender, .lender),
    (l.blanksLeftInInstrument, .blanks),
-   (!l.valueAcknowledgedInWriting, .noValueAcknowledgment)]
+   (!l.valueAcknowledgedInWriting, .noValueAcknowledgment),
+   (forbiddenOpenEnd l, .openEnd),
+   (l.acceleratesForValueOrOtherDefault, .acceleration),
+   (badRepaymentSchedule l, .repaymentSchedule),
+   (closedWithoutDayAheadDisclosure l, .noDayAheadDisclosure),
+   (l.requiredToRepayOtherDebtToLender, .forcedPayoff),
+   (l.wagesAssigned, .wageAssignment),
+   (l.confessionOfJudgment, .confessionOfJudgment),
+   (!l.copiesGivenToOwner, .noCopies),
+   (!l.disclosedAsHomeEquity, .noHomeEquityDisclosure),
+   (!l.releaseOnPayoffPromised, .noReleasePromise),
+   (!l.threeDayRescission, .noRescission)]
   |>.filterMap fun (failed, d) => if failed then some d else none
+
+/-- (a)(6)(Q)(xi): all principal and interest are forfeit "if the extension of
+credit is made by a person other than a person described under Paragraph (P)" or
+without the written consent of each owner and spouse, "unless each owner and each
+owner's spouse who did not initially consent subsequently consents". (Q)(x)'s
+cures do not reach these.
+
+**A choice:** (xi) reaches loans closed from 13 September 2003, the date of the
+cure list that is "except as provided by" it. `forfeits` dates (xi) the same
+way. -/
+def forfeitedWithoutCure (l : HomeEquityLoan) : Bool :=
+  date 2003 9 13 ≤ l.closed &&
+    (!l.authorizedLender || (!l.writtenConsentOfOwnersAndSpouses && !l.consentGivenLater))
 
 /-- § 50(c): a noncompliant home-equity lien is invalid until cured, however long
 ago it was made (*Wood v. HSBC Bank*, 505 S.W.3d 542 (Tex. 2016)); a timely cure
-validates it (*Doody v. Ameriquest*, 49 S.W.3d 342 (Tex. 2001)). -/
+validates it (*Doody v. Ameriquest*, 49 S.W.3d 342 (Tex. 2001)). No cure
+validates a loan forfeited under (Q)(xi).
+
+**A choice:** consent given later also removes the (a)(6)(A) defect, so the lien
+needs no other cure, whenever the loan closed. (Q)(xi) says only that later
+consent prevents forfeiture. (A) asks for a lien "created under a written
+agreement with the consent of each owner and each owner's spouse", and neither it
+nor § 50(c) says whether consent given afterwards counts. -/
 def homeEquityLienValid (l : HomeEquityLoan) (cured : Bool) : Bool :=
-  date 1998 1 1 ≤ l.closed && ((defects l).isEmpty || cured)
+  date 1998 1 1 ≤ l.closed && !forfeitedWithoutCure l &&
+    (((defects l).filter fun d => !(d == .consent && l.consentGivenLater)).isEmpty || cured)
 
 /-- No limitations period cuts off an owner's suit to quiet title against an
 invalid lien (*Wood*). -/
@@ -718,26 +898,50 @@ structure Failure where
   daysSinceNotice : Nat
   /-- Days from the notice to the correction, if corrected. -/
   correctedAfterDays : Option Nat := none
+  /-- The day the loan closed. Read only for the two (Q)(xi) grounds below. -/
+  closed : Option Day := none
+  /-- The lender is not one (a)(6)(P) describes. -/
+  unauthorizedLender : Bool := false
+  /-- An owner or spouse did not consent to the written agreement and has not
+  consented since. -/
+  consentStillMissing : Bool := false
 
 /-- (a)(6)(Q)(x): principal and interest are forfeit if the lender fails to
 correct by the 60th day after notice. Only for a constitutionally required term
 (*Staub v. BBVA USA* (Tex. 2026)), and only as a term of the loan, not a claim of
 its own (*Garofolo v. Ocwen*, 497 S.W.3d 474 (Tex. 2016)). The 60-day text is
-from 2003; earlier words are not modelled. -/
+from 2003; earlier words are not modelled. (x) applies "except as provided by
+Subparagraph (xi)": for an unauthorized lender or missing consent no correction
+avoids forfeiture (`forfeitedWithoutCure`).
+
+**A choice:** (x)'s sixty days go by the day of notice, but (xi) goes by the day
+the loan closed, as in `forfeitedWithoutCure`. On an earlier loan an unauthorized
+lender or missing consent is a failure to comply under (x), forfeiting only if
+uncorrected. With no closing day stated, and no forfeiture under (x), there is no
+answer for those two. -/
 def forfeits (f : Failure) : Option Bool :=
   if f.noticeGiven < date 2003 9 13 then none
-  else some (f.breaksConstitutionalTerm &&
-    match f.correctedAfterDays with
-    | none => 60 < f.daysSinceNotice
-    | some n => 60 < n)
+  else
+    let underXi := f.unauthorizedLender || f.consentStillMissing
+    let uncorrected := (f.breaksConstitutionalTerm || underXi) &&
+      match f.correctedAfterDays with
+      | none => 60 < f.daysSinceNotice
+      | some n => 60 < n
+    if uncorrected then some true
+    else if !underXi then some false
+    else f.closed.map fun c => decide (date 2003 9 13 ≤ c)
 
 /-- Does an owner's statement that the property is not the homestead defeat the
-protection? From 1998, § 50(d): a lender without actual knowledge may rely on an
-affidavit designating other property. Before, not against property in actual use
-as the home (*Lincoln v. Bennett*, 138 Tex. 56 (1941)). -/
+protection? Not against property in actual use as the home (*Lincoln v. Bennett*,
+138 Tex. 56 (1941)); it may where the property is not in actual use and the lender
+does not know. From 1998, § 50(d) adds that a lender without actual knowledge "may
+conclusively rely on an affidavit that designates other property as the
+homestead", even against actual use.
+
+**A choice:** (d) is a safe harbor added to the older rule, not a replacement for
+it: it says when a lender "may" rely, and removes nothing. -/
 def disclaimerBinds (on : Day) (inActualUse designatesOtherProperty lenderKnew : Bool) : Bool :=
-  if date 1998 1 1 ≤ on then designatesOtherProperty && !lenderKnew
-  else !inActualUse && !lenderKnew
+  !lenderKnew && (!inActualUse || (date 1998 1 1 ≤ on && designatesOtherProperty))
 
 /-! ## Examples -/
 
@@ -801,6 +1005,102 @@ example :
       { closed := date 2018 1 1, principal := 100_000_00, fairMarketValue := 200_000_00,
         fees := 2_500_00 } = [.feeCap] := by decide
 
+-- A former minor, of age in 1991, who sued in 2020: barred unless the delay was reasonable.
+#guard
+  let f : Filing :=
+    { source := .commonLaw, deadline := date 1990 1 1, filed := date 2020 1 1,
+      discoverable := date 1988 1 1, minorAtDeadline := true,
+      disabilityEnded := some (date 1991 6 1) }
+  limitationsBars f = none && limitationsBars { f with delayReasonable := some false } = some true
+
+-- A city takes a lot for a private company with no eminent domain power: not a public use.
+#guard
+  let c : Condemnation :=
+    { taker := .politicalSubdivision, forOwnershipUseEnjoyment := true,
+      transferToPrivateEntity := true }
+  publicUseAllowed (date 2020 1 1) c = some false &&
+    publicUseAllowed (date 2020 1 1) { c with transfereeHasEminentDomain := true } = some true
+
+-- Jurisdiction a statute gives a court of appeals directly.
+#guard coaHasJurisdiction (date 2020 1 1)
+  { kind := .civil, trialCourtsHaveJurisdiction := false, conferredByStatute := true } = some true
+
+-- Not in actual use and the lender does not know: the disclaimer binds after 1998 too.
+#guard disclaimerBinds (date 2000 1 1) false false false
+#guard !disclaimerBinds (date 2000 1 1) true false false
+#guard disclaimerBinds (date 2000 1 1) true true false
+
+-- (M)(iii): a second loan within the year, on a sworn request in a declared emergency,
+-- or as the cure refinance.
+#guard
+  let l : HomeEquityLoan :=
+    { closed := date 2020 6 1, previousHomeEquityClosing := some (date 2020 1 1),
+      principal := 100_000_00, fairMarketValue := 200_000_00 }
+  defects l = [.withinAYear] &&
+    defects { l with swornRequestForEarlyClosing := true, emergencyDeclared := true,
+                     emergencyCoversHomestead := true } = [] &&
+    defects { l with swornRequestForEarlyClosing := true, emergencyDeclared := true }
+      = [.withinAYear] &&
+    defects { l with cureRefinance := true } = []
+
+-- A $3,000 title examination report where the base premium is $800 counts toward the 2%.
+#guard
+  let l : HomeEquityLoan :=
+    { closed := date 2019 1 1, principal := 100_000_00, fairMarketValue := 200_000_00,
+      titleExaminationFee := 3_000_00, titleBasePremium := 800_00 }
+  defects l = [.feeCap] && defects { l with titleBasePremium := 3_500_00 } = []
+
+-- (Q)(xi): an unauthorized lender cannot be cured; missing consent only by later consent.
+#guard
+  let l : HomeEquityLoan :=
+    { closed := date 2010 1 1, principal := 100_000_00, fairMarketValue := 200_000_00 }
+  homeEquityLienValid { l with authorizedLender := false } true = false &&
+    homeEquityLienValid { l with writtenConsentOfOwnersAndSpouses := false } true = false &&
+    homeEquityLienValid
+      { l with writtenConsentOfOwnersAndSpouses := false, consentGivenLater := true } false
+
+-- (Q)(xi) goes by the closing day: an unauthorized lender's loan of 2010 is forfeit
+-- though corrected; one of 2000 is not, and its cured lien stands.
+#guard
+  let f : Failure :=
+    { noticeGiven := date 2010 2 1, breaksConstitutionalTerm := true, daysSinceNotice := 90,
+      correctedAfterDays := some 10, unauthorizedLender := true }
+  let l : HomeEquityLoan :=
+    { closed := date 2000 1 1, principal := 100_000_00, fairMarketValue := 200_000_00,
+      authorizedLender := false }
+  forfeits { f with closed := some (date 2010 1 1) } = some true &&
+    forfeits { f with closed := some l.closed } = some false &&
+    homeEquityLienValid l true &&
+    forfeits { f with closed := some l.closed, correctedAfterDays := none } = some true &&
+    forfeits f = none
+
+-- (K): a reverse mortgage already on the homestead; a tax lien may stand beside the loan.
+#guard
+  let l : HomeEquityLoan :=
+    { closed := date 2010 1 1, principal := 50_000_00, otherDebt := 40_000_00,
+      fairMarketValue := 300_000_00 }
+  defects { l with otherLienKinds := [.reverseMortgage] } = [.secondLoan] &&
+    defects { l with otherLienKinds := [.taxes, .purchaseMoney] } = []
+
+-- (L): a balloon payment after five years.
+#guard
+  let l : HomeEquityLoan :=
+    { closed := date 2010 1 1, principal := 100_000_00, fairMarketValue := 200_000_00,
+      periodicInstallments := false, firstInstallmentDue := some (date 2015 1 1) }
+  defects l = [.repaymentSchedule] && !homeEquityLienValid l false
+
+-- (F), (J), (M)(ii) and (Q).
+#guard defects
+  { closed := date 2010 1 1, principal := 100_000_00, fairMarketValue := 200_000_00,
+    openEndAccount := true, acceleratesForValueOrOtherDefault := true,
+    businessDaysAfterFinalDisclosure := 0, requiredToRepayOtherDebtToLender := true,
+    wagesAssigned := true, confessionOfJudgment := true, copiesGivenToOwner := false,
+    disclosedAsHomeEquity := false, releaseOnPayoffPromised := false,
+    threeDayRescission := false }
+  = [.openEnd, .acceleration, .noDayAheadDisclosure, .forcedPayoff, .wageAssignment,
+     .confessionOfJudgment, .noCopies, .noHomeEquityDisclosure, .noReleasePromise,
+     .noRescission]
+
 /-! ## Theorems -/
 
 /-- The list of debts that reach the homestead has only grown. -/
@@ -843,7 +1143,74 @@ def substantiallyAdvanceSurvives : OpenQuestion where
     the Fifth Amendment, is a regulation that fails it still a taking under art. I § 17?"
   assumed := "Yes, as Sheffield (2004) stated the Texas test (`regulatoryTaking`)."
 
+/-- `limitationsBars`, the `disabilityEnded` branch. -/
+def timeAfterDisability : OpenQuestion where
+  sections := [(.CN, "1.13")]
+  question := "Once a minor whose claim the period would have cut off can sue, does \
+    art. I § 13 protect the claim only for a reasonable time?"
+  assumed := "Yes: suit after `disabilityEnded` must be within a reasonable time \
+    (`delayReasonable`), as after a late discovery."
+
+/-- `publicUseAllowed`. -/
+def publicUseByPublicUnderPrivateTitle : OpenQuestion where
+  sections := [(.CN, "1.17")]
+  question := "Under art. I § 17(a)(1)(A), is a taking for transfer to a private entity \
+    without eminent domain power allowed where the public at large will use and enjoy the \
+    property?"
+  assumed := "Yes (`publicAtLargeUses`); otherwise a transfer needs a transferee with \
+    eminent domain power."
+
+/-- `coaHasJurisdiction`, the `conferredByStatute` branch. -/
+def criminalJurisdictionByStatuteBefore1981 : OpenQuestion where
+  sections := [(.CN, "5.6")]
+  question := "Before 1 September 1981, could a statute give a Court of Civil Appeals a \
+    criminal case as \"other jurisdiction\" under art. V § 6?"
+  assumed := "No: criminal appeals belonged to the court of criminal appeals, so \
+    `conferredByStatute` gives only civil cases before that day (`coaHasJurisdiction`)."
+
+/-- `disclaimerBinds`. -/
+def disclaimerRuleSurvives : OpenQuestion where
+  sections := [(.CN, "16.50")]
+  question := "After art. XVI § 50(d) (1997), may an owner's statement that property not in \
+    actual use is not the homestead still bind him where he designated no other property?"
+  assumed := "Yes: (d) adds a safe harbor and leaves the older rule (`disclaimerBinds`)."
+
+/-- `earlyClosingExcepted`, `forfeitedWithoutCure`, `badRepaymentSchedule`,
+`closedWithoutDayAheadDisclosure`. -/
+def homeEquityWordingDates : OpenQuestion where
+  sections := [(.CN, "16.50")]
+  question := "From what dates did art. XVI § 50(a)(6) take its present words in (L), (M)(ii), \
+    (M)(iii)'s exceptions, (Q) and (Q)(xi)?"
+  assumed := "(M)(iii)'s cure refinance and (Q)(xi) from 13 September 2003, the sworn \
+    emergency request from 6 November 2007; (L), (M)(ii) and the other (Q) conditions for \
+    every loan from 1998."
+
+/-- `forfeitedWithoutCure`, `forfeits`. -/
+def forfeitureOfEarlierLoans : OpenQuestion where
+  sections := [(.CN, "16.50")]
+  question := "Does art. XVI § 50(a)(6)(Q)(xi) forfeit principal and interest on a loan \
+    closed before 13 September 2003 when the borrower gives notice after that day?"
+  assumed := "No: (xi) goes by the closing day. The same failure is one to correct under \
+    (Q)(x)."
+
+/-- `homeEquityLienValid`, the `consentGivenLater` filter. -/
+def laterConsentValidatesLien : OpenQuestion where
+  sections := [(.CN, "16.50")]
+  question := "Where an owner or spouse who did not initially consent subsequently \
+    consents, is the lien valid under art. XVI § 50(a)(6)(A) and (c) without any other cure?"
+  assumed := "Yes: later consent removes the consent defect, as well as preventing \
+    forfeiture under (Q)(xi)."
+
 theorem substantiallyAdvanceSurvives_settled : Settled substantiallyAdvanceSurvives := sorry
+theorem timeAfterDisability_settled : Settled timeAfterDisability := sorry
+theorem publicUseByPublicUnderPrivateTitle_settled :
+    Settled publicUseByPublicUnderPrivateTitle := sorry
+theorem criminalJurisdictionByStatuteBefore1981_settled :
+    Settled criminalJurisdictionByStatuteBefore1981 := sorry
+theorem disclaimerRuleSurvives_settled : Settled disclaimerRuleSurvives := sorry
+theorem homeEquityWordingDates_settled : Settled homeEquityWordingDates := sorry
+theorem forfeitureOfEarlierLoans_settled : Settled forfeitureOfEarlierLoans := sorry
+theorem laterConsentValidatesLien_settled : Settled laterConsentValidatesLien := sorry
 
 end CaseLaw
 

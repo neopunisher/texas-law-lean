@@ -22,10 +22,10 @@ def solomon : Juror := { vacillates := true }
 def ashcraftAssumed : Juror := { stances := [.alwaysDeath] }
 
 /-- Struck, all strikes used, two extra granted, a third refused, an
-objectionable juror sat. The two extra strikes have no field. -/
+objectionable juror sat, with one wrong denial assumed. -/
 def steps : Preservation :=
   { usedAllPeremptories := true, askedForMore := true, refusedMore := true,
-    objectionableJurorSat := true }
+    objectionableJurorSat := true, extraStrikesGranted := 2, erroneousDenials := 1 }
 
 #rules davidson trial Side.defense steps ruled
 

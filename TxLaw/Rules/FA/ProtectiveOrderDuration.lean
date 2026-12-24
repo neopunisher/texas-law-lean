@@ -21,9 +21,11 @@ a sentence is counted in whole months.
 
 What follows from the text, proved below:
 
-* With no (a-1) finding and none of (a-2)–(a-4), the order never runs past the
-  second anniversary of issuance (`plain_order_two_year_cap`); an (a-1)
-  finding lets a stated longer period stand (`a1_lifts_the_cap`).
+* With no (a-1) finding and none of (a-2)–(a-4), the date the order would
+  expire before (c) is never past the second anniversary of issuance
+  (`plain_order_two_year_cap`); (c) can still extend such an order beyond it
+  (`c_extends_past_the_cap`). An (a-1) finding lets a stated longer period
+  stand (`a1_lifts_the_cap`).
 * (c) applies exactly when the order would expire between the start of
   confinement and the first anniversary of release (`c_window`), and its
   first trigger does work the second does not (`first_trigger_needed`).
@@ -51,6 +53,10 @@ Things the text leaves open (each choice is also recorded in `CaseLaw`):
   (`c_literal_reading_differs`).
 * (b-1)'s "period that exceeds two years". **A choice:** rendition to the
   supplied expiry (`b1`).
+* (b-1)'s order "issued under" (a-1)–(a-4). **A choice:** one of those
+  subsections must have supplied the order's period; an (a-1) finding with no
+  stated period over two years, or an (a-2) suit dismissed without a decree,
+  is not enough (`b1`, `a_period_order_one_review`).
 
 Not modelled: what counts as family violence, serious bodily injury, a
 felony, or a Title 5 offense; the hearing and evidence rule of (b-2), and
@@ -278,14 +284,19 @@ Subsection (a-1), (a-2), (a-3), or (a-4) that is effective for a period that
 exceeds two years may file not more than one subsequent motion", "not ...
 earlier than the first anniversary of the date on which the court rendered an
 order on the previous motion". An order under (b-3) has no motion under (b),
-so none "following" it either. **A choice:** the period is measured from
+so none "following" it either. **A choice:** an order is "issued under"
+(a-1)–(a-4) only if one of them supplied its period (`exceptions` is not
+empty; otherwise the period is (a)'s). So an (a-1) finding with no stated
+period over two years does not count, nor does an (a-2) suit that ended without
+a decree, even if (c) later carries the order past two years.
+**A choice:** the period is measured from
 `rendered` (not `issued`) to `expiry`, which the caller supplies; whether a
 (c) extension counts toward it is left to the caller (pass `expiryA` for the
 period the order was "issued under" (a-1)–(a-4), `expires` to count (c)). -/
 def b1 (o : Order) (expiry : Day) (firstMotionFiled : Bool) (subsequentFiled : Nat)
     (previousRuling filed : Day) : Bool :=
   firstMotionFiled && !o.ccp7BSubchapterA
-    && (a1 o || o.dissolutionSuit || o.sapcr || o.criminalCharge.isSome)
+    && !(exceptions o).isEmpty
     && decide (plusYears o.rendered 2 < expiry)
     && subsequentFiled == 0
     && decide (plusYears previousRuling 1 ≤ filed)
@@ -307,8 +318,9 @@ def cites : List (Code × String) :=
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
 
-/-- **With no (a-1) finding and none of (a-2)–(a-4), the order never runs
-past two years** from issuance, whatever period it states. -/
+/-- **With no (a-1) finding and none of (a-2)–(a-4), the order would not
+expire later than two years from issuance**, whatever period it states. This is
+the date before (c), which can extend it (`c_extends_past_the_cap`). -/
 theorem plain_order_two_year_cap (o : Order) (h : a1 o = false) (hd : o.dissolutionSuit = false)
     (hs : o.sapcr = false) (hc : o.criminalCharge = none) :
     ∃ d, expiryA o = some d ∧ d ≤ plusYears o.issued 2 := by
@@ -320,8 +332,18 @@ theorem plain_order_two_year_cap (o : Order) (h : a1 o = false) (hd : o.dissolut
     · exact Day.earlier_le _ _
     · exact Nat.le_refl _
 
+/-- (c) extends an order under (a) past the second anniversary: with no
+findings, a respondent in prison on the date it would expire in April 2028 and
+released in June 2029 is under it until June 2031. -/
+theorem c_extends_past_the_cap :
+    let o : Order := { rendered := date 2026 4 15 }
+    expiryA o = some (date 2028 4 15)
+      ∧ expires o (some ⟨date 2026 9 1, date 2029 6 1, some 36⟩) = some (date 2031 6 1)
+      ∧ plusYears o.issued 2 < date 2031 6 1 := by
+  decide
+
 /-- An (a-1) finding is what lets a stated five-year period stand. Without it
-the same order ends at the second anniversary. -/
+the same order would expire at the second anniversary. -/
 theorem a1_lifts_the_cap :
     let o : Order := { rendered := date 2026 3 1, statedUntil := some (date 2031 3 1) }
     expiryA o = some (date 2028 3 1) ∧ expiryA { o with seriousBodilyInjury := true } = some (date 2031 3 1) := by
@@ -477,12 +499,20 @@ theorem second_review_not_before_second_anniversary (o : Order) (expiry first ru
   rw [← plusYears_one_one]
   exact Nat.le_trans (plusYears_mono (Nat.le_refl 1) (Nat.le_trans hfirst.2 hruling)) h.2
 
+/-- An order whose period none of (a-1)–(a-4) supplied never allows a (b-1)
+motion, whatever its expiry: it was issued under (a). -/
+theorem a_period_order_one_review (o : Order) (expiry ruling filed : Day) (n : Nat)
+    (h : exceptions o = []) : b1 o expiry true n ruling filed = false := by
+  simp [b1, h]
+
 /-- An order with no (a-1) finding and none of (a-2)–(a-4) never allows a
 (b-1) motion, whatever its expiry: (b-1) requires one of those bases. -/
 theorem plain_order_one_review (o : Order) (expiry ruling filed : Day) (n : Nat)
     (ha : a1 o = false) (hd : o.dissolutionSuit = false) (hs : o.sapcr = false)
     (hc : o.criminalCharge = none) : b1 o expiry true n ruling filed = false := by
-  simp [b1, ha, hd, hs, hc]
+  apply a_period_order_one_review
+  cases hst : o.statedUntil <;>
+    simp [exceptions, exceptionsWith, a_1, a2Applies, ha, hd, hs, hc, hst]
 
 /-- (b-3): an order under Code of Criminal Procedure Chapter 7B, Subchapter A
 cannot be reviewed under (b), however late the motion. -/
@@ -509,6 +539,23 @@ example : expires { rendered := date 2026 4 15 } (some ⟨date 2026 5 1, date 20
 -- Released in June 2027, order expiring April 2028 (within a year): (c)(2) runs to 2029.
 example : expires { rendered := date 2026 4 15 } (some ⟨date 2026 5 1, date 2027 6 1, some 12⟩)
     = some (date 2029 6 1) := by decide
+-- An (a-1) finding but a one-year stated period: issued under (a). (c) carries it to 2031,
+-- and there is still no second review motion.
+example :
+    let o : Order := { rendered := date 2026 1 1, statedUntil := some (date 2027 1 1),
+                       seriousBodilyInjury := true }
+    expires o (some ⟨date 2026 6 1, date 2029 1 1, some 36⟩) = some (date 2031 1 1)
+      ∧ b1 o (date 2031 1 1) true 0 (date 2027 2 1) (date 2028 2 1) = false := by decide
+-- The same for a divorce dismissed without a decree: (a-2) provides nothing. With the
+-- suit still pending, or a stated five years on an (a-1) finding, the motion is allowed.
+example :
+    let o : Order := { rendered := date 2026 1 1, dissolutionSuit := true,
+                       dissolutionDismissed := true }
+    b1 o (date 2031 1 1) true 0 (date 2027 2 1) (date 2028 2 1) = false
+      ∧ b1 { o with dissolutionDismissed := false } (date 2031 1 1) true 0
+          (date 2027 2 1) (date 2028 2 1) = true
+      ∧ b1 { o with statedUntil := some (date 2031 1 1), seriousBodilyInjury := true }
+          (date 2031 1 1) true 0 (date 2027 2 1) (date 2028 2 1) = true := by decide
 
 /-! ### Questions for case law -/
 
@@ -565,12 +612,22 @@ def b1PeriodMeasure : OpenQuestion where
   assumed := "From rendition to the expiry date supplied (`b1`); whether (c) counts is left \
     to the caller."
 
+/-- `b1`, `a_period_order_one_review`: which orders are "issued under" (a-1)–(a-4). -/
+def b1IssuedUnder : OpenQuestion where
+  sections := [(.FA, "85.025")]
+  question := "In § 85.025(b-1), is a protective order 'issued under Subsection (a-1), (a-2), \
+    (a-3), or (a-4)' when it contains an (a-1) finding but states no period over two years, or \
+    when the (a-2) dissolution suit ended without a decree, if (c) then extends it past two \
+    years?"
+  assumed := "No: one of (a-1)–(a-4) must have supplied the order's period (`b1`, `exceptions`)."
+
 theorem statedOverTwoYearsWithoutFinding_settled : Settled statedOverTwoYearsWithoutFinding := sorry
 theorem whichCaseLinkedDateGoverns_settled : Settled whichCaseLinkedDateGoverns := sorry
 theorem doesAYield_settled : Settled doesAYield := sorry
 theorem a2WithoutDecree_settled : Settled a2WithoutDecree := sorry
 theorem cSecondTriggerReach_settled : Settled cSecondTriggerReach := sorry
 theorem b1PeriodMeasure_settled : Settled b1PeriodMeasure := sorry
+theorem b1IssuedUnder_settled : Settled b1IssuedUnder := sorry
 
 end CaseLaw
 

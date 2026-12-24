@@ -12,6 +12,18 @@ take any action required under this chapter", suit to foreclose included;
 definitions from § 53.001. Written from the official text as downloaded
 (current through 2025).
 
+**Which contracts.** H.B. 2237 (87th Leg.) rewrote these sections and added
+§ 53.003(e), and its changes "apply only to an original contract entered into on
+or after" January 1, 2022 (§§ 37–38). An earlier contract "is governed by the law
+as it existed immediately before" that date (`textGoverns`). Every deadline here
+assumes `textGoverns`; for an earlier contract none of them answers. The earlier
+§ 53.158(a), for one, gave two years from the last filing day, or one year from
+completion, termination or abandonment if later, subject to a Subsection (b).
+Section 53.003(e) is read as S.B. 929 (89th Leg.) left it, effective May 21,
+2025. As H.B. 2237 enacted it, it spoke only of "computing the period of days"
+and "the last day of the period", not of "the deadline". This file applies the
+later words to every deadline, including one that passed before May 21, 2025.
+
 Most deadlines are "the 15th day of the Nth month after" a month, so a date's
 month is what counts, and dates here are year, month and day (Core's `Date`,
 with `Date.monthIndex`, months since year 0). The retainage notice counts days
@@ -29,11 +41,12 @@ may file" and so the § 53.158(a) suit deadline
 (`weekend_extension_moves_suit_deadline`); and an (a-2) agreement can only
 "extend", never shorten, the (a) period (`extension_cannot_shorten`).
 
-Not modelled: whether a lien exists at all (§§ 53.021–53.026); the place and
-indexing of filing (§ 53.052(e)); notice forms and delivery (§ 53.056(a-2)–(a-4),
-§ 53.057(a-2)–(a-3), § 53.003(b)–(d)); § 53.057(f) (lien on reserved funds);
-§ 53.158(a-1) and recording under (a-2); which days are legal holidays (a
-parameter here, `Holidays`). A reading aid, not legal advice.
+Not modelled: the text before H.B. 2237; whether a lien exists at all
+(§§ 53.021–53.026); the place and indexing of filing (§ 53.052(e)); notice forms
+and delivery (§ 53.056(a-2)–(a-4), § 53.057(a-2)–(a-3), § 53.003(b)–(d));
+§ 53.057(f) (lien on reserved funds); § 53.158(a-1) and recording under (a-2);
+which days are legal holidays (a parameter here, `Holidays`). A reading aid, not
+legal advice.
 -/
 
 namespace TxLaw.Rules.PR.MechanicsLienDeadlines
@@ -125,6 +138,11 @@ structure SuitFacts where
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
+
+/-- H.B. 2237 §§ 37–38: the Act's changes "apply only to an original contract
+entered into on or after the effective date", January 1, 2022. `false`: the
+earlier text governs, which this file does not model. -/
+def textGoverns (originalContractOn : Day) : Bool := date 2022 1 1 ≤ originalContractOn
 
 namespace S003
 /-- § 53.003(e): if "the deadline or the last day of the period is a Saturday,
@@ -463,6 +481,8 @@ theorem agreement_in_weekend_extension :
 
 /-! ### Worked cases -/
 
+-- An original contract of 2021 keeps the earlier law; one of January 1, 2022 takes H.B. 2237's.
+example : textGoverns (date 2021 12 31) = false ∧ textGoverns (date 2022 1 1) = true := by decide
 -- December to March across a year: residential work completed December 10, 2025.
 -- The affidavit is due March 15, 2026, a Sunday, so Monday March 16 under § 53.003(e).
 example : S052.a { project := .residential, workEnded := ⟨2025, 12, 10⟩ } = ⟨2026, 3, 15⟩ := by decide

@@ -27,8 +27,10 @@ neither, and months counted to the same numerical day.
 Open points are stated, not settled quietly: whether (b)'s $2 million series cap
 survives "notwithstanding Subsection (b)" in (b-1) (`b1_readings_differ`);
 whether (e)'s $5,000 limit, a requirement on the guidelines, binds an actual
-assessment (`e_readings_differ`); and what "the maximum amount imposed on
-conviction of a single offense" in § 121.310(c) means (`c_readings_differ`).
+assessment (`e_readings_differ`); whether the jail term of § 121.310(b) reaches
+an offense not related to pipeline safety (`jail_readings_differ`); and what "the
+maximum amount imposed on conviction of a single offense" in § 121.310(c) means
+(`c_readings_differ`).
 
 Money is modelled in whole cents, so a 10 percent late penalty on a total that
 is not a multiple of 10 cents has no exact representation here
@@ -38,7 +40,8 @@ encoding, not a gap in § 121.211(f), which names one amount.
 Not modelled: whether a violation or offense occurred (§§ 121.201, 121.2015,
 Chapter 122); the guideline factors of § 121.206(d)(1)–(6) and how the amount is
 chosen within the cap; a related series mixing (a)(3) and other violations;
-§ 121.211(a)–(b) fee structure, (g) surcharge recovery and tax treatment, and
+§ 121.211(a)–(b) fee structure, (g) surcharge recovery and tax treatment (its
+exclusion from the Chapter 122 tax base is in the gas utility tax block), and
 (h) deposit; an assessment never paid, and partial payment of one (the late
 penalty is taken on the full total, i.e. nothing was paid within 30 days); credit
 against a jail term (the term is counted from the day it begins); how Penal Code
@@ -254,9 +257,17 @@ def jailWithinSixMonths (o : Offense) : Bool :=
 months". The term must also be at most 184 days: no six consecutive calendar
 months are longer (July–December), so the test is implied by
 `jailWithinSixMonths`, but it is kept so that `jail_ceiling` holds without
-reasoning about the calendar. -/
+reasoning about the calendar.
+**A choice:** "the offense may be punishable by confinement" is read to reach
+every offense under the section, not only the safety offense named in the
+sentence just before it; see `bJailSafetyOnly` and `jail_readings_differ`. -/
 def bJail (o : Offense) : Bool :=
   o.jailDays == 0 || (10 ≤ o.jailDays && o.jailDays ≤ 184 && jailWithinSixMonths o)
+
+/-- The other reading of (b)'s last sentence: "the offense" is the one "related
+to pipeline safety" of the sentence before, so any other offense is fine-only. -/
+def bJailSafetyOnly (o : Offense) : Bool :=
+  if o.safety then bJail o else o.jailDays == 0
 
 /-- "The maximum amount imposed on conviction of a single offense under this
 section": the larger of (b)'s two maxima, $2 million. -/
@@ -493,6 +504,18 @@ example :
     bJail { o with jailBegins := some (date 2025 2 1), jailDays := 10 } = true ∧
     bJail o = false := by decide
 
+/-- **(b)'s jail sentence read two ways.** Thirty days for an offense not related
+to pipeline safety: within `bJail`, outside `bJailSafetyOnly`. -/
+theorem jail_readings_differ :
+    ∃ o : Offense, o.safety = false ∧ bJail o = true ∧ bJailSafetyOnly o = false :=
+  ⟨{ safety := false, fine := 100_00, jailDays := 30, jailBegins := some (date 2025 7 1) },
+    rfl, by decide, by decide⟩
+
+/-- Both readings agree on every safety offense. -/
+theorem jail_readings_agree (o : Offense) (h : o.safety = true) :
+    bJail o = bJailSafetyOnly o := by
+  simp [bJailSafetyOnly, h]
+
 theorem fines_split (os : List Offense) :
     (os.map (·.fine)).sum = (safetyFines os).sum + (otherFines os).sum := by
   induction os with
@@ -589,6 +612,14 @@ def guidelinesBinding : OpenQuestion where
     'shall consider' the guidelines. Is the $5,000 limit binding on an assessment?"
   assumed := "Yes: an (a)(3) penalty over $5,000 per violation requires justified enhancement (`e`)."
 
+/-- `bJail` depends on this (`jail_readings_differ`). -/
+def jailForWhichOffense : OpenQuestion where
+  sections := [(.UT, "121.310")]
+  question := "In § 121.310(b), does 'the offense may be punishable by confinement in jail' \
+    reach every offense under the section, or only one related to pipeline safety, named in \
+    the sentence just before?"
+  assumed := "Every offense under the section (`bJail`), not `bJailSafetyOnly`."
+
 /-- `c`, `cumulative_fines_le` depend on this (`c_readings_differ`). -/
 def singleOffenseMaximum : OpenQuestion where
   sections := [(.UT, "121.310")]
@@ -600,6 +631,7 @@ def singleOffenseMaximum : OpenQuestion where
 theorem b1SeriesCap_settled : Settled b1SeriesCap := sorry
 theorem guidelinesBinding_settled : Settled guidelinesBinding := sorry
 theorem singleOffenseMaximum_settled : Settled singleOffenseMaximum := sorry
+theorem jailForWhichOffense_settled : Settled jailForWhichOffense := sorry
 
 end CaseLaw
 

@@ -17,8 +17,11 @@ Modelled:
   that timely notice stating an amount was not given.
 
 Ratios are never computed as fractions: "≥ 0.8" is `4 · demand ≤ 5 · judgment`
-and "< 0.2" is `5 · judgment < demand`, exact in `Nat`. Money in cents, days on
-one running count. The (a)(3) amount is rounded down to the cent; that is a
+and "< 0.2" is `5 · judgment < demand`, exact in `Nat`. Money in cents, a day as
+its calendar number (`Day.n`), so that its weekday can be read off it. Chapter
+311, Government Code, applies through § 30.002: if the 30th day for the (d)
+pleading is a Saturday, Sunday or legal holiday, the period runs on to the next
+day that is none of those (§ 311.014(b)). The (a)(3) amount is rounded down to the cent; that is a
 representation, worth under one cent, not a reading of the law.
 
 (a) states the most that "may be awarded"; (b) says what the court "shall
@@ -38,6 +41,10 @@ What the text leaves open is stated, not settled quietly:
   readings differ (`b_readings_differ`);
 * (d) cuts off post-pleading fees but does not say whether that is done before
   the (a)(3) multiplication or as a cap after it (`d_readings_differ`).
+
+**A choice:** § 311.014(b) is applied to the (d) pleading deadline only. The
+61 days of § 542A.003(a) and § 542A.007(d), counted back from filing, and the
+window of § 542A.003(e) are counted without it.
 
 **A choice:** in (b), the subject of (1)–(3) is grammatically "the amount
 calculated under Subsection (a)(3)(A)", the ratio. This file reads (b)(2) "not
@@ -112,6 +119,9 @@ structure Action where
   answerDay : Nat := 0
   /-- The day the defendant files a § 542A.007(d) pleading, if it does. -/
   pleaDay : Option Nat := none
+  /-- The days that are legal holidays. Government Code § 311.014(b); weekends
+  need not be listed. -/
+  holidays : List Nat := []
   deriving DecidableEq, Repr
 
 /-- A suit "relating to the claim" filed by someone else. § 542A.003(e) -/
@@ -214,15 +224,22 @@ def dNotGiven (x : Action) : Bool :=
   | some n => !(S003.b2 n && 61 ≤ x.filingDay - n.day)
   | none => true
 
+/-- (d), the last day for the pleading: "the 30th day after the date the
+defendant files an original answer", or, if that is "a Saturday, Sunday, or
+legal holiday", "the next day that is not" one (Government Code § 311.014(b),
+applied by Insurance Code § 30.002). -/
+def dLastDay (x : Action) : Nat :=
+  ((⟨x.answerDay + 30⟩ : Day).rollPast fun d => isWeekend d || x.holidays.contains d.n).n
+
 /-- (d): the defendant "was entitled to" notice (no § 542A.003(d) excuse), was
 not given it, and pleaded so "not later than the 30th day after" its original
-answer. **A choice:** the text does not say what follows from a late pleading;
-a pleading filed after the 30th day is treated as not a pleading under this
+answer (`dLastDay`). **A choice:** the text does not say what follows from a late pleading;
+a pleading filed after the last day is treated as not a pleading under this
 subsection, so there is no cut-off. -/
 def d (x : Action) : Bool :=
   !S003.d x && dNotGiven x &&
     match x.pleaDay with
-    | some p => p ≤ x.answerDay + 30
+    | some p => p ≤ dLastDay x
     | none => false
 
 /-- The fees the court may consider. **A choice:** when (d) applies, the fees
@@ -281,7 +298,7 @@ def awardCapped (x : Action) : Nat :=
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.IN, "542A.001"), (.IN, "542A.002"), (.IN, "542A.003"), (.IN, "542A.004"),
-   (.IN, "542A.005"), (.IN, "542A.006"), (.IN, "542A.007")]
+   (.IN, "542A.005"), (.IN, "542A.006"), (.IN, "542A.007"), (.IN, "30.002"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -506,12 +523,34 @@ theorem d_readings_differ :
      judgment := 50_000_00, feesToPlea := 6_000_00, feesAfterPlea := 4_000_00,
      otherLaw := 1_000_000_00, answerDay := 20, pleaDay := some 40 }, by decide, by decide⟩
 
-/-- A (d) pleading filed on the 31st day after the answer is too late, and
-the fees are not cut off. -/
+/-- When the 30th day after the answer is a business day (here a Thursday), a
+(d) pleading filed on the 31st is too late, and the fees are not cut off. -/
 example : S007.d { filingDay := 30, judgment := 0, feesToPlea := 0, otherLaw := 0,
                    answerDay := 20, pleaDay := some 51 } = false := by decide
 example : S007.d { filingDay := 30, judgment := 0, feesToPlea := 0, otherLaw := 0,
                    answerDay := 20, pleaDay := some 50 } = true := by decide
+
+/-- Answer on Thursday, 3 September 2026: the 30th day is Saturday, 3 October,
+so a pleading on Monday the 5th is in time and the later fees are cut off; one
+on Tuesday the 6th is not. -/
+def answeredThursday : Action :=
+  { filingDay := (date 2026 8 10).n,
+    notice := some { day := (date 2026 7 11).n, amountOwed := 100_000_00 },
+    judgment := 50_000_00, feesToPlea := 6_000_00, feesAfterPlea := 4_000_00,
+    otherLaw := 1_000_000_00, answerDay := (date 2026 9 3).n,
+    pleaDay := some (date 2026 10 5).n }
+
+#guard S007.d answeredThursday
+#guard award answeredThursday = 3_000_00
+#guard !S007.d { answeredThursday with pleaDay := some (date 2026 10 6).n }
+#guard award { answeredThursday with pleaDay := some (date 2026 10 6).n } = 5_000_00
+
+-- Legal holidays roll too: from an answer on 27 October the 30th day is
+-- Thanksgiving, 26 November; with the Friday also a holiday, Monday the 30th is
+-- the last day.
+#guard S007.dLastDay { answeredThursday with
+  answerDay := (date 2026 10 27).n,
+  holidays := [(date 2026 11 26).n, (date 2026 11 27).n] } = (date 2026 11 30).n
 
 /-! ### Questions for case law -/
 
@@ -561,11 +600,23 @@ def bConditionsOnFees : OpenQuestion where
 
 /-- `S007.d`, `award`. -/
 def latePleading : OpenQuestion where
-  sections := [(.IN, "542A.007")]
-  question := "What follows when a § 542A.007(d) pleading is filed after the 30th day after the \
-    defendant's original answer: is there no fee cut-off at all, or some other consequence?"
+  sections := [(.IN, "542A.007"), (.IN, "30.002"), (.GV, "311.014")]
+  question := "What follows when a § 542A.007(d) pleading is filed after its last day (the 30th \
+    day after the defendant's original answer, extended by Government Code § 311.014(b) over a \
+    Saturday, Sunday or legal holiday): is there no fee cut-off at all, or some other consequence?"
   assumed := "A late pleading is not a pleading under (d), so no fees are cut off (`S007.d`)."
 
+/-- `S003.a`, `S003.e`, `S007.dNotGiven`; see `a_and_e_meet`. -/
+def rollOnSixtyOneDays : OpenQuestion where
+  sections := [(.IN, "542A.003"), (.IN, "542A.007"), (.IN, "30.002"), (.GV, "311.014")]
+  question := "Does Government Code § 311.014(b) move the 61-day periods when they end on a \
+    Saturday, Sunday or legal holiday: the notice deadline of § 542A.003(a) and the 'at least 61 \
+    days before' of § 542A.007(d), both counted back from filing, and the dismissal window of \
+    § 542A.003(e)?"
+  assumed := "No: all three are counted in calendar days with no weekend or holiday extension \
+    (`S003.a`, `S003.e`, `S007.dNotGiven`)."
+
+theorem rollOnSixtyOneDays_settled : Settled rollOnSixtyOneDays := sorry
 theorem noAmountDemanded_settled : Settled noAmountDemanded := sorry
 theorem lateNoticeDivisor_settled : Settled lateNoticeDivisor := sorry
 theorem bConditionsOnFees_settled : Settled bConditionsOnFees := sorry

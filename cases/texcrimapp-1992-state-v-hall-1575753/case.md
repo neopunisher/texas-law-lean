@@ -40,9 +40,10 @@ Results checked:
   had no jurisdiction. No block decides jurisdiction under art. 4.05, so the
   second claim tests the period and the day count, not the question the court
   mainly decided.
-- Block gap (not a wrong computation): art. 12.05(c) starts pendency on the day
-  a charge "is filed in a court of competent jurisdiction". `Dates.pendingDays`
-  and `t_c` do not say so; a caller could enter the district court indictments.
+- Art. 12.05(c) starts pendency on the day a charge "is filed in a court of
+  competent jurisdiction". `t_c` takes `competentCourt`, and the
+  `Dates.pendingDays` docstring now says so; which court is competent is still
+  for the caller.
 - The end of the first indictments' pendency is not in the opinion, so the
   State's reading is not computed. It would need at least 787 excluded days to
   make the information timely.

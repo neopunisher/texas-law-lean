@@ -26,7 +26,10 @@ Not modelled: the contents of a ch. 302 registration statement (§§ 302.102,
 302.151–.153) and in-call disclosures (§ 302.202); ch. 303's registration form
 and books; the Public Utility Commission's list rules (§§ 304.055–.062,
 including the isolated-call rule of § 304.058); federal law, which also governs
-these calls. Time zones are not stated by the statutes and are not modelled.
+these calls; S.B. 140's rule that having recovered more than once may not limit
+a later recovery (§§ 302.003(b), 304.005(b) and the new § 305.055), since no
+definition here takes prior recoveries. Time zones are not stated by the
+statutes and are not modelled.
 This is a reading aid, not legal advice.
 -/
 
@@ -42,7 +45,7 @@ def cites : List (Code × String) :=
    (.BC, "304.004"), (.BC, "304.052"), (.BC, "304.053"), (.BC, "304.101"), (.BC, "304.102"),
    (.BC, "304.151"), (.BC, "304.252"), (.BC, "304.257"), (.BC, "304.258"), (.BC, "304.2581"),
    (.BC, "305.001"), (.BC, "305.002"), (.BC, "305.003"), (.BC, "305.052"), (.BC, "305.053"),
-   (.BC, "305.054")]
+   (.BC, "305.054"), (.GV, "311.014")]
 #guard citesExist cites
 
 /-- S.B. 140's effective date. -/
@@ -181,8 +184,9 @@ structure Relationship where
 structure Listing where
   /-- The date the number first appears on a published list. -/
   firstPublished : Day
-  /-- The entry has been renewed past its three years. -/
-  renewed : Bool := false
+  /-- § 304.053(a): how many times the entry has been renewed, each time for one
+  further three-year period. -/
+  renewals : Nat := 0
   deriving DecidableEq, Repr
 
 /-- A call as ch. 304 sees it. -/
@@ -390,13 +394,18 @@ def minInjunctionPenalty303 : Cents := 100_000_00
 
 /-! ### Chapter 304 -/
 
-/-- § 304.053(a): an entry expires on the third anniversary of first publication
-unless renewed. **A choice**, here and in § 304.004(2): an anniversary is Core's
+/-- § 304.053(a): an entry expires on the third anniversary of first publication,
+and "may be renewed for successive three-year periods": each renewal adds one,
+counted from first publication. **A choice**, here and in § 304.004(2): an anniversary is Core's
 `plusYears`, 12 months a year (Gov't Code § 311.005(12)) ending as § 311.014(c)
 ends a count of months, which § 311.002 applies to this code. So the anniversary
 of 29 February is 28 February in a year without a 29th. -/
 def onList (l : Listing) (d : Day) : Bool :=
-  decide (l.firstPublished ≤ d) && (l.renewed || decide (d < plusYears l.firstPublished 3))
+  decide (l.firstPublished ≤ d) && decide (d < plusYears l.firstPublished (3 * (l.renewals + 1)))
+
+/-- One renewal of an entry first published 1 January 2015 lasts to 1 January 2021. -/
+example : onList { firstPublished := date 2015 1 1, renewals := 1 } (date 2020 12 31) = true ∧
+    onList { firstPublished := date 2015 1 1, renewals := 1 } (date 2021 1 1) = false := by decide
 
 /-- § 304.004(2): the call is in connection with an established business
 relationship (§ 304.002(4)), or a terminated one before the later of the first
@@ -452,12 +461,41 @@ def maxPenalty304 (violations : Nat) (wilfulOrKnowing : Bool) : Cents :=
 /-- § 304.257(a): may a consumer on the list sue? The suit is "based on the
 second or a subsequent violation", after notice to the telemarketer, a verified
 complaint filed within 30 days of the call, and no agency action "before the
-121st day after the date the complaint is filed" — so not before that day. -/
+121st day after the date the complaint is filed" — so not before that day.
+`daysFromCallToComplaint` is held to the 30 the section names; where the 30th day
+is a weekend or holiday use `mayBringNoCallActionOn`. -/
 def mayBringNoCallAction (violations : Nat) (onNoCallList notifiedTelemarketer : Bool)
     (daysFromCallToComplaint daysSinceComplaint : Nat)
     (agencyActedBefore121stDay : Bool) : Bool :=
   onNoCallList && 2 ≤ violations && notifiedTelemarketer && daysFromCallToComplaint ≤ 30
     && 121 ≤ daysSinceComplaint && !agencyActedBefore121stDay
+
+/-- § 304.257(a)(2): the last day to file the verified complaint, "the 30th day
+after the date of the call", carried past a Saturday, Sunday or legal holiday
+(Gov't Code § 311.014(b)). -/
+def complaintLastDay (holiday : Holidays) (call : Day) : Day :=
+  (call.plus 30).rollPast fun d => isWeekend d || holiday d
+
+/-- `mayBringNoCallAction` from the days of the call and the complaint, with
+§ 311.014(b) on the filing. A complaint filed before the call cannot state "the
+relevant facts surrounding the violation". The wait of (a)(3) is counted as
+there. -/
+def mayBringNoCallActionOn (holiday : Holidays) (violations : Nat)
+    (onNoCallList notifiedTelemarketer : Bool) (call complaint : Day)
+    (daysSinceComplaint : Nat) (agencyActedBefore121stDay : Bool) : Bool :=
+  onNoCallList && 2 ≤ violations && notifiedTelemarketer
+    && decide (call ≤ complaint) && decide (complaint ≤ complaintLastDay holiday call)
+    && 121 ≤ daysSinceComplaint && !agencyActedBefore121stDay
+
+/-- The 30th day after Friday 7 March 2025 is a Sunday: Monday 7 April is in time,
+Tuesday the 8th is not, and neither is a complaint dated before the call. -/
+example :
+    mayBringNoCallActionOn noHolidays 2 true true (date 2025 3 7) (date 2025 4 7) 121 false
+      = true ∧
+    mayBringNoCallActionOn noHolidays 2 true true (date 2025 3 7) (date 2025 4 8) 121 false
+      = false ∧
+    mayBringNoCallActionOn noHolidays 2 true true (date 2025 3 7) (date 2025 3 6) 121 false
+      = false := by decide
 
 /-- § 304.257(b): "not to exceed $500 for each violation" of § 304.052, only if
 wilful or knowing. -/
@@ -581,7 +619,8 @@ theorem sixty_day_grace :
     violatesNoCall { day := date 2025 3 3, listing := some l } = true := by decide
 
 /-- A lawsuit on a no-call violation cannot be filed until the agency has had
-its 120 days. -/
+its 120 days. (The last clause counts 31 days against the 30 named; for a 30th
+day on a weekend or holiday see `mayBringNoCallActionOn`.) -/
 theorem no_call_suit_waits :
     mayBringNoCallAction 2 true true 30 120 false = false ∧
     mayBringNoCallAction 2 true true 30 121 false = true ∧
@@ -678,6 +717,8 @@ end CaseLaw
 
 /-- The sections whose 2025 amendments the dated rules account for. -/
 def versioned : List (Code × String) :=
-  [(.BC, "302.001"), (.BC, "302.003"), (.BC, "304.005"), (.BC, "304.2581"), (.BC, "305.054")]
+  [(.BC, "302.001"), (.BC, "304.2581"), (.BC, "305.054")]
+
+#guard versioned.all cites.contains
 
 end TxLaw.Rules.BC.TelephoneSolicitation

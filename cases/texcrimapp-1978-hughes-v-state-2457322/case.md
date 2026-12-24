@@ -33,10 +33,9 @@ Results checked:
 ## Formalization notes
 
 - `neverDeath` for both: neither would vote for death under any circumstances.
-- Block gap: Shaw also held the State to more than proof beyond a reasonable
-  doubt. `Stance` has no value for that (`wantsMoreProofOfDangerousness` is the
-  *Garrett* non-ground, about the amount of evidence). His refusal to vote for
-  death carries claim 1.
+- Shaw also held the State to more than proof beyond a reasonable doubt.
+  `Stance.requiresMoreThanReasonableDoubt` now states that; it is not entered,
+  and his refusal to vote for death carries claim 1.
 - Veniremen excused only under § 12.31(b) (now repealed) are not claimed; the
   block does not compute it. Jurors excused without objection turn on waiver.
 - The voir dire limit on psychiatric testimony and the confession are not

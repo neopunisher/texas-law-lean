@@ -64,3 +64,9 @@ All three statements come out as the court decided, but the check marks them
 stale: the block reads today's art. 12.01, which has been amended many times
 since 2000, and has no dated version. The opinion (footnote 1) quotes the same
 five-year period from the same place, art. 12.01(4)(A), that the block reads.
+
+## Block change since the analysis above (December 2026)
+
+The block now has dated texts of art. 12.01 (`periodOn`), but none for
+31 October 2000: it answers `none` from 26 August 1985 until 1 September 2015.
+The stale marks remain.

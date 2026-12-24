@@ -11,9 +11,15 @@ namespace Cases.MontelongoVAbrea
 
 /-- The amended petition was filed on 22 January 2019; the opinion does not give
 its service date, only that the motion came "within sixty days after he was
-served with the amended petition". Service on the filing day is assumed. -/
+served with the amended petition". Service on the filing day is assumed.
+
+`day y m d` numbers days from the calendar's own day 0, so `day0` is `⟨0⟩`;
+that lets § 311.014(b) see weekends. No legal holiday is supplied. -/
 def timeline : CP.TcpaMotionTimeline.Timeline :=
-  { actionServed := day 2019 1 22, motionFiled := day 2019 3 25 }
+  { actionServed := day 2019 1 22, motionFiled := day 2019 3 25, day0 := some ⟨0⟩ }
+
+-- The calendar of `day0`: the plain 60th day, 23 March 2019, is a Saturday.
+example : weekday (day 2019 3 23) = 5 := by decide
 
 #rules timeline
 

@@ -484,10 +484,14 @@ def cureBars (noticeOn : Day) (c : Cure) (off : Day → Bool := noHolidays) : Bo
 /-- §§ 541.154–.155: may the attorney general file on `filedOn`? Notice must go
 "not later than the 30th day before bringing the action". A cure with its
 statement bars the action, but § 541.155(a) also reaches a person who "breaches
-a written statement" so given. -/
-def mayFile (noticeOn filedOn : Day) (c : Cure) (breachedStatement : Bool := false) : Bool :=
-  decide (noticeOn.n + 30 ≤ filedOn.n) &&
-    (!cureBars noticeOn c || (c.statementProvided && breachedStatement))
+a written statement" so given. A choice: filing opens on the last day of the
+30-day cure period as Gov't Code § 311.014(b) extends it, not on a 30th day that
+is a Saturday, Sunday or legal holiday, while the person may still cure
+(`CaseLaw.filingInExtendedCurePeriod`). -/
+def mayFile (noticeOn filedOn : Day) (c : Cure) (breachedStatement : Bool := false)
+    (off : Day → Bool := noHolidays) : Bool :=
+  decide (lastDay noticeOn 30 off ≤ filedOn) &&
+    (!cureBars noticeOn c off || (c.statementProvided && breachedStatement))
 
 /-- § 541.155(a): "not to exceed $7,500 for each violation", for violating "following
 the cure period" or breaching the written statement. -/
@@ -575,6 +579,19 @@ theorem cure_boundaries :
     cureBars n { full with curedOn := some (date 2025 4 3) } = false ∧
     mayFile n (date 2025 5 1) full true = true := by decide
 
+/-- The 30th day after a notice of Thursday 6 March 2025 is Saturday 5 April, so
+the cure period runs through Monday 7 April and filing does not open before
+then. A legal holiday does the same: after a notice of 3 March the 30th day is
+2 April, and if that is one (assumed) filing opens on 3 April. -/
+theorem no_filing_inside_extended_cure_period :
+    let n := date 2025 3 6
+    let off : Day → Bool := fun d => d == date 2025 4 2
+    mayFile n (date 2025 4 5) {} = false ∧
+    mayFile n (date 2025 4 6) {} = false ∧
+    mayFile n (date 2025 4 7) {} = true ∧
+    mayFile (date 2025 3 3) (date 2025 4 2) {} false off = false ∧
+    mayFile (date 2025 3 3) (date 2025 4 3) {} false off = true := by decide
+
 /-- No consumer can sue. -/
 theorem no_private_action : ∀ p, maySue p = true → p = .attorneyGeneral := by
   intro p h; cases p <;> simp [maySue] at h ⊢
@@ -619,6 +636,15 @@ def whenMustCureStatementArrive : OpenQuestion where
   assumed := "Not dated: the statement only has to exist; only the cure itself is tested \
     against the 30 days."
 
+/-- `mayFile`, `no_filing_inside_extended_cure_period`. -/
+def filingInExtendedCurePeriod : OpenQuestion where
+  sections := [(.BC, "541.154")]
+  question := "When the 30th day after the notice is a Saturday, Sunday or legal holiday, and \
+    Gov't Code § 311.014(b) extends the cure period, may the attorney general file on or after \
+    that 30th day but before the extended period ends?"
+  assumed := "No: filing opens on the last day of the cure period (`mayFile`)."
+
+theorem filingInExtendedCurePeriod_settled : Settled filingInExtendedCurePeriod := sorry
 theorem restrictedGovernmentRecord_settled : Settled restrictedGovernmentRecord := sorry
 theorem chargeForUnfoundedFreeRequest_settled : Settled chargeForUnfoundedFreeRequest := sorry
 theorem extensionAndRefusal_settled : Settled extensionAndRefusal := sorry

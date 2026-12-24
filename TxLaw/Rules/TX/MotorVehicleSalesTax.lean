@@ -15,14 +15,17 @@ $90 and 6.25 percent (§ 152.023); the $5 tax on each party to an even exchange
 (§ 152.024); the $10 gift tax and its closed list of qualifying transfers
 (§ 152.025), with § 152.001(1)(D), which makes any other transfer without
 consideration a "sale"; the rental tax of 10 percent for 30 days or less and
-6-1/4 percent for longer (§ 152.026(b)), its suspension of §§ 152.021–152.022
+6-1/4 percent for longer (§ 152.026(b)), on a "rental" as § 152.001(5) defines it
+(180 days or less, or any length from the original manufacturer or for
+re-rental), its suspension of §§ 152.021–152.022
 for a rental-registered vehicle (§ 152.026(d)), and its floor (§ 152.026(c)),
 with the credit for rental tax paid to another state (§ 152.046(c)) and the
-duty to remit any unpaid portion once rental use stops (§ 152.046(a)); and one
-exemption that bears directly on § 152.025: the transfer of a vehicle from an
-estate to a distributee or under a rights of survivorship agreement
-(§ 152.094(b), the § 152.094 added by S.B. 2064, the act that also amended
-§ 152.025).
+duty to remit any unpaid portion once rental use stops (§ 152.046(a)); the
+exemption of a rental for re-rental from the receipts tax, with its credit
+toward the floor (§ 152.085); and one exemption that bears directly on § 152.025:
+the transfer of a vehicle from an estate to a distributee or under a rights of
+survivorship agreement (§ 152.094(b), the § 152.094 added by S.B. 2064, the act
+that also amended § 152.025).
 
 Amounts are exact: tax is kept in ten-thousandths of a cent (`Exact`), so
 6-1/4 percent of `c` cents is `c * 625` with nothing lost. These sections say
@@ -47,12 +50,14 @@ vehicle — total consideration is taken as an input); which weight "over 14,000
 pounds" measures; the expiry of § 152.0215 under (c); collection and
 administration (§ 152.0215(b)); who is liable; the § 152.046(b) credit of sales
 or use tax already paid against rental receipts tax; the other exemptions of
-§§ 152.081–152.095 (public agencies, re-rental, handicapped drivers, fire trucks,
+§§ 152.081–152.095 (public agencies, handicapped drivers, fire trucks,
 religious use, farm or timber use, vehicles taken out of state, child-care
 facilities, the other § 152.094 for nonprofit food banks, housing providers,
 and others), any of which can take a transaction modelled here out of tax
-entirely, so `total` is the tax only when none of them applies; leases
-(§ 152.001(6)), which § 152.0215(a) names but which have no case here; rounding
+entirely, so `total` is the tax only when none of them applies; the surcharge on
+a lease (§ 152.001(6)), which § 152.0215(a) names (an agreement entered as
+`.rental` that is in law a lease gets no § 152.026 tax, and its 0 surcharge says
+nothing about whether one is due); rounding
 to whole cents. This is a reading aid, not legal advice.
 -/
 
@@ -163,8 +168,12 @@ inductive Transaction where
   | evenExchange
   /-- § 152.025, or § 152.001(1)(D) if it does not qualify; none at all under § 152.094(b). -/
   | transfer (t : Transfer)
-  /-- § 152.026: gross rental receipts in cents, for a rental of `days` days. -/
-  | rental (receipts : Cents) (days : Nat)
+  /-- § 152.026: consideration in cents under an owner's agreement giving exclusive
+  use of a vehicle for `days` days. The flags are § 152.001(5)(B), the agreement
+  is by the original manufacturer, and (5)(C), it is for re-rental purposes;
+  `s001_5` says whether it is a "rental", and `s085a` exempts the re-rental one. -/
+  | rental (receipts : Cents) (days : Nat) (byManufacturer : Bool := false)
+      (forReRental : Bool := false)
   deriving Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -257,10 +266,28 @@ def s026b_short (days : Nat) : Bool := days ≤ 30
 /-- § 152.026(b): "for longer than 30 days". -/
 def s026b_long (days : Nat) : Bool := 30 < days
 
-/-- § 152.026(b): "10 percent ... for 30 days or less and 6-1/4 percent ... for
-longer than 30 days". -/
-def s026b (receipts : Cents) (days : Nat) : Exact :=
-  if s026b_short days then receipts * r1000 else if s026b_long days then receipts * r625 else 0
+/-- § 152.001(5): "Rental" means "(A) an agreement by the owner of a motor vehicle
+to give for not longer than 180 days the exclusive use of that vehicle to another
+for consideration; (B) an agreement by the original manufacturer ...; or (C) an
+agreement to give exclusive use ... for re-rental purposes." Exclusive use for
+consideration is assumed. Any other owner's agreement for longer than 180 days
+is a "lease" (§ 152.001(6)). -/
+def s001_5 (days : Nat) (byManufacturer : Bool := false) (forReRental : Bool := false) : Bool :=
+  days ≤ 180 || byManufacturer || forReRental
+
+/-- § 152.085(a): the taxes on gross rental receipts "do not apply to the rental
+of a motor vehicle for the purpose of re-rental". -/
+def s085a (forReRental : Bool) : Bool := forReRental
+
+/-- § 152.026(a)–(b): tax on the receipts "from the rental of a rented motor
+vehicle", "10 percent ... for 30 days or less and 6-1/4 percent ... for longer
+than 30 days". None on a lease, which is not a rental (`s001_5`), nor on a
+rental for re-rental (`s085a`). -/
+def s026b (receipts : Cents) (days : Nat) (byManufacturer : Bool := false)
+    (forReRental : Bool := false) : Exact :=
+  if !s001_5 days byManufacturer forReRental || s085a forReRental then 0
+  else if s026b_short days then receipts * r1000
+  else if s026b_long days then receipts * r625 else 0
 
 /-- What § 152.026(c) asks about a rental fleet vehicle. -/
 structure FleetVehicle where
@@ -279,6 +306,16 @@ structure FleetVehicle where
   state", in cents. Credited "for the purpose of determining the amount of
   minimum tax due under Section 152.026(c) ... only". § 152.046(c) -/
   otherStateRentalTaxPaid : Cents := 0
+  /-- § 152.001(5)(B): the owner is the vehicle's original manufacturer, so its
+  agreements are rentals at any length. -/
+  originalManufacturer : Bool := false
+  /-- § 152.001(5)(C): the agreements counted give use "for re-rental purposes",
+  so they are rentals at any length, and exempt (`s085a`). One flag covers all
+  of them. -/
+  forReRental : Bool := false
+  /-- § 152.085(b): "gross rental receipts taxes paid to the comptroller on the
+  re-rental" of this vehicle, in cents. -/
+  reRentalTaxPaid : Cents := 0
   deriving DecidableEq, Repr
 
 /-- § 152.026(c): the total rental tax paid "may not be less than an amount equal
@@ -289,20 +326,27 @@ def s026c_floor (f : FleetVehicle) : Exact :=
   if f.titledOwner && f.registered061 && !f.destroyed && !f.unrecoveredStolen
   then s021b f.totalConsideration else 0
 
-/-- Texas rental tax paid over a list of rentals, each `(receipts, days)`. (The
-§ 152.046(b) credit of sales or use tax already paid is not modelled.) -/
-def rentalTaxPaid (rs : List (Cents × Nat)) : Exact :=
-  rs.foldl (fun acc r => acc + s026b r.1 r.2) 0
+/-- Texas rental tax paid over a list of agreements, each `(receipts, days)`; a
+lease or a rental for re-rental adds nothing (`s026b`). (The § 152.046(b) credit
+of sales or use tax already paid is not modelled.) -/
+def rentalTaxPaid (rs : List (Cents × Nat)) (byManufacturer : Bool := false)
+    (forReRental : Bool := false) : Exact :=
+  rs.foldl (fun acc r => acc + s026b r.1 r.2 byManufacturer forReRental) 0
 
 /-- § 152.046(c): the owner "may credit against the amount of gross rental
 receipts due an amount equal to the tax on gross rental receipts the owner has
 paid to any other state", for the § 152.026(c) minimum only. -/
 def s046c (f : FleetVehicle) : Exact := flat f.otherStateRentalTaxPaid
 
+/-- § 152.085(b): for a re-rented vehicle the minimum "remains the obligation of
+the owner", who "may credit all gross rental receipts taxes paid to the
+comptroller on the re-rental" toward it. -/
+def s085b (f : FleetVehicle) : Exact := flat f.reRentalTaxPaid
+
 /-- What is still owed to meet the § 152.026(c) floor, after the § 152.046(c)
-credit. -/
+and § 152.085(b) credits. -/
 def s026c_shortfall (f : FleetVehicle) (rs : List (Cents × Nat)) : Exact :=
-  s026c_floor f - (rentalTaxPaid rs + s046c f)
+  s026c_floor f - (rentalTaxPaid rs f.originalManufacturer f.forReRental + s046c f + s085b f)
 
 /-- § 152.046(a): if the owner "ceases to use the vehicle for rental, the owner
 shall report and remit on the next report required to be filed with the
@@ -316,7 +360,7 @@ def s046a (ceasedRental : Bool) (f : FleetVehicle) (rs : List (Cents × Nat)) : 
   if ceasedRental then s026c_shortfall f rs else 0
 
 /-- The tax other than the surcharge, assuming none of the exemptions of
-§§ 152.081–152.095 applies except § 152.094(b).
+§§ 152.081–152.095 applies except §§ 152.085 and 152.094(b).
 
 * Retail and out-of-state purchases: § 152.026(d), "not due ... as long as it is
   registered as a rental vehicle".
@@ -342,7 +386,7 @@ def baseTax : Transaction → Exact
       else if n.purchasedAtRetailOutside then s022b n.totalConsideration else 0
   | .evenExchange => 2 * s024b
   | .transfer t => if s094b t then 0 else if s025a t then s025b else s021b t.taxableAmount
-  | .rental receipts days => s026b receipts days
+  | .rental receipts days mfr rerent => s026b receipts days mfr rerent
 
 /-- The total consideration the § 152.0215 surcharge is measured by.
 
@@ -359,15 +403,16 @@ motor vehicle taken by a seller" and a qualifying gift has no consideration, so
 the base is 0. For a § 152.094(b) transfer the base is also 0: the text does not
 say whether the surcharge is one of "the taxes imposed by this chapter"
 (§ 152.0215(b) speaks of the surcharge and "the tax imposed under this chapter"
-as two things), and the file takes the exemption to reach it. Leases, which
-(a) names, have no case here. -/
+as two things), and the file takes the exemption to reach it. The surcharge on a
+lease, which (a) names, is not modelled: a `.rental` that is in law a lease also
+has base 0 here, which does not say that none is due. -/
 def surchargeBase : Transaction → Cents
   | .retailSale tc _ => tc
   | .outOfStatePurchase tc _ => tc
   | .newResident n => n.totalConsideration
   | .evenExchange => 0
   | .transfer t => if s094b t || s025a t then 0 else t.taxableAmount
-  | .rental _ _ => 0
+  | .rental .. => 0
 
 /-- Total tax and surcharge on one transaction involving vehicle `v`. -/
 def total (v : Vehicle) (t : Transaction) : Exact :=
@@ -380,7 +425,8 @@ def cites : List (Code × String) :=
   [(.TX, "152.021"), (.TX, "152.0215"), (.TX, "152.023"), (.TX, "152.024"),
    (.TX, "152.025"), (.TX, "152.026"), (.TX, "152.001"), (.TX, "152.002"),
    (.TX, "152.022"), (.TX, "152.0412"), (.TX, "152.061"), (.TX, "152.045"),
-   (.TX, "152.046"), (.TX, "152.094"),
+   (.TX, "152.046"), (.TX, "152.085"),
+   (.TX, "152.094"),
    (.TN, "522.004"), (.TN, "504.502"), (.TN, "501.031"),
    (.ES, "22.010"), (.ES, "22.012")]
 
@@ -495,7 +541,7 @@ theorem rental_bands_partition (d : Nat) :
 /-- Day 30 is in the 10 percent band, day 31 in the 6-1/4 percent band. -/
 theorem rental_rate_at_30_and_31 (r : Cents) :
     s026b r 30 = r * r1000 ∧ s026b r 31 = r * r625 := by
-  simp [s026b, s026b_short, s026b_long]
+  simp [s026b, s001_5, s085a, s026b_short, s026b_long]
 
 /-- The cliff: for the same receipts, a 31-day rental owes less than a 30-day one. -/
 theorem rental_cliff (r : Cents) (h : 0 < r) : s026b r 31 < s026b r 30 := by
@@ -533,10 +579,42 @@ theorem other_state_credit_antitone (f : FleetVehicle) (rs : List (Cents × Nat)
       s026c_shortfall { f with otherStateRentalTaxPaid := a } rs := by
   have hf : s026c_floor { f with otherStateRentalTaxPaid := b } =
       s026c_floor { f with otherStateRentalTaxPaid := a } := rfl
-  simp only [s026c_shortfall, s046c, flat, hf]
+  simp only [s026c_shortfall, s046c, s085b, flat, hf]
   dsimp only [Cents, Exact] at *
   have : a * 10_000 ≤ b * 10_000 := Nat.mul_le_mul_right _ h
   omega
+
+/-- § 152.001(5)–(6): an owner's agreement is a rental through day 180. A longer
+one is a lease, taxed nothing under § 152.026, unless (5)(B) or (C) applies. A
+(5)(C) agreement is a rental, but § 152.085(a) exempts it at any length. -/
+example :
+    baseTax (.rental 6_000_00 180) = flat 375_00 ∧
+    baseTax (.rental 6_000_00 181) = 0 ∧
+    baseTax (.rental 6_000_00 365) = 0 ∧
+    baseTax (.rental 6_000_00 365 true) = flat 375_00 ∧
+    s001_5 365 false true = true ∧
+    baseTax (.rental 6_000_00 365 false true) = 0 ∧
+    baseTax (.rental 600_00 7 false true) = 0 := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- Lease receipts do not count toward the § 152.026(c) minimum: a $40,000 car
+leased for a year is still $2,500 short, while the manufacturer's own year-long
+agreement is a rental and meets it. -/
+example :
+    s026c_shortfall { totalConsideration := 40_000_00 } [(40_000_00, 365)] = flat 2_500_00 ∧
+    s026c_shortfall { totalConsideration := 40_000_00, originalManufacturer := true }
+      [(40_000_00, 365)] = 0 := by
+  refine ⟨rfl, rfl⟩
+
+/-- § 152.085: renting to a re-renter pays no receipts tax, so the same car is
+still $2,500 short until tax paid on the re-rental is credited. -/
+example :
+    s026c_shortfall { totalConsideration := 40_000_00, forReRental := true }
+      [(20_000_00, 365)] = flat 2_500_00 ∧
+    s026c_shortfall
+      { totalConsideration := 40_000_00, forReRental := true, reRentalTaxPaid := 2_500_00 }
+      [(20_000_00, 365)] = 0 := by
+  refine ⟨rfl, rfl⟩
 
 /-- § 152.026(c): a destroyed or unrecovered stolen vehicle has no floor. -/
 example : s026c_shortfall { totalConsideration := 40_000_00, destroyed := true } [] = 0 := rfl

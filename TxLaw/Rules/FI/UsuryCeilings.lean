@@ -97,6 +97,8 @@ structure Agreement where
 structure Late where
   /-- (d): the rate of interest the loan provides for. -/
   loanRate : Bp
+  /-- (d): the loan "provide[s] for a delinquency charge". -/
+  loanProvidesCharge : Bool := false
   /-- (d): whole days the payment has been in default. -/
   daysInDefault : Nat
   /-- (d): "the amount of the payment", in cents. -/
@@ -118,9 +120,11 @@ def s302_001b (rate : Bp) (otherLaw : Option Bp := none) : Bool :=
   | some m => decide (m < rate)
 
 /-- § 302.001(d), when: "a loan providing for a rate of interest that is 10
-percent a year or less" and a "payment in default for a period of not less
-than 10 days". -/
-def s302_001d_when (l : Late) : Bool := l.loanRate ≤ 10_00 && 10 ≤ l.daysInDefault
+percent a year or less may provide for a delinquency charge" on a "payment in
+default for a period of not less than 10 days". The subsection permits a term
+of the loan; it gives no charge to a creditor whose loan has none. -/
+def s302_001d_when (l : Late) : Bool :=
+  l.loanRate ≤ 10_00 && l.loanProvidesCharge && 10 ≤ l.daysInDefault
 
 /-- § 302.001(d), how much: "not to exceed the greater of five percent of the
 amount of the payment or $7.50". Five percent is tested by cross-multiplying. -/
@@ -500,10 +504,12 @@ theorem d_crossover (payment : Nat) :
   constructor <;> intro _ <;> split <;> rate_omega
 
 /-- **The charge may exceed the payment.** $7.50 is allowed on any payment, so
-a $5 payment ten days in default on a 10 percent loan carries $7.50. -/
+a $5 payment ten days in default on a 10 percent loan that provides for the
+charge carries $7.50. -/
 theorem charge_can_exceed_payment :
     ∃ (l : Late) (charge : Nat), s302_001d l charge = true ∧ l.payment < charge :=
-  ⟨{ loanRate := 10_00, daysInDefault := 10, payment := 5_00 }, 7_50, by decide⟩
+  ⟨{ loanRate := 10_00, loanProvidesCharge := true, daysInDefault := 10, payment := 5_00 }, 7_50,
+    by decide⟩
 
 /-! ### Legal interest, § 302.002 -/
 
@@ -596,12 +602,22 @@ example : weeklyCeiling { business := true } 13_0000 = 26_00 ∧ weeklyCeiling {
   decide
 -- With the ceiling at 20.75 percent, § 303.002 lets a written agreement fix 20.75 and not 20.76.
 example : s303_002 {} 10_4000 20_75 = true ∧ s303_002 {} 10_4000 20_76 = false := by decide
--- A $400 payment 10 days late on a 10 percent loan: $20.00 is allowed, $20.01 is not.
-example : s302_001d { loanRate := 10_00, daysInDefault := 10, payment := 400_00 } 20_00 = true ∧
-    s302_001d { loanRate := 10_00, daysInDefault := 10, payment := 400_00 } 20_01 = false := by decide
+-- A $400 payment 10 days late on a 10 percent loan that provides for a late charge: $20.00 is
+-- allowed, $20.01 is not.
+example :
+    s302_001d { loanRate := 10_00, loanProvidesCharge := true, daysInDefault := 10, payment := 400_00 }
+      20_00 = true ∧
+    s302_001d { loanRate := 10_00, loanProvidesCharge := true, daysInDefault := 10, payment := 400_00 }
+      20_01 = false := by decide
 -- Nine days late, or a loan at 10.01 percent: (d) authorizes nothing.
-example : s302_001d { loanRate := 10_00, daysInDefault := 9, payment := 400_00 } 1 = false ∧
-    s302_001d { loanRate := 10_01, daysInDefault := 10, payment := 400_00 } 1 = false := by decide
+example :
+    s302_001d { loanRate := 10_00, loanProvidesCharge := true, daysInDefault := 9, payment := 400_00 }
+      1 = false ∧
+    s302_001d { loanRate := 10_01, loanProvidesCharge := true, daysInDefault := 10, payment := 400_00 }
+      1 = false := by decide
+-- The same $20 on a loan with no late-charge provision: (d) authorizes nothing.
+example : s302_001d { loanRate := 10_00, loanProvidesCharge := false, daysInDefault := 10, payment := 400_00 }
+    20_00 = false := by decide
 -- $1,000 with no interest agreed: nothing on day 29, 16 cents on day 30, $60 after a year more.
 example : legalInterest 1_000_00 false 29 = 0 ∧ legalInterest 1_000_00 false 30 = 16 ∧
     legalInterest 1_000_00 false 394 = 60_00 := by decide

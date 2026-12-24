@@ -28,8 +28,15 @@ the State did that; `provoked` and a criminal `activity`, which would negate
 presumption supplies only the reasonableness of a belief, never the belief
 (`presumption_does_not_supply_the_belief`).
 
-**Earlier text.** `justifiedOn` and `selfDefenseRaisedOn` read §§ 9.31 and
-9.32 as they stood from 1 January 1974. Until 31 August 2007 deadly force also
+**Earlier text.** `justifiedOn`, `selfDefenseRaisedOn`, `s9_33On` and
+`s9_33WordsOn` read §§ 9.31 and 9.32 as they stood from 1 January 1974;
+`justified`, `selfDefenseRaised`, `s9_33` and `s9_33Words` are today's law only.
+Their `committed`, like that of the § 8.02 functions, is the day the first
+element of the offense occurred (`offenseCommitted`): under the 1993 and 2007
+acts "an offense is committed before the effective date" if "any element of the
+offense occurs before" it, so a shot before the date is judged under the former
+law though the death comes after it. The 1995 acts are not in the corpus; the
+same rule is assumed for them. Until 31 August 2007 deadly force also
 required that "a reasonable person in the actor's situation would not have
 retreated", and there was no presumption of reasonableness.
 - 1 January 1974 to 31 August 1994: § 9.31(b) had only (1)-(4). The words are
@@ -47,11 +54,15 @@ retreated", and there was no presumption of reasonableness.
   exception.
 Texts before 1 January 1974 are not written.
 
-**Where the words leave room.** Each is a theorem, not a silent choice:
+**Where the words leave room.** Each is shown by a theorem or said to be a choice:
 a Class C traffic offense keeps the presumption but loses the no-retreat rule
 (`traffic_offense_keeps_presumption_not_no_retreat`); § 9.32(a)(1) requires
-the other's "use or attempted use of unlawful force", so a robbery by threat
-alone does not reach § 9.32(a)(2)(B) (`threat_without_force_fails_a1`);
+§ 9.31, so a belief that a listed crime is imminent is not enough without the
+belief that force is needed against the other's "use or attempted use of
+unlawful force" (`imminent_crime_fails_a1_without_force_belief`). A choice: a
+threat is not by itself such a use or attempt. No field records a threat by the
+other, so a case file applies this in `believedForceNecessary`
+(`CaseLaw.threatAsUseOfForce`).
 "during the nighttime" in § 9.42(2)(B) can be read two ways
 (`fleeing_clause_two_readings`).
 
@@ -149,7 +160,10 @@ structure Encounter where
   abandonedAndOtherContinued : Bool := false
   /-- §§ 9.31(a)(3), (e) -/
   activity : Activity := .none
-  /-- The other did nothing but speak. § 9.31(b)(1) -/
+  /-- The force was used "in response to verbal provocation alone". Speech that
+  is more than provocation, such as a threat of immediate harm or an order to a
+  companion to shoot, is not that merely because nothing but words came from the
+  speaker. § 9.31(b)(1) -/
   verbalProvocationOnly : Bool := false
   /-- Resisting an arrest or search the actor knew a peace officer (or a person
   at his direction) was making. § 9.31(b)(2) -/
@@ -273,9 +287,19 @@ def retreatMayBeConsidered (f : Encounter) : Bool := !noRetreatRequired f
 
 /-! ## 4. § 9.33: defense of a third person
 
+`s9_33` and `s9_33Words` apply today's §§ 9.31 and 9.32; `s9_33On` and
+`s9_33WordsOn` (§ 7) apply the texts of the day. § 9.33 itself has read the same
+since 1974 (the 1993 act struck only "of this code").
+
 The `threat` is the encounter "under the circumstances as the actor reasonably
 believes them to be": what threatens the third person, what is known about the
 person threatening, and what the third person was doing (provocation, crime). -/
+
+/-- What § 9.33(1) judges on the Court of Criminal Appeals' statement of the
+test: the third person's circumstances with the actor's force. -/
+def asThirdPerson (actor threat : Encounter) : Encounter :=
+  { threat with capableOfDeathOrSBI := actor.capableOfDeathOrSBI,
+                threatOnly := actor.threatOnly, onlyToWarn := actor.onlyToWarn }
 
 /-- § 9.33(1)–(2) as the Court of Criminal Appeals states it: the question is
 whether "the third person would be justified in defending himself" (*Morales v.
@@ -285,9 +309,7 @@ actor reasonably believes "his intervention is immediately necessary to protect
 the third person". *Morales* did not decide whether the actor's own provocation
 or crime also counts; it is not counted here. -/
 def s9_33 (actor threat : Encounter) (interventionNecessary : Bool) : Bool :=
-  interventionNecessary && justified
-    { threat with capableOfDeathOrSBI := actor.capableOfDeathOrSBI,
-                  threatOnly := actor.threatOnly, onlyToWarn := actor.onlyToWarn }
+  interventionNecessary && justified (asThirdPerson actor threat)
 
 /-- The threat's circumstances with the actor's own place, force and conduct:
 "the actor would be justified ... to protect himself", taken word for word. -/
@@ -297,7 +319,9 @@ def inActorsPosition (actor threat : Encounter) : Encounter :=
     threatOnly := actor.threatOnly, onlyToWarn := actor.onlyToWarn,
     provoked := actor.provoked, abandonedAndOtherContinued := actor.abandonedAndOtherContinued,
     activity := actor.activity,
-    soughtDiscussionUnlawfullyArmed := actor.soughtDiscussionUnlawfullyArmed }
+    soughtDiscussionUnlawfullyArmed := actor.soughtDiscussionUnlawfullyArmed,
+    wouldNotHaveRetreated := actor.wouldNotHaveRetreated,
+    otherUnlawfullyEnteringActorsHome := actor.otherUnlawfullyEnteringActorsHome }
 
 /-- § 9.33 reading "the actor would be justified" as written. Not the Court of
 Criminal Appeals' statement of the test; kept to show where the two differ. -/
@@ -533,6 +557,15 @@ def justifiedIn (v : Version) (f : Encounter) : Bool :=
   | .v1995 => justified_1995 f
   | .v2007 => justified f
 
+/-- The `committed` day of the functions below: the earliest day on which an
+element of the offense (§ 1.07(a)(22): "the forbidden conduct", "the required
+culpability", "any required result", "the negation of any exception") occurred.
+"an offense is committed before the effective date of this Act if any element of
+the offense occurs before the effective date" (S.B. 378 (2007) SECTION 5(a);
+S.B. 1067 (1993) § 1.18(a) says the same). -/
+def offenseCommitted (conduct : Day) (otherElements : List Day) : Day :=
+  otherElements.foldl (fun a b => a.earlier b) conduct
+
 /-- The presumption on the day: the texts before 2007 had none. -/
 def presumedOn (committed : Day) (f : Encounter) : Option Bool :=
   (versionOn committed).map fun v => v == .v2007 && presumed f
@@ -547,6 +580,19 @@ reasonableness is, so both are taken as found; the 2007 text does not ask the
 first. -/
 def selfDefenseRaisedOn (committed : Day) (f : Encounter) : Option Bool :=
   justifiedOn committed { f with foundReasonable := true, wouldNotHaveRetreated := true }
+
+/-- § 9.33(1) takes its test from §§ 9.31 and 9.32, so `s9_33` under the texts
+in force on the day; `none` before 1974. Before 1 September 2007 the retreat
+findings, like the rest of `threat`, are the third person's. -/
+def s9_33On (committed : Day) (actor threat : Encounter) (interventionNecessary : Bool) :
+    Option Bool :=
+  (justifiedOn committed (asThirdPerson actor threat)).map (interventionNecessary && ·)
+
+/-- `s9_33Words` under the texts in force on the day. The retreat findings are
+the actor's. -/
+def s9_33WordsOn (committed : Day) (actor threat : Encounter) (interventionNecessary : Bool) :
+    Option Bool :=
+  (justifiedOn committed (inActorsPosition actor threat)).map (interventionNecessary && ·)
 
 /-! ## 8. Statements -/
 
@@ -588,19 +634,26 @@ theorem traffic_offense_keeps_presumption_not_no_retreat :
         activity := .trafficClassC }
     presumed f = true ∧ justified f = true ∧ retreatMayBeConsidered f = true := by decide
 
-/-- § 9.32(a)(1) requires § 9.31, which speaks of the other's "use or attempted
-use of unlawful force". A robbery by threat, with no force used or attempted,
-is listed in (a)(2)(B) but does not get past (a)(1). -/
-theorem threat_without_force_fails_a1 :
+/-- § 9.32(a)(1) requires § 9.31. A robbery believed imminent satisfies
+(a)(2)(B), but the actor is justified only with the § 9.31(a) belief as well. -/
+theorem imminent_crime_fails_a1_without_force_belief :
     let f : Encounter :=
       { place := .publicPlace, capableOfDeathOrSBI := true, believedForceNecessary := false,
         believedImminent := some .robbery, foundReasonable := true, knewCrime := some .robbery }
-    s9_32a2B f = true ∧ justified f = false := by decide
+    s9_32a2B f = true ∧ justified f = false ∧
+      justified { f with believedForceNecessary := true } = true := by decide
 
-/-- Words alone justify nothing, whatever the belief. -/
+/-- Verbal provocation alone justifies nothing, whatever the belief. -/
 theorem words_alone (f : Encounter) (h : f.verbalProvocationOnly = true) :
     justified f = false := by
   simp [justified, s9_32a, s9_31a, s9_31b, s9_31b1, h]
+
+-- A robber who only speaks, telling an armed companion to shoot: not verbal
+-- provocation alone, so §§ 9.31(a) and 9.32 decide.
+example : justified
+    { place := .publicPlace, capableOfDeathOrSBI := true, believedForceNecessary := true,
+      believedDeadlyNecessary := true, foundReasonable := true, knewCrime := some .robbery,
+      verbalProvocationOnly := false } = true := by decide
 
 /-- A warning display of a gun is judged under § 9.31, the same act without that
 purpose under § 9.32. -/
@@ -683,6 +736,34 @@ theorem retreat_before_and_after_2007 :
     justifiedOn (date 2007 8 31) f = some false ∧ justifiedOn (date 2007 9 1) f = some true := by
   decide
 
+-- § 9.33 takes the retreat condition with § 9.32: deadly force for a third
+-- person, where a reasonable person would have retreated.
+example :
+    let t : Encounter :=
+      { place := .publicPlace, capableOfDeathOrSBI := true, believedForceNecessary := true,
+        believedDeadlyNecessary := true, foundReasonable := true }
+    s9_33On (date 2007 8 31) t t true = some false ∧
+      s9_33On (date 2007 9 1) t t true = some true ∧
+      s9_33WordsOn (date 2007 8 31) t t true = some false ∧
+      s9_33WordsOn (date 2007 9 1) t t true = some true := by decide
+
+-- Before 2007 the two readings also differ on whose retreat is asked about.
+example :
+    let t : Encounter :=
+      { place := .publicPlace, capableOfDeathOrSBI := true, believedForceNecessary := true,
+        believedDeadlyNecessary := true, foundReasonable := true }
+    let actor : Encounter := { t with wouldNotHaveRetreated := true }
+    s9_33On (date 2007 8 31) actor t true = some false ∧
+      s9_33WordsOn (date 2007 8 31) actor t true = some true := by decide
+
+-- Shot on a street on 31 August 2007, death on 2 September: the former law.
+example :
+    let f : Encounter :=
+      { place := .publicPlace, capableOfDeathOrSBI := true, believedForceNecessary := true,
+        believedDeadlyNecessary := true, foundReasonable := true }
+    offenseCommitted (date 2007 8 31) [date 2007 9 2] = date 2007 8 31 ∧
+      justifiedOn (offenseCommitted (date 2007 8 31) [date 2007 9 2]) f = some false := by decide
+
 /-! ## 9. Citations -/
 
 def cites : List (Code × String) :=
@@ -721,9 +802,23 @@ def whoseJustification : OpenQuestion where
     does § 9.33(1) ask whether the actor would be justified, as it says, or whether the third \
     person would be, as the Court of Criminal Appeals states it (Morales v. State, 357 S.W.3d 1)?"
   assumed := "The third person, as Morales states it (`s9_33`); the actor's own provocation or crime \
-    is not counted. The words' reading is kept as `s9_33Words`."
+    is not counted. Before 1 September 2007 the retreat finding is likewise the third person's \
+    (`s9_33On`). The words' reading is kept as `s9_33Words` and `s9_33WordsOn`."
 
 theorem whoseJustification_settled : Settled whoseJustification := sorry
+
+/-- `Encounter.believedForceNecessary`; the witness
+`imminent_crime_fails_a1_without_force_belief`. § 9.32(a)(2)(B) lists robbery,
+which can be committed by threat; (a)(1) goes through § 9.31(a), which names
+only "use or attempted use of unlawful force". -/
+def threatAsUseOfForce : OpenQuestion where
+  sections := [(.PE, "9.31"), (.PE, "9.32")]
+  question := "Is a threat, such as a robbery by threat with no force used or attempted, itself a \
+    'use or attempted use of unlawful force' under § 9.31(a), so that § 9.32(a)(1) is met?"
+  assumed := "No, not the threat by itself: `believedForceNecessary` is true only where the actor \
+    believed force was needed against force being used or attempted."
+
+theorem threatAsUseOfForce_settled : Settled threatAsUseOfForce := sorry
 
 /-- The `knew...` fields when the actor was mistaken about whose home it was.
 *Guyger v. State* (Tex. App.—Dallas, 17 November 2021, not designated for

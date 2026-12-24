@@ -10,27 +10,33 @@ From the official text, current through 2025.
 assistance (12, 24 or 36 months, cumulative) and transitional benefits (12
 months), by education and work experience. (c): the in-depth assessment for a
 recipient with less than three years of high school and less than six months of
-work experience, and the later start of the (b)(3) period for one who
-cooperates. (d): the count otherwise begins on notification under § 31.012(b).
+work experience (judged on the years completed, not the (f)(1) level), and the
+later start of the (b)(3) period for one who cooperates. (d): the count
+otherwise begins on notification under § 31.012(b).
 (e)(1): reapplication "on or after the fifth anniversary" of total
 disqualification. (f)(1): the functional educational level replaces the
 self-reported one when the assessment shows a discrepancy.
 § 31.0041(a), (b), (e): who may receive supplemental financial assistance, the
 $1,000 total, and one recipient per child.
 
-**Stated as theorems, not settled quietly.** The tiers of (b) overlap three
-ways: a credential holder who completed three years of high school
-(`tiers_one_and_two_overlap_by_school`), exactly 18 months of recent work
-(`eighteen_months_is_in_two_tiers`), and an equivalency-certificate holder with
-less than three years of high school and little work, who is in tier 1 and
-tier 3 at once (`tiers_one_and_three_overlap`). They leave a gap: (b)(1)(B) and
+**Stated as theorems, not settled quietly.** The tiers of (b) overlap. A
+recipient is in tiers 1 and 2 at once on meeting either clause of each: a
+credential or 18 months or more of recent work, together with three years of
+high school or 6 to 18 months of recent work (`tiers_one_and_two_overlap_iff`);
+for example a credential holder who completed three years
+(`tiers_one_and_two_overlap_by_school`), or exactly 18 months of recent work
+(`eighteen_months_is_in_two_tiers`). An equivalency-certificate holder with
+less than three years of high school and little work is in tier 1 and tier 3 at
+once (`tiers_one_and_three_overlap`). The tiers also leave a gap: (b)(1)(B) and
 (b)(2)(B) ask about *recent* work experience, (b)(3)(B) about work experience,
-so a person whose work is not recent is in no tier (`old_work_falls_in_no_tier`);
-with all work recent there is no gap (`no_gap_when_all_work_is_recent`). What
-follows for a person in no tier the text does not say: (a) allows assistance
-"only in accordance with the time limits specified", which may mean no
-assistance or assistance with no limit. (c) and (d) give two starting points
-for one recipient (`c_and_d_give_two_starts`).
+so a person with no credential, less than three years of high school, less than
+six months of recent work and six months or more of work in all is in no tier
+(`no_tier_iff`, `old_work_falls_in_no_tier`); with all work recent there is no
+gap (`no_gap_when_all_work_is_recent`). What follows for a person in no tier
+the text does not say: (a) allows assistance "only in accordance with the time
+limits specified", which may mean no assistance or assistance with no limit.
+(c) and (d) give two starting points for one recipient
+(`c_and_d_give_two_starts`).
 
 **Not modelled.** Exceptions the executive commissioner may adopt under (a) and
 the hardship criteria of (e)(2); what counts as "recent" work experience (the
@@ -166,8 +172,14 @@ def transitional (r : Recipient) : Option Nat := ((schedule r).head?).map (·.2)
 
 /-- (c): "If the recipient has completed less than three years of high school
 and has less than six months work experience", the commission "shall perform
-an in-depth assessment". -/
-def c (r : Recipient) : Bool := (f1 r).yearsHighSchool < 3 && r.workMonths < 6
+an in-depth assessment". **A choice:** "has completed" is read as the years the
+recipient reports having completed, not the (f)(1) functional level. (f)(1)
+moves only what "the time limits shall be based upon", and the functional level
+is a finding of an assessment, so it does not decide whether one is owed. A
+recipient with less than six months of work experience who completed four years
+but functions at two, with no credential at that level, therefore gets the
+36-month tier without (c)'s later start (`CaseLaw.cLevel`). -/
+def c (r : Recipient) : Bool := r.selfReported.yearsHighSchool < 3 && r.workMonths < 6
 
 /-- (c): for a recipient who cooperates, "the time period prescribed by
 Subsection (b)(3) begins on the first anniversary of the date on which the
@@ -182,7 +194,8 @@ the recipient receives notification under § 31.012(b). -/
 def d (t : Timeline) : Nat := t.notified
 
 /-- When the count begins; `none` while it has not begun. **A choice:** where
-the (b)(3) period applies and the recipient cooperates, (c) governs, as the
+(c) is triggered, the (b)(3) period applies and the recipient cooperates, (c)
+governs, as the
 specific provision over the general (d); while that assessment is not yet
 completed, the (b)(3) period has not begun (`none`) rather than falling back
 to (d). Otherwise (d). -/
@@ -221,12 +234,26 @@ theorem tiers_one_and_two_overlap_by_school :
       limits r = [12, 24] :=
   ⟨{ selfReported := { credential := true, yearsHighSchool := 3 } }, by decide⟩
 
-/-- **Tiers 1 and 2 overlap at exactly 18 months**, and only there: "18 months
-or more" and "not ... more than 18" share one point. -/
+/-- **The two work clauses of tiers 1 and 2 overlap at exactly 18 months**, and
+only there: "18 months or more" and "not ... more than 18" share one point. The
+tiers themselves overlap more widely (`tiers_one_and_two_overlap_iff`). -/
 theorem eighteen_months_is_in_two_tiers (r : Recipient) :
     (b1B r && b2B r) = true ↔ r.recentWorkMonths = 18 := by
   simp only [b1B, b2B, Bool.and_eq_true, decide_eq_true_eq]
   omega
+
+/-- **Every overlap of tiers 1 and 2:** either clause of (b)(1) with either
+clause of (b)(2). -/
+theorem tiers_one_and_two_overlap_iff (r : Recipient) :
+    (b1 r && b2 r) = true ↔
+      ((f1 r).credential = true ∨ 18 ≤ r.recentWorkMonths) ∧
+      (3 ≤ (f1 r).yearsHighSchool ∨ 6 ≤ r.recentWorkMonths ∧ r.recentWorkMonths ≤ 18) := by
+  simp [b1, b2, b1A, b1B, b2A, b2B]
+
+-- A credential with 10 months of recent work: (b)(1)(A) and (b)(2)(B).
+#guard limits { selfReported := { credential := true }, recentWorkMonths := 10 } == [12, 24]
+-- Three years of high school with 24 months of recent work: (b)(1)(B) and (b)(2)(A).
+#guard limits { selfReported := { yearsHighSchool := 3 }, recentWorkMonths := 24 } == [12, 24]
 
 /-- **Tiers 1 and 3 overlap.** An equivalency-certificate holder who left after
 two years of high school and has not worked meets (b)(1)(A) (12 months) and
@@ -265,6 +292,22 @@ theorem old_work_falls_in_no_tier :
       transitional r = none :=
   ⟨{ selfReported := { yearsHighSchool := 2 }, recentWorkMonths := 0, workMonths := 10 },
    by decide⟩
+
+/-- **Exactly who is in no tier.** Work that is not recent is not enough to be
+left out: a credential or three years of high school still gives a tier. -/
+theorem no_tier_iff (r : Recipient) :
+    limits r = [] ↔ (f1 r).credential = false ∧ (f1 r).yearsHighSchool < 3 ∧
+      r.recentWorkMonths < 6 ∧ 6 ≤ r.workMonths := by
+  have h : limits r = [] ↔ b1 r = false ∧ b2 r = false ∧ b3 r = false := by
+    unfold limits schedule
+    cases b1 r <;> cases b2 r <;> cases b3 r <;> simp
+  rw [h]
+  simp only [b1, b2, b3, b1A, b1B, b2A, b2B, b3A, b3B, Bool.or_eq_false_iff,
+    Bool.and_eq_false_iff, decide_eq_false_iff_not]
+  cases (f1 r).credential <;> simp <;> omega
+
+-- A credential holder whose ten months of work are not recent is in tier 1.
+#guard limits { selfReported := { credential := true }, workMonths := 10 } == [12]
 
 /-- When all work experience is recent, some tier always applies: the gap
 above comes only from the word "recent". -/
@@ -324,6 +367,21 @@ assessed in month 2, cooperating: (d) starts the count in month 0, (c) in month
 theorem c_and_d_give_two_starts :
     ∃ (r : Recipient) (t : Timeline), cStart t = some 14 ∧ d t = 0 ∧ start r t = some 14 :=
   ⟨{}, { notified := 0, assessed := some 2, cooperates := true }, by decide⟩
+
+/-- On the choice in `c`, what the assessment finds about functional level never
+changes whether the assessment was owed. -/
+theorem assessment_duty_ignores_functional (r : Recipient) (e : Option Education) :
+    c { r with functional := e } = c r := rfl
+
+-- Two years completed, functioning at three: the assessment is still owed.
+#guard c { selfReported := { yearsHighSchool := 2 }, functional := some { yearsHighSchool := 3 } }
+-- Four years completed, functioning at two: 36 months by (f)(1), but no (c)
+-- assessment, so the count begins on notification.
+example :
+    let r : Recipient := { selfReported := { yearsHighSchool := 4 },
+                           functional := some { yearsHighSchool := 2 } }
+    let t : Timeline := { notified := 1, assessed := some 3, cooperates := true }
+    c r = false ∧ limit r = some 36 ∧ start r t = some 1 := by decide
 
 /-- A later start never counts more months. -/
 theorem later_start_counts_fewer (s s' now : Nat) (rc : Nat → Bool) (h : s ≤ s') :
@@ -567,6 +625,16 @@ def whichStart : OpenQuestion where
   assumed := "(c) governs as the specific provision; before completion the period has not \
     begun (`start` is `none`)."
 theorem whichStart_settled : Settled whichStart := sorry
+
+/-- Which level (c) reads (`c`). -/
+def cLevel : OpenQuestion where
+  sections := [(.HR, "31.0065")]
+  question := "Does 'has completed less than three years of high school' in § 31.0065(c) look \
+    to the years completed, or to the functional educational level that (f)(1) makes the basis \
+    of the time limits, so that the functional level also decides who is assessed and whose \
+    (b)(3) period starts later?"
+  assumed := "The years completed, as the recipient reports them (`c`)."
+theorem cLevel_settled : Settled cLevel := sorry
 
 /-- (f)(1)'s scope (`functional_level_can_triple_the_limit_under_f1_choice`). -/
 def f1Scope : OpenQuestion where

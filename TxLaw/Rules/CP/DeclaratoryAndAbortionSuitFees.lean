@@ -10,7 +10,10 @@ suit to stop enforcement of an abortion law, defines who that is, and allows a
 separate action for them.
 
 Not modelled: liability of the litigant's lawyer under § 30.022(a); (d); any
-challenge to § 30.022's validity. Reading aid, not legal advice.
+challenge to § 30.022's validity; the part of § 16.072 that carries a
+limitations period to "the next day that the county offices are open for
+business" when the offices are closed on a day that is not a weekend or
+holiday. Reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.CP.DeclaratoryAndAbortionSuitFees
@@ -33,8 +36,9 @@ def s30_022basis : Basis := .prevailingPartyOnly
 structure Claim where
   /-- § 30.022(a): seeks declaratory or injunctive relief. -/
   seeksDeclaratoryOrInjunctive : Bool
-  /-- § 30.022(a): to prevent enforcement of a law that regulates or restricts
-  abortion, or limits funding for those who perform or promote it. -/
+  /-- § 30.022(a): to prevent enforcement of a law "that regulates or restricts
+  abortion or that limits taxpayer funding for individuals or entities that
+  perform or promote abortions". -/
   againstAbortionLawEnforcement : Bool
   deriving DecidableEq, Repr
 
@@ -59,8 +63,24 @@ anniversary of the day the dismissal or judgment became final, or the time to
 appeal expired. **A choice:** the anniversary is Core's `plusYears`, 12 months a
 year (Gov't Code § 311.005(12)) ending as § 311.014(c) ends a count of months,
 which § 1.002 of this code applies. So the anniversary of 29 February is
-28 February. -/
-def s022c_timely (final filed : Day) : Bool := filed ≤ plusYears final 3
+28 February (`CaseLaw.leapDayAnniversary`). An anniversary on "a Saturday, Sunday, or legal holiday" extends
+the period to the next day that is none of those (§ 311.014(b); § 16.072 of
+this code likewise for a limitations period). `holiday` marks the legal
+holidays; without it only weekends move the day. -/
+def s022c_timely (final filed : Day) (holiday : Holidays := noHolidays) : Bool :=
+  filed ≤ (plusYears final 3).rollPast fun d => isWeekend d || holiday d
+
+/-- The third anniversary of 26 December 2023 is Saturday 26 December 2026, so
+Monday the 28th is in time and Tuesday the 29th is not; with the 28th a
+holiday, the 29th is. -/
+example : s022c_timely (date 2023 12 26) (date 2026 12 28) = true ∧
+    s022c_timely (date 2023 12 26) (date 2026 12 29) = false ∧
+    s022c_timely (date 2023 12 26) (date 2026 12 29) (· == date 2026 12 28) = true := by
+  decide
+
+/-- An anniversary on a weekday (Friday 11 December 2026) is the last day. -/
+example : s022c_timely (date 2023 12 11) (date 2026 12 11) = true ∧
+    s022c_timely (date 2023 12 11) (date 2026 12 12) = false := by decide
 
 /-- **Before a dismissal or judgment there is no prevailing party.** -/
 theorem pending_no_prevailing (c : Claim) : s022b c .pending = false := by
@@ -71,7 +91,9 @@ theorem pending_no_prevailing (c : Claim) : s022b c .pending = false := by
 theorem dismissal_prevails (c : Claim) (h : s022a c = true) : s022b c .dismissed = true := by
   simp [s022b, h]
 
-def cites : List (Code × String) := [(.CP, "30.022"), (.CP, "37.009")]
+def cites : List (Code × String) :=
+  [(.CP, "30.022"), (.CP, "37.009"), (.CP, "1.002"), (.CP, "16.072"), (.GV, "311.005"),
+   (.GV, "311.014")]
 
 #guard citesExist cites
 
@@ -88,5 +110,22 @@ def node30022 : Node :=
     supplies := "One who seeks to enjoin or declare against enforcement of an abortion law owes the prevailing party's fees; dismissal for any reason makes the defendant prevail, and a separate action lies for three years."
     source := "data/derived/text/CP.jsonl"
     words := "regardless of the reason for the dismissal" }
+
+/-! ### Questions for case law -/
+
+namespace CaseLaw
+
+/-- `s022c_timely`. -/
+def leapDayAnniversary : OpenQuestion where
+  sections := [(.CP, "30.022"), (.CP, "1.002"), (.GV, "311.005"), (.GV, "311.014")]
+  question := "Under § 30.022(c), when the dismissal or judgment became final, or the time to \
+    appeal expired, on 29 February, is the third anniversary 28 February or 1 March of the third \
+    year after?"
+  assumed := "28 February, as § 311.014(c) ends a count of months, before § 311.014(b) is \
+    applied (`s022c_timely`)."
+
+theorem leapDayAnniversary_settled : Settled leapDayAnniversary := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.CP.DeclaratoryAndAbortionSuitFees

@@ -39,7 +39,8 @@ Results checked:
   found, not at issue on review.
 - No `#rejected` statement: what the court of appeals held (insufficient
   evidence, acquittal) is a ruling on proof, which the block does not compute.
-- The block has no dated rule for § 28.03, so it reads today's ladder.
+- The block dates only the 2025 changes to § 28.03 (`committed`, not set
+  here; none of them bears on these facts), so it reads today's ladder.
 
 ## Analysis
 

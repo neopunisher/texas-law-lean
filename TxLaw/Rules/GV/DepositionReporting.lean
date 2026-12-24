@@ -7,8 +7,9 @@ import TxLaw.Authority
 Written from the official text, current through 2025.
 
 **Modelled.** § 154.001(a)(5): what "shorthand reporting" is. § 154.101(f):
-depositions "must be reported by a certified shorthand reporter", except as
-§ 154.112 and Civ. Prac. & Rem. Code § 20.001 provide. § 154.112(b): an
+"all depositions conducted in this state must be reported by a certified
+shorthand reporter", except as § 154.112 and Civ. Prac. & Rem. Code § 20.001
+provide. A deposition conducted elsewhere is outside (f). § 154.112(b): an
 uncertified person may report an oral deposition on an affidavit or stipulation
 that no certified reporter is available. § 154.114: the chapter does not apply
 to a party, a party's attorney, or their full-time employees.
@@ -23,7 +24,9 @@ recording and transcripts. The Supreme Court of Texas held on 4 December 2026
 are "reported", that is, taken down in shorthand (`s101f`).
 
 Not modelled: § 154.112(a) and (d)–(h) (temporary employment, filing and
-penalties); which persons § 20.001 lets take a deposition on written questions.
+penalties), or (c), which takes a deposition taken outside this state for use
+here out of § 154.112 (it changes no result, since (f) does not reach that
+deposition); which persons § 20.001 lets take a deposition on written questions.
 This is a reading aid, not legal advice.
 -/
 
@@ -53,6 +56,8 @@ def isShorthand : Method → Bool
 structure Deposition where
   /-- Every method used to record or transcribe it. -/
   methods : List Method
+  /-- "conducted in this state" (§ 154.101(f)). -/
+  conductedInThisState : Bool := true
   /-- The person taking it down is a certified shorthand reporter. -/
   certifiedReporter : Bool := false
   /-- That person is a party, a party's attorney, or a full-time employee of
@@ -73,10 +78,13 @@ def excepted (d : Deposition) : Bool :=
   d.partyAttorneyOrStaff || d.writtenQuestionsUnder20001 || d.unavailabilityShown
 
 /-- § 154.101(f) read in isolation: whether the deposition satisfies it. -/
-def s101f_readAlone (d : Deposition) : Bool := excepted d || (reported d && d.certifiedReporter)
+def s101f_readAlone (d : Deposition) : Bool :=
+  excepted d || !d.conductedInThisState || (reported d && d.certifiedReporter)
 
-/-- § 154.101(f) as construed: a deposition that is not reported is outside it. -/
-def s101f (d : Deposition) : Bool := excepted d || !reported d || d.certifiedReporter
+/-- § 154.101(f) as construed: a deposition that is not reported, or not
+conducted in this state, is outside it. -/
+def s101f (d : Deposition) : Bool :=
+  excepted d || !d.conductedInThisState || !reported d || d.certifiedReporter
 
 /-- A deposition taken down without shorthand complies, whoever takes it down
 and whatever makes the transcript. -/
@@ -88,10 +96,21 @@ theorem no_shorthand_no_bar (d : Deposition) (h : ∀ m ∈ d.methods, isShortha
     simp [h m hm]
   simp [s101f, this]
 
-/-- Shorthand itself still needs a certified reporter or an exception. -/
-theorem shorthand_needs_certificate (d : Deposition) (hr : reported d = true)
-    (hc : d.certifiedReporter = false) (he : excepted d = false) : s101f d = false := by
-  simp [s101f, hr, hc, he]
+/-- Shorthand at a deposition conducted in this state still needs a certified
+reporter or an exception. -/
+theorem shorthand_needs_certificate (d : Deposition) (hs : d.conductedInThisState = true)
+    (hr : reported d = true) (hc : d.certifiedReporter = false) (he : excepted d = false) :
+    s101f d = false := by
+  simp [s101f, hs, hr, hc, he]
+
+/-- (f) does not reach a deposition conducted outside this state, on either reading. -/
+theorem out_of_state_is_outside_f (d : Deposition) (h : d.conductedInThisState = false) :
+    s101f d = true ∧ s101f_readAlone d = true := by
+  simp [s101f, s101f_readAlone, h]
+
+-- Taken in machine shorthand, outside Texas, by a reporter with no Texas certificate.
+#guard s101f { methods := [.machineShorthand], conductedInThisState := false }
+#guard s101f { methods := [.machineShorthand] } == false
 
 /-- The readings differ on a video deposition. -/
 theorem readings_differ :
@@ -113,7 +132,7 @@ def shorthandDefined : Node :=
 def certifiedReporters : Node :=
   { key := "GV-154.101", kind := .statute
     cite := "Tex. Gov't Code § 154.101(f)"
-    supplies := "As In re Hughey construes it: a deposition that is reported must be reported by a certified shorthand reporter, subject to the stated exceptions."
+    supplies := "As In re Hughey construes it: a deposition conducted in this state that is reported must be reported by a certified shorthand reporter, subject to the stated exceptions."
     source := "data/derived/text/GV.jsonl"
     words := "all depositions conducted in this state must be reported by a certified shorthand reporter."
     restsOn := ["GV-154.001"]

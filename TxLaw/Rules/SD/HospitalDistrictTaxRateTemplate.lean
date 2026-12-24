@@ -51,10 +51,16 @@ structure Setting where
   /-- Rate for maintenance and operations. §§ 1007.251(b)(2), 1013.251(b)(2),
   1014.251(b)(2) -/
   moRate : Nat := 0
-  /-- Rate for debt: the interest and sinking fund on the district's bonds
-  (§§ 1007.202, 1013.202(a), 1014.202(a)) or indebtedness the district assumed
-  (§§ 1013.251(b)(1), 1014.251(b)(1)). -/
+  /-- Rate for the interest and sinking fund on the district's tax bonds: the
+  § 1007.201 bonds, or the general obligation bonds of chapters 1013 and 1014.
+  §§ 1007.202, 1013.202(a), 1014.202(a) -/
   debtRate : Nat := 0
+  /-- Rate to pay indebtedness the district assumed. It counts toward the 75
+  cents but not toward the bonds' sinking fund. §§ 1013.251(b)(1),
+  1014.251(b)(1). A chapter 1014 revenue-bond tax (`b1014_251`) has no field of
+  its own and goes here too. Chapter 1007 lists no use for assumed debt
+  (§ 1007.251(b)); `lawful1007` does not test uses. -/
+  assumedRate : Nat := 0
   /-- The rate "sufficient to create an interest and sinking fund to pay the
   principal of and interest on the bonds as the bonds mature": a fact about the
   bonds, not set by the board; 0 if there are none. §§ 1007.202, 1013.202(a),
@@ -91,11 +97,12 @@ inductive Use where
 
 /-! ## 2. The text, clause by clause -/
 
-/-- The rate imposed for all purposes: operations and bonds together. -/
-def Setting.total (s : Setting) : Nat := s.moRate + s.debtRate
+/-- The rate imposed for all purposes: operations, bonds and assumed debt
+together. -/
+def Setting.total (s : Setting) : Nat := s.moRate + s.debtRate + s.assumedRate
 
 /-- The bond rate is "a rate sufficient to create an interest and sinking fund"
-for the bonds. -/
+for the bonds. Money levied for assumed debt (`assumedRate`) does not count. -/
 def sufficient (s : Setting) : Bool := s.debtNeed ≤ s.debtRate
 
 /-- Tax in cents on a valuation in cents at rate `r`. $100 is `100_00` cents and
@@ -152,7 +159,7 @@ valorem tax the district imposes may not in any year exceed 75 cents".
 **A choice:** "the tax required by this section" exists only once general
 obligation bonds are issued under § 1013.201, so the test applies only then.
 (In chapter 1013, § 1013.252(b) caps the rate "for all purposes" in any case.) -/
-def b1013_202 (s : Setting) : Bool := !s.bondsIssued || s.debtRate + s.moRate ≤ cap
+def b1013_202 (s : Setting) : Bool := !s.bondsIssued || s.total ≤ cap
 
 /-- § 1013.251(b)–(c): the tax "may be used to pay (1) indebtedness issued or
 assumed by the district; and (2) the maintenance and operating expenses", but
@@ -190,12 +197,13 @@ weaker reading; the main alternative is `b1014_251_specific`. -/
 def b1014_251 : Use → Bool
   | .goBonds | .revenueBonds | .assumedDebt | .maintenance => true
 
-/-- The other reading of § 1014.251(b): § 1014.205 treats "revenue or special
-obligation bonds" as one class ((a), (d), (h) and the heading), makes them
-"payable from the revenue ... excluding taxes" ((b)), and has each revenue bond
-say the holder "may not demand payment ... out of money raised ... by taxation"
-((h)). As the specific provision controls the general, § 1014.251(b)(1)'s
-"indebtedness issued" excludes them: § 1013.251(c)'s rule, reached by construction. -/
+/-- The other reading of § 1014.251(b): § 1014.205 authorizes "revenue or
+special obligation bonds" together ((a) and the heading) and has each revenue
+bond say the holder "may not demand payment ... out of money raised ... by
+taxation" ((h)). (b) makes only the special obligation bonds "payable from the
+revenue ... excluding taxes"; `Use` has no case for them. As the specific
+provision controls the general, § 1014.251(b)(1)'s "indebtedness issued"
+excludes revenue bonds: § 1013.251(c)'s rule, reached by construction. -/
 def b1014_251_specific : Use → Bool
   | .revenueBonds => false
   | .goBonds | .assumedDebt | .maintenance => true
@@ -223,7 +231,7 @@ district imposes may not in any year exceed 75 cents on each $100 valuation of
 taxable property". **A choice:** as for § 1013.202(b), it applies only once
 general obligation bonds are issued, since only then is there a tax "required by
 this section". -/
-def b1014_202 (s : Setting) : Bool := !s.bondsIssued || s.debtRate + s.moRate ≤ cap
+def b1014_202 (s : Setting) : Bool := !s.bondsIssued || s.total ≤ cap
 
 /-- Chapter 1014's tax provisions together. -/
 def lawful1014 (s : Setting) : Bool :=
@@ -379,9 +387,9 @@ bond tax under the same 75 cents. -/
 theorem ch1014_reading_immaterial (s : Setting) (hb : s.bondsIssued = true) :
     (a1014_252_moOnly s && b1014_202 s) = (a1014_252 s && b1014_202 s) := by
   simp only [a1014_252_moOnly, a1014_252, b1014_202, Setting.total, cap, hb]
-  by_cases h : s.debtRate + s.moRate ≤ 7500
-  · simp [h, show s.moRate ≤ 7500 by omega, show s.moRate + s.debtRate ≤ 7500 by omega]
-  · simp [h, show ¬ s.moRate + s.debtRate ≤ 7500 by omega]
+  by_cases h : s.moRate + s.debtRate + s.assumedRate ≤ 7500
+  · simp [h, show s.moRate ≤ 7500 by omega]
+  · simp [h]
 
 /-- **Without general obligation bonds it does matter.** A district paying only
 assumed indebtedness (§ 1014.251(b)(1)) has no tax "required by" § 1014.202, so
@@ -391,12 +399,15 @@ forecloses this; the chapter's own words do not. -/
 theorem ch1014_reading_matters_without_bonds :
     ∃ s : Setting, s.bondsIssued = false ∧
       (a1014_252_moOnly s && b1014_202 s) = true ∧ (a1014_252 s && b1014_202 s) = false :=
-  ⟨{ moRate := 60_00, debtRate := 30_00 }, by decide⟩
+  ⟨{ moRate := 60_00, assumedRate := 30_00 }, by decide⟩
 
-/-- Chapter 1013: a bond tax § 1013.202(b) allows can exceed the voters' limit. -/
+/-- Chapter 1013: a bond tax § 1013.202(b) allows can by itself exceed the
+voters' limit; on this file's reading of § 1013.252(a) it then fails there
+(`voterLimitCoversBondTax`). -/
 theorem voter_limit_can_bind_bond_tax :
-    ∃ s : Setting, s.bondsIssued = true ∧ b1013_202 s = true ∧ a1013_252 s = false :=
-  ⟨{ debtRate := 30_00, moRate := 20_00, voterLimit := 40_00, bondsIssued := true }, by decide⟩
+    ∃ s : Setting, s.bondsIssued = true ∧ b1013_202 s = true ∧ s.voterLimit < s.debtRate ∧
+      a1013_252 s = false :=
+  ⟨{ debtRate := 50_00, voterLimit := 40_00, bondsIssued := true }, by decide⟩
 
 /-! ### Worked cases -/
 
@@ -420,6 +431,20 @@ example : lawful1007 { moRate := 50_00, debtRate := 10_00, debtNeed := 15_00,
 -- Chapter 1013: 65 cents in all exceeds a 60-cent voters' limit (§ 1013.252(a)).
 example : lawful1013 { moRate := 45_00, debtRate := 20_00, debtNeed := 20_00,
                        voterLimit := 60_00, bondsIssued := true } = false := by decide
+-- Bonds needing 20 cents get only 10: the other 10 cents levied are for assumed
+-- debt and do not feed the sinking fund (§§ 1013.202(a), 1014.202(a)).
+example : lawful1013 { moRate := 40_00, debtRate := 10_00, assumedRate := 10_00,
+                       debtNeed := 20_00, bondsIssued := true } = false := by decide
+example : lawful1014 { moRate := 40_00, debtRate := 10_00, assumedRate := 10_00,
+                       debtNeed := 20_00, bondsIssued := true,
+                       consideredOtherIncome := true } = false := by decide
+-- The assumed-debt rate does count toward the 75 cents (§ 1014.202(b)): 75 passes, 80 fails.
+example : lawful1014 { moRate := 45_00, debtRate := 20_00, assumedRate := 10_00,
+                       debtNeed := 20_00, bondsIssued := true,
+                       consideredOtherIncome := true } = true := by decide
+example : lawful1014 { moRate := 50_00, debtRate := 20_00, assumedRate := 10_00,
+                       debtNeed := 20_00, bondsIssued := true,
+                       consideredOtherIncome := true } = false := by decide
 
 /-! ### Questions for case law: recorded, not decided. -/
 
@@ -440,7 +465,7 @@ def bondNeedAboveCap : OpenQuestion where
 def revenueBondTax1014 : OpenQuestion where
   sections := [(.SD, "1014.251"), (.SD, "1014.205")]
   question := "May a chapter 1014 district impose its tax to pay revenue bonds, given \
-    § 1014.251(b)(1) ('indebtedness issued') and § 1014.205(b) and (h)?"
+    § 1014.251(b)(1) ('indebtedness issued') and § 1014.205(h)?"
   assumed := "Yes, on the literal words of § 1014.251(b)(1) (`b1014_251`). This is the \
     weaker reading: § 1014.205, the specific provision, points the other way \
     (`b1014_251_specific`)."

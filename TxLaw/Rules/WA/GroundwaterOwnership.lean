@@ -92,6 +92,11 @@ structure Permit where
   ownsSurface : Bool
   askedAcreFeet : Nat
   grantedAcreFeet : Nat
+  /-- (b), (c): the applicant's standing under "a landowner, including a
+  landowner's lessees, heirs, or assigns", for one who holds the groundwater
+  without the surface; `.stranger` (the default) when nothing beyond
+  `ownsSurface` is found. -/
+  holder : Holder := .stranger
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -136,9 +141,10 @@ def s36_002b_1_1 : Version → Option Bool
 Spacing and tract size requirements ((d)(1)), production regulated under
 chapter 36 or a special law governing a district ((d)(2)) and the three named
 laws ((e)) are. A rule against conservation-program land is not saved from
-2005, when the section first forbade it (H.B. 2423 § 6 applies the change only
-to rules adopted, and permits issued or applications filed under such rules, on
-or after 1 September 2005; `d` here stands for the date of the rule). Before 2011 the section made the rights subject
+2005, when the section first forbade it; `d` here stands for the date of the
+rule. H.B. 2423 § 6 limits which rules the 2005 change reaches, with exceptions
+for one district that reach older rules (`hb2423Reaches`), which the version
+chosen by `d` does not show. Before 2011 the section made the rights subject
 to district rules and reached only "this code", so the special laws stood
 outside it. A limit with no statute behind it is saved by nothing here. -/
 def s36_002de : Version → Regulation → Bool
@@ -149,6 +155,28 @@ def s36_002de : Version → Regulation → Bool
   | _, .fortBend => true
   | v, .conservationLandDiscrimination => v == .v1995 || v == .v2001
   | _, .unauthorized => false
+
+/-- A matter H.B. 2423 (2005) may reach. -/
+structure ConservationMatter where
+  /-- The day the district adopted the rule: the rule itself, or the one a permit
+  was issued or an application filed under. -/
+  ruleAdopted : Day
+  /-- § 6(b): an application filed with the Hudspeth County Underground Water
+  Conservation District No. 1 that was pending on 1 September 2005, or a permit
+  decision of that district not final then. -/
+  hudspethUndecided : Bool := false
+  deriving DecidableEq, Repr
+
+/-- H.B. 2423 § 6: "(a) Except as provided by Section 5 and Subsection (b) of
+this section, the changes in law made by this Act apply only to a rule adopted
+... on or after the effective date of this Act or to a permit issued or an
+application filed pursuant to a rule adopted on or after the effective date",
+and "(b) ... apply to" the Hudspeth district's pending applications and
+non-final permit decisions. § 7: effective 1 September 2005. Not modelled: § 5,
+which also had that district amend, within 90 days, "any rule enacted before the
+effective date of this Act that is void" under amended § 36.101(a). -/
+def hb2423Reaches (m : ConservationMatter) : Bool :=
+  Version.v2005.since ≤ m.ruleAdopted || m.hudspethUndecided
 
 /-- § 36.002(d)(3): does the section require a district to give each owner a
 share proportional to acreage? No, from 2011. -/
@@ -171,12 +199,16 @@ def preservesOn (d : Day) (r : Regulation) : Option Bool := (versionOn d).map (s
 
 /-- Is the interest "property" by the text's own words, so that Tex. Const. art.
 I § 17(a) ("No person's property shall be taken ... without adequate
-compensation") speaks to it? `none` where the statute does not say what was
-owned: then only the common law can answer. Whether there **was** a taking is
-not asked. -/
+compensation") speaks to it? From 2011 (a) calls the landowner's ownership real
+property, and (b) and (c) give "the groundwater ownership and rights described
+by this section" to "a landowner, including a landowner's lessees, heirs, or
+assigns", so the surface owner and those three are within the words. `none`
+where the statute does not say: before 2011, and for anyone else, whose interest
+the section neither calls property nor says is not. Then only the common law can
+answer. Whether there **was** a taking is not asked. -/
 def protectedByTextOn (d : Day) (p : Permit) : Option Bool :=
   match statesInPlaceOn d with
-  | some true => some p.ownsSurface
+  | some true => if p.ownsSurface || p.holder != .stranger then some true else none
   | _ => none
 
 /-- Sections the dated rules account for. -/
@@ -219,6 +251,12 @@ example : preservesOn (date 2012 2 24) .edwardsAquiferAct = some true ∧
     preservesOn (date 2012 2 24) .unauthorized = some false ∧
     preservesOn (date 2004 1 1) .conservationLandDiscrimination = some true ∧
     preservesOn (date 2006 1 1) .conservationLandDiscrimination = some false := by decide
+-- § 6: a 2004 rule is outside the 2005 change, except on a Hudspeth County matter
+-- still undecided on 1 September 2005 (§ 5's order to that district to amend its
+-- void rules is not modelled).
+#guard !hb2423Reaches { ruleAdopted := date 2004 1 1 }
+#guard hb2423Reaches { ruleAdopted := date 2004 1 1, hudspethUndecided := true }
+#guard hb2423Reaches { ruleAdopted := date 2005 9 1 }
 /-- A surface owner allowed 14 of the 700 acre-feet asked for (Day's figures). -/
 def fourteenOfSevenHundred : Permit :=
   { ownsSurface := true, askedAcreFeet := 700, grantedAcreFeet := 14 }
@@ -227,6 +265,13 @@ def fourteenOfSevenHundred : Permit :=
 example : protectedByTextOn (date 2012 2 24) fourteenOfSevenHundred = some true := by decide
 -- On the day of a 1996 application the statute alone does not say.
 example : protectedByTextOn (date 1996 12 30) fourteenOfSevenHundred = none := by decide
+-- A city that took an assignment of the groundwater without the surface is
+-- within (b) and (c); of a stranger to the land the section says nothing.
+#guard protectedByTextOn (date 2012 2 24)
+  { ownsSurface := false, askedAcreFeet := 700, grantedAcreFeet := 14, holder := .assign }
+    == some true
+#guard protectedByTextOn (date 2012 2 24)
+  { ownsSurface := false, askedAcreFeet := 700, grantedAcreFeet := 14 } == none
 
 namespace CaseLaw
 

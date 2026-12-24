@@ -38,15 +38,33 @@ under § 46.04(a) is graded higher by § 46.02(e)(1) (second degree, five-year
 minimum) than the possession itself by § 46.04(e) (third degree), and (a-8)
 allows prosecution under both (`carrying_outranks_possession`).
 
-**Not modelled.** The culpable mental states (taken as met by `handgun`,
-`restrictedKnife`); what is a "premises", "watercraft", "intoxicated",
-"criminal street gang", "public place" or "plain view" (taken as facts; see
-(a-2), (a-3), § 71.01); the licence itself (Gov't Code ch. 411, subch. H);
-§ 46.02(a-8) beyond the remark that it allows prosecution under both laws;
-§ 46.04(d) (Family Code ch. 71 meanings); foreign-country convictions (§ 46.04(f)
-names only this state, another state and the United States); defenses and
-exceptions in § 46.15; enhancement under ch. 12. This is a reading aid, not
-legal advice.
+**Dates.** § 46.02 is modelled as H.B. 1927 (87th Leg., 2021) left it. Its § 22
+rewrote (a), (a-1) and (b) and added (a-5), (a-6), (a-7), (a-8) and (e); § 29
+put it in force on September 1, 2021; and by § 28 an offense committed before
+that day (any element of it) is governed by the former law. `offenses02` gives
+`none` for such a date. The tests of the single subsections of § 46.02 (`a`
+through `a7Sentence`) read the words above and do not look at its date.
+
+Two parts of § 46.04 are dated. (a-1) was added by H.B. 1927 § 24, so `a1Gang`
+is false before September 1, 2021 (§§ 28, 29). (f) and (g) were added by
+H.B. 2730 (81st Leg., 2009) § 11.24, for offenses committed on or after
+September 1, 2009 (§§ 11.30, 11.31); for an earlier possession `a1`, `a2` and so
+`barredA` and `offenses04` take "felony" from § 1.07(a) instead
+(`isFelonyBefore2009`, a choice). `isFelony` and `convictedFelon` take no date
+and read (f)–(g).
+
+**Not modelled.** § 46.02 before September 1, 2021. The other dates of § 46.04:
+(a) is read as S.B. 1067 (73rd Leg.) rewrote it for every date, though before
+September 1, 1994 former § 46.05 governed; (b) and (c) came after S.B. 1067, by
+acts not read here, and are applied to every date. The culpable mental
+states (taken as met by `handgun`, `restrictedKnife`); what is a "premises",
+"watercraft", "intoxicated", "criminal street gang", "public place" or "plain
+view" (taken as facts; see (a-2), (a-3), § 71.01); the licence itself (Gov't
+Code ch. 411, subch. H); § 46.02(a-8) beyond the remark that it allows
+prosecution under both laws; § 46.04(d) (Family Code ch. 71 meanings);
+foreign-country convictions (§ 46.04(f) names only this state, another state and
+the United States); defenses and exceptions in § 46.15; enhancement under
+ch. 12. This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.PE.UnlawfulCarryingWeapons
@@ -212,10 +230,31 @@ def g (o : PriorOffense) : Bool := !o.designatedAtPossession && !o.elementsAtPos
 /-- (f) "except as provided by Subsection (g)". -/
 def isFelony (o : PriorOffense) : Bool := f o && !g o
 
-/-- "A person who has been convicted of a felony". § 46.04(a) -/
+/-- "A person who has been convicted of a felony", by (f)–(g), whatever the date.
+`a1` and `a2` use `convictedFelonOn`, which differs before September 1, 2009.
+§ 46.04(a) -/
 def convictedFelon (p : Person) : Bool :=
   match p.conviction with
   | some o => isFelony o
+  | none => false
+
+/-- (f) and (g) reach "only ... an offense committed on or after the effective
+date" (H.B. 2730 § 11.30), September 1, 2009 (§ 11.31). -/
+def sinceFG : Nat := 20090901
+
+/-- A felony for a possession before `sinceFG`: "an offense so designated by law
+or punishable by death or confinement in a penitentiary" (§ 1.07(a)(23), as
+S.B. 1067 numbered it). **A choice:** both are judged when the prior offense was
+committed, so a later reduction does not lift the bar; (f)(2)'s matching of
+elements is not read back; and `penitentiaryYear` stands for penitentiary
+confinement. See `CaseLaw.felonyBefore2009`. -/
+def isFelonyBefore2009 (o : PriorOffense) : Bool :=
+  o.designatedWhenCommitted || o.penitentiaryYear
+
+/-- "Convicted of a felony", for a possession on `date`. -/
+def convictedFelonOn (date : Nat) (p : Person) : Bool :=
+  match p.conviction with
+  | some o => if date < sinceFG then isFelonyBefore2009 o else isFelony o
   | none => false
 
 /-! ### § 46.04: the windows -/
@@ -242,12 +281,12 @@ def within (e : WindowEnd) (t : Nat) : Bool :=
 /-- (a)(1): a felon possesses "after conviction and before the fifth anniversary"
 of the later release. -/
 def a1 (p : Person) (s : Scene) : Bool :=
-  convictedFelon p && within (later p.felonyConfinement p.felonySupervision) s.date
+  convictedFelonOn s.date p && within (later p.felonyConfinement p.felonySupervision) s.date
 
 /-- (a)(2): "after the period described by Subdivision (1), at any location other
 than the premises at which the person lives". -/
 def a2 (p : Person) (s : Scene) : Bool :=
-  convictedFelon p && !within (later p.felonyConfinement p.felonySupervision) s.date
+  convictedFelonOn s.date p && !within (later p.felonyConfinement p.felonySupervision) s.date
     && !s.whereLives
 
 /-- Barred under § 46.04(a). -/
@@ -266,12 +305,20 @@ def barredC (p : Person) : Bool :=
 /-- Possesses a firearm; a handgun is one (§ 46.01(5)). -/
 def possesses (s : Scene) : Bool := s.handgun || s.otherFirearm
 
-/-- § 46.04(a-1): a gang member carries a handgun in a motor vehicle or watercraft. -/
+/-- The effective date of H.B. 1927 (87th Leg.), § 29: "This Act takes effect
+September 1, 2021." -/
+def since02 : Nat := 20210901
+
+/-- § 46.04(a-1): a gang member carries a handgun in a motor vehicle or watercraft.
+Added by H.B. 1927 § 24: false for an offense before `since02` (§ 28). -/
 def a1Gang (p : Person) (s : Scene) : Bool :=
-  p.gangMember && s.handgun && (s.inAnyVehicle || s.insideOwnVehicle)
+  decide (since02 ≤ s.date) && p.gangMember && s.handgun &&
+    (s.inAnyVehicle || s.insideOwnVehicle)
 
 /-- § 46.04(e): "(a) is a felony of the third degree. ... (a-1), (b), or (c) is a
-Class A misdemeanor." Offenses committed, with their grades. -/
+Class A misdemeanor." Offenses committed, with their grades. (a-1) and the
+meaning of "felony" follow the date of the possession (`a1Gang`,
+`convictedFelonOn`); (a), (b) and (c) do not (see "Not modelled"). -/
 def offenses04 (p : Person) (s : Scene) : List Grade :=
   (if possesses s && barredA p s then [.third] else []) ++
   (if a1Gang p s then [.classA] else []) ++
@@ -370,24 +417,67 @@ both apply, (e)(1) governs (the higher). See `e_gives_two_grades`,
 def a7Sentence (p : Person) (s : Scene) : Sentence :=
   if barredA p s then { grade := .second, minYears := some 5 } else { grade := .third }
 
-/-- § 46.02(b), (d): (a-4) is Class C; the rest but (a-7) are Class A. -/
-def offenses02 (p : Person) (s : Scene) : List Sentence :=
-  (if a p s then [{ grade := .classA }] else []) ++
-  (if a_1 p s then [{ grade := .classA }] else []) ++
-  (if a_4 p s then [{ grade := .classC }] else []) ++
-  (if a_5 s then [{ grade := .classA }] else []) ++
-  (if a_6 s then [{ grade := .classA }] else []) ++
-  (if a_7 p s then [a7Sentence p s] else [])
+/-- The § 46.02 offenses, with their sentences. § 46.02(b), (d): (a-4) is Class
+C; the rest but (a-7) are Class A. `none` for an offense before `since02`: "An
+offense committed before the effective date of this Act is governed by the law in
+effect on the date the offense was committed" (H.B. 1927 § 28), and that law is
+not modelled. `some []` means no offense under § 46.02. -/
+def offenses02 (p : Person) (s : Scene) : Option (List Sentence) :=
+  if s.date < since02 then none else some (
+    (if a p s then [{ grade := .classA }] else []) ++
+    (if a_1 p s then [{ grade := .classA }] else []) ++
+    (if a_4 p s then [{ grade := .classC }] else []) ++
+    (if a_5 s then [{ grade := .classA }] else []) ++
+    (if a_6 s then [{ grade := .classA }] else []) ++
+    (if a_7 p s then [a7Sentence p s] else []))
 
 /-! ## 3. Statements and proofs -/
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
-  [(.PE, "46.02"), (.PE, "46.04"), (.PE, "46.01"), (.PE, "22.01"), (.PE, "22.05"),
+  [(.PE, "46.02"), (.PE, "46.04"), (.PE, "46.01"), (.PE, "1.07"), (.PE, "22.01"), (.PE, "22.05"),
    (.PE, "22.07"), (.PE, "42.01"), (.PE, "2.02"), (.PE, "12.33"), (.PE, "12.34"),
    (.PE, "1.05"), (.PE, "1.06"), (.GV, "311.014")]
 
 #guard citesExist cites
+
+/-! ### The date of § 46.02 -/
+
+/-- No answer on § 46.02 for an offense before September 1, 2021. -/
+theorem no_answer_before_2021 (p : Person) (s : Scene) (h : s.date < since02) :
+    offenses02 p s = none := by simp [offenses02, h]
+
+/-- A felon carrying a handgun in 2019 gets no answer, not (e)(1)'s second degree
+felony; the same facts on September 1, 2021 are that felony. -/
+example :
+    let p : Person := { conviction := some .texas, felonyConfinement := .on 20180101 }
+    offenses02 p { date := 20190601, handgun := true } = none ∧
+    offenses02 p { date := 20210831, handgun := true } = none ∧
+    offenses02 p { date := 20210901, handgun := true } =
+      some [{ grade := .second, minYears := some 5 }] := by decide
+
+/-! ### The dates of § 46.04 -/
+
+/-- From September 1, 2009, "felony" for a possession is what (f) and (g) say. -/
+theorem convictedFelonOn_since_2009 (p : Person) (d : Nat) (h : sinceFG ≤ d) :
+    convictedFelonOn d p = convictedFelon p := by
+  have : ¬ d < sinceFG := Nat.not_lt.mpr h
+  simp only [convictedFelonOn, convictedFelon, this, ite_false]
+
+/-- A prior that was a felony when committed and is one no longer: a firearm away
+from home is a third degree felony on August 31, 2009, and no offense the next
+day, under (g). -/
+example :
+    let p : Person := { conviction := some { designatedWhenCommitted := true } }
+    offenses04 p { date := 20090831, otherFirearm := true } = [.third] ∧
+    offenses04 p { date := 20090901, otherFirearm := true } = [] := by decide
+
+/-- No offense under (a-1) before September 1, 2021. -/
+example :
+    let p : Person := { gangMember := true }
+    offenses04 p { date := 20210831, handgun := true, inAnyVehicle := true } = [] ∧
+    offenses04 p { date := 20210901, handgun := true, inAnyVehicle := true } = [.classA] := by
+  decide
 
 /-! ### The windows of § 46.04 -/
 
@@ -417,7 +507,7 @@ theorem later_release_extends (c c' t : Nat) (r : Release) (h : c ≤ c')
 /-- After conviction, a felon is barred from possessing a firearm anywhere other
 than where the person lives, on every date: (a)(1) or (a)(2) always applies. -/
 theorem felon_always_barred_away_from_home (p : Person) (s : Scene)
-    (hf : convictedFelon p = true) (hh : s.whereLives = false) : barredA p s = true := by
+    (hf : convictedFelonOn s.date p = true) (hh : s.whereLives = false) : barredA p s = true := by
   simp only [barredA, a1, a2, hf, hh]
   cases within (later p.felonyConfinement p.felonySupervision) s.date <;> rfl
 
@@ -443,7 +533,7 @@ theorem leap_day_choice :
 
 /-- Within the five years, home is no refuge: (a)(1) has no location limit. -/
 theorem within_five_years_home_too (p : Person) (s : Scene) (d : Nat)
-    (hf : convictedFelon p = true)
+    (hf : convictedFelonOn s.date p = true)
     (hc : p.felonyConfinement = .on d) (hs : p.felonySupervision = .none)
     (ht : s.date < fifth d) : barredA p s = true := by
   simp [barredA, a1, hf, hc, hs, later, within, ht]
@@ -515,8 +605,8 @@ def assaulter : Person :=
 conduct is a second degree felony with a five-year minimum for the felon, a
 third degree felony for the family-violence assaulter. -/
 theorem a7_grade_depends_on_46_04 :
-    offenses02 felon sidewalk = [{ grade := .second, minYears := some 5 }] ∧
-    offenses02 assaulter sidewalk = [{ grade := .third }] := by decide
+    offenses02 felon sidewalk = some [{ grade := .second, minYears := some 5 }] ∧
+    offenses02 assaulter sidewalk = some [{ grade := .third }] := by decide
 
 /-- **(e) gives two grades for one set of facts.** A felon also under § 46.04(b)
 (family-violence assault, still on community supervision) carrying a handgun
@@ -540,8 +630,8 @@ theorem carrying_outranks_possession :
 sidewalk it is (a-7), second degree. § 46.04(a) is third degree in both places. -/
 theorem stepping_out_of_the_car :
     offenses02 felon { sidewalk with insideOwnVehicle := true, inAnyVehicle := true } =
-      [{ grade := .classA }] ∧
-    offenses02 felon sidewalk = [{ grade := .second, minYears := some 5 }] ∧
+      some [{ grade := .classA }] ∧
+    offenses02 felon sidewalk = some [{ grade := .second, minYears := some 5 }] ∧
     offenses04 felon { sidewalk with insideOwnVehicle := true, inAnyVehicle := true } = [.third] := by
   decide
 
@@ -574,14 +664,15 @@ example : inLookback 20250601 20200601 = true ∧ inLookback 20250601 20200531 =
 commits no offense under (a-4) (under 18 only); with a handgun, (a) (under 21). -/
 theorem two_age_lines :
     let p : Person := { age := 19 }
-    offenses02 p { date := 20250601, restrictedKnife := true } = [] ∧
-    offenses02 p { date := 20250601, handgun := true } = [{ grade := .classA }] := by decide
+    offenses02 p { date := 20250601, restrictedKnife := true } = some [] ∧
+    offenses02 p { date := 20250601, handgun := true } = some [{ grade := .classA }] := by decide
 
 /-- (a-4) is a Class C misdemeanor; a parent's direct supervision takes it away. -/
 example :
     let p : Person := { age := 16 }
-    offenses02 p { date := 20250601, restrictedKnife := true } = [{ grade := .classC }] ∧
-    offenses02 p { date := 20250601, restrictedKnife := true, parentSupervision := true } = [] := by
+    offenses02 p { date := 20250601, restrictedKnife := true } = some [{ grade := .classC }] ∧
+    offenses02 p { date := 20250601, restrictedKnife := true, parentSupervision := true } =
+      some [] := by
   decide
 
 /-! ### § 46.02(a-1)(1): the holster clause -/
@@ -655,6 +746,17 @@ def leapDayAnniversary : OpenQuestion where
   assumed := "After February 28 and before March 1 (`fifth`: the date number plus 5_00_00), so \
     February 28 is still before the anniversary."
 
+/-- `isFelonyBefore2009`, and so `a1`, `a2` and `offenses04` for a possession
+before September 1, 2009, depend on this. -/
+def felonyBefore2009 : OpenQuestion where
+  sections := [(.PE, "46.04"), (.PE, "1.07")]
+  question := "For a firearm possessed before September 1, 2009, before § 46.04(f) and (g), \
+    which prior offenses made a person 'convicted of a felony': is it judged when the prior was \
+    committed or when the firearm was possessed, and does an out-of-state offense count for \
+    having the elements of a Texas felony?"
+  assumed := "Judged when committed, by § 1.07(a)(23): designated a felony, or punishable in a \
+    penitentiary; matching elements alone do not count (`isFelonyBefore2009`)."
+
 /-- `a11`, and so `a_1`, depend on this (`holster_readings_differ`). -/
 def holsterReading : OpenQuestion where
   sections := [(.PE, "46.02")]
@@ -674,6 +776,7 @@ theorem lookbackBoundary_settled : Settled lookbackBoundary := sorry
 theorem leapDayAnniversary_settled : Settled leapDayAnniversary := sorry
 theorem holsterReading_settled : Settled holsterReading := sorry
 theorem a7TwoBars_settled : Settled a7TwoBars := sorry
+theorem felonyBefore2009_settled : Settled felonyBefore2009 := sorry
 
 end CaseLaw
 

@@ -1,7 +1,7 @@
 import TxLaw.Rules.Core
 
 /-!
-# Parks and Wildlife Code §§ 76.006, 76.007, 76.017, 76.018: private oyster bed locations
+# Parks and Wildlife Code §§ 76.006, 76.007, 76.017, 76.018, 76.022(b): private oyster bed locations
 
 Written from the official text (current through 2025). Modelled, clause by
 clause: who may apply for a certificate of location and the application fee
@@ -14,6 +14,11 @@ days (§ 76.017(b)–(d)); the 15-year term and the $200 renewal fee
 (§ 76.018(a), (b)(2)); and, because § 76.017(c)–(d) name it, the $200 sale or
 transfer fee of § 76.019(1).
 
+None of §§ 76.006, 76.007, 76.017, 76.018 and 76.019 applies to the program of
+certificates of location "for the restoration of natural oyster beds"
+(§ 76.022(a)–(b)). `mayTakeLocation` and `RentYear` take that as a fact; every
+other definition here speaks only of certificates outside that program.
+
 Days are counted under the Code Construction Act, which § 1.002 applies to this
 code: "the first day is excluded and the last day is included", and a period
 whose last day is a Saturday, Sunday or legal holiday runs to the next day that
@@ -21,17 +26,18 @@ is none of these (Gov't Code § 311.014(a)–(b)). Which days are closed is an
 input (`Closed`); this file does not decide which days are legal holidays.
 
 Theorems: a location may be 100 acres but not 101; a person holding 300 acres
-cannot take another location of any size; more than 200 acres needs at least
-three locations; if a principal's acreage counted as the agent's own "control",
-the agent proviso could never apply to the agency it describes; the proviso
-never lets an agent take more for himself; the rent is never below $6 an acre
-and grows with acreage; for whole-acre locations at the statutory rate a late
-year costs exactly $6.60 an acre; an unpaid fee never ends the lease on or
-before day 90 after the due date; March 1 plus 90 days is May 30 in leap and
-common years alike; in 2026 that day is a Saturday and the period runs to
-Monday, June 1; and in 2026, whether rent paid on Monday, March 2 owes a
-penalty, and with it whether the lease can end, turns on whether the due date
-is carried past Sunday, March 1.
+cannot take another location of any size outside the restoration program; a
+person over that cap may act as agent only for principals holding 300 acres or
+less in the aggregate; more than 200 acres needs at least three locations; if a principal's acreage counted as
+the agent's own "control", the agent proviso could never apply to the agency it
+describes; the proviso never lets an agent take more for himself; the rent is
+never below $6 an acre and grows with acreage; for whole-acre locations at the
+statutory rate a late year costs exactly $6.60 an acre; an unpaid fee never
+ends the lease on or before day 90 after the due date; March 1 plus 90 days is
+May 30 in leap and common years alike; in 2026 that day is a Saturday and the
+period runs to Monday, June 1; and in 2026, whether rent paid on Monday, March
+2 owes a penalty, and with it whether the lease can end, turns on whether the
+due date is carried past Sunday, March 1.
 
 Recorded choices, marked **A choice:** below and listed in `CaseLaw`: a fee due
 "by March 1" is not carried past a weekend or holiday (§ 311.014(b) speaks of
@@ -40,16 +46,21 @@ run from the due date of the fee it is charged on (§ 76.017(d) gives the
 penalty no due date of its own; `penalty_due_date_matters`); a commission
 figure that is not greater than $6 an acre does not displace the $6 rate
 (`a17_rent`); the proviso's "300 acres of land" is the same measure as the
-first sentence's (`b7_mayActAsAgent`); and 10 percent of an amount that is not
-a whole number of cents is rounded down to the cent (`c17_lateFee`).
+first sentence's (`b7_withinCap`); the proviso bars an agent over 300 acres
+only for principals holding more than 300 (`b7_mayActAsAgent`); acreage under a
+restoration certificate does not count toward a person's 300 acres or his
+principals' aggregate (`Holder`); and 10
+percent of an amount that is not a whole number of cents is rounded down to the
+cent (`c17_lateFee`).
 
-Not modelled: the contents of the application and the survey (§§ 76.006(b),
-76.009); the commission's renewal and auction procedures beyond the $200 fee
-(§ 76.018(b)(1), (3)–(4), (c)); fractional acres (acreage is in whole acres,
-though a surveyed location under § 76.009 need not be);
-partial payment; whether a given day is a legal holiday; who is a "person" or
-what "control" means beyond the agent proviso. This is a reading aid, not legal
-advice.
+Not modelled: the restoration program's own fees, approval, lease terms, areas
+and siting, which commission rules may set (§ 76.022(c)–(d)); the contents of the
+application and the survey (§§ 76.006(b), 76.009); the commission's renewal and
+auction procedures beyond the $200 fee (§ 76.018(b)(1), (3)–(4), (c));
+fractional acres (acreage is in whole acres, though a surveyed location under
+§ 76.009 need not be); partial payment; whether a given day is a legal holiday;
+who is a "person" or what "control" means beyond the agent proviso. This is a
+reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.PW.OysterLocationLeases
@@ -72,10 +83,14 @@ inductive Applicant where
 /-- A person's acreage, for § 76.007(b). -/
 structure Holder where
   /-- Acres of land covered by water that the person owns, leases, or controls
-  "under certificates of location", in the person's own right. (b), first sentence -/
+  "under certificates of location", in the person's own right. (b), first sentence.
+  **A choice:** acreage under a restoration certificate is left out, because
+  § 76.022(b) says § 76.007 does not apply to that program; see
+  `CaseLaw.restorationAcreage`. -/
   ownAcres : Nat := 0
   /-- The aggregate acreage of the persons for whom this person acts as agent.
-  (b), second sentence -/
+  (b), second sentence. **A choice:** counted as `ownAcres` is, so restoration
+  acreage is left out; see `CaseLaw.restorationAcreage`. -/
   principalsAcres : Nat := 0
   deriving DecidableEq, Repr
 
@@ -114,6 +129,9 @@ structure RentYear where
   rentPaid : Option Day := none
   /-- The day the late penalty was paid, if it was. § 76.017(d) -/
   penaltyPaid : Option Day := none
+  /-- The certificate is one issued under the program "for the restoration of
+  natural oyster beds", to which § 76.017 does not apply. § 76.022(a)–(b) -/
+  restoration : Bool := false
   deriving DecidableEq, Repr
 
 /-- March 1, the rental due date of § 76.017(b). -/
@@ -145,24 +163,33 @@ def b7_withinCap (h : Holder) : Bool := h.ownAcres ≤ 300
 
 /-- § 76.007(b), second sentence: "A person who does not own, lease, or control
 more than 300 acres of land may act as an agent for persons who, in the
-aggregate, own, lease, or control more than 300 acres". The principals'
-aggregate does not enter the test, so this coincides with `b7_withinCap`.
+aggregate, own, lease, or control more than 300 acres". The sentence is a
+permission about one agency, for principals whose aggregate is over 300 acres.
+**A choice:** for that agency its condition is read to bar, by implication, an
+agent who himself holds more than 300 acres. For principals holding 300 acres or
+less in the aggregate the sentence says nothing, and the agency is not barred,
+whatever the agent holds (his own excess is still outside the first sentence,
+`b7_withinCap`). See `CaseLaw.overCapAgent`.
 **A choice:** the proviso's condition says "300 acres of land", without the
 first sentence's "covered by water under certificates of location". It is read
 as the same measure, because the proviso qualifies the cap the first sentence
 sets; read literally it could count dry land, which nothing else in the section
 concerns. See `CaseLaw.provisoAcreage`. -/
-def b7_mayActAsAgent (h : Holder) : Bool := b7_withinCap h
+def b7_mayActAsAgent (h : Holder) : Bool := h.principalsAcres ≤ 300 || b7_withinCap h
 
 /-- The proviso's condition under the other reading of "control": an agent
 controls what his principals hold, so it counts toward his own 300 acres. Used
 only to show that this reading leaves the proviso nothing to apply to. -/
 def b7_mayActAsAgentCounting (h : Holder) : Bool := h.ownAcres + h.principalsAcres ≤ 300
 
-/-- May this person be issued a new location of `acres`? (a) for the location,
-(b) for the person's holdings after it. -/
-def mayTakeLocation (h : Holder) (acres : Nat) : Bool :=
-  a7_mayIssue acres && b7_withinCap { h with ownAcres := h.ownAcres + acres }
+/-- May this person be issued a new location of `acres`, so far as § 76.007 goes?
+(a) for the location, (b) for the person's holdings after it. `restoration`: the
+certificate applied for is under the § 76.022 program, to which "Sections ...
+76.007 ... do not apply" (§ 76.022(b)), so neither cap stands in the way; limits
+the commission's rules under § 76.022(c) may set are not modelled. -/
+def mayTakeLocation (h : Holder) (acres : Nat) (restoration : Bool := false) : Bool :=
+  restoration ||
+    (a7_mayIssue acres && b7_withinCap { h with ownAcres := h.ownAcres + acres })
 
 /-- § 76.017(a): "$6 per acre of location per year", or, "in lieu of that
 payment", a "greater amount" the commission sets. The commission's figure is
@@ -178,13 +205,15 @@ See `CaseLaw.lowerCommissionFigure`. -/
 def a17_rent (acres : Nat) (commission : Option Cents) : Cents :=
   max (6_00 * acres) (commission.getD 0)
 
-/-- § 76.017(b): rent is due "annually by March 1"; it is late if not paid by
-the due day. **A choice:** the due day is not carried past a weekend or holiday;
-Gov't Code § 311.014(b) extends "the last day of any period", and "by March 1"
-is a date, not a period. See `march1_2026_two_answers`. -/
-def b17_late (due : Day) (paid : Option Day) : Bool :=
+/-- § 76.017(b)–(c): rent is due "annually by March 1", and a fee is "not paid
+when due" if it was paid after the due day or, still unpaid, once `today` is
+past that day. A fee not yet due is not late. **A choice:** the due day is not
+carried past a weekend or holiday; Gov't Code § 311.014(b) extends "the last
+day of any period", and "by March 1" is a date, not a period. See
+`march1_2026_two_answers`. -/
+def b17_late (due : Day) (paid : Option Day) (today : Day) : Bool :=
   match paid with
-  | none => true
+  | none => due < today
   | some p => due < p
 
 /-- § 76.017(c) reaches "any rental, transfer, sale, or renewal fee"; the late
@@ -208,11 +237,13 @@ def c17_lateFee (k : FeeKind) (amount : Cents) : Cents :=
 def c17_owed (k : FeeKind) (amount : Cents) (late : Bool) : Cents :=
   amount + (if late then c17_lateFee k amount else 0)
 
-/-- The rent and penalty owed for the year in `y`: the § 76.017(a) rent for its
-acreage and any commission figure, plus the (c) penalty if it was not paid by
-the due date of (b). -/
-def rentOwed (y : RentYear) : Cents :=
-  c17_owed .rental (a17_rent y.acres y.commissionRent) (b17_late y.due y.rentPaid)
+/-- What § 76.017 charges for the year in `y`, as of `today`: the (a) rent for its
+acreage and any commission figure, plus the (c) penalty if it was "not paid when
+due" (`b17_late`). Nothing on a restoration certificate (§ 76.022(b)): `0` there
+says § 76.017 charges nothing, not that the rules under § 76.022(c) set no fee. -/
+def rentOwed (y : RentYear) (today : Day) : Cents :=
+  if y.restoration then 0
+  else c17_owed .rental (a17_rent y.acres y.commissionRent) (b17_late y.due y.rentPaid today)
 
 /-- § 76.017(d) "within 90 days of the due date", counted under § 311.014:
 the due date is excluded, day 90 is included, and a closed last day carries
@@ -229,10 +260,13 @@ def d17_unpaidPast (closed : Closed) (due : Day) (paid : Option Day) (today : Da
     | some p => d17_lastDay closed due < p
 
 /-- § 76.017(d) for one year's rent, with the late penalty's own due date given
-as `penaltyDue`. The text names the penalty in (d) but never says when it is due. -/
+as `penaltyDue`. The text names the penalty in (d) but never says when it is due.
+§ 76.017 does not apply to a restoration certificate (§ 76.022(b)). -/
 def d17_terminatedWith (closed : Closed) (y : RentYear) (penaltyDue today : Day) : Bool :=
-  d17_unpaidPast closed y.due y.rentPaid today ||
-    (b17_late y.due y.rentPaid && d17_unpaidPast closed penaltyDue y.penaltyPaid today)
+  !y.restoration &&
+    (d17_unpaidPast closed y.due y.rentPaid today ||
+      (b17_late y.due y.rentPaid today &&
+        d17_unpaidPast closed penaltyDue y.penaltyPaid today))
 
 /-- § 76.017(d) for one year's rent. **A choice:** the late penalty's 90 days
 run from the due date of the rent it is charged on. See `penalty_due_date_matters`. -/
@@ -254,7 +288,8 @@ def s19_transferFee (inherited : Bool) : Cents := if inherited then 0 else 200_0
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.PW, "76.006"), (.PW, "76.007"), (.PW, "76.008"), (.PW, "76.009"), (.PW, "76.017"),
-   (.PW, "76.018"), (.PW, "76.019"), (.PW, "1.002"), (.GV, "311.014"), (.GV, "662.003")]
+   (.PW, "76.018"), (.PW, "76.019"), (.PW, "76.022"), (.PW, "1.002"), (.GV, "311.014"),
+   (.GV, "662.003")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -274,7 +309,8 @@ theorem application_fee_floor (c : Option Cents) :
 theorem location_cap_edge : a7_mayIssue 100 = true ∧ a7_mayIssue 101 = false := by decide
 
 /-- A person who already holds 300 acres cannot take another location of any
-size, however small. § 76.007(b). -/
+size, however small, outside the § 76.022 restoration program (`restoration`
+left at `false`). §§ 76.007(b), 76.022(b). -/
 theorem full_holder_cannot_take_more (h : Holder) (acres : Nat)
     (hfull : 300 ≤ h.ownAcres) (hpos : 1 ≤ acres) : mayTakeLocation h acres = false := by
   simp [mayTakeLocation, a7_mayIssue, b7_withinCap]
@@ -310,7 +346,8 @@ does not himself "control more than 300 acres". If the principals' acreage
 counted as his control, no agent in the case the proviso describes could ever
 meet its condition. Read with own acreage only, the proviso does apply to such
 an agent (here one with nothing of his own, acting for 1,000 acres). This is
-why `b7_withinCap` and `b7_mayActAsAgent` count own acreage only. -/
+why neither `b7_withinCap` nor `b7_mayActAsAgent` counts a principal's acreage
+as the agent's own. -/
 theorem counting_agency_empties_proviso :
     (∀ h : Holder, 300 < h.principalsAcres → b7_mayActAsAgentCounting h = false) ∧
     (∃ h : Holder, 300 < h.principalsAcres ∧ b7_mayActAsAgent h = true) := by
@@ -325,10 +362,21 @@ theorem agent_gets_no_extra_acres :
     b7_mayActAsAgent { ownAcres := 300, principalsAcres := 1_000 } = true ∧
     mayTakeLocation { ownAcres := 300, principalsAcres := 1_000 } 1 = false := by decide
 
-/-- Nor does the proviso protect a person over the cap: one holding 301 acres
-of his own may not act as agent at all. -/
-theorem over_cap_cannot_be_agent :
-    b7_mayActAsAgent { ownAcres := 301, principalsAcres := 0 } = false := by decide
+/-- Nor does the proviso protect a person over the cap: one holding more than
+300 acres of his own may act as agent only for principals who in the aggregate
+hold 300 acres or less, an agency the proviso does not speak of. -/
+theorem over_cap_agent_only_for_small_principals (h : Holder) (hover : 300 < h.ownAcres) :
+    b7_mayActAsAgent h = true ↔ h.principalsAcres ≤ 300 := by
+  simp [b7_mayActAsAgent, b7_withinCap]
+  omega
+
+-- 301 acres of one's own: agency for principals holding 100 or 300 is not barred; 301 is.
+example : b7_mayActAsAgent { ownAcres := 301, principalsAcres := 100 } = true := by decide
+example : b7_mayActAsAgent { ownAcres := 301, principalsAcres := 300 } = true := by decide
+example : b7_mayActAsAgent { ownAcres := 301, principalsAcres := 301 } = false := by decide
+-- A 150-acre restoration certificate: neither cap of § 76.007 applies.
+example : mayTakeLocation { ownAcres := 300 } 150 (restoration := true) = true := by decide
+example : mayTakeLocation {} 150 = false := by decide
 
 /-! ### Rent and the late penalty -/
 
@@ -372,14 +420,20 @@ example : a17_rent 300 none = 1_800_00 := by decide
 -- A commission figure of $500 for a 100-acre location is not "greater", so $600 stands.
 example : a17_rent 100 (some 500_00) = 600_00 := by decide
 -- A 10-acre location, rent paid on March 2 against the March 1 due date: $66.
-example : rentOwed { year := 2026, acres := 10, rentPaid := some (date 2026 3 2) } = 66_00 := by
-  decide
+example : rentOwed { year := 2026, acres := 10, rentPaid := some (date 2026 3 2) }
+    (date 2026 3 2) = 66_00 := by decide
 -- The same, paid on the due date: $60.
-example : rentOwed { year := 2026, acres := 10, rentPaid := some (date 2026 3 1) } = 60_00 := by
-  decide
--- A commission figure of $1,000 for that location, paid late: $1,100.
-example : rentOwed { year := 2026, acres := 10, commissionRent := some 1_000_00,
-                     rentPaid := none } = 1_100_00 := by
+example : rentOwed { year := 2026, acres := 10, rentPaid := some (date 2026 3 1) }
+    (date 2026 3 2) = 60_00 := by decide
+-- The 2027 rent, unpaid: $60 while not yet due, $66 once March 1, 2027 has passed.
+example : rentOwed { year := 2027, acres := 10 } (date 2026 12 23) = 60_00 := by decide
+example : rentOwed { year := 2027, acres := 10 } (date 2027 3 1) = 60_00 := by decide
+example : rentOwed { year := 2027, acres := 10 } (date 2027 3 2) = 66_00 := by decide
+-- A commission figure of $1,000 for that location, unpaid after the due date: $1,100.
+example : rentOwed { year := 2026, acres := 10, commissionRent := some 1_000_00 }
+    (date 2026 3 2) = 1_100_00 := by decide
+-- A restoration certificate: § 76.017 charges nothing.
+example : rentOwed { year := 2026, acres := 10, restoration := true } (date 2026 6 2) = 0 := by
   decide
 -- The $200 renewal fee paid late is $220; a sale or transfer, the same; an inheritance, nothing.
 example : c17_owed .renewal b2_18_renewalFee true = 220_00 := by decide
@@ -460,12 +514,12 @@ theorem march1_2026_two_answers :
     (march1 2026).rollPast closed2026 = date 2026 3 3 ∧
     (march1 2026).rollPast isWeekend = date 2026 3 2 ∧
     -- literal reading: late, penalty owed, and the unpaid penalty ends the lease
-    b17_late (march1 2026) paid = true ∧
+    b17_late (march1 2026) paid (date 2026 6 2) = true ∧
     d17_terminated closed2026 { year := 2026, acres := 10, rentPaid := paid }
       (date 2026 6 2) = true ∧
     -- extended reading (either calendar): on time, and the lease stands
-    b17_late ((march1 2026).rollPast closed2026) paid = false ∧
-    b17_late ((march1 2026).rollPast isWeekend) paid = false ∧
+    b17_late ((march1 2026).rollPast closed2026) paid (date 2026 6 2) = false ∧
+    b17_late ((march1 2026).rollPast isWeekend) paid (date 2026 6 2) = false ∧
     d17_terminatedWith closed2026
       { year := 2026, acres := 10, due := date 2026 3 3, rentPaid := paid } (date 2026 3 3)
       (date 2026 6 2) = false ∧
@@ -493,6 +547,16 @@ theorem on_time_rent_never_terminates (closed : Closed) (y : RentYear) (p today 
   simp only [Day.le_def, Day.lt_def, Day.plus] at *
   simp
   omega
+
+/-- A certificate under the § 76.022 restoration program is outside § 76.017:
+nothing is charged under it, and no failure to pay ends the lease under (d). -/
+theorem restoration_outside_76_017 (closed : Closed) (y : RentYear) (penaltyDue today : Day)
+    (h : y.restoration = true) :
+    rentOwed y today = 0 ∧ d17_terminatedWith closed y penaltyDue today = false := by
+  simp [rentOwed, d17_terminatedWith, h]
+
+example : d17_terminated closed2026 { year := 2026, acres := 10, restoration := true }
+    (date 2026 6 2) = false := by decide
 
 /-! ### Questions for case law
 
@@ -534,19 +598,41 @@ def lowerCommissionFigure : OpenQuestion where
     location, does it govern that location?"
   assumed := "No: the $6 rate stands for that location (`a17_rent` takes the greater of the two)."
 
-/-- `b7_mayActAsAgent` and `agent_gets_no_extra_acres` depend on this. -/
+/-- `b7_withinCap`, `b7_mayActAsAgent` and `agent_gets_no_extra_acres` depend on this. -/
 def provisoAcreage : OpenQuestion where
   sections := [(.PW, "76.007")]
   question := "The proviso of § 76.007(b) admits an agent who does not hold 'more than 300 acres \
     of land', without the first sentence's 'covered by water under certificates of location'. \
     Is it the same measure as the first sentence's?"
-  assumed := "Yes: own acreage under certificates of location (`b7_mayActAsAgent` is `b7_withinCap`)."
+  assumed := "Yes: own acreage under certificates of location (`b7_mayActAsAgent` uses \
+    `b7_withinCap`)."
+
+/-- `b7_mayActAsAgent` and `over_cap_agent_only_for_small_principals` depend on this. -/
+def overCapAgent : OpenQuestion where
+  sections := [(.PW, "76.007")]
+  question := "§ 76.007(b) says a person not over 300 acres 'may act as an agent' for persons \
+    who in the aggregate hold more than 300. May a person who holds more than 300 acres act as \
+    agent for those persons, or for persons who in the aggregate hold 300 acres or less?"
+  assumed := "Not for principals over 300 (by implication from the proviso's condition); yes, so \
+    far as this section goes, for principals at 300 or less (`b7_mayActAsAgent`)."
+
+/-- `Holder.ownAcres`, `Holder.principalsAcres`, `mayTakeLocation` and
+`b7_mayActAsAgent` depend on this. -/
+def restorationAcreage : OpenQuestion where
+  sections := [(.PW, "76.007"), (.PW, "76.022")]
+  question := "Does acreage a person holds under a restoration certificate of location \
+    (§ 76.022) count toward the 300 acres of § 76.007(b) when he applies for, or holds, other \
+    certificates, or toward the aggregate of the persons for whom an agent acts?"
+  assumed := "No: § 76.022(b) takes that program outside § 76.007 (`Holder.ownAcres` and \
+    `Holder.principalsAcres` leave the acreage out)."
 
 theorem march1OnClosedDay_settled : Settled march1OnClosedDay := sorry
 theorem latePenaltyDueDate_settled : Settled latePenaltyDueDate := sorry
 theorem lateFeeRounding_settled : Settled lateFeeRounding := sorry
 theorem lowerCommissionFigure_settled : Settled lowerCommissionFigure := sorry
 theorem provisoAcreage_settled : Settled provisoAcreage := sorry
+theorem overCapAgent_settled : Settled overCapAgent := sorry
+theorem restorationAcreage_settled : Settled restorationAcreage := sorry
 
 end CaseLaw
 

@@ -41,9 +41,12 @@ Not modelled: characterization and accrual (including the discovery rule and
 § 16.0031); recovery of real property (Subchapter B, § 16.022); express
 periods outside §§ 16.002–16.004, 16.010 and 16.0045; a disability that never
 ends; § 16.0045(d); what else a borrower claims on an invalid homestead lien
-(forfeiture, damages); death, absence and the other rules of Subchapter D;
-§ 16.072 and Gov't Code § 311.014(b), which move a last day that falls on a
-weekend or holiday. This is a reading aid, not legal advice.
+(forfeiture, damages); death, absence and the other rules of Subchapter D
+except § 16.072; which days are holidays and which days the county offices are
+closed (both inputs). § 16.072, which extends a period whose last day is a
+Saturday, Sunday, or holiday, is applied by `lastDayOn` and `timely`; `lastDay`
+is the day the period ends before that extension. This is a reading aid, not
+legal advice.
 -/
 
 namespace TxLaw.Rules.CP.CivilLimitations
@@ -349,7 +352,8 @@ def runsFrom (start : Day) (ds : List Disability) : Day :=
 /-- The day the cause of action accrues (`Facts.accrues`, else `start`). -/
 def Facts.accrual (f : Facts) : Day := f.accrues.getD f.start
 
-/-- The last day to bring suit, where this file gives a period. "Not later
+/-- The last day of the limitations period, where this file gives a period,
+before § 16.072 extends it (`lastDayOn` applies that). "Not later
 than" includes the day itself. § 16.001(b) is applied to every period here:
 its words are "a limitations period", without limit. It sits in Subchapter A
 and the residual period in Subchapter C, but "for the purposes of this
@@ -363,12 +367,29 @@ def lastDay (f : Facts) : Option Day :=
   (period f.claim).map fun p =>
     plusYears (runsFrom f.start (s001b f.personalAction f.accrual f.disabilities)) p.years
 
-/-- Is a suit filed on `filed` in time? "Not later than" includes the last day.
+/-- § 16.072: "If the last day of a limitations period under any statute of
+limitations falls on a Saturday, Sunday, or holiday, the period for filing suit
+is extended to include the next day that the county offices are open for
+business." `holiday` marks the holidays; `closed` marks the weekdays on which
+the county offices are not open, which are the holidays unless a case says
+otherwise. The offices are taken not to open on a Saturday or Sunday. -/
+def s072 (holiday closed : Holidays) (d : Day) : Day :=
+  if isWeekend d || holiday d then (d.plus 1).rollPast (fun x => isWeekend x || closed x) else d
+
+/-- The last day to bring suit: `lastDay`, extended by § 16.072. -/
+def lastDayOn (holiday : Holidays) (f : Facts) (closed : Holidays := holiday) : Option Day :=
+  (lastDay f).map (s072 holiday closed)
+
+/-- Is a suit filed on `filed` in time? "Not later than" includes the last day,
+as § 16.072 extends it (`lastDayOn`). With no `holiday` given only Saturdays and
+Sundays are passed over, so a case must supply a holiday that falls on the last
+day, or on a day the extension would otherwise stop at.
 A suit with no limitations period (`s50c`) is in time whenever filed; `none`
 means this file has no answer. -/
-def timely (f : Facts) (filed : Day) : Option Bool :=
+def timely (f : Facts) (filed : Day) (holiday : Holidays := noHolidays)
+    (closed : Holidays := holiday) : Option Bool :=
   if s50c f.claim then some true
-  else (lastDay f).map fun d => decide (filed ≤ d)
+  else (lastDayOn holiday f closed).map fun d => decide (filed ≤ d)
 
 /-! ## 3. Statements and proofs -/
 
@@ -421,8 +442,9 @@ theorem no_period_only_for (c : Claim) :
 
 /-- **The § 50(c) suit is never late**, whenever filed and whenever the lien
 was made. -/
-theorem homestead_lien_never_barred (f : Facts) (filed : Day) (h : s50c f.claim = true) :
-    period f.claim = none ∧ timely f filed = some true := by
+theorem homestead_lien_never_barred (f : Facts) (filed : Day) (h : s50c f.claim = true)
+    (holiday closed : Holidays) :
+    period f.claim = none ∧ timely f filed holiday closed = some true := by
   refine ⟨(no_period_only_for _).mpr (Or.inr (Or.inr ?_)), by simp [timely, h]⟩
   simpa [s50c] using h
 
@@ -493,6 +515,21 @@ theorem residual_matches_four_year_list (c c' : Claim) (h : s051 c = true)
 -- Accrual on 29 February 2024: two years end on 28 February 2026, four on 29 February 2028.
 example : plusYears (date 2024 2 29) 2 = date 2026 2 28 ∧ plusYears (date 2024 2 29) 4 = date 2028 2 29 := by
   decide
+
+/-! ### Saturdays, Sundays and holidays -/
+
+/-- § 16.072 only ever adds time. -/
+theorem le_s072 (holiday closed : Holidays) (d : Day) : d ≤ s072 holiday closed d := by
+  unfold s072
+  split
+  · exact Nat.le_trans (Nat.le_succ d.n) (LawCore.Day.le_rollPast _ _ _)
+  · exact Nat.le_refl _
+
+/-- A last day that is not a Saturday, Sunday, or holiday stays where it is, even
+if the county offices are closed on it. -/
+theorem s072_only_weekends_and_holidays (holiday closed : Holidays) (d : Day)
+    (hw : isWeekend d = false) (hh : holiday d = false) : s072 holiday closed d = d := by
+  simp [s072, hw, hh]
 
 /-! ### Legal disability -/
 
@@ -581,10 +618,34 @@ example :
 
 /-! ### Worked cases -/
 
--- Libel published 15 March 2024: suit on 15 March 2025 is in time, the 16th is not.
-example : lastDay { claim := { action := .libel }, start := date 2024 3 15 } = some (date 2025 3 15) := by
+-- Libel published 15 March 2024: the year ends on Saturday 15 March 2025, so § 16.072
+-- carries it to Monday the 17th. Suit that day is in time, on the 18th it is not.
+example :
+    let libel : Facts := { claim := { action := .libel }, start := date 2024 3 15 }
+    lastDay libel = some (date 2025 3 15) ∧
+    lastDayOn noHolidays libel = some (date 2025 3 17) ∧
+    timely libel (date 2025 3 17) = some true ∧
+    timely libel (date 2025 3 18) = some false := by
   decide
-example : ¬ (date 2025 3 16 ≤ date 2025 3 15) := by decide
+-- The same suit, with the county offices also closed on Monday the 17th.
+example :
+    lastDayOn noHolidays { claim := { action := .libel }, start := date 2024 3 15 }
+      (closed := (· == date 2025 3 17)) = some (date 2025 3 18) := by
+  decide
+-- Trade secrets discovered on 1 January 2021: the last day is Monday 1 January 2024,
+-- New Year's Day, so suit on 2 January is in time once the holiday is supplied.
+example :
+    let secrets : Facts := { claim := { action := .tradeSecrets }, start := date 2021 1 1 }
+    lastDay secrets = some (date 2024 1 1) ∧
+    timely secrets (date 2024 1 2) (holiday := (· == date 2024 1 1)) = some true ∧
+    timely secrets (date 2024 1 2) = some false := by
+  decide
+-- Libel published 30 December 2022: the year ends on Saturday 30 December 2023, and
+-- Monday 1 January 2024 is a holiday, so the period runs through Tuesday the 2nd.
+example :
+    lastDayOn (· == date 2024 1 1) { claim := { action := .libel }, start := date 2022 12 30 }
+      = some (date 2024 1 2) := by
+  decide
 -- A minor who is also of unsound mind at accrual, until 2031: the later end governs.
 example :
     lastDay { claim := { action := .debt }, start := date 2024 3 15,

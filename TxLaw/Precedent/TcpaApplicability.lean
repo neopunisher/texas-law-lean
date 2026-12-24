@@ -62,10 +62,12 @@ structure Suit where
 def basedOn (s : Suit) : Bool :=
   s.assertsItIsTortious || s.seeksToEnjoinIt || s.otherwiseInResponse
 
-/-- The protected activity is what the suit targets, and it is within one of
-the three rights. -/
+/-- § 27.005(b)(1): the suit is based on or in response to the activity, the
+exercise is "the party's" (`byMovant`), and it is within one of the three
+rights. The other route, (b)(2), "the act of a party described by Section
+27.010(b)", is not modelled, so `false` here does not rule it out. -/
 def pleadingsShowCovered (c : Communication) (s : Suit) : Bool :=
-  basedOn s && (s001_2 c || s001_3 c || s001_4 c)
+  basedOn s && c.byMovant && (s001_2 c || s001_3 c || s001_4 c)
 
 /-- *Hersh*: step one is met if the plaintiff's own pleadings show coverage;
 otherwise the movant needs competent evidence that does. -/
@@ -81,10 +83,16 @@ theorem incompetent_affidavits_alone (a : Bool) : applicabilityShown false a fal
   cases a <;> rfl
 
 /-- A suit over a communication that is in none of the three rights is not
-covered, however it is pleaded. -/
+covered by § 27.005(b)(1), however it is pleaded. -/
 theorem unprotected_not_covered (c : Communication) (s : Suit)
     (h2 : s001_2 c = false) (h3 : s001_3 c = false) (h4 : s001_4 c = false) :
     pleadingsShowCovered c s = false := by
   simp [pleadingsShowCovered, h2, h3, h4]
+
+/-- Another's exercise is not covered by § 27.005(b)(1), however the suit is
+pleaded. -/
+theorem anothers_exercise_not_covered (c : Communication) (s : Suit)
+    (h : c.byMovant = false) : pleadingsShowCovered c s = false := by
+  simp [pleadingsShowCovered, h]
 
 end TxLaw.Precedent.TcpaApplicability

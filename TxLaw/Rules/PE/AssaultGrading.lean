@@ -109,9 +109,11 @@ structure Injury where
   /-- "Disfigurement", serious or not: § 22.04 from 29 August 1977 to 31 August
   1994. -/
   disfigurement : Bool := false
-  /-- "A traumatic brain or spine injury", § 22.02(b)(1)(B). -/
+  /-- "A traumatic brain or spine injury", § 22.02(b)(1)(B). Itself bodily
+  injury. -/
   brainOrSpineInjury : Bool := false
-  /-- "... that results in a persistent vegetative state or irreversible paralysis". -/
+  /-- "... that results in a persistent vegetative state or irreversible
+  paralysis". With `brainOrSpineInjury`, serious bodily injury. -/
   vegetativeOrParalysis : Bool := false
   deriving DecidableEq, Repr
 
@@ -266,15 +268,19 @@ inductive Outcome where
 
 /-- § 1.07(a)(46): "bodily injury that creates a substantial risk of death or
 that causes death, serious permanent disfigurement, or protracted loss or
-impairment of the function of any bodily member or organ." -/
+impairment of the function of any bodily member or organ." A traumatic brain or
+spine injury resulting in a persistent vegetative state or irreversible
+paralysis (§ 22.02(b)(1)(B)) is a protracted loss or impairment of function. -/
 def seriousBodilyInjury (i : Injury) : Bool :=
   i.substantialRiskOfDeath || i.death || i.seriousPermanentDisfigurement ||
-    i.protractedLossOrImpairment
+    i.protractedLossOrImpairment || (i.brainOrSpineInjury && i.vegetativeOrParalysis)
 
 /-- § 1.07(a)(8): "physical pain, illness, or any impairment of physical
-condition"; impeding breathing is one such impairment (*Marshall*). -/
+condition"; impeding breathing is one such impairment (*Marshall*), and so is a
+traumatic brain or spine injury. -/
 def bodilyInjury (i : Injury) : Bool :=
-  i.pain || i.illness || i.impairment || i.impededBreathing || seriousBodilyInjury i
+  i.pain || i.illness || i.impairment || i.impededBreathing || i.brainOrSpineInjury ||
+    seriousBodilyInjury i
 
 /-- § 1.07(a)(17): "(A) a firearm or anything manifestly designed, made, or
 adapted for the purpose of inflicting death or serious bodily injury; or (B)
@@ -429,13 +435,21 @@ def s2201b10 (x : Facts) (d : Day := current) : Bool :=
 
 /-- (b-1): an actor committed to a civil commitment facility, against an officer
 of the Texas Civil Commitment Office or a contractor there (2017; from 2023 any
-assault under (a), before that only (a)(1)). -/
+assault under (a), before that only (a)(1)). From 1 September 2023 (S.B. 1179)
+each is "a person the actor knows is" one; (d-1)'s uniform presumption dates from
+2025. Before 2023 only the contractor performing the service asked for knowledge
+("if the actor knows the person or employee is authorized by the state to provide
+the service"): the officer, on duty or retaliated against, and the contractor
+retaliated against did not. -/
 def s2201b_1 (x : Facts) (d : Day := current) : Bool :=
+  let known := x.victim.actorKnewRole || (since (date 2025 9 1) d && x.victim.uniformOrBadge)
+  let knownWhereAskedFrom2023 := !since (date 2023 9 1) d || known
   since (date 2017 9 1) d && (if since (date 2023 9 1) d then assaults x else s2201a1 x) &&
     x.actor.committedToCivilCommitmentFacility &&
-    (x.victim.actorKnewRole || (since (date 2025 9 1) d && x.victim.uniformOrBadge)) &&
-    ((isA x .civilCommitmentOfficer && onDutyOrRetaliation x) ||
-     (isA x .civilCommitmentContractor && (x.victim.performingDuty || x.victim.retaliation)))
+    ((isA x .civilCommitmentOfficer && knownWhereAskedFrom2023 && onDutyOrRetaliation x) ||
+     (isA x .civilCommitmentContractor &&
+       ((x.victim.performingDuty && known) ||
+        (x.victim.retaliation && knownWhereAskedFrom2023))))
 
 /-- (b-2): "a person the actor knows is a peace officer or judge while the
 officer or judge is lawfully discharging an official duty or in retaliation ..."
@@ -610,6 +624,11 @@ structure Care where
   living center or ch. 252 facility. -/
   directCareAtCenter : Bool := false
   actorAge : Nat := 30
+  /-- The actor's birth day. Read, with `victimBorn`, for (l)(3)'s "three years
+  older". -/
+  actorBorn : Option Day := none
+  /-- The victim's birth day. (l)(3) -/
+  victimBorn : Option Day := none
   /-- (k): reasonable medical care by or under a licensed physician, or emergency
   care given "in good faith and with reasonable care". -/
   medicalCare : Bool := false
@@ -683,24 +702,50 @@ def s2204a_1 (x : Facts) (c : Care) (d : Day := current) : Bool :=
     protectedPerson x.victim d && (seriousHarm x.injury || bodilyInjury x.injury) &&
     x.injuryMens.isSome
 
-/-- A defense of § 22.04(i), (k), (l) or (m) is made out. (l)(2), the victim of
-family violence, dates from 1 September 1994; (l)(3), not more than three years
-older than a child victim, from 2005; (m) from 2015. (m) is a defense "to
-prosecution under Subsections (a)(1), (2), and (3) for injury to a disabled
-individual", so it does not answer an offense made out under (a-1). -/
+/-- (l)(3)(A): "the actor was not more than three years older than the victim at
+the time of the offense". **A choice:** measured by birth days, not completed
+years. Without both birth days, the completed ages show it only when the actor's
+is at most two more than the victim's: at a difference of three the actor may be
+almost four years older, so it is not taken as shown
+(`CaseLaw.threeYearsOlder`). -/
+def notMoreThanThreeYearsOlder (x : Facts) (c : Care) : Bool :=
+  match c.actorBorn, c.victimBorn with
+  | some actor, some victim => decide (victim ≤ plusYears actor 3)
+  | _, _ => decide (c.actorAge < x.victim.age + 3)
+
+/-- The defenses that do not reach (a-1). (l)(2), the victim of family violence
+(1 September 1994), is for an omission causing "a condition described by
+Subsection (a)(1), (2), or (3)"; (m) (2015) is a defense "to prosecution under
+Subsections (a)(1), (2), and (3) for injury to a disabled individual".
+
+**A choice:** (l)(2) is read as not reaching an offense under (a-1). It names
+only the conditions of (a)(1)–(3), where (b) and (d)–(g) name (a-1) separately.
+But (a-1)(1)–(3) list the same conditions, and (l) opens "to prosecution under
+this section", so it could be read to reach them
+(`CaseLaw.familyViolenceDefenseUnderA1`). -/
+def defendedUnderA (x : Facts) (c : Care) (d : Day := current) : Bool :=
+  (since (date 1994 9 1) d && c.byOmission && c.abusedAndUnableToPrevent &&
+      c.noUnreportedEarlierInjury) ||
+    (since (date 2015 9 1) d && c.couldNotKnowDisabled && !child x.victim && !elderly x.victim)
+
+/-- A defense of § 22.04(i), (k), (l) or (m) is made out. (l)(3), not more than
+three years older than a child victim, dates from 2005. (l)(2) and (m)
+(`defendedUnderA`) do not answer an offense made out under (a-1). (i), notice
+that care would end, is a defense "to prosecution under Subsection (b)(2)", care
+assumed; it makes no exception for people who work at a facility, and under
+(a-1) (d) has them "considered to have accepted responsibility". -/
 def defended (x : Facts) (c : Care) (d : Day := current) : Bool :=
   c.medicalCare || c.religiousHealing ||
-    (since (date 1994 9 1) d && c.byOmission && c.abusedAndUnableToPrevent &&
-      c.noUnreportedEarlierInjury) ||
-    (since (date 2005 9 1) d && child x.victim && decide (c.actorAge ≤ x.victim.age + 3)) ||
-    (since (date 2015 9 1) d && c.couldNotKnowDisabled && !child x.victim && !elderly x.victim &&
-      !s2204a_1 x c d) ||
-    (c.byOmission && c.assumedCare && !c.legalDuty && !c.facilityStaff &&
+    (since (date 2005 9 1) d && child x.victim && notMoreThanThreeYearsOlder x c) ||
+    (defendedUnderA x c d && !s2204a_1 x c d) ||
+    (c.byOmission && (c.assumedCare || s2204a_1 x c d) && !c.legalDuty &&
       c.gaveNoticeOfEndingCare)
 
 /-- (e)–(g): the grade from the harm and the mental state, from 1 September 1991.
-Until 31 August 1994: reckless serious harm third degree; reckless bodily injury,
-and any criminal negligence, Class A misdemeanor. -/
+(f)'s second degree for direct care is for "an offense under Subsection (a)(3)",
+so not where (l)(2) or (m) leaves only (a-1). Until 31 August 1994: reckless
+serious harm third degree; reckless bodily injury, and any criminal negligence,
+Class A misdemeanor. -/
 def injuryBand (x : Facts) (c : Care) (d : Day := current) : Grade :=
   if x.injuryMens == some .criminalNegligence then
     if since (date 1994 9 1) d then .stateJail else .classA
@@ -709,7 +754,7 @@ def injuryBand (x : Facts) (c : Care) (d : Day := current) : Grade :=
     else if since (date 1994 9 1) d then .second else .third
   else if intentOrKnow x.injuryMens then
     if since (date 2009 6 11) d && c.directCareAtCenter && disabled x.victim d &&
-        s2204a x c d then .second
+        s2204a x c d && !defendedUnderA x c d then .second
     else .third
   else if since (date 1994 9 1) d then .stateJail
   else .classA
@@ -961,6 +1006,82 @@ example :
       { couldNotKnowDisabled := true, byOmission := true, facilityStaff := true,
         victimIsResident := true } = .offense .stateJail := by decide
 
+-- § 22.01(b-1): until 1 September 2023 an officer of the Commitment Office, or a
+-- contractor retaliated against, need not be known to be one; a contractor
+-- performing the service had to be.
+example :
+    let x : Facts := {
+      injury := { pain := true }, injuryMens := some .knowing,
+      actor := { committedToCivilCommitmentFacility := true },
+      victim := { roles := [.civilCommitmentOfficer], performingDuty := true } }
+    let r : Facts := {
+      x with victim := { roles := [.civilCommitmentContractor], retaliation := true } }
+    let p : Facts := {
+      x with victim := { roles := [.civilCommitmentContractor], performingDuty := true } }
+    simpleGradeOn (date 2020 1 1) x = .offense .third ∧
+    simpleGradeOn (date 2023 9 1) x = .offense .classA ∧
+    simpleGradeOn (date 2020 1 1) r = .offense .third ∧
+    simpleGradeOn (date 2023 9 1) r = .offense .classA ∧
+    simpleGradeOn (date 2020 1 1) p = .offense .classA := by decide
+
+-- A brain injury leaving irreversible paralysis, § 22.02(b)(1)(B), is itself
+-- bodily and serious bodily injury.
+example :
+    let x : Facts := {
+      injury := { brainOrSpineInjury := true, vegetativeOrParalysis := true },
+      injuryMens := some .knowing, weapon := { usedOrExhibited := true, firearm := true } }
+    aggravatedGrade x = .offense .first ∧
+    injuryGrade { x with victim := { age := 3 } } = .offense .first ∧
+    bodilyInjury { brainOrSpineInjury := true } = true ∧
+    seriousBodilyInjury { brainOrSpineInjury := true } = false := by decide
+
+-- § 22.04(l)(2) does not name (a-1): a facility employee's omission toward a
+-- resident stands, and is not then graded as direct care under (a)(3).
+example :
+    let x : Facts := {
+      injury := { pain := true }, injuryMens := some .criminalNegligence, victim := { age := 80 } }
+    let c : Care := {
+      byOmission := true, facilityStaff := true, victimIsResident := true,
+      abusedAndUnableToPrevent := true, noUnreportedEarlierInjury := true }
+    let y : Facts := {
+      injury := { pain := true }, injuryMens := some .knowing,
+      victim := { age := 40, unableToProtectSelf := true } }
+    let k : Care := { c with directCareAtCenter := true, legalDuty := true }
+    let z : Facts := { x with injuryMens := some .reckless }
+    let a : Care := { byOmission := true, assumedCare := true }
+    injuryGrade x c = .offense .stateJail ∧
+    injuryGrade z a = .offense .stateJail ∧
+    injuryGrade z { a with abusedAndUnableToPrevent := true, noUnreportedEarlierInjury := true }
+      = .noOffense ∧
+    injuryGrade y k = .offense .third ∧
+    injuryGrade y { k with abusedAndUnableToPrevent := false } = .offense .second := by decide
+
+-- § 22.04(i): a facility employee who gave notice that the care would end,
+-- whether care was taken on for someone not a resident, or (d) deems it
+-- accepted for a resident under (a-1). No defense against a legal duty.
+example :
+    let x : Facts := {
+      injury := { death := true }, injuryMens := some .knowing, victim := { age := 3 } }
+    let c : Care := { byOmission := true, facilityStaff := true, gaveNoticeOfEndingCare := true }
+    let r : Care := { c with victimIsResident := true }
+    injuryGrade x { c with assumedCare := true } = .noOffense ∧
+    injuryGrade x r = .noOffense ∧
+    injuryGrade x { r with gaveNoticeOfEndingCare := false } = .offense .first ∧
+    injuryGrade x { r with legalDuty := true } = .offense .first := by decide
+
+-- § 22.04(l)(3): ages 17 and 14 do not show "not more than three years older";
+-- birth days decide it, to the day.
+example :
+    let x : Facts := {
+      injury := { pain := true }, injuryMens := some .knowing, victim := { age := 14 } }
+    let born (v : Day) : Care :=
+      { actorAge := 17, actorBorn := some (date 2000 1 1), victimBorn := some v }
+    injuryGradeOn (date 2017 12 1) x { actorAge := 17 } = .offense .third ∧
+    injuryGradeOn (date 2017 12 1) x { actorAge := 16 } = .noOffense ∧
+    injuryGradeOn (date 2017 12 1) x (born (date 2003 11 1)) = .offense .third ∧
+    injuryGradeOn (date 2017 12 1) x (born (date 2003 1 1)) = .noOffense ∧
+    injuryGradeOn (date 2017 12 1) x (born (date 2003 1 2)) = .offense .third := by decide
+
 /-! ## 7. Questions the words leave open -/
 
 namespace CaseLaw
@@ -1003,6 +1124,25 @@ def exhibitingIsUsingInB1 : OpenQuestion where
   assumed := "Yes: exhibiting a deadly weapon during the assault is counted as using it \
     (`weaponUsed` in `s2202b1A` and `s2202b1B`)."
 
+/-- `notMoreThanThreeYearsOlder`. -/
+def threeYearsOlder : OpenQuestion where
+  sections := [(.PE, "22.04")]
+  question := "§ 22.04(l)(3)(A) asks that the actor be 'not more than three years older than \
+    the victim'. Is that measured from birth day to birth day, or in completed years of age?"
+  assumed := "Birth day to birth day: a day over three years is more (`plusYears`)."
+
+/-- `defendedUnderA`, and through it `defended` and `injuryBand`. -/
+def familyViolenceDefenseUnderA1 : OpenQuestion where
+  sections := [(.PE, "22.04")]
+  question := "§ 22.04(l)(2) is for an omission causing 'a condition described by Subsection \
+    (a)(1), (2), or (3)' and does not name (a-1), whose (1)-(3) list the same conditions. \
+    Does the defense answer a facility owner, operator or employee charged under (a-1) for an \
+    omission toward a resident?"
+  assumed := "No: it answers an offense under (a) only, and one made out under (a-1) stands \
+    (`defendedUnderA`, `defended`)."
+
+theorem familyViolenceDefenseUnderA1_settled : Settled familyViolenceDefenseUnderA1 := sorry
+theorem threeYearsOlder_settled : Settled threeYearsOlder := sorry
 theorem threatNeedNotBePerceived_settled : Settled threatNeedNotBePerceived := sorry
 theorem exhibitingIsUsingInB1_settled : Settled exhibitingIsUsingInB1 := sorry
 theorem highestGradeGoverns_settled : Settled highestGradeGoverns := sorry

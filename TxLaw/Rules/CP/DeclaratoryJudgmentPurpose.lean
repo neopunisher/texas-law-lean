@@ -36,8 +36,11 @@ def s37_004 : Node :=
 /-! ## Rules -/
 
 structure Request where
-  /-- § 37.004(a): the person is interested under a writing, or has rights
-  affected by a statute, ordinance, contract or franchise. -/
+  /-- § 37.004(a): the person is "interested under a deed, will, written
+  contract, or other writings constituting a contract", or is one "whose
+  rights, status, or other legal relations are affected by a statute,
+  municipal ordinance, contract, or franchise". Not every writing counts under
+  the first limb, and the second names only a municipal ordinance. -/
   interestedUnder37_004a : Bool
   /-- § 37.004(c): the sole issue concerning title to real property is the proper
   boundary line between adjoining properties. -/
@@ -49,6 +52,15 @@ notwithstanding Property Code § 22.001. `false` says only that (c) does not
 give the route, not that there is none. -/
 def boundaryRouteUnder37_004c (r : Request) : Bool :=
   r.interestedUnder37_004a && r.boundaryIsSoleTitleIssue
+
+-- A deed holder whose only title issue is the line.
+#guard boundaryRouteUnder37_004c
+  { interestedUnder37_004a := true, boundaryIsSoleTitleIssue := true }
+-- Interested only under a letter that is not a deed, will or contract, and no
+-- statute, municipal ordinance, contract or franchise affects their rights: not
+-- a person described by § 37.004(a).
+#guard !boundaryRouteUnder37_004c
+  { interestedUnder37_004a := false, boundaryIsSoleTitleIssue := true }
 
 /-! ## Citations -/
 

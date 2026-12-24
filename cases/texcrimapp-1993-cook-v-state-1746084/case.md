@@ -44,13 +44,11 @@ Results checked:
   `.withAccompliceNearOffense`.
 - Not formalized: party liability for capital murder (§ 7.02(b)). The court's
   remark would need findings it did not discuss (furtherance, anticipation).
-- **A gap found, no claim made.** Point one upheld the State's challenge for
+- **A point with no claim.** Point one upheld the State's challenge for
   cause to a venire member who would need guilt proved beyond "no shadow of a
   doubt" before imposing death, a stricter standard than the law's, under art.
-  35.16(b)(3). `TxLaw.Rules.CR.AppealsArrestAndStrikes` has no `Stance` for a
-  juror who would hold the State to more than proof beyond a reasonable doubt
-  (`wouldNotRequireReasonableDoubt` is the opposite; `wantsMoreProofOfDangerousness`
-  concerns future dangerousness and is not a ground), so the juror cannot be
-  stated.
+  35.16(b)(3). `TxLaw.Rules.CR.AppealsArrestAndStrikes` now has
+  `Stance.requiresMoreThanReasonableDoubt` for such a juror; no claim has been
+  added.
 - The checker marks the claims *stale* for the 2001 amendment to art. 38.22,
   which none of them uses; art. 38.14 reads the same. All agree with the court.

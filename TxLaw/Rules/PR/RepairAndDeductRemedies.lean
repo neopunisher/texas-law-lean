@@ -1,7 +1,7 @@
 import TxLaw.Rules.Core
 
 /-!
-# Property Code §§ 92.056, 92.0561, 92.0563: repair and deduct, and judicial remedies
+# Property Code §§ 92.055–92.0563: repair and deduct, and judicial remedies
 
 What a residential tenant may do when the landlord does not repair a condition
 that materially affects health or safety. Written from the official text as
@@ -9,11 +9,15 @@ downloaded (current through 2025; § 92.0561 as amended effective
 September 1, 2025). Each section has its own namespace: `S056.b4` is
 § 92.056(b)(4), `S0561.e2` is § 92.0561(e)(2), `S0563.a3` is § 92.0563(a)(3).
 Money is in cents (`500_00` is $500); days are whole days numbered in order.
+Periods are counted as Government Code § 311.014(a) says, the first day excluded
+and the last included: a period of seven days after day 0 runs through day 7, so
+the landlord has had it, and has failed to act within it, only from day 8.
 
 Modelled: liability (§ 92.056(a)–(d), the seven-day presumption as a rebuttable
 default, the insurance delay of § 92.054(a)); remedies kept on termination
 (§ 92.056(e)–(f)); § 92.0561(b)–(d), (e)(1)–(4), (f), (i), (k); the penalties
-of § 92.0563(a)(3), (b) and § 92.0562(f); § 92.0563(d)–(f).
+of § 92.0563(a)(3), (b) and § 92.0562(f); § 92.0563(d)–(f); what a notice closing
+the rental unit leaves of these remedies (§ 92.055(c)).
 
 Stated rather than settled quietly:
 * § 92.0561(e)(2) refers the potable-water case to "Paragraph (A)", but water is
@@ -36,6 +40,9 @@ Stated rather than settled quietly:
   that § 92.056(b)(4) requires before the landlord is liable at all
   (`immediately_still_waits_for_liability`). The presumption is rebuttable, so
   this is a point of reading, not a defect.
+* § 92.055(c)(2) keeps only certain remedies for a tenant whose unit is closed
+  before a reasonable time to repair has run. It is read as limiting remedies,
+  not as granting them before § 92.056(b) is met (`S055.available`).
 
 Not modelled: what "materially affects" health or safety means, and what is a
 "diligent effort"; the rest of § 92.054 (casualty termination and rent
@@ -43,8 +50,11 @@ reduction); the affidavit for delay of § 92.0562 except its penalty, and its
 rules for a new landlord; § 92.0561(g) beyond the `agreedUnderG` flag; (h) and
 (j); § 92.056(f)(1)–(2) and (g); (k) beyond counting a trip charge as a repair
 cost; how a § 92.0563(a)(2) rent reduction is computed, or an "order of repair"
-counted by § 92.0563(e) is valued; the burden of proof under § 92.0563(b);
-day-counting rules of the Code Construction Act. This is a reading aid, not legal advice.
+counted by § 92.0563(e) is valued; the burden of proof under § 92.0563(b); what a
+§ 92.055(a) closing notice must say, and § 92.055(b), (d) and (e); the weekend and
+holiday extension of Government Code § 311.014(b), except for the hearing window
+of § 92.0563(d) (`S0563.dOn`), so not for the reasonable time of § 92.056 or the
+waits of § 92.0561(e). This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.PR.RepairAndDeductRemedies
@@ -86,6 +96,9 @@ structure Liability where
   insuredCasualty : Bool := false
   /-- Day the landlord received the insurance proceeds. § 92.054(a) -/
   proceedsReceived : Nat := 0
+  /-- Day the landlord gave the tenant the notice closing the rental unit, if a
+  notice as § 92.055(a) describes was given. § 92.055(c) -/
+  closingGiven : Option Nat := none
   deriving DecidableEq, Repr
 
 /-- What § 92.0561(d)–(e) asks about the condition. -/
@@ -175,6 +188,36 @@ structure Judgment where
 
 /-! ## 2. The text, clause by clause -/
 
+namespace S055
+
+/-- (c)(1): the closing notice was given "before the tenant gives a repair notice
+to the landlord", so "the remedies of this subchapter do not apply". Also true
+when there is no (b)(1) notice, the only repair notice the facts record; without
+one § 92.056(b)(1) gives no liability either.
+
+**A choice:** a closing notice given the same day as the repair notice is not
+"before" it, so it falls under (c)(2)–(3), which keep some remedies. The facts
+are in whole days, which cannot order the two, and the text does not say how a
+same-day pair is treated; see `CaseLaw.sameDayClosingNotice`. -/
+def c1 (l : Liability) : Bool :=
+  match l.closingGiven with
+  | some day => !l.noticeToRentPlace || day < l.firstGiven
+  | none => false
+
+/-- (c)(2)–(3): the closing notice was given after the repair notice. Before or
+after a reasonable time to repair, the two paragraphs name the same remedies. -/
+def c23 (l : Liability) : Bool := l.closingGiven.isSome && !c1 l
+
+/-- (c): the remedies of § 92.056(e) and § 92.0563(a) the closing leaves open.
+After a repair notice, "only" § 92.0563(a)(3), (4) and (5) (and (d)'s moving
+expenses and refund, not modelled). (f): "this section controls". -/
+def c (l : Liability) (r : Remedy) : Bool :=
+  !c1 l && (!c23 l || match r with
+    | .civilPenalty | .actualDamages | .costsAndFees => true
+    | .terminate | .repairAndDeduct | .orderRepair | .rentReduction => false)
+
+end S055
+
 namespace S056
 
 /-- A day, pushed back to the receipt of insurance proceeds for an insured
@@ -195,26 +238,28 @@ def b1 (l : Liability) : Bool := l.noticeToRentPlace
 def b2 (l : Liability) : Bool := l.materiallyAffects
 
 /-- (b)(3): a subsequent written notice "after a reasonable time ... following
-the notice given under Subdivision (1)", or the first notice sent by tracked mail. -/
+the notice given under Subdivision (1)", or the first notice sent by tracked mail.
+"After" the period: its last day is part of it (Government Code § 311.014(a)). -/
 def b3 (l : Liability) : Bool :=
-  l.firstTracked || (l.subsequentWritten && start l l.firstGiven + l.reasonableDays ≤ l.subsequentGiven)
+  l.firstTracked || (l.subsequentWritten && start l l.firstGiven + l.reasonableDays < l.subsequentGiven)
 
 /-- (b)(4): "a reasonable time to repair ... after the landlord received the
 tenant's notice under Subdivision (1) and, if applicable, the tenant's
-subsequent notice". **A choice:** the subsequent notice is "applicable" when
-(b)(3) needed it, that is, when the first notice was not tracked. The other
-reading is `b4AllNotices`; see `b4_applicable_two_readings`. -/
+subsequent notice". The landlord has "had" the time once its last day is over
+(Government Code § 311.014(a)). **A choice:** the subsequent notice is
+"applicable" when (b)(3) needed it, that is, when the first notice was not
+tracked. The other reading is `b4AllNotices`; see `b4_applicable_two_readings`. -/
 def b4 (l : Liability) : Bool :=
-  start l l.firstReceived + l.reasonableDays ≤ l.today &&
-    (l.firstTracked || start l l.subsequentReceived + l.reasonableDays ≤ l.today)
+  start l l.firstReceived + l.reasonableDays < l.today &&
+    (l.firstTracked || start l l.subsequentReceived + l.reasonableDays < l.today)
 
 /-- (b)(4), the other reading: a subsequent notice is "applicable" whenever one
 was given, so the landlord gets a reasonable time after it even if the first
 notice was tracked. -/
 def b4AllNotices (l : Liability) : Bool :=
-  start l l.firstReceived + l.reasonableDays ≤ l.today &&
+  start l l.firstReceived + l.reasonableDays < l.today &&
     ((l.firstTracked && !l.subsequentWritten) ||
-      start l l.subsequentReceived + l.reasonableDays ≤ l.today)
+      start l l.subsequentReceived + l.reasonableDays < l.today)
 
 /-- (b)(5): "the landlord has not made a diligent effort to repair" -/
 def b5 (l : Liability) : Bool := !l.diligentEffort
@@ -222,8 +267,11 @@ def b5 (l : Liability) : Bool := !l.diligentEffort
 /-- (b)(6): "not delinquent in the payment of rent at the time any notice ... was given" -/
 def b6 (l : Liability) : Bool := !l.delinquent
 
-/-- (b): "A landlord is liable to a tenant ... if" (b)(1)–(6), subject to (a). -/
-def liable (l : Liability) : Bool := a l && b1 l && b2 l && b3 l && b4 l && b5 l && b6 l
+/-- (b): "A landlord is liable to a tenant ... if" (b)(1)–(6), subject to (a),
+and not where § 92.055(c)(1) takes away the subchapter's remedies. What a later
+closing notice leaves is `S055.available`. -/
+def liable (l : Liability) : Bool :=
+  a l && b1 l && b2 l && b3 l && b4 l && b5 l && b6 l && !S055.c1 l
 
 /-- (e)–(f): the remedies open to a tenant to whom the landlord is liable. A
 tenant who terminates is "not entitled to" the repair and deduct remedies or
@@ -234,6 +282,17 @@ def available (liable terminated : Bool) : Remedy → Bool
   | .civilPenalty | .actualDamages | .costsAndFees => liable
 
 end S056
+
+namespace S055
+
+/-- The remedies open on the facts: those of § 92.056(e)–(f), as far as (c)
+leaves them. **A choice:** (c) limits remedies and grants none, so the
+§ 92.0563(a)(3)–(5) remedies it keeps still need § 92.056(b), a reasonable time
+to repair included, even under (c)(2). -/
+def available (l : Liability) (terminated : Bool) (r : Remedy) : Bool :=
+  S056.available (S056.liable l) terminated r && c l r
+
+end S055
 
 namespace S0561
 
@@ -300,8 +359,10 @@ def d3D (x : Condition) : Bool := x.officialNotice
 def d (x : Condition) : Bool := d1 x && d2 x && (d3A x || d3B x || d3C x || d3D x)
 
 /-- The landlord "has failed to repair or remedy the condition within" `n` days
-after delivery of the notice of intent. -/
-def failedWithin (x : Condition) (n : Nat) : Bool := n ≤ x.daysSinceIntent && !x.landlordRepaired
+after delivery of the notice of intent. The day of delivery is not counted and
+the `n`th day after it still is (Government Code § 311.014(a)), so the failure is
+complete only from day `n + 1`. -/
+def failedWithin (x : Condition) (n : Nat) : Bool := n < x.daysSinceIntent && !x.landlordRepaired
 
 /-- (e)(1): repair "immediately following the tenant's notice of intent to
 repair if the condition involves sewage or flooding as referred to in Paragraph (A)". -/
@@ -351,7 +412,8 @@ def mayRepair (x : Condition) : Bool := e1 x || e2 x || e3 x || e4 x
 /-- (e) with (e)(2) as written; the same exclusive reading of (e) as `mayRepair`. -/
 def mayRepairLiteral (x : Condition) : Bool := e1 x || e2Literal x || e3 x || e4 x
 
-/-- The wait (e) imposes, computed from the paragraph of (d)(3) alone. -/
+/-- The days (e) gives the landlord, computed from the paragraph of (d)(3)
+alone; where there are any, the tenant may repair once they are over. -/
 def wait (x : Condition) : Nat :=
   if d3A x then 0 else if d3B x || d3C x then 3 else 7
 
@@ -378,9 +440,10 @@ def fByAgreement (p : Repairer) : Bool :=
     && (!p.tenantSide || p.agreedUnderG) && !p.structuralMultiUnit
 
 /-- (a): the tenant may repair and deduct only "if the landlord is liable to
-the tenant under Section 92.056(b)", and then as (d)–(f) provide. -/
+the tenant under Section 92.056(b)", and then as (d)–(f) provide; § 92.055(c)
+and (f) take the remedy away once the landlord has given a closing notice. -/
 def a (l : Liability) (x : Condition) (p : Repairer) : Bool :=
-  S056.liable l && mayRepair x && f p
+  S056.liable l && S055.c l .repairAndDeduct && mayRepair x && f p
 
 end S0561
 
@@ -397,8 +460,17 @@ month's rent plus $1,000". -/
 def delayPenalty (rent : Cents) : Cents := rent + 1_000_00
 
 /-- (d): a justice court hearing "not earlier than the sixth day after the date
-of service of citation and not later than the 10th day after that date". -/
+of service of citation and not later than the 10th day after that date". This is
+the count before Government Code § 311.014(b); `dOn` is the window with it. -/
 def d (served hearing : Nat) : Bool := served + 6 ≤ hearing && hearing ≤ served + 10
+
+/-- (d) with Government Code § 311.014(b): when the 10th day is a Saturday,
+Sunday or legal holiday, the period runs on to the next day that is none of
+these. `holiday` marks the legal holidays. The sixth day, the earliest, does not
+move. -/
+def dOn (holiday : Holidays) (served hearing : Day) : Bool :=
+  served.plus 6 ≤ hearing &&
+    hearing ≤ (served.plus 10).rollPast fun x => isWeekend x || holiday x
 
 /-- (e): the part of a judgment that counts against the ceiling, "including an
 order of repair" and "excluding interest and costs of court". -/
@@ -420,7 +492,8 @@ end S0563
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.PR, "92.056"), (.PR, "92.0561"), (.PR, "92.0563"), (.PR, "92.052"), (.PR, "92.054"),
-   (.PR, "92.006"), (.PR, "92.0562"), (.GV, "311.021"), (.GV, "311.023")]
+   (.PR, "92.006"), (.PR, "92.0562"), (.PR, "92.055"), (.GV, "311.014"), (.GV, "311.021"),
+   (.GV, "311.023")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -439,11 +512,12 @@ theorem start_ge (l : Liability) (d : Nat) : d ≤ start l d := by
 /-- With an ordinary (untracked) first notice, the landlord is liable no sooner
 than two reasonable periods after the first notice was given: one before the
 subsequent notice may be sent, (b)(3), and another after it is received,
-(b)(4). Under the seven-day presumption, fourteen days. Assumes a notice is not
-received before it is given. -/
+(b)(4), each over before the next step. Under the seven-day presumption, the
+sixteenth day after at the earliest. Assumes a notice is not received before it
+is given. -/
 theorem ordinary_notice_waits_two_periods (l : Liability) (h : liable l = true)
     (hu : l.firstTracked = false) (hr : l.subsequentGiven ≤ l.subsequentReceived) :
-    l.firstGiven + 2 * l.reasonableDays ≤ l.today := by
+    l.firstGiven + 2 * l.reasonableDays + 2 ≤ l.today := by
   have s1 := start_ge l l.firstGiven
   have s2 := start_ge l l.subsequentReceived
   simp only [liable, S056.a, b1, b2, b3, b4, b5, b6, hu, Bool.and_eq_true,
@@ -451,11 +525,11 @@ theorem ordinary_notice_waits_two_periods (l : Liability) (h : liable l = true)
   simp at h
   omega
 
-/-- With a tracked first notice, one reasonable period after it was given is the
-earliest. Assumes it is not received before it is given. -/
+/-- With a tracked first notice, the day after one reasonable period from when it
+was given is the earliest. Assumes it is not received before it is given. -/
 theorem tracked_notice_waits_one_period (l : Liability) (h : liable l = true)
     (hr : l.firstGiven ≤ l.firstReceived) :
-    l.firstGiven + l.reasonableDays ≤ l.today := by
+    l.firstGiven + l.reasonableDays < l.today := by
   have s1 := start_ge l l.firstReceived
   simp only [liable, S056.a, b1, b2, b3, b4, b5, b6, Bool.and_eq_true,
     Bool.or_eq_true, decide_eq_true_eq] at h
@@ -464,7 +538,7 @@ theorem tracked_notice_waits_one_period (l : Liability) (h : liable l = true)
 /-- An insured casualty postpones liability: the landlord is never liable until
 a reasonable time has run from receipt of the insurance proceeds. § 92.054(a). -/
 theorem casualty_postpones (l : Liability) (h : liable l = true)
-    (hc : l.insuredCasualty = true) : l.proceedsReceived + l.reasonableDays ≤ l.today := by
+    (hc : l.insuredCasualty = true) : l.proceedsReceived + l.reasonableDays < l.today := by
   have hm := Nat.le_max_right l.firstReceived l.proceedsReceived
   simp only [liable, b4, start, hc, ite_true, Bool.and_eq_true, decide_eq_true_eq] at h
   omega
@@ -493,6 +567,69 @@ example :
     (available true true .repairAndDeduct || available true true .orderRepair ||
       available true true .rentReduction) = false := by
   decide
+
+-- Tracked notice received on day 0: on day 7 the seventh day is still running.
+example :
+    let l : Liability :=
+      { noticeToRentPlace := true, materiallyAffects := true, firstTracked := true, today := 7 }
+    liable l = false ∧ liable { l with today := 8 } = true := by decide
+
+-- Untracked: a subsequent notice on day 7 is not "after" the seven days; on day 8 it is.
+example :
+    let l : Liability := { subsequentWritten := true, subsequentGiven := 7 }
+    b3 l = false ∧ b3 { l with subsequentGiven := 8 } = true := by decide
+
+/-! ### § 92.055(c): closing the rental unit -/
+
+/-- A closing notice given before the repair notice leaves no remedy of this
+subchapter. (c)(1) -/
+theorem closed_before_notice_no_remedy (l : Liability) (h : S055.c1 l = true)
+    (t : Bool) (r : Remedy) : S055.available l t r = false := by
+  simp [S055.available, S055.c, h]
+
+/-- Once a closing notice has been given, whenever it was given, only the civil
+penalty, actual damages and costs and fees can remain, and there is no repair and
+deduct. (c), (f) -/
+theorem closed_only_money (l : Liability) (h : l.closingGiven.isSome = true) :
+    (∀ t r, S055.available l t r = true →
+      r = .civilPenalty ∨ r = .actualDamages ∨ r = .costsAndFees) ∧
+    ∀ x p, S0561.a l x p = false := by
+  have key : ∀ r, S055.c l r = true →
+      r = .civilPenalty ∨ r = .actualDamages ∨ r = .costsAndFees := by
+    intro r hr
+    cases hc : S055.c1 l <;> cases r <;> simp_all [S055.c, S055.c23]
+  refine ⟨fun t r hr => ?_, fun x p => ?_⟩
+  · simp only [S055.available, Bool.and_eq_true] at hr
+    exact key r hr.2
+  · have : S055.c l .repairAndDeduct = false := by
+      apply Bool.eq_false_iff.mpr
+      intro hc
+      rcases key _ hc with h' | h' | h' <;> cases h'
+    simp [S0561.a, this]
+
+-- Tracked repair notice given and received on day 5, asked on day 30. Closing on
+-- day 1 leaves nothing; closing on day 6 leaves the money remedies only.
+example :
+    let l : Liability :=
+      { noticeToRentPlace := true, materiallyAffects := true, firstTracked := true,
+        firstGiven := 5, firstReceived := 5, today := 30 }
+    S055.available l false .repairAndDeduct = true ∧
+    liable { l with closingGiven := some 1 } = false ∧
+    S055.available { l with closingGiven := some 1 } false .civilPenalty = false ∧
+    S055.available { l with closingGiven := some 6 } false .civilPenalty = true ∧
+    S055.available { l with closingGiven := some 6 } false .repairAndDeduct = false ∧
+    S055.available { l with closingGiven := some 6 } false .orderRepair = false ∧
+    S055.available { l with closingGiven := some 6 } false .terminate = false := by decide
+
+-- Closing the same day as the repair notice is not "before" it: the money
+-- remedies remain.
+example :
+    let l : Liability :=
+      { noticeToRentPlace := true, materiallyAffects := true, firstTracked := true,
+        firstGiven := 5, firstReceived := 5, today := 30, closingGiven := some 5 }
+    S055.c1 l = false ∧
+    S055.available l false .civilPenalty = true ∧
+    S055.available l false .repairAndDeduct = false := by decide
 
 /-! ### § 92.0561: how much may be deducted -/
 
@@ -567,21 +704,23 @@ theorem water_cutoff_falls_through :
 
 /-- **"Covered by" in (e)(4) gives two answers.** Heat is inadequate, but the
 landlord did not agree to furnish heating, so (d)(3)(C) is not met; an official
-has given (d)(3)(D) notice, and seven days have passed. Under `e4` the condition
+has given (d)(3)(D) notice, and seven days have run out. Under `e4` the condition
 is not "covered by" (C) and the tenant may repair after seven days; under
 `e4ByKind` it is, and it fits no subdivision of (e). -/
 theorem covered_two_readings :
     ∃ x : Condition, mayRepair x = true ∧
       (e1 x || e2 x || e3 x || e4ByKind x) = false :=
   ⟨{ landlordDuty := true, noticesGiven := true, intentStated := true, description := true,
-     inadequateHeatCool := true, officialNotice := true, daysSinceIntent := 7 },
+     inadequateHeatCool := true, officialNotice := true, daysSinceIntent := 8 },
    by decide, by decide⟩
 
 /-- The waits computed two ways agree: clause by clause through (e)(1)–(4), and
-as "none for (A), three days for (B) or (C), seven otherwise". -/
+as "none for (A), three days for (B) or (C), seven otherwise", those days over
+and the condition still not remedied. -/
 theorem wait_matches (x : Condition) :
     mayRepair x = true ↔
-      (d x = true ∧ wait x ≤ x.daysSinceIntent ∧ (d3A x = true ∨ x.landlordRepaired = false)) := by
+      (d x = true ∧
+        (d3A x = true ∨ (wait x < x.daysSinceIntent ∧ x.landlordRepaired = false))) := by
   have key : d x = true → (d3A x || d3B x || d3C x || d3D x) = true := by
     intro h
     simp only [d, Bool.and_eq_true] at h
@@ -605,6 +744,21 @@ theorem immediately_still_waits_for_liability :
         sewageOrFlooding := true }
     e1 x = true ∧ S0561.a l x {} = false ∧ S0561.a { l with reasonableDays := 1 } x {} = true := by
   decide
+
+-- Water cut off, notice of intent delivered on day 0: day 3 is still "within three days".
+example :
+    let x : Condition :=
+      { landlordDuty := true, noticesGiven := true, intentStated := true, description := true,
+        furnishesWater := true, waterCeased := true, daysSinceIntent := 3 }
+    mayRepair x = false ∧ mayRepair { x with daysSinceIntent := 4 } = true := by decide
+
+-- The same for the seven days of (e)(4); (e)(1) has no wait.
+example :
+    let x : Condition :=
+      { landlordDuty := true, noticesGiven := true, intentStated := true, description := true,
+        officialNotice := true, daysSinceIntent := 7 }
+    mayRepair x = false ∧ mayRepair { x with daysSinceIntent := 8 } = true ∧
+      mayRepair { x with sewageOrFlooding := true, daysSinceIntent := 0 } = true := by decide
 
 /-! ### § 92.0561(f): who may repair -/
 
@@ -643,7 +797,8 @@ theorem penalties_ordered (rent : Nat) :
 /-- On $1,000 rent the ordinary penalty is $1,500 and the waiver penalty $3,000. -/
 example : S0563.a3 1_000_00 = 1_500_00 ∧ S0563.b 1_000_00 = 3_000_00 := by decide
 
-/-- (d) allows exactly five hearing days, the sixth through the tenth after service. -/
+/-- Before the weekend and holiday extension, (d)'s window has five days, the
+sixth through the tenth after service. `dOn` adds days when the tenth is closed. -/
 theorem d_five_days (served : Nat) (hearing : Nat) :
     S0563.d served hearing = true ↔ ∃ k, k ≤ 4 ∧ hearing = served + 6 + k := by
   simp only [S0563.d, Bool.and_eq_true, decide_eq_true_eq]
@@ -654,6 +809,21 @@ theorem d_five_days (served : Nat) (hearing : Nat) :
     omega
 
 example : (List.range 12).filter (S0563.d 0) = [6, 7, 8, 9, 10] := by decide
+
+/-- The extension only adds days: a hearing timely without it is timely with it. -/
+theorem d_implies_dOn (holiday : Holidays) (served hearing : Day)
+    (h : S0563.d served.n hearing.n = true) : S0563.dOn holiday served hearing = true := by
+  simp only [S0563.d, S0563.dOn, Bool.and_eq_true, decide_eq_true_eq] at *
+  exact ⟨h.1, Nat.le_trans (m := (served.plus 10).n) h.2 (Day.le_rollPast _ _ _)⟩
+
+-- Citation served Wednesday 4 March 2026; the 10th day is Saturday the 14th, so
+-- Monday the 16th is still in time and Tuesday the 17th is not. With Monday a
+-- holiday, Tuesday is.
+example :
+    S0563.dOn noHolidays (date 2026 3 4) (date 2026 3 16) = true ∧
+    S0563.dOn noHolidays (date 2026 3 4) (date 2026 3 17) = false ∧
+    S0563.dOn (fun x => x == date 2026 3 16) (date 2026 3 4) (date 2026 3 17) = true ∧
+    S0563.dOn noHolidays (date 2026 3 4) (date 2026 3 9) = false := by decide
 
 /-- (e) excludes interest and court costs but not attorney's fees: $19,000 of
 penalty and damages with $2,000 of fees exceeds the ceiling, while the same with
@@ -731,6 +901,28 @@ def contractingAuthorityLimit : OpenQuestion where
     and deducted that month?"
   assumed := "The (c) monthly cap less what was already deducted this month (`S0561.i`)."
 
+/-- `S055.available`. -/
+def closedUnitNeedsLiability : OpenQuestion where
+  sections := [(.PR, "92.055"), (.PR, "92.056")]
+  question := "A landlord gives the § 92.055(a) closing notice after the tenant's repair notice \
+    but before a reasonable time to repair has run. Does § 92.055(c)(2) give the tenant the \
+    § 92.0563(a)(3)-(5) remedies without that time running, or only limit the remedies to those \
+    once § 92.056(b) is met?"
+  assumed := "It only limits: the kept remedies still need liability under § 92.056(b), a \
+    reasonable time to repair included (`S055.available`)."
+
+theorem closedUnitNeedsLiability_settled : Settled closedUnitNeedsLiability := sorry
+
+/-- `S055.c1`. -/
+def sameDayClosingNotice : OpenQuestion where
+  sections := [(.PR, "92.055")]
+  question := "When the landlord gives the closing notice on the same day the tenant gives the \
+    repair notice, and the order within the day is not counted, is it given 'before' the repair \
+    notice under § 92.055(c)(1), so that no remedy of the subchapter applies?"
+  assumed := "No: it is not before, and (c)(2)-(3) limit the remedies without removing them \
+    (`S055.c1`)."
+
+theorem sameDayClosingNotice_settled : Settled sameDayClosingNotice := sorry
 theorem insuranceDelayReach_settled : Settled insuranceDelayReach := sorry
 theorem subsequentNoticeApplicable_settled : Settled subsequentNoticeApplicable := sorry
 theorem waterParagraphReference_settled : Settled waterParagraphReference := sorry

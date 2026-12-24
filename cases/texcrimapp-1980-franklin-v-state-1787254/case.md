@@ -31,7 +31,9 @@ Results checked:
 
 - The dates and order of the priors are not stated; sequence is assumed, as the
   indictment alleged habitual status and the evidence was undisputed.
-- § 8.04 (mitigation for temporary insanity from intoxication) is not modelled.
+- § 8.04 (mitigation for temporary insanity from intoxication) is not
+  formalized in this case; `PE.InsanityDefense` states it
+  (`VoluntaryIntoxication.admissibleInMitigation`).
 
 ## Analysis
 

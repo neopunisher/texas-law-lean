@@ -7,7 +7,8 @@ Written from the official text as downloaded (current through 2025), in three pa
 
 1. **Types** – a base period of four quarters, the statewide limits, a claimant, a waiting week.
 2. **The text, clause by clause** – § 207.002(a)–(e) and § 207.021(a)–(c), with §§ 207.005
-   and 207.006 where the two sections lean on them.
+   and 207.006 where the two sections lean on them, and the training exceptions of
+   §§ 207.022(b) and 207.023(b)(3)(A)–(B).
 3. **Statements and proofs** – the rate lies within the limits; the limits never cross; (c)
    moves an amount by at most 50 cents and its limbs cover every amount in whole cents; what
    the 37-times rule asks of wages outside the best quarter; when the two-quarter rule adds
@@ -24,13 +25,15 @@ general); (c-1) limits increases only (`cDash1_binds_on_the_rise_only`); (a-2) c
 maximum as (c-1) limits it, the reading that gives (c-1) any effect on a payment
 (`cDash1_reaches_the_rate`); (e) holds the statewide ceiling, not the individual's rate
 (`e_holds_the_ceiling_not_the_floor`); § 207.021(b)(5) bars a week that fails either (a)(3)
-or (a)(4); the waiting period is one week.
+or (a)(4); the waiting period is one week; approved training also lets a waiting week count
+despite unavailability.
 
 Not modelled: Chapter 215 (shared work), which § 207.021(a) excepts; what counts as wages
 (§§ 201.081–201.082) and how they are credited to a quarter (§ 207.002(a-1)); § 207.004(b)–(c);
 the October 1 dates of (c)–(d) beyond "last year" and "this year"; partial unemployment
 (§ 207.003); the disqualifications of §§ 207.044–207.053 beyond the fact of one;
-§§ 207.0211–207.0212; the commission's rules. This is a reading aid, not legal advice.
+§§ 207.0211–207.0212; the rest of §§ 207.022–207.023 (refusal of work, leaving unsuitable work
+to enter Trade Act training); the commission's rules. This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.LA.UnemploymentBenefitAmount
@@ -71,6 +74,15 @@ structure Limits where
   min : Cents
   deriving DecidableEq, Repr
 
+/-- Training that carries an exception to the availability and work-search conditions. -/
+inductive ApprovedTraining
+  /-- "in training with the approval of the commission", obtained as its rules require.
+  § 207.022(b)–(c) -/
+  | commission
+  /-- "training approved under Section 236(a)(1) of the Trade Act of 1974". § 207.023(a) -/
+  | tradeAct
+  deriving DecidableEq, Repr
+
 /-- The week offered as the waiting period. § 207.021(a)(8), (b) -/
 structure WaitingWeek where
   /-- Consecutive days "totally or partially unemployed". (a)(8) -/
@@ -89,6 +101,8 @@ structure WaitingWeek where
   available : Bool := true
   /-- "disqualified for benefits for the seven-day period" under a listed section. (b)(6) -/
   disqualified : Bool := false
+  /-- The approved training the individual was in that week, if any. §§ 207.022, 207.023 -/
+  training : Option ApprovedTraining := none
   deriving DecidableEq, Repr
 
 /-- What § 207.021(a) asks about an unemployed individual for one benefit period. -/
@@ -126,6 +140,9 @@ structure Claimant where
   furtheranceDetermined : Bool := false
   /-- "participates in reemployment services". (a)(9) -/
   participates : Bool := false
+  /-- The approved training the individual is in for this benefit period, if any.
+  §§ 207.022, 207.023 -/
+  training : Option ApprovedTraining := none
   deriving DecidableEq, Repr
 
 /-- What § 207.021(c) asks about a waiting period claim. -/
@@ -213,6 +230,21 @@ individual's benefit amount" or (2) "27 percent of the individual's benefit wage
 In whole cents, before § 207.006, which could only raise it. -/
 def s005 (ba credits : Cents) : Cents := min (26 * ba) (27 * credits / 100)
 
+/-! ### §§ 207.022–207.023: approved training -/
+
+/-- § 207.022(b): one in commission-approved training "may not be denied benefits for a benefit
+period ... because of the provisions of Section 207.021 relating to the individual's" (1)
+availability for work or (2) active search for work. -/
+def s022_b (t : Option ApprovedTraining) : Bool := t == some .commission
+
+/-- § 207.023(b)(3)(A)–(B): an otherwise eligible individual in Trade Act training "may not be
+denied benefits for a week" because of the application to it of a provision relating to (A)
+availability for work or (B) active search for work. -/
+def s023_b3 (t : Option ApprovedTraining) : Bool := t == some .tradeAct
+
+/-- Either section keeps the availability and work-search conditions from denying benefits. -/
+def trainingExcuses (t : Option ApprovedTraining) : Bool := s022_b t || s023_b3 t
+
 /-! ### § 207.021 -/
 
 /-- (a)(1): registered and "continued to report". -/
@@ -262,8 +294,11 @@ def s021_b4 (w : WaitingWeek) : Bool := !w.benefitsPaidOrPayable
 /-- (b)(5): not counted "if the individual does not meet the eligibility requirements of
 Subsections (a)(3) and (a)(4)". **A choice:** the plain reading: an individual who fails
 either one does not meet "the eligibility requirements of Subsections (a)(3) and (a)(4)", so either bars
-the week. (That both must fail fits neither the words nor (a), which asks for each.) -/
-def s021_b5 (w : WaitingWeek) : Bool := w.able && w.available
+the week. (That both must fail fits neither the words nor (a), which asks for each.)
+**A choice:** a week in approved training is not barred for unavailability: (b)(5) is a
+provision "relating to the individual's availability for work" (§§ 207.022(b)(1),
+207.023(b)(3)(A)). Ability to work is not excused. -/
+def s021_b5 (w : WaitingWeek) : Bool := w.able && (w.available || trainingExcuses w.training)
 
 /-- (b)(6): not counted "if the individual has been disqualified ... for the seven-day period". -/
 def s021_b6 (w : WaitingWeek) : Bool := !w.disqualified
@@ -287,10 +322,12 @@ def s021_a9B (c : Claimant) : Bool := !c.reasonableCause && c.furtheranceDetermi
 /-- (a)(9): "participates in reemployment services ... if" (A) "or" (B). -/
 def s021_a9 (c : Claimant) : Bool := !(s021_a9A c || s021_a9B c) || c.participates
 
-/-- (a): eligible "for a benefit period if the individual" meets (1) through (9). The
-exception for Chapter 215 is not modelled. -/
+/-- (a): eligible "for a benefit period if the individual" meets (1) through (9), except that
+in approved training (a)(4), with (b-1), and (a)(5) do not deny benefits (§§ 207.022(b),
+207.023(b)(3)). The exception for Chapter 215 is not modelled. -/
 def s021_a (lim : Limits) (c : Claimant) : Bool :=
-  s021_a1 c && s021_a2 c && s021_a3 c && s021_a4 c && s021_a5 c
+  s021_a1 c && s021_a2 c && s021_a3 c
+    && (s021_a4 c || trainingExcuses c.training) && (s021_a5 c || trainingExcuses c.training)
     && s021_a6A c.base && s021_a6B c.base (benefitAmount lim c.base)
     && s021_a7 c (benefitAmount lim c.base) && s021_a8 c && s021_a9 c
 
@@ -305,14 +342,14 @@ def s021_c (ba : Cents) (w : WaitingClaim) : Bool :=
 ### Citations -/
 
 /-- Every section read for this file. It includes every section §§ 207.002 and 207.021 name by
-number; the chapters they name (61, 201, 215) are checked below. Nothing dangles. The two
+number; the chapters they name (61, 201, 215) are checked below. Nothing dangles. The
 references that leave the corpus are federal: 29 U.S.C. § 3101 et seq. and an unnamed "United
-States Department of Labor regulation" in (b-1). -/
+States Department of Labor regulation" in (b-1), and the Trade Act of 1974 in § 207.023. -/
 def cites : List (Code × String) :=
   [(.LA, "207.002"), (.LA, "207.021"), (.LA, "201.011"), (.LA, "201.081"), (.LA, "201.082"),
    (.LA, "207.001"), (.LA, "207.003"), (.LA, "207.004"), (.LA, "207.005"), (.LA, "207.006"),
-   (.LA, "207.008"), (.LA, "207.026"), (.LA, "207.044"), (.LA, "207.045"), (.LA, "207.047"),
-   (.LA, "207.048"), (.LA, "208.001")]
+   (.LA, "207.008"), (.LA, "207.022"), (.LA, "207.023"), (.LA, "207.026"), (.LA, "207.044"),
+   (.LA, "207.045"), (.LA, "207.047"), (.LA, "207.048"), (.LA, "208.001")]
 
 #guard citesExist cites
 #guard ["61", "201", "215"].all fun n => (corpus .LA).any (·.id == n)
@@ -484,6 +521,16 @@ theorem a_better_quarter_can_lose_eligibility :
       ∧ s021_a { max := 605_00, min := 77_00 } { base := { q1 := 6_000_00, q2 := 2_500_00 } }
           = false := by decide
 
+/-! ### §§ 207.022–207.023: approved training -/
+
+/-- In approved training, what the individual's availability and search for work were in the
+benefit period makes no difference to eligibility. (The waiting week has its own facts.) -/
+theorem training_ignores_availability_and_search (lim : Limits) (c : Claimant) (a s : Bool)
+    (h : trainingExcuses c.training = true) :
+    s021_a lim { c with available := a, activelySeeking := s } = s021_a lim c := by
+  simp only [s021_a, h, Bool.or_true]
+  rfl
+
 /-! ### § 207.021: the waiting week, reemployment services, the waiting period claim -/
 
 /-- Completing a service excuses under (9)(A)(i) and not under (9)(B), which has only the
@@ -523,6 +570,22 @@ example : benefitAmount { max := 584_00, min := 94_00 }
 example : s021_a { max := 584_00, min := 94_00 }
     { base := { q1 := 9_000_00, q2 := 9_500_00, q3 := 10_000_00, q4 := 8_000_00 },
       priorBenefitYear := true, wagesSincePriorYear := 2_000_00 } = false := by decide
+-- The same claimant not actively seeking work is ineligible, but not while in commission-approved
+-- training. Unavailable, in the benefit period and the waiting week, but in Trade Act training:
+-- eligible. Training does not excuse being unable to work.
+example : s021_a { max := 584_00, min := 94_00 }
+      { base := { q1 := 9_000_00, q2 := 9_500_00, q3 := 10_000_00, q4 := 8_000_00 },
+        activelySeeking := false } = false
+    ∧ s021_a { max := 584_00, min := 94_00 }
+      { base := { q1 := 9_000_00, q2 := 9_500_00, q3 := 10_000_00, q4 := 8_000_00 },
+        activelySeeking := false, training := some .commission } = true
+    ∧ s021_a { max := 584_00, min := 94_00 }
+      { base := { q1 := 9_000_00, q2 := 9_500_00, q3 := 10_000_00, q4 := 8_000_00 },
+        available := false, waiting := { available := false, training := some .tradeAct },
+        training := some .tradeAct } = true
+    ∧ s021_a { max := 584_00, min := 94_00 }
+      { base := { q1 := 9_000_00, q2 := 9_500_00, q3 := 10_000_00, q4 := 8_000_00 },
+        able := false, training := some .commission } = false := by decide
 -- Six days unemployed is not a waiting period; nor is a week in which the individual was able
 -- to work but not available (b)(5).
 example : s021_a8 { base := {}, waiting := { daysUnemployed := 6 } } = false
@@ -616,6 +679,15 @@ def waitingPeriodIsOneWeek : OpenQuestion where
     week, each tested under (b)?"
   assumed := "One week of at least seven consecutive days that (b) lets count (`s021_a8`)."
 
+/-- `s021_b5`, hence `s021_a8`. -/
+def trainingWaitingWeek : OpenQuestion where
+  sections := [(.LA, "207.021"), (.LA, "207.022"), (.LA, "207.023")]
+  question := "Do §§ 207.022(b) and 207.023(b)(3) let a week spent in approved training count \
+    as a waiting period week although the individual was not available for work \
+    (§ 207.021(b)(5))?"
+  assumed := "Yes: (b)(5) is a provision relating to availability, so approved training lifts \
+    that part of it (`s021_b5`)."
+
 theorem wagesAreWageCredits_settled : Settled wagesAreWageCredits := sorry
 theorem rateFromExactWages_settled : Settled rateFromExactWages := sorry
 theorem fractionOfACent_settled : Settled fractionOfACent := sorry
@@ -626,6 +698,7 @@ theorem eHoldsTheCeiling_settled : Settled eHoldsTheCeiling := sorry
 theorem a7WhichBenefitAmount_settled : Settled a7WhichBenefitAmount := sorry
 theorem b5EitherFails_settled : Settled b5EitherFails := sorry
 theorem waitingPeriodIsOneWeek_settled : Settled waitingPeriodIsOneWeek := sorry
+theorem trainingWaitingWeek_settled : Settled trainingWaitingWeek := sorry
 
 end CaseLaw
 

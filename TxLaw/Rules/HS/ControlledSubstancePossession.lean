@@ -13,7 +13,9 @@ The punishment each subdivision carries, from Penal Code ch. 12 through
 `TxLaw.Rules.Core` except where the subdivision states its own. The
 emergency-assistance defense, § 481.115(g) and §§ 481.116(f), 481.117(f), and
 the bars to it, § 481.115(h) and §§ 481.116(g), 481.117(g), including the
-18-month lookback of (h)(4)/(g)(4).
+18-month lookback of (h)(4)/(g)(4). The defense only for an offense committed on
+or after 1 September 2021, when H.B. 1694 (87th Leg.), which added it, took
+effect (§§ 13, 14; `defenseEnacted`).
 
 **Shown.** Each ladder is a partition: for every weight exactly one subdivision
 applies (`S115.exactly_one`, `S116.exactly_one`, `S117.exactly_one`). More weight
@@ -47,7 +49,9 @@ chapter"); what substances are in each penalty group (§§ 481.102–481.104);
 §§ 481.1151, 481.1161 and 481.118 (Groups 1-A, 2-A and 4); § 481.115(i) and
 §§ 481.116(h), 481.117(h) (evidence); the drug-free zone increases of § 481.134;
 Penal Code §§ 12.35(c), 12.42 and 12.44; what a "date of the commission" is for
-a continuing possession. This is a reading aid, not legal advice.
+a continuing possession under (h)(4)/(g)(4); earlier versions of the weight
+ladders (they take no date; only the defense asks when the offense was
+committed). This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.HS.ControlledSubstancePossession
@@ -152,10 +156,12 @@ structure Emergency where
   /-- Defenses the actor "successfully established" in a previous proceeding
   ending in acquittal, by pinpoint. (h)(3) -/
   priorAcquittals : List Ref := []
-  /-- "the date of the commission of the instant offense". (h)(4)
+  /-- "the date of the commission of the instant offense". (h)(4) Also the date
+  H.B. 1694 § 13 turns on (`defenseEnacted`): if any element of the offense
+  occurred before 1 September 2021, give the day of that element.
   **A choice:** the default 1 January 2025 is a placeholder so that literals stay
-  short; it means nothing. (h)(4) is meaningful only when this is set
-  explicitly (with no `priorRequests` the date is never consulted). -/
+  short; it stands only for "after H.B. 1694 took effect". Set it explicitly for
+  an earlier offense or whenever `priorRequests` is not empty. -/
   offenseDate : Day := date 2025 1 1
   /-- Dates of the actor's other requests for "emergency medical assistance in
   response to the possible overdose of the actor or another person". (h)(4)
@@ -190,6 +196,18 @@ of the commission of the instant offense" `o`. **A choice:** the period runs
 from the day § 311.014(c) gives (included, since the period "ends on" it) up to
 but not including the offense date ("preceding the date"). -/
 def inLookback (o r : Day) : Bool := minusMonths o 18 ≤ r && r < o
+
+/-! ### When the defense exists -/
+
+/-- H.B. 1694 (87th Leg.) § 14: "This Act takes effect September 1, 2021." Its
+§§ 2, 4 and 6 added the defense and its bars to §§ 481.115, 481.116 and 481.117. -/
+def defenseSince : Day := date 2021 9 1
+
+/-- H.B. 1694 § 13: the Act "applies only to an offense committed on or after the
+effective date of this Act. An offense committed before the effective date of
+this Act is governed by the law in effect on the date the offense was
+committed", which had no such defense. -/
+def defenseEnacted (em : Emergency) : Bool := defenseSince ≤ em.offenseDate
 
 /-! ### § 481.115, Penalty Group 1 or 1-B -/
 
@@ -278,8 +296,10 @@ def h4 (em : Emergency) : Bool := em.priorRequests.any (inLookback em.offenseDat
 /-- (h): "The defense ... is not available if" any of (1)–(4). -/
 def h (em : Emergency) : Bool := h1A em || h1B em || h2 em || h3 em || h4 em
 
-/-- The defense of (g) as limited by (h). -/
-def defense (s : Sub) (em : Emergency) : Bool := gReach s && (g1 em || g2 em) && !h em
+/-- The defense of (g) as limited by (h), for an offense late enough to have it
+(`defenseEnacted`). -/
+def defense (s : Sub) (em : Emergency) : Bool :=
+  gReach s && (g1 em || g2 em) && !h em && defenseEnacted em
 
 /-- (h) with another section's two lists in place of `h1BExcepted` and
 `h3Refs`: the bars of §§ 481.116(g) and 481.117(g), whose other words are these. -/
@@ -343,9 +363,10 @@ def g3Refs : List Ref :=
 /-- (g): the bars, (1)(A), (2) and (4) in the words of § 481.115(h). -/
 def g (em : Emergency) : Bool := S115.barsWith g1BExcepted g3Refs em
 
-/-- (f), limited by (g): a defense "for an offense punishable under Subsection (b)". -/
+/-- (f), limited by (g): a defense "for an offense punishable under Subsection (b)",
+for an offense late enough to have it (`defenseEnacted`). -/
 def defense (s : Sub) (em : Emergency) : Bool :=
-  s == .b && (S115.g1 em || S115.g2 em) && !g em
+  s == .b && (S115.g1 em || S115.g2 em) && !g em && defenseEnacted em
 
 end S116
 
@@ -399,9 +420,9 @@ def g3Refs : List Ref :=
 /-- (g): the bars. -/
 def g (em : Emergency) : Bool := S115.barsWith g1BExcepted g3Refs em
 
-/-- (f), limited by (g). -/
+/-- (f), limited by (g), for an offense late enough to have it (`defenseEnacted`). -/
 def defense (s : Sub) (em : Emergency) : Bool :=
-  s == .b && (S115.g1 em || S115.g2 em) && !g em
+  s == .b && (S115.g1 em || S115.g2 em) && !g em && defenseEnacted em
 
 end S117
 
@@ -541,7 +562,7 @@ theorem s115_first_degree_has_two_ranges :
 theorem defense_only_lowest_band (grp : Group) (w : Nat) (em : Emergency)
     (h : defense grp w em = true) : sub grp w = .b := by
   cases grp <;> simp [defense, sub, S115.defense, S115.gReach, S116.defense, S117.defense] at * <;>
-    exact h.1.1
+    exact h.1.1.1
 
 /-- So it stops at 1 gram for Groups 1, 1-B and 2, and at 28 grams for Group 3. -/
 theorem defense_weight_limit (grp : Group) (w : Nat) (em : Emergency)
@@ -570,15 +591,20 @@ theorem defense_grade (grp : Group) (w : Nat) (em : Emergency) (h : defense grp 
   cases grp <;> simp_all [sub, grade, S115.grade, S116.grade, S117.grade]
 
 /-- **Each section's list of excepted "other offenses" omits its own lowest band.**
-Read literally, a second offense under § 481.115(b) committed alongside bars the
-§ 481.115 defense, while one under § 481.116(b) does not; for the § 481.116
-defense it is the other way round. Whether two possessions under one subsection
+Read literally, a second offense under a section's own (b) committed alongside
+bars that section's defense, while one under either of the other two sections'
+(b) does not. Whether two possessions under one subsection
 can be separate offenses the text does not say. -/
 theorem own_band_not_excepted :
     S115.h { otherOffenses := [("481.115", "(b)")] } = true ∧
     S116.g { otherOffenses := [("481.115", "(b)")] } = false ∧
+    S117.g { otherOffenses := [("481.115", "(b)")] } = false ∧
     S115.h { otherOffenses := [("481.116", "(b)")] } = false ∧
-    S116.g { otherOffenses := [("481.116", "(b)")] } = true := by
+    S116.g { otherOffenses := [("481.116", "(b)")] } = true ∧
+    S117.g { otherOffenses := [("481.116", "(b)")] } = false ∧
+    S115.h { otherOffenses := [("481.117", "(b)")] } = false ∧
+    S116.g { otherOffenses := [("481.117", "(b)")] } = false ∧
+    S117.g { otherOffenses := [("481.117", "(b)")] } = true := by
   decide
 
 /-- Each alternative of (h)(1)(A) bars the defense; under (h)(2) a deferred
@@ -588,6 +614,17 @@ example : defense .pg1 500 { caller with officerAct := some .warrantDescribingPl
     defense .pg1 500 { caller with officerAct := some .arrestingActor } = false ∧
     defense .pg1 500 { caller with priors := [⟨.deferredAdjudication, .hs483⟩] } = false ∧
     defense .pg1 500 { caller with priors := [⟨.convicted, .other⟩] } = true := by decide
+
+/-! ### When the defense began -/
+
+-- H.B. 1694 §§ 13, 14: the same caller has no defense for an offense committed on
+-- 31 August 2021 and has it for one committed on 1 September 2021.
+example : defense .pg1 500 { caller with offenseDate := date 2021 8 31 } = false ∧
+    defense .pg2 500 { caller with offenseDate := date 2021 8 31 } = false ∧
+    defense .pg3 500 { caller with offenseDate := date 2021 8 31 } = false ∧
+    defense .pg1 500 { caller with offenseDate := date 2021 9 1 } = true ∧
+    defense .pg2 500 { caller with offenseDate := date 2021 9 1 } = true ∧
+    defense .pg3 500 { caller with offenseDate := date 2021 9 1 } = true := by decide
 
 /-! ### The 18-month lookback -/
 

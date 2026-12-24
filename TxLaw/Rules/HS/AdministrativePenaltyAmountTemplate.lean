@@ -3,10 +3,11 @@ import TxLaw.Rules.Core
 /-!
 # Health and Safety Code: the "AMOUNT OF PENALTY" template for administrative penalties
 
-Five sections of the Health and Safety Code repeat one subsection (a) word for
-word except for the total cap:
+Seven sections of the Health and Safety Code repeat one subsection word for word
+except for the total cap (subsection (a), or (c) in chapters 243 and 244):
 
-* § 248.102(a) (special care facilities), § 485.102(a) (abusable volatile
+* § 243.015(c) (ambulatory surgical centers), § 244.015(c) (birthing centers),
+  § 248.102(a) (special care facilities), § 485.102(a) (abusable volatile
   chemicals), § 501.102(a) (hazardous substances): total cap **$5,000**;
 * § 481.302(a) (controlled substances), § 486.022(a) (ephedrine and related
   products): total cap **$20,000**.
@@ -20,17 +21,20 @@ For contrast, chapter 141 (youth camps) is modelled too: § 141.016(c)–(d) set
 "$1,000 a day for each violation" with no total cap, and § 141.019 is its refund
 rule. § 141.019(1) orders "accrued interest" remitted, but chapter 141 states
 no rate and no period for it, unlike § 248.111(b)–(c) and its copies; that is
-recorded here, not filled in. The refund rules of the five template chapters (§§ 248.111, 481.311,
-485.111, 486.031, 501.111) say the same thing in three different phrasings of
-a 30-day deadline; `deadlines_agree` shows that, counted under Government Code
-§ 311.014(a), the three phrasings accept the same days. Whether the weekend and
-holiday extension of § 311.014(b) moves "before the 31st day" the same way as
-"within 30 days" is open (`b_readings_differ`); the file applies one extension
-to all three, a choice recorded on `deadline`.
+recorded here, not filled in. The refund sections of chapters 248, 481, 485, 486 and
+501 (§§ 248.111, 481.311, 485.111, 486.031, 501.111) and § 141.019 state a 30-day
+deadline in three different phrasings; `deadlines_agree` shows that, counted under
+Government Code § 311.014(a), the three phrasings accept the same days. Whether the
+weekend and holiday extension of § 311.014(b) moves "before the 31st day" the same
+way as "within 30 days" is open (`b_readings_differ`); the file applies one
+extension to all three, a choice recorded on `deadline`. In chapters 243 and 244
+the refund step is §§ 243.016(g) and 244.016(g), which
+`TxLaw.Rules.HS.AdministrativePenaltyResponseTemplate` reads.
 
-Not modelled: the factors of subsection (b) of each template section and of
-§ 141.016(b) (they guide discretion and fix no number); who may be penalized
-(§§ 248.101, 481.301, 485.101, 486.021, 501.101, 141.016(a)); notice, hearing,
+Not modelled: the factors of each template section (subsection (b), or (d) in
+§§ 243.015 and 244.015) and of § 141.016(b) (they guide discretion and fix no
+number); who may be penalized (§§ 243.015(a), 244.015(a), 248.101, 481.301,
+485.101, 486.021, 501.101, 141.016(a)); notice, hearing,
 stay and collection; legal holidays (supplied by the caller as closed days);
 the amount of interest (the rate in §§ 248.111(b) etc. is an outside figure).
 This is a reading aid, not legal advice.
@@ -44,6 +48,10 @@ namespace TxLaw.Rules.HS.AdministrativePenaltyAmountTemplate
 inductive Chapter where
   /-- Ch. 141, youth camps: § 141.016. -/
   | ch141
+  /-- Ch. 243, ambulatory surgical centers: § 243.015. -/
+  | ch243
+  /-- Ch. 244, birthing centers: § 244.015. -/
+  | ch244
   /-- Ch. 248, special care facilities: § 248.102. -/
   | ch248
   /-- Ch. 481, controlled substances: § 481.302. -/
@@ -106,6 +114,8 @@ def a (cap : Nat) (days : Nat) (total : Nat) : Bool := a1 days total && a2 cap t
 has none. -/
 def cap : Chapter → Option Nat
   | .ch141 => none
+  | .ch243 => some 5_000_00   -- § 243.015(c)
+  | .ch244 => some 5_000_00   -- § 244.015(c)
   | .ch248 => some 5_000_00   -- § 248.102(a)
   | .ch481 => some 20_000_00  -- § 481.302(a)
   | .ch485 => some 5_000_00   -- § 485.102(a)
@@ -121,7 +131,7 @@ violation." When the department so considers it, each day is a one-day
 violation limited by (c); `daily` lists the amount assessed for each day. -/
 def d141 (daily : List Nat) : Bool := daily.all (fun x => c141 1 x)
 
-/-- Within the limits of the chapter's "AMOUNT OF PENALTY" section, for one
+/-- Within the limits the chapter puts on the amount of the penalty, for one
 violation running `days` days. -/
 def lawful (ch : Chapter) (days : Nat) (total : Nat) : Bool :=
   match cap ch with
@@ -201,7 +211,7 @@ def interestDays (r : Review) (remitDay : Day) : Nat := daysBetween r.paidDay re
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
-  [(.HS, "248.102"), (.HS, "481.302"), (.HS, "485.102"), (.HS, "486.022"), (.HS, "501.102"),
+  [(.HS, "243.015"), (.HS, "244.015"), (.HS, "248.102"), (.HS, "481.302"), (.HS, "485.102"), (.HS, "486.022"), (.HS, "501.102"),
    (.HS, "141.019"), (.HS, "141.016"), (.HS, "141.017"), (.HS, "141.018"), (.HS, "141.020"),
    (.HS, "248.101"), (.HS, "248.108"), (.HS, "248.111"), (.HS, "481.301"), (.HS, "481.311"),
    (.HS, "485.101"), (.HS, "485.111"), (.HS, "486.021"), (.HS, "486.031"), (.HS, "501.101"),
@@ -292,14 +302,15 @@ theorem ch141_allows_most (ch : Chapter) (days : Nat) :
   cases ch <;> simp only [maxFor, cap, maxTotal, perViolation] <;>
     first | exact Nat.le_refl _ | exact Nat.min_le_left _ _
 
-/-- The five copies differ only in the cap. A 20-day violation: $5,000 under
-chapters 248, 485 and 501; $20,000 under chapters 481 and 486; $20,000 under
+/-- The seven copies differ only in the cap. A 20-day violation: $5,000 under
+chapters 243, 244, 248, 485 and 501; $20,000 under chapters 481 and 486; $20,000 under
 chapter 141 too, which has no cap. -/
 theorem twenty_days :
+    maxFor .ch243 20 = 5_000_00 ∧ maxFor .ch244 20 = 5_000_00 ∧
     maxFor .ch248 20 = 5_000_00 ∧ maxFor .ch485 20 = 5_000_00 ∧ maxFor .ch501 20 = 5_000_00 ∧
     maxFor .ch481 20 = 20_000_00 ∧ maxFor .ch486 20 = 20_000_00 ∧
     maxFor .ch141 20 = 20_000_00 :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Chapter 141 has no total cap: for any amount, a violation that runs long
 enough may lawfully be penalized by more. Subsection (c) already reads "$1,000
@@ -406,6 +417,9 @@ example : lawful .ch248 1 1_000_01 = false := by decide
 -- Seven days under ch. 501: $7,000 by the day rate, but the cap holds it at $5,000.
 example : lawful .ch501 7 5_000_00 = true ∧ lawful .ch501 7 6_000_00 = false := by
   simp [lawful, cap, a, a1, a2, perViolation]
+-- Seven days under ch. 243 or 244: the same $5,000 cap.
+#guard lawful .ch243 7 5_000_00 && !lawful .ch243 7 6_000_00
+#guard lawful .ch244 7 5_000_00 && !lawful .ch244 7 6_000_00
 -- Seven days under ch. 481: $7,000 is lawful, $20,000 needs twenty days.
 example : lawful .ch481 7 7_000_00 = true ∧ maxFor .ch481 19 = 19_000_00 := by
   simp [lawful, maxFor, cap, a, a1, a2, maxTotal, perViolation]

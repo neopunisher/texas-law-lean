@@ -149,10 +149,10 @@ def stateRate : Nat := 6_250
 /-- §§ 151.053(a), 321.201(b), 323.201(b): multiply the rate by the price (in
 cents); a fraction "less than one-half of one cent ... is not collected", and
 "one-half of one cent or more" is "collected as one cent".
-§ 151.053(a) states its rule "If the sales price involves a fraction of a
-dollar"; that condition is dropped because on a whole-dollar price the
-rounding changes nothing (a whole dollar times a rate in thousandths of one
-percent is a whole number of cents), and §§ 321.201(b), 323.201(b) carry no
+**A choice:** § 151.053(a) states its rule "If the sales price involves a
+fraction of a dollar" and says nothing about a whole-dollar price, where a
+fraction of a cent can still arise ($1.00 at 6-1/4 percent is 6.25 cents); the
+same rounding is applied to every price. §§ 321.201(b), 323.201(b) carry no
 such condition. -/
 def taxOn (rate price : Nat) : Nat := (price * rate + 50_000) / 100_000
 
@@ -539,6 +539,10 @@ theorem rounding_together_or_apart_within_a_cent (r s p : Nat) :
 example : taxOn stateRate 100_00 = 6_25 ∧ taxOn (stateRate + twoPercent) 100_00 = 8_25 := by decide
 -- $10.00 at 8.25 percent is 82.5 cents: the half cent is "collected as one cent".
 example : taxOn 8_250 10_00 = 83 := by decide
+-- A whole-dollar price can leave a fraction of a cent too: $1.00 at the state
+-- rate is 6.25 cents and $2.00 is 12.5 (`CaseLaw.wholeDollarPrice`).
+example : 1_00 * stateRate % 100_000 ≠ 0 ∧ taxOn stateRate 1_00 = 6 ∧
+    taxOn stateRate 2_00 = 13 := by decide
 -- 0.3 percent is not "an increment of one-eighth of one percent"; 0.375 percent is.
 example : isIncrement 300 = false ∧ isIncrement 375 = true := by decide
 -- A city at 1 percent in a county at one-half percent may add 0.5 percent, not 0.625.
@@ -598,6 +602,17 @@ def whenCountyIncludesNoTerritory : OpenQuestion where
   assumed := "Tested on the facts as they stand at any time (`countyRate` reads \
     `hasMunicipalTerritory` as it currently is)."
 
+/-- `taxOn`, for the state tax alone on a whole-dollar price, depends on this. -/
+def wholeDollarPrice : OpenQuestion where
+  sections := [(.TX, "151.053"), (.TX, "151.051"), (.TX, "321.201"), (.TX, "323.201")]
+  question := "§ 151.053(a) states its half-cent rounding rule 'If the sales price involves a \
+    fraction of a dollar'. Where no local sales tax applies, how is a fraction of a cent of state \
+    tax on a whole-dollar price treated (for example $1.00 at 6-1/4 percent, which is 6.25 \
+    cents)?"
+  assumed := "The same way: less than one-half cent is not collected, and one-half cent or more \
+    is collected as one cent (`taxOn`)."
+
+theorem wholeDollarPrice_settled : Settled wholeDollarPrice := sorry
 theorem whatGExcludes_settled : Settled whatGExcludes := sorry
 theorem asAResultOf_settled : Settled asAResultOf := sorry
 theorem isZeroARate_settled : Settled isZeroARate := sorry

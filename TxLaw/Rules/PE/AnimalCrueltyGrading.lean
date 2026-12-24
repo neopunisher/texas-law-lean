@@ -114,11 +114,13 @@ structure Case092 where
   /-- (e)(2): killed or injured as a public servant, or for electricity or
   natural gas operations. -/
   publicServantOrUtility : Bool := false
-  /-- (e-1): a stray or feral animal released or returned under a
-  Trap-Neuter-Return Program, (a)(9). -/
+  /-- (e-1): "released or returned a stray or feral animal ... pursuant to a
+  Trap-Neuter-Return Program", (a)(9). That it "is not a wild living creature" is
+  read from `creature`. -/
   trapNeuterReturn : Bool := false
-  /-- (e-2): a previously trapped wild creature released or returned "in
-  accordance with Texas wildlife laws and regulations". -/
+  /-- (e-2): "released or returned a previously trapped" creature "in
+  accordance with Texas wildlife laws and regulations". That it is a "wild living
+  creature" is read from `creature`. -/
   wildlifeRelease : Bool := false
   deriving Repr
 
@@ -229,11 +231,13 @@ def d1 (k : Case092) : Bool := k.mental == .criminalNegligence && k.veterinaryDu
 def e (k : Case092) : Bool :=
   (k.sub == .b2 || k.sub == .b6) && (k.protectingLivestockOrCrops || k.publicServantOrUtility)
 
-/-- (e-1): a defense "to prosecution under Subsection (b)(4)" only. -/
-def e1 (k : Case092) : Bool := k.sub == .b4 && k.trapNeuterReturn
+/-- (e-1): a defense "to prosecution under Subsection (b)(4)" only, for release
+or return of "a stray or feral animal which is not a wild living creature". -/
+def e1 (k : Case092) : Bool := k.sub == .b4 && k.creature == .domestic && k.trapNeuterReturn
 
-/-- (e-2): a defense "to prosecution under Subsection (b)(4)" only. -/
-def e2 (k : Case092) : Bool := k.sub == .b4 && k.wildlifeRelease
+/-- (e-2): a defense "to prosecution under Subsection (b)(4)" only, for release
+or return of "a previously trapped wild living creature". -/
+def e2 (k : Case092) : Bool := k.sub == .b4 && k.creature == .capturedWild && k.wildlifeRelease
 
 /-- (f): "an exception to the application of this section". -/
 def f (k : Case092) : Bool := k.exception.holds
@@ -422,7 +426,8 @@ theorem c1_counts_any_livestock_prior :
     S42092.grade .b1 [.nonlivestock .b3] = .third := by decide
 
 /-- (c-2) counts every prior that (c-1) counts, and more: one prior for failing
-to feed a dog raises dog fighting under (b)(7), not torture under (b)(1). -/
+to feed a dog raises an offense under (b)(7), causing "one animal to fight with
+another animal, if either animal is not a dog", but not torture under (b)(1). -/
 theorem c2_reaches_further_than_c1 :
     (∀ ps, S42092.c1Priors ps = true → S42092.c2Priors ps = true) ∧
     S42092.grade .b7 [.nonlivestock .b3] = .third ∧
@@ -488,7 +493,8 @@ theorem d1_negligence_only :
 
 /-! ### Worked cases -/
 
--- Torturing a cat after a prior for dog fighting: (c-1), second degree.
+-- Torturing a cat after a prior under (b)(7), for a fight in which at least one animal was
+-- not a dog: (c-1), second degree.
 example : S42092.outcome
     { sub := .b1, mental := .intentional, creature := .domestic,
       priors := [.nonlivestock .b7] } = some .second := by decide
@@ -510,6 +516,19 @@ example : S42092.outcome
 example : S42092.outcome
     { sub := .b4, mental := .knowing, creature := .domestic,
       priors := [.nonlivestock .b3, .livestock .a3], trapNeuterReturn := true } = none := by decide
+-- (e-1) is for an animal "which is not a wild living creature": it does not excuse abandoning
+-- a captured wild animal.
+example : S42092.outcome
+    { sub := .b4, mental := .knowing, creature := .capturedWild,
+      trapNeuterReturn := true } = some .classA := by decide
+-- (e-2): a trapped raccoon released as Texas wildlife law allows.
+example : S42092.outcome
+    { sub := .b4, mental := .knowing, creature := .capturedWild,
+      wildlifeRelease := true } = none := by decide
+-- (e-2) is for a "wild living creature": it does not excuse abandoning a domestic dog.
+example : S42092.outcome
+    { sub := .b4, mental := .knowing, creature := .domestic,
+      wildlifeRelease := true } = some .classA := by decide
 -- Tripping a horse with two priors under § 42.092: § 42.09(c), third degree.
 example : S4209.outcome
     { sub := .a8, mental := .intentional, creature := .livestock,

@@ -1,7 +1,7 @@
 import TxLaw.Rules.Core
 
 /-!
-# Natural Resources Code §§ 91.402–91.403: when oil and gas proceeds are due, and interest on late payment
+# Natural Resources Code §§ 91.402–91.403, 91.407(d): when oil and gas proceeds are due, and interest on late payment
 
 Written from the official text as downloaded (current through 2025), in three passes:
 
@@ -14,7 +14,8 @@ month of first sale; afterwards the lease's time, or by default 60 days for oil
 and 90 days for gas after the end of the month of sale); the withholding grounds
 of § 91.402(b) and (e); the bar on a common law contract claim in (b-1); the
 small-balance schedules of (f); the start, rate and end of interest under
-§ 91.403(a)–(c); the exemption of § 91.405.
+§ 91.403(a)–(c); the higher rate of § 91.407(d) for a new payor that gave no
+notice; the exemption of § 91.405.
 
 What the text leaves open is stated, not settled quietly: whether production
 sold in the months right after the first sale is due on its own 60- or 90-day
@@ -27,8 +28,8 @@ The 60/90-day defaults apply only where the lease is silent
 (`default_is_not_a_cap`); § 91.403(a) sets no floor on an agreed rate.
 
 Gov't Code § 311.014(b), which carries a period of days past a weekend or holiday,
-is applied by `deadlineOn` only (and not to a time a lease specifies); `deadline`,
-the interest rules and the schedule use the unextended day.
+is applied by `deadlineOn` and, through it, by the interest rules (not to a time a
+lease specifies); `deadline` and `deadlineEachMonth` use the unextended day.
 
 Not modelled: the contents of a division order (§ 91.402(c)(1)(A)–(G)) and the
 form text of (d) (including its own "$100" accrual clause); (c)(2), (g)–(i);
@@ -38,8 +39,11 @@ interest is computed from the rate (simple or compound, day count), which
 due, and how an (f) accumulation interacts with interest (`interestDays` ignores
 (f)); who is payor or payee, or an "owner in a producing property" (§ 91.401,
 § 91.402(e)); the Fed rate itself (an input); §§ 91.404 and 91.406 (notice, suit,
-attorney's fees); Title 6, Property Code; Subchapter D, Chapter 52. This is a
-reading aid, not legal advice.
+attorney's fees); the rest of § 91.407 (what the notice must say and when it is
+due: whether a required notice was given is a finding, `noticeGiven`; of (b)'s
+timing only the receipt of the payee's address is asked, `addressReceived`); Title 6,
+Property Code; Subchapter D, Chapter 52. This is a reading aid, not legal
+advice.
 -/
 
 namespace TxLaw.Rules.NR.OilGasProceedsTiming
@@ -145,6 +149,21 @@ structure Payment where
   exemptRoyalty : Bool := false
   deriving DecidableEq, Repr
 
+/-- What § 91.407 asks about the payor and its notice. -/
+structure PayorNotice where
+  /-- "Following a change in payor, the new payor shall give written notice":
+  this payor is such a new payor. § 91.407(a) -/
+  newPayor : Bool := false
+  /-- It gave the payee "a notice required by this section", with what (b)
+  lists and within its time. § 91.407(a)–(d) -/
+  noticeGiven : Bool := false
+  /-- The payor has the payee's address: "Upon receipt of payee's address from
+  the operator or lessee, the payor must provide the notice". `false` only while
+  it has not received it; `true` also for a payor that had it already, as an
+  operator may. § 91.407(b) -/
+  addressReceived : Bool := true
+  deriving DecidableEq, Repr
+
 /-- How long a payor may let a small balance build, shortest first. § 91.402(f) -/
 inductive Schedule where
   /-- The deadlines of (a); "monthly" in (f). -/
@@ -195,6 +214,18 @@ def deadline (s : Sale) : Day :=
 sale gets 120 days; every later month runs on its own (a)(1)/(a)(2)/lease deadline. -/
 def deadlineEachMonth (s : Sale) : Day :=
   if s.saleMonthEnd = s.firstMonthEnd then a s else aSubsequent s
+
+/-- `deadline`, with the statute's own day counts carried past a weekend or holiday.
+A time a lease specifies is the contract's, not a § 311.014(b) period, and is left
+alone. **A choice:** § 91.402(a)'s day counts are periods of days within
+§ 311.014(b); see `CaseLaw.proceedsDueOnAWeekend`. -/
+def deadlineOn (holiday : Holidays) (s : Sale) : Day :=
+  let roll : Day → Day := fun d => d.rollPast fun x => isWeekend x || holiday x
+  let later : Day :=
+    match s.leaseDays with
+    | some d => s.saleMonthEnd.plus d
+    | none => roll (aSubsequent s)
+  if s.saleMonthEnd = s.firstMonthEnd then roll (a s) else (roll (a s)).later later
 
 /-- § 91.402(b)(1)(B): reasonable doubt as to (i) or (ii). -/
 def b1B (g : Grounds) : Bool := g.doubtSold || g.doubtClearTitle
@@ -274,9 +305,9 @@ def s403b (p : Payment) : Bool := withholdingGround p.grounds && p.becauseOfGrou
 
 /-- § 91.405: "This subchapter does not apply" to the listed royalties.
 **A choice:** in this file the exemption gates only interest (`interestStart`);
-`deadline` and `schedule` take a `Sale` or an amount and still compute a result
-for an exempt royalty. A caller must check `s405` first: for an exempt royalty
-those results are not the law. -/
+`deadline`, `schedule` and `rateBp` take a `Sale`, an amount or a rate and still
+compute a result for an exempt royalty. A caller must check `s405` first: for
+an exempt royalty those results are not the law. -/
 def s405 (p : Payment) : Bool := p.exemptRoyalty
 
 /-- § 91.403(c): interest ends on "delivery of the proceeds and accumulated
@@ -287,51 +318,71 @@ def s403c (p : Payment) : Day :=
   | none => p.paidOn
 
 /-- § 91.403(a): interest runs "beginning at the expiration of those time
-limits". `none`: no interest runs. While a § 91.402 ground holds, § 91.402(b)
-("withheld without interest") and § 91.403(b) stop it.
+limits", the limits as Gov't Code § 311.014(b) extends them (`deadlineOn`), so a
+payment on time by that rule carries none. `none`: no interest runs. While a
+§ 91.402 ground holds, § 91.402(b) ("withheld without interest") and
+§ 91.403(b) stop it.
 **A choice:** once the ground ends, the payment is no longer withheld "because
 of" it, and interest runs from that day (or from the deadline, if later). The
 text does not say this; see `resumed_interest_readings_differ` for the literal
 reading of § 91.403(b). A third reading, a fresh (a)(1)/(a)(2)/lease deadline
 counted from the day the ground ends, is not encoded. -/
-def interestStart (p : Payment) : Option Day :=
+def interestStart (p : Payment) (holiday : Holidays := noHolidays) : Option Day :=
   if s405 p then none
-  else if s403b p then p.groundEnded.map (deadline p.sale).later
-  else some (deadline p.sale)
+  else if s403b p then p.groundEnded.map (deadlineOn holiday p.sale).later
+  else some (deadlineOn holiday p.sale)
 
 /-- § 91.403(b) read literally: (a) "does not apply where payments are withheld
 or suspended ... because of the conditions", so a payment once withheld because
 of a ground never accrues (a) interest, even after the ground ends. -/
-def interestStartLiteral (p : Payment) : Option Day :=
+def interestStartLiteral (p : Payment) (holiday : Holidays := noHolidays) : Option Day :=
   if s405 p then none
   else if s403b p then none
-  else some (deadline p.sale)
+  else some (deadlineOn holiday p.sale)
 
 /-- Days on which § 91.403(a) interest accrues. Note: (f) accumulations are not
 taken into account; a small balance the payor may lawfully hold under (f) still
 shows interest from the (a) deadline here. -/
-def interestDays (p : Payment) : Nat :=
-  match interestStart p with
+def interestDays (p : Payment) (holiday : Holidays := noHolidays) : Nat :=
+  match interestStart p holiday with
   | some d => daysBetween d (s403c p)
   | none => 0
 
 /-- The same under the literal reading of § 91.403(b). -/
-def interestDaysLiteral (p : Payment) : Nat :=
-  match interestStartLiteral p with
+def interestDaysLiteral (p : Payment) (holiday : Holidays := noHolidays) : Nat :=
+  match interestStartLiteral p holiday with
   | some d => daysBetween d (s403c p)
   | none => 0
 
+/-- § 91.407(d): a payor obliged to pay § 91.403 interest "that does not give
+the payee a notice required by this section".
+**A choice:** no notice is "required" until the payor has the payee's address:
+(b)'s duty to provide it starts "Upon receipt of payee's address from the
+operator or lessee". (a) states the duty "Following a change in payor", to the
+"most recent known address", without that condition; see
+`CaseLaw.noticeBeforeAddress`. -/
+def s407d (n : PayorNotice) : Bool := n.newPayor && n.addressReceived && !n.noticeGiven
+
 /-- § 91.403(a): "two percentage points above the percentage rate charged on
 loans to depository institutions by the New York Federal Reserve Bank, unless a
-different rate of interest is specified in a written agreement". In basis points. -/
-def rateBp (fedBp : Nat) (agreedBp : Option Nat) : Nat := agreedBp.getD (fedBp + 200)
+different rate of interest is specified in a written agreement". § 91.407(d)
+adds, for a payor that gave no required notice, "two percent more than the rate
+provided by that section".
+**A choice:** "the rate provided by that section" takes in an agreed rate, since
+§ 91.403(a) itself gives way to one, so the two percent is added to it too. The
+words could instead mean only the rate the section itself sets; see
+`CaseLaw.noticeRateOnAgreedRate`.
+**A choice:** "two percent more" is read as two percentage points, not as the
+rate times 1.02; see `CaseLaw.noticeRateIncrease`. In basis points. -/
+def rateBp (fedBp : Nat) (agreedBp : Option Nat) (notice : PayorNotice := {}) : Nat :=
+  agreedBp.getD (fedBp + 200) + (if s407d notice then 200 else 0)
 
 /-! ## 3. Statements and proofs -/
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.NR, "91.401"), (.NR, "91.402"), (.NR, "91.403"), (.NR, "91.404"),
-   (.NR, "91.405"), (.NR, "91.406"), (.GV, "311.014")]
+   (.NR, "91.405"), (.NR, "91.406"), (.NR, "91.407"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -457,8 +508,8 @@ example : b_1 { doubtClearTitle := true } .Bii true = true := by decide
 
 /-- **Withheld payments accrue no interest.** While a § 91.402 ground for which
 the payment is withheld lasts until payment, § 91.403(b) leaves no interest. -/
-theorem withheld_accrues_no_interest (p : Payment) (h : s403b p = true)
-    (hend : ∀ d, p.groundEnded = some d → p.paidOn ≤ d) : interestDays p = 0 := by
+theorem withheld_accrues_no_interest (p : Payment) (holiday : Holidays) (h : s403b p = true)
+    (hend : ∀ d, p.groundEnded = some d → p.paidOn ≤ d) : interestDays p holiday = 0 := by
   have hc : s403c p ≤ p.paidOn := by
     simp only [s403c, Day.le_def]; split
     · rw [Day.earlier_n]; omega
@@ -473,9 +524,10 @@ theorem withheld_accrues_no_interest (p : Payment) (h : s403b p = true)
       simp [h5, h]
       simp only [daysBetween, Day.later_n, Day.le_def] at *; omega
 
-/-- A payment made on or before the deadline carries no interest. -/
-theorem on_time_no_interest (p : Payment) (h : p.paidOn ≤ deadline p.sale) :
-    interestDays p = 0 := by
+/-- A payment made on or before the deadline, as § 311.014(b) extends it, carries
+no interest. -/
+theorem on_time_no_interest (p : Payment) (holiday : Holidays)
+    (h : p.paidOn ≤ deadlineOn holiday p.sale) : interestDays p holiday = 0 := by
   have hc : s403c p ≤ p.paidOn := by
     simp only [s403c, Day.le_def]; split
     · rw [Day.earlier_n]; omega
@@ -490,16 +542,17 @@ theorem on_time_no_interest (p : Payment) (h : p.paidOn ≤ deadline p.sale) :
     · simp [h5, hb]; simp only [daysBetween, Day.le_def] at *; omega
 
 /-- Paying later never means less interest. -/
-theorem interest_monotone (p : Payment) (x y : Day) (h : x ≤ y) :
-    interestDays { p with paidOn := x } ≤ interestDays { p with paidOn := y } := by
+theorem interest_monotone (p : Payment) (holiday : Holidays) (x y : Day) (h : x ≤ y) :
+    interestDays { p with paidOn := x } holiday ≤ interestDays { p with paidOn := y } holiday := by
   obtain ⟨sale, g, bc, ge, paid, tc, ex⟩ := p
   simp only [interestDays, interestStart, s403b, s405, s403c]
   by_cases hw : (withholdingGround g && bc) = true <;> cases ex <;> cases ge <;> cases tc <;> simp [hw, daysBetween, Day.later_n, Day.earlier_n, Day.le_def] at * <;> omega
 
 /-- § 91.403(c): delivery to the comptroller caps the interest, however late
 the payee is finally paid. -/
-theorem comptroller_caps_interest (p : Payment) (c : Day) (hc : p.toComptroller = some c) :
-    interestDays p ≤ daysBetween (deadline p.sale) c := by
+theorem comptroller_caps_interest (p : Payment) (holiday : Holidays) (c : Day)
+    (hc : p.toComptroller = some c) :
+    interestDays p holiday ≤ daysBetween (deadlineOn holiday p.sale) c := by
   unfold interestDays interestStart
   simp only [s403c, hc]
   by_cases h5 : s405 p = true
@@ -512,15 +565,17 @@ theorem comptroller_caps_interest (p : Payment) (c : Day) (hc : p.toComptroller 
 
 /-- Under the chosen reading no interest accrues for any day a ground was live:
 interest counts only from the day the ground ended. -/
-theorem no_interest_while_ground_lasts (p : Payment) (h : s403b p = true) (g : Day)
-    (hg : p.groundEnded = some g) : interestDays p ≤ daysBetween g (s403c p) := by
+theorem no_interest_while_ground_lasts (p : Payment) (holiday : Holidays)
+    (h : s403b p = true) (g : Day) (hg : p.groundEnded = some g) :
+    interestDays p holiday ≤ daysBetween g (s403c p) := by
   unfold interestDays interestStart
   by_cases h5 : s405 p = true
   · simp [h5]
   · simp [h5, h, hg, daysBetween, Day.later_n]; omega
 
 /-- The literal reading of § 91.403(b) never gives more interest than the choice. -/
-theorem literal_le_choice (p : Payment) : interestDaysLiteral p ≤ interestDays p := by
+theorem literal_le_choice (p : Payment) (holiday : Holidays) :
+    interestDaysLiteral p holiday ≤ interestDays p holiday := by
   unfold interestDaysLiteral interestStartLiteral
   by_cases h5 : s405 p = true
   · simp [h5]
@@ -529,10 +584,11 @@ theorem literal_le_choice (p : Payment) : interestDaysLiteral p ≤ interestDays
     · simp [interestDays, interestStart, h5, hb]
 
 /-- **Does interest run once a ground ends?** Title disputed past a deadline of
-May 31, settled on July 19, paid on September 17. Read so that the payment stops
-being withheld "because of" the dispute when it is settled, 60 days of interest
-accrue; read literally, § 91.403(b) says (a) "does not apply" to a payment
-withheld because of the dispute, and none accrue. The text does not say which. -/
+June 1 (May 31 is a Sunday), settled on July 19, paid on September 17. Read so
+that the payment stops being withheld "because of" the dispute when it is
+settled, 60 days of interest accrue; read literally, § 91.403(b) says (a) "does
+not apply" to a payment withheld because of the dispute, and none accrue. The
+text does not say which. -/
 theorem resumed_interest_readings_differ :
     ∃ p : Payment, interestDays p = 60 ∧ interestDaysLiteral p = 0 :=
   ⟨{ sale := { firstMonthEnd := date 2026 1 31, saleMonthEnd := date 2026 2 28 },
@@ -566,40 +622,41 @@ theorem exactly_100_has_no_monthly_right :
 example : deadline { product := .gas } = date 2026 5 31 := by decide
 -- June oil: due 60 days later, August 29 (gas: `default_is_not_a_cap`).
 example : deadline { firstMonthEnd := date 2026 1 31, saleMonthEnd := date 2026 6 30 } = date 2026 8 29 := by decide
--- January oil paid on June 30: 30 days of interest (assuming no (f) accumulation).
-example : interestDays { paidOn := date 2026 6 30 } = 30 := by decide
+-- January oil paid on June 30: 29 days of interest from Monday, June 1 (assuming
+-- no (f) accumulation).
+example : interestDays { paidOn := date 2026 6 30 } = 29 := by decide
 -- The same withheld for a child support lien still in force: none.
 example : interestDays { paidOn := date 2026 6 30, grounds := { childSupport := true } } = 0 := by decide
 -- The same refused only for an order with extra provisions: interest runs.
-example : interestDays { paidOn := date 2026 6 30, grounds := { divisionOrder := .refusedExtra } } = 30 := by decide
+example : interestDays { paidOn := date 2026 6 30, grounds := { divisionOrder := .refusedExtra } } = 29 := by decide
 -- A 180-day lease term does not move the first month's deadline: it governs "after that time".
 example : deadline { leaseDays := some 180 } = date 2026 5 31 := by decide
 -- A General Land Office royalty: the subchapter does not apply.
 example : interestDays { paidOn := date 2027 2 4, exemptRoyalty := true } = 0 := by decide
--- Delivered to the comptroller on July 19, paid the next May 15: 49 days.
-example : interestDays { paidOn := date 2027 5 15, toComptroller := some (date 2026 7 19) } = 49 := by decide
+-- Delivered to the comptroller on July 19, paid the next May 15: 48 days.
+example : interestDays { paidOn := date 2027 5 15, toComptroller := some (date 2026 7 19) } = 48 := by decide
+-- May 31, 2026 is a Sunday: paid on Monday, no interest; on Tuesday, one day.
+#guard interestDays { sale := { product := .gas }, paidOn := date 2026 6 1 } = 0
+#guard interestDays { sale := { product := .gas }, paidOn := date 2026 6 2 } = 1
+-- If that Monday were a legal holiday, Tuesday would be in time.
+#guard interestDays { paidOn := date 2026 6 2 } (fun d => d == date 2026 6 1) = 0
 -- Fed rate 4.50%: 6.50% by statute.
 example : rateBp 450 none = 650 := by decide
 -- An agreed rate of 0% overrides: § 91.403(a) sets no floor on "a different rate".
 example : rateBp 450 (some 0) = 0 := by decide
+-- A new payor that gave no § 91.407 notice pays two points more, on the statute's
+-- rate or an agreed one; having given it, no more.
+example : rateBp 450 none { newPayor := true } = 850 ∧
+    rateBp 450 (some 1000) { newPayor := true } = 1200 ∧
+    rateBp 450 none { newPayor := true, noticeGiven := true } = 650 := by decide
+-- Until the new payor has the payee's address, no notice is yet required.
+example : rateBp 450 none { newPayor := true, addressReceived := false } = 650 := by decide
 -- $8 owed: hold until production ceases; on request, annually.
 example : schedule 8_00 false = .holdUntilCessation ∧ schedule 8_00 true = .annual := by decide
 -- $20 owed: annually, request or not.
 example : schedule 20_00 true = .annual := by decide
 
 /-! ## Weekends and holidays (Gov't Code § 311.014(b)) -/
-
-/-- `deadline`, with the statute's own day counts carried past a weekend or holiday.
-A time a lease specifies is the contract's, not a § 311.014(b) period, and is left
-alone. **A choice:** § 91.402(a)'s day counts are periods of days within
-§ 311.014(b); see `CaseLaw.proceedsDueOnAWeekend`. -/
-def deadlineOn (holiday : Holidays) (s : Sale) : Day :=
-  let roll : Day → Day := fun d => d.rollPast fun x => isWeekend x || holiday x
-  let later : Day :=
-    match s.leaseDays with
-    | some d => s.saleMonthEnd.plus d
-    | none => roll (aSubsequent s)
-  if s.saleMonthEnd = s.firstMonthEnd then roll (a s) else (roll (a s)).later later
 
 theorem deadline_le_deadlineOn (holiday : Holidays) (s : Sale) :
     deadline s ≤ deadlineOn holiday s := by
@@ -625,7 +682,8 @@ example : deadline { product := .gas } = date 2026 5 31 ∧
 
 namespace CaseLaw
 
-/-- `deadline` (and through it `interestStart`); see `second_month_readings_differ`. -/
+/-- `deadline` (and `deadlineOn`, so `interestStart`); see
+`second_month_readings_differ`. -/
 def laterMonthDeadline : OpenQuestion where
   sections := [(.NR, "91.402")]
   question := "Under § 91.402(a), is production sold in a month after the month of first sale \
@@ -691,6 +749,34 @@ def formDOrderUnderE : OpenQuestion where
   assumed := "Yes: (d) says it satisfies (c), so such a refusal is `.refusedOnlyC` and lets \
     the payor withhold without interest (`e`)."
 
+/-- `rateBp`. -/
+def noticeRateIncrease : OpenQuestion where
+  sections := [(.NR, "91.407"), (.NR, "91.403")]
+  question := "In § 91.407(d), is a rate 'two percent more than the rate provided by' § 91.403 \
+    that rate plus two percentage points, or that rate increased by two percent of itself?"
+  assumed := "Plus two percentage points (`rateBp` adds 200 basis points)."
+
+/-- `rateBp`. -/
+def noticeRateOnAgreedRate : OpenQuestion where
+  sections := [(.NR, "91.407"), (.NR, "91.403")]
+  question := "When a written agreement specifies the interest rate under § 91.403(a), does \
+    § 91.407(d) add its two percent to the agreed rate, or does 'the rate provided by that \
+    section' mean only the rate the statute itself sets?"
+  assumed := "It adds to the agreed rate (`rateBp` adds 200 basis points to either)."
+
+theorem noticeRateOnAgreedRate_settled : Settled noticeRateOnAgreedRate := sorry
+
+/-- `s407d`, and through it `rateBp`. -/
+def noticeBeforeAddress : OpenQuestion where
+  sections := [(.NR, "91.407")]
+  question := "Is a new payor that has not received the payee's address from the operator or \
+    lessee already one 'that does not give the payee a notice required by this section' under \
+    § 91.407(d), given that (a) requires notice following a change in payor at the most recent \
+    known address and (b) starts 'Upon receipt of payee's address'?"
+  assumed := "No: no notice is required until the address is received (`s407d`, \
+    `PayorNotice.addressReceived`)."
+
+theorem noticeBeforeAddress_settled : Settled noticeBeforeAddress := sorry
 theorem laterMonthDeadline_settled : Settled laterMonthDeadline := sorry
 theorem leaseFrequencyAsDays_settled : Settled leaseFrequencyAsDays := sorry
 theorem titleDisputeScope_settled : Settled titleDisputeScope := sorry
@@ -699,15 +785,17 @@ theorem interestAfterGroundEnds_settled : Settled interestAfterGroundEnds := sor
 theorem fAllWellsTotal_settled : Settled fAllWellsTotal := sorry
 theorem fMonthlyMeaning_settled : Settled fMonthlyMeaning := sorry
 theorem formDOrderUnderE_settled : Settled formDOrderUnderE := sorry
+theorem noticeRateIncrease_settled : Settled noticeRateIncrease := sorry
 
-/-- `deadlineOn`. -/
+/-- `deadlineOn`, and through it `interestStart`. -/
 def proceedsDueOnAWeekend : OpenQuestion where
   sections := [(.NR, "91.402")]
   question := "§ 91.402(a) says proceeds are paid 'on or before' a day counted from the \
     month of sale. If that day is a weekend or holiday, does Gov't Code § 311.014(b) allow \
     payment on the next business day without interest?"
-  assumed := "Yes for `deadlineOn`; the interest rules still count from the unextended \
-    day. The case law has not been searched for this."
+  assumed := "Yes: the time limit is extended (`deadlineOn`), and § 91.403(a) interest \
+    begins only when the extended limit expires (`interestStart`). The case law has not been \
+    searched for this."
 
 theorem proceedsDueOnAWeekend_settled : Settled proceedsDueOnAWeekend := sorry
 

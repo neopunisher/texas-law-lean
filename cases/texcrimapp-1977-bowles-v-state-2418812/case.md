@@ -51,12 +51,13 @@ Results checked:
 - Not modelled: the circumstantial-evidence charge, the nunc pro tunc
   reformation of the prior sentence, and enhancement under § 12.42(d).
 
-## A gap in the block
+## The grade
 
-The dated grade, `grade2111On`, answers `none` for exposure before
-1 September 1981. The opinion quotes the former section in its first footnote:
-"(c) An offense under this section is a felony of the third degree." The court
-did not decide the grade, so no claim is made about it.
+The opinion quotes the former section in its first footnote: "(c) An offense
+under this section is a felony of the third degree." `grade2111On` gives the
+third degree for this offense date (an earlier version of the block answered
+`none` for exposure before 1 September 1981). The court did not decide the
+grade, so no claim is made about it.
 
 ## Report
 

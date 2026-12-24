@@ -19,7 +19,9 @@ A status is read at the close of a day. The Code Construction Act applies (LG §
 GV § 311.014(a) excludes the first day and includes the last, so a period of
 30 days after day `s` ends on day `s.plus 30`; § 311.014(b) carries a last day
 that is a Saturday, Sunday or legal holiday to the next day that is not. Which
-days are closed is an input (`Plat.closed`).
+days are closed is an input (`Plat.closed`): by default Saturdays and Sundays;
+the caller adds the legal holidays (GV §§ 662.003, 662.021), without which a
+date can come out too early.
 
 Stated as theorems: inaction past the period is approval
 (`approved_after_period`, `inaction_is_approval`); a required groundwater
@@ -128,8 +130,10 @@ structure Plat where
   commission : Stage := {}
   /-- The governing body, when (b) applies. -/
   governing : Stage := {}
-  /-- GV § 311.014(b): the day is a Saturday, Sunday or legal holiday. -/
-  closed : Day → Bool := fun _ => false
+  /-- GV § 311.014(b): the day is a Saturday, Sunday or legal holiday. The
+  default knows the weekends only: the caller adds the legal holidays (GV
+  §§ 662.003, 662.021). -/
+  closed : Day → Bool := isWeekend
 
 /-- Where a plat stands at the close of a day. `approvedByLaw` is approval
 because a period ran out with no disapproval that counts. -/
@@ -343,7 +347,7 @@ def cites : List (Code × String) :=
   [(.LG, "212.009"), (.LG, "212.0091"), (.LG, "212.0093"), (.LG, "212.0095"),
    (.LG, "212.0096"), (.LG, "212.0097"), (.LG, "212.0101"), (.LG, "212.001"),
    (.LG, "212.006"), (.LG, "212.0065"), (.LG, "212.008"), (.LG, "1.002"),
-   (.GV, "311.014"), (.GV, "311.026")]
+   (.GV, "311.014"), (.GV, "311.026"), (.GV, "662.003"), (.GV, "662.021")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -374,13 +378,21 @@ theorem approved_after_period (p : Plat) (s d : Day) (h1 : p.twoStage = false)
     · cases timely (some (lastDay p.closed s p.commission.extensions)) a <;>
         simp [hk, hco, hb]
 
-/-- The plain case: filed on day `f`, nothing else happens. The plat is pending
-through the 29th day after and approved by law from the 30th day on. -/
-theorem inaction_is_approval (f d : Day) :
-    statusOn { filed := f } d = .approvedByLaw ↔ f.plus 30 ≤ d := by
+/-- The plain case: filed on day `f`, nothing else happens. The plat is approved
+by law from the last day of the period on, and pending before it: the 30th day
+after `f`, or, when that day is closed, the next day that is not
+(§ 311.014(b), searched as far as `rollFuel` allows). -/
+theorem inaction_is_approval (closed : Day → Bool) (f d : Day) :
+    statusOn { filed := f, closed := closed } d = .approvedByLaw ↔
+      (f.plus 30).rollPast closed rollFuel ≤ d := by
   simp only [statusOn, commissionResult, stageResult, s009aStart, lastDay, extTotal,
-    roll_open, asOf, byLaw]
-  by_cases h : f.plus 30 ≤ d <;> simp [h, Status.isApproval]
+    Nat.add_zero, asOf, byLaw]
+  by_cases h : (f.plus 30).rollPast closed rollFuel ≤ d <;> simp [h, Status.isApproval]
+
+-- Filed Thursday, 8 January 2026: day 30 is Saturday, 7 February, so the plat is
+-- still pending then and is approved at the close of Monday the 9th.
+#guard statusOn { filed := date 2026 1 8 } (date 2026 2 7) = .pending
+#guard statusOn { filed := date 2026 1 8 } (date 2026 2 9) = .approvedByLaw
 
 /-- A required groundwater certification never submitted means the commission's
 clock never starts: no approval by inaction, and no (d) certificate, on any day. -/
@@ -495,9 +507,9 @@ theorem conditional_approval_reading (d : Day) :
     statusOn { filed := date 2026 1 5, commission := { action := some condApproval } } d
       ≠ .approvedByLaw := by
   simp only [statusOn, commissionResult, stageResult, s009aStart, timely, asOf]
-  have ht : date 2026 1 15 ≤ (date 2026 1 5).plus 30 := by decide
+  have ht : date 2026 1 15 ≤ lastDay isWeekend (date 2026 1 5) [] := by decide
   by_cases h : date 2026 1 15 ≤ d <;>
-    simp [h, ht, condApproval, lastDay, roll_open, extTotal, Status.isApproval]
+    simp [h, ht, condApproval, Status.isApproval]
 
 /-- An approval on 24 February 2026, 50 days after 5 January. -/
 def approveOnDay50 : Action := { day := date 2026 2 24, kind := .approve }
@@ -540,19 +552,22 @@ theorem defective_disapproval_no_d_certificate :
   decide
 
 /-- **(d)'s certificate does not reach the governing body.** The commission
-approves on 15 January 2026; the governing body never acts. The plat is approved
-by (b) at the close of 14 February, and since (b) deems it approved "by the governing
-body", (c)'s endorsement duty applies to that body. But (d)'s certificate "in
-place of the endorsement" is given only by "the municipal authority
-responsible for approving plats", which § 212.006(a) makes the planning
-commission, so it is not available against the governing body. -/
+approves on 15 January 2026; the governing body never acts. Day 30 after is
+Saturday, 14 February, the 15th is a Sunday and Monday the 16th is Presidents'
+Day, a legal holiday (GV §§ 662.003(a)(3), 662.021), so the plat is approved
+by (b) at the close of Tuesday the 17th (GV § 311.014(b)), and since (b) deems
+it approved "by the governing body", (c)'s endorsement duty applies to that
+body. But (d)'s certificate "in place of the endorsement" is given only by "the
+municipal authority responsible for approving plats", which § 212.006(a) makes
+the planning commission, so it is not available against the governing body. -/
 theorem governing_body_inaction_no_d_certificate :
     let p : Plat :=
       { filed := date 2026 1 5
         twoStage := true
-        commission := { action := some { day := date 2026 1 15, kind := .approve } } }
-    statusOn p (date 2026 2 13) = .pending ∧ statusOn p (date 2026 2 14) = .approvedByLaw ∧
-    s009d p true (date 2026 2 15) = false := by
+        commission := { action := some { day := date 2026 1 15, kind := .approve } }
+        closed := fun d => isWeekend d || d == date 2026 2 16 }
+    statusOn p (date 2026 2 14) = .pending ∧ statusOn p (date 2026 2 16) = .pending ∧
+    statusOn p (date 2026 2 17) = .approvedByLaw ∧ s009d p true (date 2026 2 18) = false := by
   decide
 
 /-- **No response is too late.** After a conditional approval or disapproval on

@@ -581,9 +581,8 @@ def Version.all : List Version := [.v1994, .v2007, .v2011, .v2023]
 def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all d
 
 /-- **Boundaries.** Each version is the one in force on the day it took effect, and
-not on the day before; before the first, no version is modelled. Checked against
-real cases in `cases/` (each dated case names its version; *Diamond v. State* falls
-on 1 September 2011, the day `v2011` took effect). -/
+not on the day before; before the first, no version is modelled. This checks the
+model against the effective dates in the table above, not against a decided case. -/
 theorem versionOn_boundaries :
     ([.v1994, .v2007, .v2011, .v2023] : List Version).all (fun v =>
         versionOn v.since == some v && versionOn ⟨v.since.n - 1⟩ != some v) = true ∧

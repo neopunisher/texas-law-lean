@@ -21,13 +21,14 @@ Things the text leaves open are recorded, not settled quietly. § 304.003(c)(1)
 carries no condition of its own, so read alone it overlaps (c)(2) and (c)(3)
 (`c1_read_alone_gives_two_rates`); it is read here as the limb for what (2) and
 (3) do not cover, which is the ordinary specific-over-general reading and a
-choice, not a defect. Two points that look open are settled by other printed
-text, through Finance Code § 1.002, which applies the Code Construction Act
-(Gov't Code ch. 311) to every provision of the Finance Code: court costs
-awarded in a contract judgment earn interest too (§ 301.002(a)(12) and Gov't
-Code § 311.005(13); see `principal`), and the accrual period counts the day of
-satisfaction but not the day of rendition (Gov't Code § 311.014(a); see
-`s005_a` and `both_ends_count_is_displaced`). Two points are noted without a theorem:
+choice, not a defect. The accrual period counts both the day of rendition and
+the day of satisfaction, as § 304.005(a) names them; that too is a choice, since
+Gov't Code § 311.014(a) could be read to take the first day out (see `s005_a`
+and `first_day_readings_part_by_a_day`). One point that looks open is settled by
+other printed text, through Finance Code § 1.002, which applies the Code
+Construction Act (Gov't Code ch. 311) to every provision of the Finance Code:
+court costs awarded in a contract judgment earn interest too (§ 301.002(a)(12)
+and Gov't Code § 311.005(13); see `principal`). Two points are noted without a theorem:
 § 304.005(b) asks only whether the party given the extension "was a claimant
 at trial", not whether the judgment is payable to that party; and §§ 304.002
 and 304.003 speak of a court "of this state" where § 304.005 says "in this
@@ -170,13 +171,19 @@ def principal (j : Judgment) : Cents := s003_a j
 def inPeriod (a b d : Day) : Bool := a < d && d ≤ b
 
 /-- § 304.005(a): interest "accrues during the period beginning on the date the
-judgment is rendered and ending on the date the judgment is satisfied". The
-day of rendition is not counted and the day of satisfaction is, so a judgment
-paid the day it is rendered earns nothing. § 304.005 does not say this itself;
-the count comes from Finance Code § 1.002, which applies Gov't Code ch. 311,
-and § 311.014(a): "In computing a period of days, the first day is excluded
-and the last day is included." -/
-def s005_a (j : Judgment) (d : Day) : Bool := inPeriod j.rendered j.satisfied d
+judgment is rendered and ending on the date the judgment is satisfied". Both
+named days are in the period, so a judgment paid the day it is rendered earns
+one day's interest.
+
+**A choice:** Gov't Code § 311.014(a) ("In computing a period of days, the first
+day is excluded and the last day is included"), which Finance Code § 1.002
+applies, could be read to take the day of rendition out. It is not read so
+here: § 304.005(a) itself names that day as the one the period begins on, and
+§ 304.104 ends prejudgment interest "on the day preceding the date judgment is
+rendered", so where prejudgment interest runs under § 304.104 a day of
+rendition left out here would earn neither. See `accrualDaysFirstExcluded` and
+`CaseLaw.dayOfRendition`. -/
+def s005_a (j : Judgment) (d : Day) : Bool := j.rendered ≤ d && d ≤ j.satisfied
 
 /-- § 304.005(b): "If a case is appealed and a motion for extension of time to
 file a brief is granted for a party who was a claimant at trial, interest does
@@ -184,7 +191,7 @@ not accrue for the period of extension." True on a day inside such a period.
 **A choice:** the text does not mark the ends of "the period of extension". It
 is taken as the days after the old due date through the new one, which is
 what Gov't Code § 311.014(a) gives if the period is counted from the old due
-date. A day under two extensions is one day on which interest does not accrue,
+date; unlike (a), (b) names no first day. A day under two extensions is one day on which interest does not accrue,
 so it is taken out once. -/
 def s005_b (j : Judgment) (d : Day) : Bool :=
   j.appealed && j.extensions.any fun e => e.forClaimantAtTrial && inPeriod e.due e.extendedTo d
@@ -197,10 +204,12 @@ def countDays (p : Day → Bool) (first : Day) : Nat → Nat
   | 0 => 0
   | n + 1 => countDays p first n + (if p (first.plus (n + 1)) then 1 else 0)
 
-/-- The number of days on which interest accrues. Each day is counted once, so
-two extensions over the same days take those days out once. -/
+/-- The number of days on which interest accrues: the day of rendition, then
+the days after it through satisfaction. Each day is counted once, so two
+extensions over the same days take those days out once. -/
 def accrualDays (j : Judgment) : Nat :=
-  countDays (fun d => !s005_b j d) j.rendered (daysBetween j.rendered j.satisfied)
+  (if accrues j j.rendered then 1 else 0)
+    + countDays (fun d => !s005_b j d) j.rendered (daysBetween j.rendered j.satisfied)
 
 /-- Simple interest on `principal` at `rate` for `days` days. **A choice:** a
 year is 365 days and fractions of a cent are dropped; the sections read fix
@@ -216,23 +225,22 @@ rate changes during accrual, § 304.002 applies the lesser-of test to each rate
 in turn, and this figure is not what the section gives. -/
 def owed (j : Judgment) : Cents := interest (principal j) (rate j) (accrualDays j)
 
-/-- The day count § 304.005(a) might be read to give without Gov't Code
-§ 311.014(a): both the day of rendition and the day of satisfaction count.
-It adds the day of rendition, unless (b) takes it out. Not the rule; it exists
-only to show what § 311.014(a) decides. -/
-def accrualDaysBothEnds (j : Judgment) : Nat :=
-  accrualDays j + (if s005_b j j.rendered then 0 else 1)
+/-- The other reading of § 304.005(a): Gov't Code § 311.014(a) takes the day of
+rendition out of the period, so only the days after it count. Not the reading
+adopted; it exists to show what the choice in `s005_a` is worth. -/
+def accrualDaysFirstExcluded (j : Judgment) : Nat :=
+  countDays (fun d => !s005_b j d) j.rendered (daysBetween j.rendered j.satisfied)
 
-/-- Interest on the both-ends count. -/
-def owedBothEnds (j : Judgment) : Cents :=
-  interest (principal j) (rate j) (accrualDaysBothEnds j)
+/-- Interest on that count. -/
+def owedFirstExcluded (j : Judgment) : Cents :=
+  interest (principal j) (rate j) (accrualDaysFirstExcluded j)
 
 /-! ## 3. Statements and proofs -/
 
 /-- Every section read for this file. -/
 def cites : List (Code × String) :=
   [(.FI, "304.002"), (.FI, "304.003"), (.FI, "304.005"), (.FI, "304.001"), (.FI, "304.004"),
-   (.FI, "304.006"), (.FI, "304.007"), (.FI, "304.301"), (.FI, "304.302"), (.FI, "301.002"),
+   (.FI, "304.006"), (.FI, "304.007"), (.FI, "304.104"), (.FI, "304.301"), (.FI, "304.302"), (.FI, "301.002"),
    (.FI, "302.002"), (.FA, "157.265"), (.FI, "1.002"), (.GV, "311.002"), (.GV, "311.003"),
    (.GV, "311.005"), (.GV, "311.014")]
 
@@ -377,15 +385,19 @@ theorem countDays_one_gap (a b first : Day) (n : Nat) (h₁ : first ≤ a) (h₂
     generalize countDays (fun d => !inPeriod a b d) first n = c at ih ⊢
     split <;> omega
 
-/-- Interest never accrues on more days than run from rendition to satisfaction. -/
-theorem accrualDays_le (j : Judgment) : accrualDays j ≤ daysBetween j.rendered j.satisfied :=
-  countDays_le _ _ _
+/-- Interest never accrues on more days than run from rendition through
+satisfaction, both counted. -/
+theorem accrualDays_le (j : Judgment) : accrualDays j ≤ daysBetween j.rendered j.satisfied + 1 := by
+  have := countDays_le (fun d => !s005_b j d) j.rendered (daysBetween j.rendered j.satisfied)
+  unfold accrualDays
+  split <;> omega
 
-/-- `accrualDays` walks the days after rendition through satisfaction and drops
-those (b) takes out. That is the same as counting the days on which (a) and (b)
-together say interest accrues. -/
+/-- `accrualDays` takes the day of rendition, walks the days after it through
+satisfaction and drops those (b) takes out. That is the same as counting the
+days on which (a) and (b) together say interest accrues. -/
 theorem accrualDays_counts_accruing_days (j : Judgment) :
-    accrualDays j = countDays (accrues j) j.rendered (daysBetween j.rendered j.satisfied) := by
+    accrualDays j = (if accrues j j.rendered then 1 else 0)
+      + countDays (accrues j) j.rendered (daysBetween j.rendered j.satisfied) := by
   have key : ∀ m, m ≤ daysBetween j.rendered j.satisfied →
       countDays (fun d => !s005_b j d) j.rendered m = countDays (accrues j) j.rendered m := by
     intro m
@@ -394,55 +406,83 @@ theorem accrualDays_counts_accruing_days (j : Judgment) :
     | succ m ih =>
       intro hm
       have ha : s005_a j (j.rendered.plus (m + 1)) = true := by
-        simp [s005_a, inPeriod, Day.lt_def, Day.le_def, Day.plus, daysBetween] at hm ⊢; omega
+        simp [s005_a, Day.le_def, Day.plus, daysBetween] at hm ⊢; omega
       simp [countDays, accrues, ha, ih (by omega)]
-  exact key _ (Nat.le_refl _)
+  unfold accrualDays
+  rw [key _ (Nat.le_refl _)]
 
 /-- (b) takes nothing away unless the case is appealed and some extension went
 to a party who was a claimant at trial: an extension for any other party leaves
-every day from rendition to satisfaction earning interest. -/
-theorem no_claimant_extension_all_days (j : Judgment)
+every day from rendition through satisfaction earning interest. -/
+theorem no_claimant_extension_all_days (j : Judgment) (hs : j.rendered ≤ j.satisfied)
     (h : j.appealed = false ∨ ∀ e ∈ j.extensions, e.forClaimantAtTrial = false) :
-    accrualDays j = daysBetween j.rendered j.satisfied := by
-  apply countDays_all
-  intro d
-  cases h with
-  | inl h => simp [s005_b, h]
-  | inr h =>
-    simp only [s005_b, Bool.not_eq_true', Bool.and_eq_false_iff, List.any_eq_false]
-    right
-    intro e he
-    simp [h e he]
+    accrualDays j = daysBetween j.rendered j.satisfied + 1 := by
+  have hb : ∀ d, s005_b j d = false := by
+    intro d
+    cases h with
+    | inl h => simp [s005_b, h]
+    | inr h =>
+      simp only [s005_b, Bool.and_eq_false_iff, List.any_eq_false]
+      right
+      intro e he
+      simp [h e he]
+  have ha : accrues j j.rendered = true := by
+    simp only [Day.le_def] at hs
+    simp [accrues, s005_a, hb, Day.le_def, hs]
+  unfold accrualDays
+  rw [countDays_all _ _ _ (fun d => by simp [hb]), ha]
+  simp [Nat.add_comm]
 
 /-- One claimant extension lying between rendition and satisfaction takes out
 exactly its own length: counting day by day agrees with subtracting. -/
 theorem one_extension_inside (j : Judgment) (e : Extension) (ha : j.appealed = true)
     (hx : j.extensions = [e]) (hc : e.forClaimantAtTrial = true) (h₁ : j.rendered ≤ e.due)
     (h₂ : e.due ≤ e.extendedTo) (h₃ : e.extendedTo ≤ j.satisfied) :
-    accrualDays j = daysBetween j.rendered j.satisfied - daysBetween e.due e.extendedTo := by
+    accrualDays j = daysBetween j.rendered j.satisfied + 1 - daysBetween e.due e.extendedTo := by
+  have hr : accrues j j.rendered = true := by
+    simp only [Day.le_def] at h₁ h₂ h₃
+    simp [accrues, s005_a, s005_b, inPeriod, ha, hx, hc, Day.le_def, Day.lt_def]
+    omega
   have key := countDays_one_gap e.due e.extendedTo j.rendered (daysBetween j.rendered j.satisfied) h₁ h₂
   have hp : (fun d => !s005_b j d) = (fun d => !inPeriod e.due e.extendedTo d) := by
     funext d
     simp [s005_b, ha, hx, hc]
   unfold accrualDays
-  rw [hp]
-  simp only [Day.le_def, daysBetween, Day.plus] at *
+  rw [hr, hp]
+  simp only [Day.le_def, daysBetween, Day.plus, ite_true] at *
   omega
 
 /-- Paying later never means fewer days of interest, other facts held fixed. -/
 theorem later_satisfaction_never_fewer_days (j : Judgment) (later : Day) (h : j.satisfied ≤ later) :
     accrualDays j ≤ accrualDays { j with satisfied := later } := by
   unfold accrualDays
-  exact countDays_mono_days _ _ _ _ (Nat.sub_le_sub_right h _)
+  apply Nat.add_le_add
+  · have : accrues j j.rendered = true → accrues { j with satisfied := later } j.rendered = true := by
+      simp only [accrues, s005_a, s005_b, Bool.and_eq_true, decide_eq_true_eq]
+      exact fun ⟨⟨h₁, h₂⟩, h₃⟩ => ⟨⟨h₁, Nat.le_trans h₂ h⟩, h₃⟩
+    split
+    · simp [this ‹_›]
+    · exact Nat.zero_le _
+  · exact countDays_mono_days _ _ _ _ (Nat.sub_le_sub_right h _)
 
 /-- One more extension, for whomever, never adds a day of interest. -/
 theorem extension_never_adds_days (j : Judgment) (e : Extension) :
     accrualDays { j with extensions := e :: j.extensions } ≤ accrualDays j := by
+  have key : ∀ d, (!s005_b { j with extensions := e :: j.extensions } d) = true
+      → (!s005_b j d) = true := by
+    intro d
+    simp only [s005_b, List.any_cons]
+    cases j.appealed <;> cases (j.extensions.any _) <;> simp
   unfold accrualDays
-  apply countDays_mono_test
-  intro d
-  simp only [s005_b, List.any_cons]
-  cases j.appealed <;> cases (j.extensions.any _) <;> simp
+  apply Nat.add_le_add
+  · have : accrues { j with extensions := e :: j.extensions } j.rendered = true
+        → accrues j j.rendered = true := by
+      simp only [accrues, Bool.and_eq_true]
+      exact fun ⟨h₁, h₂⟩ => ⟨h₁, key _ h₂⟩
+    split
+    · simp [this ‹_›]
+    · exact Nat.zero_le _
+  · exact countDays_mono_test _ _ _ _ key
 
 /-! ### The amount -/
 
@@ -474,17 +514,14 @@ theorem owed_monotone (j : Judgment) (e : Extension) (later : Day) (h : j.satisf
    interest_monotone _ _ _ _ _ _ (Nat.le_refl _) (Nat.le_refl _)
     (later_satisfaction_never_fewer_days j later h)⟩
 
-/-- **What Gov't Code § 311.014(a) decides.** Read without it, a period
-"beginning on the date the judgment is rendered and ending on the date the
-judgment is satisfied" could count both end days. § 311.014(a), applied by
-Finance Code § 1.002, excludes the first; `s005_a` follows it. On $1,000,000
-paid 30 days after rendition with prime at 8.5 percent, the displaced count
-gives 31 days instead of 30, and $232.87 more. Not a gap in the law: a
-reading the Code Construction Act rules out. -/
-theorem both_ends_count_is_displaced :
+/-- **What the choice in `s005_a` is worth.** On $1,000,000 satisfied on the
+30th day after rendition with prime at 8.5 percent, counting the day of
+rendition gives 31 days; reading Gov't Code § 311.014(a) to take it out gives
+30, and $232.87 less. -/
+theorem first_day_readings_part_by_a_day :
     let j : Judgment := { basis := .other 850, award := 1_000_000_00, rendered := date 2026 1 1, satisfied := date 2026 1 31 }
-    accrualDays j = 30 ∧ accrualDaysBothEnds j = 31
-      ∧ owed j = 6_986_30 ∧ owedBothEnds j = owed j + 232_87 := by decide
+    accrualDays j = 31 ∧ accrualDaysFirstExcluded j = 30
+      ∧ owed j = 7_219_17 ∧ owed j = owedFirstExcluded j + 232_87 := by decide
 
 /-! ### Worked cases -/
 
@@ -496,27 +533,34 @@ example : s003_c1 500 = true ∧ s003_c 500 = 500 ∧ s003_c1 1500 = true ∧ s0
 -- A note at 24 percent earns 18 after judgment; a note at 6 percent earns 6.
 example : s002 2400 = 1800 ∧ s002 600 = 600 := by decide
 -- $50,000 in damages, $1,200 costs, $3,800 prejudgment interest, prime 8.5 percent,
--- paid 90 days after rendition: 90 days on $55,000.
+-- paid on the 90th day after rendition: 91 days on $55,000.
 example : owed { basis := .other 850, award := 50_000_00, courtCosts := 1_200_00,
                  prejudgmentInterest := 3_800_00, rendered := date 2026 1 10, satisfied := date 2026 4 10 }
-    = 1_152_73 := by decide
--- The same, appealed, with a 30-day extension for the plaintiff's brief: 60 days.
+    = 1_165_54 := by decide
+-- The same, appealed, with a 30-day extension for the plaintiff's brief: 61 days.
 example : owed { basis := .other 850, award := 50_000_00, courtCosts := 1_200_00,
                  prejudgmentInterest := 3_800_00, rendered := date 2026 1 10, satisfied := date 2026 4 10,
                  appealed := true, extensions := [⟨true, date 2026 2 9, date 2026 3 11⟩] }
-    = 768_49 := by decide
+    = 781_30 := by decide
 -- A 30-day extension for a party who was not a claimant changes nothing.
 example : accrualDays { basis := .other 850, award := 0, rendered := date 2026 1 10, satisfied := date 2026 4 10,
-                        appealed := true, extensions := [⟨false, date 2026 2 9, date 2026 3 11⟩] } = 90 := by decide
+                        appealed := true, extensions := [⟨false, date 2026 2 9, date 2026 3 11⟩] } = 91 := by decide
 -- Two claimants' extensions over the same thirty days: interest stops for thirty
 -- days, not sixty, since (b) names the days on which nothing accrues.
 example : accrualDays { basis := .other 850, award := 0, rendered := date 2026 1 1, satisfied := date 2026 4 1,
                         appealed := true,
-                        extensions := [⟨true, date 2026 2 10, date 2026 3 12⟩, ⟨true, date 2026 2 10, date 2026 3 12⟩] } = 60 := by
+                        extensions := [⟨true, date 2026 2 10, date 2026 3 12⟩, ⟨true, date 2026 2 10, date 2026 3 12⟩] } = 61 := by
   decide
--- Paid on the day of rendition: no interest.
-example : owed { basis := .contract 1000, award := 9_000_00, rendered := date 2026 2 9, satisfied := date 2026 2 9 }
-    = 0 := by decide
+-- Paid on the day of rendition: the period is that one day.
+example : accrualDays { basis := .contract 1000, award := 9_000_00, rendered := date 2026 2 9, satisfied := date 2026 2 9 }
+      = 1 ∧
+    owed { basis := .contract 1000, award := 9_000_00, rendered := date 2026 2 9, satisfied := date 2026 2 9 }
+      = 2_46 := by decide
+-- The day of rendition itself is a day of the period, and the day before it is not.
+#guard s005_a { basis := .other 850, award := 0, rendered := date 2026 2 9, satisfied := date 2026 3 9 } (date 2026 2 9)
+#guard !s005_a { basis := .other 850, award := 0, rendered := date 2026 2 9, satisfied := date 2026 3 9 } (date 2026 2 8)
+-- A satisfaction dated before rendition leaves no period.
+#guard accrualDays { basis := .other 850, award := 0, rendered := date 2026 2 9, satisfied := date 2026 2 8 } == 0
 
 namespace CaseLaw
 
@@ -538,6 +582,16 @@ def c1OnlyInsideBand : OpenQuestion where
   assumed := "Yes, the specific limbs control: (c)(1) covers a prime rate from 5 to 15 percent \
     (`s003_c1`), so the rate is the prime rate held between 5 and 15 percent (`s003_c`)."
 
+/-- `s005_a`, `accrualDays`, `owed`; compare `accrualDaysFirstExcluded`,
+`first_day_readings_part_by_a_day`. -/
+def dayOfRendition : OpenQuestion where
+  sections := [(.FI, "304.005"), (.FI, "304.104"), (.GV, "311.014")]
+  question := "Section 304.005(a) has postjudgment interest accrue during the period 'beginning on \
+    the date the judgment is rendered'. Does interest accrue for the day of rendition itself, or \
+    does Government Code § 311.014(a) exclude it as the first day of a period of days?"
+  assumed := "It accrues: both the day of rendition and the day of satisfaction count (`s005_a`, \
+    `accrualDays`), so the period starts where § 304.104 prejudgment interest ends."
+
 /-- `s005_b`, `accrualDays`, `owed`. -/
 def periodOfExtension : OpenQuestion where
   sections := [(.FI, "304.005")]
@@ -556,6 +610,7 @@ def dailyRateAndRounding : OpenQuestion where
 
 theorem dateOfComputation_settled : Settled dateOfComputation := sorry
 theorem c1OnlyInsideBand_settled : Settled c1OnlyInsideBand := sorry
+theorem dayOfRendition_settled : Settled dayOfRendition := sorry
 theorem periodOfExtension_settled : Settled periodOfExtension := sorry
 theorem dailyRateAndRounding_settled : Settled dailyRateAndRounding := sorry
 

@@ -427,8 +427,14 @@ theorem c_adds_what_29_02_says (s : Sale) (hp : s.place.describedByC = true)
     Mixed.d, between, hp, hs]
   cases hd : s.day.isSunday <;> cases s.duringFoodService <;> simp <;> omega
 
-/-- From 2 a.m. to 7 a.m., and on Sunday to 10 a.m., no liquor, mixed beverage
-or malt beverage sale is permitted, whoever sells and wherever. -/
+/-- From 2 a.m. to 7 a.m., and on Sunday from 2 a.m. to 10 a.m., the tests built
+from §§ 105.01, 105.03, 105.04 and 105.05 (`Liquor.permittedWithExceptions`,
+`Malt.permitted`) refuse every `Sale`. That is not a closing time for every
+seller: sections not folded in permit some sales then, among them a wholesaler
+to a retailer (§ 105.02(a), "anytime except Sunday and Christmas Day"), a local
+distributor to a retailer from 5 a.m. (§ 105.02(b)), a hotel bar to a
+registered guest "at any time" (§ 105.091(b)), and a distributor's malt
+beverages Monday through Saturday (§ 105.051, `distributor105_051`). -/
 theorem closed_hours (s : Sale) (h₁ : 2 * 60 ≤ s.minute)
     (h₂ : s.minute < 7 * 60 ∨ (s.day.isSunday = true ∧ s.minute < 10 * 60)) :
     Liquor.permittedWithExceptions s = false ∧ Malt.permitted s = false := by
@@ -439,6 +445,13 @@ theorem closed_hours (s : Sale) (h₁ : 2 * 60 ≤ s.minute)
   have : ¬ s.minute < 1 * 60 := by omega
   have : ¬ s.minute < 2 * 60 := by omega
   cases hd : s.day.isSunday <;> simp_all <;> omega
+
+/-- `closed_hours` is about those two tests only: at 3 a.m. on a Tuesday both
+refuse a distributor's sale of malt beverages that § 105.051 permits. -/
+example :
+    let s : Sale := { day := { weekday := .tuesday }, minute := 3 * 60, seller := .other false }
+    Liquor.permittedWithExceptions s = false ∧ Malt.permitted s = false ∧
+      distributor105_051 s = true := by decide
 
 /-- Sunday from 10 a.m. to noon a mixed beverage permittee may sell exactly
 when the drink goes with food. -/

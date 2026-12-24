@@ -17,6 +17,10 @@ Modelled:
   § 172.024(a)(8), (10), (12), and a justice of the peace in a county of more
   than 1.5 million, the petition in lieu needs 250 more signatures, and a
   candidate who pays the fee must also file a 250-signature petition.
+* The Fifteenth Court of Appeals, apart from the other courts of appeals: its
+  district is all the counties of the state (Government Code § 22.201(p)), so
+  its justices are voted on statewide and hold a "statewide office"
+  (§ 1.005(19)) for § 172.025(1).
 
 Not modelled: § 172.024(b) (a fee replaced after a court judgment);
 § 172.021(g) (50 signatures from each court of appeals district for Supreme
@@ -39,8 +43,9 @@ namespace TxLaw.Rules.EL.PrimaryFilingFeeAndPetition
 /-- The offices the fee schedule of § 172.024(a) names, in its order:
 (1) U.S. senator; (2) "office elected statewide, except United States
 senator"; (3)–(6) U.S. representative, state senator, state representative,
-State Board of Education; (7)–(8) chief justice or justice, court of appeals;
-(9)–(10) district, criminal district and family district judges (§ 52.092(d)(6)–(8));
+State Board of Education; (7)–(8) chief justice or justice, court of appeals
+(the Fifteenth Court of Appeals has its own constructor, because of
+§ 172.025); (9)–(10) district, criminal district and family district judges (§ 52.092(d)(6)–(8));
 (11)–(12) statutory county court judge; (13) district attorney, criminal
 district attorney, "county attorney performing the duties of a district
 attorney"; (14) the seven county offices named there, the last being "judge,
@@ -50,7 +55,10 @@ county attorney who does not perform the duties of a district attorney. -/
 inductive Office where
   | usSenator | otherStatewide
   | usRepresentative | stateSenator | stateRepresentative | sboeMember
+  /-- A chief justice or justice of any court of appeals but the Fifteenth. -/
   | courtOfAppealsJustice
+  /-- A chief justice or justice of the Fifteenth Court of Appeals. -/
+  | fifteenthCourtOfAppealsJustice
   | districtJudge | criminalDistrictJudge | familyDistrictJudge
   | statutoryCountyCourtJudge
   | districtAttorney | criminalDistrictAttorney | countyAttorneyActingAsDA
@@ -69,10 +77,16 @@ inductive Level where
   | districtCountyPrecinct
   deriving DecidableEq, Repr
 
-/-- Statewide offices are (a)(1) and (a)(2); every other office in the
-schedule is a district, county or precinct office. -/
+/-- "'Statewide office' means an office of the federal or state government
+that is voted on statewide" (§ 1.005(19)): the offices of (a)(1) and (a)(2),
+and a justice of the Fifteenth Court of Appeals, whose district "is composed of
+all counties in this state" (Government Code § 22.201(p)) although the fee is
+in (a)(8). § 52.092(d) lists court of appeals justices among district offices,
+but only for the order of the ballot; § 1.005(4) defines a district office as
+one "not voted on statewide". Every other office in the schedule is a district,
+county or precinct office. -/
 def Office.level : Office → Level
-  | .usSenator | .otherStatewide => .statewide
+  | .usSenator | .otherStatewide | .fifteenthCourtOfAppealsJustice => .statewide
   | _ => .districtCountyPrecinct
 
 /-- What the fee schedule asks about besides the office. -/
@@ -86,7 +100,9 @@ structure Facts where
   /-- (a)(10): the judicial district is "wholly contained in" that county. -/
   districtWhollyInCounty : Bool := false
   /-- (a)(8): population of the most populous county "wholly or partly
-  situated" in the court of appeals district. -/
+  situated" in the court of appeals district. For the Fifteenth Court of
+  Appeals, whose district is every county, the most populous county in the
+  state. -/
   largestCountyInAppealsDistrict : Nat := 0
   deriving DecidableEq, Repr
 
@@ -100,7 +116,12 @@ Each definition gives `some fee` when its subdivision applies, else `none`.
 /-- (a)(1): "United States senator ... $5,000" -/
 def a1 (f : Facts) : Option Cents := if f.office = .usSenator then some 5_000_00 else none
 
-/-- (a)(2): "office elected statewide, except United States senator ... 3,750" -/
+/-- (a)(2): "office elected statewide, except United States senator ... 3,750".
+**A choice:** a justice of the Fifteenth Court of Appeals is elected statewide
+and is also a "justice of a court of appeals" under (a)(7)–(8). (7)–(8), which
+name the office, are read as governing over the general words of (2)
+(Government Code § 311.026(b), applied by § 1.003(a)), so (2) takes only the
+other statewide offices. `a2Literal` is the other reading. -/
 def a2 (f : Facts) : Option Cents := if f.office = .otherStatewide then some 3_750_00 else none
 
 /-- (a)(3): "United States representative ... 3,125" -/
@@ -119,15 +140,20 @@ def a6 (f : Facts) : Option Cents := if f.office = .sboeMember then some 300_00 
 million is wholly or partly situated" in the court of appeals district. -/
 def bigAppealsDistrict (f : Facts) : Bool := 1_200_000 < f.largestCountyInAppealsDistrict
 
+/-- "chief justice or justice, court of appeals": (a)(7)–(8) reach every court
+of appeals, the Fifteenth included. -/
+def isAppealsJustice (o : Office) : Bool :=
+  o == .courtOfAppealsJustice || o == .fifteenthCourtOfAppealsJustice
+
 /-- (a)(7): "chief justice or justice, court of appeals, other than a justice
 specified by Subdivision (8) ... 1,875" -/
 def a7 (f : Facts) : Option Cents :=
-  if f.office = .courtOfAppealsJustice ∧ !bigAppealsDistrict f then some 1_875_00 else none
+  if isAppealsJustice f.office ∧ !bigAppealsDistrict f then some 1_875_00 else none
 
 /-- (a)(8): a court of appeals in whose district a county of more than 1.2
 million is wholly or partly situated "... 2,500" -/
 def a8 (f : Facts) : Option Cents :=
-  if f.office = .courtOfAppealsJustice ∧ bigAppealsDistrict f then some 2_500_00 else none
+  if isAppealsJustice f.office ∧ bigAppealsDistrict f then some 2_500_00 else none
 
 /-- (a)(10)'s condition: "a judicial district wholly contained in a county
 with a population of more than 1.5 million". -/
@@ -219,6 +245,11 @@ def applicable (f : Facts) : List Cents :=
 /-- The filing fee. `fee_exactly_one` shows the schedule gives exactly one
 fee for every office, so taking the first is no choice. -/
 def fee (f : Facts) : Cents := (applicable f).headD 0
+
+/-- The other reading of (a)(2), kept for comparison: "office elected
+statewide" takes in the Fifteenth Court of Appeals too. -/
+def a2Literal (f : Facts) : Option Cents :=
+  if f.office = .fifteenthCourtOfAppealsJustice then some 3_750_00 else a2 f
 
 /-- The other reading of (a)(9): "district judge" stands alone and only
 "judge specified by Section 52.092(d)" carries the "does not otherwise
@@ -317,7 +348,7 @@ def requiredWithFee (f : Facts) : Nat := if e021 f then 250 else 0
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.EL, "172.024"), (.EL, "172.025"), (.EL, "172.021"), (.EL, "141.062"),
-   (.EL, "52.092"), (.EL, "1.005")]
+   (.EL, "52.092"), (.EL, "1.005"), (.EL, "1.003"), (.GV, "22.201"), (.GV, "311.026")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -326,10 +357,10 @@ def cites : List (Code × String) :=
 
 -- The schedule's definitions unfold by `simp` in the proofs below.
 attribute [local simp] fee applicable a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14A a14B
-  a15A a15B a16 a17 in14 in15 bigAppealsDistrict bigWhollyContained bigCounty
+  a15A a15B a16 a17 in14 in15 isAppealsJustice bigAppealsDistrict bigWhollyContained bigCounty
 
-/-- **The schedule leaves no gap and does not overlap**, under the two
-choices recorded at (a)(9) and (a)(10): every office and population gets
+/-- **The schedule leaves no gap and does not overlap**, under the choices
+recorded at (a)(2), (a)(9) and (a)(10): every office and population gets
 exactly one fee. The population pairs (7)/(8), (11)/(12), (14)(A)/(B) and
 (15)(A)/(B) meet exactly at their thresholds. -/
 theorem fee_exactly_one (f : Facts) : (applicable f).length = 1 := by
@@ -387,6 +418,17 @@ theorem family_district_judge_broad_reading_differs :
   ⟨{ office := .familyDistrictJudge, countyPopulation := 2_000_000,
      districtWhollyInCounty := true },
    by simp [a10Broad]⟩
+
+/-- **The Fifteenth Court of Appeals.** Its justices are voted on statewide, so
+both the words of (a)(2) and (a)(8) reach them; `fee` takes (a)(8). The office
+is statewide for § 172.025(1) either way: 5,000 signatures, plus the 250 of
+§ 172.021(e) because the office is one "specified by Section 172.024(a)(8)". -/
+theorem fifteenth_court_two_fees :
+    let f : Facts := { office := .fifteenthCourtOfAppealsJustice,
+                       largestCountyInAppealsDistrict := 4_700_000 }
+    a2Literal f = some 3_750_00 ∧ a8 f = some 2_500_00 ∧ fee f = 2_500_00 ∧
+      requiredInLieu f 8_000_000 = 5_250 ∧ requiredWithFee f = 250 := by
+  decide
 
 /-! ### The petition in lieu -/
 
@@ -531,6 +573,10 @@ example : required .usSenator 8_000_000 = 5_000 := by decide
 -- A court of appeals justice in a district with no county over 1.2 million: $1,875.
 example : fee { office := .courtOfAppealsJustice, largestCountyInAppealsDistrict := 1_200_000 }
     = 1_875_00 := by simp
+-- A Fifteenth Court of Appeals justice: statewide, so 5,000 signatures and not 500.
+#guard required .fifteenthCourtOfAppealsJustice 8_000_000 = 5_000
+#guard requiredInLieu { office := .fifteenthCourtOfAppealsJustice,
+                        largestCountyInAppealsDistrict := 4_700_000 } 8_000_000 = 5_250
 -- A county surveyor in a county where 10,000 voted for governor: $75, or 200 signatures.
 example : fee { office := .countySurveyor } = 75_00 := by simp
 example : required .countySurveyor 10_000 = 200 := by decide
@@ -547,6 +593,15 @@ def a9ProvisoScope : OpenQuestion where
   assumed := "Yes: the proviso qualifies both, so (a)(9) yields to (a)(10) (`a9`, `fee`); \
     specific-over-general would give the same fee under the last-antecedent reading \
     (`a9LastAntecedent`)."
+
+/-- `a2`, and so `fee` for the Fifteenth Court of Appeals; compare `a2Literal`. -/
+def fifteenthCourtFee : OpenQuestion where
+  sections := [(.EL, "172.024"), (.GV, "22.201"), (.GV, "311.026")]
+  question := "Is the filing fee for a justice of the Fifteenth Court of Appeals, who is \
+    elected statewide, the $3,750 of § 172.024(a)(2) for an office elected statewide or \
+    the court of appeals fee of § 172.024(a)(7)-(8)?"
+  assumed := "The court of appeals fee (`a8`, `fee`): the specific words govern the \
+    general ones (GV 311.026(b)); (a)(2) read literally is `a2Literal`."
 
 /-- `under50` and `s2`; compare `s2TotalVote`. -/
 def thatNumberAntecedent : OpenQuestion where
@@ -565,6 +620,7 @@ def fractionalMinimum : OpenQuestion where
   assumed := "No rounding: the petition must have at least the exact fractional minimum, \
     so the required whole number is that minimum rounded up (`meets`, `required`)."
 
+theorem fifteenthCourtFee_settled : Settled fifteenthCourtFee := sorry
 theorem a9ProvisoScope_settled : Settled a9ProvisoScope := sorry
 theorem thatNumberAntecedent_settled : Settled thatNumberAntecedent := sorry
 theorem fractionalMinimum_settled : Settled fractionalMinimum := sorry
