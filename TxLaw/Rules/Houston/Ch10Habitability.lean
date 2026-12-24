@@ -468,20 +468,35 @@ example : latestAccess 20 3 = 23 := by decide
 
 /-- § 10-174(d)(1): termination after "a continuous period of six months from
 the date of completion of the last required corrective action"; (2) or when the
-HRRB "no longer houses residents". Months counted from the designation notice. -/
-def mayTerminate (monthsSinceNotice lastCorrectionMonth : Nat) (citationsResolved compliant vacant : Bool) :
+HRRB "no longer houses residents". Calendar months (§ 1-2). -/
+def mayTerminate (lastCorrection today : Day) (citationsResolved compliant vacant : Bool) :
     Bool :=
-  vacant || (citationsResolved && compliant && decide (lastCorrectionMonth + 6 ≤ monthsSinceNotice))
+  vacant || (citationsResolved && compliant && decide (plusMonths lastCorrection 6 ≤ today))
 
 /-- § 10-171(d): registration "for six months from the date the notice of
-designation is issued". -/
-def registeredUnder171 (monthsSinceNotice : Nat) : Bool := monthsSinceNotice < 6
+designation is issued", calendar months (§ 1-2). **A choice:** the registration
+period stops short of the same date six months on
+(`CaseLaw.registrationLastDay`). -/
+def registeredUnder171 (noticed today : Day) : Bool := decide (today < plusMonths noticed 6)
 
-/-- A last corrective action one month after the notice puts § 10-174
-termination at month 7, after § 10-171(d)'s six months have ended. -/
-theorem termination_outlasts_six_months (c : Nat) (hc : 0 < c) :
-    mayTerminate 6 c true true false = false ∧ registeredUnder171 6 = false := by
-  simp [mayTerminate, registeredUnder171]; omega
+/-- A last corrective action a month or more after the notice puts § 10-174
+termination after § 10-171(d)'s six months: on the day they end, the property is
+no longer registered and may not yet be terminated. -/
+theorem termination_outlasts_six_months (noticed lastCorrection : Day)
+    (h : plusMonths noticed 1 ≤ lastCorrection) :
+    mayTerminate lastCorrection (plusMonths noticed 6) true true false = false ∧
+      registeredUnder171 noticed (plusMonths noticed 6) = false := by
+  have h1 := (plusMonths_bounds noticed).1.1
+  have h2 := (plusMonths_bounds noticed).2.2.1.2
+  have h3 := (plusMonths_bounds lastCorrection).2.2.1.1
+  simp only [LawCore.Day.le_def, LawCore.Day.plus] at h h1 h2 h3
+  have : ¬ plusMonths lastCorrection 6 ≤ plusMonths noticed 6 := by
+    simp only [LawCore.Day.le_def]; omega
+  simp [mayTerminate, registeredUnder171, this, LawCore.Day.lt_def]
+
+/- Six months from 31 August 2027 end on 29 February 2028. -/
+example : mayTerminate (date 2027 8 31) (date 2028 2 29) true true false = true ∧
+    mayTerminate (date 2027 8 31) (date 2028 2 28) true true false = false := by decide
 
 /-- § 10-176(a): if the manager "has failed to resolve all violations ... within a
 6-month period" after the notice, the building official "shall extend the time
@@ -576,6 +591,13 @@ def transferExtension : OpenQuestion where
   assumed := "One extension, granted within the 180 days (`transferDeadline`, \
     `transfer_max`)."
 
+def registrationLastDay : OpenQuestion where
+  sections := [(.LG, "214.219")]
+  question := "Houston Code § 10-171(d): is the same date six months after the notice of \
+    designation is issued still inside 'for six months from' that date?"
+  assumed := "No (`registeredUnder171`)."
+
+theorem registrationLastDay_settled : Settled registrationLastDay := sorry
 theorem hrrbDivision_settled : Settled hrrbDivision := sorry
 theorem registrationEnd_settled : Settled registrationEnd := sorry
 theorem defectiveLetter_settled : Settled defectiveLetter := sorry

@@ -158,7 +158,13 @@ def renewalTimely (daysBefore : Nat) : Bool := 30 ≤ daysBefore
 OCCURRENCE", for the term and "FOR TWO YEARS AFTER THE PERMIT EXPIRES". -/
 def indemnity (loss : Cents) : Cents := min loss (dollars 500_000)
 
-def indemnityTail : Nat := 2 * 365
+/-- The last day of those two years, calendar years (§ 1-2), for a permit that
+expires on `expires` (28 February for a 29 February expiry, as `plusYears`
+counts). -/
+def indemnityTailEnds (expires : Day) : Day := plusYears expires 2
+
+/- The two years from 1 March 2027 are 731 days. -/
+#guard indemnityTailEnds (date 2027 3 1) == date 2029 3 1
 
 /-- § 26-411: general liability "$500,000.00 Each Occurrence and $500,000.00
 Annual Aggregate"; automobile or garage liability "$500,000.00 Combined Single
@@ -210,18 +216,20 @@ at each location and shows it on request. -/
 def unpermittedDutyMet (needsPermit proofOnSite : Bool) : Bool := needsPermit || proofOnSite
 
 /-- § 26-415(3): a licence "with no more than two convictions for offenses that
-occurred within any 12-month period during the preceding three years". Days
-before today of each offense that led to a conviction. Read as: in no 365-day
-window within the last three years are there more than two. -/
-def recordOk (offenseDaysAgo : List Nat) : Bool :=
-  let recent := offenseDaysAgo.filter (· < 3 * 365)
-  recent.all fun d => decide ((recent.filter fun e => d ≤ e && e < d + 365).length ≤ 2)
+occurred within any 12-month period during the preceding three years". The days
+of the offenses that led to convictions. § 1-2: calendar months and years. **A
+choice:** read as: among offenses whose third anniversary is after `today`, no
+twelve months starting on one of them hold more than two
+(`CaseLaw.drivingRecord`). -/
+def recordOk (offenses : List Day) (today : Day) : Bool :=
+  let recent := offenses.filter fun d => today < plusYears d 3
+  recent.all fun d => decide ((recent.filter fun e => d ≤ e && e < plusMonths d 12).length ≤ 2)
 
 /-- § 26-415: an attendant must "(1) Be 18 years of age or older", have a valid
 class A, B or C licence with the record above, and wear a name tag; records kept
 "for a period of three years". -/
-def attendantOk (age : Nat) (licensed nameTag : Bool) (offenses : List Nat) : Bool :=
-  decide (18 ≤ age) && licensed && nameTag && recordOk offenses
+def attendantOk (age : Nat) (licensed nameTag : Bool) (offenses : List Day) (today : Day) : Bool :=
+  decide (18 ≤ age) && licensed && nameTag && recordOk offenses today
 
 /-- § 26-416(a)(1): a stand on public right-of-way may occupy "no greater than
 four feet by four feet or one-half the width of the sidewalk if the sidewalk is
@@ -355,11 +363,21 @@ theorem venue_cap_units_differ : 9 < venueSpacesPerBlockface 2 := by decide
 /-- Three convictions a year apart pass § 26-415(3); three within a year fail; a
 conviction more than three years back is not counted. -/
 theorem spread_out_convictions_pass :
-    recordOk [10, 400, 800] = true ∧ recordOk [10, 100, 200] = false ∧
-    recordOk [10, 100, 1200] = true := by decide
+    recordOk [date 2029 12 1, date 2028 11 1, date 2027 10 1] (date 2030 1 1) = true ∧
+    recordOk [date 2029 12 1, date 2029 9 1, date 2029 6 1] (date 2030 1 1) = false ∧
+    recordOk [date 2029 12 1, date 2029 9 1, date 2026 9 1] (date 2030 1 1) = true := by decide
+
+/-- 1 March 2027 to 29 February 2028 is one twelve-month period, 366 days; the
+three years from 1 March 2027 are not over on 28 February 2030. -/
+example :
+    recordOk [date 2027 3 1, date 2027 6 1, date 2028 2 29] (date 2028 6 1) = false ∧
+    recordOk [date 2027 3 1, date 2027 6 1, date 2028 3 1] (date 2028 6 1) = true ∧
+    recordOk [date 2027 3 1, date 2027 4 1, date 2027 5 1] (date 2030 2 28) = false ∧
+    recordOk [date 2027 3 1, date 2027 4 1, date 2027 5 1] (date 2030 3 1) = true := by decide
 
 /-- A 17-year-old cannot be an attendant. -/
-example : attendantOk 17 true true [] = false ∧ attendantOk 18 true true [] = true := by decide
+example : attendantOk 17 true true [] (date 2030 1 1) = false ∧
+    attendantOk 18 true true [] (date 2030 1 1) = true := by decide
 
 /-- The stand limit meets itself at eight feet: half of eight feet is four. -/
 theorem stand_limit_continuous_at_eight_feet :
@@ -447,7 +465,8 @@ def drivingRecord : OpenQuestion where
   question := "Houston Code § 26-415(3): does 'no more than two convictions for offenses that \
     occurred within any 12-month period during the preceding three years' bar three \
     convictions spread over three years?"
-  assumed := "No: the count is per 12-month window (`recordOk`)."
+  assumed := "No: the count is per window of twelve calendar months, among offenses whose \
+    third anniversary (28 February for a 29 February offense) has not arrived (`recordOk`)."
 
 def transferAppeal : OpenQuestion where
   sections := [(.LG, "54.001")]

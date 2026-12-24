@@ -220,8 +220,8 @@ def mustStopWork (attorneyAdvisesVoid : Bool) : Bool := attorneyAdvisesVoid
 inductive Transfer where
   | ordinarySale
   | foreclosureDeed | deedInLieu | deedOfTrust | courtAuction | toGovernment
-  /-- an executory contract, with its performance period in months -/
-  | executory (months : Nat)
+  /-- an executory contract: the days its performance period starts and ends -/
+  | executory (starts performBy : Day)
   deriving DecidableEq, Repr
 
 /-- § 10-556(a)(2): a "transfer of any lot, tract or parcel of real property subject
@@ -231,7 +231,8 @@ def isSaleOrConveyance (t : Transfer) (subjectToDeedRestrictions partlyInCity : 
   subjectToDeedRestrictions && partlyInCity &&
   match t with
   | .ordinarySale => true
-  | .executory m => decide (6 < m)
+  -- "a performance period of more than six months", calendar months (§ 1-2)
+  | .executory starts performBy => decide (plusMonths starts 6 < performBy)
   | _ => false
 
 /-- § 10-556(b), (c): each seller must give the notice, signed by all and recorded;
@@ -244,8 +245,10 @@ def noticeFineMax (t : Transfer) (subjectToDeedRestrictions partlyInCity : Bool)
   else 0
 
 example : noticeFineMax .ordinarySale true true 2 false = dollars 1_000 := by decide
-example : noticeFineMax (.executory 6) true true 1 false = 0 ∧
-    noticeFineMax (.executory 7) true true 1 false = dollars 500 := by decide
+/- Six months from 31 August 2027 end on 29 February 2028. -/
+example : noticeFineMax (.executory (date 2027 8 31) (date 2028 2 29)) true true 1 false = 0 ∧
+    noticeFineMax (.executory (date 2027 8 31) (date 2028 3 1)) true true 1 false = dollars 500 := by
+  decide
 /-- No deed restrictions, or land wholly outside the city: no "sale or conveyance". -/
 example : noticeFineMax .ordinarySale false true 2 false = 0 ∧
     noticeFineMax .ordinarySale true false 2 false = 0 := by decide

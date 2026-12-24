@@ -160,21 +160,30 @@ inductive Category where
   deriving DecidableEq, Repr
 
 /-- § 28-232(a): approve unless false or incomplete, a revocation "during the
-two-year period preceding" (days; **A choice:** 730), or, for "a restricted or
+two-year period preceding the date of filing", or, for "a restricted or
 unrestricted permit", the land-use test fails. § 28-235(c): registrations
-"shall not be subject to the land use criteria". -/
-def mustApprove (category : Category) (ok : Bool) (daysSinceRevocation : Option Nat)
+"shall not be subject to the land use criteria". § 1-2: "year" means a calendar
+year. `revoked` is the day of the revocation, `filed` of the application. **A
+choice:** a revocation exactly two years before filing is still inside the
+period; one of 29 February has its second anniversary on 28 February, as
+`plusYears` counts. -/
+def mustApprove (category : Category) (ok : Bool) (revoked : Option Day) (filed : Day)
     (ts : List Tract) : Bool :=
-  ok && (match daysSinceRevocation with
-         | some d => 730 < d
+  ok && (match revoked with
+         | some d => plusYears d 2 < filed
          | none => true) && (category == .registration || !landUseFails ts)
 
 /-- § 28-232(b): notice of intent to seek a modification "within 90 business
 days"; the application "held open for one year"; an extension "not to exceed
-one year from the original date". Days from the notice-of-intent date. -/
+one year from the original date". The day each of those years ends, from the day
+`notice` of the notice of intent; calendar years (§ 1-2; 28 February for a
+29 February notice, as `plusYears` counts). -/
 def modificationNoticeTimely (businessDays : Nat) : Bool := businessDays ≤ 90
-def heldOpenUntil : Nat := 365
-def extensionMaxUntil : Nat := 365
+def heldOpenUntil (notice : Day) : Day := plusYears notice 1
+def extensionMaxUntil (notice : Day) : Day := plusYears notice 1
+
+/- The year from 1 March 2027 takes in 29 February 2028 and is 366 days. -/
+example : heldOpenUntil (date 2027 3 1) = date 2028 3 1 := by decide
 
 /-- § 28-232(c)(4)a.: "An existing nonconforming enterprise established prior
 to February 16, 1997". -/
@@ -266,7 +275,8 @@ def modificationGranted (yes : Nat) (findings : Bool) : Bool := committeeAdvance
 
 /-! ## 4. Statements and proofs -/
 
-theorem extension_adds_nothing : extensionMaxUntil - heldOpenUntil = 0 := by decide
+theorem extension_adds_nothing (notice : Day) :
+    extensionMaxUntil notice = heldOpenUntil notice := rfl
 
 /-- If every step takes its whole allowance, a technical review completed after
 more than ten business days reaches the committee past the 30-day limit of (e).
@@ -310,13 +320,18 @@ example : (Tract.multifamily 81).weight = 11 ∧ Tract.unimproved.weight = 0 := 
 
 /-- One sensitive use anywhere in the test area denies a restricted or
 unrestricted permit, but not a registration. -/
-example : mustApprove .restricted true none [.otherImproved, .otherImproved, .sensitive] = false ∧
-    mustApprove .registration true none [.sensitive, .otherImproved] = true := by decide
+example : mustApprove .restricted true none (date 2029 3 1)
+      [.otherImproved, .otherImproved, .sensitive] = false ∧
+    mustApprove .registration true none (date 2029 3 1) [.sensitive, .otherImproved] = true := by
+  decide
 
-/-- A revocation 730 days before bars a new permit; 731 does not. -/
-example : mustApprove .restricted true (some 730) [.otherImproved] = false ∧
-    mustApprove .restricted true (some 731) [.otherImproved] = true ∧
-    mustApprove .registration true (some 730) [.otherImproved] = false := by decide
+/-- A revocation two calendar years before filing (731 days here, over
+29 February 2028) bars a new permit; a day more does not. -/
+example : mustApprove .restricted true (some (date 2027 3 1)) (date 2029 3 1) [.otherImproved]
+      = false ∧
+    mustApprove .restricted true (some (date 2027 3 1)) (date 2029 3 2) [.otherImproved] = true ∧
+    mustApprove .registration true (some (date 2027 3 1)) (date 2029 3 1) [.otherImproved]
+      = false := by decide
 
 /-- A sensitive use also stops the expansion of a registration without rail. -/
 example : registrationExpansionFails false false [.sensitive, .otherImproved, .otherImproved] = true ∧
@@ -395,6 +410,14 @@ def registeredBetween : OpenQuestion where
   assumed := "Yes (`statusB`, `feb_15_registration`)."
 
 theorem registeredBetween_settled : Settled registeredBetween := sorry
+
+def revocationTwoYears : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 28-232(a)(2): is a revocation exactly two years before the \
+    application is filed 'during the two-year period preceding' the filing?"
+  assumed := "Yes, through the second anniversary of the revocation (`mustApprove`)."
+
+theorem revocationTwoYears_settled : Settled revocationTwoYears := sorry
 
 end CaseLaw
 

@@ -128,8 +128,15 @@ def division2Applies (marketBased primaryTod : Bool) : Bool := !marketBased && !
 
 /-- § 26-471(c): not applicable to a public school's temporary classroom if the
 construction necessitating it is reasonably likely not to "continue for more
-than five years" (and it serves state student/teacher ratios). Years. -/
-def tempClassroomExempt (years : Nat) (ratios : Bool) : Bool := years ≤ 5 && ratios
+than five years" (and it serves state student/teacher ratios). `starts` and
+`stops` are the construction's first day and the day it is likely to stop;
+calendar years (§ 1-2). -/
+def tempClassroomExempt (starts stops : Day) (ratios : Bool) : Bool :=
+  decide (stops ≤ plusYears starts 5) && ratios
+
+/- The five years from 1 March 2027 take in 29 February 2028. -/
+#guard tempClassroomExempt (date 2027 3 1) (date 2032 3 1) true
+#guard !tempClassroomExempt (date 2027 3 1) (date 2032 3 2) true
 
 /-- § 26-476(a): "fined an amount not less than $100.00 and not more than $500.00.
 Each day that a violation continues shall constitute a separate offense."

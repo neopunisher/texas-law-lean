@@ -433,11 +433,13 @@ def benefitAreaAgreement (capacity : Bool) : Bool := capacity
 /-- § 47-904: a drainage letter expires unless progress is made "within two
 years", with "an additional two years" on evidence of progress; progress
 includes spending "more than five percent of the most recent appraised market
-value". Years held; spending in cents. The added years are "to complete the
-project or make additional progress". **A choice:** one extension, four years
-in all. -/
-def letterAlive (years : Nat) (progressShown : Bool) : Bool :=
-  years ≤ 2 || (progressShown && years ≤ 4)
+value". § 1-2: "year" means a calendar year. `obtained` is the day of the
+letter; spending in cents. The added years are "to complete the project or make
+additional progress". **A choice:** one extension, running to the fourth
+anniversary, which like the second is inside the period (28 February for a
+29 February letter's second, as `plusYears` counts). -/
+def letterAlive (obtained today : Day) (progressShown : Bool) : Bool :=
+  today ≤ plusYears obtained 2 || (progressShown && today ≤ plusYears obtained 4)
 
 /-- The other reading of "or make additional progress": each showing made before
 expiry adds two more years. The year the letter then expires. -/
@@ -575,10 +577,12 @@ example : minimumSubscriptionOk 6_800_000_00 10_000_000_00 2_000_000_00 = true �
 /-- § 47-336(k): a $200,000 annual cost needs a $300,000 bond. -/
 example : operatorBond 200_000_00 = 300_000_00 := by decide
 
-/-- § 47-904: a letter held three years without progress has expired; with
-progress it lasts to four. -/
-example : letterAlive 3 false = false ∧ letterAlive 3 true = true ∧ letterAlive 5 true = false := by
-  decide
+/-- § 47-904: two calendar years from 1 March 2027 are 731 days; without progress
+the letter has expired the day after, and with progress it lasts to four. -/
+example : letterAlive (date 2027 3 1) (date 2029 3 1) false = true ∧
+    letterAlive (date 2027 3 1) (date 2029 3 2) false = false ∧
+    letterAlive (date 2027 3 1) (date 2031 3 1) true = true ∧
+    letterAlive (date 2027 3 1) (date 2031 3 2) true = false := by decide
 
 /-- Showings in years two and four: on the renewable reading the letter runs to
 year six. -/

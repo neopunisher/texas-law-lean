@@ -233,8 +233,19 @@ def mailedOwner (inArea singleFamily : Bool) (distanceFt : Nat) : Bool :=
   inArea || (singleFamily && distanceFt ≤ 250)
 
 /-- § 42-273(e)–(f): after a refusal "the department shall not accept an application for ... the same
-or substantially the same area for one year". **A choice:** 365 days. -/
-def reapplicationAccepted (refused : Bool) (daysSince : Nat) : Bool := !refused || 365 ≤ daysSince
+or substantially the same area for one year". § 1-2: "year" means a calendar
+year. `refused` is the day of the refusal, if there was one. **A choice:** an
+application is accepted again on the anniversary (28 February after a
+29 February refusal, as `plusYears` counts). -/
+def reapplicationAccepted (refused : Option Day) (filed : Day) : Bool :=
+  match refused with
+  | none => true
+  | some d => plusYears d 1 ≤ filed
+
+/- The year from 1 March 2027 takes in 29 February 2028 and is 366 days. -/
+example : reapplicationAccepted (some (date 2027 3 1)) (date 2028 2 29) = false ∧
+    reapplicationAccepted (some (date 2027 3 1)) (date 2028 3 1) = true ∧
+    reapplicationAccepted none (date 2028 2 29) = true := by decide
 
 /-! ### §§ 42-601 to 42-604: the pedestrian realm, in general -/
 
@@ -616,6 +627,15 @@ def cutbackApproval : OpenQuestion where
     parking, or only the on-street drop-off and loading area?"
   assumed := "Both need the approval."
 
+def reapplicationYear : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 42-273(e)–(f): is an application filed on the first anniversary \
+    of a refusal still barred by 'for one year', and when does the year from a 29 February \
+    refusal end?"
+  assumed := "Accepted from the anniversary, 28 February for a 29 February refusal \
+    (`reapplicationAccepted`)."
+
+theorem reapplicationYear_settled : Settled reapplicationYear := sorry
 theorem treeExemption_settled : Settled treeExemption := sorry
 theorem cutbackApproval_settled : Settled cutbackApproval := sorry
 theorem parkThresholds_settled : Settled parkThresholds := sorry

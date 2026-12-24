@@ -257,9 +257,16 @@ example : Destination.ok ⟨false, false, true, 0, 0⟩ = false ∧
     Destination.ok ⟨true, false, false, 0, 0⟩ = true := by decide
 
 /-- § 10-49(e)(4): a repair-lot license "shall expire one year from the date of
-its issuance". Days after issuance, a year taken as 365 days. **A choice:**
-the license is good through day 365. -/
-def repairLotLicenseValid (daysSinceIssue : Nat) : Bool := daysSinceIssue ≤ 365
+its issuance". § 1-2: "year" means a calendar year. **A choice:** the license
+is good through the anniversary of issuance (28 February for one issued on
+29 February, as `plusYears` counts). -/
+def repairLotLicenseValid (issued today : Day) : Bool :=
+  decide (issued ≤ today ∧ today ≤ plusYears issued 1)
+
+/- The year from 1 March 2027 takes in 29 February 2028 and is 366 days. -/
+example : repairLotLicenseValid (date 2027 3 1) (date 2028 3 1) = true ∧
+    repairLotLicenseValid (date 2027 3 1) (date 2028 3 2) = false ∧
+    repairLotLicenseValid (date 2028 2 29) (date 2029 3 1) = false := by decide
 
 /-! ## §§ 10-51, 10-52: the mover's bond and insurance -/
 
@@ -638,6 +645,15 @@ def followingDecember : OpenQuestion where
     midnight, or at the end of the next year ('the following December thirty-first')?"
   assumed := "The next December 31 on or after issue (`licenseDays`)."
 
+def repairLotYear : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 10-49(e)(4): is a repair-lot license that 'shall expire one year \
+    from the date of its issuance' still good on the anniversary, and when does one issued \
+    on 29 February expire?"
+  assumed := "Good through the anniversary; 28 February for a 29 February license \
+    (`repairLotLicenseValid`)."
+
+theorem repairLotYear_settled : Settled repairLotYear := sorry
 theorem specialRequirementsConjunctive_settled : Settled specialRequirementsConjunctive := sorry
 theorem followingDecember_settled : Settled followingDecember := sorry
 

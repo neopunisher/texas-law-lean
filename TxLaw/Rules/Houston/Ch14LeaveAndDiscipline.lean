@@ -276,8 +276,15 @@ director may excuse an employee for as many as three calendar days." -/
 def funeralLeaveOk (days : Nat) : Bool := days ≤ 3
 
 /-- § 14-171(d): a member of the uniformed forces "shall not accumulate leaves
-with pay during absences which extend for periods of longer than one month". -/
-def accruesDuringMilitary (monthsAway : Nat) : Bool := monthsAway ≤ 1
+with pay during absences which extend for periods of longer than one month".
+`left` is the first day away, `returned` the day back; § 1-2: a calendar month,
+so an absence that ends by the same date a month on is not longer. -/
+def accruesDuringMilitary (left returned : Day) : Bool := decide (returned ≤ plusMonths left 1)
+
+/- One month from 1 February 2028 is 29 days; from 1 March, 31. -/
+example : accruesDuringMilitary (date 2028 2 1) (date 2028 3 1) = true ∧
+    accruesDuringMilitary (date 2028 2 1) (date 2028 3 2) = false ∧
+    accruesDuringMilitary (date 2028 3 1) (date 2028 4 1) = true := by decide
 
 /-- § 14-172(a): who may approve leave without pay of `days` consecutive days
 with `priorThisYear` already taken in the 12 months: the department director

@@ -786,13 +786,52 @@ example : deathDefense true (date 2027 3 1) (date 2029 3 1) = false ∧
 example : deathDefense false (date 2027 1 1) (date 2030 1 1) = false := by decide
 
 /-- § 33-138(b): replace "within one year from receipt of the written notice or
-between November 1st and April 1st, whichever period is less". Day of a
-365-day year, 0 = January 1; April 1 is day 90. The next April 1 on or after
-the notice. -/
-def nextApril1 (n : Nat) : Nat := if n ≤ 90 then 90 else 365 + 90
+between November 1st and April 1st, whichever period is less". The next April 1
+on or after the day the notice is received. -/
+def nextApril1 (received : Day) : Day :=
+  let y := received.ymd.1
+  if received ≤ date y 4 1 then date y 4 1 else date (y + 1) 4 1
 
-theorem april_first_always_sooner (n : Nat) (h : n < 365) : nextApril1 n ≤ n + 365 := by
-  simp only [nextApril1]; split <;> omega
+/-- The next April 1 is never later than a calendar year (§ 1-2) from receipt. -/
+theorem april_first_always_sooner (received : Day) :
+    nextApril1 received ≤ plusYears received 1 := by
+  obtain ⟨v, nn, e⟩ := Date.ofDay_spec received
+  obtain ⟨h1, h2, h3, h4⟩ := (Date.valid_iff _).mp v
+  have va : ∀ y, (⟨y, 4, 1⟩ : Date).valid = true := fun y => by
+    rw [Date.valid_iff]; have := daysInMonth_bounds y 4; dsimp only; omega
+  have na : ∀ y, (⟨y, 4, 1⟩ : Date).numbered := fun _ => Or.inr (show 3 ≤ 4 by omega)
+  have hp : plusYears received 1 = ((Date.ofDay received).plusMonths 12).toDay := rfl
+  have vp : ((Date.ofDay received).plusMonths 12).valid = true := Date.plusMonths_valid 12 h3
+  have year : ((Date.ofDay received).plusMonths 12).year = (Date.ofDay received).year + 1 := by
+    simp only [Date.plusMonths, Date.monthIndex]; omega
+  have month : ((Date.ofDay received).plusMonths 12).month = (Date.ofDay received).month := by
+    simp only [Date.plusMonths, Date.monthIndex]; omega
+  have day : 1 ≤ ((Date.ofDay received).plusMonths 12).day := ((Date.valid_iff _).mp vp).2.2.1
+  have np : ((Date.ofDay received).plusMonths 12).numbered := Or.inl (by omega)
+  show (if received ≤ date (Date.ofDay received).year 4 1
+      then date (Date.ofDay received).year 4 1
+      else date ((Date.ofDay received).year + 1) 4 1) ≤ plusYears received 1
+  rw [hp]
+  split
+  · refine (Date.toDay_le_iff (va _) vp (na _) np).mpr ?_
+    rw [Date.le_iff, year]; exact Or.inl (Nat.lt_succ_self _)
+  · rename_i h
+    have later : (Date.ofDay received).le ⟨(Date.ofDay received).year, 4, 1⟩ = false := by
+      rw [← Bool.not_eq_true]
+      intro c
+      have c' := (Date.toDay_le_iff v (va _) nn (na _)).mpr c
+      rw [e] at c'
+      exact h c'
+    rw [← Bool.not_eq_true, Date.le_iff] at later
+    dsimp only at later
+    refine (Date.toDay_le_iff (va _) vp (na _) np).mpr ?_
+    rw [Date.le_iff, year, month]
+    exact Or.inr ⟨rfl, show 4 < (Date.ofDay received).month ∨
+      4 = (Date.ofDay received).month ∧ 1 ≤ ((Date.ofDay received).plusMonths 12).day by omega⟩
+
+/- 29 February 2028 is before that April 1; 2 April 2027 waits 365 days, across it. -/
+example : nextApril1 (date 2028 2 29) = date 2028 4 1 ∧
+    nextApril1 (date 2027 4 2) = date 2028 4 1 := by decide
 
 /-! ## §§ 33-134 to 33-139: appeals, variances, waivers -/
 

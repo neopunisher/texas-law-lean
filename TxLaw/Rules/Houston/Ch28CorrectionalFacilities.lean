@@ -191,15 +191,19 @@ def safetyTrainingOk (hoursToExitTraining trainingsThisYear : Nat) : Bool :=
   hoursToExitTraining ≤ 24 && 2 ≤ trainingsThisYear
 
 /-- § 28-159(a)(4): "notice of more than five violations of this Code ... in a
-one-year period". **A choice:** a year is 365 days. -/
-def moreThanFiveInYear (days : List Nat) : Bool := windowHas 6 365 days
+one-year period", by the days of the notices. § 1-2: a "year" is a calendar
+year, so the year from 1 March 2027 takes in 29 February 2028. **A choice:** the
+period starts on any notice and runs up to the same date a year later; it is not
+January to December. -/
+def moreThanFiveInYear (days : List Day) : Bool :=
+  days.any fun s => 6 ≤ (days.filter fun d => s.n ≤ d.n && d.n < (plusYears s 1).n).length
 
 /-- § 28-159(a): grounds to revoke. (2): closed 30 consecutive days "unless due
 to circumstances beyond the control of the owner, and the owner is proceeding
 with due diligence, given all attendant circumstances, to open or reopen the
 facility": both are needed. -/
 def revocable (falseInfo : Bool) (daysClosed : Nat) (beyondControl diligentToReopen erroneous : Bool)
-    (violationDays : List Nat) (noncompliant : Bool) : Bool :=
+    (violationDays : List Day) (noncompliant : Bool) : Bool :=
   falseInfo || (30 ≤ daysClosed && !(beyondControl && diligentToReopen)) || erroneous ||
     moreThanFiveInYear violationDays || noncompliant
 
@@ -259,9 +263,13 @@ theorem alternate_exemption_is_distance_only (a : FacilityApp)
     (hr : 75 < a.releasees) : mustDeny a = true := by
   simp [mustDeny, h, hc, hr]
 
-/-- § 28-159(a)(4): five notices in a year are not grounds; six are. -/
-example : moreThanFiveInYear [1, 2, 3, 4, 5] = false ∧ moreThanFiveInYear [1, 2, 3, 4, 5, 6] = true := by
-  decide
+/-- § 28-159(a)(4): five notices in the year from 1 March 2027 are not grounds;
+a sixth on 29 February 2028 is, and one on 1 March 2028 is too late. -/
+example :
+    let first := [date 2027 3 1, date 2027 3 2, date 2027 3 3, date 2027 3 4, date 2027 3 5]
+    moreThanFiveInYear first = false ∧
+      moreThanFiveInYear (first ++ [date 2028 2 29]) = true ∧
+      moreThanFiveInYear (first ++ [date 2028 3 1]) = false := by decide
 
 /-- § 28-156(c): nothing was within 1,000 feet at the original application; a
 school has since opened 500 feet away. A renewal filed 30 days before expiry is
@@ -311,6 +319,14 @@ def thirtyFiveDays : OpenQuestion where
     (`review_outlasts_denial_notice`)."
 
 theorem thirtyFiveDays_settled : Settled thirtyFiveDays := sorry
+
+def oneYearPeriod : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 28-159(a)(4): is 'a one-year period' any year running from a \
+    notice, or a January-to-December calendar year?"
+  assumed := "Any year running from a notice (`moreThanFiveInYear`)."
+
+theorem oneYearPeriod_settled : Settled oneYearPeriod := sorry
 
 def renewalAfterExpiry : OpenQuestion where
   sections := [(.LG, "54.001")]

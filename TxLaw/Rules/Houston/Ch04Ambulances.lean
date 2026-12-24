@@ -183,11 +183,19 @@ def equipped (tac dept onBoard : Nat) (specializedUnit routineUse : Bool := fals
 /-! ### §§ 4-7, 4-8: inspection and decals -/
 
 /-- § 4-7: inspected "before being placed in service and thereafter annually".
-Months since the last passed inspection, `none` if never inspected. -/
-def inspectionCurrent (monthsSincePass : Option Nat) : Bool :=
-  match monthsSincePass with
-  | some m => m ≤ 12
+`passed` is the day of the last passed inspection, `none` if never inspected.
+**A choice:** "annually" is read as within a calendar year (§ 1-2) of the last
+pass, through its anniversary (28 February after a 29 February pass, as
+`plusYears` counts). -/
+def inspectionCurrent (passed : Option Day) (today : Day) : Bool :=
+  match passed with
+  | some p => today ≤ plusYears p 1
   | none => false
+
+/- The year from 1 March 2027 takes in 29 February 2028. -/
+example : inspectionCurrent (some (date 2027 3 1)) (date 2028 3 1) = true ∧
+    inspectionCurrent (some (date 2027 3 1)) (date 2028 3 2) = false ∧
+    inspectionCurrent none (date 2028 3 1) = false := by decide
 
 /-- § 4-7: after a failed inspection and a reinspection at which "the defects
 noted in the original inspection have not been corrected, the vehicle decals
@@ -578,6 +586,14 @@ def specializedUnits : OpenQuestion where
   assumed := "Only the department's list: § 4-6(a)'s Title 25 requirement stays a floor \
     (`equipped`)."
 
+def annualInspection : OpenQuestion where
+  sections := [(.HS, "773.003")]
+  question := "Houston Code § 4-7: does 'thereafter annually' mean within a year of the last \
+    passed inspection, or once in each calendar or permit year?"
+  assumed := "Within a calendar year of the last pass, through its anniversary \
+    (`inspectionCurrent`)."
+
+theorem annualInspection_settled : Settled annualInspection := sorry
 theorem specializedUnits_settled : Settled specializedUnits := sorry
 theorem permitTerm_settled : Settled permitTerm := sorry
 theorem agreementOperator_settled : Settled agreementOperator := sorry

@@ -358,8 +358,8 @@ inductive Issue where
   /-- (3) an overall rating "of less than acceptable or effective" -/
   | lowRating
   /-- (4) "Failure to receive a performance rating if delayed more than six
-  months"; months of delay -/
-  | noRating (monthsLate : Nat)
+  months"; the day the rating was due and the day of the grievance -/
+  | noRating (due asked : Day)
   /-- (5) unpaid overtime or compensatory time, "if eligible, appropriate, and worked" -/
   | unpaidOvertime (eligibleAndWorked : Bool)
   /-- (6) "Written reprimand" -/
@@ -372,10 +372,11 @@ inductive Issue where
   | other
   deriving DecidableEq, Repr
 
-/-- § 14-50, § 14-55.7. -/
+/-- § 14-50, § 14-55.7. § 1-2: calendar months, so a rating is delayed more than
+six months once the day six months after it was due has passed. -/
 def grievable : Issue → Bool
   | .nonselection | .hazard | .lowRating | .reprimand => true
-  | .noRating m => 6 < m
+  | .noRating due asked => plusMonths due 6 < asked
   | .unpaidOvertime e => e
   | .discrimination | .other => false
 
@@ -678,9 +679,10 @@ example : carriesOfPresent 1 1 = false := by decide
 
 /-! ### Grievances -/
 
-/-- A performance rating six months late is not yet grievable; seven months
-late it is. -/
-example : grievable (.noRating 6) = false ∧ grievable (.noRating 7) = true := by decide
+/-- A rating due 31 August 2027 is not yet six months and more late on
+29 February 2028; it is the next day. -/
+example : grievable (.noRating (date 2027 8 31) (date 2028 2 29)) = false ∧
+    grievable (.noRating (date 2027 8 31) (date 2028 3 1)) = true := by decide
 
 /-- Discrimination complaints are never grievable. -/
 example : grievable .discrimination = false := by decide

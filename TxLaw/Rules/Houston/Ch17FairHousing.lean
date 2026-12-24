@@ -362,8 +362,15 @@ after the date of the issuance of the order". -/
 def licensingNoticeBy (order : Day) : Day := order.plus 30
 
 /-- § 17-45: an order "within the preceding five years" goes to the Texas
-Workforce Commission and the Attorney General. -/
-def priorOrderReported (yearsBetweenOrders : Nat) : Bool := yearsBetweenOrders ≤ 5
+Workforce Commission and the Attorney General. The days of the earlier order and
+of the new one; calendar years (§ 1-2), counted as `yearsAfter` does. **A
+choice:** an order exactly five years earlier is within them
+(`CaseLaw.anniversaryInPeriod`). -/
+def priorOrderReported (earlier now : Day) : Bool := decide (now ≤ yearsAfter 5 earlier)
+
+/- Five years from 1 March 2027 take in 29 February 2028. -/
+example : priorOrderReported (date 2027 3 1) (date 2032 3 1) = true ∧
+    priorOrderReported (date 2027 3 1) (date 2032 3 2) = false := by decide
 
 /-- § 17-51(a): a private suit "not later than two years after the occurrence
 or termination ... or after the breach of a conciliation agreement ...
@@ -405,10 +412,10 @@ def mayDismiss (untimely outsideCity notAViolation refusesToCooperate cannotBeFo
 
 /-! ### Civil penalties: § 17-42(c)(2) -/
 
-/-- A prior adjudicated practice: years before the charge was filed, and
-whether committed by the same individual (§ 17-42(c)(2)d.). -/
+/-- A prior adjudicated practice: the day of the adjudication, and whether
+committed by the same individual (§ 17-42(c)(2)d.). -/
 structure Prior where
-  yearsBefore : Nat
+  adjudged : Day
   sameIndividual : Bool
   deriving DecidableEq, Repr
 
@@ -418,10 +425,15 @@ prior discriminatory housing practice"; b. "$25,000.00 if ... one other ...
 during the five-year period"; c. "$50,000.00 if ... two or more ... during
 the 7 year period"; d. for the same individual, b. and c. apply "without
 regard to the period of time". **A choice:** "one other" in b. means at
-least one. -/
-def penaltyCaps (priors : List Prior) : List Cents :=
-  let in5 := (priors.filter fun p => p.yearsBefore ≤ 5 || p.sameIndividual).length
-  let in7 := (priors.filter fun p => p.yearsBefore ≤ 7 || p.sameIndividual).length
+least one. The periods are calendar years (§ 1-2) "ending on the date of the
+filing of the charge", `filed`, counted as `yearsAfter` does. **A choice:** an
+adjudication exactly five or seven years before the filing is inside the period
+(`CaseLaw.anniversaryInPeriod`). -/
+def penaltyCaps (priors : List Prior) (filed : Day) : List Cents :=
+  let in5 := (priors.filter fun p =>
+    decide (filed ≤ yearsAfter 5 p.adjudged) || p.sameIndividual).length
+  let in7 := (priors.filter fun p =>
+    decide (filed ≤ yearsAfter 7 p.adjudged) || p.sameIndividual).length
   (if priors.isEmpty then [dollars 10_000] else []) ++
   (if 1 ≤ in5 then [dollars 25_000] else []) ++
   (if 2 ≤ in7 then [dollars 50_000] else [])
@@ -663,22 +675,27 @@ theorem innocence_no_defense (e v : Bool) :
 
 /-- No priors: $10,000. One prior four years back: $25,000. Two in seven years:
 both $25,000 and $50,000 terms are met. -/
-example : penaltyCaps [] = [dollars 10_000] := by decide
-example : penaltyCaps [⟨4, false⟩] = [dollars 25_000] := by decide
+example : penaltyCaps [] (date 2030 1 1) = [dollars 10_000] := by decide
+example : penaltyCaps [⟨date 2026 1 1, false⟩] (date 2030 1 1) = [dollars 25_000] := by decide
+/- Five years from 1 March 2027 take in 29 February 2028. -/
+example : penaltyCaps [⟨date 2027 3 1, false⟩] (date 2032 3 1) = [dollars 25_000] ∧
+    penaltyCaps [⟨date 2027 3 1, false⟩] (date 2032 3 2) = [] := by decide
 
 /-- A prior six years back by a different individual fits none of a., b., c.:
 no cap is stated. -/
-theorem penalty_gap : penaltyCaps [⟨6, false⟩] = [] := by decide
+theorem penalty_gap : penaltyCaps [⟨date 2024 1 1, false⟩] (date 2030 1 1) = [] := by decide
 
 /-- A prior two years back and one six years back meet both b. and c. -/
-theorem penalty_overlap : penaltyCaps [⟨2, false⟩, ⟨6, false⟩] = [dollars 25_000, dollars 50_000] := by decide
+theorem penalty_overlap :
+    penaltyCaps [⟨date 2028 1 1, false⟩, ⟨date 2024 1 1, false⟩] (date 2030 1 1)
+      = [dollars 25_000, dollars 50_000] := by decide
 
 /-- The same individual: d. lifts the time limits, so a twenty-year-old prior
 counts. -/
-example : penaltyCaps [⟨20, true⟩] = [dollars 25_000] := by decide
+example : penaltyCaps [⟨date 2010 1 1, true⟩] (date 2030 1 1) = [dollars 25_000] := by decide
 
 /-- With no priors, exactly one cap applies. -/
-theorem first_offense_one_cap : (penaltyCaps []).length = 1 := by decide
+theorem first_offense_one_cap (filed : Day) : (penaltyCaps [] filed).length = 1 := rfl
 
 /-- § 17-61's highest fine is the Class C maximum, so the general § 6.02(f)
 rule on mental states is not engaged; three days, up to $1,500. -/
@@ -742,6 +759,15 @@ theorem penaltyGap_settled : Settled penaltyGap := sorry
 theorem olderPersonsTest_settled : Settled olderPersonsTest := sorry
 theorem twentyFourMonthReading_settled : Settled twentyFourMonthReading := sorry
 theorem mailedNoticeClock_settled : Settled mailedNoticeClock := sorry
+
+def anniversaryInPeriod : OpenQuestion where
+  sections := [(.PR, "301.112")]
+  question := "Houston Code §§ 17-42(c)(2), 17-45: is a day exactly five (or seven) years \
+    earlier inside 'the five-year period ending on the date of the filing', 'the 7 year \
+    period' and 'the preceding five years'?"
+  assumed := "Yes (`penaltyCaps`, `priorOrderReported`)."
+
+theorem anniversaryInPeriod_settled : Settled anniversaryInPeriod := sorry
 
 end CaseLaw
 

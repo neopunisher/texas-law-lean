@@ -352,11 +352,19 @@ def proratedInstallment (amount : Cents) (pastBillings : Nat) : Cents :=
   (amount + pastBillings - 1) / pastBillings
 
 /-- § 47-73(d): a retest is charged if the meter is accurate and either within
-the manufacturer's warranty or "tested ... within the previous 12 months". -/
-def retestCharged (accurate inWarranty : Bool) (monthsSinceLastTest : Option Nat) : Bool :=
-  accurate && (inWarranty || match monthsSinceLastTest with
-    | some m => m ≤ 12
+the manufacturer's warranty or "tested ... within the previous 12 months",
+calendar months (§ 1-2). `lastTest` is the day of the previous test, if any.
+**A choice:** a test on the same date a year before is within them, though
+`lbrEligible`'s "past 12-month period" leaves that day out
+(`CaseLaw.retestAnniversary`). -/
+def retestCharged (accurate inWarranty : Bool) (lastTest : Option Day) (today : Day) : Bool :=
+  accurate && (inWarranty || match lastTest with
+    | some t => today ≤ plusMonths t 12
     | none => false)
+
+/- The twelve months from 1 March 2027 are 366 days. -/
+example : retestCharged true false (some (date 2027 3 1)) (date 2028 3 1) = true ∧
+    retestCharged true false (some (date 2027 3 1)) (date 2028 3 2) = false := by decide
 
 /-! ## 4. Adjustments: §§ 47-74 to 47-75.2 -/
 
@@ -892,6 +900,14 @@ theorem exceedByTwoTimes_settled : Settled exceedByTwoTimes := sorry
 theorem leakDay30_settled : Settled leakDay30 := sorry
 theorem billAgainstUsage_settled : Settled billAgainstUsage := sorry
 theorem untreatedInTreated_settled : Settled untreatedInTreated := sorry
+
+def retestAnniversary : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 47-73(d)(2): is a test on the same date a year before the \
+    request 'within the previous 12 months'?"
+  assumed := "Yes (`retestCharged`)."
+
+theorem retestAnniversary_settled : Settled retestAnniversary := sorry
 
 end CaseLaw
 

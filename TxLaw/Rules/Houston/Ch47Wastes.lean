@@ -316,9 +316,16 @@ def partialRemovalUnlawful (allRemoved : Bool) : Bool := !allRemoved
 
 /-- § 47-561(a): generators inspected "not less than once a year"; § 47-562: a
 vehicle released "no later than the close of business on the same day" unless
-agreed; § 47-563: a compliant truck not detained "longer than one hour". -/
-def inspectionOverdue (monthsSince : Nat) : Bool := 12 < monthsSince
+agreed; § 47-563: a compliant truck not detained "longer than one hour".
+**A choice:** "once a year" is read as within a calendar year (§ 1-2) of the
+`last` inspection, not once in each January to December
+(`CaseLaw.onceAYear`). -/
+def inspectionOverdue (last today : Day) : Bool := decide (plusYears last 1 < today)
 def detentionOk (minutes : Nat) (compliant : Bool) : Bool := !compliant || minutes ≤ 60
+
+/- § 1-2: a "year" is a calendar year; the one from 1 March 2027 is 366 days. -/
+example : inspectionOverdue (date 2027 3 1) (date 2028 3 1) = false ∧
+    inspectionOverdue (date 2027 3 1) (date 2028 3 2) = true := by decide
 
 /-! ## 7. Statements and proofs -/
 
@@ -472,6 +479,15 @@ theorem shorterInterval_settled : Settled shorterInterval := sorry
 theorem classCBlockage_settled : Settled classCBlockage := sorry
 theorem greaseIsRefuse_settled : Settled greaseIsRefuse := sorry
 theorem dryingBedTerm_settled : Settled dryingBedTerm := sorry
+
+def onceAYear : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 47-561(a): does 'not less than once a year' mean within a year \
+    of the last inspection, or once in each calendar year?"
+  assumed := "Within a calendar year of the last, through its anniversary \
+    (`inspectionOverdue`)."
+
+theorem onceAYear_settled : Settled onceAYear := sorry
 
 end CaseLaw
 

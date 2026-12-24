@@ -1321,8 +1321,15 @@ commission". -/
 def racingResidencyApplies : Bool := false
 
 /-- § 2-390(4): the Mayor's Office on Disabilities updates the ADA Transition
-Plan "at least every three years". -/
-def transitionPlanCurrent (yearsSinceUpdate : Nat) : Bool := yearsSinceUpdate ≤ 3
+Plan "at least every three years", calendar years (§ 1-2): current through the
+third anniversary of the last update (28 February after a 29 February update,
+as `plusYears` counts). -/
+def transitionPlanCurrent (updated today : Day) : Bool := decide (today ≤ plusYears updated 3)
+
+/- The three years from 1 March 2027 take in 29 February 2028. -/
+example : transitionPlanCurrent (date 2027 3 1) (date 2030 3 1) = true ∧
+    transitionPlanCurrent (date 2027 3 1) (date 2030 3 2) = false ∧
+    transitionPlanCurrent (date 2028 2 29) (date 2031 3 1) = false := by decide
 
 /-- § 2-436: an advisory committee "of not less than five persons". -/
 def advisoryCommitteeOk (size : Nat) : Bool := 5 ≤ size

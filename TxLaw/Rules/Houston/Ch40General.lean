@@ -90,8 +90,15 @@ def streetLightFee (monthlyCost : Cents) (cdbgFunded : Bool) : Cents :=
   if cdbgFunded then 0 else 12 * monthlyCost
 
 /-- § 40-3(b): a fee "not received within six months from the date of issuance"
-of the notice "shall be subject to increase". Months since the notice. -/
-def streetLightFeeMayIncrease (monthsSinceNotice : Nat) : Bool := 6 < monthsSinceNotice
+of the notice "shall be subject to increase". § 1-2: calendar months. `issued`
+is the day of the notice, `received` the day the fee came in (today, while it
+has not). -/
+def streetLightFeeMayIncrease (issued received : Day) : Bool :=
+  decide (plusMonths issued 6 < received)
+
+/- Six months from 31 August 2027 end on 29 February 2028. -/
+example : streetLightFeeMayIncrease (date 2027 8 31) (date 2028 2 29) = false ∧
+    streetLightFeeMayIncrease (date 2027 8 31) (date 2028 3 1) = true := by decide
 
 
 /-- § 40-5: no pipe, conduit, duct or tunnel "at a depth of less than two feet

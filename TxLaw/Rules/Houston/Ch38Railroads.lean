@@ -200,10 +200,14 @@ def annualFeePerTrack (feet : Nat) : Cents :=
 
 /-- § 38-6(e), for a single track: the first year's payment is "the greater of: (1) A proportioned
 amount ... according to the time remaining from the effective date ... until
-the next succeeding first day of January; or (2) $1,000.00". Days remaining of
-365, in cents (any fraction of a cent dropped). -/
-def firstYearPayment (feet daysRemaining : Nat) : Cents :=
-  max (annualFeePerTrack feet * daysRemaining / 365) (dollars 1_000)
+the next succeeding first day of January; or (2) $1,000.00". **A choice:** the
+proportion is by days, the effective date counted, of the calendar year (§ 1-2)
+it falls in, 366 days in a leap year. Cents (any fraction of a cent dropped). -/
+def firstYearPayment (feet : Nat) (effective : Day) : Cents :=
+  let y := effective.ymd.1
+  let remaining := daysBetween effective (date (y + 1) 1 1)
+  let inYear := daysBetween (date y 1 1) (date (y + 1) 1 1)
+  max (annualFeePerTrack feet * remaining / inYear) (dollars 1_000)
 
 /-- § 38-6(e): "The first such payment shall be made within 30 days after the
 effective date of the granting ordinance". -/
@@ -492,13 +496,18 @@ theorem full_year_under_floor (feet : Nat) (h : feet ≤ 3_325) :
 
 /-- So for any such track, the first part year costs more than a full later year,
 however few days are left in it. -/
-theorem first_year_exceeds_full_year (feet days : Nat) (h : feet ≤ 3_325) :
-    annualFeePerTrack feet < firstYearPayment feet days := by
+theorem first_year_exceeds_full_year (feet : Nat) (effective : Day) (h : feet ≤ 3_325) :
+    annualFeePerTrack feet < firstYearPayment feet effective := by
   exact Nat.lt_of_lt_of_le (full_year_under_floor feet h) (Nat.le_max_right _ _)
 
-/-- 40,000 feet costs $10,150 a year; with 100 days left the first payment is
-100/365 of that, $2,780.82. -/
-example : firstYearPayment 40_000 100 = 2_780_82 := by decide
+/-- 40,000 feet costs $10,150 a year; with 100 days of 2027 left the first
+payment is 100/365 of that, $2,780.82. -/
+example : firstYearPayment 40_000 (date 2027 9 23) = 2_780_82 := by decide
+
+/- In a leap year the whole year costs the annual fee, not 366/365 of it, and
+from 29 February 2028 the share is 307/366. -/
+example : firstYearPayment 40_000 (date 2028 1 1) = 10_150_00 ∧
+    firstYearPayment 40_000 (date 2028 2 29) = 8_513_79 := by decide
 
 /-- A 3,426-foot track is the first whose full year passes $1,000. -/
 example : annualFeePerTrack 3_425 = dollars 1_000 ∧ annualFeePerTrack 3_426 = dollars 1_025 := by
@@ -686,6 +695,13 @@ def longTrainGate : OpenQuestion where
     which duty yields: keeping the gate closed during passage, or the five-minute limit?"
   assumed := "Neither; `long_train_no_lawful_gate` shows the two cannot both be met."
 
+def firstYearProportion : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 38-6(e): is the first year's 'proportioned amount' figured by \
+    days or by months, and is the effective date itself counted?"
+  assumed := "By days of that calendar year, the effective date counted (`firstYearPayment`)."
+
+theorem firstYearProportion_settled : Settled firstYearProportion := sorry
 theorem passengerSpeed_settled : Settled passengerSpeed := sorry
 theorem tenDayPeriods_settled : Settled tenDayPeriods := sorry
 theorem longTrainGate_settled : Settled longTrainGate := sorry

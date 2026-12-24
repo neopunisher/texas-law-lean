@@ -156,9 +156,14 @@ def fineRange20_19 (days : Nat) (statePenalty : Option (Cents × Cents) := none)
 
 /-- § 20-20(a): inspection "at least once every 12 months", "except that risk
 category 1 food establishments shall be inspected at least once every 24
-months". Months since the last inspection. -/
-def inspectionOverdue (riskCategory1 : Bool) (monthsSince : Nat) : Bool :=
-  if riskCategory1 then 24 < monthsSince else 12 < monthsSince
+months". § 1-2: calendar months, so it is overdue once the day that many months
+after the `last` inspection has passed. -/
+def inspectionOverdue (riskCategory1 : Bool) (last today : Day) : Bool :=
+  decide (plusMonths last (if riskCategory1 then 24 else 12) < today)
+
+/- The twelve months from 1 March 2027 are 366 days. -/
+example : inspectionOverdue false (date 2027 3 1) (date 2028 3 1) = false ∧
+    inspectionOverdue false (date 2027 3 1) (date 2028 3 2) = true := by decide
 
 /-- § 20-20(c), (d): a closed establishment may not resume until a reinspection
 clears it; permits are not renewed while reinspection fees are owed. -/
@@ -403,7 +408,13 @@ devices." Check valves are inspected "not less than once every 12 months". -/
 def copperBarred (manufactured : Day) (airGap : Bool) (indirectlyConnected : Bool := false) : Bool :=
   (airGap && decide (date 1975 1 1 < manufactured)) || indirectlyConnected
 
-def checkValveOverdue (monthsSince : Nat) : Bool := 12 < monthsSince
+/-- § 20-212(d): "not less than once every 12 months", calendar months (§ 1-2),
+from the `last` inspection. -/
+def checkValveOverdue (last today : Day) : Bool := decide (plusMonths last 12 < today)
+
+/- The twelve months from 1 March 2027 are 366 days. -/
+example : checkValveOverdue (date 2027 3 1) (date 2028 3 1) = false ∧
+    checkValveOverdue (date 2027 3 1) (date 2028 3 2) = true := by decide
 
 /-- § 20-213(c): a controlled-location machine connected to water with no
 internal waste container needs "at least 2 independently operated controls". -/
@@ -571,7 +582,8 @@ example : planReviewFee (dollars 400) (dollars 25) true = dollars 825 ∧
 
 /-- A risk category 1 establishment 18 months after inspection is not overdue;
 another is. -/
-example : inspectionOverdue true 18 = false ∧ inspectionOverdue false 18 = true := by decide
+example : inspectionOverdue true (date 2027 1 1) (date 2028 7 1) = false ∧
+    inspectionOverdue false (date 2027 1 1) (date 2028 7 1) = true := by decide
 
 /-- A 15-day festival needs two temporary permits; 14 days, one. -/
 example : temporaryPermitOk 15 true = false ∧ temporaryPermitOk 14 true = true := by decide

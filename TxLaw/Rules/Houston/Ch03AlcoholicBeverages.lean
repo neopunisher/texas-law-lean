@@ -510,17 +510,19 @@ structure DaycareSale where
   differentStories : Bool
   separateBuildingsOneUpstairs : Bool
   sameOwnerTracts : Bool
-  /-- (c)(5): sales authorized before the day-care use began; months from the
-  old permit's end to the new application, if any -/
-  priorUse : Option (Option Nat)
+  /-- (c)(5): sales authorized before the day-care use began; the day the old
+  permit ended and the day the new application was filed, if it has ended -/
+  priorUse : Option (Option (Day × Day))
   deriving DecidableEq, Repr
 
 /-- § 3-4(c)(5): authorized before the day-care center, and "a new application
 ... is filed ... not later than one year after" the old permit ended. `none`
-inside: the old permit is still running. **A choice:** a year is 12 months. -/
-def priorUseExempt : Option (Option Nat) → Bool
+inside: the old permit is still running. § 1-2: "year" means a calendar year, so
+the last day to file is the first anniversary of the end (28 February after a
+29 February end, as `plusYears` counts). -/
+def priorUseExempt : Option (Option (Day × Day)) → Bool
   | some none => true
-  | some (some m) => m ≤ 12
+  | some (some (ended, filed)) => decide (filed ≤ plusYears ended 1)
   | none => false
 
 /-- § 3-4(b), (c): "unlawful for any dealer in a residential area holding a
@@ -532,10 +534,12 @@ def daycareViolation (s : DaycareSale) : Bool :=
   !(s.foodAndBeverageCertificate || s.differentStories || s.separateBuildingsOneUpstairs ||
     s.sameOwnerTracts || priorUseExempt s.priorUse)
 
-example : daycareViolation ⟨true, true, .ch28, 250, false, false, false, false, some (some 13)⟩ = true := by
-  decide
-example : daycareViolation ⟨true, true, .ch28, 250, false, false, false, false, some (some 12)⟩ = false := by
-  decide
+/- A permit that ended 1 March 2027: an application on 1 March 2028, 366 days
+later, is in time; on 2 March it is not. -/
+example : daycareViolation ⟨true, true, .ch28, 250, false, false, false, false,
+    some (some (date 2027 3 1, date 2028 3 2))⟩ = true := by decide
+example : daycareViolation ⟨true, true, .ch28, 250, false, false, false, false,
+    some (some (date 2027 3 1, date 2028 3 1))⟩ = false := by decide
 
 /-- § 3-4(d)(2): signs "at least 24 inches by 36 inches", posted "for a
 minimum of 30 days", every letter "at least one and one-half inches by two

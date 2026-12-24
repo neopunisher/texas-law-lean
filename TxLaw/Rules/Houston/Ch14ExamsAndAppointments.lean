@@ -122,10 +122,24 @@ without pay, in days; `other` is time out of the city's service. -/
 def serviceDays (calendarDays : Nat) (lwop : List Nat) (other : Nat) : Nat :=
   calendarDays - (lwop.map (fun d => d - 90)).sum - other
 
+/-- § 14-73(b): the day from which the one-year periods of actual service run.
+**A choice:** each day that does not count moves the hire date one day later. -/
+def serviceStart (hired : Day) (lwop : List Nat) (other : Nat) : Day :=
+  hired.plus ((lwop.map (fun d => d - 90)).sum + other)
+
+/-- The one-year periods of service completed by `today`, counted no further
+than the 25 that reach the cap. § 1-2: "year" means a calendar year, so a period
+is complete on the anniversary of `start` (28 February for a 29 February start,
+as `plusYears` counts). -/
+def yearsOfService (start today : Day) : Nat :=
+  (List.range 25).countP fun i => decide (plusYears start (i + 1) ≤ today)
+
 /-- § 14-73(a): "$2.00 per bi-weekly pay period for each one year period of
 actual service", and "shall not exceed $50.00 per bi-weekly pay period". Cents
-per pay period. **A choice:** a year of service is 365 days. -/
-def longevityPay (serviceDays : Nat) : Cents := min (2_00 * (serviceDays / 365)) 50_00
+per pay period: the rate earned on `today`. (b) makes it effective only "on the
+first day of the first pay period following the employee's anniversary date of
+employment"; pay periods are not facts here, so that start is not modelled. -/
+def longevityPay (start today : Day) : Cents := min (2_00 * yearsOfService start today) 50_00
 
 /-! ### § 14-74: shift differential -/
 
@@ -470,12 +484,25 @@ def temporaryPromotionContinues (absenceContinues : Bool) : Bool := absenceConti
 /-! ### Pay -/
 
 /-- Longevity reaches its $50 cap at 25 years and stays there. -/
-theorem longevity_caps_at_25 (d : Nat) (h : 25 * 365 ≤ d) : longevityPay d = 50_00 := by
-  simp only [longevityPay]
-  have : 25 ≤ d / 365 := (Nat.le_div_iff_mul_le (by decide)).mpr (by omega)
-  exact Nat.min_eq_right (by omega)
+theorem longevity_caps_at_25 (start today : Day) (h : plusYears start 25 ≤ today) :
+    longevityPay start today = 50_00 := by
+  have h25 : yearsOfService start today = 25 := by
+    have : yearsOfService start today = (List.range 25).length := by
+      refine List.countP_eq_length.mpr fun i hi => decide_eq_true ?_
+      have hi' : i + 1 ≤ 25 := List.mem_range.mp hi
+      exact Nat.le_trans (plusYears_mono hi' (Nat.le_refl start.n)) h
+    simpa using this
+  simp only [longevityPay, h25]
+  decide
 
-example : longevityPay (24 * 365) = 48_00 ∧ longevityPay (365 - 1) = 0 := by decide
+/- A year from 1 March 2027 takes in 29 February 2028: 365 days served is not
+yet a year. -/
+example : longevityPay (date 2027 3 1) (date 2028 2 29) = 0 ∧
+    longevityPay (date 2027 3 1) (date 2028 3 1) = 2_00 := by decide
+
+example : longevityPay (date 2000 1 1) (date 2024 1 1) = 48_00 ∧
+    longevityPay (serviceStart (date 2027 3 1) [120] 0) (date 2028 3 30) = 0 ∧
+    longevityPay (serviceStart (date 2027 3 1) [120] 0) (date 2028 3 31) = 2_00 := by decide
 
 /-- A leave without pay of 120 days removes 30 days of service; one of 90 removes
 none: no cliff. -/
@@ -698,6 +725,15 @@ def promotionElements : OpenQuestion where
     there is a definite change in duties?"
   assumed := "Yes, with either alternative (`validPromotion`)."
 
+def longevityYears : OpenQuestion where
+  sections := [(.LG, "51.001")]
+  question := "Houston Code § 14-73: how does leave that does not count move the end of \
+    'each one year period of actual service', and when is a period complete for an \
+    employee hired on 29 February?"
+  assumed := "Each uncounted day moves the hire date a day later (`serviceStart`); the \
+    anniversary of 29 February is 28 February (`yearsOfService`)."
+
+theorem longevityYears_settled : Settled longevityYears := sorry
 theorem promotionElements_settled : Settled promotionElements := sorry
 theorem shiftBetween_settled : Settled shiftBetween := sorry
 theorem fiveDays_settled : Settled fiveDays := sorry

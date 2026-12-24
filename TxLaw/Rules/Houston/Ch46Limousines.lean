@@ -237,8 +237,16 @@ sunset to one-half hour after sunrise". -/
 def limousineLightsOn (sunrise sunset s : Nat) : Bool :=
   sunset ≤ s + 1800 || s ≤ sunrise + 1800
 
-/-- § 46-208(e): a valid state inspection "in the last twelve months" suffices. -/
-def stateInspectionSuffices (monthsSince : Nat) : Bool := monthsSince ≤ 12
+/-- § 46-208(e): a valid state inspection "in the last twelve months" suffices.
+§ 1-2: calendar months. **A choice:** through the same date a year on; §§ 46-218
+and 46-235(b)'s "preceding" periods likewise take in the matching day
+(`CaseLaw.inspectionLookBack`). -/
+def stateInspectionSuffices (inspected today : Day) : Bool :=
+  decide (today ≤ plusMonths inspected 12)
+
+/- The twelve months from 1 March 2027 are 366 days. -/
+example : stateInspectionSuffices (date 2027 3 1) (date 2028 3 1) = true ∧
+    stateInspectionSuffices (date 2027 3 1) (date 2028 3 2) = false := by decide
 
 /-- §§ 46-208(g), 46-239(c), as § 46-113: no more than 12 hours driving in any
 24 consecutive hours. Hours as a list, `true` for driving. -/
@@ -262,13 +270,18 @@ def transferable : Bool := false
 
 /-- § 46-218: a temporary decal for "30 consecutive calendar days"; the vehicle
 inspected "within twelve months preceding", or, if no more than two years old,
-holding a valid state inspection. -/
-def sightseeingTempOk (monthsSinceInspection vehicleAge : Nat) (stateInspection : Bool) : Bool :=
-  monthsSinceInspection ≤ 12 || (vehicleAge ≤ 2 && stateInspection)
+holding a valid state inspection. The months are calendar months (§ 1-2);
+`vehicleAge` is § 46-191's model-year age (`age`). -/
+def sightseeingTempOk (inspected today : Day) (vehicleAge : Nat) (stateInspection : Bool) : Bool :=
+  decide (today ≤ plusMonths inspected 12) || (vehicleAge ≤ 2 && stateInspection)
 
 /-- § 46-235(b): a limousine temporary decal needs inspection "within six
-months preceding". -/
-def limousineTempOk (monthsSinceInspection : Nat) : Bool := monthsSinceInspection ≤ 6
+months preceding", calendar months (§ 1-2). -/
+def limousineTempOk (inspected today : Day) : Bool := decide (today ≤ plusMonths inspected 6)
+
+/- Six months from 31 August 2027 end on 29 February 2028. -/
+example : limousineTempOk (date 2027 8 31) (date 2028 2 29) = true ∧
+    limousineTempOk (date 2027 8 31) (date 2028 3 1) = false := by decide
 
 /-! ## 3. Limousines (§§ 46-230 to 46-245) -/
 
@@ -296,8 +309,13 @@ def airportPrivilegeOffense (atAirport privileges : Bool) : Bool := atAirport &&
 def renewalFiledInTime (filedDay expiryDay : Nat) : Bool := filedDay + 60 ≤ expiryDay
 
 /-- § 46-236(a): inspection "at intervals not exceeding 12 months" and "before
-January 1st of each year". Months since the last. -/
-def inspectionCurrent (monthsSince : Nat) : Bool := monthsSince ≤ 12
+January 1st of each year". The interval of calendar months (§ 1-2) from the
+`last` inspection. -/
+def inspectionCurrent (last today : Day) : Bool := decide (today ≤ plusMonths last 12)
+
+/- The twelve months from 1 March 2027 are 366 days. -/
+example : inspectionCurrent (date 2027 3 1) (date 2028 3 1) = true ∧
+    inspectionCurrent (date 2027 3 1) (date 2028 3 2) = false := by decide
 
 /-- § 46-237: after notice of a defect the limousine "shall not be operated
 ... until it has been reinspected and determined to be in compliance"; a
@@ -441,8 +459,9 @@ theorem fare_notice_contrast :
 
 /-- Temporary decals: a vehicle inspected nine months ago serves a sightseeing
 permittee, not a limousine permittee. -/
-theorem temp_decal_contrast : sightseeingTempOk 9 5 false = true ∧ limousineTempOk 9 = false := by
-  decide
+theorem temp_decal_contrast :
+    sightseeingTempOk (date 2027 1 1) (date 2027 10 1) 5 false = true ∧
+    limousineTempOk (date 2027 1 1) (date 2027 10 1) = false := by decide
 
 /-- § 46-231(b): an empty limousine running home needs no Houston permit; one
 serving a Houston-originated fare does. -/
@@ -507,6 +526,15 @@ def sightseeingClause : OpenQuestion where
 
 theorem vanEightSeats_settled : Settled vanEightSeats := sorry
 theorem sightseeingClause_settled : Settled sightseeingClause := sorry
+
+def inspectionLookBack : OpenQuestion where
+  sections := [(.TN, "643.101")]
+  question := "Houston Code §§ 46-208(e), 46-218, 46-235(b): is an inspection made on the \
+    same date twelve (or six) months before still 'in the last twelve months' or 'within' \
+    the months 'preceding'?"
+  assumed := "Yes (`stateInspectionSuffices`, `sightseeingTempOk`, `limousineTempOk`)."
+
+theorem inspectionLookBack_settled : Settled inspectionLookBack := sorry
 
 end CaseLaw
 

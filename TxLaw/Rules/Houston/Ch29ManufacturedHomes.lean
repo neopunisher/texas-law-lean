@@ -325,16 +325,26 @@ the city"; (4): no authorization "may extend beyond 30 months from the date that
 the disaster event commenced"; (1)–(3): no deed restriction or chapter 19
 violation, and a local disaster proclaimed by city officials.
 `forAgencyVolunteers`: it is for volunteer workers of such an agency;
-`relievingCityResidents`: they are giving relief to residents of the city. -/
-def disasterPlacementOk (monthsSinceEvent : Nat) (deedViolation ch19Violation localDisaster
+`relievingCityResidents`: they are giving relief to residents of the city.
+`commenced` is the day the disaster event commenced, `through` the last day the
+authorization covers; § 1-2: "month" means a calendar month. **A choice:** the
+30 months end on the same day of the month, or on the month's last day where
+there is none, as `plusMonths` counts, and that day is inside them. -/
+def disasterPlacementOk (commenced through : Day) (deedViolation ch19Violation localDisaster
     forAgencyVolunteers relievingCityResidents : Bool) : Bool :=
   forAgencyVolunteers && relievingCityResidents &&
-  monthsSinceEvent ≤ 30 && !deedViolation && !ch19Violation && localDisaster
+  through ≤ plusMonths commenced 30 && !deedViolation && !ch19Violation && localDisaster
 
-example : disasterPlacementOk 30 false false true true true = true := by decide
-example : disasterPlacementOk 31 false false true true true = false := by decide
+/- 30 months from 31 August 2025 end on 29 February 2028; from 31 August 2027,
+on 28 February 2030. -/
+example : disasterPlacementOk (date 2025 8 31) (date 2028 2 29) false false true true true = true ∧
+    disasterPlacementOk (date 2025 8 31) (date 2028 3 1) false false true true true = false ∧
+    disasterPlacementOk (date 2027 8 31) (date 2030 2 28) false false true true true = true ∧
+    disasterPlacementOk (date 2027 8 31) (date 2030 3 1) false false true true true = false := by
+  decide
 /-- Housing for a displaced resident is not a placement § 29-18 authorizes. -/
-example : disasterPlacementOk 5 false false true false true = false := by decide
+example : disasterPlacementOk (date 2027 1 1) (date 2027 6 1) false false true false true
+    = false := by decide
 
 /-! ## Article II, Division 2: hardship permits -/
 
@@ -668,18 +678,19 @@ theorem camping_trailer_never_in_mh_park (lic sc lot dep : Bool) (a : Nat) :
 
 /-- Most days in twelve months under a limit, counting whole windows that fit
 in twelve months. **A choice:** two disjoint six-month windows fit in a year,
-so a 30-days-in-six-months limit allows 60 days in a year. -/
-def daysPerYear : Limit → Nat
-  | .days n w => n * (12 / w)
-  | .months n w => n * 30 * (12 / w)
-  | .none => 0
+so a 30-days-in-six-months limit allows 60 days in a year. `none` for a limit in
+calendar months (§ 1-2), which is no fixed number of days. -/
+def daysPerYear : Limit → Option Nat
+  | .days n w => some (n * (12 / w))
+  | .months _ _ => Option.none
+  | .none => some 0
 
 /-- **Finding.** A camping trailer may spend 60 days a year in an RV park; a
 motor home that is not self-contained (§ 29-58(b) does not require it to be
 "dependant" in § 29-1's sense), only 30. -/
 theorem camping_trailer_outlasts_dependent_motor_home :
-    daysPerYear (stayLimit ⟨.campingTrailer, .rvPark, true, false, 60, true, true⟩) = 60 ∧
-    daysPerYear (stayLimit ⟨.motorHome, .rvPark, true, false, 90, true, true⟩) = 30 := by
+    daysPerYear (stayLimit ⟨.campingTrailer, .rvPark, true, false, 60, true, true⟩) = some 60 ∧
+    daysPerYear (stayLimit ⟨.motorHome, .rvPark, true, false, 90, true, true⟩) = some 30 := by
   decide
 
 /-- § 29-58(c): a travel trailer may stay "without limitation as to the period
@@ -838,6 +849,15 @@ def displayRVOnSalesLot : OpenQuestion where
     first sentence asks for the division, which gives nothing (`rvPresenceLawful`)."
 
 theorem displayRVOnSalesLot_settled : Settled displayRVOnSalesLot := sorry
+
+def disasterThirtyMonths : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 29-18(a)(4): when do '30 months from the date that the disaster \
+    event commenced' end where the 30th month has no such day, and may an authorization run \
+    through that day?"
+  assumed := "On the month's last day, and through it (`disasterPlacementOk`)."
+
+theorem disasterThirtyMonths_settled : Settled disasterThirtyMonths := sorry
 
 end CaseLaw
 

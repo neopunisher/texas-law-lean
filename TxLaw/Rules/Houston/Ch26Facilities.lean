@@ -185,9 +185,15 @@ def eventFeeChargeable (enteredAt paidAt feeStart : Nat) : Bool :=
   decide (feeStart < enteredAt) && decide (feeStart < paidAt)
 
 /-- § 26-624: digital payment records kept "for a period of one year"; § 26-662(10):
-booting forms "for a period of three years". In days. -/
-def paymentRecordDays : Nat := 365
-def bootFormDays : Nat := 3 * 365
+booting forms "for a period of three years". § 1-2: "year" means a calendar
+year. The last day each record made on `made` must be kept (28 February for one
+of 29 February, as `plusYears` counts). -/
+def paymentRecordUntil (made : Day) : Day := plusYears made 1
+def bootFormUntil (made : Day) : Day := plusYears made 3
+
+/- A year from 1 March 2027 takes in 29 February 2028: 366 days. -/
+example : paymentRecordUntil (date 2027 3 1) = date 2028 3 1 ∧
+    bootFormUntil (date 2027 3 1) = date 2030 3 1 := by decide
 
 /-! ### When booting is unlawful -/
 
@@ -269,14 +275,16 @@ information provided in the application is materially false or incorrect or the
 applicant has failed in any material way to comply with this article", a
 revocation "during the preceding one year period", insurance short, unresolved
 citations, "any unpaid final judgment relating to booting from a justice court",
-or criminal history. -/
+or criminal history. The year is a calendar year (§ 1-2); `revoked` is the day
+of the last revocation. **A choice:** the same date a year after it is outside
+the preceding one year period (`CaseLaw.revocationAnniversary`). -/
 def bootPermitIssues (complete falseInfo insuranceOk unresolved unpaidJudgment criminalOk : Bool)
-    (daysSinceRevocation : Option Nat) (materialNoncompliance : Bool := false) : Bool :=
+    (revoked : Option Day) (today : Day) (materialNoncompliance : Bool := false) : Bool :=
   complete && !falseInfo && !materialNoncompliance && insuranceOk && !unresolved &&
     !unpaidJudgment && criminalOk &&
-    match daysSinceRevocation with
+    match revoked with
     | none => true
-    | some d => 365 ≤ d
+    | some d => plusYears d 1 ≤ today
 
 /-- § 26-654: valid one year; renewal "at least 30 days prior to the expiration".
 § 26-655(c): a hearing request "within 20 days". § 26-666(b): the permittee
@@ -287,10 +295,17 @@ def complaintAnswerTimely (days : Nat) : Bool := days ≤ 5
 
 /-- § 26-661: general liability "$500,000.00 each Occurrence and $500,000.00
 Annual Aggregate", automobile "$500,000.00 Combined Single Limit per Accident",
-tail coverage "for two years", 30 days' notice of cancellation. Cents, days. -/
-def bootInsuranceOk (occ agg auto : Cents) (tailDays noticeDays : Nat) : Bool :=
-  dollars 500_000 ≤ occ && dollars 500_000 ≤ agg && dollars 500_000 ≤ auto && 2 * 365 ≤ tailDays &&
-    30 ≤ noticeDays
+tail coverage "for two years after such policies expire", 30 days' notice of
+cancellation. Cents; `tailEnds` is the last day of the extended reporting period
+and the two years are calendar years (§ 1-2). -/
+def bootInsuranceOk (occ agg auto : Cents) (expires tailEnds : Day) (noticeDays : Nat) : Bool :=
+  dollars 500_000 ≤ occ && dollars 500_000 ≤ agg && dollars 500_000 ≤ auto &&
+    plusYears expires 2 ≤ tailEnds && 30 ≤ noticeDays
+
+/- The two years from 1 March 2027 are 731 days. -/
+example : bootInsuranceOk 500_000_00 500_000_00 500_000_00 (date 2027 3 1) (date 2029 3 1) 30 = true ∧
+    bootInsuranceOk 500_000_00 500_000_00 500_000_00 (date 2027 3 1) (date 2029 2 28) 30 = false := by
+  decide
 
 /-- § 26-663(b)–(c): background checks before an employee boots; notice before a
 new facility. § 26-664: an operator must "(1) Be 18 years of age or older",
@@ -374,8 +389,38 @@ example : mostOwed 100_00 10_00 3 0 = 110_00 := by decide
 /-- Removed in 61 minutes: the boot fee is waived but the $10 parking fee is not. -/
 example : feeAfterDelay 100_00 10_00 61 = 10_00 ∧ feeAfterDelay 100_00 10_00 60 = 110_00 := by decide
 
-/-- Booting forms outlast payment records by two years. -/
-theorem records_outlast_payments : bootFormDays - paymentRecordDays = 2 * 365 := by decide
+/-- A booting form is kept exactly two calendar years longer than the payment
+record of the same day, 29 February included. -/
+theorem records_outlast_payments (made : Day) :
+    bootFormUntil made = plusYears (paymentRecordUntil made) 2 := by
+  obtain ⟨v, -, -⟩ := Date.ofDay_spec made
+  obtain ⟨h1, h2, h3, h4⟩ := (Date.valid_iff _).mp v
+  have vp : ((Date.ofDay made).plusMonths 12).valid = true := Date.plusMonths_valid 12 h3
+  have np : ((Date.ofDay made).plusMonths 12).numbered := by
+    refine Or.inl ?_
+    simp only [Date.plusMonths, Date.monthIndex]; omega
+  have two : ((Date.ofDay made).plusMonths 12).plusMonths 24 = (Date.ofDay made).plusMonths 36 := by
+    have m1 := (Date.valid_iff _).mp vp
+    rw [show (12 : Nat) = 12 * 1 from rfl, show (24 : Nat) = 12 * 2 from rfl,
+      show (36 : Nat) = 12 * 3 from rfl] at *
+    rw [← Date.plusYears_eq_plusMonths 1 ⟨h1, h2⟩] at m1 ⊢
+    rw [← Date.plusYears_eq_plusMonths 2 ⟨m1.1, m1.2.1⟩,
+      ← Date.plusYears_eq_plusMonths 3 ⟨h1, h2⟩]
+    generalize Date.ofDay made = d at *
+    obtain ⟨y, m, d⟩ := d
+    simp only [Date.plusYears, Date.mk.injEq] at *
+    refine ⟨trivial, trivial, ?_⟩
+    rw [show y + 1 + 2 = y + 3 by omega]
+    by_cases hm : m = 2
+    · subst hm
+      simp only [daysInMonth_eq, ite_true] at h4 ⊢
+      split at h4 <;> split <;> split <;> omega
+    · have len : daysInMonth (y + 1) m = daysInMonth (y + 3) m := by
+        simp [daysInMonth, hm]
+      rw [len]; omega
+  show plusMonths made 36 = plusMonths (plusMonths made 12) 24
+  rw [plusMonths_eq, plusMonths_eq (plusMonths made 12), plusMonths_eq made 12,
+    Date.ofDay_toDay vp np, two]
 
 /-- A temporary facility may run 30 days three times a year, not a fourth. -/
 example : temporaryFacility 30 3 = true ∧ temporaryFacility 31 1 = false ∧
@@ -405,13 +450,17 @@ example : appliesArtIX true false true = false ∧ applies true false true false
 Article IX. -/
 example : applies true false false true = false ∧ appliesArtIX true false false = true := by decide
 
-/-- A revocation 300 days ago bars a booting permit; so does an unpaid justice
-court judgment. -/
-example : bootPermitIssues true false true false false true (some 300) = false ∧
-    bootPermitIssues true false true false true true none = false ∧
-    bootPermitIssues true false true false false true none = true := by decide
+/-- A revocation less than a calendar year ago bars a booting permit (365 days
+on, over 29 February 2028, is still inside it); so does an unpaid justice court
+judgment. -/
+example : bootPermitIssues true false true false false true (some (date 2027 3 1)) (date 2028 2 29)
+      = false ∧
+    bootPermitIssues true false true false false true (some (date 2027 3 1)) (date 2028 3 1) = true ∧
+    bootPermitIssues true false true false true true none (date 2028 3 1) = false ∧
+    bootPermitIssues true false true false false true none (date 2028 3 1) = true := by decide
 /-- So does a material failure to comply with the article. -/
-example : bootPermitIssues true false true false false true none true = false := by decide
+example : bootPermitIssues true false true false false true none (date 2028 3 1) true = false := by
+  decide
 
 /-- Article X fines are above Article IX's in both ends. -/
 example : (fineRange false).2 < (fineRange true).1 := by decide
@@ -436,6 +485,14 @@ def displayTier : OpenQuestion where
   assumed := "Both readings modelled (`bootUnlawful` with `strict` true or false)."
 
 theorem displayTier_settled : Settled displayTier := sorry
+
+def revocationAnniversary : OpenQuestion where
+  sections := [(.OC, "2308.257")]
+  question := "Houston Code § 26-652(a)(2): is a permit revoked on the same date a year \
+    before still revoked 'during the preceding one year period'?"
+  assumed := "No: a permit may issue on that date (`bootPermitIssues`)."
+
+theorem revocationAnniversary_settled : Settled revocationAnniversary := sorry
 
 end CaseLaw
 

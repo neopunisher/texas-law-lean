@@ -438,9 +438,13 @@ def hearingNoticeOk (mailedDaysBefore : Nat) : Bool := 15 ≤ mailedDaysBefore
 
 /-- § 42-206: after denial, a lot "is ineligible for inclusion in a new application for a period of one
 year from the date of the final action", unless "(b) The director may allow" it on new information.
-**A choice:** one year is 365 days. -/
-def mayBeIncluded (denied : Bool) (daysSinceFinal : Nat) (directorAllows : Bool) : Bool :=
-  !denied || 365 ≤ daysSinceFinal || directorAllows
+§ 1-2: "year" means a calendar year. `denied` is the day of the final action, if
+there was one. **A choice:** the lot is eligible again on the anniversary
+(28 February after a 29 February action, as `plusYears` counts). -/
+def mayBeIncluded (denied : Option Day) (today : Day) (directorAllows : Bool) : Bool :=
+  (match denied with
+   | some d => plusYears d 1 ≤ today
+   | none => true) || directorAllows
 
 /-- § 42-204(c)(6)a. a perimeter lot "More than ten times the size of the proposed special minimum lot
 size requirement" may mark a boundary. -/
@@ -611,8 +615,12 @@ def murOk (m : MUR) : Bool :=
 example : lotAccessOk false 30 2 0 = false ∧ lotAccessOk false 50 2 0 = true ∧ lotAccessOk true 20 0 0 = true := by
   decide
 
-/-- A lot denied 200 days ago stays out without the director's leave. -/
-example : mayBeIncluded true 200 false = false ∧ mayBeIncluded true 365 false = true := by decide
+/-- A lot denied 1 March 2027 stays out 365 days on, over 29 February 2028,
+without the director's leave, and is eligible on the anniversary. -/
+example : mayBeIncluded (some (date 2027 3 1)) (date 2028 2 29) false = false ∧
+    mayBeIncluded (some (date 2027 3 1)) (date 2028 3 1) false = true ∧
+    mayBeIncluded (some (date 2027 3 1)) (date 2028 2 29) true = true ∧
+    mayBeIncluded none (date 2028 2 29) false = true := by decide
 
 /-- § 42-203's 15 days of mailed notice is shorter than § 42-201's 15 business days for the community
 meeting, though both are "15". -/
@@ -940,6 +948,14 @@ def courtyardDriveway : OpenQuestion where
     access have a driveway to or from a street?"
   assumed := "Yes."
 
+def leapDayDenial : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 42-206: when does the 'period of one year from the date of the \
+    final action' end for an action taken on 29 February, and is the anniversary inside it?"
+  assumed := "The lot is eligible from the anniversary, 28 February for a 29 February action \
+    (`mayBeIncluded`)."
+
+theorem leapDayDenial_settled : Settled leapDayDenial := sorry
 theorem courtyardDriveway_settled : Settled courtyardDriveway := sorry
 theorem flagGarageDistance_settled : Settled flagGarageDistance := sorry
 theorem under33WiderProperty_settled : Settled under33WiderProperty := sorry

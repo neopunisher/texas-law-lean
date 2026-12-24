@@ -140,8 +140,13 @@ def backAdjustDays (startKnown : Option Nat) (daysSinceLastTest : Nat) : Nat :=
   | some d => d
   | none => daysSinceLastTest / 2
 
-/-- § 47-129(e): tests "at least once every twelve months". -/
-def testOverdue (monthsSinceTest : Nat) : Bool := 12 < monthsSinceTest
+/-- § 47-129(e): tests "at least once every twelve months", calendar months
+(§ 1-2), from the last test. -/
+def testOverdue (lastTest today : Day) : Bool := decide (plusMonths lastTest 12 < today)
+
+/- The twelve months from 1 March 2027 are 366 days. -/
+example : testOverdue (date 2027 3 1) (date 2028 3 1) = false ∧
+    testOverdue (date 2027 3 1) (date 2028 3 2) = true := by decide
 
 /-- § 47-129(h): out-of-range readings get "a 30-day period to make
 corrections", with "a credit based on the credit for the same period of the
@@ -384,12 +389,14 @@ def seventyPayable (built required : Nat) : Bool := required ≤ 4 * built
 before construction, construction began "within 18 months after the date of
 countersignature", and there was completed "100 percent of the facilities ...
 (and 25 percent of the number of housing units required by a 70 percent
-developer reimbursement contract) within three years". Months, plus granted
-extension months. `seventyUnits`: on a 70-percent contract, the units built
-within that time and the units required; `none` on any other. -/
-def reimbursable (executedFirst : Bool) (monthsToStart monthsToFinish extension : Nat)
+developer reimbursement contract) within three years of the date the developer
+commences construction". § 1-2: calendar months and years. `extension` is in
+months, added to each limit. `seventyUnits`: on a 70-percent contract, the units
+built within that time and the units required; `none` on any other. -/
+def reimbursable (executedFirst : Bool) (countersigned started completed : Day) (extension : Nat)
     (seventyUnits : Option (Nat × Nat)) : Bool :=
-  executedFirst && monthsToStart ≤ 18 + extension && monthsToFinish ≤ 36 + extension &&
+  executedFirst && started ≤ plusMonths countersigned (18 + extension) &&
+    completed ≤ plusMonths started (36 + extension) &&
     seventyUnits.all fun (built, required) => seventyPayable built required
 
 /-- § 47-164(4)b.: what the subsequent extension needs: "in the director's
@@ -590,14 +597,19 @@ example : reimbursement .seventyOther ⟨100_000_00, 0, 0, 0, 0, 0, 0, true⟩ 0
 /-- § 47-164(3): 25 of 100 units built is enough; 24 is not. -/
 example : seventyPayable 25 100 = true ∧ seventyPayable 24 100 = false := by decide
 
-/-- § 47-164(4)a.: starting in month 19 forfeits reimbursement without an
-extension. -/
-example : reimbursable true 19 30 0 none = false ∧ reimbursable true 18 36 0 none = true := by decide
+/-- § 47-164(4)a.: countersigned 31 August 2026, construction starting after
+29 February 2028 forfeits reimbursement without an extension; the three years run
+from the start. -/
+example : reimbursable true (date 2026 8 31) (date 2028 2 29) (date 2031 2 28) 0 none = true ∧
+    reimbursable true (date 2026 8 31) (date 2028 3 1) (date 2030 1 1) 0 none = false ∧
+    reimbursable true (date 2026 8 31) (date 2027 3 1) (date 2030 3 1) 0 none = true ∧
+    reimbursable true (date 2026 8 31) (date 2027 3 1) (date 2030 3 2) 0 none = false := by decide
 
 /-- § 47-164(4)a.(iii): a 70-percent contract with 10 of 100 units built in the
 three years forfeits, though the facilities are done. -/
-example : reimbursable true 10 30 0 (some (10, 100)) = false ∧
-    reimbursable true 10 30 0 (some (25, 100)) = true := by decide
+example : reimbursable true (date 2027 1 1) (date 2027 6 1) (date 2029 6 1) 0 (some (10, 100)) = false ∧
+    reimbursable true (date 2027 1 1) (date 2027 6 1) (date 2029 6 1) 0 (some (25, 100)) = true := by
+  decide
 
 /-- The extension terms fit the four-year cap: the most the director alone may
 grant is exactly four years. -/

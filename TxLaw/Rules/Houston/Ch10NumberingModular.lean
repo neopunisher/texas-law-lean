@@ -289,10 +289,16 @@ def salesLotPermitIssues (proper feePaid violatesLaw violatesRestriction : Bool)
 
 /-- § 10-250: a sales-lot permit "shall be valid for one year from the date of
 issuance", and "null, void and of no effect" if the use violates a recorded
-restriction. Days since issue, 365 to the year; **a choice:** valid through
-day 365. -/
-def salesLotPermitValid (daysSinceIssue : Nat) (violatesRestriction : Bool) : Bool :=
-  decide (daysSinceIssue ≤ 365) && !violatesRestriction
+restriction. § 1-2: "year" means a calendar year. **A choice:** valid through the
+anniversary of issuance (28 February for one issued on 29 February, as
+`plusYears` counts). -/
+def salesLotPermitValid (issued today : Day) (violatesRestriction : Bool) : Bool :=
+  decide (issued ≤ today ∧ today ≤ plusYears issued 1) && !violatesRestriction
+
+/- The year from 1 March 2027 takes in 29 February 2028 and is 366 days. -/
+example : salesLotPermitValid (date 2027 3 1) (date 2028 3 1) false = true ∧
+    salesLotPermitValid (date 2027 3 1) (date 2028 3 2) false = false ∧
+    salesLotPermitValid (date 2028 2 29) (date 2029 3 1) false = false := by decide
 
 /-- § 10-251: "No modular home located on a factory lot or a sales lot may be used
 as a residence or dwelling." -/
@@ -408,6 +414,15 @@ def transitThroughFireZone : OpenQuestion where
     (`fireZoneViolation`)."
 
 theorem transitThroughFireZone_settled : Settled transitThroughFireZone := sorry
+
+def salesLotPermitYear : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 10-250: is a sales-lot permit 'valid for one year from the date \
+    of issuance' still good on the anniversary, and when does one issued on 29 February end?"
+  assumed := "Good through the anniversary; 28 February for a 29 February permit \
+    (`salesLotPermitValid`)."
+
+theorem salesLotPermitYear_settled : Settled salesLotPermitYear := sorry
 
 end CaseLaw
 

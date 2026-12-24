@@ -510,15 +510,18 @@ example : bodyShopQualifies 25 100 50 75 10_000 0 true true true true = true ∧
 expired"; (3) only in the storage enclosure, and the vehicles stored may not "exceed the
 number of authorized storage spaces"; (4) out of outside storage "Within 30 days from the
 date of its receipt"; (5) a fee "of not more than $11.00 per calendar day, or any portion of
-a calendar day"; (6) notice mailed "within five days". -/
-def bodyShopStoreOk (monthsExpired daysStored : Nat) (consent inEnclosure : Bool)
+a calendar day"; (6) notice mailed "within five days". `expired` is the last day the
+sticker was good; § 1-2: calendar months. -/
+def bodyShopStoreOk (expired today : Day) (daysStored : Nat) (consent inEnclosure : Bool)
     (vehiclesStored authorizedSpaces : Nat) : Bool :=
-  consent && inEnclosure && decide (monthsExpired ≤ 2) && decide (daysStored ≤ 30) &&
+  consent && inEnclosure && decide (today ≤ plusMonths expired 2) && decide (daysStored ≤ 30) &&
   decide (vehiclesStored ≤ authorizedSpaces)
 
-/-- A 76th vehicle in 75 authorized spaces is not allowed. -/
-example : bodyShopStoreOk 0 1 true true 75 75 = true ∧
-    bodyShopStoreOk 0 1 true true 76 75 = false := by decide
+/-- A 76th vehicle in 75 authorized spaces is not allowed; two months from
+31 December 2027 run to 29 February 2028 and no further. -/
+example : bodyShopStoreOk (date 2027 12 31) (date 2028 2 29) 1 true true 75 75 = true ∧
+    bodyShopStoreOk (date 2027 12 31) (date 2028 3 1) 1 true true 75 75 = false ∧
+    bodyShopStoreOk (date 2027 12 31) (date 2028 2 29) 1 true true 76 75 = false := by decide
 
 def bodyShopMaxFee (calendarDays : Nat) : Cents := perDay (dollars 11) calendarDays
 
@@ -856,14 +859,16 @@ structure Applicant where
   stateLicenses : Bool
   /-- an initial application (§ 8-131(d)(3) asks the course only of these) -/
   initial : Bool
-  /-- months since a TEA-approved defensive driving course -/
-  defensiveDrivingMonthsAgo : Option Nat
+  /-- the day of a TEA-approved defensive driving course -/
+  defensiveDrivingCourse : Option Day
   section1_10Conviction : Bool
-  /-- months ago of each at-fault accident -/
-  atFaultMonthsAgo : List Nat
+  /-- the day of each at-fault accident -/
+  atFaultAccidents : List Day
   warrants : Bool
   /-- days before the application that the drug screen was given -/
   drugTestDaysBefore : Option Nat
+  /-- the day of the application -/
+  applied : Day
   /-- a PATSA wrecker driver (§ 8-132(d)) -/
   patsaDriver : Bool := false
   /-- subject to random drug tests (§ 8-132(d)) -/
@@ -871,9 +876,13 @@ structure Applicant where
   deriving DecidableEq, Repr
 
 /-- § 8-131(d)(5): "Not have been involved in more than two motor vehicle accidents within
-any 12 month period during the preceding 36 months" at fault. -/
-def accidentsOk (monthsAgo : List Nat) : Bool :=
-  (List.range 25).all fun s => decide (monthsAgo.countP (fun m => decide (s ≤ m) && decide (m < s + 12)) ≤ 2)
+any 12 month period during the preceding 36 months" at fault, by the days of the
+accidents. § 1-2: calendar months. **A choice:** an accident counts until the day
+36 months after it, and each 12 months starts on one of those accidents and stops
+short of the day 12 months later. -/
+def accidentsOk (accidents : List Day) (applied : Day) : Bool :=
+  let recent := accidents.filter fun d => applied < plusMonths d 36
+  recent.all fun d => decide ((recent.filter fun e => d ≤ e && e < plusMonths d 12).length ≤ 2)
 
 /-- § 8-132(d): a drug screen is "required for original applicants and all renewals;
 provided, however, that a PATSA wrecker driver who is subject to random drug tests is not
@@ -883,20 +892,33 @@ def drugScreenRequired (a : Applicant) : Bool := a.initial || !(a.patsaDriver &&
 /-- § 8-131(d): the qualifications for a wrecker driver license ((3): "For the initial
 application", a defensive driving course "within the preceding 12 months"), with
 § 8-132(a)(5), (d): a drug screen "within the 30 days preceding the date of the
-application", where `drugScreenRequired`. -/
+application", where `drugScreenRequired`. The 12 months are calendar months
+(§ 1-2). **A choice:** the course counts through the same date a year on, though
+(d)(5)'s "preceding 36 months" leaves that day out (`accidentsOk`,
+`CaseLaw.courseTwelveMonths`). -/
 def driverQualified (a : Applicant) : Bool :=
   decide (18 ≤ a.age) && a.stateLicenses &&
-  (!a.initial || (a.defensiveDrivingMonthsAgo.map fun m => decide (m ≤ 12)).getD false) &&
-  !a.section1_10Conviction && accidentsOk a.atFaultMonthsAgo && !a.warrants &&
+  (!a.initial ||
+    (a.defensiveDrivingCourse.map fun c => decide (a.applied ≤ plusMonths c 12)).getD false) &&
+  !a.section1_10Conviction && accidentsOk a.atFaultAccidents a.applied && !a.warrants &&
   (!drugScreenRequired a || (a.drugTestDaysBefore.map fun d => decide (d ≤ 30)).getD false)
 
 /-- A PATSA driver under random testing renews without a new screen; the same driver's
 initial application needs one. -/
 example :
-    let a : Applicant := ⟨30, true, false, none, false, [], false, none, true, true⟩
+    let a : Applicant := ⟨30, true, false, none, false, [], false, none, date 2028 3 1, true, true⟩
     driverQualified a = true ∧
-    driverQualified { a with initial := true, defensiveDrivingMonthsAgo := some 1 } = false ∧
+    driverQualified { a with initial := true, defensiveDrivingCourse := some (date 2028 2 1) }
+      = false ∧
     driverQualified { a with randomDrugTests := false } = false := by decide
+
+/- A course on 1 March 2027 is within the preceding 12 months on 1 March 2028,
+366 days later, and not the day after. -/
+example :
+    let a : Applicant :=
+      ⟨30, true, true, some (date 2027 3 1), false, [], false, some 1, date 2028 3 1, false, false⟩
+    driverQualified a = true ∧ driverQualified { a with applied := date 2028 3 2 } = false := by
+  decide
 
 /-- § 8-131(e): a trainee needs only items (1), (2), (4) and (6). -/
 def traineeQualified (a : Applicant) : Bool :=
@@ -910,8 +932,12 @@ theorem driver_is_trainee (a : Applicant) (h : driverQualified a = true) :
   exact ⟨⟨⟨h1, h2⟩, h4⟩, h6⟩
 
 /-- Three at-fault accidents within twelve months disqualify; three spread over three
-years do not. -/
-example : accidentsOk [1, 5, 10] = false ∧ accidentsOk [1, 14, 27] = true := by decide
+years do not. 1 March 2027 to 29 February 2028 is one twelve-month period. -/
+example :
+    accidentsOk [date 2027 12 1, date 2027 8 1, date 2027 3 1] (date 2028 1 1) = false ∧
+    accidentsOk [date 2027 12 1, date 2026 11 1, date 2025 10 1] (date 2028 1 1) = true ∧
+    accidentsOk [date 2027 3 1, date 2027 6 1, date 2028 2 29] (date 2028 6 1) = false ∧
+    accidentsOk [date 2027 3 1, date 2027 6 1, date 2028 3 1] (date 2028 6 1) = true := by decide
 
 /-- § 8-132(c): a trainee license "shall expire on the sixty-first day after the date of
 issuance and may not be renewed"; a reduced-fee driver application "within 90 days after
@@ -1292,6 +1318,23 @@ def yearFromDate : OpenQuestion where
   assumed := "On the anniversary (`plusYears`: 28 February for a 29 February start), when a \
     license is no longer valid and a new application or disposal of records is allowed."
 
+def accidentMonths : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 8-131(d)(5): when does an accident leave 'the preceding 36 \
+    months', and where does 'any 12 month period' begin and end?"
+  assumed := "It leaves on the day 36 months after it; a period starts on an accident and \
+    stops short of the day 12 months later (`accidentsOk`)."
+
+theorem accidentMonths_settled : Settled accidentMonths := sorry
+
+def courseTwelveMonths : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 8-131(d)(3): is a course completed on the same date a year \
+    before the application 'within the preceding 12 months'?"
+  assumed := "Yes (`driverQualified`), while an accident on the matching day is outside \
+    (d)(5)'s 36 months (`accidentsOk`)."
+
+theorem courseTwelveMonths_settled : Settled courseTwelveMonths := sorry
 theorem priorToAndWithin_settled : Settled priorToAndWithin := sorry
 theorem extraWreckers_settled : Settled extraWreckers := sorry
 theorem boardTerms_settled : Settled boardTerms := sorry

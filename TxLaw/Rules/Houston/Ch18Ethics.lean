@@ -678,12 +678,17 @@ business entity" lending "continuously for more than one year", which does not
 excuse a gift; (2) a relative "within the second degree"; (3) a political
 contribution. **A choice:** "A loan" in (1) takes § 18-81(a)(1)'s meaning, with
 the guarantee and endorsement, though (2) names "A loan or guarantee of a loan"
-(`CaseLaw.lenderGuarantee`). -/
+(`CaseLaw.lenderGuarantee`). `lendingSince` is the day the business entity
+began the business it has conducted continuously, `made` the day of the loan.
+§ 1-2: "year" means a calendar year, so "more than one year" is past the first
+anniversary. **A choice:** for a 29 February start that anniversary is
+28 February, as `plusYears` counts (`CaseLaw.lenderOneYear`). -/
 def restrictedGiftOffense (item : RestrictedItem) (inDueCourseOfBusiness : Bool)
-    (lenderYears : Option Nat) (relativeDegree : Option Nat) (politicalContribution : Bool) : Bool :=
+    (lendingSince : Option Day) (made : Day) (relativeDegree : Option Nat)
+    (politicalContribution : Bool) : Bool :=
   item != .other &&
     !((item == .loan && inDueCourseOfBusiness &&
-        (match lenderYears with | some y => decide (1 < y) | none => false)) ||
+        (match lendingSince with | some s => decide (plusYears s 1 < made) | none => false)) ||
       (match relativeDegree with | some d => decide (d ≤ 2) | none => false) ||
       politicalContribution)
 
@@ -997,12 +1002,15 @@ example : reportWindowOpen (date 2026 4 10) = true ∧ reportWindowOpen (date 20
 example : giftTreatment (dollars 250) = .itemized ∧ giftTreatment (dollars 26) = .aggregated ∧
     giftTreatment (dollars 25) = .notReported := by decide
 
-/-- A bank loan from a lender in business two years is a defense; from one in
-business for exactly one year, not; nor is a lender's gift of cash. -/
-example : restrictedGiftOffense .loan true (some 2) none false = false ∧
-    restrictedGiftOffense .loan true (some 1) none false = true ∧
-    restrictedGiftOffense .loan false (some 2) none false = true ∧
-    restrictedGiftOffense .cashOrInstrument true (some 2) none false = true := by decide
+/-- A bank loan from a lender in business eighteen months is a defense; from one
+in business for exactly one year (366 days here, over 29 February 2028), not;
+one day more is enough; a lender's gift of cash is never excused. -/
+example : restrictedGiftOffense .loan true (some (date 2027 3 1)) (date 2028 9 1) none false = false ∧
+    restrictedGiftOffense .loan true (some (date 2027 3 1)) (date 2028 3 1) none false = true ∧
+    restrictedGiftOffense .loan true (some (date 2027 3 1)) (date 2028 3 2) none false = false ∧
+    restrictedGiftOffense .loan false (some (date 2027 3 1)) (date 2028 9 1) none false = true ∧
+    restrictedGiftOffense .cashOrInstrument true (some (date 2027 3 1)) (date 2028 9 1) none false
+      = true := by decide
 
 /-- §§ 18-85(c) and 18-86(c) give the same rule. -/
 theorem twenty_one_days_twice (m f : Day) : complaintRequired85 m f = complaintRequired86 m f := rfl
@@ -1073,6 +1081,15 @@ def lenderGuarantee : OpenQuestion where
 
 theorem chapter145Penalty_settled : Settled chapter145Penalty := sorry
 theorem lenderGuarantee_settled : Settled lenderGuarantee := sorry
+
+def lenderOneYear : OpenQuestion where
+  sections := [(.BC, "3.104")]
+  question := "Houston Code § 18-82(1): when has a lender that began business on 29 February \
+    conducted it 'continuously for more than one year'?"
+  assumed := "From 1 March of the next year, past `plusYears`' 28 February anniversary \
+    (`restrictedGiftOffense`)."
+
+theorem lenderOneYear_settled : Settled lenderOneYear := sorry
 theorem carryOverCap_settled : Settled carryOverCap := sorry
 theorem candidateFilingDate_settled : Settled candidateFilingDate := sorry
 theorem affidavitTiming_settled : Settled affidavitTiming := sorry

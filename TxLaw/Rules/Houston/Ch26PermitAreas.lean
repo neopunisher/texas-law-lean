@@ -148,11 +148,13 @@ the Washington Avenue Corridor" may be designated though not a residential area.
 def nearWashingtonAve (feet : Nat) : Bool := feet ≤ 1000
 
 /-- § 26-312(a): "the parking official shall not consider a request ... of the
-same block or street more than once in any consecutive 12-month period". -/
-def requestConsidered (daysSinceLast : Option Nat) : Bool :=
-  match daysSinceLast with
+same block or street more than once in any consecutive 12-month period". § 1-2:
+"month" means a calendar month; `last` is the day of the request last
+considered. -/
+def requestConsidered (last : Option Day) (today : Day) : Bool :=
+  match last with
   | none => true
-  | some d => 365 ≤ d
+  | some d => plusMonths d 12 ≤ today
 
 /-- § 26-314(1)–(2): "The total number of curbside parking spaces occupied by
 motor vehicles at the minimum must exceed 60 percent" of the spaces, and "The
@@ -195,10 +197,18 @@ def allowedAnnually : PermitVI → Option Nat
 
 /-- §§ 26-341(b), 26-342(a)–(b): residential, visitor and service provider
 permits are valid "one year from ... issuance"; a one-day permit "for one 24-hour
-period". In hours. -/
-def validHours : PermitVI → Nat
+period". The hours a permit issued on `issued` runs; the year is a calendar year
+(§ 1-2). **A choice:** a year from 29 February ends on 28 February, as
+`plusYears` counts. -/
+def validHours (p : PermitVI) (issued : Day) : Nat :=
+  match p with
   | .oneDay => 24
-  | _ => 365 * 24
+  | _ => daysBetween issued (plusYears issued 1) * 24
+
+/- The year from 1 March 2027 takes in 29 February 2028 and is 366 days. -/
+example : validHours .residential (date 2027 3 1) = 366 * 24 ∧
+    validHours .visitor (date 2028 3 1) = 365 * 24 ∧
+    validHours .oneDay (date 2027 3 1) = 24 := by decide
 
 /-- § 26-291 "Resident means the owner or tenant of residential property in a
 residential area or the tenant of an apartment complex with not more than eight
@@ -415,8 +425,13 @@ def midtownCommitteeOk (regular owners execCmte : Nat) (allAdults : Bool) : Bool
 #guard !midtownCommitteeOk 5 3 1 false
 
 /-- § 26-743(a): after the first period, members are appointed "for a term of two
-years". In days. -/
-def laterTermDays : Nat := 2 * 365
+years", calendar years (§ 1-2). The anniversary the term of a member appointed
+on `appointed` runs to (28 February for a 29 February appointment, as
+`plusYears` counts). -/
+def laterTermEnds (appointed : Day) : Day := plusYears appointed 2
+
+/- The two years from 1 March 2027 are 731 days. -/
+example : laterTermEnds (date 2027 3 1) = date 2029 3 1 := by decide
 
 /-- §§ 26-751(a), 26-754(a): a district designated "for a period ending on the
 180th day following the first anniversary of the effective date of its
@@ -480,8 +495,10 @@ def businessPermitZone : Area → Bool
   | _ => false
 
 /-- § 26-784(a)–(b): a resident permit is valid "one year", a business permit
-"30 days" from issuance. In days. -/
-def cppValidDays (business : Bool) : Nat := if business then 30 else 365
+"30 days" from issuance. The days a permit issued on `issued` runs; the year is
+a calendar year (§ 1-2). -/
+def cppValidDays (business : Bool) (issued : Day) : Nat :=
+  if business then 30 else daysBetween issued (plusYears issued 1)
 
 /-- § 26-764: defenses to § 26-763(b) only. (1) a utility vehicle "in actual use
 in the construction, operation, removal or repair of utility property or
@@ -660,14 +677,19 @@ in a program area has no Article XII defense. -/
 example : offense26_763 false true true false false false ⟨false, false, false, true, false, false⟩ = true := by
   decide
 
-/-- A business permit runs 30 days; a resident permit a year. -/
-example : cppValidDays true = 30 ∧ cppValidDays false = 365 := by decide
+/-- A business permit runs 30 days; a resident permit a calendar year, 366 days
+when it takes in 29 February 2028. -/
+example : cppValidDays true (date 2027 3 1) = 30 ∧ cppValidDays false (date 2027 3 1) = 366 := by
+  decide
 
 /-- Designation is effective 60 days after passage. -/
 example : effectiveDay 0 = 60 := by decide
 
-/-- A renewed request for the same block 364 days later is not considered. -/
-example : requestConsidered (some 364) = false ∧ requestConsidered none = true := by decide
+/-- A renewed request for the same block 365 days later, over 29 February 2028,
+is still inside the twelve months. -/
+example : requestConsidered (some (date 2027 3 1)) (date 2028 2 29) = false ∧
+    requestConsidered (some (date 2027 3 1)) (date 2028 3 1) = true ∧
+    requestConsidered none (date 2028 3 1) = true := by decide
 
 /-! ### Questions for case law -/
 
@@ -699,6 +721,13 @@ def museumDualMember : OpenQuestion where
     representative?"
   assumed := "Yes (`museumCommitteeOk`); the text does not require different people."
 
+def leapDayPermit : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 26-341(b): when does a permit 'valid for one year from its date \
+    of issuance' on 29 February end?"
+  assumed := "On 28 February of the next year, as `plusYears` counts (`validHours`)."
+
+theorem leapDayPermit_settled : Settled leapDayPermit := sorry
 theorem museumDualMember_settled : Settled museumDualMember := sorry
 theorem halfPermit_settled : Settled halfPermit := sorry
 theorem museumThreshold_settled : Settled museumThreshold := sorry

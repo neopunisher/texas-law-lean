@@ -397,9 +397,20 @@ example : mrMustDeny [30] none false false (some 1) = false ∧
     mrMustDeny [30] none false false (some 1) (unmet := true) = true := by decide
 
 /-- § 7-55(a)(7)a.–b.: residences in the preceding five years and convictions
-within ten years are listed; traffic offenses "punishable by fine only" are not. -/
-def convictionListed (yearsAgo : Nat) (fineOnlyTraffic : Bool) : Bool :=
-  yearsAgo ≤ 10 && !fineOnlyTraffic
+"within ten years immediately preceding the filing of the application" are
+listed; traffic offenses "punishable by fine only" are not. § 1-2: calendar
+years. `applied` is the day of the application. **A choice:** a conviction is
+listed through its tenth anniversary (28 February for one of 29 February, as
+`plusYears` counts). `Ch01GeneralProvisions.within` reads the like words of
+§ 1-10 the other way, with the anniversary outside
+(`CaseLaw.tenthAnniversary`). -/
+def convictionListed (convicted applied : Day) (fineOnlyTraffic : Bool) : Bool :=
+  decide (applied ≤ plusYears convicted 10) && !fineOnlyTraffic
+
+/- The ten years from 1 March 2027 take in three leap days. -/
+example : convictionListed (date 2027 3 1) (date 2037 3 1) false = true ∧
+    convictionListed (date 2027 3 1) (date 2037 3 2) false = false ∧
+    convictionListed (date 2028 2 29) (date 2038 3 1) false = false := by decide
 
 /-- § 7-56(a): how a metal recycler may pay for regulated material. -/
 inductive Payment where
@@ -428,13 +439,16 @@ example : cardExpiryValid (date 2027 3 1) (date 2029 3 1) = true ∧
 12-month period after the date provided on the designation unless, prior to the
 expiration of the 12-month period, the company designates new authorized
 personnel and submits that change in writing to the metal recycler"; (g) a
-transaction not under a valid designation is a public transaction. Months;
-`replaced`: such a change was submitted before this transaction. -/
-def designationValid (designationMonth txnMonth : Nat) (replaced : Bool := false) : Bool :=
-  designationMonth ≤ txnMonth && txnMonth < designationMonth + 12 && !replaced
+transaction not under a valid designation is a public transaction. Calendar
+months (§ 1-2): `designated` is "the date provided on the designation", and the
+period runs through the same date twelve months on. `replaced`: such a change
+was submitted before this transaction. -/
+def designationValid (designated txn : Day) (replaced : Bool := false) : Bool :=
+  decide (designated ≤ txn) && decide (txn ≤ plusMonths designated 12) && !replaced
 
-/-- A designation replaced in month 5 no longer covers a sale in month 6. -/
-example : designationValid 0 6 = true ∧ designationValid 0 6 true = false := by decide
+/-- A designation replaced before a sale no longer covers it. -/
+example : designationValid (date 2027 1 1) (date 2027 7 1) = true ∧
+    designationValid (date 2027 1 1) (date 2027 7 1) true = false := by decide
 
 /-- § 7-58(e): receipts "not less than three years"; (a)(3) thumbprints "not
 less than two years"; (f)(4) designations three years. Months. -/
@@ -1174,9 +1188,10 @@ example : paymentAllowed .cash true false false = true ∧
     paymentAllowed .debit false false false = false ∧
     paymentAllowed .check false false true = true := by decide
 
-/-- A designation dated month 0 covers months 0 to 11; month 12 is a public
-transaction. -/
-example : designationValid 0 11 = true ∧ designationValid 0 12 = false := by decide
+/-- The twelve months from 1 March 2027, 366 days: the day after them is a
+public transaction. -/
+example : designationValid (date 2027 3 1) (date 2028 3 1) = true ∧
+    designationValid (date 2027 3 1) (date 2028 3 2) = false := by decide
 
 /-- A compliant yard, and one whose stacks pass six feet by the fence. -/
 example : Yard.compliant ⟨72, 3, 72, 9, 90⟩ = true ∧
@@ -1297,6 +1312,15 @@ theorem fivePercent_settled : Settled fivePercent := sorry
 theorem policeHold_settled : Settled policeHold := sorry
 theorem ownReport_settled : Settled ownReport := sorry
 theorem penaltyFloor_settled : Settled penaltyFloor := sorry
+
+def tenthAnniversary : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 7-55(a)(7)b.: is a conviction exactly ten years before the \
+    filing 'within ten years immediately preceding the filing of the application'?"
+  assumed := "Yes, through the tenth anniversary (`convictionListed`); \
+    `Ch01GeneralProvisions.within` assumes the opposite for § 1-10."
+
+theorem tenthAnniversary_settled : Settled tenthAnniversary := sorry
 
 end CaseLaw
 

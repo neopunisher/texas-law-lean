@@ -431,14 +431,17 @@ def museumLiability (grossNegligence inScope : Bool) (statedValue : Cents) : Cen
 
 /-- § 34-37(f): when the museum closes, the lender has 30 days from notice to take
 the item; then it is stored at the lender's risk; "after one year of storage"
-it is deemed an unrestricted gift. Days from notice. -/
+it is deemed an unrestricted gift. `noticed` is the day of the notice; the year
+of storage is a calendar year (§ 1-2). **A choice:** it runs from the last of the
+thirty days, and the gift is complete on that day's anniversary
+(`CaseLaw.yearOfStorage`). -/
 inductive LoanStatus where
   | lenderMayTake | storedAtLenderRisk | giftToMuseum
   deriving DecidableEq, Repr
 
-def loanStatus (daysSinceNotice : Nat) (reasonableEfforts : Bool) : LoanStatus :=
-  if daysSinceNotice ≤ 30 then .lenderMayTake
-  else if 30 + 365 ≤ daysSinceNotice && reasonableEfforts then .giftToMuseum
+def loanStatus (noticed today : Day) (reasonableEfforts : Bool) : LoanStatus :=
+  if today ≤ noticed.plus 30 then .lenderMayTake
+  else if decide (plusYears (noticed.plus 30) 1 ≤ today) && reasonableEfforts then .giftToMuseum
   else .storedAtLenderRisk
 
 /-- § 34-38(c): no voucher for a sexual assault examination is paid "without the
@@ -886,9 +889,12 @@ example : museumLiability true true (dollars 8_000) = dollars 5_000 ∧
     museumLiability false true (dollars 8_000) = 0 ∧
     museumLiability true false (dollars 8_000) = 0 := by decide
 
-/-- After the museum closes, the item becomes the museum's 395 days after notice. -/
-example : loanStatus 30 true = .lenderMayTake ∧ loanStatus 394 true = .storedAtLenderRisk ∧
-    loanStatus 395 true = .giftToMuseum := by decide
+/-- After the museum closes, the item becomes the museum's a year after the
+thirty days: notice 1 March 2027, storage from 31 March 2027 to 31 March 2028,
+396 days after notice. -/
+example : loanStatus (date 2027 3 1) (date 2027 3 31) true = .lenderMayTake ∧
+    loanStatus (date 2027 3 1) (date 2028 3 30) true = .storedAtLenderRisk ∧
+    loanStatus (date 2027 3 1) (date 2028 3 31) true = .giftToMuseum := by decide
 
 /-- A rider guiding his own horse commits no § 34-39 offense, nor does one who
 prods a patrol horse that is not in use on official duties. -/
@@ -1051,6 +1057,15 @@ theorem vacationPayout_settled : Settled vacationPayout := sorry
 theorem calledInDayOff_settled : Settled calledInDayOff := sorry
 theorem partialHolidayShift_settled : Settled partialHolidayShift := sorry
 theorem complainantScope_settled : Settled complainantScope := sorry
+
+def yearOfStorage : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 34-37(f): when does the 'one year of storage' begin, and is \
+    the item a gift on its anniversary or only the day after?"
+  assumed := "It begins on the last of the lender's thirty days; a gift from the \
+    anniversary of that day (`loanStatus`)."
+
+theorem yearOfStorage_settled : Settled yearOfStorage := sorry
 
 end CaseLaw
 

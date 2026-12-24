@@ -277,22 +277,27 @@ consecutive hours"; Class B "one hour"; Class C "30 minutes"; Class D "one hour"
 def maxStay : PermitClass → Nat
   | .A => 120 | .B => 60 | .C => 30 | .D => 60
 
-/-- § 26-225: how long a permit is valid, in days. A–C "one year from the date of
-issuance"; D "a period not to exceed 21 consecutive days". -/
-def validDays : PermitClass → Nat
-  | .A | .B | .C => 365
-  | .D => 21
+/-- § 26-225: the first day a permit issued on `issued` is no longer good. A–C
+"one year from the date of issuance", a calendar year (§ 1-2); D "a period not
+to exceed 21 consecutive days", taken at its longest. **A choice:** the year ends
+the day before the anniversary (28 February for a 29 February permit, as
+`plusYears` counts). -/
+def expiry (c : PermitClass) (issued : Day) : Day :=
+  match c with
+  | .A | .B | .C => plusYears issued 1
+  | .D => issued.plus 21
 
 /-- § 26-230(a): a replacement permit "shall be valid only for the remainder of
-the original term". Is a replacement good on day `day`, counted from the
+the original term". Is a replacement good on `day`, the term running from the
 original permit's issue (not from the replacement's)? -/
-def replacementValid (c : PermitClass) (day : Nat) : Bool := day < validDays c
+def replacementValid (c : PermitClass) (issued day : Day) : Bool :=
+  decide (issued ≤ day ∧ day < expiry c issued)
 
 /-- § 26-225(4): "Only one Class D permit per commercial vehicle may be issued
-within a 12-month period." Issuance days of earlier Class D permits for this
-vehicle; may another issue on day `today`? -/
-def classDIssuable (earlier : List Nat) (today : Nat) : Bool :=
-  earlier.all fun e => 365 ≤ today - e
+within a 12-month period." § 1-2: "month" means a calendar month. Issuance days
+of earlier Class D permits for this vehicle; may another issue on `today`? -/
+def classDIssuable (earlier : List Day) (today : Day) : Bool :=
+  earlier.all fun e => plusMonths e 12 ≤ today
 
 /-- § 26-225(1): a Class A vehicle "may be parked ... where such zones are
 unavailable or occupied, parked utilizing one or two metered automobile parking
@@ -431,15 +436,20 @@ theorem zero_percent_is_a_percentage (fees : Cents) : refund 0 fees = 0 := by si
 theorem class_order (c : PermitClass) : maxStay .C ≤ maxStay c ∧ maxStay c ≤ maxStay .A := by
   cases c <;> decide
 
-/-- A Class D permit 200 days after another is refused; one 365 days after is not. -/
-example : classDIssuable [100] 300 = false ∧ classDIssuable [100] 465 = true := by decide
+/-- A Class D permit 365 days after another is refused when the twelve months
+take in 29 February 2028; a day later it is not. -/
+example : classDIssuable [date 2027 3 1] (date 2028 2 29) = false ∧
+    classDIssuable [date 2027 3 1] (date 2028 3 1) = true := by decide
 
-/-- Two Class D permits for one vehicle are at least 365 days apart, so a
-vehicle holds Class D at most 21 days in any 365. -/
-theorem classD_once_a_year (e t : Nat) (h : classDIssuable [e] t = true) :
-    365 ≤ t - e ∧ validDays .D < 365 := by
-  simp [classDIssuable] at h
-  exact ⟨h, by decide⟩
+/-- Two Class D permits for one vehicle are at least 365 days apart and the
+first has run out, so a vehicle never holds two. -/
+theorem classD_once_a_year (e t : Day) (h : classDIssuable [e] t = true) :
+    e.plus 365 ≤ t ∧ expiry .D e < e.plus 365 := by
+  have h12 : plusMonths e 12 ≤ t := by simpa [classDIssuable] using h
+  have hb := (plusMonths_bounds e).2.2.2.1.1
+  refine ⟨?_, ?_⟩
+  · simp only [LawCore.Day.le_def] at *; omega
+  · simp only [expiry, LawCore.Day.lt_def, LawCore.Day.plus]; omega
 
 /-- A Class C vehicle loading for 31 minutes commits § 26-222(4); a Class A
 vehicle for 2 hours does not; a car (not commercial) is always in breach. -/
@@ -457,9 +467,12 @@ theorem classA_literal_reading (c : PermitClass) :
     excusesNoParkingNarrow c ≠ excusesNoParkingLiteral c ↔ c = .A := by
   cases c <;> decide
 
-/-- A replacement for a Class B permit lost on day 300 is good on day 364 of the
-original term and not on day 365. -/
-example : replacementValid .B 364 = true ∧ replacementValid .B 365 = false := by decide
+/-- A replacement for a Class B permit issued 1 March 2027 is good 365 days on,
+over 29 February 2028, and not on the anniversary. -/
+example : replacementValid .B (date 2027 3 1) (date 2028 2 29) = true ∧
+    replacementValid .B (date 2027 3 1) (date 2028 3 1) = false ∧
+    replacementValid .D (date 2027 3 1) (date 2027 3 21) = true ∧
+    replacementValid .D (date 2027 3 1) (date 2027 3 22) = false := by decide
 
 /-- A plate on file defeats the § 26-227 presumption. -/
 example : presumedNoPermit false true = false ∧ presumedNoPermit false false = true := by decide
@@ -499,6 +512,14 @@ def postedSchedule : OpenQuestion where
   assumed := "Only the part it states: posted hours leave Mondays through Saturdays except \
     legal holidays, and posted days leave 7:00 a.m. to 6:00 p.m. (`meterRuns`)."
 
+def permitYear : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 26-225: is a permit 'valid for a period of one year from the date \
+    of issuance' still good on the anniversary, and when does one issued on 29 February end?"
+  assumed := "Not on the anniversary; 28 February is the first day a 29 February permit is \
+    no longer good (`expiry`)."
+
+theorem permitYear_settled : Settled permitYear := sorry
 theorem postedSchedule_settled : Settled postedSchedule := sorry
 theorem classAExcuses_settled : Settled classAExcuses := sorry
 theorem suspensionRefund_settled : Settled suspensionRefund := sorry
