@@ -8,10 +8,10 @@ Generated 2026-12-23 by `python3 -I tools/open_work.py .` from the tools' output
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 29: 8 rewrote a block, 13 rest on a court of appeals |
 | Open questions (`Settled` stubs), state law | 1,182 |
-| Open questions, Houston ordinances | 256 |
+| Open questions, Houston ordinances | 441 |
 | Interpretive choices marked "A choice", state law | 1,113 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2179 / 36 / 1 / 1415 / 7 |
-| Sections a rules block cites | 2,724 of 123,382 (2.2%) |
+| Sections a rules block cites | 2,746 of 123,382 (2.2%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -4786,7 +4786,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston/`); list them with `grep -rn "theorem .*: Settled" TxLaw/Rules/Houston`.
+Houston ordinance blocks: 441 open questions in 121 blocks (`TxLaw/Rules/Houston/`); list them with `grep -rn "theorem .*: Settled" TxLaw/Rules/Houston`.
 
 ### 1.6 Smaller interpretive choices
 
@@ -4947,13 +4947,13 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 |---|---|---|---|
 | SD | 31,729 | 197 | 0.72% |
 | GV | 14,748 | 212 | 2.31% |
-| HS | 8,549 | 162 | 3.05% |
+| HS | 8,549 | 164 | 3.07% |
 | IN | 7,832 | 74 | 1.38% |
-| OC | 7,010 | 69 | 2.92% |
+| OC | 7,010 | 77 | 2.99% |
 | ED | 5,065 | 38 | 1.54% |
-| WA | 4,139 | 100 | 4.06% |
 | HR | 1,623 | 20 | 3.2% |
 | AG | 2,158 | 40 | 3.13% |
+| NR | 2,297 | 47 | 4.06% |
 | CV | 267 | 7 | 0.45% |
 | I1 | 53 | 0 | 0.0% |
 | WL | 69 | 0 | 0.0% |

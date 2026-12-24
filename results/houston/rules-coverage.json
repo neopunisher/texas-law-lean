@@ -1,13 +1,13 @@
 {
  "live_sections": 4441,
- "covered": 3443,
- "percent": 77.5,
+ "covered": 3447,
+ "percent": 77.6,
  "rules_files": 124,
  "skipped_by_reason": {
   "administrative": 611,
   "procedural": 181,
-  "incorporates-other-code": 53,
-  "judgment": 46,
+  "incorporates-other-code": 52,
+  "judgment": 43,
   "definitions-only": 40,
   "checker-removed": 40,
   "other": 23,
@@ -68,7 +68,7 @@
    7
   ],
   "14": [
-   114,
+   115,
    166
   ],
   "15": [
@@ -92,7 +92,7 @@
    35
   ],
   "20": [
-   40,
+   41,
    59
   ],
   "21": [
@@ -124,7 +124,7 @@
    6
   ],
   "28": [
-   267,
+   268,
    324
   ],
   "29": [
@@ -200,7 +200,7 @@
    205
   ],
   "47": [
-   259,
+   260,
    363
   ]
  }

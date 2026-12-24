@@ -149,11 +149,11 @@ repaired, and overseer rounds rechecked every file and queued new blocks.
 | | |
 |---|---|
 | Blocks passing `tools/check_rules.py` | 378 of 378, in 30 codes and the Houston ordinances |
-| Theorems written | 6,733 |
-| Worked examples (`#guard` / `example`) | 4,100 |
-| Sections cited (`cites`, each checked to exist by `#guard citesExist cites`) | 2,718 |
-| Case-law questions | 29 answered by a Texas court (`Ruling`), 5 more answered by the Attorney General (`AgOpinion`, persuasive only, stubs kept; `docs/CASELAW.md`), the rest still open (1,438 `Settled` stubs; counts in `results/caselaw-rulings.json`) |
-| Lines | 208,643 |
+| Theorems written | 6,986 |
+| Worked examples (`#guard` / `example`) | 4,958 |
+| Sections cited (`cites`, each checked to exist by `#guard citesExist cites`) | 2,740 |
+| Case-law questions | 29 answered by a Texas court (`Ruling`), 5 more answered by the Attorney General (`AgOpinion`, persuasive only, stubs kept; `docs/CASELAW.md`), the rest still open (1,623 `Settled` stubs; counts in `results/caselaw-rulings.json`) |
+| Lines | 223,168 |
 
 `tools/check_rules.py` compiles each file on its own. It fails a file with
 `sorry`, `axiom`, `native_decide`, `unsafe` or Mathlib outside the stub shape,
@@ -162,7 +162,7 @@ block), `results/rules.json`, and `TxLaw/Rules.lean`, which imports every
 passing block. `TxLaw.lean` imports that.
 
 **Axiom audit.** `tools/ci/Axioms.lean` checks every `TxLaw` constant with
-`collectAxioms` after the build: 140,967 on 2026-12-23. The 1,439 `_settled`
+`collectAxioms` after the build: 144,436 on 2026-12-23. The 1,624 `_settled`
 stubs are skipped, as they depend on `sorryAx` by design. The rest use at most
 `propext`, `Quot.sound` and `Classical.choice`.
 
@@ -197,7 +197,7 @@ stubs are skipped, as they depend on `sorryAx` by design. The rest use at most
 | TX | 9 | 204 | 93 | 49 |
 | UT | 4 | 125 | 42 | 30 |
 | WA | 6 | 120 | 42 | 25 |
-| Houston (`Rules/Houston/`) | 124 | 1,780 | 1,838 | 256 |
+| Houston (`Rules/Houston/`) | 124 | 2,033 | 2,696 | 441 |
 
 **Questions only case law can settle.** Where the text leaves a choice, a block
 picks one reading to compute with, and records the question in a
@@ -237,8 +237,8 @@ uses. So these are upper bounds on what is encoded.
 
 | | Covered | Of | |
 |---|---|---|---|
-| Sections | 2,724 | 123,382 | 2.21% |
-| Lines of text | 27,010 | 613,849 | 4.4% |
+| Sections | 2,746 | 123,382 | 2.23% |
+| Lines of text | 27,159 | 613,849 | 4.4% |
 
 The Penal Code is furthest along (58.4% of its lines); the Special District
 Local Laws Code, the largest, is at 0.7%. Per-code figures are in
